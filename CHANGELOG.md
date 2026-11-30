@@ -7,6 +7,16 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Fixed
+
+- **A release unzipped by hand no longer trips the build on its file times.** The zip dates every file at its
+  commit's time, which an unzip reads as local time: west of UTC, within hours of a release, the files were in the
+  future and Prepare stopped with ninja's "manifest 'build.ninja' still dirty after 100 tries"; and an update unzipped
+  over a game built after its commit could leave a changed file uncompiled. `tools/tmb_build.py` now settles the times
+  before configuring: nothing in the source or the kit stays in the future, and with a record of each source and kit
+  dependency file (`<work folder>/source_times.json`) a changed or new file is dated now and an unchanged one keeps its
+  old time. A git checkout is left alone; the launcher's Update was not affected.
+
 ## [0.7.0] - 2026-11-27
 
 ### Added

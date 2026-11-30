@@ -14,6 +14,11 @@ under "Unreleased" as they land, then move them under the new version's heading 
   `BozoEngine/` (`cmake/bozo_engine_fetch.cmake`, the scheme SoulCaliburIII_Recomp uses). A player's release still
   ships the engine's source in `source\BozoEngine` and builds offline; `release.ini` now stamps `engine_version`. To
   work on the engine and TMB together, point `BOZO_ENGINE_DIR` (or `tmb_build.py --engine`) at a BozoEngine checkout.
+- **BozoEngine 0.6.0** (from 0.4.0). In the window, the sound is held to the real time without clicks (engine PR #164),
+  and a render scale over 1 averages the pixels under each window pixel instead of picking one (#168). The rest
+  (SPU2 output interrupts, the movie library's work-area layout, the disc stream, ReferSemaStatus,
+  sceSifGetOtherData and opt-in library answers for other ports) leaves TMB's runs unchanged: the 1P and 4P replay
+  routes give the same record on every frame.
 
 ## [0.7.1] - 2026-11-30
 

@@ -7,6 +7,14 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Changed
+
+- **BozoEngine comes from its releases instead of a git submodule.** `cmake/bozo_engine.json` pins a release by
+  version and SHA-256 (0.4.0, the same code as the commit pinned before), and configuring fetches it into
+  `BozoEngine/` (`cmake/bozo_engine_fetch.cmake`, the scheme SoulCaliburIII_Recomp uses). A player's release still
+  ships the engine's source in `source\BozoEngine` and builds offline; `release.ini` now stamps `engine_version`. To
+  work on the engine and TMB together, point `BOZO_ENGINE_DIR` (or `tmb_build.py --engine`) at a BozoEngine checkout.
+
 ## [0.7.1] - 2026-11-30
 
 ### Fixed

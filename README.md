@@ -184,7 +184,10 @@ Your USA disc
 
 The executable retains its symbols, so this port does not need a Ghidra function-map pass.
 `runtime/tmb_overrides.cpp` contains game-specific bindings; `bozo/` contains the real-time host, headless host and
-checker. Generic recompiler/runtime work lives in the [BozoEngine](https://github.com/TheBozos/BozoEngine) submodule.
+checker. Generic recompiler/runtime work lives in [BozoEngine](https://github.com/TheBozos/BozoEngine): TMB builds on
+one of its releases, pinned by version and SHA-256 in `cmake/bozo_engine.json` and fetched into `BozoEngine/` when
+configuring (`cmake/bozo_engine_fetch.cmake`; a release's `source\BozoEngine` comes with it, so a player's build stays
+offline).
 Its [clean-room specifications and validation](https://github.com/TheBozos/BozoEngine/tree/main/docs) describe the engine.
 PS2Recomp remains credited in the project's history and available in the v0.3.2 release, but is no longer a dependency.
 
@@ -205,10 +208,11 @@ The player package brings its own build tools. To build from the repository:
 
 ### One command, from your disc (Windows)
 
-Clone the repository with its BozoEngine submodule, then use the same pipeline as the launcher:
+Clone the repository, then use the same pipeline as the launcher (it fetches the pinned BozoEngine release into
+`BozoEngine/` the first time; `cmake -P cmake/bozo_engine_fetch.cmake` does it alone):
 
 ```bat
-git clone --recurse-submodules https://github.com/TheBozos/TMB_Recomp.git
+git clone https://github.com/TheBozos/TMB_Recomp.git
 cd TMB_Recomp
 python tools\tmb_build.py --disc "D:\Discs\Twisted Metal - Black (USA).iso" --out D:\TMB-build --kit D:\tmb_kit_bozo\kit
 "D:\TMB-build\TMB\Play TMB.cmd"
@@ -313,7 +317,8 @@ Follow [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) and include the co
 Releases are built by `.github/workflows/release.yml` when the owner asks. An ordinary push does not publish one.
 
 1. Move `CHANGELOG.md`'s Unreleased entries into `## [<version>] - <date>`, update its links, and merge through a PR
-   with green checks. Engine changes must already be public before updating the submodule pin.
+   with green checks. Engine changes must already be in a BozoEngine release before the pin moves: set its version and its
+   `.sha256` in `cmake/bozo_engine.json`.
 2. Tag that merged commit (`v<version>`) and push the tag, or run the workflow against the already pushed tag.
 3. The workflow checks the changelog, assembles the pinned kit, makes both player ZIPs and corresponding sources,
    verifies hashes/contents and runs the bundled-toolchain/launcher checks, then creates a **draft** release.
@@ -350,7 +355,8 @@ cmake --build D:/TMB-dev -j 8
 D:/TMB-dev/tmb.exe --iso "D:/Discs/Twisted Metal - Black (USA).iso"
 ```
 
-`BOZO_ENGINE_DIR` selects another engine tree. `TMB_WINDOW=OFF` builds headless tools only.
+`BOZO_ENGINE_DIR` selects another engine tree (a BozoEngine checkout, to work on the engine and TMB together;
+`tools/tmb_build.py --engine <tree>` likewise); without it the pinned release is used. `TMB_WINDOW=OFF` builds headless tools only.
 `BOZO_BUILD_TOOLS=OFF` removes the optional zlib-dependent recording/checking tools from a player build.
 
 ### Windows
@@ -507,7 +513,7 @@ captures, generated game code and disc data are local-only and never release con
 
 | Path | Contents |
 |---|---|
-| `BozoEngine/` | the native recompiler/runtime submodule (MIT) |
+| `BozoEngine/` | the native recompiler/runtime (MIT): the release `cmake/bozo_engine.json` pins, fetched, not committed |
 | `bozo/` | TMB's windowed host, headless host and recorded-run checker |
 | `cmake/bozo.cmake` | the native game build and generated-code integration |
 | `recomp/` | game-specific recompiler declarations |

@@ -25,7 +25,7 @@ import struct
 import sys
 import zlib
 
-# native_pack: BozoEngine's tools/ (BOZO_ENGINE_TOOLS, or the BozoEngine submodule).
+# native_pack: BozoEngine's tools/ (BOZO_ENGINE_TOOLS, or the pinned release in BozoEngine/).
 _root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 for _tools in (os.environ.get('BOZO_ENGINE_TOOLS', ''), os.path.join(_root, 'BozoEngine', 'tools')):
     if _tools and os.path.isdir(os.path.join(_tools, 'native_pack')):

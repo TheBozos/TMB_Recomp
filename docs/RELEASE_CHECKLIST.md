@@ -3,6 +3,20 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.7.2 was published on 2026-11-30 after tagged CI and the owner's release request. Its draft assets were checked
+locally before publication:
+- both player ZIPs pass the SHA-256 and package audits, carry an identical 8,009-file payload, and are stamped with
+  the release commit and engine version `0.6.0`; the sources ZIP matches its hash and holds the pinned engine release
+  (`source/BozoEngine/.release`);
+- the release's changes (engine fetched from a pinned BozoEngine release, #121; BozoEngine 0.6.0, #122) were checked
+  before tagging: a clean checkout builds with no submodule, and headless 1P (9,500 frames) and 4P (8,500 frames)
+  records match the previous engine on every field;
+- a fresh install in a path with spaces and accents was built offline from the disc with only the bundled kit. The
+  build was stopped and resumed, then the game played and exited normally, with menu/movie timing passing;
+- the v0.7.1 install was updated by its own updater, rebuilt and played; the v0.3.2 updater accepted the migration
+  ZIP. Player data was kept in both update cases;
+- on the fresh install, the launcher's Enhanced textures made 2,191 replacements.
+
 v0.7.1 was published on 2026-11-30 after tagged CI and the owner's release request. Its draft assets were checked
 locally before publication:
 - both player ZIPs pass the SHA-256 and package audits, carry an identical 8,003-file payload, and are stamped with

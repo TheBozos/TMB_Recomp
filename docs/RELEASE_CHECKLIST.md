@@ -3,6 +3,20 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.7.1 was published on 2026-11-30 after tagged CI and the owner's release request. Its draft assets were checked
+locally before publication:
+- both player ZIPs pass the SHA-256 and package audits, carry an identical 8,003-file payload, and are stamped with
+  the release commit and engine `b29bc39`; the sources ZIP matches its hash;
+- the release's fix (source and kit file times settled before configuring, #118) was checked end to end: the v0.7.0
+  player ZIP with every file dated 3 h ahead loops ninja ("still dirty after 100 tries") as shipped and passes
+  Prepare's tools step with the fix;
+- a fresh install in a path with spaces and accents was built offline from the disc with only the bundled kit. The
+  build was stopped and resumed, then the game played and exited normally, with menu/movie timing passing (a first
+  run failed movie 2 at 28.3 pictures/s while another port's run shared the bench; the rerun passed);
+- the v0.7.0 install was updated by its own updater, rebuilt and played; the v0.3.2 updater accepted the migration
+  ZIP. Player data was kept in both update cases;
+- on the fresh install, the launcher's Enhanced textures made 2,186 replacements.
+
 v0.7.0 was published on 2026-11-27 after tagged CI and the owner's release request. Its draft assets were checked
 locally before publication:
 - both player ZIPs pass the SHA-256 and package audits, carry an identical 8,003-file payload, and are stamped with

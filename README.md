@@ -50,6 +50,12 @@ remains available for comparison. The steps below describe the native packages.
    graphics driver is needed. The game then uses them; turn them off there or in F2 → Video → Texture pack. Nothing is
    downloaded or sent, and the result is yours alone: do not share it.
 
+**RecompLauncher.** Releases carry a [`recomplauncher.json`](recomplauncher.json), so
+[RecompLauncher](https://recomplauncher.com) can install TMB_Recomp, check your disc, prepare the game with the same
+build, show the video settings on the game's page and back up the memory cards. A game set up there keeps its saves,
+settings and logs in its own `recompdata` folder, not in `%APPDATA%\TMB_Recomp`: copy `mc0` across to bring saves
+from TMB Launcher. Enhanced textures are made by TMB Launcher only.
+
 Requires **Windows 10 version 1903 or newer / Windows 11, an AVX2 and FMA capable CPU, and OpenGL 3.3**.
 Original heat haze around fire and explosions is enabled by default. `BOZO_HEAT_HAZE=0` disables it for comparisons
 with the older PC port. Menus and movies use their native timing, independently of the presentation frame rate.

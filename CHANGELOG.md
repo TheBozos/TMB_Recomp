@@ -7,6 +7,16 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Added
+
+- **RecompLauncher support.** Releases carry a `recomplauncher.json`, so [RecompLauncher](https://recomplauncher.com)
+  can install TMB_Recomp, check the disc against the USA dump, prepare the game with the release's own build, start
+  it, show the video settings (display mode, widescreen, frame rate, render scale, anti-aliasing, texture smoothing)
+  on the game's page and back up the memory cards. A game set up there keeps its saves, settings and logs in its
+  `recompdata` folder.
+- Preparing again without a disc image uses the one the earlier preparation kept in the game folder, so an update can
+  be built after the original image was deleted.
+
 ## [0.7.2] - 2026-11-30
 
 ### Changed

@@ -3,6 +3,21 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.7.3 was published on 2026-12-01 after tagged CI and the owner's release request. Its draft assets were checked
+locally before publication:
+- both player ZIPs pass the SHA-256 and package audits, carry an identical 8,011-file payload, and are stamped with
+  the release commit and engine version `0.6.0`; the sources ZIP matches its hash;
+- the release's change (RecompLauncher support, #125): both ZIPs carry the commit's `recomplauncher.json` at their
+  top. On the `-bozo.zip`, unpacked into a path with accents, RecompLauncher's prepare and start (run as its
+  `lib.rs` does, with DC's `rl_sim.py`) built the game in 158 s ending "Ready to play", said "Already built" when run
+  again, played 600 frames hidden and muted at 59.7 frames/s with the cards and logs in `recompdata`, and prepared
+  again from the kept `disc.iso` without the player's image;
+- a fresh install in a path with spaces and accents was built offline from the disc with only the bundled kit. The
+  build was stopped and resumed, then the game played and exited normally, with menu/movie timing passing;
+- the v0.7.1 install was updated by its own updater, rebuilt and played; the v0.3.2 updater accepted the migration
+  ZIP. Player data was kept in both update cases;
+- on the fresh install, the launcher's Enhanced textures made 2,181 replacements.
+
 v0.7.2 was published on 2026-11-30 after tagged CI and the owner's release request. Its draft assets were checked
 locally before publication:
 - both player ZIPs pass the SHA-256 and package audits, carry an identical 8,009-file payload, and are stamped with

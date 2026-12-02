@@ -49,6 +49,7 @@
 // compared with what runtime/tmb_native.cpp's translations draw from the same systems' packets.
 
 #include "bozo/state.h"
+#include "bozo/libs/crt_math.h"
 #include "tmb_port.h"
 #include "bozo/render/renderer.h"
 #include "bozo/render/texture.h"
@@ -1667,7 +1668,8 @@ namespace tmb::particles
         // sways: its homogeneous x (head and tail) plus 160 sin(a), a from the flake two before (the sine of one flake is
         // read in the next one's step, which moves the flake after it): a = (|f - 1/2| - 1/4) 2 pi, f = frac(W - VU 12.w),
         // W the flake's random number (VU1's, seeded from VU 21.x; the first flake's W is VU 15.z, the second's sway
-        // sin(1) from the prologue). Dropped when a corner leaves the guard band (as the rain).
+        // sin(1) from the prologue; the reference C runtime's sine, crtSinf, the same bits on every platform). Dropped when
+        // a corner leaves the guard band (as the rain).
         void drawSnow(Batch &batch, const Precip &s, const ViewConstants &view)
         {
             const float(&c5)[4] = view.vu[5];
@@ -1677,7 +1679,7 @@ namespace tmb::particles
             DropWalk walk(s);
             uint32_t random = vuRandNext(vuRandInit(s.mul[0])); // RINIT vf19x; the prologue's RNEXT
             float weight = s.step[2];                           // the first flake's W: VU 15.z
-            float sway = 0.0f, swayNext = 160.0f * std::sin(1.0f);
+            float sway = 0.0f, swayNext = 160.0f * bozo::libs::crtSinf(1.0f);
             for (uint32_t n = 0; n < s.drops; ++n, walk.advance())
             {
                 float h[4], t[4];
@@ -1692,7 +1694,7 @@ namespace tmb::particles
                     f += 1.0f;
                 const float angle = (std::fabs(f) - 0.25f) * 6.28319f;
                 sway = swayNext;
-                swayNext = 160.0f * std::sin(angle);
+                swayNext = 160.0f * bozo::libs::crtSinf(angle);
                 random = vuRandNext(random);
                 weight = vuRandFloat(random);
                 if (h[3] == 0.0f || t[3] == 0.0f)

@@ -680,7 +680,12 @@ struct App
     std::string packDir() const { return plat::str(plat::path(p.user) / L"texture_pack"); }
     bool hasRealEsrgan() const
     {
-        return exists(plat::str(plat::path(p.kit) / L"realesrgan" / L"realesrgan-ncnn-vulkan.exe")) &&
+#ifdef _WIN32
+        const wchar_t *program = L"realesrgan-ncnn-vulkan.exe";
+#else
+        const wchar_t *program = L"realesrgan-ncnn-vulkan";
+#endif
+        return exists(plat::str(plat::path(p.kit) / L"realesrgan" / program)) &&
                exists(plat::str(plat::path(p.source) / L"tools" / L"tmb_texture_enhance.py"));
     }
     void countPack()

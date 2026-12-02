@@ -98,6 +98,15 @@ REALESRGAN = {
          'sha256': '6495f972a09ad7f64ccd953e79adba91a93d862edc7135e6d95210bbf4002a01'},
     ],
 }
+# The same release's Linux build (--linux: the Linux release's kit). It loads the system's libvulkan and libgomp
+# (GCC's OpenMP runtime, there with the compiler the build needs), so nothing beside it is kept.
+REALESRGAN_LINUX = dict(REALESRGAN,
+                        url='https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/'
+                            'realesrgan-ncnn-vulkan-20220424-ubuntu.zip',
+                        sha256='e5aa6eb131234b87c0c51f82b89390f5e3e642b7b70f2b9bbe95b6a285a40c96',
+                        keep=['realesrgan-ncnn-vulkan', 'models/realesrgan-x4plus.bin',
+                              'models/realesrgan-x4plus.param'],
+                        license='MIT (realesrgan-ncnn-vulkan) and BSD-3-Clause (Real-ESRGAN, its model; ncnn)')
 # FetchContent sources: the release archives BozoEngine's CMake files pin (runtime/CMakeLists.txt: URL and URL_HASH),
 # unpacked as deps/<name>-src for tmb_build's FETCHCONTENT_SOURCE_DIR_<NAME>. 'top': the archive's top folder.
 DEPS = [
@@ -632,26 +641,30 @@ class Kit:
     # -- realesrgan
 
     def step_realesrgan(self):
-        z = download(REALESRGAN, self.downloads)
+        spec = REALESRGAN_LINUX if self.args.linux else REALESRGAN
+        z = download(spec, self.downloads)
         dst = os.path.join(self.out, 'realesrgan')
         rmtree(dst)
         with zipfile.ZipFile(z) as zf:
             names = set(zf.namelist())
-            for keep in REALESRGAN['keep']:
+            for keep in spec['keep']:
                 if keep not in names:
                     raise KitError('%s: %s is not in the zip' % (os.path.basename(z), keep))
                 target = os.path.join(dst, *keep.split('/'))
                 os.makedirs(os.path.dirname(target), exist_ok=True)
                 with zf.open(keep) as src, open(target, 'wb') as out:
                     shutil.copyfileobj(src, out)
+                if '.' not in os.path.basename(keep):  # the Linux program
+                    os.chmod(target, 0o755)
         lic = self.licenses_dir('realesrgan')
-        for spec in REALESRGAN['licenses']:
-            shutil.copy2(download(spec, self.downloads), os.path.join(lic, spec['file']))
-        with open(os.path.join(lic, 'vcomp140.txt'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write('vcomp140.dll is Microsoft\'s OpenMP runtime, part of the Visual C++ Redistributable, shipped in the '
-                    'Real-ESRGAN release zip next to the program that loads it.\n')
-        self.part('realesrgan', {k: v for k, v in REALESRGAN.items() if k != 'licenses'})
-        log('  realesrgan %s' % REALESRGAN['version'])
+        for license_spec in spec['licenses']:
+            shutil.copy2(download(license_spec, self.downloads), os.path.join(lic, license_spec['file']))
+        if not self.args.linux:
+            with open(os.path.join(lic, 'vcomp140.txt'), 'w', encoding='utf-8', newline='\n') as f:
+                f.write('vcomp140.dll is Microsoft\'s OpenMP runtime, part of the Visual C++ Redistributable, shipped in '
+                        'the Real-ESRGAN release zip next to the program that loads it.\n')
+        self.part('realesrgan', {k: v for k, v in spec.items() if k != 'licenses'})
+        log('  realesrgan %s (%s)' % (spec['version'], 'Linux' if self.args.linux else 'Windows'))
 
     # -- deps
 
@@ -1147,6 +1160,7 @@ def main():
     ap.add_argument('--only', choices=STEPS, action='append', help='run only these steps')
     ap.add_argument('--zip', help='also write the kit as this .zip')
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
+    ap.add_argument('--linux', action='store_true', help='the Linux release\'s parts (realesrgan: its Linux build)')
     ap.add_argument('--install-packages', action='store_true', help='only install the pinned MSYS2 packages '
                     '(tools/build_kit_packages.json) into --msys with pacman -U, their files SHA-256 checked')
     ap.add_argument('--install-dry-run', action='store_true', help='with --install-packages: pacman --print only')

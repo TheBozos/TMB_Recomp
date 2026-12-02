@@ -1004,12 +1004,15 @@ class LinuxRelease(Release):
             if not os.path.isdir(src):
                 raise ReleaseError('%s has no deps/ (--kit)' % self.args.kit)
             link_tree(src, os.path.join(self.kit, 'deps'))
-            deps = {}
+            deps = realesrgan = {}
         else:
             work = os.path.join(self.work, 'kit-work')
-            run(self.kit_tool() + ['--out', self.kit, '--only', 'deps', '--downloads', self.downloads, '--work', work])
+            run(self.kit_tool() + ['--out', self.kit, '--only', 'deps', '--only', 'realesrgan', '--linux',
+                                   '--downloads', self.downloads, '--work', work])
             with open(os.path.join(self.kit, '.parts', 'deps.json')) as f:
                 deps = json.load(f)
+            with open(os.path.join(self.kit, '.parts', 'realesrgan.json')) as f:
+                realesrgan = json.load(f)
             rmtree(os.path.join(self.kit, '.parts'))
         for name in ('sdl3', 'imgui'):
             if not os.path.isdir(os.path.join(self.kit, 'deps', name + '-src')):
@@ -1021,8 +1024,10 @@ class LinuxRelease(Release):
                          'platform': 'linux', 'made_from': self.commit,
                          'layout': {'deps': '<name>-src FetchContent sources: sdl3, imgui (the compiler, Python and '
                                             'FFmpeg are the system\'s)',
+                                    'realesrgan': 'Real-ESRGAN ncnn-vulkan (Linux) and its realesrgan-x4plus model '
+                                                  '(the optional enhanced textures)',
                                     'licenses': 'license files per component'},
-                         'deps': deps}
+                         'deps': deps, 'realesrgan': realesrgan}
         with open(os.path.join(self.kit, 'kit_manifest.json'), 'w') as f:
             json.dump(self.manifest, f, indent=1)
         log('  kit (Linux, libraries\' sources only): %.1f MB' % (dir_size(self.kit) / 1e6))
@@ -1078,6 +1083,9 @@ class LinuxRelease(Release):
                 os.makedirs(d, exist_ok=True)
                 for n in files:
                     shutil.copy2(os.path.join(src, n), d)
+        esrgan = os.path.join(self.kit, 'licenses', 'realesrgan')
+        if os.path.isdir(esrgan):
+            shutil.copytree(esrgan, os.path.join(lic, 'realesrgan'))
         os.makedirs(os.path.join(lic, 'launcher-font-exo2'))
         shutil.copy2(os.path.join(self.font_dir(), 'OFL.txt'), os.path.join(lic, 'launcher-font-exo2', 'OFL.txt'))
         write_text(os.path.join(lic, 'README.txt'), LINUX_LICENSES_README.format(name=self.name))
@@ -1101,7 +1109,7 @@ class LinuxRelease(Release):
 
     def step_tar(self):
         problems = audit_tree(self.stage, allow_pe=True)
-        problems = [p for p in problems if not p.startswith(LINUX_LAUNCHER + ':')]
+        problems = [p for p in problems if not p.startswith(tuple(n + ':' for n in LINUX_PROGRAMS))]
         if problems:
             raise ReleaseError('the release folder holds what looks like game data:\n  ' + '\n  '.join(problems[:20]))
         t = time.time()
@@ -1259,6 +1267,9 @@ LINUX_PYTHON3 = '''#!/bin/sh
 exec python3 "$@"
 '''
 
+# The ELF programs a Linux release carries: its launcher and Real-ESRGAN (the enhanced textures).
+LINUX_PROGRAMS = (LINUX_LAUNCHER, 'kit/realesrgan/realesrgan-ncnn-vulkan')
+
 LINUX_REQUIRED = (LINUX_LAUNCHER, 'README.txt', 'CHANGELOG.md', RECOMPLAUNCHER_JSON, 'kit/python3', 'LICENSES/TMB_Recomp/LICENSE',
                   'LICENSES/BozoEngine/LICENSE', 'source/release.ini', 'kit/kit_manifest.json',
                   'source/tools/tmb_build.py', 'source/BozoEngine/CMakeLists.txt', 'kit/deps/sdl3-src/CMakeLists.txt',
@@ -1293,7 +1304,7 @@ def verify_tar(path, top=TOP):
             if game_name(rel) or (rel.lower().endswith(GAME_EXTENSIONS) and not allowed_extension(rel)):
                 problems.append('%s: named like a file of the game' % n)
             head = tf.extractfile(m).read(0x8006)
-            if head[:4] == b'\x7fELF' and rel != LINUX_LAUNCHER:
+            if head[:4] == b'\x7fELF' and rel not in LINUX_PROGRAMS:
                 problems.append('%s: an ELF file' % n)
             if len(head) >= 0x8006 and head[0x8001:0x8006] == b'CD001':
                 problems.append('%s: an ISO9660 volume' % n)
@@ -1461,6 +1472,8 @@ TMB_Recomp/LICENSE    TMB_Recomp's own code in source/ (MIT)
 BozoEngine/LICENSE    BozoEngine, the recompiler and runtime in source/BozoEngine (MIT)
 libraries/            the libraries compiled into the game and the launcher (SDL3, Dear ImGui), their sources in
                       kit/deps
+realesrgan/           Real-ESRGAN ncnn-vulkan and its model in kit/realesrgan (MIT, BSD-3-Clause), the
+                      optional enhanced textures
 launcher-font-exo2/   the launcher's font, Exo 2 (SIL Open Font License 1.1)
 
 No GPL program is redistributed: the compiler, Python and FFmpeg are your system's.
@@ -1499,6 +1512,9 @@ Install
   4. Click "Prepare the game". It takes a few minutes, once (converting the textures and models, then compiling).
      You can stop it; it continues later.
   5. Click "Play". In the game, F2 opens controls, video and cheats.
+  6. Optional: Settings > "Make enhanced textures" upscales every arena's and car's textures with Real-ESRGAN (in
+     kit/realesrgan), on your PC from your own disc: about 15 minutes with a recent graphics card, about 700 MB, and a
+     Vulkan graphics driver is needed. Nothing is downloaded or sent, and the result is yours alone: do not share it.
   Without the launcher: python3 source/tools/tmb_build.py --disc <your image> --out build --game game, then
   game/play_tmb.sh.
 

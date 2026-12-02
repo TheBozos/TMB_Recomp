@@ -3,6 +3,29 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.8.0 was published on 2026-12-02 after tagged CI and the owner's release request. Its draft assets were checked
+locally before publication:
+- both player ZIPs pass the SHA-256 and package audits, carry an identical 8,028-file payload, and are stamped with
+  the release commit and engine version `0.7.8`; the sources ZIP matches its hash; both carry the commit's
+  `recomplauncher.json`;
+- the Linux archive (`TMB_Recomp-0.8.0-linux.tar.gz`, new) matches its hash and passes `verify_tar`. Its `source/`
+  is the zips' but for line ends; `tmb-launcher`, `kit/python3` and Real-ESRGAN are executable;
+- the release's engine change (BozoEngine 0.7.8, #129) was checked before tagging: headless 1P (9,500 frames) and 4P
+  (8,500 frames) Windows records are identical to engine 0.6.0's, and the Linux build's game state equals Windows' on
+  every frame (the draw hash differs by GCC's fused multiply-adds only);
+- Windows: a fresh install in a path with spaces and accents was built offline from the disc with only the bundled
+  kit, stopped and resumed, played and exited normally, with menu/movie timing passing; the v0.7.3 install was
+  updated by its own updater, rebuilt and played; the v0.3.2 updater accepted the migration ZIP; player data was kept
+  in both update cases; Enhanced textures made 2,190 replacements;
+- Linux (Docker, Ubuntu 24.04, Mesa llvmpipe, Xvfb): the archive unpacked into a path with spaces and accents passes
+  the launcher's self-check; the launcher's self-test prepared the game from the disc (stopped and resumed) in 3:49
+  and played 40 s, but reported a failure when closing it: the game was killed by a repeated close signal (exit 143),
+  a self-test-only problem fixed after the release (#131, checked on this archive: exit 0). RecompLauncher's prepare
+  through `kit/python3` built the game in 160 s ("Ready to play"), said "Already built" when run again, and its start
+  played 600 frames with the cards in `recompdata`;
+- known leftover: `source/tools/__pycache__/tmb_build.cpython-314.pyc` is in every package, as in earlier releases
+  (removed for the next one, #131).
+
 v0.7.3 was published on 2026-12-01 after tagged CI and the owner's release request. Its draft assets were checked
 locally before publication:
 - both player ZIPs pass the SHA-256 and package audits, carry an identical 8,011-file payload, and are stamped with

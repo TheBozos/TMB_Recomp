@@ -266,6 +266,24 @@ class ReleaseTests(unittest.TestCase):
                 archive.writestr('TMB_Recomp_Bozo/source/hidden.dat', b'\x7fELF' + b'\0' * 100)
             self.assertTrue(any('an ELF file' in error for error in make_release.verify_zip(path)))
 
+    def test_no_bytecode_cache_in_a_release(self):
+        with tempfile.TemporaryDirectory() as folder:
+            stage = Path(folder) / 'stage'
+            (stage / 'source/tools/__pycache__').mkdir(parents=True)
+            (stage / 'source/tools/__pycache__/tmb_build.cpython-314.pyc').write_bytes(b'cache')
+            (stage / 'source/tools/tmb_build.py').write_text('x')
+            make_release.remove_bytecode_caches(str(stage))
+            self.assertFalse((stage / 'source/tools/__pycache__').exists())
+            self.assertTrue((stage / 'source/tools/tmb_build.py').exists())
+            path = Path(folder) / 'cached.zip'
+            with zipfile.ZipFile(path, 'w') as archive:
+                for name in REQUIRED:
+                    archive.writestr('TMB_Recomp_Bozo/' + name, b'fixture')
+                archive.writestr('TMB_Recomp_Bozo/source/tools/__pycache__/tmb_build.cpython-314.pyc', b'cache')
+            self.assertTrue(any('bytecode cache' in p for p in make_release.verify_zip(str(path))))
+            tar = self.linux_release(folder, [('source/tools/__pycache__/x.pyc', b'cache')])
+            self.assertTrue(any('bytecode cache' in p for p in make_release.verify_tar(str(tar))))
+
     def linux_release(self, folder, extra=()):
         stage = Path(folder) / 'stage'
         for name in make_release.LINUX_REQUIRED:

@@ -7,6 +7,8 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-02
+
 ### Added
 
 - **A Linux download**, `TMB_Recomp-<version>-linux.tar.gz`: the same launcher for Linux (`tmb-launcher`), the code,
@@ -329,7 +331,8 @@ The first release. You build the game on your own PC from your own USA disc; not
 - Technical: built from TMB_Recomp's code and the PS2Recomp fork (`native/renderer`) with the build kit's GCC 16.2,
   FFmpeg 9.0.2 and Python 3.14; the default mode has no GS, VU or SPU2 emulation and no IOP hardware model.
 
-[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.7.3...HEAD
+[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/TheBozos/TMB_Recomp/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/TheBozos/TMB_Recomp/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/TheBozos/TMB_Recomp/compare/v0.7.0...v0.7.1

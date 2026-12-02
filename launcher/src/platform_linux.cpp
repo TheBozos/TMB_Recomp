@@ -327,6 +327,7 @@ namespace plat
     {
         pid_t pid = 0;
         bool group = false, reaped = false;
+        bool closeAsked = false; // requestClose's SIGTERM: sent once
         int status = 0;
         int readFd = -1;
         std::thread reader;
@@ -493,6 +494,7 @@ namespace plat
             return false;
         }
         impl->pid = pid;
+        impl->closeAsked = false;
         impl->group = captureOutput;
         if (captureOutput)
         {
@@ -545,8 +547,13 @@ namespace plat
 
     void Process::requestClose()
     {
-        if (impl->pid > 0 && !impl->reap())
+        // Once: the game's SDL turns SIGTERM into a quit, then restores the default handlers as it shuts down, so a
+        // second one (a caller asking every frame, as WM_CLOSE may be on Windows) would kill it mid-shutdown (exit 143).
+        if (impl->pid > 0 && !impl->closeAsked && !impl->reap())
+        {
+            impl->closeAsked = true;
             ::kill(impl->pid, SIGTERM);
+        }
     }
 
     namespace

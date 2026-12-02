@@ -271,6 +271,15 @@ def parse_ini(path):
     return out
 
 
+def remove_bytecode_caches(folder):
+    """Python's bytecode caches (__pycache__/) a step left in the release folder (importing tmb_build from the
+    exported source writes one): they hold the build machine's paths, and the player's Python makes its own."""
+    for dirpath, dirnames, _files in os.walk(folder):
+        if '__pycache__' in dirnames:
+            rmtree(os.path.join(dirpath, '__pycache__'))
+            dirnames.remove('__pycache__')
+
+
 def pe_imports_of(path, tools_dir):
     sys.path.insert(0, tools_dir)
     try:
@@ -805,6 +814,7 @@ class Release:
         return '_A test build: no changelog entry for %s._' % self.version
 
     def step_zip(self):
+        remove_bytecode_caches(self.stage)
         problems = [p for p in audit_tree(self.stage, allow_pe=True)]
         if problems:
             raise ReleaseError('the release folder holds what looks like game data:\n  ' + '\n  '.join(problems[:20]))
@@ -1108,6 +1118,7 @@ class LinuxRelease(Release):
             f.write(manifest)
 
     def step_tar(self):
+        remove_bytecode_caches(self.stage)
         problems = audit_tree(self.stage, allow_pe=True)
         problems = [p for p in problems if not p.startswith(tuple(n + ':' for n in LINUX_PROGRAMS))]
         if problems:
@@ -1246,6 +1257,8 @@ def verify_zip(path, top=TOP):
                 continue
             if game_name(rel) or (rel.lower().endswith(GAME_EXTENSIONS) and not allowed_extension(rel)):
                 problems.append('%s: named like a file of the game' % n)
+            if rel.startswith('source/') and ('/__pycache__/' in rel or rel.endswith('.pyc')):
+                problems.append('%s: a Python bytecode cache (it holds the build machine paths)' % n)
             with zf.open(info) as f:
                 head = f.read(0x8006)
             if head[:4] == b'\x7fELF':
@@ -1303,6 +1316,8 @@ def verify_tar(path, top=TOP):
                 continue
             if game_name(rel) or (rel.lower().endswith(GAME_EXTENSIONS) and not allowed_extension(rel)):
                 problems.append('%s: named like a file of the game' % n)
+            if rel.startswith('source/') and ('/__pycache__/' in rel or rel.endswith('.pyc')):
+                problems.append('%s: a Python bytecode cache (it holds the build machine paths)' % n)
             head = tf.extractfile(m).read(0x8006)
             if head[:4] == b'\x7fELF' and rel not in LINUX_PROGRAMS:
                 problems.append('%s: an ELF file' % n)

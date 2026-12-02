@@ -17,6 +17,14 @@ under "Unreleased" as they land, then move them under the new version's heading 
 - RecompLauncher can install and run the Linux download too (`recomplauncher.json`: `kit/python3`, the system's, for
   the setup step; `game/tmb` to play).
 
+### Changed
+
+- **BozoEngine 0.7.8** (from 0.6.0). The game's sine and cosine (the C runtime's `sinf` and `cosf` the reference
+  build used) are computed the same way on every platform, bit for bit as on Windows, so the Linux build plays exactly
+  as the Windows one: the same game state on every frame of the checked 1P and 4P routes, where it drifted after about
+  90 seconds before. The snow's sway and the 2D rotations use them too. Windows plays as before (every checked frame
+  identical).
+
 ## [0.7.3] - 2026-12-01
 
 ### Added

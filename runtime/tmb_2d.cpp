@@ -11,6 +11,7 @@
 
 #include "tmb_port.h"
 #include "bozo/render/renderer.h"
+#include "bozo/libs/crt_math.h"
 #include "bozo/render/texture.h"
 #include "bozo/render/movie.h"
 #include <mutex>
@@ -571,11 +572,13 @@ namespace tmb::twod
             return a - kTwoPi * std::floor((a + kPi) / kTwoPi);
         }
         // mathfRotMatrixRPH(m, angles): the rotation of angles (x, y, z) (sines and cosines as the game combines them),
-        // rows of three.
+        // rows of three. The sines and cosines are the reference's C runtime's (crtSinf, crtCosf: the same bits on every
+        // platform).
         void rotationRph(const float angles[3], float m[3][3])
         {
-            const float sx = std::sin(angles[0]), cx = std::cos(angles[0]), sy = std::sin(angles[1]), cy = std::cos(angles[1]);
-            const float sz = std::sin(angles[2]), cz = std::cos(angles[2]);
+            const float sx = bozo::libs::crtSinf(angles[0]), cx = bozo::libs::crtCosf(angles[0]),
+                        sy = bozo::libs::crtSinf(angles[1]), cy = bozo::libs::crtCosf(angles[1]);
+            const float sz = bozo::libs::crtSinf(angles[2]), cz = bozo::libs::crtCosf(angles[2]);
             m[0][0] = cy * cz + sy * sx * sz;
             m[0][1] = -cy * sz + sy * sx * cz;
             m[0][2] = -sy * cx;

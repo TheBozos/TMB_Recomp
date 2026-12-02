@@ -427,8 +427,11 @@ class RecompLauncherTests(unittest.TestCase):
         # Redump's Twisted Metal: Black (USA), SCUS-97101 v1.00: its one dump, a DVD-5 (redump.org/disc/15035).
         self.assertEqual(disc['dumps'], [{'name': 'USA', 'size': 3799744512, 'crc32': '347e93f9'}])
         prepare, start = m['prepare'], m['start']
-        self.assertEqual(prepare['program'], ['kit/python/python.exe'])
+        # Windows: the kit's Python; Linux: kit/python3, the system's (the first that exists runs).
+        self.assertEqual(prepare['program'], ['kit/python/python.exe', 'kit/python3'])
         self.assertIn('kit/python/python.exe', REQUIRED)
+        self.assertIn('kit/python3', make_release.LINUX_REQUIRED)
+        self.assertTrue(make_release.LINUX_PYTHON3.startswith('#!/bin/sh'))
         self.assertIn('{install}/source/tools/tmb_build.py', prepare['args'])
         self.assertIn('source/tools/tmb_build.py', REQUIRED)
         # The disc as one argument: RecompLauncher leaves it out when the player's copy is gone (keeps_copy).
@@ -444,7 +447,8 @@ class RecompLauncherTests(unittest.TestCase):
             if '/' in a:
                 self.assertTrue(a.split('=', 1)[-1].startswith(('{install}/', '{input:')), a)
         self.assertEqual(prepare['done'], ['{install}/game/built_from.ini'])
-        self.assertEqual(start['program'], ['game/' + tmb_build.GAME_EXE + '.exe'])
+        self.assertEqual(start['program'], ['game/' + tmb_build.GAME_EXE + '.exe', 'game/' + tmb_build.GAME_EXE])
+        self.assertEqual(set(m['system']), {'windows', 'linux'})
         self.assertEqual(start['args'], ['--elf', '{install}/game/' + tmb_build.ELF_NAME, '--iso',
                                          '{install}/game/disc.iso'])
         # Everything the game writes (cards, settings, logs, save states) in RecompLauncher's {data}.

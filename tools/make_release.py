@@ -1014,6 +1014,9 @@ class LinuxRelease(Release):
         for name in ('sdl3', 'imgui'):
             if not os.path.isdir(os.path.join(self.kit, 'deps', name + '-src')):
                 raise ReleaseError('the Linux kit has no deps/%s-src' % name)
+        # recomplauncher.json's prepare runs kit/python/python.exe on Windows and this on Linux: the system's python3.
+        write_text(os.path.join(self.kit, 'python3'), LINUX_PYTHON3)
+        os.chmod(os.path.join(self.kit, 'python3'), 0o755)
         self.manifest = {'kit': NAME + ' build kit', 'kit_version': self.kit_version(), 'engine': 'BozoEngine',
                          'platform': 'linux', 'made_from': self.commit,
                          'layout': {'deps': '<name>-src FetchContent sources: sdl3, imgui (the compiler, Python and '
@@ -1250,7 +1253,13 @@ def verify_zip(path, top=TOP):
     return problems
 
 
-LINUX_REQUIRED = (LINUX_LAUNCHER, 'README.txt', 'CHANGELOG.md', RECOMPLAUNCHER_JSON, 'LICENSES/TMB_Recomp/LICENSE',
+# kit/python3 (Linux): what recomplauncher.json's prepare runs after kit/python/python.exe, the system's python3.
+LINUX_PYTHON3 = '''#!/bin/sh
+# The system's Python 3, for recomplauncher.json's prepare (Windows: kit/python/python.exe).
+exec python3 "$@"
+'''
+
+LINUX_REQUIRED = (LINUX_LAUNCHER, 'README.txt', 'CHANGELOG.md', RECOMPLAUNCHER_JSON, 'kit/python3', 'LICENSES/TMB_Recomp/LICENSE',
                   'LICENSES/BozoEngine/LICENSE', 'source/release.ini', 'kit/kit_manifest.json',
                   'source/tools/tmb_build.py', 'source/BozoEngine/CMakeLists.txt', 'kit/deps/sdl3-src/CMakeLists.txt',
                   'kit/deps/imgui-src/imgui.cpp')

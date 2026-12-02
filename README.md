@@ -24,7 +24,7 @@ PC services. BozoEngine replaces the PS2Recomp fork completely; the player build
 > |---|---|
 > | `SCUS_971.01` | `3ff17f4897552e355d0bb8c3abfa5125fe3ff2ef` |
 
-## For players (Windows)
+## For players (Windows and Linux)
 
 You build the game yourself, on your PC, from **your own disc**: nothing of the game is in the download.
 
@@ -55,6 +55,22 @@ remains available for comparison. The steps below describe the native packages.
 build, show the video settings on the game's page and back up the memory cards. A game set up there keeps its saves,
 settings and logs in its own `recompdata` folder, not in `%APPDATA%\TMB_Recomp`: copy `mc0` across to bring saves
 from TMB Launcher. Enhanced textures are made by TMB Launcher only.
+
+**Linux.** Download `TMB_Recomp-<version>-linux.tar.gz` and check it (`sha256sum`). It holds the same launcher
+(`tmb-launcher`), our code, the SDL3 and Dear ImGui sources and Real-ESRGAN, but no compiler: the game is built with
+your system's. Install GCC, CMake, Ninja, pkg-config, Python 3 and the FFmpeg (`libavcodec`, `libavutil`), X11 or
+Wayland, OpenGL and audio development files; on Debian or Ubuntu:
+
+```bash
+sudo apt install build-essential cmake ninja-build pkg-config python3 libavcodec-dev libavutil-dev libx11-dev \
+  libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev libxfixes-dev libxkbcommon-dev \
+  libwayland-dev libdecor-0-dev libegl-dev libgl-dev libpipewire-0.3-dev libpulse-dev libasound2-dev libudev-dev
+```
+
+On Fedora, Arch or openSUSE, **Prepare the game** names the packages when one is missing. Then `tar xzf` it anywhere
+with about 10 GB free, run `TMB_Recomp_Bozo/tmb-launcher` and follow steps 4 to 7 above. The disc picker is your
+desktop's file dialog (xdg-desktop-portal) or zenity. Saves and settings are in `~/.local/share/tmb_recomp`; Update
+installs the next Linux release. Enhanced textures need a Vulkan driver, as on Windows.
 
 Requires **Windows 10 version 1903 or newer / Windows 11, an AVX2 and FMA capable CPU, and OpenGL 3.3**.
 Original heat haze around fire and explosions is enabled by default. `BOZO_HEAT_HAZE=0` disables it for comparisons
@@ -127,7 +143,7 @@ those comparisons from actual native play. [docs/RECOMP_NOTES.md](docs/RECOMP_NO
 | Every Challenge arena rechecked on BozoEngine | 🔧 |
 | Every story level to the endings | 🔧 |
 | Fresh standard-user Windows installation and four physical controllers | 🔧 |
-| Linux player build validated on the new runtime | ⏳ |
+| Linux player build: the launcher builds from the disc, plays and updates (Ubuntu 24.04, X11, Mesa) | 🧪 |
 | Widescreen | ⏳ |
 
 **Native port**: the shared goal of The Bozos' ports is to draw and play sound directly from the game's own data,
@@ -201,8 +217,8 @@ PS2Recomp remains credited in the project's history and available in the v0.3.2 
 
 The player package brings its own build tools. To build from the repository:
 
-- Windows 10 version 1903 or newer / Windows 11; Windows is the validated player target. Linux portability is not yet
-  validated for this migration.
+- Windows 10 version 1903 or newer / Windows 11, or a 64-bit Linux with X11 or Wayland (GCC 13 or newer).
+  Windows is the most tested target.
 - An **AVX2 and FMA capable CPU**, OpenGL 3.3, about 10 GB free for preparation, and your own USA disc.
 - CMake 3.21+, Ninja, Python 3 and a C++20 compiler. The matching kit's GCC is the validated Windows configuration;
   MSVC is not supported for this port.

@@ -7,6 +7,16 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Added
+
+- **A Linux download**, `TMB_Recomp-<version>-linux.tar.gz`: the same launcher for Linux (`tmb-launcher`), the code,
+  the SDL3 and Dear ImGui sources and Real-ESRGAN's Linux build. It builds the game with your system's compiler, Python
+  and FFmpeg; **Prepare the game** names the packages to install for your distribution when one is missing, the Update
+  button installs the next Linux release, and **Make enhanced textures** works as on Windows (Vulkan needed). Saves
+  and settings are in `~/.local/share/tmb_recomp`.
+- RecompLauncher can install and run the Linux download too (`recomplauncher.json`: `kit/python3`, the system's, for
+  the setup step; `game/tmb` to play).
+
 ## [0.7.3] - 2026-12-01
 
 ### Added

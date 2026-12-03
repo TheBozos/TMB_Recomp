@@ -3,6 +3,25 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.8.1 was published on 2026-12-03 after tagged CI and the owner's release request. Its draft assets were checked
+locally before publication, and the published files are byte-identical to the checked ones:
+- both player ZIPs pass the SHA-256 and package audits, carry an identical 8,027-file payload, and are stamped with
+  the release commit and engine version `0.7.8`; the sources ZIP matches its hash; both carry the commit's
+  `recomplauncher.json`; no package holds Python's bytecode cache any more (#131);
+- the Linux archive matches its hash and passes `verify_tar`; its `source/` is the zips' but for line ends;
+- the release's fix (red flashes after a lost level's retry, #133) was reproduced and checked before tagging: Prison
+  Passage driven by the story pad script to a game over and its retry (`TMB_KILL_PLAYER=15 TMB_PLAYER_LIVES=1`),
+  about 1,040 captures, had 4 solid-red and 7 half-red frames before the fix and none after;
+- Windows: a fresh install in a path with spaces and accents was built offline from the disc with only the bundled
+  kit, stopped and resumed, played and exited normally, with menu/movie timing passing; the v0.8.0 install was
+  updated by its own updater, rebuilt and played (a first run failed movie 1 at 28.4 pictures/s with the game clock
+  at 0.991; the rerun passed at 29.97); the v0.3.2 updater accepted the migration ZIP; player data was kept in both
+  update cases; Enhanced textures made 2,190 replacements;
+- Linux (Docker, Ubuntu 24.04, Mesa llvmpipe, Xvfb): the archive unpacked into a path with spaces and accents passes
+  the launcher's self-check; the launcher's self-test prepared the game from the disc (stopped and resumed), played
+  40 s and closed it with exit code 0 (the close-signal fix, #131); RecompLauncher's prepare through `kit/python3`
+  built the game in 186 s ("Ready to play"), said "Already built" when run again, and its start played 600 frames.
+
 v0.8.0 was published on 2026-12-02 after tagged CI and the owner's release request. Its draft assets were checked
 locally before publication:
 - both player ZIPs pass the SHA-256 and package audits, carry an identical 8,028-file payload, and are stamped with

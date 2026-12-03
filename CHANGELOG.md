@@ -7,11 +7,17 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-03
+
 ### Fixed
 
 - **Red flashes after retrying a lost level** (reported on Prison Passage in story mode). The level's reload left the
   loading bar's vblank callback running, and the native 2D drew the last load's full bar over the match's frames. It is
   now drawn only while the game shows it (as the game's own `informProgressBar` does too).
+- Linux: closing the game from the launcher sends it one stop signal, not one a frame (a second one could kill the game
+  while it was closing).
+- The packages no longer carry Python's bytecode cache (`source/tools/__pycache__`), which held the build machine's
+  paths.
 
 ### Added
 
@@ -342,7 +348,8 @@ The first release. You build the game on your own PC from your own USA disc; not
 - Technical: built from TMB_Recomp's code and the PS2Recomp fork (`native/renderer`) with the build kit's GCC 16.2,
   FFmpeg 9.0.2 and Python 3.14; the default mode has no GS, VU or SPU2 emulation and no IOP hardware model.
 
-[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/TheBozos/TMB_Recomp/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/TheBozos/TMB_Recomp/compare/v0.7.1...v0.7.2

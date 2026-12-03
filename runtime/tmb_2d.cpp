@@ -803,6 +803,9 @@ namespace tmb::twod
             informProgressBar__Ff_0x1fc8d0(rdram, ctx, runtime);
             if (!on())
                 return;
+            // Without a bar shown (gp - 0x3280 zero) the game's informProgressBar returns at once: nothing drawn either.
+            if (word(rdram, gp + kGpBarShown) == 0u)
+                return;
             noteGp(gp);
             g_barGp.store(gp, std::memory_order_relaxed);
             g_rdram.store(rdram, std::memory_order_relaxed);
@@ -1046,7 +1049,10 @@ namespace tmb::twod
             }
             setWord(rdram, gp + kGpBarFlip, word(rdram, gp + kGpBarFlip) ^ 1u);
             setWord(rdram, gp + kGpBarProgress, std::min<uint32_t>(word(rdram, gp + kGpBarProgress) + 1u, 0x400u));
-            loadingBar(rdram, gp);
+            // Still called once a load in a match (a lost level's retry) has ended, with the bar hidden (gp - 0x3280
+            // zero): drawn then, the bar covered the match's frames in red.
+            if (word(rdram, gp + kGpBarShown) != 0u)
+                loadingBar(rdram, gp);
             ctx->pc = getRegU32(ctx, 31); // jr $ra
         }
     }

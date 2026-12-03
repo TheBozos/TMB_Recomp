@@ -862,6 +862,44 @@ namespace
             const char *value = std::getenv("TMB_KILL_ENEMIES");
             return value && *value ? static_cast<uint32_t>(std::atof(value) * 50.0) : 0u;
         }();
+        // TMB_KILL_PLAYER=<s> (testing, story's lost lives and game over): player 1's car takes the same hit every <s>
+        // seconds.
+        static const uint32_t s_playerInterval = []
+        {
+            const char *value = std::getenv("TMB_KILL_PLAYER");
+            return value && *value ? static_cast<uint32_t>(std::atof(value) * 50.0) : 0u;
+        }();
+        static uint32_t s_playerUpdates = 0;
+        if (s_playerInterval != 0u && g_theGame != 0u && ++s_playerUpdates % s_playerInterval == 0u)
+        {
+            float health = 0.0f;
+            std::memcpy(&health, rdram + ((0x00257B50u + 1012u) & 0x1FFFFFFu), 4);
+            if (health > 0.0f)
+            {
+                rdram[0x00257B50u + 0x475u] = 1u; // takes hits (0 in a story started past the first level)
+                R5900Context call = *ctx;
+                SET_GPR_U32(&call, 4, 0x00257B50u);
+                SET_GPR_U32(&call, 5, 0x00257B50u);
+                SET_GPR_U32(&call, 6, 10000u);
+                // The attacker: the first opponent still alive (the player's own index, 0, does no damage).
+                int32_t count = 0, attacker = 1;
+                std::memcpy(&count, rdram + ((g_theGame + 0x001B3DB4u) & 0x1FFFFFFu), 4);
+                for (int32_t index = 1; index < std::min(count, 64); ++index)
+                {
+                    float other = 0.0f;
+                    std::memcpy(&other, rdram + ((g_theGame + static_cast<uint32_t>(index) * 0x2D00u + 1012u) & 0x1FFFFFFu), 4);
+                    if (other > 0.0f)
+                    {
+                        attacker = index;
+                        break;
+                    }
+                }
+                SET_GPR_U32(&call, 7, static_cast<uint32_t>(attacker));
+                vehicleTakeHit__7VehicleP8_fvectorii_0x1ad208(rdram, &call, runtime);
+                std::memcpy(&health, rdram + ((0x00257B50u + 1012u) & 0x1FFFFFFu), 4);
+                std::fprintf(stderr, "[tmb:kill] player 1 hit by vehicle %d: health %.0f\n", attacker, health);
+            }
+        }
         static uint32_t s_updates = 0;
         if (s_interval == 0u || g_theGame == 0u || ++s_updates % s_interval != 0u)
             return;

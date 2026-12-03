@@ -350,6 +350,10 @@ namespace tmb::cheats
                 std::fprintf(stderr, "[tmb:cheats] story starts at level %s\n", kLevelNames[start]);
             }
             s_lastLevel = static_cast<int32_t>(word(rdram, progress + kStoryLevel));
+            // TMB_PLAYER_LIVES=<n> (testing, story's game over): player 1's lives (InitPlayerLives' + 0x2370) kept at most n.
+            static const int s_lives = [] { const char *v = std::getenv("TMB_PLAYER_LIVES"); return v && *v ? std::atoi(v) : -1; }();
+            if (s_lives >= 0 && static_cast<int32_t>(word(rdram, progress + 0x2370u)) > s_lives)
+                setWord(rdram, progress + 0x2370u, static_cast<uint32_t>(s_lives));
         }
         static const bool s_on = std::getenv("TMB_LOG_PROGRESS") != nullptr;
         if (!s_on)

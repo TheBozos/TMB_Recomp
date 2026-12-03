@@ -7,6 +7,17 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Red flashes after retrying a lost level** (reported on Prison Passage in story mode). The level's reload left the
+  loading bar's vblank callback running, and the native 2D drew the last load's full bar over the match's frames. It is
+  now drawn only while the game shows it (as the game's own `informProgressBar` does too).
+
+### Added
+
+- Testing switches: `TMB_KILL_PLAYER=<s>` (player 1's car takes a fatal hit every `<s>` seconds) and
+  `TMB_PLAYER_LIVES=<n>` (player 1's story lives kept at most `n`), to reach a lost level and its retry in a script.
+
 ## [0.8.0] - 2026-12-02
 
 ### Added

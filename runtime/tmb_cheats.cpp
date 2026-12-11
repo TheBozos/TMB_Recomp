@@ -218,78 +218,86 @@ namespace tmb::cheats
         }
 
 #if defined(BOZO_SETTINGS_UI)
-        void perPlayer(const char *label, std::atomic<uint32_t> &flags, int players)
+        // A cheat for each player: one switch for all of them, then one each (the match's players, else P1).
+        void perPlayer(const char *label, const char *description, std::atomic<uint32_t> &flags, int players)
         {
-            ImGui::PushID(label);
+            namespace ui = bozo::app::ui;
             uint32_t mask = flags.load(std::memory_order_relaxed);
             // On for every player of the match (every player when there is none yet).
             const uint32_t present = players > 0 ? (1u << players) - 1u : (1u << kMaxPlayers) - 1u;
             bool all = (mask & present) == present;
-            if (ImGui::Checkbox(label, &all))
+            ui::beginRow(label, description);
+            const float u = ImGui::GetStyle().FontScaleDpi;
+            if (ui::checkbox("All", &all))
                 mask = all ? (1u << kMaxPlayers) - 1u : 0u;
             for (int player = 0; player < std::max(players, 1); ++player)
             {
-                ImGui::SameLine(player == 0 ? 220.0f : 0.0f);
+                ImGui::SameLine(0.0f, 18.0f * u);
                 bool on = mask >> player & 1u;
                 char name[8];
                 std::snprintf(name, sizeof(name), "P%d", player + 1);
-                if (ImGui::Checkbox(name, &on))
+                if (ui::checkbox(name, &on))
                     mask = on ? mask | 1u << player : mask & ~(1u << player);
             }
+            ui::endRow();
             flags.store(mask, std::memory_order_relaxed);
-            ImGui::PopID();
         }
 
         void drawTab()
         {
+            namespace ui = bozo::app::ui;
             const uint8_t *rdram = g_rdram.load(std::memory_order_relaxed);
             const uint32_t game = g_theGame.load(std::memory_order_relaxed);
             const int players = rdram ? playerCount(rdram, game) : 0;
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.0f * ImGui::GetStyle().FontScaleDpi);
             ImGui::TextDisabled(players ? "In a match: %d player(s). Changes apply at once." : "They act in a match.", players);
 
+            ui::heading("Game");
             bool unlock = g_unlockAll.load(std::memory_order_relaxed);
-            if (ImGui::Checkbox("Unlock everything (levels, vehicles, movies)", &unlock))
+            if (ui::toggleRow("Unlock everything", "Levels, vehicles and movies, opened in the menus; saving the game while it is on keeps "
+                                                   "them on the card.",
+                              &unlock))
                 g_unlockAll.store(unlock, std::memory_order_relaxed);
-            ImGui::TextDisabled("Opened in the menus; saving the game while it is on keeps them on the card.");
-
-            int start = g_storyStart.load(std::memory_order_relaxed);
-            ImGui::SetNextItemWidth(420.0f);
-            if (ImGui::BeginCombo("Story: start at", start < 0 ? "the first level (as the game)" : kLevelNames[start]))
             {
-                if (ImGui::Selectable("the first level (as the game)", start < 0))
-                    start = -1;
+                // The story's first level: the game's, or one of kLevelOrder's.
+                std::vector<const char *> names = {"The first level (as the game)"};
                 for (const int i : kLevelOrder)
-                    if (ImGui::Selectable(kLevelNames[i], start == i))
-                        start = i;
-                ImGui::EndCombo();
+                    names.push_back(kLevelNames[i]);
+                const int start = g_storyStart.load(std::memory_order_relaxed);
+                int index = 0;
+                for (size_t k = 0; k < std::size(kLevelOrder); ++k)
+                    if (kLevelOrder[k] == start)
+                        index = static_cast<int>(k) + 1;
+                if (ui::choiceRow("Story: start at", "For testing: a new story begins at this level, then goes on as the game chains them.",
+                                  &index, names.data(), static_cast<int>(names.size())))
+                    g_storyStart.store(index == 0 ? -1 : kLevelOrder[index - 1], std::memory_order_relaxed);
             }
-            g_storyStart.store(start, std::memory_order_relaxed);
-            ImGui::TextDisabled("For testing: a new story begins at this level, then goes on as the game chains them.");
 
-            ImGui::SeparatorText("Players");
-            perPlayer("Infinite health", g_infiniteHealth, players);
-            perPlayer("Infinite ammo", g_infiniteAmmo, players);
-            perPlayer("Infinite energy", g_infiniteEnergy, players);
-            ImGui::TextDisabled("Health and energy held at their maximum; weapons and specials not spent.");
+            ui::heading("Players");
+            perPlayer("Infinite health", "Held at its maximum.", g_infiniteHealth, players);
+            perPlayer("Infinite ammo", "Weapons and specials not spent.", g_infiniteAmmo, players);
+            perPlayer("Infinite energy", "Held at its maximum.", g_infiniteEnergy, players);
 
-            ImGui::SeparatorText("Opponents");
+            ui::heading("Opponents");
             bool noAi = g_noAi.load(std::memory_order_relaxed);
-            if (ImGui::Checkbox("No AI (the computer's cars do nothing)", &noAi))
+            if (ui::toggleRow("No AI", "The computer's cars do nothing.", &noAi))
                 g_noAi.store(noAi, std::memory_order_relaxed);
             float cap = g_enemyCap.load(std::memory_order_relaxed);
             bool weak = cap >= 0.0f;
-            if (ImGui::Checkbox("Weak enemies", &weak))
+            if (ui::toggleRow("Weak enemies", "Their health kept at most the value below.", &weak))
                 cap = weak ? 10.0f : -1.0f;
             if (weak)
             {
-                ImGui::SameLine();
-                ImGui::SetNextItemWidth(200.0f);
-                ImGui::SliderFloat("health at most", &cap, 1.0f, 300.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
+                ui::beginRow("Enemy health at most", nullptr);
+                ImGui::SetNextItemWidth(ui::rowWidth());
+                ImGui::SliderFloat("##cap", &cap, 1.0f, 300.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
+                ui::endRow(ImGui::IsItemFocused());
             }
             g_enemyCap.store(cap, std::memory_order_relaxed);
             if (rdram && players)
             {
                 const uint32_t car = playerVehicle(rdram, game, 0);
+                ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.0f * ImGui::GetStyle().FontScaleDpi);
                 ImGui::TextDisabled("Player 1: health %.0f of %.0f, energy %d of %d", flt(rdram, car + kHealth), flt(rdram, car + kHealthMax),
                                     static_cast<int32_t>(word(rdram, car + kEnergy)), static_cast<int32_t>(word(rdram, car + kEnergyMax)));
             }

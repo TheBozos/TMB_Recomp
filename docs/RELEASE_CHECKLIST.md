@@ -3,6 +3,25 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.9.0 was published on 2026-12-14 (23:51 UTC on the 13th) after tagged CI and the owner's release request. Its
+draft assets were checked locally before publication, and the published hashes are the checked ones:
+- the first v0.9.0 tag's run failed in its Linux job: the launcher still compiled BozoEngine's `runtime/app/png.cpp`,
+  moved to `runtime/render/png_write.cpp` (#139; the pull requests' CI never builds the launcher). No release was
+  made; the tag was moved to the fix's merge (09001e1) and the run passed;
+- all four files match their SHA-256; the bozo ZIP and the Linux archive pass the package audit; both Windows ZIPs
+  carry the same 8,692 entries (the migration ZIP under `TMB_Recomp/`), stamped with the release commit and engine
+  version `0.7.59`;
+- the engine bump (0.7.8 to 0.7.59: the new settings window, the unlimited frame rate) was checked before tagging: the
+  headless 1P route (`ch1p_frames.txt`, 9,500 frames, deterministic) records identically to 0.7.8 on every field and
+  frame; unlimited on a 60 Hz monitor drew 615 to 660 pictures a second in the match with the game at 60;
+- Windows: a fresh install in a path with spaces and accents, only Windows on PATH and a scratch APPDATA, was built
+  from the disc by the launcher's self-test with only the bundled kit in 2:38, stopped at compile 40 % and resumed,
+  played 40 s and exited with code 0; a v0.8.1 install (built and played) was updated by its own updater to 0.9.0,
+  Play rebuilt it (2:29) and started the game, and the player's save folder was kept;
+- Linux (Docker, Ubuntu 24.04, Mesa llvmpipe, Xvfb): the archive unpacked into a path with spaces and accents passes
+  the launcher's self-check; its self-test prepared the game from the disc (stopped and resumed) in 5:34, played 40 s
+  and closed it with exit code 0.
+
 v0.8.1 was published on 2026-12-03 after tagged CI and the owner's release request. Its draft assets were checked
 locally before publication, and the published files are byte-identical to the checked ones:
 - both player ZIPs pass the SHA-256 and package audits, carry an identical 8,027-file payload, and are stamped with

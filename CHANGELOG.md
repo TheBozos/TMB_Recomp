@@ -7,13 +7,18 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Added
+- **Unlimited frame rate** (Video settings, the game's Options, RecompLauncher): as many pictures a second as the PC
+  draws, without waiting for the monitor, each one between two of the game's frames (the game itself still runs at
+  60). F3 now shows the pictures drawn while it is above the game's rate, with the game's own rate under it.
+
 ### Changed
 - **A new settings window (F2)**, made to be used with a controller: the game dimmed behind a panel, its sections on
   the left (LB / RB step through them), each setting a row saying what it does, switches and side-by-side choices
   instead of check boxes and drop-down lists. Controls shows the controller and the keyboard and mouse apart, each
   with its own bindings and settings. The Cheats tab uses the same switches.
-- **BozoEngine 0.7.57** (from 0.7.8). Besides the new settings window, a scripted one-player match (9,500 frames,
-  headless) plays out identically to 0.7.8 on every frame.
+- **BozoEngine 0.7.59** (from 0.7.8). Besides the new settings window and the unlimited frame rate, a scripted
+  one-player match (9,500 frames, headless) plays out identically to 0.7.8 on every frame.
 
 ### Fixed
 - After an update, the game could still be the previous version's: TMB Launcher's Play started the game built before the

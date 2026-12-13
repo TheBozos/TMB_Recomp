@@ -59,7 +59,8 @@
         { "label": "Monitor's refresh", "set": { "video/frame_rate": "monitor" } },
         { "label": "120", "set": { "video/frame_rate": "120" } },
         { "label": "144", "set": { "video/frame_rate": "144" } },
-        { "label": "240", "set": { "video/frame_rate": "240" } }
+        { "label": "240", "set": { "video/frame_rate": "240" } },
+        { "label": "Unlimited", "set": { "video/frame_rate": "unlimited" } }
       ],
       "defaults": { "video/frame_rate": "game" }
     },

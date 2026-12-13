@@ -32,6 +32,7 @@
 
 #include "tmb_port.h"
 #include "tmb_menu.h"
+#include "bozo/render/renderer.h"
 
 #include <algorithm>
 #include <chrono>
@@ -277,9 +278,11 @@ namespace tmb::menu
 
         std::vector<int> frameRates(const Menu &m)
         {
+            // The game's, the monitor's, a set one (video.ini, PS2X_FRAME_RATE), unlimited (as many as the PC draws).
             std::vector<int> rates = {0, -1};
-            if (m.video.frameRate > 0)
+            if (m.video.frameRate > 0 && m.video.frameRate != bozo::render::Renderer::kFrameRateUnlimited)
                 rates.push_back(m.video.frameRate);
+            rates.push_back(bozo::render::Renderer::kFrameRateUnlimited);
             return rates;
         }
         std::string frameRateText(int rate, int refresh)
@@ -288,6 +291,8 @@ namespace tmb::menu
                 return "60 (GAME)";
             if (rate < 0)
                 return refresh > 0 ? "MONITOR (" + std::to_string(refresh) + ")" : "MONITOR";
+            if (rate >= bozo::render::Renderer::kFrameRateUnlimited)
+                return "UNLIMITED";
             return std::to_string(rate);
         }
 

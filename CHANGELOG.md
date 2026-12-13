@@ -7,6 +7,8 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-14
+
 ### Added
 - **Unlimited frame rate** (Video settings, the game's Options, RecompLauncher): as many pictures a second as the PC
   draws, without waiting for the monitor, each one between two of the game's frames (the game itself still runs at
@@ -367,7 +369,8 @@ The first release. You build the game on your own PC from your own USA disc; not
 - Technical: built from TMB_Recomp's code and the PS2Recomp fork (`native/renderer`) with the build kit's GCC 16.2,
   FFmpeg 9.0.2 and Python 3.14; the default mode has no GS, VU or SPU2 emulation and no IOP hardware model.
 
-[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/TheBozos/TMB_Recomp/compare/v0.7.2...v0.7.3

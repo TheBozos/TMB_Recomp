@@ -6,7 +6,7 @@
 #include "platform.h"
 #include "ui.h"
 
-#include "bozo/app/png.h"
+#include "bozo/render/png_write.h"
 
 #include <SDL3/SDL.h>
 
@@ -74,7 +74,7 @@ namespace win
             const size_t stride = static_cast<size_t>(w) * 4;
             for (int y = 0; y < h; ++y) // GL's rows are bottom-up
                 std::copy_n(pixels.data() + static_cast<size_t>(h - 1 - y) * stride, stride, rows.data() + y * stride);
-            bozo::app::writePng(path, rows.data(), static_cast<uint32_t>(w), static_cast<uint32_t>(h));
+            bozo::render::writePng(path, rows.data(), static_cast<uint32_t>(w), static_cast<uint32_t>(h));
         }
     }
 

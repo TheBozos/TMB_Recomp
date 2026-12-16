@@ -33,6 +33,7 @@
 
 #include "tmb_port.h"
 #include "tmb_menu.h"
+#include "bozo/net/rules.h"
 
 #include <algorithm>
 #include <atomic>
@@ -136,7 +137,9 @@ namespace tmb::widescreen
                 const uint16_t w = vp ? half(rdram, vp + 4u) : 0;
                 fullWidth = fullWidth && (w == kNarrow || w == kWide);
             }
-            const bool want = fullWidth && h.widescreen && h.widescreen();
+            // Online (bozo::net::live()): the views stay 4:3 on every machine, since widening them writes the game's memory and
+            // each player's setting is their own.
+            const bool want = fullWidth && !bozo::net::live() && h.widescreen && h.widescreen();
             bool changed = false;
             for (uint32_t i = 0; i < count; ++i)
                 if (const uint32_t vp = viewport(rdram, i))

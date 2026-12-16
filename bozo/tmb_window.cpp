@@ -32,6 +32,8 @@
 #include "tmb_state.h"
 #include "tmb_host.h"
 #include "tmb_menu.h"
+#include "tmb_netplay.h"
+#include "bozo/net/netplay_tab.h"
 #include "tmb_port.h"
 
 #include "bozo/app/app.h"
@@ -85,11 +87,15 @@ int main(int argc, char **argv)
     int width = 0, height = 0;
     bool fullscreen = false;
     float renderScale = 0.0f;
+    bozo::net::CommandLine net; // --net-host / --net-join ... (bozo/net/lockstep.h), else the Online tab
     for (int k = 1; k < argc; ++k)
     {
         const std::string a = argv[k];
         auto value = [&]() -> std::string { return k + 1 < argc ? argv[++k] : ""; };
-        if (a == "--elf")
+        if (net.consume(a, value))
+        {
+        }
+        else if (a == "--elf")
             opt.elf = value();
         else if (a == "--iso")
             opt.iso = value();
@@ -155,7 +161,8 @@ int main(int argc, char **argv)
             std::fprintf(stderr, "usage: tmb [--iso image] [--elf path] [--card-dir dir] [--width w] [--height h] [--fullscreen] "
                                  "[--no-vsync] [--render-scale s] [--capture-dir dir] [--capture-frames n,n,...] [--quit-after n] [--hidden] [--capture-scene] "
                                  "[--pad-script [n=]file]... [--print] [--no-sound] [--audio-latency ms] [--audio-stats] [--wav file] "
-                                 "[--save-state file --save-state-at n] [--load-state file [--load-state-at n]]\n");
+                                 "[--save-state file --save-state-at n] [--load-state file [--load-state-at n]] "
+                                 "[--net-host [port] | --net-join addr] [--net-delay n] [--net-slot n]\n");
             return 2;
         }
     }
@@ -231,6 +238,17 @@ int main(int argc, char **argv)
         scripted = scripted || !script.empty();
     if (!scripted)
         host.libraries().pad.input = &pad;
+    // Online play (tmb_netplay.h): the settings window's Online tab, or the command line's --net-host / --net-join.
+    bozo::net::Lockstep lockstep(host, tmb::netplay::options(opt, net, [](const std::string &line) {
+                                     std::fprintf(stderr, "[net] %s\n", line.c_str());
+                                     bozo::app::notify(line);
+                                 }));
+    if (!net.start(lockstep, error))
+    {
+        std::fprintf(stderr, "tmb: online: %s\n", error.c_str());
+        return 2;
+    }
+    bozo::net::registerNetplayTab(lockstep);
     const std::string pads = scripted ? std::string("the scripts") : "the PC's devices (" + bozo::app::input::configPath() + ")";
     std::fprintf(stderr, "tmb: user folder %s, memory cards in %s, pads from %s\n", bozo::app::userDirectory().string().c_str(),
                  opt.cardDir.empty() ? "memory" : opt.cardDir.c_str(), pads.c_str());
@@ -255,6 +273,7 @@ int main(int argc, char **argv)
     {
         tmb::scene::Binding scene(&d.runtime());
         const uint64_t frames = host.run();
+        lockstep.finish(); // the other players take the last inputs, then this one leaves
         if (device.isOpen())
         {
             const bozo::app::AudioDevice::Stats a = device.stats();

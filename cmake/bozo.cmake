@@ -54,6 +54,14 @@ endif()
 
 # BozoEngine's own TMB generation (its call-log checks) is not wanted here: TMB generates its own.
 set(BOZO_TMB_ELF "" CACHE FILEPATH "" FORCE)
+# TMB's version, for online play's handshake (bozo/tmb_netplay.h): a release's release.ini (tools/make_release.py), else dev.
+set(tmb_port_version "dev")
+if(EXISTS "${CMAKE_SOURCE_DIR}/release.ini")
+    file(STRINGS "${CMAKE_SOURCE_DIR}/release.ini" tmb_release_version REGEX "^version[ \t]*=")
+    if(tmb_release_version)
+        string(REGEX REPLACE "^version[ \t]*=[ \t]*" "" tmb_port_version "${tmb_release_version}")
+    endif()
+endif()
 set(BOZO_APP ${TMB_WINDOW} CACHE BOOL "" FORCE)
 add_subdirectory("${BOZO_ENGINE_DIR}" bozo)
 
@@ -203,8 +211,8 @@ endif()
 
 add_executable(tmb-headless bozo/tmb_headless.cpp)
 tmb_native_manifest(tmb-headless)
-target_link_libraries(tmb-headless PRIVATE tmb_runtime tmb_generated bozo_host)
-target_compile_definitions(tmb-headless PRIVATE BOZO_RUN_DEFAULT_ELF="${TMB_ELF}")
+target_link_libraries(tmb-headless PRIVATE tmb_runtime tmb_generated bozo_host bozo_netplay)
+target_compile_definitions(tmb-headless PRIVATE BOZO_RUN_DEFAULT_ELF="${TMB_ELF}" TMB_PORT_VERSION="${tmb_port_version}")
 
 # The launcher's "Enhance textures" step (tools/tmb_texture_enhance.py): a texture dump made into a replacement pack with
 # Real-ESRGAN, on the player's PC (docs/TEXTURE_UPSCALING.md). Reads PNGs with BozoEngine's reader; no other dependency.
@@ -300,8 +308,8 @@ endif()
 if(TMB_WINDOW)
     add_executable(tmb bozo/tmb_window.cpp)
     tmb_native_manifest(tmb)
-    target_link_libraries(tmb PRIVATE tmb_runtime tmb_generated bozo_host bozo_app)
-    target_compile_definitions(tmb PRIVATE BOZO_RUN_DEFAULT_ELF="${TMB_ELF}")
+    target_link_libraries(tmb PRIVATE tmb_runtime tmb_generated bozo_host bozo_app bozo_netplay_ui)
+    target_compile_definitions(tmb PRIVATE BOZO_RUN_DEFAULT_ELF="${TMB_ELF}" TMB_PORT_VERSION="${tmb_port_version}")
     if(WIN32)
         enable_language(RC)
         target_sources(tmb PRIVATE "${CMAKE_SOURCE_DIR}/runtime/app/tmb.rc")

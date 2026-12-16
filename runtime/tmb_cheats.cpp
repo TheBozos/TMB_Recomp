@@ -27,6 +27,7 @@
 #include "bozo/state.h"
 #include "tmb_port.h"
 #include "bozo/app/determinism.h"
+#include "bozo/net/rules.h"
 #if defined(BOZO_SETTINGS_UI)
 #include "bozo/app/settings_tabs.h"
 #include "imgui.h"
@@ -152,7 +153,7 @@ namespace tmb::cheats
         // aiUpdateFrozenInput instead (no throttle, no steering, no firing).
         void aiUpdateInputsOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            if (g_noAi.load(std::memory_order_relaxed))
+            if (g_noAi.load(std::memory_order_relaxed) && !bozo::net::live())
             {
                 ctx->pc = kAiUpdateFrozenInput;
                 aiUpdateFrozenInput__7Vehicle_0x1017e8(rdram, ctx, runtime);
@@ -172,7 +173,7 @@ namespace tmb::cheats
                              std::chrono::duration<double>(std::chrono::steady_clock::now() - g_start).count(), getRegU32(ctx, 5), getRegU32(ctx, 6),
                              static_cast<int32_t>(word(rdram, getRegU32(ctx, 5) + kWeaponCounts + getRegU32(ctx, 6) * 4u)),
                              forPlayer(rdram, getRegU32(ctx, 5), g_infiniteAmmo.load(std::memory_order_relaxed)) ? ", not counted" : "");
-            if (forPlayer(rdram, getRegU32(ctx, 5), g_infiniteAmmo.load(std::memory_order_relaxed)))
+            if (forPlayer(rdram, getRegU32(ctx, 5), g_infiniteAmmo.load(std::memory_order_relaxed)) && !bozo::net::live())
             {
                 g_decrementsSkipped.fetch_add(1, std::memory_order_relaxed);
                 ctx->pc = getRegU32(ctx, 31); // jr $ra
@@ -186,7 +187,7 @@ namespace tmb::cheats
         void applyUnlocks(uint8_t *rdram, uint32_t gp)
         {
             const uint32_t shell = word(rdram, gp - kGpShell);
-            if (shell == 0u)
+            if (shell == 0u || bozo::net::live()) // online: no cheat acts (each player's switches are their own)
                 return;
             const uint32_t progress = shell + kShellProgress;
             if (g_unlockAll.load(std::memory_order_relaxed))
@@ -341,7 +342,7 @@ namespace tmb::cheats
     void logProgress(uint8_t *rdram, uint32_t gp)
     {
         const uint32_t shell = word(rdram, gp - kGpShell);
-        if (shell == 0u)
+        if (shell == 0u || bozo::net::live()) // online: no cheat acts
             return;
         // Story: start at a level. When a new story sets its first level (the Junkyard, nothing won yet), that level
         // is replaced, before the game loads it (it does once the character is chosen); the game's own chain goes on
@@ -385,7 +386,7 @@ namespace tmb::cheats
     {
         g_rdram.store(rdram, std::memory_order_relaxed);
         const uint32_t game = g_theGame.load(std::memory_order_relaxed);
-        if (game == 0u)
+        if (game == 0u || bozo::net::live()) // online: no cheat acts (the Cheats tab is hidden; switches left on wait)
             return;
         // TMB_CHEATS_TOGGLE=<s> (testing): every cheat switched on and off every <s> seconds of match frames, as the
         // tab would (checks that each acts while playing, not only from launch).

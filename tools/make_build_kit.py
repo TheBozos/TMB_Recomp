@@ -124,7 +124,11 @@ DEPS = [
      'top': 'wyrmyon-link-udp-v0.11.0-windows-x64',
      'url': 'https://github.com/TheBozos/BozoEngine/releases/download/wyrmyon-v0.11.0/wyrmyon-link-udp-v0.11.0-windows-x64.tar.gz',
      'sha256': 'b31bd1edfd463653ca9095e97c205960f5c042b82db6b0c9f245a64afaeff942',
-     'cmake_file': 'BozoEngine/runtime/CMakeLists.txt', 'license': 'MIT', 'license_files': ['LICENSE']},
+     'cmake_file': 'BozoEngine/runtime/CMakeLists.txt', 'license': 'MIT', 'license_files': ['LICENSE'],
+     # The Linux release's kit (--linux) carries the Linux build of the same bridge.
+     'linux': {'top': 'wyrmyon-link-udp-v0.11.0-linux-x64',
+               'url': 'https://github.com/TheBozos/BozoEngine/releases/download/wyrmyon-v0.11.0/wyrmyon-link-udp-v0.11.0-linux-x64.tar.gz',
+               'sha256': 'd188cd5557b07d673e4c6bf799fc12f203be9313192665b757ab82b64a8db933'}},
 ]
 
 # What the build never reads in those sources (SDL3's tests and examples are only added with SDL_TESTS /
@@ -684,10 +688,14 @@ class Kit:
                 rmtree(os.path.join(dst_root, old))
         info = {}
         for dep in DEPS:
+            if self.args.linux and 'linux' in dep:
+                dep = dict(dep, **dep['linux'])
+            dep = {k: v for k, v in dep.items() if k != 'linux'}
             name = dep['name']
             with open(os.path.join(ROOT, dep['cmake_file']), encoding='utf-8') as f:
                 text = f.read()
-            if dep['url'] not in text or ('SHA256=' + dep['sha256']) not in text:
+            # The hash as URL_HASH SHA256=<hash>, or in a variable URL_HASH reads (set(bozo_wyrmyon_sha256 <hash>)).
+            if dep['url'] not in text or not re.search(r'\b%s\b' % dep['sha256'], text):
                 raise KitError('%s no longer pins %s (SHA-256 %s): update DEPS' % (dep['cmake_file'], dep['url'],
                                                                                   dep['sha256']))
             archive = download(dep, self.downloads)

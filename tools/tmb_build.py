@@ -96,7 +96,10 @@ OTHER_RELEASES = {
 PACK_EXTS = ('.TEX', '.RTX', '.NGP', '.PTR')
 STEPS = ['verify', 'extract', 'configure', 'tools', 'recompile', 'packs', 'compile', 'stage']
 # FetchContent sources (BozoEngine's runtime/CMakeLists.txt): <name>-src in the kit's deps/.
-FETCH_NAMES = ['sdl3', 'imgui']
+FETCH_NAMES = ['sdl3', 'imgui', 'wyrmyon']
+# Invite codes' library (wyrmyon's UDP bridge, BozoEngine's bozo_add_invites), staged beside the game; a kit of an older
+# release has no deps/wyrmyon-src: the game is built without invite codes then.
+INVITE_LIBS = ['wyrmyon_link_udp.dll', 'libwyrmyon_link_udp.so']
 GAME_EXE = 'tmb'
 # Staged next to the game for the launcher's optional "Enhance textures" step (tools/tmb_texture_enhance.py): the
 # headless runner dumps the player's textures, tmb-texture-pack makes them into a pack with the kit's Real-ESRGAN.
@@ -624,6 +627,9 @@ class Build:
             d = os.path.join(cache, n + '-src')
             if os.path.isdir(d):
                 out.append('-DFETCHCONTENT_SOURCE_DIR_%s=%s' % (n.upper(), d.replace('\\', '/')))
+            elif n == 'wyrmyon':
+                if self.kit:
+                    out.append('-DBOZO_INVITES=OFF')
             elif self.kit:
                 raise BuildError('the build kit has no deps/%s-src: the kit is incomplete or of an older release' % n)
         return out
@@ -721,6 +727,13 @@ class Build:
             else:
                 shutil.copy2(src, dst)
             staged.append(src)
+        for lib in INVITE_LIBS:
+            src, dst = os.path.join(self.cmake_build, lib), os.path.join(self.game, lib)
+            if os.path.isfile(src):
+                shutil.copy2(src, dst)
+                staged.append(src)
+            elif os.path.isfile(dst):
+                os.remove(dst)  # a build without invite codes: no stale library from an earlier one
         shutil.copy2(self.elf(), os.path.join(self.game, ELF_NAME))
         for name in ('tmb_textures.pack', 'tmb_meshes.pack'):
             shutil.copy2(os.path.join(self.cmake_build, 'packs', name), os.path.join(self.game, name))

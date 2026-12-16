@@ -31,6 +31,7 @@ namespace tmb::twod
 {
     void publish();
     bool viewClip(const uint8_t *rdram, float (&clip)[4]);
+    bool ownView(float (&rect)[4]);
 }
 
 namespace tmb::native
@@ -111,7 +112,7 @@ namespace tmb::native
 
         // TMB draws a 640 x 256 field in PAL, 640 x 224 in NTSC (it shows each one twice as tall): the screen is that
         // many lines below 2048 - 128 (2048 - 112).
-        bozo::render::Screen screen()
+        bozo::render::Screen fullScreen()
         {
             bozo::render::Screen screen;
             // A match draws fields (the frame's every other line), the shell's menus whole frames.
@@ -123,6 +124,16 @@ namespace tmb::native
             screen.height = 224.0f * lines;
             // GS Z is z / w itself (the microprograms write FTOI4 of z / w into XYZF2's 24-bit Z, that word over 16).
             screen.gsZScale = 1.0f;
+            return screen;
+        }
+
+        // The frame the window shows: the whole screen, or online, in a split match, this PC's player's view only
+        // (tmb_2d.cpp's ownView; the other views are still drawn, outside the picture).
+        bozo::render::Screen screen()
+        {
+            bozo::render::Screen screen = fullScreen();
+            if (float own[4]; tmb::twod::ownView(own))
+                screen.originX = own[0], screen.originY = own[1], screen.width = own[2], screen.height = own[3];
             return screen;
         }
 
@@ -212,7 +223,7 @@ namespace tmb::native
             return true;
         bozo::render::Renderer &renderer = bozo::render::Renderer::instance();
         renderer.wantDepth();
-        const bozo::render::Screen view = screen();
+        const bozo::render::Screen view = fullScreen();
         for (uint32_t y = 0; y < 4u; ++y)
             for (uint32_t x = 0; x < 4u; ++x)
             {

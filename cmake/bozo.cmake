@@ -54,6 +54,14 @@ endif()
 
 # BozoEngine's own TMB generation (its call-log checks) is not wanted here: TMB generates its own.
 set(BOZO_TMB_ELF "" CACHE FILEPATH "" FORCE)
+# A player's build (tools/tmb_build.py sets it): nothing of this PC's folders compiled in and, on Windows, no link time in
+# the executable's header, so every install of a release built with its kit makes byte-identical executables. Online play
+# (bozo/tmb_netplay.h) lets in only players whose executables hash the same. Off: a developer's build keeps the build
+# folder's ELF and packs as its defaults (the game folder's copies are found beside the executable either way).
+option(TMB_SAME_BUILD "No folder of this PC and no link time in the executables (a player's build)" OFF)
+if(TMB_SAME_BUILD AND MINGW)
+    add_link_options(-Wl,--no-insert-timestamp)
+endif()
 # TMB's version, for online play's handshake (bozo/tmb_netplay.h): a release's release.ini (tools/make_release.py), else dev.
 set(tmb_port_version "dev")
 if(EXISTS "${CMAKE_SOURCE_DIR}/release.ini")
@@ -191,8 +199,10 @@ if(TMB_ISO OR TMB_DISC_DIR)
 else()
     message(FATAL_ERROR "Set TMB_ISO or TMB_DISC_DIR to build the native texture and mesh packs")
 endif()
-target_compile_definitions(tmb_runtime PRIVATE TMB_TEXTURE_PACK="${pack_dir}/tmb_textures.pack"
-                                               TMB_MESH_PACK="${pack_dir}/tmb_meshes.pack")
+if(NOT TMB_SAME_BUILD)
+    target_compile_definitions(tmb_runtime PRIVATE TMB_TEXTURE_PACK="${pack_dir}/tmb_textures.pack"
+                                                   TMB_MESH_PACK="${pack_dir}/tmb_meshes.pack")
+endif()
 
 if(TARGET bozo_run)
     add_executable(tmb-check bozo/tmb_check.cpp)
@@ -212,7 +222,10 @@ endif()
 add_executable(tmb-headless bozo/tmb_headless.cpp)
 tmb_native_manifest(tmb-headless)
 target_link_libraries(tmb-headless PRIVATE tmb_runtime tmb_generated bozo_host bozo_netplay)
-target_compile_definitions(tmb-headless PRIVATE BOZO_RUN_DEFAULT_ELF="${TMB_ELF}" TMB_PORT_VERSION="${tmb_port_version}")
+target_compile_definitions(tmb-headless PRIVATE TMB_PORT_VERSION="${tmb_port_version}")
+if(NOT TMB_SAME_BUILD)
+    target_compile_definitions(tmb-headless PRIVATE BOZO_RUN_DEFAULT_ELF="${TMB_ELF}")
+endif()
 
 # The launcher's "Enhance textures" step (tools/tmb_texture_enhance.py): a texture dump made into a replacement pack with
 # Real-ESRGAN, on the player's PC (docs/TEXTURE_UPSCALING.md). Reads PNGs with BozoEngine's reader; no other dependency.
@@ -309,7 +322,10 @@ if(TMB_WINDOW)
     add_executable(tmb bozo/tmb_window.cpp)
     tmb_native_manifest(tmb)
     target_link_libraries(tmb PRIVATE tmb_runtime tmb_generated bozo_host bozo_app bozo_netplay_ui)
-    target_compile_definitions(tmb PRIVATE BOZO_RUN_DEFAULT_ELF="${TMB_ELF}" TMB_PORT_VERSION="${tmb_port_version}")
+    target_compile_definitions(tmb PRIVATE TMB_PORT_VERSION="${tmb_port_version}")
+    if(NOT TMB_SAME_BUILD)
+        target_compile_definitions(tmb PRIVATE BOZO_RUN_DEFAULT_ELF="${TMB_ELF}")
+    endif()
     if(WIN32)
         enable_language(RC)
         target_sources(tmb PRIVATE "${CMAKE_SOURCE_DIR}/runtime/app/tmb.rc")

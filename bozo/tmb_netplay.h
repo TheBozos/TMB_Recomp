@@ -7,7 +7,9 @@
 //   - while a session is live (bozo::net::live()) nothing of one PC's own settings writes the game's memory: no cheat
 //     acts (runtime/tmb_cheats.cpp; the Cheats tab is hidden by the engine), the match's views stay 4:3
 //     (runtime/tmb_widescreen.cpp), and the game's PC SETTINGS pages are left out (runtime/tmb_menu.cpp);
-//   - the build identity is the engine's default, the running executable's hash: both players need the same build.
+//   - the build identity is the engine's default, the running executable's hash. A player's build (tools/tmb_build.py,
+//     cmake/bozo.cmake TMB_SAME_BUILD) compiles in no folder of the PC and no link time, so every install of a release
+//     built with its kit has byte-identical executables.
 #pragma once
 
 #include "bozo/host/free_host.h"

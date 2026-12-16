@@ -7,6 +7,13 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-16
+
+### Changed
+- **Online play is marked experimental** where players start it: the F2 → Online co-op tab opens with a line saying
+  it is new, has had little testing between homes, and that a session may stall, drop a player or fall out of sync
+  (BozoEngine 0.7.79).
+
 ## [0.10.0] - 2026-12-16
 
 ### Added
@@ -386,7 +393,8 @@ The first release. You build the game on your own PC from your own USA disc; not
 - Technical: built from TMB_Recomp's code and the PS2Recomp fork (`native/renderer`) with the build kit's GCC 16.2,
   FFmpeg 9.0.2 and Python 3.14; the default mode has no GS, VU or SPU2 emulation and no IOP hardware model.
 
-[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.0...v0.8.1

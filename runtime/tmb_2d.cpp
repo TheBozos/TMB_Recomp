@@ -14,6 +14,7 @@
 #include "bozo/libs/crt_math.h"
 #include "bozo/render/texture.h"
 #include "bozo/render/movie.h"
+#include "bozo/net/rules.h"
 #include <mutex>
 
 #include <cstdio>
@@ -25,6 +26,7 @@
 #include <cstring>
 #include <memory>
 #include <unordered_map>
+#include <vector>
 
 namespace tmb::native
 {
@@ -41,6 +43,11 @@ namespace tmb::menu
     bool pausePagesOpen();
 }
 
+namespace tmb::cheats
+{
+    int matchPlayers();
+}
+
 namespace tmb::textures
 {
     std::shared_ptr<const bozo::render::Texture> font();
@@ -54,6 +61,35 @@ namespace tmb::native
 namespace tmb::twod
 {
     void publish();
+    bool ownView(float (&rect)[4]);
+
+    namespace
+    {
+        // The 2D on the overlay. Online, when this PC shows only its player's view (ownView), the other views' 2D (their
+        // radars, scores, gauges) is left out: the window's bars beside the picture would show it.
+        void overlay(const bozo::render::Material &material, const bozo::render::Vertex *v, uint32_t count,
+                     std::shared_ptr<const bozo::render::Texture> texture)
+        {
+            float own[4];
+            if (!ownView(own))
+            {
+                bozo::render::Renderer::instance().drawOverlay(material, v, count, std::move(texture));
+                return;
+            }
+            std::vector<bozo::render::Vertex> kept;
+            kept.reserve(count);
+            for (uint32_t i = 0; i + 3u <= count; i += 3u)
+            {
+                const float x0 = std::min({v[i].x, v[i + 1].x, v[i + 2].x}), x1 = std::max({v[i].x, v[i + 1].x, v[i + 2].x});
+                const float y0 = std::min({v[i].y, v[i + 1].y, v[i + 2].y}), y1 = std::max({v[i].y, v[i + 1].y, v[i + 2].y});
+                if (x1 > own[0] && x0 < own[0] + own[2] && y1 > own[1] && y0 < own[1] + own[3])
+                    kept.insert(kept.end(), v + i, v + i + 3);
+            }
+            if (!kept.empty())
+                bozo::render::Renderer::instance().drawOverlay(material, kept.data(), static_cast<uint32_t>(kept.size()),
+                                                               std::move(texture));
+        }
+    }
 
     namespace
     {
@@ -168,7 +204,7 @@ namespace tmb::twod
             if (s_log && s_logged < 6000u && !s_seen[place] && (s_seen[place] = true) && ++s_logged)
                 std::fprintf(stderr, "[tmb:2d] glyph %c: (%.1f %.1f)-(%.1f %.1f) uv (%.3f %.3f)-(%.3f %.3f) rgba %08x view %u centre %d %d size %dx%d\n",
                              static_cast<char>(c), xs[0], ys[0], xs[1], ys[1], us[0], vs[0], us[1], vs[1], rgba, view, centreX, centreY, viewW, viewH);
-            bozo::render::Renderer::instance().drawOverlay(material, triangles, 6u, tmb::textures::font());
+            overlay(material, triangles, 6u, tmb::textures::font());
 
             // What fontBuildPrim leaves: its sprites' tag started (mode 2, where it would be), the cursor advanced, the
             // glyph counted.
@@ -269,7 +305,7 @@ namespace tmb::twod
             bozo::render::Material material;
             material.textured = false;
             material.blend = blend ? bozo::render::Material::Blend::Alpha : bozo::render::Material::Blend::Opaque;
-            bozo::render::Renderer::instance().drawOverlay(material, v, count, nullptr);
+            overlay(material, v, count, nullptr);
         }
         uint32_t rgba(uint32_t r, uint32_t g, uint32_t b, uint32_t a) { return (r & 0xffu) | ((g & 0xffu) << 8) | ((b & 0xffu) << 16) | ((a & 0xffu) << 24); }
         bozo::render::Vertex vertex(float x, float y, uint32_t colour)
@@ -1074,6 +1110,39 @@ namespace tmb::twod
         return true;
     }
 
+    // Online (bozo::net::live()), in a match split between the players: this PC's player's view (left, top, width,
+    // height in GS pixels), so that each PC shows only its own player's part of the screen, as large as the window. Only
+    // what the window shows changes: the game, its memory and its views are the same on every PC, so the games stay in
+    // step. Player n's view is the game's view n (the split screen's order). TMB_OWN_VIEW=0: the whole split screen.
+    bool ownView(float (&rect)[4])
+    {
+        static const bool s_on = []
+        {
+            const char *value = std::getenv("TMB_OWN_VIEW");
+            return !(value && *value == '0');
+        }();
+        const int local = bozo::net::localPlayer();
+        if (!s_on || local < 0)
+            return false;
+        const uint8_t *rdram = g_rdram.load(std::memory_order_relaxed);
+        const uint32_t gp = g_gp.load(std::memory_order_relaxed);
+        if (!rdram || gp == 0u)
+            return false;
+        // A match of two players or more, each with a view (a rear view over one player's is not a player's).
+        const int players = tmb::cheats::matchPlayers();
+        const uint32_t views = word(rdram, gp + kGpNumViews);
+        if (players < 2 || local >= players || views < static_cast<uint32_t>(players) || views > 4u)
+            return false;
+        const View v = viewOf(rdram, static_cast<uint32_t>(local));
+        if (v.w <= 0 || v.h <= 0)
+            return false;
+        rect[0] = static_cast<float>(v.cx) - static_cast<float>(v.w) * 0.5f;
+        rect[1] = static_cast<float>(v.cy) - static_cast<float>(v.h) * 0.5f;
+        rect[2] = static_cast<float>(v.w);
+        rect[3] = static_cast<float>(v.h);
+        return true;
+    }
+
     // At the end of a game frame (the adapter's publish): the 2D drawn since the last one goes on screen once the game
     // sent it (fontDmaFontData); a frame end with nothing sent since leaves what shows (the menus end frames twice).
     void publish()
@@ -1122,6 +1191,9 @@ namespace tmb::twod
         screen.originY = top;
         screen.width = right - left;
         screen.height = bottom - top;
+        // Online: this PC's player's view only, as the 3D frame (tmb_native.cpp).
+        if (float own[4]; ownView(own))
+            screen.originX = own[0], screen.originY = own[1], screen.width = own[2], screen.height = own[3];
         bozo::render::Renderer::instance().publishOverlay(screen);
     }
 

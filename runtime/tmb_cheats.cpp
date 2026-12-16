@@ -308,6 +308,13 @@ namespace tmb::cheats
 
     void setTheGame(uint32_t game) { g_theGame.store(game, std::memory_order_relaxed); }
 
+    // The human players of the match now (TheGame's count; 0 outside a match).
+    int matchPlayers()
+    {
+        const uint8_t *rdram = g_rdram.load(std::memory_order_relaxed);
+        return rdram ? playerCount(rdram, g_theGame.load(std::memory_order_relaxed)) : 0;
+    }
+
     // The Cheats tab's switches, for the game's own Options screen (runtime/tmb_menu.cpp): read, and set at once.
     struct Values
     {

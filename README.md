@@ -485,6 +485,8 @@ TMB's side in [`bozo/tmb_netplay.h`](bozo/tmb_netplay.h)). Each PC runs the whol
    them, and everyone plays on from the same frame.
 4. Choose 2, 3 or 4 players in the game's menu **after** everyone has joined: the game only looks for the other
    controllers then. Each PC's controller is its player (the host player 1, the others 2 to 4).
+5. In a match, each PC shows only its own player's part of the split screen, as large as the window (`TMB_OWN_VIEW=0`:
+   the whole split screen, as on one TV).
 
 While a session is on, the game runs at 60 with nothing that one PC could change alone: no cheats (switches left on
 wait until the session ends), no pause or fast forward, no widescreen (the match is 4:3 for everyone), and the game's

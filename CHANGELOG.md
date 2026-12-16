@@ -14,6 +14,7 @@ under "Unreleased" as they land, then move them under the new version's heading 
   Every player needs the same release: on Windows, every install of a release builds the same `tmb.exe` (no folder
   of the PC and no build time are written into it), so any two installs can play together. See the README's
   "Online play".
+  In a match, each PC shows only its own player's view, filling the window, not the whole split screen.
 
 ### Changed
 - **BozoEngine 0.7.71** (from 0.7.59), which brings online play. The scripted one-player match (9,500 frames,

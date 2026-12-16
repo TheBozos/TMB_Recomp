@@ -36,9 +36,15 @@
 #include "bozo/net/rules.h"
 
 #include <algorithm>
+#include <cmath>
 #include <atomic>
 #include <vector>
 #include <cstring>
+
+namespace tmb::twod
+{
+    bool ownView(float (&rect)[4]);
+}
 
 namespace tmb::widescreen
 {
@@ -162,7 +168,14 @@ namespace tmb::widescreen
             if (const uint32_t vp = viewport(rdram, i))
                 anyWide = anyWide || half(rdram, vp + 4u) == kWide;
         g_wide.store(anyWide, std::memory_order_relaxed);
-        const float aspect = anyWide ? kWideAspect : 0.0f;
+        float aspect = anyWide ? kWideAspect : 0.0f;
+        // Online, one player's view of a split match (tmb_2d.cpp's ownView): the picture that view's shape, a quarter
+        // of the screen 4:3 like the whole, half of it 8:3 (one over the other) or 2:3 (side by side).
+        if (float own[4]; tmb::twod::ownView(own) && own[3] > 0.0f)
+        {
+            const float shape = (own[2] / static_cast<float>(kNarrow)) / (own[3] / 224.0f) * (4.0f / 3.0f);
+            aspect = std::fabs(shape - 4.0f / 3.0f) < 0.01f ? 0.0f : shape;
+        }
         if (aspect != g_aspectSet)
         {
             g_aspectSet = aspect;

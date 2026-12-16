@@ -3,6 +3,24 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.10.0 was published on 2026-12-16 (20:40 UTC) after tagged CI and the owner's release request. Its draft assets were
+checked locally before publication, and the published files are the checked ones:
+- the first two v0.10.0 tags' runs failed in their Linux job, before any draft: the build kit's pin check did not read
+  the invite bridge's hash in BozoEngine's `set(bozo_wyrmyon_sha256 ...)` and its Linux kit took the Windows DLL (#146),
+  then the package audit refused the Linux bridge as an ELF file (#147). A test run of the release workflow on #147's
+  branch passed both jobs; the tag was moved to its merge (25fcb60) and the run passed;
+- all three player packages match their SHA-256; both Windows ZIPs carry the same 8,751-entry payload (the migration
+  ZIP under `TMB_Recomp/`) and the bozo ZIP passes the package audit; the bridge is in every package's
+  `kit/deps/wyrmyon-src` (`wyrmyon_link_udp.dll`, the Linux archive's `libwyrmyon_link_udp.so`) with its licence;
+- the engine bump (0.7.71 to 0.7.78) was checked before tagging: the headless 1P route (`ch1p_frames.txt`, 9,500
+  frames, deterministic) records byte-identically to 0.7.59 and 0.7.71; invite codes over the public mailbox, built
+  from the 0.7.78 release: two headless games joined by code, 3,000 frames, identical RAM, 0 desyncs (four games with
+  10% loss, 9,000 frames, on the engine branch: identical RAM, 0 desyncs);
+- Windows: a fresh install in a path with an accent, with a scratch APPDATA, was built from the disc by the launcher's
+  self-test with only the bundled kit (stopped at compile 40 % and resumed), played 40 s and exited with code 0; its
+  game folder carries the bridge, byte-identical to the tested one;
+- not checked for this release: the updater from v0.9.0, and the Linux archive's self-test (Docker).
+
 v0.9.0 was published on 2026-12-14 (23:51 UTC on the 13th) after tagged CI and the owner's release request. Its
 draft assets were checked locally before publication, and the published hashes are the checked ones:
 - the first v0.9.0 tag's run failed in its Linux job: the launcher still compiled BozoEngine's `runtime/app/png.cpp`,

@@ -7,6 +7,8 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-16
+
 ### Added
 - **Online play (experimental)**: two to four players on their own PCs, in the game's 2, 3 and 4 player modes
   (F2 → Online co-op, or `--net-host` / `--net-join`). Only the controllers travel; every PC runs the same frames. While
@@ -19,8 +21,8 @@ under "Unreleased" as they land, then move them under the new version's heading 
   on the router, encrypted (MarcDownHQ/wyrmyon's bridge, beside the game).
 
 ### Changed
-- **BozoEngine 0.7.71** (from 0.7.59), which brings online play. The scripted one-player match (9,500 frames,
-  headless) plays out identically to 0.7.59 on every frame.
+- **BozoEngine 0.7.78** (from 0.7.59), which brings online play and its invite codes. The scripted one-player match
+  (9,500 frames, headless) plays out identically to 0.7.59 on every frame.
 
 ## [0.9.0] - 2026-12-14
 
@@ -384,7 +386,8 @@ The first release. You build the game on your own PC from your own USA disc; not
 - Technical: built from TMB_Recomp's code and the PS2Recomp fork (`native/renderer`) with the build kit's GCC 16.2,
   FFmpeg 9.0.2 and Python 3.14; the default mode has no GS, VU or SPU2 emulation and no IOP hardware model.
 
-[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/TheBozos/TMB_Recomp/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/TheBozos/TMB_Recomp/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/TheBozos/TMB_Recomp/compare/v0.7.3...v0.8.0

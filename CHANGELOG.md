@@ -7,6 +7,16 @@ under "Unreleased" as they land, then move them under the new version's heading 
 
 ## [Unreleased]
 
+### Added
+- **Online play (experimental)**: two to four players on their own PCs, in the game's 2, 3 and 4 player modes
+  (F2 → Online co-op, or `--net-host` / `--net-join`). Only the controllers travel; every PC runs the same frames. While
+  a session is on, cheats, widescreen and the game's PC SETTINGS pages are off, so no PC can make its game differ.
+  Every player needs the same build. See the README's "Online play".
+
+### Changed
+- **BozoEngine 0.7.71** (from 0.7.59), which brings online play. The scripted one-player match (9,500 frames,
+  headless) plays out identically to 0.7.59 on every frame.
+
 ## [0.9.0] - 2026-12-14
 
 ### Added

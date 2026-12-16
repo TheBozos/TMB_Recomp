@@ -33,6 +33,7 @@
 #include "tmb_port.h"
 #include "tmb_menu.h"
 #include "bozo/render/renderer.h"
+#include "bozo/net/rules.h"
 
 #include <algorithm>
 #include <chrono>
@@ -185,7 +186,9 @@ namespace tmb::menu
 
         void setSizes(Guest &g, bool large, float scale) { g.sizes(large, scale); }
 
-        bool active(PS2Runtime *rt) { return bozo::port::nativeGraphics(rt); }
+        // Not in an online session (bozo::net::live()): the pages show this PC's own settings and keep their state off the
+        // game's memory, so two machines would differ; the PC SETTINGS line is left out and open pages close.
+        bool active(PS2Runtime *rt) { return bozo::port::nativeGraphics(rt) && !bozo::net::live(); }
 
         bool optionsPageIdle(const uint8_t *rdram)
         {
@@ -884,7 +887,7 @@ namespace tmb::menu
     }
 
     Hooks currentHooks() { return hooks(); }
-    bool pausePagesOpen() { return g_menu.inPause && g_menu.page != Page::Closed; }
+    bool pausePagesOpen() { return g_menu.inPause && g_menu.page != Page::Closed && !bozo::net::live(); }
 
     void setHooks(Hooks h)
     {

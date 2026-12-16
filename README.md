@@ -469,6 +469,31 @@ screen); the variables give their state at launch (`runtime/tmb_cheats.cpp`).
 
 `<players>`: digits 1 to 4 (`12`: players 1 and 2), any other value but `0` every player.
 
+### Online play (experimental)
+
+Two to four players, each on their own PC, play the game's 2, 3 and 4 player modes over the internet
+(BozoEngine's netplay, [`BozoEngine/docs/netplay.md`](https://github.com/TheBozos/BozoEngine/blob/master/docs/netplay.md);
+TMB's side in [`bozo/tmb_netplay.h`](bozo/tmb_netplay.h)). Each PC runs the whole game and only the controllers travel.
+
+1. Every player needs **the same build** of the same release (the same `tmb.exe`) on the same system (Windows with
+   Windows, Linux with Linux).
+2. The host opens **F2 → Online co-op** at the main menu, picks a UDP port (7777 by default) and clicks **Host a session**. The
+   host's router must forward that UDP port to their PC; they give the others their address (`1.2.3.4:7777`).
+3. Each other player opens **F2 → Online co-op**, types that address and clicks **Join the session**. The host's game is sent to
+   them, and everyone plays on from the same frame.
+4. Choose 2, 3 or 4 players in the game's menu **after** everyone has joined: the game only looks for the other
+   controllers then. Each PC's controller is its player (the host player 1, the others 2 to 4).
+
+While a session is on, the game runs at 60 with nothing that one PC could change alone: no cheats (switches left on
+wait until the session ends), no pause or fast forward, no widescreen (the match is 4:3 for everyone), and the game's
+PC SETTINGS pages are hidden. Saves go to a copy of the host's memory cards; they are written to
+`<user folder>/netplay/<date-time>/` at the end, never over a real card. A slow connection makes everyone wait (input
+delay 3 frames by default, 1 to 15 in the tab); if the games ever drift apart, the host sends its game again by itself.
+Only play with people you trust: the session is not encrypted.
+
+Command line: `--net-host [port]`, `--net-join <address:port>`, `--net-delay <frames>`, `--net-slot <0-3>` (the
+headless program also takes `--net-hold`, `--net-players`, `--net-loss`, `--net-corrupt` for tests).
+
 <details>
 <summary><b>Runtime and diagnostic options</b></summary>
 

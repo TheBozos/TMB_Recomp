@@ -119,6 +119,12 @@ DEPS = [
      'url': 'https://github.com/ocornut/imgui/archive/b1bcb12a624af7509894c8e77dd47416997777fa.tar.gz',
      'sha256': '123926eb22d4990dea06bec0739d92f7790c8ee505b3d903fe2de7e5940f2c27',
      'cmake_file': 'BozoEngine/runtime/CMakeLists.txt', 'license': 'MIT', 'license_files': ['LICENSE.txt']},
+    # wyrmyon's UDP bridge for online play's invite codes: prebuilt (Rust) by BozoEngine's wyrmyon workflow.
+    {'name': 'wyrmyon', 'version': 'MarcDownHQ/wyrmyon 2a85d07ebcd9 (crates/link-udp)',
+     'top': 'wyrmyon-link-udp-2a85d07ebcd9-windows-x64',
+     'url': 'https://github.com/TheBozos/BozoEngine/releases/download/wyrmyon-2a85d07ebcd92bcda0a8ff4383f952b6017083d2/wyrmyon-link-udp-2a85d07ebcd9-windows-x64.tar.gz',
+     'sha256': '5d41db0c63409dbea9cfda853fb8fd8e02bffc21fce375416198ab03ea640303',
+     'cmake_file': 'BozoEngine/runtime/CMakeLists.txt', 'license': 'MIT', 'license_files': ['LICENSE']},
 ]
 
 # What the build never reads in those sources (SDL3's tests and examples are only added with SDL_TESTS /

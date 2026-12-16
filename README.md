@@ -479,10 +479,13 @@ TMB's side in [`bozo/tmb_netplay.h`](bozo/tmb_netplay.h)). Each PC runs the whol
    The game only lets in players whose `tmb.exe` is byte for byte the same. On Windows the release's build kit makes the
    same `tmb.exe` in any folder, so any two installs of a release match. On Linux the game is built with the system's
    compiler, so players need the same distribution and compiler version.
-2. The host opens **F2 → Online co-op** at the main menu, picks a UDP port (7777 by default) and clicks **Host a session**. The
-   host's router must forward that UDP port to their PC; they give the others their address (`1.2.3.4:7777`).
-3. Each other player opens **F2 → Online co-op**, types that address and clicks **Join the session**. The host's game is sent to
-   them, and everyone plays on from the same frame.
+2. The host opens **F2 → Online co-op** at the main menu and clicks **Host a session**. The tab shows an **invite code**
+   (like `3512322-pedigree-belfast`): **Copy the code** and send it to the others (a message, a chat). Nothing to set up on
+   the router: the games find each other through the public magic-wormhole mailbox and connect directly, or through a
+   relay when the routers do not let them ([wyrmyon](https://github.com/MarcDownHQ/wyrmyon)'s bridge, `wyrmyon_link_udp.dll`
+   beside the game). **Others join with: Address and port** is still there for a host who forwards a UDP port.
+3. Each other player opens **F2 → Online co-op**, picks **Join**, pastes the code and clicks **Join the session**. The
+   host's game is sent to them, and everyone plays on from the same frame.
 4. Choose 2, 3 or 4 players in the game's menu **after** everyone has joined: the game only looks for the other
    controllers then. Each PC's controller is its player (the host player 1, the others 2 to 4).
 5. In a match, each PC shows only its own player's part of the split screen, as large as the window (`TMB_OWN_VIEW=0`:
@@ -493,9 +496,10 @@ wait until the session ends), no pause or fast forward, no widescreen (the match
 PC SETTINGS pages are hidden. Saves go to a copy of the host's memory cards; they are written to
 `<user folder>/netplay/<date-time>/` at the end, never over a real card. A slow connection makes everyone wait (input
 delay 3 frames by default, 1 to 15 in the tab); if the games ever drift apart, the host sends its game again by itself.
-Only play with people you trust: the session is not encrypted.
+With an invite code the session is encrypted and only who has the code gets in (three wrong guesses retire it); by
+address it is not encrypted. Only play with people you trust.
 
-Command line: `--net-host [port]`, `--net-join <address:port>`, `--net-delay <frames>`, `--net-slot <0-3>` (the
+Command line: `--net-host [port]`, `--net-invite [file]` (host with a code), `--net-join <address:port or code>`, `--net-delay <frames>`, `--net-slot <0-3>` (the
 headless program also takes `--net-hold`, `--net-players`, `--net-loss`, `--net-corrupt` for tests).
 
 <details>

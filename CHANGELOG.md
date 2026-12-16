@@ -15,6 +15,8 @@ under "Unreleased" as they land, then move them under the new version's heading 
   of the PC and no build time are written into it), so any two installs can play together. See the README's
   "Online play".
   In a match, each PC shows only its own player's view, filling the window, not the whole split screen.
+  Players join with the host's **invite code** (F2 → Online co-op → Copy the code): no IP address, no port to forward
+  on the router, encrypted (MarcDownHQ/wyrmyon's bridge, beside the game).
 
 ### Changed
 - **BozoEngine 0.7.71** (from 0.7.59), which brings online play. The scripted one-player match (9,500 frames,

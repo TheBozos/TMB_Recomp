@@ -654,7 +654,7 @@ class Build:
                '-DCMAKE_BUILD_TYPE=' + self.args.build_type,
                '-DBOZO_ENGINE_DIR=' + fwd(ENGINE),
                '-DTMB_ELF=' + fwd(self.elf()), '-DTMB_DISC_DIR=' + fwd(self.disc_dir),
-               '-DBOZO_BUILD_TOOLS=OFF', '-DBUILD_TESTING=OFF', '-DTMB_GUI_SUBSYSTEM=ON',
+               '-DBOZO_BUILD_TOOLS=OFF', '-DBUILD_TESTING=OFF', '-DTMB_GUI_SUBSYSTEM=ON', '-DTMB_SAME_BUILD=ON',
                '-DPython3_EXECUTABLE=' + fwd(sys.executable),
                '-DCMAKE_C_COMPILER=' + self.tool('gcc'), '-DCMAKE_CXX_COMPILER=' + self.tool('g++'),
                '-DCMAKE_MAKE_PROGRAM=' + self.tool('ninja')] + cmake_rc_flags()
@@ -695,10 +695,13 @@ class Build:
         staged = [exe]
         dest = os.path.join(self.game, os.path.basename(exe))
         strip = os.path.join(self.find_toolchain(), 'strip' + EXE)
+        # strip writes the time it ran into a Windows executable's header unless SOURCE_DATE_EPOCH says otherwise: 0, as
+        # the link leaves it (cmake/bozo.cmake, TMB_SAME_BUILD), so every install of a release stages the same bytes.
+        strip_env = dict(self.env, SOURCE_DATE_EPOCH='0')
         if os.path.exists(dest):
             os.remove(dest)
         if self.args.debug_info == 'no' and os.path.isfile(strip):
-            self.run([strip, '--strip-debug', '-o', dest, exe])
+            self.run([strip, '--strip-debug', '-o', dest, exe], env=strip_env)
             shutil.copystat(exe, dest)
         else:
             shutil.copy2(exe, dest)
@@ -713,7 +716,7 @@ class Build:
             if os.path.exists(dst):
                 os.remove(dst)
             if self.args.debug_info == 'no' and os.path.isfile(strip):
-                self.run([strip, '--strip-debug', '-o', dst, src])
+                self.run([strip, '--strip-debug', '-o', dst, src], env=strip_env)
                 shutil.copystat(src, dst)
             else:
                 shutil.copy2(src, dst)

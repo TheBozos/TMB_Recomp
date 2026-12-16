@@ -180,6 +180,12 @@ int main(int argc, char **argv)
     }
     window.videoSettings = true;
     std::error_code ec;
+    // Without --elf: the staged game folder's ELF beside tmb.exe (tools/tmb_build.py; a player's build compiles no path
+    // in, cmake/bozo.cmake TMB_SAME_BUILD), else the identity's game data folders.
+    if (opt.elf.empty() || !std::filesystem::is_regular_file(opt.elf, ec))
+        if (const std::filesystem::path beside = std::filesystem::path(tmb::host::executableDirectory()) / identity.bootElf;
+            std::filesystem::is_regular_file(beside, ec))
+            opt.elf = beside.string();
     if (opt.elf.empty() || !std::filesystem::is_regular_file(opt.elf, ec))
     {
         std::string searched;

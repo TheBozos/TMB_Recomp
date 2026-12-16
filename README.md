@@ -475,8 +475,10 @@ Two to four players, each on their own PC, play the game's 2, 3 and 4 player mod
 (BozoEngine's netplay, [`BozoEngine/docs/netplay.md`](https://github.com/TheBozos/BozoEngine/blob/master/docs/netplay.md);
 TMB's side in [`bozo/tmb_netplay.h`](bozo/tmb_netplay.h)). Each PC runs the whole game and only the controllers travel.
 
-1. Every player needs **the same build** of the same release (the same `tmb.exe`) on the same system (Windows with
-   Windows, Linux with Linux).
+1. Every player needs **the same release**, prepared by its launcher (or `tools/tmb_build.py`), on the same system.
+   The game only lets in players whose `tmb.exe` is byte for byte the same. On Windows the release's build kit makes the
+   same `tmb.exe` in any folder, so any two installs of a release match. On Linux the game is built with the system's
+   compiler, so players need the same distribution and compiler version.
 2. The host opens **F2 → Online co-op** at the main menu, picks a UDP port (7777 by default) and clicks **Host a session**. The
    host's router must forward that UDP port to their PC; they give the others their address (`1.2.3.4:7777`).
 3. Each other player opens **F2 → Online co-op**, types that address and clicks **Join the session**. The host's game is sent to

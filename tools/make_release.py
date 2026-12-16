@@ -1292,8 +1292,9 @@ LINUX_PYTHON3 = '''#!/bin/sh
 exec python3 "$@"
 '''
 
-# The ELF programs a Linux release carries: its launcher and Real-ESRGAN (the enhanced textures).
-LINUX_PROGRAMS = (LINUX_LAUNCHER, 'kit/realesrgan/realesrgan-ncnn-vulkan')
+# The ELF files a Linux release carries: its launcher, Real-ESRGAN (the enhanced textures) and the invite codes' bridge
+# (wyrmyon's link-udp, which the build copies beside the game).
+LINUX_PROGRAMS = (LINUX_LAUNCHER, 'kit/realesrgan/realesrgan-ncnn-vulkan', 'kit/deps/wyrmyon-src/libwyrmyon_link_udp.so')
 
 LINUX_REQUIRED = (LINUX_LAUNCHER, 'README.txt', 'CHANGELOG.md', RECOMPLAUNCHER_JSON, 'kit/python3', 'LICENSES/TMB_Recomp/LICENSE',
                   'LICENSES/BozoEngine/LICENSE', 'source/release.ini', 'kit/kit_manifest.json',

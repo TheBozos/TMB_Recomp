@@ -3,6 +3,18 @@
 Use a scratch `PS2X_USER_DIR` for every automated run. Keep game data and generated code out of Git and release ZIPs.
 Publication is separate from a successful build; this checklist records what was actually verified.
 
+v0.11.0 was published on 2026-12-16 (21:46 UTC) after tagged CI and the owner's release request. Its draft assets were
+checked locally before publication:
+- all three player packages match their SHA-256; both Windows ZIPs carry the same 8,751-entry payload and the bozo ZIP
+  passes the package audit; the bridge is in every package;
+- the release's change (BozoEngine 0.7.79: the Online co-op tab opens with a gold "Experimental" line, #364) was seen
+  in the game's F2 window at 1280 x 960; the headless 1P route records byte-identically to 0.7.59, 0.7.71 and 0.7.78;
+- Windows: a fresh install in a path with an accent, with a scratch APPDATA, was built from the disc by the launcher's
+  self-test with only the bundled kit (stopped at compile 40 % and resumed), played 30 s and exited with code 0;
+- after publication: the v0.10.0 install was updated by its own updater to 0.11.0; Play rebuilt it (3:30) and started
+  the game; its memory cards were kept;
+- not checked for this release: the Linux archive's self-test (Docker).
+
 v0.10.0 was published on 2026-12-16 (20:40 UTC) after tagged CI and the owner's release request. Its draft assets were
 checked locally before publication, and the published files are the checked ones:
 - the first two v0.10.0 tags' runs failed in their Linux job, before any draft: the build kit's pin check did not read
@@ -19,7 +31,10 @@ checked locally before publication, and the published files are the checked ones
 - Windows: a fresh install in a path with an accent, with a scratch APPDATA, was built from the disc by the launcher's
   self-test with only the bundled kit (stopped at compile 40 % and resumed), played 40 s and exited with code 0; its
   game folder carries the bridge, byte-identical to the tested one;
-- not checked for this release: the updater from v0.9.0, and the Linux archive's self-test (Docker).
+- after publication: a v0.9.0 install (built from the disc and played, scratch APPDATA) was updated by its own updater
+  to 0.10.0; Play saw the 0.9.0 build, rebuilt it (2:54) and started the game; its memory cards and a marker file in
+  the save folder were kept;
+- not checked for this release: the Linux archive's self-test (Docker).
 
 v0.9.0 was published on 2026-12-14 (23:51 UTC on the 13th) after tagged CI and the owner's release request. Its
 draft assets were checked locally before publication, and the published hashes are the checked ones:

@@ -79,8 +79,8 @@ through the menus into a match, headless; `D:/BozoScratch/tmb/net/run1p.sh`, its
 | Batch | Routines | off | check | on |
 |---|---|---|---|---|
 | 1 (timer, tod, view, mathf, vu0UnitMatrix) | 25 | baseline | 10,040 checks, 0 failed | baseline |
-| 4 (everything: the kernel side of Sony's libraries, VU0 calls, the movie player) | 3,208 | (see below) | not run yet | baseline: 1,420 routines run, 96.7 million calls, 6.7 million resumes |
-| 3 (recursion, register jumps and tail calls lifted too) | 3,003 | (see below) | not run yet | baseline: 1,361 routines run, 90.3 million calls, 2.5 million resumes |
+| 4 (everything: the kernel side of Sony's libraries, VU0 calls, the movie player) | 3,208 | none's record (06d6b2c5221e) | 32,545 checks over 1,436 routines, 0 failed (1,519 left to on: those that wait, recurse or jump through a register) | baseline: 1,420 routines run, 96.7 million calls, 6.7 million resumes |
+| 3 (recursion, register jumps and tail calls lifted too) | 3,003 | (see below) | not run | baseline: 1,361 routines run, 90.3 million calls, 2.5 million resumes |
 | 2 (every function the lifter takes, below) | 2,918 | baseline | 39,897 checks over 1,344 routines, 0 failed (1,402 `TMB_WAITS` left to on) | baseline: 1,326 routines run, 86.4 million calls, 1.1 million resumes |
 
 The baseline: the whole reference record's sha1 `ac0c42592b3f` (main at 6f30c39, BozoEngine 0.7.79), the same in all

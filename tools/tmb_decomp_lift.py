@@ -289,7 +289,9 @@ def main():
                 skipped.append((start, symbol, 'excluded (tools/tmb_decomp_exclude.txt)'))
                 continue
             text, kind = lift(symbol, start, body)
-            if text is not None and start in waits:
+            # A recursive routine's inner calls and a jump through a register stay in place only as generated code: the check's out-call takes
+            # them as stops, which its decompiled side cannot make. Never checked either (on runs it).
+            if text is not None and (start in waits or 'innerCall' in text or 'bozo_jump' in text):
                 text += f'\nTMB_WAITS(0x{start:x});'
                 counts['waits'] += 1
             if text is None:

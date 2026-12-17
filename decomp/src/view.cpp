@@ -1,0 +1,159 @@
+// TMB decompilation: view.c's accessors (the split-screen views: one per player, up to four).
+#include "globals.h"
+#include "tmb/decomp/routine.h"
+
+#include <cstddef>
+
+namespace g = tmb::decomp::globals;
+using tmb::decomp::Call;
+
+namespace
+{
+    // viewInfo[4]: 16 bytes a view.
+    struct ViewInfo
+    {
+        uint32_t viewCs; // the view's camera system (_cs *)
+        uint32_t def;    // its viewport definition (ViewDef *)
+        int32_t mode;    // 14: rear view, small; 15: rear view, large
+        uint32_t pad;
+    };
+    static_assert(sizeof(ViewInfo) == 16);
+    // The viewport definition a view points at (only the fields read here).
+    struct ViewDef
+    {
+        uint8_t head[4];
+        uint16_t width, height; // +4, +6
+        uint8_t mid[0x10];
+        int32_t centerX, centerY; // +0x18, +0x1c
+    };
+    static_assert(offsetof(ViewDef, centerX) == 0x18);
+
+    constexpr int kRearSmall = 14, kRearLarge = 15;
+
+    uint32_t infoAddress(uint32_t view) { return g::viewInfo + (view << 4); }
+    ViewInfo info(const Call &call, uint32_t view) { return call.read<ViewInfo>(infoAddress(view)); }
+}
+
+// int viewGetCurView(void)
+TMB_ROUTINE(0x1fd230, "viewGetCurView__Fv", leaf, v0)
+{
+    call.ret(call.read<int32_t>(g::viewCurView));
+}
+
+// _cs *viewGetViewCs(int view)
+TMB_ROUTINE(0x1fd238, "viewGetViewCs__Fi", leaf, v0)
+{
+    const uint32_t view = call.arg(0);
+    call.ret(info(call, view).viewCs);
+
+    call.leave(4, infoAddress(view)); // a0: the entry's address
+}
+
+// float *viewGetWeTrans(int view): the translation part of the view's world context.
+TMB_ROUTINE(0x1fd2e8, "viewGetWeTrans__Fi", leaf, v0)
+{
+    const int64_t product = static_cast<int64_t>(static_cast<int32_t>(call.arg(0))) * 0xf0;
+    call.ret(static_cast<uint32_t>(product) + g::worldCtx + 0x20);
+
+    // mult leaves HI/LO; v1 held the stride, a0 the offset.
+    call.ctx->lo = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(product)));
+    call.ctx->hi = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(product >> 32)));
+    call.leave(3, 0xf0);
+    call.leave(4, static_cast<uint32_t>(product));
+}
+
+// ViewDb *viewGetDb(int view)
+TMB_ROUTINE(0x1fdb68, "viewGetDb__Fi", leaf, v0)
+{
+    const int64_t product = static_cast<int64_t>(static_cast<int32_t>(call.arg(0))) * 0x360;
+    call.ret(static_cast<uint32_t>(product) + g::viewDb);
+
+    call.ctx->lo = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(product)));
+    call.ctx->hi = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(product >> 32)));
+    call.leave(3, 0x360);
+    call.leave(4, static_cast<uint32_t>(product));
+}
+
+// int viewGetNumViews(void)
+TMB_ROUTINE(0x1fdb80, "viewGetNumViews__Fv", leaf, v0)
+{
+    call.ret(call.read<int32_t>(g::viewNumViews));
+}
+
+// int viewIsRearView(int view): the view shows the rear view, small or large.
+TMB_ROUTINE(0x1fdb90, "viewIsRearView__Fi", leaf, v0)
+{
+    const uint32_t view = call.arg(0);
+    const int32_t mode = info(call, view).mode;
+    // sltiu after the subtraction: (mode - 14) as unsigned below 2.
+    call.ret(static_cast<uint32_t>(mode) - kRearSmall < 2u);
+
+    call.leave(3, infoAddress(view));
+    call.leave(4, view << 4);
+}
+
+// int viewIsRearViewSmall(int view)
+TMB_ROUTINE(0x1fdc00, "viewIsRearViewSmall__Fi", leaf, v0)
+{
+    const uint32_t view = call.arg(0);
+    call.ret(info(call, view).mode == kRearSmall);
+
+    call.leave(3, infoAddress(view));
+    call.leave(4, view << 4);
+}
+
+// int viewIsRearViewLarge(int view)
+TMB_ROUTINE(0x1fdc20, "viewIsRearViewLarge__Fi", leaf, v0)
+{
+    const uint32_t view = call.arg(0);
+    call.ret(info(call, view).mode == kRearLarge);
+
+    call.leave(3, infoAddress(view));
+    call.leave(4, view << 4);
+}
+
+// int viewIsRearLargeActive(void)
+TMB_ROUTINE(0x1fdc40, "viewIsRearLargeActive__Fv", leaf, v0)
+{
+    call.ret(call.read<int32_t>(g::viewRearLargeActive));
+}
+
+// void viewGetCenter(int view, int *x, int *y)
+TMB_ROUTINE(0x1fddb0, "viewGetCenter__FiPiT1", leaf, none)
+{
+    const uint32_t view = call.arg(0);
+    const uint32_t def = info(call, view).def;
+    const int32_t x = call.read<int32_t>(def + offsetof(ViewDef, centerX));
+    call.write<int32_t>(call.arg(1), x);
+    const int32_t y = call.read<int32_t>(def + offsetof(ViewDef, centerY));
+    call.write<int32_t>(call.arg(2), y);
+
+    call.leave(2, y);
+    call.leave(3, x);
+    call.leave(4, def);
+}
+
+// void viewGetWH(int view, int *width, int *height)
+TMB_ROUTINE(0x1fddd8, "viewGetWH__FiPiT1", leaf, none)
+{
+    const uint32_t view = call.arg(0);
+    const uint32_t def = info(call, view).def;
+    const uint32_t w = call.read<uint16_t>(def + offsetof(ViewDef, width));
+    const uint32_t h = call.read<uint16_t>(def + offsetof(ViewDef, height));
+    call.write<uint32_t>(call.arg(1), w);
+    call.write<uint32_t>(call.arg(2), h);
+
+    call.leave(2, h);
+    call.leave(3, def);
+    call.leave(4, w);
+}
+
+// ViewDef *viewGetDef(int view)
+TMB_ROUTINE(0x1fe560, "viewGetDef__Fi", leaf, v0)
+{
+    const uint32_t view = call.arg(0);
+    call.ret(info(call, view).def);
+
+    call.leave(3, infoAddress(view));
+    call.leave(4, view << 4);
+}

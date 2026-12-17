@@ -2,7 +2,10 @@
 (runtime.registerFunction(<address>, ...)), whatever environment toggle guards it, and every store the store patch
 tells apart (a "// bozo:store <constant>" line next to it).
 
-    python tools/tmb_overrides_list.py <runtime folder> <out.txt>
+    python tools/tmb_overrides_list.py <runtime folder> <out.txt> [<decomp folder>]
+
+With a decomp folder (decomp/README.md), every routine its .cpp files bind (TMB_ROUTINE, TMB_PROBE) and every resume
+label (TMB_RESUMES) is an override too.
 
 The generated code must route every one of them to the runtime: BozoEngine checks at startup that each registered
 override is an external of the generated code (bozo::port::undeclared) and refuses to run otherwise.
@@ -64,6 +67,17 @@ def main():
                 errors.append(f'{f.name}: native instruction array {name} was not found')
             for a in arrays.get(name, []):
                 native[a] = f'{f.name}: {name}'
+    decomp = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+    if decomp:
+        for f in sorted(decomp.rglob('*.cpp')):
+            text = f.read_text(encoding='utf-8')
+            for a in re.findall(r'TMB_(?:ROUTINE|PROBE)\(\s*0x([0-9A-Fa-f]+)', text):
+                overrides.setdefault(int(a, 16), f'{f.name}: decompiled routine')
+            # Resume labels: an override there changes no generated code (a branch to it stays a goto); it binds the
+            # label for the dispatcher's resume.
+            for args in re.findall(r'TMB_RESUMES\(([^)]*)\)', text):
+                for a in re.findall(r'0x([0-9A-Fa-f]+)', args)[1:]:
+                    overrides.setdefault(int(a, 16), f'{f.name}: resume label')
     if errors:
         sys.exit('\n'.join(errors))
     lines = ['# TMB\'s overrides and patched stores (tools/tmb_overrides_list.py from runtime/*.cpp). Do not edit.']

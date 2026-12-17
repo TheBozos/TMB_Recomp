@@ -17,6 +17,7 @@
 // overrides that ran.
 #include "tmb_host.h"
 #include "tmb_port.h"
+#include "tmb/decomp/routine.h"
 #include "tmb_state.h"
 #include "tmb_netplay.h"
 
@@ -149,6 +150,16 @@ int main(int argc, char **argv)
     tmb::scene::Binding scene(&d.runtime());
     tmb::addStateSection(host, &d.runtime());
     d.setFunctions(tmb_function_table, tmb_function_count, tmb_resume_table, tmb_resume_count);
+    // The decompiled routines (decomp/README.md) over the recompiled ones they replace, once the generated tables are
+    // known; each is an external of the generated code like the port's overrides.
+    tmb::decomp::install(d.runtime(), registry);
+    if (const std::vector<uint32_t> late = bozo::port::undeclared(registry, tmb_external_table, tmb_external_count);
+        !late.empty())
+    {
+        std::fprintf(stderr, "%s: %zu decompiled routines are not externals of the generated code (regenerate)\n", "tmb-headless",
+                     late.size());
+        return 2;
+    }
     std::string error;
     if (!host.setUp(d, tmb_external_table, tmb_external_count, &registry, error))
     {

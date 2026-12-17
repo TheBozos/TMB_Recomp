@@ -424,6 +424,7 @@ class Build:
                                tree_stamp(os.path.join(ENGINE, 'tools', 'externals'), SOURCE_EXTS))
         if step == 'recompile':
             return fingerprint(prev('tools'), tree_stamp(os.path.join(ROOT, 'runtime'), ('.cpp',)),
+                               tree_stamp(os.path.join(ROOT, 'decomp'), ('.cpp',)),
                                file_stamp(os.path.join(ROOT, 'recomp', 'tmb_stubs.txt')),
                                file_stamp(os.path.join(ROOT, 'tools', 'tmb_overrides_list.py')))
         if step == 'packs':
@@ -434,6 +435,7 @@ class Build:
             return fingerprint(prev('recompile'), prev('packs'),
                                tree_stamp(os.path.join(ROOT, 'runtime'), SOURCE_EXTS),
                                tree_stamp(os.path.join(ROOT, 'bozo'), SOURCE_EXTS),
+                               tree_stamp(os.path.join(ROOT, 'decomp'), SOURCE_EXTS),
                                tree_stamp(os.path.join(ENGINE, 'runtime'), SOURCE_EXTS))
         if step == 'stage':
             return fingerprint(prev('compile'), self.game)

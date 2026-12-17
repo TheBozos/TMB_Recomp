@@ -80,12 +80,14 @@ set(native_original_dir "${CMAKE_BINARY_DIR}/native_original")
 set(overrides_list "${gen_dir}/tmb_overrides.txt")
 set(externals "${gen_dir}/tmb_externals.txt")
 file(GLOB TMB_RUNTIME_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/runtime/*.cpp")
+# The decompiled routines (decomp/README.md): the harness (decomp/core) and the game's routines (decomp/src).
+file(GLOB_RECURSE TMB_DECOMP_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/decomp/core/*.cpp" "${CMAKE_SOURCE_DIR}/decomp/src/*.cpp")
 
 add_custom_command(
     OUTPUT ${overrides_list}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${gen_dir}
-    COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/tmb_overrides_list.py" "${CMAKE_SOURCE_DIR}/runtime" ${overrides_list}
-    DEPENDS "${CMAKE_SOURCE_DIR}/tools/tmb_overrides_list.py" ${TMB_RUNTIME_SOURCES}
+    COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/tmb_overrides_list.py" "${CMAKE_SOURCE_DIR}/runtime" ${overrides_list} "${CMAKE_SOURCE_DIR}/decomp"
+    DEPENDS "${CMAKE_SOURCE_DIR}/tools/tmb_overrides_list.py" ${TMB_RUNTIME_SOURCES} ${TMB_DECOMP_SOURCES}
     COMMENT "Listing TMB's overrides")
 add_custom_command(
     OUTPUT ${externals}
@@ -204,6 +206,15 @@ if(NOT TMB_SAME_BUILD)
                                                    TMB_MESH_PACK="${pack_dir}/tmb_meshes.pack")
 endif()
 
+# The decompilation (decomp/README.md): the game's routines rewritten in C++, bound over the recompiled ones by
+# tmb::decomp::install (the headless and window programs). Its floats go through BozoEngine's PS2 arithmetic; the host's
+# float unit must not fuse or reorder anything there.
+add_library(tmb_decomp OBJECT ${TMB_DECOMP_SOURCES})
+target_include_directories(tmb_decomp PUBLIC "${CMAKE_SOURCE_DIR}/decomp/include")
+target_link_libraries(tmb_decomp PUBLIC bozo_port bozo_libs bozo_runtime_core)
+target_compile_options(tmb_decomp PRIVATE -Wall -ffp-contract=off -frounding-math)
+add_dependencies(tmb_decomp tmb_generated)
+
 if(TARGET bozo_run)
     add_executable(tmb-check bozo/tmb_check.cpp)
     tmb_native_manifest(tmb-check)
@@ -221,7 +232,7 @@ endif()
 
 add_executable(tmb-headless bozo/tmb_headless.cpp)
 tmb_native_manifest(tmb-headless)
-target_link_libraries(tmb-headless PRIVATE tmb_runtime tmb_generated bozo_host bozo_netplay)
+target_link_libraries(tmb-headless PRIVATE tmb_runtime tmb_decomp tmb_generated bozo_host bozo_netplay)
 bozo_add_invites(tmb-headless) # online play's invite codes: wyrmyon's bridge beside the program
 target_compile_definitions(tmb-headless PRIVATE TMB_PORT_VERSION="${tmb_port_version}")
 if(NOT TMB_SAME_BUILD)
@@ -322,7 +333,7 @@ endif()
 if(TMB_WINDOW)
     add_executable(tmb bozo/tmb_window.cpp)
     tmb_native_manifest(tmb)
-    target_link_libraries(tmb PRIVATE tmb_runtime tmb_generated bozo_host bozo_app bozo_netplay_ui)
+    target_link_libraries(tmb PRIVATE tmb_runtime tmb_decomp tmb_generated bozo_host bozo_app bozo_netplay_ui)
     bozo_add_invites(tmb)
     target_compile_definitions(tmb PRIVATE TMB_PORT_VERSION="${tmb_port_version}")
     if(NOT TMB_SAME_BUILD)

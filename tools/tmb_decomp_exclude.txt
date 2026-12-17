@@ -1,18 +1,4 @@
-# Functions tools/tmb_decomp_lift.py leaves recompiled, with why (decomp/README.md, "Lifted routines").
-# The MPEG decoder's callbacks: BozoEngine's native libmpeg calls them from inside the game's sceMpeg calls, and they
-# yield the thread (switchThread) half-way; as overrides their stop is taken differently (a lifted mpegNodata: the
-# movie thread ran on at address 0 four frames after boot).
-0x1feb70 mpegError
-0x1feb98 mpegNodata
-0x1febc8 mpegStopDMA
-0x1febf0 mpegRestartDMA
-0x1fec18 mpegTS
-0x1ec2c8 videoCallback
-0x1ec3e8 pcmCallback
-# The movie player's loops that yield with switchThread (the port's override hands the CPU to the decode threads
-# directly: runtime/tmb_overrides.cpp). Under an override that hand-over becomes a deferred stop, charged differently:
-# a lifted decBs0 put the EE clock 24 cycles behind from frame 4.
-0x1dee30 updateMpegMovieDecoding
-0x1df1a0 readMpeg
-0x1df7e8 defMain
-0x1fe958 decBs0
+# Functions tools/tmb_decomp_lift.py leaves recompiled, with why (decomp/README.md, "Lifted routines"): one address per
+# line, then a note. Empty since routines are bound as generated code: the movie player's thread hand-overs
+# (updateMpegMovieDecoding, readMpeg, defMain, decBs0) and the MPEG callbacks (mpegNodata...) were here while
+# routines were native out-calls, whose stops the engine takes differently.

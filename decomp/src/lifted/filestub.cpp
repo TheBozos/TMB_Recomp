@@ -4,6 +4,45 @@
 
 namespace
 {
+// new_iob
+TMB_ROUTINE(0x226ca8, "new_iob", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x226cb0u: goto L_226cb0;
+    case 0x226ce8u: goto L_226ce8;
+    case 0x226d00u: goto L_226d00;
+    case 0x226d0cu: goto L_226d0c;
+    default: break;
+    }
+    BZ_D(4) = 0x750000ull;
+L_226cb0:;
+    ctx->pc = 0x226cb0u; bozo_set_interrupts(rdram, ctx, rt, false);
+    /* no caches, no pipeline to drain */
+    BZ_D(2) = bozo::sx32((ctx->pc = 0x226cb8u, bozo_cop0_read(ctx, rt, 12)));
+    BZ_D(3) = 0x10000ull;
+    BZ_D(2) = BZ_D(2) & BZ_D(3);
+    { const bool c = BZ_D(2) != BZ_D(0);  if (c) { if (call.checkpoint(32, 0x226cb0u)) return; goto L_226cb0; } }
+    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x13d0u);
+    BZ_D(4) = bozo::sx32(BZ_W(3) + 0x100u);
+    BZ_D(2) = BZ_D(3) < BZ_D(4) ? 1u : 0u;
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(5) = 0x10000000ull; if (c) { goto L_226d0c; } }
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x4u)));
+L_226ce8:;
+    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(3) = bozo::sx32(BZ_W(3) + 0x10u); goto L_226d00; } }
+    st<uint32_t>(call, (BZ_W(3) + 0x4u), BZ_W(5));
+    ctx->pc = 0x226cf4u; bozo_set_interrupts(rdram, ctx, rt, true);
+    { BZ_D(2) = BZ_D(3) + BZ_D(0); return; }
+L_226d00:;
+    BZ_D(2) = BZ_D(3) < BZ_D(4) ? 1u : 0u;
+    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x4u))); if (call.checkpoint(32, 0x226ce8u)) return; goto L_226ce8; } }
+L_226d0c:;
+    ctx->pc = 0x226d0cu; bozo_set_interrupts(rdram, ctx, rt, true);
+    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
+}
+TMB_RESUMES(0x226ca8, 0x226cb0u, 0x226ce8u, 0x226d00u, 0x226d0cu);
+
 // get_iob
 TMB_ROUTINE(0x226d18, "get_iob", leaf, none)
 {

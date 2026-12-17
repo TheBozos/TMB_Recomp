@@ -4,6 +4,20 @@
 
 namespace
 {
+// hierCsUpdateAsm
+TMB_ROUTINE(0x201e98, "hierCsUpdateAsm", leaf, none)
+{
+    TMB_LIFTED;
+    ld128(call, (BZ_W(4) + 0x10u), &BZ_Q(2));
+    if (!bozo_native_instruction(rdram, ctx, rt, 0x201e9cu)) { std::memcpy(&BZ_VF(19), &BZ_Q(2), 16); }
+    if (!bozo_native_instruction(rdram, ctx, rt, 0x201ea0u)) { ld128(call, (BZ_W(4) + 0x20u), &BZ_VF(11)); }
+    if (!bozo_native_instruction(rdram, ctx, rt, 0x201ea4u)) { ld128(call, (BZ_W(4) + 0x30u), &BZ_VF(12)); }
+    if (!bozo_native_instruction(rdram, ctx, rt, 0x201ea8u)) { ld128(call, (BZ_W(4) + 0x40u), &BZ_VF(13)); }
+    if (!bozo_native_instruction(rdram, ctx, rt, 0x201eacu)) { ctx->pc = 0x201eacu; bozo_vu0_callms(rdram, ctx, rt, 0x450u); }
+    { return; }
+}
+
+TMB_WAITS(0x201e98);
 // hierInitCntsAsm
 TMB_ROUTINE(0x201eb8, "hierInitCntsAsm", leaf, none)
 {
@@ -16,6 +30,19 @@ TMB_ROUTINE(0x201eb8, "hierInitCntsAsm", leaf, none)
 }
 
 TMB_WAITS(0x201eb8);
+// hierFovTest2Asm
+TMB_ROUTINE(0x201ed0, "hierFovTest2Asm", leaf, none)
+{
+    TMB_LIFTED;
+    BZ_D(3) = BZ_D(0) | 0xcull;
+    BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(5), BZ_W(3));
+    if (!bozo_native_instruction(rdram, ctx, rt, 0x201ed8u)) { ctx->vi[10] = BZ_W(2) & 0xFFFFu; }
+    if (!bozo_native_instruction(rdram, ctx, rt, 0x201edcu)) { ld128(call, BZ_W(4), &BZ_VF(5)); }
+    if (!bozo_native_instruction(rdram, ctx, rt, 0x201ee0u)) { ctx->pc = 0x201ee0u; bozo_vu0_callms(rdram, ctx, rt, 0x278u); }
+    { return; }
+}
+
+TMB_WAITS(0x201ed0);
 // hierGetMatStackAsm
 TMB_ROUTINE(0x201eec, "hierGetMatStackAsm", leaf, none)
 {
@@ -200,4 +227,16 @@ TMB_ROUTINE(0x202090, "hierPutLightDirMatAsm", leaf, none)
 }
 
 TMB_WAITS(0x202090);
+// hierMulEoForObjAsm
+TMB_ROUTINE(0x2020cc, "hierMulEoForObjAsm", leaf, none)
+{
+    TMB_LIFTED;
+    BZ_D(3) = BZ_D(0) | 0xcull;
+    BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(3));
+    if (!bozo_native_instruction(rdram, ctx, rt, 0x2020d4u)) { ctx->vi[10] = BZ_W(2) & 0xFFFFu; }
+    if (!bozo_native_instruction(rdram, ctx, rt, 0x2020d8u)) { ctx->pc = 0x2020d8u; bozo_vu0_callms(rdram, ctx, rt, 0x410u); }
+    { return; }
+}
+
+TMB_WAITS(0x2020cc);
 }

@@ -40,13 +40,14 @@ TAIL = re.compile(r'(\w+)_0x([0-9a-f]+)\(rdram, ctx, rt\); return;')
 TAIL_EXT = re.compile(r'bozo_call_indirect\(rdram, ctx, rt, 0x([0-9a-f]+)u\); return;')
 FALL = re.compile(r'^(\s*)(?:\w+_0x([0-9a-f]+)\(rdram, ctx, rt\)|bozo_call_indirect\(rdram, ctx, rt, 0x([0-9a-f]+)u\));\s*$')
 REJECT = [
-    (re.compile(r'bozo_(syscall|break|eret|leave|set_interrupts|cop0_\w+|unimplemented)\('), 'kernel or system instruction'),
-    (re.compile(r'bozo_vu0_callms\('), 'VU0 microprogram call'),
+    (re.compile(r'bozo_unimplemented\('), 'an instruction the recompiler does not take'),
 ]
 # Kept as the generated code has them (TMB_LIFTED names rdram, ctx and rt): routines are bound as generated code, so
 # these behave as in the original (the recursion's inner calls, a jump through a register back to the dispatcher).
 ALLOWED_RAW = re.compile(r'bozo_native_instruction\(rdram, ctx, rt|bozo::(?:ldl|ldr|sdl|sdr|lwl|lwr|swl|swr)\(rdram, ctx, rt'
-                         r'|bozo_jump\(rdram, ctx, rt|bozo::inner(?:Call|Return)\(rdram, ctx, rt')
+                         r'|bozo_jump\(rdram, ctx, rt|bozo::inner(?:Call|Return)\(rdram, ctx, rt'
+                         r'|bozo_(?:syscall|break|trap|eret|leave|set_interrupts|cop0_\w+|vu0_\w+)\(rdram, ctx, rt'
+                         r'|bozo::(?:vu0|cop0|cop2)\w*\(rdram, ctx, rt')
 DECLS = ('bool recursed = false;', 'uint32_t innerDepth = 0;', 'const uint32_t entryRa = BZ_W(31);')
 
 
@@ -174,7 +175,9 @@ def lift(symbol, start, body):
         leftover = ALLOWED_RAW.sub('', code)
         if 'rdram, ctx, rt' in leftover:
             return None, 'unlifted call: ' + leftover.strip()[:80]
-        if 'ctx->pc' in code:
+        # The pc an engine service is told (a syscall's, a break's: where the instruction is) stays as generated.
+        if 'ctx->pc' in re.sub(r'ctx->pc = 0x[0-9a-f]+u; bozo_(?:break|syscall|trap|set_interrupts|vu0_callms)\('
+                                    r'|\(ctx->pc = 0x[0-9a-f]+u, bozo_cop0_\w+\(', '', code):
             return None, 'writes pc: ' + code.strip()[:80]
         if code.strip():
             out.append(code.rstrip())

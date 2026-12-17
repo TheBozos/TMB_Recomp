@@ -183,6 +183,36 @@ TMB_ROUTINE(0x1c4320, "fontSetDefaultColor__Fi", calls, none)
     call.jumpGuest(0x1c4330u); return; // falls through
 }
 
+// fontSetSize__Fii
+TMB_ROUTINE(0x1c4330, "fontSetSize__Fii", leaf, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x1c436cu: goto L_1c436c;
+    case 0x1c4374u: goto L_1c4374;
+    default: break;
+    }
+    BZ_D(2) = BZ_SD(4) < 2ll ? 1u : 0u;
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(7) = BZ_D(5) + BZ_D(0); if (c) { goto L_1c4374; } }
+    { const bool c = BZ_SD(4) < 0; BZ_D(5) = bozo::sx32(BZ_W(7) << 6); if (c) { goto L_1c4374; } }
+    BZ_D(6) = bozo::sx32(BZ_W(0) + 0x5u);
+    bozo::div(ctx->hi, ctx->lo, BZ_W(5), BZ_W(6));
+    BZ_D(2) = 0x500000ull;
+    BZ_D(3) = bozo::sx32(BZ_W(4) << 5);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
+    BZ_D(4) = bozo::sx32(BZ_W(7) << 3);
+    st<uint16_t>(call, (BZ_W(3) + 0xau), static_cast<uint16_t>(BZ_W(4)));
+    { const bool c = BZ_D(6) == BZ_D(0); if (c) { ctx->pc = 0x1c4368u; bozo_break(rdram, ctx, rt, 0x7u); goto L_1c436c; } }
+L_1c436c:;
+    BZ_D(5) = ctx->lo;
+    st<uint16_t>(call, (BZ_W(3) + 0x8u), static_cast<uint16_t>(BZ_W(5)));
+L_1c4374:;
+    { return; }
+}
+TMB_RESUMES(0x1c4330, 0x1c436cu, 0x1c4374u);
+
 // fontSetCharWidth__Fii
 TMB_ROUTINE(0x1c4380, "fontSetCharWidth__Fii", leaf, none)
 {
@@ -330,6 +360,79 @@ L_1c45a0:;
     call.jumpGuest(0x1c45d0u); return; // falls through
 }
 TMB_RESUMES(0x1c4568, 0x1c45a0u);
+
+// fontSetCharSizesToFitScreen__Fiiiff
+TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x1c4610u: goto L_1c4610;
+    case 0x1c4620u: goto L_1c4620;
+    case 0x1c4628u: goto L_1c4628;
+    case 0x1c4638u: goto L_1c4638;
+    case 0x1c4644u: goto L_1c4644;
+    default: break;
+    }
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffa0u);
+    BZ_D(2) = 0x500000ull;
+    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16));
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(18));
+    BZ_D(16) = bozo::sx32(BZ_W(4) << 5);
+    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(17));
+    BZ_D(16) = bozo::sx32(BZ_W(16) + BZ_W(2));
+    st<uint32_t>(call, (BZ_W(29) + 0x58u), BZ_F(21));
+    BZ_D(18) = BZ_D(5) + BZ_D(0);
+    st<uint32_t>(call, (BZ_W(29) + 0x50u), BZ_F(20));
+    BZ_D(17) = BZ_D(6) + BZ_D(0);
+    BZ_F(20) = BZ_F(12);
+    st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
+    BZ_F(21) = BZ_F(13); if (call.callGuest(8, 0x1fd230u, 0x1c4610u)) return; // viewGetCurView__Fv
+L_1c4610:;
+    BZ_D(4) = BZ_D(2) + BZ_D(0);
+    BZ_D(5) = BZ_D(29) + BZ_D(0);
+    BZ_D(6) = BZ_D(29) | 0x4ull; if (call.callGuest(8, 0x1fddb0u, 0x1c4620u)) return; // viewGetCenter__FiPiT1
+L_1c4620:;
+     if (call.callGuest(8, 0x1fd230u, 0x1c4628u)) return; // viewGetCurView__Fv
+L_1c4628:;
+    BZ_D(4) = BZ_D(2) + BZ_D(0);
+    BZ_D(5) = BZ_D(29) | 0x8ull;
+    BZ_D(6) = BZ_D(29) | 0xcull; if (call.callGuest(8, 0x1fddd8u, 0x1c4638u)) return; // viewGetWH__FiPiT1
+L_1c4638:;
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x8u)));
+    { const bool c = BZ_D(18) == BZ_D(0); if (c) { ctx->pc = 0x1c4640u; bozo_break(rdram, ctx, rt, 0x7u); goto L_1c4644; } }
+L_1c4644:;
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0xcu)));
+    BZ_D(2) = bozo::sx32(BZ_W(2) << 4);
+    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x40u));
+    bozo::div(ctx->hi, ctx->lo, BZ_W(2), BZ_W(18));
+    BZ_D(3) = bozo::sx32(BZ_W(3) << 4);
+    bozo::div(ctx->hi1, ctx->lo1, BZ_W(3), BZ_W(17));
+    BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x30u));
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
+    BZ_D(2) = ctx->lo;
+    BZ_D(3) = ctx->lo1;
+    BZ_F(1) = BZ_W(2);
+    BZ_F(1) = bozo::ps2f::fromInt(BZ_F(1));
+    BZ_F(0) = BZ_W(3);
+    BZ_F(0) = bozo::ps2f::fromInt(BZ_F(0));
+    st<uint16_t>(call, (BZ_W(16) + 0xcu), static_cast<uint16_t>(BZ_W(3)));
+    st<uint16_t>(call, (BZ_W(16) + 0xeu), static_cast<uint16_t>(BZ_W(2)));
+    BZ_F(1) = bozo::fmul(ctx, BZ_F(1), BZ_F(20));
+    BZ_F(0) = bozo::fmul(ctx, BZ_F(0), BZ_F(21));
+    BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x50u));
+    BZ_F(21) = ld<uint32_t>(call, (BZ_W(29) + 0x58u));
+    BZ_F(2) = bozo::ps2f::toInt(BZ_F(1));
+    BZ_D(2) = bozo::sx32(BZ_F(2));
+    BZ_F(1) = bozo::ps2f::toInt(BZ_F(0));
+    BZ_D(3) = bozo::sx32(BZ_F(1));
+    st<uint16_t>(call, (BZ_W(16) + 0x8u), static_cast<uint16_t>(BZ_W(2)));
+    st<uint16_t>(call, (BZ_W(16) + 0xau), static_cast<uint16_t>(BZ_W(3)));
+    BZ_D(16) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x60u); return; }
+}
+TMB_RESUMES(0x1c45d0, 0x1c4610u, 0x1c4620u, 0x1c4628u, 0x1c4638u, 0x1c4644u);
 
 // fontSetCharSizesInPixels__Fiiiii
 TMB_ROUTINE(0x1c46c0, "fontSetCharSizesInPixels__Fiiiii", leaf, none)

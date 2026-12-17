@@ -426,6 +426,61 @@ L_12b370:;
 TMB_RESUMES(0x12af88, 0x12afa0u, 0x12afa8u, 0x12afb4u, 0x12afd0u, 0x12afe8u, 0x12aff0u, 0x12aff8u, 0x12b014u, 0x12b02cu, 0x12b034u, 0x12b038u, 0x12b040u, 0x12b050u, 0x12b058u, 0x12b060u, 0x12b068u, 0x12b084u, 0x12b08cu, 0x12b094u, 0x12b0b0u, 0x12b0b4u, 0x12b0bcu, 0x12b0d8u, 0x12b0ecu, 0x12b12cu, 0x12b15cu, 0x12b184u, 0x12b1acu, 0x12b1b0u, 0x12b1c0u, 0x12b1dcu, 0x12b204u, 0x12b208u, 0x12b218u, 0x12b230u, 0x12b238u, 0x12b240u, 0x12b268u, 0x12b26cu, 0x12b27cu, 0x12b29cu, 0x12b2b4u, 0x12b2bcu, 0x12b2c4u, 0x12b2d4u, 0x12b2d8u, 0x12b2ecu, 0x12b2f4u, 0x12b2f8u, 0x12b308u, 0x12b30cu, 0x12b32cu, 0x12b334u, 0x12b368u, 0x12b36cu, 0x12b370u);
 
 TMB_WAITS(0x12af88);
+// fodderInit__7Vehicle
+TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x12b39cu: goto L_12b39c;
+    case 0x12b3dcu: goto L_12b3dc;
+    case 0x12b3ecu: goto L_12b3ec;
+    case 0x12b3f4u: goto L_12b3f4;
+    case 0x12b3fcu: goto L_12b3fc;
+    default: break;
+    }
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
+    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x3u);
+    st<uint64_t>(call, BZ_W(29), BZ_D(16));
+    BZ_D(16) = BZ_D(4) + BZ_D(0);
+    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
+    st<uint32_t>(call, (BZ_W(16) + 0x580u), BZ_W(2)); if (call.callGuest(8, 0x1a3ef8u, 0x12b39cu)) return; // vehicleInit__7Vehicle
+L_12b39c:;
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = 0x150000ull;
+    BZ_D(3) = 0x1b0000ull;
+    BZ_D(2) = BZ_D(2) | 0x91b0ull;
+    BZ_D(3) = bozo::sx32(BZ_W(4) + BZ_W(3));
+    st<uint32_t>(call, (BZ_W(16) + 0x1a44u), BZ_W(0));
+    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
+    st<uint32_t>(call, (BZ_W(16) + 0x2090u), BZ_W(0));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x248u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x3dc8u)));
+    BZ_D(2) = BZ_SD(4) < BZ_SD(5) ? 1u : 0u;
+    { const bool c = BZ_D(2) == BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20b4u))); goto L_12b3ec; } }
+    bozo::div(ctx->hi, ctx->lo, BZ_W(5), BZ_W(4));
+    { const bool c = BZ_D(4) == BZ_D(0); if (c) { ctx->pc = 0x12b3d8u; bozo_break(rdram, ctx, rt, 0x7u); goto L_12b3dc; } }
+L_12b3dc:;
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20b4u)));
+    BZ_D(3) = ctx->lo;
+    BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(3)); goto L_12b3fc;
+L_12b3ec:;
+    { const bool c = BZ_D(5) == BZ_D(0); if (c) { ctx->pc = 0x12b3f0u; bozo_break(rdram, ctx, rt, 0x7u); goto L_12b3f4; } }
+L_12b3f4:;
+    bozo::div(ctx->hi, ctx->lo, BZ_W(2), BZ_W(5));
+    BZ_D(3) = ctx->hi;
+L_12b3fc:;
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x2010u)));
+    BZ_D(5) = BZ_D(16) + BZ_D(0);
+    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    BZ_D(6) = BZ_D(3) + BZ_D(0);
+    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); call.jumpGuest(0x12bde8u); return; /* initToPoint__12FodderDriverP7Vehiclei */
+    call.jumpGuest(0x12b418u); return; // falls through
+}
+TMB_RESUMES(0x12b380, 0x12b39cu, 0x12b3dcu, 0x12b3ecu, 0x12b3f4u, 0x12b3fcu);
+
+TMB_WAITS(0x12b380);
 // fodderRespawn__7Vehicle
 TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
 {

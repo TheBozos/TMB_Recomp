@@ -54,6 +54,47 @@ TMB_ROUTINE(0x1faba0, "destroy_node__t8_Rb_tree5ZUiZt4pair2ZCUiZUsZt10_Select1st
 }
 
 TMB_WAITS(0x1faba0);
+// _M_erase__t8_Rb_tree5ZUiZt4pair2ZCUiZUsZt10_Select1st1Zt4pair2ZCUiZUsZt4less1ZUiZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUiZUs
+TMB_ROUTINE(0x1faba8, "_M_erase__t8_Rb_tree5ZUiZt4pair2ZCUiZUsZt10_Select1st1Zt4pair2ZCUiZUsZt4less1ZUiZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUiZUs", calls, none)
+{
+    TMB_LIFTED;
+    bool recursed = false;
+    switch (call.from)
+    {
+    case 0x1fabd0u: goto L_1fabd0;
+    case 0x1fabd8u: goto L_1fabd8;
+    case 0x1fabe8u: goto L_1fabe8;
+    case 0x1fabf4u: goto L_1fabf4;
+    default: break;
+    }
+L_1faba8:;
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffc0u);
+    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
+    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
+    BZ_D(18) = BZ_D(4) + BZ_D(0);
+    st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
+    BZ_D(17) = BZ_D(5) + BZ_D(0);
+    { const bool c = BZ_D(17) == BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(16)); if (c) { goto L_1fabf4; } }
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xcu)));
+L_1fabd0:;
+    BZ_D(4) = BZ_D(18) + BZ_D(0); recursed = true; if (call.callGuest(8, 0x1faba8u, 0x1fabd8u)) return; if (BOZO_UNLIKELY(ctx->outcall)) { bozo_leave(rdram, ctx, rt, 0x1fabd8u); if (ctx->leaving) return; } // _M_erase__t8_Rb_tree5ZUiZt4pair2ZCUiZUsZt10_Select1st1Zt4pair2ZCUiZUsZt4less1ZUiZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUiZUs
+L_1fabd8:;
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x8u)));
+    BZ_D(5) = BZ_D(17) + BZ_D(0);
+    BZ_D(4) = BZ_D(18) + BZ_D(0); if (call.callGuest(8, 0x1faba0u, 0x1fabe8u)) return; // destroy_node__t8_Rb_tree5ZUiZt4pair2ZCUiZUsZt10_Select1st1Zt4pair2ZCUiZUsZt4less1ZUiZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUiZUs
+L_1fabe8:;
+    BZ_D(17) = BZ_D(16) + BZ_D(0);
+    { const bool c = BZ_D(17) != BZ_D(0); if (c) { BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xcu))); if (call.checkpoint(32, 0x1fabd0u)) return; goto L_1fabd0; } }
+L_1fabf4:;
+    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x30u));
+    BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
+    { const uint32_t target = BZ_W(31); BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); if (recursed && target != 0x1fabd8u && bozo_jump(rdram, ctx, rt, target)) return; return; }
+}
+TMB_RESUMES(0x1faba8, 0x1fabd0u, 0x1fabd8u, 0x1fabe8u, 0x1fabf4u);
+
+TMB_WAITS(0x1faba8);
 // deallocate__t12simple_alloc2Zt13_Rb_tree_node1Zt4pair2ZCUsZUsZt24__default_alloc_template2b0i0Pt13_Rb_tree_node1Zt4pair2ZCUsZUsUi
 TMB_ROUTINE(0x1fac10, "deallocate__t12simple_alloc2Zt13_Rb_tree_node1Zt4pair2ZCUsZUsZt24__default_alloc_template2b0i0Pt13_Rb_tree_node1Zt4pair2ZCUsZUsUi", calls, none)
 {
@@ -93,6 +134,47 @@ TMB_ROUTINE(0x1fac48, "destroy_node__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st
 }
 
 TMB_WAITS(0x1fac48);
+// _M_erase__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st1Zt4pair2ZCUsZUsZt4less1ZUsZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUsZUs
+TMB_ROUTINE(0x1fac50, "_M_erase__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st1Zt4pair2ZCUsZUsZt4less1ZUsZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUsZUs", calls, none)
+{
+    TMB_LIFTED;
+    bool recursed = false;
+    switch (call.from)
+    {
+    case 0x1fac78u: goto L_1fac78;
+    case 0x1fac80u: goto L_1fac80;
+    case 0x1fac90u: goto L_1fac90;
+    case 0x1fac9cu: goto L_1fac9c;
+    default: break;
+    }
+L_1fac50:;
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffc0u);
+    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
+    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
+    BZ_D(18) = BZ_D(4) + BZ_D(0);
+    st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
+    BZ_D(17) = BZ_D(5) + BZ_D(0);
+    { const bool c = BZ_D(17) == BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(16)); if (c) { goto L_1fac9c; } }
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xcu)));
+L_1fac78:;
+    BZ_D(4) = BZ_D(18) + BZ_D(0); recursed = true; if (call.callGuest(8, 0x1fac50u, 0x1fac80u)) return; if (BOZO_UNLIKELY(ctx->outcall)) { bozo_leave(rdram, ctx, rt, 0x1fac80u); if (ctx->leaving) return; } // _M_erase__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st1Zt4pair2ZCUsZUsZt4less1ZUsZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUsZUs
+L_1fac80:;
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x8u)));
+    BZ_D(5) = BZ_D(17) + BZ_D(0);
+    BZ_D(4) = BZ_D(18) + BZ_D(0); if (call.callGuest(8, 0x1fac48u, 0x1fac90u)) return; // destroy_node__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st1Zt4pair2ZCUsZUsZt4less1ZUsZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUsZUs
+L_1fac90:;
+    BZ_D(17) = BZ_D(16) + BZ_D(0);
+    { const bool c = BZ_D(17) != BZ_D(0); if (c) { BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xcu))); if (call.checkpoint(32, 0x1fac78u)) return; goto L_1fac78; } }
+L_1fac9c:;
+    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x30u));
+    BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
+    { const uint32_t target = BZ_W(31); BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); if (recursed && target != 0x1fac80u && bozo_jump(rdram, ctx, rt, target)) return; return; }
+}
+TMB_RESUMES(0x1fac50, 0x1fac78u, 0x1fac80u, 0x1fac90u, 0x1fac9cu);
+
+TMB_WAITS(0x1fac50);
 // _M_insert__t8_Rb_tree5ZUiZt4pair2ZCUiZUsZt10_Select1st1Zt4pair2ZCUiZUsZt4less1ZUiZt9allocator1ZUsP18_Rb_tree_node_baseT1RCt4pair2ZCUiZUs
 TMB_ROUTINE(0x1facb8, "_M_insert__t8_Rb_tree5ZUiZt4pair2ZCUiZUsZt10_Select1st1Zt4pair2ZCUiZUsZt4less1ZUiZt9allocator1ZUsP18_Rb_tree_node_baseT1RCt4pair2ZCUiZUs", calls, none)
 {

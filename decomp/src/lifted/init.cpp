@@ -92,6 +92,69 @@ L_209320:;
 }
 TMB_RESUMES(0x209310, 0x209320u);
 
+// _clearEach
+TMB_ROUTINE(0x209360, "_clearEach", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x209378u: goto L_209378;
+    default: break;
+    }
+    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
+    BZ_D(2) = 0x4e0000ull;
+    BZ_D(4) = 0x4e0000ull;
+    st<uint32_t>(call, (BZ_W(2) + 0x22fcu), BZ_W(0));
+    st<uint32_t>(call, (BZ_W(4) + 0x20e4u), BZ_W(3));
+    BZ_D(3) = 0x10000ull;
+L_209378:;
+    ctx->pc = 0x209378u; bozo_set_interrupts(rdram, ctx, rt, false);
+    /* no caches, no pipeline to drain */
+    BZ_D(2) = bozo::sx32((ctx->pc = 0x209380u, bozo_cop0_read(ctx, rt, 12)));
+    BZ_D(2) = BZ_D(2) & BZ_D(3);
+    { const bool c = BZ_D(2) != BZ_D(0);  if (c) { if (call.checkpoint(32, 0x209378u)) return; goto L_209378; } }
+    BZ_D(6) = 0x10000000ull;
+    BZ_D(7) = 0x10000ull;
+    BZ_D(6) = BZ_D(6) | 0xf520ull;
+    BZ_D(5) = 0x10000000ull;
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(6)));
+    BZ_D(5) = BZ_D(5) | 0xf590ull;
+    BZ_D(3) = 0x10000000ull;
+    BZ_D(4) = 0x10000000ull;
+    BZ_D(2) = BZ_D(2) | BZ_D(7);
+    BZ_D(3) = BZ_D(3) | 0xb000ull;
+    st<uint32_t>(call, BZ_W(5), BZ_W(2));
+    BZ_D(4) = BZ_D(4) | 0xb400ull;
+    st<uint32_t>(call, BZ_W(3), BZ_W(0));
+    BZ_D(2) = 0x10000000ull;
+    st<uint32_t>(call, BZ_W(4), BZ_W(0));
+    BZ_D(2) = BZ_D(2) | 0xd400ull;
+    st<uint32_t>(call, BZ_W(2), BZ_W(0));
+    BZ_D(3) = 0xfffffffffffe0000ull;
+    BZ_D(3) = BZ_D(3) | 0xffffull;
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(6)));
+    BZ_D(2) = BZ_D(2) & BZ_D(3);
+    st<uint32_t>(call, BZ_W(5), BZ_W(2));
+    ctx->pc = 0x2093ecu; bozo_set_interrupts(rdram, ctx, rt, true);
+    BZ_D(2) = 0x10000000ull;
+    BZ_D(4) = 0x10000000ull;
+    BZ_D(2) = BZ_D(2) | 0xb020ull;
+    BZ_D(4) = BZ_D(4) | 0xb420ull;
+    st<uint32_t>(call, BZ_W(2), BZ_W(0));
+    BZ_D(3) = 0x10000000ull;
+    st<uint32_t>(call, BZ_W(4), BZ_W(0));
+    BZ_D(3) = BZ_D(3) | 0xd420ull;
+    st<uint32_t>(call, BZ_W(3), BZ_W(0));
+    BZ_D(2) = 0x10000000ull;
+    BZ_D(2) = BZ_D(2) | 0x2010ull;
+    BZ_D(3) = 0x40000000ull;
+    st<uint32_t>(call, BZ_W(2), BZ_W(3));
+    BZ_D(4) = BZ_D(0) + BZ_D(0);
+    BZ_D(5) = BZ_D(0) + BZ_D(0); call.jumpGuest(0x20f5f8u); return; /* sceIpuSync */
+    call.jumpGuest(0x209430u); return; // falls through
+}
+TMB_RESUMES(0x209360, 0x209378u);
+
 // _ErrMessage
 TMB_ROUTINE(0x209430, "_ErrMessage", calls, none)
 {

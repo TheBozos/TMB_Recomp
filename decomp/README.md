@@ -79,6 +79,7 @@ through the menus into a match, headless; `D:/BozoScratch/tmb/net/run1p.sh`, its
 | Batch | Routines | off | check | on |
 |---|---|---|---|---|
 | 1 (timer, tod, view, mathf, vu0UnitMatrix) | 25 | baseline | 10,040 checks, 0 failed | baseline |
+| 4 (everything: the kernel side of Sony's libraries, VU0 calls, the movie player) | 3,208 | (see below) | not run yet | baseline: 1,420 routines run, 96.7 million calls, 6.7 million resumes |
 | 3 (recursion, register jumps and tail calls lifted too) | 3,003 | (see below) | not run yet | baseline: 1,361 routines run, 90.3 million calls, 2.5 million resumes |
 | 2 (every function the lifter takes, below) | 2,918 | baseline | 39,897 checks over 1,344 routines, 0 failed (1,402 `TMB_WAITS` left to on) | baseline: 1,326 routines run, 86.4 million calls, 1.1 million resumes |
 
@@ -108,10 +109,11 @@ it does to the generated code:
 - Recursion and jumps through a register keep the generated code's own machinery (`recursed`, `innerDepth`,
   `entryRa`, `bozo::innerCall`/`innerReturn`, `bozo_jump`), which behaves as in the original since routines are bound
   as generated code; a `j` to code the engine answers is `call.tailGuest`, a jump back to a saved ra `call.returnTo`.
-- Not lifted (`decomp/src/lifted/NOT_LIFTED.txt`, 205): BozoEngine's stubs and the port's overrides (what `runtime/`
-  answers is not the game's code here), hand-written routines (`decomp/src/*.cpp` win), kernel and system code
-  (syscalls, `eret`, COP0: 185, Sony's libraries' kernel side), VU0 microprogram calls (11), and
-  `tools/tmb_decomp_exclude.txt` (9: the movie player's thread hand-overs and the MPEG callbacks).
+- Engine services the generated code calls with the instruction's pc (a syscall, a `break` for a division by zero,
+  a COP0 read, a VU0 microprogram call, interrupts on and off) stay as generated.
+- Not lifted: BozoEngine's stubs and the port's overrides (what `runtime/` answers is not the game's code here) and
+  hand-written routines (`decomp/src/*.cpp` win). Every other function of the ELF is lifted: 3,183
+  (`decomp/src/lifted/NOT_LIFTED.txt` is empty; `tools/tmb_decomp_exclude.txt` can still hold some back).
 - `TMB_WAITS` on every routine whose direct calls can reach a call that waits (vsync, the CD's and memory card's
   syncs, `WaitSema`, `SleepThread`, `RotateThreadReadyQueue`...; `BLOCKING` in the lifter, and
   `tools/tmb_decomp_waits.txt` for those reached through a register): the check runs guest calls on a copy of the

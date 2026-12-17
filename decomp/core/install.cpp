@@ -258,7 +258,8 @@ namespace tmb::decomp
             const bozo::libs::Rand randBefore = libraries.rand;
             const bozo::libs::Heap heapBefore = libraries.heap;
             const bozo::libs::McState mcBefore = libraries.mc;
-            const bozo::libs::IopHeap iopHeapBefore = libraries.sif.heap;
+            const bozo::libs::SifState sifBefore = libraries.sif; // the IOP heap and the DMA ids (sendToIOP's)
+            const bozo::libs::PadState padBefore = libraries.pad;  // the pads' frame and state counters (inputUpdate's)
             const CdDrive cdBefore(libraries.cd);
             std::vector<std::shared_ptr<void>> nativeBefore;
             for (const NativeState &n : g_nativeStates)
@@ -274,7 +275,8 @@ namespace tmb::decomp
             libraries.rand = randBefore;
             libraries.heap = heapBefore;
             libraries.mc = mcBefore;
-            libraries.sif.heap = iopHeapBefore;
+            libraries.sif = sifBefore;
+            libraries.pad = padBefore;
             cdBefore.restore(libraries.cd);
             for (size_t i = 0; i < g_nativeStates.size(); ++i)
                 g_nativeStates[i].restore(nativeBefore[i]);

@@ -79,10 +79,13 @@ through the menus into a match, headless; `D:/BozoScratch/tmb/net/run1p.sh`, its
 | Batch | Routines | off | check | on |
 |---|---|---|---|---|
 | 1 (timer, tod, view, mathf, vu0UnitMatrix) | 25 | baseline | 10,040 checks, 0 failed | baseline |
-| 2 (every function the lifter takes, below) | 2,918 | baseline | in progress | baseline: 1,326 routines run, 86.4 million calls, 1.1 million resumes |
+| 2 (every function the lifter takes, below) | 2,918 | baseline | 39,897 checks over 1,344 routines, 0 failed (1,402 `TMB_WAITS` left to on) | baseline: 1,326 routines run, 86.4 million calls, 1.1 million resumes |
 
 The baseline: the whole reference record's sha1 `ac0c42592b3f` (main at 6f30c39, BozoEngine 0.7.79), the same in all
-three modes: the decompiled routines change nothing the run records, RAM hashes included.
+three modes: the decompiled routines change nothing the run records, RAM hashes included. Since batch 2 the check binds
+routines as out-calls and on/off as generated code (below), so the check's own record is not the baseline's: an
+out-call stops elsewhere. It rolls back the native state the game's calls change outside RAM (rand, heap, memory
+card, disc, SIF and pad libraries, the port's scene records); missing the pad's and SIF's gave 5 false failures.
 
 `TMB_PROBE(0xADDR, "symbol")` binds a routine without C++ only to count its calls (`TMB_DECOMP=check
 TMB_DECOMP_PROBES=<file>`). The first probe build (every routine of at most 64 bytes not yet native, 1,175) found 341

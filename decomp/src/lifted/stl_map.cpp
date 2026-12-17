@@ -193,6 +193,14 @@ L_1fb8b4:;
 TMB_RESUMES(0x1fb8a0, 0x1fb8b4u);
 
 TMB_WAITS(0x1fb8a0);
+// deallocate__t23__malloc_alloc_template1i0PvUi
+TMB_ROUTINE(0x1fb8e0, "deallocate__t23__malloc_alloc_template1i0PvUi", calls, none)
+{
+    TMB_LIFTED;
+     call.tailGuest(0x21c628u); return;
+}
+
+TMB_WAITS(0x1fb8e0);
 // _$_t3map4ZUiZUsZt4less1ZUiZt9allocator1ZUs
 TMB_ROUTINE(0x1fb8e8, "_$_t3map4ZUiZUsZt4less1ZUiZt9allocator1ZUs", calls, none)
 {

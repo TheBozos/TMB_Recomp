@@ -4,6 +4,58 @@
 
 namespace
 {
+// printTestListing__10MemoryCardiPA31_c
+TMB_ROUTINE(0x1dcdc8, "printTestListing__10MemoryCardiPA31_c", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x1dcdf8u: goto L_1dcdf8;
+    case 0x1dce08u: goto L_1dce08;
+    case 0x1dce18u: goto L_1dce18;
+    case 0x1dce24u: goto L_1dce24;
+    case 0x1dce4cu: goto L_1dce4c;
+    default: break;
+    }
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffb0u);
+    BZ_D(4) = 0x4f0000ull;
+    st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(19));
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x2d90u);
+    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
+    BZ_D(19) = BZ_D(6) + BZ_D(0);
+    st<uint64_t>(call, BZ_W(29), BZ_D(16));
+    BZ_D(17) = BZ_D(5) + BZ_D(0);
+    st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
+    BZ_D(16) = BZ_D(0) + BZ_D(0);
+    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18)); if (call.callGuest(8, 0x21d1c8u, 0x1dcdf8u)) return;
+L_1dcdf8:;
+    { const bool c = BZ_SD(17) <= 0; BZ_D(18) = 0x500000ull; if (c) { goto L_1dce24; } }
+    BZ_D(5) = bozo::sx32(BZ_W(16) << 5);
+L_1dce08:;
+    BZ_D(4) = bozo::sx32(BZ_W(18) + 0xffffb908u);
+    BZ_D(5) = bozo::sx32(BZ_W(19) + BZ_W(5));
+    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x1u); if (call.callGuest(8, 0x21d1c8u, 0x1dce18u)) return;
+L_1dce18:;
+    BZ_D(3) = BZ_SD(16) < BZ_SD(17) ? 1u : 0u;
+    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(5) = bozo::sx32(BZ_W(16) << 5); if (c) { if (call.checkpoint(32, 0x1dce08u)) return; goto L_1dce08; } }
+L_1dce24:;
+    { const bool c = BZ_D(17) != BZ_D(0); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x40u)); if (c) { goto L_1dce4c; } }
+    BZ_D(4) = 0x4f0000ull;
+    BZ_D(19) = ld<uint64_t>(call, (BZ_W(29) + 0x30u));
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x2dd0u);
+    BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x50u); call.tailGuest(0x21d1c8u); return;
+L_1dce4c:;
+    BZ_D(19) = ld<uint64_t>(call, (BZ_W(29) + 0x30u));
+    BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
+    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x50u); return; }
+}
+TMB_RESUMES(0x1dcdc8, 0x1dcdf8u, 0x1dce08u, 0x1dce18u, 0x1dce24u, 0x1dce4cu);
+
 // __10MemoryCard
 TMB_ROUTINE(0x1dce68, "__10MemoryCard", calls, none)
 {

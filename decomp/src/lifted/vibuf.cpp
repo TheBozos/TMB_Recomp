@@ -188,6 +188,38 @@ L_202724:;
 TMB_RESUMES(0x2025f8, 0x202640u, 0x202678u, 0x202680u, 0x202690u, 0x2026b4u, 0x2026c8u, 0x2026e8u, 0x202724u);
 
 TMB_WAITS(0x2025f8);
+// viBufEndPut__FP5ViBufi
+TMB_ROUTINE(0x202828, "viBufEndPut__FP5ViBufi", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x202848u: goto L_202848;
+    default: break;
+    }
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
+    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
+    st<uint64_t>(call, BZ_W(29), BZ_D(16));
+    BZ_D(17) = BZ_D(5) + BZ_D(0);
+    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
+    BZ_D(16) = BZ_D(4) + BZ_D(0);
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x40u))); if (call.callGuest(8, 0x2235e0u, 0x202848u)) return;
+L_202848:;
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x14u)));
+    BZ_D(2) = ld<uint64_t>(call, (BZ_W(16) + 0x48u));
+    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(17));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x40u)));
+    BZ_D(2) = BZ_D(17) + BZ_D(2);
+    st<uint32_t>(call, (BZ_W(16) + 0x14u), BZ_W(3));
+    st<uint64_t>(call, (BZ_W(16) + 0x48u), BZ_D(2));
+    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); call.tailGuest(0x2235c0u); return;
+}
+TMB_RESUMES(0x202828, 0x202848u);
+
+TMB_WAITS(0x202828);
 // viBufStopDMA__FP5ViBuf
 TMB_ROUTINE(0x202a68, "viBufStopDMA__FP5ViBuf", calls, none)
 {
@@ -360,4 +392,36 @@ L_202f54:;
 TMB_RESUMES(0x202f20, 0x202f3cu, 0x202f54u);
 
 TMB_WAITS(0x202f20);
+// viBufFlush__FP5ViBuf
+TMB_ROUTINE(0x202f70, "viBufFlush__FP5ViBuf", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x202f88u: goto L_202f88;
+    default: break;
+    }
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
+    st<uint64_t>(call, BZ_W(29), BZ_D(16));
+    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
+    BZ_D(16) = BZ_D(4) + BZ_D(0);
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x40u))); if (call.callGuest(8, 0x2235e0u, 0x202f88u)) return;
+L_202f88:;
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x14u)));
+    BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu);
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x40u)));
+    BZ_D(5) = bozo::sx32(BZ_W(3) + 0x7ffu);
+    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    BZ_D(2) = BZ_SD(2) < BZ_SD(5) ? 1u : 0u;
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffeu);
+    if (BZ_D(2) != 0) BZ_D(3) = BZ_D(5);
+    BZ_D(3) = bozo::sx32(static_cast<uint32_t>(BZ_SW(3) >> 11));
+    BZ_D(3) = bozo::sx32(BZ_W(3) << 11);
+    st<uint32_t>(call, (BZ_W(16) + 0x14u), BZ_W(3));
+    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); call.tailGuest(0x2235c0u); return;
+}
+TMB_RESUMES(0x202f70, 0x202f88u);
+
+TMB_WAITS(0x202f70);
 }

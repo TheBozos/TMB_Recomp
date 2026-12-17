@@ -40,13 +40,14 @@ TAIL = re.compile(r'(\w+)_0x([0-9a-f]+)\(rdram, ctx, rt\); return;')
 TAIL_EXT = re.compile(r'bozo_call_indirect\(rdram, ctx, rt, 0x([0-9a-f]+)u\); return;')
 FALL = re.compile(r'^(\s*)(?:\w+_0x([0-9a-f]+)\(rdram, ctx, rt\)|bozo_call_indirect\(rdram, ctx, rt, 0x([0-9a-f]+)u\));\s*$')
 REJECT = [
-    (re.compile(r'bozo_jump\(|entryRa'), 'jump through a register'),
-    (re.compile(r'innerCall|innerReturn|\brecursed\b|innerDepth'), 'recursion inlined'),
-    (re.compile(r'bozo_tail_call\('), 'tail call through a register'),
     (re.compile(r'bozo_(syscall|break|eret|leave|set_interrupts|cop0_\w+|unimplemented)\('), 'kernel or system instruction'),
     (re.compile(r'bozo_vu0_callms\('), 'VU0 microprogram call'),
 ]
-ALLOWED_RAW = re.compile(r'bozo_native_instruction\(rdram, ctx, rt|bozo::(?:ldl|ldr|sdl|sdr|lwl|lwr|swl|swr)\(rdram, ctx, rt')
+# Kept as the generated code has them (TMB_LIFTED names rdram, ctx and rt): routines are bound as generated code, so
+# these behave as in the original (the recursion's inner calls, a jump through a register back to the dispatcher).
+ALLOWED_RAW = re.compile(r'bozo_native_instruction\(rdram, ctx, rt|bozo::(?:ldl|ldr|sdl|sdr|lwl|lwr|swl|swr)\(rdram, ctx, rt'
+                         r'|bozo_jump\(rdram, ctx, rt|bozo::inner(?:Call|Return)\(rdram, ctx, rt')
+DECLS = ('bool recursed = false;', 'uint32_t innerDepth = 0;', 'const uint32_t entryRa = BZ_W(31);')
 
 
 def mdebug_files(elf):
@@ -88,6 +89,10 @@ def lift(symbol, start, body):
         return None, 'unexpected entry'
     labels = []
     i = 1
+    decls = []
+    while i < len(lines) and lines[i].strip().split(' //')[0] in DECLS:
+        decls.append('    ' + lines[i].strip().split(' //')[0])
+        i += 1
     if i < len(lines) and lines[i].strip().startswith('if (BOZO_UNLIKELY(entry != 0))'):
         j = i
         while lines[j].strip() != '}' or not lines[j].startswith('    }'):
@@ -128,7 +133,8 @@ def lift(symbol, start, body):
         def ret(m):
             if re.search(r'BZ_[DW]\(31\) =', m.group(1)):
                 raise ValueError('delay slot writes ra')
-            return '{' + m.group(1) + ' return; }'
+            keep = ' const uint32_t target = BZ_W(31);' if re.search(r'\btarget\b', m.group(1)) else ''
+            return '{' + keep + m.group(1) + ' return; }'
         try:
             code = RETURN.sub(ret, code)
         except ValueError as e:
@@ -136,6 +142,18 @@ def lift(symbol, start, body):
         if 'bozo_call_indirect(rdram, ctx, rt, target); return;' in code:  # a jump table's way out
             code = code.replace('bozo_call_indirect(rdram, ctx, rt, target); return;', 'call.jumpGuest(target); return;')
             kind = 'calls'
+        if 'bozo_tail_call(' in code:
+            code = re.sub(r'bozo_tail_call\(rdram, ctx, rt, (0x[0-9a-f]+u)\); return;', r'call.tailGuest(\1); return;', code)
+            kind = 'calls'
+        # The rest of the pc writes: the generated code going on at a register's target (a jump through t9 that the
+        # dispatcher let it make, a return to entryRa): the routine returns with the pc there.
+        code = code.replace('ctx->pc = target; return;', 'call.returnTo(target); return;')
+        m = re.match(r'^(\s*)bozo_tail_call\(rdram, ctx, rt, (0x[0-9a-f]+u)\);\s*$', code)
+        if m:  # the fall-through into a function the engine answers (the generated body's last line)
+            last = out[-1].strip() if out else ''
+            if last.endswith('return; }') and last.startswith('{') or last.endswith('return;') and not last.startswith('if'):
+                continue
+            code = f'{m.group(1)}call.tailGuest({m.group(2)}); return; // falls through'
         if TAIL.search(code) or TAIL_EXT.search(code):
             code = TAIL.sub(lambda m: f'call.jumpGuest(0x{m.group(2)}u); return; /* {m.group(1)} */', code)
             code = TAIL_EXT.sub(lambda m: f'call.jumpGuest(0x{m.group(1)}u); return;', code)
@@ -160,7 +178,9 @@ def lift(symbol, start, body):
             return None, 'writes pc: ' + code.strip()[:80]
         if code.strip():
             out.append(code.rstrip())
-    text = [f'// {symbol}', f'TMB_ROUTINE(0x{start:x}, "{symbol}", {kind}, none)', '{', '    TMB_LIFTED;']
+    if any('innerCall' in l or 'bozo_jump' in l for l in out):
+        kind = 'calls'
+    text = [f'// {symbol}', f'TMB_ROUTINE(0x{start:x}, "{symbol}", {kind}, none)', '{', '    TMB_LIFTED;'] + decls
     labels = sorted(a for a in labels if a != start)
     if labels:
         text.append('    switch (call.from)')

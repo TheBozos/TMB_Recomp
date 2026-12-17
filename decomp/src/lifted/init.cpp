@@ -92,6 +92,15 @@ L_209320:;
 }
 TMB_RESUMES(0x209310, 0x209320u);
 
+// _ErrMessage
+TMB_ROUTINE(0x209430, "_ErrMessage", calls, none)
+{
+    TMB_LIFTED;
+    BZ_D(5) = BZ_D(4) + BZ_D(0);
+    BZ_D(4) = 0x4f0000ull;
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4ac8u); call.tailGuest(0x21d1c8u); return;
+}
+
 // _Error1
 TMB_ROUTINE(0x209440, "_Error1", calls, none)
 {

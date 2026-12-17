@@ -1060,6 +1060,26 @@ L_21a828:;
 TMB_RESUMES(0x21a7c0, 0x21a7e0u, 0x21a804u, 0x21a80cu, 0x21a814u, 0x21a824u, 0x21a828u);
 
 TMB_WAITS(0x21a7c0);
+// __deregister_frame
+TMB_ROUTINE(0x21a838, "__deregister_frame", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x21a848u: goto L_21a848;
+    default: break;
+    }
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
+    st<uint64_t>(call, BZ_W(29), BZ_D(31));
+     if (call.callGuest(8, 0x21a7c0u, 0x21a848u)) return; // __deregister_frame_info
+L_21a848:;
+    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
+    BZ_D(4) = BZ_D(2) + BZ_D(0);
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); call.tailGuest(0x21c628u); return;
+}
+TMB_RESUMES(0x21a838, 0x21a848u);
+
+TMB_WAITS(0x21a838);
 // __frame_state_for
 TMB_ROUTINE(0x21a858, "__frame_state_for", calls, none)
 {

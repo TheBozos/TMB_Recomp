@@ -11866,6 +11866,48 @@ L_1af000:;
 TMB_RESUMES(0x1aee40, 0x1aee84u, 0x1aee98u, 0x1aee9cu, 0x1aeeacu, 0x1aeeb0u, 0x1aeec0u, 0x1aeeccu, 0x1aeee0u, 0x1aeeecu, 0x1aef40u, 0x1aef54u, 0x1aef64u, 0x1aef74u, 0x1aef7cu, 0x1aef8cu, 0x1aefa4u, 0x1aefb4u, 0x1aefc4u, 0x1aefc8u, 0x1aefe0u, 0x1af000u);
 
 TMB_WAITS(0x1aee40);
+// vehicleSaveAndClearPadFlags__7Vehicle
+TMB_ROUTINE(0x1af010, "vehicleSaveAndClearPadFlags__7Vehicle", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x1af03cu: goto L_1af03c;
+    case 0x1af048u: goto L_1af048;
+    default: break;
+    }
+    BZ_D(7) = BZ_D(4) + BZ_D(0);
+    BZ_D(3) = 0xff0000ull;
+    BZ_D(3) = BZ_D(3) | 0xff00ull;
+    BZ_D(3) = BZ_D(3) << 32;
+    BZ_D(3) = BZ_D(3) | 0xffull;
+    BZ_D(2) = ld<uint64_t>(call, (BZ_W(7) + 0x588u));
+    BZ_D(2) = BZ_D(2) & BZ_D(3);
+    { const bool c = BZ_D(2) == BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0x20d0u))); goto L_1af03c; } }
+    st<uint32_t>(call, (BZ_W(7) + 0x20d0u), BZ_W(0)); goto L_1af048;
+L_1af03c:;
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0x20c8u)));
+    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
+    st<uint32_t>(call, (BZ_W(7) + 0x20d0u), BZ_W(2));
+L_1af048:;
+    BZ_D(4) = bozo::sx32(BZ_W(7) + 0x584u);
+    BZ_D(5) = BZ_D(0) + BZ_D(0);
+    BZ_D(2) = bozo::ldl(rdram, ctx, rt, (BZ_W(7) + 0x58bu), BZ_D(2));
+    BZ_D(2) = bozo::ldr(rdram, ctx, rt, (BZ_W(7) + 0x584u), BZ_D(2));
+    BZ_D(3) = bozo::ldl(rdram, ctx, rt, (BZ_W(7) + 0x593u), BZ_D(3));
+    BZ_D(3) = bozo::ldr(rdram, ctx, rt, (BZ_W(7) + 0x58cu), BZ_D(3));
+    BZ_D(8) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(7) + 0x594u))));
+    BZ_D(9) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(7) + 0x595u))));
+    bozo::sdl(rdram, ctx, rt, (BZ_W(7) + 0x59du), BZ_D(2));
+    bozo::sdr(rdram, ctx, rt, (BZ_W(7) + 0x596u), BZ_D(2));
+    bozo::sdl(rdram, ctx, rt, (BZ_W(7) + 0x5a5u), BZ_D(3));
+    bozo::sdr(rdram, ctx, rt, (BZ_W(7) + 0x59eu), BZ_D(3));
+    st<uint8_t>(call, (BZ_W(7) + 0x5a6u), static_cast<uint8_t>(BZ_W(8)));
+    st<uint8_t>(call, (BZ_W(7) + 0x5a7u), static_cast<uint8_t>(BZ_W(9)));
+    BZ_D(6) = bozo::sx32(BZ_W(0) + 0x12u); call.tailGuest(0x21d0b8u); return;
+}
+TMB_RESUMES(0x1af010, 0x1af03cu, 0x1af048u);
+
 // vehicleReactToWeaponDamage__7VehicleP8_fvectorib
 TMB_ROUTINE(0x1af088, "vehicleReactToWeaponDamage__7VehicleP8_fvectorib", calls, none)
 {

@@ -18,6 +18,54 @@ TMB_ROUTINE(0x206850, "_lmcGetClientPtr", leaf, none)
     { BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa800u); return; }
 }
 
+// mceIntrReadFixAlign
+TMB_ROUTINE(0x206bd0, "mceIntrReadFixAlign", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x206bf8u: goto L_206bf8;
+    case 0x206c18u: goto L_206c18;
+    case 0x206c1cu: goto L_206c1c;
+    case 0x206c38u: goto L_206c38;
+    case 0x206c58u: goto L_206c58;
+    default: break;
+    }
+    BZ_D(2) = 0x20000000ull;
+    BZ_D(4) = BZ_D(4) | BZ_D(2);
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
+    { const bool c = BZ_D(2) == BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x4u))); goto L_206c1c; } }
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x8u)));
+    { const bool c = BZ_SD(2) <= 0; BZ_D(5) = BZ_D(0) + BZ_D(0); if (c) { goto L_206c18; } }
+    BZ_D(7) = bozo::sx32(BZ_W(4) + 0x10u);
+L_206bf8:;
+    BZ_D(2) = bozo::sx32(BZ_W(7) + BZ_W(5));
+    BZ_D(3) = ld<uint8_t>(call, BZ_W(2));
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x1u);
+    st<uint8_t>(call, BZ_W(6), static_cast<uint8_t>(BZ_W(3)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
+    BZ_D(2) = BZ_SD(5) < BZ_SD(2) ? 1u : 0u;
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(6) = bozo::sx32(BZ_W(6) + 0x1u); if (c) { if (call.checkpoint(32, 0x206bf8u)) return; goto L_206bf8; } }
+L_206c18:;
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x4u)));
+L_206c1c:;
+    { const bool c = BZ_D(2) == BZ_D(0);  if (c) { goto L_206c58; } }
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0xcu)));
+    { const bool c = BZ_SD(2) <= 0; BZ_D(5) = BZ_D(0) + BZ_D(0); if (c) { goto L_206c58; } }
+    BZ_D(7) = bozo::sx32(BZ_W(4) + 0x50u);
+L_206c38:;
+    BZ_D(2) = bozo::sx32(BZ_W(7) + BZ_W(5));
+    BZ_D(3) = ld<uint8_t>(call, BZ_W(2));
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x1u);
+    st<uint8_t>(call, BZ_W(6), static_cast<uint8_t>(BZ_W(3)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x4u)));
+    BZ_D(2) = BZ_SD(5) < BZ_SD(2) ? 1u : 0u;
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(6) = bozo::sx32(BZ_W(6) + 0x1u); if (c) { if (call.checkpoint(32, 0x206c38u)) return; goto L_206c38; } }
+L_206c58:;
+    { return; }
+}
+TMB_RESUMES(0x206bd0, 0x206bf8u, 0x206c18u, 0x206c1cu, 0x206c38u, 0x206c58u);
+
 // mceGetInfoApdx
 TMB_ROUTINE(0x206f60, "mceGetInfoApdx", leaf, none)
 {

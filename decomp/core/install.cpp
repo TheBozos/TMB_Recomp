@@ -559,6 +559,14 @@ namespace tmb::decomp
         return false;
     }
 
+    bool Call::tailGuest(uint32_t callee) const
+    {
+        rt->tailCall = true;
+        const bool left = jumpGuest(callee);
+        rt->tailCall = false;
+        return left;
+    }
+
     bool running() { return g_mode != Mode::off; }
 
     Add::Add(Routine &routine)

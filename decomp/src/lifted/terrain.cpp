@@ -7806,6 +7806,97 @@ TMB_ROUTINE(0x1f6538, "terrainUpdateDeform__Fi", leaf, none)
     { return; }
 }
 
+// terrainUpdate__Fv
+TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x1f6568u: goto L_1f6568;
+    case 0x1f658cu: goto L_1f658c;
+    case 0x1f659cu: goto L_1f659c;
+    case 0x1f65a0u: goto L_1f65a0;
+    case 0x1f65c0u: goto L_1f65c0;
+    case 0x1f65c8u: goto L_1f65c8;
+    case 0x1f65d0u: goto L_1f65d0;
+    case 0x1f65d8u: goto L_1f65d8;
+    case 0x1f65e0u: goto L_1f65e0;
+    case 0x1f65e8u: goto L_1f65e8;
+    case 0x1f65f0u: goto L_1f65f0;
+    case 0x1f65f8u: goto L_1f65f8;
+    case 0x1f6600u: goto L_1f6600;
+    case 0x1f6608u: goto L_1f6608;
+    case 0x1f6610u: goto L_1f6610;
+    case 0x1f6618u: goto L_1f6618;
+    case 0x1f661cu: goto L_1f661c;
+    default: break;
+    }
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffb0u);
+    st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(19));
+    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
+    BZ_D(19) = 0x4d0000ull;
+    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
+    BZ_D(18) = 0x4f0000ull;
+    st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
+    BZ_D(17) = BZ_D(0) + BZ_D(0);
+    st<uint64_t>(call, BZ_W(29), BZ_D(16));
+    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x3b0u);
+L_1f6568:;
+    BZ_D(4) = bozo::sx32(BZ_W(19) + 0xffffe890u);
+    BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(17), BZ_W(2));
+    BZ_D(16) = bozo::sx32(BZ_W(2) + BZ_W(4));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(16)));
+    { const bool c = BZ_D(3) == BZ_D(0); if (c) { BZ_D(17) = bozo::sx32(BZ_W(17) + 0x1u); goto L_1f661c; } }
+    BZ_D(4) = bozo::sx32(BZ_W(0) + 0x10u);
+    BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x1d8770u, 0x1f658cu)) return; // inputGetInput__Fii
+L_1f658c:;
+    { const bool c = BZ_D(2) == BZ_D(0); if (c) { BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x4u))); goto L_1f65a0; } }
+    BZ_D(4) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x1f5798u, 0x1f659cu)) return; // terrainRestoreGrid__Fi
+L_1f659c:;
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x4u)));
+L_1f65a0:;
+    BZ_D(2) = BZ_D(3) < 0x6ull ? 1u : 0u;
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(3) << 2); if (c) { goto L_1f65c0; } }
+    BZ_D(3) = bozo::sx32(BZ_W(18) + 0x34f0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
+    { const uint32_t target = BZ_W(4);  if (call.checkpoint(8, target)) return; if (bozo_jump(rdram, ctx, rt, target)) return; switch (target) { case 0x1f65c0u: goto L_1f65c0; case 0x1f65d0u: goto L_1f65d0; case 0x1f65e0u: goto L_1f65e0; case 0x1f65f0u: goto L_1f65f0; case 0x1f6600u: goto L_1f6600; case 0x1f6610u: goto L_1f6610; default: break; } call.jumpGuest(target); return; }
+L_1f65c0:;
+    BZ_D(4) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x1f5ea0u, 0x1f65c8u)) return; // terrainUpdateLinearWave__Fi
+L_1f65c8:;
+    BZ_D(17) = bozo::sx32(BZ_W(17) + 0x1u); goto L_1f661c;
+L_1f65d0:;
+    BZ_D(4) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x1f5c98u, 0x1f65d8u)) return; // terrainUpdateSimpleSine__Fi
+L_1f65d8:;
+    BZ_D(17) = bozo::sx32(BZ_W(17) + 0x1u); goto L_1f661c;
+L_1f65e0:;
+    BZ_D(4) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x1f6060u, 0x1f65e8u)) return; // terrainUpdateLinearAdaptiveWave__Fi
+L_1f65e8:;
+    BZ_D(17) = bozo::sx32(BZ_W(17) + 0x1u); goto L_1f661c;
+L_1f65f0:;
+    BZ_D(4) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x1f6248u, 0x1f65f8u)) return; // terrainUpdateShockWave__Fi
+L_1f65f8:;
+    BZ_D(17) = bozo::sx32(BZ_W(17) + 0x1u); goto L_1f661c;
+L_1f6600:;
+    BZ_D(4) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x1f6530u, 0x1f6608u)) return; // terrainUpdateEarthQuake__Fi
+L_1f6608:;
+    BZ_D(17) = bozo::sx32(BZ_W(17) + 0x1u); goto L_1f661c;
+L_1f6610:;
+    BZ_D(4) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x1f6538u, 0x1f6618u)) return; // terrainUpdateDeform__Fi
+L_1f6618:;
+    BZ_D(17) = bozo::sx32(BZ_W(17) + 0x1u);
+L_1f661c:;
+    BZ_D(2) = BZ_SD(17) < 10ll ? 1u : 0u;
+    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x3b0u); if (call.checkpoint(32, 0x1f6568u)) return; goto L_1f6568; } }
+    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x40u));
+    BZ_D(19) = ld<uint64_t>(call, (BZ_W(29) + 0x30u));
+    BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
+    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x50u); return; }
+}
+TMB_RESUMES(0x1f6540, 0x1f6568u, 0x1f658cu, 0x1f659cu, 0x1f65a0u, 0x1f65c0u, 0x1f65c8u, 0x1f65d0u, 0x1f65d8u, 0x1f65e0u, 0x1f65e8u, 0x1f65f0u, 0x1f65f8u, 0x1f6600u, 0x1f6608u, 0x1f6610u, 0x1f6618u, 0x1f661cu);
+
 // terrainTakeHit__FP8_fvectoriPv
 TMB_ROUTINE(0x1f6648, "terrainTakeHit__FP8_fvectoriPv", calls, none)
 {

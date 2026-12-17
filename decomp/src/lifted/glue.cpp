@@ -4,6 +4,14 @@
 
 namespace
 {
+// sceResetttyinit
+TMB_ROUTINE(0x223a10, "sceResetttyinit", calls, none)
+{
+    TMB_LIFTED;
+    BZ_D(2) = 0x4e0000ull;
+    st<uint32_t>(call, (BZ_W(2) + 0x4720u), BZ_W(0)); call.tailGuest(0x224b20u); return;
+}
+
 // VSync
 TMB_ROUTINE(0x223a20, "VSync", calls, none)
 {

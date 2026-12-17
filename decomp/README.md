@@ -79,6 +79,7 @@ through the menus into a match, headless; `D:/BozoScratch/tmb/net/run1p.sh`, its
 | Batch | Routines | off | check | on |
 |---|---|---|---|---|
 | 1 (timer, tod, view, mathf, vu0UnitMatrix) | 25 | baseline | 10,040 checks, 0 failed | baseline |
+| 3 (recursion, register jumps and tail calls lifted too) | 3,003 | (see below) | not run yet | baseline: 1,361 routines run, 90.3 million calls, 2.5 million resumes |
 | 2 (every function the lifter takes, below) | 2,918 | baseline | 39,897 checks over 1,344 routines, 0 failed (1,402 `TMB_WAITS` left to on) | baseline: 1,326 routines run, 86.4 million calls, 1.1 million resumes |
 
 The baseline: the whole reference record's sha1 `ac0c42592b3f` (main at 6f30c39, BozoEngine 0.7.79), the same in all
@@ -104,10 +105,13 @@ it does to the generated code:
 - A call becomes `call.callGuest(8, callee, site)`, the generated entry switch the routine's `TMB_RESUMES` labels, a
   loop's checkpoint `call.checkpoint`, a return a plain `return` (the harness sets the pc), a tail jump or a jump
   table's exit `call.jumpGuest(target)` (the callee returns for us; on the check's side on a copy of the context).
-- Not lifted (`decomp/src/lifted/NOT_LIFTED.txt`): BozoEngine's stubs and the port's overrides (what `runtime/` answers
-  is not the game's code here), hand-written routines (`decomp/src/*.cpp` win), kernel and system code (syscalls,
-  `eret`, COP0), calls and jumps through a register that are not a jump table's, VU0 microprograms, recursion, and
-  `tools/tmb_decomp_exclude.txt` (the movie player's thread hand-overs and the MPEG callbacks).
+- Recursion and jumps through a register keep the generated code's own machinery (`recursed`, `innerDepth`,
+  `entryRa`, `bozo::innerCall`/`innerReturn`, `bozo_jump`), which behaves as in the original since routines are bound
+  as generated code; a `j` to code the engine answers is `call.tailGuest`, a jump back to a saved ra `call.returnTo`.
+- Not lifted (`decomp/src/lifted/NOT_LIFTED.txt`, 205): BozoEngine's stubs and the port's overrides (what `runtime/`
+  answers is not the game's code here), hand-written routines (`decomp/src/*.cpp` win), kernel and system code
+  (syscalls, `eret`, COP0: 185, Sony's libraries' kernel side), VU0 microprogram calls (11), and
+  `tools/tmb_decomp_exclude.txt` (9: the movie player's thread hand-overs and the MPEG callbacks).
 - `TMB_WAITS` on every routine whose direct calls can reach a call that waits (vsync, the CD's and memory card's
   syncs, `WaitSema`, `SleepThread`, `RotateThreadReadyQueue`...; `BLOCKING` in the lifter, and
   `tools/tmb_decomp_waits.txt` for those reached through a register): the check runs guest calls on a copy of the
@@ -133,6 +137,12 @@ hooks (`runtime/tmb_stack_switch.cpp`) park nothing on an override's own context
 
 `TMB_TRACE_CHECKPOINTS=from[,frames]` prints the engine's checkpoint trace over those frames (every checkpoint's pc
 and cycle, every dispatch): a none run's and an on run's, diffed, show where the EE clocks part.
+
+**The yardstick since batch 3 is main's record, ac0c42592b3f, not this branch's none.** A function that calls
+itself is compiled with its self-calls inline (`innerCall`/`innerReturn`) only while it is not an external; once it is
+decompiled it is one, and its original's self-calls become ordinary calls (`bspVecTestIn`, `hdTraverse`, the
+`_Rb_tree` erases...), so none and off here run differently from main (bc9e30e9e749). The lifted routines are made from
+a generation without them as externals (the lifter's `<gen>`), so they keep the inline form, and on is main's record.
 
 ## Done
 

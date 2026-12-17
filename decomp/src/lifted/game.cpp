@@ -7323,6 +7323,61 @@ L_13517c:;
 }
 TMB_RESUMES(0x1350e8, 0x135110u, 0x13517cu);
 
+// traversalCallback__7TheGameP3_csP11_hierobjectPA3_fP8_fvector
+TMB_ROUTINE(0x135188, "traversalCallback__7TheGameP3_csP11_hierobjectPA3_fP8_fvector", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x1351bcu: goto L_1351bc;
+    case 0x1351d8u: goto L_1351d8;
+    case 0x1351e4u: goto L_1351e4;
+    case 0x1351f0u: goto L_1351f0;
+    case 0x135218u: goto L_135218;
+    default: break;
+    }
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffc0u);
+    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
+    st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
+    BZ_D(17) = BZ_D(7) + BZ_D(0);
+    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
+    st<uint64_t>(call, BZ_W(29), BZ_D(16));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
+    BZ_D(4) = 0x4e0000ull;
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x5530u);
+    BZ_D(16) = bozo::sx32(BZ_W(16) >> 18);
+    BZ_D(5) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x21d1c8u, 0x1351bcu)) return;
+L_1351bc:;
+    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x2845u);
+    { const bool c = BZ_D(16) != BZ_D(3); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x30u)); if (c) { goto L_135218; } }
+    BZ_F(12) = ld<uint32_t>(call, BZ_W(17));
+    BZ_D(16) = 0x4e0000ull;
+    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x5548u); if (call.callGuest(8, 0x219b38u, 0x1351d8u)) return; // fptodp
+L_1351d8:;
+    BZ_F(12) = ld<uint32_t>(call, (BZ_W(17) + 0x4u));
+    BZ_D(18) = BZ_D(2) + BZ_D(0); if (call.callGuest(8, 0x219b38u, 0x1351e4u)) return; // fptodp
+L_1351e4:;
+    BZ_F(12) = ld<uint32_t>(call, (BZ_W(17) + 0x8u));
+    BZ_D(17) = BZ_D(2) + BZ_D(0); if (call.callGuest(8, 0x219b38u, 0x1351f0u)) return; // fptodp
+L_1351f0:;
+    BZ_D(4) = BZ_D(16) + BZ_D(0);
+    BZ_D(5) = BZ_D(18) + BZ_D(0);
+    BZ_D(6) = BZ_D(17) + BZ_D(0);
+    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x30u));
+    BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
+    BZ_D(7) = BZ_D(2) + BZ_D(0);
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); call.tailGuest(0x21d1c8u); return;
+L_135218:;
+    BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
+    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); return; }
+}
+TMB_RESUMES(0x135188, 0x1351bcu, 0x1351d8u, 0x1351e4u, 0x1351f0u, 0x135218u);
+
 // gameSniperPointsInit__7TheGame
 TMB_ROUTINE(0x135230, "gameSniperPointsInit__7TheGame", calls, none)
 {

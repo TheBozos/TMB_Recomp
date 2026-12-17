@@ -426,6 +426,28 @@ L_1d679c:;
 }
 TMB_RESUMES(0x1d6708, 0x1d679cu);
 
+// ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDcii
+TMB_ROUTINE(0x1d67a8, "ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDcii", calls, none)
+{
+    TMB_LIFTED;
+    BZ_D(9) = BZ_D(4) + BZ_D(0);
+    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x16u);
+    BZ_D(7) = ld<uint64_t>(call, (BZ_W(9) + 0x1f0u));
+    BZ_D(4) = bozo::sx32(BZ_W(0) + 0xffff8000u);
+    BZ_D(8) = ld<uint64_t>(call, (BZ_W(9) + 0x80u));
+    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x10u);
+    if (BZ_D(6) != 0) BZ_D(3) = BZ_D(2);
+    BZ_D(7) = BZ_D(7) & BZ_D(4);
+    BZ_D(8) = BZ_D(8) & BZ_D(4);
+    BZ_D(2) = bozo::sx32(BZ_W(9) + 0x80u);
+    BZ_D(8) = BZ_D(8) | BZ_D(3);
+    BZ_D(7) = BZ_D(7) | BZ_D(3);
+    BZ_D(4) = bozo::sx32(BZ_W(9) + 0x1f0u);
+    st<uint64_t>(call, (BZ_W(9) + 0x1f0u), BZ_D(7));
+    if (BZ_D(5) == 0) BZ_D(4) = BZ_D(2);
+    st<uint64_t>(call, (BZ_W(9) + 0x80u), BZ_D(8)); call.tailGuest(0x203a98u); return;
+}
+
 // ieGsSwapDBuffDc__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDciii
 TMB_ROUTINE(0x1d67f0, "ieGsSwapDBuffDc__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDciii", calls, none)
 {

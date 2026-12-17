@@ -172,6 +172,15 @@ namespace tmb::decomp
         // callee returns to this routine's caller, and ctx->pc is where it went. True: the thread left in it. Either
         // way the routine returns at once.
         bool jumpGuest(uint32_t callee) const;
+        // A `j` to code the engine answers (bozo_tail_call: its library calls are told they were reached by a jump).
+        bool tailGuest(uint32_t callee) const;
+        // A return to `pc` that is not ra's value now (the generated code's entryRa: a jump through a register back to
+        // the caller): the thread goes on there.
+        void returnTo(uint32_t pc) const
+        {
+            ctx->pc = pc;
+            jumped = true;
+        }
         // Set by jumpGuest: ctx->pc is already the return (the install leaves it as it is).
         mutable bool jumped = false;
         bool left() const { return ctx->leaving != 0; }

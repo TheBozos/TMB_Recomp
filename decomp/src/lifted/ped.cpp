@@ -216,6 +216,33 @@ L_15245c:;
 TMB_RESUMES(0x1523c0, 0x1523f8u, 0x152404u, 0x152410u, 0x152430u, 0x152438u, 0x15245cu);
 
 TMB_WAITS(0x1523c0);
+// addAttachment__10PedestrianP9_hierhead
+TMB_ROUTINE(0x152498, "addAttachment__10PedestrianP9_hierhead", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x1524c8u: goto L_1524c8;
+    case 0x1524d0u: goto L_1524d0;
+    default: break;
+    }
+    BZ_D(6) = BZ_D(5) + BZ_D(0);
+    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(6)));
+    BZ_D(2) = bozo::sx32(BZ_W(2) >> 18);
+    BZ_D(5) = BZ_D(2) & 0x7ull;
+    { const bool c = BZ_D(5) == BZ_D(3); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2u); if (c) { goto L_1524c8; } }
+    { const bool c = BZ_D(5) == BZ_D(2);  if (c) { goto L_1524d0; } }
+    BZ_D(4) = 0x4e0000ull;
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x73c0u); call.tailGuest(0x21d1c8u); return;
+L_1524c8:;
+    { st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(6)); return; }
+L_1524d0:;
+    { st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(6)); return; }
+}
+TMB_RESUMES(0x152498, 0x1524c8u, 0x1524d0u);
+
+TMB_WAITS(0x152498);
 // moveForward__10Pedestrianf
 TMB_ROUTINE(0x1524d8, "moveForward__10Pedestrianf", leaf, none)
 {

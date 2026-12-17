@@ -1,0 +1,290 @@
+0x100008 _start: kernel or system instruction
+0x1000b8 _root: kernel or system instruction
+0x100a38 aiInitWeaponPreferences__7Vehicle: jump through a register
+0x1010b8 aiSetAggressiveness__7Vehiclei: kernel or system instruction
+0x108778 attachAddTire__7VehicleiP9_hierhead: tail call through a register
+0x108808 attachAddShadow__7VehicleP9_hierhead: tail call through a register
+0x10c8c8 getRandNeighbor__10AttractPed: kernel or system instruction
+0x10cbf0 updateTrans__10AttractPed: kernel or system instruction
+0x10f7c0 UpdateBoss__9FinalBoss: kernel or system instruction
+0x1195d8 collisReflectOffCollision__7VehicleP8_fvectorT1: kernel or system instruction
+0x11b7d0 collisSetCar2CarFlags__7VehiclebP7VehicleP8_fvector: kernel or system instruction
+0x125028 GenericTakeHit__12DestructibleP8_fvectoriiii: kernel or system instruction
+0x125530 update__9CarUnlock: kernel or system instruction
+0x128da0 ElevatorCheck__8Elevator: jump through a register
+0x1297e8 UpdateEnvHeli__7EnvHeli: kernel or system instruction
+0x12b380 fodderInit__7Vehicle: kernel or system instruction
+0x12bfc0 updatePosition__12FodderDriverb: kernel or system instruction
+0x135188 traversalCallback__7TheGameP3_csP11_hierobjectPA3_fP8_fvector: tail call through a register
+0x137c58 Update__5CableP10Helicopter: kernel or system instruction
+0x1382a0 Update__10Helicopter: kernel or system instruction
+0x138980 UpdateTrans__10Helicopter: kernel or system instruction
+0x139a28 updatePosition__13HighwayDriverb: kernel or system instruction
+0x139bc8 updateSteering__13HighwayDriver: kernel or system instruction
+0x13a108 isLaneClear__13HighwayDriverPQ27Highway8Waypointiii: kernel or system instruction
+0x13a240 isAnyoneEntering__13HighwayDriverPQ27Highway8Waypoint: kernel or system instruction
+0x13a860 updateCurrentWaypointInArea__13HighwayDriver: kernel or system instruction
+0x13aa48 handleEndOfHighway__13HighwayDriver: kernel or system instruction
+0x13acb0 ParseHudElements__FiiP9_hierhead: tail call through a register
+0x13c5f0 updateWeaponDisplay__3Hud: kernel or system instruction
+0x141fc0 BuildReticleStuff__3HudP6QwData: kernel or system instruction
+0x147260 UpdateLauncher__8LauncherP7Vehicle: kernel or system instruction
+0x148af0 FireCurrentWeapon__8LauncherP7Vehicle: kernel or system instruction
+0x149718 FireSpecial__8LauncherP7Vehicle: kernel or system instruction
+0x14d238 UpdateZoomies__8LauncherP7Vehicle: kernel or system instruction
+0x14d3a0 UpdateEnvWeapon__8LauncherP7Vehicle: kernel or system instruction
+0x1517a8 update__8LoopTank: kernel or system instruction
+0x152498 addAttachment__10PedestrianP9_hierhead: tail call through a register
+0x153e98 InitPickupsAfter__7Pickups: kernel or system instruction
+0x156810 playerUpdateInputs__7Vehicle: kernel or system instruction
+0x1592f0 update__17ElectrocutionPeds: kernel or system instruction
+0x159aa0 prisonShipUpdate__Fv: kernel or system instruction
+0x160610 EvaluateMultiPlayerBattleStatus__5Shelli: kernel or system instruction
+0x161490 InitGS__5Shells: tail call through a register
+0x1627b8 CreateMenuItem__5ShelliiP8_fvector: tail call through a register
+0x1628d0 AddEpNode__5ShelliP9_hierhead: kernel or system instruction
+0x167cb0 getCurrentLevelMenuSelection__Fii: kernel or system instruction
+0x16d338 updateVehicleEngine__12VehicleSoundfif: tail call through a register
+0x16e2f8 calculateEnginePitchRandomness__12VehicleSoundi: kernel or system instruction
+0x178228 terminateJetSound__8JetSoundP8_fvector: kernel or system instruction
+0x17d0b8 activateWeaponSound__11WeaponSoundP7VehicleP8_fvectoriPUi: kernel or system instruction
+0x17ed10 loadRTSoundBanks__12SoundManager: jump through a register
+0x17fbe8 unloadRTSoundBanks__12SoundManageri: jump through a register
+0x181b60 updateAmbientSound__19AmbientSoundManager: jump through a register
+0x184630 initStreamingSoundSectorLocations__19AmbientSoundManager: jump through a register
+0x186b10 calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi: kernel or system instruction
+0x188920 suspSetBump__7Vehiclefi: kernel or system instruction
+0x18d3e0 init__15HighwayDirectorP7HighwayP7Vehicleiif: kernel or system instruction
+0x18d738 setNumSegments__15HighwayDirectori: kernel or system instruction
+0x18d770 getVehicleSection__15HighwayDirectorP7Vehicle: kernel or system instruction
+0x18d920 getVehicleSegment__15HighwayDirectorP7Vehicle: kernel or system instruction
+0x18e1d0 notifyOfOncoming__15HighwayDirectorP7Vehicle: kernel or system instruction
+0x18e4b8 getSegmentDensityMask__15HighwayDirectorif: kernel or system instruction
+0x199d58 uiFadeCSAlpha__Fiiii: kernel or system instruction
+0x19a9f0 playMovie__Fv: kernel or system instruction
+0x19cb20 printHighScore__Fi: kernel or system instruction
+0x19f118 textSize__9UiMemCardbbb: kernel or system instruction
+0x1ad208 vehicleTakeHit__7VehicleP8_fvectorii: kernel or system instruction
+0x1af010 vehicleSaveAndClearPadFlags__7Vehicle: tail call through a register
+0x1af4c0 vehicleCheckForCombos__7Vehicle: kernel or system instruction
+0x1bcea0 snd_GetDopplerPitchMod: kernel or system instruction
+0x1bf108 animationProcessActiveTree__FP9_hierheadP17_animCharInstance: jump through a register
+0x1c0300 dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP8_fvector: jump through a register
+0x1c19d8 handler_endimage__Fi: kernel or system instruction
+0x1c1a58 blitLastMovieFrame__Fv: kernel or system instruction
+0x1c1e00 drawLines__FiG6QwDataP6QwDataT2: VU0 microprogram call
+0x1c2070 drawcRenderLinesAsm__FiP6QwData: VU0 microprogram call
+0x1c20c0 drawcFirstLineAsm__Fv: VU0 microprogram call
+0x1c20d8 drawcRenderAsm__FiP6QwData: VU0 microprogram call
+0x1c21a0 drawcFirstPtAsm__Fii: VU0 microprogram call
+0x1c21b0 drawcSetupAsm__FPA3_fP6QwData: VU0 microprogram call
+0x1c2318 fileReads__FPcPvUi: kernel or system instruction
+0x1c3420 filePrintCdFiles__FP13_cdFileSystemi: jump through a register
+0x1c4330 fontSetSize__Fii: kernel or system instruction
+0x1c45d0 fontSetCharSizesToFitScreen__Fiiiff: kernel or system instruction
+0x1c4d68 hdCsSphereTest__FP12_hdCsTestPtsP9_hdResult: tail call through a register
+0x1c60e8 hdTraverse__FPP9_hierhead: jump through a register
+0x1ca798 hdTraverse__FPP9_hierhead: jump through a register
+0x1cf460 hdHatTraverse__FPP9_hierhead: jump through a register
+0x1d29b0 hier2p__Fi: VU0 microprogram call
+0x1d34a8 hierTraverse__FPP9_hierheadi: jump through a register
+0x1d47f8 vu0HierRotateAsm__FPA3_A3_fi: VU0 microprogram call
+0x1d4d28 hierSetVu1Regs__Fv: tail call through a register
+0x1d4eb8 hierCsAddToCsList__FP3_cs: tail call through a register
+0x1d51e0 hierTraverseAsm: jump through a register
+0x1d67a8 ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDcii: tail call through a register
+0x1d73e8 inputUpdateState__Fii: tail call through a register
+0x1d8770 inputGetInput__Fii: jump through a register
+0x1d8da8 inputFixAnalogValue__Fii: kernel or system instruction
+0x1d91f0 inputSetSpringSaturation__Fii: tail call through a register
+0x1d9240 inputLgInitForces__Fi: tail call through a register
+0x1d9538 inputStartLgSpringEffect__Fi: tail call through a register
+0x1d9678 inputStartLgCollisionEffect__Fi: tail call through a register
+0x1d9870 inputStartLgSmallActuatorEffect__Fi: tail call through a register
+0x1d9ab0 inputStartLgLargeActuatorEffect__Fi: tail call through a register
+0x1d9c30 setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType: kernel or system instruction
+0x1db878 mathfDumpMatrix__FPA3_f: tail call through a register
+0x1dcdc8 printTestListing__10MemoryCardiPA31_c: tail call through a register
+0x1dee30 updateMpegMovieDecoding__Fb: excluded (tools/tmb_decomp_exclude.txt)
+0x1df1a0 readMpeg__FP8VideoDecP7ReadBufP7StrFile: excluded (tools/tmb_decomp_exclude.txt)
+0x1df500 initAll__FPc: tail call through a register
+0x1df7e8 defMain__Fv: excluded (tools/tmb_decomp_exclude.txt)
+0x1df800 ErrMessage__FPc: tail call through a register
+0x1e0db8 spritePacketBuild__FP13_ParticleType: kernel or system instruction
+0x1e19d8 kitePacketInit__FP13_ParticleType: kernel or system instruction
+0x1e1d98 stripePacketInit__FP13_ParticleType: kernel or system instruction
+0x1e27b0 sprinePacketInit__FP13_ParticleType: kernel or system instruction
+0x1e35a8 particleInit__Fv: kernel or system instruction
+0x1e6980 particleCreateModeledFx__FP8_fvectorP19HierParticleEmitter: kernel or system instruction
+0x1ec650 readBufEndPut__FP7ReadBufi: kernel or system instruction
+0x1ec698 readBufBeginGet__FP7ReadBufPPUc: kernel or system instruction
+0x1ec920 write__8resetcomPc: tail call through a register
+0x1ecbb0 read__8resetcomPc: tail call through a register
+0x1ecee8 setFileName__8resetcomPc: tail call through a register
+0x1eec98 tdTraverse__FP8_fvectorP9_tdResult: jump through a register
+0x1f6540 terrainUpdate__Fv: jump through a register
+0x1f6918 timerWaitForMinUpdateRate__FPUi: kernel or system instruction
+0x1f6a68 timerSetMinUpdateRate__Fi: kernel or system instruction
+0x1fa968 _S_chunk_alloc__t24__default_alloc_template2b0i0UiRi: kernel or system instruction
+0x1faba8 _M_erase__t8_Rb_tree5ZUiZt4pair2ZCUiZUsZt10_Select1st1Zt4pair2ZCUiZUsZt4less1ZUiZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUiZUs: jump through a register
+0x1fac50 _M_erase__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st1Zt4pair2ZCUsZUsZt4less1ZUsZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUsZUs: jump through a register
+0x1fb8e0 deallocate__t23__malloc_alloc_template1i0PvUi: tail call through a register
+0x1fb9f0 texmActivateTextureAsm: jump through a register
+0x1fbd20 blitToZBuffer__10BlitMasteriiibi: tail call through a register
+0x1fbff0 blitToFrameBuffer__10BlitMasteriii: tail call through a register
+0x1fc290 WaitDMA__Fv: kernel or system instruction
+0x1fc530 initProgressBar__Fiiib: kernel or system instruction
+0x1fe958 decBs0__FP8VideoDec: excluded (tools/tmb_decomp_exclude.txt)
+0x1feb70 mpegError__FP7sceMpegP18sceMpegCbDataErrorPv: excluded (tools/tmb_decomp_exclude.txt)
+0x1feb98 mpegNodata__FP7sceMpegP13sceMpegCbDataPv: excluded (tools/tmb_decomp_exclude.txt)
+0x1febc8 mpegStopDMA__FP7sceMpegP13sceMpegCbDataPv: excluded (tools/tmb_decomp_exclude.txt)
+0x1febf0 mpegRestartDMA__FP7sceMpegP13sceMpegCbDataPv: excluded (tools/tmb_decomp_exclude.txt)
+0x1fec18 mpegTS__FP7sceMpegP22sceMpegCbDataTimeStampPv: excluded (tools/tmb_decomp_exclude.txt)
+0x1fee18 voBufIncCount__FP5VoBuf: kernel or system instruction
+0x1feef0 voBufGetTag__FP5VoBuf: kernel or system instruction
+0x200d90 audioDecEndPut__FP8AudioDeci: kernel or system instruction
+0x201030 iopGetArea__FPiT0T0T0P8AudioDeci: kernel or system instruction
+0x201318 bspVecTestIn__FP8_hierbspP8_fvectorT1: jump through a register
+0x201e98 hierCsUpdateAsm: VU0 microprogram call
+0x201ed0 hierFovTest2Asm: VU0 microprogram call
+0x2020cc hierMulEoForObjAsm: VU0 microprogram call
+0x202478 setD3_CHCR__FUi: kernel or system instruction
+0x2024e8 setD4_CHCR__FUi: kernel or system instruction
+0x202740 viBufBeginPut__FP5ViBufPPUcPiT1T2: tail call through a register
+0x202828 viBufEndPut__FP5ViBufi: tail call through a register
+0x202878 viBufAddDMA__FP5ViBuf: kernel or system instruction
+0x202b68 viBufRestartDMA__FP5ViBuf: kernel or system instruction
+0x202f70 viBufFlush__FP5ViBuf: tail call through a register
+0x202fc0 viBufModifyPts__FP5ViBufP9TimeStamp: kernel or system instruction
+0x203130 viBufPutTs__FP5ViBufP9TimeStamp: kernel or system instruction
+0x203220 viBufGetTs__FP5ViBufP9TimeStamp: kernel or system instruction
+0x204ac8 sceGsSetHalfOffset: tail call through a register
+0x204e80 _send_to_iop: tail call through a register
+0x206228 DPRINT: tail call through a register
+0x206bd0 mceIntrReadFixAlign: tail call through a register
+0x207e58 sceMpegDemuxPss: tail call through a register
+0x208130 _PES_packet: tail call through a register
+0x208ad8 sceMpegGetDecodeMode: tail call through a register
+0x208b08 sceMpegIsRefBuffEmpty: tail call through a register
+0x208b58 sceMpegClearRefBuff: tail call through a register
+0x208d40 _alalcAlloc: kernel or system instruction
+0x209360 _clearEach: kernel or system instruction
+0x209430 _ErrMessage: tail call through a register
+0x209e70 _motionComp0: kernel or system instruction
+0x20bc00 _waitBdecOut: kernel or system instruction
+0x20ecd8 _ch3dmaCSC: kernel or system instruction
+0x20f2a8 sceIpuStopDMA: kernel or system instruction
+0x20f428 sceIpuRestartDMA: kernel or system instruction
+0x20f5f8 sceIpuSync: tail call through a register
+0x2107b8 CB_DelayTh: tail call through a register
+0x2107c0 sceCdDelayThread: tail call through a register
+0x210918 _Cdvd_cbLoop: tail call through a register
+0x210bf0 cdvd_exit: tail call through a register
+0x210c58 sceCdIntToPos: kernel or system instruction
+0x210d80 PowerOffCB: tail call through a register
+0x2111b8 ncmd_prechk: tail call through a register
+0x2113f0 sceCdReadChain: tail call through a register
+0x2119e0 sceCdGetToc: tail call through a register
+0x212060 scmd_prechk: tail call through a register
+0x212a28 _sceCdRM: tail call through a register
+0x213aa0 sinf: tail call through a register
+0x215648 __ieee754_sqrtf: tail call through a register
+0x216a68 __sjthrow: jump through a register
+0x217440 __throw: jump through a register
+0x217620 __rethrow: jump through a register
+0x21a838 __deregister_frame: tail call through a register
+0x21d688 _sprintf_r: tail call through a register
+0x21d8d0 strcat: tail call through a register
+0x21fad0 exponent: kernel or system instruction
+0x21fd78 quorem: kernel or system instruction
+0x222180 _s2b: kernel or system instruction
+0x223010 isinf: tail call through a register
+0x223180 RFU000_FullReset: tail call through a register
+0x2231b0 RFU003: kernel or system instruction
+0x2231c0 Exit: kernel or system instruction
+0x2231d0 RFU005: kernel or system instruction
+0x2231e0 LoadExecPS2: kernel or system instruction
+0x2231f0 ExecPS2: kernel or system instruction
+0x223200 RFU008: kernel or system instruction
+0x223210 RFU009: kernel or system instruction
+0x223220 AddSbusIntcHandler: kernel or system instruction
+0x223230 RemoveSbusIntcHandler: kernel or system instruction
+0x223240 Interrupt2Iop: kernel or system instruction
+0x223250 SetVTLBRefillHandler: kernel or system instruction
+0x223260 SetVCommonHandler: kernel or system instruction
+0x223270 SetVInterruptHandler: tail call through a register
+0x223410 DisableDispatchThread: kernel or system instruction
+0x223420 EnableDispatchThread: tail call through a register
+0x223550 JoinThread: kernel or system instruction
+0x223560 RFU060: kernel or system instruction
+0x223570 RFU061: tail call through a register
+0x223590 RFU063: tail call through a register
+0x223630 RFU073: tail call through a register
+0x223660 GetGsHParam: kernel or system instruction
+0x223670 GetGsVParam: kernel or system instruction
+0x223680 SetGsHParam: kernel or system instruction
+0x223690 SetGsVParam: kernel or system instruction
+0x2236a0 RFU080_CreateEventFlag: kernel or system instruction
+0x2236b0 RFU081_DeleteEventFlag: kernel or system instruction
+0x2236c0 RFU082_SetEventFlag: kernel or system instruction
+0x2236d0 RFU083_iSetEventFlag: kernel or system instruction
+0x2236e0 RFU084_ClearEventFlag: kernel or system instruction
+0x2236f0 RFU085_iClearEventFlag: kernel or system instruction
+0x223700 RFU086_WaitEvnetFlag: kernel or system instruction
+0x223710 RFU087_PollEvnetFlag: kernel or system instruction
+0x223720 RFU088_iPollEvnetFlag: kernel or system instruction
+0x223730 RFU089_ReferEventFlagStatus: kernel or system instruction
+0x223740 RFU090_iReferEventFlagStatus: kernel or system instruction
+0x223750 RFU091: kernel or system instruction
+0x223760 EnableIntcHandler: kernel or system instruction
+0x223770 iEnableIntcHandler: kernel or system instruction
+0x223780 DisableIntcHandler: kernel or system instruction
+0x223790 iDisableIntcHandler: kernel or system instruction
+0x2237a0 EnableDmacHandler: kernel or system instruction
+0x2237b0 iEnableDmacHandler: kernel or system instruction
+0x2237c0 DisableDmacHandler: kernel or system instruction
+0x2237d0 iDisableDmacHandler: kernel or system instruction
+0x2237e0 KSeg0: tail call through a register
+0x223810 GetCop0: tail call through a register
+0x223830 CpuConfig: kernel or system instruction
+0x223840 iGetCop0: tail call through a register
+0x223860 iCpuConfig: kernel or system instruction
+0x223870 sceSifStopDma: kernel or system instruction
+0x223880 SetCPUTimerHandler: kernel or system instruction
+0x223890 SetCPUTimer: tail call through a register
+0x223900 SetPgifHandler: tail call through a register
+0x223920 RFU116: kernel or system instruction
+0x223930 print: tail call through a register
+0x223950 isceSifDmaStat: tail call through a register
+0x223970 isceSifSetDma: tail call through a register
+0x2239a0 sceSifSetReg: kernel or system instruction
+0x2239b0 sceSifGetReg: kernel or system instruction
+0x2239c0 ExecOSD: tail call through a register
+0x2239e0 PSMode: kernel or system instruction
+0x2239f0 MachineType: tail call through a register
+0x223a10 sceResetttyinit: tail call through a register
+0x223bf8 sbrk: kernel or system instruction
+0x223db8 _sceSDC: kernel or system instruction
+0x223ef0 _sceIDC: kernel or system instruction
+0x224360 topThread: tail call through a register
+0x225588 kprintf: tail call through a register
+0x225bb0 _sceSifCmdIntrHdlr: tail call through a register
+0x225f68 _sceRpcGetPacket: kernel or system instruction
+0x226030 _sceRpcGetFPacket: kernel or system instruction
+0x226158 _request_rdata: tail call through a register
+0x226360 _request_bind: tail call through a register
+0x226550 _request_call: tail call through a register
+0x226810 sceSifSetRpcQueue: kernel or system instruction
+0x2268a0 sceSifRegisterRpc: kernel or system instruction
+0x226930 sceSifRemoveRpc: kernel or system instruction
+0x2269b0 sceSifRemoveRpcQueue: kernel or system instruction
+0x226a38 sceSifGetNextRequest: kernel or system instruction
+0x226a88 sceSifExecRequest: kernel or system instruction
+0x226ca8 new_iob: kernel or system instruction
+0x226d60 _sceFsIntrSigSema: tail call through a register
+0x227358 fs_read_intr: tail call through a register
+0x227fb0 _sceSifLoadModule: tail call through a register
+0x228970 __divdi3: kernel or system instruction
+0x229150 __moddi3: kernel or system instruction
+0x2297b8 __udivdi3: kernel or system instruction
+0x229d88 __umoddi3: kernel or system instruction

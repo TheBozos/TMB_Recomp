@@ -168,6 +168,12 @@ namespace tmb::decomp
         // A call to guest code (a recompiled routine, or anything bound at the address) as the original makes it: the
         // call site, then the callee on the thread's context, which may leave in it. True: the thread left.
         bool callGuest(uint32_t cycles, uint32_t callee, uint32_t site) const;
+        // A jump to guest code that does not come back here (j to another function, a fall-through into the next): the
+        // callee returns to this routine's caller, and ctx->pc is where it went. True: the thread left in it. Either
+        // way the routine returns at once.
+        bool jumpGuest(uint32_t callee) const;
+        // Set by jumpGuest: ctx->pc is already the return (the install leaves it as it is).
+        mutable bool jumped = false;
         bool left() const { return ctx->leaving != 0; }
     };
 }

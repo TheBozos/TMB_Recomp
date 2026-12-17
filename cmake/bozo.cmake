@@ -214,6 +214,9 @@ target_include_directories(tmb_decomp PUBLIC "${CMAKE_SOURCE_DIR}/decomp/include
 target_link_libraries(tmb_decomp PUBLIC bozo_port bozo_libs bozo_runtime_core)
 target_compile_options(tmb_decomp PRIVATE -Wall -ffp-contract=off -frounding-math)
 add_dependencies(tmb_decomp tmb_generated)
+# The lifted routines (decomp/src/lifted, tools/tmb_decomp_lift.py) are the generated code's statements: built as it is.
+file(GLOB TMB_DECOMP_LIFTED CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/decomp/src/lifted/*.cpp")
+set_source_files_properties(${TMB_DECOMP_LIFTED} PROPERTIES COMPILE_OPTIONS "${TMB_GEN_OPT};-w")
 
 if(TARGET bozo_run)
     add_executable(tmb-check bozo/tmb_check.cpp)

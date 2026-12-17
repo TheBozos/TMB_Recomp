@@ -153,6 +153,9 @@ int main(int argc, char **argv)
     // The decompiled routines (decomp/README.md) over the recompiled ones they replace, once the generated tables are
     // known; each is an external of the generated code like the port's overrides.
     tmb::decomp::install(d.runtime(), registry);
+    // The port's native scene records, which the game's calls change outside RAM: the check rolls them back.
+    tmb::decomp::addNativeState({[rt = &d.runtime()] { return std::shared_ptr<void>(std::make_shared<tmb::scene::Scene>(tmb::scene::get(rt))); },
+                                 [rt = &d.runtime()](const std::shared_ptr<void> &s) { tmb::scene::get(rt) = *static_cast<tmb::scene::Scene *>(s.get()); }});
     if (const std::vector<uint32_t> late = bozo::port::undeclared(registry, tmb_external_table, tmb_external_count);
         !late.empty())
     {
@@ -227,6 +230,18 @@ int main(int argc, char **argv)
         }
         if (report && (frame + 1) % report == 0 && !opt.quiet)
             state(frame + 1);
+        // TMB_TRACE_CHECKPOINTS=from[,frames]: the engine's checkpoint trace (every checkpoint's pc and cycle, every
+        // dispatch) over those frames, to find where two runs' EE clocks part (decomp/README.md, as Dark Cloud's).
+        static const std::pair<uint64_t, uint64_t> traced = [] {
+            const char *e = std::getenv("TMB_TRACE_CHECKPOINTS");
+            if (!e)
+                return std::pair<uint64_t, uint64_t>{~0ull, 0};
+            char *end = nullptr;
+            const uint64_t from = std::strtoull(e, &end, 10);
+            return std::pair<uint64_t, uint64_t>{from, *end == ',' ? std::strtoull(end + 1, nullptr, 10) : 1};
+        }();
+        if (frame + 1 == traced.first || frame + 1 == traced.first + traced.second)
+            d.traceCheckpoints = frame + 1 == traced.first;
     };
     bozo::audio::WavWriter wav;
     if (!wavPath.empty())

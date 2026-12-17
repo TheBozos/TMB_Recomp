@@ -60,7 +60,7 @@ external of the generated code, so every call to it, direct or indirect, reaches
 - PS2 floats are not IEEE: arithmetic through `ps2float.h`, in the original's order. Copies of float values are fine.
 - A routine with calls or loops has checkpoints: it must stop where the original stops, with the original's frame
   (`call.open`/`close`, `callSite`, `callGuest`), and declare where it runs on after a stop (`TMB_RESUMES`). Dark
-  Cloud's README explains each of these; none of the routines so far needed them (all are leaves).
+  Cloud's README explains each of these. The lifted routines (below) have them all from the generated code.
 
 ## Verifying
 
@@ -79,6 +79,7 @@ through the menus into a match, headless; `D:/BozoScratch/tmb/net/run1p.sh`, its
 | Batch | Routines | off | check | on |
 |---|---|---|---|---|
 | 1 (timer, tod, view, mathf, vu0UnitMatrix) | 25 | baseline | 10,040 checks, 0 failed | baseline |
+| 2 (every function the lifter takes, below) | 2,918 | baseline | in progress | baseline: 1,326 routines run, 86.4 million calls, 1.1 million resumes |
 
 The baseline: the whole reference record's sha1 `ac0c42592b3f` (main at 6f30c39, BozoEngine 0.7.79), the same in all
 three modes: the decompiled routines change nothing the run records, RAM hashes included.
@@ -87,6 +88,48 @@ three modes: the decompiled routines change nothing the run records, RAM hashes 
 TMB_DECOMP_PROBES=<file>`). The first probe build (every routine of at most 64 bytes not yet native, 1,175) found 341
 called by the 1P route, 154 of them leaves with no call and no loop: the order the first batches follow. A probe build
 is for counting only: an original run through a probe's override stops differently (its hash differs).
+
+## Lifted routines
+
+`tools/tmb_decomp_lift.py <gen> <elf> <build>/tmb_gen/tmb_externals.txt decomp` turns every recompiled function into
+a routine of this form, statement for statement (Dark Cloud's routines are the same kind of lift): `decomp/src/lifted/`,
+one file per source file of the game's (the ELF's `.mdebug`), generated. `<gen>` is `bozo-recomp`'s output for the ELF
+with comments (`bozo-recomp <ELF> <gen> --prefix tmb --files 64 --externals <build>/tmb_gen/tmb_externals.txt`). What
+it does to the generated code:
+
+- Memory through `ld`/`st` (`include/tmb/decomp/lifted.h`): the one place native state will hook in.
+- A call becomes `call.callGuest(8, callee, site)`, the generated entry switch the routine's `TMB_RESUMES` labels, a
+  loop's checkpoint `call.checkpoint`, a return a plain `return` (the harness sets the pc), a tail jump or a jump
+  table's exit `call.jumpGuest(target)` (the callee returns for us; on the check's side on a copy of the context).
+- Not lifted (`decomp/src/lifted/NOT_LIFTED.txt`): BozoEngine's stubs and the port's overrides (what `runtime/` answers
+  is not the game's code here), hand-written routines (`decomp/src/*.cpp` win), kernel and system code (syscalls,
+  `eret`, COP0), calls and jumps through a register that are not a jump table's, VU0 microprograms, recursion, and
+  `tools/tmb_decomp_exclude.txt` (the movie player's thread hand-overs and the MPEG callbacks).
+- `TMB_WAITS` on every routine whose direct calls can reach a call that waits (vsync, the CD's and memory card's
+  syncs, `WaitSema`, `SleepThread`, `RotateThreadReadyQueue`...; `BLOCKING` in the lifter, and
+  `tools/tmb_decomp_waits.txt` for those reached through a register): the check runs guest calls on a copy of the
+  context, where nothing can wait. Those are checked by the on mode's hashes only.
+
+To change a lifted routine, move it to a hand-written file (named fields, types) and lift again: it is then skipped.
+
+**How they are bound.** In the on and off modes every routine and label goes straight into the engine's function
+table (`Runtime::functions.setOverride`), as generated code is, not through the port's registry, which would make each
+one a native out-call (BozoEngine kernel.md section 3b). Guest code then runs in a routine exactly as in its original:
+a stop is taken where the original takes it (no deferred leave), a recursive original's inner calls take their events
+in place (bound as out-calls, `bspVecTestIn` under the decompiled `aiUpdateCarToPlayerInfo` left at each inner return:
+the EE clock 56 cycles behind at frame 5,593), and after a stop the dispatcher comes back in at a label. Since the
+player's registry no longer sees them, `install` checks every address and label against the generated code's
+externals itself. The check keeps the out-call binding: its sides run guest calls on copies of the context, which
+only an out-call keeps from stopping.
+
+Two BozoEngine fixes came out of it (TheBozos/BozoEngine#371, merged, in no release yet: the check's out-calls want them; the on mode no longer does):
+a time slice's end inside an override now deschedules the thread as anywhere (`dispSetTags` on the loading screen's
+thread otherwise left at its every checkpoint, 16 cycles behind at frame 4), and an override ending at pc 0 ends its
+thread (`videoDecMain`, resumed at a label, ended the movie decoder with a stop at address 0). And TMB's stack-switch
+hooks (`runtime/tmb_stack_switch.cpp`) park nothing on an override's own context (the check's copies).
+
+`TMB_TRACE_CHECKPOINTS=from[,frames]` prints the engine's checkpoint trace over those frames (every checkpoint's pc
+and cycle, every dispatch): a none run's and an on run's, diffed, show where the EE clocks part.
 
 ## Done
 

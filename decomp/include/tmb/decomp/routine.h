@@ -15,6 +15,8 @@
 #include "bozo/runtime_api.h"
 
 #include <cstddef>
+#include <functional>
+#include <memory>
 #include <cstdint>
 
 struct Runtime;
@@ -89,6 +91,15 @@ namespace tmb::decomp
     void install(Runtime &rt, bozo::port::Registry &registry);
     // TMB_DECOMP=on or check: the decompiled routines run.
     bool running();
+    // Native state outside guest RAM that the game's calls change (the port's renderer records): the check keeps it
+    // before its decompiled side and puts it back before the original runs, as it does the libraries' state. `save`
+    // returns a copy, `restore` puts one back (registered by the player, which owns the port's state).
+    struct NativeState
+    {
+        std::function<std::shared_ptr<void>()> save;
+        std::function<void(const std::shared_ptr<void> &)> restore;
+    };
+    void addNativeState(NativeState state);
 }
 
 #define TMB_DECOMP_CAT2(a, b) a##b

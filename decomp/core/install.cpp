@@ -32,6 +32,7 @@ namespace tmb::decomp
 {
     namespace
     {
+        std::vector<NativeState> g_nativeStates; // addNativeState
         Routine *g_routines = nullptr;
 
         enum class Mode
@@ -259,10 +260,14 @@ namespace tmb::decomp
             const bozo::libs::McState mcBefore = libraries.mc;
             const bozo::libs::IopHeap iopHeapBefore = libraries.sif.heap;
             const CdDrive cdBefore(libraries.cd);
+            std::vector<std::shared_ptr<void>> nativeBefore;
+            for (const NativeState &n : g_nativeStates)
+                nativeBefore.push_back(n.save());
             const uint64_t limit = ctx->cycleLimit;
             ctx->cycleLimit = ~0ull;
             g_noStops = true;
-            b.routine->body(Call{ram, ctx, rt, from});
+            const Call decompiledCall{ram, ctx, rt, from};
+            b.routine->body(decompiledCall);
             g_noStops = false;
             ctx->cycleLimit = limit;
             const uint64_t randDecompiled = libraries.rand.state;
@@ -271,9 +276,12 @@ namespace tmb::decomp
             libraries.mc = mcBefore;
             libraries.sif.heap = iopHeapBefore;
             cdBefore.restore(libraries.cd);
+            for (size_t i = 0; i < g_nativeStates.size(); ++i)
+                g_nativeStates[i].restore(nativeBefore[i]);
             if (ctx->leaving)
                 fault("the check's decompiled side of", b.routine->address, ctx->pc);
-            finish(Call{ram, ctx, rt});
+            if (!decompiledCall.jumped)
+                finish(decompiledCall);
             std::memcpy(g_decompiled.get(), ram, kFlatSize);
             R5900Context *decompiled = new R5900Context(*ctx);
 
@@ -390,6 +398,16 @@ namespace tmb::decomp
             }
             if (from)
                 ctx->pc = from; // the original's resume entry runs on from ctx->pc
+            if (g_mode == Mode::on && !b->skip)
+            {
+                // Bound as generated code (install): a stop inside jumps straight back to the dispatcher, past this
+                // frame, so nothing here may need undoing after the body.
+                const Call call{ram, ctx, rt, from};
+                b->routine->body(call);
+                if (!ctx->leaving && !call.jumped)
+                    finish(call);
+                return;
+            }
             if (g_mode == Mode::off || b->skip || g_reference > 0)
             {
                 // In place, as if nothing were bound: it may leave like any guest code (or, inside the check's
@@ -410,7 +428,7 @@ namespace tmb::decomp
             {
                 const Call call{ram, ctx, rt, from};
                 b->routine->body(call);
-                if (!ctx->leaving) // left: ctx->pc is where the thread goes on, in the original
+                if (!ctx->leaving && !call.jumped) // left: ctx->pc is where the thread goes on, in the original
                     finish(call);
             }
             --g_depth;
@@ -419,7 +437,15 @@ namespace tmb::decomp
         void summary()
         {
             if (g_mode == Mode::on)
+            {
+                size_t called = 0;
+                uint64_t calls = 0, resumed = 0;
+                for (const Bound &b : g_bound)
+                    called += b.calls != 0, calls += b.calls, resumed += b.resumed;
+                std::fprintf(stderr, "[tmb:decomp] on: %zu routines bound, %zu called, %" PRIu64 " calls, %" PRIu64 " resumed\n",
+                             g_bound.size(), called, calls, resumed);
                 return;
+            }
             uint64_t failed = 0, checked = 0;
             for (const Bound &b : g_bound)
             {
@@ -464,7 +490,14 @@ namespace tmb::decomp
             if (ctx->leaving)
                 return true;
             if (ctx->pc != site)
-                fault("a call to", callee, ctx->pc);
+            {
+                // As the generated code's check after a call: the callee went on elsewhere (a thread's end), and the
+                // routine returns with the pc as it is.
+                if (g_mode == Mode::check)
+                    fault("a call to", callee, ctx->pc);
+                jumped = true;
+                return true;
+            }
             return false;
         }
         // The check's decompiled side: nothing may leave half-way. The callee runs to its return on a copy of the
@@ -492,6 +525,34 @@ namespace tmb::decomp
         t.vu0_r = copy->vu0_r, t.vu0_status = copy->vu0_status, t.vu0_mac = copy->vu0_mac;
         t.vu0_clip_flags = copy->vu0_clip_flags, t.vu0_cmsar0 = copy->vu0_cmsar0;
         t.pc = site;
+        delete copy;
+        return false;
+    }
+
+    bool Call::jumpGuest(uint32_t callee) const
+    {
+        jumped = true;
+        if (!g_noStops)
+        {
+            bozo_call_indirect(ram, ctx, rt, callee);
+            return ctx->leaving != 0;
+        }
+        // The check's decompiled side: to its return on a copy, as callGuest.
+        R5900Context *copy = new R5900Context(*ctx);
+        copy->cycleLimit = ~0ull;
+        bozo_call_indirect(ram, copy, rt, callee);
+        if (copy->leaving)
+            fault("a jump to", callee, copy->pc);
+        const uint64_t limit = ctx->cycleLimit;
+        const uint32_t outcall = ctx->outcall, noStop = ctx->noStop, inPlace = ctx->inPlace, stopDue = ctx->stopDue,
+                       leaving = ctx->leaving;
+        *ctx = *copy;
+        ctx->cycleLimit = limit;
+        ctx->outcall = outcall;
+        ctx->noStop = noStop;
+        ctx->inPlace = inPlace;
+        ctx->stopDue = stopDue;
+        ctx->leaving = leaving;
         delete copy;
         return false;
     }
@@ -613,22 +674,66 @@ namespace tmb::decomp
         g_every = std::getenv("TMB_DECOMP_EVERY") != nullptr;
         std::sort(g_bound.begin(), g_bound.end(),
                   [](const Bound &a, const Bound &b) { return a.routine->address < b.routine->address; });
+        // On and off: bound as generated code is, straight into the function table (not through the port's registry,
+        // which makes each a native out-call: kernel.md section 3b). Guest code then runs in them exactly as in the
+        // recompiled original: a stop is taken in place (no deferred leave), a recursive original's inner calls take
+        // their events in place (inside an out-call each inner return left: bspVecTestIn under a decompiled caller
+        // put the EE clock 56 cycles behind at frame 5593), labels are the dispatcher's way back in after a stop.
+        // The check keeps the out-call: its sides run guest calls on copies of the context, which only an out-call
+        // keeps from stopping (Dispatcher::ownContext).
+        auto bind = [&](uint32_t address, RecompiledFunction fn) {
+            if (g_mode == Mode::check)
+                registry.registerFunction(address, fn);
+            else
+                rt.functions.setOverride(address, fn);
+        };
         for (size_t i = 0; i < g_bound.size(); ++i)
         {
-            registry.registerFunction(g_bound[i].routine->address, &entry);
+            // A skipped routine (TMB_DECOMP_SKIP / ONLY) is not bound at all: the generated code reaches its original
+            // as with nothing bound (an original entered through an override's wrapper stops elsewhere: the off mode's
+            // drift), so a bisection by skipping compares like with like.
+            if (g_bound[i].skip && g_mode != Mode::off)
+                continue;
+            bind(g_bound[i].routine->address, &entry);
             // TMB_DECOMP=off leaves the labels unbound: the original then runs on from them as with nothing bound. (Bound,
             // it would run on inside an override, where a recursive original's every return leaves it: Dark Cloud's
             // town walk ran a frame counter a tick further.)
-            if (g_mode == Mode::off)
-                continue;
+            if (g_mode == Mode::off || g_bound[i].skip)
+                continue; // (a skipped routine's labels too: it runs as if unbound)
             for (uint32_t k = 0; k < g_bound[i].routine->resumeCount; ++k)
             {
                 g_labels.push_back(Label{g_bound[i].routine->resumes[k], i});
-                registry.registerFunction(g_bound[i].routine->resumes[k], &resume);
+                bind(g_bound[i].routine->resumes[k], &resume);
             }
         }
         std::sort(g_labels.begin(), g_labels.end(), [](const Label &a, const Label &b) { return a.pc < b.pc; });
+        // Bound into the table directly, they escape the player's check of the registry: an address the generated
+        // code does not take as an external would be called past (its callers reaching the original straight).
+        {
+            bozo::port::Registry bound;
+            for (const Bound &b : g_bound)
+            {
+                bound.registerFunction(b.routine->address, &entry);
+                for (uint32_t k = 0; k < b.routine->resumeCount; ++k)
+                    bound.registerFunction(b.routine->resumes[k], &resume);
+            }
+            if (const std::vector<uint32_t> late = bozo::port::undeclared(bound, tmb_external_table, tmb_external_count);
+                !late.empty())
+            {
+                std::fprintf(stderr, "[tmb:decomp] %zu routines or labels are not externals of the generated code, the first "
+                                     "0x%06x (regenerate)\n", late.size(), late.front());
+                std::abort();
+            }
+        }
         std::atexit(summary);
     }
 
+}
+
+namespace tmb::decomp
+{
+    void addNativeState(NativeState state)
+    {
+        g_nativeStates.push_back(std::move(state));
+    }
 }

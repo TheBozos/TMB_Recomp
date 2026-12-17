@@ -1,0 +1,297 @@
+"""Lifts generated functions into decompiled routines (decomp/README.md, "Lifted routines").
+
+    python tools/tmb_decomp_lift.py <generated dir> <SCUS_971.01> <externals.txt> <decomp dir> [--only <list>] [--leaves]
+
+<generated dir> is bozo-recomp's output for the ELF *with comments* (run it without --no-comments: each function's
+symbol and range in a comment above it). Every function there that is not an external (the port's overrides,
+BozoEngine's library stubs: the stubs of <externals.txt>, the build's tmb_gen/tmb_externals.txt,
+and the overrides runtime/*.cpp registers) and not decompiled by hand already
+(a TMB_ROUTINE outside <decomp dir>/src/lifted) is written to <decomp dir>/src/lifted/<source file>.cpp, grouped by the
+game's own source files (the ELF's .mdebug), as a TMB_ROUTINE whose body is the generated one, statement for statement:
+
+- loads and stores of RAM through lifted::ld / st / ld128 / st128 (decomp/include/tmb/decomp/lifted.h);
+- calls through Call::callGuest (the original's call site and checkpoint), jumps to other functions and the fall-through
+  into the next through Call::jumpGuest, checkpoints through Call::checkpoint, returns as returns;
+- the generated entry switch as the routine's resume labels (TMB_RESUMES).
+
+A function the lifter cannot write that way (a jump through a register that is not a return, recursion inlined by the
+recompiler, a syscall, a delay slot that touches ra...) is left recompiled and listed with the reason.
+--only <list>: a file of addresses (one per line, 0x...), the functions to lift; --leaves: only those with no call,
+no jump and no checkpoint.
+"""
+import argparse
+import re
+import struct
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+FUNC = re.compile(r'// (\S+) \[0x([0-9a-f]+), 0x([0-9a-f]+)\)\nstatic void body_0x[0-9a-f]+\(uint8_t \*rdram, '
+                  r'R5900Context \*__restrict ctx, Runtime \*rt, uint32_t entry\)\n\{\n(.*?)\n\}\n', re.S)
+CASE = re.compile(r'case 0x([0-9a-f]+)u: goto L_([0-9a-f]+);')
+FN = r'(?:\w+_0x[0-9a-f]+\(rdram, ctx, rt\)|bozo_call_indirect\(rdram, ctx, rt, 0x[0-9a-f]+u\))'
+CALL = re.compile(r'^(\s*)BZ_D\(31\) = 0x([0-9a-f]+)ull;(.*?)\s*if \(bozo::checkpoint\(rdram, ctx, rt, (\d+), 0x([0-9a-f]+)u\)\) return; '
+                  + FN + r'; if \(BOZO_UNLIKELY\(ctx->pc != 0x([0-9a-f]+)u \|\| ctx->leaving\)\) return;(.*)$')
+CALL_REG = re.compile(r'^(\s*)\{ const uint32_t target = (BZ_W\(\d+\)); BZ_D\(31\) = 0x([0-9a-f]+)ull;(.*?)\s*'
+                      r'if \(bozo::checkpoint\(rdram, ctx, rt, (\d+), target\)\) return; bozo_call_indirect\(rdram, ctx, rt, target\); '
+                      r'if \(BOZO_UNLIKELY\(ctx->pc != 0x([0-9a-f]+)u \|\| ctx->leaving\)\) return; \}(.*)$')
+RETURN = re.compile(r'\{ const uint32_t target = BZ_W\(31\);(.*?)\s*ctx->pc = target; return; \}')
+TAIL = re.compile(r'(\w+)_0x([0-9a-f]+)\(rdram, ctx, rt\); return;')
+TAIL_EXT = re.compile(r'bozo_call_indirect\(rdram, ctx, rt, 0x([0-9a-f]+)u\); return;')
+FALL = re.compile(r'^(\s*)(?:\w+_0x([0-9a-f]+)\(rdram, ctx, rt\)|bozo_call_indirect\(rdram, ctx, rt, 0x([0-9a-f]+)u\));\s*$')
+REJECT = [
+    (re.compile(r'bozo_jump\(|entryRa'), 'jump through a register'),
+    (re.compile(r'innerCall|innerReturn|\brecursed\b|innerDepth'), 'recursion inlined'),
+    (re.compile(r'bozo_tail_call\('), 'tail call through a register'),
+    (re.compile(r'bozo_(syscall|break|eret|leave|set_interrupts|cop0_\w+|unimplemented)\('), 'kernel or system instruction'),
+    (re.compile(r'bozo_vu0_callms\('), 'VU0 microprogram call'),
+]
+ALLOWED_RAW = re.compile(r'bozo_native_instruction\(rdram, ctx, rt|bozo::(?:ldl|ldr|sdl|sdr|lwl|lwr|swl|swr)\(rdram, ctx, rt')
+
+
+def mdebug_files(elf):
+    """(start address, source file) of each file with procedures, from the ELF's .mdebug (ECOFF symbolic header)."""
+    d = elf.read_bytes()
+    shoff, = struct.unpack_from('<I', d, 0x20)
+    shentsize, shnum, shstrndx = struct.unpack_from('<HHH', d, 0x2e)
+    secs = [struct.unpack_from('<IIIIIIIIII', d, shoff + i * shentsize) for i in range(shnum)]
+    strtab = secs[shstrndx][4]
+    name = lambda o: d[strtab + o:d.index(b'\0', strtab + o)].decode()  # noqa: E731
+    md = [s for s in secs if name(s[0]) == '.mdebug'][0]
+    h = struct.unpack_from('<hh23i', d, md[4])
+    assert h[0] == 0x7009
+    cb_ss, ifd_max, cb_fd = h[2 + 14], h[2 + 17], h[2 + 18]
+    out = []
+    for i in range(ifd_max):
+        f = struct.unpack_from('<IIiiiiiiiihhiiii', d, cb_fd + i * 72)
+        o = cb_ss + f[2] + f[1]
+        if f[11]:  # procedures
+            out.append((f[0], d[o:d.index(b'\0', o)].decode(errors='replace')))
+    return sorted(out)
+
+
+def stem(source):
+    s = re.split(r'[\\/]', source)[-1]
+    s = re.sub(r'\.(cpp|c|s|h)$', '', s)
+    s = re.sub(r'[^A-Za-z0-9_]', '_', s)
+    return s or 'unknown'
+
+
+def lift(symbol, start, body):
+    """The routine's text, or (None, reason)."""
+    for pattern, reason in REJECT:
+        if pattern.search(body):
+            return None, reason
+    lines = body.split('\n')
+    # The entry: ctx->pc = ...; and the resume switch.
+    if not lines[0].strip().startswith('ctx->pc = entry ? entry'):
+        return None, 'unexpected entry'
+    labels = []
+    i = 1
+    if i < len(lines) and lines[i].strip().startswith('if (BOZO_UNLIKELY(entry != 0))'):
+        j = i
+        while lines[j].strip() != '}' or not lines[j].startswith('    }'):
+            j += 1
+        for a, l in CASE.findall('\n'.join(lines[i:j + 1])):
+            if a != l:
+                return None, 'resume case to another label'
+            labels.append(int(a, 16))
+        i = j + 1
+    out = []
+    kind = 'leaf'
+    for line in lines[i:]:
+        code, _, comment = line.partition(' // ')
+        comment = comment.strip()
+        m = CALL.match(code)
+        if m:
+            indent, site, delay, cycles, callee, site2, rest = m.groups()
+            if site != site2:
+                return None, 'call site mismatch'
+            if re.search(r'BZ_[DW]\(31\)', delay):
+                return None, 'delay slot touches ra'
+            name = re.search(r'(\w+)_0x' + callee + r'\(rdram', line)
+            note = f' // {name.group(1)}' if name else ''
+            code = f'{indent}{delay.strip()} if (call.callGuest({cycles}, 0x{callee}u, 0x{site}u)) return;{rest}{note}'
+            kind = 'calls'
+        else:
+            m = CALL_REG.match(code)
+            if m:
+                indent, target, site, delay, cycles, site2, rest = m.groups()
+                if site != site2:
+                    return None, 'call site mismatch'
+                if re.search(r'BZ_[DW]\(31\)', delay):
+                    return None, 'delay slot touches ra'
+                code = (f'{indent}{{ const uint32_t target = {target}; {delay.strip()} '
+                        f'if (call.callGuest({cycles}, target, 0x{site}u)) return; }}{rest}')
+                kind = 'calls'
+        # Returns: the generated code takes ra before the delay slot; a TMB_ROUTINE returns to ra as the routine ends.
+        def ret(m):
+            if re.search(r'BZ_[DW]\(31\) =', m.group(1)):
+                raise ValueError('delay slot writes ra')
+            return '{' + m.group(1) + ' return; }'
+        try:
+            code = RETURN.sub(ret, code)
+        except ValueError as e:
+            return None, str(e)
+        if 'bozo_call_indirect(rdram, ctx, rt, target); return;' in code:  # a jump table's way out
+            code = code.replace('bozo_call_indirect(rdram, ctx, rt, target); return;', 'call.jumpGuest(target); return;')
+            kind = 'calls'
+        if TAIL.search(code) or TAIL_EXT.search(code):
+            code = TAIL.sub(lambda m: f'call.jumpGuest(0x{m.group(2)}u); return; /* {m.group(1)} */', code)
+            code = TAIL_EXT.sub(lambda m: f'call.jumpGuest(0x{m.group(1)}u); return;', code)
+            kind = 'calls'
+        m = FALL.match(code)
+        if m:  # the fall-through into the next function (the generated body's last line)
+            last = out[-1].strip() if out else ''
+            if last.endswith('return; }') and last.startswith('{') or last.endswith('return;') and not last.startswith('if'):
+                continue  # after a return or a jump: never reached
+            code = f'{m.group(1)}call.jumpGuest(0x{m.group(2) or m.group(3)}u); return; // falls through'
+            kind = 'calls'
+        if 'bozo::checkpoint(' in code:
+            kind = 'calls'
+        code = code.replace('bozo::checkpoint(rdram, ctx, rt, ', 'call.checkpoint(')
+        code = re.sub(r'bozo::load<(\w+)>\(rdram, ctx, rt, ', r'ld<\1>(call, ', code)
+        code = re.sub(r'bozo::store<(\w+)>\(rdram, ctx, rt, ', r'st<\1>(call, ', code)
+        code = code.replace('bozo::load128(rdram, ctx, rt, ', 'ld128(call, ').replace('bozo::store128(rdram, ctx, rt, ', 'st128(call, ')
+        leftover = ALLOWED_RAW.sub('', code)
+        if 'rdram, ctx, rt' in leftover:
+            return None, 'unlifted call: ' + leftover.strip()[:80]
+        if 'ctx->pc' in code:
+            return None, 'writes pc: ' + code.strip()[:80]
+        if code.strip():
+            out.append(code.rstrip())
+    text = [f'// {symbol}', f'TMB_ROUTINE(0x{start:x}, "{symbol}", {kind}, none)', '{', '    TMB_LIFTED;']
+    labels = sorted(a for a in labels if a != start)
+    if labels:
+        text.append('    switch (call.from)')
+        text.append('    {')
+        text += [f'    case 0x{a:x}u: goto L_{a:x};' for a in labels]
+        text.append('    default: break;')
+        text.append('    }')
+    text += out
+    text.append('}')
+    if labels:
+        text.append(f'TMB_RESUMES(0x{start:x}, ' + ', '.join(f'0x{a:x}u' for a in labels) + ');')
+    return '\n'.join(text) + '\n', kind
+
+
+# Library and kernel calls that wait (BozoEngine's stubs, by name): a routine whose calls can reach one is marked
+# TMB_WAITS (decomp/README.md, "Lifted routines"), its check skipped.
+BLOCKING = {
+    'sceGsSyncV', 'sceGsSyncPath', 'sceMcSync', 'sceMpegGetPicture', 'sceCdSync', 'sceCdSyncS', 'sceCdDiskReady',
+    'sceCdNcmdDiskReady', 'sceCdSearchFile', 'sceCdInit', 'sceCdStRead', 'ExitThread', 'ExitDeleteThread',
+    'RotateThreadReadyQueue', 'SleepThread', 'SuspendThread', 'WaitSema', 'sceSifSyncIop',
+}
+CALLEE = re.compile(r'_0x([0-9a-f]+)\(rdram|(?:bozo_call_indirect|bozo_tail_call|bozo_jump)\(rdram, ctx, rt, 0x([0-9a-f]+)u'
+                    r'|checkpoint\(rdram, ctx, rt, 8, 0x([0-9a-f]+)u')
+
+
+def waiting(bodies, primitives):
+    """The functions whose calls can reach a primitive (the generated code's direct calls and tail jumps; calls through a
+    register are not seen: tools/tmb_decomp_waits.txt names those found by a check's fault)."""
+    callers = defaultdict(set)
+    for start, body in bodies.items():
+        for m in CALLEE.finditer(body):
+            callers[int(next(g for g in m.groups() if g), 16)].add(start)
+    marked, todo = set(), list(primitives)
+    while todo:
+        for c in callers.get(todo.pop(), ()):
+            if c not in marked:
+                marked.add(c)
+                todo.append(c)
+    return marked
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('gen', type=Path)
+    ap.add_argument('elf', type=Path)
+    ap.add_argument('externals', type=Path)
+    ap.add_argument('decomp', type=Path)
+    ap.add_argument('--only', type=Path)
+    ap.add_argument('--leaves', action='store_true')
+    a = ap.parse_args()
+
+    # What the generated code does not run as the game's code: BozoEngine's stubs (its libraries, the kernel) and the
+    # port's own overrides (runtime/*.cpp, as tools/tmb_overrides_list.py lists them without a decomp folder).
+    stubs = {int(x, 16): n for x, n in re.findall(r'^stub 0x([0-9a-f]+) # (\S+)', a.externals.read_text(), re.M)}
+    externals = set(stubs)
+    sys.path.insert(0, str(Path(__file__).parent))
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as t:
+        listed = Path(t) / 'overrides.txt'
+        subprocess.run([sys.executable, str(Path(__file__).with_name('tmb_overrides_list.py')),
+                        str(Path(__file__).resolve().parent.parent / 'runtime'), str(listed)], check=True, capture_output=True)
+        externals |= {int(x, 16) for x in re.findall(r'^override 0x([0-9a-f]+)', listed.read_text(), re.M)}
+    lifted_dir = a.decomp / 'src' / 'lifted'
+    by_hand = set()
+    for f in (a.decomp / 'src').rglob('*.cpp'):
+        if lifted_dir in f.parents:
+            continue
+        by_hand |= {int(x, 16) for x in re.findall(r'TMB_(?:ROUTINE|PROBE)\(\s*0x([0-9a-fA-F]+)', f.read_text(encoding='utf-8'))}
+    exclude = {}
+    exclude_file = Path(__file__).with_name('tmb_decomp_exclude.txt')
+    for line in exclude_file.read_text(encoding='utf-8').splitlines():
+        if line.strip() and not line.startswith('#'):
+            exclude[int(line.split()[0], 16)] = line.split(None, 1)[1] if ' ' in line.strip() else ''
+    only = None
+    if a.only:
+        only = {int(x, 16) for x in re.findall(r'0x([0-9a-fA-F]+)', a.only.read_text())}
+    files = mdebug_files(a.elf)
+    starts = [s for s, _ in files]
+
+    def source(addr):
+        import bisect
+        i = bisect.bisect_right(starts, addr) - 1
+        return stem(files[i][1]) if i >= 0 else 'start'
+
+    functions = []
+    for f in sorted(a.gen.glob('tmb_*.cpp')):
+        for m in FUNC.finditer(f.read_text(encoding='utf-8')):
+            functions.append((m.group(1), int(m.group(2), 16), int(m.group(3), 16), m.group(4)))
+    primitives = {addr for addr, name in stubs.items() if name in BLOCKING}
+    waits_file = Path(__file__).with_name('tmb_decomp_waits.txt')
+    primitives |= {int(line.split()[0], 16) for line in waits_file.read_text(encoding='utf-8').splitlines()
+                   if line.strip() and not line.startswith('#')}
+    # (A stub's own body is the game's original, which BozoEngine's library replaces: malloc's WaitSema is not made.)
+    waits = waiting({start: body for _, start, _, body in functions if start not in stubs}, primitives) | primitives
+
+    groups, skipped, counts = defaultdict(list), [], defaultdict(int)
+    if True:
+        for symbol, start, end, body in functions:
+            if symbol == '(no' or start in externals or start in by_hand or (only is not None and start not in only):
+                continue
+            if start in exclude:
+                skipped.append((start, symbol, 'excluded (tools/tmb_decomp_exclude.txt)'))
+                continue
+            text, kind = lift(symbol, start, body)
+            if text is not None and start in waits:
+                text += f'\nTMB_WAITS(0x{start:x});'
+                counts['waits'] += 1
+            if text is None:
+                skipped.append((start, symbol, kind))
+                continue
+            if a.leaves and kind != 'leaf':
+                continue
+            groups[source(start)].append((start, text))
+            counts[kind] += 1
+    lifted_dir.mkdir(parents=True, exist_ok=True)
+    for old in lifted_dir.glob('*.cpp'):
+        old.unlink()
+    for name, routines in sorted(groups.items()):
+        body = [f'// TMB decompilation: {name}, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").',
+                '// Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.',
+                '#include "tmb/decomp/lifted.h"', '', 'namespace', '{']
+        for _, text in sorted(routines):
+            body.append(text)
+        body.append('}')
+        (lifted_dir / f'{name}.cpp').write_text('\n'.join(body) + '\n', encoding='utf-8', newline='\n')
+    (lifted_dir / 'NOT_LIFTED.txt').write_text(
+        ''.join(f'0x{s:06x} {sym}: {why}\n' for s, sym, why in sorted(skipped)), encoding='utf-8', newline='\n')
+    print(f'lifted {counts["leaf"] + counts["calls"]} routines ({counts["leaf"]} leaves, {counts["calls"]} with calls, '
+          f'{counts["waits"]} of them TMB_WAITS) into {len(groups)} files; {len(skipped)} left recompiled ({lifted_dir / "NOT_LIFTED.txt"})')
+
+
+if __name__ == '__main__':
+    main()

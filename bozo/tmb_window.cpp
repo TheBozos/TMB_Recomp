@@ -236,6 +236,9 @@ int main(int argc, char **argv)
     // The decompiled routines (decomp/README.md) over the recompiled ones they replace, once the generated tables are
     // known; each is an external of the generated code like the port's overrides.
     tmb::decomp::install(d.runtime(), registry);
+    // The port's native scene records, which the game's calls change outside RAM: the check rolls them back.
+    tmb::decomp::addNativeState({[rt = &d.runtime()] { return std::shared_ptr<void>(std::make_shared<tmb::scene::Scene>(tmb::scene::get(rt))); },
+                                 [rt = &d.runtime()](const std::shared_ptr<void> &s) { tmb::scene::get(rt) = *static_cast<tmb::scene::Scene *>(s.get()); }});
     if (const std::vector<uint32_t> late = bozo::port::undeclared(registry, tmb_external_table, tmb_external_count);
         !late.empty())
     {

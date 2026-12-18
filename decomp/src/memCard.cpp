@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -2872,3 +2873,332 @@ TMB_RESUMES(0x1dda20, 0x1dda50u, 0x1dda70u, 0x1dda88u, 0x1dda9cu, 0x1ddaa4u, 0x1
             0x1ddb1cu, 0x1ddb2cu, 0x1ddb40u, 0x1ddb50u, 0x1ddb60u, 0x1ddb80u, 0x1ddb90u);
 
 TMB_WAITS(0x1dda20);
+// bool MemoryCard::createIconFiles(void): writes icon.sys and the icon to the save's directory. "\MEMCRD\" (0x4f2de8,
+// 9 bytes) copied to sp + 0x420; the icon.sys colours and lights (0xb0 bytes from 0x4f2e00) to sp + 0x430. The path
+// (sp + 0x3f0) MemoryCard::m_directoryName + "/icon.sys" (strcpy, strncat 0x2c), opened (mcOpen(path, 0x203 (create |
+// write), 1)); a failed open (+0x8 < 0) answers false. The icon.sys block (sp + 0x20, 0x3c4 bytes, memset): "PS2D",
+// the line break +0x6 = 0x18, the opacity +0xc = 0x60, the colours and lights at +0x10..+0xbc, the title (+0xc0) "TM
+// Black" in Shift-JIS (asciiString2Sjis, at sp + 0x4e0), and the icon file's name (this + 0xc) as the list, copy and
+// delete icons (+0x104, +0x144, +0x184). Written (mcWrite) and closed (mcClose); a negative result (+0x0) answers
+// false. Then the icon: "\MEMCRD\" + the name (strncat 0x20) + ";1" read into memCardIconSpace (fileReadf, its size);
+// the path m_directoryName + '/' + the name opened the same way, the icon written, closed; the answer is the result
+// (+0x0) >= 0. fp this; s6 the block; s7 the name; s0 the icon's size; sp + 0x500 the directory's length; sp + 0x504
+// "\MEMCRD\"'s copy; sp + 0x508 the path.
+TMB_ROUTINE(0x1dd148, "createIconFiles__10MemoryCard", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFileReadf = 0x1c21d0, kAsciiString2Sjis = 0x1deac8, kMcClose = 0x1deb80, kMcOpen = 0x1debd8, kMcWrite = 0x1dec70, kMemset = 0x21d0b8, kStrcpy = 0x21dcd0, kStrlen = 0x21dde4, kStrncat = 0x21df20, kDirectoryLength = 0x1dd1b0, kIconSysDirectory = 0x1dd298, kIconSysPath = 0x1dd2ac, kIconSysOpened = 0x1dd2c0, kTitleConverted = 0x1dd2dc, kBlockCleared = 0x1dd2f4, kTitleCopied = 0x1dd318, kListIcon = 0x1dd3e4, kCopyIcon = 0x1dd3f0, kDeleteIcon = 0x1dd3fc, kIconSysWritten = 0x1dd40c, kIconSysClosed = 0x1dd420, kSourceDirectory = 0x1dd434, kSourceName = 0x1dd444, kSourceVersion = 0x1dd458, kIconRead = 0x1dd464, kIconDirectory = 0x1dd478, kIconPath = 0x1dd498, kIconOpened = 0x1dd4ac, kIconWritten = 0x1dd4c4, kIconClosed = 0x1dd4e0
+    };
+    const auto finish = [&] { call.close64(0x5b0, {{fp, 0x590}, {s7, 0x580}, {s6, 0x570}, {s5, 0x560}, {s4, 0x550}, {s3, 0x540}, {s2, 0x530}, {s1, 0x520}, {s0, 0x510}, {ra, 0x5a0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDirectoryLength:
+        goto directoryLength;
+    case kIconSysDirectory:
+        goto iconSysDirectory;
+    case kIconSysPath:
+        goto iconSysPath;
+    case kIconSysOpened:
+        goto iconSysOpened;
+    case kTitleConverted:
+        goto titleConverted;
+    case kBlockCleared:
+        goto blockCleared;
+    case kTitleCopied:
+        goto titleCopied;
+    case kListIcon:
+        goto listIcon;
+    case kCopyIcon:
+        goto copyIcon;
+    case kDeleteIcon:
+        goto deleteIcon;
+    case kIconSysWritten:
+        goto iconSysWritten;
+    case kIconSysClosed:
+        goto iconSysClosed;
+    case kSourceDirectory:
+        goto sourceDirectory;
+    case kSourceName:
+        goto sourceName;
+    case kSourceVersion:
+        goto sourceVersion;
+    case kIconRead:
+        goto iconRead;
+    case kIconDirectory:
+        goto iconDirectory;
+    case kIconPath:
+        goto iconPath;
+    case kIconOpened:
+        goto iconOpened;
+    case kIconWritten:
+        goto iconWritten;
+    case kIconClosed:
+        goto iconClosed;
+    default:
+        return;
+    }
+    call.open64(0x5b0, {{fp, 0x590}, {s7, 0x580}, {s6, 0x570}, {s5, 0x560}, {s4, 0x550}, {s3, 0x540}, {s2, 0x530}, {s1, 0x520}, {s0, 0x510}, {ra, 0x5a0}});
+    call.leave(v1, 0x4f0000);
+    call.leave(v0, call.sp() + 0x420);
+    call.move(fp, a0);
+    call.leave(a0, 0x4c0000);
+    call.leave(a0, call.reg(a0) + 0x4940);
+    // MemoryCard_m_directoryName;
+    call.write<uint32_t>(call.sp() + 0x504, call.reg(v0));
+    call.leave(v0, call.reg(v1) + 0x2de8);
+    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 7), call.reg64(a1)));
+    call.leave64(a1, tmb::decomp::lifted::ldr(call, call.reg(v0), call.reg64(a1)));
+    call.leave64(a2, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 8))));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x427), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x420), call.reg64(a1));
+    call.write<uint8_t>(call.sp() + 0x428, call.reg(a2));
+    call.leave(s3, 0x4f0000);
+    if (call.callGuest(8, kStrlen, kDirectoryLength)) return;
+directoryLength:
+    call.leave(v1, call.sp() + 0x3f0);
+    call.write<uint32_t>(call.sp() + 0x500, call.reg(v0));
+    call.leave(a0, 0x4f0000);
+    call.leave(a2, 0x4f0000);
+    call.leave(v0, call.reg(a0) + 0x2e00);
+    call.leave(t1, call.reg(a2) + 0x2e70);
+    call.leave64(s5, call.read<uint64_t>(call.reg(a2) + 0x2e70));
+    call.leave(a1, 0x4f0000);
+    call.write<uint32_t>(call.sp() + 0x508, call.reg(v1));
+    call.leave(v1, call.reg(a1) + 0x2e40);
+    call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 8));
+    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 0x10));
+    call.leave(s7, call.reg(s3) + 0x2ea0);
+    call.leave64(t0, call.read<uint64_t>(call.reg(v0) + 0x18));
+    call.leave64(s4, call.read<uint64_t>(call.reg(v0) + 0x38));
+    call.leave64(t2, call.read<uint64_t>(call.reg(v0) + 0x20));
+    call.leave64(t3, call.read<uint64_t>(call.reg(v0) + 0x28));
+    call.leave64(t4, call.read<uint64_t>(call.reg(v0) + 0x30));
+    call.leave64(v0, call.read<uint64_t>(call.reg(v1) + 0x10));
+    call.leave64(s1, call.read<uint64_t>(call.reg(a0) + 0x2e00));
+    call.leave64(s2, call.read<uint64_t>(call.reg(a1) + 0x2e40));
+    call.leave64(t5, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave(a1, 0x4c0000);
+    call.leave(a1, call.reg(a1) + 0x4940);
+    // MemoryCard_m_directoryName;
+    call.leave64(t6, call.read<uint64_t>(call.reg(v1) + 0x18));
+    call.leave64(t7, call.read<uint64_t>(call.reg(v1) + 0x20));
+    call.leave64(s6, call.read<uint64_t>(call.reg(v1) + 0x28));
+    call.leave64(s0, call.read<uint64_t>(call.reg(t1) + 8));
+    call.leave64(v1, call.read<uint64_t>(call.reg(t1) + 0x10));
+    call.write<uint64_t>(call.sp() + 0x438, call.reg64(a3));
+    call.write<uint64_t>(call.sp() + 0x440, call.reg64(a2));
+    call.write<uint64_t>(call.sp() + 0x448, call.reg64(t0));
+    call.write<uint64_t>(call.sp() + 0x480, call.reg64(v0));
+    call.write<uint64_t>(call.sp() + 0x430, call.reg64(s1));
+    call.write<uint64_t>(call.sp() + 0x450, call.reg64(t2));
+    call.write<uint64_t>(call.sp() + 0x458, call.reg64(t3));
+    call.write<uint64_t>(call.sp() + 0x460, call.reg64(t4));
+    call.write<uint64_t>(call.sp() + 0x468, call.reg64(s4));
+    call.write<uint64_t>(call.sp() + 0x470, call.reg64(s2));
+    call.write<uint64_t>(call.sp() + 0x478, call.reg64(t5));
+    call.write<uint64_t>(call.sp() + 0x488, call.reg64(t6));
+    call.write<uint64_t>(call.sp() + 0x490, call.reg64(t7));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x508));
+    call.write<uint64_t>(call.sp() + 0x498, call.reg64(s6));
+    call.write<uint64_t>(call.sp() + 0x4a0, call.reg64(s5));
+    call.write<uint64_t>(call.sp() + 0x4a8, call.reg64(s0));
+    call.write<uint64_t>(call.sp() + 0x4b0, call.reg64(v1));
+    call.leave64(a2, call.read<uint64_t>(call.reg(t1) + 0x28));
+    call.leave64(a3, call.read<uint64_t>(call.reg(s3) + 0x2ea0));
+    call.leave64(t0, call.read<uint64_t>(call.reg(s7) + 8));
+    call.leave64(v0, call.read<uint64_t>(call.reg(t1) + 0x18));
+    call.leave64(v1, call.read<uint64_t>(call.reg(t1) + 0x20));
+    call.write<uint64_t>(call.sp() + 0x4b8, call.reg64(v0));
+    call.write<uint64_t>(call.sp() + 0x4c0, call.reg64(v1));
+    call.write<uint64_t>(call.sp() + 0x4c8, call.reg64(a2));
+    call.write<uint64_t>(call.sp() + 0x4d0, call.reg64(a3));
+    call.write<uint64_t>(call.sp() + 0x4d8, call.reg64(t0));
+    if (call.callGuest(8, kStrcpy, kIconSysDirectory)) return;
+iconSysDirectory:
+    call.leave(a1, 0x4f0000);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x508));
+    call.leave(a1, call.reg(a1) + 0x2eb0);
+    call.leave(a2, 0x2c);
+    if (call.callGuest(8, kStrncat, kIconSysPath)) return;
+iconSysPath:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x508));
+    call.move(a0, fp);
+    call.leave(a2, 0x203);
+    call.leave(a3, 1);
+    if (call.callGuest(8, kMcOpen, kIconSysOpened)) return;
+iconSysOpened:
+    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 8));
+    call.leave(s0, call.sp() + 0x4e0);
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto failed;
+    call.leave(a0, 0x4c0000);
+    call.move(a1, s0);
+    call.leave(a0, call.reg(a0) + 0x4960);
+    if (call.callGuest(8, kAsciiString2Sjis, kTitleConverted)) return;
+titleConverted:
+    call.leave(s7, call.reg(fp) + 0xc);
+    call.leave(s6, call.sp() + 0x20);
+    call.leave(a1, 0);
+    call.move(a0, s6);
+    call.leave(a2, 0x3c4);
+    if (call.callGuest(8, kMemset, kBlockCleared)) return;
+blockCleared:
+    call.leave(v1, 0x500000);
+    call.move(a1, s0);
+    call.leave(v0, call.reg(v1) - 0x46e8);
+    call.leave(a2, call.read<uint32_t>(call.reg(v1) - 0x46e8));
+    call.leave(a3, call.read<uint8_t>((call.reg(v0) + 4)));
+    call.leave(a0, call.sp() + 0xe0);
+    call.write<uint32_t>(call.sp() + 0x20, call.reg(a2));
+    call.write<uint8_t>(call.sp() + 0x24, call.reg(a3));
+    if (call.callGuest(8, kStrcpy, kTitleCopied)) return;
+titleCopied:
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x450));
+    call.leave(v0, 0x60);
+    call.leave64(a2, call.read<uint64_t>(call.sp() + 0x458));
+    call.leave(s1, 0x18);
+    call.leave64(a3, call.read<uint64_t>(call.sp() + 0x460));
+    call.leave(a0, call.sp() + 0x124);
+    call.leave64(t0, call.read<uint64_t>(call.sp() + 0x468));
+    call.move(a1, s7);
+    call.leave64(t1, call.read<uint64_t>(call.sp() + 0x470));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x430));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x438));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x440));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x448));
+    call.leave64(t2, call.read<uint64_t>(call.sp() + 0x478));
+    call.leave64(t3, call.read<uint64_t>(call.sp() + 0x480));
+    call.leave64(t4, call.read<uint64_t>(call.sp() + 0x488));
+    call.leave64(t5, call.read<uint64_t>(call.sp() + 0x490));
+    call.leave64(t6, call.read<uint64_t>(call.sp() + 0x498));
+    call.leave64(t7, call.read<uint64_t>(call.sp() + 0x4a0));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x4a8));
+    call.write<uint32_t>(call.sp() + 0x2c, call.reg(v0));
+    call.write<uint64_t>(call.sp() + 0x50, call.reg64(v1));
+    call.write<uint64_t>(call.sp() + 0x58, call.reg64(a2));
+    call.write<uint64_t>(call.sp() + 0x60, call.reg64(a3));
+    call.write<uint64_t>(call.sp() + 0x68, call.reg64(t0));
+    call.write<uint64_t>(call.sp() + 0x70, call.reg64(t1));
+    call.write<uint16_t>(call.sp() + 0x26, call.reg(s1));
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s5));
+    call.write<uint64_t>(call.sp() + 0x38, call.reg64(s4));
+    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s3));
+    call.write<uint64_t>(call.sp() + 0x48, call.reg64(s2));
+    call.write<uint64_t>(call.sp() + 0x78, call.reg64(t2));
+    call.write<uint64_t>(call.sp() + 0x80, call.reg64(t3));
+    call.write<uint64_t>(call.sp() + 0x88, call.reg64(t4));
+    call.write<uint64_t>(call.sp() + 0x90, call.reg64(t5));
+    call.write<uint64_t>(call.sp() + 0x98, call.reg64(t6));
+    call.write<uint64_t>(call.sp() + 0xa0, call.reg64(t7));
+    call.write<uint64_t>(call.sp() + 0xa8, call.reg64(s0));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x4b0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x4b8));
+    call.leave64(a2, call.read<uint64_t>(call.sp() + 0x4c0));
+    call.leave64(a3, call.read<uint64_t>(call.sp() + 0x4c8));
+    call.leave64(t0, call.read<uint64_t>(call.sp() + 0x4d0));
+    call.leave64(t1, call.read<uint64_t>(call.sp() + 0x4d8));
+    call.write<uint64_t>(call.sp() + 0xb0, call.reg64(v0));
+    call.write<uint64_t>(call.sp() + 0xb8, call.reg64(v1));
+    call.write<uint64_t>(call.sp() + 0xc0, call.reg64(a2));
+    call.write<uint64_t>(call.sp() + 0xc8, call.reg64(a3));
+    call.write<uint64_t>(call.sp() + 0xd0, call.reg64(t0));
+    call.write<uint64_t>(call.sp() + 0xd8, call.reg64(t1));
+    if (call.callGuest(8, kStrcpy, kListIcon)) return;
+listIcon:
+    call.leave(a0, call.sp() + 0x164);
+    call.move(a1, s7);
+    if (call.callGuest(8, kStrcpy, kCopyIcon)) return;
+copyIcon:
+    call.leave(a0, call.sp() + 0x1a4);
+    call.move(a1, s7);
+    if (call.callGuest(8, kStrcpy, kDeleteIcon)) return;
+deleteIcon:
+    call.move(a1, s6);
+    call.move(a0, fp);
+    call.leave(a2, 0x3c4);
+    if (call.callGuest(8, kMcWrite, kIconSysWritten)) return;
+iconSysWritten:
+    call.leave(v1, call.read<uint32_t>(call.reg(fp)));
+    call.leave(v0, 0);
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        goto done;
+    call.move(a0, fp);
+    if (call.callGuest(8, kMcClose, kIconSysClosed)) return;
+iconSysClosed:
+    call.leave(v0, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x504));
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto failed;
+    call.move(a0, sp);
+    if (call.callGuest(8, kStrcpy, kSourceDirectory)) return;
+sourceDirectory:
+    call.move(a0, sp);
+    call.move(a1, s7);
+    call.leave(a2, 0x20);
+    if (call.callGuest(8, kStrncat, kSourceName)) return;
+sourceName:
+    call.leave(a1, 0x500000);
+    call.move(a0, sp);
+    call.leave(a1, call.reg(a1) - 0x46e0);
+    call.leave(a2, 2);
+    if (call.callGuest(8, kStrncat, kSourceVersion)) return;
+sourceVersion:
+    call.leave(a1, call.read<uint32_t>(sym::memCardIconSpace));
+    call.move(a0, sp);
+    if (call.callGuest(8, kFileReadf, kIconRead)) return;
+iconRead:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x508));
+    call.leave(a1, 0x4c0000);
+    call.leave(a1, call.reg(a1) + 0x4940);
+    // MemoryCard_m_directoryName;
+    call.move(s0, v0);
+    if (call.callGuest(8, kStrcpy, kIconDirectory)) return;
+iconDirectory:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x508));
+    call.leave(v0, 0x2f);
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x500));
+    call.leave(a0, call.reg(a1) + call.reg(a2));
+    call.write<uint8_t>(call.reg(a0), call.reg(v0));
+    call.move(a1, s7);
+    call.leave(a0, call.reg(a0) + 1);
+    if (call.callGuest(8, kStrcpy, kIconPath)) return;
+iconPath:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x508));
+    call.move(a0, fp);
+    call.leave(a2, 0x203);
+    call.leave(a3, 1);
+    if (call.callGuest(8, kMcOpen, kIconOpened)) return;
+iconOpened:
+    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 8));
+    call.leave(a1, call.read<uint32_t>(sym::memCardIconSpace));
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto failed;
+    call.move(a2, s0);
+    call.move(a0, fp);
+    if (call.callGuest(8, kMcWrite, kIconWritten)) return;
+iconWritten:
+    call.leave(v1, call.read<uint32_t>(call.reg(fp)));
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+        goto closeIcon;
+failed:
+    call.leave(v0, 0);
+    goto done;
+closeIcon:
+    call.move(a0, fp);
+    if (call.callGuest(8, kMcClose, kIconClosed)) return;
+iconClosed:
+    call.leave(v1, call.read<uint32_t>(call.reg(fp)));
+    call.leave(v0, 0xffffffff);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+done:
+    return finish();
+}
+TMB_RESUMES(0x1dd148, 0x1dd1b0u, 0x1dd298u, 0x1dd2acu, 0x1dd2c0u, 0x1dd2dcu, 0x1dd2f4u, 0x1dd318u, 0x1dd3e4u, 0x1dd3f0u, 0x1dd3fcu, 0x1dd40cu, 0x1dd420u, 0x1dd434u, 0x1dd444u, 0x1dd458u, 0x1dd464u, 0x1dd478u, 0x1dd498u, 0x1dd4acu, 0x1dd4c4u, 0x1dd4e0u);
+TMB_WAITS(0x1dd148);

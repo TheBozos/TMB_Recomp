@@ -4,6 +4,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -3346,3 +3347,3871 @@ TMB_ROUTINE(0x1e7f70, "particleElectricArcAddPair__FiP8_fvectorT1i", calls, none
 }
 TMB_RESUMES(0x1e7f70, 0x1e7fe8u, 0x1e7ff8u, 0x1e8150u, 0x1e81c4u, 0x1e81f0u, 0x1e8200u);
 TMB_WAITS(0x1e7f70);
+// void particleCreateFadingFlame(_fvector *pos, int life, _fvector *normal, float scale): makes two effects at pos
+// with particleCreateFx(pos, kind, matrix, scale, 0): kind 0x15 first, then kind 0x20 tied to it. With a normal the
+// first gets a matrix (on the stack at sp+0) from mathfMatrixFromNormal(matrix, normal), its rows 1 and 2 swapped with
+// row 1 scaled by -1 (mathfScaleVector, row 2 kept at sp+0x40 meanwhile); without one no matrix, and the particle's
+// flags +0x2d70 get 0x1400. Each particle (particleGetParticle(id)) gets its life +0x2d76 (halfword: life, the
+// second life + 60), the fade step +0x2db4 = 1 / (that life + its +0x2e2a / 2) and the scale +0x2de8; the first its
+// velocity +0x2d00 zeroed (mathfSetFVector), the second flags 0x140, +0x2d80 = itself + 0x2cf0, +0x2d74 the first's
+// +0x2d74 (halfword) and +0x2e78 = the first. An id of -1 (no effect) ends it.
+// s3 pos, s4 life, s2 normal, s0 the first particle, s1 -1, f21 scale, f22 1.0, f20 0.
+TMB_ROUTINE(0x1e8e88, "particleCreateFadingFlame__FP8_fvectoriT0f", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMathfScaleVector = 0x1daf60, kMathfMatrixFromNormal = 0x1dbef0, kMathfSetFVector = 0x1dc008, kParticleCreateFx = 0x1e6610, kParticleGetParticle = 0x1e7088, kMatrixMade = 0x1e8ed0, kRowScaled = 0x1e8ef4, kFlameWithMatrix = 0x1e8f14, kFlameWithoutMatrix = 0x1e8f34, kGotFlame = 0x1e8f48, kVelocityZeroed = 0x1e8fac, kSecondMade = 0x1e8fc8, kGotSecond = 0x1e8fd8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kMatrixMade:
+        goto matrixMade;
+    case kRowScaled:
+        goto rowScaled;
+    case kFlameWithMatrix:
+        goto flameWithMatrix;
+    case kFlameWithoutMatrix:
+        goto flameWithoutMatrix;
+    case kGotFlame:
+        goto gotFlame;
+    case kVelocityZeroed:
+        goto velocityZeroed;
+    case kSecondMade:
+        goto secondMade;
+    case kGotSecond:
+        goto gotSecond;
+    default:
+        return;
+    }
+    call.open64(0xd0, {{s4, 0x90}, {s3, 0x80}, {s2, 0x70}, {ra, 0xa0}, {s1, 0x60}, {s0, 0x50}});
+    call.move(s4, a1);
+    call.move(s3, a0);
+    call.write<uint32_t>(call.sp() + 0xb8, f[21]);
+    call.move(s2, a2);
+    f[21] = f[12];
+    call.write<uint32_t>(call.sp() + 0xc0, f[22]);
+    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    if (call.reg64(s2) == 0)
+        goto noNormal;
+    call.move(a1, s2);
+    call.move(a0, sp);
+    if (call.callGuest(8, kMathfMatrixFromNormal, kMatrixMade)) return;
+matrixMade:
+    call.leave(s0, call.sp() + 0x40);
+    call.leave(a0, call.sp() + 0x10);
+    tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, call.reg(s0), &call.ctx->r[v0]);
+    call.leave(s1, call.sp() + 0x20);
+    call.leave(at, 0xbf800000); // -1.0f
+    f[12] = call.reg(at);
+    call.move(a1, s1);
+    if (call.callGuest(8, kMathfScaleVector, kRowScaled)) return;
+rowScaled:
+    tmb::decomp::lifted::ld128(call, call.reg(s0), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[v0]);
+    f[13] = 0;
+    call.move(a0, s3);
+    call.leave(a1, 0x15);
+    f[12] = f[21];
+    call.move(a2, sp);
+    if (call.callGuest(8, kParticleCreateFx, kFlameWithMatrix)) return;
+flameWithMatrix:
+    call.leave(s1, 0xffffffff);
+    goto flameMade;
+noNormal:
+    f[13] = 0;
+    call.move(a0, s3);
+    call.leave(a1, 0x15);
+    f[12] = f[21];
+    call.leave(a2, 0);
+    if (call.callGuest(8, kParticleCreateFx, kFlameWithoutMatrix)) return;
+flameWithoutMatrix:
+    call.leave(s1, 0xffffffff);
+flameMade:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    if (call.reg64(v0) == call.reg64(s1))
+        goto done;
+    call.move(a0, v0);
+    if (call.callGuest(8, kParticleGetParticle, kGotFlame)) return;
+gotFlame:
+    call.move(s0, v0);
+    if (call.reg64(s2) != 0)
+        goto setUpFlame;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2d70));
+    call.leave64(v0, call.reg64(v0) | 0x1400ull);
+    call.write<uint32_t>(call.reg(s0) + 0x2d70, call.reg(v0));
+setUpFlame:
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x2e2a)));
+    call.leave(v1, call.reg(s4) << 16);
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 16));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[22] = call.reg(at);
+    call.leave(v0, call.reg(v0) << 16);
+    f[20] = 0;
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 17));
+    call.write<uint16_t>(call.reg(s0) + 0x2d76, call.reg(s4));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    f[14] = f[20];
+    f[0] = call.reg(v1);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(a0, call.reg(s0) + 0x2d00);
+    f[12] = f[20];
+    f[13] = f[20];
+    f[0] = bozo::fdiv(ctx, f[22], f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x2db4, f[0]);
+    if (call.callGuest(8, kMathfSetFVector, kVelocityZeroed)) return;
+velocityZeroed:
+    call.write<uint32_t>(call.reg(s0) + 0x2de8, f[21]);
+    call.move(a0, s3);
+    f[13] = f[20];
+    call.leave(a1, 0x20);
+    f[12] = f[21];
+    call.leave(a2, 0);
+    if (call.callGuest(8, kParticleCreateFx, kSecondMade)) return;
+secondMade:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    if (call.reg64(v0) == call.reg64(s1))
+        goto done;
+    call.move(a0, v0);
+    if (call.callGuest(8, kParticleGetParticle, kGotSecond)) return;
+gotSecond:
+    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0x2e2a)));
+    call.leave(a1, call.reg(s4) + 0x3c);
+    call.leave(a0, call.reg(a1) << 16);
+    call.write<uint16_t>(call.reg(v0) + 0x2d76, call.reg(a1));
+    call.leave(v1, call.reg(v1) << 16);
+    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0)) >> 16));
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 17));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2d70));
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    call.leave(a2, call.read<uint16_t>((call.reg(s0) + 0x2d74)));
+    f[0] = call.reg(a0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave64(a1, call.reg64(a1) | 0x140ull);
+    call.leave(v1, call.reg(v0) + 0x2cf0);
+    call.write<uint32_t>(call.reg(v0) + 0x2de8, f[21]);
+    call.write<uint32_t>(call.reg(v0) + 0x2d70, call.reg(a1));
+    f[0] = bozo::fdiv(ctx, f[22], f[0]);
+    call.write<uint32_t>(call.reg(v0) + 0x2d80, call.reg(v1));
+    call.write<uint16_t>(call.reg(v0) + 0x2d74, call.reg(a2));
+    call.write<uint32_t>(call.reg(v0) + 0x2e78, call.reg(s0));
+    call.write<uint32_t>(call.reg(v0) + 0x2db4, f[0]);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+done:
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x50));
+    f[22] = call.read<uint32_t>(call.sp() + 0xc0);
+    f[21] = call.read<uint32_t>(call.sp() + 0xb8);
+    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.leave(sp, call.sp() + 0xd0);
+    return;
+}
+TMB_RESUMES(0x1e8e88, 0x1e8ed0u, 0x1e8ef4u, 0x1e8f14u, 0x1e8f34u, 0x1e8f48u, 0x1e8facu, 0x1e8fc8u, 0x1e8fd8u);
+
+// void particleFlatArcs(_fvector *pos, _fvector *dir): takes a free effect slot and makes it a 10-point flat electric
+// arc around pos. The slot is the inactive list's top (fxInactiveTop, -1: nothing happens); fxList's 12-byte entries
+// (+0 in use, +4 previous, +8 next) unlink it and push it on the active list (fxActiveTop); the particle is
+// fx + slot * 0x2e80. It gets +0x2e40 = 6, +0x2e70 = 10, +0x2e48 = 12, +0x2e4c = 2, +0x2e58 = 0x48, +0x2e2a = 4
+// (halfword), +0x2d98 = 1.0, +0x2d8c = 0.2, +0x2e10 = +0x2e5c = 0, its matrix at sp+0x10 from
+// utilGenerateMatrixFromZvector(matrix, dir), its position +0x2c80 = pos and +0x2c8c = 20.0, and its point list
+// +0x2e60 (16-aligned after the particle + 0xc, 0x20 per point; 10 points): each point is pos (mathfCopyVector), +0xc
+// a random float in [1, 2) from the seed (seed = seed * 0x41c64e6d + 0x3039 by __muldi3, bits >> 9 with 1.0's bits),
+// +0x10 pos + the matrix turned (0x1da298) random flat vector (utilGenerateRandomNormalizedVector, x and y times 20,
+// z 0) and +0x1c another random float. Then electricArcPacketBuild(particle, 0, the 8 bytes at 0x4fb9d0) (copied
+// to sp+0x50 by an unaligned ldl/ldr/sdl/sdr pair: a plain 8-byte copy).
+// s3 pos, s1 the particle, s2 the point, s0 the point + 0x10, s4 the count down, s5 the matrix, s6 1.0's bits,
+// f20 20.0.
+TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kUtilGenerateRandomNormalizedVector = 0x1df890, kUtilGenerateMatrixFromZvector = 0x1df9d8, kElectricArcPacketBuild = 0x1e22f0, kMuldi3 = 0x217ae8, kMatrixMade = 0x1e7d3c, kPointCopied = 0x1e7d94, kFirstRandom = 0x1e7dac, kRandomVector = 0x1e7ddc, kVectorTurned = 0x1e7e08, kPointMoved = 0x1e7e18, kSecondRandom = 0x1e7e28, kBuilt = 0x1e7e64, kPoint = 0x1e7d88
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kMatrixMade:
+        goto matrixMade;
+    case kPoint:
+        goto point;
+    case kPointCopied:
+        goto pointCopied;
+    case kFirstRandom:
+        goto firstRandom;
+    case kRandomVector:
+        goto randomVector;
+    case kVectorTurned:
+        goto vectorTurned;
+    case kPointMoved:
+        goto pointMoved;
+    case kSecondRandom:
+        goto secondRandom;
+    case kBuilt:
+        goto built;
+    default:
+        return;
+    }
+    call.open64(0x100, {{s3, 0x90}, {ra, 0xe0}, {s7, 0xd0}, {s6, 0xc0}, {s5, 0xb0}, {s4, 0xa0}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}});
+    call.leave(v0, 0x500000);
+    call.move(t4, a1);
+    call.move(s3, a0);
+    call.leave(a3, 0xffffffff);
+    call.write<uint32_t>(call.sp() + 0xf0, f[20]);
+    call.leave(t2, call.read<uint32_t>(sym::fxInactiveTop));
+    call.leave(a2, call.reg(v0) - 0x4630);
+    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v1)));
+    call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(v1)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x57), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x50), call.reg64(v1));
+    call.leave(t3, 0xc);
+    if (call.reg64(t2) == call.reg64(a3))
+        goto built;
+    call.leave(v1, 0x740000);
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(t2), call.reg(t3)));
+    call.leave(a2, call.reg(v1) + 0x2f80);
+    // fxList;
+    call.leave(v0, call.reg(a2) + 8);
+    call.leave(t1, call.reg(a1) + call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(t1)));
+    call.write<uint32_t>(sym::fxInactiveTop, call.reg(v0));
+    if (call.reg64(v0) == call.reg64(a3))
+        goto noNextInactive;
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t3)));
+    call.leave(t0, call.reg(a2) + 4);
+    call.leave(v0, call.reg(v0) + call.reg(t0));
+    call.write<uint32_t>(call.reg(v0), call.reg(a3));
+    goto pushActive;
+noNextInactive:
+    call.leave(t0, call.reg(a2) + 4);
+pushActive:
+    call.leave(v0, call.read<uint32_t>(sym::fxActiveTop));
+    call.move(a0, v0);
+    if (call.reg64(v0) == call.reg64(a3))
+        goto noActive;
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t3)));
+    call.leave(v0, call.reg(v1) + call.reg(t0));
+    call.write<uint32_t>(call.reg(v0), call.reg(t2));
+noActive:
+    call.leave(v1, 0x2e80);
+    call.leave(v0, 0x680000);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t2), call.reg(v1)));
+    call.write<uint32_t>(call.reg(t1), call.reg(a0));
+    call.leave(v0, call.reg(v0) + 0x7f00);
+    // fx;
+    call.leave(a0, call.reg(a1) + call.reg(t0));
+    call.write<uint32_t>(call.reg(a0), call.reg(a3));
+    call.leave(a1, call.reg(a1) + call.reg(a2));
+    call.leave(a2, 0xa);
+    call.leave(t0, 2);
+    call.leave(s1, call.reg(v1) + call.reg(v0));
+    call.leave(t1, 0x48);
+    call.leave(v0, 1);
+    call.leave(v1, 6);
+    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    call.leave(s5, call.sp() + 0x10);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[1] = call.reg(at);
+    call.leave(a3, 4);
+    f[0] = call.read<uint32_t>(0x4fa710); // 0.2f
+    call.move(a1, t4);
+    call.write<uint32_t>(call.reg(s1) + 0x2e40, call.reg(v1));
+    call.move(a0, s5);
+    call.write<uint32_t>(call.reg(s1) + 0x2e70, call.reg(a2));
+    call.leave(s6, 0x3f800000);
+    call.write<uint32_t>(call.reg(s1) + 0x2e48, call.reg(t3));
+    call.leave(s4, 9);
+    call.write<uint32_t>(call.reg(s1) + 0x2e4c, call.reg(t0));
+    call.write<uint32_t>(call.reg(s1) + 0x2e58, call.reg(t1));
+    call.write<uint32_t>(sym::fxActiveTop, call.reg(t2));
+    call.write<uint16_t>(call.reg(s1) + 0x2e2a, call.reg(a3));
+    call.write<uint32_t>(call.reg(s1) + 0x2d98, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x2d8c, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x2e10, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x2e5c, 0);
+    if (call.callGuest(8, kUtilGenerateMatrixFromZvector, kMatrixMade)) return;
+matrixMade:
+    f[0] = call.read<uint32_t>(call.reg(s3));
+    call.leave(v0, 0xffff0000);
+    call.leave64(v0, call.reg64(v0) | 0xfff0ull);
+    call.leave(v1, call.reg(s1) + 0xc);
+    call.write<uint32_t>(call.reg(s1) + 0x2c80, f[0]);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.leave(at, 0x41a00000); // 20.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v1) + 0x10);
+    f[0] = call.read<uint32_t>(call.reg(s3) + 4);
+    call.leave(s7, call.sp() + 0x50);
+    call.write<uint32_t>(call.reg(s1) + 0x2e60, call.reg(v0));
+    f[20] = f[1];
+    call.write<uint32_t>(call.reg(s1) + 0x2c84, f[0]);
+    call.move(s2, v0);
+    call.leave(s0, call.reg(v1) + 0x20);
+    f[0] = call.read<uint32_t>(call.reg(s3) + 8);
+    call.write<uint32_t>(call.reg(s1) + 0x2c8c, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x2c88, f[0]);
+point:
+    call.move(a0, s2);
+    call.move(a1, s3);
+    if (call.callGuest(8, kMathfCopyVector, kPointCopied)) return;
+pointCopied:
+    call.leave(s2, call.reg(s2) + 0x20);
+    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave(a1, 0x41c60000);
+    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
+    call.leave(s4, call.reg(s4) - 0x1);
+    if (call.callGuest(8, kMuldi3, kFirstRandom)) return;
+firstRandom:
+    call.leave64(v0, call.reg64(v0) + 0x3039ull);
+    call.leave(at, 0x3f000000); // 0.5f
+    f[12] = call.reg(at);
+    call.leave64(v1, call.reg64(v0) >> 9);
+    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    call.leave64(v1, call.reg64(v1) | call.reg64(s6));
+    call.move(a0, sp);
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
+    f[0] = call.reg(v1);
+    call.write<uint32_t>(call.reg(s0) - 0x4, f[0]);
+    if (call.callGuest(8, kUtilGenerateRandomNormalizedVector, kRandomVector)) return;
+randomVector:
+    f[1] = call.read<uint32_t>(call.sp());
+    call.move(a2, s0);
+    f[0] = call.read<uint32_t>(call.sp() + 4);
+    call.move(a0, s5);
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    call.write<uint32_t>(call.sp() + 8, 0);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    call.move(a1, sp);
+    call.write<uint32_t>(call.sp(), f[1]);
+    call.write<uint32_t>(call.sp() + 4, f[0]);
+    if (call.callGuest(8, kMulTransVec, kVectorTurned)) return;
+vectorTurned:
+    call.move(a0, s0);
+    call.move(a1, s0);
+    call.move(a2, s3);
+    if (call.callGuest(8, kMathfAddVector, kPointMoved)) return;
+pointMoved:
+    call.leave(a1, 0x41c60000);
+    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
+    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    if (call.callGuest(8, kMuldi3, kSecondRandom)) return;
+secondRandom:
+    call.leave64(v0, call.reg64(v0) + 0x3039ull);
+    call.leave64(v1, call.reg64(v0) >> 9);
+    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    call.leave64(v1, call.reg64(v1) | call.reg64(s6));
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
+    f[0] = call.reg(v1);
+    call.write<uint32_t>(call.reg(s0) + 0xc, f[0]);
+    call.leave(s0, call.reg(s0) + 0x20);
+    if (static_cast<int64_t>(call.reg64(s4)) >= 0)
+    {
+        if (call.checkpoint(32, kPoint)) return;
+        goto point;
+    }
+    call.move(a0, s1);
+    call.move(a2, s7);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kElectricArcPacketBuild, kBuilt)) return;
+built:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x60));
+    f[20] = call.read<uint32_t>(call.sp() + 0xf0);
+    call.leave(sp, call.sp() + 0x100);
+    return;
+}
+TMB_RESUMES(0x1e7c00, 0x1e7d3cu, 0x1e7d88u, 0x1e7d94u, 0x1e7dacu, 0x1e7ddcu, 0x1e7e08u, 0x1e7e18u, 0x1e7e28u, 0x1e7e64u);
+
+// int particleScrapeSparks(_fvector *dir, _fvector *pos, _fvector *normal): a 0x1c effect of sparks scraped off at
+// pos. Returns -1 without a colour sequence map (colorSequenceMap 0), when dir goes against the normal (d = dir .
+// normal (mathfDotProduct) not above 0) or when the spark direction is short: v = normal * d - dir (sp+0x10,
+// mathfScaleVector into sp, mathfSubVector), w = v - (normal * d) / 2 (sp+0x20), mathfNormalize(w) under 0.1.
+// Else the slot from particleInitFx(0x1c, 1.0) (-1 returned as it is); the particle (fx + slot * 0x2e80) gets its
+// matrix +0x2d10 from utilGenerateMatrixFromZvector(+0x2d10, w), +0x2c90 = pos, +0x2cf0 = pos - v, +0x2d80 / +0x2d84
+// pointing at those two, with s = -d * |v| (sqrtf when fsqrt gives a NaN): +0x2d88 = s * 4 + 2, +0x2e2a = (int)(s * 3)
+// + 3, +0x2d90 = +0x2d78 = |w| / 8, +0x2d94 = +0x2d7c = |w|, +0x2d76 = 2, +0x2d74 = 0 (halfwords), +0x2d60 = NoOffset
+// (0x4c7280), +0x2d64 = Up (0x4c72f0), +0x2d70 |= 0x40; then its packet set up by its type +0x2e40 (table at 0x4f3170
+// for 1..9: line, sprite, texSprite, stripe, sprite, sprite, sprine, kite, none; others sprite). Returns the slot.
+// s1 dir, s5 pos, s0 normal (later +0x2cf0), s4 v, s3 the slot, s2 the particle, f20 d (later -d), f21 |w|.
+TMB_ROUTINE(0x1e6da8, "particleScrapeSparks__FP8_fvectorT0T0", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kUtilGenerateMatrixFromZvector = 0x1df9d8, kLinePacketInit = 0x1e09b8, kSpritePacketInit = 0x1e0d88, kTexSpritePacketInit = 0x1e12a8, kKitePacketInit = 0x1e19d8, kStripePacketInit = 0x1e1d98, kSprinePacketInit = 0x1e27b0, kParticleInitFx = 0x1e5ce8, kSqrtf = 0x2142d0, kDotted = 0x1e6df0, kScaled = 0x1e6e04, kAcross = 0x1e6e18, kNormalized = 0x1e6e6c, kSlotTaken = 0x1e6eb4, kMatrixMade = 0x1e6eec, kPosCopied = 0x1e6ef8, kStartSet = 0x1e6f08, kLength = 0x1e6f48, kLineReady = 0x1e7004, kTexSpriteReady = 0x1e7014, kSprineReady = 0x1e7024, kKiteReady = 0x1e7034, kSpriteReady = 0x1e7044, kStripeReady = 0x1e7054
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDotted:
+        goto dotted;
+    case kScaled:
+        goto scaled;
+    case kAcross:
+        goto across;
+    case kNormalized:
+        goto normalized;
+    case kSlotTaken:
+        goto slotTaken;
+    case kMatrixMade:
+        goto matrixMade;
+    case kPosCopied:
+        goto posCopied;
+    case kStartSet:
+        goto startSet;
+    case kLength:
+        goto length;
+    case kLineReady:
+        goto lineReady;
+    case kTexSpriteReady:
+        goto texSpriteReady;
+    case kSprineReady:
+        goto sprineReady;
+    case kKiteReady:
+        goto kiteReady;
+    case kSpriteReady:
+        goto spriteReady;
+    case kStripeReady:
+        goto stripeReady;
+    default:
+        return;
+    }
+    call.open64(0xc0, {{s5, 0x90}, {s1, 0x50}, {s0, 0x40}, {ra, 0xa0}, {s4, 0x80}, {s3, 0x70}, {s2, 0x60}});
+    call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap));
+    call.move(s5, a1);
+    call.move(s1, a0);
+    call.move(s0, a2);
+    call.write<uint32_t>(call.sp() + 0xb8, f[21]);
+    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    if (call.reg64(v0) == 0)
+        goto none;
+    call.move(a1, s0);
+    call.move(a0, s1);
+    if (call.callGuest(8, kMathfDotProduct, kDotted)) return;
+dotted:
+    f[20] = f[0];
+    call.move(a1, s0);
+    call.move(a0, sp);
+    f[12] = f[20];
+    if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
+scaled:
+    call.leave(s4, call.sp() + 0x10);
+    call.move(a2, s1);
+    call.move(a0, s4);
+    call.move(a1, sp);
+    if (call.callGuest(8, kMathfSubVector, kAcross)) return;
+across:
+    call.leave(at, 0x3f000000); // 0.5f
+    f[1] = call.reg(at);
+    call.leave(s0, call.sp() + 0x30);
+    f[5] = call.read<uint32_t>(call.sp());
+    call.move(a0, s0);
+    f[4] = call.read<uint32_t>(call.sp() + 4);
+    call.leave(a1, call.sp() + 0x20);
+    f[3] = call.read<uint32_t>(call.sp() + 8);
+    f[5] = bozo::fmul(ctx, f[5], f[1]);
+    f[4] = bozo::fmul(ctx, f[4], f[1]);
+    f[2] = call.read<uint32_t>(call.sp() + 0x10);
+    f[3] = bozo::fmul(ctx, f[3], f[1]);
+    f[0] = call.read<uint32_t>(call.sp() + 0x14);
+    f[1] = call.read<uint32_t>(call.sp() + 0x18);
+    f[2] = bozo::fsub(ctx, f[2], f[5]);
+    f[0] = bozo::fsub(ctx, f[0], f[4]);
+    f[1] = bozo::fsub(ctx, f[1], f[3]);
+    call.write<uint32_t>(call.sp() + 0x20, f[2]);
+    call.write<uint32_t>(call.sp() + 0x24, f[0]);
+    call.write<uint32_t>(call.sp() + 0x28, f[1]);
+    if (call.callGuest(8, kMathfNormalize, kNormalized)) return;
+normalized:
+    f[21] = f[0];
+    f[0] = call.read<uint32_t>(0x4fa700); // 0.1f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+    call.leave(v0, 0xffffffff);
+    if (bozo::fcond(ctx))
+        goto done;
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    if (!bozo::fcond(ctx))
+        goto make;
+none:
+    call.leave(v0, 0xffffffff);
+    goto done;
+make:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[12] = call.reg(at);
+    call.leave(a0, 0x1c);
+    if (call.callGuest(8, kParticleInitFx, kSlotTaken)) return;
+slotTaken:
+    call.move(s3, v0);
+    call.leave(v0, 0xffffffff);
+    call.leave(v1, 0x2e80);
+    if (call.reg64(s3) == call.reg64(v0))
+        goto done;
+    call.leave(v0, 0x680000);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(v1)));
+    call.leave(v0, call.reg(v0) + 0x7f00);
+    // fx;
+    call.move(a1, s0);
+    f[20] = f[20] ^ 0x80000000;
+    call.leave(s2, call.reg(v1) + call.reg(v0));
+    call.leave(s1, call.reg(s2) + 0x2d10);
+    call.leave(s0, call.reg(s2) + 0x2cf0);
+    call.move(a0, s1);
+    if (call.callGuest(8, kUtilGenerateMatrixFromZvector, kMatrixMade)) return;
+matrixMade:
+    call.leave(a0, call.reg(s2) + 0x2c90);
+    call.move(a1, s5);
+    if (call.callGuest(8, kMathfCopyVector, kPosCopied)) return;
+posCopied:
+    call.move(a1, s5);
+    call.move(a2, s4);
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfSubVector, kStartSet)) return;
+startSet:
+    f[1] = call.read<uint32_t>(call.sp() + 0x10);
+    f[2] = call.read<uint32_t>(call.sp() + 0x14);
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    f[0] = call.read<uint32_t>(call.sp() + 0x18);
+    f[2] = bozo::fmul(ctx, f[2], f[2]);
+    call.write<uint32_t>(call.reg(s2) + 0x2d80, call.reg(s0));
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    f[12] = bozo::fadd(ctx, f[1], f[0]);
+    f[0] = bozo::fsqrt(ctx, f[12]);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
+    call.write<uint32_t>(call.reg(s2) + 0x2d84, call.reg(s1));
+    if (bozo::fcond(ctx))
+        goto length;
+     if (call.callGuest(8, kSqrtf, kLength)) return;
+length:
+    f[1] = bozo::fmul(ctx, f[20], f[0]);
+    call.leave(at, 0x40800000); // 4.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x40400000); // 3.0f
+    f[0] = call.reg(at);
+    call.leave(a2, 0x4c0000);
+    call.leave(at, 0x3e000000); // 0.125f
+    f[2] = call.reg(at);
+    call.leave(a1, 0x4c0000);
+    f[0] = bozo::fmul(ctx, f[1], f[0]);
+    call.leave(at, 0x40000000); // 2.0f
+    f[4] = call.reg(at);
+    f[1] = bozo::fmul(ctx, f[1], f[3]);
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x2e40));
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x2d70));
+    f[2] = bozo::fmul(ctx, f[21], f[2]);
+    f[3] = bozo::ps2f::toInt(f[0]);
+    call.leave(v0, f[3]);
+    call.leave(t0, call.reg(v1) - 0x1);
+    f[1] = bozo::fadd(ctx, f[1], f[4]);
+    call.leave(a2, call.reg(a2) + 0x7280);
+    // NoOffset;
+    call.leave(a1, call.reg(a1) + 0x72f0);
+    // Up;
+    call.leave64(a0, call.reg64(a0) | 0x40ull);
+    call.leave(v0, call.reg(v0) + 3);
+    call.leave(v1, 2);
+    call.write<uint32_t>(call.reg(s2) + 0x2d90, f[2]);
+    call.leave(a3, call.reg64(t0) < 0x9ull);
+    call.write<uint32_t>(call.reg(s2) + 0x2d94, f[21]);
+    call.write<uint16_t>(call.reg(s2) + 0x2d76, call.reg(v1));
+    call.write<uint32_t>(call.reg(s2) + 0x2d88, f[1]);
+    call.write<uint16_t>(call.reg(s2) + 0x2e2a, call.reg(v0));
+    call.write<uint32_t>(call.reg(s2) + 0x2d60, call.reg(a2));
+    call.write<uint32_t>(call.reg(s2) + 0x2d64, call.reg(a1));
+    call.write<uint32_t>(call.reg(s2) + 0x2d70, call.reg(a0));
+    call.write<uint32_t>(call.reg(s2) + 0x2d78, f[2]);
+    call.write<uint32_t>(call.reg(s2) + 0x2d7c, f[21]);
+    call.write<uint16_t>(call.reg(s2) + 0x2d74, 0);
+    if (call.reg64(a3) == 0)
+        goto spritePacket;
+    call.leave(v0, 0x4f0000);
+    call.leave(v1, call.reg(t0) << 2);
+    call.leave(v0, call.reg(v0) + 0x3170);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x1e6ffc: goto linePacket; case 0x1e703c: goto spritePacket; case 0x1e700c: goto texSpritePacket; case 0x1e704c: goto stripePacket; case 0x1e701c: goto sprinePacket; case 0x1e702c: goto kitePacket; case 0x1e7054: goto stripeReady; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+linePacket:
+    call.move(a0, s2);
+    if (call.callGuest(8, kLinePacketInit, kLineReady)) return;
+lineReady:
+    call.move(v0, s3);
+    goto done;
+texSpritePacket:
+    call.move(a0, s2);
+    if (call.callGuest(8, kTexSpritePacketInit, kTexSpriteReady)) return;
+texSpriteReady:
+    call.move(v0, s3);
+    goto done;
+sprinePacket:
+    call.move(a0, s2);
+    if (call.callGuest(8, kSprinePacketInit, kSprineReady)) return;
+sprineReady:
+    call.move(v0, s3);
+    goto done;
+kitePacket:
+    call.move(a0, s2);
+    if (call.callGuest(8, kKitePacketInit, kKiteReady)) return;
+kiteReady:
+    call.move(v0, s3);
+    goto done;
+spritePacket:
+    call.move(a0, s2);
+    if (call.callGuest(8, kSpritePacketInit, kSpriteReady)) return;
+spriteReady:
+    call.move(v0, s3);
+    goto done;
+stripePacket:
+    call.move(a0, s2);
+    if (call.callGuest(8, kStripePacketInit, kStripeReady)) return;
+stripeReady:
+    call.move(v0, s3);
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x40));
+    f[21] = call.read<uint32_t>(call.sp() + 0xb8);
+    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.leave(sp, call.sp() + 0xc0);
+    return;
+}
+TMB_RESUMES(0x1e6da8, 0x1e6df0u, 0x1e6e04u, 0x1e6e18u, 0x1e6e6cu, 0x1e6eb4u, 0x1e6eecu, 0x1e6ef8u, 0x1e6f08u, 0x1e6f48u, 0x1e7004u, 0x1e7014u, 0x1e7024u, 0x1e7034u, 0x1e7044u, 0x1e7054u);
+
+// void particleEmitFromBurningMan(_ParticleType *type, int count, int steps, float t, float dt, _fvector *drift,
+// _fvector *min, _fvector *max): sets up the type's last count particles (index from +0x2e70 - count up to
+// +0x2e70) on the burning man's skeleton. Per particle a random bone j (seed = seed * 0x41c64e6d + 0x3039 by
+// __muldi3, (seed >> 9) & 15; 5, 11 and 14 or more become 12) and a random r in [0, 1) (the seed's bits >> 9 under 1.0's
+// exponent, less 1): the point r along bone j..j+1 of the old skeleton (burningManSkelOld, 0x6878a0, 16 bytes a
+// joint) at sp+0 and of the new one (burningManSkelNew, 0x6877b0) at sp+0x10. Its velocity (+0x2e64 list, 16 bytes
+// apiece) = (new - old) / steps - drift, its position (+0x2e60 list) = old + (new - old) * t with +0xc = the type's
+// +0x2d98, then t += dt; its halfword at +0x2940 + 2i = 0 and its byte at +0x2b40 + i = (seed >> 16) & 3. Last min and
+// max = the new skeleton's joint 12 (+0xc0) -/+ 6.0.
+// s4 type, s3 the index, s2 its position, s5 its velocity, s0 its byte, s1 the bone, s6 drift, fp type + 0x2940,
+// s7 type + 0x2b40, f20 t, f22 dt, f21 steps (float), f13 1 / steps; min and max kept at sp+0x20 / sp+0x24.
+TMB_ROUTINE(0x1e3960, "particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvectorT5T5", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMuldi3 = 0x217ae8, kBoneRandom = 0x1e3a00, kAlongRandom = 0x1e3a4c, kByteRandom = 0x1e3c08, kParticle = 0x1e39f0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kParticle:
+        goto particle;
+    case kBoneRandom:
+        goto boneRandom;
+    case kAlongRandom:
+        goto alongRandom;
+    case kByteRandom:
+        goto byteRandom;
+    default:
+        return;
+    }
+    call.open64(0xf0, {{s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s1, 0x40}, {s0, 0x30}});
+    call.move(t2, a2);
+    call.move(s6, a3);
+    call.move(s4, a0);
+    call.write<uint32_t>(call.sp() + 0xe0, f[22]);
+    call.write<uint32_t>(call.sp() + 0xd0, f[20]);
+    f[22] = f[13];
+    f[20] = f[12];
+    call.write<uint32_t>(call.sp() + 0xd8, f[21]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x2e70));
+    call.leave(a2, call.read<uint32_t>(call.reg(s4) + 0x2e60));
+    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 0x2e64));
+    call.leave(s3, call.reg(v0) - call.reg(a1));
+    call.leave(a0, call.reg(s3) << 4);
+    call.write<uint32_t>(call.sp() + 0x20, call.reg(t0));
+    call.leave(s5, call.reg(v1) + call.reg(a0));
+    call.write<uint32_t>(call.sp() + 0x24, call.reg(t1));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s2, call.reg(a2) + call.reg(a0));
+    if (call.reg64(v0) == 0)
+        goto bounds;
+    f[21] = call.reg(t2);
+    f[21] = bozo::ps2f::fromInt(f[21]);
+    call.leave(fp, call.reg(s4) + 0x2940);
+    call.leave(s7, call.reg(s4) + 0x2b40);
+particle:
+    call.leave(a1, 0x41c60000);
+    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
+    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    if (call.callGuest(8, kMuldi3, kBoneRandom)) return;
+boneRandom:
+    call.leave64(t1, call.reg64(v0) + 0x3039ull);
+    call.leave(v1, 5);
+    call.move(a0, t1);
+    call.leave64(v0, call.reg64(a0) >> 9);
+    call.leave64(v0, call.reg64(v0) & 0xfull);
+    call.leave64(s1, call.reg64(v0) << 32);
+    call.leave64(s1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(s1)) >> 32));
+    call.write<uint64_t>(sym::seed, call.reg64(a0));
+    if (call.reg64(s1) == call.reg64(v1))
+        goto bone12;
+    call.leave(v0, 0xb);
+    {
+        const bool c = call.reg64(s1) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 14);
+        if (c)
+            goto bone12;
+    }
+    if (call.reg64(v0) != 0)
+        goto boneChosen;
+bone12:
+    call.leave(s1, 0xc);
+boneChosen:
+    call.leave(a1, 0x41c60000);
+    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
+    call.leave(s0, call.reg(s7) + call.reg(s3));
+    if (call.callGuest(8, kMuldi3, kAlongRandom)) return;
+alongRandom:
+    call.leave64(t1, call.reg64(v0) + 0x3039ull);
+    call.leave(a1, call.reg(s1) + 1);
+    call.leave(v0, 0x680000);
+    call.leave64(v1, call.reg64(t1) >> 9);
+    call.leave(a0, call.reg(v0) + 0x78a0);
+    // burningManSkelOld;
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(v0, 0x680000);
+    call.leave(a2, call.reg(s1) << 4);
+    call.leave(a3, call.reg(v0) + 0x77b0);
+    // burningManSkelNew;
+    call.leave(at, 0x3f800000); // 1.0f
+    f[13] = call.reg(at);
+    call.leave(v0, 0x7f0000);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(t0, call.reg(a1) + call.reg(a3));
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.leave(a3, call.reg(a2) + call.reg(a3));
+    call.leave(v0, 0x3f800000);
+    f[1] = call.read<uint32_t>(call.reg(a3));
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    f[3] = call.read<uint32_t>(call.reg(t0));
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
+    call.leave(a1, call.reg(a1) + call.reg(a0));
+    call.leave(a2, call.reg(a2) + call.reg(a0));
+    f[0] = call.reg(v1);
+    f[9] = call.read<uint32_t>(call.reg(a2));
+    f[3] = bozo::fsub(ctx, f[3], f[1]);
+    f[2] = call.read<uint32_t>(call.reg(a1));
+    f[0] = bozo::fsub(ctx, f[0], f[13]);
+    f[11] = call.read<uint32_t>(call.reg(a2) + 8);
+    f[13] = bozo::fdiv(ctx, f[13], f[21]);
+    f[2] = bozo::fsub(ctx, f[2], f[9]);
+    f[12] = call.read<uint32_t>(call.reg(a3) + 8);
+    f[3] = bozo::fmul(ctx, f[0], f[3]);
+    f[6] = call.read<uint32_t>(call.reg(a1) + 8);
+    f[8] = call.read<uint32_t>(call.reg(a2) + 4);
+    call.leave(v0, call.reg(s3) << 1);
+    f[2] = bozo::fmul(ctx, f[0], f[2]);
+    f[4] = call.read<uint32_t>(call.reg(a1) + 4);
+    f[7] = call.read<uint32_t>(call.reg(t0) + 8);
+    f[1] = bozo::fadd(ctx, f[1], f[3]);
+    f[10] = call.read<uint32_t>(call.reg(a3) + 4);
+    f[6] = bozo::fsub(ctx, f[6], f[11]);
+    f[5] = call.read<uint32_t>(call.reg(t0) + 4);
+    f[9] = bozo::fadd(ctx, f[9], f[2]);
+    f[2] = call.read<uint32_t>(call.reg(s6));
+    f[4] = bozo::fsub(ctx, f[4], f[8]);
+    f[7] = bozo::fsub(ctx, f[7], f[12]);
+    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    f[5] = bozo::fsub(ctx, f[5], f[10]);
+    call.write<uint32_t>(call.sp(), f[9]);
+    f[1] = bozo::fsub(ctx, f[1], f[9]);
+    call.write<uint64_t>(sym::seed, call.reg64(t1));
+    f[4] = bozo::fmul(ctx, f[0], f[4]);
+    call.leave(v0, call.reg(fp) + call.reg(v0));
+    f[7] = bozo::fmul(ctx, f[0], f[7]);
+    call.move(a0, t1);
+    f[6] = bozo::fmul(ctx, f[0], f[6]);
+    call.leave(a1, 0x41c60000);
+    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
+    f[0] = bozo::fmul(ctx, f[0], f[5]);
+    call.leave(s3, call.reg(s3) + 1);
+    f[1] = bozo::fmul(ctx, f[1], f[13]);
+    f[8] = bozo::fadd(ctx, f[8], f[4]);
+    f[10] = bozo::fadd(ctx, f[10], f[0]);
+    f[11] = bozo::fadd(ctx, f[11], f[6]);
+    f[12] = bozo::fadd(ctx, f[12], f[7]);
+    call.write<uint32_t>(call.sp() + 4, f[8]);
+    f[1] = bozo::fsub(ctx, f[1], f[2]);
+    call.write<uint32_t>(call.sp() + 0x14, f[10]);
+    call.write<uint32_t>(call.sp() + 8, f[11]);
+    call.write<uint32_t>(call.sp() + 0x18, f[12]);
+    call.write<uint32_t>(call.reg(s5), f[1]);
+    f[1] = call.read<uint32_t>(call.sp() + 4);
+    f[0] = call.read<uint32_t>(call.sp() + 0x14);
+    f[2] = call.read<uint32_t>(call.reg(s6) + 4);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[13]);
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    call.write<uint32_t>(call.reg(s5) + 4, f[0]);
+    f[0] = call.read<uint32_t>(call.sp() + 8);
+    f[1] = call.read<uint32_t>(call.sp() + 0x18);
+    f[2] = call.read<uint32_t>(call.reg(s6) + 8);
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    f[1] = bozo::fmul(ctx, f[1], f[13]);
+    f[1] = bozo::fsub(ctx, f[1], f[2]);
+    call.write<uint32_t>(call.reg(s5) + 8, f[1]);
+    call.leave(s5, call.reg(s5) + 0x10);
+    f[1] = call.read<uint32_t>(call.sp());
+    f[0] = call.read<uint32_t>(call.sp() + 0x10);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s2), f[1]);
+    f[2] = call.read<uint32_t>(call.sp() + 4);
+    f[0] = call.read<uint32_t>(call.sp() + 0x14);
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[2] = bozo::fadd(ctx, f[2], f[0]);
+    call.write<uint32_t>(call.reg(s2) + 4, f[2]);
+    f[1] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = call.read<uint32_t>(call.sp() + 0x18);
+    call.write<uint16_t>(call.reg(v0), 0);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[20] = bozo::fadd(ctx, f[20], f[22]);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s2) + 8, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s4) + 0x2d98);
+    call.write<uint32_t>(call.reg(s2) + 0xc, f[0]);
+    if (call.callGuest(8, kMuldi3, kByteRandom)) return;
+byteRandom:
+    call.leave64(v0, call.reg64(v0) + 0x3039ull);
+    call.leave64(v1, call.reg64(v0) >> 16);
+    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    call.leave64(v1, call.reg64(v1) & 0x3ull);
+    call.leave64(v1, call.reg64(v1) & 0xffull);
+    call.write<uint8_t>(call.reg(s0), call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x2e70));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s2, call.reg(s2) + 0x10);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kParticle)) return;
+        goto particle;
+    }
+bounds:
+    call.leave(v1, 0x680000);
+    call.leave(at, 0x40c00000); // 6.0f
+    f[2] = call.reg(at);
+    call.leave(v0, call.reg(v1) + 0x77b0);
+    // burningManSkelNew;
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc0);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x20));
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x90));
+    call.write<uint32_t>(call.reg(v1), f[0]);
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x80));
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0xc4);
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));
+    f[1] = bozo::fsub(ctx, f[1], f[2]);
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x40));
+    call.write<uint32_t>(call.reg(v1) + 4, f[1]);
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc8);
+    f[22] = call.read<uint32_t>(call.sp() + 0xe0);
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    f[21] = call.read<uint32_t>(call.sp() + 0xd8);
+    f[20] = call.read<uint32_t>(call.sp() + 0xd0);
+    call.write<uint32_t>(call.reg(v1) + 8, f[0]);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x24));
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0xc0);
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    call.write<uint32_t>(call.reg(v1), f[1]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0xc4);
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    call.write<uint32_t>(call.reg(v1) + 4, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0xc8);
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    call.write<uint32_t>(call.reg(v1) + 8, f[1]);
+    call.leave(sp, call.sp() + 0xf0);
+    return;
+}
+TMB_RESUMES(0x1e3960, 0x1e39f0u, 0x1e3a00u, 0x1e3a4cu, 0x1e3c08u);
+
+// int particleElectricArc(_fvector *from, _fvector *to, uint colour0, uint colour1, float radius, float size,
+// float spread, float f15, int count, uint seed, uint life): takes a free effect slot (fxInactiveTop, -1 returned
+// when none; unlinked from fxList's 12-byte entries and pushed on fxActiveTop as in particleFlatArcs) and makes it an
+// electric arc (+0x2e40 = 6) of count point pairs: +0x2e48 = 12, +0x2e4c = 2, +0x2e58 = 0x48, +0x2e2a = life
+// (halfword), +0x2d98 = size, +0x2d8c = f15, +0x2e70 = count, +0x2e10 = +0x2e5c = 0. dir = to - from
+// (mathfSubVector into sp), len = mathfNormalize(dir), the matrix sp+0x20 from utilGenerateMatrixFromZvector(dir).
+// When (double)spread < 0.067 (__fptodp, __dpcmp with the double at 0x4f3198) the position +0x2c80 is the middle of
+// from and to with +0x2c8c = len / 2, else from with +0x2c8c = len. The point list +0x2e60 (16-aligned after the
+// particle + 0xc): per pair a direction in a cone from the seed's own generator (seed = seed * 0x41c64e6d + 0x3039,
+// bits >> 9 under an exponent): z = 1 + spread * ([2, 4) - 4), r = sqrt(1 - z * z) (sqrtf on a NaN), angle = ([1, 2)
+// - 1.5) * 2pi (0x4fa704), (sinf * r, cosf * r, z, 1) at sp+0x10 turned by the matrix (0x1da298) into sp; the first
+// point is from + that * radius (radius above 0, else from), the second from + that * len; both get +0xc = a random
+// [1, 2). Then electricArcPacketBuild(particle, 0, &colours (sp+0x60)). Returns the slot.
+// s6 from, s3 the particle, s1 the point, s7 the pair, s4 the seed, s0 / s5 / s2 the generator's constants,
+// fp the [1, 2) random's bits, f24 len, f25 radius, f26 spread, f21 r, f22 z, f20 the angle (then +0xc), f23 1.0;
+// sp+0x70 count, sp+0x74 the slot, sp+0x78 the matrix, sp+0x7c the cone vector, sp+0x80 the colours.
+TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMulTransVec = 0x1da298, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kUtilGenerateMatrixFromZvector = 0x1df9d8, kElectricArcPacketBuild = 0x1e22f0, kCosf = 0x2138b0, kSinf = 0x213aa0, kSqrtf = 0x2142d0, kDpcmp = 0x218540, kFptodp = 0x219b38, kDirection = 0x1e7618, kLength = 0x1e7624, kMatrixMade = 0x1e763c, kSpreadDouble = 0x1e7644, kSpreadCompared = 0x1e7654, kRadiusSqrtf = 0x1e777c, kSine = 0x1e77b8, kCosine = 0x1e77c8, kTurned = 0x1e77e8, kInnerScaled = 0x1e780c, kInnerPlaced = 0x1e781c, kInnerSet = 0x1e7830, kOuterScaled = 0x1e7850, kOuterPlaced = 0x1e7860, kBuilt = 0x1e7894, kPair = 0x1e7700
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDirection:
+        goto direction;
+    case kLength:
+        goto length;
+    case kMatrixMade:
+        goto matrixMade;
+    case kSpreadDouble:
+        goto spreadDouble;
+    case kSpreadCompared:
+        goto spreadCompared;
+    case kPair:
+        goto pair;
+    case kRadiusSqrtf:
+        goto radiusSqrtf;
+    case kSine:
+        goto sine;
+    case kCosine:
+        goto cosine;
+    case kTurned:
+        goto turned;
+    case kInnerScaled:
+        goto innerScaled;
+    case kInnerPlaced:
+        goto innerPlaced;
+    case kInnerSet:
+        goto innerSet;
+    case kOuterScaled:
+        goto outerScaled;
+    case kOuterPlaced:
+        goto outerPlaced;
+    case kBuilt:
+        goto built;
+    default:
+        return;
+    }
+    call.open64(0x170, {{s6, 0xf0}, {s4, 0xd0}, {s0, 0x90}, {ra, 0x120}, {fp, 0x110}, {s7, 0x100}, {s5, 0xe0}, {s3, 0xc0}, {s2, 0xb0}, {s1, 0xa0}});
+    call.leave(v0, call.read<uint32_t>(sym::fxInactiveTop));
+    call.move(t6, a3);
+    call.move(s6, a0);
+    call.move(t5, a2);
+    call.write<uint32_t>(call.sp() + 0x160, f[26]);
+    call.move(s0, a1);
+    call.write<uint32_t>(call.sp() + 0x158, f[25]);
+    f[26] = f[14];
+    f[25] = f[12];
+    call.move(s4, t1);
+    call.leave(a3, 0xffffffff);
+    call.write<uint32_t>(call.sp() + 0x150, f[24]);
+    call.write<uint32_t>(call.sp() + 0x148, f[23]);
+    call.write<uint32_t>(call.sp() + 0x140, f[22]);
+    call.write<uint32_t>(call.sp() + 0x138, f[21]);
+    call.write<uint32_t>(call.sp() + 0x130, f[20]);
+    call.write<uint32_t>(call.sp() + 0x74, call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0x70, call.reg(t0));
+    if (call.reg64(v0) == call.reg64(a3))
+        goto noSlot;
+    call.leave(t4, 0xc);
+    call.leave(v1, 0x740000);
+    call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t4)));
+    call.leave(t0, call.reg(v1) + 0x2f80);
+    // fxList;
+    call.leave(v0, call.reg(t0) + 8);
+    call.leave(t3, call.reg(a2) + call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(t3)));
+    call.write<uint32_t>(sym::fxInactiveTop, call.reg(v0));
+    if (call.reg64(v0) == call.reg64(a3))
+        goto noNextInactive;
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t4)));
+    call.leave(t1, call.reg(t0) + 4);
+    call.leave(v0, call.reg(v0) + call.reg(t1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a3));
+    goto pushActive;
+noNextInactive:
+    call.leave(t1, call.reg(t0) + 4);
+pushActive:
+    call.leave(v0, call.read<uint32_t>(sym::fxActiveTop));
+    call.move(a1, v0);
+    if (call.reg64(v0) == call.reg64(a3))
+        goto noActive;
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t4)));
+    call.leave(v0, call.reg(v1) + call.reg(t1));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x74));
+    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+noActive:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x74));
+    call.leave(a0, 0x2e80);
+    call.write<uint32_t>(call.reg(t3), call.reg(a1));
+    call.leave(v1, 0x680000);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
+    call.leave(v1, call.reg(v1) + 0x7f00);
+    // fx;
+    call.leave(v0, call.reg(a2) + call.reg(t1));
+    call.leave(a1, 6);
+    call.write<uint32_t>(call.reg(v0), call.reg(a3));
+    call.leave(a2, call.reg(a2) + call.reg(t0));
+    call.leave(v0, 1);
+    call.leave(a3, 0x48);
+    call.write<uint32_t>(call.reg(a2), call.reg(v0));
+    call.leave(s3, call.reg(a0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(s3) + 0x2e40, call.reg(a1));
+    call.leave(v1, 2);
+    call.write<uint32_t>(call.reg(s3) + 0x2e48, call.reg(t4));
+    call.move(a0, sp);
+    call.write<uint32_t>(call.reg(s3) + 0x2e58, call.reg(a3));
+    call.move(a1, s0);
+    call.write<uint16_t>(call.reg(s3) + 0x2e2a, call.reg(t2));
+    call.move(a2, s6);
+    call.write<uint32_t>(call.reg(s3) + 0x2d98, f[13]);
+    call.write<uint32_t>(call.reg(s3) + 0x2d8c, f[15]);
+    call.write<uint32_t>(call.reg(s3) + 0x2e4c, call.reg(v1));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x74));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x70));
+    call.write<uint32_t>(call.sp() + 0x60, call.reg(t5));
+    call.write<uint32_t>(call.sp() + 0x64, call.reg(t6));
+    call.write<uint32_t>(sym::fxActiveTop, call.reg(v1));
+    call.write<uint32_t>(call.reg(s3) + 0x2e70, call.reg(v0));
+    call.write<uint32_t>(call.reg(s3) + 0x2e10, 0);
+    call.write<uint32_t>(call.reg(s3) + 0x2e5c, 0);
+    if (call.callGuest(8, kMathfSubVector, kDirection)) return;
+direction:
+    call.move(a0, sp);
+    call.move(a1, sp);
+    if (call.callGuest(8, kMathfNormalize, kLength)) return;
+length:
+    call.leave(v1, call.sp() + 0x20);
+    f[24] = f[0];
+    call.write<uint32_t>(call.sp() + 0x78, call.reg(v1));
+    call.move(a0, v1);
+    call.move(a1, sp);
+    if (call.callGuest(8, kUtilGenerateMatrixFromZvector, kMatrixMade)) return;
+matrixMade:
+    f[12] = f[26];
+    if (call.callGuest(8, kFptodp, kSpreadDouble)) return;
+spreadDouble:
+    call.leave(at, 0x4f0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x3198));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpcmp, kSpreadCompared)) return;
+spreadCompared:
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        f[0] = call.read<uint32_t>(call.reg(s6));
+        goto atFrom;
+    }
+    f[0] = call.read<uint32_t>(call.reg(s0));
+    f[1] = call.read<uint32_t>(call.reg(s6));
+    call.leave(at, 0x3f000000); // 0.5f
+    f[2] = call.reg(at);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    f[3] = bozo::fmul(ctx, f[24], f[2]);
+    f[1] = bozo::fmul(ctx, f[1], f[2]);
+    call.write<uint32_t>(call.reg(s3) + 0x2c80, f[1]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[0] = call.read<uint32_t>(call.reg(s6) + 4);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    call.write<uint32_t>(call.reg(s3) + 0x2c84, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[0] = call.read<uint32_t>(call.reg(s6) + 8);
+    call.write<uint32_t>(call.reg(s3) + 0x2c8c, f[3]);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    goto positioned;
+noSlot:
+    call.leave(v0, 0xffffffff);
+    goto done;
+atFrom:
+    call.write<uint32_t>(call.reg(s3) + 0x2c80, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s6) + 4);
+    call.write<uint32_t>(call.reg(s3) + 0x2c84, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s6) + 8);
+    call.write<uint32_t>(call.reg(s3) + 0x2c8c, f[24]);
+positioned:
+    call.write<uint32_t>(call.reg(s3) + 0x2c88, f[0]);
+    call.leave(v1, 0xffff0000);
+    call.leave(v0, call.reg(s3) + 0xc);
+    call.leave64(v1, call.reg64(v1) | 0xfff0ull);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave(v0, call.reg(v0) + 0x10);
+    call.move(s1, v0);
+    call.write<uint32_t>(call.reg(s3) + 0x2e60, call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x70));
+    call.leave(s7, 0);
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        goto noPairs;
+    call.leave(v1, call.sp() + 0x10);
+    call.leave(v0, call.sp() + 0x60);
+    call.write<uint32_t>(call.sp() + 0x7c, call.reg(v1));
+    call.write<uint32_t>(call.sp() + 0x80, call.reg(v0));
+pair:
+    call.leave(s0, 0x41c60000);
+    call.leave(s5, 0x3f800000);
+    call.leave64(s0, call.reg64(s0) | 0x4e6dull);
+    call.leave(a0, 0x40000000);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(s0)));
+    call.leave(at, 0x40800000); // 4.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[23] = call.reg(at);
+    call.leave(s2, 0x7f0000);
+    call.leave(s4, call.reg(v0) + 0x3039);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(s0)));
+    call.leave(v0, call.reg(s4) >> 9);
+    call.leave64(fp, call.reg64(v0) | call.reg64(s5));
+    call.leave(s4, call.reg(v1) + 0x3039);
+    call.leave(v0, call.reg(s4) >> 9);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    f[0] = call.reg(v0);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[26]);
+    f[22] = bozo::fadd(ctx, f[0], f[23]);
+    f[1] = bozo::fmul(ctx, f[22], f[22]);
+    f[12] = bozo::fsub(ctx, f[23], f[1]);
+    f[21] = bozo::fsqrt(ctx, f[12]);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[21], f[21]));
+    call.leave64(s2, call.reg64(s2) | 0xffffull);
+    if (bozo::fcond(ctx))
+        goto radiusDone;
+     if (call.callGuest(8, kSqrtf, kRadiusSqrtf)) return;
+radiusSqrtf:
+    f[21] = f[0];
+radiusDone:
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(s0)));
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4fa704); // 6.28319f
+    call.leave(s4, call.reg(v1) + 0x3039);
+    call.leave(v0, call.reg(s4) >> 9);
+    call.leave64(v0, call.reg64(v0) & call.reg64(s2));
+    call.leave64(v0, call.reg64(v0) | call.reg64(s5));
+    f[20] = call.reg(v0);
+    f[20] = bozo::fsub(ctx, f[20], f[0]);
+    f[20] = bozo::fmul(ctx, f[20], f[1]);
+    f[12] = f[20];
+    if (call.callGuest(8, kSinf, kSine)) return;
+sine:
+    f[0] = bozo::fmul(ctx, f[0], f[21]);
+    f[12] = f[20];
+    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    if (call.callGuest(8, kCosf, kCosine)) return;
+cosine:
+    f[0] = bozo::fmul(ctx, f[0], f[21]);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x78));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x7c));
+    call.move(a2, sp);
+    call.write<uint32_t>(call.sp() + 0x18, f[22]);
+    call.write<uint32_t>(call.sp() + 0x1c, f[23]);
+    call.write<uint32_t>(call.sp() + 0x14, f[0]);
+    if (call.callGuest(8, kMulTransVec, kTurned)) return;
+turned:
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[25]));
+    call.move(a1, sp);
+    if (!bozo::fcond(ctx))
+        goto noRadius;
+    call.move(a0, s1);
+    f[12] = f[25];
+    if (call.callGuest(8, kMathfScaleVector, kInnerScaled)) return;
+innerScaled:
+    call.move(a0, s1);
+    call.move(a1, s1);
+    call.move(a2, s6);
+    if (call.callGuest(8, kMathfAddVector, kInnerPlaced)) return;
+innerPlaced:
+     goto innerSet;
+noRadius:
+    call.move(a0, s1);
+    call.move(a1, s6);
+    if (call.callGuest(8, kMathfCopyVector, kInnerSet)) return;
+innerSet:
+    f[20] = call.reg(fp);
+    call.move(a1, sp);
+    f[12] = f[24];
+    call.leave(s7, call.reg(s7) + 1);
+    call.write<uint32_t>(call.reg(s1) + 0xc, f[20]);
+    call.leave(s1, call.reg(s1) + 0x10);
+    call.move(a0, s1);
+    if (call.callGuest(8, kMathfScaleVector, kOuterScaled)) return;
+outerScaled:
+    call.move(a0, s1);
+    call.move(a1, s1);
+    call.move(a2, s6);
+    if (call.callGuest(8, kMathfAddVector, kOuterPlaced)) return;
+outerPlaced:
+    call.write<uint32_t>(call.reg(s1) + 0xc, f[20]);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x70));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s7)) < static_cast<int64_t>(call.reg64(v1)));
+    call.leave(s1, call.reg(s1) + 0x10);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kPair)) return;
+        goto pair;
+    }
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x80));
+    goto build;
+noPairs:
+    call.leave(v0, call.sp() + 0x60);
+    call.write<uint32_t>(call.sp() + 0x80, call.reg(v0));
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x80));
+build:
+    call.move(a0, s3);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kElectricArcPacketBuild, kBuilt)) return;
+built:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x74));
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x120));
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x110));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x100));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x90));
+    f[26] = call.read<uint32_t>(call.sp() + 0x160);
+    f[25] = call.read<uint32_t>(call.sp() + 0x158);
+    f[24] = call.read<uint32_t>(call.sp() + 0x150);
+    f[23] = call.read<uint32_t>(call.sp() + 0x148);
+    f[22] = call.read<uint32_t>(call.sp() + 0x140);
+    f[21] = call.read<uint32_t>(call.sp() + 0x138);
+    f[20] = call.read<uint32_t>(call.sp() + 0x130);
+    call.leave(sp, call.sp() + 0x170);
+    return;
+}
+TMB_RESUMES(0x1e74c0, 0x1e7618u, 0x1e7624u, 0x1e763cu, 0x1e7644u, 0x1e7654u, 0x1e7700u, 0x1e777cu, 0x1e77b8u, 0x1e77c8u, 0x1e77e8u, 0x1e780cu, 0x1e781cu, 0x1e7830u, 0x1e7850u, 0x1e7860u, 0x1e7894u);
+
+// int particleCreateModeledFx(_fvector *pos, HierParticleEmitter *e): makes the emitter's effect at pos and copies
+// the emitter's settings into it. slot = particleInitFx(e+0x4, e+0x8 or 1.0 when that is 0) (-1 returned as it is);
+// e is added to EmitterNodeList while numEmitNodes < 128. The particle (fx + slot * 0x2e80) gets: +0x2d76 = e+0x30
+// (halfword); +0x2d8c = e+0x38 when above 0; with e+0x3c set +0x2e2a = it (halfword), +0x2e38 = ((+0x2e4c - 1) << 12)
+// / it and +0x2e34 = 0x1000 when +0x2e44 is 31, 0x800 above, else ((+0x2e44 under 0xfe ? +0x2e44 + 1 : 1) << 12) / it
+// (each divide by 0 is a break 7); +0x2dc4 = e+0x40 * -0.00889 (in doubles: __fptodp, __dpmul with 0x4f3168,
+// __dptofp) when not 0; +0x2dcc = e+0x44 when above 0; with e+0x48 set +0x2dec = it and +0x2e08 = 1 / it (0 when not
+// above 0); +0x2e20 = e+0x4c when above 0; +0x2e24 = e+0x50 when not 0; +0x2e28 = e+0x54 and +0x2d74 = e+0x34
+// (halfwords) when set; with a life (+0x2d76 above 0) flags +0x2d70 |= 4 and the fade step +0x2db4 = 1 / (life +
+// +0x2e2a / 2), else flag 4 cleared and +0x2db4 = 1.0; with e+0xc above 0 +0x2d78 = e+0xc * 0.0244 / 2 and +0x2d7c =
+// e+0xc * 0.0244; +0x2da0 = e+0x20 / 2 when above 0; +0x2d88 = e+0x2c / 60 when above 0 and the type +0x2e40 is not
+// 7. With bit 0x100000000 of e+0x58 (a doubleword) +0x2d60 = e+0xa0, +0x2d64 = e+0x60, the start +0x2cf0 = e+0x10
+// and flag 0x40; else +0x2cf0 = pos and flag 0x20; +0x2d80 = +0x2cf0. The matrix +0x2d10 (pointed at by +0x2d84) from
+// utilGenerateMatrixFromZvector of (sinf(e+0x24) * cosf(e+0x28), cosf(e+0x24) * cosf(e+0x28), sinf(e+0x28)) (sp+0);
+// then particlePostInitFx(pos, particle, e+0x8 or 1.0) and flag 0x100 cleared. Returns the slot.
+// s5 pos, s2 e, s4 the slot, s1 the particle, s3 particle + 0x2cf0, s0 particle + 0x2d10, f20 0 (later cos(e+0x28)).
+TMB_ROUTINE(0x1e6980, "particleCreateModeledFx__FP8_fvectorP19HierParticleEmitter", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMathfCopyVector = 0x1daf88, kUtilGenerateMatrixFromZvector = 0x1df9d8, kParticleInitFx = 0x1e5ce8, kParticlePostInitFx = 0x1e64a0, kCosf = 0x2138b0, kSinf = 0x213aa0, kDpmul = 0x218018, kDptofp = 0x2187e8, kFptodp = 0x219b38, kSlotTaken = 0x1e69d4, kSpinDouble = 0x1e6adc, kSpinScaled = 0x1e6aec, kSpinFloat = 0x1e6af4, kStartFromEmitter = 0x1e6cc4, kStartAtPos = 0x1e6ce0, kSinE28 = 0x1e6cfc, kCosE28 = 0x1e6d08, kSinE24 = 0x1e6d14, kCosE24 = 0x1e6d24, kMatrixMade = 0x1e6d38, kPostInit = 0x1e6d68
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSlotTaken:
+        goto slotTaken;
+    case kSpinDouble:
+        goto spinDouble;
+    case kSpinScaled:
+        goto spinScaled;
+    case kSpinFloat:
+        goto spinFloat;
+    case kStartFromEmitter:
+        goto startFromEmitter;
+    case kStartAtPos:
+        goto startAtPos;
+    case kSinE28:
+        goto sinE28;
+    case kCosE28:
+        goto cosE28;
+    case kSinE24:
+        goto sinE24;
+    case kCosE24:
+        goto cosE24;
+    case kMatrixMade:
+        goto matrixMade;
+    case kPostInit:
+        goto postInit;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s5, 0x60}, {s2, 0x30}, {ra, 0x70}, {s4, 0x50}, {s3, 0x40}, {s1, 0x20}, {s0, 0x10}});
+    call.leave(at, 0x3f800000); // 1.0f
+    f[12] = call.reg(at);
+    call.write<uint32_t>(call.sp() + 0x80, f[20]);
+    call.move(s2, a1);
+    f[20] = 0;
+    f[0] = call.read<uint32_t>(call.reg(s2) + 8);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
+    call.move(s5, a0);
+    if (bozo::fcond(ctx))
+        goto initFx;
+    f[12] = f[0];
+initFx:
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    if (call.callGuest(8, kParticleInitFx, kSlotTaken)) return;
+slotTaken:
+    call.move(s4, v0);
+    call.leave(v0, 0xffffffff);
+    call.leave(a0, call.read<uint32_t>(sym::numEmitNodes));
+    if (call.reg64(s4) == call.reg64(v0))
+        goto done;
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 128);
+    call.leave(v1, call.reg(a0) << 2);
+    if (call.reg64(v0) == 0)
+        goto listFull;
+    call.leave(v0, 0x740000);
+    call.leave(v0, call.reg(v0) + 0x3280);
+    // EmitterNodeList;
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(sym::numEmitNodes, call.reg(a0));
+    call.write<uint32_t>(call.reg(v1), call.reg(s2));
+listFull:
+    call.leave(v1, 0x2e80);
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x38);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(v1)));
+    call.leave(v0, 0x680000);
+    call.leave(v0, call.reg(v0) + 0x7f00);
+    // fx;
+    call.leave(a0, call.read<uint16_t>((call.reg(s2) + 0x30)));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    call.leave(s1, call.reg(v1) + call.reg(v0));
+    call.write<uint16_t>(call.reg(s1) + 0x2d76, call.reg(a0));
+    if (!bozo::fcond(ctx))
+        goto lifeSet;
+    call.write<uint32_t>(call.reg(s1) + 0x2d8c, f[0]);
+lifeSet:
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x3c));
+    call.leave(a1, 0xfe);
+    if (call.reg64(v0) == 0)
+        goto spin;
+    call.leave(a0, call.read<uint16_t>((call.reg(s2) + 0x3c)));
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x2e4c));
+    call.leave(t0, 1);
+    call.leave(v0, call.reg(a0) << 16);
+    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x2e44));
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 16));
+    call.leave(v1, call.reg(v1) << 12);
+    call.write<uint16_t>(call.reg(s1) + 0x2e2a, call.reg(a0));
+    bozo::divu(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2));
+    call.leave(a1, call.reg64(a1) < call.reg64(a3));
+    if (call.reg64(a2) == 0)
+    {
+        ctx->pc = 0x1e6a70;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto stepDivided;
+    }
+stepDivided:
+    call.leave(v0, call.reg(a3) + 1);
+    if (call.reg64(a1) == 0)
+        call.leave64(t0, call.reg64(v0));
+    call.leave(a0, 0x1f);
+    call.leave64(v1, ctx->lo);
+    call.write<uint32_t>(call.reg(s1) + 0x2e38, call.reg(v1));
+    if (call.reg64(a3) != call.reg64(a0))
+        goto rateBelow31;
+    call.leave(v0, 0x1000);
+    goto setRate;
+rateBelow31:
+    call.leave(v0, call.reg64(a3) < 0x1full);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x800);
+        if (c)
+            goto setRate;
+    }
+    call.leave(v0, call.reg(t0) << 12);
+    if (call.reg64(a2) == 0)
+    {
+        ctx->pc = 0x1e6aa8;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto rateDivide;
+    }
+rateDivide:
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2));
+    call.leave64(v0, ctx->lo);
+setRate:
+    call.write<uint32_t>(call.reg(s1) + 0x2e34, call.reg(v0));
+spin:
+    f[12] = call.read<uint32_t>(call.reg(s2) + 0x40);
+    f[20] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[20]));
+    if (bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(call.reg(s2) + 0x44);
+        goto readE44;
+    }
+     if (call.callGuest(8, kFptodp, kSpinDouble)) return;
+spinDouble:
+    call.leave(at, 0x4f0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x3168));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpmul, kSpinScaled)) return;
+spinScaled:
+    call.move(a0, v0);
+    if (call.callGuest(8, kDptofp, kSpinFloat)) return;
+spinFloat:
+    call.write<uint32_t>(call.reg(s1) + 0x2dc4, f[0]);
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x44);
+readE44:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s1) + 0x2dcc, f[0]);
+        goto readE48;
+    }
+readE48:
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x48));
+    if (call.reg64(v0) == 0)
+    {
+        f[0] = call.read<uint32_t>(call.reg(s2) + 0x4c);
+        goto checkE4c;
+    }
+    call.write<uint32_t>(call.reg(s1) + 0x2dec, call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        goto noE48Rate;
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    f[0] = bozo::fdiv(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x2e08, f[0]);
+    goto readE4c;
+noE48Rate:
+    call.write<uint32_t>(call.reg(s1) + 0x2e08, f[20]);
+readE4c:
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x4c);
+checkE4c:
+    f[1] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s1) + 0x2e20, f[0]);
+        goto checkE50;
+    }
+checkE50:
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x50);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s1) + 0x2e24, f[0]);
+        goto checkE54;
+    }
+checkE54:
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x54));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x34));
+        goto checkE34;
+    }
+    call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0x54)));
+    call.write<uint16_t>(call.reg(s1) + 0x2e28, call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x34));
+checkE34:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x2d76))));
+        goto checkLife;
+    }
+    call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0x34)));
+    call.write<uint16_t>(call.reg(s1) + 0x2d74, call.reg(v0));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x2d76))));
+checkLife:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x2d70));
+    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+        goto noLife;
+    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0x2e2a)));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) << 16);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 17));
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave64(v1, call.reg64(v1) | 0x4ull);
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x2d70, call.reg(v1));
+    f[1] = bozo::fdiv(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x2db4, f[1]);
+    goto sizes;
+noLife:
+    call.leave(v0, 0xffff0000);
+    call.leave64(v0, call.reg64(v0) | 0xfffbull);
+    call.write<uint32_t>(call.reg(s1) + 0x2db4, f[1]);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.write<uint32_t>(call.reg(s1) + 0x2d70, call.reg(v1));
+sizes:
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0xc);
+    f[3] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        f[1] = call.read<uint32_t>(call.reg(s2) + 0x20);
+        goto checkE20;
+    }
+    f[2] = call.read<uint32_t>(0x4fa6f8); // 0.0244444f
+    call.leave(at, 0x3f000000); // 0.5f
+    f[1] = call.reg(at);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x2d78, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0xc);
+    f[1] = bozo::fmul(ctx, f[1], f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x2d7c, f[1]);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x20);
+checkE20:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
+    if (!bozo::fcond(ctx))
+    {
+        f[1] = call.read<uint32_t>(call.reg(s2) + 0x2c);
+        goto checkE2c;
+    }
+    call.leave(at, 0x3f000000); // 0.5f
+    f[0] = call.reg(at);
+    f[0] = bozo::fmul(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x2da0, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x2c);
+checkE2c:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
+    call.leave(v0, 7);
+    if (!bozo::fcond(ctx))
+        goto readE58;
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x2e40));
+    if (call.reg64(v1) == call.reg64(v0))
+    {
+        call.leave64(v0, call.read<uint64_t>(call.reg(s2) + 0x58));
+        goto checkE58;
+    }
+    f[0] = call.read<uint32_t>(0x4fa6fc); // 0.0166667f
+    f[0] = bozo::fmul(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x2d88, f[0]);
+readE58:
+    call.leave64(v0, call.read<uint64_t>(call.reg(s2) + 0x58));
+checkE58:
+    call.leave64(v1, 0 | 0x8000ull);
+    call.leave64(v1, call.reg64(v1) << 17);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(s2) + 0xa0);
+        if (c)
+            goto fromPos;
+    }
+    call.leave(v1, call.reg(s2) + 0x60);
+    call.leave(s3, call.reg(s1) + 0x2cf0);
+    call.write<uint32_t>(call.reg(s1) + 0x2d60, call.reg(v0));
+    call.write<uint32_t>(call.reg(s1) + 0x2d64, call.reg(v1));
+    call.move(a0, s3);
+    call.leave(a1, call.reg(s2) + 0x10);
+    if (call.callGuest(8, kMathfCopyVector, kStartFromEmitter)) return;
+startFromEmitter:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2d70));
+    call.leave64(v0, call.reg64(v0) | 0x40ull);
+    goto orient;
+fromPos:
+    call.leave(s3, call.reg(s1) + 0x2cf0);
+    call.move(a1, s5);
+    call.move(a0, s3);
+    if (call.callGuest(8, kMathfCopyVector, kStartAtPos)) return;
+startAtPos:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2d70));
+    call.leave64(v0, call.reg64(v0) | 0x20ull);
+orient:
+    call.write<uint32_t>(call.reg(s1) + 0x2d70, call.reg(v0));
+    f[12] = call.read<uint32_t>(call.reg(s2) + 0x28);
+    call.leave(s0, call.reg(s1) + 0x2d10);
+    call.write<uint32_t>(call.reg(s1) + 0x2d80, call.reg(s3));
+    if (call.callGuest(8, kSinf, kSinE28)) return;
+sinE28:
+    f[12] = call.read<uint32_t>(call.reg(s2) + 0x28);
+    call.write<uint32_t>(call.sp() + 8, f[0]);
+    if (call.callGuest(8, kCosf, kCosE28)) return;
+cosE28:
+    f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
+    f[20] = f[0];
+    if (call.callGuest(8, kSinf, kSinE24)) return;
+sinE24:
+    f[0] = bozo::fmul(ctx, f[20], f[0]);
+    f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
+    call.write<uint32_t>(call.sp(), f[0]);
+    if (call.callGuest(8, kCosf, kCosE24)) return;
+cosE24:
+    f[20] = bozo::fmul(ctx, f[20], f[0]);
+    call.move(a0, s0);
+    call.move(a1, sp);
+    call.write<uint32_t>(call.sp() + 4, f[20]);
+    if (call.callGuest(8, kUtilGenerateMatrixFromZvector, kMatrixMade)) return;
+matrixMade:
+    f[1] = call.read<uint32_t>(call.reg(s2) + 8);
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[12] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x2d84, call.reg(s0));
+    if (bozo::fcond(ctx))
+        goto callPostInit;
+    f[12] = f[1];
+callPostInit:
+    call.move(a0, s5);
+    call.move(a1, s1);
+    if (call.callGuest(8, kParticlePostInitFx, kPostInit)) return;
+postInit:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2d70));
+    call.leave(v1, 0xffff0000);
+    call.leave64(v1, call.reg64(v1) | 0xfeffull);
+    call.move(v0, s4);
+    call.leave64(a0, call.reg64(a0) & call.reg64(v1));
+    call.write<uint32_t>(call.reg(s1) + 0x2d70, call.reg(a0));
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave(sp, call.sp() + 0x90);
+    return;
+}
+TMB_RESUMES(0x1e6980, 0x1e69d4u, 0x1e6adcu, 0x1e6aecu, 0x1e6af4u, 0x1e6cc4u, 0x1e6ce0u, 0x1e6cfcu, 0x1e6d08u, 0x1e6d14u, 0x1e6d24u, 0x1e6d38u, 0x1e6d68u);
+
+// void emitterMove(_ParticleType *p): moves the type's emitter (e = p + 0x2c90; nothing while its halfword +0xe4 is
+// 2 or more) by the fields of the last frame (n, timerGetFieldsLastFrame). Kind e+0x12c 0x15: utilScaleFlame(p,
+// sqrt(1 - p+0x2db0) * p+0x2de8) (sqrtf when fsqrt gives a NaN). Kind 0x20, with s the same value: e+0xe8 and e+0xf8 =
+// EmitterInfo +0x808 / +0x818 times s * 0.7 + 0.3, +0x2de0 = p + 0x2dd0, +0x2dd0 / +0x2dd4 = smokeWind x / y, +0x2dd8
+// = FieldInfo+0xa18 * (s * 0.9 + 0.1), the start +0x2cf0 = the parent's (+0x2e78) +0x2d80 (mathfCopyVector), e+0x68
+// -= 2. With a parent: once its life +0x2d76 is not above 0, e+0xe6 = 0 and e+0xe0 gets 4 and loses 0x100; that's
+// all. Without one, n times: with flag 0x800 (e+0xe0) the velocity e+0x70 is damped by max(1 / (1 + |v|^2 / 100),
+// 0.875) (|v|^2 kept at e+0x7c); with 0x400 its z gets -0.00889 (in doubles: 0x4f3130); the velocities are summed at
+// sp+0. With 0x400 the position e+0x60 += the sum. With 0x1000 / 0x2000 the ground under it: sp+0x10 = e+0x60 -
+// FireOffset with z + 5, h = hdHatTest(sp+0x10, &normal (sp+0x20), 0) - 5; at or under ground (h <= 0): 0x2000 alone
+// with |v|^2 under 0.001 loses 0x2000; both set: e+0xe0 = 0 and e+0xe6 = 0; 0x2000 (bounce): a sum going down
+// (z under -1e-5) is reflected, sum = normal * (normal . sum) * -0.5 + (sum - that) * 0.75 (mathfDotProduct,
+// mathfScaleVector, mathfSubVector, mathfAddVector) and e+0x68 -= h * 1.5, else e+0xe0 = 0 and e+0x68 -= h; 0x1000
+// alone (stick): velocity zeroed, flags lose 0x1400, e+0x68 -= h.
+// s0 p (later the step count, then sp+0x10 / sp+0x40), s2 e, s3 n (later the normal), s1 e+0x70 (later sp+0x30),
+// f20 5.0 (later h).
+TMB_ROUTINE(0x1e4cb8, "emitterMove__FP13_ParticleType", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kHdHatTest = 0x1cec90, kMathfDotProduct = 0x1da710, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kUtilScaleFlame = 0x1e4be0, kTimerGetFieldsLastFrame = 0x1f6a50, kSqrtf = 0x2142d0, kDpadd = 0x217f58, kDptofp = 0x2187e8, kFptodp = 0x219b38, kFields = 0x1e4cf4, kFlameSqrtf = 0x1e4d34, kFlameScaled = 0x1e4d44, kSmokeSqrtf = 0x1e4d80, kSmokeStart = 0x1e4e08, kFallDouble = 0x1e4ef8, kFallAdded = 0x1e4f08, kFallFloat = 0x1e4f10, kVelocityAdded = 0x1e4f28, kVelocityCopied = 0x1e4f38, kProbe = 0x1e4fac, kGround = 0x1e4fcc, kAlongNormal = 0x1e5080, kNormalPart = 0x1e5094, kTangentPart = 0x1e50a8, kNormalBounced = 0x1e50bc, kTangentDamped = 0x1e50d0, kBounced = 0x1e50e0, kField = 0x1e4e68
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFields:
+        goto fields;
+    case kFlameSqrtf:
+        goto flameSqrtf;
+    case kFlameScaled:
+        goto flameScaled;
+    case kSmokeSqrtf:
+        goto smokeSqrtf;
+    case kSmokeStart:
+        goto smokeStart;
+    case kField:
+        goto field;
+    case kFallDouble:
+        goto fallDouble;
+    case kFallAdded:
+        goto fallAdded;
+    case kFallFloat:
+        goto fallFloat;
+    case kVelocityAdded:
+        goto velocityAdded;
+    case kVelocityCopied:
+        goto velocityCopied;
+    case kProbe:
+        goto probe;
+    case kGround:
+        goto ground;
+    case kAlongNormal:
+        goto alongNormal;
+    case kNormalPart:
+        goto normalPart;
+    case kTangentPart:
+        goto tangentPart;
+    case kNormalBounced:
+        goto normalBounced;
+    case kTangentDamped:
+        goto tangentDamped;
+    case kBounced:
+        goto bounced;
+    default:
+        return;
+    }
+    call.open64(0xb0, {{s0, 0x50}, {s2, 0x70}, {ra, 0x90}, {s3, 0x80}, {s1, 0x60}});
+    call.move(s0, a0);
+    call.leave(s2, call.reg(s0) + 0x2c90);
+    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s2) + 0xe4))));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    if (call.reg64(v0) == 0)
+        goto done;
+     if (call.callGuest(8, kTimerGetFieldsLastFrame, kFields)) return;
+fields:
+    call.move(s3, v0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(v0, 0x15);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 0x20);
+        if (c)
+            goto notFlame;
+    }
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x2db0);
+    f[12] = bozo::fsub(ctx, f[0], f[1]);
+    f[0] = bozo::fsqrt(ctx, f[12]);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        f[12] = call.read<uint32_t>(call.reg(s0) + 0x2de8);
+        goto scaleFlame;
+    }
+     if (call.callGuest(8, kSqrtf, kFlameSqrtf)) return;
+flameSqrtf:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x2de8);
+scaleFlame:
+    call.move(a0, s0);
+    f[12] = bozo::fmul(ctx, f[0], f[12]);
+    if (call.callGuest(8, kUtilScaleFlame, kFlameScaled)) return;
+flameScaled:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2e78));
+    goto checkParent;
+notFlame:
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2e78));
+        goto checkParent;
+    }
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x2db0);
+    f[12] = bozo::fsub(ctx, f[0], f[1]);
+    f[0] = bozo::fsqrt(ctx, f[12]);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        f[3] = call.read<uint32_t>(call.reg(s0) + 0x2de8);
+        goto smoke;
+    }
+     if (call.callGuest(8, kSqrtf, kSmokeSqrtf)) return;
+smokeSqrtf:
+    f[3] = call.read<uint32_t>(call.reg(s0) + 0x2de8);
+smoke:
+    call.leave(v1, 0x4c0000);
+    f[1] = call.read<uint32_t>(0x4fa6cc); // 0.7f
+    call.leave(v1, call.reg(v1) + 0x73b0);
+    // EmitterInfo;
+    f[3] = bozo::fmul(ctx, f[0], f[3]);
+    f[5] = call.read<uint32_t>(0x4fa6d0); // 0.3f
+    f[2] = call.read<uint32_t>(call.reg(v1) + 0x808);
+    call.leave(a3, 0x4c0000);
+    f[0] = call.read<uint32_t>(0x4fa6d4); // 0.9f
+    call.leave(t1, call.reg(a3) + 0x56f0);
+    // smokeWind;
+    f[1] = bozo::fmul(ctx, f[3], f[1]);
+    f[4] = call.read<uint32_t>(0x4fa6d8); // 0.1f
+    f[3] = bozo::fmul(ctx, f[3], f[0]);
+    call.leave(t0, 0x4c0000);
+    call.leave(v0, call.reg(s0) + 0x2dd0);
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2e78));
+    f[1] = bozo::fadd(ctx, f[1], f[5]);
+    call.write<uint32_t>(call.reg(s0) + 0x2de0, call.reg(v0));
+    f[3] = bozo::fadd(ctx, f[3], f[4]);
+    call.leave(a0, call.reg(s0) + 0x2cf0);
+    call.leave(a1, call.read<uint32_t>(call.reg(a2) + 0x2d80));
+    f[2] = bozo::fmul(ctx, f[2], f[1]);
+    call.write<uint32_t>(call.reg(s2) + 0xe8, f[2]);
+    f[0] = call.read<uint32_t>(call.reg(v1) + 0x818);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(s2) + 0xf8, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(a3) + 0x56f0);
+    // smokeWind;
+    call.write<uint32_t>(call.reg(s0) + 0x2dd0, f[1]);
+    f[2] = call.read<uint32_t>(call.reg(t1) + 4);
+    call.write<uint32_t>(call.reg(s0) + 0x2dd4, f[2]);
+    f[0] = call.read<uint32_t>(call.reg(t0) + 0x6158);
+    // FieldInfo+0xa18;
+    f[0] = bozo::fmul(ctx, f[0], f[3]);
+    call.write<uint32_t>(call.reg(s0) + 0x2dd8, f[0]);
+    if (call.callGuest(8, kMathfCopyVector, kSmokeStart)) return;
+smokeStart:
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    call.leave(at, 0x40000000); // 2.0f
+    f[1] = call.reg(at);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(s2) + 0x68, f[0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2e78));
+checkParent:
+    if (call.reg64(v0) == 0)
+        goto noParent;
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 0x2d76))));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    if (static_cast<int64_t>(call.reg64(v0)) > 0)
+        goto done;
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xe0));
+    call.leave(v1, 0xffff0000);
+    call.leave64(v1, call.reg64(v1) | 0xfeffull);
+    call.write<uint16_t>(call.reg(s2) + 0xe6, 0);
+    call.leave64(v0, call.reg64(v0) | 0x4ull);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.write<uint32_t>(call.reg(s2) + 0xe0, call.reg(v0));
+    goto done;
+noParent:
+    call.leave(s0, 0);
+    if (static_cast<int64_t>(call.reg64(s3)) <= 0)
+        goto moved;
+    call.leave(s1, call.reg(s2) + 0x70);
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xe0));
+field:
+    call.move(v1, a0);
+    call.leave64(v0, call.reg64(v1) & 0x800ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave64(v0, call.reg64(v1) & 0x400ull);
+        if (c)
+            goto checkFall;
+    }
+    f[6] = call.read<uint32_t>(call.reg(s2) + 0x70);
+    f[7] = call.read<uint32_t>(call.reg(s2) + 0x74);
+    f[0] = bozo::fmul(ctx, f[6], f[6]);
+    f[5] = call.read<uint32_t>(call.reg(s2) + 0x78);
+    f[4] = bozo::fmul(ctx, f[7], f[7]);
+    f[1] = call.read<uint32_t>(0x4fa6dc); // 0.01f
+    f[2] = bozo::fmul(ctx, f[5], f[5]);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x3f600000); // 0.875f
+    f[8] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[0], f[4]);
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    f[1] = bozo::fmul(ctx, f[0], f[1]);
+    f[1] = bozo::fadd(ctx, f[1], f[3]);
+    f[2] = bozo::fdiv(ctx, f[3], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[8]));
+    call.write<uint32_t>(call.reg(s2) + 0x7c, f[0]);
+    if (!bozo::fcond(ctx))
+        goto damp;
+    f[2] = f[8];
+damp:
+    f[0] = bozo::fmul(ctx, f[5], f[2]);
+    f[1] = bozo::fmul(ctx, f[6], f[2]);
+    f[2] = bozo::fmul(ctx, f[7], f[2]);
+    call.write<uint32_t>(call.reg(s2) + 0x78, f[0]);
+    call.write<uint32_t>(call.reg(s2) + 0x70, f[1]);
+    call.write<uint32_t>(call.reg(s2) + 0x74, f[2]);
+    call.leave64(v0, call.reg64(v1) & 0x400ull);
+checkFall:
+    if (call.reg64(v0) == 0)
+        goto sum;
+    f[12] = call.read<uint32_t>(call.reg(s2) + 0x78);
+    if (call.callGuest(8, kFptodp, kFallDouble)) return;
+fallDouble:
+    call.leave(at, 0x4f0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x3130));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpadd, kFallAdded)) return;
+fallAdded:
+    call.move(a0, v0);
+    if (call.callGuest(8, kDptofp, kFallFloat)) return;
+fallFloat:
+    call.write<uint32_t>(call.reg(s2) + 0x78, f[0]);
+sum:
+    call.move(a0, sp);
+    if (call.reg64(s0) == 0)
+        goto firstVelocity;
+    call.move(a1, sp);
+    call.move(a2, s1);
+    if (call.callGuest(8, kMathfAddVector, kVelocityAdded)) return;
+velocityAdded:
+    call.leave(s0, call.reg(s0) + 1);
+    goto nextField;
+firstVelocity:
+    call.move(a1, s1);
+    if (call.callGuest(8, kMathfCopyVector, kVelocityCopied)) return;
+velocityCopied:
+    call.leave(s0, call.reg(s0) + 1);
+nextField:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s3)));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xe0));
+        if (call.checkpoint(32, kField)) return;
+        goto field;
+    }
+moved:
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xe0));
+    call.leave64(v0, call.reg64(a0) & 0x400ull);
+    f[3] = call.read<uint32_t>(call.sp());
+    if (call.reg64(v0) == 0)
+        goto checkGround;
+    f[4] = call.read<uint32_t>(call.sp() + 4);
+    f[5] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x60);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x64);
+    f[2] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    f[0] = bozo::fadd(ctx, f[0], f[3]);
+    f[1] = bozo::fadd(ctx, f[1], f[4]);
+    f[2] = bozo::fadd(ctx, f[2], f[5]);
+    call.write<uint32_t>(call.reg(s2) + 0x60, f[0]);
+    call.write<uint32_t>(call.reg(s2) + 0x64, f[1]);
+    call.write<uint32_t>(call.reg(s2) + 0x68, f[2]);
+checkGround:
+    call.leave64(v0, call.reg64(a0) & 0x3000ull);
+    call.leave(s0, call.sp() + 0x10);
+    if (call.reg64(v0) == 0)
+        goto restore;
+    call.leave(a2, 0x4c0000);
+    call.leave(a2, call.reg(a2) + 0x72b0);
+    // FireOffset;
+    call.move(a0, s0);
+    call.leave(at, 0x40a00000); // 5.0f
+    f[20] = call.reg(at);
+    call.leave(a1, call.reg(s2) + 0x60);
+    if (call.callGuest(8, kMathfSubVector, kProbe)) return;
+probe:
+    f[0] = call.read<uint32_t>(call.sp() + 0x18);
+    call.leave(s3, call.sp() + 0x20);
+    call.move(a0, s0);
+    call.move(a1, s3);
+    f[0] = bozo::fadd(ctx, f[0], f[20]);
+    call.leave(a2, 0);
+    call.write<uint32_t>(call.sp() + 0x18, f[0]);
+    if (call.callGuest(8, kHdHatTest, kGround)) return;
+ground:
+    f[20] = bozo::fsub(ctx, f[0], f[20]);
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+    call.leave(v1, 0x2000);
+    if (!bozo::fcond(ctx))
+        goto restore;
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xe0));
+    call.leave64(v0, call.reg64(a0) & 0x3000ull);
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave64(v1, call.reg64(a0) & 0x3000ull);
+        if (c)
+            goto stickOrBoth;
+    }
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x70);
+    f[2] = call.read<uint32_t>(call.reg(s2) + 0x74);
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x78);
+    f[2] = bozo::fmul(ctx, f[2], f[2]);
+    f[3] = call.read<uint32_t>(0x4fa6e0); // 0.001f
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
+    call.leave(v0, 0x3000);
+    if (!bozo::fcond(ctx))
+        goto checkBoth;
+    call.leave(v0, 0xffff0000);
+    call.leave64(v0, call.reg64(v0) | 0xdfffull);
+    call.leave64(v0, call.reg64(a0) & call.reg64(v0));
+    call.write<uint32_t>(call.reg(s2) + 0xe0, call.reg(v0));
+    call.move(a0, v0);
+    call.leave64(v1, call.reg64(a0) & 0x3000ull);
+stickOrBoth:
+    call.leave(v0, 0x3000);
+checkBoth:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave64(v0, call.reg64(a0) & 0x2000ull);
+        if (c)
+            goto checkBounce;
+    }
+    call.write<uint32_t>(call.reg(s2) + 0xe0, 0);
+    call.write<uint16_t>(call.reg(s2) + 0xe6, 0);
+    goto restore;
+checkBounce:
+    f[1] = call.read<uint32_t>(call.sp() + 8);
+    if (call.reg64(v0) == 0)
+        goto stick;
+    f[0] = call.read<uint32_t>(0x4fa6e4); // -1e-05f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.move(a0, s3);
+    if (!bozo::fcond(ctx))
+        goto landed;
+    call.move(a1, sp);
+    if (call.callGuest(8, kMathfDotProduct, kAlongNormal)) return;
+alongNormal:
+    call.leave(s1, call.sp() + 0x30);
+    call.move(a1, s3);
+    f[12] = f[0];
+    call.move(a0, s1);
+    if (call.callGuest(8, kMathfScaleVector, kNormalPart)) return;
+normalPart:
+    call.leave(s0, call.sp() + 0x40);
+    call.move(a1, sp);
+    call.move(a0, s0);
+    call.move(a2, s1);
+    if (call.callGuest(8, kMathfSubVector, kTangentPart)) return;
+tangentPart:
+    call.leave(at, 0xbf000000); // -0.5f
+    f[12] = call.reg(at);
+    call.move(a0, s1);
+    call.move(a1, s1);
+    if (call.callGuest(8, kMathfScaleVector, kNormalBounced)) return;
+normalBounced:
+    call.leave(at, 0x3f400000); // 0.75f
+    f[12] = call.reg(at);
+    call.move(a0, s0);
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfScaleVector, kTangentDamped)) return;
+tangentDamped:
+    call.move(a1, s1);
+    call.move(a2, s0);
+    call.move(a0, sp);
+    if (call.callGuest(8, kMathfAddVector, kBounced)) return;
+bounced:
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    f[0] = bozo::fmul(ctx, f[20], f[0]);
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s2) + 0x68, f[1]);
+    goto restore;
+landed:
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    call.write<uint32_t>(call.reg(s2) + 0xe0, 0);
+    f[0] = bozo::fsub(ctx, f[0], f[20]);
+    call.write<uint32_t>(call.reg(s2) + 0x68, f[0]);
+    goto restore;
+stick:
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x68);
+    call.leave(v0, 0xffff0000);
+    call.leave64(v0, call.reg64(v0) | 0xebffull);
+    call.write<uint32_t>(call.reg(s2) + 0x78, 0);
+    f[0] = bozo::fsub(ctx, f[0], f[20]);
+    call.leave64(v0, call.reg64(a0) & call.reg64(v0));
+    call.write<uint32_t>(call.reg(s2) + 0xe0, call.reg(v0));
+    call.write<uint32_t>(call.reg(s2) + 0x70, 0);
+    call.write<uint32_t>(call.reg(s2) + 0x68, f[0]);
+    call.write<uint32_t>(call.reg(s2) + 0x74, 0);
+restore:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+done:
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x50));
+    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave(sp, call.sp() + 0xb0);
+    return;
+}
+TMB_RESUMES(0x1e4cb8, 0x1e4cf4u, 0x1e4d34u, 0x1e4d44u, 0x1e4d80u, 0x1e4e08u, 0x1e4e68u, 0x1e4ef8u, 0x1e4f08u, 0x1e4f10u, 0x1e4f28u, 0x1e4f38u, 0x1e4facu, 0x1e4fccu, 0x1e5080u, 0x1e5094u, 0x1e50a8u, 0x1e50bcu, 0x1e50d0u, 0x1e50e0u);
+TMB_WAITS(0x1e4cb8);
+
+// void particleUpdateRainViewport(int view, _cs *cs, bool update): places the rain effect (RainHandle; -1: nothing)
+// for a view. With update: n = timerGetFieldsLastFrame; the view's rainShelterCount (capped at 20) gives
+// rainShelterFactor[view] = (20 - count) / 20 (1.0 at 0) and counts down by n; its fogShelterCount (capped at 20) gives
+// t = (40 - count) / 40, counts down by n, and the fog (fogGetFogParms into sp+0xc0..0xd8) is pulled by t from
+// (400, 3400) toward its near / far (fogSetFogParms(near', far', +0xc8, far', the three words)). (Counts are unsigned:
+// a top-bit value converts halved and doubled.) Then *precipitationPtr = (int)(rainShelterFactor[view] *
+// globalUnshelteredPrecip), at least 1; mathfCopyMatrix(oldRainView, viewMat[view]) and mathfCopyMatrix(viewMat[view],
+// 0x230010); the point (0, 40, 0, 1) (0x4f31a0, at sp+0x10) turned by viewGetMat(view) (0x1da298) plus
+// viewGetTrans(view) is the rain's position (fx + RainHandle * 0x2e80 + 0x2c80, +0xc = 140). The rain grid: rainPos =
+// modRainPos + 80 * the cell (floor of (p - modRainPos - 40) / 80 per axis, by truncation less 1 under 0), rainPos+0xc
+// = (count_4fb9c8 & 63) / 64 + 1, rainThresholds = p - rainPos - 40. Without cs, rainCsMat is made a unit matrix
+// (0x1db0f0); with one, d = rainPos - the point at cs+0x10 (mathfSubVector at sp+0x30), cs's matrix gets column 3 (+0x2c, 0x3c,
+// 0x4c, 0x5c) = (0, 0, 0, 1), rainCsMat = transpose(cs * the scale/shear matrix at sp+0x40: 0.75, 0.5 / 0.5, 1.5, 1)
+// (mathfMulMatrix into sp+0x80, mathfTransposeMatrix), its +0x30 row = sp+0x80 applied (0x1da238) to d, +0x38 = 1.0
+// and +0x3c -= 2.
+// s1 view (later fx + 0x2c80, then sp+0x30), s3 cs, s0 view * 4 (later viewMat[view], then sp+0x20 / sp+0x80),
+// s2 0x680000 (later 0x2e80), t0 n, f20 t (later 1.0).
+TMB_ROUTINE(0x1e87a0, "particleUpdateRainViewport__FiP3_csb", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFogGetFogParms = 0x1c3bb0, kFogSetFogParms = 0x1c3bf0, kApplyMatrix = 0x1da238, kMulTransVec = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfTransposeMatrix = 0x1da918, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kUnitMatrix = 0x1db0f0, kTimerGetFieldsLastFrame = 0x1f6a50, kViewGetMat = 0x1fd190, kViewGetTrans = 0x1fd1b0, kFields = 0x1e87e0, kFogRead = 0x1e8938, kFogSet = 0x1e8990, kOldViewKept = 0x1e89f0, kViewSet = 0x1e8a00, kViewMat = 0x1e8a20, kOffsetTurned = 0x1e8a34, kViewTrans = 0x1e8a3c, kRainPoint = 0x1e8a4c, kRainPlaced = 0x1e8a68, kUnitSet = 0x1e8c48, kCsOffset = 0x1e8c60, kCsScaled = 0x1e8cdc, kCsTransposed = 0x1e8ce8, kCsApplied = 0x1e8cfc
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFields:
+        goto fields;
+    case kFogRead:
+        goto fogRead;
+    case kFogSet:
+        goto fogSet;
+    case kOldViewKept:
+        goto oldViewKept;
+    case kViewSet:
+        goto viewSet;
+    case kViewMat:
+        goto viewMat;
+    case kOffsetTurned:
+        goto offsetTurned;
+    case kViewTrans:
+        goto viewTrans;
+    case kRainPoint:
+        goto rainPoint;
+    case kRainPlaced:
+        goto rainPlaced;
+    case kUnitSet:
+        goto unitSet;
+    case kCsOffset:
+        goto csOffset;
+    case kCsScaled:
+        goto csScaled;
+    case kCsTransposed:
+        goto csTransposed;
+    case kCsApplied:
+        goto csApplied;
+    default:
+        return;
+    }
+    call.open64(0x140, {{s3, 0x110}, {s1, 0xf0}, {ra, 0x120}, {s2, 0x100}, {s0, 0xe0}});
+    call.leave(v1, call.read<uint32_t>(sym::RainHandle));
+    call.leave(v0, 0xffffffff);
+    call.move(s3, a1);
+    call.move(s1, a0);
+    call.write<uint32_t>(call.sp() + 0x130, f[20]);
+    if (call.reg64(v1) == call.reg64(v0))
+        goto noRain;
+    call.leave(s0, call.reg(s1) << 2);
+    if (call.reg64(a2) == 0)
+        goto noUpdate;
+     if (call.callGuest(8, kTimerGetFieldsLastFrame, kFields)) return;
+fields:
+    call.move(t0, v0);
+    call.leave(a3, 0x680000);
+    call.leave(v0, call.reg(a3) + 0x7790);
+    // rainShelterCount;
+    call.leave(v1, call.reg(s0) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.move(a1, s0);
+    if (call.reg64(a0) == 0)
+        goto unsheltered;
+    call.leave(v0, call.reg64(a0) < 0x15ull);
+    call.leave(s2, 0x680000);
+    if (call.reg64(v0) != 0)
+        goto rainCapped;
+    call.leave(v0, 0x14);
+    call.leave(a0, 0x14);
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+rainCapped:
+    call.leave(v0, call.reg(s2) + 0x7780);
+    call.leave(a2, call.reg(s0) + call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        goto rainCountHigh;
+    f[0] = call.reg(a0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+     goto rainFactor;
+rainCountHigh:
+    call.leave(v1, call.reg(a0) >> 1);
+    call.leave64(v0, call.reg64(a0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    f[0] = bozo::fadd(ctx, f[0], f[0]);
+rainFactor:
+    call.leave(at, 0x41a00000); // 20.0f
+    f[1] = call.reg(at);
+    call.leave(v1, call.reg(a3) + 0x7790);
+    call.leave(v1, call.reg(a1) + call.reg(v1));
+    f[0] = bozo::fsub(ctx, f[1], f[0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg(v0) - call.reg(t0));
+    f[0] = bozo::fdiv(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    call.write<uint32_t>(call.reg(a2), f[0]);
+    goto fog;
+unsheltered:
+    call.leave(s2, 0x680000);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    call.leave(v0, call.reg(s2) + 0x7780);
+    // rainShelterFactor;
+    call.leave(v0, call.reg(s0) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v0), f[0]);
+fog:
+    call.leave(a2, 0x680000);
+    call.leave(v0, call.reg(a2) + 0x77a0);
+    // fogShelterCount;
+    call.leave(v1, call.reg(a1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg64(a0) < 0x15ull);
+    if (call.reg64(a0) == 0)
+        goto noFog;
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x14);
+        if (c)
+            goto fogCapped;
+    }
+    call.leave(a0, 0x14);
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+fogCapped:
+    call.leave(v1, call.reg(a2) + 0x77a0);
+    if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        goto fogCountHigh;
+    f[1] = call.reg(a0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+     goto fogFactor;
+fogCountHigh:
+    call.leave(v1, call.reg(a0) >> 1);
+    call.leave64(v0, call.reg64(a0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[1] = bozo::fadd(ctx, f[1], f[1]);
+    call.leave(v1, call.reg(a2) + 0x77a0);
+fogFactor:
+    call.leave(at, 0x42200000); // 40.0f
+    f[0] = call.reg(at);
+    call.leave(v1, call.reg(a1) + call.reg(v1));
+    call.leave(a0, call.sp() + 0xc0);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    f[20] = bozo::fsub(ctx, f[0], f[1]);
+    call.leave(a1, call.sp() + 0xc4);
+    call.leave(a2, call.sp() + 0xc8);
+    call.leave(v0, call.reg(v0) - call.reg(t0));
+    call.leave(a3, call.sp() + 0xcc);
+    f[20] = bozo::fdiv(ctx, f[20], f[0]);
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    call.leave(t0, call.sp() + 0xd0);
+    call.leave(t1, call.sp() + 0xd4);
+    call.leave(t2, call.sp() + 0xd8);
+    if (call.callGuest(8, kFogGetFogParms, kFogRead)) return;
+fogRead:
+    f[0] = call.read<uint32_t>(call.sp() + 0xc4);
+    f[3] = call.read<uint32_t>(0x4fa744); // 3400.0f
+    f[1] = call.read<uint32_t>(call.sp() + 0xc0);
+    call.leave(at, 0x43c80000); // 400.0f
+    f[2] = call.reg(at);
+    f[0] = bozo::fsub(ctx, f[0], f[3]);
+    f[14] = call.read<uint32_t>(call.sp() + 0xc8);
+    f[1] = bozo::fsub(ctx, f[1], f[2]);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd0));
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0xd8));
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    f[0] = bozo::fadd(ctx, f[0], f[3]);
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    f[13] = f[0];
+    call.write<uint32_t>(call.sp() + 0xc4, f[0]);
+    f[15] = f[13];
+    f[12] = f[1];
+    call.write<uint32_t>(call.sp() + 0xc0, f[1]);
+    if (call.callGuest(8, kFogSetFogParms, kFogSet)) return;
+fogSet:
+    call.leave(v0, call.reg(s2) + 0x7780);
+    goto precipitation;
+noUpdate:
+    call.leave(s2, 0x680000);
+noFog:
+    call.leave(v0, call.reg(s2) + 0x7780);
+precipitation:
+    f[1] = call.read<uint32_t>(sym::globalUnshelteredPrecip);
+    call.leave(v0, call.reg(s0) + call.reg(v0));
+    call.leave(v1, 0x680000);
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    call.leave(v1, call.reg(v1) + 0x7680);
+    // viewMat;
+    call.leave(s0, call.reg(s1) << 6);
+    call.leave(a3, call.read<uint32_t>(sym::precipitationPtr));
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    call.leave(s0, call.reg(s0) + call.reg(v1));
+    call.leave(a2, 1);
+    call.leave(a0, call.read<uint32_t>(sym::oldRainView));
+    call.move(a1, s0);
+    call.leave(s2, 0x2e80);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(v0, f[1]);
+    call.leave(v1, 0 < static_cast<int64_t>(call.reg64(v0)));
+    if (call.reg64(v1) == 0)
+        call.leave64(v0, call.reg64(a2));
+    call.write<uint32_t>(call.reg(a3), call.reg(v0));
+    if (call.callGuest(8, kMathfCopyMatrix, kOldViewKept)) return;
+oldViewKept:
+    call.leave(a1, 0x230000);
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kMathfCopyMatrix, kViewSet)) return;
+viewSet:
+    call.leave(v0, 0x4f0000);
+    call.move(a0, s1);
+    call.leave(v1, call.reg(v0) + 0x31a0);
+    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x31a0));
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(a1));
+    call.write<uint64_t>(call.sp() + 0x18, call.reg64(a2));
+    if (call.callGuest(8, kViewGetMat, kViewMat)) return;
+viewMat:
+    call.leave(s0, call.sp() + 0x20);
+    call.move(a0, v0);
+    call.leave(a1, call.sp() + 0x10);
+    call.move(a2, s0);
+    if (call.callGuest(8, kMulTransVec, kOffsetTurned)) return;
+offsetTurned:
+    call.move(a0, s1);
+    if (call.callGuest(8, kViewGetTrans, kViewTrans)) return;
+viewTrans:
+    call.move(a2, v0);
+    call.move(a0, s0);
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfAddVector, kRainPoint)) return;
+rainPoint:
+    call.leave(a0, call.read<uint32_t>(sym::RainHandle));
+    call.leave(s1, 0x690000);
+    call.leave(s1, call.reg(s1) - 0x5480);
+    // fx+0x2c80;
+    call.move(a1, s0);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(a0) + call.reg(s1));
+    if (call.callGuest(8, kMathfCopyVector, kRainPlaced)) return;
+rainPlaced:
+    call.leave(v0, 0x4d0000);
+    call.leave(at, 0x42200000); // 40.0f
+    f[0] = call.reg(at);
+    call.leave(t0, call.reg(v0) - 0x6640);
+    // modRainPos;
+    f[8] = call.read<uint32_t>(call.reg(v0) - 0x6640);
+    // modRainPos;
+    f[4] = call.read<uint32_t>(call.reg(t0) + 4);
+    call.leave(a1, 1);
+    f[1] = call.read<uint32_t>(call.reg(t0) + 8);
+    f[6] = bozo::fadd(ctx, f[8], f[0]);
+    f[4] = bozo::fadd(ctx, f[4], f[0]);
+    f[5] = call.read<uint32_t>(call.sp() + 0x20);
+    f[2] = call.read<uint32_t>(call.sp() + 0x24);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    f[3] = call.read<uint32_t>(call.sp() + 0x28);
+    f[5] = bozo::fsub(ctx, f[5], f[6]);
+    f[2] = bozo::fsub(ctx, f[2], f[4]);
+    call.leave(v0, call.read<uint32_t>(sym::RainHandle));
+    f[0] = call.read<uint32_t>(0x4fa748); // 0.0125f
+    f[3] = bozo::fsub(ctx, f[3], f[1]);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
+    f[7] = 0;
+    f[5] = bozo::fmul(ctx, f[5], f[0]);
+    call.leave(at, 0x430c0000); // 140.0f
+    f[1] = call.reg(at);
+    f[2] = bozo::fmul(ctx, f[2], f[0]);
+    f[4] = bozo::fmul(ctx, f[3], f[0]);
+    call.leave(v0, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.sp(), f[5]);
+    call.write<uint32_t>(call.sp() + 4, f[2]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[7]));
+    call.write<uint32_t>(call.reg(v0) + 0xc, f[1]);
+    call.write<uint32_t>(call.sp() + 8, f[4]);
+    if (bozo::fcond(ctx))
+        goto cellX;
+    call.leave(a1, 0);
+cellX:
+    f[0] = bozo::ps2f::toInt(f[5]);
+    call.leave(v0, f[0]);
+    call.leave(v1, 1);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[7]));
+    call.leave(a1, call.reg(v0) - call.reg(a1));
+    if (bozo::fcond(ctx))
+        goto cellY;
+    call.leave(v1, 0);
+cellY:
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(v0, f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[4], f[7]));
+    call.leave(a0, 1);
+    call.leave(v1, call.reg(v0) - call.reg(v1));
+    if (bozo::fcond(ctx))
+        goto cellZ;
+    call.leave(a0, 0);
+cellZ:
+    f[0] = call.reg(a1);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(at, 0x42a00000); // 80.0f
+    f[3] = call.reg(at);
+    call.leave(a1, call.read<uint32_t>(sym::rainPos));
+    f[2] = call.reg(v1);
+    f[2] = bozo::ps2f::fromInt(f[2]);
+    f[1] = bozo::ps2f::toInt(f[4]);
+    call.leave(v0, f[1]);
+    call.leave(a3, call.read<uint32_t>(sym::count_4fb9c8));
+    f[0] = bozo::fmul(ctx, f[0], f[3]);
+    call.move(a2, a1);
+    f[2] = bozo::fmul(ctx, f[2], f[3]);
+    call.leave64(v1, call.reg64(a3) & 0x3full);
+    call.leave(a0, call.reg(v0) - call.reg(a0));
+    f[0] = bozo::fadd(ctx, f[0], f[8]);
+    f[1] = call.reg(a0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.write<uint32_t>(call.reg(a1), f[0]);
+    f[1] = bozo::fmul(ctx, f[1], f[3]);
+    f[0] = call.read<uint32_t>(call.reg(t0) + 4);
+    f[2] = bozo::fadd(ctx, f[2], f[0]);
+    call.write<uint32_t>(call.reg(a1) + 4, f[2]);
+    f[0] = call.read<uint32_t>(call.reg(t0) + 8);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(a1) + 8, f[1]);
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        goto countHigh;
+    f[0] = call.reg(v1);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+     goto thresholds;
+countHigh:
+    call.leave64(v0, call.reg64(a3) & 0x1ull);
+    call.leave(v1, call.reg(v1) >> 1);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    f[0] = bozo::fadd(ctx, f[0], f[0]);
+thresholds:
+    call.leave(at, 0x3c800000); // 0.015625f
+    f[1] = call.reg(at);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[20] = call.reg(at);
+    f[1] = bozo::fmul(ctx, f[0], f[1]);
+    f[2] = call.read<uint32_t>(call.reg(a2));
+    call.leave(at, 0x42200000); // 40.0f
+    f[3] = call.reg(at);
+    call.leave(v0, call.read<uint32_t>(sym::rainThresholds));
+    f[1] = bozo::fadd(ctx, f[1], f[20]);
+    call.write<uint32_t>(call.reg(a2) + 0xc, f[1]);
+    f[0] = call.read<uint32_t>(call.sp() + 0x20);
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    f[0] = bozo::fsub(ctx, f[0], f[3]);
+    call.write<uint32_t>(call.reg(v0), f[0]);
+    f[0] = call.read<uint32_t>(call.reg(a2) + 4);
+    f[1] = call.read<uint32_t>(call.sp() + 0x24);
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    f[1] = bozo::fsub(ctx, f[1], f[3]);
+    call.write<uint32_t>(call.reg(v0) + 4, f[1]);
+    f[2] = call.read<uint32_t>(call.reg(a2) + 8);
+    f[0] = call.read<uint32_t>(call.sp() + 0x28);
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    f[0] = bozo::fsub(ctx, f[0], f[3]);
+    call.write<uint32_t>(call.reg(v0) + 8, f[0]);
+    if (call.reg64(s3) != 0)
+        goto withCs;
+    call.leave(a0, call.read<uint32_t>(sym::rainCsMat));
+    if (call.callGuest(8, kUnitMatrix, kUnitSet)) return;
+unitSet:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x120));
+    goto done;
+withCs:
+    call.leave(s1, call.sp() + 0x30);
+    call.leave(a2, call.reg(s3) + 0x10);
+    call.move(a0, s1);
+    if (call.callGuest(8, kMathfSubVector, kCsOffset)) return;
+csOffset:
+    call.leave(at, 0x3f000000); // 0.5f
+    f[2] = call.reg(at);
+    call.leave(s0, call.sp() + 0x80);
+    call.leave(at, 0x3f400000); // 0.75f
+    f[0] = call.reg(at);
+    call.leave(a2, call.reg(s3) + 0x20);
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[1] = call.reg(at);
+    call.move(a0, s0);
+    call.write<uint32_t>(call.reg(s3) + 0x2c, 0);
+    call.leave(a1, call.sp() + 0x40);
+    call.write<uint32_t>(call.reg(s3) + 0x3c, 0);
+    call.write<uint32_t>(call.reg(s3) + 0x4c, 0);
+    call.write<uint32_t>(call.reg(s3) + 0x5c, f[20]);
+    call.write<uint32_t>(call.sp() + 0x40, f[0]);
+    call.write<uint32_t>(call.sp() + 0x54, f[2]);
+    call.write<uint32_t>(call.sp() + 0x58, f[1]);
+    call.write<uint32_t>(call.sp() + 0x50, 0);
+    call.write<uint32_t>(call.sp() + 0x60, 0);
+    call.write<uint32_t>(call.sp() + 0x70, 0);
+    call.write<uint32_t>(call.sp() + 0x44, f[2]);
+    call.write<uint32_t>(call.sp() + 0x64, 0);
+    call.write<uint32_t>(call.sp() + 0x74, f[20]);
+    call.write<uint32_t>(call.sp() + 0x48, 0);
+    call.write<uint32_t>(call.sp() + 0x68, 0);
+    call.write<uint32_t>(call.sp() + 0x78, 0);
+    call.write<uint32_t>(call.sp() + 0x4c, 0);
+    call.write<uint32_t>(call.sp() + 0x5c, 0);
+    call.write<uint32_t>(call.sp() + 0x6c, 0);
+    call.write<uint32_t>(call.sp() + 0x7c, 0);
+    if (call.callGuest(8, kMathfMulMatrix, kCsScaled)) return;
+csScaled:
+    call.leave(a0, call.read<uint32_t>(sym::rainCsMat));
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfTransposeMatrix, kCsTransposed)) return;
+csTransposed:
+    call.leave(a2, call.read<uint32_t>(sym::rainCsMat));
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, call.reg(a2) + 0x30);
+    if (call.callGuest(8, kApplyMatrix, kCsApplied)) return;
+csApplied:
+    call.leave(v0, call.read<uint32_t>(sym::rainCsMat));
+    call.leave(at, 0x40000000); // 2.0f
+    f[1] = call.reg(at);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3c);
+    call.write<uint32_t>(call.reg(v0) + 0x38, f[20]);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(v0) + 0x3c, f[0]);
+noRain:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x120));
+done:
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x110));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x100));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0xe0));
+    f[20] = call.read<uint32_t>(call.sp() + 0x130);
+    call.leave(sp, call.sp() + 0x140);
+    return;
+}
+TMB_RESUMES(0x1e87a0, 0x1e87e0u, 0x1e8938u, 0x1e8990u, 0x1e89f0u, 0x1e8a00u, 0x1e8a20u, 0x1e8a34u, 0x1e8a3cu, 0x1e8a4cu, 0x1e8a68u, 0x1e8c48u, 0x1e8c60u, 0x1e8cdcu, 0x1e8ce8u, 0x1e8cfcu);
+
+// int particleInitFx(int type, float scale): takes a free effect slot for an effect of the type and fills it from the
+// type's tables; returns the slot or -1. Unless ParticleInfo[type] (0x30 bytes) has flag 0x10 at +0, -1 when its +4 is
+// not above timerGetOverloadScale(). -1 with no inactive slot (fxInactiveTop); else the slot is unlinked from fxList's
+// 12-byte entries and pushed on fxActiveTop, the particle is fx + slot * 0x2e80. Copied in: EmitterInfo[type] (64
+// bytes) to +0x2d70 (unaligned ldl/ldr/sdl/sdr pairs: plain 8-byte copies), FieldInfo[type] (0x50 bytes, by 0x20 in
+// the loop then 0x10) to +0x2dc0, ParticleInfo[type] to +0x2e10 and VisualInfo[type] (32 bytes) to +0x2e40 (unaligned
+// copies too). Type 7 (+0x2e40) under overload (+0x2e14 below timerGetOverloadScale()) gets +0x2d88 *= (1 - overload)
+// / (1 - +0x2e14), or type 2 when that reaches 2. With a scale other than 1, k = (scale - 1) * 0.2 + 1: +0x2dec *= k
+// (int), +0x2e3c and +0x2df4 *= sqrt(scale) (sqrtf when fsqrt gives a NaN), the life +0x2d76 *= k, +0x2d78 / +0x2d7c
+// *= scale for type index 0x3f and k for the others, +0x2d88 /= k, +0x2d90..+0x2d9c, +0x2e18, +0x2e1c *= scale,
+// +0x2e20, +0x2e24 and the halfwords +0x2e28, +0x2e2a *= k, the unsigned +0x2e34 and +0x2e38 /= k (__fptoui). The
+// life is at least 2; +0x2e08 = 1 / +0x2dec when that is above 0; with flag 0x10000 (+0x2d70) the halfwords +0x2dac
+// and +0x2dae are scaled by +0x2e2a (>> 15). Then +0x2dbc = type, the fade step +0x2db4 = 1 / (life + +0x2e2a / 2) and
+// +0x2c40, +0x2e68, +0x2e70, +0x2d60..+0x2d6c, +0x2db0, +0x2db8, +0x2e78, +0x2e7c, +0x2e6c cleared. With light flag
+// 0x3000000 in +0x2e5c: +0x2e00 = (+0x2df4 - +0x2df0) / 8 with +0x2e3c = 1 under flag 0x4000000, else / +0x2df8;
+// +0x2e04 = -+0x2df4 / +0x2dfc; with 0x2000000 +0x2e6c = plightCreateExplodeLight(0, r, g, b) (the low three bytes
+// of +0x2e5c). +0x2de0 = particle + 0x2dd0 when 0; a life still not above 0 clears flag 4.
+// s2 type, s3 0x4d0000, s1 ParticleInfo (later the slot), s0 the type * 0x30 (later the particle), f22 scale, f21 k,
+// f20 sqrt(scale).
+TMB_ROUTINE(0x1e5ce8, "particleInitFx__Fif", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPlightCreateExplodeLight = 0x1ebac8, kTimerGetOverloadScale = 0x1f6b50, kSqrtf = 0x2142d0, kFptoui = 0x219a38, kOverloadChecked = 0x1e5d3c, kTypeOverload = 0x1e5fb4, kTypeOverloadAgain = 0x1e5fd0, kRootForSize = 0x1e606c, kRootForSpeed = 0x1e6090, kStepScaled = 0x1e61e0, kRateScaled = 0x1e6224, kLightMade = 0x1e6438, kNoSlot = 0x1e5d54, kFieldCopy = 0x1e5e9c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kOverloadChecked:
+        goto overloadChecked;
+    case kNoSlot:
+        goto noSlot;
+    case kFieldCopy:
+        goto fieldCopy;
+    case kTypeOverload:
+        goto typeOverload;
+    case kTypeOverloadAgain:
+        goto typeOverloadAgain;
+    case kRootForSize:
+        goto rootForSize;
+    case kRootForSpeed:
+        goto rootForSpeed;
+    case kStepScaled:
+        goto stepScaled;
+    case kRateScaled:
+        goto rateScaled;
+    case kLightMade:
+        goto lightMade;
+    default:
+        return;
+    }
+    call.open64(0x70, {{s2, 0x20}, {s0, 0}, {s3, 0x30}, {s1, 0x10}, {ra, 0x40}});
+    call.leave(v0, 0x30);
+    call.move(s2, a0);
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(v0)));
+    call.leave(s3, 0x4d0000);
+    call.write<uint32_t>(call.sp() + 0x60, f[22]);
+    call.leave(s1, call.reg(s3) - 0x7690);
+    // ParticleInfo;
+    call.write<uint32_t>(call.sp() + 0x58, f[21]);
+    call.leave(v1, call.reg(s0) + call.reg(s1));
+    call.write<uint32_t>(call.sp() + 0x50, f[20]);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave64(v0, call.reg64(v0) & 0x10ull);
+    f[22] = f[12];
+    if (call.reg64(v0) != 0)
+        goto noOverloadCheck;
+     if (call.callGuest(8, kTimerGetOverloadScale, kOverloadChecked)) return;
+overloadChecked:
+    call.leave(v0, call.reg(s1) + call.reg(s0));
+    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+    call.leave(s1, call.read<uint32_t>(sym::fxInactiveTop));
+    if (!bozo::fcond(ctx))
+        goto takeSlot;
+noSlot:
+    call.leave(v0, 0xffffffff);
+    goto done;
+noOverloadCheck:
+    call.leave(s1, call.read<uint32_t>(sym::fxInactiveTop));
+takeSlot:
+    call.leave(t1, 0xffffffff);
+    call.leave(a0, 0xc);
+    if (call.reg64(s1) == call.reg64(t1))
+    {
+        if (call.checkpoint(32, kNoSlot)) return;
+        goto noSlot;
+    }
+    call.leave(v1, 0x740000);
+    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(a0)));
+    call.leave(t2, call.reg(v1) + 0x2f80);
+    // fxList;
+    call.leave(v0, call.reg(t2) + 8);
+    call.leave(t4, call.reg(a3) + call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(t4)));
+    call.write<uint32_t>(sym::fxInactiveTop, call.reg(v0));
+    if (call.reg64(v0) == call.reg64(t1))
+        goto noNextInactive;
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
+    call.leave(t3, call.reg(t2) + 4);
+    call.leave(v0, call.reg(v0) + call.reg(t3));
+    call.write<uint32_t>(call.reg(v0), call.reg(t1));
+    goto pushActive;
+noNextInactive:
+    call.leave(t3, call.reg(t2) + 4);
+pushActive:
+    call.leave(v0, call.read<uint32_t>(sym::fxActiveTop));
+    call.move(t0, v0);
+    if (call.reg64(v0) == call.reg64(t1))
+        goto noActive;
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
+    call.leave(v0, call.reg(v1) + call.reg(t3));
+    call.write<uint32_t>(call.reg(v0), call.reg(s1));
+noActive:
+    call.leave(v1, 0x2e80);
+    call.leave(a2, 0x50);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v1)));
+    call.leave(v0, 0x680000);
+    call.write<uint32_t>(call.reg(t4), call.reg(t0));
+    call.leave(v0, call.reg(v0) + 0x7f00);
+    // fx;
+    call.leave64(a2, bozo::mult(ctx->hi1, ctx->lo1, call.reg(s2), call.reg(a2)));
+    call.leave(t0, call.reg(a3) + call.reg(t3));
+    call.write<uint32_t>(call.reg(t0), call.reg(t1));
+    call.leave(a3, call.reg(a3) + call.reg(t2));
+    call.leave(s0, call.reg(v1) + call.reg(v0));
+    call.leave(a0, 0x4c0000);
+    call.leave(a1, 0x4c0000);
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(a3), call.reg(v0));
+    call.leave(a0, call.reg(a0) + 0x73b0);
+    // EmitterInfo;
+    call.leave(a1, call.reg(a1) + 0x5740);
+    // FieldInfo;
+    call.leave(v1, call.reg(s2) << 6);
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(a2, call.reg(a2) + call.reg(a1));
+    call.write<uint32_t>(sym::fxActiveTop, call.reg(s1));
+    call.leave(a1, call.reg(a2) + 0x40);
+    call.leave(a0, call.reg(s0) + 0x2dc0);
+    call.leave(a3, call.reg(s2) << 5);
+    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::ldr(call, call.reg(v1), call.reg64(t0)));
+    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0xf), call.reg64(t1)));
+    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), call.reg64(t1)));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x17), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x10), call.reg64(t2)));
+    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x1f), call.reg64(t3)));
+    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x18), call.reg64(t3)));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d77), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d70), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d7f), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d78), call.reg64(t1));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d87), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d80), call.reg64(t2));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d8f), call.reg64(t3));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d88), call.reg64(t3));
+    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x27), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x20), call.reg64(t0)));
+    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x2f), call.reg64(t1)));
+    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x28), call.reg64(t1)));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x37), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x30), call.reg64(t2)));
+    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x3f), call.reg64(t3)));
+    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x38), call.reg64(t3)));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d97), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d90), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2d9f), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2d98), call.reg64(t1));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2da7), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2da0), call.reg64(t2));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2daf), call.reg64(t3));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2da8), call.reg64(t3));
+fieldCopy:
+    call.leave64(v0, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(t0, call.read<uint64_t>(call.reg(a2) + 0x10));
+    call.leave64(t1, call.read<uint64_t>(call.reg(a2) + 0x18));
+    call.write<uint64_t>(call.reg(a0), call.reg64(v0));
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(v1));
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t0));
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t1));
+    call.leave(a2, call.reg(a2) + 0x20);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.reg64(a2) != call.reg64(a1))
+    {
+        if (call.checkpoint(32, kFieldCopy)) return;
+        goto fieldCopy;
+    }
+    call.leave(v0, 0x30);
+    call.leave64(t2, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(t3, call.read<uint64_t>(call.reg(a2) + 8));
+    call.write<uint64_t>(call.reg(a0), call.reg64(t2));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(v0)));
+    call.leave(a1, call.reg(s3) - 0x7690);
+    call.leave(v1, 0x4c0000);
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(t3));
+    call.leave(v1, call.reg(v1) + 0x4c00);
+    // VisualInfo;
+    call.leave(a0, 7);
+    call.leave(v1, call.reg(a3) + call.reg(v1));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 7), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, call.reg(v0), call.reg64(t2)));
+    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0xf), call.reg64(t3)));
+    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 8), call.reg64(t3)));
+    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x17), call.reg64(a1)));
+    call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x10), call.reg64(a1)));
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x1f), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x18), call.reg64(a2)));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e17), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e10), call.reg64(t2));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e1f), call.reg64(t3));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e18), call.reg64(t3));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e27), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e20), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e2f), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e28), call.reg64(a2));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x27), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x20), call.reg64(t2)));
+    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(v0) + 0x2f), call.reg64(t3)));
+    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(v0) + 0x28), call.reg64(t3)));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e37), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e30), call.reg64(t2));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e3f), call.reg64(t3));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e38), call.reg64(t3));
+    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(a3)));
+    call.leave64(a3, tmb::decomp::lifted::ldr(call, call.reg(v1), call.reg64(a3)));
+    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0xf), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), call.reg64(t0)));
+    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x17), call.reg64(t1)));
+    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x10), call.reg64(t1)));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x1f), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x18), call.reg64(t2)));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e47), call.reg64(a3));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e40), call.reg64(a3));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e4f), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e48), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e57), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e50), call.reg64(t1));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x2e5f), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x2e58), call.reg64(t2));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2e40));
+    if (call.reg64(v0) != call.reg64(a0))
+        goto checkScale;
+     if (call.callGuest(8, kTimerGetOverloadScale, kTypeOverload)) return;
+typeOverload:
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x2e14);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto checkScale;
+     if (call.callGuest(8, kTimerGetOverloadScale, kTypeOverloadAgain)) return;
+typeOverloadAgain:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[1] = call.reg(at);
+    f[2] = call.read<uint32_t>(call.reg(s0) + 0x2d88);
+    f[0] = bozo::fsub(ctx, f[1], f[0]);
+    f[3] = call.read<uint32_t>(call.reg(s0) + 0x2e14);
+    call.leave(at, 0x40000000); // 2.0f
+    f[4] = call.reg(at);
+    f[1] = bozo::fsub(ctx, f[1], f[3]);
+    f[2] = bozo::fmul(ctx, f[2], f[0]);
+    f[2] = bozo::fdiv(ctx, f[2], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[4]));
+    call.leave(v0, 2);
+    if (!bozo::fcond(ctx))
+        goto slowed;
+    call.write<uint32_t>(call.reg(s0) + 0x2e40, call.reg(v0));
+    goto checkScale;
+slowed:
+    call.write<uint32_t>(call.reg(s0) + 0x2d88, f[2]);
+checkScale:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[3] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[22], f[3]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 0x2d76))));
+        goto minimumLife;
+    }
+    f[0] = bozo::fsub(ctx, f[22], f[3]);
+    f[2] = call.read<uint32_t>(0x4fa6f0); // 0.2f
+    f[20] = bozo::fsqrt(ctx, f[22]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x2dec);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    f[21] = bozo::fadd(ctx, f[0], f[3]);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[20]));
+    f[1] = bozo::fmul(ctx, f[1], f[21]);
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.write<uint32_t>(call.reg(s0) + 0x2dec, f[0]);
+    f[3] = f[20];
+    if (bozo::fcond(ctx))
+        goto scaleSize;
+    f[12] = f[22];
+    if (call.callGuest(8, kSqrtf, kRootForSize)) return;
+rootForSize:
+    f[3] = f[0];
+scaleSize:
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x2e3c);
+    f[2] = f[20];
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[2], f[2]));
+    f[0] = bozo::fmul(ctx, f[0], f[3]);
+    call.write<uint32_t>(call.reg(s0) + 0x2e3c, f[0]);
+    if (bozo::fcond(ctx))
+        goto scaleSpeed;
+    f[12] = f[22];
+    if (call.callGuest(8, kSqrtf, kRootForSpeed)) return;
+rootForSpeed:
+    f[2] = f[0];
+scaleSpeed:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 0x2d76))));
+    call.leave(v1, 0x3f);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x2df4);
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    f[1] = bozo::fmul(ctx, f[1], f[21]);
+    call.write<uint32_t>(call.reg(s0) + 0x2df4, f[0]);
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.leave(v0, f[0]);
+    call.write<uint16_t>(call.reg(s0) + 0x2d76, call.reg(v0));
+    if (call.reg64(s2) != call.reg64(v1))
+        goto sizeByK;
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x2d78);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x2d7c);
+    f[0] = bozo::fmul(ctx, f[0], f[22]);
+    f[1] = bozo::fmul(ctx, f[1], f[22]);
+    goto sizeSet;
+sizeByK:
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x2d78);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x2d7c);
+    f[0] = bozo::fmul(ctx, f[0], f[21]);
+    f[1] = bozo::fmul(ctx, f[1], f[21]);
+sizeSet:
+    call.write<uint32_t>(call.reg(s0) + 0x2d78, f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x2d7c, f[1]);
+    f[3] = call.read<uint32_t>(call.reg(s0) + 0x2d88);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 0x2e28))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 0x2e2a))));
+    f[3] = bozo::fdiv(ctx, f[3], f[21]);
+    f[9] = call.reg(v0);
+    f[9] = bozo::ps2f::fromInt(f[9]);
+    f[4] = call.read<uint32_t>(call.reg(s0) + 0x2d90);
+    f[10] = call.reg(v1);
+    f[10] = bozo::ps2f::fromInt(f[10]);
+    f[5] = call.read<uint32_t>(call.reg(s0) + 0x2d94);
+    f[6] = call.read<uint32_t>(call.reg(s0) + 0x2d98);
+    f[4] = bozo::fmul(ctx, f[4], f[22]);
+    f[9] = bozo::fmul(ctx, f[9], f[21]);
+    f[7] = call.read<uint32_t>(call.reg(s0) + 0x2d9c);
+    f[10] = bozo::fmul(ctx, f[10], f[21]);
+    f[8] = call.read<uint32_t>(call.reg(s0) + 0x2e18);
+    f[2] = call.read<uint32_t>(call.reg(s0) + 0x2e1c);
+    f[5] = bozo::fmul(ctx, f[5], f[22]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x2e20);
+    f[6] = bozo::fmul(ctx, f[6], f[22]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x2e24);
+    f[2] = bozo::fmul(ctx, f[2], f[22]);
+    call.write<uint32_t>(call.reg(s0) + 0x2d88, f[3]);
+    f[7] = bozo::fmul(ctx, f[7], f[22]);
+    f[3] = bozo::ps2f::toInt(f[9]);
+    call.leave(v1, f[3]);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2e34));
+    f[8] = bozo::fmul(ctx, f[8], f[22]);
+    call.write<uint32_t>(call.reg(s0) + 0x2d90, f[4]);
+    f[1] = bozo::fmul(ctx, f[1], f[21]);
+    call.write<uint32_t>(call.reg(s0) + 0x2d94, f[5]);
+    f[0] = bozo::fmul(ctx, f[0], f[21]);
+    call.write<uint32_t>(call.reg(s0) + 0x2d98, f[6]);
+    f[3] = bozo::ps2f::toInt(f[10]);
+    call.leave(v0, f[3]);
+    call.write<uint32_t>(call.reg(s0) + 0x2d9c, f[7]);
+    call.write<uint32_t>(call.reg(s0) + 0x2e18, f[8]);
+    call.write<uint32_t>(call.reg(s0) + 0x2e1c, f[2]);
+    call.write<uint32_t>(call.reg(s0) + 0x2e20, f[1]);
+    call.write<uint32_t>(call.reg(s0) + 0x2e24, f[0]);
+    call.write<uint16_t>(call.reg(s0) + 0x2e28, call.reg(v1));
+    call.write<uint16_t>(call.reg(s0) + 0x2e2a, call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        goto stepHigh;
+    f[12] = call.reg(a0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+     goto divideStep;
+stepHigh:
+    call.leave(v1, call.reg(a0) >> 1);
+    call.leave64(v0, call.reg64(a0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[12] = call.reg(v0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    f[12] = bozo::fadd(ctx, f[12], f[12]);
+divideStep:
+    f[12] = bozo::fdiv(ctx, f[12], f[21]);
+    if (call.callGuest(8, kFptoui, kStepScaled)) return;
+stepScaled:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2e38));
+    call.write<uint32_t>(call.reg(s0) + 0x2e34, call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        goto rateHigh;
+    f[12] = call.reg(a0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+     goto divideRate;
+rateHigh:
+    call.leave(v1, call.reg(a0) >> 1);
+    call.leave64(v0, call.reg64(a0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[12] = call.reg(v0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    f[12] = bozo::fadd(ctx, f[12], f[12]);
+divideRate:
+    f[12] = bozo::fdiv(ctx, f[12], f[21]);
+    if (call.callGuest(8, kFptoui, kRateScaled)) return;
+rateScaled:
+    call.write<uint32_t>(call.reg(s0) + 0x2e38, call.reg(v0));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 0x2d76))));
+minimumLife:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
+    call.leave(a2, call.read<uint16_t>((call.reg(s0) + 0x2d76)));
+    if (call.reg64(v0) == 0)
+        goto checkRate;
+    call.leave(v0, 2);
+    call.leave(a2, 2);
+    call.write<uint16_t>(call.reg(s0) + 0x2d76, call.reg(v0));
+checkRate:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2dec));
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2d70));
+        goto checkFlag10000;
+    }
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    f[0] = bozo::fdiv(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(s0) + 0x2e08, f[0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2d70));
+checkFlag10000:
+    call.leave(v1, 0x10000);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave(a1, call.read<uint16_t>((call.reg(s0) + 0x2e2a)));
+    if (call.reg64(v0) == 0)
+        goto clearState;
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x2dac)));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 0x2e2a))));
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x2dae)));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 15));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 15));
+    call.write<uint16_t>(call.reg(s0) + 0x2dac, call.reg(v1));
+    call.write<uint16_t>(call.reg(s0) + 0x2dae, call.reg(v0));
+clearState:
+    call.leave(v1, call.reg(a1) << 16);
+    call.leave(v0, call.reg(a2) << 16);
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 17));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 16));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[3] = call.reg(at);
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2e5c));
+    call.leave(v0, 0x3000000);
+    call.write<uint32_t>(call.reg(s0) + 0x2dbc, call.reg(s2));
+    call.move(v1, a0);
+    call.leave64(v0, call.reg64(a0) & call.reg64(v0));
+    f[0] = bozo::fdiv(ctx, f[3], f[0]);
+    call.write<uint16_t>(call.reg(s0) + 0x2c40, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x2e68, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x2e70, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x2d60, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x2d64, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x2d68, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x2db4, f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x2d6c, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x2db0, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x2db8, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x2e78, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x2e7c, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x2e6c, 0);
+    if (call.reg64(v0) == 0)
+        goto checkSmoke;
+    call.leave(v0, 0x4000000);
+    call.leave64(v0, call.reg64(a0) & call.reg64(v0));
+    f[2] = call.read<uint32_t>(call.reg(s0) + 0x2df4);
+    if (call.reg64(v0) == 0)
+        goto lightByRate;
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x2df0);
+    call.leave(at, 0x3e000000); // 0.125f
+    f[1] = call.reg(at);
+    f[0] = bozo::fsub(ctx, f[2], f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x2e3c, f[3]);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    goto lightSet;
+lightByRate:
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x2df0);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x2df8);
+    f[0] = bozo::fsub(ctx, f[2], f[0]);
+    f[0] = bozo::fdiv(ctx, f[0], f[1]);
+lightSet:
+    call.write<uint32_t>(call.reg(s0) + 0x2e00, f[0]);
+    f[0] = f[2] ^ 0x80000000;
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x2dfc);
+    call.leave(v0, 0x2000000);
+    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    f[0] = bozo::fdiv(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(s0) + 0x2e04, f[0]);
+    if (call.reg64(v0) == 0)
+        goto checkSmoke;
+    call.leave64(v0, call.reg64(a0) & 0xffull);
+    call.leave(v1, call.reg(v0) >> 1);
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto redHigh;
+    f[12] = call.reg(v0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    call.leave(v0, call.reg(a0) >> 8);
+    goto green;
+redHigh:
+    call.leave64(v0, call.reg64(a0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[12] = call.reg(v0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    f[12] = bozo::fadd(ctx, f[12], f[12]);
+    call.leave(v0, call.reg(a0) >> 8);
+green:
+    call.leave64(v1, call.reg64(v0) & 0xffull);
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        goto greenHigh;
+    f[13] = call.reg(v1);
+    f[13] = bozo::ps2f::fromInt(f[13]);
+    call.leave(v0, call.reg(a0) >> 16);
+    goto blue;
+greenHigh:
+    call.leave(v1, call.reg(v1) >> 1);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[13] = call.reg(v0);
+    f[13] = bozo::ps2f::fromInt(f[13]);
+    f[13] = bozo::fadd(ctx, f[13], f[13]);
+    call.leave(v0, call.reg(a0) >> 16);
+blue:
+    call.leave64(v1, call.reg64(v0) & 0xffull);
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        goto blueHigh;
+    f[14] = call.reg(v1);
+    f[14] = bozo::ps2f::fromInt(f[14]);
+     goto makeLight;
+blueHigh:
+    call.leave(v1, call.reg(v1) >> 1);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[14] = call.reg(v0);
+    f[14] = bozo::ps2f::fromInt(f[14]);
+    f[14] = bozo::fadd(ctx, f[14], f[14]);
+makeLight:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kPlightCreateExplodeLight, kLightMade)) return;
+lightMade:
+    call.write<uint32_t>(call.reg(s0) + 0x2e6c, call.reg(v0));
+    call.leave(a2, call.read<uint16_t>((call.reg(s0) + 0x2d76)));
+checkSmoke:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2de0));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(a2) << 16);
+        if (c)
+            goto checkLife;
+    }
+    call.leave(v0, call.reg(s0) + 0x2dd0);
+    call.write<uint32_t>(call.reg(s0) + 0x2de0, call.reg(v0));
+    call.leave(v0, call.reg(a2) << 16);
+checkLife:
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v0)) > 0;
+        call.move(v0, s1);
+        if (c)
+            goto done;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2d70));
+    call.leave(v0, 0xffff0000);
+    call.leave64(v0, call.reg64(v0) | 0xfffbull);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.write<uint32_t>(call.reg(s0) + 0x2d70, call.reg(v1));
+    call.move(v0, s1);
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[22] = call.read<uint32_t>(call.sp() + 0x60);
+    f[21] = call.read<uint32_t>(call.sp() + 0x58);
+    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.leave(sp, call.sp() + 0x70);
+    return;
+}
+TMB_RESUMES(0x1e5ce8, 0x1e5d3cu, 0x1e5d54u, 0x1e5e9cu, 0x1e5fb4u, 0x1e5fd0u, 0x1e606cu, 0x1e6090u, 0x1e61e0u, 0x1e6224u, 0x1e6438u);
+
+// void particleEmit(_ParticleType *p, _fvector *min, _fvector *max): emits the type's new particles for the fields
+// of the last frame (n, timerGetFieldsLastFrame) and grows the bounds min / max. With flag 4 (+0x2d70) and no hold
+// (+0x2d74 0) the life +0x2d76 counts down by n; below 0 the flags are cleared and that is all. The old position
+// +0x2ce0 = +0x2c90; the emitter offset (sp+0) from utilUpdateEmitterMatrices(+0x2c90, +0x2de0, offset) with flags
+// 0x60 (then 0x20 cleared), else a copy of +0x2de0 (NoOffset when 0). A hold (+0x2d74) is cleared and ends it. The
+// count: n for type 7 (+0x2e40); else acc = +0x2db8 + +0x2d88 * n * r, r = 1 or under overload (+0x2e14 below
+// timerGetOverloadScale()) (1 - overload) / (1 - +0x2e14), at least 0.125; count = (int)acc at most the room
+// +0x2e74 - +0x2e70, the rest kept in +0x2db8. None: done. The new ones are +0x2e70 on (+0x2e70 += count); with flag
+// 0x8000 particleEmitFromBurningMan(p, count, n, 1 / count, 1 / count, offset, min, max) does them. Else a byte mask
+// (sp+0x50): 3, with +0x2e10 flag 4 (+0x2e44 byte << 2) | 3, flag 8 clears bit 0. The move m (sp+0x10) = +0x2c90 -
+// +0x2ce0 with flag 0x40, else 0 (memset 16 bytes, 0x21d0b8); step = m / n (sp+0x20), base = step - offset (sp+0x30).
+// Per particle i: r = utilGenerateRandomNormalizedVector(sp+0x40, +0x2da0) with z *= +0x2d8c, a speed random in
+// [+0x2d78, +0x2d7c) and a spread in [+0x2d90, +0x2d94) (each the low one when not below the high; seed = seed *
+// 0x41c64e6d + 0x3039 by __muldi3, bits >> 9 under 1.0's exponent), r turned by the matrix +0x2ca0 (0x1da298); its
+// velocity (+0x2e64 list) = r * speed + base, its position (+0x2e60 list) = +0x2ce0 + r * spread + m * t (t from
+// 1 / count up by 1 / count), position w = a random [1, 2) for types 7 and 8, else random in [+0x2d98, +0x2d9c).
+// Index 0 sets min = max = the position, max.w = the larger of +0x2d98 / +0x2d9c (+ +0x2e24 * +0x2e2a when +0x2e24 is
+// above 0); later ones widen them. Velocity w = 0, or for types other than 7 with +0x2da4 above 0 a random [0, 1) *
+// +0x2e2a * +0x2da4, its halfword at +0x2940 + 2i = (uint) that (__fptoui), else 0; the byte at +0x2b40 + i = mask &
+// (seed >> 16). Then +0x2d74 = 0.
+// s2 p, s7 min, s5 max, s0 n (later the type), s3 +0x2c90 (later the position), s4 +0x2ce0 (later the velocity),
+// s6 i, s1 the seed, fp r (sp+0x40), f20 spread, f22 speed, f23 t, f24 1 / count; sp+0x54 p + 0x2b40, sp+0x58 the
+// matrix, sp+0x5c p + 0x2940.
+TMB_ROUTINE(0x1e4400, "particleEmit__FP13_ParticleTypeP8_fvectorT1", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMulTransVec = 0x1da298, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kUtilGenerateRandomNormalizedVector = 0x1df890, kParticleEmitFromBurningMan = 0x1e3960, kUtilUpdateEmitterMatrices = 0x1e4298, kTimerGetFieldsLastFrame = 0x1f6a50, kTimerGetOverloadScale = 0x1f6b50, kMuldi3 = 0x217ae8, kFptoui = 0x219a38, kMemset = 0x21d0b8, kFields = 0x1e4450, kOldPosition = 0x1e44a0, kOffsetMoved = 0x1e44bc, kOffsetSet = 0x1e44ec, kOverload = 0x1e4510, kBurningManDone = 0x1e4620, kMoveCleared = 0x1e467c, kMoveSet = 0x1e4698, kStepSet = 0x1e46b8, kBaseSet = 0x1e46c8, kDirection = 0x1e4714, kSpeedRandom = 0x1e4748, kSpreadRandom = 0x1e47c0, kTurned = 0x1e4818, kWFlameRandom = 0x1e48d4, kWRandom = 0x1e4930, kSpinRandom = 0x1e4ac8, kSpinSet = 0x1e4b30, kMaskRandom = 0x1e4b58, kParticle = 0x1e4708
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFields:
+        goto fields;
+    case kOldPosition:
+        goto oldPosition;
+    case kOffsetMoved:
+        goto offsetMoved;
+    case kOffsetSet:
+        goto offsetSet;
+    case kOverload:
+        goto overload;
+    case kBurningManDone:
+        goto burningManDone;
+    case kMoveCleared:
+        goto moveCleared;
+    case kMoveSet:
+        goto moveSet;
+    case kStepSet:
+        goto stepSet;
+    case kBaseSet:
+        goto baseSet;
+    case kParticle:
+        goto particle;
+    case kDirection:
+        goto direction;
+    case kSpeedRandom:
+        goto speedRandom;
+    case kSpreadRandom:
+        goto spreadRandom;
+    case kTurned:
+        goto turned;
+    case kWFlameRandom:
+        goto wFlameRandom;
+    case kWRandom:
+        goto wRandom;
+    case kSpinRandom:
+        goto spinRandom;
+    case kSpinSet:
+        goto spinSet;
+    case kMaskRandom:
+        goto maskRandom;
+    default:
+        return;
+    }
+    call.open64(0x130, {{s7, 0xd0}, {s5, 0xb0}, {s2, 0x80}, {s0, 0x60}, {ra, 0xf0}, {fp, 0xe0}, {s6, 0xc0}, {s4, 0xa0}, {s3, 0x90}, {s1, 0x70}});
+    call.move(s7, a1);
+    call.move(s5, a2);
+    call.move(s2, a0);
+    call.write<uint32_t>(call.sp() + 0x120, f[24]);
+    call.write<uint32_t>(call.sp() + 0x118, f[23]);
+    call.write<uint32_t>(call.sp() + 0x110, f[22]);
+    call.write<uint32_t>(call.sp() + 0x108, f[21]);
+    call.write<uint32_t>(call.sp() + 0x100, f[20]);
+    if (call.callGuest(8, kTimerGetFieldsLastFrame, kFields)) return;
+fields:
+    call.move(s0, v0);
+    call.leave64(v1, 0 | 0xffffull);
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, call.reg64(v1) | 0x4ull);
+    call.leave64(v0, call.read<uint64_t>(call.reg(s2) + 0x2d70));
+    call.leave(a0, 4);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave(s4, call.reg(s2) + 0x2ce0);
+    if (call.reg64(v0) != call.reg64(a0))
+        goto move;
+    call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0x2d76)));
+    call.leave(v0, call.reg(v0) - call.reg(s0));
+    call.leave(v1, call.reg(v0) << 16);
+    call.write<uint16_t>(call.reg(s2) + 0x2d76, call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+        goto move;
+    call.write<uint32_t>(call.reg(s2) + 0x2d70, 0);
+    goto done;
+move:
+    call.leave(s3, call.reg(s2) + 0x2c90);
+    call.move(a0, s4);
+    call.move(a1, s3);
+    if (call.callGuest(8, kMathfCopyVector, kOldPosition)) return;
+oldPosition:
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x2d70));
+    call.leave64(v0, call.reg64(v0) & 0x60ull);
+    call.move(a0, s3);
+    if (call.reg64(v0) == 0)
+        goto noMatrices;
+    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x2de0));
+    call.move(a2, sp);
+    if (call.callGuest(8, kUtilUpdateEmitterMatrices, kOffsetMoved)) return;
+offsetMoved:
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x2d70));
+    call.leave(v0, 0xffff0000);
+    call.leave64(v0, call.reg64(v0) | 0xffdfull);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.write<uint32_t>(call.reg(s2) + 0x2d70, call.reg(v1));
+    goto offsetSet;
+noMatrices:
+    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x2de0));
+    call.leave(v0, 0x4c0000);
+    if (call.reg64(a1) != 0)
+        goto copyOffset;
+    call.leave(a1, call.reg(v0) + 0x7280);
+copyOffset:
+    call.move(a0, sp);
+    if (call.callGuest(8, kMathfCopyVector, kOffsetSet)) return;
+offsetSet:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s2) + 0x2d74))));
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint16_t>(call.reg(s2) + 0x2d74, 0);
+        goto done;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x2e40));
+    call.leave(v0, 7);
+    call.move(a1, s0);
+    if (call.reg64(v1) == call.reg64(v0))
+        goto checkCount;
+     if (call.callGuest(8, kTimerGetOverloadScale, kOverload)) return;
+overload:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[20] = call.reg(at);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x2e14);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto count;
+    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+    if (bozo::fcond(ctx))
+        goto lowest;
+    f[1] = bozo::fsub(ctx, f[20], f[1]);
+    call.leave(at, 0x3e000000); // 0.125f
+    f[2] = call.reg(at);
+    f[0] = bozo::fsub(ctx, f[20], f[0]);
+    f[20] = bozo::fdiv(ctx, f[0], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[2]));
+    if (!bozo::fcond(ctx))
+        goto count;
+lowest:
+    call.leave(at, 0x3e000000); // 0.125f
+    f[20] = call.reg(at);
+count:
+    f[2] = call.reg(s0);
+    f[2] = bozo::ps2f::fromInt(f[2]);
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x2d88);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x2db8);
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x2e70));
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x2e74));
+    call.leave(a0, call.reg(v0) - call.reg(v1));
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[0]);
+    f[0] = call.reg(a1);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(v1, call.reg(v1) + call.reg(a1));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    if (call.reg64(v0) != 0)
+        call.leave64(a1, call.reg64(a0));
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s2) + 0x2db8, f[1]);
+checkCount:
+    if (call.reg64(a1) == 0)
+    {
+        call.write<uint16_t>(call.reg(s2) + 0x2d74, 0);
+        goto done;
+    }
+    f[1] = call.reg(a1);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    call.leave(s6, call.read<uint32_t>(call.reg(s2) + 0x2e70));
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x2d70));
+    f[20] = f[0];
+    f[23] = bozo::fdiv(ctx, f[0], f[1]);
+    call.leave(v0, call.reg(s6) + call.reg(a1));
+    call.write<uint32_t>(call.reg(s2) + 0x2e70, call.reg(v0));
+    call.leave64(v1, call.reg64(v1) & 0x8000ull);
+    f[24] = f[23];
+    if (call.reg64(v1) == 0)
+        goto notBurningMan;
+    f[12] = f[23];
+    call.move(a2, s0);
+    call.move(t0, s7);
+    call.move(t1, s5);
+    call.move(a0, s2);
+    f[13] = f[12];
+    call.move(a3, sp);
+    if (call.callGuest(8, kParticleEmitFromBurningMan, kBurningManDone)) return;
+burningManDone:
+    call.write<uint16_t>(call.reg(s2) + 0x2d74, 0);
+    goto done;
+notBurningMan:
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x2e10));
+    call.leave(v0, 3);
+    call.write<uint32_t>(call.sp() + 0x50, call.reg(v0));
+    call.leave64(v0, call.reg64(v1) & 0x4ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave64(v0, call.reg64(v1) & 0x8ull);
+        if (c)
+            goto checkFlag8;
+    }
+    call.leave(v0, call.read<uint8_t>((call.reg(s2) + 0x2e44)));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave64(v0, call.reg64(v0) | 0x3ull);
+    call.leave64(v0, call.reg64(v0) & 0xffull);
+    call.write<uint32_t>(call.sp() + 0x50, call.reg(v0));
+    call.leave64(v0, call.reg64(v1) & 0x8ull);
+checkFlag8:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x50));
+    if (call.reg64(v0) == 0)
+        goto clearMove;
+    call.leave64(v1, call.reg64(v1) & 0xfeull);
+    call.write<uint32_t>(call.sp() + 0x50, call.reg(v1));
+clearMove:
+    call.leave(s1, call.sp() + 0x10);
+    call.leave(a1, 0);
+    call.move(a0, s1);
+    call.leave(a2, 0x10);
+    if (call.callGuest(8, kMemset, kMoveCleared)) return;
+moveCleared:
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x2d70));
+    call.leave64(v1, call.reg64(v1) & 0x40ull);
+    call.move(a1, s3);
+    if (call.reg64(v1) == 0)
+        goto moveSet;
+    call.move(a2, s4);
+    call.move(a0, s1);
+    if (call.callGuest(8, kMathfSubVector, kMoveSet)) return;
+moveSet:
+    f[12] = call.reg(s0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    call.move(a1, s1);
+    call.leave(s0, call.sp() + 0x20);
+    call.move(a0, s0);
+    f[12] = bozo::fdiv(ctx, f[20], f[12]);
+    if (call.callGuest(8, kMathfScaleVector, kStepSet)) return;
+stepSet:
+    call.move(a1, s0);
+    call.leave(a0, call.sp() + 0x30);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMathfSubVector, kBaseSet)) return;
+baseSet:
+    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x2e60));
+    call.leave(v1, call.reg(s6) << 4);
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x2e64));
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x2e70));
+    call.leave(s3, call.reg(a1) + call.reg(v1));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s6)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s4, call.reg(a0) + call.reg(v1));
+    if (call.reg64(v0) == 0)
+        goto emitted;
+    call.leave(a2, call.reg(s2) + 0x2ca0);
+    call.leave(v0, call.reg(s2) + 0x2940);
+    call.leave(v1, call.reg(s2) + 0x2b40);
+    call.write<uint32_t>(call.sp() + 0x58, call.reg(a2));
+    call.write<uint32_t>(call.sp() + 0x5c, call.reg(v0));
+    call.leave(fp, call.sp() + 0x40);
+    call.write<uint32_t>(call.sp() + 0x54, call.reg(v1));
+particle:
+    f[12] = call.read<uint32_t>(call.reg(s2) + 0x2da0);
+    call.move(a0, fp);
+    if (call.callGuest(8, kUtilGenerateRandomNormalizedVector, kDirection)) return;
+direction:
+    f[0] = call.read<uint32_t>(call.sp() + 0x48);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x2d8c);
+    f[21] = call.read<uint32_t>(call.reg(s2) + 0x2d7c);
+    f[20] = call.read<uint32_t>(call.reg(s2) + 0x2d78);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
+    call.write<uint32_t>(call.sp() + 0x48, f[0]);
+    if (!bozo::fcond(ctx))
+        goto lowSpeed;
+    call.leave(a1, 0x41c60000);
+    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
+    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    if (call.callGuest(8, kMuldi3, kSpeedRandom)) return;
+speedRandom:
+    call.leave64(s1, call.reg64(v0) + 0x3039ull);
+    call.leave(v1, 0x7f0000);
+    call.leave64(v1, call.reg64(v1) | 0xffffull);
+    call.leave64(v0, call.reg64(s1) >> 9);
+    call.leave(a0, 0x3f800000);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[2] = call.reg(at);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    f[1] = bozo::fsub(ctx, f[21], f[20]);
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
+    call.write<uint64_t>(sym::seed, call.reg64(s1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    f[22] = bozo::fadd(ctx, f[1], f[20]);
+    goto spread;
+lowSpeed:
+    f[22] = f[20];
+spread:
+    f[21] = call.read<uint32_t>(call.reg(s2) + 0x2d94);
+    f[20] = call.read<uint32_t>(call.reg(s2) + 0x2d90);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x58));
+    if (!bozo::fcond(ctx))
+        goto turn;
+    call.leave(a1, 0x41c60000);
+    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
+    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    if (call.callGuest(8, kMuldi3, kSpreadRandom)) return;
+spreadRandom:
+    call.leave64(s1, call.reg64(v0) + 0x3039ull);
+    call.leave(v1, 0x7f0000);
+    call.leave64(v1, call.reg64(v1) | 0xffffull);
+    call.leave64(v0, call.reg64(s1) >> 9);
+    call.leave(a0, 0x3f800000);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[2] = call.reg(at);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    f[1] = bozo::fsub(ctx, f[21], f[20]);
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
+    call.write<uint64_t>(sym::seed, call.reg64(s1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    f[20] = bozo::fadd(ctx, f[1], f[20]);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x58));
+turn:
+    call.move(a1, fp);
+    call.move(a2, fp);
+    if (call.callGuest(8, kMulTransVec, kTurned)) return;
+turned:
+    f[1] = call.read<uint32_t>(call.sp() + 0x40);
+    f[0] = call.read<uint32_t>(call.sp() + 0x30);
+    f[1] = bozo::fmul(ctx, f[1], f[22]);
+    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x2e40));
+    call.leave(v0, call.reg(s0) - 0x7);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.leave(v0, call.reg64(v0) < 0x2ull);
+    call.write<uint32_t>(call.reg(s4), f[1]);
+    f[0] = call.read<uint32_t>(call.sp() + 0x44);
+    f[1] = call.read<uint32_t>(call.sp() + 0x34);
+    f[0] = bozo::fmul(ctx, f[0], f[22]);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(s4) + 4, f[0]);
+    f[1] = call.read<uint32_t>(call.sp() + 0x48);
+    f[0] = call.read<uint32_t>(call.sp() + 0x38);
+    f[1] = bozo::fmul(ctx, f[1], f[22]);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s4) + 8, f[1]);
+    f[2] = call.read<uint32_t>(call.sp() + 0x40);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x2ce0);
+    f[2] = bozo::fmul(ctx, f[2], f[20]);
+    f[0] = call.read<uint32_t>(call.sp() + 0x10);
+    f[0] = bozo::fmul(ctx, f[0], f[23]);
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s3), f[1]);
+    f[2] = call.read<uint32_t>(call.sp() + 0x44);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x2ce4);
+    f[2] = bozo::fmul(ctx, f[2], f[20]);
+    f[0] = call.read<uint32_t>(call.sp() + 0x14);
+    f[0] = bozo::fmul(ctx, f[0], f[23]);
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s3) + 4, f[1]);
+    f[2] = call.read<uint32_t>(call.sp() + 0x48);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x2ce8);
+    f[2] = bozo::fmul(ctx, f[2], f[20]);
+    f[0] = call.read<uint32_t>(call.sp() + 0x18);
+    f[0] = bozo::fmul(ctx, f[0], f[23]);
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s3) + 8, f[1]);
+    if (call.reg64(v0) == 0)
+        goto notFlame;
+    call.leave(a1, 0x41c60000);
+    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
+    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    if (call.callGuest(8, kMuldi3, kWFlameRandom)) return;
+wFlameRandom:
+    call.leave64(s1, call.reg64(v0) + 0x3039ull);
+    call.leave(v1, 0x7f0000);
+    call.leave64(v1, call.reg64(v1) | 0xffffull);
+    call.leave64(v0, call.reg64(s1) >> 9);
+    call.leave(a0, 0x3f800000);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.write<uint64_t>(sym::seed, call.reg64(s1));
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
+    f[0] = call.reg(v0);
+    call.write<uint32_t>(call.reg(s3) + 0xc, f[0]);
+    goto bounds;
+notFlame:
+    f[21] = call.read<uint32_t>(call.reg(s2) + 0x2d9c);
+    f[20] = call.read<uint32_t>(call.reg(s2) + 0x2d98);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
+    if (!bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s3) + 0xc, f[20]);
+        goto keepSeed;
+    }
+    call.leave(a1, 0x41c60000);
+    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
+    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    if (call.callGuest(8, kMuldi3, kWRandom)) return;
+wRandom:
+    call.leave64(s1, call.reg64(v0) + 0x3039ull);
+    call.leave(v1, 0x7f0000);
+    call.leave64(v1, call.reg64(v1) | 0xffffull);
+    call.leave64(v0, call.reg64(s1) >> 9);
+    call.leave(a0, 0x3f800000);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[2] = call.reg(at);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    f[1] = bozo::fsub(ctx, f[21], f[20]);
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
+    call.write<uint64_t>(sym::seed, call.reg64(s1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    f[1] = bozo::fadd(ctx, f[1], f[20]);
+    call.write<uint32_t>(call.reg(s3) + 0xc, f[1]);
+    goto bounds;
+keepSeed:
+    call.leave64(s1, call.read<uint64_t>(sym::seed));
+bounds:
+    if (call.reg64(s6) != 0)
+    {
+        f[0] = call.read<uint32_t>(call.reg(s7));
+        goto widen;
+    }
+    f[0] = call.read<uint32_t>(call.reg(s3));
+    call.write<uint32_t>(call.reg(s5), f[0]);
+    call.write<uint32_t>(call.reg(s7), f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s3) + 4);
+    call.write<uint32_t>(call.reg(s5) + 4, f[1]);
+    call.write<uint32_t>(call.reg(s7) + 4, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s3) + 8);
+    call.write<uint32_t>(call.reg(s5) + 8, f[0]);
+    call.write<uint32_t>(call.reg(s7) + 8, f[0]);
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x2d98);
+    f[2] = call.read<uint32_t>(call.reg(s2) + 0x2d9c);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    f[1] = f[0];
+    if (!bozo::fcond(ctx))
+        goto maxW;
+    f[1] = f[2];
+maxW:
+    call.write<uint32_t>(call.reg(s5) + 0xc, f[1]);
+    f[0] = 0;
+    f[2] = call.read<uint32_t>(call.reg(s2) + 0x2e24);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    if (!bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s4) + 0xc, 0);
+        goto spin;
+    }
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s2) + 0x2e2a))));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    f[0] = bozo::fmul(ctx, f[2], f[0]);
+    f[0] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s5) + 0xc, f[0]);
+    goto noSpin;
+widen:
+    f[1] = call.read<uint32_t>(call.reg(s3));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s7), f[1]);
+        goto widenMinY;
+    }
+widenMinY:
+    f[0] = call.read<uint32_t>(call.reg(s7) + 4);
+    f[1] = call.read<uint32_t>(call.reg(s3) + 4);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s7) + 4, f[1]);
+        goto widenMinZ;
+    }
+widenMinZ:
+    f[0] = call.read<uint32_t>(call.reg(s7) + 8);
+    f[1] = call.read<uint32_t>(call.reg(s3) + 8);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s7) + 8, f[1]);
+        goto widenMaxX;
+    }
+widenMaxX:
+    f[0] = call.read<uint32_t>(call.reg(s5));
+    f[1] = call.read<uint32_t>(call.reg(s3));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s5), f[1]);
+        goto widenMaxY;
+    }
+widenMaxY:
+    f[0] = call.read<uint32_t>(call.reg(s5) + 4);
+    f[1] = call.read<uint32_t>(call.reg(s3) + 4);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s5) + 4, f[1]);
+        goto widenMaxZ;
+    }
+widenMaxZ:
+    f[0] = call.read<uint32_t>(call.reg(s5) + 8);
+    f[1] = call.read<uint32_t>(call.reg(s3) + 8);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s5) + 8, f[1]);
+        goto noSpin;
+    }
+noSpin:
+    call.write<uint32_t>(call.reg(s4) + 0xc, 0);
+spin:
+    f[20] = call.read<uint32_t>(call.reg(s2) + 0x2da4);
+    f[0] = call.read<uint32_t>(call.reg(s4) + 0xc);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    call.leave(v0, 7);
+    if (!bozo::fcond(ctx))
+        goto noSpinValue;
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x5c));
+    if (call.reg64(s0) == call.reg64(v0))
+        goto clearSpin;
+    call.leave(a1, 0x41c60000);
+    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
+    call.move(a0, s1);
+    if (call.callGuest(8, kMuldi3, kSpinRandom)) return;
+spinRandom:
+    call.leave64(s1, call.reg64(v0) + 0x3039ull);
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s2) + 0x2e2a))));
+    call.leave(v0, 0x7f0000);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave64(v1, call.reg64(s1) >> 9);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    f[1] = call.reg(a0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(v0, 0x3f800000);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[2] = call.reg(at);
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x5c));
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    f[0] = call.reg(v1);
+    call.leave(s0, call.reg(s6) << 1);
+    call.leave(s0, call.reg(a2) + call.reg(s0));
+    call.write<uint64_t>(sym::seed, call.reg64(s1));
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    f[12] = f[1];
+    call.write<uint32_t>(call.reg(s4) + 0xc, f[1]);
+    if (call.callGuest(8, kFptoui, kSpinSet)) return;
+spinSet:
+    call.write<uint16_t>(call.reg(s0), call.reg(v0));
+    goto mask;
+noSpinValue:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x5c));
+clearSpin:
+    call.leave(v0, call.reg(s6) << 1);
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    call.write<uint16_t>(call.reg(v0), 0);
+mask:
+    call.leave(a1, 0x41c60000);
+    call.leave64(a1, call.reg64(a1) | 0x4e6dull);
+    call.move(a0, s1);
+    if (call.callGuest(8, kMuldi3, kMaskRandom)) return;
+maskRandom:
+    call.leave(s3, call.reg(s3) + 0x10);
+    call.leave64(v0, call.reg64(v0) + 0x3039ull);
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x54));
+    call.leave64(v1, call.reg64(v0) >> 16);
+    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x50));
+    call.leave64(v1, call.reg64(v1) & 0xffull);
+    call.leave(a0, call.reg(a2) + call.reg(s6));
+    call.leave(s4, call.reg(s4) + 0x10);
+    call.leave64(v1, call.reg64(v0) & call.reg64(v1));
+    call.leave(s6, call.reg(s6) + 1);
+    call.write<uint8_t>(call.reg(a0), call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x2e70));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s6)) < static_cast<int64_t>(call.reg64(v0)));
+    f[23] = bozo::fadd(ctx, f[23], f[24]);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kParticle)) return;
+        goto particle;
+    }
+emitted:
+    call.write<uint16_t>(call.reg(s2) + 0x2d74, 0);
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x60));
+    f[24] = call.read<uint32_t>(call.sp() + 0x120);
+    f[23] = call.read<uint32_t>(call.sp() + 0x118);
+    f[22] = call.read<uint32_t>(call.sp() + 0x110);
+    f[21] = call.read<uint32_t>(call.sp() + 0x108);
+    f[20] = call.read<uint32_t>(call.sp() + 0x100);
+    call.leave(sp, call.sp() + 0x130);
+    return;
+}
+TMB_RESUMES(0x1e4400, 0x1e4450u, 0x1e44a0u, 0x1e44bcu, 0x1e44ecu, 0x1e4510u, 0x1e4620u, 0x1e467cu, 0x1e4698u, 0x1e46b8u, 0x1e46c8u, 0x1e4708u, 0x1e4714u, 0x1e4748u, 0x1e47c0u, 0x1e4818u, 0x1e48d4u, 0x1e4930u, 0x1e4ac8u, 0x1e4b30u, 0x1e4b58u);

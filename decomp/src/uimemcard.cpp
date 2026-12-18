@@ -1,6 +1,7 @@
 // TMB decompilation: uimemcard. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
@@ -3140,3 +3141,784 @@ TMB_RESUMES(0x1a3828, 0x1a386cu, 0x1a3894u, 0x1a38a8u, 0x1a38d4u, 0x1a38ecu, 0x1
             0x1a3960u, 0x1a3984u, 0x1a39b4u);
 
 TMB_WAITS(0x1a3828);
+// bool UiMemCard::loop(void): one pass of the memory card screen. Flags (+0xac) and +0x130 cleared, the button prompt
+// "X BUTTON - SELECT     ' BUTTON - BACK" (0x4f0ce8) copied to +0x168 and +0x1e8 set. When the card
+// (TwistedMemoryCard at shell + 0x19e48) has its +0x40 set: with +0xf0 set and +0xd8 not -1 the selection (+0xa8)
+// returns to +0xd8 (+0xd8 = -1; +0xd4, +0xc4, +0xf0, +0xfc, +0xd0 cleared); the card's +0x40 cleared and the save size
+// recomputed (calcCurSaveSize; also when the size +0xb0 is unknown, -1). Then by state (+0x0): 1 ErrorScreen("ERROR
+// READING MEMORY CARD", "(8MB)(FOR PLAYSTATION*2), LOAD FAILED"), 2 ErrorScreen("ERROR SAVING GAME DATA", "SAVE
+// FAILED"), 4 ErrorScreen("UNKNOWN MEMORY CARD", "(8MB)(FOR PLAYSTATION*2) ERROR"), 3 cardPulledOutScreen; otherwise
+// a delay (+0xe8) counts down with the prompt emptied and flags |= 0xf, or at 0 the selection's handler is called (the
+// member-function pointer at this + 8 + selection * 8: delta +0, function +4); an answer not 0 is kept (+0xc0 = -1),
+// +0xe8 = 2 and the selection moves on (+0xa8 + 1, +0xbc from this + 0x80 + 4 * selection). Then showButtonPrompt and
+// handleInput; when the selection's entry has no index (+0xa clear) +0x120 = 1, reset(true) and the answer is +0xc8 >
+// 0; else 0. s0 this, s1 2.
+TMB_ROUTINE(0x19e490, "loop__9UiMemCard", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kReset = 0x19e388, kShowButtonPrompt = 0x19e6f8, kHandleInput = 0x19ee30, kCalcCurSaveSize = 0x19f408, kErrorScreen = 0x19f4f0, kCardPulledOutScreen = 0x19f658, kSized = 0x19e5b0, kErrorShown = 0x19e610, kPulledShown = 0x19e628, kPrompted = 0x19e6a4, kInputHandled = 0x19e6ac, kReset2 = 0x19e6d8, kHandled = 0x19e670
+    };
+    const auto finish = [&] { call.close64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSized:
+        goto sized;
+    case kErrorShown:
+        goto errorShown;
+    case kPulledShown:
+        goto pulledShown;
+    case kHandled:
+        goto handled;
+    case kPrompted:
+        goto prompted;
+    case kInputHandled:
+        goto inputHandled;
+    case kReset2:
+        goto reset2;
+    default:
+        return;
+    }
+    call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
+    call.leave(v0, 0x4f0000);
+    call.leave(v1, 1);
+    call.move(s0, a0);
+    call.leave(a0, 0xffffffff);
+    call.write<uint32_t>(call.reg(s0) + 0xac, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x130, 0);
+    call.leave(t0, call.reg(v0) + 0xce8);
+    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(a1)));
+    call.leave64(a1, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(a1)));
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0xf), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 8), call.reg64(a2)));
+    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0x17), call.reg64(a3)));
+    call.leave64(a3, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 0x10), call.reg64(a3)));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x16f), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x168), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x177), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x170), call.reg64(a2));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x17f), call.reg64(a3));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x178), call.reg64(a3));
+    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0x1f), call.reg64(a1)));
+    call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 0x18), call.reg64(a1)));
+    call.leave64(a2, tmb::decomp::lifted::lwl(call, (call.reg(t0) + 0x23), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::lwr(call, (call.reg(t0) + 0x20), call.reg64(a2)));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(t0) + 0x24))));
+    tmb::decomp::lifted::sdl(call, (call.reg(s0) + 0x187), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.reg(s0) + 0x180), call.reg64(a1));
+    tmb::decomp::lifted::swl(call, (call.reg(s0) + 0x18b), call.reg64(a2));
+    tmb::decomp::lifted::swr(call, (call.reg(s0) + 0x188), call.reg64(a2));
+    call.write<uint8_t>(call.reg(s0) + 0x18c, call.reg(a3));
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(t0) + 0x25))));
+    call.write<uint8_t>(call.reg(s0) + 0x18d, call.reg(a1));
+    call.write<uint32_t>(call.reg(s0) + 0x1e8, call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xb0));
+    call.leave(a1, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v0) == call.reg64(a0))
+        goto sizeUnknown;
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x9e48ull);
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x40));
+    call.leave(v0, 0x10000);
+    if (call.reg64(v1) == 0)
+        goto sized;
+    call.leave64(v0, call.reg64(v0) | 0x9e48ull);
+    goto cardChanged;
+sizeUnknown:
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x9e48ull);
+cardChanged:
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x40));
+    call.leave(v0, 0x10000);
+    if (call.reg64(v1) == 0)
+        goto resize;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xf0));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x10000);
+        if (c)
+            goto resize;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xd8));
+    if (call.reg64(v0) == call.reg64(a0))
+    {
+        call.leave(v0, 0x10000);
+        goto resize;
+    }
+    call.write<uint32_t>(call.reg(s0) + 0xa8, call.reg(v0));
+    call.write<uint32_t>(call.reg(s0) + 0xd8, call.reg(a0));
+    call.write<uint32_t>(call.reg(s0) + 0xd4, 0);
+    call.write<uint32_t>(call.reg(s0) + 0xc4, 0);
+    call.write<uint32_t>(call.reg(s0) + 0xf0, 0);
+    call.write<uint32_t>(call.reg(s0) + 0xfc, 0);
+    call.write<uint32_t>(call.reg(s0) + 0xd0, 0);
+    call.leave(v0, 0x10000);
+resize:
+    call.move(a0, s0);
+    call.leave64(v0, call.reg64(v0) | 0x9e48ull);
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v0) + 0x40, 0);
+    if (call.callGuest(8, kCalcCurSaveSize, kSized)) return;
+sized:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, 1);
+    call.leave(s1, 2);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto notReadError;
+    call.leave(a1, 0x4f0000);
+    call.leave(a2, 0x4f0000);
+    call.leave(a1, call.reg(a1) + 0xd10);
+    call.leave(a2, call.reg(a2) + 0xd30);
+    goto errorScreen;
+notReadError:
+    call.leave(v0, 4);
+    if (call.reg64(v1) != call.reg64(s1))
+        goto notSaveError;
+    call.leave(a1, 0x4f0000);
+    call.leave(a2, 0x4f0000);
+    call.leave(a1, call.reg(a1) + 0xd58);
+    call.leave(a2, call.reg(a2) + 0xd70);
+    goto errorScreen;
+notSaveError:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto notUnknownCard;
+    }
+    call.leave(a1, 0x4f0000);
+    call.leave(a2, 0x4f0000);
+    call.leave(a1, call.reg(a1) + 0xd80);
+    call.leave(a2, call.reg(a2) + 0xd98);
+errorScreen:
+    call.move(a0, s0);
+    if (call.callGuest(8, kErrorScreen, kErrorShown)) return;
+errorShown:
+     goto prompt;
+notUnknownCard:
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe8));
+        goto delay;
+    }
+    call.move(a0, s0);
+    if (call.callGuest(8, kCardPulledOutScreen, kPulledShown)) return;
+pulledShown:
+     goto prompt;
+delay:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(v0) - 0x1);
+        if (c)
+            goto handler;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xac));
+    call.write<uint32_t>(call.reg(s0) + 0xe8, call.reg(v0));
+    call.leave64(v1, call.reg64(v1) | 0xfull);
+    call.write<uint8_t>(call.reg(s0) + 0x168, 0);
+    call.write<uint32_t>(call.reg(s0) + 0xac, call.reg(v1));
+    goto prompt;
+handler:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xa8));
+    call.leave(v1, call.reg(v1) << 3);
+    call.leave(v0, call.reg(s0) + call.reg(v1));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 8))));
+    call.move(v1, v0);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xc));
+    {
+        const uint32_t target = call.reg(v0);
+        call.leave(a0, call.reg(s0) + call.reg(a0));
+        if (call.callGuest(8, target, kHandled)) return;
+    }
+handled:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0xffffffff);
+        if (c)
+            goto prompt;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xa8));
+    call.write<uint32_t>(call.reg(s0) + 0xc0, call.reg(v0));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint32_t>(call.reg(s0) + 0xe8, call.reg(s1));
+    call.leave(v0, call.reg(v1) << 2);
+    call.write<uint32_t>(call.reg(s0) + 0xa8, call.reg(v1));
+    call.leave(v0, call.reg(s0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x80));
+    call.write<uint32_t>(call.reg(s0) + 0xbc, call.reg(v1));
+prompt:
+    call.move(a0, s0);
+    if (call.callGuest(8, kShowButtonPrompt, kPrompted)) return;
+prompted:
+    call.move(a0, s0);
+    if (call.callGuest(8, kHandleInput, kInputHandled)) return;
+inputHandled:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xa8));
+    call.leave(v0, call.reg(v0) << 3);
+    call.leave(v0, call.reg(s0) + call.reg(v0));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 0xa))));
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(v0, 0);
+        goto done;
+    }
+    call.leave(v0, 1);
+    call.move(a0, s0);
+    call.write<uint32_t>(call.reg(s0) + 0x120, call.reg(v0));
+    call.leave(a1, 1);
+    if (call.callGuest(8, kReset, kReset2)) return;
+reset2:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc8));
+    call.leave(v0, 0 < call.reg64(v0));
+done:
+    return finish();
+}
+TMB_RESUMES(0x19e490, 0x19e5b0u, 0x19e610u, 0x19e628u, 0x19e670u, 0x19e6a4u, 0x19e6acu, 0x19e6d8u);
+TMB_WAITS(0x19e490);
+
+// void UiMemCard::textSize(bool title, bool small, bool lines): the text layout from the interrupt state (+0x114, n):
+// the line height (+0x11c) 0x1b - (int)(n * 0.5 * 27.0), x (+0x128) 0x140, y (+0x12c) 0xaa - (int)(n * 0.5 * 170.0),
+// the character size 0xb - (int)(n * 0.5 * 11.0) (the double helpers __litodp, __dpmul, __dptoli); with lines the
+// line height less 8 / (n + 1) (the divide traps on n = -1). Then the colour and size (fontSetCharSizesInSubPixels,
+// jumped to, height 0x30 and -0x30): small: colour (0x56, 0x44, 0x30), width size * 2 * 16 at 0x140; title: with lines
+// colour (0x56, 0x44, 0x30), size * 1.35f * 16 at 0xd8, else size * 1.6f * 16 at 0x100; neither: colour (0x2b, 0x23,
+// 0x16), size * 1.35f * 16 at 0xd8. s0 0.5, s1 this, s2 n, s3 the size, s4 lines, s5 small, s6 title, f20 1.35f.
+TMB_ROUTINE(0x19f118, "textSize__9UiMemCardbbb", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFontSetColor = 0x1c4258, kFontSetCharSizesInSubPixels = 0x1c4700, kDpmul = 0x218018, kLitodp = 0x218590, kDptoli = 0x218648, kHeightN = 0x19f168, kHeightHalf = 0x19f174, kHeightScaled = 0x19f184, kHeight = 0x19f18c, kYN = 0x19f1a8, kYHalf = 0x19f1b4, kYScaled = 0x19f1c4, kY = 0x19f1cc, kSizeN = 0x19f1e4, kSizeHalf = 0x19f1f0, kSizeScaled = 0x19f200, kSize = 0x19f208, kSmallColour = 0x19f24c, kTitleLinesColour = 0x19f2cc, kTitleColour = 0x19f338, kPlainColour = 0x19f3a8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kHeightN:
+        goto heightN;
+    case kHeightHalf:
+        goto heightHalf;
+    case kHeightScaled:
+        goto heightScaled;
+    case kHeight:
+        goto height;
+    case kYN:
+        goto yN;
+    case kYHalf:
+        goto yHalf;
+    case kYScaled:
+        goto yScaled;
+    case kY:
+        goto y;
+    case kSizeN:
+        goto sizeN;
+    case kSizeHalf:
+        goto sizeHalf;
+    case kSizeScaled:
+        goto sizeScaled;
+    case kSize:
+        goto size;
+    case kSmallColour:
+        goto smallColour;
+    case kTitleLinesColour:
+        goto titleLinesColour;
+    case kTitleColour:
+        goto titleColour;
+    case kPlainColour:
+        goto plainColour;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
+    call.move(s6, a1);
+    call.move(s5, a2);
+    call.move(s4, a3);
+    call.leave(s3, 0xb);
+    call.move(s1, a0);
+    call.write<uint32_t>(call.sp() + 0x80, f[20]);
+    call.leave64(s0, 0 | 0xff80ull);
+    call.leave64(s0, call.reg64(s0) << 46);
+    f[20] = call.read<uint32_t>(0x4f95d4); // 1.35f
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x114));
+    if (call.callGuest(8, kLitodp, kHeightN)) return;
+heightN:
+    call.move(a0, v0);
+    call.move(a1, s0);
+    if (call.callGuest(8, kDpmul, kHeightHalf)) return;
+heightHalf:
+    call.leave64(a1, 0 | 0x8076ull);
+    call.leave64(a1, call.reg64(a1) << 47);
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpmul, kHeightScaled)) return;
+heightScaled:
+    call.move(a0, v0);
+    if (call.callGuest(8, kDptoli, kHeight)) return;
+height:
+    call.leave(v1, 0x1b);
+    call.leave(a1, 0x140);
+    call.leave(v1, call.reg(v1) - call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x114));
+    call.write<uint32_t>(call.reg(s1) + 0x11c, call.reg(v1));
+    call.write<uint32_t>(call.reg(s1) + 0x128, call.reg(a1));
+    if (call.callGuest(8, kLitodp, kYN)) return;
+yN:
+    call.move(a0, v0);
+    call.move(a1, s0);
+    if (call.callGuest(8, kDpmul, kYHalf)) return;
+yHalf:
+    call.leave(at, 0x4f0000); // 7.255e-39f
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0xdb8));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpmul, kYScaled)) return;
+yScaled:
+    call.move(a0, v0);
+    if (call.callGuest(8, kDptoli, kY)) return;
+y:
+    call.leave(s2, call.read<uint32_t>(call.reg(s1) + 0x114));
+    call.leave(v1, 0xaa);
+    call.leave(v1, call.reg(v1) - call.reg(v0));
+    call.write<uint32_t>(call.reg(s1) + 0x12c, call.reg(v1));
+    call.move(a0, s2);
+    if (call.callGuest(8, kLitodp, kSizeN)) return;
+sizeN:
+    call.move(a0, v0);
+    call.move(a1, s0);
+    if (call.callGuest(8, kDpmul, kSizeHalf)) return;
+sizeHalf:
+    call.leave64(a1, 0 | 0x804cull);
+    call.leave64(a1, call.reg64(a1) << 47);
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpmul, kSizeScaled)) return;
+sizeScaled:
+    call.move(a0, v0);
+    if (call.callGuest(8, kDptoli, kSize)) return;
+size:
+    call.leave(s3, call.reg(s3) - call.reg(v0));
+    if (call.reg64(s4) == 0)
+        goto colour;
+    call.leave(v1, call.reg(s2) + 1);
+    call.leave(a0, 8);
+    bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1));
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x19f220;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto lineHeight;
+    }
+lineHeight:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x11c));
+    call.leave64(a0, ctx->lo);
+    call.leave(v0, call.reg(v0) - call.reg(a0));
+    call.write<uint32_t>(call.reg(s1) + 0x11c, call.reg(v0));
+colour:
+    call.leave(a0, 0);
+    if (call.reg64(s5) == 0)
+        goto notSmall;
+    call.leave(a1, 0x56);
+    call.leave(a2, 0x44);
+    call.leave(a3, 0x30);
+    if (call.callGuest(8, kFontSetColor, kSmallColour)) return;
+smallColour:
+    f[0] = call.reg(s3);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(at, 0x41800000); // 16.0f
+    f[1] = call.reg(at);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave(a0, 0);
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave(a1, 0x140);
+    f[0] = bozo::fadd(ctx, f[0], f[0]);
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave(a3, 0xffffffd0);
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(t0, 0x30);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave(sp, call.sp() + 0x90);
+    call.jumpGuest(kFontSetCharSizesInSubPixels);
+    return;
+notSmall:
+    call.leave(a1, 0x2b);
+    if (call.reg64(s6) == 0)
+        goto plain;
+    call.leave(a1, 0x56);
+    if (call.reg64(s4) == 0)
+        goto titleLarge;
+    call.leave(a0, 0);
+    call.leave(a2, 0x44);
+    call.leave(a3, 0x30);
+    if (call.callGuest(8, kFontSetColor, kTitleLinesColour)) return;
+titleLinesColour:
+    f[0] = call.reg(s3);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(at, 0x41800000); // 16.0f
+    f[1] = call.reg(at);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave(a0, 0);
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave(a1, 0xd8);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave(a3, 0xffffffd0);
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(t0, 0x30);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave(sp, call.sp() + 0x90);
+    call.jumpGuest(kFontSetCharSizesInSubPixels);
+    return;
+titleLarge:
+    call.leave(a2, 0x44);
+    call.leave(a3, 0x30);
+    if (call.callGuest(8, kFontSetColor, kTitleColour)) return;
+titleColour:
+    f[0] = call.reg(s3);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    f[1] = call.read<uint32_t>(0x4f95d8); // 1.6f
+    call.leave(at, 0x41800000); // 16.0f
+    f[2] = call.reg(at);
+    call.leave(a0, 0);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave(a1, 0x100);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave(a3, 0xffffffd0);
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave(t0, 0x30);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave(sp, call.sp() + 0x90);
+    call.jumpGuest(kFontSetCharSizesInSubPixels);
+    return;
+plain:
+    call.leave(a2, 0x23);
+    call.leave(a3, 0x16);
+    if (call.callGuest(8, kFontSetColor, kPlainColour)) return;
+plainColour:
+    f[0] = call.reg(s3);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(at, 0x41800000); // 16.0f
+    f[1] = call.reg(at);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave(a0, 0);
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave(a1, 0xd8);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave(a3, 0xffffffd0);
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(t0, 0x30);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave(sp, call.sp() + 0x90);
+    call.jumpGuest(kFontSetCharSizesInSubPixels);
+    return;
+}
+TMB_RESUMES(0x19f118, 0x19f168u, 0x19f174u, 0x19f184u, 0x19f18cu, 0x19f1a8u, 0x19f1b4u, 0x19f1c4u, 0x19f1ccu, 0x19f1e4u, 0x19f1f0u, 0x19f200u, 0x19f208u, 0x19f24cu, 0x19f2ccu, 0x19f338u, 0x19f3a8u);
+TMB_WAITS(0x19f118);
+
+// int UiMemCard::DEBUGCheckedUnformat(void): the debug unformat screen. The four lines' pointers (0x4f1368: "NOW
+// UNFORMATTING", "MEMORY CARD XXXX X  ", "DO NOT REMOVE CARD, TURN OFF", "OR RESET THE PLAYSTATION*2") copied to sp
+// (unaligned doublewords); +0xd0 cleared; the slot's name (+0x148) sprintf'd ("%s") over the second line's text.
+// setMaxSelect(1); unless doStandardAccessChecks(0) passes the answer is 0. By the countdown (+0xc0): 0: the four lines
+// printed centred one line height (+0x11c) apart from (+0x128, +0x12c) (sub-pixels: << 4), the card (shell + 0x19e48)
+// asked getCardInfo(0) and unformatted (unformatMemoryCard), +0xc0 = -1; 1. Above 0: the four lines, +0xc0 less one; 0.
+// Below 0: UNFORMATTED_PROMPT_991's four lines ("-- DEBUG --", "DO YOU WANT TO UNFORMAT?", "YES", "NO"), each with
+// textSize(true, false, false) when it is a title (line < 2) or the selected one (line == selection (+0xbc) + 2), else
+// textSize(false, false, false); then textSize(true, false, false); with +0x144 set, selection 0 (YES) and +0xc0 -1,
+// +0xc0 = 3; 0. s0 the line, s1 this, s2 the line's text.
+TMB_ROUTINE(0x1a1798, "DEBUGCheckedUnformat__9UiMemCard", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kTextSize = 0x19f118, kDoStandardAccessChecks = 0x1a39e8, kSetMaxSelect = 0x1a3b50, kFontSpritePrintCentered = 0x1c4568, kFontSetCursorAtSubPixel = 0x1c47b8, kGetCardInfo = 0x1dcfe0, kUnformatMemoryCard = 0x1dde20, kSprintf = 0x21d6f0, kSlotNamed = 0x1a17f0, kMaxSet = 0x1a17fc, kChecked = 0x1a1808, kNowCursor = 0x1a184c, kNowLine = 0x1a185c, kCardInfo = 0x1a1880, kUnformatted = 0x1a188c, kWaitCursor = 0x1a18cc, kWaitLine = 0x1a18dc, kBright = 0x1a1930, kDim = 0x1a1948, kPromptCursor = 0x1a1970, kPromptLine = 0x1a1980, kSizeReset = 0x1a19a0, kNowLoop = 0x1a1828, kWaitLoop = 0x1a18a8, kPromptLoop = 0x1a1908
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x50, {{s1, 0x20}, {ra, 0x40}, {s2, 0x30}, {s0, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSlotNamed:
+        goto slotNamed;
+    case kMaxSet:
+        goto maxSet;
+    case kChecked:
+        goto checked;
+    case kNowLoop:
+        goto nowLoop;
+    case kNowCursor:
+        goto nowCursor;
+    case kNowLine:
+        goto nowLine;
+    case kCardInfo:
+        goto cardInfo;
+    case kUnformatted:
+        goto unformatted;
+    case kWaitLoop:
+        goto waitLoop;
+    case kWaitCursor:
+        goto waitCursor;
+    case kWaitLine:
+        goto waitLine;
+    case kPromptLoop:
+        goto promptLoop;
+    case kBright:
+        goto bright;
+    case kDim:
+        goto dim;
+    case kPromptCursor:
+        goto promptCursor;
+    case kPromptLine:
+        goto promptLine;
+    case kSizeReset:
+        goto sizeReset;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s1, 0x20}, {ra, 0x40}, {s2, 0x30}, {s0, 0x10}});
+    call.leave(v0, 0x4f0000);
+    call.move(s1, a0);
+    call.leave(a2, call.reg(v0) + 0x1368);
+    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v1)));
+    call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(v1)));
+    call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0xf), call.reg64(a0)));
+    call.leave64(a0, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 8), call.reg64(a0)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(a0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(a0));
+    call.write<uint32_t>(call.reg(s1) + 0xd0, 0);
+    call.leave(a1, 0x500000);
+    call.leave(a1, call.reg(a1) - 0x4b78);
+    call.leave(a2, call.reg(s1) + 0x148);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    if (call.callGuest(8, kSprintf, kSlotNamed)) return;
+slotNamed:
+    call.move(a0, s1);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kSetMaxSelect, kMaxSet)) return;
+maxSet:
+    call.move(a0, s1);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kDoStandardAccessChecks, kChecked)) return;
+checked:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0);
+        if (c)
+            goto done;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xc0));
+    call.leave(s0, 0);
+    if (call.reg64(v0) != 0)
+        goto notNow;
+    call.move(s2, sp);
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x11c));
+nowLoop:
+    call.leave(a0, 0);
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x12c));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x128));
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(a2, call.reg(a2) << 4);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kNowCursor)) return;
+nowCursor:
+    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a0, 0);
+    call.leave(s2, call.reg(s2) + 4);
+    if (call.callGuest(8, kFontSpritePrintCentered, kNowLine)) return;
+nowLine:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x11c));
+        if (call.checkpoint(32, kNowLoop)) return;
+        goto nowLoop;
+    }
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(s0, 0x10000);
+    call.leave64(s0, call.reg64(s0) | 0x9e48ull);
+    call.leave(a1, 0);
+    call.leave(a0, call.reg(a0) + call.reg(s0));
+    if (call.callGuest(8, kGetCardInfo, kCardInfo)) return;
+cardInfo:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, call.reg(a0) + call.reg(s0));
+    if (call.callGuest(8, kUnformatMemoryCard, kUnformatted)) return;
+unformatted:
+    call.leave(v1, 0xffffffff);
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(s1) + 0xc0, call.reg(v1));
+    goto done;
+notNow:
+    call.move(s2, sp);
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        goto prompt;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x11c));
+waitLoop:
+    call.leave(a0, 0);
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x12c));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x128));
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(a2, call.reg(a2) << 4);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kWaitCursor)) return;
+waitCursor:
+    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a0, 0);
+    call.leave(s2, call.reg(s2) + 4);
+    if (call.callGuest(8, kFontSpritePrintCentered, kWaitLine)) return;
+waitLine:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x11c));
+        if (call.checkpoint(32, kWaitLoop)) return;
+        goto waitLoop;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xc0));
+    call.leave(v0, call.reg(v0) - 0x1);
+    goto setCountdown;
+prompt:
+    call.leave(v0, 0x480000);
+    call.leave(s0, 0);
+    call.leave(s2, call.reg(v0) + 0x6c10);
+    // UNFORMATTED_PROMPT_991;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xbc));
+promptLoop:
+    call.leave(v0, call.reg(v0) + 2);
+    {
+        const bool c = call.reg64(v0) == call.reg64(s0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 2);
+        if (c)
+            goto toBright;
+    }
+    call.move(a0, s1);
+    if (call.reg64(v0) == 0)
+        goto toDim;
+toBright:
+    call.move(a0, s1);
+    call.leave(a1, 1);
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kTextSize, kBright)) return;
+bright:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x11c));
+    goto printLine;
+toDim:
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kTextSize, kDim)) return;
+dim:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x11c));
+printLine:
+    call.leave(a0, 0);
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x12c));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s0)));
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x128));
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(a2, call.reg(a2) << 4);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kPromptCursor)) return;
+promptCursor:
+    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a0, 0);
+    call.leave(s2, call.reg(s2) + 4);
+    if (call.callGuest(8, kFontSpritePrintCentered, kPromptLine)) return;
+promptLine:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xbc));
+        if (call.checkpoint(32, kPromptLoop)) return;
+        goto promptLoop;
+    }
+    call.move(a0, s1);
+    call.leave(a1, 1);
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kTextSize, kSizeReset)) return;
+sizeReset:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x144));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0);
+        if (c)
+            goto done;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xbc));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 1);
+        if (c)
+            goto done;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xc0));
+    call.leave(v0, 0xffffffff);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 0);
+        if (c)
+            goto done;
+    }
+    call.leave(v0, 3);
+setCountdown:
+    call.write<uint32_t>(call.reg(s1) + 0xc0, call.reg(v0));
+    call.leave(v0, 0);
+done:
+    return finish();
+}
+TMB_RESUMES(0x1a1798, 0x1a17f0u, 0x1a17fcu, 0x1a1808u, 0x1a1828u, 0x1a184cu, 0x1a185cu, 0x1a1880u, 0x1a188cu, 0x1a18a8u, 0x1a18ccu, 0x1a18dcu, 0x1a1908u, 0x1a1930u, 0x1a1948u, 0x1a1970u, 0x1a1980u, 0x1a19a0u);
+TMB_WAITS(0x1a1798);

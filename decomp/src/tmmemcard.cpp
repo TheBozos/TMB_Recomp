@@ -1353,3 +1353,439 @@ out:
 }
 TMB_RESUMES(0x18caf8, 0x18cb24u, 0x18cb4cu, 0x18cb74u, 0x18cb8cu, 0x18cba0u, 0x18cbb4u, 0x18cbc0u, 0x18cbe4u, 0x18cc00u, 0x18cc18u, 0x18cc48u, 0x18cc54u, 0x18cc7cu, 0x18ccacu, 0x18ccccu, 0x18cce4u, 0x18ccf8u);
 TMB_WAITS(0x18caf8);
+// bool TwistedMemoryCard::saveGlobalData(TmGlobalMemCardData *data, bool unlocks, bool records): saves the global data.
+// False unless checkMemoryCardStatus answers 1 and +0x6c (initialize wanted) is clear. Unless the Twisted directory
+// exists (doesTwistedDirectoryExist, its status at sp + 0x80 being 1) it is created (createUserDirectory(
+// m_directoryName != 0, 1)); not 1: false. The path (sp) m_directoryName + "/" + s_memCardGlobalSaveName (strncat 0x2c);
+// the data's version (bits 18..31 of its first doubleword) set to 300 (0x4b00000). The old file opened (mcOpen(path, 1
+// (read), 1)): read (0x48 bytes to sp + 0x30) and merged: bit 0 |= unlocks, bit 1 |= records (both with the old ones),
+// the 16-bit count at bits 2..17 raised to the old one, the three 16-byte masks (+0x14, +0x24, +0x34) ANDed with the
+// old ones, the old +0x40 doubleword's bits 32..36 ORed in and its bits 37..59 ANDed; closed (a negative status:
+// false). No old file: bit 0 = unlocks, bit 1 = records. Then the path opened for writing (0x202, create | write;
+// failure: false): words +0x0 and +0x4 written; with unlocks +0x8 (8 bytes) and +0x10 (4), else a seek of 0xc (mcSeek
+// (0xc, 1)); with records +0x14 (0x30) and +0x44 (4); each write's negative status answers false. Closed; the answer
+// is the status >= 0. s0 data, s1 this, s2 1, s3 0x4c0000, s4 unlocks, s5 records; t4 the old +0x40 doubleword.
+TMB_ROUTINE(0x18c038, "saveGlobalData__17TwistedMemoryCardP19TmGlobalMemCardDatabb", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kDoesTwistedDirectoryExist = 0x18bd68, kCreateUserDirectory = 0x1dd070, kCheckMemoryCardStatus = 0x1de0d0, kMcSeek = 0x1de310, kMcClose = 0x1deb80, kMcOpen = 0x1debd8, kMcWrite = 0x1dec70, kMcRead = 0x1decb8, kStrcpy = 0x21dcd0, kStrncat = 0x21df20, kStatusChecked = 0x18c06c, kDirectoryChecked = 0x18c094, kDirectoryCreated = 0x18c0bc, kPathDirectory = 0x18c0d8, kPathSlash = 0x18c0ec, kPathName = 0x18c100, kOldOpened = 0x18c13c, kOldRead = 0x18c154, kOldClosed = 0x18c34c, kOpened = 0x18c3a0, kFirstWord = 0x18c3b8, kSecondWord = 0x18c3d0, kUnlocksWritten = 0x18c3f0, kUnlockCountWritten = 0x18c408, kUnlocksSkipped = 0x18c428, kRecordsWritten = 0x18c448, kRecordFlagsWritten = 0x18c460, kClosed = 0x18c474, kMergeMasks = 0x18c1f8, kFail = 0x18c0c4
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kStatusChecked:
+        goto statusChecked;
+    case kDirectoryChecked:
+        goto directoryChecked;
+    case kDirectoryCreated:
+        goto directoryCreated;
+    case kFail:
+        goto fail;
+    case kPathDirectory:
+        goto pathDirectory;
+    case kPathSlash:
+        goto pathSlash;
+    case kPathName:
+        goto pathName;
+    case kOldOpened:
+        goto oldOpened;
+    case kOldRead:
+        goto oldRead;
+    case kMergeMasks:
+        goto mergeMasks;
+    case kOldClosed:
+        goto oldClosed;
+    case kOpened:
+        goto opened;
+    case kFirstWord:
+        goto firstWord;
+    case kSecondWord:
+        goto secondWord;
+    case kUnlocksWritten:
+        goto unlocksWritten;
+    case kUnlockCountWritten:
+        goto unlockCountWritten;
+    case kUnlocksSkipped:
+        goto unlocksSkipped;
+    case kRecordsWritten:
+        goto recordsWritten;
+    case kRecordFlagsWritten:
+        goto recordFlagsWritten;
+    case kClosed:
+        goto closed;
+    default:
+        return;
+    }
+    call.open64(0x100, {{s1, 0xa0}, {s5, 0xe0}, {s4, 0xd0}, {s0, 0x90}, {s2, 0xb0}, {ra, 0xf0}});
+    call.move(s1, a0);
+    call.move(s5, a3);
+    call.move(s4, a2);
+    call.move(s0, a1);
+    call.write<uint64_t>(call.sp() + 0xc0, call.reg64(s3));
+    if (call.callGuest(8, kCheckMemoryCardStatus, kStatusChecked)) return;
+statusChecked:
+    call.move(s2, v0);
+    call.leave(v0, 1);
+    {
+        const bool c = call.reg64(s2) != call.reg64(v0);
+        call.leave(v0, 0);
+        if (c)
+            goto done;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x6c));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0);
+        if (c)
+            goto done;
+    }
+    call.move(a0, s1);
+    call.leave(a1, call.sp() + 0x80);
+    if (call.callGuest(8, kDoesTwistedDirectoryExist, kDirectoryChecked)) return;
+directoryChecked:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(call.sp() + 0x80));
+        if (c)
+            goto createDirectory;
+    }
+    call.leave(s3, 0x4c0000);
+    if (call.reg64(v0) == call.reg64(s2))
+        goto directoryExists;
+createDirectory:
+    call.leave(s3, 0x4c0000);
+    call.move(a0, s1);
+    call.leave(a1, call.reg(s3) + 0x4940);
+    // MemoryCard_m_directoryName;
+    call.leave(a2, 1);
+    call.leave(a1, 0 < call.reg64(a1));
+    if (call.callGuest(8, kCreateUserDirectory, kDirectoryCreated)) return;
+directoryCreated:
+    call.leave(a1, call.reg(s3) + 0x4940);
+    if (call.reg64(v0) == call.reg64(s2))
+        goto buildPath;
+fail:
+    call.leave(v0, 0);
+    goto done;
+directoryExists:
+    call.leave(a1, call.reg(s3) + 0x4940);
+buildPath:
+    call.move(a0, sp);
+    if (call.callGuest(8, kStrcpy, kPathDirectory)) return;
+pathDirectory:
+    call.leave(a1, 0x500000);
+    call.move(a0, sp);
+    call.leave(a1, call.reg(a1) - 0x5050);
+    call.leave(a2, 0x2c);
+    if (call.callGuest(8, kStrncat, kPathSlash)) return;
+pathSlash:
+    call.leave(a1, 0x480000);
+    call.move(a0, sp);
+    call.leave(a1, call.reg(a1) + 0x6218);
+    // s_memCardGlobalSaveName;
+    call.leave(a2, 0x2c);
+    if (call.callGuest(8, kStrncat, kPathName)) return;
+pathName:
+    call.leave64(v1, call.read<uint64_t>(call.reg(s0)));
+    call.leave(v0, 0xffffffff);
+    call.leave64(v0, call.reg64(v0) << 16);
+    call.leave64(v0, call.reg64(v0) | 0x3ull);
+    call.leave64(v0, call.reg64(v0) << 16);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(a2, 0x4b00000);
+    call.move(a0, s1);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.move(a1, sp);
+    call.leave64(v1, call.reg64(v1) | call.reg64(a2));
+    call.leave(a3, 1);
+    call.leave(a2, 1);
+    call.write<uint64_t>(call.reg(s0), call.reg64(v1));
+    if (call.callGuest(8, kMcOpen, kOldOpened)) return;
+oldOpened:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
+    call.move(a0, s1);
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto noOldFile;
+    call.leave(a1, call.sp() + 0x30);
+    call.leave(a2, 0x48);
+    if (call.callGuest(8, kMcRead, kOldRead)) return;
+oldRead:
+    call.leave64(a1, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(a2, 0xfffffffe);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(a3, 0xfffffffd);
+    call.leave64(a0, call.read<uint64_t>(call.reg(s0)));
+    call.leave64(v0, call.reg64(a1) << 31);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
+    call.leave64(v1, call.reg64(v1) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    call.leave64(v1, call.reg64(s4) | call.reg64(v1));
+    call.leave64(a0, call.reg64(a0) & call.reg64(a2));
+    call.leave64(v1, call.reg64(v1) & 0x1ull);
+    call.leave64(v0, call.reg64(s5) | call.reg64(v0));
+    call.leave64(a0, call.reg64(a0) | call.reg64(v1));
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) << 1);
+    call.leave64(a0, call.reg64(a0) & call.reg64(a3));
+    call.leave64(a0, call.reg64(a0) | call.reg64(v0));
+    call.leave64(a1, call.reg64(a1) << 30);
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a1)) >> 32));
+    call.leave64(v0, call.reg64(a0) << 30);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
+    call.leave64(v1, call.reg64(a1) & 0xffffull);
+    call.leave64(v0, call.reg64(v0) & 0xffffull);
+    call.leave(v0, call.reg64(v0) < call.reg64(v1));
+    call.write<uint64_t>(call.reg(s0), call.reg64(a0));
+    if (call.reg64(v0) == 0)
+        goto masks;
+    call.leave(v0, 0xfffc0000);
+    call.leave64(v0, call.reg64(v0) | 0x3ull);
+    call.leave64(v1, call.reg64(v1) << 2);
+    call.leave64(v0, call.reg64(a0) & call.reg64(v0));
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint64_t>(call.reg(s0), call.reg64(v0));
+masks:
+    call.leave64(t4, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave(t3, 0);
+    call.leave(t7, call.sp() + 0x44);
+    call.leave(t6, call.sp() + 0x54);
+    call.leave(t5, call.sp() + 0x64);
+    call.leave(t2, call.reg(s0) + 0x34);
+    call.leave(t1, call.reg(s0) + 0x24);
+    call.leave(t0, call.reg(s0) + 0x14);
+mergeMasks:
+    call.leave(v1, call.reg(t7) + call.reg(t3));
+    call.leave(a0, call.read<uint8_t>(call.reg(t0)));
+    call.leave(a1, call.read<uint8_t>(call.reg(v1)));
+    call.leave(v0, call.reg(t6) + call.reg(t3));
+    call.leave(v1, call.reg(t5) + call.reg(t3));
+    call.leave(a2, call.read<uint8_t>(call.reg(v0)));
+    call.leave(a3, call.read<uint8_t>(call.reg(v1)));
+    call.leave64(a0, call.reg64(a0) & call.reg64(a1));
+    call.write<uint8_t>(call.reg(t0), call.reg(a0));
+    call.leave(t3, call.reg(t3) + 1);
+    call.leave(t0, call.reg(t0) + 1);
+    call.leave(v1, static_cast<int64_t>(call.reg64(t3)) < 16);
+    call.leave(v0, call.read<uint8_t>(call.reg(t1)));
+    call.leave64(v0, call.reg64(v0) & call.reg64(a2));
+    call.write<uint8_t>(call.reg(t1), call.reg(v0));
+    call.leave(t1, call.reg(t1) + 1);
+    call.leave(v0, call.read<uint8_t>(call.reg(t2)));
+    call.leave64(v0, call.reg64(v0) & call.reg64(a3));
+    call.write<uint8_t>(call.reg(t2), call.reg(v0));
+    call.leave(t2, call.reg(t2) + 1);
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kMergeMasks)) return;
+        goto mergeMasks;
+    }
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(t4)) >> 32));
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    if (call.reg64(v0) == 0)
+        goto bit33;
+    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x40));
+    call.leave64(v1, 0 | 0x8000ull);
+    call.leave64(v1, call.reg64(v1) << 17);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(v0));
+bit33:
+    call.leave64(v0, call.reg64(t4) >> 33);
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    if (call.reg64(v0) == 0)
+        goto bit34;
+    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x40));
+    call.leave64(v1, 0 | 0x8000ull);
+    call.leave64(v1, call.reg64(v1) << 18);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(v0));
+bit34:
+    call.leave64(v0, call.reg64(t4) >> 34);
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    if (call.reg64(v0) == 0)
+        goto bit35;
+    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x40));
+    call.leave64(v1, 0 | 0x8000ull);
+    call.leave64(v1, call.reg64(v1) << 19);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(v0));
+bit35:
+    call.leave64(v0, call.reg64(t4) >> 35);
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    if (call.reg64(v0) == 0)
+        goto bit36;
+    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x40));
+    call.leave64(v1, 0 | 0x8000ull);
+    call.leave64(v1, call.reg64(v1) << 20);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(v0));
+bit36:
+    call.leave64(v0, call.reg64(t4) >> 36);
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    if (call.reg64(v0) == 0)
+    {
+        call.leave64(a1, call.read<uint64_t>(call.reg(s0) + 0x40));
+        goto field37;
+    }
+    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x40));
+    call.leave64(v1, 0 | 0x8000ull);
+    call.leave64(v1, call.reg64(v1) << 21);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(v0));
+    call.leave64(a1, call.read<uint64_t>(call.reg(s0) + 0x40));
+field37:
+    call.leave64(v0, call.reg64(t4) >> 37);
+    call.leave(v1, 0x7f0000);
+    call.leave(a2, 0xf0000000);
+    call.leave64(a2, call.reg64(a2) | 0x1full);
+    call.leave64(a2, call.reg64(a2) << 16);
+    call.leave64(a2, call.reg64(a2) | 0xffffull);
+    call.leave64(a2, call.reg64(a2) << 16);
+    call.leave64(a2, call.reg64(a2) | 0xffffull);
+    call.leave64(a0, call.reg64(a1) >> 37);
+    call.leave64(v1, call.reg64(v1) | 0xffffull);
+    call.leave64(v0, call.reg64(v0) & call.reg64(a0));
+    call.leave64(a1, call.reg64(a1) & call.reg64(a2));
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.move(a0, s1);
+    call.leave64(v0, call.reg64(v0) << 37);
+    call.leave64(a1, call.reg64(a1) | call.reg64(v0));
+    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(a1));
+    if (call.callGuest(8, kMcClose, kOldClosed)) return;
+oldClosed:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.move(a0, s1);
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        goto write;
+    call.leave(v0, 0);
+    goto done;
+noOldFile:
+    call.leave64(v0, call.read<uint64_t>(call.reg(s0)));
+    call.leave(a0, 0xfffffffe);
+    call.leave64(a2, call.reg64(s4) & 0x1ull);
+    call.leave64(v1, call.reg64(s5) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) & call.reg64(a0));
+    call.leave(a1, 0xfffffffd);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a2));
+    call.leave64(v1, call.reg64(v1) << 1);
+    call.leave64(v0, call.reg64(v0) & call.reg64(a1));
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint64_t>(call.reg(s0), call.reg64(v0));
+    call.move(a0, s1);
+write:
+    call.move(a1, sp);
+    call.leave(a2, 0x202);
+    call.leave(a3, 1);
+    if (call.callGuest(8, kMcOpen, kOpened)) return;
+opened:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
+    call.move(a0, s1);
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+    {
+        if (call.checkpoint(32, kFail)) return;
+        goto fail;
+    }
+    call.move(a1, s0);
+    call.leave(a2, 4);
+    if (call.callGuest(8, kMcWrite, kFirstWord)) return;
+firstWord:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.move(a0, s1);
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    {
+        if (call.checkpoint(32, kFail)) return;
+        goto fail;
+    }
+    call.leave(a1, call.reg(s0) + 4);
+    call.leave(a2, 4);
+    if (call.callGuest(8, kMcWrite, kSecondWord)) return;
+secondWord:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, 0);
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        goto done;
+    call.move(a0, s1);
+    if (call.reg64(s4) == 0)
+        goto skipUnlocks;
+    call.leave(a1, call.reg(s0) + 8);
+    call.leave(a2, 8);
+    if (call.callGuest(8, kMcWrite, kUnlocksWritten)) return;
+unlocksWritten:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.move(a0, s1);
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    {
+        if (call.checkpoint(32, kFail)) return;
+        goto fail;
+    }
+    call.leave(a1, call.reg(s0) + 0x10);
+    call.leave(a2, 4);
+    if (call.callGuest(8, kMcWrite, kUnlockCountWritten)) return;
+unlockCountWritten:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, 0);
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+        goto records;
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    goto restore;
+skipUnlocks:
+    call.leave(a1, 0xc);
+    call.leave(a2, 1);
+    if (call.callGuest(8, kMcSeek, kUnlocksSkipped)) return;
+unlocksSkipped:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
+        call.leave(v0, 0);
+        if (c)
+            goto done;
+    }
+records:
+    call.move(a0, s1);
+    if (call.reg64(s5) == 0)
+        goto close;
+    call.leave(a1, call.reg(s0) + 0x14);
+    call.leave(a2, 0x30);
+    if (call.callGuest(8, kMcWrite, kRecordsWritten)) return;
+recordsWritten:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, call.reg(s0) + 0x44);
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    {
+        if (call.checkpoint(32, kFail)) return;
+        goto fail;
+    }
+    call.move(a0, s1);
+    call.leave(a2, 4);
+    if (call.callGuest(8, kMcWrite, kRecordFlagsWritten)) return;
+recordFlagsWritten:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, 0);
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        goto done;
+close:
+    call.move(a0, s1);
+    if (call.callGuest(8, kMcClose, kClosed)) return;
+closed:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, 0xffffffff);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+restore:
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave(sp, call.sp() + 0x100);
+    return;
+}
+TMB_RESUMES(0x18c038, 0x18c06cu, 0x18c094u, 0x18c0bcu, 0x18c0c4u, 0x18c0d8u, 0x18c0ecu, 0x18c100u, 0x18c13cu, 0x18c154u, 0x18c1f8u, 0x18c34cu, 0x18c3a0u, 0x18c3b8u, 0x18c3d0u, 0x18c3f0u, 0x18c408u, 0x18c428u, 0x18c448u, 0x18c460u, 0x18c474u);
+TMB_WAITS(0x18c038);

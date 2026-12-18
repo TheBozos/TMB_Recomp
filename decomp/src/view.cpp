@@ -522,3 +522,181 @@ TMB_ROUTINE(0x1fd8e8, "viewApplySwap__FPA3_fT0", leaf, none)
         call.write<uint32_t>(m + 0x20 + 4 * i, f[i & 1]);
     }
 }
+
+// viewSetVUPacketMat(PA3_fT0T0)
+TMB_ROUTINE(0x1fd638, "viewSetVUPacketMat__FPA3_fT0T0", leaf, v0)
+{
+    const int32_t value = call.read<int32_t>(call.arg(0));
+    call.write<int32_t>(0x233648u, static_cast<int32_t>(value));
+    const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x10u);
+    call.write<int32_t>(0x23364cu, static_cast<int32_t>(value2));
+    const int32_t value3 = call.read<int32_t>(call.arg(0) + 0x20u);
+    call.write<int32_t>(0x233650u, static_cast<int32_t>(value3));
+    const int32_t value4 = call.read<int32_t>(call.arg(0) + 0x30u);
+    call.write<int32_t>(0x233654u, static_cast<int32_t>(value4));
+    const int32_t value5 = call.read<int32_t>(call.arg(0) + 0x4u);
+    call.write<int32_t>(0x233658u, static_cast<int32_t>(value5));
+    const int32_t value6 = call.read<int32_t>(call.arg(0) + 0x14u);
+    call.write<int32_t>(0x23365cu, static_cast<int32_t>(value6));
+    const int32_t value7 = call.read<int32_t>(call.arg(0) + 0x24u);
+    call.write<int32_t>(0x233660u, static_cast<int32_t>(value7));
+    const int32_t value8 = call.read<int32_t>(call.arg(0) + 0x34u);
+    call.write<int32_t>(0x233664u, static_cast<int32_t>(value8));
+    const int32_t value9 = call.read<int32_t>(call.arg(0) + 0x8u);
+    call.write<int32_t>(0x233668u, static_cast<int32_t>(value9));
+    const int32_t value10 = call.read<int32_t>(call.arg(0) + 0x18u);
+    call.write<int32_t>(0x23366cu, static_cast<int32_t>(value10));
+    const int32_t value11 = call.read<int32_t>(call.arg(0) + 0x28u);
+    call.write<int32_t>(0x233670u, static_cast<int32_t>(value11));
+    const int32_t value12 = call.read<int32_t>(call.arg(0) + 0x38u);
+    call.write<int32_t>(0x233674u, static_cast<int32_t>(value12));
+    const int32_t value13 = call.read<int32_t>(call.arg(0) + 0xcu);
+    call.write<int32_t>(0x233678u, static_cast<int32_t>(value13));
+    const int32_t value14 = call.read<int32_t>(call.arg(0) + 0x1cu);
+    call.write<int32_t>(0x23367cu, static_cast<int32_t>(value14));
+    const int32_t value15 = call.read<int32_t>(call.arg(0) + 0x2cu);
+    call.write<int32_t>(0x233680u, static_cast<int32_t>(value15));
+    const int32_t value16 = call.read<int32_t>(call.arg(0) + 0x3cu);
+    call.write<int32_t>(0x233684u, static_cast<int32_t>(value16));
+    const int32_t value17 = call.read<int32_t>(call.arg(1));
+    call.write<int32_t>(0x233690u, static_cast<int32_t>(value17));
+    const int32_t value18 = call.read<int32_t>(call.arg(1) + 0x10u);
+    call.write<int32_t>(0x233694u, static_cast<int32_t>(value18));
+    const int32_t value19 = call.read<int32_t>(call.arg(1) + 0x20u);
+    call.write<int32_t>(0x233698u, static_cast<int32_t>(value19));
+    const int32_t value20 = call.read<int32_t>(call.arg(1) + 0x30u);
+    call.write<int32_t>(0x23369cu, static_cast<int32_t>(value20));
+    const int32_t value21 = call.read<int32_t>(call.arg(1) + 0x4u);
+    call.write<int32_t>(0x2336a0u, static_cast<int32_t>(value21));
+    const int32_t value22 = call.read<int32_t>(call.arg(1) + 0x14u);
+    call.write<int32_t>(0x2336a4u, static_cast<int32_t>(value22));
+    const int32_t value23 = call.read<int32_t>(call.arg(1) + 0x24u);
+    call.write<int32_t>(0x2336a8u, static_cast<int32_t>(value23));
+    const int32_t value24 = call.read<int32_t>(call.arg(1) + 0x34u);
+    call.write<int32_t>(0x2336acu, static_cast<int32_t>(value24));
+    const int32_t value25 = call.read<int32_t>(call.arg(1) + 0x8u);
+    call.write<int32_t>(0x2336b0u, static_cast<int32_t>(value25));
+    const int32_t value26 = call.read<int32_t>(call.arg(1) + 0x18u);
+    call.write<int32_t>(0x2336b4u, static_cast<int32_t>(value26));
+    const int32_t value27 = call.read<int32_t>(call.arg(1) + 0x28u);
+    call.write<int32_t>(0x2336b8u, static_cast<int32_t>(value27));
+    const int32_t value28 = call.read<int32_t>(call.arg(1) + 0x38u);
+    call.write<int32_t>(0x2336bcu, static_cast<int32_t>(value28));
+    const int32_t value29 = call.read<int32_t>(call.arg(1) + 0xcu);
+    call.write<int32_t>(0x2336c0u, static_cast<int32_t>(value29));
+    const int32_t value30 = call.read<int32_t>(call.arg(1) + 0x1cu);
+    call.write<int32_t>(0x2336c4u, static_cast<int32_t>(value30));
+    const int32_t value31 = call.read<int32_t>(call.arg(1) + 0x2cu);
+    call.write<int32_t>(0x2336c8u, static_cast<int32_t>(value31));
+    const int32_t value32 = call.read<int32_t>(call.arg(1) + 0x3cu);
+    call.write<int32_t>(0x2336ccu, static_cast<int32_t>(value32));
+    const int32_t value33 = call.read<int32_t>(call.arg(2));
+    call.write<int32_t>(0x233738u, static_cast<int32_t>(value33));
+    const int32_t value34 = call.read<int32_t>(call.arg(2) + 0x10u);
+    call.write<int32_t>(0x23373cu, static_cast<int32_t>(value34));
+    const int32_t value35 = call.read<int32_t>(call.arg(2) + 0x20u);
+    call.write<int32_t>(0x233740u, static_cast<int32_t>(value35));
+    const int32_t value36 = call.read<int32_t>(call.arg(2) + 0x30u);
+    call.write<int32_t>(0x233744u, static_cast<int32_t>(value36));
+    const int32_t value37 = call.read<int32_t>(call.arg(2) + 0x4u);
+    call.write<int32_t>(0x233748u, static_cast<int32_t>(value37));
+    const int32_t value38 = call.read<int32_t>(call.arg(2) + 0x14u);
+    call.write<int32_t>(0x23374cu, static_cast<int32_t>(value38));
+    const int32_t value39 = call.read<int32_t>(call.arg(2) + 0x24u);
+    call.write<int32_t>(0x233750u, static_cast<int32_t>(value39));
+    const int32_t value40 = call.read<int32_t>(call.arg(2) + 0x34u);
+    call.write<int32_t>(0x233754u, static_cast<int32_t>(value40));
+    const int32_t value41 = call.read<int32_t>(call.arg(2) + 0x8u);
+    call.write<int32_t>(0x233758u, static_cast<int32_t>(value41));
+    const int32_t value42 = call.read<int32_t>(call.arg(2) + 0x18u);
+    call.write<int32_t>(0x23375cu, static_cast<int32_t>(value42));
+    const int32_t value43 = call.read<int32_t>(call.arg(2) + 0x28u);
+    call.write<int32_t>(0x233760u, static_cast<int32_t>(value43));
+    const int32_t value44 = call.read<int32_t>(call.arg(2) + 0x38u);
+    call.write<int32_t>(0x233764u, static_cast<int32_t>(value44));
+    const int32_t value45 = call.read<int32_t>(call.arg(2) + 0xcu);
+    call.write<int32_t>(0x233768u, static_cast<int32_t>(value45));
+    const int32_t value46 = call.read<int32_t>(call.arg(2) + 0x1cu);
+    call.write<int32_t>(0x23376cu, static_cast<int32_t>(value46));
+    const int32_t value47 = call.read<int32_t>(call.arg(2) + 0x2cu);
+    call.write<int32_t>(0x233770u, static_cast<int32_t>(value47));
+    const int32_t value48 = call.read<int32_t>(call.arg(2) + 0x3cu);
+    call.write<int32_t>(0x233774u, static_cast<int32_t>(value48));
+    const int32_t value49 = call.read<int32_t>(call.arg(0));
+    call.write<int32_t>(0x233f68u, static_cast<int32_t>(value49));
+    const int32_t value50 = call.read<int32_t>(call.arg(0) + 0x10u);
+    call.write<int32_t>(0x233f6cu, static_cast<int32_t>(value50));
+    const int32_t value51 = call.read<int32_t>(call.arg(0) + 0x20u);
+    call.write<int32_t>(0x233f70u, static_cast<int32_t>(value51));
+    const int32_t value52 = call.read<int32_t>(call.arg(0) + 0x30u);
+    call.write<int32_t>(0x233f74u, static_cast<int32_t>(value52));
+    const int32_t value53 = call.read<int32_t>(call.arg(0) + 0x4u);
+    call.write<int32_t>(0x233f78u, static_cast<int32_t>(value53));
+    const int32_t value54 = call.read<int32_t>(call.arg(0) + 0x14u);
+    call.write<int32_t>(0x233f7cu, static_cast<int32_t>(value54));
+    const int32_t value55 = call.read<int32_t>(call.arg(0) + 0x24u);
+    call.write<int32_t>(0x233f80u, static_cast<int32_t>(value55));
+    const int32_t value56 = call.read<int32_t>(call.arg(0) + 0x34u);
+    call.write<int32_t>(0x233f84u, static_cast<int32_t>(value56));
+    const int32_t value57 = call.read<int32_t>(call.arg(0) + 0x8u);
+    call.write<int32_t>(0x233f88u, static_cast<int32_t>(value57));
+    const int32_t value58 = call.read<int32_t>(call.arg(0) + 0x18u);
+    call.write<int32_t>(0x233f8cu, static_cast<int32_t>(value58));
+    const int32_t value59 = call.read<int32_t>(call.arg(0) + 0x28u);
+    call.write<int32_t>(0x233f90u, static_cast<int32_t>(value59));
+    const int32_t value60 = call.read<int32_t>(call.arg(0) + 0x38u);
+    call.write<int32_t>(0x233f94u, static_cast<int32_t>(value60));
+    const int32_t value61 = call.read<int32_t>(call.arg(0) + 0xcu);
+    call.write<int32_t>(0x233f98u, static_cast<int32_t>(value61));
+    const int32_t value62 = call.read<int32_t>(call.arg(0) + 0x1cu);
+    call.write<int32_t>(0x233f9cu, static_cast<int32_t>(value62));
+    const int32_t value63 = call.read<int32_t>(call.arg(0) + 0x2cu);
+    call.write<int32_t>(0x233fa0u, static_cast<int32_t>(value63));
+    const int32_t value64 = call.read<int32_t>(call.arg(0) + 0x3cu);
+    call.write<int32_t>(0x233fa4u, static_cast<int32_t>(value64));
+    const int32_t value65 = call.read<int32_t>(call.arg(1));
+    call.write<int32_t>(0x233fb0u, static_cast<int32_t>(value65));
+    const int32_t value66 = call.read<int32_t>(call.arg(1) + 0x10u);
+    call.write<int32_t>(0x233fb4u, static_cast<int32_t>(value66));
+    const int32_t value67 = call.read<int32_t>(call.arg(1) + 0x20u);
+    call.write<int32_t>(0x233fb8u, static_cast<int32_t>(value67));
+    const int32_t value68 = call.read<int32_t>(call.arg(1) + 0x30u);
+    call.write<int32_t>(0x233fbcu, static_cast<int32_t>(value68));
+    const int32_t value69 = call.read<int32_t>(call.arg(1) + 0x4u);
+    call.write<int32_t>(0x233fc0u, static_cast<int32_t>(value69));
+    const int32_t value70 = call.read<int32_t>(call.arg(1) + 0x14u);
+    call.write<int32_t>(0x233fc4u, static_cast<int32_t>(value70));
+    const int32_t value71 = call.read<int32_t>(call.arg(1) + 0x24u);
+    call.write<int32_t>(0x233fc8u, static_cast<int32_t>(value71));
+    const int32_t value72 = call.read<int32_t>(call.arg(1) + 0x34u);
+    call.write<int32_t>(0x233fccu, static_cast<int32_t>(value72));
+    const int32_t value73 = call.read<int32_t>(call.arg(1) + 0x8u);
+    call.write<int32_t>(0x233fd0u, static_cast<int32_t>(value73));
+    const int32_t value74 = call.read<int32_t>(call.arg(1) + 0x18u);
+    call.write<int32_t>(0x233fd4u, static_cast<int32_t>(value74));
+    const int32_t value75 = call.read<int32_t>(call.arg(1) + 0x28u);
+    call.write<int32_t>(0x233fd8u, static_cast<int32_t>(value75));
+    const int32_t value76 = call.read<int32_t>(call.arg(1) + 0x38u);
+    call.write<int32_t>(0x233fdcu, static_cast<int32_t>(value76));
+    const int32_t value77 = call.read<int32_t>(call.arg(1) + 0xcu);
+    call.write<int32_t>(0x233fe0u, static_cast<int32_t>(value77));
+    const int32_t value78 = call.read<int32_t>(call.arg(1) + 0x1cu);
+    call.write<int32_t>(0x233fe4u, static_cast<int32_t>(value78));
+    const int32_t value79 = call.read<int32_t>(call.arg(1) + 0x2cu);
+    call.write<int32_t>(0x233fe8u, static_cast<int32_t>(value79));
+    const int32_t value80 = call.read<int32_t>(call.arg(1) + 0x3cu);
+    call.write<int32_t>(0x233fecu, static_cast<int32_t>(value80));
+    call.ret(value79);
+
+    // The registers the original leaves.
+    call.leave(3, value80); // v1
+    call.leave(7, 0x233648u); // a3
+    call.leave(8, 0x233690u); // t0
+    call.leave(9, 0x233738u); // t1
+    call.leave(10, 0x233f68u); // t2
+    call.leave(11, 0x233fb0u); // t3
+    call.leave(12, 0x230000u); // t4
+    call.leave(13, 0x230000u); // t5
+    call.leave(14, 0x230000u); // t6
+    call.leave(15, 0x230000u); // t7
+}

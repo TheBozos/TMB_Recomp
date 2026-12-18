@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -140,4 +141,59 @@ TMB_ROUTINE(0x1d4f28, "hierSetCsDrawMe__FP3_csUc", leaf, none)
         // The registers the original leaves.
         call.leave(5, (arg1 & 0xffu)); // a1
     }
+}
+
+// _cs *csCreate(void): the next coordinate system from the pool (hierCsPool, 0xa0 bytes each, 800 of them;
+// gNextCs counts them out), initialised (hierInitCs); none when they are all used. s0 the new one.
+TMB_ROUTINE(0x1d4e58, "csCreate__Fv", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kInitCs = 0x1d4f48, kInitialised = 0x1d4e8c;
+    auto *ctx = call.ctx;
+    if (call.from != kInitialised)
+    {
+        const int32_t next = call.read<int32_t>(sym::gNextCs);
+        call.leave(v1, static_cast<uint32_t>(next));
+        call.open64(0x20, {{ra, 0x10}, {s0, 0}});
+        call.leave(v0, next < 800);
+        if (next >= 800)
+        {
+            call.leave(v0, 0);
+            return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        }
+        call.leave(v0, sym::hierCsPool);
+        call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(next), 0xa0));
+        call.leave(s0, call.reg(s0) + sym::hierCsPool);
+        call.move(a0, s0);
+        if (call.callGuest(8, kInitCs, kInitialised))
+            return;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::gNextCs) + 1);
+    call.move(v0, s0);
+    call.write<uint32_t>(sym::gNextCs, call.reg(v1));
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1d4e58, 0x1d4e8cu);
+
+// void hierCsAddToCsList(_cs *cs): the coordinate system put at the head of the list (csListHead, linked by +0x90);
+// a null one is reported (printf of the message at 0x4f2a10, tail-jumped to).
+TMB_ROUTINE(0x1d4eb8, "hierCsAddToCsList__FP3_cs", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4
+    };
+    call.leave(v0, call.read<uint32_t>(sym::csListHead));
+    const uint32_t cs = call.reg(a0);
+    if (cs == 0)
+    {
+        call.leave(a0, 0x4f2a10);
+        call.tailGuest(0x21d1c8);
+        return;
+    }
+    call.write<uint32_t>(sym::csListHead, cs);
+    call.write<uint32_t>(cs + 0x90, call.reg(v0));
 }

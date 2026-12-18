@@ -849,43 +849,6 @@ L_1be108:;
 TMB_RESUMES(0x1be078, 0x1be0b8u, 0x1be0d0u, 0x1be0e8u, 0x1be108u);
 
 TMB_WAITS(0x1be078);
-// animationGetCurrentPercent__FR11_animHandle
-TMB_ROUTINE(0x1be128, "animationGetCurrentPercent__FR11_animHandle", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1be16cu: goto L_1be16c;
-    case 0x1be178u: goto L_1be178;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(1) = 0xffffffffbf800000ull;
-    BZ_F(0) = BZ_W(1);
-    { const bool c = BZ_D(2) == BZ_D(0); st<uint32_t>(call, (BZ_W(29) + 0x20u), BZ_F(20)); if (c) { goto L_1be178; } }
-    BZ_D(3) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, (BZ_W(4) + 0x8u))));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x20u)));
-    BZ_D(3) = bozo::sx32(BZ_W(3) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
-    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x8u)));
-    BZ_F(20) = ld<uint32_t>(call, (BZ_W(16) + 0x8u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(16) + 0x4u));
-    BZ_F(20) = bozo::fsub(ctx, BZ_F(20), BZ_F(0)); if (call.callGuest(8, 0x1bdd58u, 0x1be16cu)) return; // animationGetCurrentTime__FR11_animHandle
-L_1be16c:;
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(16) + 0x4u));
-    BZ_F(0) = bozo::fsub(ctx, BZ_F(0), BZ_F(1));
-    BZ_F(0) = bozo::fdiv(ctx, BZ_F(0), BZ_F(20));
-L_1be178:;
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x20u));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x1be128, 0x1be16cu, 0x1be178u);
-
 // animationPause__FR11_animHandle
 TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
 {
@@ -991,25 +954,6 @@ L_1be2b4:;
 TMB_RESUMES(0x1be210, 0x1be244u, 0x1be25cu, 0x1be274u, 0x1be284u, 0x1be2a0u, 0x1be2b4u);
 
 TMB_WAITS(0x1be210);
-// animationResetSpeed__FR11_animHandle
-TMB_ROUTINE(0x1be3a0, "animationResetSpeed__FR11_animHandle", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1be3bcu: goto L_1be3bc;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    { const bool c = BZ_D(2) == BZ_D(0);  if (c) { goto L_1be3bc; } }
-    BZ_D(1) = 0x3f800000ull;
-    BZ_F(12) = BZ_W(1);
-     call.jumpGuest(0x1be2e0u); return; /* animationSetSpeed__FR11_animHandlef */
-L_1be3bc:;
-    { return; }
-}
-TMB_RESUMES(0x1be3a0, 0x1be3bcu);
-
 // animationSetToBeginning__FR11_animHandleb
 TMB_ROUTINE(0x1be3c8, "animationSetToBeginning__FR11_animHandleb", calls, none)
 {
@@ -2440,42 +2384,6 @@ L_1bfc38:;
 TMB_RESUMES(0x1bfbe8, 0x1bfc10u, 0x1bfc28u, 0x1bfc2cu, 0x1bfc38u);
 
 TMB_WAITS(0x1bfbe8);
-// animationSetInstance__FP8_animmgri
-TMB_ROUTINE(0x1bfc50, "animationSetInstance__FP8_animmgri", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1bfc70u: goto L_1bfc70;
-    case 0x1bfca8u: goto L_1bfca8;
-    default: break;
-    }
-    BZ_D(7) = BZ_D(4) + BZ_D(0);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0x4u)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(6) = BZ_D(0) + BZ_D(0); if (c) { goto L_1bfca8; } }
-    BZ_D(9) = BZ_D(5) & 0x7ffull;
-    BZ_D(8) = bozo::sx32(BZ_W(7) + 0x8u);
-    BZ_D(2) = bozo::sx32(BZ_W(6) << 2);
-L_1bfc70:;
-    BZ_D(3) = 0xfffffffffffc0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(8) + BZ_W(2));
-    BZ_D(3) = BZ_D(3) | 0x7full;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
-    BZ_D(5) = bozo::sx32(BZ_W(9) << 7);
-    BZ_D(6) = bozo::sx32(BZ_W(6) + 0x1u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    BZ_D(2) = BZ_D(2) & BZ_D(3);
-    BZ_D(2) = BZ_D(2) | BZ_D(5);
-    st<uint32_t>(call, BZ_W(4), BZ_W(2));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0x4u)));
-    BZ_D(3) = BZ_D(6) < BZ_D(3) ? 1u : 0u;
-    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(6) << 2); if (c) { if (call.checkpoint(32, 0x1bfc70u)) return; goto L_1bfc70; } }
-L_1bfca8:;
-    { return; }
-}
-TMB_RESUMES(0x1bfc50, 0x1bfc70u, 0x1bfca8u);
-
-TMB_WAITS(0x1bfc50);
 // animationRunGlobal__Fv
 TMB_ROUTINE(0x1bfcb0, "animationRunGlobal__Fv", calls, none)
 {
@@ -2594,28 +2502,6 @@ L_1bfe08:;
 TMB_RESUMES(0x1bfd18, 0x1bfdacu, 0x1bfdc0u, 0x1bfdd0u, 0x1bfdd8u, 0x1bfdfcu, 0x1bfe08u);
 
 TMB_WAITS(0x1bfd18);
-// animationInitGlobal__Fv
-TMB_ROUTINE(0x1bfe18, "animationInitGlobal__Fv", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1bfe28u: goto L_1bfe28;
-    default: break;
-    }
-    BZ_D(2) = 0x500000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0xdu);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffff3a0u); // globalAnimation
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x34u);
-L_1bfe28:;
-    st<uint32_t>(call, BZ_W(2), BZ_W(0));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffffffu);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffffcu);
-    { const bool c = BZ_SD(3) >= 0;  if (c) { if (call.checkpoint(32, 0x1bfe28u)) return; goto L_1bfe28; } }
-    { return; }
-}
-TMB_RESUMES(0x1bfe18, 0x1bfe28u);
-
 // animationSetGlobal__FP9_hierheadi
 TMB_ROUTINE(0x1bfe50, "animationSetGlobal__FP9_hierheadi", calls, none)
 {
@@ -2709,16 +2595,4 @@ L_1bff50:;
 TMB_RESUMES(0x1bfe50, 0x1bfeb0u, 0x1bfee0u, 0x1bff0cu, 0x1bff34u, 0x1bff3cu, 0x1bff50u);
 
 TMB_WAITS(0x1bfe50);
-// _GLOBAL_$I$blendStack
-TMB_ROUTINE(0x1bff80, "_GLOBAL_$I$blendStack", calls, none)
-{
-    TMB_LIFTED;
-    BZ_D(4) = 0x490000ull;
-    BZ_D(5) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffa6a0u); // blendStack
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0xfffff3d8u); // BlendingMemPool
-    BZ_D(6) = bozo::sx32(BZ_W(0) + 0x5000u); call.jumpGuest(0x1ded00u); return; /* __11MemoryStackPvUi */
-    call.jumpGuest(0x1bff98u); return; // falls through
-}
-
 }

@@ -670,3 +670,157 @@ done:
     call.close64(0x40, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1be2e0, 0x1be314u, 0x1be31cu);
+
+// The static constructor of animChan's globals: blendStack, a MemoryStack over BlendingMemPool's 0x5000 bytes
+// (MemoryStack::MemoryStack(void *, unsigned), jumped to).
+TMB_ROUTINE(0x1bff80, "_GLOBAL_$I$blendStack", calls, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6
+    };
+    constexpr uint32_t kMemoryStack = 0x1ded00; // __11MemoryStackPvUi
+    call.leave(a0, sym::blendStack);
+    call.leave(a1, sym::BlendingMemPool);
+    call.leave(a2, 0x5000);
+    call.jumpGuest(kMemoryStack);
+}
+
+// void animationResetSpeed(_animHandle &handle): animationSetSpeed(handle, 1.0) (jumped to), when the handle has an
+// animation (+0).
+TMB_ROUTINE(0x1be3a0, "animationResetSpeed__FR11_animHandle", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, a0 = 4
+    };
+    constexpr uint32_t kSetSpeed = 0x1be2e0, kOne = 0x3f800000;
+    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    if (call.reg64(v0) == 0)
+        return;
+    call.leave(at, kOne);
+    call.ctx->fu[12] = kOne;
+    call.jumpGuest(kSetSpeed);
+}
+
+// void animationInitGlobal(void): globalAnimation's 14 words zeroed, the last first (v0 the word, v1 the words left
+// after it).
+TMB_ROUTINE(0x1bfe18, "animationInitGlobal__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3
+    };
+    constexpr uint32_t kWord = 0x1bfe28;
+    if (call.from != kWord)
+    {
+        call.leave(v1, 13);
+        call.leave(v0, sym::globalAnimation + 0x34);
+    }
+word:
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(v1, call.reg(v1) - 1);
+    call.leave(v0, call.reg(v0) - 4);
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    {
+        if (call.checkpoint(32, kWord))
+            return;
+        goto word;
+    }
+}
+TMB_RESUMES(0x1bfe18, 0x1bfe28u);
+
+// float animationGetCurrentPercent(_animHandle &handle): how far the handle's channel is through its keys: (current
+// time (animationGetCurrentTime) - first key's time) / (last - first), the times at +4 and +8 of the record at +8 of
+// the animation's (+0) channel table (+0x20) entry for the handle's index (+8, a signed short); -1 without an
+// animation. s0 the record; f20 the span (saved at sp + 0x20).
+TMB_ROUTINE(0x1be128, "animationGetCurrentPercent__FR11_animHandle", calls, f0)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kGetCurrentTime = 0x1bdd58, kTimed = 0x1be16c, kMinusOne = 0xbf800000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x30, {{ra, 0x10}, {s0, 0}});
+        const uint32_t handle = call.reg(a0);
+        call.leave(v0, call.read<uint32_t>(handle));
+        call.leave(at, kMinusOne);
+        f[0] = kMinusOne;
+        call.write<uint32_t>(call.sp() + 0x20, f[20]);
+        if (call.reg64(v0) == 0)
+            break;
+        const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(handle + 8)));
+        call.leave(v1, index << 2);
+        call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x20) + call.reg(v1));
+        call.leave(s0, call.read<uint32_t>(call.reg(v0) + 8));
+        f[20] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[20] = bozo::fsub(ctx, f[20], f[0]);
+        if (call.callGuest(8, kGetCurrentTime, kTimed))
+            return;
+        [[fallthrough]];
+    }
+    case kTimed:
+        f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[0] = bozo::fsub(ctx, f[0], f[1]);
+        f[0] = bozo::fdiv(ctx, f[0], f[20]);
+        break;
+    default:
+        return;
+    }
+    f[20] = call.read<uint32_t>(call.sp() + 0x20);
+    call.close64(0x30, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1be128, 0x1be16cu);
+
+// void animationSetInstance(_animmgr *mgr, int instance): each of the manager's animations (+4 the count, +8 the
+// pointers) gets the instance (its low 11 bits) in bits 7-17 of its first word. a3 mgr, t0 the pointers, t1 the
+// instance, a2 the index (v0 its offset), a0 the animation.
+TMB_ROUTINE(0x1bfc50, "animationSetInstance__FP8_animmgri", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9
+    };
+    constexpr uint32_t kAnimation = 0x1bfc70;
+    if (call.from != kAnimation)
+    {
+        call.move(a3, a0);
+        call.leave(v0, call.read<uint32_t>(call.reg(a3) + 4));
+        call.leave(a2, 0);
+        if (call.reg64(v0) == 0)
+            return;
+        call.leave64(t1, call.reg64(a1) & 0x7ff);
+        call.leave(t0, call.reg(a3) + 8);
+        call.leave(v0, 0);
+    }
+animation:
+    {
+        call.leave(v0, call.reg(t0) + call.reg(v0));
+        call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+        call.leave(a1, call.reg(t1) << 7);
+        call.leave(a2, call.reg(a2) + 1);
+        const uint32_t word = call.read<uint32_t>(call.reg(a0));
+        call.leave(v0, (word & 0xfffc007fu) | call.reg(a1));
+        call.write<uint32_t>(call.reg(a0), call.reg(v0));
+        call.leave(v1, call.read<uint32_t>(call.reg(a3) + 4));
+        const bool more = call.reg64(a2) < call.reg64(v1); // sltu
+        call.leave(v1, more ? 1 : 0);
+        call.leave(v0, call.reg(a2) << 2);
+        if (more)
+        {
+            if (call.checkpoint(32, kAnimation))
+                return;
+            goto animation;
+        }
+    }
+}
+TMB_RESUMES(0x1bfc50, 0x1bfc70u);
+
+TMB_WAITS(0x1bfc50);

@@ -475,3 +475,956 @@ TMB_ROUTINE(0x1e38f0, "particleSetBurningManPoint__FP8_fvectori", calls, none)
     call.jumpGuest(kCopyVector);
 }
 TMB_RESUMES(0x1e38f0, 0x1e3930u);
+
+// utilScaleFlame(_ParticleType *, float)
+TMB_ROUTINE(0x1e4be0, "utilScaleFlame__FP13_ParticleTypef", leaf, v0)
+{
+    const uint64_t arg64_0 = call.arg64(0);
+    const float value = call.read<float>(0x4fa6b4u);
+    const float value2 = call.read<float>(0x4fa6b8u);
+    const float f0 = ps2::mul(call.farg(0), value);
+    const float emitterInfo_548 = call.read<float>(sym::EmitterInfo + 0x548u);
+    const float value3 = call.read<float>(0x4fa6bcu);
+    const float value4 = call.read<float>(0x4fa6c0u);
+    const float f0_2 = ps2::add(f0, value2);
+    const int16_t value5 = call.read<int16_t>(call.arg(0) + 0x2e2au);
+    const float f2 = ps2::mul(call.farg(0), value3);
+    const float value6 = call.read<float>(0x4fa6c4u);
+    const float f1 = ps2::mul(emitterInfo_548, f0_2);
+    const float value7 = call.read<float>(0x4fa6c8u);
+    const float f2_2 = ps2::add(f2, value4);
+    const float f3 = ps2::fromInt(static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value5))));
+    call.write<float>(call.arg(0) + 0x2d78u, f1);
+    const float f12 = ps2::mul(call.farg(0), value6);
+    const float emitterInfo_558 = call.read<float>(sym::EmitterInfo + 0x558u);
+    const float f12_2 = ps2::add(f12, value7);
+    const float f0_3 = ps2::mul(emitterInfo_558, f2_2);
+    call.write<float>(call.arg(0) + 0x2d88u, f0_3);
+    const float f0_4 = ps2::mul(f0_3, f3);
+    const float emitterInfo_568 = call.read<float>(sym::EmitterInfo + 0x568u);
+    const float f1_2 = ps2::mul(emitterInfo_568, f2_2);
+    const bool isSet = ps2::less(ps2::value(0x43800000u), f0_4);
+    call.write<float>(call.arg(0) + 0x2d98u, f1_2);
+    const float emitterInfo_560 = call.read<float>(sym::EmitterInfo + 0x560u);
+    const float f0_5 = ps2::mul(emitterInfo_560, f2_2);
+    call.write<float>(call.arg(0) + 0x2d90u, f0_5);
+    const float emitterInfo_564 = call.read<float>(sym::EmitterInfo + 0x564u);
+    const float f1_3 = ps2::mul(emitterInfo_564, f2_2);
+    call.write<float>(call.arg(0) + 0x2d94u, f1_3);
+    const float smokeWind = call.read<float>(sym::smokeWind);
+    call.write<float>(call.arg(0) + 0x2dd0u, smokeWind);
+    const float smokeWind_4 = call.read<float>(sym::smokeWind + 0x4u);
+    call.write<float>(call.arg(0) + 0x2dd4u, smokeWind_4);
+    const float fieldInfo_6a8 = call.read<float>(sym::FieldInfo + 0x6a8u);
+    const float f0_6 = ps2::mul(fieldInfo_6a8, f12_2);
+    call.write<float>(call.arg(0) + 0x2dd8u, f0_6);
+    if (!isSet)
+    {
+        call.ret(sym::EmitterInfo.address);
+        call.retFloat(f0_6);
+
+        // The registers the original leaves.
+        call.leave(1, 0x43800000u); // at
+        call.leave(3, static_cast<uint32_t>(static_cast<int32_t>(value5))); // v1
+        call.leave(4, 0x4c0000u); // a0
+        call.leave(5, 0x4c0000u); // a1
+        call.leave(6, sym::smokeWind.address); // a2
+        call.leave64(7, arg64_0); // a3
+        call.leaveF(0, f0_6);
+        call.leaveF(1, smokeWind_4);
+        call.leaveF(2, f2_2);
+        call.leaveF(3, f3);
+        call.leaveF(4, value7);
+        call.leaveF(5, value6);
+        call.leaveFBits(6, 0x43800000u);
+        call.leaveF(12, f12_2);
+        call.leaveCondition(isSet);
+    }
+    else
+    {
+        const float f0_7 = ps2::div(ps2::value(0x43800000u), f3);
+        call.write<float>(call.arg(0) + 0x2d88u, f0_7);
+        call.ret(sym::EmitterInfo.address);
+        call.retFloat(f0_7);
+
+        // The registers the original leaves.
+        call.leave(1, 0x43800000u); // at
+        call.leave(3, static_cast<uint32_t>(static_cast<int32_t>(value5))); // v1
+        call.leave(4, 0x4c0000u); // a0
+        call.leave(5, 0x4c0000u); // a1
+        call.leave(6, sym::smokeWind.address); // a2
+        call.leave64(7, arg64_0); // a3
+        call.leaveF(0, f0_7);
+        call.leaveF(1, smokeWind_4);
+        call.leaveF(2, f2_2);
+        call.leaveF(3, f3);
+        call.leaveF(4, value7);
+        call.leaveF(5, value6);
+        call.leaveFBits(6, 0x43800000u);
+        call.leaveF(12, f12_2);
+        call.leaveCondition(isSet);
+    }
+}
+// Drafts for decomp/src/particle.cpp (append; the file already includes symbols.h, tmb/decomp/routine.h,
+// bozo/recomp.h and defines `namespace sym = tmb::decomp::symbols;`). A particle type / effect (fx, 0x2e80 bytes):
+// +0x2940 the particles' ages (shorts), +0x2c90 the emitter position, +0x2d00 a velocity, +0x2d10 a matrix, +0x2d6c
+// the matrix flag, +0x2d70 flags, +0x2e2a the lifetime, +0x2e4c the colour count, +0x2e60 the particle data in the
+// packet, +0x2e64 the packet's second part, +0x2e68 the packet header, +0x2e70 the particle count. fxList: 12 bytes an
+// effect (+0 in use, +4 previous, +8 next), fxActiveTop/fxInactiveTop its two lists' heads (-1 none).
+
+// void utilGenerateMatrixFromZvector(float (*m)[3], _fvector *z): a matrix with z as its normal
+// (mathfMatrixFromNormal), then its rows 1 and 2 (16 bytes a row) turned: row 2 = row 1, row 1 = -row 2. s0 m.
+TMB_ROUTINE(0x1df9d8, "utilGenerateMatrixFromZvector__FPA3_fP8_fvector", calls, none)
+{
+    enum
+    {
+        a0 = 4, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kMatrixFromNormal = 0x1dbef0, kMade = 0x1df9ec, kSign = 0x80000000u;
+    uint32_t *f = call.ctx->fu;
+    if (call.from != kMade)
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        if (call.callGuest(8, kMatrixFromNormal, kMade))
+            return;
+    }
+    const uint32_t m = call.reg(s0);
+    f[3] = call.read<uint32_t>(m + 0x10);
+    f[2] = call.read<uint32_t>(m + 0x20);
+    call.write<uint32_t>(m + 0x20, f[3]);
+    f[3] = call.read<uint32_t>(m + 0x14);
+    f[2] ^= kSign;
+    f[0] = call.read<uint32_t>(m + 0x24);
+    f[1] = call.read<uint32_t>(m + 0x28);
+    call.write<uint32_t>(m + 0x24, f[3]);
+    f[0] ^= kSign;
+    f[1] ^= kSign;
+    f[3] = call.read<uint32_t>(m + 0x18);
+    call.write<uint32_t>(m + 0x10, f[2]);
+    call.write<uint32_t>(m + 0x28, f[3]);
+    call.write<uint32_t>(m + 0x14, f[0]);
+    call.write<uint32_t>(m + 0x18, f[1]);
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1df9d8, 0x1df9ecu);
+
+// void particleLensFlareAddToDeBounceList(HierLight *light): the light's first doubleword: when bit 39 is set and
+// bits 7..17 clear, those bits get the next debounce index (numLightDeBounce & 0x7ff, which counts on); otherwise
+// bits 7..17 are all set.
+TMB_ROUTINE(0x1dfba0, "particleLensFlareAddToDeBounceList__FP9HierLight", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5
+    };
+    constexpr uint64_t kTest = 0x800003ff80ull, kListed = 0x8000000000ull, kIndexBits = 0x3ff80,
+                       kKeep = 0xfffffffffffc007full;
+    call.move(a1, a0);
+    const uint32_t light = call.reg(a1);
+    const uint64_t word = call.read<uint64_t>(light);
+    call.leave64(a0, word);
+    call.leave64(v1, kListed);
+    if ((word & kTest) != kListed)
+    {
+        call.leave64(v0, word | kIndexBits);
+        call.write<uint64_t>(light, word | kIndexBits);
+        return;
+    }
+    const uint32_t count = call.read<uint32_t>(sym::numLightDeBounce);
+    const uint64_t index = (static_cast<uint64_t>(count) & 0x7ff) << 7;
+    const uint64_t updated = (word & kKeep) | index;
+    call.write<uint64_t>(light, updated);
+    call.write<uint32_t>(sym::numLightDeBounce, count + 1);
+
+    // The registers the original leaves.
+    call.leave64(v0, index);
+    call.leave64(v1, updated);
+    call.leave(a0, count + 1);
+}
+
+// void particleRainShelter(int fog, int view): the view's rain shelter count (rainShelterCount[view]) goes up by
+// twice the fields of the last frame (timerGetFieldsLastFrame), and with `fog` set its fog shelter count
+// (fogShelterCount[view]) too. s0 fog, s1 view * 4.
+TMB_ROUTINE(0x1e8d38, "particleRainShelter__Fii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFieldsLastFrame = 0x1f6a50, kRain = 0x1e8d54, kFog = 0x1e8d7c
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.leave(s1, call.reg(a1) << 2);
+        call.move(s0, a0);
+        if (call.callGuest(8, kFieldsLastFrame, kRain))
+            return;
+        [[fallthrough]];
+    case kRain:
+    {
+        const uint32_t count = sym::rainShelterCount + call.reg(s1);
+        call.leave(v0, call.reg(v0) << 1);
+        call.leave(a0, count);
+        call.leave(v1, call.read<uint32_t>(count) + call.reg(v0));
+        call.write<uint32_t>(count, call.reg(v1));
+        if (call.reg64(s0) == 0)
+            break;
+        if (call.callGuest(8, kFieldsLastFrame, kFog))
+            return;
+    }
+        [[fallthrough]];
+    case kFog:
+    {
+        const uint32_t count = sym::fogShelterCount + call.reg(s1);
+        call.leave(v0, call.reg(v0) << 1);
+        call.leave(v1, count);
+        call.leave(a0, call.read<uint32_t>(count) + call.reg(v0));
+        call.write<uint32_t>(count, call.reg(a0));
+        break;
+    }
+    default:
+        return;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1e8d38, 0x1e8d54u, 0x1e8d7cu);
+
+// void kitePacketBuild(_ParticleType *type): the kite packet's header (type + 0x2e68): its matrix loaded
+// (loadMatrixIfNecessary(header + 0x94, type, 0, 1)), +0x74 = the particle count with bit 15 set when a matrix was
+// loaded, +0x80 = 1 - the last particle's age (+0x2940 + 2 * (count - 1)) / the lifetime (+0x2e2a). s0 type, s1 the
+// header.
+TMB_ROUTINE(0x1e1d00, "kitePacketBuild__FP13_ParticleType", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kLoadMatrix = 0x1e0908, kLoaded = 0x1e1d2c, kOne = 0x3f800000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    if (call.from != kLoaded)
+    {
+        call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
+        call.leave(a2, 0);
+        call.leave(a3, 1);
+        call.move(s0, a0);
+        call.move(a1, s0);
+        call.leave(s1, call.read<uint32_t>(call.reg(s0) + 0x2e68));
+        call.leave(a0, call.reg(s1) + 0x94);
+        if (call.callGuest(8, kLoadMatrix, kLoaded))
+            return;
+    }
+    const uint32_t type = call.reg(s0), header = call.reg(s1);
+    const uint32_t matrixBit = call.reg64(v0) != 0 ? 0x8000 : 0;
+    const uint32_t count = call.read<uint32_t>(type + 0x2e70) | matrixBit;
+    call.leave(v1, matrixBit);
+    call.leave(at, kOne);
+    f[1] = kOne;
+    call.leave(a0, count);
+    call.write<uint32_t>(header + 0x74, count);
+    const uint32_t last = (call.read<uint32_t>(type + 0x2e70) - 1) << 1;
+    const int16_t lifetime = call.read<int16_t>(type + 0x2e2a);
+    f[2] = bozo::ps2f::fromInt(static_cast<uint32_t>(static_cast<int32_t>(lifetime)));
+    const uint32_t age = call.read<uint16_t>(type + last + 0x2940);
+    call.leave(v0, last);
+    call.leave(v1, age);
+    f[0] = bozo::ps2f::fromInt(age);
+    f[0] = bozo::fdiv(ctx, f[0], f[2]);
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    call.write<uint32_t>(header + 0x80, f[1]);
+    call.close64(0x30, {{ra, 0x20}, {s0, 0}, {s1, 0x10}});
+}
+TMB_RESUMES(0x1e1d00, 0x1e1d2cu);
+
+// void particleRainSetPrecipitation(float amount): globalUnshelteredPrecip = amount / the number of views
+// (viewGetNumViews), at most 32767 (the constants at 0x4fa73c, 0x4fa740). When the frame's overload scale
+// (timerGetOverloadScale) is at least 0.6 (0x4fa738), the amount is first scaled by (1 - scale) * 2.5. f20 the views,
+// f21 amount.
+TMB_ROUTINE(0x1e85c0, "particleRainSetPrecipitation__Ff", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, ra = 31
+    };
+    enum : uint32_t
+    {
+        kNumViews = 0x1fdb80, kOverloadScale = 0x1f6b50, kViews = 0x1e85d8, kScale = 0x1e85ec, kScaleAgain = 0x1e8608
+    };
+    constexpr uint32_t kOverloaded = 0x4fa738, kCap = 0x4fa73c, kCapPlain = 0x4fa740, kOne = 0x3f800000,
+                       kFactor = 0x40200000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{ra, 0}});
+        call.write<uint32_t>(call.sp() + 0x18, f[21]);
+        call.write<uint32_t>(call.sp() + 0x10, f[20]);
+        f[21] = f[12];
+        if (call.callGuest(8, kNumViews, kViews))
+            return;
+        [[fallthrough]];
+    case kViews:
+        f[20] = bozo::ps2f::fromInt(call.reg(v0));
+        if (call.callGuest(8, kOverloadScale, kScale))
+            return;
+        [[fallthrough]];
+    case kScale:
+        f[1] = call.read<uint32_t>(kOverloaded);
+        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+        {
+            f[1] = bozo::fdiv(ctx, f[21], f[20]);
+            f[0] = call.read<uint32_t>(kCapPlain);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            call.write<uint32_t>(sym::globalUnshelteredPrecip, bozo::fcond(ctx) ? f[1] : f[0]);
+            break;
+        }
+        if (call.callGuest(8, kOverloadScale, kScaleAgain))
+            return;
+        [[fallthrough]];
+    case kScaleAgain:
+        f[1] = kOne;
+        call.leave(at, kFactor);
+        f[2] = kFactor;
+        f[1] = bozo::fsub(ctx, f[1], f[0]);
+        f[3] = call.read<uint32_t>(kCap);
+        f[1] = bozo::fmul(ctx, f[1], f[2]);
+        f[1] = bozo::fmul(ctx, f[1], f[21]);
+        f[1] = bozo::fdiv(ctx, f[1], f[20]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
+        call.write<uint32_t>(sym::globalUnshelteredPrecip, bozo::fcond(ctx) ? f[1] : f[3]);
+        break;
+    default:
+        return;
+    }
+    f[21] = call.read<uint32_t>(call.sp() + 0x18);
+    f[20] = call.read<uint32_t>(call.sp() + 0x10);
+    call.close64(0x20, {{ra, 0}});
+}
+TMB_RESUMES(0x1e85c0, 0x1e85d8u, 0x1e85ecu, 0x1e8608u);
+TMB_WAITS(0x1e85c0);
+
+// int particleElectricArcPairs(float a, float b, int lifetime): an effect taken off the inactive list (fxInactiveTop)
+// and put at the head of the active one (fxActiveTop), set up for arc pairs: +0x2e40 6, +0x2e48 12, colours (+0x2e4c)
+// 2, +0x2e58 0x48, +0x2e5c 0, the lifetime (+0x2e2a), +0x2d98 a, +0x2d8c b, the particle count (+0x2e70) and +0x2e10
+// 0. Returns its handle, -1 when none is free. t0 the handle, t1 fxList, t2 fxList + 4, t3 its next field, t4 12, t5
+// lifetime.
+TMB_ROUTINE(0x1e7e98, "particleElectricArcPairs__Fffi", leaf, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13
+    };
+    constexpr uint32_t kNone = 0xffffffffu, kEntry = 0xc, kFxSize = 0x2e80;
+    auto *ctx = call.ctx;
+    const auto mult = [&](uint32_t x, uint32_t y) { return bozo::mult(ctx->hi, ctx->lo, x, y); };
+    const uint32_t handle = call.read<uint32_t>(sym::fxInactiveTop);
+    call.leave(t0, handle);
+    call.leave(a3, kNone);
+    call.move(t5, a0);
+    if (handle == kNone)
+        return call.leave(v0, kNone);
+    const uint32_t list = sym::fxList, previous = sym::fxList + 4;
+    call.leave(t4, kEntry);
+    call.leave64(a2, mult(handle, kEntry));
+    call.leave(t1, list);
+    const uint32_t nextField = call.reg(a2) + list + 8;
+    call.leave(t3, nextField);
+    const uint32_t next = call.read<uint32_t>(nextField);
+    call.leave(v0, next);
+    call.write<uint32_t>(sym::fxInactiveTop, next);
+    call.leave(t2, previous);
+    if (next != kNone)
+    {
+        call.leave64(v0, mult(next, kEntry));
+        call.leave(v0, call.reg(v0) + previous);
+        call.write<uint32_t>(call.reg(v0), kNone);
+    }
+    const uint32_t active = call.read<uint32_t>(sym::fxActiveTop);
+    call.leave(v0, active);
+    call.leave(a1, active);
+    if (active != kNone)
+    {
+        call.leave64(v1, mult(active, kEntry));
+        call.leave(v0, call.reg(v1) + previous);
+        call.write<uint32_t>(call.reg(v0), handle);
+    }
+    call.write<uint32_t>(nextField, active);
+    call.leave64(v1, mult(handle, kFxSize));
+    call.leave(v0, call.reg(a2) + previous);
+    call.write<uint32_t>(call.reg(v0), kNone);
+    call.leave(a2, call.reg(a2) + list);
+    const uint32_t effect = call.reg(v1) + sym::fx;
+    call.leave(v1, effect);
+    call.write<uint32_t>(call.reg(a2), 1);
+    call.write<uint32_t>(effect + 0x2e40, 6);
+    call.write<uint32_t>(effect + 0x2e48, kEntry);
+    call.write<uint32_t>(effect + 0x2e4c, 2);
+    call.write<uint32_t>(effect + 0x2e58, 0x48);
+    call.write<uint32_t>(effect + 0x2e5c, 0);
+    call.write<uint32_t>(sym::fxActiveTop, handle);
+    call.write<uint16_t>(effect + 0x2e2a, static_cast<uint16_t>(call.reg(t5)));
+    call.write<uint32_t>(effect + 0x2d98, ctx->fu[12]);
+    call.write<uint32_t>(effect + 0x2d8c, ctx->fu[13]);
+    call.write<uint32_t>(effect + 0x2e70, 0);
+    call.write<uint32_t>(effect + 0x2e10, 0);
+
+    // The registers the original leaves.
+    call.leave(a0, 0x48);
+    call.leave(a1, 6);
+    call.leave(a3, 2);
+    call.move(v0, t0);
+}
+TMB_WAITS(0x1e7e98);
+
+// void particleCreateFlyingFrags(_fvector *position, float speed, int count, int type): up to `count` effects of the
+// type made at the position (particleCreateFx(position, type, 1.0, 0, 0.0); stops at the first -1), each sent off
+// in a random direction (utilGenerateRandomNormalizedVector, spread 0.4 from 0x4fa74c, on the stack): its matrix
+// (+0x2d10) from it (utilGenerateMatrixFromZvector), its velocity (+0x2d00) the direction times the speed
+// (mathfScaleVector), flag 0x40 on (+0x2d70). s0 the effect, s1 the frags made, s2 type, s3 count, s4 position, s5
+// -1; f20 speed.
+TMB_ROUTINE(0x1e8db0, "particleCreateFlyingFrags__FP8_fvectorfii", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetParticle = 0x1e7088, kRandomVector = 0x1df890, kMatrixFromZ = 0x1df9d8, kScaleVector = 0x1daf60,
+        kCreateFx = 0x1e6610, kNext = 0x1e8df0, kGot = 0x1e8df8, kDirection = 0x1e8e08, kMatrix = 0x1e8e14,
+        kScaled = 0x1e8e24, kCreated = 0x1e8e54
+    };
+    constexpr uint32_t kSpread = 0x4fa74c, kOne = 0x3f800000, kNone = 0xffffffffu;
+    uint32_t *f = call.ctx->fu;
+    const auto finish = [&] {
+        f[20] = call.read<uint32_t>(call.sp() + 0x80);
+        call.close64(0x90, {{ra, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x90, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x70}, {s0, 0x10}});
+        call.leave(s5, kNone);
+        call.move(s4, a0);
+        call.move(s3, a1);
+        call.move(s2, a2);
+        call.write<uint32_t>(call.sp() + 0x80, f[20]);
+        call.leave(s1, 0);
+        f[20] = f[12];
+        goto test;
+    case kNext:
+        goto next;
+    case kGot:
+        goto got;
+    case kDirection:
+        goto direction;
+    case kMatrix:
+        goto matrix;
+    case kScaled:
+        goto scaled;
+    case kCreated:
+        goto created;
+    default:
+        return;
+    }
+next:
+    call.leave(s1, call.reg(s1) + 1);
+    if (call.callGuest(8, kGetParticle, kGot))
+        return;
+got:
+    f[12] = call.read<uint32_t>(kSpread);
+    call.move(s0, v0);
+    call.leave(a0, call.sp());
+    if (call.callGuest(8, kRandomVector, kDirection))
+        return;
+direction:
+    call.leave(a0, call.reg(s0) + 0x2d10);
+    call.leave(a1, call.sp());
+    if (call.callGuest(8, kMatrixFromZ, kMatrix))
+        return;
+matrix:
+    call.leave(a0, call.reg(s0) + 0x2d00);
+    call.leave(a1, call.sp());
+    f[12] = f[20];
+    if (call.callGuest(8, kScaleVector, kScaled))
+        return;
+scaled:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2d70) | 0x40);
+    call.write<uint32_t>(call.reg(s0) + 0x2d70, call.reg(v0));
+test:
+    {
+        const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3));
+        call.leave(v0, more);
+        call.move(a0, s4);
+        if (!more)
+            return finish();
+        call.leave(at, kOne);
+        f[12] = kOne;
+        f[13] = 0;
+        call.move(a1, s2);
+        call.leave(a2, 0);
+        if (call.callGuest(8, kCreateFx, kCreated))
+            return;
+    }
+created:
+    call.move(a0, v0);
+    if (call.reg64(v0) != call.reg64(s5))
+    {
+        if (call.checkpoint(32, kNext))
+            return;
+        goto next;
+    }
+    finish();
+}
+TMB_RESUMES(0x1e8db0, 0x1e8df0u, 0x1e8df8u, 0x1e8e08u, 0x1e8e14u, 0x1e8e24u, 0x1e8e54u);
+
+// void sprinePacketBuild(_ParticleType *type): the sprine packet closed. Its header (the type's first aligned
+// quadword after +0xc): +0x44..+0x4c the vector at +0x2cc0, +0x50 (count - 1) * the size (+0x2d88 + 0.5, truncated),
+// +0x54 the last particle's age (+0x2940 + 2 * (count - 1)) times the size as a float, +0x58 count - 1 with bit 15
+// for a matrix (+0x2d6c). Before the data (+0x2e60) a VIF UNPACK of count quadwords to address 8; after it FLUSHA
+// (0x13000000), MSCAL 0x306 and three zero words; the header's first word a DMA tag (0x60000000) with the quadwords
+// from it to the end.
+TMB_ROUTINE(0x1e2ce8, "sprinePacketBuild__FP13_ParticleType", leaf, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13,
+        t6 = 14
+    };
+    constexpr uint32_t kHalf = 0x3f000000, kMicroStart = 0x230010, kMicroEnd = 0x230090, kProgram = 0x1830,
+                       kUnpack = 0x6c000000, kMscal = 0x14000000, kFlusha = 0x13000000, kTag = 0x60000000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const uint32_t type = call.reg(a0);
+    const uint32_t header = (type + 0xc) & ~0xfu;
+    f[0] = call.read<uint32_t>(type + 0x2cc0);
+    call.write<uint32_t>(header + 0x44, f[0]);
+    f[0] = call.read<uint32_t>(type + 0x2cc4);
+    f[1] = kHalf;
+    call.write<uint32_t>(header + 0x48, f[0]);
+    const uint32_t unpack = static_cast<uint32_t>(static_cast<int32_t>(kMicroEnd - kMicroStart) >> 4) | kUnpack;
+    f[0] = call.read<uint32_t>(type + 0x2cc8);
+    const uint32_t mscal = (kProgram >> 3) | kMscal;
+    call.write<uint32_t>(header + 0x4c, f[0]);
+    const uint32_t last = call.read<uint32_t>(type + 0x2e70) - 1;
+    f[0] = call.read<uint32_t>(type + 0x2d88);
+    const uint32_t matrix = call.read<uint32_t>(type + 0x2d6c);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    const uint32_t data = call.read<uint32_t>(type + 0x2e60);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    const uint32_t size = f[1];
+    call.write<uint32_t>(header + 0x50, static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, last, size)));
+    const uint32_t lastAgain = call.read<uint32_t>(type + 0x2e70) - 1;
+    const uint32_t ageAt = type + (lastAgain << 1);
+    const uint32_t count = matrix != 0 ? (lastAgain | 0x8000) : lastAgain;
+    const uint32_t age = call.read<uint16_t>(ageAt + 0x2940);
+    call.write<uint32_t>(header + 0x58, count);
+    f[0] = bozo::ps2f::fromInt(static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, age, size)));
+    call.write<uint32_t>(header + 0x54, f[0]);
+    call.write<uint32_t>(data - 4, (static_cast<uint32_t>(call.read<uint8_t>(type + 0x2e70)) << 16) | unpack);
+    const uint32_t bytes = call.read<uint32_t>(type + 0x2e70) << 4;
+    const uint32_t end = data + bytes;
+    call.write<uint32_t>(end, kFlusha);
+    call.write<uint32_t>(end + 4, mscal);
+    const uint32_t tag = static_cast<uint32_t>(static_cast<int32_t>(end + 4 - header) >> 4) | kTag;
+    call.write<uint32_t>(end + 8, 0);
+    call.write<uint32_t>(end + 0xc, 0);
+    call.write<uint32_t>(end + 0x10, 0);
+    call.write<uint32_t>(header, tag);
+
+    // The registers the original leaves.
+    call.leave(at, kHalf);
+    call.leave(v0, tag);
+    call.leave(v1, bytes);
+    call.leave(a1, ageAt);
+    call.leave(a2, count);
+    call.leave(a3, end + 4);
+    call.leave(t0, unpack);
+    call.leave(t1, mscal);
+    call.leave(t2, header);
+    call.leave(t3, size);
+    call.leave(t4, kTag);
+    call.leave(t5, matrix);
+    call.leave(t6, kFlusha);
+}
+
+// void linePacketBuild(_ParticleType *type): the line packet closed. The header (the type's first aligned quadword
+// after +0xc): its first word a DMA tag (0x20000000) with the quadwords up to the data (+0x2e60) plus the count;
+// the count (bit 15 for a matrix, +0x2d6c) at +0xc of the quadword 0x38 + 16 * min(colours + 1, 16) after it; before
+// the data a VIF UNPACK of count quadwords to 8. The second part (+0x2e64): 16 bytes before it a DMA tag
+// (0x60000000) of count + 1 quadwords, 4 before it an UNPACK to 0x108, after its count quadwords FLUSH (0x11000000),
+// MSCAL 0x23 and two zero words.
+TMB_ROUTINE(0x1e0c88, "linePacketBuild__FP13_ParticleType", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11
+    };
+    constexpr uint32_t kNext = 0x20000000, kRet = 0x60000000, kUnpackData = 0x6c000008, kUnpackSecond = 0x6c000108,
+                       kFlush = 0x11000000, kMscal = 0x14000000 | (0x118 >> 3);
+    call.move(t2, a0);
+    const uint32_t type = call.reg(t2);
+    const uint32_t header = (type + 0xc) & ~0xfu;
+    const uint32_t data = call.read<uint32_t>(type + 0x2e60);
+    const uint32_t count = call.read<uint32_t>(type + 0x2e70);
+    const uint32_t matrix = call.read<uint32_t>(type + 0x2d6c);
+    const int32_t words = (static_cast<int32_t>(data - header) >> 2) - 4;
+    call.write<uint32_t>(header, (static_cast<uint32_t>(words >> 2) + count) | kNext);
+    const uint32_t colors = call.read<uint32_t>(type + 0x2e4c) + 1;
+    const uint32_t field = header + ((colors < 0x11 ? colors : 0x10) << 4) + 0x38;
+    const uint32_t flags = call.read<uint32_t>(type + 0x2e70) | (matrix != 0 ? 0x8000u : 0u);
+    call.write<uint32_t>(field + 0xc, flags);
+    const uint32_t second = call.read<uint32_t>(type + 0x2e64);
+    call.write<uint32_t>(data - 4, (static_cast<uint32_t>(call.read<uint8_t>(type + 0x2e70)) << 16) | kUnpackData);
+    call.write<uint32_t>(second - 0x10, (call.read<uint32_t>(type + 0x2e70) + 1) | kRet);
+    const uint32_t unpack = (static_cast<uint32_t>(call.read<uint8_t>(type + 0x2e70)) << 16) | kUnpackSecond;
+    call.write<uint32_t>(second - 4, unpack);
+    const uint32_t bytes = call.read<uint32_t>(type + 0x2e70) << 4;
+    const uint32_t end = second + bytes;
+    call.write<uint32_t>(end, kFlush);
+    call.write<uint32_t>(end + 4, kMscal);
+    call.write<uint32_t>(end + 0xc, 0);
+    call.write<uint32_t>(end + 8, 0);
+
+    // The registers the original leaves.
+    call.leave(v0, unpack);
+    call.leave(v1, bytes);
+    call.leave(a0, kMscal);
+    call.leave(a1, kUnpackSecond);
+    call.leave(a2, kFlush);
+    call.leave(a3, second - 0x8000);
+    call.leave(t0, kRet);
+    call.leave(t1, end);
+    call.leave(t3, data);
+}
+
+// void particleUpdateRain(void): the rain's velocity (rainVel's vector) takes the wind (smokeWind's x and y), the
+// rain's position (modRainPos) moves by it (mathfAddVector) and is wrapped into [0, 80) on each axis. s0 modRainPos,
+// s1 its upper half; f2 0 then 80, f4/f3/f1 x, y, z.
+TMB_ROUTINE(0x1e8670, "particleUpdateRain__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kAddVector = 0x1daef0, kMoved = 0x1e86b4, kWrap = 0x42a00000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    if (call.from != kMoved)
+    {
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        f[0] = call.read<uint32_t>(sym::smokeWind);
+        const uint32_t velocity = call.read<uint32_t>(sym::rainVel);
+        call.leave(v1, velocity);
+        call.leave(v0, sym::smokeWind);
+        call.leave(s1, 0x4d0000); // lui: modRainPos's upper half
+        call.leave(s0, sym::modRainPos);
+        call.write<uint32_t>(velocity, f[0]);
+        call.move(a2, v1);
+        call.leave(a0, sym::modRainPos);
+        call.leave(a1, sym::modRainPos);
+        f[0] = call.read<uint32_t>(sym::smokeWind + 4);
+        call.write<uint32_t>(velocity + 4, f[0]);
+        if (call.callGuest(8, kAddVector, kMoved))
+            return;
+    }
+    const uint32_t position = call.reg(s0);
+    f[2] = 0;
+    // Each axis below 0 gets 80 added.
+    const auto lift = [&](int reg, uint32_t address) {
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[reg], f[2]));
+        if (bozo::fcond(ctx))
+        {
+            call.leave(at, kWrap);
+            f[0] = kWrap;
+            f[0] = bozo::fadd(ctx, f[reg], f[0]);
+            call.write<uint32_t>(address, f[0]);
+            f[reg] = f[0];
+        }
+    };
+    f[4] = call.read<uint32_t>(sym::modRainPos);
+    lift(4, sym::modRainPos);
+    f[3] = call.read<uint32_t>(position + 4);
+    lift(3, position + 4);
+    f[1] = call.read<uint32_t>(position + 8);
+    lift(1, position + 8);
+    // Each at 80 or above gets 80 taken off.
+    call.leave(at, kWrap);
+    f[2] = kWrap;
+    const auto drop = [&](int reg, uint32_t address) {
+        bozo::fcompare(ctx, bozo::ps2f::le(f[2], f[reg]));
+        if (bozo::fcond(ctx))
+        {
+            f[0] = bozo::fsub(ctx, f[reg], f[2]);
+            call.write<uint32_t>(address, f[0]);
+        }
+    };
+    drop(4, sym::modRainPos);
+    drop(3, position + 4);
+    drop(1, position + 8);
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1e8670, 0x1e86b4u);
+
+// void particleTruncateFlameThrower(int handle, _fvector *point): for a flamethrower effect (+0x2dbc 0x48) with
+// particles, the squared distance from the emitter (+0x2c90) to the point; every particle from the first (positions
+// at +0x2e60, 16 bytes each) farther from the emitter than that is killed (its age, +0x2940, set to lifetime + 1),
+// up to the first nearer one. sp the difference vector; s0 the effect, s1 the particle, s2 its age, s3 the emitter;
+// f20 the point's squared distance.
+TMB_ROUTINE(0x1e9060, "particleTruncateFlameThrower__FiP8_fvector", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetParticle = 0x1e7088, kSubVector = 0x1daf28, kGot = 0x1e9090, kToPoint = 0x1e90c0, kNext = 0x1e90f0,
+        kToParticle = 0x1e9108
+    };
+    constexpr uint32_t kFlameThrower = 0x48, kNone = 0xffffffffu;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&] {
+        f[20] = call.read<uint32_t>(call.sp() + 0x60);
+        call.close64(0x70, {{ra, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x70, {{s1, 0x20}, {ra, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}});
+        call.leave(v0, kNone);
+        call.move(s1, a1);
+        call.write<uint32_t>(call.sp() + 0x60, f[20]);
+        if (call.reg64(a0) == call.reg64(v0))
+            return finish();
+        if (call.callGuest(8, kGetParticle, kGot))
+            return;
+        [[fallthrough]];
+    case kGot:
+    {
+        call.move(s0, v0);
+        const uint32_t effect = call.reg(s0);
+        call.leave(v1, kFlameThrower);
+        call.leave(v0, call.read<uint32_t>(effect + 0x2dbc));
+        if (call.reg(v0) != kFlameThrower)
+            return finish();
+        call.leave(v0, call.read<uint32_t>(effect + 0x2e70));
+        call.leave(s3, effect + 0x2c90);
+        if (static_cast<int32_t>(call.reg(v0)) <= 0)
+            return finish();
+        call.move(a1, s1);
+        call.leave(a0, call.sp());
+        call.move(a2, s3);
+        if (call.callGuest(8, kSubVector, kToPoint))
+            return;
+    }
+        [[fallthrough]];
+    case kToPoint:
+    {
+        const uint32_t sp = call.sp(), effect = call.reg(s0);
+        call.leave(s1, 0);
+        f[1] = call.read<uint32_t>(sp);
+        f[2] = call.read<uint32_t>(sp + 4);
+        f[1] = bozo::fmul(ctx, f[1], f[1]);
+        f[0] = call.read<uint32_t>(sp + 8);
+        f[2] = bozo::fmul(ctx, f[2], f[2]);
+        call.leave(v0, call.read<uint32_t>(effect + 0x2e70));
+        f[0] = bozo::fmul(ctx, f[0], f[0]);
+        f[1] = bozo::fadd(ctx, f[1], f[2]);
+        f[20] = bozo::fadd(ctx, f[1], f[0]);
+        if (static_cast<int32_t>(call.reg(v0)) <= 0)
+            return finish();
+        call.leave(s2, effect + 0x2940);
+        goto next;
+    }
+    case kNext:
+        goto next;
+    case kToParticle:
+        goto toParticle;
+    default:
+        return;
+    }
+next:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2e60));
+    call.leave(a0, call.sp());
+    call.move(a2, s3);
+    call.leave(a1, call.reg(v0) + (call.reg(s1) << 4));
+    if (call.callGuest(8, kSubVector, kToParticle))
+        return;
+toParticle:
+    {
+        const uint32_t sp = call.sp(), effect = call.reg(s0);
+        f[0] = call.read<uint32_t>(sp);
+        f[2] = call.read<uint32_t>(sp + 4);
+        f[0] = bozo::fmul(ctx, f[0], f[0]);
+        f[1] = call.read<uint32_t>(sp + 8);
+        f[2] = bozo::fmul(ctx, f[2], f[2]);
+        f[1] = bozo::fmul(ctx, f[1], f[1]);
+        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+        const bool farther = bozo::fcond(ctx);
+        call.leave(s1, call.reg(s1) + 1);
+        if (!farther)
+            return finish();
+        call.leave(v0, call.read<uint16_t>(effect + 0x2e2a) + 1);
+        const uint32_t count = call.read<uint32_t>(effect + 0x2e70);
+        call.write<uint16_t>(call.reg(s2), static_cast<uint16_t>(call.reg(v0)));
+        const bool more = static_cast<int32_t>(call.reg(s1)) < static_cast<int32_t>(count);
+        call.leave(v1, more);
+        call.leave(s2, call.reg(s2) + 2);
+        if (more)
+        {
+            if (call.checkpoint(32, kNext))
+                return;
+            goto next;
+        }
+    }
+    finish();
+}
+TMB_RESUMES(0x1e9060, 0x1e9090u, 0x1e90c0u, 0x1e90f0u, 0x1e9108u);
+
+// void lensFlarePacketBuild(_ParticleType *type, int view): the lens flare packet for the view closed with its
+// flare count (lensFlareIndex[view & 1]). The header is 0x2f0 bytes before the data (+0x2e60). None: the header a
+// bare DMA tag (0x60000000), its +0xc word 0. Otherwise (48 bytes a flare) the view's centre (viewGetCenter, on the
+// stack) as floats 0x18 and 0x14 bytes before the data, the count 0xc before, a VIF UNPACK of 3 * count quadwords
+// to 0x2d 4 before; after the flares FLUSH (0x11000000), MSCAL 0x467 and two zero words; the header's +0xc an UNPACK
+// (0x6c040110) and its first word the DMA tag with the quadwords to the end. s0 the data (then its end), s1 the
+// count, s2 the header.
+TMB_ROUTINE(0x1e34a0, "lensFlarePacketBuild__FP13_ParticleTypei", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetCenter = 0x1fddb0, kCentre = 0x1e34e4
+    };
+    constexpr uint32_t kRet = 0x60000000, kFlush = 0x11000000, kMscal = 0x14000000 | (0x2338 >> 3),
+                       kUnpack = 0x6c00002d, kUnpackHeader = 0x6c040110, kFlare = 0x30;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}}); };
+    if (call.from != kCentre)
+    {
+        call.open64(0x50, {{s2, 0x30}, {ra, 0x40}, {s1, 0x20}, {s0, 0x10}});
+        const uint32_t slot = sym::lensFlareIndex + ((call.reg(a1) & 1) << 2);
+        call.leave(v1, sym::lensFlareIndex);
+        call.leave(v0, slot);
+        call.leave(s0, call.read<uint32_t>(call.reg(a0) + 0x2e60));
+        call.leave(s1, call.read<uint32_t>(slot));
+        call.leave(s2, call.reg(s0) - 0x2f0);
+        if (call.reg64(s1) == 0)
+        {
+            call.leave(v0, kRet);
+            call.write<uint32_t>(call.reg(s2), kRet);
+            call.write<uint32_t>(call.reg(s2) + 0xc, 0);
+            return finish();
+        }
+        call.move(a0, a1);
+        call.leave(a2, call.sp() | 4);
+        call.leave(a1, call.sp());
+        if (call.callGuest(8, kGetCenter, kCentre))
+            return;
+    }
+    const uint32_t sp = call.sp(), data = call.reg(s0), count = call.reg(s1), header = call.reg(s2);
+    call.leave(a3, data - 0x8000);
+    const uint32_t end = static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, count, kFlare)) + data;
+    const uint32_t centreY = call.read<uint32_t>(sp + 4);
+    f[0] = bozo::ps2f::fromInt(call.read<uint32_t>(sp));
+    f[1] = bozo::ps2f::fromInt(centreY);
+    call.leave(s0, end);
+    const uint32_t tag = static_cast<uint32_t>(static_cast<int32_t>(end - header) >> 4) | kRet;
+    call.write<uint32_t>(data - 0xc, count);
+    call.write<uint32_t>(data - 4, ((count * 3) << 16) | kUnpack);
+    call.write<uint32_t>(end, kFlush);
+    call.write<uint32_t>(end + 4, kMscal);
+    call.write<uint32_t>(end + 8, 0);
+    call.write<uint32_t>(end + 0xc, 0);
+    call.write<uint32_t>(header + 0xc, kUnpackHeader);
+    call.write<uint32_t>(data - 0x18, f[0]);
+    call.write<uint32_t>(data - 0x14, f[1]);
+    call.write<uint32_t>(header, tag);
+
+    // The registers the original leaves.
+    call.leave(v0, kUnpackHeader);
+    call.leave(v1, kRet);
+    call.leave(a0, kMscal);
+    call.leave(a1, tag);
+    call.leave(a2, kFlush);
+    finish();
+}
+TMB_RESUMES(0x1e34a0, 0x1e34e4u);
+
+// void defaultContextInit(void): the default display list (displayList, its fixed head) written and displayListTop
+// set after it (displayList + 0x80): at +0 a DMA call tag (0x50000005) to 0x22d7a0, then VIF FLUSH (0x11000000) and
+// DIRECT of 5 quadwords (0x50000005); +0x10 a GIF tag (0x1000000000008004, A+D: 0xe) and four register writes: 0x7000d / 0x47,
+// 0x61 / 0x14, 0x131000000 / 0x4e, 0x80 / 0x3b; +0x60 a DMA tag 0x10000001 then BASE 0x12c (0x300012c) and OFFSET
+// 0x16a (0x200016a), the halves of the VU memory above the particle microcode (0x230010..0x230090) and the 0x124
+// quadwords of buffers; +0x70 a zero DMA word, FLUSH and MSCALF 0 (0x15000000). The frame (s0..s7 saved) is the
+// original's, the registers only scratch.
+TMB_ROUTINE(0x1e0680, "defaultContextInit__Fv", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14,
+        t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23
+    };
+    constexpr uint32_t kMicroStart = 0x230010, kMicroEnd = 0x230090, kVuMemory = 0x400, kBuffers = 0x124;
+    constexpr uint32_t kBase = (static_cast<uint32_t>(static_cast<int32_t>(kMicroEnd - kMicroStart) >> 4) + kBuffers);
+    constexpr uint32_t kOffset = ((kVuMemory - kBase) >> 1) | 0x2000000; // (0x400 - 0x12c) / 2 as the original rounds
+    constexpr uint32_t kCallTag = 0x50000005, kCallAddress = 0x22d7a0, kFlush = 0x11000000, kMscalf = 0x15000000,
+                       kCntTag = 0x10000001;
+    constexpr uint64_t kGifTag = 0x1000000000008004ull, kTex = 0x131000000ull;
+    call.open64(0x80, {{s6, 0x60}, {s7, 0x70}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    const uint32_t list = sym::displayList;
+    call.write<uint32_t>(list + 0x6c, kBase | 0x3000000);
+    call.write<uint32_t>(list + 0x7c, kMscalf);
+    call.write<uint64_t>(list + 0x48, 0x4e);
+    call.write<uint64_t>(list + 0x50, 0x80);
+    call.write<uint64_t>(list + 0x58, 0x3b);
+    call.write<uint64_t>(list + 0x20, 0x7000d);
+    call.write<uint64_t>(list + 0x28, 0x47);
+    call.write<uint64_t>(list + 0x30, 0x61);
+    call.write<uint64_t>(list + 0x38, 0x14);
+    call.write<uint64_t>(list + 0x40, kTex);
+    call.write<uint32_t>(list, kCallTag);
+    call.write<uint64_t>(list + 0x10, kGifTag);
+    call.write<uint64_t>(list + 0x18, 0xe);
+    call.write<uint32_t>(list + 0x4, kCallAddress);
+    call.write<uint32_t>(list + 0xc, kCallTag);
+    call.write<uint32_t>(list + 0x60, kCntTag);
+    call.write<uint32_t>(list + 0x68, kOffset);
+    call.write<uint32_t>(list + 0x78, kFlush);
+    call.write<uint32_t>(sym::displayListTop, list + 0x80);
+    call.write<uint32_t>(list + 0x8, kFlush);
+    call.write<uint32_t>(list + 0x64, 0);
+    call.write<uint32_t>(list + 0x74, 0);
+    call.close64(0x80, {{s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    call.write<uint32_t>(list + 0x70, 0);
+
+    // The registers the original leaves.
+    call.leave(v0, list);
+    call.leave(v1, list + 0x60);
+    call.leave(a0, kBase | 0x3000000);
+    call.leave(a1, list + 0x70);
+    call.leave(a2, 0x7000d);
+    call.leave(a3, kMscalf);
+    call.leave(t0, kOffset);
+    call.leave(t1, kCallTag);
+    call.leave(t2, kCallAddress);
+    call.leave(t3, kCntTag);
+    call.leave(t4, 0x47);
+    call.leave(t5, 0x61);
+    call.leave(t6, 0x14);
+    call.leave64(t7, kTex);
+}

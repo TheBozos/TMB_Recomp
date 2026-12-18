@@ -2937,60 +2937,6 @@ L_1d4de0:;
 TMB_RESUMES(0x1d4d28, 0x1d4d70u, 0x1d4d80u, 0x1d4de0u);
 
 TMB_WAITS(0x1d4d28);
-// csCreate__Fv
-TMB_ROUTINE(0x1d4e58, "csCreate__Fv", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1d4e8cu: goto L_1d4e8c;
-    case 0x1d4ea0u: goto L_1d4ea0;
-    case 0x1d4ea4u: goto L_1d4ea4;
-    default: break;
-    }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::gNextCs)));
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    BZ_D(2) = BZ_SD(3) < 800ll ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(16)); if (c) { goto L_1d4ea0; } }
-    BZ_D(16) = bozo::sx32(BZ_W(0) + 0xa0u);
-    BZ_D(2) = 0x4a0000ull;
-    BZ_D(16) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(16));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x15e0u); // hierCsPool
-    BZ_D(16) = bozo::sx32(BZ_W(16) + BZ_W(2));
-    BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x1d4f48u, 0x1d4e8cu)) return; // hierInitCs__FP3_cs
-L_1d4e8c:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::gNextCs)));
-    BZ_D(2) = BZ_D(16) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x1u);
-    st<uint32_t>(call, BZ_GP(sym::gNextCs), BZ_W(3)); goto L_1d4ea4;
-L_1d4ea0:;
-    BZ_D(2) = BZ_D(0) + BZ_D(0);
-L_1d4ea4:;
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
-}
-TMB_RESUMES(0x1d4e58, 0x1d4e8cu, 0x1d4ea0u, 0x1d4ea4u);
-
-// hierCsAddToCsList__FP3_cs
-TMB_ROUTINE(0x1d4eb8, "hierCsAddToCsList__FP3_cs", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1d4eccu: goto L_1d4ecc;
-    default: break;
-    }
-    { const bool c = BZ_D(4) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::csListHead))); if (c) { goto L_1d4ecc; } }
-    BZ_D(4) = 0x4f0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x2a10u); call.tailGuest(0x21d1c8u); return;
-L_1d4ecc:;
-    st<uint32_t>(call, BZ_GP(sym::csListHead), BZ_W(4));
-    { st<uint32_t>(call, (BZ_W(4) + 0x90u), BZ_W(2)); return; }
-}
-TMB_RESUMES(0x1d4eb8, 0x1d4eccu);
-
 // hierCsPoolInit__Fv
 TMB_ROUTINE(0x1d4ef8, "hierCsPoolInit__Fv", calls, none)
 {

@@ -7,51 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// Init__5CableP10Helicopter
-TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x137c18u: goto L_137c18;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    BZ_D(2) = 0x500000ull;
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(17) = BZ_D(5) + BZ_D(0);
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(16) = BZ_D(4) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffc620u))); // PICKUP_CYCLE
-    BZ_D(4) = 0x190000ull;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xa8u)));
-    BZ_D(4) = BZ_D(4) | 0xbe40ull;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
-    st<uint32_t>(call, (BZ_W(16) + 0x8u), BZ_W(0));
-    BZ_D(6) = bozo::sx32(BZ_W(6) + 0x10u);
-    BZ_D(4) = bozo::sx32(BZ_W(3) + BZ_W(4)); if (call.callGuest(8, 0x1553e0u, 0x137c18u)) return; // CreatePickup__7PickupsiP8_fvector
-L_137c18:;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0xcu);
-    BZ_D(6) = 0x190000ull;
-    BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(3));
-    BZ_D(6) = BZ_D(6) | 0xbe84ull;
-    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
-    BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xe4u)));
-    st<uint32_t>(call, (BZ_W(16) + 0x4u), BZ_W(2));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(6));
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(7) = bozo::sx32(BZ_W(7) + BZ_W(3));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    st<uint32_t>(call, BZ_W(16), BZ_W(7));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); call.jumpGuest(0x1d4ff8u); return; /* hierSetSwitch__FP11_hierswitchi */
-    call.jumpGuest(0x137c58u); return; // falls through
-}
-TMB_RESUMES(0x137bd8, 0x137c18u);
-
-TMB_WAITS(0x137bd8);
 // Update__5CableP10Helicopter
 TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
 {
@@ -397,54 +352,6 @@ L_1380c4:;
 TMB_RESUMES(0x137f40, 0x137f80u, 0x137f94u, 0x137fa4u, 0x137fe0u, 0x138018u, 0x138038u, 0x138044u, 0x138058u, 0x138088u, 0x138090u, 0x138098u, 0x1380a8u, 0x1380c4u);
 
 TMB_WAITS(0x137f40);
-// UpdateHelis__11Helicopters
-TMB_ROUTINE(0x1380e8, "UpdateHelis__11Helicopters", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x138110u: goto L_138110;
-    case 0x13813cu: goto L_13813c;
-    case 0x138144u: goto L_138144;
-    case 0x138154u: goto L_138154;
-    case 0x138158u: goto L_138158;
-    case 0x138164u: goto L_138164;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u)); if (c) { goto L_138164; } }
-    BZ_D(17) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x930u)));
-    { const bool c = BZ_D(17) == BZ_D(0); BZ_D(16) = bozo::sx32(BZ_W(4) + 0x630u); if (c) { goto L_138164; } }
-L_138110:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xa8u)));
-    { const bool c = BZ_D(3) == BZ_D(0); if (c) { BZ_D(17) = bozo::sx32(BZ_W(17) + 0xffffffffu); goto L_138158; } }
-    BZ_D(2) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(16) + 0x4u))));
-    { const bool c = BZ_D(2) == BZ_D(0); if (c) { BZ_D(17) = bozo::sx32(BZ_W(17) + 0xffffffffu); goto L_138158; } }
-    BZ_D(2) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(16) + 0x7u))));
-    { const bool c = BZ_D(2) == BZ_D(0); if (c) { BZ_D(2) = ld<uint8_t>(call, (BZ_W(3) + 0xcu)); goto L_138144; } }
-    BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x139250u, 0x13813cu)) return; // UpdateDeath__10Helicopter
-L_13813c:;
-    BZ_D(17) = bozo::sx32(BZ_W(17) + 0xffffffffu); goto L_138158;
-L_138144:;
-    { const bool c = BZ_D(2) == BZ_D(0); if (c) { BZ_D(17) = bozo::sx32(BZ_W(17) + 0xffffffffu); goto L_138158; } }
-    BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x1382a0u, 0x138154u)) return; // Update__10Helicopter
-L_138154:;
-    BZ_D(17) = bozo::sx32(BZ_W(17) + 0xffffffffu);
-L_138158:;
-    { const bool c = BZ_D(17) != BZ_D(0); BZ_D(16) = bozo::sx32(BZ_W(16) + 0x100u); if (c) { if (call.checkpoint(32, 0x138110u)) return; goto L_138110; } }
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-L_138164:;
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x1380e8, 0x138110u, 0x13813cu, 0x138144u, 0x138154u, 0x138158u, 0x138164u);
-
-TMB_WAITS(0x1380e8);
 // AddHeliEpNode__11HelicoptersP9_hierhead
 TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
 {
@@ -893,48 +800,6 @@ L_13878c:;
 TMB_RESUMES(0x1382a0, 0x1382c0u, 0x1382ccu, 0x1382f4u, 0x1382fcu, 0x138338u, 0x138348u, 0x13835cu, 0x138378u, 0x138398u, 0x1383b4u, 0x1383c8u, 0x1383d0u, 0x1383e0u, 0x138408u, 0x138410u, 0x138460u, 0x138470u, 0x138478u, 0x1384a0u, 0x1384d0u, 0x1384ecu, 0x1384f4u, 0x138508u, 0x138514u, 0x138528u, 0x138548u, 0x138550u, 0x138554u, 0x138558u, 0x13858cu, 0x1385a8u, 0x1385b4u, 0x1385d8u, 0x1385f0u, 0x138608u, 0x138624u, 0x138658u, 0x138670u, 0x13868cu, 0x1386a8u, 0x1386bcu, 0x1386c4u, 0x1386dcu, 0x1386f0u, 0x138718u, 0x138720u, 0x138728u, 0x138730u, 0x138758u, 0x13875cu, 0x138760u, 0x138774u, 0x138778u, 0x13878cu);
 
 TMB_WAITS(0x1382a0);
-// FigureOutState__10Helicopter
-TMB_ROUTINE(0x1387a8, "FigureOutState__10Helicopter", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1387ccu: goto L_1387cc;
-    case 0x1387e8u: goto L_1387e8;
-    case 0x138814u: goto L_138814;
-    case 0x13881cu: goto L_13881c;
-    case 0x138820u: goto L_138820;
-    default: break;
-    }
-    BZ_D(3) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(4) + 0x5u))));
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2u);
-    { const bool c = BZ_D(3) != BZ_D(2); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x10u))); goto L_1387cc; } }
-    BZ_D(2) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(4) + 0x6u))));
-    { const bool c = BZ_D(2) == BZ_D(3);  if (c) { goto L_138820; } }
-    { st<uint8_t>(call, (BZ_W(4) + 0x6u), static_cast<uint8_t>(BZ_W(0))); return; }
-L_1387cc:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1u); if (c) { goto L_1387e8; } }
-    BZ_D(3) = BZ_SD(2) < 1801ll ? 1u : 0u;
-    { const bool c = BZ_D(3) != BZ_D(0); st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_W(2)); if (c) { goto L_13881c; } }
-    st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_W(0)); goto L_13881c;
-L_1387e8:;
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(4) + 0xd8u));
-    BZ_D(1) = 0x43960000ull;
-    BZ_F(0) = BZ_W(1);
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(1), BZ_F(0)));
-    { const bool c = !bozo::fcond(ctx); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x14u))); goto L_138814; } }
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    { st<uint8_t>(call, (BZ_W(4) + 0x6u), static_cast<uint8_t>(BZ_W(2))); return; }
-L_138814:;
-    { const bool c = BZ_D(2) != BZ_D(0);  if (c) { goto L_138820; } }
-L_13881c:;
-    st<uint8_t>(call, (BZ_W(4) + 0x6u), static_cast<uint8_t>(BZ_W(0)));
-L_138820:;
-    { return; }
-}
-TMB_RESUMES(0x1387a8, 0x1387ccu, 0x1387e8u, 0x138814u, 0x13881cu, 0x138820u);
-
-TMB_WAITS(0x1387a8);
 // UpdateRot__10Helicopterf
 TMB_ROUTINE(0x138828, "UpdateRot__10Helicopterf", calls, none)
 {

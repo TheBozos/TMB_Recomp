@@ -92,3 +92,657 @@ TMB_ROUTINE(0x15e598, "shadow2ndOnOff__7Vehiclei", leaf, none)
     set(sym::shadowMinion);
 }
 TMB_WAITS(0x15e598);
+// void Vehicle::shadowInit(void): with a shadow cs (+0x201c) and its node (+0x2020), copies the node's 20 quads (from
+// its +4) into the car's shadowVpCopy entry (0x140 bytes per player, +0x20b4). A shadow cs whose hier record's
+// opcode (first word & 0x3f) is not 1 is reported with the printf-like 0x21d1c8 (format at 0x4e7a98); else the record's
+// half-word +0xa gets bit 4 (| 4).
+// a2 this, a1 the source, v1 the copy, a0 the count.
+TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPrintf21d1c8 = 0x21d1c8, kAfterReport = 0x15df18, kNextQuad = 0x15ded8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextQuad:
+        goto nextQuad;
+    case kAfterReport:
+        goto afterReport;
+    default:
+        return;
+    }
+    call.open64(0x10, {{ra, 0}});
+    call.move(a2, a0);
+    call.leave(a1, call.read<uint32_t>(call.reg(a2) + 0x2020));
+    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    if (call.reg64(a1) == 0)
+        goto done;
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x201c));
+    call.leave(a0, 0x140);
+    if (call.reg64(v0) == 0)
+        goto done;
+    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x20b4));
+    call.leave(v0, 0x250000);
+    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 4));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
+    call.leave(v0, call.reg(v0) + 0x5cb0);
+    // shadowVpCopy;
+    call.leave(a0, 0x13);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+nextQuad:
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
+    call.leave(a0, call.reg(a0) - 0x1);
+    call.leave(a1, call.reg(a1) + 0x10);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v1, call.reg(v1) + 0x10);
+    if (static_cast<int64_t>(call.reg64(a0)) >= 0)
+    {
+        if (call.checkpoint(32, kNextQuad)) return;
+        goto nextQuad;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x201c));
+    call.leave(a0, 1);
+    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave64(v1, call.reg64(v1) & 0x3full);
+    {
+        const bool c = call.reg64(v1) == call.reg64(a0);
+        call.leave(a0, 0x4e0000);
+        if (c)
+            goto markRecord;
+    }
+    call.leave(a0, call.reg(a0) + 0x7a98);
+    if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
+afterReport:
+    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    goto done;
+markRecord:
+    call.leave(v0, call.read<uint16_t>((call.reg(a1) + 0xa)));
+    call.leave64(v0, call.reg64(v0) | 0x4ull);
+    call.write<uint16_t>(call.reg(a1) + 0xa, call.reg(v0));
+    call.leave64(ra, call.read<uint64_t>(call.sp()));
+done:
+    call.leave(sp, call.sp() + 0x10);
+    return;
+}
+TMB_RESUMES(0x15de98, 0x15ded8u, 0x15df18u);
+TMB_WAITS(0x15de98);
+
+// void Vehicle::shadowRockLoader2nd(_hierhead *node): the Rock Loader's second shadow. For a node of opcode 1:
+// shadowRocky[slot] (+0x20a4) = dbGetCSForModel(node); when the node's child (+0x20) has opcode 0 it is kept in
+// shadowRockyObj[slot] and its 20 quads (from its +4) copied into shadow2ndCopy (0x140 bytes per slot). Then the cs is
+// drawn (hierSetCsDrawMe(cs, 1)), its matrix +0x20 made the unit matrix, and the node's half-word +0xa gets | 4.
+// s2 this, s1 the node, s0 shadowRocky.
+TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kDbGetCSForModel = 0x11ffb8, kHierSetCsDrawMe = 0x1d4f28, kMathfUnitMatrix = 0x1db098, kAfterDbGetCSForModel = 0x15e3bc, kAfterHierSetCsDrawMe = 0x15e450, kAfterMathfUnitMatrix = 0x15e468, kNextQuad = 0x15e418
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterDbGetCSForModel:
+        goto afterDbGetCSForModel;
+    case kNextQuad:
+        goto nextQuad;
+    case kAfterHierSetCsDrawMe:
+        goto afterHierSetCsDrawMe;
+    case kAfterMathfUnitMatrix:
+        goto afterMathfUnitMatrix;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}});
+    call.leave(v1, 1);
+    call.move(s1, a1);
+    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave64(v0, call.reg64(v0) & 0x3full);
+    call.move(s2, a0);
+    if (call.reg64(v0) != call.reg64(v1))
+        goto done;
+    call.move(a0, s1);
+    if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
+afterDbGetCSForModel:
+    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x20a4));
+    call.leave(s0, 0x250000);
+    call.leave(v1, call.reg(s0) + 0x7ad8);
+    // shadowRocky;
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(a3, call.reg(a1) << 2);
+    call.leave(v1, call.reg(a3) + call.reg(v1));
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave64(v0, call.reg64(v0) & 0x3full);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(s0, call.reg(s0) + 0x7ad8);
+        goto show;
+    }
+    call.leave(a0, 0x140);
+    call.leave(v0, 0x250000);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0)));
+    call.leave(v0, call.reg(v0) + 0x7ab0);
+    // shadowRockyObj;
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    call.leave(v1, 0x250000);
+    call.leave(v1, call.reg(v1) + 0x61b0);
+    // shadow2ndCopy;
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.leave(a1, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(a2, 0x13);
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+nextQuad:
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
+    call.leave(a2, call.reg(a2) - 0x1);
+    call.leave(a1, call.reg(a1) + 0x10);
+    tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
+    call.leave(a0, call.reg(a0) + 0x10);
+    if (static_cast<int64_t>(call.reg64(a2)) >= 0)
+    {
+        if (call.checkpoint(32, kNextQuad)) return;
+        goto nextQuad;
+    }
+    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x20a4));
+    call.leave(s0, call.reg(s0) + 0x7ad8);
+show:
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave(a1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
+afterHierSetCsDrawMe:
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x20a4));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
+afterMathfUnitMatrix:
+    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0xa)));
+    call.leave64(v0, call.reg64(v0) | 0x4ull);
+    call.write<uint16_t>(call.reg(s1) + 0xa, call.reg(v0));
+done:
+    return finish();
+}
+TMB_RESUMES(0x15e388, 0x15e3bcu, 0x15e418u, 0x15e450u, 0x15e468u);
+
+// void Vehicle::shadowMinion2nd(_hierhead *node): Minion's second shadow, as shadowRockLoader2nd with shadowMinion,
+// shadowMinionObj and shadow2ndMinionCopy.
+// s2 this, s1 the node, s0 shadowMinion.
+TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kDbGetCSForModel = 0x11ffb8, kHierSetCsDrawMe = 0x1d4f28, kMathfUnitMatrix = 0x1db098, kAfterDbGetCSForModel = 0x15e4c4, kAfterHierSetCsDrawMe = 0x15e558, kAfterMathfUnitMatrix = 0x15e570, kNextQuad = 0x15e520
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterDbGetCSForModel:
+        goto afterDbGetCSForModel;
+    case kNextQuad:
+        goto nextQuad;
+    case kAfterHierSetCsDrawMe:
+        goto afterHierSetCsDrawMe;
+    case kAfterMathfUnitMatrix:
+        goto afterMathfUnitMatrix;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}});
+    call.leave(v1, 1);
+    call.move(s1, a1);
+    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave64(v0, call.reg64(v0) & 0x3full);
+    call.move(s2, a0);
+    if (call.reg64(v0) != call.reg64(v1))
+        goto done;
+    call.move(a0, s1);
+    if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
+afterDbGetCSForModel:
+    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x20a4));
+    call.leave(s0, 0x250000);
+    call.leave(v1, call.reg(s0) + 0x7b28);
+    // shadowMinion;
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(a3, call.reg(a1) << 2);
+    call.leave(v1, call.reg(a3) + call.reg(v1));
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave64(v0, call.reg64(v0) & 0x3full);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(s0, call.reg(s0) + 0x7b28);
+        goto show;
+    }
+    call.leave(a0, 0x140);
+    call.leave(v0, 0x250000);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0)));
+    call.leave(v0, call.reg(v0) + 0x7b00);
+    // shadowMinionObj;
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    call.leave(v1, 0x250000);
+    call.leave(v1, call.reg(v1) + 0x6e30);
+    // shadow2ndMinionCopy;
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.leave(a1, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(a2, 0x13);
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+nextQuad:
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[v0]);
+    call.leave(a2, call.reg(a2) - 0x1);
+    call.leave(a1, call.reg(a1) + 0x10);
+    tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
+    call.leave(a0, call.reg(a0) + 0x10);
+    if (static_cast<int64_t>(call.reg64(a2)) >= 0)
+    {
+        if (call.checkpoint(32, kNextQuad)) return;
+        goto nextQuad;
+    }
+    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x20a4));
+    call.leave(s0, call.reg(s0) + 0x7b28);
+show:
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave(a1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
+afterHierSetCsDrawMe:
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x20a4));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
+afterMathfUnitMatrix:
+    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0xa)));
+    call.leave64(v0, call.reg64(v0) | 0x4ull);
+    call.write<uint16_t>(call.reg(s1) + 0xa, call.reg(v0));
+done:
+    return finish();
+}
+TMB_RESUMES(0x15e490, 0x15e4c4u, 0x15e520u, 0x15e558u, 0x15e570u);
+
+// void Vehicle::shadowUpdate(int second): places the car's shadow. With `second` on the Rock Loader (0x1c0, +0x20a8)
+// or Minion (0x1e0) its shadow cs/object/copy are the second ones (shadowRocky/shadowRockyObj/shadow2ndCopy or the
+// Minion set) and the matrix sp+0x10 is the car matrix +0xd0 times the node's +0x10 (mathfMulMatrix3x3); otherwise the
+// cs +0x201c, the object +0x2020, the copy shadowVpCopy[+0x20b4] and sp+0x10 a copy of +0xd0's 3x3. With a cs, when
+// the cs (+0x2018 record's byte +0xe or the cs's own) is visible: for player cars (+0x580 == 1) in games not in mode
+// 4 (game +0x1a8000 + 0x6650) with fewer than 3 cars (+0x1b3db8), each of the object's vertices (its +4 record: count
+// +0xc, points from +0x14, source from the copy + 0x14) is turned by sp+0x10, moved to the car position +0x1d0 and
+// lowered to the ground: by the height over it (hdHatTest, minus 1, plus 0.5 when +0x2e4 < -0.2) when the car is in
+// the air (+0x1efc 0, byte +0x490 0, +0x1cc8 and +0x1db8 >= 1, then measured per vertex) else 2; negative drops are 2.
+// The object's +0x10 = the car position. Other cars: the cs takes the position (+0x2018's +0x10) and matrix sp+0x10 and
+// is lowered by the height over the ground less 0.5.
+// s0 this, s1 the cs then the vertex out, s2 the copy then the vertex in, s5 sp+0x10, s6 the object, s3 the count,
+// fp the vertex count, f21 the drop, f20 1.
+TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfMulMatrix3x3 = 0x1da428, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kAfterMathfMulMatrix3x3 = 0x15e018, kAfterHdHatTest1 = 0x15e17c, kAfterTransform = 0x15e1b8, kAfterHdHatTest2 = 0x15e200, kAfterMathfCopyVector = 0x15e2b0, kAfterMathfCopyMatrix = 0x15e2bc, kAfterHdHatTest3 = 0x15e2d0, kNextColumn = 0x15e070, kNextRow = 0x15e058, kNextVertex = 0x15e190
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterMathfMulMatrix3x3:
+        goto afterMathfMulMatrix3x3;
+    case kNextRow:
+        goto nextRow;
+    case kNextColumn:
+        goto nextColumn;
+    case kAfterHdHatTest1:
+        goto afterHdHatTest1;
+    case kNextVertex:
+        goto nextVertex;
+    case kAfterTransform:
+        goto afterTransform;
+    case kAfterHdHatTest2:
+        goto afterHdHatTest2;
+    case kAfterMathfCopyVector:
+        goto afterMathfCopyVector;
+    case kAfterMathfCopyMatrix:
+        goto afterMathfCopyMatrix;
+    case kAfterHdHatTest3:
+        goto afterHdHatTest3;
+    default:
+        return;
+    }
+    call.open64(0x130, {{s0, 0x80}, {ra, 0x110}, {fp, 0x100}, {s7, 0xf0}, {s6, 0xe0}, {s5, 0xd0}, {s4, 0xc0}, {s3, 0xb0}, {s2, 0xa0}, {s1, 0x90}});
+    call.move(s0, a0);
+    call.write<uint32_t>(call.sp() + 0x128, f[21]);
+    call.write<uint32_t>(call.sp() + 0x120, f[20]);
+    if (call.reg64(a1) == 0)
+        goto firstShadow;
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(v0, 0x1c0);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 0x1e0);
+        if (c)
+            goto checkMinion;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a3, 0x140);
+    call.leave(a0, 0x250000);
+    call.leave(a1, 0x250000);
+    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a3)));
+    call.leave(a0, call.reg(a0) + 0x7ad8);
+    // shadowRocky;
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(a1, call.reg(a1) + 0x7ab0);
+    // shadowRockyObj;
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, 0x250000);
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x1ec8));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v1, call.reg(v1) + 0x61b0);
+    goto secondShadow;
+    // shadow2ndCopy;
+checkMinion:
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20b4));
+        goto copyMatrix;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a3, 0x140);
+    call.leave(a0, 0x250000);
+    call.leave(a1, 0x250000);
+    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a3)));
+    call.leave(a0, call.reg(a0) + 0x7b28);
+    // shadowMinion;
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(a1, call.reg(a1) + 0x7b00);
+    // shadowMinionObj;
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, 0x250000);
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x1ec8));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v1, call.reg(v1) + 0x6e30);
+    // shadow2ndMinionCopy;
+secondShadow:
+    call.leave(s5, call.sp() + 0x10);
+    call.leave(s1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(s2, call.reg(a3) + call.reg(v1));
+    call.leave(s6, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a2, call.reg(a2) + 0x10);
+    call.move(a0, s5);
+    call.leave(a1, call.reg(s0) + 0xd0);
+    if (call.callGuest(8, kMathfMulMatrix3x3, kAfterMathfMulMatrix3x3)) return;
+afterMathfMulMatrix3x3:
+     goto place;
+firstShadow:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20b4));
+copyMatrix:
+    call.leave(a0, 0x140);
+    call.leave(v0, 0x250000);
+    call.leave(s5, call.sp() + 0x10);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
+    call.leave(v0, call.reg(v0) + 0x5cb0);
+    // shadowVpCopy;
+    call.leave(s6, call.read<uint32_t>(call.reg(s0) + 0x2020));
+    call.move(t0, s5);
+    call.leave(s1, call.read<uint32_t>(call.reg(s0) + 0x201c));
+    call.leave(a2, 3);
+    call.leave(a0, call.reg(s0) + 0xd0);
+    call.leave(t1, 0xffffffff);
+    call.leave(s2, call.reg(v1) + call.reg(v0));
+nextRow:
+    call.move(v0, a0);
+    call.move(v1, t0);
+    call.leave(a3, call.reg(v1) + 0x10);
+    call.leave(a1, call.reg(v0) + 0x10);
+    call.leave(a2, call.reg(a2) - 0x1);
+    call.leave(a0, 3);
+nextColumn:
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    call.leave(a0, call.reg(a0) - 0x1);
+    call.leave(v0, call.reg(v0) + 4);
+    call.write<uint32_t>(call.reg(v1), f[0]);
+    call.leave(v1, call.reg(v1) + 4);
+    if (call.reg64(a0) != call.reg64(t1))
+    {
+        if (call.checkpoint(32, kNextColumn)) return;
+        goto nextColumn;
+    }
+    call.move(t0, a3);
+    call.move(a0, a1);
+    if (call.reg64(a2) != call.reg64(t1))
+    {
+        if (call.checkpoint(32, kNextRow)) return;
+        goto nextRow;
+    }
+place:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x110));
+    if (call.reg64(s1) == 0)
+        goto noCs;
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x2018));
+    call.leave(v0, call.read<uint8_t>((call.reg(a1) + 0xe)));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x580));
+        goto checkPlayer;
+    }
+    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0xe)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave64(fp, call.read<uint64_t>(call.sp() + 0x100));
+        goto hidden;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x580));
+checkPlayer:
+    call.leave(v0, 1);
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(a1, call.reg(a1) + 0x10);
+        goto otherCar;
+    }
+    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1a0000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a0, 4);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v0, 0x1b0000);
+    if (call.reg64(v1) == call.reg64(a0))
+        goto otherCarRecord;
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
+    if (call.reg64(v1) == 0)
+    {
+        call.leave(a1, call.reg(a1) + 0x10);
+        goto otherCar;
+    }
+    call.leave(at, 0x40000000); // 2.0f
+    f[21] = call.reg(at);
+    call.leave(s2, call.reg(s2) + 0x14);
+    if (call.reg64(s6) == 0)
+        goto done;
+    call.leave(v0, call.read<uint32_t>(call.reg(s6) + 4));
+    call.leave(a0, 1);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x1efc));
+    call.write<uint32_t>(call.sp() + 0x70, call.reg(a0));
+    call.leave(s1, call.reg(v0) + 0x14);
+    call.leave(fp, call.read<uint32_t>(call.reg(v0) + 0xc));
+    if (call.reg64(v1) != 0)
+        goto vertices;
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x490))));
+    if (call.reg64(v0) != 0)
+        goto vertices;
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x1cc8);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[20] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+    if (!bozo::fcond(ctx))
+        goto vertices;
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x1db8);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+    call.leave(a0, call.reg(s0) + 0x1d0);
+    if (!bozo::fcond(ctx))
+        goto vertices;
+    call.move(a1, sp);
+    call.leave(a2, 0);
+    call.write<uint32_t>(call.sp() + 0x70, 0);
+    if (call.callGuest(8, kHdHatTest, kAfterHdHatTest1)) return;
+afterHdHatTest1:
+    f[21] = bozo::fsub(ctx, f[0], f[20]);
+vertices:
+    call.leave(s3, 0);
+    if (call.reg64(fp) == 0)
+        goto setCenter;
+    call.leave(s7, call.sp() + 0x50);
+    call.leave(s4, call.sp() + 0x60);
+nextVertex:
+    f[1] = call.read<uint32_t>(call.reg(s2));
+    call.move(a0, s5);
+    call.move(a1, s7);
+    call.move(a2, s4);
+    call.write<uint32_t>(call.sp() + 0x50, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s2) + 4);
+    call.write<uint32_t>(call.sp() + 0x54, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s2) + 8);
+    call.write<uint32_t>(call.sp() + 0x58, f[1]);
+    if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
+afterTransform:
+    f[3] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
+    f[4] = call.read<uint32_t>(call.reg(s0) + 0x1d4);
+    f[5] = call.read<uint32_t>(call.reg(s0) + 0x1d8);
+    f[0] = call.read<uint32_t>(call.sp() + 0x60);
+    f[1] = call.read<uint32_t>(call.sp() + 0x64);
+    f[2] = call.read<uint32_t>(call.sp() + 0x68);
+    f[0] = bozo::fadd(ctx, f[0], f[3]);
+    f[1] = bozo::fadd(ctx, f[1], f[4]);
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x70));
+    f[2] = bozo::fadd(ctx, f[2], f[5]);
+    call.write<uint32_t>(call.sp() + 0x60, f[0]);
+    call.write<uint32_t>(call.sp() + 0x64, f[1]);
+    call.write<uint32_t>(call.sp() + 0x68, f[2]);
+    if (call.reg64(v0) == 0)
+        goto checkDrop;
+    call.move(a0, s4);
+    call.move(a1, sp);
+    call.leave(a2, 0);
+    if (call.callGuest(8, kHdHatTest, kAfterHdHatTest2)) return;
+afterHdHatTest2:
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x2e4);
+    f[2] = call.read<uint32_t>(0x4f8ed4); // -0.2f
+    call.leave(at, 0x3f800000); // 1.0f
+    f[3] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
+    f[21] = bozo::fsub(ctx, f[0], f[3]);
+    if (!bozo::fcond(ctx))
+        goto checkDrop;
+    call.leave(at, 0x3f000000); // 0.5f
+    f[0] = call.reg(at);
+    f[21] = bozo::fadd(ctx, f[21], f[0]);
+checkDrop:
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+    f[0] = call.read<uint32_t>(call.sp() + 0x68);
+    if (!bozo::fcond(ctx))
+        goto storeVertex;
+    call.leave(at, 0x40000000); // 2.0f
+    f[21] = call.reg(at);
+storeVertex:
+    call.leave(s3, call.reg(s3) + 1);
+    f[1] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave(s2, call.reg(s2) + 0xc);
+    f[0] = bozo::fsub(ctx, f[0], f[21]);
+    call.leave(v0, call.reg64(s3) < call.reg64(fp));
+    call.write<uint32_t>(call.sp() + 0x68, f[0]);
+    call.write<uint32_t>(call.reg(s1), f[1]);
+    f[0] = call.read<uint32_t>(call.sp() + 0x64);
+    call.write<uint32_t>(call.reg(s1) + 4, f[0]);
+    f[1] = call.read<uint32_t>(call.sp() + 0x68);
+    call.write<uint32_t>(call.reg(s1) + 8, f[1]);
+    call.leave(s1, call.reg(s1) + 0xc);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextVertex)) return;
+        goto nextVertex;
+    }
+setCenter:
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
+    call.write<uint32_t>(call.reg(s6) + 0x10, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x1d4);
+    call.write<uint32_t>(call.reg(s6) + 0x14, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x1d8);
+    call.write<uint32_t>(call.reg(s6) + 0x18, f[0]);
+    goto done;
+otherCarRecord:
+    call.leave(a1, call.reg(a1) + 0x10);
+otherCar:
+    call.leave(a0, call.reg(s1) + 0x10);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
+afterMathfCopyVector:
+    call.move(a1, s5);
+    call.leave(a0, call.reg(s1) + 0x20);
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix)) return;
+afterMathfCopyMatrix:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2018));
+    call.move(a1, sp);
+    call.leave(a2, 0);
+    call.leave(a0, call.reg(a0) + 0x10);
+    if (call.callGuest(8, kHdHatTest, kAfterHdHatTest3)) return;
+afterHdHatTest3:
+    call.leave(at, 0x3f000000); // 0.5f
+    f[2] = call.reg(at);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x18);
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x18, f[1]);
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x110));
+noCs:
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x100));
+hidden:
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x80));
+    f[21] = call.read<uint32_t>(call.sp() + 0x128);
+    f[20] = call.read<uint32_t>(call.sp() + 0x120);
+    call.leave(sp, call.sp() + 0x130);
+    return;
+}
+TMB_RESUMES(0x15df38, 0x15e018u, 0x15e058u, 0x15e070u, 0x15e17cu, 0x15e190u, 0x15e1b8u, 0x15e200u, 0x15e2b0u, 0x15e2bcu, 0x15e2d0u);
+TMB_WAITS(0x15df38);

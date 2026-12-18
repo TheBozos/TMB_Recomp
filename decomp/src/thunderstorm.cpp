@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -138,3 +139,401 @@ done:
     call.write<uint32_t>(sym::LightningNumTargets, 0);
 }
 TMB_RESUMES(0x189050, 0x189088u, 0x1890a4u, 0x1890d0u);
+// void thunderstormUpdate(void): the storm's lightning. shapeCount steps each frame; with a storm particle
+// (ThunderstormHandle not -1; particleGetParticle) LightningStrikeTime counts down by the frame time. At 0 a new strike
+// is set up: lightningStart_805 = the cloud point (+0x2d60 + +0x2cf0) 100 higher, lightningEnd_806 the cloud point,
+// a new delay (31..286 frames), LightningStrikeDuration (1..32), LightningStrikeCloudGlow (duration + 0..31),
+// LightningStrikeShape, LightningStrikeTarget = 0, LightningStrikeColor from hue_804 (one of 4, rand-like 0x21d228)
+// and the cloud sound ends (terminateCloudSound at the game's +0x1b3804). With a target, an arc set
+// (particleElectricArcPairs, colour 0x880808 | random) joins the cloud to the LightningNumTargets points (seeded by
+// shape * 0x41c64e6d + 12345, 0.2 of the way, 50 up), handed to 0x1e22f0 when the particle has pairs (+0x2e70); else
+// during the strike one arc (particleElectricArc, start to end, 0.001, 20, 0.5). The cloud's glow (+0x2e50) is 128
+// during the strike and the glow time, else 128 + a random 0..96 flicker; the cloud (cloudPos_4fbe10) bobs: its z
+// less 60 * cos(shapeCount * 0.00613592 or 0.00204531), into the cloud entry (0x4861e0 +8).
+TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kTerminateCloudSound = 0x1734b8, kMathfAddVector = 0x1daef0, kMathfCopyVector = 0x1daf88, kF1e22f0 = 0x1e22f0, kParticleGetParticle = 0x1e7088, kParticleElectricArc = 0x1e74c0, kParticleElectricArcPairs = 0x1e7e98, kParticleElectricArcAddPair = 0x1e7f70, kTimerGetFieldsLastFrame = 0x1f6a50, kCosf = 0x2138b0, kRand21d228 = 0x21d228, kAfterParticleGetParticle1 = 0x1891a4, kAfterTimerGetFieldsLastFrame = 0x1891ac, kAfterMathfCopyVector = 0x1891d0, kAfterMathfAddVector1 = 0x1891e8, kAfterRandDelay = 0x189204, kAfterRandDuration = 0x189214, kAfterRandGlow = 0x189224, kAfterRandShape = 0x18923c, kAfterRandHue = 0x18924c, kAfterTerminateCloudSound = 0x189274, kAfterRandPairColor = 0x189288, kAfterParticleElectricArcPairs = 0x1892bc, kAfterRandPairShape = 0x1892dc, kAfterMathfAddVector2 = 0x1892f4, kAfterParticleElectricArcAddPair = 0x18938c, kAfterParticleGetParticle2 = 0x1893b0, kAfterF1e22f0 = 0x1893c8, kAfterRandArcColor = 0x1893e8, kAfterParticleElectricArc = 0x189430, kAfterRandFlicker = 0x189470, kAfterCosf = 0x18953c, kNextTarget = 0x189310
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterParticleGetParticle1:
+        goto afterParticleGetParticle1;
+    case kAfterTimerGetFieldsLastFrame:
+        goto afterTimerGetFieldsLastFrame;
+    case kAfterMathfCopyVector:
+        goto afterMathfCopyVector;
+    case kAfterMathfAddVector1:
+        goto afterMathfAddVector1;
+    case kAfterRandDelay:
+        goto afterRandDelay;
+    case kAfterRandDuration:
+        goto afterRandDuration;
+    case kAfterRandGlow:
+        goto afterRandGlow;
+    case kAfterRandShape:
+        goto afterRandShape;
+    case kAfterRandHue:
+        goto afterRandHue;
+    case kAfterTerminateCloudSound:
+        goto afterTerminateCloudSound;
+    case kAfterRandPairColor:
+        goto afterRandPairColor;
+    case kAfterParticleElectricArcPairs:
+        goto afterParticleElectricArcPairs;
+    case kAfterRandPairShape:
+        goto afterRandPairShape;
+    case kAfterMathfAddVector2:
+        goto afterMathfAddVector2;
+    case kNextTarget:
+        goto nextTarget;
+    case kAfterParticleElectricArcAddPair:
+        goto afterParticleElectricArcAddPair;
+    case kAfterParticleGetParticle2:
+        goto afterParticleGetParticle2;
+    case kAfterF1e22f0:
+        goto afterF1e22f0;
+    case kAfterRandArcColor:
+        goto afterRandArcColor;
+    case kAfterParticleElectricArc:
+        goto afterParticleElectricArc;
+    case kAfterRandFlicker:
+        goto afterRandFlicker;
+    case kAfterCosf:
+        goto afterCosf;
+    default:
+        return;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::shapeCount));
+    call.leave(sp, call.sp() - 0xb0);
+    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s2));
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(a0, call.read<uint32_t>(sym::ThunderstormHandle));
+    call.write<uint64_t>(call.sp() + 0xa0, call.reg64(ra));
+    call.leave(s2, 0xffffffff);
+    call.write<uint64_t>(call.sp() + 0x90, call.reg64(s6));
+    call.write<uint64_t>(call.sp() + 0x80, call.reg64(s5));
+    call.write<uint64_t>(call.sp() + 0x70, call.reg64(s4));
+    call.write<uint64_t>(call.sp() + 0x60, call.reg64(s3));
+    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s1));
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s0));
+    call.write<uint32_t>(sym::shapeCount, call.reg(v0));
+    if (call.reg64(a0) == call.reg64(s2))
+        goto done;
+     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle1)) return;
+afterParticleGetParticle1:
+    call.move(s5, v0);
+    if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
+afterTimerGetFieldsLastFrame:
+    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v1, call.reg(v1) - call.reg(v0));
+    call.write<uint32_t>(sym::LightningStrikeTime, call.reg(v1));
+    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+        goto afterTerminateCloudSound;
+    call.leave(s0, 0x500000);
+    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x2d60));
+    call.leave(s0, call.reg(s0) - 0x1bc0);
+    // lightningEnd_806;
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
+afterMathfCopyVector:
+    call.leave(s1, 0x500000);
+    call.move(a1, s0);
+    call.leave(s1, call.reg(s1) - 0x1bd0);
+    // lightningStart_805;
+    call.leave(a2, call.reg(s5) + 0x2cf0);
+    call.move(a0, s1);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+afterMathfAddVector1:
+    f[0] = call.read<uint32_t>(call.reg(s1) + 8);
+    call.leave(at, 0x42c80000); // 100.0f
+    f[1] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(s1) + 8, f[0]);
+    if (call.callGuest(8, kRand21d228, kAfterRandDelay)) return;
+afterRandDelay:
+    call.leave64(v0, call.reg64(v0) & 0xffull);
+    call.leave(v1, call.reg(v0) + 0x1f);
+    call.write<uint32_t>(sym::LightningStrikeTime, call.reg(v1));
+    if (call.callGuest(8, kRand21d228, kAfterRandDuration)) return;
+afterRandDuration:
+    call.leave64(v0, call.reg64(v0) & 0x1full);
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::LightningStrikeDuration, call.reg(v0));
+    if (call.callGuest(8, kRand21d228, kAfterRandGlow)) return;
+afterRandGlow:
+    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeDuration));
+    call.leave64(v0, call.reg64(v0) & 0x1full);
+    call.write<uint32_t>(sym::LightningStrikeTarget, 0);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(sym::LightningStrikeCloudGlow, call.reg(v1));
+    if (call.callGuest(8, kRand21d228, kAfterRandShape)) return;
+afterRandShape:
+    call.leave(s0, 0x480000);
+    call.write<uint32_t>(sym::LightningStrikeShape, call.reg(v0));
+    call.leave(s0, call.reg(s0) + 0x61d0);
+    if (call.callGuest(8, kRand21d228, kAfterRandHue)) return;
+afterRandHue:
+    call.leave64(v0, call.reg64(v0) & 0x3ull);
+    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(a0, 0x1b0000);
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave64(a0, call.reg64(a0) | 0x3804ull);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, call.reg(a1) + call.reg(a0));
+    call.write<uint32_t>(sym::LightningStrikeColor, call.reg(v1));
+    if (call.callGuest(8, kTerminateCloudSound, kAfterTerminateCloudSound)) return;
+afterTerminateCloudSound:
+    call.leave(v0, call.read<uint32_t>(sym::LightningStrikeTarget));
+    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    if (call.reg64(v0) == 0)
+        goto single;
+     if (call.callGuest(8, kRand21d228, kAfterRandPairColor)) return;
+afterRandPairColor:
+    call.leave64(v0, call.reg64(v0) & 0xaaull);
+    call.leave(v1, 0x8800000);
+    call.leave(v0, call.reg(v0) << 24);
+    call.leave64(v1, call.reg64(v1) | 0x8080ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.leave(at, 0x41200000); // 10.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0x3e000000); // 0.125f
+    f[13] = call.reg(at);
+    call.leave(a0, 1);
+    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    call.write<uint32_t>(call.sp(), call.reg(v0));
+    if (call.callGuest(8, kParticleElectricArcPairs, kAfterParticleElectricArcPairs)) return;
+afterParticleElectricArcPairs:
+    call.move(s3, v0);
+    call.leave(v0, call.read<uint32_t>(sym::shapeCount));
+    if (call.reg64(s3) == call.reg64(s2))
+        goto noPairs;
+    call.leave64(v0, call.reg64(v0) & 0x3ull);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x2d60));
+        goto pairs;
+    }
+     if (call.callGuest(8, kRand21d228, kAfterRandPairShape)) return;
+afterRandPairShape:
+    call.write<uint32_t>(sym::LightningStrikeShape, call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x2d60));
+pairs:
+    call.leave(a0, call.sp() + 0x10);
+    call.leave(s1, call.read<uint32_t>(sym::LightningStrikeShape));
+    call.leave(a2, call.reg(s5) + 0x2cf0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+afterMathfAddVector2:
+    call.leave(v0, call.read<uint32_t>(sym::LightningNumTargets));
+    call.leave(s0, 0);
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        goto noTargets;
+    call.leave(s4, 0x480000);
+    call.leave(s2, call.sp() + 0x20);
+    call.leave(s6, 0x480000);
+    call.leave(v1, call.reg(s0) << 2);
+nextTarget:
+    call.leave(v0, call.reg(s4) + 0x61f0);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    f[3] = call.read<uint32_t>(call.sp() + 0x10);
+    call.leave(t0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, 0x41c60000);
+    f[5] = call.read<uint32_t>(0x4f93cc); // 0.2f
+    call.leave64(v0, call.reg64(v0) | 0x4e6dull);
+    f[0] = call.read<uint32_t>(call.reg(t0));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    f[2] = call.read<uint32_t>(call.sp() + 0x14);
+    call.move(a2, t0);
+    f[0] = bozo::fsub(ctx, f[0], f[3]);
+    f[1] = call.read<uint32_t>(call.sp() + 0x18);
+    call.leave(at, 0x42480000); // 50.0f
+    f[4] = call.reg(at);
+    call.move(a0, s3);
+    call.leave(s1, call.reg(v0) + 0x3039);
+    call.move(a1, s2);
+    f[0] = bozo::fmul(ctx, f[0], f[5]);
+    call.move(a3, s1);
+    f[1] = bozo::fadd(ctx, f[1], f[4]);
+    call.leave(s0, call.reg(s0) + 1);
+    f[3] = bozo::fadd(ctx, f[3], f[0]);
+    call.write<uint32_t>(call.sp() + 0x20, f[3]);
+    f[0] = call.read<uint32_t>(call.reg(t0) + 4);
+    call.write<uint32_t>(call.sp() + 0x28, f[1]);
+    f[0] = bozo::fsub(ctx, f[0], f[2]);
+    f[0] = bozo::fmul(ctx, f[0], f[5]);
+    f[2] = bozo::fadd(ctx, f[2], f[0]);
+    call.write<uint32_t>(call.sp() + 0x24, f[2]);
+    if (call.callGuest(8, kParticleElectricArcAddPair, kAfterParticleElectricArcAddPair)) return;
+afterParticleElectricArcAddPair:
+    call.leave(v0, call.read<uint32_t>(sym::LightningNumTargets));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(v1, call.reg(s0) << 2);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextTarget)) return;
+        goto nextTarget;
+    }
+     goto sendPairs;
+noTargets:
+    call.leave(s6, 0x480000);
+sendPairs:
+    call.move(a0, s3);
+    if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2)) return;
+afterParticleGetParticle2:
+    call.move(a0, v0);
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2e70));
+    call.leave(a1, 0);
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        goto noPairCount;
+    call.move(a2, sp);
+    if (call.callGuest(8, kF1e22f0, kAfterF1e22f0)) return;
+afterF1e22f0:
+    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    goto checkGlow;
+single:
+    call.leave(v0, call.read<uint32_t>(sym::LightningStrikeDuration));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s6, 0x480000);
+    if (call.reg64(v0) == 0)
+        goto checkGlowTime;
+     if (call.callGuest(8, kRand21d228, kAfterRandArcColor)) return;
+afterRandArcColor:
+    call.leave(at, 0x3f000000); // 0.5f
+    f[14] = call.reg(at);
+    call.leave64(v0, call.reg64(v0) & 0xaaull);
+    call.leave(a3, call.read<uint32_t>(sym::LightningStrikeColor));
+    call.leave(v0, call.reg(v0) << 24);
+    call.leave(a0, 0x500000);
+    call.leave(a1, 0x500000);
+    f[12] = call.read<uint32_t>(0x4f93d0); // 0.001f
+    call.leave(a0, call.reg(a0) - 0x1bd0);
+    // lightningStart_805;
+    call.leave(at, 0x41a00000); // 20.0f
+    f[13] = call.reg(at);
+    call.leave(a1, call.reg(a1) - 0x1bc0);
+    // lightningEnd_806;
+    call.leave(t1, call.read<uint32_t>(sym::LightningStrikeShape));
+    call.leave64(a2, call.reg64(v0) | call.reg64(a3));
+    f[15] = f[14];
+    call.leave(t0, 3);
+    call.leave(t2, 1);
+    if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc)) return;
+afterParticleElectricArc:
+    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    goto checkGlow;
+noPairs:
+    call.leave(s6, 0x480000);
+noPairCount:
+    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+checkGlow:
+    call.leave(v0, call.read<uint32_t>(sym::LightningStrikeDuration));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x80);
+        if (c)
+            goto setGlow;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::LightningStrikeCloudGlow));
+    goto glowTime;
+checkGlowTime:
+    call.leave(v0, call.read<uint32_t>(sym::LightningStrikeCloudGlow));
+glowTime:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x80);
+        if (c)
+            goto setGlow;
+    }
+     if (call.callGuest(8, kRand21d228, kAfterRandFlicker)) return;
+afterRandFlicker:
+    call.leave64(v0, call.reg64(v0) & 0xffull);
+    call.leave(v1, call.reg(v0) << 1);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 3));
+    call.leave64(v1, call.reg64(v1) & 0x60ull);
+    call.leave(v1, call.reg(v1) + 0x80);
+    call.write<uint32_t>(call.reg(s5) + 0x2e50, call.reg(v1));
+    goto bob;
+setGlow:
+    call.write<uint32_t>(call.reg(s5) + 0x2e50, call.reg(v0));
+bob:
+    call.leave(a0, call.read<uint32_t>(sym::shapeCount));
+    call.leave64(v0, call.reg64(a0) & 0x600ull);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave64(v0, call.reg64(a0) & 0x7ffull);
+        if (c)
+            goto bobFast;
+    }
+    call.leave(s1, call.reg(s6) + 0x61e0);
+    call.leave64(v1, call.reg64(a0) & 0x1ffull);
+    call.leave(s0, call.read<uint32_t>(sym::cloudPos_4fbe10));
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        goto bobLarge;
+    f[0] = call.reg(v1);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+     goto bobSlow;
+bobLarge:
+    call.leave64(v0, call.reg64(a0) & 0x1ull);
+    call.leave(v1, call.reg(v1) >> 1);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    f[0] = bozo::fadd(ctx, f[0], f[0]);
+bobSlow:
+    f[12] = call.read<uint32_t>(0x4f93d4); // 0.00613592f
+     goto cosine;
+bobFast:
+    call.leave(s1, call.reg(s6) + 0x61e0);
+    call.leave(v0, call.reg(v0) + 0x400);
+    call.leave(s0, call.read<uint32_t>(sym::cloudPos_4fbe10));
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto bobFastLarge;
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+     goto bobFastScale;
+bobFastLarge:
+    call.leave(v1, call.reg(v0) >> 1);
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    f[0] = bozo::fadd(ctx, f[0], f[0]);
+bobFastScale:
+    f[12] = call.read<uint32_t>(0x4f93d8); // 0.00204531f
+cosine:
+    f[12] = bozo::fmul(ctx, f[0], f[12]);
+    if (call.callGuest(8, kCosf, kAfterCosf)) return;
+afterCosf:
+    call.leave(at, 0x42700000); // 60.0f
+    f[2] = call.reg(at);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s1) + 8, f[1]);
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(sp, call.sp() + 0xb0);
+    return;
+}
+TMB_RESUMES(0x189160, 0x1891a4u, 0x1891acu, 0x1891d0u, 0x1891e8u, 0x189204u, 0x189214u, 0x189224u, 0x18923cu, 0x18924cu, 0x189274u, 0x189288u, 0x1892bcu, 0x1892dcu, 0x1892f4u, 0x189310u, 0x18938cu, 0x1893b0u, 0x1893c8u, 0x1893e8u, 0x189430u, 0x189470u, 0x18953cu);
+TMB_WAITS(0x189160);

@@ -678,3 +678,132 @@ TMB_ROUTINE(0x1c4ad8, "fontInitPacket__FP6QwData10_vramAddrs", leaf, none)
     call.leave(t5, 0xb);
 }
 TMB_WAITS(0x1c4ad8);
+// void fontSpritePrint(int font, char *text): prints text with the font's state (fontInfo, 32 bytes each: +0xc line
+// height, +0xe character width, +0x10 x, +0x12 y, +0x14 left margin, +0x1c centred). Control characters (table
+// 0x4f2230 from 8): backspace steps x back, '\n' moves down a line and returns, '\v' only moves down, '\r' returns
+// x to the margin (or, centred, to margin - fontStringWidth(rest) / 2), ' ' steps x on; others are drawn
+// (fontBuildPrim(font, c, packetBuf)). Centring (+0x1c) is cleared at the end.
+TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFontStringWidth = 0x1c4428, kFontBuildPrim = 0x1c4918, kAfterFontStringWidth = 0x1c4898, kAfterFontBuildPrim = 0x1c48ec, kNextChar = 0x1c4818
+    };
+    const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextChar:
+        goto nextChar;
+    case kAfterFontStringWidth:
+        goto afterFontStringWidth;
+    case kAfterFontBuildPrim:
+        goto afterFontBuildPrim;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
+    call.leave(v0, 0x500000);
+    call.leave(v0, call.reg(v0) + 0x4540);
+    // fontInfo;
+    call.move(s2, a0);
+    call.move(s1, a1);
+    call.leave(v1, call.reg(s2) << 5);
+    call.leave(s0, call.reg(v1) + call.reg(v0));
+    call.leave(a1, call.read<uint8_t>(call.reg(s1)));
+    call.move(v0, a1);
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
+        goto done;
+    }
+nextChar:
+    call.leave(v0, call.reg(v0) - 0x8);
+    call.leave(v0, call.reg(v0) << 24);
+    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
+    call.leave(v1, call.reg64(a0) < 0x19ull);
+    call.leave(v0, 0x4f0000);
+    if (call.reg64(v1) == 0)
+        goto draw;
+    call.leave(v1, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + 0x2230);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x1c4860: goto backspace; case 0x1c48d4: goto draw; case 0x1c4870: goto newline; case 0x1c48bc: goto verticalTab; case 0x1c4880: goto carriageReturn; case 0x1c4848: goto space; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+space:
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x10)));
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xe)));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint16_t>(call.reg(s0) + 0x10, call.reg(v1));
+    goto next;
+backspace:
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x10)));
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xe)));
+    goto setX;
+newline:
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x12)));
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xc)));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint16_t>(call.reg(s0) + 0x12, call.reg(v0));
+carriageReturn:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    call.move(a0, s2);
+    if (call.reg64(v0) == 0)
+        goto toMargin;
+    call.leave(s1, call.reg(s1) + 1);
+    call.move(a1, s1);
+    if (call.callGuest(8, kFontStringWidth, kAfterFontStringWidth)) return;
+afterFontStringWidth:
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x14)));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+setX:
+    call.leave(v1, call.reg(v1) - call.reg(v0));
+    call.write<uint16_t>(call.reg(s0) + 0x10, call.reg(v1));
+    goto next;
+toMargin:
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x14)));
+    call.leave(s1, call.reg(s1) + 1);
+    call.write<uint16_t>(call.reg(s0) + 0x10, call.reg(v0));
+    goto next;
+verticalTab:
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x12)));
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xc)));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint16_t>(call.reg(s0) + 0x12, call.reg(v1));
+    goto next;
+draw:
+    call.leave(a1, call.reg(a1) << 24);
+    call.leave(a2, 0x500000);
+    call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 24));
+    call.leave(a2, call.reg(a2) + 0x4580);
+    // packetBuf_504580;
+    call.move(a0, s2);
+    if (call.callGuest(8, kFontBuildPrim, kAfterFontBuildPrim)) return;
+afterFontBuildPrim:
+    call.leave(s1, call.reg(s1) + 1);
+next:
+    call.leave(v0, call.read<uint8_t>(call.reg(s1)));
+    call.move(a1, v0);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextChar)) return;
+        goto nextChar;
+    }
+    call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
+done:
+    return finish();
+}
+TMB_RESUMES(0x1c47d8, 0x1c4818u, 0x1c4898u, 0x1c48ecu);

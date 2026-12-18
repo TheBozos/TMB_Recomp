@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -13514,3 +13515,4218 @@ restore:
 }
 TMB_RESUMES(0x1af4c0, 0x1af6d0u, 0x1af6ecu, 0x1af700u, 0x1af710u, 0x1af728u, 0x1af760u, 0x1af77cu, 0x1af790u, 0x1af7a0u, 0x1af7c0u, 0x1af7dcu, 0x1af7f4u, 0x1af80cu, 0x1af890u, 0x1af8a0u, 0x1af8c0u, 0x1af8fcu, 0x1af90cu, 0x1af924u, 0x1af940u, 0x1af980u, 0x1af990u, 0x1af9b0u, 0x1afa10u, 0x1afa1cu, 0x1afa88u, 0x1afac4u, 0x1afad0u, 0x1afae0u, 0x1afbf0u, 0x1afcecu, 0x1afd54u, 0x1afdb8u, 0x1afde8u, 0x1afe08u, 0x1afe88u, 0x1afea8u, 0x1aff24u, 0x1aff78u, 0x1b0008u, 0x1b0050u, 0x1b006cu, 0x1b0084u, 0x1b00ccu, 0x1b00f8u, 0x1b0104u, 0x1b0110u, 0x1b0128u, 0x1b0134u, 0x1b0140u, 0x1b0158u, 0x1b0164u, 0x1b0170u, 0x1b0188u, 0x1b01a8u, 0x1b01d4u, 0x1b0204u, 0x1b0224u, 0x1b02a0u, 0x1b037cu, 0x1b03b8u, 0x1b0400u, 0x1b0418u, 0x1b0468u, 0x1b04a8u, 0x1b04c0u);
 TMB_WAITS(0x1af4c0);
+// void Vehicle::vehicleSetCsMat(void): sets the vehicle's collision-space matrix and position. A 3x3 product in a
+// 0x40-byte scratch at sp: vu0MulMatrix3x3(sp, this + 0x4a0, this + 0xd0); then vu0MulMatrix3x3(cs + 0x20, this +
+// 0x4e0, sp) with cs = this +0x2018. cs + 0x10 gets the position (this + 0x1d0, a quad copied through v0), then on VU0
+// its xyz = position + this + 0x520 (each op through the native-instruction hook); cs + 0x18 (its z) += this + 0x55c.
+// self = this.
+TMB_ROUTINE(0x1ab250, "vehicleSetCsMat__7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, self = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kVu0MulMatrix3x3 = 0x1dcc08, kAfterFirstProduct = 0x1ab270, kAfterSecondProduct = 0x1ab284
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    const auto finish = [&] { call.close64(0x60, {{self, 0x40}, {ra, 0x50}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterFirstProduct:
+        goto afterFirstProduct;
+    case kAfterSecondProduct:
+        goto afterSecondProduct;
+    default:
+        return;
+    }
+    call.open64(0x60, {{self, 0x40}, {ra, 0x50}});
+    call.move(self, a0);
+    call.leave(a1, call.reg(self) + 0x4a0);
+    call.leave(a2, call.reg(self) + 0xd0);
+    call.move(a0, sp);
+    if (call.callGuest(8, kVu0MulMatrix3x3, kAfterFirstProduct)) return;
+afterFirstProduct:
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x2018));
+    call.leave(a1, call.reg(self) + 0x4e0);
+    call.move(a2, sp);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.callGuest(8, kVu0MulMatrix3x3, kAfterSecondProduct)) return;
+afterSecondProduct:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x2018)); // cs
+    call.leave(a2, call.reg(self) + 0x1d0);
+    call.leave(a0, call.reg(a1) + 0x10);
+    tmb::decomp::lifted::ld128(call, call.reg(a2), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
+    call.leave(v1, call.reg(self) + 0x520);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab29c))
+        tmb::decomp::lifted::ld128(call, call.reg(a2), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab2a0))
+        tmb::decomp::lifted::ld128(call, call.reg(v1), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab2a4))
+        bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab2a8))
+        tmb::decomp::lifted::st128(call, call.reg(a0), &vf[13]);
+    f[1] = call.read<uint32_t>(call.reg(self) + 0x55c);
+    f[0] = call.read<uint32_t>(call.reg(a1) + 0x18);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(a1) + 0x18, f[0]);
+    return finish();
+}
+TMB_RESUMES(0x1ab250, 0x1ab270u, 0x1ab284u);
+// void Vehicle::vehicleInitDynamics(void): sets the driving dynamics of the vehicle by its model (+0x20a8:
+// 0x20, 0x40, .. 0x220, 0x930, 0x950; anything else gets the generic set, picked further by +0x20a8 below 2065,
+// 2161, 2257). Common values first (+0x468 = 2, +0x424 2.00713, +0x428 10, +0x3e0/+0x3e4/+0x390 1, +0x410 100,
+// +0x420 2.5, +0x3d8 2.3, +0x3dc 3, +0x364 0.174533, byte +0x494 0); then each model writes its own masses,
+// gears, grip, steering, suspension and tyre tables (+0x364..+0x4a0, +0x1f40..+0x1fcc). The 0x1e0 model also
+// switches its body nodes (hierSetSwitch on +0x2058.., value 0x23 in +0x3f8) and creates its force field
+// (forceFieldCreate, forceFieldSetState(2)). Every model but 0x140 scales both tyre sprites (+0x2068, +0x206c:
+// +0x10 -> halfword +0xa) by +0x3b8; at last it tail-calls smoothInit(+0x2a0, +0xe8, +0x1f0, 0, 1.0).
+// f20..f31 saved at sp+0x30..sp+0x88.
+TMB_ROUTINE(0x1a4238, "vehicleInitDynamics__7Vehicle", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kForceFieldCreate = 0x12ce88, kForceFieldSetState = 0x12d030, kHierSetSwitch = 0x1d4ff8, kSmoothInit = 0x1ee1a8, kAfterHierSetSwitch1 = 0x1a6eb4, kAfterHierSetSwitch2 = 0x1a6ec8, kAfterHierSetSwitch3 = 0x1a6ed8, kAfterHierSetSwitch4 = 0x1a6ee8, kAfterHierSetSwitch5 = 0x1a6f04, kAfterHierSetSwitch6 = 0x1a6f1c, kAfterHierSetSwitch7 = 0x1a6f2c, kAfterHierSetSwitch8 = 0x1a6f3c, kAfterForceFieldCreate = 0x1a705c, kAfterForceFieldSetState = 0x1a7064
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterHierSetSwitch1:
+        goto afterHierSetSwitch1;
+    case kAfterHierSetSwitch2:
+        goto afterHierSetSwitch2;
+    case kAfterHierSetSwitch3:
+        goto afterHierSetSwitch3;
+    case kAfterHierSetSwitch4:
+        goto afterHierSetSwitch4;
+    case kAfterHierSetSwitch5:
+        goto afterHierSetSwitch5;
+    case kAfterHierSetSwitch6:
+        goto afterHierSetSwitch6;
+    case kAfterHierSetSwitch7:
+        goto afterHierSetSwitch7;
+    case kAfterHierSetSwitch8:
+        goto afterHierSetSwitch8;
+    case kAfterForceFieldCreate:
+        goto afterForceFieldCreate;
+    case kAfterForceFieldSetState:
+        goto afterForceFieldSetState;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
+    call.leave(at, 0x41200000); // 10.0f
+    f[0] = call.reg(at);
+    call.leave(v0, 2);
+    call.write<uint32_t>(call.sp() + 0x88, f[31]);
+    call.move(s1, a0);
+    call.write<uint32_t>(call.sp() + 0x80, f[30]);
+    call.leave(v1, 0x160);
+    call.write<uint32_t>(call.sp() + 0x70, f[28]);
+    call.write<uint32_t>(call.sp() + 0x60, f[26]);
+    call.write<uint32_t>(call.sp() + 0x58, f[25]);
+    call.write<uint32_t>(call.sp() + 0x78, f[29]);
+    call.write<uint32_t>(call.sp() + 0x68, f[27]);
+    call.write<uint32_t>(call.sp() + 0x50, f[24]);
+    call.write<uint32_t>(call.sp() + 0x48, f[23]);
+    call.write<uint32_t>(call.sp() + 0x40, f[22]);
+    call.write<uint32_t>(call.sp() + 0x38, f[21]);
+    call.write<uint32_t>(call.sp() + 0x30, f[20]);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[30] = call.reg(at);
+    f[31] = call.read<uint32_t>(0x4f95e0); // 2.00713f
+    call.leave(at, 0x42c80000); // 100.0f
+    f[28] = call.reg(at);
+    f[25] = call.read<uint32_t>(0x4f95e4); // 2.3f
+    f[26] = call.read<uint32_t>(0x4f95e8); // 0.174533f
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20a8));
+    call.leave(at, 0x40200000); // 2.5f
+    f[1] = call.reg(at);
+    call.leave(at, 0x40400000); // 3.0f
+    f[2] = call.reg(at);
+    call.move(a0, a2);
+    call.write<uint32_t>(call.reg(s1) + 0x468, call.reg(v0));
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3e0, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x3e4, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x410, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x390, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d8, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[26]);
+    call.write<uint8_t>(call.reg(s1) + 0x494, 0);
+    if (call.reg64(a2) == call.reg64(v1))
+        goto L1a61ac;
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 353);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0xa0);
+        if (c)
+            goto L1a4394;
+    }
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 161);
+        if (c)
+            goto L1a4fbc;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x40);
+        if (c)
+            goto L1a434c;
+    }
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 65);
+        if (c)
+            goto L1a46e4;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x20);
+        if (c)
+            goto L1a4330;
+    }
+    if (call.reg64(a2) == call.reg64(v0))
+        goto L1a442c;
+     goto L1a7b84;
+L1a4330:
+    call.leave(v0, 0x60);
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, 0x80);
+        if (c)
+            goto L1a49a8;
+    }
+    if (call.reg64(a2) == call.reg64(v0))
+        goto L1a4cb4;
+     goto L1a7b84;
+L1a434c:
+    call.leave(v0, 0x100);
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 257);
+        if (c)
+            goto L1a5888;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0xc0);
+        if (c)
+            goto L1a4378;
+    }
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, 0xe0);
+        if (c)
+            goto L1a52a0;
+    }
+    if (call.reg64(a2) == call.reg64(v0))
+        goto L1a5588;
+     goto L1a7b84;
+L1a4378:
+    call.leave(v0, 0x120);
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, 0x140);
+        if (c)
+            goto L1a5b7c;
+    }
+    call.leave(a1, call.read<uint32_t>(sym::game));
+    if (call.reg64(a2) == call.reg64(v0))
+        goto L1a5e54;
+     goto L1a7b84;
+L1a4394:
+    call.leave(v0, 0x200);
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 513);
+        if (c)
+            goto L1a725c;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x1a0);
+        if (c)
+            goto L1a43e4;
+    }
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 417);
+        if (c)
+            goto L1a6794;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x180);
+        if (c)
+            goto L1a43c8;
+    }
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, 1);
+        if (c)
+            goto L1a64ac;
+    }
+     goto L1a7b84;
+L1a43c8:
+    call.leave(v0, 0x1c0);
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, 0x1e0);
+        if (c)
+            goto L1a6a9c;
+    }
+    if (call.reg64(a2) == call.reg64(v0))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x580));
+        goto L1a6da8;
+    }
+     goto L1a7b84;
+L1a43e4:
+    call.leave(v0, 0x910);
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 2321);
+        if (c)
+            goto L1a75cc;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x220);
+        if (c)
+            goto L1a4410;
+    }
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, 0x8f0);
+        if (c)
+            goto L1a729c;
+    }
+    if (call.reg64(a2) == call.reg64(v0))
+        goto L1a75cc;
+     goto L1a7b84;
+L1a4410:
+    call.leave(v0, 0x930);
+    {
+        const bool c = call.reg64(a2) == call.reg64(v0);
+        call.leave(v0, 0x950);
+        if (c)
+            goto L1a75cc;
+    }
+    if (call.reg64(a2) == call.reg64(v0))
+        goto L1a78a8;
+     goto L1a7b84;
+L1a442c:
+    f[0] = call.read<uint32_t>(0x4f95ec); // 0.04775f
+    f[1] = call.read<uint32_t>(0x4f95f0); // 2.4f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[22] = call.reg(at);
+    f[23] = call.read<uint32_t>(0x4f95f4); // 0.0005f
+    f[24] = call.read<uint32_t>(0x4f95f8); // 0.02f
+    f[2] = call.read<uint32_t>(0x4f95fc); // 2.35f
+    f[3] = call.read<uint32_t>(0x4f9600); // 0.14f
+    call.leave(at, 0x43390000); // 185.0f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f9604); // 0.05365f
+    call.leave(at, 0x41000000); // 8.0f
+    f[6] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f9608); // 2.6f
+    f[8] = call.read<uint32_t>(0x4f960c); // 0.1309f
+    f[9] = call.read<uint32_t>(0x4f9610); // 0.35f
+    f[10] = call.read<uint32_t>(0x4f9614); // 0.000793f
+    f[11] = call.read<uint32_t>(0x4f9618); // 0.181514f
+    f[12] = call.read<uint32_t>(0x4f961c); // 0.03f
+    f[13] = call.read<uint32_t>(0x4f9620); // 0.025f
+    f[14] = call.read<uint32_t>(0x4f9624); // 0.12f
+    f[15] = call.read<uint32_t>(0x4f9628); // -2.664f
+    f[16] = call.read<uint32_t>(0x4f962c); // 3.2f
+    f[17] = call.read<uint32_t>(0x4f9630); // 5.383f
+    f[18] = call.read<uint32_t>(0x4f9634); // -5.196f
+    f[19] = call.read<uint32_t>(0x4f9638); // 1.1f
+    f[20] = call.read<uint32_t>(0x4f963c); // 1.214f
+    f[21] = call.read<uint32_t>(0x4f9640); // 9.298f
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[0]);
+    f[27] = call.read<uint32_t>(0x4f9644); // -9.298f
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[1]);
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[27]);
+    f[1] = call.read<uint32_t>(0x4f9648); // 4.6f
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[0]);
+    f[7] = call.read<uint32_t>(0x4f964c); // 0.00872665f
+    call.leave(at, 0x40400000); // 3.0f
+    f[0] = call.reg(at);
+    f[25] = call.read<uint32_t>(0x4f9650); // 7.6f
+    call.leave(at, 0xc1500000); // -13.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0xc1c00000); // -24.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0xc2180000); // -38.0f
+    f[15] = call.reg(at);
+    f[16] = call.read<uint32_t>(0x4f9654); // 0.0698132f
+    call.leave(at, 0x425c0000); // 55.0f
+    f[26] = call.reg(at);
+    f[17] = call.read<uint32_t>(0x4f9658); // 0.0174533f
+    f[18] = call.read<uint32_t>(0x4f965c); // 0.0349066f
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[20] = call.reg(at);
+    call.leave(at, 0x42340000); // 45.0f
+    f[21] = call.reg(at);
+    f[2] = call.read<uint32_t>(0x4f9660); // 5.6f
+    call.leave(at, 0xc27c0000); // -63.0f
+    f[3] = call.reg(at);
+    f[4] = call.read<uint32_t>(0x4f9664); // 9.6f
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc21c0000); // -39.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0x40900000); // 4.5f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc2890000); // -68.5f
+    f[9] = call.reg(at);
+    f[10] = call.read<uint32_t>(0x4f9668); // 7.7f
+    call.leave(at, 0xc2aa0000); // -85.0f
+    f[11] = call.reg(at);
+    call.leave(at, 0x41800000); // 16.0f
+    f[12] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[1]);
+    call.leave(at, 0xc2580000); // -54.0f
+    f[19] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[0]);
+    call.leave(at, 0xc29a0000); // -77.0f
+    f[1] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[1]);
+    call.leave(at, 0x40b00000); // 5.5f
+    f[0] = call.reg(at);
+    call.leave(at, 0x41300000); // 11.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc1c80000); // -25.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x40a00000); // 5.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc20c0000); // -35.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc25c0000); // -55.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc2700000); // -60.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0x41200000); // 10.0f
+    f[1] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[7]);
+    goto L1a7eac;
+L1a46e4:
+    f[2] = call.read<uint32_t>(0x4f966c); // 0.0392f
+    f[1] = call.read<uint32_t>(0x4f9670); // 2.075f
+    call.leave(at, 0x40c00000); // 6.0f
+    f[30] = call.reg(at);
+    f[23] = call.read<uint32_t>(0x4f9674); // 0.0005f
+    f[24] = call.read<uint32_t>(0x4f9678); // 0.02f
+    call.leave(at, 0x42dc0000); // 110.0f
+    f[0] = call.reg(at);
+    f[3] = call.read<uint32_t>(0x4f967c); // 0.14f
+    call.leave(at, 0x43390000); // 185.0f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f9680); // 0.0595f
+    f[6] = call.read<uint32_t>(0x4f9684); // 3.7f
+    f[7] = call.read<uint32_t>(0x4f9688); // 0.282743f
+    f[8] = call.read<uint32_t>(0x4f968c); // 0.525f
+    f[9] = call.read<uint32_t>(0x4f9690); // 0.725f
+    f[10] = call.read<uint32_t>(0x4f9694); // 0.000694f
+    f[11] = call.read<uint32_t>(0x4f9698); // 0.186401f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[12] = call.reg(at);
+    f[13] = call.read<uint32_t>(0x4f969c); // 0.03f
+    f[14] = call.read<uint32_t>(0x4f96a0); // 0.025f
+    f[15] = call.read<uint32_t>(0x4f96a4); // 0.12f
+    f[16] = call.read<uint32_t>(0x4f96a8); // -2.664f
+    f[17] = call.read<uint32_t>(0x4f96ac); // 3.1f
+    f[18] = call.read<uint32_t>(0x4f96b0); // 4.324f
+    f[19] = call.read<uint32_t>(0x4f96b4); // -4.999f
+    f[20] = call.read<uint32_t>(0x4f96b8); // 1.2f
+    f[21] = call.read<uint32_t>(0x4f96bc); // 1.094f
+    f[22] = call.read<uint32_t>(0x4f96c0); // 9.298f
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[2]);
+    f[28] = call.read<uint32_t>(0x4f96c4); // -9.298f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[1]);
+    f[2] = call.read<uint32_t>(0x4f96c8); // 7.6f
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[2]);
+    f[0] = call.read<uint32_t>(0x4f96cc); // 0.0698132f
+    call.leave(at, 0x40000000); // 2.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc1c00000); // -24.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc1e80000); // -29.0f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f96d0); // 6.3f
+    call.leave(at, 0xc2200000); // -40.0f
+    f[6] = call.reg(at);
+    f[8] = call.read<uint32_t>(0x4f96d4); // 7.1f
+    call.leave(at, 0x40400000); // 3.0f
+    f[2] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f96d8); // 0.00872665f
+    call.leave(at, 0xc1500000); // -13.0f
+    f[19] = call.reg(at);
+    call.leave(at, 0xc2700000); // -60.0f
+    f[27] = call.reg(at);
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[21] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[26] = call.reg(at);
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0x42340000); // 45.0f
+    f[25] = call.reg(at);
+    f[9] = call.read<uint32_t>(0x4f96dc); // 11.4f
+    call.leave(at, 0xc2280000); // -42.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0x40900000); // 4.5f
+    f[11] = call.reg(at);
+    call.leave(at, 0xc2ac0000); // -86.0f
+    f[12] = call.reg(at);
+    f[13] = call.read<uint32_t>(0x4f96e0); // 10.4f
+    call.leave(at, 0xc2a20000); // -81.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0x41680000); // 14.5f
+    f[15] = call.reg(at);
+    f[16] = call.read<uint32_t>(0x4f96e4); // 0.0349066f
+    call.leave(at, 0xc1f80000); // -31.0f
+    f[17] = call.reg(at);
+    call.leave(at, 0x40600000); // 3.5f
+    f[18] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[0]);
+    call.leave(at, 0xc2780000); // -62.0f
+    f[20] = call.reg(at);
+    f[8] = call.read<uint32_t>(0x4f96e8); // 0.0191986f
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[7]);
+    call.leave(at, 0x40f00000); // 7.5f
+    f[0] = call.reg(at);
+    call.leave(at, 0x41380000); // 11.5f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc1c80000); // -25.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc21c0000); // -39.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x41000000); // 8.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2500000); // -52.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41400000); // 12.0f
+    f[6] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[8]);
+    goto L1a7eac;
+L1a49a8:
+    call.leave(at, 0x42dc0000); // 110.0f
+    f[1] = call.reg(at);
+    f[0] = call.read<uint32_t>(0x4f96ec); // 4.6f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[1]);
+    f[2] = call.read<uint32_t>(0x4f96f0); // 0.04395f
+    f[3] = call.read<uint32_t>(0x4f96f4); // 0.14f
+    call.leave(at, 0x432f0000); // 175.0f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f96f8); // 0.06925f
+    call.leave(at, 0x40c00000); // 6.0f
+    f[6] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f96fc); // 0.314159f
+    f[8] = call.read<uint32_t>(0x4f9700); // 0.945f
+    call.leave(at, 0x3f200000); // 0.625f
+    f[9] = call.reg(at);
+    f[10] = call.read<uint32_t>(0x4f9704); // 0.000892f
+    f[11] = call.read<uint32_t>(0x4f9708); // 0.15708f
+    f[12] = call.read<uint32_t>(0x4f970c); // 0.139626f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[13] = call.reg(at);
+    call.leave(at, 0x40200000); // 2.5f
+    f[1] = call.reg(at);
+    f[25] = call.read<uint32_t>(0x4f9710); // 0.02f
+    call.leave(at, 0x40000000); // 2.0f
+    f[27] = call.reg(at);
+    f[24] = call.read<uint32_t>(0x4f9714); // 0.0005f
+    f[14] = call.read<uint32_t>(0x4f9718); // 0.03f
+    f[15] = call.read<uint32_t>(0x4f971c); // 0.025f
+    f[16] = call.read<uint32_t>(0x4f9720); // 0.3f
+    f[17] = call.read<uint32_t>(0x4f9724); // -4.671f
+    f[18] = call.read<uint32_t>(0x4f9728); // 3.702f
+    f[19] = call.read<uint32_t>(0x4f972c); // 5.788f
+    f[20] = call.read<uint32_t>(0x4f9730); // -5.094f
+    f[21] = call.read<uint32_t>(0x4f9734); // 1.895f
+    f[22] = call.read<uint32_t>(0x4f9738); // 1.9935f
+    f[23] = call.read<uint32_t>(0x4f973c); // 10.024f
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[0]);
+    f[26] = call.read<uint32_t>(0x4f9740); // -10.072f
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[25]);
+    f[1] = call.read<uint32_t>(0x4f9744); // 9.359f
+    call.leave(at, 0x40800000); // 4.0f
+    f[0] = call.reg(at);
+    call.leave(at, 0xc1c00000); // -24.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc1dc0000); // -27.5f
+    f[3] = call.reg(at);
+    call.leave(at, 0x40600000); // 3.5f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2340000); // -45.0f
+    f[5] = call.reg(at);
+    f[6] = call.read<uint32_t>(0x4f9748); // 6.2f
+    f[7] = call.read<uint32_t>(0x4f974c); // 0.0785398f
+    call.leave(at, 0xc29e0000); // -79.0f
+    f[8] = call.reg(at);
+    f[9] = call.read<uint32_t>(0x4f9750); // 11.2f
+    f[10] = call.read<uint32_t>(0x4f9754); // 0.0959931f
+    call.leave(at, 0xc2480000); // -50.0f
+    f[11] = call.reg(at);
+    call.leave(at, 0x41100000); // 9.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0xc2c20000); // -97.0f
+    f[13] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[26]);
+    call.leave(at, 0xc1500000); // -13.0f
+    f[21] = call.reg(at);
+    call.leave(at, 0xc2be0000); // -95.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[28] = call.reg(at);
+    call.leave(at, 0x42340000); // 45.0f
+    f[23] = call.reg(at);
+    call.leave(at, 0x41000000); // 8.0f
+    f[14] = call.reg(at);
+    f[15] = call.read<uint32_t>(0x4f9758); // 16.1f
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[16] = call.reg(at);
+    f[17] = call.read<uint32_t>(0x4f975c); // 0.0349066f
+    call.leave(at, 0xc2400000); // -48.0f
+    f[18] = call.reg(at);
+    call.leave(at, 0x40d00000); // 6.5f
+    f[19] = call.reg(at);
+    call.leave(at, 0x40400000); // 3.0f
+    f[25] = call.reg(at);
+    f[20] = call.read<uint32_t>(0x4f9760); // 0.010472f
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[13]);
+    f[0] = call.read<uint32_t>(0x4f9764); // 0.0174533f
+    call.write<uint32_t>(call.reg(s1) + 0x3d8, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[23]);
+    call.leave(at, 0xc2b40000); // -90.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0x41280000); // 10.5f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc2f40000); // -122.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x41580000); // 13.5f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f9768); // 0.0279253f
+    call.leave(at, 0xc3220000); // -162.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc2200000); // -40.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0x40e00000); // 7.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc25c0000); // -55.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0x41180000); // 9.5f
+    f[10] = call.reg(at);
+    call.leave(at, 0xc28a0000); // -69.0f
+    f[11] = call.reg(at);
+    call.leave(at, 0x41680000); // 14.5f
+    f[12] = call.reg(at);
+    call.leave(at, 0xc2960000); // -75.0f
+    f[13] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[0]);
+    goto L1a7eb8;
+L1a4cb4:
+    f[1] = call.read<uint32_t>(0x4f976c); // 0.0525f
+    f[27] = call.read<uint32_t>(0x4f9770); // 0.02f
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[1]);
+    call.leave(at, 0x40200000); // 2.5f
+    f[1] = call.reg(at);
+    call.leave(at, 0x42be0000); // 95.0f
+    f[0] = call.reg(at);
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[2] = call.reg(at);
+    f[3] = call.read<uint32_t>(0x4f9774); // 0.14f
+    call.leave(at, 0x433e0000); // 190.0f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f9778); // 0.0556f
+    call.leave(at, 0x41300000); // 11.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0x40600000); // 3.5f
+    f[7] = call.reg(at);
+    f[8] = call.read<uint32_t>(0x4f977c); // 0.125664f
+    f[9] = call.read<uint32_t>(0x4f9780); // 0.35f
+    call.leave(at, 0x3ec00000); // 0.375f
+    f[10] = call.reg(at);
+    f[11] = call.read<uint32_t>(0x4f9784); // 0.000397f
+    f[12] = call.read<uint32_t>(0x4f9788); // 0.210836f
+    f[13] = call.read<uint32_t>(0x4f978c); // 0.10472f
+    f[14] = call.read<uint32_t>(0x4f9790); // 0.95f
+    f[15] = call.read<uint32_t>(0x4f9794); // 0.0007f
+    f[16] = call.read<uint32_t>(0x4f9798); // 0.0005f
+    f[17] = call.read<uint32_t>(0x4f979c); // 0.03f
+    f[18] = call.read<uint32_t>(0x4f97a0); // 0.025f
+    f[19] = call.read<uint32_t>(0x4f97a4); // 0.08f
+    f[20] = call.read<uint32_t>(0x4f97a8); // -1.4f
+    f[21] = call.read<uint32_t>(0x4f97ac); // 3.2f
+    f[22] = call.read<uint32_t>(0x4f97b0); // 5.02f
+    f[23] = call.read<uint32_t>(0x4f97b4); // -3.69f
+    f[24] = call.read<uint32_t>(0x4f97b8); // 1.13f
+    f[25] = call.read<uint32_t>(0x4f97bc); // 1.209f
+    f[26] = call.read<uint32_t>(0x4f97c0); // 8.48f
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[1]);
+    f[28] = call.read<uint32_t>(0x4f97c4); // -7.74f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[25]);
+    f[1] = call.read<uint32_t>(0x4f97c8); // 7.9f
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[28]);
+    call.leave(at, 0x40000000); // 2.0f
+    f[2] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[1]);
+    f[9] = call.read<uint32_t>(0x4f97cc); // 0.00872665f
+    f[0] = call.read<uint32_t>(0x4f97d0); // 0.0698132f
+    call.leave(at, 0xc1500000); // -13.0f
+    f[21] = call.reg(at);
+    call.leave(at, 0xc2100000); // -36.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[25] = call.reg(at);
+    call.leave(at, 0x42340000); // 45.0f
+    f[24] = call.reg(at);
+    call.leave(at, 0xc1c00000); // -24.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc1b80000); // -23.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0x40900000); // 4.5f
+    f[5] = call.reg(at);
+    call.leave(at, 0x40d00000); // 6.5f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc24c0000); // -51.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0x41280000); // 10.5f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc2700000); // -60.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0x40200000); // 2.5f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc24a0000); // -50.5f
+    f[11] = call.reg(at);
+    call.leave(at, 0x40f00000); // 7.5f
+    f[12] = call.reg(at);
+    f[13] = call.read<uint32_t>(0x4f97d4); // -0.0174533f
+    call.leave(at, 0xc2850000); // -66.5f
+    f[14] = call.reg(at);
+    f[15] = call.read<uint32_t>(0x4f97d8); // 8.3f
+    call.leave(at, 0xc2b50000); // -90.5f
+    f[16] = call.reg(at);
+    call.leave(at, 0x41940000); // 18.5f
+    f[17] = call.reg(at);
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[18] = call.reg(at);
+    f[19] = call.read<uint32_t>(0x4f97dc); // 0.0349066f
+    f[20] = call.read<uint32_t>(0x4f97e0); // 4.2f
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[2]);
+    call.leave(at, 0xc2500000); // -52.0f
+    f[23] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[0]);
+    call.leave(at, 0x41100000); // 9.0f
+    f[2] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[2]);
+    call.leave(at, 0x40c00000); // 6.0f
+    f[0] = call.reg(at);
+    call.leave(at, 0xc2820000); // -65.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc3070000); // -135.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc1b00000); // -22.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0x40800000); // 4.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc2080000); // -34.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0x41000000); // 8.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0xc2340000); // -45.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc25c0000); // -55.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0x41200000); // 10.0f
+    f[2] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[9]);
+    goto L1a7eb8;
+L1a4fbc:
+    f[1] = call.read<uint32_t>(0x4f97e4); // 0.14f
+    f[0] = call.read<uint32_t>(0x4f97e8); // 0.04015f
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[1]);
+    f[2] = call.read<uint32_t>(0x4f97ec); // 1.6f
+    call.leave(at, 0x41000000); // 8.0f
+    f[23] = call.reg(at);
+    f[25] = call.read<uint32_t>(0x4f97f0); // 0.02f
+    f[24] = call.read<uint32_t>(0x4f97f4); // 0.0005f
+    call.leave(at, 0x43390000); // 185.0f
+    f[3] = call.reg(at);
+    f[4] = call.read<uint32_t>(0x4f97f8); // 0.05365f
+    call.leave(at, 0x40600000); // 3.5f
+    f[5] = call.reg(at);
+    f[6] = call.read<uint32_t>(0x4f97fc); // 0.125664f
+    f[7] = call.read<uint32_t>(0x4f9800); // 0.35f
+    call.leave(at, 0x3ec00000); // 0.375f
+    f[8] = call.reg(at);
+    f[9] = call.read<uint32_t>(0x4f9804); // 0.000397f
+    f[10] = call.read<uint32_t>(0x4f9808); // 0.210836f
+    f[11] = call.read<uint32_t>(0x4f980c); // 0.20944f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[12] = call.reg(at);
+    f[13] = call.read<uint32_t>(0x4f9810); // 0.03f
+    f[14] = call.read<uint32_t>(0x4f9814); // 0.025f
+    f[15] = call.read<uint32_t>(0x4f9818); // 0.08f
+    f[16] = call.read<uint32_t>(0x4f981c); // -2.92f
+    f[17] = call.read<uint32_t>(0x4f9820); // 2.805f
+    f[18] = call.read<uint32_t>(0x4f9824); // 5.68f
+    f[19] = call.read<uint32_t>(0x4f9828); // -4.947f
+    f[20] = call.read<uint32_t>(0x4f982c); // 1.05f
+    f[21] = call.read<uint32_t>(0x4f9830); // 1.405f
+    f[22] = call.read<uint32_t>(0x4f9834); // 8.97f
+    call.leave(at, 0x40200000); // 2.5f
+    f[1] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[0]);
+    f[26] = call.read<uint32_t>(0x4f9838); // -8.679f
+    f[0] = call.read<uint32_t>(0x4f983c); // 0.0698132f
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[26]);
+    f[6] = call.read<uint32_t>(0x4f9840); // 0.00872665f
+    call.leave(at, 0xc1500000); // -13.0f
+    f[15] = call.reg(at);
+    call.leave(at, 0xc2140000); // -37.0f
+    f[16] = call.reg(at);
+    call.leave(at, 0xc25c0000); // -55.0f
+    f[20] = call.reg(at);
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[17] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0x40a00000); // 5.0f
+    f[18] = call.reg(at);
+    f[19] = call.read<uint32_t>(0x4f9844); // 0.0174533f
+    call.leave(at, 0x42340000); // 45.0f
+    f[21] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4f9848); // 8.06f
+    call.leave(at, 0x40000000); // 2.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc1c00000); // -24.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc1ac0000); // -21.5f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f984c); // 4.4f
+    call.leave(at, 0x40d00000); // 6.5f
+    f[7] = call.reg(at);
+    call.leave(at, 0x41280000); // 10.5f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc21c0000); // -39.0f
+    f[9] = call.reg(at);
+    f[10] = call.read<uint32_t>(0x4f9850); // 0.0523599f
+    call.leave(at, 0xc28c0000); // -70.0f
+    f[11] = call.reg(at);
+    call.leave(at, 0x41900000); // 18.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[13] = call.reg(at);
+    f[14] = call.read<uint32_t>(0x4f9854); // 0.0349066f
+    call.leave(at, 0x40200000); // 2.5f
+    f[25] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[9]);
+    call.leave(at, 0x40f00000); // 7.5f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[0]);
+    call.leave(at, 0xc2960000); // -75.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc3110000); // -145.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc1c80000); // -25.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x40b00000); // 5.5f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2100000); // -36.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc2480000); // -50.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0x41800000); // 16.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc2700000); // -60.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0x41200000); // 10.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[6]);
+    goto L1a7eb8;
+L1a52a0:
+    f[2] = call.read<uint32_t>(0x4f9858); // 0.02f
+    call.leave(at, 0x40800000); // 4.0f
+    f[3] = call.reg(at);
+    f[25] = call.read<uint32_t>(0x4f985c); // 0.65f
+    f[27] = call.read<uint32_t>(0x4f9860); // 10.3f
+    call.leave(at, 0x43070000); // 135.0f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4f9864); // 0.0468f
+    f[4] = call.read<uint32_t>(0x4f9868); // 2.4f
+    f[5] = call.read<uint32_t>(0x4f986c); // 0.14f
+    call.leave(at, 0x432a0000); // 170.0f
+    f[6] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f9870); // 0.04f
+    call.leave(at, 0x41700000); // 15.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0x40a00000); // 5.0f
+    f[9] = call.reg(at);
+    f[10] = call.read<uint32_t>(0x4f9874); // 0.341386f
+    f[11] = call.read<uint32_t>(0x4f9878); // 1.225f
+    f[12] = call.read<uint32_t>(0x4f987c); // 0.00109f
+    f[13] = call.read<uint32_t>(0x4f9880); // 0.132645f
+    f[14] = call.read<uint32_t>(0x4f9884); // 0.244346f
+    f[15] = call.read<uint32_t>(0x4f9888); // 0.0004f
+    f[16] = call.read<uint32_t>(0x4f988c); // 0.0005f
+    f[17] = call.read<uint32_t>(0x4f9890); // 0.023f
+    call.leave(at, 0x3e800000); // 0.25f
+    f[18] = call.reg(at);
+    f[19] = call.read<uint32_t>(0x4f9894); // -5.19f
+    f[20] = call.read<uint32_t>(0x4f9898); // 3.6f
+    f[21] = call.read<uint32_t>(0x4f989c); // 6.48f
+    f[22] = call.read<uint32_t>(0x4f98a0); // -5.6f
+    f[23] = call.read<uint32_t>(0x4f98a4); // 3.3f
+    f[24] = call.read<uint32_t>(0x4f98a8); // 2.53f
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[2]);
+    f[26] = call.read<uint32_t>(0x4f98ac); // -9.836f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[3]);
+    f[2] = call.read<uint32_t>(0x4f98b0); // 11.26f
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[2]);
+    call.leave(at, 0x41300000); // 11.0f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4f98b4); // 0.0174533f
+    f[3] = call.read<uint32_t>(0x4f98b8); // 3.8f
+    call.leave(at, 0x40000000); // 2.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2400000); // -48.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc2ae0000); // -87.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0xc2b40000); // -90.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc2820000); // -65.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0xc3090000); // -137.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0x41880000); // 17.0f
+    f[11] = call.reg(at);
+    call.leave(at, 0x40400000); // 3.0f
+    f[2] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f98bc); // 0.00872665f
+    call.leave(at, 0xc1500000); // -13.0f
+    f[18] = call.reg(at);
+    call.leave(at, 0xc1f00000); // -30.0f
+    f[19] = call.reg(at);
+    call.leave(at, 0x41000000); // 8.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[23] = call.reg(at);
+    call.leave(at, 0x42340000); // 45.0f
+    f[21] = call.reg(at);
+    call.leave(at, 0xc2dc0000); // -110.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0x41b00000); // 22.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[14] = call.reg(at);
+    f[15] = call.read<uint32_t>(0x4f98c0); // 0.0349066f
+    call.leave(at, 0xc2200000); // -40.0f
+    f[16] = call.reg(at);
+    f[17] = call.read<uint32_t>(0x4f98c4); // 6.3f
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d8, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[1]);
+    f[20] = call.read<uint32_t>(0x4f98c8); // 0.0261799f
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[21]);
+    call.leave(at, 0xc2a80000); // -84.0f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4f98cc); // 8.3f
+    call.leave(at, 0xc2c40000); // -98.0f
+    f[2] = call.reg(at);
+    f[3] = call.read<uint32_t>(0x4f98d0); // -0.0174533f
+    call.leave(at, 0xc31b0000); // -155.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2700000); // -60.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc28c0000); // -70.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0x41100000); // 9.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc2c00000); // -96.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0x41500000); // 13.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0xc2d20000); // -105.0f
+    f[11] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[5]);
+    goto L1a7eb8;
+L1a5588:
+    f[0] = call.read<uint32_t>(0x4f98d4); // 0.04775f
+    call.leave(at, 0x40000000); // 2.0f
+    f[30] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[0]);
+    call.leave(at, 0x40200000); // 2.5f
+    f[0] = call.reg(at);
+    f[23] = call.read<uint32_t>(0x4f98d8); // 0.0005f
+    f[24] = call.read<uint32_t>(0x4f98dc); // 0.02f
+    f[1] = call.read<uint32_t>(0x4f98e0); // 0.14f
+    call.leave(at, 0x43390000); // 185.0f
+    f[2] = call.reg(at);
+    f[3] = call.read<uint32_t>(0x4f98e4); // 0.05755f
+    call.leave(at, 0x41000000); // 8.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0x40a00000); // 5.0f
+    f[5] = call.reg(at);
+    f[6] = call.read<uint32_t>(0x4f98e8); // 0.0837758f
+    f[7] = call.read<uint32_t>(0x4f98ec); // 0.42f
+    call.leave(at, 0x3f900000); // 1.125f
+    f[8] = call.reg(at);
+    f[9] = call.read<uint32_t>(0x4f98f0); // 0.000892f
+    f[10] = call.read<uint32_t>(0x4f98f4); // 0.113097f
+    f[11] = call.read<uint32_t>(0x4f98f8); // 0.10472f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[12] = call.reg(at);
+    f[13] = call.read<uint32_t>(0x4f98fc); // 0.03f
+    f[14] = call.read<uint32_t>(0x4f9900); // 0.025f
+    f[15] = call.read<uint32_t>(0x4f9904); // 0.12f
+    f[16] = call.read<uint32_t>(0x4f9908); // -2.923f
+    call.leave(at, 0x40300000); // 2.75f
+    f[17] = call.reg(at);
+    f[18] = call.read<uint32_t>(0x4f990c); // 6.17f
+    f[19] = call.read<uint32_t>(0x4f9910); // -4.742f
+    f[20] = call.read<uint32_t>(0x4f9914); // 2.01f
+    f[21] = call.read<uint32_t>(0x4f9918); // 1.214f
+    f[22] = call.read<uint32_t>(0x4f991c); // 9.29f
+    f[25] = call.read<uint32_t>(0x4f9920); // -9.33f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[0]);
+    f[0] = call.read<uint32_t>(0x4f9924); // 7.3f
+    call.leave(at, 0xc1c00000); // -24.0f
+    f[1] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[0]);
+    call.leave(at, 0xc1c80000); // -25.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0x40900000); // 4.5f
+    f[3] = call.reg(at);
+    f[4] = call.read<uint32_t>(0x4f9928); // 0.00872665f
+    call.leave(at, 0x40c00000); // 6.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc2500000); // -52.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0x40400000); // 3.0f
+    f[0] = call.reg(at);
+    f[9] = call.read<uint32_t>(0x4f992c); // 0.0698132f
+    f[8] = call.read<uint32_t>(0x4f9930); // 0.0174533f
+    f[19] = call.read<uint32_t>(0x4f9934); // 0.0349066f
+    call.leave(at, 0xc1500000); // -13.0f
+    f[20] = call.reg(at);
+    call.leave(at, 0xc20c0000); // -35.0f
+    f[27] = call.reg(at);
+    call.leave(at, 0x40e00000); // 7.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[28] = call.reg(at);
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[25] = call.reg(at);
+    call.leave(at, 0x42340000); // 45.0f
+    f[26] = call.reg(at);
+    call.leave(at, 0xc2480000); // -50.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0x40f00000); // 7.5f
+    f[11] = call.reg(at);
+    call.leave(at, 0xc29d0000); // -78.5f
+    f[12] = call.reg(at);
+    call.leave(at, 0x41080000); // 8.5f
+    f[13] = call.reg(at);
+    call.leave(at, 0xc2c90000); // -100.5f
+    f[14] = call.reg(at);
+    call.leave(at, 0x41840000); // 16.5f
+    f[15] = call.reg(at);
+    call.leave(at, 0xc2140000); // -37.0f
+    f[16] = call.reg(at);
+    call.leave(at, 0x40800000); // 4.0f
+    f[17] = call.reg(at);
+    f[18] = call.read<uint32_t>(0x4f9938); // 0.0436332f
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[7]);
+    call.leave(at, 0xc2680000); // -58.0f
+    f[21] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[19]);
+    call.leave(at, 0xc2a20000); // -81.0f
+    f[0] = call.reg(at);
+    call.leave(at, 0x41180000); // 9.5f
+    f[1] = call.reg(at);
+    call.leave(at, 0x40d00000); // 6.5f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc2340000); // -45.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x41380000); // 11.5f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2700000); // -60.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41680000); // 14.5f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc28c0000); // -70.0f
+    f[7] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[9]);
+    goto L1a7eb8;
+L1a5888:
+    call.leave(at, 0x42f00000); // 120.0f
+    f[1] = call.reg(at);
+    f[0] = call.read<uint32_t>(0x4f993c); // 5.3f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[1]);
+    f[2] = call.read<uint32_t>(0x4f9940); // 0.03635f
+    f[3] = call.read<uint32_t>(0x4f9944); // 1.7f
+    f[4] = call.read<uint32_t>(0x4f9948); // 0.14f
+    call.leave(at, 0x432a0000); // 170.0f
+    f[5] = call.reg(at);
+    f[6] = call.read<uint32_t>(0x4f994c); // 0.04f
+    f[7] = call.read<uint32_t>(0x4f9950); // 0.261799f
+    f[8] = call.read<uint32_t>(0x4f9954); // 0.7f
+    f[9] = call.read<uint32_t>(0x4f9958); // 0.775f
+    f[10] = call.read<uint32_t>(0x4f995c); // 0.000793f
+    f[12] = call.read<uint32_t>(0x4f9960); // 0.139626f
+    call.leave(at, 0x40200000); // 2.5f
+    f[1] = call.reg(at);
+    call.leave(at, 0x41700000); // 15.0f
+    f[28] = call.reg(at);
+    f[26] = call.read<uint32_t>(0x4f9964); // 0.02f
+    f[11] = call.read<uint32_t>(0x4f9968); // 0.113097f
+    f[13] = call.read<uint32_t>(0x4f996c); // 0.65f
+    f[14] = call.read<uint32_t>(0x4f9970); // 0.0004f
+    f[15] = call.read<uint32_t>(0x4f9974); // 0.0005f
+    f[16] = call.read<uint32_t>(0x4f9978); // 0.03f
+    f[17] = call.read<uint32_t>(0x4f997c); // 0.025f
+    f[18] = call.read<uint32_t>(0x4f9980); // 0.3f
+    f[19] = call.read<uint32_t>(0x4f9984); // -5.86f
+    f[20] = call.read<uint32_t>(0x4f9988); // 4.1f
+    f[21] = call.read<uint32_t>(0x4f998c); // 7.754f
+    f[22] = call.read<uint32_t>(0x4f9990); // -7.353f
+    f[23] = call.read<uint32_t>(0x4f9994); // 2.85f
+    f[24] = call.read<uint32_t>(0x4f9998); // 2.68f
+    f[25] = call.read<uint32_t>(0x4f999c); // 13.28f
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[0]);
+    f[27] = call.read<uint32_t>(0x4f99a0); // -13.62f
+    call.leave(at, 0x41080000); // 8.5f
+    f[1] = call.reg(at);
+    f[2] = call.read<uint32_t>(0x4f99a4); // 0.0698132f
+    f[3] = call.read<uint32_t>(0x4f99a8); // 0.0261799f
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[24]);
+    f[4] = call.read<uint32_t>(0x4f99ac); // 10.87f
+    f[0] = call.read<uint32_t>(0x4f99b0); // 3.8f
+    f[5] = call.read<uint32_t>(0x4f99b4); // 3.1f
+    call.leave(at, 0x40000000); // 2.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc1f00000); // -30.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0xc2440000); // -49.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc27c0000); // -63.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0xc2c80000); // -100.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0x41400000); // 12.0f
+    f[12] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[27]);
+    call.leave(at, 0xc1500000); // -13.0f
+    f[21] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[24] = call.reg(at);
+    call.leave(at, 0xc2fa0000); // -125.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0x42340000); // 45.0f
+    f[23] = call.reg(at);
+    call.leave(at, 0xc2f00000); // -120.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0xc2aa0000); // -85.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0x41300000); // 11.0f
+    f[15] = call.reg(at);
+    call.leave(at, 0x41500000); // 13.0f
+    f[16] = call.reg(at);
+    call.leave(at, 0x41980000); // 19.0f
+    f[17] = call.reg(at);
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[18] = call.reg(at);
+    f[19] = call.read<uint32_t>(0x4f99b8); // 0.0349066f
+    call.leave(at, 0xc2840000); // -66.0f
+    f[20] = call.reg(at);
+    f[11] = call.read<uint32_t>(0x4f99bc); // -0.0349066f
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d8, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[3]);
+    f[0] = call.read<uint32_t>(0x4f99c0); // 0.0174533f
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[23]);
+    call.leave(at, 0xc2be0000); // -95.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0x41100000); // 9.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc2e20000); // -113.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x41380000); // 11.5f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc3200000); // -160.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc20c0000); // -35.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0x40d00000); // 6.5f
+    f[7] = call.reg(at);
+    call.leave(at, 0xc2800000); // -64.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0x41800000); // 16.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0xc2a60000); // -83.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[12] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[0]);
+    goto L1a7eb8;
+L1a5b7c:
+    call.leave(at, 0x42dc0000); // 110.0f
+    f[0] = call.reg(at);
+    f[2] = call.read<uint32_t>(0x4f99c4); // 0.02f
+    f[3] = call.read<uint32_t>(0x4f99c8); // 2.7f
+    call.leave(at, 0x40c00000); // 6.0f
+    f[26] = call.reg(at);
+    call.leave(at, 0x40000000); // 2.0f
+    f[27] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4f99cc); // 0.05725f
+    f[4] = call.read<uint32_t>(0x4f99d0); // 0.14f
+    call.leave(at, 0x432f0000); // 175.0f
+    f[5] = call.reg(at);
+    f[6] = call.read<uint32_t>(0x4f99d4); // 0.06925f
+    f[7] = call.read<uint32_t>(0x4f99d8); // 4.35f
+    f[8] = call.read<uint32_t>(0x4f99dc); // 0.303687f
+    f[9] = call.read<uint32_t>(0x4f99e0); // 0.525f
+    call.leave(at, 0x3f600000); // 0.875f
+    f[10] = call.reg(at);
+    f[11] = call.read<uint32_t>(0x4f99e4); // 0.000694f
+    f[12] = call.read<uint32_t>(0x4f99e8); // 0.132645f
+    f[13] = call.read<uint32_t>(0x4f99ec); // 0.191986f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[14] = call.reg(at);
+    f[15] = call.read<uint32_t>(0x4f99f0); // 0.0005f
+    f[16] = call.read<uint32_t>(0x4f99f4); // 0.025f
+    f[17] = call.read<uint32_t>(0x4f99f8); // 0.13f
+    f[18] = call.read<uint32_t>(0x4f99fc); // -2.89f
+    f[19] = call.read<uint32_t>(0x4f9a00); // 3.398f
+    f[20] = call.read<uint32_t>(0x4f9a04); // 5.216f
+    f[21] = call.read<uint32_t>(0x4f9a08); // -5.908f
+    f[22] = call.read<uint32_t>(0x4f9a0c); // 0.925f
+    f[23] = call.read<uint32_t>(0x4f9a10); // 1.41f
+    f[24] = call.read<uint32_t>(0x4f9a14); // 8.84f
+    f[25] = call.read<uint32_t>(0x4f9a18); // -10.297f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    f[28] = call.read<uint32_t>(0x4f9a1c); // 8.98f
+    f[0] = call.read<uint32_t>(0x4f9a20); // 0.0698132f
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[28]);
+    f[6] = call.read<uint32_t>(0x4f9a24); // 0.00872665f
+    f[1] = call.read<uint32_t>(0x4f9a28); // 0.0174533f
+    call.leave(at, 0xc1500000); // -13.0f
+    f[21] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[24] = call.reg(at);
+    call.leave(at, 0x42340000); // 45.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0xc2700000); // -60.0f
+    f[23] = call.reg(at);
+    call.leave(at, 0xc1c00000); // -24.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc1f00000); // -30.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x40800000); // 4.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc21c0000); // -39.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc2640000); // -57.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0x40e00000); // 7.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc28c0000); // -70.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0xc24c0000); // -51.0f
+    f[10] = call.reg(at);
+    f[11] = call.read<uint32_t>(0x4f9a2c); // 5.3f
+    call.leave(at, 0xc2aa0000); // -85.0f
+    f[12] = call.reg(at);
+    f[13] = call.read<uint32_t>(0x4f9a30); // 7.4f
+    call.leave(at, 0xc2ca0000); // -101.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0x41a00000); // 20.0f
+    f[15] = call.reg(at);
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[16] = call.reg(at);
+    f[17] = call.read<uint32_t>(0x4f9a34); // 0.0349066f
+    call.leave(at, 0xc2220000); // -40.5f
+    f[18] = call.reg(at);
+    call.leave(at, 0x40600000); // 3.5f
+    f[19] = call.reg(at);
+    call.leave(at, 0x40400000); // 3.0f
+    f[25] = call.reg(at);
+    call.leave(at, 0x40a00000); // 5.0f
+    f[20] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[1]);
+    call.leave(at, 0xc29e0000); // -79.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[0]);
+    call.leave(at, 0xc3160000); // -150.0f
+    f[1] = call.reg(at);
+    f[2] = call.read<uint32_t>(0x4f9a38); // -26.2f
+    call.leave(at, 0xc2280000); // -42.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc2500000); // -52.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0x41000000); // 8.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41200000); // 10.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[6]);
+    goto L1a7eb8;
+L1a5e54:
+    call.leave(v0, 0x1b0000);
+    call.leave(a0, 0x14);
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v0, 0x1a0000);
+    if (call.reg64(v1) != call.reg64(a0))
+        goto L1a5e9c;
+    call.leave(v1, 1);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v0, 4);
+    if (call.reg64(a0) == call.reg64(v1))
+        goto L1a5e8c;
+    if (call.reg64(a0) != call.reg64(v0))
+        goto L1a5e9c;
+L1a5e8c:
+    call.leave(at, 0x43070000); // 135.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    goto L1a5eac;
+L1a5e9c:
+    call.leave(at, 0x42be0000); // 95.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+L1a5eac:
+    f[1] = call.read<uint32_t>(0x4f9a3c); // 0.05155f
+    f[17] = call.read<uint32_t>(0x4f9a40); // 0.0349066f
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[1]);
+    f[0] = call.read<uint32_t>(0x4f9a44); // 3.6f
+    call.leave(at, 0x425c0000); // 55.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0x41000000); // 8.0f
+    f[31] = call.reg(at);
+    call.leave(at, 0x40a00000); // 5.0f
+    f[24] = call.reg(at);
+    f[25] = call.read<uint32_t>(0x4f9a48); // 0.0005f
+    f[26] = call.read<uint32_t>(0x4f9a4c); // 0.02f
+    f[2] = call.read<uint32_t>(0x4f9a50); // 2.15f
+    f[3] = call.read<uint32_t>(0x4f9a54); // 0.14f
+    call.leave(at, 0x43430000); // 195.0f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f9a58); // 0.04195f
+    f[6] = call.read<uint32_t>(0x4f9a5c); // 2.00713f
+    f[7] = call.read<uint32_t>(0x4f9a60); // 0.240855f
+    f[8] = call.read<uint32_t>(0x4f9a64); // 0.84f
+    f[9] = call.read<uint32_t>(0x4f9a68); // 0.35f
+    f[10] = call.read<uint32_t>(0x4f9a6c); // 0.000694f
+    f[11] = call.read<uint32_t>(0x4f9a70); // 0.176627f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[12] = call.reg(at);
+    f[13] = call.read<uint32_t>(0x4f9a74); // 0.03f
+    f[14] = call.read<uint32_t>(0x4f9a78); // 0.025f
+    f[15] = call.read<uint32_t>(0x4f9a7c); // 0.05f
+    f[16] = call.read<uint32_t>(0x4f9a80); // -2.639f
+    f[18] = call.read<uint32_t>(0x4f9a84); // 2.3f
+    call.leave(at, 0x40600000); // 3.5f
+    f[19] = call.reg(at);
+    call.leave(at, 0xc0400000); // -3.0f
+    f[20] = call.reg(at);
+    f[21] = call.read<uint32_t>(0x4f9a88); // 0.8f
+    f[22] = call.read<uint32_t>(0x4f9a8c); // 1.4f
+    f[23] = call.read<uint32_t>(0x4f9a90); // -4.8f
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[26]);
+    f[30] = call.read<uint32_t>(0x4f9a94); // 6.7f
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[0]);
+    call.leave(at, 0xc1a00000); // -20.0f
+    f[2] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[2]);
+    f[2] = call.read<uint32_t>(call.reg(s1) + 0x1fc8);
+    call.leave(at, 0x40200000); // 2.5f
+    f[20] = call.reg(at);
+    call.leave(at, 0xc1200000); // -10.0f
+    f[21] = call.reg(at);
+    f[22] = call.read<uint32_t>(0x4f9a98); // 0.10472f
+    call.leave(at, 0x41200000); // 10.0f
+    f[28] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4f9a9c); // 2.7f
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+    call.leave(at, 0xc1a80000); // -21.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x40800000); // 4.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2140000); // -37.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc2640000); // -57.0f
+    f[6] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f9aa0); // 0.15708f
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc2040000); // -33.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0x40900000); // 4.5f
+    f[10] = call.reg(at);
+    f[11] = call.read<uint32_t>(0x4f9aa4); // 0.0698132f
+    call.leave(at, 0xc2890000); // -68.5f
+    f[12] = call.reg(at);
+    call.leave(at, 0x40d00000); // 6.5f
+    f[13] = call.reg(at);
+    call.leave(at, 0xc2a90000); // -84.5f
+    f[14] = call.reg(at);
+    call.leave(at, 0x41680000); // 14.5f
+    f[15] = call.reg(at);
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[16] = call.reg(at);
+    call.leave(at, 0xc2000000); // -32.0f
+    f[18] = call.reg(at);
+    f[19] = call.read<uint32_t>(0x4f9aa8); // 0.0994838f
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[2]);
+    call.leave(at, 0x42340000); // 45.0f
+    f[27] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d8, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[17]);
+    call.leave(at, 0xc2400000); // -48.0f
+    f[23] = call.reg(at);
+    f[0] = call.read<uint32_t>(0x4f9aac); // 0.0174533f
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[27]);
+    call.leave(at, 0x40400000); // 3.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc2840000); // -66.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0x40e00000); // 7.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc3110000); // -145.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc1c00000); // -24.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x40c00000); // 6.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc2080000); // -34.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0xc2340000); // -45.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0x41400000); // 12.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0xc2700000); // -60.0f
+    f[10] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[0]);
+    goto L1a7eb8;
+L1a61ac:
+    call.leave(at, 0x42dc0000); // 110.0f
+    f[0] = call.reg(at);
+    call.leave(v0, 1);
+    f[1] = call.read<uint32_t>(0x4f9ab0); // 0.04775f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    call.leave(at, 0x40c00000); // 6.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0x40000000); // 2.0f
+    f[23] = call.reg(at);
+    f[25] = call.read<uint32_t>(0x4f9ab4); // 0.02f
+    f[24] = call.read<uint32_t>(0x4f9ab8); // 0.0005f
+    call.leave(at, 0x40a00000); // 5.0f
+    f[27] = call.reg(at);
+    f[2] = call.read<uint32_t>(0x4f9abc); // 0.14f
+    call.leave(at, 0x432f0000); // 175.0f
+    f[3] = call.reg(at);
+    f[4] = call.read<uint32_t>(0x4f9ac0); // 0.06925f
+    call.leave(at, 0x40900000); // 4.5f
+    f[5] = call.reg(at);
+    f[6] = call.read<uint32_t>(0x4f9ac4); // 0.0240855f
+    f[7] = call.read<uint32_t>(0x4f9ac8); // 2.1f
+    call.leave(at, 0x3fa00000); // 1.25f
+    f[8] = call.reg(at);
+    f[9] = call.read<uint32_t>(0x4f9acc); // 0.000199f
+    f[11] = call.read<uint32_t>(0x4f9ad0); // 0.117984f
+    f[12] = call.read<uint32_t>(0x4f9ad4); // 0.0523599f
+    f[13] = call.read<uint32_t>(0x4f9ad8); // 0.95f
+    f[14] = call.read<uint32_t>(0x4f9adc); // 0.03f
+    f[15] = call.read<uint32_t>(0x4f9ae0); // 0.025f
+    f[16] = call.read<uint32_t>(0x4f9ae4); // 0.2f
+    f[17] = call.read<uint32_t>(0x4f9ae8); // -5.955f
+    f[18] = call.read<uint32_t>(0x4f9aec); // 5.478f
+    call.leave(at, 0xc0a00000); // -5.0f
+    f[19] = call.reg(at);
+    f[20] = call.read<uint32_t>(0x4f9af0); // 3.05f
+    f[21] = call.read<uint32_t>(0x4f9af4); // 8.964f
+    f[22] = call.read<uint32_t>(0x4f9af8); // 6.2f
+    call.leave(at, 0x41200000); // 10.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[1]);
+    f[26] = call.read<uint32_t>(0x4f9afc); // -6.2f
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[25]);
+    f[1] = call.read<uint32_t>(0x4f9b00); // 3.2f
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[1]);
+    f[0] = call.read<uint32_t>(0x4f9b04); // 14.13f
+    f[2] = call.read<uint32_t>(0x4f9b08); // 3.8f
+    call.leave(at, 0xc1c00000); // -24.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc20a0000); // -34.5f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f9b0c); // 0.0436332f
+    call.leave(at, 0xc23a0000); // -46.5f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc28f0000); // -71.5f
+    f[7] = call.reg(at);
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc2700000); // -60.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0xc3080000); // -136.0f
+    f[11] = call.reg(at);
+    call.leave(at, 0x41400000); // 12.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0x41200000); // 10.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc1500000); // -13.0f
+    f[18] = call.reg(at);
+    f[19] = call.read<uint32_t>(0x4f9b10); // 0.1309f
+    call.leave(at, 0x425c0000); // 55.0f
+    f[22] = call.reg(at);
+    f[20] = call.read<uint32_t>(0x4f9b14); // -0.0349066f
+    call.leave(at, 0x42340000); // 45.0f
+    f[21] = call.reg(at);
+    call.leave(at, 0x40400000); // 3.0f
+    f[25] = call.reg(at);
+    call.leave(at, 0xc2f40000); // -122.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0x41500000); // 13.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[15] = call.reg(at);
+    f[16] = call.read<uint32_t>(0x4f9b18); // 0.0349066f
+    call.leave(at, 0xc2300000); // -44.0f
+    f[17] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d8, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[12]);
+    f[2] = call.read<uint32_t>(0x4f9b1c); // 0.0174533f
+    f[11] = call.read<uint32_t>(0x4f9b20); // -0.00872665f
+    call.leave(at, 0x41080000); // 8.5f
+    f[12] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x468, call.reg(v0));
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[21]);
+    f[0] = call.read<uint32_t>(0x4f9b24); // -0.0261799f
+    call.leave(at, 0xc2a20000); // -81.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc2b60000); // -91.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc3250000); // -165.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2180000); // -38.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc2440000); // -49.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0x41480000); // 12.5f
+    f[7] = call.reg(at);
+    call.leave(at, 0xc2880000); // -68.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc2960000); // -75.0f
+    f[9] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[2]);
+    goto L1a7eb8;
+L1a64ac:
+    call.leave(at, 0x40c00000); // 6.0f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4f9b28); // 0.0335f
+    f[2] = call.read<uint32_t>(0x4f9b2c); // 0.14f
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[1]);
+    f[16] = call.read<uint32_t>(0x4f9b30); // 4.2f
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[2]);
+    f[21] = call.read<uint32_t>(0x4f9b34); // 0.0005f
+    f[22] = call.read<uint32_t>(0x4f9b38); // 0.02f
+    call.leave(at, 0x43070000); // 135.0f
+    f[0] = call.reg(at);
+    call.leave(at, 0x432a0000); // 170.0f
+    f[3] = call.reg(at);
+    f[4] = call.read<uint32_t>(0x4f9b3c); // 0.04f
+    call.leave(at, 0x41600000); // 14.0f
+    f[5] = call.reg(at);
+    f[6] = call.read<uint32_t>(0x4f9b40); // 0.10472f
+    f[7] = call.read<uint32_t>(0x4f9b44); // 0.385f
+    call.leave(at, 0x3e800000); // 0.25f
+    f[8] = call.reg(at);
+    f[9] = call.read<uint32_t>(0x4f9b48); // 0.000595f
+    f[10] = call.read<uint32_t>(0x4f9b4c); // 0.161967f
+    f[11] = call.read<uint32_t>(0x4f9b50); // 0.03f
+    f[12] = call.read<uint32_t>(0x4f9b54); // 0.025f
+    f[13] = call.read<uint32_t>(0x4f9b58); // 0.7f
+    f[14] = call.read<uint32_t>(0x4f9b5c); // -5.12f
+    f[15] = call.read<uint32_t>(0x4f9b60); // 3.9f
+    call.leave(at, 0xc0c00000); // -6.0f
+    f[17] = call.reg(at);
+    f[18] = call.read<uint32_t>(0x4f9b64); // 3.6f
+    f[19] = call.read<uint32_t>(0x4f9b68); // 3.8f
+    f[20] = call.read<uint32_t>(0x4f9b6c); // 9.8f
+    call.leave(at, 0x40400000); // 3.0f
+    f[1] = call.reg(at);
+    f[2] = call.read<uint32_t>(call.reg(s1) + 0x1fd4);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[2]);
+    f[28] = call.read<uint32_t>(0x4f9b70); // -9.8f
+    f[0] = call.read<uint32_t>(0x4f9b74); // 13.4f
+    call.leave(at, 0x40800000); // 4.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0x40600000); // 3.5f
+    f[2] = call.reg(at);
+    call.leave(at, 0x40000000); // 2.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc1d80000); // -27.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0x40900000); // 4.5f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc2400000); // -48.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc2480000); // -50.0f
+    f[9] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[28]);
+    f[7] = call.read<uint32_t>(0x4f9b78); // 0.0349066f
+    call.leave(at, 0xc1500000); // -13.0f
+    f[17] = call.reg(at);
+    call.leave(at, 0xc20c0000); // -35.0f
+    f[26] = call.reg(at);
+    f[25] = call.read<uint32_t>(0x4f9b7c); // 0.0174533f
+    call.leave(at, 0x40d00000); // 6.5f
+    f[18] = call.reg(at);
+    f[19] = call.read<uint32_t>(0x4f9b80); // 0.10472f
+    call.leave(at, 0xc28e0000); // -71.0f
+    f[23] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[27] = call.reg(at);
+    call.leave(at, 0x42340000); // 45.0f
+    f[24] = call.reg(at);
+    call.leave(at, 0xc2e20000); // -113.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0x41100000); // 9.0f
+    f[11] = call.reg(at);
+    call.leave(at, 0xc2fc0000); // -126.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0x41a00000); // 20.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0xc22c0000); // -43.0f
+    f[15] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d8, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[9]);
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[20] = call.reg(at);
+    f[0] = call.read<uint32_t>(0x4f9b84); // 0.0698132f
+    call.leave(at, 0x41000000); // 8.0f
+    f[9] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x468, call.reg(v0));
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[7]);
+    call.leave(at, 0xc2a80000); // -84.0f
+    f[1] = call.reg(at);
+    f[2] = call.read<uint32_t>(0x4f9b88); // 6.2f
+    call.leave(at, 0xc3200000); // -160.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc24c0000); // -51.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2780000); // -62.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41300000); // 11.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc28c0000); // -70.0f
+    f[8] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[0]);
+    goto L1a7eb8;
+L1a6794:
+    f[21] = call.read<uint32_t>(0x4f9b8c); // -5.297f
+    call.leave(at, 0x41000000); // 8.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[21]);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[21] = call.reg(at);
+    f[28] = call.read<uint32_t>(0x4f9b90); // 0.02f
+    call.leave(at, 0x43070000); // 135.0f
+    f[1] = call.reg(at);
+    f[2] = call.read<uint32_t>(0x4f9b94); // 0.0335f
+    f[3] = call.read<uint32_t>(0x4f9b98); // 2.35f
+    f[4] = call.read<uint32_t>(0x4f9b9c); // 0.14f
+    call.leave(at, 0x432a0000); // 170.0f
+    f[5] = call.reg(at);
+    f[6] = call.read<uint32_t>(0x4f9ba0); // 0.04975f
+    call.leave(at, 0x41700000); // 15.0f
+    f[7] = call.reg(at);
+    f[8] = call.read<uint32_t>(0x4f9ba4); // 4.95f
+    f[9] = call.read<uint32_t>(0x4f9ba8); // 0.188496f
+    f[10] = call.read<uint32_t>(0x4f9bac); // 0.63f
+    f[11] = call.read<uint32_t>(0x4f9bb0); // 0.725f
+    f[12] = call.read<uint32_t>(0x4f9bb4); // 0.000892f
+    f[13] = call.read<uint32_t>(0x4f9bb8); // 0.181514f
+    f[14] = call.read<uint32_t>(0x4f9bbc); // 0.10472f
+    f[15] = call.read<uint32_t>(0x4f9bc0); // 0.55f
+    f[16] = call.read<uint32_t>(0x4f9bc4); // 0.0002f
+    f[17] = call.read<uint32_t>(0x4f9bc8); // 0.0005f
+    f[18] = call.read<uint32_t>(0x4f9bcc); // 0.03f
+    f[19] = call.read<uint32_t>(0x4f9bd0); // 0.025f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[20] = call.reg(at);
+    f[22] = call.read<uint32_t>(0x4f9bd4); // 5.943f
+    f[23] = call.read<uint32_t>(0x4f9bd8); // 10.972f
+    f[24] = call.read<uint32_t>(0x4f9bdc); // -16.174f
+    f[25] = call.read<uint32_t>(0x4f9be0); // 3.34f
+    f[26] = call.read<uint32_t>(0x4f9be4); // 2.9f
+    f[27] = call.read<uint32_t>(0x4f9be8); // 16.9f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[28]);
+    f[30] = call.read<uint32_t>(0x4f9bec); // -20.665f
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[0]);
+    f[25] = call.read<uint32_t>(0x4f9bf0); // 0.0698132f
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[25]);
+    call.leave(at, 0xc1700000); // -15.0f
+    f[23] = call.reg(at);
+    call.leave(at, 0x40b00000); // 5.5f
+    f[24] = call.reg(at);
+    f[26] = call.read<uint32_t>(0x4f9bf4); // 0.0261799f
+    f[1] = call.read<uint32_t>(0x4f9bf8); // 16.2f
+    f[2] = call.read<uint32_t>(0x4f9bfc); // 3.8f
+    f[3] = call.read<uint32_t>(0x4f9c00); // 3.1f
+    call.leave(at, 0x40000000); // 2.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2100000); // -36.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc2480000); // -50.0f
+    f[6] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f9c04); // -0.0174533f
+    call.leave(at, 0xc2980000); // -76.0f
+    f[8] = call.reg(at);
+    f[9] = call.read<uint32_t>(0x4f9c08); // 10.7f
+    call.leave(at, 0xc2ea0000); // -117.0f
+    f[10] = call.reg(at);
+    f[25] = call.read<uint32_t>(call.reg(s1) + 0x1fc8);
+    f[11] = call.read<uint32_t>(0x4f9c0c); // 14.7f
+    call.leave(at, 0xc2f00000); // -120.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0xc2340000); // -45.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0x40e00000); // 7.0f
+    f[14] = call.reg(at);
+    f[15] = call.read<uint32_t>(0x4f9c10); // 0.0959931f
+    call.leave(at, 0xc3200000); // -160.0f
+    f[16] = call.reg(at);
+    call.leave(at, 0x41600000); // 14.0f
+    f[17] = call.reg(at);
+    call.leave(at, 0x41b00000); // 22.0f
+    f[18] = call.reg(at);
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[19] = call.reg(at);
+    call.leave(at, 0x42340000); // 45.0f
+    f[20] = call.reg(at);
+    f[21] = call.read<uint32_t>(0x4f9c14); // 0.0349066f
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[22] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d8, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[10]);
+    call.leave(at, 0xc31b0000); // -155.0f
+    f[27] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[26]);
+    f[0] = call.read<uint32_t>(0x4f9c18); // 0.0174533f
+    call.leave(at, 0xc2f20000); // -121.0f
+    f[1] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[1]);
+    call.leave(at, 0x41200000); // 10.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0x41400000); // 12.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc33e0000); // -190.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x42480000); // 50.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2360000); // -45.5f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41100000); // 9.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc27e0000); // -63.5f
+    f[7] = call.reg(at);
+    call.leave(at, 0xc2b90000); // -92.5f
+    f[8] = call.reg(at);
+    call.leave(at, 0x41880000); // 17.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0xc2c80000); // -100.0f
+    f[10] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[0]);
+    goto L1a7eb8;
+L1a6a9c:
+    f[2] = call.read<uint32_t>(0x4f9c1c); // 0.02875f
+    f[21] = call.read<uint32_t>(0x4f9c20); // 18.1f
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[2]);
+    f[0] = call.read<uint32_t>(0x4f9c24); // 11.2f
+    f[22] = call.read<uint32_t>(0x4f9c28); // 0.0005f
+    f[23] = call.read<uint32_t>(0x4f9c2c); // 0.02f
+    call.leave(at, 0x40000000); // 2.0f
+    f[26] = call.reg(at);
+    call.leave(at, 0x43070000); // 135.0f
+    f[1] = call.reg(at);
+    f[3] = call.read<uint32_t>(0x4f9c30); // 0.14f
+    call.leave(at, 0x432a0000); // 170.0f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f9c34); // 0.04f
+    f[6] = call.read<uint32_t>(0x4f9c38); // 0.0733038f
+    f[7] = call.read<uint32_t>(0x4f9c3c); // 1.61f
+    f[8] = call.read<uint32_t>(0x4f9c40); // 1.15f
+    f[9] = call.read<uint32_t>(0x4f9c44); // 0.000496f
+    f[10] = call.read<uint32_t>(0x4f9c48); // 0.147306f
+    f[11] = call.read<uint32_t>(0x4f9c4c); // 0.0698132f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[12] = call.reg(at);
+    f[13] = call.read<uint32_t>(0x4f9c50); // 0.03f
+    f[14] = call.read<uint32_t>(0x4f9c54); // 0.025f
+    call.leave(at, 0xc0900000); // -4.5f
+    f[15] = call.reg(at);
+    call.leave(at, 0x40b00000); // 5.5f
+    f[16] = call.reg(at);
+    f[17] = call.read<uint32_t>(0x4f9c58); // 6.4f
+    f[18] = call.read<uint32_t>(0x4f9c5c); // -13.4f
+    f[19] = call.read<uint32_t>(0x4f9c60); // 3.68f
+    f[20] = call.read<uint32_t>(0x4f9c64); // 3.89f
+    call.leave(at, 0x41200000); // 10.0f
+    f[2] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[21]);
+    f[27] = call.read<uint32_t>(0x4f9c68); // -17.2f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[0]);
+    call.leave(at, 0xc3200000); // -160.0f
+    f[21] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[27]);
+    f[1] = call.read<uint32_t>(0x4f9c6c); // 0.0261799f
+    call.leave(at, 0x41700000); // 15.0f
+    f[2] = call.reg(at);
+    f[0] = call.read<uint32_t>(0x4f9c70); // 4.2f
+    f[3] = call.read<uint32_t>(0x4f9c74); // 3.1f
+    call.leave(at, 0xc2200000); // -40.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2280000); // -42.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x40e00000); // 7.0f
+    f[6] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f9c78); // 0.00872665f
+    call.leave(at, 0xc28c0000); // -70.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0x41300000); // 11.0f
+    f[9] = call.reg(at);
+    f[10] = call.read<uint32_t>(0x4f9c7c); // 0.0436332f
+    call.leave(at, 0xc2fa0000); // -125.0f
+    f[11] = call.reg(at);
+    call.leave(at, 0x41800000); // 16.0f
+    f[12] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[21]);
+    call.leave(at, 0xc1500000); // -13.0f
+    f[24] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[28] = call.reg(at);
+    f[25] = call.read<uint32_t>(0x4f9c80); // 0.0349066f
+    call.leave(at, 0x41200000); // 10.0f
+    f[21] = call.reg(at);
+    f[13] = call.read<uint32_t>(0x4f9c84); // 0.10472f
+    call.leave(at, 0xc3020000); // -130.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0xc2840000); // -66.0f
+    f[15] = call.reg(at);
+    call.leave(at, 0x41180000); // 9.5f
+    f[16] = call.reg(at);
+    call.leave(at, 0xc3430000); // -195.0f
+    f[17] = call.reg(at);
+    call.leave(at, 0x41a00000); // 20.0f
+    f[18] = call.reg(at);
+    call.leave(at, 0xc31b0000); // -155.0f
+    f[19] = call.reg(at);
+    call.leave(at, 0x41940000); // 18.5f
+    f[20] = call.reg(at);
+    call.leave(at, 0x42480000); // 50.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0xc2ac0000); // -86.0f
+    f[23] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d8, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[1]);
+    f[0] = call.read<uint32_t>(0x4f9c88); // 0.0174533f
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[21]);
+    call.leave(at, 0xc3070000); // -135.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc3180000); // -152.0f
+    f[2] = call.reg(at);
+    f[3] = call.read<uint32_t>(0x4f9c8c); // 12.1f
+    call.leave(at, 0xc3390000); // -185.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0x42340000); // 45.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc2080000); // -34.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0x41080000); // 8.5f
+    f[7] = call.reg(at);
+    f[8] = call.read<uint32_t>(0x4f9c90); // -49.2f
+    call.leave(at, 0x41280000); // 10.5f
+    f[9] = call.reg(at);
+    call.leave(at, 0xc2820000); // -65.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0x41580000); // 13.5f
+    f[11] = call.reg(at);
+    call.leave(at, 0xc2960000); // -75.0f
+    f[12] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[0]);
+    goto L1a7eb8;
+L1a6da8:
+    call.leave(v0, 1);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto L1a6dc4;
+    call.leave(at, 0x43160000); // 150.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    goto L1a6dd4;
+L1a6dc4:
+    call.leave(at, 0x437a0000); // 250.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+L1a6dd4:
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1a0000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    f[17] = call.read<uint32_t>(0x4f9c94); // 0.35f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[15] = call.reg(at);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    f[16] = call.read<uint32_t>(0x4f9c98); // 0.0005f
+    call.leave(a0, 4);
+    f[14] = call.read<uint32_t>(0x4f9c9c); // 0.02f
+    f[0] = call.read<uint32_t>(0x4f9ca0); // 0.024f
+    f[1] = call.read<uint32_t>(0x4f9ca4); // 2.35f
+    f[2] = call.read<uint32_t>(0x4f9ca8); // 0.14f
+    call.leave(at, 0x43480000); // 200.0f
+    f[3] = call.reg(at);
+    f[4] = call.read<uint32_t>(0x4f9cac); // 0.0712f
+    call.leave(at, 0x41200000); // 10.0f
+    f[5] = call.reg(at);
+    f[6] = call.read<uint32_t>(0x4f9cb0); // 2.00713f
+    f[7] = call.read<uint32_t>(0x4f9cb4); // 0.10472f
+    f[8] = call.read<uint32_t>(0x4f9cb8); // 0.000991f
+    f[9] = call.read<uint32_t>(0x4f9cbc); // 0.210836f
+    f[10] = call.read<uint32_t>(0x4f9cc0); // 0.0698132f
+    f[11] = call.read<uint32_t>(0x4f9cc4); // 0.03f
+    f[12] = call.read<uint32_t>(0x4f9cc8); // 0.025f
+    call.leave(at, 0x3f800000); // 1.0f
+    f[13] = call.reg(at);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x6650));
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[14]);
+    if (call.reg64(v0) != call.reg64(a0))
+        goto L1a6ef0;
+    call.leave(v0, 0x64);
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2058));
+    call.write<uint32_t>(call.reg(s1) + 0x3f8, call.reg(v0));
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
+afterHierSetSwitch1:
+    call.leave(s0, 0x4b);
+    call.write<uint32_t>(call.reg(s1) + 0x3fc, call.reg(s0));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x205c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
+afterHierSetSwitch2:
+    call.write<uint32_t>(call.reg(s1) + 0x400, call.reg(s0));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2060));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
+afterHierSetSwitch3:
+    call.write<uint32_t>(call.reg(s1) + 0x404, call.reg(s0));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2064));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
+afterHierSetSwitch4:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x580));
+    goto L1a6f40;
+L1a6ef0:
+    call.leave(v0, 0x23);
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2058));
+    call.write<uint32_t>(call.reg(s1) + 0x3f8, call.reg(v0));
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
+afterHierSetSwitch5:
+    call.leave(s0, 0x19);
+    call.leave(v0, 5);
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x205c));
+    call.write<uint32_t>(call.reg(s1) + 0x3fc, call.reg(v0));
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
+afterHierSetSwitch6:
+    call.write<uint32_t>(call.reg(s1) + 0x400, call.reg(s0));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2060));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
+afterHierSetSwitch7:
+    call.write<uint32_t>(call.reg(s1) + 0x404, call.reg(s0));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2064));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
+afterHierSetSwitch8:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x580));
+L1a6f40:
+    call.leave(v0, 1);
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::game));
+        if (c)
+            goto L1a6f64;
+    }
+    call.leave(a0, 0x1b0000);
+    call.leave(a1, 0xe);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    if (call.reg64(v1) == call.reg64(a1))
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2018));
+        goto L1a6fcc;
+    }
+L1a6f64:
+    f[0] = call.read<uint32_t>(0x4f9ccc); // 9.282f
+    f[1] = call.read<uint32_t>(0x4f9cd0); // -4.401f
+    f[2] = call.read<uint32_t>(0x4f9cd4); // 4.7f
+    f[3] = call.read<uint32_t>(0x4f9cd8); // 6.8f
+    call.leave(at, 0xc1b00000); // -22.0f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f9cdc); // 3.6f
+    f[6] = call.read<uint32_t>(0x4f9ce0); // 2.7f
+    call.leave(at, 0x41600000); // 14.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0xc1d80000); // -27.0f
+    f[8] = call.reg(at);
+    f[9] = call.read<uint32_t>(0x4f9ce4); // 15.79f
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[0]);
+    goto afterForceFieldSetState;
+L1a6fcc:
+    f[0] = call.read<uint32_t>(0x4f9ce8); // 18.564f
+    f[7] = call.read<uint32_t>(0x4f9cec); // -8.681f
+    call.leave(a1, call.reg(a0) + 0x10);
+    f[9] = call.read<uint32_t>(0x4f9cf0); // 9.66f
+    call.leave(a0, call.reg(a0) + 0x20);
+    f[8] = call.read<uint32_t>(0x4f9cf4); // 14.34f
+    f[1] = call.read<uint32_t>(0x4f9cf8); // -44.818f
+    f[2] = call.read<uint32_t>(0x4f9cfc); // 5.447f
+    f[3] = call.read<uint32_t>(0x4f9d00); // 7.2f
+    f[4] = call.read<uint32_t>(0x4f9d04); // 28.606f
+    f[5] = call.read<uint32_t>(0x4f9d08); // -54.3f
+    f[6] = call.read<uint32_t>(0x4f9d0c); // 34.4676f
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(at, 0xc1680000); // -14.5f
+    f[12] = call.reg(at);
+    call.leave(at, 0x40800000); // 4.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0x41f00000); // 30.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0x42440000); // 49.0f
+    f[15] = call.reg(at);
+    call.leave(at, 0x420c0000); // 35.0f
+    f[16] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[0]);
+    if (call.callGuest(8, kForceFieldCreate, kAfterForceFieldCreate)) return;
+afterForceFieldCreate:
+    call.leave(a0, 2);
+    if (call.callGuest(8, kForceFieldSetState, kAfterForceFieldSetState)) return;
+afterForceFieldSetState:
+    f[1] = call.read<uint32_t>(0x4f9d10); // 0.0261799f
+    f[0] = call.read<uint32_t>(0x4f9d14); // 4.2f
+    f[2] = call.read<uint32_t>(0x4f9d18); // 3.1f
+    call.leave(at, 0x41200000); // 10.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc2200000); // -40.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2600000); // -56.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41a80000); // 21.0f
+    f[6] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f9d1c); // 0.00872665f
+    call.leave(at, 0xc2b00000); // -88.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0x41700000); // 15.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0xc1a00000); // -20.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0x41b00000); // 22.0f
+    f[27] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[28] = call.reg(at);
+    call.leave(at, 0xc3480000); // -200.0f
+    f[25] = call.reg(at);
+    call.leave(at, 0x42480000); // 50.0f
+    f[26] = call.reg(at);
+    f[23] = call.read<uint32_t>(0x4f9d20); // 0.0349066f
+    f[10] = call.read<uint32_t>(0x4f9d24); // 0.0436332f
+    call.leave(at, 0xc3050000); // -133.0f
+    f[11] = call.reg(at);
+    f[12] = call.read<uint32_t>(0x4f9d28); // 0.10472f
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0xc2d40000); // -106.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0x41280000); // 10.5f
+    f[15] = call.reg(at);
+    call.leave(at, 0x42420000); // 48.5f
+    f[16] = call.reg(at);
+    call.leave(at, 0xc31b0000); // -155.0f
+    f[17] = call.reg(at);
+    call.leave(at, 0x41180000); // 9.5f
+    f[18] = call.reg(at);
+    call.leave(at, 0xc3200000); // -160.0f
+    f[19] = call.reg(at);
+    call.leave(at, 0xc2aa0000); // -85.0f
+    f[20] = call.reg(at);
+    call.leave(at, 0x41400000); // 12.0f
+    f[21] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d8, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[1]);
+    call.leave(at, 0xc2ec0000); // -118.0f
+    f[24] = call.reg(at);
+    f[0] = call.read<uint32_t>(0x4f9d2c); // 0.0174533f
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[23]);
+    call.leave(at, 0x41a00000); // 20.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc3220000); // -162.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0x41880000); // 17.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc2400000); // -48.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41800000); // 16.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc2cc0000); // -102.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0x41d00000); // 26.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc2dc0000); // -110.0f
+    f[9] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fcc, 0);
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20a8));
+    goto L1a7ebc;
+L1a725c:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1a0000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a1, 4);
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x6650));
+    if (call.reg64(v1) != call.reg64(a1))
+        goto L1a728c;
+    call.leave(at, 0x43610000); // 225.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    goto L1a7ebc;
+L1a728c:
+    call.leave(at, 0x42fa0000); // 125.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    goto L1a7ebc;
+L1a729c:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(v0, 1);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto L1a72bc;
+    call.leave(at, 0x43160000); // 150.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    goto L1a72cc;
+L1a72bc:
+    call.leave(at, 0x420c0000); // 35.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+L1a72cc:
+    f[2] = call.read<uint32_t>(0x4f9d30); // 2.35f
+    f[0] = call.read<uint32_t>(0x4f9d34); // 17.272f
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[2]);
+    f[23] = call.read<uint32_t>(0x4f9d38); // 0.35f
+    call.leave(at, 0x42480000); // 50.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0x3f400000); // 0.75f
+    f[24] = call.reg(at);
+    f[25] = call.read<uint32_t>(0x4f9d3c); // 0.0005f
+    f[26] = call.read<uint32_t>(0x4f9d40); // 0.02f
+    f[1] = call.read<uint32_t>(0x4f9d44); // 0.024f
+    f[3] = call.read<uint32_t>(0x4f9d48); // 0.14f
+    call.leave(at, 0x437a0000); // 250.0f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f9d4c); // 0.0712f
+    call.leave(at, 0x41200000); // 10.0f
+    f[6] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f9d50); // 2.00713f
+    f[8] = call.read<uint32_t>(0x4f9d54); // 0.10472f
+    f[9] = call.read<uint32_t>(0x4f9d58); // 0.000991f
+    f[10] = call.read<uint32_t>(0x4f9d5c); // 0.210836f
+    f[11] = call.read<uint32_t>(0x4f9d60); // 0.0698132f
+    f[12] = call.read<uint32_t>(0x4f9d64); // 0.03f
+    f[13] = call.read<uint32_t>(0x4f9d68); // 0.025f
+    call.leave(at, 0x3f800000); // 1.0f
+    f[14] = call.reg(at);
+    f[15] = call.read<uint32_t>(0x4f9d6c); // -14.418f
+    f[16] = call.read<uint32_t>(0x4f9d70); // 12.401f
+    f[17] = call.read<uint32_t>(0x4f9d74); // 25.404f
+    call.leave(at, 0xc1cd0000); // -25.625f
+    f[18] = call.reg(at);
+    f[19] = call.read<uint32_t>(0x4f9d78); // 5.67f
+    f[20] = call.read<uint32_t>(0x4f9d7c); // 7.797f
+    f[21] = call.read<uint32_t>(0x4f9d80); // 42.484f
+    f[22] = call.read<uint32_t>(0x4f9d84); // -37.929f
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[26]);
+    f[29] = call.read<uint32_t>(0x4f9d88); // 30.879f
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[0]);
+    call.leave(at, 0x41400000); // 12.0f
+    f[21] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[29]);
+    f[1] = call.read<uint32_t>(0x4f9d8c); // 0.0261799f
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[21]);
+    call.leave(at, 0xc1c00000); // -24.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0x41b00000); // 22.0f
+    f[30] = call.reg(at);
+    call.leave(at, 0x425c0000); // 55.0f
+    f[31] = call.reg(at);
+    call.leave(at, 0xc3480000); // -200.0f
+    f[28] = call.reg(at);
+    f[27] = call.read<uint32_t>(0x4f9d90); // 0.0349066f
+    f[2] = call.read<uint32_t>(0x4f9d94); // 4.2f
+    f[0] = call.read<uint32_t>(0x4f9d98); // 3.1f
+    call.leave(at, 0x40800000); // 4.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc2200000); // -40.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2600000); // -56.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41a80000); // 21.0f
+    f[6] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f9d9c); // 0.00872665f
+    call.leave(at, 0xc2b00000); // -88.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0x41700000); // 15.0f
+    f[9] = call.reg(at);
+    f[10] = call.read<uint32_t>(0x4f9da0); // 0.0436332f
+    call.leave(at, 0xc3050000); // -133.0f
+    f[11] = call.reg(at);
+    f[12] = call.read<uint32_t>(0x4f9da4); // 0.10472f
+    call.leave(at, 0xc30c0000); // -140.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0xc2840000); // -66.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0x41280000); // 10.5f
+    f[15] = call.reg(at);
+    call.leave(at, 0x42420000); // 48.5f
+    f[16] = call.reg(at);
+    call.leave(at, 0xc31b0000); // -155.0f
+    f[17] = call.reg(at);
+    call.leave(at, 0x41180000); // 9.5f
+    f[18] = call.reg(at);
+    call.leave(at, 0xc3200000); // -160.0f
+    f[19] = call.reg(at);
+    call.leave(at, 0xc2aa0000); // -85.0f
+    f[20] = call.reg(at);
+    f[21] = call.read<uint32_t>(call.reg(s1) + 0x1f98);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[27]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[21]);
+    call.leave(at, 0xc2ec0000); // -118.0f
+    f[23] = call.reg(at);
+    f[0] = call.read<uint32_t>(0x4f9da8); // 0.0174533f
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[27]);
+    call.leave(at, 0x41a00000); // 20.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc3220000); // -162.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0x41880000); // 17.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc2400000); // -48.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41800000); // 16.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc2cc0000); // -102.0f
+    f[7] = call.reg(at);
+    call.leave(at, 0x41d00000); // 26.0f
+    f[8] = call.reg(at);
+    call.leave(at, 0xc2dc0000); // -110.0f
+    f[9] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[0]);
+    goto L1a7eb8;
+L1a75cc:
+    f[0] = call.read<uint32_t>(0x4f9dac); // 0.03f
+    f[1] = call.read<uint32_t>(0x4f9db0); // 3.7f
+    call.leave(at, 0x42200000); // 40.0f
+    f[2] = call.reg(at);
+    f[3] = call.read<uint32_t>(0x4f9db4); // 0.0715f
+    f[4] = call.read<uint32_t>(0x4f9db8); // 0.085f
+    call.leave(at, 0x437a0000); // 250.0f
+    f[5] = call.reg(at);
+    f[6] = call.read<uint32_t>(0x4f9dbc); // 0.0595f
+    f[10] = call.read<uint32_t>(0x4f9dc0); // 0.141372f
+    call.leave(at, 0x40200000); // 2.5f
+    f[28] = call.reg(at);
+    f[26] = call.read<uint32_t>(0x4f9dc4); // 0.0005f
+    call.leave(at, 0x41200000); // 10.0f
+    f[7] = call.reg(at);
+    f[8] = call.read<uint32_t>(0x4f9dc8); // 2.00713f
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[9] = call.reg(at);
+    f[11] = call.read<uint32_t>(0x4f9dcc); // 0.35f
+    call.leave(at, 0x3f800000); // 1.0f
+    f[12] = call.reg(at);
+    f[13] = call.read<uint32_t>(0x4f9dd0); // 0.000991f
+    f[14] = call.read<uint32_t>(0x4f9dd4); // 0.210836f
+    f[15] = call.read<uint32_t>(0x4f9dd8); // 0.174533f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[16] = call.reg(at);
+    f[17] = call.read<uint32_t>(0x4f9ddc); // 0.02f
+    f[18] = call.read<uint32_t>(0x4f9de0); // 0.025f
+    f[19] = call.read<uint32_t>(0x4f9de4); // -3.451f
+    f[20] = call.read<uint32_t>(0x4f9de8); // 3.7515f
+    f[21] = call.read<uint32_t>(0x4f9dec); // 6.313f
+    f[22] = call.read<uint32_t>(0x4f9df0); // -3.836f
+    f[23] = call.read<uint32_t>(0x4f9df4); // 2.4625f
+    f[24] = call.read<uint32_t>(0x4f9df8); // 1.775f
+    f[25] = call.read<uint32_t>(0x4f9dfc); // 8.948f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[1]);
+    f[27] = call.read<uint32_t>(0x4f9e00); // -6.192f
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[23]);
+    f[0] = call.read<uint32_t>(0x4f9e04); // 10.242f
+    call.leave(at, 0x40000000); // 2.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc1200000); // -10.0f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc1800000); // -16.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc1ec0000); // -29.5f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2100000); // -36.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41100000); // 9.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[10] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[27]);
+    f[7] = call.read<uint32_t>(0x4f9e08); // 0.00872665f
+    f[8] = call.read<uint32_t>(0x4f9e0c); // 0.0174533f
+    call.leave(at, 0x425c0000); // 55.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0x40400000); // 3.0f
+    f[19] = call.reg(at);
+    call.leave(at, 0xc0f00000); // -7.5f
+    f[20] = call.reg(at);
+    call.leave(at, 0x40800000); // 4.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0x40c00000); // 6.0f
+    f[23] = call.reg(at);
+    call.leave(at, 0xc2080000); // -34.0f
+    f[11] = call.reg(at);
+    call.leave(at, 0xc2640000); // -57.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0x40b00000); // 5.5f
+    f[13] = call.reg(at);
+    call.leave(at, 0xc2880000); // -68.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0x40f00000); // 7.5f
+    f[15] = call.reg(at);
+    call.leave(at, 0xc2c80000); // -100.0f
+    f[16] = call.reg(at);
+    f[17] = call.read<uint32_t>(0x4f9e10); // 0.0349066f
+    call.leave(at, 0xc20c0000); // -35.0f
+    f[18] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[10]);
+    call.leave(at, 0xc2480000); // -50.0f
+    f[21] = call.reg(at);
+    call.leave(at, 0xc28c0000); // -70.0f
+    f[10] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[28]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[7]);
+    call.leave(at, 0xc2820000); // -65.0f
+    f[0] = call.reg(at);
+    call.leave(at, 0xc1980000); // -19.0f
+    f[1] = call.reg(at);
+    f[2] = call.read<uint32_t>(0x4f9e14); // 6.7f
+    call.leave(at, 0xc1e40000); // -28.5f
+    f[3] = call.reg(at);
+    call.leave(at, 0x41180000); // 9.5f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2140000); // -37.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41300000); // 11.0f
+    f[6] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[8]);
+    goto L1a7eb8;
+L1a78a8:
+    call.leave(at, 0x41f00000); // 30.0f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4f9e18); // 0.0715f
+    call.leave(at, 0x40600000); // 3.5f
+    f[2] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    call.leave(at, 0x40c00000); // 6.0f
+    f[19] = call.reg(at);
+    f[23] = call.read<uint32_t>(0x4f9e1c); // 0.0005f
+    f[24] = call.read<uint32_t>(0x4f9e20); // 0.03f
+    f[3] = call.read<uint32_t>(0x4f9e24); // 0.14f
+    call.leave(at, 0x43480000); // 200.0f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f9e28); // 0.0595f
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[6] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f9e2c); // 0.136136f
+    f[8] = call.read<uint32_t>(0x4f9e30); // 0.35f
+    f[9] = call.read<uint32_t>(0x4f9e34); // 0.000991f
+    f[10] = call.read<uint32_t>(0x4f9e38); // 0.210836f
+    call.leave(at, 0x3f400000); // 0.75f
+    f[11] = call.reg(at);
+    f[12] = call.read<uint32_t>(0x4f9e3c); // 0.02f
+    f[13] = call.read<uint32_t>(0x4f9e40); // 0.025f
+    f[14] = call.read<uint32_t>(0x4f9e44); // 0.8f
+    f[15] = call.read<uint32_t>(0x4f9e48); // -6.147f
+    f[16] = call.read<uint32_t>(0x4f9e4c); // 4.14f
+    f[17] = call.read<uint32_t>(0x4f9e50); // 11.15f
+    f[18] = call.read<uint32_t>(0x4f9e54); // -10.073f
+    f[20] = call.read<uint32_t>(0x4f9e58); // 2.2f
+    f[21] = call.read<uint32_t>(0x4f9e5c); // 2.17f
+    f[22] = call.read<uint32_t>(0x4f9e60); // 14.8f
+    call.leave(at, 0x41200000); // 10.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[2]);
+    call.leave(at, 0xc1700000); // -15.0f
+    f[25] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[22]);
+    call.leave(at, 0x40000000); // 2.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc1200000); // -10.0f
+    f[2] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[31]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[30]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, f[26]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[24]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[25]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f3c, f[2]);
+    call.leave(at, 0x40400000); // 3.0f
+    f[2] = call.reg(at);
+    f[0] = call.read<uint32_t>(0x4f9e64); // 12.222f
+    call.leave(at, 0xc1800000); // -16.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc1ec0000); // -29.5f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2100000); // -36.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41100000); // 9.0f
+    f[6] = call.reg(at);
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[10] = call.reg(at);
+    call.leave(at, 0x40200000); // 2.5f
+    f[1] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f9e68); // 0.00872665f
+    f[8] = call.read<uint32_t>(0x4f9e6c); // 0.0174533f
+    call.leave(at, 0x425c0000); // 55.0f
+    f[9] = call.reg(at);
+    call.leave(at, 0xc0f00000); // -7.5f
+    f[20] = call.reg(at);
+    call.leave(at, 0x40800000); // 4.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0xc2080000); // -34.0f
+    f[11] = call.reg(at);
+    call.leave(at, 0xc2640000); // -57.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0x40b00000); // 5.5f
+    f[13] = call.reg(at);
+    call.leave(at, 0xc2880000); // -68.0f
+    f[14] = call.reg(at);
+    call.leave(at, 0x40f00000); // 7.5f
+    f[15] = call.reg(at);
+    call.leave(at, 0xc2c80000); // -100.0f
+    f[16] = call.reg(at);
+    f[17] = call.read<uint32_t>(0x4f9e70); // 0.0349066f
+    call.leave(at, 0xc20c0000); // -35.0f
+    f[18] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x3dc, f[2]);
+    call.leave(at, 0xc2480000); // -50.0f
+    f[21] = call.reg(at);
+    call.leave(at, 0xc28c0000); // -70.0f
+    f[10] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[7]);
+    call.leave(at, 0xc2820000); // -65.0f
+    f[0] = call.reg(at);
+    call.leave(at, 0xc1980000); // -19.0f
+    f[1] = call.reg(at);
+    f[2] = call.read<uint32_t>(0x4f9e74); // 6.7f
+    call.leave(at, 0xc1e40000); // -28.5f
+    f[3] = call.reg(at);
+    call.leave(at, 0x41180000); // 9.5f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2140000); // -37.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0x41300000); // 11.0f
+    f[6] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[8]);
+    goto L1a7eb8;
+L1a7b84:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[16] = call.reg(at);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2065);
+    f[17] = call.read<uint32_t>(0x4f9e78); // 0.0001f
+    f[18] = call.read<uint32_t>(0x4f9e7c); // 0.02f
+    call.leave(at, 0x41f00000); // 30.0f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4f9e80); // 0.062f
+    f[2] = call.read<uint32_t>(0x4f9e84); // 2.35f
+    f[3] = call.read<uint32_t>(0x4f9e88); // 0.085f
+    call.leave(at, 0x42960000); // 75.0f
+    f[4] = call.reg(at);
+    f[5] = call.read<uint32_t>(0x4f9e8c); // 0.02245f
+    call.leave(at, 0x40000000); // 2.0f
+    f[6] = call.reg(at);
+    f[7] = call.read<uint32_t>(0x4f9e90); // 2.00713f
+    f[8] = call.read<uint32_t>(0x4f9e94); // 0.141372f
+    f[9] = call.read<uint32_t>(0x4f9e98); // 0.35f
+    f[10] = call.read<uint32_t>(0x4f9e9c); // 0.000991f
+    f[11] = call.read<uint32_t>(0x4f9ea0); // 0.210836f
+    f[12] = call.read<uint32_t>(0x4f9ea4); // 1.2f
+    f[13] = call.read<uint32_t>(0x4f9ea8); // 0.01f
+    f[14] = call.read<uint32_t>(0x4f9eac); // 0.025f
+    f[15] = call.read<uint32_t>(0x4f9eb0); // 0.03f
+    call.write<uint32_t>(call.reg(s1) + 0x3f0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x340, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x420, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x328, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x310, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x300, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x428, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x424, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x374, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x378, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x37c, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x380, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x384, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x358, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x344, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x354, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x414, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x418, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x40c, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x370, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x364, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x330, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x350, f[18]);
+    if (call.reg64(v0) == 0)
+        goto L1a7c74;
+    f[0] = call.read<uint32_t>(0x4f9eb4); // 3.3f
+    f[1] = call.read<uint32_t>(0x4f9eb8); // -4.793f
+    f[2] = call.read<uint32_t>(0x4f9ebc); // 3.917f
+    f[3] = call.read<uint32_t>(0x4f9ec0); // 6.419f
+    f[4] = call.read<uint32_t>(0x4f9ec4); // -4.362f
+    f[5] = call.read<uint32_t>(0x4f9ec8); // 1.1f
+    f[6] = call.read<uint32_t>(0x4f9ecc); // 1.653f
+    f[7] = call.read<uint32_t>(0x4f9ed0); // 9.222f
+    f[8] = call.read<uint32_t>(0x4f9ed4); // -8.41f
+    f[9] = call.read<uint32_t>(0x4f9ed8); // 8.7f
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[1]);
+    goto L1a7ce0;
+L1a7c74:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 2161);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 2257);
+        if (c)
+            goto L1a7cb4;
+    }
+    call.leave(at, 0x40400000); // 3.0f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4f9edc); // -3.124f
+    f[2] = call.read<uint32_t>(0x4f9ee0); // 3.542f
+    f[3] = call.read<uint32_t>(0x4f9ee4); // 6.81f
+    f[4] = call.read<uint32_t>(0x4f9ee8); // -4.9545f
+    f[5] = call.read<uint32_t>(0x4f9eec); // 0.88f
+    f[6] = call.read<uint32_t>(0x4f9ef0); // 1.44f
+    f[7] = call.read<uint32_t>(0x4f9ef4); // 10.137f
+    f[8] = call.read<uint32_t>(0x4f9ef8); // -10.08f
+    f[9] = call.read<uint32_t>(0x4f9efc); // 7.938f
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[1]);
+    goto L1a7ce0;
+L1a7cb4:
+    f[0] = call.read<uint32_t>(0x4f9f00); // 2.2f
+    f[1] = call.read<uint32_t>(0x4f9f04); // -3.45f
+    f[2] = call.read<uint32_t>(0x4f9f08); // 3.417f
+    f[3] = call.read<uint32_t>(0x4f9f0c); // 6.163f
+    f[4] = call.read<uint32_t>(0x4f9f10); // -4.564f
+    f[5] = call.read<uint32_t>(0x4f9f14); // 0.82f
+    f[6] = call.read<uint32_t>(0x4f9f18); // 1.405f
+    f[7] = call.read<uint32_t>(0x4f9f1c); // 9.876f
+    f[8] = call.read<uint32_t>(0x4f9f20); // -9.187f
+    f[9] = call.read<uint32_t>(0x4f9f24); // 7.767f
+    call.write<uint32_t>(call.reg(s1) + 0x394, f[1]);
+L1a7ce0:
+    call.write<uint32_t>(call.reg(s1) + 0x3a0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a4, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x3a8, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x3ac, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c0, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c4, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b0, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b4, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x3b8, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x398, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x39c, f[0]);
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+    call.leave(at, 0xc1800000); // -16.0f
+    f[1] = call.reg(at);
+    call.leave(at, 0xc1ec0000); // -29.5f
+    f[2] = call.reg(at);
+    call.leave(at, 0xc2100000); // -36.0f
+    f[3] = call.reg(at);
+    call.leave(at, 0x41100000); // 9.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0xc2a00000); // -80.0f
+    f[5] = call.reg(at);
+    call.leave(at, 0xc2080000); // -34.0f
+    f[9] = call.reg(at);
+    f[6] = call.read<uint32_t>(0x4f9f28); // 0.00872665f
+    f[7] = call.read<uint32_t>(0x4f9f2c); // 0.0174533f
+    call.leave(at, 0x425c0000); // 55.0f
+    f[8] = call.reg(at);
+    f[20] = call.read<uint32_t>(0x4f9f30); // -6.8f
+    call.leave(at, 0x40800000); // 4.0f
+    f[21] = call.reg(at);
+    call.leave(at, 0x40c00000); // 6.0f
+    f[22] = call.reg(at);
+    call.leave(at, 0x40200000); // 2.5f
+    f[10] = call.reg(at);
+    call.leave(at, 0xc2640000); // -57.0f
+    f[11] = call.reg(at);
+    call.leave(at, 0x40b00000); // 5.5f
+    f[12] = call.reg(at);
+    call.leave(at, 0xc2880000); // -68.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0x40f00000); // 7.5f
+    f[14] = call.reg(at);
+    call.leave(at, 0xc2c80000); // -100.0f
+    f[15] = call.reg(at);
+    f[16] = call.read<uint32_t>(0x4f9f34); // 0.0349066f
+    call.leave(at, 0xc20c0000); // -35.0f
+    f[17] = call.reg(at);
+    call.leave(at, 0x40400000); // 3.0f
+    f[18] = call.reg(at);
+    call.leave(at, 0xc2480000); // -50.0f
+    f[19] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f38, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f40, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f4c, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f58, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f5c, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f64, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd0, f[9]);
+    call.leave(at, 0xc2820000); // -65.0f
+    f[23] = call.reg(at);
+    call.leave(at, 0xc28c0000); // -70.0f
+    f[9] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f34, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd4, f[10]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fdc, f[11]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe0, f[12]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe8, f[13]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fec, f[14]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff4, f[15]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ffc, f[16]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f70, f[17]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f74, f[18]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f7c, f[19]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f80, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f30, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f44, f[21]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f48, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f50, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f54, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f60, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f68, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fd8, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fe4, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff0, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1ff8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f78, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f84, f[6]);
+    call.leave(at, 0xc1980000); // -19.0f
+    f[0] = call.reg(at);
+    f[1] = call.read<uint32_t>(0x4f9f38); // 6.7f
+    call.leave(at, 0xc1e40000); // -28.5f
+    f[2] = call.reg(at);
+    call.leave(at, 0x41180000); // 9.5f
+    f[3] = call.reg(at);
+    call.leave(at, 0xc2140000); // -37.0f
+    f[4] = call.reg(at);
+    call.leave(at, 0x41300000); // 11.0f
+    f[5] = call.reg(at);
+    call.write<uint32_t>(call.reg(s1) + 0x1f88, f[23]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f8c, f[22]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f90, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa0, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa4, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fac, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb0, f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb8, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fbc, f[5]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc0, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc4, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fc8, f[8]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f94, f[9]);
+    call.write<uint32_t>(call.reg(s1) + 0x1f98, f[8]);
+L1a7eac:
+    call.write<uint32_t>(call.reg(s1) + 0x1f9c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1fa8, f[7]);
+    call.write<uint32_t>(call.reg(s1) + 0x1fb4, f[7]);
+L1a7eb8:
+    call.write<uint32_t>(call.reg(s1) + 0x1fcc, 0);
+L1a7ebc:
+    call.leave(v0, 0x140);
+    if (call.reg64(a2) != call.reg64(v0))
+    {
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x3b8);
+        goto L1a7ee4;
+    }
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x3a4);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x3a8);
+    f[2] = call.read<uint32_t>(call.reg(s1) + 0x3ac);
+    call.write<uint32_t>(call.reg(s1) + 0x3cc, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d0, f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d4, f[2]);
+    goto L1a7f34;
+L1a7ee4:
+    call.leave(at, 0x3f000000); // 0.5f
+    f[3] = call.reg(at);
+    f[6] = call.read<uint32_t>(call.reg(s1) + 0x3a4);
+    f[0] = bozo::fmul(ctx, f[0], f[3]);
+    f[4] = call.read<uint32_t>(call.reg(s1) + 0x3a8);
+    f[5] = call.read<uint32_t>(call.reg(s1) + 0x3ac);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x3b0);
+    f[2] = call.read<uint32_t>(call.reg(s1) + 0x3b4);
+    f[0] = bozo::fsub(ctx, f[0], f[6]);
+    f[1] = bozo::fsub(ctx, f[1], f[4]);
+    f[2] = bozo::fsub(ctx, f[2], f[5]);
+    f[0] = bozo::fmul(ctx, f[0], f[3]);
+    f[1] = bozo::fmul(ctx, f[1], f[3]);
+    f[2] = bozo::fmul(ctx, f[2], f[3]);
+    f[6] = bozo::fadd(ctx, f[6], f[0]);
+    f[4] = bozo::fadd(ctx, f[4], f[1]);
+    f[5] = bozo::fadd(ctx, f[5], f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x3cc, f[6]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d0, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x3d4, f[5]);
+L1a7f34:
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x3f0);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x40c);
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2068));
+    call.write<uint32_t>(call.reg(s1) + 0x408, f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x3f4, f[1]);
+    if (call.reg64(v0) == 0)
+        goto L1a7f5c;
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.leave(v1, f[0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.write<uint16_t>(call.reg(v0) + 0xa, call.reg(v1));
+L1a7f5c:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x206c));
+    if (call.reg64(v0) == 0)
+        goto L1a7f78;
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.leave(v1, f[0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.write<uint16_t>(call.reg(v0) + 0xa, call.reg(v1));
+L1a7f78:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[5] = call.reg(at);
+    call.leave(a2, call.reg(s1) + 0x1f0);
+    f[4] = call.read<uint32_t>(call.reg(s1) + 0x3c4);
+    call.leave(a0, call.reg(s1) + 0x2a0);
+    f[2] = call.read<uint32_t>(call.reg(s1) + 0x328);
+    call.leave(a1, call.reg(s1) + 0xe8);
+    f[4] = bozo::fdiv(ctx, f[5], f[4]);
+    f[3] = call.read<uint32_t>(call.reg(s1) + 0x564);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x3d0);
+    call.leave(a3, 0);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x3d4);
+    f[2] = bozo::fmul(ctx, f[2], f[3]);
+    call.write<uint32_t>(call.reg(s1) + 0x3e8, f[5]);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    f[13] = call.read<uint32_t>(0x4f9f3c); // 0.0005f
+    call.write<uint32_t>(call.reg(s1) + 0x32c, f[2]);
+    call.write<uint32_t>(call.reg(s1) + 0x3c8, f[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x3bc, f[0]);
+    f[12] = 0;
+    f[14] = call.read<uint32_t>(0x4f9f40); // 0.003f
+    f[15] = call.read<uint32_t>(0x4f9f44); // 0.01f
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[31] = call.read<uint32_t>(call.sp() + 0x88);
+    f[30] = call.read<uint32_t>(call.sp() + 0x80);
+    f[29] = call.read<uint32_t>(call.sp() + 0x78);
+    f[28] = call.read<uint32_t>(call.sp() + 0x70);
+    f[27] = call.read<uint32_t>(call.sp() + 0x68);
+    f[26] = call.read<uint32_t>(call.sp() + 0x60);
+    f[25] = call.read<uint32_t>(call.sp() + 0x58);
+    f[24] = call.read<uint32_t>(call.sp() + 0x50);
+    f[23] = call.read<uint32_t>(call.sp() + 0x48);
+    f[22] = call.read<uint32_t>(call.sp() + 0x40);
+    f[21] = call.read<uint32_t>(call.sp() + 0x38);
+    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.leave(sp, call.sp() + 0x90);
+    call.jumpGuest(kSmoothInit);
+    return;
+}
+TMB_RESUMES(0x1a4238, 0x1a6eb4u, 0x1a6ec8u, 0x1a6ed8u, 0x1a6ee8u, 0x1a6f04u, 0x1a6f1cu, 0x1a6f2cu, 0x1a6f3cu, 0x1a705cu, 0x1a7064u);

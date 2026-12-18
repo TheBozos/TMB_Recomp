@@ -1,0 +1,440 @@
+// TMB decompilation: tankcar. Written by hand from the lifted routines; the rest stays lifted.
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+
+#include <cstdint>
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+// void Vehicle::tankCarInit(void): gets the tank's two track animations for the car's player (+0x20a4; 12-byte
+// handles): leftTrackHandle (animation 0x180, frame 0x1a) and rightTrackHandle (0x180, frame 0x1b); each found handle
+// is set looping and started (the right one by the tail call animationStart).
+TMB_ROUTINE(0x188bb0, "tankCarInit__7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationLoop = 0x1be2c0, kAfterAnimationGetHandle1 = 0x188bec, kAfterAnimationLoop1 = 0x188c10, kAfterAnimationStart = 0x188c24, kAfterAnimationGetHandle2 = 0x188c48, kAfterAnimationLoop2 = 0x188c68
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterAnimationGetHandle1:
+        goto afterAnimationGetHandle1;
+    case kAfterAnimationLoop1:
+        goto afterAnimationLoop1;
+    case kAfterAnimationStart:
+        goto afterAnimationStart;
+    case kAfterAnimationGetHandle2:
+        goto afterAnimationGetHandle2;
+    case kAfterAnimationLoop2:
+        goto afterAnimationLoop2;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
+    call.leave(v0, 0x500000);
+    call.leave(a1, 0x180);
+    call.leave(s2, 0xc);
+    call.leave(s1, call.reg(v0) - 0x1cf0);
+    // leftTrackHandle;
+    call.move(s0, a0);
+    call.leave(a3, 0x1a);
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
+    call.leave(a0, call.reg(a0) + call.reg(s1));
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
+afterAnimationGetHandle1:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(v1, call.reg(v0) + call.reg(s1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+        goto rightTrack;
+    }
+    call.move(a0, v1);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationLoop, kAfterAnimationLoop1)) return;
+afterAnimationLoop1:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a1, 1);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(v0) + call.reg(s1));
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
+afterAnimationStart:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+rightTrack:
+    call.leave(v0, 0x500000);
+    call.leave(s1, call.reg(v0) - 0x1c78);
+    // rightTrackHandle;
+    call.leave(a1, 0x180);
+    call.leave(a2, 0);
+    call.leave(a3, 0x1b);
+    call.leave(a0, call.reg(a0) + call.reg(s1));
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
+afterAnimationGetHandle2:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
+    call.leave(a0, call.reg(v1) + call.reg(s1));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    if (call.reg64(v1) == 0)
+        goto done;
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationLoop, kAfterAnimationLoop2)) return;
+afterAnimationLoop2:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a1, 1);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(v0) + call.reg(s1));
+    finish();
+    call.jumpGuest(kAnimationStart);
+    return;
+done:
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x40);
+    return;
+}
+TMB_RESUMES(0x188bb0, 0x188becu, 0x188c10u, 0x188c24u, 0x188c48u, 0x188c68u);
+TMB_WAITS(0x188bb0);
+
+// void Vehicle::tankCarUpdateTrack(void): runs the tank's tracks (handles of player +0x20a4 in leftTrackHandle and
+// rightTrackHandle; both needed). A car that is out (+0x47c) pauses both. Otherwise stopped tracks resume. In the
+// air (+0x490) the speed eases (smoothEasyIn into trackSpeed[player]) toward twice +0x314 when throttling (+0x588),
+// -+0x314 when braking (+0x58a), 0 fast (0.15) with +0x58c, else 0 slowly (0.002), both tracks taking it. On the
+// ground the speed is 7 * +0x2c4 (stored in trackSpeed); while +0x2d4 < 0.244444 the tracks differ by twice +0x2dc
+// (left faster). Each track's direction follows its speed's sign (animationGetDirection/SetDirection) and its speed
+// is |speed| (the right one by the tail call animationSetSpeed). f20 right, f21 left; saved at sp+0x70/sp+0x78.
+TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAnimationPause = 0x1be190, kAnimationResume = 0x1be210, kAnimationSetSpeed = 0x1be2e0, kAnimationSetDirection = 0x1be508, kAnimationGetDirection = 0x1be5f0, kAnimationIsRunning = 0x1be660, kSmoothEasyIn = 0x1ee1c8, kAfterAnimationPause = 0x188d20, kAfterAnimationIsRunning1 = 0x188d60, kAfterAnimationResume1 = 0x188d74, kAfterAnimationIsRunning2 = 0x188d84, kAfterAnimationResume2 = 0x188d9c, kAfterSmoothEasyIn = 0x188e58, kAfterAnimationGetDirection1 = 0x188ef4, kAfterAnimationSetDirection1 = 0x188f0c, kAfterAnimationGetDirection2 = 0x188f24, kAfterAnimationSetDirection2 = 0x188f3c, kAfterAnimationGetDirection3 = 0x188f68, kAfterAnimationSetDirection3 = 0x188f80, kAfterAnimationGetDirection4 = 0x188f9c, kAfterAnimationSetDirection4 = 0x188fb4, kAfterAnimationSetSpeed = 0x188fd0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterAnimationPause:
+        goto afterAnimationPause;
+    case kAfterAnimationIsRunning1:
+        goto afterAnimationIsRunning1;
+    case kAfterAnimationResume1:
+        goto afterAnimationResume1;
+    case kAfterAnimationIsRunning2:
+        goto afterAnimationIsRunning2;
+    case kAfterAnimationResume2:
+        goto afterAnimationResume2;
+    case kAfterSmoothEasyIn:
+        goto afterSmoothEasyIn;
+    case kAfterAnimationGetDirection1:
+        goto afterAnimationGetDirection1;
+    case kAfterAnimationSetDirection1:
+        goto afterAnimationSetDirection1;
+    case kAfterAnimationGetDirection2:
+        goto afterAnimationGetDirection2;
+    case kAfterAnimationSetDirection2:
+        goto afterAnimationSetDirection2;
+    case kAfterAnimationGetDirection3:
+        goto afterAnimationGetDirection3;
+    case kAfterAnimationSetDirection3:
+        goto afterAnimationSetDirection3;
+    case kAfterAnimationGetDirection4:
+        goto afterAnimationGetDirection4;
+    case kAfterAnimationSetDirection4:
+        goto afterAnimationSetDirection4;
+    case kAfterAnimationSetSpeed:
+        goto afterAnimationSetSpeed;
+    default:
+        return;
+    }
+    call.open64(0x80, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}, {s5, 0x50}, {s0, 0}});
+    call.leave(s4, 0x500000);
+    call.leave(s3, call.reg(s4) - 0x1cf0);
+    // leftTrackHandle;
+    call.leave(s2, 0xc);
+    call.move(s1, a0);
+    call.write<uint32_t>(call.sp() + 0x78, f[21]);
+    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
+    call.leave(a0, call.reg(v1) + call.reg(s3));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(s5, 0x500000);
+    if (call.reg64(v0) == 0)
+        goto noLeft;
+    call.leave(s0, call.reg(s5) - 0x1c78);
+    call.leave(v0, call.reg(v1) + call.reg(s0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    if (call.reg64(v1) == 0)
+        goto noRight;
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x47c))));
+    if (call.reg64(v0) == 0)
+        goto running;
+     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause)) return;
+afterAnimationPause:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave(a0, call.reg(v0) + call.reg(s0));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0x78);
+    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave(sp, call.sp() + 0x80);
+    call.jumpGuest(kAnimationPause);
+    return;
+running:
+     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
+afterAnimationIsRunning1:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    if (call.reg64(v0) != 0)
+        goto checkRight;
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(v0) + call.reg(s3));
+    if (call.callGuest(8, kAnimationResume, kAfterAnimationResume1)) return;
+afterAnimationResume1:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+checkRight:
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(v0) + call.reg(s0));
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
+afterAnimationIsRunning2:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x490))));
+        goto checkAir;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(v0) + call.reg(s0));
+    if (call.callGuest(8, kAnimationResume, kAfterAnimationResume2)) return;
+afterAnimationResume2:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x490))));
+checkAir:
+    if (call.reg64(v0) == 0)
+    {
+        f[3] = call.read<uint32_t>(call.reg(s1) + 0x2c4);
+        goto ground;
+    }
+    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x588)));
+    call.leave(s2, 0x500000);
+    if (call.reg64(v0) == 0)
+        goto checkBrake;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    f[13] = call.read<uint32_t>(call.reg(s1) + 0x314);
+    call.leave(s0, call.reg(s2) - 0x1c00);
+    call.leave(v0, call.reg(v0) << 2);
+    f[14] = call.read<uint32_t>(0x4f93ac); // 0.04f
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    f[13] = bozo::fadd(ctx, f[13], f[13]);
+    f[15] = call.read<uint32_t>(0x4f93b0); // 0.01f
+    f[12] = call.read<uint32_t>(call.reg(v0));
+    goto ease;
+checkBrake:
+    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x58a)));
+    call.leave(s0, call.reg(s2) - 0x1c00);
+    if (call.reg64(v0) == 0)
+        goto checkStop;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    f[13] = call.read<uint32_t>(call.reg(s1) + 0x314);
+    call.leave(v0, call.reg(v0) << 2);
+    f[14] = call.read<uint32_t>(0x4f93b4); // 0.04f
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    f[13] = f[13] ^ 0x80000000;
+    f[15] = call.read<uint32_t>(0x4f93b8); // 0.01f
+    f[12] = call.read<uint32_t>(call.reg(v0));
+    goto ease;
+checkStop:
+    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x58c)));
+    call.leave(s2, 0x500000);
+    if (call.reg64(v0) == 0)
+        goto coast;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(s0, call.reg(s2) - 0x1c00);
+    f[13] = 0;
+    f[14] = call.read<uint32_t>(0x4f93bc); // 0.15f
+    call.leave(v0, call.reg(v0) << 2);
+    goto easeZero;
+coast:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(s0, call.reg(s2) - 0x1c00);
+    f[13] = 0;
+    call.leave(v0, call.reg(v0) << 2);
+    f[14] = call.read<uint32_t>(0x4f93c0); // 0.002f
+easeZero:
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    f[15] = call.read<uint32_t>(0x4f93c4); // 0.01f
+    f[12] = call.read<uint32_t>(call.reg(v0));
+ease:
+     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
+afterSmoothEasyIn:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(v0, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.write<uint32_t>(call.reg(v0), f[0]);
+    call.leave(v1, call.reg(s2) - 0x1c00);
+    call.leave(v0, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    f[20] = call.read<uint32_t>(call.reg(v0));
+    f[21] = f[20];
+    goto leftDirection;
+ground:
+    call.leave(at, 0x40e00000); // 7.0f
+    f[1] = call.reg(at);
+    f[2] = call.read<uint32_t>(call.reg(s1) + 0x2d4);
+    f[0] = call.read<uint32_t>(0x4f93c8); // 0.244444f
+    f[20] = bozo::fmul(ctx, f[3], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+    f[21] = f[20];
+    if (!bozo::fcond(ctx))
+        goto storeSpeed;
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x2dc);
+    f[0] = bozo::fadd(ctx, f[0], f[0]);
+    f[21] = bozo::fadd(ctx, f[20], f[0]);
+    f[20] = bozo::fsub(ctx, f[20], f[0]);
+storeSpeed:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(v1, 0x500000);
+    call.leave(v1, call.reg(v1) - 0x1c00);
+    // trackSpeed;
+    call.leave(v0, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(v0), f[21]);
+leftDirection:
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+    call.leave(s2, 0xc);
+    if (!bozo::fcond(ctx))
+        goto leftForward;
+    call.leave(s0, call.reg(s4) - 0x1cf0);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(a0) + call.reg(s0));
+    if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection1)) return;
+afterAnimationGetDirection1:
+    call.leave(a1, 0);
+    if (call.reg64(v0) == 0)
+        goto afterAnimationSetDirection2;
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(v0) + call.reg(s0));
+    if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection1)) return;
+afterAnimationSetDirection1:
+     goto afterAnimationSetDirection2;
+leftForward:
+    call.leave(s0, call.reg(s4) - 0x1cf0);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(a0) + call.reg(s0));
+    if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection2)) return;
+afterAnimationGetDirection2:
+    call.leave(a1, 1);
+    if (call.reg64(v0) != 0)
+        goto afterAnimationSetDirection2;
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(v0) + call.reg(s0));
+    if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection2)) return;
+afterAnimationSetDirection2:
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    call.leave(s2, 0xc);
+    if (!bozo::fcond(ctx))
+        goto rightForward;
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(s0, call.reg(s5) - 0x1c78);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(a0) + call.reg(s0));
+    if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection3)) return;
+afterAnimationGetDirection3:
+    call.leave(a1, 0);
+    if (call.reg64(v0) == 0)
+        goto afterAnimationSetDirection4;
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(v0) + call.reg(s0));
+    if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection3)) return;
+afterAnimationSetDirection3:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    goto setSpeeds;
+rightForward:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(s0, call.reg(s5) - 0x1c78);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(a0) + call.reg(s0));
+    if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection4)) return;
+afterAnimationGetDirection4:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    if (call.reg64(v0) != 0)
+        goto setSpeeds;
+    call.leave(a1, 1);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
+    call.leave(a0, call.reg(v0) + call.reg(s0));
+    if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection4)) return;
+afterAnimationSetDirection4:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+setSpeeds:
+    call.leave(s0, 0xc);
+    f[12] = f[21] & 0x7FFFFFFFu;
+    call.leave(v0, call.reg(s4) - 0x1cf0);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s0)));
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed)) return;
+afterAnimationSetSpeed:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(v0, call.reg(s5) - 0x1c78);
+    f[12] = f[20] & 0x7FFFFFFFu;
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s0)));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0x78);
+    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave(sp, call.sp() + 0x80);
+    call.jumpGuest(kAnimationSetSpeed);
+    return;
+noLeft:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+noRight:
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0x78);
+    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave(sp, call.sp() + 0x80);
+    return;
+}
+TMB_RESUMES(0x188ca8, 0x188d20u, 0x188d60u, 0x188d74u, 0x188d84u, 0x188d9cu, 0x188e58u, 0x188ef4u, 0x188f0cu, 0x188f24u, 0x188f3cu, 0x188f68u, 0x188f80u, 0x188f9cu, 0x188fb4u, 0x188fd0u);
+TMB_WAITS(0x188ca8);

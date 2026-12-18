@@ -268,3 +268,340 @@ TMB_ROUTINE(0x142c08, "_GLOBAL_$D$hudInfo", calls, none)
 }
 TMB_RESUMES(0x142c08, 0x142c38u, 0x142c44u, 0x142c4cu);
 TMB_WAITS(0x142c08);
+// _GLOBAL_$I$_10Pedestrian$s_animConfig: the static constructors of this unit. Fills Pedestrian_s_animConfig (25
+// groups of 10 triples, 12 bytes each, 0x78 per group) with (0.1, 1, 1); constructs the 30 corpse rigid bodies of
+// CorpseStrategy_s_corpsePool (RigidBody::RigidBody, 0x4e0 bytes apart) and fills the pool's free list (the bytes at
+// +0x9240.. +0x925d) with 0..29, its count (+0x925e) 0; constructs the 30 accessory rigid bodies of
+// CorpseStrategy_s_accessoryPool (+0x10, 0x100 bytes apart), its free list +0x1e00..+0x1e1d with 0..29 and its count
+// +0x1e1e 0. Ends with an empty 96-step loop (objects without a constructor).
+// s3 the corpse pool then the accessory list, s4 the accessory pool, s1/s0 the counts.
+TMB_ROUTINE(0x153698, "_GLOBAL_$I$_10Pedestrian$s_animConfig", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kRigidBodyCtor = 0x1ecf60, kAfterCorpseBody = 0x15372c, kAfterAccessoryBody = 0x15378c, kNextTriple = 0x1536e0, kNextGroup = 0x1536d0, kNextCorpse = 0x153720, kNextCorpseSlot = 0x153740, kNextAccessory = 0x153780, kNextAccessorySlot = 0x1537a0, kEmptyLoop = 0x1537c8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextGroup:
+        goto nextGroup;
+    case kNextTriple:
+        goto nextTriple;
+    case kNextCorpse:
+        goto nextCorpse;
+    case kAfterCorpseBody:
+        goto afterCorpseBody;
+    case kNextCorpseSlot:
+        goto nextCorpseSlot;
+    case kNextAccessory:
+        goto nextAccessory;
+    case kAfterAccessoryBody:
+        goto afterAccessoryBody;
+    case kNextAccessorySlot:
+        goto nextAccessorySlot;
+    case kEmptyLoop:
+        goto emptyLoop;
+    default:
+        return;
+    }
+    call.open64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    call.leave(v0, 0x240000);
+    call.leave(v0, call.reg(v0) - 0x2d90);
+    // Pedestrian_s_animConfig;
+    call.leave(v1, 0x18);
+    call.leave(a2, 0xffffffff);
+    f[1] = call.read<uint32_t>(0x4f8d2c); // 0.1f
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+nextGroup:
+    call.leave(a1, call.reg(v1) - 0x1);
+    call.leave(a0, call.reg(v0) + 0x78);
+    call.leave(v1, 9);
+nextTriple:
+    call.write<uint32_t>(call.reg(v0), f[1]);
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.write<uint32_t>(call.reg(v0) + 4, f[0]);
+    call.write<uint32_t>(call.reg(v0) + 8, f[0]);
+    call.leave(v0, call.reg(v0) + 0xc);
+    if (call.reg64(v1) != call.reg64(a2))
+    {
+        if (call.checkpoint(32, kNextTriple)) return;
+        goto nextTriple;
+    }
+    call.move(v1, a1);
+    call.move(v0, a0);
+    if (call.reg64(v1) != call.reg64(a2))
+    {
+        if (call.checkpoint(32, kNextGroup)) return;
+        goto nextGroup;
+    }
+    call.leave(v0, 0x240000);
+    call.leave(s1, 0x1d);
+    call.leave(s3, call.reg(v0) - 0x21d0);
+    // CorpseStrategy_s_corpsePool;
+    call.leave(s2, 0xffffffff);
+    call.move(s0, s3);
+nextCorpse:
+    call.move(a0, s0);
+    call.leave(s1, call.reg(s1) - 0x1);
+    if (call.callGuest(8, kRigidBodyCtor, kAfterCorpseBody)) return;
+afterCorpseBody:
+    call.leave(s0, call.reg(s0) + 0x4e0);
+    if (call.reg64(s1) != call.reg64(s2))
+    {
+        if (call.checkpoint(32, kNextCorpse)) return;
+        goto nextCorpse;
+    }
+    call.leave64(v0, 0 | 0x925dull);
+    call.leave(v1, 0x1d);
+    call.leave(v0, call.reg(s3) + call.reg(v0));
+nextCorpseSlot:
+    call.write<uint8_t>(call.reg(v0), call.reg(v1));
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.leave(v1, call.reg(v1) - 0x1);
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    {
+        if (call.checkpoint(32, kNextCorpseSlot)) return;
+        goto nextCorpseSlot;
+    }
+    call.leave64(v1, 0 | 0x8000ull);
+    call.leave(v0, 0x240000);
+    call.leave(v1, call.reg(s3) + call.reg(v1));
+    call.leave(s4, call.reg(v0) + 0x7090);
+    // CorpseStrategy_s_accessoryPool;
+    call.write<uint8_t>(call.reg(v1) + 0x125e, 0);
+    call.leave(s3, call.reg(s4) + 0x1e00);
+    call.move(s1, s4);
+    call.leave(s0, 0x1d);
+    call.leave(s2, 0xffffffff);
+nextAccessory:
+    call.leave(a0, call.reg(s1) + 0x10);
+    call.leave(s0, call.reg(s0) - 0x1);
+    if (call.callGuest(8, kRigidBodyCtor, kAfterAccessoryBody)) return;
+afterAccessoryBody:
+    call.leave(s1, call.reg(s1) + 0x100);
+    if (call.reg64(s0) != call.reg64(s2))
+    {
+        if (call.checkpoint(32, kNextAccessory)) return;
+        goto nextAccessory;
+    }
+    call.leave(v1, call.reg(s3) + 0x1d);
+    call.leave(v0, 0x1d);
+nextAccessorySlot:
+    call.write<uint8_t>(call.reg(v1), call.reg(v0));
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.leave(v0, call.reg(v0) - 0x1);
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        if (call.checkpoint(32, kNextAccessorySlot)) return;
+        goto nextAccessorySlot;
+    }
+    call.write<uint8_t>(call.reg(s4) + 0x1e1e, 0);
+    call.leave(v0, 0x5f);
+    call.leave(v1, 0xffffffff);
+emptyLoop:
+    call.leave(v0, call.reg(v0) - 0x1);
+    if (call.reg64(v0) != call.reg64(v1))
+    {
+        if (call.checkpoint(32, kEmptyLoop)) return;
+        goto emptyLoop;
+    }
+    return finish();
+}
+TMB_RESUMES(0x153698, 0x1536d0u, 0x1536e0u, 0x153720u, 0x15372cu, 0x153740u, 0x153780u, 0x15378cu, 0x1537a0u, 0x1537c8u);
+
+// TheGame *TheGame::TheGame(void): the game object's constructor. Sets the two records at +0x157c + 0x2440 (0x2454
+// apart) to (1, 0, 0); constructs the rigid body at +0x163470; clears the byte +0x19e2d0 and the pairs at +0x10/+0x11
+// of its 20 entries (0x670 apart); in the attract pedestrians at +0x19e2d0 + 0x80d0 (96, 0x90 apart) sets the vtable
+// o_vt_10AttractPed, fills their free list (+0x3600..+0x365f) with 0..95 and its count +0x3660 with 0; sets the vtable
+// o_vt_14CorpseStrategy at +4 of the three strategies at +0x1aace0 (0x50 apart); constructs the four huds at +0x1abe50
+// (0xa00 apart, Hud::Hud), the ten rigid bodies at +0x1b1e10 + 0x10 (0x110 apart), the ambient sound manager at
+// +0x1b2a50 and the phone sound at +0x1b3950. Returns this.
+// s2 this, s0 the object, s1 the count, s3 -1.
+TMB_ROUTINE(0x1632c0, "__7TheGame", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kHudCtor = 0x13aca0, kPhoneSoundCtor = 0x176570, kAmbientSoundManagerCtor = 0x1816f0, kRigidBodyCtor = 0x1ecf60, kAfterGameBody = 0x163324, kAfterHud = 0x163424, kAfterDebrisBody = 0x16344c, kAfterAmbientSoundManager = 0x163464, kAfterPhoneSound = 0x163474, kNextRecord = 0x1632f8, kNextEntry = 0x163340, kNextPed = 0x163380, kNextPedSlot = 0x1633a8, kNextStrategy = 0x1633e8, kNextHud = 0x163418, kNextBody = 0x163440
+    };
+    const auto finish = [&] { call.close64(0x50, {{s2, 0x20}, {ra, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextRecord:
+        goto nextRecord;
+    case kAfterGameBody:
+        goto afterGameBody;
+    case kNextEntry:
+        goto nextEntry;
+    case kNextPed:
+        goto nextPed;
+    case kNextPedSlot:
+        goto nextPedSlot;
+    case kNextStrategy:
+        goto nextStrategy;
+    case kNextHud:
+        goto nextHud;
+    case kAfterHud:
+        goto afterHud;
+    case kNextBody:
+        goto nextBody;
+    case kAfterDebrisBody:
+        goto afterDebrisBody;
+    case kAfterAmbientSoundManager:
+        goto afterAmbientSoundManager;
+    case kAfterPhoneSound:
+        goto afterPhoneSound;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s2, 0x20}, {ra, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
+    call.leave(v0, 0x150000);
+    call.leave64(v0, call.reg64(v0) | 0x57cull);
+    call.move(s2, a0);
+    call.leave(v1, 1);
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.leave(a1, 1);
+    call.leave(a0, 0xffffffff);
+nextRecord:
+    call.write<uint32_t>(call.reg(v0) + 0x2440, call.reg(a1));
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.write<uint32_t>(call.reg(v0) + 0x2444, 0);
+    call.write<uint32_t>(call.reg(v0) + 0x2448, 0);
+    call.leave(v0, call.reg(v0) + 0x2454);
+    if (call.reg64(v1) != call.reg64(a0))
+    {
+        if (call.checkpoint(32, kNextRecord)) return;
+        goto nextRecord;
+    }
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x3470ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kRigidBodyCtor, kAfterGameBody)) return;
+afterGameBody:
+    call.leave(v0, 0x190000);
+    call.leave(a1, 0xffffffff);
+    call.leave64(v0, call.reg64(v0) | 0xe2d0ull);
+    call.leave(v1, 0x13);
+    call.leave(a0, call.reg(s2) + call.reg(v0));
+    call.write<uint8_t>(call.reg(a0), 0);
+    call.leave(v0, call.reg(a0) + 0x10);
+nextEntry:
+    call.write<uint8_t>(call.reg(v0), 0);
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.write<uint8_t>(call.reg(v0) + 1, 0);
+    call.leave(v0, call.reg(v0) + 0x670);
+    if (call.reg64(v1) != call.reg64(a1))
+    {
+        if (call.checkpoint(32, kNextEntry)) return;
+        goto nextEntry;
+    }
+    call.leave64(v0, 0 | 0x80d0ull);
+    call.leave(v1, 0x4e0000);
+    call.leave(a1, call.reg(a0) + call.reg(v0));
+    call.leave(v1, call.reg(v1) + 0x4bb8);
+    // o_vt_10AttractPed;
+    call.leave(a3, call.reg(a1) + 0x3600);
+    call.move(v0, a1);
+    call.leave(a0, 0x5f);
+    call.leave(a2, 0xffffffff);
+nextPed:
+    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    call.leave(a0, call.reg(a0) - 0x1);
+    call.leave(v0, call.reg(v0) + 0x90);
+    if (call.reg64(a0) != call.reg64(a2))
+    {
+        if (call.checkpoint(32, kNextPed)) return;
+        goto nextPed;
+    }
+    call.leave(v1, call.reg(a3) + 0x5f);
+    call.leave(v0, 0x5f);
+nextPedSlot:
+    call.write<uint8_t>(call.reg(v1), call.reg(v0));
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.leave(v0, call.reg(v0) - 0x1);
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        if (call.checkpoint(32, kNextPedSlot)) return;
+        goto nextPedSlot;
+    }
+    call.leave(v1, 0x1a0000);
+    call.write<uint8_t>(call.reg(a1) + 0x3660, 0);
+    call.leave64(v1, call.reg64(v1) | 0xace0ull);
+    call.leave(v0, 0x4e0000);
+    call.leave(v0, call.reg(v0) + 0x7410);
+    // o_vt_14CorpseStrategy;
+    call.leave(v1, call.reg(s2) + call.reg(v1));
+    call.leave(a0, 2);
+    call.leave(a1, 0xffffffff);
+nextStrategy:
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    call.leave(a0, call.reg(a0) - 0x1);
+    call.leave(v1, call.reg(v1) + 0x50);
+    if (call.reg64(a0) != call.reg64(a1))
+    {
+        if (call.checkpoint(32, kNextStrategy)) return;
+        goto nextStrategy;
+    }
+    call.leave(v0, 0x1a0000);
+    call.leave(s1, 3);
+    call.leave64(v0, call.reg64(v0) | 0xbe50ull);
+    call.leave(s3, 0xffffffff);
+    call.leave(s0, call.reg(s2) + call.reg(v0));
+nextHud:
+    call.move(a0, s0);
+    call.leave(s1, call.reg(s1) - 0x1);
+    if (call.callGuest(8, kHudCtor, kAfterHud)) return;
+afterHud:
+    call.leave(s0, call.reg(s0) + 0xa00);
+    if (call.reg64(s1) != call.reg64(s3))
+    {
+        if (call.checkpoint(32, kNextHud)) return;
+        goto nextHud;
+    }
+    call.leave(v0, 0x1b0000);
+    call.leave(s1, 9);
+    call.leave64(v0, call.reg64(v0) | 0x1e10ull);
+    call.leave(s3, 0xffffffff);
+    call.leave(s0, call.reg(s2) + call.reg(v0));
+nextBody:
+    call.leave(a0, call.reg(s0) + 0x10);
+    call.leave(s1, call.reg(s1) - 0x1);
+    if (call.callGuest(8, kRigidBodyCtor, kAfterDebrisBody)) return;
+afterDebrisBody:
+    call.leave(s0, call.reg(s0) + 0x110);
+    if (call.reg64(s1) != call.reg64(s3))
+    {
+        if (call.checkpoint(32, kNextBody)) return;
+        goto nextBody;
+    }
+    call.leave(a0, 0x1b0000);
+    call.leave64(a0, call.reg64(a0) | 0x2a50ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kAmbientSoundManagerCtor, kAfterAmbientSoundManager)) return;
+afterAmbientSoundManager:
+    call.leave(a0, 0x1b0000);
+    call.leave64(a0, call.reg64(a0) | 0x3950ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kPhoneSoundCtor, kAfterPhoneSound)) return;
+    goto afterPhoneSound;
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+afterPhoneSound:
+    call.move(v0, s2);
+    return finish();
+}
+TMB_RESUMES(0x1632c0, 0x1632f8u, 0x163324u, 0x163340u, 0x163380u, 0x1633a8u, 0x1633e8u, 0x163418u, 0x163424u, 0x163440u, 0x16344cu, 0x163464u, 0x163474u);

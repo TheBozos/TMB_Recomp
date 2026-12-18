@@ -2,6 +2,7 @@
 // angle far out of range) the remainder by 2 pi. Written by hand from the lifted routines.
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 #include <cstdint>
 #include <cstring>

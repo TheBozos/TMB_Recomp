@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -80,3 +81,524 @@ TMB_ROUTINE(0x201708, "skeletonPush__FPP9_hierheadsPA3_A3_f", calls, none)
     call.write<uint16_t>(entry + 4, static_cast<uint16_t>(call.reg(a3)));
     call.jumpGuest(kCopyMatrix);
 }
+// void skeletonTraverse(_hierhead *skel, int set, _animInst *inst): walks the skeleton's nodes with a stack
+// (skeletonPush/Pop; curStackIndex = -1, the root an identity matrix in sp), building each joint's matrix in
+// animMatStack (64 bytes by the stack index). Opcode 17 joints, when dirty (animationCheckDirty) and weighted
+// (+0x10 channel of inst +4, or 1), take their animated channels (+0x12..+0x1c into +0x20..+0x38), are rotated
+// (mathfRotMatrixPRH of the negated angles into sp+0x80) between their bind matrices (+0x40, +0x80 by flags 0x10000 /
+// 0x20000 of +0xc0) and moved (+0x30); opcode 1 copies the parent, opcode 3 translates by +0x10, opcode 4 multiplies
+// by +0x10. Each result is multiplied into the skin's matrix (the node's skin index at skel +8, its pointer from
+// inst +0x14 [set]) and the children pushed (child counts at +4, +8).
+// fp skel, s4 inst, s3 the channel values, s1 the node, s0 its matrix, s2 sp+0x40, s7 sp+0x90, s5/s6 node indexes.
+TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAnimationCheckDirty = 0x1be768, kAnimationClearDirty = 0x1be8c0, kMathfMulMatrix = 0x1da318, kMathfAddVector = 0x1daef0, kMathfCopyMatrix = 0x1daff8, kMathfUnitMatrix = 0x1db098, kMathfRotMatrixPRH = 0x1db370, kSkeletonPush = 0x201708, kSkeletonPop = 0x201750, kAfterMathfUnitMatrix1 = 0x201808, kAfterSkeletonPush1 = 0x201818, kAfterAnimationCheckDirty = 0x2018a4, kAfterMathfRotMatrixPRH = 0x201a04, kAfterMathfMulMatrix1 = 0x201a30, kAfterMathfMulMatrix2 = 0x201a40, kAfterMathfMulMatrix3 = 0x201a54, kAfterMathfCopyMatrix1 = 0x201a60, kAfterMathfCopyMatrix2 = 0x201a7c, kAfterMathfMulMatrix4 = 0x201a8c, kAfterMathfAddVector1 = 0x201a9c, kAfterMathfMulMatrix5 = 0x201ac0, kAfterMathfMulMatrix6 = 0x201af8, kAfterAnimationClearDirty = 0x201b04, kAfterMathfCopyMatrix3 = 0x201b38, kAfterMathfMulMatrix7 = 0x201b70, kAfterMathfUnitMatrix2 = 0x201b94, kAfterMathfAddVector2 = 0x201ba4, kAfterMathfMulMatrix8 = 0x201bc0, kAfterMathfMulMatrix9 = 0x201bf8, kAfterMathfMulMatrix10 = 0x201c30, kAfterMathfMulMatrix11 = 0x201c68, kAfterSkeletonPush2 = 0x201c84, kAfterSkeletonPop = 0x201c98, kNextNode = 0x201858
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x190, {{fp, 0x170}, {s4, 0x130}, {s0, 0xf0}, {s7, 0x160}, {s6, 0x150}, {s5, 0x140}, {s3, 0x120}, {s2, 0x110}, {s1, 0x100}, {ra, 0x180}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterMathfUnitMatrix1:
+        goto afterMathfUnitMatrix1;
+    case kAfterSkeletonPush1:
+        goto afterSkeletonPush1;
+    case kNextNode:
+        goto nextNode;
+    case kAfterAnimationCheckDirty:
+        goto afterAnimationCheckDirty;
+    case kAfterMathfRotMatrixPRH:
+        goto afterMathfRotMatrixPRH;
+    case kAfterMathfMulMatrix1:
+        goto afterMathfMulMatrix1;
+    case kAfterMathfMulMatrix2:
+        goto afterMathfMulMatrix2;
+    case kAfterMathfMulMatrix3:
+        goto afterMathfMulMatrix3;
+    case kAfterMathfCopyMatrix1:
+        goto afterMathfCopyMatrix1;
+    case kAfterMathfCopyMatrix2:
+        goto afterMathfCopyMatrix2;
+    case kAfterMathfMulMatrix4:
+        goto afterMathfMulMatrix4;
+    case kAfterMathfAddVector1:
+        goto afterMathfAddVector1;
+    case kAfterMathfMulMatrix5:
+        goto afterMathfMulMatrix5;
+    case kAfterMathfMulMatrix6:
+        goto afterMathfMulMatrix6;
+    case kAfterAnimationClearDirty:
+        goto afterAnimationClearDirty;
+    case kAfterMathfCopyMatrix3:
+        goto afterMathfCopyMatrix3;
+    case kAfterMathfMulMatrix7:
+        goto afterMathfMulMatrix7;
+    case kAfterMathfUnitMatrix2:
+        goto afterMathfUnitMatrix2;
+    case kAfterMathfAddVector2:
+        goto afterMathfAddVector2;
+    case kAfterMathfMulMatrix8:
+        goto afterMathfMulMatrix8;
+    case kAfterMathfMulMatrix9:
+        goto afterMathfMulMatrix9;
+    case kAfterMathfMulMatrix10:
+        goto afterMathfMulMatrix10;
+    case kAfterMathfMulMatrix11:
+        goto afterMathfMulMatrix11;
+    case kAfterSkeletonPush2:
+        goto afterSkeletonPush2;
+    case kAfterSkeletonPop:
+        goto afterSkeletonPop;
+    default:
+        return;
+    }
+    call.open64(0x190, {{fp, 0x170}, {s4, 0x130}, {s0, 0xf0}, {s7, 0x160}, {s6, 0x150}, {s5, 0x140}, {s3, 0x120}, {s2, 0x110}, {s1, 0x100}, {ra, 0x180}});
+    call.leave(v0, 0xffffffff);
+    call.move(fp, a0);
+    call.move(s4, a2);
+    call.move(s0, a1);
+    call.move(a0, sp);
+    call.leave(s6, 0);
+    call.write<uint32_t>(sym::curStackIndex, call.reg(v0));
+    call.leave(s3, call.reg(s4) + 4);
+    if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix1)) return;
+afterMathfUnitMatrix1:
+    call.move(a0, fp);
+    call.leave(a1, 0);
+    call.move(a2, sp);
+    if (call.callGuest(8, kSkeletonPush, kAfterSkeletonPush1)) return;
+afterSkeletonPush1:
+    call.leave(v0, call.sp() + 0x80);
+    call.leave(v1, call.reg(fp) + 8);
+    call.write<uint32_t>(call.sp() + 0xe0, call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0xdc, call.reg(v1));
+    call.leave(s0, call.reg(s0) << 2);
+    call.leave(a0, call.sp() + 0x30);
+    call.leave(v0, call.sp() + 0xd0);
+    call.leave(v1, call.sp() + 0xd4);
+    call.write<uint32_t>(call.sp() + 0xe4, call.reg(s0));
+    call.leave(s7, call.sp() + 0x90);
+    call.leave(s2, call.sp() + 0x40);
+    call.leave(s5, 1);
+    call.write<uint32_t>(call.sp() + 0xd8, call.reg(a0));
+    call.write<uint32_t>(call.sp() + 0xe8, call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0xec, call.reg(v1));
+    goto pop;
+nextNode:
+    call.leave(v1, 3);
+    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave64(a0, call.reg64(v0) & 0x3full);
+    call.leave(v0, call.reg64(a0) < 0x4ull);
+    if (call.reg64(a0) == call.reg64(v1))
+        goto translateNode;
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto checkOpcode4;
+    }
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(a0, call.read<uint32_t>(call.sp() + 0xe8));
+        if (c)
+            goto copyParent;
+    }
+     goto popNext;
+checkOpcode4:
+    call.leave(v0, 4);
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(v0, 0x11);
+        if (c)
+            goto multiplyNode;
+    }
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(a0, call.read<uint32_t>(call.sp() + 0xe8));
+        if (c)
+            goto popNext;
+    }
+    call.move(a0, s4);
+    call.move(a1, s1);
+    if (call.callGuest(8, kAnimationCheckDirty, kAfterAnimationCheckDirty)) return;
+afterAnimationCheckDirty:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x10))));
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+        goto weight;
+    }
+    call.leave(at, 0x3f800000); // 1.0f
+    f[1] = call.reg(at);
+     goto checkWeight;
+weight:
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    f[1] = call.read<uint32_t>(call.reg(v0));
+checkWeight:
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xe8));
+    if (bozo::fcond(ctx))
+        goto popNext;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xc4));
+    call.leave(a0, call.read<uint32_t>(call.reg(s4) + 0xc));
+    call.leave(v0, call.reg(v0) << 6);
+    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 0xc0)));
+    call.leave(s0, call.reg(a0) + call.reg(v0));
+    if (call.reg64(v1) == 0)
+        goto afterMathfAddVector1;
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x12))));
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    {
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x14))));
+        goto checkChannel2;
+    }
+    call.leave(v1, call.reg(v1) << 2);
+    if (call.reg64(s3) == 0)
+        goto channel1;
+    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    call.write<uint32_t>(call.reg(s1) + 0x20, f[0]);
+channel1:
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x14))));
+checkChannel2:
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    {
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x16))));
+        goto checkChannel3;
+    }
+    call.leave(v1, call.reg(v1) << 2);
+    if (call.reg64(s3) == 0)
+        goto channel2;
+    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    call.write<uint32_t>(call.reg(s1) + 0x24, f[0]);
+channel2:
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x16))));
+checkChannel3:
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    {
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x18))));
+        goto checkChannel4;
+    }
+    call.leave(v1, call.reg(v1) << 2);
+    if (call.reg64(s3) == 0)
+        goto channel3;
+    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    call.write<uint32_t>(call.reg(s1) + 0x28, f[0]);
+channel3:
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x18))));
+checkChannel4:
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    {
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x1a))));
+        goto checkChannel5;
+    }
+    call.leave(v1, call.reg(v1) << 2);
+    if (call.reg64(s3) == 0)
+        goto channel4;
+    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    call.write<uint32_t>(call.reg(s1) + 0x30, f[0]);
+channel4:
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x1a))));
+checkChannel5:
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    {
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x1c))));
+        goto checkChannel6;
+    }
+    call.leave(v1, call.reg(v1) << 2);
+    if (call.reg64(s3) == 0)
+        goto channel5;
+    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    call.write<uint32_t>(call.reg(s1) + 0x34, f[0]);
+channel5:
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x1c))));
+checkChannel6:
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+    {
+        f[1] = call.read<uint32_t>(call.reg(s1) + 0x20);
+        goto rotate;
+    }
+    call.leave(v1, call.reg(v1) << 2);
+    if (call.reg64(s3) == 0)
+        goto channel6;
+    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    call.write<uint32_t>(call.reg(s1) + 0x38, f[0]);
+channel6:
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x20);
+rotate:
+    call.move(a0, s0);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xe0));
+    f[1] = f[1] ^ 0x80000000;
+    call.write<uint32_t>(call.sp() + 0x80, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x24);
+    f[0] = f[0] ^ 0x80000000;
+    call.write<uint32_t>(call.sp() + 0x84, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x28);
+    f[1] = f[1] ^ 0x80000000;
+    call.write<uint32_t>(call.sp() + 0x88, f[1]);
+    if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH)) return;
+afterMathfRotMatrixPRH:
+    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 0xc0));
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x20000);
+        if (c)
+            goto checkSecondBind;
+    }
+    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    call.move(a0, s7);
+    if (call.reg64(v0) == 0)
+        goto firstBind;
+    call.leave(a1, call.reg(s1) + 0x40);
+    call.move(a2, s0);
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1)) return;
+afterMathfMulMatrix1:
+    call.move(a0, s0);
+    call.move(a1, s7);
+    call.leave(a2, call.reg(s1) + 0x80);
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2)) return;
+afterMathfMulMatrix2:
+    call.leave(a0, call.reg(s0) + 0x30);
+    goto translate;
+firstBind:
+    call.leave(a1, call.reg(s1) + 0x40);
+    call.move(a2, s0);
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix3)) return;
+afterMathfMulMatrix3:
+    call.move(a0, s0);
+    call.move(a1, s7);
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1)) return;
+afterMathfCopyMatrix1:
+    call.leave(a0, call.reg(s0) + 0x30);
+    goto translate;
+checkSecondBind:
+    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    call.move(a0, s7);
+    if (call.reg64(v0) == 0)
+        goto afterMathfMulMatrix4;
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2)) return;
+afterMathfCopyMatrix2:
+    call.move(a0, s0);
+    call.move(a1, s7);
+    call.leave(a2, call.reg(s1) + 0x80);
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix4)) return;
+afterMathfMulMatrix4:
+    call.leave(a0, call.reg(s0) + 0x30);
+translate:
+    call.leave(a2, call.reg(s1) + 0x30);
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+afterMathfAddVector1:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
+    call.move(a1, s0);
+    call.leave(a0, 0x4e0000);
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 4))));
+    call.leave(v1, call.reg(a0) + 0x15b0);
+    // animMatStack;
+    call.move(a0, s2);
+    call.leave(a2, call.reg(s0) << 6);
+    call.leave(a2, call.reg(a2) + call.reg(v1));
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix5)) return;
+afterMathfMulMatrix5:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xdc));
+    call.leave(v0, call.reg(v1) + call.reg(s6));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    {
+        const bool c = static_cast<int64_t>(call.reg64(a0)) < 0;
+        call.leave(a0, call.reg(a0) << 6);
+        if (c)
+            goto afterMathfMulMatrix6;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x14));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xe4));
+    call.move(a2, s2);
+    call.leave(a1, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, call.reg(a1) + call.reg(a0));
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix6)) return;
+afterMathfMulMatrix6:
+    call.move(a0, s4);
+    call.move(a1, s1);
+    if (call.callGuest(8, kAnimationClearDirty, kAfterAnimationClearDirty)) return;
+afterAnimationClearDirty:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, call.reg(s1) + 0xcc);
+    if (call.reg64(v0) == 0)
+        goto afterSkeletonPush2;
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 4))));
+    goto push;
+copyParent:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
+    call.leave(a0, 0x4e0000);
+    call.leave(v1, call.reg(a0) + 0x15b0);
+    // animMatStack;
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 4))));
+    call.move(a0, s2);
+    call.leave(a1, call.reg(s0) << 6);
+    call.leave(a1, call.reg(a1) + call.reg(v1));
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix3)) return;
+afterMathfCopyMatrix3:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xdc));
+    call.leave(v0, call.reg(v1) + call.reg(s6));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    {
+        const bool c = static_cast<int64_t>(call.reg64(a0)) < 0;
+        call.leave(a0, call.reg(a0) << 6);
+        if (c)
+            goto afterMathfMulMatrix7;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x14));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xe4));
+    call.move(a2, s2);
+    call.leave(a1, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, call.reg(a1) + call.reg(a0));
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix7)) return;
+afterMathfMulMatrix7:
+    call.leave(a1, call.read<uint16_t>((call.reg(s1) + 8)));
+    {
+        const bool c = call.reg64(a1) == 0;
+        call.leave(a1, call.reg(a1) << 16);
+        if (c)
+            goto afterSkeletonPush2;
+    }
+    call.leave(a0, call.reg(s1) + 0x20);
+    goto pushChildren;
+translateNode:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
+    call.move(a0, sp);
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 4))));
+    if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix2)) return;
+afterMathfUnitMatrix2:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd8));
+    call.leave(a2, call.reg(s1) + 0x10);
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+afterMathfAddVector2:
+    call.leave(a0, 0x4e0000);
+    call.leave(v0, call.reg(s0) << 6);
+    call.leave(a2, call.reg(a0) + 0x15b0);
+    // animMatStack;
+    call.move(a1, sp);
+    call.leave(a2, call.reg(v0) + call.reg(a2));
+    call.move(a0, s2);
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix8)) return;
+afterMathfMulMatrix8:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xdc));
+    call.leave(v0, call.reg(v1) + call.reg(s6));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    {
+        const bool c = static_cast<int64_t>(call.reg64(a0)) < 0;
+        call.leave(a0, call.reg(a0) << 6);
+        if (c)
+            goto afterMathfMulMatrix9;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x14));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xe4));
+    call.move(a2, s2);
+    call.leave(a1, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, call.reg(a1) + call.reg(a0));
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix9)) return;
+afterMathfMulMatrix9:
+    call.leave(a1, call.read<uint16_t>((call.reg(s1) + 8)));
+    {
+        const bool c = call.reg64(a1) == 0;
+        call.leave(a1, call.reg(a1) << 16);
+        if (c)
+            goto afterSkeletonPush2;
+    }
+    call.leave(a0, call.reg(s1) + 0x1c);
+    goto pushChildren;
+multiplyNode:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
+    call.leave(a0, 0x4e0000);
+    call.leave(v1, call.reg(a0) + 0x15b0);
+    // animMatStack;
+    call.leave(a1, call.reg(s1) + 0x10);
+    call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 4))));
+    call.move(a0, s2);
+    call.leave(a2, call.reg(s0) << 6);
+    call.leave(a2, call.reg(a2) + call.reg(v1));
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix10)) return;
+afterMathfMulMatrix10:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xdc));
+    call.leave(v0, call.reg(v1) + call.reg(s6));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    {
+        const bool c = static_cast<int64_t>(call.reg64(a0)) < 0;
+        call.leave(a0, call.reg(a0) << 6);
+        if (c)
+            goto afterMathfMulMatrix11;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x14));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xe4));
+    call.move(a2, s2);
+    call.leave(a1, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, call.reg(a1) + call.reg(a0));
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix11)) return;
+afterMathfMulMatrix11:
+    call.leave(a1, call.read<uint16_t>((call.reg(s1) + 8)));
+    {
+        const bool c = call.reg64(a1) == 0;
+        call.leave(a1, call.reg(a1) << 16);
+        if (c)
+            goto afterSkeletonPush2;
+    }
+    call.leave(a0, call.reg(s1) + 0x50);
+pushChildren:
+    call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 16));
+push:
+    call.move(a2, s2);
+    if (call.callGuest(8, kSkeletonPush, kAfterSkeletonPush2)) return;
+afterSkeletonPush2:
+    call.move(s6, s5);
+    call.leave(s5, call.reg(s5) + 1);
+pop:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xe8));
+popNext:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xec));
+    if (call.callGuest(8, kSkeletonPop, kAfterSkeletonPop)) return;
+afterSkeletonPop:
+    call.leave(s1, call.read<uint32_t>(call.sp() + 0xd4));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextNode)) return;
+        goto nextNode;
+    }
+    return finish();
+}
+TMB_RESUMES(0x2017b8, 0x201808u, 0x201818u, 0x201858u, 0x2018a4u, 0x201a04u, 0x201a30u, 0x201a40u, 0x201a54u, 0x201a60u, 0x201a7cu, 0x201a8cu, 0x201a9cu, 0x201ac0u, 0x201af8u, 0x201b04u, 0x201b38u, 0x201b70u, 0x201b94u, 0x201ba4u, 0x201bc0u, 0x201bf8u, 0x201c30u, 0x201c68u, 0x201c84u, 0x201c98u);

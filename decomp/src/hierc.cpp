@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -1431,3 +1432,498 @@ made:
     close();
 }
 TMB_RESUMES(0x1d3ec8, 0x1d3f04u, 0x1d4040u, 0x1d4070u, 0x1d4080u, 0x1d4098u, 0x1d40a4u, 0x1d40c4u, 0x1d40d4u, 0x1d40e4u);
+// void vu0HierRotateAsm(float m[3][3][4]?, int entry): starts a rotation node's transform on VU0: the quad at
+// m + 0x30 (the translation) to vf5, the three rows at m, m + 0x10, m + 0x20 to vf1-vf3, vi10 = entry * 12 (the
+// entry's quadword in VU0 memory; the product in v0 and LO/HI), then microprogram 0x670. m = m as the original
+// leaves it. Every VU0 instruction goes through the native-instruction hook first, its fallback after.
+TMB_ROUTINE(0x1d47f8, "vu0HierRotateAsm__FPA3_A3_fi", leaf, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, m = 6
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    call.move(m, a0);
+    call.leave(v0, 0xc); // 12 quadwords a matrix-stack entry
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4804))
+        tmb::decomp::lifted::ld128(call, (call.reg(m) + 0x30), &vf[5]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4808))
+        tmb::decomp::lifted::ld128(call, call.reg(m), &vf[1]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d480c))
+        tmb::decomp::lifted::ld128(call, (call.reg(m) + 0x10), &vf[2]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4810))
+        tmb::decomp::lifted::ld128(call, (call.reg(m) + 0x20), &vf[3]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4814))
+        ctx->vi[10] = call.reg(v0) & 0xFFFFu;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d481c))
+    {
+        ctx->pc = 0x1d481c;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x670);
+    }
+    return;
+}
+
+// int vu0FovTestResAsm(void): the field-of-view test's result from VU0 (hierFovTest2Asm's microprogram): vi5 + 1
+// when vi2 is 0, else 0. v0 = vi2 and v1 = vi5 are read through the native-instruction hooks. Resumable at the
+// return of the "else 0" branch.
+TMB_ROUTINE(0x1d4820, "vu0FovTestResAsm__Fv", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3
+    };
+    enum : uint32_t
+    {
+        kAtReturnZero = 0x1d4838
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAtReturnZero:
+        goto atReturnZero;
+    default:
+        return;
+    }
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4820))
+        call.leave64(v0, ctx->vi[2] & 0xFFFFu);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4824))
+        call.leave64(v1, ctx->vi[5] & 0xFFFFu);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0);
+        if (c)
+            goto atReturnZero;
+    }
+    call.leave(v0, call.reg(v1) + 1);
+    return;
+atReturnZero:
+    return;
+}
+TMB_RESUMES(0x1d4820, 0x1d4838u);
+
+// void vu0MulEoForTerObj(float m[4][4]): loads a terrain object's matrix into VU0: rows 0-2 to vf1-vf3 and row 3
+// (the translation, m + 0x30) to vf6, each through the native-instruction hook.
+TMB_ROUTINE(0x1d4840, "vu0MulEoForTerObj__FPA3_f", leaf, none)
+{
+    enum
+    {
+        a0 = 4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4840))
+        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[1]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4844))
+        tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x10), &vf[2]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4848))
+        tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x20), &vf[3]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4850))
+        tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x30), &vf[6]);
+    return;
+}
+
+// void hierPushAsm(_hierhead **children, int a1, unsigned count, unsigned eoCnt, unsigned *eo, float f,
+// _animCharInstance *inst): pushes an entry on the hierarchy stack in the scratchpad (0x70000000: +0x30 the next free
+// entry, +0x34 the depth). The entry (0x30 bytes): +0 the VU0 eo vector vf4 (sq, through the native-instruction
+// hook), +0xc children, +0x10 a1 (u16), +0x12 eoCnt (u16), +0x14 count, +0x18 eo, +0x1c f (its bits), +0x20 inst.
+// Then depth + 1 and the free entry moves up 0x30. Registers as the original leaves them: a3 = 0x70000000, t0 the
+// entry, t1 the next free entry, t2 the new depth, t3 = eoCnt, v1 = eo, v0 = inst, t4 = f's bits.
+TMB_ROUTINE(0x1d4858, "hierPushAsm__FPP9_hierheadiUiUiPUifP17_animCharInstance", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12
+    };
+    enum : uint32_t
+    {
+        kStack = 0x70000000u, kFree = 0x30, kDepth = 0x34, kEntrySize = 0x30
+    };
+    R5900Context *const ctx = call.ctx;
+    // The arguments moved out of the registers the stack's work reuses: eoCnt (a3), eo (t0), inst (t1), f (f12).
+    call.move(t3, a3);
+    call.move(v1, t0);
+    call.move(v0, t1);
+    call.leave(t4, ctx->fu[12]);
+    call.leave(a3, kStack);
+    call.leave(t2, call.read<uint32_t>(kStack + kDepth));
+    call.leave(t0, call.read<uint32_t>(kStack + kFree)); // the new entry
+    call.leave(t2, call.reg(t2) + 1);
+    call.leave(t1, call.reg(t0) + kEntrySize);
+    const uint32_t entry = call.reg(t0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d487cu))
+        tmb::decomp::lifted::st128(call, entry, &ctx->vu0_vf[4]); // the eo vector
+    call.write<uint16_t>(entry + 0x10, static_cast<uint16_t>(call.reg(a1)));
+    call.write<uint16_t>(entry + 0x12, static_cast<uint16_t>(call.reg(t3))); // eoCnt
+    call.write<uint32_t>(entry + 0x14, call.reg(a2)); // count
+    call.write<uint32_t>(entry + 0x18, call.reg(v1)); // eo
+    call.write<uint32_t>(entry + 0xc, call.reg(a0)); // children
+    call.write<uint32_t>(entry + 0x1c, call.reg(t4)); // f
+    call.write<uint32_t>(entry + 0x20, call.reg(v0)); // inst
+    call.write<uint32_t>(kStack + kDepth, call.reg(t2));
+    call.write<uint32_t>(kStack + kFree, call.reg(t1));
+}
+
+// int hierPop(_hierstackinfo *info, _hierhead **next): takes the next node from the hierarchy stack's top entry (info
+// +0x30 the entry past the top, +0x34 the depth; entries of 0x30 bytes, laid out as hierPushAsm writes them). An
+// empty stack (depth <= 0): the top moves down one entry and the depth becomes depth - 1. Else *next = *entry->children
+// (+0xc), the entry's eo vector (+0) back into vf4 (hook first), its +0x10, +0x12 (u16), +0x18, +0x1c, +0x20 copied to
+// info's, its count (+0x14) less one; while children remain the cursor steps to the next (+4), else the entry is
+// popped (top = entry, depth - 1). Returns info's depth (+0x34) as it is now.
+TMB_ROUTINE(0x1d48b0, "hierPop__FP14_hierstackinfoPP9_hierhead", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, entry = 6, info = 7, children = 8
+    };
+    enum : uint32_t
+    {
+        kNextChild = 0x1d491c, kEmpty = 0x1d4928, kSetDepth = 0x1d4930, kReturnDepth = 0x1d4934
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextChild:
+        goto nextChild;
+    case kEmpty:
+        goto empty;
+    case kSetDepth:
+        goto setDepth;
+    case kReturnDepth:
+        goto returnDepth;
+    default:
+        return;
+    }
+    call.move(info, a0);
+    call.leave(v0, call.read<uint32_t>(call.reg(info) + 0x30));
+    call.leave(v1, call.read<uint32_t>(call.reg(info) + 0x34));
+    call.leave(entry, call.reg(v0) - 0x30); // the top entry
+    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+        goto empty;
+    call.leave(children, call.read<uint32_t>(call.reg(entry) + 0xc));
+    call.leave(v0, call.read<uint32_t>(call.reg(children)));
+    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d48d0))
+        tmb::decomp::lifted::ld128(call, call.reg(entry), &vf[4]);
+    call.leave(v0, call.read<uint16_t>((call.reg(entry) + 0x10)));
+    call.leave(v1, call.read<uint32_t>(call.reg(entry) + 0x14));
+    call.write<uint16_t>(call.reg(info) + 0x10, call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.reg(entry) + 0x18));
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.leave(v0, call.read<uint16_t>((call.reg(entry) + 0x12)));
+    f[0] = call.read<uint32_t>(call.reg(entry) + 0x1c);
+    call.leave(a0, call.read<uint32_t>(call.reg(entry) + 0x20));
+    call.write<uint16_t>(call.reg(info) + 0x12, call.reg(v0));
+    call.write<uint32_t>(call.reg(info) + 0x18, call.reg(a1));
+    call.write<uint32_t>(call.reg(info) + 0x1c, f[0]);
+    call.write<uint32_t>(call.reg(info) + 0x20, call.reg(a0));
+    call.write<uint32_t>(call.reg(entry) + 0x14, call.reg(v1));
+    if (call.reg64(v1) != 0)
+        goto nextChild;
+    call.leave(v0, call.read<uint32_t>(call.reg(info) + 0x34));
+    call.write<uint32_t>(call.reg(info) + 0x30, call.reg(entry));
+    call.leave(v0, call.reg(v0) - 0x1);
+    goto setDepth;
+nextChild:
+    call.leave(v0, call.reg(children) + 4);
+    call.write<uint32_t>(call.reg(entry) + 0xc, call.reg(v0));
+    goto returnDepth;
+empty:
+    call.leave(v0, call.reg(v1) - 0x1);
+    call.write<uint32_t>(call.reg(info) + 0x30, call.reg(entry));
+setDepth:
+    call.write<uint32_t>(call.reg(info) + 0x34, call.reg(v0));
+returnDepth:
+    call.leave(v0, call.read<uint32_t>(call.reg(info) + 0x34));
+    return;
+}
+TMB_RESUMES(0x1d48b0, 0x1d491cu, 0x1d4928u, 0x1d4930u, 0x1d4934u);
+
+// void hierLodEC(QwData *p, QwData *out): the squared distance used for a level-of-detail pick: vf3 = p + vf4 (the
+// eo translation; xyz), vf5 = vf3 * vf3 (xyz), vf6.x = vf5.x + vf5.y + vf5.z; vf6 stored at out. Each VU0 instruction
+// through the native-instruction hook first.
+TMB_ROUTINE(0x1d4940, "hierLodEC__FP6QwDataT0", leaf, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4940))
+        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[1]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4944))
+        bozo::vu0::add(ctx, vf[3], vf[1], vf[4], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4948))
+        bozo::vu0::mul(ctx, vf[5], vf[3], vf[3], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d494c))
+        bozo::vu0::add(ctx, vf[6], vf[5], bozo::vu0::bc(vf[5], 1), 8);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4950))
+        bozo::vu0::add(ctx, vf[6], vf[6], bozo::vu0::bc(vf[5], 2), 8);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4958))
+        tmb::decomp::lifted::st128(call, call.reg(a1), &vf[6]);
+    return;
+}
+
+// void vu0GetNearRangeAsm(QwData *out): *out = vf30 (the near-range vector the microprograms keep), through the hook.
+TMB_ROUTINE(0x1d5078, "vu0GetNearRangeAsm__FP6QwData", leaf, none)
+{
+    enum
+    {
+        a0 = 4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d507c))
+        tmb::decomp::lifted::st128(call, call.reg(a0), &vf[30]);
+    return;
+}
+
+// int vu0WaitForIt(void): v0 = vi10 (cfc2 with the interlock: waits for the running microprogram), through the hook.
+TMB_ROUTINE(0x1d5080, "vu0WaitForIt__Fv", leaf, none)
+{
+    enum
+    {
+        v0 = 2
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5080))
+        call.leave64(v0, ctx->vi[10] & 0xFFFFu);
+    return;
+}
+
+// void vu0GetEoAsm(QwData *out): *out = vf4 (the eo vector), through the hook.
+TMB_ROUTINE(0x1d5090, "vu0GetEoAsm__FP6QwData", leaf, none)
+{
+    enum
+    {
+        a0 = 4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5094))
+        tmb::decomp::lifted::st128(call, call.reg(a0), &vf[4]);
+    return;
+}
+TMB_WAITS(0x1d5090);
+
+// void vu0AddTranslateAsm(QwData *t): vf1 = *t; vf4.xyz += vf1.xyz (the eo vector moved by a translation), each
+// through the hook.
+TMB_ROUTINE(0x1d5098, "vu0AddTranslateAsm__FP6QwData", leaf, none)
+{
+    enum
+    {
+        a0 = 4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5098))
+        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[1]);
+    /* vnop */
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d50a4))
+        bozo::vu0::add(ctx, vf[4], vf[1], vf[4], 14);
+    return;
+}
+TMB_WAITS(0x1d5098);
+
+// void vu0LoadEoAsm(QwData *eo): vf4 = *eo (the eo vector), through the hook.
+TMB_ROUTINE(0x1d50a8, "vu0LoadEoAsm__FP6QwData", leaf, none)
+{
+    enum
+    {
+        a0 = 4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d50ac))
+        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[4]);
+    return;
+}
+TMB_WAITS(0x1d50a8);
+
+// void hierCtrlNode(_hierctrl *node, _hierhead **next, int entry): a control node picks one of two branches by BSP
+// tests: with all of its tests passing *next = node +4, else node +8 (when not null). p = -eo (the VU0 eo vector vf4,
+// stored through the native-instruction hook at sp and negated into sp +0x10). Tests: node +0xc (u8) of them, BSP
+// trees at node +0x10 (a word each), the kind at node +0xe (u8, re-read each round). Kind 0: bspPointTest(tree, p)
+// must give 0x200. Else a segment: the matrix of stack entry `entry` (hierGetMatStackAsm) times world +0x20 plus
+// the camera vehicle's position (mathfMulVec(m, sp +0x50, sp +0x60)), plus p, into sp +0x50; bspVecTest(tree, p,
+// sp +0x50, sp +0x20) must leave the 64-bit word at sp +0x48, masked 0x0000ffff0000ffff, at 1 << 33. The loop stops at
+// the first failure. node node, next next, entry entry, index the test index, passed "all passed", trees node +0x10, point p, segmentEnd sp +0x50.
+TMB_ROUTINE(0x1d4ab8, "hierCtrlNode", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, segmentEnd = 16, node = 17, index = 18, passed = 19, point = 20, trees = 21, entry = 22, next = 23, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMathfMulVec = 0x1da1e8, kBspVecTest = 0x201310, kBspPointTest = 0x2015c8, kHierGetMatStackAsm = 0x201eec, kAfterGetMat = 0x1d4b48, kAfterMulVec = 0x1d4b94, kAfterBspVecTest = 0x1d4be0, kAfterBspPointTest = 0x1d4c18, kNextTest = 0x1d4b38, kPointTest = 0x1d4c08, kTestDone = 0x1d4c20, kPick = 0x1d4c3c, kFailed = 0x1d4c4c, kSetNext = 0x1d4c50, kEnd = 0x1d4c58
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    const auto finish = [&] { call.close64(0x100, {{next, 0xe0}, {entry, 0xd0}, {passed, 0xa0}, {index, 0x90}, {node, 0x80}, {ra, 0xf0}, {trees, 0xc0}, {point, 0xb0}, {segmentEnd, 0x70}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextTest:
+        goto nextTest;
+    case kAfterGetMat:
+        goto afterGetMat;
+    case kAfterMulVec:
+        goto afterMulVec;
+    case kAfterBspVecTest:
+        goto afterBspVecTest;
+    case kPointTest:
+        goto pointTest;
+    case kAfterBspPointTest:
+        goto afterBspPointTest;
+    case kTestDone:
+        goto testDone;
+    case kPick:
+        goto pick;
+    case kFailed:
+        goto failed;
+    case kSetNext:
+        goto setNext;
+    case kEnd:
+        goto end;
+    default:
+        return;
+    }
+    call.open64(0x100, {{next, 0xe0}, {entry, 0xd0}, {passed, 0xa0}, {index, 0x90}, {node, 0x80}, {ra, 0xf0}, {trees, 0xc0}, {point, 0xb0}, {segmentEnd, 0x70}});
+    call.move(next, a1);
+    call.move(entry, a2);
+    call.leave(passed, 1);
+    call.leave(index, 0);
+    call.move(node, a0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4af4))
+        tmb::decomp::lifted::st128(call, call.sp(), &vf[4]);
+    f[0] = call.read<uint32_t>(call.sp());
+    f[1] = call.read<uint32_t>(call.sp() + 4);
+    f[2] = call.read<uint32_t>(call.sp() + 8);
+    f[0] = f[0] ^ 0x80000000;
+    f[1] = f[1] ^ 0x80000000;
+    call.leave(v0, call.read<uint8_t>((call.reg(node) + 0xc)));
+    f[2] = f[2] ^ 0x80000000;
+    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    call.leave(v0, call.reg64(index) < call.reg64(v0));
+    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    call.write<uint32_t>(call.sp() + 0x18, f[2]);
+    if (call.reg64(v0) == 0)
+        goto pick;
+    call.leave(trees, call.reg(node) + 0x10);
+    call.leave(point, call.sp() + 0x10);
+    call.leave(v0, call.read<uint8_t>((call.reg(node) + 0xe)));
+nextTest:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(index) << 2);
+        if (c)
+            goto pointTest;
+    }
+    call.move(a0, entry);
+    if (call.callGuest(8, kHierGetMatStackAsm, kAfterGetMat)) return;
+afterGetMat:
+    call.leave(a3, call.read<uint32_t>(sym::world));
+    call.leave(segmentEnd, call.sp() + 0x50);
+    call.leave(v1, call.read<uint32_t>(sym::gCameraVehicle));
+    call.move(a0, v0);
+    f[1] = call.read<uint32_t>(call.reg(a3) + 0x20);
+    call.move(a1, segmentEnd);
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    call.leave(a2, call.sp() + 0x60);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.sp() + 0x50, f[1]);
+    f[1] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[0] = call.read<uint32_t>(call.reg(a3) + 0x24);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 0x54, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(a3) + 0x28);
+    f[0] = call.read<uint32_t>(call.reg(v1) + 8);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.sp() + 0x58, f[1]);
+    if (call.callGuest(8, kMathfMulVec, kAfterMulVec)) return;
+afterMulVec:
+    f[2] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave(v0, call.reg(index) << 2);
+    f[3] = call.read<uint32_t>(call.sp() + 0x10);
+    call.leave(v0, call.reg(trees) + call.reg(v0));
+    f[1] = call.read<uint32_t>(call.sp() + 0x14);
+    call.move(a2, segmentEnd);
+    f[3] = bozo::fadd(ctx, f[3], f[2]);
+    f[4] = call.read<uint32_t>(call.sp() + 0x64);
+    f[0] = call.read<uint32_t>(call.sp() + 0x18);
+    call.move(a1, point);
+    f[2] = call.read<uint32_t>(call.sp() + 0x68);
+    f[1] = bozo::fadd(ctx, f[1], f[4]);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, call.sp() + 0x20);
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    call.write<uint32_t>(call.sp() + 0x50, f[3]);
+    call.write<uint32_t>(call.sp() + 0x54, f[1]);
+    call.write<uint32_t>(call.sp() + 0x58, f[0]);
+    if (call.callGuest(8, kBspVecTest, kAfterBspVecTest)) return;
+afterBspVecTest:
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x48));
+    call.leave(v1, 0xffff);
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, call.reg64(v1) | 0xffffull);
+    call.leave(a0, 0x8000);
+    call.leave64(a0, call.reg64(a0) << 26);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave64(v0, call.reg64(v0) ^ call.reg64(a0));
+    if (call.reg64(v0) != 0)
+        call.leave64(passed, 0);
+    goto testDone;
+pointTest:
+    call.move(a1, point);
+    call.leave(v0, call.reg(trees) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    if (call.callGuest(8, kBspPointTest, kAfterBspPointTest)) return;
+afterBspPointTest:
+    call.leave64(v0, call.reg64(v0) ^ 0x200ull);
+    if (call.reg64(v0) != 0)
+        call.leave64(passed, 0);
+testDone:
+    call.leave(v0, call.reg(index) + 1);
+    call.leave64(index, call.reg64(v0) & 0xffull);
+    if (call.reg64(passed) == 0)
+        goto failed;
+    call.leave(v0, call.read<uint8_t>((call.reg(node) + 0xc)));
+    call.leave(v0, call.reg64(index) < call.reg64(v0));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint8_t>((call.reg(node) + 0xe)));
+        if (call.checkpoint(32, kNextTest)) return;
+        goto nextTest;
+    }
+pick:
+    if (call.reg64(passed) == 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(node) + 8));
+        goto setNext;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(node) + 4));
+    goto setNext;
+failed:
+    call.leave(a0, call.read<uint32_t>(call.reg(node) + 8));
+setNext:
+    if (call.reg64(a0) != 0)
+    {
+        call.write<uint32_t>(call.reg(next), call.reg(a0));
+        goto end;
+    }
+end:
+    return finish();
+}
+TMB_RESUMES(0x1d4ab8, 0x1d4b38u, 0x1d4b48u, 0x1d4b94u, 0x1d4be0u, 0x1d4c08u, 0x1d4c18u, 0x1d4c20u, 0x1d4c3cu, 0x1d4c4cu, 0x1d4c50u, 0x1d4c58u);
+TMB_WAITS(0x1d4ab8);

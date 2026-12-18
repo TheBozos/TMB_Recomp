@@ -5903,3 +5903,254 @@ doneLarge:
 }
 TMB_RESUMES(0x1c89e8, 0x1c8a98u, 0x1c8ab8u, 0x1c8ae4u, 0x1c8b00u, 0x1c8b20u, 0x1c8b48u, 0x1c8bb4u, 0x1c8bd0u, 0x1c8c08u, 0x1c8c6cu, 0x1c8c88u, 0x1c8cb8u, 0x1c8cf0u);
 TMB_WAITS(0x1c89e8);
+// int hdSphereTest(_fvector *center, float radius, float minDist2, _fvector *p): whether p lies inside a sphere about
+// center. d = p - center (xyz, on VU0: vf11 = *p, vf12 = *center, vf13 = vf11 - vf12, each through the native-
+// instruction hook) is kept in a 16-byte frame. With the camera-space test on (csTest): the test point's record
+// (**hdCsTestPts_4fbe48) decides the radius: its type (word 0 & 0x3f) 1 or 2 -> its own radius (+0x1c) + radius + 10,
+// else radius + 30; inside when |d|^2 < r^2. Without it: inside when |d|^2 < minDist2 raised to at least 225.
+// 1 inside, else 0 (v0).
+TMB_ROUTINE(0x1c6710, "hdSphereTest__FP8_fvectorffT0", leaf, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29
+    };
+    enum : uint32_t
+    {
+        kOwnRadius = 0x1c6754, kWideRadius = 0x1c6770, kCompareRadius = 0x1c6780, kNoCsTest = 0x1c67bc, kCompareMinDist = 0x1c67d8, kEnd = 0x1c680c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kOwnRadius:
+        goto ownRadius;
+    case kWideRadius:
+        goto wideRadius;
+    case kCompareRadius:
+        goto compareRadius;
+    case kNoCsTest:
+        goto noCsTest;
+    case kCompareMinDist:
+        goto compareMinDist;
+    case kEnd:
+        goto end;
+    default:
+        return;
+    }
+    call.open64(0x10, {});
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c6714))
+        tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c6718))
+        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c671c))
+        bozo::vu0::sub(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c6720))
+        tmb::decomp::lifted::st128(call, call.sp(), &vf[13]);
+    call.leave(v0, call.read<uint32_t>(sym::csTest));
+    call.leave(v1, call.read<uint32_t>(sym::hdCsTestPts_4fbe48));
+    if (call.reg64(v0) == 0)
+        goto noCsTest;
+    call.leave(a0, 2);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave64(v1, call.reg64(v1) & 0x3full); // the test point's type
+    call.leave(v0, 1);
+    if (call.reg64(v1) == call.reg64(a0))
+        goto ownRadius;
+    if (call.reg64(v1) != call.reg64(v0))
+        goto wideRadius;
+ownRadius:
+    f[0] = call.read<uint32_t>(call.reg(a1) + 0x1c);
+    call.leave(at, 0x41200000); // 10.0f
+    f[1] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[0], f[12]);
+    f[3] = bozo::fadd(ctx, f[0], f[1]);
+    goto compareRadius;
+wideRadius:
+    call.leave(at, 0x41f00000); // 30.0f
+    f[0] = call.reg(at);
+    f[3] = bozo::fadd(ctx, f[12], f[0]);
+compareRadius:
+    f[0] = call.read<uint32_t>(call.sp());
+    f[3] = bozo::fmul(ctx, f[3], f[3]);
+    f[2] = call.read<uint32_t>(call.sp() + 4);
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[1] = call.read<uint32_t>(call.sp() + 8);
+    f[2] = bozo::fmul(ctx, f[2], f[2]);
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
+    call.leave(v0, 1);
+    if (bozo::fcond(ctx))
+        goto end;
+    call.leave(v0, 0);
+    goto end;
+noCsTest:
+    call.leave(at, 0x43610000); // 225.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        f[13] = f[0];
+        goto compareMinDist;
+    }
+compareMinDist:
+    f[0] = call.read<uint32_t>(call.sp());
+    f[2] = call.read<uint32_t>(call.sp() + 4);
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[1] = call.read<uint32_t>(call.sp() + 8);
+    f[2] = bozo::fmul(ctx, f[2], f[2]);
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[13]));
+    call.leave(v0, 0);
+    if (!bozo::fcond(ctx))
+        goto end;
+    call.leave(v0, 1);
+end:
+    call.close64(0x10, {});
+}
+TMB_RESUMES(0x1c6710, 0x1c6754u, 0x1c6770u, 0x1c6780u, 0x1c67bcu, 0x1c67d8u, 0x1c680cu);
+
+// int hdLodNode(_hierlod *node, _hierhead **next): picks a level of detail by distance: dist2 = |hdCurStack + 0x10 -
+// node + 0x10|^2 (the difference on VU0 through the native-instruction hooks, kept in a 16-byte frame). For each of the
+// node's levels (+4, u16; ranges at +0x24 + 16 i, floats) in order, the first whose range exceeds dist2 is taken: the
+// current head's (**next) word 0 is copied into the stack's 64-bit word at hdCurStack + 0x28 (bits 18-31 into bits
+// 32-45 when any is set, then bits 7-17 into bits 16-26 when any is set), *next = the level's head (+0x28 + 16 i) and
+// 1 returned. None: 0. a0 is the level index (a scratch register once a level is taken), levelOffset its offset (16 i).
+TMB_ROUTINE(0x1c69a0, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, levelOffset = 6, node = 7, next = 8, sp = 29
+    };
+    enum : uint32_t
+    {
+        kNextLevel = 0x1c6a00, kNoHighBits = 0x1c6a64, kTakeLevel = 0x1c6aa4, kSkipLevel = 0x1c6ab8, kNoLevel = 0x1c6ac4, kEnd = 0x1c6ac8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextLevel:
+        goto nextLevel;
+    case kNoHighBits:
+        goto noHighBits;
+    case kTakeLevel:
+        goto takeLevel;
+    case kSkipLevel:
+        goto skipLevel;
+    case kNoLevel:
+        goto noLevel;
+    case kEnd:
+        goto end;
+    default:
+        return;
+    }
+    call.move(node, a0);
+    call.leave(v1, 0x510000); // (hdCurStack_512730 + 0x10 below)
+    call.leave(a0, 0);
+    call.open64(0x10, {});
+    call.move(next, a1);
+    call.leave(v1, call.reg(v1) + 0x2740); // hdCurStack_512730+0x10
+    call.leave(v0, call.reg(node) + 0x10);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c69bc))
+        tmb::decomp::lifted::ld128(call, call.reg(v1), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c69c0))
+        tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c69c4))
+        bozo::vu0::sub(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c69c8))
+        tmb::decomp::lifted::st128(call, call.sp(), &vf[13]);
+    f[1] = call.read<uint32_t>(call.sp());
+    f[2] = call.read<uint32_t>(call.sp() + 4);
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    f[0] = call.read<uint32_t>(call.sp() + 8);
+    f[2] = bozo::fmul(ctx, f[2], f[2]);
+    call.leave(a1, call.read<uint16_t>((call.reg(node) + 4)));
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    if (call.reg64(v0) == 0)
+        goto noLevel;
+    call.leave(v1, call.reg(node) + 0x24);
+    call.leave(levelOffset, call.reg(a0) << 4);
+nextLevel:
+    call.leave(v0, call.reg(v1) + call.reg(levelOffset));
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(a0, call.reg(a0) + 1);
+        goto skipLevel;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(next)));
+    call.leave(v0, 0xfffc0000);
+    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave64(v0, call.reg64(a1) & call.reg64(v0));
+    call.leave(a0, 0x510000);
+    if (call.reg64(v0) == 0)
+        goto noHighBits;
+    call.leave(v1, call.reg(a1) >> 18);
+    call.leave(a0, call.reg(a0) + 0x2730);
+    call.leave(a1, 0xffffc000);
+    call.leave64(a1, call.reg64(a1) << 16);
+    call.leave64(a1, call.reg64(a1) | 0xffffull);
+    call.leave64(a1, call.reg64(a1) << 16);
+    call.leave64(a1, call.reg64(a1) | 0xffffull);
+    call.leave64(v0, call.read<uint64_t>(call.reg(a0) + 0x28));
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v0, call.reg64(v0) & call.reg64(a1));
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint64_t>(call.reg(a0) + 0x28, call.reg64(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(next)));
+noHighBits:
+    call.leave(v1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, 0x30000);
+    call.leave64(v0, call.reg64(v0) | 0xff80ull);
+    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    call.leave(a1, 0x510000);
+    if (call.reg64(v0) == 0)
+        goto takeLevel;
+    call.leave(v1, call.reg(v1) >> 7);
+    call.leave(a1, call.reg(a1) + 0x2730);
+    call.leave64(v1, call.reg64(v1) & 0x7ffull);
+    call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 0x28));
+    call.leave(a0, 0xf8000000);
+    call.leave64(a0, call.reg64(a0) | 0xffffull);
+    call.leave64(v1, call.reg64(v1) << 16);
+    call.leave64(v0, call.reg64(v0) & call.reg64(a0));
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v0));
+takeLevel:
+    call.leave(a0, call.reg(node) + call.reg(levelOffset));
+    call.leave(v0, 1);
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x28));
+    call.write<uint32_t>(call.reg(next), call.reg(v1));
+    goto end;
+skipLevel:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
+    call.leave(levelOffset, call.reg(a0) << 4);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextLevel)) return;
+        goto nextLevel;
+    }
+noLevel:
+    call.leave(v0, 0);
+end:
+    call.close64(0x10, {});
+}
+TMB_RESUMES(0x1c69a0, 0x1c6a00u, 0x1c6a64u, 0x1c6aa4u, 0x1c6ab8u, 0x1c6ac4u, 0x1c6ac8u);
+TMB_WAITS(0x1c69a0);

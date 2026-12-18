@@ -54,3 +54,770 @@ TMB_ROUTINE(0x11ffb8, "dbGetCSForModel__FP9_hierhead", calls, none)
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x11ffb8, 0x11ffd0u, 0x11ffecu, 0x11fff4u);
+// void dbInitDb(_dbheader *, _vramAddrs vram): sets up every loaded level file (getNgpFilesLoaded). hdSaveColGrid(0),
+// then per file i: its address (getNgpAddr(i)), dbsRelocateViaPtrListFile(i, vram), and over its node list (count at
+// +0, nodes from +4): nodes of opcode 7 (animations) get animationSetGlobal(node, i); then each opcode-7 node gets
+// animationSetInstance(node, game's +0x1b3fd8) for files after the first, and every other node is walked
+// (dbsTraverse(&list[k + 1], dbProcInteractive (0x11fa68), sp (0, 0, 0)).
+// s3 the file, s4 the next file, s1 the file's list, s2 its nodes, s0 the node index, t0 the count, s6 vram,
+// s5 0x120000.
+TMB_ROUTINE(0x11f8e8, "dbInitDb__FP9_dbheader10_vramAddrs", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAnimationSetInstance = 0x1bfc50, kAnimationSetGlobal = 0x1bfe50, kDbsTraverse = 0x1c0300, kDbsRelocateViaPtrListFile = 0x1c0c28, kGetNgpFilesLoaded = 0x1c25a0, kGetNgpAddr = 0x1c2620, kHdSaveColGrid = 0x1c8780, kAfterHdSaveColGrid = 0x11f91c, kAfterGetNgpAddr = 0x11f930, kAfterDbsRelocateViaPtrListFile = 0x11f940, kAfterAnimationSetGlobal = 0x11f980, kAfterAnimationSetInstance = 0x11fa04, kAfterDbsTraverse = 0x11fa14, kAfterGetNgpFilesLoaded = 0x11fa30, kNextGlobal = 0x11f958, kNextNode = 0x11f9b0, kNextFile = 0x11f928
+    };
+    const auto finish = [&] { call.close64(0x90, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x80}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterHdSaveColGrid:
+        goto afterHdSaveColGrid;
+    case kNextFile:
+        goto nextFile;
+    case kAfterGetNgpAddr:
+        goto afterGetNgpAddr;
+    case kAfterDbsRelocateViaPtrListFile:
+        goto afterDbsRelocateViaPtrListFile;
+    case kNextGlobal:
+        goto nextGlobal;
+    case kAfterAnimationSetGlobal:
+        goto afterAnimationSetGlobal;
+    case kNextNode:
+        goto nextNode;
+    case kAfterAnimationSetInstance:
+        goto afterAnimationSetInstance;
+    case kAfterDbsTraverse:
+        goto afterDbsTraverse;
+    case kAfterGetNgpFilesLoaded:
+        goto afterGetNgpFilesLoaded;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x80}});
+    call.leave(a0, 0);
+    call.move(s6, a1);
+    call.leave(s3, 0);
+    if (call.callGuest(8, kHdSaveColGrid, kAfterHdSaveColGrid)) return;
+afterHdSaveColGrid:
+    call.leave(s5, 0x120000);
+    goto checkFile;
+nextFile:
+    call.leave(s0, 0);
+    if (call.callGuest(8, kGetNgpAddr, kAfterGetNgpAddr)) return;
+afterGetNgpAddr:
+    call.move(s1, v0);
+    call.move(a0, s3);
+    call.move(a1, s6);
+    if (call.callGuest(8, kDbsRelocateViaPtrListFile, kAfterDbsRelocateViaPtrListFile)) return;
+afterDbsRelocateViaPtrListFile:
+    call.leave(t0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(s2, call.reg(s1) + 4);
+    if (static_cast<int64_t>(call.reg64(t0)) <= 0)
+        goto noNodes;
+    call.leave(s4, call.reg(s3) + 1);
+    call.leave(v0, call.reg(s0) << 2);
+nextGlobal:
+    call.leave(v1, 7);
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave64(v0, call.reg64(v0) & 0x3full);
+    call.move(a1, s3);
+    if (call.reg64(v0) != call.reg64(v1))
+        goto globalDone;
+     if (call.callGuest(8, kAnimationSetGlobal, kAfterAnimationSetGlobal)) return;
+afterAnimationSetGlobal:
+    call.leave(t0, call.read<uint32_t>(call.reg(s1)));
+globalDone:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(t0)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(s0) << 2);
+        if (c)
+        {
+            if (call.checkpoint(32, kNextGlobal)) return;
+            goto nextGlobal;
+        }
+    }
+    call.leave(s0, 0);
+    goto instances;
+noNodes:
+    call.leave(s4, call.reg(s3) + 1);
+    call.leave(s0, 0);
+instances:
+    if (static_cast<int64_t>(call.reg64(t0)) <= 0)
+    {
+        call.move(s3, s4);
+        goto checkFile;
+    }
+    call.leave(s2, call.reg(s1) + 4);
+    call.leave(a0, call.reg(s0) << 2);
+nextNode:
+    call.write<uint32_t>(call.sp(), 0);
+    call.write<uint32_t>(call.sp() + 4, 0);
+    call.leave(v0, call.reg(s2) + call.reg(a0));
+    call.leave(a0, call.reg(a0) + 4);
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(a3, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, call.reg(s1) + call.reg(a0));
+    call.write<uint32_t>(call.sp() + 8, 0);
+    call.leave(a1, call.reg(s5) - 0x598);
+    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v1, 7);
+    call.leave64(v0, call.reg64(v0) & 0x3full);
+    call.move(a2, sp);
+    if (call.reg64(v0) != call.reg64(v1))
+        goto traverse;
+    call.leave(v1, 0x1b0000);
+    call.move(a0, a3);
+    if (call.reg64(s3) == 0)
+        goto nodeDone;
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3fd8));
+    if (call.callGuest(8, kAnimationSetInstance, kAfterAnimationSetInstance)) return;
+afterAnimationSetInstance:
+    call.leave(t0, call.read<uint32_t>(call.reg(s1)));
+    goto nodeDone;
+traverse:
+     if (call.callGuest(8, kDbsTraverse, kAfterDbsTraverse)) return;
+afterDbsTraverse:
+    call.leave(t0, call.read<uint32_t>(call.reg(s1)));
+nodeDone:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(t0)));
+    call.leave(a0, call.reg(s0) << 2);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextNode)) return;
+        goto nextNode;
+    }
+    call.move(s3, s4);
+checkFile:
+     if (call.callGuest(8, kGetNgpFilesLoaded, kAfterGetNgpFilesLoaded)) return;
+afterGetNgpFilesLoaded:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v0)));
+    call.move(a0, s3);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextFile)) return;
+        goto nextFile;
+    }
+    return finish();
+}
+TMB_RESUMES(0x11f8e8, 0x11f91cu, 0x11f928u, 0x11f930u, 0x11f940u, 0x11f958u, 0x11f980u, 0x11f9b0u, 0x11fa04u, 0x11fa14u, 0x11fa30u);
+TMB_WAITS(0x11f8e8);
+
+// void dbProcInteractive(_hierhead *node, _fvector *at, float (*matrix)[3]): files an interactive node of the level
+// by its id (the node's first word >> 18). Id 0 with opcode 31: a destructible (AddDestruct(destructibles, 0, node), tail
+// call). Id 13: the game's +0x1a8000 + 0x3e40 = node; in modes 1 and 4 (game +0x1a8000 + 0x6650) the node is kept
+// (opcode set to 9) unless the player car chosen (shell's 16 slots at +0x1a2c8, its pick at +0x1a18c + 4 * slot) for
+// player count 0, 3 or 1 (game +0x1b3db0) -- cars 0x180, 0x1c0, 0x40 -- is missing. Ids below 32: 1 the world
+// (viewSetWorldEpNode), 2 the sky (viewSetSkyEntry 0..3), 19 kept as opcode 9, 5 a td entry (tdSetEpNode). 32..1024
+// vehicles (vehicleParse), ..2999 traffic (fodderParse), ..3999 pedestrians (AddPedEpNode), ..4799 weapons
+// (AddWeaponEpNode at game +0x190c20), 5000..5089 pickups (AddPickupEpNode at +0x19be40), 0x13e2 health stands
+// (AddStand at +0x19e0c0), ..6999 destructibles, 7000..7199 particle textures (id - 7000), 7400..7532 flagged nodes
+// kept as opcode 9, 0x1edd the game's +0x183910, 8000..8999 hud elements (parseHudElements(id, bits 7..17)),
+// ..9999 shell nodes (AddEpNode(shell, id - 9000)), 10000..10098 the junkyard, 10111..10220 the prison
+// (prisonAddNode), ..10399 the freeway (Freeway::freewayAddNode at +0x163070), ..10449 the suburbs, ..10499 the city,
+// ..10619 the highway loop (HighwayLoop::freewayAddNode at +0x1633e0), 0x297c the game's +0x1aab00, 0x2a30 the prison ship.
+// s0 node, a2 the id, a3 at, t0 matrix, t1 the first word.
+TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCityInit = 0x115110, kPrisonAddNode = 0x120010, kAddDestruct = 0x1212d0, kFreewayAddNode = 0x12e0c8, kVehicleParse = 0x130bc0, kFodderParse = 0x130fc8, kAddStand = 0x1372d0, kParseHudElements = 0x13acb0, kHighwayLoopAddNode = 0x142cf0, kJunkyardInit = 0x144140, kAddPedEpNode = 0x153470, kAddPickupEpNode = 0x1556a0, kPrisonShipParseNode = 0x159950, kAddEpNode = 0x1628d0, kSuburbInit = 0x1870a0, kAddWeaponEpNode = 0x1ba2e8, kParticleParseTexture = 0x1dfa68, kTdSetEpNode = 0x1eeb28, kViewSetWorldEpNode = 0x1fd268, kViewSetSkyEntry = 0x1fd318, kAfterViewSetWorldEpNode = 0x11fc58, kAfterViewSetSkyEntry1 = 0x11fc74, kAfterViewSetSkyEntry2 = 0x11fc80, kAfterViewSetSkyEntry3 = 0x11fc8c, kAfterViewSetSkyEntry4 = 0x11fc98, kAfterTdSetEpNode = 0x11fcc0, kAfterVehicleParse = 0x11fce0, kAfterFodderParse = 0x11fcfc, kAfterAddPedEpNode = 0x11fd14, kAfterAddWeaponEpNode = 0x11fd3c, kAfterAddPickupEpNode = 0x11fd68, kAfterAddStand = 0x11fd9c, kAfterAddDestruct = 0x11fdb8, kAfterParticleParseTexture = 0x11fdd8, kAfterParseHudElements = 0x11fe64, kAfterAddEpNode = 0x11fe84, kAfterJunkyardInit = 0x11fea8, kAfterPrisonAddNode = 0x11fed4, kAfterFreewayAddNode = 0x11ff00, kAfterSuburbInit = 0x11ff1c, kAfterCityInit = 0x11ff38, kAfterHighwayLoopAddNode = 0x11ff60, kAfterPrisonShipParseNode = 0x11ffa8, kFindCar180 = 0x11fb20, kFindCar1c0 = 0x11fb88, kFindCar40 = 0x11fbf0
+    };
+    const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFindCar180:
+        goto findCar180;
+    case kFindCar1c0:
+        goto findCar1c0;
+    case kFindCar40:
+        goto findCar40;
+    case kAfterViewSetWorldEpNode:
+        goto afterViewSetWorldEpNode;
+    case kAfterViewSetSkyEntry1:
+        goto afterViewSetSkyEntry1;
+    case kAfterViewSetSkyEntry2:
+        goto afterViewSetSkyEntry2;
+    case kAfterViewSetSkyEntry3:
+        goto afterViewSetSkyEntry3;
+    case kAfterViewSetSkyEntry4:
+        goto afterViewSetSkyEntry4;
+    case kAfterTdSetEpNode:
+        goto afterTdSetEpNode;
+    case kAfterVehicleParse:
+        goto afterVehicleParse;
+    case kAfterFodderParse:
+        goto afterFodderParse;
+    case kAfterAddPedEpNode:
+        goto afterAddPedEpNode;
+    case kAfterAddWeaponEpNode:
+        goto afterAddWeaponEpNode;
+    case kAfterAddPickupEpNode:
+        goto afterAddPickupEpNode;
+    case kAfterAddStand:
+        goto afterAddStand;
+    case kAfterAddDestruct:
+        goto afterAddDestruct;
+    case kAfterParticleParseTexture:
+        goto afterParticleParseTexture;
+    case kAfterParseHudElements:
+        goto afterParseHudElements;
+    case kAfterAddEpNode:
+        goto afterAddEpNode;
+    case kAfterJunkyardInit:
+        goto afterJunkyardInit;
+    case kAfterPrisonAddNode:
+        goto afterPrisonAddNode;
+    case kAfterFreewayAddNode:
+        goto afterFreewayAddNode;
+    case kAfterSuburbInit:
+        goto afterSuburbInit;
+    case kAfterCityInit:
+        goto afterCityInit;
+    case kAfterHighwayLoopAddNode:
+        goto afterHighwayLoopAddNode;
+    case kAfterPrisonShipParseNode:
+        goto afterPrisonShipParseNode;
+    default:
+        return;
+    }
+    call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.move(t0, a2);
+    call.move(a3, a1);
+    call.move(s0, a0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a2, call.reg(a0) >> 18);
+    call.move(t1, a0);
+    if (call.reg64(a2) != 0)
+        goto idNotZero;
+    call.leave64(v1, call.reg64(a0) & 0x3full);
+    call.leave(v0, 0x1f);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 0xd);
+        if (c)
+            goto checkId13;
+    }
+    call.move(a2, s0);
+    call.leave(a0, call.read<uint32_t>(sym::destructibles));
+    call.leave(a1, 0);
+    finish();
+    call.jumpGuest(kAddDestruct);
+    return;
+idNotZero:
+    call.leave(v0, 0xd);
+checkId13:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 32);
+        if (c)
+            goto lowIds;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1a0000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a0, 0x1b0000);
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(a0, 1);
+    call.leave(a3, call.read<uint32_t>(call.reg(v1) + 0x3db0));
+    call.write<uint32_t>(call.reg(v0) + 0x3e40, call.reg(s0));
+    if (call.reg64(a1) == call.reg64(a0))
+        goto playerCar;
+    call.leave(v0, 4);
+    if (call.reg64(a1) != call.reg64(v0))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        goto keepNode;
+    }
+playerCar:
+    call.leave(v0, 3);
+    if (call.reg64(a3) != 0)
+        goto checkThreePlayers;
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
+    call.leave(a0, 0);
+    call.leave(a1, call.reg(a2) + call.reg(v0));
+    call.leave(v1, 0);
+findCar180:
+    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(a1, call.reg(a1) + 4);
+    call.leave64(v0, call.reg64(v0) ^ 0x180ull);
+    if (call.reg64(v0) == 0)
+        call.leave64(a0, call.reg64(v1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 16);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kFindCar180)) return;
+        goto findCar180;
+    }
+    call.leave(v0, 0x10000);
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave64(v0, call.reg64(v0) | 0xa18cull);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        goto keepNode;
+    }
+    call.leave(v0, 3);
+checkThreePlayers:
+    {
+        const bool c = call.reg64(a3) != call.reg64(v0);
+        call.leave(v0, 1);
+        if (c)
+            goto checkOnePlayer;
+    }
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
+    call.leave(a0, 0);
+    call.leave(a1, call.reg(a2) + call.reg(v0));
+    call.leave(v1, 0);
+findCar1c0:
+    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(a1, call.reg(a1) + 4);
+    call.leave64(v0, call.reg64(v0) ^ 0x1c0ull);
+    if (call.reg64(v0) == 0)
+        call.leave64(a0, call.reg64(v1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 16);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kFindCar1c0)) return;
+        goto findCar1c0;
+    }
+    call.leave(v0, 0x10000);
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave64(v0, call.reg64(v0) | 0xa18cull);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        goto keepNode;
+    }
+    call.leave(v0, 1);
+checkOnePlayer:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    if (call.reg64(a3) != call.reg64(v0))
+        goto done;
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
+    call.leave(a0, 0);
+    call.leave(a1, call.reg(a2) + call.reg(v0));
+    call.leave(v1, 0);
+findCar40:
+    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(a1, call.reg(a1) + 4);
+    call.leave64(v0, call.reg64(v0) ^ 0x40ull);
+    if (call.reg64(v0) == 0)
+        call.leave64(a0, call.reg64(v1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 16);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kFindCar40)) return;
+        goto findCar40;
+    }
+    call.leave(v0, 0x10000);
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave64(v0, call.reg64(v0) | 0xa18cull);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    if (call.reg64(v1) != 0)
+        goto done;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+keepNode:
+    call.leave(v1, 0xffffffc0);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    goto setOpcode9;
+lowIds:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto highIds;
+    }
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 2);
+        if (c)
+            goto checkSky;
+    }
+    call.move(a0, s0);
+    if (call.callGuest(8, kViewSetWorldEpNode, kAfterViewSetWorldEpNode)) return;
+afterViewSetWorldEpNode:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkSky:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 0x13);
+        if (c)
+            goto checkId19;
+    }
+    call.move(a0, s0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry1)) return;
+afterViewSetSkyEntry1:
+    call.move(a0, s0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry2)) return;
+afterViewSetSkyEntry2:
+    call.move(a0, s0);
+    call.leave(a1, 2);
+    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry3)) return;
+afterViewSetSkyEntry3:
+    call.move(a0, s0);
+    call.leave(a1, 3);
+    if (call.callGuest(8, kViewSetSkyEntry, kAfterViewSetSkyEntry4)) return;
+afterViewSetSkyEntry4:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkId19:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 5);
+        if (c)
+            goto checkTd;
+    }
+    call.leave(v0, 0xffffffc0);
+    goto maskOpcode;
+checkTd:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    if (call.reg64(a2) != call.reg64(v0))
+        goto done;
+    call.move(a0, s0);
+    if (call.callGuest(8, kTdSetEpNode, kAfterTdSetEpNode)) return;
+afterTdSetEpNode:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+highIds:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 1025);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 3000);
+        if (c)
+            goto checkFodder;
+    }
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.move(a1, s0);
+    if (call.callGuest(8, kVehicleParse, kAfterVehicleParse)) return;
+afterVehicleParse:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkFodder:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 4000);
+        if (c)
+            goto checkPed;
+    }
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.move(a1, s0);
+    if (call.callGuest(8, kFodderParse, kAfterFodderParse)) return;
+afterFodderParse:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkPed:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 4800);
+        if (c)
+            goto checkWeapon;
+    }
+    call.move(a0, s0);
+    if (call.callGuest(8, kAddPedEpNode, kAfterAddPedEpNode)) return;
+afterAddPedEpNode:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkWeapon:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::game));
+        if (c)
+            goto checkPickup;
+    }
+    call.leave(a0, 0x190000);
+    call.leave64(a0, call.reg64(a0) | 0xc20ull);
+    call.move(a1, a2);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.move(a2, s0);
+    if (call.callGuest(8, kAddWeaponEpNode, kAfterAddWeaponEpNode)) return;
+afterAddWeaponEpNode:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkPickup:
+    call.leave(a1, call.reg(a2) - 0x1388);
+    call.leave(v0, call.reg64(a1) < 0x5aull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::game));
+        if (c)
+            goto checkStand;
+    }
+    call.leave(a0, 0x190000);
+    call.leave64(a0, call.reg64(a0) | 0xbe40ull);
+    call.move(a2, s0);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kAddPickupEpNode, kAfterAddPickupEpNode)) return;
+afterAddPickupEpNode:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkStand:
+    call.leave(v0, 0x13e2);
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7000);
+        if (c)
+            goto checkDestruct;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(a0, 0x190000);
+    call.leave64(a0, call.reg64(a0) | 0xe0c0ull);
+    call.move(a2, a3);
+    call.move(a1, s0);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.move(a3, t0);
+    if (call.callGuest(8, kAddStand, kAfterAddStand)) return;
+afterAddStand:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkDestruct:
+    call.move(a1, a2);
+    if (call.reg64(v0) == 0)
+        goto checkTexture;
+    call.leave(a0, call.read<uint32_t>(sym::destructibles));
+    call.move(a2, s0);
+    if (call.callGuest(8, kAddDestruct, kAfterAddDestruct)) return;
+afterAddDestruct:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkTexture:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7200);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7400);
+        if (c)
+            goto checkFlagged;
+    }
+    call.leave(a0, call.reg(a2) - 0x1b58);
+    call.move(a1, s0);
+    if (call.callGuest(8, kParticleParseTexture, kAfterParticleParseTexture)) return;
+afterParticleParseTexture:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkFlagged:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    if (call.reg64(v0) != 0)
+        goto done;
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 7533);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x30000);
+        if (c)
+            goto check0x1edd;
+    }
+    call.leave64(v0, call.reg64(v0) | 0xff80ull);
+    call.leave64(v0, call.reg64(a0) & call.reg64(v0));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0xffffffc0);
+        if (c)
+            goto done;
+    }
+    call.leave64(v0, call.reg64(t1) & call.reg64(v0));
+    goto setOpcode9;
+check0x1edd:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 8000);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x1edd);
+        if (c)
+            goto checkHud;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    if (call.reg64(a2) != call.reg64(v0))
+        goto done;
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x180000);
+    call.leave(a0, 0xffffffc0);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v1) + 0x3910, call.reg(s0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+maskOpcode:
+    call.leave64(v0, call.reg64(v0) & call.reg64(a0));
+setOpcode9:
+    call.leave64(v0, call.reg64(v0) | 0x9ull);
+    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    goto afterPrisonShipParseNode;
+checkHud:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 9000);
+    call.leave(a1, call.reg(a0) >> 7);
+    if (call.reg64(v0) == 0)
+        goto checkShell;
+    call.move(a0, a2);
+    call.leave64(a1, call.reg64(a1) & 0x7ffull);
+    call.move(a2, s0);
+    if (call.callGuest(8, kParseHudElements, kAfterParseHudElements)) return;
+afterParseHudElements:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkShell:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10000);
+    call.leave(a1, call.reg(a2) - 0x2328);
+    if (call.reg64(v0) == 0)
+        goto checkLevels;
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.move(a2, s0);
+    if (call.callGuest(8, kAddEpNode, kAfterAddEpNode)) return;
+afterAddEpNode:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkLevels:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 16000);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10099);
+        if (c)
+            goto afterPrisonShipParseNode;
+    }
+    call.move(a0, s0);
+    if (call.reg64(v0) == 0)
+        goto checkPrison;
+    call.move(a1, a3);
+    if (call.callGuest(8, kJunkyardInit, kAfterJunkyardInit)) return;
+afterJunkyardInit:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkPrison:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10111);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    if (call.reg64(v0) != 0)
+        goto done;
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10221);
+    call.move(a1, a2);
+    if (call.reg64(v0) == 0)
+        goto checkFreeway;
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.move(a2, s0);
+    if (call.callGuest(8, kPrisonAddNode, kAfterPrisonAddNode)) return;
+afterPrisonAddNode:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkFreeway:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10400);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::game));
+        if (c)
+            goto checkSuburb;
+    }
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x3070ull);
+    call.move(a1, a2);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.move(a2, s0);
+    if (call.callGuest(8, kFreewayAddNode, kAfterFreewayAddNode)) return;
+afterFreewayAddNode:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkSuburb:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10450);
+    call.move(a0, s0);
+    if (call.reg64(v0) == 0)
+        goto checkCity;
+    call.move(a1, a3);
+    if (call.callGuest(8, kSuburbInit, kAfterSuburbInit)) return;
+afterSuburbInit:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkCity:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10500);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10620);
+        if (c)
+            goto checkHighway;
+    }
+    call.move(a1, a3);
+    if (call.callGuest(8, kCityInit, kAfterCityInit)) return;
+afterCityInit:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+checkHighway:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::game));
+        if (c)
+            goto check0x297c;
+    }
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x33e0ull);
+    call.move(a1, a2);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.move(a2, s0);
+    if (call.callGuest(8, kHighwayLoopAddNode, kAfterHighwayLoopAddNode)) return;
+afterHighwayLoopAddNode:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    goto done;
+check0x297c:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10631);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x297c);
+        if (c)
+            goto checkPrisonShip;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    if (call.reg64(a2) != call.reg64(v0))
+        goto done;
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1a0000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v1) + 0x2b00, call.reg(s0));
+    goto done;
+checkPrisonShip:
+    call.leave(v0, 0x2a30);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    if (call.reg64(a2) != call.reg64(v0))
+        goto done;
+    call.move(a0, s0);
+    if (call.callGuest(8, kPrisonShipParseNode, kAfterPrisonShipParseNode)) return;
+afterPrisonShipParseNode:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+done:
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x20);
+    return;
+}
+TMB_RESUMES(0x11fa68, 0x11fb20u, 0x11fb88u, 0x11fbf0u, 0x11fc58u, 0x11fc74u, 0x11fc80u, 0x11fc8cu, 0x11fc98u, 0x11fcc0u, 0x11fce0u, 0x11fcfcu, 0x11fd14u, 0x11fd3cu, 0x11fd68u, 0x11fd9cu, 0x11fdb8u, 0x11fdd8u, 0x11fe64u, 0x11fe84u, 0x11fea8u, 0x11fed4u, 0x11ff00u, 0x11ff1cu, 0x11ff38u, 0x11ff60u, 0x11ffa8u);
+TMB_WAITS(0x11fa68);

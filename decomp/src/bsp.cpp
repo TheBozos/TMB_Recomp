@@ -2,6 +2,7 @@
 // routines; the rest of the file (bspVecTestIn's recursion, the plane tests) stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
@@ -114,4 +115,29 @@ TMB_ROUTINE(0x2016d0, "bspTestChild__FP8_hierbspsP8_fvectorT2P10_bspresult", cal
     call.write<uint16_t>(result + 0x28, 0);
     call.write<uint16_t>(result + 0x2a, static_cast<uint16_t>(side));
     call.write<uint16_t>(result + 0x2e, static_cast<uint16_t>(side));
+}
+// bspInterp(_fvector *out): the point where a segment crosses a plane, from the VU0 registers the BSP test left:
+// vf12.x and vf12.y are the two end points' distances to the plane (d0, d1), vf2 and vf3 the end points (p0, p1).
+// out = p0 + (p1 - p0) * d0 / (d0 - d1), all four fields. VU0: vf6.x = d0 - d1; Q = d0 / vf6.x (vdiv); vf10 = p1 - p0;
+// ACC = p0 * 1.0 (vf00.w); vf11 = ACC + vf10 * Q; vf11 stored. Leaves vf6, vf10, vf11, ACC, Q as the original does.
+TMB_ROUTINE(0x2016a0, "bspInterp__FP8_fvector", leaf, none)
+{
+    enum
+    {
+        out = 4
+    };
+    enum : uint32_t
+    {
+        kX = 8, kXYZW = 15
+    };
+    using bozo::vu0::bc;
+    R5900Context *const ctx = call.ctx;
+    Vu0Vector *const vf = ctx->vu0_vf;
+    Vu0Vector &distances = vf[12], &p0 = vf[2], &p1 = vf[3];
+    bozo::vu0::sub(ctx, vf[6], distances, bc(distances, 1), kX); // vf6.x = d0 - d1
+    ctx->vu0_q_bits = bozo::vu0::div(ctx, distances.u[0], vf[6].u[0]); // Q = d0 / (d0 - d1)
+    bozo::vu0::sub(ctx, vf[10], p1, p0, kXYZW);
+    bozo::vu0::mul(ctx, ctx->vu0_acc, p0, bc(vf[0], 3), kXYZW);
+    bozo::vu0::madd(ctx, vf[11], ctx->vu0_acc, vf[10], bozo::vu0::broadcast(ctx->vu0_q_bits), kXYZW);
+    tmb::decomp::lifted::st128(call, call.reg(out), &vf[11]);
 }

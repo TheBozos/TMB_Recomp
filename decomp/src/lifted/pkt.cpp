@@ -791,16 +791,6 @@ L_1ea6bc:;
 }
 TMB_RESUMES(0x1ea658, 0x1ea69cu, 0x1ea6bcu);
 
-// pktAttachAlphaOT__FP9Vu1DmaPktT0
-TMB_ROUTINE(0x1ea760, "pktAttachAlphaOT__FP9Vu1DmaPktT0", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x10u)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x8u)));
-    ld128(call, (BZ_W(2) + 0x800u), &BZ_Q(3));
-    { st128(call, BZ_W(4), &BZ_Q(3)); return; }
-}
-
 // pktCacheForAsm__FP6QwData
 TMB_ROUTINE(0x1ea778, "pktCacheForAsm__FP6QwData", calls, none)
 {

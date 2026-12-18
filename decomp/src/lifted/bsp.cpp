@@ -217,20 +217,4 @@ TMB_ROUTINE(0x201660, "bspPlaneTest2Vec__FP6_planeP8_fvectorT1T1", leaf, none)
 }
 
 TMB_PORT_ORIGINAL(0x201660);
-// bspInterp__FP8_fvector
-TMB_ROUTINE(0x2016a0, "bspInterp__FP8_fvector", leaf, none)
-{
-    TMB_LIFTED;
-    bozo::vu0::sub(ctx, BZ_VF(6), BZ_VF(12), bozo::vu0::bc(BZ_VF(12), 1), 8);
-    ctx->vu0_q_bits = bozo::vu0::div(ctx, BZ_VF(12).u[0], BZ_VF(6).u[0]);
-    bozo::vu0::sub(ctx, BZ_VF(10), BZ_VF(3), BZ_VF(2), 15);
-    bozo::vu0::mul(ctx, ctx->vu0_acc, BZ_VF(2), bozo::vu0::bc(BZ_VF(0), 3), 15);
-    /* vnop */
-    /* vnop */
-    /* vnop */
-    /* vnop */
-    bozo::vu0::madd(ctx, BZ_VF(11), ctx->vu0_acc, BZ_VF(10), bozo::vu0::broadcast(ctx->vu0_q_bits), 15);
-    { st128(call, BZ_W(4), &BZ_VF(11)); return; }
-}
-
 }

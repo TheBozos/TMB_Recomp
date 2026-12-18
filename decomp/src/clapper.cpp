@@ -75,3 +75,959 @@ TMB_ROUTINE(0x115490, "ClapperClearHits__8Clappers", leaf, none)
     call.write<uint32_t>(self + 0x7c, 0);
 }
 TMB_WAITS(0x115490);
+// void Clappers::Init(void): sets up the level's clapper by the game's level (+0x1b3db0). Level 7: ids 0x2776/0x2775
+// (+0x70/+0x74), points (-185, 0, 40) at +0 and (195, 0, 40) at +0x10, sides +0x5c/+0x60/+0x64/+0x68 = 0, -1, 0, 1,
+// animations 0x13ed frames 10 and 11 (handles +0x40, +0x4c). Levels 1 and 19: ids 0x2719/0x271a, points
+// (-448, -770, 50) and (-111, -432, 50), sides 0.707/-0.707, animations 0x13ec frames 1 and 2. Other levels: no
+// clapper (+0x40 = +0x4c = 0). With both handles the first is set to frame 0, reset and started, the timer +0x6c =
+// 120 and the stage +0x58 = 1; else stage 0. Finally the vehicle slots +0x20..+0x2c and +0x30..+0x3c are cleared.
+// f20/f21 saved at sp+0x30/sp+0x38.
+TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationSetToFrame = 0x1bdf90, kAnimationResetSpeed = 0x1be3a0, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x1152d0, kAfterMathfSetFVector2 = 0x1152ec, kAfterAnimationGetHandle1 = 0x115318, kAfterAnimationGetHandle2 = 0x11532c, kAfterMathfSetFVector3 = 0x115368, kAfterMathfSetFVector4 = 0x115384, kAfterAnimationGetHandle3 = 0x1153b8, kAfterAnimationGetHandle4 = 0x1153cc, kAfterAnimationSetToFrame = 0x115400, kAfterAnimationResetSpeed = 0x115408, kAfterAnimationStart = 0x115414, kClearCamera = 0x115430, kClearHit = 0x115458
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterMathfSetFVector1:
+        goto afterMathfSetFVector1;
+    case kAfterMathfSetFVector2:
+        goto afterMathfSetFVector2;
+    case kAfterAnimationGetHandle1:
+        goto afterAnimationGetHandle1;
+    case kAfterAnimationGetHandle2:
+        goto afterAnimationGetHandle2;
+    case kAfterMathfSetFVector3:
+        goto afterMathfSetFVector3;
+    case kAfterMathfSetFVector4:
+        goto afterMathfSetFVector4;
+    case kAfterAnimationGetHandle3:
+        goto afterAnimationGetHandle3;
+    case kAfterAnimationGetHandle4:
+        goto afterAnimationGetHandle4;
+    case kAfterAnimationSetToFrame:
+        goto afterAnimationSetToFrame;
+    case kAfterAnimationResetSpeed:
+        goto afterAnimationResetSpeed;
+    case kAfterAnimationStart:
+        goto afterAnimationStart;
+    case kClearCamera:
+        goto clearCamera;
+    case kClearHit:
+        goto clearHit;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x1b0000);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.move(s0, a0);
+    call.write<uint32_t>(call.sp() + 0x38, f[21]);
+    call.leave(a0, 7);
+    call.write<uint32_t>(call.sp() + 0x30, f[20]);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 8);
+    if (call.reg64(v1) == call.reg64(a0))
+        goto level7;
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto checkLevel19;
+    }
+    if (call.reg64(v1) == call.reg64(v0))
+        goto level1;
+    call.write<uint32_t>(call.reg(s0) + 0x40, 0);
+    goto noClapper;
+checkLevel19:
+    call.leave(v0, 0x13);
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.write<uint32_t>(call.reg(s0) + 0x40, 0);
+        goto noClapper;
+    }
+level1:
+    call.leave(at, 0x42480000); // 50.0f
+    f[20] = call.reg(at);
+    call.leave(v0, 0x2719);
+    call.leave(v1, 0x271a);
+    call.leave(at, 0xc3e00000); // -448.0f
+    f[12] = call.reg(at);
+    f[13] = call.read<uint32_t>(0x4f775c); // -770.0f
+    call.move(a0, s0);
+    call.write<uint32_t>(call.reg(s0) + 0x70, call.reg(v0));
+    f[14] = f[20];
+    call.write<uint32_t>(call.reg(s0) + 0x74, call.reg(v1));
+    call.leave(s1, call.reg(s0) + 0x4c);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
+afterMathfSetFVector1:
+    call.leave(at, 0xc2de0000); // -111.0f
+    f[12] = call.reg(at);
+    f[14] = f[20];
+    call.leave(at, 0xc3d80000); // -432.0f
+    f[13] = call.reg(at);
+    call.leave(a0, call.reg(s0) + 0x10);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
+afterMathfSetFVector2:
+    f[1] = call.read<uint32_t>(0x4f7760); // 0.707f
+    call.leave(a0, call.reg(s0) + 0x40);
+    f[0] = call.read<uint32_t>(0x4f7764); // -0.707f
+    call.leave(a1, 0x13ec);
+    call.write<uint32_t>(call.reg(s0) + 0x68, f[1]);
+    call.leave(a2, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x64, f[0]);
+    call.leave(a3, 1);
+    call.write<uint32_t>(call.reg(s0) + 0x5c, f[1]);
+    call.write<uint32_t>(call.reg(s0) + 0x60, f[0]);
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
+afterAnimationGetHandle1:
+    call.move(a0, s1);
+    call.leave(a1, 0x13ec);
+    call.leave(a2, 0);
+    call.leave(a3, 2);
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
+afterAnimationGetHandle2:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x40));
+    goto start;
+level7:
+    f[20] = 0;
+    call.leave(v0, 0x2776);
+    call.leave(at, 0x42200000); // 40.0f
+    f[21] = call.reg(at);
+    call.leave(v1, 0x2775);
+    call.leave(at, 0xc3390000); // -185.0f
+    f[12] = call.reg(at);
+    call.move(a0, s0);
+    call.write<uint32_t>(call.reg(s0) + 0x70, call.reg(v0));
+    f[13] = f[20];
+    call.write<uint32_t>(call.reg(s0) + 0x74, call.reg(v1));
+    f[14] = f[21];
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
+afterMathfSetFVector3:
+    call.leave(s1, call.reg(s0) + 0x4c);
+    call.leave(at, 0x43430000); // 195.0f
+    f[12] = call.reg(at);
+    f[14] = f[21];
+    call.leave(a0, call.reg(s0) + 0x10);
+    f[13] = f[20];
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
+afterMathfSetFVector4:
+    call.leave(at, 0xbf800000); // -1.0f
+    f[1] = call.reg(at);
+    call.leave(a0, call.reg(s0) + 0x40);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    call.leave(a1, 0x13ed);
+    call.write<uint32_t>(call.reg(s0) + 0x64, f[20]);
+    call.leave(a2, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x5c, f[20]);
+    call.leave(a3, 0xa);
+    call.write<uint32_t>(call.reg(s0) + 0x60, f[1]);
+    call.write<uint32_t>(call.reg(s0) + 0x68, f[0]);
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
+afterAnimationGetHandle3:
+    call.move(a0, s1);
+    call.leave(a1, 0x13ed);
+    call.leave(a2, 0);
+    call.leave(a3, 0xb);
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle4)) return;
+afterAnimationGetHandle4:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x40));
+    goto start;
+noClapper:
+    call.leave(s1, call.reg(s0) + 0x4c);
+    call.write<uint32_t>(call.reg(s0) + 0x4c, 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x40));
+start:
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint32_t>(call.reg(s0) + 0x58, 0);
+        goto clearSlots;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4c));
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint32_t>(call.reg(s0) + 0x58, 0);
+        goto clearSlots;
+    }
+    f[12] = 0;
+    call.move(a0, s1);
+    if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame)) return;
+afterAnimationSetToFrame:
+    call.move(a0, s1);
+    if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed)) return;
+afterAnimationResetSpeed:
+    call.move(a0, s1);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
+afterAnimationStart:
+    call.leave(v0, 0x78);
+    call.leave(v1, 1);
+    call.write<uint32_t>(call.reg(s0) + 0x6c, call.reg(v0));
+    call.write<uint32_t>(call.reg(s0) + 0x58, call.reg(v1));
+clearSlots:
+    call.leave(v1, call.reg(s0) + 0x2c);
+    call.leave(a0, call.reg(s0) + 0x30);
+    call.leave(v0, 3);
+clearCamera:
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.leave(v1, call.reg(v1) - 0x4);
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        if (call.checkpoint(32, kClearCamera)) return;
+        goto clearCamera;
+    }
+    call.leave(a0, call.reg(a0) + 0xc);
+    call.leave(v0, 3);
+clearHit:
+    call.write<uint32_t>(call.reg(a0), 0);
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.leave(a0, call.reg(a0) - 0x4);
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        if (call.checkpoint(32, kClearHit)) return;
+        goto clearHit;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0x38);
+    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.leave(sp, call.sp() + 0x40);
+    return;
+}
+TMB_RESUMES(0x115240, 0x1152d0u, 0x1152ecu, 0x115318u, 0x11532cu, 0x115368u, 0x115384u, 0x1153b8u, 0x1153ccu, 0x115400u, 0x115408u, 0x115414u, 0x115430u, 0x115458u);
+TMB_WAITS(0x115240);
+
+// void Clappers::ClapperCheck(void): steps the clapper by its stage +0x58 (1..6, table 0x4e4ce0). 1: the timer +0x6c
+// counts down by the frames (timerGetFieldsLastFrame); while it runs the cameras held at +0x20.. are given back
+// (reattachCamera(game, slot)) and the hit vehicles (+0x30..) released (their +0x480 cleared); at 0 animation +0x40
+// restarts, timer 120, stage 2 and the clap sound plays (tail call playClapperSound). 2: when +0x40 stops, stage 3
+// with 60 frames. 3: at the timer's end animation +0x4c starts, timer 180, stage 4 and clapperClearHits (tail).
+// 4: when +0x4c stops, stage 1 with 180. 5: at the timer's end +0x4c starts, timer 0, stage 6. 6: when +0x4c stops,
+// stage 1 with 180 and the hit vehicles released.
+TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kClapperClearHits = 0x115490, kReattachCamera = 0x115b28, kPlayClapperSound = 0x17d988, kAnimationStart = 0x1bde30, kAnimationResetSpeed = 0x1be3a0, kAnimationIsRunning = 0x1be660, kTimerGetFieldsLastFrame = 0x1f6a50, kAfterTimerGetFieldsLastFrame1 = 0x1154ec, kAfterAnimationResetSpeed = 0x115508, kAfterAnimationStart1 = 0x115514, kAfterReattachCamera = 0x11555c, kAfterAnimationIsRunning1 = 0x1155a4, kAfterTimerGetFieldsLastFrame2 = 0x1155c0, kAfterAnimationStart2 = 0x1155dc, kAfterAnimationIsRunning2 = 0x115610, kAfterTimerGetFieldsLastFrame3 = 0x115634, kAfterAnimationStart3 = 0x115650, kAfterAnimationIsRunning3 = 0x115668, kNextCamera = 0x115548, kNextHit = 0x115578, kReleaseHit = 0x115688
+    };
+    const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterTimerGetFieldsLastFrame1:
+        goto afterTimerGetFieldsLastFrame1;
+    case kAfterAnimationResetSpeed:
+        goto afterAnimationResetSpeed;
+    case kAfterAnimationStart1:
+        goto afterAnimationStart1;
+    case kNextCamera:
+        goto nextCamera;
+    case kAfterReattachCamera:
+        goto afterReattachCamera;
+    case kNextHit:
+        goto nextHit;
+    case kAfterAnimationIsRunning1:
+        goto afterAnimationIsRunning1;
+    case kAfterTimerGetFieldsLastFrame2:
+        goto afterTimerGetFieldsLastFrame2;
+    case kAfterAnimationStart2:
+        goto afterAnimationStart2;
+    case kAfterAnimationIsRunning2:
+        goto afterAnimationIsRunning2;
+    case kAfterTimerGetFieldsLastFrame3:
+        goto afterTimerGetFieldsLastFrame3;
+    case kAfterAnimationStart3:
+        goto afterAnimationStart3;
+    case kAfterAnimationIsRunning3:
+        goto afterAnimationIsRunning3;
+    case kReleaseHit:
+        goto releaseHit;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
+    call.move(s2, a0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x58));
+    call.leave(a0, call.reg(v0) - 0x1);
+    call.leave(v1, call.reg64(a0) < 0x6ull);
+    call.leave(v0, 0x4e0000);
+    if (call.reg64(v1) == 0)
+        goto done;
+    call.leave(v1, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + 0x4ce0);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x1154e4: goto stage1; case 0x11559c: goto stage2; case 0x1155b8: goto stage3; case 0x115608: goto stage4; case 0x11562c: goto stage5; case 0x115660: goto stage6; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+stage1:
+     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame1)) return;
+afterTimerGetFieldsLastFrame1:
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x6c));
+    call.leave(v1, call.reg(v1) - call.reg(v0));
+    call.write<uint32_t>(call.reg(s2) + 0x6c, call.reg(v1));
+    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+        goto giveBack;
+    call.leave(s0, call.reg(s2) + 0x40);
+    call.move(a0, s0);
+    if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed)) return;
+afterAnimationResetSpeed:
+    call.move(a0, s0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1)) return;
+afterAnimationStart1:
+    call.leave(v1, 2);
+    call.leave(v0, 0x78);
+    call.write<uint32_t>(call.reg(s2) + 0x6c, call.reg(v0));
+    call.write<uint32_t>(call.reg(s2) + 0x58, call.reg(v1));
+    finish();
+    call.jumpGuest(kPlayClapperSound);
+    return;
+giveBack:
+    call.leave(s0, call.reg(s2) + 0x20);
+    call.leave(s1, 0);
+    call.leave(s2, call.reg(s2) + 0x30);
+nextCamera:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.reg64(v0) == 0)
+        goto cameraDone;
+    call.move(a1, s1);
+    if (call.callGuest(8, kReattachCamera, kAfterReattachCamera)) return;
+afterReattachCamera:
+    call.write<uint32_t>(call.reg(s0), 0);
+cameraDone:
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 4);
+    call.leave(s0, call.reg(s0) + 4);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextCamera)) return;
+        goto nextCamera;
+    }
+    call.move(a0, s2);
+    call.leave(s1, 3);
+nextHit:
+    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(s1, call.reg(s1) - 0x1);
+    if (call.reg64(v0) == 0)
+        goto hitDone;
+    call.write<uint8_t>(call.reg(v0) + 0x480, 0);
+    call.write<uint32_t>(call.reg(a0), 0);
+hitDone:
+    call.leave(a0, call.reg(a0) + 4);
+    if (static_cast<int64_t>(call.reg64(s1)) >= 0)
+    {
+        if (call.checkpoint(32, kNextHit)) return;
+        goto nextHit;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    goto running;
+stage2:
+    call.leave(a0, call.reg(s2) + 0x40);
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
+afterAnimationIsRunning1:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    if (call.reg64(v0) != 0)
+        goto running;
+    call.leave(v1, 3);
+    call.leave(v0, 0x3c);
+    goto setStage;
+stage3:
+     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame2)) return;
+afterTimerGetFieldsLastFrame2:
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x6c));
+    call.leave(v1, call.reg(v1) - call.reg(v0));
+    call.write<uint32_t>(call.reg(s2) + 0x6c, call.reg(v1));
+    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+        goto done;
+    call.leave(a0, call.reg(s2) + 0x4c);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2)) return;
+afterAnimationStart2:
+    call.leave(v0, 0xb4);
+    call.leave(v1, 4);
+    call.write<uint32_t>(call.reg(s2) + 0x6c, call.reg(v0));
+    call.move(a0, s2);
+    call.write<uint32_t>(call.reg(s2) + 0x58, call.reg(v1));
+    finish();
+    call.jumpGuest(kClapperClearHits);
+    return;
+stage4:
+    call.leave(a0, call.reg(s2) + 0x4c);
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
+afterAnimationIsRunning2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    if (call.reg64(v0) != 0)
+        goto running;
+    call.leave(v1, 1);
+    call.leave(v0, 0xb4);
+setStage:
+    call.write<uint32_t>(call.reg(s2) + 0x6c, call.reg(v0));
+    call.write<uint32_t>(call.reg(s2) + 0x58, call.reg(v1));
+    goto done;
+stage5:
+     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame3)) return;
+afterTimerGetFieldsLastFrame3:
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x6c));
+    call.leave(v1, call.reg(v1) - call.reg(v0));
+    call.write<uint32_t>(call.reg(s2) + 0x6c, call.reg(v1));
+    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+        goto done;
+    call.leave(a0, call.reg(s2) + 0x4c);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart3)) return;
+afterAnimationStart3:
+    call.leave(v0, 6);
+    call.write<uint32_t>(call.reg(s2) + 0x6c, 0);
+    call.write<uint32_t>(call.reg(s2) + 0x58, call.reg(v0));
+    goto done;
+stage6:
+    call.leave(a0, call.reg(s2) + 0x4c);
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning3)) return;
+afterAnimationIsRunning3:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    if (call.reg64(v0) != 0)
+        goto running;
+    call.leave(v0, 1);
+    call.leave(v1, 0xb4);
+    call.write<uint32_t>(call.reg(s2) + 0x58, call.reg(v0));
+    call.leave(a0, call.reg(s2) + 0x30);
+    call.write<uint32_t>(call.reg(s2) + 0x6c, call.reg(v1));
+    call.leave(s1, 3);
+releaseHit:
+    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(s1, call.reg(s1) - 0x1);
+    if (call.reg64(v0) == 0)
+        goto releaseDone;
+    call.write<uint8_t>(call.reg(v0) + 0x480, 0);
+    call.write<uint32_t>(call.reg(a0), 0);
+releaseDone:
+    call.leave(a0, call.reg(a0) + 4);
+    if (static_cast<int64_t>(call.reg64(s1)) >= 0)
+    {
+        if (call.checkpoint(32, kReleaseHit)) return;
+        goto releaseHit;
+    }
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+running:
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x40);
+    return;
+}
+TMB_RESUMES(0x1154a0, 0x1154ecu, 0x115508u, 0x115514u, 0x115548u, 0x11555cu, 0x115578u, 0x1155a4u, 0x1155c0u, 0x1155dcu, 0x115610u, 0x115634u, 0x115650u, 0x115668u, 0x115688u);
+TMB_WAITS(0x1154a0);
+
+// int Clappers::ClapperHit(_hdResult *hit, Vehicle *car): a collision with the clapper. Not while closed (+0x80) or
+// past stage 1, and only for hits flat enough (|normal z +0x18| < 0.3). On the first side (hit id u16 +0x2e = +0x70)
+// the distance |dx| + |dy| from the side point (+0x5c, +0x60), in doubles (fptodp/dpcmp/dpsub/dpadd), below 0.1
+// (0x4e4cf8) closes it (clapperClearHits, +0x78 = +0x7c = 0, +0x80 = 1); else +0x7c = 1 in stages 3 and 5, or the
+// animation +0x40 is slowed to 0.3, and +0x78 = 1. The other side (+0x64, +0x68; 0x4e4d00) sets +0x78 in stages
+// 3 and 5, else slows to 0.1, and +0x7c = 1. Returns 1 when it counted the hit, else 0. f20/f21 saved at
+// sp+0x70/sp+0x78.
+TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kClapperClearHits = 0x115490, kAnimationSetSpeed = 0x1be2e0, kDpadd = 0x217f58, kDpsub = 0x217fb0, kDpcmp = 0x218540, kFptodp = 0x219b38, kAfterFptodp1 = 0x115750, kAfterDpcmp1 = 0x115760, kAfterDpsub1 = 0x115770, kAfterFptodp2 = 0x11577c, kAfterDpcmp2 = 0x11578c, kAfterDpsub2 = 0x1157a0, kAfterDpadd1 = 0x1157b0, kAfterDpcmp3 = 0x1157c0, kAfterAnimationSetSpeed1 = 0x1157ec, kAfterFptodp3 = 0x115818, kAfterDpcmp4 = 0x115828, kAfterDpsub3 = 0x115838, kAfterFptodp4 = 0x115844, kAfterDpcmp5 = 0x115854, kAfterDpsub4 = 0x115868, kAfterDpadd2 = 0x115878, kAfterDpcmp6 = 0x115888, kAfterAnimationSetSpeed2 = 0x1158b8, kAfterClearHits = 0x1158d0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterFptodp1:
+        goto afterFptodp1;
+    case kAfterDpcmp1:
+        goto afterDpcmp1;
+    case kAfterDpsub1:
+        goto afterDpsub1;
+    case kAfterFptodp2:
+        goto afterFptodp2;
+    case kAfterDpcmp2:
+        goto afterDpcmp2;
+    case kAfterDpsub2:
+        goto afterDpsub2;
+    case kAfterDpadd1:
+        goto afterDpadd1;
+    case kAfterDpcmp3:
+        goto afterDpcmp3;
+    case kAfterAnimationSetSpeed1:
+        goto afterAnimationSetSpeed1;
+    case kAfterFptodp3:
+        goto afterFptodp3;
+    case kAfterDpcmp4:
+        goto afterDpcmp4;
+    case kAfterDpsub3:
+        goto afterDpsub3;
+    case kAfterFptodp4:
+        goto afterFptodp4;
+    case kAfterDpcmp5:
+        goto afterDpcmp5;
+    case kAfterDpsub4:
+        goto afterDpsub4;
+    case kAfterDpadd2:
+        goto afterDpadd2;
+    case kAfterDpcmp6:
+        goto afterDpcmp6;
+    case kAfterAnimationSetSpeed2:
+        goto afterAnimationSetSpeed2;
+    case kAfterClearHits:
+        goto afterClearHits;
+    default:
+        return;
+    }
+    call.open64(0x80, {{s5, 0x50}, {s1, 0x10}, {ra, 0x60}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
+    call.move(s1, a0);
+    call.write<uint32_t>(call.sp() + 0x78, f[21]);
+    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x80));
+    call.leave(s5, 0);
+    if (call.reg64(v0) != 0)
+        goto result;
+    f[0] = call.read<uint32_t>(call.reg(a1) + 0x18);
+    f[21] = call.read<uint32_t>(0x4f7768); // 0.3f
+    f[0] = f[0] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+    call.move(v0, s5);
+    if (!bozo::fcond(ctx))
+        goto done;
+    call.leave(s3, call.read<uint32_t>(call.reg(s1) + 0x58));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2);
+    call.move(s4, s3);
+    if (call.reg64(v0) != 0)
+        goto result;
+    call.leave(v1, call.read<uint16_t>((call.reg(a1) + 0x2e)));
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x70));
+    f[2] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto otherSide;
+    call.leave(s4, 0);
+    f[12] = call.read<uint32_t>(call.reg(s1) + 0x5c);
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x14);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x60);
+    f[12] = bozo::fsub(ctx, f[2], f[12]);
+    f[20] = bozo::fsub(ctx, f[1], f[0]);
+    if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
+afterFptodp1:
+    call.move(s2, v0);
+    call.move(a1, s4);
+    call.move(a0, s2);
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp1)) return;
+afterDpcmp1:
+    call.move(a1, s2);
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        goto firstDy;
+    call.move(a0, s4);
+    if (call.callGuest(8, kDpsub, kAfterDpsub1)) return;
+afterDpsub1:
+    call.move(s2, v0);
+firstDy:
+    f[12] = f[20];
+    if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
+afterFptodp2:
+    call.move(s0, v0);
+    call.move(a1, s4);
+    call.move(a0, s0);
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp2)) return;
+afterDpcmp2:
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        call.move(a0, s2);
+        goto firstSum;
+    }
+    call.move(a1, s0);
+    call.move(a0, s4);
+    if (call.callGuest(8, kDpsub, kAfterDpsub2)) return;
+afterDpsub2:
+    call.move(s0, v0);
+    call.move(a0, s2);
+firstSum:
+    call.move(a1, s0);
+    if (call.callGuest(8, kDpadd, kAfterDpadd1)) return;
+afterDpadd1:
+    call.leave(at, 0x4e0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4cf8));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp3)) return;
+afterDpcmp3:
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        call.leave(v0, 3);
+        if (c)
+            goto closed;
+    }
+    {
+        const bool c = call.reg64(s3) == call.reg64(v0);
+        call.leave(v0, 5);
+        if (c)
+            goto firstHeld;
+    }
+    f[12] = f[21];
+    if (call.reg64(s3) != call.reg64(v0))
+        goto firstSlow;
+firstHeld:
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(s1) + 0x7c, call.reg(v0));
+    goto firstDone;
+firstSlow:
+    call.leave(a0, call.reg(s1) + 0x40);
+    if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed1)) return;
+afterAnimationSetSpeed1:
+    call.leave(v0, 1);
+firstDone:
+    call.leave(s5, 1);
+    call.write<uint32_t>(call.reg(s1) + 0x78, call.reg(v0));
+    goto result;
+otherSide:
+    call.leave(s3, 0);
+    f[12] = call.read<uint32_t>(call.reg(s1) + 0x64);
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x14);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x68);
+    f[12] = bozo::fsub(ctx, f[2], f[12]);
+    f[20] = bozo::fsub(ctx, f[1], f[0]);
+    if (call.callGuest(8, kFptodp, kAfterFptodp3)) return;
+afterFptodp3:
+    call.move(s2, v0);
+    call.move(a1, s3);
+    call.move(a0, s2);
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp4)) return;
+afterDpcmp4:
+    call.move(a1, s2);
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        goto otherDy;
+    call.move(a0, s3);
+    if (call.callGuest(8, kDpsub, kAfterDpsub3)) return;
+afterDpsub3:
+    call.move(s2, v0);
+otherDy:
+    f[12] = f[20];
+    if (call.callGuest(8, kFptodp, kAfterFptodp4)) return;
+afterFptodp4:
+    call.move(s0, v0);
+    call.move(a1, s3);
+    call.move(a0, s0);
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp5)) return;
+afterDpcmp5:
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        call.move(a0, s2);
+        goto otherSum;
+    }
+    call.move(a1, s0);
+    call.move(a0, s3);
+    if (call.callGuest(8, kDpsub, kAfterDpsub4)) return;
+afterDpsub4:
+    call.move(s0, v0);
+    call.move(a0, s2);
+otherSum:
+    call.move(a1, s0);
+    if (call.callGuest(8, kDpadd, kAfterDpadd2)) return;
+afterDpadd2:
+    call.leave(at, 0x4e0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4d00));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpcmp, kAfterDpcmp6)) return;
+afterDpcmp6:
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        call.leave(v0, 3);
+        if (c)
+            goto closed;
+    }
+    {
+        const bool c = call.reg64(s4) == call.reg64(v0);
+        call.leave(v0, 5);
+        if (c)
+            goto otherHeld;
+    }
+    if (call.reg64(s4) != call.reg64(v0))
+        goto otherSlow;
+otherHeld:
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(s1) + 0x78, call.reg(v0));
+    goto otherDone;
+otherSlow:
+    f[12] = call.read<uint32_t>(0x4f776c); // 0.1f
+    call.leave(a0, call.reg(s1) + 0x40);
+    if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed2)) return;
+afterAnimationSetSpeed2:
+    call.leave(v0, 1);
+otherDone:
+    call.leave(s5, 1);
+    call.write<uint32_t>(call.reg(s1) + 0x7c, call.reg(v0));
+    goto result;
+closed:
+    call.move(a0, s1);
+    if (call.callGuest(8, kClapperClearHits, kAfterClearHits)) return;
+afterClearHits:
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(s1) + 0x78, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x80, call.reg(v0));
+    call.write<uint32_t>(call.reg(s1) + 0x7c, 0);
+result:
+    call.move(v0, s5);
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0x78);
+    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave(sp, call.sp() + 0x80);
+    return;
+}
+TMB_RESUMES(0x1156c0, 0x115750u, 0x115760u, 0x115770u, 0x11577cu, 0x11578cu, 0x1157a0u, 0x1157b0u, 0x1157c0u, 0x1157ecu, 0x115818u, 0x115828u, 0x115838u, 0x115844u, 0x115854u, 0x115868u, 0x115878u, 0x115888u, 0x1158b8u, 0x1158d0u);
+TMB_WAITS(0x1156c0);
+
+// void Clappers::ClapperUpdate(Vehicle *car): the car in the clapper. Not when closed (+0x80); when both sides are
+// pressed (+0x78, +0x7c) in stage 3 with +0x40 stopped the clapper goes to stage 5 with 120 frames. The car is put in
+// the first free hit slot (+0x30..+0x3c) unless already there (its +0x480 = 1) and hit (initTakeHitInfo with the car
+// +0x1d0; dispatchHit(interactives, car + 0x1a0, 15, id +0x70, car +0x20b0)). A car with a camera (+0x20bc) whose
+// slot (+0x20 + 4 * car +0x20c0) is free has it taken (detachCamera with point +0 when its +0xe0 > 0, else +0x10).
+// Then each hit slot holding the car stuns it (vehicleStunCar(car, 6)).
+TMB_ROUTINE(0x115910, "ClapperUpdate__8ClappersP7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kDetachCamera = 0x115b38, kInitTakeHitInfo = 0x133dc0, kDispatchHit = 0x142d98, kVehicleStunCar = 0x1af4b8, kAnimationIsRunning = 0x1be660, kAfterAnimationIsRunning = 0x115970, kAfterInitTakeHitInfo = 0x1159c8, kAfterDispatchHit = 0x1159e8, kAfterDetachCamera1 = 0x115aa8, kAfterDetachCamera2 = 0x115abc, kAfterVehicleStunCar = 0x115af4, kNextSlot = 0x115a08, kTakeSlot = 0x1159b4, kFreeSlot = 0x115a40, kNextStun = 0x115ad8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x80, {{s1, 0x10}, {s0, 0}, {ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterAnimationIsRunning:
+        goto afterAnimationIsRunning;
+    case kTakeSlot:
+        goto takeSlot;
+    case kAfterInitTakeHitInfo:
+        goto afterInitTakeHitInfo;
+    case kAfterDispatchHit:
+        goto afterDispatchHit;
+    case kNextSlot:
+        goto nextSlot;
+    case kFreeSlot:
+        goto freeSlot;
+    case kAfterDetachCamera1:
+        goto afterDetachCamera1;
+    case kAfterDetachCamera2:
+        goto afterDetachCamera2;
+    case kNextStun:
+        goto nextStun;
+    case kAfterVehicleStunCar:
+        goto afterVehicleStunCar;
+    default:
+        return;
+    }
+    call.open64(0x80, {{s1, 0x10}, {s0, 0}, {ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}});
+    call.move(s0, a0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x80));
+    call.move(s1, a1);
+    if (call.reg64(v0) != 0)
+        goto closed;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x78));
+    call.leave(s2, call.reg(s0) + 0x30);
+    if (call.reg64(v0) == 0)
+        goto notPressed;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x7c));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 3);
+        if (c)
+            goto notPressed;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x58));
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
+        goto checkSlot;
+    }
+    call.leave(a0, call.reg(s0) + 0x40);
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
+afterAnimationIsRunning:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
+        goto checkSlot;
+    }
+    call.leave(v0, 5);
+    call.leave(v1, 0x78);
+    call.write<uint32_t>(call.reg(s0) + 0x58, call.reg(v0));
+    call.write<uint32_t>(call.reg(s0) + 0x6c, call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
+checkSlot:
+    call.leave(a1, 0);
+    call.leave(a0, 0);
+    if (call.reg64(v0) != call.reg64(s1))
+        goto findSlot;
+    call.leave(a1, 1);
+    call.leave(s2, call.reg(s0) + 0x30);
+    call.leave(s4, call.reg(s1) + 0x1d0);
+    call.leave(s3, call.reg(s1) + 0x1a0);
+    call.leave(s5, call.reg(s0) + 0x20);
+    call.leave(s6, call.reg(s0) + 0x10);
+    goto placed;
+takeSlot:
+    call.write<uint32_t>(call.reg(a1), call.reg(s1));
+    call.leave(v0, 1);
+    call.write<uint8_t>(call.reg(s1) + 0x480, call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
+afterInitTakeHitInfo:
+    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.move(a1, s3);
+    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a2, 0xf);
+    call.leave(t0, call.read<uint32_t>(call.reg(s1) + 0x20b0));
+    call.write<uint32_t>(call.reg(v0), call.reg(s4));
+    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
+afterDispatchHit:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20bc));
+    goto camera;
+findSlot:
+    call.leave(s2, call.reg(s0) + 0x30);
+    call.leave(s4, call.reg(s1) + 0x1d0);
+    call.leave(s3, call.reg(s1) + 0x1a0);
+    call.leave(s5, call.reg(s0) + 0x20);
+    call.leave(s6, call.reg(s0) + 0x10);
+    call.leave(a0, call.reg(a0) + 1);
+nextSlot:
+    call.leave(v0, call.reg(a0) << 2);
+    call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    if (call.reg64(v1) == 0)
+        goto placed;
+    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v0) != call.reg64(s1))
+    {
+        call.leave(a0, call.reg(a0) + 1);
+        if (call.checkpoint(32, kNextSlot)) return;
+        goto nextSlot;
+    }
+    call.leave(a1, 1);
+placed:
+    if (call.reg64(a1) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20bc));
+        goto camera;
+    }
+    call.leave(a2, 0);
+    call.move(a0, s2);
+    call.move(a1, s2);
+freeSlot:
+    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(a2, call.reg(a2) + 1);
+    call.leave(a0, call.reg(a0) + 4);
+    call.leave(v1, static_cast<int64_t>(call.reg64(a2)) < 4);
+    if (call.reg64(v0) == 0)
+    {
+        if (call.checkpoint(32, kTakeSlot)) return;
+        goto takeSlot;
+    }
+    call.leave(a1, call.reg(a1) + 4);
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kFreeSlot)) return;
+        goto freeSlot;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20bc));
+camera:
+    if (call.reg64(v0) == 0)
+    {
+        call.move(s0, s2);
+        goto stun;
+    }
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(s5) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) != 0)
+    {
+        call.move(s0, s2);
+        goto stun;
+    }
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0xe0);
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.write<uint32_t>(call.reg(v0), call.reg(s1));
+    if (!bozo::fcond(ctx))
+        goto otherPoint;
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.move(a2, s0);
+    if (call.callGuest(8, kDetachCamera, kAfterDetachCamera1)) return;
+afterDetachCamera1:
+    call.move(s0, s2);
+    goto stun;
+otherPoint:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.move(a2, s6);
+    if (call.callGuest(8, kDetachCamera, kAfterDetachCamera2)) return;
+afterDetachCamera2:
+    call.move(s0, s2);
+    goto stun;
+closed:
+    call.leave(s2, call.reg(s0) + 0x30);
+notPressed:
+    call.move(s0, s2);
+stun:
+    call.leave(s2, 3);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+nextStun:
+    call.move(a0, s1);
+    call.leave(a1, 6);
+    call.leave(s0, call.reg(s0) + 4);
+    call.leave(s2, call.reg(s2) - 0x1);
+    if (call.reg64(v0) != call.reg64(s1))
+        goto afterVehicleStunCar;
+     if (call.callGuest(8, kVehicleStunCar, kAfterVehicleStunCar)) return;
+afterVehicleStunCar:
+    if (static_cast<int64_t>(call.reg64(s2)) >= 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        if (call.checkpoint(32, kNextStun)) return;
+        goto nextStun;
+    }
+    return finish();
+}
+TMB_RESUMES(0x115910, 0x115970u, 0x1159b4u, 0x1159c8u, 0x1159e8u, 0x115a08u, 0x115a40u, 0x115aa8u, 0x115abcu, 0x115ad8u, 0x115af4u);
+TMB_WAITS(0x115910);

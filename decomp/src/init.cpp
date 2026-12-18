@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -346,3 +347,669 @@ TMB_ROUTINE(0x209d70, "_sequenceDisplayExtension", calls, none)
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x209d70, 0x209d90u, 0x209d9cu, 0x209db0u, 0x209dc0u, 0x209dd0u, 0x209de0u, 0x209df0u, 0x209df8u);
+// void _initRefImages(frame0, frame1, frame2, top0, top1, top2, bot0, bot1, bot2 (sp+0x50), buf0 (sp+0x58), buf1
+// (sp+0x60), buf2 (sp+0x68)): the MPEG decoder's reference pictures. Each frame and top field image's first word is its
+// buffer's address in the uncached segment ((buf & 0x0fffffff) | 0x20000000); each bottom field starts 0x180 *
+// (o_picWidth * o_picHeight / 512) bytes (the signed division) into its buffer, in the same segment.
+// t6 0x0fffffff, s3 0x20000000, s1/t7/v1 the three buffers, t4/t5/v0 the bottom fields, s2 0x180.
+TMB_ROUTINE(0x209a60, "_initRefImages", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    call.leave(v0, 0x4e0000);
+    call.leave(t4, 0x4e0000);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x21cc));
+    // o_picWidth;
+    call.leave(sp, call.sp() - 0x50);
+    call.leave(v0, call.read<uint32_t>(call.reg(t4) + 0x21d0));
+    // o_picHeight;
+    call.leave(t6, 0xfff0000);
+    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    call.leave64(t6, call.reg64(t6) | 0xffffull);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
+    call.leave(s0, 0xffffffff);
+    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    call.leave(s2, 0x180);
+    call.leave(t4, call.read<uint32_t>(call.sp() + 0x58));
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    call.leave(s0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
+    call.leave(v0, call.reg(v1) + 0x1ff);
+    if (call.reg64(s0) != 0)
+        call.leave64(v0, call.reg64(v1));
+    call.leave64(s1, call.reg64(t4) & call.reg64(t6));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 9));
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s3));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
+    call.leave(t5, call.read<uint32_t>(call.sp() + 0x60));
+    call.leave(s3, 0x20000000);
+    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s4));
+    call.leave(s4, call.read<uint32_t>(call.sp() + 0x68));
+    call.leave64(s1, call.reg64(s1) | call.reg64(s3));
+    call.leave64(t7, call.reg64(t5) & call.reg64(t6));
+    call.write<uint32_t>(call.reg(a0), call.reg(s1));
+    call.leave(t4, call.reg(v1) + call.reg(t4));
+    call.leave64(t7, call.reg64(t7) | call.reg64(s3));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
+    call.write<uint32_t>(call.reg(a1), call.reg(t7));
+    call.leave64(t4, call.reg64(t4) & call.reg64(t6));
+    call.leave64(t4, call.reg64(t4) | call.reg64(s3));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(t5, call.reg(v1) + call.reg(t5));
+    call.leave(v0, call.reg(a0) + call.reg(s4));
+    call.leave64(v1, call.reg64(s4) & call.reg64(t6));
+    call.leave64(t5, call.reg64(t5) & call.reg64(t6));
+    call.leave64(v1, call.reg64(v1) | call.reg64(s3));
+    call.leave64(v0, call.reg64(v0) & call.reg64(t6));
+    call.write<uint32_t>(call.reg(a2), call.reg(v1));
+    call.leave64(t5, call.reg64(t5) | call.reg64(s3));
+    call.write<uint32_t>(call.reg(a3), call.reg(s1));
+    call.leave64(v0, call.reg64(v0) | call.reg64(s3));
+    call.write<uint32_t>(call.reg(t0), call.reg(t7));
+    call.write<uint32_t>(call.reg(t1), call.reg(v1));
+    call.write<uint32_t>(call.reg(t2), call.reg(t4));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x50));
+    call.write<uint32_t>(call.reg(t3), call.reg(t5));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    call.leave(sp, call.sp() + 0x50);
+    return;
+}
+
+// void _sequenceExtension(void): reads an MPEG-2 sequence extension. o_isMpeg2 = 1, ipuSetMPEG1(0); 28 bits
+// (nextBit(28)): o_chroma_format (bits 17..18; not 1 reports "_chroma_format needs to be 1: 420" through _error),
+// o_profile_and_level_indication (bits 20..27), o_progressive_sequence (bit 19), and the size and rate extensions;
+// 16 more bits: o_frame_rate_extension_d (bits 0..4), _n (bits 5..6), the low-delay flag (bit 7, into 0x4e2210), the vbv
+// extension (bits 8..). A profile/level other than 0x48 or 0x58 reports "Unsupported profile/level". Then
+// o_horizontal_size / o_vertical_size get their 2 extension bits at bit 12, o_bit_rate_value its 12 at bit 18 and
+// o_vbv_buffer_size_value its 8 at bit 10.
+// s1 the bits, s4 the bit rate extension, s3/s2 the size extensions, s0 then the vbv extension.
+TMB_ROUTINE(0x209c08, "_sequenceExtension", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kError = 0x209470, kIpuSetMPEG1 = 0x20bbd8, kNextBit = 0x20d3d8, kAfterIpuSetMPEG1 = 0x209c38, kAfterNextBit1 = 0x209c40, kAfterError1 = 0x209c7c, kAfterNextBit2 = 0x209ca0, kAfterError2 = 0x209cf4
+    };
+    const auto finish = [&] { call.close64(0x60, {{s0, 0}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterIpuSetMPEG1:
+        goto afterIpuSetMPEG1;
+    case kAfterNextBit1:
+        goto afterNextBit1;
+    case kAfterError1:
+        goto afterError1;
+    case kAfterNextBit2:
+        goto afterNextBit2;
+    case kAfterError2:
+        goto afterError2;
+    default:
+        return;
+    }
+    call.open64(0x60, {{s0, 0}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}});
+    call.leave(v0, 0x4e0000);
+    call.leave(a0, 0);
+    call.leave(s0, 1);
+    call.write<uint32_t>(call.reg(v0) + 0x2970, call.reg(s0));
+    if (call.callGuest(8, kIpuSetMPEG1, kAfterIpuSetMPEG1)) return;
+afterIpuSetMPEG1:
+    call.leave(a0, 0x1c);
+    if (call.callGuest(8, kNextBit, kAfterNextBit1)) return;
+afterNextBit1:
+    call.move(s1, v0);
+    call.leave(a1, 0x4e0000);
+    call.leave(v1, call.reg(s1) >> 1);
+    call.leave(v0, call.reg(s1) >> 17);
+    call.leave64(s4, call.reg64(v1) & 0xfffull);
+    call.leave64(v0, call.reg64(v0) & 0x3ull);
+    call.leave(a0, call.reg(s1) >> 13);
+    call.leave(v1, call.reg(s1) >> 15);
+    call.leave64(s3, call.reg64(a0) & 0x3ull);
+    call.leave64(s2, call.reg64(v1) & 0x3ull);
+    call.write<uint32_t>(call.reg(a1) + 0x220c, call.reg(v0));
+    if (call.reg64(v0) == call.reg64(s0))
+        goto afterError1;
+    call.leave(a0, 0x4f0000);
+    call.leave(a0, call.reg(a0) + 0x4af0);
+    if (call.callGuest(8, kError, kAfterError1)) return;
+afterError1:
+    call.leave(a0, call.reg(s1) >> 20);
+    call.leave(s0, 0x4e0000);
+    call.leave(v0, call.reg(s1) >> 19);
+    call.write<uint32_t>(call.reg(s0) + 0x2204, call.reg(a0));
+    // o_profile_and_level_indication;
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    call.leave(v1, 0x4e0000);
+    call.write<uint32_t>(call.reg(v1) + 0x2208, call.reg(v0));
+    // o_progressive_sequence;
+    call.leave(a0, 0x10);
+    if (call.callGuest(8, kNextBit, kAfterNextBit2)) return;
+afterNextBit2:
+    call.move(s1, v0);
+    call.leave(a2, 0x4e0000);
+    call.leave64(v0, call.reg64(s1) & 0x1full);
+    call.leave(v1, call.reg(s1) >> 5);
+    call.leave(a0, call.reg(s1) >> 7);
+    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x2204));
+    call.leave64(v1, call.reg64(v1) & 0x3ull);
+    call.leave64(a0, call.reg64(a0) & 0x1ull);
+    call.leave(a1, 0x4e0000);
+    call.leave(a3, 0x4e0000);
+    call.write<uint32_t>(call.reg(a2) + 0x2218, call.reg(v0));
+    // o_frame_rate_extension_d;
+    call.leave(s0, call.reg(s1) >> 8);
+    call.write<uint32_t>(call.reg(a1) + 0x2214, call.reg(v1));
+    // o_frame_rate_extension_n;
+    call.leave(v0, 0x48);
+    call.write<uint32_t>(call.reg(a3) + 0x2210, call.reg(a0));
+    if (call.reg64(t0) == call.reg64(v0))
+        goto afterError2;
+    call.leave(v0, 0x58);
+    call.leave(a0, 0x4f0000);
+    if (call.reg64(t0) == call.reg64(v0))
+        goto afterError2;
+    call.leave(a0, call.reg(a0) + 0x4b18);
+    if (call.callGuest(8, kError, kAfterError2)) return;
+afterError2:
+    call.leave(t4, 0x4e0000);
+    call.leave(t5, 0x4e0000);
+    call.leave(a1, call.read<uint32_t>(call.reg(t4) + 0x21e0));
+    // o_horizontal_size;
+    call.leave(t3, 0x4e0000);
+    call.leave(v1, call.read<uint32_t>(call.reg(t5) + 0x21e4));
+    // o_vertical_size;
+    call.leave(t2, 0x4e0000);
+    call.leave(a3, call.read<uint32_t>(call.reg(t3) + 0x21f8));
+    // o_bit_rate_value;
+    call.leave(t0, call.reg(s4) << 18);
+    call.leave(a2, call.read<uint32_t>(call.reg(t2) + 0x21fc));
+    // o_vbv_buffer_size_value;
+    call.leave(t1, call.reg(s0) << 10);
+    call.leave(a0, call.reg(s2) << 12);
+    call.leave64(a1, call.reg64(a1) & 0xfffull);
+    call.leave(v0, call.reg(s3) << 12);
+    call.leave64(v1, call.reg64(v1) & 0xfffull);
+    call.leave64(a0, call.reg64(a0) | call.reg64(a1));
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.leave(a3, call.reg(a3) + call.reg(t0));
+    call.leave(a2, call.reg(a2) + call.reg(t1));
+    call.write<uint32_t>(call.reg(t4) + 0x21e0, call.reg(a0));
+    // o_horizontal_size;
+    call.write<uint32_t>(call.reg(t5) + 0x21e4, call.reg(v0));
+    // o_vertical_size;
+    call.write<uint32_t>(call.reg(t3) + 0x21f8, call.reg(a3));
+    // o_bit_rate_value;
+    call.write<uint32_t>(call.reg(t2) + 0x21fc, call.reg(a2));
+    // o_vbv_buffer_size_value;
+    return finish();
+}
+TMB_RESUMES(0x209c08, 0x209c38u, 0x209c40u, 0x209c7cu, 0x209ca0u, 0x209cf4u);
+
+// void _sequenceHeader(void): reads an MPEG sequence header. Clears o_theSceMpeg's (+0x40) +0xd4; 32 bits: o_frame_rate_code
+// (bits 0..3), o_aspect_ratio_information (4..7), o_vertical_size (8..19, above 2800 reports through _error with the
+// message at 0x4f4ad8) and o_horizontal_size (20..31); 30 bits: o_constrained_parameters_flag (bit 0),
+// o_vbv_buffer_size_value (1..10) and o_bit_rate_value (12..29). Then the intra (load flag into 0x4e2960) and non-intra
+// (flag into 0x4e2964) quantiser matrices: a loaded one is sent to the IPU (waitIpuIdle, sendIpuCommand(0x50000000 /
+// 0x58000000), waitIpuIdle), else the default one (_setDefaultQM with 0x4e2140 / 0x4e2180); then
+// _extensionAndUserData and a tail call to _initSeq(o_theSceMpeg).
+// s1 0x4e0000, s0 0x4e0000.
+TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kError = 0x209470, kInitSeq = 0x209718, kSetDefaultQM = 0x209b48, kSendIpuCommand = 0x20ce48, kWaitIpuIdle = 0x20ce78, kNextBit = 0x20d3d8, kExtensionAndUserData = 0x20d810, kAfterNextBit1 = 0x2095e8, kAfterError = 0x209638, kAfterNextBit2 = 0x209644, kAfterNextBit3 = 0x209678, kAfterWaitIpuIdle1 = 0x209688, kAfterSendIpuCommand1 = 0x209690, kAfterWaitIpuIdle2 = 0x209698, kAfterSetDefaultQM1 = 0x2096b0, kAfterNextBit4 = 0x2096bc, kAfterWaitIpuIdle3 = 0x2096cc, kAfterSendIpuCommand2 = 0x2096d4, kAfterWaitIpuIdle4 = 0x2096dc, kAfterSetDefaultQM2 = 0x2096f4, kAfterExtensionAndUserData = 0x2096fc
+    };
+    const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterNextBit1:
+        goto afterNextBit1;
+    case kAfterError:
+        goto afterError;
+    case kAfterNextBit2:
+        goto afterNextBit2;
+    case kAfterNextBit3:
+        goto afterNextBit3;
+    case kAfterWaitIpuIdle1:
+        goto afterWaitIpuIdle1;
+    case kAfterSendIpuCommand1:
+        goto afterSendIpuCommand1;
+    case kAfterWaitIpuIdle2:
+        goto afterWaitIpuIdle2;
+    case kAfterSetDefaultQM1:
+        goto afterSetDefaultQM1;
+    case kAfterNextBit4:
+        goto afterNextBit4;
+    case kAfterWaitIpuIdle3:
+        goto afterWaitIpuIdle3;
+    case kAfterSendIpuCommand2:
+        goto afterSendIpuCommand2;
+    case kAfterWaitIpuIdle4:
+        goto afterWaitIpuIdle4;
+    case kAfterSetDefaultQM2:
+        goto afterSetDefaultQM2;
+    case kAfterExtensionAndUserData:
+        goto afterExtensionAndUserData;
+    default:
+        return;
+    }
+    call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
+    call.leave(a0, 0x20);
+    call.leave(s1, 0x4e0000);
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20ac));
+    // o_theSceMpeg;
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x40));
+    call.write<uint32_t>(call.reg(v1) + 0xd4, 0);
+    if (call.callGuest(8, kNextBit, kAfterNextBit1)) return;
+afterNextBit1:
+    call.move(a1, v0);
+    call.leave(t1, 0x4e0000);
+    call.leave64(a0, call.reg64(a1) & 0xfull);
+    call.leave(v1, call.reg(a1) >> 4);
+    call.leave(v0, call.reg(a1) >> 8);
+    call.leave(t0, call.reg(a1) >> 20);
+    call.leave64(v0, call.reg64(v0) & 0xfffull);
+    call.leave64(v1, call.reg64(v1) & 0xfull);
+    call.leave(a1, 0x4e0000);
+    call.leave(a3, 0x4e0000);
+    call.leave(a2, 0x4e0000);
+    call.write<uint32_t>(call.reg(t1) + 0x21f4, call.reg(a0));
+    // o_frame_rate_code;
+    call.write<uint32_t>(call.reg(a1) + 0x21f0, call.reg(v1));
+    // o_aspect_ratio_information;
+    call.leave(a0, static_cast<int64_t>(call.reg64(v0)) < 2801);
+    call.write<uint32_t>(call.reg(a2) + 0x21e0, call.reg(t0));
+    // o_horizontal_size;
+    call.write<uint32_t>(call.reg(a3) + 0x21e4, call.reg(v0));
+    if (call.reg64(a0) != 0)
+        goto afterError;
+    call.leave(a0, 0x4f0000);
+    call.leave(a0, call.reg(a0) + 0x4ad8);
+    if (call.callGuest(8, kError, kAfterError)) return;
+afterError:
+    call.leave(a0, 0x1e);
+    call.leave(s0, 0x4e0000);
+    if (call.callGuest(8, kNextBit, kAfterNextBit2)) return;
+afterNextBit2:
+    call.move(a1, v0);
+    call.leave(a0, 0x4e0000);
+    call.leave(v0, call.reg(a1) >> 1);
+    call.leave(a3, call.reg(a1) >> 12);
+    call.leave64(v1, call.reg64(a1) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) & 0x3ffull);
+    call.leave(a1, 0x4e0000);
+    call.leave(a2, 0x4e0000);
+    call.write<uint32_t>(call.reg(a0) + 0x2200, call.reg(v1));
+    // o_constrained_parameters_flag;
+    call.leave(a0, 1);
+    call.write<uint32_t>(call.reg(a1) + 0x21fc, call.reg(v0));
+    // o_vbv_buffer_size_value;
+    call.write<uint32_t>(call.reg(a2) + 0x21f8, call.reg(a3));
+    if (call.callGuest(8, kNextBit, kAfterNextBit3)) return;
+afterNextBit3:
+    call.write<uint32_t>(call.reg(s0) + 0x2960, call.reg(v0));
+    if (call.reg64(v0) == 0)
+        goto defaultIntra;
+     if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle1)) return;
+afterWaitIpuIdle1:
+    call.leave(a0, 0x50000000);
+    if (call.callGuest(8, kSendIpuCommand, kAfterSendIpuCommand1)) return;
+afterSendIpuCommand1:
+     if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle2)) return;
+afterWaitIpuIdle2:
+    call.leave(a0, 1);
+    goto nonIntra;
+defaultIntra:
+    call.leave(a1, 0x4e0000);
+    call.leave(a0, 0x50000000);
+    call.leave(a1, call.reg(a1) + 0x2140);
+    if (call.callGuest(8, kSetDefaultQM, kAfterSetDefaultQM1)) return;
+afterSetDefaultQM1:
+    call.leave(a0, 1);
+nonIntra:
+    call.leave(s0, 0x4e0000);
+    if (call.callGuest(8, kNextBit, kAfterNextBit4)) return;
+afterNextBit4:
+    call.write<uint32_t>(call.reg(s0) + 0x2964, call.reg(v0));
+    if (call.reg64(v0) == 0)
+        goto defaultNonIntra;
+     if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle3)) return;
+afterWaitIpuIdle3:
+    call.leave(a0, 0x58000000);
+    if (call.callGuest(8, kSendIpuCommand, kAfterSendIpuCommand2)) return;
+afterSendIpuCommand2:
+     if (call.callGuest(8, kWaitIpuIdle, kAfterWaitIpuIdle4)) return;
+afterWaitIpuIdle4:
+     goto afterSetDefaultQM2;
+defaultNonIntra:
+    call.leave(a1, 0x4e0000);
+    call.leave(a0, 0x58000000);
+    call.leave(a1, call.reg(a1) + 0x2180);
+    if (call.callGuest(8, kSetDefaultQM, kAfterSetDefaultQM2)) return;
+afterSetDefaultQM2:
+     if (call.callGuest(8, kExtensionAndUserData, kAfterExtensionAndUserData)) return;
+afterExtensionAndUserData:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20ac));
+    finish();
+    call.jumpGuest(kInitSeq);
+    return;
+}
+TMB_RESUMES(0x2095c0, 0x2095e8u, 0x209638u, 0x209644u, 0x209678u, 0x209688u, 0x209690u, 0x209698u, 0x2096b0u, 0x2096bcu, 0x2096ccu, 0x2096d4u, 0x2096dcu, 0x2096f4u, 0x2096fcu);
+
+// void _initSeq(SceMpeg *mp): sizes the decoder for the sequence (fp = mp->+0x40). MPEG-1 (o_isMpeg2 0) sets
+// o_picture_structure 3, o_frame_pred_frame_dct 1, o_matrix_coefficients 5 and o_progressive_sequence,
+// o_chroma_format, o_progressive_frame 1. Width in macroblocks (0x4e21e8) = (o_horizontal_size + 15) >> 4; o_heightMB =
+// (o_vertical_size + 15) >> 4, or 2 * ((o_vertical_size + 31) >> 5) for interlaced MPEG-2; o_picWidth / o_picHeight =
+// 16 times those. Unless they equal mp->+0 / +4 already, they are stored there, o_cWidth / o_cHeight = half, the
+// pool fp + 0x108 is freed (_alalcFree) and three buffers of (w * h * 0x180) >> 8 bytes (64 aligned) allocated into
+// fp + 0xfc..+0x104, then _initRefImages(o_refFrame0..2, o_refTop0..2, o_refBot0..2, buffers) and _refImageInit on the
+// three frames (picWidth, picHeight) and six fields (picWidth, picHeight / 2), the last as a tail call.
+// t3 mp, fp mp's +0x40, t4 o_isMpeg2, s6/s7 0x4e0000, s0..s5 the reference images.
+TMB_ROUTINE(0x209718, "_initSeq", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAlalcFree = 0x208d30, kAlalcAlloc = 0x208d40, kRefImageInit = 0x2095a0, kInitRefImages = 0x209a60, kAfterAlalcFree = 0x209860, kAfterAlalcAlloc1 = 0x209870, kAfterAlalcAlloc2 = 0x209884, kAfterAlalcAlloc3 = 0x209898, kAfterInitRefImages = 0x209920, kAfterRefImageInit1 = 0x209930, kAfterRefImageInit2 = 0x209940, kAfterRefImageInit3 = 0x209950, kAfterRefImageInit4 = 0x20996c, kAfterRefImageInit5 = 0x209988, kAfterRefImageInit6 = 0x2099a4, kAfterRefImageInit7 = 0x2099c4, kAfterRefImageInit8 = 0x2099e4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0xc0, {{ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {fp, 0xa0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterAlalcFree:
+        goto afterAlalcFree;
+    case kAfterAlalcAlloc1:
+        goto afterAlalcAlloc1;
+    case kAfterAlalcAlloc2:
+        goto afterAlalcAlloc2;
+    case kAfterAlalcAlloc3:
+        goto afterAlalcAlloc3;
+    case kAfterInitRefImages:
+        goto afterInitRefImages;
+    case kAfterRefImageInit1:
+        goto afterRefImageInit1;
+    case kAfterRefImageInit2:
+        goto afterRefImageInit2;
+    case kAfterRefImageInit3:
+        goto afterRefImageInit3;
+    case kAfterRefImageInit4:
+        goto afterRefImageInit4;
+    case kAfterRefImageInit5:
+        goto afterRefImageInit5;
+    case kAfterRefImageInit6:
+        goto afterRefImageInit6;
+    case kAfterRefImageInit7:
+        goto afterRefImageInit7;
+    case kAfterRefImageInit8:
+        goto afterRefImageInit8;
+    default:
+        return;
+    }
+    call.open64(0xc0, {{ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}, {fp, 0xa0}});
+    call.leave(v0, 0x4e0000);
+    call.move(t3, a0);
+    call.leave(t4, call.read<uint32_t>(call.reg(v0) + 0x2970));
+    // o_isMpeg2;
+    call.leave(fp, call.read<uint32_t>(call.reg(t3) + 0x40));
+    if (call.reg64(t4) != 0)
+        goto sizes;
+    call.leave(v0, 1);
+    call.leave(t0, 0x4e0000);
+    call.leave(t1, 0x4e0000);
+    call.leave(t2, 0x4e0000);
+    call.leave(a3, 0x4e0000);
+    call.leave(a0, 3);
+    call.leave(a1, 0x4e0000);
+    call.leave(a2, 0x4e0000);
+    call.leave(v1, 5);
+    call.write<uint32_t>(call.reg(a3) + 0x226c, call.reg(a0));
+    // o_picture_structure;
+    call.write<uint32_t>(call.reg(a1) + 0x2274, call.reg(v0));
+    // o_frame_pred_frame_dct;
+    call.write<uint32_t>(call.reg(a2) + 0x222c, call.reg(v1));
+    // o_matrix_coefficients;
+    call.write<uint32_t>(call.reg(t0) + 0x2208, call.reg(v0));
+    // o_progressive_sequence;
+    call.write<uint32_t>(call.reg(t1) + 0x220c, call.reg(v0));
+    // o_chroma_format;
+    call.write<uint32_t>(call.reg(t2) + 0x2288, call.reg(v0));
+    // o_progressive_frame;
+sizes:
+    call.leave(v1, 0x4e0000);
+    call.leave(a0, 0x4e0000);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x21e0));
+    // o_horizontal_size;
+    call.leave(a1, 0x4e0000);
+    call.leave(a2, call.reg(a1) + 0x21ec);
+    // o_heightMB;
+    call.leave(v0, call.reg(v0) + 0xf);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
+    call.write<uint32_t>(call.reg(a0) + 0x21e8, call.reg(v0));
+    if (call.reg64(t4) == 0)
+        goto progressiveHeight;
+    call.leave(v0, 0x4e0000);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2208));
+    // o_progressive_sequence;
+    {
+        const bool c = call.reg64(v1) != 0;
+        call.leave(v1, 0x4e0000);
+        if (c)
+            goto readHeight;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x21e4));
+    call.leave(v0, call.reg(v0) + 0x1f);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
+    call.leave(v0, call.reg(v0) << 1);
+    goto storeHeight;
+progressiveHeight:
+    call.leave(v1, 0x4e0000);
+readHeight:
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x21e4));
+    call.leave(v0, call.reg(v0) + 0xf);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
+storeHeight:
+    call.write<uint32_t>(call.reg(a2), call.reg(v0));
+    call.leave(s6, 0x4e0000);
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x21e8));
+    call.leave(s7, 0x4e0000);
+    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x21ec));
+    call.leave(a0, call.read<uint32_t>(call.reg(t3)));
+    call.leave(a2, call.reg(v0) << 4);
+    call.leave(v1, call.reg(v1) << 4);
+    call.write<uint32_t>(call.reg(s6) + 0x21cc, call.reg(a2));
+    // o_picWidth;
+    call.write<uint32_t>(call.reg(s7) + 0x21d0, call.reg(v1));
+    if (call.reg64(a2) != call.reg64(a0))
+        goto resize;
+    call.leave(v0, call.read<uint32_t>(call.reg(t3) + 4));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
+    if (call.reg64(v1) == call.reg64(v0))
+        goto sameSize;
+resize:
+    call.leave(s0, 0x180);
+    call.write<uint32_t>(call.reg(t3) + 4, call.reg(v1));
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
+    call.write<uint32_t>(call.reg(t3), call.reg(a2));
+    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
+    call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1));
+    call.leave(v0, 0x4e0000);
+    call.leave(s1, call.reg(fp) + 0x108);
+    call.leave(v1, 0x4e0000);
+    call.write<uint32_t>(call.reg(v0) + 0x21d4, call.reg(a0));
+    // o_cWidth;
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s0)));
+    call.move(a0, s1);
+    call.write<uint32_t>(call.reg(v1) + 0x21d8, call.reg(a1));
+    // o_cHeight;
+    call.leave(s0, call.reg(s0) >> 8);
+    if (call.callGuest(8, kAlalcFree, kAfterAlalcFree)) return;
+afterAlalcFree:
+    call.move(a0, s1);
+    call.move(a1, s0);
+    call.leave(a2, 0x40);
+    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc1)) return;
+afterAlalcAlloc1:
+    call.write<uint32_t>(call.reg(fp) + 0xfc, call.reg(v0));
+    call.move(a0, s1);
+    call.move(a1, s0);
+    call.leave(a2, 0x40);
+    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc2)) return;
+afterAlalcAlloc2:
+    call.write<uint32_t>(call.reg(fp) + 0x100, call.reg(v0));
+    call.move(a0, s1);
+    call.move(a1, s0);
+    call.leave(a2, 0x40);
+    if (call.callGuest(8, kAlalcAlloc, kAfterAlalcAlloc3)) return;
+afterAlalcAlloc3:
+    call.write<uint32_t>(call.reg(fp) + 0x104, call.reg(v0));
+    call.leave(a0, 0x4e0000);
+    call.move(v0, a0);
+    call.leave(s0, 0x4e0000);
+    call.leave(v0, call.reg(v0) + 0x2650);
+    call.leave(s1, 0x4e0000);
+    call.write<uint32_t>(call.sp(), call.reg(v0));
+    call.leave(s2, 0x4e0000);
+    call.leave(s3, 0x4e0000);
+    call.leave(s4, 0x4e0000);
+    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0xfc));
+    call.leave(s5, 0x4e0000);
+    call.leave(s0, call.reg(s0) + 0x2310);
+    // o_refFrame0;
+    call.leave(s1, call.reg(s1) + 0x2378);
+    // o_refFrame1;
+    call.write<uint32_t>(call.sp() + 8, call.reg(v0));
+    call.leave(s2, call.reg(s2) + 0x23e0);
+    // o_refFrame2;
+    call.leave(s3, call.reg(s3) + 0x2448);
+    // o_refTop0;
+    call.leave(s4, call.reg(s4) + 0x24b0);
+    // o_refTop1;
+    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x100));
+    call.leave(s5, call.reg(s5) + 0x2518);
+    // o_refTop2;
+    call.move(a3, s3);
+    call.move(t0, s4);
+    call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
+    call.move(t1, s5);
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x104));
+    call.move(a2, s2);
+    call.leave(t2, 0x4e0000);
+    call.leave(t2, call.reg(t2) + 0x2580);
+    // o_refBot0;
+    call.leave(t3, 0x4e0000);
+    call.leave(t3, call.reg(t3) + 0x25e8);
+    // o_refBot1;
+    call.write<uint32_t>(call.sp() + 0x18, call.reg(v0));
+    if (call.callGuest(8, kInitRefImages, kAfterInitRefImages)) return;
+afterInitRefImages:
+    call.leave(a1, call.read<uint32_t>(call.reg(s6) + 0x21cc));
+    call.move(a0, s0);
+    call.leave(a2, call.read<uint32_t>(call.reg(s7) + 0x21d0));
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit1)) return;
+afterRefImageInit1:
+    call.leave(a1, call.read<uint32_t>(call.reg(s6) + 0x21cc));
+    call.move(a0, s1);
+    call.leave(a2, call.read<uint32_t>(call.reg(s7) + 0x21d0));
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit2)) return;
+afterRefImageInit2:
+    call.leave(a1, call.read<uint32_t>(call.reg(s6) + 0x21cc));
+    call.move(a0, s2);
+    call.leave(a2, call.read<uint32_t>(call.reg(s7) + 0x21d0));
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit3)) return;
+afterRefImageInit3:
+    call.leave(a2, call.read<uint32_t>(call.reg(s7) + 0x21d0));
+    call.move(a0, s3);
+    call.leave(a1, call.read<uint32_t>(call.reg(s6) + 0x21cc));
+    call.leave(v0, call.reg(a2) >> 31);
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit4)) return;
+afterRefImageInit4:
+    call.leave(a2, call.read<uint32_t>(call.reg(s7) + 0x21d0));
+    call.move(a0, s4);
+    call.leave(a1, call.read<uint32_t>(call.reg(s6) + 0x21cc));
+    call.leave(v0, call.reg(a2) >> 31);
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit5)) return;
+afterRefImageInit5:
+    call.leave(a2, call.read<uint32_t>(call.reg(s7) + 0x21d0));
+    call.move(a0, s5);
+    call.leave(a1, call.read<uint32_t>(call.reg(s6) + 0x21cc));
+    call.leave(v0, call.reg(a2) >> 31);
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit6)) return;
+afterRefImageInit6:
+    call.leave(a2, call.read<uint32_t>(call.reg(s7) + 0x21d0));
+    call.leave(a0, 0x4e0000);
+    call.leave(a0, call.reg(a0) + 0x2580);
+    // o_refBot0;
+    call.leave(a1, call.read<uint32_t>(call.reg(s6) + 0x21cc));
+    call.leave(v0, call.reg(a2) >> 31);
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit7)) return;
+afterRefImageInit7:
+    call.leave(a2, call.read<uint32_t>(call.reg(s7) + 0x21d0));
+    call.leave(a0, 0x4e0000);
+    call.leave(a0, call.reg(a0) + 0x25e8);
+    // o_refBot1;
+    call.leave(a1, call.read<uint32_t>(call.reg(s6) + 0x21cc));
+    call.leave(v0, call.reg(a2) >> 31);
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
+    if (call.callGuest(8, kRefImageInit, kAfterRefImageInit8)) return;
+afterRefImageInit8:
+    call.leave(a2, call.read<uint32_t>(call.reg(s7) + 0x21d0));
+    call.leave(a0, 0x4e0000);
+    call.leave(a0, call.reg(a0) + 0x2650);
+    // o_refBot2;
+    call.leave(a1, call.read<uint32_t>(call.reg(s6) + 0x21cc));
+    call.leave(v0, call.reg(a2) >> 31);
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
+    finish();
+    call.jumpGuest(kRefImageInit);
+    return;
+sameSize:
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave(sp, call.sp() + 0xc0);
+    return;
+}
+TMB_RESUMES(0x209718, 0x209860u, 0x209870u, 0x209884u, 0x209898u, 0x209920u, 0x209930u, 0x209940u, 0x209950u, 0x20996cu, 0x209988u, 0x2099a4u, 0x2099c4u, 0x2099e4u);

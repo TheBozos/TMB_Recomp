@@ -1,0 +1,174 @@
+// TMB decompilation: heliptool. Written by hand from the lifted routines; the rest stays lifted.
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+
+#include <cstdint>
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+// void HeliPTool::loadPoints(void): reads the level's helicopter points: the file name from the level name
+// (getLevelName(shell); formatFilename(sp, "pts", name, "hli")), read to 0x900000 (0x1c21d0). Missing (-2): "Helicopter
+// point file could not be found!!!"; a version other than 0x1022001: "Helicopter point file is of version %8x, need
+// %8x". Else into the game's +0x1a9c20: the count byte (0x900004) to +0x13, count * 48 bytes of points to +0x20,
+// then a w x h byte grid (sizes from the next two bytes) to +4 (w bytes) and +7 (w * h) (memcpy-like 0x21d008); each
+// of the +0x930 helicopters (from +0x630, 0x100 bytes) takes its route's first byte (+0xd0) and row (+0xd4) by its
+// route (+5) and is regenerated (regen).
+TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kRegen = 0x139390, kFormatFilename = 0x162b48, kGetLevelName = 0x162d68, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kAfterGetLevelName = 0x1395b0, kAfterFormatFilename = 0x1395c8, kAfterRead = 0x1395d4, kAfterReportMissing = 0x1395ec, kAfterReportVersion = 0x139628, kAfterCopyPoints = 0x139670, kAfterCopyRow = 0x139690, kAfterCopyGrid = 0x1396a4, kAfterRegen = 0x1396dc, kNextHeli = 0x1396b0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterGetLevelName:
+        goto afterGetLevelName;
+    case kAfterFormatFilename:
+        goto afterFormatFilename;
+    case kAfterRead:
+        goto afterRead;
+    case kAfterReportMissing:
+        goto afterReportMissing;
+    case kAfterReportVersion:
+        goto afterReportVersion;
+    case kAfterCopyPoints:
+        goto afterCopyPoints;
+    case kAfterCopyRow:
+        goto afterCopyRow;
+    case kAfterCopyGrid:
+        goto afterCopyGrid;
+    case kNextHeli:
+        goto nextHeli;
+    case kAfterRegen:
+        goto afterRegen;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s0, 0x20}, {ra, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}});
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(s0, 0x500000);
+    call.leave(s0, call.reg(s0) - 0x55f8);
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s1));
+    if (call.callGuest(8, kGetLevelName, kAfterGetLevelName)) return;
+afterGetLevelName:
+    call.leave(a3, 0x500000);
+    call.move(a1, s0);
+    call.leave(a3, call.reg(a3) - 0x55f0);
+    call.move(a2, v0);
+    call.move(a0, sp);
+    if (call.callGuest(8, kFormatFilename, kAfterFormatFilename)) return;
+afterFormatFilename:
+    call.move(a0, sp);
+    call.leave(a1, 0x900000);
+    if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
+afterRead:
+    call.leave(v1, 0xfffffffe);
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v0, call.read<uint32_t>(sym::game));
+        if (c)
+            goto checkVersion;
+    }
+    call.leave(a0, 0x4e0000);
+    call.leave(a0, call.reg(a0) + 0x56f8);
+    if (call.callGuest(8, kPrintf21d1c8, kAfterReportMissing)) return;
+afterReportMissing:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
+    goto done;
+checkVersion:
+    call.leave(v1, 0x1a0000);
+    call.leave64(v1, call.reg64(v1) | 0x9c20ull);
+    call.leave(a0, 0x1020000);
+    call.leave(a1, 0x900000);
+    call.leave(a1, call.read<uint32_t>(call.reg(a1)));
+    call.leave64(a0, call.reg64(a0) | 0x2001ull);
+    call.leave(s4, call.reg(v0) + call.reg(v1));
+    if (call.reg64(a1) == call.reg64(a0))
+        goto readPoints;
+    call.leave(a0, 0x4e0000);
+    call.leave(a2, 0x1020000);
+    call.leave(a0, call.reg(a0) + 0x5728);
+    call.leave64(a2, call.reg64(a2) | 0x2001ull);
+    if (call.callGuest(8, kPrintf21d1c8, kAfterReportVersion)) return;
+afterReportVersion:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
+    goto done;
+readPoints:
+    call.leave(v0, 0x900000);
+    call.leave(v0, call.read<uint8_t>((call.reg(v0) + 4)));
+    call.leave(v1, 0x30);
+    call.leave(s0, 0x900000);
+    call.leave(a1, 0x900000);
+    call.write<uint8_t>(call.reg(s4) + 0x13, call.reg(v0));
+    call.leave64(s0, call.reg64(s0) | 0x5ull);
+    call.leave(a0, call.reg(s4) + 0x20);
+    call.leave64(a1, call.reg64(a1) | 0x5ull);
+    call.leave64(v0, call.reg64(v0) & 0xffull);
+    call.leave(s5, call.reg(s4) + 4);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave(s3, call.reg(s4) + 0x630);
+    call.leave(s0, call.reg(v0) + call.reg(s0));
+    call.move(a2, v0);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
+afterCopyPoints:
+    call.leave(s1, call.read<uint8_t>(call.reg(s0)));
+    call.move(a0, s5);
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(s2, call.read<uint8_t>(call.reg(s0)));
+    call.move(a2, s1);
+    call.leave(s0, call.reg(s0) + 1);
+    call.move(a1, s0);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyRow)) return;
+afterCopyRow:
+    bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(s2));
+    call.leave(a1, call.reg(s0) + call.reg(s1));
+    call.leave64(a2, ctx->lo);
+    call.leave(a0, call.reg(s4) + 7);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGrid)) return;
+afterCopyGrid:
+    call.leave(s0, call.read<uint32_t>(call.reg(s4) + 0x930));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
+    if (call.reg64(s0) == 0)
+        goto done;
+nextHeli:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s3) + 5))));
+    call.move(a0, s3);
+    call.leave(s0, call.reg(s0) - 0x1);
+    call.leave(v1, call.reg(v0) << 2);
+    call.leave(v0, call.reg(s5) + call.reg(v0));
+    call.leave(v1, call.reg(v1) + 7);
+    call.leave(a1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(v1, call.reg(s4) + call.reg(v1));
+    call.write<uint32_t>(call.reg(s3) + 0xd4, call.reg(v1));
+    call.write<uint8_t>(call.reg(s3) + 0xd0, call.reg(a1));
+    if (call.callGuest(8, kRegen, kAfterRegen)) return;
+afterRegen:
+    call.leave(s3, call.reg(s3) + 0x100);
+    if (call.reg64(s0) != 0)
+    {
+        if (call.checkpoint(32, kNextHeli)) return;
+        goto nextHeli;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
+done:
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave(sp, call.sp() + 0x90);
+    return;
+}
+TMB_RESUMES(0x139580, 0x1395b0u, 0x1395c8u, 0x1395d4u, 0x1395ecu, 0x139628u, 0x139670u, 0x139690u, 0x1396a4u, 0x1396b0u, 0x1396dcu);
+TMB_WAITS(0x139580);

@@ -1281,3 +1281,562 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
 }
 TMB_RESUMES(0x12b418, 0x12b45cu, 0x12b4b0u, 0x12b4c8u, 0x12b520u, 0x12b528u, 0x12b538u);
 TMB_WAITS(0x12b418);
+// void Vehicle::fodderInit(void): a traffic car: +0x580 = 3, vehicleInit(this), +0x1a44 = +0x2090 = 0, then places it on
+// its path: with more path points (game +0x1591b0 + 0x248) than traffic cars (game +0x1b3dc8) the start point is
+// +0x20b4 * (points / cars), else +0x20b4 % points (divide traps kept), and the routine tail-calls InitToPoint(+0x2010,
+// this, point).
+// s0 this.
+TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInitToPoint = 0x12bde8, kVehicleInit = 0x1a3ef8, kAfterVehicleInit = 0x12b39c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterVehicleInit:
+        goto afterVehicleInit;
+    default:
+        return;
+    }
+    call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.leave(v0, 3);
+    call.move(s0, a0);
+    call.write<uint32_t>(call.reg(s0) + 0x580, call.reg(v0));
+    if (call.callGuest(8, kVehicleInit, kAfterVehicleInit)) return;
+afterVehicleInit:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x150000);
+    call.leave(v1, 0x1b0000);
+    call.leave64(v0, call.reg64(v0) | 0x91b0ull);
+    call.leave(v1, call.reg(a0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(s0) + 0x1a44, 0);
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    call.write<uint32_t>(call.reg(s0) + 0x2090, 0);
+    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x248));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x3dc8));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20b4));
+        goto wrap;
+    }
+    bozo::div(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0));
+    if (call.reg64(a0) == 0)
+    {
+        ctx->pc = 0x12b3d8;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto spread;
+    }
+spread:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20b4));
+    call.leave64(v1, ctx->lo);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    goto place;
+wrap:
+    if (call.reg64(a1) == 0)
+    {
+        ctx->pc = 0x12b3f0;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto remainder;
+    }
+remainder:
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
+    call.leave64(v1, ctx->hi);
+place:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2010));
+    call.move(a1, s0);
+    call.move(a2, v1);
+    finish();
+    call.jumpGuest(kInitToPoint);
+    return;
+}
+TMB_RESUMES(0x12b380, 0x12b39cu);
+TMB_WAITS(0x12b380);
+
+// void Vehicle::highwayFodderUpdateInputs(void): a highway traffic car driven from the pad (a test mode). Headlights
+// (highwayFodderSetHeadlights), pad flags saved and cleared; inputGetInput(button, 1) for 0x80 / 0x20 turns the right /
+// left blinker on (the other one off), neither clears +0x2128; 0x2000 sets the brake lights (else +0x212c = 0); 0x4000 /
+// 0x8000 switch the headlight node (+0x202c) on / off. With button 0x8000 held and byte +0x479 set, once per field
+// (lastChangeField_795) the switch child whichChild_796 steps through the headlights (+0x202c), then the right
+// (+0x2038) and left (+0x2034) blinker nodes (whichSwitch_797 0, 1, 2, each up to its child count byte +0xb), the
+// previous node switched off at child 0, each step printed (the printf-like 0x21d1c8: "Setting headlights / right
+// blinker / left blinker to child %d of %d", and a newline after the left blinker's last); byte +0x479 is cleared
+// then, and set again once 0x8000 is released. Blinkers (+0x20ec/+0x20f0) and brakes (+0x20f4) are updated; then
+// with +0x1a3c set it is cleared once +0x17c8 reaches 121; else updateSteering(+0x200c) and, past step 3 (+0x1790) on
+// the ground (+0x1ef8 0), the drive bytes +0x588..+0x58e = (0, ., ., 0, 1, 0, 0) (only +0x58c set).
+// s0 this, s1 "changed this field", a1 whichSwitch_797.
+TMB_ROUTINE(0x12af88, "highwayFodderUpdateInputs__7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFodderLeftTurnSignal = 0x12b678, kFodderRightTurnSignal = 0x12b710, kFodderUpdateBlinkers = 0x12b7a8, kFodderBrakeLights = 0x12b938, kFodderUpdateBrakeLights = 0x12b9e0, kHighwayFodderSetHeadlights = 0x12bc00, kUpdateSteering = 0x139bc8, kVehicleSaveAndClearPadFlags = 0x1af010, kHierSetSwitch = 0x1d4ff8, kInputGetInput = 0x1d8770, kTimerGetFieldCount = 0x1f6a48, kPrintf21d1c8 = 0x21d1c8, kAfterHighwayFodderSetHeadlights = 0x12afa0, kAfterVehicleSaveAndClearPadFlags = 0x12afa8, kAfterInputGetInput1 = 0x12afb4, kAfterFodderRightTurnSignal1 = 0x12afd0, kAfterFodderLeftTurnSignal1 = 0x12afe8, kAfterInputGetInput2 = 0x12aff8, kAfterFodderLeftTurnSignal2 = 0x12b014, kAfterFodderRightTurnSignal2 = 0x12b02c, kAfterInputGetInput3 = 0x12b040, kAfterFodderBrakeLights = 0x12b050, kAfterInputGetInput4 = 0x12b068, kAfterHierSetSwitch1 = 0x12b084, kAfterInputGetInput5 = 0x12b094, kAfterHierSetSwitch2 = 0x12b0b0, kAfterInputGetInput6 = 0x12b0bc, kAfterTimerGetFieldCount1 = 0x12b0d8, kAfterTimerGetFieldCount2 = 0x12b0ec, kAfterHierSetSwitch3 = 0x12b1ac, kAfterHierSetSwitch4 = 0x12b1c0, kAfterHierSetSwitch5 = 0x12b204, kAfterHierSetSwitch6 = 0x12b218, kAfterPrintBlinker = 0x12b238, kAfterHierSetSwitch7 = 0x12b268, kAfterHierSetSwitch8 = 0x12b27c, kAfterPrintLeft = 0x12b29c, kAfterPrintNewline = 0x12b2b4, kAfterInputGetInput7 = 0x12b2c4, kAfterFodderUpdateBlinkers = 0x12b2f4, kAfterFodderUpdateBrakeLights = 0x12b308, kAfterUpdateSteering = 0x12b334
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterHighwayFodderSetHeadlights:
+        goto afterHighwayFodderSetHeadlights;
+    case kAfterVehicleSaveAndClearPadFlags:
+        goto afterVehicleSaveAndClearPadFlags;
+    case kAfterInputGetInput1:
+        goto afterInputGetInput1;
+    case kAfterFodderRightTurnSignal1:
+        goto afterFodderRightTurnSignal1;
+    case kAfterFodderLeftTurnSignal1:
+        goto afterFodderLeftTurnSignal1;
+    case kAfterInputGetInput2:
+        goto afterInputGetInput2;
+    case kAfterFodderLeftTurnSignal2:
+        goto afterFodderLeftTurnSignal2;
+    case kAfterFodderRightTurnSignal2:
+        goto afterFodderRightTurnSignal2;
+    case kAfterInputGetInput3:
+        goto afterInputGetInput3;
+    case kAfterFodderBrakeLights:
+        goto afterFodderBrakeLights;
+    case kAfterInputGetInput4:
+        goto afterInputGetInput4;
+    case kAfterHierSetSwitch1:
+        goto afterHierSetSwitch1;
+    case kAfterInputGetInput5:
+        goto afterInputGetInput5;
+    case kAfterHierSetSwitch2:
+        goto afterHierSetSwitch2;
+    case kAfterInputGetInput6:
+        goto afterInputGetInput6;
+    case kAfterTimerGetFieldCount1:
+        goto afterTimerGetFieldCount1;
+    case kAfterTimerGetFieldCount2:
+        goto afterTimerGetFieldCount2;
+    case kAfterHierSetSwitch3:
+        goto afterHierSetSwitch3;
+    case kAfterHierSetSwitch4:
+        goto afterHierSetSwitch4;
+    case kAfterHierSetSwitch5:
+        goto afterHierSetSwitch5;
+    case kAfterHierSetSwitch6:
+        goto afterHierSetSwitch6;
+    case kAfterPrintBlinker:
+        goto afterPrintBlinker;
+    case kAfterHierSetSwitch7:
+        goto afterHierSetSwitch7;
+    case kAfterHierSetSwitch8:
+        goto afterHierSetSwitch8;
+    case kAfterPrintLeft:
+        goto afterPrintLeft;
+    case kAfterPrintNewline:
+        goto afterPrintNewline;
+    case kAfterInputGetInput7:
+        goto afterInputGetInput7;
+    case kAfterFodderUpdateBlinkers:
+        goto afterFodderUpdateBlinkers;
+    case kAfterFodderUpdateBrakeLights:
+        goto afterFodderUpdateBrakeLights;
+    case kAfterUpdateSteering:
+        goto afterUpdateSteering;
+    default:
+        return;
+    }
+    call.open64(0x30, {{s0, 0}, {ra, 0x20}});
+    call.move(s0, a0);
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    if (call.callGuest(8, kHighwayFodderSetHeadlights, kAfterHighwayFodderSetHeadlights)) return;
+afterHighwayFodderSetHeadlights:
+    call.move(a0, s0);
+    if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kAfterVehicleSaveAndClearPadFlags)) return;
+afterVehicleSaveAndClearPadFlags:
+    call.leave(a0, 0x80);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput1)) return;
+afterInputGetInput1:
+    call.leave(a0, 0x20);
+    if (call.reg64(v0) == 0)
+        goto checkLeft;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20f0));
+    call.move(a0, s0);
+    if (call.reg64(v0) == 0)
+        goto afterFodderRightTurnSignal1;
+    call.leave(a1, 0);
+    if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal1)) return;
+afterFodderRightTurnSignal1:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+    call.leave(a0, 0x2000);
+    if (call.reg64(v0) != 0)
+        goto checkBrake;
+    call.move(a0, s0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal1)) return;
+afterFodderLeftTurnSignal1:
+    call.leave(a0, 0x2000);
+    goto checkBrake;
+checkLeft:
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput2)) return;
+afterInputGetInput2:
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint32_t>(call.reg(s0) + 0x2128, 0);
+        goto noBlinkerButton;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+    call.move(a0, s0);
+    if (call.reg64(v0) == 0)
+        goto afterFodderLeftTurnSignal2;
+    call.leave(a1, 0);
+    if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal2)) return;
+afterFodderLeftTurnSignal2:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20f0));
+    call.leave(a0, 0x2000);
+    if (call.reg64(v0) != 0)
+        goto checkBrake;
+    call.move(a0, s0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal2)) return;
+afterFodderRightTurnSignal2:
+    call.leave(a0, 0x2000);
+    goto checkBrake;
+noBlinkerButton:
+    call.leave(a0, 0x2000);
+checkBrake:
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput3)) return;
+afterInputGetInput3:
+    call.move(a0, s0);
+    if (call.reg64(v0) == 0)
+        goto noBrake;
+    call.leave(a1, 1);
+    if (call.callGuest(8, kFodderBrakeLights, kAfterFodderBrakeLights)) return;
+afterFodderBrakeLights:
+    call.leave(a0, 0x1000);
+    goto checkLightsOn;
+noBrake:
+    call.write<uint32_t>(call.reg(s0) + 0x212c, 0);
+    call.leave(a0, 0x1000);
+checkLightsOn:
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput4)) return;
+afterInputGetInput4:
+    call.leave(a0, 0x4000);
+    if (call.reg64(v0) == 0)
+        goto checkLightsOff;
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+    if (call.reg64(a0) == 0)
+    {
+        call.leave64(a0, 0 | 0x8000ull);
+        goto checkCycle;
+    }
+    call.leave(a1, 1);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
+afterHierSetSwitch1:
+    call.leave64(a0, 0 | 0x8000ull);
+    goto checkCycle;
+checkLightsOff:
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput5)) return;
+afterInputGetInput5:
+    call.leave64(a0, 0 | 0x8000ull);
+    if (call.reg64(v0) == 0)
+        goto checkCycle;
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+    if (call.reg64(a0) == 0)
+    {
+        call.leave64(a0, 0 | 0x8000ull);
+        goto checkCycle;
+    }
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
+afterHierSetSwitch2:
+    call.leave64(a0, 0 | 0x8000ull);
+checkCycle:
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput6)) return;
+afterInputGetInput6:
+    call.leave64(a0, 0 | 0x8000ull);
+    if (call.reg64(v0) == 0)
+        goto rearm;
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x479))));
+    if (call.reg64(v0) == 0)
+        goto rearm;
+    call.leave(s1, 0);
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
+afterTimerGetFieldCount1:
+    call.leave(v1, call.read<uint32_t>(sym::lastChangeField_795));
+    call.leave(a1, call.read<uint32_t>(sym::whichSwitch_797));
+    if (call.reg64(v1) == call.reg64(v0))
+        goto showSwitch;
+    call.leave(s1, 1);
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
+afterTimerGetFieldCount2:
+    call.leave(a1, call.read<uint32_t>(sym::whichSwitch_797));
+    call.write<uint32_t>(sym::lastChangeField_795, call.reg(v0));
+    if (call.reg64(a1) == 0)
+        goto stepHeadlights;
+    call.leave(v0, call.read<uint32_t>(sym::whichChild_796));
+    if (call.reg64(a1) == call.reg64(s1))
+        goto stepLeft;
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::whichChild_796, call.reg(v0));
+    call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    if (call.reg64(v0) != 0)
+        goto showSwitch;
+    call.write<uint32_t>(sym::whichChild_796, 0);
+    call.leave(a1, 0);
+    call.write<uint32_t>(sym::whichSwitch_797, 0);
+    goto showSwitch;
+stepHeadlights:
+    call.leave(v0, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::whichChild_796, call.reg(v0));
+    call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    if (call.reg64(v0) != 0)
+        goto showSwitch;
+    call.write<uint32_t>(sym::whichChild_796, 0);
+    call.leave(a1, 1);
+    call.write<uint32_t>(sym::whichSwitch_797, call.reg(s1));
+    goto showSwitch;
+stepLeft:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::whichChild_796, call.reg(v0));
+    call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    if (call.reg64(v0) != 0)
+        goto showSwitch;
+    call.leave(a1, 2);
+    call.write<uint32_t>(sym::whichChild_796, 0);
+    call.write<uint32_t>(sym::whichSwitch_797, call.reg(a1));
+showSwitch:
+    call.leave(v0, 1);
+    if (call.reg64(a1) != 0)
+        goto checkRightSwitch;
+    call.leave(v0, call.read<uint32_t>(sym::whichChild_796));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+        goto showHeadlights;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+        goto showHeadlights;
+    }
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
+afterHierSetSwitch3:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+showHeadlights:
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        goto blinkers;
+    }
+    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
+afterHierSetSwitch4:
+    call.write<uint8_t>(call.reg(s0) + 0x479, 0);
+    if (call.reg64(s1) == 0)
+        goto readBlinkers;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+    call.leave(a0, 0x4e0000);
+    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(a0, call.reg(a0) + 0x5150);
+    goto printChild;
+checkRightSwitch:
+    {
+        const bool c = call.reg64(a1) != call.reg64(v0);
+        call.leave(v0, 2);
+        if (c)
+            goto checkLeftSwitch;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::whichChild_796));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+        goto showRight;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+        goto showRight;
+    }
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
+afterHierSetSwitch5:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+showRight:
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        goto blinkers;
+    }
+    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
+afterHierSetSwitch6:
+    call.write<uint8_t>(call.reg(s0) + 0x479, 0);
+    if (call.reg64(s1) == 0)
+        goto readBlinkers;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+    call.leave(a0, 0x4e0000);
+    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(a0, call.reg(a0) + 0x5178);
+printChild:
+    call.leave(a2, call.read<uint8_t>((call.reg(v0) + 0xb)));
+    if (call.callGuest(8, kPrintf21d1c8, kAfterPrintBlinker)) return;
+afterPrintBlinker:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+    goto blinkers;
+checkLeftSwitch:
+    if (call.reg64(a1) != call.reg64(v0))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        goto blinkers;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::whichChild_796));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+        goto showLeft;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+        goto showLeft;
+    }
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
+afterHierSetSwitch7:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+showLeft:
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        goto blinkers;
+    }
+    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
+afterHierSetSwitch8:
+    call.write<uint8_t>(call.reg(s0) + 0x479, 0);
+    if (call.reg64(s1) == 0)
+        goto readBlinkers;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+    call.leave(a0, 0x4e0000);
+    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(a0, call.reg(a0) + 0x51a8);
+    call.leave(a2, call.read<uint8_t>((call.reg(v0) + 0xb)));
+    if (call.callGuest(8, kPrintf21d1c8, kAfterPrintLeft)) return;
+afterPrintLeft:
+    call.leave(v1, call.read<uint32_t>(sym::whichChild_796));
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        goto blinkers;
+    }
+    call.leave(a0, 0x500000);
+    call.leave(a0, call.reg(a0) - 0x5660);
+    if (call.callGuest(8, kPrintf21d1c8, kAfterPrintNewline)) return;
+afterPrintNewline:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+    goto blinkers;
+rearm:
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput7)) return;
+afterInputGetInput7:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        goto blinkers;
+    }
+    call.leave(v0, 1);
+    call.write<uint8_t>(call.reg(s0) + 0x479, call.reg(v0));
+readBlinkers:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+blinkers:
+    if (call.reg64(v0) != 0)
+        goto updateBlinkers;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20f0));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20f4));
+        goto brakes;
+    }
+updateBlinkers:
+    call.move(a0, s0);
+    if (call.callGuest(8, kFodderUpdateBlinkers, kAfterFodderUpdateBlinkers)) return;
+afterFodderUpdateBlinkers:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20f4));
+brakes:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1a3c));
+        goto checkHold;
+    }
+    call.move(a0, s0);
+    if (call.callGuest(8, kFodderUpdateBrakeLights, kAfterFodderUpdateBrakeLights)) return;
+afterFodderUpdateBrakeLights:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1a3c));
+checkHold:
+    if (call.reg64(v0) == 0)
+        goto steer;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x17c8));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 121);
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint32_t>(call.reg(s0) + 0x1a3c, 0);
+        goto done;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    goto exit;
+steer:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x200c));
+    if (call.callGuest(8, kUpdateSteering, kAfterUpdateSteering)) return;
+afterUpdateSteering:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1790));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    if (call.reg64(v0) != 0)
+        goto exit;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1ef8));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    if (call.reg64(v0) != 0)
+        goto airborne;
+    call.leave(v0, 1);
+    call.write<uint8_t>(call.reg(s0) + 0x58b, 0);
+    call.write<uint8_t>(call.reg(s0) + 0x58c, call.reg(v0));
+    call.write<uint8_t>(call.reg(s0) + 0x58e, 0);
+    call.write<uint8_t>(call.reg(s0) + 0x58d, 0);
+    call.write<uint8_t>(call.reg(s0) + 0x588, 0);
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+exit:
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+airborne:
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x30);
+    return;
+}
+TMB_RESUMES(0x12af88, 0x12afa0u, 0x12afa8u, 0x12afb4u, 0x12afd0u, 0x12afe8u, 0x12aff8u, 0x12b014u, 0x12b02cu, 0x12b040u, 0x12b050u, 0x12b068u, 0x12b084u, 0x12b094u, 0x12b0b0u, 0x12b0bcu, 0x12b0d8u, 0x12b0ecu, 0x12b1acu, 0x12b1c0u, 0x12b204u, 0x12b218u, 0x12b238u, 0x12b268u, 0x12b27cu, 0x12b29cu, 0x12b2b4u, 0x12b2c4u, 0x12b2f4u, 0x12b308u, 0x12b334u);
+TMB_WAITS(0x12af88);

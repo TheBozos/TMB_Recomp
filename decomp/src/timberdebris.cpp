@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -396,3 +397,404 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
 }
 TMB_RESUMES(0x1897b8, 0x1897f0u, 0x18981cu, 0x18983cu, 0x18984cu, 0x189878u, 0x189890u, 0x189898u);
 TMB_WAITS(0x1897b8);
+// void TimberDebrisPool::BlowDebris(Destructible *d, float force, _fvector *dir, TakeHitDat *hit): takes the first
+// free piece of the pool (10 pieces of 0x110 bytes, +0 the state; all busy: the first is deactivated and reused),
+// marks it 1 and inits it from d (TimberDebris::Init). The force (at least 0.01, else 0.1) becomes, for a hit without
+// +4, the normalized dir's length capped at 0.5, else the force capped at 1.5; the piece's body (+0x10) is kicked
+// with dir scaled by 60 * force at hit +0 (RigidBody::resolveCollision, 0, 0.7, 0.65). f20 saved at sp+0x60.
+TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP10TakeHitDat", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInit = 0x1897b8, kDeactivate = 0x189c08, kMathfNormalize = 0x1da778, kMathfScaleVector = 0x1daf60, kResolveCollision = 0x1edc98, kAfterDeactivate = 0x1896c4, kAfterInit = 0x1896d8, kAfterMathfNormalize = 0x1896ec, kAfterMathfScaleVector = 0x189748, kAfterResolveCollision = 0x189768, kNextPiece = 0x1896a0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextPiece:
+        goto nextPiece;
+    case kAfterDeactivate:
+        goto afterDeactivate;
+    case kAfterInit:
+        goto afterInit;
+    case kAfterMathfNormalize:
+        goto afterMathfNormalize;
+    case kAfterMathfScaleVector:
+        goto afterMathfScaleVector;
+    case kAfterResolveCollision:
+        goto afterResolveCollision;
+    default:
+        return;
+    }
+    call.open64(0x70, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {ra, 0x50}, {s0, 0x10}});
+    f[0] = call.read<uint32_t>(0x4f93dc); // 0.01f
+    call.write<uint32_t>(call.sp() + 0x60, f[20]);
+    f[20] = f[12];
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    call.move(s2, a1);
+    call.move(s1, a2);
+    call.move(s3, a3);
+    if (!bozo::fcond(ctx))
+        goto findFree;
+    f[20] = call.read<uint32_t>(0x4f93e0); // 0.1f
+findFree:
+    call.move(s0, a0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, 0xa);
+    if (call.reg64(v0) == 0)
+        goto checkFree;
+    call.leave(v1, call.reg(v1) - 0x1);
+nextPiece:
+    call.leave(s0, call.reg(s0) + 0x110);
+    if (call.reg64(v1) == 0)
+        goto reuseFirst;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v1, call.reg(v1) - 0x1);
+        if (call.checkpoint(32, kNextPiece)) return;
+        goto nextPiece;
+    }
+checkFree:
+    call.leave(v0, 1);
+    if (call.reg64(v1) != 0)
+        goto take;
+reuseFirst:
+    call.move(s0, a0);
+    if (call.callGuest(8, kDeactivate, kAfterDeactivate)) return;
+afterDeactivate:
+    call.leave(v0, 1);
+take:
+    call.move(a1, s2);
+    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    call.move(a0, s0);
+    if (call.callGuest(8, kInit, kAfterInit)) return;
+afterInit:
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 4));
+    call.move(a0, s1);
+    if (call.reg64(v0) != 0)
+        goto hitForce;
+    call.move(a1, s1);
+    if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
+afterMathfNormalize:
+    call.leave(at, 0x3f000000); // 0.5f
+    f[1] = call.reg(at);
+    f[20] = f[0];
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
+    if (bozo::fcond(ctx))
+    {
+        f[20] = f[1];
+        goto kick;
+    }
+     goto kick;
+hitForce:
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    if (bozo::fcond(ctx))
+    {
+        f[20] = f[0];
+        goto kick;
+    }
+kick:
+    call.leave(at, 0x42700000); // 60.0f
+    f[12] = call.reg(at);
+    call.move(a1, s1);
+    call.move(a0, sp);
+    f[12] = bozo::fmul(ctx, f[20], f[12]);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
+afterMathfScaleVector:
+    call.leave(a2, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a0, call.reg(s0) + 0x10);
+    f[12] = 0;
+    call.move(a3, s1);
+    f[13] = call.read<uint32_t>(0x4f93e4); // 0.7f
+    f[14] = call.read<uint32_t>(0x4f93e8); // 0.65f
+    call.move(a1, sp);
+    if (call.callGuest(8, kResolveCollision, kAfterResolveCollision)) return;
+afterResolveCollision:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    f[20] = call.read<uint32_t>(call.sp() + 0x60);
+    call.leave(sp, call.sp() + 0x70);
+    return;
+}
+TMB_RESUMES(0x189650, 0x1896a0u, 0x1896c4u, 0x1896d8u, 0x1896ecu, 0x189748u, 0x189768u);
+TMB_WAITS(0x189650);
+
+// void TimberDebris::Update(void): one piece of debris. While its state +0 is below 20 the body (+0x10) falls
+// (gravity 0x4f0000 - 0x52c0 applied, resolveForces at 1 / timerGetUpdateRate, clearForces), the velocity +0x70 loses
+// 0.02 of its part along the up axis (+8 +0x40), and the ground is tested (testHAT) below the piece's centre (+8 +0x10)
+// and 25 above it: under the ground, a piece not of opcode 9 (+4 +0x10) is deactivated, else it bounces
+// (resolveCollision 0.25, 0.7, 0.65), slows by 0.87, counts a rest frame (+0) when nearly still (speed^2 of +0xc0
+// < 0.8), and pole pieces (+0x100 = 0x1775) play the bounce sound (+0x104); a piece below ground is lifted back
+// (deltaTrans). From 20 on it waits while its hier is shown (+8 +0xe), counting to 80, then is freed (+0 = 0, hier
+// +0xc cleared). f20/f21 saved at sp+0xb0/sp+0xb8.
+TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPlayLightPoleBounceSound = 0x186190, kTestHAT = 0x1898c0, kDeactivate = 0x189c08, kMathfDotProduct = 0x1da710, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfSetFVector = 0x1dc008, kDeltaTrans = 0x1ed088, kClearForces = 0x1ed380, kApplyWorldForce = 0x1ed3d0, kResolveCollision = 0x1ed9c8, kResolveForces = 0x1ede08, kTimerGetUpdateRate = 0x1f6a40, kAfterApplyWorldForce = 0x1899a8, kAfterTimerGetUpdateRate = 0x1899b4, kAfterResolveForces = 0x1899d4, kAfterClearForces = 0x1899dc, kAfterMathfDotProduct = 0x1899ec, kAfterMathfScaleVector1 = 0x189a08, kAfterMathfSubVector = 0x189a18, kAfterTestHAT1 = 0x189a30, kAfterResolveCollision1 = 0x189a60, kAfterMathfScaleVector2 = 0x189a7c, kAfterMathfAddVector = 0x189a90, kAfterTestHAT2 = 0x189aa0, kAfterDeactivate = 0x189ad4, kAfterResolveCollision2 = 0x189b0c, kAfterMathfScaleVector3 = 0x189b1c, kAfterPlayLightPoleBounceSound = 0x189b78, kAfterMathfSetFVector = 0x189ba0, kAfterDeltaTrans = 0x189bac
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterApplyWorldForce:
+        goto afterApplyWorldForce;
+    case kAfterTimerGetUpdateRate:
+        goto afterTimerGetUpdateRate;
+    case kAfterResolveForces:
+        goto afterResolveForces;
+    case kAfterClearForces:
+        goto afterClearForces;
+    case kAfterMathfDotProduct:
+        goto afterMathfDotProduct;
+    case kAfterMathfScaleVector1:
+        goto afterMathfScaleVector1;
+    case kAfterMathfSubVector:
+        goto afterMathfSubVector;
+    case kAfterTestHAT1:
+        goto afterTestHAT1;
+    case kAfterResolveCollision1:
+        goto afterResolveCollision1;
+    case kAfterMathfScaleVector2:
+        goto afterMathfScaleVector2;
+    case kAfterMathfAddVector:
+        goto afterMathfAddVector;
+    case kAfterTestHAT2:
+        goto afterTestHAT2;
+    case kAfterDeactivate:
+        goto afterDeactivate;
+    case kAfterResolveCollision2:
+        goto afterResolveCollision2;
+    case kAfterMathfScaleVector3:
+        goto afterMathfScaleVector3;
+    case kAfterPlayLightPoleBounceSound:
+        goto afterPlayLightPoleBounceSound;
+    case kAfterMathfSetFVector:
+        goto afterMathfSetFVector;
+    case kAfterDeltaTrans:
+        goto afterDeltaTrans;
+    default:
+        return;
+    }
+    call.open64(0xc0, {{s1, 0x60}, {ra, 0xa0}, {s4, 0x90}, {s3, 0x80}, {s2, 0x70}, {s0, 0x50}});
+    call.move(s1, a0);
+    call.write<uint32_t>(call.sp() + 0xb8, f[21]);
+    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 20);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x4f0000);
+        if (c)
+            goto resting;
+    }
+    call.leave(s4, call.reg(s1) + 0x10);
+    call.leave64(a1, call.read<uint64_t>(call.reg(v0) - 0x52c0));
+    call.leave(v1, call.reg(v0) - 0x52c0);
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
+    call.move(a0, s4);
+    call.write<uint64_t>(call.sp(), call.reg64(a1));
+    call.leave(s3, call.reg(s1) + 0x70);
+    call.move(a1, sp);
+    call.write<uint64_t>(call.sp() + 8, call.reg64(a2));
+    if (call.callGuest(8, kApplyWorldForce, kAfterApplyWorldForce)) return;
+afterApplyWorldForce:
+    f[21] = 0;
+     if (call.callGuest(8, kTimerGetUpdateRate, kAfterTimerGetUpdateRate)) return;
+afterTimerGetUpdateRate:
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[12] = call.reg(at);
+    call.move(a0, s4);
+    f[12] = bozo::fdiv(ctx, f[12], f[0]);
+    if (call.callGuest(8, kResolveForces, kAfterResolveForces)) return;
+afterResolveForces:
+    call.move(a0, s4);
+    if (call.callGuest(8, kClearForces, kAfterClearForces)) return;
+afterClearForces:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 8));
+    call.move(a1, s3);
+    call.leave(a0, call.reg(a0) + 0x40);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct)) return;
+afterMathfDotProduct:
+    f[12] = call.read<uint32_t>(0x4f93ec); // 0.02f
+    call.leave(s0, call.sp() + 0x10);
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+    call.move(a0, s0);
+    f[12] = bozo::fmul(ctx, f[0], f[12]);
+    call.leave(a1, call.reg(a1) + 0x40);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
+afterMathfScaleVector1:
+    call.move(a2, s0);
+    call.move(a0, s3);
+    call.move(a1, s3);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector)) return;
+afterMathfSubVector:
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(s2, call.sp() + 0x20);
+    call.move(a0, s1);
+    call.move(a2, s2);
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kTestHAT, kAfterTestHAT1)) return;
+afterTestHAT1:
+    f[20] = f[0];
+    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[21]));
+    call.move(a0, s4);
+    if (!bozo::fcond(ctx))
+        goto afterResolveCollision1;
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+    f[13] = call.read<uint32_t>(0x4f93f0); // 0.7f
+    call.move(a2, s2);
+    f[14] = call.read<uint32_t>(0x4f93f4); // 0.65f
+    call.leave(a1, call.reg(a1) + 0x10);
+    f[12] = f[21];
+    if (call.callGuest(8, kResolveCollision, kAfterResolveCollision1)) return;
+afterResolveCollision1:
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(s0, call.sp() + 0x30);
+    call.leave(at, 0x41c80000); // 25.0f
+    f[12] = call.reg(at);
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a1) + 0x40);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
+afterMathfScaleVector2:
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 8));
+    call.move(a0, s0);
+    call.move(a1, s0);
+    call.leave(a2, call.reg(a2) + 0x10);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
+afterMathfAddVector:
+    call.move(a0, s1);
+    call.move(a1, s0);
+    call.move(a2, s2);
+    if (call.callGuest(8, kTestHAT, kAfterTestHAT2)) return;
+afterTestHAT2:
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[21]));
+    if (!bozo::fcond(ctx))
+        goto afterPlayLightPoleBounceSound;
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a1, 9);
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x10));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave64(v0, call.reg64(v0) & 0x3full);
+    if (call.reg64(v0) == call.reg64(a1))
+        goto bounce;
+    call.move(a0, s1);
+    if (call.callGuest(8, kDeactivate, kAfterDeactivate)) return;
+afterDeactivate:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    goto done;
+bounce:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    if (bozo::fcond(ctx))
+    {
+        f[20] = f[0];
+        goto resolveBounce;
+    }
+resolveBounce:
+    call.leave(at, 0x3e800000); // 0.25f
+    f[12] = call.reg(at);
+    call.move(a2, s2);
+    f[13] = call.read<uint32_t>(0x4f93f8); // 0.7f
+    call.move(a0, s4);
+    f[14] = call.read<uint32_t>(0x4f93fc); // 0.65f
+    call.move(a1, s0);
+    if (call.callGuest(8, kResolveCollision, kAfterResolveCollision2)) return;
+afterResolveCollision2:
+    call.move(a0, s3);
+    f[12] = call.read<uint32_t>(0x4f9400); // 0.87f
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3)) return;
+afterMathfScaleVector3:
+    call.leave(v0, call.reg(s1) + 0xc0);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0xc0);
+    f[2] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[2] = bozo::fmul(ctx, f[2], f[2]);
+    f[3] = call.read<uint32_t>(0x4f9404); // 0.8f
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    f[12] = bozo::fadd(ctx, f[1], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[3]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x100));
+        goto checkPole;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(call.reg(s1), call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x100));
+checkPole:
+    call.leave(v0, 0x1775);
+    call.leave(a0, call.reg(s1) + 0x104);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto afterPlayLightPoleBounceSound;
+    call.move(a1, s0);
+    if (call.callGuest(8, kPlayLightPoleBounceSound, kAfterPlayLightPoleBounceSound)) return;
+afterPlayLightPoleBounceSound:
+    f[12] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[12]));
+    call.leave(s0, call.sp() + 0x40);
+    if (!bozo::fcond(ctx))
+        goto aboveGround;
+    f[14] = f[20] ^ 0x80000000;
+    f[13] = f[12];
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
+afterMathfSetFVector:
+    call.move(a0, s4);
+    call.move(a1, s0);
+    if (call.callGuest(8, kDeltaTrans, kAfterDeltaTrans)) return;
+afterDeltaTrans:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    goto done;
+resting:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(v0, call.read<uint8_t>((call.reg(a0) + 0xe)));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    if (call.reg64(v0) != 0)
+        goto done;
+    call.leave(v0, call.reg(v1) + 1);
+    call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 81);
+    call.write<uint32_t>(call.reg(s1), call.reg(v0));
+    if (call.reg64(v1) != 0)
+        goto done;
+    call.write<uint32_t>(call.reg(s1), 0);
+    call.write<uint8_t>(call.reg(a0) + 0xc, 0);
+aboveGround:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+done:
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x50));
+    f[21] = call.read<uint32_t>(call.sp() + 0xb8);
+    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.leave(sp, call.sp() + 0xc0);
+    return;
+}
+TMB_RESUMES(0x189948, 0x1899a8u, 0x1899b4u, 0x1899d4u, 0x1899dcu, 0x1899ecu, 0x189a08u, 0x189a18u, 0x189a30u, 0x189a60u, 0x189a7cu, 0x189a90u, 0x189aa0u, 0x189ad4u, 0x189b0cu, 0x189b1cu, 0x189b78u, 0x189ba0u, 0x189bacu);
+TMB_WAITS(0x189948);

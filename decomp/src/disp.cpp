@@ -226,3 +226,205 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1c1310, 0x1c1398u);
+// void dispSetTags(_Display *disp, u32 *tag, void *data, int noImage, int, int, int, int w, int h): builds the DMA
+// chain that uploads an image (data) in 16 x 16 blocks: unless noImage, a ref tag (setDMAscTag) and a GIF tag
+// (setGIFtag) with BITBLTBUF (0x1180, 10) and TRXREG (16, 16), then per block (w / 16 by h / 16, from sp+0x78 and
+// sp+0x70) TRXPOS (x * 16, y * 16), TRXDIR 0, an image GIF tag of 64 quadwords and a ref tag to the next 0x400 bytes
+// of data; finally an end tag and the closing GIF tag (setGIFtag, tail call).
+TMB_ROUTINE(0x1c13c0, "dispSetTags__FP8_DisplayPUiPviiiiiii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSetDMAscTag = 0x1c15d8, kSetGIFtag = 0x1c1630, kSetBITBLTBUF = 0x1c16b8, kSetTRXPOS = 0x1c16e8, kSetTRXREG = 0x1c1718, kSetTRXDIR = 0x1c1748, kAfterSetDMAscTag1 = 0x1c1428, kAfterSetGIFtag1 = 0x1c144c, kAfterSetBITBLTBUF = 0x1c1460, kAfterSetTRXREG = 0x1c1470, kAfterSetDMAscTag2 = 0x1c14b0, kAfterSetGIFtag2 = 0x1c14d4, kAfterSetTRXPOS = 0x1c14e8, kAfterSetTRXDIR = 0x1c14f8, kAfterSetGIFtag3 = 0x1c151c, kAfterSetDMAscTag3 = 0x1c1548, kAfterSetDMAscTag4 = 0x1c1590, kNextBlock = 0x1c1498, kNextRow = 0x1c1480
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterSetDMAscTag1:
+        goto afterSetDMAscTag1;
+    case kAfterSetGIFtag1:
+        goto afterSetGIFtag1;
+    case kAfterSetBITBLTBUF:
+        goto afterSetBITBLTBUF;
+    case kAfterSetTRXREG:
+        goto afterSetTRXREG;
+    case kNextRow:
+        goto nextRow;
+    case kNextBlock:
+        goto nextBlock;
+    case kAfterSetDMAscTag2:
+        goto afterSetDMAscTag2;
+    case kAfterSetGIFtag2:
+        goto afterSetGIFtag2;
+    case kAfterSetTRXPOS:
+        goto afterSetTRXPOS;
+    case kAfterSetTRXDIR:
+        goto afterSetTRXDIR;
+    case kAfterSetGIFtag3:
+        goto afterSetGIFtag3;
+    case kAfterSetDMAscTag3:
+        goto afterSetDMAscTag3;
+    case kAfterSetDMAscTag4:
+        goto afterSetDMAscTag4;
+    default:
+        return;
+    }
+    call.open64(0x70, {{s4, 0x40}, {s5, 0x50}, {s1, 0x10}, {ra, 0x60}, {s3, 0x30}, {s2, 0x20}});
+    call.leave(v0, 0xfff0000);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x78));
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave64(a1, call.reg64(a1) & call.reg64(v0));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x70));
+    call.leave(s4, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0)) >> 4));
+    call.leave(v0, 0x20000000);
+    call.leave(s5, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 4));
+    call.leave64(a0, call.reg64(a1) | call.reg64(v0));
+    call.move(s1, a2);
+    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    if (call.reg64(a3) != 0)
+        goto finish;
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    call.leave(t0, 1);
+    call.leave(t1, 0);
+    call.leave(t2, 3);
+    if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag1)) return;
+afterSetDMAscTag1:
+    call.move(a0, v0);
+    call.leave(a1, 0xe);
+    call.leave(a2, 1);
+    call.leave(a3, 0);
+    call.leave(t0, 0);
+    call.leave(t1, 0);
+    call.leave(t2, 0);
+    call.leave(t3, 2);
+    if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag1)) return;
+afterSetGIFtag1:
+    call.move(a0, v0);
+    call.leave(a1, 0x1180);
+    call.leave(a2, 0xa);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kSetBITBLTBUF, kAfterSetBITBLTBUF)) return;
+afterSetBITBLTBUF:
+    call.move(a0, v0);
+    call.leave(a1, 0x10);
+    call.leave(a2, 0x10);
+    if (call.callGuest(8, kSetTRXREG, kAfterSetTRXREG)) return;
+afterSetTRXREG:
+    call.move(a0, v0);
+    call.leave(a2, 0);
+    if (static_cast<int64_t>(call.reg64(s5)) <= 0)
+        goto finish;
+nextRow:
+    call.leave(s0, 0);
+    if (static_cast<int64_t>(call.reg64(s4)) <= 0)
+        goto emptyRow;
+    call.leave(s2, call.reg(a2) + 1);
+    call.leave(s3, call.reg(a2) << 4);
+    call.leave(a1, 0);
+nextBlock:
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    call.leave(t0, 1);
+    call.leave(t1, 0);
+    call.leave(t2, 4);
+    if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag2)) return;
+afterSetDMAscTag2:
+    call.move(a0, v0);
+    call.leave(a1, 0xe);
+    call.leave(a2, 1);
+    call.leave(a3, 0);
+    call.leave(t0, 0);
+    call.leave(t1, 0);
+    call.leave(t2, 0);
+    call.leave(t3, 2);
+    if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag2)) return;
+afterSetGIFtag2:
+    call.leave(a3, call.reg(s0) << 4);
+    call.move(a0, v0);
+    call.leave(a1, 0);
+    call.move(a2, s3);
+    if (call.callGuest(8, kSetTRXPOS, kAfterSetTRXPOS)) return;
+afterSetTRXPOS:
+    call.leave(s0, call.reg(s0) + 1);
+    call.move(a0, v0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSetTRXDIR, kAfterSetTRXDIR)) return;
+afterSetTRXDIR:
+    call.move(a0, v0);
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    call.leave(a3, 2);
+    call.leave(t0, 0);
+    call.leave(t1, 0);
+    call.leave(t2, 0);
+    call.leave(t3, 0x40);
+    if (call.callGuest(8, kSetGIFtag, kAfterSetGIFtag3)) return;
+afterSetGIFtag3:
+    call.leave(a2, 0xfff0000);
+    call.move(a0, v0);
+    call.leave64(a2, call.reg64(a2) | 0xffffull);
+    call.leave(a1, 0);
+    call.leave64(a2, call.reg64(s1) & call.reg64(a2));
+    call.leave(a3, 0);
+    call.leave(t0, 3);
+    call.leave(t1, 0);
+    call.leave(t2, 0x40);
+    call.leave(s1, call.reg(s1) + 0x400);
+    if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag3)) return;
+afterSetDMAscTag3:
+    call.move(a0, v0);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(a1, 0);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextBlock)) return;
+        goto nextBlock;
+    }
+    call.move(a2, s2);
+    goto checkRow;
+emptyRow:
+    call.leave(s2, call.reg(a2) + 1);
+    call.move(a2, s2);
+checkRow:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s5)));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextRow)) return;
+        goto nextRow;
+    }
+finish:
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    call.leave(t0, 7);
+    call.leave(t1, 0);
+    call.leave(t2, 1);
+    if (call.callGuest(8, kSetDMAscTag, kAfterSetDMAscTag4)) return;
+afterSetDMAscTag4:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.move(a0, v0);
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave(a1, 0xe);
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave(a2, 1);
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(a3, 0);
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave(t0, 0);
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave(t1, 0);
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(t2, 1);
+    call.leave(t3, 0);
+    call.leave(sp, call.sp() + 0x70);
+    call.jumpGuest(kSetGIFtag);
+    return;
+}
+TMB_RESUMES(0x1c13c0, 0x1c1428u, 0x1c144cu, 0x1c1460u, 0x1c1470u, 0x1c1480u, 0x1c1498u, 0x1c14b0u, 0x1c14d4u, 0x1c14e8u, 0x1c14f8u, 0x1c151cu, 0x1c1548u, 0x1c1590u);

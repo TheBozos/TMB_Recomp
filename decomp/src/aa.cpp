@@ -56,3 +56,115 @@ TMB_ROUTINE(0x1bd2b0, "setAlpha__12MotionBlurAAfi", leaf, none)
     call.write<uint64_t>(fb1 + 0x50, word);
 }
 TMB_WAITS(0x1bd2b0);
+// void MotionBlurAA::setEnlarge(float percent, int buffer): enlarges the blur copy by percent (128 * percent / 100
+// pixels, as a short) in both frame-buffer packets of the buffer (fb0Packet / fb1Packet + 0x140 * buffer): from the
+// view (viewGetDef) the source corners (+0xb0/+0xb4: 16 * the offsets at +0xc/+0xe, plus 8, plus the enlargement;
+// fb1 without the 8 on +0xb4) and the far corners (+0xd0/+0xd4: 16 * (size +4/+6 + offset), plus 8, less it).
+TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGetDef = 0x1fe560, kAfterViewGetDef = 0x1bd394
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterViewGetDef:
+        goto afterViewGetDef;
+    default:
+        return;
+    }
+    call.leave(at, 0x43000000); // 128.0f
+    f[0] = call.reg(at);
+    call.leave(sp, call.sp() - 0x40);
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    call.leave(v0, 0x500000);
+    f[12] = bozo::fmul(ctx, f[12], f[0]);
+    call.leave(at, 0x42c80000); // 100.0f
+    f[1] = call.reg(at);
+    call.leave(s1, 0x140);
+    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
+    call.leave(s2, 0x500000);
+    f[12] = bozo::fdiv(ctx, f[12], f[1]);
+    call.leave(s2, call.reg(s2) - 0x1160);
+    // fb1Packet;
+    call.leave(v0, call.reg(v0) - 0x1660);
+    // fb0Packet;
+    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(ra));
+    call.leave(s2, call.reg(s1) + call.reg(s2));
+    call.leave(s1, call.reg(s1) + call.reg(v0));
+    f[0] = bozo::ps2f::toInt(f[12]);
+    call.leave(s0, f[0]);
+    call.leave(s0, call.reg(s0) << 16);
+    call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 16));
+    if (call.callGuest(8, kViewGetDef, kAfterViewGetDef)) return;
+afterViewGetDef:
+    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0xc)));
+    call.leave(a1, 0 - call.reg(s0));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + 8);
+    call.leave(v1, call.reg(s0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(s1) + 0xb0, call.reg(v1));
+    call.leave(a0, call.read<uint16_t>((call.reg(v0) + 0xe)));
+    call.leave(a0, call.reg(a0) << 4);
+    call.leave(a0, call.reg(a0) + 8);
+    call.leave(a0, call.reg(s0) + call.reg(a0));
+    call.write<uint32_t>(call.reg(s1) + 0xb4, call.reg(a0));
+    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0xc)));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + 8);
+    call.leave(v1, call.reg(s0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(s2) + 0xb0, call.reg(v1));
+    call.leave(a0, call.read<uint16_t>((call.reg(v0) + 0xe)));
+    call.leave(a0, call.reg(a0) << 4);
+    call.leave(s0, call.reg(s0) + call.reg(a0));
+    call.write<uint32_t>(call.reg(s2) + 0xb4, call.reg(s0));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(a0, call.read<uint16_t>((call.reg(v0) + 4)));
+    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0xc)));
+    call.leave(a0, call.reg(a0) << 4);
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(a0, call.reg(a1) + call.reg(a0));
+    call.leave(v1, call.reg(v1) + 8);
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(s1) + 0xd0, call.reg(a0));
+    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 6)));
+    call.leave(a0, call.read<uint16_t>((call.reg(v0) + 0xe)));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(a1) + call.reg(v1));
+    call.leave(a0, call.reg(a0) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.write<uint32_t>(call.reg(s1) + 0xd4, call.reg(v1));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave(a0, call.read<uint16_t>((call.reg(v0) + 4)));
+    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0xc)));
+    call.leave(a0, call.reg(a0) << 4);
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(a0, call.reg(a1) + call.reg(a0));
+    call.leave(v1, call.reg(v1) + 8);
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(s2) + 0xd0, call.reg(a0));
+    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0xe)));
+    call.leave(a0, call.read<uint16_t>((call.reg(v0) + 6)));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(a0, call.reg(a0) << 4);
+    call.leave(v1, call.reg(v1) + 8);
+    call.leave(a1, call.reg(a1) + call.reg(a0));
+    call.leave(a1, call.reg(a1) + call.reg(v1));
+    call.write<uint32_t>(call.reg(s2) + 0xd4, call.reg(a1));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave(sp, call.sp() + 0x40);
+    return;
+}
+TMB_RESUMES(0x1bd330, 0x1bd394u);
+TMB_WAITS(0x1bd330);

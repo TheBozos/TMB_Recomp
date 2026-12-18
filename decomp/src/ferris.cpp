@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -34,3 +35,903 @@ TMB_ROUTINE(0x12aca0, "AddEpNode__11FerrisWheeliP9_hierhead", leaf, v0)
         call.ret(0x28a2u);
     }
 }
+// void FerrisWheel::InitFerrisWheelAfter(void): resets the wheel. +4, +8, +0xc cleared, the vectors +0x20 and +0x30 zeroed, the
+// stage +0x10 = 0, the four way points +0x50..+0x80 set (-2794, 534, 121), (-2068, 162, 89), (-1730, -820, 87),
+// (-1615, -1512, 82). The wheel's cs (+0x90) is created when missing (csCreate, added with hierCsAddToCsList;
+// none: return), placed at (-3654.77, 765.26, 179.89) with angles (0, 0, 2.39197) (+0x60, matrix +0x20 by
+// mathfRotMatrixRPH), given the hier +0x94 at +0, flags +0xc and +0xd = 1, and reparented (hdReparentCsGrid). Its
+// animation (handle at +0x9c, id 0x28a4) is resumed at normal speed when not running; the sound (+0xa8) is set up by
+// the tail call initFerrisWheelSound. f20 saved at sp+0x30.
+TMB_ROUTINE(0x12a3c8, "InitFerrisWheelAfter__11FerrisWheel", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInitFerrisWheelSound = 0x1726e0, kAnimationGetHandle = 0x1bdc20, kAnimationResume = 0x1be210, kAnimationResetSpeed = 0x1be3a0, kAnimationIsRunning = 0x1be660, kHdReparentCsGrid = 0x1c89e8, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector1 = 0x12a404, kAfterMathfSetFVector2 = 0x12a418, kAfterMathfSetFVector3 = 0x12a434, kAfterMathfSetFVector4 = 0x12a450, kAfterMathfSetFVector5 = 0x12a46c, kAfterMathfSetFVector6 = 0x12a488, kAfterCsCreate = 0x12a49c, kAfterHierCsAddToCsList = 0x12a4ac, kAfterMathfSetFVector7 = 0x12a4c8, kAfterMathfSetFVector8 = 0x12a4e0, kAfterMathfRotMatrixRPH = 0x12a4f0, kAfterHdReparentCsGrid = 0x12a514, kAfterAnimationGetHandle = 0x12a528, kAfterAnimationIsRunning = 0x12a530, kAfterAnimationResume = 0x12a540, kAfterAnimationResetSpeed = 0x12a548
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterMathfSetFVector1:
+        goto afterMathfSetFVector1;
+    case kAfterMathfSetFVector2:
+        goto afterMathfSetFVector2;
+    case kAfterMathfSetFVector3:
+        goto afterMathfSetFVector3;
+    case kAfterMathfSetFVector4:
+        goto afterMathfSetFVector4;
+    case kAfterMathfSetFVector5:
+        goto afterMathfSetFVector5;
+    case kAfterMathfSetFVector6:
+        goto afterMathfSetFVector6;
+    case kAfterCsCreate:
+        goto afterCsCreate;
+    case kAfterHierCsAddToCsList:
+        goto afterHierCsAddToCsList;
+    case kAfterMathfSetFVector7:
+        goto afterMathfSetFVector7;
+    case kAfterMathfSetFVector8:
+        goto afterMathfSetFVector8;
+    case kAfterMathfRotMatrixRPH:
+        goto afterMathfRotMatrixRPH;
+    case kAfterHdReparentCsGrid:
+        goto afterHdReparentCsGrid;
+    case kAfterAnimationGetHandle:
+        goto afterAnimationGetHandle;
+    case kAfterAnimationIsRunning:
+        goto afterAnimationIsRunning;
+    case kAfterAnimationResume:
+        goto afterAnimationResume;
+    case kAfterAnimationResetSpeed:
+        goto afterAnimationResetSpeed;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
+    call.write<uint32_t>(call.sp() + 0x30, f[20]);
+    call.move(s0, a0);
+    f[20] = 0;
+    call.leave(a0, call.reg(s0) + 0x20);
+    f[12] = f[20];
+    call.write<uint32_t>(call.reg(s0) + 4, 0);
+    f[13] = f[20];
+    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+    f[14] = f[20];
+    call.write<uint32_t>(call.reg(s0) + 8, 0);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
+afterMathfSetFVector1:
+    call.leave(a0, call.reg(s0) + 0x30);
+    f[12] = f[20];
+    f[13] = f[20];
+    f[14] = f[20];
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
+afterMathfSetFVector2:
+    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
+    f[12] = call.read<uint32_t>(0x4f7df4); // -2794.0f
+    f[13] = call.read<uint32_t>(0x4f7df8); // 534.0f
+    call.leave(at, 0x42f20000); // 121.0f
+    f[14] = call.reg(at);
+    call.leave(a0, call.reg(s0) + 0x50);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
+afterMathfSetFVector3:
+    f[12] = call.read<uint32_t>(0x4f7dfc); // -2068.0f
+    call.leave(at, 0x43220000); // 162.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0x42b20000); // 89.0f
+    f[14] = call.reg(at);
+    call.leave(a0, call.reg(s0) + 0x60);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
+afterMathfSetFVector4:
+    f[12] = call.read<uint32_t>(0x4f7e00); // -1730.0f
+    call.leave(at, 0xc44d0000); // -820.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0x42ae0000); // 87.0f
+    f[14] = call.reg(at);
+    call.leave(a0, call.reg(s0) + 0x70);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
+afterMathfSetFVector5:
+    f[12] = call.read<uint32_t>(0x4f7e04); // -1615.0f
+    call.leave(at, 0xc4bd0000); // -1512.0f
+    f[13] = call.reg(at);
+    call.leave(at, 0x42a40000); // 82.0f
+    f[14] = call.reg(at);
+    call.leave(a0, call.reg(s0) + 0x80);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
+afterMathfSetFVector6:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    if (call.reg64(a0) != 0)
+        goto placeCs;
+     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
+afterCsCreate:
+    call.write<uint32_t>(call.reg(s0) + 0x90, call.reg(v0));
+    if (call.reg64(v0) == 0)
+        goto noCs;
+    call.move(a0, v0);
+    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
+afterHierCsAddToCsList:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+placeCs:
+    f[12] = call.read<uint32_t>(0x4f7e08); // -3654.77f
+    call.leave(a0, call.reg(a0) + 0x10);
+    f[13] = call.read<uint32_t>(0x4f7e0c); // 765.26f
+    f[14] = call.read<uint32_t>(0x4f7e10); // 179.89f
+    call.leave(s1, call.reg(s0) + 0x9c);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
+afterMathfSetFVector7:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    f[12] = f[20];
+    f[14] = call.read<uint32_t>(0x4f7e14); // 2.39197f
+    f[13] = f[12];
+    call.leave(a0, call.reg(a0) + 0x60);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
+afterMathfSetFVector8:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a1, call.reg(a0) + 0x60);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
+afterMathfRotMatrixRPH:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a1, 1);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x94));
+    call.write<uint8_t>(call.reg(a0) + 0xc, call.reg(a1));
+    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(a1));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
+afterHdReparentCsGrid:
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    call.move(a0, s1);
+    call.leave(a1, 0x28a4);
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle)) return;
+afterAnimationGetHandle:
+    call.move(a0, s1);
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
+afterAnimationIsRunning:
+    call.leave(a0, call.reg(s0) + 0xa8);
+    if (call.reg64(v0) != 0)
+        goto startSound;
+    call.move(a0, s1);
+    if (call.callGuest(8, kAnimationResume, kAfterAnimationResume)) return;
+afterAnimationResume:
+    call.move(a0, s1);
+    if (call.callGuest(8, kAnimationResetSpeed, kAfterAnimationResetSpeed)) return;
+afterAnimationResetSpeed:
+    call.leave(a0, call.reg(s0) + 0xa8);
+startSound:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.leave(sp, call.sp() + 0x40);
+    call.jumpGuest(kInitFerrisWheelSound);
+    return;
+noCs:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.leave(sp, call.sp() + 0x40);
+    return;
+}
+TMB_RESUMES(0x12a3c8, 0x12a404u, 0x12a418u, 0x12a434u, 0x12a450u, 0x12a46cu, 0x12a488u, 0x12a49cu, 0x12a4acu, 0x12a4c8u, 0x12a4e0u, 0x12a4f0u, 0x12a514u, 0x12a528u, 0x12a530u, 0x12a540u, 0x12a548u);
+TMB_WAITS(0x12a3c8);
+
+// void FerrisWheel::UpdateFalling(void): the fallen wheel rolls. Its angle +0x38 drops 0.015 a frame and the cs
+// (+0x90) moves by the turned +0x30 vector (0x1da298 with the cs matrix, then mathfAddVector). While the cs is
+// above 10 (z at +0x18) state.798 is reset to 0; below it the state walks 0 -> 1 (z <= 10), 2 -> 3 (z <= -90),
+// 4 -> 5 (z <= -190). In odd states an fx 0x43 is made at the cs x, y with z 7.5 (particleCreateFx, sp+0x10): its
+// particle (particleGetParticle) gets +0x2d8c = state / 2 + 1 and +0x2da0 = 0.4 - state / 25. At state 5 the wheel
+// stops (+4 = 0, +0xc = 1, animation +0x9c paused, the cs flag +0xc cleared); the state then steps on and the level
+// sound (0, 0xe1, 0x226) plays at the fx point. f20 saved at sp+0x50.
+TMB_ROUTINE(0x12aa98, "UpdateFalling__11FerrisWheel", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPlayLevelSpecificSound = 0x1862b8, kAnimationPause = 0x1be190, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kParticleCreateFx = 0x1e6610, kParticleGetParticle = 0x1e7088, kAfterTransform = 0x12aad4, kAfterMathfAddVector = 0x12aae8, kAfterParticleCreateFx = 0x12abe4, kAfterParticleGetParticle = 0x12abec, kAfterAnimationPause = 0x12ac5c, kAfterPlayLevelSpecificSound = 0x12ac84
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterTransform:
+        goto afterTransform;
+    case kAfterMathfAddVector:
+        goto afterMathfAddVector;
+    case kAfterParticleCreateFx:
+        goto afterParticleCreateFx;
+    case kAfterParticleGetParticle:
+        goto afterParticleGetParticle;
+    case kAfterAnimationPause:
+        goto afterAnimationPause;
+    case kAfterPlayLevelSpecificSound:
+        goto afterPlayLevelSpecificSound;
+    default:
+        return;
+    }
+    call.open64(0x60, {{s0, 0x20}, {ra, 0x40}, {s1, 0x30}});
+    f[1] = call.read<uint32_t>(0x4f7e54); // 0.015f
+    call.move(a2, sp);
+    call.move(s0, a0);
+    call.leave(a1, call.reg(s0) + 0x30);
+    call.write<uint32_t>(call.sp() + 0x50, f[20]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x38);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    call.leave(a0, call.reg(a0) + 0x20);
+    call.write<uint32_t>(call.reg(s0) + 0x38, f[0]);
+    if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
+afterTransform:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.move(a2, sp);
+    call.leave(a0, call.reg(a0) + 0x10);
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
+afterMathfAddVector:
+    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(at, 0x41200000); // 10.0f
+    f[1] = call.reg(at);
+    f[0] = call.read<uint32_t>(call.reg(a3) + 0x18);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(v1, call.read<uint32_t>(sym::state_798));
+    if (!bozo::fcond(ctx))
+        goto belowTen;
+    call.write<uint32_t>(sym::state_798, 0);
+    goto afterPlayLevelSpecificSound;
+belowTen:
+    call.leave64(v0, call.reg64(v1) & 0x1ull);
+    call.move(a0, v1);
+    if (call.reg64(v0) != 0)
+        goto oddState;
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(v0, 2);
+        goto stateTwo;
+    }
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    call.leave(v1, 1);
+    if (!bozo::fcond(ctx))
+        goto checkTwo;
+    call.write<uint32_t>(sym::state_798, call.reg(v1));
+    goto afterPlayLevelSpecificSound;
+checkTwo:
+    call.leave(v0, 2);
+stateTwo:
+    if (call.reg64(a0) != call.reg64(v0))
+    {
+        call.leave(v0, 4);
+        goto stateFour;
+    }
+    f[1] = call.read<uint32_t>(call.reg(a3) + 0x18);
+    call.leave(at, 0xc2b40000); // -90.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+    call.leave(v1, 3);
+    if (!bozo::fcond(ctx))
+        goto checkFour;
+    call.write<uint32_t>(sym::state_798, call.reg(v1));
+    goto afterPlayLevelSpecificSound;
+checkFour:
+    call.leave(v0, 4);
+stateFour:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    if (call.reg64(a0) != call.reg64(v0))
+        goto done;
+    f[1] = call.read<uint32_t>(call.reg(a3) + 0x18);
+    call.leave(at, 0xc33e0000); // -190.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+    call.leave(v1, 5);
+    if (!bozo::fcond(ctx))
+        goto done;
+    call.write<uint32_t>(sym::state_798, call.reg(v1));
+    goto done;
+oddState:
+    f[0] = call.read<uint32_t>(call.reg(a3) + 0x10);
+    call.leave(s1, call.sp() + 0x10);
+    call.leave(at, 0x40f00000); // 7.5f
+    f[1] = call.reg(at);
+    call.move(a0, s1);
+    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    call.leave(a1, 0x43);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[20] = call.reg(at);
+    call.leave(a2, 0);
+    f[0] = call.read<uint32_t>(call.reg(a3) + 0x14);
+    f[13] = 0;
+    f[12] = f[20];
+    call.write<uint32_t>(call.sp() + 0x14, f[0]);
+    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
+afterParticleCreateFx:
+    call.move(a0, v0);
+    if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle)) return;
+afterParticleGetParticle:
+    call.move(a0, v0);
+    call.leave(v1, call.read<uint32_t>(sym::state_798));
+    if (call.reg64(a0) == 0)
+        goto checkStop;
+    call.leave(at, 0x41c80000); // 25.0f
+    f[3] = call.reg(at);
+    f[2] = call.reg(v1);
+    f[2] = bozo::ps2f::fromInt(f[2]);
+    call.leave(v0, call.reg(v1) >> 31);
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    f[1] = call.read<uint32_t>(0x4f7e58); // 0.4f
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    f[2] = bozo::fdiv(ctx, f[2], f[3]);
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    f[0] = bozo::fadd(ctx, f[0], f[20]);
+    f[1] = bozo::fsub(ctx, f[1], f[2]);
+    call.write<uint32_t>(call.reg(a0) + 0x2d8c, f[0]);
+    call.write<uint32_t>(call.reg(a0) + 0x2da0, f[1]);
+checkStop:
+    call.leave(v0, 5);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v1, call.reg(v1) + 1);
+        if (c)
+            goto nextState;
+    }
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(s0) + 4, 0);
+    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    call.leave(a0, call.reg(s0) + 0x9c);
+    if (call.callGuest(8, kAnimationPause, kAfterAnimationPause)) return;
+afterAnimationPause:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+    call.leave(v1, call.read<uint32_t>(sym::state_798));
+    call.leave(v1, call.reg(v1) + 1);
+nextState:
+    call.move(a0, s1);
+    call.write<uint32_t>(sym::state_798, call.reg(v1));
+    call.leave(a1, 0);
+    call.leave(a2, 0xe1);
+    call.leave(a3, 0x226);
+    if (call.callGuest(8, kPlayLevelSpecificSound, kAfterPlayLevelSpecificSound)) return;
+afterPlayLevelSpecificSound:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+done:
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.leave(sp, call.sp() + 0x60);
+    return;
+}
+TMB_RESUMES(0x12aa98, 0x12aad4u, 0x12aae8u, 0x12abe4u, 0x12abecu, 0x12ac5cu, 0x12ac84u);
+TMB_WAITS(0x12aa98);
+
+// void FerrisWheel::UpdateFerrisWheel(void): the take-hit info is reset (game; the two 16-byte templates 0x4e5100/0x4e5110 go
+// to sp+0x10/sp+0x20). Nothing when stopped (+0xc), without the cs hier or not running (+4). While rolling free
+// (+8 clear) the sound follows the cs (updateFerrisWheelSound(+0xa8, cs + 0x10)); the cs heads for way point +0x10
+// (+0x50 + 16 * stage; atan2 of dy (0.01 when 0) and dx, boundFAngle, smoothEasyInAngle(heading +0x68, target, 0.005,
+// 0.001)), the matrix is rebuilt, the cs moves by +0x30 turned, then is dropped onto the ground (hdHatTest from 20 up)
+// and, for stages below 4, kept no lower than +0x48 - 20. Within 50 (mathfManhatDist2D) of the way point the stage
+// steps on; past the 4th the wheel falls (+8 = 1, +0x38 = 1.0, destructible sound 4/0xf/500/1000, the wheel sound
+// terminated) and the cs is reparented. Falling: UpdateFalling. Then by the stage (table 0x4e5120) the speed +0x14
+// eases toward 1.5, 1.5, 2.0 or 3.0 (animation +0x9c set to it) and +0x34 toward 1.206 or 1.608; then two random
+// points around the cs (x -10..10, z 0..20 turned and added) are tested (hdPntSphereTest with +0x40, result at
+// sp+0x30): a hit on an interactive (u16 at sp+0x5c) dispatches a hit (dispatchHit, damage 1 for vehicles else 100),
+// the second only in stages 0 and 1. f20 saved at sp+0xc0.
+TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kUpdateFalling = 0x12aa98, kInitTakeHitInfo = 0x133dc0, kIsInteractiveAVehicle = 0x133e00, kDispatchHit = 0x142d98, kTerminateFerrisWheelSound = 0x1726e8, kUpdateFerrisWheelSound = 0x1726f0, kPlayDestructibleSound = 0x185f90, kAnimationSetSpeed = 0x1be2e0, kBoundFAngle = 0x1bffc8, kHdPntSphereTest = 0x1c4e70, kHdReparentCsGrid = 0x1c89e8, kHdHatTest = 0x1cec90, kTransform1da298 = 0x1da298, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfRotMatrixRPH = 0x1db230, kMathfManhatDist2D = 0x1dbbf0, kMathfRandf = 0x1dc1d0, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kAtan2f = 0x213ca0, kAfterInitTakeHitInfo1 = 0x12a5d4, kAfterUpdateFerrisWheelSound = 0x12a614, kAfterAtan2f = 0x12a658, kAfterBoundFAngle1 = 0x12a664, kAfterBoundFAngle2 = 0x12a688, kAfterSmoothEasyInAngle = 0x12a6a0, kAfterMathfRotMatrixRPH = 0x12a6b4, kAfterMathfCopyVector = 0x12a6c4, kAfterTransform1 = 0x12a6d8, kAfterMathfAddVector1 = 0x12a6ec, kAfterHdHatTest = 0x12a70c, kAfterMathfManhatDist2D = 0x12a754, kAfterPlayDestructibleSound = 0x12a7b4, kAfterTerminateFerrisWheelSound = 0x12a7bc, kAfterHdReparentCsGrid = 0x12a7c4, kAfterUpdateFalling = 0x12a7d4, kAfterSmoothEasyIn1 = 0x12a81c, kAfterAnimationSetSpeed1 = 0x12a82c, kAfterSmoothEasyIn2 = 0x12a858, kAfterAnimationSetSpeed2 = 0x12a868, kAfterSmoothEasyIn3 = 0x12a894, kAfterAnimationSetSpeed3 = 0x12a8a4, kAfterSmoothEasyIn4 = 0x12a8bc, kAfterSmoothEasyIn5 = 0x12a8dc, kAfterAnimationSetSpeed4 = 0x12a8ec, kAfterMathfRandf1 = 0x12a904, kAfterMathfRandf2 = 0x12a918, kAfterTransform2 = 0x12a930, kAfterMathfAddVector2 = 0x12a944, kAfterHdPntSphereTest1 = 0x12a95c, kAfterInitTakeHitInfo2 = 0x12a978, kAfterMathfSubVector1 = 0x12a998, kAfterIsInteractiveAVehicle1 = 0x12a9a8, kAfterDispatchHit1 = 0x12a9c8, kAfterTransform3 = 0x12a9e8, kAfterMathfAddVector3 = 0x12a9fc, kAfterHdPntSphereTest2 = 0x12aa10, kAfterInitTakeHitInfo3 = 0x12aa2c, kAfterMathfSubVector2 = 0x12aa4c, kAfterIsInteractiveAVehicle2 = 0x12aa5c, kAfterDispatchHit2 = 0x12aa7c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterInitTakeHitInfo1:
+        goto afterInitTakeHitInfo1;
+    case kAfterUpdateFerrisWheelSound:
+        goto afterUpdateFerrisWheelSound;
+    case kAfterAtan2f:
+        goto afterAtan2f;
+    case kAfterBoundFAngle1:
+        goto afterBoundFAngle1;
+    case kAfterBoundFAngle2:
+        goto afterBoundFAngle2;
+    case kAfterSmoothEasyInAngle:
+        goto afterSmoothEasyInAngle;
+    case kAfterMathfRotMatrixRPH:
+        goto afterMathfRotMatrixRPH;
+    case kAfterMathfCopyVector:
+        goto afterMathfCopyVector;
+    case kAfterTransform1:
+        goto afterTransform1;
+    case kAfterMathfAddVector1:
+        goto afterMathfAddVector1;
+    case kAfterHdHatTest:
+        goto afterHdHatTest;
+    case kAfterMathfManhatDist2D:
+        goto afterMathfManhatDist2D;
+    case kAfterPlayDestructibleSound:
+        goto afterPlayDestructibleSound;
+    case kAfterTerminateFerrisWheelSound:
+        goto afterTerminateFerrisWheelSound;
+    case kAfterHdReparentCsGrid:
+        goto afterHdReparentCsGrid;
+    case kAfterUpdateFalling:
+        goto afterUpdateFalling;
+    case kAfterSmoothEasyIn1:
+        goto afterSmoothEasyIn1;
+    case kAfterAnimationSetSpeed1:
+        goto afterAnimationSetSpeed1;
+    case kAfterSmoothEasyIn2:
+        goto afterSmoothEasyIn2;
+    case kAfterAnimationSetSpeed2:
+        goto afterAnimationSetSpeed2;
+    case kAfterSmoothEasyIn3:
+        goto afterSmoothEasyIn3;
+    case kAfterAnimationSetSpeed3:
+        goto afterAnimationSetSpeed3;
+    case kAfterSmoothEasyIn4:
+        goto afterSmoothEasyIn4;
+    case kAfterSmoothEasyIn5:
+        goto afterSmoothEasyIn5;
+    case kAfterAnimationSetSpeed4:
+        goto afterAnimationSetSpeed4;
+    case kAfterMathfRandf1:
+        goto afterMathfRandf1;
+    case kAfterMathfRandf2:
+        goto afterMathfRandf2;
+    case kAfterTransform2:
+        goto afterTransform2;
+    case kAfterMathfAddVector2:
+        goto afterMathfAddVector2;
+    case kAfterHdPntSphereTest1:
+        goto afterHdPntSphereTest1;
+    case kAfterInitTakeHitInfo2:
+        goto afterInitTakeHitInfo2;
+    case kAfterMathfSubVector1:
+        goto afterMathfSubVector1;
+    case kAfterIsInteractiveAVehicle1:
+        goto afterIsInteractiveAVehicle1;
+    case kAfterDispatchHit1:
+        goto afterDispatchHit1;
+    case kAfterTransform3:
+        goto afterTransform3;
+    case kAfterMathfAddVector3:
+        goto afterMathfAddVector3;
+    case kAfterHdPntSphereTest2:
+        goto afterHdPntSphereTest2;
+    case kAfterInitTakeHitInfo3:
+        goto afterInitTakeHitInfo3;
+    case kAfterMathfSubVector2:
+        goto afterMathfSubVector2;
+    case kAfterIsInteractiveAVehicle2:
+        goto afterIsInteractiveAVehicle2;
+    case kAfterDispatchHit2:
+        goto afterDispatchHit2;
+    default:
+        return;
+    }
+    call.open64(0xd0, {{s0, 0x80}, {ra, 0xb0}, {s2, 0xa0}, {s1, 0x90}});
+    call.leave(v0, 0x4e0000);
+    call.leave(a1, call.reg(v0) + 0x5100);
+    call.leave(v1, 0x4e0000);
+    call.leave(a2, call.reg(v1) + 0x5110);
+    call.move(s0, a0);
+    call.write<uint32_t>(call.sp() + 0xc0, f[20]);
+    call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 0x5100));
+    call.leave64(t0, call.read<uint64_t>(call.reg(a1) + 8));
+    call.leave64(v0, call.read<uint64_t>(call.reg(v1) + 0x5110));
+    call.leave64(a1, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(a3));
+    call.write<uint64_t>(call.sp() + 0x18, call.reg64(t0));
+    call.write<uint64_t>(call.sp() + 0x20, call.reg64(v0));
+    call.write<uint64_t>(call.sp() + 0x28, call.reg64(a1));
+    if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo1)) return;
+afterInitTakeHitInfo1:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
+    if (call.reg64(v1) != 0)
+        goto done;
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xa0));
+    if (call.reg64(v0) == 0)
+        goto noHier;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x90));
+    if (call.reg64(v0) == 0)
+        goto notRunning;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(s1, call.reg(s0) + 0xa8);
+    if (call.reg64(v0) != 0)
+        goto falling;
+    call.leave(a1, call.reg(a1) + 0x10);
+    call.move(a0, s1);
+    if (call.callGuest(8, kUpdateFerrisWheelSound, kAfterUpdateFerrisWheelSound)) return;
+afterUpdateFerrisWheelSound:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(v0, call.reg(v0) << 4);
+    f[4] = 0;
+    call.leave(v0, call.reg(s0) + call.reg(v0));
+    f[2] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x54);
+    f[3] = call.read<uint32_t>(call.reg(v0) + 0x50);
+    f[13] = bozo::fsub(ctx, f[1], f[2]);
+    f[0] = call.read<uint32_t>(call.reg(v1) + 0x10);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[4]));
+    f[12] = bozo::fsub(ctx, f[3], f[0]);
+    if (!bozo::fcond(ctx))
+        goto heading;
+    f[13] = call.read<uint32_t>(0x4f7e18); // 0.01f
+heading:
+    call.leave(s2, call.reg(s0) + 0x40);
+    if (call.callGuest(8, kAtan2f, kAfterAtan2f)) return;
+afterAtan2f:
+    call.write<uint32_t>(call.sp() + 0x70, f[0]);
+    call.leave(a0, call.sp() + 0x70);
+    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
+afterBoundFAngle1:
+    call.leave(at, 0x41a00000); // 20.0f
+    f[20] = call.reg(at);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, call.sp() + 0x74);
+    f[0] = call.read<uint32_t>(call.sp() + 0x70);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 0x74, f[0]);
+    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
+afterBoundFAngle2:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    f[13] = call.read<uint32_t>(call.sp() + 0x70);
+    f[14] = call.read<uint32_t>(0x4f7e1c); // 0.005f
+    f[15] = call.read<uint32_t>(0x4f7e20); // 0.001f
+    f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
+afterSmoothEasyInAngle:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.write<uint32_t>(call.reg(a0) + 0x68, f[0]);
+    call.leave(a1, call.reg(a0) + 0x60);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
+afterMathfRotMatrixRPH:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.move(a0, s2);
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
+afterMathfCopyVector:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a1, call.reg(s0) + 0x30);
+    call.move(a2, sp);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.callGuest(8, kTransform1da298, kAfterTransform1)) return;
+afterTransform1:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.move(a2, sp);
+    call.leave(a0, call.reg(a0) + 0x10);
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+afterMathfAddVector1:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    call.leave(a0, call.reg(v0) + 0x10);
+    f[0] = bozo::fadd(ctx, f[0], f[20]);
+    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
+afterHdHatTest:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    f[1] = call.read<uint32_t>(call.reg(a0) + 0x18);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 4);
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(a0) + 0x18, f[1]);
+    if (call.reg64(v0) == 0)
+        goto checkWayPoint;
+    f[2] = call.read<uint32_t>(call.reg(s0) + 0x48);
+    f[0] = bozo::fsub(ctx, f[2], f[20]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(a0) + 0x18, f[2]);
+        goto checkWayPoint;
+    }
+checkWayPoint:
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(a0, call.reg(a0) + 0x10);
+    call.leave(a1, call.reg(a1) + 0x50);
+    call.leave(a1, call.reg(s0) + call.reg(a1));
+    if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D)) return;
+afterMathfManhatDist2D:
+    call.leave(at, 0x42480000); // 50.0f
+    f[1] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+        goto afterTerminateFerrisWheelSound;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 4);
+    call.write<uint32_t>(call.reg(s0) + 0x10, call.reg(v0));
+    if (call.reg64(v1) != 0)
+        goto afterTerminateFerrisWheelSound;
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(v0, 1);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    call.leave(a1, 4);
+    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
+    call.leave(a0, call.reg(a0) + 0x10);
+    call.write<uint32_t>(call.reg(s0) + 0x38, f[0]);
+    call.leave(a2, 0xf);
+    call.leave(a3, 0x1f4);
+    call.leave(t0, 0x3e8);
+    if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
+afterPlayDestructibleSound:
+    call.move(a0, s1);
+    if (call.callGuest(8, kTerminateFerrisWheelSound, kAfterTerminateFerrisWheelSound)) return;
+afterTerminateFerrisWheelSound:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
+afterHdReparentCsGrid:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    goto byStage;
+falling:
+    call.move(a0, s0);
+    if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling)) return;
+afterUpdateFalling:
+    call.leave(s2, call.reg(s0) + 0x40);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x10));
+byStage:
+    call.leave(v0, call.reg64(v1) < 0x5ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x4e0000);
+        if (c)
+            goto afterAnimationSetSpeed4;
+    }
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v0, call.reg(v0) + 0x5120);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x12a800: goto stage0; case 0x12a878: goto stage1; case 0x12a83c: goto stage2; case 0x12a8c4: goto stage4; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+stage0:
+    f[20] = call.read<uint32_t>(0x4f7e24); // 0.001f
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[13] = call.reg(at);
+    f[14] = call.read<uint32_t>(0x4f7e28); // 0.04f
+    f[15] = f[20];
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
+afterSmoothEasyIn1:
+    call.leave(a0, call.reg(s0) + 0x9c);
+    f[12] = f[0];
+    call.write<uint32_t>(call.reg(s0) + 0x14, f[0]);
+    if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed1)) return;
+afterAnimationSetSpeed1:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x34);
+    f[13] = call.read<uint32_t>(0x4f7e2c); // 1.206f
+    f[15] = f[20];
+    goto easeLift;
+stage2:
+    f[20] = call.read<uint32_t>(0x4f7e30); // 0.001f
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[13] = call.reg(at);
+    f[14] = call.read<uint32_t>(0x4f7e34); // 0.04f
+    f[15] = f[20];
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
+afterSmoothEasyIn2:
+    call.leave(a0, call.reg(s0) + 0x9c);
+    f[12] = f[0];
+    call.write<uint32_t>(call.reg(s0) + 0x14, f[0]);
+    if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed2)) return;
+afterAnimationSetSpeed2:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x34);
+    f[13] = call.read<uint32_t>(0x4f7e38); // 1.206f
+    f[15] = f[20];
+    goto easeLift;
+stage1:
+    f[20] = call.read<uint32_t>(0x4f7e3c); // 0.001f
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    call.leave(at, 0x40000000); // 2.0f
+    f[13] = call.reg(at);
+    f[14] = call.read<uint32_t>(0x4f7e40); // 0.04f
+    f[15] = f[20];
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn3)) return;
+afterSmoothEasyIn3:
+    call.leave(a0, call.reg(s0) + 0x9c);
+    f[12] = f[0];
+    call.write<uint32_t>(call.reg(s0) + 0x14, f[0]);
+    if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed3)) return;
+afterAnimationSetSpeed3:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x34);
+    f[15] = f[20];
+    f[13] = call.read<uint32_t>(0x4f7e44); // 1.608f
+easeLift:
+    f[14] = call.read<uint32_t>(0x4f7e48); // 0.01f
+     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn4)) return;
+afterSmoothEasyIn4:
+    call.write<uint32_t>(call.reg(s0) + 0x34, f[0]);
+    goto afterAnimationSetSpeed4;
+stage4:
+    call.leave(at, 0x40400000); // 3.0f
+    f[13] = call.reg(at);
+    f[14] = call.read<uint32_t>(0x4f7e4c); // 0.02f
+    f[15] = call.read<uint32_t>(0x4f7e50); // 0.001f
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn5)) return;
+afterSmoothEasyIn5:
+    call.leave(a0, call.reg(s0) + 0x9c);
+    f[12] = f[0];
+    call.write<uint32_t>(call.reg(s0) + 0x14, f[0]);
+    if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed4)) return;
+afterAnimationSetSpeed4:
+    call.leave(at, 0xc1200000); // -10.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0x41200000); // 10.0f
+    f[13] = call.reg(at);
+     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
+afterMathfRandf1:
+    f[12] = 0;
+    call.leave(at, 0x41a00000); // 20.0f
+    f[13] = call.reg(at);
+    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
+afterMathfRandf2:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a1, call.sp() + 0x10);
+    call.write<uint32_t>(call.sp() + 0x18, f[0]);
+    call.move(a2, sp);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.callGuest(8, kTransform1da298, kAfterTransform2)) return;
+afterTransform2:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.move(a0, sp);
+    call.move(a2, sp);
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+afterMathfAddVector2:
+    call.leave(s1, call.sp() + 0x30);
+    call.move(a0, sp);
+    call.move(a1, s2);
+    call.move(a2, s1);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest1)) return;
+afterHdPntSphereTest1:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.sp() + 0x60))));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint16_t>((call.sp() + 0x5c)));
+        if (c)
+            goto afterDispatchHit1;
+    }
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+        goto secondPoint;
+    }
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo2)) return;
+afterInitTakeHitInfo2:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.move(a0, sp);
+    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    call.move(a2, s2);
+    call.leave(v1, call.reg(v1) + 0x10);
+    call.move(a1, v1);
+    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
+afterMathfSubVector1:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a2, call.sp() + 0x78);
+    call.leave(a1, call.read<uint16_t>((call.sp() + 0x5c)));
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle1)) return;
+afterIsInteractiveAVehicle1:
+    call.leave(v1, 0x64);
+    call.leave(a2, 1);
+    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    if (call.reg64(v0) == 0)
+        call.leave64(a2, call.reg64(v1));
+    call.leave(t0, call.read<uint16_t>((call.sp() + 0x5c)));
+    call.move(a1, sp);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
+afterDispatchHit1:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+secondPoint:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
+    call.leave(a1, call.sp() + 0x20);
+    if (call.reg64(v0) == 0)
+        goto afterDispatchHit2;
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.move(a2, sp);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.callGuest(8, kTransform1da298, kAfterTransform3)) return;
+afterTransform3:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.move(a0, sp);
+    call.move(a2, sp);
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
+afterMathfAddVector3:
+    call.move(a2, s1);
+    call.move(a0, sp);
+    call.move(a1, s2);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest2)) return;
+afterHdPntSphereTest2:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.sp() + 0x60))));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint16_t>((call.sp() + 0x5c)));
+        if (c)
+            goto afterDispatchHit2;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
+    if (call.reg64(v0) == 0)
+        goto done;
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo3)) return;
+afterInitTakeHitInfo3:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.move(a2, s2);
+    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    call.move(a0, sp);
+    call.leave(v1, call.reg(v1) + 0x10);
+    call.move(a1, v1);
+    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+afterMathfSubVector2:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a2, call.sp() + 0x7c);
+    call.leave(a1, call.read<uint16_t>((call.sp() + 0x5c)));
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2)) return;
+afterIsInteractiveAVehicle2:
+    call.leave(v1, 0x64);
+    call.leave(a2, 1);
+    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    if (call.reg64(v0) == 0)
+        call.leave64(a2, call.reg64(v1));
+    call.leave(t0, call.read<uint16_t>((call.sp() + 0x5c)));
+    call.move(a1, sp);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
+afterDispatchHit2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
+done:
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xa0));
+noHier:
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x90));
+notRunning:
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x80));
+    f[20] = call.read<uint32_t>(call.sp() + 0xc0);
+    call.leave(sp, call.sp() + 0xd0);
+    return;
+}
+TMB_RESUMES(0x12a580, 0x12a5d4u, 0x12a614u, 0x12a658u, 0x12a664u, 0x12a688u, 0x12a6a0u, 0x12a6b4u, 0x12a6c4u, 0x12a6d8u, 0x12a6ecu, 0x12a70cu, 0x12a754u, 0x12a7b4u, 0x12a7bcu, 0x12a7c4u, 0x12a7d4u, 0x12a81cu, 0x12a82cu, 0x12a858u, 0x12a868u, 0x12a894u, 0x12a8a4u, 0x12a8bcu, 0x12a8dcu, 0x12a8ecu, 0x12a904u, 0x12a918u, 0x12a930u, 0x12a944u, 0x12a95cu, 0x12a978u, 0x12a998u, 0x12a9a8u, 0x12a9c8u, 0x12a9e8u, 0x12a9fcu, 0x12aa10u, 0x12aa2cu, 0x12aa4cu, 0x12aa5cu, 0x12aa7cu);
+TMB_WAITS(0x12a580);

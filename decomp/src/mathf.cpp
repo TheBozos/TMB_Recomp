@@ -4,6 +4,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -3913,3 +3914,67 @@ done:
     return;
 }
 TMB_RESUMES(0x1dc488, 0x1dc4bcu, 0x1dc4ccu, 0x1dc510u, 0x1dc51cu, 0x1dc52cu, 0x1dc540u, 0x1dc550u, 0x1dc55cu, 0x1dc56cu, 0x1dc57cu, 0x1dc590u, 0x1dc5a0u, 0x1dc5acu);
+namespace
+{
+    // drafts/av helpers for mathf: VU0 macro-mode sequences, op for op as the original issues them (flags and ACC as
+    // each op leaves them).
+    namespace drav_mathf
+    {
+        using bozo::vu0::bc;
+        // The VU0 field masks (an op's dest): x = 8, y = 4, z = 2, w = 1.
+        constexpr uint32_t kXYZ = 14, kXYZW = 15;
+        // ACC = a * v.x; ACC += b * v.y; ACC += c * v.z (the `dest` fields): the first three rows of a vector-matrix
+        // product (vmulax, vmadday, vmaddaz).
+        inline void accumulate3(R5900Context *ctx, const Vu0Vector &a, const Vu0Vector &b, const Vu0Vector &c,
+                                const Vu0Vector &v, uint32_t dest)
+        {
+            bozo::vu0::mul(ctx, ctx->vu0_acc, a, bc(v, 0), dest);
+            bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, b, bc(v, 1), dest);
+            bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, c, bc(v, 2), dest);
+        }
+    }
+}
+
+// mathfMulTransVecOld(float m[3][4], _fvector *v, _fvector *out): out.xyz = v.x * m[0] + v.y * m[1] + v.z * m[2]
+// (v times the matrix's rows: the transposed product); out.w is vf16.w as it was. VU0: rows in vf11-vf13, v in vf15,
+// the sum in ACC then vf16 (vmulax, vmadday, vmaddz), all left as the original leaves them.
+TMB_ROUTINE(0x1da2c0, "mathfMulTransVecOld__FPA3_fP8_fvectorT1", leaf, none)
+{
+    using namespace drav_mathf;
+    enum
+    {
+        m = 4, v = 5, out = 6
+    };
+    R5900Context *const ctx = call.ctx;
+    Vu0Vector *const vf = ctx->vu0_vf;
+    tmb::decomp::lifted::ld128(call, call.reg(m), &vf[11]);
+    tmb::decomp::lifted::ld128(call, call.reg(v), &vf[15]);
+    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x10u, &vf[12]);
+    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x20u, &vf[13]);
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bc(vf[15], 0), kXYZ);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bc(vf[15], 1), kXYZ);
+    bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bc(vf[15], 2), kXYZ);
+    tmb::decomp::lifted::st128(call, call.reg(out), &vf[16]);
+}
+
+// mathfMulTransVec4x4(float m[4][4], _fvector *v, _fvector *out): out = v.x * m[0] + v.y * m[1] + v.z * m[2] + m[3]
+// on all four fields (the point v, w taken as 1: vf00.w, transformed by the 4x4 matrix's rows). VU0: rows in
+// vf11-vf14, v in vf15, the sum in ACC then vf16.
+TMB_ROUTINE(0x1da2e8, "mathfMulTransVec4x4__FPA3_fP8_fvectorT1", leaf, none)
+{
+    using namespace drav_mathf;
+    enum
+    {
+        m = 4, v = 5, out = 6
+    };
+    R5900Context *const ctx = call.ctx;
+    Vu0Vector *const vf = ctx->vu0_vf;
+    tmb::decomp::lifted::ld128(call, call.reg(m), &vf[11]);
+    tmb::decomp::lifted::ld128(call, call.reg(v), &vf[15]);
+    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x10u, &vf[12]);
+    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x20u, &vf[13]);
+    tmb::decomp::lifted::ld128(call, call.reg(m) + 0x30u, &vf[14]);
+    accumulate3(ctx, vf[11], vf[12], vf[13], vf[15], kXYZW);
+    bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[14], bc(vf[0], 3), kXYZW); // + m[3] * 1.0
+    tmb::decomp::lifted::st128(call, call.reg(out), &vf[16]);
+}

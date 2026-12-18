@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -140,4 +141,20 @@ TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
         f[0] = bozo::fadd(ctx, f[1], f[0]);
         call.write<uint32_t>(v, f[0]);
     }
+}
+// void pktAttachAlphaOT(Vu1DmaPkt *pkt, Vu1DmaPkt *to): copies the quadword at the end of pkt's alpha ordering table
+// (its table +0x10, plus 0x800: the closing tag) to to's write pointer (+8), 128 bits through v1 (ld128/st128).
+TMB_ROUTINE(0x1ea760, "pktAttachAlphaOT__FP9Vu1DmaPktT0", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x10));
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 8));
+    tmb::decomp::lifted::ld128(call, (call.reg(v0) + 0x800), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v1]);
+    return;
 }

@@ -1037,3 +1037,810 @@ TMB_ROUTINE(0x1ee100, "setLinearVelocity__9RigidBodyR8_fvector", calls, none)
     call.jumpGuest(kRigidbodyScaleVector);
 }
 TMB_RESUMES(0x1ee100, 0x1ee120u);
+// void RigidBody::resolveCollision(_fvector &point, _fvector &surfaceVelocity, _fvector &normal, float restitution,
+// float, float): a contact with a moving surface. r = point - centre (+0x40) (sp); the point's velocity = angular
+// (+0xc0) x r + linear (+0xb0) (sp+0x10); relative to the surface (sp+0x20) its normal speed vn = n . v. Only an
+// approaching contact (vn <= -0.001) is resolved: j = -(1 + e) vn / (1 / mass
+// (+0x00) + n . ((I^-1 (+0x70, 0x1da1e8) (r x n)) x r)), and the impulse j n is applied at the point
+// (applyWorldImpulse(this, impulse, point)).
+// s3 this, s1 the surface velocity, s5 point, s4 normal, f22 e, f20 -(1 + e) vn, f21 the denominator.
+TMB_ROUTINE(0x1edc98, "resolveCollision__9RigidBodyR8_fvectorT1T1fff", calls, none)
+{
+    enum
+    {
+        at = 1, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInverseInertia1da1e8 = 0x1da1e8, kMathfCrossProduct = 0x1da6a8, kMathfDotProduct = 0x1da710, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kApplyWorldImpulse = 0x1ed650, kAfterMathfSubVector1 = 0x1edce8, kAfterMathfCrossProduct1 = 0x1edcfc, kAfterMathfAddVector = 0x1edd0c, kAfterMathfSubVector2 = 0x1edd20, kAfterMathfDotProduct1 = 0x1edd2c, kAfterMathfCrossProduct2 = 0x1edd80, kAfterInverseInertia = 0x1edd94, kAfterMathfCrossProduct3 = 0x1edda4, kAfterMathfDotProduct2 = 0x1eddb0, kAfterMathfScaleVector = 0x1eddc4, kAfterApplyWorldImpulse = 0x1eddd4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterMathfSubVector1:
+        goto afterMathfSubVector1;
+    case kAfterMathfCrossProduct1:
+        goto afterMathfCrossProduct1;
+    case kAfterMathfAddVector:
+        goto afterMathfAddVector;
+    case kAfterMathfSubVector2:
+        goto afterMathfSubVector2;
+    case kAfterMathfDotProduct1:
+        goto afterMathfDotProduct1;
+    case kAfterMathfCrossProduct2:
+        goto afterMathfCrossProduct2;
+    case kAfterInverseInertia:
+        goto afterInverseInertia;
+    case kAfterMathfCrossProduct3:
+        goto afterMathfCrossProduct3;
+    case kAfterMathfDotProduct2:
+        goto afterMathfDotProduct2;
+    case kAfterMathfScaleVector:
+        goto afterMathfScaleVector;
+    case kAfterApplyWorldImpulse:
+        goto afterApplyWorldImpulse;
+    default:
+        return;
+    }
+    call.open64(0xd0, {{s5, 0x90}, {s3, 0x70}, {s1, 0x50}, {s4, 0x80}, {s2, 0x60}, {s0, 0x40}, {ra, 0xa0}});
+    call.move(s5, a2);
+    call.move(s3, a0);
+    call.move(s1, a1);
+    call.write<uint32_t>(call.sp() + 0xc0, f[22]);
+    call.move(s4, a3);
+    f[22] = f[12];
+    call.move(a0, sp);
+    call.move(a1, s5);
+    call.write<uint32_t>(call.sp() + 0xb8, f[21]);
+    call.leave(a2, call.reg(s3) + 0x40);
+    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
+afterMathfSubVector1:
+    call.leave(s0, call.sp() + 0x10);
+    call.leave(a1, call.reg(s3) + 0xc0);
+    call.move(a0, s0);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct1)) return;
+afterMathfCrossProduct1:
+    call.move(a0, s0);
+    call.move(a1, s0);
+    call.leave(a2, call.reg(s3) + 0xb0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
+afterMathfAddVector:
+    call.leave(s2, call.sp() + 0x20);
+    call.move(a1, s0);
+    call.move(a2, s1);
+    call.move(a0, s2);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+afterMathfSubVector2:
+    call.move(a0, s4);
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1)) return;
+afterMathfDotProduct1:
+    f[12] = f[0];
+    f[0] = call.read<uint32_t>(0x4fa7c0); // 0.001f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    if (bozo::fcond(ctx))
+        goto separating;
+    f[0] = call.read<uint32_t>(0x4fa7c4); // -0.001f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave64(s5, call.read<uint64_t>(call.sp() + 0x90));
+        goto resting;
+    }
+    call.leave(at, 0x3f800000); // 1.0f
+    f[20] = call.reg(at);
+    call.move(a0, s2);
+    f[21] = call.read<uint32_t>(call.reg(s3));
+    call.move(a1, sp);
+    f[20] = bozo::fadd(ctx, f[22], f[20]);
+    call.move(a2, s4);
+    f[20] = f[20] ^ 0x80000000;
+    f[20] = bozo::fmul(ctx, f[20], f[12]);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
+afterMathfCrossProduct2:
+    call.leave(s0, call.sp() + 0x30);
+    call.leave(a0, call.reg(s3) + 0x70);
+    call.move(a1, s2);
+    call.move(a2, s0);
+    if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia)) return;
+afterInverseInertia:
+    call.move(a1, s0);
+    call.move(a0, s2);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
+afterMathfCrossProduct3:
+    call.move(a0, s4);
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
+afterMathfDotProduct2:
+    f[21] = bozo::fadd(ctx, f[21], f[0]);
+    call.move(a1, s4);
+    call.move(a0, s2);
+    f[12] = bozo::fdiv(ctx, f[20], f[21]);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
+afterMathfScaleVector:
+    call.move(a0, s3);
+    call.move(a1, s2);
+    call.move(a2, s5);
+    if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse)) return;
+afterApplyWorldImpulse:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+separating:
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x90));
+resting:
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x40));
+    f[22] = call.read<uint32_t>(call.sp() + 0xc0);
+    f[21] = call.read<uint32_t>(call.sp() + 0xb8);
+    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.leave(sp, call.sp() + 0xd0);
+    return;
+}
+TMB_RESUMES(0x1edc98, 0x1edce8u, 0x1edcfcu, 0x1edd0cu, 0x1edd20u, 0x1edd2cu, 0x1edd80u, 0x1edd94u, 0x1edda4u, 0x1eddb0u, 0x1eddc4u, 0x1eddd4u);
+
+// void RigidBody::resolveForces(float dt): integrates the body over dt. Copies the momentum change +0xb0 (sp), builds
+// the skew-symmetric matrix of the angular velocity +0xc0 (createSkewSymmetric into sp+0x50) and times the orientation
+// (the cs record's (+0x30) matrix +0x20) into sp+0x10; copies +0xd0 (sp+0x50) and +0xe0 (sp+0x60); position +0x40 +=
+// dt * +0xb0; orientation += dt * the derivative (mathfAddMatrixTP3x3), orthonormalized; momentum +0x50 += dt * +0xd0;
+// angular momentum +0x60 += dt * +0xe0; computeAuxiliarys(this); then the cs position (+0x30's +0x10) = position - the
+// centre offset +0x10 turned by the orientation (0x1da298).
+// s0 this, s2 the orientation, s5 the position, s3/s1/s4 scratch, f20 dt.
+TMB_ROUTINE(0x1ede08, "resolveForces__9RigidBodyf", calls, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kTransform1da298 = 0x1da298, kMathfMulMatrixTP3x3 = 0x1da4e0, kMathfAddMatrixTP3x3 = 0x1da5f8, kMathfScaleMatrix3x3 = 0x1da658, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfOrthonormalize = 0x1dc030, kComputeAuxiliarys = 0x1edf78, kCreateSkewSymmetric = 0x1ee150, kAfterMathfCopyVector1 = 0x1ede4c, kAfterCreateSkewSymmetric = 0x1ede60, kAfterMathfMulMatrixTP3x3 = 0x1ede74, kAfterMathfCopyVector2 = 0x1ede80, kAfterMathfCopyVector3 = 0x1ede90, kAfterMathfScaleVector1 = 0x1edea0, kAfterMathfAddVector1 = 0x1edeb0, kAfterMathfScaleMatrix3x3 = 0x1edec0, kAfterMathfAddMatrixTP3x3 = 0x1eded0, kAfterMathfOrthonormalize = 0x1eded8, kAfterMathfScaleVector2 = 0x1edee8, kAfterMathfAddVector2 = 0x1edef8, kAfterMathfScaleVector3 = 0x1edf08, kAfterMathfAddVector3 = 0x1edf18, kAfterComputeAuxiliarys = 0x1edf20, kAfterTransform = 0x1edf38, kAfterMathfSubVector = 0x1edf4c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterMathfCopyVector1:
+        goto afterMathfCopyVector1;
+    case kAfterCreateSkewSymmetric:
+        goto afterCreateSkewSymmetric;
+    case kAfterMathfMulMatrixTP3x3:
+        goto afterMathfMulMatrixTP3x3;
+    case kAfterMathfCopyVector2:
+        goto afterMathfCopyVector2;
+    case kAfterMathfCopyVector3:
+        goto afterMathfCopyVector3;
+    case kAfterMathfScaleVector1:
+        goto afterMathfScaleVector1;
+    case kAfterMathfAddVector1:
+        goto afterMathfAddVector1;
+    case kAfterMathfScaleMatrix3x3:
+        goto afterMathfScaleMatrix3x3;
+    case kAfterMathfAddMatrixTP3x3:
+        goto afterMathfAddMatrixTP3x3;
+    case kAfterMathfOrthonormalize:
+        goto afterMathfOrthonormalize;
+    case kAfterMathfScaleVector2:
+        goto afterMathfScaleVector2;
+    case kAfterMathfAddVector2:
+        goto afterMathfAddVector2;
+    case kAfterMathfScaleVector3:
+        goto afterMathfScaleVector3;
+    case kAfterMathfAddVector3:
+        goto afterMathfAddVector3;
+    case kAfterComputeAuxiliarys:
+        goto afterComputeAuxiliarys;
+    case kAfterTransform:
+        goto afterTransform;
+    case kAfterMathfSubVector:
+        goto afterMathfSubVector;
+    default:
+        return;
+    }
+    call.open64(0x110, {{s5, 0xe0}, {s4, 0xd0}, {s3, 0xc0}, {s1, 0xa0}, {s0, 0x90}, {ra, 0xf0}, {s2, 0xb0}});
+    call.write<uint32_t>(call.sp() + 0x100, f[20]);
+    call.move(s0, a0);
+    f[20] = f[12];
+    call.leave(a1, call.reg(s0) + 0xb0);
+    call.leave(s2, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.move(a0, sp);
+    call.leave(s5, call.reg(s0) + 0x40);
+    call.leave(s2, call.reg(s2) + 0x20);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
+afterMathfCopyVector1:
+    call.leave(s3, call.sp() + 0x50);
+    call.move(a0, s0);
+    call.move(a1, s3);
+    call.leave(a2, call.reg(s0) + 0xc0);
+    if (call.callGuest(8, kCreateSkewSymmetric, kAfterCreateSkewSymmetric)) return;
+afterCreateSkewSymmetric:
+    call.leave(s1, call.sp() + 0x10);
+    call.move(a1, s3);
+    call.move(a0, s1);
+    call.move(a2, s2);
+    if (call.callGuest(8, kMathfMulMatrixTP3x3, kAfterMathfMulMatrixTP3x3)) return;
+afterMathfMulMatrixTP3x3:
+    call.move(a0, s3);
+    call.leave(a1, call.reg(s0) + 0xd0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
+afterMathfCopyVector2:
+    call.leave(s4, call.sp() + 0x60);
+    call.leave(a1, call.reg(s0) + 0xe0);
+    call.move(a0, s4);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3)) return;
+afterMathfCopyVector3:
+    f[12] = f[20];
+    call.move(a0, sp);
+    call.move(a1, sp);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
+afterMathfScaleVector1:
+    call.move(a0, s5);
+    call.move(a1, s5);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+afterMathfAddVector1:
+    call.move(a0, s1);
+    call.move(a1, s1);
+    f[12] = f[20];
+    if (call.callGuest(8, kMathfScaleMatrix3x3, kAfterMathfScaleMatrix3x3)) return;
+afterMathfScaleMatrix3x3:
+    call.move(a2, s1);
+    call.move(a0, s2);
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfAddMatrixTP3x3, kAfterMathfAddMatrixTP3x3)) return;
+afterMathfAddMatrixTP3x3:
+    call.move(a0, s2);
+    if (call.callGuest(8, kMathfOrthonormalize, kAfterMathfOrthonormalize)) return;
+afterMathfOrthonormalize:
+    call.move(a0, s3);
+    call.move(a1, s3);
+    f[12] = f[20];
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
+afterMathfScaleVector2:
+    call.leave(a0, call.reg(s0) + 0x50);
+    call.move(a2, s3);
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+afterMathfAddVector2:
+    f[12] = f[20];
+    call.move(a0, s4);
+    call.move(a1, s4);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3)) return;
+afterMathfScaleVector3:
+    call.leave(a0, call.reg(s0) + 0x60);
+    call.move(a2, s4);
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
+afterMathfAddVector3:
+    call.move(a0, s0);
+    if (call.callGuest(8, kComputeAuxiliarys, kAfterComputeAuxiliarys)) return;
+afterComputeAuxiliarys:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(s1, call.sp() + 0x70);
+    call.leave(a1, call.reg(s0) + 0x10);
+    call.move(a2, s1);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
+afterTransform:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.move(a1, s5);
+    call.move(a2, s1);
+    call.leave(a0, call.reg(a0) + 0x10);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector)) return;
+afterMathfSubVector:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x90));
+    f[20] = call.read<uint32_t>(call.sp() + 0x100);
+    call.leave(sp, call.sp() + 0x110);
+    return;
+}
+TMB_RESUMES(0x1ede08, 0x1ede4cu, 0x1ede60u, 0x1ede74u, 0x1ede80u, 0x1ede90u, 0x1edea0u, 0x1edeb0u, 0x1edec0u, 0x1eded0u, 0x1eded8u, 0x1edee8u, 0x1edef8u, 0x1edf08u, 0x1edf18u, 0x1edf20u, 0x1edf38u, 0x1edf4cu);
+
+// void RigidBody::resolveCollision(_fvector &point, _fvector &normal, float restitution, float friction, float
+// slideFriction): a contact with a fixed surface. r = point - centre (+0x40); v = angular (+0xc0) x r + linear (+0xb0)
+// (sp+0x10); vn = n . v. For vn <= -0.001: the normal impulse j = -(1 + e) vn / (1 / mass + n . ((I^-1 (+0x70) (r x n))
+// x r)) is applied along n; then the point's velocity is measured again, its tangential part t = v - (n . v) n
+// normalized (length kept in f22) and negated, and a friction impulse along t of -((mu - 1) + 1) * |vt| / (1 / mass +
+// t . ((I^-1 (r x t)) x r)) is applied, mu the slide friction above a sliding speed of 6.5, else the friction.
+// s4 this, s5 point, s1 normal then sp+0x40, s6 the centre, s7 the angular velocity, fp the linear one, s3/s2 the
+// impulse and tangent, f20 e then j, f24/f25 the frictions, f23 -1, f26 1.
+TMB_ROUTINE(0x1ed9c8, "resolveCollision__9RigidBodyR8_fvectorT1fff", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInverseInertia1da1e8 = 0x1da1e8, kMathfCrossProduct = 0x1da6a8, kMathfDotProduct = 0x1da710, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kApplyWorldImpulse = 0x1ed650, kAfterMathfSubVector1 = 0x1eda40, kAfterMathfCrossProduct1 = 0x1eda54, kAfterMathfAddVector1 = 0x1eda64, kAfterMathfDotProduct1 = 0x1eda70, kAfterMathfCrossProduct2 = 0x1edad8, kAfterInverseInertia1 = 0x1edaec, kAfterMathfCrossProduct3 = 0x1edafc, kAfterMathfDotProduct2 = 0x1edb08, kAfterMathfScaleVector1 = 0x1edb1c, kAfterApplyWorldImpulse1 = 0x1edb2c, kAfterMathfSubVector2 = 0x1edb3c, kAfterMathfCrossProduct4 = 0x1edb4c, kAfterMathfAddVector2 = 0x1edb5c, kAfterMathfDotProduct3 = 0x1edb68, kAfterMathfScaleVector2 = 0x1edb78, kAfterMathfSubVector3 = 0x1edb88, kAfterMathfNormalize = 0x1edb94, kAfterMathfScaleVector3 = 0x1edba8, kAfterMathfCrossProduct5 = 0x1edbf0, kAfterInverseInertia2 = 0x1edc04, kAfterMathfCrossProduct6 = 0x1edc14, kAfterMathfDotProduct4 = 0x1edc20, kAfterMathfScaleVector4 = 0x1edc38, kAfterApplyWorldImpulse2 = 0x1edc48
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterMathfSubVector1:
+        goto afterMathfSubVector1;
+    case kAfterMathfCrossProduct1:
+        goto afterMathfCrossProduct1;
+    case kAfterMathfAddVector1:
+        goto afterMathfAddVector1;
+    case kAfterMathfDotProduct1:
+        goto afterMathfDotProduct1;
+    case kAfterMathfCrossProduct2:
+        goto afterMathfCrossProduct2;
+    case kAfterInverseInertia1:
+        goto afterInverseInertia1;
+    case kAfterMathfCrossProduct3:
+        goto afterMathfCrossProduct3;
+    case kAfterMathfDotProduct2:
+        goto afterMathfDotProduct2;
+    case kAfterMathfScaleVector1:
+        goto afterMathfScaleVector1;
+    case kAfterApplyWorldImpulse1:
+        goto afterApplyWorldImpulse1;
+    case kAfterMathfSubVector2:
+        goto afterMathfSubVector2;
+    case kAfterMathfCrossProduct4:
+        goto afterMathfCrossProduct4;
+    case kAfterMathfAddVector2:
+        goto afterMathfAddVector2;
+    case kAfterMathfDotProduct3:
+        goto afterMathfDotProduct3;
+    case kAfterMathfScaleVector2:
+        goto afterMathfScaleVector2;
+    case kAfterMathfSubVector3:
+        goto afterMathfSubVector3;
+    case kAfterMathfNormalize:
+        goto afterMathfNormalize;
+    case kAfterMathfScaleVector3:
+        goto afterMathfScaleVector3;
+    case kAfterMathfCrossProduct5:
+        goto afterMathfCrossProduct5;
+    case kAfterInverseInertia2:
+        goto afterInverseInertia2;
+    case kAfterMathfCrossProduct6:
+        goto afterMathfCrossProduct6;
+    case kAfterMathfDotProduct4:
+        goto afterMathfDotProduct4;
+    case kAfterMathfScaleVector4:
+        goto afterMathfScaleVector4;
+    case kAfterApplyWorldImpulse2:
+        goto afterApplyWorldImpulse2;
+    default:
+        return;
+    }
+    call.open64(0x150, {{s4, 0xb0}, {s6, 0xd0}, {s5, 0xc0}, {s1, 0x80}, {fp, 0xf0}, {s7, 0xe0}, {s0, 0x70}, {ra, 0x100}, {s3, 0xa0}, {s2, 0x90}});
+    call.move(s4, a0);
+    call.leave(s6, call.reg(s4) + 0x40);
+    call.move(s5, a1);
+    call.write<uint32_t>(call.sp() + 0x138, f[25]);
+    call.move(s1, a2);
+    call.write<uint32_t>(call.sp() + 0x130, f[24]);
+    f[25] = f[14];
+    call.write<uint32_t>(call.sp() + 0x110, f[20]);
+    f[24] = f[13];
+    f[20] = f[12];
+    call.move(a0, sp);
+    call.move(a2, s6);
+    call.leave(s7, call.reg(s4) + 0xc0);
+    call.leave(fp, call.reg(s4) + 0xb0);
+    call.write<uint32_t>(call.sp() + 0x140, f[26]);
+    call.write<uint32_t>(call.sp() + 0x128, f[23]);
+    call.write<uint32_t>(call.sp() + 0x120, f[22]);
+    call.write<uint32_t>(call.sp() + 0x118, f[21]);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
+afterMathfSubVector1:
+    call.leave(s0, call.sp() + 0x10);
+    call.move(a1, s7);
+    call.move(a0, s0);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct1)) return;
+afterMathfCrossProduct1:
+    call.move(a0, s0);
+    call.move(a1, s0);
+    call.move(a2, fp);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+afterMathfAddVector1:
+    call.move(a0, s1);
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1)) return;
+afterMathfDotProduct1:
+    f[12] = f[0];
+    f[0] = call.read<uint32_t>(0x4fa7b8); // 0.001f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x100));
+    if (bozo::fcond(ctx))
+        goto separating;
+    f[0] = call.read<uint32_t>(0x4fa7bc); // -0.001f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave64(fp, call.read<uint64_t>(call.sp() + 0xf0));
+        goto resting;
+    }
+    call.leave(at, 0x3f800000); // 1.0f
+    f[26] = call.reg(at);
+    call.leave(s3, call.sp() + 0x20);
+    f[21] = call.read<uint32_t>(call.reg(s4));
+    call.leave(v0, call.reg(s4) + 0x70);
+    f[20] = bozo::fadd(ctx, f[20], f[26]);
+    call.move(a0, s3);
+    call.move(a1, sp);
+    call.move(a2, s1);
+    call.write<uint32_t>(call.sp() + 0x60, call.reg(v0));
+    f[20] = f[20] ^ 0x80000000;
+    call.leave(at, 0xbf800000); // -1.0f
+    f[23] = call.reg(at);
+    f[20] = bozo::fmul(ctx, f[20], f[12]);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
+afterMathfCrossProduct2:
+    call.leave(s2, call.sp() + 0x30);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x60));
+    call.move(a1, s3);
+    call.move(a2, s2);
+    if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia1)) return;
+afterInverseInertia1:
+    call.move(a0, s3);
+    call.move(a1, s2);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
+afterMathfCrossProduct3:
+    call.move(a0, s1);
+    call.move(a1, s3);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
+afterMathfDotProduct2:
+    f[21] = bozo::fadd(ctx, f[21], f[0]);
+    call.move(a0, s3);
+    call.move(a1, s1);
+    f[12] = bozo::fdiv(ctx, f[20], f[21]);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
+afterMathfScaleVector1:
+    call.move(a0, s4);
+    call.move(a1, s3);
+    call.move(a2, s5);
+    if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
+afterApplyWorldImpulse1:
+    call.move(a2, s6);
+    call.move(a0, sp);
+    call.move(a1, s5);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+afterMathfSubVector2:
+    call.move(a1, s7);
+    call.move(a0, s0);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct4)) return;
+afterMathfCrossProduct4:
+    call.move(a2, fp);
+    call.move(a0, s0);
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+afterMathfAddVector2:
+    call.move(a0, s1);
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct3)) return;
+afterMathfDotProduct3:
+    call.move(a1, s1);
+    f[12] = f[0];
+    call.move(a0, s2);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
+afterMathfScaleVector2:
+    call.move(a1, s0);
+    call.move(a0, s2);
+    call.move(a2, s2);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
+afterMathfSubVector3:
+    call.move(a0, s2);
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
+afterMathfNormalize:
+    f[22] = f[0];
+    call.move(a0, s2);
+    call.move(a1, s2);
+    f[12] = f[23];
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3)) return;
+afterMathfScaleVector3:
+    call.leave(at, 0x40d00000); // 6.5f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[22]));
+    f[13] = f[24];
+    if (!bozo::fcond(ctx))
+        goto friction;
+    f[13] = f[25];
+friction:
+    f[20] = bozo::fadd(ctx, f[13], f[23]);
+    call.leave(s1, call.sp() + 0x40);
+    f[21] = call.read<uint32_t>(call.reg(s4));
+    call.move(a0, s1);
+    call.move(a1, sp);
+    call.move(a2, s2);
+    f[20] = bozo::fadd(ctx, f[20], f[26]);
+    f[20] = f[20] ^ 0x80000000;
+    f[20] = bozo::fmul(ctx, f[20], f[22]);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5)) return;
+afterMathfCrossProduct5:
+    call.leave(s0, call.sp() + 0x50);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x60));
+    call.move(a1, s1);
+    call.move(a2, s0);
+    if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2)) return;
+afterInverseInertia2:
+    call.move(a1, s0);
+    call.move(a0, s1);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct6)) return;
+afterMathfCrossProduct6:
+    call.move(a1, s1);
+    call.move(a0, s2);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct4)) return;
+afterMathfDotProduct4:
+    f[21] = bozo::fadd(ctx, f[21], f[0]);
+    call.move(a1, s2);
+    call.move(a0, s3);
+    f[20] = bozo::fdiv(ctx, f[20], f[21]);
+    f[12] = f[20] ^ 0x80000000;
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector4)) return;
+afterMathfScaleVector4:
+    call.move(a0, s4);
+    call.move(a1, s3);
+    call.move(a2, s5);
+    if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
+afterApplyWorldImpulse2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x100));
+separating:
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xf0));
+resting:
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x70));
+    f[26] = call.read<uint32_t>(call.sp() + 0x140);
+    f[25] = call.read<uint32_t>(call.sp() + 0x138);
+    f[24] = call.read<uint32_t>(call.sp() + 0x130);
+    f[23] = call.read<uint32_t>(call.sp() + 0x128);
+    f[22] = call.read<uint32_t>(call.sp() + 0x120);
+    f[21] = call.read<uint32_t>(call.sp() + 0x118);
+    f[20] = call.read<uint32_t>(call.sp() + 0x110);
+    call.leave(sp, call.sp() + 0x150);
+    return;
+}
+TMB_RESUMES(0x1ed9c8, 0x1eda40u, 0x1eda54u, 0x1eda64u, 0x1eda70u, 0x1edad8u, 0x1edaecu, 0x1edafcu, 0x1edb08u, 0x1edb1cu, 0x1edb2cu, 0x1edb3cu, 0x1edb4cu, 0x1edb5cu, 0x1edb68u, 0x1edb78u, 0x1edb88u, 0x1edb94u, 0x1edba8u, 0x1edbf0u, 0x1edc04u, 0x1edc14u, 0x1edc20u, 0x1edc38u, 0x1edc48u);
+
+// void RigidBody::resolveCollision(RigidBody &other, _fvector &point, _fvector &normal, float restitution, float,
+// float): a contact between two bodies. Each body's point velocity (angular x (point - centre) + linear) gives the
+// relative velocity (sp+0x40); for n . v <= -0.001 the impulse j = -(1 + e) (n . v) / (1 / m1 + 1 / m2 + n . ((I1^-1
+// (r1 x n)) x r1) + n . ((I2^-1 (r2 x n)) x r2)) is applied along n to this body and along -n to the other, at the point.
+// s5 this, s6 other, s7 point, s3 normal, s2 the relative velocity then the impulse, s1/s0/s4 scratch, f22 e,
+// f21 -(1 + e) vn, f20 the denominator.
+TMB_ROUTINE(0x1ed7a8, "resolveCollision__9RigidBodyR9RigidBodyR8_fvectorT2fff", calls, none)
+{
+    enum
+    {
+        at = 1, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInverseInertia1da1e8 = 0x1da1e8, kMathfCrossProduct = 0x1da6a8, kMathfDotProduct = 0x1da710, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kApplyWorldImpulse = 0x1ed650, kAfterMathfSubVector1 = 0x1ed800, kAfterMathfCrossProduct1 = 0x1ed814, kAfterMathfAddVector1 = 0x1ed824, kAfterMathfSubVector2 = 0x1ed838, kAfterMathfCrossProduct2 = 0x1ed84c, kAfterMathfAddVector2 = 0x1ed85c, kAfterMathfSubVector3 = 0x1ed870, kAfterMathfDotProduct1 = 0x1ed87c, kAfterMathfCrossProduct3 = 0x1ed8d8, kAfterInverseInertia1 = 0x1ed8ec, kAfterMathfCrossProduct4 = 0x1ed8fc, kAfterMathfDotProduct2 = 0x1ed908, kAfterMathfCrossProduct5 = 0x1ed91c, kAfterInverseInertia2 = 0x1ed92c, kAfterMathfCrossProduct6 = 0x1ed93c, kAfterMathfDotProduct3 = 0x1ed948, kAfterMathfScaleVector1 = 0x1ed95c, kAfterApplyWorldImpulse1 = 0x1ed96c, kAfterMathfScaleVector2 = 0x1ed980, kAfterApplyWorldImpulse2 = 0x1ed990
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterMathfSubVector1:
+        goto afterMathfSubVector1;
+    case kAfterMathfCrossProduct1:
+        goto afterMathfCrossProduct1;
+    case kAfterMathfAddVector1:
+        goto afterMathfAddVector1;
+    case kAfterMathfSubVector2:
+        goto afterMathfSubVector2;
+    case kAfterMathfCrossProduct2:
+        goto afterMathfCrossProduct2;
+    case kAfterMathfAddVector2:
+        goto afterMathfAddVector2;
+    case kAfterMathfSubVector3:
+        goto afterMathfSubVector3;
+    case kAfterMathfDotProduct1:
+        goto afterMathfDotProduct1;
+    case kAfterMathfCrossProduct3:
+        goto afterMathfCrossProduct3;
+    case kAfterInverseInertia1:
+        goto afterInverseInertia1;
+    case kAfterMathfCrossProduct4:
+        goto afterMathfCrossProduct4;
+    case kAfterMathfDotProduct2:
+        goto afterMathfDotProduct2;
+    case kAfterMathfCrossProduct5:
+        goto afterMathfCrossProduct5;
+    case kAfterInverseInertia2:
+        goto afterInverseInertia2;
+    case kAfterMathfCrossProduct6:
+        goto afterMathfCrossProduct6;
+    case kAfterMathfDotProduct3:
+        goto afterMathfDotProduct3;
+    case kAfterMathfScaleVector1:
+        goto afterMathfScaleVector1;
+    case kAfterApplyWorldImpulse1:
+        goto afterApplyWorldImpulse1;
+    case kAfterMathfScaleVector2:
+        goto afterMathfScaleVector2;
+    case kAfterApplyWorldImpulse2:
+        goto afterApplyWorldImpulse2;
+    default:
+        return;
+    }
+    call.open64(0x110, {{s7, 0xd0}, {s6, 0xc0}, {s5, 0xb0}, {s3, 0x90}, {s4, 0xa0}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}, {ra, 0xe0}});
+    call.move(s7, a2);
+    call.move(s6, a1);
+    call.move(s5, a0);
+    call.write<uint32_t>(call.sp() + 0x100, f[22]);
+    call.move(s3, a3);
+    f[22] = f[12];
+    call.move(a0, sp);
+    call.move(a1, s7);
+    call.leave(a2, call.reg(s5) + 0x40);
+    call.write<uint32_t>(call.sp() + 0xf8, f[21]);
+    call.write<uint32_t>(call.sp() + 0xf0, f[20]);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
+afterMathfSubVector1:
+    call.leave(s1, call.sp() + 0x10);
+    call.leave(a1, call.reg(s5) + 0xc0);
+    call.move(a0, s1);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct1)) return;
+afterMathfCrossProduct1:
+    call.move(a0, s1);
+    call.move(a1, s1);
+    call.leave(a2, call.reg(s5) + 0xb0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+afterMathfAddVector1:
+    call.leave(s4, call.sp() + 0x20);
+    call.move(a1, s7);
+    call.move(a0, s4);
+    call.leave(a2, call.reg(s6) + 0x40);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+afterMathfSubVector2:
+    call.leave(s0, call.sp() + 0x30);
+    call.leave(a1, call.reg(s6) + 0xc0);
+    call.move(a0, s0);
+    call.move(a2, s4);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct2)) return;
+afterMathfCrossProduct2:
+    call.move(a0, s0);
+    call.move(a1, s0);
+    call.leave(a2, call.reg(s6) + 0xb0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+afterMathfAddVector2:
+    call.leave(s2, call.sp() + 0x40);
+    call.move(a1, s1);
+    call.move(a2, s0);
+    call.move(a0, s2);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
+afterMathfSubVector3:
+    call.move(a0, s3);
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct1)) return;
+afterMathfDotProduct1:
+    f[12] = f[0];
+    f[0] = call.read<uint32_t>(0x4fa7b0); // 0.001f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    if (bozo::fcond(ctx))
+        goto separating;
+    f[0] = call.read<uint32_t>(0x4fa7b4); // -0.001f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave64(s7, call.read<uint64_t>(call.sp() + 0xd0));
+        goto resting;
+    }
+    call.leave(at, 0x3f800000); // 1.0f
+    f[21] = call.reg(at);
+    call.move(a0, s2);
+    f[20] = call.read<uint32_t>(call.reg(s5));
+    call.move(a1, sp);
+    f[21] = bozo::fadd(ctx, f[22], f[21]);
+    f[0] = call.read<uint32_t>(call.reg(s6));
+    call.move(a2, s3);
+    f[20] = bozo::fadd(ctx, f[20], f[0]);
+    f[21] = f[21] ^ 0x80000000;
+    f[21] = bozo::fmul(ctx, f[21], f[12]);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct3)) return;
+afterMathfCrossProduct3:
+    call.leave(s0, call.sp() + 0x50);
+    call.leave(a0, call.reg(s5) + 0x70);
+    call.move(a1, s2);
+    call.move(a2, s0);
+    if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia1)) return;
+afterInverseInertia1:
+    call.move(a0, s2);
+    call.move(a1, s0);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct4)) return;
+afterMathfCrossProduct4:
+    call.move(a0, s3);
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2)) return;
+afterMathfDotProduct2:
+    f[20] = bozo::fadd(ctx, f[20], f[0]);
+    call.move(a0, s2);
+    call.move(a1, s4);
+    call.move(a2, s3);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct5)) return;
+afterMathfCrossProduct5:
+    call.leave(a0, call.reg(s6) + 0x70);
+    call.move(a1, s2);
+    call.move(a2, s0);
+    if (call.callGuest(8, kInverseInertia1da1e8, kAfterInverseInertia2)) return;
+afterInverseInertia2:
+    call.move(a1, s0);
+    call.move(a2, s4);
+    call.move(a0, s2);
+    if (call.callGuest(8, kMathfCrossProduct, kAfterMathfCrossProduct6)) return;
+afterMathfCrossProduct6:
+    call.move(a0, s3);
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct3)) return;
+afterMathfDotProduct3:
+    f[20] = bozo::fadd(ctx, f[20], f[0]);
+    call.move(a1, s3);
+    call.move(a0, s2);
+    f[12] = bozo::fdiv(ctx, f[21], f[20]);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector1)) return;
+afterMathfScaleVector1:
+    call.move(a0, s5);
+    call.move(a1, s2);
+    call.move(a2, s7);
+    if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
+afterApplyWorldImpulse1:
+    call.leave(at, 0xbf800000); // -1.0f
+    f[12] = call.reg(at);
+    call.move(a0, s2);
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
+afterMathfScaleVector2:
+    call.move(a0, s6);
+    call.move(a1, s2);
+    call.move(a2, s7);
+    if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
+afterApplyWorldImpulse2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+separating:
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xd0));
+resting:
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x60));
+    f[22] = call.read<uint32_t>(call.sp() + 0x100);
+    f[21] = call.read<uint32_t>(call.sp() + 0xf8);
+    f[20] = call.read<uint32_t>(call.sp() + 0xf0);
+    call.leave(sp, call.sp() + 0x110);
+    return;
+}
+TMB_RESUMES(0x1ed7a8, 0x1ed800u, 0x1ed814u, 0x1ed824u, 0x1ed838u, 0x1ed84cu, 0x1ed85cu, 0x1ed870u, 0x1ed87cu, 0x1ed8d8u, 0x1ed8ecu, 0x1ed8fcu, 0x1ed908u, 0x1ed91cu, 0x1ed92cu, 0x1ed93cu, 0x1ed948u, 0x1ed95cu, 0x1ed96cu, 0x1ed980u, 0x1ed990u);

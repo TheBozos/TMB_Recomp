@@ -1,0 +1,129 @@
+// TMB decompilation: pickupptool. Written by hand from the lifted routines; the rest stays lifted.
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+#include "tmb/decomp/lifted.h"
+
+#include <cstdint>
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+// void PickupPTool::readPointsFromDisk(Pickups *pickups): kills the pickups (killPickups), reads the level's pickup
+// file (its dbFilenames name, 32 bytes each, by the game's level +0x1b3db0; strcpy-like 0x21dcd0 to sp, read to
+// 0x900000 by 0x1c21d0). A version other than 0x8152000 prints "Pickup point (.pkp) file is of version %8x, need
+// %8x". Else each of the count (+4) 20-byte records from 0x900008 (a word, then 16 bytes copied to sp+0x20 with
+// ldl/ldr/sdl/sdr and lwl/lwr/swl/swr) becomes a pickup (createPickup(pickups, type, point)).
+TMB_ROUTINE(0x1565d8, "readPointsFromDisk__11PickupPToolP7Pickups", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCreatePickup = 0x1553e0, kKillPickups = 0x1556c0, kReadFile1c21d0 = 0x1c21d0, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterKillPickups = 0x1565fc, kAfterName = 0x156624, kAfterRead = 0x156630, kAfterReport = 0x156658, kAfterCreatePickup = 0x1566cc, kNextPoint = 0x156680
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterKillPickups:
+        goto afterKillPickups;
+    case kAfterName:
+        goto afterName;
+    case kAfterRead:
+        goto afterRead;
+    case kAfterReport:
+        goto afterReport;
+    case kNextPoint:
+        goto nextPoint;
+    case kAfterCreatePickup:
+        goto afterCreatePickup;
+    default:
+        return;
+    }
+    call.open64(0xa0, {{s4, 0x80}, {ra, 0x90}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}});
+    call.move(s4, a0);
+    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s0));
+    if (call.callGuest(8, kKillPickups, kAfterKillPickups)) return;
+afterKillPickups:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(a1, 0x1b0000);
+    call.leave(v1, 0x250000);
+    call.move(a0, sp);
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v1, call.reg(v1) - 0x37d0);
+    // dbFilenames_24c830;
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(a1, call.reg(a1) << 5);
+    call.leave(a1, call.reg(a1) + call.reg(v1));
+    if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
+afterName:
+    call.move(a0, sp);
+    call.leave(a1, 0x900000);
+    if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
+afterRead:
+    call.leave(v0, 0x8150000);
+    call.leave(a1, 0x900000);
+    call.leave(a1, call.read<uint32_t>(call.reg(a1)));
+    call.leave64(v0, call.reg64(v0) | 0x2000ull);
+    call.leave(a0, 0x4e0000);
+    if (call.reg64(a1) == call.reg64(v0))
+        goto readPoints;
+    call.leave(a2, 0x8150000);
+    call.leave(a0, call.reg(a0) + 0x76e8);
+    call.leave64(a2, call.reg64(a2) | 0x2000ull);
+    if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
+afterReport:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    goto badVersion;
+readPoints:
+    call.leave(s0, 0x900000);
+    call.leave(s3, 0x900000);
+    call.leave(s3, call.read<uint32_t>(call.reg(s3) + 4));
+    call.leave64(s0, call.reg64(s0) | 0x8ull);
+    call.leave(s1, 0);
+    if (static_cast<int64_t>(call.reg64(s3)) <= 0)
+        goto done;
+    call.leave(s2, call.sp() + 0x20);
+nextPoint:
+    call.leave64(v0, tmb::decomp::lifted::lwl(call, (call.reg(s0) + 3), call.reg64(v0)));
+    call.leave64(v0, tmb::decomp::lifted::lwr(call, call.reg(s0), call.reg64(v0)));
+    tmb::decomp::lifted::swl(call, (call.sp() + 0x33), call.reg64(v0));
+    tmb::decomp::lifted::swr(call, (call.sp() + 0x30), call.reg64(v0));
+    call.move(a2, s2);
+    call.leave(s0, call.reg(s0) + 4);
+    call.move(a0, s4);
+    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(s0) + 7), call.reg64(a3)));
+    call.leave64(a3, tmb::decomp::lifted::ldr(call, call.reg(s0), call.reg64(a3)));
+    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(s0) + 0xf), call.reg64(v0)));
+    call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(s0) + 8), call.reg64(v0)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(a3));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), call.reg64(a3));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x2f), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x28), call.reg64(v0));
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(s0, call.reg(s0) + 0x10);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x30));
+    if (call.callGuest(8, kCreatePickup, kAfterCreatePickup)) return;
+afterCreatePickup:
+    call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kNextPoint)) return;
+        goto nextPoint;
+    }
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+badVersion:
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave(sp, call.sp() + 0xa0);
+    return;
+}
+TMB_RESUMES(0x1565d8, 0x1565fcu, 0x156624u, 0x156630u, 0x156658u, 0x156680u, 0x1566ccu);
+TMB_WAITS(0x1565d8);

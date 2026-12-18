@@ -776,3 +776,946 @@ TMB_ROUTINE(0x10a028, "attractiInitLevelsGroups__FP8GroupDat", calls, v0)
 }
 TMB_RESUMES(0x10a028, 0x10a070u, 0x10a080u, 0x10a090u, 0x10a0a0u, 0x10a0b0u, 0x10a0c0u, 0x10a0d0u, 0x10a0e0u, 0x10a0f0u,
             0x10a100u, 0x10a110u, 0x10a120u);
+// void attractiReadPointsFromDisk(void): loads the attract-mode points of the level (game +0x1b3db0, 21 when past 21)
+// from its dbFilenames name (32 bytes each; strcpy-like 0x21dcd0 to sp) into 0x900000 (0x1c21d0), printing
+// "attractiReadPointsFromDisk: reading file %s". The file's parts are copied (memcpy-like 0x21d008) into the game:
+// 0x3c00 bytes of points to +0x155290 + 0x260 (their words at +0x3e4c step 32 cleared, 480 of them), 0xc0 bytes of
+// start points to +0x155290 + 0x3e60 (the u16 at +2 of each of 48 cleared), duplicate starts removed (attractiCount
+// StartPoints; a repeated id shifts the rest down, the last becoming -1), 0x2580 bytes of groups to +0x1591b0 + 0x260
+// (their words at +0x256c step 32 cleared, 300), 0xc0 bytes to +0x1591b0 + 0x27e0 (48 halfword pairs: the first set
+// to -1 from 50 on (never), the second cleared) and 0x7080 bytes to +0x15ba50; then attractiCheckGroups(+0x15ba50).
+TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAttractiCountStartPoints = 0x109ff0, kAttractiCheckGroups = 0x10a130, kReadFile1c21d0 = 0x1c21d0, kMemcpy21d008 = 0x21d008, kPrintf21d1c8 = 0x21d1c8, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x109c34, kAfterRead = 0x109c44, kAfterReport = 0x109c54, kAfterCopyPoints = 0x109c64, kAfterCopyStarts = 0x109ca0, kAfterAttractiCountStartPoints1 = 0x109cd4, kAfterAttractiCountStartPoints2 = 0x109d90, kAfterCopyGroups = 0x109da4, kAfterCopyGroupIndex = 0x109ddc, kAfterCopyGroupData = 0x109e18, kAfterAttractiCheckGroups = 0x109e20, kClearPoint = 0x109c70, kClearStart = 0x109cb0, kShiftStart = 0x109d30, kCompareStart = 0x109d08, kNextStart = 0x109cf0, kClearGroup = 0x109db0, kResetIndex = 0x109de8
+    };
+    const auto finish = [&] { call.close64(0x90, {{s0, 0x20}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x80}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterName:
+        goto afterName;
+    case kAfterRead:
+        goto afterRead;
+    case kAfterReport:
+        goto afterReport;
+    case kAfterCopyPoints:
+        goto afterCopyPoints;
+    case kClearPoint:
+        goto clearPoint;
+    case kAfterCopyStarts:
+        goto afterCopyStarts;
+    case kClearStart:
+        goto clearStart;
+    case kAfterAttractiCountStartPoints1:
+        goto afterAttractiCountStartPoints1;
+    case kNextStart:
+        goto nextStart;
+    case kCompareStart:
+        goto compareStart;
+    case kShiftStart:
+        goto shiftStart;
+    case kAfterAttractiCountStartPoints2:
+        goto afterAttractiCountStartPoints2;
+    case kAfterCopyGroups:
+        goto afterCopyGroups;
+    case kClearGroup:
+        goto clearGroup;
+    case kAfterCopyGroupIndex:
+        goto afterCopyGroupIndex;
+    case kResetIndex:
+        goto resetIndex;
+    case kAfterCopyGroupData:
+        goto afterCopyGroupData;
+    case kAfterAttractiCheckGroups:
+        goto afterAttractiCheckGroups;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s0, 0x20}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x80}});
+    call.leave(v0, 0x1b0000);
+    call.leave(v1, 0x150000);
+    call.leave(s0, call.read<uint32_t>(sym::game));
+    call.leave(a2, 0x15);
+    call.leave(a0, 0x150000);
+    call.leave(v0, call.reg(s0) + call.reg(v0));
+    call.leave64(a0, call.reg64(a0) | 0xba50ull);
+    call.leave64(v1, call.reg64(v1) | 0x91b0ull);
+    call.leave(a3, 0x150000);
+    call.leave(a1, 0x230000);
+    call.leave(v1, call.reg(s0) + call.reg(v1));
+    call.leave(s5, call.reg(s0) + call.reg(a0));
+    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(a1, call.reg(a1) + 0x4d88);
+    // dbFilenames_234d88;
+    call.leave64(a3, call.reg64(a3) | 0x5290ull);
+    call.leave(s4, call.reg(v1) + 0x27e0);
+    call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < 22);
+    call.leave(s0, call.reg(s0) + call.reg(a3));
+    if (call.reg64(v0) != 0)
+        call.leave64(a2, call.reg64(t0));
+    call.leave(s3, call.reg(v1) + 0x260);
+    call.leave(a2, call.reg(a2) << 5);
+    call.move(a0, sp);
+    call.leave(a1, call.reg(a2) + call.reg(a1));
+    call.leave(s1, call.reg(s0) + 0x260);
+    if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
+afterName:
+    call.leave(s2, call.reg(s0) + 0x3e60);
+    call.move(a0, sp);
+    call.leave(a1, 0x900000);
+    if (call.callGuest(8, kReadFile1c21d0, kAfterRead)) return;
+afterRead:
+    call.leave(a0, 0x4e0000);
+    call.move(a1, sp);
+    call.leave(a0, call.reg(a0) + 0x4a30);
+    if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
+afterReport:
+    call.move(a0, s1);
+    call.leave(a1, 0x900000);
+    call.leave(a2, 0x3c00);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
+afterCopyPoints:
+    call.leave(s0, call.reg(s0) + 0x3e4c);
+    call.leave(a1, 0x1df);
+clearPoint:
+    call.write<uint32_t>(call.reg(s0), 0);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(s0, call.reg(s0) - 0x20);
+    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+    {
+        if (call.checkpoint(32, kClearPoint)) return;
+        goto clearPoint;
+    }
+    call.leave(a1, 0x900000);
+    call.move(a0, s2);
+    call.leave64(a1, call.reg64(a1) | 0x3c00ull);
+    call.leave(a2, 0xc0);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts)) return;
+afterCopyStarts:
+    call.leave(s0, 0x900000);
+    call.leave64(s0, call.reg64(s0) | 0x6240ull);
+    call.leave(a1, 0x2f);
+    call.leave(v0, call.reg(s2) + 0xbe);
+clearStart:
+    call.write<uint16_t>(call.reg(v0), 0);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(v0, call.reg(v0) - 0x4);
+    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+    {
+        if (call.checkpoint(32, kClearStart)) return;
+        goto clearStart;
+    }
+    call.move(a0, s2);
+    if (call.callGuest(8, kAttractiCountStartPoints, kAfterAttractiCountStartPoints1)) return;
+afterAttractiCountStartPoints1:
+    call.move(t0, v0);
+    call.leave(a1, 0);
+    if (static_cast<int64_t>(call.reg64(t0)) <= 0)
+        goto countStarts;
+    call.leave(t4, 0x2f);
+    call.leave(t3, 0xffffffff);
+    call.leave(t1, call.reg(a1) + 1);
+nextStart:
+    call.leave(a3, static_cast<int64_t>(call.reg64(t1)) < static_cast<int64_t>(call.reg64(t0)));
+    call.move(a2, t1);
+    if (call.reg64(a3) == 0)
+        goto startDone;
+    call.leave(t2, call.reg(a1) << 2);
+    call.leave(v1, call.reg(a2) << 2);
+compareStart:
+    call.leave(a0, call.reg(t2) + call.reg(s2));
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(a0)))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1)))));
+    {
+        const bool c = call.reg64(a1) != call.reg64(v0);
+        call.leave(a1, call.reg(a2) + 1);
+        if (c)
+            goto different;
+    }
+    call.move(a0, a2);
+    if (call.reg64(a3) == 0)
+        goto different;
+    call.leave(a1, call.reg(a2) + 1);
+shiftStart:
+    call.leave(v0, call.reg(a0) << 2);
+    if (call.reg64(a0) != call.reg64(t4))
+        goto shift;
+    call.write<uint16_t>(call.reg(s2) + 0xbc, call.reg(t3));
+    goto shifted;
+shift:
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(v1, call.read<uint16_t>((call.reg(v0) + 4)));
+    call.write<uint16_t>(call.reg(v0), call.reg(v1));
+shifted:
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(t0)));
+    call.move(a2, a1);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kShiftStart)) return;
+        goto shiftStart;
+    }
+    call.leave(a3, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(t0)));
+    goto nextCompare;
+different:
+    call.move(a2, a1);
+    call.leave(a3, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(t0)));
+nextCompare:
+    call.leave(v1, call.reg(a2) << 2);
+    if (call.reg64(a3) != 0)
+    {
+        if (call.checkpoint(32, kCompareStart)) return;
+        goto compareStart;
+    }
+startDone:
+    call.move(a1, t1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(t0)));
+    call.leave(t1, call.reg(a1) + 1);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextStart)) return;
+        goto nextStart;
+    }
+countStarts:
+    call.move(a0, s2);
+    call.leave(s1, call.reg(s0) + 0xc0);
+    if (call.callGuest(8, kAttractiCountStartPoints, kAfterAttractiCountStartPoints2)) return;
+afterAttractiCountStartPoints2:
+    call.leave(a1, 0x900000);
+    call.move(a0, s3);
+    call.leave64(a1, call.reg64(a1) | 0x3cc0ull);
+    call.leave(a2, 0x2580);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups)) return;
+afterCopyGroups:
+    call.leave(v1, call.reg(s3) + 0x256c);
+    call.leave(a1, 0x12b);
+clearGroup:
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(v1, call.reg(v1) - 0x20);
+    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+    {
+        if (call.checkpoint(32, kClearGroup)) return;
+        goto clearGroup;
+    }
+    call.move(a1, s0);
+    call.move(a0, s4);
+    call.leave(a2, 0xc0);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupIndex)) return;
+afterCopyGroupIndex:
+    call.leave(v1, 0xffffffff);
+    call.move(a0, s4);
+    call.leave(a1, 0);
+resetIndex:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 50);
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint16_t>(call.reg(a0), call.reg(v1));
+        goto indexSet;
+    }
+indexSet:
+    call.write<uint16_t>(call.reg(a0) + 2, 0);
+    call.leave(a1, call.reg(a1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 48);
+    call.leave(a0, call.reg(a0) + 4);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kResetIndex)) return;
+        goto resetIndex;
+    }
+    call.move(a1, s1);
+    call.move(a0, s5);
+    call.leave(a2, 0x7080);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupData)) return;
+afterCopyGroupData:
+    call.move(a0, s5);
+    if (call.callGuest(8, kAttractiCheckGroups, kAfterAttractiCheckGroups)) return;
+afterAttractiCheckGroups:
+    return finish();
+}
+TMB_RESUMES(0x109bb0, 0x109c34u, 0x109c44u, 0x109c54u, 0x109c64u, 0x109c70u, 0x109ca0u, 0x109cb0u, 0x109cd4u, 0x109cf0u, 0x109d08u, 0x109d30u, 0x109d90u, 0x109da4u, 0x109db0u, 0x109ddcu, 0x109de8u, 0x109e18u, 0x109e20u);
+TMB_WAITS(0x109bb0);
+
+// void attractiWritePointsToDisk(void): the reverse of attractiReadPointsFromDisk: the level's file name is built
+// in sp and the game's points (+0x155290 + 0x260, 0x3c00 bytes), start points (+0x3e60, 0xc0, then their u16 at +2
+// cleared in the game), groups (+0x1591b0 + 0x260, 0x2580), group index (+0x27e0, 0xc0; its u16 at +2 cleared) and
+// group data (+0x15ba50, 0x7080) are packed at 0x900000 (memcpy-like 0x21d008) and written (fileWritef(name,
+// 0x900000, 0xd300 bytes)).
+TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFileWritef = 0x1c2480, kMemcpy21d008 = 0x21d008, kStrcpy21dcd0 = 0x21dcd0, kAfterName = 0x109ec4, kAfterCopyPoints = 0x109ed8, kAfterCopyStarts = 0x109f10, kAfterCopyGroups = 0x109f28, kAfterCopyGroupIndex = 0x109f70, kAfterCopyGroupData = 0x109f80, kAfterFileWritef = 0x109f98, kClearStart = 0x109ee0, kClearIndex = 0x109f40
+    };
+    const auto finish = [&] { call.close64(0x80, {{s0, 0x20}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x70}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterName:
+        goto afterName;
+    case kAfterCopyPoints:
+        goto afterCopyPoints;
+    case kClearStart:
+        goto clearStart;
+    case kAfterCopyStarts:
+        goto afterCopyStarts;
+    case kAfterCopyGroups:
+        goto afterCopyGroups;
+    case kClearIndex:
+        goto clearIndex;
+    case kAfterCopyGroupIndex:
+        goto afterCopyGroupIndex;
+    case kAfterCopyGroupData:
+        goto afterCopyGroupData;
+    case kAfterFileWritef:
+        goto afterFileWritef;
+    default:
+        return;
+    }
+    call.open64(0x80, {{s0, 0x20}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x70}});
+    call.leave(v0, 0x1b0000);
+    call.leave(v1, 0x150000);
+    call.leave(s0, call.read<uint32_t>(sym::game));
+    call.leave(a2, 0x15);
+    call.leave(a0, 0x150000);
+    call.leave(v0, call.reg(s0) + call.reg(v0));
+    call.leave64(a0, call.reg64(a0) | 0xba50ull);
+    call.leave64(v1, call.reg64(v1) | 0x91b0ull);
+    call.leave(a3, 0x150000);
+    call.leave(a1, 0x230000);
+    call.leave(v1, call.reg(s0) + call.reg(v1));
+    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(s4, call.reg(s0) + call.reg(a0));
+    call.leave(a1, call.reg(a1) + 0x4d88);
+    // dbFilenames_234d88;
+    call.leave64(a3, call.reg64(a3) | 0x5290ull);
+    call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < 22);
+    call.leave(s0, call.reg(s0) + call.reg(a3));
+    if (call.reg64(v0) != 0)
+        call.leave64(a2, call.reg64(t0));
+    call.leave(s3, call.reg(v1) + 0x27e0);
+    call.leave(a2, call.reg(a2) << 5);
+    call.leave(s2, call.reg(v1) + 0x260);
+    call.leave(a1, call.reg(a2) + call.reg(a1));
+    call.move(a0, sp);
+    if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;
+afterName:
+    call.leave(s1, call.reg(s0) + 0x3e60);
+    call.leave(a1, call.reg(s0) + 0x260);
+    call.leave(a0, 0x900000);
+    call.leave(a2, 0x3c00);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyPoints)) return;
+afterCopyPoints:
+    call.leave(s0, call.reg(s0) + 0x3f1e);
+    call.leave(v1, 0x2f);
+clearStart:
+    call.write<uint16_t>(call.reg(s0), 0);
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.leave(s0, call.reg(s0) - 0x4);
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    {
+        if (call.checkpoint(32, kClearStart)) return;
+        goto clearStart;
+    }
+    call.leave(a0, 0x900000);
+    call.move(a1, s1);
+    call.leave64(a0, call.reg64(a0) | 0x3c00ull);
+    call.leave(a2, 0xc0);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyStarts)) return;
+afterCopyStarts:
+    call.leave(s1, 0x900000);
+    call.leave(a0, 0x900000);
+    call.move(a1, s2);
+    call.leave64(a0, call.reg64(a0) | 0x3cc0ull);
+    call.leave(a2, 0x2580);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroups)) return;
+afterCopyGroups:
+    call.leave(s0, 0x900000);
+    call.leave64(s1, call.reg64(s1) | 0x6240ull);
+    call.leave64(s0, call.reg64(s0) | 0x6300ull);
+    call.leave(v1, 0x2f);
+    call.leave(v0, call.reg(s3) + 0xbe);
+clearIndex:
+    call.write<uint16_t>(call.reg(v0), 0);
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.leave(v0, call.reg(v0) - 0x4);
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    {
+        if (call.checkpoint(32, kClearIndex)) return;
+        goto clearIndex;
+    }
+    call.move(a0, s1);
+    call.move(a1, s3);
+    call.leave(a2, 0xc0);
+    call.move(s1, s0);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupIndex)) return;
+afterCopyGroupIndex:
+    call.move(a1, s4);
+    call.move(a0, s1);
+    call.leave(a2, 0x7080);
+    if (call.callGuest(8, kMemcpy21d008, kAfterCopyGroupData)) return;
+afterCopyGroupData:
+    call.leave(a2, 0xff700000);
+    call.move(a0, sp);
+    call.leave64(a2, call.reg64(a2) | 0x7080ull);
+    call.leave(a1, 0x900000);
+    call.leave(a2, call.reg(s1) + call.reg(a2));
+    if (call.callGuest(8, kFileWritef, kAfterFileWritef)) return;
+afterFileWritef:
+    return finish();
+}
+TMB_RESUMES(0x109e48, 0x109ec4u, 0x109ed8u, 0x109ee0u, 0x109f10u, 0x109f28u, 0x109f40u, 0x109f70u, 0x109f80u, 0x109f98u);
+TMB_WAITS(0x109e48);
+
+// void attractiCheckGroups(GroupDat *group): compares the group's first point (x +0, y +4, z +8, +0x10) with the
+// level's expected one (game +0x1b3db0, table 0x4e4ad0 for levels 0..13), e.g. (-4200, -65, 50, 1290) for level 0;
+// only the comparisons (the FPU condition) remain, nothing is written.
+TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x1b0000);
+    call.move(a1, a0);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, call.reg64(a0) < 0xeull);
+    call.leave(v0, 0x4e0000);
+    if (call.reg64(v1) == 0)
+        goto done;
+    call.leave(v1, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + 0x4ad0);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x10a168: goto level0; case 0x10a1d4: goto level1; case 0x10a240: goto level2; case 0x10a2ac: goto level3; case 0x10a320: goto level4; case 0x10a38c: goto level5; case 0x10a3f8: goto level6; case 0x10a55c: goto differs; case 0x10a46c: goto level8; case 0x10a4e8: goto level12; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+level0:
+    f[1] = call.read<uint32_t>(call.reg(a1));
+    f[0] = call.read<uint32_t>(0x4f727c); // -4200.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 4);
+    call.leave(at, 0xc2820000); // -65.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 8);
+    call.leave(at, 0x42480000); // 50.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    f[0] = call.read<uint32_t>(0x4f7280); // 1290.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+done:
+    return;
+level1:
+    f[1] = call.read<uint32_t>(call.reg(a1));
+    f[0] = call.read<uint32_t>(0x4f7284); // -835.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 4);
+    call.leave(at, 0xc3900000); // -288.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 8);
+    call.leave(at, 0x42480000); // 50.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    f[0] = call.read<uint32_t>(0x4f7288); // 395.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    return;
+level2:
+    f[1] = call.read<uint32_t>(call.reg(a1));
+    f[0] = call.read<uint32_t>(0x4f728c); // -1500.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 4);
+    f[0] = call.read<uint32_t>(0x4f7290); // -3740.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 8);
+    call.leave(at, 0x42f00000); // 120.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    call.leave(at, 0x43af0000); // 350.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    return;
+level3:
+    f[1] = call.read<uint32_t>(call.reg(a1));
+    call.leave(at, 0xc2bc0000); // -94.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 4);
+    f[0] = call.read<uint32_t>(0x4f7294); // 2300.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 8);
+    call.leave(at, 0x43000000); // 128.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    call.leave(at, 0x433e0000); // 190.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    return;
+level4:
+    f[1] = call.read<uint32_t>(call.reg(a1));
+    f[0] = call.read<uint32_t>(0x4f7298); // -1075.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 4);
+    f[0] = call.read<uint32_t>(0x4f729c); // 1177.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 8);
+    call.leave(at, 0x430c0000); // 140.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    call.leave(at, 0x43870000); // 270.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    return;
+level5:
+    f[1] = call.read<uint32_t>(call.reg(a1));
+    f[0] = call.read<uint32_t>(0x4f72a0); // -1500.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 4);
+    f[0] = call.read<uint32_t>(0x4f72a4); // 2250.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 8);
+    call.leave(at, 0xc1200000); // -10.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    call.leave(at, 0x44870000); // 1080.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    return;
+level6:
+    f[1] = call.read<uint32_t>(call.reg(a1));
+    call.leave(at, 0x44af0000); // 1400.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 4);
+    call.leave(at, 0xc4480000); // -800.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 8);
+    call.leave(at, 0x43480000); // 200.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    f[0] = call.read<uint32_t>(0x4f72a8); // 425.0f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    return;
+level8:
+    f[1] = call.read<uint32_t>(call.reg(a1));
+    call.leave(at, 0x44160000); // 600.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 4);
+    call.leave(at, 0xc3c80000); // -400.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 8);
+    call.leave(at, 0x44020000); // 520.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    call.leave(at, 0x43960000); // 300.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    return;
+level12:
+    f[1] = call.read<uint32_t>(call.reg(a1));
+    call.leave(at, 0xc2c80000); // -100.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 4);
+    call.leave(at, 0xc4180000); // -608.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 8);
+    call.leave(at, 0x420c0000); // 35.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto differs;
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    call.leave(at, 0x43c80000); // 400.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+differs:
+    return;
+}
+
+// void attractiInitGroupIndirection(int *table, int count): the 72 words of the table (+0..+0x11c) are set to
+// their index, then the level's (game +0x1b3db0, table 0x4e4b10 for levels 0..6) pairs are put in place with
+// attractiInsertIndirection(table, count, from, to): level 0 seventeen pairs ((0x12, 0x11) .. (0x36, 0x1a)),
+// level 1 (0x2c, 0x1e), level 3 three, level 5 eight ((0x24, 0x16) .. (0x2b, 0xa)), level 6 (0x10, 0xd); the last
+// of each as a tail call.
+TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAttractiInsertIndirection = 0x10aa10, kAfterAttractiInsertIndirection1 = 0x10a768, kAfterAttractiInsertIndirection2 = 0x10a77c, kAfterAttractiInsertIndirection3 = 0x10a790, kAfterAttractiInsertIndirection4 = 0x10a7a4, kAfterAttractiInsertIndirection5 = 0x10a7b8, kAfterAttractiInsertIndirection6 = 0x10a7cc, kAfterAttractiInsertIndirection7 = 0x10a7e0, kAfterAttractiInsertIndirection8 = 0x10a7f4, kAfterAttractiInsertIndirection9 = 0x10a808, kAfterAttractiInsertIndirection10 = 0x10a81c, kAfterAttractiInsertIndirection11 = 0x10a830, kAfterAttractiInsertIndirection12 = 0x10a844, kAfterAttractiInsertIndirection13 = 0x10a858, kAfterAttractiInsertIndirection14 = 0x10a86c, kAfterAttractiInsertIndirection15 = 0x10a880, kAfterAttractiInsertIndirection16 = 0x10a894, kAfterAttractiInsertIndirection17 = 0x10a8f0, kAfterAttractiInsertIndirection18 = 0x10a904, kAfterAttractiInsertIndirection19 = 0x10a93c, kAfterAttractiInsertIndirection20 = 0x10a950, kAfterAttractiInsertIndirection21 = 0x10a964, kAfterAttractiInsertIndirection22 = 0x10a978, kAfterAttractiInsertIndirection23 = 0x10a98c, kAfterAttractiInsertIndirection24 = 0x10a9a0, kAfterAttractiInsertIndirection25 = 0x10a9b4, kSetIndex = 0x10a708
+    };
+    const auto finish = [&] { call.close64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSetIndex:
+        goto setIndex;
+    case kAfterAttractiInsertIndirection1:
+        goto afterAttractiInsertIndirection1;
+    case kAfterAttractiInsertIndirection2:
+        goto afterAttractiInsertIndirection2;
+    case kAfterAttractiInsertIndirection3:
+        goto afterAttractiInsertIndirection3;
+    case kAfterAttractiInsertIndirection4:
+        goto afterAttractiInsertIndirection4;
+    case kAfterAttractiInsertIndirection5:
+        goto afterAttractiInsertIndirection5;
+    case kAfterAttractiInsertIndirection6:
+        goto afterAttractiInsertIndirection6;
+    case kAfterAttractiInsertIndirection7:
+        goto afterAttractiInsertIndirection7;
+    case kAfterAttractiInsertIndirection8:
+        goto afterAttractiInsertIndirection8;
+    case kAfterAttractiInsertIndirection9:
+        goto afterAttractiInsertIndirection9;
+    case kAfterAttractiInsertIndirection10:
+        goto afterAttractiInsertIndirection10;
+    case kAfterAttractiInsertIndirection11:
+        goto afterAttractiInsertIndirection11;
+    case kAfterAttractiInsertIndirection12:
+        goto afterAttractiInsertIndirection12;
+    case kAfterAttractiInsertIndirection13:
+        goto afterAttractiInsertIndirection13;
+    case kAfterAttractiInsertIndirection14:
+        goto afterAttractiInsertIndirection14;
+    case kAfterAttractiInsertIndirection15:
+        goto afterAttractiInsertIndirection15;
+    case kAfterAttractiInsertIndirection16:
+        goto afterAttractiInsertIndirection16;
+    case kAfterAttractiInsertIndirection17:
+        goto afterAttractiInsertIndirection17;
+    case kAfterAttractiInsertIndirection18:
+        goto afterAttractiInsertIndirection18;
+    case kAfterAttractiInsertIndirection19:
+        goto afterAttractiInsertIndirection19;
+    case kAfterAttractiInsertIndirection20:
+        goto afterAttractiInsertIndirection20;
+    case kAfterAttractiInsertIndirection21:
+        goto afterAttractiInsertIndirection21;
+    case kAfterAttractiInsertIndirection22:
+        goto afterAttractiInsertIndirection22;
+    case kAfterAttractiInsertIndirection23:
+        goto afterAttractiInsertIndirection23;
+    case kAfterAttractiInsertIndirection24:
+        goto afterAttractiInsertIndirection24;
+    case kAfterAttractiInsertIndirection25:
+        goto afterAttractiInsertIndirection25;
+    default:
+        return;
+    }
+    call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
+    call.leave(v1, 0x47);
+    call.move(s0, a0);
+    call.move(s1, a1);
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(s0) + 0x11c);
+setIndex:
+    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    call.leave(v0, call.reg(v0) - 0x4);
+    call.leave(v1, call.reg(v1) - 0x1);
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    {
+        if (call.checkpoint(32, kSetIndex)) return;
+        goto setIndex;
+    }
+    call.leave(v0, 0x1b0000);
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, call.reg64(a0) < 0x7ull);
+    call.leave(v0, 0x4e0000);
+    if (call.reg64(v1) == 0)
+        goto done;
+    call.leave(v1, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + 0x4b10);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x10a754: goto level0; case 0x10a8b8: goto level1; case 0x10a9fc: goto done; case 0x10a8dc: goto level3; case 0x10a928: goto level5; case 0x10a9d8: goto level6; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+level0:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x12);
+    call.leave(a3, 0x11);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection1)) return;
+afterAttractiInsertIndirection1:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x1b);
+    call.leave(a3, 4);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection2)) return;
+afterAttractiInsertIndirection2:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x1c);
+    call.leave(a3, 4);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection3)) return;
+afterAttractiInsertIndirection3:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x1d);
+    call.leave(a3, 4);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection4)) return;
+afterAttractiInsertIndirection4:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x1e);
+    call.leave(a3, 4);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection5)) return;
+afterAttractiInsertIndirection5:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x24);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection6)) return;
+afterAttractiInsertIndirection6:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x2c);
+    call.leave(a3, 4);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection7)) return;
+afterAttractiInsertIndirection7:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x2d);
+    call.leave(a3, 0xb);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection8)) return;
+afterAttractiInsertIndirection8:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x2e);
+    call.leave(a3, 0xb);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection9)) return;
+afterAttractiInsertIndirection9:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x2f);
+    call.leave(a3, 0x17);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection10)) return;
+afterAttractiInsertIndirection10:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x30);
+    call.leave(a3, 0x16);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection11)) return;
+afterAttractiInsertIndirection11:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x31);
+    call.leave(a3, 0x16);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection12)) return;
+afterAttractiInsertIndirection12:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x32);
+    call.leave(a3, 0x16);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection13)) return;
+afterAttractiInsertIndirection13:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x33);
+    call.leave(a3, 8);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection14)) return;
+afterAttractiInsertIndirection14:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x34);
+    call.leave(a3, 9);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection15)) return;
+afterAttractiInsertIndirection15:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x35);
+    call.leave(a3, 9);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection16)) return;
+afterAttractiInsertIndirection16:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x36);
+    call.leave(a3, 0x1a);
+    finish();
+    call.jumpGuest(kAttractiInsertIndirection);
+    return;
+level1:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x2c);
+    call.leave(a3, 0x1e);
+    finish();
+    call.jumpGuest(kAttractiInsertIndirection);
+    return;
+level3:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x32);
+    call.leave(a3, 0xe);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection17)) return;
+afterAttractiInsertIndirection17:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x3a);
+    call.leave(a3, 0x25);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection18)) return;
+afterAttractiInsertIndirection18:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x3b);
+    call.leave(a3, 0x28);
+    finish();
+    call.jumpGuest(kAttractiInsertIndirection);
+    return;
+level5:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x24);
+    call.leave(a3, 0x16);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection19)) return;
+afterAttractiInsertIndirection19:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x25);
+    call.leave(a3, 0x16);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection20)) return;
+afterAttractiInsertIndirection20:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x26);
+    call.leave(a3, 0x15);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection21)) return;
+afterAttractiInsertIndirection21:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x27);
+    call.leave(a3, 0x15);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection22)) return;
+afterAttractiInsertIndirection22:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x28);
+    call.leave(a3, 0xa);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection23)) return;
+afterAttractiInsertIndirection23:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x29);
+    call.leave(a3, 0xa);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection24)) return;
+afterAttractiInsertIndirection24:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x2a);
+    call.leave(a3, 0xa);
+    if (call.callGuest(8, kAttractiInsertIndirection, kAfterAttractiInsertIndirection25)) return;
+afterAttractiInsertIndirection25:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x2b);
+    call.leave(a3, 0xa);
+    finish();
+    call.jumpGuest(kAttractiInsertIndirection);
+    return;
+level6:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.leave(a2, 0x10);
+    call.leave(a3, 0xd);
+    finish();
+    call.jumpGuest(kAttractiInsertIndirection);
+    return;
+done:
+    return finish();
+}
+TMB_RESUMES(0x10a6e0, 0x10a708u, 0x10a768u, 0x10a77cu, 0x10a790u, 0x10a7a4u, 0x10a7b8u, 0x10a7ccu, 0x10a7e0u, 0x10a7f4u, 0x10a808u, 0x10a81cu, 0x10a830u, 0x10a844u, 0x10a858u, 0x10a86cu, 0x10a880u, 0x10a894u, 0x10a8f0u, 0x10a904u, 0x10a93cu, 0x10a950u, 0x10a964u, 0x10a978u, 0x10a98cu, 0x10a9a0u, 0x10a9b4u);

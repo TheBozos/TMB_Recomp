@@ -76,36 +76,6 @@ TMB_ROUTINE(0x1da298, "mathfMulTransVec__FPA3_A3_fP8_fvectorT1", leaf, none)
 }
 
 TMB_PORT_ORIGINAL(0x1da298);
-// mathfMulTransVecOld__FPA3_fP8_fvectorT1
-TMB_ROUTINE(0x1da2c0, "mathfMulTransVecOld__FPA3_fP8_fvectorT1", leaf, none)
-{
-    TMB_LIFTED;
-    ld128(call, BZ_W(4), &BZ_VF(11));
-    ld128(call, BZ_W(5), &BZ_VF(15));
-    ld128(call, (BZ_W(4) + 0x10u), &BZ_VF(12));
-    ld128(call, (BZ_W(4) + 0x20u), &BZ_VF(13));
-    bozo::vu0::mul(ctx, ctx->vu0_acc, BZ_VF(11), bozo::vu0::bc(BZ_VF(15), 0), 14);
-    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, BZ_VF(12), bozo::vu0::bc(BZ_VF(15), 1), 14);
-    bozo::vu0::madd(ctx, BZ_VF(16), ctx->vu0_acc, BZ_VF(13), bozo::vu0::bc(BZ_VF(15), 2), 14);
-    { st128(call, BZ_W(6), &BZ_VF(16)); return; }
-}
-
-// mathfMulTransVec4x4__FPA3_fP8_fvectorT1
-TMB_ROUTINE(0x1da2e8, "mathfMulTransVec4x4__FPA3_fP8_fvectorT1", leaf, none)
-{
-    TMB_LIFTED;
-    ld128(call, BZ_W(4), &BZ_VF(11));
-    ld128(call, BZ_W(5), &BZ_VF(15));
-    ld128(call, (BZ_W(4) + 0x10u), &BZ_VF(12));
-    ld128(call, (BZ_W(4) + 0x20u), &BZ_VF(13));
-    ld128(call, (BZ_W(4) + 0x30u), &BZ_VF(14));
-    bozo::vu0::mul(ctx, ctx->vu0_acc, BZ_VF(11), bozo::vu0::bc(BZ_VF(15), 0), 15);
-    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, BZ_VF(12), bozo::vu0::bc(BZ_VF(15), 1), 15);
-    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, BZ_VF(13), bozo::vu0::bc(BZ_VF(15), 2), 15);
-    bozo::vu0::madd(ctx, BZ_VF(16), ctx->vu0_acc, BZ_VF(14), bozo::vu0::bc(BZ_VF(0), 3), 15);
-    { st128(call, BZ_W(6), &BZ_VF(16)); return; }
-}
-
 // mathfUnitMatrixAsm__FPA3_f
 TMB_ROUTINE(0x1db0f0, "mathfUnitMatrixAsm__FPA3_f", leaf, none)
 {

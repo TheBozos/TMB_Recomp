@@ -261,3 +261,63 @@ TMB_ROUTINE(0x1c3da8, "fogAdjust__Ff", calls, none)
     call.close64(0x20, {{ra, 0}});
 }
 TMB_RESUMES(0x1c3da8, 0x1c3dbcu);
+// void fogSetChanged(): fogCalcFogValues(fogMaxRange, fogMinRange, fogMaxVal, &fogFA, &fogFB), then fogChanged = 1.
+TMB_ROUTINE(0x1c3818, "fogSetChanged__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCalcFogValues = 0x1c3b60, kCalculated = 0x1c383c
+    };
+    if (call.from == 0)
+    {
+        call.open64(0x10, {{ra, 0}});
+        call.ctx->fu[12] = call.read<uint32_t>(sym::fogMaxRange);
+        call.ctx->fu[13] = call.read<uint32_t>(sym::fogMinRange);
+        call.leave(a0, sym::fogFA);
+        call.ctx->fu[14] = call.read<uint32_t>(sym::fogMaxVal);
+        call.leave(a1, sym::fogFB);
+        if (call.callGuest(8, kCalcFogValues, kCalculated))
+            return;
+    }
+    else if (call.from != kCalculated)
+        return;
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::fogChanged, 1);
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x1c3818, 0x1c383cu);
+
+// void fogSetTODFogParms(float minRange, float maxRange, float maxVal, float farClip, int red, int green, int blue):
+// keeps them in the fogTOD globals, fogChanged = 1, then fogCalcFogValues(maxRange, minRange, maxVal, &fogTODFA,
+// &fogTODFB) (a tail jump).
+TMB_ROUTINE(0x1c3d60, "fogSetTODFogParms__Fffffiii", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6
+    };
+    constexpr uint32_t kCalcFogValues = 0x1c3b60;
+    uint32_t *f = call.ctx->fu;
+    const uint32_t minRange = f[12], maxRange = f[13], maxVal = f[14];
+    f[0] = minRange;
+    f[1] = maxRange;
+    f[2] = maxVal;
+    call.write<uint32_t>(sym::fogTODColorRed, call.reg(a0));
+    call.write<uint32_t>(sym::fogTODColorGreen, call.reg(a1));
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::fogTODFarClip, f[15]);
+    f[12] = maxRange;
+    call.write<uint32_t>(sym::fogTODColorBlue, call.reg(a2));
+    f[13] = minRange;
+    call.write<uint32_t>(sym::fogChanged, 1);
+    call.write<uint32_t>(sym::fogTODMinRange, minRange);
+    call.leave(a0, sym::fogTODFA);
+    call.write<uint32_t>(sym::fogTODMaxRange, maxRange);
+    call.leave(a1, sym::fogTODFB);
+    call.write<uint32_t>(sym::fogTODMaxVal, maxVal);
+    call.jumpGuest(kCalcFogValues);
+}

@@ -1829,61 +1829,6 @@ L_18b954:;
 }
 TMB_RESUMES(0x18b800, 0x18b874u, 0x18b8b0u, 0x18b8e8u, 0x18b8f4u, 0x18b900u, 0x18b91cu, 0x18b924u, 0x18b934u, 0x18b944u, 0x18b950u, 0x18b954u);
 
-// tireCheckFallTimeAndDeltaZ__7Vehicleii
-TMB_ROUTINE(0x18b960, "tireCheckFallTimeAndDeltaZ__7Vehicleii", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x18b9b8u: goto L_18b9b8;
-    case 0x18b9d4u: goto L_18b9d4;
-    case 0x18b9e0u: goto L_18b9e0;
-    case 0x18b9f8u: goto L_18b9f8;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0xf0u);
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    BZ_D(5) = bozo::mult(ctx->hi, ctx->lo, BZ_W(5), BZ_W(2));
-    BZ_D(6) = bozo::mult(ctx->hi1, ctx->lo1, BZ_W(6), BZ_W(2));
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x1a90u);
-    BZ_D(6) = bozo::sx32(BZ_W(6) + 0x1a90u);
-    BZ_D(17) = bozo::sx32(BZ_W(4) + BZ_W(6));
-    BZ_D(16) = bozo::sx32(BZ_W(4) + BZ_W(5));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(16) + 0x60u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(17) + 0x60u));
-    bozo::fcompare(ctx, bozo::ps2f::le(BZ_F(0), BZ_F(1)));
-    { const bool c = !bozo::fcond(ctx); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x140u); if (c) { goto L_18b9e0; } }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x20a8u)));
-    BZ_F(12) = ld<uint32_t>(call, (BZ_W(28) + 0xffffa61cu));
-    { const bool c = BZ_D(3) != BZ_D(2); BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x1a0u)); if (c) { goto L_18b9b8; } }
-    BZ_F(12) = ld<uint32_t>(call, (BZ_W(28) + 0xffffa620u));
-L_18b9b8:;
-    BZ_D(1) = 0x3fc00000ull;
-    BZ_F(13) = BZ_W(1);
-    BZ_F(0) = BZ_F(0) & 0x7FFFFFFFu;
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(12), BZ_F(0));
-    BZ_F(12) = bozo::fsub(ctx, BZ_F(12), BZ_F(0));
-    BZ_F(13) = bozo::fmul(ctx, BZ_F(12), BZ_F(13)); if (call.callGuest(8, 0x1dc1d0u, 0x18b9d4u)) return; // mathfRandf__Fff
-L_18b9d4:;
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(17) + 0x60u));
-    BZ_F(1) = bozo::fsub(ctx, BZ_F(1), BZ_F(0));
-    st<uint32_t>(call, (BZ_W(16) + 0x60u), BZ_F(1));
-L_18b9e0:;
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(17) + 0x68u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(16) + 0x68u));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(0), BZ_F(1)));
-    { const bool c = bozo::fcond(ctx); if (c) { st<uint32_t>(call, (BZ_W(16) + 0x68u), BZ_F(1)); goto L_18b9f8; } }
-L_18b9f8:;
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x18b960, 0x18b9b8u, 0x18b9d4u, 0x18b9e0u, 0x18b9f8u);
-
 // tirePlaneNormRotation__7VehicleP8_fvectorT1
 TMB_ROUTINE(0x18ba10, "tirePlaneNormRotation__7VehicleP8_fvectorT1", calls, none)
 {

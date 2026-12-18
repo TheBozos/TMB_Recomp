@@ -884,65 +884,6 @@ L_13a7a0:;
 TMB_RESUMES(0x13a678, 0x13a6a0u, 0x13a710u, 0x13a720u, 0x13a728u, 0x13a740u, 0x13a794u, 0x13a7a0u);
 
 TMB_WAITS(0x13a678);
-// updateCurrentWaypointInLane__13HighwayDriver
-TMB_ROUTINE(0x13a7a8, "updateCurrentWaypointInLane__13HighwayDriver", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x13a81cu: goto L_13a81c;
-    case 0x13a83cu: goto L_13a83c;
-    case 0x13a84cu: goto L_13a84c;
-    case 0x13a850u: goto L_13a850;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    BZ_D(16) = BZ_D(4) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x18u)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(16)));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(3) + 0x4u));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(2) + 0x14u));
-    BZ_F(4) = ld<uint32_t>(call, (BZ_W(2) + 0x10u));
-    BZ_F(1) = ld<uint32_t>(call, BZ_W(3));
-    BZ_F(7) = bozo::fsub(ctx, BZ_F(0), BZ_F(2));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x1cu)));
-    BZ_F(6) = bozo::fsub(ctx, BZ_F(1), BZ_F(4));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(5) + 0x4u));
-    BZ_F(3) = bozo::fmul(ctx, BZ_F(7), BZ_F(7));
-    BZ_F(5) = ld<uint32_t>(call, BZ_W(5));
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(6), BZ_F(6));
-    BZ_F(7) = bozo::fsub(ctx, BZ_F(0), BZ_F(2));
-    BZ_F(6) = bozo::fsub(ctx, BZ_F(5), BZ_F(4));
-    BZ_F(1) = bozo::fadd(ctx, BZ_F(1), BZ_F(3));
-    BZ_F(2) = bozo::fmul(ctx, BZ_F(7), BZ_F(7));
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(6), BZ_F(6));
-    BZ_F(0) = bozo::fadd(ctx, BZ_F(0), BZ_F(2));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(0), BZ_F(1)));
-    { const bool c = !bozo::fcond(ctx); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_13a850; } }
-     if (call.callGuest(8, 0x13a580u, 0x13a81cu)) return; // changeWaypoints__13HighwayDriverPQ27Highway8Waypoint
-L_13a81c:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x14u)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x18u)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x2440u)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 4);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    BZ_D(5) = BZ_D(3) + BZ_D(0);
-    st<uint32_t>(call, (BZ_W(16) + 0x1cu), BZ_W(3)); if (call.callGuest(8, 0x139708u, 0x13a83cu)) return; // isValid__7HighwayPQ27Highway8Waypoint
-L_13a83c:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_13a850; } }
-    BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x13aa48u, 0x13a84cu)) return; // handleEndOfHighway__13HighwayDriver
-L_13a84c:;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-L_13a850:;
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
-}
-TMB_RESUMES(0x13a7a8, 0x13a81cu, 0x13a83cu, 0x13a84cu, 0x13a850u);
-
-TMB_WAITS(0x13a7a8);
 // updateCurrentWaypointInArea__13HighwayDriver
 TMB_ROUTINE(0x13a860, "updateCurrentWaypointInArea__13HighwayDriver", calls, none)
 {
@@ -1075,41 +1016,4 @@ L_13a9fc:;
 TMB_RESUMES(0x13a860, 0x13a898u, 0x13a8a8u, 0x13a8bcu, 0x13a8ccu, 0x13a8f0u, 0x13a920u, 0x13a970u, 0x13a974u, 0x13a998u, 0x13a99cu, 0x13a9a0u, 0x13a9b4u, 0x13a9b8u, 0x13a9c8u, 0x13a9e8u, 0x13a9f8u, 0x13a9fcu);
 
 TMB_WAITS(0x13a860);
-// handleEndOfHighway__13HighwayDriver
-TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x13aa6cu: goto L_13aa6c;
-    case 0x13aa80u: goto L_13aa80;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(16) = BZ_D(4) + BZ_D(0);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    BZ_D(17) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x14u)));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x18u)));
-    BZ_D(4) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x13aaa8u, 0x13aa6cu)) return; // getWaypointIndex__7HighwayPQ27Highway8Waypoint
-L_13aa6c:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x2440u)));
-    BZ_D(4) = BZ_D(16) + BZ_D(0);
-    bozo::div(ctx->hi, ctx->lo, BZ_W(2), BZ_W(3));
-    { const bool c = BZ_D(3) == BZ_D(0); if (c) { ctx->pc = 0x13aa7cu; bozo_break(rdram, ctx, rt, 0x7u); goto L_13aa80; } }
-L_13aa80:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x14u)));
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(5) = ctx->hi;
-    BZ_D(5) = bozo::sx32(BZ_W(5) << 4);
-    BZ_D(5) = bozo::sx32(BZ_W(2) + BZ_W(5));
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); call.jumpGuest(0x13a5c8u); return; /* teleport__13HighwayDriverPQ27Highway8Waypoint */
-    call.jumpGuest(0x13aaa4u); return; // falls through
-}
-TMB_RESUMES(0x13aa48, 0x13aa6cu, 0x13aa80u);
-
-TMB_WAITS(0x13aa48);
 }

@@ -7,16 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// InitLoopTankBefore__8LoopTank
-TMB_ROUTINE(0x1515d8, "InitLoopTankBefore__8LoopTank", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x80u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x84u), BZ_W(0)); return; }
-}
-
-TMB_WAITS(0x1515d8);
 // InitLoopTankAfter__8LoopTank
 TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
 {

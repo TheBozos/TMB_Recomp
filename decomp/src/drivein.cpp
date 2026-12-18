@@ -21,3 +21,12 @@ TMB_ROUTINE(0x125ba0, "AddEpNode__7DriveIniP9_hierhead", leaf, v0)
         call.ret(0x179fu);
     }
 }
+// void DriveIn::InitDriveInBefore(): clears +0x50, +0x54 and +0x58.
+TMB_ROUTINE(0x125748, "InitDriveInBefore__7DriveIn", leaf, none)
+{
+    const uint32_t self = call.arg(0);
+    call.write<uint32_t>(self + 0x50, 0);
+    call.write<uint32_t>(self + 0x54, 0);
+    call.write<uint32_t>(self + 0x58, 0);
+}
+TMB_WAITS(0x125748);

@@ -7,36 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// InitBefore__8Smashers
-TMB_ROUTINE(0x169960, "InitBefore__8Smashers", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x169970u: goto L_169970;
-    case 0x169998u: goto L_169998;
-    default: break;
-    }
-    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x10u);
-    st<uint32_t>(call, (BZ_W(4) + 0x38u), BZ_W(0));
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x3u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xcu);
-L_169970:;
-    st<uint32_t>(call, BZ_W(4), BZ_W(0));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffffffu);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xfffffffcu);
-    { const bool c = BZ_SD(2) >= 0;  if (c) { if (call.checkpoint(32, 0x169970u)) return; goto L_169970; } }
-    BZ_D(4) = bozo::sx32(BZ_W(3) + 0xcu);
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x3u);
-L_169998:;
-    st<uint32_t>(call, BZ_W(4), BZ_W(0));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffffffu);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xfffffffcu);
-    { const bool c = BZ_SD(2) >= 0;  if (c) { if (call.checkpoint(32, 0x169998u)) return; goto L_169998; } }
-    { return; }
-}
-TMB_RESUMES(0x169960, 0x169970u, 0x169998u);
-
 // Init__8Smashers
 TMB_ROUTINE(0x1699c0, "Init__8Smashers", calls, none)
 {

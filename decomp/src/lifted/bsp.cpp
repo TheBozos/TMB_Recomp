@@ -233,27 +233,4 @@ TMB_ROUTINE(0x2016a0, "bspInterp__FP8_fvector", leaf, none)
     { st128(call, BZ_W(4), &BZ_VF(11)); return; }
 }
 
-// bspTestChild__FP8_hierbspsP8_fvectorT2P10_bspresult
-TMB_ROUTINE(0x2016d0, "bspTestChild__FP8_hierbspsP8_fvectorT2P10_bspresult", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x2016f0u: goto L_2016f0;
-    default: break;
-    }
-    BZ_D(5) = bozo::sx32(BZ_W(5) << 16);
-    BZ_D(2) = BZ_D(7) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(static_cast<uint32_t>(BZ_SW(5) >> 16));
-    { const bool c = BZ_D(4) == BZ_D(0); BZ_D(7) = BZ_D(8) + BZ_D(0); if (c) { goto L_2016f0; } }
-    BZ_D(5) = BZ_D(6) + BZ_D(0);
-    BZ_D(6) = BZ_D(2) + BZ_D(0); call.jumpGuest(0x201310u); return; /* bspVecTest__FP8_hierbspP8_fvectorT1P10_bspresult */
-L_2016f0:;
-    st<uint16_t>(call, (BZ_W(7) + 0x2cu), static_cast<uint16_t>(BZ_W(5)));
-    st<uint16_t>(call, (BZ_W(7) + 0x28u), static_cast<uint16_t>(BZ_W(0)));
-    st<uint16_t>(call, (BZ_W(7) + 0x2au), static_cast<uint16_t>(BZ_W(5)));
-    { st<uint16_t>(call, (BZ_W(7) + 0x2eu), static_cast<uint16_t>(BZ_W(5))); return; }
-}
-TMB_RESUMES(0x2016d0, 0x2016f0u);
-
 }

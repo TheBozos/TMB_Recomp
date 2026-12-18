@@ -7,40 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// Init__12Interactives
-TMB_ROUTINE(0x142d08, "Init__12Interactives", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x142d18u: goto L_142d18;
-    default: break;
-    }
-    BZ_D(5) = bozo::sx32(BZ_W(0) + 0x7ffu);
-    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x2000u);
-    BZ_D(2) = BZ_D(4) + BZ_D(0);
-L_142d18:;
-    st<uint32_t>(call, BZ_W(2), BZ_W(0));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffffffu);
-    st<uint32_t>(call, BZ_W(3), BZ_W(0));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4u);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4u);
-    { const bool c = BZ_SD(5) >= 0;  if (c) { if (call.checkpoint(32, 0x142d18u)) return; goto L_142d18; } }
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    { st<uint32_t>(call, (BZ_W(4) + 0x4000u), BZ_W(2)); return; }
-}
-TMB_RESUMES(0x142d08, 0x142d18u);
-
-// GetInteractive__12Interactivesi
-TMB_ROUTINE(0x142d88, "GetInteractive__12Interactivesi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(5) = bozo::sx32(BZ_W(5) << 2);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(5));
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
-}
-
-TMB_WAITS(0x142d88);
 // DispatchHit__12InteractivesP8_fvectoriii
 TMB_ROUTINE(0x142d98, "DispatchHit__12InteractivesP8_fvectoriii", calls, none)
 {

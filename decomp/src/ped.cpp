@@ -1422,3 +1422,139 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
 }
 TMB_RESUMES(0x152538, 0x152594u, 0x1525a4u, 0x1525c8u, 0x1525e0u, 0x1525e8u, 0x152608u, 0x152620u, 0x15263cu, 0x152654u, 0x152668u, 0x152680u, 0x152698u);
 TMB_WAITS(0x152538);
+
+// ---- Drafts (drafts/ag): ped routines written by hand from the lifted ones ----
+
+// void Pedestrian::loadAnimConfig(void): the file named at PED_ANIM_CONFIG_FILE read to 0x900000 (the call at
+// 0x1c21d0, no symbol; -2 is its failure, then the message at 0x4e7368 through the printf-like call at 0x21d1c8).
+// The file starts with its version 0x10252000 (else the message at 0x4e7388 with the expected version), then a byte
+// of rows (+4, at most 25) and a byte of columns (+5, at most 10), then the 12-byte entries from +6: copied (8 bytes,
+// then 4, unaligned) into Pedestrian::s_animConfig, row r column c at r * 0x78 + c * 0xc. Only the low bytes of s0
+// and s1 are set (their upper bits kept). s0 rows, s1 columns, a2 the row, a1 the column, t0 the entry.
+TMB_ROUTINE(0x152268, "loadAnimConfig__10Pedestrian", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14,
+        s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kReadFile = 0x1c21d0,      // no symbol: (name, buffer), -2 on failure
+        kPrintf = 0x21d1c8,        // no symbol: a printf-like call (format, ...)
+        kBuffer = 0x900000,        // where the file is read
+        kVersion = 0x10252000,     // the version it expects
+        kReadError = 0x4e7368,     // "ERROR reading anim config file\n"
+        kVersionError = 0x4e7388,  // "Expected ped anim config file version %8..."
+        kRead = 0x152284,
+        kReadReported = 0x15229c,
+        kVersionReported = 0x1522c8,
+        kRowLoop = 0x152338,
+        kColumnLoop = 0x152348,
+    };
+    auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kRead: goto read;
+    case kReadReported:
+    case kVersionReported: goto done;
+    case kRowLoop: goto rowLoop;
+    case kColumnLoop: goto columnLoop;
+    default: return;
+    }
+    call.open64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+    call.leave(a0, call.read<uint32_t>(sym::PED_ANIM_CONFIG_FILE));
+    call.leave(a1, kBuffer);
+    if (call.callGuest(8, kReadFile, kRead))
+        return;
+read:
+    {
+        const uint32_t result = call.reg(v0);
+        call.leave(v1, 0xfffffffeu);
+        call.leave(v0, 0x10250000);
+        if (result == 0xfffffffeu)
+        {
+            call.leave(a0, kReadError);
+            if (call.callGuest(8, kPrintf, kReadReported))
+                return;
+            goto done;
+        }
+    }
+    {
+        const uint32_t version = call.read<uint32_t>(kBuffer);
+        call.leave(a2, version);
+        call.leave(v0, kVersion);
+        call.leave(a0, 0x4e0000);
+        if (version != kVersion)
+        {
+            call.leave(a1, kVersion);
+            call.leave(a0, kVersionError);
+            if (call.callGuest(8, kPrintf, kVersionReported))
+                return;
+            goto done;
+        }
+    }
+    {
+        const uint64_t keep = 0xffffffffffffff00ull;
+        const uint8_t rows = call.read<uint8_t>(kBuffer + 4);
+        const uint8_t columns = call.read<uint8_t>(kBuffer + 5);
+        call.leave(v1, keep);
+        call.leave64(s0, (call.reg64(s0) & keep) | rows);
+        call.leave64(s1, (call.reg64(s1) & keep) | columns);
+        call.leave(a0, columns);
+        call.leave(t0, kBuffer + 6);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 26 ? 1 : 0);
+        if (call.reg(v0) == 0)
+            call.leave(s0, 25);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 11 ? 1 : 0);
+        if (call.reg(v0) == 0)
+            call.leave(s1, 10);
+        call.leave(a2, 0);
+        if (static_cast<int64_t>(call.reg64(s0)) <= 0)
+            goto done;
+        call.leave(v0, 0x240000);
+        call.move(t1, s1);
+        call.leave(t4, sym::Pedestrian_s_animConfig);
+        call.move(t5, s0);
+        call.leave(t3, 0x78);
+        call.leave(t2, 0xc);
+    }
+rowLoop:
+    call.leave(a1, 0);
+    call.leave(a3, call.reg(a2) + 1);
+    if (static_cast<int64_t>(call.reg64(t1)) > 0)
+    {
+    columnLoop:
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t2)));
+        call.leave64(v0, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a2), call.reg(t3)));
+        call.leave(a1, call.reg(a1) + 1);
+        call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(t1)) ? 1 : 0);
+        call.leave(v0, call.reg(v0) + call.reg(v1) + call.reg(t4));
+        // The entry copied: 8 bytes then 4 (the original's ldl/ldr, lwl/lwr, sdl/sdr, swl/swr).
+        call.leave64(v1, call.read<uint64_t>(call.reg(t0)));
+        call.leave(t6, call.read<uint32_t>(call.reg(t0) + 8));
+        call.write<uint64_t>(call.reg(v0), call.reg64(v1));
+        call.write<uint32_t>(call.reg(v0) + 8, call.reg(t6));
+        call.leave(t0, call.reg(t0) + 0xc);
+        if (call.reg(a0) != 0)
+        {
+            if (call.checkpoint(32, kColumnLoop))
+                return;
+            goto columnLoop;
+        }
+    }
+    call.move(a2, a3);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(t5)) ? 1 : 0);
+    if (call.reg(v0) != 0)
+    {
+        if (call.checkpoint(32, kRowLoop))
+            return;
+        goto rowLoop;
+    }
+done:
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x152268, 0x152284u, 0x15229cu, 0x1522c8u, 0x152338u, 0x152348u);
+TMB_WAITS(0x152268);

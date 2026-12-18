@@ -111,34 +111,6 @@ L_1d5d30:;
 }
 TMB_RESUMES(0x1d5c08, 0x1d5c40u, 0x1d5d08u, 0x1d5d18u, 0x1d5d30u);
 
-// hoserFindFreeBookmark__FP9HoserInfo
-TMB_ROUTINE(0x1d5d78, "hoserFindFreeBookmark__FP9HoserInfo", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1d5d88u: goto L_1d5d88;
-    case 0x1d5da4u: goto L_1d5da4;
-    default: break;
-    }
-    BZ_D(6) = bozo::sx32(BZ_W(0) + 0xffffffffu);
-    BZ_D(5) = BZ_D(0) + BZ_D(0);
-    BZ_D(7) = bozo::sx32(BZ_W(0) + 0xffffffffu);
-    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x80u);
-L_1d5d88:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
-    { const bool c = BZ_D(2) != BZ_D(7); if (c) { BZ_D(5) = bozo::sx32(BZ_W(5) + 0x1u); goto L_1d5da4; } }
-    BZ_D(6) = BZ_D(5) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x1340u);
-    BZ_D(5) = bozo::sx32(BZ_W(0) + 0x32u);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x1u);
-L_1d5da4:;
-    BZ_D(2) = BZ_SD(5) < 50ll ? 1u : 0u;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(3) = bozo::sx32(BZ_W(3) + 0x60u); if (c) { if (call.checkpoint(32, 0x1d5d88u)) return; goto L_1d5d88; } }
-    { BZ_D(2) = BZ_D(6) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x1d5d78, 0x1d5d88u, 0x1d5da4u);
-
 // hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector
 TMB_ROUTINE(0x1d5db8, "hoserAddBookmark__FP9HoserInfoPA3_fP8_fvector", calls, none)
 {

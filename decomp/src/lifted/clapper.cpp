@@ -7,38 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// InitBefore__8Clappers
-TMB_ROUTINE(0x1151d8, "InitBefore__8Clappers", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1151f0u: goto L_1151f0;
-    case 0x115218u: goto L_115218;
-    default: break;
-    }
-    st<uint32_t>(call, (BZ_W(4) + 0x40u), BZ_W(0));
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x3u);
-    st<uint32_t>(call, (BZ_W(4) + 0x4cu), BZ_W(0));
-    BZ_D(5) = bozo::sx32(BZ_W(4) + 0x30u);
-    st<uint32_t>(call, (BZ_W(4) + 0x58u), BZ_W(0));
-    BZ_D(2) = bozo::sx32(BZ_W(4) + 0x2cu);
-L_1151f0:;
-    st<uint32_t>(call, BZ_W(2), BZ_W(0));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffffffu);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffffcu);
-    { const bool c = BZ_SD(3) >= 0;  if (c) { if (call.checkpoint(32, 0x1151f0u)) return; goto L_1151f0; } }
-    BZ_D(4) = bozo::sx32(BZ_W(5) + 0xcu);
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x3u);
-L_115218:;
-    st<uint32_t>(call, BZ_W(4), BZ_W(0));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffffffu);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xfffffffcu);
-    { const bool c = BZ_SD(3) >= 0;  if (c) { if (call.checkpoint(32, 0x115218u)) return; goto L_115218; } }
-    { return; }
-}
-TMB_RESUMES(0x1151d8, 0x1151f0u, 0x115218u);
-
 // Init__8Clappers
 TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
 {
@@ -209,16 +177,6 @@ L_115458:;
 TMB_RESUMES(0x115240, 0x115290u, 0x11529cu, 0x1152d0u, 0x1152ecu, 0x115318u, 0x11532cu, 0x115334u, 0x115368u, 0x115384u, 0x1153b8u, 0x1153ccu, 0x1153d4u, 0x1153e0u, 0x115400u, 0x115408u, 0x115414u, 0x115424u, 0x115430u, 0x115458u);
 
 TMB_WAITS(0x115240);
-// ClapperClearHits__8Clappers
-TMB_ROUTINE(0x115490, "ClapperClearHits__8Clappers", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x80u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x78u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x7cu), BZ_W(0)); return; }
-}
-
-TMB_WAITS(0x115490);
 // ClapperCheck__8Clappers
 TMB_ROUTINE(0x1154a0, "ClapperCheck__8Clappers", calls, none)
 {

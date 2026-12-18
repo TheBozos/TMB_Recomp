@@ -499,37 +499,4 @@ L_11ffac:;
 TMB_RESUMES(0x11fa68, 0x11fabcu, 0x11fac0u, 0x11fb00u, 0x11fb20u, 0x11fb64u, 0x11fb88u, 0x11fbccu, 0x11fbf0u, 0x11fc34u, 0x11fc40u, 0x11fc58u, 0x11fc60u, 0x11fc74u, 0x11fc80u, 0x11fc8cu, 0x11fc98u, 0x11fca0u, 0x11fcb0u, 0x11fcc0u, 0x11fcc8u, 0x11fce0u, 0x11fce8u, 0x11fcfcu, 0x11fd04u, 0x11fd14u, 0x11fd1cu, 0x11fd3cu, 0x11fd44u, 0x11fd68u, 0x11fd70u, 0x11fd9cu, 0x11fda4u, 0x11fdb8u, 0x11fdc0u, 0x11fdd8u, 0x11fde0u, 0x11fe0cu, 0x11fe38u, 0x11fe3cu, 0x11fe48u, 0x11fe64u, 0x11fe6cu, 0x11fe84u, 0x11fe8cu, 0x11fea8u, 0x11feb0u, 0x11fed4u, 0x11fedcu, 0x11ff00u, 0x11ff08u, 0x11ff1cu, 0x11ff24u, 0x11ff38u, 0x11ff40u, 0x11ff60u, 0x11ff68u, 0x11ff94u, 0x11ffa8u, 0x11ffacu);
 
 TMB_WAITS(0x11fa68);
-// dbGetCSForModel__FP9_hierhead
-TMB_ROUTINE(0x11ffb8, "dbGetCSForModel__FP9_hierhead", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x11ffd0u: goto L_11ffd0;
-    case 0x11ffecu: goto L_11ffec;
-    case 0x11fff4u: goto L_11fff4;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(17) = BZ_D(4) + BZ_D(0); if (call.callGuest(8, 0x1d4e58u, 0x11ffd0u)) return; // csCreate__Fv
-L_11ffd0:;
-    BZ_D(16) = BZ_D(2) + BZ_D(0);
-    { const bool c = BZ_D(16) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_11fff4; } }
-    BZ_D(5) = BZ_D(17) + BZ_D(0);
-    st<uint8_t>(call, (BZ_W(16) + 0xcu), static_cast<uint8_t>(BZ_W(2)));
-    BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x1d4ed8u, 0x11ffecu)) return; // hierSetCsEpNode__FP3_csP9_hierhead
-L_11ffec:;
-    BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x1d4eb8u, 0x11fff4u)) return; // hierCsAddToCsList__FP3_cs
-L_11fff4:;
-    BZ_D(2) = BZ_D(16) + BZ_D(0);
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x11ffb8, 0x11ffd0u, 0x11ffecu, 0x11fff4u);
-
 }

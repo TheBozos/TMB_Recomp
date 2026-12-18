@@ -75,3 +75,205 @@ TMB_ROUTINE(0x13aaa8, "getWaypointIndex__7HighwayPQ27Highway8Waypoint", leaf, v0
 {
     call.ret(static_cast<uint32_t>(static_cast<int32_t>((call.arg(1) - call.arg(0))) >> 4));
 }
+// void Highway::Waypoint::removeOccupant(Vehicle *vehicle): unlinks the vehicle from the waypoint's occupant chain
+// (first +0xc, each vehicle's next +0x2014), clearing its next. a0 the link being looked at, v1 the vehicle there,
+// v0 its next.
+TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5
+    };
+    constexpr uint32_t kNext = 0x139750;
+    if (call.from == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xc));
+        call.leave(a0, call.reg(a0) + 0xc);
+        if (call.reg64(v0) == 0)
+            return;
+    }
+    else if (call.from != kNext)
+        return;
+    for (;;)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+        call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        if (call.reg64(v1) == call.reg64(a1))
+        {
+            call.write<uint32_t>(call.reg(a0), call.reg(v0));
+            call.write<uint32_t>(call.reg(v1) + 0x2014, 0);
+            return;
+        }
+        call.leave(a0, call.reg(v1) + 0x2014);
+        if (call.reg64(v0) == 0)
+            return;
+        if (call.checkpoint(32, kNext))
+            return;
+    }
+}
+TMB_RESUMES(0x139740, 0x139750u);
+
+// int Highway::Waypoint::getNumOccupants(): the length of the occupant chain (first +0xc, each vehicle's next
+// +0x2014). v1 walks the chain, v0 counts.
+TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4
+    };
+    constexpr uint32_t kNext = 0x139788;
+    if (call.from == 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xc));
+        call.leave(v0, 0);
+        if (call.reg(v1) == 0)
+            return;
+    }
+    else if (call.from != kNext)
+        return;
+    for (;;)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        call.leave(v0, call.reg(v0) + 1);
+        if (call.reg(v1) == 0)
+            return;
+        if (call.checkpoint(32, kNext))
+            return;
+    }
+}
+TMB_RESUMES(0x139778, 0x139788u);
+
+// void Highway::clearWaypoints(): for each of the highway's waypoints (count +0x2444, 0x10 bytes each from +0, the
+// occupant chain at +0xc), removeOccupant of the first occupant until the chain is empty. s0 the waypoint, s1 the
+// next one, s2 / v1 the waypoints left.
+TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    enum : uint32_t
+    {
+        kRemoveOccupant = 0x139740, kWaypoint = 0x1397d8, kRemove = 0x1397f0, kRemoved = 0x1397f8
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
+        call.move(s0, a0);
+        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2444));
+        if (call.reg(v1) == 0)
+            goto done;
+        goto waypoint;
+    case kWaypoint:
+        goto waypoint;
+    case kRemove:
+        goto remove;
+    case kRemoved:
+        goto removed;
+    default:
+        return;
+    }
+waypoint:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(s2, call.reg(v1) - 1);
+    call.leave(s1, call.reg(s0) + 0x10);
+    if (call.reg64(v0) == 0)
+        goto advance;
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
+remove:
+    call.move(a0, s0);
+    if (call.callGuest(8, kRemoveOccupant, kRemoved))
+        return;
+removed:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
+        if (call.checkpoint(32, kRemove))
+            return;
+        goto remove;
+    }
+advance:
+    call.move(v1, s2);
+    call.move(s0, s1);
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kWaypoint))
+            return;
+        goto waypoint;
+    }
+done:
+    call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1397b0, 0x1397d8u, 0x1397f0u, 0x1397f8u);
+
+// void Highway::clearRoadblock(int waypoint): when isRoadblockSet(waypoint): the roadblock count (+0x2448) drops by
+// one, and when the first roadblock (+0x244c) is this waypoint the second (+0x2450) takes its place. s0 this, s1 the
+// waypoint.
+TMB_ROUTINE(0x139838, "clearRoadblock__7Highwayi", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kIsRoadblockSet = 0x1398e0, kChecked = 0x139854
+    };
+    if (call.from == 0)
+    {
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.move(s1, a1);
+        call.move(s0, a0);
+        if (call.callGuest(8, kIsRoadblockSet, kChecked))
+            return;
+    }
+    else if (call.from != kChecked)
+        return;
+    if (call.reg64(v0) != 0)
+    {
+        const uint32_t self = call.reg(s0);
+        call.leave(v0, call.read<uint32_t>(self + 0x244c));
+        if (call.reg64(v0) == call.reg64(s1))
+            call.write<uint32_t>(self + 0x244c, call.read<uint32_t>(self + 0x2450));
+        call.leave(v0, call.read<uint32_t>(self + 0x2448) - 1);
+        call.write<uint32_t>(self + 0x2448, call.reg(v0));
+    }
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x139838, 0x139854u);
+
+// void Highway::setRoadblock(int waypoint): unless isRoadblockSet(waypoint), appends it to the roadblock list (words
+// from +0x244c, the count +0x2448). s0 this, s1 the waypoint.
+TMB_ROUTINE(0x139890, "setRoadblock__7Highwayi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kIsRoadblockSet = 0x1398e0, kChecked = 0x1398ac
+    };
+    if (call.from == 0)
+    {
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.move(s1, a1);
+        call.move(s0, a0);
+        if (call.callGuest(8, kIsRoadblockSet, kChecked))
+            return;
+    }
+    else if (call.from != kChecked)
+        return;
+    if (call.reg64(v0) == 0)
+    {
+        const uint32_t self = call.reg(s0);
+        call.leave(v0, self + (call.read<uint32_t>(self + 0x2448) << 2));
+        call.write<uint32_t>(call.reg(v0) + 0x244c, call.reg(s1));
+        call.leave(v1, call.read<uint32_t>(self + 0x2448) + 1);
+        call.write<uint32_t>(self + 0x2448, call.reg(v1));
+    }
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x139890, 0x1398acu);

@@ -88,3 +88,30 @@ done:
     call.close64(kFrame, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x2015c8, 0x2015f8u, 0x201600u);
+// void bspTestChild(_hierbsps *child, short side, _fvector *a, _fvector *b, _bspresult *result): with a child,
+// bspVecTest(child, a, b, result) (a tail jump); without one, the result's four halfwords: +0x28 = 0, +0x2c, +0x2a and
+// +0x2e = side.
+TMB_ROUTINE(0x2016d0, "bspTestChild__FP8_hierbspsP8_fvectorT2P10_bspresult", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
+    };
+    constexpr uint32_t kBspVecTest = 0x201310;
+    const uint32_t side = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(call.reg(a1))));
+    call.leave(a1, side);
+    call.move(v0, a3);
+    call.move(a3, t0);
+    if (call.reg64(a0) != 0)
+    {
+        call.move(a1, a2);
+        call.move(a2, v0);
+        call.jumpGuest(kBspVecTest);
+        return;
+    }
+    const uint32_t result = call.reg(a3);
+    call.write<uint16_t>(result + 0x2c, static_cast<uint16_t>(side));
+    call.write<uint16_t>(result + 0x28, 0);
+    call.write<uint16_t>(result + 0x2a, static_cast<uint16_t>(side));
+    call.write<uint16_t>(result + 0x2e, static_cast<uint16_t>(side));
+}

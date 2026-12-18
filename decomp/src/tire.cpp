@@ -304,3 +304,66 @@ TMB_ROUTINE(0x18b788, "tireFixDrivableSlope__7VehicleP8_fvector", calls, none)
     }
 }
 TMB_RESUMES(0x18b788, 0x18b7bcu, 0x18b7ccu, 0x18b7f0u);
+
+// void Vehicle::tireCheckFallTimeAndDeltaZ(int tire, int other): the tire records are 0xf0 bytes from +0x1a90. When
+// the other's float +0x60 is at most this one's, this one's becomes the other's minus mathfRandf(base - base * |+0x1a0|,
+// that * 1.5), base 0.2 (0x4f948c), or 0.1 (0x4f9490) for a vehicle of kind 0x140 (+0x20a8). Then this one's +0x68 is
+// raised to the other's when lower. s0 this tire's record, s1 the other's (mult1 makes the other's offset).
+TMB_ROUTINE(0x18b960, "tireCheckFallTimeAndDeltaZ__7Vehicleii", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kRandf = 0x1dc1d0, kRandom = 0x18b9d4, kTireSize = 0xf0, kKind140 = 0x140, kBase = 0x4f948c,
+        kBase140 = 0x4f9490, kOneAndHalf = 0x3fc00000
+    };
+    R5900Context *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    if (call.from == 0)
+    {
+        call.leave(v0, kTireSize);
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        const uint32_t self = call.reg(a0);
+        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), kTireSize));
+        call.leave64(a2, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a2), kTireSize));
+        call.leave(a1, call.reg(a1) + 0x1a90);
+        call.leave(a2, call.reg(a2) + 0x1a90);
+        call.leave(s1, self + call.reg(a2));
+        call.leave(s0, self + call.reg(a1));
+        f[1] = call.read<uint32_t>(call.reg(s0) + 0x60);
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x60);
+        bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+        call.leave(v0, kKind140);
+        if (!bozo::fcond(ctx))
+            goto deltaZ;
+        const uint32_t kind = call.read<uint32_t>(self + 0x20a8);
+        call.leave(v1, kind);
+        f[12] = call.read<uint32_t>(kBase);
+        f[0] = call.read<uint32_t>(self + 0x1a0);
+        if (kind == kKind140)
+            f[12] = call.read<uint32_t>(kBase140);
+        call.leave(at, kOneAndHalf);
+        f[13] = kOneAndHalf;
+        f[0] &= 0x7fffffffu;
+        f[0] = bozo::fmul(ctx, f[12], f[0]);
+        f[12] = bozo::fsub(ctx, f[12], f[0]);
+        f[13] = bozo::fmul(ctx, f[12], f[13]);
+        if (call.callGuest(8, kRandf, kRandom))
+            return;
+    }
+    else if (call.from != kRandom)
+        return;
+    f[1] = bozo::fsub(ctx, call.read<uint32_t>(call.reg(s1) + 0x60), f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x60, f[1]);
+deltaZ:
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x68);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x68);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (bozo::fcond(ctx))
+        call.write<uint32_t>(call.reg(s0) + 0x68, f[1]);
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x18b960, 0x18b9d4u);

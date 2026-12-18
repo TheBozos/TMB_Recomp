@@ -7,16 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// InitDriveInBefore__7DriveIn
-TMB_ROUTINE(0x125748, "InitDriveInBefore__7DriveIn", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x50u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x54u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x58u), BZ_W(0)); return; }
-}
-
-TMB_WAITS(0x125748);
 // InitDriveInAfter__7DriveIn
 TMB_ROUTINE(0x125758, "InitDriveInAfter__7DriveIn", calls, none)
 {

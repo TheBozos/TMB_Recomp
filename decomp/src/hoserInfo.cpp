@@ -88,3 +88,44 @@ TMB_ROUTINE(0x1d60a0, "hoserPrevBookmark__FP9HoserInfo", leaf, v0)
         call.leave(6, product); // a2
     }
 }
+// int hoserFindFreeBookmark(HoserInfo *info): the index of the first free bookmark (its first word -1; 50 of them,
+// 0x60 bytes each from +0x80), or -1. v1 the bookmark, a1 its index, a2 the result; when one is found a1 jumps to
+// 51 and v1 to +0x1340 to end the loop.
+TMB_ROUTINE(0x1d5d78, "hoserFindFreeBookmark__FP9HoserInfo", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
+    };
+    constexpr uint32_t kNext = 0x1d5d88;
+    if (call.from == 0)
+    {
+        call.leave(a2, 0xffffffffu);
+        call.leave(a1, 0);
+        call.leave(a3, 0xffffffffu);
+        call.leave(v1, call.reg(a0) + 0x80);
+    }
+    else if (call.from != kNext)
+        return;
+    for (;;)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+        if (call.reg64(v0) == call.reg64(a3))
+        {
+            call.move(a2, a1);
+            call.leave(v1, call.reg(a0) + 0x1340);
+            call.leave(a1, 0x33);
+        }
+        else
+            call.leave(a1, call.reg(a1) + 1);
+        const bool more = static_cast<int64_t>(call.reg64(a1)) < 50;
+        call.leave(v0, more);
+        call.leave(v1, call.reg(v1) + 0x60);
+        if (!more)
+            break;
+        if (call.checkpoint(32, kNext))
+            return;
+    }
+    call.move(v0, a2);
+}
+TMB_RESUMES(0x1d5d78, 0x1d5d88u);

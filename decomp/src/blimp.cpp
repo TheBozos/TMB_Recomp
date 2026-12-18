@@ -29,3 +29,12 @@ TMB_ROUTINE(0x10f198, "AddEpNode__5BlimpiP9_hierhead", leaf, v0)
         call.ret(0x27dau);
     }
 }
+// void Blimp::InitBlimpBefore(): clears +0x94, +0x30 and +0x90.
+TMB_ROUTINE(0x10e8d0, "InitBlimpBefore__5Blimp", leaf, none)
+{
+    const uint32_t self = call.arg(0);
+    call.write<uint32_t>(self + 0x94, 0);
+    call.write<uint32_t>(self + 0x30, 0);
+    call.write<uint32_t>(self + 0x90, 0);
+}
+TMB_WAITS(0x10e8d0);

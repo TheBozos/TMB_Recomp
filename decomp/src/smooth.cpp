@@ -207,3 +207,99 @@ TMB_ROUTINE(0x1ee258, "smoothEasyInAngle__Fffff", calls, f0)
     call.close64(kFrame, {{ra, 0x10}});
 }
 TMB_RESUMES(0x1ee258, 0x1ee2a0u, 0x1ee360u);
+namespace
+{
+    // smoothEasyInTC and smoothEasyInAngleTC, the same code but for the smoother they end with: the update rate's
+    // factor r = 60 / timerGetUpdateRate(); when r > 1 the step is raised for it (rate * r, 1 - powf(1 - t, r)) before
+    // the smoother (a, b, t, rate). f20 r, f21 t, f22 rate, f23 1, f24 a, f25 b; the labels from the routine's start.
+    void drak_smoothEasyInTC(const Call &call, uint32_t start, uint32_t smoother)
+    {
+        enum
+        {
+            at = 1, v0 = 2, ra = 31
+        };
+        enum : uint32_t
+        {
+            kTimerGetUpdateRate = 0x1f6a40, kPowf = 0x213dc8, kOne = 0x3f800000, kSixty = 0x42700000
+        };
+        const uint32_t rated = start + 0x34, powered = start + 0x74, smoothed = start + 0x8c;
+        R5900Context *ctx = call.ctx;
+        uint32_t *f = ctx->fu;
+        if (call.from == 0)
+        {
+            call.open64(0x40, {{ra, 0}});
+            const uint32_t sp = call.sp();
+            call.write<uint32_t>(sp + 0x38, f[25]);
+            call.write<uint32_t>(sp + 0x30, f[24]);
+            call.write<uint32_t>(sp + 0x20, f[22]);
+            call.write<uint32_t>(sp + 0x18, f[21]);
+            call.write<uint32_t>(sp + 0x28, f[23]);
+            call.write<uint32_t>(sp + 0x10, f[20]);
+            f[25] = f[13];
+            f[24] = f[12];
+            f[22] = f[15];
+            f[21] = f[14];
+            if (call.callGuest(8, kTimerGetUpdateRate, rated))
+                return;
+        }
+        if (call.from == 0 || call.from == rated)
+        {
+            call.leave(at, kSixty);
+            f[23] = kOne;
+            f[1] = bozo::ps2f::fromInt(call.reg(v0));
+            f[0] = kSixty;
+            f[20] = bozo::fdiv(ctx, f[0], f[1]);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[20]));
+            f[13] = f[20];
+            if (bozo::fcond(ctx))
+            {
+                f[12] = bozo::fsub(ctx, f[23], f[21]);
+                f[22] = bozo::fmul(ctx, f[22], f[20]);
+                if (call.callGuest(8, kPowf, powered))
+                    return;
+                f[21] = bozo::fsub(ctx, f[23], f[0]);
+            }
+        }
+        else if (call.from == powered)
+            f[21] = bozo::fsub(ctx, f[23], f[0]);
+        if (call.from != smoothed)
+        {
+            if (call.from != 0 && call.from != rated && call.from != powered)
+                return;
+            f[12] = f[24];
+            f[13] = f[25];
+            f[14] = f[21];
+            f[15] = f[22];
+            if (call.callGuest(8, smoother, smoothed))
+                return;
+        }
+        const uint32_t sp = call.sp();
+        f[25] = call.read<uint32_t>(sp + 0x38);
+        f[24] = call.read<uint32_t>(sp + 0x30);
+        f[23] = call.read<uint32_t>(sp + 0x28);
+        f[22] = call.read<uint32_t>(sp + 0x20);
+        f[21] = call.read<uint32_t>(sp + 0x18);
+        f[20] = call.read<uint32_t>(sp + 0x10);
+        call.close64(0x40, {{ra, 0}});
+    }
+}
+
+// void smoothEasyInTC(float a, float b, float t, float rate): smoothEasyIn(a, b, t, rate), t and rate corrected for
+// the update rate (drak_smoothEasyInTC).
+TMB_ROUTINE(0x1ee778, "smoothEasyInTC__Fffff", calls, none)
+{
+    constexpr uint32_t kSmoothEasyIn = 0x1ee1c8;
+    drak_smoothEasyInTC(call, 0x1ee778, kSmoothEasyIn);
+}
+TMB_RESUMES(0x1ee778, 0x1ee7acu, 0x1ee7ecu, 0x1ee804u);
+TMB_WAITS(0x1ee778);
+
+// void smoothEasyInAngleTC(float a, float b, float t, float rate): smoothEasyInAngle(a, b, t, rate), t and rate
+// corrected for the update rate (drak_smoothEasyInTC).
+TMB_ROUTINE(0x1ee828, "smoothEasyInAngleTC__Fffff", calls, none)
+{
+    constexpr uint32_t kSmoothEasyInAngle = 0x1ee258;
+    drak_smoothEasyInTC(call, 0x1ee828, kSmoothEasyInAngle);
+}
+TMB_RESUMES(0x1ee828, 0x1ee85cu, 0x1ee89cu, 0x1ee8b4u);
+TMB_WAITS(0x1ee828);

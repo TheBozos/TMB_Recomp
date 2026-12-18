@@ -7,16 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// InitBlimpBefore__5Blimp
-TMB_ROUTINE(0x10e8d0, "InitBlimpBefore__5Blimp", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x94u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x30u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x90u), BZ_W(0)); return; }
-}
-
-TMB_WAITS(0x10e8d0);
 // InitBlimpAfter__5Blimp
 TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
 {

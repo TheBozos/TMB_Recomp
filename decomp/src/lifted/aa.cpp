@@ -270,49 +270,6 @@ L_1bd280:;
 TMB_RESUMES(0x1bcec8, 0x1bcf50u, 0x1bcf7cu, 0x1bd280u);
 
 TMB_WAITS(0x1bcec8);
-// setAlpha__12MotionBlurAAfi
-TMB_ROUTINE(0x1bd2b0, "setAlpha__12MotionBlurAAfi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(1) = 0x43000000ull;
-    BZ_F(0) = BZ_W(1);
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x140u);
-    BZ_D(1) = 0x42c80000ull;
-    BZ_F(1) = BZ_W(1);
-    BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(2));
-    BZ_F(12) = bozo::fmul(ctx, BZ_F(12), BZ_F(0));
-    BZ_D(5) = 0x500000ull;
-    BZ_D(3) = 0x500000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffeea0u); // fb1Packet
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffe9a0u); // fb0Packet
-    BZ_D(6) = bozo::sx32(BZ_W(0) + 0x64u);
-    BZ_F(12) = bozo::fdiv(ctx, BZ_F(12), BZ_F(1));
-    BZ_D(5) = bozo::sx32(BZ_W(4) + BZ_W(5));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(3));
-    BZ_F(0) = bozo::ps2f::toInt(BZ_F(12));
-    BZ_D(2) = bozo::sx32(BZ_F(0));
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 16);
-    BZ_D(2) = bozo::sx32(static_cast<uint32_t>(BZ_SW(2) >> 16));
-    BZ_D(2) = BZ_D(2) << 48;
-    BZ_D(2) = static_cast<uint64_t>(BZ_SD(2) >> 16);
-    BZ_D(2) = BZ_D(2) | BZ_D(6);
-    st<uint64_t>(call, (BZ_W(4) + 0x50u), BZ_D(2));
-    { st<uint64_t>(call, (BZ_W(5) + 0x50u), BZ_D(2)); return; }
-}
-
-TMB_WAITS(0x1bd2b0);
-// setEnable__12MotionBlurAAbi
-TMB_ROUTINE(0x1bd318, "setEnable__12MotionBlurAAbi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x490000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(5) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa690u); // stat_enabled
-    BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(2));
-    { st<uint32_t>(call, BZ_W(5), BZ_W(4)); return; }
-}
-
-TMB_WAITS(0x1bd318);
 // setEnlarge__12MotionBlurAAfi
 TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
 {

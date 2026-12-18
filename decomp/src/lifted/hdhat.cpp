@@ -805,6 +805,29 @@ L_1cf788:;
 TMB_RESUMES(0x1cf460, 0x1cf4a0u, 0x1cf4a4u, 0x1cf4d0u, 0x1cf50cu, 0x1cf534u, 0x1cf540u, 0x1cf550u, 0x1cf574u, 0x1cf584u, 0x1cf5acu, 0x1cf5b4u, 0x1cf62cu, 0x1cf63cu, 0x1cf648u, 0x1cf658u, 0x1cf68cu, 0x1cf6b0u, 0x1cf6c0u, 0x1cf6c8u, 0x1cf6e0u, 0x1cf6fcu, 0x1cf71cu, 0x1cf724u, 0x1cf72cu, 0x1cf734u, 0x1cf740u, 0x1cf750u, 0x1cf758u, 0x1cf760u, 0x1cf77cu, 0x1cf780u, 0x1cf788u);
 
 TMB_WAITS(0x1cf460);
+// hdHatSphereTestAsm__FP8_fvectorfT0T0
+TMB_ROUTINE(0x1cf7c0, "hdHatSphereTestAsm__FP8_fvectorfT0T0", leaf, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x1cf7ecu: goto L_1cf7ec;
+    default: break;
+    }
+    BZ_F(0) = ld<uint32_t>(call, (BZ_W(28) + 0xffffb7acu));
+    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(0), BZ_F(12)));
+    { const bool c = bozo::fcond(ctx); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_1cf7ec; } }
+    ld128(call, BZ_W(4), &BZ_VF(12));
+    ld128(call, BZ_W(5), &BZ_VF(11));
+    ld128(call, BZ_W(6), &BZ_VF(13));
+    if (!bozo_native_instruction(rdram, ctx, rt, 0x1cf7e0u)) { ctx->pc = 0x1cf7e0u; bozo_vu0_callms(rdram, ctx, rt, 0xab0u); }
+    /* vnop */
+    BZ_D(2) = ctx->vi[3] & 0xFFFFu;
+L_1cf7ec:;
+    { return; }
+}
+
+TMB_PORT_ORIGINAL(0x1cf7c0);
 // hdSphereTest__FP8_fvectorfT0T0
 TMB_ROUTINE(0x1cf7f8, "hdSphereTest__FP8_fvectorfT0T0", calls, none)
 {

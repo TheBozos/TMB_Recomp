@@ -210,7 +210,7 @@ endif()
 # tmb::decomp::install (the headless and window programs). Its floats go through BozoEngine's PS2 arithmetic; the host's
 # float unit must not fuse or reorder anything there.
 add_library(tmb_decomp OBJECT ${TMB_DECOMP_SOURCES})
-target_include_directories(tmb_decomp PUBLIC "${CMAKE_SOURCE_DIR}/decomp/include")
+target_include_directories(tmb_decomp PUBLIC "${CMAKE_SOURCE_DIR}/decomp/include" "${CMAKE_SOURCE_DIR}/runtime")
 target_link_libraries(tmb_decomp PUBLIC bozo_port bozo_libs bozo_runtime_core)
 target_compile_options(tmb_decomp PRIVATE -Wall -ffp-contract=off -frounding-math)
 add_dependencies(tmb_decomp tmb_generated)

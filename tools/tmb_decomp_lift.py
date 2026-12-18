@@ -39,6 +39,7 @@ RETURN = re.compile(r'\{ const uint32_t target = BZ_W\(31\);(.*?)\s*ctx->pc = ta
 TAIL = re.compile(r'(\w+)_0x([0-9a-f]+)\(rdram, ctx, rt\); return;')
 TAIL_EXT = re.compile(r'bozo_call_indirect\(rdram, ctx, rt, 0x([0-9a-f]+)u\); return;')
 FALL = re.compile(r'^(\s*)(?:\w+_0x([0-9a-f]+)\(rdram, ctx, rt\)|bozo_call_indirect\(rdram, ctx, rt, 0x([0-9a-f]+)u\));\s*$')
+PORT_OVERRIDES = set()  # the port's overrides (main fills it): a direct jump there runs the original
 REJECT = [
     (re.compile(r'bozo_unimplemented\('), 'an instruction the recompiler does not take'),
 ]
@@ -156,7 +157,9 @@ def lift(symbol, start, body):
                 continue
             code = f'{m.group(1)}call.tailGuest({m.group(2)}); return; // falls through'
         if TAIL.search(code) or TAIL_EXT.search(code):
-            code = TAIL.sub(lambda m: f'call.jumpGuest(0x{m.group(2)}u); return; /* {m.group(1)} */', code)
+            # The generated code's direct call: past the port's override there, if any (the original runs).
+            code = TAIL.sub(lambda m: f'call.{"jumpOriginal" if int(m.group(2), 16) in PORT_OVERRIDES else "jumpGuest"}'
+                                      f'(0x{m.group(2)}u); return; /* {m.group(1)} */', code)
             code = TAIL_EXT.sub(lambda m: f'call.jumpGuest(0x{m.group(1)}u); return;', code)
             kind = 'calls'
         m = FALL.match(code)
@@ -164,7 +167,8 @@ def lift(symbol, start, body):
             last = out[-1].strip() if out else ''
             if last.endswith('return; }') and last.startswith('{') or last.endswith('return;') and not last.startswith('if'):
                 continue  # after a return or a jump: never reached
-            code = f'{m.group(1)}call.jumpGuest(0x{m.group(2) or m.group(3)}u); return; // falls through'
+            jump = 'jumpOriginal' if m.group(2) and int(m.group(2), 16) in PORT_OVERRIDES else 'jumpGuest'
+            code = f'{m.group(1)}call.{jump}(0x{m.group(2) or m.group(3)}u); return; // falls through'
             kind = 'calls'
         if 'bozo::checkpoint(' in code:
             kind = 'calls'
@@ -177,7 +181,8 @@ def lift(symbol, start, body):
             return None, 'unlifted call: ' + leftover.strip()[:80]
         # The pc an engine service is told (a syscall's, a break's: where the instruction is) stays as generated.
         if 'ctx->pc' in re.sub(r'ctx->pc = 0x[0-9a-f]+u; bozo_(?:break|syscall|trap|set_interrupts|vu0_callms)\('
-                                    r'|\(ctx->pc = 0x[0-9a-f]+u, bozo_cop0_\w+\(', '', code):
+                                    r'|\(ctx->pc = 0x[0-9a-f]+u, bozo_cop0_\w+\('
+                                    r'|ctx->pc = 0x[0-9a-f]+u; (?=(?:ld|st)(?:<\w+>|128)\(call)', '', code):
             return None, 'writes pc: ' + code.strip()[:80]
         if code.strip():
             out.append(code.rstrip())
@@ -246,7 +251,9 @@ def main():
         listed = Path(t) / 'overrides.txt'
         subprocess.run([sys.executable, str(Path(__file__).with_name('tmb_overrides_list.py')),
                         str(Path(__file__).resolve().parent.parent / 'runtime'), str(listed)], check=True, capture_output=True)
-        externals |= {int(x, 16) for x in re.findall(r'^override 0x([0-9a-f]+)', listed.read_text(), re.M)}
+        overrides = {int(x, 16) for x in re.findall(r'^override 0x([0-9a-f]+)', listed.read_text(), re.M)}
+        PORT_OVERRIDES.update(overrides)
+        externals |= overrides
     lifted_dir = a.decomp / 'src' / 'lifted'
     by_hand = set()
     for f in (a.decomp / 'src').rglob('*.cpp'):
@@ -283,12 +290,20 @@ def main():
     groups, skipped, counts = defaultdict(list), [], defaultdict(int)
     if True:
         for symbol, start, end, body in functions:
-            if symbol == '(no' or start in externals or start in by_hand or (only is not None and start not in only):
+            # The port's overrides are lifted too (TMB_PORT_ORIGINAL: not bound while the port answers it): it runs the original through
+            # tmb::original (runtime/tmb_original.h), which takes the lifted one while TMB_DECOMP=on, so that the
+            # game's data it reaches stays in its native blocks.
+            replaced = start in overrides and start not in stubs
+            if symbol == '(no' or (start in externals and not replaced) or start in by_hand or (only is not None and start not in only):
                 continue
             if start in exclude:
                 skipped.append((start, symbol, 'excluded (tools/tmb_decomp_exclude.txt)'))
                 continue
             text, kind = lift(symbol, start, body)
+            if text is not None and replaced:
+                # Never bound: no labels to resume at (a stop inside leaves to the generated code's own resume).
+                text = re.sub(r'\nTMB_RESUMES\(0x[0-9a-f]+,[^\n]*\);', '', text) + f'\nTMB_PORT_ORIGINAL(0x{start:x});'
+                counts['replaced'] += 1
             # A recursive routine's inner calls and a jump through a register stay in place only as generated code: the check's out-call takes
             # them as stops, which its decompiled side cannot make. Never checked either (on runs it).
             if text is not None and (start in waits or 'innerCall' in text or 'bozo_jump' in text):

@@ -1,5 +1,7 @@
 // TMB decompilation: binding the decompiled routines, and the differential check (decomp/README.md).
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/blocks.h"
+#include "tmb_original.h"
 
 #include "bozo/ee/dispatcher.h"
 #include "bozo/libs/libraries.h"
@@ -22,6 +24,7 @@
 #include <chrono>
 #include <string>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 
 // The main image's external table (the recompiler's tmb_table.cpp: what FreeHost::setUp binds by name).
@@ -53,6 +56,9 @@ namespace tmb::decomp
             bool trace = false; // TMB_DECOMP_SKIP: the original runs, as with TMB_DECOMP=off (to find a routine by halves)
         };
         std::vector<Bound> g_bound; // sorted by address
+        // The routines the port replaces (TMB_REPLACED) that have a generated function: the port's own calls of the
+        // original run them (tmb::original) with TMB_DECOMP=on.
+        std::vector<std::pair<Routine *, RecompiledFunction>> g_replaced;
         struct Label
         {
             uint32_t pc;
@@ -386,6 +392,18 @@ namespace tmb::decomp
         }
         void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
+            // The native blocks (blocks.h), on mode only: moved out at the first decompiled call (the ELF is loaded),
+            // brought home at a routine's entry once a vblank has passed since something took them out.
+            if (g_mode == Mode::on)
+            {
+                static bool started = false;
+                if (BOZO_UNLIKELY(!started))
+                {
+                    started = true;
+                    blocks::start(ram, rt);
+                }
+                blocks::reclaim();
+            }
             if (from)
                 ++b->resumed;
             else
@@ -436,8 +454,62 @@ namespace tmb::decomp
             --g_depth;
         }
 
+        struct Lifted
+        {
+            Routine *routine;
+            Bound *bound; // null: a TMB_REPLACED one
+        };
+        std::unordered_map<RecompiledFunction, Lifted> g_lifted;
+        std::map<uint32_t, uint64_t> *g_originalCounts = nullptr;
+
+        // tmb::original's hook (runtime/tmb_original.h): the lifted routine of a generated function, as the generated
+        // function would run when called (from its entry, the pc set to ra at its return).
+        bool runLifted(RecompiledFunction generated, uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            const auto it = g_lifted.find(generated);
+            if (it == g_lifted.end())
+                return false;
+            // TMB_DECOMP_ORIGINALS_ONLY=a,b,...: those addresses only (a bisection's switch); _REPORT: the calls, by
+            // routine, at exit.
+            static const std::set<uint32_t> only = [] {
+                std::set<uint32_t> out;
+                if (const char *e = std::getenv("TMB_DECOMP_ORIGINALS_ONLY"))
+                    for (const char *p = e; *p;)
+                    {
+                        char *end = nullptr;
+                        out.insert(static_cast<uint32_t>(std::strtoul(p, &end, 16)));
+                        p = *end ? end + 1 : end;
+                    }
+                return out;
+            }();
+            if (!only.empty() && !only.count(it->second.routine->address))
+                return false;
+            static const bool report = std::getenv("TMB_DECOMP_ORIGINALS_REPORT") != nullptr;
+            if (report)
+            {
+                static std::map<uint32_t, uint64_t> *counts = new std::map<uint32_t, uint64_t>;
+                ++(*counts)[it->second.routine->address];
+                g_originalCounts = counts;
+            }
+            if (it->second.bound)
+            {
+                run(it->second.bound, 0, ram, ctx, rt);
+                return true;
+            }
+            blocks::reclaim();
+            const Call call{ram, ctx, rt, 0};
+            it->second.routine->body(call);
+            if (!ctx->leaving && !call.jumped)
+                finish(call);
+            return true;
+        }
+
         void summary()
         {
+            blocks::report();
+            if (g_originalCounts)
+                for (const auto &[address, count] : *g_originalCounts)
+                    std::printf("[tmb:decomp] original 0x%06x: %llu calls\n", address, static_cast<unsigned long long>(count));
             if (g_mode == Mode::on)
             {
                 size_t called = 0;
@@ -488,7 +560,10 @@ namespace tmb::decomp
             // As the generated code calls an address it does not know statically: overrides (ours included), library
             // stubs and recompiled routines alike. On the thread's context: a stop in it leaves (kernel.md 3b), and so
             // does a recursive call's return there; the thread then runs on from there in recompiled code.
+            const uint64_t before = blocks::native();
             bozo_call_indirect(ram, ctx, rt, callee);
+            if (before)
+                blocks::returned(callee, before);
             if (ctx->leaving)
                 return true;
             if (ctx->pc != site)
@@ -531,18 +606,38 @@ namespace tmb::decomp
         return false;
     }
 
-    bool Call::jumpGuest(uint32_t callee) const
+    bool Call::jumpGuest(uint32_t callee) const { return jumpTo(callee, nullptr); }
+
+    bool Call::jumpOriginal(uint32_t callee) const
+    {
+        RecompiledFunction generated = rt->functions.generated(callee);
+        if (!generated)
+            return jumpTo(callee, nullptr);
+        return jumpTo(callee, generated);
+    }
+
+    bool Call::jumpTo(uint32_t callee, RecompiledFunction generated) const
     {
         jumped = true;
+        // The callee as the dispatcher finds it, or the game's original (tmb::original: its lifted routine while on).
+        auto go = [&](R5900Context *c) {
+            if (generated)
+                tmb::original(generated, ram, c, rt);
+            else
+                bozo_call_indirect(ram, c, rt, callee);
+        };
         if (!g_noStops)
         {
-            bozo_call_indirect(ram, ctx, rt, callee);
+            const uint64_t before = blocks::native();
+            go(ctx);
+            if (before)
+                blocks::returned(callee, before);
             return ctx->leaving != 0;
         }
         // The check's decompiled side: to its return on a copy, as callGuest.
         R5900Context *copy = new R5900Context(*ctx);
         copy->cycleLimit = ~0ull;
-        bozo_call_indirect(ram, copy, rt, callee);
+        go(copy);
         if (copy->leaving)
             fault("a jump to", callee, copy->pc);
         const uint64_t limit = ctx->cycleLimit;
@@ -624,7 +719,15 @@ namespace tmb::decomp
             const bool overridden = registry.find(r->address) || engineAnswers(r->address, r->symbol);
             if ((!original || overridden) && r->kind == Kind::probe)
                 continue; // a probe only counts: one the port or nothing answers is left out
-            if (!original || overridden != r->replaced)
+            if (original && r->portOriginal)
+            {
+                if (overridden)
+                {
+                    g_replaced.emplace_back(r, original);
+                    continue; // the port answers it: its calls of the original run this (tmb::original)
+                }
+            }
+            else if (!original || overridden != r->replaced)
             {
                 // No recompiled function there, the port already overrides it (no TMB_REPLACED), or a TMB_REPLACED one it
                 // does not: a mistake in the routine's address. All of them listed, then the stop.
@@ -636,7 +739,10 @@ namespace tmb::decomp
                 continue;
             }
             if (r->replaced)
+            {
+                g_replaced.emplace_back(r, original);
                 continue; // the port's or the engine's (TMB_REPLACED): written out, never bound
+            }
             g_bound.push_back(Bound{r, original});
             if (r->resumeCount)
             {
@@ -734,6 +840,18 @@ namespace tmb::decomp
                                      "0x%06x (regenerate)\n", late.size(), late.front());
                 std::abort();
             }
+        }
+        // TMB_DECOMP=on: the port's calls of a game function's original (tmb::original) run its lifted routine.
+        if (g_mode == Mode::on)
+        {
+            for (size_t i = 0; i < g_bound.size(); ++i)
+                if (!g_bound[i].skip)
+                    g_lifted.emplace(g_bound[i].original, Lifted{g_bound[i].routine, &g_bound[i]});
+            for (const auto &[r, original] : g_replaced)
+                g_lifted.emplace(original, Lifted{r, nullptr});
+            // TMB_DECOMP_ORIGINALS=0: the port's calls run the generated originals (a bisection's switch).
+            if (const char *e = std::getenv("TMB_DECOMP_ORIGINALS"); !e || e[0] != '0')
+                tmb::g_runLifted = &runLifted;
         }
         std::atexit(summary);
     }

@@ -419,7 +419,7 @@ L_1da194:;
     BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); call.jumpGuest(0x1fd2a0u); return; /* viewSetAmbientVol__Fiffff */
-    call.jumpGuest(0x1da1e8u); return; // falls through
+    call.jumpOriginal(0x1da1e8u); return; // falls through
 }
 TMB_RESUMES(0x1da170, 0x1da194u);
 

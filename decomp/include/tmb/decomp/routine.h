@@ -59,6 +59,10 @@ namespace tmb::decomp
         // BozoEngine answers it by name (its kernel calls, its libm and libc): never bound, the original's code written
         // out all the same.
         bool replaced = false;
+        // A function the port overrides, lifted (TMB_PORT_ORIGINAL, tools/tmb_decomp_lift.py): the original the port's
+        // own calls run (tmb::original) while the port answers it, else bound as any routine (an override the port
+        // registers only in some builds or settings).
+        bool portOriginal = false;
     };
 
     // Every TMB_ROUTINE adds itself here before main().
@@ -69,6 +73,10 @@ namespace tmb::decomp
     struct MarkWaits
     {
         explicit MarkWaits(Routine &routine) { routine.waits = true; }
+    };
+    struct MarkPortOriginal
+    {
+        explicit MarkPortOriginal(Routine &routine) { routine.portOriginal = true; }
     };
     struct MarkReplaced
     {
@@ -129,6 +137,10 @@ namespace tmb::decomp
 // A routine the port replaces with its own override (one that never runs the original), or one BozoEngine answers
 // itself by its name: the original's code all the same, never bound. The install stops on a routine the port or the
 // engine answers that has no such mark, and on a mark neither answers (each a mistake in the address).
+#define TMB_PORT_ORIGINAL(address)                                                                                     \
+    static ::tmb::decomp::MarkPortOriginal TMB_DECOMP_CAT(tmb_port_original_, address){                                \
+        TMB_DECOMP_CAT(tmb_routine_entry_, address)}
+
 #define TMB_REPLACED(address)                                                                                          \
     static ::tmb::decomp::MarkReplaced TMB_DECOMP_CAT(tmb_replaced_, address){                                        \
         TMB_DECOMP_CAT(tmb_routine_entry_, address)}

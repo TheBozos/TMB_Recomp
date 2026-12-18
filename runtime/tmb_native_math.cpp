@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // USA matrix helper ABI: a0 output, a1 first matrix, a2 second matrix. Inputs are ordinary game records.
 #include "tmb_port.h"
+#include "tmb_original.h"
+#include "tmb_native_blocks.h"
 #include "tmb_native_math.h"
 #include "bozo/libs/libraries.h"
 
@@ -48,11 +50,7 @@ namespace tmb::math
 
         uint8_t *span(Runtime *rt, uint32_t address, uint32_t bytes)
         {
-            address &= ~15u; // the original quadword loads/stores ignore the address's low four bits
-            const int64_t offset = bozo::GuestMemory::flatOffset(address, bytes);
-            if (offset < 0 || uint64_t(offset) + bytes > bozo::kFlatVu0Offset)
-                throw bozo::libs::BadAccess{address, bytes};
-            return rt->memory.flat() + offset;
+            return tmb::blocks::quadSpan(rt, address, bytes); // a native block's home, else guest memory
         }
 
         template <Product Kind, RecompiledFunction Original>
@@ -60,7 +58,7 @@ namespace tmb::math
         {
             if (!bozo::port::nativeGraphics(rt)) // the historical checker retains the original context semantics
             {
-                Original(ram, ctx, rt);
+                tmb::original(Original, ram, ctx, rt);
                 return;
             }
             constexpr unsigned index = static_cast<unsigned>(Kind);
@@ -82,7 +80,7 @@ namespace tmb::math
                 Matrix saved, expected;
                 std::memcpy(&saved, out, sizeof(saved));
                 R5900Context original = *ctx;
-                Original(ram, &original, rt); // these leaf helpers do no runtime/device/timing calls
+                tmb::original(Original, ram, &original, rt); // these leaf helpers do no runtime/device/timing calls
                 std::memcpy(&expected, out, sizeof(expected));
                 std::memcpy(out, &saved, sizeof(saved));
                 if (std::memcmp(&result, &expected, sizeof(result)) != 0)
@@ -106,7 +104,7 @@ namespace tmb::math
             if (!bozo::port::nativeGraphics(rt) ||
                 std::find(directionReturns.begin(), directionReturns.end(), caller) == directionReturns.end())
             {
-                mathfMulTransVec__FPA3_A3_fP8_fvectorT1_0x1da298(ram, ctx, rt);
+                tmb::original(mathfMulTransVec__FPA3_A3_fP8_fvectorT1_0x1da298, ram, ctx, rt);
                 return;
             }
             Matrix basis{};
@@ -122,7 +120,7 @@ namespace tmb::math
                 Vector saved, expected;
                 std::memcpy(saved.bits.data(), out, 16);
                 R5900Context original = *ctx;
-                mathfMulTransVec__FPA3_A3_fP8_fvectorT1_0x1da298(ram, &original, rt);
+                tmb::original(mathfMulTransVec__FPA3_A3_fP8_fvectorT1_0x1da298, ram, &original, rt);
                 std::memcpy(expected.bits.data(), out, 16);
                 std::memcpy(out, saved.bits.data(), 16);
                 if (std::memcmp(result.bits.data(), expected.bits.data(), 12))

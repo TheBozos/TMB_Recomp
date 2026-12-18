@@ -192,6 +192,25 @@ TMB_ROUTINE(0x1eead8, "sysGetSp", leaf, none)
     { BZ_D(2) = BZ_D(29) + BZ_D(0); return; }
 }
 
+// sysSetSp
+TMB_ROUTINE(0x1eeae0, "sysSetSp", leaf, none)
+{
+    TMB_LIFTED;
+    BZ_D(2) = BZ_D(29) + BZ_D(0);
+    BZ_D(29) = BZ_D(4) + BZ_D(0);
+    { return; }
+}
+
+TMB_PORT_ORIGINAL(0x1eeae0);
+// sysRestoreSp
+TMB_ROUTINE(0x1eeaf0, "sysRestoreSp", leaf, none)
+{
+    TMB_LIFTED;
+    BZ_D(29) = BZ_D(4) + BZ_D(0);
+    { return; }
+}
+
+TMB_PORT_ORIGINAL(0x1eeaf0);
 // sysZeroQBuf
 TMB_ROUTINE(0x1eeafc, "sysZeroQBuf", calls, none)
 {

@@ -256,6 +256,28 @@ TMB_ROUTINE(0x201650, "bspVecTest__FP8_hierbspP12_linesegmentP10_bspresult", cal
     call.jumpGuest(0x20165cu); return; // falls through
 }
 
+// bspPlaneTest2Vec__FP6_planeP8_fvectorT1T1
+TMB_ROUTINE(0x201660, "bspPlaneTest2Vec__FP6_planeP8_fvectorT1T1", leaf, none)
+{
+    TMB_LIFTED;
+    ld128(call, BZ_W(4), &BZ_VF(1));
+    ld128(call, BZ_W(5), &BZ_VF(2));
+    ld128(call, BZ_W(6), &BZ_VF(3));
+    bozo::vu0::add(ctx, BZ_VF(6), BZ_VF(0), bozo::vu0::bc(BZ_VF(0), 3), 14);
+    bozo::vu0::mul(ctx, BZ_VF(10), BZ_VF(1), BZ_VF(2), 14);
+    bozo::vu0::mul(ctx, BZ_VF(11), BZ_VF(1), BZ_VF(3), 14);
+    bozo::vu0::mul(ctx, ctx->vu0_acc, BZ_VF(1), bozo::vu0::bc(BZ_VF(2), 0), 8);
+    bozo::vu0::mul(ctx, ctx->vu0_acc, BZ_VF(1), bozo::vu0::bc(BZ_VF(3), 1), 4);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(10), 1), 8);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(11), 0), 4);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(10), 2), 8);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(11), 2), 4);
+    bozo::vu0::msub(ctx, BZ_VF(12), ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(1), 3), 8);
+    bozo::vu0::msub(ctx, BZ_VF(12), ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(1), 3), 4);
+    { st128(call, BZ_W(7), &BZ_VF(12)); return; }
+}
+
+TMB_PORT_ORIGINAL(0x201660);
 // bspInterp__FP8_fvector
 TMB_ROUTINE(0x2016a0, "bspInterp__FP8_fvector", leaf, none)
 {

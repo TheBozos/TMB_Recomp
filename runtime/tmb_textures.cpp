@@ -17,6 +17,7 @@
 // (runtime/native/native_texture_pack.h, tools/native_pack/texture.py); what is TMB's here is the key scheme above.
 
 #include "bozo/state.h"
+#include "tmb_original.h"
 #include "tmb_port.h"
 #include "bozo/render/texture.h"
 #include "bozo/render/texture_pack.h"
@@ -185,12 +186,12 @@ namespace tmb::textures
         void fileReadfOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             noteFile(rdram, ctx);
-            fileReadf__FPcPv_0x1c21d0(rdram, ctx, runtime);
+            tmb::original(fileReadf__FPcPv_0x1c21d0, rdram, ctx, runtime);
         }
         void zipInflateAllOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             noteFile(rdram, ctx);
-            zipInflateAll__FPcPv_0x200a20(rdram, ctx, runtime);
+            tmb::original(zipInflateAll__FPcPv_0x200a20, rdram, ctx, runtime);
         }
 
         void listFile(R5900Context *ctx, bool tex, bool only)
@@ -214,22 +215,22 @@ namespace tmb::textures
         void fileOnlyTexFileOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             listFile(ctx, true, true);
-            fileOnlyTexFile__FPci_0x1c2b60(rdram, ctx, runtime);
+            tmb::original(fileOnlyTexFile__FPci_0x1c2b60, rdram, ctx, runtime);
         }
         void fileAddTexFileOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             listFile(ctx, true, false);
-            fileAddTexFile__FPci_0x1c2940(rdram, ctx, runtime);
+            tmb::original(fileAddTexFile__FPci_0x1c2940, rdram, ctx, runtime);
         }
         void fileOnlyResFileOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             listFile(ctx, false, true);
-            fileOnlyResFile__FPci_0x1c2ba8(rdram, ctx, runtime);
+            tmb::original(fileOnlyResFile__FPci_0x1c2ba8, rdram, ctx, runtime);
         }
         void fileAddResFileOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             listFile(ctx, false, false);
-            fileAddResFile__FPci_0x1c29d8(rdram, ctx, runtime);
+            tmb::original(fileAddResFile__FPci_0x1c29d8, rdram, ctx, runtime);
         }
 
         void texmInitOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -243,7 +244,7 @@ namespace tmb::textures
                 s.byId.clear();
                 s.decoded.clear();
             }
-            texmInit__F10_vramAddrs_0x1f8868(rdram, ctx, runtime);
+            tmb::original(texmInit__F10_vramAddrs_0x1f8868, rdram, ctx, runtime);
             Store &s = store();
             std::lock_guard<std::mutex> lock(s.mutex);
             std::string files;
@@ -270,7 +271,7 @@ namespace tmb::textures
                 else
                     mismatch("texture", n, r, psm, width, height);
             }
-            texmSetupTexture__FiiiiiP6QwDataii_0x1f8f60(rdram, ctx, runtime);
+            tmb::original(texmSetupTexture__FiiiiiP6QwDataii_0x1f8f60, rdram, ctx, runtime);
         }
 
         void texmResInitOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -285,7 +286,7 @@ namespace tmb::textures
                 s.hAt.clear();
                 s.decoded.clear();
             }
-            texmResInit__F10_vramAddrsP6QwData_0x1f88f8(rdram, ctx, runtime);
+            tmb::original(texmResInit__F10_vramAddrsP6QwData_0x1f88f8, rdram, ctx, runtime);
             Store &s = store();
             std::lock_guard<std::mutex> lock(s.mutex);
             std::string files;
@@ -308,7 +309,7 @@ namespace tmb::textures
                 s.hAt.clear();
                 s.decoded.clear();
             }
-            texmLoadResTexture__FP6QwData_0x1f89b8(rdram, ctx, runtime);
+            tmb::original(texmLoadResTexture__FP6QwData_0x1f89b8, rdram, ctx, runtime);
             Store &s = store();
             std::lock_guard<std::mutex> lock(s.mutex);
             std::fprintf(stderr, "[tmb:tex] texmLoadResTexture: %u palettes and resident textures loaded\n", s.resOrdinal);
@@ -349,7 +350,7 @@ namespace tmb::textures
                 loadPack(s);
                 s.fontTbp = static_cast<uint32_t>((static_cast<int32_t>(getRegU32(ctx, 4)) - 0x840) / 64);
             }
-            fontInit__F10_vramAddrs_0x1c3e48(rdram, ctx, runtime);
+            tmb::original(fontInit__F10_vramAddrs_0x1c3e48, rdram, ctx, runtime);
         }
 
         // A record's entry as RGBA with the GS's alpha (0x80 is 1.0), as bozo::render::TextureCache gives it.

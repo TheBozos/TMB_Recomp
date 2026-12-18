@@ -25,6 +25,7 @@
 //   movies, three arrays of 14 at + 0x2220, + 0x2258, + 0x2290 (uiMovies; 2 for a movie the character does not have).
 
 #include "bozo/state.h"
+#include "tmb_original.h"
 #include "tmb_port.h"
 #include "bozo/app/determinism.h"
 #include "bozo/net/rules.h"
@@ -156,10 +157,10 @@ namespace tmb::cheats
             if (g_noAi.load(std::memory_order_relaxed) && !bozo::net::live())
             {
                 ctx->pc = kAiUpdateFrozenInput;
-                aiUpdateFrozenInput__7Vehicle_0x1017e8(rdram, ctx, runtime);
+                tmb::original(aiUpdateFrozenInput__7Vehicle_0x1017e8, rdram, ctx, runtime);
                 return;
             }
-            aiUpdateInputs__7Vehicle_0x1014a0(rdram, ctx, runtime);
+            tmb::original(aiUpdateInputs__7Vehicle_0x1014a0, rdram, ctx, runtime);
         }
 
         // Infinite ammo: TheGame::DecrementWeaponCount(game, vehicle, weapon) returns at once for a player who has it,
@@ -179,7 +180,7 @@ namespace tmb::cheats
                 ctx->pc = getRegU32(ctx, 31); // jr $ra
                 return;
             }
-            DecrementWeaponCount__7TheGameP7Vehiclei_0x1515a8(rdram, ctx, runtime);
+            tmb::original(DecrementWeaponCount__7TheGameP7Vehiclei_0x1515a8, rdram, ctx, runtime);
         }
 
         // Unlock everything: every lock word still 1 opened; off, the ones it opened closed again (the game's own unlocks

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // The traversal's texture consumer reads game records directly; no packet image or address-keyed copy is kept.
 #include "tmb_texture_inputs.h"
+#include "tmb_original.h"
 #include "bozo/libs/libraries.h"
 #include <algorithm>
 #include <cstdio>
@@ -44,7 +45,7 @@ namespace tmb::textureInputs
             const uint32_t caller = getRegU32(ctx, 31);
             if (!bozo::port::nativeGraphics(rt) || (caller != 0x1f947c && caller != 0x1f977c))
             {
-                pktAddVu1Tex__FP9Vu1DmaPktPUi_0x1ea5c8(ram, ctx, rt);
+                tmb::original(pktAddVu1Tex__FP9Vu1DmaPktPUi_0x1ea5c8, ram, ctx, rt);
                 return;
             }
             const uint32_t control = getRegU32(ctx, 4), cursor = read<uint32_t>(rt, control + 8);
@@ -58,7 +59,7 @@ namespace tmb::textureInputs
             };
             if (overlaps(cursor & ~15u, 16) || overlaps(cursor + 4, 4) || overlaps(cursor + 8, 4))
             {
-                pktAddVu1Tex__FP9Vu1DmaPktPUi_0x1ea5c8(ram, ctx, rt);
+                tmb::original(pktAddVu1Tex__FP9Vu1DmaPktPUi_0x1ea5c8, ram, ctx, rt);
                 return;
             }
             // Texture data is already available to the native renderer. Preserve only the game's legacy

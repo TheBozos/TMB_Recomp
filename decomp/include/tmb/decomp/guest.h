@@ -5,6 +5,8 @@
 // game's, placed over those bytes. The PS2 is little-endian like the PC, so a view reads and writes the bytes in place.
 #pragma once
 
+#include "tmb/decomp/blocks.h"
+
 #include "bozo/context.h"
 #include "bozo/ops_mem.h"
 
@@ -17,6 +19,7 @@ namespace tmb::decomp
 {
     // The guest's flat memory: RAM at 0, its uncached and kernel mirrors folded onto it, the scratchpad after it.
     // Anything else (hardware registers) is never reached through a view: a routine touching it stays recompiled.
+    // A native block's pages reach its native home while it is there (blocks.h).
     inline uint8_t *at(uint8_t *ram, uint32_t address, uint32_t size)
     {
         uint32_t a = address;
@@ -24,6 +27,8 @@ namespace tmb::decomp
             a &= 0x0FFFFFFFu;
         else if (a >= 0x80000000u && a < 0xC0000000u) // kseg0 / kseg1
             a &= 0x1FFFFFFFu;
+        if (uint8_t *p = nativeAt(a, size))
+            return p;
         if (a + size <= bozo::kRamSize && a + size >= a)
             return ram + a;
         if (a - bozo::kScratchpadAt <= bozo::kScratchpadSize - size)
@@ -172,6 +177,10 @@ namespace tmb::decomp
         // callee returns to this routine's caller, and ctx->pc is where it went. True: the thread left in it. Either
         // way the routine returns at once.
         bool jumpGuest(uint32_t callee) const;
+        // A `j` the generated code makes a direct call of the callee's generated function (past an override of the
+        // port's there): the game's original runs (tmb::original), not the port's override.
+        bool jumpOriginal(uint32_t callee) const;
+        bool jumpTo(uint32_t callee, RecompiledFunction generated) const;
         // A `j` to code the engine answers (bozo_tail_call: its library calls are told they were reached by a jump).
         bool tailGuest(uint32_t callee) const;
         // A return to `pc` that is not ra's value now (the generated code's entryRa: a jump through a register back to

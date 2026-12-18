@@ -49,6 +49,7 @@
 // compared with what runtime/tmb_native.cpp's translations draw from the same systems' packets.
 
 #include "bozo/state.h"
+#include "tmb_original.h"
 #include "bozo/libs/crt_math.h"
 #include "tmb_port.h"
 #include "bozo/render/renderer.h"
@@ -120,29 +121,29 @@ namespace tmb::particles
         void gameParticleDraw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             if (ctx->pc != kParticleDraw)
-                resume_0x1e9540(rdram, ctx, runtime);
+                tmb::original(resume_0x1e9540, rdram, ctx, runtime);
             else
-                particleDraw__Fi_0x1e9540(rdram, ctx, runtime);
+                tmb::original(particleDraw__Fi_0x1e9540, rdram, ctx, runtime);
         }
         void gameTexSpriteBuild(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            texSpritePacketBuild__FP13_ParticleType_0x1e12d8(rdram, ctx, runtime);
+            tmb::original(texSpritePacketBuild__FP13_ParticleType_0x1e12d8, rdram, ctx, runtime);
         }
         void gamePostInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            particlePostInitFx__FP8_fvectorP13_ParticleTypef_0x1e64a0(rdram, ctx, runtime);
+            tmb::original(particlePostInitFx__FP8_fvectorP13_ParticleTypef_0x1e64a0, rdram, ctx, runtime);
         }
-        void gameStripeBuild(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { stripePacketBuild__FP13_ParticleType_0x1e2180(rdram, ctx, runtime); }
+        void gameStripeBuild(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { tmb::original(stripePacketBuild__FP13_ParticleType_0x1e2180, rdram, ctx, runtime); }
         constexpr uint32_t kPrecipCreate = 0x1e8238u;
         constexpr int32_t kGpPrecipLevel = -0x34b0;
-        void gamePrecipCreate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { particlePrecipitationCreate__Fb_0x1e8238(rdram, ctx, runtime); }
+        void gamePrecipCreate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { tmb::original(particlePrecipitationCreate__Fb_0x1e8238, rdram, ctx, runtime); }
         void gameArcBuild(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            electricArcPacketBuild__FP13_ParticleTypebPUi_0x1e22f0(rdram, ctx, runtime);
+            tmb::original(electricArcPacketBuild__FP13_ParticleTypebPUi_0x1e22f0, rdram, ctx, runtime);
         }
         void gameArcUpdate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            electricArcPacketUpdate__FiPUiP8_fvectorPA3_fT2_0x1e2670(rdram, ctx, runtime);
+            tmb::original(electricArcPacketUpdate__FiPUiP8_fvectorPA3_fT2_0x1e2670, rdram, ctx, runtime);
         }
         // The lens flares: particleDraw's tail calls particleLensFlareTestZbuffer(view) (the lights on screen, their Z
         // samples read back) and particleLensFlareRender(chain, view) (their visibility, lensFlarePacketBuild, the
@@ -154,8 +155,8 @@ namespace tmb::particles
         constexpr uint32_t kWeTrans = 0x4a1240u, kWorldToScreen = 0x4e0230u, kLensSamples = 0x7435c0u, kLensDebounce = 0x743460u;
         constexpr uint32_t kFlareColours = 0x4f2ff0u, kFlareTypes = 0x4f3028u, kFlareSteps = 0x4f3040u, kFlareSizes = 0x4f3088u,
                            kFlareWeights = 0x4f30d0u, kFlareUvs = 0x4f3118u;
-        void gameLensTest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { particleLensFlareTestZbuffer__Fi_0x1dfe00(rdram, ctx, runtime); }
-        void gameLensRender(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { particleLensFlareRender__FP6QwDatai_0x1e01c8(rdram, ctx, runtime); }
+        void gameLensTest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { tmb::original(particleLensFlareTestZbuffer__Fi_0x1dfe00, rdram, ctx, runtime); }
+        void gameLensRender(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { tmb::original(particleLensFlareRender__FP6QwDatai_0x1e01c8, rdram, ctx, runtime); }
 
         // _ParticleType
         constexpr uint32_t kStride = 0x2e80u;

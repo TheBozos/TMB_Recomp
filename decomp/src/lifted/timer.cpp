@@ -40,6 +40,45 @@ L_1f67c8:;
 }
 TMB_RESUMES(0x1f6788, 0x1f67c8u);
 
+// timerEndOfRealTimeProcessing__Fv
+TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x1f6800u: goto L_1f6800;
+    case 0x1f6844u: goto L_1f6844;
+    case 0x1f684cu: goto L_1f684c;
+    case 0x1f6850u: goto L_1f6850;
+    default: break;
+    }
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
+    st<uint64_t>(call, BZ_W(29), BZ_D(31));
+     if (call.callGuest(8, 0x1f6a28u, 0x1f6800u)) return; // timerGetCurTics__Fv
+L_1f6800:;
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd120u)));
+    BZ_F(1) = ld<uint32_t>(call, (BZ_W(28) + 0xffffb9c8u));
+    BZ_D(3) = bozo::sx32(BZ_W(2) - BZ_W(3));
+    BZ_F(12) = ld<uint32_t>(call, (BZ_W(28) + 0xffffd130u));
+    BZ_F(0) = BZ_W(3);
+    BZ_F(0) = bozo::ps2f::fromInt(BZ_F(0));
+    st<uint32_t>(call, (BZ_W(28) + 0xffffd124u), BZ_W(2));
+    BZ_F(13) = bozo::fdiv(ctx, BZ_F(0), BZ_F(1));
+    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(12), BZ_F(13)));
+    { const bool c = !bozo::fcond(ctx); st<uint32_t>(call, (BZ_W(28) + 0xffffd11cu), BZ_W(3)); if (c) { goto L_1f684c; } }
+    BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffffb9ccu));
+    BZ_F(15) = ld<uint32_t>(call, (BZ_W(28) + 0xffffb9d0u));
+     if (call.callGuest(8, 0x1ee1c8u, 0x1f6844u)) return; // smoothEasyIn__Fffff
+L_1f6844:;
+    st<uint32_t>(call, (BZ_W(28) + 0xffffd130u), BZ_F(0)); goto L_1f6850;
+L_1f684c:;
+    st<uint32_t>(call, (BZ_W(28) + 0xffffd130u), BZ_F(13));
+L_1f6850:;
+    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
+    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
+}
+
+TMB_PORT_ORIGINAL(0x1f67f0);
 // timerSetFieldCount__Fi
 TMB_ROUTINE(0x1f6860, "timerSetFieldCount__Fi", leaf, none)
 {
@@ -68,6 +107,56 @@ L_1f6878:;
 TMB_RESUMES(0x1f6868, 0x1f6878u);
 
 TMB_WAITS(0x1f6868);
+// timer1Handler__FPUi
+TMB_ROUTINE(0x1f6888, "timer1Handler__FPUi", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x1f68c8u: goto L_1f68c8;
+    case 0x1f68d4u: goto L_1f68d4;
+    case 0x1f68dcu: goto L_1f68dc;
+    case 0x1f68e0u: goto L_1f68e0;
+    case 0x1f68f4u: goto L_1f68f4;
+    default: break;
+    }
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffc0u);
+    BZ_D(3) = 0x10000000ull;
+    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
+    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
+    BZ_D(18) = BZ_D(4) + BZ_D(0);
+    st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
+    BZ_D(17) = bozo::sx32(BZ_W(0) + 0xfu);
+    st<uint64_t>(call, BZ_W(29), BZ_D(16));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd118u)));
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
+    st<uint32_t>(call, BZ_W(3), BZ_W(0));
+    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(16));
+    { const bool c = BZ_D(18) == BZ_D(0); st<uint32_t>(call, (BZ_W(28) + 0xffffd118u), BZ_W(2)); if (c) { goto L_1f68d4; } }
+    BZ_D(4) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x203b80u, 0x1f68c8u)) return;
+L_1f68c8:;
+    BZ_D(2) = BZ_D(2) < 0x1ull ? 1u : 0u;
+    st<uint32_t>(call, BZ_W(18), BZ_W(2)); goto L_1f68dc;
+L_1f68d4:;
+    BZ_D(4) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x203b80u, 0x1f68dcu)) return;
+L_1f68dc:;
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd110u)));
+L_1f68e0:;
+    { const bool c = BZ_SD(16) <= 0; BZ_D(17) = bozo::sx32(BZ_W(17) + 0xffffffffu); if (c) { goto L_1f68f4; } }
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1u);
+    { const bool c = BZ_SD(17) >= 0; BZ_D(16) = bozo::sx32(BZ_W(16) + 0xffffda6du); if (c) { if (call.checkpoint(32, 0x1f68e0u)) return; goto L_1f68e0; } }
+L_1f68f4:;
+    st<uint32_t>(call, (BZ_W(28) + 0xffffd110u), BZ_W(2));
+    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x30u));
+    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
+    BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
+    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); return; }
+}
+
+TMB_PORT_ORIGINAL(0x1f6888);
+TMB_WAITS(0x1f6888);
 // timerWaitForMinUpdateRate__FPUi
 TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
 {

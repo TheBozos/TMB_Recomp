@@ -58,6 +58,7 @@
 // VU 0-21, matrix and strips against its own translation.
 
 #include "bozo/state.h"
+#include "tmb_original.h"
 #include "tmb_port.h"
 #include "tmb_host.h"
 #include "tmb_meshes.h"
@@ -210,12 +211,12 @@ namespace tmb::meshes
         void fileOnlyNgpFileOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             noteNgp(rdram, ctx, true);
-            fileOnlyNgpFile__FPci_0x1c2b18(rdram, ctx, runtime);
+            tmb::original(fileOnlyNgpFile__FPci_0x1c2b18, rdram, ctx, runtime);
         }
         void fileAddNgpFileOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             noteNgp(rdram, ctx, false);
-            fileAddNgpFile__FPci_0x1c28a0(rdram, ctx, runtime);
+            tmb::original(fileAddNgpFile__FPci_0x1c28a0, rdram, ctx, runtime);
         }
 
         // ---- EE memory ----
@@ -1097,7 +1098,7 @@ namespace tmb::meshes
                 const Ee ee{rdram, bozo::port::scratchpad(runtime)};
                 skidSnapshot(ee, getRegU32(ctx, 4));
             }
-            draw__9SkidMarks_0x169490(rdram, ctx, runtime);
+            tmb::original(draw__9SkidMarks_0x169490, rdram, ctx, runtime);
         }
 
         // An object this path does not draw: its GS context still changes the GS state for those after it (in the
@@ -1128,7 +1129,7 @@ namespace tmb::meshes
             // Its arguments as the caller set them (it walks s4 through the extra qwords it copies).
             const uint32_t obj = getRegU32(ctx, 21), inst = getRegU32(ctx, 23), spr = getRegU32(ctx, 16);
             const uint32_t a3 = getRegU32(ctx, 7), extra = getRegU32(ctx, 20), s6 = getRegU32(ctx, 22);
-            pktAddVu1ObjAsm_0x1eaae8(rdram, ctx, runtime);
+            tmb::original(pktAddVu1ObjAsm_0x1eaae8, rdram, ctx, runtime);
             if (!active())
                 return;
             ++g_stats.calls;
@@ -1550,7 +1551,7 @@ namespace tmb::meshes
                     }
                 }
             }
-            pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti_0x1e9bc0(rdram, ctx, runtime);
+            tmb::original(pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti_0x1e9bc0, rdram, ctx, runtime);
         }
 
         // pktLinkAlphaObjAsm links the alpha object pktAddVu1ObjAsm just built into the view's depth-sorted list, by the
@@ -1572,7 +1573,7 @@ namespace tmb::meshes
                     list.link(std::clamp(bucket, 0, 128));
                 }
             }
-            pktLinkAlphaObjAsm_0x1eaf84(rdram, ctx, runtime);
+            tmb::original(pktLinkAlphaObjAsm_0x1eaf84, rdram, ctx, runtime);
         }
 
         // The draws of a view's chain in the order the chain sends them: the opaque objects, then the alpha list's
@@ -1626,7 +1627,7 @@ namespace tmb::meshes
                 ctx->pc = getRegU32(ctx, 31);
             }
             else
-                hierCheckVifComplete__Fv_0x1d47c8(rdram, ctx, runtime);
+                tmb::original(hierCheckVifComplete__Fv_0x1d47c8, rdram, ctx, runtime);
         }
 
         void hier2pFlushDmaOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -1644,14 +1645,14 @@ namespace tmb::meshes
                 ctx->pc = getRegU32(ctx, 31);
             }
             else
-                hier2pFlushDma__Fv_0x1d28f0(rdram, ctx, runtime);
+                tmb::original(hier2pFlushDma__Fv_0x1d28f0, rdram, ctx, runtime);
         }
 
         // At each view hier__Fi sends the constants block (VU 5-8 among it: the light directions until a car sends
         // its own), then calls hierCacheForAsm.
         void hierCacheForAsmOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            hierCacheForAsm_0x2020e4(rdram, ctx, runtime);
+            tmb::original(hierCacheForAsm_0x2020e4, rdram, ctx, runtime);
             if (!active())
                 return;
             const Ee ee{rdram, bozo::port::scratchpad(runtime)};
@@ -1853,7 +1854,9 @@ namespace tmb::meshes
             if (g_frame == s_at)
                 if (FILE *f = std::fopen(s_path.c_str(), "wb"))
                 {
-                    std::fwrite(g_rdramForDump, 1, 0x2000000u, f);
+                    // Through a copy: a native block's protected pages (decomp blocks.h) fault home on a read, not a write to a file.
+                    const std::vector<uint8_t> copy(g_rdramForDump, g_rdramForDump + 0x2000000u);
+                    std::fwrite(copy.data(), 1, copy.size(), f);
                     std::fclose(f);
                     std::fprintf(stderr, "[tmb:mesh] EE memory dumped to %s at frame %u\n", s_path.c_str(), g_frame);
                 }

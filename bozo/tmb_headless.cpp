@@ -30,6 +30,7 @@
 
 #include <chrono>
 #include <cstdio>
+#include <vector>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -261,7 +262,9 @@ int main(int argc, char **argv)
     if (!dumpRam.empty())
         if (FILE *f = std::fopen(dumpRam.c_str(), "wb"))
         {
-            std::fwrite(d.runtime().memory.ram(), 1, 0x2000000u, f);
+            // Through a copy: a native block's protected pages (decomp blocks.h) fault home on a read, not a write to a file.
+            const std::vector<uint8_t> copy(d.runtime().memory.ram(), d.runtime().memory.ram() + 0x2000000u);
+            std::fwrite(copy.data(), 1, copy.size(), f);
             std::fclose(f);
         }
     if (wav.isOpen())

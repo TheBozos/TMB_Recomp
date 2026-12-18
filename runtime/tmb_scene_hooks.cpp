@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Native hierarchy records connected to scalar traversal and renderer consumers.
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
 #include "tmb_scene.h"
 #include "bozo/libs/libraries.h"
 #include <algorithm>
@@ -92,10 +93,7 @@ namespace tmb::scene
 
         uint8_t *span(Runtime *rt,uint32_t address,uint32_t bytes)
         {
-            address &= ~15u;
-            const auto offset=bozo::GuestMemory::flatOffset(address,bytes);
-            if(offset<0 || uint64_t(offset)+bytes>bozo::kFlatVu0Offset)throw bozo::libs::BadAccess{address,bytes};
-            return rt->memory.flat()+offset;
+            return tmb::blocks::quadSpan(rt, address, bytes); // a native block's home, else guest memory
         }
         Vector read(Runtime *rt,uint32_t address)
         { Vector v;std::memcpy(&v,span(rt,address,16),16);return v; }

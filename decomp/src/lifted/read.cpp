@@ -4,6 +4,72 @@
 
 namespace
 {
+// pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv
+TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, none)
+{
+    TMB_LIFTED;
+    switch (call.from)
+    {
+    case 0x1ec464u: goto L_1ec464;
+    case 0x1ec488u: goto L_1ec488;
+    case 0x1ec498u: goto L_1ec498;
+    default: break;
+    }
+    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffff90u);
+    BZ_D(2) = 0x50000ull;
+    st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(19));
+    BZ_D(7) = BZ_D(29) | 0x8ull;
+    st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(20));
+    BZ_D(19) = BZ_D(6) + BZ_D(0);
+    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16));
+    BZ_D(2) = bozo::sx32(BZ_W(19) + BZ_W(2));
+    st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(31));
+    BZ_D(20) = 0x4c0000ull;
+    st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(18));
+    BZ_D(20) = bozo::sx32(BZ_W(20) + 0x4b48u);
+    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(17));
+    BZ_D(4) = BZ_D(20) + BZ_D(0);
+    BZ_D(17) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0xcu)));
+    BZ_D(6) = BZ_D(29) | 0x4ull;
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x8u)));
+    BZ_D(8) = BZ_D(29) | 0xcull;
+    BZ_D(18) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x8u)));
+    BZ_D(17) = bozo::sx32(BZ_W(17) + 0xfffffffcu);
+    BZ_D(16) = bozo::sx32(BZ_W(19) + BZ_W(3));
+    BZ_D(5) = BZ_D(29) + BZ_D(0);
+    BZ_D(18) = bozo::sx32(BZ_W(18) + 0x4u);
+    BZ_D(2) = BZ_D(18) < BZ_D(16) ? 1u : 0u;
+    BZ_D(3) = bozo::sx32(BZ_W(18) - BZ_W(3));
+    if (BZ_D(2) == 0) BZ_D(18) = BZ_D(3);
+    BZ_D(16) = bozo::sx32(BZ_W(16) - BZ_W(18));
+    BZ_D(2) = BZ_SD(17) < BZ_SD(16) ? 1u : 0u;
+    if (BZ_D(2) != 0) BZ_D(16) = BZ_D(17);
+    BZ_D(17) = bozo::sx32(BZ_W(17) - BZ_W(16)); if (call.callGuest(8, 0x200cf0u, 0x1ec464u)) return; // audioDecBeginPut__FP8AudioDecPPUcPiT1T2
+L_1ec464:;
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x4u)));
+    BZ_D(9) = BZ_D(16) + BZ_D(0);
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x8u)));
+    BZ_D(10) = BZ_D(19) + BZ_D(0);
+    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0xcu)));
+    BZ_D(11) = BZ_D(17) + BZ_D(0);
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(29)));
+    BZ_D(8) = BZ_D(18) + BZ_D(0); if (call.callGuest(8, 0x1ec4c0u, 0x1ec488u)) return; // copy2area__FPUciT0iT0iT0i
+L_1ec488:;
+    BZ_D(16) = BZ_D(2) + BZ_D(0);
+    BZ_D(4) = BZ_D(20) + BZ_D(0);
+    BZ_D(5) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x200d90u, 0x1ec498u)) return; // audioDecEndPut__FP8AudioDeci
+L_1ec498:;
+    BZ_D(2) = BZ_SD(0) < BZ_SD(16) ? 1u : 0u;
+    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x60u));
+    BZ_D(20) = ld<uint64_t>(call, (BZ_W(29) + 0x50u));
+    BZ_D(19) = ld<uint64_t>(call, (BZ_W(29) + 0x40u));
+    BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x30u));
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
+    BZ_D(16) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
+    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x70u); return; }
+}
+
+TMB_PORT_ORIGINAL(0x1ec3e8);
 // copy2area__FPUciT0iT0iT0i
 TMB_ROUTINE(0x1ec4c0, "copy2area__FPUciT0iT0iT0i", calls, none)
 {

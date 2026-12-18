@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Inline terrain/contact transforms, sums and differences over game records. Original bodies are diagnostics only.
 #include "tmb_contact_math.h"
+#include "tmb_native_blocks.h"
 #include "tmb_native_math.h"
 #include "tmb_contact_original.h"
 #include "bozo/libs/libraries.h"
@@ -60,11 +61,7 @@ namespace tmb::math
 
         uint8_t *span(Runtime *rt, uint32_t address, uint32_t bytes)
         {
-            address &= ~15u;
-            const int64_t offset = bozo::GuestMemory::flatOffset(address, bytes);
-            if (offset < 0 || uint64_t(offset) + bytes > bozo::kFlatVu0Offset)
-                throw bozo::libs::BadAccess{address, bytes};
-            return rt->memory.flat() + offset;
+            return tmb::blocks::quadSpan(rt, address, bytes); // a native block's home, else guest memory
         }
     }
 

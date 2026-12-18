@@ -3,6 +3,7 @@
 // the emulation (BozoEngine's phase4-inventory.md section 3).
 
 #include "bozo/state.h"
+#include "tmb_original.h"
 #include "tmb_port.h"
 
 #include "bozo/app/determinism.h"
@@ -179,7 +180,7 @@ namespace
 
     void videoDecAbortOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        videoDecAbort__FP8VideoDec_0x1fe710(rdram, ctx, runtime);
+        tmb::original(videoDecAbort__FP8VideoDec_0x1fe710, rdram, ctx, runtime);
         // The skip ends the playback for libmpeg too (sceMpegIsEnd 1 from now, as the fork's abortMpegPlayback made it):
         // the stream's own end never comes, the game stopped feeding it (milestone M5: story's skipped stage movie).
         bozo::port::libraries(runtime).mpeg.aborted = true;
@@ -202,13 +203,13 @@ namespace
         const int32_t id = bozo::port::currentThread(runtime);
         if (id <= 0 || bozo::port::currentPriority(runtime) >= kMoviePriority)
         {
-            switchThread__Fv_0x1df4c0(rdram, ctx, runtime);
+            tmb::original(switchThread__Fv_0x1df4c0, rdram, ctx, runtime);
             return;
         }
         uint32_t oldPriority = 0;
         if (bozo::port::changePriority(runtime, id, kMoviePriority, oldPriority) != 0) // KE_OK
         {
-            switchThread__Fv_0x1df4c0(rdram, ctx, runtime);
+            tmb::original(switchThread__Fv_0x1df4c0, rdram, ctx, runtime);
             return;
         }
         g_switchThreadSaved[id] = {oldPriority, getRegU32(ctx, 31)};
@@ -238,7 +239,7 @@ namespace
         const uint32_t gp = getRegU32(ctx, 28);
         const auto readGuest = [&](uint32_t addr) { return *reinterpret_cast<const int32_t *>(rdram + (addr & 0x1FFFFFFu)); };
         const int ids[2] = {readGuest(gp + -0x34EC), readGuest(gp + -0x34E8)};
-        termAll__Fv_0x1df738(rdram, ctx, runtime);
+        tmb::original(termAll__Fv_0x1df738, rdram, ctx, runtime);
         for (int id : ids)
         {
             const bozo::ee::Thread *t = bozo::port::kernel(runtime).thread(id);
@@ -368,7 +369,7 @@ namespace
         const uint32_t ad = getRegU32(ctx, 4);
         const auto rd = [&](uint32_t off) { return static_cast<int32_t>(guestU32(rdram, ad + off)); };
         const int32_t stateBefore = rd(0x0);
-        audioDecSendToIOP__FP8AudioDec_0x200e80(rdram, ctx, runtime);
+        tmb::original(audioDecSendToIOP__FP8AudioDec_0x200e80, rdram, ctx, runtime);
         if (g_traceMovie && (g_sendCalls++ % 50u) == 0u)
         {
             std::cerr << "[tmb:audio] send#" << g_sendCalls << " state " << stateBefore << "->" << rd(0x0)
@@ -383,13 +384,13 @@ namespace
     void audioDecCreateOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         g_moviePcm.clear();
-        audioDecCreate__FP8AudioDecPUcii_0x200c08(rdram, ctx, runtime);
+        tmb::original(audioDecCreate__FP8AudioDecPUcii_0x200c08, rdram, ctx, runtime);
     }
 
     void audioDecResetOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         g_moviePcm.clear();
-        audioDecReset__FP8AudioDec_0x200c80(rdram, ctx, runtime);
+        tmb::original(audioDecReset__FP8AudioDec_0x200c80, rdram, ctx, runtime);
     }
 
     constexpr uint32_t kVblankHandler = 0x001C1890u;
@@ -406,7 +407,7 @@ namespace
         tmb::native::setGuestMemory(rdram); // the native frame reads the game's fog packet
         const auto start = std::chrono::steady_clock::now();
         timelineEvent('H');
-        hier__Fi_0x1d2ea0(rdram, ctx, runtime);
+        tmb::original(hier__Fi_0x1d2ea0, rdram, ctx, runtime);
         timelineEvent('h');
         if (g_traceFrames)
             g_hierMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
@@ -416,7 +417,7 @@ namespace
     void vblankHandlerOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         timelineEvent('B');
-        vblankHandler__Fi_0x1c1890(rdram, ctx, runtime);
+        tmb::original(vblankHandler__Fi_0x1c1890, rdram, ctx, runtime);
     }
 
     // TMB_TRACE_FONT=1: dump the font packet state on each fontDmaFontData (bring-up aid).
@@ -430,7 +431,7 @@ namespace
         const auto rd64 = [&](uint32_t addr) { return *reinterpret_cast<const uint64_t *>(rdram + (addr & 0x1FFFFFFu)); };
         const int32_t state = rd32(gp + -0x3034), count = rd32(gp + -0x3038), base = rd32(gp + -0x302C);
         const int32_t tagIdx = rd32(gp + -0x3030), prims = static_cast<int32_t>(rd32(gp + -0x303C) & 0xFFFF);
-        fontDmaFontData__Fv_0x1c3fb8(rdram, ctx, runtime);
+        tmb::original(fontDmaFontData__Fv_0x1c3fb8, rdram, ctx, runtime);
         const uint32_t n = g_fontCalls++;
         if (n < 6u || (n % 200u) == 0u || (state == 2 && n < 400u && (n % 20u) == 0u))
         {
@@ -451,7 +452,7 @@ namespace
 
     void videoDecFlushOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        videoDecFlush__FP8VideoDec_0x1fe7d0(rdram, ctx, runtime);
+        tmb::original(videoDecFlush__FP8VideoDec_0x1fe7d0, rdram, ctx, runtime);
     }
 
     // TMB_TRACE_SND=1: log every 989snd command sent with snd_SendIOPCommandAndWait (bring-up aid).
@@ -470,7 +471,7 @@ namespace
             std::cerr << std::hex << " 0x" << *reinterpret_cast<const uint32_t *>(rdram + ((args + 4u * static_cast<uint32_t>(i)) & 0x1FFFFFFu));
         }
         std::cerr << std::dec << std::endl;
-        snd_SendIOPCommandAndWait_0x1bbfc0(rdram, ctx, runtime);
+        tmb::original(snd_SendIOPCommandAndWait_0x1bbfc0, rdram, ctx, runtime);
         std::cerr << "[tmb:snd] #" << n << " -> 0x" << std::hex << getRegU32(ctx, 2) << std::dec << std::endl;
     }
 
@@ -483,7 +484,7 @@ namespace
         const uint32_t channel = getRegU32(ctx, 4);
         const auto rd = [&](uint32_t addr) { return *reinterpret_cast<const uint32_t *>(rdram + (addr & 0x1FFFFFFu)); };
         const uint32_t before0 = rd(0x004FB8A8u), before1 = rd(0x004FB8ACu);
-        hierDmaHandler__Fi_0x1d5190(rdram, ctx, runtime);
+        tmb::original(hierDmaHandler__Fi_0x1d5190, rdram, ctx, runtime);
         const uint32_t n = g_hierDmaCalls.fetch_add(1);
         if (n < 20u || (n % 500u) == 0u)
             std::cerr << "[tmb:hier] dma handler #" << n << " ch=" << channel << " flags " << before0 << "," << before1
@@ -509,7 +510,7 @@ namespace
         const uint32_t gp = getRegU32(ctx, 28);
         tmb::widescreen::update(rdram, ctx, runtime, true); // widescreen: the match's views (runtime/tmb_widescreen.cpp)
         tmb::native::onFrameEnd(); // TMB_NATIVE: publish the frame's native draws
-        timerEndOfRealTimeProcessing__Fv_0x1f67f0(rdram, ctx, runtime);
+        tmb::original(timerEndOfRealTimeProcessing__Fv_0x1f67f0, rdram, ctx, runtime);
         int32_t *frameTicks = reinterpret_cast<int32_t *>(rdram + ((gp + kFrameTicksGpOffset) & 0x1FFFFFFu));
         if (*frameTicks > g_maxFrameTicks)
             *frameTicks = g_maxFrameTicks;
@@ -711,7 +712,7 @@ namespace
         SET_GPR_U32(ctx, 4, s.self);
         SET_GPR_U32(ctx, 31, kSubstepReturn);
         ctx->pc = kTheGameUpdate;
-        Update__7TheGame_0x12fe28(rdram, ctx, runtime);
+        tmb::original(Update__7TheGame_0x12fe28, rdram, ctx, runtime);
     }
 
     void substepReturn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -895,7 +896,7 @@ namespace
                     }
                 }
                 SET_GPR_U32(&call, 7, static_cast<uint32_t>(attacker));
-                vehicleTakeHit__7VehicleP8_fvectorii_0x1ad208(rdram, &call, runtime);
+                tmb::original(vehicleTakeHit__7VehicleP8_fvectorii_0x1ad208, rdram, &call, runtime);
                 std::memcpy(&health, rdram + ((0x00257B50u + 1012u) & 0x1FFFFFFu), 4);
                 std::fprintf(stderr, "[tmb:kill] player 1 hit by vehicle %d: health %.0f\n", attacker, health);
             }
@@ -918,7 +919,7 @@ namespace
             SET_GPR_U32(&call, 5, vehicle); // the hit point: only placement for the effects
             SET_GPR_U32(&call, 6, 10000u);
             SET_GPR_U32(&call, 7, 0u);
-            vehicleTakeHit__7VehicleP8_fvectorii_0x1ad208(rdram, &call, runtime);
+            tmb::original(vehicleTakeHit__7VehicleP8_fvectorii_0x1ad208, rdram, &call, runtime);
             ++killed;
         }
         if (killed)
@@ -940,7 +941,9 @@ namespace
             return;
         if (FILE *out = std::fopen("build/rdram.bin", "wb"))
         {
-            std::fwrite(rdram, 1, 0x2000000u, out);
+            // Through a copy: a native block's protected pages (decomp blocks.h) fault home on a read, not a write to a file.
+            const std::vector<uint8_t> copy(rdram, rdram + 0x2000000u);
+            std::fwrite(copy.data(), 1, copy.size(), out);
             std::fclose(out);
             std::fprintf(stderr, "[tmb:dump] EE memory written to build/rdram.bin\n");
         }
@@ -971,7 +974,7 @@ namespace
         const int32_t steps = std::min(fields, g_maxSubsteps);
         if (steps <= 1 || s.steps != 0)
         {
-            Update__7TheGame_0x12fe28(rdram, ctx, runtime);
+            tmb::original(Update__7TheGame_0x12fe28, rdram, ctx, runtime);
             return;
         }
         s.step = 0;
@@ -1033,7 +1036,7 @@ namespace
                              g_blackboxNext);
             }
         }
-        collisCheckHdResults__7Vehicle_0x117d48(rdram, ctx, runtime);
+        tmb::original(collisCheckHdResults__7Vehicle_0x117d48, rdram, ctx, runtime);
     }
 
     // A multitap in pad port 0, as the game's own sceMtap library would find one (its IOP module is not run): four
@@ -1103,7 +1106,7 @@ namespace
             t.next = now + 5.0; // the match's first seconds without
         if (now < t.next || t.type >= kFxTypes)
         {
-            particleMove__Fv_0x1e5158(rdram, ctx, runtime);
+            tmb::original(particleMove__Fv_0x1e5158, rdram, ctx, runtime);
             return;
         }
         t.next = now + t.period;
@@ -1124,7 +1127,7 @@ namespace
         SET_GPR_U32(ctx, 31, kFxTestReturn);
         std::fprintf(stderr, "[tmb:fx] t=%.2f type %d at %.1f %.1f %.1f\n", now, type, target[0], target[1], target[2]);
         ctx->pc = kParticleCreateFx;
-        particleCreateFx__FP8_fvectorifPA3_ff_0x1e6610(rdram, ctx, runtime);
+        tmb::original(particleCreateFx__FP8_fvectorifPA3_ff_0x1e6610, rdram, ctx, runtime);
     }
 
     void fxTestReturn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -1133,7 +1136,7 @@ namespace
         SET_GPR_U32(ctx, 29, g_fxTest.sp);
         SET_GPR_U32(ctx, 31, g_fxTest.ra);
         ctx->pc = kParticleMove;
-        particleMove__Fv_0x1e5158(rdram, ctx, runtime);
+        tmb::original(particleMove__Fv_0x1e5158, rdram, ctx, runtime);
     }
 
     // The Logitech wheel's library (lgDevInit, the input module's force-feedback calls): no wheel is ever attached, so

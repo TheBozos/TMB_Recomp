@@ -1080,41 +1080,6 @@ L_18ac90:;
 TMB_RESUMES(0x189c90, 0x189d68u, 0x189dc0u, 0x189df4u, 0x189e00u, 0x189e0cu, 0x189e18u, 0x189e3cu, 0x189e44u, 0x189e4cu, 0x189e60u, 0x189e84u, 0x189e88u, 0x189ef4u, 0x189efcu, 0x189f0cu, 0x189f1cu, 0x189f38u, 0x189f44u, 0x189f48u, 0x189f5cu, 0x189f6cu, 0x189f74u, 0x189fd4u, 0x18a010u, 0x18a058u, 0x18a05cu, 0x18a06cu, 0x18a0a0u, 0x18a0e8u, 0x18a10cu, 0x18a110u, 0x18a140u, 0x18a144u, 0x18a170u, 0x18a184u, 0x18a194u, 0x18a1a0u, 0x18a1acu, 0x18a1b0u, 0x18a1e0u, 0x18a1ecu, 0x18a204u, 0x18a214u, 0x18a220u, 0x18a228u, 0x18a254u, 0x18a26cu, 0x18a270u, 0x18a2c4u, 0x18a2dcu, 0x18a2e0u, 0x18a334u, 0x18a34cu, 0x18a368u, 0x18a39cu, 0x18a3d4u, 0x18a408u, 0x18a42cu, 0x18a458u, 0x18a474u, 0x18a484u, 0x18a4acu, 0x18a4f0u, 0x18a50cu, 0x18a510u, 0x18a538u, 0x18a554u, 0x18a57cu, 0x18a598u, 0x18a5b0u, 0x18a5f8u, 0x18a63cu, 0x18a658u, 0x18a670u, 0x18a674u, 0x18a68cu, 0x18a6c4u, 0x18a6e0u, 0x18a704u, 0x18a714u, 0x18a724u, 0x18a76cu, 0x18a780u, 0x18a784u, 0x18a79cu, 0x18a7c4u, 0x18a7d4u, 0x18a7e8u, 0x18a818u, 0x18a82cu, 0x18a840u, 0x18a844u, 0x18a884u, 0x18a890u, 0x18a8a8u, 0x18a8b0u, 0x18a8c0u, 0x18a8c4u, 0x18a8d8u, 0x18a8ecu, 0x18a920u, 0x18a960u, 0x18a96cu, 0x18a970u, 0x18a9a8u, 0x18a9d0u, 0x18a9e0u, 0x18a9e8u, 0x18aa10u, 0x18aa18u, 0x18aa68u, 0x18aa98u, 0x18aaa8u, 0x18aaacu, 0x18aabcu, 0x18aae4u, 0x18aaf4u, 0x18ab04u, 0x18ab14u, 0x18ab30u, 0x18ab40u, 0x18ab50u, 0x18ab60u, 0x18ab68u, 0x18ab98u, 0x18aba0u, 0x18abacu, 0x18abb0u, 0x18abd0u, 0x18abf0u, 0x18abf4u, 0x18ac10u, 0x18ac4cu, 0x18ac54u, 0x18ac5cu, 0x18ac88u, 0x18ac8cu, 0x18ac90u);
 
 TMB_WAITS(0x189c90);
-// tireInitJump__7Vehicleif
-TMB_ROUTINE(0x18ad58, "tireInitJump__7Vehicleif", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x18ad8cu: goto L_18ad8c;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffc0u);
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0xf0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(16) = bozo::mult(ctx->hi, ctx->lo, BZ_W(5), BZ_W(2));
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    BZ_D(17) = BZ_D(4) + BZ_D(0);
-    st<uint32_t>(call, (BZ_W(29) + 0x30u), BZ_F(20));
-    BZ_F(20) = BZ_F(12);
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x1a90u);
-    BZ_D(16) = bozo::sx32(BZ_W(17) + BZ_W(16));
-    BZ_D(5) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x18ace0u, 0x18ad8cu)) return; // tireInitializeFreeFall__7VehicleP8_tireDat
-L_18ad8c:;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(16) + 0x64u), BZ_F(20));
-    st<uint32_t>(call, (BZ_W(16) + 0x68u), BZ_F(20));
-    st<uint32_t>(call, (BZ_W(16) + 0xc4u), BZ_W(2));
-    st<uint8_t>(call, (BZ_W(17) + 0x47eu), static_cast<uint8_t>(BZ_W(2)));
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x30u));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); return; }
-}
-TMB_RESUMES(0x18ad58, 0x18ad8cu);
-
 // tireUpdateCarRotation__7Vehicle
 TMB_ROUTINE(0x18adb8, "tireUpdateCarRotation__7Vehicle", calls, none)
 {
@@ -1777,46 +1742,6 @@ L_18b69c:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x60u); return; }
 }
 TMB_RESUMES(0x18b570, 0x18b5a4u, 0x18b5b4u, 0x18b5f8u, 0x18b604u, 0x18b614u, 0x18b628u, 0x18b638u, 0x18b644u, 0x18b64cu, 0x18b658u, 0x18b668u, 0x18b67cu, 0x18b68cu, 0x18b698u, 0x18b69cu);
-
-// tireFixDrivableSlope__7VehicleP8_fvector
-TMB_ROUTINE(0x18b788, "tireFixDrivableSlope__7VehicleP8_fvector", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x18b7bcu: goto L_18b7bc;
-    case 0x18b7ccu: goto L_18b7cc;
-    case 0x18b7f0u: goto L_18b7f0;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    st<uint32_t>(call, (BZ_W(29) + 0x20u), BZ_F(20));
-    BZ_D(16) = BZ_D(5) + BZ_D(0);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    BZ_F(20) = BZ_W(0);
-    BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x8u));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(20), BZ_F(12)));
-    { const bool c = !bozo::fcond(ctx); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u)); if (c) { goto L_18b7f0; } }
-     if (call.callGuest(8, 0x219b38u, 0x18b7bcu)) return; // fptodp
-L_18b7bc:;
-    BZ_D(1) = 0x4f0000ull;
-    BZ_D(5) = ld<uint64_t>(call, (BZ_W(1) + 0xffffadc8u));
-    BZ_D(4) = BZ_D(2) + BZ_D(0); if (call.callGuest(8, 0x218540u, 0x18b7ccu)) return; // dpcmp
-L_18b7cc:;
-    { const bool c = BZ_SD(2) >= 0; BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u)); if (c) { goto L_18b7f0; } }
-    BZ_D(4) = BZ_D(16) + BZ_D(0);
-    st<uint32_t>(call, (BZ_W(16) + 0x8u), BZ_F(20));
-    BZ_D(5) = BZ_D(4) + BZ_D(0);
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); call.jumpGuest(0x1da778u); return; /* mathfNormalize__FP8_fvectorT0 */
-L_18b7f0:;
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x20u));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x18b788, 0x18b7bcu, 0x18b7ccu, 0x18b7f0u);
 
 // tireGetPivotPointTire__7Vehicle
 TMB_ROUTINE(0x18b800, "tireGetPivotPointTire__7Vehicle", leaf, none)

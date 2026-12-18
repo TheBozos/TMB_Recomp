@@ -1,0 +1,1355 @@
+// TMB decompilation: tmmemcard. Written by hand from the lifted routines; the rest stays lifted.
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+
+#include <cstdint>
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+// TwistedMemoryCard derives from MemoryCard (BozoEngine-side library code at 0x1dce68..): its first word is the last
+// operation's status (negative on failure), +0x8 the open file's handle (negative when the open failed), +0x6c set
+// while the card still wants MemoryCard::initialize (cleared by prep).
+namespace
+{
+    // The routines these call.
+    enum : uint32_t
+    {
+        memo_kMemoryCardCtor = 0x1dce68,   // MemoryCard::MemoryCard(void)
+        memo_kInitialize = 0x1dcf30,       // MemoryCard::initialize(char *, char *, char *)
+        memo_kGetCardInfo = 0x1dcfe0,      // MemoryCard::getCardInfo(int *)
+        memo_kCheckStatus = 0x1de0d0,      // MemoryCard::checkMemoryCardStatus(void)
+        memo_kGetListing = 0x1ddbc8,       // MemoryCard::getUserDirectoryListing(char (*)[31], int *)
+        memo_kDoesFileExist = 0x1dd928,    // MemoryCard::doesFileExist(char *)
+        memo_kMcOpen = 0x1debd8,           // MemoryCard::mcOpen(char *, int, bool)
+        memo_kMcRead = 0x1decb8,           // MemoryCard::mcRead(void *, int)
+        memo_kMcClose = 0x1deb80,          // MemoryCard::mcClose(void)
+        memo_kStrcpy = 0x21dcd0,
+        memo_kStrncat = 0x21df20,
+        memo_kStrcmp = 0x21db8c,
+        memo_kTwistedPrep = 0x18bd20,      // TwistedMemoryCard::prep(void)
+        memo_kTwistedDirExists = 0x18bd68, // TwistedMemoryCard::doesTwistedDirectoryExist(_MCStatus &)
+    };
+    // The strings they use: "/" (between the directory and a file's name), and the three initialize gets.
+    constexpr uint32_t memo_kSlash = 0x4fafb0;
+    constexpr uint32_t memo_kPathLength = 0x2c; // strncat's limit
+
+    // doesGlobalDataExist's and doesCoopSaveExist's body: prep (its answer stored as the status, this's first word),
+    // then getCardInfo(0) (tried twice: false unless one answers 1), then whether the file "<directory>/<name>"
+    // exists (the path built at sp). A frame of 0x60: s0 this at 0x30, s1 at 0x40, ra at 0x50.
+    struct memo_ExistLabels
+    {
+        uint32_t prepped, info1, info2, copied, slashed, named, done;
+    };
+    void memo_fileExists(const Call &call, const memo_ExistLabels &l, uint32_t name)
+    {
+        enum
+        {
+            v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
+        };
+        const uint32_t from = call.from;
+        const int stage = from == 0 ? 0 : from == l.prepped ? 1 : from == l.info1 ? 2 : from == l.info2 ? 3
+                        : from == l.copied ? 4 : from == l.slashed ? 5 : from == l.named ? 6 : from == l.done ? 7 : -1;
+        switch (stage)
+        {
+        case 0:
+            call.open64(0x60, {{s0, 0x30}, {s1, 0x40}, {ra, 0x50}});
+            call.move(s0, a0);
+            if (call.callGuest(8, memo_kTwistedPrep, l.prepped))
+                return;
+            [[fallthrough]];
+        case 1:
+            call.leave(s1, 1);
+            call.write<uint32_t>(call.reg(s0), call.reg(v0));
+            call.move(a0, s0);
+            call.leave(a1, 0);
+            if (call.callGuest(8, memo_kGetCardInfo, l.info1))
+                return;
+            [[fallthrough]];
+        case 2:
+            call.move(a0, s0);
+            if (call.reg64(v0) == call.reg64(s1))
+                goto path;
+            call.leave(a1, 0);
+            if (call.callGuest(8, memo_kGetCardInfo, l.info2))
+                return;
+            [[fallthrough]];
+        case 3:
+        {
+            const bool ok = call.reg64(v0) == call.reg64(s1);
+            call.leave(v0, 0);
+            if (!ok)
+                break;
+        }
+        path:
+            call.leave(a1, sym::MemoryCard_m_directoryName);
+            call.leave(a0, call.sp());
+            if (call.callGuest(8, memo_kStrcpy, l.copied))
+                return;
+            [[fallthrough]];
+        case 4:
+            call.leave(a0, call.sp());
+            call.leave(a1, memo_kSlash);
+            call.leave(a2, memo_kPathLength);
+            if (call.callGuest(8, memo_kStrncat, l.slashed))
+                return;
+            [[fallthrough]];
+        case 5:
+            call.leave(a0, call.sp());
+            call.leave(a1, name);
+            call.leave(a2, memo_kPathLength);
+            if (call.callGuest(8, memo_kStrncat, l.named))
+                return;
+            [[fallthrough]];
+        case 6:
+            call.move(a0, s0);
+            call.leave(a1, call.sp());
+            if (call.callGuest(8, memo_kDoesFileExist, l.done))
+                return;
+            [[fallthrough]];
+        case 7:
+            break;
+        default:
+            return;
+        }
+        call.close64(0x60, {{ra, 0x50}, {s1, 0x40}, {s0, 0x30}});
+    }
+}
+
+// TwistedMemoryCard::TwistedMemoryCard(void): MemoryCard's constructor, then +0x6c set to 1 (initialize wanted),
+// +0x70 and +0x74 cleared; returns this. s0 this.
+TMB_ROUTINE(0x18bce8, "__17TwistedMemoryCard", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kBuilt = 0x18bcfc;
+    if (call.from != kBuilt)
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        if (call.callGuest(8, memo_kMemoryCardCtor, kBuilt))
+            return;
+    }
+    const uint32_t self = call.reg(s0);
+    call.leave(v1, 1);
+    call.move(v0, s0);
+    call.write<uint32_t>(self + 0x6c, 1);
+    call.write<uint32_t>(self + 0x70, 0);
+    call.write<uint32_t>(self + 0x74, 0);
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x18bce8, 0x18bcfcu);
+TMB_WAITS(0x18bce8);
+
+// int TwistedMemoryCard::prep(void): when +0x6c is set, clears it and calls MemoryCard::initialize with the strings
+// at 0x4eae30 ("LISTICON.ICO"), 0x4eae40 ("COPYICON.ICO") and 0x4eae50 ("DELICON.ICO"); returns 1. v1 this.
+TMB_ROUTINE(0x18bd20, "prep__17TwistedMemoryCard", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, ra = 31
+    };
+    constexpr uint32_t kInitialized = 0x18bd54;
+    if (call.from != kInitialized)
+    {
+        call.open64(0x10, {{ra, 0}});
+        call.move(v1, a0);
+        const uint32_t self = call.reg(v1);
+        const int32_t wanted = call.read<int32_t>(self + 0x6c);
+        call.leave(a1, 0x4f0000);
+        if (wanted != 0)
+        {
+            call.leave(a2, 0x4eae40);
+            call.leave(a3, 0x4eae50);
+            call.leave(a1, 0x4eae30);
+            call.write<uint32_t>(self + 0x6c, 0);
+            if (call.callGuest(8, memo_kInitialize, kInitialized))
+                return;
+        }
+    }
+    call.close64(0x10, {{ra, 0}});
+    call.leave(v0, 1);
+}
+TMB_RESUMES(0x18bd20, 0x18bd54u);
+
+// bool TwistedMemoryCard::doesTwistedDirectoryExist(_MCStatus &status): prep's answer stored in status; unless it is
+// 1, false. Else the user directory listing (names of 0x20 bytes at sp, the count at sp + 0x640), walked from the
+// last name down (the count decremented in place), each compared (strcmp) with the string at 0x4eae60: true when one
+// matches; status then 1. s0 this, then the answer; s1 0x4f0000; s2 status.
+TMB_ROUTINE(0x18bd68, "doesTwistedDirectoryExist__17TwistedMemoryCardR9_MCStatus", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPrepped = 0x18bd88, kListed = 0x18bdb0, kNext = 0x18bdc0, kCompared = 0x18bdd4
+    };
+    constexpr uint32_t kCount = 0x640, kName = 0x4eae60;
+    bool compared = false;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x690, {{s0, 0x650}, {s2, 0x670}, {ra, 0x680}, {s1, 0x660}});
+        call.move(s0, a0);
+        call.move(s2, a1);
+        if (call.callGuest(8, memo_kTwistedPrep, kPrepped))
+            return;
+        [[fallthrough]];
+    case kPrepped:
+    {
+        const uint32_t status = call.reg(v0);
+        call.leave(v1, 1);
+        call.write<uint32_t>(call.reg(s2), status);
+        if (call.reg64(v0) != 1)
+        {
+            call.leave(v0, 0);
+            call.close64(0x690, {{ra, 0x680}, {s2, 0x670}, {s1, 0x660}, {s0, 0x650}});
+            return;
+        }
+        call.move(a0, s0);
+        call.leave(a1, call.sp());
+        call.leave(a2, call.sp() + kCount);
+        call.leave(s0, 0);
+        if (call.callGuest(8, memo_kGetListing, kListed))
+            return;
+        [[fallthrough]];
+    }
+    case kListed:
+        call.leave(v0, call.read<int32_t>(call.sp() + kCount));
+        call.leave(s1, 0x4f0000);
+        if (static_cast<int32_t>(call.reg(v0)) <= 0)
+            goto found;
+        break;
+    case kNext:
+        break;
+    case kCompared:
+        compared = true;
+        break;
+    default:
+        return;
+    }
+    for (;;)
+    {
+        if (!compared)
+        {
+            // The last unchecked name: sp + (count - 1) * 0x20.
+            call.leave(a1, kName);
+            call.leave(a0, call.sp() + ((call.reg(v0) << 5) - 0x20));
+            if (call.callGuest(8, memo_kStrcmp, kCompared))
+                return;
+        }
+        compared = false;
+        const uint32_t count = call.read<uint32_t>(call.sp() + kCount) - 1;
+        call.leave(v1, 1);
+        if (call.reg64(v0) == 0)
+            call.leave(s0, 1);
+        call.leave(a0, count);
+        call.leave(v0, count);
+        call.write<uint32_t>(call.sp() + kCount, count);
+        if (static_cast<int32_t>(count) <= 0)
+            break;
+        if (call.checkpoint(32, kNext))
+            return;
+    }
+found:
+    call.leave(v1, 1);
+    call.move(v0, s0);
+    call.write<uint32_t>(call.reg(s2), 1);
+    call.close64(0x690, {{ra, 0x680}, {s2, 0x670}, {s1, 0x660}, {s0, 0x650}});
+}
+TMB_RESUMES(0x18bd68, 0x18bd88u, 0x18bdb0u, 0x18bdc0u, 0x18bdd4u);
+TMB_WAITS(0x18bd68);
+
+// bool TwistedMemoryCard::doesTwistedSaveExist(_MCStatus &status): when doesTwistedDirectoryExist(status) and the
+// file "<directory>/<directory>" (built at sp) exists, opens it, reads 8 bytes to sp + 0x30 and closes it: true when
+// the second word read (sp + 0x34) is not 0. False on any failure (open handle +0x8 negative, status negative).
+// s0 the directory name, s1 the directory's answer, s2 this.
+TMB_ROUTINE(0x18be18, "doesTwistedSaveExist__17TwistedMemoryCardR9_MCStatus", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    enum : uint32_t
+    {
+        kDirectory = 0x18be34, kCopied = 0x18be4c, kSlashed = 0x18be60, kNamed = 0x18be70, kExists = 0x18be80,
+        kOpened = 0x18be98, kRead = 0x18beb0, kClosed = 0x18bec4
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x80, {{s2, 0x60}, {s1, 0x50}, {s0, 0x40}, {ra, 0x70}});
+        call.move(s2, a0);
+        if (call.callGuest(8, memo_kTwistedDirExists, kDirectory))
+            return;
+        [[fallthrough]];
+    case kDirectory:
+        call.leave(s0, sym::MemoryCard_m_directoryName);
+        call.move(s1, v0);
+        call.leave(a0, call.sp());
+        call.move(a1, s0);
+        if (call.callGuest(8, memo_kStrcpy, kCopied))
+            return;
+        [[fallthrough]];
+    case kCopied:
+        call.leave(a0, call.sp());
+        call.leave(a1, memo_kSlash);
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kSlashed))
+            return;
+        [[fallthrough]];
+    case kSlashed:
+        call.move(a1, s0);
+        call.leave(a0, call.sp());
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kNamed))
+            return;
+        [[fallthrough]];
+    case kNamed:
+        call.move(a0, s2);
+        if (call.reg64(s1) == 0)
+            goto no;
+        call.leave(a1, call.sp());
+        if (call.callGuest(8, memo_kDoesFileExist, kExists))
+            return;
+        [[fallthrough]];
+    case kExists:
+        call.move(a0, s2);
+        if (call.reg64(v0) == 0)
+            goto no;
+        call.leave(a1, call.sp());
+        call.leave(a2, 1);
+        call.leave(a3, 1);
+        if (call.callGuest(8, memo_kMcOpen, kOpened))
+            return;
+        [[fallthrough]];
+    case kOpened:
+        call.leave(v0, call.read<int32_t>(call.reg(s2) + 0x8));
+        call.move(a0, s2);
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+            goto no;
+        call.leave(a1, call.sp() + 0x30);
+        call.leave(a2, 8);
+        if (call.callGuest(8, memo_kMcRead, kRead))
+            return;
+        [[fallthrough]];
+    case kRead:
+        call.leave(v1, call.read<int32_t>(call.reg(s2)));
+        call.leave(v0, 0);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+            goto out;
+        call.move(a0, s2);
+        if (call.callGuest(8, memo_kMcClose, kClosed))
+            return;
+        [[fallthrough]];
+    case kClosed:
+    {
+        const int32_t status = call.read<int32_t>(call.reg(s2));
+        const int32_t second = call.read<int32_t>(call.sp() + 0x34);
+        call.leave(v0, second);
+        if (status < 0)
+            goto no;
+        call.leave(v0, second != 0);
+        goto out;
+    }
+    default:
+        return;
+    }
+no:
+    call.leave(v0, 0);
+out:
+    call.close64(0x80, {{ra, 0x70}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}});
+}
+TMB_RESUMES(0x18be18, 0x18be34u, 0x18be4cu, 0x18be60u, 0x18be70u, 0x18be80u, 0x18be98u, 0x18beb0u, 0x18bec4u);
+TMB_WAITS(0x18be18);
+
+// bool TwistedMemoryCard::doesGlobalDataExist(void): whether "<directory>/" s_memCardGlobalSaveName exists
+// (memo_fileExists).
+TMB_ROUTINE(0x18bef8, "doesGlobalDataExist__17TwistedMemoryCard", calls, v0)
+{
+    memo_fileExists(call, {0x18bf10, 0x18bf24, 0x18bf34, 0x18bf4c, 0x18bf60, 0x18bf74, 0x18bf80},
+                    sym::s_memCardGlobalSaveName);
+}
+TMB_RESUMES(0x18bef8, 0x18bf10u, 0x18bf24u, 0x18bf34u, 0x18bf4cu, 0x18bf60u, 0x18bf74u, 0x18bf80u);
+TMB_WAITS(0x18bef8);
+
+// bool TwistedMemoryCard::doesCoopSaveExist(void): whether "<directory>/" s_memCardCoopSaveName exists
+// (memo_fileExists).
+TMB_ROUTINE(0x18bf98, "doesCoopSaveExist__17TwistedMemoryCard", calls, v0)
+{
+    memo_fileExists(call, {0x18bfb0, 0x18bfc4, 0x18bfd4, 0x18bfec, 0x18c000, 0x18c014, 0x18c020},
+                    sym::s_memCardCoopSaveName);
+}
+TMB_RESUMES(0x18bf98, 0x18bfb0u, 0x18bfc4u, 0x18bfd4u, 0x18bfecu, 0x18c000u, 0x18c014u, 0x18c020u);
+TMB_WAITS(0x18bf98);
+
+// int TwistedMemoryCard::loadGlobalData(TmGlobalMemCardData *data): when checkMemoryCardStatus answers 1 and +0x6c
+// is clear, opens "<directory>/" s_memCardGlobalSaveName, reads 0x48 bytes into data and closes it; returns 1 when
+// all of that worked and the first doubleword read, masked with 0xfffc0000, is 0x4b00000 (its version), else 0.
+// s0 this, s1 data, s2 the status (1).
+TMB_ROUTINE(0x18c4a8, "loadGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    enum : uint32_t
+    {
+        kStatus = 0x18c4c8, kCopied = 0x18c4f4, kSlashed = 0x18c508, kNamed = 0x18c51c, kOpened = 0x18c530,
+        kRead = 0x18c548, kClosed = 0x18c55c
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x70, {{s0, 0x30}, {s1, 0x40}, {s2, 0x50}, {ra, 0x60}});
+        call.move(s0, a0);
+        call.move(s1, a1);
+        if (call.callGuest(8, memo_kCheckStatus, kStatus))
+            return;
+        [[fallthrough]];
+    case kStatus:
+        call.move(s2, v0);
+        call.leave(v0, 0);
+        if (call.reg64(s2) != 1)
+            goto out;
+        if (call.read<int32_t>(call.reg(s0) + 0x6c) != 0)
+            goto out;
+        call.leave(a1, sym::MemoryCard_m_directoryName);
+        call.leave(a0, call.sp());
+        if (call.callGuest(8, memo_kStrcpy, kCopied))
+            return;
+        [[fallthrough]];
+    case kCopied:
+        call.leave(a0, call.sp());
+        call.leave(a1, memo_kSlash);
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kSlashed))
+            return;
+        [[fallthrough]];
+    case kSlashed:
+        call.leave(a1, sym::s_memCardGlobalSaveName);
+        call.leave(a0, call.sp());
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kNamed))
+            return;
+        [[fallthrough]];
+    case kNamed:
+        call.move(a0, s0);
+        call.leave(a1, call.sp());
+        call.leave(a2, 1);
+        call.leave(a3, 1);
+        if (call.callGuest(8, memo_kMcOpen, kOpened))
+            return;
+        [[fallthrough]];
+    case kOpened:
+        call.leave(v0, call.read<int32_t>(call.reg(s0) + 0x8));
+        call.move(a0, s0);
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+        {
+            call.leave(v0, 0);
+            goto out;
+        }
+        call.move(a1, s1);
+        call.leave(a2, 0x48);
+        if (call.callGuest(8, memo_kMcRead, kRead))
+            return;
+        [[fallthrough]];
+    case kRead:
+        call.leave(v1, call.read<int32_t>(call.reg(s0)));
+        call.leave(v0, 0);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+            goto out;
+        call.move(a0, s0);
+        if (call.callGuest(8, memo_kMcClose, kClosed))
+            return;
+        [[fallthrough]];
+    case kClosed:
+    {
+        call.leave(v0, call.read<int32_t>(call.reg(s0)));
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+        {
+            call.leave(v0, 0);
+            goto out;
+        }
+        const uint64_t header = call.read<uint64_t>(call.reg(s1));
+        const uint64_t version = (header & 0xfffc0000ull) ^ 0x4b00000ull;
+        call.leave64(v1, version);
+        call.leave(a0, 0x4b00000);
+        call.leave(v0, 0);
+        if (version == 0)
+            call.move(v0, s2);
+        goto out;
+    }
+    default:
+        return;
+    }
+out:
+    call.close64(0x70, {{ra, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
+}
+TMB_RESUMES(0x18c4a8, 0x18c4c8u, 0x18c4f4u, 0x18c508u, 0x18c51cu, 0x18c530u, 0x18c548u, 0x18c55cu);
+TMB_WAITS(0x18c4a8);
+
+// int TwistedMemoryCard::getChecksum(void *data, int size): the sum of size bytes at data, masked to 18 bits
+// (0x3ffff). a0 the index, a3 the sum; the loop's head (0x18cd38) has a checkpoint on its back edge.
+TMB_ROUTINE(0x18cd28, "getChecksum__17TwistedMemoryCardPvi", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
+    };
+    constexpr uint32_t kNext = 0x18cd38;
+    if (call.from != kNext)
+    {
+        call.leave(a0, 0);
+        call.leave(a3, 0);
+        if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+        {
+            call.leave(v0, 0);
+            return;
+        }
+    }
+    for (;;)
+    {
+        const uint32_t address = call.reg(a1) + call.reg(a0);
+        const uint8_t byte = call.read<uint8_t>(address);
+        call.leave(a0, call.reg(a0) + 1);
+        const bool more = static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a2));
+        call.leave(v1, byte);
+        call.leave(a3, call.reg(a3) + byte);
+        call.leave(v0, more);
+        if (!more)
+            break;
+        if (call.checkpoint(32, kNext))
+            return;
+    }
+    call.leave64(v0, call.reg64(a3) & 0x3ffffull);
+}
+TMB_RESUMES(0x18cd28, 0x18cd38u);
+
+namespace
+{
+    // The two game listings' check of the records read: each record's checksum (an 18-bit field at bit `shift` of its
+    // word at +field) taken out and cleared, getChecksum of the record compared with it; a mismatch fails (false),
+    // else true once count records passed. s0 the stored checksum, s1 the record, s2 the records done, s3 this,
+    // s4 the word's mask without the checksum, s5 0x3ffff, s6 the count's address.
+    struct memo_Records
+    {
+        uint32_t size, field, shift;
+        uint32_t failed, next, summed; // the labels: the failure, the loop's head, getChecksum's return
+    };
+    enum class memo_Check
+    {
+        left, passed, failed
+    };
+    memo_Check memo_checkRecords(const Call &call, const memo_Records &r, bool summed)
+    {
+        enum
+        {
+            v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22
+        };
+        constexpr uint32_t kGetChecksum = 0x18cd28;
+        for (;;)
+        {
+            if (!summed)
+            {
+                const uint32_t record = call.reg(s1);
+                call.leave(s0, call.read<int32_t>(record + r.field));
+                call.move(a0, s3);
+                call.move(a1, s1);
+                call.leave(a2, r.size);
+                call.leave64(v0, call.reg64(s0) & call.reg64(s4));
+                call.leave(s0, call.reg(s0) >> r.shift);
+                call.write<uint32_t>(record + r.field, call.reg(v0));
+                call.leave64(s0, call.reg64(s0) & call.reg64(s5));
+                if (call.callGuest(8, kGetChecksum, r.summed))
+                    return memo_Check::left;
+            }
+            summed = false;
+            const bool bad = call.reg64(s0) != call.reg64(v0);
+            call.leave(s2, call.reg(s2) + 1);
+            if (bad)
+                return call.checkpoint(32, r.failed) ? memo_Check::left : memo_Check::failed;
+            call.leave(v0, call.read<int32_t>(call.reg(s6)));
+            const bool more = call.reg64(s2) < call.reg64(v0);
+            call.leave(v0, more);
+            call.leave(s1, call.reg(s1) + r.size);
+            if (!more)
+                return memo_Check::passed;
+            if (call.checkpoint(32, r.next))
+                return memo_Check::left;
+        }
+    }
+}
+
+// bool TwistedMemoryCard::spGetGameListing(TmSpMemCardData *games, unsigned int &count): when checkMemoryCardStatus
+// answers 1 and +0x6c is clear, opens "<directory>/<directory>" (built at sp + 0x10), reads its 8-byte header to sp,
+// count from the header's second word, count records of 0x14 bytes into games, closes it; then checks each record's
+// checksum (bits 6..23 of its word at +4: memo_checkRecords). False on any failure. A frame of 0xd0: s0 the directory
+// name, s1 the path then the record, s3 this, s6 count, s7 games.
+TMB_ROUTINE(0x18c5a8, "spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRUi", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7,
+        s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSaves = 0x18c5b8, kStatus = 0x18c5e0, kCopied = 0x18c610, kSlashed = 0x18c624, kNamed = 0x18c634,
+        kOpened = 0x18c648, kHeader = 0x18c660, kRead = 0x18c68c, kClosed = 0x18c6a0
+    };
+    constexpr memo_Records kRecords{0x14, 0x4, 6, 0x18c6ac, 0x18c6d0, 0x18c6f4};
+    constexpr uint32_t kFrame = 0xd0;
+    auto *ctx = call.ctx;
+    bool summed = false;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(kFrame, {{s3, 0x70}, {s7, 0xb0}});
+        call.move(s3, a0);
+        [[fallthrough]];
+    case kSaves:
+    {
+        // The rest of the prologue (a label the original has inside it).
+        const uint32_t sp = call.sp();
+        call.write<uint64_t>(sp + 0xa0, call.reg64(s6));
+        call.move(s7, a1);
+        call.write<uint64_t>(sp + 0xc0, call.reg64(ra));
+        call.move(s6, a2);
+        call.write<uint64_t>(sp + 0x90, call.reg64(s5));
+        call.write<uint64_t>(sp + 0x80, call.reg64(s4));
+        call.write<uint64_t>(sp + 0x60, call.reg64(s2));
+        call.write<uint64_t>(sp + 0x50, call.reg64(s1));
+        call.write<uint64_t>(sp + 0x40, call.reg64(s0));
+        if (call.callGuest(8, memo_kCheckStatus, kStatus))
+            return;
+        [[fallthrough]];
+    }
+    case kStatus:
+    {
+        const bool ready = call.reg64(v0) == 1;
+        call.leave(v1, 1);
+        call.leave(v0, 0);
+        if (!ready || call.read<int32_t>(call.reg(s3) + 0x6c) != 0)
+            goto out;
+        call.leave(s0, sym::MemoryCard_m_directoryName);
+        call.leave(s1, call.sp() + 0x10);
+        call.move(a0, s1);
+        call.move(a1, s0);
+        if (call.callGuest(8, memo_kStrcpy, kCopied))
+            return;
+        [[fallthrough]];
+    }
+    case kCopied:
+        call.leave(a1, memo_kSlash);
+        call.move(a0, s1);
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kSlashed))
+            return;
+        [[fallthrough]];
+    case kSlashed:
+        call.move(a1, s0);
+        call.move(a0, s1);
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kNamed))
+            return;
+        [[fallthrough]];
+    case kNamed:
+        call.move(a1, s1);
+        call.move(a0, s3);
+        call.leave(a2, 1);
+        call.leave(a3, 1);
+        if (call.callGuest(8, memo_kMcOpen, kOpened))
+            return;
+        [[fallthrough]];
+    case kOpened:
+        call.leave(v0, call.read<int32_t>(call.reg(s3) + 0x8));
+        call.move(a0, s3);
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+            goto failed;
+        call.leave(a1, call.sp());
+        call.leave(a2, 8);
+        if (call.callGuest(8, memo_kMcRead, kHeader))
+            return;
+        [[fallthrough]];
+    case kHeader:
+        call.leave(v1, call.read<int32_t>(call.reg(s3)));
+        call.leave(v0, 0);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+            goto out;
+        call.leave(v0, call.read<int32_t>(call.sp() + 0x4));
+        call.leave(a2, kRecords.size);
+        call.move(a0, s3);
+        call.move(a1, s7);
+        call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), kRecords.size));
+        call.write<uint32_t>(call.reg(s6), call.reg(v0));
+        if (call.callGuest(8, memo_kMcRead, kRead))
+            return;
+        [[fallthrough]];
+    case kRead:
+        call.leave(v1, call.read<int32_t>(call.reg(s3)));
+        call.leave(v0, 0);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+            goto out;
+        call.move(a0, s3);
+        if (call.callGuest(8, memo_kMcClose, kClosed))
+            return;
+        [[fallthrough]];
+    case kClosed:
+        call.leave(v0, call.read<int32_t>(call.reg(s3)));
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+            goto failed;
+        call.leave(v0, call.read<int32_t>(call.reg(s6)));
+        call.leave(s2, 0);
+        if (call.reg64(v0) == 0)
+            goto passed;
+        call.leave64(s4, 0xffffffffff00003full);
+        call.move(s1, s7);
+        call.leave(s5, 0x3ffff);
+        break;
+    case kRecords.failed:
+        goto failed;
+    case kRecords.next:
+        break;
+    case kRecords.summed:
+        summed = true;
+        break;
+    default:
+        return;
+    }
+    switch (memo_checkRecords(call, kRecords, summed))
+    {
+    case memo_Check::left:
+        return;
+    case memo_Check::failed:
+        goto failed;
+    case memo_Check::passed:
+        break;
+    }
+passed:
+    call.leave(v0, 1);
+    goto out;
+failed:
+    call.leave(v0, 0);
+out:
+    call.close64(kFrame, {{ra, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s3, 0x70}, {s2, 0x60},
+                          {s1, 0x50}, {s0, 0x40}});
+}
+TMB_RESUMES(0x18c5a8, 0x18c5b8u, 0x18c5e0u, 0x18c610u, 0x18c624u, 0x18c634u, 0x18c648u, 0x18c660u, 0x18c68cu, 0x18c6a0u, 0x18c6acu, 0x18c6d0u, 0x18c6f4u);
+TMB_WAITS(0x18c5a8);
+
+// bool TwistedMemoryCard::coopGetGameListing(TmCoopMemCardData *games, unsigned int &count): as spGetGameListing for
+// the file "<directory>/" s_memCardCoopSaveName (built at sp + 0x10), records of 0x24 bytes with their checksum at
+// bits 12..29 of +8; no file: count 0, true. A frame of 0xc0: s0 the path, s1 games then the record, s3 this,
+// s6 count.
+TMB_ROUTINE(0x18c958, "coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDataRUi", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7,
+        s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, ra = 31
+    };
+    enum : uint32_t
+    {
+        kStatus = 0x18c98c, kCopied = 0x18c9b8, kSlashed = 0x18c9cc, kNamed = 0x18c9e0, kExists = 0x18c9ec,
+        kOpened = 0x18ca0c, kHeader = 0x18ca24, kRead = 0x18ca50, kClosed = 0x18ca64
+    };
+    constexpr memo_Records kRecords{0x24, 0x8, 12, 0x18ca70, 0x18ca90, 0x18cab4};
+    constexpr uint32_t kFrame = 0xc0;
+    auto *ctx = call.ctx;
+    bool summed = false;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(kFrame, {{s3, 0x70}, {s6, 0xa0}, {s1, 0x50}, {ra, 0xb0}, {s5, 0x90}, {s4, 0x80}, {s2, 0x60},
+                             {s0, 0x40}});
+        call.move(s3, a0);
+        call.move(s6, a2);
+        call.move(s1, a1);
+        if (call.callGuest(8, memo_kCheckStatus, kStatus))
+            return;
+        [[fallthrough]];
+    case kStatus:
+    {
+        const bool ready = call.reg64(v0) == 1;
+        call.leave(v1, 1);
+        call.leave(v0, 0);
+        if (!ready || call.read<int32_t>(call.reg(s3) + 0x6c) != 0)
+            goto out;
+        call.leave(s0, call.sp() + 0x10);
+        call.leave(a1, sym::MemoryCard_m_directoryName);
+        call.move(a0, s0);
+        if (call.callGuest(8, memo_kStrcpy, kCopied))
+            return;
+        [[fallthrough]];
+    }
+    case kCopied:
+        call.leave(a1, memo_kSlash);
+        call.move(a0, s0);
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kSlashed))
+            return;
+        [[fallthrough]];
+    case kSlashed:
+        call.leave(a1, sym::s_memCardCoopSaveName);
+        call.move(a0, s0);
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kNamed))
+            return;
+        [[fallthrough]];
+    case kNamed:
+        call.move(a0, s3);
+        call.move(a1, s0);
+        if (call.callGuest(8, memo_kDoesFileExist, kExists))
+            return;
+        [[fallthrough]];
+    case kExists:
+        call.move(a1, s0);
+        if (call.reg64(v0) == 0)
+        {
+            call.write<uint32_t>(call.reg(s6), 0);
+            goto passed;
+        }
+        call.move(a0, s3);
+        call.leave(a2, 1);
+        call.leave(a3, 1);
+        if (call.callGuest(8, memo_kMcOpen, kOpened))
+            return;
+        [[fallthrough]];
+    case kOpened:
+        call.leave(v0, call.read<int32_t>(call.reg(s3) + 0x8));
+        call.move(a0, s3);
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+            goto failed;
+        call.leave(a1, call.sp());
+        call.leave(a2, 8);
+        if (call.callGuest(8, memo_kMcRead, kHeader))
+            return;
+        [[fallthrough]];
+    case kHeader:
+        call.leave(v1, call.read<int32_t>(call.reg(s3)));
+        call.leave(v0, 0);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+            goto out;
+        call.leave(v0, call.read<int32_t>(call.sp() + 0x4));
+        call.move(a0, s3);
+        call.move(a1, s1);
+        call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), kRecords.size));
+        call.write<uint32_t>(call.reg(s6), call.reg(v0));
+        if (call.callGuest(8, memo_kMcRead, kRead))
+            return;
+        [[fallthrough]];
+    case kRead:
+        call.leave(v1, call.read<int32_t>(call.reg(s3)));
+        call.leave(v0, 0);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+            goto out;
+        call.move(a0, s3);
+        if (call.callGuest(8, memo_kMcClose, kClosed))
+            return;
+        [[fallthrough]];
+    case kClosed:
+        call.leave(v0, call.read<int32_t>(call.reg(s3)));
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+            goto failed;
+        call.leave(v0, call.read<int32_t>(call.reg(s6)));
+        call.leave(s2, 0);
+        if (call.reg64(v0) == 0)
+            goto passed;
+        call.leave(s5, 0x3ffff);
+        call.leave64(s4, 0xffffffffc0000fffull);
+        break;
+    case kRecords.failed:
+        goto failed;
+    case kRecords.next:
+        break;
+    case kRecords.summed:
+        summed = true;
+        break;
+    default:
+        return;
+    }
+    switch (memo_checkRecords(call, kRecords, summed))
+    {
+    case memo_Check::left:
+        return;
+    case memo_Check::failed:
+        goto failed;
+    case memo_Check::passed:
+        break;
+    }
+passed:
+    call.leave(v0, 1);
+    goto out;
+failed:
+    call.leave(v0, 0);
+out:
+    call.close64(kFrame, {{ra, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50},
+                          {s0, 0x40}});
+}
+TMB_RESUMES(0x18c958, 0x18c98cu, 0x18c9b8u, 0x18c9ccu, 0x18c9e0u, 0x18c9ecu, 0x18ca0cu, 0x18ca24u, 0x18ca50u, 0x18ca64u, 0x18ca70u, 0x18ca90u, 0x18cab4u);
+TMB_WAITS(0x18c958);
+
+namespace
+{
+    enum : uint32_t
+    {
+        memo_kScrambleIcons = 0x1dd520,   // MemoryCard::scrambleIconFiles(void)
+        memo_kUnscrambleIcons = 0x1dd5d0, // MemoryCard::unscrambleIconFiles(void)
+        memo_kCreateDirectory = 0x1dd070, // MemoryCard::createUserDirectory(bool, bool)
+        memo_kMcWrite = 0x1dec70,         // MemoryCard::mcWrite(void *, int)
+        memo_kMcSeek = 0x1de310,          // MemoryCard::mcSeek(int, int)
+        memo_kGetChecksum = 0x18cd28,     // TwistedMemoryCard::getChecksum(void *, int)
+    };
+}
+
+// bool TwistedMemoryCard::spSaveGame(unsigned int slot, TmSpMemCardData *game): when checkMemoryCardStatus answers 1
+// and +0x6c is clear, scrambleIconFiles (it must answer 1 too); the Twisted directory created (createUserDirectory(
+// true, true)) unless doesTwistedDirectoryExist (status at sp + 0x40) says it exists with status 1. The game's
+// checksum (getChecksum of its 0x14 bytes with bits 6..23 of +4 cleared) put in those bits; "<directory>/<directory>"
+// (built at sp + 0x10) opened (mode 3), its 8-byte header read to sp; the header's count (sp + 4) raised to slot + 1
+// when slot is not under it (slot then the old count); the header written back at 0, the game at slot * 0x14; closed;
+// answers unscrambleIconFiles. False on any failure. A frame of 0xc0: s0 the status 1 then the mask 0xff00003f, s1
+// the status then the path, s2 the directory's name, s3 this, s4 game, s5 slot.
+TMB_ROUTINE(0x18c740, "spSaveGame__17TwistedMemoryCardUiP15TmSpMemCardData", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, ra = 31
+    };
+    enum : uint32_t
+    {
+        kStatus = 0x18c770, kScrambled = 0x18c794, kDirectory = 0x18c7ac, kCreated = 0x18c7d4, kCopied = 0x18c7f0,
+        kSlashed = 0x18c808, kNamed = 0x18c81c, kSummed = 0x18c838, kOpened = 0x18c86c, kHeader = 0x18c884,
+        kRewound = 0x18c89c, kHeaderWritten = 0x18c8cc, kSought = 0x18c8ec, kWritten = 0x18c904, kClosed = 0x18c918,
+        kUnscrambled = 0x18c934
+    };
+    constexpr uint32_t kFrame = 0xc0;
+    constexpr uint64_t kMask = 0xffffffffff00003full; // the word at +4 without the checksum
+    auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(kFrame, {{s3, 0x80}, {s5, 0xa0}, {s4, 0x90}, {s1, 0x60}, {ra, 0xb0}, {s2, 0x70}, {s0, 0x50}});
+        call.move(s3, a0);
+        call.move(s5, a1);
+        call.move(s4, a2);
+        if (call.callGuest(8, memo_kCheckStatus, kStatus))
+            return;
+        [[fallthrough]];
+    case kStatus:
+        call.move(s1, v0);
+        call.leave(v0, 0);
+        if (call.reg64(s1) != 1 || call.read<int32_t>(call.reg(s3) + 0x6c) != 0)
+            goto out;
+        call.move(a0, s3);
+        if (call.callGuest(8, memo_kScrambleIcons, kScrambled))
+            return;
+        [[fallthrough]];
+    case kScrambled:
+        call.move(s0, v0);
+        call.leave(v0, 0);
+        if (call.reg64(s0) != call.reg64(s1))
+            goto out;
+        call.move(a0, s3);
+        call.leave(a1, call.sp() + 0x40);
+        if (call.callGuest(8, memo_kTwistedDirExists, kDirectory))
+            return;
+        [[fallthrough]];
+    case kDirectory:
+    {
+        const bool exists = call.reg64(v0) != 0;
+        call.leave(v0, call.read<int32_t>(call.sp() + 0x40));
+        call.leave(s2, 0x4c0000);
+        if (!exists || call.reg64(v0) != call.reg64(s0))
+        {
+            call.move(a0, s3);
+            call.leave(a2, 1);
+            call.leave(a1, 1);
+            if (call.callGuest(8, memo_kCreateDirectory, kCreated))
+                return;
+        }
+        [[fallthrough]];
+    }
+    case kCreated:
+        call.leave(s1, call.sp() + 0x10);
+        call.leave(s2, sym::MemoryCard_m_directoryName);
+        call.move(a0, s1);
+        call.move(a1, s2);
+        if (call.callGuest(8, memo_kStrcpy, kCopied))
+            return;
+        [[fallthrough]];
+    case kCopied:
+        call.leave64(s0, 0xffffffffff000000ull);
+        call.leave(a1, memo_kSlash);
+        call.move(a0, s1);
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kSlashed))
+            return;
+        [[fallthrough]];
+    case kSlashed:
+        call.leave64(s0, kMask);
+        call.move(a1, s2);
+        call.move(a0, s1);
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kNamed))
+            return;
+        [[fallthrough]];
+    case kNamed:
+    {
+        const uint32_t game = call.reg(s4);
+        call.move(a0, s3);
+        call.move(a1, s4);
+        call.leave(a2, 0x14);
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(game + 4))) & call.reg64(s0));
+        call.write<uint32_t>(game + 4, call.reg(v1));
+        if (call.callGuest(8, memo_kGetChecksum, kSummed))
+            return;
+        [[fallthrough]];
+    }
+    case kSummed:
+    {
+        const uint32_t game = call.reg(s4);
+        call.leave(v1, 0x3ffff);
+        call.move(a1, s1);
+        call.leave(v0, (call.reg(v0) & 0x3ffff) << 6);
+        call.move(a0, s3);
+        call.leave64(a3, (static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(game + 4))) & call.reg64(s0)) |
+                             call.reg64(v0));
+        call.leave(a2, 3);
+        call.write<uint32_t>(game + 4, call.reg(a3));
+        call.leave(a3, 1);
+        if (call.callGuest(8, memo_kMcOpen, kOpened))
+            return;
+        [[fallthrough]];
+    }
+    case kOpened:
+        call.leave(v0, call.read<int32_t>(call.reg(s3) + 0x8));
+        call.leave(a1, call.sp());
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+            goto failed;
+        call.move(a0, s3);
+        call.leave(a2, 8);
+        if (call.callGuest(8, memo_kMcRead, kHeader))
+            return;
+        [[fallthrough]];
+    case kHeader:
+        call.leave(v1, call.read<int32_t>(call.reg(s3)));
+        call.leave(a1, 0);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+            goto failed;
+        call.move(a0, s3);
+        call.leave(a2, 0);
+        if (call.callGuest(8, memo_kMcSeek, kRewound))
+            return;
+        [[fallthrough]];
+    case kRewound:
+    {
+        const int32_t status = call.read<int32_t>(call.reg(s3));
+        call.leave(v0, status);
+        call.leave(v1, call.read<int32_t>(call.sp() + 0x4));
+        if (status < 0)
+            goto failed;
+        const bool under = call.reg64(s5) < call.reg64(v1);
+        call.leave(v0, under);
+        call.move(a0, s3);
+        if (!under)
+        {
+            call.move(s5, v1);
+            call.leave(v0, call.reg(s5) + 1);
+            call.write<uint32_t>(call.sp() + 0x4, call.reg(v0));
+        }
+        call.leave(a1, call.sp());
+        call.leave(a2, 8);
+        if (call.callGuest(8, memo_kMcWrite, kHeaderWritten))
+            return;
+        [[fallthrough]];
+    }
+    case kHeaderWritten:
+        call.leave(v1, call.read<int32_t>(call.reg(s3)));
+        call.leave(a1, 0x14);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+            goto failed;
+        call.move(a0, s3);
+        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), 0x14));
+        call.leave(a2, 1);
+        if (call.callGuest(8, memo_kMcSeek, kSought))
+            return;
+        [[fallthrough]];
+    case kSought:
+        call.leave(v0, call.read<int32_t>(call.reg(s3)));
+        call.move(a1, s4);
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+            goto failed;
+        call.move(a0, s3);
+        call.leave(a2, 0x14);
+        if (call.callGuest(8, memo_kMcWrite, kWritten))
+            return;
+        [[fallthrough]];
+    case kWritten:
+        call.leave(v1, call.read<int32_t>(call.reg(s3)));
+        call.leave(v0, 0);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+            goto out;
+        call.move(a0, s3);
+        if (call.callGuest(8, memo_kMcClose, kClosed))
+            return;
+        [[fallthrough]];
+    case kClosed:
+        call.leave(v0, call.read<int32_t>(call.reg(s3)));
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+            goto failed;
+        call.move(a0, s3);
+        if (call.callGuest(8, memo_kUnscrambleIcons, kUnscrambled))
+            return;
+        goto out;
+    case kUnscrambled:
+        goto out;
+    default:
+        return;
+    }
+failed:
+    call.leave(v0, 0);
+out:
+    call.close64(kFrame, {{ra, 0xb0}, {s5, 0xa0}, {s4, 0x90}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}});
+}
+TMB_RESUMES(0x18c740, 0x18c770u, 0x18c794u, 0x18c7acu, 0x18c7d4u, 0x18c7f0u, 0x18c808u, 0x18c81cu, 0x18c838u, 0x18c86cu, 0x18c884u, 0x18c89cu, 0x18c8ccu, 0x18c8ecu, 0x18c904u, 0x18c918u, 0x18c934u);
+TMB_WAITS(0x18c740);
+
+// bool TwistedMemoryCard::coopSaveGame(unsigned int slot, TmCoopMemCardData *game): as spSaveGame for the file
+// "<directory>/" s_memCardCoopSaveName (built at sp + 0x10), without the icon scrambling: a new file (doesFileExist
+// false) is opened with mode 0x203 and its header's count (sp + 4) set to 1; an existing one opened with mode 3, its
+// header read, the count raised to slot + 1 when slot is not under it, and the file rewound. The game's checksum
+// (records of 0x24 bytes) goes to bits 12..29 of its word at +8; the header written, the game at slot * 0x24; closed;
+// true when the close's status is not negative. A failed write or seek leaves through a checkpoint. A frame of 0xb0:
+// s0 the status 1, the path, then the mask 0xc0000fff; s1 this; s2 0x4c0000; s3 game; s4 slot.
+TMB_ROUTINE(0x18caf8, "coopSaveGame__17TwistedMemoryCardUiP17TmCoopMemCardData", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, ra = 31
+    };
+    enum : uint32_t
+    {
+        kStatus = 0x18cb24, kDirectory = 0x18cb4c, kCreated = 0x18cb74, kCopied = 0x18cb8c, kSlashed = 0x18cba0,
+        kNamed = 0x18cbb4, kExists = 0x18cbc0, kCreatedFile = 0x18cbe4, kOpened = 0x18cc00, kHeader = 0x18cc18,
+        kRewound = 0x18cc48, kFailed = 0x18cc54, kSummed = 0x18cc7c, kHeaderWritten = 0x18ccac, kSought = 0x18cccc,
+        kWritten = 0x18cce4, kClosed = 0x18ccf8
+    };
+    constexpr uint32_t kFrame = 0xb0;
+    constexpr uint64_t kMask = 0xffffffffc0000fffull; // the word at +8 without the checksum
+    auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(kFrame, {{s1, 0x60}, {s4, 0x90}, {s3, 0x80}, {s0, 0x50}, {ra, 0xa0}, {s2, 0x70}});
+        call.move(s1, a0);
+        call.move(s4, a1);
+        call.move(s3, a2);
+        if (call.callGuest(8, memo_kCheckStatus, kStatus))
+            return;
+        [[fallthrough]];
+    case kStatus:
+        call.move(s0, v0);
+        call.leave(v0, 0);
+        if (call.reg64(s0) != 1 || call.read<int32_t>(call.reg(s1) + 0x6c) != 0)
+            goto out;
+        call.move(a0, s1);
+        call.leave(a1, call.sp() + 0x40);
+        if (call.callGuest(8, memo_kTwistedDirExists, kDirectory))
+            return;
+        [[fallthrough]];
+    case kDirectory:
+    {
+        const bool exists = call.reg64(v0) != 0;
+        call.leave(v0, call.read<int32_t>(call.sp() + 0x40));
+        call.leave(s2, 0x4c0000);
+        if (!exists || call.reg64(v0) != call.reg64(s0))
+        {
+            call.move(a0, s1);
+            call.leave(a2, 1);
+            call.leave(a1, 1);
+            if (call.callGuest(8, memo_kCreateDirectory, kCreated))
+                return;
+        }
+        [[fallthrough]];
+    }
+    case kCreated:
+        call.leave(s0, call.sp() + 0x10);
+        call.leave(a1, sym::MemoryCard_m_directoryName);
+        call.move(a0, s0);
+        if (call.callGuest(8, memo_kStrcpy, kCopied))
+            return;
+        [[fallthrough]];
+    case kCopied:
+        call.leave(a1, memo_kSlash);
+        call.move(a0, s0);
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kSlashed))
+            return;
+        [[fallthrough]];
+    case kSlashed:
+        call.leave(a1, sym::s_memCardCoopSaveName);
+        call.move(a0, s0);
+        call.leave(a2, memo_kPathLength);
+        if (call.callGuest(8, memo_kStrncat, kNamed))
+            return;
+        [[fallthrough]];
+    case kNamed:
+        call.move(a0, s1);
+        call.move(a1, s0);
+        if (call.callGuest(8, memo_kDoesFileExist, kExists))
+            return;
+        [[fallthrough]];
+    case kExists:
+    {
+        const bool exists = (call.reg64(v0) ^ 1) == 0;
+        call.leave(v0, 1);
+        call.move(a1, s0);
+        call.move(a0, s1);
+        call.leave(a3, 1);
+        if (!exists)
+        {
+            // A new file: a header of one game.
+            call.write<uint32_t>(call.sp() + 0x4, 1);
+            call.leave(a2, 0x203);
+            if (call.callGuest(8, memo_kMcOpen, kCreatedFile))
+                return;
+            goto created;
+        }
+        call.leave(a2, 3);
+        if (call.callGuest(8, memo_kMcOpen, kOpened))
+            return;
+        goto opened;
+    }
+    case kCreatedFile:
+    created:
+        call.leave(v0, call.read<int32_t>(call.reg(s1) + 0x8));
+        goto ready;
+    case kOpened:
+    opened:
+        call.leave(v0, call.read<int32_t>(call.reg(s1) + 0x8));
+        call.move(a0, s1);
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+            goto failed;
+        call.leave(a1, call.sp());
+        call.leave(a2, 8);
+        if (call.callGuest(8, memo_kMcRead, kHeader))
+            return;
+        [[fallthrough]];
+    case kHeader:
+    {
+        const int32_t status = call.read<int32_t>(call.reg(s1));
+        call.leave(v1, call.read<int32_t>(call.sp() + 0x4));
+        if (status < 0)
+            goto failed;
+        const bool under = call.reg64(s4) < call.reg64(v1);
+        call.leave(v0, under);
+        call.move(a0, s1);
+        if (!under)
+        {
+            call.move(s4, v1);
+            call.leave(v0, call.reg(s4) + 1);
+            call.write<uint32_t>(call.sp() + 0x4, call.reg(v0));
+        }
+        call.leave(a1, 0);
+        call.leave(a2, 0);
+        if (call.callGuest(8, memo_kMcSeek, kRewound))
+            return;
+        [[fallthrough]];
+    }
+    case kRewound:
+        call.leave(v0, call.read<int32_t>(call.reg(s1)));
+    ready:
+    {
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+            goto failed;
+        const uint32_t game = call.reg(s3);
+        call.leave(v0, call.read<int32_t>(game + 0x8));
+        call.leave64(s0, kMask);
+        call.move(a0, s1);
+        call.leave64(v0, call.reg64(v0) & kMask);
+        call.move(a1, s3);
+        call.write<uint32_t>(game + 0x8, call.reg(v0));
+        call.leave(a2, 0x24);
+        if (call.callGuest(8, memo_kGetChecksum, kSummed))
+            return;
+        [[fallthrough]];
+    }
+    case kSummed:
+    {
+        const uint32_t game = call.reg(s3);
+        call.leave(v1, 0x3ffff);
+        call.move(a0, s1);
+        call.leave(v0, (call.reg(v0) & 0x3ffff) << 12);
+        call.leave(a1, call.sp());
+        call.leave64(a3, (static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(game + 0x8))) & kMask) |
+                             call.reg64(v0));
+        call.leave(a2, 8);
+        call.write<uint32_t>(game + 0x8, call.reg(a3));
+        if (call.callGuest(8, memo_kMcWrite, kHeaderWritten))
+            return;
+        [[fallthrough]];
+    }
+    case kHeaderWritten:
+        call.leave(v1, call.read<int32_t>(call.reg(s1)));
+        call.leave(a1, 0x24);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+        {
+            if (call.checkpoint(32, kFailed))
+                return;
+            goto failed;
+        }
+        call.move(a0, s1);
+        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), 0x24));
+        call.leave(a2, 1);
+        if (call.callGuest(8, memo_kMcSeek, kSought))
+            return;
+        [[fallthrough]];
+    case kSought:
+        call.leave(v0, call.read<int32_t>(call.reg(s1)));
+        call.move(a1, s3);
+        if (static_cast<int32_t>(call.reg(v0)) < 0)
+        {
+            if (call.checkpoint(32, kFailed))
+                return;
+            goto failed;
+        }
+        call.move(a0, s1);
+        call.leave(a2, 0x24);
+        if (call.callGuest(8, memo_kMcWrite, kWritten))
+            return;
+        [[fallthrough]];
+    case kWritten:
+        call.leave(v1, call.read<int32_t>(call.reg(s1)));
+        call.leave(v0, 0);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+            goto out;
+        call.move(a0, s1);
+        if (call.callGuest(8, memo_kMcClose, kClosed))
+            return;
+        [[fallthrough]];
+    case kClosed:
+    {
+        const int32_t status = call.read<int32_t>(call.reg(s1));
+        call.leave(v1, status);
+        call.leave(v0, -1 < status);
+        goto out;
+    }
+    case kFailed:
+        goto failed;
+    default:
+        return;
+    }
+failed:
+    call.leave(v0, 0);
+out:
+    call.close64(kFrame, {{ra, 0xa0}, {s4, 0x90}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}});
+}
+TMB_RESUMES(0x18caf8, 0x18cb24u, 0x18cb4cu, 0x18cb74u, 0x18cb8cu, 0x18cba0u, 0x18cbb4u, 0x18cbc0u, 0x18cbe4u, 0x18cc00u, 0x18cc18u, 0x18cc48u, 0x18cc54u, 0x18cc7cu, 0x18ccacu, 0x18ccccu, 0x18cce4u, 0x18ccf8u);
+TMB_WAITS(0x18caf8);

@@ -4,6 +4,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -126,3 +127,102 @@ TMB_ROUTINE(0x1c1748, "setTRXDIR__FPUiUi", calls, v0)
     adWord(call, 0x53, low(call, a1), 0x1c1760);
 }
 TMB_RESUMES(0x1c1748, 0x1c1760u);
+
+// void startDisplay(int field): waits for the library's call at 0x203b80 (with 0) to return something other than
+// `field` (a checkpoint each time round), then isCountVblank = 1. s0 keeps field.
+TMB_ROUTINE(0x1c1a10, "startDisplay__Fi", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAskField = 0x203b80, kAgain = 0x1c1a20, kAsked = 0x1c1a28
+    };
+    uint32_t from = call.from;
+    if (from == 0)
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+    }
+    else if (from != kAgain && from != kAsked)
+        return;
+    for (;;)
+    {
+        if (from != kAsked)
+        {
+            call.leave(a0, 0);
+            if (call.callGuest(8, kAskField, kAsked))
+                return;
+        }
+        const bool same = call.reg64(v0) == call.reg64(s0);
+        call.leave(v0, 1);
+        if (!same)
+            break;
+        if (call.checkpoint(32, kAgain))
+            return;
+        from = 0;
+    }
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+    call.write<uint32_t>(sym::isCountVblank, call.reg(v0));
+}
+TMB_RESUMES(0x1c1a10, 0x1c1a20u, 0x1c1a28u);
+TMB_WAITS(0x1c1a10);
+
+// void dispCreate(_Display *display, int width, int height): the display's flags (isCountVblank, isFrameEnd, isUp,
+// handler_error) cleared; +0x30 width, +0x34 height, +0x28 0, +0x2c its size in 64x32 pages ((width + 63) / 64 *
+// (height + 31) / 32, through a mult); the library's call at 0x203538(display, 0, 640, 448, 0, 0); then +0x10's bits
+// 9..14 set to 0xa (0x1400).
+TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSetDoubleBuffer = 0x203538, kSet = 0x1c1398
+    };
+    if (call.from == 0)
+    {
+        const uint32_t width = call.arg(1), height = call.arg(2);
+        call.move(t2, a2);
+        call.move(t1, a1);
+        // The divisions rounded up, as C's signed division by a power of two.
+        const auto roundUp = [](uint32_t n, uint32_t add, int shift) {
+            const uint32_t up = n + add;
+            return static_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(up) < 0 ? up + add : up) >> shift);
+        };
+        const uint32_t rows = roundUp(height, 0x1f, 5), columns = roundUp(width, 0x3f, 6);
+        call.leave(v0, rows << 11);
+        call.write<uint32_t>(sym::isCountVblank, 0);
+        call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, columns, call.reg(v0)));
+        call.write<uint32_t>(sym::isFrameEnd, 0);
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.write<uint32_t>(sym::isUp, 0);
+        call.move(s0, a0);
+        call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 11));
+        call.write<uint32_t>(sym::handler_error, 0);
+        const uint32_t display = call.reg(s0);
+        call.write<uint32_t>(display + 0x30, call.reg(t1));
+        call.write<uint32_t>(display + 0x28, 0);
+        call.write<uint32_t>(display + 0x2c, call.reg(v1));
+        call.write<uint32_t>(display + 0x34, call.reg(t2));
+        call.leave(a1, 0);
+        call.leave(a2, 0x280);
+        call.leave(a3, 0x1c0);
+        call.leave(t0, 0);
+        call.leave(t1, 0);
+        if (call.callGuest(8, kSetDoubleBuffer, kSet))
+            return;
+    }
+    else if (call.from != kSet)
+        return;
+    const uint32_t display = call.reg(s0);
+    call.leave(v1, 0xffff81ff);
+    call.leave(v0, (call.read<uint32_t>(display + 0x10) & call.reg(v1)) | 0x1400);
+    call.write<uint32_t>(display + 0x10, call.reg(v0));
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1c1310, 0x1c1398u);

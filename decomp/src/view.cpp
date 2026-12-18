@@ -700,3 +700,459 @@ TMB_ROUTINE(0x1fd638, "viewSetVUPacketMat__FPA3_fT0T0", leaf, v0)
     call.leave(14, 0x230000u); // t6
     call.leave(15, 0x230000u); // t7
 }
+
+// ---- Drafted by hand from the lifted routines (drafts/u) ------------------------------------------------------------
+
+namespace
+{
+    // worldCtx: 4 entries of 0xf0 bytes (one a view); +4, +8 and +0xc pointers to the sky's camera systems (_cs *).
+    constexpr uint32_t dru_kWorldCtxSize = 0xf0;
+
+    // viewSetSkyNode's loop over the four worldCtx entries: the node (a0) stored in the first word of the object the
+    // entry's pointer at `field` points to, when there is one. v0 the entry's field, a1 counting down from 3, v1 the
+    // pointer.
+    void dru_viewSetSkyNodes(const Call &call, uint32_t field, uint32_t loop, bool resumed)
+    {
+        enum
+        {
+            v0 = 2, v1 = 3, a0 = 4, a1 = 5
+        };
+        if (!resumed)
+        {
+            call.leave(a1, 3);
+            call.leave(v0, sym::worldCtx + field);
+        }
+        for (;;)
+        {
+            const uint32_t object = call.read<uint32_t>(call.reg(v0));
+            call.leave(v1, object);
+            if (object != 0)
+                call.write<uint32_t>(object, call.reg(a0));
+            call.leave(a1, call.reg(a1) - 1);
+            call.leave(v0, call.reg(v0) + dru_kWorldCtxSize);
+            if (static_cast<int32_t>(call.reg(a1)) < 0)
+                return;
+            if (call.checkpoint(32, loop))
+                return;
+        }
+    }
+
+    // viewSetBgColor and viewSetTODBgColor (unsigned long r, g, b, a): unless todActive() says otherwise (`fillWhenTod`:
+    // fill when it is active, else when it is not), the GS RGBAQ value r | g << 8 | b << 16 | a << 24 | 1.0f << 32
+    // written to each of the 4 views' draw buffers (viewDb, 0x360 bytes a view) at +0x1b0 and +0x320; then the four
+    // values, cut to 32 bits, stored in the globals given. s0-s3 g, b, a, r; a1 the buffer, t1 its end, v1 the value.
+    // `raAfterCall`: the original reloads ra right after todActive (viewSetBgColor), else only after its loop.
+    struct DruBackground
+    {
+        bool fillWhenTod, raAfterCall;
+        uint32_t asked, loop;
+        uint32_t r, g, b, a;
+    };
+    void dru_viewSetBackground(const Call &call, const DruBackground &bg)
+    {
+        enum
+        {
+            v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
+        };
+        constexpr uint32_t kTodActive = 0x1f7c00;
+        constexpr uint64_t kQ = 0xfe00ull << 46; // 1.0f in the upper word
+        const auto loadRa = [&] { call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40)); };
+        const auto cut = [&] {
+            call.leave(a0, call.reg(s3));
+            call.leave(t0, call.reg(s0));
+            call.leave(a2, call.reg(s1));
+            call.leave(a3, call.reg(s2));
+        };
+        if (call.from == bg.loop)
+            goto fill;
+        if (call.from == 0)
+        {
+            call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
+            call.move(s3, a0);
+            call.move(s2, a3);
+            call.move(s1, a2);
+            call.move(s0, a1);
+            if (call.callGuest(8, kTodActive, bg.asked))
+                return;
+        }
+        else if (call.from != bg.asked)
+            return;
+        {
+            const bool active = call.reg64(v0) != 0;
+            if (bg.raAfterCall)
+                loadRa();
+            if (active != bg.fillWhenTod)
+            {
+                cut();
+                loadRa();
+                goto store;
+            }
+            const uint64_t value = call.reg64(s3) | (call.reg64(s2) << 24) | (call.reg64(s1) << 16) |
+                                   (call.reg64(s0) << 8) | kQ;
+            call.leave64(v1, value);
+            call.leave(a1, sym::viewDb + 0x1b0);
+            call.leave(t1, sym::viewDb + 0x1b0 + 0xd80);
+            cut();
+        }
+    fill:
+        for (;;)
+        {
+            const uint32_t at = call.reg(a1);
+            call.write<uint64_t>(at, call.reg64(v1));
+            call.write<uint64_t>(at + 0x170, call.reg64(v1));
+            call.leave(a1, at + 0x360);
+            const bool more = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(t1));
+            call.leave(v0, more);
+            if (!more)
+                break;
+            if (call.checkpoint(32, bg.loop))
+                return;
+        }
+        loadRa();
+    store:
+        call.close64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.write<uint32_t>(bg.r, call.reg(a0));
+        call.write<uint32_t>(bg.g, call.reg(t0));
+        call.write<uint32_t>(bg.b, call.reg(a2));
+        call.write<uint32_t>(bg.a, call.reg(a3));
+    }
+}
+
+// void viewGetTOD(int *, float *, _todInfo14 *): todGetTOD with the same arguments (a jump).
+TMB_ROUTINE(0x1fd160, "viewGetTOD__FPiPfP10_todInfo14", calls, none)
+{
+    call.jumpGuest(0x1f7c10); // todGetTOD__FPiPfP10_todInfo14
+}
+
+// void viewSetTOD(int, float, void *, float): todSetTOD with the same arguments (a jump).
+TMB_ROUTINE(0x1fd168, "viewSetTOD__FifPvf", calls, none)
+{
+    call.jumpGuest(0x1f7e40); // todSetTOD__FifPvf
+}
+
+// void viewSetNumViews(int n): viewNumViews = n.
+TMB_ROUTINE(0x1fdb88, "viewSetNumViews__Fi", leaf, none)
+{
+    call.write<uint32_t>(sym::viewNumViews, call.arg(0));
+}
+TMB_WAITS(0x1fdb88);
+
+// int viewIsRearSmallActive(void): viewRearSmallActive.
+TMB_ROUTINE(0x1fdc48, "viewIsRearSmallActive__Fv", leaf, v0)
+{
+    call.ret(call.read<uint32_t>(sym::viewRearSmallActive));
+}
+TMB_WAITS(0x1fdc48);
+
+// int viewGetRearViewConfig(void): viewRearViewConfig.
+TMB_ROUTINE(0x1fdc50, "viewGetRearViewConfig__Fv", leaf, v0)
+{
+    call.ret(call.read<uint32_t>(sym::viewRearViewConfig));
+}
+TMB_WAITS(0x1fdc50);
+
+// void viewTweakInit(void): does nothing.
+TMB_ROUTINE(0x1fde98, "viewTweakInit__Fv", leaf, none)
+{
+}
+TMB_WAITS(0x1fde98);
+
+// _viewDef *viewGetDefByName(_viewports v): &viewDef[v] (0xb0 bytes each; the mult leaves HI/LO).
+TMB_ROUTINE(0x1fe578, "viewGetDefByName__F10_viewports", leaf, v0)
+{
+    enum
+    {
+        v1 = 3, a0 = 4
+    };
+    auto *ctx = call.ctx;
+    call.leave(v1, 0xb0);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0xb0));
+    call.ret(sym::viewDef + call.reg(a0));
+}
+TMB_WAITS(0x1fe578);
+
+// void viewSetWorldEpNode(_hierhead *node): the first word of each of the 4 worldCtx entries set to the node, the
+// last entry first. v0 the entry, v1 counting down from 3.
+TMB_ROUTINE(0x1fd268, "viewSetWorldEpNode__FP9_hierhead", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4
+    };
+    constexpr uint32_t kLoop = 0x1fd278;
+    if (call.from != kLoop)
+    {
+        call.leave(v1, 3);
+        call.leave(v0, sym::worldCtx + 3 * dru_kWorldCtxSize);
+    }
+    for (;;)
+    {
+        call.write<uint32_t>(call.reg(v0), call.reg(a0));
+        call.leave(v1, call.reg(v1) - 1);
+        call.leave(v0, call.reg(v0) - dru_kWorldCtxSize);
+        if (static_cast<int32_t>(call.reg(v1)) < 0)
+            return;
+        if (call.checkpoint(32, kLoop))
+            return;
+    }
+}
+TMB_RESUMES(0x1fd268, 0x1fd278u);
+
+// void viewToggleRearViewConfig(void): viewRearViewConfig = !viewRearViewConfig, then viewToggleSplitScreen(true,
+// false) twice (the second a jump).
+TMB_ROUTINE(0x1fdc58, "viewToggleRearViewConfig__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewToggleSplitScreen = 0x1fe348, kToggled = 0x1fdc78
+    };
+    if (call.from != kToggled)
+    {
+        const uint32_t config = call.read<uint32_t>(sym::viewRearViewConfig);
+        call.open64(0x10, {{ra, 0}});
+        call.leave(a0, 1);
+        call.leave(v0, config == 0);
+        call.leave(a1, 0);
+        call.write<uint32_t>(sym::viewRearViewConfig, call.reg(v0));
+        if (call.callGuest(8, kViewToggleSplitScreen, kToggled))
+            return;
+    }
+    call.close64(0x10, {{ra, 0}});
+    call.leave(a0, 1);
+    call.leave(a1, 0);
+    call.jumpGuest(kViewToggleSplitScreen);
+}
+TMB_RESUMES(0x1fdc58, 0x1fdc78u);
+TMB_WAITS(0x1fdc58);
+
+// void viewInit(void): the 4 viewInfo entries (16 bytes each) zeroed, todInit(), viewRearLargeActive and
+// viewRearSmallActive 0. v0 the entry, v1 counting down from 3.
+TMB_ROUTINE(0x1fde40, "viewInit__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, ra = 31
+    };
+    enum : uint32_t
+    {
+        kTodInit = 0x1f6c60, kClear = 0x1fde58, kInitialised = 0x1fde80
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x10, {{ra, 0}});
+        call.leave(v1, 3);
+        call.leave(v0, sym::viewInfo);
+        [[fallthrough]];
+    case kClear:
+        for (;;)
+        {
+            const uint32_t entry = call.reg(v0);
+            call.write<uint32_t>(entry, 0);
+            call.leave(v1, call.reg(v1) - 1);
+            call.write<uint32_t>(entry + 4, 0);
+            call.write<uint32_t>(entry + 8, 0);
+            call.write<uint32_t>(entry + 0xc, 0);
+            call.leave(v0, entry + 0x10);
+            if (static_cast<int32_t>(call.reg(v1)) < 0)
+                break;
+            if (call.checkpoint(32, kClear))
+                return;
+        }
+        if (call.callGuest(8, kTodInit, kInitialised))
+            return;
+        [[fallthrough]];
+    case kInitialised:
+        call.close64(0x10, {{ra, 0}});
+        call.write<uint32_t>(sym::viewRearLargeActive, 0);
+        call.write<uint32_t>(sym::viewRearSmallActive, 0);
+        break;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1fde40, 0x1fde58u, 0x1fde80u);
+
+// void viewTweakSetFov(void): for each view, viewSetFov(view, viewFovH, viewGetDef(view)'s float at +0x20). s0 the
+// view.
+TMB_ROUTINE(0x1fdea0, "viewTweakSetFov__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGetDef = 0x1fe560, kViewSetFov = 0x1fdfc8, kLoop = 0x1fdeb8, kGotDef = 0x1fdec0, kFovSet = 0x1fded4
+    };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        const int32_t views = call.read<int32_t>(sym::viewNumViews);
+        call.leave(v0, static_cast<uint32_t>(views));
+        call.leave(s0, 0);
+        if (views <= 0)
+            return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        break;
+    }
+    case kLoop:
+        break;
+    case kGotDef:
+        goto gotDef;
+    case kFovSet:
+        goto fovSet;
+    default:
+        return;
+    }
+    for (;;)
+    {
+        call.move(a0, s0);
+        if (call.callGuest(8, kViewGetDef, kGotDef))
+            return;
+    gotDef:
+        call.ctx->fu[13] = call.read<uint32_t>(call.reg(v0) + 0x20);
+        call.move(a0, s0);
+        call.ctx->fu[12] = call.read<uint32_t>(sym::viewFovH);
+        call.leave(s0, call.reg(s0) + 1);
+        if (call.callGuest(8, kViewSetFov, kFovSet))
+            return;
+    fovSet:
+        {
+            const int32_t views = call.read<int32_t>(sym::viewNumViews);
+            const bool more = static_cast<int32_t>(call.reg(s0)) < views;
+            call.leave(v0, more);
+            if (!more)
+                break;
+        }
+        if (call.checkpoint(32, kLoop))
+            return;
+    }
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1fdea0, 0x1fdeb8u, 0x1fdec0u, 0x1fded4u);
+TMB_WAITS(0x1fdea0);
+
+// void viewComputeNormal(_fvector *out, _fvector *a, _fvector *b, _fvector *c): the unit normal of the triangle:
+// mathfSubVector(sp, b, a), mathfSubVector(sp + 0x10, c, a), mathfCrossProduct(sp + 0x20, sp, sp + 0x10),
+// mathfNormalize(out, sp + 0x20) (each with its destination first). s0 sp + 0x10, s1 c then sp + 0x20, s2 a, s3 out.
+TMB_ROUTINE(0x1fe2c0, "viewComputeNormal__FP8_fvectorT0T0T0", calls, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMathfSubVector = 0x1daf28, kMathfCrossProduct = 0x1da6a8, kMathfNormalize = 0x1da778,
+        kFirst = 0x1fe2f4, kSecond = 0x1fe308, kCrossed = 0x1fe31c, kNormalized = 0x1fe328
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x80, {{s2, 0x50}, {s3, 0x60}, {s1, 0x40}, {s0, 0x30}, {ra, 0x70}});
+        call.move(s2, a1);
+        call.move(s3, a0);
+        call.move(a1, a2);
+        call.move(a2, s2);
+        call.move(s1, a3);
+        call.move(a0, sp);
+        if (call.callGuest(8, kMathfSubVector, kFirst))
+            return;
+        [[fallthrough]];
+    case kFirst:
+        call.leave(s0, call.sp() + 0x10);
+        call.move(a1, s1);
+        call.move(a2, s2);
+        call.move(a0, s0);
+        if (call.callGuest(8, kMathfSubVector, kSecond))
+            return;
+        [[fallthrough]];
+    case kSecond:
+        call.leave(s1, call.sp() + 0x20);
+        call.move(a2, s0);
+        call.move(a0, s1);
+        call.move(a1, sp);
+        if (call.callGuest(8, kMathfCrossProduct, kCrossed))
+            return;
+        [[fallthrough]];
+    case kCrossed:
+        call.move(a0, s3);
+        call.move(a1, s1);
+        if (call.callGuest(8, kMathfNormalize, kNormalized))
+            return;
+        [[fallthrough]];
+    case kNormalized:
+        call.close64(0x80, {{ra, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
+        break;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1fe2c0, 0x1fe2f4u, 0x1fe308u, 0x1fe31cu, 0x1fe328u);
+
+// void viewSetSkyNode(_hierhead *node, int which): the node stored in the camera systems at worldCtx +4 (which 0),
+// +8 (1) or +0xc (2) of the 4 entries (dru_viewSetSkyNodes); another `which` does nothing (its branch back to the
+// return is a checkpoint).
+TMB_ROUTINE(0x1fd590, "viewSetSkyNode__FP9_hierheadi", calls, none)
+{
+    enum
+    {
+        v0 = 2, a1 = 5
+    };
+    enum : uint32_t
+    {
+        kLoop0 = 0x1fd5a8, kNone = 0x1fd5c0, kLoop1 = 0x1fd5e0, kLoop2 = 0x1fd618
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kLoop0:
+        return dru_viewSetSkyNodes(call, 4, kLoop0, true);
+    case kLoop1:
+        return dru_viewSetSkyNodes(call, 8, kLoop1, true);
+    case kLoop2:
+        return dru_viewSetSkyNodes(call, 0xc, kLoop2, true);
+    default:
+        return;
+    }
+    const uint64_t which = call.reg64(a1);
+    call.leave(v0, 1);
+    if (which == 0)
+        return dru_viewSetSkyNodes(call, 4, kLoop0, false);
+    call.leave(v0, 2);
+    if (which == 1)
+        return dru_viewSetSkyNodes(call, 8, kLoop1, false);
+    call.leave(v0, 0x4a0000);
+    if (which != 2)
+    {
+        if (call.checkpoint(32, kNone))
+            return;
+        return;
+    }
+    dru_viewSetSkyNodes(call, 0xc, kLoop2, false);
+}
+TMB_RESUMES(0x1fd590, 0x1fd5a8u, 0x1fd5c0u, 0x1fd5e0u, 0x1fd618u);
+
+// void viewSetBgColor(unsigned long r, g, b, a): when the time of day is not active, the GS background colour in the
+// views' draw buffers (dru_viewSetBackground); viewBgR/G/B/A = r, g, b, a.
+TMB_ROUTINE(0x1fd950, "viewSetBgColor__FUlUlUlUl", calls, none)
+{
+    dru_viewSetBackground(call, {false, true, 0x1fd97c, 0x1fd9d8, sym::viewBgR, sym::viewBgG, sym::viewBgB,
+                                 sym::viewBgA});
+}
+TMB_RESUMES(0x1fd950, 0x1fd97cu, 0x1fd9d8u);
+
+// void viewSetTODBgColor(unsigned long r, g, b, a): the same when the time of day is active; viewTODBgR/G/B/A.
+TMB_ROUTINE(0x1fda48, "viewSetTODBgColor__FUlUlUlUl", calls, none)
+{
+    dru_viewSetBackground(call, {true, false, 0x1fda74, 0x1fdac8, sym::viewTODBgR, sym::viewTODBgG, sym::viewTODBgB,
+                                 sym::viewTODBgA});
+}
+TMB_RESUMES(0x1fda48, 0x1fda74u, 0x1fdac8u);

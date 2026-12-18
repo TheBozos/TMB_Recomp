@@ -7,38 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// suspUpdateSuspension__7Vehicle
-TMB_ROUTINE(0x187530, "suspUpdateSuspension__7Vehicle", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x187544u: goto L_187544;
-    case 0x18754cu: goto L_18754c;
-    case 0x187554u: goto L_187554;
-    case 0x18755cu: goto L_18755c;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    BZ_D(16) = BZ_D(4) + BZ_D(0); if (call.callGuest(8, 0x187570u, 0x187544u)) return; // suspCheckSMC__7Vehicle
-L_187544:;
-    BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x187b68u, 0x18754cu)) return; // suspCheckLanding__7Vehicle
-L_18754c:;
-    BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x188180u, 0x187554u)) return; // suspCheckTireRotation__7Vehicle
-L_187554:;
-    BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x187c70u, 0x18755cu)) return; // suspCheckPitchAndRoll__7Vehicle
-L_18755c:;
-    BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); call.jumpGuest(0x187db8u); return; /* suspCheckTireHeight__7Vehicle */
-    call.jumpGuest(0x187570u); return; // falls through
-}
-TMB_RESUMES(0x187530, 0x187544u, 0x18754cu, 0x187554u, 0x18755cu);
-
-TMB_WAITS(0x187530);
 // suspCheckSMC__7Vehicle
 TMB_ROUTINE(0x187570, "suspCheckSMC__7Vehicle", calls, none)
 {

@@ -7,29 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// hdLosCsTest__FP8_fvectorT0P9_hdResultii
-TMB_ROUTINE(0x1d0288, "hdLosCsTest__FP8_fvectorT0P9_hdResultii", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1d02a4u: goto L_1d02a4;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    st<uint32_t>(call, BZ_GP(sym::hdIgnoreInteractive_4fbeec), BZ_W(7));
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(31));
-    st<uint32_t>(call, BZ_GP(sym::doCSTest), BZ_W(2));
-    BZ_D(7) = BZ_D(8) + BZ_D(0); if (call.callGuest(8, 0x1d02b8u, 0x1d02a4u)) return; // hdLosTest__FP8_fvectorT0P9_hdResulti
-L_1d02a4:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    st<uint32_t>(call, BZ_GP(sym::doCSTest), BZ_W(0));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
-}
-TMB_RESUMES(0x1d0288, 0x1d02a4u);
-
-TMB_WAITS(0x1d0288);
 // hdLosTest__FP8_fvectorT0P9_hdResulti
 TMB_ROUTINE(0x1d02b8, "hdLosTest__FP8_fvectorT0P9_hdResulti", calls, none)
 {
@@ -2570,14 +2547,4 @@ L_1d28a0:;
 TMB_RESUMES(0x1d26f0, 0x1d2754u, 0x1d2784u, 0x1d2790u, 0x1d27e8u, 0x1d2804u, 0x1d2814u, 0x1d2824u, 0x1d2878u, 0x1d28a0u);
 
 TMB_WAITS(0x1d26f0);
-// hdSetModelMode__FP9_hierhead
-TMB_ROUTINE(0x1d28d8, "hdSetModelMode__FP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, BZ_GP(sym::worldEpNode), BZ_W(4));
-    { st<uint32_t>(call, BZ_GP(sym::hdModelMode), BZ_W(2)); return; }
-}
-
-TMB_WAITS(0x1d28d8);
 }

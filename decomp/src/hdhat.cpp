@@ -2,6 +2,7 @@
 // lifted routines; the traversal (hdHatTraverse) stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 #include <cstdint>
 
@@ -225,3 +226,224 @@ TMB_ROUTINE(0x1d0190, "hdBspNode__FP12_hierbspnode", calls, none)
     call.close64(kFrame, {{ra, 0x90}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}});
 }
 TMB_RESUMES(0x1d0190, 0x1d01c0u, 0x1d01e0u, 0x1d0224u, 0x1d0234u, 0x1d0250u, 0x1d0260u);
+
+// void hdSetDefaultHeight(float height): hdDefaultHeight = height.
+TMB_ROUTINE(0x1d0280, "hdSetDefaultHeight__Ff", leaf, none)
+{
+    call.write<uint32_t>(sym::hdDefaultHeight, call.fargBits(0));
+}
+TMB_WAITS(0x1d0280);
+
+// int hdLodNode(_hierlod *lod, _hierhead **out): the squared distance from the point at hdCurStack + 0x10 to the
+// lod's centre (+0x10; mathfSubVector into the frame, mathfDotProduct) picks the first of its levels (count, the
+// halfword +0x4; 16 bytes each from +0x24) whose distance (+0x24) is over it: *out = that level's node (+0x28),
+// returns 1; none, 0. s0 counts the levels, s1 lod, s2 out.
+TMB_ROUTINE(0x1cfa60, "hdLodNode__FP8_hierlodPP9_hierhead", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSubVector = 0x1daf28, kDotProduct = 0x1da710, kSubtracted = 0x1cfa94, kSquared = 0x1cfaa0, kNext = 0x1cfab8
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}}); };
+    uint32_t from = call.from;
+    switch (from)
+    {
+    case 0:
+        call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
+        call.move(s2, a1);
+        call.move(s1, a0);
+        call.leave(a2, call.reg(s1) + 0x10);
+        call.leave(a1, sym::hdCurStack_53cc30 + 0x10);
+        call.move(a0, sp);
+        call.leave(s0, 0);
+        if (call.callGuest(8, kSubVector, kSubtracted))
+            return;
+        [[fallthrough]];
+    case kSubtracted:
+        call.move(a0, sp);
+        call.move(a1, sp);
+        if (call.callGuest(8, kDotProduct, kSquared))
+            return;
+        [[fallthrough]];
+    case kSquared:
+        call.leave(a1, call.read<uint16_t>(call.reg(s1) + 0x4));
+        f[1] = f[0];
+        if (call.reg64(a1) == 0)
+        {
+            call.leave(v0, 0);
+            return finish();
+        }
+        call.leave(v1, call.reg(s1) + 0x24);
+        call.leave(a0, call.reg(s0) << 4);
+        break;
+    case kNext:
+        break;
+    default:
+        return;
+    }
+    for (;;)
+    {
+        call.leave(v0, call.reg(v1) + call.reg(a0));
+        f[0] = call.read<uint32_t>(call.reg(v0));
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        const bool nearer = bozo::fcond(ctx);
+        call.leave(a0, call.reg(s1) + call.reg(a0));
+        if (nearer)
+        {
+            call.leave(v0, 1);
+            call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x28));
+            call.write<uint32_t>(call.reg(s2), call.reg(v1));
+            return finish();
+        }
+        call.leave(s0, call.reg(s0) + 1);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a1)));
+        const bool more = call.reg64(v0) != 0;
+        call.leave(a0, call.reg(s0) << 4);
+        if (!more)
+            break;
+        if (call.checkpoint(32, kNext))
+            return;
+    }
+    call.leave(v0, 0);
+    finish();
+}
+TMB_RESUMES(0x1cfa60, 0x1cfa94u, 0x1cfaa0u, 0x1cfab8u);
+
+// int hdSphereTest(_fvector *center, float radius, _fvector *a, _fvector *b): whether the sphere touches the segment
+// a..b. 1 when radius is over the float at 0x4fa620, or |a - center|^2 is under radius; 0 when the direction b - a
+// (normalized) points away from center - a (d = dot < 0) or radius - |a - center|^2 + d^2 is not over 0; then 1 when
+// |b - center|^2 is under radius, else 1 only when (b - center) . direction is under 0. Vectors in the frame
+// (direction at sp, center - a at sp + 0x10, center - b at sp + 0x20). f20 radius, f21 |a - center|^2, f22 0; s0
+// the vector at hand, s1 a, s2 b, s3 center.
+TMB_ROUTINE(0x1cf7f8, "hdSphereTest__FP8_fvectorfT0T0", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSubVector = 0x1daf28, kDotProduct = 0x1da710, kNormalize = 0x1da778,
+        kToA = 0x1cf84c, kToASquared = 0x1cf858, kDirection = 0x1cf880, kNormalized = 0x1cf88c, kAlong = 0x1cf898,
+        kToB = 0x1cf8d8, kToBSquared = 0x1cf8e4, kPast = 0x1cf900
+    };
+    constexpr uint32_t kHugeRadius = 0x4fa620;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&](uint32_t result) {
+        call.leave(v0, result);
+        call.close64(0, {{ra, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
+        f[22] = call.read<uint32_t>(call.sp() + 0x90);
+        f[21] = call.read<uint32_t>(call.sp() + 0x88);
+        f[20] = call.read<uint32_t>(call.sp() + 0x80);
+        call.leave(sp, call.sp() + 0xa0);
+    };
+    const auto less = [&](uint32_t x, uint32_t y) {
+        bozo::fcompare(ctx, bozo::ps2f::lt(x, y));
+        return bozo::fcond(ctx);
+    };
+    const auto notMore = [&](uint32_t x, uint32_t y) {
+        bozo::fcompare(ctx, bozo::ps2f::le(x, y));
+        return bozo::fcond(ctx);
+    };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0xa0, {{s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {ra, 0x70}, {s0, 0x30}});
+        f[0] = call.read<uint32_t>(kHugeRadius);
+        call.write<uint32_t>(call.sp() + 0x80, f[20]);
+        f[20] = f[12];
+        call.move(s3, a0);
+        call.move(s1, a1);
+        call.move(s2, a2);
+        call.write<uint32_t>(call.sp() + 0x90, f[22]);
+        const bool huge = less(f[0], f[20]);
+        call.write<uint32_t>(call.sp() + 0x88, f[21]);
+        if (huge)
+            return finish(1);
+        call.leave(s0, call.sp() + 0x10);
+        call.move(a1, s3);
+        call.move(a0, s0);
+        call.move(a2, s1);
+        if (call.callGuest(8, kSubVector, kToA))
+            return;
+    }
+        [[fallthrough]];
+    case kToA:
+        call.move(a0, s0);
+        call.move(a1, s0);
+        if (call.callGuest(8, kDotProduct, kToASquared))
+            return;
+        [[fallthrough]];
+    case kToASquared:
+        f[21] = f[0];
+        if (less(f[21], f[20]))
+            return finish(1);
+        call.leave(v0, 1);
+        call.move(a2, s1);
+        call.move(a0, sp);
+        f[22] = 0;
+        call.move(a1, s2);
+        if (call.callGuest(8, kSubVector, kDirection))
+            return;
+        [[fallthrough]];
+    case kDirection:
+        call.move(a0, sp);
+        call.move(a1, sp);
+        if (call.callGuest(8, kNormalize, kNormalized))
+            return;
+        [[fallthrough]];
+    case kNormalized:
+        call.move(a0, s0);
+        call.move(a1, sp);
+        if (call.callGuest(8, kDotProduct, kAlong))
+            return;
+        [[fallthrough]];
+    case kAlong:
+        f[1] = f[0];
+        if (!notMore(f[22], f[1]))
+            return finish(0);
+        f[0] = bozo::fsub(ctx, f[20], f[21]);
+        f[1] = bozo::fmul(ctx, f[1], f[1]);
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        {
+            const bool reaches = less(f[22], f[0]);
+            call.leave(s0, call.sp() + 0x20);
+            if (!reaches)
+                return finish(0);
+        }
+        call.move(a1, s3);
+        call.move(a2, s2);
+        call.move(a0, s0);
+        if (call.callGuest(8, kSubVector, kToB))
+            return;
+        [[fallthrough]];
+    case kToB:
+        call.move(a0, s0);
+        call.move(a1, s0);
+        if (call.callGuest(8, kDotProduct, kToBSquared))
+            return;
+        [[fallthrough]];
+    case kToBSquared:
+        if (less(f[0], f[20]))
+            return finish(1);
+        call.leave(v0, 1);
+        call.move(a0, s0);
+        call.move(a1, sp);
+        if (call.callGuest(8, kDotProduct, kPast))
+            return;
+        [[fallthrough]];
+    case kPast:
+        return finish(notMore(f[22], f[0]) ? 0 : 1);
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1cf7f8, 0x1cf84cu, 0x1cf858u, 0x1cf880u, 0x1cf88cu, 0x1cf898u, 0x1cf8d8u, 0x1cf8e4u, 0x1cf900u);

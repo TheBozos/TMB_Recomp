@@ -1,0 +1,1283 @@
+// TMB decompilation: fodder. Written by hand from the lifted routines; the rest stays lifted.
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+
+#include <cstdint>
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+namespace
+{
+    namespace drs_fodder
+    {
+        // The register numbers the routines below name.
+        enum Reg
+        {
+            at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29,
+            ra = 31
+        };
+        // The routines they call.
+        enum : uint32_t
+        {
+            kVehicleInit = 0x1a3ef8,                // Vehicle::vehicleInit()
+            kVehicleSaveAndClearPadFlags = 0x1af010, // Vehicle::vehicleSaveAndClearPadFlags()
+            kVehicleTakeHit = 0x1ad208,             // Vehicle::vehicleTakeHit(_fvector *, int, int)
+            kVehicleEnable = 0x1a3b98,              // Vehicle::vehicleEnable(VehicleTypes)
+            kVehicleResetStrength = 0x1aee40,       // Vehicle::vehicleResetStrength()
+            kHierSetSwitch = 0x1d4ff8,              // hierSetSwitch(_hierswitch *, int)
+            kMathfRand = 0x1dc248,                  // mathfRand(int, int)
+            kMathfSubVector = 0x1daf28,             // mathfSubVector(_fvector *, _fvector *, _fvector *)
+            kTodActive = 0x1f7c00,                  // todActive()
+            kTodGetCurrentTOD = 0x1f83f8,           // todGetCurrentTOD()
+            kStopFodderEngine = 0x16f878,           // VehicleSound::stopFodderEngine()
+            kSetupCheapDriving = 0x12bf78,          // FodderDriver::setupCheapDriving()
+            kUpdateCheapDriving = 0x12bf80,         // FodderDriver::updateCheapDriving()
+            kRestoreNormalDriving = 0x12c168,       // FodderDriver::restoreNormalDriving()
+            kUpdateSteering = 0x12c180,             // FodderDriver::updateSteering()
+            kInitToPoint = 0x12bde8,                // FodderDriver::initToPoint(Vehicle *, int)
+            kHighwaySetupCheapDriving = 0x139930,   // HighwayDriver::setupCheapDriving()
+            kHighwayUpdateCheapDriving = 0x139998,  // HighwayDriver::updateCheapDriving()
+            kHighwayRestoreNormalDriving = 0x139bb0, // HighwayDriver::restoreNormalDriving()
+            kLeftTurnSignal = 0x12b678,             // Vehicle::fodderLeftTurnSignal(bool)
+            kRightTurnSignal = 0x12b710,            // Vehicle::fodderRightTurnSignal(bool)
+            kUpdateBlinkers = 0x12b7a8,             // Vehicle::fodderUpdateBlinkers()
+            kBlinkerOffState = 0x12b8e8,            // Vehicle::fodderGetBlinkerOffState()
+            kBlinkerOnState = 0x12b918,             // Vehicle::fodderGetBlinkerOnState()
+        };
+        // The vehicle's fodder fields this file reaches.
+        enum : uint32_t
+        {
+            kLeftSwitch = 0x2034,   // _hierswitch *: the left blinker
+            kRightSwitch = 0x2038,  // _hierswitch *: the right blinker
+            kLeftTimer = 0x20ec,    // the left blinker's count down
+            kRightTimer = 0x20f0,   // the right blinker's count down
+            kBrakeTimer = 0x20f4,   // the brake lights' count down
+            kLightState = 0x2090,   // 0, 1 or 2 (fodderTakeHit)
+            kBlinking = 0x2128,     // the blinkers blink (on again after each count down)
+            kBraking = 0x212c,      // the brake lights are on
+            kFrameStep = 0x20c8,    // what each count down loses a frame
+            kCheap = 0x210c,        // in cheap driving
+        };
+    }
+}
+
+// int Vehicle::fodderGetBlinkerOnState(void): the blinker switch's child when on, by the light state (+0x2090): 1 for
+// 0, 2 for 1, 0 otherwise; in v0 (v1 too).
+TMB_ROUTINE(0x12b918, "fodderGetBlinkerOnState__7Vehicle", leaf, none)
+{
+    using namespace drs_fodder;
+    const uint32_t state = call.read<uint32_t>(call.reg(a0) + kLightState);
+    uint32_t child = 1;
+    if (state != 0)
+    {
+        call.leave(v0, state ^ 1);
+        child = state == 1 ? 2 : 0;
+    }
+    call.leave(v1, child);
+    call.leave(v0, child);
+}
+
+// int Vehicle::fodderGetBlinkerOffState(void): the blinker switch's child when off: 0 unless braking (+0x212c); then
+// by the light state (+0x2090): 3 for 0, 4 for 1, 0 otherwise; in v0 (v1 too).
+TMB_ROUTINE(0x12b8e8, "fodderGetBlinkerOffState__7Vehicle", leaf, none)
+{
+    using namespace drs_fodder;
+    const uint32_t vehicle = call.reg(a0);
+    uint32_t child = 0;
+    if (call.read<uint32_t>(vehicle + kBraking) != 0)
+    {
+        const uint32_t state = call.read<uint32_t>(vehicle + kLightState);
+        child = 3;
+        if (state != 0)
+        {
+            call.leave(v0, state ^ 1);
+            child = state == 1 ? 4 : 0;
+        }
+    }
+    call.leave(v1, child);
+    call.leave(v0, child);
+}
+
+// void Vehicle::highwayFodderInit(void): +0x580 = 3, vehicleInit, +0x1a44 cleared. s0 this.
+TMB_ROUTINE(0x12adf0, "highwayFodderInit__7Vehicle", calls, none)
+{
+    using namespace drs_fodder;
+    constexpr uint32_t kInited = 0x12ae0c;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.leave(v0, 3);
+        call.move(s0, a0);
+        call.write<uint32_t>(call.reg(s0) + 0x580, 3);
+        if (call.callGuest(8, kVehicleInit, kInited))
+            return;
+        break;
+    case kInited:
+        break;
+    default:
+        return;
+    }
+    call.write<uint32_t>(call.reg(s0) + 0x1a44, 0);
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x12adf0, 0x12ae0cu);
+TMB_WAITS(0x12adf0);
+
+// void Vehicle::fodderUpdateBrakeLights(void): while the brake count down (+0x20f4) runs and the vehicle is not braking
+// (+0x212c), it loses +0x20c8 a frame; when it ends (0), each blinker switch (right +0x2038 then left +0x2034) whose
+// child (+8) is 3 or more is set to 0 (hierSetSwitch; the left one by a tail jump). s0 this.
+TMB_ROUTINE(0x12b9e0, "fodderUpdateBrakeLights__7Vehicle", calls, none)
+{
+    using namespace drs_fodder;
+    constexpr uint32_t kRightOff = 0x12ba3c;
+    const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        const uint32_t vehicle = call.reg(s0);
+        const uint32_t timer = call.read<uint32_t>(vehicle + kBrakeTimer);
+        call.leave(v1, timer);
+        if (timer == 0)
+            return close();
+        const uint32_t braking = call.read<uint32_t>(vehicle + kBraking);
+        call.leave(v0, braking);
+        if (braking != 0)
+            return close();
+        const uint32_t left = timer - call.read<uint32_t>(vehicle + kFrameStep);
+        call.leave(v0, left);
+        call.write<uint32_t>(vehicle + kBrakeTimer, left);
+        if (static_cast<int32_t>(left) > 0)
+            return close();
+        const uint32_t right = call.read<uint32_t>(vehicle + kRightSwitch);
+        call.leave(a0, right);
+        call.write<uint32_t>(vehicle + kBrakeTimer, 0);
+        if (right != 0)
+        {
+            const bool low = call.read<uint8_t>(right + 8) < 3;
+            call.leave(v0, low);
+            if (!low)
+            {
+                call.leave64(a1, 0);
+                if (call.callGuest(8, kHierSetSwitch, kRightOff))
+                    return;
+            }
+        }
+        break;
+    }
+    case kRightOff:
+        break;
+    default:
+        return;
+    }
+    const uint32_t left = call.read<uint32_t>(call.reg(s0) + kLeftSwitch);
+    call.leave(a0, left);
+    if (left == 0)
+        return close();
+    const bool low = call.read<uint8_t>(left + 8) < 3;
+    call.leave(v0, low);
+    if (low)
+        return close();
+    call.leave64(a1, 0);
+    close();
+    call.jumpGuest(kHierSetSwitch);
+}
+TMB_RESUMES(0x12b9e0, 0x12ba3cu);
+
+namespace
+{
+    // fodderLeftTurnSignal's and fodderRightTurnSignal's body (one side's switch and count down, the other's): on, the
+    // other blinker's switch, when its child (+8) is set, goes to 0 (hierSetSwitch) and its count down is cleared;
+    // then if this side has a switch, the blinkers blink (+0x2128 1) and this count down starts at 15 unless running.
+    // Off, this count down is cleared and this switch set to the off state (fodderGetBlinkerOffState; a tail jump to
+    // hierSetSwitch). A frame of 0x20 (s0 this at 0, ra at 0x10).
+    void drs_fodderTurnSignal(const Call &call, uint32_t mySwitch, uint32_t myTimer, uint32_t otherSwitch,
+                              uint32_t otherTimer, uint32_t otherCleared, uint32_t offState)
+    {
+        using namespace drs_fodder;
+        const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
+        enum Path
+        {
+            kOn, kOnCleared, kOff
+        };
+        Path path = kOn;
+        if (call.from == 0)
+        {
+            call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+            call.move(s0, a0);
+            const uint32_t vehicle = call.reg(s0);
+            if (call.reg64(a1) == 0)
+            {
+                const uint32_t mine = call.read<uint32_t>(vehicle + mySwitch);
+                call.leave(v0, mine);
+                call.write<uint32_t>(vehicle + myTimer, 0);
+                if (mine == 0)
+                    return close();
+                call.move(a0, s0);
+                if (call.callGuest(8, kBlinkerOffState, offState))
+                    return;
+                path = kOff;
+            }
+            else
+            {
+                const uint32_t other = call.read<uint32_t>(vehicle + otherSwitch);
+                call.leave(a0, other);
+                if (other != 0)
+                {
+                    const uint32_t child = call.read<uint8_t>(other + 8);
+                    call.leave(v0, child);
+                    if (child != 0)
+                    {
+                        call.leave64(a1, 0);
+                        if (call.callGuest(8, kHierSetSwitch, otherCleared))
+                            return;
+                        path = kOnCleared;
+                    }
+                }
+            }
+        }
+        else if (call.from == otherCleared)
+            path = kOnCleared;
+        else if (call.from == offState)
+            path = kOff;
+        else
+            return;
+        const uint32_t vehicle = call.reg(s0);
+        if (path == kOff)
+        {
+            // v0: the off state.
+            call.leave(a0, call.read<uint32_t>(vehicle + mySwitch));
+            call.move(a1, v0);
+            close();
+            call.jumpGuest(kHierSetSwitch);
+            return;
+        }
+        if (path == kOnCleared)
+            call.write<uint32_t>(vehicle + otherTimer, 0);
+        const uint32_t mine = call.read<uint32_t>(vehicle + mySwitch);
+        call.leave(v0, 1);
+        if (mine != 0)
+        {
+            const uint32_t timer = call.read<uint32_t>(vehicle + myTimer);
+            call.leave(v1, timer);
+            call.write<uint32_t>(vehicle + kBlinking, 1);
+            if (timer == 0)
+            {
+                call.leave(v0, 15);
+                call.write<uint32_t>(vehicle + myTimer, 15);
+            }
+        }
+        close();
+    }
+}
+
+// void Vehicle::fodderLeftTurnSignal(bool on): drs_fodderTurnSignal with the left blinker (+0x2034, +0x20ec), the
+// right one the other (+0x2038, +0x20f0).
+TMB_ROUTINE(0x12b678, "fodderLeftTurnSignal__7Vehicleb", calls, none)
+{
+    using namespace drs_fodder;
+    drs_fodderTurnSignal(call, kLeftSwitch, kLeftTimer, kRightSwitch, kRightTimer, 0x12b6ac, 0x12b6e8);
+}
+TMB_RESUMES(0x12b678, 0x12b6acu, 0x12b6e8u);
+
+// void Vehicle::fodderRightTurnSignal(bool on): drs_fodderTurnSignal with the right blinker (+0x2038, +0x20f0), the
+// left one the other (+0x2034, +0x20ec).
+TMB_ROUTINE(0x12b710, "fodderRightTurnSignal__7Vehicleb", calls, none)
+{
+    using namespace drs_fodder;
+    drs_fodderTurnSignal(call, kRightSwitch, kRightTimer, kLeftSwitch, kLeftTimer, 0x12b744, 0x12b780);
+}
+TMB_RESUMES(0x12b710, 0x12b744u, 0x12b780u);
+
+namespace
+{
+    // The off state as fodderBrakeLights computes it (fodderGetBlinkerOffState while braking): 3 for light state
+    // (+0x2090) 0, 4 for 1, 0 otherwise; into a1 (v0 the state, then state ^ 1).
+    void drs_fodderBrakeChild(const Call &call)
+    {
+        using namespace drs_fodder;
+        const uint32_t state = call.read<uint32_t>(call.reg(s0) + kLightState);
+        call.leave(v0, state);
+        uint32_t child = 3;
+        if (state != 0)
+        {
+            call.leave(v0, state ^ 1);
+            child = state == 1 ? 4 : 0;
+        }
+        call.leave(a1, child);
+    }
+}
+
+// void Vehicle::fodderBrakeLights(bool on): +0x212c = on. On: the brake count down (+0x20f4) starts at 30 and each
+// blinker switch (right +0x2038, then left +0x2034; the left one by a tail jump) whose child (+8) is 0 is set to the
+// braking off state (3 or 4 by the light state +0x2090, else 0; hierSetSwitch). s0 this.
+TMB_ROUTINE(0x12b938, "fodderBrakeLights__7Vehicleb", calls, none)
+{
+    using namespace drs_fodder;
+    constexpr uint32_t kRightSet = 0x12b98c;
+    const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        const uint32_t vehicle = call.reg(s0);
+        call.write<uint32_t>(vehicle + kBraking, call.reg(a1));
+        if (call.reg64(a1) == 0)
+            return close();
+        call.leave(v0, 30);
+        const uint32_t right = call.read<uint32_t>(vehicle + kRightSwitch);
+        call.leave(a0, right);
+        call.write<uint32_t>(vehicle + kBrakeTimer, 30);
+        if (right != 0)
+        {
+            const uint32_t child = call.read<uint8_t>(right + 8);
+            call.leave(v0, child);
+            if (child == 0)
+            {
+                drs_fodderBrakeChild(call);
+                if (call.callGuest(8, kHierSetSwitch, kRightSet))
+                    return;
+            }
+        }
+        break;
+    }
+    case kRightSet:
+        break;
+    default:
+        return;
+    }
+    const uint32_t left = call.read<uint32_t>(call.reg(s0) + kLeftSwitch);
+    call.leave(a0, left);
+    if (left == 0)
+        return close();
+    const uint32_t child = call.read<uint8_t>(left + 8);
+    call.leave(v0, child);
+    if (child != 0)
+        return close();
+    drs_fodderBrakeChild(call);
+    close();
+    call.jumpGuest(kHierSetSwitch);
+}
+TMB_RESUMES(0x12b938, 0x12b98cu);
+
+// void Vehicle::fodderUpdateBlinkers(void): the right blinker's count down (+0x20f0) if it runs, else the left one's
+// (+0x20ec; when neither runs, +0x2128 is cleared) loses +0x20c8; when it ends: without a switch (right +0x2038, left
+// +0x2034) the count down is cleared; if the blinkers do not blink (+0x2128) it is cleared and the switch set to the
+// off state (fodderGetBlinkerOffState); else it starts again at 15 and the switch flips: to the off state when its
+// child (+8) is 1 or 2, else to the on state (fodderGetBlinkerOnState). The switch is set by a tail jump to
+// hierSetSwitch. s0 this.
+TMB_ROUTINE(0x12b7a8, "fodderUpdateBlinkers__7Vehicle", calls, none)
+{
+    using namespace drs_fodder;
+    enum : uint32_t
+    {
+        kRightOff = 0x12b80c, kRightOn = 0x12b81c, kRightCleared = 0x12b830, kLeftOff = 0x12b898, kLeftOn = 0x12b8a8,
+        kLeftCleared = 0x12b8bc
+    };
+    const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
+    // One side's count down (in v1, not 0).
+    enum Outcome
+    {
+        kClosed, // the routine is done
+        kLeft,   // the thread left in the call
+        kCalled  // the state came back (v0): the switch is set
+    };
+    const auto side = [&](uint32_t timerAt, uint32_t switchAt, uint32_t off, uint32_t on, uint32_t cleared) {
+        const uint32_t vehicle = call.reg(s0);
+        const uint32_t left = call.reg(v1) - call.read<uint32_t>(vehicle + kFrameStep);
+        call.leave(v0, left);
+        call.write<uint32_t>(vehicle + timerAt, left);
+        if (static_cast<int32_t>(left) > 0)
+            return close(), kClosed;
+        const uint32_t sw = call.read<uint32_t>(vehicle + switchAt);
+        call.leave(a0, sw);
+        if (sw == 0)
+        {
+            call.write<uint32_t>(vehicle + timerAt, 0);
+            return close(), kClosed;
+        }
+        const uint32_t blinking = call.read<uint32_t>(vehicle + kBlinking);
+        call.leave(v0, blinking);
+        call.leave(v1, 15);
+        uint32_t callee = kBlinkerOffState, back = cleared;
+        if (blinking == 0)
+            call.write<uint32_t>(vehicle + timerAt, 0);
+        else
+        {
+            call.write<uint32_t>(vehicle + timerAt, 15);
+            const uint32_t child = call.read<uint8_t>(sw + 8);
+            call.leave(v0, child - 1);
+            const bool lit = call.reg64(v0) < 2; // child 1 or 2
+            call.leave64(v0, lit);
+            callee = lit ? kBlinkerOffState : kBlinkerOnState;
+            back = lit ? off : on;
+        }
+        call.move(a0, s0);
+        return call.callGuest(8, callee, back) ? kLeft : kCalled;
+    };
+    uint32_t switchAt = kRightSwitch;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        const uint32_t vehicle = call.reg(s0);
+        const uint32_t right = call.read<uint32_t>(vehicle + kRightTimer);
+        call.leave(v1, right);
+        if (right != 0)
+        {
+            if (side(kRightTimer, kRightSwitch, kRightOff, kRightOn, kRightCleared) != kCalled)
+                return;
+        }
+        else
+        {
+            const uint32_t left = call.read<uint32_t>(vehicle + kLeftTimer);
+            call.leave(v1, left);
+            if (left == 0)
+            {
+                call.write<uint32_t>(vehicle + kBlinking, 0);
+                return close();
+            }
+            if (side(kLeftTimer, kLeftSwitch, kLeftOff, kLeftOn, kLeftCleared) != kCalled)
+                return;
+            switchAt = kLeftSwitch;
+        }
+        break;
+    }
+    case kRightOff:
+    case kRightOn:
+    case kRightCleared:
+        break;
+    case kLeftOff:
+    case kLeftOn:
+    case kLeftCleared:
+        switchAt = kLeftSwitch;
+        break;
+    default:
+        return;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + switchAt));
+    call.move(a1, v0);
+    close();
+    call.jumpGuest(kHierSetSwitch);
+}
+TMB_RESUMES(0x12b7a8, 0x12b80cu, 0x12b81cu, 0x12b830u, 0x12b898u, 0x12b8a8u, 0x12b8bcu);
+
+// void Vehicle::fodderUpdateInputs(void): the pad flags saved and cleared (vehicleSaveAndClearPadFlags); the blinkers
+// updated (fodderUpdateBlinkers) while one counts down (+0x20ec, +0x20f0). Then, unless +0x1a3c is set (it is cleared
+// once the frame count +0x17c8 reaches 121), the driver (+0x2010) steers (FodderDriver::updateSteering) and, with
+// +0x1790 at 3 or more and no +0x1ef8, the pad bytes +0x58e, +0x58d, +0x588, +0x58b are cleared and +0x58c set. For
+// the first frames (+0x17c8 under 420, 120 with +0x1a5c set, 60 without a +0x770 record; 420 when that record's
+// first word's top 14 bits are under 0x400) +0x58e, +0x58d, +0x588 are cleared and +0x58c is 1 unless +0x474. s0 this.
+TMB_ROUTINE(0x12b560, "fodderUpdateInputs__7Vehicle", calls, none)
+{
+    using namespace drs_fodder;
+    enum : uint32_t
+    {
+        kSaved = 0x12b574, kBlinked = 0x12b594, kSteered = 0x12b5c0
+    };
+    bool steered = false;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kSaved))
+            return;
+        [[fallthrough]];
+    case kSaved:
+    {
+        const uint32_t vehicle = call.reg(s0);
+        uint32_t timer = call.read<uint32_t>(vehicle + kLeftTimer);
+        call.leave(v0, timer);
+        if (timer == 0)
+        {
+            timer = call.read<uint32_t>(vehicle + kRightTimer);
+            call.leave(v0, timer);
+        }
+        if (timer != 0)
+        {
+            call.move(a0, s0);
+            if (call.callGuest(8, kUpdateBlinkers, kBlinked))
+                return;
+        }
+        break;
+    }
+    case kBlinked:
+        break;
+    case kSteered:
+        steered = true;
+        break;
+    default:
+        return;
+    }
+    const uint32_t vehicle = call.reg(s0);
+    if (!steered)
+    {
+        const uint32_t ahead = call.read<uint32_t>(vehicle + 0x1a3c);
+        call.leave(v0, ahead);
+        if (ahead != 0)
+        {
+            const uint32_t frames = call.read<uint32_t>(vehicle + 0x17c8);
+            call.leave(a0, frames);
+            const bool early = static_cast<int32_t>(frames) < 121;
+            call.leave(v0, early);
+            if (!early)
+                call.write<uint32_t>(vehicle + 0x1a3c, 0);
+        }
+        else
+        {
+            call.leave(a0, call.read<uint32_t>(vehicle + 0x2010));
+            if (call.callGuest(8, kUpdateSteering, kSteered))
+                return;
+            steered = true;
+        }
+    }
+    if (steered)
+    {
+        const bool few = static_cast<int32_t>(call.read<uint32_t>(vehicle + 0x1790)) < 3;
+        call.leave(v0, few);
+        if (!few)
+        {
+            const uint32_t flag = call.read<uint32_t>(vehicle + 0x1ef8);
+            call.leave(v0, flag);
+            if (flag == 0)
+            {
+                call.leave(v0, 1);
+                call.write<uint8_t>(vehicle + 0x58e, 0);
+                call.write<uint8_t>(vehicle + 0x58c, 1);
+                call.write<uint8_t>(vehicle + 0x58d, 0);
+                call.write<uint8_t>(vehicle + 0x588, 0);
+                call.write<uint8_t>(vehicle + 0x58b, 0);
+            }
+        }
+        call.leave(a0, call.read<uint32_t>(vehicle + 0x17c8));
+    }
+    const int32_t frames = static_cast<int32_t>(call.reg(a0));
+    call.leave(v0, frames < 420);
+    if (frames >= 420)
+        return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+    const uint32_t record = call.read<uint32_t>(vehicle + 0x770);
+    call.leave(v1, record);
+    call.leave(a1, 60);
+    if (record != 0)
+    {
+        const uint32_t first = call.read<uint32_t>(record);
+        call.leave(v1, first);
+        const uint32_t top = call.read<uint32_t>(first) >> 18;
+        call.leave(v0, top);
+        call.leave(v0, top < 0x400);
+        if (top < 0x400)
+            call.leave(a1, 420);
+        else
+        {
+            const uint32_t flag = call.read<uint32_t>(vehicle + 0x1a5c);
+            call.leave(v1, flag);
+            call.leave(v0, 120);
+            if (flag != 0)
+                call.leave(a1, 120);
+        }
+    }
+    const bool under = frames < static_cast<int32_t>(call.reg(a1));
+    call.leave(v0, under);
+    if (under)
+    {
+        const int8_t hold = call.read<int8_t>(vehicle + 0x474);
+        call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(hold)));
+        call.write<uint8_t>(vehicle + 0x58e, 0);
+        call.write<uint8_t>(vehicle + 0x58d, 0);
+        call.write<uint8_t>(vehicle + 0x588, 0);
+        if (hold != 0)
+            call.write<uint8_t>(vehicle + 0x58c, 0);
+        else
+        {
+            call.leave(v0, 1);
+            call.write<uint8_t>(vehicle + 0x58c, 1);
+        }
+    }
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x12b560, 0x12b574u, 0x12b594u, 0x12b5c0u);
+
+namespace
+{
+    // fodderUpdateCheapMode's body for one driver (+0x2010 the fodder driver, +0x200c the highway one): in cheap mode
+    // (`cheap`), cheap driving is set up once (+0x210c becomes 1), the pad flags saved and cleared and the driver
+    // updated cheaply; v0 +0x210c. Out of it, a driver in cheap driving (+0x210c) is restored to normal driving and
+    // +0x210c cleared; v0 0. The labels: after the set up, the pad flags, the update and the restore. A frame of 0x20
+    // (s0 the vehicle at 0, ra at 0x10).
+    void drs_fodderCheapMode(const Call &call, bool cheap, uint32_t driverAt, uint32_t setup, uint32_t update,
+                             uint32_t restore, const uint32_t (&labels)[4])
+    {
+        using namespace drs_fodder;
+        const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
+        const auto driver = [&] { call.leave(a0, call.read<uint32_t>(call.reg(s0) + driverAt)); };
+        int stage = 0; // 0 the start, 1 set up, 2 saved, 3 updated, 4 restored
+        for (int i = 0; i < 4; ++i)
+            if (call.from == labels[i])
+                stage = i + 1;
+        if (stage == 0)
+        {
+            const uint32_t inCheap = call.read<uint32_t>(call.reg(s0) + kCheap);
+            call.leave(v0, inCheap);
+            if (!cheap)
+            {
+                if (inCheap == 0)
+                    return close();
+                driver();
+                if (call.callGuest(8, restore, labels[3]))
+                    return;
+                stage = 4;
+            }
+            else if (inCheap == 0)
+            {
+                driver();
+                if (call.callGuest(8, setup, labels[0]))
+                    return;
+                stage = 1;
+            }
+            else
+                stage = 1;
+            if (stage == 1 && inCheap != 0)
+                stage = 5; // already cheap: straight to the pad flags
+        }
+        if (stage == 4)
+        {
+            call.write<uint32_t>(call.reg(s0) + kCheap, 0);
+            call.leave64(v0, 0);
+            return close();
+        }
+        if (stage == 1)
+        {
+            call.leave(v0, 1);
+            call.write<uint32_t>(call.reg(s0) + kCheap, 1);
+        }
+        if (stage == 1 || stage == 5)
+        {
+            call.move(a0, s0);
+            if (call.callGuest(8, kVehicleSaveAndClearPadFlags, labels[1]))
+                return;
+            stage = 2;
+        }
+        if (stage == 2)
+        {
+            driver();
+            if (call.callGuest(8, update, labels[2]))
+                return;
+        }
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + kCheap));
+        close();
+    }
+}
+
+// int Vehicle::fodderUpdateCheapMode(void): with a fodder driver (+0x2010): cheap when +0x1a54 is clear and the cs
+// (+0x2018) byte +0xe is 0; with the highway driver (+0x200c): cheap when +0x1a54 is clear and either that byte is 0,
+// +0x208c is over 400, or +0x2c4, +0x1f8 and +0x544 are all 0. Then drs_fodderCheapMode. s0 this.
+TMB_ROUTINE(0x12ae20, "fodderUpdateCheapMode__7Vehicle", calls, none)
+{
+    using namespace drs_fodder;
+    static constexpr uint32_t kFodderLabels[4] = {0x12ae6c, 0x12ae7c, 0x12ae84, 0x12ae9c};
+    static constexpr uint32_t kHighwayLabels[4] = {0x12af3c, 0x12af4c, 0x12af54, 0x12af6c};
+    constexpr uint32_t kFourHundred = 0x43c80000; // 400.0f (lui at)
+    for (int i = 0; i < 4; ++i)
+    {
+        if (call.from == kFodderLabels[i])
+            return drs_fodderCheapMode(call, false, 0x2010, kSetupCheapDriving, kUpdateCheapDriving,
+                                       kRestoreNormalDriving, kFodderLabels);
+        if (call.from == kHighwayLabels[i])
+            return drs_fodderCheapMode(call, false, 0x200c, kHighwaySetupCheapDriving, kHighwayUpdateCheapDriving,
+                                       kHighwayRestoreNormalDriving, kHighwayLabels);
+    }
+    if (call.from != 0)
+        return;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.move(s0, a0);
+    const uint32_t vehicle = call.reg(s0);
+    const uint32_t fodder = call.read<uint32_t>(vehicle + 0x2010);
+    call.leave(a0, fodder);
+    call.leave64(a1, 0);
+    const uint32_t busy = call.read<uint32_t>(vehicle + 0x1a54);
+    call.leave(v0, busy);
+    if (fodder != 0)
+    {
+        if (busy == 0)
+        {
+            const uint32_t cs = call.read<uint32_t>(vehicle + 0x2018);
+            call.leave(v0, cs);
+            const uint32_t flag = call.read<uint8_t>(cs + 0xe);
+            call.leave(v1, flag);
+            call.leave(a1, flag < 1);
+        }
+        return drs_fodderCheapMode(call, call.reg64(a1) != 0, 0x2010, kSetupCheapDriving, kUpdateCheapDriving,
+                                   kRestoreNormalDriving, kFodderLabels);
+    }
+    if (busy == 0)
+    {
+        const uint32_t cs = call.read<uint32_t>(vehicle + 0x2018);
+        call.leave(v0, cs);
+        const uint32_t flag = call.read<uint8_t>(cs + 0xe);
+        call.leave(v1, flag);
+        bool cheap = flag == 0;
+        if (!cheap)
+        {
+            f[1] = call.read<uint32_t>(vehicle + 0x208c);
+            call.leave(at, kFourHundred);
+            f[0] = kFourHundred;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            cheap = bozo::fcond(ctx);
+        }
+        if (!cheap)
+        {
+            f[0] = call.read<uint32_t>(vehicle + 0x2c4);
+            f[1] = 0;
+            bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+            if (bozo::fcond(ctx))
+            {
+                f[0] = call.read<uint32_t>(vehicle + 0x1f8);
+                bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+                if (bozo::fcond(ctx))
+                {
+                    f[0] = call.read<uint32_t>(vehicle + 0x544);
+                    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+                    cheap = bozo::fcond(ctx);
+                }
+            }
+        }
+        if (cheap)
+            call.leave(a1, 1);
+    }
+    drs_fodderCheapMode(call, call.reg64(a1) != 0, 0x200c, kHighwaySetupCheapDriving, kHighwayUpdateCheapDriving,
+                        kHighwayRestoreNormalDriving, kHighwayLabels);
+}
+TMB_RESUMES(0x12ae20, 0x12ae6cu, 0x12ae7cu, 0x12ae84u, 0x12ae9cu, 0x12af3cu, 0x12af4cu, 0x12af54u, 0x12af6cu);
+TMB_WAITS(0x12ae20);
+
+// void Vehicle::fodderTakeHit(_fvector *at, int damage, int from): for a fodder vehicle (+0x580), vehicleTakeHit;
+// then, with a damage switch (+0x2028), by the strength (+0x3f4): over 20, light state (+0x2090) 0 and the damage
+// switch 0; over 0, light state 1, the light switch (+0x202c) at child 1 goes to 2, each blinker switch (left +0x2034,
+// right +0x2038) with a child goes to the on state (fodderGetBlinkerOnState) and the damage switch to the last of
+// those (1 if none); 0 or less, light state 2, the light switch 0, each blinker off (fodderLeftTurnSignal,
+// fodderRightTurnSignal (false)) and its switch 0, the engine sound stopped (VehicleSound::stopFodderEngine at
+// +0x2b20) and the damage switch 2. s0 this, s1 the damage switch's child.
+TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
+{
+    using namespace drs_fodder;
+    enum : uint32_t
+    {
+        kHit = 0x12baa0, kLightSet = 0x12bb10, kLeftOnState = 0x12bb30, kLeftSet = 0x12bb40,
+        kRightOnState = 0x12bb60, kRightSet = 0x12bb70, kLightOff = 0x12bb94, kLeftSignalled = 0x12bba8,
+        kLeftOff = 0x12bbb4, kRightSignalled = 0x12bbc8, kRightOff = 0x12bbd4, kEngineStopped = 0x12bbdc,
+        kDamageSet = 0x12bbe8
+    };
+    constexpr uint32_t kTwenty = 0x41a00000; // 20.0f (lui at)
+    constexpr uint32_t kDamageSwitch = 0x2028, kLightSwitch = 0x202c;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto close = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
+    // The stages, where the routine runs on.
+    enum Stage
+    {
+        kStart, kAfterHit, kAfterLight, kAfterLeftOn, kAfterLeftSet, kAfterRightOn, kAfterRightSet, kAfterLightOff,
+        kAfterLeftSignal, kAfterLeftOff, kAfterRightSignal, kAfterRightOff, kSetDamage, kEnd
+    };
+    Stage stage;
+    switch (call.from)
+    {
+    case 0: stage = kStart; break;
+    case kHit: stage = kAfterHit; break;
+    case kLightSet: stage = kAfterLight; break;
+    case kLeftOnState: stage = kAfterLeftOn; break;
+    case kLeftSet: stage = kAfterLeftSet; break;
+    case kRightOnState: stage = kAfterRightOn; break;
+    case kRightSet: stage = kAfterRightSet; break;
+    case kLightOff: stage = kAfterLightOff; break;
+    case kLeftSignalled: stage = kAfterLeftSignal; break;
+    case kLeftOff: stage = kAfterLeftOff; break;
+    case kRightSignalled: stage = kAfterRightSignal; break;
+    case kRightOff: stage = kAfterRightOff; break;
+    case kEngineStopped: stage = kSetDamage; break;
+    case kDamageSet: stage = kEnd; break;
+    default: return;
+    }
+    enum Outcome
+    {
+        kSkipped, kLeft, kCalled
+    };
+    // A blinker switch with a child (+8) asks for the on state (fodderGetBlinkerOnState).
+    const auto blinkerOn = [&](uint32_t switchAt, uint32_t back) {
+        const uint32_t sw = call.read<uint32_t>(call.reg(s0) + switchAt);
+        call.leave(v0, sw);
+        if (sw == 0)
+            return kSkipped;
+        const uint32_t child = call.read<uint8_t>(sw + 8);
+        call.leave(v0, child);
+        if (child == 0)
+            return kSkipped;
+        call.move(a0, s0);
+        return call.callGuest(8, kBlinkerOnState, back) ? kLeft : kCalled;
+    };
+    // A blinker switch set to the on state (v0; also the damage switch's child, s1).
+    const auto setOn = [&](uint32_t switchAt, uint32_t back) {
+        call.move(s1, v0);
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + switchAt));
+        call.move(a1, s1);
+        return call.callGuest(8, kHierSetSwitch, back);
+    };
+    // A blinker turned off (its turn signal (false)): kSkipped without a switch.
+    const auto signalOff = [&](uint32_t switchAt, uint32_t signal, uint32_t back) {
+        const uint32_t sw = call.read<uint32_t>(call.reg(s0) + switchAt);
+        call.leave(v0, sw);
+        call.move(a0, s0);
+        if (sw == 0)
+            return kSkipped;
+        call.leave64(a1, 0);
+        return call.callGuest(8, signal, back) ? kLeft : kCalled;
+    };
+    const auto switchOff = [&](uint32_t switchAt, uint32_t back) {
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + switchAt));
+        call.leave64(a1, 0);
+        return call.callGuest(8, kHierSetSwitch, back);
+    };
+    for (;;)
+    {
+        switch (stage)
+        {
+        case kStart:
+        {
+            call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
+            call.move(s0, a0);
+            const uint32_t fodder = call.read<uint32_t>(call.reg(s0) + 0x580);
+            call.leave(v0, fodder);
+            if (fodder == 0)
+                return close();
+            if (call.callGuest(8, kVehicleTakeHit, kHit))
+                return;
+            [[fallthrough]];
+        }
+        case kAfterHit:
+        {
+            const uint32_t vehicle = call.reg(s0);
+            const uint32_t damage = call.read<uint32_t>(vehicle + kDamageSwitch);
+            call.leave(v0, damage);
+            if (damage == 0)
+                return close();
+            f[1] = call.read<uint32_t>(vehicle + 0x3f4);
+            call.leave(at, kTwenty);
+            f[0] = kTwenty;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            call.leave64(s1, 0);
+            if (bozo::fcond(ctx))
+            {
+                // Over 20.
+                call.write<uint32_t>(vehicle + kLightState, 0);
+                stage = kSetDamage;
+                continue;
+            }
+            f[0] = 0;
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            const bool alive = bozo::fcond(ctx);
+            const uint32_t state = alive ? 1 : 2;
+            call.leave(v0, state);
+            const uint32_t light = call.read<uint32_t>(vehicle + kLightSwitch);
+            call.leave(a0, light);
+            call.write<uint32_t>(vehicle + kLightState, state);
+            call.leave(s1, state);
+            if (!alive)
+            {
+                // 0 or less.
+                if (light != 0)
+                {
+                    call.leave64(a1, 0);
+                    if (call.callGuest(8, kHierSetSwitch, kLightOff))
+                        return;
+                }
+                stage = kAfterLightOff;
+                continue;
+            }
+            // Over 0.
+            if (light != 0)
+            {
+                const uint32_t child = call.read<uint8_t>(light + 8);
+                call.leave(v0, child);
+                if (child == 1)
+                {
+                    call.leave(a1, 2);
+                    if (call.callGuest(8, kHierSetSwitch, kLightSet))
+                        return;
+                }
+            }
+            [[fallthrough]];
+        }
+        case kAfterLight:
+        {
+            const Outcome r = blinkerOn(kLeftSwitch, kLeftOnState);
+            if (r == kLeft)
+                return;
+            stage = r == kCalled ? kAfterLeftOn : kAfterLeftSet;
+            continue;
+        }
+        case kAfterLeftOn:
+            if (setOn(kLeftSwitch, kLeftSet))
+                return;
+            [[fallthrough]];
+        case kAfterLeftSet:
+        {
+            const Outcome r = blinkerOn(kRightSwitch, kRightOnState);
+            if (r == kLeft)
+                return;
+            stage = r == kCalled ? kAfterRightOn : kSetDamage;
+            continue;
+        }
+        case kAfterRightOn:
+            if (setOn(kRightSwitch, kRightSet))
+                return;
+            [[fallthrough]];
+        case kAfterRightSet:
+            stage = kSetDamage;
+            continue;
+        case kAfterLightOff:
+        {
+            const Outcome r = signalOff(kLeftSwitch, kLeftTurnSignal, kLeftSignalled);
+            if (r == kLeft)
+                return;
+            stage = r == kCalled ? kAfterLeftSignal : kAfterLeftOff;
+            continue;
+        }
+        case kAfterLeftSignal:
+            if (switchOff(kLeftSwitch, kLeftOff))
+                return;
+            [[fallthrough]];
+        case kAfterLeftOff:
+        {
+            const Outcome r = signalOff(kRightSwitch, kRightTurnSignal, kRightSignalled);
+            if (r == kLeft)
+                return;
+            stage = r == kCalled ? kAfterRightSignal : kAfterRightOff;
+            continue;
+        }
+        case kAfterRightSignal:
+            if (switchOff(kRightSwitch, kRightOff))
+                return;
+            [[fallthrough]];
+        case kAfterRightOff:
+            call.leave(a0, call.reg(s0) + 0x2b20);
+            if (call.callGuest(8, kStopFodderEngine, kEngineStopped))
+                return;
+            [[fallthrough]];
+        case kSetDamage:
+            call.leave(a0, call.read<uint32_t>(call.reg(s0) + kDamageSwitch));
+            call.move(a1, s1);
+            if (call.callGuest(8, kHierSetSwitch, kDamageSet))
+                return;
+            [[fallthrough]];
+        case kEnd:
+            return close();
+        }
+    }
+}
+TMB_RESUMES(0x12ba78, 0x12baa0u, 0x12bb10u, 0x12bb30u, 0x12bb40u, 0x12bb60u, 0x12bb70u, 0x12bb94u, 0x12bba8u, 0x12bbb4u, 0x12bbc8u, 0x12bbd4u, 0x12bbdcu, 0x12bbe8u);
+TMB_WAITS(0x12ba78);
+
+// void Vehicle::highwayFodderSetHeadlights(void): with the time of day running (todActive), the light switch (+0x202c)
+// by the hour (todGetCurrentTOD): from 8 to 18 off (0); past 21 or before 8 at night, an off switch (child 0) goes on
+// (1 with light state +0x2090 0, 2 with 1); between 18 and 21 a 5 in 1000 chance (mathfRand) a frame to turn on the
+// same way, between 5 and 8 the same chance to turn off. Every set is a tail jump to hierSetSwitch. s0 this.
+TMB_ROUTINE(0x12bc00, "highwayFodderSetHeadlights__7Vehicle", calls, none)
+{
+    using namespace drs_fodder;
+    enum : uint32_t
+    {
+        kActive = 0x12bc14, kTimed = 0x12bc24, kEveningRoll = 0x12bd10, kMorningRoll = 0x12bd9c
+    };
+    // The hours (lui at).
+    constexpr uint32_t kFive = 0x40a00000, kEight = 0x41000000, kEighteen = 0x41900000, kTwentyOne = 0x41a80000;
+    constexpr uint32_t kLightSwitch = 0x202c;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
+    // hierSetSwitch(switch in a0, child), by a tail jump.
+    const auto set = [&](uint32_t child) {
+        call.leave(a1, child);
+        close();
+        call.jumpGuest(kHierSetSwitch);
+    };
+    // f1 the hour: f1 < hour (before) or hour < f1 (after), through f0 and at.
+    const auto before = [&](uint32_t hour) {
+        call.leave(at, hour);
+        f[0] = hour;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        return bozo::fcond(ctx);
+    };
+    const auto after = [&](uint32_t hour) {
+        call.leave(at, hour);
+        f[0] = hour;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        return bozo::fcond(ctx);
+    };
+    // A roll of mathfRand(0, 1000).
+    const auto roll = [&](uint32_t back) {
+        call.leave(a1, 1000);
+        return call.callGuest(8, kMathfRand, back);
+    };
+    uint32_t rolled = 0; // which chance was rolled
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        if (call.callGuest(8, kTodActive, kActive))
+            return;
+        [[fallthrough]];
+    case kActive:
+        if (call.reg64(v0) == 0)
+            return close();
+        if (call.callGuest(8, kTodGetCurrentTOD, kTimed))
+            return;
+        [[fallthrough]];
+    case kTimed:
+    {
+        const uint32_t vehicle = call.reg(s0);
+        const uint32_t light = call.read<uint32_t>(vehicle + kLightSwitch);
+        call.leave(v1, light);
+        f[1] = f[0];
+        if (light == 0)
+            return close();
+        if (!before(kEight) && !after(kEighteen))
+        {
+            // Day.
+            call.leave(a0, light);
+            return set(0);
+        }
+        if (after(kTwentyOne))
+        {
+            const uint32_t child = call.read<uint8_t>(light + 8);
+            call.leave(v0, child);
+            if (child == 0)
+            {
+                const uint32_t state = call.read<uint32_t>(vehicle + kLightState);
+                call.leave(a0, state);
+                call.leave(v0, 1);
+                if (state == 0)
+                {
+                    call.leave(a0, light);
+                    return set(1);
+                }
+                if (state != 1)
+                    return close();
+                call.leave(a0, light);
+                return set(2);
+            }
+        }
+        if (after(kEighteen))
+        {
+            const bool evening = before(kTwentyOne);
+            call.leave64(a0, 0);
+            if (evening)
+            {
+                if (roll(kEveningRoll))
+                    return;
+                rolled = kEveningRoll;
+                break;
+            }
+        }
+        if (!after(kFive))
+            return close();
+        const bool morning = before(kEight);
+        call.leave64(a0, 0);
+        if (!morning)
+            return close();
+        if (roll(kMorningRoll))
+            return;
+        rolled = kMorningRoll;
+        break;
+    }
+    case kEveningRoll:
+    case kMorningRoll:
+        rolled = call.from;
+        break;
+    default:
+        return;
+    }
+    // v0: the roll.
+    const bool chance = static_cast<int64_t>(call.reg64(v0)) < 5;
+    call.leave(v0, chance);
+    if (!chance)
+        return close();
+    const uint32_t vehicle = call.reg(s0);
+    if (rolled == kMorningRoll)
+    {
+        call.leave(a0, call.read<uint32_t>(vehicle + kLightSwitch));
+        return set(0);
+    }
+    const uint32_t state = call.read<uint32_t>(vehicle + kLightState);
+    call.leave(v1, state);
+    call.leave(v0, 1);
+    if (state != 0 && state != 1)
+        return close();
+    call.leave(a0, call.read<uint32_t>(vehicle + kLightSwitch));
+    set(state == 0 ? 1 : 2);
+}
+TMB_RESUMES(0x12bc00, 0x12bc14u, 0x12bc24u, 0x12bd10u, 0x12bd9cu);
+TMB_WAITS(0x12bc00);
+
+// void Vehicle::fodderRespawn(void): a random spawn point (mathfRand(0, count - 1); the count at game + 0x1591b0 +
+// 0x248, the records (32 bytes each) at game + 0x1591b0). Nothing when the point has an occupant (+0xc), or when one
+// of the vehicles in the list at game + 0x14c0d0 + 0x42a0 (count at + 0x43e0) has its cs (+0x10) closer than 1000
+// (squared distance under 1000000, at gp 0x4f7e5c; the difference on the stack). Otherwise the vehicle is enabled as
+// type 3 (vehicleEnable), its strength reset (vehicleResetStrength) and its driver (+0x2010) started on the point
+// (FodderDriver::initToPoint). s0 the vehicle index, s1 0x14c0d0, s2 the record, s3 this, s4 the point; f20 the limit.
+TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
+{
+    using namespace drs_fodder;
+    enum : uint32_t
+    {
+        kRolled = 0x12b45c, kLoop = 0x12b4b0, kSubtracted = 0x12b4c8, kEnabled = 0x12b520, kReset = 0x12b528,
+        kStarted = 0x12b538
+    };
+    constexpr uint32_t kPoints = 0x1591b0, kVehicles = 0x14c0d0;
+    constexpr uint32_t kTooClose = 0x4f7e5c; // 1000000.0f
+    constexpr uint32_t kF20 = 0x70;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto close = [&] {
+        f[20] = call.read<uint32_t>(call.sp() + kF20);
+        call.close64(0x80, {{ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+    };
+    // The test of vehicle s0 (index): the difference of its cs and the record (at sp).
+    const auto test = [&] {
+        call.leave(v1, call.reg(v1) + call.reg(v0));
+        call.move(a0, sp);
+        call.leave(a2, call.read<uint32_t>(call.reg(v1) + 0x42a0) + 0x10);
+        call.move(a1, s2);
+        return call.callGuest(8, kMathfSubVector, kSubtracted);
+    };
+    bool clear = false;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x80, {{s0, 0x10}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {ra, 0x60}, {s1, 0x20}});
+        const uint32_t game = call.read<uint32_t>(sym::game);
+        call.leave(s0, kPoints);
+        call.leave(v0, game + kPoints);
+        call.move(s3, a0);
+        call.leave64(a0, 0);
+        call.write<uint32_t>(call.sp() + kF20, f[20]);
+        call.leave(a1, call.read<uint32_t>(game + kPoints + 0x248) - 1);
+        if (call.callGuest(8, kMathfRand, kRolled))
+            return;
+        [[fallthrough]];
+    }
+    case kRolled:
+    {
+        const uint32_t game = call.read<uint32_t>(sym::game);
+        call.leave(a2, game);
+        call.move(s4, v0);
+        call.leave(a0, call.reg(s4) << 5);
+        call.leave(s0, game + call.reg(s0));
+        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(s2, call.reg(v0) + call.reg(a0));
+        const uint32_t occupant = call.read<uint32_t>(call.reg(s2) + 0xc);
+        call.leave(v1, occupant);
+        if (occupant != 0)
+            return close();
+        call.leave(v0, game + kVehicles);
+        const uint32_t count = call.read<uint32_t>(call.reg(v0) + 0x43e0);
+        call.leave(v1, count);
+        call.leave64(s0, 0);
+        if (static_cast<int32_t>(count) <= 0)
+        {
+            clear = true;
+            break;
+        }
+        call.leave(s1, kVehicles);
+        f[20] = call.read<uint32_t>(kTooClose);
+        call.leave(v1, game + kVehicles);
+        call.leave(v0, 0);
+        if (test())
+            return;
+        break;
+    }
+    case kLoop:
+        if (test())
+            return;
+        break;
+    case kSubtracted:
+        break;
+    case kEnabled:
+    case kReset:
+    case kStarted:
+        clear = true;
+        break;
+    default:
+        return;
+    }
+    while (!clear)
+    {
+        // After the difference: its squared length against the limit.
+        const uint32_t d = call.sp();
+        f[0] = call.read<uint32_t>(d);
+        f[2] = call.read<uint32_t>(d + 4);
+        f[0] = bozo::fmul(ctx, f[0], f[0]);
+        f[1] = call.read<uint32_t>(d + 8);
+        f[2] = bozo::fmul(ctx, f[2], f[2]);
+        f[1] = bozo::fmul(ctx, f[1], f[1]);
+        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        const uint32_t game = call.read<uint32_t>(sym::game);
+        call.leave(v0, game);
+        if (bozo::fcond(ctx))
+            return close(); // too close
+        call.leave(s0, call.reg(s0) + 1);
+        call.leave(a2, game);
+        call.leave(v1, game + call.reg(s1));
+        const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(call.read<uint32_t>(call.reg(v1) + 0x43e0));
+        call.leave(v0, call.reg(s0) << 2);
+        if (!more)
+        {
+            clear = true;
+            break;
+        }
+        if (call.checkpoint(32, kLoop))
+            return;
+        if (test())
+            return;
+    }
+    switch (call.from)
+    {
+    default:
+        call.move(a0, s3);
+        call.leave(a1, 3);
+        if (call.callGuest(8, kVehicleEnable, kEnabled))
+            return;
+        [[fallthrough]];
+    case kEnabled:
+        call.move(a0, s3);
+        if (call.callGuest(8, kVehicleResetStrength, kReset))
+            return;
+        [[fallthrough]];
+    case kReset:
+        call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x2010));
+        call.move(a1, s3);
+        call.move(a2, s4);
+        if (call.callGuest(8, kInitToPoint, kStarted))
+            return;
+        [[fallthrough]];
+    case kStarted:
+        break;
+    }
+    close();
+}
+TMB_RESUMES(0x12b418, 0x12b45cu, 0x12b4b0u, 0x12b4c8u, 0x12b520u, 0x12b528u, 0x12b538u);
+TMB_WAITS(0x12b418);

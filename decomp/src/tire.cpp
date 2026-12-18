@@ -201,3 +201,106 @@ TMB_ROUTINE(0x18b6b8, "tireIsDrivableSlope__7VehicleP8_fvector", calls, v0)
     finish();
 }
 TMB_RESUMES(0x18b6b8, 0x18b6e0u, 0x18b764u);
+
+// void Vehicle::tireInitJump(int tire, float height): tire `tire` (its _tireDat, 0xf0 bytes each at this + 0x1a90)
+// starts a fall (Vehicle::tireInitializeFreeFall), then takes height at +0x64 and +0x68 and 1 at +0xc4; the vehicle's
+// byte +0x47e is 1. s0 the tire, s1 this, f20 height (saved at sp + 0x30).
+TMB_ROUTINE(0x18ad58, "tireInitJump__7Vehicleif", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInitializeFreeFall = 0x18ace0, kFalling = 0x18ad8c
+    };
+    constexpr uint32_t kTireSize = 0xf0;
+    uint32_t *f = call.ctx->fu;
+    if (call.from == 0)
+    {
+        call.open64(0x40, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
+        call.leave(v0, kTireSize);
+        call.leave64(s0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), kTireSize));
+        call.move(s1, a0);
+        call.write<uint32_t>(call.sp() + 0x30, f[20]);
+        f[20] = f[12];
+        call.leave(s0, call.reg(s1) + call.reg(s0) + 0x1a90);
+        call.move(a1, s0);
+        if (call.callGuest(8, kInitializeFreeFall, kFalling))
+            return;
+    }
+    else if (call.from != kFalling)
+        return;
+    const uint32_t tire = call.reg(s0);
+    call.leave(v0, 1);
+    call.write<uint32_t>(tire + 0x64, f[20]);
+    call.write<uint32_t>(tire + 0x68, f[20]);
+    call.write<uint32_t>(tire + 0xc4, 1);
+    call.write<uint8_t>(call.reg(s1) + 0x47e, 1);
+    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x18ad58, 0x18ad8cu);
+
+// void Vehicle::tireFixDrivableSlope(_fvector *normal): a normal whose z (+8) is over 0 but, as a double (fptodp),
+// under the double at 0x4eadc8 (dpcmp) has its z zeroed and is normalized again (mathfNormalize(normal, normal),
+// jumped to). s0 normal, f20 0 (saved at sp + 0x20).
+TMB_ROUTINE(0x18b788, "tireFixDrivableSlope__7VehicleP8_fvector", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFpToDp = 0x219b38, kDpCmp = 0x218540, kNormalize = 0x1da778, kWidened = 0x18b7bc, kCompared = 0x18b7cc,
+        kEnd = 0x18b7f0
+    };
+    constexpr uint32_t kSteepest = 0x4eadc8;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&] {
+        f[20] = call.read<uint32_t>(call.sp() + 0x20);
+        call.close64(0x30, {{ra, 0x10}, {s0, 0}});
+    };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x30, {{s0, 0}, {ra, 0x10}});
+        call.write<uint32_t>(call.sp() + 0x20, f[20]);
+        call.move(s0, a1);
+        f[20] = 0;
+        f[12] = call.read<uint32_t>(call.reg(s0) + 8);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[12]));
+        if (!bozo::fcond(ctx))
+            return finish();
+        if (call.callGuest(8, kFpToDp, kWidened))
+            return;
+        [[fallthrough]];
+    }
+    case kWidened:
+        call.leave(at, 0x4f0000);
+        call.leave64(a1, call.read<uint64_t>(kSteepest));
+        call.move(a0, v0);
+        if (call.callGuest(8, kDpCmp, kCompared))
+            return;
+        [[fallthrough]];
+    case kCompared:
+        if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+            return finish();
+        call.move(a0, s0);
+        call.write<uint32_t>(call.reg(s0) + 8, f[20]);
+        call.move(a1, a0);
+        finish();
+        call.jumpGuest(kNormalize);
+        break;
+    case kEnd:
+        finish();
+        break;
+    default:
+        break;
+    }
+}
+TMB_RESUMES(0x18b788, 0x18b7bcu, 0x18b7ccu, 0x18b7f0u);

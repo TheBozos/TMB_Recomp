@@ -1428,3 +1428,908 @@ TMB_ROUTINE(0x1e0680, "defaultContextInit__Fv", leaf, none)
     call.leave(t6, 0x14);
     call.leave64(t7, kTex);
 }
+
+namespace
+{
+    // li at, bits; mtc1 at, fN: a float constant through at, as the original loads them.
+    inline void draa_particleFloat(const Call &call, int f, uint32_t bits)
+    {
+        call.leave(1, bits);
+        call.ctx->fu[f] = bits;
+    }
+}
+
+// void particleParseTexture(int index, _hierhead *head): a particle texture from a hier file. The head's first word
+// gets its low 6 bits set to 9; t0 is that word's bits 7..17 (an 11-bit id), t1 the head's +0x20 record. Indexes under
+// 199 take the next slot (texIndex, counted up): TEX0[slot] the record's +0x70 / +0x74, texId[slot] its u16 +0x50,
+// and when the id is 0 TextureInfo[index] (8 bytes) set to {0, slot, 16 << TW, 16 << TH} from that TEX0; then its u16
+// +0 counted up. Index 199 with id 0 is the colour sequence map instead: colorSequenceMap set by
+// texmGetTextureDMATagAddress(+0x50, &colorSequenceMap), then moved 0x70 bytes on. t2 index, t4 the slot.
+TMB_ROUTINE(0x1dfa68, "particleParseTexture__FiP9_hierhead", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, ra = 31
+    };
+    enum : uint32_t
+    {
+        kDmaTagAddress = 0x1f9090, kTagged = 0x1dfb84
+    };
+    constexpr uint32_t kColourMap = 199, kTex0 = sym::TEX0, kTexId = sym::texId, kInfo = sym::TextureInfo;
+    const auto finish = [&] { call.close64(0x10, {{ra, 0}}); };
+    if (call.from == kTagged)
+    {
+        call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap) + 0x70);
+        call.write<uint32_t>(sym::colorSequenceMap, call.reg(v0));
+        return finish();
+    }
+    if (call.from != 0)
+        return;
+    call.open64(0x10, {{ra, 0}});
+    const uint32_t head = call.arg(1), index = call.arg(0);
+    call.move(t2, a0);
+    call.leave(a0, static_cast<int64_t>(call.reg64(t2)) < kColourMap);
+    call.leave(v1, call.read<uint32_t>(head));
+    call.leave(t1, call.read<uint32_t>(head + 0x20));
+    call.leave64(v0, (call.reg64(v1) & ~0x3full) | 9);
+    call.leave(t0, (call.reg(v1) >> 7) & 0x7ff);
+    call.write<uint32_t>(head, call.reg(v0));
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(v0, kColourMap);
+        if (call.reg64(t2) != call.reg64(v0) || call.reg64(t0) != 0)
+            return finish();
+        call.leave(a1, sym::colorSequenceMap);
+        call.leave(a0, call.read<uint16_t>(call.reg(t1) + 0x50));
+        if (call.callGuest(8, kDmaTagAddress, kTagged))
+            return;
+        call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap) + 0x70);
+        call.write<uint32_t>(sym::colorSequenceMap, call.reg(v0));
+        return finish();
+    }
+    const uint32_t record = call.reg(t1), slot = call.read<uint32_t>(sym::texIndex);
+    call.leave(t4, slot);
+    call.leave(a1, slot << 3);
+    call.leave(t3, kTex0 + (slot << 3));
+    call.leave(a2, call.read<uint16_t>(record + 0x50));
+    call.write<uint32_t>(call.reg(t3), call.read<uint32_t>(record + 0x70));
+    call.leave(v0, (slot << 1) + kTexId);
+    call.leave(a0, kTex0 + (slot << 3));
+    call.leave(a3, call.read<uint32_t>(record + 0x74));
+    call.write<uint16_t>(call.reg(v0), static_cast<uint16_t>(call.reg(a2)));
+    call.write<uint32_t>(call.reg(a0) + 4, call.reg(a3));
+    call.leave(t1, index << 3);
+    call.leave(t3, 0x680000);
+    if (call.reg64(t0) == 0)
+    {
+        // The texture's size from its TEX0: TW in bits 26..29, TH in bits 30..33.
+        const uint32_t tex0 = call.read<uint32_t>(kTex0 + (slot << 3));
+        const uint32_t info = kInfo + call.reg(t1);
+        call.leave(a2, tex0);
+        call.leave(t0, call.read<uint16_t>(sym::texIndex));
+        call.write<uint16_t>(info, 0);
+        call.leave(v1, 0x10);
+        call.write<uint16_t>(info + 2, static_cast<uint16_t>(call.reg(t0)));
+        call.leave(a0, 0x10u << ((tex0 >> 26) & 0xf));
+        call.leave64(a2, (tex0 >> 30) | ((call.reg(a3) << 2) & 0xc));
+        call.write<uint16_t>(info + 4, static_cast<uint16_t>(call.reg(a0)));
+        call.leave(v1, 0x10u << (call.reg(a2) & 31u));
+        call.leave(a1, info);
+        call.leave64(a3, (call.reg(a3) << 2) & 0xc);
+        call.leave(v0, info);
+        call.write<uint16_t>(info + 6, static_cast<uint16_t>(call.reg(v1)));
+    }
+    call.leave(v0, call.reg(t4) + 1);
+    call.leave(v1, call.reg(t1) + kInfo);
+    call.write<uint32_t>(sym::texIndex, call.reg(v0));
+    call.leave(v0, call.read<uint16_t>(call.reg(v1)) + 1);
+    call.write<uint16_t>(call.reg(v1), static_cast<uint16_t>(call.reg(v0)));
+    finish();
+}
+TMB_RESUMES(0x1dfa68, 0x1dfb84u);
+
+namespace
+{
+    // Takes the first slot of the inactive effects list (fxInactiveTop) into the active one (fxActiveTop), as the
+    // original's inline code does: fxList holds 12 bytes a slot, +0 in use, +4 the one before, +8 the one after. a1
+    // is the slot (-1 when none was free: nothing is taken), a2 its offset, t0 fxList + 4, t2 its +8, t3 the active
+    // top's offset; the registers as the original leaves them.
+    inline void draa_particleTakeSlot(const Call &call)
+    {
+        enum
+        {
+            v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11
+        };
+        auto *ctx = call.ctx;
+        constexpr uint32_t kNone = 0xffffffff, kEntry = 0xc, kList = sym::fxList;
+        call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), kEntry));
+        call.leave(v1, kList);
+        call.leave(t2, call.reg(a2) + kList + 8);
+        call.leave(v0, call.read<uint32_t>(call.reg(t2)));
+        call.write<uint32_t>(sym::fxInactiveTop, call.reg(v0));
+        if (call.reg(v0) != kNone)
+        {
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
+            call.leave(t0, kList + 4);
+            call.leave(v0, call.reg(v0) + call.reg(t0));
+            call.write<uint32_t>(call.reg(v0), kNone);
+        }
+        else
+            call.leave(t0, kList + 4);
+        call.leave(a0, call.read<uint32_t>(sym::fxActiveTop));
+        call.leave64(t3, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(t1)));
+        if (call.reg64(a0) != call.reg64(a3))
+        {
+            call.leave(v0, call.reg(t3) + call.reg(t0));
+            call.write<uint32_t>(call.reg(v0), call.reg(a1));
+        }
+        call.write<uint32_t>(call.reg(t2), call.reg(a0));
+        call.leave(v0, call.reg(a2) + call.reg(t0));
+        call.write<uint32_t>(call.reg(v0), kNone);
+        call.leave(v1, call.reg(a2) + kList);
+        call.leave(v0, 1);
+        call.write<uint32_t>(sym::fxActiveTop, call.reg(a1));
+        call.write<uint32_t>(call.reg(v1), 1);
+    }
+}
+
+// void particleInitAfter(void): the two lens flare effects. For each view (0, 1) a slot is taken from the inactive
+// effects list into the active one (draa_particleTakeSlot), its effect (fx + slot * 0x2e80) given +0x2e70 3 and
+// +0x2e40 10, kept in lensFlarePacket[view] and built by lensFlarePacketInit(effect, view), the second as a tail jump.
+TMB_ROUTINE(0x1e3780, "particleInitAfter__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t1 = 9, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPacketInit = 0x1e2e00, kFirstBuilt = 0x1e3838
+    };
+    constexpr uint32_t kNone = 0xffffffff, kEffect = 0x2e80;
+    auto *ctx = call.ctx;
+    if (call.from == 0)
+    {
+        call.open64(0x20, {{ra, 0x10}, {s0, 0}});
+        call.leave(a1, call.read<uint32_t>(sym::fxInactiveTop));
+        call.leave(a3, kNone);
+        if (call.reg64(a1) != call.reg64(a3))
+        {
+            call.leave(t1, 0xc);
+            draa_particleTakeSlot(call);
+        }
+        call.leave(s0, 0x680000);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), kEffect));
+        call.leave(v1, sym::fx);
+        call.leave(a0, 3);
+        call.leave(a2, 10);
+        call.leave(a1, 0);
+        call.leave(v0, call.reg(v0) + sym::fx);
+        call.write<uint32_t>(call.reg(v0) + 0x2e70, 3);
+        call.move(a0, v0);
+        call.write<uint32_t>(call.reg(v0) + 0x2e40, 10);
+        call.write<uint32_t>(sym::lensFlarePacket, call.reg(v0));
+        if (call.callGuest(8, kPacketInit, kFirstBuilt))
+            return;
+    }
+    else if (call.from != kFirstBuilt)
+        return;
+    call.leave(a1, call.read<uint32_t>(sym::fxInactiveTop));
+    call.leave(a3, kNone);
+    call.leave(t1, 0xc);
+    if (call.reg64(a1) != call.reg64(a3))
+        draa_particleTakeSlot(call);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), kEffect));
+    call.leave(v1, 3);
+    call.leave(a2, 10);
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+    call.leave(a1, 1);
+    call.leave(v0, call.reg(v0) + sym::fx);
+    call.write<uint32_t>(call.reg(v0) + 0x2e70, 3);
+    call.move(a0, v0);
+    call.write<uint32_t>(call.reg(v0) + 0x2e40, 10);
+    call.write<uint32_t>(sym::lensFlarePacket + 4, call.reg(v0));
+    call.jumpGuest(kPacketInit);
+}
+TMB_RESUMES(0x1e3780, 0x1e3838u);
+
+// void particleKillAllFx(void): every active effect (fxActiveTop's list, fxList's 12-byte slots: +0 in use, +4 the one
+// before, +8 the one after) loses its point light (+0x2e6c of fx + slot * 0x2e80, plightDestroy, then 0) and goes back
+// to the front of the inactive list. Then count_4fb9c8, texIndex, both lensFlarePacket words and colorSequenceMap are
+// 0 and RainHandle -1. s1 the next slot, s0 the effect, s2 0x680000, t0 the slot freed.
+TMB_ROUTINE(0x1e7108, "particleKillAllFx__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18,
+        ra = 31
+    };
+    enum : uint32_t
+    {
+        kDestroyLight = 0x1eb130, kEffect = 0x1e7130, kLightGone = 0x1e7150
+    };
+    constexpr uint32_t kNone = 0xffffffff, kEntry = 0xc, kList = sym::fxList, kEffectSize = 0x2e80;
+    auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kEffect:
+        goto effect;
+    case kLightGone:
+        goto lightGone;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
+    call.leave(v0, kNone);
+    call.leave(s1, call.read<uint32_t>(sym::fxActiveTop));
+    if (call.reg64(s1) == call.reg64(v0))
+        goto done;
+    call.leave(s2, 0x680000);
+    call.leave(v0, kEffectSize);
+effect:
+    call.leave(v1, sym::fx);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave(s0, call.reg(v0) + sym::fx);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2e6c));
+    call.leave(a2, kNone);
+    if (call.reg64(a0) != 0)
+    {
+        if (call.callGuest(8, kDestroyLight, kLightGone))
+            return;
+    lightGone:
+        call.write<uint32_t>(call.reg(s0) + 0x2e6c, 0);
+        call.leave(a2, kNone);
+    }
+    call.move(t0, s1);
+    if (call.reg64(s1) != call.reg64(a2))
+    {
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), kEntry));
+        call.leave(v0, kList + call.reg(v1));
+        call.leave(s1, call.read<uint32_t>(call.reg(v0) + 8));
+    }
+    call.leave(a3, kEntry);
+    if (call.reg64(t0) != call.reg64(a2))
+    {
+        const uint32_t slot = call.reg(t0);
+        call.leave(t1, 0x740000);
+        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, slot, kEntry));
+        call.leave(a0, kList);
+        call.leave(v0, call.reg(a1) + kList);
+        call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+        const bool inUse = call.reg64(v1) != 0;
+        call.leave(v0, kList + call.reg(a1));
+        if (inUse)
+        {
+            // Out of the active list: the one before points past it (or the top moves on).
+            call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+            const bool first = call.reg64(v1) == call.reg64(a2);
+            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), kEntry));
+            if (!first)
+            {
+                call.leave(a0, kList + 8);
+                call.leave(v0, call.reg(a1) + call.reg(a0));
+                call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+                call.leave(v1, call.reg(v1) + call.reg(a0));
+                call.write<uint32_t>(call.reg(v1), call.reg(a1));
+            }
+            else
+            {
+                call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+                call.write<uint32_t>(sym::fxActiveTop, call.reg(v1));
+            }
+            // The one after points back past it; then it heads the inactive list.
+            call.leave(t2, kEntry);
+            call.leave(t1, kList);
+            call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, slot, kEntry));
+            call.leave(v0, kList + 8);
+            call.leave(t3, kNone);
+            call.leave(a2, call.reg(a1) + kList + 8);
+            call.leave(v1, call.read<uint32_t>(call.reg(a2)));
+            const bool last = call.reg64(v1) == call.reg64(t3);
+            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), kEntry));
+            call.leave(a3, kList + 4);
+            if (!last)
+            {
+                call.leave(v0, call.reg(a1) + call.reg(a3));
+                call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+                call.leave(v1, call.reg(v1) + call.reg(a3));
+                call.write<uint32_t>(call.reg(v1), call.reg(a0));
+            }
+            call.leave(v0, call.read<uint32_t>(sym::fxInactiveTop));
+            call.move(v1, v0);
+            if (call.reg64(v0) != call.reg64(t3))
+            {
+                call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), kEntry));
+                call.leave(v0, call.reg(a0) + call.reg(a3));
+                call.write<uint32_t>(call.reg(v0), slot);
+            }
+            call.write<uint32_t>(call.reg(a2), call.reg(v1));
+            call.leave(v0, call.reg(a1) + call.reg(a3));
+            call.write<uint32_t>(call.reg(v0), kNone);
+            call.leave(v1, call.reg(a1) + kList);
+            call.write<uint32_t>(call.reg(v1), 0);
+            call.write<uint32_t>(sym::fxInactiveTop, slot);
+        }
+    }
+    {
+        const bool more = call.reg(s1) != kNone;
+        call.leave(v0, kEffectSize);
+        if (more)
+        {
+            if (call.checkpoint(32, kEffect))
+                return;
+            goto effect;
+        }
+        call.leave(v0, kNone);
+    }
+done:
+    call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    call.write<uint32_t>(sym::count_4fb9c8, 0);
+    call.write<uint32_t>(sym::RainHandle, call.reg(v0));
+    call.write<uint32_t>(sym::texIndex, 0);
+    call.write<uint32_t>(sym::lensFlarePacket, 0);
+    call.write<uint32_t>(sym::lensFlarePacket + 4, 0);
+    call.write<uint32_t>(sym::colorSequenceMap, 0);
+}
+TMB_RESUMES(0x1e7108, 0x1e7130u, 0x1e7150u);
+
+// void particleAddLensFlareToList(_ParticleType *type, int view): one more flare in the view's list (view & 1;
+// lensFlareIndex[view] its count, at most 74; lensFlareList[view] the list, 48 bytes a flare). The flare gets the
+// type's position (+0x2c80, mathfCopyVector), +0xc 0, +0x10 the type's +0x2e2c and then its first byte 3, its colour
+// as floats from the type's RGBA word +0x2e5c (+0x20 R, +0x24 G, +0x28 B, each / 255: the constants at 0x4fa694..9c)
+// and +0x2c the type's +0x2e3c squared / 255. s0 the flare, s1 type, s2 view & 1, s3 lensFlareIndex.
+TMB_ROUTINE(0x1dfc70, "particleAddLensFlareToList__FP13_ParticleTypei", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCopyVector = 0x1daf88, kCopied = 0x1dfccc
+    };
+    constexpr uint32_t kMost = 74, kFlare = 0x30, kRed = 0x4fa694, kGreen = 0x4fa698, kBlue = 0x4fa69c,
+                       k255 = 0x437f0000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&] {
+        call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    };
+    if (call.from == 0)
+    {
+        call.open64(0x50, {{s2, 0x20}, {s3, 0x30}, {s1, 0x10}, {ra, 0x40}, {s0, 0}});
+        call.leave64(s2, call.reg64(a1) & 1);
+        call.leave(s3, sym::lensFlareIndex);
+        call.leave(a1, call.reg(s2) << 2);
+        call.move(s1, a0);
+        call.leave(v0, call.reg(a1) + sym::lensFlareIndex);
+        call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+        const bool room = static_cast<int64_t>(call.reg64(a0)) < kMost;
+        call.leave(v1, kFlare);
+        if (!room)
+            return finish();
+        call.leave(v0, sym::lensFlareList + call.reg(a1));
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), kFlare));
+        call.leave(a1, call.reg(s1) + 0x2c80);
+        call.leave(s0, call.read<uint32_t>(call.reg(v0)) + call.reg(v1));
+        call.move(a0, s0);
+        if (call.callGuest(8, kCopyVector, kCopied))
+            return;
+    }
+    else if (call.from != kCopied)
+        return;
+    {
+        const uint32_t type = call.reg(s1), flare = call.reg(s0), colour = call.read<uint32_t>(type + 0x2e5c);
+        call.leave(a0, colour);
+        f[0] = call.read<uint32_t>(type + 0x2e2c);
+        call.write<uint32_t>(flare + 0xc, 0);
+        call.write<uint32_t>(flare + 0x10, f[0]);
+        // Each channel is a byte, never negative: the original's unsigned conversion is the plain one.
+        f[1] = bozo::ps2f::fromInt(colour & 0xff);
+        f[0] = call.read<uint32_t>(kRed);
+        f[0] = bozo::fmul(ctx, f[1], f[0]);
+        call.write<uint32_t>(flare + 0x20, f[0]);
+        f[1] = bozo::ps2f::fromInt((colour >> 8) & 0xff);
+        f[0] = call.read<uint32_t>(kGreen);
+        f[0] = bozo::fmul(ctx, f[1], f[0]);
+        call.write<uint32_t>(flare + 0x24, f[0]);
+        f[0] = bozo::ps2f::fromInt((colour >> 16) & 0xff);
+        f[1] = call.read<uint32_t>(kBlue);
+        draa_particleFloat(call, 2, k255);
+        call.leave(v1, (call.reg(s2) << 2) + sym::lensFlareIndex);
+        f[1] = bozo::fmul(ctx, f[0], f[1]);
+        call.write<uint32_t>(flare + 0x28, f[1]);
+        f[0] = call.read<uint32_t>(type + 0x2e3c);
+        call.write<uint8_t>(flare + 0x10, 3);
+        f[0] = bozo::fmul(ctx, f[0], f[0]);
+        f[0] = bozo::fdiv(ctx, f[0], f[2]);
+        call.leave(v0, call.read<uint32_t>(call.reg(v1)) + 1);
+        call.write<uint32_t>(call.reg(v1), call.reg(v0));
+        call.write<uint32_t>(flare + 0x2c, f[0]);
+    }
+    finish();
+}
+TMB_RESUMES(0x1dfc70, 0x1dfcccu);
+
+// void particlePrepDraw(void): count_4fb9c8 counts the fields of the last frame (timerGetFieldsLastFrame). With the
+// colour sequence map loaded, the particles move (particleMove) and each active effect (fxActiveTop's list in fxList,
+// fx + slot * 0x2e80) that is on (+0x2e70) builds its packet by its kind (+0x2e40, the jump table at 0x4f31b0): 1
+// linePacketBuild, 2 spritePacketBuild, 3 texSpritePacketBuild, 4 stripePacketBuild, 7 sprinePacketBuild, 8
+// kitePacketBuild, 9 particleUpdateRain, others none. An effect with a point light (+0x2e6c) moves it to its position
+// (+0x2c80, plightSetPosition) and sets its range (+0x2e3c, plightSetRange). s0 the effect, s1 its slot, s2 0x680000.
+TMB_ROUTINE(0x1e9178, "particlePrepDraw__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFieldsLastFrame = 0x1f6a50, kMove = 0x1e5158, kSprine = 0x1e2ce8, kTexSprite = 0x1e12d8, kSprite = 0x1e0db8,
+        kLine = 0x1e0c88, kKite = 0x1e1d00, kStripe = 0x1e2180, kRain = 0x1e8670, kLightPosition = 0x1eb180,
+        kLightRange = 0x1eb2d8, kTimed = 0x1e9190, kMoved = 0x1e91ac, kEffect = 0x1e91c0, kSprineBuilt = 0x1e920c,
+        kTexSpriteBuilt = 0x1e921c, kSpriteBuilt = 0x1e922c, kLineBuilt = 0x1e923c, kKiteBuilt = 0x1e924c,
+        kStripeBuilt = 0x1e925c, kRained = 0x1e926c, kLightPlaced = 0x1e9288, kLightRanged = 0x1e9294
+    };
+    constexpr uint32_t kNone = 0xffffffff, kEntry = 0xc, kEffectSize = 0x2e80, kKinds = 0x4f31b0;
+    // The jump table's targets by kind - 1, and the builder each one calls with its return address (0: none).
+    struct Builder
+    {
+        uint32_t target, callee, site;
+    };
+    static constexpr Builder kBuilders[9] = {
+        {0x1e9234, kLine, kLineBuilt},     {0x1e9224, kSprite, kSpriteBuilt},
+        {0x1e9214, kTexSprite, kTexSpriteBuilt}, {0x1e9254, kStripe, kStripeBuilt},
+        {0x1e926c, 0, 0},                  {0x1e926c, 0, 0},
+        {0x1e9204, kSprine, kSprineBuilt}, {0x1e9244, kKite, kKiteBuilt},
+        {0x1e9264, kRain, kRained}};
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kTimed:
+        goto timed;
+    case kMoved:
+        goto moved;
+    case kEffect:
+        goto effect;
+    case kSprineBuilt:
+    case kTexSpriteBuilt:
+    case kSpriteBuilt:
+    case kLineBuilt:
+    case kKiteBuilt:
+    case kStripeBuilt:
+    case kRained:
+        goto built;
+    case kLightPlaced:
+        goto lightPlaced;
+    case kLightRanged:
+        goto lightRanged;
+    default:
+        return;
+    }
+    call.open64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    if (call.callGuest(8, kFieldsLastFrame, kTimed))
+        return;
+timed:
+    call.leave(v1, call.read<uint32_t>(sym::count_4fb9c8) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(sym::colorSequenceMap));
+    call.write<uint32_t>(sym::count_4fb9c8, call.reg(v1));
+    if (call.reg64(a0) == 0)
+        return finish();
+    if (call.callGuest(8, kMove, kMoved))
+        return;
+moved:
+    call.leave(s1, call.read<uint32_t>(sym::fxActiveTop));
+    call.leave(v0, kNone);
+    call.leave(s2, 0x680000);
+    if (call.reg(s1) == kNone)
+        return finish();
+    call.leave(v0, kEffectSize);
+effect:
+    call.leave(a0, sym::fx);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave(s0, call.reg(v0) + sym::fx);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2e70));
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2e40));
+        call.leave(a0, call.reg(v0) - 1);
+        call.leave(v1, call.reg64(a0) < 9);
+        call.leave(v0, 0x4f0000);
+        if (call.reg64(v1) != 0)
+        {
+            const uint32_t kind = call.reg(a0);
+            call.leave(v0, kKinds);
+            call.leave(v1, kKinds + (kind << 2));
+            const Builder &builder = kBuilders[kind];
+            call.leave(a0, builder.target);
+            if (builder.callee != 0)
+            {
+                if (builder.callee != kRain)
+                    call.move(a0, s0);
+                if (call.callGuest(8, builder.callee, builder.site))
+                    return;
+            }
+        }
+    }
+built:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2e6c));
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(a0, kNone);
+        goto next;
+    }
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x2c80);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0x2c84);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0x2c88);
+    if (call.callGuest(8, kLightPosition, kLightPlaced))
+        return;
+lightPlaced:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x2e3c);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2e6c));
+    if (call.callGuest(8, kLightRange, kLightRanged))
+        return;
+lightRanged:
+    call.leave(a0, kNone);
+next:
+    call.leave(v1, kEntry);
+    if (call.reg64(s1) == call.reg64(a0))
+        return finish();
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), kEntry));
+    call.leave(v0, sym::fxList + call.reg(v1));
+    call.leave(s1, call.read<uint32_t>(call.reg(v0) + 8));
+    {
+        const bool more = call.reg64(s1) != call.reg64(a0);
+        call.leave(v0, kEffectSize);
+        if (more)
+        {
+            if (call.checkpoint(32, kEffect))
+                return;
+            goto effect;
+        }
+    }
+    finish();
+}
+TMB_RESUMES(0x1e9178, 0x1e9190u, 0x1e91acu, 0x1e91c0u, 0x1e920cu, 0x1e921cu, 0x1e922cu, 0x1e923cu, 0x1e924cu, 0x1e925cu, 0x1e926cu, 0x1e9288u, 0x1e9294u);
+TMB_WAITS(0x1e9178);
+
+// void utilUpdateEmitterMatrices(EmitterType *emitter, _fvector *in, _fvector *out): the emitter's world matrix
+// (+0x10) and position (+0) from its parent's matrix (+0xf4) and position (+0xf0), through its own rotation (+0xd4,
+// when set: the position turned by it, mathfMulTransVec into sp+0x50, plus its offset +0xd0) and its pivot frame (+0xdc,
+// when set: the matrix MulMatrixTP'd with it, the position (minus +0xd8) turned by it, mathfMulVec). Then `out` is
+// `in` turned by +0xdc, or a copy of it without one. s1 emitter, s4 in, s3 out, s2 sp+0x50, s0 sp+0x10 (a matrix).
+TMB_ROUTINE(0x1e4298, "utilUpdateEmitterMatrices__FP11EmitterTypeP8_fvectorT1", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMulVec = 0x1da1e8, kMulTransVec = 0x1da298, kMulMatrix = 0x1da318, kMulMatrixTP = 0x1da3a0,
+        kAddVector = 0x1daef0, kSubVector = 0x1daf28, kCopyVector = 0x1daf88, kCopyMatrix = 0x1daff8,
+        kTurned = 0x1e42d8, kRotated = 0x1e42f4, kPlaced = 0x1e4304, kRotatedPivoted = 0x1e431c,
+        kPivoted = 0x1e432c, kOffset = 0x1e433c, kCentred = 0x1e434c, kPivotPlaced = 0x1e435c, kCopied = 0x1e4378,
+        kCopiedPosition = 0x1e4384, kParentPivoted = 0x1e4394, kParentCentred = 0x1e43a4,
+        kParentPivotPlaced = 0x1e43b4, kOutTurned = 0x1e43c8, kOutCopied = 0x1e43dc
+    };
+    const auto finish = [&] {
+        call.close64(0xc0, {{ra, 0xb0}, {s4, 0xa0}, {s3, 0x90}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}});
+    };
+    const auto field = [&](uint32_t offset) { return call.read<uint32_t>(call.reg(s1) + offset); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kTurned:
+        goto turned;
+    case kRotated:
+        goto rotated;
+    case kPlaced:
+    case kPivotPlaced:
+    case kCopiedPosition:
+    case kParentPivotPlaced:
+        goto placed;
+    case kRotatedPivoted:
+        goto rotatedPivoted;
+    case kPivoted:
+        goto pivoted;
+    case kOffset:
+        goto offset;
+    case kCentred:
+        goto centred;
+    case kCopied:
+        goto copied;
+    case kParentPivoted:
+        goto parentPivoted;
+    case kParentCentred:
+        goto parentCentred;
+    case kOutTurned:
+    case kOutCopied:
+        return finish();
+    default:
+        return;
+    }
+    call.open64(0xc0, {{s4, 0xa0}, {s3, 0x90}, {s1, 0x70}, {ra, 0xb0}, {s2, 0x80}, {s0, 0x60}});
+    call.move(s4, a1);
+    call.move(s1, a0);
+    call.leave(a0, field(0xd4));
+    call.move(s3, a2);
+    if (call.reg64(a0) == 0)
+    {
+        // No rotation of its own: the parent's frame, through the pivot when there is one.
+        call.leave(a2, field(0xdc));
+        call.leave(a1, field(0xf4));
+        call.leave(a0, call.reg(s1) + 0x10);
+        if (call.reg64(a2) == 0)
+        {
+            if (call.callGuest(8, kCopyMatrix, kCopied))
+                return;
+            goto copied;
+        }
+        if (call.callGuest(8, kMulMatrixTP, kParentPivoted))
+            return;
+        goto parentPivoted;
+    }
+    call.leave(s2, call.sp() + 0x50);
+    call.leave(a1, field(0xf0));
+    call.move(a2, s2);
+    if (call.callGuest(8, kMulTransVec, kTurned))
+        return;
+turned:
+    call.leave(v0, field(0xdc));
+    call.leave(s0, call.sp() + 0x10);
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(a1, field(0xf4));
+        call.leave(a0, call.reg(s1) + 0x10);
+        call.leave(a2, field(0xd4));
+        if (call.callGuest(8, kMulMatrix, kRotated))
+            return;
+    rotated:
+        call.leave(a2, field(0xd0));
+        call.move(a1, s2);
+        call.move(a0, s1);
+        if (call.callGuest(8, kAddVector, kPlaced))
+            return;
+        goto placed;
+    }
+    call.leave(a1, field(0xf4));
+    call.leave(a2, field(0xd4));
+    call.move(a0, s0);
+    if (call.callGuest(8, kMulMatrix, kRotatedPivoted))
+        return;
+rotatedPivoted:
+    call.leave(a2, field(0xdc));
+    call.move(a1, s0);
+    call.leave(a0, call.reg(s1) + 0x10);
+    if (call.callGuest(8, kMulMatrixTP, kPivoted))
+        return;
+pivoted:
+    call.leave(a2, field(0xd0));
+    call.move(a0, s2);
+    call.move(a1, s2);
+    if (call.callGuest(8, kAddVector, kOffset))
+        return;
+offset:
+    call.leave(a2, field(0xd8));
+    call.move(a1, s2);
+    call.move(a0, sp);
+    if (call.callGuest(8, kSubVector, kCentred))
+        return;
+centred:
+    call.leave(a0, field(0xdc));
+    call.move(a1, sp);
+    call.move(a2, s1);
+    if (call.callGuest(8, kMulVec, kPivotPlaced))
+        return;
+    goto placed;
+copied:
+    call.leave(a1, field(0xf0));
+    call.move(a0, s1);
+    if (call.callGuest(8, kCopyVector, kCopiedPosition))
+        return;
+    goto placed;
+parentPivoted:
+    call.leave(a1, field(0xd8));
+    call.move(a0, sp);
+    call.leave(a2, field(0xf0));
+    if (call.callGuest(8, kSubVector, kParentCentred))
+        return;
+parentCentred:
+    call.leave(a0, field(0xdc));
+    call.move(a1, sp);
+    call.move(a2, s1);
+    if (call.callGuest(8, kMulVec, kParentPivotPlaced))
+        return;
+placed:
+    call.leave(a0, field(0xdc));
+    call.move(a1, s4);
+    if (call.reg64(a0) != 0)
+    {
+        call.move(a2, s3);
+        if (call.callGuest(8, kMulVec, kOutTurned))
+            return;
+    }
+    else
+    {
+        call.move(a0, s3);
+        call.move(a1, s4);
+        if (call.callGuest(8, kCopyVector, kOutCopied))
+            return;
+    }
+    finish();
+}
+TMB_RESUMES(0x1e4298, 0x1e42d8u, 0x1e42f4u, 0x1e4304u, 0x1e431cu, 0x1e432cu, 0x1e433cu, 0x1e434cu, 0x1e435cu, 0x1e4378u, 0x1e4384u, 0x1e4394u, 0x1e43a4u, 0x1e43b4u, 0x1e43c8u, 0x1e43dcu);
+
+// int particleCreateFx(_fvector *at, float (*matrix)[3], int kind, float scale, _fvector *offset, float
+// (*orientation)[3], bool attach, float size): a new effect of the kind (particleInitFx(kind, scale): its slot, -1 when
+// none, or when no colour sequence map is loaded). Its effect (fx + slot * 0x2e80) gets +0x2d60 at, +0x2d64 matrix,
+// flag 0x40 in +0x2d70, and +0x2d80 the offset: `offset` itself when attached, else a copy of it (or of the kind's
+// EmitterInfo +0x10 without one) at +0x2cf0. +0x2d84 the orientation likewise: itself when attached, else a copy at
+// +0x2d10, or with flag 0x4000 in +0x2d70 a random one there instead (utilGenerateRandomNormalizedVector(sp, 0.5)
+// made a matrix by utilGenerateMatrixFromZvector). Kind 7 (+0x2e40) clears +0x2e10; a size other than 0 goes to
+// +0x2e2c; then particlePostInitFx(at, effect, scale). s0 the effect, s3 the slot, s7 at, s5 matrix, s4 kind, s1
+// offset, s2 orientation, s6 attach, f21 scale, f20 size.
+TMB_ROUTINE(0x1e67d0, "particleCreateFx__FP8_fvectorPA3_fifT0T1bf", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19,
+        s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInitFx = 0x1e5ce8, kCopyVector = 0x1daf88, kCopyMatrix = 0x1daff8, kRandomVector = 0x1df890,
+        kMatrixFromZ = 0x1df9d8, kPostInitFx = 0x1e64a0, kInited = 0x1e683c, kOffsetCopied = 0x1e6894,
+        kDefaultOffset = 0x1e68b4, kRandomised = 0x1e68e8, kRandomMatrix = 0x1e68f4, kOrientationCopied = 0x1e690c,
+        kPosted = 0x1e6948
+    };
+    constexpr uint32_t kNone = 0xffffffff, kEffect = 0x2e80, kHalf = 0x3f000000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&] {
+        f[21] = call.read<uint32_t>(call.sp() + 0xa8);
+        f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+        call.close64(0xb0, {{ra, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30},
+                            {s1, 0x20}, {s0, 0x10}});
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kInited:
+        goto inited;
+    case kOffsetCopied:
+    case kDefaultOffset:
+        goto orientation;
+    case kRandomised:
+        goto randomised;
+    case kRandomMatrix:
+        goto randomMatrix;
+    case kOrientationCopied:
+        goto orientationCopied;
+    case kPosted:
+        goto posted;
+    default:
+        return;
+    }
+    call.open64(0xb0, {{s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s2, 0x30}, {s1, 0x20}, {ra, 0x90},
+                       {s3, 0x40}, {s0, 0x10}});
+    call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap));
+    call.move(s7, a0);
+    call.move(s6, t1);
+    call.move(s5, a1);
+    call.move(s4, a2);
+    call.move(s2, t0);
+    call.write<uint32_t>(call.sp() + 0xa8, f[21]);
+    call.move(s1, a3);
+    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    f[21] = f[12];
+    f[20] = f[13];
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, kNone);
+        return finish();
+    }
+    call.move(a0, s4);
+    f[12] = f[21];
+    if (call.callGuest(8, kInitFx, kInited))
+        return;
+inited:
+    {
+        call.move(s3, v0);
+        call.leave(v0, kNone);
+        call.leave(v1, kEffect);
+        if (call.reg64(s3) == call.reg64(v0))
+            return finish();
+        call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), kEffect));
+        const uint32_t effect = call.reg(v1) + sym::fx;
+        call.leave(s0, effect);
+        call.leave(v0, call.read<uint32_t>(effect + 0x2d70) | 0x40);
+        call.leave(a0, effect + 0x2cf0);
+        call.write<uint32_t>(effect + 0x2d64, call.reg(s5));
+        call.write<uint32_t>(effect + 0x2d60, call.reg(s7));
+        call.write<uint32_t>(effect + 0x2d70, call.reg(v0));
+        call.write<uint32_t>(effect + 0x2d80, call.reg(a0));
+        if (call.reg64(s1) == 0)
+        {
+            call.leave(v1, call.reg(s4) << 6);
+            call.leave(v0, sym::EmitterInfo + call.reg(v1));
+            call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x10));
+            if (call.callGuest(8, kCopyVector, kDefaultOffset))
+                return;
+        }
+        else if (call.reg64(s6) != 0)
+            call.write<uint32_t>(effect + 0x2d80, call.reg(s1));
+        else
+        {
+            call.move(a1, s1);
+            if (call.callGuest(8, kCopyVector, kOffsetCopied))
+                return;
+        }
+    }
+orientation:
+    {
+        const uint32_t effect = call.reg(s0);
+        if (call.reg64(s2) == 0)
+        {
+            call.leave(v1, call.read<uint32_t>(effect + 0x2e40));
+            goto kind;
+        }
+        if (call.reg64(s6) != 0)
+        {
+            call.write<uint32_t>(effect + 0x2d84, call.reg(s2));
+            goto loadKind;
+        }
+        call.leave64(v0, call.read<uint32_t>(effect + 0x2d70) & 0x4000);
+        call.move(a0, sp);
+        if (call.reg64(v0) != 0)
+        {
+            draa_particleFloat(call, 12, kHalf);
+            call.leave(s1, effect + 0x2d10);
+            if (call.callGuest(8, kRandomVector, kRandomised))
+                return;
+            goto randomised;
+        }
+        call.leave(s1, effect + 0x2d10);
+        call.move(a1, s2);
+        call.move(a0, s1);
+        if (call.callGuest(8, kCopyMatrix, kOrientationCopied))
+            return;
+        goto orientationCopied;
+    }
+randomised:
+    call.move(a0, s1);
+    call.move(a1, sp);
+    if (call.callGuest(8, kMatrixFromZ, kRandomMatrix))
+        return;
+randomMatrix:
+orientationCopied:
+    call.write<uint32_t>(call.reg(s0) + 0x2d84, call.reg(s1));
+loadKind:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2e40));
+kind:
+    call.leave(v0, 7);
+    if (call.reg64(v1) == call.reg64(v0))
+        call.write<uint32_t>(call.reg(s0) + 0x2e10, 0);
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    if (!bozo::fcond(ctx))
+        call.write<uint32_t>(call.reg(s0) + 0x2e2c, f[20]);
+    call.move(a0, s7);
+    call.move(a1, s0);
+    f[12] = f[21];
+    if (call.callGuest(8, kPostInitFx, kPosted))
+        return;
+posted:
+    call.move(v0, s3);
+    finish();
+}
+TMB_RESUMES(0x1e67d0, 0x1e683cu, 0x1e6894u, 0x1e68b4u, 0x1e68e8u, 0x1e68f4u, 0x1e690cu, 0x1e6948u);

@@ -170,3 +170,47 @@ TMB_ROUTINE(0x1d1c98, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
     }
 }
 TMB_RESUMES(0x1d1c98, 0x1d1ce0u, 0x1d1cecu);
+
+// void hdSetModelMode(_hierhead *node): the line-of-sight tests in model mode (hdModelMode 1) against node
+// (worldEpNode).
+TMB_ROUTINE(0x1d28d8, "hdSetModelMode__FP9_hierhead", leaf, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4
+    };
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::worldEpNode, call.reg(a0));
+    call.write<uint32_t>(sym::hdModelMode, 1);
+}
+TMB_WAITS(0x1d28d8);
+
+// void hdLosCsTest(_fvector *from, _fvector *to, _hdResult *result, int ignoreInteractive, int arg): hdLosTest(from,
+// to, result, arg) with hdIgnoreInteractive set from the fourth argument and doCSTest 1 for its length.
+TMB_ROUTINE(0x1d0288, "hdLosCsTest__FP8_fvectorT0P9_hdResultii", calls, none)
+{
+    enum
+    {
+        v0 = 2, a3 = 7, t0 = 8, ra = 31
+    };
+    enum : uint32_t
+    {
+        kLosTest = 0x1d02b8, kTested = 0x1d02a4
+    };
+    if (call.from == 0)
+    {
+        call.open64(0x10, {{ra, 0}});
+        call.write<uint32_t>(sym::hdIgnoreInteractive_4fbeec, call.reg(a3));
+        call.leave(v0, 1);
+        call.write<uint32_t>(sym::doCSTest, 1);
+        call.move(a3, t0);
+        if (call.callGuest(8, kLosTest, kTested))
+            return;
+    }
+    else if (call.from != kTested)
+        return;
+    call.close64(0x10, {{ra, 0}});
+    call.write<uint32_t>(sym::doCSTest, 0);
+}
+TMB_RESUMES(0x1d0288, 0x1d02a4u);
+TMB_WAITS(0x1d0288);

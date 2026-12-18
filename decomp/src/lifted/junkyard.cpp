@@ -7,33 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// JunkyardInitBefore__Fv
-TMB_ROUTINE(0x1440e8, "JunkyardInitBefore__Fv", calls, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x240000ull;
-    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
-    BZ_D(2) = 0x1a0000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffcea0u); // tunnelDoor
-    st<uint32_t>(call, BZ_GP(sym::NumSkyObjects), BZ_W(0));
-    BZ_D(2) = BZ_D(2) | 0x8000ull;
-    BZ_D(7) = bozo::sx32(BZ_W(7) + BZ_W(2));
-    st<uint32_t>(call, (BZ_W(3) + 0x18u), BZ_W(0));
-    BZ_D(4) = 0x500000ull;
-    BZ_F(12) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9424u));
-    BZ_F(13) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9428u));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u); // s_junkCarUnlock
-    BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffff942cu));
-    BZ_D(5) = BZ_D(0) + BZ_D(0);
-    st<uint16_t>(call, (BZ_W(3) + 0x1eu), static_cast<uint16_t>(BZ_W(0)));
-    BZ_D(6) = BZ_D(0) + BZ_D(0);
-    st<uint32_t>(call, (BZ_W(7) + 0x2944u), BZ_W(0));
-    st<uint16_t>(call, (BZ_W(3) + 0x1cu), static_cast<uint16_t>(BZ_W(0)));
-    st<uint32_t>(call, (BZ_W(7) + 0x2948u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(7) + 0x2940u), BZ_W(0)); call.jumpGuest(0x1254e8u); return; /* init__9CarUnlockfffii */
-    call.jumpGuest(0x14413cu); return; // falls through
-}
-
 // JunkyardInit__FP9_hierheadP8_fvector
 TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
 {
@@ -165,26 +138,6 @@ L_1442e4:;
 TMB_RESUMES(0x144140, 0x144188u, 0x1441b4u, 0x1441e0u, 0x14420cu, 0x144214u, 0x144228u, 0x144264u, 0x144284u, 0x1442b0u, 0x1442c0u, 0x1442dcu, 0x1442e0u, 0x1442e4u);
 
 TMB_WAITS(0x144140);
-// JunkyardInitAfter__Fv
-TMB_ROUTINE(0x1442f8, "JunkyardInitAfter__Fv", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x144308u: goto L_144308;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(31));
-    BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x1e8238u, 0x144308u)) return;
-L_144308:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    st<uint32_t>(call, BZ_GP(sym::rainfallTimer), BZ_W(0));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
-}
-TMB_RESUMES(0x1442f8, 0x144308u);
-
-TMB_WAITS(0x1442f8);
 // JunkyardAnimateRainfall__Fi
 TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
 {
@@ -1043,65 +996,4 @@ L_144f10:;
 TMB_RESUMES(0x144db0, 0x144e08u, 0x144e28u, 0x144e60u, 0x144e7cu, 0x144e98u, 0x144eb8u, 0x144ef0u, 0x144f10u);
 
 TMB_WAITS(0x144db0);
-// junkyardAddPointsAfterJetCrash__Fv
-TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x144f60u: goto L_144f60;
-    case 0x144f7cu: goto L_144f7c;
-    case 0x144f8cu: goto L_144f8c;
-    default: break;
-    }
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
-    BZ_D(2) = 0x150000ull;
-    BZ_D(2) = BZ_D(2) | 0xba50ull;
-    BZ_D(2) = bozo::sx32(BZ_W(5) + BZ_W(2));
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x71a0u)));
-    { const bool c = BZ_SD(6) <= 0; BZ_D(3) = BZ_D(0) + BZ_D(0); if (c) { goto L_144f8c; } }
-    BZ_D(4) = bozo::sx32(BZ_W(2) + 0x340u);
-    BZ_D(8) = bozo::sx32(BZ_W(0) + 0xb3u);
-    BZ_D(5) = bozo::sx32(BZ_W(2) + 0x3d0u);
-    BZ_D(7) = bozo::sx32(BZ_W(0) + 0x27u);
-L_144f60:;
-    BZ_D(2) = BZ_SD(3) < 33ll ? 1u : 0u;
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(3) = bozo::sx32(BZ_W(3) + 0x1u); goto L_144f7c; } }
-    st<uint16_t>(call, BZ_W(4), static_cast<uint16_t>(BZ_W(8)));
-    BZ_D(2) = bozo::sx32(BZ_W(5) + BZ_W(3));
-    st<uint8_t>(call, BZ_W(2), static_cast<uint8_t>(BZ_W(7)));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x1u);
-L_144f7c:;
-    BZ_D(2) = BZ_SD(3) < BZ_SD(6) ? 1u : 0u;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(4) = bozo::sx32(BZ_W(4) + 0x2u); if (c) { if (call.checkpoint(32, 0x144f60u)) return; goto L_144f60; } }
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
-L_144f8c:;
-    BZ_D(2) = 0x150000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(0) + 0x2u);
-    BZ_D(2) = BZ_D(2) | 0x5290ull;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x8fu);
-    BZ_D(2) = bozo::sx32(BZ_W(5) + BZ_W(2));
-    st<uint16_t>(call, (BZ_W(2) + 0x18d2u), static_cast<uint16_t>(BZ_W(3)));
-    { st<uint8_t>(call, (BZ_W(2) + 0x18deu), static_cast<uint8_t>(BZ_W(4))); return; }
-}
-TMB_RESUMES(0x144f30, 0x144f60u, 0x144f7cu, 0x144f8cu);
-
-// junkyardUnlockCar__Fv
-TMB_ROUTINE(0x144fc0, "junkyardUnlockCar__Fv", calls, none)
-{
-    TMB_LIFTED;
-    BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u); call.jumpGuest(0x1256d0u); return; /* startUnlock__9CarUnlock */ // s_junkCarUnlock
-    call.jumpGuest(0x144fccu); return; // falls through
-}
-
-// junkyardCleanupOnShutdown__Fv
-TMB_ROUTINE(0x144fd0, "junkyardCleanupOnShutdown__Fv", calls, none)
-{
-    TMB_LIFTED;
-    BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u); call.jumpGuest(0x1256e0u); return; /* cleanup__9CarUnlock */ // s_junkCarUnlock
-    call.jumpGuest(0x144fdcu); return; // falls through
-}
-
 }

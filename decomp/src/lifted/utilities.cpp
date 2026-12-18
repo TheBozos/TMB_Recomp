@@ -7,24 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// loadShellTextureFile__10BlitMasterPCc
-TMB_ROUTINE(0x1fbd08, "loadShellTextureFile__10BlitMasterPCc", calls, none)
-{
-    TMB_LIFTED;
-    BZ_D(4) = BZ_D(5) + BZ_D(0);
-    BZ_D(5) = 0x1200000ull; call.jumpOriginal(0x1c21d0u); return; /* fileReadf__FPcPv */
-    call.jumpGuest(0x1fbd14u); return; // falls through
-}
-
-TMB_WAITS(0x1fbd08);
-// preloadShellTextureFile__10BlitMasterPCc
-TMB_ROUTINE(0x1fbd18, "preloadShellTextureFile__10BlitMasterPCc", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
-TMB_WAITS(0x1fbd18);
 // blitToZBuffer__10BlitMasteriiibi
 TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
 {

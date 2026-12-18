@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -57,3 +58,86 @@ TMB_ROUTINE(0x1ea710, "pktInitReverseAlphaOT__FP9Vu1DmaPktP6QwDataPP6QwData", ca
     tmb::decomp::sq(call.ram, call.reg(v1), end);
 }
 TMB_RESUMES(0x1ea710, 0x1ea728u);
+
+// QwData *pktFlushVu1Objs(Vu1DmaPkt *pkt): flips the packet's double buffer: the index at +0xc becomes 1 when it was
+// 0, else 0; +0x8 gets the buffer of the new index (pkt[index], +0x0 or +0x4) and the other one is returned.
+TMB_ROUTINE(0x1ea628, "pktFlushVu1Objs__FP9Vu1DmaPkt", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a1 = 5, a2 = 6
+    };
+    const uint32_t pkt = call.arg(0);
+    const uint32_t index = call.read<uint32_t>(pkt + 0xc) == 0 ? 1 : 0;
+    const uint32_t current = pkt + index * 4, other = pkt + (index ? 0 : 4);
+    const uint32_t buffer = call.read<uint32_t>(current);
+    call.write<uint32_t>(pkt + 0xc, index);
+    call.write<uint32_t>(pkt + 0x8, buffer);
+    call.leave(v0, call.read<uint32_t>(other));
+
+    // The registers the original leaves.
+    call.leave(v1, index);
+    call.leave(a1, other);
+    call.leave(a2, buffer);
+}
+
+// void pktClipUVScroll(float *u, float *v): each scroll brought back into (-0.5, 0.5) by one step of 1: u from 0.5 up
+// (inclusive) or -0.5 down (inclusive), v strictly past either. at and f0 keep the last constant / result.
+TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
+{
+    enum
+    {
+        at = 1
+    };
+    constexpr uint32_t kHalf = 0x3f000000, kMinusHalf = 0xbf000000, kOne = 0x3f800000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const uint32_t u = call.arg(0), v = call.arg(1);
+    const auto constant = [&](uint32_t bits) {
+        call.leave(at, bits);
+        f[0] = bits;
+    };
+    // u
+    constant(kHalf);
+    f[1] = call.read<uint32_t>(u);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    bool wrap = true;
+    if (bozo::fcond(ctx))
+    {
+        constant(kOne);
+        f[0] = bozo::fsub(ctx, f[1], f[0]);
+    }
+    else
+    {
+        constant(kMinusHalf);
+        bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            constant(kOne);
+            f[0] = bozo::fadd(ctx, f[1], f[0]);
+        }
+        else
+            wrap = false;
+    }
+    if (wrap)
+        call.write<uint32_t>(u, f[0]);
+    // v
+    f[1] = call.read<uint32_t>(v);
+    constant(kHalf);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (bozo::fcond(ctx))
+    {
+        constant(kOne);
+        f[0] = bozo::fsub(ctx, f[1], f[0]);
+        call.write<uint32_t>(v, f[0]);
+        return;
+    }
+    constant(kMinusHalf);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        constant(kOne);
+        f[0] = bozo::fadd(ctx, f[1], f[0]);
+        call.write<uint32_t>(v, f[0]);
+    }
+}

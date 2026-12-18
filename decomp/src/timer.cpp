@@ -3,6 +3,7 @@
 #include "tmb/decomp/ps2float.h"
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace g = tmb::decomp::globals;
 namespace ps2 = tmb::decomp::ps2;
@@ -77,3 +78,96 @@ TMB_ROUTINE(0x1f6b28, "timerGetMinUpdateRate__Fv", leaf, v0)
     const int32_t value = call.read<int32_t>(0x4fbf9cu);
     call.ret(value);
 }
+
+namespace sym = tmb::decomp::symbols;
+
+// void timerSetFieldCount(int count): fieldCount = count.
+TMB_ROUTINE(0x1f6860, "timerSetFieldCount__Fi", leaf, none)
+{
+    call.write<uint32_t>(sym::fieldCount, call.arg(0));
+}
+TMB_WAITS(0x1f6860);
+
+// void timerSetFrameStart(void): begFrameTics = timerGetCurTics().
+TMB_ROUTINE(0x1f6868, "timerSetFrameStart__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetCurTics = 0x1f6a28, kGot = 0x1f6878
+    };
+    if (call.from == 0)
+    {
+        call.open64(0x10, {{ra, 0}});
+        if (call.callGuest(8, kGetCurTics, kGot))
+            return;
+    }
+    else if (call.from != kGot)
+        return;
+    call.close64(0x10, {{ra, 0}});
+    call.write<uint32_t>(sym::begFrameTics, call.reg(v0));
+}
+TMB_RESUMES(0x1f6868, 0x1f6878u);
+TMB_WAITS(0x1f6868);
+
+// void timerSetMinUpdateRate(int rate): minUpdateRate = the first of updateRate, updateRate / 2, / 3, / 4, / 5 that
+// rate is not under, else updateRate / 6 (C's signed divisions; the divisions by 3, 5 and 6 through div, so HI/LO
+// keep the last one's).
+TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
+    };
+    constexpr uint32_t kFifth = 0x1f6ab8;
+    auto *ctx = call.ctx;
+    const auto under = [&](int r) { return static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(r)); };
+    const auto set = [&](int r) { call.write<uint32_t>(sym::minUpdateRate, call.reg(r)); };
+    if (call.from == kFifth) // resumed before the store of updateRate / 5
+        return set(a2);
+    if (call.from != 0)
+        return;
+    call.leave(a1, call.read<uint32_t>(sym::updateRate));
+    const uint32_t rate = call.reg(a1);
+    const bool belowFull = under(a1);
+    call.leave(v0, rate >> 31);
+    if (!belowFull)
+        return set(a1);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(rate + call.reg(v0)) >> 1));
+    call.leave(v1, under(v0));
+    if (call.reg64(v1) == 0)
+        return set(v0);
+    call.leave(v0, 3);
+    bozo::div(ctx->hi, ctx->lo, rate, 3);
+    call.leave64(a2, ctx->lo);
+    call.leave(v1, under(a2));
+    if (call.reg64(v1) == 0)
+        return set(a2);
+    call.leave(v0, 0xffffffff);
+    call.leave(v1, rate + 3);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a1)));
+    if (call.reg64(v0) != 0)
+        call.move(v1, a1);
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 2));
+    const bool belowQuarter = under(v1);
+    call.leave(v0, 5);
+    if (!belowQuarter)
+        return set(v1);
+    bozo::div(ctx->hi, ctx->lo, rate, 5);
+    call.leave64(a2, ctx->lo);
+    call.leave(v1, under(a2));
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kFifth))
+            return;
+        return set(a2);
+    }
+    call.leave(v0, 6);
+    bozo::div(ctx->hi, ctx->lo, rate, 6);
+    call.leave64(v1, ctx->lo);
+    set(v1);
+}
+TMB_RESUMES(0x1f6a68, 0x1f6ab8u);

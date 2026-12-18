@@ -7,66 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// decode_uleb128
-TMB_ROUTINE(0x219b78, "decode_uleb128", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x219b90u: goto L_219b90;
-    case 0x219bb0u: goto L_219bb0;
-    default: break;
-    }
-    BZ_D(3) = ld<uint8_t>(call, BZ_W(4));
-    BZ_D(7) = BZ_D(0) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x1u);
-    BZ_D(2) = BZ_D(3) & 0x80ull;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(6) = BZ_D(3) & 0x7full; if (c) { goto L_219bb0; } }
-L_219b90:;
-    BZ_D(3) = ld<uint8_t>(call, BZ_W(4));
-    BZ_D(7) = bozo::sx32(BZ_W(7) + 0x7u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x1u);
-    BZ_D(2) = BZ_D(3) & 0x7full;
-    BZ_D(2) = bozo::sx32(BZ_W(2) << (BZ_W(7) & 31u));
-    BZ_D(3) = BZ_D(3) & 0x80ull;
-    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(6) = BZ_D(6) | BZ_D(2); if (c) { if (call.checkpoint(32, 0x219b90u)) return; goto L_219b90; } }
-L_219bb0:;
-    st<uint32_t>(call, BZ_W(5), BZ_W(6));
-    { BZ_D(2) = BZ_D(4) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x219b78, 0x219b90u, 0x219bb0u);
-
-// decode_sleb128
-TMB_ROUTINE(0x219bc0, "decode_sleb128", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x219bc8u: goto L_219bc8;
-    case 0x219c04u: goto L_219c04;
-    default: break;
-    }
-    BZ_D(7) = BZ_D(0) + BZ_D(0);
-    BZ_D(8) = BZ_D(0) + BZ_D(0);
-L_219bc8:;
-    BZ_D(6) = ld<uint8_t>(call, BZ_W(4));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x1u);
-    BZ_D(2) = BZ_D(6) & 0x7full;
-    BZ_D(3) = BZ_D(6) & 0x80ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) << (BZ_W(7) & 31u));
-    BZ_D(8) = BZ_D(8) | BZ_D(2);
-    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(7) = bozo::sx32(BZ_W(7) + 0x7u); if (c) { if (call.checkpoint(32, 0x219bc8u)) return; goto L_219bc8; } }
-    BZ_D(2) = BZ_D(7) < 0x20ull ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = BZ_D(6) & 0x40ull; if (c) { goto L_219c04; } }
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu); if (c) { goto L_219c04; } }
-    BZ_D(2) = bozo::sx32(BZ_W(2) << (BZ_W(7) & 31u));
-    BZ_D(8) = BZ_D(8) | BZ_D(2);
-L_219c04:;
-    st<uint32_t>(call, BZ_W(5), BZ_W(8));
-    { BZ_D(2) = BZ_D(4) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x219bc0, 0x219bc8u, 0x219c04u);
-
 // fde_merge
 TMB_ROUTINE(0x219c10, "fde_merge", calls, none)
 {
@@ -936,88 +876,6 @@ L_21a6f8:;
 TMB_RESUMES(0x21a378, 0x21a3bcu, 0x21a3d4u, 0x21a3f0u, 0x21a414u, 0x21a428u, 0x21a438u, 0x21a454u, 0x21a460u, 0x21a470u, 0x21a47cu, 0x21a488u, 0x21a48cu, 0x21a494u, 0x21a4ccu, 0x21a4d8u, 0x21a4ecu, 0x21a4f8u, 0x21a504u, 0x21a534u, 0x21a540u, 0x21a54cu, 0x21a564u, 0x21a570u, 0x21a580u, 0x21a58cu, 0x21a59cu, 0x21a5a4u, 0x21a5b0u, 0x21a604u, 0x21a614u, 0x21a664u, 0x21a66cu, 0x21a688u, 0x21a6d0u, 0x21a6dcu, 0x21a6ecu, 0x21a6f4u, 0x21a6f8u);
 
 TMB_WAITS(0x21a378);
-// __register_frame_info
-TMB_ROUTINE(0x21a710, "__register_frame_info", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x750000ull;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffdf90u))); // objects
-    st<uint32_t>(call, (BZ_W(5) + 0x8u), BZ_W(4));
-    st<uint32_t>(call, (BZ_W(5) + 0x14u), BZ_W(3));
-    st<uint32_t>(call, (BZ_W(2) + 0xffffdf90u), BZ_W(5)); // objects
-    st<uint32_t>(call, (BZ_W(5) + 0x4u), BZ_W(0));
-    st<uint32_t>(call, BZ_W(5), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(5) + 0xcu), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(5) + 0x10u), BZ_W(0)); return; }
-}
-
-TMB_WAITS(0x21a710);
-// __register_frame
-TMB_ROUTINE(0x21a738, "__register_frame", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x21a750u: goto L_21a750;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(16) = BZ_D(4) + BZ_D(0);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    BZ_D(4) = bozo::sx32(BZ_W(0) + 0x18u); if (call.callGuest(8, 0x21c600u, 0x21a750u)) return;
-L_21a750:;
-    BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(5) = BZ_D(2) + BZ_D(0);
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); call.jumpGuest(0x21a710u); return; /* __register_frame_info */
-    call.jumpGuest(0x21a768u); return; // falls through
-}
-TMB_RESUMES(0x21a738, 0x21a750u);
-
-TMB_WAITS(0x21a738);
-// __register_frame_info_table
-TMB_ROUTINE(0x21a768, "__register_frame_info_table", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x750000ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0xffffdf90u))); // objects
-    st<uint32_t>(call, (BZ_W(5) + 0xcu), BZ_W(4));
-    st<uint32_t>(call, (BZ_W(5) + 0x14u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(3) + 0xffffdf90u), BZ_W(5)); // objects
-    st<uint32_t>(call, (BZ_W(5) + 0x8u), BZ_W(4));
-    st<uint32_t>(call, (BZ_W(5) + 0x4u), BZ_W(0));
-    st<uint32_t>(call, BZ_W(5), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(5) + 0x10u), BZ_W(0)); return; }
-}
-
-TMB_WAITS(0x21a768);
-// __register_frame_table
-TMB_ROUTINE(0x21a790, "__register_frame_table", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x21a7a8u: goto L_21a7a8;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(16) = BZ_D(4) + BZ_D(0);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    BZ_D(4) = bozo::sx32(BZ_W(0) + 0x18u); if (call.callGuest(8, 0x21c600u, 0x21a7a8u)) return;
-L_21a7a8:;
-    BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(5) = BZ_D(2) + BZ_D(0);
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); call.jumpGuest(0x21a768u); return; /* __register_frame_info_table */
-    call.jumpGuest(0x21a7c0u); return; // falls through
-}
-TMB_RESUMES(0x21a790, 0x21a7a8u);
-
-TMB_WAITS(0x21a790);
 // __deregister_frame_info
 TMB_ROUTINE(0x21a7c0, "__deregister_frame_info", calls, none)
 {
@@ -1063,26 +921,6 @@ L_21a828:;
 TMB_RESUMES(0x21a7c0, 0x21a7e0u, 0x21a804u, 0x21a80cu, 0x21a814u, 0x21a824u, 0x21a828u);
 
 TMB_WAITS(0x21a7c0);
-// __deregister_frame
-TMB_ROUTINE(0x21a838, "__deregister_frame", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x21a848u: goto L_21a848;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(31));
-     if (call.callGuest(8, 0x21a7c0u, 0x21a848u)) return; // __deregister_frame_info
-L_21a848:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(4) = BZ_D(2) + BZ_D(0);
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); call.tailGuest(0x21c628u); return;
-}
-TMB_RESUMES(0x21a838, 0x21a848u);
-
-TMB_WAITS(0x21a838);
 // __frame_state_for
 TMB_ROUTINE(0x21a858, "__frame_state_for", calls, none)
 {

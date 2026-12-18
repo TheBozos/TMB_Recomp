@@ -311,3 +311,46 @@ TMB_ROUTINE(0x1aac08, "vehicleFullDrift__7Vehicle", calls, v0)
     finish(true);
 }
 TMB_RESUMES(0x1aac08, 0x1aac54u);
+
+// void Vehicle::vehicleSlowDown(float by): the vehicle's speed (+0x2c4) brought toward 0 by a step (at least 0),
+// not past it; then its magnitude in +0x2d4 and that over the top speed (+0x320), at most 1, in +0x2cc.
+TMB_ROUTINE(0x1ae268, "vehicleSlowDown__7Vehiclef", leaf, none)
+{
+    enum
+    {
+        at = 1, a0 = 4
+    };
+    constexpr uint32_t kOne = 0x3f800000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const uint32_t vehicle = call.reg(a0);
+    f[1] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[1]));
+    if (bozo::fcond(ctx))
+        f[12] = f[1];
+    f[0] = call.read<uint32_t>(vehicle + 0x2c4);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        f[0] = bozo::fsub(ctx, f[0], f[12]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    }
+    else
+    {
+        f[0] = bozo::fadd(ctx, f[0], f[12]);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    }
+    call.write<uint32_t>(vehicle + 0x2c4, f[0]);
+    if (bozo::fcond(ctx))
+        call.write<uint32_t>(vehicle + 0x2c4, f[1]);
+    f[0] = call.read<uint32_t>(vehicle + 0x2c4) & 0x7fffffffu;
+    f[1] = call.read<uint32_t>(vehicle + 0x320);
+    call.leave(at, kOne);
+    f[2] = kOne;
+    f[1] = bozo::fdiv(ctx, f[0], f[1]);
+    call.write<uint32_t>(vehicle + 0x2d4, f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
+    call.write<uint32_t>(vehicle + 0x2cc, f[1]);
+    if (bozo::fcond(ctx))
+        call.write<uint32_t>(vehicle + 0x2cc, f[2]);
+}

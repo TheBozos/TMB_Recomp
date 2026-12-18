@@ -175,3 +175,32 @@ TMB_ROUTINE(0x1c3cc8, "fogGetFarClipRange__Fv", calls, f0)
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x1c3cc8, 0x1c3cd8u);
+
+// void fogSetFogParms(float min, float max, float most, float farClip, int r, int g, int b): the fog's colour,
+// ranges, strongest value and far clip set (fogChanged 1), then its factors worked out (fogCalcFogValues(max, min,
+// most, &fogFA, &fogFB), jumped to).
+TMB_ROUTINE(0x1c3bf0, "fogSetFogParms__Fffffiii", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6
+    };
+    uint32_t *f = call.ctx->fu;
+    f[0] = f[12];
+    f[1] = f[13];
+    f[2] = f[14];
+    call.write<uint32_t>(sym::fogColorRed, call.reg(a0));
+    call.write<uint32_t>(sym::fogColorGreen, call.reg(a1));
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::fogFarClip, f[15]);
+    f[12] = f[1];
+    call.write<uint32_t>(sym::fogColorBlue, call.reg(a2));
+    f[13] = f[0];
+    call.write<uint32_t>(sym::fogChanged, 1);
+    call.write<uint32_t>(sym::fogMinRange, f[0]);
+    call.leave(a0, sym::fogFA);
+    call.write<uint32_t>(sym::fogMaxRange, f[1]);
+    call.leave(a1, sym::fogFB);
+    call.write<uint32_t>(sym::fogMaxVal, f[2]);
+    call.jumpGuest(0x1c3b60); // fogCalcFogValues
+}

@@ -11170,50 +11170,6 @@ L_1ae254:;
 TMB_RESUMES(0x1ae0c8, 0x1ae0f4u, 0x1ae134u, 0x1ae148u, 0x1ae16cu, 0x1ae170u, 0x1ae1c0u, 0x1ae1d4u, 0x1ae1e4u, 0x1ae1f4u, 0x1ae1fcu, 0x1ae20cu, 0x1ae224u, 0x1ae234u, 0x1ae244u, 0x1ae24cu, 0x1ae250u, 0x1ae254u);
 
 TMB_WAITS(0x1ae0c8);
-// vehicleSlowDown__7Vehiclef
-TMB_ROUTINE(0x1ae268, "vehicleSlowDown__7Vehiclef", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1ae280u: goto L_1ae280;
-    case 0x1ae2a4u: goto L_1ae2a4;
-    case 0x1ae2acu: goto L_1ae2ac;
-    case 0x1ae2b4u: goto L_1ae2b4;
-    case 0x1ae2e4u: goto L_1ae2e4;
-    default: break;
-    }
-    BZ_F(1) = BZ_W(0);
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(12), BZ_F(1)));
-    { const bool c = bozo::fcond(ctx); if (c) { BZ_F(12) = BZ_F(1); goto L_1ae280; } }
-L_1ae280:;
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x2c4u));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(1), BZ_F(0)));
-    { const bool c = !bozo::fcond(ctx); if (c) { BZ_F(0) = bozo::fadd(ctx, BZ_F(0), BZ_F(12)); goto L_1ae2a4; } }
-    BZ_F(0) = bozo::fsub(ctx, BZ_F(0), BZ_F(12));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(0), BZ_F(1)));
-    st<uint32_t>(call, (BZ_W(4) + 0x2c4u), BZ_F(0)); goto L_1ae2ac;
-L_1ae2a4:;
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(1), BZ_F(0)));
-    st<uint32_t>(call, (BZ_W(4) + 0x2c4u), BZ_F(0));
-L_1ae2ac:;
-    { const bool c = bozo::fcond(ctx); if (c) { st<uint32_t>(call, (BZ_W(4) + 0x2c4u), BZ_F(1)); goto L_1ae2b4; } }
-L_1ae2b4:;
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x2c4u));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(4) + 0x320u));
-    BZ_F(0) = BZ_F(0) & 0x7FFFFFFFu;
-    BZ_D(1) = 0x3f800000ull;
-    BZ_F(2) = BZ_W(1);
-    BZ_F(1) = bozo::fdiv(ctx, BZ_F(0), BZ_F(1));
-    st<uint32_t>(call, (BZ_W(4) + 0x2d4u), BZ_F(0));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(2), BZ_F(1)));
-    { const bool c = !bozo::fcond(ctx); st<uint32_t>(call, (BZ_W(4) + 0x2ccu), BZ_F(1)); if (c) { goto L_1ae2e4; } }
-    st<uint32_t>(call, (BZ_W(4) + 0x2ccu), BZ_F(2));
-L_1ae2e4:;
-    { return; }
-}
-TMB_RESUMES(0x1ae268, 0x1ae280u, 0x1ae2a4u, 0x1ae2acu, 0x1ae2b4u, 0x1ae2e4u);
-
 // vehicleBlowUpCar__7Vehicle
 TMB_ROUTINE(0x1ae2f0, "vehicleBlowUpCar__7Vehicle", calls, none)
 {

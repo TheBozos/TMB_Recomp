@@ -433,3 +433,63 @@ TMB_ROUTINE(0x217fb0, "dpsub", calls, none)
     addDoubles(call, {0x217fd0, 0x217fe0, 0x217ffc, 0x218004}, true);
 }
 TMB_RESUMES(0x217fb0, 0x217fd0u, 0x217fe0u, 0x217ffcu, 0x218004u);
+
+// long dptoli(double d): the double as an int, by its parts (__unpack_d at sp from sp + 0x20): 0 for NaN, zero and
+// below 1; the int's extremes for infinity and 2^31 up; else the fraction (60 bits below its point) shifted to the
+// exponent, negated for negatives.
+TMB_ROUTINE(0x218648, "dptoli", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, ra = 31
+    };
+    constexpr uint32_t kUnpack = 0x217c78, kUnpacked = 0x218660, kZero = 0x218678;
+    const auto done = [&](uint64_t value) {
+        call.leave64(v0, value);
+        call.close64(0x40, {{ra, 0x30}});
+    };
+    if (call.from == kZero)
+        return done(0);
+    if (call.from != kUnpacked)
+    {
+        call.open64(0x40, {{ra, 0x30}});
+        call.write<uint64_t>(call.sp() + 0x20, call.reg64(a0));
+        call.leave(a1, call.sp());
+        call.leave(a0, call.sp() + 0x20);
+        if (call.callGuest(8, kUnpack, kUnpacked))
+            return;
+    }
+    const uint32_t sp = call.sp();
+    const uint32_t kind = call.read<uint32_t>(sp);
+    call.leave(v1, kind);
+    if (kind == 2 || kind < 2)
+        return done(0);
+    const int32_t exponent = call.read<int32_t>(sp + 8);
+    call.leave(a0, static_cast<uint32_t>(exponent));
+    bool saturate = kind == 4;
+    if (!saturate)
+    {
+        if (exponent < 0)
+        {
+            // the original's branch back to its zero return (a checkpoint)
+            call.leave(v0, 1);
+            if (call.checkpoint(32, kZero))
+                return;
+            return done(0);
+        }
+        call.leave(v1, 60);
+        saturate = exponent >= 31;
+    }
+    if (saturate)
+    {
+        call.leave(v1, call.read<uint32_t>(sp + 4));
+        call.leave64(a0, 0xffffffff80000000ull);
+        return done(call.reg64(v1) != 0 ? 0xffffffff80000000ull : 0x7fffffffull);
+    }
+    const uint64_t value = call.read<uint64_t>(sp + 0x10) >> ((60 - exponent) & 63);
+    call.leave(a0, call.read<uint32_t>(sp + 4));
+    const uint32_t low = static_cast<uint32_t>(value);
+    call.leave(v1, 0u - low);
+    done(call.reg64(a0) != 0 ? call.reg64(v1) : static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(low))));
+}
+TMB_RESUMES(0x218648, 0x218660u, 0x218678u);

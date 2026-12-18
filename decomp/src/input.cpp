@@ -410,3 +410,38 @@ TMB_ROUTINE(0x1d84a0, "inputGetPadAnalog__Fi", calls, v0)
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1d84a0, 0x1d84dcu, 0x1d84ecu, 0x1d8504u, 0x1d851cu);
+
+// int inputGetAnyInput(int pad): whether a key went down on the pad (inputAnyKey) since the last time it was held
+// (keyWasAlreadyDown, then set). s0 the pad's flag.
+TMB_ROUTINE(0x1d8710, "inputGetAnyInput__Fi", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kAnyKey = 0x1d8380, kAsked = 0x1d8744;
+    if (call.from != kAsked)
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(a1, a0);
+        call.leave(v1, call.reg(a1) << 2);
+        call.leave(s0, sym::keyWasAlreadyDown + (call.reg(a1) << 2));
+        call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, 0);
+        if (call.reg64(a0) != 0)
+            return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        call.move(a0, a1);
+        if (call.callGuest(8, kAnyKey, kAsked))
+            return;
+    }
+    call.leave(v1, 1);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, 1);
+        call.write<uint32_t>(call.reg(s0), 1);
+    }
+    else
+        call.leave(v0, 0);
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1d8710, 0x1d8744u);

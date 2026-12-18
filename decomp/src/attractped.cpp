@@ -245,3 +245,30 @@ done:
     call.close64(kFrame, {{ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
 }
 TMB_RESUMES(0x10cde8, 0x10ce40u, 0x10ce5cu);
+
+// int PedAttractGroup::isIn(_fvector *point): whether the point is strictly inside the group's box (+0x10 its least
+// corner, +0x20 its greatest), axis by axis.
+TMB_ROUTINE(0x10b120, "isIn__15PedAttractGroupP8_fvector", leaf, v0)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const uint32_t group = call.reg(a0), point = call.reg(a1);
+    call.leave(v0, 0);
+    for (uint32_t axis = 0; axis < 3; ++axis)
+    {
+        f[1] = call.read<uint32_t>(point + 4 * axis);
+        f[0] = call.read<uint32_t>(group + 0x10 + 4 * axis);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(ctx))
+            return;
+        f[0] = call.read<uint32_t>(group + 0x20 + 4 * axis);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (!bozo::fcond(ctx))
+            return;
+    }
+    call.leave(v0, 1);
+}

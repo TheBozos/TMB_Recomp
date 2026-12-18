@@ -331,29 +331,6 @@ L_1c3b34:;
 }
 TMB_RESUMES(0x1c3850, 0x1c38b4u, 0x1c38c4u, 0x1c39dcu, 0x1c39ecu, 0x1c39f4u, 0x1c3a58u, 0x1c3a60u, 0x1c3a6cu, 0x1c3a94u, 0x1c3accu, 0x1c3af0u, 0x1c3b0cu, 0x1c3b30u, 0x1c3b34u);
 
-// fogSetFogParms__Fffffiii
-TMB_ROUTINE(0x1c3bf0, "fogSetFogParms__Fffffiii", calls, none)
-{
-    TMB_LIFTED;
-    BZ_F(0) = BZ_F(12);
-    BZ_F(1) = BZ_F(13);
-    BZ_F(2) = BZ_F(14);
-    st<uint32_t>(call, BZ_GP(sym::fogColorRed), BZ_W(4));
-    st<uint32_t>(call, BZ_GP(sym::fogColorGreen), BZ_W(5));
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, BZ_GP(sym::fogFarClip), BZ_F(15));
-    BZ_F(12) = BZ_F(1);
-    st<uint32_t>(call, BZ_GP(sym::fogColorBlue), BZ_W(6));
-    BZ_F(13) = BZ_F(0);
-    st<uint32_t>(call, BZ_GP(sym::fogChanged), BZ_W(2));
-    st<uint32_t>(call, BZ_GP(sym::fogMinRange), BZ_F(0));
-    BZ_D(4) = bozo::sx32(BZ_GP(sym::fogFA));
-    st<uint32_t>(call, BZ_GP(sym::fogMaxRange), BZ_F(1));
-    BZ_D(5) = bozo::sx32(BZ_GP(sym::fogFB));
-    st<uint32_t>(call, BZ_GP(sym::fogMaxVal), BZ_F(2)); call.jumpGuest(0x1c3b60u); return; /* fogCalcFogValues__FfffPfT3 */
-    call.jumpGuest(0x1c3c34u); return; // falls through
-}
-
 // fogSetTODFogParms__Fffffiii
 TMB_ROUTINE(0x1c3d60, "fogSetTODFogParms__Fffffiii", calls, none)
 {

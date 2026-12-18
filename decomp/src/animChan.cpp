@@ -597,3 +597,76 @@ TMB_ROUTINE(0x1be048, "animationGetCurrentFrame__FR11_animHandle", calls, f0)
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x1be048, 0x1be068u);
+
+// void animationSetSpeed(_animHandle &handle, float speed): the animation restarted from its current time (+0x18,
+// animationGetCurrentTime) at the field count now (+0x14, timerGetFieldCount; 0 for one not running, +0x28) and its
+// speed (+0x1c) set: the new one when stopped, else its magnitude in the old one's direction. s0 handle; f20 the
+// time, f21 speed, f22 |speed|.
+TMB_ROUTINE(0x1be2e0, "animationSetSpeed__FR11_animHandlef", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetCurrentTime = 0x1bdd58, kFieldCount = 0x1f6a48, kTimed = 0x1be314, kCounted = 0x1be31c
+    };
+    static constexpr struct
+    {
+        int reg;
+        uint32_t offset;
+    } kFloats[] = {{22, 0x30}, {21, 0x28}, {20, 0x20}};
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x40, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        for (const auto &k : kFloats)
+            call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
+        f[21] = f[12];
+        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        f[22] = f[21] & 0x7fffffffu;
+        if (call.reg64(v0) == 0)
+            goto done;
+        if (call.callGuest(8, kGetCurrentTime, kTimed))
+            return;
+        [[fallthrough]];
+    case kTimed:
+        f[20] = f[0];
+        if (call.callGuest(8, kFieldCount, kCounted))
+            return;
+        [[fallthrough]];
+    case kCounted:
+    {
+        const uint32_t anim = call.read<uint32_t>(call.reg(s0) + 4);
+        call.leave(a0, anim);
+        call.move(v1, v0);
+        call.leave(v0, call.read<uint8_t>(anim + 0x28));
+        call.move(a1, a0);
+        call.write<uint32_t>(anim + 0x18, f[20]);
+        call.write<uint32_t>(anim + 0x14, call.reg64(v0) != 0 ? call.reg(v1) : 0);
+        f[0] = call.read<uint32_t>(anim + 0x1c);
+        f[1] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+        if (bozo::fcond(ctx))
+            call.write<uint32_t>(anim + 0x1c, f[21]);
+        else
+        {
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+            f[0] = bozo::fcond(ctx) ? f[22] : f[22] ^ 0x80000000u;
+            call.write<uint32_t>(anim + 0x1c, f[0]);
+        }
+        break;
+    }
+    default:
+        return;
+    }
+done:
+    for (const auto &k : kFloats)
+        f[k.reg] = call.read<uint32_t>(call.sp() + k.offset);
+    call.close64(0x40, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1be2e0, 0x1be314u, 0x1be31cu);

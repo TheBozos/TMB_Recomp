@@ -7,41 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// isIn__15PedAttractGroupP8_fvector
-TMB_ROUTINE(0x10b120, "isIn__15PedAttractGroupP8_fvector", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x10b1a4u: goto L_10b1a4;
-    default: break;
-    }
-    BZ_F(1) = ld<uint32_t>(call, BZ_W(5));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x10u));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(0), BZ_F(1)));
-    { const bool c = !bozo::fcond(ctx); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_10b1a4; } }
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x20u));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(1), BZ_F(0)));
-    { const bool c = !bozo::fcond(ctx);  if (c) { goto L_10b1a4; } }
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(5) + 0x4u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x14u));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(0), BZ_F(1)));
-    { const bool c = !bozo::fcond(ctx);  if (c) { goto L_10b1a4; } }
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x24u));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(1), BZ_F(0)));
-    { const bool c = !bozo::fcond(ctx);  if (c) { goto L_10b1a4; } }
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(5) + 0x8u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x18u));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(0), BZ_F(1)));
-    { const bool c = !bozo::fcond(ctx);  if (c) { goto L_10b1a4; } }
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x28u));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(1), BZ_F(0)));
-    { const bool c = bozo::fcond(ctx); if (c) { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); goto L_10b1a4; } }
-L_10b1a4:;
-    { return; }
-}
-TMB_RESUMES(0x10b120, 0x10b1a4u);
-
 // init__10AttractPedP10PedestrianP15PedAttractGroupiQ210AttractPed8Behavior
 TMB_ROUTINE(0x10b1b0, "init__10AttractPedP10PedestrianP15PedAttractGroupiQ210AttractPed8Behavior", calls, none)
 {

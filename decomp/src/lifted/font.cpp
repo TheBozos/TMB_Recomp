@@ -459,52 +459,6 @@ L_1c43f8:;
 }
 TMB_RESUMES(0x1c4398, 0x1c43b8u, 0x1c43c4u, 0x1c43d8u, 0x1c43e4u, 0x1c43f8u);
 
-// fontStringWidth__FiPc
-TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1c444cu: goto L_1c444c;
-    case 0x1c4460u: goto L_1c4460;
-    case 0x1c447cu: goto L_1c447c;
-    case 0x1c4494u: goto L_1c4494;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(17) = BZ_D(4) + BZ_D(0);
-    BZ_D(16) = BZ_D(5) + BZ_D(0);
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(0) + 0xau); if (call.callGuest(8, 0x21d9fcu, 0x1c444cu)) return;
-L_1c444c:;
-    BZ_D(4) = BZ_D(2) + BZ_D(0);
-    { const bool c = BZ_D(4) != BZ_D(0); if (c) { BZ_D(2) = 0x500000ull; goto L_1c447c; } }
-    BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x21dde4u, 0x1c4460u)) return;
-L_1c4460:;
-    BZ_D(3) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(17) << 5);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4540u); // fontInfo
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(3));
-    BZ_D(5) = ld<uint16_t>(call, (BZ_W(4) + 0xeu));
-    BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(5)); goto L_1c4494;
-L_1c447c:;
-    BZ_D(3) = bozo::sx32(BZ_W(17) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) - BZ_W(16));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    BZ_D(2) = ld<uint16_t>(call, (BZ_W(3) + 0xeu));
-    BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(2));
-L_1c4494:;
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x1c4428, 0x1c444cu, 0x1c4460u, 0x1c447cu, 0x1c4494u);
-
 // fontSpritePrintXY__FiiiPc
 TMB_ROUTINE(0x1c44a8, "fontSpritePrintXY__FiiiPc", calls, none)
 {

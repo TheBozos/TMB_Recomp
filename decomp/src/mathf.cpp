@@ -1590,3 +1590,143 @@ TMB_ROUTINE(0x1dba40, "mathfDist3__FP8_fvectorT0", calls, f0)
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x1dba40, 0x1dbab4u);
+
+// float mathfHeadingFromVector(_fvector *v): the heading along v, atan2(x, y).
+TMB_ROUTINE(0x1dbe58, "mathfHeadingFromVector__FP8_fvector", calls, f0)
+{
+    enum
+    {
+        a0 = 4, ra = 31
+    };
+    constexpr uint32_t kAtan2f = 0x213ca0, kTurned = 0x1dbe6c;
+    uint32_t *f = call.ctx->fu;
+    if (call.from != kTurned)
+    {
+        call.open64(0x10, {{ra, 0}});
+        f[12] = call.read<uint32_t>(call.reg(a0));
+        f[13] = call.read<uint32_t>(call.reg(a0) + 4);
+        if (call.callGuest(8, kAtan2f, kTurned))
+            return;
+    }
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x1dbe58, 0x1dbe6cu);
+
+// float mathfHeadingFromPointToPoint(_fvector *from, _fvector *to): the heading from one point to the other
+// (to - from at sp, mathfSubVector; to alone when from is null), by mathfHeadingFromVector.
+TMB_ROUTINE(0x1dbe18, "mathfHeadingFromPointToPoint__FP8_fvectorT0", calls, f0)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSubVector = 0x1daf28, kCopyVector = 0x1daf88, kHeading = 0x1dbe58,
+        kSubtracted = 0x1dbe30, kCopied = 0x1dbe44, kTurned = 0x1dbe4c
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{ra, 0x10}});
+        if (call.reg64(a1) != 0)
+        {
+            call.move(a2, a0);
+            call.leave(a0, call.sp());
+            if (call.callGuest(8, kSubVector, kSubtracted))
+                return;
+        }
+        else
+        {
+            call.move(a1, a0);
+            call.leave(a0, call.sp());
+            if (call.callGuest(8, kCopyVector, kCopied))
+                return;
+        }
+        [[fallthrough]];
+    case kSubtracted:
+    case kCopied:
+        call.leave(a0, call.sp());
+        if (call.callGuest(8, kHeading, kTurned))
+            return;
+        break;
+    case kTurned:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x20, {{ra, 0x10}});
+}
+TMB_RESUMES(0x1dbe18, 0x1dbe30u, 0x1dbe44u, 0x1dbe4cu);
+
+// float mathfPitchFromVector(_fvector *v): the pitch along v, atan2(z, |v|) (mathfManhatDist from the origin; the
+// constant at 0x4fa670 when 0). s0 v.
+TMB_ROUTINE(0x1dbea0, "mathfPitchFromVector__FP8_fvector", calls, f0)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kManhatDist = 0x1dbb28, kAtan2f = 0x213ca0, kMeasured = 0x1dbeb8, kTurned = 0x1dbedc;
+    constexpr uint32_t kTiny = 0x4fa670;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.leave(a1, 0);
+        call.move(s0, a0);
+        if (call.callGuest(8, kManhatDist, kMeasured))
+            return;
+        [[fallthrough]];
+    case kMeasured:
+        f[1] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+        f[12] = call.read<uint32_t>(call.reg(s0) + 8);
+        if (bozo::fcond(ctx))
+            f[0] = call.read<uint32_t>(kTiny);
+        f[13] = f[0];
+        if (call.callGuest(8, kAtan2f, kTurned))
+            return;
+        break;
+    case kTurned:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1dbea0, 0x1dbeb8u, 0x1dbedcu);
+
+// float mathfPitchFromPointToPoint(_fvector *from, _fvector *to): the pitch from one point to the other (to - from at
+// sp, mathfSubVector), by mathfPitchFromVector.
+TMB_ROUTINE(0x1dbe78, "mathfPitchFromPointToPoint__FP8_fvectorT0", calls, f0)
+{
+    enum
+    {
+        a0 = 4, a2 = 6, ra = 31
+    };
+    constexpr uint32_t kSubVector = 0x1daf28, kPitch = 0x1dbea0, kSubtracted = 0x1dbe8c, kTurned = 0x1dbe94;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{ra, 0x10}});
+        call.move(a2, a0);
+        call.leave(a0, call.sp());
+        if (call.callGuest(8, kSubVector, kSubtracted))
+            return;
+        [[fallthrough]];
+    case kSubtracted:
+        call.leave(a0, call.sp());
+        if (call.callGuest(8, kPitch, kTurned))
+            return;
+        break;
+    case kTurned:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x20, {{ra, 0x10}});
+}
+TMB_RESUMES(0x1dbe78, 0x1dbe8cu, 0x1dbe94u);

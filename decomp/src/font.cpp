@@ -121,3 +121,61 @@ TMB_ROUTINE(0x1c4258, "fontSetColor__Fiiii", calls, none)
     call.write<uint8_t>(font + 0x1a, static_cast<uint8_t>(call.reg(a3)));
     call.jumpGuest(0x1c4118); // fontSetColorGifTag
 }
+
+// int fontStringWidth(int font, char *text): the width of the text's first line: its characters (up to a newline,
+// strchr, else strlen) times the font's character width (fontInfo + 0xe, 32 bytes a font). s0 text, s1 font.
+TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kStrchr = 0x21d9fc, kStrlen = 0x21dde4, kFound = 0x1c444c, kMeasured = 0x1c4460
+    };
+    auto *ctx = call.ctx;
+    const auto finish = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.move(s1, a0);
+        call.move(s0, a1);
+        call.move(a0, s0);
+        call.leave(a1, '\n');
+        if (call.callGuest(8, kStrchr, kFound))
+            return;
+        [[fallthrough]];
+    case kFound:
+    {
+        call.move(a0, v0);
+        if (call.reg64(a0) == 0)
+        {
+            call.move(a0, s0);
+            if (call.callGuest(8, kStrlen, kMeasured))
+                return;
+            goto measured;
+        }
+        const uint32_t font = sym::fontInfo + (call.reg(s1) << 5);
+        call.leave(v1, font);
+        call.leave(a0, call.reg(a0) - call.reg(s0));
+        call.leave(v0, call.read<uint16_t>(font + 0xe));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
+        return finish();
+    }
+    case kMeasured:
+    measured:
+    {
+        call.leave(v1, sym::fontInfo);
+        const uint32_t font = sym::fontInfo + (call.reg(s1) << 5);
+        call.leave(a0, font);
+        call.leave(a1, call.read<uint16_t>(font + 0xe));
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1)));
+        return finish();
+    }
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1c4428, 0x1c444cu, 0x1c4460u);

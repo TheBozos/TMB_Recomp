@@ -789,15 +789,6 @@ L_152bf4:;
 TMB_RESUMES(0x152758, 0x1527ccu, 0x1527d4u, 0x1527f4u, 0x1527fcu, 0x152818u, 0x152834u, 0x152848u, 0x15288cu, 0x1528acu, 0x1528ccu, 0x1528ecu, 0x152908u, 0x152910u, 0x15292cu, 0x152938u, 0x152948u, 0x152990u, 0x15299cu, 0x1529a0u, 0x1529a4u, 0x1529b8u, 0x1529c4u, 0x152a08u, 0x152a18u, 0x152a28u, 0x152a38u, 0x152a80u, 0x152abcu, 0x152ac8u, 0x152ad4u, 0x152adcu, 0x152aecu, 0x152af0u, 0x152af8u, 0x152b04u, 0x152b28u, 0x152ba0u, 0x152bacu, 0x152bb8u, 0x152bbcu, 0x152becu, 0x152bf4u);
 
 TMB_WAITS(0x152758);
-// isResting__Q214CorpseStrategy6Corpse
-TMB_ROUTINE(0x152c28, "isResting__Q214CorpseStrategy6Corpse", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x4d0u)));
-    BZ_D(2) = BZ_SD(2) < 21ll ? 1u : 0u;
-    { BZ_D(2) = BZ_D(2) ^ 0x1ull; return; }
-}
-
 // init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA3_f
 TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA3_f", calls, none)
 {

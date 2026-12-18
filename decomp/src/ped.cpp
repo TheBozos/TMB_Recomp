@@ -181,3 +181,9 @@ TMB_ROUTINE(0x153968, "isActive__14CorpseStrategy", leaf, v0)
     const bool isLess = static_cast<uint64_t>(0ll) < static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(value)));
     call.ret(static_cast<uint32_t>(isLess));
 }
+
+// bool CorpseStrategy::Corpse::isResting(void): whether the corpse has lain still long enough (+0x4d0 above 20).
+TMB_ROUTINE(0x152c28, "isResting__Q214CorpseStrategy6Corpse", leaf, v0)
+{
+    call.leave(2, call.read<int32_t>(call.reg(4) + 0x4d0) >= 21); // v0 from a0
+}

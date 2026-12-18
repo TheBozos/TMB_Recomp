@@ -36,16 +36,6 @@ L_1fedd8:;
 }
 TMB_RESUMES(0x1fed98, 0x1fedb8u, 0x1fedd8u);
 
-// voBufIsFull__FP5VoBuf
-TMB_ROUTINE(0x1fee00, "voBufIsFull__FP5VoBuf", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x10u)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0xcu)));
-    BZ_D(2) = BZ_D(2) ^ BZ_D(3);
-    { BZ_D(2) = BZ_D(2) < 0x1ull ? 1u : 0u; return; }
-}
-
 // voBufIncCount__FP5VoBuf
 TMB_ROUTINE(0x1fee18, "voBufIncCount__FP5VoBuf", calls, none)
 {
@@ -87,35 +77,6 @@ L_1fee78:;
     { return; }
 }
 TMB_RESUMES(0x1fee18, 0x1fee28u, 0x1fee78u);
-
-// voBufGetData__FP5VoBuf
-TMB_ROUTINE(0x1fee98, "voBufGetData__FP5VoBuf", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1feeacu: goto L_1feeac;
-    case 0x1feeccu: goto L_1feecc;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    BZ_D(16) = BZ_D(4) + BZ_D(0); if (call.callGuest(8, 0x1fee00u, 0x1feeacu)) return; // voBufIsFull__FP5VoBuf
-L_1feeac:;
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = BZ_D(0) + BZ_D(0); goto L_1feecc; } }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x8u)));
-    BZ_D(2) = 0x110000ull;
-    BZ_D(2) = BZ_D(2) | 0x8000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(16)));
-    BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(2));
-    BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(3));
-L_1feecc:;
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
-}
-TMB_RESUMES(0x1fee98, 0x1feeacu, 0x1feeccu);
 
 // voBufGetTag__FP5VoBuf
 TMB_ROUTINE(0x1feef0, "voBufGetTag__FP5VoBuf", calls, none)

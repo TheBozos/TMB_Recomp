@@ -187,3 +187,1238 @@ TMB_ROUTINE(0x152c28, "isResting__Q214CorpseStrategy6Corpse", leaf, v0)
 {
     call.leave(2, call.read<int32_t>(call.reg(4) + 0x4d0) >= 21); // v0 from a0
 }
+
+// ---- Hand-drafted routines (drafts/n) ---------------------------------------------------------------------------
+
+// void Pedestrian::AnimConfig::set(float a, float b, float c): the three floats at +0, +4 and +8 (written +8 first).
+TMB_ROUTINE(0x152250, "set__Q210Pedestrian10AnimConfigfff", leaf, none)
+{
+    const uint32_t config = call.arg(0);
+    call.write<uint32_t>(config + 0x8, call.fargBits(2));
+    call.write<uint32_t>(config + 0x0, call.fargBits(0));
+    call.write<uint32_t>(config + 0x4, call.fargBits(1));
+}
+TMB_WAITS(0x152250);
+
+// void Pedestrian::init(void): a jump to Pedestrian::loadAnimConfig (the code that follows it).
+TMB_ROUTINE(0x152260, "init__10Pedestrian", calls, none)
+{
+    constexpr uint32_t kLoadAnimConfig = 0x152268;
+    call.jumpGuest(kLoadAnimConfig);
+}
+TMB_WAITS(0x152260);
+
+// void Pedestrian::saveAnimConfig(void): does nothing.
+TMB_ROUTINE(0x1523b8, "saveAnimConfig__10Pedestrian", leaf, none)
+{
+}
+TMB_WAITS(0x1523b8);
+
+// void Pedestrian::moveForward(float): does nothing.
+TMB_ROUTINE(0x1524d8, "moveForward__10Pedestrianf", leaf, none)
+{
+}
+TMB_WAITS(0x1524d8);
+
+// void Pedestrian::addAttachment(_hierhead *node): the node kept by its type (bits 18..20 of its first word): type 1
+// at +0x8, type 2 at +0xc; any other is reported (printf of "Unsupported ped attachment typ..." at 0x4e73c0,
+// tail-jumped to). Leaves a2 the node, v1 1, v0 2, a1 the type.
+TMB_ROUTINE(0x152498, "addAttachment__10PedestrianP9_hierhead", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
+    };
+    constexpr uint32_t kPrintf = 0x21d1c8, kUnsupported = 0x4e73c0;
+    const uint32_t ped = call.reg(a0);
+    const uint32_t node = call.reg(a1);
+    call.move(a2, a1);
+    call.leave(v1, 1);
+    const uint32_t type = (call.read<uint32_t>(node) >> 18) & 7;
+    call.leave(a1, type);
+    call.leave(v0, 2);
+    if (type == 1)
+        call.write<uint32_t>(ped + 0x8, node);
+    else if (type == 2)
+        call.write<uint32_t>(ped + 0xc, node);
+    else
+    {
+        call.leave(a0, kUnsupported);
+        call.tailGuest(kPrintf);
+    }
+}
+TMB_WAITS(0x152498);
+
+// void Pedestrian::snapToGround(void): the position of the ped's cs (+0x4, its +0x10) raised by 5, dropped to the
+// ground hdHatTest finds under it (its height, f0, taken off the y at cs +0x18). s0 this; the result vector at sp.
+TMB_ROUTINE(0x1524e0, "snapToGround__10Pedestrian", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kHatTest = 0x1cec90, kTested = 0x152518;
+    constexpr uint32_t kFive = 0x40a00000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    if (call.from == 0)
+    {
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.leave(at, kFive);
+        f[1] = kFive;
+        call.leave(a1, call.sp());
+        call.move(s0, a0);
+        call.leave(a2, 0);
+        const uint32_t cs = call.read<uint32_t>(call.reg(s0) + 0x4);
+        call.leave(v0, cs);
+        f[0] = call.read<uint32_t>(cs + 0x18);
+        call.leave(a0, cs + 0x10);
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        call.write<uint32_t>(cs + 0x18, f[0]);
+        if (call.callGuest(8, kHatTest, kTested))
+            return;
+    }
+    else if (call.from != kTested)
+        return;
+    const uint32_t cs = call.read<uint32_t>(call.reg(s0) + 0x4);
+    call.leave(v0, cs);
+    f[1] = call.read<uint32_t>(cs + 0x18);
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    call.write<uint32_t>(cs + 0x18, f[1]);
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x1524e0, 0x152518u);
+TMB_WAITS(0x1524e0);
+
+// void CorpseStrategy::Corpse::takeHit(_fvector &point, _fvector &direction, float force): the direction scaled by
+// force * 60 (mathfScaleVector into sp), applied to the corpse's rigid body (this) at the point by
+// RigidBody::resolveCollision with 0 and the constants at 0x4f8cf0 (0.7) and 0x4f8cf4 (0.65). s0 this, s1 the
+// direction, s2 the point.
+TMB_ROUTINE(0x1526e8, "takeHit__Q214CorpseStrategy6CorpseR8_fvectorT1f", calls, none)
+{
+    enum
+    {
+        at = 1, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    constexpr uint32_t kScaleVector = 0x1daf60, kResolveCollision = 0x1edc98, kScaled = 0x152720,
+                       kResolved = 0x152740;
+    constexpr uint32_t kSixty = 0x42700000, kRestitution = 0x4f8cf0, kFriction = 0x4f8cf4;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        call.leave(at, kSixty);
+        f[0] = kSixty;
+        call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
+        f[12] = bozo::fmul(ctx, f[12], f[0]);
+        call.move(s1, a2);
+        call.move(s0, a0);
+        call.move(s2, a1);
+        call.move(a1, s1);
+        call.leave(a0, call.sp());
+        if (call.callGuest(8, kScaleVector, kScaled))
+            return;
+        [[fallthrough]];
+    case kScaled:
+        f[12] = 0;
+        call.move(a0, s0);
+        f[13] = call.read<uint32_t>(kRestitution);
+        call.move(a2, s2);
+        f[14] = call.read<uint32_t>(kFriction);
+        call.move(a3, s1);
+        call.leave(a1, call.sp());
+        if (call.callGuest(8, kResolveCollision, kResolved))
+            return;
+        [[fallthrough]];
+    case kResolved:
+        call.close64(0x50, {{ra, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+        break;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1526e8, 0x152720u, 0x152740u);
+TMB_WAITS(0x1526e8);
+
+// void CorpseStrategy::Accessory::takeHit(_fvector &point, _fvector &direction, float force): as the corpse's, on the
+// accessory's rigid body (this + 0x10), with the constants at 0x4f8d0c (0.7) and 0x4f8d10 (0.65). s0 this, s1 the
+// direction, s2 the point.
+TMB_ROUTINE(0x152d28, "takeHit__Q214CorpseStrategy9AccessoryR8_fvectorT1f", calls, none)
+{
+    enum
+    {
+        at = 1, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    constexpr uint32_t kScaleVector = 0x1daf60, kResolveCollision = 0x1edc98, kScaled = 0x152d60,
+                       kResolved = 0x152d80;
+    constexpr uint32_t kSixty = 0x42700000, kRestitution = 0x4f8d0c, kFriction = 0x4f8d10;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        call.leave(at, kSixty);
+        f[0] = kSixty;
+        call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
+        f[12] = bozo::fmul(ctx, f[12], f[0]);
+        call.move(s1, a2);
+        call.move(s0, a0);
+        call.move(s2, a1);
+        call.move(a1, s1);
+        call.leave(a0, call.sp());
+        if (call.callGuest(8, kScaleVector, kScaled))
+            return;
+        [[fallthrough]];
+    case kScaled:
+        f[12] = 0;
+        call.leave(a0, call.reg(s0) + 0x10);
+        f[13] = call.read<uint32_t>(kRestitution);
+        call.move(a2, s2);
+        f[14] = call.read<uint32_t>(kFriction);
+        call.move(a3, s1);
+        call.leave(a1, call.sp());
+        if (call.callGuest(8, kResolveCollision, kResolved))
+            return;
+        [[fallthrough]];
+    case kResolved:
+        call.close64(0x50, {{ra, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+        break;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x152d28, 0x152d60u, 0x152d80u);
+
+// void CorpseStrategy::Accessory::update(void): the accessory's rigid body (this + 0x10, s0) pulled by the force at
+// 0x4e7400 (0, -305.615, 0, copied to sp), its forces resolved over 1 / timerGetUpdateRate(), then cleared.
+TMB_ROUTINE(0x152d98, "update__Q214CorpseStrategy9Accessory", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kApplyWorldForce = 0x1ed3d0, kUpdateRate = 0x1f6a40, kResolveForces = 0x1ede08,
+                       kClearForces = 0x1ed380;
+    constexpr uint32_t kForced = 0x152dcc, kRated = 0x152dd4, kResolved = 0x152df4, kCleared = 0x152dfc;
+    constexpr uint32_t kGravity = 0x4e7400, kOne = 0x3f800000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.leave(v0, 0x4e0000);
+        const uint64_t lo = call.read<uint64_t>(kGravity);
+        const uint64_t hi = call.read<uint64_t>(kGravity + 0x8);
+        call.leave64(a1, lo);
+        call.leave(v1, kGravity);
+        call.leave64(a2, hi);
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.leave(s0, call.reg(a0) + 0x10);
+        const uint32_t sp = call.sp();
+        call.write<uint64_t>(sp, lo);
+        call.move(a0, s0);
+        call.write<uint64_t>(sp + 0x8, hi);
+        call.leave(a1, sp);
+        if (call.callGuest(8, kApplyWorldForce, kForced))
+            return;
+        [[fallthrough]];
+    }
+    case kForced:
+        if (call.callGuest(8, kUpdateRate, kRated))
+            return;
+        [[fallthrough]];
+    case kRated:
+        f[0] = bozo::ps2f::fromInt(call.reg(v0));
+        call.leave(at, kOne);
+        f[12] = kOne;
+        call.move(a0, s0);
+        f[12] = bozo::fdiv(ctx, f[12], f[0]);
+        if (call.callGuest(8, kResolveForces, kResolved))
+            return;
+        [[fallthrough]];
+    case kResolved:
+        call.move(a0, s0);
+        if (call.callGuest(8, kClearForces, kCleared))
+            return;
+        [[fallthrough]];
+    case kCleared:
+        call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+        break;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x152d98, 0x152dccu, 0x152dd4u, 0x152df4u, 0x152dfcu);
+
+// void CorpseStrategy::init(void): both pools cleared (memset: s_corpsePool 0x9260 bytes, s_accessoryPool 0x1e20),
+// their free lists filled with the indices 29..0 downwards (the corpse pool's bytes +0x925d..+0x9240, the accessory
+// pool's +0x1e1d..+0x1e00) and their counts (+0x925e, +0x1e1e) zeroed. s0 the corpse pool, s1 0x240000.
+TMB_ROUTINE(0x152e10, "init__14CorpseStrategy", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kMemset = 0x21d0b8, kCorpsesCleared = 0x152e3c, kAccessoriesCleared = 0x152e4c,
+                       kCorpseLoop = 0x152e58, kAccessoryLoop = 0x152e90;
+    const uint32_t corpses = sym::CorpseStrategy_s_corpsePool, accessories = sym::CorpseStrategy_s_accessoryPool;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
+        call.leave(v0, 0x240000);
+        call.leave(a1, 0);
+        call.leave(s0, corpses);
+        call.leave(a2, 0x9260);
+        call.move(a0, s0);
+        call.leave(s1, 0x240000);
+        if (call.callGuest(8, kMemset, kCorpsesCleared))
+            return;
+        [[fallthrough]];
+    case kCorpsesCleared:
+        call.leave(a0, accessories);
+        call.leave(a1, 0);
+        call.leave(a2, 0x1e20);
+        if (call.callGuest(8, kMemset, kAccessoriesCleared))
+            return;
+        [[fallthrough]];
+    case kAccessoriesCleared:
+        call.leave(v1, 0x925d);
+        call.leave(v0, 0x1d);
+        call.leave(v1, corpses + 0x925d);
+        [[fallthrough]];
+    case kCorpseLoop:
+        // v1 the byte, v0 its index.
+        for (;;)
+        {
+            call.write<uint8_t>(call.reg(v1), static_cast<uint8_t>(call.reg(v0)));
+            call.leave(v1, call.reg(v1) - 1);
+            call.leave(v0, call.reg(v0) - 1);
+            if (static_cast<int32_t>(call.reg(v0)) < 0)
+                break;
+            if (call.checkpoint(32, kCorpseLoop))
+                return;
+        }
+        call.leave(v0, 0x8000);
+        call.leave(a0, accessories);
+        call.leave(v0, corpses + 0x8000);
+        call.leave(v1, 0x1d);
+        call.write<uint8_t>(call.reg(v0) + 0x125e, 0);
+        call.leave(v0, accessories + 0x1e1d);
+        [[fallthrough]];
+    case kAccessoryLoop:
+        // v0 the byte, v1 its index.
+        for (;;)
+        {
+            call.write<uint8_t>(call.reg(v0), static_cast<uint8_t>(call.reg(v1)));
+            call.leave(v0, call.reg(v0) - 1);
+            call.leave(v1, call.reg(v1) - 1);
+            if (static_cast<int32_t>(call.reg(v1)) < 0)
+                break;
+            if (call.checkpoint(32, kAccessoryLoop))
+                return;
+        }
+        call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.write<uint8_t>(call.reg(a0) + 0x1e1e, 0);
+        break;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x152e10, 0x152e3cu, 0x152e4cu, 0x152e58u, 0x152e90u);
+
+// void CorpseStrategy::update(void): the corpse (+0x8), when there is one and it is not resting
+// (Corpse::isResting), updated (Corpse::update); then the accessory (+0xc), if any (Accessory::update, jumped to).
+// s0 this.
+TMB_ROUTINE(0x1532b8, "update__14CorpseStrategy", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kIsResting = 0x152c28, kCorpseUpdate = 0x152758, kAccessoryUpdate = 0x152d98;
+    constexpr uint32_t kRestingAsked = 0x1532dc, kCorpseUpdated = 0x1532f0;
+    const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        const uint32_t corpse = call.read<uint32_t>(call.reg(s0) + 0x8);
+        call.leave(a0, corpse);
+        call.leave(v0, 0);
+        if (corpse == 0)
+            return finish();
+        if (call.callGuest(8, kIsResting, kRestingAsked))
+            return;
+        [[fallthrough]];
+    }
+    case kRestingAsked:
+        call.leave(v0, call.reg64(v0) < 1 ? 1 : 0);
+        if (call.reg64(v0) == 0)
+            return finish();
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x8));
+        if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated))
+            return;
+        [[fallthrough]];
+    case kCorpseUpdated:
+    {
+        const uint32_t accessory = call.read<uint32_t>(call.reg(s0) + 0xc);
+        call.leave(a0, accessory);
+        finish();
+        if (accessory != 0)
+            call.jumpGuest(kAccessoryUpdate);
+        break;
+    }
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1532b8, 0x1532dcu, 0x1532f0u);
+TMB_WAITS(0x1532b8);
+
+// void CorpseStrategy::deactivate(void): the corpse (+0x8) and then the accessory (+0xc), each when there is one,
+// given back: its particle effect (+0x10) killed (particleKillFx) and set to -1, its pool index pushed on its pool's
+// free list (the corpse's: its offset in s_corpsePool / 0x4e0, by the multiply by 0x96f96f97 and >> 5, at pool +
+// 0x9240 + the count at +0x925e, the count first lowered; the accessory's: offset >> 8, at +0x1e00 + the count at
+// +0x1e1e, after the byte +0xc of its first word's record cleared), the pointer zeroed. s0 this.
+TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kKillFx = 0x1e70b0, kCorpseFxKilled = 0x15333c, kAccessoryFxKilled = 0x15339c;
+    constexpr uint32_t kDivide39 = 0x96f96f97; // the inverse of 39 modulo 2^32: an exact division by 0x4e0 with >> 5
+    auto *ctx = call.ctx;
+    const uint32_t corpses = sym::CorpseStrategy_s_corpsePool, accessories = sym::CorpseStrategy_s_accessoryPool;
+    const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        const uint32_t corpse = call.read<uint32_t>(call.reg(s0) + 0x8);
+        call.leave(v0, corpse);
+        if (corpse == 0)
+        {
+            call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+            break;
+        }
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+        if (call.callGuest(8, kKillFx, kCorpseFxKilled))
+            return;
+        [[fallthrough]];
+    }
+    case kCorpseFxKilled:
+    {
+        const uint32_t self = call.reg(s0);
+        call.leave(a1, call.read<uint32_t>(self + 0x8));
+        call.leave(v0, 0xffffffffu);
+        call.write<uint32_t>(self + 0x10, 0xffffffffu);
+        call.leave(a1, call.reg(a1) - corpses);
+        call.leave(v0, 0x8000);
+        const uint32_t base = corpses + 0x8000;
+        call.leave(v1, base);
+        const uint32_t count = call.read<uint8_t>(base + 0x125e) - 1;
+        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), kDivide39));
+        call.leave(v0, count);
+        call.write<uint8_t>(base + 0x125e, static_cast<uint8_t>(count));
+        call.leave(a0, count & 0xff);
+        call.leave(v1, base + (count & 0xff));
+        call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 5));
+        call.write<uint8_t>(call.reg(v1) + 0x1240, static_cast<uint8_t>(call.reg(a1)));
+        call.write<uint32_t>(self + 0x8, 0);
+        call.leave(v0, call.read<uint32_t>(self + 0xc));
+        break;
+    }
+    case kAccessoryFxKilled:
+        break;
+    default:
+        return;
+    }
+    if (call.from != kAccessoryFxKilled)
+    {
+        if (call.reg64(v0) == 0)
+            return finish();
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+        if (call.callGuest(8, kKillFx, kAccessoryFxKilled))
+            return;
+    }
+    const uint32_t self = call.reg(s0);
+    const uint32_t accessory = call.read<uint32_t>(self + 0xc);
+    call.leave(a0, accessory);
+    call.leave(v0, 0xffffffffu);
+    call.write<uint32_t>(self + 0x10, 0xffffffffu);
+    call.leave(v1, accessories);
+    const uint32_t record = call.read<uint32_t>(accessory);
+    call.leave(v0, record);
+    call.leave(a0, accessory - accessories);
+    call.write<uint8_t>(record + 0xc, 0);
+    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0)) >> 8));
+    const uint32_t count = call.read<uint8_t>(accessories + 0x1e1e) - 1;
+    call.leave(v0, count);
+    call.write<uint8_t>(accessories + 0x1e1e, static_cast<uint8_t>(count));
+    call.leave(a1, count & 0xff);
+    call.leave(v1, accessories + (count & 0xff));
+    call.write<uint8_t>(call.reg(v1) + 0x1e00, static_cast<uint8_t>(call.reg(a0)));
+    call.write<uint32_t>(self + 0xc, 0);
+    finish();
+}
+TMB_RESUMES(0x153318, 0x15333cu, 0x15339cu);
+
+// void PedPimp::init(void): Pedestrian::init and CorpseStrategy::init, then the free counts by type
+// (s_numFreePedsByType, 25 bytes, from the last) and s_numPeds zeroed, and the word +0x24 of each of the 96 peds of
+// s_ped (0x8c bytes each, from the last).
+TMB_ROUTINE(0x1533f0, "init__7PedPimp", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, ra = 31
+    };
+    constexpr uint32_t kPedInit = 0x152260, kCorpseInit = 0x152e10;
+    constexpr uint32_t kPedDone = 0x153400, kCorpseDone = 0x153408, kCountsLoop = 0x153418, kPedsLoop = 0x153448;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x10, {{ra, 0}});
+        if (call.callGuest(8, kPedInit, kPedDone))
+            return;
+        [[fallthrough]];
+    case kPedDone:
+        if (call.callGuest(8, kCorpseInit, kCorpseDone))
+            return;
+        [[fallthrough]];
+    case kCorpseDone:
+        call.leave(v0, 0x250000);
+        call.leave(v1, 0x18);
+        call.leave(v0, sym::PedPimp_s_numFreePedsByType + 0x18);
+        [[fallthrough]];
+    case kCountsLoop:
+        // v0 the byte, v1 the bytes left after it.
+        for (;;)
+        {
+            call.write<uint8_t>(call.reg(v0), 0);
+            call.leave(v1, call.reg(v1) - 1);
+            call.leave(v0, call.reg(v0) - 1);
+            if (static_cast<int32_t>(call.reg(v1)) < 0)
+                break;
+            if (call.checkpoint(32, kCountsLoop))
+                return;
+        }
+        call.leave(v0, 0x250000);
+        call.write<uint8_t>(sym::PedPimp_s_numPeds, 0);
+        call.leave(v0, sym::PedPimp_s_ped);
+        call.leave(v1, 0x5f);
+        call.leave(v0, sym::PedPimp_s_ped + 0x33f8);
+        [[fallthrough]];
+    case kPedsLoop:
+        // v0 the ped's word +0x24, v1 the peds left after it.
+        for (;;)
+        {
+            call.write<uint32_t>(call.reg(v0), 0);
+            call.leave(v1, call.reg(v1) - 1);
+            call.leave(v0, call.reg(v0) - 0x8c);
+            if (static_cast<int32_t>(call.reg(v1)) < 0)
+                break;
+            if (call.checkpoint(32, kPedsLoop))
+                return;
+        }
+        call.close64(0x10, {{ra, 0}});
+        break;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1533f0, 0x153400u, 0x153408u, 0x153418u, 0x153448u);
+TMB_WAITS(0x1533f0);
+
+// void PedPimp::allocPedDbId(int dbId): PedPimp::allocPedType((dbId - 3000) >> 3).
+TMB_ROUTINE(0x153548, "allocPedDbId__7PedPimpi", calls, none)
+{
+    enum
+    {
+        a0 = 4, ra = 31
+    };
+    constexpr uint32_t kAllocPedType = 0x153568, kAllocated = 0x15355c;
+    if (call.from == 0)
+    {
+        call.open64(0x10, {{ra, 0}});
+        call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0) - 3000) >> 3));
+        if (call.callGuest(8, kAllocPedType, kAllocated))
+            return;
+    }
+    else if (call.from != kAllocated)
+        return;
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x153548, 0x15355cu);
+
+// void PedPimp::freePed(Pedestrian *ped): the ped's cs (+0x4) bytes +0xc and +0xd cleared, and its index
+// (PedPimp::getPedIndex) pushed on its type's free list: s_freePedsByType[type * 10 + s_numFreePedsByType[type]++],
+// the type (Pedestrian::getDbId() - 3000) >> 3. s0 the type (then its count's address), s1 the ped.
+TMB_ROUTINE(0x1535c8, "freePed__7PedPimpP10Pedestrian", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kGetDbId = 0x10e0b8, kGetPedIndex = 0x153650, kDbIdGot = 0x1535e0, kIndexGot = 0x153600;
+    auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.move(s1, a0);
+        if (call.callGuest(8, kGetDbId, kDbIdGot))
+            return;
+        [[fallthrough]];
+    case kDbIdGot:
+    {
+        const uint32_t ped = call.reg(s1);
+        call.leave(v1, call.read<uint32_t>(ped + 0x4));
+        call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0) - 3000) >> 3));
+        call.move(a0, s1);
+        call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+        call.leave(v0, call.read<uint32_t>(ped + 0x4));
+        call.write<uint8_t>(call.reg(v0) + 0xd, 0);
+        if (call.callGuest(8, kGetPedIndex, kIndexGot))
+            return;
+        [[fallthrough]];
+    }
+    case kIndexGot:
+    {
+        call.leave(v1, 0x250000);
+        call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), 10));
+        const uint32_t counter = call.reg(s0) + sym::PedPimp_s_numFreePedsByType;
+        call.leave(s0, counter);
+        const uint32_t count = call.read<uint8_t>(counter);
+        call.leave(v1, count + call.reg(a2) + sym::PedPimp_s_freePedsByType);
+        call.leave(a0, count + 1);
+        call.leave(a1, sym::PedPimp_s_freePedsByType);
+        call.write<uint8_t>(counter, static_cast<uint8_t>(count + 1));
+        call.write<uint8_t>(call.reg(v1), static_cast<uint8_t>(call.reg(v0)));
+        call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+        break;
+    }
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1535c8, 0x1535e0u, 0x153600u);
+
+// bool CorpseStrategy::isDead(void): whether the corpse (+0x8) is there and resting (Corpse::isResting); false
+// without one.
+TMB_ROUTINE(0x153908, "isDead__14CorpseStrategy", calls, v0)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, ra = 31
+    };
+    constexpr uint32_t kIsResting = 0x152c28, kAsked = 0x153924;
+    if (call.from == 0)
+    {
+        call.open64(0x10, {{ra, 0}});
+        const uint32_t corpse = call.read<uint32_t>(call.reg(a0) + 0x8);
+        call.leave(a0, corpse);
+        call.leave(v0, 0);
+        if (corpse != 0)
+        {
+            if (call.callGuest(8, kIsResting, kAsked))
+                return;
+            call.leave(v0, call.reg64(v0) != 0 ? 1 : 0);
+        }
+    }
+    else if (call.from == kAsked)
+        call.leave(v0, call.reg64(v0) != 0 ? 1 : 0);
+    else
+        return;
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x153908, 0x153924u);
+
+// bool CorpseStrategy::isDying(void): whether the corpse (+0x8) is there and not yet resting (Corpse::isResting);
+// false without one.
+TMB_ROUTINE(0x153938, "isDying__14CorpseStrategy", calls, v0)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, ra = 31
+    };
+    constexpr uint32_t kIsResting = 0x152c28, kAsked = 0x153954;
+    if (call.from == 0)
+    {
+        call.open64(0x10, {{ra, 0}});
+        const uint32_t corpse = call.read<uint32_t>(call.reg(a0) + 0x8);
+        call.leave(a0, corpse);
+        call.leave(v0, 0);
+        if (corpse != 0)
+        {
+            if (call.callGuest(8, kIsResting, kAsked))
+                return;
+            call.leave(v0, call.reg64(v0) == 0 ? 1 : 0);
+        }
+    }
+    else if (call.from == kAsked)
+        call.leave(v0, call.reg64(v0) == 0 ? 1 : 0);
+    else
+        return;
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x153938, 0x153954u);
+
+// type_info &__tf14CorpseStrategy(void): the type_info of CorpseStrategy (__ti14CorpseStrategy), set up on first use
+// as a single-inheritance one (__rtti_si: the name "14CorpseStrategy" at 0x4e7428, the base Pedestrian::Strategy's,
+// __tfQ210Pedestrian8Strategy called first). s0 the type_info.
+TMB_ROUTINE(0x153978, "__tf14CorpseStrategy", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kBaseTypeInfo = 0x1539e0, kRttiSi = 0x21ae90, kBaseDone = 0x15399c, kMade = 0x1539b0;
+    constexpr uint32_t kName = 0x4e7428;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.leave(v1, 0x750000);
+        call.leave(v0, call.read<uint32_t>(sym::o__ti14CorpseStrategy));
+        call.leave(s0, sym::o__ti14CorpseStrategy);
+        if (call.reg64(v0) != 0)
+            break;
+        if (call.callGuest(8, kBaseTypeInfo, kBaseDone))
+            return;
+        [[fallthrough]];
+    case kBaseDone:
+        call.move(a0, s0);
+        call.leave(a2, sym::o__tiQ210Pedestrian8Strategy);
+        call.leave(a1, kName);
+        if (call.callGuest(8, kRttiSi, kMade))
+            return;
+        [[fallthrough]];
+    case kMade:
+        break;
+    default:
+        return;
+    }
+    call.move(v0, s0);
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x153978, 0x15399cu, 0x1539b0u);
+
+// type_info &__tfQ210Pedestrian8Strategy(void): the type_info of Pedestrian::Strategy (__tiQ210Pedestrian8Strategy),
+// set up on first use as a user type (__rtti_user, the name "Q210Pedestrian8Strategy" at 0x4e7440). s0 the
+// type_info.
+TMB_ROUTINE(0x1539e0, "__tfQ210Pedestrian8Strategy", calls, v0)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kRttiUser = 0x21aeb0, kMade = 0x153a08;
+    constexpr uint32_t kName = 0x4e7440;
+    if (call.from == 0)
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.leave(v0, call.read<uint32_t>(sym::o__tiQ210Pedestrian8Strategy));
+        call.leave(s0, sym::o__tiQ210Pedestrian8Strategy);
+        if (call.reg64(v0) == 0)
+        {
+            call.move(a0, s0);
+            call.leave(a1, kName);
+            if (call.callGuest(8, kRttiUser, kMade))
+                return;
+        }
+    }
+    else if (call.from != kMade)
+        return;
+    call.move(v0, s0);
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1539e0, 0x153a08u);
+
+// void Pedestrian::init(_hierhead *node): the attachments (+0x8, +0xc) and +0x88 cleared, a new cs (csCreate, put
+// on the cs list) at +0x4 with the node as its first word, then the ten animation handles at +0x10 (0xc bytes each)
+// got for the node's animation (animationGetHandle: the node's bits 18 up, its bits 7..17, the handle's index) and
+// paused, and the ped added to the interactives (Interactives::Add, type 3, the cs's +0x10 its position); the
+// result's low 11 bits then stored in the node's bits 7..17. s0 the handle, s1 this, s2 the index, s3 the node.
+TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
+    };
+    constexpr uint32_t kCsCreate = 0x1d4e58, kAddToCsList = 0x1d4eb8, kGetHandle = 0x1bdc20, kPause = 0x1be190,
+                       kAddInteractive = 0x142d40;
+    constexpr uint32_t kCreated = 0x1523f8, kListed = 0x152404, kLoop = 0x152410, kHandleGot = 0x152430,
+                       kPaused = 0x152438, kAdded = 0x15245c;
+    uint32_t from = call.from;
+    switch (from)
+    {
+    case 0:
+    {
+        call.open64(0x50, {{s1, 0x10}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x40}});
+        call.move(s1, a0);
+        call.move(s3, a1);
+        call.leave(s2, 0);
+        const uint32_t ped = call.reg(s1);
+        call.leave(s0, ped + 0x10);
+        call.write<uint32_t>(ped + 0x8, 0);
+        call.write<uint32_t>(ped + 0xc, 0);
+        call.write<uint32_t>(ped + 0x88, 0);
+        if (call.callGuest(8, kCsCreate, kCreated))
+            return;
+        [[fallthrough]];
+    }
+    case kCreated:
+        call.move(a0, v0);
+        call.write<uint32_t>(call.reg(s1) + 0x4, call.reg(v0));
+        if (call.callGuest(8, kAddToCsList, kListed))
+            return;
+        [[fallthrough]];
+    case kListed:
+    {
+        const uint32_t cs = call.read<uint32_t>(call.reg(s1) + 0x4);
+        call.leave(v0, cs);
+        call.write<uint32_t>(cs, call.reg(s3));
+        from = kLoop;
+        break;
+    }
+    case kLoop:
+    case kHandleGot:
+    case kPaused:
+    case kAdded:
+        break;
+    default:
+        return;
+    }
+    if (from != kAdded)
+    {
+        for (;;)
+        {
+            if (from == kLoop)
+            {
+                const uint32_t word = call.read<uint32_t>(call.reg(s3));
+                call.move(a0, s0);
+                call.move(a3, s2);
+                call.leave(a2, (word >> 7) & 0x7ff);
+                call.leave(s2, call.reg(s2) + 1);
+                call.leave(a1, word >> 18);
+                if (call.callGuest(8, kGetHandle, kHandleGot))
+                    return;
+                from = kHandleGot;
+            }
+            if (from == kHandleGot)
+            {
+                call.move(a0, s0);
+                if (call.callGuest(8, kPause, kPaused))
+                    return;
+            }
+            const bool more = static_cast<int32_t>(call.reg(s2)) < 10;
+            call.leave(v0, more);
+            call.leave(s0, call.reg(s0) + 0xc);
+            if (!more)
+                break;
+            if (call.checkpoint(32, kLoop))
+                return;
+            from = kLoop;
+        }
+        const uint32_t cs = call.read<uint32_t>(call.reg(s1) + 0x4);
+        call.move(a2, s1);
+        call.leave(a0, call.read<uint32_t>(sym::interactives));
+        call.leave(a1, 3);
+        call.leave(a3, cs + 0x10);
+        if (call.callGuest(8, kAddInteractive, kAdded))
+            return;
+    }
+    const uint32_t node = call.reg(s3);
+    call.leave(v1, 0xfffc007fu);
+    call.leave(v0, call.reg(v0) & 0x7ff);
+    const uint32_t word = (call.read<uint32_t>(node) & 0xfffc007fu) | (call.reg(v0) << 7);
+    call.leave(v0, call.reg(v0) << 7);
+    call.leave(a0, word);
+    call.write<uint32_t>(node, word);
+    call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1523c0, 0x1523f8u, 0x152404u, 0x152410u, 0x152430u, 0x152438u, 0x15245cu);
+TMB_WAITS(0x1523c0);
+
+// void CorpseStrategy::Accessory::init(_hierhead *node, _fvector &position, float (*matrix)[3]): the accessory's
+// cs (+0x0) made when missing (csCreate, put on the cs list, kept at the rigid body's +0x30, the rigid body at +0x10),
+// placed (the position to cs +0x10, the matrix to cs +0x20), given the node (hierSetCsEpNode), its bytes +0xc set and
+// +0xd cleared; the rigid body an ellipsoid of 5, 5, 5, 5 (initEllipsoid) centred at 0 (setCenterOfMass) and reset
+// (RigidBody::reset, jumped to). s0 this, s1 the rigid body, s2 the position, s3 the matrix, s4 the node.
+TMB_ROUTINE(0x152c38, "init__Q214CorpseStrategy9AccessoryP9_hierheadR8_fvectorPA3_f", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, ra = 31
+    };
+    constexpr uint32_t kCsCreate = 0x1d4e58, kAddToCsList = 0x1d4eb8, kCopyVector = 0x1daf88,
+                       kCopyMatrix = 0x1daff8, kSetEpNode = 0x1d4ed8, kInitEllipsoid = 0x1ed298,
+                       kSetCenterOfMass = 0x1ecfc8, kReset = 0x1ed320;
+    constexpr uint32_t kCreated = 0x152c74, kListed = 0x152c80, kPlaced = 0x152ca0, kTurned = 0x152cb0,
+                       kNoded = 0x152cbc, kShaped = 0x152cec, kCentred = 0x152d00;
+    constexpr uint32_t kFive = 0x40a00000;
+    uint32_t *f = call.ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x50}, {s1, 0x10}});
+        call.move(s4, a1);
+        call.move(s3, a3);
+        call.move(s0, a0);
+        const uint32_t cs = call.read<uint32_t>(call.reg(s0));
+        call.leave(a0, cs);
+        call.move(s2, a2);
+        call.leave(s1, call.reg(s0) + 0x10);
+        if (cs != 0)
+        {
+            call.move(a1, s2);
+            call.leave(a0, cs + 0x10);
+            if (call.callGuest(8, kCopyVector, kPlaced))
+                return;
+            goto placed;
+        }
+        if (call.callGuest(8, kCsCreate, kCreated))
+            return;
+        [[fallthrough]];
+    }
+    case kCreated:
+        call.move(a0, v0);
+        call.write<uint32_t>(call.reg(s0), call.reg(v0));
+        if (call.callGuest(8, kAddToCsList, kListed))
+            return;
+        [[fallthrough]];
+    case kListed:
+    {
+        const uint32_t cs = call.read<uint32_t>(call.reg(s0));
+        call.leave(v0, cs);
+        call.write<uint32_t>(call.reg(s1) + 0x30, cs);
+        call.move(a1, s2);
+        call.leave(a0, call.read<uint32_t>(call.reg(s0)) + 0x10);
+        if (call.callGuest(8, kCopyVector, kPlaced))
+            return;
+        [[fallthrough]];
+    }
+    case kPlaced:
+    placed:
+        call.leave(a0, call.read<uint32_t>(call.reg(s0)) + 0x20);
+        call.move(a1, s3);
+        if (call.callGuest(8, kCopyMatrix, kTurned))
+            return;
+        [[fallthrough]];
+    case kTurned:
+        call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+        call.move(a1, s4);
+        if (call.callGuest(8, kSetEpNode, kNoded))
+            return;
+        [[fallthrough]];
+    case kNoded:
+    {
+        const uint32_t cs = call.read<uint32_t>(call.reg(s0));
+        call.leave(v1, cs);
+        call.leave(at, kFive);
+        f[12] = kFive;
+        call.move(a0, s1);
+        call.write<uint8_t>(cs + 0xc, 1);
+        f[15] = f[12];
+        f[13] = f[12];
+        const uint32_t again = call.read<uint32_t>(call.reg(s0));
+        call.leave(v0, again);
+        f[14] = f[12];
+        call.write<uint8_t>(again + 0xd, 0);
+        if (call.callGuest(8, kInitEllipsoid, kShaped))
+            return;
+        [[fallthrough]];
+    }
+    case kShaped:
+        f[12] = 0;
+        call.move(a0, s1);
+        f[13] = f[12];
+        f[14] = f[12];
+        if (call.callGuest(8, kSetCenterOfMass, kCentred))
+            return;
+        [[fallthrough]];
+    case kCentred:
+        call.move(a0, s1);
+        call.close64(0x60, {{ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.jumpGuest(kReset);
+        break;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x152c38, 0x152c74u, 0x152c80u, 0x152ca0u, 0x152cb0u, 0x152cbcu, 0x152cecu, 0x152d00u);
+
+// void PedPimp::addPedEpNode(_hierhead *node): a node of type 0 (bits 18..20 of its first word) starts a new ped:
+// s_ped[s_numPeds] (0x8c bytes each) initialised with it (Pedestrian::init), freed (PedPimp::freePed), and
+// s_numPeds counted up. Any other node is an attachment of the last ped (addAttachment, jumped to), except when that
+// ped's node is of kind 0xbc8 (its first word >> 18) and this node's word's top 14 bits are 0x2f28 (<< 18): then it is
+// dropped. s0 s_ped, s1 0x8c.
+TMB_ROUTINE(0x153470, "addPedEpNode__7PedPimpP9_hierhead", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kPedInit = 0x1523c0, kFreePed = 0x1535c8, kAddAttachment = 0x152498;
+    constexpr uint32_t kInitialised = 0x153518, kFreed = 0x153528;
+    constexpr uint32_t kPedSize = 0x8c;
+    auto *ctx = call.ctx;
+    const auto finish = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.move(a2, a0);
+        const uint32_t word = call.read<uint32_t>(call.reg(a2));
+        call.leave(t0, word);
+        call.leave(v0, (word >> 18) & 7);
+        call.leave(v1, kPedSize);
+        if (call.reg64(v0) != 0)
+        {
+            // An attachment: to the last ped.
+            const uint32_t count = call.read<uint8_t>(sym::PedPimp_s_numPeds);
+            call.leave(v0, 0x250000);
+            call.leave(a1, 0xbc8);
+            call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, count, kPedSize));
+            call.leave(v0, sym::PedPimp_s_ped - kPedSize);
+            const uint32_t ped = call.reg(a0) + call.reg(v0);
+            call.leave(a3, ped);
+            const uint32_t cs = call.read<uint32_t>(ped + 0x4);
+            call.leave(v1, cs);
+            const uint32_t pedNode = call.read<uint32_t>(cs);
+            call.leave(a0, pedNode);
+            call.leave(v0, call.read<uint32_t>(pedNode) >> 18);
+            if (call.reg64(v0) == 0xbc8)
+            {
+                call.leave(v0, word & 0xfffc0000u);
+                call.leave(v1, 0x2f280000);
+                if (call.reg64(v0) == call.reg64(v1))
+                    return finish();
+            }
+            call.move(a0, a3);
+            call.move(a1, a2);
+            finish();
+            call.jumpGuest(kAddAttachment);
+            return;
+        }
+        // A new ped.
+        const uint32_t count = call.read<uint8_t>(sym::PedPimp_s_numPeds);
+        call.leave(s1, kPedSize);
+        call.leave(s0, 0x250000);
+        call.move(a1, a2);
+        call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, count, kPedSize));
+        call.leave(s0, sym::PedPimp_s_ped);
+        call.leave(a0, call.reg(a0) + call.reg(s0));
+        if (call.callGuest(8, kPedInit, kInitialised))
+            return;
+        [[fallthrough]];
+    }
+    case kInitialised:
+    {
+        const uint32_t count = call.read<uint8_t>(sym::PedPimp_s_numPeds);
+        call.leave(a0, count);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, count, call.reg(s1)));
+        call.leave(a0, call.reg(v0) + call.reg(s0));
+        if (call.callGuest(8, kFreePed, kFreed))
+            return;
+        [[fallthrough]];
+    }
+    case kFreed:
+    {
+        const uint32_t count = call.read<uint8_t>(sym::PedPimp_s_numPeds) + 1;
+        call.leave(v0, count);
+        call.write<uint8_t>(sym::PedPimp_s_numPeds, static_cast<uint8_t>(count));
+        finish();
+        break;
+    }
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x153470, 0x153518u, 0x153528u);
+TMB_WAITS(0x153470);
+
+// void CorpseStrategy::Corpse::init(_cs *cs, float length, float height): the corpse's rigid body (this) placed at
+// the cs (its +0x10 to +0xf0, its matrix +0x20 to +0x100, the cs kept at +0x30 and +0x140), a cylinder of
+// height * 0.5 and length, 2, 10 (initCylindrical) centred at (0, 0, length * 0.5) and reset; +0x4d0 cleared; six
+// contact points (+0x144 = 6) set with mathfSetFVector from h = height * 0.5, y0 = 0.35 (0x4f8ce4), y1 = -0.35
+// (0x4f8ce8) and d = 0.2 (0x4f8cec): +0x1b0 (0, y0, 0), +0x1c0 (-h, y0, length), +0x1d0 (h, y0, length), +0x1e0
+// (-(h - d), y1, d), +0x1f0 (h - d, y1, d), +0x200 (0, y1, length - d); then the bytes +0x148 and +0x17a of each
+// point cleared. s0 the cs, s1 this, s2 the next point; f20 h (then h - d), f21 0.5 (then d), f22 y0, f23 0, f24
+// length, f25 y1.
+TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    constexpr uint32_t kCopyVector = 0x1daf88, kCopyMatrix = 0x1daff8, kInitCylindrical = 0x1ed1b0,
+                       kSetCenterOfMass = 0x1ecfc8, kReset = 0x1ed320, kSetVector = 0x1dc008;
+    constexpr uint32_t kPlaced = 0x152594, kTurned = 0x1525a4, kShaped = 0x1525c8, kCentred = 0x1525e0,
+                       kReady = 0x1525e8, kPoint0 = 0x152608, kPoint1 = 0x152620, kPoint2 = 0x15263c,
+                       kPoint3 = 0x152654, kPoint4 = 0x152668, kPoint5 = 0x152680, kLoop = 0x152698;
+    constexpr uint32_t kHigh = 0x4f8ce4, kLow = 0x4f8ce8, kInset = 0x4f8cec;
+    constexpr uint32_t kHalf = 0x3f000000, kTen = 0x41200000, kSign = 0x80000000u;
+    static constexpr struct
+    {
+        int reg;
+        uint32_t offset;
+    } kFloats[] = {{25, 0x68}, {24, 0x60}, {23, 0x58}, {22, 0x50}, {21, 0x48}, {20, 0x40}};
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto setVector = [&](uint32_t to, uint32_t x, uint32_t y, uint32_t z, uint32_t resume) {
+        call.leave(a0, to);
+        f[12] = x;
+        f[13] = y;
+        f[14] = z;
+        return call.callGuest(8, kSetVector, resume);
+    };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x70, {{s1, 0x10}, {s2, 0x20}, {s0, 0}, {ra, 0x30}});
+        const uint32_t sp = call.sp();
+        call.write<uint32_t>(sp + 0x48, f[21]);
+        call.move(s1, a0);
+        const uint32_t self = call.reg(s1);
+        call.leave(a0, self + 0xf0);
+        call.leave(s2, self + 0x1c0);
+        call.write<uint32_t>(sp + 0x68, f[25]);
+        call.move(s0, a1);
+        call.write<uint32_t>(sp + 0x60, f[24]);
+        call.leave(a1, call.reg(s0) + 0x10);
+        call.write<uint32_t>(sp + 0x58, f[23]);
+        f[24] = f[12];
+        call.write<uint32_t>(sp + 0x50, f[22]);
+        call.write<uint32_t>(sp + 0x40, f[20]);
+        call.leave(at, kHalf);
+        f[21] = kHalf;
+        call.write<uint32_t>(self + 0x4d0, 0);
+        f[23] = 0;
+        f[20] = bozo::fmul(ctx, f[13], f[21]);
+        if (call.callGuest(8, kCopyVector, kPlaced))
+            return;
+        [[fallthrough]];
+    }
+    case kPlaced:
+        f[22] = call.read<uint32_t>(kHigh);
+        call.leave(a0, call.reg(s1) + 0x100);
+        call.leave(a1, call.reg(s0) + 0x20);
+        if (call.callGuest(8, kCopyMatrix, kTurned))
+            return;
+        [[fallthrough]];
+    case kTurned:
+        f[25] = call.read<uint32_t>(kLow);
+        call.write<uint32_t>(call.reg(s1) + 0x30, call.reg(s0));
+        f[12] = f[20];
+        call.leave(at, kTen);
+        f[14] = kTen;
+        call.move(a0, s1);
+        f[13] = f[24];
+        call.leave(a1, 2);
+        if (call.callGuest(8, kInitCylindrical, kShaped))
+            return;
+        [[fallthrough]];
+    case kShaped:
+        f[14] = bozo::fmul(ctx, f[24], f[21]);
+        call.move(a0, s1);
+        f[12] = f[23];
+        f[21] = call.read<uint32_t>(kInset);
+        f[13] = f[23];
+        if (call.callGuest(8, kSetCenterOfMass, kCentred))
+            return;
+        [[fallthrough]];
+    case kCentred:
+        call.move(a0, s1);
+        if (call.callGuest(8, kReset, kReady))
+            return;
+        [[fallthrough]];
+    case kReady:
+        call.leave(v0, 6);
+        call.write<uint32_t>(call.reg(s1) + 0x140, call.reg(s0));
+        call.write<uint32_t>(call.reg(s1) + 0x144, 6);
+        if (setVector(call.reg(s1) + 0x1b0, f[23], f[22], f[23], kPoint0))
+            return;
+        [[fallthrough]];
+    case kPoint0:
+    {
+        const uint32_t to = call.reg(s2);
+        call.leave(s2, call.reg(s1) + 0x1d0);
+        if (setVector(to, f[20] ^ kSign, f[22], f[24], kPoint1))
+            return;
+        [[fallthrough]];
+    }
+    case kPoint1:
+    {
+        const uint32_t x = f[20];
+        f[20] = bozo::fsub(ctx, f[20], f[21]);
+        const uint32_t to = call.reg(s2);
+        call.leave(s2, call.reg(s1) + 0x1e0);
+        if (setVector(to, x, f[22], f[24], kPoint2))
+            return;
+        [[fallthrough]];
+    }
+    case kPoint2:
+    {
+        const uint32_t to = call.reg(s2);
+        call.leave(s2, call.reg(s1) + 0x1f0);
+        if (setVector(to, f[20] ^ kSign, f[25], f[21], kPoint3))
+            return;
+        [[fallthrough]];
+    }
+    case kPoint3:
+        if (setVector(call.reg(s2), f[20], f[25], f[21], kPoint4))
+            return;
+        [[fallthrough]];
+    case kPoint4:
+        call.leave(s2, call.reg(s1) + 0x200);
+        f[14] = bozo::fsub(ctx, f[24], f[21]);
+        if (setVector(call.reg(s2), f[23], f[25], f[14], kPoint5))
+            return;
+        [[fallthrough]];
+    case kPoint5:
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x144));
+        call.leave(a0, 0);
+        if (static_cast<int32_t>(call.reg(v0)) <= 0)
+            break;
+        call.leave(a2, call.reg(s1) + 0x148);
+        call.leave(a1, call.reg(s1) + 0x17a);
+        call.leave(v0, call.reg(a2) + call.reg(a0));
+        [[fallthrough]];
+    case kLoop:
+        // a0 the point, v0 its byte +0x148, a1 the bytes +0x17a, a2 the bytes +0x148.
+        for (;;)
+        {
+            call.leave(v1, call.reg(a1) + call.reg(a0));
+            call.write<uint8_t>(call.reg(v0), 0);
+            call.leave(a0, call.reg(a0) + 1);
+            call.write<uint8_t>(call.reg(v1), 0);
+            const int32_t count = call.read<int32_t>(call.reg(s1) + 0x144);
+            const bool more = static_cast<int64_t>(call.reg64(a0)) < count;
+            call.leave(v0, call.reg(a2) + call.reg(a0));
+            if (!more)
+                break;
+            if (call.checkpoint(32, kLoop))
+                return;
+        }
+        break;
+    default:
+        return;
+    }
+    for (const auto &k : kFloats)
+        f[k.reg] = call.read<uint32_t>(call.sp() + k.offset);
+    call.close64(0x70, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x152538, 0x152594u, 0x1525a4u, 0x1525c8u, 0x1525e0u, 0x1525e8u, 0x152608u, 0x152620u, 0x15263cu, 0x152654u, 0x152668u, 0x152680u, 0x152698u);
+TMB_WAITS(0x152538);

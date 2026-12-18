@@ -348,3 +348,142 @@ sumWeights:
 }
 TMB_RESUMES(0x1fc530, 0x1fc5a8u, 0x1fc5b8u, 0x1fc5f4u, 0x1fc608u, 0x1fc648u, 0x1fc750u, 0x1fc7a0u, 0x1fc830u, 0x1fc870u);
 TMB_WAITS(0x1fc530);
+// void informProgressBar(float fraction): moves the loading bar to the current section's progress. f3 = fraction,
+// at most 1.0. When gOkToDrawProgressBar is set: t2 = the sum of portionWeight[0 .. gWhichMacroSection - 1] (ints),
+// f2 = the sum of partWeight[macro * 20 + 0 .. gWhichMicroSection - 1] (floats, 20 per macro section) plus f3 *
+// partWeight[macro * 20 + micro]; t2 += (int)(f2 * portionWeight[macro]); tail jump buildProgressBar(t2 * 1024 /
+// totalWeight) (the divide's trap on a zero totalWeight kept).
+// t0 macro, a3 micro, t1 totalWeight, t3/a2 0x750000 (the weight tables' high half).
+TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11
+    };
+    enum : uint32_t
+    {
+        kBuildProgressBar = 0x1fc2a8, kSectionBytes = 0x50, kPortion = 0x1fc918, kPart = 0x1fc970, kClamped = 0x1fc8f4, kNoPortions = 0x1fc940, kParts = 0x1fc950, kCurrent = 0x1fc98c, kDivided = 0x1fc9a4, kDone = 0x1fc9f4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kClamped:
+        goto clamped;
+    case kPortion:
+        goto portion;
+    case kNoPortions:
+        goto noPortions;
+    case kParts:
+        goto parts;
+    case kPart:
+        goto part;
+    case kCurrent:
+        goto current;
+    case kDivided:
+        goto divided;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    f[3] = f[12];
+    f[2] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    call.leave(t2, 0);
+    if (!bozo::fcond(ctx))
+        goto clamped;
+    f[3] = f[0];
+clamped:
+    call.leave(v0, call.read<uint32_t>(sym::gOkToDrawProgressBar));
+    call.leave(t0, call.read<uint32_t>(sym::gWhichMacroSection));
+    if (call.reg64(v0) == 0)
+        goto done;
+    call.leave(a1, 0);
+    if (static_cast<int64_t>(call.reg64(t0)) <= 0)
+        goto noPortions;
+    call.leave(a3, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(t3, 0x750000);
+    call.leave(t1, call.read<uint32_t>(sym::totalWeight));
+    call.leave(a2, 0x750000);
+portion:
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(v0, call.reg(t3) - 0x7820); // portionWeight
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a1, call.reg(a1) + 1);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(t0)));
+    call.leave(t2, call.reg(t2) + call.reg(v0));
+    if (call.reg64(a0) != 0)
+    {
+        if (call.checkpoint(32, kPortion)) return;
+        goto portion;
+    }
+     goto parts;
+noPortions:
+    call.leave(a3, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(t3, 0x750000);
+    call.leave(t1, call.read<uint32_t>(sym::totalWeight));
+    call.leave(a2, 0x750000);
+parts:
+    call.leave(v1, 0x50);
+    if (static_cast<int64_t>(call.reg64(a3)) <= 0)
+        goto current;
+    call.leave(v0, 0x750000);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(v1)));
+    call.leave(v0, call.reg(v0) - 0x7808); // partWeight
+    call.move(a1, a3);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+part:
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(v1, call.reg(v1) + 4);
+    f[2] = bozo::fadd(ctx, f[2], f[0]);
+    if (call.reg64(a1) != 0)
+    {
+        if (call.checkpoint(32, kPart)) return;
+        goto part;
+    }
+current:
+    call.leave(a1, 0x50);
+    call.leave(v1, call.reg(a3) << 2);
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a1)));
+    call.leave(a2, call.reg(a2) - 0x7808); // partWeight
+    if (call.reg64(t1) == 0)
+    {
+        ctx->pc = 0x1fc9a0;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto divided;
+    }
+divided:
+    call.leave(a0, call.reg(t3) - 0x7820); // portionWeight
+    call.leave(v0, call.reg(t0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(a1));
+    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(v1, call.reg(v1) + call.reg(a2));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = bozo::fmul(ctx, f[3], f[0]);
+    f[2] = bozo::fadd(ctx, f[2], f[0]);
+    f[1] = bozo::fmul(ctx, f[2], f[1]);
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.leave(v0, f[0]);
+    call.leave(t2, call.reg(t2) + call.reg(v0));
+    call.leave(a0, call.reg(t2) << 10);
+    bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(t1));
+    call.leave64(a0, ctx->lo);
+     call.jumpOriginal(kBuildProgressBar);
+     return;
+done:
+    return;
+}
+TMB_RESUMES(0x1fc8d0, 0x1fc8f4u, 0x1fc918u, 0x1fc940u, 0x1fc950u, 0x1fc970u, 0x1fc98cu, 0x1fc9a4u, 0x1fc9f4u);
+TMB_PORT_ORIGINAL(0x1fc8d0);
+TMB_WAITS(0x1fc8d0);

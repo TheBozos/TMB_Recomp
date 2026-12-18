@@ -2898,3 +2898,199 @@ done:
 }
 TMB_RESUMES(0x1bca70, 0x1bca98u, 0x1bcaacu, 0x1bcad8u, 0x1bcae0u, 0x1bcaecu);
 TMB_WAITS(0x1bca70);
+// int snd_SendIOPCommandAndWait(int command, int words, int *args): sends a sound command to the IOP and waits
+// for its answer. args[0 .. words - 1] are copied to gSyncSendBuffer; while gCommBusy: snd_FlushSoundCommands()
+// and FlushCache(0). snd_PrepareReturnBuffer(gSyncBuffer, 1); while sceSifCheckStatRpc(&gSLClientData) (a call
+// still running): printf("989snd.c: RPC collision!\n"), snd_FlushSoundCommands(), FlushCache(0). Then
+// sceSifCallRpc(&gSLClientData, command, 0, words ? gSyncSendBuffer : 0, words * 4, gSyncBuffer, 0xc, 0, 0 at
+// sp+0) and wait until snd_GotReturns(). The answer is gSyncBuffer's +4; when the buffer being filled
+// (gSndCommandBuffePtr[gCommandFillBuffer]) holds a command (its first word) and gCaching is 0,
+// snd_SendCurrentBatch() first. s3 command, s0 words then the answer; s1/s4/s5/s6/t0 0x480000 and s2 0x500000
+// (the globals' high halves; s1 later the string's 0x4f0000). s1 is saved after the first compare, as the original.
+TMB_ROUTINE(0x1bbfc0, "snd_SendIOPCommandAndWait", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSndFlushSoundCommands = 0x1bae00, kSndGotReturns = 0x1bb058, kSndPrepareReturnBuffer = 0x1bb0c0, kSndSendCurrentBatch = 0x1bc448, kPrintf = 0x21d1c8, kFlushCache = 0x223820, kSceSifCallRpc = 0x2265e0, kSceSifCheckStatRpc = 0x2267d0, kBusyFlushed = 0x1bc060, kBusyCheck = 0x1bc068, kReturnReady = 0x1bc07c, kCollisionPrinted = 0x1bc090, kCollisionFlushed = 0x1bc098, kRpcCheck = 0x1bc0a0, kRpcChecked = 0x1bc0a8, kSentWithArgs = 0x1bc0e0, kWaitReturns = 0x1bc110, kReturnsChecked = 0x1bc118, kBatchSent = 0x1bc158, kCopyArg = 0x1bc010, kWhileBusy = 0x1bc058, kCollision = 0x1bc088, kNoArgs = 0x1bc03c, kBusy = 0x1bc06c, kSendNoArgs = 0x1bc0e8, kDone = 0x1bc15c
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCopyArg:
+        goto copyArg;
+    case kNoArgs:
+        goto noArgs;
+    case kWhileBusy:
+        goto whileBusy;
+    case kBusyFlushed:
+        goto busyFlushed;
+    case kBusyCheck:
+        goto busyCheck;
+    case kBusy:
+        goto busy;
+    case kReturnReady:
+        goto returnReady;
+    case kCollision:
+        goto collision;
+    case kCollisionPrinted:
+        goto collisionPrinted;
+    case kCollisionFlushed:
+        goto collisionFlushed;
+    case kRpcCheck:
+        goto rpcCheck;
+    case kRpcChecked:
+        goto rpcChecked;
+    case kSentWithArgs:
+        goto sentWithArgs;
+    case kSendNoArgs:
+        goto sendNoArgs;
+    case kWaitReturns:
+        goto waitReturns;
+    case kReturnsChecked:
+        goto returnsChecked;
+    case kBatchSent:
+        goto batchSent;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s3, 0x40}, {s0, 0x10}, {ra, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s2, 0x30}});
+    call.leave(a3, 0);
+    call.move(s3, a0);
+    call.move(s0, a1);
+    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s1));
+    if (static_cast<int64_t>(call.reg64(s0)) <= 0)
+        goto noArgs;
+    call.leave(t0, 0x480000);
+    call.leave(s1, 0x480000);
+    call.leave(s4, 0x480000);
+    call.leave(s2, 0x500000);
+    call.leave(s6, 0x480000);
+    call.leave(s5, 0x480000);
+copyArg:
+    call.leave(v0, call.reg(a3) << 2);
+    call.leave(v1, call.reg(t0) + 0x7080); // gSyncSendBuffer
+    call.leave(a0, call.reg(v0) + call.reg(a2));
+    call.leave(a3, call.reg(a3) + 1);
+    call.leave(a1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(v1, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(s0)));
+    call.write<uint32_t>(call.reg(v0), call.reg(a1));
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kCopyArg)) return;
+        goto copyArg;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x6fc0)); // gCommBusy
+    goto busy;
+noArgs:
+    call.leave(s1, 0x480000);
+    call.leave(s4, 0x480000);
+    call.leave(s2, 0x500000);
+    call.leave(s6, 0x480000);
+    call.leave(s5, 0x480000);
+    goto busyCheck;
+whileBusy:
+     if (call.callGuest(8, kSndFlushSoundCommands, kBusyFlushed)) return;
+busyFlushed:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kBusyCheck)) return;
+busyCheck:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x6fc0));
+busy:
+    call.leave(a0, call.reg(s4) + 0x7040);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kWhileBusy)) return;
+        goto whileBusy;
+    }
+    call.leave(a1, 1);
+    if (call.callGuest(8, kSndPrepareReturnBuffer, kReturnReady)) return;
+returnReady:
+    call.leave(s1, 0x4f0000);
+    goto rpcCheck;
+collision:
+    call.leave(a0, call.reg(s1) + 0x1da8); // the "RPC collision!" string
+    if (call.callGuest(8, kPrintf, kCollisionPrinted)) return;
+collisionPrinted:
+     if (call.callGuest(8, kSndFlushSoundCommands, kCollisionFlushed)) return;
+collisionFlushed:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kRpcCheck)) return;
+rpcCheck:
+    call.leave(a0, call.reg(s2) - 0x1690);
+    if (call.callGuest(8, kSceSifCheckStatRpc, kRpcChecked)) return;
+rpcChecked:
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kCollision)) return;
+        goto collision;
+    }
+    call.leave(a3, 0x480000);
+    if (call.reg64(s0) == 0)
+        goto sendNoArgs;
+    call.leave(a0, call.reg(s2) - 0x1690);
+    call.move(a1, s3);
+    call.leave(a3, call.reg(a3) + 0x7080);
+    call.leave(t0, call.reg(s0) << 2);
+    call.write<uint32_t>(call.sp(), 0);
+    call.leave(a2, 1);
+    call.leave(t1, call.reg(s4) + 0x7040);
+    call.leave(t2, 0xc);
+    call.leave(t3, 0);
+    if (call.callGuest(8, kSceSifCallRpc, kSentWithArgs)) return;
+sentWithArgs:
+     goto waitReturns;
+sendNoArgs:
+    call.leave(a0, call.reg(s2) - 0x1690);
+    call.move(a1, s3);
+    call.write<uint32_t>(call.sp(), 0);
+    call.leave(a2, 1);
+    call.leave(a3, 0);
+    call.leave(t0, 0);
+    call.leave(t1, call.reg(s4) + 0x7040);
+    call.leave(t2, 0xc);
+    call.leave(t3, 0);
+    if (call.callGuest(8, kSceSifCallRpc, kWaitReturns)) return;
+waitReturns:
+     if (call.callGuest(8, kSndGotReturns, kReturnsChecked)) return;
+returnsChecked:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x6ff8));
+        if (c)
+        {
+            if (call.checkpoint(32, kWaitReturns)) return;
+            goto waitReturns;
+        }
+    }
+    call.leave(a0, call.reg(s6) + 0x6fe0);
+    call.leave(v1, call.reg(s4) + 0x7040);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(s0, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, 0x480000);
+    if (call.reg64(a0) == 0)
+        goto batchSent;
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6ffc));
+    call.move(v0, s0);
+    if (call.reg64(v1) != 0)
+        goto done;
+     if (call.callGuest(8, kSndSendCurrentBatch, kBatchSent)) return;
+batchSent:
+    call.move(v0, s0);
+done:
+    call.close64(0x90, {{ra, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+    return;
+}
+TMB_RESUMES(0x1bbfc0, 0x1bc010u, 0x1bc03cu, 0x1bc058u, 0x1bc060u, 0x1bc068u, 0x1bc06cu, 0x1bc07cu, 0x1bc088u, 0x1bc090u, 0x1bc098u, 0x1bc0a0u, 0x1bc0a8u, 0x1bc0e0u, 0x1bc0e8u, 0x1bc110u, 0x1bc118u, 0x1bc158u, 0x1bc15cu);
+TMB_PORT_ORIGINAL(0x1bbfc0);
+TMB_WAITS(0x1bbfc0);

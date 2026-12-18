@@ -10625,3 +10625,475 @@ restore:
 }
 TMB_RESUMES(0x115f30, 0x115fb8u, 0x115fe0u, 0x116028u, 0x11604cu, 0x116074u, 0x11607cu, 0x116098u, 0x1160a4u, 0x1160b0u, 0x1160bcu, 0x116100u, 0x116120u, 0x116140u, 0x116164u, 0x11617cu, 0x116194u, 0x1161b0u, 0x1161b8u, 0x1161dcu, 0x1161f4u, 0x116210u, 0x116218u, 0x116228u, 0x116234u, 0x116240u, 0x11624cu, 0x116278u, 0x11629cu, 0x1162c0u, 0x1162e0u, 0x1162f8u, 0x116310u, 0x116344u, 0x116370u, 0x11637cu, 0x116388u, 0x116394u, 0x1163d8u, 0x1163f8u, 0x116418u, 0x11643cu, 0x116454u, 0x11646cu, 0x116494u, 0x1164a0u, 0x1164acu, 0x1164b8u, 0x116500u, 0x116524u, 0x116548u, 0x116570u, 0x11658cu, 0x1165a4u, 0x1165acu, 0x1165e8u, 0x116608u, 0x116618u, 0x116640u, 0x11664cu, 0x116658u, 0x116664u, 0x11669cu, 0x1166c0u, 0x1166e4u, 0x116708u, 0x116724u, 0x116740u, 0x116748u, 0x116760u, 0x11676cu, 0x116778u, 0x116784u, 0x1167bcu, 0x1167e0u, 0x116804u, 0x116828u, 0x116848u, 0x116868u, 0x116870u, 0x11689cu, 0x1168a0u, 0x116900u, 0x116928u, 0x116980u, 0x11699cu, 0x1169b8u, 0x1169d8u, 0x1169f0u, 0x116a08u, 0x116a30u, 0x116a58u, 0x116a88u, 0x116a94u, 0x116aa0u, 0x116aacu, 0x116ab8u, 0x116ac4u, 0x116b08u, 0x116b14u, 0x116b20u, 0x116b2cu, 0x116b38u, 0x116b44u, 0x116b88u, 0x116b94u, 0x116ba0u, 0x116bacu, 0x116bb8u, 0x116bc4u, 0x116bdcu, 0x116be8u, 0x116bf4u, 0x116c00u, 0x116c0cu, 0x116c18u, 0x116c5cu, 0x116c68u, 0x116c74u, 0x116c80u, 0x116c8cu, 0x116c98u, 0x116cb0u, 0x116cbcu, 0x116cc8u, 0x116cd4u, 0x116ce0u, 0x116cecu, 0x116d30u, 0x116d3cu, 0x116d48u, 0x116d54u, 0x116d60u, 0x116d6cu, 0x116d84u, 0x116d90u, 0x116d9cu, 0x116da8u, 0x116db4u, 0x116dc0u, 0x116dc4u, 0x116dd8u, 0x116de4u, 0x116df0u, 0x116dfcu, 0x116e08u, 0x116e10u, 0x116e18u, 0x116e20u, 0x116e30u, 0x116e50u, 0x116e54u, 0x116e78u, 0x116e98u, 0x116eb0u, 0x116ec0u, 0x116ed8u, 0x116ee4u, 0x116ee8u, 0x116f50u, 0x116f6cu, 0x116f88u, 0x116fa8u, 0x116fb8u, 0x116fc4u, 0x116fccu, 0x11701cu, 0x117038u, 0x117054u, 0x117074u, 0x117078u, 0x117080u, 0x11708cu, 0x11709cu, 0x1170d8u, 0x1170fcu, 0x117110u, 0x117138u, 0x117148u, 0x117154u, 0x117168u, 0x117190u, 0x1171c0u, 0x117230u, 0x117234u, 0x11729cu, 0x1172a0u);
 TMB_WAITS(0x115f30);
+// void Vehicle::collisCheckHdResults(void): sorts out the frame's collision points. The point records are 0x40 bytes
+// from this + 0xb10 (+0x24 a distance, +0x2e the material, +0x30 the hit byte), +0x784 of them. First the frame's
+// results are cleared (+0x179c, +0x17a0, +0x17d8, +0x1a48..+0x1a50, +0x1a58, +0x1a6c..+0x1a7c, +0x1f04); kind 0x160
+// (+0x20a8) also clears four words 0xf0 apart from +0x1e40 down; with +0x18a4 set collisCheckExtraPoints(this).
+// With +0x1a64 set: points 4..7 are looked at in turn: a hit with +0x2104 under 15 is dropped and +0x1a58 = 1, a
+// point on material 0x2914 is dropped; the first one still hit stops the scan. If one was hit: with 26 or more
+// points a random one of 25 .. count - 1 (rand() & 0xffff scaled) makes effects: material 0x27df
+// particleFlatArcs(point, point + 0x10), materials other than 0x2914 and 3000..3999 particleScrapeSparks(this +
+// 0x1e0, point, point + 0x10); then each hit point from 15 on whose byte at +0x7ba + n is 0 gets
+// collisCheckBodyResult(this, n), and a non-zero +0x18e8 + 4 * (n - 15) after it marks a slope hit (s7). Then, when
+// point 8 is hit on another material than 0x2914, each point from 15 on: a distance (+0x24) under 0 is printed
+// ("Car %d Skid plate collision returned negative distance for point %d of %f\n", kind, n, the distance as a
+// double), and a hit one with its +0x7ba + n byte set gets collisCheckSkidPlateResult(this, n). With +0x1a64 0:
+// every point from 4 on (material 0x2914 dropped first) gets collisCheckBodyResult(this, n). Last: +0x1a58 set
+// means a hit: +0x1a54 = 1, +0x17c0 = 0, +0x17d4++; a slope hit calls collisCheckDrivableSlopeHit(this); and a set
+// +0x1efc with material +0x1eae under 0x20 (not 0x2914) counts as a hit the same way, else +0x1efc = 0.
+// s1 this, s2 the point index, s4 the count, s0/s3 the point, s7 the slope hit, fp point 8, s5 this + 0x7ba;
+// f20 0.0 (saved at sp+0xa0).
+TMB_ROUTINE(0x117d48, "collisCheckHdResults__7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSpecialKind = 0x160, kNoMaterial = 0x2914, kArcMaterial = 0x27df, kCollisCheckExtraPoints = 0x1180f8, kCollisCheckBodyResult = 0x118178, kCollisCheckSkidPlateResult = 0x1187b8, kCollisCheckDrivableSlopeHit = 0x11c478, kParticleScrapeSparks = 0x1e6da8, kParticleFlatArcs = 0x1e7c00, kFptodp = 0x219b38, kPrintf = 0x21d1c8, kRand = 0x21d228, kExtraChecked = 0x117e08, kGotRandom = 0x117ea0, kArcsMade = 0x117ee4, kSparksMade = 0x117f0c, kBodyChecked = 0x117f4c, kDistanceConverted = 0x117fc0, kDistancePrinted = 0x117fd4, kNextSkidPoint = 0x117ff4, kAllBodyChecked = 0x118044, kSlopeChecked = 0x118084, kClearSpecial = 0x117dc8, kFound = 0x117dec, kTopPoint = 0x117e30, kBodyPoint = 0x117f28, kSkidPoint = 0x117fa0, kAnyPoint = 0x118028, kNotSpecial = 0x117df4, kExtra = 0x117df8, kPoints = 0x117e0c, kNotHit = 0x117e60, kMaterial = 0x117e64, kNextTop = 0x117e74, kEffects = 0x117e88, kSparks = 0x117eec, kBodyPoints = 0x117f10, kNextBody = 0x117f54, kNextBodySkipped = 0x117f58, kSkidPlate = 0x117f68, kSkidHit = 0x117fd8, kSkidStep = 0x118000, kSkidDone = 0x118004, kAllPoints = 0x11800c, kAnyBody = 0x118038, kResult = 0x118054, kHitCheck = 0x118058, kSlope = 0x118074, kLastHit = 0x118088, kClearLast = 0x1180a4, kCountLast = 0x1180ac, kDone = 0x1180c0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kClearSpecial:
+        goto clearSpecial;
+    case kFound:
+        goto found;
+    case kNotSpecial:
+        goto notSpecial;
+    case kExtra:
+        goto extra;
+    case kExtraChecked:
+        goto extraChecked;
+    case kPoints:
+        goto points;
+    case kTopPoint:
+        goto topPoint;
+    case kNotHit:
+        goto notHit;
+    case kMaterial:
+        goto material;
+    case kNextTop:
+        goto nextTop;
+    case kEffects:
+        goto effects;
+    case kGotRandom:
+        goto gotRandom;
+    case kArcsMade:
+        goto arcsMade;
+    case kSparks:
+        goto sparks;
+    case kSparksMade:
+        goto sparksMade;
+    case kBodyPoints:
+        goto bodyPoints;
+    case kBodyPoint:
+        goto bodyPoint;
+    case kBodyChecked:
+        goto bodyChecked;
+    case kNextBody:
+        goto nextBody;
+    case kNextBodySkipped:
+        goto nextBodySkipped;
+    case kSkidPlate:
+        goto skidPlate;
+    case kSkidPoint:
+        goto skidPoint;
+    case kDistanceConverted:
+        goto distanceConverted;
+    case kDistancePrinted:
+        goto distancePrinted;
+    case kSkidHit:
+        goto skidHit;
+    case kNextSkidPoint:
+        goto nextSkidPoint;
+    case kSkidStep:
+        goto skidStep;
+    case kSkidDone:
+        goto skidDone;
+    case kAllPoints:
+        goto allPoints;
+    case kAnyPoint:
+        goto anyPoint;
+    case kAnyBody:
+        goto anyBody;
+    case kAllBodyChecked:
+        goto allBodyChecked;
+    case kResult:
+        goto result;
+    case kHitCheck:
+        goto hitCheck;
+    case kSlope:
+        goto slope;
+    case kSlopeChecked:
+        goto slopeChecked;
+    case kLastHit:
+        goto lastHit;
+    case kClearLast:
+        goto clearLast;
+    case kCountLast:
+        goto countLast;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0xb0, {{s7, 0x70}, {s1, 0x10}, {ra, 0x90}, {fp, 0x80}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
+    call.leave(v0, kSpecialKind);
+    call.leave(s7, 0);
+    call.move(s1, a0);
+    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x1a48, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x20a8));
+    call.write<uint32_t>(call.reg(s1) + 0x1a74, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x179c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x17a0, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1a4c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1a50, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1a58, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x17d8, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1a6c, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1a70, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1a78, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1a7c, 0);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto notSpecial;
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x18a4));
+    call.leave(s2, 3);
+    call.leave(v0, call.reg(s1) + 0x1e40);
+clearSpecial:
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(s2, call.reg(s2) - 0x1);
+    call.leave(v0, call.reg(v0) - 0xf0);
+    if (static_cast<int64_t>(call.reg64(s2)) >= 0)
+    {
+        if (call.checkpoint(32, kClearSpecial)) return;
+        goto clearSpecial;
+    }
+     goto extra;
+found:
+    call.leave(a3, 1);
+    goto effects;
+notSpecial:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x18a4));
+extra:
+    if (call.reg64(v1) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1a64));
+        goto points;
+    }
+    call.move(a0, s1);
+    if (call.callGuest(8, kCollisCheckExtraPoints, kExtraChecked)) return;
+extraChecked:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1a64));
+points:
+    call.write<uint32_t>(call.reg(s1) + 0x1f04, 0);
+    call.leave(s4, call.read<uint32_t>(call.reg(s1) + 0x784));
+    if (call.reg64(v0) == 0)
+        goto allPoints;
+    call.leave(a3, 0);
+    call.leave(s2, 4);
+    call.leave(fp, call.reg(s1) + 0xd10);
+    call.leave(a2, 1);
+    call.leave(a1, kNoMaterial);
+    call.leave(a0, call.reg(s1) + 0xc10);
+topPoint:
+    call.move(s0, a0);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x30))));
+    call.leave(v1, call.read<uint8_t>((call.reg(s0) + 0x30)));
+    if (call.reg64(v0) == 0)
+        goto notHit;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2104));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 15);
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x2e)));
+        goto material;
+    }
+    call.write<uint8_t>(call.reg(s0) + 0x30, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x1a58, call.reg(a2));
+    call.leave(v1, call.read<uint8_t>((call.reg(s0) + 0x30)));
+    goto nextTop;
+notHit:
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x2e)));
+material:
+    if (call.reg64(v0) != call.reg64(a1))
+        goto nextTop;
+    call.write<uint8_t>(call.reg(s0) + 0x30, 0);
+    call.leave(v1, 0);
+nextTop:
+    call.leave(s2, call.reg(s2) + 1);
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kFound)) return;
+        goto found;
+    }
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 8);
+    call.leave(a0, call.reg(a0) + 0x40);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kTopPoint)) return;
+        goto topPoint;
+    }
+effects:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 26);
+    if (call.reg64(a3) == 0)
+        goto skidPlate;
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(s2, 0xf);
+        goto bodyPoints;
+    }
+     if (call.callGuest(8, kRand, kGotRandom)) return;
+gotRandom:
+    call.leave(v1, call.reg(s4) - 0x19);
+    call.leave64(v0, call.reg64(v0) & 0xffffull);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave(a0, kNoMaterial);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 16));
+    call.leave(v0, call.reg(v0) << 6);
+    call.leave(v0, call.reg(v0) + 0x1150);
+    call.leave(s0, call.reg(s1) + call.reg(v0));
+    call.leave(a1, call.read<uint16_t>((call.reg(s0) + 0x2e)));
+    call.leave64(v1, call.reg64(a1) & 0xffffull);
+    call.leave(v0, kArcMaterial);
+    if (call.reg64(v1) == call.reg64(a0))
+        goto sparksMade;
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, call.reg(a1) - 0xbb8);
+        if (c)
+            goto sparks;
+    }
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a0) + 0x10);
+    if (call.callGuest(8, kParticleFlatArcs, kArcsMade)) return;
+arcsMade:
+    call.leave(s2, 0xf);
+    goto bodyPoints;
+sparks:
+    call.leave64(v0, call.reg64(v0) & 0xffffull);
+    call.leave(v0, call.reg64(v0) < 0x3e8ull);
+    call.leave(s2, 0xf);
+    if (call.reg64(v0) != 0)
+        goto bodyPoints;
+    call.move(a1, s0);
+    call.leave(a0, call.reg(s1) + 0x1e0);
+    call.leave(a2, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kParticleScrapeSparks, kSparksMade)) return;
+sparksMade:
+    call.leave(s2, 0xf);
+bodyPoints:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(s0, call.reg(s1) + 0xf00);
+    if (call.reg64(v0) == 0)
+        goto skidPlate;
+    call.leave(s5, call.reg(s1) + 0x7ba);
+    call.leave(s6, 1);
+    call.leave(s3, call.reg(s1) + 0x18e8);
+bodyPoint:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0)))));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(s5) + call.reg(s2));
+        if (c)
+            goto nextBody;
+    }
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(s2, call.reg(s2) + 1);
+        goto nextBodySkipped;
+    }
+    call.move(a0, s1);
+    call.move(a1, s2);
+    if (call.callGuest(8, kCollisCheckBodyResult, kBodyChecked)) return;
+bodyChecked:
+    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    if (call.reg64(v0) != 0)
+        call.leave64(s7, call.reg64(s6));
+nextBody:
+    call.leave(s2, call.reg(s2) + 1);
+nextBodySkipped:
+    call.leave(s3, call.reg(s3) + 4);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(s0, call.reg(s0) + 0x40);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kBodyPoint)) return;
+        goto bodyPoint;
+    }
+skidPlate:
+    call.move(s0, fp);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x30))));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, kNoMaterial);
+        if (c)
+            goto result;
+    }
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0x2e)));
+    if (call.reg64(v1) == call.reg64(v0))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1a58));
+        goto hitCheck;
+    }
+    call.leave(s2, 0xf);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(s6, 0x4e0000);
+    if (call.reg64(v0) == 0)
+        goto result;
+    f[20] = 0;
+    call.leave(s5, call.reg(s1) + 0x7ba);
+    call.leave(s3, call.reg(s1) + 0xed0);
+skidPoint:
+    call.move(s0, s3);
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x24);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[20]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x30))));
+        goto skidHit;
+    }
+     if (call.callGuest(8, kFptodp, kDistanceConverted)) return;
+distanceConverted:
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x20a8));
+    call.move(a3, v0);
+    call.leave(a0, call.reg(s6) + 0x4d20); // the skid plate message (s6 0x4e0000)
+    call.move(a2, s2);
+    if (call.callGuest(8, kPrintf, kDistancePrinted)) return;
+distancePrinted:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x30))));
+skidHit:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(s5) + call.reg(s2));
+        if (c)
+            goto nextSkidPoint;
+    }
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    call.move(a0, s1);
+    if (call.reg64(v1) == 0)
+        goto nextSkidPoint;
+    call.move(a1, s2);
+    if (call.callGuest(8, kCollisCheckSkidPlateResult, kNextSkidPoint)) return;
+nextSkidPoint:
+    call.leave(s2, call.reg(s2) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(s3, call.reg(s3) + 0x40);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kSkidPoint)) return;
+        goto skidPoint;
+    }
+    goto skidDone;
+skidStep:
+    call.leave(s3, call.reg(s3) + 0x40);
+skidDone:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1a58));
+    goto hitCheck;
+allPoints:
+    call.leave(s2, 4);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1a58));
+        goto hitCheck;
+    }
+    call.leave(s3, kNoMaterial);
+    call.leave(a0, call.reg(s1) + 0xc10);
+anyPoint:
+    call.move(s0, a0);
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x2e)));
+    if (call.reg64(v0) == call.reg64(s3))
+    {
+        call.write<uint8_t>(call.reg(s0) + 0x30, 0);
+        goto anyBody;
+    }
+anyBody:
+    call.move(a1, s2);
+    call.move(a0, s1);
+    if (call.callGuest(8, kCollisCheckBodyResult, kAllBodyChecked)) return;
+allBodyChecked:
+    call.leave(s2, call.reg(s2) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(a0, call.reg(s0) + 0x40);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kAnyPoint)) return;
+        goto anyPoint;
+    }
+result:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1a58));
+hitCheck:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto slope;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x17d4));
+    call.write<uint32_t>(call.reg(s1) + 0x1a54, call.reg(v0));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint32_t>(call.reg(s1) + 0x17c0, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x17d4, call.reg(v1));
+slope:
+    if (call.reg64(s7) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1efc));
+        goto lastHit;
+    }
+    call.move(a0, s1);
+    if (call.callGuest(8, kCollisCheckDrivableSlopeHit, kSlopeChecked)) return;
+slopeChecked:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1efc));
+lastHit:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, kNoMaterial);
+        if (c)
+            goto done;
+    }
+    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 0x1eae)));
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, call.reg64(v1) < 0x20ull);
+        if (c)
+            goto clearLast;
+    }
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x17d4));
+        goto countLast;
+    }
+clearLast:
+    call.write<uint32_t>(call.reg(s1) + 0x1efc, 0);
+    goto done;
+countLast:
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(s1) + 0x1a54, call.reg(v0));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint32_t>(call.reg(s1) + 0x17c0, 0);
+    call.write<uint32_t>(call.reg(s1) + 0x17d4, call.reg(v1));
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave(sp, call.sp() + 0xb0);
+    return;
+}
+TMB_RESUMES(0x117d48, 0x117dc8u, 0x117decu, 0x117df4u, 0x117df8u, 0x117e08u, 0x117e0cu, 0x117e30u, 0x117e60u, 0x117e64u, 0x117e74u, 0x117e88u, 0x117ea0u, 0x117ee4u, 0x117eecu, 0x117f0cu, 0x117f10u, 0x117f28u, 0x117f4cu, 0x117f54u, 0x117f58u, 0x117f68u, 0x117fa0u, 0x117fc0u, 0x117fd4u, 0x117fd8u, 0x117ff4u, 0x118000u, 0x118004u, 0x11800cu, 0x118028u, 0x118038u, 0x118044u, 0x118054u, 0x118058u, 0x118074u, 0x118084u, 0x118088u, 0x1180a4u, 0x1180acu, 0x1180c0u);
+TMB_PORT_ORIGINAL(0x117d48);
+TMB_WAITS(0x117d48);

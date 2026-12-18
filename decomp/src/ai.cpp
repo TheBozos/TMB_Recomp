@@ -12569,3 +12569,413 @@ done:
 }
 TMB_RESUMES(0x100a38, 0x100a78u, 0x100aa8u, 0x100be0u, 0x100c34u, 0x100c78u, 0x100cc4u, 0x100d08u, 0x100d54u, 0x100d90u, 0x100df0u, 0x100e30u, 0x100e78u, 0x100ec8u, 0x100f24u, 0x100f68u, 0x100fbcu, 0x100ffcu, 0x101024u, 0x101058u);
 TMB_WAITS(0x100a38);
+// void Vehicle::aiUpdateInputs(void): one frame of a computer driver's inputs. vehicleSaveAndClearPadFlags(this);
+// +0x595 = 0 when the driver (+0x2008) is in state 3 (+4) or the character (+0x20ac) is 1..17 other than 16 (the
+// jump table at 0x4e4820). The controls (+0x2004) +0x418 = 0. With +0x20bc set, two or more views
+// (viewGetNumViews) and the game's +0x1a8000 block's +0x6650 under 4, pad 1 drives the view: +0x585 =
+// inputGetInput(1, 1); input 0x40 toggles the point of view (TogglePOV(game, +0x20c0)) once per press, latched by
+// +0x479; with +0x585 set and +0x597 clear, input 0x80 makes viewToggleSplitScreen(1, 0) and the game's +0x1504b0
+// = viewGetNumViews(), else +0x585 = 0. Then the controls' +0x430 += the frame time (+0x20c8), +0x47c = 0,
+// aiUpdateDrivingMode and aiUpdateAttack. A driver in a state other than 0: with the controls' +0x5cc set and the
+// driver's +0x258 0, its +0x250 = 0, +0x258 = 1, +0x254 = 0; aiOkToHuntUsingLOS answering: aiHuntUsingLOS and the
+// driver's +0x228 and +0x244 += the frame time; else its +0x1a8 at least 0.366667 and driverUpdate(driver). Then
+// with +0x1790 at 3 or more: +0x434 under 60 clears +0x588, +0x58b, +0x58d, +0x58e; else with +0x1ef8 0: +0x586 =
+// +0x58c = 1, +0x58e = the driver's +0x2a4 byte, +0x58d = its +0x2a4 word ^ 1, +0x588 = +0x58b = 0. Under 3 with
+// +0x474 set, a controls +0x470 of 0 becomes +0x474 when 0.17 < +0x280. While the controls' +0x470 is not 0: the
+// driver's +0x19c * 0.6 < +0x2d4 clears +0x588 and +0x58b, and +0x470 counts down by the frame time (not under 0).
+// Last, with +0x58b set the controls' +0x48c counts up by the frame time and +0x410 = 100.0, else +0x48c = 0.
+// s0 this, a2 the controls.
+TMB_ROUTINE(0x1014a0, "aiUpdateInputs__7Vehicle", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCharacterTable = 0x4e4820, kPovButton = 0x40, kSplitButton = 0x80, kAiOkToHuntUsingLOS = 0x1035f0, kAiHuntUsingLOS = 0x1036a0, kAiUpdateDrivingMode = 0x1045e0, kAiUpdateAttack = 0x104818, kTogglePOV = 0x1082c8, kDriverUpdate = 0x126008, kVehicleSaveAndClearPadFlags = 0x1af010, kInputGetInput = 0x1d8770, kViewGetNumViews = 0x1fdb80, kViewToggleSplitScreen = 0x1fe348, kPadSaved = 0x1014b4, kGotViews = 0x101510, kGotPadButton = 0x101548, kGotPovButton = 0x101558, kPovToggled = 0x101584, kGotSplitButton = 0x1015c0, kSplitToggled = 0x1015d4, kGotViewsAgain = 0x1015dc, kDrivingUpdated = 0x101618, kAttackUpdated = 0x101620, kHuntChecked = 0x101660, kHunted = 0x101670, kDriverUpdated = 0x1016b8, kByCharacter = 0x1014c8, kClearFlag = 0x1014f4, kControls = 0x1014f8, kPovUnlatched = 0x10158c, kReloadPadButton = 0x10159c, kSplit = 0x1015a0, kReloadControls = 0x1015f8, kDrive = 0x1015fc, kHuntCheck = 0x101658, kNoHunt = 0x101698, kUpdateDriver = 0x1016b0, kFlags = 0x1016bc, kStartFlags = 0x1016ec, kRecover = 0x101724, kFlagsCleared = 0x10175c, kCountdown = 0x101760, kCountdownCheck = 0x101764, kSpeedCheck = 0x101770, kCountDown = 0x10179c, kBoost = 0x1017b0, kBoostCheck = 0x1017b4, kDone = 0x1017d8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kPadSaved:
+        goto padSaved;
+    case kByCharacter:
+        goto byCharacter;
+    case kClearFlag:
+        goto clearFlag;
+    case kControls:
+        goto controls;
+    case kGotViews:
+        goto gotViews;
+    case kGotPadButton:
+        goto gotPadButton;
+    case kGotPovButton:
+        goto gotPovButton;
+    case kPovToggled:
+        goto povToggled;
+    case kPovUnlatched:
+        goto povUnlatched;
+    case kReloadPadButton:
+        goto reloadPadButton;
+    case kSplit:
+        goto split;
+    case kGotSplitButton:
+        goto gotSplitButton;
+    case kSplitToggled:
+        goto splitToggled;
+    case kGotViewsAgain:
+        goto gotViewsAgain;
+    case kReloadControls:
+        goto reloadControls;
+    case kDrive:
+        goto drive;
+    case kDrivingUpdated:
+        goto drivingUpdated;
+    case kAttackUpdated:
+        goto attackUpdated;
+    case kHuntCheck:
+        goto huntCheck;
+    case kHuntChecked:
+        goto huntChecked;
+    case kHunted:
+        goto hunted;
+    case kNoHunt:
+        goto noHunt;
+    case kUpdateDriver:
+        goto updateDriver;
+    case kDriverUpdated:
+        goto driverUpdated;
+    case kFlags:
+        goto flags;
+    case kStartFlags:
+        goto startFlags;
+    case kRecover:
+        goto recover;
+    case kFlagsCleared:
+        goto flagsCleared;
+    case kCountdown:
+        goto countdown;
+    case kCountdownCheck:
+        goto countdownCheck;
+    case kSpeedCheck:
+        goto speedCheck;
+    case kCountDown:
+        goto countDown;
+    case kBoost:
+        goto boost;
+    case kBoostCheck:
+        goto boostCheck;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.move(s0, a0);
+    if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kPadSaved)) return;
+padSaved:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2008));
+    call.leave(a0, 3);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    if (call.reg64(v1) == call.reg64(a0))
+    {
+        call.write<uint8_t>(call.reg(s0) + 0x595, 0);
+        goto byCharacter;
+    }
+byCharacter:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ac));
+    call.leave(a0, call.reg(v0) - 0x1);
+    call.leave(v1, call.reg64(a0) < 0x11ull);
+    call.leave(v0, 0x4e0000);
+    if (call.reg64(v1) == 0)
+        goto controls;
+    call.leave(v1, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + 0x4820); // kCharacterTable
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x1014f4: goto clearFlag; case 0x1014f8: goto controls; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+clearFlag:
+    call.write<uint8_t>(call.reg(s0) + 0x595, 0);
+controls:
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20bc));
+    call.write<uint32_t>(call.reg(a2) + 0x418, 0);
+    if (call.reg64(v0) == 0)
+        goto drive;
+     if (call.callGuest(8, kViewGetNumViews, kGotViews)) return;
+gotViews:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
+        goto drive;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x1a0000);
+    call.leave64(v1, call.reg64(v1) | 0x8000ull);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(a0, static_cast<int64_t>(call.reg64(a0)) < 4);
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
+        goto drive;
+    }
+    call.leave(a0, 1);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputGetInput, kGotPadButton)) return;
+gotPadButton:
+    call.write<uint8_t>(call.reg(s0) + 0x585, call.reg(v0));
+    call.leave(a0, kPovButton);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputGetInput, kGotPovButton)) return;
+gotPovButton:
+    call.leave(v1, 0 < call.reg64(v0));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x479))));
+    if (call.reg64(v0) == 0)
+        goto povUnlatched;
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x585))));
+    if (call.reg64(v1) == 0)
+        goto split;
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
+        goto drive;
+    }
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20c0));
+    if (call.callGuest(8, kTogglePOV, kPovToggled)) return;
+povToggled:
+    call.write<uint8_t>(call.reg(s0) + 0x479, 0);
+    goto reloadPadButton;
+povUnlatched:
+    if (call.reg64(v1) != 0)
+    {
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x585))));
+        goto split;
+    }
+    call.leave(v0, 1);
+    call.write<uint8_t>(call.reg(s0) + 0x479, call.reg(v0));
+reloadPadButton:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x585))));
+split:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
+        goto drive;
+    }
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x597))));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
+        goto drive;
+    }
+    call.leave(a0, kSplitButton);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputGetInput, kGotSplitButton)) return;
+gotSplitButton:
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint8_t>(call.reg(s0) + 0x585, 0);
+        goto reloadControls;
+    }
+    call.leave(a0, 1);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewToggleSplitScreen, kSplitToggled)) return;
+splitToggled:
+     if (call.callGuest(8, kViewGetNumViews, kGotViewsAgain)) return;
+gotViewsAgain:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x140000);
+    call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(a0) + 0x43e0, call.reg(v0));
+    goto drive;
+reloadControls:
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
+drive:
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x430));
+    call.move(a0, s0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20c8));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(a2) + 0x430, call.reg(v0));
+    call.write<uint8_t>(call.reg(s0) + 0x47c, 0);
+    if (call.callGuest(8, kAiUpdateDrivingMode, kDrivingUpdated)) return;
+drivingUpdated:
+    call.move(a0, s0);
+    if (call.callGuest(8, kAiUpdateAttack, kAttackUpdated)) return;
+attackUpdated:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2008));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1790));
+        goto flags;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2004));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x5cc));
+    if (call.reg64(v1) == 0)
+        goto huntCheck;
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x258));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 1);
+        if (c)
+            goto huntCheck;
+    }
+    call.write<uint32_t>(call.reg(a0) + 0x250, 0);
+    call.write<uint32_t>(call.reg(a0) + 0x258, call.reg(v0));
+    call.write<uint32_t>(call.reg(a0) + 0x254, 0);
+huntCheck:
+    call.move(a0, s0);
+    if (call.callGuest(8, kAiOkToHuntUsingLOS, kHuntChecked)) return;
+huntChecked:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2008));
+        goto noHunt;
+    }
+    call.move(a0, s0);
+    if (call.callGuest(8, kAiHuntUsingLOS, kHunted)) return;
+hunted:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x2008));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20c8));
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x228));
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x244));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(a1) + 0x228, call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20c8));
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(a1) + 0x244, call.reg(a0));
+    goto driverUpdated;
+noHunt:
+    f[1] = call.read<uint32_t>(0x4f7084); // 0.366667f
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x1a8);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(v0) + 0x1a8, f[1]);
+        goto updateDriver;
+    }
+updateDriver:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2008));
+    if (call.callGuest(8, kDriverUpdate, kDriverUpdated)) return;
+driverUpdated:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1790));
+flags:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x474))));
+        goto recover;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x434));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 60);
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1ef8));
+        goto startFlags;
+    }
+    call.write<uint8_t>(call.reg(s0) + 0x58e, 0);
+    call.write<uint8_t>(call.reg(s0) + 0x58d, 0);
+    call.write<uint8_t>(call.reg(s0) + 0x588, 0);
+    call.write<uint8_t>(call.reg(s0) + 0x58b, 0);
+    goto flagsCleared;
+startFlags:
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
+    if (call.reg64(v0) != 0)
+        goto countdown;
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2008));
+    call.leave(a1, 1);
+    call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0x2a4)));
+    call.write<uint8_t>(call.reg(s0) + 0x586, call.reg(a1));
+    call.write<uint8_t>(call.reg(s0) + 0x58e, call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2a4));
+    call.write<uint8_t>(call.reg(s0) + 0x58c, call.reg(a1));
+    call.leave64(v0, call.reg64(v0) ^ 0x1ull);
+    call.write<uint8_t>(call.reg(s0) + 0x588, 0);
+    call.write<uint8_t>(call.reg(s0) + 0x58d, call.reg(v0));
+    call.write<uint8_t>(call.reg(s0) + 0x58b, 0);
+    goto countdown;
+recover:
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
+    if (call.reg64(v0) == 0)
+        goto countdown;
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x470));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2008));
+        goto speedCheck;
+    }
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x280);
+    f[0] = call.read<uint32_t>(0x4f7088); // 0.17f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+        goto countdownCheck;
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x474));
+    call.write<uint32_t>(call.reg(a2) + 0x470, call.reg(v0));
+    goto countdown;
+flagsCleared:
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
+countdown:
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x470));
+countdownCheck:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0x58b)));
+        goto boostCheck;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2008));
+speedCheck:
+    f[2] = call.read<uint32_t>(0x4f708c); // 0.6f
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x19c);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x2d4);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x470));
+        goto countDown;
+    }
+    call.write<uint8_t>(call.reg(s0) + 0x588, 0);
+    call.write<uint8_t>(call.reg(s0) + 0x58b, 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x470));
+countDown:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20c8));
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    call.write<uint32_t>(call.reg(a2) + 0x470, call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        goto boost;
+    call.write<uint32_t>(call.reg(a2) + 0x470, 0);
+boost:
+    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0x58b)));
+boostCheck:
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint32_t>(call.reg(a2) + 0x48c, 0);
+        goto done;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x48c));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20c8));
+    call.leave(at, 0x42c80000); // 100.0f
+    f[0] = call.reg(at);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(a2) + 0x48c, call.reg(v0));
+    call.write<uint32_t>(call.reg(s0) + 0x410, f[0]);
+done:
+    return finish();
+}
+TMB_RESUMES(0x1014a0, 0x1014b4u, 0x1014c8u, 0x1014f4u, 0x1014f8u, 0x101510u, 0x101548u, 0x101558u, 0x101584u, 0x10158cu, 0x10159cu, 0x1015a0u, 0x1015c0u, 0x1015d4u, 0x1015dcu, 0x1015f8u, 0x1015fcu, 0x101618u, 0x101620u, 0x101658u, 0x101660u, 0x101670u, 0x101698u, 0x1016b0u, 0x1016b8u, 0x1016bcu, 0x1016ecu, 0x101724u, 0x10175cu, 0x101760u, 0x101764u, 0x101770u, 0x10179cu, 0x1017b0u, 0x1017b4u, 0x1017d8u);
+TMB_PORT_ORIGINAL(0x1014a0);
+TMB_WAITS(0x1014a0);

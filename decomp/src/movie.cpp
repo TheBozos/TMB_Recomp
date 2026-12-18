@@ -1038,3 +1038,123 @@ done:
 }
 TMB_RESUMES(0x1df1a0, 0x1df1f8u, 0x1df210u, 0x1df218u, 0x1df228u, 0x1df2a0u, 0x1df2a8u, 0x1df2bcu, 0x1df2dcu, 0x1df2e4u, 0x1df2f8u, 0x1df314u, 0x1df320u, 0x1df344u, 0x1df354u, 0x1df35cu, 0x1df368u, 0x1df388u, 0x1df398u, 0x1df3a0u, 0x1df3b4u, 0x1df3c4u, 0x1df3d4u, 0x1df3e8u, 0x1df408u, 0x1df420u, 0x1df428u, 0x1df430u, 0x1df440u, 0x1df448u, 0x1df450u, 0x1df460u, 0x1df470u, 0x1df488u);
 TMB_WAITS(0x1df1a0);
+// void switchThread(void): lets the other threads of priority 1 run: tail call RotateThreadReadyQueue(1).
+TMB_ROUTINE(0x1df4c0, "switchThread__Fv", calls, none)
+{
+    enum
+    {
+        a0 = 4
+    };
+    enum : uint32_t
+    {
+        kRotateThreadReadyQueue = 0x223450, kPriority = 1
+    };
+    call.leave(a0, kPriority);
+    call.tailGuest(kRotateThreadReadyQueue);
+    return;
+}
+TMB_PORT_ORIGINAL(0x1df4c0);
+TMB_WAITS(0x1df4c0);
+
+// void termAll(void): stops movie playback and frees its pieces: readBufDelete(readBuf), voBufDelete(&voBuf); the
+// video decoder thread (videoDecTh) and the default thread (defaultTh) each TerminateThread then DeleteThread;
+// DisableDmac(2), RemoveDmacHandler(2, videoDec's +0xb0), DisableIntc(2), RemoveIntcHandler(2, videoDec's +0xb4)
+// (channel/interrupt 2: the IPU), videoDecDelete(&videoDec), audioDecDelete(&audioDec), strFileClose(&infile);
+// then movieIsPlaying = 0, movieIsCompletelyFinished = 1, movieRequested = 0. s0 0x4c0000, then &videoDec.
+TMB_ROUTINE(0x1df738, "termAll__Fv", calls, none)
+{
+    enum
+    {
+        v1 = 3, a0 = 4, a1 = 5, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kReadBufDelete = 0x1ec618, kStrFileClose = 0x1eea80, kVideoDecDelete = 0x1fe6d8, kVoBufDelete = 0x1fede0, kAudioDecDelete = 0x200cc8, kRemoveIntcHandler = 0x2232a0, kRemoveDmacHandler = 0x2232d0, kDeleteThread = 0x2233b0, kTerminateThread = 0x2233f0, kDisableIntc = 0x224028, kDisableDmac = 0x2240f8, kReadBufFreed = 0x1df750, kVoBufFreed = 0x1df75c, kAfterTerminateThread1 = 0x1df764, kAfterDeleteThread1 = 0x1df76c, kAfterTerminateThread2 = 0x1df774, kAfterDeleteThread2 = 0x1df77c, kAfterDisableDmac = 0x1df784, kAfterRemoveDmacHandler = 0x1df794, kAfterDisableIntc = 0x1df79c, kAfterRemoveIntcHandler = 0x1df7a8, kVideoDecFreed = 0x1df7b0, kAudioDecFreed = 0x1df7bc, kFileClosed = 0x1df7c8
+    };
+    const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kReadBufFreed:
+        goto readBufFreed;
+    case kVoBufFreed:
+        goto voBufFreed;
+    case kAfterTerminateThread1:
+        goto afterTerminateThread1;
+    case kAfterDeleteThread1:
+        goto afterDeleteThread1;
+    case kAfterTerminateThread2:
+        goto afterTerminateThread2;
+    case kAfterDeleteThread2:
+        goto afterDeleteThread2;
+    case kAfterDisableDmac:
+        goto afterDisableDmac;
+    case kAfterRemoveDmacHandler:
+        goto afterRemoveDmacHandler;
+    case kAfterDisableIntc:
+        goto afterDisableIntc;
+    case kAfterRemoveIntcHandler:
+        goto afterRemoveIntcHandler;
+    case kVideoDecFreed:
+        goto videoDecFreed;
+    case kAudioDecFreed:
+        goto audioDecFreed;
+    case kFileClosed:
+        goto fileClosed;
+    default:
+        return;
+    }
+    call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.leave(a0, call.read<uint32_t>(sym::readBuf));
+    call.leave(s0, 0x4c0000);
+    if (call.callGuest(8, kReadBufDelete, kReadBufFreed)) return;
+readBufFreed:
+    call.leave(a0, sym::voBuf);
+    if (call.callGuest(8, kVoBufDelete, kVoBufFreed)) return;
+voBufFreed:
+    call.leave(a0, call.read<uint32_t>(sym::videoDecTh));
+    if (call.callGuest(8, kTerminateThread, kAfterTerminateThread1)) return;
+afterTerminateThread1:
+    call.leave(a0, call.read<uint32_t>(sym::videoDecTh));
+    if (call.callGuest(8, kDeleteThread, kAfterDeleteThread1)) return;
+afterDeleteThread1:
+    call.leave(a0, call.read<uint32_t>(sym::defaultTh));
+    if (call.callGuest(8, kTerminateThread, kAfterTerminateThread2)) return;
+afterTerminateThread2:
+    call.leave(a0, call.read<uint32_t>(sym::defaultTh));
+    if (call.callGuest(8, kDeleteThread, kAfterDeleteThread2)) return;
+afterDeleteThread2:
+    call.leave(a0, 2);
+    if (call.callGuest(8, kDisableDmac, kAfterDisableDmac)) return;
+afterDisableDmac:
+    call.leave(a0, 2);
+    call.leave(s0, call.reg(s0) + 0x4a30); // &videoDec
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xb0));
+    if (call.callGuest(8, kRemoveDmacHandler, kAfterRemoveDmacHandler)) return;
+afterRemoveDmacHandler:
+    call.leave(a0, 2);
+    if (call.callGuest(8, kDisableIntc, kAfterDisableIntc)) return;
+afterDisableIntc:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xb4));
+    call.leave(a0, 2);
+    if (call.callGuest(8, kRemoveIntcHandler, kAfterRemoveIntcHandler)) return;
+afterRemoveIntcHandler:
+    call.move(a0, s0);
+    if (call.callGuest(8, kVideoDecDelete, kVideoDecFreed)) return;
+videoDecFreed:
+    call.leave(a0, sym::audioDec);
+    if (call.callGuest(8, kAudioDecDelete, kAudioDecFreed)) return;
+audioDecFreed:
+    call.leave(a0, sym::infile);
+    if (call.callGuest(8, kStrFileClose, kFileClosed)) return;
+fileClosed:
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::movieIsPlaying, 0);
+    call.write<uint32_t>(sym::movieIsCompletelyFinished, call.reg(v1));
+    call.write<uint32_t>(sym::movieRequested, 0);
+    return finish();
+}
+TMB_RESUMES(0x1df738, 0x1df750u, 0x1df75cu, 0x1df764u, 0x1df76cu, 0x1df774u, 0x1df77cu, 0x1df784u, 0x1df794u, 0x1df79cu, 0x1df7a8u, 0x1df7b0u, 0x1df7bcu, 0x1df7c8u);
+TMB_PORT_ORIGINAL(0x1df738);
+TMB_WAITS(0x1df738);

@@ -43,46 +43,6 @@ L_1f67c8:;
 }
 TMB_RESUMES(0x1f6788, 0x1f67c8u);
 
-// timerEndOfRealTimeProcessing__Fv
-TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1f6800u: goto L_1f6800;
-    case 0x1f6844u: goto L_1f6844;
-    case 0x1f684cu: goto L_1f684c;
-    case 0x1f6850u: goto L_1f6850;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(31));
-     if (call.callGuest(8, 0x1f6a28u, 0x1f6800u)) return; // timerGetCurTics__Fv
-L_1f6800:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::begFrameTics)));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(28) + 0xffffb9c8u));
-    BZ_D(3) = bozo::sx32(BZ_W(2) - BZ_W(3));
-    BZ_F(12) = ld<uint32_t>(call, BZ_GP(sym::overloadScaleValue));
-    BZ_F(0) = BZ_W(3);
-    BZ_F(0) = bozo::ps2f::fromInt(BZ_F(0));
-    st<uint32_t>(call, BZ_GP(sym::endFrameTics), BZ_W(2));
-    BZ_F(13) = bozo::fdiv(ctx, BZ_F(0), BZ_F(1));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(12), BZ_F(13)));
-    { const bool c = !bozo::fcond(ctx); st<uint32_t>(call, BZ_GP(sym::lastFrameTics), BZ_W(3)); if (c) { goto L_1f684c; } }
-    BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffffb9ccu));
-    BZ_F(15) = ld<uint32_t>(call, (BZ_W(28) + 0xffffb9d0u));
-     if (call.callGuest(8, 0x1ee1c8u, 0x1f6844u)) return; // smoothEasyIn__Fffff
-L_1f6844:;
-    st<uint32_t>(call, BZ_GP(sym::overloadScaleValue), BZ_F(0)); goto L_1f6850;
-L_1f684c:;
-    st<uint32_t>(call, BZ_GP(sym::overloadScaleValue), BZ_F(13));
-L_1f6850:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
-}
-TMB_RESUMES(0x1f67f0, 0x1f6800u, 0x1f6844u, 0x1f684cu, 0x1f6850u);
-
-TMB_PORT_ORIGINAL(0x1f67f0);
 // timer1Handler__FPUi
 TMB_ROUTINE(0x1f6888, "timer1Handler__FPUi", calls, none)
 {

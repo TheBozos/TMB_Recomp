@@ -807,3 +807,363 @@ done:
     return finish();
 }
 TMB_RESUMES(0x1c47d8, 0x1c4818u, 0x1c4898u, 0x1c48ecu);
+// void fontSpritePrintXY(int font, int x, int y, char *text): prints text at (x, y) with font (fontInfo records,
+// 0x20 bytes each): the record's +0x10 (x) and +0x14 (the line start x) = x * 16, +0x12 (y) = y * 16 (12.4 fixed
+// point), +0x1c (centred) = 0; then tail jump fontSpritePrint(font, text).
+TMB_ROUTINE(0x1c44a8, "fontSpritePrintXY__FiiiPc", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
+    };
+    enum : uint32_t
+    {
+        kFontSpritePrint = 0x1c47d8
+    };
+    call.leave(v1, call.reg(a0) << 5);
+    call.leave(v0, sym::fontInfo);
+    call.leave(t0, call.reg(a1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a2, call.reg(a2) << 4);
+    call.write<uint16_t>(call.reg(v1) + 0x10, call.reg(t0));
+    call.move(a1, a3);
+    call.write<uint16_t>(call.reg(v1) + 0x12, call.reg(a2));
+    call.write<uint32_t>(call.reg(v1) + 0x1c, 0);
+    call.write<uint16_t>(call.reg(v1) + 0x14, call.reg(t0));
+    call.jumpGuest(kFontSpritePrint);
+    return;
+}
+TMB_PORT_ORIGINAL(0x1c44a8);
+
+// void fontSpritePrintCenteredXY(int font, int x, int y, char *text): prints text centred on x: the record
+// (fontInfo + font * 0x20) gets +0x1c (centred) = 1, then fontStringWidth(font, text) = w (12.4 fixed point) and
+// +0x14 (line start x) = x * 16, +0x12 (y) = y * 16, +0x10 (x) = x * 16 - w / 2; tail jump fontSpritePrint(font,
+// text). s3 font, s1 the record, s0 x, s2 y, s4 text.
+TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFontStringWidth = 0x1c4428, kFontSpritePrint = 0x1c47d8, kMeasured = 0x1c4524
+    };
+    const auto finish = [&] { call.close64(0x60, {{s3, 0x30}, {s1, 0x10}, {s4, 0x40}, {s0, 0}, {s2, 0x20}, {ra, 0x50}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kMeasured:
+        goto measured;
+    default:
+        return;
+    }
+    call.open64(0x60, {{s3, 0x30}, {s1, 0x10}, {s4, 0x40}, {s0, 0}, {s2, 0x20}, {ra, 0x50}});
+    call.leave(v0, sym::fontInfo);
+    call.move(s3, a0);
+    call.leave(s1, call.reg(s3) << 5);
+    call.leave(s1, call.reg(s1) + call.reg(v0));
+    call.move(s4, a3);
+    call.move(s0, a1);
+    call.leave(v0, 1);
+    call.move(s2, a2);
+    call.write<uint32_t>(call.reg(s1) + 0x1c, call.reg(v0));
+    call.move(a1, s4);
+    if (call.callGuest(8, kFontStringWidth, kMeasured)) return;
+measured:
+    call.leave(s0, call.reg(s0) << 4);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(v0, call.reg(s0) - call.reg(v0));
+    call.leave(s2, call.reg(s2) << 4);
+    call.write<uint16_t>(call.reg(s1) + 0x14, call.reg(s0));
+    call.move(a0, s3);
+    call.write<uint16_t>(call.reg(s1) + 0x12, call.reg(s2));
+    call.move(a1, s4);
+    call.write<uint16_t>(call.reg(s1) + 0x10, call.reg(v0));
+    finish();
+    call.jumpGuest(kFontSpritePrint);
+    return;
+}
+TMB_RESUMES(0x1c44d8, 0x1c4524u);
+TMB_PORT_ORIGINAL(0x1c44d8);
+
+// void fontInit(_vramAddrs addrs): sets up the two fonts (fontInfo, 0x20 bytes each): for each, +0 = 0x100 (font
+// 1; font 0's +0 is set before fontFirstFrame = 1), +2 = 0x100, +4 = 0xc0, +6 = 0xf0, +0x16 = 0x1400, the
+// position +0x10/+0x12/+0x14 and +0x1c cleared, then fontSetDefaultColor(n) and fontSetDefaultSize(n). Then the
+// texture and CLUT uploads: sceGsSetDefLoadImage(&fontLoadImage, (addrs - 0x840) / 64, 2, 0x14 (PSMT4), 0, 0,
+// 0x80, 0x80) and sceGsSetDefLoadImage(&fontLoadClut, (addrs - 0x40) / 64, 1, 0 (PSMCT32), 0, 0, 8, 2) (each
+// quotient as a 16-bit value), fontInitPacket(packetBuf_504580, addrs), and QuadCnt = EndContext.
+// s0 the font record (then the CLUT block), s1 0x100, s2 addrs, s3 0xc0, s4 0xf0, s5 0x1400.
+TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFontSetDefaultColor = 0x1c4320, kFontSetDefaultSize = 0x1c4398, kFontInitPacket = 0x1c4ad8, kSceGsSetDefLoadImage = 0x203f30, kFont0Colored = 0x1c3eb8, kFont0Sized = 0x1c3ec4, kFont1Colored = 0x1c3ef0, kFont1Sized = 0x1c3ef8, kTextureSet = 0x1c3f50, kClutSet = 0x1c3f78, kPacketReady = 0x1c3f88
+    };
+    const auto finish = [&] { call.close64(0x70, {{s1, 0x10}, {s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {ra, 0x60}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFont0Colored:
+        goto font0Colored;
+    case kFont0Sized:
+        goto font0Sized;
+    case kFont1Colored:
+        goto font1Colored;
+    case kFont1Sized:
+        goto font1Sized;
+    case kTextureSet:
+        goto textureSet;
+    case kClutSet:
+        goto clutSet;
+    case kPacketReady:
+        goto packetReady;
+    default:
+        return;
+    }
+    call.open64(0x70, {{s1, 0x10}, {s0, 0}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {ra, 0x60}});
+    call.leave(v0, 1);
+    call.leave(s1, 0x100);
+    call.leave(s0, 0x500000);
+    call.leave(s5, 0x1400);
+    call.leave(s4, 0xf0);
+    call.leave(s3, 0xc0);
+    call.write<uint16_t>(call.reg(s0) + 0x4540, call.reg(s1)); // fontInfo
+    call.move(s2, a0);
+    call.leave(s0, call.reg(s0) + 0x4540); // fontInfo
+    call.write<uint32_t>(sym::fontFirstFrame, call.reg(v0));
+    call.leave(a0, 0);
+    call.write<uint16_t>(call.reg(s0) + 2, call.reg(s1));
+    call.write<uint16_t>(call.reg(s0) + 4, call.reg(s3));
+    call.write<uint16_t>(call.reg(s0) + 6, call.reg(s4));
+    call.write<uint16_t>(call.reg(s0) + 0x16, call.reg(s5));
+    call.write<uint16_t>(call.reg(s0) + 0x10, 0);
+    call.write<uint16_t>(call.reg(s0) + 0x12, 0);
+    call.write<uint16_t>(call.reg(s0) + 0x14, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
+    if (call.callGuest(8, kFontSetDefaultColor, kFont0Colored)) return;
+font0Colored:
+    call.leave(s0, call.reg(s0) + 0x20);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetDefaultSize, kFont0Sized)) return;
+font0Sized:
+    call.write<uint16_t>(call.reg(s0) + 2, call.reg(s1));
+    call.leave(a0, 1);
+    call.write<uint16_t>(call.reg(s0) + 4, call.reg(s3));
+    call.write<uint16_t>(call.reg(s0) + 6, call.reg(s4));
+    call.write<uint16_t>(call.reg(s0) + 0x16, call.reg(s5));
+    call.write<uint16_t>(call.reg(s0), call.reg(s1));
+    call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
+    call.write<uint16_t>(call.reg(s0) + 0x10, 0);
+    call.write<uint16_t>(call.reg(s0) + 0x12, 0);
+    call.write<uint16_t>(call.reg(s0) + 0x14, 0);
+    if (call.callGuest(8, kFontSetDefaultColor, kFont1Colored)) return;
+font1Colored:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kFontSetDefaultSize, kFont1Sized)) return;
+font1Sized:
+    call.leave(a2, call.reg(s2) - 0x840);
+    call.leave(v0, 0xffffffff);
+    call.leave(a0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a2)));
+    call.leave(v1, call.reg(s2) - 0x40);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    call.leave(a1, call.reg(s2) - 0x801);
+    call.leave(s0, call.reg(s2) - 0x1);
+    if (call.reg64(a0) != 0)
+        call.leave64(a1, call.reg64(a2));
+    if (call.reg64(v0) != 0)
+        call.leave64(s0, call.reg64(v1));
+    call.leave(a1, call.reg(a1) << 10);
+    call.leave(s0, call.reg(s0) << 10);
+    call.leave(a0, 0x500000);
+    call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 16));
+    call.leave(a0, call.reg(a0) + 0x4480); // fontLoadImage
+    call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 16));
+    call.leave(a2, 2);
+    call.leave(a3, 0x14);
+    call.leave(t0, 0);
+    call.leave(t1, 0);
+    call.leave(t2, 0x80);
+    call.leave(t3, 0x80);
+    if (call.callGuest(8, kSceGsSetDefLoadImage, kTextureSet)) return;
+textureSet:
+    call.move(a1, s0);
+    call.leave(a0, sym::fontLoadClut);
+    call.leave(a2, 1);
+    call.leave(a3, 0);
+    call.leave(t0, 0);
+    call.leave(t1, 0);
+    call.leave(t2, 8);
+    call.leave(t3, 2);
+    if (call.callGuest(8, kSceGsSetDefLoadImage, kClutSet)) return;
+clutSet:
+    call.leave(a0, sym::packetBuf_504580);
+    call.move(a1, s2);
+    if (call.callGuest(8, kFontInitPacket, kPacketReady)) return;
+packetReady:
+    call.leave(v0, call.read<uint32_t>(sym::EndContext));
+    call.write<uint32_t>(sym::QuadCnt, call.reg(v0));
+    return finish();
+}
+TMB_RESUMES(0x1c3e48, 0x1c3eb8u, 0x1c3ec4u, 0x1c3ef0u, 0x1c3ef8u, 0x1c3f50u, 0x1c3f78u, 0x1c3f88u);
+TMB_PORT_ORIGINAL(0x1c3e48);
+TMB_WAITS(0x1c3e48);
+
+// void fontBuildPrim(int font, char c, QwData *packet): adds one character sprite for font (record fontInfo +
+// font * 0x20) at packet[QuadCnt]. The screen origin in 12.4 fixed point: viewGetCenter(viewGetCurView(), &cx
+// sp+0, &cy sp+4), viewGetWH(viewGetCurView(), &w sp+8, &h sp+0xc), ox = cx * 16 - w * 8, oy = cy * 16 - h * 8.
+// Lower case letters ('a'..'z') are taken as upper case. Unless the last GIF tag was a font one
+// (previousGifTagType 2): a GIF tag (REGLIST of 4: UV, XYZ3, UV, XYZ2 = 0x53d3, NLOOP 1), previousGifTagType = 2,
+// previousGifTagLocation = QuadCnt, QuadCnt++. The glyph g = c - '!' sits in an 8-wide grid: u = (g & 7) * +0
+// + 8, v = (g >> 3) * +2 + 8 (the two multiplies on HI/LO and HI1/LO1). Quadword 1: UV (u, v), XYZ3 (+0x10 + ox,
+// +0x12 + oy, z 0xffffff); quadword 2: UV (u + +4, v + +6), XYZ2 (x + +8, y + +0xa, z 0xffffff). QuadCnt += 2,
+// numFontSprites++, and the pen +0x10 moves on by the advance +0xe.
+// s0 the record, s1 c, s2 packet; t6/t5 ox/oy, a3/t0 u/v, a1/a2 x/y.
+TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGetCurView = 0x1fd230, kFontTagType = 2, kTagRegs = 0x53d3, kSpriteZ = 0xffffff, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kGotView = 0x1c494c, kGotCenter = 0x1c495c, kGotViewAgain = 0x1c4964, kGotSize = 0x1c4974, kTag = 0x1c49b4, kSprite = 0x1c49f4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    const auto finish = [&] { call.close64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kGotView:
+        goto gotView;
+    case kGotCenter:
+        goto gotCenter;
+    case kGotViewAgain:
+        goto gotViewAgain;
+    case kGotSize:
+        goto gotSize;
+    case kTag:
+        goto tag;
+    case kSprite:
+        goto sprite;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
+    call.leave(a1, call.reg(a1) << 24);
+    call.leave(a0, call.reg(a0) << 5);
+    call.leave(v0, sym::fontInfo);
+    call.leave(s1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 24));
+    call.leave(s0, call.reg(a0) + call.reg(v0));
+    call.move(s2, a2);
+    if (call.callGuest(8, kViewGetCurView, kGotView)) return;
+gotView:
+    call.move(a0, v0);
+    call.move(a1, sp);
+    call.leave64(a2, call.reg64(sp) | 0x4ull);
+    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+gotCenter:
+     if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
+gotViewAgain:
+    call.move(a0, v0);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    call.leave64(a2, call.reg64(sp) | 0xcull);
+    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+gotSize:
+    call.leave(a1, call.read<uint32_t>(call.sp()));
+    call.leave(a2, call.reg(s1) - 0x61);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a2, call.reg64(a2) < 0x1aull);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v1, call.reg(v1) << 3);
+    call.leave(a0, call.reg(a0) << 4);
+    call.leave(t6, call.reg(a1) - call.reg(v1));
+    call.leave(v0, call.reg(v0) << 3);
+    call.leave(t5, call.reg(a0) - call.reg(v0));
+    if (call.reg64(a2) == 0)
+        goto tag;
+    call.leave(v0, call.reg(s1) - 0x20);
+    call.leave(v0, call.reg(v0) << 24);
+    call.leave(s1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
+tag:
+    call.leave(v0, call.read<uint32_t>(sym::previousGifTagType));
+    call.leave(a0, 2);
+    call.leave(v1, call.read<uint32_t>(sym::QuadCnt));
+    if (call.reg64(v0) == call.reg64(a0))
+        goto sprite;
+    call.leave(a1, 0x44000000);
+    call.leave64(a1, call.reg64(a1) << 32);
+    call.leave64(a1, call.reg64(a1) | 0x1ull);
+    call.write<uint32_t>(sym::previousGifTagType, call.reg(a0));
+    call.leave(v0, call.reg(v1) << 4);
+    call.write<uint32_t>(sym::previousGifTagLocation, call.reg(v1));
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(a0, kTagRegs);
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a0));
+    call.write<uint64_t>(call.reg(v0), call.reg64(a1));
+    call.write<uint32_t>(sym::QuadCnt, call.reg(v1));
+sprite:
+    call.leave(v0, call.reg(s1) - 0x21);
+    call.leave(a3, call.read<uint16_t>(call.reg(s0)));
+    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
+    call.leave(t0, call.read<uint16_t>((call.reg(s0) + 2)));
+    call.leave(v1, call.reg(a0) << 3);
+    call.leave(t2, call.read<uint32_t>(sym::QuadCnt));
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a0)));
+    call.leave64(a3, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a3), call.reg(v0)));
+    call.leave(v1, call.reg(t2) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.leave(t1, 0xff0000);
+    call.leave(t3, call.read<uint32_t>(sym::numFontSprites));
+    call.leave64(t1, call.reg64(t1) | 0xffffull);
+    call.leave(t0, call.reg(t0) + 8);
+    call.leave(t4, call.reg(t2) + 1);
+    call.leave(a3, call.reg(a3) + 8);
+    call.write<uint16_t>(call.reg(v1) + 2, call.reg(t0));
+    call.write<uint16_t>(call.reg(v1), call.reg(a3));
+    call.leave(a0, call.reg(t4) << 4);
+    call.leave(a0, call.reg(a0) + call.reg(s2));
+    call.leave(t2, call.reg(t2) + 2);
+    call.leave(a1, call.read<uint16_t>((call.reg(s0) + 0x10)));
+    call.leave(t3, call.reg(t3) + 1);
+    call.leave(a2, call.read<uint16_t>((call.reg(s0) + 0x12)));
+    call.leave(a1, call.reg(a1) + call.reg(t6));
+    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(t1));
+    call.leave(a2, call.reg(a2) + call.reg(t5));
+    call.write<uint16_t>(call.reg(v1) + 8, call.reg(a1));
+    call.write<uint16_t>(call.reg(v1) + 0xa, call.reg(a2));
+    call.write<uint32_t>(sym::QuadCnt, call.reg(t4));
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(v0, call.reg(v0) + call.reg(a3));
+    call.write<uint16_t>(call.reg(a0), call.reg(v0));
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 6)));
+    call.leave(v1, call.reg(v1) + call.reg(t0));
+    call.write<uint16_t>(call.reg(a0) + 2, call.reg(v1));
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.write<uint16_t>(call.reg(a0) + 8, call.reg(v0));
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(t1));
+    call.leave(v1, call.reg(v1) + call.reg(a2));
+    call.write<uint16_t>(call.reg(a0) + 0xa, call.reg(v1));
+    call.write<uint32_t>(sym::QuadCnt, call.reg(t2));
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x10)));
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xe)));
+    call.write<uint32_t>(sym::numFontSprites, call.reg(t3));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint16_t>(call.reg(s0) + 0x10, call.reg(v0));
+    return finish();
+}
+TMB_RESUMES(0x1c4918, 0x1c494cu, 0x1c495cu, 0x1c4964u, 0x1c4974u, 0x1c49b4u, 0x1c49f4u);
+TMB_PORT_ORIGINAL(0x1c4918);

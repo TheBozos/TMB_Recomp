@@ -10675,3 +10675,967 @@ doneAlso:
 }
 TMB_RESUMES(0x132498, 0x132570u, 0x132594u, 0x132614u, 0x132640u, 0x1326b0u, 0x13273cu, 0x1327f8u, 0x132874u, 0x132884u, 0x1328c0u, 0x1329d8u, 0x132a00u, 0x132a34u, 0x132a68u, 0x132a88u, 0x132af4u, 0x132b30u, 0x132b70u, 0x132b78u, 0x132b9cu, 0x132be0u, 0x132c1cu);
 TMB_WAITS(0x132498);
+// void TheGame::DecrementWeaponCount(Vehicle *vehicle, int weapon): forwards to the game's Weapons (this +
+// 0x190c20): tail jump Weapons::DecrementWeaponCount(this + 0x190c20, vehicle, weapon).
+TMB_ROUTINE(0x1515a8, "DecrementWeaponCount__7TheGameP7Vehiclei", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4
+    };
+    enum : uint32_t
+    {
+        kWeaponsDecrementWeaponCount = 0x1ba050, kWeapons = 0x190c20
+    };
+    call.leave(v0, kWeapons); // this + 0x190c20: the Weapons
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    call.jumpGuest(kWeaponsDecrementWeaponCount);
+    return;
+}
+TMB_PORT_ORIGINAL(0x1515a8);
+TMB_WAITS(0x1515a8);
+
+// void TheGame::HudUpdateHUDPosition(int player): forwards to the player's Hud (0xa00-byte records from this +
+// 0x1abe50): tail jump Hud::UpdateHUDPosition(this + 0x1abe50 + player * 0xa00). HI/LO keep the multiply.
+TMB_ROUTINE(0x15bd20, "HudUpdateHUDPosition__7TheGamei", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5
+    };
+    enum : uint32_t
+    {
+        kHudUpdateHUDPosition = 0x13cc90, kHuds = 0x1abe50, kHudSize = 0xa00
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    call.leave(v1, kHudSize);
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
+    call.leave(v0, kHuds);
+    call.leave(a1, call.reg(a1) + call.reg(v0));
+    call.leave(a0, call.reg(a0) + call.reg(a1));
+    call.jumpGuest(kHudUpdateHUDPosition);
+    return;
+}
+TMB_PORT_ORIGINAL(0x15bd20);
+TMB_WAITS(0x15bd20);
+
+// void TheGame::HudUpdate(int player): forwards to the player's Hud (0xa00-byte records from this + 0x1abe50):
+// tail jump Hud::Update(this + 0x1abe50 + player * 0xa00). HI/LO keep the multiply.
+TMB_ROUTINE(0x15bd40, "HudUpdate__7TheGamei", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5
+    };
+    enum : uint32_t
+    {
+        kHudUpdate = 0x13d908, kHuds = 0x1abe50, kHudSize = 0xa00
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    call.leave(v1, kHudSize);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v1)));
+    call.leave(v0, kHuds);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    call.jumpGuest(kHudUpdate);
+    return;
+}
+TMB_PORT_ORIGINAL(0x15bd40);
+TMB_WAITS(0x15bd40);
+
+// void TheGame::Update(void): one frame of the game. On the first frame (+0x1b4164): gameInitFirstFrame(), and in
+// play types (+0x1ae650) 1, 2 and 4 addMessage(game, 0x30, 0, 0, 0) and, out of level 20, addMessage(game, the
+// +0x1b3dd0 word + 15, 1, 0, 0). resetDBElements for each of the +0x1b3db8 players (0xa00 bytes from +0x1abe50).
+// Level 2: TrafficDirector::pedWorldManagerUpdate(+0x154e30). Out of the first frame: updateAmbientSound(+0x1b2a50). Unless paused
+// (+0x1b4028): gameCheckPlayerHealth, gameUpdateAIFlags, gameUpdateFodderFlags. vehicleUpdate for each of the
+// +0x1b3db4 vehicles (0x2d00 each) with +0x580 set; gameResolveCollisions, gameUpdateBurningMan,
+// gameCheckTriggerTree, Destructibles::Update(destructibles); per live vehicle not wrecked (+0x210c 0):
+// suspUpdateSuspension, vehicleSetCsMat, vehicleUpdateAfterNewPos, and updateVehicleSound(+0x2b20) while live.
+// Camera::Update(+0x14c0d0), skidmarkUpdate(+0x163570), updateWeapons(+0x190c20), updatePickups(+0x19be40),
+// HealthStands::pedWorldManagerUpdate(+0x19e0c0), PedWorldManager::pedWorldManagerUpdate(+0x19e2d0), updateHelis(+0x1a9c20), gameAdjustLevelKlod.
+// Then by the level (+0x1b3db0, the jump table at 0x4e54d0, none above 20): suburbs (0, 18) suburbUpdate,
+// updateWaterTower(+0x1aa950), updateFerrisWheel(+0x1aaa00); junkyard (1) updateJet(+0x1aa810), and (19) out of
+// play type 4 with under 3 players junkyardAnimateRainfall(viewGetNumViews()), clapperCheck/clapperClearHits(+0x162e00),
+// smasherCheck(+0x162e90), junkyardTunnelDoorUpdate, junkyardPizzaBoyUpdate and (1) junkyardUpdate; freeway (2)
+// freewayUpdate(+0x163070) and with todActive() +0x1b4160 = 1 from 17:00 to 8:00 (by todGetCurrentTOD), 0 from 8:00
+// to 17:00 (7:00..8:00 kept); prison (3) prisonUpdate(+0x162ee0), updateBlimp(+0x1aab10); rooftops (4, 13)
+// roofTopUpdate; city (5, 17) cityUpdate, EnvHeli::Update(+0x1aa560), elevatorCheck/ClearHits(+0x162c00),
+// updateGasTank(+0x1aabc0) and (+0x1aac50); highway (6) HighwayLoop::pedWorldManagerUpdate(+0x1633e0); (7) the elevators and
+// clappers; death levels (8, 9) death2Update / death3Update; (10) the elevators; drive-in (12)
+// updateDriveIn(+0x1aaab0); stadium (14) +0x1b4160 = 1, forceFieldUpdate in play types 1, 2 and 4, and a collision
+// grid cell (colGrid +8) under 400 printed as an error; prison ship (15) prisonShipUpdate; boss (20) with enableAI in
+// play types 1 and 4: +0x1b4160 = 1, updateBoss(+0x1ab420), forceFieldUpdate. Last DebrisStuff::Update(+0x19e670)
+// and a tail jump to TimberDebrisPool::Update(+0x1b1e10).
+// s2 this, s0/s3/s4 this + 0x1b0000 or the vehicle, s1 the index.
+TMB_ROUTINE(0x12fe28, "Update__7TheGame", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPedWorldManagerUpdate = 0x10d5b0, kLevelTable = 0x4e54d0, kGridMessage = 0x4e5480, kUpdateBlimp = 0x10eae8, kUpdateBoss = 0x10f7c0, kAddMessage = 0x112358, kCameraUpdate = 0x1135d0, kClapperClearHits = 0x115490, kClapperCheck = 0x1154a0, kDeath2Update = 0x120070, kDeath3Update = 0x120078, kDebrisStuffUpdate = 0x1203f0, kDestructiblesUpdate = 0x121bc8, kUpdateDriveIn = 0x125860, kElevatorClearHits = 0x128d70, kElevatorCheck = 0x128da0, kEnvHeliUpdate = 0x129798, kUpdateFerrisWheel = 0x12a580, kForceFieldUpdate = 0x12d1c0, kFreewayUpdate = 0x12d918, kGameInitFirstFrame = 0x130578, kGameAdjustLevelKlod = 0x1309f0, kGameUpdateAIFlags = 0x132498, kGameCheckPlayerHealth = 0x133360, kGameUpdateFodderFlags = 0x133420, kGameResolveCollisions = 0x1335c8, kGameCheckTriggerTree = 0x133810, kGameUpdateBurningMan = 0x134ca8, kCityUpdate = 0x1359a8, kUpdateGasTank = 0x135c20, kHealthStandsUpdate = 0x1375f8, kUpdateHelis = 0x1380e8, kResetDBElements = 0x140278, kHighwayLoopUpdate = 0x142ce8, kUpdateJet = 0x143310, kJunkyardAnimateRainfall = 0x144318, kJunkyardTunnelDoorUpdate = 0x1446d0, kJunkyardPizzaBoyUpdate = 0x144800, kJunkyardUpdate = 0x144fb0, kUpdatePickups = 0x155318, kPrisonUpdate = 0x1580b8, kPrisonShipUpdate = 0x159aa0, kRoofTopUpdate = 0x15ca70, kSkidmarkUpdate = 0x168280, kSmasherCheck = 0x169ab8, kUpdateVehicleSound = 0x16add8, kUpdateAmbientSound = 0x181b60, kSuburbUpdate = 0x1871e0, kSuspUpdateSuspension = 0x187530, kTimberDebrisPoolUpdate = 0x1895f8, kTrafficDirectorUpdate = 0x18d030, kVehicleUpdate = 0x1a83a8, kVehicleUpdateAfterNewPos = 0x1a8748, kVehicleSetCsMat = 0x1ab250, kUpdateWaterTower = 0x1b0a08, kUpdateWeapons = 0x1b1120, kTodActive = 0x1f7c00, kTodGetCurrentTOD = 0x1f83f8, kViewGetNumViews = 0x1fdb80, kFptodp = 0x219b38, kPrintf = 0x21d1c8, kFirstFrameDone = 0x12fe64, kStartMessage = 0x12fea8, kLevelMessage = 0x12fed4, kNextReset = 0x12ff04, kTrafficUpdated = 0x12ff3c, kAmbientUpdated = 0x12ff58, kHealthChecked = 0x12ff6c, kAiFlagsUpdated = 0x12ff74, kFodderFlagsUpdated = 0x12ff7c, kVehicleUpdated = 0x12ffa4, kCollisionsResolved = 0x12ffc4, kBurningManUpdated = 0x12ffcc, kTriggersChecked = 0x12ffd4, kDestructiblesUpdated = 0x12ffdc, kSuspensionUpdated = 0x130020, kCsMatSet = 0x130028, kNewPosUpdated = 0x130030, kVehicleSoundUpdated = 0x130044, kCameraUpdated = 0x13006c, kSkidmarksUpdated = 0x13007c, kWeaponsUpdated = 0x13008c, kPickupsUpdated = 0x13009c, kHealthStandsUpdated = 0x1300ac, kPedsUpdated = 0x1300bc, kHelisUpdated = 0x1300cc, kKlodAdjusted = 0x1300d4, kSuburbUpdated = 0x13010c, kWaterTowerUpdated = 0x13011c, kFerrisWheelUpdated = 0x13012c, kJetUpdated = 0x130144, kJunkyardGotViews = 0x13017c, kJunkyardRainfall = 0x130184, kJunkyardClappersChecked = 0x130198, kJunkyardClappersCleared = 0x1301a0, kJunkyardSmashersChecked = 0x1301b0, kJunkyardTunnelDoorUpdated = 0x1301b8, kJunkyardPizzaBoyUpdated = 0x1301c0, kJunkyardUpdated = 0x1301c8, kYardGotViews = 0x130208, kYardRainfall = 0x130210, kYardClappersChecked = 0x130224, kYardClappersCleared = 0x13022c, kYardSmashersChecked = 0x13023c, kYardTunnelDoorUpdated = 0x130244, kYardPizzaBoyUpdated = 0x13024c, kFreewayUpdated = 0x130264, kGotTodActive = 0x13026c, kGotTime = 0x13027c, kStadiumForceField = 0x13034c, kCellSizeConverted = 0x130380, kCellSizePrinted = 0x13038c, kPrisonUpdated = 0x1303a4, kBlimpUpdated = 0x1303b4, kCityUpdated = 0x1303c4, kEnvHeliUpdated = 0x1303d4, kCityElevatorsChecked = 0x1303e4, kCityElevatorsCleared = 0x1303ec, kFirstGasTankUpdated = 0x1303fc, kSecondGasTankUpdated = 0x13040c, kHighwayLoopUpdated = 0x130424, kRoofTopUpdated = 0x130434, kLevel7ElevatorsChecked = 0x130450, kLevel7ElevatorsCleared = 0x130458, kLevel7ClappersChecked = 0x13046c, kLevel7ClappersCleared = 0x130474, kDeath2Updated = 0x130484, kDeath3Updated = 0x130494, kLevel10ElevatorsChecked = 0x1304b0, kLevel10ElevatorsCleared = 0x1304b8, kDriveInUpdated = 0x1304d0, kPrisonShipUpdated = 0x1304e0, kBossUpdated = 0x130530, kLevelDone = 0x130538, kDebrisUpdated = 0x130548, kResetPlayer = 0x12fef8, kUpdateVehicle = 0x12ff90, kPlaceVehicle = 0x130000, kStartMessageCall = 0x12fe98, kResets = 0x12fed8, kTraffic = 0x12ff14, kAmbient = 0x12ff40, kPauseCheck = 0x12ff5c, kVehicles = 0x12ff80, kNextVehicle = 0x12ffa8, kWorld = 0x12ffb8, kVehicleSound = 0x130034, kNextPlaced = 0x130048, kSystems = 0x130060, kSuburb = 0x130104, kJunkyard = 0x130134, kJunkyardClappers = 0x130188, kYard = 0x1301d0, kYardClappers = 0x130214, kFreeway = 0x130254, kNotMorning = 0x1302b8, kNotNight = 0x1302e4, kDay = 0x130300, kStadium = 0x13030c, kStadiumForceFieldCall = 0x130344, kCellCheck = 0x130350, kPrison = 0x130394, kCity = 0x1303bc, kHighway = 0x130414, kRoofTop = 0x13042c, kLevel7 = 0x13043c, kDeath2 = 0x13047c, kDeath3 = 0x13048c, kLevel10 = 0x13049c, kDriveIn = 0x1304c0, kPrisonShip = 0x1304d8, kBoss = 0x1304e8, kBossUpdate = 0x130514, kDebris = 0x13053c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x60, {{s2, 0x20}, {s0, 0}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFirstFrameDone:
+        goto firstFrameDone;
+    case kStartMessageCall:
+        goto startMessageCall;
+    case kStartMessage:
+        goto startMessage;
+    case kLevelMessage:
+        goto levelMessage;
+    case kResets:
+        goto resets;
+    case kResetPlayer:
+        goto resetPlayer;
+    case kNextReset:
+        goto nextReset;
+    case kTraffic:
+        goto traffic;
+    case kTrafficUpdated:
+        goto trafficUpdated;
+    case kAmbient:
+        goto ambient;
+    case kAmbientUpdated:
+        goto ambientUpdated;
+    case kPauseCheck:
+        goto pauseCheck;
+    case kHealthChecked:
+        goto healthChecked;
+    case kAiFlagsUpdated:
+        goto aiFlagsUpdated;
+    case kFodderFlagsUpdated:
+        goto fodderFlagsUpdated;
+    case kVehicles:
+        goto vehicles;
+    case kUpdateVehicle:
+        goto updateVehicle;
+    case kVehicleUpdated:
+        goto vehicleUpdated;
+    case kNextVehicle:
+        goto nextVehicle;
+    case kWorld:
+        goto world;
+    case kCollisionsResolved:
+        goto collisionsResolved;
+    case kBurningManUpdated:
+        goto burningManUpdated;
+    case kTriggersChecked:
+        goto triggersChecked;
+    case kDestructiblesUpdated:
+        goto destructiblesUpdated;
+    case kPlaceVehicle:
+        goto placeVehicle;
+    case kSuspensionUpdated:
+        goto suspensionUpdated;
+    case kCsMatSet:
+        goto csMatSet;
+    case kNewPosUpdated:
+        goto newPosUpdated;
+    case kVehicleSound:
+        goto vehicleSound;
+    case kVehicleSoundUpdated:
+        goto vehicleSoundUpdated;
+    case kNextPlaced:
+        goto nextPlaced;
+    case kSystems:
+        goto systems;
+    case kCameraUpdated:
+        goto cameraUpdated;
+    case kSkidmarksUpdated:
+        goto skidmarksUpdated;
+    case kWeaponsUpdated:
+        goto weaponsUpdated;
+    case kPickupsUpdated:
+        goto pickupsUpdated;
+    case kHealthStandsUpdated:
+        goto healthStandsUpdated;
+    case kPedsUpdated:
+        goto pedsUpdated;
+    case kHelisUpdated:
+        goto helisUpdated;
+    case kKlodAdjusted:
+        goto klodAdjusted;
+    case kSuburb:
+        goto suburb;
+    case kSuburbUpdated:
+        goto suburbUpdated;
+    case kWaterTowerUpdated:
+        goto waterTowerUpdated;
+    case kFerrisWheelUpdated:
+        goto ferrisWheelUpdated;
+    case kJunkyard:
+        goto junkyard;
+    case kJetUpdated:
+        goto jetUpdated;
+    case kJunkyardGotViews:
+        goto junkyardGotViews;
+    case kJunkyardRainfall:
+        goto junkyardRainfall;
+    case kJunkyardClappers:
+        goto junkyardClappers;
+    case kJunkyardClappersChecked:
+        goto junkyardClappersChecked;
+    case kJunkyardClappersCleared:
+        goto junkyardClappersCleared;
+    case kJunkyardSmashersChecked:
+        goto junkyardSmashersChecked;
+    case kJunkyardTunnelDoorUpdated:
+        goto junkyardTunnelDoorUpdated;
+    case kJunkyardPizzaBoyUpdated:
+        goto junkyardPizzaBoyUpdated;
+    case kJunkyardUpdated:
+        goto junkyardUpdated;
+    case kYard:
+        goto yard;
+    case kYardGotViews:
+        goto yardGotViews;
+    case kYardRainfall:
+        goto yardRainfall;
+    case kYardClappers:
+        goto yardClappers;
+    case kYardClappersChecked:
+        goto yardClappersChecked;
+    case kYardClappersCleared:
+        goto yardClappersCleared;
+    case kYardSmashersChecked:
+        goto yardSmashersChecked;
+    case kYardTunnelDoorUpdated:
+        goto yardTunnelDoorUpdated;
+    case kYardPizzaBoyUpdated:
+        goto yardPizzaBoyUpdated;
+    case kFreeway:
+        goto freeway;
+    case kFreewayUpdated:
+        goto freewayUpdated;
+    case kGotTodActive:
+        goto gotTodActive;
+    case kGotTime:
+        goto gotTime;
+    case kNotMorning:
+        goto notMorning;
+    case kNotNight:
+        goto notNight;
+    case kDay:
+        goto day;
+    case kStadium:
+        goto stadium;
+    case kStadiumForceFieldCall:
+        goto stadiumForceFieldCall;
+    case kStadiumForceField:
+        goto stadiumForceField;
+    case kCellCheck:
+        goto cellCheck;
+    case kCellSizeConverted:
+        goto cellSizeConverted;
+    case kCellSizePrinted:
+        goto cellSizePrinted;
+    case kPrison:
+        goto prison;
+    case kPrisonUpdated:
+        goto prisonUpdated;
+    case kBlimpUpdated:
+        goto blimpUpdated;
+    case kCity:
+        goto city;
+    case kCityUpdated:
+        goto cityUpdated;
+    case kEnvHeliUpdated:
+        goto envHeliUpdated;
+    case kCityElevatorsChecked:
+        goto cityElevatorsChecked;
+    case kCityElevatorsCleared:
+        goto cityElevatorsCleared;
+    case kFirstGasTankUpdated:
+        goto firstGasTankUpdated;
+    case kSecondGasTankUpdated:
+        goto secondGasTankUpdated;
+    case kHighway:
+        goto highway;
+    case kHighwayLoopUpdated:
+        goto highwayLoopUpdated;
+    case kRoofTop:
+        goto roofTop;
+    case kRoofTopUpdated:
+        goto roofTopUpdated;
+    case kLevel7:
+        goto level7;
+    case kLevel7ElevatorsChecked:
+        goto level7ElevatorsChecked;
+    case kLevel7ElevatorsCleared:
+        goto level7ElevatorsCleared;
+    case kLevel7ClappersChecked:
+        goto level7ClappersChecked;
+    case kLevel7ClappersCleared:
+        goto level7ClappersCleared;
+    case kDeath2:
+        goto death2;
+    case kDeath2Updated:
+        goto death2Updated;
+    case kDeath3:
+        goto death3;
+    case kDeath3Updated:
+        goto death3Updated;
+    case kLevel10:
+        goto level10;
+    case kLevel10ElevatorsChecked:
+        goto level10ElevatorsChecked;
+    case kLevel10ElevatorsCleared:
+        goto level10ElevatorsCleared;
+    case kDriveIn:
+        goto driveIn;
+    case kDriveInUpdated:
+        goto driveInUpdated;
+    case kPrisonShip:
+        goto prisonShip;
+    case kPrisonShipUpdated:
+        goto prisonShipUpdated;
+    case kBoss:
+        goto boss;
+    case kBossUpdate:
+        goto bossUpdate;
+    case kBossUpdated:
+        goto bossUpdated;
+    case kLevelDone:
+        goto levelDone;
+    case kDebris:
+        goto debris;
+    case kDebrisUpdated:
+        goto debrisUpdated;
+    default:
+        return;
+    }
+    call.open64(0x60, {{s2, 0x20}, {s0, 0}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}});
+    call.move(s2, a0);
+    call.leave(s0, 0x1b0000);
+    call.leave(v0, call.reg(s2) + call.reg(s0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4164));
+    {
+        const bool c = call.reg64(v1) == 0;
+        call.leave(v1, 0x1b0000);
+        if (c)
+            goto resets;
+    }
+     if (call.callGuest(8, kGameInitFirstFrame, kFirstFrameDone)) return;
+firstFrameDone:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1a0000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v1, call.reg(a1) - 0x1);
+    call.leave(v1, call.reg64(v1) < 0x2ull);
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(a1, 0x30);
+        goto startMessageCall;
+    }
+    call.leave(v0, 4);
+    call.leave(v1, 0x1b0000);
+    if (call.reg64(a1) != call.reg64(v0))
+        goto resets;
+    call.leave(a1, 0x30);
+startMessageCall:
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    call.leave(t0, 0);
+    if (call.callGuest(8, kAddMessage, kStartMessage)) return;
+startMessage:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x14);
+    call.leave(a1, call.reg(a0) + call.reg(s0));
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x3db0));
+    call.leave(a2, 1);
+    if (call.reg64(v0) == call.reg64(v1))
+        goto levelMessage;
+    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 0x3dd0));
+    call.leave(a3, 0);
+    call.leave(t0, 0);
+    call.leave(a1, call.reg(a1) + 0xf);
+    if (call.callGuest(8, kAddMessage, kLevelMessage)) return;
+levelMessage:
+    call.leave(v1, 0x1b0000);
+resets:
+    call.leave(v1, call.reg(s2) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
+    call.leave(s1, 0);
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        goto traffic;
+    call.leave(v0, 0x1a0000);
+    call.move(s3, v1);
+    call.leave64(v0, call.reg64(v0) | 0xbe50ull);
+    call.leave(s0, call.reg(s2) + call.reg(v0));
+resetPlayer:
+    call.move(a0, s0);
+    call.leave(s1, call.reg(s1) + 1);
+    if (call.callGuest(8, kResetDBElements, kNextReset)) return;
+nextReset:
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x3db8));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s0, call.reg(s0) + 0xa00);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kResetPlayer)) return;
+        goto resetPlayer;
+    }
+traffic:
+    call.leave(v0, 0x1b0000);
+    call.leave(a0, 2);
+    call.leave(s0, call.reg(s2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x3db0));
+    if (call.reg64(v1) != call.reg64(a0))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4164));
+        goto ambient;
+    }
+    call.leave(a0, 0x150000);
+    call.leave64(a0, call.reg64(a0) | 0x4e30ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kTrafficDirectorUpdate, kTrafficUpdated)) return;
+trafficUpdated:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4164));
+ambient:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4028));
+        goto pauseCheck;
+    }
+    call.leave(a0, 0x1b0000);
+    call.leave64(a0, call.reg64(a0) | 0x2a50ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdateAmbientSound, kAmbientUpdated)) return;
+ambientUpdated:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4028));
+pauseCheck:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x3db4));
+        goto vehicles;
+    }
+    call.move(a0, s2);
+    if (call.callGuest(8, kGameCheckPlayerHealth, kHealthChecked)) return;
+healthChecked:
+    call.move(a0, s2);
+    if (call.callGuest(8, kGameUpdateAIFlags, kAiFlagsUpdated)) return;
+aiFlagsUpdated:
+    call.move(a0, s2);
+    if (call.callGuest(8, kGameUpdateFodderFlags, kFodderFlagsUpdated)) return;
+fodderFlagsUpdated:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x3db4));
+vehicles:
+    call.leave(s1, 0);
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        goto world;
+    call.move(s3, s0);
+    call.move(s0, s2);
+updateVehicle:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x580));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x3db4));
+        goto nextVehicle;
+    }
+    call.move(a0, s0);
+    if (call.callGuest(8, kVehicleUpdate, kVehicleUpdated)) return;
+vehicleUpdated:
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x3db4));
+nextVehicle:
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s0, call.reg(s0) + 0x2d00);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kUpdateVehicle)) return;
+        goto updateVehicle;
+    }
+world:
+    call.move(a0, s2);
+    call.leave(s1, 0);
+    if (call.callGuest(8, kGameResolveCollisions, kCollisionsResolved)) return;
+collisionsResolved:
+    call.move(a0, s2);
+    if (call.callGuest(8, kGameUpdateBurningMan, kBurningManUpdated)) return;
+burningManUpdated:
+    call.move(a0, s2);
+    if (call.callGuest(8, kGameCheckTriggerTree, kTriggersChecked)) return;
+triggersChecked:
+    call.leave(a0, call.read<uint32_t>(sym::destructibles));
+    if (call.callGuest(8, kDestructiblesUpdate, kDestructiblesUpdated)) return;
+destructiblesUpdated:
+    call.leave(v0, 0x1b0000);
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db4));
+    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    {
+        call.leave(a0, 0x140000);
+        goto systems;
+    }
+    call.move(s4, v0);
+    call.leave(s3, call.reg(s2) + 0x2b20);
+    call.move(s0, s2);
+placeVehicle:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x580));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x3db4));
+        goto nextPlaced;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x210c));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x580));
+        goto vehicleSound;
+    }
+    call.move(a0, s0);
+    if (call.callGuest(8, kSuspUpdateSuspension, kSuspensionUpdated)) return;
+suspensionUpdated:
+    call.move(a0, s0);
+    if (call.callGuest(8, kVehicleSetCsMat, kCsMatSet)) return;
+csMatSet:
+    call.move(a0, s0);
+    if (call.callGuest(8, kVehicleUpdateAfterNewPos, kNewPosUpdated)) return;
+newPosUpdated:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x580));
+vehicleSound:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x3db4));
+        goto nextPlaced;
+    }
+    call.move(a0, s3);
+    if (call.callGuest(8, kUpdateVehicleSound, kVehicleSoundUpdated)) return;
+vehicleSoundUpdated:
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x3db4));
+nextPlaced:
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(s3, call.reg(s3) + 0x2d00);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s0, call.reg(s0) + 0x2d00);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kPlaceVehicle)) return;
+        goto placeVehicle;
+    }
+    call.leave(a0, 0x140000);
+systems:
+    call.leave64(a0, call.reg64(a0) | 0xc0d0ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kCameraUpdate, kCameraUpdated)) return;
+cameraUpdated:
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x3570ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kSkidmarkUpdate, kSkidmarksUpdated)) return;
+skidmarksUpdated:
+    call.leave(a0, 0x190000);
+    call.leave64(a0, call.reg64(a0) | 0xc20ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdateWeapons, kWeaponsUpdated)) return;
+weaponsUpdated:
+    call.leave(a0, 0x190000);
+    call.leave64(a0, call.reg64(a0) | 0xbe40ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdatePickups, kPickupsUpdated)) return;
+pickupsUpdated:
+    call.leave(a0, 0x190000);
+    call.leave64(a0, call.reg64(a0) | 0xe0c0ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kHealthStandsUpdate, kHealthStandsUpdated)) return;
+healthStandsUpdated:
+    call.leave(a0, 0x190000);
+    call.leave64(a0, call.reg64(a0) | 0xe2d0ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kPedWorldManagerUpdate, kPedsUpdated)) return;
+pedsUpdated:
+    call.leave(a0, 0x1a0000);
+    call.leave64(a0, call.reg64(a0) | 0x9c20ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdateHelis, kHelisUpdated)) return;
+helisUpdated:
+    call.move(a0, s2);
+    if (call.callGuest(8, kGameAdjustLevelKlod, kKlodAdjusted)) return;
+klodAdjusted:
+    call.leave(v0, 0x1b0000);
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, call.reg64(a0) < 0x15ull);
+    call.leave(v0, 0x4e0000);
+    if (call.reg64(v1) == 0)
+        goto levelDone;
+    call.leave(v1, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + 0x54d0); // kLevelTable
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x130104: goto suburb; case 0x130134: goto junkyard; case 0x130254: goto freeway; case 0x130394: goto prison; case 0x13042c: goto roofTop; case 0x1303bc: goto city; case 0x130414: goto highway; case 0x13043c: goto level7; case 0x13047c: goto death2; case 0x13048c: goto death3; case 0x13049c: goto level10; case 0x130538: goto levelDone; case 0x1304c0: goto driveIn; case 0x13030c: goto stadium; case 0x1304d8: goto prisonShip; case 0x1301d0: goto yard; case 0x1304e8: goto boss; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+suburb:
+     if (call.callGuest(8, kSuburbUpdate, kSuburbUpdated)) return;
+suburbUpdated:
+    call.leave(a0, 0x1a0000);
+    call.leave64(a0, call.reg64(a0) | 0xa950ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdateWaterTower, kWaterTowerUpdated)) return;
+waterTowerUpdated:
+    call.leave(a0, 0x1a0000);
+    call.leave64(a0, call.reg64(a0) | 0xaa00ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdateFerrisWheel, kFerrisWheelUpdated)) return;
+ferrisWheelUpdated:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+junkyard:
+    call.leave(a0, 0x1a0000);
+    call.leave64(a0, call.reg64(a0) | 0xa810ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdateJet, kJetUpdated)) return;
+jetUpdated:
+    call.leave(v0, 0x1a0000);
+    call.leave(a0, 4);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v0, 0x1b0000);
+    if (call.reg64(v1) == call.reg64(a0))
+        goto junkyardRainfall;
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
+    call.leave(s0, 0x160000);
+    if (call.reg64(v1) == 0)
+        goto junkyardClappers;
+     if (call.callGuest(8, kViewGetNumViews, kJunkyardGotViews)) return;
+junkyardGotViews:
+    call.move(a0, v0);
+    if (call.callGuest(8, kJunkyardAnimateRainfall, kJunkyardRainfall)) return;
+junkyardRainfall:
+    call.leave(s0, 0x160000);
+junkyardClappers:
+    call.leave64(s0, call.reg64(s0) | 0x2e00ull);
+    call.leave(s0, call.reg(s2) + call.reg(s0));
+    call.move(a0, s0);
+    if (call.callGuest(8, kClapperCheck, kJunkyardClappersChecked)) return;
+junkyardClappersChecked:
+    call.move(a0, s0);
+    if (call.callGuest(8, kClapperClearHits, kJunkyardClappersCleared)) return;
+junkyardClappersCleared:
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x2e90ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kSmasherCheck, kJunkyardSmashersChecked)) return;
+junkyardSmashersChecked:
+     if (call.callGuest(8, kJunkyardTunnelDoorUpdate, kJunkyardTunnelDoorUpdated)) return;
+junkyardTunnelDoorUpdated:
+     if (call.callGuest(8, kJunkyardPizzaBoyUpdate, kJunkyardPizzaBoyUpdated)) return;
+junkyardPizzaBoyUpdated:
+     if (call.callGuest(8, kJunkyardUpdate, kJunkyardUpdated)) return;
+junkyardUpdated:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+yard:
+    call.leave(v0, 0x1a0000);
+    call.leave(a0, 4);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v0, 0x1b0000);
+    if (call.reg64(v1) == call.reg64(a0))
+        goto yardRainfall;
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
+    call.leave(s0, 0x160000);
+    if (call.reg64(v1) == 0)
+        goto yardClappers;
+     if (call.callGuest(8, kViewGetNumViews, kYardGotViews)) return;
+yardGotViews:
+    call.move(a0, v0);
+    if (call.callGuest(8, kJunkyardAnimateRainfall, kYardRainfall)) return;
+yardRainfall:
+    call.leave(s0, 0x160000);
+yardClappers:
+    call.leave64(s0, call.reg64(s0) | 0x2e00ull);
+    call.leave(s0, call.reg(s2) + call.reg(s0));
+    call.move(a0, s0);
+    if (call.callGuest(8, kClapperCheck, kYardClappersChecked)) return;
+yardClappersChecked:
+    call.move(a0, s0);
+    if (call.callGuest(8, kClapperClearHits, kYardClappersCleared)) return;
+yardClappersCleared:
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x2e90ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kSmasherCheck, kYardSmashersChecked)) return;
+yardSmashersChecked:
+     if (call.callGuest(8, kJunkyardTunnelDoorUpdate, kYardTunnelDoorUpdated)) return;
+yardTunnelDoorUpdated:
+     if (call.callGuest(8, kJunkyardPizzaBoyUpdate, kYardPizzaBoyUpdated)) return;
+yardPizzaBoyUpdated:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+freeway:
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x3070ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kFreewayUpdate, kFreewayUpdated)) return;
+freewayUpdated:
+     if (call.callGuest(8, kTodActive, kGotTodActive)) return;
+gotTodActive:
+    call.leave(a0, 0x1a0000);
+    if (call.reg64(v0) == 0)
+        goto debris;
+     if (call.callGuest(8, kTodGetCurrentTOD, kGotTime)) return;
+gotTime:
+    f[1] = f[0];
+    call.leave(at, 0x41000000); // 8.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+        goto notMorning;
+    call.leave(at, 0x41880000); // 17.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave(v0, 0x1b0000);
+    if (!bozo::fcond(ctx))
+        goto day;
+notMorning:
+    call.leave(at, 0x41880000); // 17.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave(v0, 0x1b0000);
+    if (!bozo::fcond(ctx))
+        goto notNight;
+    call.leave(v1, 1);
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v0) + 0x4160, call.reg(v1));
+    goto levelDone;
+notNight:
+    call.leave(at, 0x40e00000); // 7.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(a0, 0x1a0000);
+        goto debris;
+    }
+day:
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v0) + 0x4160, 0);
+    goto levelDone;
+stadium:
+    call.leave(v0, 0x1a0000);
+    call.leave(v1, 0x1b0000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v1, call.reg(s2) + call.reg(v1));
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.leave(a0, 1);
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.write<uint32_t>(call.reg(v1) + 0x4160, call.reg(a0));
+    if (call.reg64(a1) == call.reg64(a0))
+        goto stadiumForceFieldCall;
+    call.leave(v0, 4);
+    {
+        const bool c = call.reg64(a1) == call.reg64(v0);
+        call.leave(v0, 2);
+        if (c)
+            goto stadiumForceFieldCall;
+    }
+    {
+        const bool c = call.reg64(a1) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::colGrid));
+        if (c)
+            goto cellCheck;
+    }
+stadiumForceFieldCall:
+     if (call.callGuest(8, kForceFieldUpdate, kStadiumForceField)) return;
+stadiumForceField:
+    call.leave(v0, call.read<uint32_t>(sym::colGrid));
+cellCheck:
+    call.leave(a0, 0x1a0000);
+    if (call.reg64(v0) == 0)
+        goto debris;
+    f[12] = call.read<uint32_t>(call.reg(v0) + 8);
+    call.leave(at, 0x43c80000); // 400.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+    call.leave(s0, 0x4e0000);
+    if (!bozo::fcond(ctx))
+        goto debris;
+    call.leave(s0, call.reg(s0) + 0x5480); // kGridMessage
+    if (call.callGuest(8, kFptodp, kCellSizeConverted)) return;
+cellSizeConverted:
+    call.move(a0, s0);
+    call.move(a1, v0);
+    if (call.callGuest(8, kPrintf, kCellSizePrinted)) return;
+cellSizePrinted:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+prison:
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x2ee0ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kPrisonUpdate, kPrisonUpdated)) return;
+prisonUpdated:
+    call.leave(a0, 0x1a0000);
+    call.leave64(a0, call.reg64(a0) | 0xab10ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdateBlimp, kBlimpUpdated)) return;
+blimpUpdated:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+city:
+    call.leave(s0, 0x160000);
+    if (call.callGuest(8, kCityUpdate, kCityUpdated)) return;
+cityUpdated:
+    call.leave(a0, 0x1a0000);
+    call.leave64(a0, call.reg64(a0) | 0xa560ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kEnvHeliUpdate, kEnvHeliUpdated)) return;
+envHeliUpdated:
+    call.leave64(s0, call.reg64(s0) | 0x2c00ull);
+    call.leave(s0, call.reg(s2) + call.reg(s0));
+    call.move(a0, s0);
+    if (call.callGuest(8, kElevatorCheck, kCityElevatorsChecked)) return;
+cityElevatorsChecked:
+    call.move(a0, s0);
+    if (call.callGuest(8, kElevatorClearHits, kCityElevatorsCleared)) return;
+cityElevatorsCleared:
+    call.leave(a0, 0x1a0000);
+    call.leave64(a0, call.reg64(a0) | 0xabc0ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdateGasTank, kFirstGasTankUpdated)) return;
+firstGasTankUpdated:
+    call.leave(a0, 0x1a0000);
+    call.leave64(a0, call.reg64(a0) | 0xac50ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdateGasTank, kSecondGasTankUpdated)) return;
+secondGasTankUpdated:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+highway:
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x33e0ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kHighwayLoopUpdate, kHighwayLoopUpdated)) return;
+highwayLoopUpdated:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+roofTop:
+     if (call.callGuest(8, kRoofTopUpdate, kRoofTopUpdated)) return;
+roofTopUpdated:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+level7:
+    call.leave(s0, 0x160000);
+    call.leave64(s0, call.reg64(s0) | 0x2c00ull);
+    call.leave(s0, call.reg(s2) + call.reg(s0));
+    call.move(a0, s0);
+    if (call.callGuest(8, kElevatorCheck, kLevel7ElevatorsChecked)) return;
+level7ElevatorsChecked:
+    call.move(a0, s0);
+    if (call.callGuest(8, kElevatorClearHits, kLevel7ElevatorsCleared)) return;
+level7ElevatorsCleared:
+    call.leave(s0, 0x160000);
+    call.leave64(s0, call.reg64(s0) | 0x2e00ull);
+    call.leave(s0, call.reg(s2) + call.reg(s0));
+    call.move(a0, s0);
+    if (call.callGuest(8, kClapperCheck, kLevel7ClappersChecked)) return;
+level7ClappersChecked:
+    call.move(a0, s0);
+    if (call.callGuest(8, kClapperClearHits, kLevel7ClappersCleared)) return;
+level7ClappersCleared:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+death2:
+     if (call.callGuest(8, kDeath2Update, kDeath2Updated)) return;
+death2Updated:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+death3:
+     if (call.callGuest(8, kDeath3Update, kDeath3Updated)) return;
+death3Updated:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+level10:
+    call.leave(s0, 0x160000);
+    call.leave64(s0, call.reg64(s0) | 0x2c00ull);
+    call.leave(s0, call.reg(s2) + call.reg(s0));
+    call.move(a0, s0);
+    if (call.callGuest(8, kElevatorCheck, kLevel10ElevatorsChecked)) return;
+level10ElevatorsChecked:
+    call.move(a0, s0);
+    if (call.callGuest(8, kElevatorClearHits, kLevel10ElevatorsCleared)) return;
+level10ElevatorsCleared:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+driveIn:
+    call.leave(a0, 0x1a0000);
+    call.leave64(a0, call.reg64(a0) | 0xaab0ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdateDriveIn, kDriveInUpdated)) return;
+driveInUpdated:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+prisonShip:
+     if (call.callGuest(8, kPrisonShipUpdate, kPrisonShipUpdated)) return;
+prisonShipUpdated:
+    call.leave(a0, 0x1a0000);
+    goto debris;
+boss:
+    call.leave(v0, call.read<uint32_t>(sym::enableAI));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x1a0000);
+        if (c)
+            goto levelDone;
+    }
+    call.leave(a1, 1);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v0, 4);
+    if (call.reg64(v1) == call.reg64(a1))
+        goto bossUpdate;
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(a0, 0x1a0000);
+        goto debris;
+    }
+bossUpdate:
+    call.leave(v0, 0x1b0000);
+    call.leave(a0, 0x1a0000);
+    call.leave(v0, call.reg(s2) + call.reg(v0));
+    call.leave64(a0, call.reg64(a0) | 0xb420ull);
+    call.write<uint32_t>(call.reg(v0) + 0x4160, call.reg(a1));
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kUpdateBoss, kBossUpdated)) return;
+bossUpdated:
+     if (call.callGuest(8, kForceFieldUpdate, kLevelDone)) return;
+levelDone:
+    call.leave(a0, 0x1a0000);
+debris:
+    call.leave64(a0, call.reg64(a0) | 0xe670ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    if (call.callGuest(8, kDebrisStuffUpdate, kDebrisUpdated)) return;
+debrisUpdated:
+    call.leave(a0, 0x1b0000);
+    call.leave64(a0, call.reg64(a0) | 0x1e10ull);
+    call.leave(a0, call.reg(s2) + call.reg(a0));
+    finish();
+    call.jumpGuest(kTimberDebrisPoolUpdate);
+    return;
+}
+TMB_RESUMES(0x12fe28, 0x12fe64u, 0x12fe98u, 0x12fea8u, 0x12fed4u, 0x12fed8u, 0x12fef8u, 0x12ff04u, 0x12ff14u, 0x12ff3cu, 0x12ff40u, 0x12ff58u, 0x12ff5cu, 0x12ff6cu, 0x12ff74u, 0x12ff7cu, 0x12ff80u, 0x12ff90u, 0x12ffa4u, 0x12ffa8u, 0x12ffb8u, 0x12ffc4u, 0x12ffccu, 0x12ffd4u, 0x12ffdcu, 0x130000u, 0x130020u, 0x130028u, 0x130030u, 0x130034u, 0x130044u, 0x130048u, 0x130060u, 0x13006cu, 0x13007cu, 0x13008cu, 0x13009cu, 0x1300acu, 0x1300bcu, 0x1300ccu, 0x1300d4u, 0x130104u, 0x13010cu, 0x13011cu, 0x13012cu, 0x130134u, 0x130144u, 0x13017cu, 0x130184u, 0x130188u, 0x130198u, 0x1301a0u, 0x1301b0u, 0x1301b8u, 0x1301c0u, 0x1301c8u, 0x1301d0u, 0x130208u, 0x130210u, 0x130214u, 0x130224u, 0x13022cu, 0x13023cu, 0x130244u, 0x13024cu, 0x130254u, 0x130264u, 0x13026cu, 0x13027cu, 0x1302b8u, 0x1302e4u, 0x130300u, 0x13030cu, 0x130344u, 0x13034cu, 0x130350u, 0x130380u, 0x13038cu, 0x130394u, 0x1303a4u, 0x1303b4u, 0x1303bcu, 0x1303c4u, 0x1303d4u, 0x1303e4u, 0x1303ecu, 0x1303fcu, 0x13040cu, 0x130414u, 0x130424u, 0x13042cu, 0x130434u, 0x13043cu, 0x130450u, 0x130458u, 0x13046cu, 0x130474u, 0x13047cu, 0x130484u, 0x13048cu, 0x130494u, 0x13049cu, 0x1304b0u, 0x1304b8u, 0x1304c0u, 0x1304d0u, 0x1304d8u, 0x1304e0u, 0x1304e8u, 0x130514u, 0x130530u, 0x130538u, 0x13053cu, 0x130548u);
+TMB_PORT_ORIGINAL(0x12fe28);
+TMB_WAITS(0x12fe28);

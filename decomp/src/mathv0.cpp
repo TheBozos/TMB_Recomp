@@ -82,3 +82,142 @@ TMB_ROUTINE(0x1dcbe0, "vu0MulTransVecAsm__FPA3_fP9_fvector4T1", leaf, none)
     combine3(ctx, vf[16], vf[11], vf[12], vf[13], vf[15], kXYZ);
     tmb::decomp::lifted::st128(call, call.reg(out), &vf[16]);
 }
+// void vu0MulMatrix3x3(float out[][4], float a[][4], float b[][4]): out = a * b for the 3x3 part, in VU0 macro
+// mode: each row of out = a.row.x * b.row0 + a.row.y * b.row1 + a.row.z * b.row2 (all four lanes, through ACC; the
+// last madd adds vf0.x * vf0.x = 0 to write the row out). out's row 3 = vf0 (0, 0, 0, 1).
+// a's rows vf14..16, b's rows vf11..13, out's rows vf17..19.
+TMB_ROUTINE(0x1dcc08, "vu0MulMatrix3x3__FPA3_fT0T0", leaf, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[14]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x10), &vf[15]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x20), &vf[16]);
+    tmb::decomp::lifted::ld128(call, call.reg(a2), &vf[11]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x20), &vf[13]);
+    // out row 0
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[14], 0), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[14], 1), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[14], 2), 15);
+    bozo::vu0::madd(ctx, vf[17], ctx->vu0_acc, vf[0], bozo::vu0::bc(vf[0], 0), 15);
+    // out row 1
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 15);
+    bozo::vu0::madd(ctx, vf[18], ctx->vu0_acc, vf[0], bozo::vu0::bc(vf[0], 0), 15);
+    // out row 2
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[16], 0), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[16], 1), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[16], 2), 15);
+    bozo::vu0::madd(ctx, vf[19], ctx->vu0_acc, vf[0], bozo::vu0::bc(vf[0], 0), 15);
+    tmb::decomp::lifted::st128(call, call.reg(a0), &vf[17]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &vf[18]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x20), &vf[19]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x30), &vf[0]);
+    return;
+}
+TMB_PORT_ORIGINAL(0x1dcc08);
+
+// void vu0MulMatrixTP3x3(float out[][4], float a[][4], float b[][4]): out = transpose(b) * a for the 3x3 part,
+// in VU0 macro mode: b's rows (vf14..16) are transposed in place (vf20/vf21 keep rows 0 and 1), then each row of
+// out = bt.row.x * a.row0 + bt.row.y * a.row1 + bt.row.z * a.row2 (a's rows vf11..13; the last madd adds 0).
+// out's row 3 = vf0 (0, 0, 0, 1); out's rows vf17..19.
+TMB_ROUTINE(0x1dcc68, "vu0MulMatrixTP3x3__FPA3_fT0T0", leaf, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    tmb::decomp::lifted::ld128(call, call.reg(a2), &vf[14]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x10), &vf[15]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x20), &vf[16]);
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[11]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x20), &vf[13]);
+    // transpose b: the off-diagonal elements swap
+    bozo::vu0::move(vf[20], vf[14], 15);
+    bozo::vu0::add(ctx, vf[14], vf[0], bozo::vu0::bc(vf[16], 0), 2);
+    bozo::vu0::move(vf[21], vf[15], 15);
+    bozo::vu0::add(ctx, vf[15], vf[0], bozo::vu0::bc(vf[16], 1), 2);
+    bozo::vu0::add(ctx, vf[16], vf[0], bozo::vu0::bc(vf[20], 2), 8);
+    /* vnop */
+    bozo::vu0::add(ctx, vf[14], vf[0], bozo::vu0::bc(vf[21], 0), 4);
+    bozo::vu0::add(ctx, vf[15], vf[0], bozo::vu0::bc(vf[20], 1), 8);
+    bozo::vu0::add(ctx, vf[16], vf[0], bozo::vu0::bc(vf[21], 2), 4);
+    /* vnop */
+    // out row 0
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[14], 0), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[14], 1), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[14], 2), 15);
+    bozo::vu0::madd(ctx, vf[17], ctx->vu0_acc, vf[0], bozo::vu0::bc(vf[0], 0), 15);
+    // out row 1
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 15);
+    bozo::vu0::madd(ctx, vf[18], ctx->vu0_acc, vf[0], bozo::vu0::bc(vf[0], 0), 15);
+    // out row 2
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[16], 0), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[16], 1), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[16], 2), 15);
+    bozo::vu0::madd(ctx, vf[19], ctx->vu0_acc, vf[0], bozo::vu0::bc(vf[0], 0), 15);
+    tmb::decomp::lifted::st128(call, call.reg(a0), &vf[17]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &vf[18]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x20), &vf[19]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x30), &vf[0]);
+    return;
+}
+TMB_PORT_ORIGINAL(0x1dcc68);
+
+// void vu0MulMatrix4x4(float out[][4], float a[][4], float b[][4]): out = a * b, 4x4, in VU0 macro mode: each row
+// of out = a.row.x * b.row0 + a.row.y * b.row1 + a.row.z * b.row2 + a.row.w * b.row3 (through ACC).
+// a's rows vf14, vf15, vf16, vf20; b's rows vf11, vf12, vf13, vf21; out's rows vf17, vf18, vf19, vf22.
+TMB_ROUTINE(0x1dcd50, "vu0MulMatrix4x4__FPA3_fT0T0", leaf, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[14]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x10), &vf[15]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x20), &vf[16]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x30), &vf[20]);
+    tmb::decomp::lifted::ld128(call, call.reg(a2), &vf[11]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x20), &vf[13]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a2) + 0x30), &vf[21]);
+    // out row 0
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[14], 0), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[14], 1), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[14], 2), 15);
+    bozo::vu0::madd(ctx, vf[17], ctx->vu0_acc, vf[21], bozo::vu0::bc(vf[14], 3), 15);
+    // out row 1
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 15);
+    bozo::vu0::madd(ctx, vf[18], ctx->vu0_acc, vf[21], bozo::vu0::bc(vf[15], 3), 15);
+    // out row 2
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[16], 0), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[16], 1), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[16], 2), 15);
+    bozo::vu0::madd(ctx, vf[19], ctx->vu0_acc, vf[21], bozo::vu0::bc(vf[16], 3), 15);
+    // out row 3
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[20], 0), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[20], 1), 15);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[20], 2), 15);
+    bozo::vu0::madd(ctx, vf[22], ctx->vu0_acc, vf[21], bozo::vu0::bc(vf[20], 3), 15);
+    tmb::decomp::lifted::st128(call, call.reg(a0), &vf[17]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &vf[18]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x20), &vf[19]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x30), &vf[22]);
+    return;
+}
+TMB_PORT_ORIGINAL(0x1dcd50);

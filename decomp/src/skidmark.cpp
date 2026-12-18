@@ -2,6 +2,7 @@
 // lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
@@ -1833,3 +1834,446 @@ doneStopped:
     return;
 }
 TMB_RESUMES(0x168ef0, 0x168fc0u, 0x168fecu, 0x168ff8u, 0x169130u, 0x169160u, 0x16916cu, 0x1691b0u, 0x169228u, 0x1692acu, 0x1692d4u, 0x169340u, 0x169350u, 0x169358u, 0x169378u, 0x1693b4u, 0x1693d8u, 0x16940cu, 0x169430u);
+// void SkidMarks::draw(void): builds the skid marks' VIF packet in skidBuffer. Nothing without a matrix (+0x2a3a0);
+// with no visible marks (+0x2a7c0) the cs (+0x2a3a4) is pointed at nothing and hidden (hierSetCsEpNode(cs, 0),
+// hierSetCsDrawMe(cs, 0)); else hierSetCsEpNode(cs, skidBuffer), hierSetCsDrawMe(cs, 1) and the packet: the
+// matrix's 9 quadwords at skidBuffer, then (0x44, 0x42), skidBuffer+0 = 0, +4 = skidBuffer + 0x90, and from +0x98 the
+// marks of the used list (head +0x2a7b8, next at +0x17708 + 12 * i, -1 ends) in batches of up to 47: UNPACK
+// 0x680040b5 | (n << 18) with 0x600100b4 and 4n, the 4 corners (3 floats each, from this + 64 * i), then 0x15000000
+// (MSCAL 0) and 0x1000103, and per mark: UNPACK 0x6c018000, the GIF tag 0x303e4000_00008004 with (0x412, first),
+// UNPACK 0x6e04c001 of 4 bytes 0, 1, 2, 3 << 24, UNPACK 0x6e04c002 of the mark's colour (+0x26168 + 4 i) with the
+// alpha min(smcSkidColors[+0x278d8 + 4 i].a, (480 - age (+0x29048 + 4 i)) / 2) << 24, UNPACK 0x75048003 of 0x10001000,
+// 0, 0x10001000, 0 (the even ones 0x1000, odd 0x10000000 or'ed), MSCNT and FLUSH; a batch with more after it adds
+// 0x10000000; each batch ends 0x1000404. The words are padded to a quadword with zeros and skidBuffer+0x90 =
+// 0x60000000 | the quadword count (a DMA ret tag).
+// s6 this, s1 this + 0x20000 (+0x8000 the head words), s2 left, s3 the batch, s4/t9 the mark, s5 skidBuffer +
+// 0x90, t3 the word count, t1/a3 the write pointers.
+TMB_ROUTINE(0x169490, "draw__9SkidMarks", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, t8 = 24, t9 = 25, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kBatchSize = 0x2f, kMaxAge = 0x1e0, kHierSetCsEpNode = 0x1d4ed8, kHierSetCsDrawMe = 0x1d4f28, kHidden = 0x1694f0, kHiddenDone = 0x1694fc, kShown = 0x169514, kCopyMatrix = 0x169520, kMatrixRow = 0x169528, kCorner = 0x169640, kCorners = 0x169628, kIndex = 0x169750, kColor = 0x1697b8, kTexCoord = 0x169850, kMark = 0x1696e8, kBatch = 0x1695b8, kPad = 0x1698f8, kVisible = 0x169504, kLastBatch = 0x1695d0, kBatchTag = 0x1695d4, kStartBatch = 0x169690, kBatchEnd = 0x1698bc, kBatchFlush = 0x1698d0, kAlign = 0x1698e8, kRet = 0x169914, kDone = 0x169930, kRestore = 0x169934
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kHidden:
+        goto hidden;
+    case kHiddenDone:
+        goto hiddenDone;
+    case kVisible:
+        goto visible;
+    case kShown:
+        goto shown;
+    case kCopyMatrix:
+        goto copyMatrix;
+    case kMatrixRow:
+        goto matrixRow;
+    case kBatch:
+        goto batch;
+    case kLastBatch:
+        goto lastBatch;
+    case kBatchTag:
+        goto batchTag;
+    case kCorners:
+        goto corners;
+    case kCorner:
+        goto corner;
+    case kStartBatch:
+        goto startBatch;
+    case kMark:
+        goto mark;
+    case kIndex:
+        goto index;
+    case kColor:
+        goto color;
+    case kTexCoord:
+        goto texCoord;
+    case kBatchEnd:
+        goto batchEnd;
+    case kBatchFlush:
+        goto batchFlush;
+    case kAlign:
+        goto align;
+    case kPad:
+        goto pad;
+    case kRet:
+        goto ret;
+    case kDone:
+        goto done;
+    case kRestore:
+        goto restore;
+    default:
+        return;
+    }
+    call.open64(0xd0, {{s6, 0x90}, {s1, 0x40}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {s0, 0x30}});
+    call.leave(v0, 0x20000);
+    call.move(s6, a0);
+    call.leave(s1, call.reg(s6) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x3a0));
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    if (call.reg64(v1) == 0)
+        goto done;
+    call.leave(v0, call.reg(s6) + call.reg(v0));
+    call.leave(s2, call.read<uint32_t>(call.reg(v0) + 0x27c0));
+    call.leave(v0, 0x440000);
+    if (call.reg64(s2) != 0)
+        goto visible;
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x3a4));
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetCsEpNode, kHidden)) return;
+hidden:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x3a4));
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetCsDrawMe, kHiddenDone)) return;
+hiddenDone:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    goto restore;
+visible:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x3a4));
+    call.leave(s0, call.reg(v0) + 0x6810);
+    call.move(a1, s0);
+    if (call.callGuest(8, kHierSetCsEpNode, kShown)) return;
+shown:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x3a4));
+    call.leave(a1, 1);
+    if (call.callGuest(8, kHierSetCsDrawMe, kCopyMatrix)) return;
+copyMatrix:
+    call.move(a1, s1);
+    call.leave(t0, 0);
+matrixRow:
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x3a0));
+    call.leave(v1, call.reg(t0) << 4);
+    call.leave(t0, call.reg(t0) + 1);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, static_cast<int64_t>(call.reg64(t0)) < 9);
+    tmb::decomp::lifted::ld128(call, call.reg(v1), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, call.reg(s0), &call.ctx->r[v0]);
+    call.leave(s0, call.reg(s0) + 0x10);
+    if (call.reg64(a0) != 0)
+    {
+        if (call.checkpoint(32, kMatrixRow)) return;
+        goto matrixRow;
+    }
+    call.leave(v1, 0x440000);
+    call.leave(v0, 0x44);
+    call.leave(a1, call.reg(v1) + 0x6810); // skidBuffer
+    call.leave(t3, 2);
+    call.leave(v1, 0x42);
+    call.write<uint64_t>(call.reg(a1) + 0x80, call.reg64(v0));
+    call.write<uint64_t>(call.reg(a1) + 0x88, call.reg64(v1));
+    call.leave(s5, call.reg(a1) + 0x90);
+    call.leave(v1, 0x440000);
+    call.move(a0, s5);
+    call.write<uint32_t>(call.reg(v1) + 0x6810, 0); // skidBuffer
+    call.leave(v0, 0x20000);
+    call.write<uint32_t>(call.reg(a1) + 4, call.reg(s5));
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.write<uint32_t>(call.reg(a0) + 4, 0);
+    call.leave(v0, call.reg(s6) + call.reg(v0));
+    call.write<uint32_t>(call.reg(a0), 0);
+    call.leave(s4, call.read<uint32_t>(call.reg(v0) + 0x27b8));
+    call.move(t9, s4);
+    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
+        goto align;
+    call.leave(v0, 0x10000);
+    call.leave(t1, call.reg(a1) + 0x98);
+    call.leave(v0, call.reg(s6) + call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
+    call.leave(v0, call.reg(v0) + 0x7708);
+    call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
+batch:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 48);
+    call.move(s3, s2);
+    if (call.reg64(v0) != 0)
+        goto lastBatch;
+    call.leave(s3, kBatchSize);
+    call.leave(s2, call.reg(s2) - kBatchSize);
+    goto batchTag;
+lastBatch:
+    call.leave(s2, 0);
+batchTag:
+    call.leave(v0, 0x68000000);
+    call.leave(a0, 0x60010000);
+    call.leave64(v0, call.reg64(v0) | 0x40b5ull);
+    call.leave(a1, call.reg(s3) << 18);
+    call.leave64(a1, call.reg64(a1) | call.reg64(v0));
+    call.leave(v1, call.reg(s3) << 2);
+    call.leave64(a0, call.reg64(a0) | 0xb4ull);
+    call.write<uint32_t>(call.reg(t1) + 4, call.reg(v1));
+    call.write<uint32_t>(call.reg(t1), call.reg(a0));
+    call.leave(t3, call.reg(t3) + 3);
+    call.write<uint32_t>(call.reg(t1) + 8, call.reg(a1));
+    call.leave(t0, 0);
+    call.leave(v0, 0xffffffff);
+    call.leave(t1, call.reg(t1) + 0xc);
+    if (call.reg64(t9) == call.reg64(v0))
+        goto startBatch;
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x10));
+    if (static_cast<int64_t>(call.reg64(s3)) <= 0)
+        goto startBatch;
+    call.leave(a1, 0xc);
+    call.leave(a0, 0xffffffff);
+    call.leave(a2, call.reg(v0) + 0x7708);
+    call.leave(v0, call.reg(t9) << 6);
+corners:
+    call.leave(v1, call.reg(t3) << 2);
+    call.leave(t7, call.reg(t0) + 1);
+    call.leave(v0, call.reg(v0) + call.reg(s6));
+    call.leave(v1, call.reg(v1) + call.reg(s5));
+    call.leave(t0, 3);
+corner:
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    call.leave(t1, call.reg(t1) + 0xc);
+    call.leave(t3, call.reg(t3) + 3);
+    call.leave(t0, call.reg(t0) - 0x1);
+    call.write<uint32_t>(call.reg(v1), f[0]);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    call.write<uint32_t>(call.reg(v1) + 4, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    call.leave(v0, call.reg(v0) + 0x10);
+    call.write<uint32_t>(call.reg(v1) + 8, f[0]);
+    call.leave(v1, call.reg(v1) + 0xc);
+    if (static_cast<int64_t>(call.reg64(t0)) >= 0)
+    {
+        if (call.checkpoint(32, kCorner)) return;
+        goto corner;
+    }
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(t9), call.reg(a1)));
+    call.leave(v0, call.reg(v1) + call.reg(a2));
+    call.leave(t9, call.read<uint32_t>(call.reg(v0)));
+    call.move(t0, t7);
+    if (call.reg64(t9) == call.reg64(a0))
+        goto startBatch;
+    call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(s3)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(t9) << 6);
+        if (c)
+        {
+            if (call.checkpoint(32, kCorners)) return;
+            goto corners;
+        }
+    }
+startBatch:
+    call.leave(v0, 0x1000000);
+    call.leave(v1, 0x15000000);
+    call.leave64(v0, call.reg64(v0) | 0x103ull);
+    call.leave(a1, 0x11000000);
+    call.write<uint32_t>(call.reg(t1) + 4, call.reg(v1));
+    call.leave(t3, call.reg(t3) + 3);
+    call.write<uint32_t>(call.reg(t1) + 8, call.reg(v0));
+    call.leave(t0, 0);
+    call.write<uint32_t>(call.reg(t1), call.reg(a1));
+    call.leave(t1, call.reg(t1) + 0xc);
+    if (static_cast<int64_t>(call.reg64(s3)) <= 0)
+        goto batchEnd;
+    call.leave(v1, 0x20000);
+    call.leave(v0, 0x20000);
+    call.leave(s7, call.reg(s6) + call.reg(v1));
+    call.leave(t8, 0x6c010000);
+    call.leave(v1, call.reg(s7) + 0x78d8);
+    call.leave64(v0, call.reg64(v0) | 0x9048ull);
+    call.write<uint32_t>(call.sp() + 0x14, call.reg(v1));
+    call.leave(fp, call.reg(s6) + call.reg(v0));
+    call.leave64(t8, call.reg64(t8) | 0x8000ull);
+    call.leave(a3, call.reg(t1) + 4);
+mark:
+    call.leave(a1, 0x303e0000);
+    call.leave64(a1, call.reg64(a1) | 0x4000ull);
+    call.leave64(a1, call.reg64(a1) << 32);
+    call.leave64(a1, call.reg64(a1) | 0x8004ull);
+    call.leave(a2, call.reg64(t0) < 0x1ull);
+    call.write<uint64_t>(call.sp(), call.reg64(a1));
+    call.leave(v1, 0x6e040000);
+    call.write<uint32_t>(call.reg(t1), call.reg(t8));
+    call.leave(a1, 0x412);
+    call.leave64(v1, call.reg64(v1) | 0xc001ull);
+    call.leave(t3, call.reg(t3) + 6);
+    call.leave(v0, call.read<uint32_t>(call.sp()));
+    call.leave(t7, call.reg(t0) + 1);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    call.write<uint32_t>(call.reg(a3), call.reg(v0));
+    call.write<uint32_t>(call.reg(a3) + 4, call.reg(a0));
+    call.leave(v0, call.reg(t3) << 2);
+    call.write<uint32_t>(call.reg(a3) + 8, call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.write<uint32_t>(call.reg(a3) + 0xc, call.reg(a2));
+    call.leave(a1, call.reg(t0) << 26);
+    call.write<uint32_t>(call.reg(t1) + 0x14, call.reg(v1));
+    call.leave(a3, call.reg(a3) + 0x18);
+    call.leave(t1, call.reg(t1) + 0x18);
+    call.leave(a0, call.reg(s4) << 2);
+    call.leave(t0, 3);
+index:
+    call.write<uint32_t>(call.reg(v0), call.reg(a1));
+    call.leave(v1, 0x1000000);
+    call.leave(t0, call.reg(t0) - 0x1);
+    call.leave(a1, call.reg(a1) + call.reg(v1));
+    call.leave(v0, call.reg(v0) + 4);
+    call.leave(a3, call.reg(a3) + 4);
+    call.leave(t1, call.reg(t1) + 4);
+    call.leave(t3, call.reg(t3) + 1);
+    if (static_cast<int64_t>(call.reg64(t0)) >= 0)
+    {
+        if (call.checkpoint(32, kIndex)) return;
+        goto index;
+    }
+    call.leave(v0, 0x6e040000);
+    call.leave(v1, call.reg(s7) + 0x6168);
+    call.leave64(v0, call.reg64(v0) | 0xc002ull);
+    call.leave(t3, call.reg(t3) + 1);
+    call.write<uint32_t>(call.reg(a3) - 0x4, call.reg(v0));
+    call.leave(t6, call.reg(v1) + call.reg(a0));
+    call.leave(v0, 0x440000);
+    call.leave(v1, call.reg(t3) << 2);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(s1, call.reg(v0) + 0x6563); // smcSkidColors + 3, the alphas
+    call.leave(t5, call.reg(fp) + call.reg(a0));
+    call.leave(t2, call.reg(v1) + call.reg(s5));
+    call.leave(a3, call.reg(a3) + 4);
+    call.leave(t1, call.reg(t1) + 4);
+    call.leave(t4, call.reg(a1) + call.reg(a0));
+    call.leave(s0, kMaxAge);
+    call.leave(t0, 3);
+color:
+    call.leave(a0, call.read<uint32_t>(call.reg(t4)));
+    call.leave(t0, call.reg(t0) - 0x1);
+    call.leave(v1, call.read<uint32_t>(call.reg(t5)));
+    call.leave(a3, call.reg(a3) + 4);
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave(a2, call.read<uint32_t>(call.reg(t6)));
+    call.leave(v1, call.reg(s0) - call.reg(v1));
+    call.leave(a0, call.reg(a0) + call.reg(s1));
+    call.leave(v0, call.reg(v1) >> 31);
+    call.leave(a1, call.read<uint8_t>(call.reg(a0)));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(t1, call.reg(t1) + 4);
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1));
+    call.leave(t3, call.reg(t3) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v1)));
+    if (call.reg64(v0) != 0)
+        call.leave64(v1, call.reg64(a1));
+    call.leave(v1, call.reg(v1) << 24);
+    call.leave64(a2, call.reg64(a2) | call.reg64(v1));
+    call.write<uint32_t>(call.reg(t2), call.reg(a2));
+    call.leave(t2, call.reg(t2) + 4);
+    if (static_cast<int64_t>(call.reg64(t0)) >= 0)
+    {
+        if (call.checkpoint(32, kColor)) return;
+        goto color;
+    }
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(v0, 0xc);
+    call.leave(a0, 0x75040000);
+    call.leave(t3, call.reg(t3) + 1);
+    ctx->lo = call.reg64(v1);
+    call.leave64(a0, call.reg64(a0) | 0x8003ull);
+    call.leave64(v0, bozo::madd(ctx->hi, ctx->lo, call.reg(s4), call.reg(v0)));
+    call.leave(v1, call.reg(t3) << 2);
+    call.leave(t1, call.reg(t1) + 4);
+    call.leave(t0, 0);
+    call.leave(a1, call.reg(v1) + call.reg(s5));
+    call.leave(t2, 0x1000);
+    call.leave(a2, 0x10000000);
+    call.leave(s4, call.read<uint32_t>(call.reg(v0)));
+    call.write<uint32_t>(call.reg(a3) - 0x4, call.reg(a0));
+    call.leave(a3, call.reg(a3) + 4);
+texCoord:
+    call.leave(v1, call.reg(t0) >> 31);
+    call.leave64(v0, call.reg64(t0) & 0x1ull);
+    call.leave(v1, call.reg(t0) + call.reg(v1));
+    call.move(a0, t2);
+    if (call.reg64(v0) != 0)
+        call.leave64(a0, 0);
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1));
+    call.leave64(v0, call.reg64(a0) | call.reg64(a2));
+    call.leave(v1, 0 < static_cast<int64_t>(call.reg64(v1)));
+    if (call.reg64(v1) == 0)
+        call.leave64(a0, call.reg64(v0));
+    call.leave(t0, call.reg(t0) + 1);
+    call.write<uint32_t>(call.reg(a1), call.reg(a0));
+    call.leave(a3, call.reg(a3) + 4);
+    call.leave(a1, call.reg(a1) + 4);
+    call.leave(t1, call.reg(t1) + 4);
+    call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < 4);
+    call.leave(t3, call.reg(t3) + 1);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kTexCoord)) return;
+        goto texCoord;
+    }
+    call.leave(v0, 0x17000000);
+    call.leave(a1, 0x11000000);
+    call.write<uint32_t>(call.reg(a3), call.reg(v0));
+    call.move(t0, t7);
+    call.write<uint32_t>(call.reg(a3) - 0x4, call.reg(a1));
+    call.leave(t1, call.reg(t1) + 8);
+    call.leave(t3, call.reg(t3) + 2);
+    call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(s3)));
+    call.leave(a3, call.reg(a3) + 8);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kMark)) return;
+        goto mark;
+    }
+batchEnd:
+    call.leave(v0, 0x10000000);
+    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
+        goto batchFlush;
+    call.leave(t3, call.reg(t3) + 1);
+    call.write<uint32_t>(call.reg(t1), call.reg(v0));
+    call.leave(t1, call.reg(t1) + 4);
+batchFlush:
+    call.leave(v0, 0x1000000);
+    call.leave(t3, call.reg(t3) + 1);
+    call.leave64(v0, call.reg64(v0) | 0x404ull);
+    call.write<uint32_t>(call.reg(t1), call.reg(v0));
+    call.leave(t1, call.reg(t1) + 4);
+    if (static_cast<int64_t>(call.reg64(s2)) > 0)
+    {
+        if (call.checkpoint(32, kBatch)) return;
+        goto batch;
+    }
+align:
+    call.leave64(v0, call.reg64(t3) & 0x3ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(t3) << 2);
+        if (c)
+            goto ret;
+    }
+    call.leave(a0, call.reg(v0) + call.reg(s5));
+pad:
+    call.write<uint32_t>(call.reg(a0), 0);
+    call.leave(t3, call.reg(t3) + 1);
+    call.leave(a0, call.reg(a0) + 4);
+    call.leave64(v0, call.reg64(t3) & 0x3ull);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kPad)) return;
+        goto pad;
+    }
+ret:
+    call.leave(v0, call.reg(t3) - 0x1);
+    call.leave(a0, 0x60000000);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 2));
+    call.leave(a1, 0x440000);
+    call.leave(v1, call.reg(a1) + 0x6810); // skidBuffer
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    call.write<uint32_t>(call.reg(v1) + 0x90, call.reg(v0));
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+restore:
+    call.close64(0xd0, {{fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
+    return;
+}
+TMB_RESUMES(0x169490, 0x1694f0u, 0x1694fcu, 0x169504u, 0x169514u, 0x169520u, 0x169528u, 0x1695b8u, 0x1695d0u, 0x1695d4u, 0x169628u, 0x169640u, 0x169690u, 0x1696e8u, 0x169750u, 0x1697b8u, 0x169850u, 0x1698bcu, 0x1698d0u, 0x1698e8u, 0x1698f8u, 0x169914u, 0x169930u, 0x169934u);
+TMB_PORT_ORIGINAL(0x169490);

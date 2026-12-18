@@ -1820,3 +1820,487 @@ done:
     return;
 }
 TMB_RESUMES(0x1c35c0, 0x1c35d0u, 0x1c3600u, 0x1c3650u);
+// void fileAddNgpFile(char *start, int size): appends a file to fileStatus's ngp list (int offsets at
+// fileStatus + 0x3c, signed byte count at + 0x74): count++, entry[count - 1] = start, entry[count] =
+// entry[count - 1] + size, and when that end is not a multiple of 0x80 it is moved up to the next multiple and
+// then 0x80 more is added. a2 fileStatus, a3 the list.
+TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
+    };
+    enum : uint32_t
+    {
+        kDone = 0x1c2934
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.leave(v0, 0x4a0000);
+    call.leave(a2, call.reg(v0) - 0xbf0); // fileStatus
+    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 0x74)));
+    call.leave(a3, call.reg(a2) + 0x3c);
+    call.leave(v1, call.reg(v0) << 24);
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 22));
+    call.write<uint8_t>(call.reg(a2) + 0x74, call.reg(v0));
+    call.leave(v1, call.reg(v1) + call.reg(a3));
+    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x74))));
+    call.leave(v1, call.reg(a0) - 0x1);
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a3));
+    call.leave(a0, call.reg(a0) + call.reg(a3));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x74))));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a3));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave64(a0, call.reg64(a1) & 0x7full);
+    call.leave(v0, 0x80);
+    if (call.reg64(a0) == 0)
+        goto done;
+    call.leave(v0, call.reg(v0) - call.reg(a0));
+    call.leave(v0, call.reg(v0) << 24);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x74))));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a3));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg(v0) + 0x80);
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+done:
+    return;
+}
+TMB_RESUMES(0x1c28a0, 0x1c2934u);
+TMB_PORT_ORIGINAL(0x1c28a0);
+
+// void fileOnlyNgpFile(char *start, int size): makes the ngp list (fileStatus + 0x3c, count at + 0x74)
+// hold just this file: entry[0] = start, count = 1, entry[1] = start + size, rounded up as fileAddNgpFile does
+// (the next multiple of 0x80, plus 0x80) when not a multiple of 0x80.
+TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
+    };
+    enum : uint32_t
+    {
+        kDone = 0x1c2b58
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.leave(v0, 0x4a0000);
+    call.leave(v1, call.reg(a0) + call.reg(a1));
+    call.leave(a2, call.reg(v0) - 0xbf0); // fileStatus
+    call.leave64(a1, call.reg64(v1) & 0x7full);
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(a2) + 0x3c, call.reg(a0));
+    call.write<uint8_t>(call.reg(a2) + 0x74, call.reg(v0));
+    call.write<uint32_t>(call.reg(a2) + 0x40, call.reg(v1));
+    if (call.reg64(a1) == 0)
+        goto done;
+    call.leave(v0, 0x80);
+    call.leave(v0, call.reg(v0) - call.reg(a1));
+    call.leave(v0, call.reg(v0) << 24);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    call.leave(v0, call.reg(v0) + 0x80);
+    call.write<uint32_t>(call.reg(a2) + 0x40, call.reg(v0));
+done:
+    return;
+}
+TMB_RESUMES(0x1c2b18, 0x1c2b58u);
+TMB_PORT_ORIGINAL(0x1c2b18);
+
+// void fileAddTexFile(char *start, int size): appends a file to fileStatus's tex list (int offsets at
+// fileStatus + 0x0, signed byte count at + 0x38): count++, entry[count - 1] = start, entry[count] =
+// entry[count - 1] + size, and when that end is not a multiple of 0x80 it is moved up to the next multiple and
+// then 0x70 more is added. a2 fileStatus.
+TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
+    };
+    enum : uint32_t
+    {
+        kDone = 0x1c29d0
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.leave(v1, 0x4a0000);
+    call.leave(a2, call.reg(v1) - 0xbf0); // fileStatus
+    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 0x38)));
+    call.leave(v1, call.reg(v0) << 24);
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 22));
+    call.write<uint8_t>(call.reg(a2) + 0x38, call.reg(v0));
+    call.leave(v1, call.reg(v1) + call.reg(a2));
+    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x38))));
+    call.leave(v1, call.reg(a0) - 0x1);
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a2));
+    call.leave(a0, call.reg(a0) + call.reg(a2));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x38))));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a2));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave64(a0, call.reg64(a1) & 0x7full);
+    call.leave(v0, 0x80);
+    if (call.reg64(a0) == 0)
+        goto done;
+    call.leave(v0, call.reg(v0) - call.reg(a0));
+    call.leave(v0, call.reg(v0) << 24);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x38))));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a2));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg(v0) + 0x70);
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+done:
+    return;
+}
+TMB_RESUMES(0x1c2940, 0x1c29d0u);
+TMB_PORT_ORIGINAL(0x1c2940);
+
+// void fileOnlyTexFile(char *start, int size): makes the tex list (fileStatus + 0x0, count at + 0x38)
+// hold just this file: entry[0] = start, count = 1, entry[1] = start + size, rounded up as fileAddTexFile does
+// (the next multiple of 0x80, plus 0x70) when not a multiple of 0x80.
+TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
+    };
+    enum : uint32_t
+    {
+        kDone = 0x1c2ba0
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.leave(v1, 0x4a0000);
+    call.leave(a1, call.reg(a0) + call.reg(a1));
+    call.leave(a3, call.reg(v1) - 0xbf0); // fileStatus
+    call.write<uint32_t>(call.reg(v1) - 0xbf0, call.reg(a0)); // fileStatus
+    call.leave(v0, 1);
+    call.leave64(a2, call.reg64(a1) & 0x7full);
+    call.write<uint8_t>(call.reg(a3) + 0x38, call.reg(v0));
+    call.write<uint32_t>(call.reg(a3) + 4, call.reg(a1));
+    if (call.reg64(a2) == 0)
+        goto done;
+    call.leave(v0, 0x80);
+    call.leave(v0, call.reg(v0) - call.reg(a2));
+    call.leave(v0, call.reg(v0) << 24);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(v0, call.reg(v0) + 0x70);
+    call.write<uint32_t>(call.reg(a3) + 4, call.reg(v0));
+done:
+    return;
+}
+TMB_RESUMES(0x1c2b60, 0x1c2ba0u);
+TMB_PORT_ORIGINAL(0x1c2b60);
+
+// void fileAddResFile(char *start, int size): appends a file to fileStatus's res list (int offsets at
+// fileStatus + 0x78, signed byte count at + 0xb0): count++, entry[count - 1] = start, entry[count] =
+// entry[count - 1] + size, and when that end is not a multiple of 0x80 it is moved up to the next multiple and
+// then 0x70 more is added. a2 fileStatus, a3 the list.
+TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
+    };
+    enum : uint32_t
+    {
+        kDone = 0x1c2a6c
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.leave(v0, 0x4a0000);
+    call.leave(a2, call.reg(v0) - 0xbf0); // fileStatus
+    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 0xb0)));
+    call.leave(a3, call.reg(a2) + 0x78);
+    call.leave(v1, call.reg(v0) << 24);
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 22));
+    call.write<uint8_t>(call.reg(a2) + 0xb0, call.reg(v0));
+    call.leave(v1, call.reg(v1) + call.reg(a3));
+    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0xb0))));
+    call.leave(v1, call.reg(a0) - 0x1);
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a3));
+    call.leave(a0, call.reg(a0) + call.reg(a3));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0xb0))));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a3));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave64(a0, call.reg64(a1) & 0x7full);
+    call.leave(v0, 0x80);
+    if (call.reg64(a0) == 0)
+        goto done;
+    call.leave(v0, call.reg(v0) - call.reg(a0));
+    call.leave(v0, call.reg(v0) << 24);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0xb0))));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a3));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg(v0) + 0x70);
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+done:
+    return;
+}
+TMB_RESUMES(0x1c29d8, 0x1c2a6cu);
+TMB_PORT_ORIGINAL(0x1c29d8);
+
+// void fileOnlyResFile(char *start, int size): makes the res list (fileStatus + 0x78, count at + 0xb0)
+// hold just this file: entry[0] = start, count = 1, entry[1] = start + size, rounded up as fileAddResFile does
+// (the next multiple of 0x80, plus 0x70) when not a multiple of 0x80.
+TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
+    };
+    enum : uint32_t
+    {
+        kDone = 0x1c2be8
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.leave(v0, 0x4a0000);
+    call.leave(v1, call.reg(a0) + call.reg(a1));
+    call.leave(a2, call.reg(v0) - 0xbf0); // fileStatus
+    call.leave64(a1, call.reg64(v1) & 0x7full);
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(a2) + 0x78, call.reg(a0));
+    call.write<uint8_t>(call.reg(a2) + 0xb0, call.reg(v0));
+    call.write<uint32_t>(call.reg(a2) + 0x7c, call.reg(v1));
+    if (call.reg64(a1) == 0)
+        goto done;
+    call.leave(v0, 0x80);
+    call.leave(v0, call.reg(v0) - call.reg(a1));
+    call.leave(v0, call.reg(v0) << 24);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    call.leave(v0, call.reg(v0) + 0x70);
+    call.write<uint32_t>(call.reg(a2) + 0x7c, call.reg(v0));
+done:
+    return;
+}
+TMB_RESUMES(0x1c2ba8, 0x1c2be8u);
+TMB_PORT_ORIGINAL(0x1c2ba8);
+
+// int fileReadf(char *name, void *buffer): reads a whole file from the disc into buffer and returns its size, or 0
+// when it is not found. A sceCdlFILE on the stack (lsn sp+0, size sp+4, name[0] sp+8, date[0] sp+0x18, all
+// cleared) is filled by fileCdSearchFile(&file, name); not found: printf("Couldn't find the file %s. TOC at %p\n",
+// name, cdFileSystemToc) and 0. Else sceCdSync(0), then until a read completes: sceCdRead(lsn, (size + 0x7ff) >>
+// 11 sectors, buffer, &cdReadMode); issued: sceCdSync(0) and, when sceCdGetError() is not 0, printf("\t\tError
+// #%i\n", sceCdGetError()) and retry; not issued: the failure count s1 goes up and on the first failure and every
+// 200th one printf("*-*=* Cmd Not Issued Properly*=*-*\n") (the remainder s1 % 200, divide trap kept), then retry.
+// s3 buffer, s0 the read done flag, s1 failed issues, s2 200, s5 1, s4/s6 the strings' 0x4f0000.
+TMB_ROUTINE(0x1c21d0, "fileReadf__FPcPv", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFileCdSearchFile = 0x1c3148, kSceCdRead = 0x2116d8, kSceCdSync = 0x211f50, kSceCdGetError = 0x2128b8, kPrintf = 0x21d1c8, kSearched = 0x1c221c, kNotFoundPrinted = 0x1c2238, kSynced = 0x1c2248, kReadIssued = 0x1c2278, kReadSynced = 0x1c2288, kErrorChecked = 0x1c2290, kErrorFetched = 0x1c22a0, kErrorPrinted = 0x1c22ac, kRetry = 0x1c22e0, kRead = 0x1c2260, kFound = 0x1c2240, kNotIssued = 0x1c22b4, kRemainder = 0x1c22cc, kPrintNotIssued = 0x1c22d8, kDone = 0x1c22ec, kNotFoundText = 0x4f20d0, kErrorText = 0x4f20f8, kNotIssuedText = 0x4f2108, kRetryEvery = 200
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0xa0, {{s3, 0x50}, {s0, 0x20}, {s1, 0x30}, {ra, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s2, 0x40}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSearched:
+        goto searched;
+    case kNotFoundPrinted:
+        goto notFoundPrinted;
+    case kFound:
+        goto found;
+    case kSynced:
+        goto synced;
+    case kRead:
+        goto read;
+    case kReadIssued:
+        goto readIssued;
+    case kReadSynced:
+        goto readSynced;
+    case kErrorChecked:
+        goto errorChecked;
+    case kErrorFetched:
+        goto errorFetched;
+    case kErrorPrinted:
+        goto errorPrinted;
+    case kNotIssued:
+        goto notIssued;
+    case kRemainder:
+        goto remainder;
+    case kPrintNotIssued:
+        goto printNotIssued;
+    case kRetry:
+        goto retry;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0xa0, {{s3, 0x50}, {s0, 0x20}, {s1, 0x30}, {ra, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s2, 0x40}});
+    call.move(s3, a1);
+    call.move(s0, a0);
+    call.leave(s1, 0);
+    call.move(a0, sp);
+    call.move(a1, s0);
+    call.write<uint32_t>(call.sp(), 0);
+    call.write<uint32_t>(call.sp() + 4, 0);
+    call.write<uint8_t>(call.sp() + 8, 0);
+    call.write<uint8_t>(call.sp() + 0x18, 0);
+    if (call.callGuest(8, kFileCdSearchFile, kSearched)) return;
+searched:
+    call.leave(a0, 0x4f0000);
+    if (call.reg64(v0) != 0)
+        goto found;
+    call.leave(a0, kNotFoundText);
+    call.move(a1, s0);
+    call.leave(a2, sym::cdFileSystemToc);
+    if (call.callGuest(8, kPrintf, kNotFoundPrinted)) return;
+notFoundPrinted:
+    call.leave(v0, 0);
+    goto done;
+found:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kSceCdSync, kSynced)) return;
+synced:
+    call.leave(s6, 0x4f0000);
+    call.leave(s5, 1);
+    call.leave(s2, kRetryEvery);
+    call.leave(s4, 0x4f0000);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+read:
+    call.move(a2, s3);
+    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.leave(a3, sym::cdReadMode);
+    call.leave(a1, call.reg(a1) + 0x7ff);
+    call.leave(a1, call.reg(a1) >> 11);
+    if (call.callGuest(8, kSceCdRead, kReadIssued)) return;
+readIssued:
+    call.leave(a0, 0);
+    if (call.reg64(v0) == 0)
+        goto notIssued;
+    call.leave(s0, 1);
+    if (call.callGuest(8, kSceCdSync, kReadSynced)) return;
+readSynced:
+     if (call.callGuest(8, kSceCdGetError, kErrorChecked)) return;
+errorChecked:
+    if (call.reg64(v0) == 0)
+        goto retry;
+    call.leave(s0, 0);
+    if (call.callGuest(8, kSceCdGetError, kErrorFetched)) return;
+errorFetched:
+    call.move(a1, v0);
+    call.leave(a0, call.reg(s6) + 0x20f8); // kErrorText (s6 is 0x4f0000)
+    if (call.callGuest(8, kPrintf, kErrorPrinted)) return;
+errorPrinted:
+     goto retry;
+notIssued:
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(s0, 0);
+    if (call.reg64(s1) == call.reg64(s5))
+        goto printNotIssued;
+    bozo::div(ctx->hi, ctx->lo, call.reg(s1), call.reg(s2));
+    if (call.reg64(s2) == 0)
+    {
+        ctx->pc = 0x1c22c8;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto remainder;
+    }
+remainder:
+    call.leave64(v0, ctx->hi);
+    if (call.reg64(v0) != 0)
+        goto retry;
+printNotIssued:
+    call.leave(a0, call.reg(s4) + 0x2108); // kNotIssuedText (s4 is 0x4f0000)
+    if (call.callGuest(8, kPrintf, kRetry)) return;
+retry:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    if (call.reg64(s0) == 0)
+    {
+        if (call.checkpoint(32, kRead)) return;
+        goto read;
+    }
+    call.leave(v0, call.read<uint32_t>(call.sp() + 4));
+done:
+    return finish();
+}
+TMB_RESUMES(0x1c21d0, 0x1c221cu, 0x1c2238u, 0x1c2240u, 0x1c2248u, 0x1c2260u, 0x1c2278u, 0x1c2288u, 0x1c2290u, 0x1c22a0u, 0x1c22acu, 0x1c22b4u, 0x1c22ccu, 0x1c22d8u, 0x1c22e0u, 0x1c22ecu);
+TMB_PORT_ORIGINAL(0x1c21d0);
+TMB_WAITS(0x1c21d0);

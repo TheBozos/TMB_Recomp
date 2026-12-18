@@ -1927,3 +1927,570 @@ end:
 }
 TMB_RESUMES(0x1d4ab8, 0x1d4b38u, 0x1d4b48u, 0x1d4b94u, 0x1d4be0u, 0x1d4c08u, 0x1d4c18u, 0x1d4c20u, 0x1d4c3cu, 0x1d4c4cu, 0x1d4c50u, 0x1d4c58u);
 TMB_WAITS(0x1d4ab8);
+// void hier2p(int view): the second hierarchy pass of a view: fog, lights, VU1 packets, then traverses the world's
+// trees and the collision-space objects into them and builds the alpha-sorted list's textures.
+// - gCameraVehicle = &cameraVehiclePos[view] (16 bytes each); eoCnt and lastGsCtx = 0; scratchpad (0x70000000)
+//   +0x2b8, +0x2b4, +0x6c, +0x68 = 0.
+// - Fog: in a rear view fogAdjust(0.4); else with 3 views or more fogAdjust(0.8); then fogUpdate(view).
+//   particleGetLensFlareInfo(&lensFlareListPtr, &lensFlareListIndex, view); with plightIsActive(),
+//   plightClosestPts(view).
+// - Packets: pktInitVu1Dma(spr +0x300, hierObjPkt2, hierObjPkt2) for the objects and (spr +0x290, hierAlphaPkt2, same) for
+//   the alpha packets, pktInitReverseAlphaOT(spr +0x290, hierAlphaBins2, lastAlpEntry2), pktCacheForAsm(spr),
+//   texmCacheForAsm(spr). hier2ndDmaPtr = spr +0x308; world = worldCtx + 0xf0 * view.
+// - hierCacheForAsm(world, plightGetParaLight(), fogGetFarClipRange(), hierKlod); spr +0xe0 = ctxGetDefaultGSCtx(),
+//   +0x9c = plightIsActive(), firstDmaObj = 1, spr +0x70 = 1, +0x38 = 0 (two syncs, no-ops here).
+// - The world's trees: for each of world +4, +8, +0xc that is set with a non-zero first word, spr +0x38 = it,
+//   hierCsUpdateAsm(it), hierTraverseAsm(it, view). Then the root (world +0): with it set, spr +0x38 = 0, VU0
+//   microprogram 0x5a8 started (vcallms, through the native-instruction hook) and hierTraverseAsm(root, view).
+// - Collision-space objects (hierCsGetList(), linked by +0x90): each with byte +0xc and word +0 set gets
+//   hierCsUpdateAsm(obj); spr +0x64 = 1.0 when the object's byte +0x9c + view is view (its own view), else its
+//   +0x94; spr +0x38 = obj; its view bits (byte +0xe) lose bit (1 << view); hierTraverseAsm(obj, view).
+// - Alpha list (with spr +0x68 entries, spr +0x6c only re-reads it): for each entry of hierAlpList (16 bytes: +0 the
+//   object, +4 its 0x30-byte texture records, +8 its 16-byte packet slots, +0xc a texture override) and each of its
+//   object's +0x5a textures k: the packet's slot (sp +8 = +8 + 16k), then texmGetTextureAddrs(the override, or the
+//   object's halfword +0x50 + 2k, +4 + 0x30k, sp). Then pktAttachAlphaOT(spr +0x290, spr +0x300).
+// - Fog back: rear view fogAdjust(2.5), 3 views or more fogAdjust(1.25); particleSetLensFlareNumEntries(
+//   lensFlareListIndex, view); texmRestoreCache(spr).
+// Registers: view (view); s0 the para light, then the object; s2 ~(1 << view), then the entry index + 1; s3 16 * the
+// entry; s4 0x4c0000 (hierAlpList's base, t0 + 0xa78 the list); f20 1.0 (saved at sp +0x80).
+TMB_ROUTINE(0x1d29b0, "hier2p__Fi", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, view = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFogUpdate = 0x1c3850, kFogGetFarClipRange = 0x1c3cc8, kFogAdjust = 0x1c3da8, kHierCsGetList = 0x1d4f20, kHierTraverseAsm = 0x1d51e0, kParticleGetLensFlareInfo = 0x1dfc10, kParticleSetLensFlareNumEntries = 0x1dfc58, kPktInitVu1Dma = 0x1e9ad8, kPktInitReverseAlphaOT = 0x1ea710, kPktAttachAlphaOT = 0x1ea760, kPktCacheForAsm = 0x1ea778, kPlightIsActive = 0x1eb170, kPlightGetParaLight = 0x1eb318, kPlightClosestPts = 0x1ebf88, kTexmGetTextureAddrs = 0x1f90b0, kTexmCacheForAsm = 0x1fa7f0, kTexmRestoreCache = 0x1fa820, kViewGetNumViews = 0x1fdb80, kViewIsRearView = 0x1fdb90, kCtxGetDefaultGSCtx = 0x201d60, kHierCsUpdateAsm = 0x201e98, kHierCacheForAsm = 0x2020e4, kAfterViewIsRearView1 = 0x1d2a18, kAfterFogRear = 0x1d2a2c, kAfterViewGetNumViews1 = 0x1d2a3c, kFogReady = 0x1d2a54, kAfterFogUpdate = 0x1d2a5c, kAfterParticleGetLensFlareInfo = 0x1d2a6c, kAfterPlightIsActive1 = 0x1d2a74, kAfterPlightClosestPts = 0x1d2a84, kAfterOpaqueDma = 0x1d2a9c, kAfterAlphaDma = 0x1d2ab4, kAfterPktInitReverseAlphaOT = 0x1d2ad0, kAfterPktCacheForAsm = 0x1d2ad8, kAfterTexmCacheForAsm = 0x1d2ae0, kAfterPlightGetParaLight = 0x1d2b08, kAfterFogGetFarClipRange = 0x1d2b10, kAfterHierCacheForAsm = 0x1d2b24, kAfterCtxGetDefaultGSCtx = 0x1d2b2c, kAfterPlightIsActive2 = 0x1d2b3c, kAfterTree1Update = 0x1d2b90, kAfterTree1 = 0x1d2ba0, kAfterTree2Update = 0x1d2bcc, kAfterTree2 = 0x1d2bdc, kAfterTree3Update = 0x1d2c08, kAfterTree3 = 0x1d2c18, kCsObjects = 0x1d2c3c, kAfterHierCsGetList = 0x1d2c44, kAfterObjectUpdate = 0x1d2c84, kAfterObject = 0x1d2ccc, kAfterOverrideTexture = 0x1d2d84, kAfterObjectTexture = 0x1d2db8, kFogBack = 0x1d2e18, kAfterViewIsRearView2 = 0x1d2e20, kAfterFogBackRear = 0x1d2e38, kAfterViewGetNumViews2 = 0x1d2e48, kAfterFogBackViews = 0x1d2e64, kAfterParticleSetLensFlareNumEntries = 0x1d2e70, kAfterTexmRestoreCache = 0x1d2e78, kNextCsObject = 0x1d2c68, kNextTexture = 0x1d2d48, kNextAlphaEntry = 0x1d2d20, kNotRearView = 0x1d2a34, kPackets = 0x1d2a88, kTree2 = 0x1d2ba8, kTree3 = 0x1d2be4, kRoot = 0x1d2c20, kObjectLod = 0x1d2ca4, kTraverseObject = 0x1d2cac, kObjectLinked = 0x1d2cd0, kAlphaList = 0x1d2cd8, kAlphaCount = 0x1d2d00, kAlphaEntries = 0x1d2d08, kObjectTexture = 0x1d2d8c, kTextureDone = 0x1d2dbc, kEmptyEntry = 0x1d2df0, kEntryDone = 0x1d2df8, kAttachAlpha = 0x1d2e04, kFogBackViews = 0x1d2e40, kLensFlares = 0x1d2e68
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterViewIsRearView1:
+        goto afterViewIsRearView1;
+    case kAfterFogRear:
+        goto afterFogRear;
+    case kNotRearView:
+        goto notRearView;
+    case kAfterViewGetNumViews1:
+        goto afterViewGetNumViews1;
+    case kFogReady:
+        goto fogReady;
+    case kAfterFogUpdate:
+        goto afterFogUpdate;
+    case kAfterParticleGetLensFlareInfo:
+        goto afterParticleGetLensFlareInfo;
+    case kAfterPlightIsActive1:
+        goto afterPlightIsActive1;
+    case kAfterPlightClosestPts:
+        goto afterPlightClosestPts;
+    case kPackets:
+        goto packets;
+    case kAfterOpaqueDma:
+        goto afterOpaqueDma;
+    case kAfterAlphaDma:
+        goto afterAlphaDma;
+    case kAfterPktInitReverseAlphaOT:
+        goto afterPktInitReverseAlphaOT;
+    case kAfterPktCacheForAsm:
+        goto afterPktCacheForAsm;
+    case kAfterTexmCacheForAsm:
+        goto afterTexmCacheForAsm;
+    case kAfterPlightGetParaLight:
+        goto afterPlightGetParaLight;
+    case kAfterFogGetFarClipRange:
+        goto afterFogGetFarClipRange;
+    case kAfterHierCacheForAsm:
+        goto afterHierCacheForAsm;
+    case kAfterCtxGetDefaultGSCtx:
+        goto afterCtxGetDefaultGSCtx;
+    case kAfterPlightIsActive2:
+        goto afterPlightIsActive2;
+    case kAfterTree1Update:
+        goto afterTree1Update;
+    case kAfterTree1:
+        goto afterTree1;
+    case kTree2:
+        goto tree2;
+    case kAfterTree2Update:
+        goto afterTree2Update;
+    case kAfterTree2:
+        goto afterTree2;
+    case kTree3:
+        goto tree3;
+    case kAfterTree3Update:
+        goto afterTree3Update;
+    case kAfterTree3:
+        goto afterTree3;
+    case kRoot:
+        goto root;
+    case kCsObjects:
+        goto csObjects;
+    case kAfterHierCsGetList:
+        goto afterHierCsGetList;
+    case kNextCsObject:
+        goto nextCsObject;
+    case kAfterObjectUpdate:
+        goto afterObjectUpdate;
+    case kObjectLod:
+        goto objectLod;
+    case kTraverseObject:
+        goto traverseObject;
+    case kAfterObject:
+        goto afterObject;
+    case kObjectLinked:
+        goto objectLinked;
+    case kAlphaList:
+        goto alphaList;
+    case kAlphaCount:
+        goto alphaCount;
+    case kAlphaEntries:
+        goto alphaEntries;
+    case kNextAlphaEntry:
+        goto nextAlphaEntry;
+    case kNextTexture:
+        goto nextTexture;
+    case kAfterOverrideTexture:
+        goto afterOverrideTexture;
+    case kObjectTexture:
+        goto objectTexture;
+    case kAfterObjectTexture:
+        goto afterObjectTexture;
+    case kTextureDone:
+        goto textureDone;
+    case kEmptyEntry:
+        goto emptyEntry;
+    case kEntryDone:
+        goto entryDone;
+    case kAttachAlpha:
+        goto attachAlpha;
+    case kFogBack:
+        goto fogBack;
+    case kAfterViewIsRearView2:
+        goto afterViewIsRearView2;
+    case kAfterFogBackRear:
+        goto afterFogBackRear;
+    case kFogBackViews:
+        goto fogBackViews;
+    case kAfterViewGetNumViews2:
+        goto afterViewGetNumViews2;
+    case kAfterFogBackViews:
+        goto afterFogBackViews;
+    case kLensFlares:
+        goto lensFlares;
+    case kAfterParticleSetLensFlareNumEntries:
+        goto afterParticleSetLensFlareNumEntries;
+    case kAfterTexmRestoreCache:
+        goto afterTexmRestoreCache;
+    default:
+        return;
+    }
+    call.open64(0x90, {{view, 0x30}, {ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}});
+    call.leave(v0, 0x4c0000);
+    call.leave(v0, call.reg(v0) + 0x4900); // cameraVehiclePos
+    call.move(view, a0);
+    call.leave(v1, call.reg(view) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0x80, f[20]);
+    call.write<uint32_t>(sym::eoCnt, 0);
+    call.write<uint32_t>(sym::gCameraVehicle, call.reg(v1));
+    call.write<uint32_t>(sym::lastGsCtx, 0);
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x2b8, 0);
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x2b4, 0);
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x6c, 0);
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x68, 0);
+    if (call.callGuest(8, kViewIsRearView, kAfterViewIsRearView1)) return;
+afterViewIsRearView1:
+    if (call.reg64(v0) == 0)
+        goto notRearView;
+    f[12] = call.read<uint32_t>(0x4fa634); // 0.4f
+    if (call.callGuest(8, kFogAdjust, kAfterFogRear)) return;
+afterFogRear:
+    goto fogReady;
+notRearView:
+    if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews1)) return;
+afterViewGetNumViews1:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
+    if (call.reg64(v0) != 0)
+        goto fogReady;
+    f[12] = call.read<uint32_t>(0x4fa638); // 0.8f
+    if (call.callGuest(8, kFogAdjust, kFogReady)) return;
+fogReady:
+    call.move(a0, view);
+    if (call.callGuest(8, kFogUpdate, kAfterFogUpdate)) return;
+afterFogUpdate:
+    call.leave(a0, sym::lensFlareListPtr);
+    call.leave(a1, sym::lensFlareListIndex);
+    call.move(a2, view);
+    if (call.callGuest(8, kParticleGetLensFlareInfo, kAfterParticleGetLensFlareInfo)) return;
+afterParticleGetLensFlareInfo:
+    if (call.callGuest(8, kPlightIsActive, kAfterPlightIsActive1)) return;
+afterPlightIsActive1:
+    call.leave(a1, 0x5f0000);
+    if (call.reg64(v0) == 0)
+        goto packets;
+    call.move(a0, view);
+    if (call.callGuest(8, kPlightClosestPts, kAfterPlightClosestPts)) return;
+afterPlightClosestPts:
+    call.leave(a1, 0x5f0000);
+packets:
+    call.leave(a0, 0x70000000);
+    call.leave(a1, call.reg(a1) - 0x3580); // hierObjPkt2
+    call.leave64(a0, call.reg64(a0) | 0x300ull);
+    call.move(a2, a1);
+    if (call.callGuest(8, kPktInitVu1Dma, kAfterOpaqueDma)) return;
+afterOpaqueDma:
+    call.leave(a1, 0x650000);
+    call.leave(a0, 0x70000000);
+    call.leave(a1, call.reg(a1) - 0x1580); // hierAlphaPkt2
+    call.leave64(a0, call.reg64(a0) | 0x290ull);
+    call.move(a2, a1);
+    if (call.callGuest(8, kPktInitVu1Dma, kAfterAlphaDma)) return;
+afterAlphaDma:
+    call.leave(a1, 0x670000);
+    call.leave(a2, 0x670000);
+    call.leave(a0, 0x70000000);
+    call.leave(a1, call.reg(a1) - 0x2b60); // hierAlphaBins2
+    call.leave(a2, call.reg(a2) - 0x2350); // lastAlpEntry2
+    call.leave64(a0, call.reg64(a0) | 0x290ull);
+    if (call.callGuest(8, kPktInitReverseAlphaOT, kAfterPktInitReverseAlphaOT)) return;
+afterPktInitReverseAlphaOT:
+    call.leave(a0, 0x70000000);
+    if (call.callGuest(8, kPktCacheForAsm, kAfterPktCacheForAsm)) return;
+afterPktCacheForAsm:
+    call.leave(a0, 0x70000000);
+    if (call.callGuest(8, kTexmCacheForAsm, kAfterTexmCacheForAsm)) return;
+afterTexmCacheForAsm:
+    call.leave(a0, 0xf0);
+    call.leave(v1, 0x4a0000);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(view), call.reg(a0)));
+    call.leave(v1, call.reg(v1) + 0x1220); // worldCtx
+    call.leave(v0, 0x70000000);
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x308));
+    call.write<uint32_t>(sym::hier2ndDmaPtr, call.reg(v0));
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    call.write<uint32_t>(sym::world, call.reg(a0));
+    if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight)) return;
+afterPlightGetParaLight:
+    call.move(s0, v0);
+    if (call.callGuest(8, kFogGetFarClipRange, kAfterFogGetFarClipRange)) return;
+afterFogGetFarClipRange:
+    f[13] = call.read<uint32_t>(sym::hierKlod);
+    call.move(a1, s0);
+    call.leave(a0, call.read<uint32_t>(sym::world));
+    f[12] = f[0];
+    if (call.callGuest(8, kHierCacheForAsm, kAfterHierCacheForAsm)) return;
+afterHierCacheForAsm:
+    if (call.callGuest(8, kCtxGetDefaultGSCtx, kAfterCtxGetDefaultGSCtx)) return;
+afterCtxGetDefaultGSCtx:
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0xe0, call.reg(v0));
+    if (call.callGuest(8, kPlightIsActive, kAfterPlightIsActive2)) return;
+afterPlightIsActive2:
+    call.leave(v1, 1);
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x9c, call.reg(v0));
+    call.write<uint32_t>(sym::firstDmaObj, call.reg(v1));
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x70, call.reg(v1));
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x38, 0);
+    /* no caches, no pipeline to drain */
+    /* no caches, no pipeline to drain */
+    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 4));
+    if (call.reg64(v1) == 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
+        goto tree2;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
+        goto tree2;
+    }
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 4));
+    if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree1Update)) return;
+afterTree1Update:
+    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.move(a1, view);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 4));
+    if (call.callGuest(8, kHierTraverseAsm, kAfterTree1)) return;
+afterTree1:
+    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
+tree2:
+    if (call.reg64(v1) == 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xc));
+        goto tree3;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xc));
+        goto tree3;
+    }
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 8));
+    if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree2Update)) return;
+afterTree2Update:
+    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.move(a1, view);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    if (call.callGuest(8, kHierTraverseAsm, kAfterTree2)) return;
+afterTree2:
+    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xc));
+tree3:
+    if (call.reg64(v1) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        goto root;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        goto root;
+    }
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0xc));
+    if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree3Update)) return;
+afterTree3Update:
+    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.move(a1, view);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    if (call.callGuest(8, kHierTraverseAsm, kAfterTree3)) return;
+afterTree3:
+    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+root:
+    if (call.reg64(v0) == 0)
+        goto csObjects;
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x38, 0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2c30))
+    {
+        ctx->pc = 0x1d2c30;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x5a8);
+    }
+    call.move(a1, view);
+    if (call.callGuest(8, kHierTraverseAsm, kCsObjects)) return;
+csObjects:
+    if (call.callGuest(8, kHierCsGetList, kAfterHierCsGetList)) return;
+afterHierCsGetList:
+    call.move(s0, v0);
+    call.leave(v0, 1);
+    if (call.reg64(s0) == 0)
+        goto alphaList;
+    call.leave(at, 0x3f800000); // 1.0f
+    f[20] = call.reg(at);
+    call.leave(v0, call.reg(v0) << (call.reg(view) & 31u));
+    call.leave64(s2, ~(0 | call.reg64(v0)));
+    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xc)));
+nextCsObject:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+        goto objectLinked;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+        goto objectLinked;
+    }
+    call.move(a0, s0);
+    if (call.callGuest(8, kHierCsUpdateAsm, kAfterObjectUpdate)) return;
+afterObjectUpdate:
+    call.leave(v0, call.reg(s0) + call.reg(view));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x9c))));
+    if (call.reg64(v1) != call.reg64(view))
+    {
+        f[0] = call.read<uint32_t>(call.reg(s0) + 0x94);
+        goto objectLod;
+    }
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x64, f[20]);
+    goto traverseObject;
+objectLod:
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x64, f[0]);
+traverseObject:
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(s0));
+    call.move(a0, s0);
+    call.move(a1, view);
+    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xe)));
+    call.leave64(v0, call.reg64(v0) & call.reg64(s2));
+    call.write<uint8_t>(call.reg(s0) + 0xe, call.reg(v0));
+    if (call.callGuest(8, kHierTraverseAsm, kAfterObject)) return;
+afterObject:
+    call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+objectLinked:
+    if (call.reg64(s0) != 0)
+    {
+        call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xc)));
+        if (call.checkpoint(32, kNextCsObject)) return;
+        goto nextCsObject;
+    }
+alphaList:
+    call.leave(v0, 0x70000000);
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x6c));
+    if (call.reg64(v0) != 0)
+        goto alphaCount;
+    call.leave(a3, 0x70000000);
+    call.leave(a3, call.read<uint32_t>(call.reg(a3) + 0x68));
+    if (call.reg64(a3) == 0)
+        goto fogBack;
+    goto alphaEntries;
+alphaCount:
+    call.leave(a3, 0x70000000);
+    call.leave(a3, call.read<uint32_t>(call.reg(a3) + 0x68));
+alphaEntries:
+    if (call.reg64(a3) == 0)
+        goto fogBack;
+    call.leave(a1, 0);
+    if (call.reg64(a3) == 0)
+        goto attachAlpha;
+    call.leave(s4, 0x4c0000); // + 0xa78: hierAlpList
+    call.move(t0, s4);
+nextAlphaEntry:
+    call.leave(a2, call.reg(a1) << 4);
+    call.leave(v0, call.reg(t0) + 0xa78);
+    call.move(s3, a2);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, call.read<uint16_t>((call.reg(v1) + 0x5a)));
+    call.leave(s0, 0);
+    if (call.reg64(a0) == 0)
+        goto emptyEntry;
+    call.leave(s2, call.reg(a1) + 1);
+    call.leave(t0, call.reg(t0) + 0xa78);
+nextTexture:
+    call.leave(a1, call.reg(s0) << 4);
+    call.leave(v0, call.reg(t0) + call.reg(a2));
+    call.leave(a3, call.reg(a2) + call.reg(t0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
+    call.leave(v1, call.reg(v1) + call.reg(a1));
+    call.write<uint32_t>(call.sp() + 8, call.reg(v1));
+    if (call.reg64(a0) == 0)
+        goto objectTexture;
+    call.leave(a1, 0x30);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
+    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
+    call.move(a2, sp);
+    call.leave(a1, call.reg(v1) + call.reg(a1));
+    if (call.callGuest(8, kTexmGetTextureAddrs, kAfterOverrideTexture)) return;
+afterOverrideTexture:
+    call.move(t0, s4);
+    goto textureDone;
+objectTexture:
+    call.leave(a1, 0x30);
+    call.leave(a3, call.read<uint32_t>(call.reg(a3)));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
+    call.leave(v0, call.reg(t0) + call.reg(a2));
+    call.leave(v1, call.reg(s0) << 1);
+    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a3, call.reg(a3) + call.reg(v1));
+    call.move(a2, sp);
+    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0x50)));
+    call.leave(a1, call.reg(t0) + call.reg(a1));
+    if (call.callGuest(8, kTexmGetTextureAddrs, kAfterObjectTexture)) return;
+afterObjectTexture:
+    call.move(t0, s4);
+textureDone:
+    call.move(a2, s3);
+    call.leave(v0, call.reg(t0) + 0xa78);
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, call.read<uint16_t>((call.reg(a0) + 0x5a)));
+    call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
+    call.leave(t0, call.reg(t0) + 0xa78);
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kNextTexture)) return;
+        goto nextTexture;
+    }
+    call.leave(a3, 0x70000000);
+    call.leave(a3, call.read<uint32_t>(call.reg(a3) + 0x68));
+    call.move(a1, s2);
+    goto entryDone;
+emptyEntry:
+    call.leave(s2, call.reg(a1) + 1);
+    call.move(a1, s2);
+entryDone:
+    call.leave(v0, call.reg64(a1) < call.reg64(a3));
+    call.move(t0, s4);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextAlphaEntry)) return;
+        goto nextAlphaEntry;
+    }
+attachAlpha:
+    call.leave(a0, 0x70000000);
+    call.leave(a1, 0x70000000);
+    call.leave64(a0, call.reg64(a0) | 0x290ull);
+    call.leave64(a1, call.reg64(a1) | 0x300ull);
+    if (call.callGuest(8, kPktAttachAlphaOT, kFogBack)) return;
+fogBack:
+    call.move(a0, view);
+    if (call.callGuest(8, kViewIsRearView, kAfterViewIsRearView2)) return;
+afterViewIsRearView2:
+    if (call.reg64(v0) == 0)
+        goto fogBackViews;
+    call.leave(at, 0x40200000); // 2.5f
+    f[12] = call.reg(at);
+    if (call.callGuest(8, kFogAdjust, kAfterFogBackRear)) return;
+afterFogBackRear:
+    call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+    goto lensFlares;
+fogBackViews:
+    if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews2)) return;
+afterViewGetNumViews2:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+        goto lensFlares;
+    }
+    call.leave(at, 0x3fa00000); // 1.25f
+    f[12] = call.reg(at);
+    if (call.callGuest(8, kFogAdjust, kAfterFogBackViews)) return;
+afterFogBackViews:
+    call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+lensFlares:
+    call.move(a1, view);
+    if (call.callGuest(8, kParticleSetLensFlareNumEntries, kAfterParticleSetLensFlareNumEntries)) return;
+afterParticleSetLensFlareNumEntries:
+    call.leave(a0, 0x70000000);
+    if (call.callGuest(8, kTexmRestoreCache, kAfterTexmRestoreCache)) return;
+afterTexmRestoreCache:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(view, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave(sp, call.sp() + 0x90);
+    return;
+}
+TMB_RESUMES(0x1d29b0, 0x1d2a18u, 0x1d2a2cu, 0x1d2a34u, 0x1d2a3cu, 0x1d2a54u, 0x1d2a5cu, 0x1d2a6cu, 0x1d2a74u, 0x1d2a84u, 0x1d2a88u, 0x1d2a9cu, 0x1d2ab4u, 0x1d2ad0u, 0x1d2ad8u, 0x1d2ae0u, 0x1d2b08u, 0x1d2b10u, 0x1d2b24u, 0x1d2b2cu, 0x1d2b3cu, 0x1d2b90u, 0x1d2ba0u, 0x1d2ba8u, 0x1d2bccu, 0x1d2bdcu, 0x1d2be4u, 0x1d2c08u, 0x1d2c18u, 0x1d2c20u, 0x1d2c3cu, 0x1d2c44u, 0x1d2c68u, 0x1d2c84u, 0x1d2ca4u, 0x1d2cacu, 0x1d2cccu, 0x1d2cd0u, 0x1d2cd8u, 0x1d2d00u, 0x1d2d08u, 0x1d2d20u, 0x1d2d48u, 0x1d2d84u, 0x1d2d8cu, 0x1d2db8u, 0x1d2dbcu, 0x1d2df0u, 0x1d2df8u, 0x1d2e04u, 0x1d2e18u, 0x1d2e20u, 0x1d2e38u, 0x1d2e40u, 0x1d2e48u, 0x1d2e64u, 0x1d2e68u, 0x1d2e70u, 0x1d2e78u);
+TMB_WAITS(0x1d29b0);

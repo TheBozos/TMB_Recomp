@@ -141,3 +141,35 @@ TMB_ROUTINE(0x2016a0, "bspInterp__FP8_fvector", leaf, none)
     bozo::vu0::madd(ctx, vf[11], ctx->vu0_acc, vf[10], bozo::vu0::broadcast(ctx->vu0_q_bits), kXYZW);
     tmb::decomp::lifted::st128(call, call.reg(out), &vf[11]);
 }
+// void bspPlaneTest2Vec(_plane *plane, _fvector *a, _fvector *b, _fvector *out): the signed distances of two points
+// from a plane (normal xyz, distance w), in VU0 macro mode: out.x = plane.xyz . a.xyz - plane.w and out.y =
+// plane.xyz . b.xyz - plane.w (out.zw are vf12's old values). vf6 = (1, 1, 1) adds the products into ACC lane by
+// lane: ACC.x for a, ACC.y for b. Leaves vf1 plane, vf2 a, vf3 b, vf6, vf10 plane * a, vf11 plane * b, vf12 out.
+TMB_ROUTINE(0x201660, "bspPlaneTest2Vec__FP6_planeP8_fvectorT1T1", leaf, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6, a3 = 7
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[1]);
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[2]);
+    tmb::decomp::lifted::ld128(call, call.reg(a2), &vf[3]);
+    bozo::vu0::add(ctx, vf[6], vf[0], bozo::vu0::bc(vf[0], 3), 14); // vf6.xyz = 1
+    bozo::vu0::mul(ctx, vf[10], vf[1], vf[2], 14);
+    bozo::vu0::mul(ctx, vf[11], vf[1], vf[3], 14);
+    // ACC.x = plane . a, ACC.y = plane . b, term by term
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[1], bozo::vu0::bc(vf[2], 0), 8);
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[1], bozo::vu0::bc(vf[3], 1), 4);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[6], bozo::vu0::bc(vf[10], 1), 8);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[6], bozo::vu0::bc(vf[11], 0), 4);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[6], bozo::vu0::bc(vf[10], 2), 8);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[6], bozo::vu0::bc(vf[11], 2), 4);
+    // minus the plane's distance
+    bozo::vu0::msub(ctx, vf[12], ctx->vu0_acc, vf[6], bozo::vu0::bc(vf[1], 3), 8);
+    bozo::vu0::msub(ctx, vf[12], ctx->vu0_acc, vf[6], bozo::vu0::bc(vf[1], 3), 4);
+    tmb::decomp::lifted::st128(call, call.reg(a3), &vf[12]);
+    return;
+}
+TMB_PORT_ORIGINAL(0x201660);

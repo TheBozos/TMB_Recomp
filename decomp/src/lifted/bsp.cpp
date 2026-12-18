@@ -195,26 +195,4 @@ L_2015ac:;
 TMB_RESUMES(0x201318, 0x20134cu, 0x201380u, 0x201384u, 0x2013b0u, 0x2013d4u, 0x2013d8u, 0x201410u, 0x201418u, 0x201420u, 0x201484u, 0x201490u, 0x2014c4u, 0x2014c8u, 0x2014e4u, 0x2014f0u, 0x201518u, 0x201520u, 0x201570u, 0x201578u, 0x201580u, 0x2015a8u, 0x2015acu);
 
 TMB_WAITS(0x201318);
-// bspPlaneTest2Vec__FP6_planeP8_fvectorT1T1
-TMB_ROUTINE(0x201660, "bspPlaneTest2Vec__FP6_planeP8_fvectorT1T1", leaf, none)
-{
-    TMB_LIFTED;
-    ld128(call, BZ_W(4), &BZ_VF(1));
-    ld128(call, BZ_W(5), &BZ_VF(2));
-    ld128(call, BZ_W(6), &BZ_VF(3));
-    bozo::vu0::add(ctx, BZ_VF(6), BZ_VF(0), bozo::vu0::bc(BZ_VF(0), 3), 14);
-    bozo::vu0::mul(ctx, BZ_VF(10), BZ_VF(1), BZ_VF(2), 14);
-    bozo::vu0::mul(ctx, BZ_VF(11), BZ_VF(1), BZ_VF(3), 14);
-    bozo::vu0::mul(ctx, ctx->vu0_acc, BZ_VF(1), bozo::vu0::bc(BZ_VF(2), 0), 8);
-    bozo::vu0::mul(ctx, ctx->vu0_acc, BZ_VF(1), bozo::vu0::bc(BZ_VF(3), 1), 4);
-    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(10), 1), 8);
-    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(11), 0), 4);
-    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(10), 2), 8);
-    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(11), 2), 4);
-    bozo::vu0::msub(ctx, BZ_VF(12), ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(1), 3), 8);
-    bozo::vu0::msub(ctx, BZ_VF(12), ctx->vu0_acc, BZ_VF(6), bozo::vu0::bc(BZ_VF(1), 3), 4);
-    { st128(call, BZ_W(7), &BZ_VF(12)); return; }
-}
-
-TMB_PORT_ORIGINAL(0x201660);
 }

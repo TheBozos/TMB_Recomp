@@ -2,6 +2,7 @@
 // lifted routines; the traversal (hdHatTraverse) stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
@@ -2211,3 +2212,48 @@ done:
     return finish();
 }
 TMB_RESUMES(0x1cfe38, 0x1cfe84u, 0x1cffc4u, 0x1cfff4u, 0x1d0004u, 0x1d001cu, 0x1d0028u, 0x1d0048u, 0x1d0058u, 0x1d006cu, 0x1d008cu, 0x1d009cu, 0x1d00a8u, 0x1d00b8u, 0x1d00c8u, 0x1d00d4u, 0x1d00e4u, 0x1d011cu, 0x1d0160u);
+// int hdHatSphereTestAsm(_fvector *a, float r, _fvector *b, _fvector *c): a sphere test run by the VU0
+// microprogram at 0xab0. When 250000.0 < r (f12) the answer is 1 without a test; else vf12 = *a, vf11 = *b,
+// vf13 = *c, vcallms 0xab0 (a native-instruction hook at 0x1cf7e0 first) and the answer is vi3.
+TMB_ROUTINE(0x1cf7c0, "hdHatSphereTestAsm__FP8_fvectorfT0T0", leaf, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6
+    };
+    enum : uint32_t
+    {
+        kDone = 0x1cf7ec, kSphereTestProgram = 0xab0, kLimit = 0x4fa61c, kCallmsPc = 0x1cf7e0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    f[0] = call.read<uint32_t>(kLimit); // 250000.0f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    call.leave(v0, 1);
+    if (bozo::fcond(ctx))
+        goto done;
+    tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[12]);
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[11]);
+    tmb::decomp::lifted::ld128(call, call.reg(a2), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, kCallmsPc))
+    {
+        ctx->pc = kCallmsPc;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, kSphereTestProgram);
+    }
+    /* vnop */
+    call.leave64(v0, ctx->vi[3] & 0xFFFFu);
+done:
+    return;
+}
+TMB_RESUMES(0x1cf7c0, 0x1cf7ecu);
+TMB_PORT_ORIGINAL(0x1cf7c0);

@@ -3978,3 +3978,123 @@ TMB_ROUTINE(0x1da2e8, "mathfMulTransVec4x4__FPA3_fP8_fvectorT1", leaf, none)
     bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[14], bc(vf[0], 3), kXYZW); // + m[3] * 1.0
     tmb::decomp::lifted::st128(call, call.reg(out), &vf[16]);
 }
+// void mathfMulVec(float m[][4], _fvector *v, _fvector *out): out.xyz = m * v (each row of the 3x3 dotted with v),
+// in VU0 macro mode: the rows (vf11..13) are transposed into columns, then out = col0 * v.x + col1 * v.y + col2 *
+// v.z through ACC; out.w is row 0's w. Leaves vf11..13 the columns, vf15 v, vf16 out, vf17 row 1, ACC.
+TMB_ROUTINE(0x1da1e8, "mathfMulVec__FPA3_fP8_fvectorT1", leaf, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[11]);
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[15]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x20), &vf[13]);
+    // transpose: vf16/vf17 keep rows 0 and 1, the off-diagonal elements swap
+    bozo::vu0::move(vf[16], vf[11], 15);
+    bozo::vu0::add(ctx, vf[11], vf[0], bozo::vu0::bc(vf[13], 0), 2);
+    bozo::vu0::move(vf[17], vf[12], 15);
+    bozo::vu0::add(ctx, vf[12], vf[0], bozo::vu0::bc(vf[13], 1), 2);
+    bozo::vu0::add(ctx, vf[13], vf[0], bozo::vu0::bc(vf[16], 2), 8);
+    /* vnop */
+    bozo::vu0::add(ctx, vf[11], vf[0], bozo::vu0::bc(vf[17], 0), 4);
+    bozo::vu0::add(ctx, vf[12], vf[0], bozo::vu0::bc(vf[16], 1), 8);
+    bozo::vu0::add(ctx, vf[13], vf[0], bozo::vu0::bc(vf[17], 2), 4);
+    /* vnop */
+    // out = col0 * v.x + col1 * v.y + col2 * v.z
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    tmb::decomp::lifted::st128(call, call.reg(a2), &vf[16]);
+    return;
+}
+TMB_PORT_ORIGINAL(0x1da1e8);
+
+// void mathfMulVec4x4(float m[][4], _fvector *v, _fvector *out): out = m * (v.xyz, 1) with four rows of four
+// (vf11..14): each row's xyz is multiplied by v, then each row's four terms (xyz products and w) are summed into
+// one lane of out (vf16: x row 0, y row 1, z row 2, w row 3). Leaves vf11..14 the partial sums, vf15 v.
+TMB_ROUTINE(0x1da238, "mathfMulVec4x4__FPA3_fP8_fvectorT1", leaf, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[11]);
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[15]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x20), &vf[13]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x30), &vf[14]);
+    // row.xyz *= v.xyz
+    bozo::vu0::mul(ctx, vf[11], vf[11], vf[15], 14);
+    bozo::vu0::mul(ctx, vf[12], vf[12], vf[15], 14);
+    bozo::vu0::mul(ctx, vf[13], vf[13], vf[15], 14);
+    bozo::vu0::mul(ctx, vf[14], vf[14], vf[15], 14);
+    // per row, fold the four terms into two lanes, then sum them into out's lane
+    bozo::vu0::add(ctx, vf[11], vf[11], bozo::vu0::bc(vf[11], 3), 2);
+    bozo::vu0::add(ctx, vf[12], vf[12], bozo::vu0::bc(vf[12], 0), 1);
+    bozo::vu0::add(ctx, vf[13], vf[13], bozo::vu0::bc(vf[13], 1), 8);
+    bozo::vu0::add(ctx, vf[14], vf[14], bozo::vu0::bc(vf[14], 2), 4);
+    bozo::vu0::add(ctx, vf[11], vf[11], bozo::vu0::bc(vf[11], 2), 4);
+    bozo::vu0::add(ctx, vf[12], vf[12], bozo::vu0::bc(vf[12], 3), 2);
+    bozo::vu0::add(ctx, vf[13], vf[13], bozo::vu0::bc(vf[13], 0), 1);
+    bozo::vu0::add(ctx, vf[14], vf[14], bozo::vu0::bc(vf[14], 1), 8);
+    bozo::vu0::add(ctx, vf[16], vf[11], bozo::vu0::bc(vf[11], 1), 8);
+    bozo::vu0::add(ctx, vf[16], vf[12], bozo::vu0::bc(vf[12], 2), 4);
+    bozo::vu0::add(ctx, vf[16], vf[13], bozo::vu0::bc(vf[13], 3), 2);
+    bozo::vu0::add(ctx, vf[16], vf[14], bozo::vu0::bc(vf[14], 0), 1);
+    tmb::decomp::lifted::st128(call, call.reg(a2), &vf[16]);
+    return;
+}
+TMB_PORT_ORIGINAL(0x1da238);
+
+// void mathfMulTransVec(float (*m)[3][3], _fvector *v, _fvector *out): out.xyz = transpose(m) * v = row0 * v.x +
+// row1 * v.y + row2 * v.z (rows vf11..13, through ACC); out.w is whatever vf16.w held. Leaves vf11..13, vf15, vf16.
+TMB_ROUTINE(0x1da298, "mathfMulTransVec__FPA3_A3_fP8_fvectorT1", leaf, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[11]);
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[15]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x10), &vf[12]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x20), &vf[13]);
+    bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    tmb::decomp::lifted::st128(call, call.reg(a2), &vf[16]);
+    return;
+}
+TMB_PORT_ORIGINAL(0x1da298);
+
+// void mathfUnitMatrixAsm(float m[][4]): writes the 4x4 identity: vf0 (0,0,0,1) is row 3, rotated (mr32) it is
+// row 2 (0,0,1,0) in vf11 and v1, and two prot3w rotations of it give row 1 (0,1,0,0, a0) and row 0 (1,0,0,0, a1).
+// a3 the matrix; v0, v1, a0, a1 are left holding the rows (128 bits).
+TMB_ROUTINE(0x1db0f0, "mathfUnitMatrixAsm__FPA3_f", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a3 = 7
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    call.move(a3, a0);
+    call.leaveQuad(v0, &vf[0]);
+    bozo::vu0::mr32(vf[11], vf[0], 15);
+    call.leaveQuad(v1, &vf[11]);
+    call.ctx->r[a0] = bozo::mmi::prot3w(call.ctx->r[v1]);
+    call.ctx->r[a1] = bozo::mmi::prot3w(call.ctx->r[a0]);
+    tmb::decomp::lifted::st128(call, (call.reg(a3) + 0x30), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(a3) + 0x20), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, (call.reg(a3) + 0x10), &call.ctx->r[a0]);
+    tmb::decomp::lifted::st128(call, call.reg(a3), &call.ctx->r[a1]);
+    return;
+}
+TMB_PORT_ORIGINAL(0x1db0f0);

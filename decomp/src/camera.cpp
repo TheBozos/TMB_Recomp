@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -1566,3 +1567,1867 @@ done:
 }
 TMB_RESUMES(0x114de0, 0x114e98u, 0x114eb8u, 0x114ec8u, 0x114ed4u, 0x114f40u, 0x114f6cu, 0x114f78u, 0x114fa4u, 0x114fb4u);
 TMB_WAITS(0x114de0);
+// void Camera::Update(void): updates the camera of each view i < this +0x43e0. Per view: its collision space cs =
+// this +0x42a0[i] (position +0x10, matrix +0x20, angles +0x60), an enable word +0x42b0[i], the vehicle v =
+// this +0x42c0[i] (position +0x1d0, height +0x39c, cs +0x2018) and the mode this +4i; views lacking any of the three
+// are skipped. Per-view vectors are 16 bytes apart (this +0x4160 + 16i the camera point, +0x41a0 + 16i the look
+// point, +0x4220 + 16i the vehicle's last position), floats 4 bytes apart (+0x42d0 / +0x4300 the wanted height /
+// distance, +0x43c0 / +0x43d0 their current values, +0x42e0 / +0x42f0 / +0x4310 / +0x4320 / +0x4330 / +0x4340 /
+// +0x4380 / +0x43b0 zoom and pitch state, flags +0x4404 reset, +0x4444 line of sight clear, +0x4454 pitch follow,
+// +0x43e4 LOS tests on, +0x43f4 / +0x4464 / +0x4474 ground handling); the LOS result buffer this +0xe60 + 0xc80i.
+// First cameraCheckForcePOV(this, i), updateMotionBlur(this, i), updateDeathPullBack(this, i).
+// - Modes 5 and 6 (orbiting the vehicle): the cs turns toward v's position raised by its height
+//   (mathfRotationFromPointToPoint; angles eased with smoothEasyInAngle: mode 5 x 0.03 and z 0.05, mode 6 x 0.1; y 0)
+//   and its matrix is rebuilt (mathfRotMatrixRPH). With the reset flag (and game mode 0) the cs is put at v + M *
+//   (0, -25, 7); the flag cleared. The cs is kept 7 over the ground (hdHatTest). Mode 6 eases the cs's x / y toward
+//   v's (0.1, 0.01) and raises z by 0.15. Mode 5, unless v's byte +0x480: hdLosTest(v, cs, the LOS buffer, 1);
+//   +0x4444[i] = no hit; with a valid hit (cameraIsValidLOSResult) the cs goes to the hit point pushed 25 along its
+//   normal.
+// - Mode 0 (hood): cs matrix = hoodCamMat * v's matrix (+0x50); cs position = v's cs position + M * (the offset at
+//   0x4e4ca0 with y = v +0x1f3c); a vehicle cs +0x48 under 0.8 switches the mode to 5.
+// - Other modes with the reset flag: the chase camera placed straight behind (angles (0, 0, v cs +0x68), offset
+//   (0, +0x42d0, +0x4300) raised by v's height), its points and current values reset.
+// - Other modes with v +0x3e0 zero: the camera follows v's moves, turns toward v + M_v * (0, 20, 0) (eased 0.09 /
+//   0.12) and eases its position toward v + M * (0, +0x42d0, height + 5) (0.15 with 0.02 / 0.01).
+// - Otherwise the chase camera: the pitch follows the slope (+0x4330, within 5 degrees, unless mode 4), height and
+//   distance eased toward their wanted values (sqrt of squares when they change), the camera point = v + M *
+//   offset; the look point eased; with +0x43e4 three hdLosTest probes (centre and +-0.5 sideways) shorten the
+//   distance to the nearest valid hit (mathfDist3); the camera point pulled along the look direction (mathfNormalize
+//   / mathfScaleVector), lifted with v's speed (character 0x60 with weapon 1 adds 3.3); kept 7 over drivable ground
+//   (hdHatTest, tireIsDrivableSlope); the zoom eased (0.5, 1.5 over 20 degrees of pitch); the cs angles from the look
+//   vector (mathfRotationFromVector) and its matrix rebuilt.
+// Then the view matrix is copied to this +0x4060 + 64i (mathfCopyMatrix), viewSetRearViewPos(v's cs, i) and
+// viewSetSkyTrans(cs position, i).
+// Frame 0x1e0: sp +0x40..+0xc0 scratch vectors, +0xd0 i, +0xd4 v, +0xd8.. +0x11c addresses kept across calls;
+// f20..f23 saved at +0x1c0..+0x1d8.
+// Registers: self (self) = this; fp = 4i (and s5); s7 the cs; s4 &mode (later 16i); others per section.
+TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, self = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCameraCheckForcePOV = 0x114d38, kUpdateMotionBlur = 0x114de0, kUpdateDeathPullBack = 0x115078, kCameraIsValidLOSResult = 0x1150d0, kTireIsDrivableSlope = 0x18b6b8, kHdHatTest = 0x1cec90, kHdLosTest = 0x1d02b8, kMathfMulTransVec = 0x1da298, kMathfMulMatrix = 0x1da318, kMathfNormalize = 0x1da778, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixRPH = 0x1db230, kMathfDist3 = 0x1dba40, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfRotationFromVector = 0x1dbd98, kMathfSetFVector = 0x1dc008, kSmoothEasyIn = 0x1ee1c8, kSmoothEasyInAngle = 0x1ee258, kViewSetSkyTrans = 0x1fd428, kViewSetRearViewPos = 0x1fdc90, kSqrtf = 0x2142d0, kAfterCameraCheckForcePOV = 0x113690, kAfterUpdateMotionBlur = 0x11369c, kAfterUpdateDeathPullBack = 0x1136a8, kAfterMathfCopyVector1 = 0x1136d4, kAfterMathfRotationFromPointToPoint1 = 0x113708, kAfterSmoothEasyInAngle1 = 0x11372c, kAfterSmoothEasyInAngle2 = 0x113744, kAfterSmoothEasyInAngle3 = 0x11375c, kAfterMathfRotMatrixRPH1 = 0x113774, kAfterF1da2981 = 0x1137cc, kAfterMathfAddVector1 = 0x1137dc, kAfterHdHatTest1 = 0x1137f0, kAfterSmoothEasyIn1 = 0x11384c, kAfterSmoothEasyIn2 = 0x113868, kAfterHdLosTest1 = 0x1138b4, kAfterCameraIsValidLOSResult1 = 0x1138d4, kAfterMathfCopyVector2 = 0x1138e4, kAfterMathfMulMatrix = 0x113978, kAfterF1da2982 = 0x11398c, kAfterMathfSetFVector1 = 0x113a0c, kAfterMathfRotMatrixRPH2 = 0x113a20, kAfterMathfSetFVector2 = 0x113a50, kAfterF1da2983 = 0x113a78, kAfterMathfAddVector2 = 0x113a90, kAfterMathfCopyVector3 = 0x113aa0, kAfterMathfCopyVector4 = 0x113ab0, kAfterF1da2984 = 0x113b28, kAfterMathfAddVector3 = 0x113b50, kAfterMathfRotationFromPointToPoint2 = 0x113b6c, kAfterSmoothEasyInAngle4 = 0x113b88, kAfterSmoothEasyInAngle5 = 0x113ba0, kAfterMathfRotMatrixRPH3 = 0x113bb0, kAfterMathfSubVector1 = 0x113bc8, kAfterMathfAddVector4 = 0x113bd8, kAfterMathfCopyVector5 = 0x113be4, kAfterMathfSubVector2 = 0x113bf4, kAfterMathfSetFVector3 = 0x113c1c, kAfterF1da2985 = 0x113c2c, kAfterMathfAddVector5 = 0x113c3c, kAfterSmoothEasyIn3 = 0x113c50, kAfterSmoothEasyIn4 = 0x113c68, kAfterSmoothEasyIn5 = 0x113c80, kAfterMathfCopyVector6 = 0x113c98, kAfterMathfCopyVector7 = 0x113ca8, kAfterMathfSetFVector4 = 0x113cdc, kAfterSmoothEasyIn6 = 0x113d98, kAfterMathfRotMatrixRPH4 = 0x113db0, kAfterSmoothEasyIn7 = 0x113df0, kAfterSqrtf1 = 0x113e2c, kAfterSmoothEasyIn8 = 0x113e7c, kAfterSqrtf2 = 0x113eb0, kAfterF1da2986 = 0x113f28, kAfterMathfAddVector6 = 0x113f38, kAfterMathfSubVector3 = 0x113f84, kAfterMathfAddVector7 = 0x113f9c, kAfterMathfCopyVector8 = 0x113fa8, kAfterSmoothEasyIn9 = 0x114068, kAfterSmoothEasyIn10 = 0x114080, kAfterSmoothEasyIn11 = 0x114098, kAfterSmoothEasyIn12 = 0x114130, kAfterMathfCopyVector9 = 0x11415c, kAfterHdLosTest2 = 0x1141a0, kAfterCameraIsValidLOSResult2 = 0x1141b8, kAfterMathfDist31 = 0x1141d8, kAfterHdLosTest3 = 0x114258, kAfterCameraIsValidLOSResult3 = 0x114270, kAfterMathfDist32 = 0x114280, kAfterMathfSetFVector5 = 0x1142c4, kAfterF1da2987 = 0x1142d8, kAfterMathfAddVector8 = 0x1142e8, kAfterHdLosTest4 = 0x114304, kAfterCameraIsValidLOSResult4 = 0x11431c, kAfterMathfDist33 = 0x11432c, kAfterMathfDist34 = 0x114344, kAfterMathfSetFVector6 = 0x114380, kAfterF1da2988 = 0x114394, kAfterMathfAddVector9 = 0x1143a4, kAfterHdLosTest5 = 0x1143c0, kAfterCameraIsValidLOSResult5 = 0x1143d8, kAfterMathfDist35 = 0x1143e8, kAfterMathfDist36 = 0x114400, kAfterSmoothEasyIn13 = 0x1144a4, kAfterMathfCopyVector10 = 0x1144e8, kAfterMathfSubVector4 = 0x114508, kAfterMathfNormalize = 0x11451c, kAfterMathfScaleVector = 0x11452c, kAfterMathfAddVector10 = 0x11453c, kAfterMathfCopyVector11 = 0x1145c8, kAfterHdHatTest2 = 0x11461c, kAfterTireIsDrivableSlope = 0x114640, kAfterSmoothEasyIn14 = 0x1146e0, kAfterMathfSubVector5 = 0x11474c, kAfterSmoothEasyIn15 = 0x1147ac, kAfterSmoothEasyIn16 = 0x114824, kAfterMathfRotationFromVector = 0x114890, kCopyViewMatrix = 0x1148ac, kViewDone = 0x1148c4, kAfterViewSetRearViewPos = 0x1148d8, kAfterViewSetSkyTrans = 0x1148e4, kNextView = 0x113638, kMode6Angles = 0x11374c, kOrbitMatrix = 0x113760, kOrbitGround = 0x1137e0, kOrbitMode = 0x11381c, kOrbitLos = 0x113880, kNotOrbit = 0x11392c, kChaseModes = 0x1139cc, kNoReset = 0x113ae0, kChase = 0x113cbc, kPitchTarget = 0x113d10, kPitchUp = 0x113d34, kPitchClamp = 0x113d44, kPitchEase = 0x113d4c, kPitchSlow = 0x113d7c, kPitchStore = 0x113d8c, kChaseMatrix = 0x113da0, kHeightSteady = 0x113e34, kDistance = 0x113e40, kDistanceStored = 0x113eb4, kCameraPoint = 0x113eb8, kLookSpeedFromPoints = 0x113fd8, kLookSpeedLimit = 0x11400c, kLookSpeedFull = 0x11403c, kEaseLook = 0x114044, kZoomRate = 0x114110, kZoomRateClamped = 0x114114, kZoomEase = 0x114118, kCentreProbeDone = 0x114214, kCentreBlocked = 0x11421c, kCentreHit = 0x114230, kSideProbes = 0x114238, kLeftProbeDone = 0x114294, kRightProbe = 0x114298, kRightProbeDone = 0x114358, kThirdProbe = 0x11435c, kThirdProbeDone = 0x114414, kProbesDone = 0x114418, kShorten = 0x114430, kLengthen = 0x114454, kNoProbeHit = 0x114470, kEaseDistance = 0x114498, kPullCamera = 0x1144ac, kPullAlongLook = 0x1144f0, kLiftBySpeed = 0x11457c, kLift = 0x114580, kNoLosTests = 0x1145b0, kGround = 0x1145d0, kGroundFlags = 0x1145d4, kGroundTest = 0x114608, kGroundHat = 0x114610, kAboveGround = 0x114690, kNoGroundTest = 0x1146a0, kGroundEase = 0x1146ac, kGroundEaseStore = 0x1146d8, kNotDrivable = 0x1146e8, kGroundBump = 0x1146ec, kBumpUp = 0x1146fc, kLookVector = 0x11471c, kZoomByPitch = 0x1147d8, kZoomScaled = 0x1147fc, kZoomEase2 = 0x114810, kZoomDefault = 0x11482c, kAngles = 0x114838, kRearView = 0x1148c8, kSkipView = 0x1148e8, kNextIndex = 0x1148ec, kLoopTest = 0x1148f0, kRestore = 0x1148fc
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextView:
+        goto nextView;
+    case kAfterCameraCheckForcePOV:
+        goto afterCameraCheckForcePOV;
+    case kAfterUpdateMotionBlur:
+        goto afterUpdateMotionBlur;
+    case kAfterUpdateDeathPullBack:
+        goto afterUpdateDeathPullBack;
+    case kAfterMathfCopyVector1:
+        goto afterMathfCopyVector1;
+    case kAfterMathfRotationFromPointToPoint1:
+        goto afterMathfRotationFromPointToPoint1;
+    case kAfterSmoothEasyInAngle1:
+        goto afterSmoothEasyInAngle1;
+    case kAfterSmoothEasyInAngle2:
+        goto afterSmoothEasyInAngle2;
+    case kMode6Angles:
+        goto mode6Angles;
+    case kAfterSmoothEasyInAngle3:
+        goto afterSmoothEasyInAngle3;
+    case kOrbitMatrix:
+        goto orbitMatrix;
+    case kAfterMathfRotMatrixRPH1:
+        goto afterMathfRotMatrixRPH1;
+    case kAfterF1da2981:
+        goto afterF1da2981;
+    case kAfterMathfAddVector1:
+        goto afterMathfAddVector1;
+    case kOrbitGround:
+        goto orbitGround;
+    case kAfterHdHatTest1:
+        goto afterHdHatTest1;
+    case kOrbitMode:
+        goto orbitMode;
+    case kAfterSmoothEasyIn1:
+        goto afterSmoothEasyIn1;
+    case kAfterSmoothEasyIn2:
+        goto afterSmoothEasyIn2;
+    case kOrbitLos:
+        goto orbitLos;
+    case kAfterHdLosTest1:
+        goto afterHdLosTest1;
+    case kAfterCameraIsValidLOSResult1:
+        goto afterCameraIsValidLOSResult1;
+    case kAfterMathfCopyVector2:
+        goto afterMathfCopyVector2;
+    case kNotOrbit:
+        goto notOrbit;
+    case kAfterMathfMulMatrix:
+        goto afterMathfMulMatrix;
+    case kAfterF1da2982:
+        goto afterF1da2982;
+    case kChaseModes:
+        goto chaseModes;
+    case kAfterMathfSetFVector1:
+        goto afterMathfSetFVector1;
+    case kAfterMathfRotMatrixRPH2:
+        goto afterMathfRotMatrixRPH2;
+    case kAfterMathfSetFVector2:
+        goto afterMathfSetFVector2;
+    case kAfterF1da2983:
+        goto afterF1da2983;
+    case kAfterMathfAddVector2:
+        goto afterMathfAddVector2;
+    case kAfterMathfCopyVector3:
+        goto afterMathfCopyVector3;
+    case kAfterMathfCopyVector4:
+        goto afterMathfCopyVector4;
+    case kNoReset:
+        goto noReset;
+    case kAfterF1da2984:
+        goto afterF1da2984;
+    case kAfterMathfAddVector3:
+        goto afterMathfAddVector3;
+    case kAfterMathfRotationFromPointToPoint2:
+        goto afterMathfRotationFromPointToPoint2;
+    case kAfterSmoothEasyInAngle4:
+        goto afterSmoothEasyInAngle4;
+    case kAfterSmoothEasyInAngle5:
+        goto afterSmoothEasyInAngle5;
+    case kAfterMathfRotMatrixRPH3:
+        goto afterMathfRotMatrixRPH3;
+    case kAfterMathfSubVector1:
+        goto afterMathfSubVector1;
+    case kAfterMathfAddVector4:
+        goto afterMathfAddVector4;
+    case kAfterMathfCopyVector5:
+        goto afterMathfCopyVector5;
+    case kAfterMathfSubVector2:
+        goto afterMathfSubVector2;
+    case kAfterMathfSetFVector3:
+        goto afterMathfSetFVector3;
+    case kAfterF1da2985:
+        goto afterF1da2985;
+    case kAfterMathfAddVector5:
+        goto afterMathfAddVector5;
+    case kAfterSmoothEasyIn3:
+        goto afterSmoothEasyIn3;
+    case kAfterSmoothEasyIn4:
+        goto afterSmoothEasyIn4;
+    case kAfterSmoothEasyIn5:
+        goto afterSmoothEasyIn5;
+    case kAfterMathfCopyVector6:
+        goto afterMathfCopyVector6;
+    case kAfterMathfCopyVector7:
+        goto afterMathfCopyVector7;
+    case kChase:
+        goto chase;
+    case kAfterMathfSetFVector4:
+        goto afterMathfSetFVector4;
+    case kPitchTarget:
+        goto pitchTarget;
+    case kPitchUp:
+        goto pitchUp;
+    case kPitchClamp:
+        goto pitchClamp;
+    case kPitchEase:
+        goto pitchEase;
+    case kPitchSlow:
+        goto pitchSlow;
+    case kPitchStore:
+        goto pitchStore;
+    case kAfterSmoothEasyIn6:
+        goto afterSmoothEasyIn6;
+    case kChaseMatrix:
+        goto chaseMatrix;
+    case kAfterMathfRotMatrixRPH4:
+        goto afterMathfRotMatrixRPH4;
+    case kAfterSmoothEasyIn7:
+        goto afterSmoothEasyIn7;
+    case kAfterSqrtf1:
+        goto afterSqrtf1;
+    case kHeightSteady:
+        goto heightSteady;
+    case kDistance:
+        goto distance;
+    case kAfterSmoothEasyIn8:
+        goto afterSmoothEasyIn8;
+    case kAfterSqrtf2:
+        goto afterSqrtf2;
+    case kDistanceStored:
+        goto distanceStored;
+    case kCameraPoint:
+        goto cameraPoint;
+    case kAfterF1da2986:
+        goto afterF1da2986;
+    case kAfterMathfAddVector6:
+        goto afterMathfAddVector6;
+    case kAfterMathfSubVector3:
+        goto afterMathfSubVector3;
+    case kAfterMathfAddVector7:
+        goto afterMathfAddVector7;
+    case kAfterMathfCopyVector8:
+        goto afterMathfCopyVector8;
+    case kLookSpeedFromPoints:
+        goto lookSpeedFromPoints;
+    case kLookSpeedLimit:
+        goto lookSpeedLimit;
+    case kLookSpeedFull:
+        goto lookSpeedFull;
+    case kEaseLook:
+        goto easeLook;
+    case kAfterSmoothEasyIn9:
+        goto afterSmoothEasyIn9;
+    case kAfterSmoothEasyIn10:
+        goto afterSmoothEasyIn10;
+    case kAfterSmoothEasyIn11:
+        goto afterSmoothEasyIn11;
+    case kZoomRate:
+        goto zoomRate;
+    case kZoomRateClamped:
+        goto zoomRateClamped;
+    case kZoomEase:
+        goto zoomEase;
+    case kAfterSmoothEasyIn12:
+        goto afterSmoothEasyIn12;
+    case kAfterMathfCopyVector9:
+        goto afterMathfCopyVector9;
+    case kAfterHdLosTest2:
+        goto afterHdLosTest2;
+    case kAfterCameraIsValidLOSResult2:
+        goto afterCameraIsValidLOSResult2;
+    case kAfterMathfDist31:
+        goto afterMathfDist31;
+    case kCentreProbeDone:
+        goto centreProbeDone;
+    case kCentreBlocked:
+        goto centreBlocked;
+    case kCentreHit:
+        goto centreHit;
+    case kSideProbes:
+        goto sideProbes;
+    case kAfterHdLosTest3:
+        goto afterHdLosTest3;
+    case kAfterCameraIsValidLOSResult3:
+        goto afterCameraIsValidLOSResult3;
+    case kAfterMathfDist32:
+        goto afterMathfDist32;
+    case kLeftProbeDone:
+        goto leftProbeDone;
+    case kRightProbe:
+        goto rightProbe;
+    case kAfterMathfSetFVector5:
+        goto afterMathfSetFVector5;
+    case kAfterF1da2987:
+        goto afterF1da2987;
+    case kAfterMathfAddVector8:
+        goto afterMathfAddVector8;
+    case kAfterHdLosTest4:
+        goto afterHdLosTest4;
+    case kAfterCameraIsValidLOSResult4:
+        goto afterCameraIsValidLOSResult4;
+    case kAfterMathfDist33:
+        goto afterMathfDist33;
+    case kAfterMathfDist34:
+        goto afterMathfDist34;
+    case kRightProbeDone:
+        goto rightProbeDone;
+    case kThirdProbe:
+        goto thirdProbe;
+    case kAfterMathfSetFVector6:
+        goto afterMathfSetFVector6;
+    case kAfterF1da2988:
+        goto afterF1da2988;
+    case kAfterMathfAddVector9:
+        goto afterMathfAddVector9;
+    case kAfterHdLosTest5:
+        goto afterHdLosTest5;
+    case kAfterCameraIsValidLOSResult5:
+        goto afterCameraIsValidLOSResult5;
+    case kAfterMathfDist35:
+        goto afterMathfDist35;
+    case kAfterMathfDist36:
+        goto afterMathfDist36;
+    case kThirdProbeDone:
+        goto thirdProbeDone;
+    case kProbesDone:
+        goto probesDone;
+    case kShorten:
+        goto shorten;
+    case kLengthen:
+        goto lengthen;
+    case kNoProbeHit:
+        goto noProbeHit;
+    case kEaseDistance:
+        goto easeDistance;
+    case kAfterSmoothEasyIn13:
+        goto afterSmoothEasyIn13;
+    case kPullCamera:
+        goto pullCamera;
+    case kAfterMathfCopyVector10:
+        goto afterMathfCopyVector10;
+    case kPullAlongLook:
+        goto pullAlongLook;
+    case kAfterMathfSubVector4:
+        goto afterMathfSubVector4;
+    case kAfterMathfNormalize:
+        goto afterMathfNormalize;
+    case kAfterMathfScaleVector:
+        goto afterMathfScaleVector;
+    case kAfterMathfAddVector10:
+        goto afterMathfAddVector10;
+    case kLiftBySpeed:
+        goto liftBySpeed;
+    case kLift:
+        goto lift;
+    case kNoLosTests:
+        goto noLosTests;
+    case kAfterMathfCopyVector11:
+        goto afterMathfCopyVector11;
+    case kGround:
+        goto ground;
+    case kGroundFlags:
+        goto groundFlags;
+    case kGroundTest:
+        goto groundTest;
+    case kGroundHat:
+        goto groundHat;
+    case kAfterHdHatTest2:
+        goto afterHdHatTest2;
+    case kAfterTireIsDrivableSlope:
+        goto afterTireIsDrivableSlope;
+    case kAboveGround:
+        goto aboveGround;
+    case kNoGroundTest:
+        goto noGroundTest;
+    case kGroundEase:
+        goto groundEase;
+    case kGroundEaseStore:
+        goto groundEaseStore;
+    case kAfterSmoothEasyIn14:
+        goto afterSmoothEasyIn14;
+    case kNotDrivable:
+        goto notDrivable;
+    case kGroundBump:
+        goto groundBump;
+    case kBumpUp:
+        goto bumpUp;
+    case kLookVector:
+        goto lookVector;
+    case kAfterMathfSubVector5:
+        goto afterMathfSubVector5;
+    case kAfterSmoothEasyIn15:
+        goto afterSmoothEasyIn15;
+    case kZoomByPitch:
+        goto zoomByPitch;
+    case kZoomScaled:
+        goto zoomScaled;
+    case kZoomEase2:
+        goto zoomEase2;
+    case kAfterSmoothEasyIn16:
+        goto afterSmoothEasyIn16;
+    case kZoomDefault:
+        goto zoomDefault;
+    case kAngles:
+        goto angles;
+    case kAfterMathfRotationFromVector:
+        goto afterMathfRotationFromVector;
+    case kCopyViewMatrix:
+        goto copyViewMatrix;
+    case kViewDone:
+        goto viewDone;
+    case kRearView:
+        goto rearView;
+    case kAfterViewSetRearViewPos:
+        goto afterViewSetRearViewPos;
+    case kAfterViewSetSkyTrans:
+        goto afterViewSetSkyTrans;
+    case kSkipView:
+        goto skipView;
+    case kNextIndex:
+        goto nextIndex;
+    case kLoopTest:
+        goto loopTest;
+    case kRestore:
+        goto restore;
+    default:
+        return;
+    }
+    call.open64(0x1e0, {{self, 0x180}, {ra, 0x1b0}, {fp, 0x1a0}, {s7, 0x190}, {s5, 0x170}, {s4, 0x160}, {s3, 0x150}, {s2, 0x140}, {s1, 0x130}, {s0, 0x120}});
+    call.move(self, a0);
+    call.write<uint32_t>(call.sp() + 0x1d8, f[23]);
+    call.write<uint32_t>(call.sp() + 0x1d0, f[22]);
+    call.write<uint32_t>(call.sp() + 0x1c8, f[21]);
+    call.write<uint32_t>(call.sp() + 0x1c0, f[20]);
+    call.write<uint32_t>(call.sp() + 0xd0, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x43e0));
+    call.leave(v0, call.reg(self) + 0x42a0);
+    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+        goto restore;
+    call.leave(v1, call.reg(self) + 0x42b0);
+    call.leave(a1, call.reg(self) + 0x42c0);
+    call.write<uint32_t>(call.sp() + 0x10c, call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0x110, call.reg(v1));
+    call.write<uint32_t>(call.sp() + 0x114, call.reg(a1));
+nextView:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x10c));
+    call.leave(fp, call.reg(v0) << 2);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x110));
+    call.leave(v0, call.reg(v1) + call.reg(fp));
+    call.move(s5, fp);
+    call.leave(v1, call.reg(a1) + call.reg(fp));
+    call.leave(s7, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x114));
+    call.leave(v1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg(a1) + call.reg(fp));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.write<uint32_t>(call.sp() + 0xd4, call.reg(v0));
+    if (call.reg64(s7) == 0)
+        goto skipView;
+    {
+        const bool c = call.reg64(v1) == 0;
+        call.leave(v1, call.read<uint32_t>(call.sp() + 0xd0));
+        if (c)
+            goto nextIndex;
+    }
+    call.leave(v1, call.reg(v1) + 1);
+    if (call.reg64(v0) == 0)
+        goto loopTest;
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    call.move(a0, self);
+    call.leave(s4, call.reg(self) + call.reg(fp));
+    if (call.callGuest(8, kCameraCheckForcePOV, kAfterCameraCheckForcePOV)) return;
+afterCameraCheckForcePOV:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    call.move(a0, self);
+    if (call.callGuest(8, kUpdateMotionBlur, kAfterUpdateMotionBlur)) return;
+afterUpdateMotionBlur:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    call.move(a0, self);
+    if (call.callGuest(8, kUpdateDeathPullBack, kAfterUpdateDeathPullBack)) return;
+afterUpdateDeathPullBack:
+    call.leave(v1, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, call.reg(v1) - 0x5);
+    call.leave(v0, call.reg64(v0) < 0x2ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
+        if (c)
+            goto notOrbit;
+    }
+    call.leave(s2, call.sp() + 0x40);
+    call.move(a0, s2);
+    call.leave(v0, call.reg(v0) + 0x1d0);
+    call.write<uint32_t>(call.sp() + 0xd8, call.reg(v0));
+    call.move(a1, v0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
+afterMathfCopyVector1:
+    call.leave(v1, call.reg(s7) + 0x10);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
+    call.write<uint32_t>(call.sp() + 0x104, call.reg(v1));
+    call.leave(s3, call.sp() + 0x50);
+    f[0] = call.read<uint32_t>(call.sp() + 0x48);
+    call.move(a1, v1);
+    f[1] = call.read<uint32_t>(call.reg(a0) + 0x39c);
+    call.move(a2, s2);
+    call.write<uint32_t>(call.sp() + 0xdc, call.reg(v1));
+    call.move(a0, s3);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 0x48, f[0]);
+    if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint1)) return;
+afterMathfRotationFromPointToPoint1:
+    call.leave(v1, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, 5);
+    f[12] = call.read<uint32_t>(call.reg(s7) + 0x60);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto mode6Angles;
+    f[20] = call.read<uint32_t>(0x4f7688); // 0.001f
+    f[13] = call.read<uint32_t>(call.sp() + 0x50);
+    f[14] = call.read<uint32_t>(0x4f768c); // 0.03f
+    f[15] = f[20];
+    if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
+afterSmoothEasyInAngle1:
+    call.write<uint32_t>(call.reg(s7) + 0x60, f[0]);
+    f[15] = f[20];
+    f[12] = call.read<uint32_t>(call.reg(s7) + 0x68);
+    f[14] = call.read<uint32_t>(0x4f7690); // 0.05f
+    f[13] = call.read<uint32_t>(call.sp() + 0x58);
+    if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
+afterSmoothEasyInAngle2:
+    call.write<uint32_t>(call.reg(s7) + 0x68, f[0]);
+    goto orbitMatrix;
+mode6Angles:
+    f[14] = call.read<uint32_t>(0x4f7694); // 0.1f
+    f[15] = call.read<uint32_t>(0x4f7698); // 0.001f
+    f[13] = call.read<uint32_t>(call.sp() + 0x50);
+    if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle3)) return;
+afterSmoothEasyInAngle3:
+    call.write<uint32_t>(call.reg(s7) + 0x60, f[0]);
+orbitMatrix:
+    call.write<uint32_t>(call.reg(s7) + 0x64, 0);
+    call.leave(s0, call.reg(s7) + 0x20);
+    call.move(a0, s0);
+    call.leave(a1, call.reg(s7) + 0x60);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
+afterMathfRotMatrixRPH1:
+    call.leave(v0, call.reg(self) + 0x4404);
+    call.leave(s1, call.reg(v0) + call.reg(fp));
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    if (call.reg64(v1) == 0)
+        goto orbitGround;
+    call.leave(v1, 0x1a0000);
+    call.leave64(v1, call.reg64(v1) | 0x8000ull);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    if (call.reg64(a0) != 0)
+    {
+        call.write<uint32_t>(call.reg(s1), 0);
+        goto orbitGround;
+    }
+    call.leave(at, 0xc1c80000); // -25.0f
+    f[0] = call.reg(at);
+    call.move(a0, s0);
+    call.leave(at, 0x40e00000); // 7.0f
+    f[1] = call.reg(at);
+    call.move(a1, s2);
+    call.write<uint32_t>(call.sp() + 0x44, f[0]);
+    call.move(a2, s3);
+    call.write<uint32_t>(call.sp() + 0x48, f[1]);
+    call.write<uint32_t>(call.sp() + 0x40, 0);
+    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2981)) return;
+afterF1da2981:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xdc));
+    call.move(a2, s3);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd8));
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
+afterMathfAddVector1:
+    call.write<uint32_t>(call.reg(s1), 0);
+orbitGround:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xdc));
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    if (call.callGuest(8, kHdHatTest, kAfterHdHatTest1)) return;
+afterHdHatTest1:
+    call.leave(at, 0x40e00000); // 7.0f
+    f[1] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave(v0, call.reg(self) + call.reg(fp));
+    if (!bozo::fcond(ctx))
+        goto orbitMode;
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    f[0] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(s7) + 0x18, f[0]);
+orbitMode:
+    call.leave(a0, 6);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    {
+        const bool c = call.reg64(v1) != call.reg64(a0);
+        call.leave(v1, call.read<uint32_t>(call.sp() + 0xd4));
+        if (c)
+            goto orbitLos;
+    }
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd4));
+    f[20] = call.read<uint32_t>(0x4f769c); // 0.1f
+    f[21] = call.read<uint32_t>(0x4f76a0); // 0.01f
+    f[12] = call.read<uint32_t>(call.reg(s7) + 0x10);
+    f[14] = f[20];
+    f[13] = call.read<uint32_t>(call.reg(a1) + 0x1d0);
+    f[15] = f[21];
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
+afterSmoothEasyIn1:
+    call.write<uint32_t>(call.reg(s7) + 0x10, f[0]);
+    f[14] = f[20];
+    f[12] = call.read<uint32_t>(call.reg(s7) + 0x14);
+    f[15] = f[21];
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
+    f[13] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
+afterSmoothEasyIn2:
+    f[1] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    f[2] = call.read<uint32_t>(0x4f76a4); // 0.15f
+    call.write<uint32_t>(call.reg(s7) + 0x14, f[0]);
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    call.write<uint32_t>(call.reg(s7) + 0x18, f[1]);
+    goto viewDone;
+orbitLos:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x480))));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
+        if (c)
+            goto rearView;
+    }
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    call.leave(v0, 0xc80);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd8));
+    call.leave(a3, 1);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x104));
+    call.leave(v0, call.reg(v0) + 0xe60);
+    call.leave(s0, call.reg(self) + call.reg(v0));
+    call.move(a2, s0);
+    if (call.callGuest(8, kHdLosTest, kAfterHdLosTest1)) return;
+afterHdLosTest1:
+    call.leave(v1, call.reg(self) + call.reg(s5));
+    call.leave(v0, call.reg64(v0) < 0x1ull);
+    call.write<uint32_t>(call.reg(v1) + 0x4444, call.reg(v0));
+    if (call.reg64(v0) == 0)
+        goto viewDone;
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    call.move(a0, self);
+    call.move(a2, s0);
+    if (call.callGuest(8, kCameraIsValidLOSResult, kAfterCameraIsValidLOSResult1)) return;
+afterCameraIsValidLOSResult1:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x104));
+    if (call.reg64(v0) == 0)
+        goto viewDone;
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
+afterMathfCopyVector2:
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    call.leave(at, 0x41c80000); // 25.0f
+    f[4] = call.reg(at);
+    f[1] = call.read<uint32_t>(call.reg(s7) + 0x10);
+    f[0] = bozo::fmul(ctx, f[0], f[4]);
+    f[2] = call.read<uint32_t>(call.reg(s7) + 0x14);
+    f[3] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s7) + 0x10, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[0] = bozo::fmul(ctx, f[0], f[4]);
+    f[2] = bozo::fadd(ctx, f[2], f[0]);
+    call.write<uint32_t>(call.reg(s7) + 0x14, f[2]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[0] = bozo::fmul(ctx, f[0], f[4]);
+    f[3] = bozo::fadd(ctx, f[3], f[0]);
+    call.write<uint32_t>(call.reg(s7) + 0x18, f[3]);
+    goto viewDone;
+notOrbit:
+    call.leave(v0, call.reg(self) + 0x4404);
+    if (call.reg64(v1) != 0)
+        goto chaseModes;
+    call.leave(v0, 0x4e0000);
+    call.leave(s1, call.reg(s7) + 0x20);
+    call.leave(v1, call.reg(v0) + 0x4ca0); // the hood offset at 0x4e4ca0
+    call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x4ca0));
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave(s7, call.reg(s7) + 0x10);
+    call.write<uint64_t>(call.sp() + 0x60, call.reg64(a0));
+    call.leave(a1, 0x230000);
+    call.write<uint64_t>(call.sp() + 0x68, call.reg64(a2));
+    call.leave(a1, call.reg(a1) + 0x50a0); // hoodCamMat
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
+    call.move(a0, s1);
+    call.write<uint32_t>(call.sp() + 0x104, call.reg(s7));
+    call.leave(a2, call.reg(v0) + 0x50);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x1f3c);
+    call.write<uint32_t>(call.sp() + 0x64, f[0]);
+    if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix)) return;
+afterMathfMulMatrix:
+    call.leave(s0, call.sp() + 0x70);
+    call.move(a0, s1);
+    call.move(a2, s0);
+    call.leave(a1, call.sp() + 0x60);
+    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2982)) return;
+afterF1da2982:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x104));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2018));
+    call.leave(v0, call.reg(v1) + 0x10);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x11399c))
+        tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1139a0))
+        tmb::decomp::lifted::ld128(call, call.reg(s0), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1139a4))
+        bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1139a8))
+        tmb::decomp::lifted::st128(call, call.reg(a1), &vf[13]);
+    f[1] = call.read<uint32_t>(call.reg(v1) + 0x48);
+    f[0] = call.read<uint32_t>(0x4f76a8); // 0.8f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(v0, 5);
+    if (!bozo::fcond(ctx))
+        goto viewDone;
+    call.write<uint32_t>(call.reg(s4), call.reg(v0));
+    goto viewDone;
+chaseModes:
+    call.leave(v0, call.reg(v0) + call.reg(fp));
+    call.write<uint32_t>(call.sp() + 0xe0, call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    {
+        const bool c = call.reg64(v1) == 0;
+        call.leave(v1, call.read<uint32_t>(call.sp() + 0xd4));
+        if (c)
+            goto noReset;
+    }
+    call.leave(s0, call.sp() + 0x40);
+    f[20] = 0;
+    call.leave(a1, call.reg(s7) + 0x20);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
+    call.move(a0, s0);
+    f[12] = f[20];
+    f[13] = f[20];
+    f[14] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    call.leave(s7, call.reg(s7) + 0x10);
+    call.write<uint32_t>(call.sp() + 0x108, call.reg(a1));
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
+afterMathfSetFVector1:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));
+    call.move(a1, s0);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x108));
+    call.leave(s2, call.reg(v0) << 4);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
+afterMathfRotMatrixRPH2:
+    call.leave(s4, call.reg(self) + 0x42d0);
+    call.leave(s3, call.reg(self) + 0x4300);
+    call.leave(s4, call.reg(s4) + call.reg(fp));
+    call.leave(s3, call.reg(s3) + call.reg(fp));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xd4));
+    call.move(a0, s0);
+    f[13] = call.read<uint32_t>(call.reg(s4));
+    f[12] = f[20];
+    f[14] = call.read<uint32_t>(call.reg(s3));
+    call.leave(s5, call.reg(v1) + 0x1d0);
+    call.write<uint32_t>(call.sp() + 0x104, call.reg(s7));
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
+afterMathfSetFVector2:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(s1, call.sp() + 0x50);
+    f[0] = call.read<uint32_t>(call.sp() + 0x48);
+    call.move(a1, s0);
+    f[1] = call.read<uint32_t>(call.reg(a0) + 0x39c);
+    call.move(a2, s1);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x108));
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 0x48, f[0]);
+    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2983)) return;
+afterF1da2983:
+    call.leave(s0, call.reg(s2) + 0x4160);
+    call.move(a2, s1);
+    call.leave(s0, call.reg(self) + call.reg(s0));
+    call.move(a1, s5);
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
+afterMathfAddVector2:
+    call.leave(a0, call.reg(s2) + 0x41a0);
+    call.move(a1, s0);
+    call.leave(a0, call.reg(self) + call.reg(a0));
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3)) return;
+afterMathfCopyVector3:
+    call.leave(s2, call.reg(s2) + 0x4220);
+    call.move(a1, s5);
+    call.leave(a0, call.reg(self) + call.reg(s2));
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector4)) return;
+afterMathfCopyVector4:
+    call.leave(v0, call.reg(self) + call.reg(fp));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xe0));
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x42e0);
+    call.move(v1, v0);
+    call.move(a0, v0);
+    call.write<uint32_t>(call.reg(a1), 0);
+    call.write<uint32_t>(call.reg(v1) + 0x42f0, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s3));
+    call.write<uint32_t>(call.reg(a0) + 0x43d0, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s4));
+    call.write<uint32_t>(call.reg(v0) + 0x43c0, f[1]);
+    goto copyViewMatrix;
+noReset:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
+    f[23] = 0;
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3e0);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[23]));
+    call.leave(s1, call.sp() + 0x50);
+    if (!bozo::fcond(ctx))
+        goto chase;
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2018));
+    call.leave(at, 0x41a00000); // 20.0f
+    f[0] = call.reg(at);
+    call.leave(s4, call.sp() + 0x40);
+    call.leave(a0, call.reg(a0) + 0x20);
+    call.write<uint32_t>(call.sp() + 0x40, f[23]);
+    call.write<uint32_t>(call.sp() + 0x44, f[0]);
+    call.move(a1, s4);
+    call.write<uint32_t>(call.sp() + 0x48, f[23]);
+    call.move(a2, s1);
+    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2984)) return;
+afterF1da2984:
+    f[20] = call.read<uint32_t>(0x4f76ac); // 0.001f
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(v0, call.reg(s7) + 0x10);
+    call.move(a0, s1);
+    call.move(a2, s1);
+    call.leave(s2, call.reg(v1) + 0x1d0);
+    call.write<uint32_t>(call.sp() + 0x104, call.reg(v0));
+    f[21] = call.read<uint32_t>(0x4f76b0); // 0.15f
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector3)) return;
+afterMathfAddVector3:
+    f[22] = call.read<uint32_t>(0x4f76b4); // 0.02f
+    call.leave(v1, call.reg(s7) + 0x20);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x104));
+    call.move(a0, s1);
+    call.move(a2, s1);
+    call.write<uint32_t>(call.sp() + 0x108, call.reg(v1));
+    if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint2)) return;
+afterMathfRotationFromPointToPoint2:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd0));
+    f[15] = f[20];
+    f[12] = call.read<uint32_t>(call.reg(s7) + 0x60);
+    f[13] = call.read<uint32_t>(call.sp() + 0x50);
+    f[14] = call.read<uint32_t>(0x4f76b8); // 0.09f
+    call.leave(s3, call.reg(a0) << 4);
+    if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle4)) return;
+afterSmoothEasyInAngle4:
+    call.write<uint32_t>(call.reg(s7) + 0x60, f[0]);
+    f[15] = f[20];
+    f[12] = call.read<uint32_t>(call.reg(s7) + 0x68);
+    f[14] = call.read<uint32_t>(0x4f76bc); // 0.12f
+    f[13] = call.read<uint32_t>(call.sp() + 0x58);
+    if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle5)) return;
+afterSmoothEasyInAngle5:
+    call.write<uint32_t>(call.reg(s7) + 0x68, f[0]);
+    call.leave(a1, call.reg(s7) + 0x60);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x108));
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH3)) return;
+afterMathfRotMatrixRPH3:
+    call.leave(s0, call.reg(s3) + 0x4220);
+    call.move(a0, s1);
+    call.leave(s0, call.reg(self) + call.reg(s0));
+    call.move(a1, s2);
+    call.move(a2, s0);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
+afterMathfSubVector1:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x104));
+    call.move(a2, s1);
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4)) return;
+afterMathfAddVector4:
+    call.move(a0, s0);
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector5)) return;
+afterMathfCopyVector5:
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x104));
+    call.move(a0, s1);
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+afterMathfSubVector2:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(v0, call.reg(self) + call.reg(fp));
+    call.leave(at, 0x40a00000); // 5.0f
+    f[14] = call.reg(at);
+    f[12] = f[23];
+    f[0] = call.read<uint32_t>(call.reg(a1) + 0x39c);
+    call.move(a0, s4);
+    f[13] = call.read<uint32_t>(call.reg(v0) + 0x42d0);
+    f[14] = bozo::fadd(ctx, f[0], f[14]);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
+afterMathfSetFVector3:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x108));
+    call.move(a1, s4);
+    call.move(a2, s1);
+    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2985)) return;
+afterF1da2985:
+    call.move(a0, s1);
+    call.move(a1, s2);
+    call.move(a2, a0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5)) return;
+afterMathfAddVector5:
+    f[12] = call.read<uint32_t>(call.reg(s7) + 0x10);
+    f[14] = f[21];
+    f[13] = call.read<uint32_t>(call.sp() + 0x50);
+    f[15] = f[22];
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn3)) return;
+afterSmoothEasyIn3:
+    call.write<uint32_t>(call.reg(s7) + 0x10, f[0]);
+    f[15] = f[22];
+    f[12] = call.read<uint32_t>(call.reg(s7) + 0x14);
+    f[14] = f[21];
+    f[13] = call.read<uint32_t>(call.sp() + 0x54);
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn4)) return;
+afterSmoothEasyIn4:
+    call.write<uint32_t>(call.reg(s7) + 0x14, f[0]);
+    f[14] = f[21];
+    f[12] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    f[15] = call.read<uint32_t>(0x4f76c0); // 0.01f
+    f[13] = call.read<uint32_t>(call.sp() + 0x58);
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn5)) return;
+afterSmoothEasyIn5:
+    call.write<uint32_t>(call.reg(s7) + 0x18, f[0]);
+    call.leave(s0, call.reg(s3) + 0x4160);
+    call.leave(s0, call.reg(self) + call.reg(s0));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x104));
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector6)) return;
+afterMathfCopyVector6:
+    call.leave(s3, call.reg(s3) + 0x41a0);
+    call.move(a1, s0);
+    call.leave(a0, call.reg(self) + call.reg(s3));
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector7)) return;
+afterMathfCopyVector7:
+    call.leave(v0, call.reg(self) + call.reg(fp));
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x42e0);
+    call.move(v1, v0);
+    call.write<uint32_t>(call.reg(v1) + 0x42f0, f[0]);
+    goto copyViewMatrix;
+chase:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(a0, call.sp() + 0x40);
+    f[12] = f[23];
+    f[13] = f[23];
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
+    call.write<uint32_t>(call.sp() + 0xe4, call.reg(a0));
+    f[14] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
+afterMathfSetFVector4:
+    call.leave(v0, call.reg(self) + call.reg(fp));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4454));
+    call.leave(v0, 4);
+    if (call.reg64(v1) == 0)
+        goto chaseMatrix;
+    call.leave(v1, call.read<uint32_t>(call.reg(s4)));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd4));
+    if (call.reg64(v1) == call.reg64(v0))
+        goto chaseMatrix;
+    call.leave(v1, call.reg(self) + call.reg(fp));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x4444));
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2018));
+    f[13] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    if (call.reg64(a0) == 0)
+        goto pitchTarget;
+    f[13] = f[23];
+pitchTarget:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[13]));
+    if (!bozo::fcond(ctx))
+        goto pitchUp;
+    f[0] = call.read<uint32_t>(0x4f76c4); // 0.0872665f
+    f[13] = bozo::fsub(ctx, f[13], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[23]));
+    goto pitchClamp;
+pitchUp:
+    f[0] = call.read<uint32_t>(0x4f76c8); // 0.0872665f
+    f[13] = bozo::fadd(ctx, f[13], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[13]));
+pitchClamp:
+    if (bozo::fcond(ctx))
+    {
+        f[13] = f[23];
+        goto pitchEase;
+    }
+pitchEase:
+    call.leave(s0, call.reg(self) + 0x4330);
+    f[14] = call.read<uint32_t>(0x4f76cc); // 0.0174533f
+    call.leave(v0, call.reg(s0) + call.reg(fp));
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = bozo::fsub(ctx, f[13], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[14], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = f[0] & 0x7FFFFFFFu;
+        goto pitchSlow;
+    }
+    f[14] = call.read<uint32_t>(0x4f76d0); // 0.2f
+    call.leave(s0, call.reg(s0) + call.reg(fp));
+    goto pitchStore;
+pitchSlow:
+    f[1] = call.read<uint32_t>(0x4f76d4); // 0.2f
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    f[14] = bozo::fdiv(ctx, f[0], f[14]);
+    call.leave(s0, call.reg(s0) + call.reg(fp));
+pitchStore:
+    f[15] = call.read<uint32_t>(0x4f76d8); // 0.001f
+    f[12] = call.read<uint32_t>(call.reg(s0));
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn6)) return;
+afterSmoothEasyIn6:
+    call.write<uint32_t>(call.reg(s0), f[0]);
+    call.write<uint32_t>(call.sp() + 0x40, f[0]);
+chaseMatrix:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xe4));
+    call.move(a0, sp);
+    call.leave(s2, call.reg(self) + 0x43c0);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH4)) return;
+afterMathfRotMatrixRPH4:
+    call.leave(s0, call.reg(s2) + call.reg(fp));
+    call.leave(v0, call.reg(self) + 0x42d0);
+    call.write<uint32_t>(call.sp() + 0xe8, call.reg(v0));
+    call.leave(v0, call.reg(v0) + call.reg(fp));
+    f[12] = call.read<uint32_t>(call.reg(s0));
+    f[13] = call.read<uint32_t>(call.reg(v0));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[13]));
+    call.leave(a0, call.reg(self) + 0x42e0);
+    if (bozo::fcond(ctx))
+        goto heightSteady;
+    call.leave(v1, call.reg(self) + 0x43d0);
+    f[14] = call.read<uint32_t>(0x4f76dc); // 0.07f
+    f[15] = call.read<uint32_t>(0x4f76e0); // 0.1f
+    call.write<uint32_t>(call.sp() + 0x100, call.reg(v1));
+    call.write<uint32_t>(call.sp() + 0x118, call.reg(a0));
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn7)) return;
+afterSmoothEasyIn7:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x118));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x100));
+    call.write<uint32_t>(call.reg(s0), f[0]);
+    call.leave(v0, call.reg(v1) + call.reg(s5));
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    f[12] = bozo::fadd(ctx, f[0], f[1]);
+    f[0] = bozo::fsqrt(ctx, f[12]);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
+    call.leave(s1, call.reg(a1) + call.reg(s5));
+    if (bozo::fcond(ctx))
+        goto afterSqrtf1;
+    if (call.callGuest(8, kSqrtf, kAfterSqrtf1)) return;
+afterSqrtf1:
+    call.write<uint32_t>(call.reg(s1), f[0]);
+    goto distance;
+heightSteady:
+    call.leave(a1, call.reg(self) + 0x43d0);
+    call.write<uint32_t>(call.sp() + 0x118, call.reg(a0));
+    call.write<uint32_t>(call.sp() + 0x100, call.reg(a1));
+distance:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x100));
+    call.leave(s3, call.reg(self) + 0x4300);
+    call.leave(s0, call.reg(v0) + call.reg(fp));
+    call.leave(v0, call.reg(s3) + call.reg(fp));
+    f[12] = call.read<uint32_t>(call.reg(s0));
+    f[13] = call.read<uint32_t>(call.reg(v0));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[13]));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd0));
+    if (bozo::fcond(ctx))
+        goto cameraPoint;
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x118));
+    f[14] = call.read<uint32_t>(0x4f76e4); // 0.07f
+    f[15] = call.read<uint32_t>(0x4f76e8); // 0.1f
+    call.leave(s1, call.reg(v1) + call.reg(s5));
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn8)) return;
+afterSmoothEasyIn8:
+    call.write<uint32_t>(call.reg(s0), f[0]);
+    call.leave(v0, call.reg(s2) + call.reg(s5));
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    f[12] = bozo::fadd(ctx, f[1], f[0]);
+    f[0] = bozo::fsqrt(ctx, f[12]);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s1), f[0]);
+        goto distanceStored;
+    }
+    if (call.callGuest(8, kSqrtf, kAfterSqrtf2)) return;
+afterSqrtf2:
+    call.write<uint32_t>(call.reg(s1), f[0]);
+distanceStored:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd0));
+cameraPoint:
+    call.leave(v0, call.reg(s2) + call.reg(fp));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x100));
+    call.leave(a0, call.reg(a0) << 4);
+    call.write<uint32_t>(call.sp() + 0xec, call.reg(a0));
+    call.leave(s1, call.reg(self) + call.reg(a0));
+    call.leave(v1, call.reg(a1) + call.reg(fp));
+    call.leave(s0, call.reg(a0) + 0x4160);
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    call.leave(s0, call.reg(self) + call.reg(s0));
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x4264);
+    call.move(s4, a0);
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
+    call.move(a2, s0);
+    f[3] = call.read<uint32_t>(call.reg(s1) + 0x4268);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    f[2] = call.read<uint32_t>(call.reg(s1) + 0x4260);
+    call.leave(v0, call.reg(v0) + 0x1d0);
+    call.write<uint32_t>(call.sp() + 0xf0, call.reg(v0));
+    call.move(a0, sp);
+    call.leave(v0, call.reg(self) + 0x4340);
+    call.write<uint32_t>(call.sp() + 0x40, f[2]);
+    call.write<uint32_t>(call.sp() + 0x44, f[0]);
+    call.write<uint32_t>(call.sp() + 0xf4, call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xe4));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = bozo::fadd(ctx, f[0], f[3]);
+    call.write<uint32_t>(call.sp() + 0x48, f[0]);
+    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2986)) return;
+afterF1da2986:
+    call.move(a0, s0);
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0xf0));
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector6)) return;
+afterMathfAddVector6:
+    call.leave(v1, call.sp() + 0x50);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
+    call.write<uint32_t>(call.sp() + 0xf8, call.reg(v1));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xf4));
+    f[0] = call.read<uint32_t>(call.reg(a0) + 0x39c);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x4168);
+    call.leave(v0, call.reg(a1) + call.reg(fp));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xec));
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xf8));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xf0));
+    call.leave(s0, call.reg(v1) + 0x4220);
+    call.leave(s0, call.reg(self) + call.reg(s0));
+    call.write<uint32_t>(call.reg(s1) + 0x4168, f[1]);
+    call.move(a2, s0);
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x4168, f[1]);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
+afterMathfSubVector3:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xec));
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0xf8));
+    call.leave(a0, call.reg(a1) + 0x41a0);
+    call.leave(a0, call.reg(self) + call.reg(a0));
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector7)) return;
+afterMathfAddVector7:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xf0));
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector8)) return;
+afterMathfCopyVector8:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x491))));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(self) + call.reg(s5));
+        if (c)
+            goto lookSpeedFromPoints;
+    }
+    f[0] = call.read<uint32_t>(call.reg(v1) + 0x1f8);
+    f[2] = call.read<uint32_t>(call.reg(v0) + 0x4310);
+    f[0] = f[0] & 0x7FFFFFFFu;
+    f[1] = call.read<uint32_t>(call.reg(v1) + 0x33c);
+    f[0] = bozo::fmul(ctx, f[2], f[0]);
+    f[0] = bozo::fdiv(ctx, f[0], f[1]);
+    f[13] = bozo::fadd(ctx, f[2], f[0]);
+    goto easeLook;
+lookSpeedFromPoints:
+    f[3] = call.read<uint32_t>(call.reg(s1) + 0x41a4);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x4160);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x41a0);
+    f[2] = call.read<uint32_t>(call.reg(s1) + 0x4164);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    f[2] = bozo::fsub(ctx, f[2], f[3]);
+    f[0] = f[0] & 0x7FFFFFFFu;
+    f[2] = f[2] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    f[3] = f[0];
+    if (!bozo::fcond(ctx))
+        goto lookSpeedLimit;
+    f[3] = f[2];
+lookSpeedLimit:
+    call.leave(at, 0x41200000); // 10.0f
+    f[2] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
+    call.leave(v0, call.reg(self) + call.reg(s5));
+    if (!bozo::fcond(ctx))
+        goto lookSpeedFull;
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x4310);
+    f[0] = bozo::fmul(ctx, f[1], f[3]);
+    f[0] = bozo::fdiv(ctx, f[0], f[2]);
+    f[13] = bozo::fadd(ctx, f[1], f[0]);
+    goto easeLook;
+lookSpeedFull:
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x4310);
+    f[13] = bozo::fadd(ctx, f[0], f[0]);
+easeLook:
+    call.leave(s0, call.reg(self) + 0x4320);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xec));
+    call.leave(s0, call.reg(s0) + call.reg(fp));
+    f[14] = call.read<uint32_t>(0x4f76ec); // 0.04f
+    f[15] = call.read<uint32_t>(0x4f76f0); // 0.0001f
+    call.leave(s1, call.reg(self) + call.reg(a0));
+    f[20] = call.read<uint32_t>(0x4f76f4); // 0.01f
+    f[12] = call.read<uint32_t>(call.reg(s0));
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn9)) return;
+afterSmoothEasyIn9:
+    call.write<uint32_t>(call.reg(s0), f[0]);
+    f[15] = f[20];
+    f[14] = f[0];
+    f[12] = call.read<uint32_t>(call.reg(s1) + 0x41a0);
+    f[13] = call.read<uint32_t>(call.reg(s1) + 0x4160);
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn10)) return;
+afterSmoothEasyIn10:
+    call.write<uint32_t>(call.reg(s1) + 0x41a0, f[0]);
+    f[15] = f[20];
+    f[12] = call.read<uint32_t>(call.reg(s1) + 0x41a4);
+    f[14] = call.read<uint32_t>(call.reg(s0));
+    f[13] = call.read<uint32_t>(call.reg(s1) + 0x4164);
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn11)) return;
+afterSmoothEasyIn11:
+    call.write<uint32_t>(call.reg(s1) + 0x41a4, f[0]);
+    call.leave(v0, call.reg(s2) + call.reg(fp));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xe8));
+    f[1] = call.read<uint32_t>(call.reg(v0));
+    call.leave(v1, call.reg(a1) + call.reg(fp));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x100));
+    if (!bozo::fcond(ctx))
+        goto zoomRate;
+    call.leave(v1, call.reg(s3) + call.reg(s5));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    call.leave(v0, call.reg(a0) + call.reg(s5));
+    f[1] = call.read<uint32_t>(call.reg(v0));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto zoomRate;
+    f[2] = call.read<uint32_t>(call.reg(s1) + 0x41a8);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x4168);
+    f[3] = call.read<uint32_t>(0x4f76f8); // 0.05f
+    f[0] = bozo::fsub(ctx, f[1], f[2]);
+    f[0] = f[0] & 0x7FFFFFFFu;
+    f[13] = bozo::fmul(ctx, f[0], f[20]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[3]));
+    if (bozo::fcond(ctx))
+    {
+        f[13] = f[3];
+        goto zoomRateClamped;
+    }
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xec));
+    goto zoomEase;
+zoomRate:
+    f[13] = call.read<uint32_t>(0x4f76fc); // 0.04f
+zoomRateClamped:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xec));
+zoomEase:
+    f[14] = f[13];
+    f[15] = call.read<uint32_t>(0x4f7700); // 0.01f
+    call.leave(s0, call.reg(self) + call.reg(a1));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x41a8);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0x4168);
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn12)) return;
+afterSmoothEasyIn12:
+    call.leave(v1, call.reg(self) + call.reg(fp));
+    call.write<uint32_t>(call.reg(s0) + 0x41a8, f[0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x43e4));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x118));
+    if (call.reg64(v0) == 0)
+        goto noLosTests;
+    call.leave(s2, call.sp() + 0x60);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xf0));
+    call.move(a0, s2);
+    call.leave(v0, call.reg(v1) + call.reg(s5));
+    f[21] = call.read<uint32_t>(call.reg(v0));
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector9)) return;
+afterMathfCopyVector9:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd0));
+    call.leave(v0, 0xc80);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(a3, 1);
+    call.write<uint32_t>(call.sp() + 0xfc, 0);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
+    f[1] = call.read<uint32_t>(call.sp() + 0x68);
+    call.move(a0, s2);
+    f[0] = call.read<uint32_t>(call.reg(a1) + 0x39c);
+    call.leave(a1, call.reg(s4) + 0x41a0);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.leave(v0, call.reg(v0) + 0xe60);
+    call.leave(s0, call.reg(self) + call.reg(v0));
+    call.leave(a1, call.reg(self) + call.reg(a1));
+    call.move(a2, s0);
+    call.write<uint32_t>(call.sp() + 0x68, f[1]);
+    if (call.callGuest(8, kHdLosTest, kAfterHdLosTest2)) return;
+afterHdLosTest2:
+    call.leave(a0, call.reg(self) + 0x42f0);
+    if (call.reg64(v0) != 0)
+        goto centreHit;
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    call.move(a0, self);
+    call.move(a2, s0);
+    if (call.callGuest(8, kCameraIsValidLOSResult, kAfterCameraIsValidLOSResult2)) return;
+afterCameraIsValidLOSResult2:
+    call.leave(s3, call.reg(self) + 0x4444);
+    if (call.reg64(v0) == 0)
+        goto centreBlocked;
+    call.leave(v1, 1);
+    call.leave(v0, call.reg(s3) + call.reg(s5));
+    call.move(a0, s0);
+    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfDist3, kAfterMathfDist31)) return;
+afterMathfDist31:
+    call.leave(v0, call.reg(self) + 0x42f0);
+    f[13] = f[0];
+    call.write<uint32_t>(call.sp() + 0x11c, call.reg(v0));
+    call.leave(v1, call.reg(v0) + call.reg(s5));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[0]));
+    call.leave(v0, call.reg(self) + call.reg(s5));
+    if (!bozo::fcond(ctx))
+        goto centreProbeDone;
+    f[1] = 0;
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x4380);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(v1), f[13]);
+        goto centreProbeDone;
+    }
+centreProbeDone:
+    f[21] = f[13];
+    goto sideProbes;
+centreBlocked:
+    call.leave(v1, call.reg(self) + 0x42f0);
+    call.write<uint32_t>(call.sp() + 0x11c, call.reg(v1));
+    call.leave(v0, call.reg(s3) + call.reg(s5));
+    call.write<uint32_t>(call.reg(v0), 0);
+    goto sideProbes;
+centreHit:
+    call.leave(s3, call.reg(self) + 0x4444);
+    call.write<uint32_t>(call.sp() + 0x11c, call.reg(a0));
+sideProbes:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xec));
+    call.leave(s1, call.sp() + 0x80);
+    call.move(a0, s2);
+    call.move(a2, s1);
+    call.leave(a1, call.reg(v0) + 0x4160);
+    call.leave(a3, 1);
+    call.leave(a1, call.reg(self) + call.reg(a1));
+    if (call.callGuest(8, kHdLosTest, kAfterHdLosTest3)) return;
+afterHdLosTest3:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
+    if (call.reg64(v0) != 0)
+        goto rightProbe;
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    call.move(a0, self);
+    call.move(a2, s1);
+    if (call.callGuest(8, kCameraIsValidLOSResult, kAfterCameraIsValidLOSResult3)) return;
+afterCameraIsValidLOSResult3:
+    call.move(a0, s1);
+    if (call.reg64(v0) == 0)
+        goto leftProbeDone;
+    call.leave(a1, call.sp() + 0x60);
+    if (call.callGuest(8, kMathfDist3, kAfterMathfDist32)) return;
+afterMathfDist32:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+    call.leave(v1, 1);
+    call.write<uint32_t>(call.sp() + 0xfc, call.reg(v1));
+    if (!bozo::fcond(ctx))
+        goto leftProbeDone;
+    f[21] = f[0];
+leftProbeDone:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
+rightProbe:
+    call.leave(at, 0x3f000000); // 0.5f
+    f[0] = call.reg(at);
+    f[12] = call.read<uint32_t>(call.reg(a0) + 0x3b8);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd4));
+    f[12] = f[12] ^ 0x80000000;
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xe4));
+    f[13] = call.read<uint32_t>(call.reg(a1) + 0x3b4);
+    call.leave(s4, call.reg(a1) + 0xd0);
+    f[14] = 0;
+    f[12] = bozo::fmul(ctx, f[12], f[0]);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
+afterMathfSetFVector5:
+    call.leave(s0, call.sp() + 0x70);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xe4));
+    call.move(a0, s4);
+    call.move(a2, s0);
+    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2987)) return;
+afterF1da2987:
+    call.move(a0, s0);
+    call.move(a1, s0);
+    call.move(a2, s2);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector8)) return;
+afterMathfAddVector8:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xec));
+    call.move(a0, s0);
+    call.leave(a2, call.sp() + 0x80);
+    call.leave(a3, 1);
+    call.leave(a1, call.reg(v0) + 0x4160);
+    call.leave(a1, call.reg(self) + call.reg(a1));
+    if (call.callGuest(8, kHdLosTest, kAfterHdLosTest4)) return;
+afterHdLosTest4:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
+    if (call.reg64(v0) != 0)
+        goto thirdProbe;
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    call.move(a0, self);
+    call.move(a2, s1);
+    if (call.callGuest(8, kCameraIsValidLOSResult, kAfterCameraIsValidLOSResult4)) return;
+afterCameraIsValidLOSResult4:
+    call.move(a0, s1);
+    if (call.reg64(v0) == 0)
+        goto rightProbeDone;
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfDist3, kAfterMathfDist33)) return;
+afterMathfDist33:
+    call.leave(v1, 1);
+    f[20] = f[0];
+    call.write<uint32_t>(call.sp() + 0xfc, call.reg(v1));
+    call.move(a0, s0);
+    call.leave(a1, call.sp() + 0x60);
+    if (call.callGuest(8, kMathfDist3, kAfterMathfDist34)) return;
+afterMathfDist34:
+    f[20] = bozo::fadd(ctx, f[20], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
+    if (bozo::fcond(ctx))
+    {
+        f[21] = f[20];
+        goto rightProbeDone;
+    }
+rightProbeDone:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
+thirdProbe:
+    call.leave(at, 0x3f000000); // 0.5f
+    f[0] = call.reg(at);
+    f[12] = call.read<uint32_t>(call.reg(a0) + 0x3b8);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd4));
+    f[12] = bozo::fmul(ctx, f[12], f[0]);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xe4));
+    f[14] = 0;
+    f[13] = call.read<uint32_t>(call.reg(a1) + 0x3b4);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
+afterMathfSetFVector6:
+    call.leave(s0, call.sp() + 0xc0);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xe4));
+    call.move(a0, s4);
+    call.move(a2, s0);
+    if (call.callGuest(8, kMathfMulTransVec, kAfterF1da2988)) return;
+afterF1da2988:
+    call.move(a0, s0);
+    call.move(a1, s0);
+    call.move(a2, s2);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector9)) return;
+afterMathfAddVector9:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xec));
+    call.leave(a2, call.sp() + 0x80);
+    call.move(a0, s0);
+    call.leave(a3, 1);
+    call.leave(a1, call.reg(v0) + 0x4160);
+    call.leave(a1, call.reg(self) + call.reg(a1));
+    if (call.callGuest(8, kHdLosTest, kAfterHdLosTest5)) return;
+afterHdLosTest5:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(s3) + call.reg(fp));
+        if (c)
+            goto probesDone;
+    }
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    call.move(a0, self);
+    call.move(a2, s1);
+    if (call.callGuest(8, kCameraIsValidLOSResult, kAfterCameraIsValidLOSResult5)) return;
+afterCameraIsValidLOSResult5:
+    call.move(a0, s1);
+    if (call.reg64(v0) == 0)
+        goto thirdProbeDone;
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfDist3, kAfterMathfDist35)) return;
+afterMathfDist35:
+    call.leave(v1, 1);
+    f[20] = f[0];
+    call.write<uint32_t>(call.sp() + 0xfc, call.reg(v1));
+    call.move(a0, s0);
+    call.leave(a1, call.sp() + 0x60);
+    if (call.callGuest(8, kMathfDist3, kAfterMathfDist36)) return;
+afterMathfDist36:
+    f[20] = bozo::fadd(ctx, f[20], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
+    if (bozo::fcond(ctx))
+    {
+        f[21] = f[20];
+        goto thirdProbeDone;
+    }
+thirdProbeDone:
+    call.leave(v0, call.reg(s3) + call.reg(fp));
+probesDone:
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x11c));
+    if (call.reg64(v1) != 0)
+        goto shorten;
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xfc));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x11c));
+    if (call.reg64(a0) == 0)
+        goto noProbeHit;
+shorten:
+    call.leave(s0, call.reg(a1) + call.reg(s5));
+    f[12] = call.read<uint32_t>(call.reg(s0));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[12]));
+    f[13] = f[21];
+    if (!bozo::fcond(ctx))
+        goto lengthen;
+    f[14] = call.read<uint32_t>(0x4f7704); // 0.13f
+    goto easeDistance;
+lengthen:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[21]));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x11c));
+    if (!bozo::fcond(ctx))
+        goto pullCamera;
+    f[14] = call.read<uint32_t>(0x4f7708); // 0.03f
+    goto easeDistance;
+noProbeHit:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x118));
+    call.leave(s0, call.reg(v0) + call.reg(s5));
+    call.leave(v0, call.reg(v1) + call.reg(s5));
+    f[12] = call.read<uint32_t>(call.reg(s0));
+    f[13] = call.read<uint32_t>(call.reg(v0));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[13]));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x11c));
+    if (bozo::fcond(ctx))
+        goto pullCamera;
+    f[14] = call.read<uint32_t>(0x4f770c); // 0.03f
+easeDistance:
+    f[15] = call.read<uint32_t>(0x4f7710); // 0.01f
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn13)) return;
+afterSmoothEasyIn13:
+    call.write<uint32_t>(call.reg(s0), f[0]);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x11c));
+pullCamera:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x118));
+    call.leave(s0, call.reg(a0) + call.reg(fp));
+    call.leave(v0, call.reg(a1) + call.reg(fp));
+    f[0] = call.read<uint32_t>(call.reg(s0));
+    f[1] = call.read<uint32_t>(call.reg(v0));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xec));
+    if (!bozo::fcond(ctx))
+        goto pullAlongLook;
+    call.leave(v0, call.reg(s7) + 0x10);
+    call.write<uint32_t>(call.sp() + 0x104, call.reg(v0));
+    call.move(a0, v0);
+    call.leave(a1, call.reg(v1) + 0x41a0);
+    call.leave(a1, call.reg(self) + call.reg(a1));
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector10)) return;
+afterMathfCopyVector10:
+    call.leave(v0, call.reg(self) + call.reg(fp));
+    goto groundFlags;
+pullAlongLook:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xec));
+    call.move(a2, s2);
+    call.leave(a1, call.reg(a0) + 0x41a0);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xf8));
+    call.leave(a1, call.reg(self) + call.reg(a1));
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector4)) return;
+afterMathfSubVector4:
+    call.leave(a1, call.reg(s7) + 0x10);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xf8));
+    call.write<uint32_t>(call.sp() + 0x104, call.reg(a1));
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
+afterMathfNormalize:
+    f[12] = call.read<uint32_t>(call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x104));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xf8));
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
+afterMathfScaleVector:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x104));
+    call.move(a2, s2);
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector10)) return;
+afterMathfAddVector10:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(v1, 0x60);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x3b4);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0xe8);
+    f[3] = f[1] & 0x7FFFFFFFu;
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x20a8));
+    f[0] = f[0] & 0x7FFFFFFFu;
+    f[3] = bozo::fmul(ctx, f[3], f[0]);
+    if (call.reg64(v0) != call.reg64(v1))
+        goto liftBySpeed;
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(v0, 1);
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2140));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x11c));
+    if (call.reg64(v1) != call.reg64(v0))
+        goto lift;
+    f[0] = call.read<uint32_t>(0x4f7714); // 3.3f
+    f[3] = bozo::fadd(ctx, f[3], f[0]);
+liftBySpeed:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x11c));
+lift:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x118));
+    call.leave(v0, call.reg(a1) + call.reg(fp));
+    f[1] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    call.leave(v1, call.reg(a0) + call.reg(fp));
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[2] = call.read<uint32_t>(call.reg(v1));
+    f[0] = bozo::fdiv(ctx, f[0], f[2]);
+    f[0] = bozo::fmul(ctx, f[3], f[0]);
+    f[3] = bozo::fsub(ctx, f[3], f[0]);
+    f[1] = bozo::fadd(ctx, f[1], f[3]);
+    call.write<uint32_t>(call.reg(s7) + 0x18, f[1]);
+    goto ground;
+noLosTests:
+    call.leave(v0, call.reg(s7) + 0x10);
+    call.leave(a1, call.reg(s4) + 0x41a0);
+    call.write<uint32_t>(call.sp() + 0x104, call.reg(v0));
+    call.leave(a1, call.reg(self) + call.reg(a1));
+    call.move(a0, v0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector11)) return;
+afterMathfCopyVector11:
+    call.leave(v1, call.reg(self) + 0x42f0);
+    call.write<uint32_t>(call.sp() + 0x11c, call.reg(v1));
+ground:
+    call.leave(v0, call.reg(self) + call.reg(fp));
+groundFlags:
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x43f4));
+    call.leave(s2, call.reg(self) + 0x4464);
+    if (call.reg64(v1) != 0)
+        goto groundTest;
+    call.leave(v0, call.reg(s2) + call.reg(s5));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, call.reg(self) + call.reg(s5));
+    if (call.reg64(v1) == 0)
+        goto noGroundTest;
+    call.leave(a0, 4);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s0, call.sp() + 0x60);
+    if (call.reg64(v1) == call.reg64(a0))
+        goto noGroundTest;
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x104));
+    goto groundHat;
+groundTest:
+    call.leave(s0, call.sp() + 0x60);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x104));
+groundHat:
+    call.move(a1, s0);
+    call.leave(a2, 0);
+    if (call.callGuest(8, kHdHatTest, kAfterHdHatTest2)) return;
+afterHdHatTest2:
+    call.leave(at, 0x40e00000); // 7.0f
+    f[21] = call.reg(at);
+    f[20] = f[0];
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
+    if (!bozo::fcond(ctx))
+        goto aboveGround;
+    call.move(a1, s0);
+    if (call.callGuest(8, kTireIsDrivableSlope, kAfterTireIsDrivableSlope)) return;
+afterTireIsDrivableSlope:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x11c));
+    if (call.reg64(v0) == 0)
+        goto notDrivable;
+    f[13] = bozo::fsub(ctx, f[21], f[20]);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(s1, call.reg(self) + 0x4474);
+    call.leave(v0, call.reg(a0) + call.reg(s5));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x118));
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x3b4);
+    call.leave(v0, call.reg(v1) + call.reg(s5));
+    f[2] = call.read<uint32_t>(call.reg(v0));
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xf4));
+    f[14] = call.read<uint32_t>(0x4f7718); // 0.04f
+    call.leave(s0, call.reg(a0) + call.reg(s5));
+    f[15] = call.read<uint32_t>(0x4f771c); // 0.01f
+    f[13] = bozo::fmul(ctx, f[13], f[0]);
+    f[12] = call.read<uint32_t>(call.reg(s0));
+    f[13] = bozo::fdiv(ctx, f[13], f[2]);
+    goto groundEaseStore;
+aboveGround:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xf4));
+    f[13] = 0;
+    call.leave(s0, call.reg(a1) + call.reg(s5));
+    goto groundEase;
+noGroundTest:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xf4));
+    f[13] = 0;
+    call.leave(s0, call.reg(v0) + call.reg(fp));
+groundEase:
+    f[12] = call.read<uint32_t>(call.reg(s0));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[13]));
+    call.leave(s1, call.reg(self) + 0x4474);
+    if (bozo::fcond(ctx))
+        goto groundBump;
+    call.leave(v0, call.reg(s1) + call.reg(s5));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xf4));
+    if (call.reg64(v1) != 0)
+        goto bumpUp;
+    f[14] = call.read<uint32_t>(0x4f7720); // 0.04f
+    f[15] = call.read<uint32_t>(0x4f7724); // 0.01f
+groundEaseStore:
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn14)) return;
+afterSmoothEasyIn14:
+    call.write<uint32_t>(call.reg(s0), f[0]);
+    goto groundBump;
+notDrivable:
+    call.leave(s1, call.reg(self) + 0x4474);
+groundBump:
+    call.leave(v0, call.reg(s1) + call.reg(fp));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xf4));
+    if (call.reg64(v1) == 0)
+        goto lookVector;
+bumpUp:
+    call.leave(v0, call.reg(s1) + call.reg(fp));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[1] = call.reg(at);
+    call.leave(v1, call.reg(a0) + call.reg(fp));
+    call.write<uint32_t>(call.reg(v0), 0);
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(v1), f[0]);
+lookVector:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xf4));
+    f[0] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    call.leave(v0, call.reg(a1) + call.reg(fp));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xe4));
+    f[1] = call.read<uint32_t>(call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xec));
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xf0));
+    call.leave(a2, call.reg(v0) + 0x41a0);
+    call.leave(a2, call.reg(self) + call.reg(a2));
+    call.write<uint32_t>(call.reg(s7) + 0x18, f[0]);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector5)) return;
+afterMathfSubVector5:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[2] = call.reg(at);
+    f[1] = call.read<uint32_t>(call.reg(v1) + 0x39c);
+    f[0] = call.read<uint32_t>(call.sp() + 0x48);
+    call.leave(v1, call.reg(s2) + call.reg(fp));
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 0x48, f[0]);
+    if (call.reg64(v0) == 0)
+        goto zoomDefault;
+    call.leave(v0, call.reg(self) + call.reg(s5));
+    call.leave(a0, 4);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s0, call.reg(self) + 0x4330);
+    if (call.reg64(v1) == call.reg64(a0))
+        goto zoomDefault;
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
+    call.leave(s0, call.reg(s0) + call.reg(s5));
+    f[14] = call.read<uint32_t>(0x4f7728); // 0.07f
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2018));
+    f[12] = call.read<uint32_t>(call.reg(s0));
+    f[15] = call.read<uint32_t>(0x4f772c); // 0.001f
+    f[13] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn15)) return;
+afterSmoothEasyIn15:
+    f[1] = f[0];
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.write<uint32_t>(call.reg(s0), f[1]);
+    if (!bozo::fcond(ctx))
+        goto zoomByPitch;
+    call.leave(at, 0x3f000000); // 0.5f
+    f[13] = call.reg(at);
+    call.leave(s0, call.reg(self) + 0x43b0);
+    goto zoomEase2;
+zoomByPitch:
+    f[0] = call.read<uint32_t>(0x4f7730); // 0.349066f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave(s0, call.reg(self) + 0x43b0);
+    if (!bozo::fcond(ctx))
+        goto zoomScaled;
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[13] = call.reg(at);
+    goto zoomEase2;
+zoomScaled:
+    f[1] = bozo::fdiv(ctx, f[1], f[0]);
+    call.leave(at, 0x3f000000); // 0.5f
+    f[0] = call.reg(at);
+    f[13] = bozo::fadd(ctx, f[1], f[0]);
+zoomEase2:
+    f[14] = call.read<uint32_t>(0x4f7734); // 0.04f
+    call.leave(v0, call.reg(s0) + call.reg(fp));
+    f[15] = call.read<uint32_t>(0x4f7738); // 0.001f
+    f[12] = call.read<uint32_t>(call.reg(v0));
+    if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn16)) return;
+afterSmoothEasyIn16:
+    f[13] = f[0];
+    goto angles;
+zoomDefault:
+    call.leave(at, 0x3f000000); // 0.5f
+    f[13] = call.reg(at);
+    call.leave(s0, call.reg(self) + 0x43b0);
+angles:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x100));
+    call.leave(v0, call.reg(s0) + call.reg(fp));
+    call.write<uint32_t>(call.reg(v0), f[13]);
+    call.leave(v1, call.reg(a1) + call.reg(fp));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x11c));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    call.leave(a2, call.reg(v0) + call.reg(fp));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x118));
+    f[0] = bozo::fmul(ctx, f[0], f[13]);
+    f[3] = call.read<uint32_t>(call.reg(a2));
+    call.leave(v1, call.reg(s7) + 0x20);
+    call.leave(v0, call.reg(a0) + call.reg(fp));
+    call.write<uint32_t>(call.sp() + 0x108, call.reg(v1));
+    f[0] = bozo::fmul(ctx, f[0], f[3]);
+    f[1] = call.read<uint32_t>(call.sp() + 0x48);
+    f[2] = call.read<uint32_t>(call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0xf8));
+    f[0] = bozo::fdiv(ctx, f[0], f[2]);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xe4));
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.sp() + 0x48, f[1]);
+    if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector)) return;
+afterMathfRotationFromVector:
+    f[1] = call.read<uint32_t>(call.sp() + 0x58);
+    call.leave(a1, call.reg(s7) + 0x60);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x108));
+    call.write<uint32_t>(call.reg(s7) + 0x68, f[1]);
+    f[0] = call.read<uint32_t>(call.sp() + 0x50);
+    call.write<uint32_t>(call.reg(s7) + 0x60, f[0]);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kCopyViewMatrix)) return;
+copyViewMatrix:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    call.leave(a0, call.reg(a1) << 6);
+    call.leave(a0, call.reg(a0) + 0x4060);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x108));
+    call.leave(a0, call.reg(self) + call.reg(a0));
+    if (call.callGuest(8, kMathfCopyMatrix, kViewDone)) return;
+viewDone:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
+rearView:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    f[12] = call.read<uint32_t>(call.reg(v0) + 0x3b4);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2018));
+    if (call.callGuest(8, kViewSetRearViewPos, kAfterViewSetRearViewPos)) return;
+afterViewSetRearViewPos:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x104));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
+    if (call.callGuest(8, kViewSetSkyTrans, kAfterViewSetSkyTrans)) return;
+afterViewSetSkyTrans:
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x43e0));
+skipView:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xd0));
+nextIndex:
+    call.leave(v1, call.reg(v1) + 1);
+loopTest:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a0)));
+    call.write<uint32_t>(call.sp() + 0xd0, call.reg(v1));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextView)) return;
+        goto nextView;
+    }
+restore:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x1b0));
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x1a0));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x190));
+    call.leave64(self, call.read<uint64_t>(call.sp() + 0x180));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x170));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x160));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x150));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x140));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x130));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x120));
+    f[23] = call.read<uint32_t>(call.sp() + 0x1d8);
+    f[22] = call.read<uint32_t>(call.sp() + 0x1d0);
+    f[21] = call.read<uint32_t>(call.sp() + 0x1c8);
+    f[20] = call.read<uint32_t>(call.sp() + 0x1c0);
+    call.leave(sp, call.sp() + 0x1e0);
+    return;
+}
+TMB_RESUMES(0x1135d0, 0x113638u, 0x113690u, 0x11369cu, 0x1136a8u, 0x1136d4u, 0x113708u, 0x11372cu, 0x113744u, 0x11374cu, 0x11375cu, 0x113760u, 0x113774u, 0x1137ccu, 0x1137dcu, 0x1137e0u, 0x1137f0u, 0x11381cu, 0x11384cu, 0x113868u, 0x113880u, 0x1138b4u, 0x1138d4u, 0x1138e4u, 0x11392cu, 0x113978u, 0x11398cu, 0x1139ccu, 0x113a0cu, 0x113a20u, 0x113a50u, 0x113a78u, 0x113a90u, 0x113aa0u, 0x113ab0u, 0x113ae0u, 0x113b28u, 0x113b50u, 0x113b6cu, 0x113b88u, 0x113ba0u, 0x113bb0u, 0x113bc8u, 0x113bd8u, 0x113be4u, 0x113bf4u, 0x113c1cu, 0x113c2cu, 0x113c3cu, 0x113c50u, 0x113c68u, 0x113c80u, 0x113c98u, 0x113ca8u, 0x113cbcu, 0x113cdcu, 0x113d10u, 0x113d34u, 0x113d44u, 0x113d4cu, 0x113d7cu, 0x113d8cu, 0x113d98u, 0x113da0u, 0x113db0u, 0x113df0u, 0x113e2cu, 0x113e34u, 0x113e40u, 0x113e7cu, 0x113eb0u, 0x113eb4u, 0x113eb8u, 0x113f28u, 0x113f38u, 0x113f84u, 0x113f9cu, 0x113fa8u, 0x113fd8u, 0x11400cu, 0x11403cu, 0x114044u, 0x114068u, 0x114080u, 0x114098u, 0x114110u, 0x114114u, 0x114118u, 0x114130u, 0x11415cu, 0x1141a0u, 0x1141b8u, 0x1141d8u, 0x114214u, 0x11421cu, 0x114230u, 0x114238u, 0x114258u, 0x114270u, 0x114280u, 0x114294u, 0x114298u, 0x1142c4u, 0x1142d8u, 0x1142e8u, 0x114304u, 0x11431cu, 0x11432cu, 0x114344u, 0x114358u, 0x11435cu, 0x114380u, 0x114394u, 0x1143a4u, 0x1143c0u, 0x1143d8u, 0x1143e8u, 0x114400u, 0x114414u, 0x114418u, 0x114430u, 0x114454u, 0x114470u, 0x114498u, 0x1144a4u, 0x1144acu, 0x1144e8u, 0x1144f0u, 0x114508u, 0x11451cu, 0x11452cu, 0x11453cu, 0x11457cu, 0x114580u, 0x1145b0u, 0x1145c8u, 0x1145d0u, 0x1145d4u, 0x114608u, 0x114610u, 0x11461cu, 0x114640u, 0x114690u, 0x1146a0u, 0x1146acu, 0x1146d8u, 0x1146e0u, 0x1146e8u, 0x1146ecu, 0x1146fcu, 0x11471cu, 0x11474cu, 0x1147acu, 0x1147d8u, 0x1147fcu, 0x114810u, 0x114824u, 0x11482cu, 0x114838u, 0x114890u, 0x1148acu, 0x1148c4u, 0x1148c8u, 0x1148d8u, 0x1148e4u, 0x1148e8u, 0x1148ecu, 0x1148f0u, 0x1148fcu);
+TMB_WAITS(0x1135d0);

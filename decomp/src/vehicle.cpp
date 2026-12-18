@@ -17730,3 +17730,630 @@ L1a7f78:
     return;
 }
 TMB_RESUMES(0x1a4238, 0x1a6eb4u, 0x1a6ec8u, 0x1a6ed8u, 0x1a6ee8u, 0x1a6f04u, 0x1a6f1cu, 0x1a6f2cu, 0x1a6f3cu, 0x1a705cu, 0x1a7064u);
+// void Vehicle::vehicleUpdatePosition(void): moves and turns the vehicle by its velocities for the frames of this
+// tick (+0x20c8), keeps its collision space (cs = +0x2018) and headlight in step.
+// - Drive reset: with +0x1ef8 set and both +0x3e0 and +0x1a8 non-zero, the speed (+0x2c4) is scaled by
+//   cosf(+0x1a8), the drive angles (+0x220) recomputed from the vector +0x1a0 (mathfRotationFromVector) with their x
+//   zeroed, the drive matrix (+0x190) rebuilt from them (mathfRotMatrixRPH) and +0x2f4 = 1.
+// - Attachment (+0x1ee4, -1 none): its entry (this +0x1a90 + 0xf0 * index) has a local point at +0x20; its world
+//   place, position (+0x1d0) + orientation (+0xd0, 3x3 on VU0) * point, is stored at entry +0x30 (before moving).
+// - Turning: the angular step (+0x1f0) times the frame count (at least 1; summed on VU0 in a loop, and the speed in
+//   f20 likewise) is made a matrix at +0x110 (mathfRotMatrixRPH), applied to the orientation (vu0MulMatrix3x3 into
+//   a 0x40-byte scratch at sp, copied back to +0xd0), which is re-orthonormalized (timer +0x2ec). The heading: +0x2e4
+//   = cs +0x60 before mathfRPHFromMatrix(orientation, cs +0x60), +0x2e8 = its change.
+// - With byte +0x474 set the drive matrix is orthonormalized too (timer +0x2f0) and the drive angles recomputed;
+//   else the drive angles are cs +0x60's quad, the drive matrix the orientation, and +0x230 the summed step.
+// - With an attachment its point is turned again and the vehicle moved so that the point stays where it was.
+// - Moving: travel (+0x1e0) = drive matrix * (0, speed, 0); position += travel; then travel = position - the last
+//   position (+0x250), which becomes the position. cs +0x10 = position, cs +0x20.. = the orientation (4 quads).
+// - +0x20d4 (a time) is zeroed when pad bytes +0x588 / +0x58a are pressed (mask 0xff00ff) with the slip (+0x2d4)
+//   over 0.855556, else counts on by the frame count.
+// - Headlights, while game +0x1b4160 is set and +0x580 is 1 or 2: switches +0x202c / +0x2030 on (hierSetSwitch 1),
+//   the light (+0x2024) on (+0x34 = 1), placed at position + orientation * (0, carLightOffY, carLightOffZ)
+//   (plightSetPosition) and aimed along row 1 of the matrix of (cs +0x60 + carLightP * pi / 180, cs +0x64, cs +0x68)
+//   (plightSetDirection). With game +0x1b4160 clear: the switches off and the light's +0x34 = 0.
+// - Then hdReparentCsGrid(cs), and with +0x20bc set hierSetCameraVehiclePos(&position, +0x20c0).
+// Frame 0x190: sp the rotated matrix, +0x40 an offset vector, +0x50 the attachment's place / the light position,
+// +0x60 the summed step, +0x80 / +0xc0 the light matrix / angles, +0xd0 / +0xd4 pointers kept, f20 at +0x180.
+// Registers: self (self) = this, orientation = +0xd0, position = +0x1d0, driveMatrix = +0x190, driveAngles = +0x220,
+// offset = sp +0x40, orthoTimer = +0x2ec, fp = the travel (+0x1e0), s0 = the step matrix (+0x110), later the light
+// position (sp +0x50); f20 = the speed.
+// The entry saves only self and ra before taking this; the other saves follow the resume point 0x1aace0.
+TMB_ROUTINE(0x1aacd0, "vehicleUpdatePosition__7Vehicle", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, self = 17, orthoTimer = 18, offset = 19, driveAngles = 20, orientation = 21, position = 22, driveMatrix = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kHdReparentCsGrid = 0x1c89e8, kHierSetSwitch = 0x1d4ff8, kHierSetCameraVehiclePos = 0x1d5028, kMathfRotMatrixRPH = 0x1db230, kMathfRPHFromMatrix = 0x1dbc60, kMathfRotationFromVector = 0x1dbd98, kMathfSetFVector = 0x1dc008, kMathfOrthonormalizeOverTime = 0x1dc0b8, kVu0MulMatrix3x3 = 0x1dcc08, kPlightSetPosition = 0x1eb180, kPlightSetDirection = 0x1eb1a0, kCosf = 0x2138b0, kAfterCosf = 0x1aad48, kAfterDriveAngles = 0x1aad60, kAfterDriveMatrix = 0x1aad70, kAfterStepMatrix = 0x1aae84, kAfterRotate = 0x1aae94, kAfterOrthonormalize = 0x1aaec0, kAfterHeading = 0x1aaed8, kAfterDriveOrthonormalize = 0x1aaf00, kAfterDriveAnglesAgain = 0x1aaf0c, kAfterForward = 0x1aafdc, kAfterSwitchOn1 = 0x1ab0e4, kAfterSwitchOn2 = 0x1ab0f8, kAfterLightOffset = 0x1ab120, kAfterPlightSetPosition = 0x1ab168, kAfterLightMatrix = 0x1ab1ac, kAfterPlightSetDirection = 0x1ab1c0, kAfterSwitchOff1 = 0x1ab1d8, kAfterSwitchOff2 = 0x1ab1ec, kAfterHdReparentCsGrid = 0x1ab200, kAfterHierSetCameraVehiclePos = 0x1ab218, kSumSteps = 0x1aae38, kSaveRest = 0x1aace0, kNoDriveReset = 0x1aad7c, kAttachment = 0x1aad80, kAttachmentIndex = 0x1aad84, kAttachmentPlace = 0x1aadd0, kNoAttachment = 0x1aade8, kAngularStep = 0x1aadf8, kSingleStep = 0x1aae68, kTurn = 0x1aae7c, kCopyOrientation = 0x1aaf14, kKeepAttachment = 0x1aaf54, kMove = 0x1aafc8, kCountTime = 0x1ab098, kLights = 0x1ab0a4, kSwitchOn2 = 0x1ab0e8, kHeadlight = 0x1ab0fc, kLightsOff = 0x1ab1c8, kSwitchOff2 = 0x1ab1dc, kHeadlightOff = 0x1ab1f0, kReparent = 0x1ab1f8, kRestore = 0x1ab21c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSaveRest:
+        goto saveRest;
+    case kAfterCosf:
+        goto afterCosf;
+    case kAfterDriveAngles:
+        goto afterDriveAngles;
+    case kAfterDriveMatrix:
+        goto afterDriveMatrix;
+    case kNoDriveReset:
+        goto noDriveReset;
+    case kAttachment:
+        goto attachment;
+    case kAttachmentIndex:
+        goto attachmentIndex;
+    case kAttachmentPlace:
+        goto attachmentPlace;
+    case kNoAttachment:
+        goto noAttachment;
+    case kAngularStep:
+        goto angularStep;
+    case kSumSteps:
+        goto sumSteps;
+    case kSingleStep:
+        goto singleStep;
+    case kTurn:
+        goto turn;
+    case kAfterStepMatrix:
+        goto afterStepMatrix;
+    case kAfterRotate:
+        goto afterRotate;
+    case kAfterOrthonormalize:
+        goto afterOrthonormalize;
+    case kAfterHeading:
+        goto afterHeading;
+    case kAfterDriveOrthonormalize:
+        goto afterDriveOrthonormalize;
+    case kAfterDriveAnglesAgain:
+        goto afterDriveAnglesAgain;
+    case kCopyOrientation:
+        goto copyOrientation;
+    case kKeepAttachment:
+        goto keepAttachment;
+    case kMove:
+        goto move;
+    case kAfterForward:
+        goto afterForward;
+    case kCountTime:
+        goto countTime;
+    case kLights:
+        goto lights;
+    case kAfterSwitchOn1:
+        goto afterSwitchOn1;
+    case kSwitchOn2:
+        goto switchOn2;
+    case kAfterSwitchOn2:
+        goto afterSwitchOn2;
+    case kHeadlight:
+        goto headlight;
+    case kAfterLightOffset:
+        goto afterLightOffset;
+    case kAfterPlightSetPosition:
+        goto afterPlightSetPosition;
+    case kAfterLightMatrix:
+        goto afterLightMatrix;
+    case kAfterPlightSetDirection:
+        goto afterPlightSetDirection;
+    case kLightsOff:
+        goto lightsOff;
+    case kAfterSwitchOff1:
+        goto afterSwitchOff1;
+    case kSwitchOff2:
+        goto switchOff2;
+    case kAfterSwitchOff2:
+        goto afterSwitchOff2;
+    case kHeadlightOff:
+        goto headlightOff;
+    case kReparent:
+        goto reparent;
+    case kAfterHdReparentCsGrid:
+        goto afterHdReparentCsGrid;
+    case kAfterHierSetCameraVehiclePos:
+        goto afterHierSetCameraVehiclePos;
+    case kRestore:
+        goto restore;
+    default:
+        return;
+    }
+    call.open64(0x190, {{self, 0xf0}, {ra, 0x170}});
+    call.move(self, a0);
+saveRest:
+    call.write<uint64_t>(call.sp() + 0x160, call.reg64(fp));
+    call.write<uint64_t>(call.sp() + 0x150, call.reg64(driveMatrix));
+    call.write<uint64_t>(call.sp() + 0x140, call.reg64(position));
+    call.write<uint64_t>(call.sp() + 0x130, call.reg64(orientation));
+    call.write<uint64_t>(call.sp() + 0x120, call.reg64(driveAngles));
+    call.write<uint64_t>(call.sp() + 0x110, call.reg64(offset));
+    call.write<uint64_t>(call.sp() + 0x100, call.reg64(orthoTimer));
+    call.write<uint64_t>(call.sp() + 0xe0, call.reg64(s0));
+    call.write<uint32_t>(call.sp() + 0x180, f[20]);
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x1ef8));
+    call.leave(driveAngles, call.reg(self) + 0x220);
+    if (call.reg64(v0) == 0)
+        goto noDriveReset;
+    f[0] = call.read<uint32_t>(call.reg(self) + 0x3e0);
+    f[20] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
+    call.leave(driveMatrix, call.reg(self) + 0x190);
+    if (bozo::fcond(ctx))
+        goto attachment;
+    f[12] = call.read<uint32_t>(call.reg(self) + 0x1a8);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[20]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x1ee4));
+        goto attachmentIndex;
+    }
+    if (call.callGuest(8, kCosf, kAfterCosf)) return; // f12 = +0x1a8
+afterCosf:
+    f[1] = call.read<uint32_t>(call.reg(self) + 0x2c4);
+    call.move(a0, driveAngles);
+    call.leave(a1, call.reg(self) + 0x1a0);
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(self) + 0x2c4, f[1]);
+    if (call.callGuest(8, kMathfRotationFromVector, kAfterDriveAngles)) return;
+afterDriveAngles:
+    call.write<uint32_t>(call.reg(self) + 0x220, f[20]);
+    call.move(a0, driveMatrix);
+    call.move(a1, driveAngles);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterDriveMatrix)) return;
+afterDriveMatrix:
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(self) + 0x2f4, call.reg(v0));
+    goto attachment;
+noDriveReset:
+    call.leave(driveMatrix, call.reg(self) + 0x190);
+attachment:
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x1ee4));
+attachmentIndex:
+    call.leave(v0, 0xffffffff);
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, 0xf0);
+        if (c)
+            goto noAttachment;
+    }
+    call.leave(orientation, call.reg(self) + 0xd0);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
+    call.leave(offset, call.sp() + 0x40);
+    call.leave(v0, call.reg(v0) + 0x1a90);
+    call.leave(v0, call.reg(self) + call.reg(v0));
+    call.leave(v1, call.reg(v0) + 0x20);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aada8))
+        tmb::decomp::lifted::ld128(call, call.reg(orientation), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aadac))
+        tmb::decomp::lifted::ld128(call, call.reg(v1), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aadb0))
+        tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aadb4))
+        tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aadb8))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aadbc))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aadc0))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aadc4))
+        tmb::decomp::lifted::st128(call, call.reg(offset), &vf[16]);
+    call.leave(v0, call.reg(v0) + 0x30);
+    call.leave(position, call.reg(self) + 0x1d0);
+attachmentPlace:
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aadd0))
+        tmb::decomp::lifted::ld128(call, call.reg(position), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aadd4))
+        tmb::decomp::lifted::ld128(call, call.reg(offset), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aadd8))
+        bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaddc))
+        tmb::decomp::lifted::st128(call, call.reg(v0), &vf[13]);
+    call.leave(v0, call.sp() + 0x60);
+    goto angularStep;
+noAttachment:
+    call.leave(orientation, call.reg(self) + 0xd0);
+    call.leave(offset, call.sp() + 0x40);
+    call.leave(position, call.reg(self) + 0x1d0);
+    call.leave(v0, call.sp() + 0x60);
+angularStep:
+    call.leave(a2, call.reg(self) + 0x1f0);
+    call.write<uint32_t>(call.sp() + 0xd0, call.reg(v0));
+    call.move(a1, v0);
+    tmb::decomp::lifted::ld128(call, call.reg(a2), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, call.reg(a1), &call.ctx->r[v0]);
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x20c8));
+    call.leave(v1, 1);
+    f[20] = call.read<uint32_t>(call.reg(self) + 0x2c4);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a0)));
+    f[0] = f[20];
+    if (call.reg64(v0) == 0)
+        goto singleStep;
+    call.leave(v0, call.reg(self) + 0x250);
+    call.leave(s0, call.reg(self) + 0x110);
+    call.write<uint32_t>(call.sp() + 0xd4, call.reg(v0));
+    call.leave(orthoTimer, call.reg(self) + 0x2ec);
+    call.leave(fp, call.reg(self) + 0x1e0);
+sumSteps:
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aae38))
+        tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aae3c))
+        tmb::decomp::lifted::ld128(call, call.reg(a2), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aae40))
+        bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aae44))
+        tmb::decomp::lifted::st128(call, call.reg(a1), &vf[13]);
+    call.leave(v1, call.reg(v1) + 1);
+    f[20] = bozo::fadd(ctx, f[20], f[0]);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a0)));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kSumSteps)) return;
+        goto sumSteps;
+    }
+    goto turn;
+singleStep:
+    call.leave(v1, call.reg(self) + 0x250);
+    call.leave(s0, call.reg(self) + 0x110);
+    call.write<uint32_t>(call.sp() + 0xd4, call.reg(v1));
+    call.leave(orthoTimer, call.reg(self) + 0x2ec);
+    call.leave(fp, call.reg(self) + 0x1e0);
+turn:
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterStepMatrix)) return;
+afterStepMatrix:
+    call.move(a2, orientation);
+    call.move(a1, s0);
+    call.move(a0, sp);
+    if (call.callGuest(8, kVu0MulMatrix3x3, kAfterRotate)) return;
+afterRotate:
+    tmb::decomp::lifted::ld128(call, call.sp(), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, call.reg(orientation), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(orientation) + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x20), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x30), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, (call.reg(orientation) + 0x20), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(orientation) + 0x30), &call.ctx->r[v1]);
+    call.move(a1, orthoTimer);
+    call.move(a0, orientation);
+    if (call.callGuest(8, kMathfOrthonormalizeOverTime, kAfterOrthonormalize)) return;
+afterOrthonormalize:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x2018));
+    call.move(a0, orientation);
+    f[0] = call.read<uint32_t>(call.reg(a1) + 0x60);
+    call.leave(a1, call.reg(a1) + 0x60);
+    call.write<uint32_t>(call.reg(self) + 0x2e4, f[0]);
+    if (call.callGuest(8, kMathfRPHFromMatrix, kAfterHeading)) return;
+afterHeading:
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x2018));
+    f[1] = call.read<uint32_t>(call.reg(self) + 0x2e4);
+    f[0] = call.read<uint32_t>(call.reg(a0) + 0x60);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(self) + 0x474))));
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(self) + 0x2e8, f[0]);
+    if (call.reg64(v0) == 0)
+        goto copyOrientation;
+    call.move(a0, driveMatrix);
+    call.leave(a1, call.reg(self) + 0x2f0);
+    if (call.callGuest(8, kMathfOrthonormalizeOverTime, kAfterDriveOrthonormalize)) return;
+afterDriveOrthonormalize:
+    call.move(a0, driveAngles);
+    call.leave(a1, call.reg(self) + 0x1a0);
+    if (call.callGuest(8, kMathfRotationFromVector, kAfterDriveAnglesAgain)) return;
+afterDriveAnglesAgain:
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x1ee4));
+    goto keepAttachment;
+copyOrientation:
+    call.leave(a0, call.reg(a0) + 0x60);
+    tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, call.reg(driveAngles), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, call.reg(orientation), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, call.reg(driveMatrix), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(driveMatrix) + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x20), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x30), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, (call.reg(driveMatrix) + 0x20), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(driveMatrix) + 0x30), &call.ctx->r[v1]);
+    call.leave(a0, call.reg(self) + 0x230);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xd0));
+    tmb::decomp::lifted::ld128(call, call.reg(v1), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x1ee4));
+keepAttachment:
+    call.leave(v0, 0xffffffff);
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, 0xf0);
+        if (c)
+            goto move;
+    }
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
+    call.leave(v0, call.reg(v0) + 0x1a90);
+    call.leave(v0, call.reg(self) + call.reg(v0));
+    call.leave(v1, call.reg(v0) + 0x20);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaf70))
+        tmb::decomp::lifted::ld128(call, call.reg(orientation), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaf74))
+        tmb::decomp::lifted::ld128(call, call.reg(v1), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaf78))
+        tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaf7c))
+        tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaf80))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaf84))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaf88))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaf8c))
+        tmb::decomp::lifted::st128(call, call.reg(offset), &vf[16]);
+    call.leave(a0, call.sp() + 0x50);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaf94))
+        tmb::decomp::lifted::ld128(call, call.reg(position), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaf98))
+        tmb::decomp::lifted::ld128(call, call.reg(offset), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaf9c))
+        bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafa0))
+        tmb::decomp::lifted::st128(call, call.reg(a0), &vf[13]);
+    call.leave(v0, call.reg(v0) + 0x30);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafa8))
+        tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafac))
+        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafb0))
+        bozo::vu0::sub(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafb4))
+        tmb::decomp::lifted::st128(call, call.reg(offset), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafb8))
+        tmb::decomp::lifted::ld128(call, call.reg(position), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafbc))
+        tmb::decomp::lifted::ld128(call, call.reg(offset), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafc0))
+        bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafc4))
+        tmb::decomp::lifted::st128(call, call.reg(position), &vf[13]);
+move:
+    f[12] = 0;
+    f[13] = f[20];
+    call.move(a0, offset);
+    f[14] = f[12];
+    if (call.callGuest(8, kMathfSetFVector, kAfterForward)) return;
+afterForward:
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafdc))
+        tmb::decomp::lifted::ld128(call, call.reg(driveMatrix), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafe0))
+        tmb::decomp::lifted::ld128(call, call.reg(offset), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafe4))
+        tmb::decomp::lifted::ld128(call, (call.reg(driveMatrix) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafe8))
+        tmb::decomp::lifted::ld128(call, (call.reg(driveMatrix) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aafec))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaff0))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaff4))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaff8))
+        tmb::decomp::lifted::st128(call, call.reg(fp), &vf[16]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1aaffc))
+        tmb::decomp::lifted::ld128(call, call.reg(position), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab000))
+        tmb::decomp::lifted::ld128(call, call.reg(fp), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab004))
+        bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab008))
+        tmb::decomp::lifted::st128(call, call.reg(position), &vf[13]);
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab010))
+        tmb::decomp::lifted::ld128(call, call.reg(position), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab014))
+        tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab018))
+        bozo::vu0::sub(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab01c))
+        tmb::decomp::lifted::st128(call, call.reg(fp), &vf[13]);
+    call.move(v1, v0);
+    tmb::decomp::lifted::ld128(call, call.reg(position), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x2018));
+    call.leave(v1, call.reg(a1) + 0x10);
+    tmb::decomp::lifted::ld128(call, call.reg(position), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(a1, call.reg(a1) + 0x20);
+    tmb::decomp::lifted::ld128(call, call.reg(orientation), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, call.reg(a1), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(a1) + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x20), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x30), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, (call.reg(a1) + 0x20), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(a1) + 0x30), &call.ctx->r[v1]);
+    call.leave64(a0, call.read<uint64_t>(call.reg(self) + 0x588));
+    call.leave(v0, 0xff0000);
+    call.leave64(v0, call.reg64(v0) | 0xffull);
+    call.leave64(a0, call.reg64(a0) & call.reg64(v0));
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x20d4));
+        goto countTime;
+    }
+    f[1] = call.read<uint32_t>(call.reg(self) + 0x2d4);
+    f[0] = call.read<uint32_t>(0x4fa074); // 0.855556f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x20d4));
+        goto countTime;
+    }
+    call.write<uint32_t>(call.reg(self) + 0x20d4, 0);
+    goto lights;
+countTime:
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x20c8));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(self) + 0x20d4, call.reg(v0));
+lights:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x1b0000);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x4160));
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x202c));
+        goto lightsOff;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x580));
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.leave(v0, call.reg64(v0) < 0x2ull);
+    if (call.reg64(v0) == 0)
+        goto reparent;
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x202c));
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x2030));
+        goto switchOn2;
+    }
+    call.leave(a1, 1);
+    if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOn1)) return;
+afterSwitchOn1:
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x2030));
+switchOn2:
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x2024));
+        goto headlight;
+    }
+    call.leave(a1, 1);
+    if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOn2)) return;
+afterSwitchOn2:
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x2024));
+headlight:
+    call.leave(s0, call.sp() + 0x50);
+    if (call.reg64(v1) == 0)
+        goto reparent;
+    call.leave(v0, 1);
+    f[12] = 0;
+    call.move(a0, s0);
+    f[13] = call.read<uint32_t>(sym::carLightOffY);
+    f[14] = call.read<uint32_t>(sym::carLightOffZ);
+    call.write<uint32_t>(call.reg(v1) + 0x34, call.reg(v0));
+    if (call.callGuest(8, kMathfSetFVector, kAfterLightOffset)) return;
+afterLightOffset:
+    call.leave(v0, call.sp() + 0x70);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab124))
+        tmb::decomp::lifted::ld128(call, call.reg(orientation), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab128))
+        tmb::decomp::lifted::ld128(call, call.reg(s0), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab12c))
+        tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab130))
+        tmb::decomp::lifted::ld128(call, (call.reg(orientation) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab134))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab138))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab13c))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab140))
+        tmb::decomp::lifted::st128(call, call.reg(v0), &vf[16]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab144))
+        tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab148))
+        tmb::decomp::lifted::ld128(call, call.reg(position), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab14c))
+        bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab150))
+        tmb::decomp::lifted::st128(call, call.reg(s0), &vf[13]);
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x2024));
+    f[12] = call.read<uint32_t>(call.sp() + 0x50);
+    f[13] = call.read<uint32_t>(call.sp() + 0x54);
+    f[14] = call.read<uint32_t>(call.sp() + 0x58);
+    if (call.callGuest(8, kPlightSetPosition, kAfterPlightSetPosition)) return;
+afterPlightSetPosition:
+    f[1] = call.read<uint32_t>(sym::carLightP);
+    call.leave(a0, call.sp() + 0x80);
+    f[0] = call.read<uint32_t>(0x4fa078); // 3.14159f
+    call.leave(a1, call.sp() + 0xc0);
+    call.leave(at, 0x43340000); // 180.0f
+    f[2] = call.reg(at);
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x2018));
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x60);
+    f[1] = bozo::fdiv(ctx, f[1], f[2]);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 0xc0, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x64);
+    call.write<uint32_t>(call.sp() + 0xc4, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    call.write<uint32_t>(call.sp() + 0xc8, f[0]);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kAfterLightMatrix)) return;
+afterLightMatrix:
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x2024));
+    f[12] = call.read<uint32_t>(call.sp() + 0x90);
+    f[13] = call.read<uint32_t>(call.sp() + 0x94);
+    f[14] = call.read<uint32_t>(call.sp() + 0x98);
+    if (call.callGuest(8, kPlightSetDirection, kAfterPlightSetDirection)) return;
+afterPlightSetDirection:
+    goto reparent;
+lightsOff:
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x2030));
+        goto switchOff2;
+    }
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOff1)) return;
+afterSwitchOff1:
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x2030));
+switchOff2:
+    if (call.reg64(a0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x2024));
+        goto headlightOff;
+    }
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterSwitchOff2)) return;
+afterSwitchOff2:
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x2024));
+headlightOff:
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint32_t>(call.reg(v0) + 0x34, 0);
+        goto reparent;
+    }
+reparent:
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x2018));
+    if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
+afterHdReparentCsGrid:
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x20bc));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x170));
+    if (call.reg64(v0) == 0)
+        goto restore;
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x20c0));
+    call.move(a0, position);
+    if (call.callGuest(8, kHierSetCameraVehiclePos, kAfterHierSetCameraVehiclePos)) return;
+afterHierSetCameraVehiclePos:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x170));
+restore:
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x160));
+    call.leave64(driveMatrix, call.read<uint64_t>(call.sp() + 0x150));
+    call.leave64(position, call.read<uint64_t>(call.sp() + 0x140));
+    call.leave64(orientation, call.read<uint64_t>(call.sp() + 0x130));
+    call.leave64(driveAngles, call.read<uint64_t>(call.sp() + 0x120));
+    call.leave64(offset, call.read<uint64_t>(call.sp() + 0x110));
+    call.leave64(orthoTimer, call.read<uint64_t>(call.sp() + 0x100));
+    call.leave64(self, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0xe0));
+    f[20] = call.read<uint32_t>(call.sp() + 0x180);
+    call.leave(sp, call.sp() + 0x190);
+    return;
+}
+TMB_RESUMES(0x1aacd0, 0x1aace0u, 0x1aad48u, 0x1aad60u, 0x1aad70u, 0x1aad7cu, 0x1aad80u, 0x1aad84u, 0x1aadd0u, 0x1aade8u, 0x1aadf8u, 0x1aae38u, 0x1aae68u, 0x1aae7cu, 0x1aae84u, 0x1aae94u, 0x1aaec0u, 0x1aaed8u, 0x1aaf00u, 0x1aaf0cu, 0x1aaf14u, 0x1aaf54u, 0x1aafc8u, 0x1aafdcu, 0x1ab098u, 0x1ab0a4u, 0x1ab0e4u, 0x1ab0e8u, 0x1ab0f8u, 0x1ab0fcu, 0x1ab120u, 0x1ab168u, 0x1ab1acu, 0x1ab1c0u, 0x1ab1c8u, 0x1ab1d8u, 0x1ab1dcu, 0x1ab1ecu, 0x1ab1f0u, 0x1ab1f8u, 0x1ab200u, 0x1ab218u, 0x1ab21cu);
+TMB_WAITS(0x1aacd0);

@@ -8531,3 +8531,726 @@ restore:
 }
 TMB_RESUMES(0x1c8db0, 0x1c8e18u, 0x1c8e38u, 0x1c8e48u, 0x1c8e54u, 0x1c8ebcu, 0x1c8ec4u, 0x1c8ef8u, 0x1c8f10u, 0x1c8f20u, 0x1c8f3cu, 0x1c8f4cu, 0x1c8f88u, 0x1c8f90u, 0x1c8fc0u, 0x1c8fc4u, 0x1c8fd8u, 0x1c8fe8u, 0x1c9000u, 0x1c9010u, 0x1c9044u, 0x1c904cu, 0x1c9074u, 0x1c9078u, 0x1c908cu, 0x1c909cu, 0x1c90b4u, 0x1c90c4u, 0x1c90f8u, 0x1c9100u, 0x1c9128u, 0x1c912cu, 0x1c9140u, 0x1c9150u, 0x1c9168u, 0x1c9178u, 0x1c91acu, 0x1c91b4u, 0x1c91dcu, 0x1c91e0u, 0x1c91f4u, 0x1c9204u, 0x1c921cu, 0x1c922cu, 0x1c9260u, 0x1c9268u, 0x1c9290u, 0x1c9294u, 0x1c92acu, 0x1c92bcu, 0x1c92ccu, 0x1c92dcu, 0x1c92ecu, 0x1c92fcu, 0x1c931cu, 0x1c9350u, 0x1c93c4u, 0x1c93e4u, 0x1c9404u, 0x1c9424u, 0x1c9444u, 0x1c946cu, 0x1c9480u, 0x1c9494u, 0x1c94a8u, 0x1c94d0u, 0x1c9540u, 0x1c9580u, 0x1c959cu, 0x1c95acu, 0x1c95bcu, 0x1c95c8u, 0x1c95e8u, 0x1c9608u, 0x1c9628u, 0x1c9688u, 0x1c96c0u, 0x1c96e8u, 0x1c96f8u, 0x1c9708u, 0x1c970cu, 0x1c9730u, 0x1c9744u, 0x1c9758u, 0x1c976cu, 0x1c9794u, 0x1c979cu, 0x1c97b8u, 0x1c97ccu, 0x1c97d4u, 0x1c97fcu, 0x1c9800u, 0x1c981cu);
 TMB_WAITS(0x1c8db0);
+// void hdTerrain(void): tests the collision space's points and edges against the terrain. The collision space's
+// matrix (hdCsTestPts' first word, +0x20) and translation (hdEndPt) place a local point p as M * p + T (VU0: three
+// madds and the translation times vf0.w). A terrain result is 0x40 bytes: +8 a height, +0x24 a distance, byte +0x30
+// "hit"; a hit is merged into hdResult[k] (0x40 each) unless that slot already holds a hit with a higher +8.
+// - Points 0..3 (hdCsTestPts +0x70 + 16i): hdWsEndPt = the world point, hdWsStartPt = it raised by 6.5 in z;
+//   sysZeroQBuf(sp, 4), terrainGetHAT(&hdWsEndPt, 6.5, sp, 0). A negative distance is made positive (the hit
+//   dropped below -10); a positive one drops the hit. Merged into hdResult[i].
+// - Edges 4..8 (hdCsPtIndex = k; jump table at 0x4f2660 by k - 4): start / end copied to sp +0x40 / +0x50 from
+//   hdCsTestPts +0xb0/+0xc0, +0xd0/+0xc0, +0xe0/+0xd0, +0xe0/+0xb0, +0xf0/+0x100 (mathfCopyVector), placed in the
+//   world (hdWsEndPt the end, hdWsStartPt the start), their heights over the terrain taken (terrainGetQuickHAT:
+//   start f21, end f20). With either under -10 the edge is skipped; else terrainCollision(start, end, sp) merged
+//   into hdResult[k], and hdBothInCollision / hdStartPtOut / hdEndPtOut set for both under 0 / start over and end
+//   under / start under and end over. With a hit: both in, hdBothIn(&start, &end, k); start out only,
+//   hdStartOut(&start, &end, k); end out (or both out), terrainCollision(end, start, sp) merged into hdResult[k + 6]
+//   and hdEndOut / hdBothOut(&start, &end, k, 0).
+// - Then hdTerrainCheckPt(k) for k = 15..24; hdCsTestPts +4 = hdPtIndex, and hdTerrainCheckPt(k) for the points
+//   added since the start (from the saved hdPtIndex up to the current one).
+// Registers: k (k) the point / edge index; start (start) sp +0x40, end (end) sp +0x50; s7, s6 and fp 0x520000 (the page
+// of hdWsEndPt / hdWsStartPt); s5 &hdWsStartPt, then the saved hdPtIndex; s1 the test point's offset (0x70 + 16i),
+// then &hdWsEndPt; s0 &hdWsEndPt, then &hdWsStartPt; f20 6.5 then the end's height, f21 the start's height (both
+// saved at sp +0x100 / +0x108).
+TMB_ROUTINE(0x1cc7a0, "hdTerrain__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, k = 18, end = 19, start = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kHdTerrainCheckPt = 0x1cce58, kHdBothIn = 0x1ce458, kHdBothOut = 0x1ce588, kHdStartOut = 0x1ce738, kHdEndOut = 0x1ce958, kMathfCopyVector = 0x1daf88, kSysZeroQBuf = 0x1eeafc, kTerrainGetHAT = 0x1efa38, kTerrainGetQuickHAT = 0x1f02b8, kTerrainCollision = 0x1f2140, kAfterPointClear = 0x1cc868, kAfterPointHAT = 0x1cc87c, kAfterEdge01Start = 0x1cc9a4, kAfterEdge01End = 0x1cc9b4, kAfterEdge2Start = 0x1cc9cc, kAfterEdge2End = 0x1cc9dc, kAfterEdge3Start = 0x1cc9f4, kAfterEdge3End = 0x1cca04, kAfterEdge4Start = 0x1cca1c, kAfterEdge4End = 0x1cca2c, kAfterStartHeight = 0x1cca9c, kAfterEndHeight = 0x1ccaa8, kAfterEdgeClear = 0x1ccae4, kAfterEdgeCollision = 0x1ccaf4, kAfterHdBothIn = 0x1ccc1c, kAfterBothOutClear = 0x1ccc40, kAfterBothOutCollision = 0x1ccc50, kAfterHdBothOut = 0x1ccce4, kAfterHdStartOut = 0x1cccfc, kAfterEndOutClear = 0x1ccd14, kAfterEndOutCollision = 0x1ccd24, kEdgeDone = 0x1ccdb8, kAfterFixedPoint = 0x1ccdd8, kAfterAddedPoint = 0x1cce08, kNextPoint = 0x1cc800, kNextEdge = 0x1cc958, kNextFixedPoint = 0x1ccdd0, kNextAddedPoint = 0x1cce00, kEdge0 = 0x1cc980, kEdge1 = 0x1cc990, kEdge2 = 0x1cc9bc, kEdge3 = 0x1cc9e4, kEdge4 = 0x1cca0c, kPositiveDistance = 0x1cc8b4, kMergePoint = 0x1cc8bc, kCopyPoint = 0x1cc8f8, kStorePoint = 0x1cc8fc, kPointDone = 0x1cc938, kEdgeStart01 = 0x1cc99c, kPlaceEdge = 0x1cca30, kCopyEdge = 0x1ccb38, kStoreEdge = 0x1ccb3c, kEdgeFlags = 0x1ccb7c, kStartOver = 0x1ccbac, kNotStartOut = 0x1ccbd4, kEndOver = 0x1ccbdc, kByFlags = 0x1ccc00, kNotBothIn = 0x1ccc24, kCopyBothOut = 0x1ccc90, kStoreBothOut = 0x1ccc94, kBothOut = 0x1cccd0, kStartOut = 0x1cccec, kNotStartOutFlag = 0x1ccd04, kCopyEndOut = 0x1ccd64, kStoreEndOut = 0x1ccd68, kEndOut = 0x1ccda4, kEdgeNext = 0x1ccdbc, kRestore = 0x1cce1c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextPoint:
+        goto nextPoint;
+    case kAfterPointClear:
+        goto afterPointClear;
+    case kAfterPointHAT:
+        goto afterPointHAT;
+    case kPositiveDistance:
+        goto positiveDistance;
+    case kMergePoint:
+        goto mergePoint;
+    case kCopyPoint:
+        goto copyPoint;
+    case kStorePoint:
+        goto storePoint;
+    case kPointDone:
+        goto pointDone;
+    case kNextEdge:
+        goto nextEdge;
+    case kEdge0:
+        goto edge0;
+    case kEdge1:
+        goto edge1;
+    case kEdgeStart01:
+        goto edgeStart01;
+    case kAfterEdge01Start:
+        goto afterEdge01Start;
+    case kAfterEdge01End:
+        goto afterEdge01End;
+    case kEdge2:
+        goto edge2;
+    case kAfterEdge2Start:
+        goto afterEdge2Start;
+    case kAfterEdge2End:
+        goto afterEdge2End;
+    case kEdge3:
+        goto edge3;
+    case kAfterEdge3Start:
+        goto afterEdge3Start;
+    case kAfterEdge3End:
+        goto afterEdge3End;
+    case kEdge4:
+        goto edge4;
+    case kAfterEdge4Start:
+        goto afterEdge4Start;
+    case kAfterEdge4End:
+        goto afterEdge4End;
+    case kPlaceEdge:
+        goto placeEdge;
+    case kAfterStartHeight:
+        goto afterStartHeight;
+    case kAfterEndHeight:
+        goto afterEndHeight;
+    case kAfterEdgeClear:
+        goto afterEdgeClear;
+    case kAfterEdgeCollision:
+        goto afterEdgeCollision;
+    case kCopyEdge:
+        goto copyEdge;
+    case kStoreEdge:
+        goto storeEdge;
+    case kEdgeFlags:
+        goto edgeFlags;
+    case kStartOver:
+        goto startOver;
+    case kNotStartOut:
+        goto notStartOut;
+    case kEndOver:
+        goto endOver;
+    case kByFlags:
+        goto byFlags;
+    case kAfterHdBothIn:
+        goto afterHdBothIn;
+    case kNotBothIn:
+        goto notBothIn;
+    case kAfterBothOutClear:
+        goto afterBothOutClear;
+    case kAfterBothOutCollision:
+        goto afterBothOutCollision;
+    case kCopyBothOut:
+        goto copyBothOut;
+    case kStoreBothOut:
+        goto storeBothOut;
+    case kBothOut:
+        goto bothOut;
+    case kAfterHdBothOut:
+        goto afterHdBothOut;
+    case kStartOut:
+        goto startOut;
+    case kAfterHdStartOut:
+        goto afterHdStartOut;
+    case kNotStartOutFlag:
+        goto notStartOutFlag;
+    case kAfterEndOutClear:
+        goto afterEndOutClear;
+    case kAfterEndOutCollision:
+        goto afterEndOutCollision;
+    case kCopyEndOut:
+        goto copyEndOut;
+    case kStoreEndOut:
+        goto storeEndOut;
+    case kEndOut:
+        goto endOut;
+    case kEdgeDone:
+        goto edgeDone;
+    case kEdgeNext:
+        goto edgeNext;
+    case kNextFixedPoint:
+        goto nextFixedPoint;
+    case kAfterFixedPoint:
+        goto afterFixedPoint;
+    case kNextAddedPoint:
+        goto nextAddedPoint;
+    case kAfterAddedPoint:
+        goto afterAddedPoint;
+    case kRestore:
+        goto restore;
+    default:
+        return;
+    }
+    call.open64(0x110, {{s7, 0xd0}, {s6, 0xc0}, {fp, 0xe0}, {s5, 0xb0}, {start, 0xa0}, {end, 0x90}, {k, 0x80}, {s1, 0x70}, {s0, 0x60}, {ra, 0xf0}});
+    call.leave(s7, 0x520000);
+    call.write<uint32_t>(call.sp() + 0x100, f[20]);
+    call.leave(s6, 0x520000);
+    call.move(fp, s6);
+    call.leave(s5, call.reg(s6) + 0x53c0); // hdWsStartPt
+    call.leave(start, call.sp() + 0x40);
+    call.leave(end, call.sp() + 0x50);
+    call.leave(k, 0);
+    call.leave(s1, 0x70);
+    call.leave(s0, call.reg(s7) + 0x53b0); // hdWsEndPt
+    call.write<uint32_t>(call.sp() + 0x108, f[21]);
+    call.leave(at, 0x40d00000); // 6.5f
+    f[20] = call.reg(at);
+nextPoint:
+    call.leave(v1, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    call.leave(a0, call.read<uint32_t>(sym::hdEndPt_4fbe7c));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.leave(v0, call.reg(v0) + 0x20);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cc814))
+        tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cc818))
+        tmb::decomp::lifted::ld128(call, call.reg(v1), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cc81c))
+        tmb::decomp::lifted::ld128(call, (call.reg(v0) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cc820))
+        tmb::decomp::lifted::ld128(call, (call.reg(v0) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cc824))
+        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[18]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cc828))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cc82c))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cc830))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cc834))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[18], bozo::vu0::bc(vf[0], 3), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cc838))
+        tmb::decomp::lifted::st128(call, call.reg(s0), &vf[16]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.leave(v0, 0x520000);
+    f[2] = call.read<uint32_t>(call.reg(v0) + 0x53b0); // hdWsEndPt
+    call.move(a0, sp);
+    f[1] = bozo::fadd(ctx, f[1], f[20]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    call.write<uint32_t>(call.reg(fp) + 0x53c0, f[2]);
+    call.leave(a1, 4);
+    call.write<uint32_t>(call.reg(s5) + 4, f[0]);
+    call.write<uint32_t>(call.reg(s5) + 8, f[1]);
+    if (call.callGuest(8, kSysZeroQBuf, kAfterPointClear)) return;
+afterPointClear:
+    call.move(a0, s0);
+    f[12] = f[20];
+    call.move(a1, sp);
+    call.leave(a2, 0);
+    if (call.callGuest(8, kTerrainGetHAT, kAfterPointHAT)) return;
+afterPointHAT:
+    f[1] = call.read<uint32_t>(call.sp() + 0x24);
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        call.write<uint8_t>(call.sp() + 0x30, 0);
+        goto mergePoint;
+    }
+    call.leave(at, 0xc1200000); // -10.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint8_t>(call.sp() + 0x30, 0);
+        goto positiveDistance;
+    }
+positiveDistance:
+    f[0] = f[1] ^ 0x80000000;
+    call.write<uint32_t>(call.sp() + 0x24, f[0]);
+mergePoint:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.sp() + 0x30))));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::hdResult_4fbe88));
+        if (c)
+            goto pointDone;
+    }
+    call.leave(v1, call.reg(k) << 6);
+    call.leave(a1, call.reg(v1) + call.reg(v0));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1) + 0x30))));
+    f[1] = call.read<uint32_t>(call.sp() + 8);
+    if (call.reg64(a0) == 0)
+        goto copyPoint;
+    f[0] = call.read<uint32_t>(call.reg(a1) + 8);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave64(v0, call.read<uint64_t>(call.sp()));
+    if (bozo::fcond(ctx))
+        goto storePoint;
+    call.write<uint8_t>(call.sp() + 0x30, 0);
+    goto pointDone;
+copyPoint:
+    call.leave64(v0, call.read<uint64_t>(call.sp()));
+storePoint:
+    call.write<uint64_t>(call.reg(a1), call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 8));
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x10));
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x18));
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x20));
+    call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x28));
+    call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x30));
+    call.write<uint64_t>(call.reg(a1) + 0x30, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x38));
+    call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
+pointDone:
+    call.leave(k, call.reg(k) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(k)) < 4);
+    call.leave(s1, call.reg(s1) + 0x10);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextPoint)) return;
+        goto nextPoint;
+    }
+    call.leave(s5, call.read<uint32_t>(sym::hdPtIndex));
+    call.leave(k, 4);
+    call.leave(v1, call.reg(k) - 0x4);
+nextEdge:
+    call.leave(v0, call.reg64(v1) < 0x5ull);
+    call.write<uint32_t>(sym::hdCsPtIndex, call.reg(k));
+    if (call.reg64(v0) == 0)
+        goto afterEdge4End;
+    call.leave(v0, 0x4f0000);
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v0, call.reg(v0) + 0x2660); // the edge table at 0x4f2660
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target)
+        {
+        case kEdge0:
+            goto edge0;
+        case kEdge1:
+            goto edge1;
+        case kEdge2:
+            goto edge2;
+        case kEdge3:
+            goto edge3;
+        case kEdge4:
+            goto edge4;
+        default:
+            break;
+        }
+        call.jumpGuest(target);
+        return;
+    }
+edge0:
+    call.leave(a1, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    call.move(a0, start);
+    call.leave(a1, call.reg(a1) + 0xb0);
+    goto edgeStart01;
+edge1:
+    call.leave(a1, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    call.move(a0, start);
+    call.leave(a1, call.reg(a1) + 0xd0);
+edgeStart01:
+    if (call.callGuest(8, kMathfCopyVector, kAfterEdge01Start)) return;
+afterEdge01Start:
+    call.leave(a1, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    call.move(a0, end);
+    call.leave(a1, call.reg(a1) + 0xc0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterEdge01End)) return;
+afterEdge01End:
+    call.leave(v0, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    goto placeEdge;
+edge2:
+    call.leave(a1, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    call.move(a0, start);
+    call.leave(a1, call.reg(a1) + 0xe0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterEdge2Start)) return;
+afterEdge2Start:
+    call.leave(a1, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    call.move(a0, end);
+    call.leave(a1, call.reg(a1) + 0xd0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterEdge2End)) return;
+afterEdge2End:
+    call.leave(v0, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    goto placeEdge;
+edge3:
+    call.leave(a1, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    call.move(a0, start);
+    call.leave(a1, call.reg(a1) + 0xe0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterEdge3Start)) return;
+afterEdge3Start:
+    call.leave(a1, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    call.move(a0, end);
+    call.leave(a1, call.reg(a1) + 0xb0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterEdge3End)) return;
+afterEdge3End:
+    call.leave(v0, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    goto placeEdge;
+edge4:
+    call.leave(a1, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    call.move(a0, start);
+    call.leave(a1, call.reg(a1) + 0xf0);
+    if (call.callGuest(8, kMathfCopyVector, kAfterEdge4Start)) return;
+afterEdge4Start:
+    call.leave(a1, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    call.move(a0, end);
+    call.leave(a1, call.reg(a1) + 0x100);
+    if (call.callGuest(8, kMathfCopyVector, kAfterEdge4End)) return;
+afterEdge4End:
+    call.leave(v0, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+placeEdge:
+    call.leave(s1, call.reg(s7) + 0x53b0);
+    call.leave(a0, call.read<uint32_t>(sym::hdEndPt_4fbe7c));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, call.reg(v1) + 0x20);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca40))
+        tmb::decomp::lifted::ld128(call, call.reg(v1), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca44))
+        tmb::decomp::lifted::ld128(call, call.reg(end), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca48))
+        tmb::decomp::lifted::ld128(call, (call.reg(v1) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca4c))
+        tmb::decomp::lifted::ld128(call, (call.reg(v1) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca50))
+        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[18]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca54))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca58))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca5c))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca60))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[18], bozo::vu0::bc(vf[0], 3), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca64))
+        tmb::decomp::lifted::st128(call, call.reg(s1), &vf[16]);
+    call.leave(s0, call.reg(s6) + 0x53c0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca6c))
+        tmb::decomp::lifted::ld128(call, call.reg(v1), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca70))
+        tmb::decomp::lifted::ld128(call, call.reg(start), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca74))
+        tmb::decomp::lifted::ld128(call, (call.reg(v1) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca78))
+        tmb::decomp::lifted::ld128(call, (call.reg(v1) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca7c))
+        tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[18]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca80))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca84))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca88))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca8c))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[18], bozo::vu0::bc(vf[0], 3), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1cca90))
+        tmb::decomp::lifted::st128(call, call.reg(s0), &vf[16]);
+    call.move(a0, s0);
+    if (call.callGuest(8, kTerrainGetQuickHAT, kAfterStartHeight)) return;
+afterStartHeight:
+    f[21] = f[0];
+    call.move(a0, s1);
+    if (call.callGuest(8, kTerrainGetQuickHAT, kAfterEndHeight)) return;
+afterEndHeight:
+    f[20] = f[0];
+    call.leave(at, 0xc1200000); // -10.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave(k, call.reg(k) + 1);
+        goto edgeNext;
+    }
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave(k, call.reg(k) + 1);
+        goto edgeNext;
+    }
+    call.move(a0, sp);
+    call.leave(a1, 4);
+    if (call.callGuest(8, kSysZeroQBuf, kAfterEdgeClear)) return;
+afterEdgeClear:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.move(a2, sp);
+    if (call.callGuest(8, kTerrainCollision, kAfterEdgeCollision)) return;
+afterEdgeCollision:
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.sp() + 0x30))));
+    call.leave(a0, call.read<uint8_t>((call.sp() + 0x30)));
+    if (call.reg64(v1) == 0)
+        goto edgeFlags;
+    call.leave(v0, call.read<uint32_t>(sym::hdResult_4fbe88));
+    call.leave(v1, call.reg(k) << 6);
+    call.leave(a1, call.reg(v1) + call.reg(v0));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1) + 0x30))));
+    f[1] = call.read<uint32_t>(call.sp() + 8);
+    if (call.reg64(a0) == 0)
+        goto copyEdge;
+    f[0] = call.read<uint32_t>(call.reg(a1) + 8);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave64(v0, call.read<uint64_t>(call.sp()));
+    if (bozo::fcond(ctx))
+        goto storeEdge;
+    call.write<uint8_t>(call.sp() + 0x30, 0);
+    call.leave(a0, 0);
+    goto edgeFlags;
+copyEdge:
+    call.leave64(v0, call.read<uint64_t>(call.sp()));
+storeEdge:
+    call.write<uint64_t>(call.reg(a1), call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 8));
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x10));
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x18));
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x20));
+    call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x28));
+    call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x30));
+    call.write<uint64_t>(call.reg(a1) + 0x30, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x38));
+    call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
+    call.leave(a0, call.read<uint8_t>((call.sp() + 0x30)));
+edgeFlags:
+    f[0] = 0;
+    call.write<uint32_t>(sym::hdBothInCollision_4fbe98, 0);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+    call.write<uint32_t>(sym::hdStartPtOut, 0);
+    call.write<uint32_t>(sym::hdEndPtOut, 0);
+    if (!bozo::fcond(ctx))
+        goto startOver;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    call.leave(v0, 1);
+    if (!bozo::fcond(ctx))
+        goto startOver;
+    call.write<uint32_t>(sym::hdBothInCollision_4fbe98, call.reg(v0));
+    goto byFlags;
+startOver:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+    if (!bozo::fcond(ctx))
+        goto endOver;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    call.leave(v0, 1);
+    if (!bozo::fcond(ctx))
+        goto notStartOut;
+    call.write<uint32_t>(sym::hdStartPtOut, call.reg(v0));
+    goto byFlags;
+notStartOut:
+    f[0] = 0;
+endOver:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+    if (!bozo::fcond(ctx))
+        goto byFlags;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    call.leave(v0, 1);
+    if (!bozo::fcond(ctx))
+        goto byFlags;
+    call.write<uint32_t>(sym::hdEndPtOut, call.reg(v0));
+byFlags:
+    call.leave(v0, call.read<uint32_t>(sym::hdBothInCollision_4fbe98));
+    if (call.reg64(a0) == 0)
+        goto edgeDone;
+    call.move(a0, start);
+    if (call.reg64(v0) == 0)
+        goto notBothIn;
+    call.move(a1, end);
+    call.move(a2, k);
+    if (call.callGuest(8, kHdBothIn, kAfterHdBothIn)) return;
+afterHdBothIn:
+    call.leave(k, call.reg(k) + 1);
+    goto edgeNext;
+notBothIn:
+    call.leave(v0, call.read<uint32_t>(sym::hdStartPtOut));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::hdEndPtOut));
+        if (c)
+            goto notStartOutFlag;
+    }
+    call.move(a0, sp);
+    if (call.reg64(v0) == 0)
+        goto startOut;
+    call.leave(a1, 4);
+    if (call.callGuest(8, kSysZeroQBuf, kAfterBothOutClear)) return;
+afterBothOutClear:
+    call.leave(a0, call.reg(s7) + 0x53b0);
+    call.leave(a1, call.reg(s6) + 0x53c0);
+    call.move(a2, sp);
+    if (call.callGuest(8, kTerrainCollision, kAfterBothOutCollision)) return;
+afterBothOutCollision:
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.sp() + 0x30))));
+    call.leave(v0, call.read<uint32_t>(sym::hdResult_4fbe88));
+    if (call.reg64(v1) == 0)
+        goto bothOut;
+    call.leave(v1, call.reg(k) << 6);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.reg(v1) + 0x180);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x30))));
+    f[1] = call.read<uint32_t>(call.sp() + 8);
+    if (call.reg64(v0) == 0)
+        goto copyBothOut;
+    f[0] = call.read<uint32_t>(call.reg(a0) + 8);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave64(v0, call.read<uint64_t>(call.sp()));
+    if (bozo::fcond(ctx))
+        goto storeBothOut;
+    call.write<uint8_t>(call.sp() + 0x30, 0);
+    goto bothOut;
+copyBothOut:
+    call.leave64(v0, call.read<uint64_t>(call.sp()));
+storeBothOut:
+    call.write<uint64_t>(call.reg(v1) + 0x180, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 8));
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x10));
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x18));
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x20));
+    call.write<uint64_t>(call.reg(a0) + 0x20, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x28));
+    call.write<uint64_t>(call.reg(a0) + 0x28, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x30));
+    call.write<uint64_t>(call.reg(a0) + 0x30, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x38));
+    call.write<uint64_t>(call.reg(a0) + 0x38, call.reg64(v1));
+bothOut:
+    call.move(a0, start);
+    call.move(a1, end);
+    call.move(a2, k);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kHdBothOut, kAfterHdBothOut)) return;
+afterHdBothOut:
+    call.leave(k, call.reg(k) + 1);
+    goto edgeNext;
+startOut:
+    call.move(a0, start);
+    call.move(a1, end);
+    call.move(a2, k);
+    if (call.callGuest(8, kHdStartOut, kAfterHdStartOut)) return;
+afterHdStartOut:
+    call.leave(k, call.reg(k) + 1);
+    goto edgeNext;
+notStartOutFlag:
+    call.move(a0, sp);
+    if (call.reg64(v0) == 0)
+        goto edgeDone;
+    call.leave(a1, 4);
+    if (call.callGuest(8, kSysZeroQBuf, kAfterEndOutClear)) return;
+afterEndOutClear:
+    call.leave(a0, call.reg(s7) + 0x53b0);
+    call.leave(a1, call.reg(s6) + 0x53c0);
+    call.move(a2, sp);
+    if (call.callGuest(8, kTerrainCollision, kAfterEndOutCollision)) return;
+afterEndOutCollision:
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.sp() + 0x30))));
+    call.leave(v0, call.read<uint32_t>(sym::hdResult_4fbe88));
+    if (call.reg64(v1) == 0)
+        goto endOut;
+    call.leave(v1, call.reg(k) << 6);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.reg(v1) + 0x180);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x30))));
+    f[1] = call.read<uint32_t>(call.sp() + 8);
+    if (call.reg64(v0) == 0)
+        goto copyEndOut;
+    f[0] = call.read<uint32_t>(call.reg(a0) + 8);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave64(v0, call.read<uint64_t>(call.sp()));
+    if (bozo::fcond(ctx))
+        goto storeEndOut;
+    call.write<uint8_t>(call.sp() + 0x30, 0);
+    goto endOut;
+copyEndOut:
+    call.leave64(v0, call.read<uint64_t>(call.sp()));
+storeEndOut:
+    call.write<uint64_t>(call.reg(v1) + 0x180, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 8));
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x10));
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x18));
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x20));
+    call.write<uint64_t>(call.reg(a0) + 0x20, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x28));
+    call.write<uint64_t>(call.reg(a0) + 0x28, call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x30));
+    call.write<uint64_t>(call.reg(a0) + 0x30, call.reg64(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x38));
+    call.write<uint64_t>(call.reg(a0) + 0x38, call.reg64(v1));
+endOut:
+    call.move(a0, start);
+    call.move(a1, end);
+    call.move(a2, k);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kHdEndOut, kEdgeDone)) return;
+edgeDone:
+    call.leave(k, call.reg(k) + 1);
+edgeNext:
+    call.leave(v0, static_cast<int64_t>(call.reg64(k)) < 9);
+    call.leave(v1, call.reg(k) - 0x4);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextEdge)) return;
+        goto nextEdge;
+    }
+    call.leave(k, 0xf);
+nextFixedPoint:
+    call.move(a0, k);
+    if (call.callGuest(8, kHdTerrainCheckPt, kAfterFixedPoint)) return;
+afterFixedPoint:
+    call.leave(k, call.reg(k) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(k)) < 25);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::hdPtIndex));
+        if (c)
+        {
+            if (call.checkpoint(32, kNextFixedPoint)) return;
+            goto nextFixedPoint;
+        }
+    }
+    call.move(k, s5);
+    call.leave(v1, call.read<uint32_t>(sym::hdCsTestPts_4fbe78));
+    call.leave(a0, static_cast<int64_t>(call.reg64(k)) < static_cast<int64_t>(call.reg64(v0)));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    if (call.reg64(a0) == 0)
+        goto restore;
+nextAddedPoint:
+    call.move(a0, k);
+    if (call.callGuest(8, kHdTerrainCheckPt, kAfterAddedPoint)) return;
+afterAddedPoint:
+    call.leave(k, call.reg(k) + 1);
+    call.leave(v0, call.read<uint32_t>(sym::hdPtIndex));
+    call.leave(v0, static_cast<int64_t>(call.reg64(k)) < static_cast<int64_t>(call.reg64(v0)));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextAddedPoint)) return;
+        goto nextAddedPoint;
+    }
+restore:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(start, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(end, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(k, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x60));
+    f[21] = call.read<uint32_t>(call.sp() + 0x108);
+    f[20] = call.read<uint32_t>(call.sp() + 0x100);
+    call.leave(sp, call.sp() + 0x110);
+    return;
+}
+TMB_RESUMES(0x1cc7a0, 0x1cc800u, 0x1cc868u, 0x1cc87cu, 0x1cc8b4u, 0x1cc8bcu, 0x1cc8f8u, 0x1cc8fcu, 0x1cc938u, 0x1cc958u, 0x1cc980u, 0x1cc990u, 0x1cc99cu, 0x1cc9a4u, 0x1cc9b4u, 0x1cc9bcu, 0x1cc9ccu, 0x1cc9dcu, 0x1cc9e4u, 0x1cc9f4u, 0x1cca04u, 0x1cca0cu, 0x1cca1cu, 0x1cca2cu, 0x1cca30u, 0x1cca9cu, 0x1ccaa8u, 0x1ccae4u, 0x1ccaf4u, 0x1ccb38u, 0x1ccb3cu, 0x1ccb7cu, 0x1ccbacu, 0x1ccbd4u, 0x1ccbdcu, 0x1ccc00u, 0x1ccc1cu, 0x1ccc24u, 0x1ccc40u, 0x1ccc50u, 0x1ccc90u, 0x1ccc94u, 0x1cccd0u, 0x1ccce4u, 0x1cccecu, 0x1cccfcu, 0x1ccd04u, 0x1ccd14u, 0x1ccd24u, 0x1ccd64u, 0x1ccd68u, 0x1ccda4u, 0x1ccdb8u, 0x1ccdbcu, 0x1ccdd0u, 0x1ccdd8u, 0x1cce00u, 0x1cce08u, 0x1cce1cu);
+TMB_WAITS(0x1cc7a0);

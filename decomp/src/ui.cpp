@@ -13421,3 +13421,321 @@ restore:
 }
 TMB_RESUMES(0x19a9f0, 0x19aabcu, 0x19ab48u, 0x19abb0u, 0x19ac10u, 0x19ac78u, 0x19acd8u, 0x19ad40u, 0x19ada0u, 0x19ae18u, 0x19ae78u, 0x19af2cu, 0x19afb4u, 0x19b00cu, 0x19b06cu, 0x19b0c4u, 0x19b124u, 0x19b17cu, 0x19b1dcu, 0x19b234u, 0x19b294u, 0x19b464u, 0x19b4b0u, 0x19b504u, 0x19b588u, 0x19b5e0u, 0x19b640u, 0x19b698u, 0x19b6f8u, 0x19b750u, 0x19b7b0u, 0x19b810u, 0x19b874u, 0x19b8a8u, 0x19b8d0u, 0x19b8e0u, 0x19b91cu, 0x19b988u, 0x19ba08u, 0x19ba10u, 0x19ba14u, 0x19ba1cu, 0x19ba68u, 0x19ba70u, 0x19bab0u, 0x19baccu, 0x19bd48u, 0x19bd70u, 0x19bd80u, 0x19bdd0u, 0x19be10u, 0x19be38u, 0x19be78u, 0x19beb8u, 0x19bee4u, 0x19bef4u, 0x19bf44u, 0x19bf84u, 0x19bfacu, 0x19bfecu, 0x19c02cu, 0x19c058u, 0x19c068u);
 TMB_WAITS(0x19a9f0);
+// void uiGetInput(void): reads the shell's buttons. uiWhichPad = -1, gotInput and the eight button flags = 0. The
+// pads looked at: uiCheckPads 0..3 just that pad; 4..6 pads 0 .. uiCheckPads - 3; else pad -1 only. For each
+// (uiWhichPad), with pad = inputGetPlayerPad(uiWhichPad), the first of these inputGetInput(mask, pad) answering
+// sets its flag and gotInput: 0x40 down_btn, 0x10 up_btn, 0x4000 x_btn, 0x80 left_btn, 0x20 right_btn, 0x8000
+// square_btn, 0x1000 triangle_btn, 0x2000 circle_btn. With none: when cruiseWithoutAI is set, 0x400 or 0x800
+// clears it (and l2_button, r2_button); else 0x100 sets l2_button, 0x200 r2_button, and both set cruiseWithoutAI.
+// On input: the save_* flags = 0 and startTimeOut = timerGetFieldCount(), done.
+// s0 pad, s1 1, s2 the last pad.
+TMB_ROUTINE(0x199880, "uiGetInput__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInputGetPlayerPad = 0x1d8658, kDownMask = 0x40, kUpMask = 0x10, kXMask = 0x4000, kLeftMask = 0x80, kRightMask = 0x20, kSquareMask = 0x8000, kTriangleMask = 0x1000, kCircleMask = 0x2000, kCruiseOff1Mask = 0x400, kCruiseOff2Mask = 0x800, kL2Mask = 0x100, kR2Mask = 0x200, kInputGetInput = 0x1d8770, kTimerGetFieldCount = 0x1f6a48, kTimed = 0x199900, kGotPad = 0x199938, kDownChecked = 0x199948, kUpChecked = 0x199964, kXChecked = 0x199980, kLeftChecked = 0x19999c, kRightChecked = 0x1999b8, kSquareChecked = 0x1999d4, kTriangleChecked = 0x1999f0, kCircleChecked = 0x199a0c, kCruiseOff1Checked = 0x199a30, kCruiseOff2Checked = 0x199a44, kL2Checked = 0x199a68, kR2Checked = 0x199a7c, kGotInput = 0x1998dc, kPad = 0x199930, kSeveralPads = 0x199908, kFirstPad = 0x199920, kStorePad = 0x199924, kUp = 0x19995c, kX = 0x199978, kLeft = 0x199994, kRight = 0x1999b0, kSquare = 0x1999cc, kTriangle = 0x1999e8, kCircle = 0x199a04, kCruise = 0x199a20, kClearShoulders = 0x199a50, kL2 = 0x199a5c, kR2 = 0x199a70, kBothShoulders = 0x199a84, kCheckGot = 0x199a98, kNextPad = 0x199a9c, kDone = 0x199ab4
+    };
+    const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kGotInput:
+        goto gotInput;
+    case kTimed:
+        goto timed;
+    case kSeveralPads:
+        goto severalPads;
+    case kFirstPad:
+        goto firstPad;
+    case kStorePad:
+        goto storePad;
+    case kPad:
+        goto pad;
+    case kGotPad:
+        goto gotPad;
+    case kDownChecked:
+        goto downChecked;
+    case kUp:
+        goto up;
+    case kUpChecked:
+        goto upChecked;
+    case kX:
+        goto x;
+    case kXChecked:
+        goto xChecked;
+    case kLeft:
+        goto left;
+    case kLeftChecked:
+        goto leftChecked;
+    case kRight:
+        goto right;
+    case kRightChecked:
+        goto rightChecked;
+    case kSquare:
+        goto square;
+    case kSquareChecked:
+        goto squareChecked;
+    case kTriangle:
+        goto triangle;
+    case kTriangleChecked:
+        goto triangleChecked;
+    case kCircle:
+        goto circle;
+    case kCircleChecked:
+        goto circleChecked;
+    case kCruise:
+        goto cruise;
+    case kCruiseOff1Checked:
+        goto cruiseOff1Checked;
+    case kCruiseOff2Checked:
+        goto cruiseOff2Checked;
+    case kClearShoulders:
+        goto clearShoulders;
+    case kL2:
+        goto l2;
+    case kL2Checked:
+        goto l2Checked;
+    case kR2:
+        goto r2;
+    case kR2Checked:
+        goto r2Checked;
+    case kBothShoulders:
+        goto bothShoulders;
+    case kCheckGot:
+        goto checkGot;
+    case kNextPad:
+        goto nextPad;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
+    call.leave(v1, call.read<uint32_t>(sym::uiCheckPads));
+    call.leave(a0, 0xffffffff);
+    call.leave(s2, 0xffffffff);
+    call.leave(v0, call.reg64(v1) < 0x4ull);
+    call.write<uint32_t>(sym::uiWhichPad, call.reg(s2));
+    call.write<uint32_t>(sym::gotInput, 0);
+    call.write<uint32_t>(sym::down_btn, 0);
+    call.write<uint32_t>(sym::up_btn, 0);
+    call.write<uint32_t>(sym::left_btn, 0);
+    call.write<uint32_t>(sym::right_btn, 0);
+    call.write<uint32_t>(sym::square_btn, 0);
+    call.write<uint32_t>(sym::triangle_btn, 0);
+    call.write<uint32_t>(sym::circle_btn, 0);
+    call.write<uint32_t>(sym::x_btn, 0);
+    if (call.reg64(v0) == 0)
+        goto severalPads;
+    call.move(s2, v1);
+    call.move(a0, s2);
+    goto firstPad;
+gotInput:
+    call.write<uint32_t>(sym::save_x_btn, 0);
+    call.write<uint32_t>(sym::save_circle_btn, 0);
+    call.write<uint32_t>(sym::save_triangle_btn, 0);
+    call.write<uint32_t>(sym::save_square_btn, 0);
+    call.write<uint32_t>(sym::save_left_btn, 0);
+    call.write<uint32_t>(sym::save_right_btn, 0);
+    call.write<uint32_t>(sym::save_up_btn, 0);
+    call.write<uint32_t>(sym::save_down_btn, 0);
+    if (call.callGuest(8, kTimerGetFieldCount, kTimed)) return;
+timed:
+    call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+    goto done;
+severalPads:
+    call.leave(v0, call.reg(v1) - 0x4);
+    call.leave(v0, call.reg64(v0) < 0x3ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(a0)));
+        if (c)
+            goto storePad;
+    }
+    call.leave(s2, call.reg(v1) - 0x3);
+    call.leave(a0, 0);
+firstPad:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(a0)));
+storePad:
+    call.write<uint32_t>(sym::uiWhichPad, call.reg(a0));
+    if (call.reg64(v0) != 0)
+        goto done;
+    call.leave(s1, 1);
+pad:
+    call.leave(a0, call.read<uint32_t>(sym::uiWhichPad));
+    if (call.callGuest(8, kInputGetPlayerPad, kGotPad)) return;
+gotPad:
+    call.move(s0, v0);
+    call.leave(a0, kDownMask);
+    call.move(a1, s0);
+    if (call.callGuest(8, kInputGetInput, kDownChecked)) return;
+downChecked:
+    call.leave(a0, kUpMask);
+    if (call.reg64(v0) == 0)
+        goto up;
+    call.write<uint32_t>(sym::down_btn, call.reg(s1));
+    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    goto checkGot;
+up:
+    call.move(a1, s0);
+    if (call.callGuest(8, kInputGetInput, kUpChecked)) return;
+upChecked:
+    call.leave(a0, kXMask);
+    if (call.reg64(v0) == 0)
+        goto x;
+    call.write<uint32_t>(sym::up_btn, call.reg(s1));
+    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    goto checkGot;
+x:
+    call.move(a1, s0);
+    if (call.callGuest(8, kInputGetInput, kXChecked)) return;
+xChecked:
+    call.leave(a0, kLeftMask);
+    if (call.reg64(v0) == 0)
+        goto left;
+    call.write<uint32_t>(sym::x_btn, call.reg(s1));
+    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    goto checkGot;
+left:
+    call.move(a1, s0);
+    if (call.callGuest(8, kInputGetInput, kLeftChecked)) return;
+leftChecked:
+    call.leave(a0, kRightMask);
+    if (call.reg64(v0) == 0)
+        goto right;
+    call.write<uint32_t>(sym::left_btn, call.reg(s1));
+    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    goto checkGot;
+right:
+    call.move(a1, s0);
+    if (call.callGuest(8, kInputGetInput, kRightChecked)) return;
+rightChecked:
+    call.leave(a0, kSquareMask);
+    if (call.reg64(v0) == 0)
+        goto square;
+    call.write<uint32_t>(sym::right_btn, call.reg(s1));
+    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    goto checkGot;
+square:
+    call.move(a1, s0);
+    if (call.callGuest(8, kInputGetInput, kSquareChecked)) return;
+squareChecked:
+    call.leave(a0, kTriangleMask);
+    if (call.reg64(v0) == 0)
+        goto triangle;
+    call.write<uint32_t>(sym::square_btn, call.reg(s1));
+    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    goto checkGot;
+triangle:
+    call.move(a1, s0);
+    if (call.callGuest(8, kInputGetInput, kTriangleChecked)) return;
+triangleChecked:
+    call.leave(a0, kCircleMask);
+    if (call.reg64(v0) == 0)
+        goto circle;
+    call.write<uint32_t>(sym::triangle_btn, call.reg(s1));
+    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    goto checkGot;
+circle:
+    call.move(a1, s0);
+    if (call.callGuest(8, kInputGetInput, kCircleChecked)) return;
+circleChecked:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::cruiseWithoutAI));
+        if (c)
+            goto cruise;
+    }
+    call.write<uint32_t>(sym::circle_btn, call.reg(s1));
+    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    goto checkGot;
+cruise:
+    call.leave(a0, kCruiseOff1Mask);
+    if (call.reg64(v0) == 0)
+        goto l2;
+    call.move(a1, s0);
+    if (call.callGuest(8, kInputGetInput, kCruiseOff1Checked)) return;
+cruiseOff1Checked:
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint32_t>(sym::cruiseWithoutAI, 0);
+        goto clearShoulders;
+    }
+    call.move(a1, s0);
+    call.leave(a0, kCruiseOff2Mask);
+    if (call.callGuest(8, kInputGetInput, kCruiseOff2Checked)) return;
+cruiseOff2Checked:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::gotInput));
+        if (c)
+            goto nextPad;
+    }
+    call.write<uint32_t>(sym::cruiseWithoutAI, 0);
+clearShoulders:
+    call.write<uint32_t>(sym::l2_button, 0);
+    call.write<uint32_t>(sym::r2_button, 0);
+    goto checkGot;
+l2:
+    call.leave(a0, kL2Mask);
+    call.move(a1, s0);
+    if (call.callGuest(8, kInputGetInput, kL2Checked)) return;
+l2Checked:
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint32_t>(sym::l2_button, call.reg(s1));
+        goto r2;
+    }
+r2:
+    call.move(a1, s0);
+    call.leave(a0, kR2Mask);
+    if (call.callGuest(8, kInputGetInput, kR2Checked)) return;
+r2Checked:
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint32_t>(sym::r2_button, call.reg(s1));
+        goto bothShoulders;
+    }
+bothShoulders:
+    call.leave(v0, call.read<uint32_t>(sym::l2_button));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::r2_button));
+        if (c)
+            goto checkGot;
+    }
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint32_t>(sym::cruiseWithoutAI, call.reg(s1));
+        goto checkGot;
+    }
+checkGot:
+    call.leave(v0, call.read<uint32_t>(sym::gotInput));
+nextPad:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::uiWhichPad));
+        if (c)
+        {
+            if (call.checkpoint(32, kGotInput)) return;
+            goto gotInput;
+        }
+    }
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(v1, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
+    call.write<uint32_t>(sym::uiWhichPad, call.reg(v0));
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kPad)) return;
+        goto pad;
+    }
+done:
+    return finish();
+}
+TMB_RESUMES(0x199880, 0x1998dcu, 0x199900u, 0x199908u, 0x199920u, 0x199924u, 0x199930u, 0x199938u, 0x199948u, 0x19995cu, 0x199964u, 0x199978u, 0x199980u, 0x199994u, 0x19999cu, 0x1999b0u, 0x1999b8u, 0x1999ccu, 0x1999d4u, 0x1999e8u, 0x1999f0u, 0x199a04u, 0x199a0cu, 0x199a20u, 0x199a30u, 0x199a44u, 0x199a50u, 0x199a5cu, 0x199a68u, 0x199a70u, 0x199a7cu, 0x199a84u, 0x199a98u, 0x199a9cu, 0x199ab4u);
+TMB_PORT_ORIGINAL(0x199880);

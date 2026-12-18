@@ -2405,3 +2405,590 @@ done:
     return;
 }
 TMB_RESUMES(0x1f9a30, 0x1f9a90u, 0x1f9ac0u, 0x1f9ae0u, 0x1f9af8u, 0x1f9b80u, 0x1f9bf8u, 0x1f9cb8u, 0x1f9cf8u, 0x1f9d4cu, 0x1f9da4u, 0x1f9db0u, 0x1f9dd8u, 0x1f9e2cu);
+// void texmInit(_vramAddrs addrs): loadingShellTex = (addrs == 0x82a00, the shell's layout); each loaded texture
+// file (getTexFilesLoaded(), counted again each pass) is relocated: texmRelocate(getTexAddr(n)); then
+// texLastUsedCnt = 0 and tail jump texmLoadTexture(0xb00000 for the shell layout, else 0x1b7fff0).
+// s1 addrs, s0 the file index. s0 is saved after the first compare, as the original.
+TMB_ROUTINE(0x1f8868, "texmInit__F10_vramAddrs", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetTexFilesLoaded = 0x1c2590, kShellAddrs = 0x82a00, kShellTextures = 0xb00000, kGameTextures = 0x1b7fff0, kGetTexAddr = 0x1c2650, kTexmLoadTexture = 0x1f8ce0, kTexmRelocate = 0x1f9f60, kGotAddress = 0x1f88a8, kRelocated = 0x1f88b4, kCounted = 0x1f88bc, kNextFile = 0x1f88a0, kNotShell = 0x1f8894, kFiles = 0x1f8898
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNotShell:
+        goto notShell;
+    case kFiles:
+        goto files;
+    case kNextFile:
+        goto nextFile;
+    case kGotAddress:
+        goto gotAddress;
+    case kRelocated:
+        goto relocated;
+    case kCounted:
+        goto counted;
+    default:
+        return;
+    }
+    call.open64(0x30, {{s1, 0x10}, {ra, 0x20}});
+    call.leave(v0, 0x80000);
+    call.leave64(v0, call.reg64(v0) | 0x2a00ull);
+    call.move(s1, a0);
+    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    if (call.reg64(s1) != call.reg64(v0))
+        goto notShell;
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::loadingShellTex, call.reg(v0));
+    goto files;
+notShell:
+    call.write<uint32_t>(sym::loadingShellTex, 0);
+files:
+    call.leave(s0, 0);
+    goto relocated;
+nextFile:
+    call.move(a0, s0);
+    if (call.callGuest(8, kGetTexAddr, kGotAddress)) return;
+gotAddress:
+    call.leave(s0, call.reg(s0) + 1);
+    call.move(a0, v0);
+    if (call.callGuest(8, kTexmRelocate, kRelocated)) return;
+relocated:
+     if (call.callGuest(8, kGetTexFilesLoaded, kCounted)) return;
+counted:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x80000);
+        if (c)
+        {
+            if (call.checkpoint(32, kNextFile)) return;
+            goto nextFile;
+        }
+    }
+    call.leave(v1, 0x1b70000);
+    call.leave64(v0, call.reg64(v0) | 0x2a00ull);
+    call.leave64(v1, call.reg64(v1) | 0xfff0ull);
+    call.leave64(v0, call.reg64(s1) ^ call.reg64(v0));
+    call.leave(a0, 0xb00000);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    if (call.reg64(v0) != 0)
+        call.leave64(a0, call.reg64(v1));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.write<uint32_t>(sym::texLastUsedCnt, 0);
+    call.leave(sp, call.sp() + 0x30);
+    call.jumpGuest(kTexmLoadTexture);
+    return;
+}
+TMB_RESUMES(0x1f8868, 0x1f8894u, 0x1f8898u, 0x1f88a0u, 0x1f88a8u, 0x1f88b4u, 0x1f88bcu);
+TMB_PORT_ORIGINAL(0x1f8868);
+TMB_WAITS(0x1f8868);
+
+// void texmResInit(_vramAddrs addrs, QwData *packet): relocates every loaded resource file that holds data: for
+// n < getResFilesLoaded() (counted again each pass), when texmResCheckForData(getResAddr(n)) answers non-zero,
+// texmResRelocate(getResAddr(n), addrs) and a texture was found (s2 = 1). Then startVramAddr, tempVramTexAddr and
+// nextVramAddr = addrs, and when one was found tail jump texmLoadResTexture(packet).
+// s0 the file index, s1 addrs, s2 found, s3 packet.
+TMB_ROUTINE(0x1f88f8, "texmResInit__F10_vramAddrsP6QwData", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetResFilesLoaded = 0x1c25b0, kTexmLoadResTexture = 0x1f89b8, kGetResAddr = 0x1c2680, kTexmResCheckForData = 0x1fa360, kTexmResRelocate = 0x1fa388, kGotAddress = 0x1f8930, kChecked = 0x1f8938, kGotAddressAgain = 0x1f8948, kNextFile = 0x1f8954, kCounted = 0x1f8960, kFile = 0x1f8928, kCount = 0x1f8958, kDone = 0x1f899c
+    };
+    const auto finish = [&] { call.close64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFile:
+        goto file;
+    case kGotAddress:
+        goto gotAddress;
+    case kChecked:
+        goto checked;
+    case kGotAddressAgain:
+        goto gotAddressAgain;
+    case kNextFile:
+        goto nextFile;
+    case kCount:
+        goto count;
+    case kCounted:
+        goto counted;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
+    call.move(s3, a1);
+    call.leave(s2, 0);
+    call.move(s1, a0);
+    call.leave(s0, 0);
+    goto count;
+file:
+    call.move(a0, s0);
+    if (call.callGuest(8, kGetResAddr, kGotAddress)) return;
+gotAddress:
+    call.move(a0, v0);
+    if (call.callGuest(8, kTexmResCheckForData, kChecked)) return;
+checked:
+    call.move(a0, s0);
+    if (call.reg64(v0) == 0)
+        goto nextFile;
+    call.leave(s2, 1);
+    if (call.callGuest(8, kGetResAddr, kGotAddressAgain)) return;
+gotAddressAgain:
+    call.move(a0, v0);
+    call.move(a1, s1);
+    if (call.callGuest(8, kTexmResRelocate, kNextFile)) return;
+nextFile:
+    call.leave(s0, call.reg(s0) + 1);
+count:
+     if (call.callGuest(8, kGetResFilesLoaded, kCounted)) return;
+counted:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kFile)) return;
+        goto file;
+    }
+    call.write<uint32_t>(sym::startVramAddr, call.reg(s1));
+    call.write<uint32_t>(sym::tempVramTexAddr, call.reg(s1));
+    call.write<uint32_t>(sym::nextVramAddr, call.reg(s1));
+    if (call.reg64(s2) == 0)
+        goto done;
+    call.move(a0, s3);
+    finish();
+    call.jumpOriginal(kTexmLoadResTexture);
+    return;
+done:
+    return finish();
+}
+TMB_RESUMES(0x1f88f8, 0x1f8928u, 0x1f8930u, 0x1f8938u, 0x1f8948u, 0x1f8954u, 0x1f8958u, 0x1f8960u, 0x1f899cu);
+TMB_PORT_ORIGINAL(0x1f88f8);
+TMB_WAITS(0x1f88f8);
+
+// void texmSetupTexture(int slot, int width, int height, int psm, int, QwData *data, int t2, int t3): fills
+// texInfo[slot] (16 bytes each) for a texture at data: buffer width bw = 1 for width <= 64, else width / 64. When
+// bit 38 of data's +8 doubleword is clear the upload is set up: sceGsSetDefLoadImage(data + 0x20, 0, bw, psm,
+// 0, 0, width, height) (bw, psm, width, height as 16-bit values). Then the entry's +0 = data and its +4 word gets
+// bits 14..19 = bw & 0x3f, 25..27 = t2 & 7, 20..24 = t3 & 0x1f and bit 31 cleared.
+// s0 bw, s1 data, s2 slot, s3 t2, s4 t3. s0 is saved after the first compare, as the original.
+TMB_ROUTINE(0x1f8f60, "texmSetupTexture__FiiiiiP6QwDataii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSceGsSetDefLoadImage = 0x203f30, kUploadSet = 0x1f8ffc, kWide = 0x1f8f9c, kUpload = 0x1f8fb0, kEntry = 0x1f9000
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kWide:
+        goto wide;
+    case kUpload:
+        goto upload;
+    case kUploadSet:
+        goto uploadSet;
+    case kEntry:
+        goto entry;
+    default:
+        return;
+    }
+    call.open64(0x60, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x50}});
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 65);
+    call.move(s4, t3);
+    call.move(s3, t2);
+    call.move(s2, a0);
+    call.move(s1, t1);
+    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    if (call.reg64(v0) == 0)
+        goto wide;
+    call.leave(s0, 1);
+    goto upload;
+wide:
+    call.leave(v0, 0xffffffff);
+    call.leave(v1, call.reg(a1) + 0x3f);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a1)));
+    if (call.reg64(v0) != 0)
+        call.leave64(v1, call.reg64(a1));
+    call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
+upload:
+    call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave(v1, 0x8000);
+    call.leave64(v1, call.reg64(v1) << 23);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x4d0000);
+        if (c)
+            goto entry;
+    }
+    call.leave(t3, call.reg(a2) << 16);
+    call.leave(t2, call.reg(a1) << 16);
+    call.leave(a3, call.reg(a3) << 16);
+    call.leave(a2, call.reg(s0) << 16);
+    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 16));
+    call.leave(a3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 16));
+    call.leave(t2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t2)) >> 16));
+    call.leave(t3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t3)) >> 16));
+    call.leave(a0, call.reg(s1) + 0x20);
+    call.leave(a1, 0);
+    call.leave(t0, 0);
+    call.leave(t1, 0);
+    if (call.callGuest(8, kSceGsSetDefLoadImage, kUploadSet)) return;
+uploadSet:
+    call.leave(v0, 0x4d0000);
+entry:
+    call.leave(a3, call.reg(s2) << 4);
+    call.leave(v0, call.reg(v0) + 0x1930); // texInfo (v0 0x4d0000)
+    call.leave(a0, 0xfff00000);
+    call.leave(a3, call.reg(a3) + call.reg(v0));
+    call.leave64(a2, call.reg64(s0) & 0x3full);
+    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 4));
+    call.leave64(a0, call.reg64(a0) | 0x3fffull);
+    call.leave(a2, call.reg(a2) << 14);
+    call.leave(v1, 0xf1ff0000);
+    call.leave64(v0, call.reg64(v0) & call.reg64(a0));
+    call.leave64(v1, call.reg64(v1) | 0xffffull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a2));
+    call.leave64(a1, call.reg64(s3) & 0x7ull);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave(a1, call.reg(a1) << 25);
+    call.leave(v1, 0xfe0f0000);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a1));
+    call.leave64(v1, call.reg64(v1) | 0xffffull);
+    call.leave64(a0, call.reg64(s4) & 0x1full);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave(a0, call.reg(a0) << 20);
+    call.leave(v1, 0x7fff0000);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    call.leave64(v1, call.reg64(v1) | 0xffffull);
+    call.write<uint32_t>(call.reg(a3), call.reg(s1));
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.write<uint32_t>(call.reg(a3) + 4, call.reg(v0));
+    call.leave(sp, call.sp() + 0x60);
+    return;
+}
+TMB_RESUMES(0x1f8f60, 0x1f8f9cu, 0x1f8fb0u, 0x1f8ffcu, 0x1f9000u);
+TMB_PORT_ORIGINAL(0x1f8f60);
+
+// void texmLoadResTexture(QwData *packet): uploads every texture record of the resource data to VRAM. Two counters
+// at sp+0x60/0x64 are cleared (memset 8) and the highest base seen (sp+0x70) = 0. The records start at packet +
+// 16 * getResAddr(0)'s +4 and follow each other by their first word / 4 quadwords, until a record whose first word
+// is 0 (taken after it). Per record (its +8 doubleword: bits 32..37 psm, 40..43 log2 width, 44..47 log2 height;
+// +8 u16 the texInfo slot, +0xa u16 the base, +0xe u16): bw = 1 for width <= 64, else width / 64;
+// sceGsSetDefLoadImage(sp, base (short), bw, psm, 0, 0, width, height), FlushCache(0), sceGsSyncPath(0, 0),
+// sceGsExecLoadImage(sp, the pixels: record + 8 quadwords for psm 0x1b, 0x2c or 0x24, else + 1), sceGsSyncPath(0,
+// 0). For those three psm the 0x60-byte load-image at sp is copied to record + 0x20 and texInfo[slot] (16 bytes
+// each) gets +0 = record and its +4 word base (bits 0..13), bw (14..19), +0xe & 7 (25..27) and bit 31. Else
+// width * height (n) counts in sp+0x60 when 16, sp+0x64 otherwise; s5 += max(n, 64) * 4, and a base at or above
+// the highest seen makes it the highest and startVramAddr = nextVramAddr = max(n, 64) + base * 64. At the end
+// both = startVramAddr rounded with s5: + ((-(s5 >> 4)) & 7) << 6.
+// s0 the record, s1 the header quadwords, s2 bw, s3 1, s4 sp+0x60 (the copy's end), s5 the size sum,
+// fp/s7/s6 the psm 0x1b/0x2c/0x24 in bits 32..37. s1 is saved after memset's arguments, as the original.
+TMB_ROUTINE(0x1f89b8, "texmLoadResTexture__FP6QwData", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetResAddr = 0x1c2680, kSceGsSyncPath = 0x203c18, kSceGsSetDefLoadImage = 0x203f30, kSceGsExecLoadImage = 0x204258, kMemset = 0x21d0b8, kFlushCache = 0x223820, kCleared = 0x1f8a1c, kGotRes = 0x1f8a28, kImageSet = 0x1f8ab4, kFlushed = 0x1f8abc, kSynced = 0x1f8af4, kUploaded = 0x1f8b04, kUploadDone = 0x1f8b10, kCopyImage = 0x1f8b48, kRecord = 0x1f8a38, kImage = 0x1f8a68, kHeader8 = 0x1f8ae8, kSync = 0x1f8aec, kKeepImage = 0x1f8b3c, kCopy = 0x1f8b40, kCount = 0x1f8bf4, kCountOther = 0x1f8c24, kSize = 0x1f8c2c, kNextRecord = 0x1f8c6c
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCleared:
+        goto cleared;
+    case kGotRes:
+        goto gotRes;
+    case kRecord:
+        goto record;
+    case kImage:
+        goto image;
+    case kImageSet:
+        goto imageSet;
+    case kFlushed:
+        goto flushed;
+    case kHeader8:
+        goto header8;
+    case kSync:
+        goto sync;
+    case kSynced:
+        goto synced;
+    case kUploaded:
+        goto uploaded;
+    case kUploadDone:
+        goto uploadDone;
+    case kKeepImage:
+        goto keepImage;
+    case kCopy:
+        goto copy;
+    case kCopyImage:
+        goto copyImage;
+    case kCount:
+        goto count;
+    case kCountOther:
+        goto countOther;
+    case kSize:
+        goto size;
+    case kNextRecord:
+        goto nextRecord;
+    default:
+        return;
+    }
+    call.open64(0x120, {{s4, 0xc0}, {s0, 0x80}, {fp, 0x100}, {s7, 0xf0}, {s6, 0xe0}, {s5, 0xd0}, {s3, 0xb0}, {ra, 0x110}, {s2, 0xa0}});
+    call.leave(a1, 0);
+    call.leave(a2, 8);
+    call.leave(s4, call.sp() + 0x60);
+    call.move(s0, a0);
+    call.move(a0, s4);
+    call.leave(fp, 0xd800);
+    call.leave64(fp, call.reg64(fp) << 21);
+    call.leave(s7, 0xb000);
+    call.leave64(s7, call.reg64(s7) << 22);
+    call.leave(s5, 0);
+    call.leave(s3, 1);
+    call.leave(s6, 0x9000);
+    call.leave64(s6, call.reg64(s6) << 22);
+    call.write<uint64_t>(call.sp() + 0x90, call.reg64(s1));
+    if (call.callGuest(8, kMemset, kCleared)) return;
+cleared:
+    call.write<uint32_t>(call.sp() + 0x70, 0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kGetResAddr, kGotRes)) return;
+gotRes:
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(s0, call.reg(s0) + call.reg(v1));
+record:
+    call.leave64(a1, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave64(v0, call.reg64(a1) >> 40);
+    call.leave64(v0, call.reg64(v0) & 0xfull);
+    call.leave(a0, call.reg(s3) << (call.reg(v0) & 31u));
+    call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 65);
+    call.leave(s2, 1);
+    if (call.reg64(v1) != 0)
+        goto image;
+    call.leave(v0, 0xffffffff);
+    call.leave(v1, call.reg(a0) + 0x3f);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a0)));
+    if (call.reg64(v0) != 0)
+        call.leave64(v1, call.reg64(a0));
+    call.leave(s2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
+image:
+    call.leave64(t3, call.reg64(a1) >> 44);
+    call.leave64(t2, call.reg64(a1) >> 40);
+    call.leave64(t2, call.reg64(t2) & 0xfull);
+    call.leave64(t3, call.reg64(t3) & 0xfull);
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a1)) >> 32));
+    call.leave(t2, call.reg(s3) << (call.reg(t2) & 31u));
+    call.leave(t3, call.reg(s3) << (call.reg(t3) & 31u));
+    call.leave(t2, call.reg(t2) << 16);
+    call.leave(t3, call.reg(t3) << 16);
+    call.leave(a2, call.reg(s2) << 16);
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 0xa))));
+    call.leave(t2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t2)) >> 16));
+    call.leave(t3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t3)) >> 16));
+    call.leave64(a3, call.reg64(a3) & 0x3full);
+    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 16));
+    call.move(a0, sp);
+    call.leave(t0, 0);
+    call.leave(t1, 0);
+    if (call.callGuest(8, kSceGsSetDefLoadImage, kImageSet)) return;
+imageSet:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave(v1, 0xfc00);
+    call.leave64(v1, call.reg64(v1) << 22);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave(s1, 8);
+    if (call.reg64(v0) == call.reg64(fp))
+        goto header8;
+    call.leave(a0, 0);
+    if (call.reg64(v0) == call.reg64(s7))
+        goto sync;
+    call.leave(s1, 1);
+    if (call.reg64(v0) != call.reg64(s6))
+        goto sync;
+    call.leave(s1, 8);
+header8:
+    call.leave(a0, 0);
+sync:
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(a1, call.reg(s1) << 4);
+    call.move(a0, sp);
+    call.leave(a1, call.reg(s0) + call.reg(a1));
+    if (call.callGuest(8, kSceGsExecLoadImage, kUploaded)) return;
+uploaded:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kUploadDone)) return;
+uploadDone:
+    call.leave64(v1, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave(a0, 0xfc00);
+    call.leave64(a0, call.reg64(a0) << 22);
+    call.leave64(v0, call.reg64(v1) & call.reg64(a0));
+    call.leave64(a3, call.reg64(s2) & 0x3full);
+    if (call.reg64(v0) == call.reg64(fp))
+        goto keepImage;
+    call.leave(a0, call.reg(s0) + 0x20);
+    if (call.reg64(v0) == call.reg64(s7))
+        goto copy;
+    call.leave(a0, 0x10);
+    if (call.reg64(v0) != call.reg64(s6))
+        goto count;
+    call.leave64(a3, call.reg64(s2) & 0x3full);
+keepImage:
+    call.leave(a0, call.reg(s0) + 0x20);
+copy:
+    call.move(v0, sp);
+    call.leave(v1, 0x4d0000);
+copyImage:
+    call.leave64(a1, call.read<uint64_t>(call.reg(v0)));
+    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 8));
+    call.leave64(t0, call.read<uint64_t>(call.reg(v0) + 0x10));
+    call.leave64(t1, call.read<uint64_t>(call.reg(v0) + 0x18));
+    call.write<uint64_t>(call.reg(a0), call.reg64(a1));
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(a2));
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t0));
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t1));
+    call.leave(v0, call.reg(v0) + 0x20);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.reg64(v0) != call.reg64(s4))
+    {
+        if (call.checkpoint(32, kCopyImage)) return;
+        goto copyImage;
+    }
+    call.leave(a1, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v1, call.reg(v1) + 0x1930); // texInfo (v1 0x4d0000)
+    call.leave(a2, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.leave(t0, 0xffffc000);
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(v0, 0xfff00000);
+    call.leave(a1, call.reg(a1) + call.reg(v1));
+    call.leave64(a2, call.reg64(a2) & 0x3fffull);
+    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 4));
+    call.leave64(v0, call.reg64(v0) | 0x3fffull);
+    call.leave(a3, call.reg(a3) << 14);
+    call.write<uint32_t>(call.reg(a1), call.reg(s0));
+    call.leave64(v1, call.reg64(v1) & call.reg64(t0));
+    call.leave(a0, 0xf1ff0000);
+    call.leave64(v1, call.reg64(v1) | call.reg64(a2));
+    call.leave64(a0, call.reg64(a0) | 0xffffull);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.leave(a2, 0x80000000);
+    call.leave64(v1, call.reg64(v1) | call.reg64(a3));
+    call.write<uint32_t>(call.reg(a1) + 4, call.reg(v1));
+    call.leave64(v1, call.reg64(v1) & call.reg64(a0));
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xe)));
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
+    call.leave64(v0, call.reg64(v0) & 0x7ull);
+    call.leave(v0, call.reg(v0) << 25);
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    call.leave64(v1, call.reg64(v1) | call.reg64(a2));
+    call.write<uint32_t>(call.reg(a1) + 4, call.reg(v1));
+    goto nextRecord;
+count:
+    call.leave64(v0, call.reg64(v1) >> 40);
+    call.leave64(v1, call.reg64(v1) >> 44);
+    call.leave64(v0, call.reg64(v0) & 0xfull);
+    call.leave64(v1, call.reg64(v1) & 0xfull);
+    call.leave(v0, call.reg(s3) << (call.reg(v0) & 31u));
+    call.leave(a1, call.reg(v0) << (call.reg(v1) & 31u));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x64));
+    if (call.reg64(a1) != call.reg64(a0))
+        goto countOther;
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x60));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(call.sp() + 0x60, call.reg(v0));
+    goto size;
+countOther:
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(call.sp() + 0x64, call.reg(v0));
+size:
+    call.leave(v0, 0x3f);
+    call.leave(v1, 0x40);
+    call.leave(v0, call.reg64(v0) < call.reg64(a1));
+    call.leave(a0, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    if (call.reg64(v0) == 0)
+        call.leave64(a1, call.reg64(v1));
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x70));
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v1, call.reg64(a0) < call.reg64(a2));
+    call.leave(s5, call.reg(s5) + call.reg(v0));
+    if (call.reg64(v1) != 0)
+        goto nextRecord;
+    call.leave(v0, call.reg(a0) << 6);
+    call.move(t0, a0);
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0x70, call.reg(t0));
+    call.write<uint32_t>(sym::nextVramAddr, call.reg(v0));
+    call.write<uint32_t>(sym::startVramAddr, call.reg(v0));
+nextRecord:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.move(v1, s0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg(v0) >> 2);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(s0, call.reg(s0) + call.reg(v0));
+    if (call.reg64(a0) != 0)
+    {
+        if (call.checkpoint(32, kRecord)) return;
+        goto record;
+    }
+    call.leave(v0, call.reg(s5) >> 4);
+    call.leave(v1, call.read<uint32_t>(sym::startVramAddr));
+    call.leave64(v0, call.reg64(v0) & 0x7ull);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x110));
+    call.leave(v0, 0 - call.reg(v0));
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x100));
+    call.leave64(v0, call.reg64(v0) & 0x7ull);
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave(v0, call.reg(v0) << 6);
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x80));
+    call.write<uint32_t>(sym::nextVramAddr, call.reg(v1));
+    call.write<uint32_t>(sym::startVramAddr, call.reg(v1));
+    call.leave(sp, call.sp() + 0x120);
+    return;
+}
+TMB_RESUMES(0x1f89b8, 0x1f8a1cu, 0x1f8a28u, 0x1f8a38u, 0x1f8a68u, 0x1f8ab4u, 0x1f8abcu, 0x1f8ae8u, 0x1f8aecu, 0x1f8af4u, 0x1f8b04u, 0x1f8b10u, 0x1f8b3cu, 0x1f8b40u, 0x1f8b48u, 0x1f8bf4u, 0x1f8c24u, 0x1f8c2cu, 0x1f8c6cu);
+TMB_PORT_ORIGINAL(0x1f89b8);
+TMB_WAITS(0x1f89b8);

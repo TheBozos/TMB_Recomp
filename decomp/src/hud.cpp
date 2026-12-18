@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -5206,3 +5207,3663 @@ doneKeepS1:
     return;
 }
 TMB_RESUMES(0x13acb0, 0x13ad3cu, 0x13ad60u, 0x13ada8u, 0x13adccu, 0x13ae00u, 0x13ae24u);
+// void Hud::build4PEnergyBar(QwData *qw, int x, int y, int width, int height): the energy bar of a 4-player HUD as
+// one flat sprite. Its length len = (width - 4) * energy / max + 1 (the vehicle at +0x5e0: energy +0x2214, max
+// +0x2218; the divide's trap kept), at most width - 4, and 0 with no energy. The screen's centre (cx sp+0, cy
+// sp+4) and size (w sp+8, h sp+0xc) from viewGetCenter/viewGetWH(viewGetCurView()). Quadwords go to qw[++count]
+// (count at +4): a GIF tag (PACKED, PRE with PRIM 6 sprite, EOP, NLOOP 1, 3 registers 0x551: RGBAQ, XYZ2, XYZ2),
+// RGBAQ (0x89, 0x44, 0, 0x20), then the corners in 12.4 fixed point at z 0xffff28: x0 = cx - w / 2 - 2 + x +
+// width - len, y0 = cy + h / 2 + 1 - y, and (x0 + len, y0 - 2 + height).
+// s0 this, s1 len, s2 qw, s3 width - len, s4 x, s5 y, s6 height.
+TMB_ROUTINE(0x1418a8, "build4PEnergyBar__3HudP6QwDataiiii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGetCurView = 0x1fd230, kTagRegs = 0x551, kRed = 0x89, kGreen = 0x44, kAlpha = 0x20, kSpriteZ = 0xffff28, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kGotView = 0x141930, kGotCenter = 0x141940, kGotViewAgain = 0x141948, kGotSize = 0x141958, kDivide = 0x141904
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x90, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x80}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDivide:
+        goto divide;
+    case kGotView:
+        goto gotView;
+    case kGotCenter:
+        goto gotCenter;
+    case kGotViewAgain:
+        goto gotViewAgain;
+    case kGotSize:
+        goto gotSize;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x80}});
+    call.leave(t2, 0);
+    call.move(s6, t1);
+    call.move(s5, a3);
+    call.move(s4, a2);
+    call.move(s3, t0);
+    call.leave(t0, call.reg(s3) - 0x4);
+    call.move(s2, a1);
+    call.move(s0, a0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2214));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2218));
+    call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a0)));
+    if (call.reg64(v1) == call.reg64(t2))
+    {
+        ctx->pc = 0x141900;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto divide;
+    }
+divide:
+    call.leave(a0, static_cast<int64_t>(call.reg64(t2)) < static_cast<int64_t>(call.reg64(a0)));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    bozo::div(ctx->hi, ctx->lo, call.reg(s1), call.reg(v1));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    call.leave64(s1, ctx->lo);
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(s1)));
+    if (call.reg64(v0) != 0)
+        call.leave64(s1, call.reg64(t0));
+    if (call.reg64(a0) == 0)
+        call.leave64(s1, 0);
+    if (call.callGuest(8, kViewGetCurView, kGotView)) return;
+gotView:
+    call.move(a0, v0);
+    call.move(a1, sp);
+    call.leave64(a2, call.reg64(sp) | 0x4ull);
+    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+gotCenter:
+    call.leave(s3, call.reg(s3) - call.reg(s1));
+    if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
+gotViewAgain:
+    call.move(a0, v0);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    call.leave64(a2, call.reg64(sp) | 0xcull);
+    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+gotSize:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, 0x30030000);
+    call.leave64(v1, call.reg64(v1) | 0x4000ull);
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, call.reg64(v1) | 0x8001ull);
+    call.leave(t1, kTagRegs);
+    call.leave(t2, kRed);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(t3, kGreen);
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(t4, kAlpha);
+    call.write<uint64_t>(call.reg(v0), call.reg64(v1));
+    call.leave(s4, call.reg(s4) + call.reg(s3));
+    call.leave(t0, 0xff0000);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave64(t0, call.reg64(t0) | 0xff28ull);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v1, call.reg(a0) << 4);
+    call.leave(a2, call.read<uint32_t>(call.sp()));
+    call.leave(a3, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t1));
+    call.leave(v0, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 1));
+    call.write<uint32_t>(call.reg(v0), call.reg(t2));
+    call.leave(a2, call.reg(a2) - call.reg(a1));
+    call.leave(a2, call.reg(a2) - 0x2);
+    call.leave(a3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a2, call.reg(a2) + call.reg(s4));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(t1, call.reg(a2) << 4);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a2, call.reg(a2) + call.reg(s1));
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(a1, call.reg(a1) + call.reg(a3));
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(t3));
+    call.leave(a1, call.reg(a1) + 1);
+    call.leave(a1, call.reg(a1) - call.reg(s5));
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a3, call.reg(a1) << 4);
+    call.leave(a1, call.reg(a1) - 0x2);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a1, call.reg(a1) + call.reg(s6));
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(a1, call.reg(a1) << 4);
+    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t4));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.write<uint32_t>(call.reg(v0), call.reg(t1));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a3));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    return finish();
+}
+TMB_RESUMES(0x1418a8, 0x141904u, 0x141930u, 0x141940u, 0x141948u, 0x141958u);
+TMB_PORT_ORIGINAL(0x1418a8);
+
+// void Hud::build4PTurboBar(QwData *qw, int x, int y, int width, int height): the turbo bar of a 4-player HUD,
+// drawn as build4PEnergyBar draws its bar: length len = (int)((width - 4) * turbo / 100.0 + 1.0) (the vehicle at
+// +0x5e0, turbo its +0x410 float), at most width - 4, 0 with turbo <= 0; one sprite (the same GIF tag) with RGBAQ
+// (0x14, 0x58, 0x80, 0x20), corners (x0 = cx - w / 2 - 2 + x + width - len, y0 = cy + h / 2 + 1 - y) and (x0 +
+// len, y0 - 2 + height) in 12.4 fixed point, z 0xffff28; qw[++count] (count at +4).
+// s0 this, s1 qw, s2 len, s3 width, s4 x, s5 y, s6 height; f4 100.0, f3 1.0.
+TMB_ROUTINE(0x141338, "build4PTurboBar__3HudP6QwDataiiii", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGetCurView = 0x1fd230, kTagRegs = 0x551, kRed = 0x14, kGreen = 0x58, kBlue = 0x80, kAlpha = 0x20, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kGotView = 0x1413dc, kGotCenter = 0x1413ec, kGotViewAgain = 0x1413f4, kGotSize = 0x141404, kEmpty = 0x1413cc
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kEmpty:
+        goto empty;
+    case kGotView:
+        goto gotView;
+    case kGotCenter:
+        goto gotCenter;
+    case kGotViewAgain:
+        goto gotViewAgain;
+    case kGotSize:
+        goto gotSize;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x80}});
+    call.leave(at, 0x42c80000); // 100.0f
+    f[4] = call.reg(at);
+    call.move(s6, t1);
+    call.move(s5, a3);
+    call.move(s4, a2);
+    call.move(s3, t0);
+    call.leave(v1, call.reg(s3) - 0x4);
+    f[0] = call.reg(v1);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.move(s0, a0);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[3] = call.reg(at);
+    call.move(s1, a1);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    f[1] = 0;
+    f[2] = call.read<uint32_t>(call.reg(v0) + 0x410);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[2], f[1]));
+    f[0] = bozo::fdiv(ctx, f[0], f[4]);
+    f[0] = bozo::fadd(ctx, f[0], f[3]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(s2, f[1]);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s2)));
+    if (call.reg64(v0) != 0)
+        call.leave64(s2, call.reg64(v1));
+    if (!bozo::fcond(ctx))
+        goto empty;
+    call.leave(s2, 0);
+empty:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    if (call.callGuest(8, kViewGetCurView, kGotView)) return;
+gotView:
+    call.move(a0, v0);
+    call.move(a1, sp);
+    call.leave64(a2, call.reg64(sp) | 0x4ull);
+    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+gotCenter:
+     if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
+gotViewAgain:
+    call.move(a0, v0);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    call.leave64(a2, call.reg64(sp) | 0xcull);
+    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+gotSize:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, 0x30030000);
+    call.leave64(v1, call.reg64(v1) | 0x4000ull);
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, call.reg64(v1) | 0x8001ull);
+    call.leave(t1, kTagRegs);
+    call.leave(t2, kRed);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(t3, kGreen);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(t4, kBlue);
+    call.write<uint64_t>(call.reg(v0), call.reg64(v1));
+    call.leave(t5, kAlpha);
+    call.leave(t0, call.reg(s3) - call.reg(s2));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(t0, call.reg(s4) + call.reg(t0));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v1, call.reg(a0) << 4);
+    call.leave(a2, call.read<uint32_t>(call.sp()));
+    call.leave(a3, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t1));
+    call.leave(v0, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 1));
+    call.write<uint32_t>(call.reg(v0), call.reg(t2));
+    call.leave(a2, call.reg(a2) - call.reg(a1));
+    call.leave(a2, call.reg(a2) - 0x2);
+    call.leave(a3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a2, call.reg(a2) + call.reg(t0));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(t1, call.reg(a2) << 4);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a2, call.reg(a2) + call.reg(s2));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a1, call.reg(a1) + call.reg(a3));
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(t3));
+    call.leave(a1, call.reg(a1) + 1);
+    call.leave(a1, call.reg(a1) - call.reg(s5));
+    call.leave(a3, 0xff0000);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(t0, call.reg(a1) << 4);
+    call.leave64(a3, call.reg64(a3) | 0xff28ull);
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a1, call.reg(a1) - 0x2);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a1, call.reg(a1) + call.reg(s6));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t4));
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t5));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(t1));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t0));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(sp, call.sp() + 0x90);
+    return;
+}
+TMB_RESUMES(0x141338, 0x1413ccu, 0x1413dcu, 0x1413ecu, 0x1413f4u, 0x141404u);
+TMB_PORT_ORIGINAL(0x141338);
+
+// void Hud::build4PHealthBar(QwData *qw, int x, int y, int width, int height): the health bar of a 4-player HUD,
+// a vertical sprite growing upwards. len = (int)((height - 4) * health / max + 1.0) (the vehicle at +0x5e0:
+// health +0x3f4, max +0x3f0, floats), at most height - 4, 0 with no health. Its colour by the fraction health / max
+// (f20, compared as a double by __fptodp/__dpcmp): under 0.25 (0xcc, 0x67, 0x62), under 0.5 (0xc1, 0xb7, 0x3c),
+// else (0x4a, 0xbe, 0x47), kept at +0x5c0/+0x5c4/+0x5c8. Quadwords to qw[++count] (count at +4): a GIF tag
+// (PACKED, PRE with PRIM 0x46 sprite + alpha blend, EOP, NLOOP 1, registers 0x551: RGBAQ, XYZ2, XYZ2); RGBAQ = the
+// colour and alpha 0x40, or with +0x5cc set black with alpha 0x3f; corners in 12.4 fixed point at z 0xffff28:
+// (cx - w / 2 + x, cy + h / 2 - y - len) and (that x + width, cy + h / 2 - y) (screen centre and size from
+// viewGetCenter/viewGetWH(viewGetCurView()), sp+0..0xc).
+// s0 this, s1 qw, s2 len, s3 y, s4 x, s5 width; f20 the fraction (saved at sp+0x80).
+TMB_ROUTINE(0x1415a0, "build4PHealthBar__3HudP6QwDataiiii", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGetCurView = 0x1fd230, kTagRegs = 0x551, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kCompareDoubles = 0x218540, kFloatToDouble = 0x219b38, kQuarterConverted = 0x141638, kQuarterCompared = 0x141648, kHalfConverted = 0x141664, kHalfCompared = 0x141674, kGotView = 0x1416b0, kGotCenter = 0x1416c0, kGotViewAgain = 0x1416c8, kGotSize = 0x1416d8, kFraction = 0x14162c, kAboveQuarter = 0x14165c, kAboveHalf = 0x14168c, kStoreColor = 0x141694, kColored = 0x141750, kAlpha = 0x14178c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFraction:
+        goto fraction;
+    case kQuarterConverted:
+        goto quarterConverted;
+    case kQuarterCompared:
+        goto quarterCompared;
+    case kAboveQuarter:
+        goto aboveQuarter;
+    case kHalfConverted:
+        goto halfConverted;
+    case kHalfCompared:
+        goto halfCompared;
+    case kAboveHalf:
+        goto aboveHalf;
+    case kStoreColor:
+        goto storeColor;
+    case kGotView:
+        goto gotView;
+    case kGotCenter:
+        goto gotCenter;
+    case kGotViewAgain:
+        goto gotViewAgain;
+    case kGotSize:
+        goto gotSize;
+    case kColored:
+        goto colored;
+    case kAlpha:
+        goto alpha;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x70}});
+    call.leave(t1, call.reg(t1) - 0x4);
+    f[0] = call.reg(t1);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.move(s5, t0);
+    call.move(s4, a2);
+    call.move(s3, a3);
+    call.move(s1, a1);
+    call.write<uint32_t>(call.sp() + 0x80, f[20]);
+    call.move(s0, a0);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    f[20] = 0;
+    f[2] = call.read<uint32_t>(call.reg(v0) + 0x3f4);
+    f[3] = call.read<uint32_t>(call.reg(v0) + 0x3f0);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[2], f[20]));
+    f[0] = bozo::fdiv(ctx, f[0], f[3]);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(s2, f[1]);
+    call.leave(v0, static_cast<int64_t>(call.reg64(t1)) < static_cast<int64_t>(call.reg64(s2)));
+    if (call.reg64(v0) != 0)
+        call.leave64(s2, call.reg64(t1));
+    if (!bozo::fcond(ctx))
+        goto fraction;
+    call.leave(s2, 0);
+fraction:
+    f[20] = bozo::fdiv(ctx, f[2], f[3]);
+    f[12] = f[20];
+    if (call.callGuest(8, kFloatToDouble, kQuarterConverted)) return;
+quarterConverted:
+    call.leave(a1, 0xff40);
+    call.leave64(a1, call.reg64(a1) << 46); // 0.25 as a double
+    call.move(a0, v0);
+    if (call.callGuest(8, kCompareDoubles, kQuarterCompared)) return;
+quarterCompared:
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        call.leave(v0, 0xcc);
+        if (c)
+            goto aboveQuarter;
+    }
+    call.leave(v1, 0x67);
+    call.leave(a0, 0x62);
+    goto storeColor;
+aboveQuarter:
+    f[12] = f[20];
+    if (call.callGuest(8, kFloatToDouble, kHalfConverted)) return;
+halfConverted:
+    call.leave(a1, 0xff80);
+    call.leave64(a1, call.reg64(a1) << 46); // 0.5 as a double
+    call.move(a0, v0);
+    if (call.callGuest(8, kCompareDoubles, kHalfCompared)) return;
+halfCompared:
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        call.leave(v0, 0x4a);
+        if (c)
+            goto aboveHalf;
+    }
+    call.leave(v0, 0xc1);
+    call.leave(v1, 0xb7);
+    call.leave(a0, 0x3c);
+    goto storeColor;
+aboveHalf:
+    call.leave(v1, 0xbe);
+    call.leave(a0, 0x47);
+storeColor:
+    call.write<uint32_t>(call.reg(s0) + 0x5c0, call.reg(v0));
+    call.write<uint32_t>(call.reg(s0) + 0x5c4, call.reg(v1));
+    call.write<uint32_t>(call.reg(s0) + 0x5c8, call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    if (call.callGuest(8, kViewGetCurView, kGotView)) return;
+gotView:
+    call.move(a0, v0);
+    call.move(a1, sp);
+    call.leave64(a2, call.reg64(sp) | 0x4ull);
+    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+gotCenter:
+     if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
+gotViewAgain:
+    call.move(a0, v0);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    call.leave64(a2, call.reg64(sp) | 0xcull);
+    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+gotSize:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, 0x30230000);
+    call.leave64(v1, call.reg64(v1) | 0x4000ull);
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, call.reg64(v1) | 0x8001ull);
+    call.leave(a0, kTagRegs);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint64_t>(call.reg(v0), call.reg64(v1));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a0));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5cc));
+    call.leave(a1, 0x3f);
+    if (call.reg64(v0) == 0)
+        goto colored;
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 8, 0);
+    goto alpha;
+colored:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x5c0));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.leave(a1, 0x40);
+    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x5c4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5c8));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 8, call.reg(v0));
+alpha:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 8));
+    call.leave(t0, call.reg(s3) + call.reg(s2));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a2, call.read<uint32_t>(call.sp()));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1));
+    tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[a0]);
+    call.leave(a2, call.reg(a2) - call.reg(v1));
+    call.leave(a2, call.reg(a2) + call.reg(s4));
+    call.leave(a3, 0xff0000);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, call.reg(a2) << 4);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave64(a3, call.reg64(a3) | 0xff28ull);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    call.leave(a1, call.reg(a1) + call.reg(v1));
+    call.leave(a1, call.reg(a1) - call.reg(t0));
+    call.leave(a2, call.reg(a2) + call.reg(s5));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(a1) << 4);
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(a1, call.reg(a1) + call.reg(s2));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(v1));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(sp, call.sp() + 0x90);
+    return;
+}
+TMB_RESUMES(0x1415a0, 0x14162cu, 0x141638u, 0x141648u, 0x14165cu, 0x141664u, 0x141674u, 0x14168cu, 0x141694u, 0x1416b0u, 0x1416c0u, 0x1416c8u, 0x1416d8u, 0x141750u, 0x14178cu);
+TMB_PORT_ORIGINAL(0x1415a0);
+
+// void Hud::BuildSeparator(QwData *qw): the black bar between split-screen views, drawn once (with a screen display
+// from viewGetScreenDisplay() other than 0, and only while viewGetCurView() is 0). Quadwords to qw[++count] (count
+// at +4): a GIF tag (PACKED, PRE with PRIM 6 sprite, EOP, NLOOP 1, registers 0x551: RGBAQ, XYZ2, XYZ2), RGBAQ (0, 0,
+// 0, 0x80) and two corners in 12.4 fixed point, z 0xffff28, from the view's centre (cx sp+0, cy sp+4) and size (w
+// sp+8, h sp+0xc). Display 2: from (cx - w / 2, cy + h / 2 - 2) (y cy - h / 2 with viewIsRearLargeActive()) to (cx
+// + w / 2, y1); display 1: from (cx + w / 2 - 2, cy - h / 2) to (cx + w / 2, y1); others from (0, 0) to (cx + w /
+// 2, y1). y1 = cy + h / 2, or cy - h / 2 + 2 with viewIsRearLargeActive().
+// s0 this, s1 qw, s3 the display, s5 2, s4/s2 the first corner (s4 then the second x).
+TMB_ROUTINE(0x13e140, "BuildSeparator__3HudP6QwData", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGetCurView = 0x1fd230, kTagRegs = 0x551, kAlpha = 0x80, kViewIsRearLargeActive = 0x1fdc40, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kViewGetScreenDisplay = 0x1fe510, kGotDisplay = 0x13e178, kGotFirstView = 0x13e18c, kGotView = 0x13e1dc, kGotCenter = 0x13e1ec, kGotViewAgain = 0x13e1f4, kGotSize = 0x13e204, kRearChecked = 0x13e268, kRearCheckedAgain = 0x13e33c, kRearTop = 0x13e280, kBottomEdge = 0x13e284, kNotDisplay2 = 0x13e2a0, kOtherDisplay = 0x13e2d0, kFirstCorner = 0x13e2d4, kBottom = 0x13e358, kSecondCorner = 0x13e364, kDone = 0x13e3bc
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kGotDisplay:
+        goto gotDisplay;
+    case kGotFirstView:
+        goto gotFirstView;
+    case kGotView:
+        goto gotView;
+    case kGotCenter:
+        goto gotCenter;
+    case kGotViewAgain:
+        goto gotViewAgain;
+    case kGotSize:
+        goto gotSize;
+    case kRearChecked:
+        goto rearChecked;
+    case kRearTop:
+        goto rearTop;
+    case kBottomEdge:
+        goto bottomEdge;
+    case kNotDisplay2:
+        goto notDisplay2;
+    case kOtherDisplay:
+        goto otherDisplay;
+    case kFirstCorner:
+        goto firstCorner;
+    case kRearCheckedAgain:
+        goto rearCheckedAgain;
+    case kBottom:
+        goto bottom;
+    case kSecondCorner:
+        goto secondCorner;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x80, {{s1, 0x20}, {s0, 0x10}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {ra, 0x70}});
+    call.move(s1, a1);
+    call.move(s0, a0);
+    call.leave(s5, 2);
+    call.leave(s4, 0);
+    call.leave(s2, 0);
+    if (call.callGuest(8, kViewGetScreenDisplay, kGotDisplay)) return;
+gotDisplay:
+    call.move(s3, v0);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    if (call.reg64(s3) == 0)
+        goto done;
+     if (call.callGuest(8, kViewGetCurView, kGotFirstView)) return;
+gotFirstView:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    if (call.reg64(v0) != 0)
+        goto done;
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, 0x30030000);
+    call.leave64(a0, call.reg64(a0) | 0x4000ull);
+    call.leave64(a0, call.reg64(a0) << 32);
+    call.leave64(a0, call.reg64(a0) | 0x8001ull);
+    call.leave(a1, kTagRegs);
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave(v0, call.reg(v1) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint64_t>(call.reg(v0), call.reg64(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    if (call.callGuest(8, kViewGetCurView, kGotView)) return;
+gotView:
+    call.move(a0, v0);
+    call.move(a1, sp);
+    call.leave64(a2, call.reg64(sp) | 0x4ull);
+    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+gotCenter:
+     if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
+gotViewAgain:
+    call.move(a0, v0);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    call.leave64(a2, call.reg64(sp) | 0xcull);
+    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+gotSize:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, kAlpha);
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 8, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    if (call.reg64(s3) != call.reg64(s5))
+        goto notDisplay2;
+    call.leave(v0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(s4, call.reg(v1) - call.reg(v0));
+    if (call.callGuest(8, kViewIsRearLargeActive, kRearChecked)) return;
+rearChecked:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
+        if (c)
+            goto bottomEdge;
+    }
+    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(t0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(s2, call.reg(v1) - call.reg(v0));
+    goto otherDisplay;
+    goto bottomEdge;
+rearTop:
+    call.leave(s2, call.reg(v1) - call.reg(v0));
+bottomEdge:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(t0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a3, call.read<uint32_t>(call.sp()));
+    call.leave(s2, call.reg(v1) - 0x2);
+    goto firstCorner;
+notDisplay2:
+    call.leave(v0, 1);
+    call.leave(t0, call.read<uint32_t>(call.sp() + 8));
+    if (call.reg64(s3) != call.reg64(v0))
+        goto otherDisplay;
+    call.leave(a3, call.read<uint32_t>(call.sp()));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t0)) >> 1));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v1, call.reg(a3) + call.reg(v1));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(s4, call.reg(v1) - 0x2);
+    call.leave(s2, call.reg(a0) - call.reg(v0));
+    goto firstCorner;
+otherDisplay:
+    call.leave(a3, call.read<uint32_t>(call.sp()));
+firstCorner:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t0)) >> 1));
+    call.ctx->r[t0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(a0, call.reg(s4) << 4);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(s4, call.reg(a3) + call.reg(v1));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a2, call.reg(s2) << 4);
+    tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[t0]);
+    call.leave(a1, 0xff0000);
+    call.leave64(a1, call.reg64(a1) | 0xff28ull);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a2));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    if (call.callGuest(8, kViewIsRearLargeActive, kRearCheckedAgain)) return;
+rearCheckedAgain:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(call.sp() + 0xc));
+        if (c)
+            goto bottom;
+    }
+    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(v1, call.reg(v1) - call.reg(v0));
+    call.leave(s2, call.reg(v1) + 2);
+    goto secondCorner;
+bottom:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(s2, call.reg(v1) + call.reg(v0));
+secondCorner:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(a1, call.reg(s4) << 4);
+    call.leave(a2, call.reg(s2) << 4);
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(a0, 0xff0000);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.leave64(a0, call.reg64(a0) | 0xff28ull);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a1));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a2));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a0));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+done:
+    call.close64(0x80, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+    return;
+}
+TMB_RESUMES(0x13e140, 0x13e178u, 0x13e18cu, 0x13e1dcu, 0x13e1ecu, 0x13e1f4u, 0x13e204u, 0x13e268u, 0x13e280u, 0x13e284u, 0x13e2a0u, 0x13e2d0u, 0x13e2d4u, 0x13e33cu, 0x13e358u, 0x13e364u, 0x13e3bcu);
+TMB_PORT_ORIGINAL(0x13e140);
+TMB_WAITS(0x13e140);
+
+// void Hud::BuildLaserStuff(QwData *qw): the targeting laser of the player's vehicle (+0x5e0), drawn while it has
+// a target (+0x2438). Two offsets are copied to the stack: a (sp+0x70) from 0x4e6ef0 (0.006, -7.05, 4.08) and b
+// (sp+0x80) from 0x4e6f00 (0.016, 9.204, 1.649). The start point p (sp+0x90) = the vehicle's +0x1d0 + the model's
+// (+0x2018) matrix (+0x20) applied to a (mathfMulTransVec, into sp+0x10); the angles (sp+0x20) = the vehicle's
+// +0x23d0..+0x23d8 + the model's +0x60..+0x68, each boundFAngle'd, made a matrix (mathfRotMatrixRPH, sp+0x30)
+// that applied to b is added to p. p and the target's +0x10 point are projected (mathfTransform3dTo2d(view, ..,
+// sp)) and a line drawn between them: qw[++count] (count at +4) a GIF tag (PACKED, PRE with PRIM 0x41 line +
+// alpha blend, EOP, NLOOP 1, registers 0x551: RGBAQ, XYZ2, XYZ2), RGBAQ (0xff, 0x28, 0x28, 0x1a), the two points
+// in 12.4 fixed point at z 0xffff28.
+// s4 this, s5 qw, s6 the view, s2 sp+0x10, s1 p then its screen y, s0 the matrix then p's screen x, s3 the angles.
+TMB_ROUTINE(0x1425b8, "BuildLaserStuff__3HudP6QwData", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kBoundFAngle = 0x1bffc8, kOffsetA = 0x4e6ef0, kOffsetB = 0x4e6f00, kTagRegs = 0x551, kRed = 0xff, kGreenBlue = 0x28, kAlpha = 0x1a, kMathfMulTransVec = 0x1da298, kMathfAddVector = 0x1daef0, kMathfRotMatrixRPH = 0x1db230, kMathfTransform3dTo2d = 0x1dc3a8, kViewGetCurView = 0x1fd230, kGotView = 0x1425e8, kOffsetTurned = 0x142640, kStartSet = 0x142658, kRollBound = 0x14269c, kPitchBound = 0x1426a4, kHeadingBound = 0x1426ac, kMatrixMade = 0x1426bc, kMuzzleTurned = 0x1426cc, kMuzzleAdded = 0x1426dc, kStartProjected = 0x1426ec, kTargetProjected = 0x14271c, kDone = 0x142868
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kGotView:
+        goto gotView;
+    case kOffsetTurned:
+        goto offsetTurned;
+    case kStartSet:
+        goto startSet;
+    case kRollBound:
+        goto rollBound;
+    case kPitchBound:
+        goto pitchBound;
+    case kHeadingBound:
+        goto headingBound;
+    case kMatrixMade:
+        goto matrixMade;
+    case kMuzzleTurned:
+        goto muzzleTurned;
+    case kMuzzleAdded:
+        goto muzzleAdded;
+    case kStartProjected:
+        goto startProjected;
+    case kTargetProjected:
+        goto targetProjected;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x120, {{s5, 0xf0}, {s4, 0xe0}, {s6, 0x100}, {ra, 0x110}, {s3, 0xd0}, {s2, 0xc0}, {s1, 0xb0}});
+    call.move(s5, a1);
+    call.move(s4, a0);
+    call.write<uint64_t>(call.sp() + 0xa0, call.reg64(s0));
+    if (call.callGuest(8, kViewGetCurView, kGotView)) return;
+gotView:
+    call.move(s6, v0);
+    call.leave(a0, 0x4e0000);
+    call.leave(v0, 0x4e0000);
+    call.leave(a1, call.reg(a0) + 0x6f00); // kOffsetB
+    call.leave(v1, call.reg(v0) + 0x6ef0); // kOffsetA
+    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 0x6ef0));
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(v0, call.read<uint64_t>(call.reg(a0) + 0x6f00));
+    call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 8));
+    call.leave(t0, call.read<uint32_t>(call.reg(s4) + 0x5e0));
+    call.write<uint64_t>(call.sp() + 0x70, call.reg64(a2));
+    call.write<uint64_t>(call.sp() + 0x78, call.reg64(a3));
+    call.write<uint64_t>(call.sp() + 0x80, call.reg64(v0));
+    call.write<uint64_t>(call.sp() + 0x88, call.reg64(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(t0) + 0x2438));
+    call.leave(s2, call.sp() + 0x10);
+    if (call.reg64(v0) == 0)
+        goto done;
+    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x2018));
+    call.leave(a1, call.sp() + 0x70);
+    call.move(a2, s2);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.callGuest(8, kMathfMulTransVec, kOffsetTurned)) return;
+offsetTurned:
+    call.leave(a1, call.read<uint32_t>(call.reg(s4) + 0x5e0));
+    call.leave(s1, call.sp() + 0x90);
+    call.move(a0, s1);
+    call.move(a2, s2);
+    call.leave(a1, call.reg(a1) + 0x1d0);
+    if (call.callGuest(8, kMathfAddVector, kStartSet)) return;
+startSet:
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x5e0));
+    call.leave(s3, call.sp() + 0x20);
+    call.move(a0, s3);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2018));
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x23d0);
+    f[1] = call.read<uint32_t>(call.reg(v1) + 0x60);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 0x20, f[0]);
+    f[0] = call.read<uint32_t>(call.reg(v1) + 0x64);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x23d4);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.sp() + 0x24, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x23d8);
+    f[1] = call.read<uint32_t>(call.reg(v1) + 0x68);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 0x28, f[0]);
+    if (call.callGuest(8, kBoundFAngle, kRollBound)) return;
+rollBound:
+    call.leave(a0, call.sp() + 0x24);
+    if (call.callGuest(8, kBoundFAngle, kPitchBound)) return;
+pitchBound:
+    call.leave(a0, call.sp() + 0x28);
+    if (call.callGuest(8, kBoundFAngle, kHeadingBound)) return;
+headingBound:
+    call.leave(s0, call.sp() + 0x30);
+    call.move(a1, s3);
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kMatrixMade)) return;
+matrixMade:
+    call.move(a0, s0);
+    call.leave(a1, call.sp() + 0x80);
+    call.move(a2, s2);
+    if (call.callGuest(8, kMathfMulTransVec, kMuzzleTurned)) return;
+muzzleTurned:
+    call.move(a0, s1);
+    call.move(a1, s1);
+    call.move(a2, s2);
+    if (call.callGuest(8, kMathfAddVector, kMuzzleAdded)) return;
+muzzleAdded:
+    call.move(a1, s1);
+    call.move(a0, s6);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMathfTransform3dTo2d, kStartProjected)) return;
+startProjected:
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x5e0));
+    call.move(a0, s6);
+    f[1] = call.read<uint32_t>(call.sp());
+    call.move(a2, sp);
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2438));
+    f[0] = call.read<uint32_t>(call.sp() + 4);
+    f[2] = bozo::ps2f::toInt(f[1]);
+    call.leave(s0, f[2]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(s1, f[1]);
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kMathfTransform3dTo2d, kTargetProjected)) return;
+targetProjected:
+    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(a0, 0x30200000);
+    call.leave64(a0, call.reg64(a0) | 0xc000ull);
+    call.leave64(a0, call.reg64(a0) << 32);
+    call.leave64(a0, call.reg64(a0) | 0x8001ull);
+    call.leave(a1, kTagRegs);
+    call.leave(a2, kRed);
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave(t0, kGreenBlue);
+    call.leave(v0, call.reg(v1) << 4);
+    call.write<uint32_t>(call.reg(s4) + 4, call.reg(v1));
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.leave(t1, kAlpha);
+    call.write<uint64_t>(call.reg(v0), call.reg64(a0));
+    call.leave(s0, call.reg(s0) << 4);
+    call.leave(s1, call.reg(s1) << 4);
+    call.leave(a3, 0xff0000);
+    call.leave(a0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave64(a3, call.reg64(a3) | 0xff28ull);
+    f[1] = call.read<uint32_t>(call.sp());
+    call.leave(v1, call.reg(a0) << 4);
+    f[0] = call.read<uint32_t>(call.sp() + 4);
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(v1, call.reg(v1) + call.reg(s5));
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(a1));
+    call.leave(v0, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s4) + 4, call.reg(a0));
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    f[2] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[2]);
+    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 4));
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s5));
+    call.leave(a2, call.reg(a2) << 4);
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(a0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t1));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s4) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s5));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.write<uint32_t>(call.reg(v0), call.reg(s0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s5));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(s1));
+    call.leave(a0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s4) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s5));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.write<uint32_t>(call.reg(v0), call.reg(a1));
+    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s5));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a2));
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+done:
+    call.close64(0x120, {{ra, 0x110}, {s6, 0x100}, {s5, 0xf0}, {s4, 0xe0}, {s3, 0xd0}, {s2, 0xc0}, {s1, 0xb0}, {s0, 0xa0}});
+    return;
+}
+TMB_RESUMES(0x1425b8, 0x1425e8u, 0x142640u, 0x142658u, 0x14269cu, 0x1426a4u, 0x1426acu, 0x1426bcu, 0x1426ccu, 0x1426dcu, 0x1426ecu, 0x14271cu, 0x142868u);
+TMB_PORT_ORIGINAL(0x1425b8);
+
+// void Hud::Build4pSeparater(QwData *qw, int view): the black edges of a 4-player view (none for view 3). A GIF
+// tag at qw[++count] (count at +4): PACKED, PRE with PRIM 6 sprite, EOP, 3 registers 0x551 (RGBAQ, XYZ2, XYZ2),
+// NLOOP 2 for view 0, else 1. From the view's centre and size (viewGetCenter/viewGetWH(view), sp+0..0xc): left =
+// cx - w / 2, top = cy - h / 2. Views 0 and 2 get a right edge: RGBAQ (0, 0, 0, 0x80), corners (left + w - 1, top)
+// and (left + w + 1, top + h); for view 2 count is then stepped back by one. Views 0 and 1 get a bottom edge:
+// RGBAQ (0, 0, 0, 0x80), corners (left + w, top + h) and (left, top + h - 1). Corners in 12.4 fixed point, z
+// 0xffff28. s0 this, s1 qw, s2 view, s3 2; t4 left, t5 top, t3 w, t6 h.
+TMB_ROUTINE(0x13e838, "Build4pSeparater__3HudP6QwDatai", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGetCenter = 0x1fddb0, kTagRegs = 0x551, kAlpha = 0x80, kViewGetWH = 0x1fddd8, kGotCenter = 0x13e8c8, kGotSize = 0x13e8d8, kRightEdge = 0x13e904, kCheckBottom = 0x13ea18, kBottomEdge = 0x13ea1c, kDone = 0x13eb20
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kGotCenter:
+        goto gotCenter;
+    case kGotSize:
+        goto gotSize;
+    case kRightEdge:
+        goto rightEdge;
+    case kCheckBottom:
+        goto checkBottom;
+    case kBottomEdge:
+        goto bottomEdge;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x60, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x50}});
+    call.leave(v0, 3);
+    call.move(s2, a2);
+    call.move(s1, a1);
+    call.move(s0, a0);
+    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s3));
+    if (call.reg64(s2) == call.reg64(v0))
+        goto done;
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(s3, 2);
+    call.leave(v1, 1);
+    call.move(v0, s3);
+    call.leave(a1, call.reg(a1) + 1);
+    if (call.reg64(s2) != 0)
+        call.leave64(v0, call.reg64(v1));
+    call.leave(a0, call.reg(a1) << 4);
+    call.leave(a2, 0xc00d);
+    call.leave64(a2, call.reg64(a2) << 46);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a1));
+    call.leave64(v0, call.reg64(v0) | call.reg64(a2));
+    call.leave(a0, call.reg(a0) + call.reg(s1));
+    call.write<uint64_t>(call.reg(a0), call.reg64(v0));
+    call.leave(a3, kTagRegs);
+    call.move(a0, s2);
+    call.move(a1, sp);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave64(a2, call.reg64(sp) | 0x4ull);
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a3));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+gotCenter:
+    call.move(a0, s2);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    call.leave64(a2, call.reg64(sp) | 0xcull);
+    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+gotSize:
+    call.leave(t3, call.read<uint32_t>(call.sp() + 8));
+    call.leave(t6, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(a1, call.read<uint32_t>(call.sp()));
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t3)) >> 1));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t6)) >> 1));
+    call.leave(t4, call.reg(a1) - call.reg(v1));
+    call.leave(t5, call.reg(a0) - call.reg(v0));
+    if (call.reg64(s2) == 0)
+        goto rightEdge;
+    call.leave(v0, call.reg64(s2) < 0x2ull);
+    if (call.reg64(s2) != call.reg64(s3))
+        goto bottomEdge;
+rightEdge:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(t1, kAlpha);
+    call.leave(a1, call.reg(t4) + call.reg(t3));
+    call.leave(t2, call.reg(t5) << 4);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a1, call.reg(a1) << 4);
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(t0, 0xff0000);
+    call.leave64(t0, call.reg64(t0) | 0xff28ull);
+    call.leave(a2, call.reg(t4) + call.reg(t3));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a2, call.reg(a2) + 1);
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(a3, call.reg(t5) + call.reg(t6));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(a3, call.reg(a3) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t1));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a1));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t2));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a3));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    if (call.reg64(s2) != call.reg64(s3))
+        goto checkBottom;
+    call.leave(v0, call.reg(v1) - 0x1);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+checkBottom:
+    call.leave(v0, call.reg64(s2) < 0x2ull);
+bottomEdge:
+    call.leave(t1, kAlpha);
+    if (call.reg64(v0) == 0)
+        goto done;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a2, call.reg(t4) + call.reg(t3));
+    call.leave(a3, call.reg(t5) + call.reg(t6));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a3, call.reg(a3) << 4);
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(t0, 0xff0000);
+    call.leave64(t0, call.reg64(t0) | 0xff28ull);
+    call.leave(t2, call.reg(t4) << 4);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a1, call.reg(t5) + call.reg(a1));
+    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t1));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a3));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(t2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+done:
+    call.close64(0x60, {{ra, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+    return;
+}
+TMB_RESUMES(0x13e838, 0x13e8c8u, 0x13e8d8u, 0x13e904u, 0x13ea18u, 0x13ea1cu, 0x13eb20u);
+TMB_PORT_ORIGINAL(0x13e838);
+
+// void Hud::BuildChargeUpBar(QwData *qw): the charge-up bar of the player's vehicle (+0x5e0): charge +0x220c, max
+// +0x2210; percent = charge * 100 / max, len = charge * 0x6c / max (the two divides on LO and LO1, the trap on a
+// zero max kept). Its colour (r +0x5a0, g +0x5a4) and flashing (+0x5a8, counter +0x5ac): under 50% green (0, 0xff),
+// no flash, counter 0; under 75% r eases up (smoothEasyIn(r, 255.0, 0.01, 1.0), g 0xff); under 85% r 0xff and g
+// eases down (smoothEasyIn(g, 0.0, 0.01, 1.0)); above, the same easing and the counter goes up by one, flashing
+// while its remainder by 30 is under 15 (trap kept). Then qw[++count] (count at +4): a GIF tag (PACKED, PRE with
+// PRIM 0x46 sprite + alpha blend, EOP, NLOOP 1, registers 0x551: RGBAQ, XYZ2, XYZ2), RGBAQ (r, g, 0, 0x30) or
+// black while flashing, corners (cx - 0x36, cy + h / 2 - 0xe) and (cx - 0x36 + len, cy + h / 2 - 0xa) in 12.4
+// fixed point, z 0xffff28 (centre and size from viewGetCenter/viewGetWH(viewGetCurView()), sp+0..0xc).
+// s0 this, s1 qw, s2 len.
+TMB_ROUTINE(0x140aa8, "BuildChargeUpBar__3HudP6QwData", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSmoothEasyIn = 0x1ee1c8, kTagRegs = 0x551, kAlpha = 0x30, kBarLength = 0x6c, kFlashPeriod = 0x1e, kViewGetCurView = 0x1fd230, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kRedEased = 0x140b48, kGreenEased = 0x140b8c, kGreenEasedFlashing = 0x140bc0, kGotView = 0x140c08, kGotCenter = 0x140c18, kGotViewAgain = 0x140c20, kGotSize = 0x140c30, kDivide = 0x140ae8, kAbove50 = 0x140b18, kAbove75 = 0x140b64, kAbove85 = 0x140ba0, kRemainder = 0x140be4, kNoFlash = 0x140bfc, kDraw = 0x140c00, kColor = 0x140cc8, kCorners = 0x140d14
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDivide:
+        goto divide;
+    case kAbove50:
+        goto above50;
+    case kRedEased:
+        goto redEased;
+    case kAbove75:
+        goto above75;
+    case kGreenEased:
+        goto greenEased;
+    case kAbove85:
+        goto above85;
+    case kGreenEasedFlashing:
+        goto greenEasedFlashing;
+    case kRemainder:
+        goto remainder;
+    case kNoFlash:
+        goto noFlash;
+    case kDraw:
+        goto draw;
+    case kGotView:
+        goto gotView;
+    case kGotCenter:
+        goto gotCenter;
+    case kGotViewAgain:
+        goto gotViewAgain;
+    case kGotSize:
+        goto gotSize;
+    case kColor:
+        goto color;
+    case kCorners:
+        goto corners;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
+    call.leave(v1, 0x64);
+    call.leave(a3, kBarLength);
+    call.move(s1, a1);
+    call.move(s0, a0);
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x220c));
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x2210));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
+    call.leave64(a0, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a0), call.reg(a3)));
+    if (call.reg64(v0) == 0)
+    {
+        ctx->pc = 0x140ae4;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto divide;
+    }
+divide:
+    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
+    bozo::div(ctx->hi1, ctx->lo1, call.reg(a0), call.reg(v0));
+    call.leave64(a1, ctx->lo);
+    call.leave64(s2, ctx->lo1);
+    call.leave(v1, static_cast<int64_t>(call.reg64(a1)) < 50);
+    call.leave(v0, 0xff);
+    if (call.reg64(v1) == 0)
+        goto above50;
+    call.write<uint32_t>(call.reg(s0) + 0x5a0, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x5a4, call.reg(v0));
+    call.write<uint32_t>(call.reg(s0) + 0x5a8, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x5ac, 0);
+    goto draw;
+above50:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 75);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 85);
+        if (c)
+            goto above75;
+    }
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x5a0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    call.leave(at, 0x437f0000); // 255.0f
+    f[13] = call.reg(at);
+    f[14] = call.read<uint32_t>(0x4f81e8); // 0.01f
+    call.leave(at, 0x3f800000); // 1.0f
+    f[15] = call.reg(at);
+     if (call.callGuest(8, kSmoothEasyIn, kRedEased)) return;
+redEased:
+    call.leave(v0, 0xff);
+    call.write<uint32_t>(call.reg(s0) + 0x5a8, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x5a4, call.reg(v0));
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x5a0, f[1]);
+    call.write<uint32_t>(call.reg(s0) + 0x5ac, 0);
+    goto draw;
+above75:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0xff);
+        if (c)
+            goto above85;
+    }
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x5a4);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    f[13] = 0;
+    f[14] = call.read<uint32_t>(0x4f81ec); // 0.01f
+    call.leave(at, 0x3f800000); // 1.0f
+    f[15] = call.reg(at);
+    call.write<uint32_t>(call.reg(s0) + 0x5a0, call.reg(v0));
+    if (call.callGuest(8, kSmoothEasyIn, kGreenEased)) return;
+greenEased:
+    call.write<uint32_t>(call.reg(s0) + 0x5a8, 0);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x5a4, f[1]);
+    call.write<uint32_t>(call.reg(s0) + 0x5ac, 0);
+    goto draw;
+above85:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x5a4);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    f[13] = 0;
+    f[14] = call.read<uint32_t>(0x4f81f0); // 0.01f
+    call.leave(at, 0x3f800000); // 1.0f
+    f[15] = call.reg(at);
+    call.write<uint32_t>(call.reg(s0) + 0x5a0, call.reg(v0));
+    if (call.callGuest(8, kSmoothEasyIn, kGreenEasedFlashing)) return;
+greenEasedFlashing:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5ac));
+    call.leave(a0, kFlashPeriod);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x5a4, f[1]);
+    call.leave(v0, call.reg(v0) + 1);
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
+    call.write<uint32_t>(call.reg(s0) + 0x5ac, call.reg(v0));
+    if (call.reg64(a0) == 0)
+    {
+        ctx->pc = 0x140be0;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto remainder;
+    }
+remainder:
+    call.leave64(v1, ctx->hi);
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 15);
+    call.leave(v0, 1);
+    if (call.reg64(v1) == 0)
+        goto noFlash;
+    call.write<uint32_t>(call.reg(s0) + 0x5a8, call.reg(v0));
+    goto draw;
+noFlash:
+    call.write<uint32_t>(call.reg(s0) + 0x5a8, 0);
+draw:
+     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
+gotView:
+    call.move(a0, v0);
+    call.move(a1, sp);
+    call.leave64(a2, call.reg64(sp) | 0x4ull);
+    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+gotCenter:
+     if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
+gotViewAgain:
+    call.move(a0, v0);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    call.leave64(a2, call.reg64(sp) | 0xcull);
+    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+gotSize:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, 0x30230000);
+    call.leave64(a0, call.reg64(a0) | 0x4000ull);
+    call.leave64(a0, call.reg64(a0) << 32);
+    call.leave64(a0, call.reg64(a0) | 0x8001ull);
+    call.leave(a1, kTagRegs);
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave(v0, call.reg(v1) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint64_t>(call.reg(v0), call.reg64(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5a8));
+    call.leave(a1, kAlpha);
+    if (call.reg64(v0) == 0)
+        goto color;
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 8, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    goto corners;
+color:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x5a0));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x5a4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+corners:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(a2, call.read<uint32_t>(call.sp()));
+    call.leave(a3, 0xff0000);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a2, call.reg(a2) - 0x36);
+    tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[a0]);
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 1));
+    call.leave(a0, call.reg(a2) << 4);
+    call.leave64(a3, call.reg64(a3) | 0xff28ull);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a2, call.reg(a2) + call.reg(s2));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a1, call.reg(a1) + call.reg(v1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    call.leave(v1, call.reg(a1) - 0xe);
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(a1, call.reg(a1) - 0xa);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    return finish();
+}
+TMB_RESUMES(0x140aa8, 0x140ae8u, 0x140b18u, 0x140b48u, 0x140b64u, 0x140b8cu, 0x140ba0u, 0x140bc0u, 0x140be4u, 0x140bfcu, 0x140c00u, 0x140c08u, 0x140c18u, 0x140c20u, 0x140c30u, 0x140cc8u, 0x140d14u);
+TMB_PORT_ORIGINAL(0x140aa8);
+
+// void Hud::BuildRearViewEdge(QwData *qw, int view): a black frame around the rear view (view's centre and size
+// from viewGetCenter/viewGetWH(view), sp+0..0xc; sp+8 is left as w + 1). Quadwords to qw[++count] (count at +4): a
+// GIF tag (PACKED, PRE with PRIM 6 sprite, EOP, NLOOP 4, registers 0x551: RGBAQ, XYZ2, XYZ2), then four sprites,
+// each RGBAQ (0, 0, 0, 0x80) and two corners in 12.4 fixed point at z 0xffff28. With left = cx - w / 2 - 3, top =
+// cy - h / 2, right = left + w + 1, bottom = top + h: top (left, top)-(right, top + 1); right (right, top)-(right +
+// 1, bottom); bottom (right, bottom)-(left, bottom - 1); left (left + 3, bottom - 1)-(left + 4, top + 1).
+// s0 this, s1 qw, s2 view; t7/t6 left/top, t2/a3 right/right + 1, t1/a1 bottom/bottom - 1, t4 top + 1.
+TMB_ROUTINE(0x13e3e0, "BuildRearViewEdge__3HudP6QwDatai", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGetCenter = 0x1fddb0, kTagRegs = 0x551, kAlpha = 0x80, kViewGetWH = 0x1fddd8, kGotCenter = 0x13e44c, kGotSize = 0x13e45c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    const auto finish = [&] { call.close64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kGotCenter:
+        goto gotCenter;
+    case kGotSize:
+        goto gotSize;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
+    call.leave(v1, 0x30030000);
+    call.leave64(v1, call.reg64(v1) | 0x4000ull);
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, call.reg64(v1) | 0x8004ull);
+    call.leave(a3, kTagRegs);
+    call.move(s2, a2);
+    call.move(s1, a1);
+    call.move(s0, a0);
+    call.move(a0, s2);
+    call.move(a1, sp);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave64(a2, call.reg64(sp) | 0x4ull);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint64_t>(call.reg(v0), call.reg64(v1));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a3));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+gotCenter:
+    call.move(a0, s2);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    call.leave64(a2, call.reg64(sp) | 0xcull);
+    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+gotSize:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(t3, kAlpha);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(t0, 0xff0000);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a2, call.read<uint32_t>(call.sp()));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0)) >> 1));
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(a2, call.reg(a2) - call.reg(v1));
+    call.leave64(t0, call.reg64(t0) | 0xff28ull);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a2, call.reg(a2) - 0x3);
+    call.leave(t1, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(a3, call.reg(a2) + call.reg(a0));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t1)) >> 1));
+    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    call.leave(a1, call.reg(a1) - call.reg(v1));
+    call.leave(t7, call.reg(a2) << 4);
+    call.leave(t6, call.reg(a1) << 4);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(t2, call.reg(a3) << 4);
+    call.write<uint32_t>(call.sp() + 8, call.reg(a0));
+    call.leave(t4, call.reg(a1) + 1);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(t4, call.reg(t4) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a3, call.reg(a3) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    call.leave(a3, call.reg(a3) << 4);
+    call.leave(a1, call.reg(a1) + call.reg(t1));
+    call.leave(t5, call.reg(a2) + 3);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(t1, call.reg(a1) << 4);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(t5, call.reg(t5) << 4);
+    call.leave(v1, call.reg(a0) << 4);
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(t3));
+    call.leave(v0, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(a2, call.reg(a2) + 4);
+    tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[v1]);
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1), call.reg(t7));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(t6));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(t2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t4));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 8, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(t2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t6));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a3));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t1));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 8, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(t2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t1));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(t7));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 8, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(t5));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t4));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    return finish();
+}
+TMB_RESUMES(0x13e3e0, 0x13e44cu, 0x13e45cu);
+TMB_PORT_ORIGINAL(0x13e3e0);
+
+// void Hud::BuildHealthBar(QwData *qw, int x, int y, int width, int height, Vehicle *vehicle): the health bar. In
+// game mode 20 (the game's +0x1b3db0) with the game's +0x1a8000 block's +0x3500 set and a vehicle of kind 0x200
+// (+0x20a8) the bar shows that block's +0x343c out of +0x3438 (ints): len = (width - 4) * value / max + 1 (trap on
+// a zero max kept), fraction = value / max as floats; else the vehicle's health (+0x3f4) out of +0x3f0: len =
+// (int)((width - 4) * health / max + 1.0), fraction = health / max. len is at most width - 4 and 0 when the value
+// is not above 0. Colour by the fraction (as a double, __fptodp/__dpcmp): under 0.25 (0xff, 0), under 0.5 (0x80,
+// 0x80), else (0, 0xff) into +0x5c0/+0x5c4. Then qw[++count] (count at +4), twice a GIF tag (PACKED, PRE with
+// PRIM 0x46 sprite + alpha blend, EOP, NLOOP 1, registers 0x551) and a sprite: the back, RGBAQ (0, 0, 0, 0x40) from
+// (cx - w / 2 + x, cy + h / 2 - y) to (+ width, + height); the bar, RGBAQ (r, g, 0, 0x40) (black with +0x5cc set)
+// from (x0 = cx - w / 2 - 2 + x + width - len, y0 = cy + h / 2 + 1 - y) to (x0 + len, y0 - 2 + height). 12.4 fixed
+// point, z 0xffff28; centre and size from viewGetCenter/viewGetWH(viewGetCurView()), sp+0..0xc.
+// s2 this, s3 qw, s6 x, s7 y, s5 width, fp height, s4 len, s0/s1 the tag; f20 the fraction (saved at sp+0xb0).
+TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGetCurView = 0x1fd230, kTagRegs = 0x551, kAlpha = 0x40, kSpecialMode = 0x14, kSpecialKind = 0x200, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kCompareDoubles = 0x218540, kFloatToDouble = 0x219b38, kQuarterConverted = 0x141c2c, kQuarterCompared = 0x141c3c, kHalfConverted = 0x141c58, kHalfCompared = 0x141c68, kGotView = 0x141cd0, kGotCenter = 0x141ce0, kGotViewAgain = 0x141ce8, kGotSize = 0x141cf8, kDivide = 0x141b9c, kHealth = 0x141bcc, kHealthLength = 0x141bd0, kHealthFraction = 0x141c20, kColor = 0x141c24, kAboveQuarter = 0x141c50, kAboveHalf = 0x141c80, kDraw = 0x141c88, kBarColor = 0x141e68, kBarCorners = 0x141e88
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDivide:
+        goto divide;
+    case kHealth:
+        goto health;
+    case kHealthLength:
+        goto healthLength;
+    case kHealthFraction:
+        goto healthFraction;
+    case kColor:
+        goto color;
+    case kQuarterConverted:
+        goto quarterConverted;
+    case kQuarterCompared:
+        goto quarterCompared;
+    case kAboveQuarter:
+        goto aboveQuarter;
+    case kHalfConverted:
+        goto halfConverted;
+    case kHalfCompared:
+        goto halfCompared;
+    case kAboveHalf:
+        goto aboveHalf;
+    case kDraw:
+        goto draw;
+    case kGotView:
+        goto gotView;
+    case kGotCenter:
+        goto gotCenter;
+    case kGotViewAgain:
+        goto gotViewAgain;
+    case kGotSize:
+        goto gotSize;
+    case kBarColor:
+        goto barColor;
+    case kBarCorners:
+        goto barCorners;
+    default:
+        return;
+    }
+    call.open64(0xc0, {{fp, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s3, 0x40}, {s2, 0x30}, {ra, 0xa0}, {s4, 0x50}, {s1, 0x20}, {s0, 0x10}});
+    call.leave(t3, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1b0000);
+    call.leave(v0, call.reg(t3) + call.reg(v0));
+    call.move(s7, a3);
+    call.move(s6, a2);
+    call.move(s5, t0);
+    call.move(s3, a1);
+    call.move(s2, a0);
+    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v0, kSpecialMode);
+    call.move(fp, t1);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto health;
+    call.leave(v0, 0x1a0000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a2, call.reg(t3) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x3500));
+    call.leave(v0, kSpecialKind);
+    if (call.reg64(v1) == 0)
+        goto health;
+    call.leave(v1, call.read<uint32_t>(call.reg(t2) + 0x20a8));
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v1, call.reg(s5) - 0x4);
+        if (c)
+            goto healthLength;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x343c));
+    call.leave(a1, call.reg(s5) - 0x4);
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x3438));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0)));
+    call.leave(a2, 0);
+    f[1] = call.reg(a0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    if (call.reg64(v0) == call.reg64(a2))
+    {
+        ctx->pc = 0x141b98;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto divide;
+    }
+divide:
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(a0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(a0)));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
+    f[20] = bozo::fdiv(ctx, f[1], f[0]);
+    call.leave64(v1, ctx->lo);
+    call.leave(s4, call.reg(v1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(s4)));
+    if (call.reg64(v0) != 0)
+        call.leave64(s4, call.reg64(a1));
+    if (call.reg64(a0) == 0)
+        call.leave64(s4, 0);
+    goto color;
+health:
+    call.leave(v1, call.reg(s5) - 0x4);
+healthLength:
+    f[12] = call.read<uint32_t>(call.reg(t2) + 0x3f4);
+    f[0] = call.reg(v1);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    f[3] = call.read<uint32_t>(call.reg(t2) + 0x3f0);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[2] = call.reg(at);
+    f[1] = 0;
+    f[0] = bozo::fmul(ctx, f[0], f[12]);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[12], f[1]));
+    f[0] = bozo::fdiv(ctx, f[0], f[3]);
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(s4, f[1]);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s4)));
+    if (call.reg64(v0) != 0)
+        call.leave64(s4, call.reg64(v1));
+    if (!bozo::fcond(ctx))
+        goto healthFraction;
+    call.leave(s4, 0);
+healthFraction:
+    f[20] = bozo::fdiv(ctx, f[12], f[3]);
+color:
+    f[12] = f[20];
+    if (call.callGuest(8, kFloatToDouble, kQuarterConverted)) return;
+quarterConverted:
+    call.leave(a1, 0xff40);
+    call.leave64(a1, call.reg64(a1) << 46); // 0.25 as a double
+    call.move(a0, v0);
+    if (call.callGuest(8, kCompareDoubles, kQuarterCompared)) return;
+quarterCompared:
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        call.leave(v0, 0xff);
+        if (c)
+            goto aboveQuarter;
+    }
+    call.write<uint32_t>(call.reg(s2) + 0x5c4, 0);
+    call.write<uint32_t>(call.reg(s2) + 0x5c0, call.reg(v0));
+    goto draw;
+aboveQuarter:
+    f[12] = f[20];
+    if (call.callGuest(8, kFloatToDouble, kHalfConverted)) return;
+halfConverted:
+    call.leave(a1, 0xff80);
+    call.leave64(a1, call.reg64(a1) << 46); // 0.5 as a double
+    call.move(a0, v0);
+    if (call.callGuest(8, kCompareDoubles, kHalfCompared)) return;
+halfCompared:
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        call.leave(v0, 0xff);
+        if (c)
+            goto aboveHalf;
+    }
+    call.leave(v0, 0x80);
+    call.write<uint32_t>(call.reg(s2) + 0x5c4, call.reg(v0));
+    call.write<uint32_t>(call.reg(s2) + 0x5c0, call.reg(v0));
+    goto draw;
+aboveHalf:
+    call.write<uint32_t>(call.reg(s2) + 0x5c0, 0);
+    call.write<uint32_t>(call.reg(s2) + 0x5c4, call.reg(v0));
+draw:
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(s0, 0x30230000);
+    call.leave64(s0, call.reg64(s0) | 0x4000ull);
+    call.leave64(s0, call.reg64(s0) << 32);
+    call.leave64(s0, call.reg64(s0) | 0x8001ull);
+    call.leave(s1, kTagRegs);
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave(v0, call.reg(v1) << 4);
+    call.write<uint32_t>(call.reg(s2) + 4, call.reg(v1));
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.write<uint64_t>(call.reg(v0), call.reg64(s0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(s1));
+    call.write<uint32_t>(call.reg(s2) + 4, call.reg(v1));
+    if (call.callGuest(8, kViewGetCurView, kGotView)) return;
+gotView:
+    call.move(a0, v0);
+    call.move(a1, sp);
+    call.leave64(a2, call.reg64(sp) | 0x4ull);
+    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+gotCenter:
+     if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
+gotViewAgain:
+    call.move(a0, v0);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    call.leave64(a2, call.reg64(sp) | 0xcull);
+    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+gotSize:
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(t2, kAlpha);
+    call.leave(t3, call.read<uint32_t>(call.sp() + 8));
+    call.leave(a3, 0xff0000);
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(t4, call.read<uint32_t>(call.sp()));
+    call.leave(t5, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.leave(t6, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t3)) >> 1));
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v0, call.reg(t4) - call.reg(v0));
+    call.leave(a1, call.reg(v0) + call.reg(s6));
+    call.leave64(a3, call.reg64(a3) | 0xff28ull);
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t5)) >> 1));
+    call.leave(v0, call.reg(t6) + call.reg(v0));
+    call.leave(t1, call.reg(a1) << 4);
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(a0, call.reg(v0) - call.reg(s7));
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.leave(t0, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(v1) + 4, 0);
+    call.leave(a2, call.reg(a0) + call.reg(fp));
+    call.leave(a1, call.reg(a1) + call.reg(s5));
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t2));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s2) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v0), call.reg(t1));
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t0));
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s2) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[a0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v0), call.reg(a1));
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a2));
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s2) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.write<uint64_t>(call.reg(v1), call.reg64(s0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(s1));
+    call.write<uint32_t>(call.reg(s2) + 4, call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x5cc));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(v1) << 4);
+        if (c)
+            goto barColor;
+    }
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v1) + 4, 0);
+    goto barCorners;
+barColor:
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x5c0));
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x5c4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a0));
+barCorners:
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t2));
+    call.write<uint32_t>(call.reg(s2) + 4, call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t3)) >> 1));
+    call.leave(a1, call.reg(s5) - call.reg(s4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v1, call.reg(t4) - call.reg(v1));
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.leave(a1, call.reg(s6) + call.reg(a1));
+    tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[a0]);
+    call.leave(v1, call.reg(v1) - 0x2);
+    call.leave(a1, call.reg(v1) + call.reg(a1));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t5)) >> 1));
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, call.reg(a1) << 4);
+    call.leave(v0, call.reg(t6) + call.reg(v0));
+    call.leave(a2, call.reg(a1) + call.reg(s4));
+    call.leave(a0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(a0, call.reg(a0) + call.reg(s3));
+    call.leave(a3, 0xff0000);
+    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    call.leave64(a3, call.reg64(a3) | 0xff28ull);
+    call.leave(a0, call.reg(v0) - call.reg(s7));
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, call.reg(a0) << 4);
+    call.leave(a1, call.reg(a0) - 0x2);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a1, call.reg(a1) + call.reg(fp));
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.leave(a1, call.reg(a1) << 4);
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(v1));
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s2) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(sp, call.sp() + 0xc0);
+    return;
+}
+TMB_RESUMES(0x141af0, 0x141b9cu, 0x141bccu, 0x141bd0u, 0x141c20u, 0x141c24u, 0x141c2cu, 0x141c3cu, 0x141c50u, 0x141c58u, 0x141c68u, 0x141c80u, 0x141c88u, 0x141cd0u, 0x141ce0u, 0x141ce8u, 0x141cf8u, 0x141e68u, 0x141e88u);
+TMB_PORT_ORIGINAL(0x141af0);
+
+// void Hud::BuildOverheatBar(QwData *qw): the machine gun's heat light. heat% = the vehicle's (+0x5e0) +0x2220 *
+// 100 / +0x2224 (trap on a zero kept). Its colour (r +0x5b0, g +0x5b4, each eased by smoothEasyIn(c, target,
+// 0.01, 1.0)) and flashing (+0x5b8, counter +0x5bc): under 50% r eases to 0, g 0xff; under 75% r and g ease to
+// 255; under 85% r eases to 255 and g to 0; above, r 0xff, g eases to 0 and the counter goes up, flashing while its
+// remainder by 30 is under 15 (trap kept); below 85% no flash and the counter 0. Its place (X, Y) by the screen
+// display (viewGetScreenDisplay()): 0 and 1 (cx + w / 2 - 30, cy + 40), 2 (cx + w / 2 - 30, cy - 10), others (0,
+// 0) (centre and size from viewGetCenter/viewGetWH(viewGetCurView()), sp+0..0xc). qw[++count] (count at +4):
+// twice a GIF tag (PACKED, PRE with PRIM 0x46 sprite + alpha blend, EOP, NLOOP 1, registers 0x551) and a sprite:
+// RGBAQ (0, 0, 0, 0x30) from (X, Y) to (X + 0x14, Y + 7); RGBAQ (r, g, 0, 0x30) (black while flashing) from (X +
+// 2, Y + 1) to (X + 0x12, Y + 6); 12.4 fixed point, z 0xffff28.
+// s0 this, s1 qw, s2 the display, s4/s3 X/Y; f20..f22 the easing's arguments (saved at sp+0x70/0x78/0x80).
+TMB_ROUTINE(0x140df8, "BuildOverheatBar__3HudP6QwData", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSmoothEasyIn = 0x1ee1c8, kTagRegs = 0x551, kAlpha = 0x30, kFlashPeriod = 0x1e, kViewGetCurView = 0x1fd230, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kViewGetScreenDisplay = 0x1fe510, kGotDisplay = 0x140e34, kCoolEased = 0x140e88, kWarmRedEased = 0x140ed8, kHotRedEased = 0x140f1c, kGreenEased = 0x140f44, kOverheatEased = 0x140f78, kGotView = 0x141000, kGotCenter = 0x141010, kGotViewAgain = 0x141018, kGotSize = 0x141028, kDivide = 0x140e54, kAbove50 = 0x140ea4, kAbove75 = 0x140eec, kEaseGreen = 0x140f2c, kAbove85 = 0x140f58, kRemainder = 0x140f9c, kNoFlash = 0x140fb4, kDraw = 0x140fb8, kNotDisplay2 = 0x1410a4, kLow = 0x1410ac, kPlaced = 0x1410c8, kFrame = 0x1410cc, kColor = 0x141208, kLight = 0x141254
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kGotDisplay:
+        goto gotDisplay;
+    case kDivide:
+        goto divide;
+    case kCoolEased:
+        goto coolEased;
+    case kAbove50:
+        goto above50;
+    case kWarmRedEased:
+        goto warmRedEased;
+    case kAbove75:
+        goto above75;
+    case kHotRedEased:
+        goto hotRedEased;
+    case kEaseGreen:
+        goto easeGreen;
+    case kGreenEased:
+        goto greenEased;
+    case kAbove85:
+        goto above85;
+    case kOverheatEased:
+        goto overheatEased;
+    case kRemainder:
+        goto remainder;
+    case kNoFlash:
+        goto noFlash;
+    case kDraw:
+        goto draw;
+    case kGotView:
+        goto gotView;
+    case kGotCenter:
+        goto gotCenter;
+    case kGotViewAgain:
+        goto gotViewAgain;
+    case kGotSize:
+        goto gotSize;
+    case kNotDisplay2:
+        goto notDisplay2;
+    case kLow:
+        goto low;
+    case kPlaced:
+        goto placed;
+    case kFrame:
+        goto frame;
+    case kColor:
+        goto color;
+    case kLight:
+        goto light;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s1, 0x20}, {s0, 0x10}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {ra, 0x60}});
+    call.move(s1, a1);
+    call.move(s0, a0);
+    call.leave(s4, 0);
+    call.leave(s3, 0);
+    call.write<uint32_t>(call.sp() + 0x80, f[22]);
+    call.write<uint32_t>(call.sp() + 0x78, f[21]);
+    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    if (call.callGuest(8, kViewGetScreenDisplay, kGotDisplay)) return;
+gotDisplay:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    call.leave(a1, 0x64);
+    call.move(s2, v0);
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2220));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2224));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a1)));
+    if (call.reg64(v0) == 0)
+    {
+        ctx->pc = 0x140e50;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto divide;
+    }
+divide:
+    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
+    call.leave64(v1, ctx->lo);
+    call.leave(a0, static_cast<int64_t>(call.reg64(v1)) < 50);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 75);
+    if (call.reg64(a0) == 0)
+        goto above50;
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x5b0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    f[14] = call.read<uint32_t>(0x4f81f4); // 0.01f
+    f[13] = 0;
+    call.leave(at, 0x3f800000); // 1.0f
+    f[15] = call.reg(at);
+     if (call.callGuest(8, kSmoothEasyIn, kCoolEased)) return;
+coolEased:
+    call.leave(v0, 0xff);
+    call.write<uint32_t>(call.reg(s0) + 0x5b8, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x5b4, call.reg(v0));
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x5b0, f[1]);
+    call.write<uint32_t>(call.reg(s0) + 0x5bc, 0);
+    goto draw;
+above50:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 85);
+        if (c)
+            goto above75;
+    }
+    call.leave(at, 0x437f0000); // 255.0f
+    f[20] = call.reg(at);
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x5b0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    f[21] = call.read<uint32_t>(0x4f81f8); // 0.01f
+    call.leave(at, 0x3f800000); // 1.0f
+    f[22] = call.reg(at);
+    f[13] = f[20];
+    f[14] = f[21];
+    f[15] = f[22];
+    if (call.callGuest(8, kSmoothEasyIn, kWarmRedEased)) return;
+warmRedEased:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x5b4);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    f[13] = f[20];
+    f[14] = f[21];
+    goto easeGreen;
+above75:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0xff);
+        if (c)
+            goto above85;
+    }
+    f[20] = call.read<uint32_t>(0x4f81fc); // 0.01f
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x5b0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[21] = call.reg(at);
+    call.leave(at, 0x437f0000); // 255.0f
+    f[13] = call.reg(at);
+    f[14] = f[20];
+    f[15] = f[21];
+    if (call.callGuest(8, kSmoothEasyIn, kHotRedEased)) return;
+hotRedEased:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x5b4);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    f[14] = f[20];
+    f[13] = 0;
+easeGreen:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[15] = call.reg(at);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x5b0, f[1]);
+     if (call.callGuest(8, kSmoothEasyIn, kGreenEased)) return;
+greenEased:
+    call.write<uint32_t>(call.reg(s0) + 0x5b8, 0);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x5b4, f[1]);
+    call.write<uint32_t>(call.reg(s0) + 0x5bc, 0);
+    goto draw;
+above85:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x5b4);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    f[13] = 0;
+    f[14] = call.read<uint32_t>(0x4f8200); // 0.01f
+    call.leave(at, 0x3f800000); // 1.0f
+    f[15] = call.reg(at);
+    call.write<uint32_t>(call.reg(s0) + 0x5b0, call.reg(v0));
+    if (call.callGuest(8, kSmoothEasyIn, kOverheatEased)) return;
+overheatEased:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5bc));
+    call.leave(a0, kFlashPeriod);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x5b4, f[1]);
+    call.leave(v0, call.reg(v0) + 1);
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
+    call.write<uint32_t>(call.reg(s0) + 0x5bc, call.reg(v0));
+    if (call.reg64(a0) == 0)
+    {
+        ctx->pc = 0x140f98;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto remainder;
+    }
+remainder:
+    call.leave64(v1, ctx->hi);
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 15);
+    call.leave(v0, 1);
+    if (call.reg64(v1) == 0)
+        goto noFlash;
+    call.write<uint32_t>(call.reg(s0) + 0x5b8, call.reg(v0));
+    goto draw;
+noFlash:
+    call.write<uint32_t>(call.reg(s0) + 0x5b8, 0);
+draw:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, 0x30230000);
+    call.leave64(a0, call.reg64(a0) | 0x4000ull);
+    call.leave64(a0, call.reg64(a0) << 32);
+    call.leave64(a0, call.reg64(a0) | 0x8001ull);
+    call.leave(a1, kTagRegs);
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave(v0, call.reg(v1) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint64_t>(call.reg(v0), call.reg64(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    if (call.callGuest(8, kViewGetCurView, kGotView)) return;
+gotView:
+    call.move(a0, v0);
+    call.move(a1, sp);
+    call.leave64(a2, call.reg64(sp) | 0x4ull);
+    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+gotCenter:
+     if (call.callGuest(8, kViewGetCurView, kGotViewAgain)) return;
+gotViewAgain:
+    call.move(a0, v0);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    call.leave64(a2, call.reg64(sp) | 0xcull);
+    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+gotSize:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, kAlpha);
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 8, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    if (call.reg64(s2) == 0)
+        goto low;
+    call.leave(v0, 2);
+    {
+        const bool c = call.reg64(s2) != call.reg64(v0);
+        call.leave(v0, 1);
+        if (c)
+            goto notDisplay2;
+    }
+    call.leave(v0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(s4, call.reg(v1) - 0x1e);
+    call.leave(s3, call.reg(a0) - 0xa);
+    goto placed;
+notDisplay2:
+    if (call.reg64(s2) != call.reg64(v0))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+        goto frame;
+    }
+low:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 8));
+    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(s4, call.reg(v1) - 0x1e);
+    call.leave(s3, call.reg(a0) + 0x28);
+placed:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+frame:
+    call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(a0, call.reg(s4) << 4);
+    call.leave(t0, call.reg(s3) << 4);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a3, 0xff0000);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave64(a3, call.reg64(a3) | 0xff28ull);
+    tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[v1]);
+    call.leave(a1, call.reg(s4) + 0x14);
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(a2, call.reg(s3) + 7);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(t1, 0x30230000);
+    call.leave64(t1, call.reg64(t1) | 0x4000ull);
+    call.leave64(t1, call.reg64(t1) << 32);
+    call.leave64(t1, call.reg64(t1) | 0x8001ull);
+    call.leave(t2, kTagRegs);
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(t0));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a1));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a2));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint64_t>(call.reg(v1), call.reg64(t1));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(t2));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5b8));
+    call.leave(a1, kAlpha);
+    if (call.reg64(v0) == 0)
+        goto color;
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 4, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 8, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    goto light;
+color:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x5b0));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x5b4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 8, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+light:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(a0, call.reg(s4) + 2);
+    call.leave(a1, call.reg(s3) + 1);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a1, call.reg(a1) << 4);
+    tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[v1]);
+    call.leave(t0, 0xff0000);
+    call.leave64(t0, call.reg64(t0) | 0xff28ull);
+    call.leave(a2, call.reg(s4) + 0x12);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(a3, call.reg(s3) + 6);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(a3, call.reg(a3) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
+    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(v0, call.reg(v0) << 4);
+    f[22] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    f[21] = call.read<uint32_t>(call.sp() + 0x78);
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(a1));
+    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(v1, call.reg(a0) << 4);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(a3));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
+    call.leave(sp, call.sp() + 0x90);
+    return;
+}
+TMB_RESUMES(0x140df8, 0x140e34u, 0x140e54u, 0x140e88u, 0x140ea4u, 0x140ed8u, 0x140eecu, 0x140f1cu, 0x140f2cu, 0x140f44u, 0x140f58u, 0x140f78u, 0x140f9cu, 0x140fb4u, 0x140fb8u, 0x141000u, 0x141010u, 0x141018u, 0x141028u, 0x1410a4u, 0x1410acu, 0x1410c8u, 0x1410ccu, 0x141208u, 0x141254u);
+TMB_PORT_ORIGINAL(0x140df8);
+// void Hud::updateHUDPosition(void): places the HUD's 3D pieces (radar and weapon collision spaces, the special
+// weapon's and the spectre lock-on markers) in front of the current view's camera. Nothing while game +0x1a8000
+// +0x6650 (the game mode) is 0. players = shell +0x18000 +0x2360; display = viewGetScreenDisplay() (kept at sp
+// +0x80); view = viewGetCurView(); radar = hudRadarCS[view], weapon = hudWeaponCS[view].
+// - Rear view: hudWeaponCS[0] and hudRadarCS[0] hidden (byte +0xc = 0), and for each player i the three objects at
+//   game +0x1a8000 + 0xa00i + 0x4424 / 0x4428 / 0x442c; then return.
+// - Else both spaces get the view's matrix (viewGetMat, 4 quads to +0x20) and translation (viewGetTrans, to +0x10),
+//   then their translation = M * offset + T (VU0, through the native-instruction hook). Radar offset: this +0x830
+//   with 2 players on display 1; with the rear-large view +0x810 + (-0.15, 0.25, -0.4); else +0x810. Weapon offset:
+//   +0x840 with 2 players on display 1; rear-large +0x820 + (0.3, 0.6, 0.45); else +0x820. The radar's point
+//   (0.509, 0.008, -0.383) is placed the same way and projected (mathfTransform3dTo2d(view, &p, sp +0x10)): this
+//   +0x800 / +0x804 = its screen x / y rounded half away from zero.
+// - Every player's radar and weapon spaces and three game objects are hidden, then this view's two shown when this
+//   +0 is set (and the object +0x5d4 when the vehicle's (+0x5e0) +0x235c is set).
+// - Under 3 players: updateHealthBar, updateCounters, updateEnergyAndTurbo, updateMachineGunOverheat; then
+//   updateWeaponDisplay.
+// - Special weapon 11 aimed (vehicle +0x2140 == 5, +0x22d8 > 0, +0x224c == 11, +0x2350 clear): with +0x235c and a
+//   target (+0x2434), the camera (game +0x150000 + 0x370 + 4 * this +8) gets mathfRotationFromPointToPoint(sp +0x20,
+//   camera +0x10, target +0x1d0) and mathfRotMatrixPH(sp +0x40, sp +0x20); the object +0x5d4 is put at camera +
+//   (0, 10, 0) with the camera's matrix (mathfAddVector, mathfCopyMatrix). Then the object +0x5d8 at camera + (0, h,
+//   0), h 20 from 3 players on, 14 for 2 players on display 2, else 10, with the camera's matrix, and shown.
+// - Spectre lock-on (vehicle +0x24b8) in game modes 1, 2, 4: cleared, the same aiming from the camera to the
+//   vehicle's +0x1d0, the object +0x5dc at camera + (0, 7.5, 0) with the camera's matrix, shown, and
+//   activateSpectreLockedOnWarning(this +0x7e4, vehicle). Otherwise terminateSpectreLockedOnWarning(this +0x7e4).
+// Registers: self (self) = this, players (players), radarCs (radarCs); s1 the view, later sp +0x40; s4 the weapon space, later
+// sp +0x30; fp the view matrix, later this +0x7e4; s6 the view translation, later "under 3 players"; s2 and s0
+// spaces' parts (+0x20 / +0x10), then 0x150000 / sp +0x20 / sp +0x30. Scratch: sp the offset / point, sp +0x10 the
+// screen point.
+TMB_ROUTINE(0x13cc90, "updateHUDPosition__3Hud", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, self = 19, s4 = 20, players = 21, s6 = 22, radarCs = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kUpdateCounters = 0x13b880, kUpdateEnergyAndTurbo = 0x13c088, kUpdateHealthBar = 0x13c1a8, kUpdateMachineGunOverheat = 0x13c4d0, kUpdateWeaponDisplay = 0x13c5f0, kActivateSpectreLockedOnWarning = 0x171b38, kTerminateSpectreLockedOnWarning = 0x171c08, kMathfAddVector = 0x1daef0, kMathfCopyMatrix = 0x1daff8, kMathfRotMatrixPH = 0x1db180, kMathfRotationFromPointToPoint = 0x1dbd58, kMathfSetFVector = 0x1dc008, kMathfTransform3dTo2d = 0x1dc3a8, kViewGetMat = 0x1fd190, kViewGetTrans = 0x1fd1b0, kViewGetCurView = 0x1fd230, kViewIsRearView = 0x1fdb90, kViewIsRearLargeActive = 0x1fdc40, kViewGetScreenDisplay = 0x1fe510, kAfterViewGetScreenDisplay = 0x13ccf0, kAfterViewGetCurView = 0x13ccf8, kAfterViewIsRearView = 0x13cd28, kAfterViewGetMat = 0x13cdb4, kAfterViewGetTrans = 0x13cdc0, kAfterRadarRearLarge = 0x13ce20, kAfterRadarScreen = 0x13ceec, kAfterWeaponRearLarge = 0x13cfec, kAfterUpdateHealthBar = 0x13d148, kAfterUpdateCounters = 0x13d150, kAfterUpdateEnergyAndTurbo = 0x13d158, kWeaponDisplay = 0x13d160, kAfterUpdateWeaponDisplay = 0x13d168, kAfterAimAngles = 0x13d1e4, kAfterAimMatrix = 0x13d1f4, kAfterAimOffset = 0x13d210, kAfterAimPlace = 0x13d25c, kMarker = 0x13d284, kAfterMarkerOffset = 0x13d2c8, kAfterMarkerLow = 0x13d2e8, kAfterMarkerPlace = 0x13d33c, kAfterMarkerMatrix = 0x13d364, kAfterSpectreAngles = 0x13d3dc, kAfterSpectreMatrix = 0x13d3ec, kAfterSpectreOffset = 0x13d408, kAfterSpectrePlace = 0x13d454, kAfterSpectreCamera = 0x13d47c, kAfterSpectreOn = 0x13d494, kRestoreRa = 0x13d4a4, kHideRearObjects = 0x13cd58, kHidePlayer = 0x13d078, kPlace = 0x13cda8, kRadarOffset = 0x13ce18, kRadarDefault = 0x13ce60, kRadarOffsetSet = 0x13ce68, kPlaceRadar = 0x13ce74, kRoundXDown = 0x13cf28, kRoundY = 0x13cf44, kRoundYDown = 0x13cf6c, kStoreY = 0x13cf7c, kWeaponOffset = 0x13cfe4, kWeaponDefault = 0x13d028, kWeaponOffsetSet = 0x13d030, kPlaceWeapon = 0x13d03c, kNoPlayers = 0x13d104, kShow = 0x13d110, kBars = 0x13d138, kMarkerHeight = 0x13d2a0, kMarkerOffset = 0x13d2c0, kMarkerLow = 0x13d2d0, kPlaceMarker = 0x13d2ec, kSpectre = 0x13d374, kSpectreLocked = 0x13d378, kSpectreWarning = 0x13d3ac, kNoSpectre = 0x13d49c, kRestore = 0x13d4a8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterViewGetScreenDisplay:
+        goto afterViewGetScreenDisplay;
+    case kAfterViewGetCurView:
+        goto afterViewGetCurView;
+    case kAfterViewIsRearView:
+        goto afterViewIsRearView;
+    case kHideRearObjects:
+        goto hideRearObjects;
+    case kPlace:
+        goto place;
+    case kAfterViewGetMat:
+        goto afterViewGetMat;
+    case kAfterViewGetTrans:
+        goto afterViewGetTrans;
+    case kRadarOffset:
+        goto radarOffset;
+    case kAfterRadarRearLarge:
+        goto afterRadarRearLarge;
+    case kRadarDefault:
+        goto radarDefault;
+    case kRadarOffsetSet:
+        goto radarOffsetSet;
+    case kPlaceRadar:
+        goto placeRadar;
+    case kAfterRadarScreen:
+        goto afterRadarScreen;
+    case kRoundXDown:
+        goto roundXDown;
+    case kRoundY:
+        goto roundY;
+    case kRoundYDown:
+        goto roundYDown;
+    case kStoreY:
+        goto storeY;
+    case kWeaponOffset:
+        goto weaponOffset;
+    case kAfterWeaponRearLarge:
+        goto afterWeaponRearLarge;
+    case kWeaponDefault:
+        goto weaponDefault;
+    case kWeaponOffsetSet:
+        goto weaponOffsetSet;
+    case kPlaceWeapon:
+        goto placeWeapon;
+    case kHidePlayer:
+        goto hidePlayer;
+    case kNoPlayers:
+        goto noPlayers;
+    case kShow:
+        goto show;
+    case kBars:
+        goto bars;
+    case kAfterUpdateHealthBar:
+        goto afterUpdateHealthBar;
+    case kAfterUpdateCounters:
+        goto afterUpdateCounters;
+    case kAfterUpdateEnergyAndTurbo:
+        goto afterUpdateEnergyAndTurbo;
+    case kWeaponDisplay:
+        goto weaponDisplay;
+    case kAfterUpdateWeaponDisplay:
+        goto afterUpdateWeaponDisplay;
+    case kAfterAimAngles:
+        goto afterAimAngles;
+    case kAfterAimMatrix:
+        goto afterAimMatrix;
+    case kAfterAimOffset:
+        goto afterAimOffset;
+    case kAfterAimPlace:
+        goto afterAimPlace;
+    case kMarker:
+        goto marker;
+    case kMarkerHeight:
+        goto markerHeight;
+    case kMarkerOffset:
+        goto markerOffset;
+    case kAfterMarkerOffset:
+        goto afterMarkerOffset;
+    case kMarkerLow:
+        goto markerLow;
+    case kAfterMarkerLow:
+        goto afterMarkerLow;
+    case kPlaceMarker:
+        goto placeMarker;
+    case kAfterMarkerPlace:
+        goto afterMarkerPlace;
+    case kAfterMarkerMatrix:
+        goto afterMarkerMatrix;
+    case kSpectre:
+        goto spectre;
+    case kSpectreLocked:
+        goto spectreLocked;
+    case kSpectreWarning:
+        goto spectreWarning;
+    case kAfterSpectreAngles:
+        goto afterSpectreAngles;
+    case kAfterSpectreMatrix:
+        goto afterSpectreMatrix;
+    case kAfterSpectreOffset:
+        goto afterSpectreOffset;
+    case kAfterSpectrePlace:
+        goto afterSpectrePlace;
+    case kAfterSpectreCamera:
+        goto afterSpectreCamera;
+    case kAfterSpectreOn:
+        goto afterSpectreOn;
+    case kNoSpectre:
+        goto noSpectre;
+    case kRestoreRa:
+        goto restoreRa;
+    case kRestore:
+        goto restore;
+    default:
+        return;
+    }
+    call.open64(0x130, {{self, 0xc0}, {ra, 0x120}, {fp, 0x110}, {radarCs, 0x100}, {s6, 0xf0}, {players, 0xe0}, {s4, 0xd0}, {s2, 0xb0}, {s1, 0xa0}, {s0, 0x90}});
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x1a0000);
+    call.leave64(v1, call.reg64(v1) | 0x8000ull);
+    call.move(self, a0);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    if (call.reg64(a0) == 0)
+        goto restoreRa;
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(players, call.read<uint32_t>(call.reg(v1) + 0x2360));
+    if (call.callGuest(8, kViewGetScreenDisplay, kAfterViewGetScreenDisplay)) return;
+afterViewGetScreenDisplay:
+    call.write<uint32_t>(call.sp() + 0x80, call.reg(v0));
+    if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView)) return;
+afterViewGetCurView:
+    call.move(s1, v0);
+    call.leave(a1, 0x240000);
+    call.leave(v0, 0x240000);
+    call.leave(v1, call.reg(a1) - 0x3aa8); // hudWeaponCS
+    call.leave(a0, call.reg(v0) - 0x3ab8); // hudRadarCS
+    call.leave(v0, call.reg(s1) << 2);
+    call.leave(v1, call.reg(v0) + call.reg(v1));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(s4, call.read<uint32_t>(call.reg(v1)));
+    call.leave(radarCs, call.read<uint32_t>(call.reg(v0)));
+    call.move(a0, s1);
+    if (call.callGuest(8, kViewIsRearView, kAfterViewIsRearView)) return;
+afterViewIsRearView:
+    call.leave(v1, 0x240000);
+    if (call.reg64(v0) == 0)
+        goto place;
+    call.leave(a1, 0x240000);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) - 0x3aa8));
+    call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(a1) - 0x3ab8)); // hudRadarCS
+    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    if (static_cast<int64_t>(call.reg64(players)) <= 0)
+        goto restoreRa;
+    call.leave(a0, 0x1a0000);
+    call.move(a2, players);
+    call.leave64(a0, call.reg64(a0) | 0x8000ull);
+    call.leave(a1, 0);
+hideRearObjects:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(a2, call.reg(a2) - 0x1);
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4424));
+    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4428));
+    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(a1, call.reg(a1) + 0xa00);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x442c));
+    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    if (call.reg64(a2) != 0)
+    {
+        if (call.checkpoint(32, kHideRearObjects)) return;
+        goto hideRearObjects;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x120));
+    goto restore;
+place:
+    call.move(a0, s1);
+    call.leave(s2, call.reg(radarCs) + 0x20);
+    if (call.callGuest(8, kViewGetMat, kAfterViewGetMat)) return;
+afterViewGetMat:
+    call.move(fp, v0);
+    call.move(a0, s1);
+    if (call.callGuest(8, kViewGetTrans, kAfterViewGetTrans)) return;
+afterViewGetTrans:
+    call.move(s6, v0);
+    tmb::decomp::lifted::ld128(call, call.reg(fp), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.reg(fp) + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, call.reg(s2), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(s2) + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, (call.reg(fp) + 0x20), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.reg(fp) + 0x30), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, (call.reg(s2) + 0x20), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(s2) + 0x30), &call.ctx->r[v1]);
+    call.leave(s0, call.reg(radarCs) + 0x10);
+    tmb::decomp::lifted::ld128(call, call.reg(s6), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, call.reg(s0), &call.ctx->r[v0]);
+    call.leave(v1, 2);
+    {
+        const bool c = call.reg64(players) != call.reg64(v1);
+        call.leave(v1, call.read<uint32_t>(call.sp() + 0x80));
+        if (c)
+            goto radarOffset;
+    }
+    call.leave(v0, 1);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto radarOffset;
+    f[0] = call.read<uint32_t>(call.reg(self) + 0x830);
+    f[1] = call.read<uint32_t>(call.reg(self) + 0x834);
+    f[2] = call.read<uint32_t>(call.reg(self) + 0x838);
+    goto radarOffsetSet;
+radarOffset:
+    if (call.callGuest(8, kViewIsRearLargeActive, kAfterRadarRearLarge)) return;
+afterRadarRearLarge:
+    if (call.reg64(v0) == 0)
+    {
+        f[0] = call.read<uint32_t>(call.reg(self) + 0x810);
+        goto radarDefault;
+    }
+    f[1] = call.read<uint32_t>(call.reg(self) + 0x810);
+    f[3] = call.read<uint32_t>(0x4f8168); // 0.15f
+    f[2] = call.read<uint32_t>(call.reg(self) + 0x814);
+    f[1] = bozo::fsub(ctx, f[1], f[3]);
+    f[0] = call.read<uint32_t>(call.reg(self) + 0x818);
+    call.leave(at, 0x3e800000); // 0.25f
+    f[4] = call.reg(at);
+    f[3] = call.read<uint32_t>(0x4f816c); // 0.4f
+    f[2] = bozo::fadd(ctx, f[2], f[4]);
+    call.write<uint32_t>(call.sp(), f[1]);
+    f[0] = bozo::fsub(ctx, f[0], f[3]);
+    call.write<uint32_t>(call.sp() + 4, f[2]);
+    call.write<uint32_t>(call.sp() + 8, f[0]);
+    goto placeRadar;
+radarDefault:
+    f[1] = call.read<uint32_t>(call.reg(self) + 0x814);
+    f[2] = call.read<uint32_t>(call.reg(self) + 0x818);
+radarOffsetSet:
+    call.write<uint32_t>(call.sp(), f[0]);
+    call.write<uint32_t>(call.sp() + 4, f[1]);
+    call.write<uint32_t>(call.sp() + 8, f[2]);
+placeRadar:
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ce74))
+        tmb::decomp::lifted::ld128(call, call.reg(s2), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ce78))
+        tmb::decomp::lifted::ld128(call, call.sp(), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ce7c))
+        tmb::decomp::lifted::ld128(call, (call.reg(s2) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ce80))
+        tmb::decomp::lifted::ld128(call, (call.reg(s2) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ce84))
+        tmb::decomp::lifted::ld128(call, call.reg(s0), &vf[18]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ce88))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ce8c))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ce90))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ce94))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[18], bozo::vu0::bc(vf[0], 3), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ce98))
+        tmb::decomp::lifted::st128(call, call.reg(s0), &vf[16]);
+    f[0] = call.read<uint32_t>(0x4f8170); // 0.509f
+    f[1] = call.read<uint32_t>(0x4f8174); // 0.008f
+    f[2] = call.read<uint32_t>(0x4f8178); // -0.383f
+    call.write<uint32_t>(call.sp(), f[0]);
+    call.write<uint32_t>(call.sp() + 4, f[1]);
+    call.write<uint32_t>(call.sp() + 8, f[2]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ceb4))
+        tmb::decomp::lifted::ld128(call, call.reg(s2), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ceb8))
+        tmb::decomp::lifted::ld128(call, call.sp(), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13cebc))
+        tmb::decomp::lifted::ld128(call, (call.reg(s2) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13cec0))
+        tmb::decomp::lifted::ld128(call, (call.reg(s2) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13cec4))
+        tmb::decomp::lifted::ld128(call, call.reg(s0), &vf[18]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13cec8))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13cecc))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ced0))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ced4))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[18], bozo::vu0::bc(vf[0], 3), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13ced8))
+        tmb::decomp::lifted::st128(call, call.sp(), &vf[16]);
+    call.move(a0, s1);
+    call.move(a1, sp);
+    call.leave(a2, call.sp() + 0x10);
+    if (call.callGuest(8, kMathfTransform3dTo2d, kAfterRadarScreen)) return;
+afterRadarScreen:
+    f[1] = call.read<uint32_t>(call.sp() + 0x10);
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+        goto roundXDown;
+    call.leave(at, 0x3f000000); // 0.5f
+    f[0] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[1], f[0]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(v0, f[1]);
+    f[1] = call.read<uint32_t>(call.sp() + 0x14);
+    goto roundY;
+roundXDown:
+    call.leave(at, 0x3f000000); // 0.5f
+    f[0] = call.reg(at);
+    f[0] = bozo::fsub(ctx, f[1], f[0]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(v0, f[1]);
+    f[1] = call.read<uint32_t>(call.sp() + 0x14);
+roundY:
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.write<uint32_t>(call.reg(self) + 0x800, call.reg(v0));
+    if (!bozo::fcond(ctx))
+        goto roundYDown;
+    call.leave(at, 0x3f000000); // 0.5f
+    f[0] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[1], f[0]);
+    goto storeY;
+roundYDown:
+    call.leave(at, 0x3f000000); // 0.5f
+    f[0] = call.reg(at);
+    f[0] = bozo::fsub(ctx, f[1], f[0]);
+storeY:
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(v0, f[1]);
+    call.write<uint32_t>(call.reg(self) + 0x804, call.reg(v0));
+    call.leave(s1, call.reg(s4) + 0x20);
+    tmb::decomp::lifted::ld128(call, call.reg(fp), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.reg(fp) + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(s1) + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, (call.reg(fp) + 0x20), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.reg(fp) + 0x30), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, (call.reg(s1) + 0x20), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(s1) + 0x30), &call.ctx->r[v1]);
+    call.leave(s0, call.reg(s4) + 0x10);
+    tmb::decomp::lifted::ld128(call, call.reg(s6), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, call.reg(s0), &call.ctx->r[v0]);
+    call.leave(v1, 2);
+    {
+        const bool c = call.reg64(players) != call.reg64(v1);
+        call.leave(v1, call.read<uint32_t>(call.sp() + 0x80));
+        if (c)
+            goto weaponOffset;
+    }
+    call.leave(v0, 1);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto weaponOffset;
+    f[0] = call.read<uint32_t>(call.reg(self) + 0x840);
+    f[1] = call.read<uint32_t>(call.reg(self) + 0x844);
+    f[2] = call.read<uint32_t>(call.reg(self) + 0x848);
+    goto weaponOffsetSet;
+weaponOffset:
+    if (call.callGuest(8, kViewIsRearLargeActive, kAfterWeaponRearLarge)) return;
+afterWeaponRearLarge:
+    if (call.reg64(v0) == 0)
+    {
+        f[0] = call.read<uint32_t>(call.reg(self) + 0x820);
+        goto weaponDefault;
+    }
+    f[1] = call.read<uint32_t>(call.reg(self) + 0x820);
+    f[3] = call.read<uint32_t>(0x4f817c); // 0.3f
+    f[2] = call.read<uint32_t>(call.reg(self) + 0x824);
+    f[1] = bozo::fadd(ctx, f[1], f[3]);
+    f[0] = call.read<uint32_t>(call.reg(self) + 0x828);
+    f[4] = call.read<uint32_t>(0x4f8180); // 0.6f
+    f[3] = call.read<uint32_t>(0x4f8184); // 0.45f
+    f[2] = bozo::fadd(ctx, f[2], f[4]);
+    call.write<uint32_t>(call.sp(), f[1]);
+    f[0] = bozo::fadd(ctx, f[0], f[3]);
+    call.write<uint32_t>(call.sp() + 4, f[2]);
+    call.write<uint32_t>(call.sp() + 8, f[0]);
+    goto placeWeapon;
+weaponDefault:
+    f[1] = call.read<uint32_t>(call.reg(self) + 0x824);
+    f[2] = call.read<uint32_t>(call.reg(self) + 0x828);
+weaponOffsetSet:
+    call.write<uint32_t>(call.sp(), f[0]);
+    call.write<uint32_t>(call.sp() + 4, f[1]);
+    call.write<uint32_t>(call.sp() + 8, f[2]);
+placeWeapon:
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d03c))
+        tmb::decomp::lifted::ld128(call, call.reg(s1), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d040))
+        tmb::decomp::lifted::ld128(call, call.sp(), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d044))
+        tmb::decomp::lifted::ld128(call, (call.reg(s1) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d048))
+        tmb::decomp::lifted::ld128(call, (call.reg(s1) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d04c))
+        tmb::decomp::lifted::ld128(call, call.reg(s0), &vf[18]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d050))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d054))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d058))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d05c))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[18], bozo::vu0::bc(vf[0], 3), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d060))
+        tmb::decomp::lifted::st128(call, call.reg(s0), &vf[16]);
+    call.leave(t0, 0);
+    if (static_cast<int64_t>(call.reg64(players)) <= 0)
+        goto noPlayers;
+    call.leave(s6, static_cast<int64_t>(call.reg64(players)) < 3);
+    call.leave(fp, call.reg(self) + 0x7e4);
+hidePlayer:
+    call.leave(a1, 0x240000);
+    call.leave(a0, call.reg(t0) << 2);
+    call.leave(v0, call.reg(a1) - 0x3ab8); // hudRadarCS
+    call.leave(a2, 0xa00);
+    call.leave(a1, 0x240000);
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave(v1, call.reg(a1) - 0x3aa8); // hudWeaponCS
+    call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a2)));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    call.leave(a3, 0x1a0000);
+    call.leave(t0, call.reg(t0) + 1);
+    call.write<uint8_t>(call.reg(a1) + 0xc, 0);
+    call.leave64(a3, call.reg64(a3) | 0x8000ull);
+    call.leave(a1, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(players)));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(v0, call.reg(v0) + call.reg(a3));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4424));
+    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(v0, call.reg(v0) + call.reg(a3));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4428));
+    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(v0, call.reg(v0) + call.reg(a3));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x442c));
+    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    if (call.reg64(a1) != 0)
+    {
+        if (call.checkpoint(32, kHidePlayer)) return;
+        goto hidePlayer;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(self)));
+    goto show;
+noPlayers:
+    call.leave(s6, static_cast<int64_t>(call.reg64(players)) < 3);
+    call.leave(fp, call.reg(self) + 0x7e4);
+    call.leave(v0, call.read<uint32_t>(call.reg(self)));
+show:
+    call.leave(a0, 1);
+    if (call.reg64(v0) == 0)
+        goto bars;
+    call.write<uint8_t>(call.reg(radarCs) + 0xc, call.reg(a0));
+    call.write<uint8_t>(call.reg(s4) + 0xc, call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    if (call.reg64(v1) == 0)
+        goto bars;
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5d4));
+    call.write<uint8_t>(call.reg(v0) + 0xc, call.reg(a0));
+bars:
+    if (call.reg64(s6) == 0)
+        goto weaponDisplay;
+    call.move(a0, self);
+    if (call.callGuest(8, kUpdateHealthBar, kAfterUpdateHealthBar)) return;
+afterUpdateHealthBar:
+    call.move(a0, self);
+    if (call.callGuest(8, kUpdateCounters, kAfterUpdateCounters)) return;
+afterUpdateCounters:
+    call.move(a0, self);
+    if (call.callGuest(8, kUpdateEnergyAndTurbo, kAfterUpdateEnergyAndTurbo)) return;
+afterUpdateEnergyAndTurbo:
+    call.move(a0, self);
+    if (call.callGuest(8, kUpdateMachineGunOverheat, kWeaponDisplay)) return;
+weaponDisplay:
+    call.move(a0, self);
+    if (call.callGuest(8, kUpdateWeaponDisplay, kAfterUpdateWeaponDisplay)) return;
+afterUpdateWeaponDisplay:
+    call.leave(a2, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(v1, 5);
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x2140));
+    if (call.reg64(v0) != call.reg64(v1))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x24b8));
+        goto spectreLocked;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x22d8));
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+        call.leave(v0, 0xb);
+        if (c)
+            goto spectre;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x224c));
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x24b8));
+        goto spectreLocked;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x2350));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x24b8));
+        goto spectreLocked;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x235c));
+    call.leave(s4, call.sp() + 0x30);
+    if (call.reg64(v0) == 0)
+        goto marker;
+    call.leave(a2, call.read<uint32_t>(call.reg(a2) + 0x2434));
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    if (call.reg64(a2) == 0)
+        goto marker;
+    call.leave(s2, 0x150000);
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(s0, call.sp() + 0x20);
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(a2, call.reg(a2) + 0x1d0);
+    call.leave(v1, call.reg(v1) << 2);
+    call.move(a0, s0);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x370));
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterAimAngles)) return;
+afterAimAngles:
+    call.leave(s1, call.sp() + 0x40);
+    call.move(a1, s0);
+    call.move(a0, s1);
+    if (call.callGuest(8, kMathfRotMatrixPH, kAfterAimMatrix)) return;
+afterAimMatrix:
+    f[12] = 0;
+    call.leave(s4, call.sp() + 0x30);
+    call.leave(at, 0x41200000); // 10.0f
+    f[13] = call.reg(at);
+    call.move(a0, s4);
+    f[14] = f[12];
+    if (call.callGuest(8, kMathfSetFVector, kAfterAimOffset)) return;
+afterAimOffset:
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d210))
+        tmb::decomp::lifted::ld128(call, call.reg(s1), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d214))
+        tmb::decomp::lifted::ld128(call, call.reg(s4), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d218))
+        tmb::decomp::lifted::ld128(call, (call.reg(s1) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d21c))
+        tmb::decomp::lifted::ld128(call, (call.reg(s1) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d220))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d224))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d228))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d22c))
+        tmb::decomp::lifted::st128(call, call.reg(s4), &vf[16]);
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.move(a2, s4);
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x5d4));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.reg(a0) + 0x10);
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kMathfAddVector, kAfterAimPlace)) return;
+afterAimPlace:
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x5d4));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.reg(a0) + 0x20);
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, call.reg(a1) + 0x20);
+    if (call.callGuest(8, kMathfCopyMatrix, kMarker)) return;
+marker:
+    call.leave(v0, 2);
+    if (call.reg64(s6) != 0)
+        goto markerHeight;
+    f[12] = 0;
+    call.leave(at, 0x41a00000); // 20.0f
+    f[13] = call.reg(at);
+    call.move(a0, s4);
+    goto markerOffset;
+markerHeight:
+    {
+        const bool c = call.reg64(players) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(call.sp() + 0x80));
+        if (c)
+            goto markerLow;
+    }
+    if (call.reg64(v0) != call.reg64(players))
+        goto markerLow;
+    f[12] = 0;
+    call.move(a0, s4);
+    call.leave(at, 0x41600000); // 14.0f
+    f[13] = call.reg(at);
+markerOffset:
+    f[14] = f[12];
+    if (call.callGuest(8, kMathfSetFVector, kAfterMarkerOffset)) return;
+afterMarkerOffset:
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    goto placeMarker;
+markerLow:
+    f[12] = 0;
+    call.move(a0, s4);
+    call.leave(at, 0x41200000); // 10.0f
+    f[13] = call.reg(at);
+    f[14] = f[12];
+    if (call.callGuest(8, kMathfSetFVector, kAfterMarkerLow)) return;
+afterMarkerLow:
+    call.leave(v1, call.read<uint32_t>(sym::game));
+placeMarker:
+    call.leave(s0, 0x150000);
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(v1, call.reg(v1) + call.reg(s0));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(v0, call.reg(a1) + 0x20);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d308))
+        tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d30c))
+        tmb::decomp::lifted::ld128(call, call.reg(s4), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d310))
+        tmb::decomp::lifted::ld128(call, (call.reg(v0) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d314))
+        tmb::decomp::lifted::ld128(call, (call.reg(v0) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d318))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d31c))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d320))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d324))
+        tmb::decomp::lifted::st128(call, call.reg(s4), &vf[16]);
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x5d8));
+    call.leave(a1, call.reg(a1) + 0x10);
+    call.move(a2, s4);
+    call.leave(a0, call.reg(a0) + 0x10);
+    if (call.callGuest(8, kMathfAddVector, kAfterMarkerPlace)) return;
+afterMarkerPlace:
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(v1, call.reg(v1) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x5d8));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.reg(a0) + 0x20);
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, call.reg(a1) + 0x20);
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterMarkerMatrix)) return;
+afterMarkerMatrix:
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5d8));
+    call.leave(v0, 1);
+    call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(v0));
+    call.leave(a2, call.read<uint32_t>(call.reg(self) + 0x5e0));
+spectre:
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x24b8));
+spectreLocked:
+    call.leave(a1, call.read<uint32_t>(sym::game));
+    if (call.reg64(v0) == 0)
+        goto noSpectre;
+    call.leave(v0, 0x1a0000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v1, 1);
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v0, 4);
+    if (call.reg64(a0) == call.reg64(v1))
+        goto spectreWarning;
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(v0, 2);
+        if (c)
+            goto spectreWarning;
+    }
+    if (call.reg64(a0) != call.reg64(v0))
+        goto noSpectre;
+spectreWarning:
+    call.write<uint32_t>(call.reg(a2) + 0x24b8, 0);
+    call.leave(s2, 0x150000);
+    call.leave(v1, call.reg(a1) + call.reg(s2));
+    call.leave(s0, call.sp() + 0x20);
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 8));
+    call.move(a0, s0);
+    call.leave(a2, call.reg(a2) + 0x1d0);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterSpectreAngles)) return;
+afterSpectreAngles:
+    call.leave(s1, call.sp() + 0x40);
+    call.move(a1, s0);
+    call.move(a0, s1);
+    if (call.callGuest(8, kMathfRotMatrixPH, kAfterSpectreMatrix)) return;
+afterSpectreMatrix:
+    f[12] = 0;
+    call.leave(s0, call.sp() + 0x30);
+    call.leave(at, 0x40f00000); // 7.5f
+    f[13] = call.reg(at);
+    call.move(a0, s0);
+    f[14] = f[12];
+    if (call.callGuest(8, kMathfSetFVector, kAfterSpectreOffset)) return;
+afterSpectreOffset:
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d408))
+        tmb::decomp::lifted::ld128(call, call.reg(s1), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d40c))
+        tmb::decomp::lifted::ld128(call, call.reg(s0), &vf[15]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d410))
+        tmb::decomp::lifted::ld128(call, (call.reg(s1) + 0x10), &vf[12]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d414))
+        tmb::decomp::lifted::ld128(call, (call.reg(s1) + 0x20), &vf[13]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d418))
+        bozo::vu0::mul(ctx, ctx->vu0_acc, vf[11], bozo::vu0::bc(vf[15], 0), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d41c))
+        bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d420))
+        bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13d424))
+        tmb::decomp::lifted::st128(call, call.reg(s0), &vf[16]);
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.move(a2, s0);
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x5dc));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.reg(a0) + 0x10);
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kMathfAddVector, kAfterSpectrePlace)) return;
+afterSpectrePlace:
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x5dc));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.reg(a0) + 0x20);
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x370));
+    call.leave(a1, call.reg(a1) + 0x20);
+    if (call.callGuest(8, kMathfCopyMatrix, kAfterSpectreCamera)) return;
+afterSpectreCamera:
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5dc));
+    call.leave(v0, 1);
+    call.move(a0, fp);
+    call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    if (call.callGuest(8, kActivateSpectreLockedOnWarning, kAfterSpectreOn)) return;
+afterSpectreOn:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x120));
+    goto restore;
+noSpectre:
+    call.move(a0, fp);
+    if (call.callGuest(8, kTerminateSpectreLockedOnWarning, kRestoreRa)) return;
+restoreRa:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x120));
+restore:
+    call.close64(0x130, {{fp, 0x110}, {radarCs, 0x100}, {s6, 0xf0}, {players, 0xe0}, {s4, 0xd0}, {self, 0xc0}, {s2, 0xb0}, {s1, 0xa0}, {s0, 0x90}});
+    return;
+}
+TMB_RESUMES(0x13cc90, 0x13ccf0u, 0x13ccf8u, 0x13cd28u, 0x13cd58u, 0x13cda8u, 0x13cdb4u, 0x13cdc0u, 0x13ce18u, 0x13ce20u, 0x13ce60u, 0x13ce68u, 0x13ce74u, 0x13ceecu, 0x13cf28u, 0x13cf44u, 0x13cf6cu, 0x13cf7cu, 0x13cfe4u, 0x13cfecu, 0x13d028u, 0x13d030u, 0x13d03cu, 0x13d078u, 0x13d104u, 0x13d110u, 0x13d138u, 0x13d148u, 0x13d150u, 0x13d158u, 0x13d160u, 0x13d168u, 0x13d1e4u, 0x13d1f4u, 0x13d210u, 0x13d25cu, 0x13d284u, 0x13d2a0u, 0x13d2c0u, 0x13d2c8u, 0x13d2d0u, 0x13d2e8u, 0x13d2ecu, 0x13d33cu, 0x13d364u, 0x13d374u, 0x13d378u, 0x13d3acu, 0x13d3dcu, 0x13d3ecu, 0x13d408u, 0x13d454u, 0x13d47cu, 0x13d494u, 0x13d49cu, 0x13d4a4u, 0x13d4a8u);
+TMB_WAITS(0x13cc90);

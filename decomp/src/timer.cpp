@@ -171,3 +171,63 @@ TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
     set(v1);
 }
 TMB_RESUMES(0x1f6a68, 0x1f6ab8u);
+// void timerEndOfRealTimeProcessing(void): ends the frame's timing: endFrameTics = timerGetCurTics(),
+// lastFrameTics = endFrameTics - begFrameTics; the frame's load t = lastFrameTics / 9601.92. When
+// overloadScaleValue < t it eases towards it: overloadScaleValue = smoothEasyIn(overloadScaleValue, t, 0.08,
+// 0.0005) (f12..f15); else it drops straight to t.
+TMB_ROUTINE(0x1f67f0, "timerEndOfRealTimeProcessing__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSmoothEasyIn = 0x1ee1c8, kTimerGetCurTics = 0x1f6a28, kGotTics = 0x1f6800, kEased = 0x1f6844, kDrop = 0x1f684c, kDone = 0x1f6850
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x10, {{ra, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kGotTics:
+        goto gotTics;
+    case kEased:
+        goto eased;
+    case kDrop:
+        goto drop;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x10, {{ra, 0}});
+     if (call.callGuest(8, kTimerGetCurTics, kGotTics)) return;
+gotTics:
+    call.leave(v1, call.read<uint32_t>(sym::begFrameTics));
+    f[1] = call.read<uint32_t>(0x4fa838); // 9601.92f
+    call.leave(v1, call.reg(v0) - call.reg(v1));
+    f[12] = call.read<uint32_t>(sym::overloadScaleValue);
+    f[0] = call.reg(v1);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(sym::endFrameTics, call.reg(v0));
+    f[13] = bozo::fdiv(ctx, f[0], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[13]));
+    call.write<uint32_t>(sym::lastFrameTics, call.reg(v1));
+    if (!bozo::fcond(ctx))
+        goto drop;
+    f[14] = call.read<uint32_t>(0x4fa83c); // 0.08f
+    f[15] = call.read<uint32_t>(0x4fa840); // 0.0005f
+     if (call.callGuest(8, kSmoothEasyIn, kEased)) return;
+eased:
+    call.write<uint32_t>(sym::overloadScaleValue, f[0]);
+    goto done;
+drop:
+    call.write<uint32_t>(sym::overloadScaleValue, f[13]);
+done:
+    return finish();
+}
+TMB_RESUMES(0x1f67f0, 0x1f6800u, 0x1f6844u, 0x1f684cu, 0x1f6850u);
+TMB_PORT_ORIGINAL(0x1f67f0);

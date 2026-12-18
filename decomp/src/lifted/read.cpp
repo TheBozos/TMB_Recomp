@@ -1,6 +1,9 @@
 // TMB decompilation: read, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -26,7 +29,7 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(31));
     BZ_D(20) = 0x4c0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(18));
-    BZ_D(20) = bozo::sx32(BZ_W(20) + 0x4b48u);
+    BZ_D(20) = bozo::sx32(BZ_W(20) + 0x4b48u); // audioDec
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(17));
     BZ_D(4) = BZ_D(20) + BZ_D(0);
     BZ_D(17) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0xcu)));

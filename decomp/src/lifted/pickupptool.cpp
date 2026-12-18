@@ -1,6 +1,9 @@
 // TMB decompilation: pickupptool, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -30,12 +33,12 @@ TMB_ROUTINE(0x1565d8, "readPointsFromDisk__11PickupPToolP7Pickups", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(17));
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(16)); if (call.callGuest(8, 0x1556c0u, 0x1565fcu)) return; // KillPickups__7Pickups
 L_1565fc:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(5) = 0x1b0000ull;
     BZ_D(3) = 0x250000ull;
     BZ_D(4) = BZ_D(29) + BZ_D(0);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(5));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc830u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc830u); // dbFilenames_24c830
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x3db0u)));
     BZ_D(5) = bozo::sx32(BZ_W(5) << 5);
     BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(3)); if (call.callGuest(8, 0x21dcd0u, 0x156624u)) return;

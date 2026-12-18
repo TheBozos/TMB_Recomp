@@ -1,6 +1,9 @@
 // TMB decompilation: stl_map, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -42,7 +45,7 @@ TMB_ROUTINE(0x1fb780, "_GLOBAL_$D$texmDupMap", calls, none)
     TMB_LIFTED;
     BZ_D(4) = 0x4d0000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x18e0u); call.jumpGuest(0x1fb730u); return; /* ___t3map4ZUsZUsZt4less1ZUsZt9allocator1ZUs */
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x18e0u); call.jumpGuest(0x1fb730u); return; /* ___t3map4ZUsZUsZt4less1ZUsZt9allocator1ZUs */ // texmDupMap
     call.jumpGuest(0x1fb790u); return; // falls through
 }
 
@@ -80,13 +83,13 @@ TMB_ROUTINE(0x1fb7b0, "_GLOBAL_$I$texmDupMap", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffb0u);
     BZ_D(2) = 0x4d0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(17));
-    BZ_D(5) = bozo::sx32(BZ_W(2) + 0x18f0u);
+    BZ_D(5) = bozo::sx32(BZ_W(2) + 0x18f0u); // o_t24__default_alloc_template2b0i0__S_free_list
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(16));
     BZ_D(3) = 0x4d0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
-    BZ_D(16) = bozo::sx32(BZ_W(3) + 0x18e0u);
+    BZ_D(16) = bozo::sx32(BZ_W(3) + 0x18e0u); // texmDupMap
     BZ_D(17) = bozo::sx32(BZ_W(29) + 0x10u);
-    st<uint32_t>(call, (BZ_W(3) + 0x18e0u), BZ_W(0));
+    st<uint32_t>(call, (BZ_W(3) + 0x18e0u), BZ_W(0)); // texmDupMap
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x8u)));
     { const bool c = BZ_D(4) != BZ_D(0); st<uint8_t>(call, (BZ_W(29) + 0x10u), static_cast<uint8_t>(BZ_W(0))); if (c) { goto L_1fb7f4; } }
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x18u); if (call.callGuest(8, 0x1fab00u, 0x1fb7ecu)) return; // _S_refill__t24__default_alloc_template2b0i0Ui
@@ -182,7 +185,7 @@ L_1fb8b4:;
     BZ_D(2) = bozo::sx32(BZ_W(5) + 0x7u);
     BZ_D(4) = 0x4d0000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) >> 3);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x18f0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x18f0u); // o_t24__default_alloc_template2b0i0__S_free_list
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffffffu);
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4));

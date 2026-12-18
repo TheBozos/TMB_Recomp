@@ -1,6 +1,9 @@
 // TMB decompilation: wf_atan2, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -37,7 +40,7 @@ TMB_ROUTINE(0x213ca0, "atan2f", calls, none)
     BZ_F(20) = BZ_F(12); if (call.callGuest(8, 0x2146f0u, 0x213cc4u)) return; // __ieee754_atan2f
 L_213cc4:;
     BZ_D(2) = 0x4f0000ull;
-    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x5da0u)));
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x5da0u))); // o__fdlib_version
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0xffffffffu);
     { const bool c = BZ_D(16) == BZ_D(3); BZ_F(22) = BZ_F(0); if (c) { goto L_213da8; } }
     BZ_F(12) = BZ_F(21); if (call.callGuest(8, 0x2165b8u, 0x213ce0u)) return; // isnanf

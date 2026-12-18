@@ -1,6 +1,9 @@
 // TMB decompilation: mprec, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -598,7 +601,7 @@ TMB_ROUTINE(0x222678, "_pow5mult", calls, none)
     { const bool c = BZ_D(3) == BZ_D(0); BZ_D(18) = BZ_D(5) + BZ_D(0); if (c) { goto L_2226c8; } }
     BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffffffu);
     BZ_D(2) = 0x4f0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x65d0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x65d0u); // p05_27
     BZ_D(3) = bozo::sx32(BZ_W(3) << 2);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
@@ -1274,7 +1277,7 @@ TMB_ROUTINE(0x222f40, "_mprec_log10", calls, none)
     { const bool c = BZ_D(2) == BZ_D(0); st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31)); if (c) { goto L_222f78; } }
     BZ_D(2) = 0x4f0000ull;
     BZ_D(3) = bozo::sx32(BZ_W(16) << 3);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x65e0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x65e0u); // o__mprec_tens
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(2) = ld<uint64_t>(call, BZ_W(3)); goto L_222f9c;
 L_222f78:;

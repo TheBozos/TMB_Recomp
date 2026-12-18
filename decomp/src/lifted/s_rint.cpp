@@ -1,6 +1,9 @@
 // TMB decompilation: s_rint, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -65,7 +68,7 @@ TMB_ROUTINE(0x216390, "rint", calls, none)
     BZ_D(3) = BZ_D(3) & BZ_D(17);
     BZ_D(5) = BZ_D(3) | BZ_D(2);
     BZ_D(4) = 0x4f0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x5da8u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x5da8u); // TWO52
     BZ_D(2) = bozo::sx32(BZ_W(19) << 3);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4));
     BZ_D(16) = ld<uint64_t>(call, BZ_W(2));
@@ -128,7 +131,7 @@ L_216538:;
     BZ_D(9) = BZ_D(6) << 32;
     BZ_D(5) = BZ_D(9) | BZ_D(2);
     BZ_D(3) = 0x4f0000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x5da8u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x5da8u); // TWO52
     BZ_D(2) = bozo::sx32(BZ_W(19) << 3);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
     BZ_D(16) = ld<uint64_t>(call, BZ_W(2));

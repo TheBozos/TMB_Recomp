@@ -1,6 +1,9 @@
 // TMB decompilation: wf_pow, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -294,7 +297,7 @@ L_21412c:;
 L_214144:;
     BZ_D(2) = 0x4f0000ull;
     BZ_F(12) = BZ_F(20);
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(2) + 0x5d98u));
+    BZ_D(17) = ld<uint64_t>(call, (BZ_W(2) + 0x5d98u)); // o__infinity
     BZ_D(18) = BZ_D(0) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x18u), BZ_D(17)); if (call.callGuest(8, 0x219b38u, 0x21415cu)) return; // fptodp
 L_21415c:;

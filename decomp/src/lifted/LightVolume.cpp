@@ -1,6 +1,9 @@
 // TMB decompilation: LightVolume, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -45,7 +48,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffff30u);
     BZ_D(3) = 0x4d0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x80u), BZ_D(20));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x1930u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x1930u); // texInfo
     st<uint64_t>(call, (BZ_W(29) + 0x70u), BZ_D(19));
     BZ_D(8) = bozo::sx32(BZ_W(0) + 0x1u);
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(18));

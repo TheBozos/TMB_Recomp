@@ -1,6 +1,9 @@
 // TMB decompilation: shadow, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -27,7 +30,7 @@ TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
     BZ_D(2) = 0x250000ull;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x4u)));
     BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(4));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5cb0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5cb0u); // shadowVpCopy
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x13u);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
 L_15ded8:;
@@ -112,14 +115,14 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
     BZ_D(4) = 0x250000ull;
     BZ_D(5) = 0x250000ull;
     BZ_D(7) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(7));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x7ad8u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x7ad8u); // shadowRocky
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x7ab0u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x7ab0u); // shadowRockyObj
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4));
     BZ_D(3) = 0x250000ull;
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x1ec8u)));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(5));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x61b0u); goto L_15dff8;
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x61b0u); goto L_15dff8; // shadow2ndCopy
 L_15dfbc:;
     { const bool c = BZ_D(3) != BZ_D(2); if (c) { BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20b4u))); goto L_15e024; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
@@ -127,14 +130,14 @@ L_15dfbc:;
     BZ_D(4) = 0x250000ull;
     BZ_D(5) = 0x250000ull;
     BZ_D(7) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(7));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x7b28u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x7b28u); // shadowMinion
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x7b00u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x7b00u); // shadowMinionObj
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4));
     BZ_D(3) = 0x250000ull;
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x1ec8u)));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(5));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x6e30u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x6e30u); // shadow2ndMinionCopy
 L_15dff8:;
     BZ_D(21) = bozo::sx32(BZ_W(29) + 0x10u);
     BZ_D(17) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
@@ -152,7 +155,7 @@ L_15e024:;
     BZ_D(2) = 0x250000ull;
     BZ_D(21) = bozo::sx32(BZ_W(29) + 0x10u);
     BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(4));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5cb0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5cb0u); // shadowVpCopy
     BZ_D(22) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x2020u)));
     BZ_D(8) = BZ_D(21) + BZ_D(0);
     BZ_D(17) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x201cu)));
@@ -187,7 +190,7 @@ L_15e098:;
 L_15e0c0:;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
     { const bool c = BZ_D(3) != BZ_D(2); if (c) { BZ_D(5) = bozo::sx32(BZ_W(5) + 0x10u); goto L_15e2a8; } }
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = 0x1a0000ull;
     BZ_D(2) = BZ_D(2) | 0x8000ull;
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x4u);
@@ -345,7 +348,7 @@ TMB_ROUTINE(0x15e320, "shadowRestoreVp__7Vehicle", calls, none)
     BZ_D(2) = 0x250000ull;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x4u)));
     BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(4));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5cb0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5cb0u); // shadowVpCopy
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x13u);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
 L_15e350:;
@@ -392,21 +395,21 @@ TMB_ROUTINE(0x15e388, "shadowRockLoader2nd__7VehicleP9_hierhead", calls, none)
 L_15e3bc:;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x20a4u)));
     BZ_D(16) = 0x250000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(16) + 0x7ad8u);
+    BZ_D(3) = bozo::sx32(BZ_W(16) + 0x7ad8u); // shadowRocky
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x20u)));
     BZ_D(7) = bozo::sx32(BZ_W(5) << 2);
     BZ_D(3) = bozo::sx32(BZ_W(7) + BZ_W(3));
     st<uint32_t>(call, BZ_W(3), BZ_W(2));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(6)));
     BZ_D(2) = BZ_D(2) & 0x3full;
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(16) = bozo::sx32(BZ_W(16) + 0x7ad8u); goto L_15e43c; } }
+    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(16) = bozo::sx32(BZ_W(16) + 0x7ad8u); goto L_15e43c; } } // shadowRocky
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x140u);
     BZ_D(2) = 0x250000ull;
     BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(5), BZ_W(4));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x7ab0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x7ab0u); // shadowRockyObj
     BZ_D(2) = bozo::sx32(BZ_W(7) + BZ_W(2));
     BZ_D(3) = 0x250000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x61b0u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x61b0u); // shadow2ndCopy
     st<uint32_t>(call, BZ_W(2), BZ_W(6));
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x4u)));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x13u);
@@ -472,21 +475,21 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
 L_15e4c4:;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x20a4u)));
     BZ_D(16) = 0x250000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(16) + 0x7b28u);
+    BZ_D(3) = bozo::sx32(BZ_W(16) + 0x7b28u); // shadowMinion
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x20u)));
     BZ_D(7) = bozo::sx32(BZ_W(5) << 2);
     BZ_D(3) = bozo::sx32(BZ_W(7) + BZ_W(3));
     st<uint32_t>(call, BZ_W(3), BZ_W(2));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(6)));
     BZ_D(2) = BZ_D(2) & 0x3full;
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(16) = bozo::sx32(BZ_W(16) + 0x7b28u); goto L_15e544; } }
+    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(16) = bozo::sx32(BZ_W(16) + 0x7b28u); goto L_15e544; } } // shadowMinion
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x140u);
     BZ_D(2) = 0x250000ull;
     BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(5), BZ_W(4));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x7b00u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x7b00u); // shadowMinionObj
     BZ_D(2) = bozo::sx32(BZ_W(7) + BZ_W(2));
     BZ_D(3) = 0x250000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x6e30u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x6e30u); // shadow2ndMinionCopy
     st<uint32_t>(call, BZ_W(2), BZ_W(6));
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x4u)));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x13u);
@@ -540,7 +543,7 @@ TMB_ROUTINE(0x15e598, "shadow2ndOnOff__7Vehiclei", leaf, none)
     { const bool c = BZ_D(3) != BZ_D(2); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1e0u); if (c) { goto L_15e5d0; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x20a4u)));
     BZ_D(3) = 0x250000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x7ad8u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x7ad8u); // shadowRocky
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));

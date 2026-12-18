@@ -1,6 +1,9 @@
 // TMB decompilation: pedptool, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -43,7 +46,7 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffff40u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(17));
     BZ_D(5) = 0x1b0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0xa0u), BZ_D(31));
@@ -51,7 +54,7 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x90u), BZ_D(23));
     BZ_D(3) = 0x250000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x80u), BZ_D(22));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc450u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc450u); // dbFilenames_24c450
     st<uint64_t>(call, (BZ_W(29) + 0x70u), BZ_D(21));
     BZ_D(17) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(20));

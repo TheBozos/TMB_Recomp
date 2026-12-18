@@ -1,6 +1,9 @@
 // TMB decompilation: highwayptool, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -32,7 +35,7 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffff60u);
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(20));
     BZ_D(2) = 0x1b0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(16));
@@ -40,7 +43,7 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
     st<uint64_t>(call, (BZ_W(29) + 0x90u), BZ_D(31));
     BZ_D(6) = 0x240000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x80u), BZ_D(22));
-    BZ_D(6) = bozo::sx32(BZ_W(6) + 0xffff9680u);
+    BZ_D(6) = bozo::sx32(BZ_W(6) + 0xffff9680u); // dbFilenames_239680
     st<uint64_t>(call, (BZ_W(29) + 0x70u), BZ_D(21));
     BZ_D(20) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(19));

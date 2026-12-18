@@ -1,6 +1,9 @@
 // TMB decompilation: hdhat, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -127,7 +130,7 @@ L_1cee20:;
 L_1cee30:;
     BZ_F(0) = BZ_F(23); goto L_1cee60;
 L_1cee38:;
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(28) + 0xffffca18u));
+    BZ_F(0) = ld<uint32_t>(call, BZ_GP(sym::hdDefaultHeight));
     { const bool c = BZ_D(17) == BZ_D(0); BZ_F(20) = bozo::fsub(ctx, BZ_F(1), BZ_F(0)); if (c) { goto L_1cee5c; } }
     BZ_F(12) = BZ_W(0);
     BZ_D(4) = BZ_D(17) + BZ_D(0);
@@ -215,7 +218,7 @@ TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
     st<uint32_t>(call, (BZ_W(29) + 0xb0u), BZ_F(20));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd048u)));
     st<uint8_t>(call, (BZ_W(2) + 0x30u), static_cast<uint8_t>(BZ_W(0)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9e0u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::colGrid)));
     BZ_F(1) = ld<uint32_t>(call, BZ_W(3));
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(2) + 0xcu));
     bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(1), BZ_F(0)));
@@ -234,7 +237,7 @@ TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(2) + 0x8u));
     BZ_F(12) = bozo::fdiv(ctx, BZ_F(0), BZ_F(12)); if (call.callGuest(8, 0x2139b8u, 0x1cef34u)) return; // floorf
 L_1cef34:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9e0u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::colGrid)));
     BZ_F(20) = BZ_F(0);
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd048u)));
     BZ_F(1) = ld<uint32_t>(call, (BZ_W(3) + 0xcu));
@@ -243,7 +246,7 @@ L_1cef34:;
     BZ_F(12) = bozo::fsub(ctx, BZ_F(12), BZ_F(1));
     BZ_F(12) = bozo::fdiv(ctx, BZ_F(12), BZ_F(0)); if (call.callGuest(8, 0x2139b8u, 0x1cef58u)) return; // floorf
 L_1cef58:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9e0u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::colGrid)));
     BZ_D(2) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, (BZ_W(3) + 0x4u))));
     BZ_F(1) = BZ_W(2);
     BZ_F(1) = bozo::ps2f::fromInt(BZ_F(1));
@@ -1628,7 +1631,7 @@ TMB_RESUMES(0x1d0190, 0x1d01c0u, 0x1d01e0u, 0x1d0224u, 0x1d0234u, 0x1d0250u, 0x1
 TMB_ROUTINE(0x1d0280, "hdSetDefaultHeight__Ff", leaf, none)
 {
     TMB_LIFTED;
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffca18u), BZ_F(12)); return; }
+    { st<uint32_t>(call, BZ_GP(sym::hdDefaultHeight), BZ_F(12)); return; }
 }
 
 TMB_WAITS(0x1d0280);

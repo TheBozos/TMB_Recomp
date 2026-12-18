@@ -1,6 +1,9 @@
 // TMB decompilation: input, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -1489,17 +1492,6 @@ TMB_ROUTINE(0x1d82c8, "inputUsingActuator__Fi", leaf, none)
     { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
 }
 
-// inputUseActuator__Fib
-TMB_ROUTINE(0x1d82e0, "inputUseActuator__Fib", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffca0u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { st<uint32_t>(call, BZ_W(4), BZ_W(5)); return; }
-}
-
 // inputSetPlayerActuator__Fib
 TMB_ROUTINE(0x1d82f8, "inputSetPlayerActuator__Fib", leaf, none)
 {
@@ -1644,17 +1636,6 @@ TMB_ROUTINE(0x1d8470, "inputGetPadType__Fi", leaf, none)
     BZ_D(2) = 0x670000ull;
     BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffba0u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
-}
-
-// inputGetCtlPadState__Fi
-TMB_ROUTINE(0x1d8488, "inputGetCtlPadState__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffb60u);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
     { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
 }
@@ -2664,17 +2645,6 @@ TMB_ROUTINE(0x1d91c0, "inputGetPadPort__Fi", leaf, none)
     { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
 }
 
-// inputGetPadSlot__Fi
-TMB_ROUTINE(0x1d91d8, "inputGetPadSlot__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffb40u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
-}
-
 // inputSetSpringSaturation__Fii
 TMB_ROUTINE(0x1d91f0, "inputSetSpringSaturation__Fii", calls, none)
 {
@@ -2998,17 +2968,6 @@ TMB_ROUTINE(0x1d9c00, "inputGetLogitechCombo__Fi", leaf, none)
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0x470u);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
     { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
-}
-
-// inputClearLogitechCombo__Fi
-TMB_ROUTINE(0x1d9c18, "inputClearLogitechCombo__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x470u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { st<uint32_t>(call, BZ_W(4), BZ_W(0)); return; }
 }
 
 }

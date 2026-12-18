@@ -1,6 +1,9 @@
 // TMB decompilation: strfile, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -88,7 +91,7 @@ L_1ee9b0:;
     BZ_D(8) = bozo::sx32(BZ_W(8) + 0xffffba80u);
     BZ_D(4) = BZ_D(29) + BZ_D(0); if (call.callGuest(8, 0x21d6f0u, 0x1ee9c4u)) return;
 L_1ee9c4:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcbf8u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::isStrFileInit)));
     { const bool c = BZ_D(3) != BZ_D(0); BZ_D(4) = 0x20000ull; if (c) { goto L_1ee9f4; } }
 L_1ee9d0:;
      if (call.callGuest(8, 0x2279c0u, 0x1ee9d8u)) return;
@@ -97,7 +100,7 @@ L_1ee9d8:;
     BZ_D(4) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x2124b8u, 0x1ee9e8u)) return;
 L_1ee9e8:;
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcbf8u), BZ_W(3));
+    st<uint32_t>(call, BZ_GP(sym::isStrFileInit), BZ_W(3));
     BZ_D(4) = 0x20000ull;
 L_1ee9f4:;
     BZ_D(4) = BZ_D(4) | 0x8010ull; if (call.callGuest(8, 0x227a48u, 0x1ee9fcu)) return;

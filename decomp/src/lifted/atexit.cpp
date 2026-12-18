@@ -1,6 +1,9 @@
 // TMB decompilation: atexit, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -22,7 +25,7 @@ TMB_ROUTINE(0x21c268, "atexit", calls, none)
     BZ_D(16) = 0x4e0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x429cu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x429cu))); // o_impure_ptr
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x148u)));
     { const bool c = BZ_D(5) != BZ_D(0); BZ_D(17) = BZ_D(4) + BZ_D(0); if (c) { goto L_21c294; } }
     BZ_D(5) = bozo::sx32(BZ_W(2) + 0x14cu);

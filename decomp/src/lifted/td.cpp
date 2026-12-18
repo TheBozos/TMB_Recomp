@@ -1,23 +1,12 @@
 // TMB decompilation: td, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// tdInit__Fv
-TMB_ROUTINE(0x1eeb20, "tdInit__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffd0f8u), BZ_W(0)); return; }
-}
-
-// tdSetEpNode__FP9_hierhead
-TMB_ROUTINE(0x1eeb28, "tdSetEpNode__FP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffd0f8u), BZ_W(4)); return; }
-}
-
 // tdTest__FP8_fvectorP9_tdResult
 TMB_ROUTINE(0x1eeb30, "tdTest__FP8_fvectorP9_tdResult", calls, none)
 {

@@ -1,23 +1,12 @@
 // TMB decompilation: libmc, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// _lmcGetClientPtr
-TMB_ROUTINE(0x206850, "_lmcGetClientPtr", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x750000ull;
-    BZ_D(3) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffbdc0u);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x1fd8u);
-    st<uint32_t>(call, BZ_W(4), BZ_W(2));
-    BZ_D(2) = 0x750000ull;
-    st<uint32_t>(call, BZ_W(5), BZ_W(3));
-    { BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa800u); return; }
-}
-
 // mceIntrReadFixAlign
 TMB_ROUTINE(0x206bd0, "mceIntrReadFixAlign", calls, none)
 {

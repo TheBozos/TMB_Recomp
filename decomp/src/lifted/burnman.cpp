@@ -1,6 +1,9 @@
 // TMB decompilation: burnman, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -93,7 +96,7 @@ L_11245c:;
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(6) + 0x68u));
     st<uint32_t>(call, (BZ_W(22) + 0x68u), BZ_F(0)); if (call.callGuest(8, 0x1db230u, 0x11248cu)) return; // mathfRotMatrixRPH__FPA3_fP8_fvector
 L_11248c:;
-    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = 0x150000ull;
     BZ_D(2) = BZ_D(2) | 0x5290ull;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(21) + 0x34u)));
@@ -156,7 +159,7 @@ L_112570:;
 L_112580:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(21) + 0x34u)));
     BZ_D(4) = 0x1b0000ull;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = BZ_D(4) | 0x2a50ull;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x20a8u)));
     BZ_D(6) = BZ_D(18) + BZ_D(0);
@@ -244,7 +247,7 @@ L_11266c:;
     st<uint32_t>(call, (BZ_W(19) + 0x68u), BZ_F(20));
     st<uint32_t>(call, (BZ_W(18) + 0x1cu), BZ_W(2)); if (call.callGuest(8, 0x1db230u, 0x11268cu)) return; // mathfRotMatrixRPH__FPA3_fP8_fvector
 L_11268c:;
-    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = 0x150000ull;
     BZ_D(2) = BZ_D(2) | 0x5290ull;
     BZ_D(5) = BZ_D(20) + BZ_D(0);
@@ -349,7 +352,7 @@ L_1127c8:;
     BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x34u)));
     BZ_D(4) = BZ_D(4) | 0x2a50ull;
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x4u)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0x20a8u)));
     BZ_D(6) = bozo::sx32(BZ_W(6) + 0x10u);
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4)); if (call.callGuest(8, 0x1840f8u, 0x1127ecu)) return; // updateScream__19AmbientSoundManageriP8_fvector
@@ -597,7 +600,7 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(16));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x30u)));
     BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x4u)));
-    { const bool c = BZ_D(16) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (c) { goto L_112c90; } }
+    { const bool c = BZ_D(16) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (c) { goto L_112c90; } }
     BZ_D(3) = 0x150000ull;
     BZ_D(3) = BZ_D(3) | 0x5290ull;
     BZ_D(17) = bozo::sx32(BZ_W(18) + 0x20u);

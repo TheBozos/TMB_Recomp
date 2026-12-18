@@ -1,6 +1,9 @@
 // TMB decompilation: dtoa, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -692,7 +695,7 @@ L_22043c:;
     { const bool c = BZ_SD(19) <= 0; st<uint32_t>(call, (BZ_W(29) + 0x24u), BZ_W(4)); if (c) { goto L_2204f4; } }
     BZ_D(2) = 0x4f0000ull;
     BZ_D(3) = BZ_D(19) & 0xfull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x65e0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x65e0u); // o__mprec_tens
     BZ_D(3) = bozo::sx32(BZ_W(3) << 3);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(16) = bozo::sx32(static_cast<uint32_t>(BZ_SW(19) >> 4));
@@ -700,7 +703,7 @@ L_22043c:;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(18) = ld<uint64_t>(call, BZ_W(3)); if (c) { goto L_2204a8; } }
     BZ_D(2) = 0x4f0000ull;
     BZ_D(4) = BZ_D(22) + BZ_D(0);
-    BZ_D(5) = ld<uint64_t>(call, (BZ_W(2) + 0x66c8u));
+    BZ_D(5) = ld<uint64_t>(call, (BZ_W(2) + 0x66c8u)); // o__mprec_bigtens+0x20
     BZ_D(16) = BZ_D(16) & 0xfull;
     BZ_D(20) = bozo::sx32(BZ_W(0) + 0x3u); if (call.callGuest(8, 0x2182c0u, 0x2204a4u)) return; // dpdiv
 L_2204a4:;
@@ -736,7 +739,7 @@ L_2204f4:;
 L_220520:;
     { const bool c = BZ_D(16) == BZ_D(0); BZ_D(22) = BZ_D(2) + BZ_D(0); if (c) { goto L_220558; } }
     BZ_D(2) = 0x4f0000ull;
-    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x66a8u);
+    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x66a8u); // o__mprec_bigtens
 L_220530:;
     BZ_D(2) = BZ_D(16) & 0x1ull;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(5) = BZ_D(22) + BZ_D(0); if (c) { goto L_22054c; } }
@@ -809,7 +812,7 @@ L_22064c:;
 L_22065c:;
     { const bool c = BZ_D(4) == BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x20u))); if (c) { goto L_220748; } }
     BZ_D(3) = 0x4f0000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x65e0u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x65e0u); // o__mprec_tens
     BZ_D(20) = BZ_D(0) + BZ_D(0);
     BZ_D(2) = bozo::sx32(BZ_W(4) + 0xffffffffu);
     BZ_D(2) = bozo::sx32(BZ_W(2) << 3);
@@ -864,7 +867,7 @@ L_220728:;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x24u))); goto L_220840;
 L_220748:;
     BZ_D(3) = 0x4f0000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x65e0u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x65e0u); // o__mprec_tens
     BZ_D(5) = BZ_D(18) + BZ_D(0);
     BZ_D(2) = bozo::sx32(BZ_W(4) + 0xffffffffu);
     BZ_D(20) = bozo::sx32(BZ_W(0) + 0x1u);

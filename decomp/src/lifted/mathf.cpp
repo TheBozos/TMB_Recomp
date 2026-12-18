@@ -1,6 +1,9 @@
 // TMB decompilation: mathf, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -1032,18 +1035,6 @@ TMB_ROUTINE(0x1daf28, "mathfSubVector__FP8_fvectorT0T0", leaf, none)
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(6) + 0x8u));
     BZ_F(1) = bozo::fsub(ctx, BZ_F(1), BZ_F(0));
     { st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_F(1)); return; }
-}
-
-// mathfCopyVector__FP8_fvectorT0
-TMB_ROUTINE(0x1daf88, "mathfCopyVector__FP8_fvectorT0", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(5));
-    st<uint32_t>(call, BZ_W(4), BZ_F(0));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(5) + 0x4u));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_F(1));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(5) + 0x8u));
-    { st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_F(0)); return; }
 }
 
 // mathfCopyMatrixNotAligned__FPA3_fT0

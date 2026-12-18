@@ -1,36 +1,12 @@
 // TMB decompilation: findfp, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// std
-TMB_ROUTINE(0x21c310, "std", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x220000ull;
-    BZ_D(3) = 0x220000ull;
-    BZ_D(8) = 0x220000ull;
-    BZ_D(9) = 0x220000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffd760u);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffd7c8u);
-    BZ_D(8) = bozo::sx32(BZ_W(8) + 0xffffd848u);
-    BZ_D(9) = bozo::sx32(BZ_W(9) + 0xffffd8b0u);
-    st<uint32_t>(call, (BZ_W(4) + 0x54u), BZ_W(7));
-    st<uint16_t>(call, (BZ_W(4) + 0xcu), static_cast<uint16_t>(BZ_W(5)));
-    st<uint16_t>(call, (BZ_W(4) + 0xeu), static_cast<uint16_t>(BZ_W(6)));
-    st<uint32_t>(call, (BZ_W(4) + 0x20u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x24u), BZ_W(3));
-    st<uint32_t>(call, (BZ_W(4) + 0x28u), BZ_W(8));
-    st<uint32_t>(call, (BZ_W(4) + 0x2cu), BZ_W(9));
-    st<uint32_t>(call, BZ_W(4), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x18u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x1cu), BZ_W(4)); return; }
-}
-
 // __sfmoreglue
 TMB_ROUTINE(0x21c368, "__sfmoreglue", calls, none)
 {
@@ -162,7 +138,7 @@ TMB_ROUTINE(0x21c4c8, "_cleanup", calls, none)
 {
     TMB_LIFTED;
     BZ_D(2) = 0x4e0000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu))); call.jumpGuest(0x21c4b8u); return; /* _cleanup_r */
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu))); call.jumpGuest(0x21c4b8u); return; /* _cleanup_r */ // o_impure_ptr
     call.jumpGuest(0x21c4d4u); return; // falls through
 }
 

@@ -1,6 +1,9 @@
 // TMB decompilation: sf_atan, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -44,12 +47,12 @@ L_213580:;
     { const bool c = BZ_SD(17) <= 0; BZ_D(2) = 0x4f0000ull; if (c) { goto L_21359c; } }
     BZ_D(3) = 0x4f0000ull;
     BZ_F(1) = ld<uint32_t>(call, (BZ_W(2) + 0x57f4u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(3) + 0x5804u));
+    BZ_F(0) = ld<uint32_t>(call, (BZ_W(3) + 0x5804u)); // atanlo+0xc
     BZ_F(0) = bozo::fadd(ctx, BZ_F(1), BZ_F(0)); goto L_2137c4;
 L_21359c:;
     BZ_D(3) = 0x4f0000ull;
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(2) + 0x57f4u));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(3) + 0x5804u));
+    BZ_F(1) = ld<uint32_t>(call, (BZ_W(3) + 0x5804u)); // atanlo+0xc
     BZ_F(0) = BZ_F(0) ^ 0x80000000u;
     BZ_F(0) = bozo::fsub(ctx, BZ_F(0), BZ_F(1)); goto L_2137c4;
 L_2135b4:;
@@ -118,8 +121,8 @@ L_2136e4:;
     BZ_F(10) = bozo::fmul(ctx, BZ_F(12), BZ_F(12));
 L_2136e8:;
     BZ_D(3) = 0x4f0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(3) + 0x5808u);
-    BZ_F(9) = ld<uint32_t>(call, (BZ_W(3) + 0x5808u));
+    BZ_D(2) = bozo::sx32(BZ_W(3) + 0x5808u); // aT
+    BZ_F(9) = ld<uint32_t>(call, (BZ_W(3) + 0x5808u)); // aT
     BZ_F(3) = ld<uint32_t>(call, (BZ_W(2) + 0x28u));
     BZ_F(0) = bozo::fmul(ctx, BZ_F(10), BZ_F(10));
     BZ_F(5) = ld<uint32_t>(call, (BZ_W(2) + 0x20u));
@@ -158,12 +161,12 @@ L_213784:;
     BZ_F(0) = bozo::fadd(ctx, BZ_F(0), BZ_F(1));
     BZ_D(2) = 0x4f0000ull;
     BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x57f8u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x57f8u); // atanlo
     BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(2));
     BZ_D(3) = 0x4f0000ull;
     BZ_F(0) = bozo::fmul(ctx, BZ_F(12), BZ_F(0));
     BZ_F(2) = ld<uint32_t>(call, BZ_W(2));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x57e8u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x57e8u); // atanhi
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(3));
     BZ_F(0) = bozo::fsub(ctx, BZ_F(0), BZ_F(2));
     BZ_F(1) = ld<uint32_t>(call, BZ_W(4));

@@ -1,6 +1,9 @@
 // TMB decompilation: death3, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -25,7 +28,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffff70u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1a0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(31));
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(20));
@@ -55,7 +58,7 @@ L_1200d8:;
     BZ_D(16) = bozo::sx32(BZ_W(16) << 4);
     BZ_D(16) = bozo::sx32(BZ_W(16) + BZ_W(19)); if (call.callGuest(8, 0x21d228u, 0x1200f8u)) return;
 L_1200f8:;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbb10u)));
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::purple_4fa980)));
     BZ_D(4) = BZ_D(18) + BZ_D(0);
     BZ_D(1) = 0x41200000ull;
     BZ_F(13) = BZ_W(1);
@@ -95,7 +98,7 @@ L_120188:;
 L_120198:;
     BZ_D(3) = 0x230000ull;
     BZ_D(16) = bozo::sx32(BZ_W(2) << 4);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x5110u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x5110u); // conductorPos
     BZ_D(4) = BZ_D(29) + BZ_D(0);
     BZ_D(16) = bozo::sx32(BZ_W(16) + BZ_W(3));
     BZ_D(6) = BZ_D(29) + BZ_D(0);
@@ -103,7 +106,7 @@ L_120198:;
 L_1201b8:;
      if (call.callGuest(8, 0x21d228u, 0x1201c0u)) return;
 L_1201c0:;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbb0cu)));
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::blueWhite_4fa97c)));
     BZ_F(12) = BZ_F(22);
     BZ_D(1) = 0x40a00000ull;
     BZ_F(13) = BZ_W(1);

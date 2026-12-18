@@ -1,6 +1,9 @@
 // TMB decompilation: uimemcard, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -172,7 +175,7 @@ TMB_ROUTINE(0x19e490, "loop__9UiMemCard", calls, none)
     st<uint8_t>(call, (BZ_W(16) + 0x18du), static_cast<uint8_t>(BZ_W(5)));
     st<uint32_t>(call, (BZ_W(16) + 0x1e8u), BZ_W(3));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xb0u)));
-    { const bool c = BZ_D(2) == BZ_D(4); BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_19e54c; } }
+    { const bool c = BZ_D(2) == BZ_D(4); BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_19e54c; } }
     BZ_D(2) = 0x10000ull;
     BZ_D(2) = BZ_D(2) | 0x9e48ull;
     BZ_D(2) = bozo::sx32(BZ_W(5) + BZ_W(2));
@@ -329,7 +332,7 @@ L_19e764:;
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x50u);
     BZ_D(5) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x19e2d8u, 0x19e778u)) return; // uiSetPov__Fib
 L_19e778:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x1e8u)));
@@ -346,7 +349,7 @@ L_19e794:;
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x50u);
     BZ_D(5) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x19e2d8u, 0x19e7c8u)) return; // uiSetPov__Fib
 L_19e7c8:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2u);
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x1e8u)));
@@ -355,7 +358,7 @@ L_19e7c8:;
 L_19e7e4:;
     BZ_D(5) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x19e2d8u, 0x19e7ecu)) return; // uiSetPov__Fib
 L_19e7ec:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x1e8u)));
@@ -569,7 +572,7 @@ TMB_ROUTINE(0x19ea48, "saveEndurance__9UiMemCardi", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x10cu)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_19eb60; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_19eb60; } }
     BZ_D(3) = 0x10000ull;
     BZ_D(3) = BZ_D(3) | 0x8000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -662,7 +665,7 @@ TMB_ROUTINE(0x19eb78, "saveGame__9UiMemCardi", calls, none)
     { const bool c = BZ_D(2) == BZ_D(0);  if (c) { goto L_19ecb4; } }
     st<uint32_t>(call, (BZ_W(16) + 0x10cu), BZ_W(0)); if (call.callGuest(8, 0x19edd0u, 0x19eb9cu)) return; // prep__9UiMemCard
 L_19eb9c:;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(3) = bozo::sx32(BZ_W(16) + 0x80u);
     BZ_D(2) = bozo::sx32(BZ_W(16) + 0x58u);
@@ -836,13 +839,13 @@ TMB_ROUTINE(0x19edd0, "prep__9UiMemCard", calls, none)
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
     BZ_D(16) = 0x10000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(16) = BZ_D(16) | 0x9e48ull;
     st<uint32_t>(call, (BZ_W(17) + 0x120u), BZ_W(0));
     st<uint32_t>(call, (BZ_W(17) + 0x140u), BZ_W(0));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(16)); if (call.callGuest(8, 0x18bd20u, 0x19ee00u)) return; // prep__17TwistedMemoryCard
 L_19ee00:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(16)); if (call.callGuest(8, 0x1dcfe0u, 0x19ee10u)) return; // getCardInfo__10MemoryCardPi
 L_19ee10:;
@@ -901,10 +904,10 @@ TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x130u)));
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x30u)); if (c) { goto L_19f100; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc4f8u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::up_btn)));
     { const bool c = BZ_D(2) != BZ_D(0); st<uint32_t>(call, (BZ_W(16) + 0x144u), BZ_W(0)); if (c) { goto L_19ee6c; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x138u)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc4fcu))); if (c) { goto L_19eee4; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::down_btn))); if (c) { goto L_19eee4; } }
 L_19ee6c:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffffffu);
@@ -915,7 +918,7 @@ L_19ee84:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xacu)));
     BZ_D(2) = BZ_D(2) ^ 0x1ull;
     BZ_D(2) = BZ_D(2) & 0x1ull;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_19eee0; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_19eee0; } }
     BZ_D(2) = 0x10000ull;
     BZ_D(2) = BZ_D(2) | 0x8000ull;
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1u);
@@ -927,16 +930,16 @@ L_19ee84:;
     BZ_D(4) = BZ_D(4) | 0xa144ull;
     BZ_D(4) = bozo::sx32(BZ_W(6) + BZ_W(4)); if (call.callGuest(8, 0x179720u, 0x19eec8u)) return; // playShellSFXSound__10ShellSoundi
 L_19eec8:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc4fcu))); goto L_19eee4;
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::down_btn))); goto L_19eee4;
 L_19eed0:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc4fcu))); if (c) { goto L_19eee4; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::down_btn))); if (c) { goto L_19eee4; } }
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x2bu); if (call.callGuest(8, 0x179768u, 0x19eee0u)) return; // playRTShellSound__Fi
 L_19eee0:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc4fcu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::down_btn)));
 L_19eee4:;
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu))); goto L_19eefc; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x13cu)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc504u))); if (c) { goto L_19ef74; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::triangle_btn))); if (c) { goto L_19ef74; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
 L_19eefc:;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xb8u)));
@@ -947,8 +950,8 @@ L_19eefc:;
 L_19ef14:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xacu)));
     BZ_D(2) = BZ_D(2) & 0x2ull;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc504u))); if (c) { goto L_19ef74; } }
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::triangle_btn))); if (c) { goto L_19ef74; } }
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(2) = 0x10000ull;
     BZ_D(2) = BZ_D(2) | 0x8000ull;
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1u);
@@ -960,16 +963,16 @@ L_19ef14:;
     BZ_D(4) = BZ_D(4) | 0xa144ull;
     BZ_D(4) = bozo::sx32(BZ_W(6) + BZ_W(4)); if (call.callGuest(8, 0x179720u, 0x19ef58u)) return; // playShellSFXSound__10ShellSoundi
 L_19ef58:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc504u))); goto L_19ef74;
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::triangle_btn))); goto L_19ef74;
 L_19ef60:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc504u))); if (c) { goto L_19ef74; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::triangle_btn))); if (c) { goto L_19ef74; } }
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x2cu); if (call.callGuest(8, 0x179768u, 0x19ef70u)) return; // playRTShellSound__Fi
 L_19ef70:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc504u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::triangle_btn)));
 L_19ef74:;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(17) = 0x10000ull; if (c) { goto L_19ef88; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x140u)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc50cu))); if (c) { goto L_19f080; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::x_btn))); if (c) { goto L_19f080; } }
 L_19ef88:;
     BZ_D(18) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(17) = BZ_D(17) | 0x8000ull;
@@ -985,7 +988,7 @@ L_19efa0:;
 L_19efb8:;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x19e388u, 0x19efc0u)) return; // reset__9UiMemCardb
 L_19efc0:;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     st<uint32_t>(call, (BZ_W(16) + 0xc8u), BZ_W(0));
     BZ_D(3) = bozo::sx32(BZ_W(6) + BZ_W(17));
     st<uint32_t>(call, (BZ_W(16) + 0x120u), BZ_W(18));
@@ -1008,8 +1011,8 @@ L_19eff8:;
     { const bool c = BZ_D(5) == BZ_D(0); st<uint32_t>(call, (BZ_W(16) + 0xc0u), BZ_W(8)); if (c) { if (call.checkpoint(32, 0x19efa0u)) return; goto L_19efa0; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xacu)));
     BZ_D(2) = BZ_D(2) & 0x8ull;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc50cu))); if (c) { goto L_19f080; } }
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::x_btn))); if (c) { goto L_19f080; } }
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(2) = 0x10000ull;
     BZ_D(2) = BZ_D(2) | 0x8000ull;
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1u);
@@ -1021,19 +1024,19 @@ L_19eff8:;
     BZ_D(4) = BZ_D(4) | 0xa144ull;
     BZ_D(4) = bozo::sx32(BZ_W(6) + BZ_W(4)); if (call.callGuest(8, 0x179720u, 0x19f064u)) return; // playShellSFXSound__10ShellSoundi
 L_19f064:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc50cu))); goto L_19f080;
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::x_btn))); goto L_19f080;
 L_19f06c:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc50cu))); if (c) { goto L_19f080; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::x_btn))); if (c) { goto L_19f080; } }
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x2du); if (call.callGuest(8, 0x179768u, 0x19f07cu)) return; // playRTShellSound__Fi
 L_19f07c:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc50cu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::x_btn)));
 L_19f080:;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x30u)); if (c) { goto L_19f100; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xacu)));
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(2) = BZ_D(2) & 0x4ull;
     { const bool c = BZ_D(2) != BZ_D(0); st<uint32_t>(call, (BZ_W(16) + 0x144u), BZ_W(4)); if (c) { goto L_19f100; } }
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(2) = 0x10000ull;
     BZ_D(2) = BZ_D(2) | 0x8000ull;
     BZ_D(2) = bozo::sx32(BZ_W(6) + BZ_W(2));
@@ -1303,7 +1306,7 @@ TMB_ROUTINE(0x19f408, "calcCurSaveSize__9UiMemCard", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(17));
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
     BZ_D(17) = 0x10000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(17) = BZ_D(17) | 0x9e48ull;
     st<uint32_t>(call, (BZ_W(16) + 0xb0u), BZ_W(0));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(17)); if (call.callGuest(8, 0x18bd68u, 0x19f438u)) return; // doesTwistedDirectoryExist__17TwistedMemoryCardR9_MCStatus
@@ -1314,10 +1317,10 @@ L_19f438:;
     { const bool c = BZ_D(4) != BZ_D(3); st<uint32_t>(call, (BZ_W(16) + 0xb0u), BZ_W(2)); if (c) { goto L_19f458; } }
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x54u); goto L_19f4d4;
 L_19f458:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(17)); if (call.callGuest(8, 0x18bef8u, 0x19f464u)) return; // doesGlobalDataExist__17TwistedMemoryCard
 L_19f464:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_19f490; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_19f490; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xb0u)));
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x4u)));
@@ -1325,7 +1328,7 @@ L_19f464:;
     { const bool c = BZ_D(3) != BZ_D(4); st<uint32_t>(call, (BZ_W(16) + 0xb0u), BZ_W(2)); if (c) { goto L_19f48c; } }
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x54u); goto L_19f4d4;
 L_19f48c:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
 L_19f490:;
     BZ_D(4) = 0x10000ull;
     BZ_D(4) = BZ_D(4) | 0x9e48ull;
@@ -1430,7 +1433,7 @@ L_19f5bc:;
 L_19f5c8:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xacu)));
     BZ_D(16) = BZ_D(0) + BZ_D(0);
-    BZ_D(18) = bozo::sx32(BZ_W(28) + 0xffffc5e8u);
+    BZ_D(18) = bozo::sx32(BZ_GP(sym::ERROR_PROMPT_954));
     BZ_D(2) = BZ_D(2) | 0x3ull;
     st<uint32_t>(call, (BZ_W(17) + 0xacu), BZ_W(2));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x11cu)));
@@ -1501,7 +1504,7 @@ TMB_ROUTINE(0x19f658, "cardPulledOutScreen__9UiMemCard", calls, none)
 L_19f680:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xacu)));
     BZ_D(3) = 0x480000ull;
-    BZ_D(18) = bozo::sx32(BZ_W(3) + 0x6ba0u);
+    BZ_D(18) = bozo::sx32(BZ_W(3) + 0x6ba0u); // ERROR_PROMPT_958
     BZ_D(2) = BZ_D(2) | 0x3ull;
     st<uint32_t>(call, (BZ_W(16) + 0xacu), BZ_W(2));
     BZ_D(2) = BZ_SD(17) < 2ll ? 1u : 0u;
@@ -1846,7 +1849,7 @@ L_19fa78:;
     BZ_D(2) = BZ_SD(2) < 5ll ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a04b0; } }
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0xffffffffu);
-    BZ_D(14) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(14) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     st<uint32_t>(call, (BZ_W(18) + 0xc0u), BZ_W(3));
     BZ_D(2) = 0x10000ull;
     BZ_D(2) = BZ_D(2) | 0xa2c8ull;
@@ -2084,7 +2087,7 @@ L_19fde8:;
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x18c038u, 0x19fe48u)) return; // saveGlobalData__17TwistedMemoryCardP19TmGlobalMemCardDatabb
 L_19fe48:;
     BZ_D(16) = 0x10000ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(16) = BZ_D(16) | 0x8000ull;
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(16));
     st<uint32_t>(call, (BZ_W(3) + 0x2188u), BZ_W(0));
@@ -2098,7 +2101,7 @@ L_19fe48:;
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x14u); if (call.callGuest(8, 0x21d0b8u, 0x19fe88u)) return;
 L_19fe88:;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x114u)));
-    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(14) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_19feb4; } }
+    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(14) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_19feb4; } }
     BZ_D(2) = ld<uint64_t>(call, (BZ_W(29) + 0x70u));
     BZ_D(3) = 0xffffffffffff0000ull;
     BZ_D(3) = BZ_D(3) | 0x7ffull;
@@ -2126,7 +2129,7 @@ L_19fedc:;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0xfffff800u);
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x1da4u)));
     BZ_D(3) = BZ_D(3) & BZ_D(5);
-    BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(8) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(7) = 0x1a0000ull;
     BZ_D(6) = BZ_SD(6) < BZ_SD(4) ? 1u : 0u;
     BZ_D(2) = bozo::sx32(BZ_W(4) + 0x1fu);
@@ -2256,7 +2259,7 @@ L_1a00ec:;
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x24u); if (call.callGuest(8, 0x21d0b8u, 0x1a0104u)) return;
 L_1a0104:;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x114u)));
-    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(14) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a012c; } }
+    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(14) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a012c; } }
     BZ_D(2) = ld<uint64_t>(call, (BZ_W(29) + 0x90u));
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0xffffffe0u);
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0xeu);
@@ -2273,7 +2276,7 @@ L_1a012c:;
     BZ_D(3) = BZ_D(3) | BZ_D(2);
     st<uint64_t>(call, (BZ_W(29) + 0x90u), BZ_D(3));
 L_1a014c:;
-    BZ_D(15) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(15) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(9) = 0x1a0000ull;
     BZ_D(9) = BZ_D(9) | 0x8000ull;
     BZ_D(5) = ld<uint64_t>(call, (BZ_W(29) + 0x90u));
@@ -2596,7 +2599,7 @@ L_1a05d0:;
     BZ_D(4) = BZ_D(18) + BZ_D(0);
     BZ_D(5) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x1a39e8u, 0x1a05dcu)) return; // doStandardAccessChecks__9UiMemCardP9_MCStatus
 L_1a05dc:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(14) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a0bbc; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(14) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a0bbc; } }
     BZ_D(8) = 0x10000ull;
     BZ_D(8) = BZ_D(8) | 0x8000ull;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu);
@@ -2604,7 +2607,7 @@ L_1a05dc:;
     st<uint32_t>(call, (BZ_W(18) + 0xc0u), BZ_W(2));
     st<uint32_t>(call, (BZ_W(8) + 0x2188u), BZ_W(0));
     BZ_D(3) = 0x480000ull;
-    BZ_D(6) = bozo::sx32(BZ_W(3) + 0x6b60u);
+    BZ_D(6) = bozo::sx32(BZ_W(3) + 0x6b60u); // uiControls
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0xfffffffcu);
     BZ_D(2) = ld<uint64_t>(call, (BZ_W(29) + 0x28u));
     BZ_D(9) = bozo::sx32(BZ_W(0) + 0xfffffe7fu);
@@ -2612,7 +2615,7 @@ L_1a05dc:;
     BZ_D(9) = BZ_D(9) | 0xffffull;
     BZ_D(9) = BZ_D(9) << 16;
     BZ_D(9) = BZ_D(9) | 0xffffull;
-    BZ_D(5) = ld<uint32_t>(call, (BZ_W(3) + 0x6b60u));
+    BZ_D(5) = ld<uint32_t>(call, (BZ_W(3) + 0x6b60u)); // uiControls
     BZ_D(10) = bozo::sx32(BZ_W(0) + 0xfffff9ffu);
     BZ_D(10) = BZ_D(10) << 16;
     BZ_D(10) = BZ_D(10) | 0xffffull;
@@ -2637,14 +2640,14 @@ L_1a05dc:;
     BZ_D(11) = BZ_D(11) << 16;
     BZ_D(11) = BZ_D(11) | 0xffffull;
     BZ_D(2) = BZ_D(2) | BZ_D(4);
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc4b8u)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::uiMusicVolume)));
     BZ_D(3) = BZ_D(3) & 0x3ull;
     BZ_D(2) = BZ_D(2) & BZ_D(11);
     BZ_D(3) = BZ_D(3) << 43;
     BZ_D(9) = bozo::sx32(BZ_W(0) + 0xffffc003u);
     BZ_D(2) = BZ_D(2) | BZ_D(3);
     BZ_D(5) = BZ_D(5) & 0xfffull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc4b0u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::uiSFXVolume)));
     BZ_D(5) = BZ_D(5) << 2;
     BZ_D(2) = BZ_D(2) & BZ_D(9);
     BZ_D(10) = 0xfffffffffc000000ull;
@@ -2654,14 +2657,14 @@ L_1a05dc:;
     BZ_D(4) = BZ_D(4) << 14;
     BZ_D(2) = BZ_D(2) & BZ_D(10);
     BZ_D(2) = BZ_D(2) | BZ_D(4);
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1a0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x28u), BZ_D(2));
     BZ_D(3) = BZ_D(3) | 0x8000ull;
     BZ_D(6) = 0xfffffffffbff0000ull;
     BZ_D(6) = BZ_D(6) | 0xffffull;
     BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(3));
-    BZ_D(4) = ld<uint32_t>(call, (BZ_W(28) + 0xffffc4a8u));
+    BZ_D(4) = ld<uint32_t>(call, BZ_GP(sym::uiDifficulty));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x6668u)));
     BZ_D(2) = BZ_D(2) & BZ_D(6);
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0xfffffffcu);
@@ -3126,7 +3129,7 @@ L_1a0cf0:;
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     st<uint32_t>(call, BZ_W(29), BZ_W(2)); if (call.callGuest(8, 0x1a39e8u, 0x1a0d10u)) return; // doStandardAccessChecks__9UiMemCardP9_MCStatus
 L_1a0d10:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a0d30; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a0d30; } }
     BZ_D(3) = 0x10000ull;
     BZ_D(3) = BZ_D(3) | 0x9e48ull;
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -3135,17 +3138,17 @@ L_1a0d10:;
 L_1a0d30:;
     st<uint32_t>(call, (BZ_W(18) + 0xf4u), BZ_W(0)); goto L_1a12f8;
 L_1a0d38:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc608u))); if (c) { goto L_1a0d70; } }
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc608u), BZ_W(0));
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::noSettingsFound_978))); if (c) { goto L_1a0d70; } }
+    st<uint32_t>(call, BZ_GP(sym::noSettingsFound_978), BZ_W(0));
     BZ_D(16) = bozo::sx32(BZ_W(0) + 0x1u);
     st<uint32_t>(call, (BZ_W(18) + 0xf4u), BZ_W(16));
     BZ_D(4) = BZ_D(3) + BZ_D(0); if (call.callGuest(8, 0x18bef8u, 0x1a0d54u)) return; // doesGlobalDataExist__17TwistedMemoryCard
 L_1a0d54:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc608u))); if (c) { goto L_1a0d70; } }
-    { const bool c = BZ_D(19) != BZ_D(0); if (c) { st<uint32_t>(call, (BZ_W(28) + 0xffffc608u), BZ_W(16)); goto L_1a0d6c; } }
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::noSettingsFound_978))); if (c) { goto L_1a0d70; } }
+    { const bool c = BZ_D(19) != BZ_D(0); if (c) { st<uint32_t>(call, BZ_GP(sym::noSettingsFound_978), BZ_W(16)); goto L_1a0d6c; } }
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); goto L_1a12fc;
 L_1a0d6c:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc608u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::noSettingsFound_978)));
 L_1a0d70:;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(16) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a0e20; } }
     BZ_D(17) = bozo::sx32(BZ_W(29) + 0x20u);
@@ -3186,7 +3189,7 @@ L_1a0de8:;
     st<uint32_t>(call, (BZ_W(18) + 0xd0u), BZ_W(0));
     st<uint32_t>(call, (BZ_W(18) + 0xf0u), BZ_W(0));
 L_1a0e18:;
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc608u), BZ_W(0)); goto L_1a12f8;
+    st<uint32_t>(call, BZ_GP(sym::noSettingsFound_978), BZ_W(0)); goto L_1a12f8;
 L_1a0e20:;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
     st<uint32_t>(call, (BZ_W(18) + 0x130u), BZ_W(2));
@@ -3234,7 +3237,7 @@ L_1a0e98:;
     BZ_D(2) = BZ_SD(4) < 15ll ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a12fc; } }
 L_1a0ee8:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(4) = 0x10000ull;
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0xffffffffu);
     BZ_D(4) = BZ_D(4) | 0x9e48ull;
@@ -3250,7 +3253,7 @@ L_1a0f20:;
     BZ_D(2) = BZ_D(3) & 0x1ull;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = BZ_D(3) & 0x2ull; if (c) { goto L_1a1068; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x100u)));
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (c) { goto L_1a0fb4; } }
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (c) { goto L_1a0fb4; } }
     BZ_D(2) = ld<uint32_t>(call, (BZ_W(29) + 0x5cu));
     BZ_D(4) = 0x1a0000ull;
     BZ_D(4) = BZ_D(4) | 0x8000ull;
@@ -3286,7 +3289,7 @@ L_1a0fb4:;
     BZ_D(2) = ld<uint64_t>(call, (BZ_W(29) + 0x58u));
     BZ_D(3) = 0x1a0000ull;
     BZ_D(3) = BZ_D(3) | 0x8000ull;
-    BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(8) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(2) = BZ_D(2) >> 26;
     BZ_D(3) = bozo::sx32(BZ_W(5) + BZ_W(3));
     BZ_D(2) = BZ_D(2) & 0x1ull;
@@ -3329,7 +3332,7 @@ L_1a1030:;
     BZ_D(3) = ld<uint64_t>(call, (BZ_W(29) + 0x50u));
     BZ_D(2) = BZ_D(3) & 0x2ull;
 L_1a1068:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a12dc; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(8) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a12dc; } }
     BZ_D(2) = 0x10000ull;
     BZ_D(2) = BZ_D(2) | 0xa290ull;
     BZ_D(16) = BZ_D(0) + BZ_D(0);
@@ -3596,7 +3599,7 @@ L_1a1384:;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x4u);
 L_1a13a0:;
     { const bool c = BZ_D(19) != BZ_D(2); BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_1a13c0; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(20)); if (call.callGuest(8, 0x1de350u, 0x1a13b8u)) return; // setSlot__10MemoryCardii
 L_1a13b8:;
@@ -3604,7 +3607,7 @@ L_1a13b8:;
 L_1a13c0:;
     BZ_D(4) = BZ_D(19) + BZ_D(0); if (call.callGuest(8, 0x1d8658u, 0x1a13c8u)) return; // inputGetPlayerPad__Fi
 L_1a13c8:;
-    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(21) = BZ_D(2) + BZ_D(0);
     BZ_D(4) = BZ_D(21) + BZ_D(0);
     BZ_D(16) = bozo::sx32(BZ_W(16) + BZ_W(20)); if (call.callGuest(8, 0x1d91c0u, 0x1a13dcu)) return; // inputGetPadPort__Fi
@@ -3619,17 +3622,17 @@ L_1a13f8:;
     BZ_D(17) = 0x10000ull;
 L_1a13fc:;
     BZ_D(17) = BZ_D(17) | 0x9e48ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
 L_1a1408:;
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(17)); if (call.callGuest(8, 0x1dcfe0u, 0x1a1414u)) return; // getCardInfo__10MemoryCardPi
 L_1a1414:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(16) = BZ_D(2) + BZ_D(0);
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(17)); if (call.callGuest(8, 0x1dcfe0u, 0x1a1428u)) return; // getCardInfo__10MemoryCardPi
 L_1a1428:;
-    { const bool c = BZ_D(16) != BZ_D(2); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { if (call.checkpoint(32, 0x1a1408u)) return; goto L_1a1408; } }
+    { const bool c = BZ_D(16) != BZ_D(2); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { if (call.checkpoint(32, 0x1a1408u)) return; goto L_1a1408; } }
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x8u)));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(3) = BZ_D(16) ^ 0x2ull;
@@ -3637,8 +3640,8 @@ L_1a1428:;
     if (BZ_D(3) == 0) BZ_D(4) = BZ_D(5);
     BZ_D(2) = BZ_D(2) < 0x3ull ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); st<uint32_t>(call, (BZ_W(29) + 0x8u), BZ_W(4)); if (c) { goto L_1a1500; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc60cu), BZ_W(5));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
+    st<uint32_t>(call, BZ_GP(sym::cardExists_985), BZ_W(5));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(20)); if (call.callGuest(8, 0x18bef8u, 0x1a1460u)) return; // doesGlobalDataExist__17TwistedMemoryCard
 L_1a1460:;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x4u); if (c) { goto L_1a14c4; } }
@@ -3668,22 +3671,22 @@ L_1a14c4:;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(29)));
     BZ_D(2) = bozo::sx32(BZ_W(2) - BZ_W(4));
     BZ_D(3) = BZ_SD(3) < BZ_SD(2) ? 1u : 0u;
-    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc614u))); if (c) { goto L_1a14f8; } }
+    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::firstFullCard_987))); if (c) { goto L_1a14f8; } }
     { const bool c = BZ_D(22) != BZ_D(30); if (c) { BZ_D(19) = bozo::sx32(BZ_W(19) + 0x1u); goto L_1a1504; } }
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(22) = BZ_D(21) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(29) + 0x4u), BZ_W(4)); goto L_1a1500;
 L_1a14f8:;
-    { const bool c = BZ_D(2) == BZ_D(30); if (c) { st<uint32_t>(call, (BZ_W(28) + 0xffffc614u), BZ_W(19)); goto L_1a1500; } }
+    { const bool c = BZ_D(2) == BZ_D(30); if (c) { st<uint32_t>(call, BZ_GP(sym::firstFullCard_987), BZ_W(19)); goto L_1a1500; } }
 L_1a1500:;
     BZ_D(19) = bozo::sx32(BZ_W(19) + 0x1u);
 L_1a1504:;
     BZ_D(2) = BZ_SD(19) < BZ_SD(23) ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x4u); if (c) { if (call.checkpoint(32, 0x1a13a0u)) return; goto L_1a13a0; } }
 L_1a1510:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc60cu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::cardExists_985)));
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x8u))); if (c) { goto L_1a152c; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc610u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::exitOnNoCard_986)));
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_1a1534; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x8u)));
 L_1a152c:;
@@ -3693,7 +3696,7 @@ L_1a1534:;
     st<uint32_t>(call, (BZ_W(18) + 0x120u), BZ_W(3)); goto L_1a1764;
 L_1a1540:;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x4u)));
-    { const bool c = BZ_D(4) == BZ_D(0); BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a15d4; } }
+    { const bool c = BZ_D(4) == BZ_D(0); BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a15d4; } }
     BZ_D(2) = 0x10000ull;
     BZ_D(2) = BZ_D(2) | 0x9e48ull;
     BZ_D(4) = BZ_D(22) + BZ_D(0);
@@ -3731,15 +3734,15 @@ L_1a15d4:;
     st<uint32_t>(call, (BZ_W(18) + 0xacu), BZ_W(2)); if (call.callGuest(8, 0x1d86b8u, 0x1a15e4u)) return; // inputIsMtapConnected__Fv
 L_1a15e4:;
     BZ_D(5) = BZ_D(2) + BZ_D(0);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc60cu)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc614u))); if (c) { goto L_1a16a4; } }
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::cardExists_985)));
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::firstFullCard_987))); if (c) { goto L_1a16a4; } }
     BZ_D(5) = bozo::sx32(BZ_W(5) << 1);
     BZ_D(3) = 0x480000ull;
     BZ_D(4) = 0x480000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(5));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x6bf0u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x6bf0u); // SLOTS_984
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x6bb8u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x6bb8u); // PROMPT_982
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
     BZ_D(17) = BZ_D(4) + BZ_D(0);
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
@@ -3779,7 +3782,7 @@ L_1a1690:;
 L_1a16a4:;
     BZ_D(2) = 0x480000ull;
     BZ_D(16) = BZ_D(0) + BZ_D(0);
-    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x6bd0u);
+    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x6bd0u); // NOCARD_PROMPT_983
     BZ_D(2) = BZ_SD(16) < 2ll ? 1u : 0u;
 L_1a16b8:;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = BZ_D(18) + BZ_D(0); if (c) { goto L_1a16d8; } }
@@ -3813,16 +3816,16 @@ L_1a1720:;
     st<uint32_t>(call, (BZ_W(18) + 0x1e8u), BZ_W(0));
 L_1a1730:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x144u)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc60cu))); if (c) { goto L_1a1760; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::cardExists_985))); if (c) { goto L_1a1760; } }
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { st<uint32_t>(call, (BZ_W(18) + 0x118u), BZ_W(0)); goto L_1a1750; } }
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc610u), BZ_W(2));
+    st<uint32_t>(call, BZ_GP(sym::exitOnNoCard_986), BZ_W(2));
     st<uint32_t>(call, (BZ_W(18) + 0x118u), BZ_W(0));
 L_1a1750:;
     BZ_D(22) = bozo::sx32(BZ_W(0) + 0xffffffffu);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc60cu), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::cardExists_985), BZ_W(0));
     st<uint32_t>(call, (BZ_W(18) + 0xf0u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc614u), BZ_W(22));
+    st<uint32_t>(call, BZ_GP(sym::firstFullCard_987), BZ_W(22));
 L_1a1760:;
     BZ_D(2) = BZ_D(0) + BZ_D(0);
 L_1a1764:;
@@ -3922,13 +3925,13 @@ L_1a184c:;
 L_1a185c:;
     BZ_D(2) = BZ_SD(16) < 4ll ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x11cu))); if (call.checkpoint(32, 0x1a1828u)) return; goto L_1a1828; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(16) = 0x10000ull;
     BZ_D(16) = BZ_D(16) | 0x9e48ull;
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(16)); if (call.callGuest(8, 0x1dcfe0u, 0x1a1880u)) return; // getCardInfo__10MemoryCardPi
 L_1a1880:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(16)); if (call.callGuest(8, 0x1dde20u, 0x1a188cu)) return; // unformatMemoryCard__10MemoryCard
 L_1a188c:;
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0xffffffffu);
@@ -3958,7 +3961,7 @@ L_1a18dc:;
 L_1a18f4:;
     BZ_D(2) = 0x480000ull;
     BZ_D(16) = BZ_D(0) + BZ_D(0);
-    BZ_D(18) = bozo::sx32(BZ_W(2) + 0x6c10u);
+    BZ_D(18) = bozo::sx32(BZ_W(2) + 0x6c10u); // UNFORMATTED_PROMPT_991
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xbcu)));
 L_1a1908:;
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0x2u);
@@ -4122,27 +4125,27 @@ TMB_ROUTINE(0x1a19f0, "selectPort__9UiMemCard", calls, none)
     BZ_D(22) = bozo::sx32(BZ_W(0) + 0x2u); if (call.callGuest(8, 0x1d86b8u, 0x1a1a6cu)) return; // inputIsMtapConnected__Fv
 L_1a1a6c:;
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x5u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc630u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::numCheckedPlayers_1000)));
     if (BZ_D(2) != 0) BZ_D(22) = BZ_D(3);
     st<uint32_t>(call, (BZ_W(19) + 0xf0u), BZ_W(0));
     { const bool c = BZ_D(4) == BZ_D(22); st<uint32_t>(call, (BZ_W(19) + 0xf4u), BZ_W(0)); if (c) { goto L_1a1a88; } }
     st<uint32_t>(call, (BZ_W(19) + 0xd0u), BZ_W(0));
 L_1a1a88:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(19) + 0xd0u)));
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc62cu))); if (c) { goto L_1a1b98; } }
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc630u), BZ_W(22));
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(8) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::numCardsInserted_998))); if (c) { goto L_1a1b98; } }
+    st<uint32_t>(call, BZ_GP(sym::numCheckedPlayers_1000), BZ_W(22));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
     st<uint32_t>(call, (BZ_W(19) + 0xd0u), BZ_W(2));
     BZ_D(20) = BZ_D(0) + BZ_D(0);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc62cu), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::numCardsInserted_998), BZ_W(0));
     { const bool c = BZ_D(22) == BZ_D(0); BZ_D(8) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a1b98; } }
     BZ_D(23) = 0x500000ull;
 L_1a1ab8:;
     BZ_D(2) = BZ_SD(20) < 4ll ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a1b0c; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a1b0c; } }
     BZ_D(4) = BZ_D(20) + BZ_D(0); if (call.callGuest(8, 0x1d8658u, 0x1a1accu)) return; // inputGetPlayerPad__Fi
 L_1a1acc:;
-    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(3) = 0x10000ull;
     BZ_D(18) = BZ_D(2) + BZ_D(0);
     BZ_D(3) = BZ_D(3) | 0x9e48ull;
@@ -4169,19 +4172,19 @@ L_1a1b28:;
     BZ_D(21) = bozo::sx32(BZ_W(20) + 0x1u);
     BZ_D(18) = bozo::sx32(BZ_W(20) << 2);
     BZ_D(16) = BZ_D(16) | 0x9e48ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
 L_1a1b38:;
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(16)); if (call.callGuest(8, 0x1dcfe0u, 0x1a1b44u)) return; // getCardInfo__10MemoryCardPi
 L_1a1b44:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(17) = BZ_D(2) + BZ_D(0);
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(16)); if (call.callGuest(8, 0x1dcfe0u, 0x1a1b58u)) return; // getCardInfo__10MemoryCardPi
 L_1a1b58:;
-    { const bool c = BZ_D(17) != BZ_D(2); if (c) { BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (call.checkpoint(32, 0x1a1b38u)) return; goto L_1a1b38; } }
+    { const bool c = BZ_D(17) != BZ_D(2); if (c) { BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (call.checkpoint(32, 0x1a1b38u)) return; goto L_1a1b38; } }
     BZ_D(2) = bozo::sx32(BZ_W(17) + 0xfffffffdu);
-    BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc62cu)));
+    BZ_D(8) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::numCardsInserted_998)));
     BZ_D(2) = BZ_D(2) < 0x2ull ? 1u : 0u;
     BZ_D(3) = bozo::sx32(BZ_W(23) + 0xffffe4e0u);
     BZ_D(2) = BZ_D(2) ^ 0x1ull;
@@ -4190,7 +4193,7 @@ L_1a1b58:;
     BZ_D(20) = BZ_D(21) + BZ_D(0);
     st<uint32_t>(call, BZ_W(3), BZ_W(17));
     BZ_D(2) = BZ_SD(20) < BZ_SD(22) ? 1u : 0u;
-    { const bool c = BZ_D(2) != BZ_D(0); st<uint32_t>(call, (BZ_W(28) + 0xffffc62cu), BZ_W(8)); if (c) { if (call.checkpoint(32, 0x1a1ab8u)) return; goto L_1a1ab8; } }
+    { const bool c = BZ_D(2) != BZ_D(0); st<uint32_t>(call, BZ_GP(sym::numCardsInserted_998), BZ_W(8)); if (c) { if (call.checkpoint(32, 0x1a1ab8u)) return; goto L_1a1ab8; } }
     BZ_D(7) = BZ_D(0) + BZ_D(0); goto L_1a1b9c;
 L_1a1b98:;
     BZ_D(7) = BZ_D(0) + BZ_D(0);
@@ -4209,13 +4212,13 @@ L_1a1bb0:;
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_D(5) = BZ_D(22) ^ 0x2ull;
     BZ_D(3) = BZ_D(2) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x6c40u); goto L_1a1bf8;
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x6c40u); goto L_1a1bf8; // EMPTY_STRINGS_996
 L_1a1be4:;
     BZ_D(4) = 0x480000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_D(5) = BZ_D(22) ^ 0x2ull;
     BZ_D(3) = BZ_D(2) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x6c20u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x6c20u); // SLOT_STRINGS_995
 L_1a1bf8:;
     if (BZ_D(5) == 0) BZ_D(3) = BZ_D(6);
     BZ_D(6) = bozo::sx32(BZ_W(29) + BZ_W(2));
@@ -4232,7 +4235,7 @@ L_1a1c20:;
     BZ_D(4) = BZ_D(19) + BZ_D(0);
     if (BZ_D(2) == 0) BZ_D(5) = BZ_D(0); if (call.callGuest(8, 0x1a3b50u, 0x1a1c34u)) return; // setMaxSelect__9UiMemCardi
 L_1a1c34:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc62cu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::numCardsInserted_998)));
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(18) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a1d50; } }
     BZ_D(20) = bozo::sx32(BZ_W(22) + 0x2u);
     { const bool c = BZ_SD(20) <= 0; BZ_D(17) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a1d1c; } }
@@ -4294,7 +4297,7 @@ L_1a1d1c:;
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x19f118u, 0x1a1d30u)) return; // textSize__9UiMemCardbbb
 L_1a1d30:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc62cu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::numCardsInserted_998)));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
     { const bool c = BZ_D(3) != BZ_D(2); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(19) + 0x144u))); goto L_1a1e08; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(19) + 0xacu)));
@@ -4315,7 +4318,7 @@ L_1a1d64:;
     st<uint32_t>(call, (BZ_W(19) + 0xacu), BZ_W(2)); if (call.callGuest(8, 0x19f118u, 0x1a1d84u)) return; // textSize__9UiMemCardbbb
 L_1a1d84:;
     BZ_D(2) = 0x480000ull;
-    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x6c60u);
+    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x6c60u); // NO_MEMORY_CARD_997
     BZ_D(2) = BZ_SD(16) < 2ll ? 1u : 0u;
 L_1a1d90:;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = BZ_D(19) + BZ_D(0); if (c) { goto L_1a1db0; } }
@@ -4349,7 +4352,7 @@ L_1a1df8:;
 L_1a1e04:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(19) + 0x144u)));
 L_1a1e08:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc62cu))); if (c) { goto L_1a1f30; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::numCardsInserted_998))); if (c) { goto L_1a1f30; } }
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(17) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a1f2c; } }
     BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(19) + 0xbcu)));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(19) + 0xa8u)));
@@ -4380,7 +4383,7 @@ L_1a1e78:;
     BZ_D(4) = BZ_D(6) + BZ_D(0);
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0x12b0u); if (call.callGuest(8, 0x21d6f0u, 0x1a1e90u)) return;
 L_1a1e90:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(4) = 0x10000ull;
     BZ_D(4) = BZ_D(4) | 0x9e48ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u);
@@ -4401,7 +4404,7 @@ L_1a1ed0:;
 L_1a1ee0:;
     BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x1d8658u, 0x1a1ee8u)) return; // inputGetPlayerPad__Fi
 L_1a1ee8:;
-    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(3) = 0x10000ull;
     BZ_D(18) = BZ_D(2) + BZ_D(0);
     BZ_D(3) = BZ_D(3) | 0x9e48ull;
@@ -4562,7 +4565,7 @@ L_1a2088:;
 L_1a2094:;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x30u))); if (c) { goto L_1a2318; } }
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2u);
-    { const bool c = BZ_D(3) == BZ_D(2); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a20c0; } }
+    { const bool c = BZ_D(3) == BZ_D(2); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a20c0; } }
     BZ_D(4) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x19f960u, 0x1a20b0u)) return; // disableInterupt__9UiMemCard
 L_1a20b0:;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu);
@@ -4619,17 +4622,17 @@ L_1a2184:;
     BZ_D(18) = 0x10000ull;
     st<uint32_t>(call, (BZ_W(17) + 0xd4u), BZ_W(2));
     BZ_D(18) = BZ_D(18) | 0x9e48ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
 L_1a21a0:;
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(18)); if (call.callGuest(8, 0x1dcfe0u, 0x1a21acu)) return; // getCardInfo__10MemoryCardPi
 L_1a21ac:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(16) = BZ_D(2) + BZ_D(0);
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(18)); if (call.callGuest(8, 0x1dcfe0u, 0x1a21c0u)) return; // getCardInfo__10MemoryCardPi
 L_1a21c0:;
-    { const bool c = BZ_D(16) != BZ_D(2); if (c) { BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (call.checkpoint(32, 0x1a21a0u)) return; goto L_1a21a0; } }
+    { const bool c = BZ_D(16) != BZ_D(2); if (c) { BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (call.checkpoint(32, 0x1a21a0u)) return; goto L_1a21a0; } }
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2u);
     { const bool c = BZ_D(16) == BZ_D(2); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_1a22a8; } }
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xa8u)));
@@ -4777,17 +4780,17 @@ L_1a239c:;
 L_1a23b4:;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(18) = 0x10000ull; if (c) { goto L_1a24d0; } }
     BZ_D(18) = BZ_D(18) | 0x9e48ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
 L_1a23c8:;
     BZ_D(5) = bozo::sx32(BZ_W(28) + 0xffffcfb4u);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(18)); if (call.callGuest(8, 0x1dcfe0u, 0x1a23d4u)) return; // getCardInfo__10MemoryCardPi
 L_1a23d4:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(16) = BZ_D(2) + BZ_D(0);
     BZ_D(5) = bozo::sx32(BZ_W(28) + 0xffffcfb4u);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(18)); if (call.callGuest(8, 0x1dcfe0u, 0x1a23e8u)) return; // getCardInfo__10MemoryCardPi
 L_1a23e8:;
-    { const bool c = BZ_D(16) != BZ_D(2); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { if (call.checkpoint(32, 0x1a23c8u)) return; goto L_1a23c8; } }
+    { const bool c = BZ_D(16) != BZ_D(2); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { if (call.checkpoint(32, 0x1a23c8u)) return; goto L_1a23c8; } }
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
     st<uint32_t>(call, (BZ_W(17) + 0x118u), BZ_W(2));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xb4u)));
@@ -4898,7 +4901,7 @@ TMB_ROUTINE(0x1a24f0, "chooseSpOrCoop__9UiMemCard", calls, none)
     BZ_D(5) = 0x500000ull;
     BZ_D(17) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x6c90u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x6c90u))); // NO_TM_SAVE_PROMPT_1012+0x8
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffb460u);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(18));
     BZ_D(6) = bozo::sx32(BZ_W(17) + 0x148u);
@@ -4911,23 +4914,23 @@ L_1a2520:;
 L_1a2534:;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a2790; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x108u)));
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc640u))); if (c) { goto L_1a2580; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::spExists_1013))); if (c) { goto L_1a2580; } }
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(16) = 0x10000ull;
     BZ_D(16) = BZ_D(16) | 0x9e48ull;
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(16)); if (call.callGuest(8, 0x18be18u, 0x1a2560u)) return; // doesTwistedSaveExist__17TwistedMemoryCardR9_MCStatus
 L_1a2560:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc640u), BZ_W(2));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
+    st<uint32_t>(call, BZ_GP(sym::spExists_1013), BZ_W(2));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(16)); if (call.callGuest(8, 0x18bf98u, 0x1a2570u)) return; // doesCoopSaveExist__17TwistedMemoryCard
 L_1a2570:;
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc644u), BZ_W(2));
+    st<uint32_t>(call, BZ_GP(sym::coopExists_1014), BZ_W(2));
     st<uint32_t>(call, (BZ_W(17) + 0x108u), BZ_W(3));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc640u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::spExists_1013)));
 L_1a2580:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc644u))); if (c) { goto L_1a25a0; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::coopExists_1014))); if (c) { goto L_1a25a0; } }
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(4) = BZ_D(17) + BZ_D(0); if (c) { goto L_1a25c4; } }
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xa8u)));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
@@ -4946,7 +4949,7 @@ L_1a25c4:;
 L_1a25cc:;
     BZ_D(16) = BZ_D(0) + BZ_D(0);
     BZ_D(2) = 0x480000ull;
-    BZ_D(18) = bozo::sx32(BZ_W(2) + 0x6c78u);
+    BZ_D(18) = bozo::sx32(BZ_W(2) + 0x6c78u); // SELECT_TYPE_PROMPT_1011
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xbcu)));
 L_1a25e0:;
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0x2u);
@@ -4998,7 +5001,7 @@ L_1a2680:;
     BZ_D(16) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x19f118u, 0x1a26a4u)) return; // textSize__9UiMemCardbbb
 L_1a26a4:;
     BZ_D(2) = 0x480000ull;
-    BZ_D(18) = bozo::sx32(BZ_W(2) + 0x6c88u);
+    BZ_D(18) = bozo::sx32(BZ_W(2) + 0x6c88u); // NO_TM_SAVE_PROMPT_1012
 L_1a26b0:;
     { const bool c = BZ_D(16) != BZ_D(0); BZ_D(4) = BZ_D(17) + BZ_D(0); if (c) { goto L_1a26d0; } }
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u);
@@ -5031,8 +5034,8 @@ L_1a2718:;
     st<uint32_t>(call, (BZ_W(17) + 0x1e8u), BZ_W(0));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x144u)));
 L_1a272c:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc640u))); if (c) { goto L_1a278c; } }
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc644u))); if (c) { goto L_1a2758; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::spExists_1013))); if (c) { goto L_1a278c; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::coopExists_1014))); if (c) { goto L_1a2758; } }
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_1a2758; } }
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xbcu)));
     st<uint32_t>(call, (BZ_W(17) + 0xbcu), BZ_W(0));
@@ -5041,7 +5044,7 @@ L_1a272c:;
 L_1a2758:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xccu)));
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a2790; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc644u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::coopExists_1014)));
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a2790; } }
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xd8u)));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu);
@@ -5106,13 +5109,13 @@ L_1a2814:;
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu))); goto L_1a29c0; } }
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x14u);
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(2) = 0x10000ull;
     BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(7));
     BZ_D(2) = BZ_D(2) | 0x8000ull;
     BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(2));
     BZ_D(11) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(8) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(6) = 0x1a0000ull;
     BZ_D(6) = BZ_D(6) | 0x8000ull;
     BZ_D(9) = 0x1b0000ull;
@@ -5147,7 +5150,7 @@ L_1a2814:;
     BZ_D(3) = BZ_D(3) & 0x1ull;
     st<uint8_t>(call, (BZ_W(8) + 0x28ecu), static_cast<uint8_t>(BZ_W(3)));
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(7));
     BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(9));
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(18));
@@ -5156,7 +5159,7 @@ L_1a2814:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(5) + 0x28eeu), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(7));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(9));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(18));
@@ -5165,7 +5168,7 @@ L_1a2814:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x28efu), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(7));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(9));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(18));
@@ -5174,7 +5177,7 @@ L_1a2814:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x28f0u), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(7));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(9));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(18));
@@ -5183,7 +5186,7 @@ L_1a2814:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x28f1u), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(7));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(9));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(18));
@@ -5191,7 +5194,7 @@ L_1a2814:;
     BZ_D(2) = bozo::sx32(BZ_W(2) >> 5);
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x28f2u), static_cast<uint8_t>(BZ_W(2)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     st<uint32_t>(call, (BZ_W(16) + 0xc4u), BZ_W(11));
     BZ_D(5) = bozo::sx32(BZ_W(3) + BZ_W(10));
 L_1a2990:;
@@ -5207,12 +5210,12 @@ L_1a2990:;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); goto L_1a2c7c;
 L_1a29c0:;
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x24u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(8) = 0x10000ull;
     BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(6));
     BZ_D(8) = BZ_D(8) | 0x8000ull;
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(8));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(7) = 0x1b0000ull;
     BZ_D(10) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(7));
@@ -5233,7 +5236,7 @@ L_1a29c0:;
     BZ_D(3) = BZ_D(3) & 0x1ull;
     st<uint8_t>(call, (BZ_W(5) + 0x28ecu), static_cast<uint8_t>(BZ_W(3)));
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(6));
     BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(7));
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(17));
@@ -5242,7 +5245,7 @@ L_1a29c0:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(5) + 0x28eeu), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(6));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(7));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(17));
@@ -5251,7 +5254,7 @@ L_1a29c0:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x28efu), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(6));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(7));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(17));
@@ -5260,7 +5263,7 @@ L_1a29c0:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x28f0u), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(6));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(7));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(17));
@@ -5269,7 +5272,7 @@ L_1a29c0:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x28f1u), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(6));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(7));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(17));
@@ -5278,9 +5281,9 @@ L_1a29c0:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x28f2u), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(6));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(8));
     BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(7));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(17));
@@ -5296,7 +5299,7 @@ L_1a29c0:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(5) + 0x2940u), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(6));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(7));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(17));
@@ -5304,7 +5307,7 @@ L_1a29c0:;
     BZ_D(2) = BZ_D(2) >> 7;
     st<uint8_t>(call, (BZ_W(4) + 0x2942u), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(6));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(7));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(17));
@@ -5313,7 +5316,7 @@ L_1a29c0:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x2943u), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(6));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(7));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(17));
@@ -5322,7 +5325,7 @@ L_1a29c0:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x2944u), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(6));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(7));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(17));
@@ -5331,7 +5334,7 @@ L_1a29c0:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x2945u), static_cast<uint8_t>(BZ_W(2)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(3), BZ_W(6));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(7));
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(17));
@@ -5340,8 +5343,8 @@ L_1a29c0:;
     BZ_D(2) = BZ_D(2) & 0x1ull;
     st<uint8_t>(call, (BZ_W(4) + 0x2946u), static_cast<uint8_t>(BZ_W(2)));
     st<uint32_t>(call, (BZ_W(16) + 0xc4u), BZ_W(10));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
-    BZ_D(10) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
+    BZ_D(10) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(8));
     st<uint32_t>(call, (BZ_W(4) + 0x2360u), BZ_W(12));
     BZ_D(9) = bozo::sx32(BZ_W(10) + BZ_W(9));
@@ -5418,7 +5421,7 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, none)
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffff90u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(17));
     BZ_D(5) = 0x420000ull;
     BZ_D(17) = 0x10000ull;
@@ -5428,7 +5431,7 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(20));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(17));
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(19));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x64f0u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x64f0u); // Shell_m_nextLevelMap
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(18));
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x15u);
@@ -5453,7 +5456,7 @@ L_1a2d20:;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(29)));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x4u)));
     { const bool c = BZ_D(4) != BZ_D(2); BZ_D(2) = 0x420000ull; if (c) { goto L_1a2d48; } }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
     st<uint32_t>(call, (BZ_W(16) + 0xc8u), BZ_W(2));
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(17));
@@ -5514,7 +5517,7 @@ L_1a2e18:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x144u)));
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(3) = 0x10000ull; if (c) { goto L_1a2e54; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(3) = BZ_D(3) | 0x8000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1u);
@@ -5605,7 +5608,7 @@ L_1a2f08:;
 L_1a2f1c:;
     BZ_D(2) = 0x480000ull;
     BZ_D(18) = BZ_D(29) + BZ_D(0);
-    BZ_D(19) = bozo::sx32(BZ_W(2) + 0x6ca0u);
+    BZ_D(19) = bozo::sx32(BZ_W(2) + 0x6ca0u); // UNLOCK_PROMPT_1026
 L_1a2f28:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0x2u);
@@ -5659,7 +5662,7 @@ L_1a2fe0:;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); goto L_1a3020;
 L_1a3000:;
     { const bool c = BZ_D(2) == BZ_D(0); st<uint32_t>(call, (BZ_W(16) + 0xc8u), BZ_W(0)); if (c) { goto L_1a301c; } }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(2) = 0x10000ull;
     BZ_D(2) = BZ_D(2) | 0x8000ull;
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
@@ -5706,7 +5709,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffb0u);
     BZ_D(10) = 0x480000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(19));
-    BZ_D(6) = bozo::sx32(BZ_W(10) + 0x6cb0u);
+    BZ_D(6) = bozo::sx32(BZ_W(10) + 0x6cb0u); // SELECT_TYPE_PROMPT_1030
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
     BZ_D(5) = 0x4f0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
@@ -5718,7 +5721,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, none)
     BZ_D(4) = 0x480000ull;
     BZ_D(17) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x134u)));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x6cc0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x6cc0u); // DUMBASS_PROMPT_1031
     BZ_D(2) = bozo::sx32(BZ_W(7) << 2);
     BZ_D(8) = bozo::sx32(BZ_W(2) + 0x3u);
     BZ_D(3) = bozo::sx32(BZ_W(2) + 0x1u);
@@ -5736,7 +5739,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, none)
     BZ_D(8) = bozo::sx32(BZ_W(8) + BZ_W(4));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(8)));
     BZ_D(4) = BZ_D(16) + BZ_D(0);
-    st<uint32_t>(call, (BZ_W(10) + 0x6cb0u), BZ_W(9));
+    st<uint32_t>(call, (BZ_W(10) + 0x6cb0u), BZ_W(9)); // SELECT_TYPE_PROMPT_1030
     st<uint32_t>(call, (BZ_W(6) + 0x4u), BZ_W(7));
     st<uint32_t>(call, (BZ_W(6) + 0x8u), BZ_W(3));
     st<uint32_t>(call, (BZ_W(6) + 0xcu), BZ_W(2)); if (call.callGuest(8, 0x1a3b68u, 0x1a30d8u)) return; // setButtonPrompt__9UiMemCardPCc
@@ -5745,10 +5748,10 @@ L_1a30d8:;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(16) + 0xd0u), BZ_W(0));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc504u), BZ_W(0)); if (call.callGuest(8, 0x1a3b50u, 0x1a30f0u)) return; // setMaxSelect__9UiMemCardi
+    st<uint32_t>(call, BZ_GP(sym::triangle_btn), BZ_W(0)); if (call.callGuest(8, 0x1a3b50u, 0x1a30f0u)) return; // setMaxSelect__9UiMemCardi
 L_1a30f0:;
     BZ_D(2) = 0x480000ull;
-    BZ_D(18) = bozo::sx32(BZ_W(2) + 0x6ce0u);
+    BZ_D(18) = bozo::sx32(BZ_W(2) + 0x6ce0u); // UNLOCK_PROMPT_1032
 L_1a30f8:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0x2u);
@@ -5804,7 +5807,7 @@ L_1a31b0:;
 L_1a31d8:;
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { st<uint32_t>(call, (BZ_W(16) + 0x134u), BZ_W(0)); goto L_1a3210; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x124u)));
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a31fc; } }
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a31fc; } }
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(2) = BZ_D(0) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(16) + 0x134u), BZ_W(3)); goto L_1a3214;
@@ -5879,7 +5882,7 @@ TMB_ROUTINE(0x1a3230, "printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15Tm
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffe40u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc650u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::numSavedGames_1036)));
     st<uint64_t>(call, (BZ_W(29) + 0x110u), BZ_D(16));
     BZ_D(16) = BZ_D(8) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x130u), BZ_D(18));
@@ -5913,22 +5916,22 @@ L_1a3290:;
 L_1a32b8:;
     { const bool c = BZ_D(2) == BZ_D(0); if (c) { st<uint32_t>(call, BZ_W(18), BZ_W(0)); goto L_1a3338; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x110u)));
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); goto L_1a331c; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); goto L_1a331c; } }
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(4) = 0x10000ull;
     BZ_D(4) = BZ_D(4) | 0x9e48ull;
     BZ_D(5) = bozo::sx32(BZ_W(29) + 0x100u);
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4)); if (call.callGuest(8, 0x18be18u, 0x1a32e4u)) return; // doesTwistedSaveExist__17TwistedMemoryCardR9_MCStatus
 L_1a32e4:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a32fc; } }
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a32fc; } }
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x100u)));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    { const bool c = BZ_D(3) == BZ_D(2); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a3334; } }
+    { const bool c = BZ_D(3) == BZ_D(2); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a3334; } }
 L_1a32fc:;
     BZ_D(4) = 0x10000ull;
     BZ_D(4) = BZ_D(4) | 0x9e48ull;
     BZ_D(5) = BZ_D(21) + BZ_D(0);
-    BZ_D(6) = bozo::sx32(BZ_W(28) + 0xffffc650u);
+    BZ_D(6) = bozo::sx32(BZ_GP(sym::numSavedGames_1036));
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4)); if (call.callGuest(8, 0x18c5a8u, 0x1a3314u)) return; // spGetGameListing__17TwistedMemoryCardP15TmSpMemCardDataRUi
 L_1a3314:;
     st<uint32_t>(call, (BZ_W(29) + 0x100u), BZ_W(2)); goto L_1a3354;
@@ -5937,14 +5940,14 @@ L_1a331c:;
     BZ_D(16) = BZ_D(16) | 0x9e48ull;
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(16)); if (call.callGuest(8, 0x18bf98u, 0x1a332cu)) return; // doesCoopSaveExist__17TwistedMemoryCard
 L_1a332c:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a3340; } }
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a3340; } }
 L_1a3334:;
     st<uint32_t>(call, BZ_W(18), BZ_W(0));
 L_1a3338:;
     BZ_D(2) = BZ_D(0) + BZ_D(0); goto L_1a361c;
 L_1a3340:;
     BZ_D(5) = BZ_D(20) + BZ_D(0);
-    BZ_D(6) = bozo::sx32(BZ_W(28) + 0xffffc650u);
+    BZ_D(6) = bozo::sx32(BZ_GP(sym::numSavedGames_1036));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(16)); if (call.callGuest(8, 0x18c958u, 0x1a3350u)) return; // coopGetGameListing__17TwistedMemoryCardP17TmCoopMemCardDataRUi
 L_1a3350:;
     st<uint32_t>(call, (BZ_W(29) + 0x100u), BZ_W(2));
@@ -6014,7 +6017,7 @@ L_1a343c:;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
     BZ_D(5) = BZ_D(5) & 0x1full; if (call.callGuest(8, 0x1a3650u, 0x1a345cu)) return; // getLevelNames__9UiMemCardiPc
 L_1a345c:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc650u))); if (c) { goto L_1a3494; } }
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::numSavedGames_1036))); if (c) { goto L_1a3494; } }
     BZ_D(2) = BZ_D(0) + BZ_D(0); goto L_1a361c;
 L_1a346c:;
     BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(16), BZ_W(22));
@@ -6025,7 +6028,7 @@ L_1a346c:;
     BZ_D(5) = bozo::sx32(BZ_W(5) >> 11);
     BZ_D(5) = BZ_D(5) & 0x1full; if (call.callGuest(8, 0x1a3650u, 0x1a348cu)) return; // getLevelNames__9UiMemCardiPc
 L_1a348c:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc650u))); if (c) { if (call.checkpoint(32, 0x1a3338u)) return; goto L_1a3338; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::numSavedGames_1036))); if (c) { if (call.checkpoint(32, 0x1a3338u)) return; goto L_1a3338; } }
 L_1a3494:;
     BZ_D(2) = BZ_D(16) < BZ_D(2) ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x110u))); goto L_1a34b8; } }
@@ -6118,7 +6121,7 @@ L_1a35f4:;
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x19f118u, 0x1a3618u)) return; // textSize__9UiMemCardbbb
 L_1a3618:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc650u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::numSavedGames_1036)));
 L_1a361c:;
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x1a0u));
     BZ_D(30) = ld<uint64_t>(call, (BZ_W(29) + 0x190u));
@@ -6156,7 +6159,7 @@ TMB_ROUTINE(0x1a3650, "getLevelNames__9UiMemCardiPc", calls, none)
     BZ_D(3) = bozo::sx32(BZ_W(5) << 3);
     BZ_D(2) = 0x420000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x64f0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x64f0u); // Shell_m_nextLevelMap
     BZ_D(3) = BZ_D(3) | 0x4ull;
     BZ_D(5) = bozo::sx32(BZ_W(5) << 3);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
@@ -6186,10 +6189,10 @@ L_1a36d0:;
 L_1a36d8:;
     { const bool c = BZ_D(5) != BZ_D(7); BZ_D(3) = bozo::sx32(BZ_W(5) << 2); if (c) { goto L_1a3718; } }
     BZ_D(2) = 0x420000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x6570u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x6570u); // Shell_m_levelStoryNumMap
     BZ_D(6) = 0x420000ull;
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    BZ_D(6) = bozo::sx32(BZ_W(6) + 0x6250u);
+    BZ_D(6) = bozo::sx32(BZ_W(6) + 0x6250u); // Shell_m_levelScreenName
     BZ_D(2) = bozo::sx32(BZ_W(5) << 5);
     BZ_D(7) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
     BZ_D(5) = 0x4f0000ull;
@@ -6203,7 +6206,7 @@ L_1a3718:;
     BZ_D(6) = bozo::sx32(BZ_W(5) << 5);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(9) = 0x420000ull;
-    BZ_D(9) = bozo::sx32(BZ_W(9) + 0x6250u);
+    BZ_D(9) = bozo::sx32(BZ_W(9) + 0x6250u); // Shell_m_levelScreenName
     BZ_D(7) = bozo::sx32(BZ_W(7) << 5);
     BZ_D(8) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
     BZ_D(5) = 0x4f0000ull;
@@ -6233,7 +6236,7 @@ TMB_ROUTINE(0x1a3760, "selectSaveSlot__9UiMemCard", calls, none)
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(2) = 0x10000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16));
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
@@ -6323,7 +6326,7 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xf0u)));
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xfcu))); goto L_1a3878; } }
     BZ_D(17) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(4) = 0x10000ull;
     st<uint32_t>(call, (BZ_W(16) + 0xf0u), BZ_W(17));
     BZ_D(4) = BZ_D(4) | 0x9e48ull;
@@ -6342,8 +6345,8 @@ L_1a3894:;
     BZ_D(17) = BZ_D(0) + BZ_D(0);
     BZ_D(3) = 0x480000ull;
     BZ_D(2) = 0x480000ull;
-    BZ_D(19) = bozo::sx32(BZ_W(2) + 0x6cf0u);
-    BZ_D(18) = bozo::sx32(BZ_W(3) + 0x6d00u);
+    BZ_D(19) = bozo::sx32(BZ_W(2) + 0x6cf0u); // OVERWRITE_PROMPT_1048
+    BZ_D(18) = bozo::sx32(BZ_W(3) + 0x6d00u); // OVERWRITE_OPT_PROMPT_1049
 L_1a38a8:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xbcu)));
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0x2u);
@@ -6397,7 +6400,7 @@ L_1a3960:;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
     BZ_D(5) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x1a39e8u, 0x1a3984u)) return; // doStandardAccessChecks__9UiMemCardP9_MCStatus
 L_1a3984:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { goto L_1a39c8; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { goto L_1a39c8; } }
     BZ_D(2) = 0x10000ull;
     BZ_D(2) = BZ_D(2) | 0x9e48ull;
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
@@ -6453,20 +6456,20 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, no
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(18));
     BZ_D(17) = BZ_D(17) | 0x9e48ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
 L_1a3a18:;
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(17)); if (call.callGuest(8, 0x1dcfe0u, 0x1a3a24u)) return; // getCardInfo__10MemoryCardPi
 L_1a3a24:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(18) = BZ_D(2) + BZ_D(0);
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(17)); if (call.callGuest(8, 0x1dcfe0u, 0x1a3a38u)) return; // getCardInfo__10MemoryCardPi
 L_1a3a38:;
-    { const bool c = BZ_D(18) != BZ_D(2); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u))); if (c) { if (call.checkpoint(32, 0x1a3a18u)) return; goto L_1a3a18; } }
+    { const bool c = BZ_D(18) != BZ_D(2); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { if (call.checkpoint(32, 0x1a3a18u)) return; goto L_1a3a18; } }
     { const bool c = BZ_D(19) != BZ_D(0); if (c) { st<uint32_t>(call, BZ_W(19), BZ_W(18)); goto L_1a3a48; } }
 L_1a3a48:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb8u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(3) = 0x10000ull;
     BZ_D(3) = BZ_D(3) | 0x9e48ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));

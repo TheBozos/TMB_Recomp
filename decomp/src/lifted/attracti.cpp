@@ -1,6 +1,9 @@
 // TMB decompilation: attracti, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -41,7 +44,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     BZ_D(2) = 0x1b0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(16));
     BZ_D(3) = 0x150000ull;
-    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x15u);
     st<uint64_t>(call, (BZ_W(29) + 0x70u), BZ_D(21));
     BZ_D(4) = 0x150000ull;
@@ -58,7 +61,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     BZ_D(3) = bozo::sx32(BZ_W(16) + BZ_W(3));
     BZ_D(21) = bozo::sx32(BZ_W(16) + BZ_W(4));
     BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x3db0u)));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4d88u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4d88u); // dbFilenames_234d88
     BZ_D(7) = BZ_D(7) | 0x5290ull;
     BZ_D(20) = bozo::sx32(BZ_W(3) + 0x27e0u);
     BZ_D(2) = BZ_SD(8) < 22ll ? 1u : 0u;
@@ -214,7 +217,7 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
     BZ_D(2) = 0x1b0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(16));
     BZ_D(3) = 0x150000ull;
-    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x15u);
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(20));
     BZ_D(4) = 0x150000ull;
@@ -230,7 +233,7 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
     BZ_D(3) = bozo::sx32(BZ_W(16) + BZ_W(3));
     BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x3db0u)));
     BZ_D(20) = bozo::sx32(BZ_W(16) + BZ_W(4));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4d88u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4d88u); // dbFilenames_234d88
     BZ_D(7) = BZ_D(7) | 0x5290ull;
     BZ_D(2) = BZ_SD(8) < 22ll ? 1u : 0u;
     BZ_D(16) = bozo::sx32(BZ_W(16) + BZ_W(7));
@@ -378,7 +381,7 @@ TMB_ROUTINE(0x10a028, "attractiInitLevelsGroups__FP8GroupDat", calls, none)
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1b0000ull;
     st<uint64_t>(call, BZ_W(29), BZ_D(31));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -463,7 +466,7 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     case 0x10a55cu: goto L_10a55c;
     default: break;
     }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1b0000ull;
     BZ_D(5) = BZ_D(4) + BZ_D(0);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -664,76 +667,6 @@ TMB_ROUTINE(0x10a568, "attractiInitSuburbGroups__FP8GroupDat", leaf, none)
     { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x3au); return; }
 }
 
-// attractiInitJunkyardGroups__FP8GroupDat
-TMB_ROUTINE(0x10a570, "attractiInitJunkyardGroups__FP8GroupDat", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2eu); return; }
-}
-
-// attractiInitFreewayGroups__FP8GroupDat
-TMB_ROUTINE(0x10a578, "attractiInitFreewayGroups__FP8GroupDat", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x3eu); return; }
-}
-
-// attractiInitPrisonGroups__FP8GroupDat
-TMB_ROUTINE(0x10a580, "attractiInitPrisonGroups__FP8GroupDat", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x3du); return; }
-}
-
-// attractiInitRoofbossGroups__FP8GroupDat
-TMB_ROUTINE(0x10a588, "attractiInitRoofbossGroups__FP8GroupDat", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2u); return; }
-}
-
-// attractiInitRooftopGroups__FP8GroupDat
-TMB_ROUTINE(0x10a590, "attractiInitRooftopGroups__FP8GroupDat", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x26u); return; }
-}
-
-// attractiInitCityGroups__FP8GroupDat
-TMB_ROUTINE(0x10a598, "attractiInitCityGroups__FP8GroupDat", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2du); return; }
-}
-
-// attractiInitLoopGroups__FP8GroupDat
-TMB_ROUTINE(0x10a5a0, "attractiInitLoopGroups__FP8GroupDat", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x13u); return; }
-}
-
-// attractiInitAlpineGroups__FP8GroupDat
-TMB_ROUTINE(0x10a5a8, "attractiInitAlpineGroups__FP8GroupDat", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0xbu); return; }
-}
-
-// attractiInitDriveInGroups__FP8GroupDat
-TMB_ROUTINE(0x10a5b0, "attractiInitDriveInGroups__FP8GroupDat", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0xeu); return; }
-}
-
-// attractiInitStadiumGroups__FP8GroupDat
-TMB_ROUTINE(0x10a5b8, "attractiInitStadiumGroups__FP8GroupDat", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1du); return; }
-}
-
 // attractiInitDefaultGroups__FP8GroupDat
 TMB_ROUTINE(0x10a5c0, "attractiInitDefaultGroups__FP8GroupDat", calls, none)
 {
@@ -874,7 +807,7 @@ TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
     BZ_D(17) = BZ_D(5) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::sx32(BZ_W(16) + 0x11cu);
 L_10a708:;
     st<uint32_t>(call, BZ_W(2), BZ_W(3));
@@ -1131,7 +1064,7 @@ TMB_ROUTINE(0x10aa90, "attractiInitLevelsFleeSpots__FP12_fleeSpotDat", calls, no
     default: break;
     }
     BZ_D(5) = BZ_D(4) + BZ_D(0);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1b0000ull;
     st<uint32_t>(call, (BZ_W(5) + 0x640u), BZ_W(0));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));

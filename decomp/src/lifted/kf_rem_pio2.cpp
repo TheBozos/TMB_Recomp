@@ -1,6 +1,9 @@
 // TMB decompilation: kf_rem_pio2, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -102,7 +105,7 @@ TMB_ROUTINE(0x2158d8, "__kernel_rem_pio2f", calls, none)
     st<uint32_t>(call, (BZ_W(29) + 0x144u), BZ_W(8));
     BZ_D(22) = bozo::sx32(static_cast<uint32_t>(BZ_SW(2) >> 3));
     BZ_D(3) = 0x4f0000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x5d30u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x5d30u); // init_jk
     BZ_D(11) = BZ_SD(11) < BZ_SD(22) ? 1u : 0u;
     BZ_D(2) = bozo::sx32(BZ_W(8) << 2);
     st<uint64_t>(call, (BZ_W(29) + 0x1d0u), BZ_D(23));

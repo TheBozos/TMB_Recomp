@@ -1,6 +1,9 @@
 // TMB decompilation: suburb, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -43,7 +46,7 @@ L_187100:;
     { const bool c = BZ_D(16) == BZ_D(2); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u)); if (c) { goto L_187168; } }
     BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u)); goto L_187184;
 L_187114:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(6) = BZ_D(17) + BZ_D(0);
     BZ_D(4) = 0x1a0000ull;
     BZ_D(4) = BZ_D(4) | 0xa950ull;
@@ -53,7 +56,7 @@ L_187114:;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x28a0u);
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); call.jumpGuest(0x1b0d48u); return; /* AddEpNode__10WaterToweriP9_hierhead */
 L_18713c:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(5) = BZ_D(16) + BZ_D(0);
     BZ_D(6) = BZ_D(17) + BZ_D(0);
     BZ_D(4) = 0x1a0000ull;
@@ -64,7 +67,7 @@ L_18713c:;
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); call.jumpGuest(0x12aca0u); return; /* AddEpNode__11FerrisWheeliP9_hierhead */
 L_187168:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1a0000ull;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x10u)));
     BZ_D(3) = BZ_D(3) | 0x8000ull;
@@ -97,7 +100,7 @@ L_1871a0:;
     BZ_F(12) = BZ_W(1);
     BZ_D(4) = bozo::sx32(BZ_W(4) + 0x6180u); if (call.callGuest(8, 0x189050u, 0x1871b4u)) return; // thunderstormCreate__FP8_fvectorf
 L_1871b4:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = 0x1a0000ull;
     BZ_D(2) = BZ_D(2) | 0x8000ull;
     BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
@@ -157,7 +160,7 @@ L_187214:;
     BZ_D(4) = 0x500000ull;
     BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2e0u); if (call.callGuest(8, 0x125530u, 0x187220u)) return; // update__9CarUnlock
 L_187220:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(18));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x29c0u)));
     { const bool c = BZ_D(3) == BZ_D(0); BZ_D(2) = 0x4f0000ull; if (c) { goto L_1874d0; } }
@@ -173,7 +176,7 @@ L_187220:;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x29ccu)));
     BZ_D(16) = bozo::sx32(BZ_W(3) + 0xffffffffu); if (call.callGuest(8, 0x1f6a50u, 0x187264u)) return; // timerGetFieldsLastFrame__Fv
 L_187264:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = bozo::sx32(BZ_W(16) << 2);
     BZ_D(5) = bozo::sx32(BZ_W(29) + BZ_W(3));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(18));
@@ -306,7 +309,7 @@ L_187464:;
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_F(13) = BZ_F(21); if (call.callGuest(8, 0x1e6610u, 0x18747cu)) return; // particleCreateFx__FP8_fvectorifPA3_ff
 L_18747c:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = BZ_D(17) + BZ_D(0);
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(28) + 0xffffa374u));
     BZ_F(13) = BZ_F(21);
@@ -314,7 +317,7 @@ L_18747c:;
     BZ_F(14) = BZ_F(21);
     st<uint32_t>(call, (BZ_W(3) + 0x29c0u), BZ_W(0)); if (call.callGuest(8, 0x1dc008u, 0x18749cu)) return; // mathfSetFVector__FP8_fvectorfff
 L_18749c:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(6) = BZ_D(16) + BZ_D(0);
     BZ_D(1) = 0x3f400000ull;
     BZ_F(13) = BZ_W(1);

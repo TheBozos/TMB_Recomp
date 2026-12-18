@@ -1,6 +1,9 @@
 // TMB decompilation: rigiddebris, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -15,7 +18,7 @@ TMB_ROUTINE(0x159ca8, "init__11RigidDebris", calls, none)
     }
     BZ_D(2) = 0x250000ull;
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x14u);
-    BZ_D(4) = bozo::sx32(BZ_W(2) + 0xffffcdc0u);
+    BZ_D(4) = bozo::sx32(BZ_W(2) + 0xffffcdc0u); // RigidDebris_rigidDebris
 L_159cb8:;
     st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(0));
     BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffffffu);
@@ -455,7 +458,7 @@ L_15a204:;
     BZ_D(4) = bozo::sx32(BZ_W(2) >> 18);
     { const bool c = BZ_D(4) != BZ_D(3); BZ_D(2) = BZ_D(4) < 0x1a90ull ? 1u : 0u; if (c) { goto L_15a2a0; } }
     BZ_D(16) = bozo::sx32(BZ_W(17) + 0x20u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9ff4u));
     BZ_F(12) = BZ_F(21);
     BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9ff8u));
@@ -490,7 +493,7 @@ L_15a298:;
 L_15a2a0:;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x30u)); if (c) { goto L_15a2dc; } }
     BZ_D(2) = BZ_D(4) < 0x1a93ull ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (c) { goto L_15a2dc; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (c) { goto L_15a2dc; } }
     BZ_D(7) = bozo::sx32(BZ_W(17) + 0x30u);
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(28) + 0xffffa000u));
     BZ_F(12) = BZ_F(21);
@@ -523,7 +526,7 @@ TMB_ROUTINE(0x15a2f8, "createInstance__11RigidDebris", calls, none)
     }
     BZ_D(5) = 0x250000ull;
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x14u);
-    BZ_D(3) = bozo::sx32(BZ_W(5) + 0xffffcdc0u);
+    BZ_D(3) = bozo::sx32(BZ_W(5) + 0xffffcdc0u); // RigidDebris_rigidDebris
 L_15a308:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x8u)));
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffffffu); if (c) { goto L_15a31c; } }
@@ -559,7 +562,7 @@ TMB_ROUTINE(0x15a348, "getExistingInstance__11RigidDebrisUi", calls, none)
     }
     BZ_D(2) = 0x250000ull;
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x14u);
-    BZ_D(5) = bozo::sx32(BZ_W(2) + 0xffffcdc0u);
+    BZ_D(5) = bozo::sx32(BZ_W(2) + 0xffffcdc0u); // RigidDebris_rigidDebris
 L_15a358:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x8u)));
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(6) = bozo::sx32(BZ_W(6) + 0xffffffffu); if (c) { goto L_15a388; } }
@@ -597,7 +600,7 @@ TMB_ROUTINE(0x15a3a0, "updateAll__11RigidDebris", calls, none)
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     BZ_D(17) = bozo::sx32(BZ_W(0) + 0x14u);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
-    BZ_D(16) = bozo::sx32(BZ_W(2) + 0xffffcdc0u);
+    BZ_D(16) = bozo::sx32(BZ_W(2) + 0xffffcdc0u); // RigidDebris_rigidDebris
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x8u)));
 L_15a3c8:;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
@@ -1647,7 +1650,7 @@ L_15b05c:;
 L_15b07c:;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x4u)));
     BZ_D(2) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x7830u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x7830u); // RigidDebris_COLLIS_FUNK
     BZ_D(3) = bozo::sx32(BZ_W(3) << 3);
     BZ_D(5) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -1735,7 +1738,7 @@ L_15b1e8:;
     BZ_D(2) = ld<uint16_t>(call, (BZ_W(17) + 0x2eu));
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffe570u);
     BZ_D(2) = BZ_D(2) < 0xc8ull ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb0u))); if (c) { goto L_15b294; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::interactives))); if (c) { goto L_15b294; } }
     BZ_D(5) = ld<uint16_t>(call, (BZ_W(17) + 0x2cu)); if (call.callGuest(8, 0x142d88u, 0x15b22cu)) return; // GetInteractive__12Interactivesi
 L_15b22c:;
     BZ_D(4) = ld<uint16_t>(call, (BZ_W(17) + 0x2cu));

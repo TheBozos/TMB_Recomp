@@ -1,6 +1,9 @@
 // TMB decompilation: locale, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -58,7 +61,7 @@ TMB_ROUTINE(0x221b58, "_localeconv_r", leaf, none)
 {
     TMB_LIFTED;
     BZ_D(2) = 0x4f0000ull;
-    { BZ_D(2) = bozo::sx32(BZ_W(2) + 0x6588u); return; }
+    { BZ_D(2) = bozo::sx32(BZ_W(2) + 0x6588u); return; } // lconv
 }
 
 // setlocale
@@ -74,7 +77,7 @@ TMB_ROUTINE(0x221b68, "setlocale", calls, none)
     BZ_D(3) = 0x4e0000ull;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
     BZ_D(6) = BZ_D(5) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x429cu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x429cu))); // o_impure_ptr
     st<uint64_t>(call, BZ_W(29), BZ_D(31));
     BZ_D(5) = BZ_D(2) + BZ_D(0); if (call.callGuest(8, 0x221ad0u, 0x221b88u)) return; // _setlocale_r
 L_221b88:;
@@ -94,7 +97,7 @@ TMB_ROUTINE(0x221b98, "localeconv", calls, none)
     }
     BZ_D(2) = 0x4e0000ull;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu))); // o_impure_ptr
     st<uint64_t>(call, BZ_W(29), BZ_D(31));
      if (call.callGuest(8, 0x221b58u, 0x221bb0u)) return; // _localeconv_r
 L_221bb0:;

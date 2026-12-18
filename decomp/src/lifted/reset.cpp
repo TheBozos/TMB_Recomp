@@ -1,6 +1,9 @@
 // TMB decompilation: reset, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -20,7 +23,7 @@ TMB_ROUTINE(0x15bd90, "__5reset11CREATOR_KEY", calls, none)
 L_15bda4:;
     BZ_D(3) = 0x4e0000ull;
     BZ_D(2) = BZ_D(16) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x78d8u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x78d8u); // o_vt_5reset
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     st<uint32_t>(call, (BZ_W(16) + 0x4094u), BZ_W(3));
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
@@ -69,7 +72,7 @@ L_15bdfc:;
     st<uint32_t>(call, (BZ_W(19) + 0x8u), BZ_F(0));
     BZ_D(17) = bozo::sx32(BZ_W(19) + 0x50u);
 L_15be28:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = bozo::sx32(BZ_W(21) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(22));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -106,7 +109,7 @@ L_15be84:;
 L_15beb8:;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x4u)));
     BZ_D(2) = 0x1b0000ull;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = 0x150000ull;
     BZ_D(18) = bozo::sx32(BZ_W(18) + BZ_W(3));
     BZ_D(4) = BZ_D(4) | 0x4e30ull;
@@ -205,7 +208,7 @@ L_15bfd8:;
     { const bool c = BZ_D(3) == BZ_D(2); BZ_D(2) = BZ_D(3) < 0x7d3ull ? 1u : 0u; if (c) { goto L_15c090; } }
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_F(12) = ld<uint32_t>(call, (BZ_W(17) + 0x8u)); goto L_15c080; } }
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x7d4u);
-    { const bool c = BZ_D(3) == BZ_D(2); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (c) { goto L_15c0a4; } }
+    { const bool c = BZ_D(3) == BZ_D(2); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (c) { goto L_15c0a4; } }
      goto L_15c0d8;
 L_15c000:;
     BZ_D(16) = BZ_D(17) + BZ_D(0);
@@ -213,7 +216,7 @@ L_15c000:;
     BZ_D(19) = 0x1b0000ull;
     BZ_D(17) = bozo::sx32(BZ_W(17) + 0x50u);
 L_15c010:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = bozo::sx32(BZ_W(18) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(19));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -239,12 +242,12 @@ L_15c070:;
 L_15c078:;
     BZ_D(16) = bozo::sx32(BZ_W(0) + 0x18u); goto L_15c0e4;
 L_15c080:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (call.callGuest(8, 0x133e68u, 0x15c088u)) return; // SetGravity__7TheGamef
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (call.callGuest(8, 0x133e68u, 0x15c088u)) return; // SetGravity__7TheGamef
 L_15c088:;
     BZ_D(2) = BZ_D(16) + BZ_D(0); goto L_15c0e8;
 L_15c090:;
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(17) + 0x8u));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (call.callGuest(8, 0x15ca08u, 0x15c09cu)) return; // SetDefaultGroundHeight__7TheGamef
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (call.callGuest(8, 0x15ca08u, 0x15c09cu)) return; // SetDefaultGroundHeight__7TheGamef
 L_15c09c:;
     BZ_D(2) = BZ_D(16) + BZ_D(0); goto L_15c0e8;
 L_15c0a4:;
@@ -253,7 +256,7 @@ L_15c0a4:;
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(17) + 0x8u));
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4)); if (call.callGuest(8, 0x18d768u, 0x15c0b8u)) return; // setTrafficDensity__15HighwayDirectorf
 L_15c0b8:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = 0x150000ull;
     BZ_D(4) = BZ_D(4) | 0x5060ull;
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(17) + 0xcu));
@@ -387,7 +390,7 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
     BZ_D(18) = bozo::sx32(BZ_W(16) + 0x30u);
     BZ_D(17) = BZ_D(16) + BZ_D(0);
 L_15c188:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = bozo::sx32(BZ_W(19) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(21));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -428,10 +431,10 @@ L_15c224:;
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(16) + 0x108u));
     BZ_F(14) = ld<uint32_t>(call, (BZ_W(16) + 0x10cu)); if (call.callGuest(8, 0x1fdef8u, 0x15c234u)) return; // viewSetAmbient__Ffff
 L_15c234:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0xf8u)); if (call.callGuest(8, 0x133e68u, 0x15c240u)) return; // SetGravity__7TheGamef
 L_15c240:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x100u)); if (call.callGuest(8, 0x15ca08u, 0x15c24cu)) return; // SetDefaultGroundHeight__7TheGamef
 L_15c24c:;
     BZ_F(12) = ld<uint32_t>(call, BZ_W(17));
@@ -450,13 +453,13 @@ L_15c250:;
 L_15c280:;
     BZ_D(2) = BZ_SD(18) < 3ll ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_F(12) = ld<uint32_t>(call, BZ_W(17)); if (call.checkpoint(32, 0x15c250u)) return; goto L_15c250; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = 0x150000ull;
     BZ_D(4) = BZ_D(4) | 0x4e30ull;
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x14cu));
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4)); if (call.callGuest(8, 0x18d768u, 0x15c2a4u)) return; // setTrafficDensity__15HighwayDirectorf
 L_15c2a4:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = 0x150000ull;
     BZ_D(4) = BZ_D(4) | 0x5060ull;
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x150u));
@@ -489,7 +492,7 @@ L_15c2d8:;
     BZ_D(18) = bozo::sx32(BZ_W(16) + 0x30u);
     BZ_D(17) = BZ_D(16) + BZ_D(0);
 L_15c330:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = bozo::sx32(BZ_W(19) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(21));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -530,10 +533,10 @@ L_15c3cc:;
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(16) + 0x108u));
     BZ_F(14) = ld<uint32_t>(call, (BZ_W(16) + 0x10cu)); if (call.callGuest(8, 0x1fdef8u, 0x15c3dcu)) return; // viewSetAmbient__Ffff
 L_15c3dc:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0xf8u)); if (call.callGuest(8, 0x133e68u, 0x15c3e8u)) return; // SetGravity__7TheGamef
 L_15c3e8:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x100u)); if (call.callGuest(8, 0x15ca08u, 0x15c3f4u)) return; // SetDefaultGroundHeight__7TheGamef
 L_15c3f4:;
     BZ_F(12) = ld<uint32_t>(call, BZ_W(17));
@@ -596,7 +599,7 @@ L_15c498:;
     BZ_D(18) = bozo::sx32(BZ_W(16) + 0x30u);
     BZ_D(17) = BZ_D(16) + BZ_D(0);
 L_15c4e8:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = bozo::sx32(BZ_W(19) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(22));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -637,10 +640,10 @@ L_15c584:;
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(16) + 0x10cu));
     BZ_F(14) = ld<uint32_t>(call, (BZ_W(16) + 0x110u)); if (call.callGuest(8, 0x1fdef8u, 0x15c594u)) return; // viewSetAmbient__Ffff
 L_15c594:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0xfcu)); if (call.callGuest(8, 0x133e68u, 0x15c5a0u)) return; // SetGravity__7TheGamef
 L_15c5a0:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x104u)); if (call.callGuest(8, 0x15ca08u, 0x15c5acu)) return; // SetDefaultGroundHeight__7TheGamef
 L_15c5ac:;
     BZ_F(12) = ld<uint32_t>(call, BZ_W(17));
@@ -703,7 +706,7 @@ L_15c650:;
     BZ_D(18) = bozo::sx32(BZ_W(16) + 0x50u);
     BZ_D(17) = BZ_D(16) + BZ_D(0);
 L_15c6a0:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = bozo::sx32(BZ_W(19) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(22));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -743,10 +746,10 @@ L_15c738:;
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(16) + 0x1ccu));
     BZ_F(14) = ld<uint32_t>(call, (BZ_W(16) + 0x1d0u)); if (call.callGuest(8, 0x1fdef8u, 0x15c748u)) return; // viewSetAmbient__Ffff
 L_15c748:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x1bcu)); if (call.callGuest(8, 0x133e68u, 0x15c754u)) return; // SetGravity__7TheGamef
 L_15c754:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x1c4u)); if (call.callGuest(8, 0x15ca08u, 0x15c760u)) return; // SetDefaultGroundHeight__7TheGamef
 L_15c760:;
     BZ_F(12) = ld<uint32_t>(call, BZ_W(17));
@@ -810,7 +813,7 @@ L_15c808:;
     BZ_D(18) = bozo::sx32(BZ_W(16) + 0x50u);
     BZ_D(17) = BZ_D(16) + BZ_D(0);
 L_15c860:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = bozo::sx32(BZ_W(19) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(22));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -850,10 +853,10 @@ L_15c8f8:;
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(16) + 0x1ccu));
     BZ_F(14) = ld<uint32_t>(call, (BZ_W(16) + 0x1d0u)); if (call.callGuest(8, 0x1fdef8u, 0x15c908u)) return; // viewSetAmbient__Ffff
 L_15c908:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x1bcu)); if (call.callGuest(8, 0x133e68u, 0x15c914u)) return; // SetGravity__7TheGamef
 L_15c914:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x1c4u)); if (call.callGuest(8, 0x15ca08u, 0x15c920u)) return; // SetDefaultGroundHeight__7TheGamef
 L_15c920:;
     BZ_F(12) = ld<uint32_t>(call, BZ_W(17));
@@ -930,14 +933,14 @@ TMB_ROUTINE(0x15ca20, "__tf5reset", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
     BZ_D(3) = 0x750000ull;
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x1a30u)));
-    BZ_D(16) = bozo::sx32(BZ_W(3) + 0x1a30u);
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x1a30u))); // o__ti5reset
+    BZ_D(16) = bozo::sx32(BZ_W(3) + 0x1a30u); // o__ti5reset
     { const bool c = BZ_D(2) != BZ_D(0); st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31)); if (c) { goto L_15ca58; } }
      if (call.callGuest(8, 0x1ecf20u, 0x15ca44u)) return; // __tf8resetcom
 L_15ca44:;
     BZ_D(5) = 0x500000ull;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_D(6) = bozo::sx32(BZ_W(28) + 0xffffd160u);
+    BZ_D(6) = bozo::sx32(BZ_GP(sym::o__ti8resetcom));
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffac60u); if (call.callGuest(8, 0x21ae90u, 0x15ca58u)) return; // __rtti_si
 L_15ca58:;
     BZ_D(2) = BZ_D(16) + BZ_D(0);

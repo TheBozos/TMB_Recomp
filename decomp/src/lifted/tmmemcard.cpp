@@ -1,6 +1,9 @@
 // TMB decompilation: tmmemcard, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -144,7 +147,7 @@ TMB_ROUTINE(0x18be18, "doesTwistedSaveExist__17TwistedMemoryCardR9_MCStatus", ca
 L_18be34:;
     BZ_D(16) = 0x4c0000ull;
     BZ_D(17) = BZ_D(2) + BZ_D(0);
-    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x4940u);
+    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x4940u); // MemoryCard_m_directoryName
     BZ_D(4) = BZ_D(29) + BZ_D(0);
     BZ_D(5) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x21dcd0u, 0x18be4cu)) return;
 L_18be4c:;
@@ -223,7 +226,7 @@ L_18bf34:;
 L_18bf3c:;
     BZ_D(5) = 0x4c0000ull;
     BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); if (call.callGuest(8, 0x21dcd0u, 0x18bf4cu)) return;
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); if (call.callGuest(8, 0x21dcd0u, 0x18bf4cu)) return; // MemoryCard_m_directoryName
 L_18bf4c:;
     BZ_D(5) = 0x500000ull;
     BZ_D(4) = BZ_D(29) + BZ_D(0);
@@ -232,7 +235,7 @@ L_18bf4c:;
 L_18bf60:;
     BZ_D(5) = 0x480000ull;
     BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6218u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6218u); // s_memCardGlobalSaveName
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x2cu); if (call.callGuest(8, 0x21df20u, 0x18bf74u)) return;
 L_18bf74:;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
@@ -280,7 +283,7 @@ L_18bfd4:;
 L_18bfdc:;
     BZ_D(5) = 0x4c0000ull;
     BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); if (call.callGuest(8, 0x21dcd0u, 0x18bfecu)) return;
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); if (call.callGuest(8, 0x21dcd0u, 0x18bfecu)) return; // MemoryCard_m_directoryName
 L_18bfec:;
     BZ_D(5) = 0x500000ull;
     BZ_D(4) = BZ_D(29) + BZ_D(0);
@@ -289,7 +292,7 @@ L_18bfec:;
 L_18c000:;
     BZ_D(5) = 0x480000ull;
     BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6228u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6228u); // s_memCardCoopSaveName
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x2cu); if (call.callGuest(8, 0x21df20u, 0x18c014u)) return;
 L_18c014:;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
@@ -373,7 +376,7 @@ L_18c094:;
 L_18c0a4:;
     BZ_D(19) = 0x4c0000ull;
     BZ_D(4) = BZ_D(17) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(19) + 0x4940u);
+    BZ_D(5) = bozo::sx32(BZ_W(19) + 0x4940u); // MemoryCard_m_directoryName
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(5) = BZ_D(0) < BZ_D(5) ? 1u : 0u; if (call.callGuest(8, 0x1dd070u, 0x18c0bcu)) return; // createUserDirectory__10MemoryCardbb
 L_18c0bc:;
@@ -392,7 +395,7 @@ L_18c0d8:;
 L_18c0ec:;
     BZ_D(5) = 0x480000ull;
     BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6218u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6218u); // s_memCardGlobalSaveName
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x2cu); if (call.callGuest(8, 0x21df20u, 0x18c100u)) return;
 L_18c100:;
     BZ_D(3) = ld<uint64_t>(call, BZ_W(16));
@@ -657,7 +660,7 @@ L_18c4c8:;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_18c58c; } }
     BZ_D(5) = 0x4c0000ull;
     BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); if (call.callGuest(8, 0x21dcd0u, 0x18c4f4u)) return;
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); if (call.callGuest(8, 0x21dcd0u, 0x18c4f4u)) return; // MemoryCard_m_directoryName
 L_18c4f4:;
     BZ_D(5) = 0x500000ull;
     BZ_D(4) = BZ_D(29) + BZ_D(0);
@@ -666,7 +669,7 @@ L_18c4f4:;
 L_18c508:;
     BZ_D(5) = 0x480000ull;
     BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6218u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6218u); // s_memCardGlobalSaveName
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x2cu); if (call.callGuest(8, 0x21df20u, 0x18c51cu)) return;
 L_18c51c:;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
@@ -749,7 +752,7 @@ L_18c5e0:;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_18c710; } }
     BZ_D(16) = 0x4c0000ull;
     BZ_D(17) = bozo::sx32(BZ_W(29) + 0x10u);
-    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x4940u);
+    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x4940u); // MemoryCard_m_directoryName
     BZ_D(4) = BZ_D(17) + BZ_D(0);
     BZ_D(5) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x21dcd0u, 0x18c610u)) return;
 L_18c610:;
@@ -887,7 +890,7 @@ L_18c7ac:;
 L_18c7bc:;
     BZ_D(18) = 0x4c0000ull;
     BZ_D(4) = BZ_D(19) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(18) + 0x4940u);
+    BZ_D(5) = bozo::sx32(BZ_W(18) + 0x4940u); // MemoryCard_m_directoryName
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(5) = BZ_D(0) < BZ_D(5) ? 1u : 0u; if (call.callGuest(8, 0x1dd070u, 0x18c7d4u)) return; // createUserDirectory__10MemoryCardbb
 L_18c7d4:;
@@ -1029,7 +1032,7 @@ L_18c98c:;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_18cad0; } }
     BZ_D(16) = bozo::sx32(BZ_W(29) + 0x10u);
     BZ_D(5) = 0x4c0000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); // MemoryCard_m_directoryName
     BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x21dcd0u, 0x18c9b8u)) return;
 L_18c9b8:;
     BZ_D(5) = 0x500000ull;
@@ -1039,7 +1042,7 @@ L_18c9b8:;
 L_18c9cc:;
     BZ_D(5) = 0x480000ull;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6228u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6228u); // s_memCardCoopSaveName
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x2cu); if (call.callGuest(8, 0x21df20u, 0x18c9e0u)) return;
 L_18c9e0:;
     BZ_D(4) = BZ_D(19) + BZ_D(0);
@@ -1168,7 +1171,7 @@ L_18cb4c:;
 L_18cb5c:;
     BZ_D(18) = 0x4c0000ull;
     BZ_D(4) = BZ_D(17) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(18) + 0x4940u);
+    BZ_D(5) = bozo::sx32(BZ_W(18) + 0x4940u); // MemoryCard_m_directoryName
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(5) = BZ_D(0) < BZ_D(5) ? 1u : 0u; if (call.callGuest(8, 0x1dd070u, 0x18cb74u)) return; // createUserDirectory__10MemoryCardbb
 L_18cb74:;
@@ -1186,7 +1189,7 @@ L_18cb8c:;
 L_18cba0:;
     BZ_D(5) = 0x480000ull;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6228u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6228u); // s_memCardCoopSaveName
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x2cu); if (call.callGuest(8, 0x21df20u, 0x18cbb4u)) return;
 L_18cbb4:;
     BZ_D(4) = BZ_D(17) + BZ_D(0);

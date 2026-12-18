@@ -1,0 +1,119 @@
+// TMB decompilation: fog, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
+// lifted ones: reads and writes by name, the registers the original leaves at the end).
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+// fogGetFogValues(QwData *)
+TMB_ROUTINE(0x1c3b90, "fogGetFogValues__FP6QwData", leaf, f0)
+{
+    const float fogFA = call.read<float>(sym::fogFA);
+    const float fogMaxVal = call.read<float>(sym::fogMaxVal);
+    const float fogFB = call.read<float>(sym::fogFB);
+    call.write<float>(call.arg(0), fogFA);
+    call.write<float>(call.arg(0) + 0xcu, fogFB);
+    call.write<float>(call.arg(0) + 0x4u, fogMaxVal);
+    call.retFloat(fogFB);
+
+    // The registers the original leaves.
+    call.leaveF(1, fogFA);
+    call.leaveF(2, fogMaxVal);
+}
+
+// fogGetFogParms(PfT0T0T0PiT4T4)
+TMB_ROUTINE(0x1c3bb0, "fogGetFogParms__FPfT0T0T0PiT4T4", leaf, v0)
+{
+    const float fogMinRange = call.read<float>(sym::fogMinRange);
+    const int32_t fogColorRed = call.read<int32_t>(sym::fogColorRed);
+    call.write<float>(call.arg(0), fogMinRange);
+    call.write<int32_t>(call.arg(4), static_cast<int32_t>(fogColorRed));
+    const float fogMaxRange = call.read<float>(sym::fogMaxRange);
+    const int32_t fogColorGreen = call.read<int32_t>(sym::fogColorGreen);
+    call.write<float>(call.arg(1), fogMaxRange);
+    call.write<int32_t>(call.arg(5), static_cast<int32_t>(fogColorGreen));
+    const float fogMaxVal = call.read<float>(sym::fogMaxVal);
+    const int32_t fogColorBlue = call.read<int32_t>(sym::fogColorBlue);
+    call.write<float>(call.arg(2), fogMaxVal);
+    call.write<int32_t>(call.arg(6), static_cast<int32_t>(fogColorBlue));
+    const float fogFarClip = call.read<float>(sym::fogFarClip);
+    call.write<float>(call.arg(3), fogFarClip);
+    call.ret(fogColorBlue);
+    call.retFloat(fogFarClip);
+
+    // The registers the original leaves.
+    call.leaveF(0, fogFarClip);
+}
+
+// fogSetVolumeParms(int, float, float, float, float, int, int, int)
+TMB_ROUTINE(0x1c3c38, "fogSetVolumeParms__Fiffffiii", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    call.write<float>(((call.arg(0) << 2) + 0x5043f8u), call.farg(1));
+    call.write<int32_t>(((call.arg(0) << 2) + 0x504438u), static_cast<int32_t>(call.arg(1)));
+    call.write<float>(((call.arg(0) << 2) + 0x504408u), call.farg(2));
+    call.write<int32_t>(((call.arg(0) << 2) + 0x504448u), static_cast<int32_t>(call.arg(2)));
+    call.write<float>(((call.arg(0) << 2) + 0x504418u), call.farg(3));
+    call.write<int32_t>(((call.arg(0) << 2) + 0x504458u), static_cast<int32_t>(call.arg(3)));
+    call.write<float>(((call.arg(0) << 2) + 0x504428u), call.farg(0));
+    call.write<int32_t>(((call.arg(0) << 2) + 0x504468u), 1);
+    call.ret(((call.arg(0) << 2) + 0x5043f8u));
+
+    // The registers the original leaves.
+    call.leave(3, ((arg0 << 2) + 0x504408u)); // v1
+    call.leave(4, ((arg0 << 2) + 0x504458u)); // a0
+    call.leave(8, ((arg0 << 2) + 0x504418u)); // t0
+    call.leave(9, ((arg0 << 2) + 0x504428u)); // t1
+    call.leave(10, ((arg0 << 2) + 0x504438u)); // t2
+    call.leave(11, ((arg0 << 2) + 0x504448u)); // t3
+    call.leave(12, ((arg0 << 2) + 0x504468u)); // t4
+    call.leave(13, 0x504458u); // t5
+    call.leave(14, 1u); // t6
+}
+
+// fogClearSlavedToBg()
+TMB_ROUTINE(0x1c3cf8, "fogClearSlavedToBg__Fv", leaf, none)
+{
+    call.write<int32_t>(sym::fogBackgroundColorIsSlaved, 0);
+}
+
+// fogGetTODFogValues(QwData *)
+TMB_ROUTINE(0x1c3d00, "fogGetTODFogValues__FP6QwData", leaf, f0)
+{
+    const float fogTODFA = call.read<float>(sym::fogTODFA);
+    const float fogTODMaxVal = call.read<float>(sym::fogTODMaxVal);
+    const float fogTODFB = call.read<float>(sym::fogTODFB);
+    call.write<float>(call.arg(0), fogTODFA);
+    call.write<float>(call.arg(0) + 0xcu, fogTODFB);
+    call.write<float>(call.arg(0) + 0x4u, fogTODMaxVal);
+    call.retFloat(fogTODFB);
+
+    // The registers the original leaves.
+    call.leaveF(1, fogTODFA);
+    call.leaveF(2, fogTODMaxVal);
+}
+
+// fogGetTODFogParms(PfT0T0T0PiT4T4)
+TMB_ROUTINE(0x1c3d20, "fogGetTODFogParms__FPfT0T0T0PiT4T4", leaf, v0)
+{
+    const float fogTODMinRange = call.read<float>(sym::fogTODMinRange);
+    const int32_t fogTODColorRed = call.read<int32_t>(sym::fogTODColorRed);
+    call.write<float>(call.arg(0), fogTODMinRange);
+    call.write<int32_t>(call.arg(4), static_cast<int32_t>(fogTODColorRed));
+    const float fogTODMaxRange = call.read<float>(sym::fogTODMaxRange);
+    const int32_t fogTODColorGreen = call.read<int32_t>(sym::fogTODColorGreen);
+    call.write<float>(call.arg(1), fogTODMaxRange);
+    call.write<int32_t>(call.arg(5), static_cast<int32_t>(fogTODColorGreen));
+    const float fogTODMaxVal = call.read<float>(sym::fogTODMaxVal);
+    const int32_t fogTODColorBlue = call.read<int32_t>(sym::fogTODColorBlue);
+    call.write<float>(call.arg(2), fogTODMaxVal);
+    call.write<int32_t>(call.arg(6), static_cast<int32_t>(fogTODColorBlue));
+    const float fogTODFarClip = call.read<float>(sym::fogTODFarClip);
+    call.write<float>(call.arg(3), fogTODFarClip);
+    call.ret(fogTODColorBlue);
+    call.retFloat(fogTODFarClip);
+
+    // The registers the original leaves.
+    call.leaveF(0, fogTODFarClip);
+}

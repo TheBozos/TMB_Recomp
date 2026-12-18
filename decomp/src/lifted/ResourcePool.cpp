@@ -1,6 +1,9 @@
 // TMB decompilation: ResourcePool, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -39,7 +42,7 @@ TMB_ROUTINE(0x142c08, "_GLOBAL_$D$hudInfo", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
     BZ_D(2) = 0x240000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffff9940u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffff9940u); // hudInfo
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     { const bool c = BZ_D(2) == BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(16)); if (c) { goto L_142c4c; } }
     BZ_D(16) = bozo::sx32(BZ_W(2) + 0x2800u);
@@ -77,7 +80,7 @@ TMB_ROUTINE(0x142c60, "_GLOBAL_$I$hudInfo", calls, none)
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     BZ_D(17) = bozo::sx32(BZ_W(0) + 0x3u);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
-    BZ_D(16) = bozo::sx32(BZ_W(2) + 0xffff9940u);
+    BZ_D(16) = bozo::sx32(BZ_W(2) + 0xffff9940u); // hudInfo
 L_142c88:;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
     BZ_D(17) = bozo::sx32(BZ_W(17) + 0xffffffffu); if (call.callGuest(8, 0x13aca0u, 0x142c94u)) return; // __3Hud
@@ -111,7 +114,7 @@ TMB_ROUTINE(0x153698, "_GLOBAL_$I$_10Pedestrian$s_animConfig", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffa0u);
     BZ_D(2) = 0x240000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(31));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffd270u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffd270u); // Pedestrian_s_animConfig
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(20));
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x18u);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(19));
@@ -137,7 +140,7 @@ L_1536e0:;
     { const bool c = BZ_D(3) != BZ_D(6); BZ_D(2) = BZ_D(4) + BZ_D(0); if (c) { if (call.checkpoint(32, 0x1536d0u)) return; goto L_1536d0; } }
     BZ_D(2) = 0x240000ull;
     BZ_D(17) = bozo::sx32(BZ_W(0) + 0x1du);
-    BZ_D(19) = bozo::sx32(BZ_W(2) + 0xffffde30u);
+    BZ_D(19) = bozo::sx32(BZ_W(2) + 0xffffde30u); // CorpseStrategy_s_corpsePool
     BZ_D(18) = bozo::sx32(BZ_W(0) + 0xffffffffu);
     BZ_D(16) = BZ_D(19) + BZ_D(0);
 L_153720:;
@@ -156,7 +159,7 @@ L_153740:;
     BZ_D(3) = BZ_D(0) | 0x8000ull;
     BZ_D(2) = 0x240000ull;
     BZ_D(3) = bozo::sx32(BZ_W(19) + BZ_W(3));
-    BZ_D(20) = bozo::sx32(BZ_W(2) + 0x7090u);
+    BZ_D(20) = bozo::sx32(BZ_W(2) + 0x7090u); // CorpseStrategy_s_accessoryPool
     st<uint8_t>(call, (BZ_W(3) + 0x125eu), static_cast<uint8_t>(BZ_W(0)));
     BZ_D(19) = bozo::sx32(BZ_W(20) + 0x1e00u);
     BZ_D(17) = BZ_D(20) + BZ_D(0);
@@ -208,7 +211,7 @@ TMB_ROUTINE(0x15b3e8, "_GLOBAL_$I$_11RigidDebris$COLLIS_FUNK", calls, none)
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     BZ_D(17) = bozo::sx32(BZ_W(0) + 0x13u);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
-    BZ_D(16) = bozo::sx32(BZ_W(2) + 0xffffcdc0u);
+    BZ_D(16) = bozo::sx32(BZ_W(2) + 0xffffcdc0u); // RigidDebris_rigidDebris
 L_15b410:;
     BZ_D(4) = bozo::sx32(BZ_W(16) + 0x20u);
     BZ_D(17) = bozo::sx32(BZ_W(17) + 0xffffffffu); if (call.callGuest(8, 0x1ecf60u, 0x15b41cu)) return; // __9RigidBody
@@ -240,7 +243,7 @@ L_1632a8:;
     BZ_D(4) = 0x250000ull;
     BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x7b50u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x7b50u); // shellGame
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); call.jumpGuest(0x1631d8u); return; /* ___7TheGame */
     call.jumpGuest(0x1632c0u); return; // falls through
 }
@@ -309,7 +312,7 @@ L_163340:;
     BZ_D(2) = BZ_D(0) | 0x80d0ull;
     BZ_D(3) = 0x4e0000ull;
     BZ_D(5) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4bb8u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4bb8u); // o_vt_10AttractPed
     BZ_D(7) = bozo::sx32(BZ_W(5) + 0x3600u);
     BZ_D(2) = BZ_D(5) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x5fu);
@@ -330,7 +333,7 @@ L_1633a8:;
     st<uint8_t>(call, (BZ_W(5) + 0x3660u), static_cast<uint8_t>(BZ_W(0)));
     BZ_D(3) = BZ_D(3) | 0xace0ull;
     BZ_D(2) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x7410u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x7410u); // o_vt_14CorpseStrategy
     BZ_D(3) = bozo::sx32(BZ_W(18) + BZ_W(3));
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x2u);
 L_1633e0:;
@@ -397,7 +400,7 @@ TMB_ROUTINE(0x163498, "_GLOBAL_$I$commandLinePageCars", calls, none)
 L_1634ac:;
     BZ_D(4) = 0x410000ull;
     BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffbcc0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffbcc0u); // shellInfo
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); call.jumpGuest(0x15f270u); return; /* __5Shell */
     call.jumpGuest(0x1634c0u); return; // falls through
 }
@@ -410,7 +413,7 @@ TMB_ROUTINE(0x187080, "_GLOBAL_$D$gShipHasDocked", calls, none)
     TMB_LIFTED;
     BZ_D(4) = 0x480000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x5010u); call.jumpGuest(0x185c38u); return; /* ___17ErrantLoopManager */
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x5010u); call.jumpGuest(0x185c38u); return; /* ___17ErrantLoopManager */ // gErrantLoopManager
     call.jumpGuest(0x187090u); return; // falls through
 }
 
@@ -420,7 +423,7 @@ TMB_ROUTINE(0x187090, "_GLOBAL_$I$gShipHasDocked", calls, none)
 {
     TMB_LIFTED;
     BZ_D(4) = 0x480000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x5010u); call.jumpGuest(0x185c08u); return; /* __17ErrantLoopManager */
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x5010u); call.jumpGuest(0x185c08u); return; /* __17ErrantLoopManager */ // gErrantLoopManager
     call.jumpGuest(0x18709cu); return; // falls through
 }
 

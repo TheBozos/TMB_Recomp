@@ -1,6 +1,9 @@
 // TMB decompilation: kprintf, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -42,13 +45,13 @@ TMB_ROUTINE(0x224c18, "deci2Putchar", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     BZ_D(17) = 0x4e0000ull;
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x472cu)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x472cu))); // count_4e472c
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
     BZ_D(2) = BZ_SD(5) < 126ll ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18)); if (c) { goto L_224c60; } }
     BZ_D(18) = 0x750000ull;
-    st<uint32_t>(call, (BZ_W(17) + 0x472cu), BZ_W(0));
+    st<uint32_t>(call, (BZ_W(17) + 0x472cu), BZ_W(0)); // count_4e472c
     BZ_D(2) = bozo::sx32(BZ_W(18) + 0xffffeb80u);
     BZ_D(4) = BZ_D(2) + BZ_D(0);
     st<uint8_t>(call, (BZ_W(2) + 0x7fu), static_cast<uint8_t>(BZ_W(0))); if (call.callGuest(8, 0x228948u, 0x224c58u)) return; // kputs
@@ -263,7 +266,7 @@ L_224e80:;
 L_224e90:;
     BZ_D(3) = 0x4e0000ull;
     BZ_D(16) = BZ_D(2) + BZ_D(0);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x4730u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x4730u))); // o_putchar
     { const uint32_t target = BZ_W(2); BZ_D(4) = bozo::sx32(BZ_W(0) + 0x2du); if (call.callGuest(8, target, 0x224ea4u)) return; }
 L_224ea4:;
     BZ_D(1) = 0x4f0000ull;
@@ -709,7 +712,7 @@ L_225464:;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(4) = ld<uint8_t>(call, BZ_W(3)); if (c) { goto L_2254d0; } }
     BZ_D(21) = 0x4e0000ull;
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x28u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(21) + 0x4730u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(21) + 0x4730u))); // o_putchar
     { const uint32_t target = BZ_W(2); BZ_D(18) = bozo::sx32(BZ_W(18) + 0x1u); if (call.callGuest(8, target, 0x22548cu)) return; }
 L_22548c:;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(21) + 0x4730u)));
@@ -745,7 +748,7 @@ L_225508:;
     BZ_D(19) = bozo::sx32(BZ_W(19) + 0x8u);
     BZ_D(21) = 0x4e0000ull;
     BZ_D(17) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(19) + 0xfffffff8u))));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(21) + 0x4730u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(21) + 0x4730u))); // o_putchar
     BZ_D(4) = BZ_D(17) << 32;
     BZ_D(4) = static_cast<uint64_t>(BZ_SD(4) >> 32);
     { const uint32_t target = BZ_W(2); BZ_D(18) = bozo::sx32(BZ_W(18) + 0x1u); if (call.callGuest(8, target, 0x225528u)) return; }
@@ -753,7 +756,7 @@ L_225528:;
     BZ_D(16) = BZ_D(18) + BZ_D(0); goto L_225558;
 L_225530:;
     BZ_D(2) = 0x4e0000ull;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x4730u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x4730u))); // o_putchar
     { const uint32_t target = BZ_W(3); BZ_D(18) = bozo::sx32(BZ_W(16) + 0x1u); if (call.callGuest(8, target, 0x225540u)) return; }
 L_225540:;
     BZ_D(16) = BZ_D(18) + BZ_D(0); goto L_225558;

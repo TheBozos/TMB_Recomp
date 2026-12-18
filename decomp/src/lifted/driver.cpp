@@ -1,6 +1,9 @@
 // TMB decompilation: driver, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -17,7 +20,7 @@ TMB_ROUTINE(0x125bb8, "driverInit__6DriverP7VehicleP15AttractorPoints13AttractDr
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     BZ_D(2) = 0x1a0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
@@ -373,7 +376,7 @@ L_126084:;
     { const bool c = BZ_D(2) != BZ_D(3); if (c) { BZ_F(2) = ld<uint32_t>(call, (BZ_W(16) + 0x4cu)); goto L_126198; } }
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xb4u)));
     BZ_D(2) = 0x1b0000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = BZ_D(2) | 0x3fe0ull;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x20b4u)));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
@@ -391,7 +394,7 @@ L_1260dc:;
 L_1260e4:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x2b0u)));
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_F(2) = ld<uint32_t>(call, (BZ_W(16) + 0x4cu)); goto L_126198; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1b0000ull;
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x8u);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -557,7 +560,7 @@ L_126338:;
     BZ_D(5) = BZ_D(2) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(16) + 0x208u), BZ_W(2));
 L_126344:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1b0000ull;
     st<uint32_t>(call, (BZ_W(16) + 0x200u), BZ_W(5));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -3123,7 +3126,7 @@ L_128590:;
 L_1285b4:;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xb0u)));
     BZ_D(3) = 0x1b0000ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x8u);
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(5) + 0x314u));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -3445,7 +3448,7 @@ TMB_ROUTINE(0x128a00, "driverMustSnipe__6Driver", leaf, none)
     TMB_LIFTED;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0xb4u)));
     BZ_D(2) = 0x1b0000ull;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = BZ_D(2) | 0x3fe0ull;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x20b4u)));
     BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x214u)));

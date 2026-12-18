@@ -1,6 +1,9 @@
 // TMB decompilation: resetcom, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -16,7 +19,7 @@ TMB_ROUTINE(0x1ec708, "__8resetcom", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
     BZ_D(2) = 0x4f0000ull;
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x33a0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x33a0u); // o_vt_8resetcom
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
     st<uint32_t>(call, (BZ_W(16) + 0x4094u), BZ_W(2)); if (call.callGuest(8, 0x1ecef0u, 0x1ec728u)) return; // setReset__FP8resetcom
@@ -43,7 +46,7 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
     BZ_D(2) = 0x4f0000ull;
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x33a0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x33a0u); // o_vt_8resetcom
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
@@ -669,7 +672,7 @@ TMB_WAITS(0x1ecee8);
 TMB_ROUTINE(0x1ecef0, "setReset__FP8resetcom", leaf, none)
 {
     TMB_LIFTED;
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffcbf4u), BZ_W(4)); return; }
+    { st<uint32_t>(call, BZ_GP(sym::resetPtr), BZ_W(4)); return; }
 }
 
 TMB_WAITS(0x1ecef0);
@@ -677,7 +680,7 @@ TMB_WAITS(0x1ecef0);
 TMB_ROUTINE(0x1ecef8, "getReset__Fv", leaf, none)
 {
     TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcbf4u))); return; }
+    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::resetPtr))); return; }
 }
 
 TMB_WAITS(0x1ecef8);
@@ -690,7 +693,7 @@ TMB_ROUTINE(0x1ecf00, "resetUpdate__Fv", calls, none)
     case 0x1ecf14u: goto L_1ecf14;
     default: break;
     }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcbf4u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::resetPtr)));
     { const bool c = BZ_D(4) == BZ_D(0);  if (c) { goto L_1ecf14; } }
      call.jumpGuest(0x1ecd70u); return; /* update__8resetcom */
 L_1ecf14:;
@@ -709,9 +712,9 @@ TMB_ROUTINE(0x1ecf20, "__tf8resetcom", calls, none)
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd160u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::o__ti8resetcom)));
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(16) = bozo::sx32(BZ_W(28) + 0xffffd160u);
+    BZ_D(16) = bozo::sx32(BZ_GP(sym::o__ti8resetcom));
     { const bool c = BZ_D(2) != BZ_D(0); st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31)); if (c) { goto L_1ecf48; } }
     BZ_D(5) = 0x4f0000ull;
     BZ_D(4) = BZ_D(16) + BZ_D(0);

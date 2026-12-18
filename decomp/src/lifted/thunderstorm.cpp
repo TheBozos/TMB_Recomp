@@ -1,17 +1,12 @@
 // TMB decompilation: thunderstorm, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// thunderstormInit__Fv
-TMB_ROUTINE(0x189040, "thunderstormInit__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu);
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffcfa4u), BZ_W(2)); return; }
-}
-
 // thunderstormCreate__FP8_fvectorf
 TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
 {
@@ -39,7 +34,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
 L_189088:;
     BZ_D(16) = 0x480000ull;
     st<uint32_t>(call, (BZ_W(29) + 0x8u), BZ_F(20));
-    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x61e0u);
+    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x61e0u); // smoothCloudPos
     BZ_D(5) = BZ_D(17) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(28) + 0xffffcfa0u), BZ_W(17));
     BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x1daf88u, 0x1890a4u)) return; // mathfCopyVector__FP8_fvectorT0
@@ -49,7 +44,7 @@ L_1890a4:;
     BZ_F(12) = BZ_W(1);
     BZ_F(13) = BZ_W(0);
     BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6190u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x6190u); // UpDir
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x24u);
     BZ_D(7) = BZ_D(29) + BZ_D(0);
     BZ_D(8) = BZ_D(0) + BZ_D(0);
@@ -61,8 +56,8 @@ L_1890d4:;
     BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
     BZ_D(16) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x40u));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc120u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc13cu), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeTime), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::LightningNumTargets), BZ_W(0));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x50u); return; }
 }
 TMB_RESUMES(0x189050, 0x189088u, 0x1890a4u, 0x1890d0u, 0x1890d4u);
@@ -73,11 +68,11 @@ TMB_ROUTINE(0x1890f8, "thunderstormHitInit__Fi", leaf, none)
     TMB_LIFTED;
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(2) = bozo::sx32(BZ_W(4) + 0x1u);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc12cu), BZ_W(4));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc120u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc134u), BZ_W(3));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc128u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffc13cu), BZ_W(0)); return; }
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeCloudGlow), BZ_W(4));
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeTime), BZ_W(2));
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeTarget), BZ_W(3));
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeDuration), BZ_W(0));
+    { st<uint32_t>(call, BZ_GP(sym::LightningNumTargets), BZ_W(0)); return; }
 }
 
 // thunderstormHit__FP8_fvector
@@ -89,15 +84,15 @@ TMB_ROUTINE(0x189118, "thunderstormHit__FP8_fvector", leaf, none)
     case 0x189144u: goto L_189144;
     default: break;
     }
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc13cu)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningNumTargets)));
     BZ_D(2) = BZ_SD(5) < 10ll ? 1u : 0u;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(6) = BZ_D(4) + BZ_D(0); if (c) { goto L_189144; } }
     BZ_D(2) = 0x480000ull;
     BZ_D(3) = bozo::sx32(BZ_W(5) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x61f0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x61f0u); // LightningTarget
     BZ_D(4) = bozo::sx32(BZ_W(5) + 0x1u);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc13cu), BZ_W(4));
+    st<uint32_t>(call, BZ_GP(sym::LightningNumTargets), BZ_W(4));
     st<uint32_t>(call, BZ_W(3), BZ_W(6));
 L_189144:;
     { return; }
@@ -109,7 +104,7 @@ TMB_ROUTINE(0x189150, "thunderstormGetCloudPos__FP8_fvector", calls, none)
 {
     TMB_LIFTED;
     BZ_D(5) = 0x480000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x61e0u); call.jumpGuest(0x1daf88u); return; /* mathfCopyVector__FP8_fvectorT0 */
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x61e0u); call.jumpGuest(0x1daf88u); return; /* mathfCopyVector__FP8_fvectorT0 */ // smoothCloudPos
     call.jumpGuest(0x18915cu); return; // falls through
 }
 
@@ -161,7 +156,7 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     case 0x189554u: goto L_189554;
     default: break;
     }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc124u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shapeCount)));
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffff50u);
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(18));
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1u);
@@ -174,14 +169,14 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(19));
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(17));
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(16));
-    { const bool c = BZ_D(4) == BZ_D(18); st<uint32_t>(call, (BZ_W(28) + 0xffffc124u), BZ_W(2)); if (c) { goto L_189554; } }
+    { const bool c = BZ_D(4) == BZ_D(18); st<uint32_t>(call, BZ_GP(sym::shapeCount), BZ_W(2)); if (c) { goto L_189554; } }
      if (call.callGuest(8, 0x1e7088u, 0x1891a4u)) return; // particleGetParticle__Fi
 L_1891a4:;
     BZ_D(21) = BZ_D(2) + BZ_D(0); if (call.callGuest(8, 0x1f6a50u, 0x1891acu)) return; // timerGetFieldsLastFrame__Fv
 L_1891ac:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc120u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeTime)));
     BZ_D(3) = bozo::sx32(BZ_W(3) - BZ_W(2));
-    { const bool c = BZ_SD(3) > 0; st<uint32_t>(call, (BZ_W(28) + 0xffffc120u), BZ_W(3)); if (c) { goto L_189274; } }
+    { const bool c = BZ_SD(3) > 0; st<uint32_t>(call, BZ_GP(sym::LightningStrikeTime), BZ_W(3)); if (c) { goto L_189274; } }
     BZ_D(16) = 0x500000ull;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(21) + 0x2d60u)));
     BZ_D(16) = bozo::sx32(BZ_W(16) + 0xffffe440u);
@@ -201,34 +196,34 @@ L_1891e8:;
 L_189204:;
     BZ_D(2) = BZ_D(2) & 0xffull;
     BZ_D(3) = bozo::sx32(BZ_W(2) + 0x1fu);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc120u), BZ_W(3)); if (call.callGuest(8, 0x21d228u, 0x189214u)) return;
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeTime), BZ_W(3)); if (call.callGuest(8, 0x21d228u, 0x189214u)) return;
 L_189214:;
     BZ_D(2) = BZ_D(2) & 0x1full;
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1u);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc128u), BZ_W(2)); if (call.callGuest(8, 0x21d228u, 0x189224u)) return;
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeDuration), BZ_W(2)); if (call.callGuest(8, 0x21d228u, 0x189224u)) return;
 L_189224:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc128u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeDuration)));
     BZ_D(2) = BZ_D(2) & 0x1full;
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc134u), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeTarget), BZ_W(0));
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc12cu), BZ_W(3)); if (call.callGuest(8, 0x21d228u, 0x18923cu)) return;
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeCloudGlow), BZ_W(3)); if (call.callGuest(8, 0x21d228u, 0x18923cu)) return;
 L_18923c:;
     BZ_D(16) = 0x480000ull;
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc130u), BZ_W(2));
-    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x61d0u); if (call.callGuest(8, 0x21d228u, 0x18924cu)) return;
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeShape), BZ_W(2));
+    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x61d0u); if (call.callGuest(8, 0x21d228u, 0x18924cu)) return; // hue_804
 L_18924c:;
     BZ_D(2) = BZ_D(2) & 0x3ull;
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_D(4) = 0x1b0000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(16));
     BZ_D(4) = BZ_D(4) | 0x3804ull;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
     BZ_D(4) = bozo::sx32(BZ_W(5) + BZ_W(4));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc138u), BZ_W(3)); if (call.callGuest(8, 0x1734b8u, 0x189274u)) return; // terminateCloudSound__10CloudSound
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeColor), BZ_W(3)); if (call.callGuest(8, 0x1734b8u, 0x189274u)) return; // terminateCloudSound__10CloudSound
 L_189274:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc134u)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc120u))); if (c) { goto L_1893d0; } }
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeTarget)));
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeTime))); if (c) { goto L_1893d0; } }
      if (call.callGuest(8, 0x21d228u, 0x189288u)) return;
 L_189288:;
     BZ_D(2) = BZ_D(2) & 0xaaull;
@@ -245,19 +240,19 @@ L_189288:;
     st<uint32_t>(call, BZ_W(29), BZ_W(2)); if (call.callGuest(8, 0x1e7e98u, 0x1892bcu)) return; // particleElectricArcPairs__Fffi
 L_1892bc:;
     BZ_D(19) = BZ_D(2) + BZ_D(0);
-    { const bool c = BZ_D(19) == BZ_D(18); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc124u))); if (c) { goto L_189438; } }
+    { const bool c = BZ_D(19) == BZ_D(18); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shapeCount))); if (c) { goto L_189438; } }
     BZ_D(2) = BZ_D(2) & 0x3ull;
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(21) + 0x2d60u))); goto L_1892e4; } }
      if (call.callGuest(8, 0x21d228u, 0x1892dcu)) return;
 L_1892dc:;
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc130u), BZ_W(2));
+    st<uint32_t>(call, BZ_GP(sym::LightningStrikeShape), BZ_W(2));
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(21) + 0x2d60u)));
 L_1892e4:;
     BZ_D(4) = bozo::sx32(BZ_W(29) + 0x10u);
-    BZ_D(17) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc130u)));
+    BZ_D(17) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeShape)));
     BZ_D(6) = bozo::sx32(BZ_W(21) + 0x2cf0u); if (call.callGuest(8, 0x1daef0u, 0x1892f4u)) return; // mathfAddVector__FP8_fvectorT0T0
 L_1892f4:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc13cu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningNumTargets)));
     { const bool c = BZ_SD(2) <= 0; BZ_D(16) = BZ_D(0) + BZ_D(0); if (c) { goto L_1893a4; } }
     BZ_D(20) = 0x480000ull;
     BZ_D(18) = bozo::sx32(BZ_W(29) + 0x20u);
@@ -295,7 +290,7 @@ L_189310:;
     BZ_F(2) = bozo::fadd(ctx, BZ_F(2), BZ_F(0));
     st<uint32_t>(call, (BZ_W(29) + 0x24u), BZ_F(2)); if (call.callGuest(8, 0x1e7f70u, 0x18938cu)) return; // particleElectricArcAddPair__FiP8_fvectorT1i
 L_18938c:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc13cu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningNumTargets)));
     BZ_D(2) = BZ_SD(16) < BZ_SD(2) ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(3) = bozo::sx32(BZ_W(16) << 2); if (c) { if (call.checkpoint(32, 0x189310u)) return; goto L_189310; } }
      goto L_1893a8;
@@ -309,9 +304,9 @@ L_1893b0:;
     { const bool c = BZ_SD(2) <= 0; BZ_D(5) = BZ_D(0) + BZ_D(0); if (c) { goto L_18943c; } }
     BZ_D(6) = BZ_D(29) + BZ_D(0); if (call.callGuest(8, 0x1e22f0u, 0x1893c8u)) return;
 L_1893c8:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc120u))); goto L_189440;
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeTime))); goto L_189440;
 L_1893d0:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc128u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeDuration)));
     BZ_D(2) = BZ_SD(3) < BZ_SD(2) ? 1u : 0u;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(22) = 0x480000ull; if (c) { goto L_189458; } }
      if (call.callGuest(8, 0x21d228u, 0x1893e8u)) return;
@@ -319,7 +314,7 @@ L_1893e8:;
     BZ_D(1) = 0x3f000000ull;
     BZ_F(14) = BZ_W(1);
     BZ_D(2) = BZ_D(2) & 0xaaull;
-    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc138u)));
+    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeColor)));
     BZ_D(2) = bozo::sx32(BZ_W(2) << 24);
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = 0x500000ull;
@@ -328,24 +323,24 @@ L_1893e8:;
     BZ_D(1) = 0x41a00000ull;
     BZ_F(13) = BZ_W(1);
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffe440u);
-    BZ_D(9) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc130u)));
+    BZ_D(9) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeShape)));
     BZ_D(6) = BZ_D(2) | BZ_D(7);
     BZ_F(15) = BZ_F(14);
     BZ_D(8) = bozo::sx32(BZ_W(0) + 0x3u);
     BZ_D(10) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x1e74c0u, 0x189430u)) return; // particleElectricArc__FP8_fvectorT0UiUiffffiUiUi
 L_189430:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc120u))); goto L_189440;
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeTime))); goto L_189440;
 L_189438:;
     BZ_D(22) = 0x480000ull;
 L_18943c:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc120u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeTime)));
 L_189440:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc128u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeDuration)));
     BZ_D(2) = BZ_SD(3) < BZ_SD(2) ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x80u); if (c) { goto L_189490; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc12cu))); goto L_18945c;
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeCloudGlow))); goto L_18945c;
 L_189458:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc12cu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::LightningStrikeCloudGlow)));
 L_18945c:;
     BZ_D(2) = BZ_SD(2) < BZ_SD(3) ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x80u); if (c) { goto L_189490; } }
@@ -361,7 +356,7 @@ L_189470:;
 L_189490:;
     st<uint32_t>(call, (BZ_W(21) + 0x2e50u), BZ_W(2));
 L_189494:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc124u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shapeCount)));
     BZ_D(2) = BZ_D(4) & 0x600ull;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = BZ_D(4) & 0x7ffull; if (c) { goto L_1894f0; } }
     BZ_D(17) = bozo::sx32(BZ_W(22) + 0x61e0u);

@@ -1,6 +1,9 @@
 // TMB decompilation: timer, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -255,15 +258,6 @@ TMB_ROUTINE(0x1f6a28, "timerGetCurTics__Fv", leaf, none)
     { BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(2)); return; }
 }
 
-// timerSetFieldsLastFrame__Fi
-TMB_ROUTINE(0x1f6a58, "timerSetFieldsLastFrame__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd114u)));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffd108u), BZ_W(4));
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffd110u), BZ_W(2)); return; }
-}
-
 // timerSetMinUpdateRate__Fi
 TMB_ROUTINE(0x1f6a68, "timerSetMinUpdateRate__Fi", calls, none)
 {
@@ -331,13 +325,6 @@ TMB_ROUTINE(0x1f6b28, "timerGetMinUpdateRate__Fv", leaf, none)
 {
     TMB_LIFTED;
     { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd12cu))); return; }
-}
-
-// timerGetFrameStart__Fv
-TMB_ROUTINE(0x1f6b30, "timerGetFrameStart__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd120u))); return; }
 }
 
 }

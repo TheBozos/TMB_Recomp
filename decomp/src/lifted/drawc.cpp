@@ -1,6 +1,9 @@
 // TMB decompilation: drawc, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -86,7 +89,7 @@ TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0xe0u), BZ_D(22));
     BZ_D(20) = bozo::sx32(BZ_W(16) << 1);
     st<uint64_t>(call, (BZ_W(29) + 0xd0u), BZ_D(21));
-    BZ_D(19) = bozo::sx32(BZ_W(4) + 0xffffdf00u);
+    BZ_D(19) = bozo::sx32(BZ_W(4) + 0xffffdf00u); // drawGifBuf
     st<uint64_t>(call, (BZ_W(29) + 0xa0u), BZ_D(18));
     st<uint64_t>(call, (BZ_W(29) + 0x90u), BZ_D(17));
     BZ_D(1) = 0x3f800000ull;
@@ -190,7 +193,7 @@ L_1c1d6c:;
 L_1c1d78:;
     BZ_D(2) = 0x7fff0000ull;
     BZ_D(3) = 0x490000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(3) + 0xffffdf00u);
+    BZ_D(5) = bozo::sx32(BZ_W(3) + 0xffffdf00u); // drawGifBuf
     BZ_D(2) = BZ_D(2) | 0xffffull;
     BZ_D(4) = 0x10000000ull;
     BZ_D(5) = BZ_D(5) & BZ_D(2);
@@ -260,7 +263,7 @@ TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0xe0u), BZ_D(22));
     BZ_D(23) = 0x490000ull;
     st<uint64_t>(call, (BZ_W(29) + 0xc0u), BZ_D(20));
-    BZ_D(17) = bozo::sx32(BZ_W(23) + 0x1f00u);
+    BZ_D(17) = bozo::sx32(BZ_W(23) + 0x1f00u); // drawGifLineBuf
     st<uint64_t>(call, (BZ_W(29) + 0xb0u), BZ_D(19));
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0xa0u), BZ_D(18));

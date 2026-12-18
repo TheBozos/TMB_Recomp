@@ -1,6 +1,9 @@
 // TMB decompilation: hiertrav, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -220,7 +223,7 @@ L_1d5430:;
 L_1d547c:;
     BZ_D(29) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x298u)));
     BZ_D(2) = 0x4c0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xa78u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xa78u); // hierAlpList
     BZ_D(9) = bozo::sx32(BZ_W(9) << 4);
     BZ_D(28) = bozo::sx32(BZ_W(16) + 0x290u);
     BZ_D(9) = bozo::sx32(BZ_W(9) + BZ_W(2));
@@ -359,7 +362,7 @@ L_1d56d0:;
     BZ_D(22) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x68u)));
     BZ_D(8) = bozo::sx32(BZ_W(22) << 4);
     BZ_D(9) = 0x4c0000ull;
-    BZ_D(9) = bozo::sx32(BZ_W(9) + 0xa78u);
+    BZ_D(9) = bozo::sx32(BZ_W(9) + 0xa78u); // hierAlpList
     BZ_D(8) = bozo::sx32(BZ_W(8) + BZ_W(9));
     st<uint32_t>(call, BZ_W(8), BZ_W(21));
     BZ_D(5) = BZ_D(29) + BZ_D(0);

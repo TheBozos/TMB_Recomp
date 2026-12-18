@@ -1,6 +1,9 @@
 // TMB decompilation: CsColor, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -14,30 +17,6 @@ TMB_ROUTINE(0x1c00d0, "__Q27CsColor4Data", leaf, none)
     st<uint32_t>(call, BZ_W(4), BZ_W(0));
     st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_F(0));
     { st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(0)); return; }
-}
-
-// isEnabled__7CsColorv
-TMB_ROUTINE(0x1c00f0, "isEnabled__7CsColorv", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x500000ull;
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x43d8u))); return; }
-}
-
-// contrast__7CsColorv
-TMB_ROUTINE(0x1c0100, "contrast__7CsColorv", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x500000ull;
-    { BZ_F(0) = ld<uint32_t>(call, (BZ_W(2) + 0x43dcu)); return; }
-}
-
-// brightness__7CsColorv
-TMB_ROUTINE(0x1c0110, "brightness__7CsColorv", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x500000ull;
-    { BZ_F(0) = ld<uint32_t>(call, (BZ_W(2) + 0x43e0u)); return; }
 }
 
 // load__7CsColorPCQ27CsColor4Data

@@ -1,6 +1,9 @@
 // TMB decompilation: clapper, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -64,7 +67,7 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffc0u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     BZ_D(3) = 0x1b0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
@@ -293,7 +296,7 @@ L_11553c:;
     BZ_D(18) = bozo::sx32(BZ_W(18) + 0x30u);
 L_115548:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(16)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (c) { goto L_115560; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (c) { goto L_115560; } }
     BZ_D(5) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x115b28u, 0x11555cu)) return; // ReattachCamera__7TheGamei
 L_11555c:;
     st<uint32_t>(call, BZ_W(16), BZ_W(0));
@@ -637,9 +640,9 @@ L_1159b4:;
     st<uint32_t>(call, BZ_W(5), BZ_W(17));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
     st<uint8_t>(call, (BZ_W(17) + 0x480u), static_cast<uint8_t>(BZ_W(2)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (call.callGuest(8, 0x133dc0u, 0x1159c8u)) return; // InitTakeHitInfo__7TheGame
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (call.callGuest(8, 0x133dc0u, 0x1159c8u)) return; // InitTakeHitInfo__7TheGame
 L_1159c8:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb0u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::interactives)));
     BZ_D(5) = BZ_D(19) + BZ_D(0);
     BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x70u)));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0xfu);
@@ -685,12 +688,12 @@ L_115a60:;
     BZ_F(0) = BZ_W(0);
     bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(0), BZ_F(1)));
     { const bool c = !bozo::fcond(ctx); st<uint32_t>(call, BZ_W(2), BZ_W(17)); if (c) { goto L_115ab0; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(6) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x115b38u, 0x115aa8u)) return; // DetachCamera__7TheGameiP8_fvector
 L_115aa8:;
     BZ_D(16) = BZ_D(18) + BZ_D(0); goto L_115acc;
 L_115ab0:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(6) = BZ_D(22) + BZ_D(0); if (call.callGuest(8, 0x115b38u, 0x115abcu)) return; // DetachCamera__7TheGameiP8_fvector
 L_115abc:;
     BZ_D(16) = BZ_D(18) + BZ_D(0); goto L_115acc;

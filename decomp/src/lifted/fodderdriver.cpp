@@ -1,6 +1,9 @@
 // TMB decompilation: fodderdriver, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -8,7 +11,7 @@ namespace
 TMB_ROUTINE(0x12bde0, "init__12FodderDriverP15AttractorPoints", leaf, none)
 {
     TMB_LIFTED;
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffbb34u), BZ_W(4)); return; }
+    { st<uint32_t>(call, BZ_GP(sym::FodderDriver_s_points), BZ_W(4)); return; }
 }
 
 TMB_WAITS(0x12bde0);
@@ -45,7 +48,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
     BZ_D(17) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x80u), BZ_D(31));
     BZ_D(5) = bozo::sx32(BZ_W(29) + 0x10u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(20) = bozo::sx32(BZ_W(17) + 0x50u);
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x2018u)));
     BZ_D(21) = bozo::sx32(BZ_W(17) + 0x40u);
@@ -56,7 +59,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
     st<uint32_t>(call, (BZ_W(17) + 0x4u), BZ_W(2));
     st<uint32_t>(call, (BZ_W(17) + 0x8u), BZ_W(3)); if (call.callGuest(8, 0x1342a0u, 0x12be44u)) return; // gameCheckStartPoint__7TheGamePib
 L_12be44:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbb34u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::FodderDriver_s_points)));
     BZ_D(4) = BZ_D(0) + BZ_D(0);
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x10u)));
     BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
@@ -67,7 +70,7 @@ L_12be44:;
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffffffu); if (call.callGuest(8, 0x1dc248u, 0x12be6cu)) return; // mathfRand__Fii
 L_12be6c:;
     BZ_D(2) = bozo::sx32(BZ_W(2) << 1);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbb34u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::FodderDriver_s_points)));
     BZ_D(16) = bozo::sx32(BZ_W(16) + BZ_W(2));
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x10u)));
     BZ_D(3) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, (BZ_W(16) + 0x10u))));
@@ -547,7 +550,7 @@ L_12c4c8:;
     BZ_F(1) = BZ_W(1);
     BZ_F(2) = ld<uint32_t>(call, (BZ_W(17) + 0x48u));
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x314u));
-    BZ_F(4) = ld<uint32_t>(call, (BZ_W(28) + 0xffffbb38u));
+    BZ_F(4) = ld<uint32_t>(call, BZ_GP(sym::FodderDriver_s_speedFactor));
     BZ_F(3) = bozo::fsub(ctx, BZ_F(1), BZ_F(3));
     BZ_F(2) = BZ_F(2) & 0x7FFFFFFFu;
     BZ_F(5) = ld<uint32_t>(call, (BZ_W(4) + 0x2c4u));
@@ -686,7 +689,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
     BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x14u)));
     BZ_D(2) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(7) + 0x1eu))));
     BZ_D(2) = BZ_SD(2) < 2ll ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbb34u))); if (c) { goto L_12c67c; } }
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::FodderDriver_s_points))); if (c) { goto L_12c67c; } }
     BZ_D(20) = bozo::sx32(BZ_W(16) + 0x60u);
     BZ_D(3) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, (BZ_W(7) + 0x10u))));
     BZ_D(6) = BZ_D(7) + BZ_D(0);
@@ -719,7 +722,7 @@ L_12c6b0:;
     BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x14u)));
 L_12c6b4:;
     BZ_D(3) = bozo::sx32(BZ_W(17) << 1);
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbb34u)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::FodderDriver_s_points)));
     BZ_D(3) = bozo::sx32(BZ_W(7) + BZ_W(3));
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x10u)));
     BZ_D(2) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, (BZ_W(3) + 0x10u))));
@@ -964,7 +967,7 @@ L_12c9a8:;
     { const bool c = BZ_SD(2) <= 0; BZ_F(22) = bozo::fmul(ctx, BZ_F(20), BZ_F(0)); if (c) { goto L_12cb10; } }
     BZ_D(3) = bozo::sx32(BZ_W(18) << 1);
 L_12c9d0:;
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbb34u)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::FodderDriver_s_points)));
     BZ_D(3) = bozo::sx32(BZ_W(8) + BZ_W(3));
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x10u)));
     BZ_D(2) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, (BZ_W(3) + 0x10u))));
@@ -1233,7 +1236,7 @@ TMB_ROUTINE(0x12cd30, "getHalfLaneWidth__12FodderDriverP12AttractPoint", leaf, n
     case 0x12cd68u: goto L_12cd68;
     default: break;
     }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = 0x1b0000ull;
     BZ_D(6) = BZ_D(5) + BZ_D(0);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(4));

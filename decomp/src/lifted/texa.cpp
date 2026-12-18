@@ -1,6 +1,9 @@
 // TMB decompilation: texa, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -45,7 +48,7 @@ L_1fba20:;
     { const uint32_t target = BZ_W(31);  if (innerDepth) switch (target) { case 0x1fba84u: --innerDepth; if (bozo::innerReturn(rdram, ctx, rt, 0x1fba84u)) return; goto L_1fba84; case 0x1fbad4u: --innerDepth; if (bozo::innerReturn(rdram, ctx, rt, 0x1fbad4u)) return; goto L_1fbad4; case 0x1fbba4u: --innerDepth; if (bozo::innerReturn(rdram, ctx, rt, 0x1fbba4u)) return; goto L_1fbba4; default: break; } if (recursed && target != 0x1fba84u && target != 0x1fbad4u && target != 0x1fbba4u && bozo_jump(rdram, ctx, rt, target)) return; return; }
 L_1fba28:;
     BZ_D(3) = 0x500000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffbbc4u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffbbc4u); // displayBuffer
     BZ_D(2) = 0x28120000ull;
     BZ_D(10) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
     BZ_D(2) = BZ_D(2) | 0x8000ull;
@@ -190,7 +193,7 @@ L_1fbc6c:;
     BZ_D(18) = bozo::sx32(BZ_W(0) + 0x7fffu);
     { const bool c = BZ_D(7) == BZ_D(0); st<uint32_t>(call, BZ_W(19), BZ_W(17)); if (c) { goto L_1fbcac; } }
     BZ_D(25) = 0x4d0000ull;
-    BZ_D(25) = bozo::sx32(BZ_W(25) + 0x1930u);
+    BZ_D(25) = bozo::sx32(BZ_W(25) + 0x1930u); // texInfo
     BZ_D(7) = bozo::sx32(BZ_W(7) << 4);
     BZ_D(7) = bozo::sx32(BZ_W(7) + BZ_W(25));
     BZ_D(11) = bozo::sx32(BZ_W(0) + 0x7fffu);

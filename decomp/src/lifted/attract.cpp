@@ -1,18 +1,12 @@
 // TMB decompilation: attract, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// addOccupant__12AttractPointP7Vehicle
-TMB_ROUTINE(0x108af8, "addOccupant__12AttractPointP7Vehicle", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0xcu)));
-    st<uint32_t>(call, (BZ_W(5) + 0x2014u), BZ_W(2));
-    { st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(5)); return; }
-}
-
 // removeOccupant__12AttractPointP7Vehicle
 TMB_ROUTINE(0x108b08, "removeOccupant__12AttractPointP7Vehicle", calls, none)
 {
@@ -96,7 +90,7 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(16))); if (call.callGuest(8, 0x109fb8u, 0x108bc8u)) return; // attractiCountPoints__FP12AttractPoint
 L_108bc8:;
-    BZ_D(11) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(11) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x150000ull;
     st<uint32_t>(call, (BZ_W(16) + 0x248u), BZ_W(2));
     BZ_D(3) = BZ_D(3) | 0xba50ull;
@@ -286,7 +280,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffff80u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(20));
     BZ_D(3) = 0x1b0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(19));
@@ -759,7 +753,7 @@ TMB_ROUTINE(0x109430, "attractGetStartPoint__15AttractorPoints", calls, none)
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     BZ_D(2) = 0x1b0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));

@@ -1,6 +1,9 @@
 // TMB decompilation: mallocr, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -29,7 +32,7 @@ TMB_ROUTINE(0x21c638, "malloc_extend_top", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffff60u);
     BZ_D(2) = 0x4e0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x70u), BZ_D(23));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x42a0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x42a0u); // o__malloc_av_
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(22));
     BZ_D(6) = 0x4e0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(21));
@@ -47,14 +50,14 @@ TMB_ROUTINE(0x21c638, "malloc_extend_top", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(20));
     BZ_D(20) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x8u)));
-    BZ_D(3) = ld<uint64_t>(call, (BZ_W(6) + 0x46b0u));
+    BZ_D(3) = ld<uint64_t>(call, (BZ_W(6) + 0x46b0u)); // o__malloc_top_pad
     BZ_D(2) = 0xffffffffffff0000ull;
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(20) + 0x4u)));
     BZ_D(2) = BZ_D(2) | 0xfffcull;
     BZ_D(5) = BZ_D(5) + BZ_D(3);
     BZ_D(19) = BZ_D(6) & BZ_D(2);
     BZ_D(5) = BZ_D(5) + 0x10ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(22) + 0x46b8u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(22) + 0x46b8u))); // o__malloc_sbrk_base
     BZ_D(18) = BZ_D(5) << 32;
     BZ_D(18) = static_cast<uint64_t>(BZ_SD(18) >> 32);
     { const bool c = BZ_D(2) == BZ_D(16); BZ_D(21) = bozo::sx32(BZ_W(20) + BZ_W(19)); if (c) { goto L_21c6d8; } }
@@ -76,12 +79,12 @@ L_21c6e4:;
     { const bool c = BZ_D(20) != BZ_D(4); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x90u)); if (c) { goto L_21c860; } }
 L_21c704:;
     BZ_D(30) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(30) + 0x46d0u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(30) + 0x46d0u))); // o__malloc_current_mallinfo
     BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(18));
-    { const bool c = BZ_D(17) != BZ_D(21); st<uint32_t>(call, (BZ_W(30) + 0x46d0u), BZ_W(3)); if (c) { goto L_21c734; } }
+    { const bool c = BZ_D(17) != BZ_D(21); st<uint32_t>(call, (BZ_W(30) + 0x46d0u), BZ_W(3)); if (c) { goto L_21c734; } } // o__malloc_current_mallinfo
     BZ_D(5) = 0x4e0000ull;
     BZ_D(2) = bozo::sx32(BZ_W(18) + BZ_W(19));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x42a0u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x42a0u); // o__malloc_av_
     BZ_D(2) = BZ_D(2) | 0x1ull;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x8u)));
     st<uint32_t>(call, (BZ_W(3) + 0x4u), BZ_W(2)); goto L_21c82c;
@@ -119,7 +122,7 @@ L_21c798:;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(16));
     BZ_D(5) = 0x4e0000ull;
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(16));
-    BZ_D(4) = bozo::sx32(BZ_W(5) + 0x42a0u);
+    BZ_D(4) = bozo::sx32(BZ_W(5) + 0x42a0u); // o__malloc_av_
     BZ_D(2) = BZ_D(2) | 0x1ull;
     st<uint32_t>(call, (BZ_W(30) + 0x46d0u), BZ_W(3));
     st<uint32_t>(call, (BZ_W(17) + 0x4u), BZ_W(2));
@@ -146,15 +149,15 @@ L_21c7e8:;
 L_21c82c:;
     BZ_D(5) = 0x4e0000ull;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(30) + 0x46d0u)));
-    BZ_D(2) = ld<uint64_t>(call, (BZ_W(5) + 0x46c0u));
+    BZ_D(2) = ld<uint64_t>(call, (BZ_W(5) + 0x46c0u)); // o__malloc_max_sbrked_mem
     BZ_D(2) = BZ_D(2) < BZ_D(3) ? 1u : 0u;
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = BZ_D(3) + BZ_D(0); if (c) { goto L_21c848; } }
-    st<uint64_t>(call, (BZ_W(5) + 0x46c0u), BZ_D(3));
+    st<uint64_t>(call, (BZ_W(5) + 0x46c0u), BZ_D(3)); // o__malloc_max_sbrked_mem
 L_21c848:;
     BZ_D(3) = 0x4e0000ull;
-    BZ_D(2) = ld<uint64_t>(call, (BZ_W(3) + 0x46c8u));
+    BZ_D(2) = ld<uint64_t>(call, (BZ_W(3) + 0x46c8u)); // o__malloc_max_total_mem
     BZ_D(2) = BZ_D(2) < BZ_D(4) ? 1u : 0u;
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { st<uint64_t>(call, (BZ_W(3) + 0x46c8u), BZ_D(4)); goto L_21c85c; } }
+    { const bool c = BZ_D(2) != BZ_D(0); if (c) { st<uint64_t>(call, (BZ_W(3) + 0x46c8u), BZ_D(4)); goto L_21c85c; } } // o__malloc_max_total_mem
 L_21c85c:;
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x90u));
 L_21c860:;
@@ -202,7 +205,7 @@ TMB_ROUTINE(0x221588, "_malloc_trim_r", calls, none)
 L_2215b0:;
     BZ_D(2) = 0x4e0000ull;
     BZ_D(3) = 0xffffffffffff0000ull;
-    BZ_D(20) = bozo::sx32(BZ_W(2) + 0x42a0u);
+    BZ_D(20) = bozo::sx32(BZ_W(2) + 0x42a0u); // o__malloc_av_
     BZ_D(3) = BZ_D(3) | 0xfffcull;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(20) + 0x8u)));
     BZ_D(16) = BZ_D(16) << 32;
@@ -250,7 +253,7 @@ L_221654:;
     BZ_D(2) = BZ_D(2) << 32;
     BZ_D(2) = static_cast<uint64_t>(BZ_SD(2) >> 32);
     BZ_D(3) = bozo::sx32(BZ_W(5) - BZ_W(3));
-    st<uint32_t>(call, (BZ_W(4) + 0x46d0u), BZ_W(3));
+    st<uint32_t>(call, (BZ_W(4) + 0x46d0u), BZ_W(3)); // o__malloc_current_mallinfo
     st<uint32_t>(call, (BZ_W(6) + 0x4u), BZ_W(2));
 L_221690:;
     BZ_D(4) = BZ_D(18) + BZ_D(0); if (call.callGuest(8, 0x21d180u, 0x221698u)) return; // __malloc_unlock
@@ -265,7 +268,7 @@ L_2216a0:;
     BZ_D(3) = 0x4e0000ull;
     st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(2));
     BZ_D(4) = BZ_D(18) + BZ_D(0);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x46d0u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x46d0u))); // o__malloc_current_mallinfo
     BZ_D(2) = bozo::sx32(BZ_W(2) - BZ_W(19));
     st<uint32_t>(call, (BZ_W(3) + 0x46d0u), BZ_W(2)); if (call.callGuest(8, 0x21d180u, 0x2216d0u)) return; // __malloc_unlock
 L_2216d0:;

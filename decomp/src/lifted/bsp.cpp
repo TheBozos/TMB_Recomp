@@ -1,6 +1,9 @@
 // TMB decompilation: bsp, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -8,7 +11,7 @@ namespace
 TMB_ROUTINE(0x201310, "bspVecTest__FP8_hierbspP8_fvectorT1P10_bspresult", calls, none)
 {
     TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(28) + 0xffffce48u), BZ_W(7)); call.jumpGuest(0x201318u); return; /* bspVecTestIn__FP8_hierbspP8_fvectorT1 */
+    st<uint32_t>(call, BZ_GP(sym::gRet), BZ_W(7)); call.jumpGuest(0x201318u); return; /* bspVecTestIn__FP8_hierbspP8_fvectorT1 */
     call.jumpGuest(0x201318u); return; // falls through
 }
 
@@ -56,7 +59,7 @@ L_201318:;
     BZ_D(17) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(31));
     BZ_D(4) = bozo::sx32(BZ_W(17) + 0x10u);
-    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffce48u))); if (call.callGuest(8, 0x201660u, 0x20134cu)) return;
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::gRet))); if (call.callGuest(8, 0x201660u, 0x20134cu)) return;
 L_20134c:;
     BZ_F(3) = ld<uint32_t>(call, BZ_W(29));
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(28) + 0xffffba14u));

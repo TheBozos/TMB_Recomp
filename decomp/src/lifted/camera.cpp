@@ -1,6 +1,9 @@
 // TMB decompilation: camera, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -305,7 +308,7 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
     { const bool c = BZ_D(16) == BZ_D(0); st<uint32_t>(call, BZ_W(3), BZ_W(18)); if (c) { goto L_113378; } }
      if (call.callGuest(8, 0x1fe510u, 0x1131e0u)) return; // viewGetScreenDisplay__Fv
 L_1131e0:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (c) { goto L_113298; } }
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (c) { goto L_113298; } }
     BZ_D(4) = 0x1b0000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x3db8u)));
@@ -849,7 +852,7 @@ L_113774:;
     BZ_D(2) = bozo::sx32(BZ_W(22) + 0x4404u);
     BZ_D(17) = bozo::sx32(BZ_W(2) + BZ_W(30));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(17)));
-    { const bool c = BZ_D(3) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (c) { goto L_1137e0; } }
+    { const bool c = BZ_D(3) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (c) { goto L_1137e0; } }
     BZ_D(3) = 0x1a0000ull;
     BZ_D(3) = BZ_D(3) | 0x8000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -959,7 +962,7 @@ L_11392c:;
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(4));
     BZ_D(5) = 0x230000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x68u), BZ_D(6));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x50a0u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x50a0u); // hoodCamMat
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0xd4u)));
     BZ_D(4) = BZ_D(17) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(29) + 0x104u), BZ_W(23));
@@ -1978,7 +1981,7 @@ L_11497c:;
     BZ_D(17) = bozo::sx32(BZ_W(16) + 0x4414u); goto L_1149c8;
 L_114990:;
     { const bool c = BZ_D(3) != BZ_D(2); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x5u); if (c) { goto L_1149bc; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1a0000ull;
     BZ_D(3) = BZ_D(3) | 0x8000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -1998,11 +2001,11 @@ L_1149d0:;
     { const bool c = BZ_D(3) == BZ_D(0); BZ_D(17) = bozo::sx32(BZ_W(16) + 0x4414u); if (c) { goto L_114a04; } }
     BZ_D(2) = bozo::sx32(BZ_W(17) + BZ_W(19));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
-    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (c) { goto L_114a08; } }
+    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (c) { goto L_114a08; } }
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x4u);
     st<uint32_t>(call, BZ_W(6), BZ_W(2)); goto L_114a6c;
 L_114a04:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
 L_114a08:;
     BZ_D(3) = 0x1a0000ull;
     BZ_D(3) = BZ_D(3) | 0x8000ull;
@@ -2016,7 +2019,7 @@ L_114a2c:;
     st<uint32_t>(call, BZ_W(3), BZ_W(2)); goto L_114a6c;
 L_114a38:;
     { const bool c = BZ_D(3) != BZ_D(2); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x6u); if (c) { goto L_114a64; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1a0000ull;
     BZ_D(3) = BZ_D(3) | 0x8000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -2115,7 +2118,7 @@ TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
     { const bool c = BZ_D(16) == BZ_D(0); BZ_D(17) = BZ_D(0) + BZ_D(0); if (c) { goto L_114cec; } }
      if (call.callGuest(8, 0x1fe510u, 0x114b3cu)) return; // viewGetScreenDisplay__Fv
 L_114b3c:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (c) { goto L_114c04; } }
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (c) { goto L_114c04; } }
     BZ_D(4) = 0x1b0000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x3db8u)));
@@ -2323,7 +2326,7 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
     BZ_D(4) = BZ_D(3) + BZ_D(0);
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
     BZ_D(3) = 0x230000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x50e0u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x50e0u); // thisPOVcanBeMotionBlurred
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));

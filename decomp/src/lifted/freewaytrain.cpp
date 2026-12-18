@@ -1,6 +1,9 @@
 // TMB decompilation: freewaytrain, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -76,13 +79,13 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffc0u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbb54u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::g_restartTrains)));
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
     BZ_D(17) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
     { const bool c = BZ_D(2) == BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(16)); if (c) { goto L_12e2c8; } }
-    st<uint32_t>(call, (BZ_W(28) + 0xffffbb54u), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::g_restartTrains), BZ_W(0));
     BZ_D(16) = BZ_D(17) + BZ_D(0);
     BZ_D(18) = bozo::sx32(BZ_W(17) + 0x180u);
 L_12e2b0:;
@@ -128,7 +131,7 @@ TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, none)
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x100u);
     BZ_D(2) = BZ_D(5) & BZ_D(2);
     { const bool c = BZ_D(2) != BZ_D(3); BZ_D(2) = bozo::sx32(BZ_W(5) >> 7); if (c) { goto L_12e374; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1b0000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
     st<uint32_t>(call, (BZ_W(2) + 0x3ba0u), BZ_W(6)); goto L_12e36c;
@@ -139,7 +142,7 @@ L_12e33c:;
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x100u);
     BZ_D(2) = BZ_D(5) & BZ_D(2);
     { const bool c = BZ_D(2) != BZ_D(3); BZ_D(2) = bozo::sx32(BZ_W(5) >> 7); if (c) { goto L_12e374; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = 0x1b0000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
     st<uint32_t>(call, (BZ_W(2) + 0x3ba8u), BZ_W(6));
@@ -282,7 +285,7 @@ L_12e4bc:;
     BZ_F(5) = ld<uint32_t>(call, (BZ_W(18) + 0x18u));
     BZ_D(3) = 0x230000ull;
     BZ_F(1) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9054u));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x53c8u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x53c8u); // g_zAccel
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x50u)));
     BZ_D(5) = bozo::sx32(BZ_W(18) + 0x30u);
     BZ_F(5) = bozo::fsub(ctx, BZ_F(5), BZ_F(1));
@@ -329,7 +332,7 @@ L_12e578:;
     BZ_F(1) = ld<uint32_t>(call, (BZ_W(29) + 0x54u));
     BZ_D(2) = 0x230000ull;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x50u)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5380u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5380u); // g_explodeWait
     BZ_F(1) = bozo::fadd(ctx, BZ_F(1), BZ_F(0));
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x58u)));
     BZ_D(3) = bozo::sx32(BZ_W(4) << 2);
@@ -338,7 +341,7 @@ L_12e578:;
     { const bool c = BZ_D(6) != BZ_D(5); st<uint32_t>(call, (BZ_W(29) + 0x54u), BZ_F(1)); if (c) { goto L_12e690; } }
     BZ_D(2) = 0x230000ull;
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(18) + 0x18u));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x53b0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x53b0u); // g_zVel
     BZ_F(21) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9058u));
     BZ_D(2) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(1) = 0x3f800000ull;
@@ -359,7 +362,7 @@ L_12e5f4:;
     BZ_F(1) = ld<uint32_t>(call, (BZ_W(18) + 0x14u));
     BZ_D(2) = 0x230000ull;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x50u)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5330u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5330u); // g_carDestRotates
     BZ_F(1) = bozo::fadd(ctx, BZ_F(1), BZ_F(0));
     BZ_D(4) = bozo::sx32(BZ_W(18) + 0x40u);
     BZ_D(5) = bozo::sx32(BZ_W(5) << 4);
@@ -396,7 +399,7 @@ L_12e688:;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x58u))); goto L_12e754;
 L_12e690:;
     BZ_D(17) = 0x230000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(17) + 0x5398u);
+    BZ_D(2) = bozo::sx32(BZ_W(17) + 0x5398u); // g_endWait
     BZ_D(2) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
     BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffffecu);
@@ -515,7 +518,7 @@ L_12e81c:;
     BZ_D(8) = BZ_D(17) + BZ_D(0);
     BZ_F(15) = ld<uint32_t>(call, (BZ_W(28) + 0xffff905cu));
     BZ_F(13) = BZ_F(20);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(6) = BZ_D(19) + BZ_D(0);
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x14u)));
     BZ_D(9) = bozo::sx32(BZ_W(0) + 0x168u);
@@ -609,15 +612,6 @@ TMB_ROUTINE(0x12e948, "getPos__15FreewayTrainCarP8_fvector", calls, none)
     BZ_D(4) = BZ_D(5) + BZ_D(0);
     BZ_D(5) = bozo::sx32(BZ_W(2) + 0x30u); call.jumpGuest(0x1daf88u); return; /* mathfCopyVector__FP8_fvectorT0 */
     call.jumpGuest(0x12e958u); return; // falls through
-}
-
-// initBefore__15FreewayTrainCar
-TMB_ROUTINE(0x12e958, "initBefore__15FreewayTrainCar", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x58u), BZ_W(0));
-    st<uint32_t>(call, BZ_W(4), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x54u), BZ_W(0)); return; }
 }
 
 // initAfter__15FreewayTrainCar

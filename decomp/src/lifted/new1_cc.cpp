@@ -1,6 +1,9 @@
 // TMB decompilation: new1_cc, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -52,7 +55,7 @@ L_21ad00:;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(18) = 0x4f0000ull; if (c) { goto L_21ad68; } }
 L_21ad0c:;
     BZ_D(2) = 0x4f0000ull;
-    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x5f08u);
+    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x5f08u); // o_vt_9bad_alloc
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x4u);
     st<uint32_t>(call, BZ_W(29), BZ_W(17)); if (call.callGuest(8, 0x218920u, 0x21ad20u)) return; // __eh_alloc
 L_21ad20:;

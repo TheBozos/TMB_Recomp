@@ -1,10 +1,12 @@
 // TMB decompilation: view.c's accessors (the split-screen views: one per player, up to four).
 #include "globals.h"
+#include "symbols.h"
 #include "tmb/decomp/routine.h"
 
 #include <cstddef>
 
 namespace g = tmb::decomp::globals;
+namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
 
 namespace
@@ -156,4 +158,93 @@ TMB_ROUTINE(0x1fe560, "viewGetDef__Fi", leaf, v0)
 
     call.leave(3, infoAddress(view));
     call.leave(4, view << 4);
+}
+
+// viewGetRot(int)
+TMB_ROUTINE(0x1fd170, "viewGetRot__Fi", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    const int32_t value = call.read<int32_t>(((call.arg(0) << 4) + sym::viewInfo.address));
+    call.ret(value + 0x60u);
+
+    // The registers the original leaves.
+    call.leave(4, ((arg0 << 4) + sym::viewInfo.address)); // a0
+}
+
+// viewGetMat(int)
+TMB_ROUTINE(0x1fd190, "viewGetMat__Fi", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    const int32_t value = call.read<int32_t>(((call.arg(0) << 4) + sym::viewInfo.address));
+    call.ret(value + 0x20u);
+
+    // The registers the original leaves.
+    call.leave(4, ((arg0 << 4) + sym::viewInfo.address)); // a0
+}
+
+// viewGetTrans(int)
+TMB_ROUTINE(0x1fd1b0, "viewGetTrans__Fi", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    const int32_t value = call.read<int32_t>(((call.arg(0) << 4) + sym::viewInfo.address));
+    call.ret(value + 0x10u);
+
+    // The registers the original leaves.
+    call.leave(4, ((arg0 << 4) + sym::viewInfo.address)); // a0
+}
+
+// viewSetRot(_fvector *, int)
+TMB_ROUTINE(0x1fd1d0, "viewSetRot__FP8_fvectori", leaf, v0)
+{
+    const uint32_t arg1 = call.arg(1);
+    const float value = call.read<float>(call.arg(0));
+    const int32_t value2 = call.read<int32_t>(((call.arg(1) << 4) + sym::viewInfo.address));
+    call.write<float>(value2 + 0x60u, value);
+    const float value3 = call.read<float>(call.arg(0) + 0x4u);
+    call.write<float>(value2 + 0x64u, value3);
+    const float value4 = call.read<float>(call.arg(0) + 0x8u);
+    call.write<float>(value2 + 0x68u, value4);
+    call.ret(value2);
+    call.retFloat(value3);
+
+    // The registers the original leaves.
+    call.leave(5, ((arg1 << 4) + sym::viewInfo.address)); // a1
+    call.leaveF(0, value3);
+    call.leaveF(1, value4);
+}
+
+// viewSetTrans(_fvector *, int)
+TMB_ROUTINE(0x1fd200, "viewSetTrans__FP8_fvectori", leaf, v0)
+{
+    const uint32_t arg1 = call.arg(1);
+    const float value = call.read<float>(call.arg(0));
+    const int32_t value2 = call.read<int32_t>(((call.arg(1) << 4) + sym::viewInfo.address));
+    call.write<float>(value2 + 0x10u, value);
+    const float value3 = call.read<float>(call.arg(0) + 0x4u);
+    call.write<float>(value2 + 0x14u, value3);
+    const float value4 = call.read<float>(call.arg(0) + 0x8u);
+    call.write<float>(value2 + 0x18u, value4);
+    call.ret(value2);
+    call.retFloat(value3);
+
+    // The registers the original leaves.
+    call.leave(5, ((arg1 << 4) + sym::viewInfo.address)); // a1
+    call.leaveF(0, value3);
+    call.leaveF(1, value4);
+}
+
+// viewGetWorldToScreenMat(int)
+TMB_ROUTINE(0x1fde28, "viewGetWorldToScreenMat__Fi", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    call.ret(((call.arg(0) << 6) + sym::worldToScreenMat.address));
+
+    // The registers the original leaves.
+    call.leave(4, (arg0 << 6)); // a0
+}
+
+// viewSetAmbientFactor(float)
+TMB_ROUTINE(0x1fdf80, "viewSetAmbientFactor__Ff", leaf, none)
+{
+    call.write<float>(sym::viewAmbientFactor, call.farg(0));
 }

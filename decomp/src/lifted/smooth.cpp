@@ -1,22 +1,12 @@
 // TMB decompilation: smooth, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// smoothInit__FP10_smoothDatPfffffT1b
-TMB_ROUTINE(0x1ee1a8, "smoothInit__FP10_smoothDatPfffffT1b", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x20u), BZ_W(7));
-    st<uint32_t>(call, BZ_W(4), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_F(12));
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_F(13));
-    st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_F(14));
-    st<uint32_t>(call, (BZ_W(4) + 0x14u), BZ_F(15));
-    { st<uint32_t>(call, (BZ_W(4) + 0x1cu), BZ_W(6)); return; }
-}
-
 // smoothEasyIn__Fffff
 TMB_ROUTINE(0x1ee1c8, "smoothEasyIn__Fffff", leaf, none)
 {

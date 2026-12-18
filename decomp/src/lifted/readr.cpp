@@ -1,6 +1,9 @@
 // TMB decompilation: readr, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -22,7 +25,7 @@ TMB_ROUTINE(0x222fb0, "_read_r", calls, none)
     BZ_D(17) = 0x500000ull;
     BZ_D(5) = BZ_D(6) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    st<uint32_t>(call, (BZ_W(17) + 0xffffbfe8u), BZ_W(0));
+    st<uint32_t>(call, (BZ_W(17) + 0xffffbfe8u), BZ_W(0)); // errno_
     BZ_D(6) = BZ_D(7) + BZ_D(0); if (call.callGuest(8, 0x223b40u, 0x222fdcu)) return; // read
 L_222fdc:;
     BZ_D(3) = BZ_D(2) + BZ_D(0);

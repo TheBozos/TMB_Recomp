@@ -1,6 +1,9 @@
 // TMB decompilation: signal, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -243,7 +246,7 @@ TMB_ROUTINE(0x21d560, "raise", calls, none)
     BZ_D(5) = BZ_D(4) + BZ_D(0);
     BZ_D(2) = 0x4e0000ull;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu))); // o_impure_ptr
     st<uint64_t>(call, BZ_W(29), BZ_D(31));
      if (call.callGuest(8, 0x21d3b8u, 0x21d57cu)) return; // _raise_r
 L_21d57c:;
@@ -265,7 +268,7 @@ TMB_ROUTINE(0x21d588, "signal", calls, none)
     BZ_D(3) = 0x4e0000ull;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
     BZ_D(6) = BZ_D(5) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x429cu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x429cu))); // o_impure_ptr
     st<uint64_t>(call, BZ_W(29), BZ_D(31));
     BZ_D(5) = BZ_D(2) + BZ_D(0); if (call.callGuest(8, 0x21d328u, 0x21d5a8u)) return; // _signal_r
 L_21d5a8:;
@@ -285,7 +288,7 @@ TMB_ROUTINE(0x21d5b8, "_init_signal", calls, none)
     }
     BZ_D(2) = 0x4e0000ull;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu))); // o_impure_ptr
     st<uint64_t>(call, BZ_W(29), BZ_D(31));
      if (call.callGuest(8, 0x21d2b8u, 0x21d5d0u)) return; // _init_signal_r
 L_21d5d0:;
@@ -306,7 +309,7 @@ TMB_ROUTINE(0x21d5e0, "__sigtramp", calls, none)
     BZ_D(5) = BZ_D(4) + BZ_D(0);
     BZ_D(2) = 0x4e0000ull;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu))); // o_impure_ptr
     st<uint64_t>(call, BZ_W(29), BZ_D(31));
      if (call.callGuest(8, 0x21d4a8u, 0x21d5fcu)) return; // __sigtramp_r
 L_21d5fc:;

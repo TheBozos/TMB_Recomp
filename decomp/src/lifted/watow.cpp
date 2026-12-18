@@ -1,17 +1,12 @@
 // TMB decompilation: watow, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// InitWaterTowerBefore__10WaterTower
-TMB_ROUTINE(0x1b08e0, "InitWaterTowerBefore__10WaterTower", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x64u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x60u), BZ_W(0)); return; }
-}
-
 // InitWaterTowerAfter__10WaterTower
 TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
 {
@@ -294,7 +289,7 @@ L_1b0c5c:;
 L_1b0c70:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x14u)));
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x18u))); goto L_1b0c98; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb0u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::interactives)));
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x24u)));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x64u);
@@ -303,7 +298,7 @@ L_1b0c94:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x18u)));
 L_1b0c98:;
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x1cu))); goto L_1b0cbc; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb0u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::interactives)));
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x28u)));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x64u);
@@ -312,7 +307,7 @@ L_1b0cb8:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x1cu)));
 L_1b0cbc:;
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20u))); goto L_1b0ce0; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb0u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::interactives)));
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x2cu)));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x64u);
@@ -320,13 +315,13 @@ L_1b0cbc:;
 L_1b0cdc:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20u)));
 L_1b0ce0:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb0u))); if (c) { goto L_1b0d00; } }
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::interactives))); if (c) { goto L_1b0d00; } }
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x30u)));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x64u);
     BZ_D(7) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x142d98u, 0x1b0cfcu)) return; // DispatchHit__12InteractivesP8_fvectoriii
 L_1b0cfc:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb0u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::interactives)));
 L_1b0d00:;
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x34u)));

@@ -1,6 +1,9 @@
 // TMB decompilation: ef_pow, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -253,7 +256,7 @@ L_214d70:;
     BZ_F(12) = BZ_W(16);
     BZ_D(2) = 0x4f0000ull;
     BZ_D(7) = bozo::sx32(BZ_W(8) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x58c0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x58c0u); // bp
     BZ_D(2) = bozo::sx32(BZ_W(7) + BZ_W(2));
     BZ_D(1) = 0x3f800000ull;
     BZ_F(1) = BZ_W(1);
@@ -345,7 +348,7 @@ L_214d70:;
     BZ_D(1) = 0x3f760000ull;
     BZ_D(1) = BZ_D(1) | 0x384full;
     BZ_F(0) = BZ_W(1);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x58d0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x58d0u); // dp_l
     BZ_F(6) = bozo::fsub(ctx, BZ_F(14), BZ_F(2));
     BZ_D(2) = bozo::sx32(BZ_W(7) + BZ_W(2));
     BZ_F(1) = bozo::fmul(ctx, BZ_F(7), BZ_F(1));
@@ -355,7 +358,7 @@ L_214d70:;
     BZ_F(2) = BZ_W(1);
     BZ_D(2) = 0x4f0000ull;
     BZ_F(0) = bozo::fmul(ctx, BZ_F(6), BZ_F(0));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x58c8u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x58c8u); // dp_h
     BZ_F(2) = bozo::fmul(ctx, BZ_F(7), BZ_F(2));
     BZ_D(7) = bozo::sx32(BZ_W(7) + BZ_W(2));
     BZ_F(3) = ld<uint32_t>(call, BZ_W(7));

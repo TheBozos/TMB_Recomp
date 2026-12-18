@@ -1,6 +1,9 @@
 // TMB decompilation: csc, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -44,7 +47,7 @@ L_20ec08:;
 L_20ec64:;
     BZ_D(2) = 0x4e0000ull;
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x4u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x20acu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x20acu))); // o_theSceMpeg
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     st<uint32_t>(call, BZ_W(29), BZ_W(3)); if (call.callGuest(8, 0x208be8u, 0x20ec7cu)) return; // _dispatchMpegCallback
 L_20ec7c:;
@@ -91,12 +94,12 @@ TMB_ROUTINE(0x20ecd8, "_ch3dmaCSC", leaf, none)
     { const bool c = BZ_D(3) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_20ed24; } }
 L_20ed14:;
     BZ_D(3) = 0x4e0000ull;
-    st<uint32_t>(call, (BZ_W(3) + 0x2a78u), BZ_W(2));
+    st<uint32_t>(call, (BZ_W(3) + 0x2a78u), BZ_W(2)); // isCSCerror
     { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
 L_20ed24:;
     BZ_D(8) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(8) + 0x2a80u)));
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(7) = bozo::sx32(BZ_W(8) + 0x2a80u); if (c) { goto L_20ed74; } }
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(8) + 0x2a80u))); // o_cscDma
+    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(7) = bozo::sx32(BZ_W(8) + 0x2a80u); if (c) { goto L_20ed74; } } // o_cscDma
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0x4u)));
     BZ_D(2) = 0x10000000ull;
     BZ_D(2) = BZ_D(2) | 0xb010ull;
@@ -154,20 +157,20 @@ TMB_ROUTINE(0x20ed90, "_doCSC2", calls, none)
     BZ_D(4) = bozo::sx32(BZ_W(17) + BZ_W(4));
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(18));
     BZ_D(4) = BZ_D(4) & BZ_D(2);
-    BZ_D(3) = bozo::sx32(BZ_W(6) + 0x2a80u);
+    BZ_D(3) = bozo::sx32(BZ_W(6) + 0x2a80u); // o_cscDma
     st<uint64_t>(call, (BZ_W(29) + 0x70u), BZ_D(31));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x3ffu);
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(19));
     BZ_D(5) = BZ_D(0) | 0xffc0ull;
     st<uint32_t>(call, (BZ_W(3) + 0xcu), BZ_W(2));
     BZ_D(20) = 0x4e0000ull;
-    st<uint32_t>(call, (BZ_W(6) + 0x2a80u), BZ_W(0));
+    st<uint32_t>(call, (BZ_W(6) + 0x2a80u), BZ_W(0)); // o_cscDma
     BZ_D(18) = bozo::sx32(BZ_W(16) << 6);
     st<uint32_t>(call, (BZ_W(3) + 0x4u), BZ_W(4));
     BZ_D(6) = 0x10000000ull;
     st<uint32_t>(call, (BZ_W(3) + 0x8u), BZ_W(5));
     BZ_D(6) = BZ_D(6) | 0x2010ull;
-    st<uint32_t>(call, (BZ_W(20) + 0x2a78u), BZ_W(0));
+    st<uint32_t>(call, (BZ_W(20) + 0x2a78u), BZ_W(0)); // isCSCerror
 L_20ee00:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(6)));
     { const bool c = BZ_SD(2) < 0;  if (c) { if (call.checkpoint(32, 0x20ee00u)) return; goto L_20ee00; } }
@@ -267,7 +270,7 @@ TMB_ROUTINE(0x20ef40, "_csc_storeRefImage", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x70u), BZ_D(31));
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(19));
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(18));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(20) + 0x20acu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(20) + 0x20acu))); // o_theSceMpeg
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0xcu)));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x10u)));
     BZ_D(19) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x40u)));

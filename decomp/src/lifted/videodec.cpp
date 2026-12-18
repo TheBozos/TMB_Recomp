@@ -1,6 +1,9 @@
 // TMB decompilation: videodec, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -134,14 +137,6 @@ TMB_ROUTINE(0x1fe6c0, "videoDecEndPut__FP8VideoDeci", calls, none)
 }
 
 TMB_WAITS(0x1fe6c0);
-// videoDecReset__FP8VideoDec
-TMB_ROUTINE(0x1fe6c8, "videoDecReset__FP8VideoDec", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0xa8u), BZ_W(0));
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); return; }
-}
-
 // videoDecDelete__FP8VideoDec
 TMB_ROUTINE(0x1fe6d8, "videoDecDelete__FP8VideoDec", calls, none)
 {
@@ -178,21 +173,6 @@ TMB_ROUTINE(0x1fe710, "videoDecAbort__FP8VideoDec", leaf, none)
 }
 
 TMB_PORT_ORIGINAL(0x1fe710);
-// videoDecGetState__FP8VideoDec
-TMB_ROUTINE(0x1fe720, "videoDecGetState__FP8VideoDec", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0xa8u))); return; }
-}
-
-// videoDecSetState__FP8VideoDecUi
-TMB_ROUTINE(0x1fe728, "videoDecSetState__FP8VideoDecUi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0xa8u)));
-    { st<uint32_t>(call, (BZ_W(4) + 0xa8u), BZ_W(5)); return; }
-}
-
 // videoDecPutTs__FP8VideoDecllPUci
 TMB_ROUTINE(0x1fe738, "videoDecPutTs__FP8VideoDecllPUci", calls, none)
 {
@@ -210,7 +190,7 @@ TMB_ROUTINE(0x1fe738, "videoDecPutTs__FP8VideoDecllPUci", calls, none)
     BZ_D(7) = bozo::sx32(BZ_W(7) - BZ_W(2));
     st<uint64_t>(call, (BZ_W(29) + 0x8u), BZ_D(6));
     st<uint32_t>(call, (BZ_W(29) + 0x10u), BZ_W(7));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4a78u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4a78u); // videoDec+0x48
     st<uint32_t>(call, (BZ_W(29) + 0x14u), BZ_W(8));
     BZ_D(5) = BZ_D(29) + BZ_D(0); if (call.callGuest(8, 0x203130u, 0x1fe768u)) return; // viBufPutTs__FP5ViBufP9TimeStamp
 L_1fe768:;
@@ -383,7 +363,7 @@ TMB_ROUTINE(0x1fe8e8, "videoDecMain__FP8VideoDec", calls, none)
     BZ_D(4) = bozo::sx32(BZ_W(17) + 0x48u); if (call.callGuest(8, 0x2025f8u, 0x1fe904u)) return; // viBufReset__FP5ViBuf
 L_1fe904:;
     BZ_D(16) = 0x4c0000ull;
-    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x4a18u);
+    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x4a18u); // voBuf
     BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x1fede8u, 0x1fe914u)) return; // voBufReset__FP5VoBuf
 L_1fe914:;
     BZ_D(4) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x1fe958u, 0x1fe91cu)) return; // decBs0__FP8VideoDec
@@ -466,7 +446,7 @@ L_1fe9d8:;
     BZ_D(16) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x280u);
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1c0u);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4a18u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4a18u); // voBuf
     BZ_D(3) = bozo::sx32(BZ_W(3) - BZ_W(18));
     BZ_D(2) = bozo::sx32(BZ_W(2) - BZ_W(16));
     BZ_D(23) = bozo::sx32(static_cast<uint32_t>(BZ_SW(3) >> 2));
@@ -481,11 +461,11 @@ L_1fe9d8:;
 L_1fea30:;
     BZ_D(2) = 0x4c0000ull;
     BZ_D(3) = 0x4c0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4a18u);
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x4a18u)));
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4a18u); // voBuf
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x4a18u))); // voBuf
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x4u)));
     BZ_D(4) = 0x4c0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4ae8u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4ae8u); // display
     BZ_D(6) = bozo::sx32(BZ_W(6) + BZ_W(22));
     BZ_D(7) = BZ_D(0) + BZ_D(0);
     BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(20));
@@ -500,11 +480,11 @@ L_1fea78:;
     BZ_D(17) = bozo::sx32(BZ_W(17) + 0x1u);
     BZ_D(2) = 0x4c0000ull;
     BZ_D(3) = 0x4c0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4a18u);
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x4a18u)));
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4a18u); // voBuf
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x4a18u))); // voBuf
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x4u)));
     BZ_D(4) = 0x4c0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4ae8u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4ae8u); // display
     BZ_D(6) = bozo::sx32(BZ_W(6) + BZ_W(22));
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(20));
@@ -518,7 +498,7 @@ L_1fea78:;
 L_1feac4:;
     BZ_D(5) = 0x4c0000ull;
     BZ_D(2) = 0x110000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4a18u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4a18u); // voBuf
     BZ_D(3) = 0x80000ull;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x10u)));
     BZ_D(2) = BZ_D(2) | 0x8000ull;
@@ -661,7 +641,7 @@ TMB_ROUTINE(0x1fec18, "mpegTS__FP7sceMpegP22sceMpegCbDataTimeStampPv", calls, no
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffc0u);
     BZ_D(4) = 0x4c0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(16));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4a78u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4a78u); // videoDec+0x48
     BZ_D(16) = BZ_D(5) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
     BZ_D(5) = BZ_D(29) + BZ_D(0); if (call.callGuest(8, 0x203220u, 0x1fec38u)) return; // viBufGetTs__FP5ViBufP9TimeStamp

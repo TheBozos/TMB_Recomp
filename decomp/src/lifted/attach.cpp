@@ -1,6 +1,9 @@
 // TMB decompilation: attach, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -132,7 +135,7 @@ L_108490:;
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1fu);
     BZ_D(2) = BZ_D(2) & BZ_D(3);
     { const bool c = BZ_D(2) != BZ_D(4); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u)); if (c) { goto L_10876c; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb4u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::destructibles)));
     BZ_D(5) = BZ_D(6) + BZ_D(0); if (call.callGuest(8, 0x1253e0u, 0x1084c0u)) return; // AddVehicleDestruct__13DestructiblesP9_hierhead
 L_1084c0:;
     st<uint32_t>(call, (BZ_W(16) + 0x2068u), BZ_W(2)); goto L_108768;
@@ -144,7 +147,7 @@ L_1084c8:;
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1fu);
     BZ_D(2) = BZ_D(2) & BZ_D(3);
     { const bool c = BZ_D(2) != BZ_D(4); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u)); if (c) { goto L_10876c; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb4u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::destructibles)));
     BZ_D(5) = BZ_D(6) + BZ_D(0); if (call.callGuest(8, 0x1253e0u, 0x1084f8u)) return; // AddVehicleDestruct__13DestructiblesP9_hierhead
 L_1084f8:;
     st<uint32_t>(call, (BZ_W(16) + 0x206cu), BZ_W(2)); goto L_108768;

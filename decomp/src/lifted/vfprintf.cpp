@@ -1,6 +1,9 @@
 // TMB decompilation: vfprintf, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -115,7 +118,7 @@ TMB_ROUTINE(0x21e390, "vfprintf", calls, none)
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x54u)));
     { const bool c = BZ_D(3) != BZ_D(0); BZ_D(17) = BZ_D(5) + BZ_D(0); if (c) { goto L_21e3c8; } }
     BZ_D(2) = 0x4e0000ull;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x429cu))); // o_impure_ptr
     st<uint32_t>(call, (BZ_W(16) + 0x54u), BZ_W(3));
 L_21e3c8:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x38u)));
@@ -428,8 +431,8 @@ L_21e4e8:;
 L_21e4f0:;
     BZ_D(5) = 0x4e0000ull;
     BZ_D(6) = 0x4e0000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x429cu)));
-    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x46f8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x429cu))); // o_impure_ptr
+    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x46f8u))); // o__mb_cur_max
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x218u)));
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x1ecu)));
     BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x21cu))); if (call.callGuest(8, 0x221d70u, 0x21e510u)) return; // _mbtowc_r

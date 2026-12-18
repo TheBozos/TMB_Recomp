@@ -42,7 +42,8 @@ overrides); a routine decompiled there is marked `TMB_REPLACED` and never bound.
 | `include/tmb/decomp/routine.h` | `TMB_ROUTINE(address, symbol, kind, result) { ... }`, `TMB_RESUMES`, `TMB_WAITS`, `TMB_REPLACED`, `TMB_PROBE`. |
 | `include/tmb/decomp/ps2float.h` | The PS2's float arithmetic (BozoEngine's `bozo::ps2f`): never the host's float unit. |
 | `core/install.cpp` | Binds every routine at start-up (`tmb::decomp::install`, from `bozo/tmb_headless.cpp` and `bozo/tmb_window.cpp`); the `TMB_DECOMP` modes and the differential check. |
-| `src/globals.h` | The game's globals by name. |
+| `src/globals.h` | The game's globals by name, with notes (hand-written). |
+| `src/symbols.h` | Every named data object of the ELF (`tools/tmb_decomp_symbols.py`, generated): 1,661. |
 | `src/*.cpp` | The routines, one file per source file of the game's (`timer.c`, `view.c`, `mathf.c`...). |
 
 The address in each `TMB_ROUTINE` and `TMB_RESUMES` line is read by `tools/tmb_overrides_list.py`, which makes it an
@@ -120,6 +121,19 @@ it does to the generated code:
   context, where nothing can wait. Those are checked by the on mode's hashes only.
 
 To change a lifted routine, move it to a hand-written file (named fields, types) and lift again: it is then skipped.
+
+**Names in the lifted code.** SCUS_971.01 is not stripped: its symbol table names 1,661 data objects
+(`src/symbols.h`, `tools/tmb_decomp_symbols.py <ELF> decomp/src/symbols.h`). The lifter writes a gp-relative address as
+`BZ_GP(sym::object + offset)`, the same 32-bit sum as the original's (gp plus the instruction's offset), 6,841 of
+them, and a constant added to a register holding a `lui`'s upper half gets the object's name as a comment
+(`// displayBuffer`). Calls already carry their callee's symbol. The ELF has no types for the game's own files (its
+`.mdebug` holds stabs only for newlib, libgcc and two of the SDK's files), so fields stay offsets.
+
+**Straight-line routines.** `tools/tmb_decomp_simple.py <ELF>` rewrites the lifted leaves with no branch, call or loop
+(getters, setters, initialisers) as hand-written C++: evaluated symbolically, each load and store by name in order,
+the result (`call.ret`), then the registers the original leaves. 128 so far, in `src/<file>.cpp` beside the lifted
+`src/lifted/<file>.cpp` (the lifter then skips them). `--branches` takes leaves whose branches only go forward too,
+as nested `if`/`else`; few are left of either kind: the other leaves loop, and a loop has checkpoints.
 
 **How they are bound.** In the on and off modes every routine and label goes straight into the engine's function
 table (`Runtime::functions.setOverride`), as generated code is, not through the port's registry, which would make each

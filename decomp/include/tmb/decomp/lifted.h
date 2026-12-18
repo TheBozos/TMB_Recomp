@@ -135,3 +135,7 @@ namespace tmb::decomp::lifted
     [[maybe_unused]] R5900Context *const ctx = call.ctx;                                                               \
     [[maybe_unused]] Runtime *const rt = call.rt;                                                                      \
     using namespace ::tmb::decomp::lifted
+
+// A global in the game's small-data area, as its code reaches it: gp plus the instruction's offset, the offset written
+// as the object's address (decomp/src/symbols.h) less the game's gp. The same 32-bit sum as the original's.
+#define BZ_GP(address) (BZ_W(28) + (static_cast<uint32_t>(address) - 0x4fee70u))

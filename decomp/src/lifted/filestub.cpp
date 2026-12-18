@@ -1,6 +1,9 @@
 // TMB decompilation: filestub, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -64,27 +67,6 @@ TMB_RESUMES(0x226d18, 0x226d2cu);
 
 // _sceFsSemInit
 TMB_ROUTINE(0x226d40, "_sceFsSemInit", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
-// _sceFsSemExit
-TMB_ROUTINE(0x226d48, "_sceFsSemExit", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
-// _sceFsDbChk
-TMB_ROUTINE(0x226d50, "_sceFsDbChk", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-}
-
-// _sceFsSigSema
-TMB_ROUTINE(0x226d58, "_sceFsSigSema", leaf, none)
 {
     TMB_LIFTED;
     { return; }

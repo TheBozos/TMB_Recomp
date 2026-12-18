@@ -1,6 +1,9 @@
 // TMB decompilation: memCard, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -258,7 +261,7 @@ L_1dd08c:;
     { const bool c = BZ_D(17) != BZ_D(2); BZ_D(2) = BZ_D(17) + BZ_D(0); if (c) { goto L_1dd12c; } }
     BZ_D(2) = 0x4c0000ull;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x44u)));
-    BZ_D(18) = bozo::sx32(BZ_W(2) + 0x4940u);
+    BZ_D(18) = bozo::sx32(BZ_W(2) + 0x4940u); // MemoryCard_m_directoryName
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x48u)));
     BZ_D(6) = BZ_D(18) + BZ_D(0); if (call.callGuest(8, 0x206a78u, 0x1dd0b4u)) return;
 L_1dd0b4:;
@@ -341,7 +344,7 @@ TMB_ROUTINE(0x1dd148, "createIconFiles__10MemoryCard", calls, none)
     BZ_D(30) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x570u), BZ_D(22));
     BZ_D(4) = 0x4c0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4940u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4940u); // MemoryCard_m_directoryName
     st<uint64_t>(call, (BZ_W(29) + 0x560u), BZ_D(21));
     st<uint64_t>(call, (BZ_W(29) + 0x550u), BZ_D(20));
     st<uint64_t>(call, (BZ_W(29) + 0x540u), BZ_D(19));
@@ -382,7 +385,7 @@ L_1dd1b0:;
     BZ_D(18) = ld<uint64_t>(call, (BZ_W(5) + 0x2e40u));
     BZ_D(13) = ld<uint64_t>(call, (BZ_W(3) + 0x8u));
     BZ_D(5) = 0x4c0000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); // MemoryCard_m_directoryName
     BZ_D(14) = ld<uint64_t>(call, (BZ_W(3) + 0x18u));
     BZ_D(15) = ld<uint64_t>(call, (BZ_W(3) + 0x20u));
     BZ_D(22) = ld<uint64_t>(call, (BZ_W(3) + 0x28u));
@@ -526,12 +529,12 @@ L_1dd444:;
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffb920u);
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x2u); if (call.callGuest(8, 0x21df20u, 0x1dd458u)) return;
 L_1dd458:;
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffca90u)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::memCardIconSpace)));
     BZ_D(4) = BZ_D(29) + BZ_D(0); if (call.callGuest(8, 0x1c21d0u, 0x1dd464u)) return;
 L_1dd464:;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x508u)));
     BZ_D(5) = 0x4c0000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); // MemoryCard_m_directoryName
     BZ_D(16) = BZ_D(2) + BZ_D(0); if (call.callGuest(8, 0x21dcd0u, 0x1dd478u)) return;
 L_1dd478:;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x508u)));
@@ -548,7 +551,7 @@ L_1dd498:;
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x1debd8u, 0x1dd4acu)) return; // mcOpen__10MemoryCardPcib
 L_1dd4ac:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(30) + 0x8u)));
-    { const bool c = BZ_SD(2) < 0; BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffca90u))); if (c) { goto L_1dd4d0; } }
+    { const bool c = BZ_SD(2) < 0; BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::memCardIconSpace))); if (c) { goto L_1dd4d0; } }
     BZ_D(6) = BZ_D(16) + BZ_D(0);
     BZ_D(4) = BZ_D(30) + BZ_D(0); if (call.callGuest(8, 0x1dec70u, 0x1dd4c4u)) return; // mcWrite__10MemoryCardPvi
 L_1dd4c4:;
@@ -597,7 +600,7 @@ TMB_ROUTINE(0x1dd520, "scrambleIconFiles__10MemoryCard", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffbd0u);
     BZ_D(5) = 0x4c0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x410u), BZ_D(17));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); // MemoryCard_m_directoryName
     st<uint64_t>(call, (BZ_W(29) + 0x400u), BZ_D(16));
     BZ_D(17) = BZ_D(4) + BZ_D(0);
     BZ_D(16) = bozo::sx32(BZ_W(29) + 0x3d0u);
@@ -666,7 +669,7 @@ TMB_ROUTINE(0x1dd5d0, "unscrambleIconFiles__10MemoryCard", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffa80u);
     BZ_D(5) = 0x4c0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x560u), BZ_D(30));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); // MemoryCard_m_directoryName
     st<uint64_t>(call, (BZ_W(29) + 0x4e0u), BZ_D(16));
     BZ_D(30) = BZ_D(4) + BZ_D(0);
     BZ_D(16) = bozo::sx32(BZ_W(29) + 0x3d0u);
@@ -714,7 +717,7 @@ L_1dd63c:;
     BZ_D(19) = ld<uint64_t>(call, (BZ_W(5) + 0x2e40u));
     BZ_D(4) = 0x4c0000ull;
     BZ_D(2) = ld<uint64_t>(call, (BZ_W(3) + 0x10u));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4960u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4960u); // MemoryCard_m_gameName
     BZ_D(23) = ld<uint64_t>(call, (BZ_W(3) + 0x28u));
     BZ_D(5) = BZ_D(22) + BZ_D(0);
     BZ_D(13) = ld<uint64_t>(call, (BZ_W(3) + 0x8u));
@@ -1449,7 +1452,7 @@ L_1ddf0c:;
     { const bool c = BZ_D(3) != BZ_D(2); BZ_D(2) = BZ_D(3) + BZ_D(0); if (c) { goto L_1de0a0; } }
     BZ_D(16) = bozo::sx32(BZ_W(29) + 0x400u);
     BZ_D(5) = 0x4c0000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4940u); // MemoryCard_m_directoryName
     BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x21dcd0u, 0x1ddf30u)) return;
 L_1ddf30:;
     BZ_D(5) = 0x500000ull;
@@ -2367,14 +2370,14 @@ L_1dea6c:;
     { const bool c = BZ_D(3) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(3) + 0x1fu); if (c) { goto L_1dea90; } }
     BZ_D(3) = 0x4c0000ull;
     BZ_D(2) = bozo::sx32(BZ_W(6) - BZ_W(2));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4980u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4980u); // ascii_special
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
     BZ_D(2) = ld<uint16_t>(call, BZ_W(2)); goto L_1deab8;
 L_1dea90:;
     BZ_D(3) = 0x4c0000ull;
     BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4a08u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4a08u); // ascii_table
     BZ_D(5) = bozo::sx32(BZ_W(4) + BZ_W(3));
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(4));
     BZ_D(2) = ld<uint16_t>(call, BZ_W(5));

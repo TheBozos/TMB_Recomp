@@ -1,6 +1,9 @@
 // TMB decompilation: envheli, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -67,7 +70,7 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(19));
     BZ_D(19) = bozo::sx32(BZ_W(20) + 0xa0u);
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(28) + 0xffff8e90u));
-    BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffffbb18u));
+    BZ_F(14) = ld<uint32_t>(call, BZ_GP(sym::HELI_HEIGHT));
     BZ_D(4) = BZ_D(19) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(21));
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
@@ -88,7 +91,7 @@ L_129628:;
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(28) + 0xffff8e94u));
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(28) + 0xffff8e98u));
     BZ_D(4) = BZ_D(19) + BZ_D(0);
-    BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffffbb18u)); if (call.callGuest(8, 0x1dc008u, 0x129654u)) return; // mathfSetFVector__FP8_fvectorfff
+    BZ_F(14) = ld<uint32_t>(call, BZ_GP(sym::HELI_HEIGHT)); if (call.callGuest(8, 0x1dc008u, 0x129654u)) return; // mathfSetFVector__FP8_fvectorfff
 L_129654:;
     st<uint32_t>(call, (BZ_W(19) + 0x1cu), BZ_W(17));
     st<uint32_t>(call, (BZ_W(19) + 0x10u), BZ_W(16));
@@ -99,7 +102,7 @@ L_129654:;
     BZ_F(12) = BZ_W(1);
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(28) + 0xffff8e9cu));
     BZ_D(4) = BZ_D(19) + BZ_D(0);
-    BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffffbb18u)); if (call.callGuest(8, 0x1dc008u, 0x129680u)) return; // mathfSetFVector__FP8_fvectorfff
+    BZ_F(14) = ld<uint32_t>(call, BZ_GP(sym::HELI_HEIGHT)); if (call.callGuest(8, 0x1dc008u, 0x129680u)) return; // mathfSetFVector__FP8_fvectorfff
 L_129680:;
     st<uint32_t>(call, (BZ_W(19) + 0x1cu), BZ_W(17));
     st<uint32_t>(call, (BZ_W(19) + 0x10u), BZ_W(16));
@@ -109,7 +112,7 @@ L_129680:;
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(28) + 0xffff8ea0u));
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(28) + 0xffff8ea4u));
     BZ_D(4) = BZ_D(19) + BZ_D(0);
-    BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffffbb18u)); if (call.callGuest(8, 0x1dc008u, 0x1296a8u)) return; // mathfSetFVector__FP8_fvectorfff
+    BZ_F(14) = ld<uint32_t>(call, BZ_GP(sym::HELI_HEIGHT)); if (call.callGuest(8, 0x1dc008u, 0x1296a8u)) return; // mathfSetFVector__FP8_fvectorfff
 L_1296a8:;
     st<uint32_t>(call, (BZ_W(19) + 0x1cu), BZ_W(17));
     st<uint32_t>(call, (BZ_W(19) + 0x10u), BZ_W(16));
@@ -120,7 +123,7 @@ L_1296a8:;
     BZ_D(1) = 0xffffffffc3520000ull;
     BZ_F(13) = BZ_W(1);
     BZ_D(4) = BZ_D(19) + BZ_D(0);
-    BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffffbb18u)); if (call.callGuest(8, 0x1dc008u, 0x1296d4u)) return; // mathfSetFVector__FP8_fvectorfff
+    BZ_F(14) = ld<uint32_t>(call, BZ_GP(sym::HELI_HEIGHT)); if (call.callGuest(8, 0x1dc008u, 0x1296d4u)) return; // mathfSetFVector__FP8_fvectorfff
 L_1296d4:;
     st<uint32_t>(call, (BZ_W(19) + 0x1cu), BZ_W(16));
     st<uint32_t>(call, (BZ_W(19) + 0x18u), BZ_W(18));
@@ -139,7 +142,7 @@ L_1296f8:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(20) + 0x90u)));
     st<uint8_t>(call, (BZ_W(2) + 0xdu), static_cast<uint8_t>(BZ_W(21)));
     BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(20) + 0x90u)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeb0u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::interactives)));
     BZ_D(7) = bozo::sx32(BZ_W(7) + 0x10u); if (call.callGuest(8, 0x142d40u, 0x129728u)) return; // Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector
 L_129728:;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(20) + 0x90u)));
@@ -148,7 +151,7 @@ L_129728:;
     BZ_D(2) = BZ_D(2) & 0x7ffull;
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
     BZ_D(2) = bozo::sx32(BZ_W(2) << 7);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(6)));
     BZ_D(3) = BZ_D(3) & BZ_D(5);
     BZ_D(3) = BZ_D(3) | BZ_D(2);
@@ -525,7 +528,7 @@ L_129c48:;
 L_129c5c:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x90u)));
     BZ_D(4) = 0x190000ull;
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(4) = BZ_D(4) | 0xc20ull;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
     BZ_D(8) = BZ_D(16) + BZ_D(0);
@@ -675,7 +678,7 @@ L_129e58:;
     BZ_D(5) = BZ_D(4) + BZ_D(0); if (call.callGuest(8, 0x1daef0u, 0x129e6cu)) return; // mathfAddVector__FP8_fvectorT0T0
 L_129e6c:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x90u)));
-    BZ_F(13) = ld<uint32_t>(call, (BZ_W(28) + 0xffffbb18u));
+    BZ_F(13) = ld<uint32_t>(call, BZ_GP(sym::HELI_HEIGHT));
     BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffff8f60u));
     BZ_F(15) = ld<uint32_t>(call, (BZ_W(28) + 0xffff8f64u));
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(2) + 0x18u)); if (call.callGuest(8, 0x1ee1c8u, 0x129e84u)) return; // smoothEasyIn__Fffff
@@ -944,7 +947,7 @@ L_12a19c:;
     { const bool c = BZ_D(3) != BZ_D(2); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u)); if (c) { goto L_12a214; } }
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x90u)));
     BZ_D(8) = BZ_D(0) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(9) = bozo::sx32(BZ_W(0) + 0x168u);
     BZ_D(7) = bozo::sx32(BZ_W(6) + 0x60u);
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x298u)));

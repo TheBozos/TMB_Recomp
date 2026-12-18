@@ -1,17 +1,12 @@
 // TMB decompilation: graphdev, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// sceGsGetGParam
-TMB_ROUTINE(0x2034c0, "sceGsGetGParam", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4e0000ull;
-    { BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1f30u); return; }
-}
-
 // sceGsSetHalfOffset
 TMB_ROUTINE(0x204ac8, "sceGsSetHalfOffset", calls, none)
 {

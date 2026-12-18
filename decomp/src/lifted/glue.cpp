@@ -1,6 +1,9 @@
 // TMB decompilation: glue, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -9,7 +12,7 @@ TMB_ROUTINE(0x223a10, "sceResetttyinit", calls, none)
 {
     TMB_LIFTED;
     BZ_D(2) = 0x4e0000ull;
-    st<uint32_t>(call, (BZ_W(2) + 0x4720u), BZ_W(0)); call.tailGuest(0x224b20u); return;
+    st<uint32_t>(call, (BZ_W(2) + 0x4720u), BZ_W(0)); call.tailGuest(0x224b20u); return; // ttyinit
 }
 
 // VSync
@@ -96,7 +99,7 @@ TMB_ROUTINE(0x223ac0, "write", calls, none)
     BZ_D(17) = BZ_D(5) + BZ_D(0);
     { const bool c = BZ_D(4) == BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(16)); if (c) { goto L_223b20; } }
     BZ_D(16) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x4720u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x4720u))); // ttyinit
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(4) = BZ_D(17) + BZ_D(0); if (c) { goto L_223b10; } }
      if (call.callGuest(8, 0x224b20u, 0x223b00u)) return;
 L_223b00:;
@@ -139,7 +142,7 @@ TMB_ROUTINE(0x223b40, "read", calls, none)
     BZ_D(17) = BZ_D(5) + BZ_D(0);
     { const bool c = BZ_D(4) != BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(16)); if (c) { goto L_223b98; } }
     BZ_D(16) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x4720u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x4720u))); // ttyinit
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(4) = BZ_D(17) + BZ_D(0); if (c) { goto L_223b88; } }
      if (call.callGuest(8, 0x224b20u, 0x223b78u)) return;
 L_223b78:;
@@ -184,20 +187,6 @@ TMB_RESUMES(0x223bb8, 0x223bc8u);
 
 // close
 TMB_ROUTINE(0x223be0, "close", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu); return; }
-}
-
-// ioctl
-TMB_ROUTINE(0x223be8, "ioctl", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu); return; }
-}
-
-// lseek
-TMB_ROUTINE(0x223bf0, "lseek", leaf, none)
 {
     TMB_LIFTED;
     { BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu); return; }
@@ -278,13 +267,6 @@ TMB_ROUTINE(0x223cb0, "fstat", leaf, none)
     st<uint64_t>(call, (BZ_W(5) + 0x48u), BZ_D(0));
     st<uint32_t>(call, (BZ_W(5) + 0x4u), BZ_W(2));
     { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-}
-
-// getpid
-TMB_ROUTINE(0x223cc8, "getpid", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); return; }
 }
 
 // kill

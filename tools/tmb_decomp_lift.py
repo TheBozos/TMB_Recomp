@@ -80,6 +80,57 @@ def stem(source):
     return s or 'unknown'
 
 
+# The game's named objects (tools/tmb_decomp_symbols.py), set by main: the lifted code's globals by name.
+SYMBOLS = None
+GP = 0x4fee70  # the game's gp, every thread's (its small-data area)
+GP_ACCESS = re.compile(r'\(BZ_W\(28\) \+ 0x([0-9a-f]+)u\)')
+LUI = re.compile(r'^\s*BZ_D\((\d+)\) = 0x([0-9a-f]{1,4})0000ull;$')
+ASSIGN = re.compile(r'BZ_(?:D|Q|SD)\((\d+)\) =')
+OFFSET = re.compile(r'BZ_W\((\d+)\) \+ 0x([0-9a-f]+)u')
+
+
+def name_globals(lines):
+    """A gp-relative address is written BZ_GP(sym::object + offset) (the same sum: gp + the instruction's offset), and a
+    line that adds a constant to a register holding a lui's upper half gets the object's name as a comment."""
+    if SYMBOLS is None:
+        return lines
+
+    def gp(m):
+        address = (GP + int(m.group(1), 16)) & 0xffffffff
+        name, off = SYMBOLS.name(address)
+        if name is None:
+            return m.group(0)
+        named = f'BZ_GP(sym::{name}{f" + 0x{off:x}u" if off else ""})'
+        # The parentheses were a call's (sx32(gp + offset)): kept.
+        return f'({named})' if m.start() and (line[m.start() - 1].isalnum() or line[m.start() - 1] == '_') else named
+
+    out, upper = [], {}
+    for line in lines:
+        if re.match(r'^L_[0-9a-f]+:;', line):
+            upper.clear()
+        named = GP_ACCESS.sub(gp, line)
+        notes = []
+        for m in OFFSET.finditer(line):
+            r = int(m.group(1))
+            if r in upper:
+                lo = int(m.group(2), 16)
+                address = (upper[r] + (lo - 0x100000000 if lo >= 0x80000000 else lo)) & 0xffffffff
+                name, off = SYMBOLS.name(address)
+                if name and f'{name}' not in notes:
+                    notes.append(f'{name}+0x{off:x}' if off else name)
+        if notes and '//' not in named:
+            named += ' // ' + ', '.join(notes)
+        out.append(named)
+        lui = LUI.match(line)
+        for m in ASSIGN.finditer(line):
+            upper.pop(int(m.group(1)), None)
+        if lui:
+            upper[int(lui.group(1))] = int(lui.group(2), 16) << 16
+        if 'call.callGuest' in line:
+            upper = {r: v for r, v in upper.items() if r >= 16 and r <= 23}  # a call keeps only the saved registers
+    return out
+
+
 def lift(symbol, start, body):
     """The routine's text, or (None, reason)."""
     for pattern, reason in REJECT:
@@ -189,6 +240,7 @@ def lift(symbol, start, body):
             out.append(code.rstrip())
     if any('innerCall' in l or 'bozo_jump' in l for l in out):
         kind = 'calls'
+    out = name_globals(out)
     text = [f'// {symbol}', f'TMB_ROUTINE(0x{start:x}, "{symbol}", {kind}, none)', '{', '    TMB_LIFTED;'] + decls
     labels = sorted(a for a in labels if a != start)
     if labels:
@@ -269,6 +321,9 @@ def main():
     only = None
     if a.only:
         only = {int(x, 16) for x in re.findall(r'0x([0-9a-fA-F]+)', a.only.read_text())}
+    global SYMBOLS
+    import tmb_decomp_symbols
+    SYMBOLS = tmb_decomp_symbols.Symbols(a.elf)
     files = mdebug_files(a.elf)
     starts = [s for s, _ in files]
 
@@ -323,7 +378,8 @@ def main():
     for name, routines in sorted(groups.items()):
         body = [f'// TMB decompilation: {name}, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").',
                 '// Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.',
-                '#include "tmb/decomp/lifted.h"', '', 'namespace', '{']
+                '#include "../symbols.h"', '#include "tmb/decomp/lifted.h"', '',
+                'namespace sym = tmb::decomp::symbols;', '', 'namespace', '{']
         for _, text in sorted(routines):
             body.append(text)
         body.append('}')

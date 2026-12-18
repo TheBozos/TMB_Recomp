@@ -1,6 +1,9 @@
 // TMB decompilation: animChan, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -109,7 +112,7 @@ L_1bd66c:;
     st<uint32_t>(call, (BZ_W(16) + 0x30u), BZ_F(0));
     st<uint32_t>(call, (BZ_W(16) + 0x2cu), BZ_F(0));
     st<uint32_t>(call, (BZ_W(16) + 0x10u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc8f0u), BZ_W(0)); goto L_1bd6cc;
+    st<uint32_t>(call, BZ_GP(sym::okToBlend), BZ_W(0)); goto L_1bd6cc;
 L_1bd6a0:;
     BZ_D(4) = BZ_D(17) + BZ_D(0);
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x50u));
@@ -232,7 +235,7 @@ L_1bd80c:;
     BZ_F(1) = bozo::fadd(ctx, BZ_F(1), BZ_F(0));
     st<uint32_t>(call, (BZ_W(16) + 0x34u), BZ_W(0));
     st<uint32_t>(call, (BZ_W(16) + 0x10u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc8f0u), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::okToBlend), BZ_W(0));
     st<uint32_t>(call, (BZ_W(16) + 0x30u), BZ_F(1)); goto L_1bd87c;
 L_1bd850:;
     BZ_D(4) = BZ_D(17) + BZ_D(0);
@@ -353,7 +356,7 @@ L_1bd9bc:;
     st<uint32_t>(call, (BZ_W(16) + 0x30u), BZ_F(0));
     st<uint32_t>(call, (BZ_W(16) + 0x2cu), BZ_F(0));
     st<uint32_t>(call, (BZ_W(16) + 0x10u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc8f0u), BZ_W(0)); goto L_1bda1c;
+    st<uint32_t>(call, BZ_GP(sym::okToBlend), BZ_W(0)); goto L_1bda1c;
 L_1bd9f0:;
     BZ_D(4) = BZ_D(17) + BZ_D(0);
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x40u));
@@ -499,7 +502,7 @@ L_1bdbb4:;
     st<uint32_t>(call, (BZ_W(16) + 0x30u), BZ_F(0));
     st<uint32_t>(call, (BZ_W(16) + 0x2cu), BZ_F(0));
     st<uint32_t>(call, (BZ_W(16) + 0x10u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc8f0u), BZ_W(0)); goto L_1bdbf4;
+    st<uint32_t>(call, BZ_GP(sym::okToBlend), BZ_W(0)); goto L_1bdbf4;
 L_1bdbe8:;
     BZ_D(4) = BZ_D(17) + BZ_D(0);
     BZ_D(5) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x1bde30u, 0x1bdbf4u)) return; // animationStart__FR11_animHandleb
@@ -2660,7 +2663,7 @@ L_1bf6c0:;
     st<uint32_t>(call, (BZ_W(2) + 0x4u), BZ_W(3)); if (call.callGuest(8, 0x21ac58u, 0x1bf6d4u)) return; // __builtin_delete
 L_1bf6d4:;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc8f0u), BZ_W(2));
+    st<uint32_t>(call, BZ_GP(sym::okToBlend), BZ_W(2));
 L_1bf6dc:;
     BZ_D(7) = bozo::sx32(BZ_W(20) + 0xffffa6a0u);
 L_1bf6e0:;
@@ -2790,7 +2793,7 @@ TMB_ROUTINE(0x1bf7f8, "animationDoBlend__FP17_animCharInstanceiif", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(19));
     BZ_D(20) = bozo::sx32(BZ_W(0) + 0x3cu);
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
-    BZ_D(19) = bozo::sx32(BZ_W(23) + 0xffffa6a0u);
+    BZ_D(19) = bozo::sx32(BZ_W(23) + 0xffffa6a0u); // blendStack
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     BZ_D(18) = bozo::sx32(BZ_W(0) + 0xfffffffcu);
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
@@ -3364,7 +3367,7 @@ TMB_ROUTINE(0x1bff80, "_GLOBAL_$I$blendStack", calls, none)
     TMB_LIFTED;
     BZ_D(4) = 0x490000ull;
     BZ_D(5) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffa6a0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffa6a0u); // blendStack
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0xfffff3d8u);
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x5000u); call.jumpGuest(0x1ded00u); return; /* __11MemoryStackPvUi */
     call.jumpGuest(0x1bff98u); return; // falls through

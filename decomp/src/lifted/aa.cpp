@@ -1,6 +1,9 @@
 // TMB decompilation: aa, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -39,7 +42,7 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16));
     BZ_F(0) = bozo::ps2f::toInt(BZ_F(12));
     BZ_D(3) = bozo::sx32(BZ_F(0));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffc8ecu), BZ_W(4));
+    st<uint32_t>(call, BZ_GP(sym::gNumViews), BZ_W(4));
     BZ_D(2) = bozo::sx32(BZ_W(2) << 16);
     BZ_D(3) = bozo::sx32(BZ_W(3) << 16);
     BZ_D(22) = bozo::sx32(static_cast<uint32_t>(BZ_SW(2) >> 16));
@@ -205,7 +208,7 @@ L_1bcf7c:;
     st<uint32_t>(call, (BZ_W(8) + 0x4u), BZ_W(5));
     st<uint32_t>(call, (BZ_W(20) + 0x8u), BZ_W(7));
     st<uint32_t>(call, (BZ_W(8) + 0x8u), BZ_W(7));
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc8ecu)));
+    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::gNumViews)));
     BZ_D(4) = ld<uint16_t>(call, (BZ_W(2) + 0x4u));
     BZ_D(3) = ld<uint16_t>(call, (BZ_W(2) + 0xcu));
     BZ_D(6) = BZ_SD(23) < BZ_SD(6) ? 1u : 0u;
@@ -304,7 +307,7 @@ TMB_ROUTINE(0x1bd318, "setEnable__12MotionBlurAAbi", leaf, none)
     TMB_LIFTED;
     BZ_D(2) = 0x490000ull;
     BZ_D(5) = bozo::sx32(BZ_W(5) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa690u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa690u); // stat_enabled
     BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(2));
     { st<uint32_t>(call, BZ_W(5), BZ_W(4)); return; }
 }
@@ -419,7 +422,7 @@ TMB_ROUTINE(0x1bd478, "drawOverlay__12MotionBlurAAii", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
     BZ_D(2) = 0x490000ull;
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa690u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa690u); // stat_enabled
     BZ_D(16) = BZ_D(5) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));

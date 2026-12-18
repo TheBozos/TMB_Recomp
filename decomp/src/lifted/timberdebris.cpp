@@ -1,6 +1,9 @@
 // TMB decompilation: timberdebris, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -567,7 +570,7 @@ L_189c44:;
     BZ_D(8) = BZ_D(0) + BZ_D(0);
     BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffffa59cu));
     BZ_D(7) = bozo::sx32(BZ_W(6) + 0x60u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(6) = bozo::sx32(BZ_W(6) + 0x10u);
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_F(13) = BZ_F(12);

@@ -1,6 +1,9 @@
 // TMB decompilation: city, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -22,12 +25,12 @@ TMB_ROUTINE(0x115110, "CityInit__FP9_hierheadP8_fvector", leaf, none)
     BZ_D(5) = bozo::sx32(BZ_W(2) >> 18);
     { const bool c = BZ_D(5) == BZ_D(3); BZ_D(2) = BZ_SD(5) < 10458ll ? 1u : 0u; if (c) { goto L_11516c; } }
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x28d7u); if (c) { goto L_11513c; } }
-    { const bool c = BZ_D(5) == BZ_D(2); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (c) { goto L_115158; } }
+    { const bool c = BZ_D(5) == BZ_D(2); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (c) { goto L_115158; } }
     { return; }
 L_11513c:;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x28dau);
     { const bool c = BZ_D(5) == BZ_D(2); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x28dbu); if (c) { goto L_115184; } }
-    { const bool c = BZ_D(5) == BZ_D(2); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu))); if (c) { goto L_11519c; } }
+    { const bool c = BZ_D(5) == BZ_D(2); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game))); if (c) { goto L_11519c; } }
     { return; }
 L_115158:;
     BZ_D(2) = 0x1a0000ull;
@@ -35,13 +38,13 @@ L_115158:;
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     { st<uint32_t>(call, (BZ_W(3) + 0x2c40u), BZ_W(4)); return; }
 L_11516c:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = 0x1a0000ull;
     BZ_D(2) = BZ_D(2) | 0x8000ull;
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     { st<uint32_t>(call, (BZ_W(3) + 0x2cd0u), BZ_W(4)); return; }
 L_115184:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffbeacu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
     BZ_D(2) = 0x1a0000ull;
     BZ_D(2) = BZ_D(2) | 0x8000ull;
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));

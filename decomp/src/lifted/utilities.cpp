@@ -1,6 +1,9 @@
 // TMB decompilation: utilities, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -467,13 +470,13 @@ TMB_ROUTINE(0x1fc2a8, "buildProgressBar__FUi", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(17));
     BZ_D(6) = BZ_D(29) | 0x4ull;
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcd84u), BZ_W(19)); if (call.callGuest(8, 0x1fddb0u, 0x1fc2e4u)) return; // viewGetCenter__FiPiT1
+    st<uint32_t>(call, BZ_GP(sym::globalPercentDone), BZ_W(19)); if (call.callGuest(8, 0x1fddb0u, 0x1fc2e4u)) return; // viewGetCenter__FiPiT1
 L_1fc2e4:;
     BZ_D(4) = BZ_D(0) + BZ_D(0);
     BZ_D(5) = BZ_D(29) | 0x8ull;
     BZ_D(6) = BZ_D(29) | 0xcull; if (call.callGuest(8, 0x1fddd8u, 0x1fc2f4u)) return; // viewGetWH__FiPiT1
 L_1fc2f4:;
-    BZ_D(25) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcd70u)));
+    BZ_D(25) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::updateWithVSyncCallback)));
     { const bool c = BZ_D(25) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x8u))); if (c) { goto L_1fc314; } }
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0xcu)));
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffffau);
@@ -493,10 +496,10 @@ L_1fc314:;
     BZ_D(2) = BZ_D(4) | BZ_D(2);
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x4u)));
     BZ_D(15) = bozo::sx32(BZ_W(5) - BZ_W(3));
-    BZ_D(12) = bozo::sx32(BZ_W(20) + 0xffffee30u);
+    BZ_D(12) = bozo::sx32(BZ_W(20) + 0xffffee30u); // loadbarBuf
     BZ_D(4) = bozo::sx32(static_cast<uint32_t>(BZ_SW(17) >> 1));
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x551u);
-    st<uint64_t>(call, (BZ_W(20) + 0xffffee30u), BZ_D(2));
+    st<uint64_t>(call, (BZ_W(20) + 0xffffee30u), BZ_D(2)); // loadbarBuf
     BZ_D(24) = bozo::sx32(BZ_W(6) - BZ_W(4));
     st<uint64_t>(call, (BZ_W(12) + 0x8u), BZ_D(3));
     { const bool c = BZ_D(25) == BZ_D(0); BZ_D(16) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_1fc3d8; } }
@@ -577,7 +580,7 @@ L_1fc464:;
     st<uint32_t>(call, (BZ_W(17) + 0xcu), BZ_W(16));
     BZ_D(4) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x223820u, 0x1fc494u)) return;
 L_1fc494:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcd70u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::updateWithVSyncCallback)));
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x60u)); if (c) { goto L_1fc500; } }
     BZ_D(4) = BZ_D(0) + BZ_D(0);
     BZ_D(5) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x203c18u, 0x1fc4acu)) return;
@@ -620,7 +623,7 @@ TMB_ROUTINE(0x1fc520, "getLoadbarPacket__Fv", leaf, none)
 {
     TMB_LIFTED;
     BZ_D(2) = 0x4e0000ull;
-    { BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffee30u); return; }
+    { BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffee30u); return; } // loadbarBuf
 }
 
 // initProgressBar__Fiiib
@@ -689,12 +692,12 @@ L_1fc5b8:;
     BZ_D(12) = BZ_D(3) + BZ_D(0);
     BZ_D(2) = BZ_SD(12) < 5ll ? 1u : 0u;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(12), BZ_W(5)); if (c) { if (call.checkpoint(32, 0x1fc5a8u)) return; goto L_1fc5a8; } }
-    { const bool c = BZ_D(7) == BZ_D(0); st<uint32_t>(call, (BZ_W(28) + 0xffffcd70u), BZ_W(7)); if (c) { goto L_1fc608; } }
+    { const bool c = BZ_D(7) == BZ_D(0); st<uint32_t>(call, BZ_GP(sym::updateWithVSyncCallback), BZ_W(7)); if (c) { goto L_1fc608; } }
     BZ_D(4) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x203b80u, 0x1fc5f4u)) return;
 L_1fc5f4:;
     BZ_D(2) = BZ_D(2) < 0x1ull ? 1u : 0u;
     BZ_D(4) = 0x200000ull;
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcd74u), BZ_W(2));
+    st<uint32_t>(call, BZ_GP(sym::evenOdd), BZ_W(2));
     BZ_D(4) = bozo::sx32(BZ_W(4) + 0x2238u); if (call.callGuest(8, 0x204a68u, 0x1fc608u)) return;
 L_1fc608:;
     BZ_D(3) = bozo::sx32(BZ_W(18) - BZ_W(16));
@@ -860,9 +863,9 @@ L_1fc870:;
     BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x30u));
     BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
     BZ_D(16) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcd78u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcd80u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcd7cu), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::gWhichMacroSection), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::gOkToDrawProgressBar), BZ_W(2));
+    st<uint32_t>(call, BZ_GP(sym::gWhichMicroSection), BZ_W(0));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0xb0u); return; }
 }
 TMB_RESUMES(0x1fc530, 0x1fc5a8u, 0x1fc5b8u, 0x1fc5f4u, 0x1fc608u, 0x1fc648u, 0x1fc688u, 0x1fc6bcu, 0x1fc750u, 0x1fc76cu, 0x1fc7a0u, 0x1fc7c0u, 0x1fc7d4u, 0x1fc7f8u, 0x1fc830u, 0x1fc858u, 0x1fc870u);
@@ -892,10 +895,10 @@ TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
     { const bool c = !bozo::fcond(ctx); BZ_D(10) = BZ_D(0) + BZ_D(0); if (c) { goto L_1fc8f4; } }
     BZ_F(3) = BZ_F(0);
 L_1fc8f4:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcd80u)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcd78u))); if (c) { goto L_1fc9f4; } }
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::gOkToDrawProgressBar)));
+    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(8) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::gWhichMacroSection))); if (c) { goto L_1fc9f4; } }
     { const bool c = BZ_SD(8) <= 0; BZ_D(5) = BZ_D(0) + BZ_D(0); if (c) { goto L_1fc940; } }
-    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcd7cu)));
+    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::gWhichMicroSection)));
     BZ_D(11) = 0x750000ull;
     BZ_D(9) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd14cu)));
     BZ_D(6) = 0x750000ull;
@@ -909,7 +912,7 @@ L_1fc918:;
     { const bool c = BZ_D(4) != BZ_D(0); BZ_D(10) = bozo::sx32(BZ_W(10) + BZ_W(2)); if (c) { if (call.checkpoint(32, 0x1fc918u)) return; goto L_1fc918; } }
      goto L_1fc950;
 L_1fc940:;
-    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcd7cu)));
+    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::gWhichMicroSection)));
     BZ_D(11) = 0x750000ull;
     BZ_D(9) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd14cu)));
     BZ_D(6) = 0x750000ull;

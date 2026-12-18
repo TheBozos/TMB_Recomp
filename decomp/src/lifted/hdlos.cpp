@@ -1,6 +1,9 @@
 // TMB decompilation: hdlos, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -63,10 +66,10 @@ TMB_ROUTINE(0x1d02b8, "hdLosTest__FP8_fvectorT0P9_hdResulti", calls, none)
     { const bool c = BZ_D(6) != BZ_D(0); st<uint64_t>(call, (BZ_W(29) + 0xb0u), BZ_D(17)); if (c) { goto L_1d02ec; } }
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
     st<uint32_t>(call, (BZ_W(28) + 0xffffd06cu), BZ_W(29));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffca20u), BZ_W(2)); goto L_1d02f4;
+    st<uint32_t>(call, BZ_GP(sym::losFirstHit), BZ_W(2)); goto L_1d02f4;
 L_1d02ec:;
     st<uint32_t>(call, (BZ_W(28) + 0xffffd06cu), BZ_W(6));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffca20u), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::losFirstHit), BZ_W(0));
 L_1d02f4:;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd06cu)));
     BZ_D(5) = BZ_D(0) + BZ_D(0);
@@ -93,13 +96,13 @@ L_1d0350:;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
     BZ_D(5) = BZ_D(4) + BZ_D(0); if (call.callGuest(8, 0x1da710u, 0x1d035cu)) return; // mathfDotProduct__FP8_fvectorT0
 L_1d035c:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffca20u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::losFirstHit)));
     { const bool c = BZ_D(2) == BZ_D(0); st<uint32_t>(call, (BZ_W(29) + 0x64u), BZ_F(0)); if (c) { goto L_1d0370; } }
     BZ_D(2) = BZ_D(0) + BZ_D(0); goto L_1d0520;
 L_1d0370:;
      if (call.callGuest(8, 0x1d0538u, 0x1d0378u)) return; // hdWalkColGrid__Fv
 L_1d0378:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffca20u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::losFirstHit)));
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(3) = 0x550000ull; if (c) { goto L_1d03dc; } }
     BZ_D(6) = bozo::sx32(BZ_W(3) + 0xfffff880u);
     BZ_D(2) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(6) + 0x30u))));
@@ -278,7 +281,7 @@ L_1d05b0:;
     BZ_F(3) = ld<uint32_t>(call, BZ_W(29));
     BZ_F(0) = BZ_F(3) & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(27), BZ_F(0)));
-    { const bool c = !bozo::fcond(ctx); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9e0u))); if (c) { goto L_1d060c; } }
+    { const bool c = !bozo::fcond(ctx); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::colGrid))); if (c) { goto L_1d060c; } }
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd060u)));
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(2) + 0xcu));
     BZ_F(2) = ld<uint32_t>(call, BZ_W(3));
@@ -363,7 +366,7 @@ L_1d072c:;
     BZ_F(26) = bozo::fdiv(ctx, BZ_F(1), BZ_F(2));
     BZ_F(12) = bozo::fdiv(ctx, BZ_F(12), BZ_F(1)); if (call.callGuest(8, 0x2139b8u, 0x1d0790u)) return; // floorf
 L_1d0790:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9e0u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::colGrid)));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd060u)));
     BZ_F(1) = ld<uint32_t>(call, (BZ_W(2) + 0x8u));
     BZ_F(3) = ld<uint32_t>(call, (BZ_W(2) + 0xcu));
@@ -388,7 +391,7 @@ L_1d07cc:;
     BZ_F(12) = bozo::fsub(ctx, BZ_F(12), BZ_F(0));
     BZ_F(12) = bozo::fdiv(ctx, BZ_F(12), BZ_F(1)); if (call.callGuest(8, 0x2139b8u, 0x1d07fcu)) return; // floorf
 L_1d07fc:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9e0u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::colGrid)));
     BZ_F(5) = BZ_F(25);
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd060u)));
     BZ_F(4) = ld<uint32_t>(call, (BZ_W(2) + 0x8u));
@@ -577,7 +580,7 @@ TMB_ROUTINE(0x1d0988, "hdColGrid__FP8_fvectorT0", calls, none)
     st<uint32_t>(call, (BZ_W(29) + 0x110u), BZ_F(20));
     st<uint32_t>(call, (BZ_W(29) + 0x60u), BZ_W(4));
     st<uint32_t>(call, (BZ_W(29) + 0x64u), BZ_W(5));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9e0u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::colGrid)));
     BZ_F(1) = ld<uint32_t>(call, BZ_W(4));
     BZ_F(3) = ld<uint32_t>(call, BZ_W(5));
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x4u));
@@ -605,7 +608,7 @@ L_1d0a4c:;
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(2) + 0x8u));
     BZ_F(12) = bozo::fdiv(ctx, BZ_F(0), BZ_F(12)); if (call.callGuest(8, 0x2139b8u, 0x1d0a58u)) return; // floorf
 L_1d0a58:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9e0u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::colGrid)));
     BZ_F(20) = BZ_F(0);
     BZ_F(12) = ld<uint32_t>(call, BZ_W(29));
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(2) + 0xcu));
@@ -613,7 +616,7 @@ L_1d0a58:;
     BZ_F(12) = bozo::fsub(ctx, BZ_F(12), BZ_F(0));
     BZ_F(12) = bozo::fdiv(ctx, BZ_F(12), BZ_F(1)); if (call.callGuest(8, 0x2139b8u, 0x1d0a78u)) return; // floorf
 L_1d0a78:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9e0u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::colGrid)));
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x60u)));
     BZ_D(2) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, (BZ_W(3) + 0x4u))));
     st<uint32_t>(call, (BZ_W(28) + 0xffffd064u), BZ_W(4));
@@ -1071,7 +1074,7 @@ L_1d11b8:;
     BZ_D(3) = 0x550000ull;
     BZ_D(4) = ld<uint64_t>(call, BZ_W(7));
     BZ_D(23) = bozo::sx32(BZ_W(3) + 0xfffff8c0u);
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffca1cu)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::hdTraceId_4fb88c)));
     BZ_D(30) = bozo::sx32(BZ_W(22) + 0x10u);
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(4));
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0x1u);
@@ -1088,13 +1091,13 @@ L_1d11b8:;
     BZ_D(3) = ld<uint64_t>(call, (BZ_W(7) + 0x30u));
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(3));
     BZ_D(2) = ld<uint64_t>(call, (BZ_W(7) + 0x38u));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffca1cu), BZ_W(5));
+    st<uint32_t>(call, BZ_GP(sym::hdTraceId_4fb88c), BZ_W(5));
     st<uint64_t>(call, (BZ_W(29) + 0x48u), BZ_D(2));
 L_1d1220:;
     { const bool c = BZ_D(20) != BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x68u))); if (c) { goto L_1d1230; } }
-    BZ_D(21) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9f8u))); goto L_1d1244;
+    BZ_D(21) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::g_largeCsList))); goto L_1d1244;
 L_1d1230:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9e0u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::colGrid)));
     BZ_D(3) = bozo::sx32(BZ_W(4) << 2);
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x1cu)));
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(4));
@@ -1113,7 +1116,7 @@ L_1d1260:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
     BZ_D(2) = bozo::sx32(BZ_W(2) >> 7);
     BZ_D(2) = BZ_D(2) & 0x7ffull;
-    { const bool c = BZ_D(2) == BZ_D(3); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffca1cu))); if (c) { goto L_1d1360; } }
+    { const bool c = BZ_D(2) == BZ_D(3); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::hdTraceId_4fb88c))); if (c) { goto L_1d1360; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(19) + 0x98u)));
     { const bool c = BZ_D(2) == BZ_D(3); BZ_D(17) = bozo::sx32(BZ_W(19) + 0x20u); if (c) { goto L_1d1360; } }
     BZ_D(2) = 0x550000ull;
@@ -1684,7 +1687,7 @@ L_1d1a98:;
     BZ_F(1) = ld<uint32_t>(call, (BZ_W(5) + 0x24u));
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x24u));
     bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(0), BZ_F(1)));
-    { const bool c = !bozo::fcond(ctx); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffca20u))); if (c) { goto L_1d1b0c; } }
+    { const bool c = !bozo::fcond(ctx); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::losFirstHit))); if (c) { goto L_1d1b0c; } }
     BZ_D(2) = ld<uint64_t>(call, BZ_W(4));
     st<uint64_t>(call, (BZ_W(3) + 0xfffff880u), BZ_D(2));
     BZ_D(3) = ld<uint64_t>(call, (BZ_W(4) + 0x8u));
@@ -1701,7 +1704,7 @@ L_1d1a98:;
     st<uint64_t>(call, (BZ_W(5) + 0x30u), BZ_D(2));
     BZ_D(3) = ld<uint64_t>(call, (BZ_W(4) + 0x38u));
     st<uint64_t>(call, (BZ_W(5) + 0x38u), BZ_D(3));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffca20u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::losFirstHit)));
 L_1d1b0c:;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(4) = bozo::sx32(BZ_W(21) + 0x1e40u); if (c) { goto L_1d1b98; } }
      goto L_1d1b88;
@@ -2725,8 +2728,8 @@ TMB_ROUTINE(0x1d28d8, "hdSetModelMode__FP9_hierhead", leaf, none)
 {
     TMB_LIFTED;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffca30u), BZ_W(4));
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffca24u), BZ_W(2)); return; }
+    st<uint32_t>(call, BZ_GP(sym::worldEpNode), BZ_W(4));
+    { st<uint32_t>(call, BZ_GP(sym::hdModelMode), BZ_W(2)); return; }
 }
 
 TMB_WAITS(0x1d28d8);

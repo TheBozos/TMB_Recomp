@@ -1,19 +1,12 @@
 // TMB decompilation: pkt, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// pktInitVu1Dma__FP9Vu1DmaPktP6QwDataT1
-TMB_ROUTINE(0x1e9ad8, "pktInitVu1Dma__FP9Vu1DmaPktP6QwDataT1", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(6));
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(0));
-    { st<uint32_t>(call, BZ_W(4), BZ_W(5)); return; }
-}
-
 // pktClipUVScroll__FPfT0
 TMB_ROUTINE(0x1e9af0, "pktClipUVScroll__FPfT0", leaf, none)
 {

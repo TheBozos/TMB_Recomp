@@ -1,6 +1,9 @@
 // TMB decompilation: vobuf, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -37,16 +40,6 @@ TMB_RESUMES(0x1fed98, 0x1fedb8u, 0x1fedd8u);
 TMB_ROUTINE(0x1fede0, "voBufDelete__FP5VoBuf", leaf, none)
 {
     TMB_LIFTED;
-    { return; }
-}
-
-// voBufReset__FP5VoBuf
-TMB_ROUTINE(0x1fede8, "voBufReset__FP5VoBuf", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(0));
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(0));
     { return; }
 }
 

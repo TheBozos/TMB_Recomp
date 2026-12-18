@@ -1,28 +1,12 @@
 // TMB decompilation: readbuf, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// readBufCreate__FP7ReadBuf
-TMB_ROUTINE(0x1ec5f8, "readBufCreate__FP7ReadBuf", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x50000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(3));
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(3));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(0));
-    { st<uint32_t>(call, BZ_W(4), BZ_W(0)); return; }
-}
-
-// readBufDelete__FP7ReadBuf
-TMB_ROUTINE(0x1ec618, "readBufDelete__FP7ReadBuf", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
 // readBufBeginPut__FP7ReadBufPPUc
 TMB_ROUTINE(0x1ec620, "readBufBeginPut__FP7ReadBufPPUc", leaf, none)
 {

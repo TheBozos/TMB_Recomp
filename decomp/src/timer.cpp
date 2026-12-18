@@ -1,6 +1,7 @@
 // TMB decompilation: timer.c's accessors (the frame clock) and tod.c's (time of day).
 #include "globals.h"
 #include "tmb/decomp/ps2float.h"
+#include "symbols.h"
 #include "tmb/decomp/routine.h"
 
 namespace g = tmb::decomp::globals;
@@ -52,4 +53,20 @@ TMB_ROUTINE(0x1f7c00, "todActive__Fv", leaf, v0)
 TMB_ROUTINE(0x1f7c08, "todSetTimeActive__Fv", leaf, v0)
 {
     call.ret(call.read<int32_t>(g::todSetTimeOfDay));
+}
+
+// timerSetFieldsLastFrame(int)
+TMB_ROUTINE(0x1f6a58, "timerSetFieldsLastFrame__Fi", leaf, v0)
+{
+    const int32_t value = call.read<int32_t>(0x4fbf84u);
+    call.write<int32_t>(0x4fbf78u, static_cast<int32_t>(call.arg(0)));
+    call.write<int32_t>(0x4fbf80u, static_cast<int32_t>(value));
+    call.ret(value);
+}
+
+// timerGetFrameStart()
+TMB_ROUTINE(0x1f6b30, "timerGetFrameStart__Fv", leaf, v0)
+{
+    const int32_t value = call.read<int32_t>(0x4fbf90u);
+    call.ret(value);
 }

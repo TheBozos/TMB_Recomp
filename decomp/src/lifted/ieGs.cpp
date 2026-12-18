@@ -1,6 +1,9 @@
 // TMB decompilation: ieGs, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -635,11 +638,11 @@ TMB_ROUTINE(0x1d6a38, "ieGsInitAA__24IncognitoEntertainmentGSb", leaf, none)
     default: break;
     }
     { const bool c = BZ_D(4) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_1d6a4c; } }
-    st<uint32_t>(call, (BZ_W(28) + 0xffffca88u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffca84u), BZ_W(2)); return; }
+    st<uint32_t>(call, BZ_GP(sym::sg_doHalfTex), BZ_W(0));
+    { st<uint32_t>(call, BZ_GP(sym::sg_do2Circuit), BZ_W(2)); return; }
 L_1d6a4c:;
-    st<uint32_t>(call, (BZ_W(28) + 0xffffca84u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffca88u), BZ_W(2)); return; }
+    st<uint32_t>(call, BZ_GP(sym::sg_do2Circuit), BZ_W(0));
+    { st<uint32_t>(call, BZ_GP(sym::sg_doHalfTex), BZ_W(2)); return; }
 }
 TMB_RESUMES(0x1d6a38, 0x1d6a4cu);
 
@@ -648,27 +651,6 @@ TMB_ROUTINE(0x1d6a58, "ieGsTweakInit__24IncognitoEntertainmentGSv", leaf, none)
 {
     TMB_LIFTED;
     { return; }
-}
-
-// tweakSetGsStuff__24IncognitoEntertainmentGSv
-TMB_ROUTINE(0x1d6a60, "tweakSetGsStuff__24IncognitoEntertainmentGSv", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
-// ieGs2CircuitOnOff__24IncognitoEntertainmentGSv
-TMB_ROUTINE(0x1d6a68, "ieGs2CircuitOnOff__24IncognitoEntertainmentGSv", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffca84u))); return; }
-}
-
-// ieGsHalfTexelOffsetOnOff__24IncognitoEntertainmentGSv
-TMB_ROUTINE(0x1d6a70, "ieGsHalfTexelOffsetOnOff__24IncognitoEntertainmentGSv", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffca88u))); return; }
 }
 
 }

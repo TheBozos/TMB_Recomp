@@ -1,59 +1,12 @@
 // TMB decompilation: sifcmd, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// _set_sreg
-TMB_ROUTINE(0x225620, "_set_sreg", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x10u)));
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x1cu)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x14u)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(6));
-    { st<uint32_t>(call, BZ_W(2), BZ_W(3)); return; }
-}
-
-// _change_addr
-TMB_ROUTINE(0x225640, "_change_addr", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x10u)));
-    { st<uint32_t>(call, (BZ_W(5) + 0x8u), BZ_W(2)); return; }
-}
-
-// sceSifGetDataTable
-TMB_ROUTINE(0x225688, "sceSifGetDataTable", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x750000ull;
-    { BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffecd8u); return; }
-}
-
-// sceSifSetCmdBuffer
-TMB_ROUTINE(0x225970, "sceSifSetCmdBuffer", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x750000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffecd8u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x14u)));
-    st<uint32_t>(call, (BZ_W(3) + 0x18u), BZ_W(5));
-    { st<uint32_t>(call, (BZ_W(3) + 0x14u), BZ_W(4)); return; }
-}
-
-// sceSifSetSysCmdBuffer
-TMB_ROUTINE(0x225988, "sceSifSetSysCmdBuffer", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x750000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffecd8u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0xcu)));
-    st<uint32_t>(call, (BZ_W(3) + 0x10u), BZ_W(5));
-    { st<uint32_t>(call, (BZ_W(3) + 0xcu), BZ_W(4)); return; }
-}
-
 // sceSifAddCmdHandler
 TMB_ROUTINE(0x2259a0, "sceSifAddCmdHandler", leaf, none)
 {

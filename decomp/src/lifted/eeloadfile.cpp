@@ -1,6 +1,9 @@
 // TMB decompilation: eeloadfile, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -25,7 +28,7 @@ TMB_ROUTINE(0x227c20, "_lf_bind", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(18));
     BZ_D(18) = 0x4e0000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x474cu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(18) + 0x474cu))); // o_bind_check
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(17));
     { const bool c = BZ_SD(2) >= 0; st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16)); if (c) { goto L_227d04; } }
     BZ_D(17) = 0x750000ull;

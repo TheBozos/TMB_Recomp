@@ -1,6 +1,9 @@
 // TMB decompilation: charanim, lifted (tools/tmb_decomp_lift.py; decomp/README.md, "Lifted routines").
 // Generated: edit a routine by moving it to a hand-written file of decomp/src, then lift again.
+#include "../symbols.h"
 #include "tmb/decomp/lifted.h"
+
+namespace sym = tmb::decomp::symbols;
 
 namespace
 {
@@ -8,17 +11,17 @@ namespace
 TMB_ROUTINE(0x201708, "skeletonPush__FPP9_hierheadsPA3_A3_f", calls, none)
 {
     TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffce4cu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::curStackIndex)));
     BZ_D(7) = 0x4e0000ull;
-    BZ_D(7) = bozo::sx32(BZ_W(7) + 0x1db0u);
+    BZ_D(7) = bozo::sx32(BZ_W(7) + 0x1db0u); // skelNodeStack
     BZ_D(8) = 0x4e0000ull;
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1u);
-    BZ_D(8) = bozo::sx32(BZ_W(8) + 0x15b0u);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffce4cu), BZ_W(2));
+    BZ_D(8) = bozo::sx32(BZ_W(8) + 0x15b0u); // animMatStack
+    st<uint32_t>(call, BZ_GP(sym::curStackIndex), BZ_W(2));
     BZ_D(3) = bozo::sx32(BZ_W(2) << 3);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(7));
     BZ_D(2) = bozo::sx32(BZ_W(2) << 6);
-    BZ_D(7) = ld<uint16_t>(call, (BZ_W(28) + 0xffffce4cu));
+    BZ_D(7) = ld<uint16_t>(call, BZ_GP(sym::curStackIndex));
     st<uint16_t>(call, (BZ_W(3) + 0x6u), static_cast<uint16_t>(BZ_W(5)));
     st<uint32_t>(call, BZ_W(3), BZ_W(4));
     BZ_D(5) = BZ_D(6) + BZ_D(0);
@@ -38,11 +41,11 @@ TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, none
     case 0x2017acu: goto L_2017ac;
     default: break;
     }
-    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffce4cu)));
+    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::curStackIndex)));
     { const bool c = BZ_SD(7) < 0; BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_2017ac; } }
     BZ_D(2) = 0x4e0000ull;
     BZ_D(3) = bozo::sx32(BZ_W(7) << 3);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1db0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1db0u); // skelNodeStack
     BZ_D(6) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(8) = bozo::sx32(ld<uint32_t>(call, BZ_W(6)));
     st<uint32_t>(call, BZ_W(4), BZ_W(6));
@@ -57,7 +60,7 @@ TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, none
     st<uint16_t>(call, (BZ_W(6) + 0x6u), static_cast<uint16_t>(BZ_W(2)));
     st<uint32_t>(call, BZ_W(6), BZ_W(3)); goto L_2017a8;
 L_2017a4:;
-    st<uint32_t>(call, (BZ_W(28) + 0xffffce4cu), BZ_W(2));
+    st<uint32_t>(call, BZ_GP(sym::curStackIndex), BZ_W(2));
 L_2017a8:;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
 L_2017ac:;
@@ -139,7 +142,7 @@ TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x120u), BZ_D(19));
     st<uint64_t>(call, (BZ_W(29) + 0x110u), BZ_D(18));
     st<uint64_t>(call, (BZ_W(29) + 0x100u), BZ_D(17));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffce4cu), BZ_W(2));
+    st<uint32_t>(call, BZ_GP(sym::curStackIndex), BZ_W(2));
     st<uint64_t>(call, (BZ_W(29) + 0x180u), BZ_D(31));
     BZ_D(19) = bozo::sx32(BZ_W(20) + 0x4u); if (call.callGuest(8, 0x1db098u, 0x201808u)) return; // mathfUnitMatrix__FPA3_f
 L_201808:;
@@ -301,7 +304,7 @@ L_201a9c:;
     BZ_D(5) = BZ_D(16) + BZ_D(0);
     BZ_D(4) = 0x4e0000ull;
     BZ_D(16) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, (BZ_W(2) + 0x4u))));
-    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x15b0u);
+    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x15b0u); // animMatStack
     BZ_D(4) = BZ_D(18) + BZ_D(0);
     BZ_D(6) = bozo::sx32(BZ_W(16) << 6);
     BZ_D(6) = bozo::sx32(BZ_W(6) + BZ_W(3)); if (call.callGuest(8, 0x1da318u, 0x201ac0u)) return; // mathfMulMatrix__FPA3_fT0T0
@@ -328,7 +331,7 @@ L_201b04:;
 L_201b18:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0xd0u)));
     BZ_D(4) = 0x4e0000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x15b0u);
+    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x15b0u); // animMatStack
     BZ_D(16) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, (BZ_W(2) + 0x4u))));
     BZ_D(4) = BZ_D(18) + BZ_D(0);
     BZ_D(5) = bozo::sx32(BZ_W(16) << 6);
@@ -361,7 +364,7 @@ L_201b94:;
 L_201ba4:;
     BZ_D(4) = 0x4e0000ull;
     BZ_D(2) = bozo::sx32(BZ_W(16) << 6);
-    BZ_D(6) = bozo::sx32(BZ_W(4) + 0x15b0u);
+    BZ_D(6) = bozo::sx32(BZ_W(4) + 0x15b0u); // animMatStack
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     BZ_D(6) = bozo::sx32(BZ_W(2) + BZ_W(6));
     BZ_D(4) = BZ_D(18) + BZ_D(0); if (call.callGuest(8, 0x1da318u, 0x201bc0u)) return; // mathfMulMatrix__FPA3_fT0T0
@@ -385,7 +388,7 @@ L_201bf8:;
 L_201c0c:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0xd0u)));
     BZ_D(4) = 0x4e0000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x15b0u);
+    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x15b0u); // animMatStack
     BZ_D(5) = bozo::sx32(BZ_W(17) + 0x10u);
     BZ_D(16) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, (BZ_W(2) + 0x4u))));
     BZ_D(4) = BZ_D(18) + BZ_D(0);

@@ -22,35 +22,36 @@
 
 namespace tmb::decomp::lifted
 {
-    // A native block's bytes where they live (blocks.h), else as the generated code reaches memory (a mirror of a
-    // block's bytes reaches its guest pages, whose fault brings the block back there first).
+    // A native block's bytes where they live (blocks.h), else as the generated code reaches memory. The uncached
+    // mirrors of RAM (0x20000000, 0x30000000: the game's packets are written there) are RAM.
+    inline uint32_t ram(uint32_t address) { return (address >> 29) == 1u ? address & 0x0FFFFFFFu : address; }
     template <typename T>
     inline T ld(const Call &call, uint32_t address)
     {
-        if (BOZO_UNLIKELY(address - g_blocksLo < g_blocksSpan))
-            if (const uint8_t *p = nativeAt(address, sizeof(T)))
+        if (const uint32_t a = ram(address); BOZO_UNLIKELY(a - g_blocksLo < g_blocksSpan))
+            if (const uint8_t *p = nativeAt(a, sizeof(T)))
                 return bozo::loadRaw<T>(p);
         return bozo::load<T>(call.ram, call.ctx, call.rt, address);
     }
     template <typename T>
     inline void st(const Call &call, uint32_t address, T v)
     {
-        if (BOZO_UNLIKELY(address - g_blocksLo < g_blocksSpan))
-            if (uint8_t *p = nativeAt(address, sizeof(T)))
+        if (const uint32_t a = ram(address); BOZO_UNLIKELY(a - g_blocksLo < g_blocksSpan))
+            if (uint8_t *p = nativeAt(a, sizeof(T)))
                 return bozo::storeRaw<T>(p, v);
         bozo::store<T>(call.ram, call.ctx, call.rt, address, v);
     }
     inline void ld128(const Call &call, uint32_t address, void *out)
     {
-        if (BOZO_UNLIKELY((address & ~15u) - g_blocksLo < g_blocksSpan))
-            if (const uint8_t *p = nativeAt(address & ~15u, 16))
+        if (const uint32_t a = ram(address) & ~15u; BOZO_UNLIKELY(a - g_blocksLo < g_blocksSpan))
+            if (const uint8_t *p = nativeAt(a, 16))
                 return void(std::memcpy(out, p, 16));
         bozo::load128(call.ram, call.ctx, call.rt, address, out);
     }
     inline void st128(const Call &call, uint32_t address, const void *in)
     {
-        if (BOZO_UNLIKELY((address & ~15u) - g_blocksLo < g_blocksSpan))
-            if (uint8_t *p = nativeAt(address & ~15u, 16))
+        if (const uint32_t a = ram(address) & ~15u; BOZO_UNLIKELY(a - g_blocksLo < g_blocksSpan))
+            if (uint8_t *p = nativeAt(a, 16))
                 return void(std::memcpy(p, in, 16));
         bozo::store128(call.ram, call.ctx, call.rt, address, in);
     }

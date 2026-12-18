@@ -1,8 +1,10 @@
 // The native blocks (blocks.h): the main program's .data, small data and .bss, out of guest RAM.
 #include "tmb/decomp/blocks.h"
 
+#include "bozo/ee/dispatcher.h"
 #include "bozo/ops_mem.h"
 #include "bozo/port.h"
+#include "bozo/runtime.h"
 
 #include <algorithm>
 #include <atomic>
@@ -34,36 +36,27 @@ namespace tmb::decomp
             // The ELF's (SCUS_971.01) sections after its code: .data (0x234D00..0x4E4754: the game's tables and its
             // initialised objects, shellGame among them), .rodata, the exception tables, .lit4, .sdata and .sbss (the
             // gp words, _gp 0x4FEE70), then .bss (0x4FC000..0x751B1C: skidBuffer, hierCsPool, the libraries' state).
-            // In three regions (an object across a region's chunks stays native: they lie one after the other), around
-            // what the engine's services reach every frame, which stays in guest RAM: the sound driver's command
-            // buffers (gSyncBuffer, gSndCommandBuffer1 and 2, 0x487040..0x489204: its SIF RPCs send them) and the
-            // pad library's buffers (0x66FA00.., scePadRead's DMA).
+            // One region, so that an object across a chunk's end stays native (its chunks lie one after the other).
             constexpr Spec kSpecs[] = {
-                {"data", 0x234D00u, 0x487000u - 0x234D00u, 18},
-                {"rodata", 0x48A000u, 0x66F000u - 0x48A000u, 15},
-                {"bss", 0x670000u, 0x751B1Cu - 0x670000u, 7},
+                {"data", 0x234D00u, 0x751B1Cu - 0x234D00u, 40},
             };
+            // The rest of RAM from the game's heap (the kernel's SetupHeap, after .bss), in this many chunks:
+            // TMB_BLOCKS_HEAP=0 leaves it in guest RAM.
+            constexpr int kHeapChunks = 24;
+            constexpr uint64_t kHeapAfter = 120; // vblanks
             constexpr int chunkCount()
             {
-                int n = 0;
+                int n = kHeapChunks;
                 for (const Spec &s : kSpecs)
                     n += s.chunks;
                 return n;
             }
             static_assert(chunkCount() <= kBlocks, "more blocks than the masks hold");
             constexpr uint32_t pooled(uint32_t size) { return (size + 4095u) & ~4095u; }
-            constexpr uint32_t poolSize()
-            {
-                uint32_t n = 0;
-                for (const Spec &s : kSpecs)
-                    n += pooled(s.size) + 4096u;
-                return n;
-            }
-            uint8_t *g_pool = nullptr; // poolSize() bytes
 
             struct Block
             {
-                uint8_t *native = nullptr; // its native home (in g_pool)
+                uint8_t *native = nullptr; // its native home (in its region's pool)
                 uintptr_t pageLo = 0, pageHi = 0; // the host pages taken away
                 bool armed = false;
                 uint64_t evictedAt = 0, evictions = 0, reclaims = 0;
@@ -79,6 +72,7 @@ namespace tmb::decomp
             std::atomic<uint64_t> g_home{0}; // the blocks native now (a bit each)
             std::mutex g_mutex;
             bool g_armed = false;
+            uint32_t g_heapRange[2] = {};
 
 #ifdef _WIN32
             uintptr_t g_module = 0;
@@ -145,35 +139,27 @@ namespace tmb::decomp
 #endif
         }
 
-        bool armed() { return g_armed; }
-
-        void start(uint8_t *ram, Runtime *rt)
-        {
 #ifdef _WIN32
-            if (const char *e = std::getenv("TMB_BLOCKS"); e && e[0] == '0')
-                return;
-            const uintptr_t base = reinterpret_cast<uintptr_t>(ram);
-            g_ram = ram;
-            g_rt = rt;
-            g_module = reinterpret_cast<uintptr_t>(GetModuleHandleA(nullptr));
-            g_pool = static_cast<uint8_t *>(
-                VirtualAlloc(nullptr, poolSize(), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
-            if (!g_pool)
-                return;
-            AddVectoredExceptionHandler(1, handler);
-            uint32_t offset = 0;
-            int next = 0;
-            for (const Spec &s : kSpecs)
+        namespace
+        {
+            int g_next = 0; // the next free block
+            bool g_heapPending = false;
+
+            // A region's blocks: its whole host pages, in equal chunks, each native in the region's own pool (its
+            // chunks one after the other there), brought home.
+            void arm(const Spec &s)
             {
-                const int first = next;
-                next += s.chunks;
-                // Whole host pages only.
+                const uintptr_t base = reinterpret_cast<uintptr_t>(g_ram);
                 const uintptr_t from = base + s.lo, to = base + s.lo + s.size;
                 const uintptr_t pageLo = (from + 0xfff) & ~uintptr_t(0xfff), pageHi = to & ~uintptr_t(0xfff);
-                uint8_t *const pool = g_pool + offset;
-                offset += pooled(s.size) + 4096u;
-                if (pageHi <= pageLo)
-                    continue;
+                if (pageHi <= pageLo || g_next + s.chunks > kBlocks)
+                    return;
+                uint8_t *const pool = static_cast<uint8_t *>(
+                    VirtualAlloc(nullptr, pageHi - pageLo, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
+                if (!pool)
+                    return;
+                const int first = g_next;
+                g_next += s.chunks;
                 const uintptr_t pages = (pageHi - pageLo) >> 12;
                 const uintptr_t step = ((pages + s.chunks - 1) / s.chunks) << 12;
                 for (int c = 0; c < s.chunks; ++c)
@@ -192,17 +178,24 @@ namespace tmb::decomp
                     bringHome(i);
                 }
             }
-            uintptr_t first = ~uintptr_t(0), last = 0;
-            for (const Block &b : g_state)
-                if (b.armed)
-                    first = std::min(first, b.pageLo), last = std::max(last, b.pageHi);
-            if (last > first)
+
+            // The span over every block, and each host page's block.
+            void index()
             {
+                const uintptr_t base = reinterpret_cast<uintptr_t>(g_ram);
+                uintptr_t first = ~uintptr_t(0), last = 0;
+                for (const Block &b : g_state)
+                    if (b.armed)
+                        first = std::min(first, b.pageLo), last = std::max(last, b.pageHi);
+                if (last <= first)
+                    return;
                 if ((last - first) >> 12 > kBlockPages)
                 {
                     std::fprintf(stderr, "[tmb:blocks] the blocks span more than %u host pages\n", kBlockPages);
                     std::abort();
                 }
+                g_blocksSpan = 0; // nothing passes the first test while the table changes
+                std::memset(g_blockPage, 0, sizeof g_blockPage);
                 for (int i = 0; i < kBlocks; ++i)
                     if (g_state[i].armed)
                         for (uintptr_t page = g_state[i].pageLo; page < g_state[i].pageHi; page += 0x1000)
@@ -211,6 +204,81 @@ namespace tmb::decomp
                 g_blocksSpan = static_cast<uint32_t>(last - first);
                 g_armed = true;
             }
+
+            // The heap's blocks, once the kernel's SetupHeap has placed it (crt0 runs decompiled code before it).
+            void armHeap()
+            {
+                bozo::ee::Dispatcher &d = bozo::port::dispatcher(g_rt);
+                // From the heap to the end of RAM: the C heap (to the main thread's stack, 0x7FF800 here), then what the
+                // game manages itself (its level memory from 0x800000: the loaded files, models, textures, packets).
+                const uint32_t lo = d.heapStart(), hi = 0x2000000u;
+                // After the boot has made its threads (their stacks stay in guest RAM).
+                if (!lo || bozo::port::vblankCount(g_rt) < kHeapAfter)
+                    return;
+                g_heapPending = false;
+                if (lo < 0x751B1Cu || hi <= lo + 0x100000u)
+                {
+                    std::printf("[tmb:blocks] heap 0x%x..0x%x left in guest RAM\n", lo, hi);
+                    return;
+                }
+                // The threads' stacks (and the interrupt handlers', at the top of RAM) stay in guest RAM: the engine's
+                // services write their results there (libm's __ieee754_rem_pio2f, sprintf's buffers...). The rest, in
+                // regions between them, shares the chunks by size.
+                std::vector<std::pair<uint32_t, uint32_t>> holes{{bozo::ee::kHandlerStackTop + 0x10u - 0x40000u, hi}};
+                for (const auto &[id, t] : d.kernel().threads())
+                    if (t && t->stackSize && t->stack < hi && t->stack + t->stackSize > lo)
+                        holes.emplace_back(t->stack, t->stack + t->stackSize);
+                std::sort(holes.begin(), holes.end());
+                std::vector<Spec> gaps;
+                uint32_t at = lo, total = 0;
+                for (const auto &[from, to] : holes)
+                {
+                    if (from > at + 0x10000u)
+                        gaps.push_back(Spec{"heap", at, from - at, 0}), total += from - at;
+                    at = std::max(at, to);
+                }
+                std::lock_guard<std::mutex> lock(g_mutex);
+                int left = kHeapChunks;
+                for (size_t k = 0; k < gaps.size(); ++k)
+                {
+                    Spec &g = gaps[k];
+                    const int share = k + 1 == gaps.size() ? left
+                                                            : std::max(1, static_cast<int>(uint64_t(kHeapChunks) * g.size / total));
+                    g.chunks = std::max(0, std::min(share, left - static_cast<int>(gaps.size() - 1 - k)));
+                    left -= g.chunks;
+                    g.name = k == 0 ? "heap" : k == 1 ? "level" : "level+";
+                    if (g.chunks)
+                        arm(g);
+                    std::printf("[tmb:blocks] %s 0x%x..0x%x: %d blocks\n", g.name, g.lo, g.lo + g.size, g.chunks);
+                }
+                index();
+                g_heapRange[0] = lo, g_heapRange[1] = hi;
+            }
+        }
+#endif
+
+        bool armed() { return g_armed; }
+
+        void start(uint8_t *ram, Runtime *rt)
+        {
+#ifdef _WIN32
+            if (const char *e = std::getenv("TMB_BLOCKS"); e && e[0] == '0')
+                return;
+            g_ram = ram;
+            g_rt = rt;
+            g_module = reinterpret_cast<uintptr_t>(GetModuleHandleA(nullptr));
+            AddVectoredExceptionHandler(1, handler);
+            // The engine's services (its libraries' guest accessors: libc, libm, the SIF RPCs) reach the blocks where
+            // they live.
+            rt->memory.setResolver(
+                [](void *, uint32_t offset, uint32_t size) -> uint8_t * {
+                    return offset < bozo::kRamSize && size <= bozo::kRamSize - offset ? nativeAt(offset, size) : nullptr;
+                },
+                nullptr);
+            for (const Spec &spec : kSpecs)
+                arm(spec);
+            index();
+            g_heapPending = !(std::getenv("TMB_BLOCKS_HEAP") && std::getenv("TMB_BLOCKS_HEAP")[0] == '0');
 #else
             (void)ram;
             (void)rt;
@@ -220,6 +288,8 @@ namespace tmb::decomp
         void reclaim()
         {
 #ifdef _WIN32
+            if (BOZO_UNLIKELY(g_heapPending) && g_ram)
+                armHeap();
             if (!g_out.load(std::memory_order_relaxed) || !g_ram)
                 return;
             const uint64_t frame = bozo::port::vblankCount(g_rt);
@@ -231,131 +301,6 @@ namespace tmb::decomp
                     ++g_state[i].reclaims;
                 }
 #endif
-        }
-
-        namespace
-        {
-            // A zero byte of guest RAM that nothing writes, for an empty string: the game's text at 0x100000 (the word
-            // before _start).
-            constexpr uint32_t kTextZero = 0x100000u;
-            uint64_t g_libc[5] = {}; // the calls done natively: memcpy, memset, strcpy, strcmp, strlen
-
-            // A byte where it lives (a block's native home, else guest RAM).
-            uint8_t *byteAt(uint8_t *ram, uint32_t a)
-            {
-                a = bozo::physicalAddress(a) & 0x1FFFFFFFu;
-                if (uint8_t *p = nativeAt(a, 1))
-                    return p;
-                return ram + a;
-            }
-            bool touches(uint32_t a, uint32_t n)
-            {
-                a = bozo::physicalAddress(a);
-                for (const NativeBlock &b : g_blocks)
-                    if (b.native && a < b.lo + b.size && a + n > b.lo)
-                        return true;
-                return false;
-            }
-        }
-
-        bool libc(uint8_t *ram, uint32_t callee, uint32_t (&args)[3], int32_t &v0)
-        {
-            if (!libcCallee(callee) || !g_ram)
-                return false;
-            const uint32_t to = args[0], from = args[1];
-            const uint32_t zero = ram[kTextZero] == 0 ? kTextZero : 0;
-            auto inRam = [](uint32_t a, uint32_t n) {
-                const uint32_t p = bozo::physicalAddress(a);
-                return p < bozo::kRamSize && n <= bozo::kRamSize - p;
-            };
-            auto length = [ram](uint32_t s) {
-                for (uint32_t n = 0; n < 0x100000u; ++n)
-                    if (!*byteAt(ram, s + n))
-                        return n;
-                return ~0u;
-            };
-            if (callee == kStrlen)
-            {
-                if (!inRam(to, 1))
-                    return false;
-                const uint32_t n = length(to);
-                if (n == ~0u || !inRam(to, n + 1) || !touches(to, n + 1) || !zero)
-                    return false;
-                args[0] = zero;
-                v0 = static_cast<int32_t>(n);
-                ++g_libc[4];
-                return true;
-            }
-            if (callee == kStrcmp)
-            {
-                if (!inRam(to, 1) || !inRam(from, 1))
-                    return false;
-                int32_t result = 0;
-                uint32_t i = 0;
-                for (;; ++i)
-                {
-                    if (!inRam(to + i, 1) || !inRam(from + i, 1) || i >= 0x100000u)
-                        return false;
-                    const uint8_t x = *byteAt(ram, to + i), y = *byteAt(ram, from + i);
-                    if (x != y)
-                    {
-                        result = x < y ? -1 : 1;
-                        break;
-                    }
-                    if (!x)
-                        break;
-                }
-                if ((!touches(to, i + 1) && !touches(from, i + 1)) || !zero)
-                    return false;
-                args[0] = args[1] = zero;
-                v0 = result;
-                ++g_libc[3];
-                return true;
-            }
-            if (callee == kStrcpy)
-            {
-                if (!inRam(from, 1))
-                    return false;
-                const uint32_t n = length(from);
-                if (n == ~0u || !inRam(from, n + 1) || !inRam(to, n + 1))
-                    return false;
-                if (!touches(to, n + 1) && !touches(from, n + 1))
-                    return false;
-                // The library then copies an empty string onto itself: a NUL in guest RAM, written as it was.
-                const uint32_t nul = !touches(to + n, 1) ? to + n : !touches(from + n, 1) ? from + n : zero;
-                if (!nul)
-                    return false;
-                std::vector<uint8_t> copy(n + 1);
-                for (uint32_t i = 0; i <= n; ++i)
-                    copy[i] = *byteAt(ram, from + i);
-                for (uint32_t i = 0; i <= n; ++i)
-                    *byteAt(ram, to + i) = copy[i];
-                args[0] = args[1] = nul;
-                v0 = static_cast<int32_t>(to);
-                ++g_libc[2];
-                return true;
-            }
-            const uint32_t bytes = args[2];
-            if (!bytes || !inRam(to, bytes) || (callee == kMemcpy && !inRam(from, bytes)))
-                return false;
-            if (!touches(to, bytes) && !(callee == kMemcpy && touches(from, bytes)))
-                return false;
-            // Byte by byte where each lives; memcpy as the library's memmove, through a copy.
-            if (callee == kMemset)
-                for (uint32_t i = 0; i < bytes; ++i)
-                    *byteAt(ram, to + i) = static_cast<uint8_t>(from);
-            else
-            {
-                std::vector<uint8_t> copy(bytes);
-                for (uint32_t i = 0; i < bytes; ++i)
-                    copy[i] = *byteAt(ram, from + i);
-                for (uint32_t i = 0; i < bytes; ++i)
-                    *byteAt(ram, to + i) = copy[i];
-            }
-            ++g_libc[callee == kMemset];
-            args[2] = 0;
-            v0 = static_cast<int32_t>(to);
-            return true;
         }
 
         uint64_t native() { return g_home.load(std::memory_order_relaxed); }
@@ -402,10 +347,8 @@ namespace tmb::decomp
             for (int i = 0; i < kBlocks; ++i)
                 if (g_state[i].armed)
                     evictions += g_state[i].evictions, reclaims += g_state[i].reclaims, ++native;
-            std::printf("[tmb:blocks] natively: %llu memcpy, %llu memset, %llu strcpy, %llu strcmp, %llu strlen\n",
-                        static_cast<unsigned long long>(g_libc[0]), static_cast<unsigned long long>(g_libc[1]),
-                        static_cast<unsigned long long>(g_libc[2]), static_cast<unsigned long long>(g_libc[3]),
-                        static_cast<unsigned long long>(g_libc[4]));
+            if (g_heapRange[1])
+                std::printf("[tmb:blocks] from the heap 0x%x..0x%x native but for the stacks\n", g_heapRange[0], g_heapRange[1]);
             std::printf("[tmb:blocks] %llu blocks (0x%x..0x%x): %llu evictions, %llu reclaims\n",
                         static_cast<unsigned long long>(native), g_blocksLo, g_blocksLo + g_blocksSpan,
                         static_cast<unsigned long long>(evictions), static_cast<unsigned long long>(reclaims));

@@ -79,29 +79,11 @@ namespace tmb::decomp
             call.ctx->pc = call.ctx->r[31].uw[0];
         }
 
-        // A call of `callee` as the dispatcher finds it. The engine's memcpy, memset and string functions on a native
-        // block's bytes (`before`: the blocks native) are done through the blocks, the library called on an empty job
-        // (blocks.h).
-        void dispatch(uint8_t *ram, R5900Context *ctx, Runtime *rt, uint32_t callee, uint64_t before)
+        // A call of `callee` as the dispatcher finds it (the engine's services reach the native blocks through the
+        // memory's resolver: blocks.cpp).
+        void dispatch(uint8_t *ram, R5900Context *ctx, Runtime *rt, uint32_t callee, uint64_t)
         {
-            uint32_t args[3] = {ctx->r[4].uw[0], ctx->r[5].uw[0], ctx->r[6].uw[0]};
-            int32_t v0 = 0;
-            if (!before || !blocks::libcCallee(callee) || !blocks::libc(ram, callee, args, v0))
-            {
-                bozo_call_indirect(ram, ctx, rt, callee);
-                return;
-            }
-            const uint64_t a0 = ctx->r[4].ud[0], a1 = ctx->r[5].ud[0], a2 = ctx->r[6].ud[0];
-            ctx->r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(args[0])));
-            ctx->r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(args[1])));
-            ctx->r[6].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(args[2])));
             bozo_call_indirect(ram, ctx, rt, callee);
-            ctx->r[4].ud[0] = a0, ctx->r[5].ud[0] = a1, ctx->r[6].ud[0] = a2;
-            if (!ctx->leaving)
-            {
-                ctx->r[2].sd[0] = v0;
-                ctx->r[2].ud[1] = 0;
-            }
         }
 
         [[noreturn]] void fault(const char *what, uint32_t address, uint32_t pc)

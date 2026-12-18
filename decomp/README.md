@@ -146,6 +146,35 @@ decompiled it is one, and its original's self-calls become ordinary calls (`bspV
 `_Rb_tree` erases...), so none and off here run differently from main (bc9e30e9e749). The lifted routines are made from
 a generation without them as externals (the lifter's `<gen>`), so they keep the inline form, and on is main's record.
 
+## Native state
+
+With `TMB_DECOMP=on` the game's data no longer lives in the guest's 32 MB (`core/blocks.cpp`, `include/tmb/decomp/blocks.h`;
+Dark Cloud's record is the model): at the first decompiled call, the main program's `.data`, small data and `.bss`
+(0x234D00..0x751B1C, 40 blocks of whole host pages) move into native arrays; once the kernel's SetupHeap has placed the
+heap and the boot has made its threads, so does the rest of RAM from the heap (the C heap, then the level memory the game
+manages itself: loaded files, models, textures, packets; 24 blocks), but for the threads' stacks and the interrupt
+handlers'. What reaches them where they live:
+
+- the decompiled routines: `lifted.h`'s loads and stores (the unaligned ones too, the uncached mirrors folded onto RAM)
+  and `guest.h`'s `at()`;
+- the port's native code: `runtime/tmb_native_blocks.h` (`quadSpan`, `guestAt`, `flatAt`, `load`), the mesh renderer's
+  reader; the port's calls of the game's originals run their lifted routines (`runtime/tmb_original.h`,
+  `tmb::original`; the overridden functions are lifted as `TMB_PORT_ORIGINAL`, their labels bound);
+- the engine's services: the memory's resolver (BozoEngine's `GuestMemory::setResolver`, asked by its libraries' guest
+  accessors: libc, libm, the SIF RPCs, the pad).
+
+Anything else that touches a block (DMA, a raw pointer) faults: the block is copied back into its guest pages and given
+back, and comes home again when the decompiled call that took it out returns, else at a routine's entry in a later
+vblank. Nothing reads a stale copy; the record stays main's bit for bit. `TMB_BLOCKS=0` keeps the data in guest RAM,
+`TMB_BLOCKS_HEAP=0` the heap; `TMB_BLOCKS_REPORT=1` lists, by block, the callees, guest addresses and native
+instructions that took it out. The check and off leave everything in guest RAM.
+
+9,500 frames of the 1P route: about 21,000 evictions besides the reference's own RAM hash (which reads all of RAM each
+frame), from 4.5 million when only the decompiled routines reached the blocks; the run is faster than with the data in
+guest RAM (3 min 49 s, from 4 min 42 s). Save states need nothing more: the engine copies RAM into and out of a state
+with ordinary reads and writes, which fault the blocks into guest RAM first; a state saved at frame 3,000 of an on run
+and loaded into another plays the same 1,000 frames on, bit for bit.
+
 ## Done
 
 | File | Routines |
@@ -156,7 +185,8 @@ a generation without them as externals (the lifter's `<gen>`), so they keep the 
 
 ## Next
 
-- The rest of the called leaves (154), then routines with calls (they need checkpoints, frames and resume labels).
-- A lifter: VP2S's `tools/vp2_decomp_lift.py` turns a generated function into a statement-for-statement draft in this
-  form; adapted to TMB, it makes the thousands of routines left a matter of naming and structuring, not transcribing.
-- The first state to move out: the view and timer globals once every reader is decompiled.
+- What still takes a block out (`TMB_BLOCKS_REPORT=1`): `particleDraw`'s original (a generated body the port's
+  override reaches some other way), the menus' (`uiAiSel`...), `hier2pFlushDma`'s override; then the RAM hash itself
+  (the reference could hash the blocks where they live).
+- Naming: the lifted routines are first drafts, statement for statement; the typed views (`src/globals.h`) and named
+  routines replace them file by file.

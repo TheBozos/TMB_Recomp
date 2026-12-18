@@ -204,3 +204,60 @@ TMB_ROUTINE(0x1c3bf0, "fogSetFogParms__Fffffiii", calls, none)
     call.write<uint32_t>(sym::fogMaxVal, f[2]);
     call.jumpGuest(0x1c3b60); // fogCalcFogValues
 }
+
+// void fogAdjust(float scale): the fog's ranges and far clip scaled: the time of day's (fogTOD*, then its factors
+// worked out by fogCalcFogValues(max, min, most, &fogTODFA, &fogTODFB), jumped to) while it runs (todActive), else
+// the plain ones (fogChanged 1). f20 scale across the call.
+TMB_ROUTINE(0x1c3da8, "fogAdjust__Ff", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, ra = 31
+    };
+    constexpr uint32_t kTodActive = 0x1f7c00, kAsked = 0x1c3dbc, kCalcFogValues = 0x1c3b60;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    if (call.from != kAsked)
+    {
+        call.open64(0x20, {{ra, 0}});
+        call.write<uint32_t>(call.sp() + 0x10, f[20]);
+        f[20] = f[12];
+        if (call.callGuest(8, kTodActive, kAsked))
+            return;
+    }
+    f[2] = call.read<uint32_t>(sym::fogMinRange);
+    if (call.reg64(v0) != 0)
+    {
+        f[0] = call.read<uint32_t>(sym::fogTODMinRange);
+        call.leave(a0, sym::fogTODFA);
+        f[1] = call.read<uint32_t>(sym::fogTODMaxRange);
+        call.leave(a1, sym::fogTODFB);
+        f[2] = call.read<uint32_t>(sym::fogTODFarClip);
+        f[0] = bozo::fmul(ctx, f[0], f[20]);
+        f[1] = bozo::fmul(ctx, f[1], f[20]);
+        f[14] = call.read<uint32_t>(sym::fogTODMaxVal);
+        f[2] = bozo::fmul(ctx, f[2], f[20]);
+        f[20] = call.read<uint32_t>(call.sp() + 0x10);
+        f[13] = f[0];
+        call.write<uint32_t>(sym::fogTODMinRange, f[0]);
+        f[12] = f[1];
+        call.write<uint32_t>(sym::fogTODMaxRange, f[1]);
+        call.write<uint32_t>(sym::fogTODFarClip, f[2]);
+        call.close64(0x20, {{ra, 0}});
+        call.jumpGuest(kCalcFogValues);
+        return;
+    }
+    call.leave(v0, 1);
+    f[0] = call.read<uint32_t>(sym::fogFarClip);
+    f[1] = call.read<uint32_t>(sym::fogMaxRange);
+    f[2] = bozo::fmul(ctx, f[2], f[20]);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    call.write<uint32_t>(sym::fogChanged, 1);
+    f[20] = call.read<uint32_t>(call.sp() + 0x10);
+    call.write<uint32_t>(sym::fogMinRange, f[2]);
+    call.write<uint32_t>(sym::fogFarClip, f[0]);
+    call.write<uint32_t>(sym::fogMaxRange, f[1]);
+    call.close64(0x20, {{ra, 0}});
+}
+TMB_RESUMES(0x1c3da8, 0x1c3dbcu);

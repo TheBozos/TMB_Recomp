@@ -73,3 +73,48 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1c0248, 0x1c02b4u);
+
+// void dbsPush(_hierhead **head, _fvector *position, unsigned int count, float m[4][4], _animCharInstance *inst): a
+// new top on the dbs stack (dbsStack, 0x60 bytes an entry): the position (+0), the list (+0x50), its count (+0x54),
+// inst (+0x58) and the matrix (+0x10, mathfCopyMatrix); the depth (dbsStackIdx) up by one, to at most 150.
+TMB_ROUTINE(0x1c01d0, "dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstance", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, ra = 31
+    };
+    constexpr uint32_t kCopyMatrix = 0x1daff8, kCopied = 0x1c0224;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    if (call.from != kCopied)
+    {
+        const uint32_t depth = call.read<uint32_t>(sym::dbsStackIdx);
+        call.leave(t1, 0x60);
+        call.open64(0x10, {{ra, 0}});
+        call.move(t2, a1);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, depth, 0x60));
+        call.move(a1, a3);
+        const uint32_t position = call.reg(t2);
+        call.leave(v1, sym::dbsStack);
+        const uint32_t entry = call.reg(v0) + sym::dbsStack;
+        call.leave(v0, entry);
+        for (uint32_t i = 0; i < 3; ++i)
+        {
+            f[0] = call.read<uint32_t>(position + 4 * i);
+            call.write<uint32_t>(entry + 4 * i, f[0]);
+        }
+        call.write<uint32_t>(entry + 0x50, call.reg(a0));
+        call.write<uint32_t>(entry + 0x54, call.reg(a2));
+        call.write<uint32_t>(entry + 0x58, call.reg(t0));
+        call.leave(a0, entry + 0x10);
+        if (call.callGuest(8, kCopyMatrix, kCopied))
+            return;
+    }
+    const int32_t depth = call.read<int32_t>(sym::dbsStackIdx);
+    call.leave(v1, static_cast<uint32_t>(depth));
+    call.leave(v0, static_cast<uint32_t>(depth + 1));
+    if (depth < 150)
+        call.write<uint32_t>(sym::dbsStackIdx, call.reg(v0));
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x1c01d0, 0x1c0224u);

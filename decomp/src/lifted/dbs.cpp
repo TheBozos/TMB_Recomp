@@ -7,47 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstance
-TMB_ROUTINE(0x1c01d0, "dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstance", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1c0224u: goto L_1c0224;
-    case 0x1c0238u: goto L_1c0238;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::dbsStackIdx)));
-    BZ_D(9) = bozo::sx32(BZ_W(0) + 0x60u);
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    BZ_D(10) = BZ_D(5) + BZ_D(0);
-    BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(9));
-    st<uint64_t>(call, BZ_W(29), BZ_D(31));
-    BZ_D(3) = 0x490000ull;
-    BZ_D(5) = BZ_D(7) + BZ_D(0);
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(10));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffa6c0u); // dbsStack
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
-    st<uint32_t>(call, BZ_W(2), BZ_F(0));
-    st<uint32_t>(call, (BZ_W(2) + 0x50u), BZ_W(4));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(10) + 0x4u));
-    BZ_D(4) = bozo::sx32(BZ_W(2) + 0x10u);
-    st<uint32_t>(call, (BZ_W(2) + 0x54u), BZ_W(6));
-    st<uint32_t>(call, (BZ_W(2) + 0x4u), BZ_F(0));
-    st<uint32_t>(call, (BZ_W(2) + 0x58u), BZ_W(8));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(10) + 0x8u));
-    st<uint32_t>(call, (BZ_W(2) + 0x8u), BZ_F(0)); if (call.callGuest(8, 0x1daff8u, 0x1c0224u)) return; // mathfCopyMatrix__FPA3_fT0
-L_1c0224:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::dbsStackIdx)));
-    BZ_D(2) = BZ_SD(3) < 150ll ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(3) + 0x1u); if (c) { goto L_1c0238; } }
-    st<uint32_t>(call, BZ_GP(sym::dbsStackIdx), BZ_W(2));
-L_1c0238:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
-}
-TMB_RESUMES(0x1c01d0, 0x1c0224u, 0x1c0238u);
-
 // dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP8_fvector
 TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP8_fvector", calls, none)
 {

@@ -179,3 +179,96 @@ done:
     call.close64(kFrame, {{ra, 0x90}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}});
 }
 TMB_RESUMES(0x1097c8, 0x109830u, 0x10983cu, 0x109870u);
+
+// int AttractorPoints::attractGetClosestGroupToTestPoint(_fvector *point): the group whose centre
+// (attractGetCenterOfGroup, at sp) is nearest the point (mathfDist3Squared, under the constant at 0x4f7260); the
+// groups counted at +0x250, less one (two in game mode 4, game + 0x1b3db0). s0 the group, s1 the count, s2 the
+// best, s3 this, s4 point; f20 the best distance.
+TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fvector", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCenter = 0x1097c8, kDist3Squared = 0x1dbae8, kGroup = 0x108ed8, kCentred = 0x108ee4, kMeasured = 0x108ef0
+    };
+    constexpr uint32_t kFar = 0x4f7260;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    int step = 0; // 0 the centre, 1 the distance, 2 the comparison
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x80, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x60}});
+        const uint32_t game = call.read<uint32_t>(sym::game) + 0x1b0000;
+        call.move(s3, a0);
+        call.move(s4, a1);
+        call.leave(s2, 0);
+        call.write<uint32_t>(call.sp() + 0x70, f[20]);
+        f[20] = call.read<uint32_t>(kFar);
+        const uint32_t count = call.read<uint32_t>(call.reg(s3) + 0x250);
+        call.leave(a0, count);
+        call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(game + 0x3db0))) ^ 4);
+        call.leave(v0, count - 2);
+        call.leave(s1, call.reg64(v1) == 0 ? count - 2 : count - 1);
+        call.leave(s0, 0);
+        if (static_cast<int32_t>(call.reg(s1)) <= 0)
+        {
+            call.move(v0, s2);
+            f[20] = call.read<uint32_t>(call.sp() + 0x70);
+            return call.close64(0x80, {{ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+        }
+        call.move(a0, s3);
+        break;
+    }
+    case kGroup:
+        break;
+    case kCentred:
+        step = 1;
+        break;
+    case kMeasured:
+        step = 2;
+        break;
+    default:
+        return;
+    }
+    for (;;)
+    {
+        if (step == 0)
+        {
+            call.leave(a1, call.sp());
+            call.move(a2, s0);
+            if (call.callGuest(8, kCenter, kCentred))
+                return;
+        }
+        if (step <= 1)
+        {
+            call.leave(a0, call.sp());
+            call.move(a1, s4);
+            if (call.callGuest(8, kDist3Squared, kMeasured))
+                return;
+        }
+        step = 0;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        if (bozo::fcond(ctx))
+        {
+            f[20] = f[0];
+            call.move(s2, s0);
+        }
+        call.leave(s0, call.reg(s0) + 1);
+        const bool more = static_cast<int32_t>(call.reg(s0)) < static_cast<int32_t>(call.reg(s1));
+        call.leave(v0, more);
+        call.move(a0, s3);
+        if (!more)
+            break;
+        if (call.checkpoint(32, kGroup))
+            return;
+    }
+    call.move(v0, s2);
+    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.close64(0x80, {{ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x108e78, 0x108ed8u, 0x108ee4u, 0x108ef0u);

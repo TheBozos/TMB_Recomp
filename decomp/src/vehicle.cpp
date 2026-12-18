@@ -236,3 +236,78 @@ TMB_ROUTINE(0x1a94c0, "vehicleCheckStun__7Vehicle", calls, none)
     call.jumpGuest(kSetFVector);
 }
 TMB_RESUMES(0x1a94c0, 0x1a9508u);
+
+// int Vehicle::vehicleFullDrift(void): whether the vehicle drifts fully: never without grip (+0x3e0 0); always while
+// +0x1ef8 or the byte at +0x490 is set, while +0x284 is under the cosine of the slip limit (+0x424), or while the
+// slip (|+0x360|) is over that limit; otherwise only with +0x491 set and a button of the doubleword at +0x478 (bytes
+// 2 and 4) held. s0 this, s1 the answer.
+TMB_ROUTINE(0x1aac08, "vehicleFullDrift__7Vehicle", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kCosf = 0x2138b0, kCosine = 0x1aac54;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&](bool setV0) {
+        if (setV0)
+            call.move(v0, s1);
+        call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+    };
+    if (call.from != kCosine)
+    {
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        f[1] = 0;
+        call.move(s0, a0);
+        const uint32_t vehicle = call.reg(s0);
+        f[0] = call.read<uint32_t>(vehicle + 0x3e0);
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+        call.leave(s1, 0);
+        if (bozo::fcond(ctx))
+            return finish(true);
+        call.leave(v0, call.read<uint32_t>(vehicle + 0x1ef8));
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(s1, 1);
+            return finish(true);
+        }
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(vehicle + 0x490))));
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(s1, 1);
+            return finish(true);
+        }
+        f[12] = call.read<uint32_t>(vehicle + 0x424);
+        if (call.callGuest(8, kCosf, kCosine))
+            return;
+    }
+    const uint32_t vehicle = call.reg(s0);
+    f[1] = call.read<uint32_t>(vehicle + 0x284);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave(s1, 1);
+        return finish(true);
+    }
+    f[0] = call.read<uint32_t>(vehicle + 0x360) & 0x7fffffffu;
+    f[1] = call.read<uint32_t>(vehicle + 0x424);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave(s1, 1);
+        return finish(true);
+    }
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(vehicle + 0x491))));
+    if (call.reg64(v0) == 0)
+    {
+        call.move(v0, s1);
+        return finish(false);
+    }
+    constexpr uint64_t kHeld = 0xff00ff0000ull;
+    call.leave64(v1, kHeld);
+    call.leave64(v0, call.read<uint64_t>(vehicle + 0x478) & kHeld);
+    call.leave(s1, call.reg64(v0) != 0);
+    finish(true);
+}
+TMB_RESUMES(0x1aac08, 0x1aac54u);

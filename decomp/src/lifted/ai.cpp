@@ -3723,59 +3723,6 @@ L_1035cc:;
 TMB_RESUMES(0x103308, 0x10336cu, 0x103370u, 0x103378u, 0x103380u, 0x10339cu, 0x1033dcu, 0x1033e4u, 0x103418u, 0x103420u, 0x103428u, 0x10342cu, 0x103440u, 0x103480u, 0x1034a8u, 0x1034acu, 0x1034c4u, 0x103514u, 0x103524u, 0x103534u, 0x103548u, 0x103558u, 0x103564u, 0x1035acu, 0x1035b4u, 0x1035bcu, 0x1035c0u, 0x1035c8u, 0x1035ccu);
 
 TMB_WAITS(0x103308);
-// aiOkToHuntUsingLOS__7Vehicle
-TMB_ROUTINE(0x1035f0, "aiOkToHuntUsingLOS__7Vehicle", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x10361cu: goto L_10361c;
-    case 0x103634u: goto L_103634;
-    case 0x103694u: goto L_103694;
-    default: break;
-    }
-    BZ_D(9) = BZ_D(4) + BZ_D(0);
-    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x2008u)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0x294u)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(8) = BZ_D(0) + BZ_D(0); if (c) { goto L_103634; } }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0x4u)));
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x5u);
-    { const bool c = BZ_D(3) != BZ_D(2); if (c) { BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x2004u))); goto L_10361c; } }
-    BZ_D(8) = bozo::sx32(BZ_W(0) + 0x1u); goto L_103634;
-L_10361c:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x604u)));
-    { const bool c = BZ_D(2) == BZ_D(0);  if (c) { goto L_103634; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x47cu)));
-    BZ_D(2) = BZ_D(2) ^ 0x4ull;
-    BZ_D(8) = BZ_D(0) < BZ_D(2) ? 1u : 0u;
-L_103634:;
-    { const bool c = BZ_D(8) == BZ_D(0); BZ_D(5) = 0x1b0000ull; if (c) { goto L_103694; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0xb4u)));
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0x214u)));
-    BZ_D(5) = BZ_D(5) | 0x3fe0ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x20b4u)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
-    BZ_D(6) = bozo::sx32(BZ_W(6) << 2);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0xb8u)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(5));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(6));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x8u)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(5));
-    BZ_D(3) = ld<uint8_t>(call, (BZ_W(2) + 0x140u));
-    BZ_D(3) = bozo::sx32(BZ_W(3) >> 1);
-    BZ_D(3) = BZ_D(3) & 0x1ull;
-    { const bool c = BZ_D(3) == BZ_D(0); if (c) { BZ_D(8) = BZ_D(0) + BZ_D(0); goto L_103694; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x17d4u)));
-    BZ_D(2) = BZ_SD(2) < 16ll ? 1u : 0u;
-    if (BZ_D(2) == 0) BZ_D(8) = BZ_D(0);
-L_103694:;
-    { BZ_D(2) = BZ_D(8) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x1035f0, 0x10361cu, 0x103634u, 0x103694u);
-
 // aiHuntUsingLOS__7Vehicle
 TMB_ROUTINE(0x1036a0, "aiHuntUsingLOS__7Vehicle", calls, none)
 {

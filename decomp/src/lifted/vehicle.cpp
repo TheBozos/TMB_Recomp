@@ -7541,66 +7541,6 @@ L_1aabec:;
 }
 TMB_RESUMES(0x1aaaa0, 0x1aaab0u, 0x1aaad4u, 0x1aab0cu, 0x1aab10u, 0x1aab34u, 0x1aab84u, 0x1aabc0u, 0x1aabd0u, 0x1aabe0u, 0x1aabecu);
 
-// vehicleFullDrift__7Vehicle
-TMB_ROUTINE(0x1aac08, "vehicleFullDrift__7Vehicle", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1aac50u: goto L_1aac50;
-    case 0x1aac54u: goto L_1aac54;
-    case 0x1aac8cu: goto L_1aac8c;
-    case 0x1aacb4u: goto L_1aacb4;
-    case 0x1aacb8u: goto L_1aacb8;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    BZ_F(1) = BZ_W(0);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(16) = BZ_D(4) + BZ_D(0);
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(16) + 0x3e0u));
-    bozo::fcompare(ctx, bozo::ps2f::eq(BZ_F(0), BZ_F(1)));
-    { const bool c = bozo::fcond(ctx); BZ_D(17) = BZ_D(0) + BZ_D(0); if (c) { goto L_1aacb4; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x1ef8u)));
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(17) = bozo::sx32(BZ_W(0) + 0x1u); goto L_1aacb4; } }
-    BZ_D(2) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(16) + 0x490u))));
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(17) = bozo::sx32(BZ_W(0) + 0x1u); goto L_1aacb4; } }
-    BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x424u)); if (call.callGuest(8, 0x2138b0u, 0x1aac54u)) return; // cosf
-    goto L_1aac54;
-L_1aac50:;
-    BZ_F(12) = ld<uint32_t>(call, (BZ_W(16) + 0x424u));
-L_1aac54:;
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(16) + 0x284u));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(1), BZ_F(0)));
-    { const bool c = bozo::fcond(ctx); if (c) { BZ_D(17) = bozo::sx32(BZ_W(0) + 0x1u); goto L_1aacb4; } }
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(16) + 0x360u));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(16) + 0x424u));
-    BZ_F(0) = BZ_F(0) & 0x7FFFFFFFu;
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(1), BZ_F(0)));
-    { const bool c = !bozo::fcond(ctx); if (c) { BZ_D(2) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(16) + 0x491u)))); goto L_1aac8c; } }
-    BZ_D(17) = bozo::sx32(BZ_W(0) + 0x1u); goto L_1aacb4;
-L_1aac8c:;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = BZ_D(17) + BZ_D(0); if (c) { goto L_1aacb8; } }
-    BZ_D(2) = ld<uint64_t>(call, (BZ_W(16) + 0x478u));
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0xffu);
-    BZ_D(3) = BZ_D(3) << 16;
-    BZ_D(3) = BZ_D(3) | 0xffull;
-    BZ_D(3) = BZ_D(3) << 16;
-    BZ_D(17) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(2) = BZ_D(2) & BZ_D(3);
-    if (BZ_D(2) == 0) BZ_D(17) = BZ_D(0);
-L_1aacb4:;
-    BZ_D(2) = BZ_D(17) + BZ_D(0);
-L_1aacb8:;
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x1aac08, 0x1aac50u, 0x1aac54u, 0x1aac8cu, 0x1aacb4u, 0x1aacb8u);
-
 // vehicleUpdatePosition__7Vehicle
 TMB_ROUTINE(0x1aacd0, "vehicleUpdatePosition__7Vehicle", calls, none)
 {

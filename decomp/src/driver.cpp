@@ -159,3 +159,93 @@ TMB_ROUTINE(0x126960, "driverUpdatePointInfo__6Driver", calls, none)
     call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
 }
 TMB_RESUMES(0x126960, 0x126984u, 0x126990u, 0x1269c0u);
+
+// void Driver::driverSmoothlyTurn(float heading): steering toward a heading: the angle off it (heading less the
+// target point's +0x68 and four times the vehicle's yaw rate +0x1f8, bounded by boundFAngle at sp) past a dead zone
+// (twice |+0x1f8|, at least the constant at 0x4f7cd0) presses right (+0x58e) or left (+0x58d) with this's strength
+// (+0x22c, 1 when it is 100); past the constant at 0x4f7cd4 the vehicle also brakes (+0x586, +0x47a). s0 this.
+TMB_ROUTINE(0x128420, "driverSmoothlyTurn__6Driverf", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kBoundFAngle = 0x1bffc8, kBounded = 0x128460, kDeadZone = 0x4f7cd0, kHard = 0x4f7cd4;
+    constexpr uint32_t kFour = 0x40800000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    if (call.from != kBounded)
+    {
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.leave(at, kFour);
+        f[2] = kFour;
+        call.move(s0, a0);
+        call.leave(a0, call.sp());
+        const uint32_t driver = call.reg(s0);
+        call.leave(v1, call.read<uint32_t>(driver + 0xb0));
+        call.leave(v0, call.read<uint32_t>(driver + 0x174));
+        f[0] = call.read<uint32_t>(call.reg(v1) + 0x1f8);
+        f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
+        f[0] = bozo::fmul(ctx, f[0], f[2]);
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        f[12] = bozo::fsub(ctx, f[12], f[1]);
+        call.write<uint32_t>(call.sp(), f[12]);
+        if (call.callGuest(8, kBoundFAngle, kBounded))
+            return;
+    }
+    const uint32_t driver = call.reg(s0), sp = call.sp();
+    const auto strength = [&] {
+        call.leave(v1, call.read<uint32_t>(driver + 0x22c));
+        if (call.reg(v1) != 100)
+            call.leave(v0, call.read<uint8_t>(driver + 0x22c));
+        else
+            call.leave(v0, 1);
+    };
+    call.leave(a0, call.read<uint32_t>(driver + 0xb0));
+    const uint32_t vehicle = call.reg(a0);
+    f[1] = call.read<uint32_t>(kDeadZone);
+    f[0] = call.read<uint32_t>(vehicle + 0x1f8) & 0x7fffffffu;
+    f[0] = bozo::fadd(ctx, f[0], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (bozo::fcond(ctx))
+        f[0] = f[1];
+    f[1] = call.read<uint32_t>(sp);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    const bool right = bozo::fcond(ctx);
+    call.leave(v0, 100);
+    bool pressed = true;
+    if (right)
+    {
+        strength();
+        call.write<uint8_t>(vehicle + 0x58e, static_cast<uint8_t>(call.reg(v0)));
+    }
+    else
+    {
+        f[0] ^= 0x80000000u;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        if (bozo::fcond(ctx))
+        {
+            strength();
+            call.write<uint8_t>(vehicle + 0x58d, static_cast<uint8_t>(call.reg(v0)));
+        }
+        else
+        {
+            f[1] &= 0x7fffffffu;
+            pressed = false;
+        }
+    }
+    if (pressed)
+        f[1] = call.read<uint32_t>(sp) & 0x7fffffffu;
+    f[0] = call.read<uint32_t>(kHard);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave(a0, 1);
+    if (bozo::fcond(ctx))
+    {
+        call.leave(v0, call.read<uint32_t>(driver + 0xb0));
+        call.write<uint8_t>(call.reg(v0) + 0x586, 1);
+        call.leave(v1, call.read<uint32_t>(driver + 0xb0));
+        call.write<uint8_t>(call.reg(v1) + 0x47a, 1);
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x128420, 0x128460u);

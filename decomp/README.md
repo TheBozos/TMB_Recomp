@@ -162,8 +162,8 @@ the level memory the game manages itself: loaded files, models, textures, packet
   five frames of the 4P route drew differently), the mesh renderer's reader; the port's calls of the game's originals run their lifted routines (`runtime/tmb_original.h`,
   `tmb::original`; the overridden functions are lifted as `TMB_PORT_ORIGINAL`, their labels bound);
 - the engine's services: the memory's resolver (BozoEngine 0.7.82's `GuestMemory::setResolver`, asked by its
-  libraries' guest accessors: libc, libm, the SIF RPCs, the pad; and, since 0.7.84, by `hostPointer`: the kernel's parameter blocks,
-  the IOP libraries' copies, the mirrors' slow path); what reads all of memory (the records' RAM hash,
+  libraries' guest accessors: libc, libm, the SIF RPCs, the pad; and, since 0.7.84, by `hostPointer`: the kernel's
+  parameter blocks, the IOP libraries' copies, the mirrors' slow path); what reads all of memory (the records' RAM hash,
   netplay's memory hash, save states) through `GuestMemory::visit` (0.7.83), a host page at a time from where it lives.
 
 Anything else that touches a block (DMA, a raw pointer) faults: the block is copied back into its guest pages and given

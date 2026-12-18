@@ -967,3 +967,201 @@ TMB_ROUTINE(0x1938f8, "playCharIntro__Fv", calls, none)
 }
 TMB_RESUMES(0x1938f8, 0x193928u, 0x193930u, 0x19399cu);
 TMB_WAITS(0x1938f8);
+
+// void uiChangeScreen(int unused, int screen): asks for a change to `screen`, counting the asks in changeScreenCnt.
+//  - On the first ask, with nextMovie == -2: changeMovieBuffered = 1, movieIsPlaying = 0.
+//  - With no movie triggered (movieTriggered == 0) and 4 asks or more: movieRequested = movieEnable =
+//    movieTriggered = 1, and nothing else.
+//  - With movieTriggered == 1, nothing buffered and movieIsPlaying == 1: changeMovieBuffered = 1, nothing else.
+//  - Else, once changeMovieBuffered == 1 and no movie is playing: the change is made. For screens 3, 4, 0x1e and 0x1f
+//    first hierSetSwitch(shell->[0xfc], currentCar); then nextScreen = screen, select = 1, and transitioning,
+//    movieTriggered, changeMovieBuffered and changeScreenCnt cleared.
+// Left: a1 = the count (a0 the last flag read), v1 = movieTriggered as read, v0 as the original's paths leave it.
+TMB_ROUTINE(0x18ffe8, "uiChangeScreen__Fii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    // hierSetSwitch(_hierswitch *, int)
+    constexpr uint32_t kHierSetSwitch = 0x1d4ff8, kSwitched = 0x1900c8;
+    constexpr uint32_t kMinusTwo = 0xfffffffeu;
+    if (call.from != kSwitched)
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        const uint32_t count = call.read<uint32_t>(sym::changeScreenCnt) + 1;
+        call.move(s0, a1);
+        call.leave(a1, count);
+        call.write<uint32_t>(sym::changeScreenCnt, count);
+        if (count == 1)
+        {
+            const uint32_t next = call.read<uint32_t>(sym::nextMovie);
+            call.leave(v0, kMinusTwo);
+            call.leave(v1, call.read<uint32_t>(sym::movieTriggered));
+            if (next == kMinusTwo)
+            {
+                call.write<uint32_t>(sym::changeMovieBuffered, count);
+                call.write<uint32_t>(sym::movieIsPlaying, 0);
+                call.leave(v1, call.read<uint32_t>(sym::movieTriggered));
+            }
+        }
+        else
+            call.leave(v1, call.read<uint32_t>(sym::movieTriggered));
+
+        const uint32_t triggered = call.reg(v1);
+        call.leave(a0, triggered);
+        if (triggered == 0 && static_cast<int32_t>(count) >= 4)
+        {
+            call.leave(v0, 1);
+            call.leave(v1, 1);
+            call.write<uint32_t>(sym::movieRequested, 1);
+            call.write<uint32_t>(sym::movieEnable, 1);
+            call.write<uint32_t>(sym::movieTriggered, 1);
+            call.close64(0x20, {{s0, 0}, {ra, 0x10}});
+            return;
+        }
+        call.leave(v0, 1);
+        const uint32_t buffered = call.read<uint32_t>(sym::changeMovieBuffered);
+        call.leave(a0, buffered);
+        if (triggered == 1 && buffered == 0)
+        {
+            const uint32_t playing = call.read<uint32_t>(sym::movieIsPlaying);
+            if (playing == 1)
+            {
+                call.write<uint32_t>(sym::changeMovieBuffered, triggered);
+                call.close64(0x20, {{s0, 0}, {ra, 0x10}});
+                return;
+            }
+        }
+        if (buffered != 1)
+        {
+            call.close64(0x20, {{s0, 0}, {ra, 0x10}});
+            return;
+        }
+        call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+        if (call.reg(v0) != 0)
+        {
+            call.close64(0x20, {{s0, 0}, {ra, 0x10}});
+            return;
+        }
+        const uint32_t screen = call.reg(s0);
+        call.leave(v0, 1);
+        if (screen - 3 < 2 || screen == 0x1e || screen == 0x1f)
+        {
+            const uint32_t shell = call.read<uint32_t>(sym::shell);
+            call.leave(v0, shell);
+            call.leave(a1, call.read<uint32_t>(sym::currentCar));
+            call.leave(a0, call.read<uint32_t>(shell + 0xfc));
+            if (call.callGuest(8, kHierSetSwitch, kSwitched))
+                return;
+            call.leave(v0, 1);
+        }
+    }
+    else
+        call.leave(v0, 1);
+    call.write<uint32_t>(sym::nextScreen, call.reg(s0));
+    call.write<uint32_t>(sym::select, call.reg(v0));
+    call.write<uint32_t>(sym::transitioning, 0);
+    call.write<uint32_t>(sym::movieTriggered, 0);
+    call.write<uint32_t>(sym::changeMovieBuffered, 0);
+    call.write<uint32_t>(sym::changeScreenCnt, 0);
+    call.close64(0x20, {{s0, 0}, {ra, 0x10}});
+}
+TMB_RESUMES(0x18ffe8, 0x1900c8u);
+
+// void uiFlashButtonLegend(int button): flashes the button legend `button`, then a tail jump to
+// hierSetSwitch(shell->[0x1e0 + button * 4], flashState).
+//  - While flashTimer < flashDuration: flashTimer counts up, only when flashEnable == 1.
+//  - Then: flashEnable = flashState = flashTimer = 0, flashRateCtr = flashRate; for a nextScreen other than 3, 4, 7,
+//    0x1e and 0x1f, currentBarCnt's four words cleared and the switches at shell +0x144, +0x148, +0x14c, +0x150 set to
+//    0xb, +0x10c to 0, +0x108 to 0x10, +0xfc to 0x12; then for a nextScreen other than 10, the switches at +0x328,
+//    +0x32c, +0x330 set to 0 and +0x338, +0x33c to 1.
+TMB_ROUTINE(0x19e118, "uiFlashButtonLegend__Fi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    // hierSetSwitch(_hierswitch *, int)
+    constexpr uint32_t kHierSetSwitch = 0x1d4ff8;
+    struct Switch
+    {
+        uint32_t field, value, site; // shell->[field] set to value, the call returning at site
+    };
+    static constexpr Switch kBars[] = {{0x144, 0xb, 0x19e1b8}, {0x148, 0xb, 0x19e1c8}, {0x14c, 0xb, 0x19e1d8},
+                                       {0x150, 0xb, 0x19e1e8}, {0x10c, 0, 0x19e1f8},   {0x108, 0x10, 0x19e208},
+                                       {0xfc, 0x12, 0x19e218}};
+    static constexpr Switch kLegend[] = {{0x328, 0, 0x19e234}, {0x32c, 0, 0x19e244}, {0x330, 0, 0x19e254},
+                                         {0x338, 1, 0x19e264}, {0x33c, 1, 0x19e274}};
+    // hierSetSwitch(shell->[field], value) at its call site; true: the thread left.
+    auto setSwitch = [&](const Switch &s) {
+        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        call.leave(v0, shell);
+        call.leave(a1, s.value);
+        call.leave(a0, call.read<uint32_t>(shell + s.field));
+        return call.callGuest(8, kHierSetSwitch, s.site);
+    };
+
+    size_t i = 0;
+    for (i = 0; i < 7; i++)
+        if (call.from == kBars[i].site)
+        {
+            i++;
+            goto bars;
+        }
+    for (i = 0; i < 5; i++)
+        if (call.from == kLegend[i].site)
+        {
+            i++;
+            goto legend;
+        }
+    call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+    {
+        const uint32_t timer = call.read<uint32_t>(sym::flashTimer);
+        const uint32_t duration = call.read<uint32_t>(sym::flashDuration);
+        call.leave(a1, timer);
+        call.move(s0, a0);
+        if (static_cast<int32_t>(timer) < static_cast<int32_t>(duration))
+        {
+            call.leave(v1, call.read<uint32_t>(sym::flashEnable));
+            if (call.reg(v1) == 1)
+                call.write<uint32_t>(sym::flashTimer, timer + 1);
+            goto tail;
+        }
+        const uint32_t screen = call.read<uint32_t>(sym::nextScreen);
+        call.leave(a0, screen);
+        call.leave(v1, call.read<uint32_t>(sym::flashRate));
+        call.write<uint32_t>(sym::flashEnable, 0);
+        call.write<uint32_t>(sym::flashRateCtr, call.reg(v1));
+        call.write<uint32_t>(sym::flashState, 0);
+        call.write<uint32_t>(sym::flashTimer, 0);
+        if (screen - 3 < 2 || screen == 0x1e || screen == 0x1f || screen == 7)
+            goto legendCheck;
+        call.write<uint32_t>(sym::currentBarCnt, 0);
+        call.write<uint32_t>(sym::currentBarCnt + 0xc, 0);
+        call.write<uint32_t>(sym::currentBarCnt + 4, 0);
+        call.write<uint32_t>(sym::currentBarCnt + 8, 0);
+        i = 0;
+    }
+bars:
+    for (; i < 7; i++)
+        if (setSwitch(kBars[i]))
+            return;
+    call.leave(a0, call.read<uint32_t>(sym::nextScreen));
+legendCheck:
+    if (call.reg(a0) == 10)
+        goto tail;
+    i = 0;
+legend:
+    for (; i < 5; i++)
+        if (setSwitch(kLegend[i]))
+            return;
+tail:
+    call.leave(v1, call.reg(s0) << 2);
+    call.leave(a1, call.read<uint32_t>(sym::flashState));
+    call.leave(v0, call.read<uint32_t>(sym::shell) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e0));
+    call.close64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.jumpGuest(kHierSetSwitch);
+}
+TMB_RESUMES(0x19e118, 0x19e1b8u, 0x19e1c8u, 0x19e1d8u, 0x19e1e8u, 0x19e1f8u, 0x19e208u, 0x19e218u, 0x19e234u, 0x19e244u, 0x19e254u, 0x19e264u, 0x19e274u);

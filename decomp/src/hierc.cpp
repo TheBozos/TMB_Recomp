@@ -1098,3 +1098,336 @@ done:
 }
 TMB_RESUMES(0x1d4498, 0x1d44f4u, 0x1d4500u, 0x1d4514u, 0x1d451cu, 0x1d452cu, 0x1d453cu, 0x1d454cu, 0x1d4560u, 0x1d4568u, 0x1d4578u, 0x1d4584u, 0x1d459cu);
 TMB_WAITS(0x1d4498);
+
+// void hierLightNode(_hierhead *node, int view, float m[4][4]): a light node with both bits 32 and 33 of its flags
+// (its first doubleword) set adds a lens flare (while lensFlareListIndex is under 74) at lensFlareListPtr (0x30
+// bytes, then the pointer and index stepped): its position (+0) the view's translation (viewGetTrans) plus m times
+// (the eye offset (vu0GetEoAsm, at sp) plus node + 0x10) (mathfMulTransVec, at sp + 0x10); the direction normalized
+// at sp + 0x20; +0x18 and +0x1c: with flag bit 39 nothing, with bit 35 minus the dot of that direction with m times
+// node + 0x20 (sp + 0x30) and node + 0x3c, else 1 and 0; +0x10 cleared then its byte from node + 4, +0x20..+0x28
+// node + 0x30..+0x38, +0x2c node + 8, +0xc the flags' bits 7..17. s1 node, s2 view then sp + 0x20,
+// s3 m, s0 sp + 0x10 then sp + 0x30.
+TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetEoAsm = 0x1d5090, kAddVector = 0x1daef0, kMulTransVec = 0x1da298, kGetTrans = 0x1fd1b0,
+        kNormalize = 0x1da778, kDotProduct = 0x1da710, kEye = 0x1d4260, kOffset = 0x1d4270, kMoved = 0x1d4284,
+        kTrans = 0x1d428c, kPlaced = 0x1d429c, kDirection = 0x1d42ac, kTurned = 0x1d42e8, kDotted = 0x1d42f4
+    };
+    constexpr uint64_t kLight = 0x300000000ull, kNoFacing = 0x8000000000ull, kFacing = 0x800000000ull;
+    constexpr uint32_t kMaxFlares = 74, kFlareSize = 0x30, kOne = 0x3f800000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto close = [&] { call.close64(0x90, {{ra, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}}); };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x90, {{s3, 0x70}, {s2, 0x60}, {s1, 0x50}, {ra, 0x80}, {s0, 0x40}});
+        call.leave64(v1, kLight);
+        call.move(s3, a2);
+        call.move(s1, a0);
+        call.leave64(v0, call.read<uint64_t>(call.reg(s1)) & kLight);
+        call.move(s2, a1);
+        if (call.reg64(v0) != kLight)
+            return close();
+        call.leave(v0, call.read<int32_t>(sym::lensFlareListIndex) < static_cast<int32_t>(kMaxFlares) ? 1 : 0);
+        if (call.reg64(v0) == 0)
+            return close();
+        call.move(a0, sp);
+        if (call.callGuest(8, kGetEoAsm, kEye))
+            return;
+        [[fallthrough]];
+    case kEye:
+        call.move(a0, sp);
+        call.move(a1, sp);
+        call.leave(a2, call.reg(s1) + 0x10);
+        if (call.callGuest(8, kAddVector, kOffset))
+            return;
+        [[fallthrough]];
+    case kOffset:
+        call.leave(s0, call.sp() + 0x10);
+        call.move(a0, s3);
+        call.move(a1, sp);
+        call.move(a2, s0);
+        if (call.callGuest(8, kMulTransVec, kMoved))
+            return;
+        [[fallthrough]];
+    case kMoved:
+        call.move(a0, s2);
+        if (call.callGuest(8, kGetTrans, kTrans))
+            return;
+        [[fallthrough]];
+    case kTrans:
+        call.leave(a0, call.read<uint32_t>(sym::lensFlareListPtr));
+        call.move(a2, v0);
+        call.move(a1, s0);
+        if (call.callGuest(8, kAddVector, kPlaced))
+            return;
+        [[fallthrough]];
+    case kPlaced:
+        call.leave(s2, call.sp() + 0x20);
+        call.move(a1, s0);
+        call.move(a0, s2);
+        if (call.callGuest(8, kNormalize, kDirection))
+            return;
+        [[fallthrough]];
+    case kDirection:
+    {
+        const uint64_t flags = call.read<uint64_t>(call.reg(s1));
+        call.leave64(v1, flags);
+        call.leave64(v0, flags & kNoFacing);
+        call.leave(a0, call.read<uint32_t>(sym::lensFlareListPtr));
+        if (call.reg64(v0) != 0)
+            break;
+        call.leave64(v0, flags & kFacing);
+        call.leave(s0, call.sp() + 0x30);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(at, kOne);
+            f[0] = kOne;
+            call.write<uint32_t>(call.reg(a0) + 0x1c, 0);
+            call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
+            break;
+        }
+        call.move(a0, s3);
+        call.leave(a1, call.reg(s1) + 0x20);
+        call.move(a2, s0);
+        if (call.callGuest(8, kMulTransVec, kTurned))
+            return;
+        [[fallthrough]];
+    }
+    case kTurned:
+        call.move(a0, s2);
+        call.move(a1, s0);
+        if (call.callGuest(8, kDotProduct, kDotted))
+            return;
+        [[fallthrough]];
+    case kDotted:
+        f[0] ^= 0x80000000u;
+        call.leave(a0, call.read<uint32_t>(sym::lensFlareListPtr));
+        call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x3c);
+        call.write<uint32_t>(call.reg(a0) + 0x1c, f[0]);
+        break;
+    default:
+        return;
+    }
+    // The rest of the flare.
+    const uint32_t node = call.reg(s1), flare = call.reg(a0);
+    call.write<uint32_t>(flare + 0x10, 0);
+    f[0] = call.read<uint32_t>(node + 0x30);
+    call.write<uint32_t>(flare + 0x20, f[0]);
+    f[1] = call.read<uint32_t>(node + 0x34);
+    call.write<uint32_t>(flare + 0x24, f[1]);
+    f[0] = call.read<uint32_t>(node + 0x38);
+    call.write<uint32_t>(flare + 0x28, f[0]);
+    const uint64_t flags = call.read<uint64_t>(node);
+    f[0] = call.read<uint32_t>(node + 8);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(flags << 25) >> 32) & 0x7ff);
+    call.write<uint32_t>(flare + 0x2c, f[0]);
+    call.write<uint32_t>(flare + 0xc, call.reg(v0));
+    call.leave(v1, call.read<uint8_t>(node + 4));
+    call.write<uint8_t>(flare + 0x10, static_cast<uint8_t>(call.reg(v1)));
+    call.leave(a0, call.read<uint32_t>(sym::lensFlareListPtr) + kFlareSize);
+    call.leave(v0, call.read<uint32_t>(sym::lensFlareListIndex) + 1);
+    call.write<uint32_t>(sym::lensFlareListPtr, call.reg(a0));
+    call.write<uint32_t>(sym::lensFlareListIndex, call.reg(v0));
+    close();
+}
+TMB_RESUMES(0x1d4210, 0x1d4260u, 0x1d4270u, 0x1d4284u, 0x1d428cu, 0x1d429cu, 0x1d42acu, 0x1d42e8u, 0x1d42f4u);
+TMB_WAITS(0x1d4210);
+
+// float (*hierAnimTransNode(_animtransform *node, _animCharInstance *instance, int *made))[4]: an animated transform
+// node's matrix: after animationCheckDirty(instance, node), with the instance's channel values (instance + 4, a
+// pointer to floats) and a nonzero weight (the value at the node's signed index +0x10; 1 for -1), the matrix
+// (+0xc4's 0x40-byte slot of the instance's +0xc) is built when the node's +0xc0 halfword is set: each channel index
+// +0x12..+0x1c that is not negative copies its value to the node (+0x20, +0x24, +0x28, +0x30, +0x34, +0x38); the
+// rotation by the negated angles +0x20..+0x28 (mathfRotMatrixPRH, the angles at sp); with flag 0x10000 of +0xc0 the
+// node's +0x40 matrix times it, with 0x20000 that times the node's +0x80 (mathfMulMatrix, mathfCopyMatrix through
+// sp + 0x10); the translation +0x30 added to its fourth row (mathfAddVector). *made is 1 and the matrix returned;
+// with a zero weight or no instance, *made is 0 and 0 returned. s1 node, s2 instance then the matrix, s0 the values
+// pointer (instance + 4) then sp + 0x10, s3 made.
+TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCheckDirty = 0x1be768, kRotMatrixPRH = 0x1db370, kMulMatrix = 0x1da318, kCopyMatrix = 0x1daff8,
+        kAddVector = 0x1daef0, kChecked = 0x1d3f04, kRotated = 0x1d4040, kPre = 0x1d4070, kBoth = 0x1d4080,
+        kPreOnly = 0x1d4098, kPreCopied = 0x1d40a4, kCopied = 0x1d40c4, kPost = 0x1d40d4, kMoved = 0x1d40e4
+    };
+    constexpr uint64_t kPreMultiply = 0x10000, kPostMultiply = 0x20000;
+    constexpr uint32_t kOne = 0x3f800000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto close = [&] { call.close64(0xa0, {{ra, 0x90}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}}); };
+    const auto translate = [&] { call.leave(a0, call.reg(s2) + 0x30); };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0xa0, {{s2, 0x70}, {s1, 0x60}, {s0, 0x50}, {s3, 0x80}, {ra, 0x90}});
+        call.move(s2, a1);
+        call.move(s1, a0);
+        call.leave(v0, call.reg(s2) + 4);
+        call.leave(s0, 0);
+        call.move(s3, a2);
+        if (call.reg64(s2) != 0)
+            call.move(s0, v0);
+        call.move(a0, s2);
+        call.move(a1, s1);
+        if (call.callGuest(8, kCheckDirty, kChecked))
+            return;
+        [[fallthrough]];
+    case kChecked:
+    {
+        const uint32_t node = call.reg(s1);
+        call.leave(a0, static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(node + 0x10))));
+        call.leave(v0, 0xffffffff);
+        if (call.reg64(a0) != call.reg64(v0))
+        {
+            call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+            call.leave(v0, (call.reg(a0) << 2) + call.reg(v1));
+            f[1] = call.read<uint32_t>(call.reg(v0));
+        }
+        else
+        {
+            call.leave(at, kOne);
+            f[1] = kOne;
+        }
+        f[0] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+        if (bozo::fcond(ctx) || call.reg64(s0) == 0)
+        {
+            call.write<uint32_t>(call.reg(s3), 0);
+            call.leave(v0, 0);
+            return close();
+        }
+        call.leave(v0, call.read<uint32_t>(node + 0xc4) << 6);
+        call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xc));
+        call.leave(v1, call.read<uint16_t>(node + 0xc0));
+        call.leave(s2, call.reg(a0) + call.reg(v0));
+        if (call.reg64(v1) == 0)
+            goto made;
+        static constexpr struct
+        {
+            uint32_t index, value;
+        } kChannels[] = {{0x12, 0x20}, {0x14, 0x24}, {0x16, 0x28}, {0x18, 0x30}, {0x1a, 0x34}, {0x1c, 0x38}};
+        for (const auto &k : kChannels)
+        {
+            const int32_t index = call.read<int16_t>(node + k.index);
+            call.leave(v1, static_cast<uint32_t>(index) << 2);
+            if (index < 0)
+                continue;
+            call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+            call.leave(v1, call.reg(v1) + call.reg(v0));
+            f[0] = call.read<uint32_t>(call.reg(v1));
+            call.write<uint32_t>(node + k.value, f[0]);
+        }
+        f[2] = call.read<uint32_t>(node + 0x20);
+        call.move(a0, s2);
+        f[1] = call.read<uint32_t>(node + 0x24);
+        call.move(a1, sp);
+        f[0] = call.read<uint32_t>(node + 0x28);
+        f[2] ^= 0x80000000u;
+        f[1] ^= 0x80000000u;
+        f[0] ^= 0x80000000u;
+        call.write<uint32_t>(call.sp(), f[2]);
+        call.write<uint32_t>(call.sp() + 4, f[1]);
+        call.write<uint32_t>(call.sp() + 8, f[0]);
+        if (call.callGuest(8, kRotMatrixPRH, kRotated))
+            return;
+        [[fallthrough]];
+    }
+    case kRotated:
+    {
+        const uint64_t flags = call.read<uint64_t>(call.reg(s1) + 0xc0);
+        call.leave64(v1, flags);
+        call.leave(s0, call.sp() + 0x10);
+        if (flags & kPreMultiply)
+        {
+            // sp + 0x10 = node + 0x40 times the rotation.
+            call.leave64(v0, flags & kPostMultiply);
+            call.leave(a1, call.reg(s1) + 0x40);
+            call.move(a0, s0);
+            call.move(a2, s2);
+            if (flags & kPostMultiply)
+            {
+                if (call.callGuest(8, kMulMatrix, kPre))
+                    return;
+                goto pre;
+            }
+            if (call.callGuest(8, kMulMatrix, kPreOnly))
+                return;
+            goto preOnly;
+        }
+        call.leave64(v0, flags & kPostMultiply);
+        if (call.reg64(v0) == 0)
+            goto post;
+        call.move(a1, s2);
+        call.move(a0, s0);
+        if (call.callGuest(8, kCopyMatrix, kCopied))
+            return;
+        goto copied;
+    }
+    case kPre:
+        goto pre;
+    case kBoth:
+        goto both;
+    case kPreOnly:
+        goto preOnly;
+    case kPreCopied:
+        goto preCopied;
+    case kCopied:
+        goto copied;
+    case kPost:
+        goto post;
+    case kMoved:
+        goto made;
+    default:
+        return;
+    }
+pre: // the matrix = sp + 0x10 times node + 0x80
+    call.move(a1, s0);
+    call.move(a0, s2);
+    call.leave(a2, call.reg(s1) + 0x80);
+    if (call.callGuest(8, kMulMatrix, kBoth))
+        return;
+both:
+    translate();
+    goto add;
+preOnly: // the matrix = sp + 0x10
+    call.move(a1, s0);
+    call.move(a0, s2);
+    if (call.callGuest(8, kCopyMatrix, kPreCopied))
+        return;
+preCopied:
+    translate();
+    goto add;
+copied: // the matrix = its copy at sp + 0x10 times node + 0x80
+    call.move(a1, s0);
+    call.move(a0, s2);
+    call.leave(a2, call.reg(s1) + 0x80);
+    if (call.callGuest(8, kMulMatrix, kPost))
+        return;
+post:
+    translate();
+add:
+    call.leave(a2, call.reg(s1) + 0x30);
+    call.move(a1, a0);
+    if (call.callGuest(8, kAddVector, kMoved))
+        return;
+made:
+    call.leave(v1, 1);
+    call.move(v0, s2);
+    call.write<uint32_t>(call.reg(s3), 1);
+    close();
+}
+TMB_RESUMES(0x1d3ec8, 0x1d3f04u, 0x1d4040u, 0x1d4070u, 0x1d4080u, 0x1d4098u, 0x1d40a4u, 0x1d40c4u, 0x1d40d4u, 0x1d40e4u);

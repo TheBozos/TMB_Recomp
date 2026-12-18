@@ -696,3 +696,604 @@ TMB_ROUTINE(0x1627b8, "CreateMenuItem__5ShelliiP8_fvector", calls, none)
     }
 }
 TMB_RESUMES(0x1627b8, 0x162884u, 0x1628a4u);
+
+// void Shell::InitPlayerLives(void): the lives of the shell's players (this + 0x18000 + 0x2370..0x237c, one word
+// each) for the game type (+0x235c): in a game of 3 or more players (+0x2360) whose +0x230c is 1, all four from
+// +0x2314 and +0x2350 set to -1; else by the type through the jump table at 0x4e7c20 (read from memory as the
+// original does): 1, 2: the first 3; 3, 8: the first 1; 4: 1, 1, 3; 5: the first two 3; 6: all 1; 7: the first two
+// +0x238c's; 0 and past 8 nothing. a1 this, a0 then v0 this + 0x18000.
+TMB_ROUTINE(0x160eb0, "InitPlayerLives__5Shell", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5
+    };
+    enum : uint32_t
+    {
+        kTable = 0x4e7c20, kNone = 0x160fd4, kThree1 = 0x160f30, kThree2 = 0x160f3c, kOne = 0x160fc0,
+        kOneOneThree = 0x160f48, kTwoThrees = 0x160f6c, kAllOne = 0x160f88, kTwoSaved = 0x160fac, kFirstTwo = 0x160f7c
+    };
+    constexpr uint32_t kShellPart = 0x18000;
+    const auto lives = [&](uint32_t value) { // the first, v0 this + 0x18000
+        call.leave(v0, call.reg(a1) + kShellPart);
+        call.write<uint32_t>(call.reg(v0) + 0x2370, value);
+    };
+    if (call.from == kFirstTwo)
+        goto firstTwo;
+    if (call.from != 0)
+        return;
+    {
+        call.move(a1, a0);
+        call.leave(a0, call.reg(a1) + kShellPart);
+        const uint32_t part = call.reg(a0);
+        call.leave(v0, call.read<int32_t>(part + 0x2360) < 3 ? 1 : 0);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v1, call.read<uint32_t>(part + 0x230c));
+            call.leave(v0, 1);
+            if (call.reg(v1) == 1)
+            {
+                call.leave(v1, call.read<uint32_t>(part + 0x2314));
+                call.leave(v0, 0xffffffff);
+                call.write<uint32_t>(part + 0x2350, call.reg(v0));
+                for (uint32_t offset : {0x237cu, 0x2370u, 0x2374u, 0x2378u})
+                    call.write<uint32_t>(part + offset, call.reg(v1));
+                return;
+            }
+        }
+        call.leave(v0, call.reg(a1) + kShellPart);
+        call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+        call.leave(v1, call.reg64(a0) < 9 ? 1 : 0);
+        call.leave(v0, 0x4e0000);
+        if (call.reg64(v1) == 0)
+            return;
+        call.leave(v1, (call.reg(a0) << 2) + kTable);
+        call.leave(v0, kTable);
+        call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+        const uint32_t target = call.reg(a0);
+        switch (target)
+        {
+        case kNone:
+            return;
+        case kThree1:
+        case kThree2:
+            call.leave(v1, 3);
+            return lives(3);
+        case kOne:
+            call.leave(v1, 1);
+            return lives(1);
+        case kOneOneThree:
+        {
+            call.leave(a0, 1);
+            call.leave(v1, 3);
+            call.leave(v0, call.reg(a1) + kShellPart);
+            const uint32_t at = call.reg(v0);
+            call.write<uint32_t>(at + 0x2378, 3);
+            call.write<uint32_t>(at + 0x2374, 1);
+            call.write<uint32_t>(at + 0x2370, 1);
+            return;
+        }
+        case kTwoThrees:
+            call.leave(v1, 3);
+            call.leave(v0, call.reg(a1) + kShellPart);
+            goto firstTwo;
+        case kAllOne:
+        {
+            call.leave(v1, 1);
+            call.leave(v0, call.reg(a1) + kShellPart);
+            const uint32_t at = call.reg(v0);
+            for (uint32_t offset : {0x237cu, 0x2370u, 0x2374u, 0x2378u})
+                call.write<uint32_t>(at + offset, 1);
+            return;
+        }
+        case kTwoSaved:
+            call.leave(v0, call.reg(a1) + kShellPart);
+            call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x238c));
+            if (call.checkpoint(32, kFirstTwo))
+                return;
+            goto firstTwo;
+        default:
+            call.jumpGuest(target);
+            return;
+        }
+    }
+firstTwo:
+    call.write<uint32_t>(call.reg(v0) + 0x2374, call.reg(v1));
+    call.write<uint32_t>(call.reg(v0) + 0x2370, call.reg(v1));
+}
+TMB_RESUMES(0x160eb0, 0x160f7cu);
+
+// void Shell::EvaluateOnePlayerChallengeStatus(int status): status 1 (a life lost): the first life count
+// (this + 0x18000 + 0x2370) down by one, the camera of game + 0x14c0d0 set to view 2 when its POV is 6
+// (Camera::SetCameraPOV(camera, 0, 2)); with lives left (+0x2378 for game type 4, +0x235c, else +0x2370) the
+// player's vehicle (game + 0x2d00 * (game + 0x1b3dd4)) restarted (Vehicle::playerInit) and +0x2380 set, else the
+// dialog 1 shown (displayDialog, jumped to). Status 0: the same camera change, then dialog 4. Status 3: +0x2380 and
+// +0x2384 cleared. s1 this, s0 this + 0x18000.
+TMB_ROUTINE(0x160100, "EvaluateOnePlayerChallengeStatus__5Shelli", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSetCameraPOV = 0x113180, kPlayerInit = 0x1566f8, kDisplayDialog = 0x163500, kViewed = 0x160160,
+        kRestarted = 0x160198, kViewedOver = 0x160200
+    };
+    constexpr uint32_t kShellPart = 0x18000, kCamera = 0x14c0d0, kVehicleSize = 0x2d00;
+    const auto close = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
+    const auto dialog = [&](uint32_t which) {
+        call.leave(a0, which);
+        close();
+        call.jumpOriginal(kDisplayDialog);
+    };
+    // The camera to view 2 when its POV is 6: true when it is called (a1 the camera).
+    const auto cameraView = [&] {
+        call.leave(a1, call.read<uint32_t>(sym::game) + kCamera);
+        return call.read<uint32_t>(call.reg(a1));
+    };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
+        call.leave(v0, 1);
+        call.move(s1, a0);
+        const uint32_t status = call.reg(a1);
+        if (call.reg64(a1) == 1)
+        {
+            call.leave(v1, kShellPart);
+            call.leave(s0, call.reg(s1) + kShellPart);
+            const uint32_t left = call.read<uint32_t>(call.reg(s0) + 0x2370);
+            call.leave(a0, cameraView());
+            call.leave(v0, 6);
+            call.leave(v1, left - 1);
+            call.write<uint32_t>(call.reg(s0) + 0x2370, call.reg(v1));
+            if (call.reg(a0) == 6)
+            {
+                call.move(a0, a1);
+                call.leave(a2, 2);
+                call.leave(a1, 0);
+                if (call.callGuest(8, kSetCameraPOV, kViewed))
+                    return;
+            }
+            goto viewed;
+        }
+        call.leave(v0, 3);
+        if (status == 0)
+        {
+            call.leave(a0, 6);
+            call.leave(v1, cameraView());
+            call.leave(v0, kCamera);
+            if (call.reg(v1) == 6)
+            {
+                call.move(a0, a1);
+                call.leave(a2, 2);
+                call.leave(a1, 0);
+                if (call.callGuest(8, kSetCameraPOV, kViewedOver))
+                    return;
+            }
+            return dialog(4);
+        }
+        if (call.reg64(a1) == 3)
+        {
+            call.leave(v0, call.reg(s1) + kShellPart);
+            call.write<uint32_t>(call.reg(v0) + 0x2384, 0);
+            call.write<uint32_t>(call.reg(v0) + 0x2380, 0);
+        }
+        return close();
+    }
+    case kViewed:
+        goto viewed;
+    case kViewedOver:
+        return dialog(4);
+    case kRestarted:
+        goto restarted;
+    default:
+        return;
+    }
+viewed:
+    {
+        const uint32_t part = call.reg(s0);
+        call.leave(v1, call.read<uint32_t>(part + 0x235c));
+        call.leave(v0, 4);
+        call.leave(v0, call.read<uint32_t>(part + (call.reg(v1) == 4 ? 0x2378 : 0x2370)));
+        call.leave(a1, call.read<uint32_t>(sym::game));
+        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+            return dialog(1);
+        call.leave(v0, call.reg(a1) + 0x1b0000);
+        call.leave(v1, kVehicleSize);
+        call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3dd4));
+        call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a0), call.reg(v1)));
+        call.leave(a0, call.reg(v0) + call.reg(a1));
+        if (call.callGuest(8, kPlayerInit, kRestarted))
+            return;
+    }
+restarted:
+    call.leave(v1, 1);
+    call.leave(v0, call.reg(s1) + kShellPart);
+    call.write<uint32_t>(call.reg(v0) + 0x2380, 1);
+    close();
+}
+TMB_RESUMES(0x160100, 0x160160u, 0x160198u, 0x160200u);
+TMB_WAITS(0x160100);
+
+// void Shell::InitMenuItemsBefore(void): the menu tables cleared before the items are made: this + 0x18000 + 0x1da0
+// cleared; for each of the 101 menus m (a1), its word +0x1be4 set to 1 and +0x1a50 cleared, and each of its 20 items
+// i (0x30 bytes apart from this + 0x3c0 m, its word i from this + 0x50 m) cleared: the word, the item's +0x1f90,
+// +0x1fb0 and three words +0x1fa0..+0x1fa8, of the item at this + 0x1e00 plus a fixed offset for menus 0, 1, 3, 4, 5,
+// 6 and 8 (+0x1a0, +0x560, +0xce0, +0x10a0, +0x1460, +0x1820, +0x1fa0: s1's own items), at the menu's own otherwise.
+// s1 this; a0 the menu's item (by 0x3c0), a2 its word (by 0x50), v1 this + 0x1e00 on, v0 the items left, a3 the
+// next menu; t0..t5, t1 the menu numbers compared, t6, t7 the two tables, t8 0x50, t9 0x3c0.
+TMB_ROUTINE(0x1624d8, "InitMenuItemsBefore__5Shell", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14,
+        t7 = 15, s0 = 16, s1 = 17, t8 = 24, t9 = 25
+    };
+    enum : uint32_t
+    {
+        kMenu = 0x162528, kItem = 0x162558
+    };
+    constexpr uint32_t kShellPart = 0x18000, kMenuSize = 0x3c0, kWordsSize = 0x50, kMenus = 101, kItems = 20;
+    auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s1, 0x10}, {s0, 0}});
+        call.move(s1, a0);
+        call.leave(v0, call.reg(s1) + kShellPart);
+        call.leave(a1, 0);
+        call.write<uint32_t>(call.reg(v0) + 0x1da0, 0);
+        call.leave(t0, 1);
+        call.leave(t7, call.reg(v0) + 0x1be4);
+        call.leave(t6, call.reg(v0) + 0x1a50);
+        call.leave(t5, 3);
+        call.leave(t4, 4);
+        call.leave(t3, 5);
+        call.leave(t2, 6);
+        call.leave(t1, 8);
+        call.leave(t9, kMenuSize);
+        call.leave(t8, kWordsSize);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t9)));
+        goto menu;
+    case kMenu:
+        goto menu;
+    case kItem:
+        goto item;
+    default:
+        return;
+    }
+menu:
+    call.leave(a3, call.reg(a1) + 1);
+    call.leave(a0, call.reg(v0) + call.reg(s1));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t8)));
+    call.leave(a2, call.reg(v0) + call.reg(s1));
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v1, call.reg(t7) + call.reg(v0));
+    call.leave(v0, call.reg(t6) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v1), call.reg(t0));
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(v1, call.reg(s1) + 0x1e00);
+    call.leave(v0, kItems - 1);
+item:
+    {
+        const uint32_t own = call.reg(a0), fixed = call.reg(v1);
+        call.write<uint32_t>(call.reg(a2), 0);
+        call.write<uint32_t>(own + 0x1f90, 0);
+        call.write<uint32_t>(own + 0x1fb0, 0);
+        // Menus 0, 1, 3, 4, 5, 6 and 8 clear the three words at a fixed place past this + 0x1e00.
+        static constexpr struct
+        {
+            int reg; // the register holding the menu number (0 for menu 0)
+            uint32_t offset;
+        } kFixed[] = {{0, 0x1a0}, {t0, 0x560}, {t5, 0xce0}, {t4, 0x10a0}, {t3, 0x1460}, {t2, 0x1820}, {t1, 0x1fa0}};
+        uint32_t at = own + 0x1fa0;
+        for (const auto &k : kFixed)
+            if (call.reg64(a1) == call.reg64(k.reg))
+            {
+                at = fixed + k.offset;
+                break;
+            }
+        call.write<uint32_t>(at, 0);
+        call.write<uint32_t>(at + 4, 0);
+        call.write<uint32_t>(at + 8, 0);
+    }
+    call.leave(v1, call.reg(v1) + 0x30);
+    call.leave(a0, call.reg(a0) + 0x30);
+    call.leave(v0, call.reg(v0) - 1);
+    call.leave(a2, call.reg(a2) + 4);
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        if (call.checkpoint(32, kItem))
+            return;
+        goto item;
+    }
+    call.move(a1, a3);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < kMenus ? 1 : 0);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t9)));
+        if (call.checkpoint(32, kMenu))
+            return;
+        goto menu;
+    }
+    call.close64(0x20, {{s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1624d8, 0x162528u, 0x162558u);
+
+// void Shell::InitMenuItemsAfter(void): the menu items made: a count per menu (100 words at sp, zeroed by memset,
+// then set: menu 0 9, 1, 2, 4 and 5 4, 3 0xb, 6 6, 7 0x11, 9 1, 10 7, 0x12 9, 0x16 7, 0x1e 4, 0x5a 6); for menu m's item i
+// (1 up to the count) a cs made (csCreate), kept at this + 0x3c0 m + 0x30 i + 0x1fb0 and, when made, added to the cs
+// list (hierCsAddToCsList) and the item created (Shell::CreateMenuItem(this, m, i, this + 0x3c0 m + 0x30 i +
+// 0x1fa0)). s5 this, s3 m (s6 its word's offset, s4 the next), s2 i, s1 0x30 i, s0 0x3c0 m (by HI1/LO1), fp 0x30,
+// s7 0x3c0.
+TMB_ROUTINE(0x162648, "InitMenuItemsAfter__5Shell", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20,
+        s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMemset = 0x21d0b8, kCsCreate = 0x1d4e58, kAddToCsList = 0x1d4eb8, kCreateMenuItem = 0x1627b8,
+        kCleared = 0x162694, kMenu = 0x1626f0, kItem = 0x162708, kCreated = 0x162710, kAdded = 0x162734,
+        kMade = 0x162754
+    };
+    constexpr uint32_t kFrame = 0x230, kMenus = 100;
+    auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(kFrame, {{s5, 0x1e0}, {fp, 0x210}, {s7, 0x200}, {s3, 0x1c0}, {ra, 0x220}, {s6, 0x1f0},
+                             {s4, 0x1d0}, {s2, 0x1b0}, {s1, 0x1a0}, {s0, 0x190}});
+        call.leave(a1, 0);
+        call.leave(a2, 0x190);
+        call.move(s5, a0);
+        call.move(a0, sp);
+        call.leave(fp, 0x30);
+        call.leave(s3, 0);
+        call.leave(s7, 0x3c0);
+        if (call.callGuest(8, kMemset, kCleared))
+            return;
+        [[fallthrough]];
+    }
+    case kCleared:
+    {
+        call.leave(a0, 4);
+        call.leave(a2, 9);
+        call.leave(a3, 6);
+        call.leave(t0, 7);
+        call.leave(v0, 0xb);
+        call.leave(v1, 0x11);
+        call.leave(a1, 1);
+        static constexpr struct
+        {
+            uint32_t offset, count;
+        } kCounts[] = {{0xc, 0xb}, {0x1c, 0x11}, {0x24, 1}, {0x48, 9}, {0x58, 7}, {0x78, 4}, {0x168, 6},
+                       {0, 9},     {4, 4},       {8, 4},    {0x10, 4}, {0x14, 4}, {0x18, 6}, {0x28, 7}};
+        for (const auto &k : kCounts)
+            call.write<uint32_t>(call.sp() + k.offset, k.count);
+        call.leave(s6, call.reg(s3) << 2);
+        goto menu;
+    }
+    case kMenu:
+        goto menu;
+    case kItem:
+        goto item;
+    case kCreated:
+        goto created;
+    case kAdded:
+        goto added;
+    case kMade:
+        goto made;
+    default:
+        return;
+    }
+menu:
+    call.leave(v0, call.sp() + call.reg(s6));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s2, 1);
+    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+    {
+        call.leave(s4, call.reg(s3) + 1);
+        call.move(s3, s4);
+        goto next;
+    }
+    call.leave(s4, call.reg(s3) + 1);
+item:
+    if (call.callGuest(8, kCsCreate, kCreated))
+        return;
+created:
+    call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(fp)));
+    call.leave64(s0, bozo::mult(ctx->hi1, ctx->lo1, call.reg(s3), call.reg(s7)));
+    call.move(a0, v0);
+    call.leave(v1, call.reg(s5) + call.reg(s1) + call.reg(s0));
+    call.write<uint32_t>(call.reg(v1) + 0x1fb0, call.reg(v0));
+    if (call.reg64(v0) == 0)
+        goto made;
+    if (call.callGuest(8, kAddToCsList, kAdded))
+        return;
+added:
+    call.move(a2, s2);
+    call.move(a0, s5);
+    call.leave(a3, call.reg(s5) + call.reg(s0) + 0x1f90 + call.reg(s1) + 0x10);
+    call.move(a1, s3);
+    if (call.callGuest(8, kCreateMenuItem, kMade))
+        return;
+made:
+    {
+        call.leave(v1, call.sp() + call.reg(s6));
+        call.leave(s2, call.reg(s2) + 1);
+        call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+        const bool done = static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(s2));
+        call.leave(v0, done ? 1 : 0);
+        if (!done)
+        {
+            if (call.checkpoint(32, kItem))
+                return;
+            goto item;
+        }
+        call.move(s3, s4);
+    }
+next:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < kMenus ? 1 : 0);
+    call.leave(s6, call.reg(s3) << 2);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kMenu))
+            return;
+        goto menu;
+    }
+    call.close64(kFrame, {{ra, 0x220}, {fp, 0x210}, {s7, 0x200}, {s6, 0x1f0}, {s5, 0x1e0}, {s4, 0x1d0}, {s3, 0x1c0},
+                          {s2, 0x1b0}, {s1, 0x1a0}, {s0, 0x190}});
+}
+TMB_RESUMES(0x162648, 0x162694u, 0x1626f0u, 0x162708u, 0x162710u, 0x162734u, 0x162754u);
+
+// void Shell::SelectAICars(void): the computer players for the game type (this + 0x18000 + 0x235c): type 0 no
+// players (+0x2360) and 4 opponents (+0x2368); types 1 and 4 the level's (+0x2354) count at +0x1ddc (one less for
+// type 4), except level 0xe (one, +0x1db4 0x1e0) and 0x14 (one, +0x1db8 0x200, +0x1db4 0x220); then, but for those
+// two levels, Shell::RandomlySelectAI(this, 0, count, 0). Type 6: no opponents; 7: 2 players, +0x1da4 and +0x1da8
+// from +0x1db4, no opponents; 8: 4 players, no opponents. Last, with a level chosen on the command line
+// (commandLineLevelSelected), no opponents but in type 4. s0 this; a0, a1 this + 0x18000; v1 the type.
+TMB_ROUTINE(0x15ea48, "SelectAICars__5Shell", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kRandomlySelectAI = 0x15ebc0, kSelected = 0x15eb30
+    };
+    constexpr uint32_t kShellPart = 0x18000;
+    if (call.from == kSelected)
+        call.leave(v0, call.read<uint32_t>(sym::commandLineLevelSelected));
+    else if (call.from != 0)
+        return;
+    else
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        call.leave(a0, call.reg(s0) + kShellPart);
+        const uint32_t part = call.reg(a0);
+        call.leave(v1, call.read<uint32_t>(part + 0x235c));
+        const uint64_t type = call.reg64(v1);
+        call.leave(v0, type < 2 ? 1 : 0);
+        if (type >= 2)
+        {
+            call.leave(a2, 4);
+            call.leave(a1, 2);
+        }
+        bool select = false;
+        if (type < 2 || type == 4)
+        {
+            call.leave(v0, 4);
+            if (type == 0)
+            {
+                call.write<uint32_t>(part + 0x2360, 0);
+                call.write<uint32_t>(part + 0x2368, 4);
+                call.leave(a1, 0);
+                call.move(a0, s0);
+                call.leave(a2, 4);
+                select = true;
+            }
+            else
+            {
+                call.leave(v0, call.read<uint32_t>(part + 0x2354));
+                call.leave(v0, part + (call.reg(v0) << 2));
+                call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1ddc));
+                if (type == 4)
+                    call.leave(v1, call.reg(v1) - 1);
+                call.write<uint32_t>(part + 0x2368, call.reg(v1));
+                call.leave(v1, 0xe);
+                call.leave(a1, call.reg(s0) + kShellPart);
+                const uint32_t at = call.reg(a1);
+                call.leave(a0, call.read<uint32_t>(at + 0x2354));
+                call.leave(v0, 0x14);
+                if (call.reg(a0) == 0xe)
+                {
+                    call.leave(v1, 1);
+                    call.leave(v0, 0x1e0);
+                    call.write<uint32_t>(at + 0x1db4, 0x1e0);
+                    call.write<uint32_t>(at + 0x2368, 1);
+                }
+                else if (call.reg(a0) == 0x14)
+                {
+                    call.leave(v0, 1);
+                    call.leave(a0, 0x220);
+                    call.leave(v1, 0x200);
+                    call.write<uint32_t>(at + 0x2368, 1);
+                    call.write<uint32_t>(at + 0x1db8, 0x200);
+                    call.write<uint32_t>(at + 0x1db4, 0x220);
+                }
+                else
+                {
+                    call.leave(a2, call.read<uint32_t>(at + 0x2368));
+                    call.move(a0, s0);
+                    call.leave(a1, 0);
+                    select = true;
+                }
+            }
+            if (select)
+            {
+                call.leave(a3, 0);
+                if (call.callGuest(8, kRandomlySelectAI, kSelected))
+                    return;
+                call.leave(v0, call.read<uint32_t>(sym::commandLineLevelSelected));
+            }
+            else
+                call.leave(v0, call.read<uint32_t>(sym::commandLineLevelSelected));
+        }
+        else
+        {
+            // v0 as the original's chain of compares leaves it.
+            static constexpr struct
+            {
+                uint64_t type;
+                uint32_t v0;
+            } kChain[] = {{2, 3}, {3, 5}, {5, 6}, {6, 7}, {7, 8}};
+            uint32_t left = 8;
+            bool matched = false;
+            for (const auto &k : kChain)
+            {
+                left = k.v0;
+                if (type == k.type)
+                {
+                    matched = true;
+                    break;
+                }
+            }
+            call.leave(v0, left);
+            if (type == 7)
+            {
+                call.leave(v0, call.read<uint32_t>(part + 0x1db4));
+                call.write<uint32_t>(part + 0x2360, 2);
+                call.write<uint32_t>(part + 0x1da8, call.reg(v0));
+                call.write<uint32_t>(part + 0x2368, 0);
+                call.write<uint32_t>(part + 0x1da4, call.reg(v0));
+            }
+            else if (type == 6)
+                call.write<uint32_t>(part + 0x2368, 0);
+            else if (!matched && type == 8)
+            {
+                call.write<uint32_t>(part + 0x2360, 4);
+                call.write<uint32_t>(part + 0x2368, 0);
+            }
+            call.leave(v0, call.read<uint32_t>(sym::commandLineLevelSelected));
+        }
+    }
+    call.leave(a0, 4);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.reg(s0) + kShellPart);
+        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+        if (call.reg(v1) != 4)
+            call.write<uint32_t>(call.reg(v0) + 0x2368, 0);
+    }
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x15ea48, 0x15eb30u);

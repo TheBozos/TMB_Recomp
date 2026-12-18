@@ -710,3 +710,890 @@ TMB_ROUTINE(0x1bbd20, "snd_SetSoundParams_CB", calls, none)
 }
 TMB_RESUMES(0x1bbd20, 0x1bbd5cu);
 TMB_WAITS(0x1bbd20);
+
+// ---- More IOP command wrappers (drafts/ac) -----------------------------------------------------------------------
+// The same shape as above: the caller's arguments spilled as words at the frame's start, then
+// snd_SendIOPCommandAndWait(command, words, sp) or snd_SendIOPCommandNoWait(command, words, sp, callback, data).
+// The frame is 0x10 bytes (ra at 0) with no words, 0x20 (ra at 0x10) with up to four, 0x30 (ra at 0x20) with more.
+
+namespace
+{
+    // snd_FlushSoundCommands
+    constexpr uint32_t drac_kFlushSoundCommands = 0x1bae00;
+    // snd_StreamSafeCdSync(int mode)
+    constexpr uint32_t drac_kStreamSafeCdSync = 0x1bca70;
+    // snd_SendPendingLoadCommand
+    constexpr uint32_t drac_kSendPendingLoadCommand = 0x1bb378;
+    // snd_PlayVAGStreamByLoc_CB
+    constexpr uint32_t drac_kPlayVAGStreamByLocCB = 0x1bc728;
+    // libc / libcdvd / libkernel callees
+    constexpr uint32_t drac_kStrcpy = 0x21dcd0, drac_kPrintf = 0x21d1c8;
+    constexpr uint32_t drac_kSceCdBreak = 0x2126b0, drac_kSceCdGetError = 0x2128b8, drac_kSceCdCallback = 0x210828;
+    constexpr uint32_t drac_kSceSifGetSreg = 0x225650;
+    // "snd_BankLoadByLoc: CD BUSY!\n"
+    constexpr uint32_t drac_kCdBusyMessage = 0x4f1dc8;
+
+    // The frame for `words` spilled words: its size and where ra is saved.
+    constexpr uint32_t drac_frame(uint32_t words) { return words == 0 ? 0x10 : words <= 4 ? 0x20 : 0x30; }
+    constexpr uint32_t drac_raAt(uint32_t words) { return words == 0 ? 0 : words <= 4 ? 0x10 : 0x20; }
+
+    // The first `words` arguments (a0-a3, then t0, t1) written as words at sp, sp + 4, ...
+    void drac_spill(const Call &call, uint32_t words)
+    {
+        static constexpr int kArgs[] = {4, 5, 6, 7, 8, 9};
+        for (uint32_t i = 0; i < words; i++)
+            call.write<uint32_t>(call.sp() + 4 * i, call.reg(kArgs[i]));
+    }
+
+    // command(args...) waited for: snd_SendIOPCommandAndWait(command, words, sp), or (command, 0, 0) with no words.
+    void drac_waited(const Call &call, uint32_t command, uint32_t words, uint32_t site)
+    {
+        using namespace snd989_regs;
+        snd989_wrap(call, drac_frame(words), drac_raAt(words), snd989_kSendAndWait, site, [&] {
+            if (words == 0)
+            {
+                call.leave(a0, command);
+                call.leave(a1, 0);
+                call.leave(a2, 0);
+                return;
+            }
+            drac_spill(call, words);
+            snd989_command(call, command, words);
+        });
+    }
+
+    // command(args...) not waited for, no callback: snd_SendIOPCommandNoWait(command, words, sp, 0, 0).
+    void drac_sent(const Call &call, uint32_t command, uint32_t words, uint32_t site)
+    {
+        using namespace snd989_regs;
+        snd989_wrap(call, drac_frame(words), drac_raAt(words), snd989_kSendNoWait, site, [&] {
+            drac_spill(call, words);
+            snd989_command(call, command, words);
+            call.leave(a3, 0);
+            call.leave(t0, 0);
+        });
+    }
+
+    // command(arg, callback, data) not waited for: snd_SendIOPCommandNoWait(command, 1, sp, callback, data).
+    void drac_sentOneWithCallback(const Call &call, uint32_t command, uint32_t site)
+    {
+        using namespace snd989_regs;
+        snd989_wrap(call, 0x20, 0x10, snd989_kSendNoWait, site, [&] {
+            call.move(a3, a1);
+            call.move(t0, a2);
+            drac_spill(call, 1);
+            snd989_command(call, command, 1);
+        });
+    }
+
+    // command() not waited for, as a tail jump: snd_SendIOPCommandNoWait(command, 0, 0, 0, 0).
+    void drac_sendTail(const Call &call, uint32_t command)
+    {
+        using namespace snd989_regs;
+        call.leave(a0, command);
+        call.leave(a1, 0);
+        call.leave(a2, 0);
+        call.leave(a3, 0);
+        call.leave(t0, 0);
+        call.jumpGuest(snd989_kSendNoWait);
+    }
+
+    // command() waited for, as a tail jump: snd_SendIOPCommandAndWait(command, 0, 0) (the game's original, which the
+    // port overrides).
+    void drac_waitTail(const Call &call, uint32_t command)
+    {
+        using namespace snd989_regs;
+        call.leave(a0, command);
+        call.leave(a1, 0);
+        call.leave(a2, 0);
+        call.jumpOriginal(snd989_kSendAndWait);
+    }
+}
+
+// int snd_PlaySoundVolPanPMPB_A(bank, sound, vol, pan, pitchMod, bend): command 0x12 with the six (6 words), not
+// waited for, no callback.
+TMB_ROUTINE(0x1bb8d0, "snd_PlaySoundVolPanPMPB_A", calls, none)
+{
+    drac_sent(call, 0x12, 6, 0x1bb908);
+}
+TMB_RESUMES(0x1bb8d0, 0x1bb908u);
+TMB_WAITS(0x1bb8d0);
+
+// void snd_PlaySoundVolPanPMPB_CB(bank, sound, vol, pan, pitchMod, bend, callback (t2), data (t3)): command 0x11 with
+// the six, not waited for. v0 is left holding pan (the original copies a3 through it).
+TMB_ROUTINE(0x1bb918, "snd_PlaySoundVolPanPMPB_CB", calls, none)
+{
+    using namespace snd989_regs;
+    snd989_wrap(call, 0x30, 0x20, snd989_kSendNoWait, 0x1bb954, [&] {
+        call.move(v0, a3);
+        drac_spill(call, 6);
+        call.move(a3, t2);
+        call.move(t0, t3);
+        snd989_command(call, 0x11, 6);
+    });
+}
+TMB_RESUMES(0x1bb918, 0x1bb954u);
+TMB_WAITS(0x1bb918);
+
+// void snd_AutoVol(handle, vol, time, type): command 0x22 with the four (4 words), not waited for, no callback.
+TMB_ROUTINE(0x1bbd68, "snd_AutoVol", calls, none)
+{
+    drac_sent(call, 0x22, 4, 0x1bbd98);
+}
+TMB_RESUMES(0x1bbd68, 0x1bbd98u);
+TMB_WAITS(0x1bbd68);
+
+// void snd_AutoPan(handle, pan, dir, time, type): command 0x23 with the five (5 words), not waited for, no callback.
+TMB_ROUTINE(0x1bbda8, "snd_AutoPan", calls, none)
+{
+    drac_sent(call, 0x23, 5, 0x1bbddc);
+}
+TMB_RESUMES(0x1bbda8, 0x1bbddcu);
+TMB_WAITS(0x1bbda8);
+
+// void snd_AutoPitch(handle, pitch, time, type): command 0x24 with the four, not waited for, no callback.
+TMB_ROUTINE(0x1bbde8, "snd_AutoPitch", calls, none)
+{
+    drac_sent(call, 0x24, 4, 0x1bbe18);
+}
+TMB_RESUMES(0x1bbde8, 0x1bbe18u);
+TMB_WAITS(0x1bbde8);
+
+// void snd_AutoPitchBend(handle, bend, time, type): command 0x25 with the four, not waited for, no callback.
+TMB_ROUTINE(0x1bbe28, "snd_AutoPitchBend", calls, none)
+{
+    drac_sent(call, 0x25, 4, 0x1bbe58);
+}
+TMB_RESUMES(0x1bbe28, 0x1bbe58u);
+TMB_WAITS(0x1bbe28);
+
+// void snd_SetMIDIRegister(handle, reg, value): command 0x29 with the first two (2 words), not waited for, no
+// callback (the original spills a0 and a1 only).
+TMB_ROUTINE(0x1bbe68, "snd_SetMIDIRegister", calls, none)
+{
+    drac_sent(call, 0x29, 2, 0x1bbe90);
+}
+TMB_RESUMES(0x1bbe68, 0x1bbe90u);
+TMB_WAITS(0x1bbe68);
+
+// int snd_GetMIDIRegister(handle): command 0x28 with it (1 word), waited for.
+TMB_ROUTINE(0x1bbea0, "snd_GetMIDIRegister", calls, none)
+{
+    drac_waited(call, 0x28, 1, 0x1bbebc);
+}
+TMB_RESUMES(0x1bbea0, 0x1bbebcu);
+TMB_WAITS(0x1bbea0);
+
+// void snd_GetMIDIRegister_CB(handle, callback, data): command 0x28 with it, not waited for.
+TMB_ROUTINE(0x1bbec8, "snd_GetMIDIRegister_CB", calls, none)
+{
+    drac_sentOneWithCallback(call, 0x28, 0x1bbeec);
+}
+TMB_RESUMES(0x1bbec8, 0x1bbeecu);
+TMB_WAITS(0x1bbec8);
+
+// void snd_SetGlobalExcite(int excite): command 0x27 with it (1 word), not waited for, no callback.
+TMB_ROUTINE(0x1bbef8, "snd_SetGlobalExcite", calls, none)
+{
+    drac_sent(call, 0x27, 1, 0x1bbf1c);
+}
+TMB_RESUMES(0x1bbef8, 0x1bbf1cu);
+TMB_WAITS(0x1bbef8);
+
+// int snd_GetGlobalExcite(void): command 0x26 (no words), waited for.
+TMB_ROUTINE(0x1bbf28, "snd_GetGlobalExcite", calls, none)
+{
+    drac_waited(call, 0x26, 0, 0x1bbf40);
+}
+TMB_RESUMES(0x1bbf28, 0x1bbf40u);
+TMB_WAITS(0x1bbf28);
+
+// void snd_GetGlobalExcite_CB(callback, data): a tail jump to snd_SendIOPCommandNoWait(0x26, 0, 0, callback, data).
+TMB_ROUTINE(0x1bbf50, "snd_GetGlobalExcite_CB", calls, none)
+{
+    using namespace snd989_regs;
+    call.move(a3, a0);
+    call.move(t0, a1);
+    call.leave(a0, 0x26);
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    call.jumpGuest(snd989_kSendNoWait);
+}
+TMB_WAITS(0x1bbf50);
+
+// int snd_GetVoiceAllocation(int core): command 0x42 with it (1 word), waited for.
+TMB_ROUTINE(0x1bbf68, "snd_GetVoiceAllocation", calls, none)
+{
+    drac_waited(call, 0x42, 1, 0x1bbf84);
+}
+TMB_RESUMES(0x1bbf68, 0x1bbf84u);
+TMB_WAITS(0x1bbf68);
+
+// void snd_GetVoiceAllocation_CB(int core, callback, data): command 0x42 with it, not waited for.
+TMB_ROUTINE(0x1bbf90, "snd_GetVoiceAllocation_CB", calls, none)
+{
+    drac_sentOneWithCallback(call, 0x42, 0x1bbfb4);
+}
+TMB_RESUMES(0x1bbf90, 0x1bbfb4u);
+TMB_WAITS(0x1bbf90);
+
+// void snd_PostMessage(void): counts one more message in the batch being filled, then a tail jump to
+// snd_FlushSoundCommands. The batch is gSndCommandBuffePtr[gCommandFillBuffer] (a pointer); its first word is the
+// count. Left: v1 = &gSndCommandBuffePtr[fill], a0 = the batch, v0 = the new count.
+TMB_ROUTINE(0x1bc418, "snd_PostMessage", calls, none)
+{
+    using namespace snd989_regs;
+    const uint32_t slot = (call.read<uint32_t>(sym::gCommandFillBuffer) << 2) + sym::gSndCommandBuffePtr;
+    const uint32_t batch = call.read<uint32_t>(slot);
+    const uint32_t count = call.read<uint32_t>(batch) + 1;
+    call.write<uint32_t>(batch, count);
+
+    call.leave(v1, slot);
+    call.leave(a0, batch);
+    call.leave(v0, count);
+    call.jumpGuest(drac_kFlushSoundCommands);
+}
+TMB_WAITS(0x1bc418);
+
+// void snd_StartCaching(void): gCaching = 1 (commands held until snd_SendCache).
+TMB_ROUTINE(0x1bc558, "snd_StartCaching", leaf, none)
+{
+    using namespace snd989_regs;
+    call.write<uint32_t>(sym::gCaching, 1);
+
+    call.leave(v1, 0x480000);
+    call.leave(v0, 1);
+}
+TMB_WAITS(0x1bc558);
+
+// void snd_SendCache(void): gCaching = 0, then a tail jump to snd_FlushSoundCommands.
+TMB_ROUTINE(0x1bc568, "snd_SendCache", calls, none)
+{
+    using namespace snd989_regs;
+    call.leave(v0, 0x480000);
+    call.write<uint32_t>(sym::gCaching, 0);
+    call.jumpGuest(drac_kFlushSoundCommands);
+}
+TMB_WAITS(0x1bc568);
+
+// void snd_InitVAGStreamingEx(a, b, c): once only (gStreamingInited not yet 1): snd_StreamSafeCdSync(0),
+// gStreamingInited = 1, then command 0x2a with the three (3 words), not waited for, no callback.
+TMB_ROUTINE(0x1bc578, "snd_InitVAGStreamingEx", calls, none)
+{
+    using namespace snd989_regs;
+    enum
+    {
+        s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20
+    };
+    constexpr uint32_t kSynced = 0x1bc5b8, kSent = 0x1bc5e0;
+    static constexpr std::initializer_list<Call::Save> kSaves = {
+        {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x60}};
+    switch (call.from)
+    {
+    case kSynced: goto synced;
+    case kSent: goto done;
+    default: break;
+    }
+    call.open64(0x70, kSaves);
+    call.leave(s4, 0x480000);
+    call.move(s3, a2);
+    call.move(s2, a1);
+    call.move(s1, a0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x6fc8)); // gStreamingInited
+    call.leave(s0, 1);
+    if (call.reg(v0) == 1)
+        goto done;
+    call.leave(a0, 0);
+    if (call.callGuest(8, drac_kStreamSafeCdSync, kSynced))
+        return;
+synced:
+    call.write<uint32_t>(call.reg(s4) + 0x6fc8, call.reg(s0)); // gStreamingInited
+    call.write<uint32_t>(call.sp(), call.reg(s1));
+    call.write<uint32_t>(call.sp() + 4, call.reg(s2));
+    call.write<uint32_t>(call.sp() + 8, call.reg(s3));
+    snd989_command(call, 0x2a, 3);
+    call.leave(a3, 0);
+    call.leave(t0, 0);
+    if (call.callGuest(8, snd989_kSendNoWait, kSent))
+        return;
+done:
+    call.close64(0x70, kSaves);
+}
+TMB_RESUMES(0x1bc578, 0x1bc5b8u, 0x1bc5e0u);
+TMB_WAITS(0x1bc578);
+
+// void snd_StopVAGStream(handle): command 0x2f with it (1 word), not waited for, no callback.
+TMB_ROUTINE(0x1bc600, "snd_StopVAGStream", calls, none)
+{
+    drac_sent(call, 0x2f, 1, 0x1bc624);
+}
+TMB_RESUMES(0x1bc600, 0x1bc624u);
+TMB_WAITS(0x1bc600);
+
+// void snd_StopAllStreams(void): a tail jump to snd_SendIOPCommandNoWait(0x34, 0, 0, 0, 0).
+TMB_ROUTINE(0x1bc630, "snd_StopAllStreams", calls, none)
+{
+    drac_sendTail(call, 0x34);
+}
+TMB_WAITS(0x1bc630);
+
+// void snd_CloseVAGStreaming(void): if streaming was inited: snd_StreamSafeCdSync(0), gStreamingInited = 0 (through
+// s0 = 0x480000), then a tail jump to snd_SendIOPCommandNoWait(0x35, 0, 0, 0, 0) after the frame is closed.
+TMB_ROUTINE(0x1bc648, "snd_CloseVAGStreaming", calls, none)
+{
+    using namespace snd989_regs;
+    enum
+    {
+        s0 = 16
+    };
+    constexpr uint32_t kSynced = 0x1bc66c;
+    if (call.from != kSynced)
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.leave(s0, 0x480000);
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x6fc8)); // gStreamingInited
+        if (call.reg(v0) == 0)
+        {
+            call.close64(0x20, {{s0, 0}, {ra, 0x10}});
+            return;
+        }
+        call.leave(a0, 0);
+        if (call.callGuest(8, drac_kStreamSafeCdSync, kSynced))
+            return;
+    }
+    call.write<uint32_t>(call.reg(s0) + 0x6fc8, 0); // gStreamingInited
+    call.leave(a0, 0x35);
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    call.leave(t0, 0);
+    call.close64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.jumpGuest(snd989_kSendNoWait);
+}
+TMB_RESUMES(0x1bc648, 0x1bc66cu);
+TMB_WAITS(0x1bc648);
+
+// int snd_PlayVAGStreamByLoc(a0, a1, a2, a3, t0, t1, t2, t3, stack0): command 0x2c with 7 words, waited for: a0,
+// a1, (t0 << 16) | (a2 & 0xffff), (t1 << 16) | (a3 & 0xffff), t2, t3, and the caller's first stack argument.
+// Left: v0 = a1, v1 = the stack argument, t0 and t1 the packed words, a3 = a3 & 0xffff.
+TMB_ROUTINE(0x1bc6a0, "snd_PlayVAGStreamByLoc", calls, none)
+{
+    using namespace snd989_regs;
+    enum
+    {
+        t2 = 10, t3 = 11
+    };
+    snd989_wrap(call, 0x30, 0x20, snd989_kSendAndWait, 0x1bc6f4, [&] {
+        const uint32_t sp = call.sp();
+        call.leave64(a3, call.reg64(a3) & 0xffff);
+        call.leave64(t0, bozo::sx32(call.reg(t0) << 16) | (call.reg64(a2) & 0xffff));
+        call.leave64(t1, bozo::sx32(call.reg(t1) << 16) | call.reg64(a3));
+        call.leave(v1, call.read<uint32_t>(sp + 0x30));
+        call.move(v0, a1);
+        call.write<uint32_t>(sp, call.reg(a0));
+        call.write<uint32_t>(sp + 4, call.reg(v0));
+        call.write<uint32_t>(sp + 8, call.reg(t0));
+        call.write<uint32_t>(sp + 0xc, call.reg(t1));
+        call.write<uint32_t>(sp + 0x10, call.reg(t2));
+        call.write<uint32_t>(sp + 0x14, call.reg(t3));
+        call.write<uint32_t>(sp + 0x18, call.reg(v1));
+        snd989_command(call, 0x2c, 7);
+    });
+}
+TMB_RESUMES(0x1bc6a0, 0x1bc6f4u);
+TMB_WAITS(0x1bc6a0);
+
+// void snd_PlayVAGStreamByLoc_A(a0..t3, stack0): snd_PlayVAGStreamByLoc_CB with the same registers, stack0 passed
+// on, and no callback (its stack arguments callback = 0 at sp+8, data = 0 at sp+0x10, a doubleword). v0 left =
+// stack0.
+TMB_ROUTINE(0x1bc700, "snd_PlayVAGStreamByLoc_A", calls, none)
+{
+    using namespace snd989_regs;
+    snd989_wrap(call, 0x30, 0x20, drac_kPlayVAGStreamByLocCB, 0x1bc71c, [&] {
+        const uint32_t sp = call.sp();
+        call.leave(v0, call.read<uint32_t>(sp + 0x30));
+        call.write<uint32_t>(sp + 8, 0);
+        call.write<uint32_t>(sp, call.reg(v0));
+        call.write<uint64_t>(sp + 0x10, 0);
+    });
+}
+TMB_RESUMES(0x1bc700, 0x1bc71cu);
+TMB_WAITS(0x1bc700);
+
+// void snd_PlayVAGStreamByLoc_CB(a0..t3, stack0, callback (stack +8), data (stack +0x10, a doubleword)): command
+// 0x2c with the same 7 words as snd_PlayVAGStreamByLoc, not waited for. Left: v0 and t1 the packed words, v1 = a1,
+// t4 = stack0.
+TMB_ROUTINE(0x1bc728, "snd_PlayVAGStreamByLoc_CB", calls, none)
+{
+    using namespace snd989_regs;
+    enum
+    {
+        t2 = 10, t3 = 11, t4 = 12
+    };
+    snd989_wrap(call, 0x30, 0x20, snd989_kSendNoWait, 0x1bc784, [&] {
+        const uint32_t sp = call.sp();
+        call.leave64(t1, bozo::sx32(call.reg(t1) << 16) | (call.reg64(a3) & 0xffff));
+        call.leave64(v0, bozo::sx32(call.reg(t0) << 16) | (call.reg64(a2) & 0xffff));
+        call.leave(t4, call.read<uint32_t>(sp + 0x30));
+        call.move(v1, a1);
+        call.write<uint32_t>(sp, call.reg(a0));
+        call.leave(a3, call.read<uint32_t>(sp + 0x38));
+        call.leave64(t0, call.read<uint64_t>(sp + 0x40));
+        call.write<uint32_t>(sp + 4, call.reg(v1));
+        call.write<uint32_t>(sp + 8, call.reg(v0));
+        call.write<uint32_t>(sp + 0xc, call.reg(t1));
+        call.write<uint32_t>(sp + 0x10, call.reg(t2));
+        call.write<uint32_t>(sp + 0x14, call.reg(t3));
+        call.write<uint32_t>(sp + 0x18, call.reg(t4));
+        snd989_command(call, 0x2c, 7);
+    });
+}
+TMB_RESUMES(0x1bc728, 0x1bc784u);
+TMB_WAITS(0x1bc728);
+
+// void snd_PauseVAGStream(handle): command 0x2d with it (1 word), not waited for, no callback.
+TMB_ROUTINE(0x1bc790, "snd_PauseVAGStream", calls, none)
+{
+    drac_sent(call, 0x2d, 1, 0x1bc7b4);
+}
+TMB_RESUMES(0x1bc790, 0x1bc7b4u);
+TMB_WAITS(0x1bc790);
+
+// void snd_ContinueVAGStream(handle): command 0x2e with it (1 word), not waited for, no callback.
+TMB_ROUTINE(0x1bc7c0, "snd_ContinueVAGStream", calls, none)
+{
+    drac_sent(call, 0x2e, 1, 0x1bc7e4);
+}
+TMB_RESUMES(0x1bc7c0, 0x1bc7e4u);
+TMB_WAITS(0x1bc7c0);
+
+// int snd_GetVAGStreamQueueCount(handle): command 0x30 with it (1 word), waited for.
+TMB_ROUTINE(0x1bc7f0, "snd_GetVAGStreamQueueCount", calls, none)
+{
+    drac_waited(call, 0x30, 1, 0x1bc80c);
+}
+TMB_RESUMES(0x1bc7f0, 0x1bc80cu);
+TMB_WAITS(0x1bc7f0);
+
+// void snd_GetVAGStreamQueueCount_CB(handle, callback, data): command 0x30 with it, not waited for.
+TMB_ROUTINE(0x1bc818, "snd_GetVAGStreamQueueCount_CB", calls, none)
+{
+    drac_sentOneWithCallback(call, 0x30, 0x1bc83c);
+}
+TMB_RESUMES(0x1bc818, 0x1bc83cu);
+TMB_WAITS(0x1bc818);
+
+// int snd_GetVAGStreamLoc(handle): command 0x31 with it (1 word), waited for.
+TMB_ROUTINE(0x1bc848, "snd_GetVAGStreamLoc", calls, none)
+{
+    drac_waited(call, 0x31, 1, 0x1bc864);
+}
+TMB_RESUMES(0x1bc848, 0x1bc864u);
+TMB_WAITS(0x1bc848);
+
+// void snd_GetVAGStreamLoc_CB(handle, callback, data): command 0x31 with it, not waited for.
+TMB_ROUTINE(0x1bc870, "snd_GetVAGStreamLoc_CB", calls, none)
+{
+    drac_sentOneWithCallback(call, 0x31, 0x1bc894);
+}
+TMB_RESUMES(0x1bc870, 0x1bc894u);
+TMB_WAITS(0x1bc870);
+
+// int snd_GetVAGStreamTimeRemaining(handle): command 0x32 with it (1 word), waited for.
+TMB_ROUTINE(0x1bc8a0, "snd_GetVAGStreamTimeRemaining", calls, none)
+{
+    drac_waited(call, 0x32, 1, 0x1bc8bc);
+}
+TMB_RESUMES(0x1bc8a0, 0x1bc8bcu);
+TMB_WAITS(0x1bc8a0);
+
+// void snd_GetVAGStreamTimeRemaining_CB(handle, callback, data): command 0x32 with it, not waited for.
+TMB_ROUTINE(0x1bc8c8, "snd_GetVAGStreamTimeRemaining_CB", calls, none)
+{
+    drac_sentOneWithCallback(call, 0x32, 0x1bc8ec);
+}
+TMB_RESUMES(0x1bc8c8, 0x1bc8ecu);
+TMB_WAITS(0x1bc8c8);
+
+// int snd_GetVAGStreamTotalTime(handle): command 0x33 with it (1 word), waited for.
+TMB_ROUTINE(0x1bc8f8, "snd_GetVAGStreamTotalTime", calls, none)
+{
+    drac_waited(call, 0x33, 1, 0x1bc914);
+}
+TMB_RESUMES(0x1bc8f8, 0x1bc914u);
+TMB_WAITS(0x1bc8f8);
+
+// void snd_GetVAGStreamTotalTime_CB(handle, callback, data): command 0x33 with it, not waited for.
+TMB_ROUTINE(0x1bc920, "snd_GetVAGStreamTotalTime_CB", calls, none)
+{
+    drac_sentOneWithCallback(call, 0x33, 0x1bc944);
+}
+TMB_RESUMES(0x1bc920, 0x1bc944u);
+TMB_WAITS(0x1bc920);
+
+// int snd_StreamSafeCheckCDIdle(int arg): command 0x36 with it (1 word), waited for.
+TMB_ROUTINE(0x1bc950, "snd_StreamSafeCheckCDIdle", calls, none)
+{
+    drac_waited(call, 0x36, 1, 0x1bc96c);
+}
+TMB_RESUMES(0x1bc950, 0x1bc96cu);
+TMB_WAITS(0x1bc950);
+
+// void snd_StreamSafeCheckCDIdle_CB(int arg, callback, data): command 0x36 with it, not waited for.
+TMB_ROUTINE(0x1bc978, "snd_StreamSafeCheckCDIdle_CB", calls, none)
+{
+    drac_sentOneWithCallback(call, 0x36, 0x1bc99c);
+}
+TMB_RESUMES(0x1bc978, 0x1bc99cu);
+TMB_WAITS(0x1bc978);
+
+// int snd_StreamSafeCdBreak(void): sceCdBreak() when streaming is not inited (its result), else command 0x37 (no
+// words, not waited for) and 1.
+TMB_ROUTINE(0x1bcb10, "snd_StreamSafeCdBreak", calls, none)
+{
+    using namespace snd989_regs;
+    constexpr uint32_t kBroken = 0x1bcb2c, kSent = 0x1bcb4c;
+    switch (call.from)
+    {
+    case kBroken: goto close;
+    case kSent: goto sent;
+    default: break;
+    }
+    call.leave(v0, 0x480000);
+    call.open64(0x10, {{ra, 0}});
+    call.leave(v1, call.read<uint32_t>(sym::gStreamingInited));
+    if (call.reg(v1) == 0)
+    {
+        if (call.callGuest(8, drac_kSceCdBreak, kBroken))
+            return;
+        goto close;
+    }
+    call.leave(a0, 0x37);
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    call.leave(t0, 0);
+    if (call.callGuest(8, snd989_kSendNoWait, kSent))
+        return;
+sent:
+    call.leave(v0, 1);
+close:
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x1bcb10, 0x1bcb2cu, 0x1bcb4cu);
+TMB_WAITS(0x1bcb10);
+
+// int snd_StreamSafeCdGetError(void): sceCdGetError() when streaming is not inited, else sceSifGetSreg(9).
+TMB_ROUTINE(0x1bcb60, "snd_StreamSafeCdGetError", calls, none)
+{
+    using namespace snd989_regs;
+    constexpr uint32_t kGotError = 0x1bcb7c, kGotSreg = 0x1bcb8c;
+    if (call.from != kGotError && call.from != kGotSreg)
+    {
+        call.leave(v0, 0x480000);
+        call.open64(0x10, {{ra, 0}});
+        call.leave(v1, call.read<uint32_t>(sym::gStreamingInited));
+        if (call.reg(v1) == 0)
+        {
+            if (call.callGuest(8, drac_kSceCdGetError, kGotError))
+                return;
+        }
+        else
+        {
+            call.leave(a0, 9);
+            if (call.callGuest(8, drac_kSceSifGetSreg, kGotSreg))
+                return;
+        }
+    }
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x1bcb60, 0x1bcb7cu, 0x1bcb8cu);
+
+// void *snd_StreamSafeCdCallback(void *callback): sceCdCallback(callback) when streaming is not inited, else
+// gCdCallback swapped for it (the old one returned in v0).
+TMB_ROUTINE(0x1bcb98, "snd_StreamSafeCdCallback", calls, none)
+{
+    using namespace snd989_regs;
+    constexpr uint32_t kSet = 0x1bcbb4;
+    if (call.from != kSet)
+    {
+        call.leave(v1, 0x480000);
+        call.open64(0x10, {{ra, 0}});
+        call.leave(v0, call.read<uint32_t>(sym::gStreamingInited));
+        if (call.reg(v0) == 0)
+        {
+            if (call.callGuest(8, drac_kSceCdCallback, kSet))
+                return;
+        }
+        else
+        {
+            call.leave(v0, call.read<uint32_t>(sym::gCdCallback));
+            call.write<uint32_t>(sym::gCdCallback, call.reg(a0));
+        }
+    }
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x1bcb98, 0x1bcbb4u);
+
+// void snd_SetReverbType(core, type): command 0xe with both (2 words), not waited for, no callback.
+TMB_ROUTINE(0x1bcbd8, "snd_SetReverbType", calls, none)
+{
+    drac_sent(call, 0xe, 2, 0x1bcc00);
+}
+TMB_RESUMES(0x1bcbd8, 0x1bcc00u);
+TMB_WAITS(0x1bcbd8);
+
+// void snd_SetReverbDepth(core, left, right): command 0xf with the three (3 words), not waited for, no callback.
+// v0 is left holding left (the original copies a1 through it).
+TMB_ROUTINE(0x1bcc10, "snd_SetReverbDepth", calls, none)
+{
+    using namespace snd989_regs;
+    snd989_wrap(call, 0x20, 0x10, snd989_kSendNoWait, 0x1bcc40, [&] {
+        call.move(v0, a1);
+        drac_spill(call, 3);
+        snd989_command(call, 0xf, 3);
+        call.leave(a3, 0);
+        call.leave(t0, 0);
+    });
+}
+TMB_RESUMES(0x1bcc10, 0x1bcc40u);
+TMB_WAITS(0x1bcc10);
+
+// void snd_AutoReverb(core, depth, time, type): command 0x10 with the four (4 words), not waited for, no callback.
+TMB_ROUTINE(0x1bcc50, "snd_AutoReverb", calls, none)
+{
+    drac_sent(call, 0x10, 4, 0x1bcc80);
+}
+TMB_RESUMES(0x1bcc50, 0x1bcc80u);
+TMB_WAITS(0x1bcc50);
+
+// int snd_LockVoiceAllocator(void): command 0x43 (no words), waited for.
+TMB_ROUTINE(0x1bcc90, "snd_LockVoiceAllocator", calls, none)
+{
+    drac_waited(call, 0x43, 0, 0x1bcca8);
+}
+TMB_RESUMES(0x1bcc90, 0x1bcca8u);
+TMB_WAITS(0x1bcc90);
+
+// int snd_ExternVoiceAlloc(core, voice): command 0x44 with both (2 words), waited for.
+TMB_ROUTINE(0x1bccb8, "snd_ExternVoiceAlloc", calls, none)
+{
+    drac_waited(call, 0x44, 2, 0x1bccd8);
+}
+TMB_RESUMES(0x1bccb8, 0x1bccd8u);
+TMB_WAITS(0x1bccb8);
+
+// void snd_ExternVoiceFree(voice): command 0x45 with it (1 word), not waited for, no callback.
+TMB_ROUTINE(0x1bcce8, "snd_ExternVoiceFree", calls, none)
+{
+    drac_sent(call, 0x45, 1, 0x1bcd0c);
+}
+TMB_RESUMES(0x1bcce8, 0x1bcd0cu);
+TMB_WAITS(0x1bcce8);
+
+// void snd_UnlockVoiceAllocator(void): a tail jump to snd_SendIOPCommandNoWait(0x46, 0, 0, 0, 0).
+TMB_ROUTINE(0x1bcd18, "snd_UnlockVoiceAllocator", calls, none)
+{
+    drac_sendTail(call, 0x46);
+}
+TMB_WAITS(0x1bcd18);
+
+// int snd_SRAMMalloc(size): command 0x47 with it (1 word), waited for.
+TMB_ROUTINE(0x1bcd30, "snd_SRAMMalloc", calls, none)
+{
+    drac_waited(call, 0x47, 1, 0x1bcd4c);
+}
+TMB_RESUMES(0x1bcd30, 0x1bcd4cu);
+TMB_WAITS(0x1bcd30);
+
+// int snd_SRAMMarkUsed(loc, size): command 0x48 with both (2 words), waited for.
+TMB_ROUTINE(0x1bcd58, "snd_SRAMMarkUsed", calls, none)
+{
+    drac_waited(call, 0x48, 2, 0x1bcd78);
+}
+TMB_RESUMES(0x1bcd58, 0x1bcd78u);
+TMB_WAITS(0x1bcd58);
+
+// void snd_SRAMFree(loc, size): command 0x49 with both (2 words), not waited for, no callback.
+TMB_ROUTINE(0x1bcd88, "snd_SRAMFree", calls, none)
+{
+    drac_sent(call, 0x49, 2, 0x1bcdb0);
+}
+TMB_RESUMES(0x1bcd88, 0x1bcdb0u);
+TMB_WAITS(0x1bcd88);
+
+// int snd_InitMovieSound(a, b, c, d): command 0x3b with the four (4 words), waited for.
+TMB_ROUTINE(0x1bcdc0, "snd_InitMovieSound", calls, none)
+{
+    drac_waited(call, 0x3b, 4, 0x1bcde8);
+}
+TMB_RESUMES(0x1bcdc0, 0x1bcde8u);
+TMB_WAITS(0x1bcdc0);
+
+// int snd_ResetMovieSound(void): a tail jump to snd_SendIOPCommandAndWait(0x3d, 0, 0).
+TMB_ROUTINE(0x1bcdf8, "snd_ResetMovieSound", calls, none)
+{
+    drac_waitTail(call, 0x3d);
+}
+TMB_WAITS(0x1bcdf8);
+
+// int snd_PauseMovieSound(void): command 0x3f (no words), waited for.
+TMB_ROUTINE(0x1bce08, "snd_PauseMovieSound", calls, none)
+{
+    drac_waited(call, 0x3f, 0, 0x1bce20);
+}
+TMB_RESUMES(0x1bce08, 0x1bce20u);
+TMB_WAITS(0x1bce08);
+
+// int snd_CloseMovieSound(void): a tail jump to snd_SendIOPCommandAndWait(0x3c, 0, 0).
+TMB_ROUTINE(0x1bce30, "snd_CloseMovieSound", calls, none)
+{
+    drac_waitTail(call, 0x3c);
+}
+TMB_WAITS(0x1bce30);
+
+// int snd_StartMovieSound(a, b, c): command 0x3e with the three (3 words), waited for. v0 is left holding b (the
+// original copies a1 through it).
+TMB_ROUTINE(0x1bce40, "snd_StartMovieSound", calls, none)
+{
+    using namespace snd989_regs;
+    snd989_wrap(call, 0x20, 0x10, snd989_kSendAndWait, 0x1bce68, [&] {
+        call.move(v0, a1);
+        drac_spill(call, 3);
+        snd989_command(call, 0x3e, 3);
+    });
+}
+TMB_RESUMES(0x1bce40, 0x1bce68u);
+TMB_WAITS(0x1bce40);
+
+// int snd_GetTransStatus(void): command 0x40 (no words), waited for.
+TMB_ROUTINE(0x1bce78, "snd_GetTransStatus", calls, none)
+{
+    drac_waited(call, 0x40, 0, 0x1bce90);
+}
+TMB_RESUMES(0x1bce78, 0x1bce90u);
+TMB_WAITS(0x1bce78);
+
+// ---- Bank and MMD loading ----------------------------------------------------------------------------------------
+
+namespace
+{
+    // snd_BankLoad_CB and snd_MMDLoad_CB: a load from the file system, its completion reported through a callback.
+    // Refused (0) while a load callback is pending (gLoadCB). Else gLoadCommand = `command`, gLoadCB = callback,
+    // gLoadUserData = data (a doubleword), gSyncStringBuffer = {flags (a1), name copied after it (strcpy)}; then if
+    // the IOP link is busy (gCommBusy) the load waits (gLoadAwaits = 1), else gLoadAwaits = 0 and
+    // snd_SendPendingLoadCommand sends it now; 1 either way.
+    void drac_loadWithCallback(const Call &call, uint32_t command, uint32_t copied, uint32_t sent)
+    {
+        using namespace snd989_regs;
+        enum
+        {
+            t1 = 9, t2 = 10, t3 = 11
+        };
+        if (call.from == copied)
+            goto copiedName;
+        if (call.from == sent)
+            goto loaded;
+        call.leave(t3, 0x480000);
+        call.open64(0x10, {{ra, 0}});
+        call.leave(v0, call.read<uint32_t>(sym::gLoadCB));
+        call.move(t2, a0);
+        call.move(t1, a1);
+        call.move(t0, a2);
+        if (call.reg(v0) != 0)
+        {
+            call.leave(v0, 0);
+            goto close;
+        }
+        call.leave(a2, 0x480000);
+        call.leave(v1, 0x480000);
+        call.leave(v0, command);
+        call.write<uint32_t>(sym::gLoadCommand, command);
+        call.write<uint32_t>(sym::gLoadCB, call.reg(t0));
+        call.leave(a0, sym::gSyncStringBuffer + 4);
+        call.write<uint64_t>(sym::gLoadUserData, call.reg64(a3));
+        call.move(a1, t2);
+        call.write<uint32_t>(sym::gSyncStringBuffer, call.reg(t1));
+        if (call.callGuest(8, drac_kStrcpy, copied))
+            return;
+    copiedName:
+        call.leave(v0, call.read<uint32_t>(sym::gCommBusy));
+        call.leave(v1, 0x480000);
+        if (call.reg(v0) != 0)
+        {
+            call.leave(v0, 1);
+            call.write<uint32_t>(sym::gLoadAwaits, 1);
+            goto close;
+        }
+        call.leave(v0, 0x480000);
+        call.write<uint32_t>(sym::gLoadAwaits, 0);
+        if (call.callGuest(8, drac_kSendPendingLoadCommand, sent))
+            return;
+    loaded:
+        call.leave(v0, 1);
+    close:
+        call.close64(0x10, {{ra, 0}});
+    }
+}
+
+// int snd_BankLoad_CB(const char *name, int flags, callback, data): load command 2 (see drac_loadWithCallback).
+TMB_ROUTINE(0x1bb248, "snd_BankLoad_CB", calls, none)
+{
+    drac_loadWithCallback(call, 2, 0x1bb2a0, 0x1bb2c8);
+}
+TMB_RESUMES(0x1bb248, 0x1bb2a0u, 0x1bb2c8u);
+TMB_WAITS(0x1bb248);
+
+// int snd_MMDLoad_CB(const char *name, int flags, callback, data): load command 4 (see drac_loadWithCallback).
+TMB_ROUTINE(0x1bb588, "snd_MMDLoad_CB", calls, none)
+{
+    drac_loadWithCallback(call, 4, 0x1bb5e0, 0x1bb608);
+}
+TMB_RESUMES(0x1bb588, 0x1bb5e0u, 0x1bb608u);
+TMB_WAITS(0x1bb588);
+
+// int snd_BankLoadByLoc(int loc, int offset): snd_StreamSafeCdSync(1); if the CD is busy (its result 1) prints
+// "snd_BankLoadByLoc: CD BUSY!" and returns 0, else command 3 with loc and offset (2 words), waited for.
+TMB_ROUTINE(0x1bb2d8, "snd_BankLoadByLoc", calls, none)
+{
+    using namespace snd989_regs;
+    enum
+    {
+        s0 = 16, s1 = 17
+    };
+    constexpr uint32_t kSynced = 0x1bb2f8, kPrinted = 0x1bb310, kLoaded = 0x1bb32c;
+    static constexpr std::initializer_list<Call::Save> kSaves = {{s0, 0x10}, {s1, 0x20}, {ra, 0x30}};
+    switch (call.from)
+    {
+    case kSynced: goto synced;
+    case kPrinted: goto printed;
+    case kLoaded: goto close;
+    default: break;
+    }
+    call.open64(0x40, kSaves);
+    call.move(s0, a0);
+    call.move(s1, a1);
+    call.leave(a0, 1);
+    if (call.callGuest(8, drac_kStreamSafeCdSync, kSynced))
+        return;
+synced:
+    call.leave(v1, 1);
+    if (call.reg(v0) != 1)
+    {
+        call.write<uint32_t>(call.sp(), call.reg(s0));
+        call.write<uint32_t>(call.sp() + 4, call.reg(s1));
+        snd989_command(call, 3, 2);
+        if (call.callGuest(8, snd989_kSendAndWait, kLoaded))
+            return;
+        goto close;
+    }
+    call.leave(a0, drac_kCdBusyMessage);
+    if (call.callGuest(8, drac_kPrintf, kPrinted))
+        return;
+printed:
+    call.leave(v0, 0);
+close:
+    call.close64(0x40, kSaves);
+}
+TMB_RESUMES(0x1bb2d8, 0x1bb2f8u, 0x1bb310u, 0x1bb32cu);
+TMB_WAITS(0x1bb2d8);

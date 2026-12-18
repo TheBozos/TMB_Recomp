@@ -824,3 +824,936 @@ animation:
 TMB_RESUMES(0x1bfc50, 0x1bfc70u);
 
 TMB_WAITS(0x1bfc50);
+
+// void animationRemoveFromActiveTree(_animHandle &handle): the handle's node (+0) is taken off the active tree: when
+// its active record (node +0x24) is a 0x21 one (low 6 bits of its first word) whose animation is the handle's (+4),
+// the handle is paused (animationPause) and the node's +0x24 cleared. s0 the node.
+TMB_ROUTINE(0x1bf7a0, "animationRemoveFromActiveTree__FR11_animHandle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPause = 0x1be190, kPaused = 0x1bf7e4
+    };
+    if (call.from == 0)
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        const uint32_t handle = call.reg(a0);
+        call.leave(s0, call.read<uint32_t>(handle));
+        if (call.reg64(s0) == 0)
+            return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x24));
+        call.leave(v1, 0x21);
+        if (call.reg64(a1) == 0)
+            return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        call.leave(v0, call.read<uint32_t>(call.reg(a1)) & 0x3f);
+        if (call.reg(v0) != 0x21)
+            return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        call.leave(v0, call.read<uint32_t>(handle + 4));
+        if (call.reg64(v0) != call.reg64(a1))
+            return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        if (call.callGuest(8, kPause, kPaused))
+            return;
+    }
+    else if (call.from != kPaused)
+        return;
+    call.write<uint32_t>(call.reg(s0) + 0x24, 0);
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1bf7a0, 0x1bf7e4u);
+TMB_WAITS(0x1bf7a0);
+
+// void animationRunGlobal(void): each manager in globalAnimation's word table is run (animationManager) while the
+// count of loaded NGP files (getNgpFilesLoaded, asked again before each) is over its index; empty slots skipped.
+// s0 the index, s1 0x500000 (globalAnimation's page; v1 the slot, a0 the manager).
+TMB_ROUTINE(0x1bfcb0, "animationRunGlobal__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kManager = 0x1bfbe8, kNgpFilesLoaded = 0x1c25a0, kSlot = 0x1bfcd0, kRan = 0x1bfce4, kCounted = 0x1bfcec
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
+        call.leave(s0, 0);
+        call.leave(s1, 0x500000);
+        goto count;
+    case kSlot:
+        goto slot;
+    case kRan:
+        goto count;
+    case kCounted:
+        goto counted;
+    default:
+        return;
+    }
+slot:
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.move(a0, v0);
+    if (call.reg64(v0) != 0 && call.callGuest(8, kManager, kRan))
+        return;
+count:
+    if (call.callGuest(8, kNgpFilesLoaded, kCounted))
+        return;
+counted:
+    {
+        call.leave(v1, call.reg(s0) << 2);
+        call.leave(a0, call.reg(s1) - 0xc60); // globalAnimation
+        const bool more = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0));
+        call.leave(v0, more ? 1 : 0);
+        call.leave(v1, call.reg(v1) + call.reg(a0));
+        call.leave(s0, call.reg(s0) + 1);
+        if (more)
+        {
+            if (call.checkpoint(32, kSlot))
+                return;
+            goto slot;
+        }
+    }
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1bfcb0, 0x1bfcd0u, 0x1bfce4u, 0x1bfcecu);
+TMB_WAITS(0x1bfcb0);
+
+// void animationManager(_animmgr *mgr): each of the manager's animations (+4 the count, +8 the pointers) whose active
+// record (+0x24) is set is updated (animationUpdateActiveTree(record, animation)). s2 mgr, s0 the pointer, s1 the
+// count done.
+TMB_ROUTINE(0x1bfbe8, "animationManager__FP8_animmgr", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    enum : uint32_t
+    {
+        kUpdateActiveTree = 0x1bf058, kAnimation = 0x1bfc10, kUpdated = 0x1bfc28
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
+        call.move(s2, a0);
+        call.leave(s1, 0);
+        call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+        call.leave(s0, call.reg(s2) + 8);
+        if (call.reg64(v1) == 0)
+            goto done;
+        goto animation;
+    case kAnimation:
+        goto animation;
+    case kUpdated:
+        goto updated;
+    default:
+        return;
+    }
+animation:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x24));
+    call.leave(s1, call.reg(s1) + 1);
+    if (call.reg64(a0) == 0)
+        goto next;
+    if (call.callGuest(8, kUpdateActiveTree, kUpdated))
+        return;
+updated:
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+next:
+    {
+        const bool more = call.reg64(s1) < call.reg64(v1);
+        call.leave(v0, more ? 1 : 0);
+        call.leave(s0, call.reg(s0) + 4);
+        if (more)
+        {
+            if (call.checkpoint(32, kAnimation))
+                return;
+            goto animation;
+        }
+    }
+done:
+    call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1bfbe8, 0x1bfc10u, 0x1bfc28u);
+TMB_WAITS(0x1bfbe8);
+
+// void animationAddToActiveTree(_animHandle &handle): the handle's node (+0) gets the handle's animation (+4) as its
+// active record (+0x24); a 0x21 record there before (low 6 bits of its first word) is paused first, through a
+// temporary handle on the stack (node, record, the short at +0x10 of the record's +4). s1 handle, s0 the node.
+TMB_ROUTINE(0x1bf728, "animationAddToActiveTree__FR11_animHandle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPause = 0x1be190, kPaused = 0x1bf780
+    };
+    if (call.from == 0)
+    {
+        call.open64(0x40, {{s1, 0x20}, {ra, 0x30}, {s0, 0x10}});
+        call.move(s1, a0);
+        call.leave(s0, call.read<uint32_t>(call.reg(s1)));
+        if (call.reg64(s0) == 0)
+            return call.close64(0x40, {{s1, 0x20}, {s0, 0x10}});
+        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x24));
+        call.leave(v1, 0x21);
+        if (call.reg64(a1) != 0)
+        {
+            call.leave(v0, call.read<uint32_t>(call.reg(a1)) & 0x3f);
+            if (call.reg(v0) == 0x21)
+            {
+                const uint32_t sp_ = call.sp();
+                call.leave(v1, call.read<uint32_t>(call.reg(a1) + 4));
+                call.move(a0, sp);
+                call.write<uint32_t>(sp_, call.reg(s0));
+                call.leave(v0, call.read<uint16_t>(call.reg(v1) + 0x10));
+                call.write<uint32_t>(sp_ + 4, call.reg(a1));
+                call.write<uint16_t>(sp_ + 8, static_cast<uint16_t>(call.reg(v0)));
+                if (call.callGuest(8, kPause, kPaused))
+                    return;
+            }
+        }
+    }
+    else if (call.from != kPaused)
+        return;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.write<uint32_t>(call.reg(s0) + 0x24, call.reg(v0));
+    call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x1bf728, 0x1bf780u);
+TMB_WAITS(0x1bf728);
+
+// void animationPause(_animHandle &handle): a running animation (handle +4; its byte +0x28 set) stops: its start
+// field (+0x14) made the fields elapsed (timerGetFieldCount), its time (+0x20) the play time
+// (animationCalculatePlayTime), its +0x24 the field count less the new +0x14, +0x28 cleared. Nothing without a node
+// (+0). s1 handle, s0 the field count.
+TMB_ROUTINE(0x1be190, "animationPause__FR11_animHandle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFieldCount = 0x1f6a48, kPlayTime = 0x1bdde8, kCounted = 0x1be1c8, kTimed = 0x1be1e4
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
+        call.move(s1, a0);
+        call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+        if (call.reg64(v0) == 0)
+            break;
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+        call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0x28));
+        if (call.reg64(v1) == 0)
+            break;
+        if (call.callGuest(8, kFieldCount, kCounted))
+            return;
+        [[fallthrough]];
+    case kCounted:
+        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+        call.move(s0, v0);
+        call.move(a0, s1);
+        call.leave(v0, call.reg(s0) - call.read<uint32_t>(call.reg(v1) + 0x14));
+        call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
+        if (call.callGuest(8, kPlayTime, kTimed))
+            return;
+        [[fallthrough]];
+    case kTimed:
+    {
+        const uint32_t anim = call.read<uint32_t>(call.reg(s1) + 4);
+        call.leave(v0, anim);
+        call.leave(v1, call.read<uint32_t>(anim + 0x14));
+        call.write<uint32_t>(anim + 0x20, call.ctx->fu[0]);
+        call.leave(s0, call.reg(s0) - call.reg(v1));
+        call.write<uint8_t>(anim + 0x28, 0);
+        call.write<uint32_t>(anim + 0x24, call.reg(s0));
+        break;
+    }
+    default:
+        return;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1be190, 0x1be1c8u, 0x1be1e4u);
+TMB_WAITS(0x1be190);
+
+// void animationResume(_animHandle &handle): a stopped animation (handle +4, byte +0x28 clear) runs again: its start
+// field (+0x14) made the fields elapsed (timerGetFieldCount), +0x28 set, its time (+0x20) the play time
+// (animationCalculatePlayTime). Then, when the node (+0) has no active record (+0x24), the animation starts
+// (animationStart or animationStartReverse by animationGetDirection; jumped to, the flag 0). s0 handle.
+TMB_ROUTINE(0x1be210, "animationResume__FR11_animHandle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFieldCount = 0x1f6a48, kPlayTime = 0x1bdde8, kGetDirection = 0x1be5f0, kStart = 0x1bde30,
+        kStartReverse = 0x1bdee0, kCounted = 0x1be244, kTimed = 0x1be25c, kDirected = 0x1be284
+    };
+    const auto close = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+        if (call.reg64(a0) == 0)
+            return close();
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+        call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0x28));
+        if (call.reg64(v1) != 0)
+        {
+            call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x24));
+            goto active;
+        }
+        if (call.callGuest(8, kFieldCount, kCounted))
+            return;
+        [[fallthrough]];
+    case kCounted:
+        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+        call.move(a0, s0);
+        call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x14));
+        call.leave(v0, call.reg(v0) - call.reg(v1));
+        call.write<uint32_t>(call.reg(a1) + 0x14, call.reg(v0));
+        if (call.callGuest(8, kPlayTime, kTimed))
+            return;
+        [[fallthrough]];
+    case kTimed:
+        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+        call.leave(v0, 1);
+        call.write<uint8_t>(call.reg(v1) + 0x28, 1);
+        call.write<uint32_t>(call.reg(v1) + 0x20, call.ctx->fu[0]);
+        call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x24));
+    active:
+        if (call.reg64(v0) != 0)
+            return close();
+        call.move(a0, s0);
+        if (call.callGuest(8, kGetDirection, kDirected))
+            return;
+        [[fallthrough]];
+    case kDirected:
+    {
+        const bool forward = call.reg64(v0) != 0;
+        call.move(a0, s0);
+        close();
+        call.leave(a1, 0);
+        call.jumpGuest(forward ? kStart : kStartReverse);
+        return;
+    }
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1be210, 0x1be244u, 0x1be25cu, 0x1be284u);
+TMB_WAITS(0x1be210);
+
+// void animationSetToPercent(_animHandle &handle, float percent): the handle's animation (+4) resumed
+// (animationResume), set to the time percent of the way between its channel record's first and last key times (+4,
+// +8 of the record at +8 of the node's (+0) channel table (+0x20) entry for the handle's index (+8, a signed short))
+// at its time (+0x18) and start field (+0x14, timerGetFieldCount), updated (animationUpdate(record, node)), then
+// paused (animationPause, jumped to). s1 handle, s0 the record, f21 percent, f20 the time.
+TMB_ROUTINE(0x1be078, "animationSetToPercent__FR11_animHandlef", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kResume = 0x1be210, kFieldCount = 0x1f6a48, kUpdate = 0x1bfa18, kPause = 0x1be190, kResumed = 0x1be0b8,
+        kCounted = 0x1be0d0, kUpdated = 0x1be0e8
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto close = [&] {
+        call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+        f[21] = call.read<uint32_t>(call.sp() - 0x40 + 0x38);
+        f[20] = call.read<uint32_t>(call.sp() - 0x40 + 0x30);
+    };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x40, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
+        call.write<uint32_t>(call.sp() + 0x38, f[21]);
+        call.write<uint32_t>(call.sp() + 0x30, f[20]);
+        call.move(s1, a0);
+        call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+        f[21] = f[12];
+        if (call.reg64(v0) == 0)
+            return close();
+        const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 8)));
+        call.leave(v1, index << 2);
+        call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x20) + call.reg(v1));
+        call.leave(s0, call.read<uint32_t>(call.reg(v0) + 8));
+        if (call.callGuest(8, kResume, kResumed))
+            return;
+        [[fallthrough]];
+    }
+    case kResumed:
+        f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[20] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[20] = bozo::fsub(ctx, f[20], f[0]);
+        f[20] = bozo::fmul(ctx, f[20], f[21]);
+        f[20] = bozo::fadd(ctx, f[20], f[0]);
+        if (call.callGuest(8, kFieldCount, kCounted))
+            return;
+        [[fallthrough]];
+    case kCounted:
+        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+        call.move(a0, s0);
+        call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+        call.write<uint32_t>(call.reg(v1) + 0x18, f[20]);
+        call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
+        if (call.callGuest(8, kUpdate, kUpdated))
+            return;
+        [[fallthrough]];
+    case kUpdated:
+        call.move(a0, s1);
+        close();
+        call.jumpGuest(kPause);
+        return;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1be078, 0x1be0b8u, 0x1be0d0u, 0x1be0e8u);
+TMB_WAITS(0x1be078);
+
+namespace
+{
+    // animationSetToBeginning and animationSetToEnd: the same code but for the key time they read (+4 the first, +8
+    // the last of the channel record) and their labels (0xa0 apart).
+    void drae_animChanSetToKey(const Call &call, uint32_t key, uint32_t counted, uint32_t timed)
+    {
+        enum
+        {
+            v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+        };
+        enum : uint32_t
+        {
+            kSetToFrame = 0x1bdf90, kFieldCount = 0x1f6a48, kPlayTime = 0x1bdde8
+        };
+        uint32_t *f = call.ctx->fu;
+        const auto close = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
+        if (call.from == 0)
+        {
+            call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
+            call.move(s0, a0);
+            call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+            if (call.reg64(v1) == 0)
+                return close();
+            const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 8)));
+            call.leave(v0, index << 2);
+            call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x20) + call.reg(v0));
+            call.leave(s1, call.read<uint32_t>(call.reg(v1) + 8));
+            if (call.reg64(a1) != 0)
+            {
+                // At once: animationSetToFrame(handle, key time), jumped to.
+                f[12] = call.read<uint32_t>(call.reg(s1) + key);
+                close();
+                call.jumpGuest(kSetToFrame);
+                return;
+            }
+            call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+            call.leave(v0, call.read<uint8_t>(call.reg(v1) + 0x28));
+            if (call.reg64(v0) == 0)
+                call.write<uint32_t>(call.reg(v1) + 0x14, 0);
+            else
+            {
+                if (call.callGuest(8, kFieldCount, counted))
+                    return;
+                call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+                call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
+            }
+        }
+        else if (call.from == counted)
+        {
+            call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+            call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(v0));
+        }
+        if (call.from != timed)
+        {
+            if (call.from != 0 && call.from != counted)
+                return;
+            f[0] = call.read<uint32_t>(call.reg(s1) + key);
+            call.move(a0, s0);
+            call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
+            if (call.callGuest(8, kPlayTime, timed))
+                return;
+        }
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+        call.write<uint32_t>(call.reg(v0) + 0x20, f[0]);
+        call.write<uint32_t>(call.reg(v0) + 0x24, 0);
+        close();
+    }
+}
+
+// void animationSetToBeginning(_animHandle &handle, bool now): the handle's animation (+4) put at its channel's first
+// key time (+4 of the record at +8 of the node's (+0) channel table (+0x20) entry for the handle's index (+8, a signed
+// short)). With now set, through animationSetToFrame (jumped to); else as its time (+0x18), its start field (+0x14)
+// the field count (timerGetFieldCount) when running (+0x28) or 0, its play time (+0x20, animationCalculatePlayTime),
+// +0x24 cleared. s0 handle, s1 the record.
+TMB_ROUTINE(0x1be3c8, "animationSetToBeginning__FR11_animHandleb", calls, none)
+{
+    drae_animChanSetToKey(call, 4, 0x1be430, 0x1be448);
+}
+TMB_RESUMES(0x1be3c8, 0x1be430u, 0x1be448u);
+TMB_WAITS(0x1be3c8);
+
+// void animationSetToEnd(_animHandle &handle, bool now): as animationSetToBeginning with the last key time (+8 of
+// the record).
+TMB_ROUTINE(0x1be468, "animationSetToEnd__FR11_animHandleb", calls, none)
+{
+    drae_animChanSetToKey(call, 8, 0x1be4d0, 0x1be4e8);
+}
+TMB_RESUMES(0x1be468, 0x1be4d0u, 0x1be4e8u);
+TMB_WAITS(0x1be468);
+
+// void animationUpdateActiveTree(_hierhead *node, _animCharInstance *instance): for a node of type 0x21 (low 6 bits
+// of its first word) the instance's words +4..+0xc are copied to the node's +8..+0x10, for type 0x22 to its +4..+0xc,
+// then the tree processed (animationProcessActiveTree; for 0x21 with a1 as it came in). After a 0x21 node whose byte
+// +0x28 is clear a handle (instance, node, the short at +0x10 of the node's +4) is left on the stack, unused. s0 node,
+// s1 instance.
+TMB_ROUTINE(0x1bf058, "animationUpdateActiveTree__FP9_hierheadP17_animCharInstance", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kProcessActiveTree = 0x1bf108, kProcessed21 = 0x1bf0a0, kProcessed22 = 0x1bf0f4
+    };
+    const auto close = [&] { call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}}); };
+    // The instance's three words to the node at `to`.
+    const auto copy = [&](uint32_t to) {
+        const uint32_t instance = call.reg(s1), node = call.reg(s0);
+        call.leave(a2, call.read<uint32_t>(instance + 4));
+        call.move(a0, s0);
+        call.leave(v1, call.read<uint32_t>(instance + 8));
+        call.leave(v0, call.read<uint32_t>(instance + 0xc));
+        call.write<uint32_t>(node + to, call.reg(a2));
+        call.write<uint32_t>(node + to + 4, call.reg(v1));
+        call.write<uint32_t>(node + to + 8, call.reg(v0));
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
+        call.leave(v1, 0x21);
+        call.move(s0, a0);
+        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave64(a0, call.reg64(v0) & 0x3f);
+        call.move(s1, a1);
+        if (call.reg(a0) == 0x21)
+        {
+            copy(8);
+            if (call.callGuest(8, kProcessActiveTree, kProcessed21))
+                return;
+            goto processed21;
+        }
+        call.leave(v0, 0x22);
+        if (call.reg64(a0) != 0x22)
+            return close();
+        copy(4);
+        call.move(a1, s1);
+        if (call.callGuest(8, kProcessActiveTree, kProcessed22))
+            return;
+        return close();
+    case kProcessed21:
+        goto processed21;
+    case kProcessed22:
+        return close();
+    default:
+        return;
+    }
+processed21:
+    call.leave(v0, call.read<uint8_t>(call.reg(s0) + 0x28));
+    if (call.reg64(v0) == 0)
+    {
+        const uint32_t sp = call.sp();
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+        call.write<uint32_t>(sp, call.reg(s1));
+        call.leave(v1, call.read<uint16_t>(call.reg(v0) + 0x10));
+        call.write<uint32_t>(sp + 4, call.reg(s0));
+        call.write<uint16_t>(sp + 8, static_cast<uint16_t>(call.reg(v1)));
+    }
+    close();
+}
+TMB_RESUMES(0x1bf058, 0x1bf0a0u, 0x1bf0f4u);
+TMB_WAITS(0x1bf058);
+
+namespace
+{
+    // animationStart and animationStartReverse: the same code but for the direction set, the key compared (the first
+    // key, +4, for a forward start; the last, +8, in reverse), the compare's order and where they go (animationSetTo-
+    // Beginning or animationSetToEnd). Labels: `base` is the return from animationAddToActiveTree.
+    struct drae_animChanStart
+    {
+        uint32_t base, direction, key, setTo;
+        bool reverse;
+    };
+    void drae_animChanStartRun(const Call &call, const drae_animChanStart &k)
+    {
+        enum
+        {
+            v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, ra = 31
+        };
+        enum : uint32_t
+        {
+            kAddToActiveTree = 0x1bf728, kResume = 0x1be210, kSetDirection = 0x1be508, kGetCurrentTime = 0x1bdd58
+        };
+        const uint32_t added = k.base, resumed = k.base + 8, directed = k.base + 0x14, timed = k.base + 0x1c;
+        auto *ctx = call.ctx;
+        uint32_t *f = ctx->fu;
+        const auto close = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
+        int step;
+        if (call.from == 0)
+            step = 0;
+        else if (call.from == added)
+            step = 1;
+        else if (call.from == resumed)
+            step = 2;
+        else if (call.from == directed)
+            step = 3;
+        else if (call.from == timed)
+            step = 4;
+        else
+            return;
+        if (step == 0)
+        {
+            call.open64(0x40, {{s2, 0x20}, {s0, 0}, {ra, 0x30}, {s1, 0x10}});
+            call.move(s0, a0);
+            call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+            call.move(s2, a1);
+            if (call.reg64(v0) == 0)
+                return close();
+            const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 8)));
+            call.leave(v1, index << 2);
+            call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x20) + call.reg(v1));
+            call.leave(s1, call.read<uint32_t>(call.reg(v0) + 8));
+            if (call.callGuest(8, kAddToActiveTree, added))
+                return;
+        }
+        if (step <= 1)
+        {
+            call.move(a0, s0);
+            if (call.callGuest(8, kResume, resumed))
+                return;
+        }
+        if (step <= 2)
+        {
+            call.move(a0, s0);
+            call.leave(a1, k.direction);
+            if (call.callGuest(8, kSetDirection, directed))
+                return;
+        }
+        if (step <= 3)
+        {
+            call.move(a0, s0);
+            if (call.callGuest(8, kGetCurrentTime, timed))
+                return;
+        }
+        f[1] = f[0];
+        if (call.reg64(s2) == 0)
+        {
+            // Not asked to: set to the key only when the time is short of it (past it, in reverse).
+            f[0] = call.read<uint32_t>(call.reg(s1) + k.key);
+            bozo::fcompare(ctx, k.reverse ? bozo::ps2f::lt(f[0], f[1]) : bozo::ps2f::lt(f[1], f[0]));
+            if (!bozo::fcond(ctx))
+                return close();
+        }
+        call.move(a0, s0);
+        close();
+        call.leave(a1, 0);
+        call.jumpGuest(k.setTo);
+    }
+}
+
+// void animationStart(_animHandle &handle, bool fromBeginning): the handle's animation put on the active tree
+// (animationAddToActiveTree), resumed (animationResume), set forward (animationSetDirection(handle, 1)); then, when
+// fromBeginning or its current time (animationGetCurrentTime) is before its channel's first key (+4 of the record at
+// +8 of the node's (+0) channel table (+0x20) entry for the handle's index (+8)), animationSetToBeginning(handle, 0),
+// jumped to. Nothing without a node. s0 handle, s1 the record, s2 fromBeginning.
+TMB_ROUTINE(0x1bde30, "animationStart__FR11_animHandleb", calls, none)
+{
+    drae_animChanStartRun(call, {0x1bde6c, 1, 4, 0x1be3c8, false});
+}
+TMB_RESUMES(0x1bde30, 0x1bde6cu, 0x1bde74u, 0x1bde80u, 0x1bde88u);
+TMB_WAITS(0x1bde30);
+
+// void animationStartReverse(_animHandle &handle, bool fromEnd): as animationStart, set backward
+// (animationSetDirection(handle, 0)), to the last key (+8 of the record) when fromEnd or the time is past it
+// (animationSetToEnd(handle, 0), jumped to).
+TMB_ROUTINE(0x1bdee0, "animationStartReverse__FR11_animHandleb", calls, none)
+{
+    drae_animChanStartRun(call, {0x1bdf1c, 0, 8, 0x1be468, true});
+}
+TMB_RESUMES(0x1bdee0, 0x1bdf1cu, 0x1bdf24u, 0x1bdf30u, 0x1bdf38u);
+TMB_WAITS(0x1bdee0);
+
+// void animationSetToFrame(_animHandle &handle, float time): the handle's animation (+4) resumed (animationResume),
+// its start field (+0x14) the field count (timerGetFieldCount), its time (+0x18) the given one held between its
+// channel record's first and last key times (+4, +8 of the record at +8 of the node's (+0) channel table (+0x20)
+// entry for the handle's index (+8)), updated (animationUpdate(record, node)) and paused (animationPause, jumped to).
+// s0 handle, s1 the record, f20 time.
+TMB_ROUTINE(0x1bdf90, "animationSetToFrame__FR11_animHandlef", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kResume = 0x1be210, kFieldCount = 0x1f6a48, kUpdate = 0x1bfa18, kPause = 0x1be190, kResumed = 0x1bdfcc,
+        kCounted = 0x1bdfd4, kUpdated = 0x1be010
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto close = [&] {
+        call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+        f[20] = call.read<uint32_t>(call.sp() - 0x40 + 0x30);
+    };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
+        call.write<uint32_t>(call.sp() + 0x30, f[20]);
+        call.move(s0, a0);
+        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        f[20] = f[12];
+        if (call.reg64(v0) == 0)
+            return close();
+        const uint32_t index = static_cast<uint32_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 8)));
+        call.leave(v1, index << 2);
+        call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x20) + call.reg(v1));
+        call.leave(s1, call.read<uint32_t>(call.reg(v0) + 8));
+        if (call.callGuest(8, kResume, kResumed))
+            return;
+        [[fallthrough]];
+    }
+    case kResumed:
+        if (call.callGuest(8, kFieldCount, kCounted))
+            return;
+        [[fallthrough]];
+    case kCounted:
+    {
+        const uint32_t record = call.reg(s1);
+        f[0] = call.read<uint32_t>(record + 8);
+        const uint32_t anim = call.read<uint32_t>(call.reg(s0) + 4);
+        call.leave(v1, anim);
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+        const bool past = bozo::fcond(ctx);
+        call.write<uint32_t>(anim + 0x14, call.reg(v0));
+        if (past)
+            call.write<uint32_t>(anim + 0x18, f[0]); // the last key
+        else
+        {
+            f[0] = call.read<uint32_t>(record + 4);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+            call.write<uint32_t>(anim + 0x18, bozo::fcond(ctx) ? f[0] : f[20]);
+        }
+        call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+        call.move(a0, s1);
+        if (call.callGuest(8, kUpdate, kUpdated))
+            return;
+        [[fallthrough]];
+    }
+    case kUpdated:
+        call.move(a0, s0);
+        close();
+        call.jumpGuest(kPause);
+        return;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1bdf90, 0x1bdfccu, 0x1bdfd4u, 0x1be010u);
+TMB_WAITS(0x1bdf90);
+
+// void animationSetDirection(_animHandle &handle, bool forward): the handle's animation (+4) restarted at the field
+// count now (timerGetFieldCount; its start field +0x14 first held at most the count) with its time (+0x18) moved on
+// by the fields elapsed (count - start, unsigned through float) times its speed (+0x1c), its speed negated, when
+// that speed runs the other way (under 0 asked forward, over 0 asked backward). Nothing without a node (+0). s0
+// handle, s1 forward; a0/a2 the animation, a1 the count.
+TMB_ROUTINE(0x1be508, "animationSetDirection__FR11_animHandleb", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFieldCount = 0x1f6a48, kCounted = 0x1be530
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto close = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
+    if (call.from == 0)
+    {
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.move(s0, a0);
+        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.move(s1, a1);
+        if (call.reg64(v0) == 0)
+            return close();
+        if (call.callGuest(8, kFieldCount, kCounted))
+            return;
+    }
+    else if (call.from != kCounted)
+        return;
+    const uint32_t anim = call.read<uint32_t>(call.reg(s0) + 4);
+    call.leave(a0, anim);
+    call.move(a1, v0);
+    call.leave(v0, call.read<uint32_t>(anim + 0x14));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
+    call.move(a2, a0);
+    if (call.reg64(v0) != 0)
+        call.write<uint32_t>(anim + 0x14, call.reg(a1));
+    // The fields elapsed as an unsigned number: halved (the low bit kept) and doubled back past 2^31.
+    const uint32_t elapsed = call.reg(a1) - call.read<uint32_t>(anim + 0x14);
+    call.leave(v0, elapsed);
+    call.leave(v1, elapsed >> 1);
+    if (static_cast<int32_t>(elapsed) < 0)
+    {
+        call.leave64(v0, (call.reg64(v0) & 1) | call.reg64(v1));
+        f[0] = bozo::ps2f::fromInt(call.reg(v0));
+        f[0] = bozo::fadd(ctx, f[0], f[0]);
+    }
+    else
+        f[0] = bozo::ps2f::fromInt(elapsed);
+    f[2] = call.read<uint32_t>(anim + 0x1c);
+    f[1] = call.read<uint32_t>(anim + 0x18);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    f[1] = bozo::fadd(ctx, f[0], f[1]);
+    f[0] = 0;
+    bozo::fcompare(ctx, call.reg64(s1) != 0 ? bozo::ps2f::lt(f[2], f[0]) : bozo::ps2f::lt(f[0], f[2]));
+    if (bozo::fcond(ctx))
+    {
+        f[0] = f[2] ^ 0x80000000u;
+        call.write<uint32_t>(anim + 0x18, f[1]);
+        call.write<uint32_t>(anim + 0x14, call.reg(a1));
+        call.write<uint32_t>(anim + 0x1c, f[0]);
+    }
+    close();
+}
+TMB_RESUMES(0x1be508, 0x1be530u);
+
+// void animationInitialize(_animation *animation, _animCharInstance *instance, int index): the instance's record
+// for index (0x3c bytes each from instance + 0x10) set up for the animation: the index kept at animation + 0x10; the
+// record's first word gets bits 18-31 and 7-17 from the first word of its +4 (bits 0-6 its own); its time (+0x18)
+// the animation's start (+4), its play time (+0x20, animationCalculatePlayTime) and +0x24 cleared, through a handle
+// on the stack (instance, record, the short at +0x10 of the record's +4). A running record (+0x28) also gets the
+// field count as its start (+0x14, timerGetFieldCount; 0 otherwise) and is put on the active tree
+// (animationAddToActiveTree). s1 animation, s0 the record, t1 instance, t0 the record's +4.
+TMB_ROUTINE(0x1bfd18, "animationInitialize__FP10_animationP17_animCharInstancei", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFieldCount = 0x1f6a48, kPlayTime = 0x1bdde8, kAddToActiveTree = 0x1bf728, kCounted = 0x1bfdac,
+        kTimed = 0x1bfdc0, kAdded = 0x1bfdd0, kStoppedTimed = 0x1bfdfc
+    };
+    constexpr uint32_t kRecordSize = 0x3c;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto close = [&] { call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}}); };
+    const auto handle = [&] { // the handle at sp: instance, record, the short
+        call.write<uint32_t>(call.sp(), call.reg(t1));
+        call.write<uint16_t>(call.sp() + 8, static_cast<uint16_t>(call.reg(v0)));
+        call.write<uint32_t>(call.sp() + 4, call.reg(s0));
+    };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
+        call.leave(v0, kRecordSize);
+        call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0)));
+        call.move(t1, a1);
+        call.move(s1, a0);
+        call.write<uint16_t>(call.reg(s1) + 0x10, static_cast<uint16_t>(call.reg(a2)));
+        call.leave(a0, 0x3ffff);
+        call.leave(v1, call.read<uint32_t>(call.reg(t1) + 0x10));
+        call.leave(a2, 0x3ff80);
+        call.leave64(a1, 0xfffffffffffc007full);
+        call.leave(s0, call.reg(v1) + call.reg(v0));
+        const uint32_t record = call.reg(s0);
+        call.leave(t0, call.read<uint32_t>(record + 4));
+        call.leave64(v1, call.reg64(a0) & bozo::sx32(call.read<uint32_t>(record)));
+        call.leave(a3, call.read<uint8_t>(record + 0x28));
+        call.leave(v0, call.read<uint32_t>(call.reg(t0)) & 0xfffc0000u);
+        call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+        call.write<uint32_t>(record, call.reg(v1));
+        call.leave64(v1, call.reg64(v1) & call.reg64(a1));
+        call.leave64(v0, bozo::sx32(call.read<uint32_t>(call.reg(t0))) & call.reg64(a2));
+        call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+        call.write<uint32_t>(record, call.reg(v1));
+        if (call.reg64(a3) == 0)
+        {
+            // Not running: the start 0.
+            call.leave(v0, call.read<uint16_t>(call.reg(t0) + 0x10));
+            call.move(a0, sp);
+            f[0] = call.read<uint32_t>(call.reg(s1) + 4);
+            call.write<uint32_t>(record + 0x14, 0);
+            call.write<uint32_t>(call.sp(), call.reg(t1));
+            call.write<uint16_t>(call.sp() + 8, static_cast<uint16_t>(call.reg(v0)));
+            call.write<uint32_t>(record + 0x18, f[0]);
+            call.write<uint32_t>(call.sp() + 4, record);
+            if (call.callGuest(8, kPlayTime, kStoppedTimed))
+                return;
+            goto stoppedTimed;
+        }
+        call.leave(v0, call.read<uint16_t>(call.reg(t0) + 0x10));
+        handle();
+        if (call.callGuest(8, kFieldCount, kCounted))
+            return;
+        [[fallthrough]];
+    }
+    case kCounted:
+        f[0] = call.read<uint32_t>(call.reg(s1) + 4);
+        call.move(a0, sp);
+        call.write<uint32_t>(call.reg(s0) + 0x14, call.reg(v0));
+        call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
+        if (call.callGuest(8, kPlayTime, kTimed))
+            return;
+        [[fallthrough]];
+    case kTimed:
+        call.write<uint32_t>(call.reg(s0) + 0x24, 0);
+        call.move(a0, sp);
+        call.write<uint32_t>(call.reg(s0) + 0x20, f[0]);
+        if (call.callGuest(8, kAddToActiveTree, kAdded))
+            return;
+        [[fallthrough]];
+    case kAdded:
+        return close();
+    case kStoppedTimed:
+        goto stoppedTimed;
+    default:
+        return;
+    }
+stoppedTimed:
+    call.write<uint32_t>(call.reg(s0) + 0x20, f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x24, 0);
+    close();
+}
+TMB_RESUMES(0x1bfd18, 0x1bfdacu, 0x1bfdc0u, 0x1bfdd0u, 0x1bfdfcu);
+TMB_WAITS(0x1bfd18);

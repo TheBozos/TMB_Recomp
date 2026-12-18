@@ -25,4 +25,7 @@ namespace tmb::decomp::globals
     constexpr uint32_t viewInfo = 0x4dfcd0;            // ViewInfo[4]
     constexpr uint32_t worldCtx = 0x4a1220;            // 4 world contexts of 0xf0 bytes
     constexpr uint32_t viewDb = 0x4e0340;              // 4 double buffers of 0x360 bytes
+
+    // ctx.c
+    constexpr uint32_t ctxDef = 0x4e1eb0; // the default GS context packet (112 bytes)
 }

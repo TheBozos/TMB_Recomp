@@ -197,11 +197,21 @@ namespace tmb::meshes
 
         bozo::render::packs::LoadedImages g_loaded;
 
-        void noteNgp(uint8_t *rdram, R5900Context *ctx, bool only)
+        void noteNgp(R5900Context *ctx, PS2Runtime *runtime, bool only)
         {
             const uint32_t base = getRegU32(ctx, 4), size = getRegU32(ctx, 5);
             const std::string name = tmb::textures::nameAt(base);
-            const bozo::render::packs::LoadedImages::Bound bound = g_loaded.bind(pack(), rdram, name, base, size, only);
+            // The file's CRC read where its bytes live (with the decompilation's native blocks, not in EE memory).
+            const uint32_t at = base & (bozo::kRamSize - 1u);
+            const auto crcOf = [&]
+            {
+                if (uint64_t(at) + size > bozo::kRamSize)
+                    return 0u;
+                uint32_t crc = 0;
+                runtime->memory.visit(at, size, [&](const uint8_t *bytes, uint32_t n) { crc = bozo::render::packs::crc32(bytes, n, crc); });
+                return crc;
+            };
+            const bozo::render::packs::LoadedImages::Bound bound = g_loaded.bind(pack(), name, base, size, only, crcOf);
             if (bound.named && !bound.image.file)
                 std::fprintf(stderr, "[tmb:mesh] %s at %#x: %u bytes (crc %#x), the pack's is %u bytes (crc %#x): not used\n", name.c_str(), base, size,
                              bound.crc, bound.named->size, bound.named->crc);
@@ -211,12 +221,12 @@ namespace tmb::meshes
 
         void fileOnlyNgpFileOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            noteNgp(rdram, ctx, true);
+            noteNgp(ctx, runtime, true);
             tmb::original(fileOnlyNgpFile__FPci_0x1c2b18, rdram, ctx, runtime);
         }
         void fileAddNgpFileOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
-            noteNgp(rdram, ctx, false);
+            noteNgp(ctx, runtime, false);
             tmb::original(fileAddNgpFile__FPci_0x1c28a0, rdram, ctx, runtime);
         }
 

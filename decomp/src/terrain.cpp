@@ -3022,3 +3022,1263 @@ done:
     finish();
 }
 TMB_RESUMES(0x1f6060, 0x1f60c4u, 0x1f6138u, 0x1f6158u, 0x1f6188u, 0x1f6198u);
+
+// void terrainUpdate(void): each of the 10 terrain waves (twave, 0x3b0 bytes) with +0 set: inputGetInput(16, 1)
+// non-zero restores the grid first (terrainRestoreGrid(i)); then by its type (+4, through the table at 0x4f34f0):
+// 0 terrainUpdateLinearWave, 1 terrainUpdateSimpleSine, 2 terrainUpdateLinearAdaptiveWave, 3 terrainUpdateShockWave,
+// 4 terrainUpdateEarthQuake, 5 terrainUpdateDeform; past 5 the linear wave. s1 the wave, s0 its record.
+TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetInput = 0x1d8770, kRestoreGrid = 0x1f5798, kTable = 0x4f34f0,
+        kLoop = 0x1f6568, kInput = 0x1f658c, kRestored = 0x1f659c
+    };
+    // The table's targets (the types 0..5) with their updater and its return address.
+    struct Update
+    {
+        uint32_t target, callee, site;
+    };
+    static constexpr Update kUpdates[] = {
+        {0x1f65c0, 0x1f5ea0, 0x1f65c8}, // terrainUpdateLinearWave
+        {0x1f65d0, 0x1f5c98, 0x1f65d8}, // terrainUpdateSimpleSine
+        {0x1f65e0, 0x1f6060, 0x1f65e8}, // terrainUpdateLinearAdaptiveWave
+        {0x1f65f0, 0x1f6248, 0x1f65f8}, // terrainUpdateShockWave
+        {0x1f6600, 0x1f6530, 0x1f6608}, // terrainUpdateEarthQuake
+        {0x1f6610, 0x1f6538, 0x1f6618}, // terrainUpdateDeform
+    };
+    auto *ctx = call.ctx;
+    uint32_t from = call.from;
+    if (from == 0)
+    {
+        call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s0, 0}});
+        call.leave(s3, 0x4d0000);
+        call.leave(s2, 0x4f0000);
+        call.leave(s1, 0);
+        call.leave(v0, 0x3b0);
+        from = kLoop;
+    }
+    for (;;)
+    {
+        const Update *update = nullptr;
+        for (const Update &u : kUpdates)
+            if (from == u.target || from == u.site)
+                update = &u;
+        bool next = false;
+        if (from == kLoop)
+        {
+            call.leave(a0, sym::twave);
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+            call.leave(s0, call.reg(v0) + sym::twave);
+            call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+            if (call.reg64(v1) == 0)
+                next = true;
+            else
+            {
+                call.leave(a0, 0x10);
+                call.leave(a1, 1);
+                if (call.callGuest(8, kGetInput, kInput))
+                    return;
+                from = kInput;
+            }
+        }
+        if (from == kInput)
+        {
+            if (call.reg64(v0) != 0)
+            {
+                call.move(a0, s1);
+                if (call.callGuest(8, kRestoreGrid, kRestored))
+                    return;
+                from = kRestored;
+            }
+            else
+            {
+                call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+                from = kRestored + 4;
+            }
+        }
+        if (from == kRestored)
+        {
+            call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+            from = kRestored + 4;
+        }
+        if (from == kRestored + 4)
+        {
+            // The type through the table (past 5: the linear wave).
+            const bool inTable = call.reg64(v1) < 6;
+            call.leave(v0, call.reg(v1) << 2);
+            uint32_t target = kUpdates[0].target;
+            if (inTable)
+            {
+                call.leave(v1, kTable);
+                call.leave(v0, call.reg(v0) + kTable);
+                target = call.read<uint32_t>(call.reg(v0));
+                call.leave(a0, target);
+                if (call.checkpoint(8, target))
+                    return;
+                if (bozo_jump(call.ram, ctx, call.rt, target))
+                    return;
+            }
+            update = nullptr;
+            for (const Update &u : kUpdates)
+                if (u.target == target)
+                    update = &u;
+            if (!update)
+            {
+                call.jumpGuest(target);
+                return;
+            }
+            from = target;
+        }
+        if (update && from == update->target)
+        {
+            call.move(a0, s1);
+            if (call.callGuest(8, update->callee, update->site))
+                return;
+            from = update->site;
+        }
+        if (update && from == update->site)
+            next = true;
+        if (!next)
+            return;
+        call.leave(s1, call.reg(s1) + 1);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 10);
+        if (call.reg64(v0) == 0)
+            break;
+        call.leave(v0, 0x3b0);
+        if (call.checkpoint(32, kLoop))
+            return;
+        from = kLoop;
+    }
+    call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1f6540, 0x1f6568u, 0x1f658cu, 0x1f659cu, 0x1f65c0u, 0x1f65c8u, 0x1f65d0u, 0x1f65d8u, 0x1f65e0u, 0x1f65e8u, 0x1f65f0u, 0x1f65f8u, 0x1f6600u, 0x1f6608u, 0x1f6610u, 0x1f6618u);
+TMB_WAITS(0x1f6540);
+
+// float terrainGetHATsmoothChaikin(void): the height at (xOffs, yOffs) inside the current cell, smoothed with Chaikin's
+// corner cutting: 0 with noTerrain set or no grid (there). Four rows of four 16-bit heights (8 bytes apart, rows dy * 8
+// apart, from there - (dy + 1) * 8; isChaikin = 1) are each cut along x into the stack (sp - 0x10..): with xOffs at
+// most 0.5 from the left pair, else from the right one; then the four results along y the same way, normDZy the slope
+// and the height (row value) * collisionContext +0x28 subtracted from gridPos.z.
+TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, sp = 29
+    };
+    enum : uint32_t
+    {
+        kRow = 0x1f0cb0, kHalf = 0x3f000000, kQuarter = 0x3e800000, kOne = 0x3f800000, kEight = 0x41000000
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto toFloat = [&](uint32_t v) { return bozo::ps2f::fromInt(v); };
+    if (call.from == 0)
+    {
+        const int32_t none = call.read<int32_t>(sym::noTerrain);
+        call.leave(v0, static_cast<uint32_t>(none));
+        call.leave(sp, call.sp() - 0x10);
+        bool flat = none != 0;
+        if (!flat)
+        {
+            call.leave(a1, call.read<uint32_t>(sym::there));
+            call.leave64(v0, call.read<uint64_t>(sym::dy));
+            flat = call.reg64(a1) == 0;
+        }
+        if (flat)
+        {
+            f[0] = 0;
+            call.leave(sp, call.sp() + 0x10);
+            return;
+        }
+        call.leave(a0, 1);
+        f[3] = call.read<uint32_t>(sym::xOffs);
+        call.leave(t4, 0x4d0000);
+        call.leave64(v0, ~call.reg64(v0));
+        call.leave(v1, call.read<uint32_t>(sym::dy));
+        call.leave64(v0, bozo::sx32(call.reg(v0)));
+        call.write<uint32_t>(sym::isChaikin, 1);
+        call.leave(v0, call.reg(v0) << 3);
+        f[10] = call.read<uint32_t>(sym::yOffs);
+        call.leave(t3, call.read<uint32_t>(sym::collisionContext));
+        f[9] = f[3];
+        f[4] = kHalf;
+        call.leave(t2, call.reg(v1) << 3);
+        f[8] = kQuarter;
+        call.leave(a3, call.reg(v0) + call.reg(a1));
+        call.leave(at, kOne);
+        f[11] = kOne;
+        call.move(t0, sp);
+        call.leave(t1, 3);
+    }
+    else if (call.from != kRow)
+        return;
+    // The rows: a3 the row's first height, t0 the result's slot, t1 the rows left.
+    for (;;)
+    {
+        const uint32_t row = call.reg(a3);
+        call.leave(a2, call.read<uint16_t>(row + 0x10));
+        bozo::fcompare(ctx, bozo::ps2f::le(f[9], f[4]));
+        call.leave(a1, call.read<uint16_t>(row + 8));
+        call.leave(v0, call.read<uint16_t>(row));
+        call.leave(v1, call.reg(a2) - call.reg(a1));
+        call.leave(a0, call.read<uint16_t>(row + 0x18));
+        call.leave(v0, call.reg(a2) - call.reg(v0));
+        call.leave(v1, call.reg(v1) << 3);
+        f[5] = toFloat(call.reg(v0));
+        call.leave(a0, call.reg(a0) - call.reg(a1));
+        f[0] = toFloat(call.reg(v1));
+        f[7] = toFloat(call.reg(a0));
+        f[0] = bozo::fsub(ctx, f[0], f[5]);
+        const bool left = bozo::fcond(ctx);
+        f[6] = bozo::fsub(ctx, f[0], f[7]);
+        if (left)
+        {
+            f[5] = bozo::fmul(ctx, f[5], f[4]);
+            f[6] = bozo::fmul(ctx, f[6], f[8]);
+            f[1] = toFloat(call.reg(a1));
+            f[0] = bozo::fsub(ctx, f[6], f[5]);
+            f[0] = bozo::fmul(ctx, f[0], f[3]);
+            f[0] = bozo::fadd(ctx, f[0], f[5]);
+            f[0] = bozo::fmul(ctx, f[3], f[0]);
+            f[1] = bozo::fadd(ctx, f[1], f[0]);
+            call.write<uint32_t>(call.reg(t0), f[1]);
+        }
+        else
+        {
+            f[7] = bozo::fmul(ctx, f[7], f[4]);
+            f[6] = bozo::fmul(ctx, f[6], f[8]);
+            f[0] = bozo::fsub(ctx, f[11], f[3]);
+            f[2] = toFloat(call.reg(a2));
+            f[1] = bozo::fsub(ctx, f[6], f[7]);
+            f[1] = bozo::fmul(ctx, f[1], f[0]);
+            f[1] = bozo::fadd(ctx, f[1], f[7]);
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            f[2] = bozo::fsub(ctx, f[2], f[0]);
+            call.write<uint32_t>(call.reg(t0), f[2]);
+        }
+        call.leave(a3, row + call.reg(t2));
+        call.leave(t1, call.reg(t1) - 1);
+        call.leave(t0, call.reg(t0) + 4);
+        if (static_cast<int64_t>(call.reg64(t1)) < 0)
+            break;
+        if (call.checkpoint(32, kRow))
+            return;
+    }
+    // The four along y.
+    const uint32_t s = call.sp();
+    f[9] = call.read<uint32_t>(s + 8);
+    f[8] = call.read<uint32_t>(s + 4);
+    f[1] = call.read<uint32_t>(s);
+    f[0] = bozo::fsub(ctx, f[9], f[8]);
+    f[3] = kEight;
+    f[5] = bozo::fsub(ctx, f[9], f[1]);
+    f[2] = call.read<uint32_t>(s + 0xc);
+    f[4] = kHalf;
+    f[0] = bozo::fmul(ctx, f[0], f[3]);
+    f[7] = bozo::fsub(ctx, f[2], f[8]);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[10], f[4]));
+    f[0] = bozo::fsub(ctx, f[0], f[5]);
+    const bool near = bozo::fcond(ctx);
+    f[6] = bozo::fsub(ctx, f[0], f[7]);
+    const uint32_t context = call.reg(t3);
+    call.leave(v0, sym::gridPos);
+    if (near)
+    {
+        call.leave(at, kQuarter);
+        f[0] = kQuarter;
+        f[5] = bozo::fmul(ctx, f[5], f[4]);
+        f[2] = bozo::fadd(ctx, f[10], f[10]);
+        f[4] = call.read<uint32_t>(context + 0x28);
+        f[6] = bozo::fmul(ctx, f[6], f[0]);
+        f[3] = call.read<uint32_t>(sym::gridPos + 8);
+        f[1] = bozo::fsub(ctx, f[6], f[5]);
+        f[0] = bozo::fmul(ctx, f[1], f[10]);
+        f[1] = bozo::fmul(ctx, f[1], f[2]);
+        f[0] = bozo::fadd(ctx, f[0], f[5]);
+        f[1] = bozo::fadd(ctx, f[1], f[5]);
+        f[0] = bozo::fmul(ctx, f[10], f[0]);
+        call.write<uint32_t>(sym::normDZy, f[1]);
+        f[0] = bozo::fadd(ctx, f[8], f[0]);
+        f[0] = bozo::fmul(ctx, f[0], f[4]);
+        f[0] = bozo::fsub(ctx, f[3], f[0]);
+    }
+    else
+    {
+        f[1] = kQuarter;
+        f[7] = bozo::fmul(ctx, f[7], f[4]);
+        call.leave(at, kOne);
+        f[0] = kOne;
+        f[6] = bozo::fmul(ctx, f[6], f[1]);
+        f[5] = call.read<uint32_t>(context + 0x28);
+        f[0] = bozo::fsub(ctx, f[0], f[10]);
+        f[4] = call.read<uint32_t>(sym::gridPos + 8);
+        f[1] = bozo::fsub(ctx, f[6], f[7]);
+        f[3] = bozo::fadd(ctx, f[0], f[0]);
+        f[2] = bozo::fmul(ctx, f[1], f[0]);
+        f[1] = bozo::fmul(ctx, f[1], f[3]);
+        f[2] = bozo::fadd(ctx, f[2], f[7]);
+        f[1] = bozo::fadd(ctx, f[1], f[7]);
+        f[0] = bozo::fmul(ctx, f[0], f[2]);
+        call.write<uint32_t>(sym::normDZy, f[1]);
+        f[0] = bozo::fsub(ctx, f[9], f[0]);
+        f[0] = bozo::fmul(ctx, f[0], f[5]);
+        f[0] = bozo::fsub(ctx, f[4], f[0]);
+    }
+    call.leave(sp, s + 0x10);
+}
+TMB_RESUMES(0x1f0c30, 0x1f0cb0u);
+
+// void terrainGetNormal(_fvector *normal): nothing with noTerrain set or no grid (there). With isChaikin the slope
+// along x (normDZx) from Chaikin's cut over the cell's 3 x 4 neighbourhood (the four values on the stack, sp..sp+0xc;
+// rows dy * 8 apart, t0 the column offset -1..2): as terrainGetHATsmoothChaikin does along y. Then normal = (-scale *
+// normDZx, -scale * normDZy, collisionContext +0) with scale collisionContext +0x28, normalised in place
+// (mathfNormalize(normal, normal)).
+TMB_ROUTINE(0x1f0e60, "terrainGetNormal__FP8_fvector", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13,
+        sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kNormalize = 0x1da778, kColumn = 0x1f0ec8, kNormalized = 0x1f10b0,
+        kHalf = 0x3f000000, kQuarter = 0x3e800000, kOne = 0x3f800000, kEight = 0x41000000
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x20, {{ra, 0x10}}); };
+    const auto toFloat = [&](uint32_t v) { return bozo::ps2f::fromInt(v); };
+    bool chaikin = false;
+    if (call.from == kNormalized)
+        return finish();
+    if (call.from == 0)
+    {
+        call.open64(0x20, {});
+        const int32_t none = call.read<int32_t>(sym::noTerrain);
+        call.leave(v0, static_cast<uint32_t>(none));
+        call.write<uint64_t>(call.sp() + 0x10, call.reg64(ra));
+        call.move(t4, a0);
+        if (none != 0)
+            return finish();
+        call.leave(v1, call.read<uint32_t>(sym::there));
+        call.leave(v0, call.read<uint32_t>(sym::isChaikin));
+        if (call.reg64(v1) == 0)
+            return finish();
+        const bool smooth = call.reg64(v0) != 0;
+        call.leave64(v0, call.read<uint64_t>(sym::dy));
+        if (!smooth)
+        {
+            call.leave(t3, call.read<uint32_t>(sym::collisionContext));
+            f[0] = call.read<uint32_t>(sym::normDZx);
+        }
+        else
+        {
+            call.move(t1, v1);
+            f[5] = call.read<uint32_t>(sym::yOffs);
+            call.leave(t0, 0xffffffff);
+            f[8] = call.read<uint32_t>(sym::xOffs);
+            call.leave64(t5, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0) << 33) >> 32));
+            call.leave(t3, call.read<uint32_t>(sym::collisionContext));
+            f[10] = f[5];
+            call.leave(t2, call.read<uint32_t>(sym::dy));
+            f[7] = kHalf;
+            f[9] = kQuarter;
+            call.leave(at, kOne);
+            f[11] = kOne;
+            call.leave(v0, call.reg(t0) + call.reg(t2));
+            chaikin = true;
+        }
+    }
+    else if (call.from == kColumn)
+        chaikin = true;
+    else
+        return;
+    if (chaikin)
+    {
+        // The columns -1..2 (t0), each cut along y into sp + (t0 + 1) * 4; t1 the grid, t2 dy, t5 dy * 2.
+        for (;;)
+        {
+            const uint32_t grid = call.reg(t1), column = call.reg(t0);
+            call.leave(a0, column - call.reg(t2));
+            call.leave(v0, (call.reg(v0) << 3) + grid);
+            call.leave(v1, (column << 3) + grid);
+            call.leave(a0, (call.reg(a0) << 3) + grid);
+            call.leave(a3, call.read<uint16_t>(call.reg(v0)));
+            call.leave(a2, call.read<uint16_t>(call.reg(v1)));
+            call.leave(a1, call.read<uint16_t>(call.reg(a0)));
+            call.leave(v1, ((column + call.reg(t5)) << 3) + grid);
+            call.leave(a0, call.reg(a3) - call.reg(a2));
+            call.leave(a1, call.reg(a3) - call.reg(a1));
+            call.leave(a0, call.reg(a0) << 3);
+            f[6] = toFloat(call.reg(a1));
+            call.leave(v0, call.read<uint16_t>(call.reg(v1)));
+            f[0] = toFloat(call.reg(a0));
+            bozo::fcompare(ctx, bozo::ps2f::le(f[10], f[7]));
+            call.leave(v0, call.reg(v0) - call.reg(a2));
+            f[3] = toFloat(call.reg(v0));
+            f[0] = bozo::fsub(ctx, f[0], f[6]);
+            const bool near = bozo::fcond(ctx);
+            f[4] = bozo::fsub(ctx, f[0], f[3]);
+            if (near)
+            {
+                f[6] = bozo::fmul(ctx, f[6], f[7]);
+                call.leave(a0, column + 1);
+                f[4] = bozo::fmul(ctx, f[4], f[9]);
+                call.leave(v0, call.reg(a0) << 2);
+                f[1] = toFloat(call.reg(a2));
+                call.leave(v1, call.sp() + call.reg(v0));
+                f[0] = bozo::fsub(ctx, f[4], f[6]);
+                f[0] = bozo::fmul(ctx, f[0], f[5]);
+                f[0] = bozo::fadd(ctx, f[0], f[6]);
+                f[0] = bozo::fmul(ctx, f[5], f[0]);
+                f[1] = bozo::fadd(ctx, f[1], f[0]);
+                call.write<uint32_t>(call.reg(v1), f[1]);
+            }
+            else
+            {
+                f[3] = bozo::fmul(ctx, f[3], f[7]);
+                call.leave(a0, column + 1);
+                f[4] = bozo::fmul(ctx, f[4], f[9]);
+                call.leave(v0, call.reg(a0) << 2);
+                f[1] = bozo::fsub(ctx, f[11], f[5]);
+                call.leave(v1, call.sp() + call.reg(v0));
+                f[2] = toFloat(call.reg(a3));
+                f[0] = bozo::fsub(ctx, f[4], f[3]);
+                f[0] = bozo::fmul(ctx, f[0], f[1]);
+                f[0] = bozo::fadd(ctx, f[0], f[3]);
+                f[1] = bozo::fmul(ctx, f[1], f[0]);
+                f[2] = bozo::fsub(ctx, f[2], f[1]);
+                call.write<uint32_t>(call.reg(v1), f[2]);
+            }
+            call.move(t0, a0);
+            const bool more = static_cast<int64_t>(call.reg64(t0)) < 3;
+            call.leave(v0, call.reg(t0) + call.reg(t2));
+            if (!more)
+                break;
+            if (call.checkpoint(32, kColumn))
+                return;
+        }
+        // The four along x: normDZx.
+        const uint32_t s = call.sp();
+        f[3] = call.read<uint32_t>(s + 8);
+        f[5] = call.read<uint32_t>(s + 4);
+        call.leave(at, kEight);
+        f[4] = kEight;
+        f[0] = bozo::fsub(ctx, f[3], f[5]);
+        f[1] = call.read<uint32_t>(s);
+        f[2] = call.read<uint32_t>(s + 0xc);
+        f[6] = bozo::fsub(ctx, f[3], f[1]);
+        call.leave(at, kHalf);
+        f[7] = kHalf;
+        f[0] = bozo::fmul(ctx, f[0], f[4]);
+        f[3] = bozo::fsub(ctx, f[2], f[5]);
+        bozo::fcompare(ctx, bozo::ps2f::le(f[8], f[7]));
+        f[0] = bozo::fsub(ctx, f[0], f[6]);
+        const bool near = bozo::fcond(ctx);
+        f[4] = bozo::fsub(ctx, f[0], f[3]);
+        call.leave(at, kQuarter);
+        if (near)
+        {
+            f[0] = kQuarter;
+            f[6] = bozo::fmul(ctx, f[6], f[7]);
+            f[2] = bozo::fadd(ctx, f[8], f[8]);
+            f[4] = bozo::fmul(ctx, f[4], f[0]);
+            f[1] = bozo::fsub(ctx, f[4], f[6]);
+            f[1] = bozo::fmul(ctx, f[1], f[2]);
+            f[0] = bozo::fadd(ctx, f[1], f[6]);
+        }
+        else
+        {
+            f[0] = kQuarter;
+            f[3] = bozo::fmul(ctx, f[3], f[7]);
+            call.leave(at, kOne);
+            f[1] = kOne;
+            f[4] = bozo::fmul(ctx, f[4], f[0]);
+            f[1] = bozo::fsub(ctx, f[1], f[8]);
+            f[0] = bozo::fsub(ctx, f[4], f[3]);
+            f[1] = bozo::fadd(ctx, f[1], f[1]);
+            f[0] = bozo::fmul(ctx, f[0], f[1]);
+            f[0] = bozo::fadd(ctx, f[0], f[3]);
+        }
+        call.write<uint32_t>(sym::normDZx, f[0]);
+    }
+    const uint32_t context = call.reg(t3), normal = call.reg(t4);
+    f[1] = call.read<uint32_t>(context + 0x28);
+    call.move(a0, t4);
+    f[2] = call.read<uint32_t>(sym::normDZy);
+    call.move(a1, a0);
+    f[1] ^= 0x80000000u;
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    call.write<uint32_t>(normal, f[1]);
+    f[0] = call.read<uint32_t>(context + 0x28) ^ 0x80000000u;
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    call.write<uint32_t>(normal + 4, f[0]);
+    f[1] = call.read<uint32_t>(context);
+    call.write<uint32_t>(normal + 8, f[1]);
+    if (call.callGuest(8, kNormalize, kNormalized))
+        return;
+    finish();
+}
+TMB_RESUMES(0x1f0e60, 0x1f0ec8u, 0x1f10b0u);
+
+// int terrainCollision(_fvector *from, _fvector *to, _hdResult *result): 0 with noTerrain set. For each parsed terrain
+// node i (1..numParsedNodes; limits + i * 0x60: its box at +0 (min x, max x, min y, ...), its context +0x18, its
+// result +0x20): collisionContext = the context, the result cleared (0x21d0b8(result, 0, 0x40)), the segment copied to
+// the stack (sp, sp + 0x10) with the box (sp + 0x20 min, sp + 0x30 max); both ends in the box (terrainIsPointInBox
+// with 2) cast it (terrainRayTest(from, to, result, context)), else it is clipped to the box (terrainClipLineToBox).
+// Then the hit nodes (+0x50 set) nearest first: the one with the smallest distance (+0x44, under 1e8) copied into
+// result (64 bytes). Returns 1 if a node was hit, else 0.
+TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22,
+        s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kClear = 0x21d0b8, kCopyVector = 0x1daf88, kInBox = 0x1f4650, kClip = 0x1f4928, kRayTest = 0x1f30a0,
+        kNodeLoop = 0x1f21a8, kCleared = 0x1f21d8, kFromCopied = 0x1f21e4, kToCopied = 0x1f21f0, kFromIn = 0x1f2234,
+        kToIn = 0x1f224c, kClipped = 0x1f2268, kCast = 0x1f2280, kHitLoop = 0x1f22a8,
+        kFar = 0x4fa7f8 // 1e8f (gp - 0x4678)
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&]
+    {
+        call.close64(0xe0, {{ra, 0xd0}, {fp, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s3, 0x70},
+                            {s2, 0x60}, {s1, 0x50}, {s0, 0x40}});
+    };
+    uint32_t from = call.from;
+    if (from == 0)
+    {
+        const int32_t none = call.read<int32_t>(sym::noTerrain);
+        call.leave(v0, static_cast<uint32_t>(none));
+        call.open64(0xe0, {{fp, 0xc0}, {s7, 0xb0}, {s1, 0x50}, {ra, 0xd0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80},
+                           {s3, 0x70}, {s2, 0x60}, {s0, 0x40}});
+        call.move(fp, a0);
+        call.move(s7, a1);
+        call.move(s1, a2);
+        if (none != 0)
+        {
+            call.leave(v0, 0);
+            return finish();
+        }
+        call.leave(v1, call.read<uint32_t>(sym::numParsedNodes));
+        call.leave(s5, 1);
+        if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+            from = kHitLoop - 1; // the nearest hit
+        else
+        {
+            call.leave(s4, call.sp() + 0x10);
+            call.leave(s3, call.sp() + 0x20);
+            call.leave(s2, call.sp() + 0x30);
+            call.leave(v0, 0x60);
+            from = kNodeLoop;
+        }
+    }
+    // s5 the node, s0 its record, s6 its result.
+    while (from >= kNodeLoop && from <= kCast)
+    {
+        if (from == kNodeLoop)
+        {
+            call.leave(v1, 0x4d0000);
+            call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), call.reg(v0)));
+            call.leave(a0, sym::limits + 0x20);
+            call.leave(a1, 0);
+            call.leave(a2, 0x40);
+            call.leave(s0, call.reg(v0) + sym::limits);
+            call.leave(s6, call.reg(v0) + sym::limits + 0x20);
+            call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x18));
+            call.move(a0, s6);
+            call.write<uint32_t>(sym::collisionContext, call.reg(v1));
+            if (call.callGuest(8, kClear, kCleared))
+                return;
+            from = kCleared;
+        }
+        if (from == kCleared)
+        {
+            call.move(a0, sp);
+            call.move(a1, fp);
+            if (call.callGuest(8, kCopyVector, kFromCopied))
+                return;
+            from = kFromCopied;
+        }
+        if (from == kFromCopied)
+        {
+            call.move(a0, s4);
+            call.move(a1, s7);
+            if (call.callGuest(8, kCopyVector, kToCopied))
+                return;
+            from = kToCopied;
+        }
+        if (from == kToCopied)
+        {
+            const uint32_t box = call.reg(s0), s = call.sp();
+            f[5] = call.read<uint32_t>(box + 0x14);
+            call.move(a0, fp);
+            f[4] = call.read<uint32_t>(box);
+            call.move(a1, s3);
+            f[3] = call.read<uint32_t>(box + 8);
+            call.move(a2, s2);
+            f[2] = call.read<uint32_t>(box + 0x10);
+            call.leave(a3, 2);
+            f[0] = call.read<uint32_t>(box + 4);
+            f[1] = call.read<uint32_t>(box + 0xc);
+            call.write<uint32_t>(s + 0x20, f[4]);
+            call.write<uint32_t>(s + 0x24, f[3]);
+            call.write<uint32_t>(s + 0x28, f[2]);
+            call.write<uint32_t>(s + 0x30, f[0]);
+            call.write<uint32_t>(s + 0x34, f[1]);
+            call.write<uint32_t>(s + 0x38, f[5]);
+            if (call.callGuest(8, kInBox, kFromIn))
+                return;
+            from = kFromIn;
+        }
+        bool cast = false;
+        if (from == kFromIn)
+        {
+            const bool in = call.reg64(v0) != 0;
+            call.move(a0, s7);
+            if (in)
+            {
+                call.move(a1, s3);
+                call.move(a2, s2);
+                call.leave(a3, 2);
+                if (call.callGuest(8, kInBox, kToIn))
+                    return;
+                from = kToIn;
+            }
+        }
+        if (from == kToIn)
+        {
+            cast = call.reg64(v0) != 0;
+            call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+        }
+        if (from == kFromIn || from == kToIn)
+        {
+            if (cast)
+            {
+                call.move(a2, s6);
+                call.move(a0, sp);
+                call.move(a1, s4);
+                if (call.callGuest(8, kRayTest, kCast))
+                    return;
+                from = kCast;
+            }
+            else
+            {
+                call.move(a0, sp);
+                call.move(a1, s4);
+                call.move(a2, s3);
+                call.move(a3, s2);
+                if (call.callGuest(8, kClip, kClipped))
+                    return;
+                from = kClipped;
+            }
+        }
+        if (from != kClipped && from != kCast)
+            return;
+        call.leave(v1, call.read<uint32_t>(sym::numParsedNodes));
+        call.leave(s5, call.reg(s5) + 1);
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s5)));
+        if (call.reg64(v0) != 0)
+        {
+            from = kHitLoop - 1;
+            break;
+        }
+        call.leave(v0, 0x60);
+        if (call.checkpoint(32, kNodeLoop))
+            return;
+        from = kNodeLoop;
+    }
+    if (from == kHitLoop - 1)
+    {
+        f[1] = call.read<uint32_t>(kFar);
+        call.leave(a3, 0);
+        call.leave(s5, 1);
+        if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+            from = 0;
+        else
+        {
+            call.leave(a1, 0x4d0000);
+            from = kHitLoop;
+        }
+    }
+    else if (from != kHitLoop)
+        return;
+    while (from == kHitLoop)
+    {
+        // The nearest hit: f1 its distance so far, a3 1 once one was hit.
+        call.leave(v0, 0x60);
+        call.leave(a0, sym::limits);
+        call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), 0x60));
+        const uint32_t node = call.reg(a1) + sym::limits;
+        call.leave(a2, node);
+        call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.read<int8_t>(node + 0x50))));
+        if (call.reg64(v0) != 0)
+        {
+            f[0] = call.read<uint32_t>(node + 0x44);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+            call.leave(a3, 1);
+            if (bozo::fcond(ctx))
+            {
+                const uint32_t source = node + 0x20, result = call.reg(s1);
+                call.leave(a0, source);
+                for (uint32_t o = 0; o < 0x40; o += 8)
+                {
+                    const int r = (o & 8) ? v1 : v0;
+                    call.leave64(r, call.read<uint64_t>(source + o));
+                    call.write<uint64_t>(result + o, call.reg64(r));
+                }
+                f[1] = call.read<uint32_t>(node + 0x44);
+                call.leave(v1, call.read<uint32_t>(sym::numParsedNodes));
+            }
+        }
+        call.leave(s5, call.reg(s5) + 1);
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s5)));
+        call.leave(a1, 0x4d0000);
+        if (call.reg64(v0) != 0)
+            break;
+        if (call.checkpoint(32, kHitLoop))
+            return;
+    }
+    call.move(v0, a3);
+    finish();
+}
+TMB_RESUMES(0x1f2140, 0x1f21a8u, 0x1f21d8u, 0x1f21e4u, 0x1f21f0u, 0x1f2234u, 0x1f224cu, 0x1f2268u, 0x1f2280u, 0x1f22a8u);
+TMB_WAITS(0x1f2140);
+
+// int terrainGetHAT2(_fvector *at, float, _hdResult *result, ColorUnionType *): the height below `at` from the parsed
+// terrain nodes: 0 with noTerrain set. For each node i (1..numParsedNodes; limits + i * 0x60, its context +0x18 made
+// collisionContext): a vertical segment through `at` (on the stack: sp `at` with z - 10000, sp + 0x10 with z + 10000)
+// taken into the context's grid space by 0x1da1e8(context + 0x40, segment end, out) and offset by the context's
+// +0x4c/+0x5c/+0x6c (sp + 0x20, sp + 0x30), then terrainTestCell(sp + 0x20, sp + 0x30, result, context, (int) x,
+// (int) y). A hit sets result +0x24 = at.z - result.z; result +0x30 = (+0x24 < 0). Returns the last node's hit. The
+// debug drawing after: a hit's normal (terrainDrawNormal, 10, yellow) and collision lines (yellow, magenta) and the
+// segment (terrainDrawLine) red on a hit, green otherwise, each when its terrainDraw* flag is set.
+TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType", calls, v0)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19,
+        s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kToGrid = 0x1da1e8, kTestCell = 0x1f2370, kDrawNormal = 0x1f50f0, kDrawCollisionLines = 0x1f5170,
+        kDrawLine = 0x1f4d60,
+        kNodeLoop = 0x1efc00, kLowered = 0x1efc5c, kRaised = 0x1efca0, kTested = 0x1efd00, kNormalDrawn = 0x1efd80,
+        kLinesDrawn = 0x1efda0, kHitDrawn = 0x1efdbc, kMissDrawn = 0x1efde0,
+        kReach = 0x4fa7e8, // 10000.0f (gp - 0x4688)
+        kTen = 0x41200000
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&]
+    {
+        call.close64(0xd0, {{ra, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s3, 0x70}, {s2, 0x60},
+                            {s1, 0x50}, {s0, 0x40}});
+    };
+    uint32_t from = call.from;
+    if (from == 0)
+    {
+        const int32_t none = call.read<int32_t>(sym::noTerrain);
+        call.leave(v0, static_cast<uint32_t>(none));
+        call.open64(0xd0, {{s2, 0x60}, {s0, 0x40}, {ra, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80},
+                           {s3, 0x70}, {s1, 0x50}});
+        call.move(s2, a0);
+        call.move(s0, a1);
+        if (none != 0)
+        {
+            call.leave(v0, 0);
+            return finish();
+        }
+        call.leave(v0, call.read<uint32_t>(sym::numParsedNodes));
+        call.leave(s6, 0);
+        call.leave(s1, 1);
+        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+            from = kNodeLoop - 1; // the drawing
+        else
+        {
+            call.leave(s7, 0x4d0000);
+            call.leave(s5, call.sp() + 0x10);
+            call.leave(s4, call.sp() + 0x20);
+            call.leave(s3, call.sp() + 0x30);
+            call.leave64(a0, call.read<uint64_t>(call.reg(s2)));
+            from = kNodeLoop;
+        }
+    }
+    while (from >= kNodeLoop && from <= kTested)
+    {
+        const uint32_t s = call.sp();
+        if (from == kNodeLoop)
+        {
+            call.leave(v1, 0x60);
+            call.leave64(v0, call.read<uint64_t>(call.reg(s2) + 8));
+            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), 0x60));
+            call.write<uint64_t>(s, call.reg64(a0));
+            call.leave(a3, sym::limits);
+            call.write<uint64_t>(s + 0x18, call.reg64(v0));
+            call.move(a1, s5);
+            call.write<uint64_t>(s + 0x10, call.reg64(a0));
+            call.move(a2, s4);
+            f[1] = call.read<uint32_t>(s + 0x18);
+            call.leave(v1, call.reg(v1) + sym::limits);
+            call.leave64(v0, call.read<uint64_t>(call.reg(s5) + 8));
+            f[2] = call.read<uint32_t>(kReach);
+            call.write<uint64_t>(s + 8, call.reg64(v0));
+            f[1] = bozo::fadd(ctx, f[1], f[2]);
+            call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x18));
+            f[0] = call.read<uint32_t>(s + 8);
+            call.leave(a0, call.reg(v0) + 0x40);
+            call.write<uint32_t>(sym::collisionContext, call.reg(v0));
+            f[0] = bozo::fsub(ctx, f[0], f[2]);
+            call.write<uint32_t>(s + 0x18, f[1]);
+            call.write<uint32_t>(s + 8, f[0]);
+            if (call.callGuest(8, kToGrid, kLowered))
+                return;
+            from = kLowered;
+        }
+        if (from == kLowered)
+        {
+            const uint32_t context = call.read<uint32_t>(sym::collisionContext);
+            call.leave(v0, context);
+            call.move(a1, sp);
+            f[2] = call.read<uint32_t>(s + 0x20);
+            call.move(a2, s3);
+            f[0] = call.read<uint32_t>(context + 0x4c);
+            call.leave(a0, context + 0x40);
+            f[1] = call.read<uint32_t>(s + 0x24);
+            f[2] = bozo::fadd(ctx, f[2], f[0]);
+            f[3] = call.read<uint32_t>(s + 0x28);
+            call.write<uint32_t>(s + 0x20, f[2]);
+            f[0] = call.read<uint32_t>(context + 0x5c);
+            f[1] = bozo::fadd(ctx, f[1], f[0]);
+            call.write<uint32_t>(s + 0x24, f[1]);
+            f[0] = call.read<uint32_t>(context + 0x6c);
+            f[3] = bozo::fadd(ctx, f[3], f[0]);
+            call.write<uint32_t>(s + 0x28, f[3]);
+            if (call.callGuest(8, kToGrid, kRaised))
+                return;
+            from = kRaised;
+        }
+        if (from == kRaised)
+        {
+            const uint32_t context = call.read<uint32_t>(sym::collisionContext);
+            call.leave(v0, context);
+            call.move(a0, s4);
+            f[2] = call.read<uint32_t>(s + 0x30);
+            call.move(a1, s3);
+            f[0] = call.read<uint32_t>(context + 0x4c);
+            call.move(a3, v0);
+            f[1] = call.read<uint32_t>(s + 0x24);
+            call.move(a2, s0);
+            f[2] = bozo::fadd(ctx, f[2], f[0]);
+            f[3] = call.read<uint32_t>(s + 0x34);
+            f[0] = call.read<uint32_t>(s + 0x20);
+            f[4] = call.read<uint32_t>(s + 0x38);
+            call.write<uint32_t>(s + 0x30, f[2]);
+            f[2] = bozo::ps2f::toInt(f[0]);
+            call.leave(t0, f[2]);
+            f[0] = bozo::ps2f::toInt(f[1]);
+            call.leave(t1, f[0]);
+            f[0] = call.read<uint32_t>(context + 0x5c);
+            f[3] = bozo::fadd(ctx, f[3], f[0]);
+            call.write<uint32_t>(s + 0x34, f[3]);
+            f[0] = call.read<uint32_t>(context + 0x6c);
+            f[4] = bozo::fadd(ctx, f[4], f[0]);
+            call.write<uint32_t>(s + 0x38, f[4]);
+            if (call.callGuest(8, kTestCell, kTested))
+                return;
+            from = kTested;
+        }
+        // The result: its height over the ground and whether it is below.
+        const uint32_t result = call.reg(s0);
+        call.move(s6, v0);
+        if (call.reg64(s6) != 0)
+        {
+            f[0] = call.read<uint32_t>(call.reg(s2) + 8);
+            f[1] = call.read<uint32_t>(result + 8);
+            f[0] = bozo::fsub(ctx, f[0], f[1]);
+            call.write<uint32_t>(result + 0x24, f[0]);
+        }
+        f[1] = call.read<uint32_t>(result + 0x24);
+        f[0] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+        call.leave(v0, 1);
+        call.write<uint8_t>(result + 0x30, bozo::fcond(ctx) ? 1 : 0);
+        call.leave(v0, call.read<uint32_t>(sym::numParsedNodes));
+        call.leave(s1, call.reg(s1) + 1);
+        call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(s1)));
+        if (call.reg64(v0) != 0)
+        {
+            from = kNodeLoop - 1;
+            break;
+        }
+        call.leave64(a0, call.read<uint64_t>(call.reg(s2)));
+        if (call.checkpoint(32, kNodeLoop))
+            return;
+        from = kNodeLoop;
+    }
+    // The debug drawing.
+    if (from == kNodeLoop - 1)
+    {
+        const bool hit = call.reg64(s6) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::terrainDrawNormals));
+        if (!hit)
+        {
+            call.leave(v0, call.read<uint32_t>(sym::terrainDrawLines));
+            call.leave(a2, 0x4d0000);
+            if (call.reg64(v0) != 0)
+            {
+                call.leave(a0, call.sp() + 0x10);
+                call.leave(a2, sym::colorGREEN);
+                call.move(a1, sp);
+                if (call.callGuest(8, kDrawLine, kMissDrawn))
+                    return;
+            }
+            from = kMissDrawn;
+        }
+        else
+        {
+            const bool normals = call.reg64(v0) != 0;
+            call.leave(a2, 0x4d0000);
+            if (normals)
+            {
+                call.leave(at, kTen);
+                f[12] = kTen;
+                call.leave(a2, sym::colorYELLOW);
+                call.move(a0, s0);
+                call.leave(a1, call.reg(s0) + 0x10);
+                if (call.callGuest(8, kDrawNormal, kNormalDrawn))
+                    return;
+            }
+            from = kNormalDrawn;
+        }
+    }
+    if (from == kNormalDrawn)
+    {
+        call.leave(v0, call.read<uint32_t>(sym::terrainDrawCollisions));
+        call.leave(a1, 0x4d0000);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a2, 0x4d0000);
+            call.move(a0, s0);
+            call.leave(a1, sym::colorYELLOW);
+            call.leave(a2, sym::colorMAGENTA);
+            if (call.callGuest(8, kDrawCollisionLines, kLinesDrawn))
+                return;
+        }
+        from = kLinesDrawn;
+    }
+    if (from == kLinesDrawn)
+    {
+        call.leave(v0, call.read<uint32_t>(sym::terrainDrawLines));
+        call.leave(a2, 0x4d0000);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a0, call.sp() + 0x10);
+            call.leave(a2, sym::colorRED);
+            call.move(a1, sp);
+            if (call.callGuest(8, kDrawLine, kHitDrawn))
+                return;
+        }
+        from = kHitDrawn;
+    }
+    if (from != kHitDrawn && from != kMissDrawn)
+        return;
+    call.move(v0, s6);
+    finish();
+}
+TMB_RESUMES(0x1efb98, 0x1efc00u, 0x1efc5cu, 0x1efca0u, 0x1efd00u, 0x1efd80u, 0x1efda0u, 0x1efdbcu, 0x1efde0u);
+TMB_WAITS(0x1efb98);
+
+// void terrainUpdateShockWave(int wave): runs shock wave `wave` (twave + wave * 0x3b0; none past 10 or when its
+// active word is 0). elapsed = timerGetCurTics() - start (+0x54) is stored at +0x58; the radius (+0x38) = +0x30 +
+// +0x2c * elapsed / +0x28; f21 = elapsed / 576. Over the wave's cells (rows +0x384 .. + +0x39c, columns +0x388 .. +
+// +0x3a0) each cell at distance d from the centre (+0x10, +0x14) gets, while d / speed (+0x24) <= f21 and f21 - that
+// is under +0x28 / 576, its height (u16 at the map (+0x60) heights (+0x80) + (column * width (+0x90) + row) * 8) set
+// to the wave's saved height (u16 at +0x64 + ((row - first row) * 0x28 + (column - first column) * 2)) +
+// (int)(sinf(+0x30 + +0x2c * phase) * amplitude), amplitude = +0x40 * (radius (+0x20) - d) / radius inside the
+// radius, else 0; and its colour byte (+5) = colorVal. Past the duration (int at +0x5c) the wave goes inactive.
+TMB_ROUTINE(0x1f6248, "terrainUpdateShockWave__Fi", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
+        s6 = 22, s7 = 23, s8 = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kTics = 0x1f6a28, kSqrt = 0x2142d0, kSin = 0x213aa0,
+        kStarted = 0x1f62b4, kRow = 0x1f6318, kCell = 0x1f6340, kRooted = 0x1f63ac, kSine = 0x1f646c,
+        kWave = 0x3b0, kFields = 0x44100000 // 576.0f
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&]
+    {
+        f[22] = call.read<uint32_t>(call.sp() + 0xc0);
+        f[21] = call.read<uint32_t>(call.sp() + 0xb8);
+        f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+        call.close64(0xd0, {{ra, 0xa0}, {s8, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40},
+                            {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+    };
+    // Labels past the calls: the row loop's test, a cell's distance, its height, the row's end, the wave's end.
+    enum : uint32_t
+    {
+        kRowTest = 1, kDistance, kHeight, kNextCell, kNextRow, kDone
+    };
+    uint32_t label = call.from;
+    if (label == 0)
+    {
+        call.open64(0xd0, {{ra, 0xa0}, {s8, 0x90}, {s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40},
+                           {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+        call.write<uint32_t>(call.sp() + 0xc0, f[22]);
+        call.write<uint32_t>(call.sp() + 0xb8, f[21]);
+        call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+        call.leave(v0, call.reg64(a0) < 11);
+        if (call.reg64(v0) == 0)
+            return finish();
+        call.leave(v0, kWave);
+        call.move(s6, a0);
+        call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(s6), kWave));
+        call.leave(s8, 0x4d0000);
+        call.leave(s3, sym::twave);
+        call.leave(s0, call.reg(s1) + sym::twave);
+        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        if (call.reg64(v0) == 0)
+            return finish();
+        if (call.callGuest(8, kTics, kStarted))
+            return;
+        label = kStarted;
+    }
+    if (label == kStarted)
+    {
+        const uint32_t wave = call.reg(s0);
+        call.leave(v1, call.read<uint32_t>(wave + 0x54));
+        f[3] = call.read<uint32_t>(wave + 0x28);
+        call.leave(v0, call.reg(v0) - call.reg(v1));
+        f[1] = call.read<uint32_t>(wave + 0x2c);
+        f[4] = bozo::ps2f::fromInt(call.reg(v0));
+        f[0] = call.read<uint32_t>(wave + 0x30);
+        call.leave(s2, call.read<uint32_t>(wave + 0x384));
+        call.leave(v1, call.read<uint32_t>(wave + 0x39c));
+        f[3] = bozo::fdiv(ctx, f[4], f[3]);
+        call.leave(at, kFields);
+        f[2] = kFields;
+        call.leave(v1, call.reg(s2) + call.reg(v1));
+        call.write<uint32_t>(wave + 0x58, call.reg(v0));
+        f[21] = bozo::fdiv(ctx, f[4], f[2]);
+        call.leave(v1, static_cast<int32_t>(call.reg(s2)) < static_cast<int32_t>(call.reg(v1)));
+        f[1] = bozo::fmul(ctx, f[1], f[3]);
+        f[0] = bozo::fadd(ctx, f[0], f[1]);
+        call.write<uint32_t>(wave + 0x38, f[0]);
+        if (call.reg64(v1) == 0)
+        {
+            label = kDone;
+        }
+        else
+        {
+            call.move(s7, s1);
+            call.move(s4, s0);
+            call.leave(s1, call.read<uint32_t>(call.reg(s4) + 0x388));
+            label = kRowTest;
+        }
+    }
+    for (;;)
+    {
+        const uint32_t waves = call.reg(s4);
+        if (label == kRow)
+            label = kRowTest;
+        if (label == kRowTest)
+        {
+            call.leave(v0, call.read<uint32_t>(waves + 0x3a0));
+            call.leave(v0, call.reg(s1) + call.reg(v0));
+            call.leave(v0, static_cast<int32_t>(call.reg(s1)) < static_cast<int32_t>(call.reg(v0)));
+            call.leave(s5, call.reg(s2) + 1);
+            if (call.reg64(v0) == 0)
+            {
+                call.leave(v1, call.read<uint32_t>(waves + 0x384));
+                label = kNextRow;
+            }
+            else
+            {
+                f[22] = bozo::ps2f::fromInt(call.reg(s2));
+                call.leave(v0, 0x4d0000);
+                label = kCell;
+            }
+        }
+        if (label == kCell)
+        {
+            f[2] = bozo::ps2f::fromInt(call.reg(s1));
+            call.leave(v0, call.reg(v0) - 0x1770);
+            call.leave(s0, call.reg(s7) + call.reg(v0));
+            const uint32_t wave = call.reg(s0);
+            f[0] = call.read<uint32_t>(wave + 0x10);
+            f[1] = call.read<uint32_t>(wave + 0x14);
+            f[0] = bozo::fsub(ctx, f[0], f[22]);
+            call.leave(v1, call.read<uint32_t>(wave + 0x60));
+            f[1] = bozo::fsub(ctx, f[1], f[2]);
+            call.leave(v0, call.read<uint16_t>(call.reg(v1) + 0x90));
+            f[3] = bozo::fmul(ctx, f[0], f[0]);
+            call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x80));
+            f[2] = bozo::fmul(ctx, f[1], f[1]);
+            call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+            call.write<uint32_t>(call.sp(), f[0]);
+            call.write<uint32_t>(call.sp() + 4, f[1]);
+            f[12] = bozo::fadd(ctx, f[3], f[2]);
+            call.leave(v0, call.reg(v1) + call.reg(s2));
+            call.leave(v0, call.reg(v0) << 3);
+            f[4] = bozo::fsqrt(ctx, f[12]);
+            bozo::fcompare(ctx, bozo::ps2f::eq(f[4], f[4]));
+            call.leave(s3, call.reg(a0) + call.reg(v0));
+            if (!bozo::fcond(ctx))
+            {
+                if (call.callGuest(8, kSqrt, kRooted))
+                    return;
+                label = kRooted;
+            }
+            else
+            {
+                label = kDistance;
+            }
+        }
+        if (label == kRooted)
+        {
+            f[4] = f[0];
+            label = kDistance;
+        }
+        if (label == kDistance)
+        {
+            f[2] = call.read<uint32_t>(call.reg(s0) + 0x20);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[4]));
+            const bool outside = bozo::fcond(ctx);
+            call.leave(v0, kWave);
+            if (outside)
+            {
+                f[20] = 0;
+            }
+            else
+            {
+                f[0] = bozo::fsub(ctx, f[2], f[4]);
+                f[1] = call.read<uint32_t>(call.reg(s0) + 0x40);
+                f[0] = bozo::fdiv(ctx, f[0], f[2]);
+                f[20] = bozo::fmul(ctx, f[1], f[0]);
+            }
+            call.leave(a3, sym::twave);
+            call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(s6), kWave));
+            call.leave(a1, call.reg(a2) + call.reg(a3));
+            const uint32_t wave = call.reg(a1);
+            f[0] = call.read<uint32_t>(wave + 0x24);
+            f[0] = bozo::fdiv(ctx, f[4], f[0]);
+            bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[21]));
+            label = kNextCell;
+            if (!bozo::fcond(ctx))
+            {
+                call.leave(v0, call.read<uint32_t>(waves + 0x388));
+            }
+            else
+            {
+                f[2] = bozo::fsub(ctx, f[21], f[0]);
+                f[1] = call.read<uint32_t>(wave + 0x28);
+                call.leave(at, kFields);
+                f[0] = kFields;
+                f[0] = bozo::fdiv(ctx, f[1], f[0]);
+                bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+                call.leave(a0, 0x28);
+                if (bozo::fcond(ctx))
+                {
+                    f[1] = bozo::fdiv(ctx, f[2], f[0]);
+                    call.leave(v1, call.read<uint32_t>(wave + 0x384));
+                    call.leave(v0, call.read<uint32_t>(wave + 0x388));
+                    call.leave(v1, call.reg(s2) - call.reg(v1));
+                    f[12] = call.read<uint32_t>(wave + 0x2c);
+                    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), 0x28));
+                    call.leave(v0, call.reg(s1) - call.reg(v0));
+                    call.leave(v0, call.reg(v0) << 1);
+                    f[0] = call.read<uint32_t>(wave + 0x30);
+                    f[12] = bozo::fmul(ctx, f[12], f[1]);
+                    call.leave(v0, call.reg(v0) + call.reg(v1));
+                    call.leave(v0, call.reg(v0) + call.reg(a2));
+                    f[12] = bozo::fadd(ctx, f[0], f[12]);
+                    call.leave(v0, call.reg(a3) + call.reg(v0));
+                    call.leave(s0, call.read<uint16_t>(call.reg(v0) + 0x64));
+                    if (call.callGuest(8, kSin, kSine))
+                        return;
+                    label = kSine;
+                }
+                else
+                {
+                    call.leave(v0, call.read<uint32_t>(waves + 0x388));
+                }
+            }
+        }
+        if (label == kSine)
+        {
+            f[0] = bozo::fmul(ctx, f[0], f[20]);
+            f[1] = bozo::ps2f::toInt(f[0]);
+            call.leave(v0, f[1]);
+            call.leave(s0, call.reg(s0) + call.reg(v0));
+            call.write<uint16_t>(call.reg(s3), static_cast<uint16_t>(call.reg(s0)));
+            call.leave(v0, call.read<uint8_t>(sym::colorVal));
+            call.write<uint8_t>(call.reg(s3) + 5, static_cast<uint8_t>(call.reg(v0)));
+            call.leave(v0, call.read<uint32_t>(waves + 0x388));
+            label = kNextCell;
+        }
+        if (label == kNextCell)
+        {
+            call.leave(s1, call.reg(s1) + 1);
+            call.leave(v1, call.read<uint32_t>(waves + 0x3a0));
+            call.leave(v0, call.reg(v0) + call.reg(v1));
+            const bool more = static_cast<int32_t>(call.reg(s1)) < static_cast<int32_t>(call.reg(v0));
+            call.leave(v0, 0x4d0000);
+            if (more)
+            {
+                if (call.checkpoint(32, kCell))
+                    return;
+                label = kCell;
+                continue;
+            }
+            call.leave(v1, call.read<uint32_t>(waves + 0x384));
+            label = kNextRow;
+        }
+        if (label == kNextRow)
+        {
+            call.move(s2, s5);
+            call.leave(v0, call.read<uint32_t>(waves + 0x39c));
+            call.leave(v1, call.reg(v1) + call.reg(v0));
+            call.leave(v1, static_cast<int32_t>(call.reg(s2)) < static_cast<int32_t>(call.reg(v1)));
+            if (call.reg64(v1) != 0)
+            {
+                call.leave(s1, call.read<uint32_t>(waves + 0x388));
+                if (call.checkpoint(32, kRow))
+                    return;
+                label = kRowTest;
+                continue;
+            }
+            label = kDone;
+        }
+        break;
+    }
+    if (label != kDone)
+        return;
+    call.leave(v0, kWave);
+    call.leave(v1, sym::twave);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s6), kWave));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    f[0] = bozo::ps2f::fromInt(call.read<uint32_t>(call.reg(v0) + 0x5c));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+    if (bozo::fcond(ctx))
+        call.write<uint32_t>(call.reg(v0), 0);
+    finish();
+}
+TMB_RESUMES(0x1f6248, 0x1f62b4u, 0x1f6318u, 0x1f6340u, 0x1f63acu, 0x1f646cu);
+TMB_WAITS(0x1f6248);

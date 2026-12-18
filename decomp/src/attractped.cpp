@@ -1348,3 +1348,889 @@ done:
 }
 TMB_RESUMES(0x10d5b0, 0x10d5fcu, 0x10d620u, 0x10d640u, 0x10d648u, 0x10d668u);
 TMB_WAITS(0x10d5b0);
+
+// The behaviours' update members (8-byte GCC 2 pointers to member, as AttractPed::behaviorUpdate calls the one at
+// +0x88), in the rodata from 0x4fa908 (no symbol): the test, stander, runner, guard and skater ones.
+namespace
+{
+    enum : uint32_t
+    {
+        draf_attractpedTestUpdate = 0x4fa908, draf_attractpedStanderUpdate = 0x4fa910,
+        draf_attractpedRunnerUpdate = 0x4fa918, draf_attractpedGuardUpdate = 0x4fa920,
+        draf_attractpedSkaterUpdate = 0x4fa928
+    };
+    // The update member copied from the table into this + 0x88 (the original's ldl/ldr, sdl/sdr pair: an unaligned
+    // 8-byte copy), through register `via`; `base` the table entry's address register as the original leaves it.
+    void draf_attractpedSetUpdate(const Call &call, uint32_t entry, int base, int via)
+    {
+        call.leave(3, 0x500000);
+        call.leave(base, entry);
+        const uint64_t member = call.read<uint64_t>(entry);
+        call.leave64(via, member);
+        call.write<uint64_t>(call.reg(4) + 0x88, member);
+    }
+}
+
+// void AttractPed::testBehaviorInit(): the update member set (+0x88), the animation bytes of states 0 and 1 (+0x80,
+// +0x81) set to 3 and 1, the state (+0x28) cleared.
+TMB_ROUTINE(0x10b390, "testBehaviorInit__10AttractPed", leaf, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, t1 = 9
+    };
+    const uint32_t self = call.reg(a0);
+    call.leave(a1, 1);
+    draf_attractpedSetUpdate(call, draf_attractpedTestUpdate, t1, a2);
+    call.leave(v0, 3);
+    call.write<uint8_t>(self + 0x80, 3);
+    call.write<uint8_t>(self + 0x81, 1);
+    call.write<uint32_t>(self + 0x28, 0);
+}
+
+TMB_WAITS(0x10b390);
+
+// void AttractPed::standerInit(): the update member set (+0x88), the animation bytes of states 1 and 0 (+0x81, +0x80)
+// set to 4 and 1, the state (+0x28) cleared.
+TMB_ROUTINE(0x10b5d0, "standerInit__10AttractPed", leaf, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, t1 = 9
+    };
+    const uint32_t self = call.reg(a0);
+    call.leave(a1, 1);
+    draf_attractpedSetUpdate(call, draf_attractpedStanderUpdate, t1, a2);
+    call.leave(v0, 4);
+    call.write<uint8_t>(self + 0x81, 4);
+    call.write<uint8_t>(self + 0x80, 1);
+    call.write<uint32_t>(self + 0x28, 0);
+}
+
+TMB_WAITS(0x10b5d0);
+
+// void AttractPed::skaterInit(): the update member set (+0x88), the animation bytes of states 1, 3, 2 and 0 (+0x81,
+// +0x83, +0x82, +0x80) set to 7, 4, 3 and 3, the state (+0x28) cleared.
+TMB_ROUTINE(0x10c438, "skaterInit__10AttractPed", leaf, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t2 = 10
+    };
+    const uint32_t self = call.reg(a0);
+    call.leave(a2, 3);
+    draf_attractpedSetUpdate(call, draf_attractpedSkaterUpdate, t2, a3);
+    call.leave(a1, 7);
+    call.leave(v0, 4);
+    call.write<uint8_t>(self + 0x81, 7);
+    call.write<uint8_t>(self + 0x83, 4);
+    call.write<uint8_t>(self + 0x82, 3);
+    call.write<uint32_t>(self + 0x28, 0);
+    call.write<uint8_t>(self + 0x80, 3);
+}
+
+// void AttractPed::runnerInit(): the update member set (+0x88), the animation bytes of states 4, 1, 3, 0 and 2 (+0x84,
+// +0x81, +0x83, +0x80, +0x82) set to 3, 1, 4, 3 and 4, the state (+0x28) cleared.
+TMB_ROUTINE(0x10b710, "runnerInit__10AttractPed", leaf, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t2 = 10
+    };
+    const uint32_t self = call.reg(a0);
+    call.leave(a1, 3);
+    draf_attractpedSetUpdate(call, draf_attractpedRunnerUpdate, t2, a3);
+    call.leave(a2, 4);
+    call.leave(v0, 1);
+    call.write<uint8_t>(self + 0x84, 3);
+    call.write<uint8_t>(self + 0x81, 1);
+    call.write<uint8_t>(self + 0x83, 4);
+    call.write<uint32_t>(self + 0x28, 0);
+    call.write<uint8_t>(self + 0x80, 3);
+    call.write<uint8_t>(self + 0x82, 4);
+}
+
+TMB_WAITS(0x10b710);
+
+// void AttractPed::guardInit(): the update member set (+0x88), the animation bytes of states 5, 2, 3, 4, 0 and 1
+// (+0x85, +0x82, +0x83, +0x84, +0x80, +0x81) set to 3, 8, 6, 4, 3 and 6, the state (+0x28) and the words +0x18 and
+// +0x1c cleared.
+TMB_ROUTINE(0x10bd78, "guardInit__10AttractPed", leaf, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t3 = 11
+    };
+    const uint32_t self = call.reg(a0);
+    call.leave(a2, 3);
+    draf_attractpedSetUpdate(call, draf_attractpedGuardUpdate, t3, t0);
+    call.leave(a3, 6);
+    call.leave(v0, 8);
+    call.leave(a1, 4);
+    call.write<uint8_t>(self + 0x85, 3);
+    call.write<uint8_t>(self + 0x82, 8);
+    call.write<uint8_t>(self + 0x83, 6);
+    call.write<uint8_t>(self + 0x84, 4);
+    call.write<uint32_t>(self + 0x28, 0);
+    call.write<uint32_t>(self + 0x18, 0);
+    call.write<uint32_t>(self + 0x1c, 0);
+    call.write<uint8_t>(self + 0x80, 3);
+    call.write<uint8_t>(self + 0x81, 6);
+}
+
+TMB_WAITS(0x10bd78);
+
+// PedAttractPoint *AttractPed::getRandNeighbor(void): a neighbour of the ped's point (+0x74): its neighbour count is
+// bits 3..5 of the point's doubleword at +0x10, the neighbours' indices the bytes from +0x18, each naming a point of
+// the ped's group (+0x6c: group + 0x30 + index * 0x20). No neighbours: the ped regenerated (regenPed(true)) and its
+// point returned; one: that one; more: from a random start (mathfRand(0, count - 1)) the neighbours taken in turn
+// (index modulo the count, divu with its division-by-zero trap) and the one with the fewest peds (the low 3 bits of
+// its word +0x10) returned, skipping the ped's next point (+0x78); none (all at 0xff or more) gives 0. s0 this, s1
+// the fewest so far; a0 the group, a1 the candidate, a2 the turn, a3 the point, t0 the end, t1 the next point, t2 the
+// best.
+TMB_ROUTINE(0x10c8c8, "getRandNeighbor__10AttractPed", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t { kRand = 0x1dc248, kRegenPed = 0x10d2a0, kRandom = 0x10c908, kRegenerated = 0x10c954, kNext = 0x10c97c };
+    // The neighbour count (bits 3..5 of a doubleword).
+    const auto neighbours = [](uint64_t bits) {
+        return static_cast<uint64_t>(static_cast<int64_t>(bits << 29) >> 32) & 7u;
+    };
+    // The point a neighbour index names in the group in `group` (v0 its address offset).
+    const auto pointOf = [&](uint32_t group, uint32_t indexAt) {
+        call.leave(v0, (static_cast<uint32_t>(call.read<uint8_t>(indexAt)) << 5) + 0x30);
+        return group + call.reg(v0);
+    };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
+        call.move(s0, a0);
+        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x74));
+        call.leave64(a1, neighbours(call.read<uint64_t>(call.reg(v1) + 0x10)));
+        call.leave(v0, 1);
+        if (call.reg64(a1) == 0)
+        {
+            call.move(a0, s0);
+            call.leave(a1, 1);
+            if (call.callGuest(8, kRegenPed, kRegenerated))
+                return;
+            goto regenerated;
+        }
+        const bool one = call.reg64(a1) == call.reg64(v0);
+        call.leave(a1, call.reg(a1) - 1);
+        if (one)
+        {
+            call.leave64(v0, call.read<uint8_t>(call.reg(v1) + 0x18));
+            call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x6c));
+            call.leave(v0, (call.reg(v0) << 5) + 0x30);
+            call.leave(v0, call.reg(v1) + call.reg(v0));
+            goto done;
+        }
+        call.leave(a0, 0);
+        if (call.callGuest(8, kRand, kRandom))
+            return;
+    }
+        [[fallthrough]];
+    case kRandom:
+        call.leave(s1, 0xff);
+        call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x74));
+        call.leave64(v0, call.reg64(v0) & 0xff);
+        call.move(a2, v0);
+        call.leave64(v1, (call.read<uint64_t>(call.reg(a3) + 0x10) >> 3) & 7u);
+        call.leave(v0, call.reg(v0) + call.reg(v1));
+        call.leave64(t0, call.reg64(v0) & 0xff);
+        call.leave(t2, 0);
+        if (!(call.reg64(a2) < call.reg64(t0)))
+        {
+            call.leave(v0, call.reg64(a2) < call.reg64(t0) ? 1 : 0);
+            goto best;
+        }
+        call.leave(t1, call.read<uint32_t>(call.reg(s0) + 0x78));
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x6c));
+        call.leave64(v0, call.read<uint64_t>(call.reg(a3) + 0x10));
+        break;
+    case kNext:
+        break;
+    case kRegenerated:
+        goto regenerated;
+    default:
+        return;
+    }
+    for (;;)
+    {
+        call.leave64(v0, neighbours(call.reg64(v0)));
+        bozo::divu(call.ctx->hi, call.ctx->lo, call.reg(a2), call.reg(v0));
+        if (call.reg64(v0) == 0)
+        {
+            call.ctx->pc = 0x10c990u;
+            bozo_break(call.ram, call.ctx, call.rt, 0x7u); // the original's division-by-zero trap
+        }
+        call.leave64(v1, call.ctx->hi);
+        call.leave(v1, call.reg(a3) + call.reg(v1));
+        call.leave(a1, pointOf(call.reg(a0), call.reg(v1) + 0x18));
+        if (call.reg64(a1) != call.reg64(t1))
+        {
+            call.leave64(v0, call.read<uint32_t>(call.reg(a1) + 0x10) & 7u);
+            call.leave(v1, call.reg64(v0) < call.reg64(s1) ? 1 : 0);
+            if (call.reg64(v1) != 0)
+            {
+                call.move(t2, a1);
+                call.move(s1, v0);
+            }
+        }
+        call.leave(v0, call.reg(a2) + 1);
+        call.leave64(a2, call.reg64(v0) & 0xff);
+        call.leave(v1, call.reg64(a2) < call.reg64(t0) ? 1 : 0);
+        if (call.reg64(v1) == 0)
+            break;
+        call.leave64(v0, call.read<uint64_t>(call.reg(a3) + 0x10));
+        if (call.checkpoint(32, kNext))
+            return;
+    }
+best:
+    call.move(v0, t2);
+    goto done;
+regenerated:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x74));
+done:
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x10c8c8, 0x10c908u, 0x10c954u, 0x10c97cu);
+
+TMB_WAITS(0x10c8c8);
+
+// void PedWorldManager::managePedGroups(void): each of the manager's groups (their count the byte at this + 0; the
+// groups 0x670 bytes each from this + 0x10) checked against the game's players (game + 0x150000 + 0x4b0 of them; a
+// player's vehicle index the word at game + 0x1b0000 + 0x3dd4 + i * 4, the vehicle game + index * 0x2d00, its +0x2018
+// record's position at +0x10): a group with a player inside (PedAttractGroup::isIn) is activated (activateGroup) when
+// not active yet (isGroupActive), one with none deactivated (deactivateGroup) when active. s0 the group's index, s1
+// the player, s2 the group, s3 this, s4 a player found, s5 the next index, s6 the next group, s7 the players, fp the
+// vehicle size.
+TMB_ROUTINE(0x10d6c8, "managePedGroups__15PedWorldManager", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22,
+        s7 = 23, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kIsIn = 0x10b120, kIsGroupActive = 0x10dd38, kActivateGroup = 0x10d800, kDeactivateGroup = 0x10db38,
+        kGroup = 0x10d720, kPlayer = 0x10d730, kChecked = 0x10d768, kActiveAsked = 0x10d784, kActivated = 0x10d798,
+        kInactiveAsked = 0x10d7a8, kDeactivated = 0x10d7b8
+    };
+    constexpr uint32_t kFrame = 0xa0;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(kFrame, {{s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60},
+                             {s5, 0x50}, {s4, 0x40}, {s1, 0x10}});
+        call.leave(v1, 0x150000);
+        call.move(s3, a0);
+        call.leave(v0, call.read<uint32_t>(sym::game) + call.reg(v1));
+        call.leave(s2, call.reg(s3) + 0x10);
+        call.leave(s0, 0);
+        call.leave64(a0, call.read<uint8_t>(call.reg(s3)));
+        call.leave(s7, call.read<uint32_t>(call.reg(v0) + 0x4b0));
+        if (call.reg64(a0) == 0)
+            goto done;
+        call.leave(fp, 0x2d00);
+        goto group;
+    }
+    case kGroup:
+        goto group;
+    case kPlayer:
+        goto player;
+    case kChecked:
+        goto checked;
+    case kActiveAsked:
+        goto activeAsked;
+    case kActivated:
+        goto activated;
+    case kInactiveAsked:
+        goto inactiveAsked;
+    case kDeactivated:
+        goto deactivated;
+    default:
+        return;
+    }
+group:
+    call.leave(s4, 0);
+    call.leave(s1, 0);
+    call.leave(s5, call.reg(s0) + 1);
+    call.leave(s6, call.reg(s2) + 0x670);
+player:
+    {
+        const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s7));
+        call.leave(v0, more ? 1 : 0);
+        call.leave(a1, call.read<uint32_t>(sym::game));
+        if (!more)
+            goto decided;
+        call.leave(v1, 0x1b0000);
+        call.leave(a2, call.reg(s1) << 2);
+        call.move(a0, s2);
+        call.leave(v0, call.reg(a1) + call.reg(v1) + call.reg(a2));
+        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dd4));
+        call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(v1), call.reg(fp)));
+        call.leave(v1, call.reg(v0) + call.reg(a1));
+        call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2018) + 0x10);
+        if (call.callGuest(8, kIsIn, kChecked))
+            return;
+    }
+checked:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(s1, call.reg(s1) + 1);
+        if (call.checkpoint(32, kPlayer))
+            return;
+        goto player;
+    }
+    call.leave(s4, 1);
+decided:
+    call.move(a0, s3);
+    call.move(a1, s0);
+    if (call.reg64(s4) == 0)
+    {
+        if (call.callGuest(8, kIsGroupActive, kInactiveAsked))
+            return;
+        goto inactiveAsked;
+    }
+    if (call.callGuest(8, kIsGroupActive, kActiveAsked))
+        return;
+activeAsked:
+    if (call.reg64(v0) == 0)
+    {
+        call.move(a1, s0);
+        call.move(a0, s3);
+        if (call.callGuest(8, kActivateGroup, kActivated))
+            return;
+    }
+activated:
+    goto next;
+inactiveAsked:
+    {
+        const bool active = call.reg64(v0) != 0;
+        call.move(a1, s0);
+        if (active)
+        {
+            call.move(a0, s3);
+            if (call.callGuest(8, kDeactivateGroup, kDeactivated))
+                return;
+        }
+    }
+deactivated:
+next:
+    call.leave64(v0, call.read<uint8_t>(call.reg(s3)));
+    call.leave64(s0, call.reg64(s5) & 0xff);
+    call.leave(v0, call.reg64(s0) < call.reg64(v0) ? 1 : 0);
+    call.move(s2, s6);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kGroup))
+            return;
+        goto group;
+    }
+done:
+    call.close64(kFrame, {{ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30},
+                          {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x10d6c8, 0x10d720u, 0x10d730u, 0x10d768u, 0x10d784u, 0x10d798u, 0x10d7a8u, 0x10d7b8u);
+
+TMB_WAITS(0x10d6c8);
+
+// void PedWorldManager::activateGroup(unsigned char group): the group made active (its index appended to the active
+// list, the bytes from this + 0xb938, its count +0xb934) and its peds spawned: for each of the group's spawns (their
+// count the byte at group + 1, the group this + 0x10 + group * 0x670; the spawns 3 bytes each from group + 0x630:
+// point, ped type, behaviour) a pedestrian of the type (PedPimp::allocPedType, else stolen from another group:
+// stealPedFromOldGroup) gets the next free AttractPed (the free count the byte at this + 0xb730 when below 0x60, the
+// free list's bytes from this + 0xb6d0 naming AttractPeds 0x90 bytes each from this + 0x80d0; none: 0), initialised
+// (AttractPed::init(attract, ped, group, point, behaviour)) and kept at ped + 0x88; the ped's index
+// (PedPimp::getPedIndex) appended to the group's ped list (count the byte at this + 0xb740 + group, ids from this +
+// 0xb754 + group * 0x18). s0 the AttractPed, s1 the ped, s2 the spawn, s3 the spawns left, s4 the group's ped count's
+// address, s5 this, s6 the group, s7 this + 0xb754, fp group * 0x18.
+TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
+        s6 = 22, s7 = 23, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAllocPedType = 0x153568, kStealPed = 0x10d960, kAttractInit = 0x10b1b0, kGetPedIndex = 0x153650,
+        kSpawn = 0x10d880, kAllocated = 0x10d888, kStolen = 0x10d8a0, kInitialised = 0x10d8fc, kIndexed = 0x10d908
+    };
+    constexpr uint32_t kFrame = 0xa0, kAttractPeds = 0x80d0;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(kFrame, {{s5, 0x50}, {s6, 0x60}, {s2, 0x20}, {ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s4, 0x40},
+                             {s3, 0x30}, {s1, 0x10}, {s0, 0}});
+        call.leave(v0, 0x8000);
+        call.leave64(a1, call.reg64(a1) & 0xff);
+        call.move(s5, a0);
+        call.leave(a2, call.reg(s5) + 0x8000);
+        call.leave64(a0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), 0x670));
+        call.leave(a0, call.reg(a0) + 0x10);
+        call.leave(s6, call.reg(s5) + call.reg(a0));
+        call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x3934));
+        call.leave(v1, call.reg(a2) + call.reg(v0));
+        call.write<uint8_t>(call.reg(v1) + 0x3938, static_cast<uint8_t>(call.reg(a1)));
+        call.leave(v0, call.reg(v0) + 1);
+        call.write<uint32_t>(call.reg(a2) + 0x3934, call.reg(v0));
+        call.leave64(s3, call.read<uint8_t>(call.reg(s6) + 1));
+        call.leave(s2, call.reg(s6) + 0x630);
+        if (call.reg64(s3) == 0)
+            goto done;
+        call.leave(v0, 0x18);
+        call.leave(v1, call.reg(a2) + 0x3740);
+        call.leave64(fp, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), call.reg(v0)));
+        call.leave(s4, call.reg(v1) + call.reg(a1));
+        call.leave(s7, call.reg(a2) + 0x3754);
+        goto spawn;
+    }
+    case kSpawn:
+        goto spawn;
+    case kAllocated:
+        goto allocated;
+    case kStolen:
+        goto stolen;
+    case kInitialised:
+        goto initialised;
+    case kIndexed:
+        goto indexed;
+    default:
+        return;
+    }
+spawn:
+    call.leave64(a0, call.read<uint8_t>(call.reg(s2) + 1));
+    if (call.callGuest(8, kAllocPedType, kAllocated))
+        return;
+allocated:
+    call.move(s1, v0);
+    call.leave(v0, kAttractPeds);
+    if (call.reg64(s1) == 0)
+    {
+        call.leave64(a1, call.read<uint8_t>(call.reg(s2) + 1));
+        call.move(a0, s5);
+        if (call.callGuest(8, kStealPed, kStolen))
+            return;
+    stolen:
+        call.move(s1, v0);
+        call.leave(v0, kAttractPeds);
+        if (call.reg64(s1) == 0)
+            goto next;
+    }
+    {
+        // The next free AttractPed (s0; 0 when the free count is 0x60 or more).
+        call.leave(a1, call.reg(s5) + call.reg(v0));
+        call.leave64(v1, call.read<uint8_t>(call.reg(a1) + 0x3660));
+        call.leave64(a0, call.reg64(v1) & 0xff);
+        call.leave(v0, call.reg64(a0) < 0x60 ? 1 : 0);
+        const bool free = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(v1) + 1);
+        if (free)
+        {
+            call.leave(a0, call.reg(a1) + call.reg(a0));
+            call.write<uint8_t>(call.reg(a1) + 0x3660, static_cast<uint8_t>(call.reg(v0)));
+            call.leave(v0, 0x90);
+            call.leave64(v1, call.read<uint8_t>(call.reg(a0) + 0x3600));
+            call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(v1), call.reg(v0)));
+            call.leave(s0, call.reg(v0) + call.reg(a1));
+        }
+        else
+            call.leave(s0, 0);
+        call.leave64(a3, call.read<uint8_t>(call.reg(s2)));
+        call.move(a0, s0);
+        call.leave64(t0, call.read<uint8_t>(call.reg(s2) + 2));
+        call.move(a1, s1);
+        call.move(a2, s6);
+        if (call.callGuest(8, kAttractInit, kInitialised))
+            return;
+    }
+initialised:
+    call.write<uint32_t>(call.reg(s1) + 0x88, call.reg(s0));
+    call.move(a0, s1);
+    if (call.callGuest(8, kGetPedIndex, kIndexed))
+        return;
+indexed:
+    call.leave64(v1, call.read<uint8_t>(call.reg(s4)));
+    call.leave64(a0, call.reg64(v1) & 0xff);
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave(a0, call.reg(a0) + call.reg(fp));
+    call.write<uint8_t>(call.reg(s4), static_cast<uint8_t>(call.reg(v1)));
+    call.leave(a0, call.reg(s7) + call.reg(a0));
+    call.write<uint8_t>(call.reg(a0), static_cast<uint8_t>(call.reg(v0)));
+next:
+    call.leave(s3, call.reg(s3) - 1);
+    call.leave(s2, call.reg(s2) + 3);
+    if (call.reg64(s3) != 0)
+    {
+        if (call.checkpoint(32, kSpawn))
+            return;
+        goto spawn;
+    }
+done:
+    call.close64(kFrame, {{ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30},
+                          {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x10d800, 0x10d880u, 0x10d888u, 0x10d8a0u, 0x10d8fcu, 0x10d908u);
+
+TMB_WAITS(0x10d800);
+
+// void PedWorldManager::deactivateGroup(unsigned char group): the group taken off the active list (the bytes from
+// this + 0xb938, its count +0xb934: with 2 or more, the group's entry found and the later ones moved down one; the
+// count less one) and its peds freed: each of its ped ids (count the byte at this + 0xb740 + group, the ids from this
+// + 0xb754 + group * 0x18) has its pedestrian (PedPimp::getPedPointer) shut down (AttractPed::shutdown on ped + 0x88),
+// the AttractPed handed back to the free list (the free count at this + 0xb730 one less, the list's byte at
+// this + 0xb6d0 + count set to (attract - (this + 0x80d0)) * 0x38e38e39 >> 4, the original's low-word product) and the
+// pedestrian freed (PedPimp::freePed); the group's ped count cleared at the end. s0 the AttractPed, s1 the ped, s2
+// this + 0x80d0, s3 the peds left, s4 the next id, s5 0x38e38e39, s6 this, s7 the group, fp this + 0xb6d0.
+TMB_ROUTINE(0x10db38, "deactivateGroup__15PedWorldManagerUc", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22,
+        s7 = 23, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetPedPointer = 0x153678, kShutdown = 0x10b388, kFreePed = 0x1535c8, kFind = 0x10dba0, kMove = 0x10dbe0,
+        kPed = 0x10dc50, kPointed = 0x10dc5c, kShut = 0x10dc6c, kFreed = 0x10dc98
+    };
+    constexpr uint32_t kFrame = 0xa0;
+    const auto activeCount = [&](int base) { return call.read<uint32_t>(call.reg(base) + 0x3934); };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(kFrame, {{s6, 0x60}, {s7, 0x70}, {ra, 0x90}, {fp, 0x80}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30},
+                             {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.leave(v0, 0x8000);
+        call.move(s6, a0);
+        call.leave(a2, call.reg(s6) + call.reg(v0));
+        call.leave(v1, activeCount(a2));
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2 ? 1 : 0);
+        call.leave64(s7, call.reg64(a1) & 0xff);
+        if (call.reg64(v0) != 0)
+            goto removed;
+        call.leave(a0, 0);
+        if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+            goto found;
+        call.leave64(v0, call.read<uint8_t>(call.reg(a2) + 0x3938));
+        call.leave(a1, call.reg(a2) + 0x3938);
+        if (call.reg64(v0) == call.reg64(s7))
+            goto found;
+        call.move(a3, v1);
+        call.leave(a0, call.reg(a0) + 1);
+        goto find;
+    }
+    case kFind:
+        goto find;
+    case kMove:
+        goto move;
+    case kPed:
+        goto ped;
+    case kPointed:
+        goto pointed;
+    case kShut:
+        goto shut;
+    case kFreed:
+        goto freed;
+    default:
+        return;
+    }
+find:
+    // The group's entry in the active list (a0 its index).
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a3)) ? 1 : 0);
+    {
+        const bool more = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(a1) + call.reg(a0));
+        if (!more)
+            goto found;
+    }
+    call.leave64(v1, call.read<uint8_t>(call.reg(v0)));
+    if (call.reg64(v1) != call.reg64(s7))
+    {
+        call.leave(a0, call.reg(a0) + 1);
+        if (call.checkpoint(32, kFind))
+            return;
+        goto find;
+    }
+found:
+    call.leave(v1, call.reg(s6) + 0x8000);
+    call.leave(v0, activeCount(v1) - 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
+    {
+        const bool later = call.reg64(v0) != 0;
+        call.leave(v0, 0xb938);
+        if (!later)
+            goto removed;
+    }
+    call.move(a1, v1);
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave(v1, call.reg(v0) + call.reg(s6));
+move:
+    // The later entries moved down one.
+    call.leave64(v0, call.read<uint8_t>(call.reg(v1) + 1));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint8_t>(call.reg(v1), static_cast<uint8_t>(call.reg(v0)));
+    call.leave(v0, activeCount(a1) - 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
+    call.leave(v1, call.reg(v1) + 1);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kMove))
+            return;
+        goto move;
+    }
+removed:
+    call.leave(v1, call.reg(s6) + 0x8000);
+    call.leave64(a0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(s7), 0x18));
+    call.leave(v0, activeCount(v1));
+    call.leave(a2, call.reg(v1) + call.reg(s7));
+    call.leave(a1, 0xb754);
+    call.leave(v0, call.reg(v0) - 1);
+    call.write<uint32_t>(call.reg(v1) + 0x3934, call.reg(v0));
+    call.leave(a0, call.reg(a0) + call.reg(a1));
+    call.leave64(s3, call.read<uint8_t>(call.reg(a2) + 0x3740));
+    call.leave(s4, call.reg(s6) + call.reg(a0));
+    if (call.reg64(s3) == 0)
+        goto done;
+    call.leave(v0, 0x80d0);
+    call.leave(s5, 0x38e38e39);
+    call.leave(s2, call.reg(s6) + call.reg(v0));
+    call.leave(fp, call.reg(s2) + 0x3600);
+    call.leave64(a0, call.read<uint8_t>(call.reg(s4)));
+ped:
+    call.leave(s3, call.reg(s3) - 1);
+    call.leave(s4, call.reg(s4) + 1);
+    if (call.callGuest(8, kGetPedPointer, kPointed))
+        return;
+pointed:
+    call.move(s1, v0);
+    call.leave(s0, call.read<uint32_t>(call.reg(s1) + 0x88));
+    call.move(a0, s0);
+    if (call.callGuest(8, kShutdown, kShut))
+        return;
+shut:
+    call.leave(s0, call.reg(s0) - call.reg(s2));
+    call.leave64(v0, call.read<uint8_t>(call.reg(s2) + 0x3660));
+    call.leave64(s0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(s0), call.reg(s5)));
+    call.move(a0, s1);
+    call.leave(v0, call.reg(v0) - 1);
+    call.leave64(v1, call.reg64(v0) & 0xff);
+    call.write<uint8_t>(call.reg(s2) + 0x3660, static_cast<uint8_t>(call.reg(v0)));
+    call.leave(v1, call.reg(fp) + call.reg(v1));
+    call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 4));
+    call.write<uint8_t>(call.reg(v1), static_cast<uint8_t>(call.reg(s0)));
+    if (call.callGuest(8, kFreePed, kFreed))
+        return;
+freed:
+    if (call.reg64(s3) != 0)
+    {
+        call.leave64(a0, call.read<uint8_t>(call.reg(s4)));
+        if (call.checkpoint(32, kPed))
+            return;
+        goto ped;
+    }
+done:
+    {
+        const uint32_t count = call.reg(s6) + 0xb740 + call.reg(s7);
+        call.leave(v0, count);
+        call.close64(kFrame, {{ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30},
+                              {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.write<uint8_t>(count, 0);
+    }
+}
+TMB_RESUMES(0x10db38, 0x10dba0u, 0x10dbe0u, 0x10dc50u, 0x10dc5cu, 0x10dc6cu, 0x10dc98u);
+
+TMB_WAITS(0x10db38);
+
+// Pedestrian *PedWorldManager::stealPedFromOldGroup(int type): a pedestrian of the type taken from another active
+// group: each active group but the last (the active list's bytes from this + 0xb938, count +0xb934) has its peds (count
+// the byte at this + 0xb740 + group, ids from this + 0xb754 + group * 0x18) looked up (PedPimp::getPedPointer); the
+// first whose type ((Pedestrian::getDbId - 3000) >> 3) matches and whose node's byte +0xe (ped + 4) is clear is shut
+// down (AttractPed::shutdown on ped + 0x88), its AttractPed handed back to the free list (as deactivateGroup does), its
+// id removed from the group's list (the later ids moved down, the count one less) and the pedestrian returned. None:
+// 0. The frame keeps the type (sp), this + 0x8000 (sp + 4), this + 0xb6d0 (sp + 8), this + 0xb740 (sp + 0xc, 0x10,
+// 0x14). s0 the active index, then the AttractPed; s1 the id, s2 the ped's index, s3 this + 0x80d0, s4 the ped, s5
+// the group's count's address, s6 0x38e38e39, s7 the group, fp this.
+TMB_ROUTINE(0x10d960, "stealPedFromOldGroup__15PedWorldManageri", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23,
+        fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetPedPointer = 0x153678, kGetDbId = 0x10e0b8, kShutdown = 0x10b388, kGroup = 0x10d9c8, kPed = 0x10da20,
+        kPointed = 0x10da28, kIdentified = 0x10da34, kShut = 0x10da64, kMove = 0x10dab0
+    };
+    constexpr uint32_t kFrame = 0xc0;
+    const auto local = [&](uint32_t offset) { return call.read<uint32_t>(call.sp() + offset); };
+    const auto lastGroups = [&] { // the active count less one (v0)
+        call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3934) - 1);
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(kFrame, {{fp, 0xa0}, {s0, 0x20}, {ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60},
+                             {s3, 0x50}, {s2, 0x40}, {s1, 0x30}});
+        call.leave(v0, 0x8000);
+        call.move(fp, a0);
+        call.leave(v1, call.reg(fp) + call.reg(v0));
+        call.write<uint32_t>(call.sp(), call.reg(a1));
+        lastGroups();
+        call.leave(s0, 0);
+        if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+            goto none;
+        call.write<uint32_t>(call.sp() + 4, call.reg(v1));
+        call.leave(v0, call.reg(v1) + 0x3740);
+        call.write<uint32_t>(call.sp() + 0x14, call.reg(v0));
+        call.write<uint32_t>(call.sp() + 0xc, call.reg(v0));
+        call.leave(v1, local(4));
+        call.leave(a1, 0xb754);
+        goto group;
+    case kGroup:
+        goto group;
+    case kPed:
+        goto ped;
+    case kPointed:
+        goto pointed;
+    case kIdentified:
+        goto identified;
+    case kShut:
+        goto shut;
+    case kMove:
+        goto move;
+    default:
+        return;
+    }
+group:
+    call.leave(a0, local(0x14));
+    call.leave(s2, 0);
+    call.leave(v0, call.reg(v1) + call.reg(s0));
+    call.leave64(s7, call.read<uint8_t>(call.reg(v0) + 0x3938));
+    call.leave(v1, 0x18);
+    call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(s7), call.reg(v1)));
+    call.leave(v0, call.reg(a0) + call.reg(s7));
+    call.leave64(a0, call.read<uint8_t>(call.reg(v0)));
+    call.leave(v1, call.reg(v1) + call.reg(a1));
+    call.leave(s1, call.reg(fp) + call.reg(v1));
+    if (call.reg64(a0) == 0)
+        goto nextGroup;
+    call.leave(v1, call.reg(fp) + 0xb740);
+    call.leave(v0, 0x80d0);
+    call.leave(s3, call.reg(fp) + call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
+    call.leave(v0, call.reg(s3) + 0x3600);
+    call.leave(v1, local(0xc));
+    call.leave(s6, 0x38e38e39);
+    call.write<uint32_t>(call.sp() + 8, call.reg(v0));
+    call.leave(s5, call.reg(v1) + call.reg(s7));
+ped:
+    call.leave64(a0, call.read<uint8_t>(call.reg(s1)));
+    if (call.callGuest(8, kGetPedPointer, kPointed))
+        return;
+pointed:
+    call.move(s4, v0);
+    call.move(a0, s4);
+    if (call.callGuest(8, kGetDbId, kIdentified))
+        return;
+identified:
+    call.leave(v0, call.reg(v0) + 0xfffff448u); // - 3000
+    call.leave(a0, local(0));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
+    if (call.reg64(v0) != call.reg64(a0))
+    {
+        call.leave64(v0, call.read<uint8_t>(call.reg(s5)));
+        goto nextPed;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave64(v1, call.read<uint8_t>(call.reg(v0) + 0xe));
+    if (call.reg64(v1) != 0)
+    {
+        call.leave64(v0, call.read<uint8_t>(call.reg(s5)));
+        goto nextPed;
+    }
+    call.leave(s0, call.read<uint32_t>(call.reg(s4) + 0x88));
+    call.move(a0, s0);
+    if (call.callGuest(8, kShutdown, kShut))
+        return;
+shut:
+    call.leave64(v0, call.read<uint8_t>(call.reg(s3) + 0x3660));
+    call.leave(s0, call.reg(s0) - call.reg(s3));
+    call.leave64(s0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(s0), call.reg(s6)));
+    call.leave(v0, call.reg(v0) - 1);
+    call.write<uint8_t>(call.reg(s3) + 0x3660, static_cast<uint8_t>(call.reg(v0)));
+    call.leave64(v1, call.reg64(v0) & 0xff);
+    call.leave(v0, local(8));
+    call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 4));
+    call.leave(v1, call.reg(v0) + call.reg(v1));
+    call.write<uint8_t>(call.reg(v1), static_cast<uint8_t>(call.reg(s0)));
+    call.leave64(v0, call.read<uint8_t>(call.reg(s5)));
+    call.leave(v0, call.reg(v0) - 1);
+    call.leave64(v1, call.reg64(v0) & 0xff);
+    call.leave(v1, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v1)) ? 1 : 0);
+    call.write<uint8_t>(call.reg(s5), static_cast<uint8_t>(call.reg(v0)));
+    if (call.reg64(v1) == 0)
+        goto found;
+    call.leave(a0, local(0x10));
+    call.leave(v1, call.reg(a0) + call.reg(s7));
+move:
+    // The later ids moved down one.
+    call.leave64(v0, call.read<uint8_t>(call.reg(s1) + 1));
+    call.leave(s2, call.reg(s2) + 1);
+    call.write<uint8_t>(call.reg(s1), static_cast<uint8_t>(call.reg(v0)));
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave64(v0, call.read<uint8_t>(call.reg(v1)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kMove))
+            return;
+        goto move;
+    }
+found:
+    call.move(v0, s4);
+    goto done;
+nextPed:
+    call.leave(s2, call.reg(s2) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
+    call.leave(s1, call.reg(s1) + 1);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kPed))
+            return;
+        goto ped;
+    }
+nextGroup:
+    call.leave(v1, local(4));
+    call.leave(s0, call.reg(s0) + 1);
+    lastGroups();
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
+    call.leave(a1, 0xb754);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kGroup))
+            return;
+        goto group;
+    }
+none:
+    call.leave(v0, 0);
+done:
+    call.close64(kFrame, {{ra, 0xb0}, {fp, 0xa0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50},
+                          {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
+}
+TMB_RESUMES(0x10d960, 0x10d9c8u, 0x10da20u, 0x10da28u, 0x10da34u, 0x10da64u, 0x10dab0u);
+
+TMB_WAITS(0x10d960);

@@ -1165,3 +1165,1610 @@ tail:
     call.jumpGuest(kHierSetSwitch);
 }
 TMB_RESUMES(0x19e118, 0x19e1b8u, 0x19e1c8u, 0x19e1d8u, 0x19e1e8u, 0x19e1f8u, 0x19e208u, 0x19e218u, 0x19e234u, 0x19e244u, 0x19e254u, 0x19e264u, 0x19e274u);
+
+namespace
+{
+    // uiPlayArenaMovie / uiPlayRoofMovie: the same code at two addresses (labels at the same offsets from `base`).
+    // setPov from pov_x/y/z[29] (+0x74); movieTimer counted up; startTimeOut = timerGetFieldCount(); s3 the fields
+    // since movieStartTime. Not triggered yet: the movie queued (nextMovie = `movie`, or 0x88 when shell + 0x1a35c is 4),
+    // movieTimer = 0, triggered = 1, movieEnable = 1, gAllowInteruption = 0, movieStartTime = timerGetFieldCount().
+    // Triggered (1), movieTimer past 10 and no movie playing: setPov from pov_x/y/z[90] (+0x168), screen = 90,
+    // triggered and movieTimer cleared. Then gAllowInteruption = 1 once more than 300 fields have passed.
+    void drai_uiPlayTriggeredMovie(const Call &call, uint32_t base, uint32_t triggered, uint32_t movie)
+    {
+        enum
+        {
+            at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
+        };
+        enum : uint32_t
+        {
+            kSetPov = 0x18f658, kFieldCount = 0x1f6a48
+        };
+        const uint32_t kPovSet = base + 0x40, kCounted = base + 0x50, kStarted = base + 0x58, kQueued = base + 0xa8,
+                       kPovReset = base + 0xec;
+        auto *ctx = call.ctx;
+        uint32_t *f = ctx->fu;
+        uint32_t from = call.from;
+        if (from == 0)
+        {
+            call.open64(0x50, {{s1, 0x10}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x40}});
+            call.leave(v1, 0x480000);
+            call.leave(s1, sym::pov_x);
+            call.leave(v0, 0x480000);
+            call.leave(s2, sym::pov_y);
+            call.leave(s0, sym::pov_z);
+            f[12] = call.read<uint32_t>(sym::pov_x + 0x74);
+            f[13] = call.read<uint32_t>(sym::pov_y + 0x74);
+            f[14] = call.read<uint32_t>(sym::pov_z + 0x74);
+            if (call.callGuest(8, kSetPov, kPovSet))
+                return;
+            from = kPovSet;
+        }
+        if (from == kPovSet)
+        {
+            call.leave(v0, call.read<uint32_t>(sym::movieTimer) + 1);
+            call.write<uint32_t>(sym::movieTimer, call.reg(v0));
+            if (call.callGuest(8, kFieldCount, kCounted))
+                return;
+            from = kCounted;
+        }
+        if (from == kCounted)
+        {
+            call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+            if (call.callGuest(8, kFieldCount, kStarted))
+                return;
+            from = kStarted;
+        }
+        if (from == kStarted)
+        {
+            call.leave(v1, call.read<uint32_t>(sym::movieStartTime));
+            const int32_t state = call.read<int32_t>(triggered);
+            call.leave(a0, static_cast<uint32_t>(state));
+            call.leave(s3, call.reg(v0) - call.reg(v1));
+            if (state == 0)
+            {
+                const uint32_t shell = call.read<uint32_t>(sym::shell);
+                call.leave(a1, 4);
+                call.leave(a0, shell + 0x18000);
+                const int32_t kind = call.read<int32_t>(shell + 0x18000 + 0x235c);
+                call.leave(v1, static_cast<uint32_t>(kind));
+                call.write<uint32_t>(sym::nextMovie, kind != 4 ? movie : 0x88);
+                call.leave(v0, 1);
+                call.write<uint32_t>(sym::movieTimer, 0);
+                call.write<uint32_t>(triggered, 1);
+                call.write<uint32_t>(sym::movieEnable, 1);
+                call.write<uint32_t>(sym::gAllowInteruption, 0);
+                if (call.callGuest(8, kFieldCount, kQueued))
+                    return;
+                from = kQueued;
+            }
+            else
+            {
+                const int32_t timer = call.read<int32_t>(sym::movieTimer);
+                call.leave(v0, static_cast<uint32_t>(timer));
+                if (state == 1)
+                {
+                    const int32_t playing = call.read<int32_t>(sym::movieIsPlaying);
+                    call.leave(v0, static_cast<uint32_t>(playing));
+                    if (timer >= 11)
+                        call.leave(v0, 0x5a);
+                    if (timer >= 11 && playing == 0)
+                    {
+                        f[12] = call.read<uint32_t>(call.reg(s1) + 0x168);
+                        f[13] = call.read<uint32_t>(call.reg(s2) + 0x168);
+                        f[14] = call.read<uint32_t>(call.reg(s0) + 0x168);
+                        call.write<uint32_t>(sym::screen, 0x5a);
+                        call.write<uint32_t>(triggered, 0);
+                        call.write<uint32_t>(sym::movieTimer, 0);
+                        if (call.callGuest(8, kSetPov, kPovReset))
+                            return;
+                    }
+                }
+                from = kPovReset;
+            }
+        }
+        if (from == kQueued)
+        {
+            call.write<uint32_t>(sym::movieStartTime, call.reg(v0));
+            from = kPovReset;
+        }
+        // 300 fields (300.0f) past the start: interruptible.
+        f[1] = bozo::ps2f::fromInt(call.reg(s3));
+        call.leave(at, 0x43960000);
+        f[0] = 0x43960000;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(v0, 1);
+        if (bozo::fcond(ctx))
+            call.write<uint32_t>(sym::gAllowInteruption, 1);
+        call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    }
+}
+
+// void uiPlayArenaMovie(void): the arena movie (0x84, 0x88 in the mode at shell + 0x1a35c == 4), triggered through
+// arenaMovieTriggered (drai_uiPlayTriggeredMovie).
+TMB_ROUTINE(0x1939f0, "uiPlayArenaMovie__Fv", calls, none)
+{
+    drai_uiPlayTriggeredMovie(call, 0x1939f0, sym::arenaMovieTriggered, 0x84);
+}
+TMB_RESUMES(0x1939f0, 0x193a30u, 0x193a40u, 0x193a48u, 0x193a98u, 0x193adcu);
+
+// void uiPlayRoofMovie(void): the same for the roof movie (0x86) through roofMovieTriggered.
+TMB_ROUTINE(0x193d70, "uiPlayRoofMovie__Fv", calls, none)
+{
+    drai_uiPlayTriggeredMovie(call, 0x193d70, sym::roofMovieTriggered, 0x86);
+}
+TMB_RESUMES(0x193d70, 0x193db0u, 0x193dc0u, 0x193dc8u, 0x193e18u, 0x193e5cu);
+
+// void uiLoadGame(void): the load-game screen. uiCheckPads = 4, uiGetInput, setPov from pov_x/y/z[screen]. With a
+// movie playing nothing more. Else setPov from pov_x/y/z[9] (+0x24); finishedLoad_1074 set: LoadingBarBackground and
+// it is cleared; else loadGame of the UiMemCard at shell + 0x19ec0: nonzero sets finishedLoad_1074 = 1; zero with
+// shell + 0x19fe0 set queues movie 0x71 (nextMovie, movieEnable = 1, nextScreen = 0, transitioning = 1) and plays
+// shell sound 3 (the ShellSound at shell + 0x1a144). s0-s2 pov_z, pov_y, pov_x.
+TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetInput = 0x199880, kSetPov = 0x18f658, kLoadingBar = 0x1944b0, kLoadGame = 0x19ecd0,
+        kShellSound = 0x179720,
+        kInput = 0x194b70, kPovSet = 0x194bac, kPovSet2 = 0x194bc8, kBarDrawn = 0x194bdc, kLoaded = 0x194bf4,
+        kSounded = 0x194c48
+    };
+    uint32_t *f = call.ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
+        call.leave(v0, 4);
+        call.write<uint32_t>(sym::uiCheckPads, 4);
+        if (call.callGuest(8, kGetInput, kInput))
+            return;
+        [[fallthrough]];
+    case kInput:
+    {
+        const uint32_t offset = call.read<uint32_t>(sym::screen) << 2;
+        call.leave(s2, sym::pov_x);
+        call.leave(s1, sym::pov_y);
+        call.leave(s0, sym::pov_z);
+        call.leave(a0, sym::pov_z + offset);
+        call.leave(v1, sym::pov_x + offset);
+        call.leave(v0, sym::pov_y + offset);
+        f[12] = call.read<uint32_t>(sym::pov_x + offset);
+        f[13] = call.read<uint32_t>(sym::pov_y + offset);
+        f[14] = call.read<uint32_t>(sym::pov_z + offset);
+        if (call.callGuest(8, kSetPov, kPovSet))
+            return;
+        [[fallthrough]];
+    }
+    case kPovSet:
+    {
+        const int32_t playing = call.read<int32_t>(sym::movieIsPlaying);
+        call.leave(v0, static_cast<uint32_t>(playing));
+        if (playing != 0)
+            break;
+        f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
+        f[13] = call.read<uint32_t>(call.reg(s1) + 0x24);
+        f[14] = call.read<uint32_t>(call.reg(s0) + 0x24);
+        if (call.callGuest(8, kSetPov, kPovSet2))
+            return;
+        [[fallthrough]];
+    }
+    case kPovSet2:
+    {
+        const int32_t finished = call.read<int32_t>(sym::finishedLoad_1074);
+        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        call.leave(v0, shell);
+        if (finished != 0)
+        {
+            if (call.callGuest(8, kLoadingBar, kBarDrawn))
+                return;
+            call.write<uint32_t>(sym::finishedLoad_1074, 0);
+            break;
+        }
+        call.leave(a0, shell + 0x19ec0);
+        if (call.callGuest(8, kLoadGame, kLoaded))
+            return;
+        goto loaded;
+    }
+    case kBarDrawn:
+        call.write<uint32_t>(sym::finishedLoad_1074, 0);
+        break;
+    case kLoaded:
+    loaded:
+    {
+        const bool done = call.reg64(v0) != 0;
+        call.leave(v0, 1);
+        if (done)
+        {
+            call.write<uint32_t>(sym::finishedLoad_1074, 1);
+            break;
+        }
+        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        call.leave(a1, shell);
+        call.leave(v0, shell + 0x18000);
+        const int32_t flag = call.read<int32_t>(shell + 0x18000 + 0x1fe0);
+        call.leave(v1, static_cast<uint32_t>(flag));
+        call.leave(a0, 0x10000);
+        if (flag == 0)
+            break;
+        call.leave(v1, 1);
+        call.leave(v0, 0x71);
+        call.leave(a0, shell + 0x1a144);
+        call.write<uint32_t>(sym::nextMovie, 0x71);
+        call.write<uint32_t>(sym::movieEnable, 1);
+        call.leave(a1, 3);
+        call.write<uint32_t>(sym::nextScreen, 0);
+        call.write<uint32_t>(sym::transitioning, 1);
+        if (call.callGuest(8, kShellSound, kSounded))
+            return;
+        break;
+    }
+    case kSounded:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x194b50, 0x194b70u, 0x194bacu, 0x194bc8u, 0x194bdcu, 0x194bf4u, 0x194c48u);
+TMB_WAITS(0x194b50);
+
+// void uiPlayCreditsMovieEtc(void): setPov from pov_x/y/z[29] (+0x74), movieTimer counted up, startTimeOut =
+// timerGetFieldCount(). Not triggered yet (creditsMovieTriggered): movie 0xc9 queued (nextMovie, triggered = 1,
+// movieEnable = 1) and shell + 0x1a308, shell + 0x1a364 cleared. Triggered (1), movieTimer past 10 and no movie
+// playing: triggered and movieTimer cleared, initUINonPersistantGlobalVars, uiInitScreens(viewGetViewCs(0)),
+// movieEnable = 1, screen = 0, nextMovie = 0, then on to setPov from pov_x/y/z[0].
+TMB_ROUTINE(0x194338, "uiPlayCreditsMovieEtc__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSetPov = 0x18f658, kFieldCount = 0x1f6a48, kInitVars = 0x19c240, kViewCs = 0x1fd238, kInitScreens = 0x18f868,
+        kPovSet = 0x194378, kCounted = 0x194388, kVarsSet = 0x1943f8, kGotCs = 0x194400, kScreensSet = 0x194408
+    };
+    uint32_t *f = call.ctx->fu;
+    const auto finish = [&] { call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
+        call.leave(s3, 0x480000);
+        call.leave(s2, 0x480000);
+        call.leave(s1, 0x480000);
+        call.leave(v0, sym::pov_x);
+        call.leave(v1, sym::pov_y);
+        call.leave(a0, sym::pov_z);
+        f[12] = call.read<uint32_t>(sym::pov_x + 0x74);
+        f[13] = call.read<uint32_t>(sym::pov_y + 0x74);
+        f[14] = call.read<uint32_t>(sym::pov_z + 0x74);
+        if (call.callGuest(8, kSetPov, kPovSet))
+            return;
+        [[fallthrough]];
+    case kPovSet:
+        call.leave(v0, call.read<uint32_t>(sym::movieTimer) + 1);
+        call.write<uint32_t>(sym::movieTimer, call.reg(v0));
+        if (call.callGuest(8, kFieldCount, kCounted))
+            return;
+        [[fallthrough]];
+    case kCounted:
+    {
+        const int32_t state = call.read<int32_t>(sym::creditsMovieTriggered);
+        call.leave(s0, static_cast<uint32_t>(state));
+        call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+        if (state == 0)
+        {
+            const uint32_t base = call.read<uint32_t>(sym::shell) + 0x18000;
+            call.leave(a1, 1);
+            call.leave(a0, 0xc9);
+            call.leave(v0, 0x18000);
+            call.write<uint32_t>(sym::nextMovie, 0xc9);
+            call.leave(v1, base);
+            call.write<uint32_t>(sym::creditsMovieTriggered, 1);
+            call.write<uint32_t>(sym::movieEnable, 1);
+            call.write<uint32_t>(base + 0x2308, 0);
+            call.write<uint32_t>(base + 0x2364, 0);
+            return finish();
+        }
+        call.leave(v0, 1);
+        if (state != 1)
+            return finish();
+        const int32_t timer = call.read<int32_t>(sym::movieTimer);
+        call.leave(v0, timer < 11);
+        if (timer < 11)
+            return finish();
+        const int32_t playing = call.read<int32_t>(sym::movieIsPlaying);
+        call.leave(v0, static_cast<uint32_t>(playing));
+        if (playing != 0)
+            return finish();
+        call.write<uint32_t>(sym::creditsMovieTriggered, 0);
+        call.write<uint32_t>(sym::movieTimer, 0);
+        if (call.callGuest(8, kInitVars, kVarsSet))
+            return;
+        [[fallthrough]];
+    }
+    case kVarsSet:
+        call.leave(a0, 0);
+        if (call.callGuest(8, kViewCs, kGotCs))
+            return;
+        [[fallthrough]];
+    case kGotCs:
+        call.move(a0, v0);
+        if (call.callGuest(8, kInitScreens, kScreensSet))
+            return;
+        [[fallthrough]];
+    case kScreensSet:
+        f[12] = call.read<uint32_t>(call.reg(s1) + 0x6238);
+        f[13] = call.read<uint32_t>(call.reg(s2) + 0x63f0);
+        f[14] = call.read<uint32_t>(call.reg(s3) + 0x65a8);
+        call.write<uint32_t>(sym::movieEnable, call.reg(s0));
+        finish();
+        call.write<uint32_t>(sym::screen, 0);
+        call.write<uint32_t>(sym::nextMovie, 0);
+        call.jumpGuest(kSetPov);
+        return;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x194338, 0x194378u, 0x194388u, 0x1943f8u, 0x194400u, 0x194408u);
+TMB_WAITS(0x194338);
+
+// void uiFadeCSAlpha(int screen, int item, int mode, int check): steps the alpha (byte +0xb of the element's +0x20)
+// of item `item` of the screen's layout (shell + 0x1f90 + row * 0x3c0 + item * 0x30; row 3 for screens 4, 0x1e and
+// 0x1f) by 128 / fadeLength: mode 2 sets it to 0, 3 to 0x80, 0 fades down (to 0 once the step reaches it), 1 fades
+// up (to 0x80 at the top). With check == 1, screenFading[screen] is cleared once mode 2 or 0 reaches 0 or mode 1
+// reaches 0x80, else set to 1 (mode 3 included).
+TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12
+    };
+    enum : uint32_t
+    {
+        kDivide = 0x199da8, kClear = 0x199e8c
+    };
+    auto *ctx = call.ctx;
+    const auto clearFading = [&]
+    {
+        call.leave(v0, sym::screenFading);
+        call.leave(v1, (call.reg(t2) << 2) + sym::screenFading);
+        call.write<uint32_t>(call.reg(v1), 0);
+    };
+    if (call.from == kClear)
+        return clearFading();
+    if (call.from != 0)
+        return;
+    call.move(t0, a1);
+    call.move(t2, a0);
+    call.move(t1, a2);
+    call.leave(t3, 0x80);
+    call.leave(t4, 0);
+    const int64_t screen = static_cast<int64_t>(call.reg64(t2));
+    if (screen == 4 || screen == 0x1e || screen == 0x1f)
+        call.leave(a0, 3);
+    const uint32_t length = call.read<uint32_t>(sym::fadeLength);
+    call.leave(v0, length);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x3c0));
+    call.leave(a2, 2);
+    bozo::div(ctx->hi, ctx->lo, 0x80, length);
+    call.leave(a0, 0x30);
+    if (length == 0)
+    {
+        ctx->pc = kDivide;
+        bozo_break(call.ram, ctx, call.rt, 0x7u);
+    }
+    const uint32_t shell = call.read<uint32_t>(sym::shell);
+    call.leave(v1, call.reg(v1) + 0x1f90);
+    call.leave(v0, shell + call.reg(v1));
+    call.leave64(a1, ctx->lo);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), 0x30));
+    call.leave(v1, 0 - call.reg(a1));
+    const int64_t mode = static_cast<int64_t>(call.reg64(t1));
+    if (mode == 0)
+        call.move(a1, v1);
+    call.leave(t0, call.reg(v0) + call.reg(a0));
+    const uint32_t item = call.reg(t0);
+    bool stepped = true; // reaching L_199e68 (v0 = 1)
+    if (mode == 2)
+    {
+        call.leave(v0, call.read<uint32_t>(item + 0x20));
+        call.write<uint8_t>(call.reg(v0) + 0xb, 0);
+    }
+    else if (mode == 3)
+    {
+        call.leave(v0, 0x80);
+        call.leave(v1, call.read<uint32_t>(item + 0x20));
+        call.write<uint8_t>(call.reg(v1) + 0xb, 0x80);
+    }
+    else if (mode == 0)
+    {
+        call.leave(a0, call.read<uint32_t>(item + 0x20));
+        call.leave(v1, 0 - call.reg(a1));
+        call.leave(v0, call.read<uint8_t>(call.reg(a0) + 0xb) + call.reg(a1));
+        call.write<uint8_t>(call.reg(a0) + 0xb, static_cast<uint8_t>(call.reg(v0)));
+        call.leave(a0, call.read<uint32_t>(item + 0x20));
+        call.leave(v0, call.read<uint8_t>(call.reg(a0) + 0xb));
+        call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
+        if (call.reg64(v1) == 0)
+            call.write<uint8_t>(call.reg(a0) + 0xb, 0);
+        else
+        {
+            call.leave(v0, 1);
+            stepped = false;
+        }
+    }
+    else if (mode == 1)
+    {
+        call.leave(v0, call.read<uint32_t>(item + 0x20));
+        call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0xb) + call.reg(a1));
+        call.write<uint8_t>(call.reg(v0) + 0xb, static_cast<uint8_t>(call.reg(v1)));
+        call.leave(a0, call.read<uint32_t>(item + 0x20));
+        call.leave(v1, call.read<uint8_t>(call.reg(a0) + 0xb));
+        call.leave(v0, 0x80 - call.reg(v1));
+        const bool under = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0));
+        call.leave(v0, 0x80 < static_cast<int64_t>(call.reg64(v1)));
+        if (!under || call.reg64(v0) != 0)
+            call.write<uint8_t>(call.reg(a0) + 0xb, 0x80);
+        else
+        {
+            call.leave(v0, 1);
+            stepped = false;
+        }
+    }
+    else
+    {
+        call.leave(v0, 1);
+        stepped = false;
+    }
+    if (stepped)
+        call.leave(v0, 1);
+    call.leave(v0, 2);
+    if (static_cast<int64_t>(call.reg64(a3)) != 1)
+        return;
+    if (mode == 2)
+    {
+        call.leave(v0, call.read<uint32_t>(item + 0x20));
+        call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0xb));
+        if (call.reg64(v1) == call.reg64(t4))
+            return clearFading();
+    }
+    call.leave(v0, 1);
+    if (mode == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(item + 0x20));
+        call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0xb));
+        call.leave(v0, 1);
+        if (call.reg64(v1) == call.reg64(t4))
+        {
+            if (call.checkpoint(32, kClear))
+                return;
+            return clearFading();
+        }
+    }
+    call.leave(v0, 0x480000);
+    if (mode == 1)
+    {
+        call.leave(v0, call.read<uint32_t>(item + 0x20));
+        call.leave(v1, call.read<uint8_t>(call.reg(v0) + 0xb));
+        call.leave(v0, 0x480000);
+        if (call.reg64(v1) == call.reg64(t3))
+        {
+            if (call.checkpoint(32, kClear))
+                return;
+            return clearFading();
+        }
+    }
+    call.leave(v1, call.reg(t2) << 2);
+    call.leave(v0, sym::screenFading);
+    call.leave(a0, 1);
+    call.leave(v1, call.reg(v1) + sym::screenFading);
+    call.write<uint32_t>(call.reg(v1), 1);
+}
+TMB_RESUMES(0x199d58, 0x199e8cu);
+
+namespace
+{
+    // The pads' button layouts (inputSetAlternateButtons(pad, uiControls[pad])) and vibration
+    // (inputSetPlayerActuator(pad, uiVibrator[pad] != 0)), set for the four pads by the two options routines below.
+    enum : uint32_t
+    {
+        drai_kAlternateButtons = 0x1d85d0, drai_kPlayerActuator = 0x1d82f8
+    };
+}
+
+// void acceptOptionsSettings(void): the options screen's values made current. Into the game (game + 0x1a8000):
+// +0x6668 uiMono, +0x6658/+0x665c/+0x6660/+0x6664 uiControls[0..3], +0x6654 uiDifficulty. Into the shell (shell +
+// 0x18000): +0x216c uiSFXVolume, +0x2170 uiMusicVolume, +0x2178.. uiVibrator[0..3], +0x2174 uiBrightnessFactor,
+// +0x2390 uiMono != 0. The _restore copies of each (uiControls_restore, uiVibrator_restore too). Then
+// snd_SetMasterVolume(0, sfx) and (1, music), oldUiSFXVolume and oldUiMusicVolume, the four pads' button layouts and
+// vibration (the last call a tail jump). s0 uiControls, s1 uiVibrator, s2-s4 0x480000, s5 mono != 0.
+TMB_ROUTINE(0x193300, "acceptOptionsSettings__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14,
+        t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMasterVolume = 0x1bb758,
+        kSfxSet = 0x193434, kMusicSet = 0x193440, kButtons0 = 0x19345c, kButtons1 = 0x193468, kButtons2 = 0x193474,
+        kButtons3 = 0x193480, kVibrate0 = 0x193490, kVibrate1 = 0x1934a0, kVibrate2 = 0x1934b0
+    };
+    uint32_t *f = call.ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+    {
+        const uint32_t game = call.read<uint32_t>(sym::game) + 0x1a8000;
+        const uint32_t mono = call.read<uint32_t>(sym::uiMono);
+        call.leave(t4, mono);
+        call.open64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x60}});
+        const uint32_t shell = call.read<uint32_t>(sym::shell) + 0x18000;
+        call.leave(a2, game);
+        call.leave(a3, shell);
+        call.leave(s3, 0x480000);
+        call.leave(s2, 0x480000);
+        call.leave(s1, sym::uiVibrator);
+        const uint32_t sfx = call.read<uint32_t>(sym::uiSFXVolume);
+        call.leave(s0, sym::uiControls);
+        const uint32_t music = call.read<uint32_t>(sym::uiMusicVolume);
+        call.leave(s5, call.reg64(t4) != 0);
+        call.write<uint32_t>(game + 0x6668, mono);
+        call.leave(a1, sfx);
+        call.write<uint32_t>(shell + 0x216c, sfx);
+        call.leave(t7, 0x480000);
+        call.write<uint32_t>(shell + 0x2170, music);
+        call.leave(s4, 0x480000);
+        const uint32_t controls = sym::uiControls, vibrator = sym::uiVibrator;
+        const uint32_t c0 = call.read<uint32_t>(controls), v0Value = call.read<uint32_t>(vibrator);
+        call.write<uint32_t>(game + 0x6658, c0);
+        call.leave(a0, 0);
+        call.write<uint32_t>(shell + 0x2178, v0Value);
+        const uint32_t c1 = call.read<uint32_t>(controls + 4), v1Value = call.read<uint32_t>(vibrator + 4);
+        call.write<uint32_t>(game + 0x665c, c1);
+        call.write<uint32_t>(shell + 0x217c, v1Value);
+        const uint32_t c2 = call.read<uint32_t>(controls + 8), v2Value = call.read<uint32_t>(vibrator + 8);
+        call.write<uint32_t>(game + 0x6660, c2);
+        call.write<uint32_t>(shell + 0x2180, v2Value);
+        const uint32_t difficulty = call.read<uint32_t>(sym::uiDifficulty);
+        const uint32_t v3Value = call.read<uint32_t>(vibrator + 12), c3 = call.read<uint32_t>(controls + 12);
+        call.write<uint32_t>(shell + 0x2184, v3Value);
+        call.write<uint32_t>(game + 0x6654, difficulty);
+        f[0] = call.read<uint32_t>(sym::uiBrightnessFactor);
+        const uint32_t ambient = call.read<uint32_t>(sym::uiAmbient);
+        call.write<uint32_t>(game + 0x6664, c3);
+        call.write<uint32_t>(sym::uiMusicVolume_restore, music);
+        call.write<uint32_t>(sym::uiMono_restore, mono);
+        call.write<uint32_t>(sym::uiSFXVolume_restore, sfx);
+        call.write<uint32_t>(sym::uiDifficulty_restore, difficulty);
+        call.write<uint32_t>(shell + 0x2174, f[0]);
+        call.write<uint32_t>(sym::uiAmbient_restore, ambient);
+        // The _restore copies, from the current values read again.
+        call.leave(t0, call.read<uint32_t>(controls));
+        call.leave(a2, call.read<uint32_t>(vibrator));
+        call.leave(t5, call.read<uint32_t>(controls + 4));
+        call.leave(t6, call.read<uint32_t>(controls + 8));
+        call.leave(v1, call.read<uint32_t>(controls + 12));
+        call.leave(t3, call.read<uint32_t>(vibrator + 4));
+        call.leave(t4, call.read<uint32_t>(vibrator + 8));
+        call.leave(v0, call.read<uint32_t>(vibrator + 12));
+        call.leave(t2, sym::uiVibrator_restore);
+        call.leave(t1, sym::uiControls_restore);
+        call.write<uint32_t>(sym::uiVibrator_restore, call.reg(a2));
+        call.write<uint32_t>(sym::uiControls_restore, call.reg(t0));
+        call.write<uint32_t>(shell + 0x2390, call.reg(s5));
+        call.write<uint32_t>(sym::uiControls_restore + 12, call.reg(v1));
+        call.write<uint32_t>(sym::uiVibrator_restore + 12, call.reg(v0));
+        call.write<uint32_t>(sym::uiControls_restore + 4, call.reg(t5));
+        call.write<uint32_t>(sym::uiControls_restore + 8, call.reg(t6));
+        call.write<uint32_t>(sym::uiVibrator_restore + 4, call.reg(t3));
+        call.write<uint32_t>(sym::uiVibrator_restore + 8, call.reg(t4));
+        if (call.callGuest(8, kMasterVolume, kSfxSet))
+            return;
+        [[fallthrough]];
+    }
+    case kSfxSet:
+        call.leave(a1, call.read<uint32_t>(sym::uiMusicVolume));
+        call.leave(a0, 1);
+        if (call.callGuest(8, kMasterVolume, kMusicSet))
+            return;
+        [[fallthrough]];
+    case kMusicSet:
+        call.leave(v1, call.read<uint32_t>(sym::uiSFXVolume));
+        call.leave(a0, 0);
+        call.leave(v0, call.read<uint32_t>(sym::uiMusicVolume));
+        call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x6b60));
+        call.write<uint32_t>(sym::oldUiSFXVolume, call.reg(v1));
+        call.write<uint32_t>(sym::oldUiMusicVolume, call.reg(v0));
+        if (call.callGuest(8, drai_kAlternateButtons, kButtons0))
+            return;
+        [[fallthrough]];
+    case kButtons0:
+        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+        call.leave(a0, 1);
+        if (call.callGuest(8, drai_kAlternateButtons, kButtons1))
+            return;
+        [[fallthrough]];
+    case kButtons1:
+        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
+        call.leave(a0, 2);
+        if (call.callGuest(8, drai_kAlternateButtons, kButtons2))
+            return;
+        [[fallthrough]];
+    case kButtons2:
+        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 12));
+        call.leave(a0, 3);
+        if (call.callGuest(8, drai_kAlternateButtons, kButtons3))
+            return;
+        [[fallthrough]];
+    case kButtons3:
+        call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x6b70));
+        call.leave(a0, 0);
+        call.leave(a1, call.reg64(a1) != 0);
+        if (call.callGuest(8, drai_kPlayerActuator, kVibrate0))
+            return;
+        [[fallthrough]];
+    case kVibrate0:
+        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 4));
+        call.leave(a0, 1);
+        call.leave(a1, call.reg64(a1) != 0);
+        if (call.callGuest(8, drai_kPlayerActuator, kVibrate1))
+            return;
+        [[fallthrough]];
+    case kVibrate1:
+        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+        call.leave(a0, 2);
+        call.leave(a1, call.reg64(a1) != 0);
+        if (call.callGuest(8, drai_kPlayerActuator, kVibrate2))
+            return;
+        [[fallthrough]];
+    case kVibrate2:
+        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 12));
+        call.leave(a0, 3);
+        call.leave(a1, call.reg64(a1) != 0);
+        call.close64(0x70, {{ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.jumpGuest(drai_kPlayerActuator);
+        return;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x193300, 0x193434u, 0x193440u, 0x19345cu, 0x193468u, 0x193474u, 0x193480u, 0x193490u, 0x1934a0u, 0x1934b0u);
+TMB_WAITS(0x193300);
+
+// void setLoadedOptionsSettings(void): the reverse of acceptOptionsSettings, from the values loaded into the shell
+// (shell + 0x18000) and the game (game + 0x1a8000): uiVibrator[0..3] from shell +0x2178.., uiControls[0..3] from game
+// +0x6658.., uiMono +0x6668, uiSFXVolume +0x216c, uiMusicVolume +0x2170, uiDifficulty +0x6654, uiBrightnessFactor
+// +0x2174, uiAmbient = (int)(brightness * 24); the _restore copies; shell +0x2390 = mono != 0. Then the master
+// volumes, the four pads' layouts and vibration, oldUiSFXVolume/oldUiMusicVolume, uiSaveSettings and uiLoadSettings
+// cleared.
+TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13,
+        t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, t8 = 24, t9 = 25,
+        fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMasterVolume = 0x1bb758,
+        kSfxSet = 0x193614, kMusicSet = 0x193620, kButtons0 = 0x19362c, kButtons1 = 0x193638, kButtons2 = 0x193644,
+        kButtons3 = 0x193650, kVibrate0 = 0x193664, kVibrate1 = 0x193674, kVibrate2 = 0x193684, kVibrate3 = 0x193694
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0xa0, {{s6, 0x60}, {s5, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x90},
+                           {s7, 0x70}, {s4, 0x40}, {fp, 0x80}});
+        const uint32_t shell = call.read<uint32_t>(sym::shell) + 0x18000;
+        call.leave(a3, shell);
+        call.leave(s2, 0x480000);
+        call.leave(s1, sym::uiVibrator);
+        call.leave(s0, sym::uiControls);
+        const uint32_t game = call.read<uint32_t>(sym::game) + 0x1a8000;
+        call.leave(s5, 0x480000);
+        call.leave(s3, 0x480000);
+        call.leave(fp, call.read<uint32_t>(shell + 0x2178));
+        call.leave(a2, game);
+        call.leave(t2, call.read<uint32_t>(game + 0x6668));
+        call.leave(v1, sym::uiControls_restore);
+        call.leave(t1, call.read<uint32_t>(shell + 0x216c));
+        call.leave(t0, sym::uiVibrator_restore);
+        call.leave(t7, call.read<uint32_t>(shell + 0x2170));
+        call.leave(s6, call.reg64(t2) != 0);
+        call.leave(t9, call.read<uint32_t>(game + 0x6658));
+        call.move(a1, t1);
+        call.write<uint32_t>(sym::uiVibrator, call.reg(fp));
+        call.leave(a0, 0);
+        call.write<uint32_t>(sym::uiControls, call.reg(t9));
+        call.leave(t8, call.read<uint32_t>(shell + 0x217c));
+        call.leave(s7, call.read<uint32_t>(game + 0x665c));
+        f[1] = call.read<uint32_t>(shell + 0x2174);
+        call.leave(at, 0x41c00000); // 24.0f
+        f[0] = 0x41c00000;
+        call.write<uint32_t>(sym::uiVibrator + 4, call.reg(t8));
+        call.write<uint32_t>(sym::uiControls + 4, call.reg(s7));
+        f[0] = bozo::fmul(ctx, f[1], f[0]);
+        call.leave(s4, call.read<uint32_t>(shell + 0x2180));
+        call.leave(t6, call.read<uint32_t>(game + 0x6660));
+        call.write<uint32_t>(sym::uiVibrator + 8, call.reg(s4));
+        f[2] = bozo::ps2f::toInt(f[0]);
+        call.leave(t3, f[2]);
+        call.write<uint32_t>(sym::uiControls + 8, call.reg(t6));
+        call.leave(v0, call.read<uint32_t>(game + 0x6654));
+        call.leave(t5, call.read<uint32_t>(shell + 0x2184));
+        call.leave(t4, call.read<uint32_t>(game + 0x6664));
+        call.write<uint32_t>(sym::uiMusicVolume_restore, call.reg(t7));
+        call.write<uint32_t>(sym::uiDifficulty_restore, call.reg(v0));
+        call.write<uint32_t>(sym::uiDifficulty, call.reg(v0));
+        call.write<uint32_t>(sym::uiMono, call.reg(t2));
+        call.write<uint32_t>(sym::uiSFXVolume, call.reg(t1));
+        call.write<uint32_t>(sym::uiMusicVolume, call.reg(t7));
+        call.write<uint32_t>(sym::uiAmbient, call.reg(t3));
+        call.write<uint32_t>(sym::uiVibrator + 12, call.reg(t5));
+        call.write<uint32_t>(sym::uiControls + 12, call.reg(t4));
+        call.write<uint32_t>(sym::uiMono_restore, call.reg(t2));
+        call.write<uint32_t>(sym::uiSFXVolume_restore, call.reg(t1));
+        call.write<uint32_t>(sym::uiBrightnessFactor, f[1]);
+        call.write<uint32_t>(sym::uiAmbient_restore, call.reg(t3));
+        call.write<uint32_t>(sym::uiVibrator_restore, call.reg(fp));
+        call.write<uint32_t>(sym::uiControls_restore, call.reg(t9));
+        call.write<uint32_t>(shell + 0x2390, call.reg(s6));
+        call.write<uint32_t>(sym::uiControls_restore + 4, call.reg(s7));
+        call.write<uint32_t>(sym::uiVibrator_restore + 8, call.reg(s4));
+        call.write<uint32_t>(sym::uiControls_restore + 12, call.reg(t4));
+        call.write<uint32_t>(sym::uiVibrator_restore + 12, call.reg(t5));
+        call.write<uint32_t>(sym::uiControls_restore + 8, call.reg(t6));
+        call.write<uint32_t>(sym::uiVibrator_restore + 4, call.reg(t8));
+        if (call.callGuest(8, kMasterVolume, kSfxSet))
+            return;
+        [[fallthrough]];
+    }
+    case kSfxSet:
+        call.leave(a1, call.read<uint32_t>(sym::uiMusicVolume));
+        call.leave(a0, 1);
+        if (call.callGuest(8, kMasterVolume, kMusicSet))
+            return;
+        [[fallthrough]];
+    case kMusicSet:
+        call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x6b60));
+        call.leave(a0, 0);
+        if (call.callGuest(8, drai_kAlternateButtons, kButtons0))
+            return;
+        [[fallthrough]];
+    case kButtons0:
+        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+        call.leave(a0, 1);
+        if (call.callGuest(8, drai_kAlternateButtons, kButtons1))
+            return;
+        [[fallthrough]];
+    case kButtons1:
+        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
+        call.leave(a0, 2);
+        if (call.callGuest(8, drai_kAlternateButtons, kButtons2))
+            return;
+        [[fallthrough]];
+    case kButtons2:
+        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 12));
+        call.leave(a0, 3);
+        if (call.callGuest(8, drai_kAlternateButtons, kButtons3))
+            return;
+        [[fallthrough]];
+    case kButtons3:
+        call.leave(v0, 0x480000);
+        call.leave(a0, 0);
+        call.leave(a1, call.read<uint32_t>(sym::uiVibrator));
+        call.leave(a1, call.reg64(a1) != 0);
+        if (call.callGuest(8, drai_kPlayerActuator, kVibrate0))
+            return;
+        [[fallthrough]];
+    case kVibrate0:
+        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 4));
+        call.leave(a0, 1);
+        call.leave(a1, call.reg64(a1) != 0);
+        if (call.callGuest(8, drai_kPlayerActuator, kVibrate1))
+            return;
+        [[fallthrough]];
+    case kVibrate1:
+        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+        call.leave(a0, 2);
+        call.leave(a1, call.reg64(a1) != 0);
+        if (call.callGuest(8, drai_kPlayerActuator, kVibrate2))
+            return;
+        [[fallthrough]];
+    case kVibrate2:
+        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 12));
+        call.leave(a0, 3);
+        call.leave(a1, call.reg64(a1) != 0);
+        if (call.callGuest(8, drai_kPlayerActuator, kVibrate3))
+            return;
+        [[fallthrough]];
+    case kVibrate3:
+        call.leave(v0, call.read<uint32_t>(sym::uiSFXVolume));
+        call.leave(v1, call.read<uint32_t>(sym::uiMusicVolume));
+        call.close64(0xa0, {{ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30},
+                            {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.write<uint32_t>(sym::oldUiSFXVolume, call.reg(v0));
+        call.write<uint32_t>(sym::oldUiMusicVolume, call.reg(v1));
+        call.write<uint32_t>(sym::uiSaveSettings, 0);
+        call.write<uint32_t>(sym::uiLoadSettings, 0);
+        return;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x1934e0, 0x193614u, 0x193620u, 0x19362cu, 0x193638u, 0x193644u, 0x193650u, 0x193664u, 0x193674u, 0x193684u, 0x193694u);
+TMB_WAITS(0x1934e0);
+
+// void uiIncognito(void): the start-up screen before the title. With checkCard_1114 set: uiGetInput and the UiMemCard's
+// (shell + 0x19ec0) initialStartup. If shell + 0x19fe0 is set: setLoadedOptionsSettings, memcardInitDone = 1, the card
+// reset(true), okToPlayCopyright = 1, checkCard_1114 = 0, uiSetPov(0x1d, false); then while okToPlayCopyright:
+// movieElapsedTime_1115 = fields since movieStartTime and copyrightTimer counted up (unless negative). At 12 with no
+// movie playing the copyright movie is queued (nextMovie = -1, movieEnable = 1, copyrightTimer = -1,
+// gAllowInteruption = 0, movieStartTime now). After it (copyrightTimer -1) incogTimer counts up; at 12 with no movie
+// playing: screen = nextScreen = 0, transitioning = 1, movieStartTime now, gAllowInteruption, nextMovie and incogTimer
+// cleared. gAllowInteruption = 1 past 600 fields with copyrightTimer at 13 or more, or past 300 with it at -1.
+TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetInput = 0x199880, kInitialStartup = 0x19e808, kApplySettings = 0x1934e0, kReset = 0x19e388,
+        kSetPov = 0x19e2d8, kFieldCount = 0x1f6a48,
+        kInput = 0x199bb4, kStarted = 0x199bc8, kApplied = 0x199bec, kWasReset = 0x199c08, kPovSet = 0x199c1c,
+        kTimed = 0x199c30, kQueued = 0x199c6c, kLeft = 0x199cc8
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
+    const auto elapsedOver = [&](uint32_t limitBits)
+    {
+        f[1] = bozo::ps2f::fromInt(call.read<uint32_t>(sym::movieElapsedTime_1115));
+        call.leave(at, limitBits);
+        f[0] = limitBits;
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+        call.leave(v0, 1);
+        return bozo::fcond(ctx);
+    };
+    uint32_t from = call.from;
+    if (from == 0)
+    {
+        const int32_t check = call.read<int32_t>(sym::checkCard_1114);
+        call.leave(v0, static_cast<uint32_t>(check));
+        call.open64(0x20, {{ra, 0x10}, {s0, 0}});
+        if (check != 0)
+        {
+            if (call.callGuest(8, kGetInput, kInput))
+                return;
+            from = kInput;
+        }
+        else
+            from = kStarted;
+    }
+    if (from == kInput)
+    {
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(a0, call.reg(v0) + 0x19ec0);
+        if (call.callGuest(8, kInitialStartup, kStarted))
+            return;
+        from = kStarted;
+    }
+    if (from == kStarted)
+    {
+        const uint32_t base = call.read<uint32_t>(sym::shell) + 0x18000;
+        call.leave(v1, 0x18000);
+        call.leave(v0, base);
+        call.leave(a0, call.read<uint32_t>(base + 0x1fe0));
+        if (call.reg64(a0) == 0)
+            return finish();
+        call.leave(s0, 1);
+        if (call.callGuest(8, kApplySettings, kApplied))
+            return;
+        from = kApplied;
+    }
+    if (from == kApplied)
+    {
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.write<uint32_t>(sym::memcardInitDone, call.reg(s0));
+        call.leave(a0, call.reg(v0) + 0x19ec0);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kReset, kWasReset))
+            return;
+        from = kWasReset;
+    }
+    if (from == kWasReset)
+    {
+        call.write<uint32_t>(sym::okToPlayCopyright, call.reg(s0));
+        call.leave(a0, 0x1d);
+        call.write<uint32_t>(sym::checkCard_1114, 0);
+        call.leave(a1, 0);
+        if (call.callGuest(8, kSetPov, kPovSet))
+            return;
+        from = kPovSet;
+    }
+    if (from == kPovSet)
+    {
+        const int32_t ok = call.read<int32_t>(sym::okToPlayCopyright);
+        call.leave(v0, static_cast<uint32_t>(ok));
+        call.leave(a1, call.read<uint32_t>(sym::copyrightTimer));
+        if (ok != 0)
+        {
+            if (call.callGuest(8, kFieldCount, kTimed))
+                return;
+            from = kTimed;
+        }
+    }
+    if (from == kTimed)
+    {
+        call.leave(v1, call.read<uint32_t>(sym::movieStartTime));
+        call.leave(a1, call.read<uint32_t>(sym::copyrightTimer));
+        call.leave(v0, call.reg(v0) - call.reg(v1));
+        call.write<uint32_t>(sym::movieElapsedTime_1115, call.reg(v0));
+        if (static_cast<int32_t>(call.reg(a1)) >= 0)
+        {
+            call.leave(a1, call.reg(a1) + 1);
+            call.write<uint32_t>(sym::copyrightTimer, call.reg(a1));
+        }
+    }
+    if (from == kPovSet || from == kTimed)
+    {
+        // The copyright movie queued at 12.
+        bool queue = static_cast<int32_t>(call.reg(a1)) >= 12;
+        call.leave(v0, 0xffffffff);
+        if (queue)
+        {
+            call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+            queue = call.reg64(v0) == 0;
+            call.leave(v0, 0xffffffff);
+        }
+        if (queue)
+        {
+            if (call.callGuest(8, kFieldCount, kQueued))
+                return;
+            from = kQueued;
+        }
+    }
+    if (from == kQueued)
+    {
+        call.leave(a1, 0xffffffff);
+        call.leave(v1, 0xffffffff);
+        call.leave(a0, 1);
+        call.write<uint32_t>(sym::movieStartTime, call.reg(v0));
+        call.write<uint32_t>(sym::nextMovie, 0xffffffff);
+        call.write<uint32_t>(sym::movieEnable, 1);
+        call.write<uint32_t>(sym::copyrightTimer, 0xffffffff);
+        call.write<uint32_t>(sym::gAllowInteruption, 0);
+        call.leave(v0, 0xffffffff);
+    }
+    if (from == kPovSet || from == kTimed || from == kQueued)
+    {
+        // After the movie the incognito timer counts up; at 12 the title follows.
+        const bool after = static_cast<int64_t>(call.reg64(a1)) == -1;
+        call.leave(v0, call.read<uint32_t>(sym::incogTimer));
+        if (after)
+        {
+            call.write<uint32_t>(sym::incogTimer, call.reg(v0) + 1);
+            call.leave(v0, call.read<uint32_t>(sym::incogTimer));
+        }
+        bool leave = static_cast<int32_t>(call.reg(v0)) >= 12;
+        call.leave(v0, static_cast<int32_t>(call.reg(a1)) < 13);
+        if (leave)
+        {
+            call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+            leave = call.reg64(v0) == 0;
+            call.leave(v0, static_cast<int32_t>(call.reg(a1)) < 13);
+        }
+        if (leave)
+        {
+            call.write<uint32_t>(sym::screen, 0);
+            call.write<uint32_t>(sym::nextScreen, 0);
+            if (call.callGuest(8, kFieldCount, kLeft))
+                return;
+            from = kLeft;
+        }
+    }
+    if (from == kLeft)
+    {
+        call.leave(v1, 1);
+        call.write<uint32_t>(sym::movieStartTime, call.reg(v0));
+        call.write<uint32_t>(sym::transitioning, 1);
+        call.write<uint32_t>(sym::gAllowInteruption, 0);
+        call.write<uint32_t>(sym::nextMovie, 0);
+        call.write<uint32_t>(sym::incogTimer, 0);
+        call.leave(a1, call.read<uint32_t>(sym::copyrightTimer));
+        call.leave(v0, static_cast<int32_t>(call.reg(a1)) < 13);
+    }
+    if (from != kPovSet && from != kTimed && from != kQueued && from != kLeft)
+        return;
+    // Interruptible: past 600 fields with copyrightTimer at 13 or more, past 300 with it at -1.
+    const bool early = call.reg64(v0) != 0;
+    call.leave(v0, 0xffffffff);
+    bool allow = false;
+    bool tryShort = true;
+    if (!early)
+    {
+        if (elapsedOver(0x44160000))
+        {
+            allow = true;
+            tryShort = false;
+        }
+        else
+            call.leave(v0, 0xffffffff);
+    }
+    if (tryShort && static_cast<int64_t>(call.reg64(a1)) == -1)
+        allow = elapsedOver(0x43960000);
+    if (allow)
+        call.write<uint32_t>(sym::gAllowInteruption, call.reg(v0));
+    finish();
+}
+TMB_RESUMES(0x199b98, 0x199bb4u, 0x199bc8u, 0x199becu, 0x199c08u, 0x199c1cu, 0x199c30u, 0x199c6cu, 0x199cc8u);
+TMB_WAITS(0x199b98);
+
+// void printGameDescription(int mode): the game mode's description in the font (colour 0x6c, 0x1a, 0x1c; sizes to
+// fit 0x2c x 0x16 at 0.9), centred at sub-pixel (0x1400, 0x14a0). Modes 1-7 through the table at 0x4ec640: 1
+// "CHOOSE A CAR AND ADVANCE..." (0x4ec468), 2 "CHOOSE A CAR AND ARENA..." (0x4ec4b0), 3 the endless mode's text
+// (0x4ec500) then printHighScore(shell + 0x19e3c), 4 "TWO PLAYERS FIGHT AS A TEAM." (0x4ec5b8), 5 nothing, 6 "TWO TO
+// FOUR PLAYERS..." (0x4ec560), 7 "TWO PLAYERS CHOOSE AN ARENA..." (0x4ec5d8). The last call a tail jump.
+TMB_ROUTINE(0x19c940, "printGameDescription__Fi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSetColor = 0x1c4258, kFitSizes = 0x1c45d0, kSetCursor = 0x1c47b8, kPrintCentered = 0x1c4568,
+        kPrintHighScore = 0x19cb20,
+        kColored = 0x19c96c, kSized = 0x19c98c, kPrinted3 = 0x19ca3c,
+        kTable = 0x4ec640, kScale = 0x4f9564, // 0.9f (gp - 0x590c)
+        // The table's targets (mode 1..7) and the cursor calls' return addresses.
+        kMode1 = 0x19c9b4, kMode2 = 0x19c9e8, kMode3 = 0x19ca1c, kMode4 = 0x19ca9c, kMode5 = 0x19cb04,
+        kMode6 = 0x19ca68, kMode7 = 0x19cad0
+    };
+    struct Text
+    {
+        uint32_t target, cursorSet, text;
+    };
+    static constexpr Text kTexts[] = {
+        {kMode1, 0x19c9c4, 0x4ec468}, {kMode2, 0x19c9f8, 0x4ec4b0}, {kMode3, 0x19ca2c, 0x4ec500},
+        {kMode6, 0x19ca78, 0x4ec560}, {kMode4, 0x19caac, 0x4ec5b8}, {kMode7, 0x19cae0, 0x4ec5d8},
+    };
+    uint32_t *f = call.ctx->fu;
+    const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
+    uint32_t from = call.from;
+    if (from == 0)
+    {
+        call.open64(0x40, {{s0, 0}, {s2, 0x20}, {s1, 0x10}, {ra, 0x30}});
+        call.leave(a1, 0x6c);
+        call.leave(a2, 0x1a);
+        call.move(s0, a0);
+        call.leave(a0, 0);
+        call.leave(a3, 0x1c);
+        if (call.callGuest(8, kSetColor, kColored))
+            return;
+        from = kColored;
+    }
+    if (from == kColored)
+    {
+        call.leave(s1, 0x140);
+        f[12] = call.read<uint32_t>(kScale);
+        call.leave(a0, 0);
+        call.leave(a1, 0x2c);
+        call.leave(a2, 0x16);
+        f[13] = f[12];
+        call.leave(s2, 0x14a);
+        if (call.callGuest(8, kFitSizes, kSized))
+            return;
+        from = kSized;
+    }
+    const Text *text = nullptr;
+    if (from == kSized)
+    {
+        call.leave(v1, call.reg(s0) - 1);
+        const bool inTable = call.reg64(v1) < 7;
+        call.leave(v0, 0x4f0000);
+        if (!inTable)
+            return finish();
+        call.leave(v1, (call.reg(v1) << 2) + kTable);
+        call.leave(v0, kTable);
+        const uint32_t target = call.read<uint32_t>(call.reg(v1));
+        call.leave(a0, target);
+        if (target == kMode5)
+            return finish();
+        for (const Text &t : kTexts)
+            if (t.target == target)
+                text = &t;
+        if (!text)
+        {
+            call.jumpGuest(target);
+            return;
+        }
+        call.leave(a1, call.reg(s1) << 4);
+        call.leave(a2, call.reg(s2) << 4);
+        call.leave(a0, 0);
+        if (call.callGuest(8, kSetCursor, text->cursorSet))
+            return;
+        from = text->cursorSet;
+    }
+    for (const Text &t : kTexts)
+        if (t.cursorSet == from)
+            text = &t;
+    if (text && text->target != kMode3)
+    {
+        call.leave(a1, text->text);
+        call.leave(a0, 0);
+        finish();
+        call.jumpGuest(kPrintCentered);
+        return;
+    }
+    if (text)
+    {
+        call.leave(a0, 0);
+        call.leave(a1, text->text);
+        if (call.callGuest(8, kPrintCentered, kPrinted3))
+            return;
+        from = kPrinted3;
+    }
+    if (from == kPrinted3)
+    {
+        const uint32_t base = call.read<uint32_t>(sym::shell) + 0x18000;
+        call.leave(v0, 0x18000);
+        call.leave(v1, base);
+        call.leave(a0, call.read<uint32_t>(base + 0x1e3c));
+        finish();
+        call.jumpGuest(kPrintHighScore);
+    }
+}
+TMB_RESUMES(0x19c940, 0x19c96cu, 0x19c98cu, 0x19c9c4u, 0x19c9f8u, 0x19ca2cu, 0x19ca3cu, 0x19ca78u, 0x19caacu, 0x19cae0u);
+
+// void uiPlayMidgameMovie(void): setPov from pov_x/y/z[screen], movieTimer counted up, startTimeOut = now; s6 the
+// fields since movieStartTime. Not triggered (midGameMovieTriggered): movie 0x85 queued (0x88 in the mode at shell +
+// 0x1a35c == 4), triggered = 1. Triggered (1) with the black movie not yet (midGameBlackMovieTriggered), movieTimer
+// past 10 and no movie playing: movie 0x88 queued, the black one triggered. Either: movieTimer and gAllowInteruption
+// cleared, movieStartTime = now. Both triggered (1), movieTimer past 10, no movie playing: shell + 0x19fd4 cleared,
+// uiGetInput, the game saved (saveGame(84) of the UiMemCard at shell + 0x19ec0); a failed save with shell + 0x19f88
+// at 1 ends there; else with shell + 0x1a188 set the card is reset(true) and shell + 0x19fe4, + 0x19f88 = 1 (and the
+// routine ends), else setPov from pov_x/y/z[90], screen = 90, both triggers and movieTimer cleared. Then
+// gAllowInteruption = 1 past 300 fields.
+TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSetPov = 0x18f658, kFieldCount = 0x1f6a48, kGetInput = 0x199880, kSaveGame = 0x19eb78, kReset = 0x19e388,
+        kPovSet = 0x193b88, kCounted = 0x193b98, kNow = 0x193ba0, kQueued = 0x193c44, kInput = 0x193c90,
+        kSaved = 0x193ca0, kWasReset = 0x193cd8, kPovReset = 0x193d1c
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    const auto finish = [&]
+    {
+        call.close64(0x80, {{ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10},
+                            {s0, 0}});
+    };
+    uint32_t from = call.from;
+    if (from == 0)
+    {
+        const uint32_t offset = call.read<uint32_t>(sym::screen) << 2;
+        call.open64(0x80, {{s5, 0x50}, {s3, 0x30}, {s4, 0x40}, {s6, 0x60}, {s1, 0x10}, {ra, 0x70}, {s2, 0x20},
+                           {s0, 0}});
+        call.leave(s5, 0x480000);
+        call.leave(s3, 0x480000);
+        call.leave(s4, 0x480000);
+        call.leave(a0, sym::pov_z + offset);
+        call.leave(v1, sym::pov_x + offset);
+        call.leave(a1, sym::pov_y);
+        call.leave(v0, sym::pov_y + offset);
+        f[12] = call.read<uint32_t>(sym::pov_x + offset);
+        f[13] = call.read<uint32_t>(sym::pov_y + offset);
+        f[14] = call.read<uint32_t>(sym::pov_z + offset);
+        if (call.callGuest(8, kSetPov, kPovSet))
+            return;
+        from = kPovSet;
+    }
+    if (from == kPovSet)
+    {
+        call.leave(v0, call.read<uint32_t>(sym::movieTimer) + 1);
+        call.write<uint32_t>(sym::movieTimer, call.reg(v0));
+        if (call.callGuest(8, kFieldCount, kCounted))
+            return;
+        from = kCounted;
+    }
+    if (from == kCounted)
+    {
+        call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+        if (call.callGuest(8, kFieldCount, kNow))
+            return;
+        from = kNow;
+    }
+    if (from == kNow)
+    {
+        call.leave(v1, call.read<uint32_t>(sym::movieStartTime));
+        call.leave(s1, call.read<uint32_t>(sym::midGameMovieTriggered));
+        call.leave(s6, call.reg(v0) - call.reg(v1));
+        call.move(a1, s1);
+        bool queue = false;
+        if (call.reg64(s1) == 0)
+        {
+            const uint32_t base = call.read<uint32_t>(sym::shell) + 0x18000;
+            call.leave(a1, 4);
+            call.leave(a0, base);
+            const int32_t kind = call.read<int32_t>(base + 0x235c);
+            call.leave(v1, static_cast<uint32_t>(kind));
+            call.write<uint32_t>(sym::nextMovie, kind != 4 ? 0x85 : 0x88);
+            call.leave(v0, 1);
+            call.leave(s1, 1);
+            call.write<uint32_t>(sym::movieEnable, 1);
+            call.write<uint32_t>(sym::midGameMovieTriggered, 1);
+            queue = true;
+        }
+        else
+        {
+            call.leave(v1, call.read<uint32_t>(sym::midGameBlackMovieTriggered));
+            call.move(a0, v1);
+            call.leave(v0, 1);
+            if (call.reg64(v1) == 0 && static_cast<int64_t>(call.reg64(s1)) == 1)
+            {
+                const int32_t timer = call.read<int32_t>(sym::movieTimer);
+                call.leave(v0, 1);
+                if (timer >= 11)
+                {
+                    const int32_t playing = call.read<int32_t>(sym::movieIsPlaying);
+                    call.leave(v0, 1);
+                    if (playing == 0)
+                    {
+                        call.leave(v0, 0x88);
+                        call.leave(v1, 1);
+                        call.write<uint32_t>(sym::nextMovie, 0x88);
+                        call.write<uint32_t>(sym::movieEnable, call.reg(s1));
+                        call.write<uint32_t>(sym::midGameBlackMovieTriggered, 1);
+                        queue = true;
+                    }
+                }
+            }
+            if (!queue)
+            {
+                // Both triggered: the save once the black movie is over.
+                from = kPovReset;
+                if (static_cast<int64_t>(call.reg64(a0)) == 1)
+                {
+                    const bool both = call.reg64(a1) == call.reg64(v1);
+                    const int32_t timer = call.read<int32_t>(sym::movieTimer);
+                    call.leave(v0, static_cast<uint32_t>(timer));
+                    if (both)
+                    {
+                        const int32_t playing = call.read<int32_t>(sym::movieIsPlaying);
+                        call.leave(v0, static_cast<uint32_t>(playing));
+                        if (timer >= 11)
+                        {
+                            const uint32_t shell = call.read<uint32_t>(sym::shell);
+                            call.leave(v0, shell);
+                            if (playing == 0)
+                            {
+                                call.leave(s0, 0x18000);
+                                call.leave(s2, 0x19ec0);
+                                call.leave(v0, shell + 0x18000);
+                                call.write<uint32_t>(shell + 0x18000 + 0x1fd4, 0);
+                                if (call.callGuest(8, kGetInput, kInput))
+                                    return;
+                                from = kInput;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (queue)
+        {
+            call.write<uint32_t>(sym::movieTimer, 0);
+            call.write<uint32_t>(sym::gAllowInteruption, 0);
+            if (call.callGuest(8, kFieldCount, kQueued))
+                return;
+            from = kQueued;
+        }
+    }
+    if (from == kQueued)
+    {
+        call.write<uint32_t>(sym::movieStartTime, call.reg(v0));
+        from = kPovReset;
+    }
+    if (from == kInput)
+    {
+        call.leave(a0, call.read<uint32_t>(sym::shell) + call.reg(s2));
+        call.leave(a1, 0x54);
+        if (call.callGuest(8, kSaveGame, kSaved))
+            return;
+        from = kSaved;
+    }
+    if (from == kSaved)
+    {
+        const bool saved = call.reg64(v0) != 0;
+        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        call.leave(a0, shell);
+        const uint32_t base = shell + call.reg(s0);
+        call.leave(v0, base);
+        if (!saved)
+        {
+            call.leave(v1, call.read<uint32_t>(base + 0x1f88));
+            if (call.reg64(v1) == call.reg64(s1))
+                return finish();
+        }
+        call.leave(v1, call.read<uint32_t>(base + 0x2188));
+        call.leave(a0, shell + call.reg(s2));
+        if (call.reg64(v1) != 0)
+        {
+            call.leave(a1, 1);
+            if (call.callGuest(8, kReset, kWasReset))
+                return;
+            from = kWasReset;
+        }
+        else
+        {
+            call.leave(v0, call.reg(s3) + 0x6238);
+            call.leave(v1, call.reg(s4) + 0x63f0);
+            call.leave(a0, call.reg(s5) + 0x65a8);
+            f[12] = call.read<uint32_t>(call.reg(v0) + 0x168);
+            call.leave(v0, 0x5a);
+            f[13] = call.read<uint32_t>(call.reg(v1) + 0x168);
+            f[14] = call.read<uint32_t>(call.reg(a0) + 0x168);
+            call.write<uint32_t>(sym::screen, 0x5a);
+            call.write<uint32_t>(sym::midGameMovieTriggered, 0);
+            call.write<uint32_t>(sym::midGameBlackMovieTriggered, 0);
+            call.write<uint32_t>(sym::movieTimer, 0);
+            if (call.callGuest(8, kSetPov, kPovReset))
+                return;
+            from = kPovReset;
+        }
+    }
+    if (from == kWasReset)
+    {
+        const uint32_t base = call.read<uint32_t>(sym::shell) + call.reg(s0);
+        call.leave(v0, base);
+        call.write<uint32_t>(base + 0x1fe4, call.reg(s1));
+        call.write<uint32_t>(base + 0x1f88, call.reg(s1));
+        return finish();
+    }
+    if (from != kPovReset)
+        return;
+    f[1] = bozo::ps2f::fromInt(call.reg(s6));
+    call.leave(at, 0x43960000); // 300.0f
+    f[0] = 0x43960000;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave(v0, 1);
+    if (bozo::fcond(ctx))
+        call.write<uint32_t>(sym::gAllowInteruption, 1);
+    finish();
+}
+TMB_RESUMES(0x193b28, 0x193b88u, 0x193b98u, 0x193ba0u, 0x193c44u, 0x193c90u, 0x193ca0u, 0x193cd8u, 0x193d1cu);
+TMB_WAITS(0x193b28);
+
+// void uiGameModes_MP(void): the multiplayer modes menu. uiCheckPads cleared, printGameDescription(
+// whichModeDescription), uiGetInput, the cursor switch (shell + 0xa4) off. Up or down: playUpOrDownSound, the three
+// highlight switches (+0xa8, +0xac, +0xb0) off, the mode (shell + 0x19bec) stepped (up -1, down +1) and wrapped
+// (past 4 to 2, below 2 to 4), whichModeDescription from it (2: 6, 3: 4, 4: 7), then on to hierSetSwitch(the mode's
+// switch (shell + 0xa0 + mode * 4), 1). x: shell sound 2, flashEnable = buttonToFlash = 1; mode 3: shell + 0x1a360 =
+// 2, + 0x1a35c = 4, nextMovie = nextScreen = 3, transitioning; mode 2: + 0x1a35c = 6, nextScreen = 0x16,
+// transitioning; mode 4: + 0x1a360 = 2, + 0x1a35c = 7, nextScreen = 5, nextMovie = 0x45, transitioning,
+// firstLSMovieHasPlayed and currentLevel cleared. Triangle: back (transitioning, flashEnable = 1, nextMovie =
+// buttonToFlash = 2, nextScreen = 0) and on to shell sound 3.
+TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kDescribe = 0x19c940, kGetInput = 0x199880, kSetSwitch = 0x1d4ff8, kUpDownSound = 0x179788,
+        kShellSound = 0x179720,
+        kDescribed = 0x19542c, kInput = 0x195434, kCursorOff = 0x19544c, kSounded = 0x195474, kOff1 = 0x195484,
+        kOff2 = 0x195494, kOff3 = 0x1954a4, kSelected = 0x195578
+    };
+    const auto finish = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
+    const auto shellBase = [&] { return call.read<uint32_t>(sym::shell); };
+    uint32_t from = call.from;
+    if (from == 0)
+    {
+        call.leave(a0, call.read<uint32_t>(sym::whichModeDescription));
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.leave(s1, 0xffffffff);
+        call.leave(s0, 1);
+        call.write<uint32_t>(sym::uiCheckPads, 0);
+        if (call.callGuest(8, kDescribe, kDescribed))
+            return;
+        from = kDescribed;
+    }
+    if (from == kDescribed)
+    {
+        if (call.callGuest(8, kGetInput, kInput))
+            return;
+        from = kInput;
+    }
+    if (from == kInput)
+    {
+        const uint32_t shell = shellBase();
+        call.leave(v1, shell);
+        call.leave(a1, 0);
+        call.leave(v0, call.read<uint32_t>(sym::up_btn));
+        call.leave(a0, call.read<uint32_t>(shell + 0xa4));
+        if (call.reg64(v0) == 0)
+            call.move(s1, s0);
+        if (call.callGuest(8, kSetSwitch, kCursorOff))
+            return;
+        from = kCursorOff;
+    }
+    if (from == kCursorOff)
+    {
+        call.leave(a1, call.read<uint32_t>(sym::up_btn));
+        const bool up = call.reg64(a1) != 0;
+        call.leave(v0, shellBase());
+        bool moved = up;
+        if (!moved)
+        {
+            moved = call.read<uint32_t>(sym::down_btn) != 0;
+            call.leave(v0, shellBase());
+        }
+        if (moved)
+        {
+            call.leave(a0, call.reg(v0) + 0x1a144);
+            if (call.callGuest(8, kUpDownSound, kSounded))
+                return;
+            from = kSounded;
+        }
+        else
+        {
+            // x selects, triangle backs out.
+            const bool x = call.read<uint32_t>(sym::x_btn) != 0;
+            call.leave(v0, shellBase());
+            if (x)
+            {
+                call.leave(a0, call.reg(v0) + 0x1a144);
+                call.leave(a1, 2);
+                if (call.callGuest(8, kShellSound, kSelected))
+                    return;
+                from = kSelected;
+            }
+            else
+            {
+                call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+                if (call.reg64(v0) == 0)
+                    return finish();
+                const uint32_t shell = shellBase();
+                call.leave(v0, shell);
+                call.write<uint32_t>(sym::transitioning, call.reg(s0));
+                call.leave(v1, 2);
+                call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+                call.leave(a0, shell + 0x1a144);
+                call.leave(a1, 3);
+                call.write<uint32_t>(sym::nextMovie, 2);
+                call.write<uint32_t>(sym::buttonToFlash, 2);
+                call.write<uint32_t>(sym::nextScreen, 0);
+                finish();
+                call.jumpGuest(kShellSound);
+                return;
+            }
+        }
+    }
+    // The three highlight switches off.
+    if (from == kSounded || from == kOff1 || from == kOff2)
+    {
+        static constexpr uint32_t kSwitches[][2] = {{kSounded, 0xa8}, {kOff1, 0xac}, {kOff2, 0xb0}};
+        static constexpr uint32_t kNext[] = {kOff1, kOff2, kOff3};
+        for (int i = 0; i < 3; i++)
+        {
+            if (from != kSwitches[i][0])
+                continue;
+            call.leave(v0, shellBase());
+            call.leave(a1, 0);
+            call.leave(a0, call.read<uint32_t>(call.reg(v0) + kSwitches[i][1]));
+            if (call.callGuest(8, kSetSwitch, kNext[i]))
+                return;
+            from = kNext[i];
+        }
+    }
+    if (from == kOff3)
+    {
+        const uint32_t shell = shellBase();
+        call.leave(a2, shell);
+        call.leave(v0, 0x18000);
+        const uint32_t base = shell + 0x18000;
+        call.leave(a0, base);
+        call.leave(v1, call.read<uint32_t>(base + 0x1bec) + call.reg(s1));
+        const int32_t mode = static_cast<int32_t>(call.reg(v1));
+        call.leave(v0, mode < 2);
+        call.leave(v1, 0x10000);
+        if (mode >= 5)
+        {
+            call.write<uint32_t>(base + 0x1bec, 2);
+            call.write<uint32_t>(sym::whichModeDescription, 6);
+        }
+        else if (mode < 2)
+        {
+            call.write<uint32_t>(base + 0x1bec, 4);
+            call.write<uint32_t>(sym::whichModeDescription, 7);
+        }
+        else
+        {
+            call.write<uint32_t>(base + 0x1bec, static_cast<uint32_t>(mode));
+            if (mode == 2)
+                call.write<uint32_t>(sym::whichModeDescription, 6);
+            else if (mode == 3)
+                call.write<uint32_t>(sym::whichModeDescription, 4);
+            else if (mode == 4)
+                call.write<uint32_t>(sym::whichModeDescription, 7);
+        }
+        call.leave(v1, base);
+        const uint32_t current = call.read<uint32_t>(base + 0x1bec);
+        call.leave(a1, 1);
+        call.leave(v0, shell + (current << 2));
+        call.leave(a0, call.read<uint32_t>(shell + (current << 2) + 0xa0));
+        finish();
+        call.jumpGuest(kSetSwitch);
+        return;
+    }
+    if (from != kSelected)
+        return;
+    const uint32_t base = shellBase() + 0x18000;
+    call.leave(v1, base - 0x18000);
+    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    call.leave(a1, base);
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(base + 0x1bec));
+    call.leave(v0, 3);
+    if (static_cast<int64_t>(call.reg64(a0)) == 3)
+    {
+        call.leave(v0, 2);
+        call.leave(v1, 4);
+        call.write<uint32_t>(base + 0x2360, 2);
+        call.write<uint32_t>(base + 0x235c, 4);
+        call.write<uint32_t>(sym::nextMovie, call.reg(a0));
+        call.write<uint32_t>(sym::nextScreen, call.reg(a0));
+        call.write<uint32_t>(sym::transitioning, call.reg(s0));
+    }
+    call.leave(v0, call.read<uint32_t>(base + 0x1bec));
+    call.leave(a0, 2);
+    if (static_cast<int64_t>(call.reg64(v0)) == 2)
+    {
+        call.leave(v0, 6);
+        call.leave(v1, 0x16);
+        call.write<uint32_t>(base + 0x235c, 6);
+        call.write<uint32_t>(sym::nextScreen, 0x16);
+        call.write<uint32_t>(sym::transitioning, call.reg(s0));
+    }
+    call.leave(v1, call.read<uint32_t>(base + 0x1bec));
+    call.leave(v0, 4);
+    if (static_cast<int64_t>(call.reg64(v1)) == 4)
+    {
+        call.write<uint32_t>(base + 0x2360, call.reg(a0));
+        call.leave(v0, 7);
+        call.leave(v1, 5);
+        call.leave(a0, 0x45);
+        call.write<uint32_t>(base + 0x235c, 7);
+        call.write<uint32_t>(sym::nextScreen, 5);
+        call.write<uint32_t>(sym::nextMovie, 0x45);
+        call.write<uint32_t>(sym::transitioning, call.reg(s0));
+        call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+        call.write<uint32_t>(sym::currentLevel, 0);
+    }
+    finish();
+}
+TMB_RESUMES(0x195408, 0x19542cu, 0x195434u, 0x19544cu, 0x195474u, 0x195484u, 0x195494u, 0x1954a4u, 0x195578u);
+TMB_WAITS(0x195408);

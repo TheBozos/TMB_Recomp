@@ -2116,3 +2116,1027 @@ done:
 }
 TMB_RESUMES(0x1a24f0, 0x1a2520u, 0x1a2534u, 0x1a2560u, 0x1a2570u, 0x1a25ccu, 0x1a25e0u, 0x1a2608u, 0x1a2620u, 0x1a2648u, 0x1a2658u, 0x1a2678u, 0x1a26a4u, 0x1a26b0u, 0x1a26c8u, 0x1a26e0u, 0x1a2708u, 0x1a2718u);
 TMB_WAITS(0x1a24f0);
+
+// The screens' step programs: +0x8 holds ten 8-byte member-function pointers (the steps run in turn), +0x58 and +0x80
+// ten words each beside them. The steps are copied from the pointers to member in the rodata from 0x4fb3e8 (no
+// symbol; each a plain function: delta 0, index -1, the function).
+namespace
+{
+    enum : uint32_t
+    {
+        draf_uimemcardCheckSizeOnAllCards = 0x4fb3e8, // &UiMemCard::checkSizeOnAllCards (0x1a1318)
+        draf_uimemcardLoadGlobalData = 0x4fb3f0,      // &UiMemCard::loadGlobalData (0x1a0bd8)
+        draf_uimemcardSelectPort = 0x4fb3f8,          // &UiMemCard::selectPort (0x1a19f0)
+        draf_uimemcardHandleFormat = 0x4fb400,        // &UiMemCard::handleFormat (0x1a1f60)
+        draf_uimemcardCheckSizeRemaining = 0x4fb408,  // &UiMemCard::checkSizeRemaining (0x1a2338)
+        draf_uimemcardAskOverwrite = 0x4fb410,        // &UiMemCard::askOverwrite (0x1a3828)
+        draf_uimemcardSaveGlobalData = 0x4fb418,      // &UiMemCard::saveGlobalData (0x1a04d0)
+        draf_uimemcardAskToSaveEndurance = 0x4fb420,  // &UiMemCard::askToSaveEndurance (0x1a2e78)
+        draf_uimemcardChooseToSave = 0x4fb428,        // &UiMemCard::chooseToSave (0x1a3040)
+        draf_uimemcardSelectSaveSlot = 0x4fb430,      // &UiMemCard::selectSaveSlot (0x1a3760)
+        draf_uimemcardSaveGameData = 0x4fb438,        // &UiMemCard::saveGameData (0x19f968)
+        draf_uimemcardChooseSpOrCoop = 0x4fb440,      // &UiMemCard::chooseSpOrCoop (0x1a24f0)
+        draf_uimemcardSelectGame = 0x4fb448,          // &UiMemCard::selectGame (0x1a27a8)
+        draf_uimemcardSelectLevel = 0x4fb450,         // &UiMemCard::selectLevel (0x1a2c98)
+
+        draf_uimemcardLoop = 0x19e490, // UiMemCard::loop(void)
+    };
+    constexpr uint32_t draf_uimemcardShellPart = 0x18000;
+
+    // Step `slot` of the program (this, s0, + 8 + slot * 8) set from the pointer to member at `member`: `high` takes
+    // the lui of 0x500000, `base` the member's address, `via` the 8 bytes (the original's ldl/ldr, sdl/sdr copy).
+    void draf_uimemcardStep(const Call &call, int slot, uint32_t member, int high, int base, int via)
+    {
+        call.leave(high, 0x500000);
+        call.leave(base, member);
+        const uint64_t step = call.read<uint64_t>(member);
+        call.leave64(via, step);
+        call.write<uint64_t>(call.reg(16) + 8 + slot * 8, step);
+    }
+
+    // The program's words cleared: from v0 (+0x58) each set to the register `value`'s, from v1 (+0x80) each to 0, a0
+    // counting 9 down to -1; the checkpoint at `label` on each turn back. True when the thread left.
+    bool draf_uimemcardClearSteps(const Call &call, int value, uint32_t label)
+    {
+        enum
+        {
+            v0 = 2, v1 = 3, a0 = 4
+        };
+        for (;;)
+        {
+            call.write<uint32_t>(call.reg(v0), call.reg(value));
+            call.leave(a0, call.reg(a0) - 1);
+            call.write<uint32_t>(call.reg(v1), 0);
+            call.leave(v0, call.reg(v0) + 4);
+            call.leave(v1, call.reg(v1) + 4);
+            if (static_cast<int64_t>(call.reg64(a0)) < 0)
+                return false;
+            if (call.checkpoint(32, label))
+                return true;
+        }
+    }
+    // The clearing's start: v1 this + 0x80, v0 this + 0x58, a0 9.
+    void draf_uimemcardClearStart(const Call &call)
+    {
+        call.leave(3, call.reg(16) + 0x80);
+        call.leave(2, call.reg(16) + 0x58);
+        call.leave(4, 9);
+    }
+}
+
+// void UiMemCard::initialStartup(void): when +0x10c is set, it is cleared, +0x104 set, the screen prepared (prep),
+// the program's words cleared (+0x58.., +0x80..), +0x118 cleared and the program set to checkSizeOnAllCards then
+// loadGlobalData; then the screen run (loop). s0 this.
+TMB_ROUTINE(0x19e808, "initialStartup__9UiMemCard", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a2 = 6, s0 = 16, ra = 31, zero = 0
+    };
+    enum : uint32_t { kPrepared = 0x19e830, kClearing = 0x19e840, kLooped = 0x19e898 };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        const uint32_t pending = call.read<uint32_t>(call.reg(s0) + 0x10c);
+        call.leave(v0, 1);
+        if (pending == 0)
+            goto loop;
+        call.write<uint32_t>(call.reg(s0) + 0x10c, 0);
+        call.write<uint32_t>(call.reg(s0) + 0x104, 1);
+        if (call.callGuest(8, memo_kPrep, kPrepared))
+            return;
+        [[fallthrough]];
+    }
+    case kPrepared:
+        draf_uimemcardClearStart(call);
+        [[fallthrough]];
+    case kClearing:
+        if (draf_uimemcardClearSteps(call, zero, kClearing))
+            return;
+        call.write<uint32_t>(call.reg(s0) + 0x118, 0);
+        draf_uimemcardStep(call, 0, draf_uimemcardCheckSizeOnAllCards, v0, a2, v1);
+        draf_uimemcardStep(call, 1, draf_uimemcardLoadGlobalData, v1, a2, v0);
+        break;
+    case kLooped:
+        goto done;
+    default:
+        return;
+    }
+loop:
+    call.move(a0, s0);
+    if (call.callGuest(8, draf_uimemcardLoop, kLooped))
+        return;
+done:
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x19e808, 0x19e830u, 0x19e840u, 0x19e898u);
+
+TMB_WAITS(0x19e808);
+
+// void UiMemCard::loadPrefs(int): when +0x10c is set, it is cleared, the screen prepared (prep), the program's words
+// cleared (+0x58.. to 1, +0x80.. to 0), the save kind (+4) set to 0 and the program set to selectPort then
+// loadGlobalData; then the screen run (loop). s0 this.
+TMB_ROUTINE(0x19e9a8, "loadPrefs__9UiMemCardi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+    };
+    enum : uint32_t { kPrepared = 0x19e9cc, kClearing = 0x19e9e0, kLooped = 0x19ea38 };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10c));
+        if (call.reg64(v0) == 0)
+            goto loop;
+        call.write<uint32_t>(call.reg(s0) + 0x10c, 0);
+        if (call.callGuest(8, memo_kPrep, kPrepared))
+            return;
+        [[fallthrough]];
+    case kPrepared:
+        call.leave(a1, 1);
+        draf_uimemcardClearStart(call);
+        [[fallthrough]];
+    case kClearing:
+        if (draf_uimemcardClearSteps(call, a1, kClearing))
+            return;
+        call.write<uint32_t>(call.reg(s0) + 4, 0);
+        draf_uimemcardStep(call, 0, draf_uimemcardSelectPort, v0, a2, v1);
+        draf_uimemcardStep(call, 1, draf_uimemcardLoadGlobalData, v1, a2, v0);
+        break;
+    case kLooped:
+        goto done;
+    default:
+        return;
+    }
+loop:
+    call.move(a0, s0);
+    if (call.callGuest(8, draf_uimemcardLoop, kLooped))
+        return;
+done:
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x19e9a8, 0x19e9ccu, 0x19e9e0u, 0x19ea38u);
+
+TMB_WAITS(0x19e9a8);
+
+// void UiMemCard::savePrefs(int): when +0x10c is set, it is cleared, the screen prepared (prep), the program's words
+// cleared (+0x58.. to 1, +0x80.. to 0), the save kind (+4) set to 1 and the program set to selectPort, handleFormat,
+// checkSizeRemaining, askOverwrite, saveGlobalData (+0x5c and +0x60 cleared, +0x84 and +0x8c set); then the screen
+// run (loop). s0 this.
+TMB_ROUTINE(0x19e8a8, "savePrefs__9UiMemCardi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, ra = 31
+    };
+    enum : uint32_t { kPrepared = 0x19e8cc, kClearing = 0x19e8e0, kLooped = 0x19e994 };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10c));
+        if (call.reg64(v0) == 0)
+            goto loop;
+        call.write<uint32_t>(call.reg(s0) + 0x10c, 0);
+        if (call.callGuest(8, memo_kPrep, kPrepared))
+            return;
+        [[fallthrough]];
+    case kPrepared:
+        call.leave(a1, 1);
+        draf_uimemcardClearStart(call);
+        [[fallthrough]];
+    case kClearing:
+    {
+        if (draf_uimemcardClearSteps(call, a1, kClearing))
+            return;
+        const uint32_t self = call.reg(s0);
+        call.leave(a0, 1);
+        call.leave(v0, 0x500000);
+        call.write<uint32_t>(self + 4, 1);
+        draf_uimemcardStep(call, 0, draf_uimemcardSelectPort, v0, a3, v1);
+        draf_uimemcardStep(call, 1, draf_uimemcardHandleFormat, v1, a3, v0);
+        call.write<uint32_t>(self + 0x5c, 0);
+        call.leave(v0, 0x500000);
+        call.write<uint32_t>(self + 0x84, 1);
+        draf_uimemcardStep(call, 2, draf_uimemcardCheckSizeRemaining, v0, a3, v1);
+        call.write<uint32_t>(self + 0x60, 0);
+        draf_uimemcardStep(call, 3, draf_uimemcardAskOverwrite, v0, a3, v1);
+        call.write<uint32_t>(self + 0x8c, 1);
+        draf_uimemcardStep(call, 4, draf_uimemcardSaveGlobalData, v0, a2, v1);
+        break;
+    }
+    case kLooped:
+        goto done;
+    default:
+        return;
+    }
+loop:
+    call.move(a0, s0);
+    if (call.callGuest(8, draf_uimemcardLoop, kLooped))
+        return;
+done:
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x19e8a8, 0x19e8ccu, 0x19e8e0u, 0x19e994u);
+
+TMB_WAITS(0x19e8a8);
+
+// void UiMemCard::loadGame(void): unless the current step (the pointer to member at +8 + selection (+0xa8) * 8) is a
+// virtual one (its index +0xa non-zero): +0x10c cleared, +0x100 and +0x104 set, the screen prepared (prep), the
+// program's words cleared (+0x58.. to 1, +0x80.. to 0), the save kind (+4) set to 2 and the program set to
+// selectPort, chooseSpOrCoop, selectGame, selectLevel, loadGlobalData. Then the screen run (loop). s0 this.
+TMB_ROUTINE(0x19ecd0, "loadGame__9UiMemCard", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+    };
+    enum : uint32_t { kPrepared = 0x19ed08, kClearing = 0x19ed18, kLooped = 0x19edbc };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        const uint32_t self = call.reg(s0);
+        call.leave(v0, self + (call.read<uint32_t>(self + 0xa8) << 3));
+        call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(call.reg(v0) + 0xa))));
+        call.leave(v0, 1);
+        if (call.reg64(v1) != 0)
+            goto loop;
+        call.write<uint32_t>(self + 0x10c, 0);
+        call.write<uint32_t>(self + 0x100, 1);
+        call.write<uint32_t>(self + 0x104, 1);
+        if (call.callGuest(8, memo_kPrep, kPrepared))
+            return;
+        [[fallthrough]];
+    }
+    case kPrepared:
+        call.leave(a1, 1);
+        draf_uimemcardClearStart(call);
+        [[fallthrough]];
+    case kClearing:
+        if (draf_uimemcardClearSteps(call, a1, kClearing))
+            return;
+        call.leave(v0, 2);
+        call.leave(v1, 0x500000);
+        call.write<uint32_t>(call.reg(s0) + 4, 2);
+        draf_uimemcardStep(call, 0, draf_uimemcardSelectPort, v1, a2, v0);
+        draf_uimemcardStep(call, 1, draf_uimemcardChooseSpOrCoop, v0, a2, v1);
+        draf_uimemcardStep(call, 2, draf_uimemcardSelectGame, v1, a2, v0);
+        draf_uimemcardStep(call, 3, draf_uimemcardSelectLevel, v0, a2, v1);
+        draf_uimemcardStep(call, 4, draf_uimemcardLoadGlobalData, v1, a2, v0);
+        break;
+    case kLooped:
+        goto done;
+    default:
+        return;
+    }
+loop:
+    call.move(a0, s0);
+    if (call.callGuest(8, draf_uimemcardLoop, kLooped))
+        return;
+done:
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x19ecd0, 0x19ed08u, 0x19ed18u, 0x19edbcu);
+
+TMB_WAITS(0x19ecd0);
+
+// void UiMemCard::saveEndurance(int level): when +0x10c is set: if level is below the shell's endurance count
+// (shell + 0x18000 + 0x1e3c) and +0x124 is clear, only +0xc8 is set (returning 1, the screen not run); else +0x10c
+// cleared, level kept (+0xec), the screen prepared (prep), the program's words cleared (+0x58.. to 1, +0x80.. to 0),
+// the save kind (+4) set to 5 and the program set to askToSaveEndurance, selectPort, handleFormat,
+// checkSizeRemaining, saveGlobalData (+0x88 set, +0x60 cleared), then the screen run (loop). s0 this.
+TMB_ROUTINE(0x19ea48, "saveEndurance__9UiMemCardi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, ra = 31
+    };
+    enum : uint32_t { kPrepared = 0x19eaa8, kClearing = 0x19eab8, kLooped = 0x19eb68 };
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        const uint32_t self = call.reg(s0);
+        const uint32_t pending = call.read<uint32_t>(self + 0x10c);
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (pending == 0)
+            goto loop;
+        call.leave(v1, draf_uimemcardShellPart);
+        call.leave(v0, call.reg(v0) + draf_uimemcardShellPart);
+        call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e3c));
+        call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(a0)) ? 1 : 0);
+        if (call.reg64(a0) != 0)
+        {
+            call.leave(v0, call.read<uint32_t>(self + 0x124));
+            if (call.reg64(v0) == 0)
+            {
+                call.leave(v1, 1);
+                call.leave(v0, 1);
+                call.write<uint32_t>(self + 0xc8, 1);
+                goto done;
+            }
+        }
+        call.write<uint32_t>(self + 0x10c, 0);
+        call.move(a0, s0);
+        call.write<uint32_t>(self + 0xec, call.reg(a1));
+        if (call.callGuest(8, memo_kPrep, kPrepared))
+            return;
+        [[fallthrough]];
+    }
+    case kPrepared:
+        call.leave(a1, 1);
+        draf_uimemcardClearStart(call);
+        [[fallthrough]];
+    case kClearing:
+    {
+        if (draf_uimemcardClearSteps(call, a1, kClearing))
+            return;
+        const uint32_t self = call.reg(s0);
+        call.leave(v1, 5);
+        call.leave(v0, 0x500000);
+        call.write<uint32_t>(self + 4, 5);
+        call.leave(a0, 1);
+        draf_uimemcardStep(call, 0, draf_uimemcardAskToSaveEndurance, v0, a3, v1);
+        draf_uimemcardStep(call, 1, draf_uimemcardSelectPort, v1, a3, v0);
+        draf_uimemcardStep(call, 2, draf_uimemcardHandleFormat, v0, a3, v1);
+        call.write<uint32_t>(self + 0x88, 1);
+        call.leave(v0, 0x500000);
+        call.write<uint32_t>(self + 0x60, 0);
+        draf_uimemcardStep(call, 3, draf_uimemcardCheckSizeRemaining, v0, a2, v1);
+        draf_uimemcardStep(call, 4, draf_uimemcardSaveGlobalData, v1, a1, a3);
+        break;
+    }
+    case kLooped:
+        goto done;
+    default:
+        return;
+    }
+loop:
+    call.move(a0, s0);
+    if (call.callGuest(8, draf_uimemcardLoop, kLooped))
+        return;
+done:
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x19ea48, 0x19eaa8u, 0x19eab8u, 0x19eb68u);
+
+TMB_WAITS(0x19ea48);
+
+// void UiMemCard::saveGame(int): when +0x10c is set, it is cleared, the screen prepared (prep), the program's words
+// cleared (+0x58.. to 1, +0x80.. to 0), the save kind (+4) set to 3 when the shell's game type
+// (shell + 0x18000 + 0x235c) is 1, else 4, and the program set to chooseToSave, selectPort, handleFormat,
+// checkSizeRemaining, selectSaveSlot, askOverwrite, saveGameData (+0x88, +0x94 and +0xc8 set, +0x60, +0x64 and +0x6c
+// cleared); then the screen run (loop). s0 this, a2 the shell.
+TMB_ROUTINE(0x19eb78, "saveGame__9UiMemCardi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, ra = 31
+    };
+    enum : uint32_t { kPrepared = 0x19eb9c, kClearing = 0x19ebb0, kLooped = 0x19ecbc };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10c));
+        if (call.reg64(v0) == 0)
+            goto loop;
+        call.write<uint32_t>(call.reg(s0) + 0x10c, 0);
+        if (call.callGuest(8, memo_kPrep, kPrepared))
+            return;
+        [[fallthrough]];
+    case kPrepared:
+        call.leave(a2, call.read<uint32_t>(sym::shell));
+        call.leave(a1, 1);
+        draf_uimemcardClearStart(call);
+        [[fallthrough]];
+    case kClearing:
+    {
+        if (draf_uimemcardClearSteps(call, a1, kClearing))
+            return;
+        const uint32_t self = call.reg(s0);
+        call.leave(a0, 1);
+        call.leave(v0, call.reg(a2) + draf_uimemcardShellPart);
+        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+        call.leave(v0, call.reg64(v1) != call.reg64(a0) ? 4 : 3);
+        call.write<uint32_t>(self + 4, call.reg(v0));
+        draf_uimemcardStep(call, 0, draf_uimemcardChooseToSave, v0, a2, v1);
+        call.leave(a0, 1);
+        draf_uimemcardStep(call, 1, draf_uimemcardSelectPort, v0, a2, a3);
+        draf_uimemcardStep(call, 2, draf_uimemcardHandleFormat, v1, a2, a3);
+        call.write<uint32_t>(self + 0x88, 1);
+        call.leave(v0, 0x500000);
+        call.write<uint32_t>(self + 0x60, 0);
+        draf_uimemcardStep(call, 3, draf_uimemcardCheckSizeRemaining, v0, a2, a3);
+        call.write<uint32_t>(self + 0x64, 0);
+        draf_uimemcardStep(call, 4, draf_uimemcardSelectSaveSlot, v0, a2, a3);
+        draf_uimemcardStep(call, 5, draf_uimemcardAskOverwrite, v1, a2, a3);
+        call.write<uint32_t>(self + 0x6c, 0);
+        call.leave(v0, 0x500000);
+        call.write<uint32_t>(self + 0x94, 1);
+        draf_uimemcardStep(call, 6, draf_uimemcardSaveGameData, v0, a2, a3);
+        call.write<uint32_t>(self + 0xc8, 1);
+        break;
+    }
+    case kLooped:
+        goto done;
+    default:
+        return;
+    }
+loop:
+    call.move(a0, s0);
+    if (call.callGuest(8, draf_uimemcardLoop, kLooped))
+        return;
+done:
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x19eb78, 0x19eb9cu, 0x19ebb0u, 0x19ecbcu);
+
+TMB_WAITS(0x19eb78);
+
+namespace
+{
+    enum : uint32_t
+    {
+        draf_uimemcardDoStandardAccessChecks = 0x1a39e8, // UiMemCard::doStandardAccessChecks(_MCStatus *)
+        draf_uimemcardSetMaxSelect = 0x1a3b50,           // UiMemCard::setMaxSelect(int)
+    };
+
+    // A line's place (fontSetCursorAtSubPixel(0, x << 4, (y + height * line) << 4): x +0x128, y +0x12c, the line
+    // height +0x11c read into v0 by the caller); `line` the register holding the line, `self` this.
+    bool draf_uimemcardCursor(const Call &call, int self, int line, uint32_t site)
+    {
+        enum
+        {
+            v0 = 2, a0 = 4, a1 = 5, a2 = 6
+        };
+        const uint32_t object = call.reg(self);
+        call.leave(a0, 0);
+        call.leave(a2, call.read<uint32_t>(object + 0x12c));
+        call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(v0), call.reg(line)));
+        call.leave(a1, call.read<uint32_t>(object + 0x128) << 4);
+        call.leave(a2, (call.reg(a2) + call.reg(v0)) << 4);
+        return call.callGuest(8, memo_kFontSetCursor, site);
+    }
+}
+
+// bool UiMemCard::checkSizeRemaining(void): whether the card has room for the save. The six lines of "INSUFFICIENT
+// SPACE ... AND PRESS THE X BUTTON" (the table at 0x4f1608 copied to sp; its third line's buffer sprintf'd "IN %s"
+// with the slot's name, this + 0x148). The card's room is read once (+0x118 clear: doStandardAccessChecks(this, 0),
+// failing returns 0; then MemoryCard::getCardInfo(shell + 0x19e48, &size_1007) twice until two reads agree, +0x118
+// set). Room left (+0xb4 less the save's size +0xb0) above size_1007: the message is shown (+0xac |= 3; the first line
+// large, the others small: textSize(this, 1, 0, line != 0); each line placed and printed centred), the retry prompt
+// set (setButtonPrompt) and 0 returned, +0x118 cleared when +0x144 is set. Else +0xdc takes the selection (+0xa8),
+// the prompt's text (+0x168) is emptied and 1 returned. s0 the line (first the info read), s1 this, s2 the line's text
+// (first 0x19e48).
+TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, ra = 31, sp = 29
+    };
+    enum : uint32_t
+    {
+        kFormatted = 0x1a239c, kChecked = 0x1a23b4, kInfo = 0x1a23c8, kFirstRead = 0x1a23d4, kSecondRead = 0x1a23e8,
+        kLine = 0x1a2428, kLargeSized = 0x1a2440, kSmallSized = 0x1a2458, kPlaced = 0x1a2480, kPrinted = 0x1a2490,
+        kPrompted = 0x1a24a8
+    };
+    constexpr uint32_t kTexts = 0x4f1608, kSlotFormat = 0x4fb460 /* "IN %s" */;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x60, {{s1, 0x30}, {ra, 0x50}, {s2, 0x40}, {s0, 0x20}});
+        call.move(s1, a0);
+        call.leave(v0, 0x4f0000);
+        call.leave(a2, kTexts);
+        const uint64_t lines[3] = {call.read<uint64_t>(kTexts), call.read<uint64_t>(kTexts + 8),
+                                   call.read<uint64_t>(kTexts + 0x10)};
+        call.leave64(v1, lines[0]);
+        call.leave64(a0, lines[1]);
+        call.leave64(a1, lines[2]);
+        for (uint32_t i = 0; i < 3; i++)
+            call.write<uint64_t>(call.sp() + i * 8, lines[i]);
+        call.leave(a2, call.reg(s1) + 0x148);
+        call.leave(a0, call.read<uint32_t>(call.sp() + 8));
+        call.leave(a1, kSlotFormat);
+        if (call.callGuest(8, memo_kSprintf, kFormatted))
+            return;
+    }
+        [[fallthrough]];
+    case kFormatted:
+        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x118));
+        if (call.reg64(v1) != 0)
+        {
+            call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xb4));
+            goto room;
+        }
+        call.move(a0, s1);
+        call.leave(a1, 0);
+        if (call.callGuest(8, draf_uimemcardDoStandardAccessChecks, kChecked))
+            return;
+        [[fallthrough]];
+    case kChecked:
+        call.leave(s2, 0x10000);
+        if (call.reg64(v0) == 0)
+            goto failed;
+        call.leave(s2, memo_kCard);
+        call.leave(a0, call.read<uint32_t>(sym::shell));
+        [[fallthrough]];
+    case kInfo:
+    info:
+        call.leave(a1, sym::size_1007);
+        call.leave(a0, call.reg(a0) + call.reg(s2));
+        if (call.callGuest(8, memo_kGetCardInfo, kFirstRead))
+            return;
+        [[fallthrough]];
+    case kFirstRead:
+        call.leave(a0, call.read<uint32_t>(sym::shell));
+        call.move(s0, v0);
+        call.leave(a1, sym::size_1007);
+        call.leave(a0, call.reg(a0) + call.reg(s2));
+        if (call.callGuest(8, memo_kGetCardInfo, kSecondRead))
+            return;
+        [[fallthrough]];
+    case kSecondRead:
+    {
+        const bool differ = call.reg64(s0) != call.reg64(v0);
+        call.leave(a0, call.read<uint32_t>(sym::shell));
+        if (differ)
+        {
+            if (call.checkpoint(32, kInfo))
+                return;
+            goto info;
+        }
+        call.leave(v0, 1);
+        call.write<uint32_t>(call.reg(s1) + 0x118, 1);
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xb4));
+    }
+    room:
+    {
+        const uint32_t self = call.reg(s1);
+        call.leave(a0, call.read<uint32_t>(self + 0xb0));
+        call.leave(v1, call.read<uint32_t>(sym::size_1007));
+        call.leave(v0, call.reg(v0) - call.reg(a0));
+        call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
+        call.leave(s0, 0);
+        if (call.reg64(v1) == 0)
+        {
+            // Room enough.
+            call.leave(v1, call.read<uint32_t>(self + 0xa8));
+            call.leave(v0, 1);
+            call.write<uint8_t>(self + 0x168, 0);
+            call.write<uint32_t>(self + 0xdc, call.reg(v1));
+            goto done;
+        }
+        call.leave(v0, call.read<uint32_t>(self + 0xac) | 3);
+        call.move(s2, sp);
+        call.write<uint32_t>(self + 0xac, call.reg(v0));
+    }
+        [[fallthrough]];
+    case kLine:
+    line:
+        call.move(a0, s1);
+        call.leave(a1, 1);
+        call.leave(a2, 0);
+        if (call.reg64(s0) != 0)
+        {
+            call.leave(a3, 1);
+            if (call.callGuest(8, memo_kTextSize, kSmallSized))
+                return;
+        }
+        else
+        {
+            call.leave(a3, 0);
+            if (call.callGuest(8, memo_kTextSize, kLargeSized))
+                return;
+        }
+        [[fallthrough]];
+    case kLargeSized:
+    case kSmallSized:
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x11c));
+        {
+            // The line counted before it is placed (s0 + 1 after the mult).
+            const uint32_t height = call.reg(v0);
+            const uint32_t object = call.reg(s1);
+            call.leave(a0, 0);
+            call.leave(a2, call.read<uint32_t>(object + 0x12c));
+            call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, height, call.reg(s0)));
+            call.leave(a1, call.read<uint32_t>(object + 0x128));
+            call.leave(s0, call.reg(s0) + 1);
+            call.leave(a1, call.reg(a1) << 4);
+            call.leave(a2, (call.reg(a2) + call.reg(v0)) << 4);
+            if (call.callGuest(8, memo_kFontSetCursor, kPlaced))
+                return;
+        }
+        [[fallthrough]];
+    case kPlaced:
+        call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+        call.leave(a0, 0);
+        call.leave(s2, call.reg(s2) + 4);
+        if (call.callGuest(8, memo_kFontPrintCentered, kPrinted))
+            return;
+        [[fallthrough]];
+    case kPrinted:
+        call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 6 ? 1 : 0);
+        call.leave(a1, 0x4f0000);
+        if (call.reg64(v0) != 0)
+        {
+            if (call.checkpoint(32, kLine))
+                return;
+            goto line;
+        }
+        call.move(a0, s1);
+        call.leave(a1, memo_kRetryPrompt);
+        if (call.callGuest(8, memo_kSetButtonPrompt, kPrompted))
+            return;
+        [[fallthrough]];
+    case kPrompted:
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x144));
+        if (call.reg64(v0) != 0)
+            call.write<uint32_t>(call.reg(s1) + 0x118, 0);
+        goto failed;
+    default:
+        return;
+    }
+failed:
+    call.leave(v0, 0);
+done:
+    call.close64(0x60, {{ra, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
+}
+TMB_RESUMES(0x1a2338, 0x1a239cu, 0x1a23b4u, 0x1a23c8u, 0x1a23d4u, 0x1a23e8u, 0x1a2428u, 0x1a2440u, 0x1a2458u,
+            0x1a2480u, 0x1a2490u, 0x1a24a8u);
+
+TMB_WAITS(0x1a2338);
+
+// bool UiMemCard::askToSaveEndurance(void): the question "SAVE ENDURANCE SCORES?" under the kills line (+0xec kills:
+// under 2 "YOU KILLED ONE OPPONENT", else "YOU KILLED %d OPPONENTS!" sprintf'd into its buffer; the tables at
+// 0x4f16d0 and 0x4fb4b8 copied to sp and sp + 0x10), over "YES" and "NO"; with +0x124 set, the unlock question's
+// lines (UNLOCK_PROMPT_1026) printed instead. +0xd0 cleared, one choice past the first (setMaxSelect(this, 1)); the
+// two titles and the selected choice (+0xbc + 2) large (textSize(this, 1, 0, 0)), the other small (textSize(this, 0,
+// 0, 0)), each placed and printed centred; then textSize(this, 1, 0, 0). On an answer (+0x144): YES (0) returns 1;
+// NO clears +0xc8, and the shell's +0x18000 + 0x2188 when +0x124 is set, and returns 0. No answer: 0. s0 this, s1 the
+// line, s2 the line's text, s3 the unlock line's text.
+TMB_ROUTINE(0x1a2e78, "askToSaveEndurance__9UiMemCard", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31,
+        sp = 29
+    };
+    enum : uint32_t
+    {
+        kFormatted = 0x1a2f08, kLimited = 0x1a2f1c, kLine = 0x1a2f28, kLargeSized = 0x1a2f54, kSmallSized = 0x1a2f6c,
+        kPlaced = 0x1a2f90, kUnlockPrinted = 0x1a2fa8, kPrinted = 0x1a2fb8, kSized = 0x1a2fe0
+    };
+    constexpr uint32_t kTexts = 0x4f16d0, kKillTexts = 0x4fb4b8, kKillsFormat = 0x4f1730; // "YOU KILLED %d OPPONENTS!"
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x70, {{s0, 0x20}, {ra, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}});
+        const uint32_t sp_ = call.sp();
+        call.leave(v0, 0x4f0000);
+        call.leave(a1, 0x500000);
+        call.move(s0, a0);
+        call.leave(v1, 4);
+        call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xec));
+        call.leave(t1, kTexts);
+        const uint64_t first = call.read<uint64_t>(kTexts), second = call.read<uint64_t>(kTexts + 8);
+        call.leave64(a0, first);
+        call.leave64(a3, second);
+        call.write<uint64_t>(sp_, first);
+        call.write<uint64_t>(sp_ + 8, second);
+        call.leave(a0, static_cast<int64_t>(call.reg64(a2)) < 2 ? 1 : 0);
+        call.leave(t1, kKillTexts);
+        const uint64_t kills = call.read<uint64_t>(kKillTexts);
+        call.leave64(t2, kills);
+        call.write<uint64_t>(sp_ + 0x10, kills);
+        if (call.reg64(a0) != 0)
+            call.leave(v1, 0);
+        call.leave(v0, call.read<uint32_t>(sp_ + 0x10 + call.reg(v1)));
+        call.write<uint32_t>(sp_, call.reg(v0));
+        if (call.reg64(a0) == 0)
+        {
+            call.move(a0, v0);
+            call.leave(a1, kKillsFormat);
+            if (call.callGuest(8, memo_kSprintf, kFormatted))
+                return;
+        }
+    }
+        [[fallthrough]];
+    case kFormatted:
+        call.write<uint32_t>(call.reg(s0) + 0xd0, 0);
+        call.move(a0, s0);
+        call.leave(a1, 1);
+        call.leave(s1, 0);
+        if (call.callGuest(8, draf_uimemcardSetMaxSelect, kLimited))
+            return;
+        [[fallthrough]];
+    case kLimited:
+        call.leave(v0, 0x480000);
+        call.move(s2, sp);
+        call.leave(s3, sym::UNLOCK_PROMPT_1026);
+        [[fallthrough]];
+    case kLine:
+    line:
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xbc) + 2);
+        const bool selected = call.reg64(v0) == call.reg64(s1);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 2 ? 1 : 0);
+        call.move(a0, s0);
+        if (selected || call.reg64(v0) != 0)
+        {
+            call.leave(a1, 1);
+            call.leave(a2, 0);
+            call.leave(a3, 0);
+            if (call.callGuest(8, memo_kTextSize, kLargeSized))
+                return;
+        }
+        else
+        {
+            call.leave(a1, 0);
+            call.leave(a2, 0);
+            call.leave(a3, 0);
+            if (call.callGuest(8, memo_kTextSize, kSmallSized))
+                return;
+        }
+    }
+        [[fallthrough]];
+    case kLargeSized:
+    case kSmallSized:
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x11c));
+        if (draf_uimemcardCursor(call, s0, s1, kPlaced))
+            return;
+        [[fallthrough]];
+    case kPlaced:
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x124));
+        call.leave(a0, 0);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+            if (call.callGuest(8, memo_kFontPrintCentered, kPrinted))
+                return;
+        }
+        else
+        {
+            call.leave(a1, call.read<uint32_t>(call.reg(s3)));
+            if (call.callGuest(8, memo_kFontPrintCentered, kUnlockPrinted))
+                return;
+        }
+        [[fallthrough]];
+    case kPrinted:
+    case kUnlockPrinted:
+        call.leave(s1, call.reg(s1) + 1);
+        call.leave(s2, call.reg(s2) + 4);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 4 ? 1 : 0);
+        call.leave(s3, call.reg(s3) + 4);
+        if (call.reg64(v0) != 0)
+        {
+            if (call.checkpoint(32, kLine))
+                return;
+            goto line;
+        }
+        call.move(a0, s0);
+        call.leave(a1, 1);
+        call.leave(a2, 0);
+        call.leave(a3, 0);
+        if (call.callGuest(8, memo_kTextSize, kSized))
+            return;
+        [[fallthrough]];
+    case kSized:
+    {
+        const uint32_t self = call.reg(s0);
+        call.leave(v0, call.read<uint32_t>(self + 0x144));
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, 0);
+            break;
+        }
+        call.leave(v0, call.read<uint32_t>(self + 0xbc));
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, 1);
+            break;
+        }
+        call.leave(v0, call.read<uint32_t>(self + 0x124));
+        call.write<uint32_t>(self + 0xc8, 0);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v1, call.read<uint32_t>(sym::shell) + 0x18000);
+            call.leave(v0, 0x18000);
+            call.write<uint32_t>(call.reg(v1) + 0x2188, 0);
+        }
+        call.leave(v0, 0);
+        break;
+    }
+    default:
+        return;
+    }
+    call.close64(0x70, {{ra, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
+}
+TMB_RESUMES(0x1a2e78, 0x1a2f08u, 0x1a2f1cu, 0x1a2f28u, 0x1a2f54u, 0x1a2f6cu, 0x1a2f90u, 0x1a2fa8u, 0x1a2fb8u,
+            0x1a2fe0u);
+
+TMB_WAITS(0x1a2e78);
+
+// bool UiMemCard::askOverwrite(void): the overwrite question. Asked once (+0xf0 set): +0xfc set when the card has no
+// global data (TwistedMemoryCard::doesGlobalDataExist on shell + 0x19e48); with +0xfc set there is nothing to
+// overwrite: the prompt's text (+0x168) emptied and 1 returned. Else one choice past the first (setMaxSelect(this,
+// 1)) and the four lines of OVERWRITE_PROMPT_1048 ("OVERWRITE SAVE GAME?"), or OVERWRITE_OPT_PROMPT_1049 ("UPDATE SAVED
+// SETTINGS?") with +0xe4 set, the titles and the selected choice (+0xbc + 2) large, each placed and printed centred;
+// then textSize(this, 1, 0, 0). On an answer (+0x144): YES (0) returns the card's access check (doStandardAccessChecks
+// (this, 0), failing 0) as +0x40 of the card ^ 1; NO with +0xe4 resets the screen (reset(false)), without it steps
+// the selection (+0xa8) back one; both 0. No answer: 0. s0 this, s1 the line, s2/s3 the options' / the game's line.
+TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
+    };
+    enum : uint32_t
+    {
+        kExists = 0x1a386c, kLimited = 0x1a3894, kLine = 0x1a38a8, kLargeSized = 0x1a38d4, kSmallSized = 0x1a38ec,
+        kPlaced = 0x1a3910, kOptionPrinted = 0x1a3928, kPrinted = 0x1a3938, kSized = 0x1a3960, kChecked = 0x1a3984,
+        kReset = 0x1a39b4
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x50, {{s0, 0}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}});
+        call.move(s0, a0);
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xf0));
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xfc));
+            goto asked;
+        }
+        call.leave(s1, 1);
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.write<uint32_t>(call.reg(s0) + 0xf0, call.reg(s1));
+        call.leave(a0, call.reg(v0) + memo_kCard);
+        if (call.callGuest(8, memo_kGlobalExists, kExists))
+            return;
+        [[fallthrough]];
+    case kExists:
+        if (call.reg64(v0) == 0)
+            call.write<uint32_t>(call.reg(s0) + 0xfc, call.reg(s1));
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xfc));
+    asked:
+    {
+        const bool nothing = call.reg64(v0) != 0;
+        call.leave(v0, 1);
+        if (nothing)
+        {
+            call.write<uint8_t>(call.reg(s0) + 0x168, 0);
+            break;
+        }
+        call.move(a0, s0);
+        call.leave(a1, 1);
+        if (call.callGuest(8, draf_uimemcardSetMaxSelect, kLimited))
+            return;
+    }
+        [[fallthrough]];
+    case kLimited:
+        call.leave(s1, 0);
+        call.leave(v1, 0x480000);
+        call.leave(v0, 0x480000);
+        call.leave(s3, sym::OVERWRITE_PROMPT_1048);
+        call.leave(s2, sym::OVERWRITE_OPT_PROMPT_1049);
+        [[fallthrough]];
+    case kLine:
+    line:
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xbc) + 2);
+        const bool selected = call.reg64(v0) == call.reg64(s1);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 2 ? 1 : 0);
+        call.move(a0, s0);
+        call.leave(a2, 0);
+        call.leave(a3, 0);
+        if (selected || call.reg64(v0) != 0)
+        {
+            call.leave(a1, 1);
+            if (call.callGuest(8, memo_kTextSize, kLargeSized))
+                return;
+        }
+        else
+        {
+            call.leave(a1, 0);
+            if (call.callGuest(8, memo_kTextSize, kSmallSized))
+                return;
+        }
+    }
+        [[fallthrough]];
+    case kLargeSized:
+    case kSmallSized:
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x11c));
+        if (draf_uimemcardCursor(call, s0, s1, kPlaced))
+            return;
+        [[fallthrough]];
+    case kPlaced:
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe4));
+        call.leave(a0, 0);
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(a1, call.read<uint32_t>(call.reg(s3)));
+            if (call.callGuest(8, memo_kFontPrintCentered, kPrinted))
+                return;
+        }
+        else
+        {
+            call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+            if (call.callGuest(8, memo_kFontPrintCentered, kOptionPrinted))
+                return;
+        }
+        [[fallthrough]];
+    case kPrinted:
+    case kOptionPrinted:
+        call.leave(s1, call.reg(s1) + 1);
+        call.leave(s3, call.reg(s3) + 4);
+        call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 4 ? 1 : 0);
+        call.leave(s2, call.reg(s2) + 4);
+        if (call.reg64(v0) != 0)
+        {
+            if (call.checkpoint(32, kLine))
+                return;
+            goto line;
+        }
+        call.move(a0, s0);
+        call.leave(a1, 1);
+        call.leave(a2, 0);
+        call.leave(a3, 0);
+        if (call.callGuest(8, memo_kTextSize, kSized))
+            return;
+        [[fallthrough]];
+    case kSized:
+    {
+        const uint32_t self = call.reg(s0);
+        call.leave(v0, call.read<uint32_t>(self + 0x144));
+        if (call.reg64(v0) == 0)
+        {
+            call.leave(v0, 0);
+            break;
+        }
+        call.leave(v0, call.read<uint32_t>(self + 0xbc));
+        if (call.reg64(v0) == 0)
+        {
+            call.move(a0, s0);
+            call.leave(a1, 0);
+            if (call.callGuest(8, draf_uimemcardDoStandardAccessChecks, kChecked))
+                return;
+            goto checked;
+        }
+        call.leave(v0, call.read<uint32_t>(self + 0xe4));
+        call.move(a0, s0);
+        if (call.reg64(v0) != 0)
+        {
+            call.leave(a1, 0);
+            if (call.callGuest(8, memo_kReset, kReset))
+                return;
+            call.leave(v0, 0);
+            break;
+        }
+        call.leave(v0, call.read<uint32_t>(self + 0xa8) - 1);
+        call.write<uint32_t>(self + 0xa8, call.reg(v0));
+        call.leave(v0, 0);
+        break;
+    }
+    case kChecked:
+    checked:
+    {
+        const bool passed = call.reg64(v0) != 0;
+        call.leave(v1, call.read<uint32_t>(sym::shell));
+        if (!passed)
+        {
+            call.leave(v0, 0);
+            break;
+        }
+        call.leave(v1, call.reg(v1) + memo_kCard);
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(call.reg(v1) + 0x40))) ^ 1u);
+        break;
+    }
+    case kReset:
+        call.leave(v0, 0);
+        break;
+    default:
+        return;
+    }
+    call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1a3828, 0x1a386cu, 0x1a3894u, 0x1a38a8u, 0x1a38d4u, 0x1a38ecu, 0x1a3910u, 0x1a3928u, 0x1a3938u,
+            0x1a3960u, 0x1a3984u, 0x1a39b4u);
+
+TMB_WAITS(0x1a3828);

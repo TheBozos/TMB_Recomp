@@ -176,6 +176,23 @@ native at the end; from 4.5 million when only the decompiled routines reached th
 the data in guest RAM (1 min 16 s against 1 min 24 s, the same build, `TMB_BLOCKS=0`). A state saved at frame 3,000 of
 an on run and loaded into another plays the same 1,000 frames on, bit for bit.
 
+## Without the recompiled code
+
+`TMB_CMAKE_ARGS=-DTMB_NO_GENERATED=ON python tools/tmb_build.py ...` builds the game without its recompiled MIPS:
+the generated functions' table stays (the addresses the dispatcher and the resumes go by, the keys `tmb::original`
+finds the decompiled routines by), each generated function an abort that names it (`tools/tmb_no_generated.py`).
+Only `TMB_DECOMP=on` runs it; the check and off need the generated code beside the decompiled.
+
+Nothing generated runs: the 1P route gives main's record (ac0c42592b3f) and the 4P route (`p1..p4_frames.txt`,
+20,000 frames, the four players on the multitap) the same record as the build with the generated code. The game is
+21.6 MB instead of 40.7 MB. `TMB_DECOMP_GENERATED_REPORT=1` lists, in a build with it, the generated functions the
+dispatcher still enters (none on either route).
+
+What is left of the guest: the 32 MB block itself, for the threads' stacks, the engine's I/O buffers (sound, pads), and
+as the place a block is copied back to when something outside the decompiled code touches it; the decompiled routines'
+calling convention (the R5900 registers in `R5900Context`, the guest stack); the HUD, vehicle and contact fixtures
+(`native_original/`, copies of generated blocks), which only the `TMB_NATIVE_*_CHECK` diagnostics run.
+
 ## Done
 
 | File | Routines |

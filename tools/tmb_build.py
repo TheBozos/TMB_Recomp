@@ -60,6 +60,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import struct
 import subprocess
@@ -676,6 +677,8 @@ class Build:
             pkg = os.path.join(self.find_toolchain(), 'pkg-config' + EXE)
             if os.path.isfile(pkg):
                 cmd.append('-DPKG_CONFIG_EXECUTABLE=' + pkg)
+        # TMB_CMAKE_ARGS: more -D options (a developer's: TMB_NO_GENERATED=ON, decomp/README.md).
+        cmd += shlex.split(os.environ.get('TMB_CMAKE_ARGS', ''))
         self.run(cmd + self.fetch_args())
         with open(stamp, 'w', encoding='utf-8') as f:
             f.write(toolchain_key + '\n')

@@ -30,6 +30,9 @@
 // The main image's external table (the recompiler's tmb_table.cpp: what FreeHost::setUp binds by name).
 extern const BozoExternalEntry tmb_external_table[];
 extern const size_t tmb_external_count;
+// The main image's generated functions (the recompiler's tmb_table.cpp).
+extern const BozoFunctionEntry tmb_function_table[];
+extern const size_t tmb_function_count;
 
 namespace tmb::decomp
 {
@@ -400,6 +403,29 @@ namespace tmb::decomp
                 std::abort();
             return run(&g_bound[it->bound], pc, ram, ctx, rt);
         }
+        // TMB_DECOMP_GENERATED_REPORT=1 (on mode): what still enters generated code through the dispatcher. Every generated
+        // function with no override gets one that counts its calls, then runs it; the counts are printed at exit.
+        std::map<uint32_t, uint64_t> *g_generatedCalls = nullptr;
+        void generatedCounted(uint8_t *ram, R5900Context *ctx, Runtime *rt)
+        {
+            ++(*g_generatedCalls)[ctx->pc];
+            rt->functions.generated(ctx->pc)(ram, ctx, rt);
+        }
+        void watchGenerated(Runtime *rt)
+        {
+            if (!std::getenv("TMB_DECOMP_GENERATED_REPORT"))
+                return;
+            g_generatedCalls = new std::map<uint32_t, uint64_t>;
+            size_t watched = 0;
+            for (size_t i = 0; i < tmb_function_count; ++i)
+                if (!rt->functions.override(tmb_function_table[i].address))
+                {
+                    rt->functions.setOverride(tmb_function_table[i].address, &generatedCounted);
+                    ++watched;
+                }
+            std::printf("[tmb:decomp] generated: %zu of %zu functions watched\n", watched, tmb_function_count);
+        }
+        void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt);
         void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             // The native blocks (blocks.h), on mode only: moved out at the first decompiled call (the ELF is loaded),
@@ -411,6 +437,7 @@ namespace tmb::decomp
                 {
                     started = true;
                     blocks::start(ram, rt);
+                    watchGenerated(rt);
                 }
                 blocks::reclaim();
             }
@@ -527,6 +554,9 @@ namespace tmb::decomp
         void summary()
         {
             blocks::report();
+            if (g_generatedCalls)
+                for (const auto &[address, count] : *g_generatedCalls)
+                    std::printf("[tmb:decomp] generated 0x%06x: %llu calls\n", address, static_cast<unsigned long long>(count));
             if (g_originalCounts)
                 for (const auto &[address, count] : *g_originalCounts)
                     std::printf("[tmb:decomp] original 0x%06x: %llu calls\n", address, static_cast<unsigned long long>(count));

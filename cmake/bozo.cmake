@@ -115,7 +115,21 @@ add_custom_command(
     COMMENT "Recompiling TMB")
 # The generated code alone (tools/tmb_build.py's recompile step, before the compile).
 add_custom_target(tmb_recompile DEPENDS ${gen_files})
-add_library(tmb_generated OBJECT ${gen_files})
+# TMB_NO_GENERATED: the game without its recompiled code (decomp/README.md, "Without the recompiled code"): the
+# generated functions' table stays (the addresses, the resume ranges), each function an abort saying it ran. Only
+# TMB_DECOMP=on can run it, the decompiled routines in their place.
+option(TMB_NO_GENERATED "Build the game without its recompiled code (TMB_DECOMP=on only)" OFF)
+if(TMB_NO_GENERATED)
+    add_custom_command(
+        OUTPUT ${gen_dir}/tmb_no_generated.cpp
+        COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/tmb_no_generated.py" ${gen_dir}/tmb_functions.h ${gen_dir}/tmb_no_generated.cpp
+        DEPENDS ${gen_files} "${CMAKE_SOURCE_DIR}/tools/tmb_no_generated.py"
+        COMMENT "Writing the generated functions' stand-ins")
+    add_library(tmb_generated OBJECT ${gen_dir}/tmb_functions.h ${gen_dir}/tmb_table.cpp ${gen_dir}/tmb_no_generated.cpp)
+    target_compile_definitions(tmb_generated PUBLIC TMB_NO_GENERATED=1)
+else()
+    add_library(tmb_generated OBJECT ${gen_files})
+endif()
 add_custom_command(
     OUTPUT ${native_original_dir}/tmb_hud_original.cpp ${native_original_dir}/tmb_hud_original.h
     COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/tmb_hud_fixture.py" ${gen_dir} hud ${native_original_dir}

@@ -8867,3 +8867,940 @@ restore:
 }
 TMB_RESUMES(0x13cc90, 0x13ccf0u, 0x13ccf8u, 0x13cd28u, 0x13cd58u, 0x13cda8u, 0x13cdb4u, 0x13cdc0u, 0x13ce18u, 0x13ce20u, 0x13ce60u, 0x13ce68u, 0x13ce74u, 0x13ceecu, 0x13cf28u, 0x13cf44u, 0x13cf6cu, 0x13cf7cu, 0x13cfe4u, 0x13cfecu, 0x13d028u, 0x13d030u, 0x13d03cu, 0x13d078u, 0x13d104u, 0x13d110u, 0x13d138u, 0x13d148u, 0x13d150u, 0x13d158u, 0x13d160u, 0x13d168u, 0x13d1e4u, 0x13d1f4u, 0x13d210u, 0x13d25cu, 0x13d284u, 0x13d2a0u, 0x13d2c0u, 0x13d2c8u, 0x13d2d0u, 0x13d2e8u, 0x13d2ecu, 0x13d33cu, 0x13d364u, 0x13d374u, 0x13d378u, 0x13d3acu, 0x13d3dcu, 0x13d3ecu, 0x13d408u, 0x13d454u, 0x13d47cu, 0x13d494u, 0x13d49cu, 0x13d4a4u, 0x13d4a8u);
 TMB_WAITS(0x13cc90);
+// void Hud::Update(int view): builds the view's HUD into the packet buffer packetBuf_4fc630 (0x4fc630) and sends it.
+// this (s2): +4 the packet's quadword count, +8 the animation set, +0x1c, +0x598..+0x59b message state, +0x5e0 the
+// player, +0x7e4 the HUD sound state. With the game's mode word (game + 0x1a8000 + 0x6650) 0 (attract/demo): +0 = 0,
+// the radar and weapon CS flags (hudRadarCS/hudWeaponCS[view] +0xc) cleared, and in the first half of each 128-field
+// period "DEMO" is printed centred (font 0, size 0x1e, spacing 4, colour 0x8c/0x64/2, at 320, 15). Otherwise, unless a
+// small rear view (or with +0 clear: done): "x" at (0x145, 1000) (font 0), the buffer's GIF tag (0x1000000000008002 /
+// 0xe: A+D, 2 pairs: ALPHA_1 (0x42) = 0x44, TEST_1 (0x47) = 0x30000) and +4 = 4; small rear view:
+// BuildRearViewEdge. A full view: with fewer than 3 players (game + 0x1b0000 + 0x3db8) BuildRadarStuff, then (4-player
+// layout otherwise) the turbo, energy and health bars at their positions and Build4pSeparater, the kill count
+// ("%3d", player +0x22c4) at (0xfa, 0x3e), the race position or score ("%d" from shell + 0x18000 + 0xa370 [player
+// +0x20b4], or player +0x2108) in green or grey at (0x122, 7); one or two-player screens print the kill count at a
+// screen-display dependent position (viewGetScreenDisplay 0..3, viewIsRearLargeActive). Either way: the reticle
+// (player +0x2140 == 5, +0x224c == 11, +0x22d8 > 0, +0x2350 == 0: BuildReticleStuff; else +0x2360 = 0, +0x235c = 0
+// and both reticle animations (handle +0xfce, channels 0/1) set to frame 0.0), the laser (player +0x24b4 and not
+// +0x475: BuildLaserStuff), BuildSeparator; 400 quadwords or more: printf("Hud overflow, Quad Words = %d\n"). Then
+// the buffer's first word = 0x70000000 | count (a DMA END tag), sceGsSyncPath(0, 0), FlushCache(0), and with 2 or more
+// quadwords a GIF DMA (channel 2), each store behind its native-instruction hook (device path): D2_QWC = 0, D2_TADR =
+// the buffer, D_STAT = 4, D2_CHCR = 0x145. Unless a small rear view: +0x1c and the message bytes cleared,
+// UpdateMessage(), and in mode 3 with shell + 0x18000 + 0x1e38 > 0 "KILLS:%d" centred at (0x226, 0xa). Unless a rear
+// view: UpdateHudSound(this + 0x7e4, player). s4 = view, s5 the buffer's page (0x500000), s0 the buffer or a string
+// buffer on the stack (sp +0x10/+0x20/+0x40), s1 = 0x18000, s3 = position slot * 4. Frame 0xe0, f20 at sp +0xd0.
+TMB_ROUTINE(0x13d908, "Update__3Hudi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, self = 18, s3 = 19, view = 20, bufPage = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kBuildSeparator = 0x13e140, kBuildRearViewEdge = 0x13e3e0, kBuild4pSeparater = 0x13e838, kBuildRadarStuff = 0x13eb40, kBuild4PTurboBar = 0x141338, kBuild4PHealthBar = 0x1415a0, kBuild4PEnergyBar = 0x1418a8, kBuildReticleStuff = 0x141fc0, kBuildLaserStuff = 0x1425b8, kUpdateMessage = 0x142918, kUpdateHudSound = 0x171990, kAnimationGetHandle = 0x1bdc20, kAnimationSetToFrame = 0x1bdf90, kFontDimColor = 0x1c41e8, kFontSetColor = 0x1c4258, kFontSetSize = 0x1c4330, kFontSetDefaultSize = 0x1c4398, kFontSetSpacing = 0x1c4400, kFontSpritePrintXY = 0x1c44a8, kFontSpritePrintCenteredXY = 0x1c44d8, kTimerGetFieldCount = 0x1f6a48, kViewIsRearView = 0x1fdb90, kViewIsRearViewSmall = 0x1fdc00, kViewIsRearLargeActive = 0x1fdc40, kViewGetScreenDisplay = 0x1fe510, kSceGsSyncPath = 0x203c18, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kFlushCache = 0x223820, kHaveFields = 0x13d98c, kDemoSized = 0x13d9a8, kDemoSpaced = 0x13d9b4, kDemoColoured = 0x13d9c8, kDemoPrinted = 0x13d9e0, kDemoDone = 0x13d9e8, kSmallRearKnown = 0x13d9f8, kStarted = 0x13da24, kSmallRearKnown2 = 0x13da68, kRearEdgeBuilt = 0x13da84, kRearKnown = 0x13da94, kRadar4p = 0x13dacc, kTurbo4p = 0x13dae8, kEnergy4p = 0x13db04, kHealth4p = 0x13db20, kSeparator4p = 0x13db30, kKillsColoured = 0x13db50, kKillsDimmed = 0x13db58, kKillsFormatted = 0x13db74, kKillsPrinted = 0x13db88, kKillsDone = 0x13db90, kPositionSized = 0x13dbbc, kPositionGreen = 0x13dbe8, kPositionGreyed = 0x13dc00, kPositionFormatted = 0x13dc2c, kPositionPrinted = 0x13dc40, kScoreSized = 0x13dc50, kScoreColoured = 0x13dc64, kScoreFormatted = 0x13dc80, kScorePrinted = 0x13dc94, kReticleBuilt4p = 0x13dcdc, kReticleHandle1 = 0x13dd08, kReticleReset1 = 0x13dd14, kReticleHandle2 = 0x13dd2c, kReticleReset2 = 0x13dd38, kLaserBuilt4p = 0x13dd60, kRadarBuilt = 0x13dd7c, kHaveDisplay = 0x13dd94, kKillsColoured2 = 0x13ddac, kKillsDimmed2 = 0x13ddb4, kKillsSized2 = 0x13ddbc, kRearLargeKnown = 0x13ddc4, kKillsFormattedRear = 0x13dde4, kKillsPrintedRear = 0x13ddf8, kKillsFormatted0 = 0x13de24, kKillsPrinted0 = 0x13de38, kKillsFormatted2 = 0x13de64, kKillsPrinted2 = 0x13de78, kKillsFormatted1 = 0x13dea4, kKillsPrinted1 = 0x13deb8, kKillsFormatted3 = 0x13dee4, kKillsSized3 = 0x13def0, kKillsPrinted3 = 0x13df04, kKillsDone3 = 0x13df0c, kReticleBuilt = 0x13df54, kReticleHandle3 = 0x13df7c, kReticleReset3 = 0x13df88, kReticleHandle4 = 0x13dfa0, kReticleReset4 = 0x13dfac, kLaserBuilt = 0x13dfd0, kSeparatorBuilt = 0x13dfdc, kOverflowReported = 0x13dff8, kSynced = 0x13e018, kFlushed = 0x13e020, kSmallRearKnown3 = 0x13e06c, kMessageUpdated = 0x13e08c, kKillsFormattedMode3 = 0x13e0d4, kKillsColouredMode3 = 0x13e0e8, kMessagesDone = 0x13e0fc, kRearKnown2 = 0x13e104, kSoundUpdated = 0x13e118, kRadarCleared = 0x13d96c, kDemo = 0x13d984, kPlaying = 0x13d9f0, kStart = 0x13da0c, kFullView = 0x13da8c, kPositionGrey = 0x13dbf0, kPositionFormat = 0x13dc04, kScore = 0x13dc48, kReticle4p = 0x13dc98, kNoReticle4p = 0x13dce4, kResetReticle4p = 0x13dce8, kLaser4p = 0x13dd3c, kFewPlayers = 0x13dd68, kDisplay0 = 0x13de00, kDisplay2 = 0x13de40, kDisplay1 = 0x13de80, kDisplay3 = 0x13dec0, kReticle = 0x13df10, kReticleCheck = 0x13df14, kResetReticle = 0x13df5c, kLaser = 0x13dfb0, kSeparator = 0x13dfd4, kEndTag = 0x13dffc, kEndTagReady = 0x13e000, kSent = 0x13e064, kEpilogue = 0x13e11c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kRadarCleared:
+        goto radarCleared;
+    case kDemo:
+        goto demo;
+    case kHaveFields:
+        goto haveFields;
+    case kDemoSized:
+        goto demoSized;
+    case kDemoSpaced:
+        goto demoSpaced;
+    case kDemoColoured:
+        goto demoColoured;
+    case kDemoPrinted:
+        goto demoPrinted;
+    case kDemoDone:
+        goto demoDone;
+    case kPlaying:
+        goto playing;
+    case kSmallRearKnown:
+        goto smallRearKnown;
+    case kStart:
+        goto start;
+    case kStarted:
+        goto started;
+    case kSmallRearKnown2:
+        goto smallRearKnown2;
+    case kRearEdgeBuilt:
+        goto rearEdgeBuilt;
+    case kFullView:
+        goto fullView;
+    case kRearKnown:
+        goto rearKnown;
+    case kRadar4p:
+        goto radar4p;
+    case kTurbo4p:
+        goto turbo4p;
+    case kEnergy4p:
+        goto energy4p;
+    case kHealth4p:
+        goto health4p;
+    case kSeparator4p:
+        goto separator4p;
+    case kKillsColoured:
+        goto killsColoured;
+    case kKillsDimmed:
+        goto killsDimmed;
+    case kKillsFormatted:
+        goto killsFormatted;
+    case kKillsPrinted:
+        goto killsPrinted;
+    case kKillsDone:
+        goto killsDone;
+    case kPositionSized:
+        goto positionSized;
+    case kPositionGreen:
+        goto positionGreen;
+    case kPositionGrey:
+        goto positionGrey;
+    case kPositionGreyed:
+        goto positionGreyed;
+    case kPositionFormat:
+        goto positionFormat;
+    case kPositionFormatted:
+        goto positionFormatted;
+    case kPositionPrinted:
+        goto positionPrinted;
+    case kScore:
+        goto score;
+    case kScoreSized:
+        goto scoreSized;
+    case kScoreColoured:
+        goto scoreColoured;
+    case kScoreFormatted:
+        goto scoreFormatted;
+    case kScorePrinted:
+        goto scorePrinted;
+    case kReticle4p:
+        goto reticle4p;
+    case kReticleBuilt4p:
+        goto reticleBuilt4p;
+    case kNoReticle4p:
+        goto noReticle4p;
+    case kResetReticle4p:
+        goto resetReticle4p;
+    case kReticleHandle1:
+        goto reticleHandle1;
+    case kReticleReset1:
+        goto reticleReset1;
+    case kReticleHandle2:
+        goto reticleHandle2;
+    case kReticleReset2:
+        goto reticleReset2;
+    case kLaser4p:
+        goto laser4p;
+    case kLaserBuilt4p:
+        goto laserBuilt4p;
+    case kFewPlayers:
+        goto fewPlayers;
+    case kRadarBuilt:
+        goto radarBuilt;
+    case kHaveDisplay:
+        goto haveDisplay;
+    case kKillsColoured2:
+        goto killsColoured2;
+    case kKillsDimmed2:
+        goto killsDimmed2;
+    case kKillsSized2:
+        goto killsSized2;
+    case kRearLargeKnown:
+        goto rearLargeKnown;
+    case kKillsFormattedRear:
+        goto killsFormattedRear;
+    case kKillsPrintedRear:
+        goto killsPrintedRear;
+    case kDisplay0:
+        goto display0;
+    case kKillsFormatted0:
+        goto killsFormatted0;
+    case kKillsPrinted0:
+        goto killsPrinted0;
+    case kDisplay2:
+        goto display2;
+    case kKillsFormatted2:
+        goto killsFormatted2;
+    case kKillsPrinted2:
+        goto killsPrinted2;
+    case kDisplay1:
+        goto display1;
+    case kKillsFormatted1:
+        goto killsFormatted1;
+    case kKillsPrinted1:
+        goto killsPrinted1;
+    case kDisplay3:
+        goto display3;
+    case kKillsFormatted3:
+        goto killsFormatted3;
+    case kKillsSized3:
+        goto killsSized3;
+    case kKillsPrinted3:
+        goto killsPrinted3;
+    case kKillsDone3:
+        goto killsDone3;
+    case kReticle:
+        goto reticle;
+    case kReticleCheck:
+        goto reticleCheck;
+    case kReticleBuilt:
+        goto reticleBuilt;
+    case kResetReticle:
+        goto resetReticle;
+    case kReticleHandle3:
+        goto reticleHandle3;
+    case kReticleReset3:
+        goto reticleReset3;
+    case kReticleHandle4:
+        goto reticleHandle4;
+    case kReticleReset4:
+        goto reticleReset4;
+    case kLaser:
+        goto laser;
+    case kLaserBuilt:
+        goto laserBuilt;
+    case kSeparator:
+        goto separator;
+    case kSeparatorBuilt:
+        goto separatorBuilt;
+    case kOverflowReported:
+        goto overflowReported;
+    case kEndTag:
+        goto endTag;
+    case kEndTagReady:
+        goto endTagReady;
+    case kSynced:
+        goto synced;
+    case kFlushed:
+        goto flushed;
+    case kSent:
+        goto sent;
+    case kSmallRearKnown3:
+        goto smallRearKnown3;
+    case kMessageUpdated:
+        goto messageUpdated;
+    case kKillsFormattedMode3:
+        goto killsFormattedMode3;
+    case kKillsColouredMode3:
+        goto killsColouredMode3;
+    case kMessagesDone:
+        goto messagesDone;
+    case kRearKnown2:
+        goto rearKnown2;
+    case kSoundUpdated:
+        goto soundUpdated;
+    case kEpilogue:
+        goto epilogue;
+    default:
+        return;
+    }
+    call.open64(0xe0, {{view, 0xa0}, {self, 0x80}, {ra, 0xc0}, {bufPage, 0xb0}, {s3, 0x90}, {s1, 0x70}, {s0, 0x60}});
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x1a0000);
+    call.leave64(v1, call.reg64(v1) | 0x8000ull);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.move(self, a0);
+    call.write<uint32_t>(call.sp() + 0xd0, f[20]);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.move(view, a1);
+    if (call.reg64(v1) != 0)
+        goto playing;
+    call.leave(v0, 0x240000);
+    call.leave(a0, call.reg(view) << 2);
+    call.leave(v0, call.reg(v0) - 0x3ab8); // hudRadarCS
+    call.write<uint32_t>(call.reg(self), 0);
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+        goto radarCleared;
+    }
+radarCleared:
+    call.leave(v0, 0x240000);
+    call.leave(v0, call.reg(v0) - 0x3aa8); // hudWeaponCS
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint8_t>(call.reg(v0) + 0xc, 0);
+        goto demo;
+    }
+demo:
+    if (call.callGuest(8, kTimerGetFieldCount, kHaveFields))
+        return;
+haveFields:
+    call.leave64(v0, call.reg64(v0) & 0x7full);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 64);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    if (call.reg64(v0) == 0)
+        goto epilogue;
+    call.leave(a0, 0);
+    call.leave(a1, 0x1e);
+    if (call.callGuest(8, kFontSetSize, kDemoSized)) return;
+demoSized:
+    call.leave(a0, 0);
+    call.leave(a1, 4);
+    if (call.callGuest(8, kFontSetSpacing, kDemoSpaced)) return;
+demoSpaced:
+    call.leave(a0, 0);
+    call.leave(a1, 0x8c);
+    call.leave(a2, 0x64);
+    call.leave(a3, 2);
+    if (call.callGuest(8, kFontSetColor, kDemoColoured)) return;
+demoColoured:
+    call.leave(a3, 0x500000);
+    call.leave(a0, 0);
+    call.leave(a3, call.reg(a3) - 0x54f0);
+    call.leave(a1, 0x140);
+    call.leave(a2, 0xf);
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kDemoPrinted)) return;
+demoPrinted:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetDefaultSize, kDemoDone)) return;
+demoDone:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    goto epilogue;
+playing:
+    call.move(a0, view);
+    if (call.callGuest(8, kViewIsRearViewSmall, kSmallRearKnown)) return;
+smallRearKnown:
+    call.leave(a3, 0x500000);
+    if (call.reg64(v0) != 0)
+        goto start;
+    call.leave(v0, call.read<uint32_t>(call.reg(self)));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    if (call.reg64(v0) == 0)
+        goto epilogue;
+start:
+    call.leave(a0, 0);
+    call.leave(a3, call.reg(a3) - 0x54e8);
+    call.leave(a1, 0x145);
+    call.leave(a2, 0x3e8);
+    call.leave(bufPage, 0x500000);
+    if (call.callGuest(8, kFontSpritePrintXY, kStarted)) return;
+started:
+    call.leave(s0, call.reg(bufPage) - 0x39d0);
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave64(v0, call.reg64(v0) | 0x8002ull);
+    call.leave(v1, 0xe);
+    call.leave(a1, 0x44);
+    call.leave(a2, 0x42);
+    call.leave(a3, 0x30000);
+    call.leave(t0, 0x47);
+    call.write<uint64_t>(call.reg(s0) + 0x10, call.reg64(v0));
+    call.move(a0, view);
+    call.write<uint64_t>(call.reg(s0) + 0x18, call.reg64(v1));
+    call.write<uint64_t>(call.reg(s0) + 0x20, call.reg64(a1));
+    call.write<uint64_t>(call.reg(s0) + 0x28, call.reg64(a2));
+    call.write<uint64_t>(call.reg(s0) + 0x30, call.reg64(a3));
+    call.write<uint64_t>(call.reg(s0) + 0x38, call.reg64(t0));
+    if (call.callGuest(8, kViewIsRearViewSmall, kSmallRearKnown2)) return;
+smallRearKnown2:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 4);
+        if (c)
+            goto fullView;
+    }
+    call.move(a1, s0);
+    call.write<uint32_t>(call.reg(self) + 4, call.reg(v0));
+    call.move(a0, self);
+    call.move(a2, view);
+    if (call.callGuest(8, kBuildRearViewEdge, kRearEdgeBuilt)) return;
+rearEdgeBuilt:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 4));
+    goto endTag;
+fullView:
+    call.move(a0, view);
+    if (call.callGuest(8, kViewIsRearView, kRearKnown)) return;
+rearKnown:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    if (call.reg64(v0) != 0)
+        goto epilogue;
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(a0, 0x1b0000);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
+    call.leave(v0, 4);
+    if (call.reg64(v1) != 0)
+        goto fewPlayers;
+    call.move(a0, self);
+    call.write<uint32_t>(call.reg(self) + 4, call.reg(v0));
+    call.move(a1, s0);
+    call.move(a2, view);
+    if (call.callGuest(8, kBuildRadarStuff, kRadar4p)) return;
+radar4p:
+    call.move(a0, self);
+    call.move(a1, s0);
+    call.leave(a2, 0x102);
+    call.leave(a3, 0xa);
+    call.leave(t0, 0x2e);
+    call.leave(t1, 4);
+    if (call.callGuest(8, kBuild4PTurboBar, kTurbo4p)) return;
+turbo4p:
+    call.move(a0, self);
+    call.move(a1, s0);
+    call.leave(a2, 0x102);
+    call.leave(a3, 0xd);
+    call.leave(t0, 0x2e);
+    call.leave(t1, 4);
+    if (call.callGuest(8, kBuild4PEnergyBar, kEnergy4p)) return;
+energy4p:
+    call.move(a0, self);
+    call.move(a1, s0);
+    call.leave(a2, 0x128);
+    call.leave(a3, 0xf);
+    call.leave(t0, 0xa);
+    call.leave(t1, 0x1c);
+    if (call.callGuest(8, kBuild4PHealthBar, kHealth4p)) return;
+health4p:
+    call.move(a1, s0);
+    call.move(a0, self);
+    call.move(a2, view);
+    if (call.callGuest(8, kBuild4pSeparater, kSeparator4p)) return;
+separator4p:
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x22c4));
+    call.leave(a0, 1);
+    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+        goto killsDone;
+    call.leave(a1, 0xba);
+    call.leave(a2, 0xb4);
+    call.leave(a3, 2);
+    if (call.callGuest(8, kFontSetColor, kKillsColoured)) return;
+killsColoured:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kFontDimColor, kKillsDimmed)) return;
+killsDimmed:
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(s0, call.sp() + 0x10);
+    call.leave(a1, 0x500000);
+    call.move(a0, s0);
+    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x22c4));
+    call.leave(a1, call.reg(a1) - 0x54e0);
+    if (call.callGuest(8, kSprintf, kKillsFormatted)) return;
+killsFormatted:
+    call.move(a3, s0);
+    call.leave(a0, 1);
+    call.leave(a1, 0xfa);
+    call.leave(a2, 0x3e);
+    if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted)) return;
+killsPrinted:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kFontSetDefaultSize, kKillsDone)) return;
+killsDone:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(s1, 0x10000);
+    call.leave64(s1, call.reg64(s1) | 0x8000ull);
+    call.leave(a0, 1);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x230c));
+    if (call.reg64(v1) != call.reg64(a0))
+        goto score;
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(s0, call.read<uint32_t>(call.reg(v0) + 0x20b4));
+    if (call.callGuest(8, kFontSetDefaultSize, kPositionSized)) return;
+positionSized:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(s3, call.reg(s0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2320));
+    call.leave(a0, 1);
+    if (call.reg64(v1) != 0)
+        goto positionGrey;
+    call.leave(a1, 0x1a);
+    call.leave(a2, 0x8e);
+    call.leave(a3, 0x28);
+    if (call.callGuest(8, kFontSetColor, kPositionGreen)) return;
+positionGreen:
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    goto positionFormat;
+positionGrey:
+    call.leave(a1, 0x96);
+    call.leave(a2, 0x96);
+    call.leave(a3, 0x96);
+    if (call.callGuest(8, kFontSetColor, kPositionGreyed)) return;
+positionGreyed:
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+positionFormat:
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0xa370ull);
+    call.leave(s0, call.sp() + 0x20);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a1, 0x500000);
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.leave(a1, call.reg(a1) - 0x54d8);
+    call.leave(a2, call.read<uint32_t>(call.reg(v1)));
+    call.move(a0, s0);
+    if (call.callGuest(8, kSprintf, kPositionFormatted)) return;
+positionFormatted:
+    call.move(a3, s0);
+    call.leave(a0, 0);
+    call.leave(a1, 0x122);
+    call.leave(a2, 7);
+    if (call.callGuest(8, kFontSpritePrintXY, kPositionPrinted)) return;
+positionPrinted:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    goto reticle4p;
+score:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kFontSetDefaultSize, kScoreSized)) return;
+scoreSized:
+    call.leave(a0, 1);
+    call.leave(a1, 0xba);
+    call.leave(a2, 0xb4);
+    call.leave(a3, 2);
+    if (call.callGuest(8, kFontSetColor, kScoreColoured)) return;
+scoreColoured:
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(s0, call.sp() + 0x10);
+    call.leave(a1, 0x500000);
+    call.move(a0, s0);
+    call.leave(a2, call.read<uint8_t>((call.reg(v0) + 0x2108)));
+    call.leave(a1, call.reg(a1) - 0x54d8);
+    if (call.callGuest(8, kSprintf, kScoreFormatted)) return;
+scoreFormatted:
+    call.move(a3, s0);
+    call.leave(a0, 0);
+    call.leave(a1, 0x122);
+    call.leave(a2, 7);
+    if (call.callGuest(8, kFontSpritePrintXY, kScorePrinted)) return;
+scorePrinted:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+reticle4p:
+    call.leave(v1, 5);
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2140));
+    call.move(a2, a1);
+    if (call.reg64(v0) != call.reg64(v1))
+        goto noReticle4p;
+    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x224c));
+    call.leave(v0, 0xb);
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.write<uint32_t>(call.reg(a2) + 0x2360, 0);
+        goto resetReticle4p;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x22d8));
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    {
+        call.write<uint32_t>(call.reg(a2) + 0x2360, 0);
+        goto resetReticle4p;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2350));
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint32_t>(call.reg(a2) + 0x2360, 0);
+        goto resetReticle4p;
+    }
+    call.move(a0, self);
+    call.leave(a1, call.reg(bufPage) - 0x39d0);
+    if (call.callGuest(8, kBuildReticleStuff, kReticleBuilt4p)) return;
+reticleBuilt4p:
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    goto laser4p;
+noReticle4p:
+    call.write<uint32_t>(call.reg(a2) + 0x2360, 0);
+resetReticle4p:
+    call.move(a0, sp);
+    call.write<uint32_t>(call.reg(a2) + 0x235c, 0);
+    call.leave(a3, 0);
+    f[20] = 0;
+    call.leave(a2, 0);
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(a1, call.reg(a1) + 0xfce);
+    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle1)) return;
+reticleHandle1:
+    call.move(a0, sp);
+    f[12] = f[20];
+    if (call.callGuest(8, kAnimationSetToFrame, kReticleReset1)) return;
+reticleReset1:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 8));
+    call.move(a0, sp);
+    call.leave(a2, 0);
+    call.leave(a3, 1);
+    call.leave(a1, call.reg(a1) + 0xfce);
+    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle2)) return;
+reticleHandle2:
+    f[12] = f[20];
+    call.move(a0, sp);
+    if (call.callGuest(8, kAnimationSetToFrame, kReticleReset2)) return;
+reticleReset2:
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+laser4p:
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x24b4));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(self) + 4));
+        goto endTag;
+    }
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x475))));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(self) + 4));
+        goto endTag;
+    }
+    call.move(a0, self);
+    call.leave(a1, call.reg(bufPage) - 0x39d0);
+    if (call.callGuest(8, kBuildLaserStuff, kLaserBuilt4p)) return;
+laserBuilt4p:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 4));
+    goto endTag;
+fewPlayers:
+    call.move(a1, s0);
+    call.write<uint32_t>(call.reg(self) + 4, call.reg(v0));
+    call.move(a0, self);
+    call.move(a2, view);
+    if (call.callGuest(8, kBuildRadarStuff, kRadarBuilt)) return;
+radarBuilt:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x22c4));
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x2140));
+        goto reticleCheck;
+    }
+    if (call.callGuest(8, kViewGetScreenDisplay, kHaveDisplay))
+        return;
+haveDisplay:
+    call.move(s0, v0);
+    call.leave(a0, 1);
+    call.leave(a1, 0xba);
+    call.leave(a2, 0xb4);
+    call.leave(a3, 2);
+    if (call.callGuest(8, kFontSetColor, kKillsColoured2)) return;
+killsColoured2:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kFontDimColor, kKillsDimmed2)) return;
+killsDimmed2:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kFontSetDefaultSize, kKillsSized2)) return;
+killsSized2:
+    if (call.callGuest(8, kViewIsRearLargeActive, kRearLargeKnown))
+        return;
+rearLargeKnown:
+    call.leave(a1, 0x500000);
+    if (call.reg64(v0) == 0)
+        goto display0;
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(s0, call.sp() + 0x10);
+    call.move(a0, s0);
+    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x22c4));
+    call.leave(a1, call.reg(a1) - 0x54e0);
+    if (call.callGuest(8, kSprintf, kKillsFormattedRear)) return;
+killsFormattedRear:
+    call.move(a3, s0);
+    call.leave(a0, 1);
+    call.leave(a1, 0x221);
+    call.leave(a2, 0x41);
+    if (call.callGuest(8, kFontSpritePrintXY, kKillsPrintedRear)) return;
+killsPrintedRear:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    goto reticle;
+display0:
+    call.leave(v0, 2);
+    if (call.reg64(s0) != 0)
+        goto display2;
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(s0, call.sp() + 0x10);
+    call.leave(a1, 0x500000);
+    call.move(a0, s0);
+    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x22c4));
+    call.leave(a1, call.reg(a1) - 0x54e0);
+    if (call.callGuest(8, kSprintf, kKillsFormatted0)) return;
+killsFormatted0:
+    call.move(a3, s0);
+    call.leave(a0, 1);
+    call.leave(a1, 0x219);
+    call.leave(a2, 0x96);
+    if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted0)) return;
+killsPrinted0:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    goto reticle;
+display2:
+    {
+        const bool c = call.reg64(s0) != call.reg64(v0);
+        call.leave(v0, 1);
+        if (c)
+            goto display1;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(s0, call.sp() + 0x10);
+    call.leave(a1, 0x500000);
+    call.move(a0, s0);
+    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x22c4));
+    call.leave(a1, call.reg(a1) - 0x54e0);
+    if (call.callGuest(8, kSprintf, kKillsFormatted2)) return;
+killsFormatted2:
+    call.move(a3, s0);
+    call.leave(a0, 1);
+    call.leave(a1, 0x221);
+    call.leave(a2, 0x2f);
+    if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted2)) return;
+killsPrinted2:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    goto reticle;
+display1:
+    {
+        const bool c = call.reg64(s0) != call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto display3;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(s0, call.sp() + 0x10);
+    call.leave(a1, 0x500000);
+    call.move(a0, s0);
+    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x22c4));
+    call.leave(a1, call.reg(a1) - 0x54e0);
+    if (call.callGuest(8, kSprintf, kKillsFormatted1)) return;
+killsFormatted1:
+    call.move(a3, s0);
+    call.leave(a0, 1);
+    call.leave(a1, 0xe6);
+    call.leave(a2, 0xa2);
+    if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted1)) return;
+killsPrinted1:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    goto reticle;
+display3:
+    if (call.reg64(s0) != call.reg64(v0))
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+        goto reticle;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(s0, call.sp() + 0x10);
+    call.leave(a1, 0x500000);
+    call.move(a0, s0);
+    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x22c4));
+    call.leave(a1, call.reg(a1) - 0x54e0);
+    if (call.callGuest(8, kSprintf, kKillsFormatted3)) return;
+killsFormatted3:
+    call.leave(a0, 1);
+    call.leave(a1, 6);
+    if (call.callGuest(8, kFontSetSize, kKillsSized3)) return;
+killsSized3:
+    call.move(a3, s0);
+    call.leave(a0, 1);
+    call.leave(a1, 0x13b);
+    call.leave(a2, 0xb4);
+    if (call.callGuest(8, kFontSpritePrintXY, kKillsPrinted3)) return;
+killsPrinted3:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kFontSetDefaultSize, kKillsDone3)) return;
+killsDone3:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+reticle:
+    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x2140));
+reticleCheck:
+    call.leave(v0, 5);
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.write<uint32_t>(call.reg(a1) + 0x2360, 0);
+        goto resetReticle;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x224c));
+    call.leave(v0, 0xb);
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.write<uint32_t>(call.reg(a1) + 0x2360, 0);
+        goto resetReticle;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x22d8));
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    {
+        call.write<uint32_t>(call.reg(a1) + 0x2360, 0);
+        goto resetReticle;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2350));
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint32_t>(call.reg(a1) + 0x2360, 0);
+        goto resetReticle;
+    }
+    call.move(a0, self);
+    call.leave(a1, call.reg(bufPage) - 0x39d0);
+    if (call.callGuest(8, kBuildReticleStuff, kReticleBuilt)) return;
+reticleBuilt:
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    goto laser;
+resetReticle:
+    call.move(a0, sp);
+    call.write<uint32_t>(call.reg(a1) + 0x235c, 0);
+    call.leave(a2, 0);
+    f[20] = 0;
+    call.leave(a3, 0);
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(a1, call.reg(a1) + 0xfce);
+    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle3)) return;
+reticleHandle3:
+    call.move(a0, sp);
+    f[12] = f[20];
+    if (call.callGuest(8, kAnimationSetToFrame, kReticleReset3)) return;
+reticleReset3:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 8));
+    call.move(a0, sp);
+    call.leave(a2, 0);
+    call.leave(a3, 1);
+    call.leave(a1, call.reg(a1) + 0xfce);
+    if (call.callGuest(8, kAnimationGetHandle, kReticleHandle4)) return;
+reticleHandle4:
+    f[12] = f[20];
+    call.move(a0, sp);
+    if (call.callGuest(8, kAnimationSetToFrame, kReticleReset4)) return;
+reticleReset4:
+    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+laser:
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x24b4));
+    call.move(a0, self);
+    if (call.reg64(v0) == 0)
+        goto separator;
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x475))));
+    if (call.reg64(v0) != 0)
+        goto separator;
+    call.leave(a1, call.reg(bufPage) - 0x39d0);
+    if (call.callGuest(8, kBuildLaserStuff, kLaserBuilt)) return;
+laserBuilt:
+    call.move(a0, self);
+separator:
+    call.leave(a1, call.reg(bufPage) - 0x39d0);
+    if (call.callGuest(8, kBuildSeparator, kSeparatorBuilt)) return;
+separatorBuilt:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 4));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 400);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x70000000);
+        if (c)
+            goto endTagReady;
+    }
+    call.leave(a0, 0x4e0000);
+    call.leave(a0, call.reg(a0) + 0x6e40);
+    if (call.callGuest(8, kPrintf, kOverflowReported)) return;
+overflowReported:
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 4));
+endTag:
+    call.leave(v0, 0x70000000);
+endTagReady:
+    call.leave(a0, 0);
+    call.leave64(v0, call.reg64(a1) | call.reg64(v0));
+    call.leave(s0, call.reg(bufPage) - 0x39d0);
+    call.leave(a1, 0);
+    call.write<uint32_t>(call.reg(bufPage) - 0x39d0, call.reg(v0));
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(v0, call.read<uint32_t>(call.reg(self) + 4));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x10000000);
+        if (c)
+            goto sent;
+    }
+    call.leave(v1, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xa020ull);
+    call.leave64(v1, call.reg64(v1) | 0xa030ull);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13e03c))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D2_QWC
+    call.leave(a0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13e044))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(s0)); // D2_TADR
+    call.leave64(a0, call.reg64(a0) | 0xe010ull);
+    call.leave(v1, 4);
+    call.leave(v0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13e054))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v1)); // D_STAT
+    call.leave64(v0, call.reg64(v0) | 0xa000ull);
+    call.leave(v1, 0x145);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x13e060))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D2_CHCR
+sent:
+    call.move(a0, view);
+    if (call.callGuest(8, kViewIsRearViewSmall, kSmallRearKnown3)) return;
+smallRearKnown3:
+    call.move(a0, self);
+    if (call.reg64(v0) != 0)
+        goto messagesDone;
+    call.write<uint32_t>(call.reg(self) + 0x1c, 0);
+    call.write<uint8_t>(call.reg(self) + 0x59a, 0);
+    call.write<uint8_t>(call.reg(self) + 0x59b, 0);
+    call.write<uint8_t>(call.reg(self) + 0x598, 0);
+    call.write<uint8_t>(call.reg(self) + 0x599, 0);
+    if (call.callGuest(8, kUpdateMessage, kMessageUpdated)) return;
+messageUpdated:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1a0000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a1, 3);
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x6650));
+    {
+        const bool c = call.reg64(v1) != call.reg64(a1);
+        call.leave(v1, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto messagesDone;
+    }
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a2, call.read<uint32_t>(call.reg(v1) + 0x1e38));
+    call.leave(s0, call.sp() + 0x40);
+    if (static_cast<int64_t>(call.reg64(a2)) <= 0)
+        goto messagesDone;
+    call.leave(a1, 0x4e0000);
+    call.leave(a1, call.reg(a1) + 0x6e60);
+    call.move(a0, s0);
+    if (call.callGuest(8, kSprintf, kKillsFormattedMode3)) return;
+killsFormattedMode3:
+    call.leave(a0, 0);
+    call.leave(a1, 0xba);
+    call.leave(a2, 0xbe);
+    call.leave(a3, 2);
+    if (call.callGuest(8, kFontSetColor, kKillsColouredMode3)) return;
+killsColouredMode3:
+    call.move(a3, s0);
+    call.leave(a0, 0);
+    call.leave(a1, 0x226);
+    call.leave(a2, 0xa);
+    if (call.callGuest(8, kFontSpritePrintCenteredXY, kMessagesDone)) return;
+messagesDone:
+    call.move(a0, view);
+    if (call.callGuest(8, kViewIsRearView, kRearKnown2)) return;
+rearKnown2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    if (call.reg64(v0) != 0)
+        goto epilogue;
+    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(a0, call.reg(self) + 0x7e4);
+    if (call.callGuest(8, kUpdateHudSound, kSoundUpdated)) return;
+soundUpdated:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+epilogue:
+    call.leave64(bufPage, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(view, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(self, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x60));
+    f[20] = call.read<uint32_t>(call.sp() + 0xd0);
+    call.leave(sp, call.sp() + 0xe0);
+    return;
+}
+TMB_RESUMES(0x13d908, 0x13d96cu, 0x13d984u, 0x13d98cu, 0x13d9a8u, 0x13d9b4u, 0x13d9c8u, 0x13d9e0u, 0x13d9e8u, 0x13d9f0u, 0x13d9f8u, 0x13da0cu, 0x13da24u, 0x13da68u, 0x13da84u, 0x13da8cu, 0x13da94u, 0x13daccu, 0x13dae8u, 0x13db04u, 0x13db20u, 0x13db30u, 0x13db50u, 0x13db58u, 0x13db74u, 0x13db88u, 0x13db90u, 0x13dbbcu, 0x13dbe8u, 0x13dbf0u, 0x13dc00u, 0x13dc04u, 0x13dc2cu, 0x13dc40u, 0x13dc48u, 0x13dc50u, 0x13dc64u, 0x13dc80u, 0x13dc94u, 0x13dc98u, 0x13dcdcu, 0x13dce4u, 0x13dce8u, 0x13dd08u, 0x13dd14u, 0x13dd2cu, 0x13dd38u, 0x13dd3cu, 0x13dd60u, 0x13dd68u, 0x13dd7cu, 0x13dd94u, 0x13ddacu, 0x13ddb4u, 0x13ddbcu, 0x13ddc4u, 0x13dde4u, 0x13ddf8u, 0x13de00u, 0x13de24u, 0x13de38u, 0x13de40u, 0x13de64u, 0x13de78u, 0x13de80u, 0x13dea4u, 0x13deb8u, 0x13dec0u, 0x13dee4u, 0x13def0u, 0x13df04u, 0x13df0cu, 0x13df10u, 0x13df14u, 0x13df54u, 0x13df5cu, 0x13df7cu, 0x13df88u, 0x13dfa0u, 0x13dfacu, 0x13dfb0u, 0x13dfd0u, 0x13dfd4u, 0x13dfdcu, 0x13dff8u, 0x13dffcu, 0x13e000u, 0x13e018u, 0x13e020u, 0x13e064u, 0x13e06cu, 0x13e08cu, 0x13e0d4u, 0x13e0e8u, 0x13e0fcu, 0x13e104u, 0x13e118u, 0x13e11cu);
+TMB_WAITS(0x13d908);

@@ -2494,3 +2494,1207 @@ afterTexmRestoreCache:
 }
 TMB_RESUMES(0x1d29b0, 0x1d2a18u, 0x1d2a2cu, 0x1d2a34u, 0x1d2a3cu, 0x1d2a54u, 0x1d2a5cu, 0x1d2a6cu, 0x1d2a74u, 0x1d2a84u, 0x1d2a88u, 0x1d2a9cu, 0x1d2ab4u, 0x1d2ad0u, 0x1d2ad8u, 0x1d2ae0u, 0x1d2b08u, 0x1d2b10u, 0x1d2b24u, 0x1d2b2cu, 0x1d2b3cu, 0x1d2b90u, 0x1d2ba0u, 0x1d2ba8u, 0x1d2bccu, 0x1d2bdcu, 0x1d2be4u, 0x1d2c08u, 0x1d2c18u, 0x1d2c20u, 0x1d2c3cu, 0x1d2c44u, 0x1d2c68u, 0x1d2c84u, 0x1d2ca4u, 0x1d2cacu, 0x1d2cccu, 0x1d2cd0u, 0x1d2cd8u, 0x1d2d00u, 0x1d2d08u, 0x1d2d20u, 0x1d2d48u, 0x1d2d84u, 0x1d2d8cu, 0x1d2db8u, 0x1d2dbcu, 0x1d2df0u, 0x1d2df8u, 0x1d2e04u, 0x1d2e18u, 0x1d2e20u, 0x1d2e38u, 0x1d2e40u, 0x1d2e48u, 0x1d2e64u, 0x1d2e68u, 0x1d2e70u, 0x1d2e78u);
 TMB_WAITS(0x1d29b0);
+// void hierSetVu1Regs(void): sets the VU1 registers up for the hierarchy renderer by sending two small VIF packets
+// built in the scratchpad (0x70000000): FlushCache(0), sceGsSyncPath(0, 0); the packet (two quadwords, scratchpad +0
+// .. +0x1c, stored in the original's order): STROW (0x30000000) with the row (0, 0, 0x1000, 0x1000), STMASK
+// (0x20000000) with the mask 0x50505050, NOP; VIF1 DMA (channel 1, normal mode, each store behind
+// its native-instruction hook, device path): D1_QWC = 2, D1_MADR = 0xf0000000 (the scratchpad, SPR bit set), D_STAT = 2 (channel
+// 1's done bit cleared), D1_CHCR = 0x101 (to the device, start); sceGsSyncPath(0, 0); the packet's +0x14 and +0 words
+// rewritten (0x20000000, 0x30000000) and the same two quadwords sent to VIF0 (channel 0): D0_QWC = 2, D0_MADR =
+// 0xf0000000, D_STAT = 1, D0_CHCR = 0x101; then the frame is released and sceGsSyncPath(0, 0) tail-called. s0 = the
+// scratchpad, s1 = D_STAT's address (0x1000e010), s2 = 2, s3 = 0x101, s4 = 0xf0000000, s5 = 0x20000000, s6 =
+// 0x30000000. Frame 0x80.
+TMB_ROUTINE(0x1d4d28, "hierSetVu1Regs__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, spr = 16, dStat = 17, qwc = 18, chcr = 19, sprAddress = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kFlushed = 0x1d4d70, kSynced = 0x1d4d80, kVif1Sent = 0x1d4de0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x80, {{s6, 0x60}, {s5, 0x50}, {sprAddress, 0x40}, {chcr, 0x30}, {qwc, 0x20}, {dStat, 0x10}, {spr, 0}, {ra, 0x70}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFlushed:
+        goto flushed;
+    case kSynced:
+        goto synced;
+    case kVif1Sent:
+        goto vif1Sent;
+    default:
+        return;
+    }
+    call.open64(0x80, {{s6, 0x60}, {s5, 0x50}, {sprAddress, 0x40}, {chcr, 0x30}, {qwc, 0x20}, {dStat, 0x10}, {spr, 0}, {ra, 0x70}});
+    call.leave(a0, 0);
+    call.leave(s6, 0x30000000);
+    call.leave(s5, 0x20000000);
+    call.leave(sprAddress, 0xf0000000);
+    call.leave(chcr, 0x101);
+    call.leave(qwc, 2);
+    call.leave(dStat, 0x10000000);
+    call.leave(spr, 0x70000000);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave64(dStat, call.reg64(dStat) | 0xe010ull);
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(v0, 0x50500000);
+    call.leave(a1, 0x1000);
+    call.leave64(v0, call.reg64(v0) | 0x5050ull);
+    call.leave(a0, 0x10000000);
+    call.write<uint32_t>(call.reg(spr) + 0x10, call.reg(a1));
+    call.leave64(a0, call.reg64(a0) | 0x9020ull);
+    call.write<uint32_t>(call.reg(spr) + 0x18, call.reg(v0));
+    call.leave(v1, 0x10000000);
+    call.write<uint32_t>(call.reg(spr), call.reg(s6));
+    call.leave64(v1, call.reg64(v1) | 0x9010ull);
+    call.write<uint32_t>(call.reg(spr) + 0xc, call.reg(a1));
+    call.leave(v0, 0x10000000);
+    call.write<uint32_t>(call.reg(spr) + 0x14, call.reg(s5));
+    call.leave64(v0, call.reg64(v0) | 0x9000ull);
+    call.write<uint32_t>(call.reg(spr) + 4, 0);
+    call.write<uint32_t>(call.reg(spr) + 8, 0);
+    call.write<uint32_t>(call.reg(spr) + 0x1c, 0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4dc4))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(qwc)); // D1_QWC
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4dc8))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(sprAddress)); // D1_MADR
+    call.leave(a0, 0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4dd0))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(dStat), call.reg(qwc)); // D_STAT
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4dd4))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(chcr)); // D1_CHCR
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kVif1Sent)) return;
+vif1Sent:
+    call.leave(a0, 0x10000000);
+    call.write<uint32_t>(call.reg(spr) + 0x14, call.reg(s5));
+    call.write<uint32_t>(call.reg(spr), call.reg(s6));
+    call.leave64(a0, call.reg64(a0) | 0x8020ull);
+    call.leave(v1, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4df4))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(qwc)); // D0_QWC
+    call.leave64(v1, call.reg64(v1) | 0x8010ull);
+    call.leave(a0, 1);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4e00))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(sprAddress)); // D0_MADR
+    call.leave(v0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4e08))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(dStat), call.reg(a0)); // D_STAT
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d4e10))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(chcr)); // D0_CHCR
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    finish();
+    call.tailGuest(0x203c18); // sceGsSyncPath(0, 0)
+    return;
+}
+TMB_RESUMES(0x1d4d28, 0x1d4d70u, 0x1d4d80u, 0x1d4de0u);
+TMB_WAITS(0x1d4d28);
+
+// void hierScaleNode(_hierscale *node, int depth): applies a scale node to the hierarchy's matrix stacks. Nothing when
+// node +8 (halfword, "has scale") is 0. A scale matrix S = diag(node +0x20, +0x24, +0x28) (mathfUnitMatrix, then the
+// diagonal); the eye offset (vu0GetEoAsm into sp +0x40) becomes (eo + node +0x10) / scale, per component
+// (vu0LoadEoAsm). The model matrix: M[depth + 1] = S x M[depth] (hierGetMatStackAsm, mathfMulMatrix3x3,
+// hierPutMatStackAsm). With node +0xc set the view matrices (fov, fov1, light direction) are copied to depth + 1
+// unchanged; else each is multiplied by S (the light direction by the inverse scale, 1 / s per axis) and its columns
+// normalised (mathfNormalizeColumns) before being stored at depth + 1. s1 = node, s2 = depth, s3 = depth + 1, s0 the
+// work matrix (sp +0x40 for the eye offset, then sp +0x50), f20 = 1.0. Frame 0xf0, f20 at sp +0xe0.
+TMB_ROUTINE(0x1d45c8, "hierScaleNode", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, node = 17, depth = 18, nextDepth = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kVu0GetEoAsm = 0x1d5090, kVu0LoadEoAsm = 0x1d50a8, kMathfMulMatrix3x3 = 0x1da428, kMathfNormalizeColumns = 0x1da840, kMathfUnitMatrix = 0x1db098, kHierGetMatStackAsm = 0x201eec, kHierGetFovMatAsm = 0x201f28, kHierGetFov1MatAsm = 0x201f64, kHierGetLightDirMatAsm = 0x201fa0, kHierPutMatStackAsm = 0x201fdc, kHierPutFovMatAsm = 0x202018, kHierPutFov1MatAsm = 0x202054, kHierPutLightDirMatAsm = 0x202090, kUnit = 0x1d4604, kHaveEo = 0x1d462c, kEoScaled = 0x1d4688, kHaveModel = 0x1d4694, kModelScaled = 0x1d46a4, kModelStored = 0x1d46b0, kFovCopyGot = 0x1d46c4, kFovCopied = 0x1d46d0, kFov1CopyGot = 0x1d46d8, kFov1Copied = 0x1d46e4, kLightCopyGot = 0x1d46ec, kLightCopied = 0x1d46f8, kHaveFov = 0x1d4708, kFovScaled = 0x1d4718, kFovNormalised = 0x1d4720, kFovStored = 0x1d472c, kHaveFov1 = 0x1d4734, kFov1Scaled = 0x1d4744, kFov1Normalised = 0x1d474c, kFov1Stored = 0x1d4758, kHaveLight = 0x1d4784, kLightScaled = 0x1d4794, kLightNormalised = 0x1d479c, kDone = 0x1d47a8, kScaleViews = 0x1d4700, kEpilogue = 0x1d47ac
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kUnit:
+        goto unit;
+    case kHaveEo:
+        goto haveEo;
+    case kEoScaled:
+        goto eoScaled;
+    case kHaveModel:
+        goto haveModel;
+    case kModelScaled:
+        goto modelScaled;
+    case kModelStored:
+        goto modelStored;
+    case kFovCopyGot:
+        goto fovCopyGot;
+    case kFovCopied:
+        goto fovCopied;
+    case kFov1CopyGot:
+        goto fov1CopyGot;
+    case kFov1Copied:
+        goto fov1Copied;
+    case kLightCopyGot:
+        goto lightCopyGot;
+    case kLightCopied:
+        goto lightCopied;
+    case kScaleViews:
+        goto scaleViews;
+    case kHaveFov:
+        goto haveFov;
+    case kFovScaled:
+        goto fovScaled;
+    case kFovNormalised:
+        goto fovNormalised;
+    case kFovStored:
+        goto fovStored;
+    case kHaveFov1:
+        goto haveFov1;
+    case kFov1Scaled:
+        goto fov1Scaled;
+    case kFov1Normalised:
+        goto fov1Normalised;
+    case kFov1Stored:
+        goto fov1Stored;
+    case kHaveLight:
+        goto haveLight;
+    case kLightScaled:
+        goto lightScaled;
+    case kLightNormalised:
+        goto lightNormalised;
+    case kDone:
+        goto done;
+    case kEpilogue:
+        goto epilogue;
+    default:
+        return;
+    }
+    call.open64(0xf0, {{depth, 0xb0}, {node, 0xa0}, {ra, 0xd0}, {nextDepth, 0xc0}, {s0, 0x90}});
+    call.move(node, a0);
+    call.write<uint32_t>(call.sp() + 0xe0, f[20]);
+    call.leave(v0, call.read<uint16_t>((call.reg(node) + 8)));
+    call.move(depth, a1);
+    if (call.reg64(v0) == 0)
+        goto done;
+    call.leave(at, 0x3f800000); // 1.0f
+    f[20] = call.reg(at);
+    call.move(a0, sp);
+    if (call.callGuest(8, kMathfUnitMatrix, kUnit)) return;
+unit:
+    call.leave(nextDepth, call.reg(depth) + 1);
+    f[2] = call.read<uint32_t>(call.reg(node) + 0x20);
+    call.leave(s0, call.sp() + 0x40);
+    f[1] = call.read<uint32_t>(call.reg(node) + 0x24);
+    call.move(a0, s0);
+    f[0] = call.read<uint32_t>(call.reg(node) + 0x28);
+    call.write<uint32_t>(call.sp(), f[2]);
+    call.write<uint32_t>(call.sp() + 0x14, f[1]);
+    call.write<uint32_t>(call.sp() + 0x28, f[0]);
+    if (call.callGuest(8, kVu0GetEoAsm, kHaveEo)) return;
+haveEo:
+    f[8] = call.read<uint32_t>(call.reg(node) + 0x20);
+    call.move(a0, s0);
+    f[6] = call.read<uint32_t>(call.reg(node) + 0x24);
+    f[7] = call.read<uint32_t>(call.reg(node) + 0x28);
+    f[8] = bozo::fdiv(ctx, f[20], f[8]);
+    f[6] = bozo::fdiv(ctx, f[20], f[6]);
+    f[3] = call.read<uint32_t>(call.reg(node) + 0x10);
+    f[7] = bozo::fdiv(ctx, f[20], f[7]);
+    f[4] = call.read<uint32_t>(call.reg(node) + 0x14);
+    f[5] = call.read<uint32_t>(call.reg(node) + 0x18);
+    f[2] = call.read<uint32_t>(call.sp() + 0x40);
+    f[0] = call.read<uint32_t>(call.sp() + 0x44);
+    f[1] = call.read<uint32_t>(call.sp() + 0x48);
+    f[2] = bozo::fadd(ctx, f[2], f[3]);
+    f[0] = bozo::fadd(ctx, f[0], f[4]);
+    f[1] = bozo::fadd(ctx, f[1], f[5]);
+    f[2] = bozo::fmul(ctx, f[2], f[8]);
+    f[0] = bozo::fmul(ctx, f[0], f[6]);
+    f[1] = bozo::fmul(ctx, f[1], f[7]);
+    call.write<uint32_t>(call.sp() + 0x40, f[2]);
+    call.write<uint32_t>(call.sp() + 0x44, f[0]);
+    call.write<uint32_t>(call.sp() + 0x48, f[1]);
+    if (call.callGuest(8, kVu0LoadEoAsm, kEoScaled)) return;
+eoScaled:
+    call.leave(s0, call.sp() + 0x50);
+    call.move(a0, depth);
+    if (call.callGuest(8, kHierGetMatStackAsm, kHaveModel)) return;
+haveModel:
+    call.move(a2, v0);
+    call.move(a0, s0);
+    call.move(a1, sp);
+    if (call.callGuest(8, kMathfMulMatrix3x3, kModelScaled)) return;
+modelScaled:
+    call.move(a0, s0);
+    call.move(a1, nextDepth);
+    if (call.callGuest(8, kHierPutMatStackAsm, kModelStored)) return;
+modelStored:
+    call.leave(v0, call.read<uint32_t>(call.reg(node) + 0xc));
+    if (call.reg64(v0) == 0)
+        goto scaleViews;
+    call.move(a0, depth);
+    if (call.callGuest(8, kHierGetFovMatAsm, kFovCopyGot)) return;
+fovCopyGot:
+    call.move(a0, v0);
+    call.move(a1, nextDepth);
+    if (call.callGuest(8, kHierPutFovMatAsm, kFovCopied)) return;
+fovCopied:
+    call.move(a0, depth);
+    if (call.callGuest(8, kHierGetFov1MatAsm, kFov1CopyGot)) return;
+fov1CopyGot:
+    call.move(a0, v0);
+    call.move(a1, nextDepth);
+    if (call.callGuest(8, kHierPutFov1MatAsm, kFov1Copied)) return;
+fov1Copied:
+    call.move(a0, depth);
+    if (call.callGuest(8, kHierGetLightDirMatAsm, kLightCopyGot)) return;
+lightCopyGot:
+    call.move(a0, v0);
+    call.move(a1, nextDepth);
+    if (call.callGuest(8, kHierPutLightDirMatAsm, kLightCopied)) return;
+lightCopied:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
+    goto epilogue;
+scaleViews:
+    call.move(a0, depth);
+    if (call.callGuest(8, kHierGetFovMatAsm, kHaveFov)) return;
+haveFov:
+    call.move(a2, v0);
+    call.move(a0, s0);
+    call.move(a1, sp);
+    if (call.callGuest(8, kMathfMulMatrix3x3, kFovScaled)) return;
+fovScaled:
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfNormalizeColumns, kFovNormalised)) return;
+fovNormalised:
+    call.move(a0, s0);
+    call.move(a1, nextDepth);
+    if (call.callGuest(8, kHierPutFovMatAsm, kFovStored)) return;
+fovStored:
+    call.move(a0, depth);
+    if (call.callGuest(8, kHierGetFov1MatAsm, kHaveFov1)) return;
+haveFov1:
+    call.move(a2, v0);
+    call.move(a0, s0);
+    call.move(a1, sp);
+    if (call.callGuest(8, kMathfMulMatrix3x3, kFov1Scaled)) return;
+fov1Scaled:
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfNormalizeColumns, kFov1Normalised)) return;
+fov1Normalised:
+    call.move(a0, s0);
+    call.move(a1, nextDepth);
+    if (call.callGuest(8, kHierPutFov1MatAsm, kFov1Stored)) return;
+fov1Stored:
+    f[0] = call.read<uint32_t>(call.reg(node) + 0x28);
+    call.move(a0, depth);
+    f[1] = call.read<uint32_t>(call.reg(node) + 0x20);
+    f[2] = call.read<uint32_t>(call.reg(node) + 0x24);
+    f[0] = bozo::fdiv(ctx, f[20], f[0]);
+    f[1] = bozo::fdiv(ctx, f[20], f[1]);
+    f[2] = bozo::fdiv(ctx, f[20], f[2]);
+    call.write<uint32_t>(call.sp() + 0x28, f[0]);
+    call.write<uint32_t>(call.sp(), f[1]);
+    call.write<uint32_t>(call.sp() + 0x14, f[2]);
+    if (call.callGuest(8, kHierGetLightDirMatAsm, kHaveLight)) return;
+haveLight:
+    call.move(a2, v0);
+    call.move(a0, s0);
+    call.move(a1, sp);
+    if (call.callGuest(8, kMathfMulMatrix3x3, kLightScaled)) return;
+lightScaled:
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfNormalizeColumns, kLightNormalised)) return;
+lightNormalised:
+    call.move(a0, s0);
+    call.move(a1, nextDepth);
+    if (call.callGuest(8, kHierPutLightDirMatAsm, kDone)) return;
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
+epilogue:
+    call.leave64(nextDepth, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(depth, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(node, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x90));
+    f[20] = call.read<uint32_t>(call.sp() + 0xe0);
+    call.leave(sp, call.sp() + 0xf0);
+    return;
+}
+TMB_RESUMES(0x1d45c8, 0x1d4604u, 0x1d462cu, 0x1d4688u, 0x1d4694u, 0x1d46a4u, 0x1d46b0u, 0x1d46c4u, 0x1d46d0u, 0x1d46d8u, 0x1d46e4u, 0x1d46ecu, 0x1d46f8u, 0x1d4700u, 0x1d4708u, 0x1d4718u, 0x1d4720u, 0x1d472cu, 0x1d4734u, 0x1d4744u, 0x1d474cu, 0x1d4758u, 0x1d4784u, 0x1d4794u, 0x1d479cu, 0x1d47a8u, 0x1d47acu);
+TMB_WAITS(0x1d45c8);
+
+// void hierTraverse(_hierhead **root, int flags): walks a hierarchy depth-first with an explicit stack, dispatching
+// each node on its type. The traversal state lives in the scratchpad (0x70000000): +0x10 the matrix-stack depth
+// (halfword), +0x12 the eye-offset count, +0x18 the current GS context, +0x1c a float, +0x20 the animation state,
+// +0x30 the node stack (hierStack), +0x34 its depth. hierInitCntsAsm(); hierPushAsm(root, 0, 1, 0,
+// ctxGetDefaultGSCtx(), 0, 0.0). Loop: the next node (sp +0x10, filled by the handlers and hierPop) and its type
+// (word 0 & 0x3f); types below 0x20 go through the jump table at 0x4f2990 (unknown targets back to the guest, as the
+// lifted code's dispatch does): object (hierObjectNode(node, spr, spr, sp +0x10, flags)), group, LOD
+// (hierLodEC(node + 0x10, sp) then hierLod(node, sp +0x10, spr, spr, dist)), translate, scale (node +8 set:
+// hierScaleNode(node, depth), eoCnt++ into spr +0x12, node +4 as the context, depth + 1, then the children (node
+// +0x2c, node +8 - 1 more) pushed with hierPushAsm(node + 0x30, depth, n, eo, ctx, anim, f)), rotate, light
+// (hierLightNode(node, flags, the matrix at depth)), animated translate (hierAnimTransNode(node, anim, sp +0x14); with
+// a result, vu0HierRotateAsm(it, depth), eoCnt++, animationClearDirty(anim, node), node +8 as the context, depth +
+// 1, the children node +0xcc / node +4 - 1 more pushed after vu0WaitForIt), switch nodes (child [node +8 byte] at
+// node +0xc + 4 * i, or + 0x14 * i), control (hierCtrlNode(node, sp +0x10, depth)), terrain, character instance and
+// particle (hierParticleNode(node, flags, the matrix at depth)) nodes. A handler returning 0 (or a leaf) pops
+// (hierPop(spr, sp +0x10)); a negative pop result ends the walk. s0 = the node, s1 its copy, s2 = sp +0x10 (the next
+// node), s4 = sp +0x14, s3 = flags, s5 the jump table's page (0x4f0000). Frame 0x90.
+TMB_ROUTINE(0x1d34a8, "hierTraverse__FPP9_hierheadi", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, nextNode = 18, flags = 19, animResult = 20, tablePage = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAnimationClearDirty = 0x1be8c0, kHierGroupNode = 0x1d3878, kHierObjectNode = 0x1d3978, kHierTranslateNode = 0x1d3d58, kHierRotateNode = 0x1d3e00, kHierAnimTransNode = 0x1d3ec8, kHierCharInstNode = 0x1d4118, kHierTerrainNode = 0x1d4148, kHierLightNode = 0x1d4210, kHierParticleNode = 0x1d4498, kHierScaleNode = 0x1d45c8, kVu0HierRotateAsm = 0x1d47f8, kHierPushAsm = 0x1d4858, kHierPop = 0x1d48b0, kHierLodEC = 0x1d4940, kHierLod = 0x1d4960, kHierCtrlNode = 0x1d4ab8, kVu0WaitForIt = 0x1d5080, kCtxGetDefaultGSCtx = 0x201d60, kHierInitCntsAsm = 0x201eb8, kHierGetMatStackAsm = 0x201eec, kCountsReady = 0x1d34e8, kHaveCtx = 0x1d34f0, kRootPushed = 0x1d3510, kObjectDone = 0x1d3568, kGroupDone = 0x1d3584, kLodDistance = 0x1d35a0, kLodDone = 0x1d35b8, kTranslateDone = 0x1d35dc, kScaled = 0x1d3608, kRotateDone = 0x1d3684, kLightMatrix = 0x1d36a4, kLightDone = 0x1d36b4, kAnimTransDone = 0x1d36d0, kAnimRotated = 0x1d36f0, kAnimClean = 0x1d3718, kVu0Idle = 0x1d3760, kChildrenPushed = 0x1d3798, kCtrlDone = 0x1d37e8, kTerrainDone = 0x1d3800, kCharInstDone = 0x1d3818, kParticleMatrix = 0x1d3830, kParticleDone = 0x1d3840, kPopped = 0x1d384c, kNode = 0x1d3524, kNextNode = 0x1d3520, kObject = 0x1d3550, kGroup = 0x1d3570, kLod = 0x1d3594, kTranslate = 0x1d35c8, kScale = 0x1d35ec, kScaleChildren = 0x1d3634, kRotate = 0x1d3674, kLight = 0x1d3694, kAnimTrans = 0x1d36bc, kAnimChildren = 0x1d372c, kPushChildren = 0x1d3778, kSwitchNode = 0x1d37a0, kSwitchNode20 = 0x1d37b8, kCtrl = 0x1d37d4, kTerrain = 0x1d37f0, kCharInst = 0x1d3808, kParticle = 0x1d3820, kPop = 0x1d3844
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x90, {{tablePage, 0x70}, {animResult, 0x60}, {flags, 0x50}, {nextNode, 0x40}, {s1, 0x30}, {s0, 0x20}, {ra, 0x80}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCountsReady:
+        goto countsReady;
+    case kHaveCtx:
+        goto haveCtx;
+    case kRootPushed:
+        goto rootPushed;
+    case kNextNode:
+        goto nextNode;
+    case kNode:
+        goto node;
+    case kObject:
+        goto object;
+    case kObjectDone:
+        goto objectDone;
+    case kGroup:
+        goto group;
+    case kGroupDone:
+        goto groupDone;
+    case kLod:
+        goto lod;
+    case kLodDistance:
+        goto lodDistance;
+    case kLodDone:
+        goto lodDone;
+    case kTranslate:
+        goto translate;
+    case kTranslateDone:
+        goto translateDone;
+    case kScale:
+        goto scale;
+    case kScaled:
+        goto scaled;
+    case kScaleChildren:
+        goto scaleChildren;
+    case kRotate:
+        goto rotate;
+    case kRotateDone:
+        goto rotateDone;
+    case kLight:
+        goto light;
+    case kLightMatrix:
+        goto lightMatrix;
+    case kLightDone:
+        goto lightDone;
+    case kAnimTrans:
+        goto animTrans;
+    case kAnimTransDone:
+        goto animTransDone;
+    case kAnimRotated:
+        goto animRotated;
+    case kAnimClean:
+        goto animClean;
+    case kAnimChildren:
+        goto animChildren;
+    case kVu0Idle:
+        goto vu0Idle;
+    case kPushChildren:
+        goto pushChildren;
+    case kChildrenPushed:
+        goto childrenPushed;
+    case kSwitchNode:
+        goto switchNode;
+    case kSwitchNode20:
+        goto switchNode20;
+    case kCtrl:
+        goto ctrl;
+    case kCtrlDone:
+        goto ctrlDone;
+    case kTerrain:
+        goto terrain;
+    case kTerrainDone:
+        goto terrainDone;
+    case kCharInst:
+        goto charInst;
+    case kCharInstDone:
+        goto charInstDone;
+    case kParticle:
+        goto particle;
+    case kParticleMatrix:
+        goto particleMatrix;
+    case kParticleDone:
+        goto particleDone;
+    case kPop:
+        goto pop;
+    case kPopped:
+        goto popped;
+    default:
+        return;
+    }
+    call.open64(0x90, {{tablePage, 0x70}, {animResult, 0x60}, {flags, 0x50}, {nextNode, 0x40}, {s1, 0x30}, {s0, 0x20}, {ra, 0x80}});
+    call.leave(v0, 0x4a0000);
+    call.leave(v1, 0x70000000);
+    call.leave(v0, call.reg(v0) - 0xa00); // hierStack
+    call.move(flags, a1);
+    call.move(s0, a0);
+    call.write<uint32_t>(call.reg(v1) + 0x30, call.reg(v0));
+    call.write<uint32_t>(call.reg(v1) + 0x34, 0);
+    if (call.callGuest(8, kHierInitCntsAsm, kCountsReady)) return;
+countsReady:
+    call.leave(tablePage, 0x4f0000);
+    if (call.callGuest(8, kCtxGetDefaultGSCtx, kHaveCtx)) return;
+haveCtx:
+    f[12] = 0;
+    call.move(a0, s0);
+    call.move(t0, v0);
+    call.leave(a1, 0);
+    call.leave(a2, 1);
+    call.leave(a3, 0);
+    call.leave(t1, 0);
+    if (call.callGuest(8, kHierPushAsm, kRootPushed)) return;
+rootPushed:
+    call.leave(nextNode, call.sp() + 0x10);
+    call.leave(animResult, call.sp() + 0x14);
+    goto particleDone;
+nextNode:
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x10));
+node:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave64(v0, call.reg64(v0) & 0x3full);
+    call.leave(v1, call.reg64(v0) < 0x20ull);
+    call.move(s1, s0);
+    if (call.reg64(v1) == 0)
+        goto particleDone;
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(tablePage) + 0x2990);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    {
+        const uint32_t target = call.reg(a0);
+        if (call.checkpoint(8, target)) return;
+        if (bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        switch (target)
+        {
+        case kObject:
+            goto object;
+        case kGroup:
+            goto group;
+        case kLod:
+            goto lod;
+        case kTranslate:
+            goto translate;
+        case kRotate:
+            goto rotate;
+        case kLight:
+            goto light;
+        case kSwitchNode:
+            goto switchNode;
+        case kParticleDone:
+            goto particleDone;
+        case kCtrl:
+            goto ctrl;
+        case kTerrain:
+            goto terrain;
+        case kAnimTrans:
+            goto animTrans;
+        case kParticle:
+            goto particle;
+        case kCharInst:
+            goto charInst;
+        case kScale:
+            goto scale;
+        case kSwitchNode20:
+            goto switchNode20;
+        default:
+            break;
+        }
+        call.jumpGuest(target);
+        return;
+    }
+object:
+    call.move(a0, s0);
+    call.leave(a1, 0x70000000);
+    call.leave(a2, 0x70000000);
+    call.move(a3, nextNode);
+    call.move(t0, flags);
+    if (call.callGuest(8, kHierObjectNode, kObjectDone)) return;
+objectDone:
+    call.leave(a0, 0x70000000);
+    goto pop;
+group:
+    call.move(a0, s0);
+    call.leave(a1, 0x70000000);
+    call.move(a2, nextNode);
+    call.move(a3, flags);
+    if (call.callGuest(8, kHierGroupNode, kGroupDone)) return;
+groupDone:
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x10));
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kNode)) { return; } goto node; }
+    call.leave(a0, 0x70000000);
+    goto pop;
+lod:
+    call.leave(a0, call.reg(s0) + 0x10);
+    call.move(a1, sp);
+    if (call.callGuest(8, kHierLodEC, kLodDistance)) return;
+lodDistance:
+    f[12] = call.read<uint32_t>(call.sp());
+    call.move(a0, s0);
+    call.move(a1, nextNode);
+    call.leave(a2, 0x70000000);
+    call.leave(a3, 0x70000000);
+    if (call.callGuest(8, kHierLod, kLodDone)) return;
+lodDone:
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x10));
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kNode)) { return; } goto node; }
+    call.leave(a0, 0x70000000);
+    goto pop;
+translate:
+    call.move(a0, s0);
+    call.leave(a1, 0x70000000);
+    call.leave(a2, 0x70000000);
+    call.move(a3, nextNode);
+    if (call.callGuest(8, kHierTranslateNode, kTranslateDone)) return;
+translateDone:
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x10));
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kNode)) { return; } goto node; }
+    call.leave(a0, 0x70000000);
+    goto pop;
+scale:
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(a0, 0x70000000);
+    if (call.reg64(v0) == 0)
+        goto pop;
+    call.leave(a1, 0x70000000);
+    call.leave(a1, call.read<uint16_t>((call.reg(a1) + 0x10)));
+    call.move(a0, s1);
+    if (call.callGuest(8, kHierScaleNode, kScaled)) return;
+scaled:
+    call.leave(v0, call.read<uint32_t>(sym::eoCnt));
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::eoCnt, call.reg(v0));
+    call.leave(v1, call.read<uint16_t>(sym::eoCnt));
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint16_t>(call.reg(at) + 0x12, call.reg(v1));
+    if (call.reg64(a0) == 0)
+        goto scaleChildren;
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x18, call.reg(a0));
+scaleChildren:
+    call.leave(v0, 0x70000000);
+    call.leave(v0, call.read<uint16_t>((call.reg(v0) + 0x10)));
+    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2c));
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint16_t>(call.reg(at) + 0x10, call.reg(v0));
+    call.leave(a2, call.reg(v1) - 0x1);
+    call.write<uint32_t>(call.sp() + 0x10, call.reg(a0));
+    if (static_cast<int64_t>(call.reg64(a2)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    call.leave(a1, 0x70000000);
+    call.leave(a1, call.read<uint16_t>((call.reg(a1) + 0x10)));
+    call.leave(a3, 0x70000000);
+    call.leave(a3, call.read<uint16_t>((call.reg(a3) + 0x12)));
+    call.leave(a0, call.reg(s1) + 0x30);
+    goto pushChildren;
+rotate:
+    call.move(a0, s0);
+    call.leave(a1, 0x70000000);
+    call.move(a2, nextNode);
+    if (call.callGuest(8, kHierRotateNode, kRotateDone)) return;
+rotateDone:
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x10));
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kNode)) { return; } goto node; }
+    call.leave(a0, 0x70000000);
+    goto pop;
+light:
+    call.leave(a0, 0x70000000);
+    call.leave(a0, call.read<uint16_t>((call.reg(a0) + 0x10)));
+    if (call.callGuest(8, kHierGetMatStackAsm, kLightMatrix))
+        return;
+lightMatrix:
+    call.move(a0, s0);
+    call.move(a2, v0);
+    call.move(a1, flags);
+    if (call.callGuest(8, kHierLightNode, kLightDone)) return;
+lightDone:
+    call.leave(a0, 0x70000000);
+    goto pop;
+animTrans:
+    call.leave(a1, 0x70000000);
+    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 0x20));
+    call.move(a0, s0);
+    call.move(a2, animResult);
+    if (call.callGuest(8, kHierAnimTransNode, kAnimTransDone)) return;
+animTransDone:
+    call.move(a0, v0);
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x14));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(a0, 0x70000000);
+        goto pop;
+    }
+    call.leave(a1, 0x70000000);
+    call.leave(a1, call.read<uint16_t>((call.reg(a1) + 0x10)));
+    if (call.callGuest(8, kVu0HierRotateAsm, kAnimRotated))
+        return;
+animRotated:
+    call.leave(v1, call.read<uint32_t>(sym::eoCnt));
+    call.leave(a0, 0x70000000);
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x20));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint32_t>(sym::eoCnt, call.reg(v1));
+    call.leave(v0, call.read<uint16_t>(sym::eoCnt));
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint16_t>(call.reg(at) + 0x12, call.reg(v0));
+    call.move(a1, s1);
+    if (call.callGuest(8, kAnimationClearDirty, kAnimClean)) return;
+animClean:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
+    if (call.reg64(v0) == 0)
+        goto animChildren;
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint32_t>(call.reg(at) + 0x18, call.reg(v0));
+animChildren:
+    call.leave(v0, 0x70000000);
+    call.leave(v0, call.read<uint16_t>((call.reg(v0) + 0x10)));
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xcc));
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
+    call.leave(s0, call.reg(a0) - 0x1);
+    call.leave(at, 0x70000000); // the scratchpad
+    call.write<uint16_t>(call.reg(at) + 0x10, call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(s0)) <= 0) { call.leave(s0, call.read<uint32_t>(call.sp() + 0x10)); if (call.checkpoint(32, kNode)) { return; } goto node; }
+    if (call.callGuest(8, kVu0WaitForIt, kVu0Idle))
+        return;
+vu0Idle:
+    call.leave(a1, 0x70000000);
+    call.leave(a1, call.read<uint16_t>((call.reg(a1) + 0x10)));
+    call.leave(a0, call.reg(s1) + 0xd0);
+    call.leave(a3, 0x70000000);
+    call.leave(a3, call.read<uint16_t>((call.reg(a3) + 0x12)));
+    call.move(a2, s0);
+pushChildren:
+    call.leave(t0, 0x70000000);
+    call.leave(t0, call.read<uint32_t>(call.reg(t0) + 0x18));
+    call.leave(at, 0x70000000); // the scratchpad
+    f[12] = call.read<uint32_t>(call.reg(at) + 0x1c);
+    call.leave(t1, 0x70000000);
+    call.leave(t1, call.read<uint32_t>(call.reg(t1) + 0x20));
+    if (call.callGuest(8, kHierPushAsm, kChildrenPushed))
+        return;
+childrenPushed:
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x10));
+    if (call.checkpoint(32, kNode)) return;
+    goto node;
+switchNode:
+    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 8)));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v0, call.reg(s0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+switchNode20:
+    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 8)));
+    call.leave(v1, 0x14);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave(v0, call.reg(a0) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.write<uint32_t>(call.sp() + 0x10, call.reg(a0));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+ctrl:
+    call.leave(a2, 0x70000000);
+    call.leave(a2, call.read<uint16_t>((call.reg(a2) + 0x10)));
+    call.move(a0, s0);
+    call.move(a1, nextNode);
+    if (call.callGuest(8, kHierCtrlNode, kCtrlDone)) return;
+ctrlDone:
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x10));
+    if (call.checkpoint(32, kNode)) return;
+    goto node;
+terrain:
+    call.move(a0, s0);
+    call.move(a1, nextNode);
+    call.leave(a2, 0x70000000);
+    if (call.callGuest(8, kHierTerrainNode, kTerrainDone)) return;
+terrainDone:
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x10));
+    if (call.checkpoint(32, kNode)) return;
+    goto node;
+charInst:
+    call.move(a0, s0);
+    call.leave(a1, 0x70000000);
+    call.move(a2, nextNode);
+    if (call.callGuest(8, kHierCharInstNode, kCharInstDone)) return;
+charInstDone:
+    call.leave(a0, 0x70000000);
+    goto pop;
+particle:
+    call.leave(a0, 0x70000000);
+    call.leave(a0, call.read<uint16_t>((call.reg(a0) + 0x10)));
+    if (call.callGuest(8, kHierGetMatStackAsm, kParticleMatrix))
+        return;
+particleMatrix:
+    call.move(a0, s0);
+    call.move(a2, v0);
+    call.move(a1, flags);
+    if (call.callGuest(8, kHierParticleNode, kParticleDone)) return;
+particleDone:
+    call.leave(a0, 0x70000000);
+pop:
+    call.move(a1, nextNode);
+    if (call.callGuest(8, kHierPop, kPopped)) return;
+popped:
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x10));
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0) { if (call.checkpoint(32, kNode)) { return; } goto node; }
+    return finish();
+}
+TMB_RESUMES(0x1d34a8, 0x1d34e8u, 0x1d34f0u, 0x1d3510u, 0x1d3520u, 0x1d3524u, 0x1d3550u, 0x1d3568u, 0x1d3570u, 0x1d3584u, 0x1d3594u, 0x1d35a0u, 0x1d35b8u, 0x1d35c8u, 0x1d35dcu, 0x1d35ecu, 0x1d3608u, 0x1d3634u, 0x1d3674u, 0x1d3684u, 0x1d3694u, 0x1d36a4u, 0x1d36b4u, 0x1d36bcu, 0x1d36d0u, 0x1d36f0u, 0x1d3718u, 0x1d372cu, 0x1d3760u, 0x1d3778u, 0x1d3798u, 0x1d37a0u, 0x1d37b8u, 0x1d37d4u, 0x1d37e8u, 0x1d37f0u, 0x1d3800u, 0x1d3808u, 0x1d3818u, 0x1d3820u, 0x1d3830u, 0x1d3840u, 0x1d3844u, 0x1d384cu);
+TMB_WAITS(0x1d34a8);
+
+// void hierObjectNode(_hierobject *obj, _hierstackinfo *info, _hierstack *stack, _hierhead **next, int bit): draws an
+// object node. With a skeleton (obj +0x64): skeletonTraverse(obj +0x64, obj +0x68, stack +0x20). hierFovTest2Asm(obj
+// + 0x10 (its bounds, kept at sp +0x20), depth = stack +0x10). Its flags (obj +8, doubleword): bit 47 forces the
+// alpha path, bit 46 makes it alpha when stack +0x1c > 0. Alpha: the packet is the alpha one (s5 = scratchpad
+// +0x290) and the alpha list entry hierAlpList[spr +0x68] (16 bytes) gets +8 = spr +0x298 (s6, the current alpha
+// packet); opaque: s5 = scratchpad +0x300, s6 = 0. Visibility s0 = 2 when flags bit 32 is set (always visible), else
+// vu0FovTestResAsm(); vu0GetNearRangeAsm(sp). Visible: info +0x38's byte +0xe gets bit
+// `bit`, info +0x3c = the visibility; hierMulEoForObjAsm(depth); the textures (obj +0x5a of them, ids at obj +0x50):
+// opaque: texmGetTextureAddrs(id, obj + 0x70 + 0x30 * i, packet); alpha: a placeholder each, plus one per mip level
+// (pktAddPlaceHolderTex, texmGetMipLevels). With point lights (plightIsActive): vu0GetEoAsm(sp +0x10),
+// plightInObject(hierGetMatStackAsm(depth), bounds, sp +0x10, world + 0x20, info +0x38, obj +0x1c). The GS context
+// (stack +0x18): alpha always passes it; opaque only when it changed (lastGsCtx), else 0. Alpha: pktAddVu1Obj(packet,
+// ctx, obj, 1), the list entry +4 = its result, pktLinkAlphaObj(packet, s6, near range), the entry +0 = obj, +0xc =
+// 0, spr +0x68++. Opaque: spr +0x6c++ (objects since the last flush), pktAddVu1Obj(packet, ctx, obj, stack +0x12 !=
+// info +0x4c); the first object after a frame start (firstDmaObj) only clears that flag; else after 11 objects, once
+// hierCheckVifComplete() says VIF1 is idle: spr +0x6c = 0, FlushCache(0) and the packet goes out over VIF1 DMA
+// (channel 1, chain mode, each store behind its native-instruction hook, device path): D1_QWC = 0,
+// pktFlushVu1Objs(packet) gives the chain, D1_TADR = it, D_STAT = 2, D_PCR = 2 (channel 1's interrupt enabled),
+// D1_CHCR = 0x145; info +0x4c = stack +0x12. Either way spr +0x2b4 (objects drawn) ++. s4 = obj, fp = info, s7 =
+// stack, s1 = bit then a mip count, s5 the packet, s6 the alpha packet, s0 the visibility then a counter, s2/s3 the
+// texture index / ids. Frame 0xd0.
+TMB_ROUTINE(0x1d3978, "hierObjectNode__FP11_hierobjectP14_hierstackinfoP10_hierstackPP9_hierheadi", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, obj = 20, packet = 21, alphaPacket = 22, stack = 23, sp = 29, info = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kHierCheckVifComplete = 0x1d47c8, kVu0FovTestResAsm = 0x1d4820, kVu0GetNearRangeAsm = 0x1d5078, kVu0GetEoAsm = 0x1d5090, kPktAddVu1Obj = 0x1e9bc0, kPktAddPlaceHolderTex = 0x1ea608, kPktFlushVu1Objs = 0x1ea628, kPktLinkAlphaObj = 0x1ea658, kPlightIsActive = 0x1eb170, kPlightInObject = 0x1eb328, kTexmGetTextureAddrs = 0x1f90b0, kTexmGetMipLevels = 0x1f9a10, kSkeletonTraverse = 0x2017b8, kHierFovTest2Asm = 0x201ed0, kHierGetMatStackAsm = 0x201eec, kHierMulEoForObjAsm = 0x2020cc, kFlushCache = 0x223820, kSkeletonDone = 0x1d39c8, kFovTested = 0x1d39dc, kHaveVisibility = 0x1d3a7c, kHaveNearRange = 0x1d3a88, kEoMultiplied = 0x1d3ab8, kTextureAdded = 0x1d3afc, kPlaceholderAdded = 0x1d3b30, kHaveMips = 0x1d3b40, kMipPlaceholderAdded = 0x1d3b58, kLightsKnown = 0x1d3b84, kHaveEo = 0x1d3b94, kHaveMatrix = 0x1d3b9c, kLightsDone = 0x1d3bbc, kAlphaAdded = 0x1d3bf0, kAlphaLinked = 0x1d3c1c, kOpaqueAdded = 0x1d3c70, kVifChecked = 0x1d3ca0, kFlushed = 0x1d3cb8, kHaveChain = 0x1d3cd0, kTextureLoop = 0x1d3ad8, kMipLoop = 0x1d3b50, kPlaceholderLoop = 0x1d3b28, kAlpha = 0x1d3a24, kOpaqueNoAlpha = 0x1d3a58, kOpaque = 0x1d3a5c, kVisibility = 0x1d3a60, kNearRange = 0x1d3a80, kVisible = 0x1d3aac, kAlphaTextures = 0x1d3b14, kNoMips = 0x1d3b6c, kNextTexture = 0x1d3b70, kLights = 0x1d3b7c, kOpaqueCtx = 0x1d3bcc, kAddObject = 0x1d3bdc, kAddOpaque = 0x1d3c44, kFlushCheck = 0x1d3c84, kSetLastDepth = 0x1d3d0c, kCount = 0x1d3d10, kEpilogue = 0x1d3d28
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSkeletonDone:
+        goto skeletonDone;
+    case kFovTested:
+        goto fovTested;
+    case kAlpha:
+        goto alpha;
+    case kOpaqueNoAlpha:
+        goto opaqueNoAlpha;
+    case kOpaque:
+        goto opaque;
+    case kVisibility:
+        goto visibility;
+    case kHaveVisibility:
+        goto haveVisibility;
+    case kNearRange:
+        goto nearRange;
+    case kHaveNearRange:
+        goto haveNearRange;
+    case kVisible:
+        goto visible;
+    case kEoMultiplied:
+        goto eoMultiplied;
+    case kTextureLoop:
+        goto textureLoop;
+    case kTextureAdded:
+        goto textureAdded;
+    case kAlphaTextures:
+        goto alphaTextures;
+    case kPlaceholderLoop:
+        goto placeholderLoop;
+    case kPlaceholderAdded:
+        goto placeholderAdded;
+    case kHaveMips:
+        goto haveMips;
+    case kMipLoop:
+        goto mipLoop;
+    case kMipPlaceholderAdded:
+        goto mipPlaceholderAdded;
+    case kNoMips:
+        goto noMips;
+    case kNextTexture:
+        goto nextTexture;
+    case kLights:
+        goto lights;
+    case kLightsKnown:
+        goto lightsKnown;
+    case kHaveEo:
+        goto haveEo;
+    case kHaveMatrix:
+        goto haveMatrix;
+    case kLightsDone:
+        goto lightsDone;
+    case kOpaqueCtx:
+        goto opaqueCtx;
+    case kAddObject:
+        goto addObject;
+    case kAlphaAdded:
+        goto alphaAdded;
+    case kAlphaLinked:
+        goto alphaLinked;
+    case kAddOpaque:
+        goto addOpaque;
+    case kOpaqueAdded:
+        goto opaqueAdded;
+    case kFlushCheck:
+        goto flushCheck;
+    case kVifChecked:
+        goto vifChecked;
+    case kFlushed:
+        goto flushed;
+    case kHaveChain:
+        goto haveChain;
+    case kSetLastDepth:
+        goto setLastDepth;
+    case kCount:
+        goto count;
+    case kEpilogue:
+        goto epilogue;
+    default:
+        return;
+    }
+    call.open64(0xd0, {{info, 0xb0}, {stack, 0xa0}, {obj, 0x70}, {s1, 0x40}, {ra, 0xc0}, {alphaPacket, 0x90}, {packet, 0x80}, {s3, 0x60}, {s2, 0x50}, {s0, 0x30}});
+    call.move(info, a1);
+    call.move(stack, a2);
+    call.move(obj, a0);
+    call.leave(a0, call.read<uint32_t>(call.reg(obj) + 0x64));
+    call.move(s1, t0);
+    if (call.reg64(a0) == 0)
+        goto skeletonDone;
+    call.leave(a1, call.read<uint32_t>(call.reg(obj) + 0x68));
+    call.leave(a2, call.read<uint32_t>(call.reg(stack) + 0x20));
+    if (call.callGuest(8, kSkeletonTraverse, kSkeletonDone)) return;
+skeletonDone:
+    call.leave(v0, call.reg(obj) + 0x10);
+    call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
+    call.move(a0, v0);
+    call.leave(a1, call.read<uint16_t>((call.reg(stack) + 0x10)));
+    if (call.callGuest(8, kHierFovTest2Asm, kFovTested)) return;
+fovTested:
+    call.leave64(v1, call.read<uint64_t>(call.reg(obj) + 8));
+    call.leave(v0, 0x8000);
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    if (call.reg64(v0) != 0)
+        goto alpha;
+    call.leave(v0, 0x8000);
+    call.leave64(v0, call.reg64(v0) << 31);
+    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    call.leave(packet, 0x70000000);
+    if (call.reg64(v0) == 0)
+        goto opaqueNoAlpha;
+    f[1] = call.read<uint32_t>(call.reg(stack) + 0x1c);
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave(alphaPacket, 0);
+    if (!bozo::fcond(ctx))
+        goto opaque;
+alpha:
+    call.leave(v1, 0x70000000);
+    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x68));
+    call.leave(v0, 0x4c0000);
+    call.leave(v0, call.reg(v0) + 0xa78); // hierAlpList
+    call.leave(alphaPacket, 0x70000000);
+    call.leave(alphaPacket, call.read<uint32_t>(call.reg(alphaPacket) + 0x298));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(packet, 0x70000000);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave64(packet, call.reg64(packet) | 0x290ull);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(alphaPacket));
+    call.leave64(v1, call.read<uint64_t>(call.reg(obj) + 8));
+    goto visibility;
+opaqueNoAlpha:
+    call.leave(alphaPacket, 0);
+opaque:
+    call.leave64(packet, call.reg64(packet) | 0x300ull);
+visibility:
+    call.leave(v0, 0x8000);
+    call.leave64(v0, call.reg64(v0) << 17);
+    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    call.leave(s0, 2);
+    if (call.reg64(v0) != 0)
+        goto nearRange;
+    if (call.callGuest(8, kVu0FovTestResAsm, kHaveVisibility))
+        return;
+haveVisibility:
+    call.move(s0, v0);
+nearRange:
+    call.move(a0, sp);
+    if (call.callGuest(8, kVu0GetNearRangeAsm, kHaveNearRange)) return;
+haveNearRange:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    if (call.reg64(s0) == 0)
+        goto epilogue;
+    call.leave(a0, call.read<uint32_t>(call.reg(info) + 0x38));
+    call.leave(v0, 1);
+    if (call.reg64(a0) == 0)
+        goto visible;
+    call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xe)));
+    call.leave(v0, call.reg(v0) << (call.reg(s1) & 31u));
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    call.write<uint8_t>(call.reg(a0) + 0xe, call.reg(v1));
+visible:
+    call.write<uint32_t>(call.reg(info) + 0x3c, call.reg(s0));
+    call.leave(a0, call.read<uint16_t>((call.reg(stack) + 0x10)));
+    if (call.callGuest(8, kHierMulEoForObjAsm, kEoMultiplied)) return;
+eoMultiplied:
+    call.leave(v0, call.read<uint16_t>((call.reg(obj) + 0x5a)));
+    if (call.reg64(alphaPacket) != 0)
+        goto alphaTextures;
+    call.leave(v0, static_cast<int64_t>(call.reg64(alphaPacket)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s2, 0);
+    if (call.reg64(v0) == 0)
+        goto lights;
+    call.leave(s3, call.reg(obj) + 0x50);
+    call.leave(a1, 0x30);
+textureLoop:
+    call.leave(v0, call.reg(s2) << 1);
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(a1)));
+    call.leave(v0, call.reg(s3) + call.reg(v0));
+    call.leave(a0, call.read<uint16_t>(call.reg(v0)));
+    call.move(a2, packet);
+    call.leave(s2, call.reg(s2) + 1);
+    call.leave(a1, call.reg(a1) + 0x70);
+    call.leave(a1, call.reg(obj) + call.reg(a1));
+    if (call.callGuest(8, kTexmGetTextureAddrs, kTextureAdded)) return;
+textureAdded:
+    call.leave(v0, call.read<uint16_t>((call.reg(obj) + 0x5a)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(a1, 0x30);
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kTextureLoop)) { return; } goto textureLoop; }
+    goto lights;
+alphaTextures:
+    call.leave(s2, 0);
+    if (call.reg64(v0) == 0)
+        goto lights;
+    call.leave(s3, call.reg(obj) + 0x50);
+    call.move(a0, packet);
+placeholderLoop:
+    call.leave(s0, 0);
+    if (call.callGuest(8, kPktAddPlaceHolderTex, kPlaceholderAdded)) return;
+placeholderAdded:
+    call.leave(v0, call.reg(s2) << 1);
+    call.leave(v0, call.reg(s3) + call.reg(v0));
+    call.leave(a0, call.read<uint16_t>(call.reg(v0)));
+    if (call.callGuest(8, kTexmGetMipLevels, kHaveMips)) return;
+haveMips:
+    call.move(s1, v0);
+    call.leave(s2, call.reg(s2) + 1);
+    if (static_cast<int64_t>(call.reg64(s1)) <= 0)
+        goto noMips;
+    call.move(a0, packet);
+mipLoop:
+    call.leave(s0, call.reg(s0) + 1);
+    if (call.callGuest(8, kPktAddPlaceHolderTex, kMipPlaceholderAdded)) return;
+mipPlaceholderAdded:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1)));
+    call.move(a0, packet);
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kMipLoop)) { return; } goto mipLoop; }
+    call.leave(v0, call.read<uint16_t>((call.reg(obj) + 0x5a)));
+    goto nextTexture;
+noMips:
+    call.leave(v0, call.read<uint16_t>((call.reg(obj) + 0x5a)));
+nextTexture:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
+    call.move(a0, packet);
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kPlaceholderLoop)) { return; } goto placeholderLoop; }
+lights:
+    if (call.callGuest(8, kPlightIsActive, kLightsKnown))
+        return;
+lightsKnown:
+    call.leave(s0, call.sp() + 0x10);
+    if (call.reg64(v0) == 0)
+        goto lightsDone;
+    call.move(a0, s0);
+    if (call.callGuest(8, kVu0GetEoAsm, kHaveEo)) return;
+haveEo:
+    call.leave(a0, call.read<uint16_t>((call.reg(stack) + 0x10)));
+    if (call.callGuest(8, kHierGetMatStackAsm, kHaveMatrix)) return;
+haveMatrix:
+    call.leave(a3, call.read<uint32_t>(sym::world));
+    call.move(a0, v0);
+    f[12] = call.read<uint32_t>(call.reg(obj) + 0x1c);
+    call.move(a2, s0);
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(a3, call.reg(a3) + 0x20);
+    call.leave(t0, call.read<uint32_t>(call.reg(info) + 0x38));
+    if (call.callGuest(8, kPlightInObject, kLightsDone)) return;
+lightsDone:
+    call.leave(v0, call.read<uint32_t>(sym::lastGsCtx));
+    if (call.reg64(alphaPacket) == 0)
+        goto opaqueCtx;
+    call.leave(a1, call.read<uint32_t>(call.reg(stack) + 0x18));
+    goto addObject;
+opaqueCtx:
+    call.leave(a1, call.read<uint32_t>(call.reg(stack) + 0x18));
+    if (call.reg64(v0) == call.reg64(a1))
+    {
+        call.leave(a1, 0);
+        goto addObject;
+    }
+    call.write<uint32_t>(sym::lastGsCtx, call.reg(a1));
+addObject:
+    call.move(a0, packet);
+    if (call.reg64(alphaPacket) == 0)
+        goto addOpaque;
+    call.move(a2, obj);
+    call.leave(a3, 1);
+    if (call.callGuest(8, kPktAddVu1Obj, kAlphaAdded)) return;
+alphaAdded:
+    call.leave(v1, 0x70000000);
+    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x68));
+    call.leave(s0, 0x4c0000);
+    call.leave(s0, call.reg(s0) + 0xa78); // hierAlpList
+    f[12] = call.read<uint32_t>(call.sp());
+    call.leave(v1, call.reg(v1) << 4);
+    call.move(a0, packet);
+    call.leave(v1, call.reg(s0) + call.reg(v1));
+    call.move(a1, alphaPacket);
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    if (call.callGuest(8, kPktLinkAlphaObj, kAlphaLinked)) return;
+alphaLinked:
+    call.leave(v0, 0x70000000);
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x68));
+    call.leave(v1, call.reg(v0) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(s0));
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x68, call.reg(v0));
+    call.write<uint32_t>(call.reg(v1), call.reg(obj));
+    call.write<uint16_t>(call.reg(v1) + 0xc, 0);
+    goto count;
+addOpaque:
+    call.leave(v0, 0x70000000);
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x6c));
+    call.move(a2, obj);
+    call.leave(v1, call.read<uint16_t>((call.reg(stack) + 0x12)));
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x6c, call.reg(v0));
+    call.leave(a3, call.read<uint32_t>(call.reg(info) + 0x4c));
+    call.leave64(a3, call.reg64(a3) ^ call.reg64(v1));
+    call.leave(a3, 0 < call.reg64(a3));
+    if (call.callGuest(8, kPktAddVu1Obj, kOpaqueAdded)) return;
+opaqueAdded:
+    call.leave(v1, call.read<uint32_t>(sym::firstDmaObj));
+    call.leave(v0, 0);
+    if (call.reg64(v1) == 0)
+        goto flushCheck;
+    call.write<uint32_t>(sym::firstDmaObj, 0);
+    goto vifChecked;
+flushCheck:
+    call.leave(v0, 0x70000000);
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x6c));
+    call.leave(v0, call.reg64(v0) < 0xbull);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 1);
+        if (c)
+            goto vifChecked;
+    }
+    if (call.callGuest(8, kHierCheckVifComplete, kVifChecked))
+        return;
+vifChecked:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint16_t>((call.reg(stack) + 0x12)));
+        goto setLastDepth;
+    }
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x6c, 0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(v0, 0x10000000);
+    call.move(a0, packet);
+    call.leave64(v0, call.reg64(v0) | 0x9020ull);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d3cc4))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D1_QWC
+    if (call.callGuest(8, kPktFlushVu1Objs, kHaveChain))
+        return;
+haveChain:
+    call.leave(v1, 0x10000000);
+    call.leave(a0, 0x10000000);
+    call.leave64(v1, call.reg64(v1) | 0x9030ull);
+    call.leave(a1, 2);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d3ce0))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(v0)); // D1_TADR
+    call.leave64(a0, call.reg64(a0) | 0xe010ull);
+    call.leave(v0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d3cec))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(a1)); // D_STAT
+    call.leave64(v0, call.reg64(v0) | 0xe020ull);
+    call.leave(v1, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d3cf8))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a1)); // D_PCR
+    call.leave64(v1, call.reg64(v1) | 0x9000ull);
+    call.leave(v0, 0x145);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d3d04))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(v0)); // D1_CHCR
+    call.leave(v0, call.read<uint16_t>((call.reg(stack) + 0x12)));
+setLastDepth:
+    call.write<uint32_t>(call.reg(info) + 0x4c, call.reg(v0));
+count:
+    call.leave(v0, 0x70000000);
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x2b4));
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x2b4, call.reg(v0));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+epilogue:
+    call.close64(0xd0, {{info, 0xb0}, {stack, 0xa0}, {alphaPacket, 0x90}, {packet, 0x80}, {obj, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
+    return;
+}
+TMB_RESUMES(0x1d3978, 0x1d39c8u, 0x1d39dcu, 0x1d3a24u, 0x1d3a58u, 0x1d3a5cu, 0x1d3a60u, 0x1d3a7cu, 0x1d3a80u, 0x1d3a88u, 0x1d3aacu, 0x1d3ab8u, 0x1d3ad8u, 0x1d3afcu, 0x1d3b14u, 0x1d3b28u, 0x1d3b30u, 0x1d3b40u, 0x1d3b50u, 0x1d3b58u, 0x1d3b6cu, 0x1d3b70u, 0x1d3b7cu, 0x1d3b84u, 0x1d3b94u, 0x1d3b9cu, 0x1d3bbcu, 0x1d3bccu, 0x1d3bdcu, 0x1d3bf0u, 0x1d3c1cu, 0x1d3c44u, 0x1d3c70u, 0x1d3c84u, 0x1d3ca0u, 0x1d3cb8u, 0x1d3cd0u, 0x1d3d0cu, 0x1d3d10u, 0x1d3d28u);
+TMB_WAITS(0x1d3978);

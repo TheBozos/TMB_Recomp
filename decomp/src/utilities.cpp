@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -487,3 +488,492 @@ done:
 TMB_RESUMES(0x1fc8d0, 0x1fc8f4u, 0x1fc918u, 0x1fc940u, 0x1fc950u, 0x1fc970u, 0x1fc98cu, 0x1fc9a4u, 0x1fc9f4u);
 TMB_PORT_ORIGINAL(0x1fc8d0);
 TMB_WAITS(0x1fc8d0);
+// void WaitDMA(void): spins until the DMA controller's condition (COP0 condition 0: CPCOND0, every channel in
+// D_PCR's condition mask done) is true: bc0f back to itself, each turn a checkpoint.
+TMB_ROUTINE(0x1fc290, "WaitDMA__Fv", calls, none)
+{
+    enum
+    {
+        
+    };
+    enum : uint32_t
+    {
+        kSpin = 0x1fc294
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSpin:
+        goto spin;
+    default:
+        return;
+    }
+    /* no caches, no pipeline to drain */
+spin:
+    if (!bozo_cop0_condition(call.ctx, call.rt)) { if (call.checkpoint(32, kSpin)) { return; } goto spin; }
+    return;
+}
+TMB_RESUMES(0x1fc290, 0x1fc294u);
+
+// void DMARestoreFromScratchPad(QwData *unused, QwData *to, int qwords): copies `qwords` quadwords from the
+// scratchpad's start back to main memory at `to` over DMA channel 8 (fromSPR), then waits (a jump to WaitDMA, which
+// returns to the caller). D_PCR (0x1000e020) = 0xfffffc00 (condition mask cleared), D_STAT (0x1000e010) = 0x100
+// (channel 8's done bit cleared), D8_MADR = to, D8_QWC = qwords, D8_SADR = 0x70000000 (the scratchpad's start, as the
+// original writes it), D_PCR |= 0x100 (channel 8 in the condition mask), D8_CHCR = 0x100 (start). Every register
+// access goes through the device path; t0 = 0x100.
+TMB_ROUTINE(0x1fc220, "DMARestoreFromScratchPad__FP6QwDataT0i", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, ch8Bit = 8
+    };
+    enum : uint32_t
+    {
+        kWaitDMA = 0x1fc290
+    };
+    call.leave(a3, 0x10000000);
+    call.leave(v0, 0xffff0000);
+    call.leave64(a3, call.reg64(a3) | 0xe020ull);
+    call.leave64(v0, call.reg64(v0) | 0xfc00ull);
+    call.leave(v1, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a3), call.reg(v0)); // D_PCR
+    call.leave(ch8Bit, 0x100);
+    call.leave64(v1, call.reg64(v1) | 0xe010ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(ch8Bit)); // D_STAT
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xd010ull);
+    call.leave(v1, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a1)); // D8_MADR
+    call.leave64(v1, call.reg64(v1) | 0xd020ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a2)); // D8_QWC
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xd080ull);
+    call.leave(v1, 0x70000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D8_SADR
+    call.leave(a0, 0x10000000);
+    call.leave64(a0, call.reg64(a0) | 0xd000ull);
+    call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(a3))); // D_PCR
+    call.leave64(v0, call.reg64(v0) | 0x100ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a3), call.reg(v0)); // D_PCR
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(ch8Bit)); // D8_CHCR
+    call.jumpGuest(kWaitDMA);
+    return;
+}
+
+// QwData *DMAToScratchPad(QwData *from, int qwords): copies `qwords` quadwords from main memory at `from` to the
+// scratchpad's start over DMA channel 9 (toSPR) and waits: D_PCR (0x1000e020) = 0xfffffc00, D_STAT (0x1000e010) =
+// 0x200 (channel 9's done bit cleared), D9_MADR = from, D9_QWC = qwords, D9_SADR = 0x70000000, D_PCR |= 0x200,
+// D9_CHCR = 0x101 (start, from memory); WaitDMA(). Returns 0x70000000 (the scratchpad). Frame 0x10, ra at +0.
+TMB_ROUTINE(0x1fc198, "DMAToScratchPad__FP6QwDatai", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, pcr = 7, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kWaitDMA = 0x1fc290, kCopied = 0x1fc210
+    };
+    const auto finish = [&] { call.close64(0x10, {{ra, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCopied:
+        goto copied;
+    default:
+        return;
+    }
+    call.open64(0x10, {{ra, 0}});
+    call.leave(pcr, 0x10000000);
+    call.leave(v0, 0xffff0000);
+    call.leave64(pcr, call.reg64(pcr) | 0xe020ull);
+    call.leave64(v0, call.reg64(v0) | 0xfc00ull);
+    call.leave(v1, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(pcr), call.reg(v0)); // D_PCR
+    call.leave64(v1, call.reg64(v1) | 0xe010ull);
+    call.leave(a2, 0x200);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a2)); // D_STAT
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xd410ull);
+    call.leave(v1, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a0)); // D9_MADR
+    call.leave64(v1, call.reg64(v1) | 0xd420ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a1)); // D9_QWC
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xd480ull);
+    call.leave(v1, 0x70000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D9_SADR
+    call.leave(a0, 0x10000000);
+    call.leave64(a0, call.reg64(a0) | 0xd400ull);
+    call.leave(v1, 0x101);
+    call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(pcr))); // D_PCR
+    call.leave64(v0, call.reg64(v0) | 0x200ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(pcr), call.reg(v0)); // D_PCR
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v1)); // D9_CHCR
+    if (call.callGuest(8, kWaitDMA, kCopied))
+        return;
+copied:
+    call.leave(v0, 0x70000000);
+    return finish();
+}
+TMB_RESUMES(0x1fc198, 0x1fc210u);
+
+// void BlitMaster::blitToFrameBuffer(int image, int x, int y): sends one image of the blit file loaded at 0x1200000
+// to the frame buffer. The file: +4 a table of word offsets (from 0x1200000), one per image; an image: +0 its strip
+// count, +4 (int16) its width, +6 (int16) its strip height, +8 the offset of its GIF DMA chain, then +8 + 4 * i the
+// offset of strip i's load-image packet. For each strip i: sceGsSetDefLoadImage(strip + 0x10, 0, 10, 0, x, y +
+// height * i, width, height) (the last four in t0-t3), then the strip's GIF tag (64-bit at strip + 0x60) gets NLOOP =
+// the strip's first halfword - 6 (bits 0-14), EOP (bit 15) and FLG = 2, IMAGE (bits 58-59). Then FlushCache(0),
+// sceGsSyncPath(0, 0) and the GIF DMA (channel 2) starts on the chain (device path): D2_QWC = 0, D2_TADR = chain &
+// 0x7fffffff, D_STAT = 4 (channel 2's done bit cleared), D2_CHCR = 0x145 (chain mode, tag transfer, start); the frame
+// is released and sceGsSyncPath(0, 0) tail-called. s2 = the image, s3 = strips done, s4 = the strip offsets, s5 = y <<
+// 16, s6 = x, s7 = the chain, s0 = the strip, s1 = its packet.
+TMB_ROUTINE(0x1fbff0, "blitToFrameBuffer__10BlitMasteriii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, image = 18, strip = 19, strips = 20, yShifted = 21, x = 22, chain = 23, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSceGsSyncPath = 0x203c18, kSceGsSetDefLoadImage = 0x203f30, kFlushCache = 0x223820, kStripSet = 0x1fc0a8, kFlushed = 0x1fc110, kSynced = 0x1fc11c, kStripLoop = 0x1fc058, kSend = 0x1fc108
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    const auto finish = [&] { call.close64(0x90, {{chain, 0x70}, {x, 0x60}, {strip, 0x30}, {image, 0x20}, {ra, 0x80}, {yShifted, 0x50}, {strips, 0x40}, {s1, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kStripLoop:
+        goto stripLoop;
+    case kStripSet:
+        goto stripSet;
+    case kSend:
+        goto send;
+    case kFlushed:
+        goto flushed;
+    case kSynced:
+        goto synced;
+    default:
+        return;
+    }
+    call.open64(0x90, {{chain, 0x70}, {x, 0x60}, {strip, 0x30}, {image, 0x20}, {ra, 0x80}, {yShifted, 0x50}, {strips, 0x40}, {s1, 0x10}, {s0, 0}});
+    call.leave(v0, 0x1200000);
+    call.leave64(v0, call.reg64(v0) | 0x4ull);
+    call.leave(a1, call.reg(a1) << 2);
+    call.leave(a1, call.reg(a1) + call.reg(v0));
+    call.leave(a0, 0x1200000);
+    call.move(x, a3);
+    call.leave(strip, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(image, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(image) + 8));
+    call.leave(v1, call.read<uint32_t>(call.reg(image)));
+    call.leave(chain, call.reg(v0) + call.reg(a0));
+    if (call.reg64(v1) == 0)
+        goto send;
+    call.leave(yShifted, call.reg(a2) << 16);
+    call.leave(strips, call.reg(image) + 8);
+    call.leave(t3, call.read<uint16_t>((call.reg(image) + 6)));
+stripLoop:
+    call.leave(v0, call.reg(strip) << 2);
+    call.leave(v0, call.reg(strips) + call.reg(v0));
+    call.leave(v1, 0x1200000);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(t3), call.reg(strip)));
+    call.leave(s0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(t3, call.reg(t3) << 16);
+    call.leave64(t2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(image) + 4))));
+    call.leave(s0, call.reg(s0) + call.reg(v1));
+    call.leave(t3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t3)) >> 16));
+    call.leave(s1, call.reg(s0) + 0x10);
+    call.leave(a1, 0);
+    call.leave(t1, call.reg(a0) + call.reg(x));
+    call.leave(a2, 0xa);
+    call.leave(t1, call.reg(t1) << 16);
+    call.move(a0, s1);
+    call.leave(t1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t1)) >> 16));
+    call.leave(a3, 0);
+    call.leave(t0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(yShifted)) >> 16));
+    call.leave(strip, call.reg(strip) + 1);
+    if (call.callGuest(8, kSceGsSetDefLoadImage, kStripSet)) return;
+stripSet:
+    call.leave(v0, call.read<uint16_t>(call.reg(s0)));
+    call.leave(a0, 0xffff8000);
+    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 0x50));
+    call.leave(a2, 0x8000);
+    call.leave(v0, call.reg(v0) - 0x6);
+    call.leave(a1, 0xf3ff0000);
+    call.leave64(a1, call.reg64(a1) | 0xffffull);
+    call.leave64(a1, call.reg64(a1) << 16);
+    call.leave64(a1, call.reg64(a1) | 0xffffull);
+    call.leave64(a1, call.reg64(a1) << 16);
+    call.leave64(a1, call.reg64(a1) | 0xffffull);
+    call.leave64(v1, call.reg64(v1) & call.reg64(a0));
+    call.leave64(v0, call.reg64(v0) & 0x7fffull);
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    call.leave(a0, 0x8000);
+    call.leave64(a0, call.reg64(a0) << 44);
+    call.leave64(v1, call.reg64(v1) | call.reg64(a2));
+    call.leave64(v1, call.reg64(v1) & call.reg64(a1));
+    call.leave64(v1, call.reg64(v1) | call.reg64(a0));
+    call.write<uint64_t>(call.reg(s1) + 0x50, call.reg64(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(image)));
+    call.leave(v0, call.reg64(strip) < call.reg64(v0));
+    if (call.reg64(v0) != 0) { call.leave(t3, call.read<uint16_t>((call.reg(image) + 6))); if (call.checkpoint(32, kStripLoop)) { return; } goto stripLoop; }
+send:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(v1, 0x10000000);
+    call.leave(v0, 0x7fff0000);
+    call.leave64(v1, call.reg64(v1) | 0xa020ull);
+    call.leave(a0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D2_QWC
+    call.leave64(v0, call.reg64(chain) & call.reg64(v0));
+    call.leave64(a0, call.reg64(a0) | 0xa030ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v0)); // D2_TADR
+    call.leave(v1, 0x10000000);
+    call.leave64(v1, call.reg64(v1) | 0xe010ull);
+    call.leave(a0, 4);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D_STAT
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xa000ull);
+    call.leave(v1, 0x145);
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D2_CHCR
+    finish();
+    call.tailGuest(kSceGsSyncPath);
+    return;
+}
+TMB_RESUMES(0x1fbff0, 0x1fc058u, 0x1fc0a8u, 0x1fc108u, 0x1fc110u, 0x1fc11cu);
+TMB_WAITS(0x1fbff0);
+
+// void BlitMaster::blitToZBuffer(int image, int x, int y, bool interlace, int fbw): like blitToFrameBuffer, into
+// the GS's buffer at block 0x1180, with the display set up around it (GS privileged registers, 64-bit, device path):
+// PMODE (0x12000000) = interlace ? fbw << 8 | 0x23 : 0xff03, DISPFB1 = 0x1400, DISPLAY1 = 0x1c0a000183227c; each strip
+// loaded by sceGsSetDefLoadImage(strip + 0x10, 0x1180, 10, 0, x, y + height * i, width, height) (t4, the summed strip
+// heights, kept at sp + 0x10 across the call) and its GIF tag patched as blitToFrameBuffer does; then DISPFB2 (0x12000090)
+// = (x << 2) << 32 | y << 43 | 0x148c and DISPLAY2 (0x120000a0) assembled from (x << 2) + 0x27c, y + 0x32 (kept at sp + 4),
+// the last strip's TRXREG width and the summed strip heights - 1 (bits 44 on); FlushCache(0), sceGsSyncPath(0, 0), the GIF
+// DMA chain started (D2_QWC = 0, D2_TADR = chain & 0x7fffffff, D_STAT = 4, D2_CHCR = 0x145) and sceGsSyncPath(0, 0)
+// tail-called after the frame. Frame 0xc0: the chain at sp +0. s3 = the image, s2 = strips done, s4 = fp = y, s5 = x <<
+// 16, s6 = the strip offsets, s7 = x << 2.
+TMB_ROUTINE(0x1fbd20, "blitToZBuffer__10BlitMasteriiibi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, strip = 18, image = 19, s4 = 20, s5 = 21, strips = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSceGsSyncPath = 0x203c18, kSceGsSetDefLoadImage = 0x203f30, kFlushCache = 0x223820, kStripSet = 0x1fbe5c, kFlushed = 0x1fbf64, kSynced = 0x1fbf70, kStripLoop = 0x1fbe08, kNoInterlace = 0x1fbda0, kSetPmode = 0x1fbda8, kNoStrips = 0x1fbee8, kSetDisplay2 = 0x1fbefc
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    const auto finish = [&] { call.close64(0xc0, {{s4, 0x60}, {image, 0x50}, {ra, 0xb0}, {fp, 0xa0}, {s7, 0x90}, {strips, 0x80}, {s5, 0x70}, {strip, 0x40}, {s1, 0x30}, {s0, 0x20}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNoInterlace:
+        goto noInterlace;
+    case kSetPmode:
+        goto setPmode;
+    case kStripLoop:
+        goto stripLoop;
+    case kStripSet:
+        goto stripSet;
+    case kNoStrips:
+        goto noStrips;
+    case kSetDisplay2:
+        goto setDisplay2;
+    case kFlushed:
+        goto flushed;
+    case kSynced:
+        goto synced;
+    default:
+        return;
+    }
+    call.open64(0xc0, {{s4, 0x60}, {image, 0x50}, {ra, 0xb0}, {fp, 0xa0}, {s7, 0x90}, {strips, 0x80}, {s5, 0x70}, {strip, 0x40}, {s1, 0x30}, {s0, 0x20}});
+    call.leave(v0, 0x1200000);
+    call.leave64(v0, call.reg64(v0) | 0x4ull);
+    call.leave(a1, call.reg(a1) << 2);
+    call.leave(a1, call.reg(a1) + call.reg(v0));
+    call.leave(v1, 0x1200000);
+    call.move(t2, a2);
+    call.move(s4, a3);
+    call.leave(a2, 0);
+    call.leave(t4, 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(image, call.reg(v0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(image) + 8));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.sp(), call.reg(v0));
+    if (call.reg64(t0) == 0)
+        goto noInterlace;
+    call.move(v0, t1);
+    call.leave(a0, 0x23);
+    call.leave64(v0, call.reg64(v0) << 8);
+    call.leave(v1, 0x12000000);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    goto setPmode;
+noInterlace:
+    call.leave(v1, 0x12000000);
+    call.leave(v0, 0xff03);
+setPmode:
+    tmb::decomp::lifted::st<uint64_t>(call, call.reg(v1), call.reg64(v0));
+    call.leave(v0, 0x12000000);
+    call.leave(a0, 0x1400);
+    call.leave64(v0, call.reg64(v0) | 0x70ull);
+    call.leave(v1, 0x12000000);
+    tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(a0)); // GS_DISPFB1
+    call.leave64(v1, call.reg64(v1) | 0x80ull);
+    call.leave(v0, 0x1c0000);
+    call.leave64(v0, call.reg64(v0) | 0xa00ull);
+    call.leave64(v0, call.reg64(v0) << 16);
+    call.leave64(v0, call.reg64(v0) | 0x183ull);
+    call.leave64(v0, call.reg64(v0) << 16);
+    call.leave64(v0, call.reg64(v0) | 0x227cull);
+    call.leave(a0, call.read<uint32_t>(call.reg(image)));
+    tmb::decomp::lifted::st<uint64_t>(call, call.reg(v1), call.reg64(v0)); // GS_DISPLAY1
+    call.leave(strip, 0);
+    if (call.reg64(a0) == 0)
+        goto noStrips;
+    call.leave(v0, call.reg(s4) + 0x32);
+    call.leave(s7, call.reg(t2) << 2);
+    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    call.leave(strips, call.reg(image) + 8);
+    call.leave(s5, call.reg(t2) << 16);
+    call.move(fp, s4);
+stripLoop:
+    call.leave(t3, call.read<uint16_t>((call.reg(image) + 6)));
+    call.leave(v0, call.reg(strip) << 2);
+    call.leave(v0, call.reg(strips) + call.reg(v0));
+    call.leave(v1, 0x1200000);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(t3), call.reg(strip)));
+    call.leave(s0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(t3, call.reg(t3) << 16);
+    call.leave64(t2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(image) + 4))));
+    call.leave(s0, call.reg(s0) + call.reg(v1));
+    call.leave(t3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t3)) >> 16));
+    call.leave(s1, call.reg(s0) + 0x10);
+    call.leave(a1, 0x1180);
+    call.leave(t1, call.reg(a0) + call.reg(s4));
+    call.leave(a2, 0xa);
+    call.leave(t1, call.reg(t1) << 16);
+    call.move(a0, s1);
+    call.leave(t1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t1)) >> 16));
+    call.leave(a3, 0);
+    call.leave(t0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s5)) >> 16));
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x10), &call.ctx->r[t4]);
+    if (call.callGuest(8, kSceGsSetDefLoadImage, kStripSet)) return;
+stripSet:
+    call.leave(strip, call.reg(strip) + 1);
+    call.leave(v1, call.read<uint16_t>(call.reg(s0)));
+    call.leave(a0, 0xffff8000);
+    call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 0x50));
+    call.leave(a2, 0x8000);
+    call.leave(v1, call.reg(v1) - 0x6);
+    call.leave(a3, 0xf3ff0000);
+    call.leave64(a3, call.reg64(a3) | 0xffffull);
+    call.leave64(a3, call.reg64(a3) << 16);
+    call.leave64(a3, call.reg64(a3) | 0xffffull);
+    call.leave64(a3, call.reg64(a3) << 16);
+    call.leave64(a3, call.reg64(a3) | 0xffffull);
+    call.leave64(v0, call.reg64(v0) & call.reg64(a0));
+    call.leave64(v1, call.reg64(v1) & 0x7fffull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.leave(a1, 0x8000);
+    call.leave64(a1, call.reg64(a1) << 44);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a2));
+    call.leave64(a0, call.read<uint64_t>(call.reg(s1) + 0x30));
+    call.leave64(v0, call.reg64(v0) & call.reg64(a3));
+    call.leave64(v0, call.reg64(v0) | call.reg64(a1));
+    call.leave64(v1, call.reg64(a0) >> 32);
+    call.write<uint64_t>(call.reg(s1) + 0x50, call.reg64(v0));
+    call.leave64(v1, call.reg64(v1) & 0xffffull);
+    call.leave64(v1, call.reg64(v1) & 0xfffull);
+    call.leave64(a0, call.reg64(a0) & 0xfffull);
+    call.leave(v0, call.read<uint32_t>(call.reg(image)));
+    call.leave64(a2, call.reg64(a0) << 32);
+    call.leave64(a2, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a2)) >> 32));
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x10), &call.ctx->r[t4]);
+    call.leave(v0, call.reg64(strip) < call.reg64(v0));
+    call.leave(t4, call.reg(t4) + call.reg(v1));
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kStripLoop)) { return; } goto stripLoop; }
+    call.move(t2, s7);
+    goto setDisplay2;
+noStrips:
+    call.leave(v0, call.reg(s4) + 0x32);
+    call.leave(s7, call.reg(t2) << 2);
+    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    call.move(fp, s4);
+    call.move(t2, s7);
+setDisplay2:
+    call.leave(a2, call.reg(a2) << 2);
+    call.leave(v1, call.reg(t4) - 0x1);
+    call.leave64(t0, call.reg64(a2) << 32);
+    call.leave64(v1, call.reg64(v1) << 44);
+    call.leave(a1, call.reg(t2) + 0x27c);
+    call.leave(a0, 0x1800000);
+    call.leave(a3, call.read<uint32_t>(call.sp() + 4));
+    call.leave64(a1, call.reg64(a1) | call.reg64(v1));
+    call.leave64(t0, call.reg64(t0) | call.reg64(a0));
+    call.leave64(a2, call.reg64(fp) << 43);
+    call.leave(v0, 0x148c);
+    call.leave64(a2, call.reg64(a2) | call.reg64(v0));
+    call.leave64(a0, call.reg64(t2) << 32);
+    call.leave(v1, 0x12000000);
+    call.leave64(a0, call.reg64(a0) | call.reg64(a2));
+    call.leave64(a1, call.reg64(a1) | call.reg64(t0));
+    call.leave64(a3, call.reg64(a3) << 12);
+    call.leave64(v1, call.reg64(v1) | 0x90ull);
+    call.leave(v0, 0x12000000);
+    tmb::decomp::lifted::st<uint64_t>(call, call.reg(v1), call.reg64(a0)); // GS_DISPFB2
+    call.leave64(a1, call.reg64(a1) | call.reg64(a3));
+    call.leave64(v0, call.reg64(v0) | 0xa0ull);
+    call.leave(a0, 0);
+    tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(a1)); // GS_DISPLAY2
+    if (call.callGuest(8, kFlushCache, kFlushed))
+        return;
+flushed:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(v1, 0x10000000);
+    call.leave(v0, 0x7fff0000);
+    call.leave64(v1, call.reg64(v1) | 0xa020ull);
+    call.leave(a0, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D2_QWC
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave64(a0, call.reg64(a0) | 0xa030ull);
+    call.leave(a1, 0);
+    call.leave64(v0, call.reg64(v1) & call.reg64(v0));
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v0)); // D2_TADR
+    call.leave(v1, 0x10000000);
+    call.leave64(v1, call.reg64(v1) | 0xe010ull);
+    call.leave(a0, 4);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D_STAT
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xa000ull);
+    call.leave(v1, 0x145);
+    call.leave(a0, 0);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D2_CHCR
+    finish();
+    call.tailGuest(kSceGsSyncPath);
+    return;
+}
+TMB_RESUMES(0x1fbd20, 0x1fbda0u, 0x1fbda8u, 0x1fbe08u, 0x1fbe5cu, 0x1fbee8u, 0x1fbefcu, 0x1fbf64u, 0x1fbf70u);
+TMB_WAITS(0x1fbd20);

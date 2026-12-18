@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -321,3 +322,380 @@ TMB_ROUTINE(0x1c3d60, "fogSetTODFogParms__Fffffiii", calls, none)
     call.write<uint32_t>(sym::fogTODMaxVal, maxVal);
     call.jumpGuest(kCalcFogValues);
 }
+// void fogInit(void): the default fog. fogMinRange = 300, fogMaxRange = fogFarClip = 2000, fogMaxVal = 220, fogColor
+// R/G/B = 60, fogChanged = fogBackgroundColorIsSlaved = 1, fogCalcFogValues(&fogFA, &fogFB) (f12 = max range, f13 =
+// min range, f14 = max value); the time-of-day fog the same with max range / far clip 8000 and max value 255
+// (fogTODMinRange 300, fogTODColor 60, 60, 60), fogCalcFogValues(&fogTODFA, &fogTODFB); fogInitStats(); then the
+// fog-color GS packet fogColorCtx: its first quadword cleared (por) with word 0 = 0x70000002 (a DMA tag: END, 2
+// quadwords), +0x10 (64-bit) = 0x1000000000008001 (GIF tag: NLOOP 1, EOP, NREG 1), +0x18 = 0xe (A+D); and the fog
+// volume blend s_fogVolBlend[0..3] = 0. f20 (300.0) kept at sp + 0x20; s0 = 60.
+TMB_ROUTINE(0x1c36f8, "fogInit__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, sixty = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFogInitStats = 0x1c3810, kFogCalcFogValues = 0x1c3b60, kFogSet = 0x1c3764, kTodFogSet = 0x1c37a8, kStatsReset = 0x1c37b0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFogSet:
+        goto fogSet;
+    case kTodFogSet:
+        goto todFogSet;
+    case kStatsReset:
+        goto statsReset;
+    default:
+        return;
+    }
+    call.open64(0x30, {{sixty, 0}, {ra, 0x10}});
+    call.leave(at, 0x44fa0000); // 2000.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.sp() + 0x20, f[20]);
+    call.leave(v0, 1);
+    call.leave(at, 0x43960000); // 300.0f
+    f[20] = call.reg(at);
+    f[12] = f[0];
+    call.leave(at, 0x435c0000); // 220.0f
+    f[1] = call.reg(at);
+    call.leave(a0, sym::fogFA);
+    f[13] = f[20];
+    call.leave(sixty, 0x3c);
+    call.write<uint32_t>(sym::fogMinRange, f[20]);
+    call.write<uint32_t>(sym::fogColorRed, call.reg(sixty));
+    f[14] = f[1];
+    call.write<uint32_t>(sym::fogColorGreen, call.reg(sixty));
+    call.leave(a1, sym::fogFB);
+    call.write<uint32_t>(sym::fogColorBlue, call.reg(sixty));
+    call.write<uint32_t>(sym::fogChanged, call.reg(v0));
+    call.write<uint32_t>(sym::fogMaxRange, f[0]);
+    call.write<uint32_t>(sym::fogMaxVal, f[1]);
+    call.write<uint32_t>(sym::fogFarClip, f[0]);
+    call.write<uint32_t>(sym::fogBackgroundColorIsSlaved, call.reg(v0));
+    if (call.callGuest(8, kFogCalcFogValues, kFogSet)) return;
+fogSet:
+    call.leave(at, 0x45fa0000); // 8000.0f
+    f[0] = call.reg(at);
+    f[13] = f[20];
+    call.leave(at, 0x437f0000); // 255.0f
+    f[1] = call.reg(at);
+    call.leave(a0, sym::fogTODFA);
+    call.write<uint32_t>(sym::fogTODColorBlue, call.reg(sixty));
+    f[12] = f[0];
+    call.write<uint32_t>(sym::fogTODMinRange, f[20]);
+    f[14] = f[1];
+    call.write<uint32_t>(sym::fogTODColorRed, call.reg(sixty));
+    call.leave(a1, sym::fogTODFB);
+    call.write<uint32_t>(sym::fogTODColorGreen, call.reg(sixty));
+    call.write<uint32_t>(sym::fogTODMaxRange, f[0]);
+    call.write<uint32_t>(sym::fogTODMaxVal, f[1]);
+    call.write<uint32_t>(sym::fogTODFarClip, f[0]);
+    if (call.callGuest(8, kFogCalcFogValues, kTodFogSet)) return;
+todFogSet:
+    if (call.callGuest(8, kFogInitStats, kStatsReset))
+        return;
+statsReset:
+    call.leave(a3, 0x4a0000);
+    call.leaveCopy(v1, 0);
+    call.leave(a0, call.reg(a3) - 0xa50); // fogColorCtx
+    call.leave(v0, 0x70000000);
+    tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v1]);
+    call.leave64(v0, call.reg64(v0) | 0x2ull);
+    call.write<uint32_t>(call.reg(a3) - 0xa50, call.reg(v0)); // fogColorCtx
+    call.leave(a2, 0x10000000);
+    call.leave64(a2, call.reg64(a2) << 32);
+    call.leave64(a2, call.reg64(a2) | 0x8001ull);
+    call.leave(v1, 0xe);
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(a2));
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(v1));
+    call.leave(t0, 0x500000);
+    call.leave(a1, call.reg(t0) + 0x4428); // s_fogVolBlend
+    call.write<uint32_t>(call.reg(t0) + 0x4428, 0); // s_fogVolBlend
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(sixty, call.read<uint64_t>(call.sp()));
+    f[20] = call.read<uint32_t>(call.sp() + 0x20);
+    call.write<uint32_t>(call.reg(a1) + 0xc, 0);
+    call.write<uint32_t>(call.reg(a1) + 4, 0);
+    call.write<uint32_t>(call.reg(a1) + 8, 0);
+    call.leave(sp, call.sp() + 0x30);
+    return;
+}
+TMB_RESUMES(0x1c36f8, 0x1c3764u, 0x1c37a8u, 0x1c37b0u);
+
+// void fogUpdate(int vol): applies fog changes. Nothing new (fogChanged clear and s_fogVolChanged[vol] clear): only
+// the clip value below. Else fogChanged = s_fogVolChanged[vol] = 0 and, when fogMaxRange > fogMinRange, fog volume
+// vol is blended in by b = s_fogVolBlend[vol]: red/green/blue = int(fogColor * (1 - b) + s_fogVolColor[vol] * b) (s0,
+// s1, s3), max/min range likewise from s_fogVolMax/MinRange[vol] (f12, f13); a blend above 0 is used up
+// (s_fogVolBlend[vol] = 0, s_fogVolChanged[vol] = 1). Then fogCalcFogValues(&fogFA, &fogFB) (f14 = fogMaxVal),
+// fogGetFogValues(0x233720); fogFA, fogFB and fogMaxVal are copied into the VU1 constants at 0x23005c, 0x23006c,
+// 0x23008c, the fog values' word 0 to 0x234040 with +4, +0xc from them and +8 = 1.0; with fogBackgroundColorIsSlaved,
+// viewSetBgColor(red, green, blue, 0); fogColorCtx +0x20 (64-bit) = red | green << 8 | blue << 16 (FOGCOL), +0x28 =
+// 0x3d (its register); FlushCache(0) and the packet goes over GIF DMA (channel 2), each register write behind its
+// native-instruction hook: D2_QWC = 0, D2_TADR = fogColorCtx, D_STAT = 4, D2_CHCR = 0x145. Always (kClip): 0x233720
+// +8 = (count_4fb9c8 & 0x7f, as an unsigned int to float) / 128 + 8192, fogTOD = todGetCurrentTOD(). f20 (1.0) kept
+// at sp + 0x80. s2 first the fog values (0x233720), then the red; s4 (constants) the VU1 constants (0x234040), s5/s6
+// their page (0x230000).
+TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, constants = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFogCalcFogValues = 0x1c3b60, kFogGetFogValues = 0x1c3b90, kTodGetCurrentTOD = 0x1f83f8, kViewSetBgColor = 0x1fd950, kFlushCache = 0x223820, kCalculated = 0x1c39ec, kHaveValues = 0x1c39f4, kBgSet = 0x1c3a58, kFlushed = 0x1c3a94, kHaveTod = 0x1c3b30, kChanged = 0x1c38b4, kClear = 0x1c38c4, kCalc = 0x1c39dc, kNotSlaved = 0x1c3a60, kFogcol = 0x1c3a6c, kClip = 0x1c3acc, kUnsignedCount = 0x1c3af0, kSetClip = 0x1c3b0c, kDone = 0x1c3b34
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kChanged:
+        goto changed;
+    case kClear:
+        goto clear;
+    case kCalc:
+        goto calc;
+    case kCalculated:
+        goto calculated;
+    case kHaveValues:
+        goto haveValues;
+    case kBgSet:
+        goto bgSet;
+    case kNotSlaved:
+        goto notSlaved;
+    case kFogcol:
+        goto fogcol;
+    case kFlushed:
+        goto flushed;
+    case kClip:
+        goto clip;
+    case kUnsignedCount:
+        goto unsignedCount;
+    case kSetClip:
+        goto setClip;
+    case kHaveTod:
+        goto haveTod;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s6, 0x60}, {s5, 0x50}, {constants, 0x40}, {s2, 0x20}, {ra, 0x70}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
+    call.leave(v0, call.read<uint32_t>(sym::fogChanged));
+    call.leave(s6, 0x230000);
+    call.leave(s5, 0x230000);
+    call.leave(constants, call.reg(s6) + 0x4040);
+    call.leave(s2, call.reg(s5) + 0x3720);
+    call.write<uint32_t>(call.sp() + 0x80, f[20]);
+    if (call.reg64(v0) != 0)
+        goto changed;
+    call.leave(a1, 0x500000);
+    call.leave(a2, call.reg(a0) << 2);
+    call.leave(v0, call.reg(a1) + 0x4468); // s_fogVolChanged
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    f[12] = call.read<uint32_t>(sym::fogMaxRange);
+    if (call.reg64(v1) == 0)
+        goto clip;
+    call.leave(v0, call.reg(a1) + 0x4468);
+    goto clear; // s_fogVolChanged
+changed:
+    call.leave(a2, call.reg(a0) << 2);
+    call.leave(a1, 0x500000);
+    f[12] = call.read<uint32_t>(sym::fogMaxRange);
+    call.leave(v0, call.reg(a1) + 0x4468); // s_fogVolChanged
+clear:
+    f[11] = call.read<uint32_t>(sym::fogMinRange);
+    call.leave(t0, call.reg(a2) + call.reg(v0));
+    call.write<uint32_t>(sym::fogChanged, 0);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[12], f[11]));
+    call.write<uint32_t>(call.reg(t0), 0);
+    if (bozo::fcond(ctx))
+        goto done;
+    call.leave(v0, 0x500000);
+    call.leave(a1, 0x500000);
+    call.leave(v0, call.reg(v0) + 0x4428); // s_fogVolBlend
+    call.leave(a1, call.reg(a1) + 0x4458); // s_fogVolColorB
+    call.leave(a3, call.reg(a2) + call.reg(v0));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[20] = call.reg(at);
+    f[2] = call.read<uint32_t>(call.reg(a3));
+    call.leave(v1, 0x500000);
+    call.leave(a1, call.reg(a2) + call.reg(a1));
+    call.leave(a0, 0x500000);
+    f[0] = bozo::fsub(ctx, f[20], f[2]);
+    call.leave(v1, call.reg(v1) + 0x4438); // s_fogVolColorR
+    f[7] = call.read<uint32_t>(call.reg(a1));
+    f[7] = bozo::ps2f::fromInt(f[7]);
+    call.leave(v1, call.reg(a2) + call.reg(v1));
+    f[1] = call.read<uint32_t>(sym::fogColorBlue);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(a0, call.reg(a0) + 0x4448); // s_fogVolColorG
+    f[8] = call.read<uint32_t>(call.reg(v1));
+    f[8] = bozo::ps2f::fromInt(f[8]);
+    call.leave(a0, call.reg(a2) + call.reg(a0));
+    call.leave(v0, 0x500000);
+    f[9] = call.read<uint32_t>(call.reg(a0));
+    f[9] = bozo::ps2f::fromInt(f[9]);
+    f[1] = bozo::fmul(ctx, f[0], f[1]);
+    call.leave(v1, 0x500000);
+    f[4] = call.read<uint32_t>(sym::fogColorRed);
+    f[4] = bozo::ps2f::fromInt(f[4]);
+    call.leave(v0, call.reg(v0) + 0x43f8); // s_fogVolMinRange
+    f[3] = call.read<uint32_t>(sym::fogColorGreen);
+    f[3] = bozo::ps2f::fromInt(f[3]);
+    call.leave(v1, call.reg(v1) + 0x4408); // s_fogVolMaxRange
+    f[7] = bozo::fmul(ctx, f[2], f[7]);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(v1, call.reg(a2) + call.reg(v1));
+    f[5] = call.read<uint32_t>(call.reg(v0));
+    f[4] = bozo::fmul(ctx, f[0], f[4]);
+    f[6] = call.read<uint32_t>(call.reg(v1));
+    f[3] = bozo::fmul(ctx, f[0], f[3]);
+    f[7] = bozo::fadd(ctx, f[7], f[1]);
+    f[8] = bozo::fmul(ctx, f[2], f[8]);
+    f[9] = bozo::fmul(ctx, f[2], f[9]);
+    f[1] = bozo::fmul(ctx, f[0], f[11]);
+    f[0] = bozo::fmul(ctx, f[0], f[12]);
+    f[10] = 0;
+    f[5] = bozo::fmul(ctx, f[2], f[5]);
+    f[6] = bozo::fmul(ctx, f[2], f[6]);
+    f[8] = bozo::fadd(ctx, f[8], f[4]);
+    f[9] = bozo::fadd(ctx, f[9], f[3]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[10], f[2]));
+    f[12] = bozo::fadd(ctx, f[6], f[0]);
+    f[13] = bozo::fadd(ctx, f[5], f[1]);
+    f[1] = bozo::ps2f::toInt(f[8]);
+    call.leave(s0, f[1]);
+    f[0] = bozo::ps2f::toInt(f[9]);
+    call.leave(s1, f[0]);
+    f[0] = bozo::ps2f::toInt(f[7]);
+    call.leave(s3, f[0]);
+    call.leave(v0, 1);
+    if (!bozo::fcond(ctx))
+        goto calc;
+    call.write<uint32_t>(call.reg(a3), f[10]);
+    call.write<uint32_t>(call.reg(t0), call.reg(v0));
+calc:
+    call.leave(a0, sym::fogFA);
+    call.leave(a1, sym::fogFB);
+    f[14] = call.read<uint32_t>(sym::fogMaxVal);
+    if (call.callGuest(8, kFogCalcFogValues, kCalculated)) return;
+calculated:
+    call.move(a0, s2);
+    if (call.callGuest(8, kFogGetFogValues, kHaveValues)) return;
+haveValues:
+    f[0] = call.read<uint32_t>(sym::fogFA);
+    call.leave(v0, 0x230000);
+    f[5] = call.read<uint32_t>(call.reg(s2) + 0xc);
+    call.leave(v1, 0x230000);
+    f[4] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[1] = call.read<uint32_t>(sym::fogFB);
+    f[2] = call.read<uint32_t>(sym::fogMaxVal);
+    f[3] = call.read<uint32_t>(call.reg(s5) + 0x3720);
+    call.write<uint32_t>(call.reg(v0) + 0x5c, f[0]);
+    call.leave(v0, 0x230000);
+    call.leave(a0, call.read<uint32_t>(sym::fogBackgroundColorIsSlaved));
+    call.write<uint32_t>(call.reg(v1) + 0x6c, f[1]);
+    call.write<uint32_t>(call.reg(v0) + 0x8c, f[2]);
+    call.write<uint32_t>(call.reg(s6) + 0x4040, f[3]);
+    call.write<uint32_t>(call.reg(constants) + 0xc, f[5]);
+    call.write<uint32_t>(call.reg(constants) + 4, f[4]);
+    call.write<uint32_t>(call.reg(constants) + 8, f[20]);
+    if (call.reg64(a0) == 0)
+        goto notSlaved;
+    call.move(s2, s0);
+    call.move(s0, s3);
+    call.move(a0, s2);
+    call.move(a1, s1);
+    call.move(a2, s0);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kViewSetBgColor, kBgSet)) return;
+bgSet:
+    call.leave64(v0, call.reg64(s1) << 8);
+    goto fogcol;
+notSlaved:
+    call.move(s2, s0);
+    call.move(s0, s3);
+    call.leave64(v0, call.reg64(s1) << 8);
+fogcol:
+    call.leave64(v1, call.reg64(s0) << 16);
+    call.leave64(v0, call.reg64(s2) | call.reg64(v0));
+    call.leave(s0, 0x4a0000);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.leave(s0, call.reg(s0) - 0xa50); // fogColorCtx
+    call.leave(v1, 0x3d);
+    call.write<uint64_t>(call.reg(s0) + 0x20, call.reg64(v0));
+    call.write<uint64_t>(call.reg(s0) + 0x28, call.reg64(v1));
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(v0, 0x10000000);
+    call.leave(v1, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xa020ull);
+    call.leave64(v1, call.reg64(v1) | 0xa030ull);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c3aa4))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D2_QWC
+    call.leave(a0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c3aac))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(s0)); // D2_TADR
+    call.leave64(a0, call.reg64(a0) | 0xe010ull);
+    call.leave(v1, 4);
+    call.leave(v0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c3abc))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v1)); // D_STAT
+    call.leave64(v0, call.reg64(v0) | 0xa000ull);
+    call.leave(v1, 0x145);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c3ac8))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D2_CHCR
+clip:
+    call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+    call.leave64(v1, call.reg64(v0) & 0x7full);
+    call.leave(a0, call.reg(s5) + 0x3720);
+    if (static_cast<int64_t>(call.reg64(v1)) < 0)
+        goto unsignedCount;
+    f[2] = call.reg(v1);
+    f[2] = bozo::ps2f::fromInt(f[2]);
+    goto setClip;
+unsignedCount:
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    call.leave(v1, call.reg(v1) >> 1);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[2] = call.reg(v0);
+    f[2] = bozo::ps2f::fromInt(f[2]);
+    f[2] = bozo::fadd(ctx, f[2], f[2]);
+setClip:
+    call.leave(at, 0x3c000000); // 0.0078125f
+    f[0] = call.reg(at);
+    call.leave(at, 0x46000000); // 8192.0f
+    f[1] = call.reg(at);
+    f[0] = bozo::fmul(ctx, f[2], f[0]);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(a0) + 8, f[0]);
+    if (call.callGuest(8, kTodGetCurrentTOD, kHaveTod)) return;
+haveTod:
+    call.write<uint32_t>(sym::fogTOD, f[0]);
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(constants, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave(sp, call.sp() + 0x90);
+    return;
+}
+TMB_RESUMES(0x1c3850, 0x1c38b4u, 0x1c38c4u, 0x1c39dcu, 0x1c39ecu, 0x1c39f4u, 0x1c3a58u, 0x1c3a60u, 0x1c3a6cu, 0x1c3a94u, 0x1c3accu, 0x1c3af0u, 0x1c3b0cu, 0x1c3b30u, 0x1c3b34u);

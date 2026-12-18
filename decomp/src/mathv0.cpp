@@ -221,3 +221,24 @@ TMB_ROUTINE(0x1dcd50, "vu0MulMatrix4x4__FPA3_fT0T0", leaf, none)
     return;
 }
 TMB_PORT_ORIGINAL(0x1dcd50);
+// void vu0CopyMatrix(float (*to)[4], float (*from)[4]): copies a 4x4 matrix (four quadwords) through v0, v1, a0 and a1
+// (lq then sq, all 128 bits of each register left with a row); a3 = to, a2 = from.
+TMB_ROUTINE(0x1dccf0, "vu0CopyMatrix__FPA3_fT0", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, from = 6, to = 7
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    call.move(to, a0);
+    call.move(from, a1);
+    tmb::decomp::lifted::ld128(call, call.reg(from), &call.ctx->r[v0]);
+    tmb::decomp::lifted::ld128(call, (call.reg(from) + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, (call.reg(from) + 0x20), &call.ctx->r[a0]);
+    tmb::decomp::lifted::ld128(call, (call.reg(from) + 0x30), &call.ctx->r[a1]);
+    tmb::decomp::lifted::st128(call, call.reg(to), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.reg(to) + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::st128(call, (call.reg(to) + 0x20), &call.ctx->r[a0]);
+    tmb::decomp::lifted::st128(call, (call.reg(to) + 0x30), &call.ctx->r[a1]);
+    return;
+}

@@ -7,18 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// hierInitCntsAsm
-TMB_ROUTINE(0x201eb8, "hierInitCntsAsm", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(8) = 0x70000000ull;
-    BZ_D(9) = 0x9990000ull;
-    st<uint32_t>(call, (BZ_W(8) + 0x54u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(8) + 0x4cu), BZ_W(9));
-    { st<uint32_t>(call, (BZ_W(8) + 0x50u), BZ_W(9)); return; }
-}
-
-TMB_WAITS(0x201eb8);
 // hierCacheForAsm
 TMB_ROUTINE(0x2020e4, "hierCacheForAsm", leaf, none)
 {

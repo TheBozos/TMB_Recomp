@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -1374,3 +1375,303 @@ afterSinf2:
     return;
 }
 TMB_RESUMES(0x1ebc00, 0x1ebc44u, 0x1ebd70u, 0x1ebd78u, 0x1ebdc4u, 0x1ebdd4u, 0x1ebde4u, 0x1ebdf0u, 0x1ebe00u);
+// void plightClosestPts(int view): picks the up to 8 point lights nearest the view and loads them into VU0 data
+// memory for the lighting microcode. Frame 0x1d0 (f20 kept at sp +0x1c0): sp +0x10 the 30 squared distances, sp +0x90
+// the 30 "taken" flags (pointers to both kept at sp +0x110/+0x114); viewGetWeTrans(view) gives the eye translation e.
+// Pass 1 over the 30 lights pLights[i] (0x40 bytes: +0 position, +0x30 on, +0x34 positional, +0x38 omni):
+// closestLights[i] = -1, taken[i] = 0; off or not positional: distance -1.0; else d = |e + pos|^2 (with the
+// original's slip: z is added twice, (e.z + pos.z) + (e.z + pos.z), not squared) and the nearest (d < 1.6e8,
+// shrinking) goes to closestLights[0], omniDirMask = its omni flag != 0. None found: VU0 memory +0x90 (0x11004090,
+// the light count) = 0 behind its native-instruction hook and done. Else taken[closest] = 1, count (fp) = 1, and for
+// slots 1..7 (s6): the untaken light with the smallest distance > 0 (compared as doubles through __fptodp/__dpcmp,
+// then < 1.6e8 as floats) goes to closestLights[slot], taken, count++, omni lights set bit `slot` of omniDirMask.
+// Then (each store behind its hook, device path): VU0 +0x94 = omniDirMask, +0x90 = count, and for each of the count
+// slots with a light, its three quadwords (+0, +0x10, +0x20) go to VU0 +0x160.., +0x1e0.., +0x260.. (a2, a1, a0).
+TMB_ROUTINE(0x1ebf88, "plightClosestPts__Fi", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, distance = 16, taken = 17, light = 18, omniMask = 19, s4 = 20, slotEntry = 21, slot = 22, s7 = 23, sp = 29, count = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGetWeTrans = 0x1fd2e8, kDpcmp = 0x218540, kFptodp = 0x219b38, kHaveEye = 0x1ebfbc, kHaveDouble = 0x1ec110, kCompared = 0x1ec11c, kDistanceLoop = 0x1ec000, kSearchLoop = 0x1ec108, kSlotLoop = 0x1ec0e8, kUploadLoop = 0x1ec220, kOff = 0x1ec088, kNextLight = 0x1ec08c, kFirstFound = 0x1ec0c4, kNextCandidate = 0x1ec150, kNotOmni = 0x1ec19c, kSlotTaken = 0x1ec1a0, kNextSlot = 0x1ec1d0, kNextUpload = 0x1ec254, kDone = 0x1ec260, kEpilogue = 0x1ec264
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kHaveEye:
+        goto haveEye;
+    case kDistanceLoop:
+        goto distanceLoop;
+    case kOff:
+        goto off;
+    case kNextLight:
+        goto nextLight;
+    case kFirstFound:
+        goto firstFound;
+    case kSlotLoop:
+        goto slotLoop;
+    case kSearchLoop:
+        goto searchLoop;
+    case kHaveDouble:
+        goto haveDouble;
+    case kCompared:
+        goto compared;
+    case kNextCandidate:
+        goto nextCandidate;
+    case kNotOmni:
+        goto notOmni;
+    case kSlotTaken:
+        goto slotTaken;
+    case kNextSlot:
+        goto nextSlot;
+    case kUploadLoop:
+        goto uploadLoop;
+    case kNextUpload:
+        goto nextUpload;
+    case kDone:
+        goto done;
+    case kEpilogue:
+        goto epilogue;
+    default:
+        return;
+    }
+    call.open64(0x1d0, {{ra, 0x1b0}, {count, 0x1a0}, {s7, 0x190}, {slot, 0x180}, {slotEntry, 0x170}, {s4, 0x160}, {omniMask, 0x150}, {light, 0x140}, {taken, 0x130}});
+    call.write<uint32_t>(call.sp() + 0x1c0, f[20]);
+    call.write<uint64_t>(call.sp() + 0x120, call.reg64(distance));
+    if (call.callGuest(8, kViewGetWeTrans, kHaveEye)) return;
+haveEye:
+    f[20] = call.read<uint32_t>(0x4fa79c); // 1.6e+08f
+    call.move(a2, v0);
+    call.leave(v1, call.sp() + 0x10);
+    call.leave(v0, call.sp() + 0x90);
+    call.write<uint32_t>(call.sp() + 0x110, call.reg(v1));
+    call.write<uint32_t>(call.sp() + 0x114, call.reg(v0));
+    call.leave(t1, 0x4d0000);
+    call.leave(v0, 0x4d0000);
+    call.leave(at, 0xbf800000); // -1.0f
+    f[4] = call.reg(at);
+    call.write<uint32_t>(sym::omniDirMask, 0);
+    call.leave(t2, 0xffffffff);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x110));
+    call.leave(v1, call.reg(v0) - 0x6630); // pLights
+    call.leave(t0, call.read<uint32_t>(call.sp() + 0x114));
+    call.leave(a1, 0);
+    call.leave(a3, call.reg(t1) - 0x5dd0); // closestLights
+distanceLoop:
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x30));
+    call.write<uint32_t>(call.reg(a3), call.reg(t2));
+    call.write<uint32_t>(call.reg(t0), 0);
+    if (call.reg64(v0) == 0)
+        goto off;
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x34));
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint32_t>(call.reg(a0), f[4]);
+        goto nextLight;
+    }
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[2] = call.read<uint32_t>(call.reg(a2));
+    f[1] = call.read<uint32_t>(call.reg(v1) + 4);
+    f[2] = bozo::fadd(ctx, f[2], f[0]);
+    f[3] = call.read<uint32_t>(call.reg(v1) + 8);
+    call.write<uint32_t>(call.sp(), f[2]);
+    f[2] = bozo::fmul(ctx, f[2], f[2]);
+    f[0] = call.read<uint32_t>(call.reg(a2) + 4);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 4, f[0]);
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[1] = call.read<uint32_t>(call.reg(a2) + 8);
+    f[1] = bozo::fadd(ctx, f[1], f[3]);
+    f[2] = bozo::fadd(ctx, f[2], f[0]);
+    f[0] = bozo::fadd(ctx, f[1], f[1]);
+    call.write<uint32_t>(call.sp() + 8, f[1]);
+    f[2] = bozo::fadd(ctx, f[2], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[20]));
+    call.write<uint32_t>(call.reg(a0), f[2]);
+    if (!bozo::fcond(ctx))
+        goto nextLight;
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x38));
+    f[20] = f[2];
+    call.write<uint32_t>(call.reg(t1) - 0x5dd0, call.reg(a1));
+    call.leave(omniMask, 0 < call.reg64(v0));
+    call.write<uint32_t>(sym::omniDirMask, call.reg(omniMask));
+    goto nextLight;
+off:
+    call.write<uint32_t>(call.reg(a0), f[4]);
+nextLight:
+    call.leave(a1, call.reg(a1) + 1);
+    call.leave(a0, call.reg(a0) + 4);
+    call.leave(v1, call.reg(v1) + 0x40);
+    call.leave(t0, call.reg(t0) + 4);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 30);
+    call.leave(a3, call.reg(a3) + 4);
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kDistanceLoop)) { return; } goto distanceLoop; }
+    call.leave(v0, call.read<uint32_t>(call.reg(t1) - 0x5dd0));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x114));
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        goto firstFound;
+    call.leave(at, 0x11000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ec0b8))
+        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) + 0x4090), 0); // VU0 data memory +0x90
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x1b0));
+    goto epilogue;
+firstFound:
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(a0, 1);
+    call.leave(count, 1);
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    call.leave(slot, 1);
+    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    call.leave(omniMask, call.read<uint32_t>(sym::omniDirMask));
+    call.leave(a0, 0x4d0000);
+slotLoop:
+    call.leave(s4, call.reg(slot) << 2);
+    call.leave(a0, call.reg(a0) - 0x5dd0);
+    f[20] = call.read<uint32_t>(0x4fa7a0); // 1.6e+08f
+    call.leave(taken, call.read<uint32_t>(call.sp() + 0x114));
+    call.leave(slotEntry, call.reg(s4) + call.reg(a0));
+    call.leave(distance, call.read<uint32_t>(call.sp() + 0x110));
+    call.leave(light, 0);
+    call.leave(s7, call.reg(slot) + 1);
+searchLoop:
+    f[12] = call.read<uint32_t>(call.reg(distance));
+    if (call.callGuest(8, kFptodp, kHaveDouble)) return;
+haveDouble:
+    call.move(a0, v0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kDpcmp, kCompared)) return;
+compared:
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    {
+        call.leave(light, call.reg(light) + 1);
+        goto nextCandidate;
+    }
+    f[0] = call.read<uint32_t>(call.reg(distance));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(light, call.reg(light) + 1);
+        goto nextCandidate;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(taken)));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(light, call.reg(light) + 1);
+        goto nextCandidate;
+    }
+    call.write<uint32_t>(call.reg(slotEntry), call.reg(light));
+    f[20] = f[0];
+    call.leave(light, call.reg(light) + 1);
+nextCandidate:
+    call.leave(taken, call.reg(taken) + 4);
+    call.leave(v0, static_cast<int64_t>(call.reg64(light)) < 30);
+    call.leave(distance, call.reg(distance) + 4);
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kSearchLoop)) { return; } goto searchLoop; }
+    call.leave(v1, 0x4d0000);
+    call.leave(v1, call.reg(v1) - 0x5dd0); // closestLights
+    call.leave(v0, call.reg(s4) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, 0x4d0000);
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto nextSlot;
+    call.leave(v0, call.reg(v0) << 6);
+    call.leave(a0, call.reg(a0) - 0x6630);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x38));
+    {
+        const bool c = call.reg64(v1) == 0;
+        call.leave(v1, 1);
+        if (c)
+            goto notOmni;
+    }
+    call.leave(v0, call.reg(v1) << (call.reg(slot) & 31u));
+    call.leave64(v0, call.reg64(omniMask) | call.reg64(v0));
+    goto slotTaken;
+notOmni:
+    call.move(v0, omniMask);
+slotTaken:
+    call.leave(a0, 0x4d0000);
+    call.move(omniMask, v0);
+    call.leave(a0, call.reg(a0) - 0x5dd0); // closestLights
+    call.leave(count, call.reg(count) + 1);
+    call.leave(v1, call.reg(s4) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, 1);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x114));
+    call.leave(v0, call.reg(v0) << 2);
+    call.write<uint32_t>(sym::omniDirMask, call.reg(omniMask));
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+nextSlot:
+    call.move(slot, s7);
+    call.leave(v0, static_cast<int64_t>(call.reg64(slot)) < 8);
+    call.leave(a0, 0x4d0000);
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kSlotLoop)) { return; } goto slotLoop; }
+    call.leave(a2, 0x11000000);
+    call.leave(a1, 0x11000000);
+    call.leave(a0, 0x11000000);
+    call.leave(at, 0x11000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ec1f0))
+        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) + 0x4094), call.reg(omniMask)); // VU0 data memory +0x94
+    call.leave64(a2, call.reg64(a2) | 0x4160ull);
+    call.leave64(a1, call.reg64(a1) | 0x41e0ull);
+    call.leave(at, 0x11000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ec200))
+        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(at) + 0x4090), call.reg(count)); // VU0 data memory +0x90
+    call.leave64(a0, call.reg64(a0) | 0x4260ull);
+    if (static_cast<int64_t>(call.reg64(count)) <= 0)
+        goto done;
+    call.leave(v1, 0x4d0000);
+    call.leave(v0, 0x4d0000);
+    call.leave(t1, call.reg(v0) - 0x6630); // pLights
+    call.leave(t0, call.reg(v1) - 0x5dd0); // closestLights
+    call.move(a3, count);
+uploadLoop:
+    call.leave(v1, call.read<uint32_t>(call.reg(t0)));
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
+        call.leave(v1, call.reg(v1) << 6);
+        if (c)
+            goto nextUpload;
+    }
+    call.leave(v1, call.reg(v1) + call.reg(t1));
+    tmb::decomp::lifted::ld128(call, call.reg(v1), &call.ctx->r[v0]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ec234))
+        tmb::decomp::lifted::st128(call, call.reg(a2), /* VU0 data memory +0x160 + 0x10 * n */ &call.ctx->r[v0]);
+    call.leave(a2, call.reg(a2) + 0x10);
+    tmb::decomp::lifted::ld128(call, (call.reg(v1) + 0x10), &call.ctx->r[v0]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ec240))
+        tmb::decomp::lifted::st128(call, call.reg(a1), /* VU0 data memory +0x1e0 + 0x10 * n */ &call.ctx->r[v0]);
+    call.leave(a1, call.reg(a1) + 0x10);
+    tmb::decomp::lifted::ld128(call, (call.reg(v1) + 0x20), &call.ctx->r[v0]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ec24c))
+        tmb::decomp::lifted::st128(call, call.reg(a0), /* VU0 data memory +0x260 + 0x10 * n */ &call.ctx->r[v0]);
+    call.leave(a0, call.reg(a0) + 0x10);
+nextUpload:
+    call.leave(a3, call.reg(a3) - 0x1);
+    call.leave(t0, call.reg(t0) + 4);
+    if (call.reg64(a3) != 0) { if (call.checkpoint(32, kUploadLoop)) { return; } goto uploadLoop; }
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x1b0));
+epilogue:
+    call.leave64(count, call.read<uint64_t>(call.sp() + 0x1a0));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x190));
+    call.leave64(slot, call.read<uint64_t>(call.sp() + 0x180));
+    call.leave64(slotEntry, call.read<uint64_t>(call.sp() + 0x170));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x160));
+    call.leave64(omniMask, call.read<uint64_t>(call.sp() + 0x150));
+    call.leave64(light, call.read<uint64_t>(call.sp() + 0x140));
+    call.leave64(taken, call.read<uint64_t>(call.sp() + 0x130));
+    call.leave64(distance, call.read<uint64_t>(call.sp() + 0x120));
+    f[20] = call.read<uint32_t>(call.sp() + 0x1c0);
+    call.leave(sp, call.sp() + 0x1d0);
+    return;
+}
+TMB_RESUMES(0x1ebf88, 0x1ebfbcu, 0x1ec000u, 0x1ec088u, 0x1ec08cu, 0x1ec0c4u, 0x1ec0e8u, 0x1ec108u, 0x1ec110u, 0x1ec11cu, 0x1ec150u, 0x1ec19cu, 0x1ec1a0u, 0x1ec1d0u, 0x1ec220u, 0x1ec254u, 0x1ec260u, 0x1ec264u);

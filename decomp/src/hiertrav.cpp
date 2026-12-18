@@ -1,0 +1,1118 @@
+// TMB decompilation: hiertrav. Written by hand from the lifted routines; the rest stays lifted.
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+#include "tmb/decomp/lifted.h"
+
+#include <cstdint>
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+// hierTraverseAsm (hand-written assembly): walks a model hierarchy and queues its objects for VU1. a0 = the hierarchy
+// (word 0: the root node), a1 = the VU1 context index (scratchpad +0x58). The callee-saved registers, f20..f22 and ra
+// are saved in the scratchpad (0x70000000: +0x210 ra, +0x220.. s0..s7, +0x3b0.. f20..f22) and s0 holds the
+// scratchpad base all along; s1 is the node stack (scratchpad +0x2000, 0x30 bytes a frame: +0 the VU0 vf4 quadword,
+// +0xc the next-child cursor, +0x10 the matrix/flags word s3, +0x14 the children left, +0x18 the bounds word s4,
+// +0x1c the fade f20, +0x20 the parent s7), s2 its depth, s5 the current node. Each node's word 0 & 0x3f is its type:
+// 0 object (skeletonTraverse when +0x64 is set, then the VU0 bounds test (callms 0x278/0x410); visible objects are
+// linked to the alpha list (hierAlpList, pktLinkAlphaObjAsm) or their textures activated (texmActivateTextureAsm, a
+// tag per mip level into the packet) and queued with pktAddVu1ObjAsm; with nothing queued yet the VIF1 DMA channel is
+// kicked by hand (unless a previous kick is pending, scratchpad +0x2bc, and BC0F, the COP0 DMA condition, is false):
+// FlushCache, then D1_QWC = 0, D1_TADR = one of the two chains at scratchpad +0x300/+0x304 (swapped by +0x30c),
+// D_STAT = 2 (clear the channel-1 interrupt), D_PCR = 2, D1_CHCR = 0x145 (from memory, chain mode, tag transfer,
+// start)), 1 transform (type id 0xbca first calls hierBurnManKludge), 2 LOD (picks the child whose
+// distance range holds f[0] and fades between two), 3 translate, 4 matrix (VU0 callms 0x670), 6 / 0x1f switch (child
+// by the byte at +8, 4 or 0x14 bytes a slot), 8 hierCtrlNode, 0x11 hierAnimTransNode, 0xd / 0x19 child lists, 5
+// hierLightNode and 0x16 hierParticleNode (both after loading the current VU0 matrix into the scratchpad +0x2c0 by
+// the in-place subroutine at 0x1d5b48), 0x1e hierScaleNode, 9 hierKillLocator for ids 0x1d4c..0x1d6a. Nodes with
+// children push a frame and go on with the first child; the rest pop the stack (kPopStack) for the next sibling; an
+// empty stack restores the registers and returns through ra. The inner subroutine (0x1d5b48) is called in place
+// with bozo::innerCall and returns through the inner-return switch, as lifted. Hardware: the DMA channel-1 registers
+// (0x10009000 CHCR, +0x20 QWC, +0x30 TADR), the DMAC D_STAT 0x1000e010 / D_PCR 0x1000e020, the BC0F wait, the
+// VU0 micro calls and the scratchpad, all reproduced in lifted order and width (the 32-bit stores go through
+// tmb::decomp::lifted::st, the device path, as lifted).
+TMB_ROUTINE(0x1d51e0, "hierTraverseAsm", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, t8 = 24, t9 = 25, gp = 28, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kHierAnimTransNode = 0x1d3ec8, kHierBurnManKludge = 0x1d4188, kHierLightNode = 0x1d4210, kHierKillLocator = 0x1d4390, kHierParticleNode = 0x1d4498, kHierScaleNode = 0x1d45c8, kHierCtrlNode = 0x1d4ab8, kPktAddVu1ObjAsm = 0x1eaae8, kPktLinkAlphaObjAsm = 0x1eaf84, kTexmActivateTextureAsm = 0x1fb9f0, kSkeletonTraverse = 0x2017b8, kFlushCache = 0x223820, kAfterHierKillLocator = 0x1d5318, kAfterHierBurnManKludge = 0x1d5378, kAfterSkeletonTraverse = 0x1d5430, kAfterTexmActivateTextureAsm = 0x1d553c, kAfterPktAddVu1ObjAsm1 = 0x1d55b0, kAfterFlushCache = 0x1d55d8, kAfterPktAddVu1ObjAsm2 = 0x1d56d0, kAfterPktLinkAlphaObjAsm = 0x1d5708, kAfterHierCtrlNode = 0x1d5a6c, kAfterHierAnimTransNode = 0x1d5a84, kAfterHierLightNode = 0x1d5b28, kAfterHierParticleNode = 0x1d5b40, kAfterHierScaleNode = 0x1d5b9c, kNextNode = 0x1d5278, kLinkAlpha = 0x1d552c, kTextureLoop = 0x1d5644, kMipTagLoop = 0x1d5670, kLodLoop = 0x1d5858, kFinish = 0x1d5320, kPopStack = 0x1d5a00, kSetLodFlag = 0x1d5270, kTransformNode = 0x1d5358, kBurnManMatrixLoaded = 0x1d5370, kTransformCull = 0x1d5380, kTransformVisible = 0x1d53cc, kTransformPush = 0x1d53e4, kObjectNode = 0x1d5418, kAlphaList = 0x1d547c, kObjectFlags = 0x1d549c, kObjectDraw = 0x1d54bc, kObjectBounds = 0x1d54fc, kObjectBoundsSaved = 0x1d5508, kObjectQueue = 0x1d551c, kAddVu1Obj = 0x1d554c, kSameContext = 0x1d5590, kQueueObj = 0x1d55a8, kKickDma = 0x1d55d0, kKickDmaTadr = 0x1d5608, kUploadTextures = 0x1d5638, kTexturesQueued = 0x1d568c, kQueueObjTextured = 0x1d56c8, kObjectDone = 0x1d5728, kSwitchNode4 = 0x1d5738, kSwitchNode20 = 0x1d5750, kMatrixNode = 0x1d5770, kMatrixPush = 0x1d57c0, kLodNode = 0x1d5808, kLodRanges = 0x1d5834, kLodPush = 0x1d58c8, kLodNext = 0x1d58ec, kTranslateNode = 0x1d5914, kTranslatePush = 0x1d593c, kListNode19 = 0x1d5988, kListNode13 = 0x1d59c4, kPopNext = 0x1d5a44, kPopDone = 0x1d5a54, kCtrlNode = 0x1d5a5c, kAnimTransNode = 0x1d5a74, kAnimTransPush = 0x1d5ad8, kLightNode = 0x1d5b18, kLightCall = 0x1d5b20, kParticleNode = 0x1d5b30, kParticleCall = 0x1d5b38, kLoadMatrix = 0x1d5b48, kScaleNode = 0x1d5b84, kScalePush = 0x1d5bc4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    bool recursed = false;
+    uint32_t innerDepth = 0;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSetLodFlag:
+        goto setLodFlag;
+    case kNextNode:
+        goto nextNode;
+    case kAfterHierKillLocator:
+        goto afterHierKillLocator;
+    case kFinish:
+        goto finish;
+    case kTransformNode:
+        goto transformNode;
+    case kBurnManMatrixLoaded:
+        goto burnManMatrixLoaded;
+    case kAfterHierBurnManKludge:
+        goto afterHierBurnManKludge;
+    case kTransformCull:
+        goto transformCull;
+    case kTransformVisible:
+        goto transformVisible;
+    case kTransformPush:
+        goto transformPush;
+    case kObjectNode:
+        goto objectNode;
+    case kAfterSkeletonTraverse:
+        goto afterSkeletonTraverse;
+    case kAlphaList:
+        goto alphaList;
+    case kObjectFlags:
+        goto objectFlags;
+    case kObjectDraw:
+        goto objectDraw;
+    case kObjectBounds:
+        goto objectBounds;
+    case kObjectBoundsSaved:
+        goto objectBoundsSaved;
+    case kObjectQueue:
+        goto objectQueue;
+    case kLinkAlpha:
+        goto linkAlpha;
+    case kAfterTexmActivateTextureAsm:
+        goto afterTexmActivateTextureAsm;
+    case kAddVu1Obj:
+        goto addVu1Obj;
+    case kSameContext:
+        goto sameContext;
+    case kQueueObj:
+        goto queueObj;
+    case kAfterPktAddVu1ObjAsm1:
+        goto afterPktAddVu1ObjAsm1;
+    case kKickDma:
+        goto kickDma;
+    case kAfterFlushCache:
+        goto afterFlushCache;
+    case kKickDmaTadr:
+        goto kickDmaTadr;
+    case kUploadTextures:
+        goto uploadTextures;
+    case kTextureLoop:
+        goto textureLoop;
+    case kMipTagLoop:
+        goto mipTagLoop;
+    case kTexturesQueued:
+        goto texturesQueued;
+    case kQueueObjTextured:
+        goto queueObjTextured;
+    case kAfterPktAddVu1ObjAsm2:
+        goto afterPktAddVu1ObjAsm2;
+    case kAfterPktLinkAlphaObjAsm:
+        goto afterPktLinkAlphaObjAsm;
+    case kObjectDone:
+        goto objectDone;
+    case kSwitchNode4:
+        goto switchNode4;
+    case kSwitchNode20:
+        goto switchNode20;
+    case kMatrixNode:
+        goto matrixNode;
+    case kMatrixPush:
+        goto matrixPush;
+    case kLodNode:
+        goto lodNode;
+    case kLodRanges:
+        goto lodRanges;
+    case kLodLoop:
+        goto lodLoop;
+    case kLodPush:
+        goto lodPush;
+    case kLodNext:
+        goto lodNext;
+    case kTranslateNode:
+        goto translateNode;
+    case kTranslatePush:
+        goto translatePush;
+    case kListNode19:
+        goto listNode19;
+    case kListNode13:
+        goto listNode13;
+    case kPopStack:
+        goto popStack;
+    case kPopNext:
+        goto popNext;
+    case kPopDone:
+        goto popDone;
+    case kCtrlNode:
+        goto ctrlNode;
+    case kAfterHierCtrlNode:
+        goto afterHierCtrlNode;
+    case kAnimTransNode:
+        goto animTransNode;
+    case kAfterHierAnimTransNode:
+        goto afterHierAnimTransNode;
+    case kAnimTransPush:
+        goto animTransPush;
+    case kLightNode:
+        goto lightNode;
+    case kLightCall:
+        goto lightCall;
+    case kAfterHierLightNode:
+        goto afterHierLightNode;
+    case kParticleNode:
+        goto particleNode;
+    case kParticleCall:
+        goto particleCall;
+    case kAfterHierParticleNode:
+        goto afterHierParticleNode;
+    case kLoadMatrix:
+        goto loadMatrix;
+    case kScaleNode:
+        goto scaleNode;
+    case kAfterHierScaleNode:
+        goto afterHierScaleNode;
+    case kScalePush:
+        goto scalePush;
+    default:
+        return;
+    }
+    call.leave(t1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(t0, 0x70000000);
+    call.write<uint32_t>(call.reg(t0) + 0x3b0, f[20]);
+    call.write<uint32_t>(call.reg(t0) + 0x3b8, f[21]);
+    call.write<uint32_t>(call.reg(t0) + 0x3c0, f[22]);
+    call.write<uint64_t>(call.reg(t0) + 0x248, call.reg64(s5));
+    f[21] = 0;
+    call.write<uint64_t>(call.reg(t0) + 0x220, call.reg64(s0));
+    call.move(s5, t1);
+    call.write<uint32_t>(call.reg(t0) + 0x58, call.reg(a1));
+    call.move(s0, t0);
+    call.leave(t2, 0x3f800000);
+    call.write<uint64_t>(call.reg(t0) + 0x228, call.reg64(s1));
+    f[22] = call.reg(t2);
+    call.write<uint64_t>(call.reg(t0) + 0x230, call.reg64(s2));
+    call.write<uint64_t>(call.reg(s0) + 0x238, call.reg64(s3));
+    call.write<uint64_t>(call.reg(s0) + 0x240, call.reg64(s4));
+    call.write<uint32_t>(call.reg(s0) + 0x210, call.reg(ra));
+    call.leave(s1, call.reg(s0) + 0x2000);
+    call.leave(t1, 0x9990000);
+    call.write<uint32_t>(call.reg(s0) + 0x54, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x4c, call.reg(t1));
+    call.leave(s2, 0 + 0);
+    call.leave(s4, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(s3, 0 + 0);
+    call.write<uint64_t>(call.reg(s0) + 0x258, call.reg64(s7));
+    f[20] = f[21];
+    call.write<uint64_t>(call.reg(s0) + 0x250, call.reg64(s6));
+    call.leave(s7, 0 + 0);
+    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x38));
+    call.leave(t1, 1);
+    call.write<uint32_t>(call.reg(s0) + 0x50, 0);
+    if (call.reg64(t0) == 0)
+        goto setLodFlag;
+    call.leave(t1, call.read<uint8_t>((call.reg(t0) + 0xf)));
+setLodFlag:
+    call.write<uint8_t>(call.reg(s0) + 0x60, call.reg(t1));
+nextNode:
+    call.leave(t0, call.read<uint32_t>(call.reg(s5)));
+    call.leave(a2, 1);
+    call.leave(t1, call.read<uint32_t>(call.reg(s5) + 4));
+    call.leave64(a3, call.reg64(t0) & 0x3full);
+    call.leave(t6, call.reg(t0) >> 18);
+    if (call.reg64(a3) == 0)
+        goto objectNode;
+    call.leave(v0, 2);
+    if (call.reg64(a3) == call.reg64(a2))
+        goto transformNode;
+    call.leave(a2, 3);
+    if (call.reg64(a3) == call.reg64(v0))
+        goto lodNode;
+    call.leave(v0, 4);
+    if (call.reg64(a3) == call.reg64(a2))
+        goto translateNode;
+    call.leave(a2, 6);
+    if (call.reg64(a3) == call.reg64(v0))
+        goto matrixNode;
+    call.leave(v0, 8);
+    if (call.reg64(a3) == call.reg64(a2))
+        goto switchNode4;
+    call.leave(a2, 0x11);
+    if (call.reg64(a3) == call.reg64(v0))
+        goto ctrlNode;
+    call.leave(v0, 0xd);
+    if (call.reg64(a3) == call.reg64(a2))
+        goto animTransNode;
+    call.leave(a2, 5);
+    if (call.reg64(a3) == call.reg64(v0))
+        goto listNode13;
+    call.leave(v0, 0x1f);
+    if (call.reg64(a3) == call.reg64(a2))
+        goto lightNode;
+    call.leave(a2, 0x19);
+    if (call.reg64(a3) == call.reg64(v0))
+        goto switchNode20;
+    call.leave(v0, 0x16);
+    if (call.reg64(a3) == call.reg64(a2))
+        goto listNode19;
+    call.leave(a2, 0x1e);
+    if (call.reg64(a3) == call.reg64(v0))
+        goto particleNode;
+    call.leave(v0, 9);
+    if (call.reg64(a3) == call.reg64(a2))
+        goto scaleNode;
+    call.leave(a0, call.reg(t6) - 0x1d4c);
+    if (call.reg64(a3) != call.reg64(v0))
+        goto afterHierKillLocator;
+    call.leave(v0, call.reg(t6) - 0x1d6b);
+    if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        goto afterHierKillLocator;
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        goto afterHierKillLocator;
+    call.leave64(a1, 0 | call.reg64(s5));
+    if (call.callGuest(8, kHierKillLocator, kAfterHierKillLocator)) return;
+afterHierKillLocator:
+    goto popStack;
+finish:
+    call.leave64(ra, call.read<uint64_t>(call.reg(s0) + 0x210));
+    call.leave(v0, 0x70000000);
+    call.leave64(s1, call.read<uint64_t>(call.reg(s0) + 0x228));
+    call.leave64(s2, call.read<uint64_t>(call.reg(s0) + 0x230));
+    call.leave64(s3, call.read<uint64_t>(call.reg(s0) + 0x238));
+    call.leave64(s4, call.read<uint64_t>(call.reg(s0) + 0x240));
+    call.leave64(s5, call.read<uint64_t>(call.reg(s0) + 0x248));
+    call.leave64(s6, call.read<uint64_t>(call.reg(v0) + 0x250));
+    call.leave64(s0, call.read<uint64_t>(call.reg(v0) + 0x220));
+    f[20] = call.read<uint32_t>(call.reg(v0) + 0x3b0);
+    f[21] = call.read<uint32_t>(call.reg(v0) + 0x3b8);
+    f[22] = call.read<uint32_t>(call.reg(v0) + 0x3c0);
+    {
+        const uint32_t target = call.reg(ra);
+        call.leave64(s7, call.read<uint64_t>(call.reg(v0) + 0x258));
+        if (innerDepth)
+        {
+            switch (target)
+            {
+            case kBurnManMatrixLoaded:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kBurnManMatrixLoaded))
+                    return;
+                goto burnManMatrixLoaded;
+            case kLightCall:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kLightCall))
+                    return;
+                goto lightCall;
+            case kParticleCall:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kParticleCall))
+                    return;
+                goto particleCall;
+            default:
+                break;
+            }
+        }
+        if (recursed && target != 0x1d5370 && target != 0x1d5b20 && target != 0x1d5b38 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        return;
+    }
+transformNode:
+    call.leave(t0, call.reg(t0) >> 18);
+    call.leave(t6, 0xbca);
+    {
+        const bool c = call.reg64(t0) != call.reg64(t6);
+        call.leave(t0, call.read<uint32_t>(call.reg(s5) + 8));
+        if (c)
+            goto transformCull;
+    }
+    call.leave(ra, 0x1d5370);
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x58));
+    recursed = true;
+    ++innerDepth;
+    bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x1d5370);
+    goto loadMatrix;
+burnManMatrixLoaded:
+    call.leave(a0, call.reg(s5) + 0);
+    if (call.callGuest(8, kHierBurnManKludge, kAfterHierBurnManKludge)) return;
+afterHierBurnManKludge:
+    call.leave(t0, call.read<uint32_t>(call.reg(s5) + 8));
+transformCull:
+    call.leave64(t3, call.reg64(s3) & 0xffffull);
+    call.leave(t5, 0xc);
+    call.leave(t1, call.reg(t0) >> 16);
+    call.leave64(t5, bozo::mult(ctx->hi, ctx->lo, call.reg(t5), call.reg(t3)));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5390))
+        tmb::decomp::lifted::ld128(call, (call.reg(s5) + 0x10), &vf[5]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5394))
+        ctx->vi[10] = call.reg(t5) & 0xFFFFu;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5398))
+    {
+        ctx->pc = 0x1d5398;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x278);
+    }
+    call.leave64(t2, call.reg64(t0) & 0xffffull);
+    call.leave64(t4, call.reg64(t1) & 0x1ull);
+    call.leave(t0, call.read<uint32_t>(call.reg(s5) + 4));
+    if (call.reg64(t2) == 0)
+        goto popStack;
+    call.leave(t3, call.reg(s5) + 0x24);
+    if (call.reg64(t4) == 0)
+        goto popStack;
+    call.leave(s5, call.read<uint32_t>(call.reg(s5) + 0x20));
+    call.leave(t2, call.reg(t2) - 0x1);
+    call.leave64(t1, call.reg64(t1) & 0x4ull);
+    call.leave(t5, call.reg(s4) + 0);
+    if (call.reg64(t0) != 0)
+    {
+        call.leave(t5, call.reg(t0) + 0);
+        goto transformVisible;
+    }
+transformVisible:
+    call.leave(t9, call.reg(s1) + 0x30);
+    if (call.reg64(t1) != 0)
+        goto transformPush;
+    /* no caches, no pipeline to drain */
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d53d8))
+        call.leave64(t8, ctx->vi[2] & 0xFFFFu);
+    if (call.reg64(t8) != 0)
+        goto popStack;
+transformPush:
+    call.leave(s4, call.reg(t5) + 0);
+    if (static_cast<int64_t>(call.reg64(t2)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    call.write<uint32_t>(call.reg(t9) + 0x10, call.reg(s3));
+    call.leave(s1, call.reg(s1) + 0x30);
+    call.write<uint32_t>(call.reg(t9) + 0x18, call.reg(s4));
+    call.leave(s2, call.reg(s2) + 1);
+    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(t2));
+    call.write<uint32_t>(call.reg(s1) + 0x1c, f[20]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5404))
+        tmb::decomp::lifted::st128(call, call.reg(s1), &vf[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x20, call.reg(s7));
+    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(t3));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+objectNode:
+    call.leave(a0, call.read<uint32_t>(call.reg(s5) + 0x64));
+    call.move(a2, s7);
+    call.write<uint64_t>(call.reg(s0) + 0x260, call.reg64(fp));
+    if (call.reg64(a0) == 0)
+        goto afterSkeletonTraverse;
+    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x68));
+    if (call.callGuest(8, kSkeletonTraverse, kAfterSkeletonTraverse)) return;
+afterSkeletonTraverse:
+    call.leave64(t0, call.reg64(s3) & 0xffffull);
+    call.leave(t5, 0xc);
+    call.write<uint64_t>(call.reg(s0) + 0x270, call.reg64(sp));
+    call.leave64(t5, bozo::mult(ctx->hi, ctx->lo, call.reg(t5), call.reg(t0)));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5440))
+        tmb::decomp::lifted::ld128(call, (call.reg(s5) + 0x10), &vf[5]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5444))
+        ctx->vi[10] = call.reg(t5) & 0xFFFFu;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5448))
+    {
+        ctx->pc = 0x1d5448;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x278);
+    }
+    call.leave64(fp, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s5) + 0xc))));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5450))
+        call.leave(sp, 0 + 0);
+    call.write<uint64_t>(call.reg(s0) + 0x268, call.reg64(gp));
+    call.leave64(v0, call.reg64(fp) & 0xc000ull);
+    call.leave(gp, call.reg(s0) + 0x300);
+    if (call.reg64(v0) == 0)
+        goto objectFlags;
+    call.leave(t1, call.read<uint32_t>(call.reg(s0) + 0x68));
+    if (static_cast<int64_t>(call.reg64(fp)) < 0)
+        goto alphaList;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[20]));
+    if (!bozo::fcond(ctx))
+        goto objectFlags;
+alphaList:
+    call.leave(sp, call.read<uint32_t>(call.reg(s0) + 0x298));
+    call.leave(v0, 0x4c0000);
+    call.leave(v0, call.reg(v0) + 0xa78); // hierAlpList
+    call.leave(t1, call.reg(t1) << 4);
+    call.leave(gp, call.reg(s0) + 0x290);
+    call.leave(t1, call.reg(t1) + call.reg(v0));
+    call.write<uint32_t>(call.reg(t1) + 8, call.sp());
+objectFlags:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x58));
+    call.leave(t1, 1);
+    call.leave(t3, call.read<uint32_t>(call.reg(s0) + 0x38));
+    call.leave(t1, call.reg(t1) << (call.reg(v0) & 31u));
+    call.leave64(t4, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s5) + 0xe))));
+    if (call.reg64(t3) == 0)
+        goto objectDraw;
+    call.leave(v0, call.read<uint8_t>((call.reg(t3) + 0xe)));
+    call.leave64(t1, call.reg64(v0) | call.reg64(t1));
+objectDraw:
+    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x2b8));
+    call.leave(t7, call.reg(s5) + 0x50);
+    call.leave(t2, call.read<uint32_t>(call.reg(s0) + 0x2b0));
+    call.leave(t5, call.reg(t5) + call.reg(t4));
+    call.leave(t6, call.read<uint16_t>((call.reg(s5) + 0x5a)));
+    call.leave(a1, call.reg(s5) + 0x70);
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(t7)))));
+    call.leave(a2, call.reg(gp) + 0);
+    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x40));
+    call.leave64(t8, call.reg64(fp) & 0x1ull);
+    if (call.reg64(t8) != 0)
+    {
+        call.leave(s6, 2);
+        goto objectBounds;
+    }
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d54ec))
+        call.leave64(v1, ctx->vi[2] & 0xFFFFu);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d54f0))
+        call.leave64(v0, ctx->vi[5] & 0xFFFFu);
+    call.leave(s6, call.reg(v0) + 1);
+    if (call.reg64(v1) != 0)
+        goto objectDone;
+objectBounds:
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d54fc))
+    {
+        ctx->pc = 0x1d54fc;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x410);
+    }
+    if (call.reg64(t3) != 0)
+    {
+        call.write<uint8_t>(call.reg(t3) + 0xe, call.reg(t1));
+        goto objectBoundsSaved;
+    }
+objectBoundsSaved:
+    if (call.reg64(sp) != 0)
+        goto objectQueue;
+    if (call.reg64(t2) == call.reg64(s4))
+    {
+        call.leave(s4, 0 + 0);
+        goto objectQueue;
+    }
+    call.write<uint32_t>(call.reg(s0) + 0x2b0, call.reg(s4));
+objectQueue:
+    call.write<uint32_t>(call.reg(s0) + 0x2b8, call.reg(t5));
+    if (call.reg64(sp) != 0)
+        goto uploadTextures;
+    call.move(t0, t7);
+    call.move(gp, t6);
+linkAlpha:
+    call.leave(t0, call.reg(t0) + 2);
+    if (static_cast<int64_t>(call.reg64(gp)) <= 0)
+        goto addVu1Obj;
+    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x40));
+    if (call.callGuest(8, kTexmActivateTextureAsm, kAfterTexmActivateTextureAsm)) return;
+afterTexmActivateTextureAsm:
+    call.leave(a1, call.reg(a1) + 0x30);
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(t0)))));
+    call.leave(gp, BZ_GP(sym::fb0Packet + 0x4cf));
+    if (call.checkpoint(32, kLinkAlpha)) return;
+    goto linkAlpha;
+addVu1Obj:
+    call.leave(s0, 0x70000000);
+    call.leave(t1, call.reg(s3) >> 16);
+    call.leave(t2, call.read<uint32_t>(call.reg(s0) + 0x9c));
+    call.leave(a0, call.reg(a2) + 0);
+    call.leave(t3, call.read<uint32_t>(call.reg(s0) + 0x6c));
+    if (call.reg64(t2) == 0)
+        goto sameContext;
+    call.leave(t4, 0x457a0000);
+    f[0] = call.read<uint32_t>(call.reg(s5) + 0x1c);
+    f[1] = call.reg(t4);
+    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x60));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5578))
+        ctx->vi[14] = (ctx->vi[0] + 0u) & 0xFFFFu;
+    if (!bozo::fcond(ctx))
+        goto sameContext;
+    if (call.reg64(t5) == 0)
+        goto sameContext;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d558c))
+    {
+        ctx->pc = 0x1d558c;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x808);
+    }
+sameContext:
+    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x4c));
+    call.leave(t3, call.reg(t3) + 1);
+    if (call.reg64(t0) == call.reg64(t1))
+    {
+        call.leave(a3, 0 + 0);
+        goto queueObj;
+    }
+    call.leave(a3, 1);
+    call.write<uint32_t>(call.reg(s0) + 0x4c, call.reg(t1));
+queueObj:
+    call.write<uint32_t>(call.reg(s0) + 0x6c, call.reg(t3));
+    if (call.callGuest(8, kPktAddVu1ObjAsm, kAfterPktAddVu1ObjAsm1)) return;
+afterPktAddVu1ObjAsm1:
+    call.leave(t1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(s6, 0x10000000);
+    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x2bc));
+    if (call.reg64(t1) != 0)
+        goto afterPktLinkAlphaObjAsm;
+    call.write<uint32_t>(call.reg(s0) + 0x2bc, call.reg(s0));
+    if (call.reg64(t0) == 0)
+        goto kickDma;
+    if (!(bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d55c8) || bozo_cop0_condition(call.ctx, call.rt))) // BC0F: DMA busy
+        goto afterPktLinkAlphaObjAsm;
+kickDma:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kAfterFlushCache)) return;
+afterFlushCache:
+    call.leave(t0, 0x9000);
+    call.write<uint32_t>(call.reg(s0) + 0x6c, 0);
+    call.leave(t1, call.read<uint32_t>(call.reg(s0) + 0x30c));
+    call.leave64(t0, call.reg64(s6) | call.reg64(t0));
+    call.leave(t2, call.read<uint32_t>(call.reg(s0) + 0x300));
+    call.leave(t4, call.reg64(t1) < 0x1ull);
+    call.leave(t3, call.read<uint32_t>(call.reg(s0) + 0x304));
+    call.leave(t5, call.reg(t2) + 0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d55fc))
+        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(t0) + 0x20), 0); // D1_QWC 0x10009020
+    if (call.reg64(t1) == 0)
+        goto kickDmaTadr;
+    call.leave(t2, call.reg(t3) + 0);
+    call.leave(t3, call.reg(t5) + 0);
+kickDmaTadr:
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5608))
+        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(t0) + 0x30), call.reg(t2)); // D1_TADR 0x10009030
+    call.leave(t7, 0xe000);
+    call.write<uint32_t>(call.reg(s0) + 0x308, call.reg(t3));
+    call.leave64(t7, call.reg64(t7) | call.reg64(s6));
+    call.write<uint32_t>(call.reg(s0) + 0x30c, call.reg(t4));
+    call.leave(t8, 2);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5620))
+        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(t7) + 0x10), call.reg(t8)); // D_STAT 0x1000e010
+    call.leave(t9, 0x145);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5628))
+        tmb::decomp::lifted::st<uint32_t>(call, (call.reg(t7) + 0x20), call.reg(t8)); // D_PCR 0x1000e020
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5634))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(t0), call.reg(t9)); // D1_CHCR 0x10009000
+    goto afterPktLinkAlphaObjAsm;
+uploadTextures:
+    call.leaveCopy(t0, 0);
+    call.leave(t1, call.read<uint32_t>(call.reg(a2) + 8));
+    call.leave(t0, 0x10000000);
+textureLoop:
+    call.leave(a0, call.reg(a0) << 4);
+    if (static_cast<int64_t>(call.reg64(t6)) <= 0)
+        goto texturesQueued;
+    call.leave(t6, call.reg(t6) - 0x1);
+    call.leave(a0, call.reg(a0) + call.reg(a3));
+    tmb::decomp::lifted::st128(call, call.reg(t1), &call.ctx->r[t0]);
+    call.leave(t2, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(t1, call.reg(t1) + 0x10);
+    call.leave(t7, call.reg(t7) + 2);
+    call.leave(t2, call.reg(t2) >> 25);
+    call.leave64(a0, tmb::decomp::lifted::ld<uint16_t>(call, call.reg(t7)));
+    call.leave64(t2, call.reg64(t2) & 0x7ull);
+mipTagLoop:
+    if (call.reg64(t2) == 0) { if (call.checkpoint(32, kTextureLoop)) { return; } goto textureLoop; }
+    tmb::decomp::lifted::st128(call, call.reg(t1), &call.ctx->r[t0]);
+    call.leave(t1, call.reg(t1) + 0x10);
+    call.leave(t2, call.reg(t2) - 0x1);
+    if (call.checkpoint(32, kMipTagLoop)) return;
+    goto mipTagLoop;
+texturesQueued:
+    call.leave(t2, call.read<uint32_t>(call.reg(s0) + 0x9c));
+    call.move(a0, a2);
+    call.write<uint32_t>(call.reg(a2) + 8, call.reg(t1));
+    if (call.reg64(t2) == 0)
+        goto queueObjTextured;
+    call.leave(t4, 0x457a0000);
+    f[0] = call.read<uint32_t>(call.reg(s5) + 0x1c);
+    f[1] = call.reg(t4);
+    call.leave(t5, call.read<uint32_t>(call.reg(s0) + 0x60));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d56b0))
+        ctx->vi[14] = (ctx->vi[0] + 0u) & 0xFFFFu;
+    if (!bozo::fcond(ctx))
+        goto queueObjTextured;
+    if (call.reg64(t5) == 0)
+        goto queueObjTextured;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d56c4))
+    {
+        ctx->pc = 0x1d56c4;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x808);
+    }
+queueObjTextured:
+    call.leave(a3, 1);
+    if (call.callGuest(8, kPktAddVu1ObjAsm, kAfterPktAddVu1ObjAsm2)) return;
+afterPktAddVu1ObjAsm2:
+    call.leave(s6, call.read<uint32_t>(call.reg(s0) + 0x68));
+    call.leave(t0, call.reg(s6) << 4);
+    call.leave(t1, 0x4c0000);
+    call.leave(t1, call.reg(t1) + 0xa78); // hierAlpList
+    call.leave(t0, call.reg(t0) + call.reg(t1));
+    call.write<uint32_t>(call.reg(t0), call.reg(s5));
+    call.move(a1, sp);
+    call.leave(s6, call.reg(s6) + 1);
+    call.write<uint32_t>(call.reg(t0) + 0xc, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x68, call.reg(s6));
+    call.write<uint32_t>(call.reg(t0) + 4, call.reg(v0));
+    if (call.callGuest(8, kPktLinkAlphaObjAsm, kAfterPktLinkAlphaObjAsm)) return;
+afterPktLinkAlphaObjAsm:
+    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x2b4));
+    call.leave64(fp, call.read<uint64_t>(call.reg(s0) + 0x260));
+    call.leave(t0, call.reg(t0) + 1);
+    call.leave64(gp, call.read<uint64_t>(call.reg(s0) + 0x268));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5718))
+        call.leave64(sp, call.read<uint64_t>(call.reg(s0) + 0x270));
+    call.write<uint32_t>(call.reg(s0) + 0x2b4, call.reg(t0));
+    goto popStack;
+objectDone:
+    call.leave64(fp, call.read<uint64_t>(call.reg(s0) + 0x260));
+    call.leave64(gp, call.read<uint64_t>(call.reg(s0) + 0x268));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5734))
+        call.leave64(sp, call.read<uint64_t>(call.reg(s0) + 0x270));
+    goto popStack;
+switchNode4:
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s5) + 8))));
+    call.leave(t2, call.reg(s5) + 0xc);
+    call.leave(a1, call.reg(a1) << 2);
+    call.leave(a1, call.reg(a1) + call.reg(t2));
+    call.leave(s5, call.read<uint32_t>(call.reg(a1)));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+switchNode20:
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s5) + 8))));
+    call.leave(t0, 0x14);
+    call.leave(t2, call.reg(s5) + 0xc);
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t0)));
+    call.leave(a1, call.reg(a1) + call.reg(t2));
+    call.leave(s5, call.read<uint32_t>(call.reg(a1)));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+matrixNode:
+    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 8));
+    call.leave64(t3, call.reg64(s3) & 0xffffull);
+    call.leave(t6, 0xc);
+    if (call.reg64(a1) == 0)
+        goto popStack;
+    call.leave64(t7, bozo::mult(ctx->hi, ctx->lo, call.reg(t6), call.reg(t3)));
+    call.leave(t4, call.reg(s5) + 0x54);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5788))
+        ctx->vi[10] = call.reg(t7) & 0xFFFFu;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d578c))
+        tmb::decomp::lifted::ld128(call, (call.reg(s5) + 0x40), &vf[5]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5790))
+        tmb::decomp::lifted::ld128(call, (call.reg(s5) + 0x10), &vf[1]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5794))
+        tmb::decomp::lifted::ld128(call, (call.reg(s5) + 0x20), &vf[2]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5798))
+        tmb::decomp::lifted::ld128(call, (call.reg(s5) + 0x30), &vf[3]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d579c))
+    {
+        ctx->pc = 0x1d579c;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x670);
+    }
+    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x50));
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(t0, call.reg(t0) + 1);
+    call.leave(t3, call.reg(t3) + 1);
+    call.leave(t2, call.reg(t0) << 16);
+    if (call.reg64(t1) == 0)
+        goto matrixPush;
+    call.leave(s4, call.reg(t1) + 0);
+matrixPush:
+    call.write<uint32_t>(call.reg(s0) + 0x50, call.reg(t0));
+    call.leave64(s3, call.reg64(t2) | call.reg64(t3));
+    call.leave(s5, call.read<uint32_t>(call.reg(s5) + 0x50));
+    if (static_cast<int64_t>(call.reg64(a1)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    call.write<uint32_t>(call.reg(s1) + 0x48, call.reg(s4));
+    call.leave(s2, call.reg(s2) + 1);
+    call.write<uint32_t>(call.reg(s1) + 0x40, call.reg(s3));
+    call.leave(s1, call.reg(s1) + 0x30);
+    call.write<uint32_t>(call.reg(s1) + 0x20, call.reg(s7));
+    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(a1));
+    call.write<uint32_t>(call.reg(s1) + 0x1c, f[20]);
+    /* no caches, no pipeline to drain */
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d57f8))
+        call.leaveQuad(t1, &vf[4]);
+    tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[t1]);
+    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(t4));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+lodNode:
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5808))
+        tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0x60), &vf[8]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d580c))
+        tmb::decomp::lifted::ld128(call, (call.reg(s5) + 0x10), &vf[1]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5810))
+    {
+        ctx->pc = 0x1d5810;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x3a8);
+    }
+    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 8));
+    call.leave(t0, 0x3f000000);
+    call.leave(t2, 0x3f800000);
+    f[4] = call.reg(t0);
+    call.leave(t4, call.reg(s4) + 0);
+    if (call.reg64(a1) == 0)
+        goto lodRanges;
+    call.leave(t4, call.reg(a1) + 0);
+lodRanges:
+    f[2] = call.read<uint32_t>(call.reg(s5) + 0x24);
+    f[5] = call.reg(t2);
+    if (static_cast<int64_t>(call.reg64(t1)) <= 0)
+        goto popStack;
+    call.leave(t5, call.read<uint32_t>(call.reg(s5) + 0x28));
+    f[1] = call.read<uint32_t>(call.reg(s5) + 0x20);
+    call.leave(t2, 0 + 0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d584c))
+        call.leaveQuad(v0, &vf[6]);
+    call.leave(t6, call.reg(s5) + 0x20);
+    f[0] = call.reg(v0);
+lodLoop:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    call.leave(s5, call.reg(t5) + 0);
+    if (!bozo::fcond(ctx))
+        goto lodNext;
+    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[21]));
+    call.leave(s4, call.reg(t4) + 0);
+    call.leave(t3, call.reg(t2) + 1);
+    if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    call.leave(v0, static_cast<int64_t>(call.reg64(t3)) < static_cast<int64_t>(call.reg64(t1)));
+    if (bozo::fcond(ctx)) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    f[9] = bozo::fsub(ctx, f[0], f[1]);
+    call.leave(a3, call.reg(t6) + 0x18);
+    f[10] = bozo::fsub(ctx, f[2], f[1]);
+    call.leave(t7, call.reg(t6) + 0x18);
+    f[10] = bozo::fdiv(ctx, f[9], f[10]);
+    call.leave(a2, 1);
+    f[20] = bozo::fsub(ctx, f[5], f[10]);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[4]));
+    if (call.reg64(v0) == 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    call.leave(s1, call.reg(s1) + 0x30);
+    call.write<uint32_t>(call.reg(s1) + 0x10, call.reg(s3));
+    if (bozo::fcond(ctx))
+        goto lodPush;
+    f[20] = bozo::fsub(ctx, f[5], f[20]);
+    call.leave(s5, call.read<uint32_t>(call.reg(t7)));
+    call.leave(a3, call.reg(t6) + 8);
+lodPush:
+    f[20] = bozo::fadd(ctx, f[20], f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x18, call.reg(s4));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d58d0))
+        tmb::decomp::lifted::st128(call, call.reg(s1), &vf[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x1c, f[5]);
+    call.leave(s2, call.reg(s2) + 1);
+    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(a2));
+    call.write<uint32_t>(call.reg(s1) + 0x20, call.reg(s7));
+    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(a3));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+lodNext:
+    call.leave(t6, call.reg(t6) + 0x10);
+    call.leave(t2, call.reg(t2) + 1);
+    call.leave(t7, static_cast<int64_t>(call.reg64(t2)) < static_cast<int64_t>(call.reg64(t1)));
+    f[1] = call.read<uint32_t>(call.reg(t6));
+    call.leave(t5, call.read<uint32_t>(call.reg(t6) + 8));
+    f[2] = call.read<uint32_t>(call.reg(t6) + 4);
+    if (call.reg64(t7) != 0) { if (call.checkpoint(32, kLodLoop)) { return; } goto lodLoop; }
+    goto popStack;
+translateNode:
+    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 8));
+    call.leave(t3, call.reg(s5) + 0x20);
+    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x50));
+    if (call.reg64(a1) == 0)
+        goto popStack;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5924))
+        tmb::decomp::lifted::ld128(call, (call.reg(s5) + 0x10), &vf[1]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5928))
+        bozo::vu0::add(ctx, vf[4], vf[1], vf[4], 14);
+    call.leave(t0, call.reg(t0) + 1);
+    if (call.reg64(t1) == 0)
+        goto translatePush;
+    call.leave(s4, call.reg(t1) + 0);
+translatePush:
+    call.leave(t2, call.reg(t0) << 16);
+    call.leave64(s3, call.reg64(s3) & 0xffffull);
+    call.leave(s5, call.read<uint32_t>(call.reg(s5) + 0x1c));
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave64(s3, call.reg64(s3) | call.reg64(t2));
+    call.leave(t4, call.reg(s1) + 0x30);
+    call.write<uint32_t>(call.reg(s0) + 0x50, call.reg(t0));
+    if (static_cast<int64_t>(call.reg64(a1)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    call.write<uint32_t>(call.reg(t4) + 0x18, call.reg(s4));
+    call.leave(s2, call.reg(s2) + 1);
+    call.write<uint32_t>(call.reg(t4) + 0x1c, f[20]);
+    call.leave(s1, call.reg(t4) + 0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d596c))
+        tmb::decomp::lifted::st128(call, call.reg(s1), &vf[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(a1));
+    call.write<uint32_t>(call.reg(s1) + 0x10, call.reg(s3));
+    call.write<uint32_t>(call.reg(s1) + 0x20, call.reg(s7));
+    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(t3));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+listNode19:
+    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x28));
+    call.leave(t4, call.reg(s5) + 0x2c);
+    if (call.reg64(a1) == 0)
+        goto popStack;
+    call.write<uint32_t>(call.reg(s1) + 0x48, call.reg(s4));
+    call.leave(s2, call.reg(s2) + 1);
+    call.write<uint32_t>(call.reg(s1) + 0x40, call.reg(s3));
+    call.leave(s1, call.reg(s1) + 0x30);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d59a8))
+        tmb::decomp::lifted::st128(call, call.reg(s1), &vf[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x20, call.reg(s5));
+    call.write<uint32_t>(call.reg(s1) + 0x1c, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(a1));
+    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(t4));
+    goto popStack;
+listNode13:
+    call.leave(t1, call.reg(t1) - 0x1);
+    call.leave(t3, call.reg(s5) + 0xc0);
+    call.leave(s5, call.read<uint32_t>(call.reg(s5) + 0xbc));
+    if (static_cast<int64_t>(call.reg64(t1)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    call.leave(s1, call.reg(s1) + 0x30);
+    call.write<uint32_t>(call.reg(s1) + 0x10, call.reg(s3));
+    call.write<uint32_t>(call.reg(s1) + 0x18, call.reg(s4));
+    call.leave(s2, call.reg(s2) + 1);
+    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(t1));
+    call.write<uint32_t>(call.reg(s1) + 0x1c, f[20]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d59ec))
+        tmb::decomp::lifted::st128(call, call.reg(s1), &vf[4]);
+    call.write<uint32_t>(call.reg(s1) + 0x20, call.reg(s7));
+    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(t3));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+popStack:
+    call.leave64(t2, call.read<uint64_t>(call.reg(s1) + 0x18));
+    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
+        goto popDone;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5a08))
+        tmb::decomp::lifted::ld128(call, call.reg(s1), &vf[4]);
+    call.leave64(s3, call.read<uint64_t>(call.reg(s1) + 0x10));
+    call.leave64(t3, call.reg64(t2) >> 32);
+    call.leave(t4, call.read<uint32_t>(call.reg(s1) + 0xc));
+    call.leave64(t0, call.reg64(s3) >> 32);
+    call.leave(s5, call.read<uint32_t>(call.reg(t4)));
+    call.leave(t0, call.reg(t0) - 0x1);
+    call.leave(s7, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(t4, call.reg(t4) + 4);
+    f[20] = call.reg(t3);
+    if (static_cast<int64_t>(call.reg64(t0)) <= 0)
+        goto popNext;
+    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(t4));
+    call.leave(s4, 0 + call.reg(t2));
+    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(t0));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+popNext:
+    call.leave(s2, call.reg(s2) - 0x1);
+    call.leave(s4, 0 + call.reg(t2));
+    call.leave(s1, call.reg(s1) - 0x30);
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+popDone:
+    call.leave(s2, call.reg(s2) - 0x1);
+    if (call.checkpoint(32, kFinish)) return;
+    goto finish;
+ctrlNode:
+    call.leave(a0, call.reg(s5) + 0);
+    call.leave(a1, call.reg(s0) + 0x5c);
+    call.leave64(a2, call.reg64(s3) & 0xffffull);
+    if (call.callGuest(8, kHierCtrlNode, kAfterHierCtrlNode)) return;
+afterHierCtrlNode:
+    call.leave(s5, call.read<uint32_t>(call.reg(s0) + 0x5c));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+animTransNode:
+    call.leave(a0, call.reg(s5) + 0);
+    call.leave(a1, call.reg(s7) + 0);
+    call.leave(a2, call.reg(s0) + 0x98);
+    if (call.callGuest(8, kHierAnimTransNode, kAfterHierAnimTransNode)) return;
+afterHierAnimTransNode:
+    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x98));
+    call.leave64(t3, call.reg64(s3) & 0xffffull);
+    call.leave(t6, 0xc);
+    if (call.reg64(t0) == 0) { if (call.checkpoint(32, kPopStack)) { return; } goto popStack; }
+    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 4));
+    call.leave64(t7, bozo::mult(ctx->hi, ctx->lo, call.reg(t6), call.reg(t3)));
+    call.leave(t4, call.reg(s5) + 0xd0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5aa0))
+        ctx->vi[10] = call.reg(t7) & 0xFFFFu;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5aa4))
+        tmb::decomp::lifted::ld128(call, (call.reg(v0) + 0x30), &vf[5]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5aa8))
+        tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[1]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5aac))
+        tmb::decomp::lifted::ld128(call, (call.reg(v0) + 0x10), &vf[2]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5ab0))
+        tmb::decomp::lifted::ld128(call, (call.reg(v0) + 0x20), &vf[3]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5ab4))
+    {
+        ctx->pc = 0x1d5ab4;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x670);
+    }
+    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x50));
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(t1, call.read<uint32_t>(call.reg(s5) + 8));
+    call.leave(t0, call.reg(t0) + 1);
+    call.leave(t3, call.reg(t3) + 1);
+    call.leave(t2, call.reg(t0) << 16);
+    if (call.reg64(t1) != 0)
+    {
+        call.leave(s4, call.reg(t1) + 0);
+        goto animTransPush;
+    }
+animTransPush:
+    call.write<uint32_t>(call.reg(s0) + 0x50, call.reg(t0));
+    call.leave64(s3, call.reg64(t2) | call.reg64(t3));
+    call.leave(s5, call.read<uint32_t>(call.reg(s5) + 0xcc));
+    if (static_cast<int64_t>(call.reg64(a1)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    call.write<uint32_t>(call.reg(s1) + 0x48, call.reg(s4));
+    call.leave(s2, call.reg(s2) + 1);
+    call.write<uint32_t>(call.reg(s1) + 0x40, call.reg(s3));
+    call.leave(s1, call.reg(s1) + 0x30);
+    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(a1));
+    call.write<uint32_t>(call.reg(s1) + 0x1c, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x20, call.reg(s7));
+    /* no caches, no pipeline to drain */
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b08))
+        call.leaveQuad(t1, &vf[4]);
+    tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[t1]);
+    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(t4));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+lightNode:
+    call.leave(ra, 0x1d5b20);
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x58));
+    recursed = true;
+    ++innerDepth;
+    bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x1d5b20);
+    goto loadMatrix;
+lightCall:
+    call.leave(a0, call.reg(s5) + 0);
+    if (call.callGuest(8, kHierLightNode, kAfterHierLightNode)) return;
+afterHierLightNode:
+    if (call.checkpoint(32, kPopStack)) return;
+    goto popStack;
+particleNode:
+    call.leave(ra, 0x1d5b38);
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x58));
+    recursed = true;
+    ++innerDepth;
+    bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x1d5b38);
+    goto loadMatrix;
+particleCall:
+    call.leave(a0, call.reg(s5) + 0);
+    if (call.callGuest(8, kHierParticleNode, kAfterHierParticleNode)) return;
+afterHierParticleNode:
+    if (call.checkpoint(32, kPopStack)) return;
+    goto popStack;
+loadMatrix:
+    call.leave64(v0, call.reg64(s3) & 0xffffull);
+    call.leave(v1, 0xc);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave(v1, 0x3b);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b58))
+        ctx->vi[10] = call.reg(v0) & 0xFFFFu;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b5c))
+        ctx->vi[11] = call.reg(v1) & 0xFFFFu;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b60))
+        ctx->vi[10] = (ctx->vi[10] + ctx->vi[11]) & 0xFFFFu;
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b64))
+    {
+        bozo::vu0::lq(call.rt, vf[10], ctx->vi[10], 15);
+        ctx->vi[10] = (ctx->vi[10] + 1u) & 0xFFFFu;
+    }
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b68))
+    {
+        bozo::vu0::lq(call.rt, vf[11], ctx->vi[10], 15);
+        ctx->vi[10] = (ctx->vi[10] + 1u) & 0xFFFFu;
+    }
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b6c))
+    {
+        bozo::vu0::lq(call.rt, vf[12], ctx->vi[10], 15);
+        ctx->vi[10] = (ctx->vi[10] + 1u) & 0xFFFFu;
+    }
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b70))
+        tmb::decomp::lifted::st128(call, (call.reg(s0) + 0x2c0), &vf[10]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b74))
+        tmb::decomp::lifted::st128(call, (call.reg(s0) + 0x2d0), &vf[11]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5b78))
+        tmb::decomp::lifted::st128(call, (call.reg(s0) + 0x2e0), &vf[12]);
+    {
+        const uint32_t target = call.reg(ra);
+        call.leave(a2, call.reg(s0) + 0x2c0);
+        if (innerDepth)
+        {
+            switch (target)
+            {
+            case kBurnManMatrixLoaded:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kBurnManMatrixLoaded))
+                    return;
+                goto burnManMatrixLoaded;
+            case kLightCall:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kLightCall))
+                    return;
+                goto lightCall;
+            case kParticleCall:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kParticleCall))
+                    return;
+                goto particleCall;
+            default:
+                break;
+            }
+        }
+        if (recursed && target != 0x1d5370 && target != 0x1d5b20 && target != 0x1d5b38 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        return;
+    }
+scaleNode:
+    call.leave64(t1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s5) + 8))));
+    call.leave(a0, call.reg(s5) + 0);
+    call.leave64(a1, call.reg64(s3) & 0xffffull);
+    if (call.reg64(t1) == 0) { if (call.checkpoint(32, kPopStack)) { return; } goto popStack; }
+    if (call.callGuest(8, kHierScaleNode, kAfterHierScaleNode))
+        return;
+afterHierScaleNode:
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s5) + 8))));
+    call.leave64(t3, call.reg64(s3) & 0xffffull);
+    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x50));
+    call.leave(t4, call.reg(s5) + 0x30);
+    call.leave(t1, call.read<uint32_t>(call.reg(s5) + 4));
+    call.leave(t0, call.reg(t0) + 1);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(t3, call.reg(t3) + 1);
+    if (call.reg64(t1) != 0)
+    {
+        call.leave(s4, call.reg(t1) + 0);
+        goto scalePush;
+    }
+scalePush:
+    call.leave(t2, call.reg(t0) << 16);
+    call.write<uint32_t>(call.reg(s0) + 0x50, call.reg(t0));
+    call.leave64(s3, call.reg64(t2) | call.reg64(t3));
+    call.leave(s5, call.read<uint32_t>(call.reg(s5) + 0x2c));
+    if (static_cast<int64_t>(call.reg64(a1)) <= 0) { if (call.checkpoint(32, kNextNode)) { return; } goto nextNode; }
+    call.write<uint32_t>(call.reg(s1) + 0x48, call.reg(s4));
+    call.leave(s2, call.reg(s2) + 1);
+    call.write<uint32_t>(call.reg(s1) + 0x40, call.reg(s3));
+    call.leave(s1, call.reg(s1) + 0x30);
+    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(a1));
+    call.write<uint32_t>(call.reg(s1) + 0x1c, f[20]);
+    call.write<uint32_t>(call.reg(s1) + 0x20, call.reg(s7));
+    tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[t1]);
+    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(t4));
+    if (call.checkpoint(32, kNextNode)) return;
+    goto nextNode;
+}
+TMB_RESUMES(0x1d51e0, 0x1d5270u, 0x1d5278u, 0x1d5318u, 0x1d5320u, 0x1d5358u, 0x1d5370u, 0x1d5378u, 0x1d5380u, 0x1d53ccu, 0x1d53e4u, 0x1d5418u, 0x1d5430u, 0x1d547cu, 0x1d549cu, 0x1d54bcu, 0x1d54fcu, 0x1d5508u, 0x1d551cu, 0x1d552cu, 0x1d553cu, 0x1d554cu, 0x1d5590u, 0x1d55a8u, 0x1d55b0u, 0x1d55d0u, 0x1d55d8u, 0x1d5608u, 0x1d5638u, 0x1d5644u, 0x1d5670u, 0x1d568cu, 0x1d56c8u, 0x1d56d0u, 0x1d5708u, 0x1d5728u, 0x1d5738u, 0x1d5750u, 0x1d5770u, 0x1d57c0u, 0x1d5808u, 0x1d5834u, 0x1d5858u, 0x1d58c8u, 0x1d58ecu, 0x1d5914u, 0x1d593cu, 0x1d5988u, 0x1d59c4u, 0x1d5a00u, 0x1d5a44u, 0x1d5a54u, 0x1d5a5cu, 0x1d5a6cu, 0x1d5a74u, 0x1d5a84u, 0x1d5ad8u, 0x1d5b18u, 0x1d5b20u, 0x1d5b28u, 0x1d5b30u, 0x1d5b38u, 0x1d5b40u, 0x1d5b48u, 0x1d5b84u, 0x1d5b9cu, 0x1d5bc4u);
+TMB_WAITS(0x1d51e0);

@@ -218,3 +218,495 @@ TMB_ROUTINE(0x1c21b0, "drawcSetupAsm__FPA3_fP6QwData", leaf, none)
     return;
 }
 TMB_WAITS(0x1c21b0);
+// void drawInit(void): uploads the VU0 drawing microcode (the DMA chain dmaVu0DrawCode) through VIF0: FlushCache(0),
+// sceGsSyncPath(0, 0), then channel 0 (VIF0) in chain mode, each register write behind its native-instruction hook:
+// D0_QWC = 0, D0_TADR = dmaVu0DrawCode & 0x0fffffff, D_STAT = 1 (channel 0's done bit cleared), D0_CHCR = 0x145. Frame 0x10,
+// ra at +0 (restored before the last write, as the original orders it).
+TMB_ROUTINE(0x1c1b20, "drawInit__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, chain = 5, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kFlushed = 0x1c1b30, kSynced = 0x1c1b3c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFlushed:
+        goto flushed;
+    case kSynced:
+        goto synced;
+    default:
+        return;
+    }
+    call.open64(0x10, {{ra, 0}});
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(a0, 0);
+    call.leave(chain, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(v1, 0x10000000);
+    call.leave(chain, 0x230000);
+    call.leave(v0, 0xfff0000);
+    call.leave64(v1, call.reg64(v1) | 0x8020ull);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(chain, call.reg(chain) + 0x37d0);
+    call.leave(a0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1b58))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D0_QWC
+    call.leave64(chain, call.reg64(chain) & call.reg64(v0));
+    call.leave64(a0, call.reg64(a0) | 0x8030ull);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1b64))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(chain)); // D0_TADR
+    call.leave(v1, 0x10000000);
+    call.leave64(v1, call.reg64(v1) | 0xe010ull);
+    call.leave(a0, 1);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1b74))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D_STAT
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v1, 0x145);
+    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1b88))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D0_CHCR
+    call.leave(sp, call.sp() + 0x10);
+    return;
+}
+TMB_RESUMES(0x1c1b20, 0x1c1b30u, 0x1c1b3cu);
+TMB_WAITS(0x1c1b20);
+
+// void drawNonTexSprite(int n, QwData giftag, QwData *points, QwData *colors): draws n untextured sprites through the
+// VU0 microprogram drawcRenderAsm. VU0 data memory (0x11004000, quadwords through the device path) gets: +0 the vertex
+// count header (a quadword cleared by por, halfword 0 = n), then the n points, then 2n colors (a3, s4 = 2n of them),
+// then 2n copies of the quadword at sp + 0x30 (1.0, 1.0, 1.0, 1.0). On the stack: sp +0 the GIF tag (giftag's two
+// doublewords), +0x10 (1.0, 0, -1.0, 0) the scale, +0x30 the ones, +0x40 a unit matrix whose translation row
+// (sp + 0x70) is the view's world-eye translation (viewGetWeTrans(0)) with w = 1.0. drawcSetupAsm(sp + 0x40, sp +
+// 0x10), drawcFirstPtAsm(n, 2n); then the GIF buffer drawGifBuf: its first quadword cleared with word 0 = 0x70000001 |
+// 6n (a DMA END tag, s5 + s4 quadwords), its second quadword the GIF tag;
+// drawcRenderAsm(n - 1, drawGifBuf + 0x20); FlushCache(0), sceGsSyncPath(0, 0); GIF DMA (channel 2) on drawGifBuf:
+// D2_QWC = 0, D2_TADR = drawGifBuf & 0x7fffffff, D_STAT = 4, D2_CHCR = 0x145 (device path); sceGsSyncPath(0, 0).
+// s0 = n, s4 = 2n, s5 = 4n, s6 = n - 1, s3 = drawGifBuf then its second quadword, fp = drawGifBuf + 0x10, s7 = sp
+// (the GIF tag), s1 = sp + 0x40 (the matrix), s2 = sp + 0x10, t0 the VU0 memory cursor.
+TMB_ROUTINE(0x1c1b98, "drawNonTexSprite__FiG6QwDataP6QwDataT2", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, vuMem = 8, n = 16, s1 = 17, s2 = 18, s3 = 19, twoN = 20, fourN = 21, last = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kDrawcRenderAsm = 0x1c20d8, kDrawcFirstPtAsm = 0x1c21a0, kDrawcSetupAsm = 0x1c21b0, kMathfUnitMatrix = 0x1db098, kViewGetWeTrans = 0x1fd2e8, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kUnit = 0x1c1cec, kHaveTrans = 0x1c1cf4, kSetUp = 0x1c1d24, kFirstPoint = 0x1c1d30, kRendered = 0x1c1d64, kFlushed = 0x1c1d6c, kSynced = 0x1c1d78, kSent = 0x1c1dd0, kCopyPoints = 0x1c1c58, kCopyColors = 0x1c1ca0, kCopyOnes = 0x1c1cc8, kNoPoints = 0x1c1c80, kColors = 0x1c1c94, kOnes = 0x1c1cbc, kMatrix = 0x1c1ce4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x120, {{s7, 0xf0}, {twoN, 0xc0}, {s3, 0xb0}, {n, 0x80}, {ra, 0x110}, {fp, 0x100}, {last, 0xe0}, {fourN, 0xd0}, {s2, 0xa0}, {s1, 0x90}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCopyPoints:
+        goto copyPoints;
+    case kNoPoints:
+        goto noPoints;
+    case kColors:
+        goto colors;
+    case kCopyColors:
+        goto copyColors;
+    case kOnes:
+        goto ones;
+    case kCopyOnes:
+        goto copyOnes;
+    case kMatrix:
+        goto matrix;
+    case kUnit:
+        goto unit;
+    case kHaveTrans:
+        goto haveTrans;
+    case kSetUp:
+        goto setUp;
+    case kFirstPoint:
+        goto firstPoint;
+    case kRendered:
+        goto rendered;
+    case kFlushed:
+        goto flushed;
+    case kSynced:
+        goto synced;
+    case kSent:
+        goto sent;
+    default:
+        return;
+    }
+    call.open64(0x120, {{s7, 0xf0}, {twoN, 0xc0}, {s3, 0xb0}, {n, 0x80}, {ra, 0x110}, {fp, 0x100}, {last, 0xe0}, {fourN, 0xd0}, {s2, 0xa0}, {s1, 0x90}});
+    call.leaveCopy(v1, 0);
+    call.leave(vuMem, 0x11000000);
+    call.move(s7, a1);
+    call.leave64(vuMem, call.reg64(vuMem) | 0x4000ull);
+    call.leave(a1, 0);
+    call.move(n, a0);
+    call.leave(a0, 0x490000);
+    call.leave(twoN, call.reg(n) << 1);
+    call.leave(s3, call.reg(a0) - 0x2100); // drawGifBuf
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    call.leave64(v0, call.read<uint64_t>(call.reg(s7)));
+    call.leave(at, 0xbf800000); // -1.0f
+    f[1] = call.reg(at);
+    call.write<uint64_t>(call.sp(), call.reg64(v0));
+    call.leave64(v0, call.read<uint64_t>(call.reg(s7) + 8));
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x20), &call.ctx->r[v1]);
+    call.move(s7, sp);
+    call.write<uint16_t>(call.sp() + 0x20, call.reg(n));
+    call.write<uint64_t>(call.sp() + 8, call.reg64(v0));
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x20), &call.ctx->r[v0]);
+    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    call.write<uint32_t>(call.sp() + 0x3c, f[0]);
+    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    call.write<uint32_t>(call.sp() + 0x30, f[0]);
+    call.write<uint32_t>(call.sp() + 0x34, f[0]);
+    call.write<uint32_t>(call.sp() + 0x38, f[0]);
+    tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v0]); // VU0 data memory +0x0
+    call.leave(vuMem, 0x11000000);
+    call.leave64(vuMem, call.reg64(vuMem) | 0x4010ull);
+    if (static_cast<int64_t>(call.reg64(n)) <= 0)
+        goto noPoints;
+    call.leave(s1, call.sp() + 0x40);
+    call.leave(s2, call.sp() + 0x10);
+    call.leave(fourN, call.reg(n) << 2);
+    call.leave(fp, call.reg(s3) + 0x10);
+    call.leave(last, call.reg(n) - 0x1);
+copyPoints:
+    call.leave(v0, call.reg(a1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(a1, call.reg(a1) + 1);
+    tmb::decomp::lifted::ld128(call, call.reg(v0), &call.ctx->r[v1]);
+    call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(n)));
+    tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v1]);
+    call.leave(vuMem, call.reg(vuMem) + 0x10);
+    if (call.reg64(a0) != 0) { if (call.checkpoint(32, kCopyPoints)) { return; } goto copyPoints; }
+    goto colors;
+noPoints:
+    call.leave(s1, call.sp() + 0x40);
+    call.leave(s2, call.sp() + 0x10);
+    call.leave(fourN, call.reg(n) << 2);
+    call.leave(fp, call.reg(s3) + 0x10);
+    call.leave(last, call.reg(n) - 0x1);
+colors:
+    if (static_cast<int64_t>(call.reg64(twoN)) <= 0)
+        goto ones;
+    call.move(a1, twoN);
+copyColors:
+    tmb::decomp::lifted::ld128(call, call.reg(a3), &call.ctx->r[v0]);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(a3, call.reg(a3) + 0x10);
+    tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v0]);
+    call.leave(vuMem, call.reg(vuMem) + 0x10);
+    if (call.reg64(a1) != 0) { if (call.checkpoint(32, kCopyColors)) { return; } goto copyColors; }
+ones:
+    if (static_cast<int64_t>(call.reg64(twoN)) <= 0)
+        goto matrix;
+    call.move(a1, twoN);
+copyOnes:
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x30), &call.ctx->r[v0]);
+    call.leave(a1, call.reg(a1) - 0x1);
+    tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v0]);
+    call.leave(vuMem, call.reg(vuMem) + 0x10);
+    if (call.reg64(a1) != 0) { if (call.checkpoint(32, kCopyOnes)) { return; } goto copyOnes; }
+matrix:
+    call.move(a0, s1);
+    if (call.callGuest(8, kMathfUnitMatrix, kUnit)) return;
+unit:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kViewGetWeTrans, kHaveTrans)) return;
+haveTrans:
+    f[1] = call.read<uint32_t>(call.reg(v0));
+    call.move(a0, s1);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[2] = call.reg(at);
+    call.move(a1, s2);
+    call.write<uint32_t>(call.sp() + 0x70, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 4);
+    call.write<uint32_t>(call.sp() + 0x74, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    call.write<uint32_t>(call.sp() + 0x7c, f[2]);
+    call.write<uint32_t>(call.sp() + 0x78, f[1]);
+    if (call.callGuest(8, kDrawcSetupAsm, kSetUp)) return;
+setUp:
+    call.move(a0, n);
+    call.move(a1, twoN);
+    if (call.callGuest(8, kDrawcFirstPtAsm, kFirstPoint)) return;
+firstPoint:
+    call.leave(v0, 0x70000000);
+    call.leave(v1, call.reg(fourN) + call.reg(twoN));
+    call.leave64(v0, call.reg64(v0) | 0x1ull);
+    call.leaveCopy(a0, 0);
+    tmb::decomp::lifted::st128(call, call.reg(s3), &call.ctx->r[a0]);
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    call.write<uint32_t>(call.reg(s3), call.reg(v1));
+    call.move(a0, last);
+    call.move(s3, fp);
+    tmb::decomp::lifted::ld128(call, call.reg(s7), &call.ctx->r[v0]);
+    call.leave(a1, call.reg(s3) + 0x10);
+    tmb::decomp::lifted::st128(call, call.reg(s3), &call.ctx->r[v0]);
+    if (call.callGuest(8, kDrawcRenderAsm, kRendered)) return;
+rendered:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(v0, 0x7fff0000);
+    call.leave(v1, 0x490000);
+    call.leave(a1, call.reg(v1) - 0x2100); // drawGifBuf
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(a0, 0x10000000);
+    call.leave64(a1, call.reg64(a1) & call.reg64(v0));
+    call.leave64(a0, call.reg64(a0) | 0xa020ull);
+    call.leave(v1, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), 0); // D2_QWC
+    call.leave64(v1, call.reg64(v1) | 0xa030ull);
+    call.leave(v0, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a1)); // D2_TADR
+    call.leave64(v0, call.reg64(v0) | 0xe010ull);
+    call.leave(a0, 4);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a0)); // D_STAT
+    call.leave(v1, 0x10000000);
+    call.leave64(v1, call.reg64(v1) | 0xa000ull);
+    call.leave(v0, 0x145);
+    call.leave(a0, 0);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(v0)); // D2_CHCR
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSent)) return;
+sent:
+    return finish();
+}
+TMB_RESUMES(0x1c1b98, 0x1c1c58u, 0x1c1c80u, 0x1c1c94u, 0x1c1ca0u, 0x1c1cbcu, 0x1c1cc8u, 0x1c1ce4u, 0x1c1cecu, 0x1c1cf4u, 0x1c1d24u, 0x1c1d30u, 0x1c1d64u, 0x1c1d6cu, 0x1c1d78u, 0x1c1dd0u);
+TMB_WAITS(0x1c1b98);
+
+// void drawLines(int n, QwData giftag, QwData *points, QwData *colors): draws n lines as drawNonTexSprite draws
+// sprites, through the VU0 microprograms drawcFirstLineAsm and drawcRenderLinesAsm and the GIF buffer drawGifLineBuf
+// (0x48ff00): VU0 data memory (0x11004000, device path) gets the header (halfword 0 = n), the n points, then n colors
+// (a3) and n copies of (1, 1, 1, 1); the stack as drawNonTexSprite's. Instead of drawcSetupAsm it loads the VU0
+// registers itself: vf30 = the scale quadword (sp + 0x10, through v1: qmtc2), vf17..vf20 = the matrix (lqc2), and
+// starts microprogram 0x278 (vcallms, behind the native-instruction hook at 0x1c1fa4); drawcFirstLineAsm(); the
+// buffer's DMA tag = 0x70000001 | 2n, its GIF tag; drawcRenderLinesAsm(n - 1, drawGifLineBuf + 0x20); FlushCache(0),
+// sceGsSyncPath(0, 0), GIF DMA on drawGifLineBuf (D2_QWC = 0, D2_TADR, D_STAT = 4, D2_CHCR = 0x145, device path),
+// sceGsSyncPath(0, 0). t1 = n, s4 = 2n, s2 = n - 1, s1 = drawGifLineBuf, s6 its second quadword, s7 the buffers' page
+// (0x490000), s5 = sp (the GIF tag), s0 = sp + 0x40 (the matrix), s3 = sp + 0x10, t0 the VU0 memory cursor.
+TMB_ROUTINE(0x1c1e00, "drawLines__FiG6QwDataP6QwDataT2", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, vuMem = 8, n = 9, t2 = 10, s0 = 16, s1 = 17, last = 18, s3 = 19, twoN = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kDrawcRenderLinesAsm = 0x1c2070, kDrawcFirstLineAsm = 0x1c20c0, kMathfUnitMatrix = 0x1db098, kViewGetWeTrans = 0x1fd2e8, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kUnit = 0x1c1f5c, kHaveTrans = 0x1c1f64, kFirstLine = 0x1c1fa8, kRendered = 0x1c1fd8, kFlushed = 0x1c1fe0, kSynced = 0x1c1fec, kSent = 0x1c2040, kCopyPoints = 0x1c1ec0, kCopyColors = 0x1c1f10, kCopyOnes = 0x1c1f38, kNoPoints = 0x1c1ee8, kColors = 0x1c1f04, kOnes = 0x1c1f2c, kMatrix = 0x1c1f54
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x110, {{s7, 0xf0}, {s5, 0xd0}, {s1, 0x90}, {ra, 0x100}, {s6, 0xe0}, {twoN, 0xc0}, {s3, 0xb0}, {last, 0xa0}, {s0, 0x80}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCopyPoints:
+        goto copyPoints;
+    case kNoPoints:
+        goto noPoints;
+    case kColors:
+        goto colors;
+    case kCopyColors:
+        goto copyColors;
+    case kOnes:
+        goto ones;
+    case kCopyOnes:
+        goto copyOnes;
+    case kMatrix:
+        goto matrix;
+    case kUnit:
+        goto unit;
+    case kHaveTrans:
+        goto haveTrans;
+    case kFirstLine:
+        goto firstLine;
+    case kRendered:
+        goto rendered;
+    case kFlushed:
+        goto flushed;
+    case kSynced:
+        goto synced;
+    case kSent:
+        goto sent;
+    default:
+        return;
+    }
+    call.open64(0x110, {{s7, 0xf0}, {s5, 0xd0}, {s1, 0x90}, {ra, 0x100}, {s6, 0xe0}, {twoN, 0xc0}, {s3, 0xb0}, {last, 0xa0}, {s0, 0x80}});
+    call.leaveCopy(v1, 0);
+    call.move(n, a0);
+    call.leave(vuMem, 0x11000000);
+    call.move(s5, a1);
+    call.leave64(vuMem, call.reg64(vuMem) | 0x4000ull);
+    call.leave(s7, 0x490000);
+    call.leave(s1, call.reg(s7) + 0x1f00); // drawGifLineBuf
+    call.leave(a1, 0);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    call.leave64(v0, call.read<uint64_t>(call.reg(s5)));
+    call.leave(at, 0xbf800000); // -1.0f
+    f[1] = call.reg(at);
+    call.write<uint64_t>(call.sp(), call.reg64(v0));
+    call.leave64(v0, call.read<uint64_t>(call.reg(s5) + 8));
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x20), &call.ctx->r[v1]);
+    call.move(s5, sp);
+    call.write<uint16_t>(call.sp() + 0x20, call.reg(n));
+    call.write<uint64_t>(call.sp() + 8, call.reg64(v0));
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x10), &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x20), &call.ctx->r[v0]);
+    call.write<uint32_t>(call.sp() + 0x18, f[1]);
+    call.write<uint32_t>(call.sp() + 0x3c, f[0]);
+    call.write<uint32_t>(call.sp() + 0x10, f[0]);
+    call.write<uint32_t>(call.sp() + 0x30, f[0]);
+    call.write<uint32_t>(call.sp() + 0x34, f[0]);
+    call.write<uint32_t>(call.sp() + 0x38, f[0]);
+    tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v0]); // VU0 data memory +0x0
+    call.leave(vuMem, 0x11000000);
+    call.leave64(vuMem, call.reg64(vuMem) | 0x4010ull);
+    if (static_cast<int64_t>(call.reg64(n)) <= 0)
+        goto noPoints;
+    call.leave(t2, call.reg(n) << 4);
+    call.leave(s0, call.sp() + 0x40);
+    call.leave(s3, call.sp() + 0x10);
+    call.leave(twoN, call.reg(n) << 1);
+    call.leave(s6, call.reg(s1) + 0x10);
+    call.leave(last, call.reg(n) - 0x1);
+copyPoints:
+    call.leave(v0, call.reg(a1) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(a1, call.reg(a1) + 1);
+    tmb::decomp::lifted::ld128(call, call.reg(v0), &call.ctx->r[v1]);
+    call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(n)));
+    tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v1]);
+    call.leave(vuMem, call.reg(vuMem) + 0x10);
+    if (call.reg64(a0) != 0) { if (call.checkpoint(32, kCopyPoints)) { return; } goto copyPoints; }
+    call.leave(vuMem, call.reg(vuMem) + call.reg(t2));
+    goto colors;
+noPoints:
+    call.leave(t2, call.reg(n) << 4);
+    call.leave(s0, call.sp() + 0x40);
+    call.leave(s3, call.sp() + 0x10);
+    call.leave(twoN, call.reg(n) << 1);
+    call.leave(s6, call.reg(s1) + 0x10);
+    call.leave(last, call.reg(n) - 0x1);
+    call.leave(vuMem, call.reg(vuMem) + call.reg(t2));
+colors:
+    if (static_cast<int64_t>(call.reg64(n)) <= 0)
+        goto ones;
+    call.move(a1, n);
+copyColors:
+    tmb::decomp::lifted::ld128(call, call.reg(a3), &call.ctx->r[v0]);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(a3, call.reg(a3) + 0x10);
+    tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v0]);
+    call.leave(vuMem, call.reg(vuMem) + 0x10);
+    if (call.reg64(a1) != 0) { if (call.checkpoint(32, kCopyColors)) { return; } goto copyColors; }
+ones:
+    if (static_cast<int64_t>(call.reg64(n)) <= 0)
+        goto matrix;
+    call.move(a1, n);
+copyOnes:
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x30), &call.ctx->r[v0]);
+    call.leave(a1, call.reg(a1) - 0x1);
+    tmb::decomp::lifted::st128(call, call.reg(vuMem), &call.ctx->r[v0]);
+    call.leave(vuMem, call.reg(vuMem) + 0x10);
+    if (call.reg64(a1) != 0) { if (call.checkpoint(32, kCopyOnes)) { return; } goto copyOnes; }
+matrix:
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfUnitMatrix, kUnit)) return;
+unit:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kViewGetWeTrans, kHaveTrans)) return;
+haveTrans:
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[2] = call.reg(at);
+    call.write<uint32_t>(call.sp() + 0x70, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    call.write<uint32_t>(call.sp() + 0x74, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    call.write<uint32_t>(call.sp() + 0x7c, f[2]);
+    call.write<uint32_t>(call.sp() + 0x78, f[0]);
+    tmb::decomp::lifted::ld128(call, call.reg(s3), &call.ctx->r[v1]);
+    call.leaveVf(30, &call.ctx->r[v1]);
+    tmb::decomp::lifted::ld128(call, call.reg(s0), &vf[17]);
+    tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0x10), &vf[18]);
+    tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0x20), &vf[19]);
+    tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0x30), &vf[20]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1fa4))
+    {
+        ctx->pc = 0x1c1fa4;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x278);
+    }
+    if (call.callGuest(8, kDrawcFirstLineAsm, kFirstLine)) return;
+firstLine:
+    call.leave(v0, 0x70000000);
+    call.leaveCopy(v1, 0);
+    call.leave64(v0, call.reg64(v0) | 0x1ull);
+    tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[v1]);
+    call.leave64(v0, call.reg64(twoN) | call.reg64(v0));
+    call.move(a0, last);
+    call.write<uint32_t>(call.reg(s1), call.reg(v0));
+    call.move(s1, s6);
+    tmb::decomp::lifted::ld128(call, call.reg(s5), &call.ctx->r[v0]);
+    call.leave(a1, call.reg(s1) + 0x10);
+    tmb::decomp::lifted::st128(call, call.reg(s1), &call.ctx->r[v0]);
+    if (call.callGuest(8, kDrawcRenderLinesAsm, kRendered)) return;
+rendered:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(v0, 0x7fff0000);
+    call.leave(a1, call.reg(s7) + 0x1f00);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(a0, 0x10000000);
+    call.leave64(a1, call.reg64(a1) & call.reg64(v0));
+    call.leave64(a0, call.reg64(a0) | 0xa020ull);
+    call.leave(v1, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), 0); // D2_QWC
+    call.leave64(v1, call.reg64(v1) | 0xa030ull);
+    call.leave(v0, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a1)); // D2_TADR
+    call.leave64(v0, call.reg64(v0) | 0xe010ull);
+    call.leave(a0, 4);
+    call.leave(v1, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a0)); // D_STAT
+    call.leave64(v1, call.reg64(v1) | 0xa000ull);
+    call.leave(v0, 0x145);
+    call.leave(a0, 0);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(v0)); // D2_CHCR
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSent)) return;
+sent:
+    return finish();
+}
+TMB_RESUMES(0x1c1e00, 0x1c1ec0u, 0x1c1ee8u, 0x1c1f04u, 0x1c1f10u, 0x1c1f2cu, 0x1c1f38u, 0x1c1f54u, 0x1c1f5cu, 0x1c1f64u, 0x1c1fa8u, 0x1c1fd8u, 0x1c1fe0u, 0x1c1fecu, 0x1c2040u);
+TMB_WAITS(0x1c1e00);

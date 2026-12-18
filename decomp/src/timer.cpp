@@ -3,6 +3,7 @@
 #include "tmb/decomp/ps2float.h"
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace g = tmb::decomp::globals;
@@ -231,3 +232,215 @@ done:
 }
 TMB_RESUMES(0x1f67f0, 0x1f6800u, 0x1f6844u, 0x1f684cu, 0x1f6850u);
 TMB_PORT_ORIGINAL(0x1f67f0);
+// uint32_t timerGetCurTics(void): the time in timer-0 tics: totalTics (the tics summed at each frame) plus T0_COUNT
+// (0x10000000, the EE's timer 0 counter, read through the device path), in v0. v1 keeps the register's address.
+TMB_ROUTINE(0x1f6a28, "timerGetCurTics__Fv", leaf, none)
+{
+    enum
+    {
+        v0 = 2, count = 3, a0 = 4
+    };
+    call.leave(count, 0x10000000);
+    call.leave(a0, call.read<uint32_t>(sym::totalTics));
+    call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(count))); // T0_COUNT
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    return;
+}
+
+// void timerInit(int hz): resets the frame timer: fieldsLastFrame = 1, updateRate = 60, totalTics, lastFrameTics,
+// begFrameTics, endFrameTics, fieldCount, oldFieldCount and overloadScaleValue = 0, lastFrameHZ = hz;
+// timerSetMinUpdateRate(hz); then starts timer 0: T0_MODE (0x10000010) = 0x82 (CLKS = bus clock / 256, CUE: counting
+// on) and T0_COUNT (0x10000000) = 0. The frame (16 bytes: ra at +0) is opened by hand as the original orders it.
+TMB_ROUTINE(0x1f6788, "timerInit__Fi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kTimerSetMinUpdateRate = 0x1f6a68, kRateSet = 0x1f67c8
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kRateSet:
+        goto rateSet;
+    default:
+        return;
+    }
+    call.move(a1, a0);
+    call.leave(sp, call.sp() - 0x10);
+    call.leave(v0, 1);
+    call.leave(v1, 0x3c);
+    call.write<uint64_t>(call.sp(), call.reg64(ra));
+    call.write<uint32_t>(sym::fieldsLastFrame, call.reg(v0));
+    call.write<uint32_t>(sym::updateRate, call.reg(v1));
+    call.write<uint32_t>(sym::totalTics, 0);
+    call.write<uint32_t>(sym::lastFrameTics, 0);
+    call.write<uint32_t>(sym::begFrameTics, 0);
+    call.write<uint32_t>(sym::endFrameTics, 0);
+    call.write<uint32_t>(sym::fieldCount, 0);
+    call.write<uint32_t>(sym::oldFieldCount, 0);
+    call.write<uint32_t>(sym::overloadScaleValue, 0);
+    call.write<uint32_t>(sym::lastFrameHZ, call.reg(a1));
+    if (call.callGuest(8, kTimerSetMinUpdateRate, kRateSet)) return;
+rateSet:
+    call.leave(v0, 0x10000000);
+    call.leave(a0, 0x82);
+    call.leave64(v0, call.reg64(v0) | 0x10ull);
+    call.leave(v1, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(a0)); // T0_MODE
+    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // T0_COUNT
+    call.leave(sp, call.sp() + 0x10);
+    return;
+}
+TMB_RESUMES(0x1f6788, 0x1f67c8u);
+
+// void timerWaitForMinUpdateRate(uint32_t *vsyncOdd): ends a frame. fieldsLastFrame = fieldCount - oldFieldCount
+// (the vsync fields this frame took, at least 1 and at most 15; oldFieldCount = fieldCount), lastFrameHZ = updateRate
+// / fieldsLastFrame (at least 1). While lastFrameHZ > minUpdateRate (up to 16 times, s0 counting down from 15) it waits
+// a field: sceGsSyncV(0) (with vsyncOdd, *vsyncOdd = the field it returned is even: result < 1), fieldsLastFrame + 1,
+// lastFrameHZ = updateRate / fieldsLastFrame. Then totalTics += T0_COUNT (0x10000000) and T0_COUNT = 0 (both through
+// the device path), begFrameTics = timerGetCurTics(). Each divide by zero traps as the original's (break 7) before the
+// divide. Frame 0x30: s0 at +0, s1 +0x10, ra +0x20, saved by hand where the original saves them. s1 = vsyncOdd.
+TMB_ROUTINE(0x1f6918, "timerWaitForMinUpdateRate__FPUi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, waitsLeft = 16, vsyncOdd = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kTimerGetCurTics = 0x1f6a28, kSceGsSyncV = 0x203b80, kSyncedOdd = 0x1f69b4, kSynced = 0x1f69c8, kHaveTics = 0x1f6a10, kWaitLoop = 0x1f6990, kFieldsClamped = 0x1f6950, kDivideRate = 0x1f696c, kRateDivide = 0x1f6974, kSyncPlain = 0x1f69c0, kRateRecomputed = 0x1f69e8, kAddTics = 0x1f69f8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFieldsClamped:
+        goto fieldsClamped;
+    case kDivideRate:
+        goto divideRate;
+    case kRateDivide:
+        goto rateDivide;
+    case kWaitLoop:
+        goto waitLoop;
+    case kSyncedOdd:
+        goto syncedOdd;
+    case kSyncPlain:
+        goto syncPlain;
+    case kSynced:
+        goto synced;
+    case kRateRecomputed:
+        goto rateRecomputed;
+    case kAddTics:
+        goto addTics;
+    case kHaveTics:
+        goto haveTics;
+    default:
+        return;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::fieldCount));
+    call.leave(sp, call.sp() - 0x30);
+    call.leave(v0, call.read<uint32_t>(sym::oldFieldCount));
+    call.write<uint32_t>(sym::oldFieldCount, call.reg(v1));
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(vsyncOdd));
+    call.leave(v1, call.reg(v1) - call.reg(v0));
+    call.write<uint64_t>(call.sp(), call.reg64(waitsLeft));
+    call.move(vsyncOdd, a0);
+    call.write<uint64_t>(call.sp() + 0x20, call.reg64(ra));
+    call.leave(waitsLeft, 0xf);
+    call.write<uint32_t>(sym::fieldsLastFrame, call.reg(v1));
+    if (static_cast<int64_t>(call.reg64(v1)) > 0)
+        goto fieldsClamped;
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::fieldsLastFrame, call.reg(v1));
+fieldsClamped:
+    call.leave(v1, call.read<uint32_t>(sym::fieldsLastFrame));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 16);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::updateRate));
+        if (c)
+            goto divideRate;
+    }
+    call.write<uint32_t>(sym::fieldsLastFrame, call.reg(waitsLeft));
+    call.leave(v1, 0xf);
+    call.leave(v0, call.read<uint32_t>(sym::updateRate));
+divideRate:
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x1f6970;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto rateDivide;
+    }
+rateDivide:
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+    call.leave64(v0, ctx->lo);
+    call.write<uint32_t>(sym::lastFrameHZ, call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(v0)) > 0)
+        goto waitLoop;
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::lastFrameHZ, call.reg(v0));
+waitLoop:
+    call.leave(v1, call.read<uint32_t>(sym::lastFrameHZ));
+    call.leave(v0, call.read<uint32_t>(sym::minUpdateRate));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x10000000);
+        if (c)
+            goto addTics;
+    }
+    if (call.reg64(vsyncOdd) == 0)
+        goto syncPlain;
+    call.leave(a0, 0);
+    if (call.callGuest(8, kSceGsSyncV, kSyncedOdd)) return;
+syncedOdd:
+    call.leave(v0, call.reg64(v0) < 0x1ull);
+    call.write<uint32_t>(call.reg(vsyncOdd), call.reg(v0));
+    goto synced;
+syncPlain:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kSceGsSyncV, kSynced)) return;
+synced:
+    call.leave(v0, call.read<uint32_t>(sym::fieldsLastFrame));
+    call.leave(waitsLeft, call.reg(waitsLeft) - 0x1);
+    call.leave(v1, call.read<uint32_t>(sym::updateRate));
+    call.leave(v0, call.reg(v0) + 1);
+    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
+    call.write<uint32_t>(sym::fieldsLastFrame, call.reg(v0));
+    if (call.reg64(v0) == 0)
+    {
+        ctx->pc = 0x1f69e4;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto rateRecomputed;
+    }
+rateRecomputed:
+    call.leave64(v1, ctx->lo);
+    call.write<uint32_t>(sym::lastFrameHZ, call.reg(v1));
+    if (static_cast<int64_t>(call.reg64(waitsLeft)) >= 0) { if (call.checkpoint(32, kWaitLoop)) { return; } goto waitLoop; }
+    call.leave(v0, 0x10000000);
+addTics:
+    call.leave(v1, call.read<uint32_t>(sym::totalTics));
+    call.leave(a0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(v0)));
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0);
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.write<uint32_t>(sym::totalTics, call.reg(v1));
+    if (call.callGuest(8, kTimerGetCurTics, kHaveTics)) return;
+haveTics:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(vsyncOdd, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(waitsLeft, call.read<uint64_t>(call.sp()));
+    call.write<uint32_t>(sym::begFrameTics, call.reg(v0));
+    call.leave(sp, call.sp() + 0x30);
+    return;
+}
+TMB_RESUMES(0x1f6918, 0x1f6950u, 0x1f696cu, 0x1f6974u, 0x1f6990u, 0x1f69b4u, 0x1f69c0u, 0x1f69c8u, 0x1f69e8u, 0x1f69f8u, 0x1f6a10u);
+TMB_WAITS(0x1f6918);

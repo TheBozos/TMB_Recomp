@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -1158,3 +1159,220 @@ fileClosed:
 TMB_RESUMES(0x1df738, 0x1df750u, 0x1df75cu, 0x1df764u, 0x1df76cu, 0x1df774u, 0x1df77cu, 0x1df784u, 0x1df794u, 0x1df79cu, 0x1df7a8u, 0x1df7b0u, 0x1df7bcu, 0x1df7c8u);
 TMB_PORT_ORIGINAL(0x1df738);
 TMB_WAITS(0x1df738);
+// void initAll(char *file): sets the movie player up. movieIsCompletelyFinished = 0; the DMA controller (device
+// path): D_CTRL (0x1000e000) |= 3 (DMAE: DMA on, RELE: cycle stealing), D_STAT (0x1000e010) = 4 (channel 2's done
+// bit cleared); readBufCreate(readBuf); sceMpegInit(); videoDecCreate(&videoDec, mpegWork, 0x13b800, viBufData,
+// viBufTag, 0x100, timeStamp_36, 0x200); audioDecCreate(&audioDec, audioBuff, 0xc000, 0x6000);
+// videoDecSetStream(&videoDec, 0, 0, videoCallback, readBuf); with isWithAudio, videoDecSetStream(&videoDec, 2, 0,
+// pcmCallback, readBuf); voBufCreate(&voBuf, (voBufData & 0x0fffffff) | 0x20000000 (uncached), voBufTag, 5); two
+// threads: th_param01 (entry defMain, 0x1df7e8; stack defStack, 0x800 bytes, gp o_gp, priority 1, option 0) -> defaultTh,
+// started with 0; th_param02 (videoDecMain, videoDecStack, 0x4000 bytes, gp o_gp, priority 1) -> videoDecTh, started
+// with &videoDec; strFileOpen(0x4c4b20, file) (exit(1) when it fails); videoDec +0xb4 = AddIntcHandler(2, vblankHandler,
+// 0) (2: the vblank-start cause), EnableIntc(2); videoDec +0xb0 = AddDmacHandler(2, handler_endimage, 0) (channel 2);
+// then the frame is released and EnableDmac(2) tail-called. s2 = &videoDec, s3 = file, s1 = 1 (priority), s0 = o_gp.
+TMB_ROUTINE(0x1df500, "initAll__FPc", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, gpValue = 16, priority = 17, videoDecP = 18, file = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kReadBufCreate = 0x1ec5f8, kStrFileOpen = 0x1ee8d8, kVideoDecCreate = 0x1fe590, kVideoDecSetStream = 0x1fe698, kVoBufCreate = 0x1fed98, kAudioDecCreate = 0x200c08, kSceMpegInit = 0x2086b8, kExit = 0x2231c0, kAddIntcHandler = 0x223280, kAddDmacHandler = 0x2232b0, kCreateThread = 0x2233a0, kStartThread = 0x2233c0, kEnableIntc = 0x224090, kReadBufMade = 0x1df550, kMpegReady = 0x1df558, kVideoDecMade = 0x1df590, kAudioDecMade = 0x1df5ac, kVideoStreamSet = 0x1df5c8, kAudioStreamSet = 0x1df5ec, kVoBufMade = 0x1df618, kDefaultThreadMade = 0x1df660, kDefaultThreadStarted = 0x1df670, kDecoderThreadMade = 0x1df6ac, kDecoderThreadStarted = 0x1df6bc, kOpened = 0x1df6cc, kExited = 0x1df6dc, kVblankHandlerAdded = 0x1df6f0, kVblankEnabled = 0x1df6fc, kDmacHandlerAdded = 0x1df710, kHandlers = 0x1df6e0
+    };
+    const auto finish = [&] { call.close64(0x50, {{file, 0x30}, {videoDecP, 0x20}, {ra, 0x40}, {priority, 0x10}, {gpValue, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kReadBufMade:
+        goto readBufMade;
+    case kMpegReady:
+        goto mpegReady;
+    case kVideoDecMade:
+        goto videoDecMade;
+    case kAudioDecMade:
+        goto audioDecMade;
+    case kVideoStreamSet:
+        goto videoStreamSet;
+    case kAudioStreamSet:
+        goto audioStreamSet;
+    case kVoBufMade:
+        goto voBufMade;
+    case kDefaultThreadMade:
+        goto defaultThreadMade;
+    case kDefaultThreadStarted:
+        goto defaultThreadStarted;
+    case kDecoderThreadMade:
+        goto decoderThreadMade;
+    case kDecoderThreadStarted:
+        goto decoderThreadStarted;
+    case kOpened:
+        goto opened;
+    case kExited:
+        goto exited;
+    case kHandlers:
+        goto handlers;
+    case kVblankHandlerAdded:
+        goto vblankHandlerAdded;
+    case kVblankEnabled:
+        goto vblankEnabled;
+    case kDmacHandlerAdded:
+        goto dmacHandlerAdded;
+    default:
+        return;
+    }
+    call.open64(0x50, {{file, 0x30}, {videoDecP, 0x20}, {ra, 0x40}, {priority, 0x10}, {gpValue, 0}});
+    call.write<uint32_t>(sym::movieIsCompletelyFinished, 0);
+    call.leave(a1, 0x10000000);
+    call.leave64(a1, call.reg64(a1) | 0xe000ull);
+    call.move(file, a0);
+    call.leave(v1, 0x10000000);
+    call.leave64(v1, call.reg64(v1) | 0xe010ull);
+    call.leave(a2, 4);
+    call.leave(a0, call.read<uint32_t>(sym::readBuf));
+    call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(a1))); // D_CTRL
+    call.leave64(v0, call.reg64(v0) | 0x3ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a1), call.reg(v0)); // D_CTRL
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a2)); // D_STAT
+    if (call.callGuest(8, kReadBufCreate, kReadBufMade))
+        return;
+readBufMade:
+    if (call.callGuest(8, kSceMpegInit, kMpegReady))
+        return;
+mpegReady:
+    call.leave(v0, 0x4c0000);
+    call.leave(t0, 0x670000);
+    call.leave(videoDecP, call.reg(v0) + 0x4a30); // videoDec
+    call.leave(t2, 0x670000);
+    call.leave(a1, call.read<uint32_t>(sym::mpegWork));
+    call.leave(a2, 0x130000);
+    call.leave(a3, call.read<uint32_t>(sym::viBufData));
+    call.leave(t1, 0x100);
+    call.leave(t3, 0x200);
+    call.leave(t2, call.reg(t2) + 0x2a40); // timeStamp_36
+    call.leave(t0, call.reg(t0) + 0x5a40); // viBufTag
+    call.move(a0, videoDecP);
+    call.leave64(a2, call.reg64(a2) | 0xb800ull);
+    if (call.callGuest(8, kVideoDecCreate, kVideoDecMade)) return;
+videoDecMade:
+    call.leave(a0, 0x4c0000);
+    call.leave(a1, 0x680000);
+    call.leave(a0, call.reg(a0) + 0x4b48); // audioDec
+    call.leave(a1, call.reg(a1) - 0x4d80); // audioBuff
+    call.leave(a2, 0xc000);
+    call.leave(a3, 0x6000);
+    if (call.callGuest(8, kAudioDecCreate, kAudioDecMade)) return;
+audioDecMade:
+    call.leave(a3, 0x1f0000);
+    call.leave(t0, call.read<uint32_t>(sym::readBuf));
+    call.leave(a3, call.reg(a3) - 0x3d38);
+    call.move(a0, videoDecP);
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    if (call.callGuest(8, kVideoDecSetStream, kVideoStreamSet)) return;
+videoStreamSet:
+    call.leave(v1, call.read<uint32_t>(sym::isWithAudio));
+    call.leave(a3, 0x1f0000);
+    if (call.reg64(v1) == 0)
+        goto audioStreamSet;
+    call.leave(t0, call.read<uint32_t>(sym::readBuf));
+    call.leave(a3, call.reg(a3) - 0x3c18);
+    call.move(a0, videoDecP);
+    call.leave(a1, 2);
+    call.leave(a2, 0);
+    if (call.callGuest(8, kVideoDecSetStream, kAudioStreamSet)) return;
+audioStreamSet:
+    call.leave(a1, call.read<uint32_t>(sym::voBufData));
+    call.leave(v0, 0xfff0000);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(v1, 0x20000000);
+    call.leave64(a1, call.reg64(a1) & call.reg64(v0));
+    call.leave(a0, 0x4c0000);
+    call.leave(a2, call.read<uint32_t>(sym::voBufTag));
+    call.leave64(a1, call.reg64(a1) | call.reg64(v1));
+    call.leave(a0, call.reg(a0) + 0x4a18); // voBuf
+    call.leave(a3, 5);
+    if (call.callGuest(8, kVoBufCreate, kVoBufMade)) return;
+voBufMade:
+    call.leave(priority, 1);
+    call.leave(v0, 0x4c0000);
+    call.leave(v1, 0x1e0000);
+    call.leave(a1, 0x670000);
+    call.leave(v0, call.reg(v0) + 0x4ba0); // th_param01
+    call.leave(v1, call.reg(v1) - 0x818);
+    call.leave(a1, call.reg(a1) + 0x6a80); // defStack
+    call.leave(gpValue, 0x500000);
+    call.leave(gpValue, call.reg(gpValue) - 0x1190); // o_gp
+    call.leave(a2, 0x800);
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(v1));
+    call.move(a0, v0);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a1));
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a2));
+    call.write<uint32_t>(call.reg(v0) + 0x14, call.reg(priority));
+    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(gpValue));
+    call.write<uint32_t>(call.reg(v0) + 0x20, 0);
+    if (call.callGuest(8, kCreateThread, kDefaultThreadMade)) return;
+defaultThreadMade:
+    call.leave(a1, 0);
+    call.move(a0, v0);
+    call.write<uint32_t>(sym::defaultTh, call.reg(v0));
+    if (call.callGuest(8, kStartThread, kDefaultThreadStarted)) return;
+defaultThreadStarted:
+    call.leave(v1, 0x4c0000);
+    call.leave(a0, 0x670000);
+    call.leave(v1, call.reg(v1) + 0x4bd0); // th_param02
+    call.leave(a0, call.reg(a0) + 0x7280); // videoDecStack
+    call.leave(v0, 0x200000);
+    call.leave(a1, 0x4000);
+    call.leave(v0, call.reg(v0) - 0x1718);
+    call.write<uint32_t>(call.reg(v1) + 8, call.reg(a0));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    call.move(a0, v1);
+    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(a1));
+    call.write<uint32_t>(call.reg(v1) + 0x14, call.reg(priority));
+    call.write<uint32_t>(call.reg(v1) + 0x10, call.reg(gpValue));
+    call.write<uint32_t>(call.reg(v1) + 0x20, 0);
+    if (call.callGuest(8, kCreateThread, kDecoderThreadMade)) return;
+decoderThreadMade:
+    call.move(a1, videoDecP);
+    call.move(a0, v0);
+    call.write<uint32_t>(sym::videoDecTh, call.reg(v0));
+    if (call.callGuest(8, kStartThread, kDecoderThreadStarted)) return;
+decoderThreadStarted:
+    call.leave(a0, 0x4c0000);
+    call.move(a1, file);
+    call.leave(a0, call.reg(a0) + 0x4b20);
+    if (call.callGuest(8, kStrFileOpen, kOpened)) return;
+opened:
+    call.leave(a1, 0x1c0000);
+    if (call.reg64(v0) != 0)
+        goto handlers;
+    call.leave(a0, 1);
+    if (call.callGuest(8, kExit, kExited)) return;
+exited:
+    call.leave(a1, 0x1c0000);
+handlers:
+    call.leave(a0, 2);
+    call.leave(a1, call.reg(a1) + 0x1890);
+    call.leave(a2, 0);
+    if (call.callGuest(8, kAddIntcHandler, kVblankHandlerAdded)) return;
+vblankHandlerAdded:
+    call.write<uint32_t>(call.reg(videoDecP) + 0xb4, call.reg(v0));
+    call.leave(a0, 2);
+    if (call.callGuest(8, kEnableIntc, kVblankEnabled)) return;
+vblankEnabled:
+    call.leave(a1, 0x1c0000);
+    call.leave(a0, 2);
+    call.leave(a1, call.reg(a1) + 0x19d8);
+    call.leave(a2, 0);
+    if (call.callGuest(8, kAddDmacHandler, kDmacHandlerAdded)) return;
+dmacHandlerAdded:
+    call.write<uint32_t>(call.reg(videoDecP) + 0xb0, call.reg(v0));
+    call.leave(a0, 2);
+    finish();
+    call.tailGuest(0x224160); // EnableDmac(2)
+    return;
+}
+TMB_RESUMES(0x1df500, 0x1df550u, 0x1df558u, 0x1df590u, 0x1df5acu, 0x1df5c8u, 0x1df5ecu, 0x1df618u, 0x1df660u, 0x1df670u, 0x1df6acu, 0x1df6bcu, 0x1df6ccu, 0x1df6dcu, 0x1df6e0u, 0x1df6f0u, 0x1df6fcu, 0x1df710u);
+TMB_WAITS(0x1df500);

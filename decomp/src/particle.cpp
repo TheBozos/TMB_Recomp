@@ -10461,3 +10461,2072 @@ end:
 }
 TMB_RESUMES(0x1e12d8, 0x1e1400u, 0x1e1430u, 0x1e144cu, 0x1e1470u, 0x1e1494u, 0x1e14c0u, 0x1e14c8u, 0x1e14ccu, 0x1e14f0u, 0x1e1568u, 0x1e1598u, 0x1e15b4u, 0x1e1708u, 0x1e171cu, 0x1e17b0u, 0x1e1808u, 0x1e1820u, 0x1e186cu, 0x1e18c0u, 0x1e1908u, 0x1e1954u, 0x1e1958u, 0x1e196cu, 0x1e197cu);
 TMB_PORT_ORIGINAL(0x1e12d8);
+// void linePacketInit(_ParticleType *type): builds the line particles' VIF1 packet header in the type's packet
+// buffer (type +0xc rounded down to 16, t6) and the VU1 constants. type +0x2e74 = the per-type quadword budget
+// (the word after maxParticles, 0x687994). Header: +8 FLUSH (0x11000000), +0xc DIRECT 2 (0x50000002), then the GIF
+// tag 0x1000000000008001 / 0xe (A+D) and the pair ALPHA_1 (0x42) = type +0x2e58. Then UNPACK V4-32 (0x6c004208 | n <<
+// 16, to VU address 0x208 with TOPS) of the n = colors + 1 colours (at most 16; else the budget word) from
+// colorSequenceMap[type +0x2e50 - 1 ..]: each (r, g, b, a) as floats, a = 0 past type +0x2e4c colours; +0x2e68 = 0.
+// Then UNPACK (0x6c010218, or 0x6c050218 with a matrix: type +0x2d6c) of the constants: the GIF tag
+// (0x40240000c000... as stored: 0, 0x4024c000, 0x5151, 0), and (colors - 1) / the scale (type +0x2e2a, a halfword) as a
+// float (the unsigned conversion the compiler makes for negative counts); with a matrix, its three rows (w = 0) and
+// the position (type +0x2d68, w = 1.0). The buffer is padded with zero words to the next quadword boundary (+0x2e60 =
+// the end), and the DMA tag's address word (t6 +4) = end + 0x1000; its +4/+8 cleared; +0x2e64 = end + 0x1010. t3 =
+// type, t0 the cursor, t1 the colour count, a2 the colour source, a3 the colour target.
+TMB_ROUTINE(0x1e09b8, "linePacketInit__FP13_ParticleType", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, colorCount = 9, t2 = 10, type = 11, t4 = 12, t5 = 13, header = 14
+    };
+    enum : uint32_t
+    {
+        kColorLoop = 0x1e0a90, kMatrixLoop = 0x1e0bc8, kPadLoop = 0x1e0c48, kColorRgb = 0x1e0ab4, kNoColors = 0x1e0b08, kConstants = 0x1e0b18, kCountUnsigned = 0x1e0b78, kScale = 0x1e0b94, kPad = 0x1e0c1c, kTail = 0x1e0c68
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kColorLoop:
+        goto colorLoop;
+    case kColorRgb:
+        goto colorRgb;
+    case kNoColors:
+        goto noColors;
+    case kConstants:
+        goto constants;
+    case kCountUnsigned:
+        goto countUnsigned;
+    case kScale:
+        goto scale;
+    case kMatrixLoop:
+        goto matrixLoop;
+    case kPad:
+        goto pad;
+    case kPadLoop:
+        goto padLoop;
+    case kTail:
+        goto tail;
+    default:
+        return;
+    }
+    call.move(type, a0);
+    call.leave(v1, 0x680000);
+    call.leave(v0, 0xffff0000);
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x7994)); // maxParticles+0x4
+    call.leave(a0, call.reg(type) + 0xc);
+    call.leave64(v0, call.reg64(v0) | 0xfff0ull);
+    call.leave64(t0, call.reg64(a0) & call.reg64(v0));
+    call.leave(v1, 0x50000000);
+    call.write<uint32_t>(call.reg(type) + 0x2e74, call.reg(a1));
+    call.leave(v0, 0x11000000);
+    call.leave64(v1, call.reg64(v1) | 0x2ull);
+    call.leave(a0, 0x8001);
+    call.write<uint32_t>(call.reg(t0) + 8, call.reg(v0));
+    call.leave(a1, 0x10);
+    call.write<uint32_t>(call.reg(t0) + 0xc, call.reg(v1));
+    call.leave(v0, call.reg(t0) + 0x10);
+    call.write<uint32_t>(call.reg(t0) + 0x10, call.reg(a0));
+    call.leave(v1, 0xe);
+    call.leave(a0, 0x10000000);
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(v1));
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(a0));
+    call.leave(v1, 0x42);
+    call.write<uint32_t>(call.reg(v0) + 0xc, 0);
+    call.leave(a0, 0x6c000000);
+    call.move(header, t0);
+    call.leave64(a0, call.reg64(a0) | 0x4208ull);
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e58));
+    call.leave(t2, 0);
+    call.write<uint32_t>(call.reg(t0) + 0x28, call.reg(v1));
+    call.write<uint32_t>(call.reg(t0) + 0x20, call.reg(v0));
+    call.write<uint32_t>(call.reg(t0) + 0x24, 0);
+    call.write<uint32_t>(call.reg(t0) + 0x2c, 0);
+    call.leave(t0, call.reg(t0) + 0x30);
+    call.leave(a2, call.read<uint32_t>(sym::colorSequenceMap));
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e4c));
+    call.write<uint32_t>(call.reg(type) + 0x2e68, 0);
+    call.leave(colorCount, call.reg(v0) + 1);
+    call.leave(v1, call.reg64(colorCount) < 0x11ull);
+    if (call.reg64(v1) == 0)
+        call.leave64(colorCount, call.reg64(a1));
+    call.leave(v0, call.reg(colorCount) << 16);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    call.write<uint32_t>(call.reg(t0), call.reg(v0));
+    call.leave(t0, call.reg(t0) + 4);
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e50));
+    call.move(a3, t0);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v0, call.reg(v0) - 0x4);
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(colorCount)) <= 0)
+        goto noColors;
+    call.leave(a0, call.read<uint32_t>(call.reg(type) + 0x2e4c));
+    call.leave(a1, call.reg(colorCount) << 4);
+    call.leave(t4, call.read<uint32_t>(call.reg(type) + 0x2d6c));
+    call.leave(t5, call.read<uint16_t>((call.reg(type) + 0x2e2a)));
+colorLoop:
+    call.leave(v0, call.reg64(t2) < call.reg64(a0));
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint32_t>(call.reg(a3) + 0xc, 0);
+        goto colorRgb;
+    }
+    call.leave(a2, call.reg(a2) + 4);
+    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 3)));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(call.reg(a3) + 0xc, f[0]);
+colorRgb:
+    call.leave(v0, call.read<uint8_t>(call.reg(a2)));
+    call.leave(t2, call.reg(t2) + 1);
+    call.leave(v1, static_cast<int64_t>(call.reg64(t2)) < static_cast<int64_t>(call.reg64(colorCount)));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(call.reg(a3), f[0]);
+    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 1)));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(call.reg(a3) + 4, f[0]);
+    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 2)));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(call.reg(a3) + 8, f[0]);
+    call.leave(a3, call.reg(a3) + 0x10);
+    if (call.reg64(v1) != 0) { if (call.checkpoint(32, kColorLoop)) { return; } goto colorLoop; }
+    call.leave(a0, 0x6c010000);
+    goto constants;
+noColors:
+    call.leave(t4, call.read<uint32_t>(call.reg(type) + 0x2d6c));
+    call.leave(a1, call.reg(colorCount) << 4);
+    call.leave(t5, call.read<uint16_t>((call.reg(type) + 0x2e2a)));
+    call.leave(a0, 0x6c010000);
+constants:
+    call.leave(v0, 0x6c050000);
+    call.leave(t0, call.reg(t0) + call.reg(a1));
+    call.leave64(v0, call.reg64(v0) | 0x218ull);
+    call.leave64(a0, call.reg64(a0) | 0x218ull);
+    call.move(a1, t0);
+    if (call.reg64(t4) != 0)
+        call.leave64(a0, call.reg64(v0));
+    call.leave(v1, 0x40240000);
+    call.write<uint32_t>(call.reg(a1), call.reg(a0));
+    call.leave(t0, call.reg(t0) + 4);
+    call.leave(v0, 0x5151);
+    call.leave64(v1, call.reg64(v1) | 0xc000ull);
+    call.write<uint32_t>(call.reg(t0) + 4, call.reg(v1));
+    call.write<uint32_t>(call.reg(t0) + 8, call.reg(v0));
+    call.write<uint32_t>(call.reg(t0), 0);
+    call.write<uint32_t>(call.reg(t0) + 0xc, 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e4c));
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.leave(v1, call.reg(v0) >> 1);
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto countUnsigned;
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(v0, call.reg(t5) << 16);
+    goto scale;
+countUnsigned:
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[1] = bozo::fadd(ctx, f[1], f[1]);
+    call.leave(v0, call.reg(t5) << 16);
+scale:
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 16));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    f[0] = bozo::fdiv(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(t0), f[0]);
+    call.leave(t0, call.reg(t0) + 0x10);
+    if (call.reg64(t4) == 0)
+        goto pad;
+    call.move(a3, t0);
+    call.leave(colorCount, call.read<uint32_t>(call.reg(type) + 0x2d68));
+    call.leave(a1, call.reg(a3) + 0x40);
+    call.move(a2, t4);
+    call.leave(t0, 2);
+matrixLoop:
+    f[0] = call.read<uint32_t>(call.reg(a2));
+    call.leave(t0, call.reg(t0) - 0x1);
+    call.write<uint32_t>(call.reg(a3), f[0]);
+    f[1] = call.read<uint32_t>(call.reg(a2) + 4);
+    call.write<uint32_t>(call.reg(a3) + 4, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(a2) + 8);
+    call.write<uint32_t>(call.reg(a3) + 0xc, 0);
+    call.leave(a2, call.reg(a2) + 0x10);
+    call.write<uint32_t>(call.reg(a3) + 8, f[0]);
+    call.leave(a3, call.reg(a3) + 0x10);
+    if (static_cast<int64_t>(call.reg64(t0)) >= 0) { if (call.checkpoint(32, kMatrixLoop)) { return; } goto matrixLoop; }
+    f[1] = call.read<uint32_t>(call.reg(colorCount));
+    call.move(t0, a1);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[2] = call.reg(at);
+    call.write<uint32_t>(call.reg(a3), f[1]);
+    f[0] = call.read<uint32_t>(call.reg(colorCount) + 4);
+    call.write<uint32_t>(call.reg(a3) + 4, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(colorCount) + 8);
+    call.write<uint32_t>(call.reg(a3) + 0xc, f[2]);
+    call.write<uint32_t>(call.reg(a3) + 8, f[1]);
+pad:
+    call.leave(v0, 0xffff0000);
+    call.leave(v1, call.reg(t0) + 0xc);
+    call.leave64(v0, call.reg64(v0) | 0xfff0ull);
+    call.leave64(a1, call.reg64(v1) & call.reg64(v0));
+    call.leave(a0, call.reg64(t0) < call.reg64(a1));
+    call.leave(v0, call.reg(a1) + 0x10);
+    if (call.reg64(a0) == 0)
+        call.leave64(a1, call.reg64(v0));
+    call.leave(v1, call.reg64(t0) < call.reg64(a1));
+    if (call.reg64(v1) == 0)
+    {
+        call.write<uint32_t>(call.reg(type) + 0x2e60, call.reg(t0));
+        goto tail;
+    }
+padLoop:
+    call.write<uint32_t>(call.reg(t0), 0);
+    call.leave(t0, call.reg(t0) + 4);
+    call.leave(v0, call.reg64(t0) < call.reg64(a1));
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kPadLoop)) { return; } goto padLoop; }
+    call.write<uint32_t>(call.reg(type) + 0x2e60, call.reg(t0));
+tail:
+    call.leave(t0, call.reg(t0) + 0x1000);
+    call.write<uint32_t>(call.reg(header) + 4, call.reg(t0));
+    call.write<uint32_t>(call.reg(t0) + 4, 0);
+    call.write<uint32_t>(call.reg(t0) + 8, 0);
+    call.leave(t0, call.reg(t0) + 0x10);
+    call.write<uint32_t>(call.reg(type) + 0x2e64, call.reg(t0));
+    return;
+}
+TMB_RESUMES(0x1e09b8, 0x1e0a90u, 0x1e0ab4u, 0x1e0b08u, 0x1e0b18u, 0x1e0b78u, 0x1e0b94u, 0x1e0bc8u, 0x1e0c1cu, 0x1e0c48u, 0x1e0c68u);
+
+// void spritePacketBuild(_ParticleType *type): builds the sprite particles' VIF1 packet in the type's buffer (type
+// +0xc rounded down to 16, kept at sp +0). The first quadword is the DMA tag (its word 0, 0x60000000 | quadwords = a
+// RET tag, is written last); +0xc UNPACK (0x6c000000 | the microcode's size s6 = (dmaTriStripCode - SfxWorldToScreen
+// Location) / 16 | type +0x2e70 << 16) then: DIRECT 2 (0x50000002), a GIF tag (0x1000000000008001 / 0xe: A+D) with the
+// pair ALPHA_1 (0x42) = type +0x2e58; STCYCL/UNPACK 0x6d004000 | 0x40000 | s6 + 0x120 and the texture's UV corners
+// from TextureInfo[type +0x2e48] (+4/+6 less 8, the 0x80000 | 8 offsets) as eight words; loadMatrixIfNecessary(cursor,
+// type, 5, 5) adds the matrix; UNPACK 0x6c028000 then the TEX0_1 pair (texId[TextureInfo +2] into type +0x2c40; the
+// register 0x800e, or 0xe for ALPHA 0x44, with TEX flags 0x8000 when a matrix was loaded | type +0x2e70) and the TEX0
+// words from TEX0[...] (8 bytes) with 6; +0x2e68 = that point. Then the sprites, in batches of (0x2dc - s6) / 2 - 3
+// over 5 (per VU1 buffer) (division by zero traps as the original's break 7): per batch UNPACK 0x6c018000 | parity
+// (t7), the GIF tag (n | 0x50ab4000 or 0x50bb4000 for ALPHA 0x44, 0x43431 regs), MSCNT-style codes 0x01000105 and
+// 0x6e00c000 | n << 16 | parity + 1, loadColors(cursor, type, colours, -1, n) (t6 = type + 0x293e + 2 * count), UNPACK
+// 0x62004000 | n << 16 | parity + 2 and the n packed byte colours from type + 0x2b3f + count (r, g, b, a masked with
+// 0x03030303 as the original does), STCYCL 0x01000404, FLUSHA 0x13000000, then MSCAL 0x14000000 | (0x390 >> 3) for the
+// first batch or MSCNT 0x17000000 after; parity flips to 0. Last the end: three zero words and the RET tag. s5 =
+// type, s4 the cursor, s3 the sprites left, s6 the microcode size then the batch base, s7 = 5, fp = 0x43431, t7 the
+// parity (kept in sp +0x20 across calls), s1 the batch size.
+TMB_ROUTINE(0x1e0db8, "spritePacketBuild__FP13_ParticleType", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, spritesLeft = 19, cursor = 20, type = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kLoadColors = 0x1e07e8, kLoadMatrixIfNecessary = 0x1e0908, kMatrixAdded = 0x1e0f68, kColorsLoaded = 0x1e1128, kByteColorLoop = 0x1e1190, kBatchLoop = 0x1e1078, kBatchDivided = 0x1e108c, kBatchTag = 0x1e10bc, kNoByteColors = 0x1e11dc, kBatchEnd = 0x1e11e8, kContinueBatches = 0x1e122c, kNextBatch = 0x1e1230, kBatchDone = 0x1e1240, kEnd = 0x1e1250
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0xd0, {{type, 0x80}, {s6, 0x90}, {cursor, 0x70}, {spritesLeft, 0x60}, {s2, 0x50}, {s1, 0x40}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s0, 0x30}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kMatrixAdded:
+        goto matrixAdded;
+    case kBatchLoop:
+        goto batchLoop;
+    case kBatchDivided:
+        goto batchDivided;
+    case kBatchTag:
+        goto batchTag;
+    case kColorsLoaded:
+        goto colorsLoaded;
+    case kByteColorLoop:
+        goto byteColorLoop;
+    case kNoByteColors:
+        goto noByteColors;
+    case kBatchEnd:
+        goto batchEnd;
+    case kContinueBatches:
+        goto continueBatches;
+    case kNextBatch:
+        goto nextBatch;
+    case kBatchDone:
+        goto batchDone;
+    case kEnd:
+        goto end;
+    default:
+        return;
+    }
+    call.open64(0xd0, {{type, 0x80}, {s6, 0x90}, {cursor, 0x70}, {spritesLeft, 0x60}, {s2, 0x50}, {s1, 0x40}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s0, 0x30}});
+    call.leave(v0, 0xffff0000);
+    call.leave64(v0, call.reg64(v0) | 0xfff0ull);
+    call.move(type, a0);
+    call.leave(v1, call.reg(type) + 0xc);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.write<uint32_t>(call.sp(), call.reg(v1));
+    call.leave(a0, 0x230000);
+    call.leave(v0, 0x230000);
+    call.leave(v0, call.reg(v0) + 0x10);
+    call.leave(a0, call.reg(a0) + 0x90);
+    call.leave(a0, call.reg(a0) - call.reg(v0));
+    call.leave(s6, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0)) >> 4));
+    call.leave(s2, 0xe);
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(spritesLeft, 0x10000000);
+    call.write<uint32_t>(call.reg(v1) + 4, 0);
+    call.leave(a2, 0x8001);
+    call.write<uint32_t>(call.reg(v1) + 8, 0);
+    call.leave(s1, 1);
+    call.leave(v1, 0x6c000000);
+    call.leave(t2, 0x42);
+    call.leave(v0, call.read<uint8_t>((call.reg(type) + 0x2e70)));
+    call.leave64(v1, call.reg64(s6) | call.reg64(v1));
+    call.leave(a1, call.read<uint32_t>(call.sp()));
+    call.leave(t0, call.reg(s6) + 0x120);
+    call.leave(v0, call.reg(v0) << 16);
+    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.leave(t1, 0x80000);
+    call.write<uint32_t>(call.reg(a1) + 0xc, call.reg(v0));
+    call.leave(cursor, call.reg(a0) + 0x10);
+    call.leave(a0, 0x50000000);
+    call.leave(a1, 0x40000);
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e70));
+    call.leave64(a0, call.reg64(a0) | 0x2ull);
+    call.leave(v1, 0x6d000000);
+    call.leave64(t0, call.reg64(t0) | call.reg64(a1));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave64(v1, call.reg64(v1) | 0x4000ull);
+    call.leave(cursor, call.reg(cursor) + call.reg(v0));
+    call.leave64(t0, call.reg64(t0) | call.reg64(v1));
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(v1, 0x680000);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(a0));
+    call.leave(v1, call.reg(v1) + 0x7280); // TextureInfo
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.leave(a0, 0x80000);
+    call.write<uint32_t>(call.reg(cursor) + 8, 0);
+    call.leave64(a0, call.reg64(a0) | 0x8ull);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(t7, 2);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a2));
+    call.move(a1, type);
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(spritesLeft));
+    call.leave(a2, 5);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(s2));
+    call.leave(a3, 5);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e58));
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(t2));
+    call.write<uint32_t>(call.reg(cursor), call.reg(v0));
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(s1));
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.write<uint32_t>(call.reg(cursor), call.reg(t0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave(s0, call.read<uint32_t>(call.reg(type) + 0x2e48));
+    call.leave(s0, call.reg(s0) << 3);
+    call.leave(s0, call.reg(s0) + call.reg(v1));
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 6)));
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(v0, call.reg(v0) - 0x8);
+    call.leave(v1, call.reg(v1) - 0x8);
+    call.leave(v0, call.reg(v0) << 16);
+    call.leave64(t0, call.reg64(v1) | call.reg64(v0));
+    call.write<uint32_t>(call.reg(cursor), call.reg(t0));
+    call.leave64(v1, call.reg64(v1) | call.reg64(t1));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave64(v0, call.reg64(v0) | 0x8ull);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(t0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x20), &call.ctx->r[t7]);
+    call.move(a0, cursor);
+    if (call.callGuest(8, kLoadMatrixIfNecessary, kMatrixAdded)) return;
+matrixAdded:
+    call.leave(a1, call.read<uint16_t>((call.reg(s0) + 2)));
+    call.leave(a2, call.reg(v0) << 2);
+    call.leave(a0, 0x680000);
+    call.leave(v1, 0x6c020000);
+    call.leave(cursor, call.reg(cursor) + call.reg(a2));
+    call.leave(a0, call.reg(a0) + 0x7dc0); // texId
+    call.leave64(v1, call.reg64(v1) | 0x8000ull);
+    call.leave(a1, call.reg(a1) << 1);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(a1, call.reg(a1) + call.reg(a0));
+    call.leave(v1, call.read<uint16_t>(call.reg(a1)));
+    call.leave(a2, 0x8000);
+    if (call.reg64(v0) == 0)
+        call.leave64(a2, 0);
+    call.leave(a3, call.read<uint32_t>(call.reg(type) + 0x2e70));
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e58));
+    call.leave(a1, 0x800e);
+    call.write<uint16_t>(call.reg(type) + 0x2c40, call.reg(v1));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave64(v0, call.reg64(v0) ^ 0x44ull);
+    call.leave64(a2, call.reg64(a2) | call.reg64(a3));
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 2)));
+    if (call.reg64(v0) == 0)
+        call.leave64(a1, call.reg64(s2));
+    call.leave(a0, 0x680000);
+    call.write<uint32_t>(call.reg(cursor), call.reg(s1));
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(spritesLeft));
+    call.leave(a0, call.reg(a0) + 0x79c0); // TEX0
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(a1));
+    call.leave(v1, call.reg(v1) << 3);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(a2));
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 2)));
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a3, 6);
+    call.leave(v0, call.reg(v0) << 3);
+    call.write<uint32_t>(call.reg(type) + 0x2e68, call.reg(cursor));
+    call.write<uint32_t>(call.reg(cursor), call.reg(a1));
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.write<uint32_t>(call.reg(cursor), call.reg(v0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a3));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave(v1, call.read<uint32_t>(call.reg(type) + 0x2e70));
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x20), &call.ctx->r[t7]);
+    call.leave(v0, call.reg(v1) << 1);
+    call.leave(a0, call.reg(v1) + 0x2b3f);
+    call.leave(v0, call.reg(v0) + 0x293e);
+    call.leave(s2, call.reg(type) + call.reg(a0));
+    call.move(spritesLeft, v1);
+    call.leave(t6, call.reg(type) + call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(spritesLeft)) <= 0)
+        goto end;
+    call.leave(v0, 0x2dc);
+    call.leave(v1, 0);
+    call.leave(v0, call.reg(v0) - call.reg(s6));
+    call.leave(v1, call.reg(v1) + 0x390);
+    call.leave(a0, call.reg(v0) >> 31);
+    call.leave(v1, call.reg(v1) >> 3);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(fp, 0x40000);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.write<uint32_t>(call.sp() + 4, call.reg(v1));
+    call.leave(s7, 5);
+    call.leave(s6, call.reg(v0) - 0x3);
+    call.leave64(fp, call.reg64(fp) | 0x3431ull);
+batchLoop:
+    bozo::div(ctx->hi, ctx->lo, call.reg(s6), call.reg(s7));
+    call.leave(v0, 0x6c010000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    if (call.reg64(s7) == 0)
+    {
+        ctx->pc = 0x1e1088;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto batchDivided;
+    }
+batchDivided:
+    call.leave64(v0, call.reg64(t7) | call.reg64(v0));
+    call.leave(a0, 0x44);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave(v1, call.read<uint32_t>(call.reg(type) + 0x2e58));
+    call.leave64(a1, ctx->lo);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(spritesLeft)));
+    call.move(s1, a1);
+    if (call.reg64(v0) == 0)
+        call.leave64(s1, call.reg64(spritesLeft));
+    call.leave(v0, 0x50ab0000);
+    if (call.reg64(v1) != call.reg64(a0))
+        goto batchTag;
+    call.leave(v0, 0x50bb0000);
+batchTag:
+    call.write<uint32_t>(call.reg(cursor), call.reg(s1));
+    call.leave64(v0, call.reg64(v0) | 0x4000ull);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(fp));
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(v0));
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.leave(v0, call.reg(t7) + 1);
+    call.leave(v1, 0x6e000000);
+    call.leave(a0, 0x1000000);
+    call.leave(s0, call.reg(s1) << 16);
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    call.leave64(a0, call.reg64(a0) | 0x105ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a0));
+    call.leave64(v0, call.reg64(v0) | call.reg64(s0));
+    call.leave64(v0, call.reg64(v0) | 0x4000ull);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v0));
+    call.move(a2, t6);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.move(a1, type);
+    call.move(a0, cursor);
+    call.leave(a3, 0xffffffff);
+    call.move(t0, s1);
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x10), &call.ctx->r[t6]);
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x20), &call.ctx->r[t7]);
+    if (call.callGuest(8, kLoadColors, kColorsLoaded)) return;
+colorsLoaded:
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x20), &call.ctx->r[t7]);
+    call.leave(v1, 0x62000000);
+    call.leave(a0, call.reg(s1) << 2);
+    call.leave(t4, 0x3030000);
+    call.leave(v0, call.reg(t7) + 2);
+    call.leave(cursor, call.reg(cursor) + call.reg(a0));
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.leave(t3, 0xffff0000);
+    call.leave64(v0, call.reg64(v0) | call.reg64(s0));
+    call.leave(v1, call.reg(s1) << 1);
+    call.leave64(v0, call.reg64(v0) | 0x4000ull);
+    call.leave(t2, 0xffff0000);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v0));
+    call.move(a2, s2);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave64(t4, call.reg64(t4) | 0x303ull);
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x10), &call.ctx->r[t6]);
+    call.move(t1, cursor);
+    call.leave64(t3, call.reg64(t3) | 0xfffcull);
+    call.leave64(t2, call.reg64(t2) | 0xfffeull);
+    call.leave(t6, call.reg(t6) - call.reg(v1));
+    call.move(a3, s1);
+    if (call.reg64(s1) == 0)
+        goto noByteColors;
+    call.leave(t5, call.reg(s2) - call.reg(s1));
+    call.leave(t0, call.reg(s1) + 3);
+byteColorLoop:
+    call.leave(v0, call.reg(a2) + call.reg(t2));
+    call.leave(a1, call.read<uint8_t>((call.reg(a2) - 0x3)));
+    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(a3, call.reg(a3) - 0x1);
+    call.leave(a0, call.read<uint8_t>((call.reg(a2) - 0x1)));
+    call.leave(a1, call.reg(a1) << 24);
+    call.leave(v0, call.read<uint8_t>(call.reg(a2)));
+    call.leave(v1, call.reg(v1) << 16);
+    call.leave(a0, call.reg(a0) << 8);
+    call.leave(a2, call.reg(a2) + call.reg(t3));
+    call.leave64(v0, call.reg64(v0) | call.reg64(a1));
+    call.leave64(v1, call.reg64(v1) | call.reg64(a0));
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.leave64(v0, call.reg64(t4) & call.reg64(v0));
+    call.write<uint32_t>(call.reg(t1), call.reg(v0));
+    call.leave(t1, call.reg(t1) + 4);
+    if (call.reg64(a3) != 0) { if (call.checkpoint(32, kByteColorLoop)) { return; } goto byteColorLoop; }
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t0)) >> 2));
+    goto batchEnd;
+noByteColors:
+    call.move(t5, s2);
+    call.leave(t0, 3);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t0)) >> 2));
+batchEnd:
+    call.leave(v1, 0x1000000);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave64(v1, call.reg64(v1) | 0x404ull);
+    call.leave(cursor, call.reg(cursor) + call.reg(v0));
+    call.leave(a0, 0x13000000);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.move(s2, t5);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.move(a0, cursor);
+    call.leave(cursor, call.reg(cursor) + 4);
+    if (call.reg64(t7) == 0)
+        goto continueBatches;
+    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, 0x14000000);
+    call.leave64(v1, call.reg64(a1) | call.reg64(v0));
+    goto nextBatch;
+continueBatches:
+    call.leave(v1, 0x17000000);
+nextBatch:
+    bozo::div(ctx->hi, ctx->lo, call.reg(s6), call.reg(s7));
+    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    if (call.reg64(s7) == 0)
+    {
+        ctx->pc = 0x1e123c;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto batchDone;
+    }
+batchDone:
+    call.leave64(v0, ctx->lo);
+    call.leave(spritesLeft, call.reg(spritesLeft) - call.reg(v0));
+    call.leave(t7, 0);
+    if (static_cast<int64_t>(call.reg64(spritesLeft)) > 0) { if (call.checkpoint(32, kBatchLoop)) { return; } goto batchLoop; }
+end:
+    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.leave(cursor, call.reg(cursor) - 0x4);
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.leave(v1, 0x60000000);
+    call.leave(v0, call.reg(cursor) - call.reg(a0));
+    call.write<uint32_t>(call.reg(cursor) + 8, 0);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    return finish();
+}
+TMB_RESUMES(0x1e0db8, 0x1e0f68u, 0x1e1078u, 0x1e108cu, 0x1e10bcu, 0x1e1128u, 0x1e1190u, 0x1e11dcu, 0x1e11e8u, 0x1e122cu, 0x1e1230u, 0x1e1240u, 0x1e1250u);
+
+// void kitePacketInit(_ParticleType *type): builds the kite particles' VIF1 packet header and VU1 constants in the
+// type's buffer (type +0xc rounded down to 16, s6). type +0x2e74 = the kite budget (maxParticles +0x20); type +0x2e60
+// = the buffer + 0x10, +0x2e64 = (type + 0x190c) rounded down to 16, +0x2c40 = 0. +0xc UNPACK 0x6c000000 | the
+// microcode size ((dmaTriStripCode - SfxWorldToScreenLocation) / 16) | type +0x2e74 << 16; then FLUSH, DIRECT 4, the
+// GIF tag 0x1000000000008003 / 0xe (A+D, 3 pairs): (0, 0, 6 = PRIM...) as stored, (0x0378019f801a doubleword, 8 =
+// XYOFFSET...), ALPHA_1 (0x42) = type +0x2e58 with 3; UNPACK 0x6c060100 | size; the constants (0x35310000 | 0x5310 /
+// 0x05353535 GIF register lists, 0xf0000000, 0x15d, 0x82/0x82/0x82/0x80 colours, 0.501961, -1.5, type +0x2d98,
+// 522352.0, the batch size ((0x2dc - size) / 2 - 1) / 15 (break 7 on a zero divisor, as the original), 0x90 three times,
+// and -0.67 / (type +0x2e2a * type +0x2d88)); type +0x2e68 = the constants. loadMatrixIfNecessary(cursor, type, 0, 1);
+// then FLUSH, MSCAL 0x14000000 | (0xa08 >> 3), FLUSH (and three zero words when no matrix was loaded); DIRECT 2, the
+// GIF tag 0x1000000000008001 / 0xe and the pair 8 (as stored); the DMA tag word 0 = 0x60000000 | quadwords (RET).
+TMB_ROUTINE(0x1e19d8, "kitePacketInit__FP13_ParticleType", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, cursor = 21, header = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kLoadMatrixIfNecessary = 0x1e0908, kMatrixAdded = 0x1e1c2c, kConstants = 0x1e1bc4, kTail = 0x1e1c7c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kConstants:
+        goto constants;
+    case kMatrixAdded:
+        goto matrixAdded;
+    case kTail:
+        goto tail;
+    default:
+        return;
+    }
+    call.leave(t0, 0x230000);
+    call.leave(v0, 0x230000);
+    call.leave(v0, call.reg(v0) + 0x10);
+    call.leave(t0, call.reg(t0) + 0x90);
+    call.leave(t0, call.reg(t0) - call.reg(v0));
+    call.leave(t1, 0x2dc);
+    call.leave(t0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t0)) >> 4));
+    call.leave(sp, call.sp() - 0xa0);
+    call.leave(t1, call.reg(t1) - call.reg(t0));
+    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    call.leave(v1, call.reg(t1) >> 31);
+    call.leave(s0, 0xf);
+    call.leave(t1, call.reg(t1) + call.reg(v1));
+    call.leave(v0, 0x680000);
+    call.leave(t1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t1)) >> 1));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x79b0)); // maxParticles+0x20
+    call.leave(t1, call.reg(t1) - 0x1);
+    call.leave(a3, 0xffff0000);
+    bozo::div(ctx->hi, ctx->lo, call.reg(t1), call.reg(s0));
+    call.write<uint64_t>(call.sp() + 0x80, call.reg64(fp));
+    call.write<uint64_t>(call.sp() + 0x70, call.reg64(s7));
+    call.leave64(a3, call.reg64(a3) | 0xfff0ull);
+    call.write<uint64_t>(call.sp() + 0x60, call.reg64(header));
+    call.leave(v0, call.reg(a0) + 0xc);
+    call.write<uint64_t>(call.sp() + 0x50, call.reg64(cursor));
+    call.leave64(header, call.reg64(v0) & call.reg64(a3));
+    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s4));
+    call.leave(t2, 0x6c000000);
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s3));
+    call.leave64(v1, call.reg64(t0) | call.reg64(t2));
+    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    call.leave(cursor, call.reg(header) + 0x10);
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    call.leave(a2, 0x50000000);
+    call.write<uint64_t>(call.sp() + 0x90, call.reg64(ra));
+    call.leave(s2, 0x11000000);
+    call.write<uint32_t>(call.reg(a0) + 0x2e74, call.reg(a1));
+    call.leave64(a2, call.reg64(a2) | 0x4ull);
+    call.write<uint32_t>(call.reg(header), 0);
+    call.leave(t5, 0x8003);
+    call.write<uint32_t>(call.reg(header) + 4, 0);
+    call.leave(s7, 0x10000000);
+    call.write<uint32_t>(call.reg(header) + 8, 0);
+    call.leave(a1, call.reg(a0) + 0x190c);
+    call.write<uint32_t>(call.reg(a0) + 0x2e60, call.reg(cursor));
+    call.leave64(a1, call.reg64(a1) & call.reg64(a3));
+    call.leave(v0, call.read<uint8_t>((call.reg(a0) + 0x2e74)));
+    call.leave(t6, 6);
+    call.write<uint32_t>(call.reg(a0) + 0x2e64, call.reg(a1));
+    call.leave(t0, call.reg(t0) + 0x100);
+    call.leave(v0, call.reg(v0) << 16);
+    call.write<uint16_t>(call.reg(a0) + 0x2c40, 0);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.leave(fp, 8);
+    call.write<uint32_t>(call.reg(header) + 0xc, call.reg(v0));
+    call.leave(s3, 0x42);
+    call.leave(v0, 0x60000);
+    call.leave(s4, 3);
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2e74));
+    call.leave64(t0, call.reg64(t0) | call.reg64(v0));
+    call.leave(v0, 0x378);
+    call.leave64(v0, call.reg64(v0) << 16);
+    call.leave64(v0, call.reg64(v0) | 0x19full);
+    call.leave64(v0, call.reg64(v0) << 16);
+    call.leave64(v0, call.reg64(v0) | 0x801aull);
+    call.leave64(t0, call.reg64(t0) | call.reg64(t2));
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(t4, 0x5350000);
+    call.leave(cursor, call.reg(cursor) + call.reg(v1));
+    call.leave(t3, 0x35310000);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(a2));
+    call.leave(v1, 0xe);
+    call.write<uint32_t>(call.reg(cursor), call.reg(s2));
+    call.leave64(t4, call.reg64(t4) | 0x3535ull);
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.leave64(t3, call.reg64(t3) | 0x5310ull);
+    call.write<uint32_t>(call.reg(cursor) + 8, 0);
+    call.leave(s1, 0xf0000000);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(t2, 0x82);
+    call.write<uint32_t>(call.reg(cursor), call.reg(t5));
+    call.leave(t7, 0x80);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(v1));
+    call.leave(t5, 0x90);
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(s7));
+    call.move(a1, a0);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.leave(a2, 0);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(at, 0xbfc00000); // -1.5f
+    f[3] = call.reg(at);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(t6));
+    call.leave(v1, call.reg(cursor) + 0x34);
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(t6, 0x15d);
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.leave(a3, 1);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.leave64(t1, ctx->lo);
+    call.write<uint32_t>(call.reg(cursor) + 0x18, call.reg(fp));
+    call.write<uint32_t>(call.reg(cursor) + 0x1c, 0);
+    call.write<uint64_t>(call.reg(cursor) + 0x10, call.reg64(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2e58));
+    call.write<uint32_t>(call.reg(cursor) + 0x28, call.reg(s3));
+    call.write<uint32_t>(call.reg(cursor) + 0x20, call.reg(v0));
+    call.write<uint32_t>(call.reg(cursor) + 0x2c, call.reg(s4));
+    call.write<uint32_t>(call.reg(cursor) + 0x30, call.reg(t0));
+    call.write<uint32_t>(call.reg(cursor) + 0x24, 0);
+    call.write<uint32_t>(call.reg(a0) + 0x2e68, call.reg(cursor));
+    call.write<uint32_t>(call.reg(cursor) + 0x34, 0);
+    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(t4));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 8, call.reg(t3));
+    call.write<uint32_t>(call.reg(cursor) + 0x44, call.reg(t6));
+    call.write<uint32_t>(call.reg(cursor) + 0x5c, call.reg(t2));
+    call.write<uint32_t>(call.reg(cursor) + 0x60, call.reg(t7));
+    call.write<uint32_t>(call.reg(cursor) + 0x54, call.reg(t2));
+    call.write<uint32_t>(call.reg(cursor) + 0x58, call.reg(t2));
+    call.write<uint32_t>(call.reg(cursor) + 0x48, 0);
+    call.write<uint32_t>(call.reg(cursor) + 0x4c, 0);
+    call.write<uint32_t>(call.reg(cursor) + 0x50, 0);
+    if (call.reg64(s0) == 0)
+    {
+        ctx->pc = 0x1e1bc0;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto constants;
+    }
+constants:
+    f[1] = call.read<uint32_t>(0x4fa6a0); // 0.501961f
+    f[0] = call.read<uint32_t>(call.reg(a0) + 0x2d98);
+    f[2] = call.read<uint32_t>(0x4fa6a4); // 522352.0f
+    call.write<uint32_t>(call.reg(cursor) + 0x68, f[0]);
+    call.write<uint32_t>(call.reg(cursor) + 0x70, f[1]);
+    call.write<uint32_t>(call.reg(cursor) + 0x6c, f[3]);
+    call.write<uint32_t>(call.reg(cursor) + 0x78, f[2]);
+    call.write<uint32_t>(call.reg(cursor) + 0x64, call.reg(t1));
+    call.write<uint32_t>(call.reg(cursor) + 0x74, 0);
+    f[2] = call.read<uint32_t>(call.reg(a0) + 0x2d88);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(a0) + 0x2e2a))));
+    f[1] = call.read<uint32_t>(0x4fa6a8); // -0.67f
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(call.reg(cursor) + 0x8c, call.reg(t5));
+    call.write<uint32_t>(call.reg(cursor) + 0x80, 0);
+    call.write<uint32_t>(call.reg(cursor) + 0x84, call.reg(t5));
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    call.write<uint32_t>(call.reg(cursor) + 0x88, call.reg(t5));
+    call.write<uint32_t>(call.reg(cursor) + 0x90, 0);
+    f[1] = bozo::fdiv(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(cursor) + 0x7c, f[1]);
+    call.leave(cursor, call.reg(cursor) + 0x94);
+    call.move(a0, cursor);
+    if (call.callGuest(8, kLoadMatrixIfNecessary, kMatrixAdded)) return;
+matrixAdded:
+    call.leave(a0, call.reg(v0) << 2);
+    call.leave(v1, 0);
+    call.leave(cursor, call.reg(cursor) + call.reg(a0));
+    call.leave(v1, call.reg(v1) + 0xa08);
+    call.write<uint32_t>(call.reg(cursor), call.reg(s2));
+    call.leave(v1, call.reg(v1) >> 3);
+    call.leave(a0, 0x14000000);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave64(v1, call.reg64(v1) | call.reg64(a0));
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(s2));
+    call.leave(cursor, call.reg(cursor) + 4);
+    if (call.reg64(v0) != 0)
+        goto tail;
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(cursor, call.reg(cursor) + 4);
+tail:
+    call.leave(v0, 0x50000000);
+    call.leave(v1, 0x8001);
+    call.leave64(v0, call.reg64(v0) | 0x2ull);
+    call.leave(a0, 0x60000000);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave(v0, 0xe);
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(s7));
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(v0));
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(fp));
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.leave(cursor, call.reg(cursor) + 0xc);
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave(v0, call.reg(cursor) - call.reg(header));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
+    call.leave64(cursor, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.write<uint32_t>(call.reg(header), call.reg(v0));
+    call.leave64(header, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0xa0);
+    return;
+}
+TMB_RESUMES(0x1e19d8, 0x1e1bc4u, 0x1e1c2cu, 0x1e1c7cu);
+
+// void stripePacketInit(_ParticleType *type): builds the stripe particles' VIF1 packet header in the type's buffer
+// (type +0xc rounded down to 16, s2). type +0x2e74 = the stripe budget (maxParticles +0x10); +0x2e60 = the buffer +
+// 0x10; +0x2e64 = (type + 0x190c) rounded down. +0xc UNPACK 0x6c000000 | the microcode size t4 | budget << 16; FLUSH,
+// DIRECT 3, the GIF tag 0x1000000000008002 / 0xe with TEX0_1 (6) = TEX0[TextureInfo[type +0x2e48] +2] (texId into
+// type +0x2c40) and ALPHA_1 (0x42) = type +0x2e58 with 4; +0x2e68 = that point. Colours: fewer than 2 (type +0x2e4c):
+// UNPACK 0x6e024000 | t4 + 0x100 and the one colour (colorSequenceMap[type +0x2e50], or 0x80808080 with none) twice,
+// the second masked to 0x00ffffff; else UNPACK 0x6e004000 | count << 16 | t4 + 0x100 and memcpy of the count colour
+// words. loadMatrixIfNecessary(cursor, type, 3, 1); UNPACK 0x6c038128 and the GIF tag 0x503e4000 / 0x42412 | (0x8000
+// with a matrix) | type +0x2e70; then four floats: 16 / (scale * type +0x2d88)... exactly: 16 / (scale * width), (colors
+// - 1) / (scale * width), the word at the cursor - 0xc masked with 0xfc000000, type +0x2e24, -8.0, the batch size
+// ((0x2dc - t4) / 2 - 1) / 5 (break 7 on zero), 0, type +0x2d98; FLUSHA 0x13000000, MSCAL 0x14000000 | (0xcf8 >> 3),
+// three zero words, and the DMA tag word 0 = 0x60000000 | quadwords (RET). s1 = type, s0 the cursor, s2 the header,
+// s3/s4 the microcode labels' page (0x230000).
+TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, cursor = 16, type = 17, header = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kLoadMatrixIfNecessary = 0x1e0908, kMemcpy = 0x21d008, kColorsCopied = 0x1e1fb8, kMatrixAdded = 0x1e1fd8, kDefaultColor = 0x1e1f50, kOneColor = 0x1e1f58, kColorList = 0x1e1f78, kMatrix = 0x1e1fc4, kCountUnsigned = 0x1e2044, kConstants = 0x1e2064, kBatchSize = 0x1e211c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x60, {{type, 0x10}, {s4, 0x40}, {s3, 0x30}, {header, 0x20}, {cursor, 0}, {ra, 0x50}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDefaultColor:
+        goto defaultColor;
+    case kOneColor:
+        goto oneColor;
+    case kColorList:
+        goto colorList;
+    case kColorsCopied:
+        goto colorsCopied;
+    case kMatrix:
+        goto matrix;
+    case kMatrixAdded:
+        goto matrixAdded;
+    case kCountUnsigned:
+        goto countUnsigned;
+    case kConstants:
+        goto constants;
+    case kBatchSize:
+        goto batchSize;
+    default:
+        return;
+    }
+    call.open64(0x60, {{type, 0x10}, {s4, 0x40}, {s3, 0x30}, {header, 0x20}, {cursor, 0}, {ra, 0x50}});
+    call.leave(v0, 0x680000);
+    call.leave(a3, 0xffff0000);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x79a0)); // maxParticles+0x10
+    call.move(type, a0);
+    call.leave64(a3, call.reg64(a3) | 0xfff0ull);
+    call.leave(v0, call.reg(type) + 0xc);
+    call.leave(s3, 0x230000);
+    call.leave64(header, call.reg64(v0) & call.reg64(a3));
+    call.leave(s4, 0x230000);
+    call.write<uint32_t>(call.reg(type) + 0x2e74, call.reg(v1));
+    call.leave(a1, call.reg(s4) + 0x10);
+    call.write<uint32_t>(call.reg(header), 0);
+    call.leave(v1, call.reg(s3) + 0x90);
+    call.write<uint32_t>(call.reg(header) + 4, 0);
+    call.leave(v1, call.reg(v1) - call.reg(a1));
+    call.write<uint32_t>(call.reg(header) + 8, 0);
+    call.leave(t4, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 4));
+    call.leave(a0, 0x6c000000);
+    call.leave(cursor, call.reg(header) + 0x10);
+    call.leave(v0, call.read<uint8_t>((call.reg(type) + 0x2e74)));
+    call.leave64(a0, call.reg64(t4) | call.reg64(a0));
+    call.write<uint32_t>(call.reg(type) + 0x2e60, call.reg(cursor));
+    call.leave(v1, 0x50000000);
+    call.leave(v0, call.reg(v0) << 16);
+    call.leave(a1, 0x11000000);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    call.leave64(v1, call.reg64(v1) | 0x3ull);
+    call.write<uint32_t>(call.reg(header) + 0xc, call.reg(v0));
+    call.leave(t0, 0x8002);
+    call.leave(t2, 0xe);
+    call.leave(t1, 0x10000000);
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e74));
+    call.leave(a0, 0x680000);
+    call.leave(a0, call.reg(a0) + 0x7280); // TextureInfo
+    call.leave(a2, 0x680000);
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a2, call.reg(a2) + 0x7dc0); // texId
+    call.leave(cursor, call.reg(cursor) + call.reg(v0));
+    call.leave(t3, 6);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a1));
+    call.leave(v0, call.reg(type) + 0x190c);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(v1));
+    call.leave64(v0, call.reg64(v0) & call.reg64(a3));
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.leave(a1, 0x680000);
+    call.write<uint32_t>(call.reg(cursor) + 8, 0);
+    call.leave(a1, call.reg(a1) + 0x79c0); // TEX0
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.write<uint32_t>(call.reg(type) + 0x2e64, call.reg(v0));
+    call.write<uint32_t>(call.reg(cursor), call.reg(t0));
+    call.leave(a3, 4);
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(t1));
+    call.leave(t0, 0x42);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(t2));
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(v1, call.read<uint32_t>(call.reg(type) + 0x2e48));
+    call.write<uint32_t>(call.reg(type) + 0x2e68, call.reg(cursor));
+    call.leave(v1, call.reg(v1) << 3);
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint16_t>((call.reg(v1) + 2)));
+    call.leave(v0, call.reg(v0) << 1);
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(a0, call.read<uint16_t>(call.reg(v0)));
+    call.write<uint16_t>(call.reg(type) + 0x2c40, call.reg(a0));
+    call.leave(v0, call.read<uint16_t>((call.reg(v1) + 2)));
+    call.move(a0, v0);
+    call.leave(v0, call.reg(v0) << 3);
+    call.leave(a0, call.reg(a0) << 3);
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, call.reg(a1) + call.reg(a0));
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 4));
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(t3));
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(v0));
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e58));
+    call.write<uint32_t>(call.reg(cursor), call.reg(v0));
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(t0));
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(a3));
+    call.leave(v1, call.read<uint32_t>(call.reg(type) + 0x2e4c));
+    call.leave(v0, call.reg64(v1) < 0x2ull);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    if (call.reg64(v0) == 0)
+        goto colorList;
+    call.leave(v1, call.reg(t4) + 0x100);
+    call.leave(a0, 0x20000);
+    call.leave(v0, 0x6e000000);
+    call.leave64(v1, call.reg64(v1) | call.reg64(a0));
+    call.leave64(v0, call.reg64(v0) | 0x4000ull);
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e4c));
+    call.leave(cursor, call.reg(cursor) + 4);
+    if (call.reg64(v0) == 0)
+        goto defaultColor;
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e50));
+    call.leave(v1, call.read<uint32_t>(sym::colorSequenceMap));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    goto oneColor;
+defaultColor:
+    call.leave(v1, 0x80800000);
+    call.leave64(v1, call.reg64(v1) | 0x8080ull);
+oneColor:
+    call.leave(v0, 0xff0000);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(cursor, call.reg(cursor) + 4);
+    goto matrix;
+colorList:
+    call.leave(v0, 0x6e000000);
+    call.leave(a0, call.reg(t4) + 0x100);
+    call.leave64(v0, call.reg64(v0) | 0x4000ull);
+    call.leave(v1, call.reg(v1) << 16);
+    call.leave64(a0, call.reg64(a0) | call.reg64(v0));
+    call.leave(a3, call.read<uint32_t>(sym::colorSequenceMap));
+    call.leave64(v1, call.reg64(v1) | call.reg64(a0));
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave(a1, call.read<uint32_t>(call.reg(type) + 0x2e50));
+    call.move(a0, cursor);
+    call.leave(a2, call.read<uint32_t>(call.reg(type) + 0x2e4c));
+    call.leave(a1, call.reg(a1) << 2);
+    call.leave(a1, call.reg(a3) + call.reg(a1));
+    call.leave(a2, call.reg(a2) << 2);
+    if (call.callGuest(8, kMemcpy, kColorsCopied)) return;
+colorsCopied:
+    call.leave(v1, call.read<uint32_t>(call.reg(type) + 0x2e4c));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(cursor, call.reg(cursor) + call.reg(v1));
+matrix:
+    call.move(a0, cursor);
+    call.move(a1, type);
+    call.leave(a2, 3);
+    call.leave(a3, 1);
+    if (call.callGuest(8, kLoadMatrixIfNecessary, kMatrixAdded)) return;
+matrixAdded:
+    call.leave(a0, call.reg(v0) << 2);
+    call.leave(v1, 0x6c030000);
+    call.leave(cursor, call.reg(cursor) + call.reg(a0));
+    call.leave64(v1, call.reg64(v1) | 0x128ull);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(a1, 0x8000);
+    if (call.reg64(v0) == 0)
+        call.leave64(a1, 0);
+    call.leave(v1, 0x40000);
+    call.leave(a0, call.read<uint32_t>(call.reg(type) + 0x2e70));
+    call.leave(v0, 0x503e0000);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave64(v0, call.reg64(v0) | 0x4000ull);
+    call.leave64(v1, call.reg64(v1) | 0x2412ull);
+    call.leave64(a1, call.reg64(a1) | call.reg64(a0));
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(v0));
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(v1));
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(a1));
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e4c));
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto countUnsigned;
+    f[5] = call.reg(v0);
+    f[5] = bozo::ps2f::fromInt(f[5]);
+    call.leave(v1, call.reg(s4) + 0x10);
+    goto constants;
+countUnsigned:
+    call.leave(v1, call.reg(v0) >> 1);
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[5] = call.reg(v0);
+    f[5] = bozo::ps2f::fromInt(f[5]);
+    f[5] = bozo::fadd(ctx, f[5], f[5]);
+    call.leave(v1, call.reg(s4) + 0x10);
+constants:
+    call.leave(v0, call.reg(s3) + 0x90);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    call.leave(a0, 0x2dc);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
+    call.leave(a2, 5);
+    call.leave(a0, call.reg(a0) - call.reg(v0));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(type) + 0x2e2a))));
+    call.leave(v0, call.reg(a0) >> 31);
+    call.leave(at, 0x41800000); // 16.0f
+    f[3] = call.reg(at);
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    f[2] = call.reg(v1);
+    f[2] = bozo::ps2f::fromInt(f[2]);
+    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0)) >> 1));
+    f[1] = call.read<uint32_t>(call.reg(type) + 0x2d88);
+    call.leave(a0, call.reg(a0) - 0x1);
+    call.leave(a1, call.reg(cursor) - 0x8000);
+    bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(a2));
+    f[0] = bozo::fdiv(ctx, f[3], f[2]);
+    f[1] = bozo::fmul(ctx, f[2], f[1]);
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x7ff4));
+    call.leave(v1, 0xfc000000);
+    call.leave(at, 0xc1000000); // -8.0f
+    f[4] = call.reg(at);
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    call.leave(a3, 0x13000000);
+    f[1] = bozo::fdiv(ctx, f[5], f[1]);
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(v0));
+    call.leave(v1, 0);
+    call.leave(v0, 0x14000000);
+    call.write<uint32_t>(call.reg(a1) + 0x7ff0, f[0]);
+    call.leave(v1, call.reg(v1) + 0xcf8);
+    call.leave(v1, call.reg(v1) >> 3);
+    call.leave(a1, 0x60000000);
+    f[0] = call.read<uint32_t>(call.reg(type) + 0x2d88);
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    f[2] = bozo::fmul(ctx, f[2], f[0]);
+    call.write<uint32_t>(call.reg(cursor) + 8, f[1]);
+    f[3] = bozo::fdiv(ctx, f[3], f[2]);
+    call.write<uint32_t>(call.reg(cursor), f[3]);
+    f[0] = call.read<uint32_t>(call.reg(type) + 0x2e24);
+    call.write<uint32_t>(call.reg(cursor) + 0x10, f[4]);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, f[0]);
+    if (call.reg64(a2) == 0)
+    {
+        ctx->pc = 0x1e2118;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto batchSize;
+    }
+batchSize:
+    call.write<uint32_t>(call.reg(cursor) + 0x18, 0);
+    f[0] = call.read<uint32_t>(call.reg(type) + 0x2d98);
+    call.write<uint32_t>(call.reg(cursor) + 0x1c, f[0]);
+    call.leave64(a0, ctx->lo);
+    call.write<uint32_t>(call.reg(cursor) + 0x14, call.reg(a0));
+    call.leave(cursor, call.reg(cursor) + 0x20);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a3));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave(v0, call.reg(cursor) - call.reg(header));
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.write<uint32_t>(call.reg(cursor) + 8, 0);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a1));
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.write<uint32_t>(call.reg(header), call.reg(v0));
+    return finish();
+}
+TMB_RESUMES(0x1e1d98, 0x1e1f50u, 0x1e1f58u, 0x1e1f78u, 0x1e1fb8u, 0x1e1fc4u, 0x1e1fd8u, 0x1e2044u, 0x1e2064u, 0x1e211cu);
+
+// void sprinePacketInit(_ParticleType *type): builds the "sprine" (sprite chain) particles' VIF1 packet header in the
+// type's buffer, as stripePacketInit with the sprite microcode: the budget, FLUSH / DIRECT and the A+D tag with TEX0_1
+// and ALPHA_1 from the type's texture; the colour block (fewer than 2 colours: the one colour or 0x80808080 twice, the
+// second's alpha cleared; else memcpy of the list) zero-padded to 32 words; UNPACK 0x6d004000 | 0x40000 | size + 0x120
+// (or the plain form when the size is 0) and the constants: type +0x2da4, the scaled width ((colors - 1) / width /
+// scale), 0.99 / width, type +0x2e24 / width, the fade (type +0x2d9c - +0x2d98) / +0x2d98 when +0x2d98 > 0 else 1.0,
+// scaled by f0..f9 as the original multiplies, the batch counts (a1, (0x2dc - size) / 2 and the product with the
+// quotient; break 7 on a zero divisor); the buffer zero-padded to a quadword boundary (+0x2e60 = the end). s2 =
+// type, s0 the cursor, s1 the texture info, s3/s4 the microcode labels' page.
+TMB_ROUTINE(0x1e27b0, "sprinePacketInit__FP13_ParticleType", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, cursor = 16, s1 = 17, type = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kLoadMatrixIfNecessary = 0x1e0908, kMemcpy = 0x21d008, kColorsCopied = 0x1e2970, kMatrixAdded = 0x1e2a60, kPadColorLoop = 0x1e2988, kPadLoop = 0x1e2ca8, kDefaultColor = 0x1e2930, kOneColor = 0x1e2938, kColorList = 0x1e2954, kPadColors = 0x1e2974, kColorsPadded = 0x1e29ac, kUnpack = 0x1e29b8, kCountUnsigned = 0x1e2aec, kScales = 0x1e2b08, kFade = 0x1e2b78, kBatch = 0x1e2c4c, kDone = 0x1e2cc8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x60, {{type, 0x20}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {cursor, 0}, {ra, 0x50}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDefaultColor:
+        goto defaultColor;
+    case kOneColor:
+        goto oneColor;
+    case kColorList:
+        goto colorList;
+    case kColorsCopied:
+        goto colorsCopied;
+    case kPadColors:
+        goto padColors;
+    case kPadColorLoop:
+        goto padColorLoop;
+    case kColorsPadded:
+        goto colorsPadded;
+    case kUnpack:
+        goto unpack;
+    case kMatrixAdded:
+        goto matrixAdded;
+    case kCountUnsigned:
+        goto countUnsigned;
+    case kScales:
+        goto scales;
+    case kFade:
+        goto fade;
+    case kBatch:
+        goto batch;
+    case kPadLoop:
+        goto padLoop;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x60, {{type, 0x20}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {cursor, 0}, {ra, 0x50}});
+    call.leave(v0, 0x680000);
+    call.leave(t1, 0xffff0000);
+    call.move(type, a0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x7998)); // maxParticles+0x8
+    call.leave64(t1, call.reg64(t1) | 0xfff0ull);
+    call.leave(v1, call.reg(type) + 0xc);
+    call.leave(v0, 0x50000000);
+    call.leave64(v0, call.reg64(v0) | 0x3ull);
+    call.leave64(cursor, call.reg64(v1) & call.reg64(t1));
+    call.write<uint32_t>(call.reg(type) + 0x2e74, call.reg(a0));
+    call.leave(a1, 0x8002);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(v0));
+    call.leave(a0, 0x11000000);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(a0));
+    call.leave(v1, call.reg(cursor) + 0x10);
+    call.write<uint32_t>(call.reg(cursor) + 0x10, call.reg(a1));
+    call.leave(a2, 0xe);
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(v0, 0x10000000);
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.leave(a0, 0x680000);
+    call.write<uint32_t>(call.reg(v1) + 8, call.reg(a2));
+    call.leave(a0, call.reg(a0) + 0x7280); // TextureInfo
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    call.leave(a1, 0x680000);
+    call.write<uint32_t>(call.reg(v1) + 0xc, 0);
+    call.leave(a1, call.reg(a1) + 0x7dc0); // texId
+    call.leave(s3, 0x230000);
+    call.leave(s4, 0x230000);
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e48));
+    call.leave(v1, call.reg(s4) + 0x10);
+    call.leave(a2, call.reg(s3) + 0x90);
+    call.leave(a3, 0x680000);
+    call.leave(v0, call.reg(v0) << 3);
+    call.leave(a2, call.reg(a2) - call.reg(v1));
+    call.leave(s1, call.reg(v0) + call.reg(a0));
+    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 4));
+    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 2)));
+    call.leave(v1, 0x200000);
+    call.leave(a2, call.reg(a2) + 0x100);
+    call.leave(a3, call.reg(a3) + 0x79c0); // TEX0
+    call.leave(v0, call.reg(v0) << 1);
+    call.leave64(a2, call.reg64(a2) | call.reg64(v1));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v1, call.reg(type) + 0x190c);
+    call.leave(a1, call.read<uint16_t>(call.reg(v0)));
+    call.leave64(v1, call.reg64(v1) & call.reg64(t1));
+    call.write<uint32_t>(call.reg(type) + 0x2e64, call.reg(v1));
+    call.leave(t4, 6);
+    call.write<uint16_t>(call.reg(type) + 0x2c40, call.reg(a1));
+    call.leave(t2, call.reg(cursor) + 0x20);
+    call.leave(t0, 0x68020000);
+    call.leave(t3, 0x42);
+    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 2)));
+    call.leave64(t0, call.reg64(t0) | 0x8005ull);
+    call.write<uint32_t>(call.reg(type) + 0x2e68, call.reg(t2));
+    call.leave(a0, 0x6e000000);
+    call.move(a1, v0);
+    call.leave64(a0, call.reg64(a0) | 0x4000ull);
+    call.leave(v0, call.reg(v0) << 3);
+    call.leave(a1, call.reg(a1) << 3);
+    call.leave(v0, call.reg(v0) + call.reg(a3));
+    call.leave64(a2, call.reg64(a2) | call.reg64(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a3, call.reg(a3) + call.reg(a1));
+    call.write<uint32_t>(call.reg(cursor) + 0x20, call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 4));
+    call.write<uint32_t>(call.reg(cursor) + 0x28, call.reg(t4));
+    call.write<uint32_t>(call.reg(cursor) + 0x24, call.reg(v0));
+    call.write<uint32_t>(call.reg(cursor) + 0x2c, 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e58));
+    call.write<uint32_t>(call.reg(cursor) + 0x38, call.reg(t3));
+    call.write<uint32_t>(call.reg(cursor) + 0x30, call.reg(v0));
+    call.write<uint32_t>(call.reg(cursor) + 0x3c, call.reg(t4));
+    call.write<uint32_t>(call.reg(cursor) + 0x40, call.reg(t0));
+    call.write<uint32_t>(call.reg(cursor) + 0x34, 0);
+    call.leave(cursor, call.reg(cursor) + 0x5c);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a2));
+    call.leave(a2, call.read<uint32_t>(call.reg(type) + 0x2e4c));
+    call.leave(v0, call.reg64(a2) < 0x2ull);
+    call.leave(cursor, call.reg(cursor) + 4);
+    if (call.reg64(v0) == 0)
+        goto colorList;
+    call.leave(v1, call.read<uint32_t>(sym::colorSequenceMap));
+    if (call.reg64(a2) == 0)
+        goto defaultColor;
+    call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e50));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    goto oneColor;
+defaultColor:
+    call.leave(v1, 0x80800000);
+    call.leave64(v1, call.reg64(v1) | 0x8080ull);
+oneColor:
+    call.leave(v0, 0xff0000);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(a0, 2);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(v1));
+    goto padColors;
+colorList:
+    call.leave(a1, call.read<uint32_t>(call.reg(type) + 0x2e50));
+    call.leave(a2, call.reg(a2) << 2);
+    call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap));
+    call.move(a0, cursor);
+    call.leave(a1, call.reg(a1) << 2);
+    call.leave(a1, call.reg(a1) + call.reg(v0));
+    if (call.callGuest(8, kMemcpy, kColorsCopied)) return;
+colorsCopied:
+    call.leave(a0, call.read<uint32_t>(call.reg(type) + 0x2e4c));
+padColors:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 32);
+    call.leave(a1, call.reg(cursor) + 0x80);
+    if (call.reg64(v0) == 0)
+        goto colorsPadded;
+    call.leave(a3, call.read<uint16_t>((call.reg(s1) + 6)));
+    call.leave(a2, call.read<uint16_t>((call.reg(s1) + 4)));
+padColorLoop:
+    call.leave(v0, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(cursor));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 32);
+    if (call.reg64(v1) != 0) { if (call.checkpoint(32, kPadColorLoop)) { return; } goto padColorLoop; }
+    call.leave(v1, call.reg(s4) + 0x10);
+    goto unpack;
+colorsPadded:
+    call.leave(a3, call.read<uint16_t>((call.reg(s1) + 6)));
+    call.leave(a2, call.read<uint16_t>((call.reg(s1) + 4)));
+    call.leave(v1, call.reg(s4) + 0x10);
+unpack:
+    call.leave(v0, call.reg(s3) + 0x90);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    call.leave(a0, 0x40000);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
+    call.leave(v1, 0x6d000000);
+    call.leave(v0, call.reg(v0) + 0x120);
+    call.leave64(v1, call.reg64(v1) | 0x4000ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    call.move(cursor, a1);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.leave(a0, call.reg(a3) - 0x8);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v0));
+    call.leave(v1, call.reg(a2) - 0x8);
+    call.leave(a0, call.reg(a0) << 16);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave64(t1, call.reg64(v1) | call.reg64(a0));
+    call.leave(t0, 0x80000);
+    call.write<uint32_t>(call.reg(cursor), call.reg(t1));
+    call.leave64(t0, call.reg64(t0) | 0x8ull);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave(v0, 0x80000);
+    call.write<uint32_t>(call.reg(cursor), call.reg(t0));
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave64(a0, call.reg64(a0) | 0x8ull);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.move(a1, type);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave(a2, 7);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a0));
+    call.leave(a3, 1);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(t0));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(cursor), call.reg(t1));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.move(a0, cursor);
+    if (call.callGuest(8, kLoadMatrixIfNecessary, kMatrixAdded)) return;
+matrixAdded:
+    f[0] = call.read<uint32_t>(call.reg(type) + 0x2d88);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(at, 0x3f000000); // 0.5f
+    f[1] = call.reg(at);
+    call.leave(v1, 0x6c050000);
+    call.leave(cursor, call.reg(cursor) + call.reg(v0));
+    call.leave64(v1, call.reg64(v1) | 0x8000ull);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.leave(v0, 0x40000);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave64(v0, call.reg64(v0) | 0x3431ull);
+    call.leave(v1, 0x50bb0000);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(v0));
+    call.leave64(v1, call.reg64(v1) | 0x4000ull);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a1, f[1]);
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(v1));
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.leave(a0, 2);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a1)));
+    f[0] = call.read<uint32_t>(call.reg(type) + 0x2da4);
+    call.leave(v1, call.read<uint32_t>(call.reg(type) + 0x2e4c));
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    if (call.reg64(v0) == 0)
+        call.leave64(a1, call.reg64(a0));
+    call.leave(v0, call.reg(v1) - 0x1);
+    call.write<uint32_t>(call.reg(cursor) - 0x10, f[0]);
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto countUnsigned;
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    goto scales;
+countUnsigned:
+    call.leave(v1, call.reg(v0) >> 1);
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    f[0] = bozo::fadd(ctx, f[0], f[0]);
+scales:
+    f[6] = call.reg(a1);
+    f[6] = bozo::ps2f::fromInt(f[6]);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[4] = call.reg(at);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(type) + 0x2e2a))));
+    f[2] = call.read<uint32_t>(0x4fa6ac); // 0.99f
+    f[5] = bozo::fdiv(ctx, f[4], f[6]);
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[3] = 0;
+    f[0] = bozo::fmul(ctx, f[5], f[0]);
+    f[2] = bozo::fmul(ctx, f[5], f[2]);
+    f[0] = bozo::fdiv(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(cursor), f[0]);
+    f[1] = call.read<uint32_t>(call.reg(type) + 0x2e24);
+    call.write<uint32_t>(call.reg(cursor) + 8, f[2]);
+    f[1] = bozo::fmul(ctx, f[5], f[1]);
+    call.write<uint32_t>(call.reg(cursor) + 4, f[1]);
+    f[1] = call.read<uint32_t>(call.reg(type) + 0x2d98);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
+    f[7] = f[4];
+    if (!bozo::fcond(ctx))
+        goto fade;
+    f[0] = call.read<uint32_t>(call.reg(type) + 0x2d9c);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    f[7] = bozo::fdiv(ctx, f[0], f[1]);
+fade:
+    call.leave(v1, call.reg(s4) + 0x10);
+    call.leave(v0, call.reg(s3) + 0x90);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    call.leave(a0, 0x2dc);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a0, call.reg(a0) - call.reg(v0));
+    call.leave(v1, call.reg(v1) + call.reg(a1));
+    call.leave(v0, call.reg(a0) >> 31);
+    call.leave(at, 0xbf000000); // -0.5f
+    f[8] = call.reg(at);
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    call.leave(at, 0x3f000000); // 0.5f
+    f[1] = call.reg(at);
+    call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a0)) >> 1));
+    f[4] = bozo::fmul(ctx, f[6], f[8]);
+    call.leave(a0, call.reg(a0) - 0x1);
+    f[1] = bozo::fmul(ctx, f[6], f[1]);
+    bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1));
+    call.leave(at, 0x3f400000); // 0.75f
+    f[2] = call.reg(at);
+    call.leave(at, 0x3fa00000); // 1.25f
+    f[3] = call.reg(at);
+    f[0] = bozo::fmul(ctx, f[5], f[5]);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, f[7]);
+    f[4] = bozo::fadd(ctx, f[4], f[2]);
+    f[1] = bozo::fadd(ctx, f[1], f[3]);
+    call.leave(at, 0xbfe00000); // -1.75f
+    f[5] = call.reg(at);
+    call.leave(at, 0xbe800000); // -0.25f
+    f[7] = call.reg(at);
+    call.leave(v0, call.reg(a1) + 1);
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[6] = call.reg(at);
+    f[8] = bozo::fmul(ctx, f[0], f[8]);
+    call.leave(at, 0xc0600000); // -3.5f
+    f[3] = call.reg(at);
+    f[4] = bozo::fmul(ctx, f[0], f[4]);
+    call.leave(at, 0x40200000); // 2.5f
+    f[9] = call.reg(at);
+    f[5] = bozo::fmul(ctx, f[0], f[5]);
+    f[2] = call.read<uint32_t>(call.reg(type) + 0x2d98);
+    f[1] = bozo::fmul(ctx, f[0], f[1]);
+    f[7] = bozo::fmul(ctx, f[0], f[7]);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    f[6] = bozo::fmul(ctx, f[0], f[6]);
+    call.write<uint32_t>(call.reg(cursor) + 0x18, call.reg(v0));
+    f[3] = bozo::fmul(ctx, f[0], f[3]);
+    call.write<uint32_t>(call.reg(cursor) + 0x14, call.reg(a1));
+    f[0] = bozo::fmul(ctx, f[0], f[9]);
+    call.write<uint32_t>(call.reg(cursor) + 0x10, f[2]);
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x1e2c48;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto batch;
+    }
+batch:
+    call.write<uint32_t>(call.reg(cursor) + 0x20, f[4]);
+    call.leave(v1, 0xffff0000);
+    call.write<uint32_t>(call.reg(cursor) + 0x24, f[5]);
+    call.leave64(v1, call.reg64(v1) | 0xfff0ull);
+    call.write<uint32_t>(call.reg(cursor) + 0x28, f[1]);
+    call.write<uint32_t>(call.reg(cursor) + 0x2c, f[7]);
+    call.write<uint32_t>(call.reg(cursor) + 0x30, f[6]);
+    call.write<uint32_t>(call.reg(cursor) + 0x34, f[3]);
+    call.write<uint32_t>(call.reg(cursor) + 0x38, f[0]);
+    call.write<uint32_t>(call.reg(cursor) + 0x3c, f[8]);
+    call.leave64(a0, ctx->lo);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0)));
+    call.write<uint32_t>(call.reg(cursor) + 0x1c, call.reg(a0));
+    call.leave(cursor, call.reg(cursor) + 0x40);
+    call.leave(v0, call.reg(cursor) + 0xc);
+    call.leave64(a1, call.reg64(v0) & call.reg64(v1));
+    call.leave(a0, call.reg64(cursor) < call.reg64(a1));
+    call.leave(v0, call.reg(a1) + 0x10);
+    if (call.reg64(a0) == 0)
+        call.leave64(a1, call.reg64(v0));
+    call.leave(v1, call.reg64(cursor) < call.reg64(a1));
+    if (call.reg64(v1) == 0)
+    {
+        call.write<uint32_t>(call.reg(type) + 0x2e60, call.reg(cursor));
+        goto done;
+    }
+padLoop:
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave(v0, call.reg64(cursor) < call.reg64(a1));
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kPadLoop)) { return; } goto padLoop; }
+    call.write<uint32_t>(call.reg(type) + 0x2e60, call.reg(cursor));
+done:
+    return finish();
+}
+TMB_RESUMES(0x1e27b0, 0x1e2930u, 0x1e2938u, 0x1e2954u, 0x1e2970u, 0x1e2974u, 0x1e2988u, 0x1e29acu, 0x1e29b8u, 0x1e2a60u, 0x1e2aecu, 0x1e2b08u, 0x1e2b78u, 0x1e2c4cu, 0x1e2ca8u, 0x1e2cc8u);
+
+// void lensFlarePacketInit(_ParticleType *type, int which): builds the lens flare's VIF1 packet. Local copies of the
+// flare tables (rodata 0x4f2ff0: 0x36 bytes of texture indices and colours, 0x4f3028: 0x12 bytes, 0x4f3040 /
+// 0x4f3088 / 0x4f30d0: 0x48 bytes of floats each, 0x4f3118: 0x12 bytes) are made on the stack (sp +0 .. +0x161),
+// each with the unaligned (ldl/ldr, sdl/sdr) or the aligned loop the original picks by the source's alignment.
+// type +0x2e74 = 0x4a; the buffer (type +0xc rounded down to 16): +0xc UNPACK 0x6c040110, DIRECT 2, the GIF tag
+// 0x1000000000008002 / 0xe with (0x1f8, 0x48 ... as stored: TEST_1? 0x48 = 0, ALPHA_1 0x42 = 0x3f8), and the same tag
+// with the 18-flare sprite tag 0x50ab4000 / 0x53531; UNPACK 0x6c040288 / 0x6c250008; then for each of the 18 flares
+// (t3): its texture's TEX0 (TEX0[TextureInfo[index] +2], texId into the halfword list at type +0x2c40), the two size
+// floats, the flags byte or'd into the quadword's last word, and at +0x120.. its colour (r, g, b as floats) and alpha
+// float; then 2048.0, 2048.0, 0x6cde002d / 0x12 / 0x4a; type +0x2e60 = the end; lensFlareList[which & 1] = the end. s4
+// = type, t8 the cursor, t3 the flare index. Frame 0x210.
+TMB_ROUTINE(0x1e2e00, "lensFlarePacketInit__FP13_ParticleTypei", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, type = 20, s5 = 21, s6 = 22, s7 = 23, cursor = 24, t9 = 25, sp = 29, fp = 30
+    };
+    enum : uint32_t
+    {
+        kCopyTableUnaligned = 0x1e2f44, kCopyTableAlignedLoop = 0x1e2fd8, kCopySecondUnaligned = 0x1e3030, kCopySecondAlignedLoop = 0x1e3090, kCopyThirdUnaligned = 0x1e30e8, kCopyThirdAlignedLoop = 0x1e3148, kFlareLoop = 0x1e3320, kCopyTableAligned = 0x1e2fa0, kCopySecond = 0x1e3010, kCopySecondAligned = 0x1e308c, kCopyThird = 0x1e30c8, kCopyThirdAligned = 0x1e3144, kPacket = 0x1e317c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCopyTableUnaligned:
+        goto copyTableUnaligned;
+    case kCopyTableAligned:
+        goto copyTableAligned;
+    case kCopyTableAlignedLoop:
+        goto copyTableAlignedLoop;
+    case kCopySecond:
+        goto copySecond;
+    case kCopySecondUnaligned:
+        goto copySecondUnaligned;
+    case kCopySecondAligned:
+        goto copySecondAligned;
+    case kCopySecondAlignedLoop:
+        goto copySecondAlignedLoop;
+    case kCopyThird:
+        goto copyThird;
+    case kCopyThirdUnaligned:
+        goto copyThirdUnaligned;
+    case kCopyThirdAligned:
+        goto copyThirdAligned;
+    case kCopyThirdAlignedLoop:
+        goto copyThirdAlignedLoop;
+    case kPacket:
+        goto packet;
+    case kFlareLoop:
+        goto flareLoop;
+    default:
+        return;
+    }
+    call.leave(v0, 0x4f0000);
+    call.leave(sp, call.sp() - 0x210);
+    call.leave(a3, call.reg(v0) + 0x3040);
+    call.write<uint64_t>(call.sp() + 0x1c0, call.reg64(type));
+    call.leave(v0, call.sp() + 0x60);
+    call.write<uint64_t>(call.sp() + 0x200, call.reg64(fp));
+    call.write<uint32_t>(call.sp() + 0x170, call.reg(v0));
+    call.leave(v1, 0x4f0000);
+    call.write<uint64_t>(call.sp() + 0x1f0, call.reg64(s7));
+    call.leave(a2, 0x4f0000);
+    call.write<uint64_t>(call.sp() + 0x1e0, call.reg64(s6));
+    call.move(type, a0);
+    call.write<uint64_t>(call.sp() + 0x1d0, call.reg64(s5));
+    call.leave64(v0, call.reg64(a3) & 0x7ull);
+    call.write<uint64_t>(call.sp() + 0x1b0, call.reg64(s3));
+    call.write<uint64_t>(call.sp() + 0x1a0, call.reg64(s2));
+    call.write<uint64_t>(call.sp() + 0x190, call.reg64(s1));
+    call.write<uint64_t>(call.sp() + 0x180, call.reg64(s0));
+    call.leave(t3, call.reg(v1) + 0x2ff0);
+    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 7), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::ldr(call, call.reg(t3), call.reg64(t0)));
+    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 0xf), call.reg64(t1)));
+    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(t3) + 8), call.reg64(t1)));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 0x17), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(t3) + 0x10), call.reg64(t2)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(t1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t2));
+    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 0x1f), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t3) + 0x18), call.reg64(t0)));
+    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 0x27), call.reg64(t1)));
+    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(t3) + 0x20), call.reg64(t1)));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(t3) + 0x2f), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(t3) + 0x28), call.reg64(t2)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), call.reg64(t1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x2f), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x28), call.reg64(t2));
+    call.leave64(t0, tmb::decomp::lifted::lwl(call, (call.reg(t3) + 0x33), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::lwr(call, (call.reg(t3) + 0x30), call.reg64(t0)));
+    call.leave64(t1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(t3) + 0x34))));
+    call.leave64(t2, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(t3) + 0x35))));
+    tmb::decomp::lifted::swl(call, (call.sp() + 0x33), call.reg64(t0));
+    tmb::decomp::lifted::swr(call, (call.sp() + 0x30), call.reg64(t0));
+    call.write<uint8_t>(call.sp() + 0x34, call.reg(t1));
+    call.write<uint8_t>(call.sp() + 0x35, call.reg(t2));
+    call.leave(t0, call.read<uint32_t>(call.sp() + 0x170));
+    call.leave(a0, call.reg(a2) + 0x3028);
+    call.leave64(t4, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 7), call.reg64(t4)));
+    call.leave64(t4, tmb::decomp::lifted::ldr(call, call.reg(a0), call.reg64(t4)));
+    call.leave64(t5, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0xf), call.reg64(t5)));
+    call.leave64(t5, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 8), call.reg64(t5)));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x10))));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x47), call.reg64(t4));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x40), call.reg64(t4));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x4f), call.reg64(t5));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x48), call.reg64(t5));
+    call.write<uint8_t>(call.sp() + 0x50, call.reg(v1));
+    call.leave64(t4, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x11))));
+    call.write<uint8_t>(call.sp() + 0x51, call.reg(t4));
+    call.leave(a2, call.reg(type) + 0x2c40);
+    if (call.reg64(v0) == 0)
+        goto copyTableAligned;
+    call.leave64(a1, call.reg64(a1) & 0x1ull);
+    call.write<uint32_t>(call.sp() + 0x174, call.reg(a1));
+    call.leave(v1, call.reg(a3) + 0x40);
+    call.write<uint32_t>(call.sp() + 0x178, call.reg(a2));
+    call.leave(v0, 0x4f0000);
+    call.leave(t9, call.sp() + 0xb0);
+    call.leave(a1, 0x4f0000);
+    call.leave(s1, call.sp() + 0x100);
+    call.leave(t2, 0x4f0000);
+    call.leave(t1, call.reg(type) + 0xc);
+    call.leave(fp, call.sp() + 0x40);
+    call.leave(s6, call.sp() + 0x12);
+    call.leave(s7, call.sp() + 0x24);
+    call.leave(s2, call.sp() + 0x150);
+copyTableUnaligned:
+    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(t3)));
+    call.leave64(t3, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(t3)));
+    call.leave64(t4, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0xf), call.reg64(t4)));
+    call.leave64(t4, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), call.reg64(t4)));
+    call.leave64(t5, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x17), call.reg64(t5)));
+    call.leave64(t5, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x10), call.reg64(t5)));
+    call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x1f), call.reg64(a0)));
+    call.leave64(a0, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x18), call.reg64(a0)));
+    tmb::decomp::lifted::sdl(call, (call.reg(t0) + 7), call.reg64(t3));
+    tmb::decomp::lifted::sdr(call, call.reg(t0), call.reg64(t3));
+    tmb::decomp::lifted::sdl(call, (call.reg(t0) + 0xf), call.reg64(t4));
+    tmb::decomp::lifted::sdr(call, (call.reg(t0) + 8), call.reg64(t4));
+    tmb::decomp::lifted::sdl(call, (call.reg(t0) + 0x17), call.reg64(t5));
+    tmb::decomp::lifted::sdr(call, (call.reg(t0) + 0x10), call.reg64(t5));
+    tmb::decomp::lifted::sdl(call, (call.reg(t0) + 0x1f), call.reg64(a0));
+    tmb::decomp::lifted::sdr(call, (call.reg(t0) + 0x18), call.reg64(a0));
+    call.leave(a3, call.reg(a3) + 0x20);
+    call.leave(t0, call.reg(t0) + 0x20);
+    if (call.reg64(a3) != call.reg64(v1)) { if (call.checkpoint(32, kCopyTableUnaligned)) { return; } goto copyTableUnaligned; }
+    call.leave(a0, call.reg(v0) + 0x3088);
+    goto copySecond;
+copyTableAligned:
+    call.leave64(a1, call.reg64(a1) & 0x1ull);
+    call.write<uint32_t>(call.sp() + 0x174, call.reg(a1));
+    call.leave(v1, call.reg(a3) + 0x40);
+    call.write<uint32_t>(call.sp() + 0x178, call.reg(a2));
+    call.leave(v0, 0x4f0000);
+    call.leave(t9, call.sp() + 0xb0);
+    call.leave(a1, 0x4f0000);
+    call.leave(s1, call.sp() + 0x100);
+    call.leave(t2, 0x4f0000);
+    call.leave(t1, call.reg(type) + 0xc);
+    call.leave(fp, call.sp() + 0x40);
+    call.leave(s6, call.sp() + 0x12);
+    call.leave(s7, call.sp() + 0x24);
+    call.leave(s2, call.sp() + 0x150);
+copyTableAlignedLoop:
+    call.leave64(t3, call.read<uint64_t>(call.reg(a3)));
+    call.leave64(t4, call.read<uint64_t>(call.reg(a3) + 8));
+    call.leave64(t5, call.read<uint64_t>(call.reg(a3) + 0x10));
+    call.leave64(a0, call.read<uint64_t>(call.reg(a3) + 0x18));
+    call.write<uint64_t>(call.reg(t0), call.reg64(t3));
+    call.write<uint64_t>(call.reg(t0) + 8, call.reg64(t4));
+    call.write<uint64_t>(call.reg(t0) + 0x10, call.reg64(t5));
+    call.write<uint64_t>(call.reg(t0) + 0x18, call.reg64(a0));
+    call.leave(a3, call.reg(a3) + 0x20);
+    call.leave(t0, call.reg(t0) + 0x20);
+    if (call.reg64(a3) != call.reg64(v1)) { if (call.checkpoint(32, kCopyTableAlignedLoop)) { return; } goto copyTableAlignedLoop; }
+    call.leave(a0, call.reg(v0) + 0x3088);
+copySecond:
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(a2)));
+    tmb::decomp::lifted::sdl(call, (call.reg(t0) + 7), call.reg64(a2));
+    call.move(v1, t9);
+    call.leave64(v0, call.reg64(a0) & 0x7ull);
+    tmb::decomp::lifted::sdr(call, call.reg(t0), call.reg64(a2));
+    if (call.reg64(v0) == 0)
+        goto copySecondAligned;
+    call.leave(v0, call.reg(a0) + 0x40);
+copySecondUnaligned:
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 7), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, call.reg(a0), call.reg64(a2)));
+    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0xf), call.reg64(a3)));
+    call.leave64(a3, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 8), call.reg64(a3)));
+    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0x17), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 0x10), call.reg64(t0)));
+    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0x1f), call.reg64(t3)));
+    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 0x18), call.reg64(t3)));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 7), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, call.reg(v1), call.reg64(a2));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0xf), call.reg64(a3));
+    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 8), call.reg64(a3));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0x17), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 0x10), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0x1f), call.reg64(t3));
+    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 0x18), call.reg64(t3));
+    call.leave(a0, call.reg(a0) + 0x20);
+    call.leave(v1, call.reg(v1) + 0x20);
+    if (call.reg64(a0) != call.reg64(v0)) { if (call.checkpoint(32, kCopySecondUnaligned)) { return; } goto copySecondUnaligned; }
+    call.leave(a2, call.reg(a1) + 0x30d0);
+    goto copyThird;
+copySecondAligned:
+    call.leave(v0, call.reg(a0) + 0x40);
+copySecondAlignedLoop:
+    call.leave64(t4, call.read<uint64_t>(call.reg(a0)));
+    call.leave64(t5, call.read<uint64_t>(call.reg(a0) + 8));
+    call.leave64(a2, call.read<uint64_t>(call.reg(a0) + 0x10));
+    call.leave64(a3, call.read<uint64_t>(call.reg(a0) + 0x18));
+    call.write<uint64_t>(call.reg(v1), call.reg64(t4));
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t5));
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(a2));
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(a3));
+    call.leave(a0, call.reg(a0) + 0x20);
+    call.leave(v1, call.reg(v1) + 0x20);
+    if (call.reg64(a0) != call.reg64(v0)) { if (call.checkpoint(32, kCopySecondAlignedLoop)) { return; } goto copySecondAlignedLoop; }
+    call.leave(a2, call.reg(a1) + 0x30d0);
+copyThird:
+    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 7), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::ldr(call, call.reg(a0), call.reg64(t0)));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 7), call.reg64(t0));
+    call.move(a1, s1);
+    call.leave64(v0, call.reg64(a2) & 0x7ull);
+    tmb::decomp::lifted::sdr(call, call.reg(v1), call.reg64(t0));
+    if (call.reg64(v0) == 0)
+        goto copyThirdAligned;
+    call.leave(v0, call.reg(a2) + 0x40);
+copyThirdUnaligned:
+    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v1)));
+    call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(v1)));
+    call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0xf), call.reg64(a0)));
+    call.leave64(a0, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 8), call.reg64(a0)));
+    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0x17), call.reg64(a3)));
+    call.leave64(a3, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x10), call.reg64(a3)));
+    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0x1f), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x18), call.reg64(t0)));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 7), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, call.reg(a1), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0xf), call.reg64(a0));
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 8), call.reg64(a0));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x17), call.reg64(a3));
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x10), call.reg64(a3));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x1f), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x18), call.reg64(t0));
+    call.leave(a2, call.reg(a2) + 0x20);
+    call.leave(a1, call.reg(a1) + 0x20);
+    if (call.reg64(a2) != call.reg64(v0)) { if (call.checkpoint(32, kCopyThirdUnaligned)) { return; } goto copyThirdUnaligned; }
+    goto packet;
+copyThirdAligned:
+    call.leave(v0, call.reg(a2) + 0x40);
+copyThirdAlignedLoop:
+    call.leave64(t3, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(t4, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(t5, call.read<uint64_t>(call.reg(a2) + 0x10));
+    call.leave64(v1, call.read<uint64_t>(call.reg(a2) + 0x18));
+    call.write<uint64_t>(call.reg(a1), call.reg64(t3));
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(t4));
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(t5));
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(v1));
+    call.leave(a2, call.reg(a2) + 0x20);
+    call.leave(a1, call.reg(a1) + 0x20);
+    if (call.reg64(a2) != call.reg64(v0)) { if (call.checkpoint(32, kCopyThirdAlignedLoop)) { return; } goto copyThirdAlignedLoop; }
+packet:
+    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(a3)));
+    call.leave64(a3, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(a3)));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 7), call.reg64(a3));
+    call.leave(v0, 0xffff0000);
+    tmb::decomp::lifted::sdr(call, call.reg(a1), call.reg64(a3));
+    call.leave(a0, 0x4a);
+    call.leave64(v0, call.reg64(v0) | 0xfff0ull);
+    call.write<uint32_t>(call.reg(type) + 0x2e74, call.reg(a0));
+    call.leave64(cursor, call.reg64(t1) & call.reg64(v0));
+    call.leave(v1, 0x6c040000);
+    call.leave(a1, call.reg(t2) + 0x3118);
+    call.leave64(t5, tmb::decomp::lifted::ldl(call, (call.reg(a1) + 7), call.reg64(t5)));
+    call.leave64(t5, tmb::decomp::lifted::ldr(call, call.reg(a1), call.reg64(t5)));
+    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(a1) + 0xf), call.reg64(v0)));
+    call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(a1) + 8), call.reg64(v0)));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1) + 0x10))));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x157), call.reg64(t5));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x150), call.reg64(t5));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x15f), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x158), call.reg64(v0));
+    call.write<uint8_t>(call.sp() + 0x160, call.reg(a0));
+    call.leave64(t5, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1) + 0x11))));
+    call.write<uint8_t>(call.sp() + 0x161, call.reg(t5));
+    call.leave64(v1, call.reg64(v1) | 0x110ull);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(v1));
+    call.leave(s0, 0x1f8);
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(t2, 0xe);
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.leave(a3, 2);
+    call.write<uint32_t>(call.reg(cursor) + 8, 0);
+    call.leave(t0, 0x10000000);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(t3, 0x48);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a3));
+    call.leave(t4, 0x42);
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(t0));
+    call.leave(t6, 0x3f8);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(t2));
+    call.leave(t5, 0x7f8);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(s0));
+    call.leave(v0, 6);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(a1, 0x50000);
+    call.write<uint32_t>(call.reg(cursor), call.reg(t3));
+    call.leave(a0, 0x50ab0000);
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.leave64(a1, call.reg64(a1) | 0x3531ull);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(t4));
+    call.leave(t1, 0x8000);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(t6));
+    call.leave64(a0, call.reg64(a0) | 0x4000ull);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(v1, 0x6c040000);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(v0));
+    call.leave64(v1, call.reg64(v1) | 0x288ull);
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.move(t7, fp);
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.move(fp, s6);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(t5));
+    call.move(s6, s2);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.move(s2, s1);
+    call.write<uint32_t>(call.reg(cursor), call.reg(t1));
+    call.move(s1, t9);
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(a0));
+    call.leave(a2, 0x6c250000);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(a1));
+    call.leave64(a2, call.reg64(a2) | 0x8ull);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.leave(v0, 0x680000);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(s3, 0xffff0000);
+    call.write<uint32_t>(call.reg(cursor), call.reg(v1));
+    call.leave(s5, call.reg(v0) + 0x79c0); // TEX0
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.leave(v1, 6);
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(t0));
+    call.leave64(s3, call.reg64(s3) | 0xfffcull);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(t2));
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(s0));
+    call.write<uint32_t>(call.reg(cursor), call.reg(a3));
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(t9, call.read<uint32_t>(call.sp() + 0x170));
+    call.write<uint32_t>(call.reg(cursor), call.reg(t3));
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x178));
+    call.leave(t3, 0);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(t4));
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(t6));
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(v1));
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(t5));
+    call.write<uint32_t>(call.reg(cursor) + 4, 0);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.write<uint32_t>(call.reg(cursor), call.reg(t1));
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(a0));
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(a1));
+    call.write<uint32_t>(call.reg(cursor) + 0xc, 0);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.write<uint32_t>(call.reg(cursor), call.reg(a2));
+    call.leave(cursor, call.reg(cursor) + 4);
+    call.write<uint32_t>(call.reg(type) + 0x2e68, call.reg(cursor));
+flareLoop:
+    call.leave(v0, call.reg(t7) + call.reg(t3));
+    call.leave(a1, 0x680000);
+    call.leave(a0, call.read<uint8_t>(call.reg(v0)));
+    call.leave(a1, call.reg(a1) + 0x7280); // TextureInfo
+    call.leave(a2, 0x680000);
+    f[0] = call.read<uint32_t>(call.reg(t9));
+    call.leave(a0, call.reg(a0) << 3);
+    call.leave(a2, call.reg(a2) + 0x7dc0); // texId
+    call.leave(a0, call.reg(a0) + call.reg(a1));
+    call.leave(t4, 0x680000);
+    call.leave(v0, call.read<uint16_t>((call.reg(a0) + 2)));
+    call.leave(t4, call.reg(t4) + 0x79c4); // TEX0+0x4
+    call.write<uint32_t>(call.reg(cursor) + 8, f[0]);
+    call.leave(a3, call.sp() + call.reg(t3));
+    call.leave(v0, call.reg(v0) << 1);
+    call.leave(t0, call.reg(fp) + call.reg(t3));
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    f[0] = call.read<uint32_t>(call.reg(s1));
+    call.leave(v1, call.read<uint16_t>(call.reg(v0)));
+    call.leave(t1, call.reg(s7) + call.reg(t3));
+    call.write<uint32_t>(call.reg(cursor) + 0xc, f[0]);
+    call.leave(t2, call.reg(s6) + call.reg(t3));
+    call.write<uint16_t>(call.reg(s0), call.reg(v1));
+    call.leave(t3, call.reg(t3) + 1);
+    call.leave(a1, call.read<uint32_t>(call.reg(cursor) + 0xc));
+    call.leave(s1, call.reg(s1) + 4);
+    call.leave(v0, call.read<uint16_t>((call.reg(a0) + 2)));
+    call.leave(t9, call.reg(t9) + 4);
+    call.leave64(a1, call.reg64(a1) & call.reg64(s3));
+    call.leave(a2, static_cast<int64_t>(call.reg64(t3)) < 18);
+    call.move(v1, v0);
+    call.leave(s0, call.reg(s0) + 2);
+    call.leave(v0, call.reg(v0) << 3);
+    call.leave(v1, call.reg(v1) << 3);
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.leave(v1, call.reg(v1) + call.reg(t4));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.write<uint32_t>(call.reg(cursor), call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(v0));
+    call.leave(v1, call.read<uint8_t>(call.reg(a3)));
+    f[0] = call.reg(v1);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(call.reg(cursor) + 0x120, f[0]);
+    call.leave(v0, call.read<uint8_t>(call.reg(t0)));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(call.reg(cursor) + 0x124, f[0]);
+    call.leave(v0, call.read<uint8_t>(call.reg(t1)));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(call.reg(cursor) + 0x128, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s2));
+    call.leave(s2, call.reg(s2) + 4);
+    call.write<uint32_t>(call.reg(cursor) + 0x12c, f[1]);
+    call.leave(v0, call.read<uint8_t>(call.reg(t2)));
+    call.leave64(a1, call.reg64(a1) | call.reg64(v0));
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(a1));
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    if (call.reg64(a2) != 0) { if (call.checkpoint(32, kFlareLoop)) { return; } goto flareLoop; }
+    call.leave(at, 0x45000000); // 2048.0f
+    f[0] = call.reg(at);
+    call.leave(cursor, call.reg(cursor) + 0x120);
+    call.leave(v0, 0x12);
+    call.leave(a0, 0x4a);
+    call.write<uint32_t>(call.reg(cursor) + 8, call.reg(v0));
+    call.leave(v1, 0x6cde0000);
+    call.write<uint32_t>(call.reg(cursor) + 0xc, call.reg(a0));
+    call.leave64(v1, call.reg64(v1) | 0x2dull);
+    call.write<uint32_t>(call.reg(cursor) + 4, f[0]);
+    call.leave(a0, sym::lensFlareList);
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x200));
+    call.leave(t5, call.read<uint32_t>(call.sp() + 0x174));
+    call.write<uint32_t>(call.reg(cursor), f[0]);
+    call.leave(cursor, call.reg(cursor) + 0x10);
+    call.leave(v0, call.reg(t5) << 2);
+    call.write<uint32_t>(call.reg(cursor) + 4, call.reg(v1));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.write<uint32_t>(call.reg(cursor), 0);
+    call.leave(cursor, call.reg(cursor) + 8);
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x1f0));
+    call.write<uint32_t>(call.reg(type) + 0x2e60, call.reg(cursor));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x1e0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x1d0));
+    call.leave64(type, call.read<uint64_t>(call.sp() + 0x1c0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x1b0));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x1a0));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x190));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x180));
+    call.write<uint32_t>(call.reg(v0), call.reg(cursor));
+    call.leave(sp, call.sp() + 0x210);
+    return;
+}
+TMB_RESUMES(0x1e2e00, 0x1e2f44u, 0x1e2fa0u, 0x1e2fd8u, 0x1e3010u, 0x1e3030u, 0x1e308cu, 0x1e3090u, 0x1e30c8u, 0x1e30e8u, 0x1e3144u, 0x1e3148u, 0x1e317cu, 0x1e3320u);

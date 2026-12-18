@@ -1,0 +1,473 @@
+// TMB decompilation: texa. Written by hand from the lifted routines; the rest stays lifted.
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+#include "tmb/decomp/lifted.h"
+
+#include <cstdint>
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+// texmActivateTextureAsm (hand-written assembly, register calling convention): makes texture a0 resident in VRAM
+// for the VU1 packet being built. a0 = the texture index (0: the display buffer), a1 = the TEX0 quadword to fill
+// (halfword 0 = its base, +0x20 the doubleword of mip bases), a2 = the VU1 DMA packet (+8 its cursor), a3 = texInfo
+// (16 bytes each: +0 the upload chain, +4 the VRAM word: bit 31 resident, bits 25..27 the mip count, 20..24 the VRAM
+// bank, 0..13 the base; +8 the slot), s0 = the hierarchy state in the scratchpad (+0x44 the use counter, +0x48 the
+// per-bank slot tables, 0x960 bytes each, 8 per slot: last use, texture index, base; +0x7c the slot counts, +0xb8,
+// +0xc8 the saved return address, +0xf0 the quadword DMA tag template, +0xa4.. the saved s1..s3, a3). Index 0: a1 =
+// 0x28128000 | displayBuffer (TBP0/TBW/PSM of the frame), a1 +4 = 2, return. Formats 0x1b/0x2c/0x24 (TEX0 bits
+// 20..25 = PSM... the 0x3f00000 field) return at once. Else the counter ++ and: resident: the slot's last use = the
+// counter (subroutine at 0x1fbb64), a1 halfword = its top two bits | base; with mips, each mip level (16 bytes on in
+// texInfo) is made resident the same way and the shifted bases or'd into a1 +0x20; not resident (0x1fbb8c): a slot is
+// taken (subroutine 0x1fbbec: the least recently used slot of the bank: s3 slots from +0x7c, the oldest entry wins, an
+// empty one at once; the evicted texture's resident bit (texInfo +6 & 0x7fff) cleared; the slot records the counter
+// and the index; the texture's VRAM word gets the slot's base, bit 15 of the high half set), and the upload is queued:
+// the DMA tag template (s0 +0xf0) is copied to the packet with its address word = the chain + 0x10, and the chain's
+// TEX0 base halfword (+0x24) set; the same for each mip level. The three internal subroutine calls run in place
+// (bozo::innerCall with ra = the return site, returns through the inner-return switch) as the lifted code does; the
+// routine returns through t9 / the saved ra (checkpoint, bozo_jump, then returnTo / jumpGuest) exactly as lifted.
+TMB_ROUTINE(0x1fb9f0, "texmActivateTextureAsm", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, t8 = 24, t9 = 25, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMipLoop = 0x1fbab4, kMipNext = 0x1fbb0c, kMipsResident = 0x1fba94, kSlotSearch = 0x1fbc34, kSkip = 0x1fba20, kDisplayBuffer = 0x1fba28, kActivate = 0x1fba54, kResidentMarked = 0x1fba84, kMipSlotTaken = 0x1fbad4, kMipResident = 0x1fbb3c, kMarkUsed = 0x1fbb64, kNotResident = 0x1fbb8c, kSlotTaken = 0x1fbba4, kTakeSlot = 0x1fbbec, kSlotUsed = 0x1fbc4c, kSlotNext = 0x1fbc64, kSlotFound = 0x1fbc6c, kSlotFreed = 0x1fbcac
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    bool recursed = false;
+    uint32_t innerDepth = 0;
+    const uint32_t entryRa = call.reg(ra);
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSkip:
+        goto skip;
+    case kDisplayBuffer:
+        goto displayBuffer;
+    case kActivate:
+        goto activate;
+    case kResidentMarked:
+        goto residentMarked;
+    case kMipsResident:
+        goto mipsResident;
+    case kMipLoop:
+        goto mipLoop;
+    case kMipSlotTaken:
+        goto mipSlotTaken;
+    case kMipNext:
+        goto mipNext;
+    case kMipResident:
+        goto mipResident;
+    case kMarkUsed:
+        goto markUsed;
+    case kNotResident:
+        goto notResident;
+    case kSlotTaken:
+        goto slotTaken;
+    case kTakeSlot:
+        goto takeSlot;
+    case kSlotSearch:
+        goto slotSearch;
+    case kSlotUsed:
+        goto slotUsed;
+    case kSlotNext:
+        goto slotNext;
+    case kSlotFound:
+        goto slotFound;
+    case kSlotFreed:
+        goto slotFreed;
+    default:
+        return;
+    }
+    call.leave(t5, call.read<uint32_t>(call.reg(a1)));
+    if (call.reg64(a0) == 0)
+        goto displayBuffer;
+    call.leave(t2, 0x3f00000);
+    call.leave(t3, 0x1b00000);
+    call.leave(t8, call.read<uint32_t>(call.reg(s0) + 0x44));
+    call.leave64(t4, call.reg64(t2) & call.reg64(t5));
+    call.leave(t6, 0x2c00000);
+    if (call.reg64(t3) == call.reg64(t4))
+        goto skip;
+    call.leave(t7, 0x2400000);
+    if (call.reg64(t6) == call.reg64(t4))
+        goto skip;
+    call.leave(t1, call.reg(a0) << 4);
+    if (call.reg64(t7) != call.reg64(t4))
+        goto activate;
+skip:
+    {
+        const uint32_t target = call.reg(ra);
+        if (innerDepth)
+        {
+            switch (target)
+            {
+            case kResidentMarked:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kResidentMarked))
+                    return;
+                goto residentMarked;
+            case kMipSlotTaken:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kMipSlotTaken))
+                    return;
+                goto mipSlotTaken;
+            case kSlotTaken:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kSlotTaken))
+                    return;
+                goto slotTaken;
+            default:
+                break;
+            }
+        }
+        if (recursed && target != 0x1fba84 && target != 0x1fbad4 && target != 0x1fbba4 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        return;
+    }
+displayBuffer:
+    call.leave(v1, 0x500000);
+    call.leave(v1, call.reg(v1) - 0x443c); // displayBuffer
+    call.leave(v0, 0x28120000);
+    call.leave(t2, call.read<uint32_t>(call.reg(v1)));
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(t2));
+    call.leave(t1, 2);
+    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    {
+        const uint32_t target = call.reg(ra);
+        call.write<uint32_t>(call.reg(a1) + 4, call.reg(t1));
+        if (innerDepth)
+        {
+            switch (target)
+            {
+            case kResidentMarked:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kResidentMarked))
+                    return;
+                goto residentMarked;
+            case kMipSlotTaken:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kMipSlotTaken))
+                    return;
+                goto mipSlotTaken;
+            case kSlotTaken:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kSlotTaken))
+                    return;
+                goto slotTaken;
+            default:
+                break;
+            }
+        }
+        if (recursed && target != 0x1fba84 && target != 0x1fbad4 && target != 0x1fbba4 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        return;
+    }
+activate:
+    call.leave(t1, call.reg(t1) + call.reg(a3));
+    call.leave(t8, call.reg(t8) + 1);
+    call.leave(t3, call.read<uint32_t>(call.reg(t1) + 4));
+    call.leave(t4, call.reg(t3) >> 25);
+    call.leave64(v1, call.reg64(t3) & 0x3fffull);
+    if (static_cast<int64_t>(call.reg64(t3)) >= 0)
+        goto notResident;
+    call.leave64(v0, call.reg64(t5) & 0xc000ull);
+    call.leave64(t4, call.reg64(t4) & 0x7ull);
+    call.leave(t7, call.read<uint32_t>(call.reg(t1) + 8));
+    call.leave(t9, call.reg(ra) + 0);
+    call.leave(ra, 0x1fba84);
+    call.leave64(v1, call.reg64(v0) | call.reg64(v1));
+    recursed = true;
+    ++innerDepth;
+    bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x1fba84);
+    goto markUsed;
+residentMarked:
+    call.write<uint16_t>(call.reg(a1), call.reg(v1));
+    if (call.reg64(t4) != 0)
+        goto mipsResident;
+    {
+        const uint32_t target = call.reg(t9);
+        call.write<uint32_t>(call.reg(s0) + 0x44, call.reg(t8));
+        if (call.checkpoint(8, target)) return;
+        if (bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        call.returnTo(target);
+        return;
+    }
+mipsResident:
+    call.write<uint64_t>(call.reg(s0) + 0xc8, call.reg64(t9));
+    call.write<uint32_t>(call.reg(s0) + 0x44, call.reg(t8));
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(t3, call.reg(a0) << 4);
+    call.leave(v0, 0);
+    call.leave(t1, 0);
+    call.leave(t7, call.reg(a3) + call.reg(t3));
+mipLoop:
+    call.leave(t5, call.read<uint32_t>(call.reg(t7) + 4));
+    call.leave(v1, 0xf0000);
+    call.leave(t2, call.read<uint32_t>(call.reg(t7) + 8));
+    call.leave64(v1, call.reg64(v1) | 0xffffull);
+    call.leave64(t6, call.reg64(t5) & call.reg64(v1));
+    if (static_cast<int64_t>(call.reg64(t5)) < 0)
+        goto mipResident;
+    call.leave(ra, 0x1fbad4);
+    call.leave(t3, call.reg(t5) >> 20);
+    recursed = true;
+    ++innerDepth;
+    bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x1fbad4);
+    goto takeSlot;
+mipSlotTaken:
+    call.leave(t3, call.read<uint32_t>(call.reg(t7)));
+    call.leave(t9, 0xf0000);
+    call.leave(a3, call.read<uint32_t>(call.reg(a2) + 8));
+    call.leave64(t9, call.reg64(t9) | 0xc000ull);
+    call.leave64(t6, call.reg64(t6) & call.reg64(t9));
+    call.leave(t3, call.reg(t3) + 0x10);
+    tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0xf0), &call.ctx->r[t9]);
+    tmb::decomp::lifted::st128(call, call.reg(a3), &call.ctx->r[t9]);
+    call.leave64(t6, call.reg64(t6) | call.reg64(v1));
+    call.write<uint32_t>(call.reg(a3) + 4, call.reg(t3));
+    call.write<uint16_t>(call.reg(t3) + 0x24, call.reg(t6));
+    call.leave(a3, call.reg(a3) + 0x10);
+    call.write<uint32_t>(call.reg(a2) + 8, call.reg(a3));
+mipNext:
+    call.leave64(t6, call.reg64(t6) << (call.reg(v0) & 63u));
+    call.leave(t7, call.reg(t7) + 0x10);
+    call.leave64(t1, call.reg64(t1) | call.reg64(t6));
+    call.leave(t4, call.reg(t4) - 0x1);
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(v0, call.reg(v0) + 0x14);
+    if (static_cast<int64_t>(call.reg64(t4)) > 0) { if (call.checkpoint(32, kMipLoop)) { return; } goto mipLoop; }
+    call.leave(ra, call.read<uint32_t>(call.reg(s0) + 0xc8));
+    call.move(v0, t1);
+    {
+        const uint32_t target = call.reg(ra);
+        call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(v0));
+        if (innerDepth)
+        {
+            switch (target)
+            {
+            case kResidentMarked:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kResidentMarked))
+                    return;
+                goto residentMarked;
+            case kMipSlotTaken:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kMipSlotTaken))
+                    return;
+                goto mipSlotTaken;
+            case kSlotTaken:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kSlotTaken))
+                    return;
+                goto slotTaken;
+            default:
+                break;
+            }
+        }
+        if (recursed && target != 0x1fba84 && target != 0x1fbad4 && target != 0x1fbba4 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        return;
+    }
+mipResident:
+    call.leave(t3, call.read<uint32_t>(call.reg(s0) + 0x48));
+    call.leave(v1, call.reg(t5) >> 20);
+    call.leave(t9, 0x960);
+    call.leave64(v1, call.reg64(v1) & 0x1full);
+    call.leave64(t9, bozo::mult(ctx->hi, ctx->lo, call.reg(t9), call.reg(v1)));
+    call.leave(t2, call.reg(t2) << 3);
+    call.leave(t9, call.reg(t9) + call.reg(t3));
+    call.leave(t9, call.reg(t9) + call.reg(t2));
+    call.write<uint32_t>(call.reg(t9), call.reg(t8));
+    if (call.checkpoint(32, kMipNext)) return;
+    goto mipNext;
+markUsed:
+    call.leave(t2, call.read<uint32_t>(call.reg(s0) + 0x48));
+    call.leave(t6, call.reg(t3) >> 20);
+    call.leave(v0, 0x960);
+    call.leave64(t6, call.reg64(t6) & 0x1full);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t6)));
+    call.leave(t7, call.reg(t7) << 3);
+    call.leave(v0, call.reg(v0) + call.reg(t2));
+    call.leave(v0, call.reg(v0) + call.reg(t7));
+    {
+        const uint32_t target = call.reg(ra);
+        call.write<uint32_t>(call.reg(v0), call.reg(t8));
+        if (innerDepth)
+        {
+            switch (target)
+            {
+            case kResidentMarked:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kResidentMarked))
+                    return;
+                goto residentMarked;
+            case kMipSlotTaken:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kMipSlotTaken))
+                    return;
+                goto mipSlotTaken;
+            case kSlotTaken:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kSlotTaken))
+                    return;
+                goto slotTaken;
+            default:
+                break;
+            }
+        }
+        if (recursed && target != 0x1fba84 && target != 0x1fbad4 && target != 0x1fbba4 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        return;
+    }
+notResident:
+    call.write<uint32_t>(call.reg(s0) + 0x44, call.reg(t8));
+    call.leave(t3, call.reg(t3) >> 20);
+    call.write<uint64_t>(call.reg(s0) + 0xc8, call.reg64(ra));
+    call.move(t7, t1);
+    call.leave(ra, 0x1fbba4);
+    call.leave64(t6, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(a1)))));
+    recursed = true;
+    ++innerDepth;
+    bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x1fbba4);
+    goto takeSlot;
+slotTaken:
+    call.leave64(t9, call.read<uint64_t>(call.reg(s0) + 0xc8));
+    call.leave64(t6, call.reg64(t6) & 0xc000ull);
+    call.leave(t3, call.read<uint32_t>(call.reg(t7)));
+    call.leave64(t6, call.reg64(t6) | call.reg64(v1));
+    call.leave(t2, call.read<uint32_t>(call.reg(a2) + 8));
+    call.leave(t3, call.reg(t3) + 0x10);
+    tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0xf0), &call.ctx->r[t8]);
+    tmb::decomp::lifted::st128(call, call.reg(t2), &call.ctx->r[t8]);
+    call.write<uint16_t>(call.reg(t3) + 0x24, call.reg(t6));
+    call.leave64(t4, call.reg64(t4) & 0x7ull);
+    call.write<uint32_t>(call.reg(t2) + 4, call.reg(t3));
+    call.leave(t2, call.reg(t2) + 0x10);
+    call.write<uint32_t>(call.reg(a2) + 8, call.reg(t2));
+    call.write<uint16_t>(call.reg(a1), call.reg(t6));
+    call.leave(t8, call.read<uint32_t>(call.reg(s0) + 0x44));
+    if (call.reg64(t4) != 0) { if (call.checkpoint(32, kMipsResident)) { return; } goto mipsResident; }
+    {
+        const uint32_t target = call.reg(t9);
+        if (call.checkpoint(8, target)) return;
+        if (bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        if (target == entryRa)
+        {
+            call.returnTo(target);
+            return;
+        }
+        call.jumpGuest(target);
+        return;
+    }
+takeSlot:
+    call.write<uint32_t>(call.reg(s0) + 0xac, call.reg(s3));
+    call.write<uint32_t>(call.reg(s0) + 0xd0, call.reg(a3));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x7c));
+    call.leave(a3, 0x960);
+    call.leave(t9, call.read<uint32_t>(call.reg(s0) + 0x48));
+    call.leave64(t3, call.reg64(t3) & 0x1full);
+    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(a3), call.reg(t3)));
+    call.write<uint32_t>(call.reg(s0) + 0xa4, call.reg(s1));
+    call.leave(t3, call.reg(t3) << 3);
+    call.write<uint32_t>(call.reg(s0) + 0xa8, call.reg(s2));
+    call.leave(v1, call.reg(v1) + call.reg(t3));
+    call.leave(t9, call.reg(t9) + call.reg(a3));
+    call.leave(s3, call.read<uint32_t>(call.reg(v1)));
+    call.leave(t2, 0 + 0);
+    call.write<uint32_t>(call.reg(s0) + 0xc4, call.reg(t9));
+    call.leave(t8, 0 + 0);
+    call.leave(s1, call.read<uint32_t>(call.reg(s0) + 0x44));
+    call.leave(a3, 0 + 0);
+slotSearch:
+    call.leave(v1, call.read<uint32_t>(call.reg(t9)));
+    call.leave(s3, call.reg(s3) - 0x1);
+    call.leave(s2, call.reg(s1) - call.reg(v1));
+    if (call.reg64(v1) != 0)
+        goto slotUsed;
+    call.leave(t2, call.reg(t8) + 0);
+    goto slotFound;
+slotUsed:
+    call.leave(v1, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(t9, call.reg(t9) + 8);
+    call.leave(t8, call.reg(t8) + 1);
+    if (call.reg64(v1) == 0)
+        goto slotNext;
+    call.leave(t2, call.reg(t8) - 0x1);
+    call.leave(a3, call.reg(s2) + 0);
+slotNext:
+    if (static_cast<int64_t>(call.reg64(s3)) > 0) { if (call.checkpoint(32, kSlotSearch)) { return; } goto slotSearch; }
+slotFound:
+    call.leave(s3, call.read<uint32_t>(call.reg(s0) + 0xc4));
+    call.leave(t2, call.reg(t2) << 3);
+    call.leave(t8, call.read<uint32_t>(call.reg(s0) + 0xb8));
+    call.leave(s3, call.reg(t2) + call.reg(s3));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s3) + 4))));
+    call.leave(s2, 0x7fff);
+    call.write<uint32_t>(call.reg(s3), call.reg(s1));
+    if (call.reg64(a3) == 0)
+        goto slotFreed;
+    call.leave(t9, 0x4d0000);
+    call.leave(t9, call.reg(t9) + 0x1930); // texInfo
+    call.leave(a3, call.reg(a3) << 4);
+    call.leave(a3, call.reg(a3) + call.reg(t9));
+    call.leave(t3, 0x7fff);
+    call.leave(s1, call.read<uint16_t>((call.reg(a3) + 6)));
+    call.leave64(s1, call.reg64(s1) & call.reg64(t3));
+    call.write<uint16_t>(call.reg(a3) + 6, call.reg(s1));
+slotFreed:
+    call.leave(t2, call.reg(t2) >> 3);
+    call.write<uint32_t>(call.reg(t7) + 8, call.reg(t2));
+    call.leave64(t2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s3) + 6))));
+    call.leave(s1, 0x3fff);
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(t7) + 4))));
+    call.leave64(s1, call.reg64(s1) & call.reg64(t2));
+    call.write<uint16_t>(call.reg(s3) + 4, call.reg(a0));
+    call.leave(t3, 0xffffc000);
+    call.leave64(t2, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(t7) + 6))));
+    call.leave64(a3, call.reg64(a3) & call.reg64(t3));
+    call.leave(s3, call.read<uint32_t>(call.reg(s0) + 0xac));
+    call.leave64(v1, call.reg64(s1) | call.reg64(a3));
+    call.leave(s2, call.reg(s2) + 1);
+    call.write<uint16_t>(call.reg(t7) + 4, call.reg(v1));
+    call.leave64(t2, call.reg64(t2) | call.reg64(s2));
+    call.leave(s1, call.read<uint32_t>(call.reg(s0) + 0xa4));
+    call.write<uint16_t>(call.reg(t7) + 6, call.reg(t2));
+    call.leave64(v1, call.reg64(v1) & 0x3fffull);
+    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0xd0));
+    {
+        const uint32_t target = call.reg(ra);
+        call.leave(s2, call.read<uint32_t>(call.reg(s0) + 0xa8));
+        if (innerDepth)
+        {
+            switch (target)
+            {
+            case kResidentMarked:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kResidentMarked))
+                    return;
+                goto residentMarked;
+            case kMipSlotTaken:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kMipSlotTaken))
+                    return;
+                goto mipSlotTaken;
+            case kSlotTaken:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kSlotTaken))
+                    return;
+                goto slotTaken;
+            default:
+                break;
+            }
+        }
+        if (recursed && target != 0x1fba84 && target != 0x1fbad4 && target != 0x1fbba4 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        return;
+    }
+}
+TMB_RESUMES(0x1fb9f0, 0x1fba20u, 0x1fba28u, 0x1fba54u, 0x1fba84u, 0x1fba94u, 0x1fbab4u, 0x1fbad4u, 0x1fbb0cu, 0x1fbb3cu, 0x1fbb64u, 0x1fbb8cu, 0x1fbba4u, 0x1fbbecu, 0x1fbc34u, 0x1fbc4cu, 0x1fbc64u, 0x1fbc6cu, 0x1fbcacu);
+TMB_WAITS(0x1fb9f0);

@@ -491,3 +491,19 @@ TMB_ROUTINE(0x2020cc, "hierMulEoForObjAsm", leaf, none)
     return;
 }
 TMB_WAITS(0x2020cc);
+// void hierInitCntsAsm(void): resets the hierarchy traversal's counters in the scratchpad block at 0x70000000: +0x54
+// = 0, +0x4c and +0x50 = 0x9990000 (both limits). t0 = the scratchpad, t1 = the limit.
+TMB_ROUTINE(0x201eb8, "hierInitCntsAsm", leaf, none)
+{
+    enum
+    {
+        spr = 8, limit = 9
+    };
+    call.leave(spr, 0x70000000);
+    call.leave(limit, 0x9990000);
+    call.write<uint32_t>(call.reg(spr) + 0x54, 0);
+    call.write<uint32_t>(call.reg(spr) + 0x4c, call.reg(limit));
+    call.write<uint32_t>(call.reg(spr) + 0x50, call.reg(limit));
+    return;
+}
+TMB_WAITS(0x201eb8);

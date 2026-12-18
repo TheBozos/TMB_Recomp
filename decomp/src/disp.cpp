@@ -4,6 +4,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -428,3 +429,292 @@ afterSetDMAscTag4:
     return;
 }
 TMB_RESUMES(0x1c13c0, 0x1c1428u, 0x1c144cu, 0x1c1460u, 0x1c1470u, 0x1c1480u, 0x1c1498u, 0x1c14b0u, 0x1c14d4u, 0x1c14e8u, 0x1c14f8u, 0x1c151cu, 0x1c1548u, 0x1c1590u);
+// int handler_endimage(int cause) (the IPU's end-of-image interrupt handler): when isFrameEnd is set, voBufDecCount(
+// &voBuf) and isFrameEnd = 0; then ei (interrupts back on, at pc 0x1c19fc) and returns 0. Frame 0x10, ra at +0 saved
+// after the first load as the original orders it.
+TMB_ROUTINE(0x1c19d8, "handler_endimage__Fi", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kVoBufDecCount = 0x1fef58, kCounted = 0x1c19f4, kEnableInterrupts = 0x1c19f8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCounted:
+        goto counted;
+    case kEnableInterrupts:
+        goto enableInterrupts;
+    default:
+        return;
+    }
+    call.open64(0x10, {});
+    call.leave(v0, call.read<uint32_t>(sym::isFrameEnd));
+    call.write<uint64_t>(call.sp(), call.reg64(ra));
+    if (call.reg64(v0) == 0)
+        goto enableInterrupts;
+    call.leave(a0, 0x4c0000);
+    call.leave(a0, call.reg(a0) + 0x4a18);
+    if (call.callGuest(8, kVoBufDecCount, kCounted)) return;
+counted:
+    call.write<uint32_t>(sym::isFrameEnd, 0);
+enableInterrupts:
+    /* no caches, no pipeline to drain */
+    ctx->pc = 0x1c19fc;
+    bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
+    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave(v0, 0);
+    call.leave(sp, call.sp() + 0x10);
+    return;
+}
+TMB_RESUMES(0x1c19d8, 0x1c19f4u, 0x1c19f8u);
+TMB_WAITS(0x1c19d8);
+
+// void setPMODE(PMODESetting mode): sets the display circuits for the movie player or the game (GS privileged
+// registers, 64-bit, each write behind its native-instruction hook). movieIsPlaying sets movieHasPlayed_45; nothing
+// is done until a movie has played. a3 (DISPLAY2's vertical offset) = 0x28 when videoDec +4 (the movie's height) is
+// 0x170, 8 when it is 0x1b0, else 0. mode 0: chan1 = 1, chan2 = 0; mode 1: both 1; other: chan1 = 0, chan2 = 1. PMODE (0x12000000) = chan1 | chan2 << 1 | 0xff00 (both read circuits'
+// alpha 0xff); DISPFB1 = 0x1573; DISPLAY1 = 0x1bfa000183227c; DISPFB2 = 0x148c; DISPLAY2 = the videoDec buffer (its
+// word +0 << 2 in bits 32 on) | 0x180027c | (videoDec +4 - 1) << 44 | (a3 + 0x32) << 12.
+TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, yOffset = 7, t0 = 8
+    };
+    enum : uint32_t
+    {
+        kCheckPlayed = 0x1c1780, kNot0x170 = 0x1c17a0, kHaveOffset = 0x1c17a8, kModeNot0 = 0x1c17c8, kMode2 = 0x1c17d8, kWrite = 0x1c17dc, kDone = 0x1c1884
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCheckPlayed:
+        goto checkPlayed;
+    case kNot0x170:
+        goto not0x170;
+    case kHaveOffset:
+        goto haveOffset;
+    case kModeNot0:
+        goto modeNot0;
+    case kMode2:
+        goto mode2;
+    case kWrite:
+        goto write;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto checkPlayed;
+    }
+    call.write<uint32_t>(sym::movieHasPlayed_45, call.reg(v0));
+checkPlayed:
+    call.leave(a2, 0x4c0000);
+    call.leave(v1, 0x170);
+    call.leave(v0, call.reg(a2) + 0x4a30); // videoDec
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 4));
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave64(v0, call.reg64(v0) ^ 0x1b0ull);
+        if (c)
+            goto not0x170;
+    }
+    call.leave(yOffset, 0x28);
+    goto haveOffset;
+not0x170:
+    call.leave(yOffset, 8);
+    if (call.reg64(v0) != 0)
+        call.leave64(yOffset, 0);
+haveOffset:
+    call.leave(v0, call.read<uint32_t>(sym::movieHasPlayed_45));
+    if (call.reg64(v0) == 0)
+        goto done;
+    call.leave(v0, 1);
+    if (call.reg64(a0) != 0)
+        goto modeNot0;
+    call.write<uint32_t>(sym::chan2, 0);
+    call.write<uint32_t>(sym::chan1, call.reg(v0));
+    goto write;
+modeNot0:
+    call.write<uint32_t>(sym::chan2, call.reg(v0));
+    if (call.reg64(a0) != call.reg64(v0))
+        goto mode2;
+    call.write<uint32_t>(sym::chan1, call.reg(v0));
+    goto write;
+mode2:
+    call.write<uint32_t>(sym::chan1, 0);
+write:
+    call.leave(v0, call.read<uint32_t>(sym::chan2));
+    call.leave(a1, 0xff00);
+    call.leave(v1, call.read<uint32_t>(sym::chan1));
+    call.leave(a0, call.reg(a2) + 0x4a30);
+    call.leave64(v0, call.reg64(v0) << 1);
+    call.leave(t0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    call.leave(a2, call.read<uint32_t>(call.reg(a2) + 0x4a30));
+    call.leave64(v1, call.reg64(v1) | call.reg64(a1));
+    call.leave(v0, 0x12000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1804))
+        tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(v1)); // GS_PMODE
+    call.leave(a1, 0x12000000);
+    call.leave(a0, call.reg(yOffset) + 0x32);
+    call.leave64(a1, call.reg64(a1) | 0x70ull);
+    call.leave(v0, 0x1573);
+    call.leave(a2, call.reg(a2) << 2);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c181c))
+        tmb::decomp::lifted::st<uint64_t>(call, call.reg(a1), call.reg64(v0)); // GS_DISPFB1
+    call.leave(yOffset, 0x12000000);
+    call.leave(v0, 0x1b0000);
+    call.leave64(v0, call.reg64(v0) | 0xfa00ull);
+    call.leave64(v0, call.reg64(v0) << 16);
+    call.leave64(v0, call.reg64(v0) | 0x183ull);
+    call.leave64(v0, call.reg64(v0) << 16);
+    call.leave64(v0, call.reg64(v0) | 0x227cull);
+    call.leave(a1, 0x1800000);
+    call.leave64(a1, call.reg64(a1) | 0x27cull);
+    call.leave(t0, call.reg(t0) - 0x1);
+    call.leave64(a2, call.reg64(a2) << 32);
+    call.leave64(yOffset, call.reg64(yOffset) | 0x80ull);
+    call.leave64(a2, call.reg64(a2) | call.reg64(a1));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1854))
+        tmb::decomp::lifted::st<uint64_t>(call, call.reg(yOffset), call.reg64(v0)); // GS_DISPLAY1
+    call.leave64(a0, call.reg64(a0) << 12);
+    call.leave64(t0, call.reg64(t0) << 44);
+    call.leave(v1, 0x12000000);
+    call.leave64(a0, call.reg64(a0) | call.reg64(t0));
+    call.leave64(v1, call.reg64(v1) | 0x90ull);
+    call.leave(a1, 0x148c);
+    call.leave(v0, 0x12000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1874))
+        tmb::decomp::lifted::st<uint64_t>(call, call.reg(v1), call.reg64(a1)); // GS_DISPFB2
+    call.leave64(a0, call.reg64(a0) | call.reg64(a2));
+    call.leave64(v0, call.reg64(v0) | 0xa0ull);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1880))
+        tmb::decomp::lifted::st<uint64_t>(call, call.reg(v0), call.reg64(a0)); // GS_DISPLAY2
+done:
+    return;
+}
+TMB_RESUMES(0x1c1770, 0x1c1780u, 0x1c17a0u, 0x1c17a8u, 0x1c17c8u, 0x1c17d8u, 0x1c17dcu, 0x1c1884u);
+
+// void blitLastMovieFrame(void): shows the movie's last decoded frame again. isUp = GS_CSR (0x12001000, 64-bit, behind
+// its native-instruction hook) bit 13 (FIELD); voBuf +8 = lastWriteValue, voBuf +0xc = 5; videoDecSetState(&videoDec,
+// 0); tag = voBufGetTag(&voBuf); on the first time (tempflag_61 clear) *tag = 2 and tempflag_61 = 1; FlushCache(0);
+// sceGsSyncPath(0, 0); loadImage(tag + 0x1ab40) and loadImage(tag + 0x40) (the two halves); sceGsSyncPath(0, 0); ei.
+// s0 = &voBuf, then the tag.
+TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kLoadImage = 0x1df838, kVideoDecSetState = 0x1fe728, kVoBufGetTag = 0x1feef0, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kStateSet = 0x1c1ab0, kHaveTag = 0x1c1ab8, kFlushed = 0x1c1adc, kSynced = 0x1c1ae8, kFirstHalf = 0x1c1af8, kSecondHalf = 0x1c1b00, kSyncedAgain = 0x1c1b0c, kFlush = 0x1c1ad4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kStateSet:
+        goto stateSet;
+    case kHaveTag:
+        goto haveTag;
+    case kFlush:
+        goto flush;
+    case kFlushed:
+        goto flushed;
+    case kSynced:
+        goto synced;
+    case kFirstHalf:
+        goto firstHalf;
+    case kSecondHalf:
+        goto secondHalf;
+    case kSyncedAgain:
+        goto syncedAgain;
+    default:
+        return;
+    }
+    call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.leave(v1, 0x12000000);
+    call.leave64(v1, call.reg64(v1) | 0x1000ull);
+    call.leave(s0, 0x4c0000);
+    call.leave(a2, call.read<uint32_t>(sym::lastWriteValue));
+    call.leave(s0, call.reg(s0) + 0x4a18); // voBuf
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1a78))
+        call.leave64(v0, tmb::decomp::lifted::ld<uint64_t>(call, call.reg(v1))); // GS_CSR
+    call.leave(a0, 0x4c0000);
+    call.leave(v1, 5);
+    call.leave(a0, call.reg(a0) + 0x4a30); // videoDec
+    call.leave64(v0, call.reg64(v0) >> 13);
+    call.leave(a1, 0);
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
+    call.write<uint32_t>(sym::isUp, call.reg(v0));
+    call.write<uint32_t>(call.reg(s0) + 8, call.reg(a2));
+    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v1));
+    if (call.callGuest(8, kVideoDecSetState, kStateSet))
+        return;
+stateSet:
+    call.move(a0, s0);
+    if (call.callGuest(8, kVoBufGetTag, kHaveTag)) return;
+haveTag:
+    call.move(s0, v0);
+    call.leave(v0, call.read<uint32_t>(sym::tempflag_61));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 2);
+        if (c)
+            goto flush;
+    }
+    call.leave(v1, 1);
+    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    call.write<uint32_t>(sym::tempflag_61, call.reg(v1));
+flush:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xab40ull);
+    call.leave(a0, call.reg(s0) + call.reg(a0));
+    if (call.callGuest(8, kLoadImage, kFirstHalf)) return;
+firstHalf:
+    call.leave(a0, call.reg(s0) + 0x40);
+    if (call.callGuest(8, kLoadImage, kSecondHalf)) return;
+secondHalf:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSyncedAgain)) return;
+syncedAgain:
+    ctx->pc = 0x1c1b0c;
+    bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
+    return finish();
+}
+TMB_RESUMES(0x1c1a58, 0x1c1ab0u, 0x1c1ab8u, 0x1c1ad4u, 0x1c1adcu, 0x1c1ae8u, 0x1c1af8u, 0x1c1b00u, 0x1c1b0cu);
+TMB_WAITS(0x1c1a58);

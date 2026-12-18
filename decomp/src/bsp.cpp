@@ -173,3 +173,335 @@ TMB_ROUTINE(0x201660, "bspPlaneTest2Vec__FP6_planeP8_fvectorT1T1", leaf, none)
     return;
 }
 TMB_PORT_ORIGINAL(0x201660);
+// int bspVecTestIn(_hierbsp *node, _fvector *from, _fvector *to): traces the segment from -> to through the BSP
+// subtree `node` and records the first crossing into solid space in the result block gRet points to. node: +0 / +4
+// the front / back children, +8 a point-test child, +0xc / +0xe the front / back leaf contents, +0x10 the plane
+// (x, y, z, d). bspPlaneTest2Vec(&node->plane, from, to, sp) gives the two signed distances d0 (sp +0) and d1 (sp +4);
+// each within +-0.001 of the plane snaps to the other's value (d0 first, as the original does). The near side (d0 >=
+// 0: front) picks the first child / contents. Both on one side (d0 * d1 >= 0): an empty child stores the contents in
+// result +0x2c, +0x2a and +0x2e with +0x28 (hit) = 0, else the segment recurses into it. Crossing: the crossing point
+// m = from + d0 / (d0 - d1) * (to - from) (sp +0x10); the near half from -> m is traced first (contents stored, or
+// recursion); a hit there ends the trace; else the far half m -> to through the other child (or its contents), and
+// when exactly one of the contents before m (result +0x2e kept before, s2) and after it (result +0x2c) is 0x200
+// (solid) the crossing is the hit: +0x28 = 1, +0 .. +0xc the point m (two doublewords), +0x2c the entry contents, +0x10.. +0x20 the
+// plane (x, y, z at +0x10/+0x14/+0x18, d at +0x20), +0x24 = d1; +0x2e = bspPointTest(node +8, m) when node +8 is set,
+// else the back contents; and a crossing from the back (d0 < 0) swaps +0x2c and +0x2e. The three recursions run in
+// place (bozo::innerCall with ra = the return site, back to the entry label; their returns through the inner-return
+// switch, bozo::innerReturn), as the lifted code does. s1 = node, s2 = from (later the entry contents), s3 = to, s0 =
+// gRet. Frame 0x70.
+TMB_ROUTINE(0x201318, "bspVecTestIn__FP8_hierbspP8_fvectorT1", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, result = 16, node = 17, s2 = 18, to = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kBspPointTest = 0x2015c8, kBspPlaneTest2Vec = 0x201660, kHaveDistances = 0x20134c, kPointTested = 0x201570, kD0Snapped = 0x201380, kSnapD1 = 0x201384, kPickSide = 0x2013b0, kBackSide = 0x2013d4, kSameSide = 0x2013d8, kRecurseWhole = 0x201410, kWholeTraced = 0x201418, kCrossing = 0x201420, kRecurseNear = 0x201484, kNearTraced = 0x201490, kFarIsFront = 0x2014c4, kFarSide = 0x2014c8, kRecurseFar = 0x2014e4, kFarTraced = 0x2014f0, kFromSolid = 0x201518, kHit = 0x201520, kBackContents = 0x201578, kOrient = 0x201580, kRestoreRa = 0x2015a8, kEpilogue = 0x2015ac
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    bool recursed = false;
+    uint32_t innerDepth = 0;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kHaveDistances:
+        goto haveDistances;
+    case kD0Snapped:
+        goto d0Snapped;
+    case kSnapD1:
+        goto snapD1;
+    case kPickSide:
+        goto pickSide;
+    case kBackSide:
+        goto backSide;
+    case kSameSide:
+        goto sameSide;
+    case kRecurseWhole:
+        goto recurseWhole;
+    case kWholeTraced:
+        goto wholeTraced;
+    case kCrossing:
+        goto crossing;
+    case kRecurseNear:
+        goto recurseNear;
+    case kNearTraced:
+        goto nearTraced;
+    case kFarIsFront:
+        goto farIsFront;
+    case kFarSide:
+        goto farSide;
+    case kRecurseFar:
+        goto recurseFar;
+    case kFarTraced:
+        goto farTraced;
+    case kFromSolid:
+        goto fromSolid;
+    case kHit:
+        goto hit;
+    case kPointTested:
+        goto pointTested;
+    case kBackContents:
+        goto backContents;
+    case kOrient:
+        goto orient;
+    case kRestoreRa:
+        goto restoreRa;
+    case kEpilogue:
+        goto epilogue;
+    default:
+        return;
+    }
+entry:
+    call.leave(sp, call.sp() - 0x70);
+    call.write<uint64_t>(call.sp() + 0x50, call.reg64(to));
+    call.move(a3, sp);
+    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s2));
+    call.move(to, a2);
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(node));
+    call.move(s2, a1);
+    call.write<uint64_t>(call.sp() + 0x20, call.reg64(result));
+    call.move(node, a0);
+    call.write<uint64_t>(call.sp() + 0x60, call.reg64(ra));
+    call.leave(a0, call.reg(node) + 0x10);
+    call.leave(result, call.read<uint32_t>(sym::gRet));
+    if (call.callGuest(8, kBspPlaneTest2Vec, kHaveDistances)) return;
+haveDistances:
+    f[3] = call.read<uint32_t>(call.sp());
+    f[0] = call.read<uint32_t>(0x4fa884); // 0.001f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+    f[2] = call.read<uint32_t>(call.sp() + 4);
+    if (!bozo::fcond(ctx))
+        goto snapD1;
+    f[0] = call.read<uint32_t>(0x4fa888); // -0.001f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
+    if (!bozo::fcond(ctx))
+        goto d0Snapped;
+    call.write<uint32_t>(call.sp(), f[2]);
+    f[3] = f[2];
+d0Snapped:
+    f[0] = call.read<uint32_t>(0x4fa88c); // 0.001f
+snapD1:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
+    if (!bozo::fcond(ctx))
+        goto pickSide;
+    f[0] = call.read<uint32_t>(0x4fa890); // -0.001f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    if (!bozo::fcond(ctx))
+        goto pickSide;
+    call.write<uint32_t>(call.sp() + 4, f[3]);
+    f[2] = f[3];
+pickSide:
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[3]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xe)));
+        goto backSide;
+    }
+    call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xc)));
+    call.leave(a0, call.read<uint32_t>(call.reg(node)));
+    goto sameSide;
+backSide:
+    call.leave(a0, call.read<uint32_t>(call.reg(node) + 4));
+sameSide:
+    f[1] = bozo::fmul(ctx, f[3], f[2]);
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = bozo::fsub(ctx, f[3], f[2]);
+        goto crossing;
+    }
+    call.move(a1, s2);
+    if (call.reg64(a0) != 0)
+        goto recurseWhole;
+    call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(v0));
+    call.write<uint16_t>(call.reg(result) + 0x28, 0);
+    call.write<uint16_t>(call.reg(result) + 0x2a, call.reg(v0));
+    call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
+    goto restoreRa;
+recurseWhole:
+    call.leave(ra, 0x201418);
+    call.move(a2, to);
+    recursed = true;
+    ++innerDepth;
+    bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x201418);
+    goto entry;
+wholeTraced:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    goto epilogue;
+crossing:
+    f[5] = call.read<uint32_t>(call.reg(s2));
+    f[4] = call.read<uint32_t>(call.reg(s2) + 8);
+    f[2] = call.read<uint32_t>(call.reg(to));
+    f[0] = bozo::fdiv(ctx, f[3], f[0]);
+    f[1] = call.read<uint32_t>(call.reg(to) + 8);
+    f[6] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[2] = bozo::fsub(ctx, f[2], f[5]);
+    f[3] = call.read<uint32_t>(call.reg(to) + 4);
+    f[1] = bozo::fsub(ctx, f[1], f[4]);
+    f[3] = bozo::fsub(ctx, f[3], f[6]);
+    f[2] = bozo::fmul(ctx, f[0], f[2]);
+    f[1] = bozo::fmul(ctx, f[0], f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[3]);
+    f[5] = bozo::fadd(ctx, f[5], f[2]);
+    f[4] = bozo::fadd(ctx, f[4], f[1]);
+    f[6] = bozo::fadd(ctx, f[6], f[0]);
+    call.write<uint32_t>(call.sp() + 0x10, f[5]);
+    call.write<uint32_t>(call.sp() + 0x18, f[4]);
+    call.write<uint32_t>(call.sp() + 0x14, f[6]);
+    if (call.reg64(a0) != 0)
+        goto recurseNear;
+    call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(v0));
+    call.write<uint16_t>(call.reg(result) + 0x28, 0);
+    call.write<uint16_t>(call.reg(result) + 0x2a, call.reg(v0));
+    call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
+    goto nearTraced;
+recurseNear:
+    call.move(a1, s2);
+    call.leave(ra, 0x201490);
+    call.leave(a2, call.sp() + 0x10);
+    recursed = true;
+    ++innerDepth;
+    bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x201490);
+    goto entry;
+nearTraced:
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(result) + 0x28))));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    if (call.reg64(v0) != 0)
+        goto epilogue;
+    f[1] = call.read<uint32_t>(call.sp());
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xc)));
+        goto farIsFront;
+    }
+    call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xe)));
+    call.leave(a0, call.read<uint32_t>(call.reg(node) + 4));
+    goto farSide;
+farIsFront:
+    call.leave(a0, call.read<uint32_t>(call.reg(node)));
+farSide:
+    call.leave(s2, call.read<uint16_t>((call.reg(result) + 0x2e)));
+    if (call.reg64(a0) != 0)
+        goto recurseFar;
+    call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(v0));
+    call.write<uint16_t>(call.reg(result) + 0x28, 0);
+    call.write<uint16_t>(call.reg(result) + 0x2a, call.reg(v0));
+    call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
+    goto farTraced;
+recurseFar:
+    call.move(a2, to);
+    call.leave(ra, 0x2014f0);
+    call.leave(a1, call.sp() + 0x10);
+    recursed = true;
+    ++innerDepth;
+    bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x2014f0);
+    goto entry;
+farTraced:
+    call.leave64(v0, call.reg64(s2) ^ 0x200ull);
+    call.leave(a0, call.read<uint16_t>((call.reg(result) + 0x2c)));
+    call.leave(v1, 0x200);
+    call.leave(v0, call.reg64(v0) < 0x1ull);
+    if (call.reg64(a0) != call.reg64(v1))
+        goto fromSolid;
+    call.leave64(v0, call.reg64(v0) ^ 0x1ull);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 1);
+        if (c)
+            goto hit;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    goto epilogue;
+fromSolid:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto restoreRa;
+    }
+hit:
+    call.write<uint16_t>(call.reg(result) + 0x28, call.reg(v0));
+    call.leave64(v1, call.read<uint64_t>(call.sp() + 0x10));
+    call.write<uint64_t>(call.reg(result), call.reg64(v1));
+    call.leave64(v0, call.read<uint64_t>(call.sp() + 0x18));
+    call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(s2));
+    call.write<uint64_t>(call.reg(result) + 8, call.reg64(v0));
+    f[0] = call.read<uint32_t>(call.reg(node) + 0x10);
+    call.leave(a0, call.read<uint32_t>(call.reg(node) + 8));
+    call.write<uint32_t>(call.reg(result) + 0x10, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(node) + 0x14);
+    call.write<uint32_t>(call.reg(result) + 0x14, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(node) + 0x18);
+    call.write<uint32_t>(call.reg(result) + 0x18, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(node) + 0x1c);
+    call.write<uint32_t>(call.reg(result) + 0x20, f[1]);
+    f[0] = call.read<uint32_t>(call.sp() + 4);
+    call.write<uint32_t>(call.reg(result) + 0x24, f[0]);
+    if (call.reg64(a0) == 0)
+        goto backContents;
+    call.leave(a1, call.sp() + 0x10);
+    if (call.callGuest(8, kBspPointTest, kPointTested)) return;
+pointTested:
+    call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
+    goto orient;
+backContents:
+    call.leave(v0, call.read<uint16_t>((call.reg(node) + 0xe)));
+    call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(v0));
+orient:
+    f[1] = call.read<uint32_t>(call.sp());
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    if (!bozo::fcond(ctx))
+        goto epilogue;
+    call.leave(v0, call.read<uint16_t>((call.reg(result) + 0x2e)));
+    call.write<uint16_t>(call.reg(result) + 0x2e, call.reg(s2));
+    call.write<uint16_t>(call.reg(result) + 0x2c, call.reg(v0));
+restoreRa:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+epilogue:
+    call.leave64(to, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(node, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(result, call.read<uint64_t>(call.sp() + 0x20));
+    {
+        const uint32_t target = call.reg(ra);
+        call.leave(sp, call.sp() + 0x70);
+        if (innerDepth)
+        {
+            switch (target)
+            {
+            case kWholeTraced:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kWholeTraced))
+                    return;
+                goto wholeTraced;
+            case kNearTraced:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kNearTraced))
+                    return;
+                goto nearTraced;
+            case kFarTraced:
+                --innerDepth;
+                if (bozo::innerReturn(call.ram, call.ctx, call.rt, kFarTraced))
+                    return;
+                goto farTraced;
+            default:
+                break;
+            }
+        }
+        if (recursed && target != 0x201418 && target != 0x201490 && target != 0x2014f0 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        return;
+    }
+}
+TMB_RESUMES(0x201318, 0x20134cu, 0x201380u, 0x201384u, 0x2013b0u, 0x2013d4u, 0x2013d8u, 0x201410u, 0x201418u, 0x201420u, 0x201484u, 0x201490u, 0x2014c4u, 0x2014c8u, 0x2014e4u, 0x2014f0u, 0x201518u, 0x201520u, 0x201570u, 0x201578u, 0x201580u, 0x2015a8u, 0x2015acu);
+TMB_WAITS(0x201318);

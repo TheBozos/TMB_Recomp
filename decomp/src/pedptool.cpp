@@ -1,0 +1,359 @@
+// TMB decompilation: pedptool. Written by hand from the lifted routines; the rest stays lifted.
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+#include "tmb/decomp/lifted.h"
+
+#include <cstdint>
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+// void PedPTool::readPointsFromDisk(PedWorld *world): reads the level's pedestrian points. The file name
+// (dbFilenames_24c450[game +0x1b3db0], 32 bytes each) is copied to sp (strcpy) and the file read to 0x900000
+// (fileReadf). Missing (-2): world +0 = 0, its 20 groups (+0x10, 0x670 bytes each) cleared (two flag bytes 0, the
+// vectors at +0x10 / +0x20 set to 0, 0, 0 by mathfSetFVector), "Pedestrian point (.ped) file does not exist, you
+// should go get it\n". Version word (0x900000) 0x10242000: current; 0x07152000: an old file, converted ("Converting
+// old .ped file ver %8x\n to ver %8x"); else world +0 = 0, groups cleared and "...is of version %8x, need %8x\n".
+// Then the group count (byte +4, at most 20: "File contains %d groups, trimming to MAX_GROUPS (%d)\n") goes to world
+// +0, and per group (s1, from world +0x10): the point count (at most 0x30: "...MAX_POINTS"), the spawn point count (at
+// most 0x12: "...MAX_SPAWN_POINTS"), two 16-byte vectors copied unaligned (ldl/ldr, sdl/sdr pairs: group +0x10, +0x20),
+// the points (32 bytes each) memcpy'd to group +0x30, and the spawn points (3 bytes each) to group +0x630: one byte
+// at a time with two zero bytes after it from old files, as one memcpy from current ones. s1 = the group, s2 = the
+// file cursor (0x900005 on), s5 = the version, s4 = groups left, s3 = spawn points left, s0 the copy target, s6/s7 the
+// strings' page (0x4e0000); s1 (world, then the group) and s2 (a counter in the clearing loops, then the cursor)
+// keep their names. Frame 0xc0, f20 at sp +0xb0.
+TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, groupsLeft = 20, version = 21, s6 = 22, s7 = 23, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFileReadf = 0x1c21d0, kMathfSetFVector = 0x1dc008, kMemcpy = 0x21d008, kPrintf = 0x21d1c8, kStrcpy = 0x21dcd0, kNamed = 0x153a78, kRead = 0x153a84, kMissingVec1 = 0x153ac4, kMissingVec2 = 0x153adc, kMissingReported = 0x153af4, kConversionReported = 0x153b38, kWrongVec1 = 0x153b6c, kWrongVec2 = 0x153b84, kWrongReported = 0x153ba8, kGroupsTrimmed = 0x153be4, kPointsTrimmed = 0x153c2c, kSpawnTrimmed = 0x153c5c, kPointsCopied = 0x153cc8, kOldSpawnCopied = 0x153d04, kSpawnCopied = 0x153d44, kClearMissing = 0x153aa8, kClearWrong = 0x153b50, kOldSpawnLoop = 0x153cf0, kGroupLoop = 0x153c08, kCheckVersion = 0x153afc, kWrongVersion = 0x153b40, kGroups = 0x153bb0, kGroupCount = 0x153bec, kSpawnCount = 0x153c34, kCopyGroup = 0x153c64, kSpawnCopy = 0x153d20, kNoSpawn = 0x153d4c, kNextGroup = 0x153d54, kDone = 0x153d5c, kEpilogue = 0x153d60
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNamed:
+        goto named;
+    case kRead:
+        goto read;
+    case kClearMissing:
+        goto clearMissing;
+    case kMissingVec1:
+        goto missingVec1;
+    case kMissingVec2:
+        goto missingVec2;
+    case kMissingReported:
+        goto missingReported;
+    case kCheckVersion:
+        goto checkVersion;
+    case kConversionReported:
+        goto conversionReported;
+    case kWrongVersion:
+        goto wrongVersion;
+    case kClearWrong:
+        goto clearWrong;
+    case kWrongVec1:
+        goto wrongVec1;
+    case kWrongVec2:
+        goto wrongVec2;
+    case kWrongReported:
+        goto wrongReported;
+    case kGroups:
+        goto groups;
+    case kGroupsTrimmed:
+        goto groupsTrimmed;
+    case kGroupCount:
+        goto groupCount;
+    case kGroupLoop:
+        goto groupLoop;
+    case kPointsTrimmed:
+        goto pointsTrimmed;
+    case kSpawnCount:
+        goto spawnCount;
+    case kSpawnTrimmed:
+        goto spawnTrimmed;
+    case kCopyGroup:
+        goto copyGroup;
+    case kPointsCopied:
+        goto pointsCopied;
+    case kOldSpawnLoop:
+        goto oldSpawnLoop;
+    case kOldSpawnCopied:
+        goto oldSpawnCopied;
+    case kSpawnCopy:
+        goto spawnCopy;
+    case kSpawnCopied:
+        goto spawnCopied;
+    case kNoSpawn:
+        goto noSpawn;
+    case kNextGroup:
+        goto nextGroup;
+    case kDone:
+        goto done;
+    case kEpilogue:
+        goto epilogue;
+    default:
+        return;
+    }
+    call.open64(0xc0, {{s1, 0x30}, {ra, 0xa0}, {s7, 0x90}, {s6, 0x80}, {version, 0x70}, {groupsLeft, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}});
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(a1, 0x1b0000);
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v1, 0x250000);
+    call.leave(v1, call.reg(v1) - 0x3bb0); // dbFilenames_24c450
+    call.move(s1, a0);
+    call.move(a0, sp);
+    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(a1, call.reg(a1) << 5);
+    call.leave(a1, call.reg(a1) + call.reg(v1));
+    if (call.callGuest(8, kStrcpy, kNamed)) return;
+named:
+    call.move(a0, sp);
+    call.leave(a1, 0x900000);
+    if (call.callGuest(8, kFileReadf, kRead)) return;
+read:
+    call.leave(v1, 0xfffffffe);
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v0, 0x10240000);
+        if (c)
+            goto checkVersion;
+    }
+    call.write<uint8_t>(call.reg(s1), 0);
+    call.leave(s0, call.reg(s1) + 0x10);
+    f[20] = 0;
+    call.leave(s1, call.reg(s1) + 0x20);
+    call.leave(s2, 0x13);
+clearMissing:
+    call.write<uint8_t>(call.reg(s0), 0);
+    call.move(a0, s1);
+    call.write<uint8_t>(call.reg(s0) + 1, 0);
+    f[12] = f[20];
+    f[13] = f[20];
+    f[14] = f[20];
+    if (call.callGuest(8, kMathfSetFVector, kMissingVec1)) return;
+missingVec1:
+    call.leave(s1, call.reg(s1) + 0x670);
+    call.leave(a0, call.reg(s0) + 0x20);
+    f[12] = f[20];
+    f[13] = f[20];
+    f[14] = f[20];
+    if (call.callGuest(8, kMathfSetFVector, kMissingVec2)) return;
+missingVec2:
+    call.leave(s2, call.reg(s2) - 0x1);
+    call.leave(s0, call.reg(s0) + 0x670);
+    if (static_cast<int64_t>(call.reg64(s2)) >= 0) { if (call.checkpoint(32, kClearMissing)) { return; } goto clearMissing; }
+    call.leave(a0, 0x4e0000);
+    call.leave(a0, call.reg(a0) + 0x7458);
+    if (call.callGuest(8, kPrintf, kMissingReported)) return;
+missingReported:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    goto epilogue;
+checkVersion:
+    call.leave(version, 0x900000);
+    call.leave(version, call.read<uint32_t>(call.reg(version)));
+    call.leave64(v0, call.reg64(v0) | 0x2000ull);
+    {
+        const bool c = call.reg64(version) == call.reg64(v0);
+        call.leave(v0, 0x7150000);
+        if (c)
+            goto groups;
+    }
+    call.leave64(v0, call.reg64(v0) | 0x2000ull);
+    if (call.reg64(version) != call.reg64(v0))
+    {
+        call.write<uint8_t>(call.reg(s1), 0);
+        goto wrongVersion;
+    }
+    call.leave(a0, 0x4e0000);
+    call.leave(a1, 0x7150000);
+    call.leave(a2, 0x10240000);
+    call.leave(a0, call.reg(a0) + 0x74a0);
+    call.leave64(a1, call.reg64(a1) | 0x2000ull);
+    call.leave64(a2, call.reg64(a2) | 0x2000ull);
+    if (call.callGuest(8, kPrintf, kConversionReported)) return;
+conversionReported:
+    goto groups;
+wrongVersion:
+    call.leave(s0, call.reg(s1) + 0x10);
+    f[20] = 0;
+    call.leave(s1, call.reg(s1) + 0x20);
+    call.leave(s2, 0x13);
+clearWrong:
+    call.write<uint8_t>(call.reg(s0), 0);
+    call.move(a0, s1);
+    call.write<uint8_t>(call.reg(s0) + 1, 0);
+    f[12] = f[20];
+    f[13] = f[20];
+    f[14] = f[20];
+    if (call.callGuest(8, kMathfSetFVector, kWrongVec1)) return;
+wrongVec1:
+    call.leave(s1, call.reg(s1) + 0x670);
+    call.leave(a0, call.reg(s0) + 0x20);
+    f[12] = f[20];
+    f[13] = f[20];
+    f[14] = f[20];
+    if (call.callGuest(8, kMathfSetFVector, kWrongVec2)) return;
+wrongVec2:
+    call.leave(s2, call.reg(s2) - 0x1);
+    call.leave(s0, call.reg(s0) + 0x670);
+    if (static_cast<int64_t>(call.reg64(s2)) >= 0) { if (call.checkpoint(32, kClearWrong)) { return; } goto clearWrong; }
+    call.leave(a2, 0x10240000);
+    call.leave(a0, 0x4e0000);
+    call.leave(a0, call.reg(a0) + 0x74d0);
+    call.move(a1, version);
+    call.leave64(a2, call.reg64(a2) | 0x2000ull);
+    if (call.callGuest(8, kPrintf, kWrongReported)) return;
+wrongReported:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    goto epilogue;
+groups:
+    call.leave(v1, 0x900000);
+    call.leave(v1, call.read<uint8_t>((call.reg(v1) + 4)));
+    call.leave(s2, 0x900000);
+    call.leave64(s2, call.reg64(s2) | 0x5ull);
+    call.move(v0, v1);
+    call.leave(v0, call.reg64(v0) < 0x15ull);
+    call.write<uint8_t>(call.reg(s1), call.reg(v1));
+    if (call.reg64(v0) != 0)
+        goto groupCount;
+    call.leave(a0, 0x4e0000);
+    call.leave64(a1, call.reg64(v1) & 0xffull);
+    call.leave(a0, call.reg(a0) + 0x7510);
+    call.leave(a2, 0x14);
+    if (call.callGuest(8, kPrintf, kGroupsTrimmed)) return;
+groupsTrimmed:
+    call.leave(v1, 0x14);
+    call.write<uint8_t>(call.reg(s1), call.reg(v1));
+groupCount:
+    call.leave(groupsLeft, call.read<uint8_t>(call.reg(s1)));
+    call.leave(s1, call.reg(s1) + 0x10);
+    if (call.reg64(groupsLeft) == 0)
+        goto done;
+    call.leave(s7, 0x4e0000);
+    call.leave(s6, 0x4e0000);
+    call.leave(v1, call.read<uint8_t>(call.reg(s2)));
+groupLoop:
+    call.leave(s2, call.reg(s2) + 1);
+    call.move(v0, v1);
+    call.leave(v0, call.reg64(v0) < 0x31ull);
+    call.write<uint8_t>(call.reg(s1), call.reg(v1));
+    if (call.reg64(v0) != 0)
+        goto spawnCount;
+    call.leave64(a1, call.reg64(v1) & 0xffull);
+    call.leave(a0, call.reg(s7) + 0x7548);
+    call.leave(a2, 0x30);
+    if (call.callGuest(8, kPrintf, kPointsTrimmed)) return;
+pointsTrimmed:
+    call.leave(v1, 0x30);
+    call.write<uint8_t>(call.reg(s1), call.reg(v1));
+spawnCount:
+    call.leave(v1, call.read<uint8_t>(call.reg(s2)));
+    call.leave(s2, call.reg(s2) + 1);
+    call.move(v0, v1);
+    call.leave(v0, call.reg64(v0) < 0x13ull);
+    call.write<uint8_t>(call.reg(s1) + 1, call.reg(v1));
+    if (call.reg64(v0) != 0)
+        goto copyGroup;
+    call.leave64(a1, call.reg64(v1) & 0xffull);
+    call.leave(a0, call.reg(s6) + 0x7580);
+    call.leave(a2, 0x12);
+    if (call.callGuest(8, kPrintf, kSpawnTrimmed)) return;
+spawnTrimmed:
+    call.leave(v1, 0x12);
+    call.write<uint8_t>(call.reg(s1) + 1, call.reg(v1));
+copyGroup:
+    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(s2) + 7), call.reg64(v0)));
+    call.leave64(v0, tmb::decomp::lifted::ldr(call, call.reg(s2), call.reg64(v0)));
+    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(s2) + 0xf), call.reg64(v1)));
+    call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(s2) + 8), call.reg64(v1)));
+    tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x17), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x10), call.reg64(v0));
+    tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x1f), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x18), call.reg64(v1));
+    call.leave(s2, call.reg(s2) + 0x10);
+    call.leave(a0, call.reg(s1) + 0x30);
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(s2) + 7), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, call.reg(s2), call.reg64(a2)));
+    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(s2) + 0xf), call.reg64(v0)));
+    call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(s2) + 8), call.reg64(v0)));
+    tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x27), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x20), call.reg64(a2));
+    tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x2f), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x28), call.reg64(v0));
+    call.leave(s2, call.reg(s2) + 0x10);
+    call.leave(v0, call.read<uint8_t>(call.reg(s1)));
+    call.move(a1, s2);
+    call.leave(s0, call.reg(v0) << 5);
+    call.move(a2, s0);
+    call.leave(s2, call.reg(s2) + call.reg(s0));
+    if (call.callGuest(8, kMemcpy, kPointsCopied)) return;
+pointsCopied:
+    call.leave(v1, 0x7150000);
+    call.leave64(v1, call.reg64(v1) | 0x2000ull);
+    if (call.reg64(version) != call.reg64(v1))
+    {
+        call.leave(v1, call.read<uint8_t>((call.reg(s1) + 1)));
+        goto spawnCopy;
+    }
+    call.leave(s3, call.read<uint8_t>((call.reg(s1) + 1)));
+    call.leave(s0, call.reg(s1) + 0x630);
+    if (call.reg64(s3) == 0)
+        goto noSpawn;
+    call.leave(groupsLeft, call.reg(groupsLeft) - 0x1);
+    call.leave(s1, call.reg(s1) + 0x670);
+oldSpawnLoop:
+    call.move(a0, s0);
+    call.move(a1, s2);
+    call.leave(a2, 1);
+    call.leave(s2, call.reg(s2) + 1);
+    if (call.callGuest(8, kMemcpy, kOldSpawnCopied)) return;
+oldSpawnCopied:
+    call.leave(s3, call.reg(s3) - 0x1);
+    call.write<uint8_t>(call.reg(s0) + 1, 0);
+    call.write<uint8_t>(call.reg(s0) + 2, 0);
+    call.leave(s0, call.reg(s0) + 3);
+    if (call.reg64(s3) != 0) { if (call.checkpoint(32, kOldSpawnLoop)) { return; } goto oldSpawnLoop; }
+    goto nextGroup;
+spawnCopy:
+    call.move(a1, s2);
+    call.leave(a0, call.reg(s1) + 0x630);
+    call.leave(groupsLeft, call.reg(groupsLeft) - 0x1);
+    call.leave(v0, call.reg(v1) << 1);
+    call.leave(s1, call.reg(s1) + 0x670);
+    call.leave(s0, call.reg(v0) + call.reg(v1));
+    call.move(a2, s0);
+    call.leave(s2, call.reg(s2) + call.reg(s0));
+    if (call.callGuest(8, kMemcpy, kSpawnCopied)) return;
+spawnCopied:
+    goto nextGroup;
+noSpawn:
+    call.leave(groupsLeft, call.reg(groupsLeft) - 0x1);
+    call.leave(s1, call.reg(s1) + 0x670);
+nextGroup:
+    if (call.reg64(groupsLeft) != 0) { call.leave(v1, call.read<uint8_t>(call.reg(s2))); if (call.checkpoint(32, kGroupLoop)) { return; } goto groupLoop; }
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+epilogue:
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(version, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(groupsLeft, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.leave(sp, call.sp() + 0xc0);
+    return;
+}
+TMB_RESUMES(0x153a20, 0x153a78u, 0x153a84u, 0x153aa8u, 0x153ac4u, 0x153adcu, 0x153af4u, 0x153afcu, 0x153b38u, 0x153b40u, 0x153b50u, 0x153b6cu, 0x153b84u, 0x153ba8u, 0x153bb0u, 0x153be4u, 0x153becu, 0x153c08u, 0x153c2cu, 0x153c34u, 0x153c5cu, 0x153c64u, 0x153cc8u, 0x153cf0u, 0x153d04u, 0x153d20u, 0x153d44u, 0x153d4cu, 0x153d54u, 0x153d5cu, 0x153d60u);
+TMB_WAITS(0x153a20);

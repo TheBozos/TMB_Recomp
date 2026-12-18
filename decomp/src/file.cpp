@@ -2304,3 +2304,178 @@ done:
 TMB_RESUMES(0x1c21d0, 0x1c221cu, 0x1c2238u, 0x1c2240u, 0x1c2248u, 0x1c2260u, 0x1c2278u, 0x1c2288u, 0x1c2290u, 0x1c22a0u, 0x1c22acu, 0x1c22b4u, 0x1c22ccu, 0x1c22d8u, 0x1c22e0u, 0x1c22ecu);
 TMB_PORT_ORIGINAL(0x1c21d0);
 TMB_WAITS(0x1c21d0);
+// void filePrintCdFiles(_cdFileSystem *dir, int depth): prints the disc's file tree (printf). dir null: the root
+// (cdFileSystemToc), "Root\n" printed at depth 0. dir +0x16 (uint16) its entry count, +0x1c its entry pointers. For
+// each entry: "  " (0x4fb7d0) depth times; entries whose +0x14 (uint16) is 2 are directories: " + %s" (0x4fb7d8, a1 =
+// the entry, its name first), "<<DIR>>\n" (0x4f21f0), and filePrintCdFiles(entry, depth + 1) (the routine calls itself:
+// recursed, the out-call leave as lifted); files: "  -%16s" (0x4fb7e0), then "\tSEC=%8i\tSIZ=%9i\n" (0x4f2200) with the
+// entry's +0x10 (its sector) and +0x18 rounded up to 2048 bytes. The return goes through bozo_jump once it has recursed
+// and ra is not the recursive call's site, as the lifted code does. s4 = dir, s3 = depth, s5 = the next entry index,
+// s6 = the entry pointers, s1 = index * 4, s0 = indents printed then the entry's slot, s2 the strings' page (0x500000).
+// Frame 0x80, saved by hand as the original orders it.
+TMB_ROUTINE(0x1c3420, "filePrintCdFiles__FP13_cdFileSystemi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, depth = 19, dir = 20, next = 21, entries = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFilePrintCdFiles = 0x1c3420, kPrintf = 0x21d1c8, kRootPrinted = 0x1c346c, kIndented = 0x1c34a0, kDirNamePrinted = 0x1c34e0, kDirTagPrinted = 0x1c34ec, kSubtreePrinted = 0x1c34f8, kFileNamePrinted = 0x1c3508, kFileSizePrinted = 0x1c3530, kIndentLoop = 0x1c3498, kEntryLoop = 0x1c3480, kHaveDir = 0x1c3458, kEntries = 0x1c3470, kNoIndent = 0x1c34b4, kEntry = 0x1c34c0, kFile = 0x1c3500, kNextEntry = 0x1c3534, kEpilogue = 0x1c3544
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    bool recursed = false;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kHaveDir:
+        goto haveDir;
+    case kRootPrinted:
+        goto rootPrinted;
+    case kEntries:
+        goto entries;
+    case kEntryLoop:
+        goto entryLoop;
+    case kIndentLoop:
+        goto indentLoop;
+    case kIndented:
+        goto indented;
+    case kNoIndent:
+        goto noIndent;
+    case kEntry:
+        goto entry;
+    case kDirNamePrinted:
+        goto dirNamePrinted;
+    case kDirTagPrinted:
+        goto dirTagPrinted;
+    case kSubtreePrinted:
+        goto subtreePrinted;
+    case kFile:
+        goto file;
+    case kFileNamePrinted:
+        goto fileNamePrinted;
+    case kFileSizePrinted:
+        goto fileSizePrinted;
+    case kNextEntry:
+        goto nextEntry;
+    case kEpilogue:
+        goto epilogue;
+    default:
+        return;
+    }
+    call.leave(sp, call.sp() - 0x80);
+    call.write<uint64_t>(call.sp() + 0x40, call.reg64(dir));
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(depth));
+    call.move(dir, a0);
+    call.write<uint64_t>(call.sp() + 0x70, call.reg64(ra));
+    call.move(depth, a1);
+    call.write<uint64_t>(call.sp() + 0x60, call.reg64(entries));
+    call.write<uint64_t>(call.sp() + 0x50, call.reg64(next));
+    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    if (call.reg64(dir) != 0)
+        goto haveDir;
+    call.leave(v0, 0x490000);
+    call.leave(dir, call.reg(v0) + 0x6c00); // cdFileSystemToc
+haveDir:
+    if (call.reg64(depth) != 0)
+    {
+        call.leave(v0, call.read<uint16_t>((call.reg(dir) + 0x16)));
+        goto entries;
+    }
+    call.leave(a0, 0x500000);
+    call.leave(a0, call.reg(a0) - 0x4838); // "Root" + newline
+    if (call.callGuest(8, kPrintf, kRootPrinted)) return;
+rootPrinted:
+    call.leave(v0, call.read<uint16_t>((call.reg(dir) + 0x16)));
+entries:
+    call.leave(v1, 0);
+    if (call.reg64(v0) == 0)
+        goto epilogue;
+    call.leave(entries, call.reg(dir) + 0x1c);
+entryLoop:
+    call.leave(s0, 0);
+    if (static_cast<int64_t>(call.reg64(depth)) <= 0)
+        goto noIndent;
+    call.leave(next, call.reg(v1) + 1);
+    call.leave(s2, 0x500000);
+    call.leave(s1, call.reg(v1) << 2);
+    call.leave(a0, call.reg(s2) - 0x4830);
+indentLoop:
+    call.leave(s0, call.reg(s0) + 1);
+    if (call.callGuest(8, kPrintf, kIndented)) return;
+indented:
+    call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(depth)));
+    call.leave(a0, call.reg(s2) - 0x4830); // "  "
+    if (call.reg64(v1) != 0) { if (call.checkpoint(32, kIndentLoop)) { return; } goto indentLoop; }
+    call.leave(s0, call.reg(entries) + call.reg(s1));
+    goto entry;
+noIndent:
+    call.leave(next, call.reg(v1) + 1);
+    call.leave(s1, call.reg(v1) << 2);
+    call.leave(s0, call.reg(entries) + call.reg(s1));
+entry:
+    call.leave(v1, 2);
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, call.read<uint16_t>((call.reg(a1) + 0x14)));
+    call.leave(a0, 0x500000);
+    if (call.reg64(v0) != call.reg64(v1))
+        goto file;
+    call.leave(a0, 0x500000);
+    call.leave(a0, call.reg(a0) - 0x4828); // " + %s"
+    if (call.callGuest(8, kPrintf, kDirNamePrinted)) return;
+dirNamePrinted:
+    call.leave(a0, 0x4f0000);
+    call.leave(a0, call.reg(a0) + 0x21f0); // "<<DIR>>" + newline
+    if (call.callGuest(8, kPrintf, kDirTagPrinted)) return;
+dirTagPrinted:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a1, call.reg(depth) + 1);
+    recursed = true;
+    if (call.callGuest(8, kFilePrintCdFiles, kSubtreePrinted)) return;
+    if (BOZO_UNLIKELY(ctx->outcall)) { bozo_leave(call.ram, call.ctx, call.rt, 0x1c34f8); if (ctx->leaving) { return; } }
+subtreePrinted:
+    call.leave(v0, call.read<uint16_t>((call.reg(dir) + 0x16)));
+    goto nextEntry;
+file:
+    call.leave(a0, call.reg(a0) - 0x4820); // "  -%16s"
+    if (call.callGuest(8, kPrintf, kFileNamePrinted)) return;
+fileNamePrinted:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, 0x4f0000);
+    call.leave(a0, call.reg(a0) + 0x2200); // tab "SEC=%8i" tab "SIZ=%9i" newline
+    call.leave(a2, call.read<uint32_t>(call.reg(v1) + 0x18));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x10));
+    call.leave(a2, call.reg(a2) - 0x1);
+    call.leave(a2, call.reg(a2) >> 11);
+    call.leave(a2, call.reg(a2) + 1);
+    call.leave(a2, call.reg(a2) << 11);
+    if (call.callGuest(8, kPrintf, kFileSizePrinted)) return;
+fileSizePrinted:
+    call.leave(v0, call.read<uint16_t>((call.reg(dir) + 0x16)));
+nextEntry:
+    call.move(v1, next);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kEntryLoop)) { return; } goto entryLoop; }
+epilogue:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(entries, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(next, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(dir, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(depth, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    {
+        const uint32_t target = call.reg(ra);
+        call.leave(sp, call.sp() + 0x80);
+        if (recursed && target != 0x1c34f8 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        return;
+    }
+}
+TMB_RESUMES(0x1c3420, 0x1c3458u, 0x1c346cu, 0x1c3470u, 0x1c3480u, 0x1c3498u, 0x1c34a0u, 0x1c34b4u, 0x1c34c0u, 0x1c34e0u, 0x1c34ecu, 0x1c34f8u, 0x1c3500u, 0x1c3508u, 0x1c3530u, 0x1c3534u, 0x1c3544u);
+TMB_WAITS(0x1c3420);

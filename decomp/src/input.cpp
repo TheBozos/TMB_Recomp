@@ -3403,3 +3403,385 @@ usbDevice:
     return finish();
 }
 TMB_RESUMES(0x1d6bc0, 0x1d6c00u, 0x1d6c10u, 0x1d6c18u, 0x1d6c38u, 0x1d6c40u, 0x1d6c58u, 0x1d6c6cu, 0x1d6c80u, 0x1d6c94u, 0x1d6ca8u, 0x1d6cbcu, 0x1d6cd0u, 0x1d6ce4u, 0x1d6cf8u, 0x1d6d00u, 0x1d6d08u, 0x1d6d10u, 0x1d6d18u, 0x1d6d20u, 0x1d6d28u, 0x1d6d68u, 0x1d6da0u, 0x1d6dc8u, 0x1d6e00u, 0x1d6e70u, 0x1d6e94u, 0x1d6ff8u);
+// int inputGetInput(int key, int pad): whether `key` (a pad button bit) counts as pressed. No pad ready
+// (padReady[pad] clear): 0. pad < 0: either pad, inputGetInput(key, 0) || inputGetInput(key, 1) (the routine calls
+// itself: recursed, each call's out-call leave as the lifted code has it). padInputMode 0 (the shell): unless
+// keyWasAlreadyDown[pad], inputGetShellAnalogInput(key, pad) answers: when it reports the key, keyWasAlreadyDown[pad] =
+// 1 and the result is 1; else (and while the key is already down) the plain buttons below. Other modes: with
+// alternateButtons[pad] (v1) 1 or 2 the key is remapped first (compare chains as the original's): layout 1: 0x100 ->
+// 0x4000, 0x200 -> 0x8000, 0x400 -> 0x1000, 0x800 -> 0x2000, 0x1000 -> 0x400, 0x2000 -> 0x800, 0x4000 -> 0x100, 0x8000
+// -> 0x200; layout 2: 0x100 -> 0x2000, 0x200 -> 0x8000, 0x2000 -> 0x200, 0x4000 -> 0x100, 0x8000 -> 0x4000 (others
+// kept). Then the key must be down in inputGetPadButtons(pad) (else 0); in the shell mode it counts
+// once (keyWasAlreadyDown[pad] set: 0, else it becomes 1 and the result is 1); in game modes
+// inputGetAnalogButton(key, pad) gives the pressure, 1 when it reports 0. s0 = key (remapped), s2 = pad, s3 = pad * 4,
+// s1 the result of the two-pad case or &keyWasAlreadyDown[pad]. Frame 0x50, saved by hand as the original orders it.
+TMB_ROUTINE(0x1d8770, "inputGetInput__Fii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, key = 16, s1 = 17, pad = 18, padOffset = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInputGetPadButtons = 0x1d8430, kInputGetInput = 0x1d8770, kInputGetAnalogButton = 0x1d8a00, kInputGetShellAnalogInput = 0x1d8c58, kPad0Done = 0x1d87c4, kPad1Done = 0x1d87d8, kShellAnalog = 0x1d8814, kHaveButtons = 0x1d898c, kHaveAnalog = 0x1d89cc, kEitherPad = 0x1d87e4, kOnePad = 0x1d87ec, kRemap = 0x1d8828, kKeyAbove0x100 = 0x1d886c, kKeyAbove0x800 = 0x1d8880, kKeyAbove0x2000 = 0x1d88a4, kKey0x100 = 0x1d88c0, kKey0x100Layout2 = 0x1d88d0, kKey0x200 = 0x1d88dc, kKey0x200Layout2 = 0x1d88f0, kKey0x400 = 0x1d88fc, kKey0x800 = 0x1d890c, kKey0x1000 = 0x1d8920, kKey0x2000 = 0x1d8930, kKey0x2000Layout2 = 0x1d8944, kKey0x4000 = 0x1d8950, kKey0x4000Layout2 = 0x1d8964, kKey0x8000 = 0x1d8970, kKey0x8000Layout2 = 0x1d8980, kButtons = 0x1d8984, kAnalog = 0x1d89c4, kNotPressed = 0x1d89d8, kReturnA0 = 0x1d89dc, kEpilogue = 0x1d89e0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    bool recursed = false;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kPad0Done:
+        goto pad0Done;
+    case kPad1Done:
+        goto pad1Done;
+    case kEitherPad:
+        goto eitherPad;
+    case kOnePad:
+        goto onePad;
+    case kShellAnalog:
+        goto shellAnalog;
+    case kRemap:
+        goto remap;
+    case kKeyAbove0x100:
+        goto keyAbove0x100;
+    case kKeyAbove0x800:
+        goto keyAbove0x800;
+    case kKeyAbove0x2000:
+        goto keyAbove0x2000;
+    case kKey0x100:
+        goto key0x100;
+    case kKey0x100Layout2:
+        goto key0x100Layout2;
+    case kKey0x200:
+        goto key0x200;
+    case kKey0x200Layout2:
+        goto key0x200Layout2;
+    case kKey0x400:
+        goto key0x400;
+    case kKey0x800:
+        goto key0x800;
+    case kKey0x1000:
+        goto key0x1000;
+    case kKey0x2000:
+        goto key0x2000;
+    case kKey0x2000Layout2:
+        goto key0x2000Layout2;
+    case kKey0x4000:
+        goto key0x4000;
+    case kKey0x4000Layout2:
+        goto key0x4000Layout2;
+    case kKey0x8000:
+        goto key0x8000;
+    case kKey0x8000Layout2:
+        goto key0x8000Layout2;
+    case kButtons:
+        goto buttons;
+    case kHaveButtons:
+        goto haveButtons;
+    case kAnalog:
+        goto analog;
+    case kHaveAnalog:
+        goto haveAnalog;
+    case kNotPressed:
+        goto notPressed;
+    case kReturnA0:
+        goto returnA0;
+    case kEpilogue:
+        goto epilogue;
+    default:
+        return;
+    }
+    call.leave(sp, call.sp() - 0x50);
+    call.leave(v0, 0x670000);
+    call.write<uint64_t>(call.sp() + 0x20, call.reg64(pad));
+    call.leave(v0, call.reg(v0) - 0x340); // padReady
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(padOffset));
+    call.move(pad, a1);
+    call.write<uint64_t>(call.sp(), call.reg64(key));
+    call.leave(padOffset, call.reg(pad) << 2);
+    call.write<uint64_t>(call.sp() + 0x40, call.reg64(ra));
+    call.leave(v0, call.reg(padOffset) + call.reg(v0));
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    call.move(key, a0);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, 0);
+    if (call.reg64(v1) == 0)
+        goto returnA0;
+    call.leave(v0, call.read<uint32_t>(sym::padInputMode));
+    if (static_cast<int64_t>(call.reg64(pad)) >= 0)
+        goto onePad;
+    call.leave(s1, 0);
+    call.move(a0, key);
+    call.leave(a1, 0);
+    recursed = true;
+    if (call.callGuest(8, kInputGetInput, kPad0Done)) return;
+    if (BOZO_UNLIKELY(ctx->outcall)) { bozo_leave(call.ram, call.ctx, call.rt, 0x1d87c4); if (ctx->leaving) { return; } }
+pad0Done:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(s1, 1);
+        goto eitherPad;
+    }
+    call.move(a0, key);
+    call.leave(a1, 1);
+    recursed = true;
+    if (call.callGuest(8, kInputGetInput, kPad1Done)) return;
+    if (BOZO_UNLIKELY(ctx->outcall)) { bozo_leave(call.ram, call.ctx, call.rt, 0x1d87d8); if (ctx->leaving) { return; } }
+pad1Done:
+    call.move(a0, s1);
+    if (call.reg64(v0) == 0)
+        goto returnA0;
+    call.leave(s1, 1);
+eitherPad:
+    call.move(a0, s1);
+    goto returnA0;
+onePad:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x670000);
+        if (c)
+            goto remap;
+    }
+    call.leave(v0, 0x670000);
+    call.leave(v0, call.reg(v0) - 0x400); // keyWasAlreadyDown
+    call.leave(s1, call.reg(padOffset) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.move(a0, key);
+    if (call.reg64(v1) != 0)
+        goto buttons;
+    call.move(a1, pad);
+    if (call.callGuest(8, kInputGetShellAnalogInput, kShellAnalog)) return;
+shellAnalog:
+    call.leave(v1, 1);
+    if (call.reg64(v0) == 0)
+        goto buttons;
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(s1), call.reg(v1));
+    goto epilogue;
+remap:
+    call.leave(v0, call.reg(v0) - 0x3e0);
+    call.leave(v0, call.reg(padOffset) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, 0x800);
+    if (call.reg64(v1) == 0)
+        goto buttons;
+    {
+        const bool c = call.reg64(key) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(key)) < 2049);
+        if (c)
+            goto key0x800;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x200);
+        if (c)
+            goto keyAbove0x800;
+    }
+    {
+        const bool c = call.reg64(key) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(key)) < 513);
+        if (c)
+            goto key0x200;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x100);
+        if (c)
+            goto keyAbove0x100;
+    }
+    {
+        const bool c = call.reg64(key) == call.reg64(v0);
+        call.leave(v0, 1);
+        if (c)
+            goto key0x100;
+    }
+    goto buttons;
+keyAbove0x100:
+    call.leave(v0, 0x400);
+    {
+        const bool c = call.reg64(key) == call.reg64(v0);
+        call.leave(v0, 1);
+        if (c)
+            goto key0x400;
+    }
+    goto buttons;
+keyAbove0x800:
+    call.leave(v0, 0x2000);
+    {
+        const bool c = call.reg64(key) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(key)) < 8193);
+        if (c)
+            goto key0x2000;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x1000);
+        if (c)
+            goto keyAbove0x2000;
+    }
+    {
+        const bool c = call.reg64(key) == call.reg64(v0);
+        call.leave(v0, 1);
+        if (c)
+            goto key0x1000;
+    }
+    goto buttons;
+keyAbove0x2000:
+    call.leave(a0, 0x4000);
+    call.leave(v0, 0x8000);
+    if (call.reg64(key) == call.reg64(a0))
+        goto key0x4000;
+    {
+        const bool c = call.reg64(key) == call.reg64(v0);
+        call.leave(v0, 1);
+        if (c)
+            goto key0x8000;
+    }
+    goto buttons;
+key0x100:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave64(v1, call.reg64(v1) ^ 0x2ull);
+        if (c)
+            goto key0x100Layout2;
+    }
+    call.leave(key, 0x4000);
+    goto buttons;
+key0x100Layout2:
+    call.leave(v0, 0x2000);
+    if (call.reg64(v1) == 0)
+        call.leave64(key, call.reg64(v0));
+    goto buttons;
+key0x200:
+    call.leave(v0, 1);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave64(v1, call.reg64(v1) ^ 0x2ull);
+        if (c)
+            goto key0x200Layout2;
+    }
+    call.leave(key, 0x8000);
+    goto buttons;
+key0x200Layout2:
+    call.leave(v0, 0x8000);
+    if (call.reg64(v1) == 0)
+        call.leave64(key, call.reg64(v0));
+    goto buttons;
+key0x400:
+    if (call.reg64(v1) == call.reg64(v0))
+    {
+        call.leave(key, 0x1000);
+        goto buttons;
+    }
+    goto buttons;
+key0x800:
+    call.leave(v0, 1);
+    if (call.reg64(v1) == call.reg64(v0))
+    {
+        call.leave(key, 0x2000);
+        goto buttons;
+    }
+    goto buttons;
+key0x1000:
+    if (call.reg64(v1) == call.reg64(v0))
+    {
+        call.leave(key, 0x400);
+        goto buttons;
+    }
+    goto buttons;
+key0x2000:
+    call.leave(v0, 1);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave64(v1, call.reg64(v1) ^ 0x2ull);
+        if (c)
+            goto key0x2000Layout2;
+    }
+    call.leave(key, 0x800);
+    goto buttons;
+key0x2000Layout2:
+    call.leave(v0, 0x200);
+    if (call.reg64(v1) == 0)
+        call.leave64(key, call.reg64(v0));
+    goto buttons;
+key0x4000:
+    call.leave(v0, 1);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave64(v1, call.reg64(v1) ^ 0x2ull);
+        if (c)
+            goto key0x4000Layout2;
+    }
+    call.leave(key, 0x100);
+    goto buttons;
+key0x4000Layout2:
+    call.leave(v0, 0x100);
+    if (call.reg64(v1) == 0)
+        call.leave64(key, call.reg64(v0));
+    goto buttons;
+key0x8000:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave64(v0, call.reg64(v1) ^ 0x2ull);
+        if (c)
+            goto key0x8000Layout2;
+    }
+    call.leave(key, 0x200);
+    goto buttons;
+key0x8000Layout2:
+    if (call.reg64(v0) == 0)
+        call.leave64(key, call.reg64(a0));
+buttons:
+    call.move(a0, pad);
+    if (call.callGuest(8, kInputGetPadButtons, kHaveButtons)) return;
+haveButtons:
+    call.leave64(v0, call.reg64(v0) & call.reg64(key));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::padInputMode));
+        if (c)
+            goto notPressed;
+    }
+    call.move(a0, key);
+    if (call.reg64(v0) != 0)
+        goto analog;
+    call.leave(v0, 0x670000);
+    call.leave(v0, call.reg(v0) - 0x400); // keyWasAlreadyDown
+    call.leave(v0, call.reg(padOffset) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, 0);
+    if (call.reg64(v1) != 0)
+        goto returnA0;
+    call.leave(a0, 1);
+    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    goto returnA0;
+analog:
+    call.move(a1, pad);
+    if (call.callGuest(8, kInputGetAnalogButton, kHaveAnalog)) return;
+haveAnalog:
+    call.leave(a0, 1);
+    if (call.reg64(v0) != 0)
+        call.leave64(a0, call.reg64(v0));
+    goto returnA0;
+notPressed:
+    call.leave(a0, 0);
+returnA0:
+    call.move(v0, a0);
+epilogue:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(padOffset, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(pad, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(key, call.read<uint64_t>(call.sp()));
+    {
+        const uint32_t target = call.reg(ra);
+        call.leave(sp, call.sp() + 0x50);
+        if (recursed && target != 0x1d87c4 && target != 0x1d87d8 && bozo_jump(call.ram, call.ctx, call.rt, target)) return;
+        return;
+    }
+}
+TMB_RESUMES(0x1d8770, 0x1d87c4u, 0x1d87d8u, 0x1d87e4u, 0x1d87ecu, 0x1d8814u, 0x1d8828u, 0x1d886cu, 0x1d8880u, 0x1d88a4u, 0x1d88c0u, 0x1d88d0u, 0x1d88dcu, 0x1d88f0u, 0x1d88fcu, 0x1d890cu, 0x1d8920u, 0x1d8930u, 0x1d8944u, 0x1d8950u, 0x1d8964u, 0x1d8970u, 0x1d8980u, 0x1d8984u, 0x1d898cu, 0x1d89c4u, 0x1d89ccu, 0x1d89d8u, 0x1d89dcu, 0x1d89e0u);
+TMB_WAITS(0x1d8770);

@@ -2992,3 +2992,143 @@ nextRecord:
 TMB_RESUMES(0x1f89b8, 0x1f8a1cu, 0x1f8a28u, 0x1f8a38u, 0x1f8a68u, 0x1f8ab4u, 0x1f8abcu, 0x1f8ae8u, 0x1f8aecu, 0x1f8af4u, 0x1f8b04u, 0x1f8b10u, 0x1f8b3cu, 0x1f8b40u, 0x1f8b48u, 0x1f8bf4u, 0x1f8c24u, 0x1f8c2cu, 0x1f8c6cu);
 TMB_PORT_ORIGINAL(0x1f89b8);
 TMB_WAITS(0x1f89b8);
+// int texmActivateBitBlitTexture(int tex, QwData *dest): makes texture `tex` resident in VRAM for a blit.
+// texInfo[tex] (16 bytes: +0 its GS packet, +4 its VRAM word: bit 31 = resident, low 14 bits the base). The texture
+// counts as used (texLastUsedCnt++). Already resident: dest's halfword 0 keeps its top two bits and takes the packet's TEX0
+// base (packet +0x34 & 0x3fff), which is returned. Else nextVramAddr = texmFindVramSpace(tex); texInfo +4 becomes
+// resident with that base; dest's halfword likewise (base & 0x3fff | its top bits); the packet's TEX0 (packet +0x30) gets the
+// base in its bits 32..45; then the upload: two quadwords on the stack cleared (por) with DMA tags at sp +0 (0x50000000 = CALL,
+// address the packet + 0x10, which returns) and sp +0x10 (0x70000000 = END);
+// FlushCache(0), sceGsSyncPath(0, 0), GIF DMA (channel 2, device path): D2_QWC = 0, D2_TADR = sp & 0x7fffffff, D_STAT
+// = 4, D2_CHCR = 0x145; sceGsSyncPath(0, 0); returns nextVramAddr. s1 = &texInfo[tex], s2 = its packet + 0x20 (the
+// GS registers block), s0 = dest. Frame 0x60.
+TMB_ROUTINE(0x1f9500, "texmActivateBitBlitTexture__FiP6QwData", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, dest = 16, info = 17, regs = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kTexmFindVramSpace = 0x1f98e8, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kHaveSpace = 0x1f9578, kFlushed = 0x1f9610, kSynced = 0x1f961c, kUploaded = 0x1f966c, kNotResident = 0x1f9570, kDone = 0x1f9670
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    const auto finish = [&] { call.close64(0x60, {{regs, 0x40}, {info, 0x30}, {dest, 0x20}, {ra, 0x50}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNotResident:
+        goto notResident;
+    case kHaveSpace:
+        goto haveSpace;
+    case kFlushed:
+        goto flushed;
+    case kSynced:
+        goto synced;
+    case kUploaded:
+        goto uploaded;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x60, {{regs, 0x40}, {info, 0x30}, {dest, 0x20}, {ra, 0x50}});
+    call.move(a2, a0);
+    call.leave(v0, 0x4d0000);
+    call.leave(v0, call.reg(v0) + 0x1930); // texInfo
+    call.leave(v1, call.reg(a2) << 4);
+    call.leave(info, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(sym::texLastUsedCnt));
+    call.leave(v0, call.read<uint32_t>(call.reg(info)));
+    call.leave(a0, call.reg(a0) + 1);
+    call.leave(v1, call.read<uint32_t>(call.reg(info) + 4));
+    call.leave(regs, call.reg(v0) + 0x20);
+    call.write<uint32_t>(sym::texLastUsedCnt, call.reg(a0));
+    call.leave64(v0, call.read<uint32_t>(call.reg(regs) + 0x14));
+    call.leave64(v0, call.reg64(v0) & 0x3fffull);
+    call.leave64(a0, call.reg64(v0) << 32);
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a0)) >> 32));
+    call.move(dest, a1);
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+        goto notResident;
+    call.leave(v1, call.read<uint16_t>(call.reg(dest)));
+    call.move(v0, a0);
+    call.leave64(v1, call.reg64(v1) & 0xc000ull);
+    call.leave64(v1, call.reg64(v1) | call.reg64(a0));
+    call.write<uint16_t>(call.reg(dest), call.reg(v1));
+    goto done;
+notResident:
+    call.move(a0, a2);
+    if (call.callGuest(8, kTexmFindVramSpace, kHaveSpace)) return;
+haveSpace:
+    call.leave(v1, call.read<uint32_t>(call.reg(info) + 4));
+    call.leave(a0, 0xffffc000);
+    call.leave64(a1, call.reg64(v0) & 0x3fffull);
+    call.leave(a2, 0x80000000);
+    call.leave64(v1, call.reg64(v1) & call.reg64(a0));
+    call.write<uint32_t>(sym::nextVramAddr, call.reg(v0));
+    call.leave64(v1, call.reg64(v1) | call.reg64(a1));
+    call.leave64(v0, call.reg64(v0) & 0x3fffull);
+    call.leave64(v1, call.reg64(v1) | call.reg64(a2));
+    call.leave(a1, call.read<uint16_t>(sym::nextVramAddr));
+    call.write<uint32_t>(call.reg(info) + 4, call.reg(v1));
+    call.leave(a2, 0xffffc000);
+    call.leave64(a2, call.reg64(a2) << 16);
+    call.leave64(a2, call.reg64(a2) | 0xffffull);
+    call.leave64(a2, call.reg64(a2) << 16);
+    call.leave64(a2, call.reg64(a2) | 0xffffull);
+    call.leave64(a1, call.reg64(a1) & 0x3fffull);
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave(v1, call.read<uint16_t>(call.reg(dest)));
+    call.leave(a3, 0x50000000);
+    call.leave(t0, 0x70000000);
+    call.leave(a0, 0);
+    call.leave64(v1, call.reg64(v1) & 0xc000ull);
+    call.leave64(a1, call.reg64(v1) | call.reg64(a1));
+    call.write<uint16_t>(call.reg(dest), call.reg(a1));
+    call.leave64(v1, call.read<uint64_t>(call.reg(regs) + 0x10));
+    call.leave64(v1, call.reg64(v1) & call.reg64(a2));
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    call.write<uint64_t>(call.reg(regs) + 0x10, call.reg64(v1));
+    call.leaveCopy(v0, 0);
+    tmb::decomp::lifted::st128(call, call.sp(), &call.ctx->r[v0]);
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x10), &call.ctx->r[v0]);
+    call.leave(v0, call.read<uint32_t>(call.reg(info)));
+    call.write<uint32_t>(call.sp(), call.reg(a3));
+    call.leave(v0, call.reg(v0) + 0x10);
+    call.write<uint32_t>(call.sp() + 0x10, call.reg(t0));
+    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(v1, 0x10000000);
+    call.leave(v0, 0x7fff0000);
+    call.leave64(v1, call.reg64(v1) | 0xa020ull);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(a0, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D2_QWC
+    call.leave64(a1, call.reg64(sp) & call.reg64(v0));
+    call.leave64(a0, call.reg64(a0) | 0xa030ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(a1)); // D2_TADR
+    call.leave(v1, 0x10000000);
+    call.leave64(v1, call.reg64(v1) | 0xe010ull);
+    call.leave(a0, 4);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D_STAT
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xa000ull);
+    call.leave(v1, 0x145);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D2_CHCR
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kUploaded)) return;
+uploaded:
+    call.leave(v0, call.read<uint32_t>(sym::nextVramAddr));
+done:
+    return finish();
+}
+TMB_RESUMES(0x1f9500, 0x1f9570u, 0x1f9578u, 0x1f9610u, 0x1f961cu, 0x1f966cu, 0x1f9670u);
+TMB_WAITS(0x1f9500);

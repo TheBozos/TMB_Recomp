@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -1013,3 +1014,259 @@ sameSize:
     return;
 }
 TMB_RESUMES(0x209718, 0x209860u, 0x209870u, 0x209884u, 0x209898u, 0x209920u, 0x209930u, 0x209940u, 0x209950u, 0x20996cu, 0x209988u, 0x2099a4u, 0x2099c4u, 0x2099e4u);
+// void _clearEach(void) (libmpeg's IPU reset): o_sp_dcr = 0, o_isTop32dirty = 1; with interrupts off (di, each turn
+// a checkpoint) it waits until COP0 Status (register 12) has EIE (bit 16) clear; then holds the DMA controller (device
+// path: D_ENABLEW = D_ENABLER | 0x10000), stops channels 3, 4 and 9 (D3_CHCR, D4_CHCR, D9_CHCR = 0), releases it
+// (D_ENABLEW = D_ENABLER & ~0x10000), enables interrupts (ei), clears their QWC (D3_QWC, D4_QWC, D9_QWC = 0), resets
+// the IPU (IPU_CTRL = 0x40000000: RST) and tail-jumps to sceIpuSync(0, 0). a2 = D_ENABLER's address (a1 holds
+// D_ENABLEW's), a3 = the suspend bit.
+TMB_ROUTINE(0x209360, "_clearEach", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, enabler = 6, suspendBit = 7
+    };
+    enum : uint32_t
+    {
+        kSceIpuSync = 0x20f5f8, kWaitEie = 0x209378
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kWaitEie:
+        goto waitEie;
+    default:
+        return;
+    }
+    call.leave(v1, 1);
+    call.leave(v0, 0x4e0000);
+    call.leave(a0, 0x4e0000);
+    call.write<uint32_t>(call.reg(v0) + 0x22fc, 0); // o_sp_dcr
+    call.write<uint32_t>(call.reg(a0) + 0x20e4, call.reg(v1)); // o_isTop32dirty
+    call.leave(v1, 0x10000);
+waitEie:
+    ctx->pc = 0x209378;
+    bozo_set_interrupts(call.ram, call.ctx, call.rt, false);
+    /* no caches, no pipeline to drain */
+    call.leave(v0, (ctx->pc = 0x209380, bozo_cop0_read(call.ctx, call.rt, 12)));
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    if (call.reg64(v0) != 0) { if (call.checkpoint(32, kWaitEie)) { return; } goto waitEie; }
+    call.leave(enabler, 0x10000000);
+    call.leave(suspendBit, 0x10000);
+    call.leave64(enabler, call.reg64(enabler) | 0xf520ull);
+    call.leave(a1, 0x10000000);
+    call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(enabler))); // D_ENABLER
+    call.leave64(a1, call.reg64(a1) | 0xf590ull);
+    call.leave(v1, 0x10000000);
+    call.leave(a0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | call.reg64(suspendBit));
+    call.leave64(v1, call.reg64(v1) | 0xb000ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a1), call.reg(v0)); // D_ENABLEW
+    call.leave64(a0, call.reg64(a0) | 0xb400ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D3_CHCR
+    call.leave(v0, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), 0); // D4_CHCR
+    call.leave64(v0, call.reg64(v0) | 0xd400ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D9_CHCR
+    call.leave(v1, 0xfffe0000);
+    call.leave64(v1, call.reg64(v1) | 0xffffull);
+    call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(enabler))); // D_ENABLER
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a1), call.reg(v0)); // D_ENABLEW
+    ctx->pc = 0x2093ec;
+    bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
+    call.leave(v0, 0x10000000);
+    call.leave(a0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xb020ull);
+    call.leave64(a0, call.reg64(a0) | 0xb420ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D3_QWC
+    call.leave(v1, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), 0); // D4_QWC
+    call.leave64(v1, call.reg64(v1) | 0xd420ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D9_QWC
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0x2010ull);
+    call.leave(v1, 0x40000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // IPU_CTRL
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    call.jumpGuest(kSceIpuSync);
+    return;
+}
+TMB_RESUMES(0x209360, 0x209378u);
+
+// void _sendDataToIPU(void *data, int qwords): builds a DMA chain for channel 4 (toIPU) in the tag buffer o_bstag
+// (0x74c000, uncached: | 0x20000000) and starts it. While qwords remain: n = min(qwords, 0xff40); a tag (64-bit) =
+// (data & 0x0fffffff) << 32 | id << 28 | (n + 15) / 16 (the quadword count: an arithmetic shift of n + 30 when n + 15
+// is negative), id 3 (REF) while more follows, else 0 (REFE); data += n, the tag pointer + 16. Then D4_TADR = o_bstag &
+// 0x0fffffff, D4_QWC = 0, D4_CHCR = 0x105 (chain mode, start) through the device path. t2 = data, t0 = what is left, t3
+// the tag pointer, t1 = 0xff40, t4 = 0x0fffffff, t6 = 3 (REF), t5 = -1, t7 the buffers' page (0x750000).
+TMB_ROUTINE(0x2094c8, "_sendDataToIPU", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, left = 8, maxChunk = 9, data = 10, tag = 11, physMask = 12, minusOne = 13, refId = 14, page = 15
+    };
+    enum : uint32_t
+    {
+        kTagLoop = 0x209508, kStart = 0x209560
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kTagLoop:
+        goto tagLoop;
+    case kStart:
+        goto start;
+    default:
+        return;
+    }
+    call.leave(page, 0x750000);
+    call.leave(v0, 0xfff0000);
+    call.leave(v1, call.reg(page) - 0x4000); // o_bstag
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.leave(a2, 0x20000000);
+    call.leave64(tag, call.reg64(v1) | call.reg64(a2));
+    call.move(left, a1);
+    call.move(data, a0);
+    if (static_cast<int64_t>(call.reg64(left)) <= 0)
+        goto start;
+    call.leave(maxChunk, 0xf0000);
+    call.leave(physMask, 0xfff0000);
+    call.leave64(maxChunk, call.reg64(maxChunk) | 0xff40ull);
+    call.leave64(physMask, call.reg64(physMask) | 0xffffull);
+    call.leave(refId, 3);
+    call.leave(minusOne, 0xffffffff);
+tagLoop:
+    call.leave(v0, static_cast<int64_t>(call.reg64(maxChunk)) < static_cast<int64_t>(call.reg64(left)));
+    call.move(a3, maxChunk);
+    if (call.reg64(v0) == 0)
+        call.leave64(a3, call.reg64(left));
+    call.leave(v1, 0);
+    call.leave(a2, call.reg(a3) + 0xf);
+    call.leave(v0, call.reg(a3) + 0x1e);
+    call.leave(a1, static_cast<int64_t>(call.reg64(minusOne)) < static_cast<int64_t>(call.reg64(a2)));
+    call.leave(left, call.reg(left) - call.reg(a3));
+    if (call.reg64(a1) != 0)
+        call.leave64(v0, call.reg64(a2));
+    call.leave64(a0, call.reg64(data) & call.reg64(physMask));
+    if (call.reg64(left) != 0)
+        call.leave64(v1, call.reg64(refId));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 4));
+    call.leave64(a0, call.reg64(a0) << 32);
+    call.leave64(v1, call.reg64(v1) << 28);
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave64(a0, call.reg64(a0) | call.reg64(v1));
+    call.leave64(v0, call.reg64(v0) >> 32);
+    call.leave(data, call.reg(data) + call.reg(a3));
+    call.leave64(a0, call.reg64(a0) | call.reg64(v0));
+    call.write<uint64_t>(call.reg(tag), call.reg64(a0));
+    call.leave(tag, call.reg(tag) + 0x10);
+    if (static_cast<int64_t>(call.reg64(left)) > 0) { if (call.checkpoint(32, kTagLoop)) { return; } goto tagLoop; }
+start:
+    call.leave(v0, 0xfff0000);
+    call.leave(a0, call.reg(page) - 0x4000);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(v1, 0x10000000);
+    call.leave64(a0, call.reg64(a0) & call.reg64(v0));
+    call.leave64(v1, call.reg64(v1) | 0xb430ull);
+    call.leave(v0, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D4_TADR
+    call.leave64(v0, call.reg64(v0) | 0xb420ull);
+    call.leave(v1, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // D4_QWC
+    call.leave64(v1, call.reg64(v1) | 0xb400ull);
+    call.leave(v0, 0x105);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(v0)); // D4_CHCR
+    return;
+}
+TMB_RESUMES(0x2094c8, 0x209508u, 0x209560u);
+
+// void _setDefaultQM(sceMpeg *mp, void *matrices): loads the IPU's default quantizer matrices. _dispatchMpegCallback(
+// o_theSceMpeg, {2}) (the "set QM" begin callback, its argument word at sp +0), waitIpuIdle(), IPU_CMD (0x10002000) =
+// 0 (through the device path), waitIpuIdle(); channel 4 (toIPU) sends the 4 quadwords: D4_MADR = matrices & 0x0fffffff,
+// D4_QWC = 4, D4_CHCR = 0x101 (start); sendIpuCommand(mp) (a0 = mp, as left), waitIpuIdle(), _dispatchMpegCallback(
+// o_theSceMpeg, {3}) (end). s2 = mp, s0 = matrices, s1 the libmpeg page (0x4e0000).
+TMB_ROUTINE(0x209b48, "_setDefaultQM", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, matrices = 16, page = 17, mp = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kDispatchMpegCallback = 0x208be8, kSendIpuCommand = 0x20ce48, kWaitIpuIdle = 0x20ce78, kBegan = 0x209b7c, kIdle1 = 0x209b84, kIdle2 = 0x209b94, kCommandSent = 0x209bd4, kIdle3 = 0x209bdc, kEnded = 0x209bf0
+    };
+    const auto finish = [&] { call.close64(0x60, {{mp, 0x40}, {page, 0x30}, {matrices, 0x20}, {ra, 0x50}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kBegan:
+        goto began;
+    case kIdle1:
+        goto idle1;
+    case kIdle2:
+        goto idle2;
+    case kCommandSent:
+        goto commandSent;
+    case kIdle3:
+        goto idle3;
+    case kEnded:
+        goto ended;
+    default:
+        return;
+    }
+    call.open64(0x60, {{mp, 0x40}, {page, 0x30}, {matrices, 0x20}, {ra, 0x50}});
+    call.leave(v0, 2);
+    call.move(mp, a0);
+    call.leave(page, 0x4e0000);
+    call.move(matrices, a1);
+    call.leave(a0, call.read<uint32_t>(call.reg(page) + 0x20ac)); // o_theSceMpeg
+    call.write<uint32_t>(call.sp(), call.reg(v0));
+    call.move(a1, sp);
+    if (call.callGuest(8, kDispatchMpegCallback, kBegan)) return;
+began:
+    if (call.callGuest(8, kWaitIpuIdle, kIdle1))
+        return;
+idle1:
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0x2000ull);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0); // IPU_CMD
+    if (call.callGuest(8, kWaitIpuIdle, kIdle2)) return;
+idle2:
+    call.leave(v0, 0xfff0000);
+    call.leave(v1, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave64(v1, call.reg64(v1) | 0xb410ull);
+    call.leave64(matrices, call.reg64(matrices) & call.reg64(v0));
+    call.leave(a0, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(matrices)); // D4_MADR
+    call.leave64(a0, call.reg64(a0) | 0xb420ull);
+    call.leave(v1, 4);
+    call.leave(v0, 0x10000000);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v1)); // D4_QWC
+    call.leave64(v0, call.reg64(v0) | 0xb400ull);
+    call.leave(v1, 0x101);
+    call.move(a0, mp);
+    tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D4_CHCR
+    if (call.callGuest(8, kSendIpuCommand, kCommandSent)) return;
+commandSent:
+    if (call.callGuest(8, kWaitIpuIdle, kIdle3))
+        return;
+idle3:
+    call.leave(a0, call.read<uint32_t>(call.reg(page) + 0x20ac));
+    call.leave(v0, 3);
+    call.write<uint32_t>(call.sp(), call.reg(v0));
+    call.move(a1, sp);
+    if (call.callGuest(8, kDispatchMpegCallback, kEnded)) return;
+ended:
+    return finish();
+}
+TMB_RESUMES(0x209b48, 0x209b7cu, 0x209b84u, 0x209b94u, 0x209bd4u, 0x209bdcu, 0x209bf0u);

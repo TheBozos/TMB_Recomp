@@ -1115,3 +1115,400 @@ endTag:
 }
 TMB_RESUMES(0x1e9bc0, 0x1e9c50u, 0x1e9c5cu, 0x1e9c90u, 0x1e9cd0u, 0x1e9cdcu, 0x1e9ce4u, 0x1e9ce8u, 0x1e9d50u, 0x1e9db8u, 0x1e9dfcu, 0x1e9e18u, 0x1e9e24u, 0x1e9e28u, 0x1e9ea4u, 0x1e9ef8u, 0x1e9f18u, 0x1e9f38u, 0x1e9f5cu, 0x1e9f6cu, 0x1e9fdcu, 0x1e9fecu, 0x1ea044u, 0x1ea084u, 0x1ea0b8u, 0x1ea0c0u, 0x1ea0d4u, 0x1ea114u, 0x1ea148u, 0x1ea14cu, 0x1ea1c8u, 0x1ea22cu, 0x1ea248u, 0x1ea27cu, 0x1ea284u, 0x1ea28cu, 0x1ea29cu, 0x1ea2d0u, 0x1ea300u, 0x1ea348u, 0x1ea3b0u, 0x1ea3d0u, 0x1ea3ecu, 0x1ea3f8u, 0x1ea44cu, 0x1ea474u, 0x1ea490u, 0x1ea4c4u, 0x1ea4e0u, 0x1ea4ecu, 0x1ea500u, 0x1ea520u, 0x1ea53cu, 0x1ea544u, 0x1ea554u, 0x1ea558u);
 TMB_PORT_ORIGINAL(0x1e9bc0);
+// void pktGetLightDir(float (*out)[4]): copies the light-direction matrix the VU0 registers hold (vf7, vf8, vf9) to
+// out's three rows (16 bytes each, as sqc2 stores them).
+TMB_ROUTINE(0x1ea5b8, "pktGetLightDir__FPA3_f", leaf, none)
+{
+    enum
+    {
+        a0 = 4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    tmb::decomp::lifted::st128(call, call.reg(a0), &vf[7]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &vf[8]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x20), &vf[9]);
+    return;
+}
+
+// void pktGetMatrix(float (*out)[4]): copies the matrix the VU0 registers hold (rows vf1, vf2, vf3, vf6) to out
+// (four 16-byte rows).
+TMB_ROUTINE(0x1ea5a0, "pktGetMatrix__FPA3_f", leaf, none)
+{
+    enum
+    {
+        a0 = 4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] Vu0Vector *vf = ctx->vu0_vf;
+    tmb::decomp::lifted::st128(call, call.reg(a0), &vf[1]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x10), &vf[2]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x20), &vf[3]);
+    tmb::decomp::lifted::st128(call, (call.reg(a0) + 0x30), &vf[6]);
+    return;
+}
+
+// void pktAddPlaceHolderTex(Vu1DmaPkt *pkt): appends an empty quadword (all 128 bits of v1 cleared by `por v1, zero,
+// zero`) at the packet's write pointer (pkt +8) and moves the pointer on by 16. v1 is left 0x10000000 in its low word
+// as the original loads it after the clear (a dead value of a delay slot).
+TMB_ROUTINE(0x1ea608, "pktAddPlaceHolderTex__FP9Vu1DmaPkt", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, cursor = 5
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    call.leave(cursor, call.read<uint32_t>(call.reg(a0) + 8));
+    call.leaveCopy(v1, 0);
+    call.leave(v1, 0x10000000);
+    tmb::decomp::lifted::st128(call, call.reg(cursor), &call.ctx->r[v1]);
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 8));
+    call.leave(v0, call.reg(v0) + 0x10);
+    call.write<uint32_t>(call.reg(a0) + 8, call.reg(v0));
+    return;
+}
+
+// void pktLinkAlphaObj(Vu1DmaPkt *pkt, QwData *obj, float depth): links a transparent object into the packet's depth
+// buckets (sorted drawing). bucket = 1 when depth <= 8, else int(min(depth, 1016 when above 1024) * 0.125) + 1. At the
+// write pointer (pkt +8) a DMA tag is stored: the quadword cleared (por), its low word 0x20000000 (NEXT, 0 qwords),
+// its ADDR (+4) = the bucket's current head (word +4 of the bucket's 16-byte entry in the table at pkt +0x10) &
+// 0x0fffffff; the bucket's head = obj & 0x0fffffff; the write pointer + 16. Floats: 8.0 and 1024.0 compared, 1016.0
+// clamps, 0.125 scales (each through at, as the original loads them).
+TMB_ROUTINE(0x1ea658, "pktLinkAlphaObj__FP9Vu1DmaPktP6QwDataf", leaf, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, obj = 7, pkt = 8
+    };
+    enum : uint32_t
+    {
+        kScale = 0x1ea69c, kLink = 0x1ea6bc
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kScale:
+        goto scale;
+    case kLink:
+        goto link;
+    default:
+        return;
+    }
+    call.leave(at, 0x41000000); // 8.0f
+    f[0] = call.reg(at);
+    call.move(obj, a1);
+    call.move(pkt, a0);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    call.leave(a1, 1);
+    if (!bozo::fcond(ctx))
+        goto link;
+    call.leave(at, 0x44800000); // 1024.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
+    if (!bozo::fcond(ctx))
+        goto scale;
+    call.leave(at, 0x447e0000); // 1016.0f
+    f[12] = call.reg(at);
+scale:
+    call.leave(at, 0x3e000000); // 0.125f
+    f[0] = call.reg(at);
+    f[0] = bozo::fmul(ctx, f[12], f[0]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a1, f[1]);
+    call.leave(a1, call.reg(a1) + 1);
+link:
+    call.leave(v1, call.read<uint32_t>(call.reg(pkt) + 8));
+    call.leaveCopy(v0, 0);
+    call.leave(v0, 0x20000000);
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(a0, 0xfff0000);
+    tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
+    call.leave64(a0, call.reg64(a0) | 0xffffull);
+    call.leave64(obj, call.reg64(obj) & call.reg64(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(pkt) + 0x10));
+    call.leave(a2, call.read<uint32_t>(call.reg(pkt) + 8));
+    call.leave(v1, call.reg(a1) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave64(v0, call.reg64(v0) & call.reg64(a0));
+    call.write<uint32_t>(call.reg(a2) + 4, call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(pkt) + 0x10));
+    call.leave(a1, call.reg(a1) + call.reg(v1));
+    call.write<uint32_t>(call.reg(a1) + 4, call.reg(obj));
+    call.leave(v0, call.read<uint32_t>(call.reg(pkt) + 8));
+    call.leave(v0, call.reg(v0) + 0x10);
+    call.write<uint32_t>(call.reg(pkt) + 8, call.reg(v0));
+    return;
+}
+TMB_RESUMES(0x1ea658, 0x1ea69cu, 0x1ea6bcu);
+
+// void pktCacheForAsm(QwData *cache): fills the block of precomputed VIF codes and GS state the assembly packet
+// builder (pktAddVu1ObjAsm) copies from. +0x1a0 and +0x1e0 = 0; +0x1a4 = 0x3000234 (VIF BASE 0x234), +0x1a8 =
+// 0x20000e6 (OFFSET 0xe6), +0x1e4 = 0x30002fe (BASE 0x2fe), +0x1e8 = 0x2000081 (OFFSET 0x81); +0x1b0..+0x1dc, +0x280
+// and +0xdc the VU1 microprogram entry points as VIF MSCALF codes (0x15000000 | address / 8: 0x3270, 0x3000, 0xd48,
+// 0xd68, 0xd28, 0xce8, 0xd08, 0xcc8, 0x1db8, 0x90, 0x70, 0xb0, then 0xc78 and 0x1700). +0x8c = isEnabled(),
+// +0x90 = todActive(); then with the time of day off: viewGetAmbient(sp, sp + 4, sp + 8) into +0x120..+0x128 (+0x12c =
+// 0), fogGetFogValues(cache + 0x130) and fogGetFogParms(sp + 0xc x4, sp + 0x10, sp + 0x14, sp + 0x18): +0x140 (64-bit)
+// = the three bytes packed r | g << 8 | b << 16 (the FOGCOL value), +0x148 = 0x3d (FOGCOL's GS register number), +0x190
+// cleared (128 bits); with it on the same from todGetAmbient (+0x150..+0x15c), fogGetTODFogValues(cache + 0x160) and
+// fogGetTODFogParms: +0x170 FOGCOL, +0x178 = 0x3d, +0x180 = 0x1000000000008001 (a GIF tag: NLOOP 1, EOP, NREG 1),
+// +0x188 = 0xe (A+D), +0x190 cleared, +0x19c = 0x50000002 (VIF DIRECT 2). Always: the quadwords at +0xf0, +0x100,
+// +0x110, +0x1f0, +0x200, +0x3d0 cleared, then +0xf8 = 0x11000000 (VIF FLUSH), +0x10c = 0x6c000096, +0x11c =
+// 0x6c020004, +0x1fc = 0x6c020014, +0x20c = 0x6c030006, +0x3dc = 0x6c0b00a5 (VIF UNPACK V4-32 codes) and +0xf0's low
+// word 0x50000000 (DIRECT 0). s7 = cache; frame 0xb0 with the ambient color at sp +0..+8 and the fog values at +0xc..
+TMB_ROUTINE(0x1ea778, "pktCacheForAsm__FP6QwData", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, fogcolReg = 22, cache = 23, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kIsEnabled = 0x1c00f0, kFogGetFogValues = 0x1c3b90, kFogGetFogParms = 0x1c3bb0, kFogGetTODFogValues = 0x1c3d00, kFogGetTODFogParms = 0x1c3d20, kTodActive = 0x1f7c00, kTodGetAmbient = 0x1f8448, kViewGetAmbient = 0x1fdf60, kEnabled = 0x1ea8fc, kTodSaved = 0x1ea904, kTodChecked = 0x1ea90c, kViewAmbient = 0x1ea92c, kViewFogValues = 0x1ea950, kViewFogParms = 0x1ea980, kTodAmbient = 0x1ea9bc, kTodFogValues = 0x1ea9e0, kTodFogParms = 0x1eaa00, kVifCodes = 0x1eaa50
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0xb0, {{s1, 0x30}, {s0, 0x20}, {cache, 0x90}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {ra, 0xa0}, {fogcolReg, 0x80}, {s5, 0x70}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kEnabled:
+        goto enabled;
+    case kTodSaved:
+        goto todSaved;
+    case kTodChecked:
+        goto todChecked;
+    case kViewAmbient:
+        goto viewAmbient;
+    case kViewFogValues:
+        goto viewFogValues;
+    case kViewFogParms:
+        goto viewFogParms;
+    case kTodAmbient:
+        goto todAmbient;
+    case kTodFogValues:
+        goto todFogValues;
+    case kTodFogParms:
+        goto todFogParms;
+    case kVifCodes:
+        goto vifCodes;
+    default:
+        return;
+    }
+    call.open64(0xb0, {{s1, 0x30}, {s0, 0x20}, {cache, 0x90}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {ra, 0xa0}, {fogcolReg, 0x80}, {s5, 0x70}});
+    call.leave(v1, 0);
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    call.leave(t0, 0);
+    call.leave(t1, 0);
+    call.leave(t2, 0);
+    call.leave(t3, 0);
+    call.leave(t4, 0);
+    call.leave(t5, 0);
+    call.leave(t6, 0);
+    call.leave(t7, 0);
+    call.leave(s0, 0);
+    call.leave(s1, 0);
+    call.move(cache, a0);
+    call.leave(v1, call.reg(v1) + 0x3270);
+    call.leave(a1, call.reg(a1) + 0x3000);
+    call.leave(a2, call.reg(a2) + 0xd48);
+    call.leave(a3, call.reg(a3) + 0xd68);
+    call.leave(t0, call.reg(t0) + 0xd28);
+    call.leave(t1, call.reg(t1) + 0xce8);
+    call.leave(t2, call.reg(t2) + 0xd08);
+    call.leave(t3, call.reg(t3) + 0xcc8);
+    call.leave(t4, call.reg(t4) + 0x1db8);
+    call.leave(t5, call.reg(t5) + 0x90);
+    call.leave(t6, call.reg(t6) + 0x70);
+    call.leave(t7, call.reg(t7) + 0xb0);
+    call.leave(s0, call.reg(s0) + 0xc78);
+    call.leave(s1, call.reg(s1) + 0x1700);
+    call.leave(v0, 0x15000000);
+    call.leave(v1, call.reg(v1) >> 3);
+    call.leave(a1, call.reg(a1) >> 3);
+    call.leave(a2, call.reg(a2) >> 3);
+    call.leave(a3, call.reg(a3) >> 3);
+    call.leave(t0, call.reg(t0) >> 3);
+    call.leave(t1, call.reg(t1) >> 3);
+    call.leave(t2, call.reg(t2) >> 3);
+    call.leave(t3, call.reg(t3) >> 3);
+    call.leave(t4, call.reg(t4) >> 3);
+    call.leave(t5, call.reg(t5) >> 3);
+    call.leave(t6, call.reg(t6) >> 3);
+    call.leave(t7, call.reg(t7) >> 3);
+    call.leave(s0, call.reg(s0) >> 3);
+    call.leave(s1, call.reg(s1) >> 3);
+    call.leave(a0, 0x3000000);
+    call.leave(s2, 0x2000000);
+    call.leave(s3, 0x3000000);
+    call.leave(s4, 0x2000000);
+    call.leave64(s1, call.reg64(s1) | call.reg64(v0));
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    call.leave64(a1, call.reg64(a1) | call.reg64(v0));
+    call.leave64(a2, call.reg64(a2) | call.reg64(v0));
+    call.leave64(a3, call.reg64(a3) | call.reg64(v0));
+    call.leave64(t0, call.reg64(t0) | call.reg64(v0));
+    call.leave64(t1, call.reg64(t1) | call.reg64(v0));
+    call.leave64(t2, call.reg64(t2) | call.reg64(v0));
+    call.leave64(t3, call.reg64(t3) | call.reg64(v0));
+    call.leave64(t4, call.reg64(t4) | call.reg64(v0));
+    call.leave64(t5, call.reg64(t5) | call.reg64(v0));
+    call.leave64(t6, call.reg64(t6) | call.reg64(v0));
+    call.leave64(t7, call.reg64(t7) | call.reg64(v0));
+    call.leave64(s0, call.reg64(s0) | call.reg64(v0));
+    call.leave64(a0, call.reg64(a0) | 0x234ull);
+    call.leave64(s2, call.reg64(s2) | 0xe6ull);
+    call.leave64(s3, call.reg64(s3) | 0x2feull);
+    call.leave64(s4, call.reg64(s4) | 0x81ull);
+    call.write<uint32_t>(call.reg(cache) + 0x1a0, 0);
+    call.write<uint32_t>(call.reg(cache) + 0x1e0, 0);
+    call.write<uint32_t>(call.reg(cache) + 0x1a4, call.reg(a0));
+    call.write<uint32_t>(call.reg(cache) + 0x1a8, call.reg(s2));
+    call.write<uint32_t>(call.reg(cache) + 0x1b0, call.reg(v1));
+    call.write<uint32_t>(call.reg(cache) + 0x1b4, call.reg(a1));
+    call.write<uint32_t>(call.reg(cache) + 0x1b8, call.reg(a2));
+    call.write<uint32_t>(call.reg(cache) + 0x1bc, call.reg(a3));
+    call.write<uint32_t>(call.reg(cache) + 0x1c0, call.reg(t0));
+    call.write<uint32_t>(call.reg(cache) + 0x1c4, call.reg(t1));
+    call.write<uint32_t>(call.reg(cache) + 0x1c8, call.reg(t2));
+    call.write<uint32_t>(call.reg(cache) + 0x1cc, call.reg(t3));
+    call.write<uint32_t>(call.reg(cache) + 0x1d0, call.reg(t4));
+    call.write<uint32_t>(call.reg(cache) + 0x1d4, call.reg(t5));
+    call.write<uint32_t>(call.reg(cache) + 0x1d8, call.reg(t6));
+    call.write<uint32_t>(call.reg(cache) + 0x1dc, call.reg(t7));
+    call.write<uint32_t>(call.reg(cache) + 0x280, call.reg(s0));
+    call.write<uint32_t>(call.reg(cache) + 0xdc, call.reg(s1));
+    call.write<uint32_t>(call.reg(cache) + 0x1e4, call.reg(s3));
+    call.write<uint32_t>(call.reg(cache) + 0x1e8, call.reg(s4));
+    if (call.callGuest(8, kIsEnabled, kEnabled)) return;
+enabled:
+    call.write<uint32_t>(call.reg(cache) + 0x8c, call.reg(v0));
+    if (call.callGuest(8, kTodActive, kTodSaved)) return;
+todSaved:
+    call.write<uint32_t>(call.reg(cache) + 0x90, call.reg(v0));
+    if (call.callGuest(8, kTodActive, kTodChecked)) return;
+todChecked:
+    call.leave(s1, call.sp() + 4);
+    if (call.reg64(v0) == 0)
+        goto vifCodes;
+    call.leave(s2, call.sp() + 8);
+    call.move(a0, sp);
+    call.move(a1, s1);
+    call.move(a2, s2);
+    call.leave(fogcolReg, 0x3d);
+    if (call.callGuest(8, kViewGetAmbient, kViewAmbient)) return;
+viewAmbient:
+    f[2] = call.read<uint32_t>(call.sp());
+    call.leave(a0, call.reg(cache) + 0x130);
+    f[0] = call.read<uint32_t>(call.sp() + 4);
+    f[1] = call.read<uint32_t>(call.sp() + 8);
+    call.write<uint32_t>(call.reg(cache) + 0x12c, 0);
+    call.write<uint32_t>(call.reg(cache) + 0x120, f[2]);
+    call.write<uint32_t>(call.reg(cache) + 0x124, f[0]);
+    call.write<uint32_t>(call.reg(cache) + 0x128, f[1]);
+    if (call.callGuest(8, kFogGetFogValues, kViewFogValues)) return;
+viewFogValues:
+    call.leave(s0, call.sp() + 0xc);
+    call.leave(s3, call.sp() + 0x10);
+    call.leave(s4, call.sp() + 0x14);
+    call.leave(s5, call.sp() + 0x18);
+    call.move(a0, s0);
+    call.move(a1, s0);
+    call.move(a2, s0);
+    call.move(a3, s0);
+    call.move(t0, s3);
+    call.move(t1, s4);
+    call.move(t2, s5);
+    if (call.callGuest(8, kFogGetFogParms, kViewFogParms)) return;
+viewFogParms:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x14));
+    call.move(a1, s1);
+    call.leave(a3, call.read<uint32_t>(call.sp() + 0x10));
+    call.move(a2, s2);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x18));
+    call.leave64(v0, call.reg64(v0) << 8);
+    call.leave64(a3, call.reg64(a3) | call.reg64(v0));
+    call.write<uint64_t>(call.reg(cache) + 0x148, call.reg64(fogcolReg));
+    call.leave64(v1, call.reg64(v1) << 16);
+    call.leaveCopy(v0, 0);
+    call.leave64(a3, call.reg64(a3) | call.reg64(v1));
+    tmb::decomp::lifted::st128(call, (call.reg(cache) + 0x190), &call.ctx->r[v0]);
+    call.move(a0, sp);
+    call.write<uint64_t>(call.reg(cache) + 0x140, call.reg64(a3));
+    if (call.callGuest(8, kTodGetAmbient, kTodAmbient)) return;
+todAmbient:
+    f[2] = call.read<uint32_t>(call.sp());
+    call.leave(a0, call.reg(cache) + 0x160);
+    f[0] = call.read<uint32_t>(call.sp() + 4);
+    f[1] = call.read<uint32_t>(call.sp() + 8);
+    call.write<uint32_t>(call.reg(cache) + 0x15c, 0);
+    call.write<uint32_t>(call.reg(cache) + 0x150, f[2]);
+    call.write<uint32_t>(call.reg(cache) + 0x154, f[0]);
+    call.write<uint32_t>(call.reg(cache) + 0x158, f[1]);
+    if (call.callGuest(8, kFogGetTODFogValues, kTodFogValues)) return;
+todFogValues:
+    call.move(a0, s0);
+    call.move(t0, s3);
+    call.move(t1, s4);
+    call.move(t2, s5);
+    call.move(a1, a0);
+    call.move(a2, a0);
+    call.move(a3, a0);
+    if (call.callGuest(8, kFogGetTODFogParms, kTodFogParms)) return;
+todFogParms:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a1, 0x50000000);
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x10));
+    call.leaveCopy(t0, 0);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x18));
+    call.leave64(v0, call.reg64(v0) << 8);
+    call.leave64(a0, call.reg64(a0) | call.reg64(v0));
+    call.leave(a3, 0x10000000);
+    call.leave64(a3, call.reg64(a3) << 32);
+    call.leave64(a3, call.reg64(a3) | 0x8001ull);
+    call.leave64(v1, call.reg64(v1) << 16);
+    call.leave(a2, 0xe);
+    tmb::decomp::lifted::st128(call, (call.reg(cache) + 0x190), &call.ctx->r[t0]);
+    call.leave64(a0, call.reg64(a0) | call.reg64(v1));
+    call.leave64(a1, call.reg64(a1) | 0x2ull);
+    call.write<uint64_t>(call.reg(cache) + 0x170, call.reg64(a0));
+    call.write<uint64_t>(call.reg(cache) + 0x178, call.reg64(fogcolReg));
+    call.write<uint64_t>(call.reg(cache) + 0x180, call.reg64(a3));
+    call.write<uint64_t>(call.reg(cache) + 0x188, call.reg64(a2));
+    call.write<uint32_t>(call.reg(cache) + 0x19c, call.reg(a1));
+vifCodes:
+    call.leaveCopy(v0, 0);
+    call.leave(v0, 0x50000000);
+    call.leaveCopy(t0, 0);
+    tmb::decomp::lifted::st128(call, (call.reg(cache) + 0xf0), &call.ctx->r[v0]);
+    call.leave(a0, 0x6c000000);
+    call.leaveCopy(v0, 0);
+    call.leave(a1, 0x6c020000);
+    tmb::decomp::lifted::st128(call, (call.reg(cache) + 0x100), &call.ctx->r[v0]);
+    call.leave(a2, 0x6c020000);
+    tmb::decomp::lifted::st128(call, (call.reg(cache) + 0x110), &call.ctx->r[v0]);
+    call.leave(a3, 0x6c030000);
+    tmb::decomp::lifted::st128(call, (call.reg(cache) + 0x1f0), &call.ctx->r[v0]);
+    call.leave(v1, 0x6c0b0000);
+    tmb::decomp::lifted::st128(call, (call.reg(cache) + 0x200), &call.ctx->r[v0]);
+    call.leave64(a0, call.reg64(a0) | 0x96ull);
+    tmb::decomp::lifted::st128(call, (call.reg(cache) + 0x3d0), &call.ctx->r[t0]);
+    call.leave64(a1, call.reg64(a1) | 0x4ull);
+    call.leave64(a2, call.reg64(a2) | 0x14ull);
+    call.leave64(a3, call.reg64(a3) | 0x6ull);
+    call.leave(v0, 0x11000000);
+    call.leave64(v1, call.reg64(v1) | 0xa5ull);
+    call.write<uint32_t>(call.reg(cache) + 0x3dc, call.reg(v1));
+    call.write<uint32_t>(call.reg(cache) + 0x10c, call.reg(a0));
+    call.write<uint32_t>(call.reg(cache) + 0x11c, call.reg(a1));
+    call.write<uint32_t>(call.reg(cache) + 0x1fc, call.reg(a2));
+    call.write<uint32_t>(call.reg(cache) + 0x20c, call.reg(a3));
+    call.write<uint32_t>(call.reg(cache) + 0xf8, call.reg(v0));
+    return finish();
+}
+TMB_RESUMES(0x1ea778, 0x1ea8fcu, 0x1ea904u, 0x1ea90cu, 0x1ea92cu, 0x1ea950u, 0x1ea980u, 0x1ea9bcu, 0x1ea9e0u, 0x1eaa00u, 0x1eaa50u);

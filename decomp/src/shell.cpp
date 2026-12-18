@@ -6665,3 +6665,755 @@ initialised:
 }
 TMB_RESUMES(0x162040, 0x1620c0u, 0x1620d8u, 0x162110u, 0x162130u, 0x162138u, 0x162144u, 0x16214cu, 0x162158u, 0x162160u, 0x162168u, 0x162184u, 0x1621f0u, 0x162248u, 0x162268u, 0x162288u, 0x162290u, 0x16229cu, 0x1622a4u, 0x1622b0u, 0x1622b8u, 0x1622c0u, 0x1622dcu, 0x162378u, 0x1623a4u, 0x1623acu, 0x1623b8u, 0x1623c0u, 0x1623ccu, 0x1623d4u, 0x1623dcu, 0x1623f8u, 0x162498u, 0x1624a4u);
 TMB_WAITS(0x162040);
+// void Shell::LoadLevelFiles(bool fromGame): loads the level with a progress bar. fromGame: setPMODE(0), then a
+// one-pair GS packet on the stack is sent to clear SCANMSK: three quadwords cleared (por), sp +0 a DMA END tag
+// (0x70000002), sp +0x10 the GIF tag 0x1000000000008001 / 0xe (A+D), sp +0x20 the pair SCANMSK (0x22) = 0;
+// FlushCache(0), sceGsSyncPath(0, 0), GIF DMA (channel 2, each store behind its native-instruction hook, device
+// path: D2_QWC = 0, D2_TADR = sp & 0x7fffffff, D_STAT = 4, D2_CHCR = 0x145), sceGsSyncPath(0, 0), viewCreate(0x11,
+// 0); else viewCreate(0x12, 0). The level's two files are looked up on the disc: sprintf(sp +0x60,
+// "\LVL\%s.NGP;1%s", getLevelName(this), "") and "\LVL\%s.TEX;1%s", fileCdSearchFile(sp +0x40, name) each, keeping
+// their sizes (sp +0x44: s4, s0). buildProgressBar(0); initProgressBar(this +0x18000 +0x2368 + +0x2360, ngpSize,
+// texSize, fromGame); then loadLevelResTexture(shell), loadLevelDB(shell), loadLevelTexture(shell),
+// loadCarsDB(shell) and LoadRTSoundBanks(shell + 0x1a0b0), each followed by gWhichMacroSection++,
+// gWhichMicroSection = 0 and informProgressBar(0.0). Last gOkToDrawProgressBar = 0. s5 = this, s6 = fromGame, s2 the
+// name buffer (sp +0x60), s3 the file entry (sp +0x40), s1 the empty string (0x4fad18). Frame 0x110, f20 at sp +0x100.
+TMB_ROUTINE(0x162d90, "LoadLevelFiles__5Shellb", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, emptyString = 17, name = 18, entry = 19, ngpSize = 20, self = 21, fromGame = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kLoadLevelResTexture = 0x1615a8, kLoadLevelTexture = 0x161a28, kLoadLevelDB = 0x161ea0, kLoadCarsDB = 0x162040, kGetLevelName = 0x162d68, kLoadRTSoundBanks = 0x17ed10, kSetPMODE = 0x1c1770, kFileCdSearchFile = 0x1c3148, kBuildProgressBar = 0x1fc2a8, kInitProgressBar = 0x1fc530, kInformProgressBar = 0x1fc8d0, kViewCreate = 0x1fca00, kSceGsSyncPath = 0x203c18, kSprintf = 0x21d6f0, kFlushCache = 0x223820, kPmodeOff = 0x162dcc, kFlushed = 0x162e14, kSynced = 0x162e20, kScanMaskSent = 0x162e70, kViewCreatedFromGame = 0x162e7c, kViewCreated = 0x162e90, kHaveName1 = 0x162ea4, kNgpNamed = 0x162ec4, kNgpFound = 0x162ed4, kHaveName2 = 0x162ee8, kTexNamed = 0x162efc, kTexFound = 0x162f08, kBarBuilt = 0x162f14, kBarReady = 0x162f3c, kResTextureLoaded = 0x162f44, kStep1 = 0x162f5c, kLevelDbLoaded = 0x162f64, kStep2 = 0x162f7c, kLevelTextureLoaded = 0x162f84, kStep3 = 0x162f9c, kCarsDbLoaded = 0x162fa4, kStep4 = 0x162fbc, kSoundBanksLoaded = 0x162fd0, kStep5 = 0x162fe8, kScanMaskPacket = 0x162e00, kFirstLoad = 0x162e84, kFindFiles = 0x162e94, kFindTex = 0x162ee0, kEpilogue = 0x162ffc
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kPmodeOff:
+        goto pmodeOff;
+    case kScanMaskPacket:
+        goto scanMaskPacket;
+    case kFlushed:
+        goto flushed;
+    case kSynced:
+        goto synced;
+    case kScanMaskSent:
+        goto scanMaskSent;
+    case kViewCreatedFromGame:
+        goto viewCreatedFromGame;
+    case kFirstLoad:
+        goto firstLoad;
+    case kViewCreated:
+        goto viewCreated;
+    case kFindFiles:
+        goto findFiles;
+    case kHaveName1:
+        goto haveName1;
+    case kNgpNamed:
+        goto ngpNamed;
+    case kNgpFound:
+        goto ngpFound;
+    case kFindTex:
+        goto findTex;
+    case kHaveName2:
+        goto haveName2;
+    case kTexNamed:
+        goto texNamed;
+    case kTexFound:
+        goto texFound;
+    case kBarBuilt:
+        goto barBuilt;
+    case kBarReady:
+        goto barReady;
+    case kResTextureLoaded:
+        goto resTextureLoaded;
+    case kStep1:
+        goto step1;
+    case kLevelDbLoaded:
+        goto levelDbLoaded;
+    case kStep2:
+        goto step2;
+    case kLevelTextureLoaded:
+        goto levelTextureLoaded;
+    case kStep3:
+        goto step3;
+    case kCarsDbLoaded:
+        goto carsDbLoaded;
+    case kStep4:
+        goto step4;
+    case kSoundBanksLoaded:
+        goto soundBanksLoaded;
+    case kStep5:
+        goto step5;
+    case kEpilogue:
+        goto epilogue;
+    default:
+        return;
+    }
+    call.open64(0x110, {{fromGame, 0xe0}, {self, 0xd0}, {ra, 0xf0}, {ngpSize, 0xc0}, {entry, 0xb0}, {name, 0xa0}, {emptyString, 0x90}, {s0, 0x80}});
+    call.move(fromGame, a1);
+    call.move(self, a0);
+    call.write<uint32_t>(call.sp() + 0x100, f[20]);
+    if (call.reg64(fromGame) == 0)
+        goto firstLoad;
+    call.leave(a0, 0);
+    if (call.callGuest(8, kSetPMODE, kPmodeOff)) return;
+pmodeOff:
+    call.leaveCopy(v1, 0);
+    call.leave(v0, 0x70000000);
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x10), &call.ctx->r[v1]);
+    call.leave64(v0, call.reg64(v0) | 0x2ull);
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x20), &call.ctx->r[v1]);
+    call.leave(a1, 0x10000000);
+    tmb::decomp::lifted::st128(call, call.sp(), &call.ctx->r[v1]);
+    call.leave(a2, 0x8001);
+    call.leave(v1, 0xe);
+    call.leave(a3, 0x22);
+    call.write<uint32_t>(call.sp(), call.reg(v0));
+    call.leave(a0, 0);
+    call.write<uint64_t>(call.sp() + 0x18, call.reg64(v1));
+scanMaskPacket:
+    call.write<uint32_t>(call.sp() + 0x14, call.reg(a1));
+    call.write<uint32_t>(call.sp() + 0x10, call.reg(a2));
+    call.write<uint64_t>(call.sp() + 0x28, call.reg64(a3));
+    call.write<uint8_t>(call.sp() + 0x20, 0);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(v1, 0x10000000);
+    call.leave(v0, 0x7fff0000);
+    call.leave64(v1, call.reg64(v1) | 0xa020ull);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(a0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x162e34))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D2_QWC
+    call.leave64(a1, call.reg64(sp) & call.reg64(v0));
+    call.leave64(a0, call.reg64(a0) | 0xa030ull);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x162e40))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(a1)); // D2_TADR
+    call.leave(v1, 0x10000000);
+    call.leave64(v1, call.reg64(v1) | 0xe010ull);
+    call.leave(a0, 4);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x162e50))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(a0)); // D_STAT
+    call.leave(v0, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xa000ull);
+    call.leave(v1, 0x145);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x162e60))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D2_CHCR
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kScanMaskSent)) return;
+scanMaskSent:
+    call.leave(a0, 0x11);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewCreate, kViewCreatedFromGame)) return;
+viewCreatedFromGame:
+    call.leave(s0, 0x4f0000);
+    goto findFiles;
+firstLoad:
+    call.leave(a0, 0x12);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewCreate, kViewCreated)) return;
+viewCreated:
+    call.leave(s0, 0x4f0000);
+findFiles:
+    call.leave(name, call.sp() + 0x60);
+    call.leave(s0, call.reg(s0) - 0x7f20); // "\\LVL\\%s.NGP;1%s"
+    call.move(a0, self);
+    if (call.callGuest(8, kGetLevelName, kHaveName1)) return;
+haveName1:
+    f[20] = 0;
+    call.leave(emptyString, 0x500000);
+    call.move(a1, s0);
+    call.leave(emptyString, call.reg(emptyString) - 0x52e8);
+    call.move(a0, name);
+    call.move(a3, emptyString);
+    call.move(a2, v0);
+    if (call.callGuest(8, kSprintf, kNgpNamed)) return;
+ngpNamed:
+    call.leave(entry, call.sp() + 0x40);
+    call.move(a1, name);
+    call.move(a0, entry);
+    if (call.callGuest(8, kFileCdSearchFile, kNgpFound)) return;
+ngpFound:
+    call.leave(s0, 0x4f0000);
+    call.leave(ngpSize, call.read<uint32_t>(call.sp() + 0x44));
+    call.leave(s0, call.reg(s0) - 0x7f10); // "\\LVL\\%s.TEX;1%s"
+findTex:
+    call.move(a0, self);
+    if (call.callGuest(8, kGetLevelName, kHaveName2)) return;
+haveName2:
+    call.move(a1, s0);
+    call.move(a3, emptyString);
+    call.move(a0, name);
+    call.move(a2, v0);
+    if (call.callGuest(8, kSprintf, kTexNamed)) return;
+texNamed:
+    call.move(a0, entry);
+    call.move(a1, name);
+    if (call.callGuest(8, kFileCdSearchFile, kTexFound)) return;
+texFound:
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x44));
+    call.leave(a0, 0);
+    if (call.callGuest(8, kBuildProgressBar, kBarBuilt)) return;
+barBuilt:
+    call.leave(v0, 0x10000);
+    call.move(a1, ngpSize);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.move(a2, s0);
+    call.leave(v0, call.reg(self) + call.reg(v0));
+    call.move(a3, fromGame);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2368));
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    if (call.callGuest(8, kInitProgressBar, kBarReady)) return;
+barReady:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kLoadLevelResTexture, kResTextureLoaded)) return;
+resTextureLoaded:
+    call.leave(v0, call.read<uint32_t>(sym::gWhichMacroSection));
+    f[12] = f[20];
+    call.write<uint32_t>(sym::gWhichMicroSection, 0);
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::gWhichMacroSection, call.reg(v0));
+    if (call.callGuest(8, kInformProgressBar, kStep1)) return;
+step1:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kLoadLevelDB, kLevelDbLoaded)) return;
+levelDbLoaded:
+    call.leave(v0, call.read<uint32_t>(sym::gWhichMacroSection));
+    f[12] = f[20];
+    call.write<uint32_t>(sym::gWhichMicroSection, 0);
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::gWhichMacroSection, call.reg(v0));
+    if (call.callGuest(8, kInformProgressBar, kStep2)) return;
+step2:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kLoadLevelTexture, kLevelTextureLoaded)) return;
+levelTextureLoaded:
+    call.leave(v0, call.read<uint32_t>(sym::gWhichMacroSection));
+    f[12] = f[20];
+    call.write<uint32_t>(sym::gWhichMicroSection, 0);
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::gWhichMacroSection, call.reg(v0));
+    if (call.callGuest(8, kInformProgressBar, kStep3)) return;
+step3:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kLoadCarsDB, kCarsDbLoaded)) return;
+carsDbLoaded:
+    call.leave(v0, call.read<uint32_t>(sym::gWhichMacroSection));
+    f[12] = f[20];
+    call.write<uint32_t>(sym::gWhichMicroSection, 0);
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::gWhichMacroSection, call.reg(v0));
+    if (call.callGuest(8, kInformProgressBar, kStep4)) return;
+step4:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa0b0ull);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kLoadRTSoundBanks, kSoundBanksLoaded)) return;
+soundBanksLoaded:
+    call.leave(v0, call.read<uint32_t>(sym::gWhichMacroSection));
+    f[12] = f[20];
+    call.write<uint32_t>(sym::gWhichMicroSection, 0);
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::gWhichMacroSection, call.reg(v0));
+    if (call.callGuest(8, kInformProgressBar, kStep5)) return;
+step5:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(fromGame, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(self, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(ngpSize, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(entry, call.read<uint64_t>(call.sp() + 0xb0));
+epilogue:
+    call.leave64(name, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(emptyString, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x80));
+    f[20] = call.read<uint32_t>(call.sp() + 0x100);
+    call.write<uint32_t>(sym::gOkToDrawProgressBar, 0);
+    call.leave(sp, call.sp() + 0x110);
+    return;
+}
+TMB_RESUMES(0x162d90, 0x162dccu, 0x162e00u, 0x162e14u, 0x162e20u, 0x162e70u, 0x162e7cu, 0x162e84u, 0x162e90u, 0x162e94u, 0x162ea4u, 0x162ec4u, 0x162ed4u, 0x162ee0u, 0x162ee8u, 0x162efcu, 0x162f08u, 0x162f14u, 0x162f3cu, 0x162f44u, 0x162f5cu, 0x162f64u, 0x162f7cu, 0x162f84u, 0x162f9cu, 0x162fa4u, 0x162fbcu, 0x162fd0u, 0x162fe8u, 0x162ffcu);
+TMB_WAITS(0x162d90);
+
+// int main(void): the game's top level. __main(); the globals: game = shellGame, shell = shellInfo, interactives =
+// shellInteractives, destructibles = shellDestructibles; shell +0x18000 defaults (+0x232c = 1, +0x1da4..+0x1dc4 the
+// column offsets 0x20, 0x40, 0x60, 0x80, 0xa0, 0xc0 / 0x40, 0x60, 0xa0, +0x2368 = 5, +0x231c / +0x2318 = 0xe10,
+// +0x2314 / +0x2310 = 3, the four +0x2178.. = 1, +0x230c/+0x2320/+0x2324 = 0, +0x2328 = 1), game +0x1a8000
+// (+0x6654 = 1, +0x6658..+0x6668 = 0); fileInitializeCd(), inputInit(), sndStartSoundSystem(), sndSetReverbType(3, 3),
+// sndSetMasterVolume(6, 0x400), hierSetDmaIntHandler(). The VU0 microcode chain address (vu0Code & 0x0fffffff) is
+// kept at sp +4 and D0_TADR's address (0x10008030, built in the stack word at sp +0) at sp +0. Forever: the front end
+// (resetMultiPlayerGameStats, resetShellStats, +0x2384 = 1, resetShellOptions, mode 9 in shell +0x235c and game
+// +0x6650, bootInitUi, inputSetInputMode(0), initBeforeUiDbLoad, initMenuItemsBefore, loadUiDB, initMenuItemsAfter,
+// uiMain()), initSound(shell + 0x1a0b0), sceGsSyncPath(0, 0), the VU0 microcode re-sent over VIF0 DMA (channel 0,
+// each store behind its native-instruction hook, device path: D0_QWC = 0, D0_TADR = vu0Code's address, D_STAT = 1,
+// D0_CHCR = 0x145), sceGsSyncPath(0, 0); until +0x2384 is set. Then the game loop: +0x2380 = 1; the level file name
+// (resetObj: setFileName with the command line's level, or levelName[shell +0x2354]); selectAICars, initRTState,
+// bootInitGame, inputSetInputMode(1), initBeforeDbLoad(game), soundUpdate(), LoadLevelFiles(shell, first) (first = 1
+// only the first time), initAfterDbLoad(game), initPlayers(shell), game +0x1b3ff4 = 0, initAfterDbLoad on each player
+// (game + 0x1abe50 + 0xa00 * i, shell +0x2360 of them); sceGsResetGraph(0, 1, 2, 1), sceGsResetPath(),
+// hierSetVu1Regs(), gameReestablishViews(game); while +0x2380: restorePlayerCodes(game) when the last status (s1) is
+// neither 2 nor 6 (and not on the first frame), status = rtMain(first), evaluateGameStatus(shell, status);
+// UnloadRTSoundBanks(shell + 0x1a0b0, +0x2358), rtShutdown(); back to the game loop while +0x2384, else to the front
+// end. Never returns: the lifted code's fall-through into selectAICars after the last loop is unreachable and left
+// out. s6 = s3 = s0 = 0x18000 (shell's second half), s7 = 0x1a0b0 (its sound state), fp = 1 then the first-load flag,
+// s2 the first-frame flag / player index, s1 = 0x18000 in the player loop then the game status, s5 = 2, s4 = 6. Frame 0xb0.
+TMB_ROUTINE(0x15e5f8, "main", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, soundOffset = 23, t8 = 24, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInitBeforeDbLoad = 0x12eaa8, kInitAfterDbLoad = 0x12f258, kRestorePlayerCodes = 0x1350e8, kGameReestablishViews = 0x135580, kInitAfterDbLoad2 = 0x13d660, kRtMain = 0x15b450, kRtShutdown = 0x15bc68, kSelectAICars = 0x15ea48, kInitPlayers = 0x15eeb0, kInitBeforeUiDbLoad = 0x15f1d8, kInitRTState = 0x15f618, kEvaluateGameStatus = 0x15f680, kResetMultiPlayerGameStats = 0x160fe0, kResetShellStats = 0x161028, kResetShellOptions = 0x161050, kBootInitUi = 0x161060, kBootInitGame = 0x1610b8, kLoadUiDB = 0x161538, kInitMenuItemsBefore = 0x1624d8, kInitMenuItemsAfter = 0x162648, kLoadLevelFiles = 0x162d90, kInitSound = 0x17eb18, kUnloadRTSoundBanks = 0x17fbe8, kSoundUpdate = 0x1869b8, kUiMain = 0x18e948, kSndStartSoundSystem = 0x1baca0, kSndSetMasterVolume = 0x1bb758, kSndSetReverbType = 0x1bcbd8, kFileInitializeCd = 0x1c24e8, kHierSetVu1Regs = 0x1d4d28, kHierSetDmaIntHandler = 0x1d5150, kInputInit = 0x1d6bc0, kInputSetInputMode = 0x1d8548, kSetFileName = 0x1ecee8, kSceGsResetGraph = 0x2033b0, kSceGsResetPath = 0x2034d0, kSceGsSyncPath = 0x203c18, kMain = 0x216878, kInitialised = 0x15e63c, kCdReady = 0x15e734, kInputReady = 0x15e73c, kSoundStarted = 0x15e744, kReverbSet = 0x15e750, kVolumeSet = 0x15e75c, kDmaHandlerSet = 0x15e764, kMpStatsReset = 0x15e788, kStatsReset = 0x15e790, kOptionsReset = 0x15e7a0, kUiBooted = 0x15e7c8, kShellInput = 0x15e7d0, kBeforeUiDb = 0x15e7d8, kMenuItemsBefore = 0x15e7e0, kUiDbLoaded = 0x15e7e8, kMenuItemsAfter = 0x15e7f0, kUiDone = 0x15e7f8, kSoundReady = 0x15e804, kSynced = 0x15e810, kMicrocodeSent = 0x15e850, kCommandLineLevel = 0x15e894, kLevelNamed = 0x15e8bc, kAiChosen = 0x15e8c8, kRtStateReady = 0x15e8d0, kGameBooted = 0x15e8d8, kGameInput = 0x15e8e0, kBeforeDb = 0x15e8e8, kSoundUpdated = 0x15e8f0, kLevelLoaded = 0x15e900, kAfterDb = 0x15e908, kPlayersReady = 0x15e910, kPlayerReady = 0x15e958, kGraphReset = 0x15e984, kPathReset = 0x15e98c, kVu1Ready = 0x15e994, kViewsReady = 0x15e99c, kCodesRestored = 0x15e9e0, kFrameDone = 0x15e9e8, kStatusEvaluated = 0x15e9fc, kBanksUnloaded = 0x15ea20, kShutDown = 0x15ea28, kFrontEnd = 0x15e780, kPlayerLoop = 0x15e948, kFrameLoop = 0x15e9c0, kGameLoop = 0x15e870, kChosenLevel = 0x15e89c, kSetUpGame = 0x15e8c0, kPlayerInit = 0x15e94c, kResetGraph = 0x15e970, kShutdown = 0x15ea18
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kInitialised:
+        goto initialised;
+    case kCdReady:
+        goto cdReady;
+    case kInputReady:
+        goto inputReady;
+    case kSoundStarted:
+        goto soundStarted;
+    case kReverbSet:
+        goto reverbSet;
+    case kVolumeSet:
+        goto volumeSet;
+    case kDmaHandlerSet:
+        goto dmaHandlerSet;
+    case kFrontEnd:
+        goto frontEnd;
+    case kMpStatsReset:
+        goto mpStatsReset;
+    case kStatsReset:
+        goto statsReset;
+    case kOptionsReset:
+        goto optionsReset;
+    case kUiBooted:
+        goto uiBooted;
+    case kShellInput:
+        goto shellInput;
+    case kBeforeUiDb:
+        goto beforeUiDb;
+    case kMenuItemsBefore:
+        goto menuItemsBefore;
+    case kUiDbLoaded:
+        goto uiDbLoaded;
+    case kMenuItemsAfter:
+        goto menuItemsAfter;
+    case kUiDone:
+        goto uiDone;
+    case kSoundReady:
+        goto soundReady;
+    case kSynced:
+        goto synced;
+    case kMicrocodeSent:
+        goto microcodeSent;
+    case kGameLoop:
+        goto gameLoop;
+    case kCommandLineLevel:
+        goto commandLineLevel;
+    case kChosenLevel:
+        goto chosenLevel;
+    case kLevelNamed:
+        goto levelNamed;
+    case kSetUpGame:
+        goto setUpGame;
+    case kAiChosen:
+        goto aiChosen;
+    case kRtStateReady:
+        goto rtStateReady;
+    case kGameBooted:
+        goto gameBooted;
+    case kGameInput:
+        goto gameInput;
+    case kBeforeDb:
+        goto beforeDb;
+    case kSoundUpdated:
+        goto soundUpdated;
+    case kLevelLoaded:
+        goto levelLoaded;
+    case kAfterDb:
+        goto afterDb;
+    case kPlayersReady:
+        goto playersReady;
+    case kPlayerLoop:
+        goto playerLoop;
+    case kPlayerInit:
+        goto playerInit;
+    case kPlayerReady:
+        goto playerReady;
+    case kResetGraph:
+        goto resetGraph;
+    case kGraphReset:
+        goto graphReset;
+    case kPathReset:
+        goto pathReset;
+    case kVu1Ready:
+        goto vu1Ready;
+    case kViewsReady:
+        goto viewsReady;
+    case kFrameLoop:
+        goto frameLoop;
+    case kCodesRestored:
+        goto codesRestored;
+    case kFrameDone:
+        goto frameDone;
+    case kStatusEvaluated:
+        goto statusEvaluated;
+    case kShutdown:
+        goto shutdown;
+    case kBanksUnloaded:
+        goto banksUnloaded;
+    case kShutDown:
+        goto shutDown;
+    default:
+        return;
+    }
+    call.open64(0xb0, {{fp, 0x90}, {soundOffset, 0x80}, {s6, 0x70}, {ra, 0xa0}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}});
+    call.leave(fp, 1);
+    call.leave(soundOffset, 0x10000);
+    call.leave(s6, 0x10000);
+    call.leave64(s6, call.reg64(s6) | 0x8000ull);
+    call.leave64(soundOffset, call.reg64(soundOffset) | 0xa0b0ull);
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s0));
+    if (call.callGuest(8, kMain, kInitialised)) return;
+initialised:
+    call.leave(a0, 0x250000);
+    call.leave(a1, 0x410000);
+    call.leave(t8, call.reg(a0) + 0x7b50); // shellGame
+    call.leave(v0, 0x10000);
+    call.leave(a0, 0x420000);
+    call.leave(t7, call.reg(a1) - 0x4340); // shellInfo
+    call.leave(a0, call.reg(a0) + 0x6720); // shellInteractives
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(t7) + call.reg(v0));
+    call.write<uint32_t>(sym::interactives, call.reg(a0));
+    call.leave(a2, 0x20);
+    call.write<uint32_t>(call.reg(v0) + 0x232c, call.reg(fp));
+    call.write<uint32_t>(call.reg(v0) + 0x1da4, call.reg(a2));
+    call.leave(a0, 0x10000000);
+    call.leave(v1, 0x1a0000);
+    call.write<uint32_t>(call.sp(), call.reg(a0));
+    call.leave(t2, 0x40);
+    call.leave(t3, 0x60);
+    call.leave(t4, 0xa0);
+    call.leave64(v1, call.reg64(v1) | 0x8000ull);
+    call.leave(a3, 0x80);
+    call.leave(t0, 0xc0);
+    call.leave(t1, 5);
+    call.leave(v1, call.reg(t8) + call.reg(v1));
+    call.write<uint32_t>(call.reg(v0) + 0x1db4, call.reg(t2));
+    call.leave(t6, 0xe10);
+    call.write<uint32_t>(call.reg(v0) + 0x1db8, call.reg(t3));
+    call.leave(a1, 0x430000);
+    call.write<uint32_t>(call.reg(v0) + 0x1dbc, call.reg(a3));
+    call.leave(t5, 3);
+    call.write<uint32_t>(call.reg(v0) + 0x1dc0, call.reg(t4));
+    call.leave(a1, call.reg(a1) - 0x58c0); // shellDestructibles
+    call.write<uint32_t>(call.reg(v0) + 0x1dc4, call.reg(t0));
+    call.write<uint32_t>(call.reg(v0) + 0x2368, call.reg(t1));
+    call.write<uint32_t>(call.reg(v1) + 0x6668, 0);
+    call.write<uint32_t>(call.reg(v0) + 0x231c, call.reg(t6));
+    call.write<uint32_t>(sym::destructibles, call.reg(a1));
+    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.write<uint32_t>(sym::game, call.reg(t8));
+    call.leave64(a0, call.reg64(a0) | 0x8030ull);
+    call.write<uint32_t>(sym::shell, call.reg(t7));
+    call.write<uint32_t>(call.sp(), call.reg(a0));
+    call.write<uint32_t>(call.reg(v0) + 0x2314, call.reg(t5));
+    call.write<uint32_t>(call.reg(v0) + 0x1da8, call.reg(t2));
+    call.write<uint32_t>(call.reg(v0) + 0x1dac, call.reg(t3));
+    call.write<uint32_t>(call.reg(v0) + 0x1db0, call.reg(t4));
+    call.write<uint32_t>(call.reg(v1) + 0x6654, call.reg(fp));
+    call.write<uint32_t>(call.reg(v1) + 0x6658, 0);
+    call.write<uint32_t>(call.reg(v1) + 0x665c, 0);
+    call.write<uint32_t>(call.reg(v1) + 0x6660, 0);
+    call.write<uint32_t>(call.reg(v1) + 0x6664, 0);
+    call.write<uint32_t>(call.reg(v0) + 0x2178, call.reg(fp));
+    call.write<uint32_t>(call.reg(v0) + 0x217c, call.reg(fp));
+    call.write<uint32_t>(call.reg(v0) + 0x2180, call.reg(fp));
+    call.write<uint32_t>(call.reg(v0) + 0x2184, call.reg(fp));
+    call.write<uint32_t>(call.reg(v0) + 0x230c, 0);
+    call.write<uint32_t>(call.reg(v0) + 0x2310, call.reg(t5));
+    call.write<uint32_t>(call.reg(v0) + 0x2318, call.reg(t6));
+    call.write<uint32_t>(call.reg(v0) + 0x2320, 0);
+    call.write<uint32_t>(call.reg(v0) + 0x2324, 0);
+    call.write<uint32_t>(call.reg(v0) + 0x2328, call.reg(fp));
+    if (call.callGuest(8, kFileInitializeCd, kCdReady)) return;
+cdReady:
+    if (call.callGuest(8, kInputInit, kInputReady))
+        return;
+inputReady:
+    if (call.callGuest(8, kSndStartSoundSystem, kSoundStarted))
+        return;
+soundStarted:
+    call.leave(a0, 3);
+    call.leave(a1, 3);
+    if (call.callGuest(8, kSndSetReverbType, kReverbSet)) return;
+reverbSet:
+    call.leave(a0, 6);
+    call.leave(a1, 0x400);
+    if (call.callGuest(8, kSndSetMasterVolume, kVolumeSet)) return;
+volumeSet:
+    if (call.callGuest(8, kHierSetDmaIntHandler, kDmaHandlerSet))
+        return;
+dmaHandlerSet:
+    call.leave(v1, 0x230000);
+    call.leave(v0, 0xfff0000);
+    call.leave(v1, call.reg(v1) + 0x4060);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.write<uint32_t>(call.sp() + 4, call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+frontEnd:
+    call.leave(fp, 1);
+    if (call.callGuest(8, kResetMultiPlayerGameStats, kMpStatsReset)) return;
+mpStatsReset:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kResetShellStats, kStatsReset)) return;
+statsReset:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(a0) + call.reg(s6));
+    call.write<uint32_t>(call.reg(v0) + 0x2384, call.reg(fp));
+    if (call.callGuest(8, kResetShellOptions, kOptionsReset)) return;
+optionsReset:
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1a0000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(v0, 9);
+    call.leave(a1, call.reg(a0) + call.reg(s6));
+    call.write<uint32_t>(call.reg(a1) + 0x235c, call.reg(v0));
+    call.write<uint32_t>(call.reg(v1) + 0x6650, call.reg(v0));
+    if (call.callGuest(8, kBootInitUi, kUiBooted)) return;
+uiBooted:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputSetInputMode, kShellInput)) return;
+shellInput:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kInitBeforeUiDbLoad, kBeforeUiDb)) return;
+beforeUiDb:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kInitMenuItemsBefore, kMenuItemsBefore)) return;
+menuItemsBefore:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kLoadUiDB, kUiDbLoaded)) return;
+uiDbLoaded:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kInitMenuItemsAfter, kMenuItemsAfter)) return;
+menuItemsAfter:
+    if (call.callGuest(8, kUiMain, kUiDone))
+        return;
+uiDone:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, call.reg(a0) + call.reg(soundOffset));
+    if (call.callGuest(8, kInitSound, kSoundReady)) return;
+soundReady:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(v1, 0x10000000);
+    call.leave(a1, 0x10000000);
+    call.leave64(v1, call.reg64(v1) | 0x8020ull);
+    call.leave64(a1, call.reg64(a1) | 0xe010ull);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x15e820))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), 0); // D0_QWC
+    call.leave(a0, 0x10000000);
+    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave64(a0, call.reg64(a0) | 0x8000ull);
+    call.leave(v0, call.read<uint32_t>(call.sp() + 4));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x15e834))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(v1), call.reg(v0)); // D0_TADR (address from the stack word)
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x15e838))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(a1), call.reg(fp)); // D_STAT
+    call.leave(v0, 0x145);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x15e840))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), call.reg(v0)); // D0_CHCR
+    call.leave(a1, 0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kMicrocodeSent)) return;
+microcodeSent:
+    call.leave(t7, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(t7) + call.reg(s6));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2384));
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v1) == 0) { if (call.checkpoint(32, kFrontEnd)) { return; } goto frontEnd; }
+    call.leave(s3, 0x10000);
+    call.leave64(s3, call.reg64(s3) | 0x8000ull);
+    call.leave(a0, call.reg(t7) + call.reg(s3));
+gameLoop:
+    call.leave(v0, 1);
+    call.leave(v1, call.read<uint32_t>(sym::commandLineLevelSelected));
+    call.write<uint32_t>(call.reg(a0) + 0x2380, call.reg(v0));
+    if (call.reg64(v1) == 0)
+        goto chosenLevel;
+    call.leave(v1, 0x230000);
+    call.leave(v0, 0x420000);
+    call.leave(a0, call.reg(v1) + 0x53e0); // resetObj
+    call.leave(a1, call.reg(v0) + 0x6608);
+    if (call.callGuest(8, kSetFileName, kCommandLineLevel)) return;
+commandLineLevel:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    goto setUpGame;
+chosenLevel:
+    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x2354));
+    call.leave(v1, 0x420000);
+    call.leave(v0, call.reg(v1) + 0x6070); // levelName
+    call.leave(v1, 0x230000);
+    call.leave(a1, call.reg(a1) << 4);
+    call.leave(a0, call.reg(v1) + 0x53e0); // resetObj
+    call.leave(a1, call.reg(a1) + call.reg(v0));
+    if (call.callGuest(8, kSetFileName, kLevelNamed)) return;
+levelNamed:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+setUpGame:
+    call.leave(s2, 0);
+    if (call.callGuest(8, kSelectAICars, kAiChosen)) return;
+aiChosen:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kInitRTState, kRtStateReady)) return;
+rtStateReady:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kBootInitGame, kGameBooted)) return;
+gameBooted:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kInputSetInputMode, kGameInput)) return;
+gameInput:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kInitBeforeDbLoad, kBeforeDb)) return;
+beforeDb:
+    if (call.callGuest(8, kSoundUpdate, kSoundUpdated))
+        return;
+soundUpdated:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.move(a1, fp);
+    call.leave(fp, 0);
+    if (call.callGuest(8, kLoadLevelFiles, kLevelLoaded)) return;
+levelLoaded:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kInitAfterDbLoad, kAfterDb)) return;
+afterDb:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.callGuest(8, kInitPlayers, kPlayersReady)) return;
+playersReady:
+    call.leave(t8, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1b0000);
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(t8) + call.reg(v0));
+    call.write<uint32_t>(call.reg(v0) + 0x3ff4, 0);
+    call.leave(v1, call.reg(v1) + call.reg(s3));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
+    call.leave(s1, 0x10000);
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        goto resetGraph;
+    call.leave(s0, 0x1a0000);
+    call.leave64(s1, call.reg64(s1) | 0x8000ull);
+    call.leave64(s0, call.reg64(s0) | 0xbe50ull);
+    goto playerInit;
+playerLoop:
+    call.leave(t8, call.read<uint32_t>(sym::game));
+playerInit:
+    call.leave(a0, call.reg(t8) + call.reg(s0));
+    call.leave(s2, call.reg(s2) + 1);
+    if (call.callGuest(8, kInitAfterDbLoad2, kPlayerReady)) return;
+playerReady:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v1, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v1)));
+    call.leave(s0, call.reg(s0) + 0xa00);
+    if (call.reg64(v1) != 0) { if (call.checkpoint(32, kPlayerLoop)) { return; } goto playerLoop; }
+resetGraph:
+    call.leave(a0, 0);
+    call.leave(a1, 1);
+    call.leave(a2, 2);
+    call.leave(a3, 1);
+    if (call.callGuest(8, kSceGsResetGraph, kGraphReset)) return;
+graphReset:
+    call.leave(s2, 1);
+    if (call.callGuest(8, kSceGsResetPath, kPathReset)) return;
+pathReset:
+    call.leave(s1, 0);
+    if (call.callGuest(8, kHierSetVu1Regs, kVu1Ready)) return;
+vu1Ready:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kGameReestablishViews, kViewsReady)) return;
+viewsReady:
+    call.leave(t7, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(t7) + call.reg(s3));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2380));
+    if (call.reg64(v1) == 0)
+    {
+        call.leave(a0, call.reg(t7) + call.reg(soundOffset));
+        goto shutdown;
+    }
+    call.leave(s0, 0x10000);
+    call.leave(s5, 2);
+    call.leave(s4, 6);
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+frameLoop:
+    if (call.reg64(s2) != 0)
+        goto codesRestored;
+    if (call.reg64(s1) == call.reg64(s5))
+        goto codesRestored;
+    if (call.reg64(s1) == call.reg64(s4))
+        goto codesRestored;
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kRestorePlayerCodes, kCodesRestored)) return;
+codesRestored:
+    call.move(a0, s2);
+    if (call.callGuest(8, kRtMain, kFrameDone)) return;
+frameDone:
+    call.leave(s2, 0);
+    call.move(s1, v0);
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.move(a1, s1);
+    if (call.callGuest(8, kEvaluateGameStatus, kStatusEvaluated)) return;
+statusEvaluated:
+    call.leave(t7, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(t7) + call.reg(s0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2380));
+    if (call.reg64(v1) != 0) { if (call.checkpoint(32, kFrameLoop)) { return; } goto frameLoop; }
+    call.leave(v0, call.reg(t7) + call.reg(s3));
+    call.leave(a0, call.reg(t7) + call.reg(soundOffset));
+shutdown:
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2358));
+    if (call.callGuest(8, kUnloadRTSoundBanks, kBanksUnloaded)) return;
+banksUnloaded:
+    if (call.callGuest(8, kRtShutdown, kShutDown))
+        return;
+shutDown:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.move(t7, v0);
+    call.leave(v1, call.reg(t7) + call.reg(s3));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2384));
+    if (call.reg64(v0) != 0) { call.leave(a0, call.reg(t7) + call.reg(s3)); if (call.checkpoint(32, kGameLoop)) { return; } goto gameLoop; }
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.checkpoint(32, kFrontEnd)) return;
+    goto frontEnd;
+}
+TMB_RESUMES(0x15e5f8, 0x15e63cu, 0x15e734u, 0x15e73cu, 0x15e744u, 0x15e750u, 0x15e75cu, 0x15e764u, 0x15e780u, 0x15e788u, 0x15e790u, 0x15e7a0u, 0x15e7c8u, 0x15e7d0u, 0x15e7d8u, 0x15e7e0u, 0x15e7e8u, 0x15e7f0u, 0x15e7f8u, 0x15e804u, 0x15e810u, 0x15e850u, 0x15e870u, 0x15e894u, 0x15e89cu, 0x15e8bcu, 0x15e8c0u, 0x15e8c8u, 0x15e8d0u, 0x15e8d8u, 0x15e8e0u, 0x15e8e8u, 0x15e8f0u, 0x15e900u, 0x15e908u, 0x15e910u, 0x15e948u, 0x15e94cu, 0x15e958u, 0x15e970u, 0x15e984u, 0x15e98cu, 0x15e994u, 0x15e99cu, 0x15e9c0u, 0x15e9e0u, 0x15e9e8u, 0x15e9fcu, 0x15ea18u, 0x15ea20u, 0x15ea28u);
+TMB_WAITS(0x15e5f8);

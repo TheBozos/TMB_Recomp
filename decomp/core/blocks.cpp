@@ -84,11 +84,21 @@ namespace tmb::decomp
             }
 
             // Back into guest RAM: the pages given back, the native bytes copied into them.
+            // pageAt()'s table for a block's host pages: to its native home, or back to its guest pages.
+            void pages(int i)
+            {
+                const NativeBlock &b = g_blocks[i];
+                for (uint32_t at = 0; at < b.size; at += 0x1000u)
+                    g_pageDelta[(b.lo + at + g_pageSkew) >> 12] =
+                        b.native ? reinterpret_cast<intptr_t>(b.native + at) - reinterpret_cast<intptr_t>(g_ram + b.lo + at) : 0;
+            }
+
             void evict(int i)
             {
                 protect(g_state[i], PAGE_READWRITE);
                 std::memcpy(g_ram + g_blocks[i].lo, g_state[i].native, g_blocks[i].size);
                 g_blocks[i].native = nullptr;
+                pages(i);
                 g_home.fetch_and(~(uint64_t(1) << i), std::memory_order_relaxed);
                 g_out.fetch_or(uint64_t(1) << i, std::memory_order_relaxed);
             }
@@ -99,6 +109,7 @@ namespace tmb::decomp
                 std::memcpy(g_state[i].native, g_ram + g_blocks[i].lo, g_blocks[i].size);
                 protect(g_state[i], PAGE_NOACCESS);
                 g_blocks[i].native = g_state[i].native;
+                pages(i);
                 g_home.fetch_or(uint64_t(1) << i, std::memory_order_relaxed);
                 g_out.fetch_and(~(uint64_t(1) << i), std::memory_order_relaxed);
             }
@@ -268,6 +279,7 @@ namespace tmb::decomp
             g_rt = rt;
             g_module = reinterpret_cast<uintptr_t>(GetModuleHandleA(nullptr));
             AddVectoredExceptionHandler(1, handler);
+            g_pageSkew = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(ram) & 0xfffu);
             // The engine's services (its libraries' guest accessors: libc, libm, the SIF RPCs) reach the blocks where
             // they live.
             rt->memory.setResolver(

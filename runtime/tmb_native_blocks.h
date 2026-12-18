@@ -26,6 +26,20 @@ namespace tmb::blocks
     extern NativeBlock g_blocks[kBlocks];
     extern uint32_t g_blocksLo, g_blocksSpan;
     extern uint8_t g_blockPage[kBlockPages];
+    // Each host page of RAM's distance from its guest page to where its bytes live now (0: in guest RAM, so all of them
+    // before the blocks move out), by (address + g_pageSkew) >> 12, g_pageSkew the guest RAM's offset in its first host
+    // page. pageAt() reads it without a branch.
+    extern intptr_t g_pageDelta[kBlockPages + 1];
+    extern uint32_t g_pageSkew;
+
+    // Where the bytes at a RAM address (masked to RAM by the caller) live now, for an access inside one host page (any
+    // aligned one of up to 16 bytes: blocks start and end on host pages, which fall on 64-byte guest boundaries). No
+    // branch: the port's float code around it compiles as it did before the blocks (the draws' fused multiply-adds,
+    // cmake/bozo.cmake), where a test for a block would split it.
+    inline uint8_t *pageAt(const uint8_t *rdram, uint32_t a)
+    {
+        return const_cast<uint8_t *>(rdram) + a + g_pageDelta[(a + g_pageSkew) >> 12];
+    }
 
     // The native home of `size` bytes at a RAM address, if native blocks hold them all now: one, or a region's chunks
     // after it (an object across a chunk's end), each home, which lie one after the other in the region's pool.

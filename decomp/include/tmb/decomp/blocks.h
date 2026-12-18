@@ -28,6 +28,8 @@ namespace tmb::decomp
 {
     // The table (runtime/tmb_native_blocks.h: the port's native code reads the blocks through it too).
     using ::tmb::blocks::g_blockPage;
+    using ::tmb::blocks::g_pageDelta;
+    using ::tmb::blocks::g_pageSkew;
     using ::tmb::blocks::g_blocks;
     using ::tmb::blocks::g_blocksLo;
     using ::tmb::blocks::g_blocksSpan;

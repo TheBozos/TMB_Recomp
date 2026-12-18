@@ -157,8 +157,9 @@ handlers'. What reaches them where they live:
 
 - the decompiled routines: `lifted.h`'s loads and stores (the unaligned ones too, the uncached mirrors folded onto RAM)
   and `guest.h`'s `at()`;
-- the port's native code: `runtime/tmb_native_blocks.h` (`quadSpan`, `guestAt`, `flatAt`, `load`), the mesh renderer's
-  reader; the port's calls of the game's originals run their lifted routines (`runtime/tmb_original.h`,
+- the port's native code: `runtime/tmb_native_blocks.h` (`quadSpan`, `guestAt`, `flatAt`, `load`, and `pageAt`, a
+  branchless page table for the 2D builders' readers: a test there split the float code GCC fuses for the draws, and
+  five frames of the 4P route drew differently), the mesh renderer's reader; the port's calls of the game's originals run their lifted routines (`runtime/tmb_original.h`,
   `tmb::original`; the overridden functions are lifted as `TMB_PORT_ORIGINAL`, their labels bound);
 - the engine's services: the memory's resolver (BozoEngine 0.7.82's `GuestMemory::setResolver`, asked by its
   libraries' guest accessors: libc, libm, the SIF RPCs, the pad); what reads all of memory (the records' RAM hash,
@@ -184,7 +185,7 @@ finds the decompiled routines by), each generated function an abort that names i
 Only `TMB_DECOMP=on` runs it; the check and off need the generated code beside the decompiled.
 
 Nothing generated runs: the 1P route gives main's record (ac0c42592b3f) and the 4P route (`p1..p4_frames.txt`,
-20,000 frames, the four players on the multitap) the same record as the build with the generated code. The game is
+20,000 frames, the four players on the multitap) main's record too, draws included. The game is
 21.6 MB instead of 40.7 MB. `TMB_DECOMP_GENERATED_REPORT=1` lists, in a build with it, the generated functions the
 dispatcher still enters (none on either route).
 

@@ -2123,3 +2123,1391 @@ TMB_ROUTINE(0x118868, "collisReactToCollision__7Vehicle", calls, none)
 }
 TMB_RESUMES(0x118868, 0x118898u, 0x1188b4u, 0x1188c4u, 0x1188d4u, 0x11891cu, 0x11892cu, 0x118944u, 0x118958u, 0x11897cu, 0x118994u, 0x1189b4u, 0x1189c4u, 0x1189dcu, 0x1189f4u);
 TMB_WAITS(0x118868);
+// void Vehicle::collisCsToCsCollision(_hdResult *hit): a hit between two collision sets: on a vehicle
+// (isInteractiveAVehicle) collisCar2CarCollision (printf on the way), else TakeHit and a damage worked out in doubles
+// (__fptodp, __dpmul, __dpadd, __dptofp) dispatched (initTakeHitInfo, DispatchHit). s1 this,
+// s2 the hit.
+TMB_ROUTINE(0x11aa48, "collisCsToCsCollision__7VehicleP9_hdResult", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCollisCar2CarCollision = 0x11ac30, kInitTakeHitInfo = 0x133dc0, kIsInteractiveAVehicle = 0x133e00,
+        kDispatchHit = 0x142d98, kTakeHit = 0x155c10, kDpadd = 0x217f58, kDpmul = 0x218018, kDptofp = 0x2187e8,
+        kFptodp = 0x219b38, kPrintf = 0x21d1c8, kAfterInitTakeHitInfo = 0x11aa80,
+        kAfterIsInteractiveAVehicle = 0x11aa90, kAfterPrintf = 0x11aadc, kAfterPrintf2 = 0x11ab18,
+        kAfterCollisCar2CarCollision = 0x11ab28, kAfterPrintf3 = 0x11ab48, kAfterTakeHit = 0x11ab80,
+        kAfterFptodp = 0x11ab9c, kAfterDpmul = 0x11abac, kAfterFptodp2 = 0x11abbc, kAfterDpmul2 = 0x11abcc,
+        kAfterDpadd = 0x11abd8, kAfterDptofp = 0x11abe0, kAfterInitTakeHitInfo2 = 0x11abec,
+        kAfterDispatchHit = 0x11ac14
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case kAfterInitTakeHitInfo:
+        goto afterInitTakeHitInfo;
+    case kAfterIsInteractiveAVehicle:
+        goto afterIsInteractiveAVehicle;
+    case kAfterPrintf:
+        goto afterPrintf;
+    case kAfterPrintf2:
+        goto afterPrintf2;
+    case kAfterCollisCar2CarCollision:
+        goto afterCollisCar2CarCollision;
+    case kAfterPrintf3:
+        goto afterPrintf3;
+    case kAfterTakeHit:
+        goto afterTakeHit;
+    case kAfterFptodp:
+        goto afterFptodp;
+    case kAfterDpmul:
+        goto afterDpmul;
+    case kAfterFptodp2:
+        goto afterFptodp2;
+    case kAfterDpmul2:
+        goto afterDpmul2;
+    case kAfterDpadd:
+        goto afterDpadd;
+    case kAfterDptofp:
+        goto afterDptofp;
+    case kAfterInitTakeHitInfo2:
+        goto afterInitTakeHitInfo2;
+    case kAfterDispatchHit:
+        goto afterDispatchHit;
+    default:
+        break;
+    }
+    call.open64(0x60, {{s2, 0x30}, {s1, 0x20}, {ra, 0x40}, {s0, 0x10}});
+    call.move(s2, a1);
+    call.write<uint32_t>(call.sp() + 0x50, f[20]);
+    call.leave(v1, call.read<uint16_t>(call.reg(s2) + 0x2e));
+    call.leave(v0, call.reg(v1) - 0x20);
+    call.leave(v0, call.reg64(v0) < 0xb98ull);
+    call.move(s1, a0);
+    if (call.reg64(v0) == 0)
+        goto L_11ab50;
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo))
+        return;
+afterInitTakeHitInfo:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.move(a2, sp);
+    call.leave(a1, call.read<uint16_t>(call.reg(s2) + 0x2c));
+    if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle))
+        return;
+afterIsInteractiveAVehicle:
+    {
+        const bool taken = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(call.sp()));
+        if (taken)
+            goto L_11ab30;
+    }
+    call.leave(a0, 0x2d00);
+    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a3, 3);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(s0, call.reg(a1) + call.reg(v0));
+    if (call.reg64(v1) != call.reg64(a3))
+        goto L_11aae4;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x210c));
+    if (call.reg64(v0) == 0)
+    {
+        call.move(a0, s1);
+        goto L_11ab1c;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20bc));
+    call.leave(a0, 0x4e0000);
+    if (call.reg64(v0) == 0)
+        goto afterPrintf2;
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x20a8));
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(a0, call.reg(a0) + 0x4da0);
+    if (call.callGuest(8, kPrintf, kAfterPrintf))
+        return;
+afterPrintf:
+    call.move(a0, s1);
+    goto L_11ab1c;
+L_11aae4:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x580));
+    call.move(a0, s1);
+    if (call.reg64(v0) != call.reg64(a3))
+        goto L_11ab1c;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x210c));
+    call.move(a1, s2);
+    if (call.reg64(v0) == 0)
+        goto L_11ab20;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20bc));
+    call.leave(a0, 0x4e0000);
+    if (call.reg64(v0) == 0)
+        goto afterPrintf2;
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20a8));
+    call.leave(a0, call.reg(a0) + 0x4da0);
+    if (call.callGuest(8, kPrintf, kAfterPrintf2))
+        return;
+afterPrintf2:
+    call.move(a0, s1);
+L_11ab1c:
+    call.move(a1, s2);
+L_11ab20:
+    call.move(a2, s0);
+    if (call.callGuest(8, kCollisCar2CarCollision, kAfterCollisCar2CarCollision))
+        return;
+afterCollisCar2CarCollision:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    goto L_11ac18;
+L_11ab30:
+    call.leave(a0, 0x4e0000);
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x20a8));
+    call.leave(a3, call.read<uint16_t>(call.reg(s2) + 0x2c));
+    call.leave(a0, call.reg(a0) + 0x4de0);
+    call.leave(a2, call.read<uint16_t>(call.reg(s2) + 0x2e));
+    if (call.callGuest(8, kPrintf, kAfterPrintf3))
+        return;
+afterPrintf3:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    goto L_11ac18;
+L_11ab50:
+    call.leave(v0, call.reg(v1) - 0x1388);
+    call.leave64(v0, call.reg64(v0) & 0xffffull);
+    call.leave(v0, call.reg64(v0) < 0x5aull);
+    {
+        const bool taken = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::game));
+        if (taken)
+            goto L_11ab88;
+    }
+    call.leave(a0, 0x190000);
+    call.leave64(a0, call.reg64(a0) | 0xbe40ull);
+    call.leave(a2, call.read<uint32_t>(call.reg(s2) + 0x20));
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.move(a1, s1);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kTakeHit, kAfterTakeHit))
+        return;
+afterTakeHit:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    goto L_11ac18;
+L_11ab88:
+    call.leave(at, 0x41f00000); // 30.0f
+    f[20] = call.reg(at);
+    f[12] = call.read<uint32_t>(call.reg(s1) + 0x40c);
+    f[12] = bozo::fmul(ctx, f[12], f[20]);
+    if (call.callGuest(8, kFptodp, kAfterFptodp))
+        return;
+afterFptodp:
+    call.leave64(a1, 0xffa0ull);
+    call.leave64(a1, call.reg64(a1) << 46);
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpmul, kAfterDpmul))
+        return;
+afterDpmul:
+    f[12] = call.read<uint32_t>(call.reg(s1) + 0x2cc);
+    call.move(s0, v0);
+    f[12] = bozo::fmul(ctx, f[12], f[20]);
+    if (call.callGuest(8, kFptodp, kAfterFptodp2))
+        return;
+afterFptodp2:
+    call.leave64(a1, 0xff40ull);
+    call.leave64(a1, call.reg64(a1) << 46);
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpmul, kAfterDpmul2))
+        return;
+afterDpmul2:
+    call.move(a0, s0);
+    call.move(a1, v0);
+    if (call.callGuest(8, kDpadd, kAfterDpadd))
+        return;
+afterDpadd:
+    call.move(a0, v0);
+    if (call.callGuest(8, kDptofp, kAfterDptofp))
+        return;
+afterDptofp:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    f[20] = f[0];
+    if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo2))
+        return;
+afterInitTakeHitInfo2:
+    f[0] = bozo::ps2f::toInt(f[20]);
+    call.leave(a2, f[0]);
+    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20b0));
+    call.leave(t0, call.read<uint16_t>(call.reg(s2) + 0x2c));
+    call.leave(a1, call.reg(s1) + 0x1a0);
+    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.write<uint32_t>(call.reg(v0) + 0x8, 0);
+    call.write<uint32_t>(call.reg(v0), call.reg(s2));
+    call.write<uint32_t>(call.reg(v0) + 0x4, call.reg(s2));
+    if (call.callGuest(8, kDispatchHit, kAfterDispatchHit))
+        return;
+afterDispatchHit:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+L_11ac18:
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.close64(0x60, {});
+    return;
+}
+TMB_RESUMES(0x11aa48, 0x11aa80u, 0x11aa90u, 0x11aadcu, 0x11ab18u, 0x11ab28u, 0x11ab48u, 0x11ab80u, 0x11ab9cu, 0x11abacu, 0x11abbcu, 0x11abccu, 0x11abd8u, 0x11abe0u, 0x11abecu, 0x11ac14u);
+TMB_WAITS(0x11aa48);
+
+// bool Vehicle::collisCheckSolidCollision(_fvector *pos, Vehicle *other): the attractor group at pos
+// (attractGetGroupTestPointIsIn) and its closest point (attractGetClosestPointInGroup, else attractGetClosestPoint);
+// the point's direction (mathfRotationFromVector) against the way to pos (mathfSubVector, mathfCopyVector,
+// mathfDotProduct) and the headings (mathfHeadingFromPointToPoint, boundFAngle) over the point's links (a loop with a
+// checkpoint). Returns v0.
+TMB_ROUTINE(0x11a058, "collisCheckSolidCollision__7VehicleP8_fvectorT1", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22,
+        s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAttractGetGroupTestPointIsIn = 0x108c60, kAttractGetClosestPoint = 0x108f70,
+        kAttractGetClosestPointInGroup = 0x108f90, kBoundFAngle = 0x1bffc8, kMathfDotProduct = 0x1da710,
+        kMathfSubVector = 0x1daf28, kMathfCopyVector = 0x1daf88, kMathfRotationFromVector = 0x1dbd98,
+        kMathfHeadingFromPointToPoint = 0x1dbe18, kAfterAttractGetGroupTestPointIsIn = 0x11a0c0,
+        kAfterAttractGetClosestPointInGroup = 0x11a0d4, kAfterAttractGetClosestPoint = 0x11a0f0,
+        kAfterMathfRotationFromVector = 0x11a10c, kAfterMathfSubVector = 0x11a120, kAfterMathfCopyVector = 0x11a130,
+        kAfterMathfDotProduct = 0x11a13c, kAfterMathfHeadingFromPointToPoint = 0x11a15c,
+        kAfterBoundFAngle = 0x11a170, kLoop1 = 0x11a198, kAfterMathfSubVector2 = 0x11a1bc,
+        kAfterMathfDotProduct2 = 0x11a1c8, kAfterMathfHeadingFromPointToPoint2 = 0x11a1e8,
+        kAfterBoundFAngle2 = 0x11a1fc
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case kAfterAttractGetGroupTestPointIsIn:
+        goto afterAttractGetGroupTestPointIsIn;
+    case kAfterAttractGetClosestPointInGroup:
+        goto afterAttractGetClosestPointInGroup;
+    case kAfterAttractGetClosestPoint:
+        goto afterAttractGetClosestPoint;
+    case kAfterMathfRotationFromVector:
+        goto afterMathfRotationFromVector;
+    case kAfterMathfSubVector:
+        goto afterMathfSubVector;
+    case kAfterMathfCopyVector:
+        goto afterMathfCopyVector;
+    case kAfterMathfDotProduct:
+        goto afterMathfDotProduct;
+    case kAfterMathfHeadingFromPointToPoint:
+        goto afterMathfHeadingFromPointToPoint;
+    case kAfterBoundFAngle:
+        goto afterBoundFAngle;
+    case kLoop1:
+        goto loop1;
+    case kAfterMathfSubVector2:
+        goto afterMathfSubVector2;
+    case kAfterMathfDotProduct2:
+        goto afterMathfDotProduct2;
+    case kAfterMathfHeadingFromPointToPoint2:
+        goto afterMathfHeadingFromPointToPoint2;
+    case kAfterBoundFAngle2:
+        goto afterBoundFAngle2;
+    default:
+        break;
+    }
+    call.open64(0xe0, {{s1, 0x50}, {s0, 0x40}, {ra, 0xd0}, {fp, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90},
+                       {s4, 0x80}, {s3, 0x70}, {s2, 0x60}});
+    call.move(s1, a1);
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2008));
+    call.move(s0, a2);
+    if (call.reg64(v1) == 0)
+        goto L_11a09c;
+    call.leave(s4, call.read<uint32_t>(call.reg(v1) + 0xb8));
+    goto L_11a0ac;
+L_11a09c:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x140000);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(s4, call.read<uint32_t>(call.reg(v0) + 0x6788));
+L_11a0ac:
+    call.leave(s3, call.reg(a0) + 0x1d0);
+    if (call.reg64(s4) == 0)
+        goto L_11a230;
+    call.move(a0, s4);
+    call.move(a1, s3);
+    if (call.callGuest(8, kAttractGetGroupTestPointIsIn, kAfterAttractGetGroupTestPointIsIn))
+        return;
+afterAttractGetGroupTestPointIsIn:
+    call.move(fp, s3);
+    call.move(a2, v0);
+    call.move(a0, s4);
+    call.move(a1, s3);
+    if (call.callGuest(8, kAttractGetClosestPointInGroup, kAfterAttractGetClosestPointInGroup))
+        return;
+afterAttractGetClosestPointInGroup:
+    call.move(a0, v0);
+    call.leave(v0, 0xffffffffu);
+    if (call.reg64(a0) != call.reg64(v0))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s4)));
+        goto L_11a0f8;
+    }
+    call.move(a0, s4);
+    call.move(a1, s3);
+    if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint))
+        return;
+afterAttractGetClosestPoint:
+    call.move(a0, v0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s4)));
+L_11a0f8:
+    call.leave(v0, call.reg(a0) << 5);
+    call.move(a1, s0);
+    call.move(a0, sp);
+    call.leave(s2, call.reg(v1) + call.reg(v0));
+    if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector))
+        return;
+afterMathfRotationFromVector:
+    call.leave(s6, call.sp() + 0x10);
+    call.move(a1, s2);
+    call.move(a0, s6);
+    call.move(a2, s3);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
+        return;
+afterMathfSubVector:
+    call.leave(s7, call.sp() + 0x20);
+    call.move(a1, s1);
+    call.move(a0, s7);
+    if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector))
+        return;
+afterMathfCopyVector:
+    call.move(a0, s6);
+    call.move(a1, s7);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct))
+        return;
+afterMathfDotProduct:
+    f[1] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.move(a0, s3);
+    if (!bozo::fcond(ctx))
+        goto L_11a178;
+    call.move(a1, s2);
+    if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint))
+        return;
+afterMathfHeadingFromPointToPoint:
+    f[1] = call.read<uint32_t>(call.sp() + 0x8);
+    call.leave(a0, call.sp() + 0x30);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 0x30, f[0]);
+    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle))
+        return;
+afterBoundFAngle:
+    call.leave(v0, call.read<int8_t>(call.reg(s2) + 0x1e));
+    goto L_11a184;
+L_11a178:
+    f[0] = call.read<uint32_t>(0x4f78a4); // 6.283185f
+    call.write<uint32_t>(call.sp() + 0x30, f[0]);
+    call.leave(v0, call.read<int8_t>(call.reg(s2) + 0x1e));
+L_11a184:
+    call.leave(s1, 0);
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        goto L_11a230;
+    call.leave(s5, call.reg(s2) + 0x10);
+    call.leave(v1, call.reg(s1) << 1);
+loop1:
+    call.leave(a1, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v1, call.reg(s5) + call.reg(v1));
+    call.move(a0, s6);
+    call.leave(v0, call.read<int16_t>(call.reg(v1)));
+    call.move(a2, fp);
+    call.leave(v0, call.reg(v0) << 5);
+    call.leave(s0, call.reg(a1) + call.reg(v0));
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2))
+        return;
+afterMathfSubVector2:
+    call.move(a0, s6);
+    call.move(a1, s7);
+    if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct2))
+        return;
+afterMathfDotProduct2:
+    f[1] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.move(a1, s0);
+    if (!bozo::fcond(ctx))
+        goto L_11a21c;
+    call.move(a0, s3);
+    if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint2))
+        return;
+afterMathfHeadingFromPointToPoint2:
+    f[1] = call.read<uint32_t>(call.sp() + 0x8);
+    call.leave(a0, call.sp() + 0x34);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 0x34, f[0]);
+    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2))
+        return;
+afterBoundFAngle2:
+    f[2] = call.read<uint32_t>(call.sp() + 0x34);
+    f[0] = call.read<uint32_t>(call.sp() + 0x30);
+    f[1] = f[2] & 0x7FFFFFFFu;
+    f[0] = f[0] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+        call.write<uint32_t>(call.sp() + 0x30, f[2]);
+L_11a21c:
+    call.leave(v0, call.read<int8_t>(call.reg(s2) + 0x1e));
+    call.leave(s1, call.reg(s1) + 0x1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(v1, call.reg(s1) << 1);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kLoop1))
+            return;
+        goto loop1;
+    }
+L_11a230:
+    call.close64(0xe0, {{ra, 0xd0}, {fp, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s3, 0x70},
+                        {s2, 0x60}, {s1, 0x50}, {s0, 0x40}});
+    return;
+}
+TMB_RESUMES(0x11a058, 0x11a0c0u, 0x11a0d4u, 0x11a0f0u, 0x11a10cu, 0x11a120u, 0x11a130u, 0x11a13cu, 0x11a15cu, 0x11a170u, 0x11a198u, 0x11a1bcu, 0x11a1c8u, 0x11a1e8u, 0x11a1fcu);
+
+// void Vehicle::collisCalcCar2CarAnglesAndEffects(_fvector *pos, _fvector *dir, Vehicle *other): the ways from
+// each car to the contact (mathfSubVector, mathfNormalize), their headings (atan2f) against each car's
+// (mathfRotationFromVector, boundFAngle), then for each car collisCheckCar2CarRollover and collisCheckCar2CarSpinout.
+// s2 this, s4 other.
+TMB_ROUTINE(0x11b2e8, "collisCalcCar2CarAnglesAndEffects__7VehicleP8_fvectorT1P7Vehicle", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
+        s6 = 22, s7 = 23, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCollisCheckCar2CarRollover = 0x11b4f0, kCollisCheckCar2CarSpinout = 0x11b580, kBoundFAngle = 0x1bffc8,
+        kMathfNormalize = 0x1da778, kMathfSubVector = 0x1daf28, kMathfRotationFromVector = 0x1dbd98,
+        kAtan2f = 0x213ca0, kAfterMathfSubVector = 0x11b37c, kAfterMathfNormalize = 0x11b388,
+        kAfterMathfSubVector2 = 0x11b398, kAfterMathfNormalize2 = 0x11b3a4, kAfterAtan2f = 0x11b3b0,
+        kAfterAtan2f2 = 0x11b3c0, kAfterMathfRotationFromVector = 0x11b3d0, kAfterBoundFAngle = 0x11b3e4,
+        kAfterMathfRotationFromVector2 = 0x11b3f0, kAfterCollisCheckCar2CarRollover = 0x11b438,
+        kAfterCollisCheckCar2CarSpinout = 0x11b454, kAfterCollisCheckCar2CarRollover2 = 0x11b49c,
+        kAfterCollisCheckCar2CarSpinout2 = 0x11b4b8
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case kAfterMathfSubVector:
+        goto afterMathfSubVector;
+    case kAfterMathfNormalize:
+        goto afterMathfNormalize;
+    case kAfterMathfSubVector2:
+        goto afterMathfSubVector2;
+    case kAfterMathfNormalize2:
+        goto afterMathfNormalize2;
+    case kAfterAtan2f:
+        goto afterAtan2f;
+    case kAfterAtan2f2:
+        goto afterAtan2f2;
+    case kAfterMathfRotationFromVector:
+        goto afterMathfRotationFromVector;
+    case kAfterBoundFAngle:
+        goto afterBoundFAngle;
+    case kAfterMathfRotationFromVector2:
+        goto afterMathfRotationFromVector2;
+    case kAfterCollisCheckCar2CarRollover:
+        goto afterCollisCheckCar2CarRollover;
+    case kAfterCollisCheckCar2CarSpinout:
+        goto afterCollisCheckCar2CarSpinout;
+    case kAfterCollisCheckCar2CarRollover2:
+        goto afterCollisCheckCar2CarRollover2;
+    case kAfterCollisCheckCar2CarSpinout2:
+        goto afterCollisCheckCar2CarSpinout2;
+    default:
+        break;
+    }
+    call.open64(0xc0, {{s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {ra, 0xa0}, {s7, 0x90},
+                       {s1, 0x30}, {s0, 0x20}});
+    f[1] = call.read<uint32_t>(0x4f7900); // 0.04888889f
+    call.move(s5, a1);
+    call.move(s4, a3);
+    call.move(s3, a2);
+    call.move(s2, a0);
+    call.write<uint32_t>(call.sp() + 0xb8, f[21]);
+    call.write<uint32_t>(call.sp() + 0xb0, f[20]);
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x2c8);
+    f[0] = f[0] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(s6, call.reg(s2) + 0xe0);
+    if (!bozo::fcond(ctx))
+        goto L_11b348;
+    call.leave(s6, call.reg(s2) + 0x1a0);
+L_11b348:
+    f[0] = call.read<uint32_t>(call.reg(s4) + 0x2c8);
+    f[0] = f[0] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(s7, call.reg(s4) + 0xe0);
+    if (!bozo::fcond(ctx))
+        goto L_11b364;
+    call.leave(s7, call.reg(s4) + 0x1a0);
+L_11b364:
+    call.leave(s1, call.reg(s2) + 0x1d0);
+    call.leave(s0, call.reg(s4) + 0x1d0);
+    call.move(a0, s5);
+    call.move(a1, s1);
+    call.move(a2, s0);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
+        return;
+afterMathfSubVector:
+    call.move(a0, s5);
+    call.move(a1, s5);
+    if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize))
+        return;
+afterMathfNormalize:
+    call.move(a1, s0);
+    call.move(a2, s1);
+    call.move(a0, s3);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2))
+        return;
+afterMathfSubVector2:
+    call.move(a0, s3);
+    call.move(a1, s3);
+    if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize2))
+        return;
+afterMathfNormalize2:
+    f[13] = call.read<uint32_t>(call.reg(s3) + 0x4);
+    f[12] = call.read<uint32_t>(call.reg(s3));
+    if (call.callGuest(8, kAtan2f, kAfterAtan2f))
+        return;
+afterAtan2f:
+    f[13] = call.read<uint32_t>(call.reg(s5) + 0x4);
+    f[20] = f[0];
+    f[12] = call.read<uint32_t>(call.reg(s5));
+    if (call.callGuest(8, kAtan2f, kAfterAtan2f2))
+        return;
+afterAtan2f2:
+    f[21] = f[0];
+    call.move(a1, s6);
+    call.move(a0, sp);
+    if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector))
+        return;
+afterMathfRotationFromVector:
+    f[0] = call.read<uint32_t>(call.sp() + 0x8);
+    call.leave(a0, call.sp() + 0x10);
+    f[20] = bozo::fsub(ctx, f[20], f[0]);
+    call.write<uint32_t>(call.sp() + 0x10, f[20]);
+    if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle))
+        return;
+afterBoundFAngle:
+    call.move(a1, s7);
+    call.move(a0, sp);
+    if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector2))
+        return;
+afterMathfRotationFromVector2:
+    f[2] = call.read<uint32_t>(call.reg(s2) + 0x17b8);
+    f[0] = 0;
+    f[1] = call.read<uint32_t>(call.sp() + 0x8);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[2], f[0]));
+    f[21] = bozo::fsub(ctx, f[21], f[1]);
+    if (bozo::fcond(ctx))
+        goto afterCollisCheckCar2CarSpinout;
+    call.leave(at, 0x40200000); // 2.5f
+    f[0] = call.reg(at);
+    call.leave(v0, call.read<int8_t>(call.reg(s2) + 0x490));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    call.leave(v1, call.read<uint8_t>(call.reg(s2) + 0x490));
+    call.leave(s0, 0 < call.reg64(v0));
+    if (!bozo::fcond(ctx))
+        goto L_11b43c;
+    call.move(a0, s2);
+    f[12] = f[21];
+    call.move(a1, s4);
+    if (call.callGuest(8, kCollisCheckCar2CarRollover, kAfterCollisCheckCar2CarRollover))
+        return;
+afterCollisCheckCar2CarRollover:
+    call.leave(v1, call.read<uint8_t>(call.reg(s2) + 0x490));
+L_11b43c:
+    f[12] = f[21];
+    if (call.reg64(v1) == 0)
+        goto L_11b44c;
+    if (call.reg64(s0) == 0)
+    {
+        f[1] = call.read<uint32_t>(call.reg(s2) + 0x17bc);
+        goto L_11b458;
+    }
+L_11b44c:
+    call.move(a0, s2);
+    if (call.callGuest(8, kCollisCheckCar2CarSpinout, kAfterCollisCheckCar2CarSpinout))
+        return;
+afterCollisCheckCar2CarSpinout:
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x17bc);
+L_11b458:
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    if (bozo::fcond(ctx))
+        goto L_11b4bc;
+    call.leave(at, 0x40200000); // 2.5f
+    f[0] = call.reg(at);
+    call.leave(v0, call.read<int8_t>(call.reg(s4) + 0x490));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave(v1, call.read<uint8_t>(call.reg(s4) + 0x490));
+    call.leave(s0, 0 < call.reg64(v0));
+    if (!bozo::fcond(ctx))
+        goto L_11b4a0;
+    f[12] = call.read<uint32_t>(call.sp() + 0x10);
+    call.move(a1, s2);
+    call.move(a0, s4);
+    if (call.callGuest(8, kCollisCheckCar2CarRollover, kAfterCollisCheckCar2CarRollover2))
+        return;
+afterCollisCheckCar2CarRollover2:
+    call.leave(v1, call.read<uint8_t>(call.reg(s4) + 0x490));
+L_11b4a0:
+    f[12] = call.read<uint32_t>(call.sp() + 0x10);
+    if (call.reg64(v1) == 0)
+        goto L_11b4b0;
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    if (call.reg64(s0) == 0)
+        goto L_11b4bc;
+L_11b4b0:
+    call.move(a0, s4);
+    if (call.callGuest(8, kCollisCheckCar2CarSpinout, kAfterCollisCheckCar2CarSpinout2))
+        return;
+afterCollisCheckCar2CarSpinout2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+L_11b4bc:
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    f[21] = call.read<uint32_t>(call.sp() + 0xb8);
+    f[20] = call.read<uint32_t>(call.sp() + 0xb0);
+    call.close64(0xc0, {});
+    return;
+}
+TMB_RESUMES(0x11b2e8, 0x11b37cu, 0x11b388u, 0x11b398u, 0x11b3a4u, 0x11b3b0u, 0x11b3c0u, 0x11b3d0u, 0x11b3e4u, 0x11b3f0u, 0x11b438u, 0x11b454u, 0x11b49cu, 0x11b4b8u);
+TMB_WAITS(0x11b2e8);
+
+// void Vehicle::collisCheckDrivableSlopeHit(void): for each of the four tires (+0x1af8, 0xf0 bytes apart; a loop
+// with a checkpoint), tireIsDrivableSlope, and when it says no, a vector from the slope
+// (mathfSetFVector, mathfSubVector, mulVec, mathfAddVector, mathfScaleVector); each tire's word written. s2 this.
+TMB_ROUTINE(0x11c478, "collisCheckDrivableSlopeHit__7Vehicle", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
+        s6 = 22, s7 = 23, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kTireIsDrivableSlope = 0x18b6b8, kMulVec = 0x1da1e8, kMathfAddVector = 0x1daef0, kMathfSubVector = 0x1daf28,
+        kMathfScaleVector = 0x1daf60, kMathfSetFVector = 0x1dc008, kAfterMathfSetFVector = 0x11c4d8,
+        kLoop1 = 0x11c508, kAfterTireIsDrivableSlope = 0x11c51c, kAfterMathfSubVector = 0x11c530,
+        kAfterMulVec = 0x11c540, kAfterMathfAddVector = 0x11c554, kAfterMathfScaleVector = 0x11c58c
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case kAfterMathfSetFVector:
+        goto afterMathfSetFVector;
+    case kLoop1:
+        goto loop1;
+    case kAfterTireIsDrivableSlope:
+        goto afterTireIsDrivableSlope;
+    case kAfterMathfSubVector:
+        goto afterMathfSubVector;
+    case kAfterMulVec:
+        goto afterMulVec;
+    case kAfterMathfAddVector:
+        goto afterMathfAddVector;
+    case kAfterMathfScaleVector:
+        goto afterMathfScaleVector;
+    default:
+        break;
+    }
+    call.open64(0xc0, {{s2, 0x50}, {ra, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60},
+                       {s1, 0x40}, {s0, 0x30}});
+    call.move(s2, a0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x1ef4));
+    call.leave(s7, call.sp() + 0x10);
+    if (call.reg64(v0) == 0)
+        goto L_11c6c8;
+    f[12] = 0;
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x1a64));
+    call.leave(v0, 0xf);
+    call.leave(s0, 4);
+    call.move(a0, s7);
+    if (call.reg64(v1) != 0)
+        call.leave64(s0, call.reg64(v0));
+    f[13] = f[12];
+    f[14] = f[12];
+    call.move(s1, s0);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector))
+        return;
+afterMathfSetFVector:
+    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x784));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a0)));
+    call.leave(s6, 0);
+    if (call.reg64(v0) == 0)
+        goto L_11c564;
+    call.leave(v0, call.reg(s1) << 6);
+    call.leave(s4, call.sp() + 0x20);
+    call.leave(v1, call.reg(v0) + 0xb10);
+    call.leave(s1, call.reg(a0) - call.reg(s1));
+    call.leave(v0, call.reg(v0) + 0xb20);
+    call.leave(s0, call.reg(v1) + call.reg(s2));
+    call.leave(s3, call.reg(v0) + call.reg(s2));
+    call.move(s5, s7);
+loop1:
+    call.leave(v0, call.read<int8_t>(call.reg(s0) + 0x30));
+    call.move(a0, s2);
+    if (call.reg64(v0) == 0)
+        goto afterMathfAddVector;
+    call.move(a1, s3);
+    if (call.callGuest(8, kTireIsDrivableSlope, kAfterTireIsDrivableSlope))
+        return;
+afterTireIsDrivableSlope:
+    call.move(a0, s4);
+    if (call.reg64(v0) == 0)
+        goto afterMulVec;
+    call.move(a1, s0);
+    call.leave(a2, call.reg(s2) + 0x1d0);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
+        return;
+afterMathfSubVector:
+    call.leave(a0, call.reg(s2) + 0xd0);
+    call.move(a1, s4);
+    call.move(a2, sp);
+    if (call.callGuest(8, kMulVec, kAfterMulVec))
+        return;
+afterMulVec:
+    call.move(a0, s5);
+    call.move(a1, s5);
+    call.move(a2, sp);
+    call.leave(s6, call.reg(s6) + 0x1);
+    if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector))
+        return;
+afterMathfAddVector:
+    call.leave(s3, call.reg(s3) + 0x40);
+    call.leave(s1, call.reg(s1) - 0x1);
+    call.leave(s0, call.reg(s0) + 0x40);
+    if (call.reg64(s1) != 0)
+    {
+        if (call.checkpoint(32, kLoop1))
+            return;
+        goto loop1;
+    }
+L_11c564:
+    call.move(a1, s7);
+    if (call.reg64(s6) == 0)
+        goto L_11c6c8;
+    f[0] = call.reg(s6);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[12] = call.reg(at);
+    call.move(a0, sp);
+    f[12] = bozo::fdiv(ctx, f[12], f[0]);
+    if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector))
+        return;
+afterMathfScaleVector:
+    f[2] = call.read<uint32_t>(call.reg(s2) + 0x3b8);
+    call.leave(at, 0x3e800000); // 0.25f
+    f[0] = call.reg(at);
+    f[3] = call.read<uint32_t>(call.sp());
+    f[0] = bozo::fmul(ctx, f[2], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+    f[0] = call.read<uint32_t>(call.sp() + 0x4);
+    if (!bozo::fcond(ctx))
+        goto L_11c5dc;
+    f[1] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = f[2] ^ 0x80000000;
+        goto L_11c5e0;
+    }
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x1af8);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+        call.write<uint32_t>(call.reg(s2) + 0x1af8, f[1]);
+L_11c5dc:
+    f[0] = f[2] ^ 0x80000000;
+L_11c5e0:
+    call.leave(at, 0x3e800000); // 0.25f
+    f[1] = call.reg(at);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
+    f[0] = call.read<uint32_t>(call.sp() + 0x4);
+    if (!bozo::fcond(ctx))
+        goto L_11c62c;
+    f[1] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = f[2] ^ 0x80000000;
+        goto L_11c630;
+    }
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x1be8);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+        call.write<uint32_t>(call.reg(s2) + 0x1be8, f[1]);
+L_11c62c:
+    f[0] = f[2] ^ 0x80000000;
+L_11c630:
+    call.leave(at, 0x3e800000); // 0.25f
+    f[1] = call.reg(at);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
+    f[0] = call.read<uint32_t>(call.sp() + 0x4);
+    if (!bozo::fcond(ctx))
+        goto L_11c67c;
+    f[1] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+        goto L_11c67c;
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x1cd8);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+        call.write<uint32_t>(call.reg(s2) + 0x1cd8, f[1]);
+L_11c67c:
+    call.leave(at, 0x3e800000); // 0.25f
+    f[0] = call.reg(at);
+    f[0] = bozo::fmul(ctx, f[2], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
+    f[0] = call.read<uint32_t>(call.sp() + 0x4);
+    if (!bozo::fcond(ctx))
+        goto L_11c6c8;
+    f[1] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
+    if (!bozo::fcond(ctx))
+        goto L_11c6cc;
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x1dc8);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(s2) + 0x1dc8, f[1]);
+        goto L_11c6cc;
+    }
+L_11c6c8:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
+L_11c6cc:
+    call.close64(0xc0, {{s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {s1, 0x40},
+                        {s0, 0x30}});
+    return;
+}
+TMB_RESUMES(0x11c478, 0x11c4d8u, 0x11c508u, 0x11c51cu, 0x11c530u, 0x11c540u, 0x11c554u, 0x11c58cu);
+
+// void Vehicle::collisCar2CarCollision(_hdResult *hit, Vehicle *other): a crash between two cars: collisAxleSmash,
+// each car's contact in its own frame (mathfSetFVector, mulTransVec), the relative mass (collisGetRelativeMass), the
+// forces (collisCalcCar2CarForces), the angles and effects (collisCalcCar2CarAnglesAndEffects), the flags for each car
+// (collisSetCar2CarFlags) and their pending hits cleared (collisClearAllHitsBetweenCars); +0x2c4, +0x2c8, +0x2d4 of
+// both set. s2 this, s3 other.
+TMB_ROUTINE(0x11ac30, "collisCar2CarCollision__7VehicleP9_hdResultP7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21,
+        sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCollisAxleSmash = 0x11a488, kCollisGetRelativeMass = 0x11ae70, kCollisCalcCar2CarForces = 0x11af08,
+        kCollisCalcCar2CarAnglesAndEffects = 0x11b2e8, kCollisSetCar2CarFlags = 0x11b7d0,
+        kCollisClearAllHitsBetweenCars = 0x11bd08, kMulTransVec = 0x1da298, kMathfSetFVector = 0x1dc008,
+        kAfterCollisAxleSmash = 0x11ac94, kAfterMathfSetFVector = 0x11ad0c, kAfterMulTransVec = 0x11ad1c,
+        kAfterMathfSetFVector2 = 0x11ad90, kAfterMulTransVec2 = 0x11ada0, kAfterCollisGetRelativeMass = 0x11adb4,
+        kAfterCollisCalcCar2CarForces = 0x11adc8, kAfterCollisCalcCar2CarAnglesAndEffects = 0x11adec,
+        kAfterCollisSetCar2CarFlags = 0x11ae00, kAfterCollisSetCar2CarFlags2 = 0x11ae14,
+        kAfterCollisClearAllHitsBetweenCars = 0x11ae2c, kAfterCollisClearAllHitsBetweenCars2 = 0x11ae48
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case kAfterCollisAxleSmash:
+        goto afterCollisAxleSmash;
+    case kAfterMathfSetFVector:
+        goto afterMathfSetFVector;
+    case kAfterMulTransVec:
+        goto afterMulTransVec;
+    case kAfterMathfSetFVector2:
+        goto afterMathfSetFVector2;
+    case kAfterMulTransVec2:
+        goto afterMulTransVec2;
+    case kAfterCollisGetRelativeMass:
+        goto afterCollisGetRelativeMass;
+    case kAfterCollisCalcCar2CarForces:
+        goto afterCollisCalcCar2CarForces;
+    case kAfterCollisCalcCar2CarAnglesAndEffects:
+        goto afterCollisCalcCar2CarAnglesAndEffects;
+    case kAfterCollisSetCar2CarFlags:
+        goto afterCollisSetCar2CarFlags;
+    case kAfterCollisSetCar2CarFlags2:
+        goto afterCollisSetCar2CarFlags2;
+    case kAfterCollisClearAllHitsBetweenCars:
+        goto afterCollisClearAllHitsBetweenCars;
+    case kAfterCollisClearAllHitsBetweenCars2:
+        goto afterCollisClearAllHitsBetweenCars2;
+    default:
+        break;
+    }
+    call.open64(0xb0, {{s3, 0x70}, {s2, 0x60}, {ra, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s1, 0x50}, {s0, 0x40}});
+    call.move(s2, a0);
+    call.leave(a0, 0x160);
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x20a8));
+    call.move(s3, a2);
+    if (call.reg64(v1) != call.reg64(a0))
+        goto L_11ac74;
+    call.move(a2, a1);
+    call.move(a0, s2);
+    call.move(a1, s3);
+    goto L_11ac8c;
+L_11ac74:
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x20a8));
+    {
+        const bool taken = call.reg64(v0) != call.reg64(a0);
+        call.leave(v0, 0x1a0);
+        if (taken)
+            goto L_11aca4;
+    }
+    call.move(a2, a1);
+    call.move(a0, s3);
+    call.move(a1, s2);
+L_11ac8c:
+    if (call.callGuest(8, kCollisAxleSmash, kAfterCollisAxleSmash))
+        return;
+afterCollisAxleSmash:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    if (call.reg64(v0) != 0)
+        goto L_11ae4c;
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x20a8));
+    call.leave(v0, 0x1a0);
+L_11aca4:
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x20a8));
+        goto L_11ad24;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x23bc));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x20a8));
+        goto L_11ad24;
+    }
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x2c4);
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+        goto L_11ace0;
+    f[0] = call.read<uint32_t>(0x4f78d8); // 6.111111f
+    call.write<uint32_t>(call.reg(s2) + 0x2c4, f[0]);
+    goto L_11ace8;
+L_11ace0:
+    f[0] = call.read<uint32_t>(0x4f78dc); // -6.111111f
+    call.write<uint32_t>(call.reg(s2) + 0x2c4, f[0]);
+L_11ace8:
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x2c4);
+    call.move(a0, sp);
+    f[12] = 0;
+    f[1] = f[0] & 0x7FFFFFFFu;
+    f[13] = f[0];
+    call.write<uint32_t>(call.reg(s2) + 0x2c8, f[0]);
+    f[14] = f[12];
+    call.write<uint32_t>(call.reg(s2) + 0x2d4, f[1]);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector))
+        return;
+afterMathfSetFVector:
+    call.leave(a0, call.reg(s2) + 0x190);
+    call.move(a1, sp);
+    call.leave(a2, call.reg(s2) + 0x1e0);
+    if (call.callGuest(8, kMulTransVec, kAfterMulTransVec))
+        return;
+afterMulTransVec:
+    call.move(a0, s2);
+    goto L_11ada4;
+L_11ad24:
+    call.leave(v0, 0x1a0);
+    call.move(a0, s2);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto L_11ada4;
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x23bc));
+    call.leave(a1, call.sp() + 0x30);
+    if (call.reg64(v0) == 0)
+        goto L_11ada8;
+    f[1] = call.read<uint32_t>(call.reg(s3) + 0x2c4);
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+        goto L_11ad64;
+    f[0] = call.read<uint32_t>(0x4f78e0); // 6.111111f
+    call.write<uint32_t>(call.reg(s3) + 0x2c4, f[0]);
+    goto L_11ad6c;
+L_11ad64:
+    f[0] = call.read<uint32_t>(0x4f78e4); // -6.111111f
+    call.write<uint32_t>(call.reg(s3) + 0x2c4, f[0]);
+L_11ad6c:
+    f[0] = call.read<uint32_t>(call.reg(s3) + 0x2c4);
+    call.move(a0, sp);
+    f[12] = 0;
+    f[1] = f[0] & 0x7FFFFFFFu;
+    f[13] = f[0];
+    call.write<uint32_t>(call.reg(s3) + 0x2c8, f[0]);
+    f[14] = f[12];
+    call.write<uint32_t>(call.reg(s3) + 0x2d4, f[1]);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2))
+        return;
+afterMathfSetFVector2:
+    call.leave(a0, call.reg(s3) + 0x190);
+    call.move(a1, sp);
+    call.leave(a2, call.reg(s3) + 0x1e0);
+    if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2))
+        return;
+afterMulTransVec2:
+    call.move(a0, s2);
+L_11ada4:
+    call.leave(a1, call.sp() + 0x30);
+L_11ada8:
+    call.leave(a2, call.sp() + 0x34);
+    call.move(a3, s3);
+    if (call.callGuest(8, kCollisGetRelativeMass, kAfterCollisGetRelativeMass))
+        return;
+afterCollisGetRelativeMass:
+    f[12] = call.read<uint32_t>(call.sp() + 0x30);
+    call.move(a0, s2);
+    f[13] = call.read<uint32_t>(call.sp() + 0x34);
+    call.move(a1, s3);
+    if (call.callGuest(8, kCollisCalcCar2CarForces, kAfterCollisCalcCar2CarForces))
+        return;
+afterCollisCalcCar2CarForces:
+    call.leave(s5, call.sp() + 0x10);
+    call.leave(s4, call.sp() + 0x20);
+    call.move(s0, v0);
+    call.move(a0, s2);
+    call.move(a1, s5);
+    call.move(a2, s4);
+    call.move(a3, s3);
+    call.leave64(s1, call.reg64(s0) ^ 0x1ull);
+    if (call.callGuest(8, kCollisCalcCar2CarAnglesAndEffects, kAfterCollisCalcCar2CarAnglesAndEffects))
+        return;
+afterCollisCalcCar2CarAnglesAndEffects:
+    call.move(a0, s2);
+    call.move(a1, s0);
+    call.move(a2, s3);
+    call.move(a3, s5);
+    if (call.callGuest(8, kCollisSetCar2CarFlags, kAfterCollisSetCar2CarFlags))
+        return;
+afterCollisSetCar2CarFlags:
+    call.move(a1, s1);
+    call.move(a0, s3);
+    call.move(a2, s2);
+    call.move(a3, s4);
+    if (call.callGuest(8, kCollisSetCar2CarFlags, kAfterCollisSetCar2CarFlags2))
+        return;
+afterCollisSetCar2CarFlags2:
+    call.move(a0, s3);
+    if (call.reg64(s0) == 0)
+        goto L_11ae34;
+    call.move(a1, s2);
+    call.move(a2, s4);
+    call.move(a3, s5);
+    if (call.callGuest(8, kCollisClearAllHitsBetweenCars, kAfterCollisClearAllHitsBetweenCars))
+        return;
+afterCollisClearAllHitsBetweenCars:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    goto L_11ae4c;
+L_11ae34:
+    call.move(a0, s2);
+    call.move(a1, s3);
+    call.move(a2, s5);
+    call.move(a3, s4);
+    if (call.callGuest(8, kCollisClearAllHitsBetweenCars, kAfterCollisClearAllHitsBetweenCars2))
+        return;
+afterCollisClearAllHitsBetweenCars2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+L_11ae4c:
+    call.close64(0xb0, {{s5, 0x90}, {s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}, {s0, 0x40}});
+    return;
+}
+TMB_RESUMES(0x11ac30, 0x11ac94u, 0x11ad0cu, 0x11ad1cu, 0x11ad90u, 0x11ada0u, 0x11adb4u, 0x11adc8u, 0x11adecu, 0x11ae00u, 0x11ae14u, 0x11ae2cu, 0x11ae48u);
+TMB_WAITS(0x11ac30);
+
+// void Vehicle::collisCheckCar2CarSpinout(float force): the spin a crash gives (in doubles: __fptodp, __dpmul,
+// __dpdiv, __dpadd, __dpsub, __dptofp; the constants at 0x4e4e28..0x4e4e58) from the force, the car's mass and speed
+// (+0x17b4, +0x17b8, +0x17c8, +0x340); the result in the yaw rate +0x1f8, +0x17b4 and +0x1a40. s2 this.
+TMB_ROUTINE(0x11b580, "collisCheckCar2CarSpinout__7Vehiclef", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    enum : uint32_t
+    {
+        kDpadd = 0x217f58, kDpsub = 0x217fb0, kDpmul = 0x218018, kDpdiv = 0x2182c0, kDptofp = 0x2187e8,
+        kFptodp = 0x219b38, kAfterFptodp = 0x11b5ac, kAfterFptodp2 = 0x11b5b8, kAfterDpmul = 0x11b5c8,
+        kAfterDpmul2 = 0x11b5d4, kAfterDptofp = 0x11b5dc, kAfterFptodp3 = 0x11b62c, kAfterDpmul3 = 0x11b63c,
+        kAfterDpdiv = 0x11b64c, kAfterDpadd = 0x11b65c, kAfterDptofp2 = 0x11b664, kAfterFptodp4 = 0x11b69c,
+        kAfterDpmul4 = 0x11b6ac, kAfterDpdiv2 = 0x11b6bc, kAfterDpadd2 = 0x11b6cc, kAfterDptofp3 = 0x11b6d4,
+        kAfterFptodp5 = 0x11b700, kAfterFptodp6 = 0x11b70c, kAfterDpmul5 = 0x11b71c, kAfterFptodp7 = 0x11b728,
+        kAfterDpmul6 = 0x11b734, kAfterDpsub = 0x11b740, kAfterDptofp4 = 0x11b748
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case kAfterFptodp:
+        goto afterFptodp;
+    case kAfterFptodp2:
+        goto afterFptodp2;
+    case kAfterDpmul:
+        goto afterDpmul;
+    case kAfterDpmul2:
+        goto afterDpmul2;
+    case kAfterDptofp:
+        goto afterDptofp;
+    case kAfterFptodp3:
+        goto afterFptodp3;
+    case kAfterDpmul3:
+        goto afterDpmul3;
+    case kAfterDpdiv:
+        goto afterDpdiv;
+    case kAfterDpadd:
+        goto afterDpadd;
+    case kAfterDptofp2:
+        goto afterDptofp2;
+    case kAfterFptodp4:
+        goto afterFptodp4;
+    case kAfterDpmul4:
+        goto afterDpmul4;
+    case kAfterDpdiv2:
+        goto afterDpdiv2;
+    case kAfterDpadd2:
+        goto afterDpadd2;
+    case kAfterDptofp3:
+        goto afterDptofp3;
+    case kAfterFptodp5:
+        goto afterFptodp5;
+    case kAfterFptodp6:
+        goto afterFptodp6;
+    case kAfterDpmul5:
+        goto afterDpmul5;
+    case kAfterFptodp7:
+        goto afterFptodp7;
+    case kAfterDpmul6:
+        goto afterDpmul6;
+    case kAfterDpsub:
+        goto afterDpsub;
+    case kAfterDptofp4:
+        goto afterDptofp4;
+    default:
+        break;
+    }
+    call.open64(0x50, {{s2, 0x20}, {s0, 0x0}, {ra, 0x30}, {s1, 0x10}});
+    call.leave(v0, 1);
+    call.move(s2, a0);
+    call.write<uint32_t>(call.sp() + 0x48, f[21]);
+    call.write<uint32_t>(call.sp() + 0x40, f[20]);
+    call.write<uint32_t>(call.reg(s2) + 0x1a40, call.reg(v0));
+    if (call.callGuest(8, kFptodp, kAfterFptodp))
+        return;
+afterFptodp:
+    f[12] = call.read<uint32_t>(call.reg(s2) + 0x17b8);
+    call.move(s0, v0);
+    if (call.callGuest(8, kFptodp, kAfterFptodp2))
+        return;
+afterFptodp2:
+    call.leave64(a1, 0xff80ull);
+    call.leave64(a1, call.reg64(a1) << 46);
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpmul, kAfterDpmul))
+        return;
+afterDpmul:
+    call.move(a0, s0);
+    call.move(a1, v0);
+    if (call.callGuest(8, kDpmul, kAfterDpmul2))
+        return;
+afterDpmul2:
+    call.move(a0, v0);
+    if (call.callGuest(8, kDptofp, kAfterDptofp))
+        return;
+afterDptofp:
+    f[21] = f[0];
+    f[1] = call.read<uint32_t>(0x4f7910); // 0.7853982f
+    f[12] = f[21] & 0x7FFFFFFFu;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[12]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x580));
+        goto L_11b618;
+    }
+    f[0] = 0;
+    f[20] = call.read<uint32_t>(0x4f7914); // 0.99f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+    f[21] = call.read<uint32_t>(0x4f7918); // -0.7853982f
+    if (bozo::fcond(ctx))
+    {
+        f[21] = f[1];
+        goto L_11b6d8;
+    }
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x17b8);
+    goto L_11b6dc;
+L_11b618:
+    call.leave(v0, 3);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto L_11b694;
+    if (call.callGuest(8, kFptodp, kAfterFptodp3))
+        return;
+afterFptodp3:
+    call.leave(at, 0x4e0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4e28));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpmul, kAfterDpmul3))
+        return;
+afterDpmul3:
+    call.leave(at, 0x4e0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4e30));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpdiv, kAfterDpdiv))
+        return;
+afterDpdiv:
+    call.leave(at, 0x4e0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4e38));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpadd, kAfterDpadd))
+        return;
+afterDpadd:
+    call.move(a0, v0);
+    if (call.callGuest(8, kDptofp, kAfterDptofp2))
+        return;
+afterDptofp2:
+    f[20] = f[0];
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x17b8);
+    call.leave(at, 0x40200000); // 2.5f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+        goto L_11b6dc;
+    f[20] = call.read<uint32_t>(0x4f791c); // 0.99f
+    goto L_11b6dc;
+L_11b694:
+    if (call.callGuest(8, kFptodp, kAfterFptodp4))
+        return;
+afterFptodp4:
+    call.leave(at, 0x4e0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4e40));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpmul, kAfterDpmul4))
+        return;
+afterDpmul4:
+    call.leave(at, 0x4e0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4e48));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpdiv, kAfterDpdiv2))
+        return;
+afterDpdiv2:
+    call.leave(at, 0x4e0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4e50));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpadd, kAfterDpadd2))
+        return;
+afterDpadd2:
+    call.move(a0, v0);
+    if (call.callGuest(8, kDptofp, kAfterDptofp3))
+        return;
+afterDptofp3:
+    f[20] = f[0];
+L_11b6d8:
+    f[1] = call.read<uint32_t>(call.reg(s2) + 0x17b8);
+L_11b6dc:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x17c8));
+        goto L_11b750;
+    }
+    f[12] = f[20];
+    if (call.callGuest(8, kFptodp, kAfterFptodp5))
+        return;
+afterFptodp5:
+    call.move(s1, v0);
+    f[12] = f[20];
+    if (call.callGuest(8, kFptodp, kAfterFptodp6))
+        return;
+afterFptodp6:
+    call.leave(at, 0x4e0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(at) + 0x4e58));
+    call.move(a0, v0);
+    if (call.callGuest(8, kDpmul, kAfterDpmul5))
+        return;
+afterDpmul5:
+    f[12] = call.read<uint32_t>(call.reg(s2) + 0x17b8);
+    call.move(s0, v0);
+    if (call.callGuest(8, kFptodp, kAfterFptodp7))
+        return;
+afterFptodp7:
+    call.move(a0, s0);
+    call.move(a1, v0);
+    if (call.callGuest(8, kDpmul, kAfterDpmul6))
+        return;
+afterDpmul6:
+    call.move(a0, s1);
+    call.move(a1, v0);
+    if (call.callGuest(8, kDpsub, kAfterDpsub))
+        return;
+afterDpsub:
+    call.move(a0, v0);
+    if (call.callGuest(8, kDptofp, kAfterDptofp4))
+        return;
+afterDptofp4:
+    f[20] = f[0];
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x17c8));
+L_11b750:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 121);
+    call.leave(v1, 0);
+    if (call.reg64(v0) == 0)
+        goto L_11b770;
+    f[0] = call.read<uint32_t>(call.reg(s2) + 0x17b4);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    if (!bozo::fcond(ctx))
+        goto L_11b774;
+L_11b770:
+    call.leave(v1, 1);
+L_11b774:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    if (call.reg64(v1) == 0)
+        goto L_11b7b4;
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x2018));
+    f[2] = call.read<uint32_t>(call.reg(s2) + 0x340);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x48);
+    f[1] = 0;
+    f[0] = bozo::fmul(ctx, f[2], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[1]));
+    call.write<uint32_t>(call.reg(s2) + 0x1f8, f[0]);
+    if (!bozo::fcond(ctx))
+        goto L_11b7ac;
+    f[0] = f[0] ^ 0x80000000;
+    call.write<uint32_t>(call.reg(s2) + 0x1f8, f[0]);
+L_11b7ac:
+    call.write<uint32_t>(call.reg(s2) + 0x17b4, f[20]);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+L_11b7b4:
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0x48);
+    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    call.close64(0x50, {});
+    return;
+}
+TMB_RESUMES(0x11b580, 0x11b5acu, 0x11b5b8u, 0x11b5c8u, 0x11b5d4u, 0x11b5dcu, 0x11b62cu, 0x11b63cu, 0x11b64cu, 0x11b65cu, 0x11b664u, 0x11b69cu, 0x11b6acu, 0x11b6bcu, 0x11b6ccu, 0x11b6d4u, 0x11b700u, 0x11b70cu, 0x11b71cu, 0x11b728u, 0x11b734u, 0x11b740u, 0x11b748u);
+TMB_WAITS(0x11b580);
+

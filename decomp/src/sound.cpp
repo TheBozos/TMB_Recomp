@@ -3395,3 +3395,2126 @@ TMB_ROUTINE(0x17e568, "playElevatorStoppedSound__13ElevatorSoundP8_fvector", cal
 }
 TMB_RESUMES(0x17e568, 0x17e598u, 0x17e5d8u);
 TMB_WAITS(0x17e568);
+// ---- sound (drafts ab): more of the routines still lifted in lifted/sound.cpp ------------------------------------
+
+namespace
+{
+    // The callees these routines share.
+    constexpr uint32_t drab_kMixVolPan = 0x186b10;       // calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi
+    constexpr uint32_t drab_kCheapPan = 0x186ab0;        // calcCheapDualMonoMixPan__Fi
+    constexpr uint32_t drab_kPlayA = 0x1bb8d0;           // snd_PlaySoundVolPanPMPB_A
+    constexpr uint32_t drab_kPlayCB = 0x1bb918;          // snd_PlaySoundVolPanPMPB_CB
+    constexpr uint32_t drab_kPlayDone = 0x1869d0;        // soundPlayCB__FUiUl (the callback the CB plays pass in t2)
+    constexpr uint32_t drab_kStopSoundAt = 0x1869e0;     // soundStopSound__FPUi
+    constexpr uint32_t drab_kTerminateLoop = 0x186a10;   // terminateLoop__FPUi
+    constexpr uint32_t drab_kFieldCount = 0x1f6a48;      // timerGetFieldCount__Fv
+    constexpr uint32_t drab_kSetSoundParamsA = 0x1bbd10; // snd_SetSoundParams_A
+    constexpr uint32_t drab_kRand = 0x1dc248;            // mathfRand__Fii
+    constexpr uint32_t drab_kUnloadBank = 0x1bb698;      // snd_UnloadBank
+    constexpr uint32_t drab_kResolveXrefs = 0x1bb680;    // snd_ResolveBankXREFS
+    constexpr uint32_t drab_kSetReverbDepth = 0x1bcc10;  // snd_SetReverbDepth
+    constexpr uint32_t drab_kPlayCollision = 0x170670;   // playCollisionSound__12VehicleSoundii
+    constexpr uint32_t drab_kManhatDist = 0x1dbb28;      // mathfManhatDist__FP8_fvectorT0
+    constexpr uint32_t drab_kGetAnimHandle = 0x1bdc20;   // animationGetHandle__FP11_animHandleUiUiUi
+
+    // Vehicle fields the hud and launcher sounds look at.
+    constexpr uint32_t drab_kVehicleIsLocal = 0x20bc; // nonzero: always heard
+    constexpr uint32_t drab_kVehicleHuman = 0x580;    // 1: heard too
+    constexpr uint32_t drab_kVehicleSide = 0x20b4;    // the cheap pan's argument
+
+    enum
+    {
+        drab_v0 = 2, drab_a0 = 4, drab_a1 = 5, drab_a2 = 6, drab_a3 = 7, drab_t0 = 8, drab_t1 = 9, drab_t2 = 10,
+        drab_t3 = 11, drab_sp = 29
+    };
+
+    // The volume and pan slots at sp and sp + 4, primed as the callers do before the mix: v0 0x400, volume 0x400,
+    // pan 0.
+    inline void drab_prime(const Call &call)
+    {
+        call.leave(drab_v0, 0x400);
+        call.write<uint32_t>(call.sp(), 0x400);
+        call.write<uint32_t>(call.sp() + 4, 0);
+    }
+
+    // calcDualMonoMixVolPan(a0 as the caller set it, inner, outer, &volume (sp), &pan (sp + 4), 0), returning to
+    // `back`. True: the thread left in the call.
+    inline bool drab_mix(const Call &call, uint32_t inner, uint32_t outer, uint32_t back)
+    {
+        call.leave(drab_a1, inner);
+        call.leave(drab_a2, outer);
+        call.move(drab_a3, drab_sp);
+        call.leave64(drab_t0, call.reg64(drab_sp) | 4);
+        call.leave(drab_t1, 0);
+        return call.callGuest(8, drab_kMixVolPan, back);
+    }
+
+    // The play's arguments from the mix: a2 the volume (sp), a3 the pan (sp + 4), t0 and t1 0; a0 and a1 as given.
+    inline void drab_mixedArgs(const Call &call, uint32_t bank, uint32_t sound)
+    {
+        call.leave(drab_a3, call.read<uint32_t>(call.sp() + 4));
+        call.leave(drab_a2, call.read<uint32_t>(call.sp()));
+        call.leave(drab_a0, bank);
+        call.leave(drab_a1, sound);
+        call.leave(drab_t0, 0);
+        call.leave(drab_t1, 0);
+    }
+
+    // The play's arguments after the cheap pan: a0 the bank, a1 the sound, a2 0x400 (full volume), a3 the pan (v0),
+    // t0 and t1 0.
+    inline void drab_pannedArgs(const Call &call, uint32_t bank, uint32_t sound)
+    {
+        call.leave(drab_a0, bank);
+        call.move(drab_a3, drab_v0);
+        call.leave(drab_a1, sound);
+        call.leave(drab_a2, 0x400);
+        call.leave(drab_t0, 0);
+        call.leave(drab_t1, 0);
+    }
+
+    // A CB play's handle: -1 written at `handle` (the play's id lands there later), t2 the callback, t3 the handle.
+    inline void drab_handle(const Call &call, uint32_t handle)
+    {
+        call.write<int32_t>(handle, -1);
+        call.leave(drab_t2, drab_kPlayDone);
+        call.leave(drab_t3, handle);
+    }
+}
+
+// void VehicleSound::playVehicleHitPoofableCollisionSound(void): when this->+0x12c (a vehicle) is set, the mix of the
+// vehicle's +0x1d0 (inner gInnerCarSoundRange, outer gMaxCarSoundRange), then when audible
+// this->playCollisionSound(volume, pan).
+TMB_ROUTINE(0x170228, "playVehicleHitPoofableCollisionSound__12VehicleSound", calls, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x170264, kPlayed = 0x170278;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.move(s0, a0);
+        call.write<uint32_t>(call.sp(), 0);
+        const uint32_t vehicle = call.read<uint32_t>(call.reg(s0) + 0x12c);
+        call.leave(a0, vehicle);
+        call.write<uint32_t>(call.sp() + 4, 0);
+        if (vehicle == 0)
+            break;
+        call.leave(a0, vehicle + 0x1d0);
+        if (drab_mix(call, call.read<uint32_t>(sym::gInnerCarSoundRange), call.read<uint32_t>(sym::gMaxCarSoundRange),
+                     kMixed))
+            return;
+        [[fallthrough]];
+    }
+    case kMixed:
+    {
+        const int32_t volume = call.read<int32_t>(call.sp());
+        call.leave(a1, static_cast<uint32_t>(volume));
+        call.leave(a2, call.read<uint32_t>(call.sp() + 4));
+        if (volume <= 0)
+            break;
+        call.move(a0, s0);
+        if (call.callGuest(8, drab_kPlayCollision, kPlayed))
+            return;
+        break;
+    }
+    case kPlayed:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x170228, 0x170264u, 0x170278u);
+TMB_WAITS(0x170228);
+
+// void AnimationSound::playTowTruckAnimationSound(void): for the vehicle at this->+0x4c, when it is local or human,
+// snd_PlaySoundVolPanPMPB_A(gGeneralBank[3], 5, 0x36b, cheap pan of its side, 0, 0x7fbc) (jumped to).
+TMB_ROUTINE(0x16a748, "playTowTruckAnimationSound__14AnimationSound", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, ra = 31
+    };
+    constexpr uint32_t kPanned = 0x16a774;
+    if (call.from == 0)
+    {
+        call.open64(0x10, {{ra, 0}});
+        const uint32_t vehicle = call.read<uint32_t>(call.reg(a0) + 0x4c);
+        call.leave(a0, vehicle);
+        const uint32_t local = call.read<uint32_t>(vehicle + drab_kVehicleIsLocal);
+        call.leave(v0, 1);
+        if (local == 0)
+        {
+            const uint32_t human = call.read<uint32_t>(vehicle + drab_kVehicleHuman);
+            call.leave(v1, human);
+            if (human != 1)
+            {
+                call.close64(0x10, {{ra, 0}});
+                return;
+            }
+        }
+        call.leave(a0, call.read<uint32_t>(vehicle + drab_kVehicleSide));
+        if (call.callGuest(8, drab_kCheapPan, kPanned))
+            return;
+    }
+    else if (call.from != kPanned)
+        return;
+    call.leave(v1, 0x480000);
+    call.leave(a0, call.read<uint32_t>(sym::gGeneralBank + 0xc));
+    call.move(a3, v0);
+    call.leave(a1, 5);
+    call.leave(a2, 0x36b);
+    call.leave(t0, 0);
+    call.leave(t1, 0x7fbc);
+    call.close64(0x10, {{ra, 0}});
+    call.jumpGuest(drab_kPlayA);
+}
+TMB_RESUMES(0x16a748, 0x16a774u);
+TMB_WAITS(0x16a748);
+
+// void StreamingSound::setState(_ambientSoundState state): this->+0x40 = state; state 0 stamps this->+0xc with
+// timerGetFieldCount(), state 3 stamps this->+0x8.
+TMB_ROUTINE(0x184ca8, "setState__14StreamingSound18_ambientSoundState", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kStampedStart = 0x184cc8, kStampedStop = 0x184ce4;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        call.write<uint32_t>(call.reg(s0) + 0x40, call.reg(a1));
+        if (call.reg64(a1) == 0)
+        {
+            if (call.callGuest(8, drab_kFieldCount, kStampedStart))
+                return;
+            call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+            break;
+        }
+        call.leave(v0, 3);
+        if (call.reg64(a1) != 3)
+            break;
+        if (call.callGuest(8, drab_kFieldCount, kStampedStop))
+            return;
+        [[fallthrough]];
+    case kStampedStop:
+        call.write<uint32_t>(call.reg(s0) + 0x8, call.reg(v0));
+        break;
+    case kStampedStart:
+        call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+        break;
+    default:
+        return;
+    }
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x184ca8, 0x184cc8u, 0x184ce4u);
+TMB_WAITS(0x184ca8);
+
+// void ErrantLoopManager::addErrantLoop(unsigned int *loop): puts loop in the first free slot of this->loops[50]
+// (slot 0 when this->loops[0] is free, else the first free one from 1 on, the 50th past the end if none) and counts
+// it in this->+0xc8.
+TMB_ROUTINE(0x185c58, "addErrantLoop__17ErrantLoopManagerPUi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
+    };
+    constexpr uint32_t kScan = 0x185c70;
+    const uint32_t self = call.reg(a0);
+    if (call.from == 0)
+    {
+        const uint32_t first = call.read<uint32_t>(self);
+        call.leave(v0, first);
+        call.leave(a3, 0);
+        if (first == 0)
+        {
+            call.leave(a2, 0);
+            call.leave(t0, call.read<uint32_t>(self + 0xc8));
+            call.leave(v0, self);
+            call.leave(v1, call.reg(t0) + 1);
+            call.write<uint32_t>(self, call.reg(a1));
+            call.write<uint32_t>(self + 0xc8, call.reg(v1));
+            return;
+        }
+        call.leave(t0, call.read<uint32_t>(self + 0xc8));
+        call.leave(a3, 1);
+    }
+    else if (call.from != kScan)
+        return;
+    for (;;)
+    {
+        const int32_t index = static_cast<int32_t>(call.reg(a3));
+        call.leave(v0, index < 50 ? 1 : 0);
+        call.leave(a2, static_cast<uint32_t>(index) << 2);
+        if (index >= 50)
+        {
+            call.leave(v0, self + call.reg(a2));
+            call.leave(v1, call.reg(t0) + 1);
+            break;
+        }
+        call.leave(v0, self + call.reg(a2));
+        const uint32_t used = call.read<uint32_t>(call.reg(v0));
+        call.leave(v1, used);
+        call.leave(a3, index + 1);
+        if (used == 0)
+        {
+            call.leave(v1, call.reg(t0) + 1);
+            break;
+        }
+        if (call.checkpoint(32, kScan))
+            return;
+    }
+    call.write<uint32_t>(call.reg(v0), call.reg(a1));
+    call.write<uint32_t>(self + 0xc8, call.reg(v1));
+}
+TMB_RESUMES(0x185c58, 0x185c70u);
+TMB_WAITS(0x185c58);
+
+// void SoundManager::unloadShellSoundBanks(void): snd_UnloadBank of gShellSFXBank, gShellCarsBank and
+// gShellMusicBank (each cleared), snd_ResolveBankXREFS(), this->+0 = 0, then snd_SetReverbDepth(3, 0, 0) (jumped to).
+TMB_ROUTINE(0x180688, "unloadShellSoundBanks__12SoundManager", calls, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kSfxGone = 0x1806a0, kCarsGone = 0x1806ac, kMusicGone = 0x1806b8, kResolved = 0x1806c0;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        call.leave(a0, call.read<uint32_t>(sym::gShellSFXBank));
+        if (call.callGuest(8, drab_kUnloadBank, kSfxGone))
+            return;
+        [[fallthrough]];
+    case kSfxGone:
+        call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+        call.write<uint32_t>(sym::gShellSFXBank, 0);
+        if (call.callGuest(8, drab_kUnloadBank, kCarsGone))
+            return;
+        [[fallthrough]];
+    case kCarsGone:
+        call.leave(a0, call.read<uint32_t>(sym::gShellMusicBank));
+        call.write<uint32_t>(sym::gShellCarsBank, 0);
+        if (call.callGuest(8, drab_kUnloadBank, kMusicGone))
+            return;
+        [[fallthrough]];
+    case kMusicGone:
+        call.write<uint32_t>(sym::gShellMusicBank, 0);
+        if (call.callGuest(8, drab_kResolveXrefs, kResolved))
+            return;
+        [[fallthrough]];
+    case kResolved:
+        call.write<uint32_t>(call.reg(s0), 0);
+        call.leave(a0, 3);
+        call.leave(a1, 0);
+        call.leave(a2, 0);
+        call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        call.jumpGuest(drab_kSetReverbDepth);
+        return;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x180688, 0x1806a0u, 0x1806acu, 0x1806b8u, 0x1806c0u);
+TMB_WAITS(0x180688);
+
+// void FinalBossSound::playCreakySound(_fvector *where): the mix of where (inner 600, outer 2000), then when audible
+// snd_PlaySoundVolPanPMPB_A(gRoofBossBank, 0xe + mathfRand(0, 2), volume, pan, 0, 0).
+TMB_ROUTINE(0x171c98, "playCreakySound__14FinalBossSoundP8_fvector", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x171cc8, kRolled = 0x171cdc, kPlayed = 0x171cf8;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{ra, 0x10}});
+        call.move(a0, a1);
+        drab_prime(call);
+        if (drab_mix(call, 600, 2000, kMixed))
+            return;
+        [[fallthrough]];
+    case kMixed:
+    {
+        const int32_t volume = call.read<int32_t>(call.sp());
+        call.leave(v0, static_cast<uint32_t>(volume));
+        call.leave(a0, 0);
+        if (volume <= 0)
+            break;
+        call.leave(a1, 2);
+        if (call.callGuest(8, drab_kRand, kRolled))
+            return;
+        [[fallthrough]];
+    }
+    case kRolled:
+        drab_mixedArgs(call, call.read<uint32_t>(sym::gRoofBossBank), call.reg(v0) + 0xe);
+        if (call.callGuest(8, drab_kPlayA, kPlayed))
+            return;
+        break;
+    case kPlayed:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x20, {{ra, 0x10}});
+}
+TMB_RESUMES(0x171c98, 0x171cc8u, 0x171cdcu, 0x171cf8u);
+TMB_WAITS(0x171c98);
+
+// void HudSound::soundTerminateSkillCycleSound(Vehicle *vehicle): soundStopSound(&this->+0x8), then when the vehicle
+// is local or human snd_PlaySoundVolPanPMPB_A(gGeneralBank[1], 0x25, 0x400, cheap pan of its side, 0, 0) (jumped to).
+TMB_ROUTINE(0x171a18, "soundTerminateSkillCycleSound__8HudSoundP7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kStopped = 0x171a30, kPanned = 0x171a50;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.leave(a0, call.reg(a0) + 8);
+        call.move(s0, a1);
+        if (call.callGuest(8, drab_kStopSoundAt, kStopped))
+            return;
+        [[fallthrough]];
+    case kStopped:
+    {
+        const uint32_t vehicle = call.reg(s0);
+        const uint32_t local = call.read<uint32_t>(vehicle + drab_kVehicleIsLocal);
+        call.leave(v0, 1);
+        if (local == 0)
+        {
+            const uint32_t human = call.read<uint32_t>(vehicle + drab_kVehicleHuman);
+            call.leave(v1, human);
+            if (human != 1)
+            {
+                call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+                return;
+            }
+        }
+        call.leave(a0, call.read<uint32_t>(vehicle + drab_kVehicleSide));
+        if (call.callGuest(8, drab_kCheapPan, kPanned))
+            return;
+        [[fallthrough]];
+    }
+    case kPanned:
+        call.leave(v1, 0x480000);
+        drab_pannedArgs(call, call.read<uint32_t>(sym::gGeneralBank + 4), 0x25);
+        call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        call.jumpGuest(drab_kPlayA);
+        return;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x171a18, 0x171a30u, 0x171a50u);
+TMB_WAITS(0x171a18);
+
+// void HudSound::soundPlaySkillCycleSound(Vehicle *vehicle): when the vehicle is local or human,
+// snd_PlaySoundVolPanPMPB_CB(gGeneralBank[1], 0x24, 0x400, cheap pan of its side, 0, 0, soundPlayCB, &this->+0x8)
+// (jumped to), this->+0x8 set to -1 first.
+TMB_ROUTINE(0x171998, "soundPlaySkillCycleSound__8HudSoundP7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kPanned = 0x1719c8;
+    if (call.from == 0)
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        const uint32_t vehicle = call.reg(a1);
+        const uint32_t local = call.read<uint32_t>(vehicle + drab_kVehicleIsLocal);
+        call.leave(v0, local);
+        call.move(s0, a0);
+        if (local == 0)
+        {
+            const uint32_t human = call.read<uint32_t>(vehicle + drab_kVehicleHuman);
+            call.leave(v1, human);
+            call.leave(v0, 1);
+            if (human != 1)
+            {
+                call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+                return;
+            }
+        }
+        call.leave(a0, call.read<uint32_t>(vehicle + drab_kVehicleSide));
+        if (call.callGuest(8, drab_kCheapPan, kPanned))
+            return;
+    }
+    else if (call.from != kPanned)
+        return;
+    call.leave(v1, 0xffffffffu);
+    drab_handle(call, call.reg(s0) + 8);
+    drab_pannedArgs(call, call.read<uint32_t>(sym::gGeneralBank + 4), 0x24);
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+    call.jumpGuest(drab_kPlayCB);
+}
+TMB_RESUMES(0x171998, 0x1719c8u);
+TMB_WAITS(0x171998);
+
+// void VehicleSound::updateOutOfTurboSound(Vehicle *vehicle, int state): when state is 1 and this->+0x28 was 0 and
+// the vehicle is local or human, snd_PlaySoundVolPanPMPB_A(gGeneralBank[1], 4, 0x400, cheap pan of its side, 0, 0);
+// this->+0x28 = state always.
+TMB_ROUTINE(0x16aad8, "updateOutOfTurboSound__12VehicleSoundP7Vehiclei", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kPanned = 0x16ab24, kPlayed = 0x16ab44;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.leave(v0, 1);
+        call.move(s1, a0);
+        call.move(s0, a2);
+        if (call.reg64(s0) != 1)
+            break;
+        const uint32_t was = call.read<uint32_t>(call.reg(s1) + 0x28);
+        call.leave(v0, was);
+        if (was != 0)
+            break;
+        const uint32_t vehicle = call.reg(a1);
+        const uint32_t local = call.read<uint32_t>(vehicle + drab_kVehicleIsLocal);
+        call.leave(v0, local);
+        if (local == 0)
+        {
+            const uint32_t human = call.read<uint32_t>(vehicle + drab_kVehicleHuman);
+            call.leave(v0, human);
+            if (human != 1)
+                break;
+        }
+        call.leave(a0, call.read<uint32_t>(vehicle + drab_kVehicleSide));
+        if (call.callGuest(8, drab_kCheapPan, kPanned))
+            return;
+        [[fallthrough]];
+    }
+    case kPanned:
+        call.leave(v1, 0x480000);
+        drab_pannedArgs(call, call.read<uint32_t>(sym::gGeneralBank + 4), 4);
+        if (call.callGuest(8, drab_kPlayA, kPlayed))
+            return;
+        break;
+    case kPlayed:
+        break;
+    default:
+        return;
+    }
+    call.write<uint32_t>(call.reg(s1) + 0x28, call.reg(s0));
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x16aad8, 0x16ab24u, 0x16ab44u);
+TMB_WAITS(0x16aad8);
+
+// void LauncherSound::triggerChargerSpecialChargeUpSound(Vehicle *vehicle): when the vehicle is local or human and
+// this->+0x20 is free (0), snd_PlaySoundVolPanPMPB_CB(gSpWeaponBanks[0], 4, 0x400, cheap pan of its side, 0, 0,
+// soundPlayCB, &this->+0x20) (jumped to), this->+0x20 set to -1 first.
+TMB_ROUTINE(0x17cab8, "triggerChargerSpecialChargeUpSound__13LauncherSoundP7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kPanned = 0x17cae8;
+    if (call.from == 0)
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        const uint32_t vehicle = call.reg(a1);
+        const uint32_t local = call.read<uint32_t>(vehicle + drab_kVehicleIsLocal);
+        call.leave(v0, local);
+        call.move(s0, a0);
+        if (local == 0)
+        {
+            const uint32_t human = call.read<uint32_t>(vehicle + drab_kVehicleHuman);
+            call.leave(v1, human);
+            call.leave(v0, 1);
+            if (human != 1)
+            {
+                call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+                return;
+            }
+        }
+        call.leave(a0, call.read<uint32_t>(vehicle + drab_kVehicleSide));
+        if (call.callGuest(8, drab_kCheapPan, kPanned))
+            return;
+    }
+    else if (call.from != kPanned)
+        return;
+    call.move(a3, v0);
+    const uint32_t playing = call.read<uint32_t>(call.reg(s0) + 0x20);
+    call.leave(v0, playing);
+    if (playing != 0)
+    {
+        call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        return;
+    }
+    call.leave(v0, 0xffffffffu);
+    call.leave(v1, 0x480000);
+    drab_handle(call, call.reg(s0) + 0x20);
+    call.leave(a0, call.read<uint32_t>(sym::gSpWeaponBanks));
+    call.leave(a1, 4);
+    call.leave(a2, 0x400);
+    call.leave(t0, 0);
+    call.leave(t1, 0);
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+    call.jumpGuest(drab_kPlayCB);
+}
+TMB_RESUMES(0x17cab8, 0x17cae8u);
+TMB_WAITS(0x17cab8);
+
+namespace
+{
+    // The elevator's rising and falling sounds: the mix of where (inner 0x46, outer 500), then when audible and the
+    // value at shell + 0x1a354 is 7, snd_PlaySoundVolPanPMPB_A(gLevelBank, sound, volume, pan, 0, 0). s0 that value.
+    inline void drab_elevatorPlay(const Call &call, uint32_t sound, uint32_t mixed, uint32_t played)
+    {
+        enum
+        {
+            v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+        };
+        if (call.from == 0)
+        {
+            call.open64(0x30, {{ra, 0x20}, {s0, 0x10}});
+            const uint32_t level = call.read<uint32_t>(sym::shell) + 0x18000;
+            call.leave(v0, level);
+            call.leave(v1, 0x18000);
+            call.leave(a2, 0x400);
+            call.leave(s0, call.read<uint32_t>(level + 0x2354));
+            call.move(a0, a1);
+            call.write<uint32_t>(call.sp(), 0x400);
+            call.write<uint32_t>(call.sp() + 4, 0);
+            if (drab_mix(call, 0x46, 500, mixed))
+                return;
+        }
+        else if (call.from == played)
+        {
+            call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+            return;
+        }
+        else if (call.from != mixed)
+            return;
+        const int32_t volume = call.read<int32_t>(call.sp());
+        call.leave(a2, static_cast<uint32_t>(volume));
+        call.leave(v0, 7);
+        if (volume > 0 && call.reg64(s0) == 7)
+        {
+            drab_mixedArgs(call, call.read<uint32_t>(sym::gLevelBank), sound);
+            if (call.callGuest(8, drab_kPlayA, played))
+                return;
+        }
+        call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+    }
+}
+
+// void ElevatorSound::playElevatorRisingSound(_fvector *where): the elevator's play (above) of sound 1.
+TMB_ROUTINE(0x17e458, "playElevatorRisingSound__13ElevatorSoundP8_fvector", calls, none)
+{
+    drab_elevatorPlay(call, 1, 0x17e4a0, 0x17e4cc);
+}
+TMB_RESUMES(0x17e458, 0x17e4a0u, 0x17e4ccu);
+TMB_WAITS(0x17e458);
+
+// void ElevatorSound::playElevatorFallingSound(_fvector *where): the elevator's play (above) of sound 3.
+TMB_ROUTINE(0x17e4e0, "playElevatorFallingSound__13ElevatorSoundP8_fvector", calls, none)
+{
+    drab_elevatorPlay(call, 3, 0x17e528, 0x17e554);
+}
+TMB_RESUMES(0x17e4e0, 0x17e528u, 0x17e554u);
+TMB_WAITS(0x17e4e0);
+
+// float calculateRangeSoundModifier(_fvector *a, _fvector *b, int inner, int outer): d = mathfManhatDist(a, b);
+// 1 when d < inner, 0 when outer < d, else (outer - d) / (outer - inner). s1 inner, s0 outer.
+TMB_ROUTINE(0x186dd8, "calculateRangeSoundModifier__FP8_fvectorT0ii", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kMeasured = 0x186df4;
+    if (call.from == 0)
+    {
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.move(s1, a2);
+        call.move(s0, a3);
+        if (call.callGuest(8, drab_kManhatDist, kMeasured))
+            return;
+    }
+    else if (call.from != kMeasured)
+        return;
+    uint32_t *f = call.ctx->fu;
+    const uint32_t distance = f[0];
+    f[1] = distance;
+    const uint32_t inner = bozo::ps2f::fromInt(call.reg(s1));
+    bozo::fcompare(call.ctx, bozo::ps2f::lt(distance, inner));
+    call.leave(at, 0x3f800000);
+    f[0] = 0x3f800000; // 1.0
+    if (!bozo::fcond(call.ctx))
+    {
+        const uint32_t outer = bozo::ps2f::fromInt(call.reg(s0));
+        f[0] = outer;
+        bozo::fcompare(call.ctx, bozo::ps2f::lt(outer, distance));
+        if (!bozo::fcond(call.ctx))
+        {
+            f[1] = bozo::fsub(call.ctx, outer, distance);
+            const uint32_t span = call.reg(s0) - call.reg(s1);
+            call.leave(v0, span);
+            f[0] = bozo::fdiv(call.ctx, f[1], bozo::ps2f::fromInt(span));
+        }
+        else
+            f[0] = 0;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x186dd8, 0x186df4u);
+
+// void ProjectileSound::initProjectileSound(void): clears the sound's fields, stamps +0x24, +0x10, +0x34 and +0x2c
+// with timerGetFieldCount(), +0x30 = 0x3fff, then animationGetHandle(&NormalMineHandle, 0xfdb, 0, 0) (jumped to).
+TMB_ROUTINE(0x170a40, "initProjectileSound__15ProjectileSound", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kFirst = 0x170a60, kSecond = 0x170a6c, kThird = 0x170a80, kFourth = 0x170a9c;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        call.write<uint32_t>(call.reg(s0) + 0x20, 0);
+        call.write<uint32_t>(call.reg(s0) + 0x18, 0);
+        call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
+        if (call.callGuest(8, drab_kFieldCount, kFirst))
+            return;
+        [[fallthrough]];
+    case kFirst:
+        call.write<uint32_t>(call.reg(s0) + 0x28, 0);
+        call.write<uint32_t>(call.reg(s0) + 0x24, call.reg(v0));
+        if (call.callGuest(8, drab_kFieldCount, kSecond))
+            return;
+        [[fallthrough]];
+    case kSecond:
+        call.write<uint32_t>(call.reg(s0) + 0x4, 0);
+        call.write<uint32_t>(call.reg(s0) + 0x38, 0);
+        call.write<uint32_t>(call.reg(s0) + 0x3c, 0);
+        call.write<uint32_t>(call.reg(s0) + 0x10, call.reg(v0));
+        if (call.callGuest(8, drab_kFieldCount, kThird))
+            return;
+        [[fallthrough]];
+    case kThird:
+        call.write<uint32_t>(call.reg(s0) + 0x8, 0);
+        call.leave(v1, 0x3fff);
+        call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+        call.write<uint32_t>(call.reg(s0) + 0x14, 0);
+        call.write<uint32_t>(call.reg(s0) + 0x34, call.reg(v0));
+        call.write<uint32_t>(call.reg(s0) + 0x30, 0x3fff);
+        if (call.callGuest(8, drab_kFieldCount, kFourth))
+            return;
+        [[fallthrough]];
+    case kFourth:
+        call.write<uint32_t>(call.reg(s0) + 0x2c, call.reg(v0));
+        call.leave(a0, sym::NormalMineHandle);
+        call.leave(a1, 0xfdb);
+        call.leave(a2, 0);
+        call.leave(a3, 0);
+        call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+        call.jumpGuest(drab_kGetAnimHandle);
+        return;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x170a40, 0x170a60u, 0x170a6cu, 0x170a80u, 0x170a9cu);
+
+// void FinalBossSound::playRicoReloadSound(_fvector *where): the mix of where (inner 600, outer 2000), then when
+// this->+0 is free (0) snd_PlaySoundVolPanPMPB_CB(gRoofBossBank, 4, volume, pan, 0, 0, soundPlayCB, &this->+0),
+// this->+0 set to -1 first.
+TMB_ROUTINE(0x171ec8, "playRicoReloadSound__14FinalBossSoundP8_fvector", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, t3 = 11, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x171f00, kPlayed = 0x171f40;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.move(s0, a0);
+        call.move(a0, a1);
+        drab_prime(call);
+        if (drab_mix(call, 600, 2000, kMixed))
+            return;
+        [[fallthrough]];
+    case kMixed:
+    {
+        const uint32_t playing = call.read<uint32_t>(call.reg(s0));
+        call.leave(v0, playing);
+        if (playing != 0)
+            break;
+        call.leave(v0, 0xffffffffu);
+        drab_mixedArgs(call, call.read<uint32_t>(sym::gRoofBossBank), 4);
+        drab_handle(call, call.reg(s0));
+        call.move(t3, s0);
+        if (call.callGuest(8, drab_kPlayCB, kPlayed))
+            return;
+        break;
+    }
+    case kPlayed:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x171ec8, 0x171f00u, 0x171f40u);
+TMB_WAITS(0x171ec8);
+
+// void LauncherSound::playOverchargeSound(Vehicle *vehicle): terminateLoop(&this->+0x20), terminateLoop(&this->+0x24),
+// then when the vehicle is local or human snd_PlaySoundVolPanPMPB_A(gGeneralBank[1], 0x32, 0x400, cheap pan of its
+// side, 0, 0) (jumped to).
+TMB_ROUTINE(0x17cde0, "playOverchargeSound__13LauncherSoundP7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kFirstGone = 0x17ce00, kSecondGone = 0x17ce08, kPanned = 0x17ce28;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
+        call.move(s0, a0);
+        call.move(s1, a1);
+        call.leave(a0, call.reg(s0) + 0x20);
+        if (call.callGuest(8, drab_kTerminateLoop, kFirstGone))
+            return;
+        [[fallthrough]];
+    case kFirstGone:
+        call.leave(a0, call.reg(s0) + 0x24);
+        if (call.callGuest(8, drab_kTerminateLoop, kSecondGone))
+            return;
+        [[fallthrough]];
+    case kSecondGone:
+    {
+        const uint32_t vehicle = call.reg(s1);
+        const uint32_t local = call.read<uint32_t>(vehicle + drab_kVehicleIsLocal);
+        call.leave(v0, 1);
+        if (local == 0)
+        {
+            const uint32_t human = call.read<uint32_t>(vehicle + drab_kVehicleHuman);
+            call.leave(v1, human);
+            if (human != 1)
+            {
+                call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+                return;
+            }
+        }
+        call.leave(a0, call.read<uint32_t>(vehicle + drab_kVehicleSide));
+        if (call.callGuest(8, drab_kCheapPan, kPanned))
+            return;
+        [[fallthrough]];
+    }
+    case kPanned:
+        call.leave(v1, 0x480000);
+        drab_pannedArgs(call, call.read<uint32_t>(sym::gGeneralBank + 4), 0x32);
+        call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.jumpGuest(drab_kPlayA);
+        return;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x17cde0, 0x17ce00u, 0x17ce08u, 0x17ce28u);
+TMB_WAITS(0x17cde0);
+
+// void LauncherSound::triggerSkillIncomingSound(_fvector *where): the mix of where (inner 0x32, outer 1000), then
+// when this->+0x1c is free (0) snd_PlaySoundVolPanPMPB_CB(gGeneralBank[1], 0x1c, volume, pan, 0, 0, soundPlayCB,
+// &this->+0x1c), this->+0x1c set to -1 first.
+TMB_ROUTINE(0x17cfc0, "triggerSkillIncomingSound__13LauncherSoundP8_fvector", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x17cff8, kPlayed = 0x17d03c;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.move(s0, a0);
+        call.move(a0, a1);
+        drab_prime(call);
+        if (drab_mix(call, 0x32, 1000, kMixed))
+            return;
+        [[fallthrough]];
+    case kMixed:
+    {
+        const uint32_t playing = call.read<uint32_t>(call.reg(s0) + 0x1c);
+        call.leave(v0, playing);
+        if (playing != 0)
+            break;
+        call.leave(v0, 0xffffffffu);
+        call.leave(v1, 0x480000);
+        drab_mixedArgs(call, call.read<uint32_t>(sym::gGeneralBank + 4), 0x1c);
+        drab_handle(call, call.reg(s0) + 0x1c);
+        if (call.callGuest(8, drab_kPlayCB, kPlayed))
+            return;
+        break;
+    }
+    case kPlayed:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x17cfc0, 0x17cff8u, 0x17d03cu);
+TMB_WAITS(0x17cfc0);
+
+// void ErrantLoopManager::updateErrantLoops(void): when this->+0xc8 (the count) is above 0, for each of the 50 slots
+// of this->loops: a slot whose loop handle is set (neither 0 nor -1) gets soundStopSound(slot), the slot cleared and
+// the count lowered. s0 the slot, s1 this, s2 -1, s3 the slots left - 1.
+TMB_ROUTINE(0x185cb0, "updateErrantLoops__17ErrantLoopManager", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, s0 = 16, s1 = 17, s2 = 18, s3 = 19, ra = 31
+    };
+    constexpr uint32_t kSlot = 0x185ce8, kStopped = 0x185d10;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x50, {{s1, 0x10}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
+        call.move(s1, a0);
+        const int32_t count = call.read<int32_t>(call.reg(s1) + 0xc8);
+        call.leave(v0, static_cast<uint32_t>(count));
+        call.move(s0, s1);
+        if (count <= 0)
+            goto done;
+        call.leave(s2, 0xffffffffu);
+        call.leave(s3, 0x31);
+        break;
+    }
+    case kSlot:
+        break;
+    case kStopped:
+        goto stopped;
+    default:
+        return;
+    }
+    for (;;)
+    {
+        {
+            const uint32_t loop = call.read<uint32_t>(call.reg(s0));
+            call.leave(a0, loop);
+            if (loop == 0)
+            {
+                call.leave(s3, call.reg(s3) - 1);
+                goto next;
+            }
+            const uint32_t handle = call.read<uint32_t>(loop);
+            call.leave(v0, handle);
+            call.leave(s3, call.reg(s3) - 1);
+            if (handle == 0xffffffffu || handle == 0)
+                goto next;
+            if (call.callGuest(8, drab_kStopSoundAt, kStopped))
+                return;
+        }
+    stopped:
+        call.write<uint32_t>(call.reg(s0), 0);
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xc8) - 1);
+        call.write<uint32_t>(call.reg(s1) + 0xc8, call.reg(v0));
+    next:
+        call.leave(s0, call.reg(s0) + 4);
+        if (static_cast<int32_t>(call.reg(s3)) < 0)
+            break;
+        if (call.checkpoint(32, kSlot))
+            return;
+    }
+done:
+    call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x185cb0, 0x185ce8u, 0x185d10u);
+TMB_WAITS(0x185cb0);
+
+// void ProjectileSound::updateRichochetBounce(_fvector *where): the mix of where (inner gInnerProjectileSoundRange,
+// outer gMaxProjectileSoundRange), snd_PlaySoundVolPanPMPB_CB(gGeneralBank[1], 0x22, volume, pan, 0, 0, soundPlayCB,
+// &this->+0x1c) (this->+0x1c set to -1 first), then this->+0x28 = 1 and this->+0x24 = timerGetFieldCount().
+TMB_ROUTINE(0x170b70, "updateRichochetBounce__15ProjectileSoundP8_fvector", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x170ba8, kPlayed = 0x170be0, kStamped = 0x170bec;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.move(s0, a0);
+        call.move(a0, a1);
+        drab_prime(call);
+        if (drab_mix(call, call.read<uint32_t>(sym::gInnerProjectileSoundRange),
+                     call.read<uint32_t>(sym::gMaxProjectileSoundRange), kMixed))
+            return;
+        [[fallthrough]];
+    case kMixed:
+        call.leave(v0, 0x480000);
+        call.leave(v1, 0xffffffffu);
+        drab_mixedArgs(call, call.read<uint32_t>(sym::gGeneralBank + 4), 0x22);
+        drab_handle(call, call.reg(s0) + 0x1c);
+        if (call.callGuest(8, drab_kPlayCB, kPlayed))
+            return;
+        [[fallthrough]];
+    case kPlayed:
+        call.leave(v0, 1);
+        call.write<uint32_t>(call.reg(s0) + 0x28, 1);
+        if (call.callGuest(8, drab_kFieldCount, kStamped))
+            return;
+        [[fallthrough]];
+    case kStamped:
+        call.write<uint32_t>(call.reg(s0) + 0x24, call.reg(v0));
+        break;
+    default:
+        return;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x170b70, 0x170ba8u, 0x170be0u, 0x170becu);
+TMB_WAITS(0x170b70);
+
+// void LoopLevelSound::updateLoopLevelSound(int stop, _fvector *where): nothing when this->+0 (the loop's handle) is
+// -1 or 0; else stop set: terminateLoop(&this->+0); stop 0: the mix of where (inner 250, outer 1100) then
+// snd_SetSoundParams_A(this->+0, 5, volume, pan, 0, 0).
+TMB_ROUTINE(0x174bb8, "updateLoopLevelSound__14LoopLevelSoundiP8_fvector", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, sp = 29, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x174c0c, kSet = 0x174c28, kTerminated = 0x174c38;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.leave(v1, 0x400);
+        call.leave(v0, 0xffffffffu);
+        call.move(s0, a0);
+        call.move(a0, a2);
+        const uint32_t handle = call.read<uint32_t>(call.reg(s0));
+        call.leave(a3, handle);
+        call.write<uint32_t>(call.sp(), 0x400);
+        call.write<uint32_t>(call.sp() + 4, 0);
+        if (handle == 0xffffffffu || handle == 0)
+            break;
+        const bool stop = call.reg64(a1) != 0;
+        call.leave(a1, 0xfa);
+        if (stop)
+        {
+            call.move(a0, s0);
+            if (call.callGuest(8, drab_kTerminateLoop, kTerminated))
+                return;
+            break;
+        }
+        call.leave(a2, 0x44c);
+        call.move(a3, sp);
+        call.leave64(t0, call.reg64(sp) | 4);
+        call.leave(t1, 0);
+        if (call.callGuest(8, drab_kMixVolPan, kMixed))
+            return;
+        [[fallthrough]];
+    }
+    case kMixed:
+        drab_mixedArgs(call, call.read<uint32_t>(call.reg(s0)), 5);
+        if (call.callGuest(8, drab_kSetSoundParamsA, kSet))
+            return;
+        break;
+    case kSet:
+    case kTerminated:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x174bb8, 0x174c0cu, 0x174c28u, 0x174c38u);
+TMB_WAITS(0x174bb8);
+
+// void LauncherSound::triggerDerbySpecialPulseSound(Vehicle *vehicle): the mix of the vehicle's +0x1d0 (inner 0x3c,
+// outer 1000), then when audible snd_PlaySoundVolPanPMPB_A(gSpWeaponBanks[1], vehicle->+0x247c ? 9 : 6, volume, pan,
+// 0, 0).
+TMB_ROUTINE(0x17bd10, "triggerDerbySpecialPulseSound__13LauncherSoundP7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x17bd48, kPlayedNine = 0x17bd78, kPlayedSix = 0x17bd98;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.move(s0, a1);
+        drab_prime(call);
+        call.leave(a0, call.reg(s0) + 0x1d0);
+        if (drab_mix(call, 0x3c, 1000, kMixed))
+            return;
+        [[fallthrough]];
+    case kMixed:
+    {
+        const int32_t volume = call.read<int32_t>(call.sp());
+        call.leave(a2, static_cast<uint32_t>(volume));
+        if (volume <= 0)
+            break;
+        const uint32_t charged = call.read<uint32_t>(call.reg(s0) + 0x247c);
+        call.leave(v0, 0x480000);
+        drab_mixedArgs(call, call.read<uint32_t>(sym::gSpWeaponBanks + 4), charged != 0 ? 9 : 6);
+        if (call.callGuest(8, drab_kPlayA, charged != 0 ? kPlayedNine : kPlayedSix))
+            return;
+        break;
+    }
+    case kPlayedNine:
+    case kPlayedSix:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x17bd10, 0x17bd48u, 0x17bd78u, 0x17bd98u);
+TMB_WAITS(0x17bd10);
+
+// void AmbientSoundManager::evaluateSFXState(SFXStreamingSound *sfx): sfx->+0x40 is its state, sfx->+0x14 its
+// stream slot (-1 none). State 3 with a slot: state 1. State 3 without: takes this's first stream (this->+0x3c 1:
+// cleared, this->+0x40 = sfx) or else its second (this->+0x44 1: cleared, this->+0x48 = sfx) as slot 0 or 1, state 1.
+// State 4 with a slot: frees it (this->streams[slot].+0x3c = 1, slot -1).
+TMB_ROUTINE(0x181928, "evaluateSFXState__19AmbientSoundManagerP17SFXStreamingSound", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
+    };
+    const uint32_t self = call.reg(a0), sfx = call.reg(a1);
+    const uint32_t state = call.read<uint32_t>(sfx + 0x40);
+    call.leave(v0, 4);
+    call.leave(a2, 0xffffffffu);
+    if (state == 3)
+    {
+        const uint32_t slot = call.read<uint32_t>(sfx + 0x14);
+        call.leave(v1, slot);
+        if (slot != 0xffffffffu)
+        {
+            call.write<uint32_t>(sfx + 0x40, 1);
+            return;
+        }
+        call.leave(v1, 1);
+        if (call.read<uint32_t>(self + 0x3c) == 1)
+        {
+            call.write<uint32_t>(sfx + 0x14, 0);
+            call.write<uint32_t>(sfx + 0x40, 1);
+            call.write<uint32_t>(self + 0x3c, 0);
+            call.write<uint32_t>(self + 0x40, sfx);
+        }
+        else if (call.read<uint32_t>(self + 0x44) == 1)
+        {
+            call.write<uint32_t>(sfx + 0x14, 1);
+            call.write<uint32_t>(sfx + 0x40, 1);
+            call.write<uint32_t>(self + 0x44, 0);
+            call.write<uint32_t>(self + 0x48, sfx);
+        }
+        return;
+    }
+    if (state != 4)
+        return;
+    const uint32_t slot = call.read<uint32_t>(sfx + 0x14);
+    call.leave(v0, slot << 3);
+    if (slot == 0xffffffffu)
+        return;
+    call.leave(v1, 1);
+    call.leave(v0, self + (slot << 3));
+    call.write<uint32_t>(call.reg(v0) + 0x3c, 1);
+    call.write<int32_t>(sfx + 0x14, -1);
+}
+TMB_WAITS(0x181928);
+
+// void HudSound::activateSpectreLockedOnWarning(Vehicle *vehicle): when this->+0 is free (0), with the cheap pan of
+// the vehicle's side: snd_PlaySoundVolPanPMPB_A(gGeneralBank[1], 0x30, 0x400, pan, 0, 0), then
+// snd_PlaySoundVolPanPMPB_CB(gSpWeaponBanks[6], 6, 0x400, pan, 0, 0, soundPlayCB, &this->+0) (jumped to), this->+0
+// set to -1 first. s0 the pan, s1 this.
+TMB_ROUTINE(0x171b38, "activateSpectreLockedOnWarning__8HudSoundP7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t3 = 11, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kPanned = 0x171b60, kPlayed = 0x171b84;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
+        call.move(s1, a0);
+        const uint32_t playing = call.read<uint32_t>(call.reg(s1));
+        call.leave(v0, playing);
+        if (playing != 0)
+        {
+            call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+            return;
+        }
+        call.leave(a0, call.read<uint32_t>(call.reg(a1) + drab_kVehicleSide));
+        if (call.callGuest(8, drab_kCheapPan, kPanned))
+            return;
+        [[fallthrough]];
+    }
+    case kPanned:
+        call.leave(v1, 0x480000);
+        call.move(s0, v0);
+        drab_pannedArgs(call, call.read<uint32_t>(sym::gGeneralBank + 4), 0x30);
+        if (call.callGuest(8, drab_kPlayA, kPlayed))
+            return;
+        [[fallthrough]];
+    case kPlayed:
+        call.leave(v1, 0xffffffffu);
+        call.leave(v0, 0x480000);
+        call.move(a3, s0);
+        drab_handle(call, call.reg(s1));
+        call.move(t3, s1);
+        call.leave(a0, call.read<uint32_t>(sym::gSpWeaponBanks + 0x18));
+        call.leave(a1, 6);
+        call.leave(a2, 0x400);
+        call.leave(t0, 0);
+        call.leave(t1, 0);
+        call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.jumpGuest(drab_kPlayCB);
+        return;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x171b38, 0x171b60u, 0x171b84u);
+TMB_WAITS(0x171b38);
+
+// void PhoneSound::setPhoneDestroyed(int id): ids 0x28df..0x28e8 are phones 0..9 (any other id phone 0); clears that
+// phone's flag, this->+0x28 + 4 * phone. v1 the phone.
+TMB_ROUTINE(0x176608, "setPhoneDestroyed__10PhoneSoundi", leaf, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5
+    };
+    const uint64_t id = call.reg64(a1);
+    const uint32_t phone = id >= 0x28df && id <= 0x28e8 ? static_cast<uint32_t>(id - 0x28df) : 0;
+    call.leave(v1, phone);
+    call.leave(v0, call.reg(a0) + (phone << 2));
+    call.write<uint32_t>(call.reg(v0) + 0x28, 0);
+}
+TMB_WAITS(0x176608);
+
+// void LauncherSound::startLaserSound(Vehicle *vehicle): when this->+0x60 is free (0) and the vehicle is local or
+// human and its +0x3f4 is above 0, snd_PlaySoundVolPanPMPB_CB(gSpWeaponBanks[7], 6, 0x400, cheap pan of its side, 0,
+// 0, soundPlayCB, &this->+0x60) (jumped to), this->+0x60 set to -1 first.
+TMB_ROUTINE(0x17baf0, "startLaserSound__13LauncherSoundP7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kPanned = 0x17bb4c;
+    if (call.from == 0)
+    {
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        const uint32_t playing = call.read<uint32_t>(call.reg(s0) + 0x60);
+        call.leave(v0, playing);
+        if (playing != 0)
+        {
+            call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+            return;
+        }
+        const uint32_t vehicle = call.reg(a1);
+        const uint32_t local = call.read<uint32_t>(vehicle + drab_kVehicleIsLocal);
+        call.leave(v0, local);
+        if (local == 0)
+        {
+            const uint32_t human = call.read<uint32_t>(vehicle + drab_kVehicleHuman);
+            call.leave(v1, human);
+            call.leave(v0, 1);
+            if (human != 1)
+            {
+                call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+                return;
+            }
+        }
+        uint32_t *f = call.ctx->fu;
+        f[1] = call.read<uint32_t>(vehicle + 0x3f4);
+        f[0] = 0;
+        bozo::fcompare(call.ctx, bozo::ps2f::lt(f[0], f[1]));
+        if (!bozo::fcond(call.ctx))
+        {
+            call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+            return;
+        }
+        call.leave(a0, call.read<uint32_t>(vehicle + drab_kVehicleSide));
+        if (call.callGuest(8, drab_kCheapPan, kPanned))
+            return;
+    }
+    else if (call.from != kPanned)
+        return;
+    call.leave(v1, 0xffffffffu);
+    drab_handle(call, call.reg(s0) + 0x60);
+    drab_pannedArgs(call, call.read<uint32_t>(sym::gSpWeaponBanks + 0x1c), 6);
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+    call.jumpGuest(drab_kPlayCB);
+}
+TMB_RESUMES(0x17baf0, 0x17bb4cu);
+TMB_WAITS(0x17baf0);
+
+// void playCityLampDestroyedSound(_fvector *where): the mix of where (inner 0x46, outer 700), then when audible
+// snd_PlaySoundVolPanPMPB_A of gGeneralBank[0] 0x46, gGeneralBank[4] 0x18 and gGeneralBank[0] 0x44, each with the
+// volume and pan, 0, 0. s0 0x480000 (the banks' high half).
+TMB_ROUTINE(0x186010, "playCityLampDestroyedSound__FP8_fvector", calls, none)
+{
+    enum
+    {
+        v0 = 2, a2 = 6, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x186040, kFirst = 0x186064, kSecond = 0x186084, kThird = 0x1860a0;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{ra, 0x20}, {s0, 0x10}});
+        drab_prime(call);
+        if (drab_mix(call, 0x46, 700, kMixed))
+            return;
+        [[fallthrough]];
+    case kMixed:
+    {
+        const int32_t volume = call.read<int32_t>(call.sp());
+        call.leave(a2, static_cast<uint32_t>(volume));
+        call.leave(s0, 0x480000);
+        if (volume <= 0)
+            break;
+        drab_mixedArgs(call, call.read<uint32_t>(sym::gGeneralBank), 0x46);
+        if (call.callGuest(8, drab_kPlayA, kFirst))
+            return;
+        [[fallthrough]];
+    }
+    case kFirst:
+        call.leave(v0, sym::gGeneralBank);
+        drab_mixedArgs(call, call.read<uint32_t>(sym::gGeneralBank + 0x10), 0x18);
+        if (call.callGuest(8, drab_kPlayA, kSecond))
+            return;
+        [[fallthrough]];
+    case kSecond:
+        drab_mixedArgs(call, call.read<uint32_t>(sym::gGeneralBank), 0x44);
+        if (call.callGuest(8, drab_kPlayA, kThird))
+            return;
+        break;
+    case kThird:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x186010, 0x186040u, 0x186064u, 0x186084u, 0x1860a0u);
+TMB_WAITS(0x186010);
+
+// void FinalBossSound::playDamagedShieldSound(_fvector *where): the mix of where (inner 400, outer 2000), then when
+// audible and this->+0x8 is free (0): snd_PlaySoundVolPanPMPB_CB(gRoofBossBank, 7, volume, pan, 0, 0, soundPlayCB,
+// &this->+0x8) (this->+0x8 set to -1 first), and this->+0x10 = timerGetFieldCount().
+TMB_ROUTINE(0x171e28, "playDamagedShieldSound__14FinalBossSoundP8_fvector", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x171e60, kPlayed = 0x171ea8, kStamped = 0x171eb0;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.move(s0, a0);
+        call.move(a0, a1);
+        drab_prime(call);
+        if (drab_mix(call, 400, 2000, kMixed))
+            return;
+        [[fallthrough]];
+    case kMixed:
+    {
+        const int32_t volume = call.read<int32_t>(call.sp());
+        call.leave(a2, static_cast<uint32_t>(volume));
+        if (volume <= 0)
+            break;
+        const uint32_t playing = call.read<uint32_t>(call.reg(s0) + 8);
+        call.leave(v0, playing);
+        if (playing != 0)
+            break;
+        call.leave(v0, 0xffffffffu);
+        call.leave(a3, call.read<uint32_t>(call.sp() + 4));
+        call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+        drab_handle(call, call.reg(s0) + 8);
+        call.leave(a1, 7);
+        call.leave(t0, 0);
+        call.leave(t1, 0);
+        if (call.callGuest(8, drab_kPlayCB, kPlayed))
+            return;
+        [[fallthrough]];
+    }
+    case kPlayed:
+        if (call.callGuest(8, drab_kFieldCount, kStamped))
+            return;
+        [[fallthrough]];
+    case kStamped:
+        call.write<uint32_t>(call.reg(s0) + 0x10, call.reg(v0));
+        break;
+    default:
+        return;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x171e28, 0x171e60u, 0x171ea8u, 0x171eb0u);
+TMB_WAITS(0x171e28);
+
+// void activateSUVMachineGunSound(Vehicle *vehicle): the mix of the vehicle's +0x1d0 (inner gInnerWeaponSoundRange,
+// outer gMaxWeaponSoundRange), then snd_PlaySoundVolPanPMPB_A(volume, pan, 0, 0) of gSpWeaponBanks[7] sound 5 when
+// the vehicle's +0x20a8 is 0x60, else of gGeneralBank[1] sound 0x31.
+TMB_ROUTINE(0x17d5a8, "activateSUVMachineGunSound__FP7Vehicle", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x17d5e0, kPlayedSpecial = 0x17d610, kPlayedGeneral = 0x17d634;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.move(s0, a0);
+        drab_prime(call);
+        call.leave(a0, call.reg(s0) + 0x1d0);
+        if (drab_mix(call, call.read<uint32_t>(sym::gInnerWeaponSoundRange),
+                     call.read<uint32_t>(sym::gMaxWeaponSoundRange), kMixed))
+            return;
+        [[fallthrough]];
+    case kMixed:
+    {
+        const uint32_t model = call.read<uint32_t>(call.reg(s0) + 0x20a8);
+        call.leave(v1, model);
+        call.leave(v0, 0x480000);
+        if (model == 0x60)
+        {
+            drab_mixedArgs(call, call.read<uint32_t>(sym::gSpWeaponBanks + 0x1c), 5);
+            if (call.callGuest(8, drab_kPlayA, kPlayedSpecial))
+                return;
+        }
+        else
+        {
+            drab_mixedArgs(call, call.read<uint32_t>(sym::gGeneralBank + 4), 0x31);
+            if (call.callGuest(8, drab_kPlayA, kPlayedGeneral))
+                return;
+        }
+        break;
+    }
+    case kPlayedSpecial:
+    case kPlayedGeneral:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x17d5a8, 0x17d5e0u, 0x17d610u, 0x17d634u);
+TMB_WAITS(0x17d5a8);
+
+// void playPedImpactSound(_fvector *where): the mix of where (inner 0x32, outer 0x78), then when audible
+// snd_PlaySoundVolPanPMPB_A(gGeneralBank[6], 0, volume, pan, 0, 0) and snd_PlaySoundVolPanPMPB_A(gGeneralBank[1], 7,
+// volume, pan, 0, mathfRand(0, 0x7fff)). s0 the banks (0x480000, then &gGeneralBank), s2 the volume, s1 the pan.
+TMB_ROUTINE(0x17e5e8, "playPedImpactSound__FP8_fvector", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x17e620, kFirst = 0x17e648, kRolled = 0x17e65c, kSecond = 0x17e678;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x50, {{ra, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+        drab_prime(call);
+        if (drab_mix(call, 0x32, 0x78, kMixed))
+            return;
+        [[fallthrough]];
+    case kMixed:
+    {
+        const int32_t volume = call.read<int32_t>(call.sp());
+        call.leave(a2, static_cast<uint32_t>(volume));
+        call.leave(s0, 0x480000);
+        if (volume <= 0)
+            break;
+        call.leave(s0, sym::gGeneralBank);
+        drab_mixedArgs(call, call.read<uint32_t>(sym::gGeneralBank + 0x18), 0);
+        if (call.callGuest(8, drab_kPlayA, kFirst))
+            return;
+        [[fallthrough]];
+    }
+    case kFirst:
+        call.leave(s2, call.read<uint32_t>(call.sp()));
+        call.leave(a0, 0);
+        call.leave(s1, call.read<uint32_t>(call.sp() + 4));
+        call.leave(a1, 0x7fff);
+        if (call.callGuest(8, drab_kRand, kRolled))
+            return;
+        [[fallthrough]];
+    case kRolled:
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+        call.move(a2, s2);
+        call.move(a3, s1);
+        call.move(t1, v0);
+        call.leave(a1, 7);
+        call.leave(t0, 0);
+        if (call.callGuest(8, drab_kPlayA, kSecond))
+            return;
+        break;
+    case kSecond:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x50, {{ra, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x17e5e8, 0x17e620u, 0x17e648u, 0x17e65cu, 0x17e678u);
+TMB_WAITS(0x17e5e8);
+
+// void ProjectileSound::terminateProjectileSound(int kind): terminateLoop(&this->+0x20); then by kind: 0xc
+// terminateLoop(&this->+0x18), 0x17 this->+0x38 = 0, 0x11 this->+0x4 = 0, 0x1a terminateLoop(&this->+0x14) (jumped
+// to). s0 kind, s1 this.
+TMB_ROUTINE(0x170ac8, "terminateProjectileSound__15ProjectileSoundi", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kTerminated = 0x170ae8, kTerminatedOther = 0x170afc;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.move(s1, a0);
+        call.move(s0, a1);
+        call.leave(a0, call.reg(s1) + 0x20);
+        if (call.callGuest(8, drab_kTerminateLoop, kTerminated))
+            return;
+        [[fallthrough]];
+    case kTerminated:
+        if (call.reg64(s0) == 0xc)
+        {
+            call.leave(a0, call.reg(s1) + 0x18);
+            if (call.callGuest(8, drab_kTerminateLoop, kTerminatedOther))
+                return;
+        }
+        break;
+    case kTerminatedOther:
+        break;
+    default:
+        return;
+    }
+    const int64_t kind = static_cast<int64_t>(call.reg64(s0));
+    if (kind == 0x17)
+    {
+        call.leave(v0, 1);
+        call.write<uint32_t>(call.reg(s1) + 0x38, 0);
+    }
+    else if (kind < 24)
+    {
+        call.leave(v0, 0x11);
+        if (kind == 0x11)
+            call.write<uint32_t>(call.reg(s1) + 0x4, 0);
+    }
+    else
+    {
+        call.leave(v0, 0x1a);
+        if (kind == 0x1a)
+        {
+            call.leave(a0, call.reg(s1) + 0x14);
+            call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+            call.jumpGuest(drab_kTerminateLoop);
+            return;
+        }
+    }
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x170ac8, 0x170ae8u, 0x170afcu);
+TMB_WAITS(0x170ac8);
+
+// void ProjectileSound::updateGrimSpecialSound(_fvector *where): nothing when this->+0x14 (the loop's handle) is -1
+// or 0. Else, 181 fields or more after this->+0x2c: soundStopSound(&this->+0x14); before: the mix of where (inner
+// gInnerProjectileSoundRange, outer gMaxProjectileSoundRange) then snd_SetSoundParams_A(this->+0x14, 5, volume, pan,
+// 0, 0). s0 this, s1 where.
+TMB_ROUTINE(0x170c00, "updateGrimSpecialSound__15ProjectileSoundP8_fvector", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    constexpr uint32_t kTimed = 0x170c40, kStopped = 0x170c5c, kMixed = 0x170c7c, kSet = 0x170c98;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
+        call.leave(v0, 0xffffffffu);
+        call.move(s1, a1);
+        call.move(s0, a0);
+        const uint32_t handle = call.read<uint32_t>(call.reg(s0) + 0x14);
+        call.leave(v1, handle);
+        call.write<uint32_t>(call.sp(), 0);
+        call.write<uint32_t>(call.sp() + 4, 0);
+        if (handle == 0xffffffffu || handle == 0)
+            break;
+        if (call.callGuest(8, drab_kFieldCount, kTimed))
+            return;
+        [[fallthrough]];
+    }
+    case kTimed:
+    {
+        const uint32_t since = call.read<uint32_t>(call.reg(s0) + 0x2c);
+        call.leave(v1, since);
+        const bool recent = static_cast<int32_t>(call.reg(v0) - since) < 181;
+        call.leave(v0, recent ? 1 : 0);
+        call.leave(a1, call.read<uint32_t>(sym::gInnerProjectileSoundRange));
+        if (!recent)
+        {
+            call.leave(a0, call.reg(s0) + 0x14);
+            if (call.callGuest(8, drab_kStopSoundAt, kStopped))
+                return;
+            break;
+        }
+        call.move(a0, s1);
+        call.leave(a2, call.read<uint32_t>(sym::gMaxProjectileSoundRange));
+        call.move(a3, sp);
+        call.leave64(t0, call.reg64(sp) | 4);
+        call.leave(t1, 0);
+        if (call.callGuest(8, drab_kMixVolPan, kMixed))
+            return;
+        [[fallthrough]];
+    }
+    case kMixed:
+        drab_mixedArgs(call, call.read<uint32_t>(call.reg(s0) + 0x14), 5);
+        if (call.callGuest(8, drab_kSetSoundParamsA, kSet))
+            return;
+        break;
+    case kStopped:
+    case kSet:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x170c00, 0x170c40u, 0x170c5cu, 0x170c7cu, 0x170c98u);
+TMB_WAITS(0x170c00);
+
+// void RooftopACUnitsSound::setACUnitDestroyed(int id): ids 0x17bc..0x17c3 are units 0..7 (any other id unit 0);
+// clears the unit's flag (this->+0x20 + 4 * unit) and stamps this->+0x40 + 4 * unit with timerGetFieldCount().
+// s0 4 * unit, s1 this.
+TMB_ROUTINE(0x1768f0, "setACUnitDestroyed__19RooftopACUnitsSoundi", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kStamped = 0x17698c;
+    if (call.from == 0)
+    {
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.move(s1, a0);
+        const uint64_t id = call.reg64(a1);
+        const uint32_t unit = id >= 0x17bc && id <= 0x17c3 ? static_cast<uint32_t>(id - 0x17bc) : 0;
+        call.leave(s0, unit << 2);
+        call.leave(v0, call.reg(s1) + call.reg(s0));
+        call.write<uint32_t>(call.reg(v0) + 0x20, 0);
+        if (call.callGuest(8, drab_kFieldCount, kStamped))
+            return;
+    }
+    else if (call.from != kStamped)
+        return;
+    call.leave(s0, call.reg(s1) + call.reg(s0));
+    call.write<uint32_t>(call.reg(s0) + 0x40, call.reg(v0));
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1768f0, 0x17698cu);
+TMB_WAITS(0x1768f0);
+
+// void AnimationSound::playAnimationSound(int sound, int arg): unless this->+0 (the play's handle) is -1:
+// terminateLoop(&this->+0), this->+0x4 = (int)*this->+0x48, then snd_PlaySoundVolPanPMPB_CB(gGeneralBank[3], sound,
+// 0x400, cheap pan of the side of the vehicle at this->+0x4c, 0, arg, soundPlayCB, &this->+0) (jumped to), this->+0
+// set to -1 first. s0 this, s1 -1, s2 sound, s3 arg.
+TMB_ROUTINE(0x16a7a8, "playAnimationSound__14AnimationSoundii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17,
+        s2 = 18, s3 = 19, ra = 31
+    };
+    constexpr uint32_t kTerminated = 0x16a7e4, kPanned = 0x16a800;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
+        call.move(s3, a2);
+        call.leave(s1, 0xffffffffu);
+        call.move(s0, a0);
+        const uint32_t handle = call.read<uint32_t>(call.reg(s0));
+        call.leave(v0, handle);
+        call.move(s2, a1);
+        if (handle == 0xffffffffu)
+        {
+            call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+            return;
+        }
+        if (call.callGuest(8, drab_kTerminateLoop, kTerminated))
+            return;
+        [[fallthrough]];
+    }
+    case kTerminated:
+    {
+        const uint32_t self = call.reg(s0);
+        const uint32_t frame = call.read<uint32_t>(self + 0x48);
+        call.leave(v0, frame);
+        const uint32_t vehicle = call.read<uint32_t>(self + 0x4c);
+        call.leave(v1, vehicle);
+        uint32_t *f = call.ctx->fu;
+        f[0] = call.read<uint32_t>(frame);
+        f[1] = bozo::ps2f::toInt(f[0]);
+        call.write<uint32_t>(self + 0x4, f[1]);
+        call.leave(a0, call.read<uint32_t>(vehicle + drab_kVehicleSide));
+        if (call.callGuest(8, drab_kCheapPan, kPanned))
+            return;
+        [[fallthrough]];
+    }
+    case kPanned:
+        call.write<uint32_t>(call.reg(s0), call.reg(s1));
+        call.leave(v1, 0x480000);
+        call.move(a1, s2);
+        call.move(t1, s3);
+        call.move(t3, s0);
+        call.leave(a0, call.read<uint32_t>(sym::gGeneralBank + 0xc));
+        call.leave(t2, drab_kPlayDone);
+        call.move(a3, v0);
+        call.leave(a2, 0x400);
+        call.leave(t0, 0);
+        call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+        call.jumpGuest(drab_kPlayCB);
+        return;
+    default:
+        return;
+    }
+}
+TMB_RESUMES(0x16a7a8, 0x16a7e4u, 0x16a800u);
+TMB_WAITS(0x16a7a8);
+
+// void PrisonLevelSound::startSecretDoorSound(void): the mix of the point (560, the float at gp - 0x5e74, -147) (inner
+// 200, outer 0x226), the volume and pan at sp + 0x10 and sp + 0x14; this->+0x54 = 1; then
+// snd_PlaySoundVolPanPMPB_A(gGeneralBank[3], 0xa, ...) and (gGeneralBank[3], 0xb, ...), with the volume, pan, 0, 0.
+// s0 &gGeneralBank, s1 this.
+TMB_ROUTINE(0x1764b0, "startSecretDoorSound__16PrisonLevelSound", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x17650c, kFirst = 0x176538, kSecond = 0x176554;
+    constexpr int16_t kDoorY = static_cast<int16_t>(0xa18c); // gp - 0x5e74 (0x4f8ffc): a float with no symbol
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x50, {{s1, 0x30}, {s0, 0x20}, {ra, 0x40}});
+        uint32_t *f = call.ctx->fu;
+        f[0] = 0x440c0000; // 560.0
+        f[1] = call.read<uint32_t>(call.gpRelative(kDoorY));
+        call.leave(v0, 0x400);
+        call.leave(at, 0xc3130000);
+        f[2] = 0xc3130000; // -147.0
+        call.leave(a1, 200);
+        call.leave(a2, 0x226);
+        call.move(s1, a0);
+        call.move(a0, sp);
+        call.write<uint32_t>(call.sp() + 0x10, 0x400);
+        call.write<uint32_t>(call.sp(), f[0]);
+        call.leave(a3, call.sp() + 0x10);
+        call.write<uint32_t>(call.sp() + 0x4, f[1]);
+        call.leave(t0, call.sp() + 0x14);
+        call.write<uint32_t>(call.sp() + 0x8, f[2]);
+        call.write<uint32_t>(call.sp() + 0x14, 0);
+        call.leave(t1, 0);
+        if (call.callGuest(8, drab_kMixVolPan, kMixed))
+            return;
+        [[fallthrough]];
+    }
+    case kMixed:
+        call.leave(s0, sym::gGeneralBank);
+        call.leave(v0, 1);
+        call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
+        call.leave(a0, call.read<uint32_t>(sym::gGeneralBank + 0xc));
+        call.leave(a1, 0xa);
+        call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
+        call.leave(t0, 0);
+        call.write<uint32_t>(call.reg(s1) + 0x54, 1);
+        call.leave(t1, 0);
+        if (call.callGuest(8, drab_kPlayA, kFirst))
+            return;
+        [[fallthrough]];
+    case kFirst:
+        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xc));
+        call.leave(a1, 0xb);
+        call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
+        call.leave(t0, 0);
+        call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
+        call.leave(t1, 0);
+        if (call.callGuest(8, drab_kPlayA, kSecond))
+            return;
+        break;
+    case kSecond:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x50, {{ra, 0x40}, {s1, 0x30}, {s0, 0x20}});
+}
+TMB_RESUMES(0x1764b0, 0x17650cu, 0x176538u, 0x176554u);
+TMB_WAITS(0x1764b0);
+
+namespace
+{
+    constexpr uint32_t drab_kIntToDouble = 0x218590;   // litodp
+    constexpr uint32_t drab_kCompareDouble = 0x218540; // dpcmp
+
+    // The hud's timed cues: when more than 15 fields (compared as doubles) have passed since this->+0x10 and the
+    // vehicle is local or human, snd_PlaySoundVolPanPMPB_A(the bank at gGeneralBank + bank, sound, 0x400, cheap pan of
+    // its side, 0, 0), and this->+0x10 = timerGetFieldCount(). s0 the vehicle, s1 this. The labels: the return
+    // addresses of the field count, litodp, dpcmp, the pan, the play and the second field count.
+    struct drab_HudCue
+    {
+        uint32_t bank, sound;
+        uint32_t timed, converted, compared, panned, played, stamped;
+    };
+    inline void drab_hudCue(const Call &call, const drab_HudCue &cue)
+    {
+        enum
+        {
+            v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, ra = 31
+        };
+        const uint32_t from = call.from;
+        // How far along the routine a resume at `from` is (0: the start).
+        int step = 0;
+        const uint32_t labels[] = {cue.timed, cue.converted, cue.compared, cue.panned, cue.played, cue.stamped};
+        if (from != 0)
+        {
+            while (step < 6 && labels[step] != from)
+                step++;
+            if (step == 6)
+                return;
+            step++;
+        }
+        if (step == 0)
+        {
+            call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+            call.move(s1, a0);
+            call.move(s0, a1);
+            if (call.callGuest(8, drab_kFieldCount, cue.timed))
+                return;
+        }
+        if (step <= 1)
+        {
+            call.leave(a0, call.reg(v0) - call.read<uint32_t>(call.reg(s1) + 0x10));
+            if (call.callGuest(8, drab_kIntToDouble, cue.converted))
+                return;
+        }
+        if (step <= 2)
+        {
+            call.leave64(a1, 0x805cull << 47); // 15.0
+            call.move(a0, v0);
+            if (call.callGuest(8, drab_kCompareDouble, cue.compared))
+                return;
+        }
+        if (step <= 3)
+        {
+            if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+            {
+                call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+                return;
+            }
+            const uint32_t vehicle = call.reg(s0);
+            const uint32_t local = call.read<uint32_t>(vehicle + drab_kVehicleIsLocal);
+            call.leave(v0, 1);
+            if (local == 0)
+            {
+                const uint32_t human = call.read<uint32_t>(vehicle + drab_kVehicleHuman);
+                call.leave(v1, human);
+                if (human != 1)
+                {
+                    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+                    return;
+                }
+            }
+            call.leave(a0, call.read<uint32_t>(vehicle + drab_kVehicleSide));
+            if (call.callGuest(8, drab_kCheapPan, cue.panned))
+                return;
+        }
+        if (step <= 4)
+        {
+            call.move(a3, v0);
+            call.leave(a2, 0x400);
+            call.leave(v0, 0x480000);
+            call.leave(t0, 0);
+            call.leave(a0, call.read<uint32_t>(sym::gGeneralBank + cue.bank));
+            call.leave(t1, 0);
+            call.leave(a1, cue.sound);
+            if (call.callGuest(8, drab_kPlayA, cue.played))
+                return;
+        }
+        if (step <= 5)
+        {
+            if (call.callGuest(8, drab_kFieldCount, cue.stamped))
+                return;
+        }
+        call.write<uint32_t>(call.reg(s1) + 0x10, call.reg(v0));
+        call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+    }
+}
+
+// void HudSound::playUniversalYouDidGoodSound(Vehicle *vehicle): the hud's timed cue (above), gGeneralBank[4] sound
+// 0x1c.
+TMB_ROUTINE(0x1867c0, "playUniversalYouDidGoodSound__8HudSoundP7Vehicle", calls, none)
+{
+    drab_hudCue(call, {0x10, 0x1c, 0x1867dc, 0x1867e8, 0x1867f8, 0x186820, 0x186840, 0x186848});
+}
+TMB_RESUMES(0x1867c0, 0x1867dcu, 0x1867e8u, 0x1867f8u, 0x186820u, 0x186840u, 0x186848u);
+TMB_WAITS(0x1867c0);
+
+// void HudSound::playFoundGodModeSound(Vehicle *vehicle): the hud's timed cue (above), gGeneralBank[2] sound 3.
+TMB_ROUTINE(0x186880, "playFoundGodModeSound__8HudSoundP7Vehicle", calls, none)
+{
+    drab_hudCue(call, {0x8, 3, 0x18689c, 0x1868a8, 0x1868b8, 0x1868e0, 0x186900, 0x186908});
+}
+TMB_RESUMES(0x186880, 0x18689cu, 0x1868a8u, 0x1868b8u, 0x1868e0u, 0x186900u, 0x186908u);
+TMB_WAITS(0x186880);
+
+namespace
+{
+    // The launcher's torch loops: the mix of the vehicle's +0x1d0 (inner gInnerWeaponSoundRange, outer
+    // gMaxWeaponSoundRange); then when the loop's handle (this->+field) is free (0),
+    // snd_PlaySoundVolPanPMPB_CB(the bank at gSpWeaponBanks + bank, sound, volume, pan, 0, 0, soundPlayCB,
+    // &this->+field) (the handle set to -1 first); when it is playing (neither 0 nor -1),
+    // snd_SetSoundParams_A(handle, 5, volume, pan, 0, 0). s0 this.
+    inline void drab_torchUpdate(const Call &call, uint32_t field, uint32_t bank, uint32_t sound, uint32_t mixed,
+                                 uint32_t started, uint32_t updated)
+    {
+        enum
+        {
+            v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, ra = 31
+        };
+        if (call.from == 0)
+        {
+            call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+            call.move(s0, a0);
+            drab_prime(call);
+            call.leave(a0, call.reg(a1) + 0x1d0);
+            if (drab_mix(call, call.read<uint32_t>(sym::gInnerWeaponSoundRange),
+                         call.read<uint32_t>(sym::gMaxWeaponSoundRange), mixed))
+                return;
+        }
+        else if (call.from != mixed)
+        {
+            if (call.from == started || call.from == updated)
+                call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+            return;
+        }
+        const uint32_t handle = call.read<uint32_t>(call.reg(s0) + field);
+        call.leave(a0, handle);
+        call.leave(v1, 0x480000);
+        if (handle == 0)
+        {
+            call.leave(v0, 0xffffffffu);
+            drab_mixedArgs(call, call.read<uint32_t>(sym::gSpWeaponBanks + bank), sound);
+            drab_handle(call, call.reg(s0) + field);
+            if (call.callGuest(8, drab_kPlayCB, started))
+                return;
+        }
+        else
+        {
+            call.leave(v0, 0xffffffffu);
+            if (handle != 0xffffffffu)
+            {
+                call.leave(a3, call.read<uint32_t>(call.sp() + 4));
+                call.leave(a1, 5);
+                call.leave(a2, call.read<uint32_t>(call.sp()));
+                call.leave(t0, 0);
+                call.leave(t1, 0);
+                if (call.callGuest(8, drab_kSetSoundParamsA, updated))
+                    return;
+            }
+        }
+        call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+    }
+}
+
+// void LauncherSound::updateTankCarTorchSound(Vehicle *vehicle): the torch loop (above) on this->+0x2c,
+// gSpWeaponBanks[11] sound 5.
+TMB_ROUTINE(0x17cb40, "updateTankCarTorchSound__13LauncherSoundP7Vehicle", calls, none)
+{
+    drab_torchUpdate(call, 0x2c, 0x2c, 5, 0x17cb78, 0x17cbb8, 0x17cbec);
+}
+TMB_RESUMES(0x17cb40, 0x17cb78u, 0x17cbb8u, 0x17cbecu);
+TMB_WAITS(0x17cb40);
+
+// void LauncherSound::updateMinionTorchSound(Vehicle *vehicle): the torch loop (above) on this->+0x3c,
+// gSpWeaponBanks[14] sound 1.
+TMB_ROUTINE(0x17cc00, "updateMinionTorchSound__13LauncherSoundP7Vehicle", calls, none)
+{
+    drab_torchUpdate(call, 0x3c, 0x38, 1, 0x17cc38, 0x17cc78, 0x17ccac);
+}
+TMB_RESUMES(0x17cc00, 0x17cc38u, 0x17cc78u, 0x17ccacu);
+TMB_WAITS(0x17cc00);
+
+// void playExpodyLightPoleSound(_fvector *where): the mix of where (inner 0x46, outer 700), then when audible
+// snd_PlaySoundVolPanPMPB_A of gGeneralBank[0] 0x2a + mathfRand(0, 0x11), gGeneralBank[4] 0x18 and gGeneralBank[0]
+// 0x44, each with the volume and pan, 0, 0. s0 &gGeneralBank, s1 0x480000.
+TMB_ROUTINE(0x1860b0, "playExpodyLightPoleSound__FP8_fvector", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kMixed = 0x1860e4, kRolled = 0x1860f8, kFirst = 0x18611c, kSecond = 0x186138,
+                       kThird = 0x186154;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
+        drab_prime(call);
+        if (drab_mix(call, 0x46, 700, kMixed))
+            return;
+        [[fallthrough]];
+    case kMixed:
+    {
+        const int32_t volume = call.read<int32_t>(call.sp());
+        call.leave(v0, static_cast<uint32_t>(volume));
+        call.leave(a0, 0);
+        if (volume <= 0)
+            break;
+        call.leave(a1, 0x11);
+        if (call.callGuest(8, drab_kRand, kRolled))
+            return;
+        [[fallthrough]];
+    }
+    case kRolled:
+        call.leave(s1, 0x480000);
+        drab_mixedArgs(call, call.read<uint32_t>(sym::gGeneralBank), call.reg(v0) + 0x2a);
+        call.leave(s0, sym::gGeneralBank);
+        if (call.callGuest(8, drab_kPlayA, kFirst))
+            return;
+        [[fallthrough]];
+    case kFirst:
+        drab_mixedArgs(call, call.read<uint32_t>(call.reg(s0) + 0x10), 0x18);
+        if (call.callGuest(8, drab_kPlayA, kSecond))
+            return;
+        [[fallthrough]];
+    case kSecond:
+        drab_mixedArgs(call, call.read<uint32_t>(call.reg(s1) + 0x60d0), 0x44);
+        if (call.callGuest(8, drab_kPlayA, kThird))
+            return;
+        break;
+    case kThird:
+        break;
+    default:
+        return;
+    }
+    call.close64(0x40, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x1860b0, 0x1860e4u, 0x1860f8u, 0x18611cu, 0x186138u, 0x186154u);
+TMB_WAITS(0x1860b0);
+
+// void LauncherSound::initLauncherSound(Launcher *launcher): clears the sound's fields, this->+0x8c = launcher, and
+// stamps +0x0, +0x4, +0x88, +0x7c, +0x80 and +0x84 with timerGetFieldCount() (one call each).
+TMB_ROUTINE(0x17b748, "initLauncherSound__13LauncherSoundP8Launcher", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, ra = 31
+    };
+    constexpr uint32_t k1 = 0x17b788, k2 = 0x17b790, k3 = 0x17b7c0, k4 = 0x17b7dc, k5 = 0x17b7e4, k6 = 0x17b7ec;
+    const auto clear = [&](std::initializer_list<uint32_t> fields) {
+        for (uint32_t field : fields)
+            call.write<uint32_t>(call.reg(s0) + field, 0);
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        clear({0x14, 0x60, 0x18, 0x1c, 0x20, 0x64, 0x30, 0x34, 0x38, 0x24});
+        call.write<uint32_t>(call.reg(s0) + 0x8c, call.reg(a1));
+        if (call.callGuest(8, drab_kFieldCount, k1))
+            return;
+        [[fallthrough]];
+    case k1:
+        call.write<uint32_t>(call.reg(s0), call.reg(v0));
+        if (call.callGuest(8, drab_kFieldCount, k2))
+            return;
+        [[fallthrough]];
+    case k2:
+        clear({0x68, 0x6c, 0x70, 0x74, 0x3c, 0x40, 0x2c, 0x44, 0xc, 0x5c});
+        call.write<uint32_t>(call.reg(s0) + 0x4, call.reg(v0));
+        if (call.callGuest(8, drab_kFieldCount, k3))
+            return;
+        [[fallthrough]];
+    case k3:
+        clear({0x10, 0x48, 0x4c, 0x50, 0x54});
+        call.write<uint32_t>(call.reg(s0) + 0x88, call.reg(v0));
+        if (call.callGuest(8, drab_kFieldCount, k4))
+            return;
+        [[fallthrough]];
+    case k4:
+        call.write<uint32_t>(call.reg(s0) + 0x7c, call.reg(v0));
+        if (call.callGuest(8, drab_kFieldCount, k5))
+            return;
+        [[fallthrough]];
+    case k5:
+        call.write<uint32_t>(call.reg(s0) + 0x80, call.reg(v0));
+        if (call.callGuest(8, drab_kFieldCount, k6))
+            return;
+        [[fallthrough]];
+    case k6:
+        call.write<uint32_t>(call.reg(s0) + 0x84, call.reg(v0));
+        break;
+    default:
+        return;
+    }
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x17b748, 0x17b788u, 0x17b790u, 0x17b7c0u, 0x17b7dcu, 0x17b7e4u, 0x17b7ecu);
+TMB_WAITS(0x17b748);

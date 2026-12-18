@@ -252,3 +252,1299 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
     call.write<uint8_t>(record + 0x18de, 2);
 }
 TMB_RESUMES(0x144f30, 0x144f60u, 0x144f7cu, 0x144f8cu);
+// void JunkyardInit(hierhead *node, fvector *where): sorts the junkyard's special nodes by the id in the node's
+// first word (bits 18..31; jump table 0x4e6fd0 over ids 0x2713..0x2724, others ignored): 0x2713..0x2715 tail jump
+// addEpNode(game + 0x1aa810, .., node); 0x271e..0x2721 tail jump addHeliEpNode(game + 0x1a9c20, node); 0x2724 tail jump
+// junkyardAddToSkyList(node); 0x2717 by bits 7..17 of the first word: 0 makes a cs at game + 0x1b2a3c (csCreate,
+// hierCsAddToCsList, first word = node, byte +0xc = 1, position (53.2, 888.3, 64), rotation (-0.785398, 0, 3.14159))
+// and the tail jump mathfRotMatrixRPH for its matrix; 2 stores node at game + 0x1b2a40; 1 and others nothing.
+// s1 node, s2 1, s0 0x1b0000.
+TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kAddHeliEpNode = 0x138178, kAddEpNode = 0x143c00, kJunkyardAddToSkyList = 0x144098, kCsCreate = 0x1d4e58, kHierCsAddToCsList = 0x1d4eb8, kMathfRotMatrixRPH = 0x1db230, kMathfSetFVector = 0x1dc008, kAfterCsCreate = 0x144214, kAfterHierCsAddToCsList = 0x144228, kAfterMathfSetFVector1 = 0x144264, kAfterMathfSetFVector2 = 0x144284, kCase1441b4 = 0x1441b4, kCase1442dc = 0x1442dc, kCase1441e0 = 0x1441e0, kCase144188 = 0x144188, kCase1442c0 = 0x1442c0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCase144188:
+        goto heliNode;
+    case kCase1441b4:
+        goto epNode;
+    case kCase1441e0:
+        goto flaggedNode;
+    case kAfterCsCreate:
+        goto afterCsCreate;
+    case kAfterHierCsAddToCsList:
+        goto afterHierCsAddToCsList;
+    case kAfterMathfSetFVector1:
+        goto afterMathfSetFVector1;
+    case kAfterMathfSetFVector2:
+        goto afterMathfSetFVector2;
+    case kCase1442c0:
+        goto skyNode;
+    case kCase1442dc:
+        goto ignored;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
+    call.move(s1, a0);
+    call.leave(a2, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, call.reg(a2) >> 18);
+    call.leave(v1, call.reg(a1) - 0x2713);
+    call.leave(v0, call.reg64(v1) < 0x12ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x4e0000);
+        if (c)
+            goto ignored;
+    }
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v0, call.reg(v0) + 0x6fd0);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x1441b4: goto epNode; case 0x1442dc: goto ignored; case 0x1441e0: goto flaggedNode; case 0x144188: goto heliNode; case 0x1442c0: goto skyNode; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+heliNode:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.move(a1, s1);
+    call.leave(a0, 0x1a0000);
+    call.leave64(a0, call.reg64(a0) | 0x9c20ull);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    finish();
+    call.jumpGuest(kAddHeliEpNode);
+    return;
+epNode:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.move(a2, s1);
+    call.leave(a0, 0x1a0000);
+    call.leave64(a0, call.reg64(a0) | 0xa810ull);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    finish();
+    call.jumpGuest(kAddEpNode);
+    return;
+flaggedNode:
+    call.leave(v0, call.reg(a2) >> 7);
+    call.leave(s2, 1);
+    call.leave64(v1, call.reg64(v0) & 0x7ffull);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    if (call.reg64(v1) == call.reg64(s2))
+        goto doneKind1;
+    call.leave(v0, 2);
+    if (call.reg64(v1) == 0)
+        goto makeCs;
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::game));
+        if (c)
+            goto keepNode;
+    }
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    goto doneOther;
+makeCs:
+    call.leave(s0, 0x1b0000);
+    if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
+afterCsCreate:
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.move(a0, v0);
+    call.leave(v1, call.reg(v1) + call.reg(s0));
+    call.write<uint32_t>(call.reg(v1) + 0x2a3c, call.reg(v0));
+    if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
+afterHierCsAddToCsList:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(0x4f82a0); // 53.2f
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    f[13] = call.read<uint32_t>(0x4f82a4); // 888.3f
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
+    call.leave(at, 0x42800000); // 64.0f
+    f[14] = call.reg(at);
+    call.write<uint32_t>(call.reg(a0), call.reg(s1));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
+    call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(s2));
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
+    call.leave(a0, call.reg(a0) + 0x10);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
+afterMathfSetFVector1:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(0x4f82a8); // -0.785398f
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    f[13] = 0;
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
+    f[14] = call.read<uint32_t>(0x4f82ac); // 3.14159f
+    call.leave(a0, call.reg(a0) + 0x60);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
+afterMathfSetFVector2:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
+    call.leave(a1, call.reg(a0) + 0x60);
+    call.leave(a0, call.reg(a0) + 0x20);
+    finish();
+    call.jumpGuest(kMathfRotMatrixRPH);
+    return;
+keepNode:
+    call.leave(v1, 0x1b0000);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(v0) + 0x2a40, call.reg(s1));
+    goto ignored;
+skyNode:
+    call.move(a0, s1);
+    finish();
+    call.jumpGuest(kJunkyardAddToSkyList);
+    return;
+ignored:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+doneKind1:
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+doneOther:
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x40);
+    return;
+}
+TMB_RESUMES(0x144140, 0x144188u, 0x1441b4u, 0x1441e0u, 0x144214u, 0x144228u, 0x144264u, 0x144284u, 0x1442c0u, 0x1442dcu);
+TMB_WAITS(0x144140);
+
+// void JunkyardAnimateRainfall(int): the rain cycle. rainfallTimer counts up and wraps after 15000; while under
+// 0x2700 the weather is interpolated between table rows timer / 256 (at most 38) and the next with fraction
+// (timer & 0xff) / 256: fogRedTable, fogGreenTable, fogBlueTable (the colour, converted to int), the six burn sky
+// values fogBurnSky0..5 (kept at sp..sp+0x14), minFogRangeTable, maxFogRangeTable, minRangeValTable and
+// rainfallTable. fogSetFogParms(r, g, b, min, max, minVal, 3600.0f); particleRainSetPrecipitation(rain); every sky
+// object (NumSkyObjects of the skyObjects list) gets +0x28 = the burn sky value picked by bits 7..17 of its first
+// word; updateRainSound(rainSound, (int)rain) and the game's +0x1b4160 = 1. f8..f27 the table values (f20..f27 saved at
+// sp+0x70..0xa8).
+TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kUpdateRainSound = 0x173e10, kFogSetFogParms = 0x1c3bf0, kParticleRainSetPrecipitation = 0x1e85c0, kAfterFogSetFogParms = 0x1445e8, kAfterParticleRainSetPrecipitation = 0x1445f0, kAfterUpdateRainSound = 0x144654, kSkyObject = 0x144608
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterFogSetFogParms:
+        goto afterFogSetFogParms;
+    case kAfterParticleRainSetPrecipitation:
+        goto afterParticleRainSetPrecipitation;
+    case kSkyObject:
+        goto skyObject;
+    case kAfterUpdateRainSound:
+        goto afterUpdateRainSound;
+    default:
+        return;
+    }
+    call.leave(a0, call.read<uint32_t>(sym::rainfallTimer));
+    call.leave(sp, call.sp() - 0xb0);
+    call.write<uint64_t>(call.sp() + 0x60, call.reg64(ra));
+    call.leave(a0, call.reg(a0) + 1);
+    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s3));
+    call.write<uint64_t>(call.sp() + 0x40, call.reg64(s2));
+    call.leave(v0, call.reg64(a0) < 0x3a99ull);
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(s1));
+    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s0));
+    call.write<uint32_t>(call.sp() + 0xa8, f[27]);
+    call.write<uint32_t>(call.sp() + 0xa0, f[26]);
+    call.write<uint32_t>(call.sp() + 0x98, f[25]);
+    call.write<uint32_t>(call.sp() + 0x90, f[24]);
+    call.write<uint32_t>(call.sp() + 0x88, f[23]);
+    call.write<uint32_t>(call.sp() + 0x80, f[22]);
+    call.write<uint32_t>(call.sp() + 0x78, f[21]);
+    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    call.write<uint32_t>(sym::rainfallTimer, call.reg(a0));
+    if (call.reg64(v0) != 0)
+        goto checkCycle;
+    call.write<uint32_t>(sym::rainfallTimer, 0);
+    call.leave(a0, 0);
+checkCycle:
+    call.leave(v0, call.reg64(a0) < 0x2700ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave64(v0, call.reg64(a0) & 0xffull);
+        if (c)
+            goto done;
+    }
+    call.leave(v1, call.reg(a0) >> 8);
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto largeFraction;
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(a2, 0x240000);
+    goto interpolate;
+largeFraction:
+    call.leave(v1, call.reg(v0) >> 1);
+    call.leave64(v0, call.reg64(a0) & 0x1ull);
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[1] = bozo::fadd(ctx, f[1], f[1]);
+    call.leave(v1, call.reg(a0) >> 8);
+    call.leave(a2, 0x240000);
+interpolate:
+    call.leave(v0, call.reg64(v1) < 0x27ull);
+    call.leave(a0, 0x26);
+    if (call.reg64(v0) == 0)
+        call.leave64(v1, call.reg64(a0));
+    call.leave(a1, 0x240000);
+    call.leave(v0, call.reg(v1) + 1);
+    call.leave(a0, 0x240000);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(a2, call.reg(a2) - 0x3450);
+    call.leave(a1, call.reg(a1) - 0x33b0);
+    // fogGreenTable;
+    call.leave(a0, call.reg(a0) - 0x3310);
+    // fogBlueTable;
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(s0, call.reg(v0) + call.reg(a0));
+    call.leave(t6, call.reg(v0) + call.reg(a2));
+    call.leave(t7, call.reg(v0) + call.reg(a1));
+    call.leave(a3, 0x240000);
+    call.leave(t0, 0x240000);
+    call.leave(t1, 0x240000);
+    f[10] = call.read<uint32_t>(call.reg(t6));
+    f[9] = call.read<uint32_t>(call.reg(t7));
+    call.leave(a2, call.reg(v1) + call.reg(a2));
+    f[8] = call.read<uint32_t>(call.reg(s0));
+    call.leave(a1, call.reg(v1) + call.reg(a1));
+    call.leave(a3, call.reg(a3) - 0x3a90);
+    // fogBurnSky0;
+    call.leave(t0, call.reg(t0) - 0x39f0);
+    // fogBurnSky1;
+    call.leave(t1, call.reg(t1) - 0x3950);
+    // fogBurnSky2;
+    f[23] = call.read<uint32_t>(call.reg(a2));
+    f[24] = call.read<uint32_t>(call.reg(a1));
+    call.leave(t6, call.reg(v0) + call.reg(a3));
+    call.leave(t7, call.reg(v0) + call.reg(t0));
+    call.leave(s0, call.reg(v0) + call.reg(t1));
+    call.leave(a0, call.reg(v1) + call.reg(a0));
+    call.leave(a3, call.reg(v1) + call.reg(a3));
+    call.leave(t0, call.reg(v1) + call.reg(t0));
+    call.leave(t1, call.reg(v1) + call.reg(t1));
+    call.leave(t2, 0x240000);
+    call.leave(t3, 0x240000);
+    call.leave(t4, 0x240000);
+    call.leave(a2, 0x240000);
+    call.leave(a1, 0x240000);
+    call.leave(t5, 0x240000);
+    f[21] = call.read<uint32_t>(call.reg(a0));
+    call.leave(t2, call.reg(t2) - 0x38b0);
+    // fogBurnSky3;
+    f[11] = call.read<uint32_t>(call.reg(a3));
+    call.leave(t3, call.reg(t3) - 0x3810);
+    // fogBurnSky4;
+    f[16] = call.read<uint32_t>(call.reg(t0));
+    call.leave(t4, call.reg(t4) - 0x3770);
+    // fogBurnSky5;
+    f[17] = call.read<uint32_t>(call.reg(t1));
+    call.leave(a2, call.reg(a2) - 0x3630);
+    // minFogRangeTable;
+    call.leave(a1, call.reg(a1) - 0x3590);
+    // maxFogRangeTable;
+    call.leave(t5, call.reg(t5) - 0x34f0);
+    // minRangeValTable;
+    call.leave(s1, call.reg(v0) + call.reg(t2));
+    call.leave(s2, call.reg(v0) + call.reg(t3));
+    call.leave(s3, call.reg(v0) + call.reg(t4));
+    call.leave(a3, call.reg(v0) + call.reg(a2));
+    call.leave(t0, call.reg(v0) + call.reg(a1));
+    call.leave(t1, call.reg(v0) + call.reg(t5));
+    call.leave(at, 0x3b800000); // 0.00390625f
+    f[0] = call.reg(at);
+    call.leave(a0, 0x240000);
+    call.leave(a0, call.reg(a0) - 0x36d0);
+    // rainfallTable;
+    call.leave(a2, call.reg(v1) + call.reg(a2));
+    call.leave(a1, call.reg(v1) + call.reg(a1));
+    call.leave(t2, call.reg(v1) + call.reg(t2));
+    call.leave(t3, call.reg(v1) + call.reg(t3));
+    call.leave(t4, call.reg(v1) + call.reg(t4));
+    call.leave(t5, call.reg(v1) + call.reg(t5));
+    f[0] = bozo::fmul(ctx, f[1], f[0]);
+    f[27] = call.read<uint32_t>(call.reg(a2));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    f[26] = call.read<uint32_t>(call.reg(a1));
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    f[18] = call.read<uint32_t>(call.reg(t2));
+    f[10] = bozo::fsub(ctx, f[10], f[23]);
+    f[19] = call.read<uint32_t>(call.reg(t3));
+    f[9] = bozo::fsub(ctx, f[9], f[24]);
+    f[20] = call.read<uint32_t>(call.reg(t4));
+    f[8] = bozo::fsub(ctx, f[8], f[21]);
+    f[25] = call.read<uint32_t>(call.reg(t5));
+    f[10] = bozo::fmul(ctx, f[0], f[10]);
+    f[7] = call.read<uint32_t>(call.reg(t6));
+    f[9] = bozo::fmul(ctx, f[0], f[9]);
+    f[3] = call.read<uint32_t>(call.reg(t7));
+    f[8] = bozo::fmul(ctx, f[0], f[8]);
+    f[4] = call.read<uint32_t>(call.reg(s0));
+    f[7] = bozo::fsub(ctx, f[7], f[11]);
+    f[5] = call.read<uint32_t>(call.reg(s1));
+    f[3] = bozo::fsub(ctx, f[3], f[16]);
+    f[6] = call.read<uint32_t>(call.reg(s2));
+    f[4] = bozo::fsub(ctx, f[4], f[17]);
+    f[2] = call.read<uint32_t>(call.reg(s3));
+    f[5] = bozo::fsub(ctx, f[5], f[18]);
+    f[12] = call.read<uint32_t>(call.reg(a3));
+    f[6] = bozo::fsub(ctx, f[6], f[19]);
+    f[13] = call.read<uint32_t>(call.reg(t0));
+    f[2] = bozo::fsub(ctx, f[2], f[20]);
+    f[14] = call.read<uint32_t>(call.reg(t1));
+    f[12] = bozo::fsub(ctx, f[12], f[27]);
+    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[13] = bozo::fsub(ctx, f[13], f[26]);
+    f[22] = call.read<uint32_t>(call.reg(v1));
+    f[14] = bozo::fsub(ctx, f[14], f[25]);
+    f[7] = bozo::fmul(ctx, f[0], f[7]);
+    call.leave(at, 0x45610000); // 3600.0f
+    f[15] = call.reg(at);
+    f[1] = bozo::fsub(ctx, f[1], f[22]);
+    f[3] = bozo::fmul(ctx, f[0], f[3]);
+    f[4] = bozo::fmul(ctx, f[0], f[4]);
+    f[5] = bozo::fmul(ctx, f[0], f[5]);
+    f[6] = bozo::fmul(ctx, f[0], f[6]);
+    f[2] = bozo::fmul(ctx, f[0], f[2]);
+    f[12] = bozo::fmul(ctx, f[0], f[12]);
+    f[13] = bozo::fmul(ctx, f[0], f[13]);
+    f[14] = bozo::fmul(ctx, f[0], f[14]);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    f[23] = bozo::fadd(ctx, f[23], f[10]);
+    f[24] = bozo::fadd(ctx, f[24], f[9]);
+    f[21] = bozo::fadd(ctx, f[21], f[8]);
+    f[22] = bozo::fadd(ctx, f[22], f[0]);
+    f[11] = bozo::fadd(ctx, f[11], f[7]);
+    f[16] = bozo::fadd(ctx, f[16], f[3]);
+    f[17] = bozo::fadd(ctx, f[17], f[4]);
+    f[18] = bozo::fadd(ctx, f[18], f[5]);
+    call.write<uint32_t>(call.sp(), f[11]);
+    f[19] = bozo::fadd(ctx, f[19], f[6]);
+    call.write<uint32_t>(call.sp() + 4, f[16]);
+    f[20] = bozo::fadd(ctx, f[20], f[2]);
+    call.write<uint32_t>(call.sp() + 8, f[17]);
+    f[8] = bozo::ps2f::toInt(f[21]);
+    call.leave(a2, f[8]);
+    call.write<uint32_t>(call.sp() + 0xc, f[18]);
+    f[13] = bozo::fadd(ctx, f[26], f[13]);
+    call.write<uint32_t>(call.sp() + 0x10, f[19]);
+    f[14] = bozo::fadd(ctx, f[25], f[14]);
+    call.write<uint32_t>(call.sp() + 0x14, f[20]);
+    f[0] = bozo::ps2f::toInt(f[23]);
+    call.leave(a0, f[0]);
+    f[0] = bozo::ps2f::toInt(f[24]);
+    call.leave(a1, f[0]);
+    f[12] = bozo::fadd(ctx, f[27], f[12]);
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms)) return;
+afterFogSetFogParms:
+    f[12] = f[22];
+    if (call.callGuest(8, kParticleRainSetPrecipitation, kAfterParticleRainSetPrecipitation)) return;
+afterParticleRainSetPrecipitation:
+    call.leave(v0, 0x240000);
+    call.leave(a1, call.read<uint32_t>(sym::NumSkyObjects));
+    call.leave(a2, call.reg(v0) - 0x3240);
+    if (call.reg64(a1) == 0)
+        goto noSkyObjects;
+    call.leave(a3, 0x240000);
+skyObject:
+    call.leave(a0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(a2, call.reg(a2) + 4);
+    call.leave64(v0, call.read<uint64_t>(call.reg(a0)));
+    call.leave64(v0, call.reg64(v0) << 25);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
+    call.leave64(v0, call.reg64(v0) & 0x7ffull);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.sp() + call.reg(v0));
+    f[0] = call.read<uint32_t>(call.reg(v1));
+    call.write<uint32_t>(call.reg(a0) + 0x28, f[0]);
+    if (call.reg64(a1) != 0)
+    {
+        if (call.checkpoint(32, kSkyObject)) return;
+        goto skyObject;
+    }
+     goto rainSound;
+noSkyObjects:
+    call.leave(a3, 0x240000);
+rainSound:
+    f[0] = bozo::ps2f::toInt(f[22]);
+    call.leave(a1, f[0]);
+    call.leave(a0, call.reg(a3) - 0x3178);
+    if (call.callGuest(8, kUpdateRainSound, kAfterUpdateRainSound)) return;
+afterUpdateRainSound:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x1b0000);
+    call.leave(a0, 1);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(v0) + 0x4160, call.reg(a0));
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    f[27] = call.read<uint32_t>(call.sp() + 0xa8);
+    f[26] = call.read<uint32_t>(call.sp() + 0xa0);
+    f[25] = call.read<uint32_t>(call.sp() + 0x98);
+    f[24] = call.read<uint32_t>(call.sp() + 0x90);
+    f[23] = call.read<uint32_t>(call.sp() + 0x88);
+    f[22] = call.read<uint32_t>(call.sp() + 0x80);
+    f[21] = call.read<uint32_t>(call.sp() + 0x78);
+    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave(sp, call.sp() + 0xb0);
+    return;
+}
+TMB_RESUMES(0x144318, 0x1445e8u, 0x1445f0u, 0x144608u, 0x144654u);
+TMB_WAITS(0x144318);
+
+// void JunkyardTunnelDoorUpdate(void): the tunnel door's state machine (tunnelDoor: +0 and +0xc two animation
+// handles, +0x18 the state, +0x1c/+0x1e the open/close requests, both cleared at the end; jump table 0x4e7020):
+// 0 gets the handles (animationGetHandle(.., 0x271c, 0, 0) and (+0xc, 0x271c, 0, 1)) and goes to 1; 1 on an open
+// request (+0x1c) starts the opening (animationStart(+0, 1)), state 2, playTunnelDoorOpenSound; 2 when the animation
+// stops (animationIsRunning) goes to 3; 3 without a request (+0x1c word 0) starts the closing (animationStart(+0xc,
+// 1)), state 4; 4 when it stops +0xc's first word = 1 and playTunnelDoorCloseSound. s1 0x240000, s0 tunnelDoor.
+TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPlayTunnelDoorOpenSound = 0x17db38, kPlayTunnelDoorCloseSound = 0x17dcf0, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kAnimationIsRunning = 0x1be660, kAfterAnimationGetHandle1 = 0x144728, kAfterAnimationGetHandle2 = 0x14473c, kAfterAnimationStart1 = 0x144760, kAfterPlayTunnelDoorOpenSound = 0x14476c, kAfterAnimationIsRunning1 = 0x144780, kAfterAnimationStart2 = 0x1447b0, kAfterAnimationIsRunning2 = 0x1447cc, kAfterPlayTunnelDoorCloseSound = 0x1447e0, kCase144710 = 0x144710, kCase144748 = 0x144748, kCase144774 = 0x144774, kCase144794 = 0x144794, kCase1447bc = 0x1447bc
+    };
+    const auto finish = [&] { call.close64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCase144710:
+        goto getHandles;
+    case kAfterAnimationGetHandle1:
+        goto afterAnimationGetHandle1;
+    case kAfterAnimationGetHandle2:
+        goto afterAnimationGetHandle2;
+    case kCase144748:
+        goto closed;
+    case kAfterAnimationStart1:
+        goto afterAnimationStart1;
+    case kAfterPlayTunnelDoorOpenSound:
+        goto afterPlayTunnelDoorOpenSound;
+    case kCase144774:
+        goto opening;
+    case kAfterAnimationIsRunning1:
+        goto afterAnimationIsRunning1;
+    case kCase144794:
+        goto open;
+    case kAfterAnimationStart2:
+        goto afterAnimationStart2;
+    case kCase1447bc:
+        goto closing;
+    case kAfterAnimationIsRunning2:
+        goto afterAnimationIsRunning2;
+    case kAfterPlayTunnelDoorCloseSound:
+        goto afterPlayTunnelDoorCloseSound;
+    default:
+        return;
+    }
+    call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
+    call.leave(s1, 0x240000);
+    call.leave(v0, call.reg(s1) - 0x3160);
+    // tunnelDoor;
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x18));
+    call.leave(v1, call.reg64(a0) < 0x5ull);
+    call.leave(v0, 0x4e0000);
+    if (call.reg64(v1) == 0)
+        goto afterPlayTunnelDoorCloseSound;
+    call.leave(v1, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + 0x7020);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x144710: goto getHandles; case 0x144748: goto closed; case 0x144774: goto opening; case 0x144794: goto open; case 0x1447bc: goto closing; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+getHandles:
+    call.leave(s0, call.reg(s1) - 0x3160);
+    call.leave(a1, 0x271c);
+    call.move(a0, s0);
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
+afterAnimationGetHandle1:
+    call.leave(a0, call.reg(s0) + 0xc);
+    call.leave(a1, 0x271c);
+    call.leave(a2, 0);
+    call.leave(a3, 1);
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
+afterAnimationGetHandle2:
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(s0) + 0x18, call.reg(v0));
+    goto afterPlayTunnelDoorCloseSound;
+closed:
+    call.leave(s0, call.reg(s1) - 0x3160);
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x1c)));
+    call.move(a0, s0);
+    if (call.reg64(v0) == 0)
+        goto afterPlayTunnelDoorCloseSound;
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1)) return;
+afterAnimationStart1:
+    call.leave(v0, 2);
+    call.write<uint32_t>(call.reg(s0) + 0x18, call.reg(v0));
+    if (call.callGuest(8, kPlayTunnelDoorOpenSound, kAfterPlayTunnelDoorOpenSound)) return;
+afterPlayTunnelDoorOpenSound:
+    call.leave(v0, call.reg(s1) - 0x3160);
+    goto clearRequests;
+opening:
+    call.leave(s0, call.reg(s1) - 0x3160);
+    call.move(a0, s0);
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
+afterAnimationIsRunning1:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(s1) - 0x3160);
+        if (c)
+            goto clearRequests;
+    }
+    call.leave(v0, 3);
+    call.write<uint32_t>(call.reg(s0) + 0x18, call.reg(v0));
+    goto afterPlayTunnelDoorCloseSound;
+open:
+    call.leave(s0, call.reg(s1) - 0x3160);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(s1) - 0x3160);
+        if (c)
+            goto clearRequests;
+    }
+    call.leave(a0, call.reg(s0) + 0xc);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2)) return;
+afterAnimationStart2:
+    call.leave(v0, 4);
+    call.write<uint32_t>(call.reg(s0) + 0x18, call.reg(v0));
+    goto afterPlayTunnelDoorCloseSound;
+closing:
+    call.leave(v0, 0x240000);
+    call.leave(s0, call.reg(v0) - 0x3154);
+    // tunnelDoor+0xc;
+    call.move(a0, s0);
+    if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning2)) return;
+afterAnimationIsRunning2:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(s1) - 0x3160);
+        if (c)
+            goto clearRequests;
+    }
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    if (call.callGuest(8, kPlayTunnelDoorCloseSound, kAfterPlayTunnelDoorCloseSound)) return;
+afterPlayTunnelDoorCloseSound:
+    call.leave(v0, call.reg(s1) - 0x3160);
+clearRequests:
+    call.write<uint16_t>(call.reg(v0) + 0x1e, 0);
+    call.write<uint16_t>(call.reg(v0) + 0x1c, 0);
+    return finish();
+}
+TMB_RESUMES(0x1446d0, 0x144710u, 0x144728u, 0x14473cu, 0x144748u, 0x144760u, 0x14476cu, 0x144774u, 0x144780u, 0x144794u, 0x1447b0u, 0x1447bcu, 0x1447ccu, 0x1447e0u);
+TMB_WAITS(0x1446d0);
+
+// void JunkyardPizzaBoyUpdate(void): the pizza man's hat sequence, while game + 0x1a8000 + 0x2940 is set (its +0x2948
+// the pizza man's record s3; +0x2944 the frame). Frame 375 plays playPizzaManHatSound. Before frame 240: one time in
+// 16 an explosion fx 0x17 (5..12) at pos.810 + random (-60..60, -60..60, -100..100) with playPizzaManExplosion(game +
+// 0x1b37b0, point), and one in 16 the same at pizzaBoxPos.811 + random (-50..50). At frame 240 the hat blows: fx 0x17
+// and 0x1a (15.0f) at pos.810 and pizzaBoxPos.811, fx 0x17 at the box + random, fx 0x17 at (838, 593, 200), the
+// record's +0x10 byte +8 = 1, blowDebris(game, +0x10's +0x14, +0x20, +0x30, sp, 360, 0.0, 1.0, 0.005, 0.02),
+// setPizzaManDead(game + 0x1b37c0) and the animation 0x271d started. At frame 390 dust: four fx 0x3f (15.0f) at
+// dustPos.812 (three + random), CheckCarsInPizzaHat, and +0x2940/+0x2944 = 0. s2 0x1a8000 then 0x240000, s0/s1 the
+// fx points, f20 0, f21 15, f22 10 (saved at sp+0x70..0x80); the work vector at sp, the handle at sp+0x10.
+TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kBlowDebris = 0x10de38, kCheckCarsInPizzaHat = 0x144db0, kSetPizzaManDead = 0x177a38, kPlayPizzaManHatSound = 0x17dd68, kPlayPizzaManExplosion = 0x185ae8, kAnimationGetHandle = 0x1bdc20, kAnimationStart = 0x1bde30, kMathfSetFVector = 0x1dc008, kMathfRandf = 0x1dc1d0, kMathfRand = 0x1dc248, kParticleCreateFx = 0x1e6610, kAfterPlayPizzaManHatSound = 0x14485c, kAfterMathfRand1 = 0x144880, kAfterMathfRand2 = 0x144894, kAfterMathfRand3 = 0x1448c0, kAfterMathfRand4 = 0x1448e4, kAfterMathfRandf1 = 0x144910, kAfterParticleCreateFx1 = 0x144928, kAfterPlayPizzaManExplosion1 = 0x144940, kAfterMathfRand5 = 0x14494c, kAfterMathfRand6 = 0x144960, kAfterMathfRand7 = 0x14498c, kAfterMathfRand8 = 0x1449b0, kAfterMathfRandf2 = 0x1449dc, kAfterParticleCreateFx2 = 0x1449f4, kAfterPlayPizzaManExplosion2 = 0x144a0c, kAfterParticleCreateFx3 = 0x144a4c, kAfterParticleCreateFx4 = 0x144a70, kAfterParticleCreateFx5 = 0x144a88, kAfterParticleCreateFx6 = 0x144aa0, kAfterMathfRand9 = 0x144aac, kAfterMathfRand10 = 0x144ad0, kAfterMathfRand11 = 0x144af4, kAfterMathfRandf3 = 0x144b18, kAfterParticleCreateFx7 = 0x144b30, kAfterMathfSetFVector1 = 0x144b48, kAfterMathfRandf4 = 0x144b54, kAfterParticleCreateFx8 = 0x144b6c, kAfterMathfSetFVector2 = 0x144b8c, kAfterBlowDebris = 0x144bc0, kAfterSetPizzaManDead = 0x144bd4, kAfterAnimationGetHandle = 0x144bec, kAfterAnimationStart = 0x144bf8, kAfterMathfRand12 = 0x144c14, kAfterMathfRand13 = 0x144c4c, kAfterParticleCreateFx9 = 0x144c84, kAfterMathfRand14 = 0x144c90, kAfterMathfRand15 = 0x144cb4, kAfterParticleCreateFx10 = 0x144cec, kAfterMathfRand16 = 0x144cf8, kAfterMathfRand17 = 0x144d1c, kAfterParticleCreateFx11 = 0x144d54, kAfterParticleCreateFx12 = 0x144d6c, kAfterCheckCarsInPizzaHat = 0x144d74
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterPlayPizzaManHatSound:
+        goto afterPlayPizzaManHatSound;
+    case kAfterMathfRand1:
+        goto afterMathfRand1;
+    case kAfterMathfRand2:
+        goto afterMathfRand2;
+    case kAfterMathfRand3:
+        goto afterMathfRand3;
+    case kAfterMathfRand4:
+        goto afterMathfRand4;
+    case kAfterMathfRandf1:
+        goto afterMathfRandf1;
+    case kAfterParticleCreateFx1:
+        goto afterParticleCreateFx1;
+    case kAfterPlayPizzaManExplosion1:
+        goto afterPlayPizzaManExplosion1;
+    case kAfterMathfRand5:
+        goto afterMathfRand5;
+    case kAfterMathfRand6:
+        goto afterMathfRand6;
+    case kAfterMathfRand7:
+        goto afterMathfRand7;
+    case kAfterMathfRand8:
+        goto afterMathfRand8;
+    case kAfterMathfRandf2:
+        goto afterMathfRandf2;
+    case kAfterParticleCreateFx2:
+        goto afterParticleCreateFx2;
+    case kAfterPlayPizzaManExplosion2:
+        goto afterPlayPizzaManExplosion2;
+    case kAfterParticleCreateFx3:
+        goto afterParticleCreateFx3;
+    case kAfterParticleCreateFx4:
+        goto afterParticleCreateFx4;
+    case kAfterParticleCreateFx5:
+        goto afterParticleCreateFx5;
+    case kAfterParticleCreateFx6:
+        goto afterParticleCreateFx6;
+    case kAfterMathfRand9:
+        goto afterMathfRand9;
+    case kAfterMathfRand10:
+        goto afterMathfRand10;
+    case kAfterMathfRand11:
+        goto afterMathfRand11;
+    case kAfterMathfRandf3:
+        goto afterMathfRandf3;
+    case kAfterParticleCreateFx7:
+        goto afterParticleCreateFx7;
+    case kAfterMathfSetFVector1:
+        goto afterMathfSetFVector1;
+    case kAfterMathfRandf4:
+        goto afterMathfRandf4;
+    case kAfterParticleCreateFx8:
+        goto afterParticleCreateFx8;
+    case kAfterMathfSetFVector2:
+        goto afterMathfSetFVector2;
+    case kAfterBlowDebris:
+        goto afterBlowDebris;
+    case kAfterSetPizzaManDead:
+        goto afterSetPizzaManDead;
+    case kAfterAnimationGetHandle:
+        goto afterAnimationGetHandle;
+    case kAfterAnimationStart:
+        goto afterAnimationStart;
+    case kAfterMathfRand12:
+        goto afterMathfRand12;
+    case kAfterMathfRand13:
+        goto afterMathfRand13;
+    case kAfterParticleCreateFx9:
+        goto afterParticleCreateFx9;
+    case kAfterMathfRand14:
+        goto afterMathfRand14;
+    case kAfterMathfRand15:
+        goto afterMathfRand15;
+    case kAfterParticleCreateFx10:
+        goto afterParticleCreateFx10;
+    case kAfterMathfRand16:
+        goto afterMathfRand16;
+    case kAfterMathfRand17:
+        goto afterMathfRand17;
+    case kAfterParticleCreateFx11:
+        goto afterParticleCreateFx11;
+    case kAfterParticleCreateFx12:
+        goto afterParticleCreateFx12;
+    case kAfterCheckCarsInPizzaHat:
+        goto afterCheckCarsInPizzaHat;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s2, 0x40}, {ra, 0x60}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}});
+    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(s2, 0x1a0000);
+    call.leave64(s2, call.reg64(s2) | 0x8000ull);
+    call.leave(a0, call.reg(a1) + call.reg(s2));
+    call.write<uint32_t>(call.sp() + 0x80, f[22]);
+    call.write<uint32_t>(call.sp() + 0x78, f[21]);
+    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2940));
+    call.leave(s3, call.read<uint32_t>(call.reg(a0) + 0x2948));
+    if (call.reg64(v0) == 0)
+        goto doneIdle;
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2944));
+    call.leave(v1, 0x177);
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(call.reg(a0) + 0x2944, call.reg(v0));
+    if (call.reg64(v0) != call.reg64(v1))
+        goto checkFrame;
+     if (call.callGuest(8, kPlayPizzaManHatSound, kAfterPlayPizzaManHatSound)) return;
+afterPlayPizzaManHatSound:
+    call.leave(a1, call.read<uint32_t>(sym::game));
+checkFrame:
+    call.leave(v0, call.reg(a1) + call.reg(s2));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2944));
+    call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 240);
+    call.leave(v0, 0xf0);
+    if (call.reg64(v1) == 0)
+        goto checkBlow;
+    call.leave(a0, 0);
+    call.leave(a1, 0xf);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand1)) return;
+afterMathfRand1:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, 0);
+        goto boxExplosion;
+    }
+    call.leave(a0, 0xffffffc4);
+    call.leave(a1, 0x3c);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand2)) return;
+afterMathfRand2:
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(s0, 0x240000);
+    f[0] = call.read<uint32_t>(call.reg(s0) - 0x3270);
+    // pos_810;
+    call.leave(a0, 0xffffffc4);
+    call.leave(s0, call.reg(s0) - 0x3270);
+    // pos_810;
+    call.leave(a1, 0x3c);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp(), f[0]);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand3)) return;
+afterMathfRand3:
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    call.leave(a0, 0xffffff9c);
+    call.leave(a1, 0x64);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 4, f[0]);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand4)) return;
+afterMathfRand4:
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.leave(at, 0x40a00000); // 5.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0x41400000); // 12.0f
+    f[13] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 8, f[0]);
+    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
+afterMathfRandf1:
+    f[13] = 0;
+    f[12] = f[0];
+    call.move(a0, sp);
+    call.leave(a1, 0x17);
+    call.leave(a2, 0);
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
+afterParticleCreateFx1:
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(a0, 0x1b0000);
+    call.leave64(a0, call.reg64(a0) | 0x37b0ull);
+    call.move(a1, sp);
+    call.leave(a0, call.reg(v1) + call.reg(a0));
+    if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion1)) return;
+afterPlayPizzaManExplosion1:
+    call.leave(a0, 0);
+boxExplosion:
+    call.leave(a1, 0xf);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand5)) return;
+afterMathfRand5:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    if (call.reg64(v0) != 0)
+        goto done;
+    call.leave(a0, 0xffffffce);
+    call.leave(a1, 0x32);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand6)) return;
+afterMathfRand6:
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(s0, 0x240000);
+    f[0] = call.read<uint32_t>(call.reg(s0) - 0x3260);
+    // pizzaBoxPos_811;
+    call.leave(a0, 0xffffffce);
+    call.leave(s0, call.reg(s0) - 0x3260);
+    // pizzaBoxPos_811;
+    call.leave(a1, 0x32);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp(), f[0]);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand7)) return;
+afterMathfRand7:
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    call.leave(a0, 0xffffffce);
+    call.leave(a1, 0x32);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 4, f[0]);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand8)) return;
+afterMathfRand8:
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.leave(at, 0x40a00000); // 5.0f
+    f[12] = call.reg(at);
+    call.leave(at, 0x41400000); // 12.0f
+    f[13] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 8, f[0]);
+    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
+afterMathfRandf2:
+    f[13] = 0;
+    f[12] = f[0];
+    call.move(a0, sp);
+    call.leave(a1, 0x17);
+    call.leave(a2, 0);
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
+afterParticleCreateFx2:
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(a0, 0x1b0000);
+    call.leave64(a0, call.reg64(a0) | 0x37b0ull);
+    call.move(a1, sp);
+    call.leave(a0, call.reg(v1) + call.reg(a0));
+    if (call.callGuest(8, kPlayPizzaManExplosion, kAfterPlayPizzaManExplosion2)) return;
+afterPlayPizzaManExplosion2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    goto done;
+checkBlow:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 0x186);
+        if (c)
+            goto checkDust;
+    }
+    f[20] = 0;
+    call.leave(s0, 0x240000);
+    call.leave(at, 0x41700000); // 15.0f
+    f[21] = call.reg(at);
+    call.leave(s0, call.reg(s0) - 0x3270);
+    // pos_810;
+    call.leave(s2, 0x240000);
+    call.move(a0, s0);
+    call.leave(a1, 0x17);
+    f[12] = f[21];
+    call.leave(a2, 0);
+    f[13] = f[20];
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
+afterParticleCreateFx3:
+    call.leave(s1, call.reg(s2) - 0x3260);
+    call.move(a0, s1);
+    call.leave(a1, 0x17);
+    f[12] = f[21];
+    call.leave(a2, 0);
+    call.leave(at, 0x41200000); // 10.0f
+    f[22] = call.reg(at);
+    f[13] = f[20];
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
+afterParticleCreateFx4:
+    call.move(a0, s0);
+    call.leave(a1, 0x1a);
+    f[12] = f[21];
+    call.leave(a2, 0);
+    f[13] = f[20];
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx5)) return;
+afterParticleCreateFx5:
+    call.move(a0, s1);
+    call.leave(a1, 0x1a);
+    f[12] = f[21];
+    call.leave(a2, 0);
+    f[13] = f[20];
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx6)) return;
+afterParticleCreateFx6:
+    call.leave(a0, 0xffffffce);
+    call.leave(a1, 0x32);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand9)) return;
+afterMathfRand9:
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s2) - 0x3260);
+    call.leave(a0, 0xffffffce);
+    call.leave(a1, 0x32);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp(), f[0]);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand10)) return;
+afterMathfRand10:
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 4);
+    call.leave(a0, 0xffffffce);
+    call.leave(a1, 0x32);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 4, f[0]);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand11)) return;
+afterMathfRand11:
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 8);
+    f[12] = f[22];
+    f[13] = f[21];
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 8, f[0]);
+    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
+afterMathfRandf3:
+    f[12] = f[0];
+    call.move(a0, sp);
+    call.leave(a1, 0x17);
+    call.leave(a2, 0);
+    f[13] = f[20];
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx7)) return;
+afterParticleCreateFx7:
+    f[12] = call.read<uint32_t>(0x4f82b0); // 838.0f
+    f[13] = call.read<uint32_t>(0x4f82b4); // 593.0f
+    call.leave(at, 0x43480000); // 200.0f
+    f[14] = call.reg(at);
+    call.move(a0, sp);
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
+afterMathfSetFVector1:
+    f[12] = f[22];
+    f[13] = f[21];
+    if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
+afterMathfRandf4:
+    f[12] = f[0];
+    call.move(a0, sp);
+    call.leave(a1, 0x17);
+    call.leave(a2, 0);
+    f[13] = f[20];
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx8)) return;
+afterParticleCreateFx8:
+    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x10));
+    call.leave(v0, 1);
+    f[12] = call.read<uint32_t>(0x4f82b8); // 1.5708f
+    call.move(a0, sp);
+    call.write<uint8_t>(call.reg(v1) + 8, call.reg(v0));
+    f[13] = f[20];
+    f[14] = f[20];
+    if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
+afterMathfSetFVector2:
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x10));
+    call.move(t0, sp);
+    f[15] = call.read<uint32_t>(0x4f82bc); // 0.02f
+    call.leave(t1, 0x168);
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a3, call.reg(s3) + 0x30);
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x14));
+    f[12] = f[20];
+    call.leave(at, 0x3f800000); // 1.0f
+    f[13] = call.reg(at);
+    f[14] = call.read<uint32_t>(0x4f82c0); // 0.005f
+    call.leave(a2, call.reg(s3) + 0x20);
+    if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
+afterBlowDebris:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(a0, 0x1b0000);
+    call.leave64(a0, call.reg64(a0) | 0x37c0ull);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kSetPizzaManDead, kAfterSetPizzaManDead)) return;
+afterSetPizzaManDead:
+    call.leave(s0, call.sp() + 0x10);
+    call.leave(a1, 0x271d);
+    call.move(a0, s0);
+    call.leave(a2, 0);
+    call.leave(a3, 1);
+    if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle)) return;
+afterAnimationGetHandle:
+    call.move(a0, s0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
+afterAnimationStart:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    goto done;
+checkDust:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    if (call.reg64(a0) != call.reg64(v0))
+        goto done;
+    call.leave(a0, 0xffffffc4);
+    call.leave(a1, 0x3c);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand12)) return;
+afterMathfRand12:
+    call.leave(s1, 0x240000);
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) - 0x3250);
+    // dustPos_812;
+    call.leave(a0, 0xffffffc4);
+    call.leave(a1, 0x3c);
+    call.leave(s0, call.reg(s1) - 0x3250);
+    // dustPos_812;
+    call.leave(at, 0x41700000); // 15.0f
+    f[21] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    f[20] = 0;
+    call.write<uint32_t>(call.sp(), f[0]);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand13)) return;
+afterMathfRand13:
+    f[2] = call.reg(v0);
+    f[2] = bozo::ps2f::fromInt(f[2]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.move(a0, sp);
+    call.leave(a1, 0x3f);
+    f[12] = f[21];
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    call.write<uint32_t>(call.sp() + 8, f[1]);
+    call.leave(a2, 0);
+    f[13] = f[20];
+    call.write<uint32_t>(call.sp() + 4, f[0]);
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx9)) return;
+afterParticleCreateFx9:
+    call.leave(a0, 0xffffffc4);
+    call.leave(a1, 0x3c);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand14)) return;
+afterMathfRand14:
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) - 0x3250);
+    call.leave(a0, 0xffffffc4);
+    call.leave(a1, 0x3c);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp(), f[0]);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand15)) return;
+afterMathfRand15:
+    f[2] = call.reg(v0);
+    f[2] = bozo::ps2f::fromInt(f[2]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.move(a0, sp);
+    call.leave(a1, 0x3f);
+    f[12] = f[21];
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    call.write<uint32_t>(call.sp() + 8, f[1]);
+    call.leave(a2, 0);
+    f[13] = f[20];
+    call.write<uint32_t>(call.sp() + 4, f[0]);
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx10)) return;
+afterParticleCreateFx10:
+    call.leave(a0, 0xffffffc4);
+    call.leave(a1, 0x3c);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand16)) return;
+afterMathfRand16:
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) - 0x3250);
+    call.leave(a0, 0xffffffc4);
+    call.leave(a1, 0x3c);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp(), f[0]);
+    if (call.callGuest(8, kMathfRand, kAfterMathfRand17)) return;
+afterMathfRand17:
+    f[2] = call.reg(v0);
+    f[2] = bozo::ps2f::fromInt(f[2]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.move(a0, sp);
+    call.leave(a1, 0x3f);
+    f[12] = f[21];
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    call.write<uint32_t>(call.sp() + 8, f[1]);
+    call.leave(a2, 0);
+    f[13] = f[20];
+    call.write<uint32_t>(call.sp() + 4, f[0]);
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx11)) return;
+afterParticleCreateFx11:
+    call.move(a0, s0);
+    f[12] = f[21];
+    f[13] = f[20];
+    call.leave(a1, 0x3f);
+    call.leave(a2, 0);
+    if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx12)) return;
+afterParticleCreateFx12:
+     if (call.callGuest(8, kCheckCarsInPizzaHat, kAfterCheckCarsInPizzaHat)) return;
+afterCheckCarsInPizzaHat:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.write<uint32_t>(call.reg(v0) + 0x2944, 0);
+    call.write<uint32_t>(call.reg(v0) + 0x2940, 0);
+doneIdle:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+done:
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    f[22] = call.read<uint32_t>(call.sp() + 0x80);
+    f[21] = call.read<uint32_t>(call.sp() + 0x78);
+    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave(sp, call.sp() + 0x90);
+    return;
+}
+TMB_RESUMES(0x144800, 0x14485cu, 0x144880u, 0x144894u, 0x1448c0u, 0x1448e4u, 0x144910u, 0x144928u, 0x144940u, 0x14494cu, 0x144960u, 0x14498cu, 0x1449b0u, 0x1449dcu, 0x1449f4u, 0x144a0cu, 0x144a4cu, 0x144a70u, 0x144a88u, 0x144aa0u, 0x144aacu, 0x144ad0u, 0x144af4u, 0x144b18u, 0x144b30u, 0x144b48u, 0x144b54u, 0x144b6cu, 0x144b8cu, 0x144bc0u, 0x144bd4u, 0x144becu, 0x144bf8u, 0x144c14u, 0x144c4cu, 0x144c84u, 0x144c90u, 0x144cb4u, 0x144cecu, 0x144cf8u, 0x144d1cu, 0x144d54u, 0x144d6cu, 0x144d74u);
+TMB_WAITS(0x144800);
+
+// void CheckCarsInPizzaHat(void): every player (game + 0x1b28b0, count +0x1b3db8) and AI car (game + 0x1b28c0, count
+// +0x1b3dcc) within 87 (squared 7569) of the hat (the point at 0x4e7040: (1191, 436, 49), copied to sp) is thrown:
+// vehicleInitJump(car, 4). s0 the car, s1 the index, s2 sp+0x10 (the difference), s3 0x1b0000, f20 7569 (saved at
+// sp+0x70).
+TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kVehicleInitJump = 0x1abd80, kMathfSubVector = 0x1daf28, kAfterMathfSubVector1 = 0x144e28, kAfterVehicleInitJump1 = 0x144e60, kAfterMathfSubVector2 = 0x144eb8, kAfterVehicleInitJump2 = 0x144ef0, kPlayer = 0x144e08, kAiCar = 0x144e98
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kPlayer:
+        goto player;
+    case kAfterMathfSubVector1:
+        goto afterMathfSubVector1;
+    case kAfterVehicleInitJump1:
+        goto afterVehicleInitJump1;
+    case kAiCar:
+        goto aiCar;
+    case kAfterMathfSubVector2:
+        goto afterMathfSubVector2;
+    case kAfterVehicleInitJump2:
+        goto afterVehicleInitJump2;
+    default:
+        return;
+    }
+    call.open64(0x80, {{s1, 0x30}, {ra, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}});
+    call.leave(v0, 0x4e0000);
+    call.leave(a0, call.reg(v0) + 0x7040);
+    call.write<uint32_t>(call.sp() + 0x70, f[20]);
+    call.leave(v1, 0x1b0000);
+    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x7040));
+    call.leave64(a2, call.read<uint64_t>(call.reg(a0) + 8));
+    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.write<uint64_t>(call.sp(), call.reg64(a1));
+    call.write<uint64_t>(call.sp() + 8, call.reg64(a2));
+    call.leave(v1, call.reg(a3) + call.reg(v1));
+    f[20] = call.read<uint32_t>(0x4f82c4); // 7569.0f
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
+    call.leave(s1, 0);
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        goto aiCars;
+    call.leave(s2, call.sp() + 0x10);
+    call.leave(s3, 0x1b0000);
+player:
+    call.leave(v1, call.reg(s1) << 2);
+    call.leave(v0, call.reg(a3) + call.reg(s3));
+    call.move(a0, s2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.move(a1, sp);
+    call.leave(s0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(a2, call.reg(s0) + 0x1d0);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
+afterMathfSubVector1:
+    f[1] = call.read<uint32_t>(call.sp() + 0x10);
+    f[2] = call.read<uint32_t>(call.sp() + 0x14);
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    f[0] = call.read<uint32_t>(call.sp() + 0x18);
+    f[2] = bozo::fmul(ctx, f[2], f[2]);
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
+    call.move(a0, s0);
+    if (!bozo::fcond(ctx))
+        goto afterVehicleInitJump1;
+    call.leave(a1, 4);
+    if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump1)) return;
+afterVehicleInitJump1:
+    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(v1, call.reg(a3) + call.reg(s3));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s3, 0x1b0000);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kPlayer)) return;
+        goto player;
+    }
+aiCars:
+    call.leave(v0, 0x1b0000);
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dcc));
+    call.leave(s1, 0);
+    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+        goto done;
+    call.leave(s2, call.sp() + 0x10);
+    call.leave(s3, 0x1b0000);
+aiCar:
+    call.leave(v1, call.reg(s1) << 2);
+    call.leave(v0, call.reg(a3) + call.reg(s3));
+    call.move(a0, s2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.move(a1, sp);
+    call.leave(s0, call.read<uint32_t>(call.reg(v0) + 0x28c0));
+    call.leave(a2, call.reg(s0) + 0x1d0);
+    if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
+afterMathfSubVector2:
+    f[1] = call.read<uint32_t>(call.sp() + 0x10);
+    f[2] = call.read<uint32_t>(call.sp() + 0x14);
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    f[0] = call.read<uint32_t>(call.sp() + 0x18);
+    f[2] = bozo::fmul(ctx, f[2], f[2]);
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[1] = bozo::fadd(ctx, f[1], f[2]);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
+    call.move(a0, s0);
+    if (!bozo::fcond(ctx))
+        goto afterVehicleInitJump2;
+    call.leave(a1, 4);
+    if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump2)) return;
+afterVehicleInitJump2:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(s1, call.reg(s1) + 1);
+    call.move(a3, v0);
+    call.leave(v1, call.reg(a3) + call.reg(s3));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3dcc));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s3, 0x1b0000);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kAiCar)) return;
+        goto aiCar;
+    }
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    f[20] = call.read<uint32_t>(call.sp() + 0x70);
+    call.leave(sp, call.sp() + 0x80);
+    return;
+}
+TMB_RESUMES(0x144db0, 0x144e08u, 0x144e28u, 0x144e60u, 0x144e98u, 0x144eb8u, 0x144ef0u);
+TMB_WAITS(0x144db0);

@@ -1156,3 +1156,1465 @@ TMB_ROUTINE(0x1fda48, "viewSetTODBgColor__FUlUlUlUl", calls, none)
                                  sym::viewTODBgA});
 }
 TMB_RESUMES(0x1fda48, 0x1fda74u, 0x1fdac8u);
+// void viewCreate(_viewports viewport, int view): sets up a view (viewInfo[view], 16 bytes: +0 cs, +4 the viewport
+// definition, +8 the viewport, +0xc the previous one). +0xc = the old +8, a cs is created (csCreate) when +0 is 0,
+// +8 = viewport, +4 = viewDef (0x4def80) + viewport * 0xb0. ieGsInitAA(1) for viewports 5..8, else ieGsInitAA(0);
+// ieGsSetDefDBuffDc(viewDb (0x4e0340) + view * 0x360, viewport != 9, the definition, 2, 0x31, 1). Viewport 0x11 gets
+// the clear colour 0x3f80000080000000 at the db's +0x1b0 and +0x320; others the RGBQ word (Q 0x3f800000 in bits
+// 46..) built from viewBgR/G/B/A, or viewTODBgR/G/B/A when todActive(), with the B/G/R swap the original makes for
+// +0x320. The four 64-bit rectangle words +0xc0, +0x140, +0x230, +0x2b0 are built from the definition's x (+4), y
+// (+6), w (+0xc), h (+0xe) (x | (x + w - 1) << 16 | y << 32 | (y + h - 1) << 48 in the original's mixes). Tail jump
+// viewSetFov(view, def +0, def +0x20). s1 viewport, s2 view, s0 the viewInfo entry, s3 the definition, s4 the db.
+TMB_ROUTINE(0x1fca00, "viewCreate__F10_viewportsi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCsCreate = 0x1d4e58, kIeGsSetDefDBuffDc = 0x1d61e8, kIeGsInitAA = 0x1d6a38, kTodActive = 0x1f7c00, kViewSetFov = 0x1fdfc8, kCsMade = 0x1fca4c, kAaOn = 0x1fca9c, kAaOff = 0x1fcaac, kDbSet = 0x1fcacc, kTodChecked = 0x1fcafc
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x60, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCsMade:
+        goto csMade;
+    case kAaOn:
+        goto aaOn;
+    case kAaOff:
+        goto aaOff;
+    case kDbSet:
+        goto dbSet;
+    case kTodChecked:
+        goto todChecked;
+    default:
+        return;
+    }
+    call.open64(0x60, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}});
+    call.leave(v0, 0x4e0000);
+    call.leave(v0, call.reg(v0) - 0x330);
+    // viewInfo;
+    call.move(s2, a1);
+    call.leave(v1, call.reg(s2) << 4);
+    call.leave(s0, call.reg(v1) + call.reg(v0));
+    call.move(s1, a0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    if (call.reg64(v1) != 0)
+        goto haveCs;
+     if (call.callGuest(8, kCsCreate, kCsMade)) return;
+csMade:
+    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+haveCs:
+    call.leave(a0, 0xb0);
+    call.leave(a1, 0x360);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(a0)));
+    call.leave64(a1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(s2), call.reg(a1)));
+    call.leave(v0, 0x4e0000);
+    call.leave(v1, 0x4e0000);
+    call.leave(v0, call.reg(v0) - 0x1080);
+    // viewDef;
+    call.leave(v1, call.reg(v1) + 0x340);
+    // viewDb;
+    call.write<uint32_t>(call.reg(s0) + 8, call.reg(s1));
+    call.leave(a2, static_cast<int64_t>(call.reg64(s1)) < 9);
+    call.leave(s3, call.reg(a0) + call.reg(v0));
+    call.leave(s4, call.reg(a1) + call.reg(v1));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(s3));
+    if (call.reg64(a2) == 0)
+        goto noAa;
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 5);
+    if (call.reg64(v0) != 0)
+        goto noAa;
+    call.leave(a0, 1);
+    if (call.callGuest(8, kIeGsInitAA, kAaOn)) return;
+aaOn:
+    call.leave64(a1, call.reg64(s1) ^ 0x9ull);
+    goto setDb;
+noAa:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kIeGsInitAA, kAaOff)) return;
+aaOff:
+    call.leave64(a1, call.reg64(s1) ^ 0x9ull);
+setDb:
+    call.move(a0, s4);
+    call.leave(a1, 0 < call.reg64(a1));
+    call.move(a2, s3);
+    call.leave(a3, 2);
+    call.leave(t0, 0x31);
+    call.leave(t1, 1);
+    if (call.callGuest(8, kIeGsSetDefDBuffDc, kDbSet)) return;
+dbSet:
+    call.leave(v0, 0x11);
+    if (call.reg64(s1) != call.reg64(v0))
+        goto background;
+    call.leave(v0, 0x3f800000);
+    call.leave64(v0, call.reg64(v0) << 16);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave64(v0, call.reg64(v0) << 16);
+    call.write<uint64_t>(call.reg(s4) + 0x320, call.reg64(v0));
+    call.write<uint64_t>(call.reg(s4) + 0x1b0, call.reg64(v0));
+    goto rectangles;
+background:
+     if (call.callGuest(8, kTodActive, kTodChecked)) return;
+todChecked:
+    call.leave(t1, call.read<uint32_t>(sym::viewTODBgB));
+    if (call.reg64(v0) != 0)
+        goto todBackground;
+    call.leave(t1, call.read<uint32_t>(sym::viewBgB));
+    call.leave64(t2, 0 | 0xfe00ull);
+    call.leave64(t2, call.reg64(t2) << 46);
+    call.leave(a1, call.read<uint32_t>(sym::viewBgG));
+    call.leave(v1, call.read<uint32_t>(sym::viewBgR));
+    call.move(a2, t1);
+    call.move(a3, a1);
+    call.leave(t0, call.read<uint32_t>(sym::viewBgA));
+    goto storeBackground;
+todBackground:
+    call.leave64(t2, 0 | 0xfe00ull);
+    call.leave64(t2, call.reg64(t2) << 46);
+    call.leave(a1, call.read<uint32_t>(sym::viewTODBgG));
+    call.leave(v1, call.read<uint32_t>(sym::viewTODBgR));
+    call.move(a2, t1);
+    call.move(a3, a1);
+    call.leave(t0, call.read<uint32_t>(sym::viewTODBgA));
+storeBackground:
+    call.move(v0, v1);
+    call.leave64(t1, call.reg64(t1) << 16);
+    call.leave64(a1, call.reg64(a1) << 8);
+    call.leave64(a2, call.reg64(a2) << 16);
+    call.leave64(a3, call.reg64(a3) << 8);
+    call.move(a0, t0);
+    call.leave64(t1, call.reg64(t1) | call.reg64(a1));
+    call.leave64(v0, call.reg64(v0) | call.reg64(t2));
+    call.leave64(a2, call.reg64(a2) | call.reg64(a3));
+    call.leave64(v1, call.reg64(v1) | call.reg64(t2));
+    call.leave64(v1, call.reg64(v1) | call.reg64(t1));
+    call.leave64(v0, call.reg64(v0) | call.reg64(a2));
+    call.leave64(t0, call.reg64(t0) << 24);
+    call.leave64(a0, call.reg64(a0) << 24);
+    call.leave64(v1, call.reg64(v1) | call.reg64(t0));
+    call.leave64(v0, call.reg64(v0) | call.reg64(a0));
+    call.write<uint64_t>(call.reg(s4) + 0x1b0, call.reg64(v1));
+    call.write<uint64_t>(call.reg(s4) + 0x320, call.reg64(v0));
+rectangles:
+    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 6)));
+    call.move(a0, s2);
+    call.leave(v1, call.read<uint16_t>((call.reg(s3) + 4)));
+    call.leave(t3, call.read<uint16_t>((call.reg(s3) + 0xe)));
+    call.move(t4, v0);
+    call.leave(t2, call.read<uint16_t>((call.reg(s3) + 0xc)));
+    call.move(t0, v1);
+    call.leave(t1, call.read<uint16_t>((call.reg(s3) + 0xe)));
+    call.leave(t3, call.reg(t3) + call.reg(v0));
+    call.leave(a3, call.read<uint16_t>((call.reg(s3) + 0xc)));
+    call.leave(t2, call.reg(t2) + call.reg(v1));
+    call.leave(a2, call.read<uint16_t>((call.reg(s3) + 0xe)));
+    call.leave(t1, call.reg(t1) + call.reg(v0));
+    call.leave(a3, call.reg(a3) + call.reg(v1));
+    call.leave(s2, call.read<uint16_t>((call.reg(s3) + 0xe)));
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(s1, call.read<uint16_t>((call.reg(s3) + 0xc)));
+    call.leave(a1, call.read<uint16_t>((call.reg(s3) + 0xc)));
+    call.move(t6, s2);
+    call.leave(v1, call.read<uint16_t>((call.reg(s3) + 0xe)));
+    call.move(s0, s1);
+    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0xc)));
+    call.leave(a1, call.reg(a1) + call.reg(t0));
+    call.leave(v1, call.reg(v1) + call.reg(t4));
+    call.move(t5, s0);
+    call.leave(v0, call.reg(v0) + call.reg(t0));
+    call.move(t7, t6);
+    call.move(t4, t6);
+    call.leave(t3, call.reg(t3) - 0x1);
+    call.leave(t2, call.reg(t2) - 0x1);
+    call.leave(t1, call.reg(t1) - 0x1);
+    call.leave(a3, call.reg(a3) - 0x1);
+    call.leave(a2, call.reg(a2) - 0x1);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.leave64(t3, call.reg64(t3) << 48);
+    call.leave64(t2, call.reg64(t2) << 16);
+    call.leave64(t1, call.reg64(t1) << 48);
+    call.move(t0, t5);
+    call.leave64(a3, call.reg64(a3) << 16);
+    call.leave64(a2, call.reg64(a2) << 48);
+    call.leave64(a1, call.reg64(a1) << 16);
+    call.leave64(v1, call.reg64(v1) << 48);
+    call.leave64(v0, call.reg64(v0) << 16);
+    call.leave64(s2, call.reg64(s2) << 32);
+    call.leave64(t6, call.reg64(t6) << 32);
+    call.leave64(t7, call.reg64(t7) << 32);
+    call.leave64(t4, call.reg64(t4) << 32);
+    call.leave64(s2, call.reg64(s2) | call.reg64(t2));
+    call.leave64(s1, call.reg64(s1) | call.reg64(t3));
+    call.leave64(s0, call.reg64(s0) | call.reg64(t1));
+    call.leave64(t6, call.reg64(t6) | call.reg64(a3));
+    call.leave64(t5, call.reg64(t5) | call.reg64(a2));
+    call.leave64(t7, call.reg64(t7) | call.reg64(a1));
+    call.leave64(t0, call.reg64(t0) | call.reg64(v1));
+    call.leave64(t4, call.reg64(t4) | call.reg64(v0));
+    call.leave64(s1, call.reg64(s1) | call.reg64(s2));
+    call.leave64(s0, call.reg64(s0) | call.reg64(t6));
+    call.leave64(t5, call.reg64(t5) | call.reg64(t7));
+    call.leave64(t0, call.reg64(t0) | call.reg64(t4));
+    call.write<uint64_t>(call.reg(s4) + 0xc0, call.reg64(s1));
+    call.write<uint64_t>(call.reg(s4) + 0x230, call.reg64(s0));
+    f[13] = call.read<uint32_t>(call.reg(s3) + 0x20);
+    f[12] = call.read<uint32_t>(call.reg(s3));
+    call.write<uint64_t>(call.reg(s4) + 0x2b0, call.reg64(t0));
+    call.write<uint64_t>(call.reg(s4) + 0x140, call.reg64(t5));
+    finish();
+    call.jumpGuest(kViewSetFov);
+    return;
+}
+TMB_RESUMES(0x1fca00, 0x1fca4cu, 0x1fca9cu, 0x1fcaacu, 0x1fcaccu, 0x1fcafcu);
+TMB_WAITS(0x1fca00);
+
+// void viewUpdate(int view): viewCurView = view; the view's cs (viewInfo[view] +0), world context worldCtx + view *
+// 0xf0. For rear views (viewport 14 or 15, viewInfo +8): the cs rotation = (-(rearViewRot.x + 0.0349066f), 0,
+// rearViewRot.z + 3.14159f) (mathfRotMatrixRPH), position = rearViewPos + (0, 0, 4.0f), viewport 14 also negates
+// the matrix's first row (+0x20..+0x28); hierSetCameraVehiclePos(position, view). Then viewApplySwap(ctx + 0x30,
+// cs matrix), ctx +0x20..+0x28 = -position, vu0MulMatrixTP3x3(ctx + 0x70, def + 0x30, matrix) and (ctx + 0xb0, def +
+// 0x70, matrix); worldToScreenMat, viewClipView, viewFovView [view * 0x40] = vu0MulMatrix4x4 of viewScreenMats,
+// viewClipMats, viewFovMats [view] with ctx + 0x30; mathfTransposeMatrix(0x230010, worldToScreen); its translation
+// row (+0x30..+0x3c of 0x230010) -= the columns dotted with viewGetTrans(view); viewSetVUPacketMat(worldToScreen,
+// clip, fov). The ambient light (0x2336d8 +0x30..+0x38) = viewAmbientRed/Green/Blue * (1 - blend) + blend *
+// s_viewAmbientVol{Red,Green,Blue}[view] (blend s_viewAmbientVolBlend[view]), and 0x233050..58 = 0.3f times the
+// ambient colour (blue twice, as the original). With todActive() or todSetTimeActive(): viewTimeOfDay =
+// todGetCurrentTOD(), todGetAmbient(&viewTODAmbientRed/Green/Blue), each TOD ambient = itself * (1 - blend) + blend
+// * vol, the blend word = 0, tail jump todUpdate(view). fp view, s7 the viewInfo entry, s1 the world context, s0 the
+// cs, s2 its matrix, s4 ctx + 0x30, s3 view * 0x40, f20 1 - blend (saved at sp+0xa0).
+TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kHierSetCameraVehiclePos = 0x1d5028, kMathfTransposeMatrix = 0x1da918, kMathfRotMatrixRPH = 0x1db230, kVu0MulMatrixTP3x3 = 0x1dcc68, kVu0MulMatrix4x4 = 0x1dcd50, kTodUpdate = 0x1f7088, kTodActive = 0x1f7c00, kTodSetTimeActive = 0x1f7c08, kTodGetCurrentTOD = 0x1f83f8, kTodGetAmbient = 0x1f8448, kViewGetTrans = 0x1fd1b0, kViewSetVUPacketMat = 0x1fd638, kViewApplySwap = 0x1fd8e8, kRearRotated = 0x1fcd68, kRearPlaced = 0x1fcdd0, kSwapped = 0x1fcdf0, kCtxMatrix1 = 0x1fce30, kCtxMatrix2 = 0x1fce44, kWorldToScreen = 0x1fce68, kClip = 0x1fce8c, kFov = 0x1fceb0, kTransposed = 0x1fcebc, kHaveTrans = 0x1fcec4, kPacketSet = 0x1fcfb4, kTodChecked = 0x1fd074, kTodTimeChecked = 0x1fd084, kHaveTod = 0x1fd094, kHaveTodAmbient = 0x1fd0a8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kRearRotated:
+        goto rearRotated;
+    case kRearPlaced:
+        goto rearPlaced;
+    case kSwapped:
+        goto swapped;
+    case kCtxMatrix1:
+        goto ctxMatrix1;
+    case kCtxMatrix2:
+        goto ctxMatrix2;
+    case kWorldToScreen:
+        goto worldToScreen;
+    case kClip:
+        goto clip;
+    case kFov:
+        goto fov;
+    case kTransposed:
+        goto transposed;
+    case kHaveTrans:
+        goto haveTrans;
+    case kPacketSet:
+        goto packetSet;
+    case kTodChecked:
+        goto todChecked;
+    case kTodTimeChecked:
+        goto todTimeChecked;
+    case kHaveTod:
+        goto haveTod;
+    case kHaveTodAmbient:
+        goto haveTodAmbient;
+    default:
+        return;
+    }
+    call.open64(0xb0, {{fp, 0x80}, {s7, 0x70}, {s1, 0x10}, {ra, 0x90}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
+    call.leave(v0, 0x4e0000);
+    call.leave(v0, call.reg(v0) - 0x330);
+    // viewInfo;
+    call.move(fp, a0);
+    call.leave(v1, call.reg(fp) << 4);
+    call.leave(a0, 0xf0);
+    call.leave(s7, call.reg(v1) + call.reg(v0));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(fp), call.reg(a0)));
+    call.leave(v0, 0x4a0000);
+    call.leave(v0, call.reg(v0) + 0x1220);
+    // worldCtx;
+    call.leave(s1, call.reg(a0) + call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    call.write<uint32_t>(sym::viewCurView, call.reg(fp));
+    call.leave(v1, call.read<uint32_t>(call.reg(s7) + 8));
+    call.leave(v1, call.reg(v1) - 0xe);
+    call.leave(v1, call.reg64(v1) < 0x2ull);
+    call.leave(s0, call.read<uint32_t>(call.reg(s7)));
+    if (call.reg64(v1) == 0)
+        goto notRear;
+    call.leave(v0, 0x4e0000);
+    f[0] = call.read<uint32_t>(0x4fa86c); // 0.0349066f
+    f[1] = call.read<uint32_t>(call.reg(v0) - 0x2e0);
+    // rearViewRot;
+    call.leave(s2, call.reg(s0) + 0x20);
+    call.write<uint32_t>(call.reg(s0) + 0x64, 0);
+    call.leave(v0, call.reg(v0) - 0x2e0);
+    // rearViewRot;
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    f[2] = call.read<uint32_t>(0x4fa870); // 3.14159f
+    call.move(a0, s2);
+    call.leave(a1, call.reg(s0) + 0x60);
+    f[1] = f[1] ^ 0x80000000;
+    call.write<uint32_t>(call.reg(s0) + 0x60, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    call.write<uint32_t>(call.reg(s0) + 0x68, f[0]);
+    if (call.callGuest(8, kMathfRotMatrixRPH, kRearRotated)) return;
+rearRotated:
+    call.leave(v0, 0x4e0000);
+    call.leave(at, 0x40800000); // 4.0f
+    f[2] = call.reg(at);
+    f[0] = call.read<uint32_t>(call.reg(v0) - 0x2f0);
+    // rearViewPos;
+    call.leave(v1, 0xe);
+    call.leave(v0, call.reg(v0) - 0x2f0);
+    // rearViewPos;
+    call.leave(a0, call.read<uint32_t>(call.reg(s7) + 8));
+    call.write<uint32_t>(call.reg(s0) + 0x10, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    call.write<uint32_t>(call.reg(s0) + 0x14, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
+    if (call.reg64(a0) != call.reg64(v1))
+        goto placeRear;
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x20);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x24);
+    f[2] = call.read<uint32_t>(call.reg(s0) + 0x28);
+    f[0] = f[0] ^ 0x80000000;
+    f[1] = f[1] ^ 0x80000000;
+    f[2] = f[2] ^ 0x80000000;
+    call.write<uint32_t>(call.reg(s0) + 0x20, f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x24, f[1]);
+    call.write<uint32_t>(call.reg(s0) + 0x28, f[2]);
+placeRear:
+    call.leave(a0, call.reg(s0) + 0x10);
+    call.move(a1, fp);
+    if (call.callGuest(8, kHierSetCameraVehiclePos, kRearPlaced)) return;
+rearPlaced:
+    call.leave(s4, call.reg(s1) + 0x30);
+    goto swap;
+notRear:
+    call.leave(s2, call.reg(s0) + 0x20);
+    call.leave(s4, call.reg(s1) + 0x30);
+swap:
+    call.move(a1, s2);
+    call.move(a0, s4);
+    call.leave(s3, call.reg(fp) << 6);
+    if (call.callGuest(8, kViewApplySwap, kSwapped)) return;
+swapped:
+    call.leave(s5, 0x230000);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    call.leave(a0, call.reg(s1) + 0x70);
+    call.leave(a1, call.read<uint32_t>(call.reg(s7) + 4));
+    call.move(a2, s2);
+    f[1] = f[1] ^ 0x80000000;
+    call.leave(s6, call.reg(s5) + 0x10);
+    call.leave(a1, call.reg(a1) + 0x30);
+    call.write<uint32_t>(call.reg(s1) + 0x20, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[0] = f[0] ^ 0x80000000;
+    call.write<uint32_t>(call.reg(s1) + 0x24, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[1] = f[1] ^ 0x80000000;
+    call.write<uint32_t>(call.reg(s1) + 0x28, f[1]);
+    if (call.callGuest(8, kVu0MulMatrixTP3x3, kCtxMatrix1)) return;
+ctxMatrix1:
+    call.leave(a1, call.read<uint32_t>(call.reg(s7) + 4));
+    call.leave(a0, call.reg(s1) + 0xb0);
+    call.move(a2, s2);
+    call.leave(a1, call.reg(a1) + 0x70);
+    if (call.callGuest(8, kVu0MulMatrixTP3x3, kCtxMatrix2)) return;
+ctxMatrix2:
+    call.leave(s0, 0x4e0000);
+    call.leave(a1, 0x4e0000);
+    call.leave(s0, call.reg(s0) + 0x230);
+    // worldToScreenMat;
+    call.leave(a1, call.reg(a1) - 0x2d0);
+    // viewScreenMats;
+    call.leave(s0, call.reg(s3) + call.reg(s0));
+    call.leave(a1, call.reg(s3) + call.reg(a1));
+    call.move(a0, s0);
+    call.move(a2, s4);
+    if (call.callGuest(8, kVu0MulMatrix4x4, kWorldToScreen)) return;
+worldToScreen:
+    call.leave(s2, 0x4e0000);
+    call.leave(a1, 0x4e0000);
+    call.leave(s2, call.reg(s2) + 0x30);
+    // viewClipView;
+    call.leave(a1, call.reg(a1) - 0x1d0);
+    // viewClipMats;
+    call.leave(s2, call.reg(s3) + call.reg(s2));
+    call.leave(a1, call.reg(s3) + call.reg(a1));
+    call.move(a0, s2);
+    call.move(a2, s4);
+    if (call.callGuest(8, kVu0MulMatrix4x4, kClip)) return;
+clip:
+    call.leave(s1, 0x4e0000);
+    call.leave(a1, 0x4e0000);
+    call.leave(s1, call.reg(s1) + 0x130);
+    // viewFovView;
+    call.leave(a1, call.reg(a1) - 0xd0);
+    // viewFovMats;
+    call.leave(s1, call.reg(s3) + call.reg(s1));
+    call.leave(a1, call.reg(s3) + call.reg(a1));
+    call.move(a0, s1);
+    call.move(a2, s4);
+    if (call.callGuest(8, kVu0MulMatrix4x4, kFov)) return;
+fov:
+    call.move(a0, s6);
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfTransposeMatrix, kTransposed)) return;
+transposed:
+    call.move(a0, fp);
+    if (call.callGuest(8, kViewGetTrans, kHaveTrans)) return;
+haveTrans:
+    f[1] = call.read<uint32_t>(call.reg(v0));
+    call.move(a0, s0);
+    f[2] = call.read<uint32_t>(call.reg(v0) + 4);
+    call.move(a1, s2);
+    f[0] = call.read<uint32_t>(call.reg(s5) + 0x10);
+    call.move(a2, s1);
+    f[3] = call.read<uint32_t>(call.reg(s6) + 0x10);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    f[4] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[3] = bozo::fmul(ctx, f[3], f[2]);
+    f[1] = call.read<uint32_t>(call.reg(s6) + 0x20);
+    f[5] = call.read<uint32_t>(call.reg(s6) + 0x30);
+    f[1] = bozo::fmul(ctx, f[1], f[4]);
+    f[2] = call.read<uint32_t>(call.reg(s6) + 4);
+    f[0] = bozo::fadd(ctx, f[0], f[3]);
+    f[6] = call.read<uint32_t>(call.reg(s6) + 0x14);
+    f[7] = call.read<uint32_t>(call.reg(s6) + 0x24);
+    f[8] = call.read<uint32_t>(call.reg(s6) + 0x34);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    f[3] = call.read<uint32_t>(call.reg(s6) + 8);
+    f[9] = call.read<uint32_t>(call.reg(s6) + 0x18);
+    f[10] = call.read<uint32_t>(call.reg(s6) + 0x28);
+    f[5] = bozo::fsub(ctx, f[5], f[0]);
+    f[11] = call.read<uint32_t>(call.reg(s6) + 0x38);
+    f[4] = call.read<uint32_t>(call.reg(s6) + 0xc);
+    f[14] = call.read<uint32_t>(call.reg(s6) + 0x1c);
+    call.write<uint32_t>(call.reg(s6) + 0x30, f[5]);
+    f[13] = call.read<uint32_t>(call.reg(s6) + 0x2c);
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[2] = bozo::fmul(ctx, f[2], f[0]);
+    f[5] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[6] = bozo::fmul(ctx, f[6], f[1]);
+    f[12] = call.read<uint32_t>(call.reg(s6) + 0x3c);
+    f[7] = bozo::fmul(ctx, f[7], f[5]);
+    f[2] = bozo::fadd(ctx, f[2], f[6]);
+    f[2] = bozo::fadd(ctx, f[2], f[7]);
+    f[8] = bozo::fsub(ctx, f[8], f[2]);
+    call.write<uint32_t>(call.reg(s6) + 0x34, f[8]);
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[2] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[3] = bozo::fmul(ctx, f[3], f[0]);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[9] = bozo::fmul(ctx, f[9], f[2]);
+    f[10] = bozo::fmul(ctx, f[10], f[1]);
+    f[3] = bozo::fadd(ctx, f[3], f[9]);
+    f[3] = bozo::fadd(ctx, f[3], f[10]);
+    f[11] = bozo::fsub(ctx, f[11], f[3]);
+    call.write<uint32_t>(call.reg(s6) + 0x38, f[11]);
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[2] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[4] = bozo::fmul(ctx, f[4], f[0]);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[14] = bozo::fmul(ctx, f[14], f[2]);
+    f[13] = bozo::fmul(ctx, f[13], f[1]);
+    f[4] = bozo::fadd(ctx, f[4], f[14]);
+    f[4] = bozo::fadd(ctx, f[4], f[13]);
+    f[12] = bozo::fsub(ctx, f[12], f[4]);
+    call.write<uint32_t>(call.reg(s6) + 0x3c, f[12]);
+    if (call.callGuest(8, kViewSetVUPacketMat, kPacketSet)) return;
+packetSet:
+    call.leave(v0, 0x4e0000);
+    call.leave(a1, call.reg(fp) << 2);
+    call.leave(v0, call.reg(v0) - 0x370);
+    // s_viewAmbientVolBlend;
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    call.leave(s0, call.reg(a1) + call.reg(v0));
+    call.leave(v1, 0x4e0000);
+    f[8] = call.read<uint32_t>(call.reg(s0));
+    call.leave(a0, 0x4e0000);
+    call.leave(v1, call.reg(v1) - 0x360);
+    // s_viewAmbientVolRed;
+    call.leave(v0, 0x4e0000);
+    call.leave(a0, call.reg(a0) - 0x350);
+    // s_viewAmbientVolGreen;
+    f[20] = bozo::fsub(ctx, f[0], f[8]);
+    call.leave(s2, call.reg(a1) + call.reg(v1));
+    call.leave(v0, call.reg(v0) - 0x340);
+    // s_viewAmbientVolBlue;
+    call.leave(s1, call.reg(a1) + call.reg(a0));
+    f[0] = call.read<uint32_t>(call.reg(s2));
+    f[1] = call.read<uint32_t>(call.reg(s1));
+    call.leave(s3, call.reg(a1) + call.reg(v0));
+    f[9] = call.read<uint32_t>(sym::viewAmbientRed);
+    f[0] = bozo::fmul(ctx, f[8], f[0]);
+    f[10] = call.read<uint32_t>(sym::viewAmbientGreen);
+    f[1] = bozo::fmul(ctx, f[8], f[1]);
+    f[5] = call.read<uint32_t>(call.reg(s3));
+    f[6] = bozo::fmul(ctx, f[9], f[20]);
+    f[2] = call.read<uint32_t>(sym::viewAmbientBlue);
+    f[7] = bozo::fmul(ctx, f[10], f[20]);
+    f[8] = bozo::fmul(ctx, f[8], f[5]);
+    f[3] = call.read<uint32_t>(0x4fa874); // 0.3f
+    f[2] = bozo::fmul(ctx, f[2], f[20]);
+    f[4] = call.read<uint32_t>(sym::viewAmbientBlue);
+    f[6] = bozo::fadd(ctx, f[6], f[0]);
+    call.leave(v0, 0x230000);
+    f[7] = bozo::fadd(ctx, f[7], f[1]);
+    call.leave(v0, call.reg(v0) + 0x36d8);
+    f[2] = bozo::fadd(ctx, f[2], f[8]);
+    call.leave(v1, 0x230000);
+    f[9] = bozo::fmul(ctx, f[9], f[3]);
+    call.write<uint32_t>(call.reg(v0) + 0x30, f[6]);
+    f[4] = bozo::fmul(ctx, f[4], f[3]);
+    call.write<uint32_t>(call.reg(v0) + 0x34, f[7]);
+    f[10] = bozo::fmul(ctx, f[10], f[3]);
+    call.write<uint32_t>(call.reg(v0) + 0x38, f[2]);
+    call.leave(s6, call.reg(v1) + 0x50);
+    call.write<uint32_t>(call.reg(v1) + 0x50, f[9]);
+    call.write<uint32_t>(call.reg(s6) + 8, f[4]);
+    call.write<uint32_t>(call.reg(s6) + 4, f[10]);
+    if (call.callGuest(8, kTodActive, kTodChecked)) return;
+todChecked:
+    if (call.reg64(v0) != 0)
+        goto timeOfDay;
+     if (call.callGuest(8, kTodSetTimeActive, kTodTimeChecked)) return;
+todTimeChecked:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    if (call.reg64(v0) == 0)
+        goto done;
+timeOfDay:
+     if (call.callGuest(8, kTodGetCurrentTOD, kHaveTod)) return;
+haveTod:
+    call.leave(a0, sym::viewTODAmbientRed);
+    call.leave(a1, sym::viewTODAmbientGreen);
+    call.leave(a2, sym::viewTODAmbientBlue);
+    call.write<uint32_t>(sym::viewTimeOfDay, f[0]);
+    if (call.callGuest(8, kTodGetAmbient, kHaveTodAmbient)) return;
+haveTodAmbient:
+    f[1] = call.read<uint32_t>(call.reg(s0));
+    call.move(a0, fp);
+    f[5] = call.read<uint32_t>(call.reg(s2));
+    f[4] = call.read<uint32_t>(call.reg(s3));
+    f[6] = call.read<uint32_t>(call.reg(s1));
+    f[5] = bozo::fmul(ctx, f[1], f[5]);
+    f[2] = call.read<uint32_t>(sym::viewTODAmbientRed);
+    f[4] = bozo::fmul(ctx, f[1], f[4]);
+    f[3] = call.read<uint32_t>(sym::viewTODAmbientGreen);
+    f[1] = bozo::fmul(ctx, f[1], f[6]);
+    f[0] = call.read<uint32_t>(sym::viewTODAmbientBlue);
+    f[2] = bozo::fmul(ctx, f[2], f[20]);
+    f[3] = bozo::fmul(ctx, f[3], f[20]);
+    call.write<uint32_t>(call.reg(s0), 0);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    f[2] = bozo::fadd(ctx, f[2], f[5]);
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x80));
+    f[3] = bozo::fadd(ctx, f[3], f[1]);
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
+    f[0] = bozo::fadd(ctx, f[0], f[4]);
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.write<uint32_t>(sym::viewTODAmbientRed, f[2]);
+    call.write<uint32_t>(sym::viewTODAmbientBlue, f[0]);
+    call.write<uint32_t>(sym::viewTODAmbientGreen, f[3]);
+    call.leave(sp, call.sp() + 0xb0);
+    call.jumpGuest(kTodUpdate);
+    return;
+done:
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave(sp, call.sp() + 0xb0);
+    return;
+}
+TMB_RESUMES(0x1fccb8, 0x1fcd68u, 0x1fcdd0u, 0x1fcdf0u, 0x1fce30u, 0x1fce44u, 0x1fce68u, 0x1fce8cu, 0x1fceb0u, 0x1fcebcu, 0x1fcec4u, 0x1fcfb4u, 0x1fd074u, 0x1fd084u, 0x1fd094u, 0x1fd0a8u);
+TMB_WAITS(0x1fccb8);
+
+// void viewSetSkyEntry(_hierhead *sky, int view): the world context worldCtx + view * 0xf0 gets cses at +4, +8, +0xc
+// (csCreate for each that is 0). When the sky's first word has none of the bits 0x3ff80: cs +4's +0 = sky, cs +8's
+// +0 = 0. When those bits are exactly 0x200: cs +0xc's +0 = sky. For view 0, tail jump todSetSkyEntry(sky). s1 sky,
+// s2 view, s0 the context.
+TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCsCreate = 0x1d4e58, kTodSetSkyEntry = 0x1f8468, kSkyCs = 0x1fd358, kSecondCs = 0x1fd370, kThirdCs = 0x1fd388
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSkyCs:
+        goto skyCs;
+    case kSecondCs:
+        goto secondCs;
+    case kThirdCs:
+        goto thirdCs;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
+    call.leave(v0, 0x4a0000);
+    call.leave(v0, call.reg(v0) + 0x1220);
+    // worldCtx;
+    call.move(s2, a1);
+    call.leave(a1, 0xf0);
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(a1)));
+    call.leave(s0, call.reg(a1) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.move(s1, a0);
+    if (call.reg64(v1) != 0)
+        goto haveSkyCs;
+     if (call.callGuest(8, kCsCreate, kSkyCs)) return;
+skyCs:
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+haveSkyCs:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+        goto checkThird;
+    }
+     if (call.callGuest(8, kCsCreate, kSecondCs)) return;
+secondCs:
+    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+checkThird:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+        goto classify;
+    }
+     if (call.callGuest(8, kCsCreate, kThirdCs)) return;
+thirdCs:
+    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+classify:
+    call.leave(a0, 0x30000);
+    call.leave64(a0, call.reg64(a0) | 0xff80ull);
+    call.leave64(v0, call.reg64(v1) & call.reg64(a0));
+    call.leave64(v1, call.reg64(v1) & call.reg64(a0));
+    if (call.reg64(v0) != 0)
+        goto checkSpecial;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
+    call.write<uint32_t>(call.reg(v0), call.reg(s1));
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave64(v1, call.reg64(v1) & call.reg64(a0));
+checkSpecial:
+    call.leave(v0, 0x200);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto checkView;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.write<uint32_t>(call.reg(v0), call.reg(s1));
+checkView:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    if (call.reg64(s2) != 0)
+        goto done;
+    call.move(a0, s1);
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x40);
+    call.jumpGuest(kTodSetSkyEntry);
+    return;
+done:
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x40);
+    return;
+}
+TMB_RESUMES(0x1fd318, 0x1fd358u, 0x1fd370u, 0x1fd388u);
+
+// void viewSetSkyTrans(fvector *position, int view): each of the three sky cses (+4, +8, +0xc of worldCtx + view *
+// 0xf0) that exists gets position (+0x10..+0x18); in rear view mode (viewGameIsInRearViewMode) for view 0 the
+// matching cs of view 1's context (+0xf4, +0xf8, +0xfc of worldCtx) gets it too. s0 position, s1 view, s2 worldCtx,
+// s3 0x4a0000.
+TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kViewGameIsInRearViewMode = 0x1fdbb0, kRear1 = 0x1fd480, kRear2 = 0x1fd4e4, kRear3 = 0x1fd548
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kRear1:
+        goto rear1;
+    case kRear2:
+        goto rear2;
+    case kRear3:
+        goto rear3;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s1, 0x10}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x40}});
+    call.leave(v0, 0xf0);
+    call.move(s1, a1);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave(s3, 0x4a0000);
+    call.leave(s2, call.reg(s3) + 0x1220);
+    // worldCtx;
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.move(s0, a0);
+    if (call.reg64(v0) == 0)
+        goto second;
+    f[0] = call.read<uint32_t>(call.reg(s0));
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    call.write<uint32_t>(call.reg(v0) + 0x14, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    if (call.callGuest(8, kViewGameIsInRearViewMode, kRear1)) return;
+rear1:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0xf0);
+        if (c)
+            goto secondLoaded;
+    }
+    if (call.reg64(s1) != 0)
+    {
+        call.leave(s2, call.reg(s3) + 0x1220);
+        goto secondBase;
+    }
+    f[0] = call.read<uint32_t>(call.reg(s0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xf4));
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    call.write<uint32_t>(call.reg(v0) + 0x14, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+second:
+    call.leave(v0, 0xf0);
+secondLoaded:
+    call.leave(s2, call.reg(s3) + 0x1220);
+secondBase:
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 8));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, 0xf0);
+        goto third;
+    }
+    f[0] = call.read<uint32_t>(call.reg(s0));
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    call.write<uint32_t>(call.reg(v0) + 0x14, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    if (call.callGuest(8, kViewGameIsInRearViewMode, kRear2)) return;
+rear2:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0xf0);
+        if (c)
+            goto third;
+    }
+    if (call.reg64(s1) != 0)
+    {
+        call.leave(s2, call.reg(s3) + 0x1220);
+        goto thirdBase;
+    }
+    f[0] = call.read<uint32_t>(call.reg(s0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xf8));
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    call.write<uint32_t>(call.reg(v0) + 0x14, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    call.leave(v0, 0xf0);
+third:
+    call.leave(s2, call.reg(s3) + 0x1220);
+thirdBase:
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    if (call.reg64(v0) == 0)
+        goto noThird;
+    f[0] = call.read<uint32_t>(call.reg(s0));
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    call.write<uint32_t>(call.reg(v0) + 0x14, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    if (call.callGuest(8, kViewGameIsInRearViewMode, kRear3)) return;
+rear3:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    if (call.reg64(v0) == 0)
+        goto noThird;
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    if (call.reg64(s1) != 0)
+        goto done;
+    f[0] = call.read<uint32_t>(call.reg(s0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xfc));
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    call.write<uint32_t>(call.reg(v0) + 0x14, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+noThird:
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+done:
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x50);
+    return;
+}
+TMB_RESUMES(0x1fd428, 0x1fd480u, 0x1fd4e4u, 0x1fd548u);
+TMB_WAITS(0x1fd428);
+
+// void viewSetRearViewPos(_cs *cs, int which, float distance): only for which 0. The 16-byte offset at sp is zeroed
+// (memset); with viewRearViewConfig 1 its y = (0 - distance) * 4.0f and z = 2.0f, otherwise y = distance * 2. The
+// offset is turned by the cs's pitch and heading (+0x60, +0x68; mathfRotMatrixPH, mathfMulTransVec) and rearViewPos = the
+// cs position (+0x10) + it; rearViewRot = the cs rotation (+0x60..+0x68). s1 cs, s0 which then sp+0x30 (the
+// matrix), f20 distance (saved at sp+0xa0); sp+0x10 the turned offset, sp+0x20 the rotation.
+TMB_ROUTINE(0x1fdc90, "viewSetRearViewPos__FP3_csif", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMathfMulTransVec = 0x1da298, kMathfRotMatrixPH = 0x1db180, kMemset = 0x21d0b8, kCleared = 0x1fdcc0, kRotated = 0x1fdd2c, kTurned = 0x1fdd3c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCleared:
+        goto cleared;
+    case kRotated:
+        goto rotated;
+    case kTurned:
+        goto turned;
+    default:
+        return;
+    }
+    call.open64(0xb0, {{s1, 0x80}, {s0, 0x70}, {ra, 0x90}});
+    call.leave(a2, 0x10);
+    call.move(s1, a0);
+    call.move(s0, a1);
+    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    f[20] = f[12];
+    call.move(a0, sp);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kMemset, kCleared)) return;
+cleared:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    if (call.reg64(s0) != 0)
+        goto done;
+    call.leave(v1, call.read<uint32_t>(sym::viewRearViewConfig));
+    call.leave(v0, 1);
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        f[0] = bozo::fadd(ctx, f[20], f[20]);
+        goto configNormal;
+    }
+    f[2] = 0;
+    call.leave(at, 0x40800000); // 4.0f
+    f[1] = call.reg(at);
+    f[20] = bozo::fsub(ctx, f[2], f[20]);
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+    call.write<uint32_t>(call.sp() + 8, f[0]);
+    f[1] = bozo::fmul(ctx, f[20], f[1]);
+    call.write<uint32_t>(call.sp() + 4, f[1]);
+    goto rotate;
+configNormal:
+    call.write<uint32_t>(call.sp() + 4, f[0]);
+rotate:
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x60);
+    call.leave(s0, call.sp() + 0x30);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x68);
+    call.move(a0, s0);
+    call.write<uint32_t>(call.sp() + 0x20, f[0]);
+    call.leave(a1, call.sp() + 0x20);
+    call.write<uint32_t>(call.sp() + 0x28, f[1]);
+    call.write<uint32_t>(call.sp() + 0x24, 0);
+    if (call.callGuest(8, kMathfRotMatrixPH, kRotated)) return;
+rotated:
+    call.move(a0, s0);
+    call.move(a1, sp);
+    call.leave(a2, call.sp() + 0x10);
+    if (call.callGuest(8, kMathfMulTransVec, kTurned)) return;
+turned:
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x10);
+    call.leave(v0, 0x4e0000);
+    f[0] = call.read<uint32_t>(call.sp() + 0x10);
+    call.leave(v1, call.reg(v0) - 0x2f0);
+    // rearViewPos;
+    f[2] = call.read<uint32_t>(call.sp() + 0x14);
+    call.leave(a0, 0x4e0000);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    f[3] = call.read<uint32_t>(call.sp() + 0x18);
+    call.leave(a1, call.reg(a0) - 0x2e0);
+    // rearViewRot;
+    call.write<uint32_t>(call.reg(v0) - 0x2f0, f[1]);
+    // rearViewPos;
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x14);
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    call.write<uint32_t>(call.reg(v1) + 4, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x18);
+    f[1] = bozo::fadd(ctx, f[1], f[3]);
+    call.write<uint32_t>(call.reg(v1) + 8, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x60);
+    call.write<uint32_t>(call.reg(a0) - 0x2e0, f[0]);
+    // rearViewRot;
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x64);
+    call.write<uint32_t>(call.reg(a1) + 4, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x68);
+    call.write<uint32_t>(call.reg(a1) + 8, f[0]);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+done:
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x70));
+    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave(sp, call.sp() + 0xb0);
+    return;
+}
+TMB_RESUMES(0x1fdc90, 0x1fdcc0u, 0x1fdd2cu, 0x1fdd3cu);
+
+// void viewSetFov(int view, float fovH, float f13): the view's definition (viewInfo[view] +4): +0 = fovH, +0x30..+0x3c
+// = (0, 1.0f, 0, 0). The four side planes come from viewComputeNormal with the origin (sp+0x20, zeroed) and two
+// points among (+-w/2, fovH, 0) and (+-w/2 or 0, fovH, +-h) (w, h the u16s +4, +6) into +0x40, +0x50, +0x70, +0x80,
+// the 16-byte constant at 0x4f35b0 (0, 0, 200.0f, 0) giving the third point; +0x90..+0x9c = (0, -1.0f, 0, 0).
+// viewFovH = fovH, viewDegrees = 2 * atanf(w / 2 / fovH) * 180 / 3.14159f. mathfViewScreenMatrix(viewScreenMats,
+// viewClipMats, viewFovMats [view * 0x40], fovH, 1.0f, f13, def +0x10, def +0x14, 0.1f, 1.67772e7f, 1.0f, with sp+0
+// 16384.0f, sp+8 w/2, sp+0x10 h + 16); then the matrices at +0x30 and +0x70 are each transposed in place
+// (mathfCopyMatrix to sp+0x50, mathfTransposeMatrix back). s3 view (then view * 0x40), s0 the definition, s1/s2
+// sp+0x40/sp+0x30 (the points), s4 def + 0x70, s5 def + 0x30; f20 fovH, f21 1.0f, f22 f13 (saved at sp+0x100..0x110).
+TMB_ROUTINE(0x1fdfc8, "viewSetFov__Fiff", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMathfTransposeMatrix = 0x1da918, kMathfCopyMatrix = 0x1daff8, kMathfViewScreenMatrix = 0x1db678, kViewComputeNormal = 0x1fe2c0, kAtanf = 0x213530, kMemset = 0x21d0b8, kCleared = 0x1fe010, kRightPlane = 0x1fe09c, kLeftPlane = 0x1fe0d4, kTopPlane = 0x1fe128, kBottomPlane = 0x1fe180, kHalfAngle = 0x1fe1b4, kScreenMatrix = 0x1fe25c, kFirstCopied = 0x1fe26c, kFirstTransposed = 0x1fe278, kSecondCopied = 0x1fe284, kSecondTransposed = 0x1fe290
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCleared:
+        goto cleared;
+    case kRightPlane:
+        goto rightPlane;
+    case kLeftPlane:
+        goto leftPlane;
+    case kTopPlane:
+        goto topPlane;
+    case kBottomPlane:
+        goto bottomPlane;
+    case kHalfAngle:
+        goto halfAngle;
+    case kScreenMatrix:
+        goto screenMatrix;
+    case kFirstCopied:
+        goto firstCopied;
+    case kFirstTransposed:
+        goto firstTransposed;
+    case kSecondCopied:
+        goto secondCopied;
+    case kSecondTransposed:
+        goto secondTransposed;
+    default:
+        return;
+    }
+    call.open64(0x120, {{s3, 0xc0}, {s5, 0xe0}, {s4, 0xd0}, {s2, 0xb0}, {s1, 0xa0}, {s0, 0x90}, {ra, 0xf0}});
+    call.leave(a1, 0);
+    call.leave(a2, 0x10);
+    call.move(s3, a0);
+    call.write<uint32_t>(call.sp() + 0x110, f[22]);
+    call.write<uint32_t>(call.sp() + 0x100, f[20]);
+    f[22] = f[13];
+    f[20] = f[12];
+    call.write<uint32_t>(call.sp() + 0x108, f[21]);
+    call.leave(a0, call.sp() + 0x20);
+    if (call.callGuest(8, kMemset, kCleared)) return;
+cleared:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[21] = call.reg(at);
+    call.leave(v0, 0x4f0000);
+    call.leave(v1, 0x4e0000);
+    call.leave(a0, call.reg(v0) + 0x35b0);
+    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x35b0));
+    call.leave64(a2, call.read<uint64_t>(call.reg(a0) + 8));
+    call.leave(v1, call.reg(v1) - 0x330);
+    // viewInfo;
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(a1));
+    call.leave(v0, call.reg(s3) << 4);
+    call.write<uint64_t>(call.sp() + 0x38, call.reg64(a2));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(s2, call.sp() + 0x30);
+    call.leave(s1, call.sp() + 0x40);
+    call.leave(s0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.move(a2, s2);
+    call.move(a3, s1);
+    call.leave(a1, call.sp() + 0x20);
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(a0, call.reg(s0) + 0x40);
+    call.write<uint32_t>(call.reg(s0), f[20]);
+    call.leave(s4, call.reg(s0) + 0x70);
+    call.leave(v0, call.reg(v0) >> 1);
+    call.write<uint32_t>(call.reg(s0) + 0x34, f[21]);
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(call.reg(s0) + 0x30, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x38, 0);
+    call.leave(s5, call.reg(s0) + 0x30);
+    call.write<uint32_t>(call.reg(s0) + 0x3c, 0);
+    call.write<uint32_t>(call.sp() + 0x44, f[20]);
+    call.write<uint32_t>(call.sp() + 0x40, f[0]);
+    call.write<uint32_t>(call.sp() + 0x48, 0);
+    if (call.callGuest(8, kViewComputeNormal, kRightPlane)) return;
+rightPlane:
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(a0, call.reg(s0) + 0x50);
+    call.write<uint32_t>(call.sp() + 0x44, f[20]);
+    call.move(a2, s1);
+    call.leave(v0, call.reg(v0) >> 1);
+    call.move(a3, s2);
+    call.leave(v0, 0 - call.reg(v0));
+    call.leave(a1, call.sp() + 0x20);
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(call.sp() + 0x48, 0);
+    call.write<uint32_t>(call.sp() + 0x40, f[0]);
+    if (call.callGuest(8, kViewComputeNormal, kLeftPlane)) return;
+leftPlane:
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.move(a0, s4);
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 6)));
+    call.move(a2, s2);
+    call.leave(v0, call.reg(v0) >> 1);
+    call.move(a3, s1);
+    call.leave(v0, 0 - call.reg(v0));
+    f[0] = call.reg(v1);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.write<uint32_t>(call.sp() + 0x44, f[20]);
+    call.leave(a1, call.sp() + 0x20);
+    call.write<uint32_t>(call.sp() + 0x34, 0);
+    call.write<uint32_t>(call.sp() + 0x38, 0);
+    call.write<uint32_t>(call.sp() + 0x40, 0);
+    call.write<uint32_t>(call.sp() + 0x48, f[0]);
+    call.write<uint32_t>(call.sp() + 0x30, f[1]);
+    if (call.callGuest(8, kViewComputeNormal, kTopPlane)) return;
+topPlane:
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.move(a2, s1);
+    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 6)));
+    call.move(a3, s2);
+    call.leave(v0, call.reg(v0) >> 1);
+    call.write<uint32_t>(call.sp() + 0x44, f[20]);
+    call.leave(v0, 0 - call.reg(v0));
+    call.leave(v1, 0 - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(a0, call.reg(s0) + 0x80);
+    f[1] = call.reg(v1);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.write<uint32_t>(call.sp() + 0x34, 0);
+    call.write<uint32_t>(call.sp() + 0x38, 0);
+    call.leave(a1, call.sp() + 0x20);
+    call.write<uint32_t>(call.sp() + 0x40, 0);
+    call.write<uint32_t>(call.sp() + 0x30, f[0]);
+    call.write<uint32_t>(call.sp() + 0x48, f[1]);
+    if (call.callGuest(8, kViewComputeNormal, kBottomPlane)) return;
+bottomPlane:
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(at, 0xbf800000); // -1.0f
+    f[0] = call.reg(at);
+    call.leave(v0, call.reg(v0) >> 1);
+    call.write<uint32_t>(call.reg(s0) + 0x90, 0);
+    f[12] = call.reg(v0);
+    f[12] = bozo::ps2f::fromInt(f[12]);
+    call.write<uint32_t>(call.reg(s0) + 0x98, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x9c, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x94, f[0]);
+    f[12] = bozo::fdiv(ctx, f[12], f[20]);
+    if (call.callGuest(8, kAtanf, kHalfAngle)) return;
+halfAngle:
+    call.leave(at, 0x46800000); // 16384.0f
+    f[1] = call.reg(at);
+    call.leave(a0, 0x4e0000);
+    call.leave(at, 0x43340000); // 180.0f
+    f[2] = call.reg(at);
+    call.leave(a1, 0x4e0000);
+    call.write<uint32_t>(call.sp(), f[1]);
+    call.leave(a2, 0x4e0000);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    f[3] = call.read<uint32_t>(0x4fa878); // 3.14159f
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(s3, call.reg(s3) << 6);
+    f[13] = f[21];
+    call.leave(a0, call.reg(a0) - 0x2d0);
+    // viewScreenMats;
+    call.leave(v0, call.reg(v0) >> 1);
+    f[0] = bozo::fdiv(ctx, f[0], f[3]);
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(a1, call.reg(a1) - 0x1d0);
+    // viewClipMats;
+    call.leave(a2, call.reg(a2) - 0xd0);
+    // viewFovMats;
+    f[17] = call.read<uint32_t>(0x4fa87c); // 0.1f
+    f[18] = call.read<uint32_t>(0x4fa880); // 1.67772e+07f
+    f[14] = f[22];
+    call.write<uint32_t>(call.sp() + 8, f[1]);
+    call.leave(a2, call.reg(s3) + call.reg(a2));
+    call.write<uint32_t>(sym::viewFovH, f[20]);
+    call.leave(a0, call.reg(s3) + call.reg(a0));
+    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 6)));
+    f[0] = bozo::fadd(ctx, f[0], f[0]);
+    call.leave(a1, call.reg(s3) + call.reg(a1));
+    f[19] = f[13];
+    call.leave(v0, call.reg(v0) + 0x10);
+    f[1] = call.reg(v0);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.write<uint32_t>(sym::viewDegrees, f[0]);
+    call.write<uint32_t>(call.sp() + 0x10, f[1]);
+    f[15] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    f[16] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[12] = call.read<uint32_t>(call.reg(s0));
+    if (call.callGuest(8, kMathfViewScreenMatrix, kScreenMatrix)) return;
+screenMatrix:
+    call.leave(s0, call.sp() + 0x50);
+    call.move(a1, s5);
+    call.move(a0, s0);
+    if (call.callGuest(8, kMathfCopyMatrix, kFirstCopied)) return;
+firstCopied:
+    call.move(a0, s5);
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfTransposeMatrix, kFirstTransposed)) return;
+firstTransposed:
+    call.move(a0, s0);
+    call.move(a1, s4);
+    if (call.callGuest(8, kMathfCopyMatrix, kSecondCopied)) return;
+secondCopied:
+    call.move(a0, s4);
+    call.move(a1, s0);
+    if (call.callGuest(8, kMathfTransposeMatrix, kSecondTransposed)) return;
+secondTransposed:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xe0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x90));
+    f[22] = call.read<uint32_t>(call.sp() + 0x110);
+    f[21] = call.read<uint32_t>(call.sp() + 0x108);
+    f[20] = call.read<uint32_t>(call.sp() + 0x100);
+    call.leave(sp, call.sp() + 0x120);
+    return;
+}
+TMB_RESUMES(0x1fdfc8, 0x1fe010u, 0x1fe09cu, 0x1fe0d4u, 0x1fe128u, 0x1fe180u, 0x1fe1b4u, 0x1fe25cu, 0x1fe26cu, 0x1fe278u, 0x1fe284u, 0x1fe290u);
+
+// void viewToggleSplitScreen(bool split, bool f): only with fewer than 3 views (viewNumViews). Not split:
+// viewRearLargeActive = viewRearSmallActive = 0; with one view it becomes 2 views: viewRearViewConfig 0 gives the
+// small rear view (viewRearSmallActive = 1, viewCreate(14, 1)), else the large one (viewRearLargeActive = 1,
+// viewCreate(16, 0), viewCreate(15, 1)); with two views it goes back to one (viewNumViews = 1, viewCreate(0, 0)).
+// Split: from view 0's viewport (viewInfo +8) the pair: 1 -> (3, 4), 2 -> (4, 3), 3 -> (1, 2), 4 -> (2, 1),
+// 5 -> (7, 8), 6 -> (8, 7), 7 -> (5, 6), 8 -> (6, 5) for views 0 and 1 (viewCreate), others nothing. Then tail jump
+// MotionBlurAA::motionBlurInit(viewNumViews, 40.0f, 0.0f).
+TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kMotionBlurInit = 0x1bcec8, kViewCreate = 0x1fca00, kSmallRear = 0x1fe390, kLargeRearMain = 0x1fe3a8, kLargeRear = 0x1fe3b4, kSingle = 0x1fe3cc, kFrom1 = 0x1fe408, kFrom2 = 0x1fe424, kFrom3 = 0x1fe440, kFrom4 = 0x1fe45c, kFrom5 = 0x1fe478, kFrom6 = 0x1fe494, kFrom7 = 0x1fe4b0, kSecondView = 0x1fe4bc, kFrom8 = 0x1fe4d8, kFrom8Second = 0x1fe4e4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSmallRear:
+        goto smallRear;
+    case kLargeRearMain:
+        goto largeRearMain;
+    case kLargeRear:
+        goto largeRear;
+    case kSingle:
+        goto single;
+    case kFrom1:
+        goto from1;
+    case kFrom2:
+        goto from2;
+    case kFrom3:
+        goto from3;
+    case kFrom4:
+        goto from4;
+    case kFrom5:
+        goto from5;
+    case kFrom6:
+        goto from6;
+    case kFrom7:
+        goto from7;
+    case kSecondView:
+        goto secondView;
+    case kFrom8:
+        goto from8;
+    case kFrom8Second:
+        goto from8Second;
+    default:
+        return;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::viewNumViews));
+    call.leave(sp, call.sp() - 0x10);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+    call.write<uint64_t>(call.sp(), call.reg64(ra));
+    if (call.reg64(v0) == 0)
+        goto done;
+    {
+        const bool c = call.reg64(a0) == 0;
+        call.leave(a0, 1);
+        if (c)
+            goto split;
+    }
+    call.write<uint32_t>(sym::viewRearLargeActive, 0);
+    call.write<uint32_t>(sym::viewRearSmallActive, 0);
+    if (call.reg64(v1) != call.reg64(a0))
+        goto toSingle;
+    call.leave(v0, 2);
+    call.leave(v1, call.read<uint32_t>(sym::viewRearViewConfig));
+    call.write<uint32_t>(sym::viewNumViews, call.reg(v0));
+    if (call.reg64(v1) != 0)
+        goto makeLargeRear;
+    call.write<uint32_t>(sym::viewRearSmallActive, call.reg(a0));
+    call.leave(a1, 1);
+    call.leave(a0, 0xe);
+    if (call.callGuest(8, kViewCreate, kSmallRear)) return;
+smallRear:
+    call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+    goto blurInit;
+makeLargeRear:
+    call.write<uint32_t>(sym::viewRearLargeActive, call.reg(a0));
+    call.leave(a1, 0);
+    call.leave(a0, 0x10);
+    if (call.callGuest(8, kViewCreate, kLargeRearMain)) return;
+largeRearMain:
+    call.leave(a0, 0xf);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kViewCreate, kLargeRear)) return;
+largeRear:
+    call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+    goto blurInit;
+toSingle:
+    call.write<uint32_t>(sym::viewNumViews, call.reg(a0));
+    call.leave(a1, 0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kViewCreate, kSingle)) return;
+single:
+    call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+blurInit:
+    call.leave(at, 0x42200000); // 40.0f
+    f[12] = call.reg(at);
+    f[13] = 0;
+    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x10);
+    call.jumpGuest(kMotionBlurInit);
+    return;
+split:
+    call.leave(v0, 0x4e0000);
+    call.leave(v1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) - 0x328));
+    // viewInfo+0x8;
+    call.leave(v0, 2);
+    if (call.reg64(a0) != call.reg64(v1))
+        goto split2;
+    call.leave(a0, 3);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewCreate, kFrom1)) return;
+from1:
+    call.leave(a0, 4);
+    goto createSecond;
+split2:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto split3;
+    }
+    call.leave(a0, 4);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewCreate, kFrom2)) return;
+from2:
+    call.leave(a0, 3);
+    goto createSecond;
+split3:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 4);
+        if (c)
+            goto split4;
+    }
+    call.leave(a0, 1);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewCreate, kFrom3)) return;
+from3:
+    call.leave(a0, 2);
+    goto createSecond;
+split4:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 5);
+        if (c)
+            goto split5;
+    }
+    call.leave(a0, 2);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewCreate, kFrom4)) return;
+from4:
+    call.leave(a0, 1);
+    goto createSecond;
+split5:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 6);
+        if (c)
+            goto split6;
+    }
+    call.leave(a0, 7);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewCreate, kFrom5)) return;
+from5:
+    call.leave(a0, 8);
+    goto createSecond;
+split6:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto split7;
+    }
+    call.leave(a0, 8);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewCreate, kFrom6)) return;
+from6:
+    call.leave(a0, 7);
+    goto createSecond;
+split7:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 8);
+        if (c)
+            goto split8;
+    }
+    call.leave(a0, 5);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewCreate, kFrom7)) return;
+from7:
+    call.leave(a0, 6);
+createSecond:
+    call.leave(a1, 1);
+    if (call.callGuest(8, kViewCreate, kSecondView)) return;
+secondView:
+    call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+    goto blurInitSplit;
+split8:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+        if (c)
+            goto blurInitSplit;
+    }
+    call.leave(a0, 6);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kViewCreate, kFrom8)) return;
+from8:
+    call.leave(a0, 5);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kViewCreate, kFrom8Second)) return;
+from8Second:
+    call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+blurInitSplit:
+    call.leave(at, 0x42200000); // 40.0f
+    f[12] = call.reg(at);
+    f[13] = 0;
+    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x10);
+    call.jumpGuest(kMotionBlurInit);
+    return;
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x10);
+    return;
+}
+TMB_RESUMES(0x1fe348, 0x1fe390u, 0x1fe3a8u, 0x1fe3b4u, 0x1fe3ccu, 0x1fe408u, 0x1fe424u, 0x1fe440u, 0x1fe45cu, 0x1fe478u, 0x1fe494u, 0x1fe4b0u, 0x1fe4bcu, 0x1fe4d8u, 0x1fe4e4u);
+TMB_WAITS(0x1fe348);

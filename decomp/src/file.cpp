@@ -2,6 +2,8 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+#include "tmb/decomp/lifted.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -761,3 +763,1060 @@ TMB_ROUTINE(0x1c2a78, "fileAddName__FPc", calls, none)
     }
 }
 TMB_RESUMES(0x1c2a78, 0x1c2a90u, 0x1c2ad0u);
+// void fileReads(char *name, void *buffer, unsigned sector): reads a file from the CD from its sector `sector`
+// on. fileCdSearchFile(&cdFile at sp+0, name) (sp+0 the start sector, sp+4 the size, sp+8 the name, cleared first);
+// not found: printf("Couldn't find the file %s.") and 0. Otherwise the size to read is min(0x80000, size - sector *
+// 0x80000) bytes from sector start + sector * 0x100; sceCdSync(0), then sceCdRead(lsn, (bytes + 0x7ff) >> 11,
+// buffer, &cdReadMode) is retried until it is accepted and completes: a refused read (0) counts tries and prints
+// "*-*=* Cmd Not Issued Properly*=*-*" on the first and every 200th (the divide by 200 kept with its divide-by-zero
+// trap); an accepted one waits (sceCdSync(0)) and, when sceCdGetError is not 0, prints its error ("Error #%i")
+// and retries. Returns the byte count (s4). s1 name then the done flag, s6 buffer, s0 sector then the format,
+// s2 the refused tries, s3 bytes + 0x7ff, s4 the bytes, s5 the start lsn.
+TMB_ROUTINE(0x1c2318, "fileReads__FPcPvUi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFileCdSearchFile = 0x1c3148, kSceCdRead = 0x2116d8, kSceCdSync = 0x211f50, kSceCdGetError = 0x2128b8, kPrintf = 0x21d1c8, kSearched = 0x1c2368, kNotFoundPrinted = 0x1c2380, kIdle = 0x1c23b8, kReadIssued = 0x1c23d4, kReadDone = 0x1c23e4, kErrorChecked = 0x1c23ec, kErrorFetched = 0x1c2400, kErrorPrinted = 0x1c240c, kTryDone = 0x1c244c, kReadTry = 0x1c23c0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0xa0, {{s6, 0x80}, {s1, 0x30}, {s2, 0x40}, {s0, 0x20}, {ra, 0x90}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSearched:
+        goto searched;
+    case kNotFoundPrinted:
+        goto notFoundPrinted;
+    case kIdle:
+        goto idle;
+    case kReadTry:
+        goto readTry;
+    case kReadIssued:
+        goto readIssued;
+    case kReadDone:
+        goto readDone;
+    case kErrorChecked:
+        goto errorChecked;
+    case kErrorFetched:
+        goto errorFetched;
+    case kErrorPrinted:
+        goto errorPrinted;
+    case kTryDone:
+        goto tryDone;
+    default:
+        return;
+    }
+    call.open64(0xa0, {{s6, 0x80}, {s1, 0x30}, {s2, 0x40}, {s0, 0x20}, {ra, 0x90}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}});
+    call.move(s6, a1);
+    call.move(s1, a0);
+    call.leave(s2, 0);
+    call.move(s0, a2);
+    call.move(a0, sp);
+    call.move(a1, s1);
+    call.write<uint32_t>(call.sp(), 0);
+    call.write<uint32_t>(call.sp() + 4, 0);
+    call.write<uint8_t>(call.sp() + 8, 0);
+    call.write<uint8_t>(call.sp() + 0x18, 0);
+    if (call.callGuest(8, kFileCdSearchFile, kSearched)) return;
+searched:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(s0) + 1);
+        if (c)
+            goto found;
+    }
+    call.leave(a0, 0x4f0000);
+    call.move(a1, s1);
+    call.leave(a0, call.reg(a0) + 0x2130);
+    if (call.callGuest(8, kPrintf, kNotFoundPrinted)) return;
+notFoundPrinted:
+    call.leave(v0, 0);
+    goto done;
+found:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, call.reg(v0) << 19);
+    call.leave(v0, call.reg64(v0) < call.reg64(v1));
+    call.leave(s4, 0x80000);
+    if (call.reg64(v0) != 0)
+        goto sized;
+    call.leave(v0, call.reg(s0) << 19);
+    call.leave(s4, call.reg(v1) - call.reg(v0));
+sized:
+    call.leave(v1, call.read<uint32_t>(call.sp()));
+    call.leave(v0, call.reg(s0) << 8);
+    call.leave(a0, 0);
+    call.leave(s5, call.reg(v1) + call.reg(v0));
+    if (call.callGuest(8, kSceCdSync, kIdle)) return;
+idle:
+    call.leave(s3, call.reg(s4) + 0x7ff);
+readTry:
+    call.move(a0, s5);
+    call.leave(a1, call.reg(s3) >> 11);
+    call.leave(a3, sym::cdReadMode);
+    call.move(a2, s6);
+    if (call.callGuest(8, kSceCdRead, kReadIssued)) return;
+readIssued:
+    call.leave(a0, 0);
+    if (call.reg64(v0) == 0)
+        goto refused;
+    call.leave(s1, 1);
+    if (call.callGuest(8, kSceCdSync, kReadDone)) return;
+readDone:
+     if (call.callGuest(8, kSceCdGetError, kErrorChecked)) return;
+errorChecked:
+    call.leave(s0, 0x4f0000);
+    if (call.reg64(v0) == 0)
+        goto tryDone;
+    call.leave(s1, 0);
+    call.leave(s0, call.reg(s0) + 0x20f8);
+    if (call.callGuest(8, kSceCdGetError, kErrorFetched)) return;
+errorFetched:
+    call.move(a0, s0);
+    call.move(a1, v0);
+    if (call.callGuest(8, kPrintf, kErrorPrinted)) return;
+errorPrinted:
+     goto tryDone;
+refused:
+    call.leave(s2, call.reg(s2) + 1);
+    call.leave(v0, 1);
+    call.leave(s1, 0);
+    if (call.reg64(s2) == call.reg64(v0))
+        goto printRefused;
+    call.leave(v0, 0xc8);
+    bozo::div(ctx->hi, ctx->lo, call.reg(s2), call.reg(v0));
+    if (call.reg64(v0) == 0)
+    {
+        ctx->pc = 0x1c2430;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto checkPrint;
+    }
+checkPrint:
+    call.leave64(v1, ctx->hi);
+    if (call.reg64(v1) != 0)
+        goto tryDone;
+printRefused:
+    call.leave(a0, 0x4f0000);
+    call.leave(a0, call.reg(a0) + 0x2108);
+    if (call.callGuest(8, kPrintf, kTryDone)) return;
+tryDone:
+    call.move(v0, s4);
+    if (call.reg64(s1) == 0)
+    {
+        if (call.checkpoint(32, kReadTry)) return;
+        goto readTry;
+    }
+done:
+    return finish();
+}
+TMB_RESUMES(0x1c2318, 0x1c2368u, 0x1c2380u, 0x1c23b8u, 0x1c23c0u, 0x1c23d4u, 0x1c23e4u, 0x1c23ecu, 0x1c2400u, 0x1c240cu, 0x1c244cu);
+TMB_WAITS(0x1c2318);
+
+// void fileInitializeCd(void): the CD and IOP start-up sequence through unnamed lib225d80 routines (their likely
+// roles noted, not checked): 0x225d80(0) (RPC init); 0x2121d0(0) (CD init); 0x228690("cdrom0:" IOPRP213.IMG) is
+// retried until it returns non-zero (IOP reboot), then 0x228648() until non-zero (IOP sync); 0x225d80(0) again,
+// 0x2121d0(0), 0x212b10(2) (media mode), 0x226f18(); 0x2124b8(0) until it returns 2 (disc ready); then
+// fileMakeDirTree, cdHasBeenInitialized = 1, and 0x2124b8(0) again until 2. s0 the 0x4f0000 page then 2.
+TMB_ROUTINE(0x1c24e8, "fileInitializeCd__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFileMakeDirTree = 0x1c2c30, kLib2121d0 = 0x2121d0, kLib2124b8 = 0x2124b8, kLib212b10 = 0x212b10, kLib225d80 = 0x225d80, kLib226f18 = 0x226f18, kLib228648 = 0x228648, kLib228690 = 0x228690, kFirstInit = 0x1c2500, kRebootTry = 0x1c2508, kRebootTried = 0x1c2510, kSyncTried = 0x1c2520, kSecondInit = 0x1c2530, kCdInitDone = 0x1c253c, kModeSet = 0x1c2544, kReset = 0x1c254c, kReadyTried = 0x1c2558, kTreeMade = 0x1c2568, kReadyAgainTried = 0x1c2578, kSyncTry = 0x1c2518, kReadyTry = 0x1c2550, kReadyAgain = 0x1c2570
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFirstInit:
+        goto firstInit;
+    case kRebootTry:
+        goto rebootTry;
+    case kRebootTried:
+        goto rebootTried;
+    case kSyncTry:
+        goto syncTry;
+    case kSyncTried:
+        goto syncTried;
+    case kSecondInit:
+        goto secondInit;
+    case kCdInitDone:
+        goto cdInitDone;
+    case kModeSet:
+        goto modeSet;
+    case kReset:
+        goto reset;
+    case kReadyTry:
+        goto readyTry;
+    case kReadyTried:
+        goto readyTried;
+    case kTreeMade:
+        goto treeMade;
+    case kReadyAgain:
+        goto readyAgain;
+    case kReadyAgainTried:
+        goto readyAgainTried;
+    default:
+        return;
+    }
+    call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.leave(a0, 0);
+    call.leave(s0, 0x4f0000);
+    if (call.callGuest(8, kLib225d80, kFirstInit)) return;
+firstInit:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kLib2121d0, kRebootTry)) return;
+rebootTry:
+    call.leave(a0, call.reg(s0) + 0x2150); // "cdrom0:" IOPRP213.IMG;1
+    if (call.callGuest(8, kLib228690, kRebootTried)) return;
+rebootTried:
+    if (call.reg64(v0) == 0)
+    {
+        if (call.checkpoint(32, kRebootTry)) return;
+        goto rebootTry;
+    }
+syncTry:
+     if (call.callGuest(8, kLib228648, kSyncTried)) return;
+syncTried:
+    if (call.reg64(v0) == 0)
+    {
+        if (call.checkpoint(32, kSyncTry)) return;
+        goto syncTry;
+    }
+    call.leave(a0, 0);
+    if (call.callGuest(8, kLib225d80, kSecondInit)) return;
+secondInit:
+    call.leave(s0, 2);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kLib2121d0, kCdInitDone)) return;
+cdInitDone:
+    call.leave(a0, 2);
+    if (call.callGuest(8, kLib212b10, kModeSet)) return;
+modeSet:
+     if (call.callGuest(8, kLib226f18, kReset)) return;
+reset:
+readyTry:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kLib2124b8, kReadyTried)) return;
+readyTried:
+    if (call.reg64(v0) != call.reg64(s0))
+    {
+        if (call.checkpoint(32, kReadyTry)) return;
+        goto readyTry;
+    }
+    call.leave(s0, 2);
+    if (call.callGuest(8, kFileMakeDirTree, kTreeMade)) return;
+treeMade:
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::cdHasBeenInitialized, call.reg(v0));
+readyAgain:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kLib2124b8, kReadyAgainTried)) return;
+readyAgainTried:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    if (call.reg64(v0) != call.reg64(s0))
+    {
+        if (call.checkpoint(32, kReadyAgain)) return;
+        goto readyAgain;
+    }
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x20);
+    return;
+}
+TMB_RESUMES(0x1c24e8, 0x1c2500u, 0x1c2508u, 0x1c2510u, 0x1c2518u, 0x1c2520u, 0x1c2530u, 0x1c253cu, 0x1c2544u, 0x1c254cu, 0x1c2550u, 0x1c2558u, 0x1c2568u, 0x1c2570u, 0x1c2578u);
+TMB_WAITS(0x1c24e8);
+
+// void fileMakeDirTree(void): builds the cached CD directory tree in printf from the ISO 9660 volume.
+// Own 0x10e0-byte frame (registers saved at sp+0x1040..0x10d0); cdReadMode = {20, 1, 0}. cdSectorBuffer (0x810
+// bytes) and printf (0x8001 bytes) are cleared; sector 16 (the volume descriptor) is read
+// (fileCdRead(1, 16, cdSectorBuffer)) and the root directory's extent (fourCharsToInt(0x9e)) and sector count
+// ((size at 0xa6 + 0x7ff) >> 11) are queued in a list at sp+0 (16 bytes an entry: sector, count; sp+0x1008 the
+// count queued, sp+0x100c the next one, sp+0x1014 = sp+8 the counts' column). Each queued directory is read sector
+// by sector into cdSectorBuffer; each record (length byte at +0; extent +2, size +0xa, flags +0x19, name length +0x20,
+// name +0x21) makes a 0x20-byte TOC entry at s3 (name at +0 (the name 0x0 gives "."), +0x10 the extent, +0x14 the
+// flags, +0x18 the size); entries other than "." / ".." are added to the current directory entry's list (+0x1c +
+// 4n, count +0x16). Name 0x01 ("..") skips it; name 0x00 in a queued directory past the first looks up its parent
+// with fileHierAddrOfSect (a miss prints "fileMakeDirTree(%p); Shit, it didn't work. I hit a directory I haven't
+// cached." with printf). A directory record (flags 2) not yet queued is queued, and leaves room for its
+// own entries: 0xa0 bytes per sector of it. t0 the sector buffer's address (kept at sp+0x1030 across calls,
+// 128-bit), s1 the record's offset, s2 its name-length offset, fp the same, s3 the TOC entry, s5 the current
+// directory's entry, s4 the size, s6 the extent, s7 the current directory's child count, s0 the sector index /
+// added flag, sp+0x1000/0x1004 the directory's start and sector count, sp+0x1018 the sector index, sp+0x101c the
+// next queue slot, sp+0x1020 the queue entry being walked.
+TMB_ROUTINE(0x1c2c30, "fileMakeDirTree__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFourCharsToInt = 0x1c3088, kFileCdRead = 0x1c3100, kFileHierAddrOfSect = 0x1c33d0, kPrintf = 0x21d1c8, kVolumeRead = 0x1c2cf8, kRootExtent = 0x1c2d00, kRootSize = 0x1c2d0c, kSectorRead = 0x1c2df8, kExtentRead = 0x1c2e20, kSizeRead = 0x1c2e30, kParentFound = 0x1c2e90, kMissPrinted = 0x1c2eb0, kClearSector = 0x1c2c98, kClearToc = 0x1c2cc0, kNameChar = 0x1c2f90, kReserveSector = 0x1c2fe0, kRecord = 0x1c2e18, kSector = 0x1c2de0, kDirectory = 0x1c2d68
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kClearSector:
+        goto clearSector;
+    case kClearToc:
+        goto clearToc;
+    case kVolumeRead:
+        goto volumeRead;
+    case kRootExtent:
+        goto rootExtent;
+    case kRootSize:
+        goto rootSize;
+    case kDirectory:
+        goto directory;
+    case kSector:
+        goto sector;
+    case kSectorRead:
+        goto sectorRead;
+    case kRecord:
+        goto record;
+    case kExtentRead:
+        goto extentRead;
+    case kSizeRead:
+        goto sizeRead;
+    case kParentFound:
+        goto parentFound;
+    case kMissPrinted:
+        goto missPrinted;
+    case kNameChar:
+        goto nameChar;
+    case kReserveSector:
+        goto reserveSector;
+    default:
+        return;
+    }
+    call.leave(v0, 0x14);
+    call.leave(sp, call.sp() - 0x10e0);
+    call.write<uint8_t>(sym::cdReadMode, call.reg(v0));
+    call.leave(v0, 0x4a0000);
+    call.write<uint64_t>(call.sp() + 0x1070, call.reg64(s3));
+    call.leave(v1, call.reg(v0) - 0x1400);
+    // cdSectorBuffer;
+    call.write<uint64_t>(call.sp() + 0x1040, call.reg64(s0));
+    call.leave(v0, 0x490000);
+    call.leave(s0, 1);
+    call.leave(s3, call.reg(v0) + 0x6c00);
+    // printf;
+    call.write<uint64_t>(call.sp() + 0x10b0, call.reg64(s7));
+    call.leave(v0, call.sp() + 8);
+    call.write<uint8_t>(BZ_GP(sym::cdReadMode + 0x1), call.reg(s0));
+    call.write<uint64_t>(call.sp() + 0x10d0, call.reg64(ra));
+    call.leave(s7, 0x80f);
+    call.write<uint64_t>(call.sp() + 0x10c0, call.reg64(fp));
+    call.leave(s0, 0);
+    call.write<uint64_t>(call.sp() + 0x10a0, call.reg64(s6));
+    call.write<uint64_t>(call.sp() + 0x1090, call.reg64(s5));
+    call.write<uint64_t>(call.sp() + 0x1080, call.reg64(s4));
+    call.write<uint64_t>(call.sp() + 0x1060, call.reg64(s2));
+    call.write<uint64_t>(call.sp() + 0x1050, call.reg64(s1));
+    call.write<uint8_t>(BZ_GP(sym::cdReadMode + 0x2), 0);
+    call.write<uint32_t>(call.sp() + 0x100c, 0);
+    call.write<uint32_t>(call.sp() + 0x1010, 0);
+    call.write<uint32_t>(call.sp() + 0x1014, call.reg(v0));
+clearSector:
+    call.leave(v0, call.reg(s7) + call.reg(v1));
+    call.write<uint8_t>(call.reg(v0), 0);
+    call.leave(s7, call.reg(s7) - 0x1);
+    if (static_cast<int64_t>(call.reg64(s7)) >= 0)
+    {
+        if (call.checkpoint(32, kClearSector)) return;
+        goto clearSector;
+    }
+    call.leave(v0, 0x490000);
+    call.leave64(s7, 0 | 0x8000ull);
+    call.leave(v1, call.reg(v0) + 0x6c00);
+    // printf;
+clearToc:
+    call.leave(v0, call.reg(s7) + call.reg(v1));
+    call.write<uint8_t>(call.reg(v0), 0);
+    call.leave(s7, call.reg(s7) - 0x1);
+    if (static_cast<int64_t>(call.reg64(s7)) >= 0)
+    {
+        if (call.checkpoint(32, kClearToc)) return;
+        goto clearToc;
+    }
+    call.leave(v1, 0x4a0000);
+    call.leave(v0, 1);
+    call.leave(a0, 1);
+    call.leave(a1, 0x10);
+    call.leave(a2, call.reg(v1) - 0x1400);
+    // cdSectorBuffer;
+    call.write<uint32_t>(call.sp() + 0x1008, call.reg(v0));
+    if (call.callGuest(8, kFileCdRead, kVolumeRead)) return;
+volumeRead:
+    call.leave(a0, 0x9e);
+    if (call.callGuest(8, kFourCharsToInt, kRootExtent)) return;
+rootExtent:
+    call.write<uint32_t>(call.sp() + 0x1000, call.reg(v0));
+    call.leave(a0, 0xa6);
+    if (call.callGuest(8, kFourCharsToInt, kRootSize)) return;
+rootSize:
+    call.leave(a1, call.reg(v0) + 0x7ff);
+    call.leave(v1, 0xffffffff);
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a1)));
+    call.leave(v0, call.reg(v0) + 0xffe);
+    if (call.reg64(v1) != 0)
+        call.leave64(v0, call.reg64(a1));
+    call.leave(a0, call.sp() + call.reg(s0));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1000));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 11));
+    call.write<uint64_t>(call.reg(a0), call.reg64(v1));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1014));
+    call.write<uint32_t>(call.sp() + 0x1004, call.reg(v0));
+    call.leave(v0, call.reg(v1) + call.reg(s0));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1004));
+    call.write<uint64_t>(call.reg(v0), call.reg64(v1));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x100c));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1008));
+    {
+        const bool c = call.reg64(v0) == call.reg64(v1);
+        call.leave(v1, call.read<uint32_t>(call.sp() + 0x1014));
+        if (c)
+            goto done;
+    }
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.sp() + 0x1020, call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x100c));
+directory:
+    call.move(s5, s3);
+    call.leave(s7, 0);
+    call.leave(s0, 0);
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1020));
+    call.leave64(a0, call.read<uint64_t>(call.reg(v1)));
+    call.leave(v1, call.sp() + call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x1020));
+    call.leave64(a0, call.reg64(a0) << 32);
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a0)) >> 32));
+    call.leave(v0, call.reg(v0) + 0x10);
+    call.write<uint32_t>(call.sp() + 0x1020, call.reg(v0));
+    call.leave64(v0, call.read<uint64_t>(call.reg(v1)));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x100c));
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
+    call.write<uint32_t>(call.sp() + 0x1004, call.reg(a0));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint32_t>(call.sp() + 0x1000, call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0x100c, call.reg(v1));
+    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+        goto nextDirectory;
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1008));
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(v1, 0x4a0000);
+    call.leave(t0, call.reg(v1) - 0x1400);
+    // cdSectorBuffer;
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1014));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.sp() + 0x101c, call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x1000));
+sector:
+    call.leave(v1, 0x4a0000);
+    call.leave(a0, 1);
+    call.leave(a2, call.reg(v1) - 0x1400);
+    // cdSectorBuffer;
+    call.leave(a1, call.reg(v0) + call.reg(s0));
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
+    if (call.callGuest(8, kFileCdRead, kSectorRead)) return;
+sectorRead:
+    call.leave(s1, 0);
+    call.leave(v0, 0x4a0000);
+    call.leave(v1, call.read<uint8_t>((call.reg(v0) - 0x1400)));
+    // cdSectorBuffer;
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
+    if (call.reg64(v1) == 0)
+        goto emptySector;
+    call.leave(s0, call.reg(s0) + 1);
+    call.write<uint32_t>(call.sp() + 0x1018, call.reg(s0));
+    call.leave(a0, call.reg(s1) + 2);
+record:
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
+    if (call.callGuest(8, kFourCharsToInt, kExtentRead)) return;
+extentRead:
+    call.leave(s2, call.reg(s1) + 0x20);
+    call.move(s6, v0);
+    call.leave(a0, call.reg(s1) + 0xa);
+    if (call.callGuest(8, kFourCharsToInt, kSizeRead)) return;
+sizeRead:
+    call.move(fp, s2);
+    call.leave(v1, 0x4a0000);
+    call.move(s4, v0);
+    call.leave(a0, call.reg(v1) - 0x1400);
+    // cdSectorBuffer;
+    call.leave(v0, call.reg(s2) + call.reg(a0));
+    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(v0, 1);
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto childEntry;
+    call.leave(v0, call.reg(s1) + call.reg(a0));
+    call.leave(v1, 1);
+    call.leave(v0, call.read<uint8_t>((call.reg(v0) + 0x21)));
+    call.leave(s0, 0);
+    if (call.reg64(v0) == call.reg64(v1))
+        goto entryMade;
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v1, call.read<uint16_t>((call.reg(s5) + 0x16)));
+        goto addChild;
+    }
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x100c));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x2e);
+        if (c)
+            goto dotEntry;
+    }
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x1000));
+    call.leave(s0, 0);
+    tmb::decomp::lifted::st128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
+    if (call.callGuest(8, kFileHierAddrOfSect, kParentFound)) return;
+parentFound:
+    call.move(s5, v0);
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
+    if (call.reg64(s5) != 0)
+        goto entryMade;
+    call.leave(v0, 0x4f0000);
+    call.leave(v1, 0x490000);
+    call.leave(a0, call.reg(v0) + 0x2168); // "fileMakeDirTree(%p); Shit, it didn't work. ..."
+    call.leave(a1, call.reg(v1) + 0x6c00);
+    if (call.callGuest(8, kPrintf, kMissPrinted)) return;
+missPrinted:
+    tmb::decomp::lifted::ld128(call, (call.sp() + 0x1030), &call.ctx->r[t0]);
+    goto entryMade;
+dotEntry:
+    call.leave(s0, 1);
+    call.write<uint8_t>(call.reg(s3), call.reg(v0));
+    call.write<uint8_t>(call.reg(s3) + 1, 0);
+    goto entryMade;
+childEntry:
+    call.leave(v1, call.read<uint16_t>((call.reg(s5) + 0x16)));
+addChild:
+    call.leave(v0, call.reg(s7) << 2);
+    call.leave(v0, call.reg(s5) + call.reg(v0));
+    call.leave(s0, 1);
+    call.write<uint32_t>(call.reg(v0) + 0x1c, call.reg(s3));
+    call.leave(v1, call.reg(v1) + 1);
+    call.write<uint16_t>(call.reg(s5) + 0x16, call.reg(v1));
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.sp() + 0x1010, call.reg(v0));
+    call.leave(s7, call.reg(s7) + 1);
+entryMade:
+    call.leave(v0, call.reg(s1) + call.reg(t0));
+    if (call.reg64(s0) == 0)
+        goto nextRecord;
+    call.leave64(v1, call.reg64(s4) << 32);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
+    call.leave(a1, call.read<uint8_t>((call.reg(v0) + 0x19)));
+    call.leave64(a0, call.reg64(s6) << 32);
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a0)) >> 32));
+    call.write<uint32_t>(call.reg(s3) + 0x18, call.reg(v1));
+    call.write<uint32_t>(call.reg(s3) + 0x10, call.reg(a0));
+    call.leave(v1, 2);
+    call.write<uint16_t>(call.reg(s3) + 0x14, call.reg(a1));
+    if (call.reg64(a1) != call.reg64(v1))
+        goto copyName;
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x1010));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1008));
+    if (call.reg64(v0) == 0)
+        goto copyName;
+    call.leave(v0, call.reg(v1) << 4);
+    call.leave(a0, call.sp() + call.reg(v0));
+    call.leave64(v1, call.reg64(s4) + 0x7ffull);
+    call.write<uint64_t>(call.reg(a0), call.reg64(s6));
+    call.leave64(v1, call.reg64(v1) >> 11);
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x1008));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(call.sp() + 0x1008, call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x101c));
+    call.write<uint64_t>(call.reg(v0), call.reg64(v1));
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x101c));
+    call.write<uint32_t>(call.sp() + 0x1010, 0);
+    call.leave(v0, call.reg(v0) + 0x10);
+    call.write<uint32_t>(call.sp() + 0x101c, call.reg(v0));
+copyName:
+    call.leave(v1, call.reg(fp) + call.reg(t0));
+    call.leave(v0, call.read<uint8_t>(call.reg(v1)));
+    call.leave(a2, 0);
+    if (call.reg64(v0) == 0)
+        goto nameDone;
+    call.leave(v1, 0x4a0000);
+    call.leave(v1, call.reg(v1) - 0x1400);
+    // cdSectorBuffer;
+    call.leave(v0, call.reg(s2) + call.reg(v1));
+    call.leave(v1, 0x4a0000);
+    call.leave(a3, call.read<uint8_t>(call.reg(v0)));
+    call.leave(v1, call.reg(v1) - 0x13df);
+    // cdSectorBuffer+0x21;
+    call.leave(a1, call.reg(s1) + call.reg(v1));
+nameChar:
+    call.leave(a0, call.reg(s3) + call.reg(a2));
+    call.leave(v1, call.read<uint8_t>(call.reg(a1)));
+    call.leave(a2, call.reg(a2) + 1);
+    call.leave(a1, call.reg(a1) + 1);
+    call.write<uint8_t>(call.reg(a0), call.reg(v1));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(a3)));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNameChar)) return;
+        goto nameChar;
+    }
+nameDone:
+    call.leave(v0, call.reg(s3) + call.reg(a2));
+    call.write<uint8_t>(call.reg(v0), 0);
+    call.leave(v0, 2);
+    call.leave(v1, call.read<uint16_t>((call.reg(s3) + 0x14)));
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(s3, call.reg(s3) + 0x20);
+        goto nextRecord;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x18));
+    call.leave(v0, call.reg(a0) - 0x1);
+    call.leave(v0, call.reg(v0) >> 11);
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(v1, 0);
+    if (call.reg64(v0) == 0)
+        goto reserved;
+reserveSector:
+    call.leave(v0, call.reg(a0) - 0x1);
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave(v0, call.reg(v0) >> 11);
+    call.leave(s3, call.reg(s3) + 0xa0);
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(v0, call.reg64(v1) < call.reg64(v0));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kReserveSector)) return;
+        goto reserveSector;
+    }
+reserved:
+    call.leave(s3, call.reg(s3) + 0x20);
+nextRecord:
+    call.leave(v0, call.reg(s1) + call.reg(t0));
+    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(s1, call.reg(s1) + call.reg(v1));
+    call.leave(v0, call.reg(s1) + call.reg(t0));
+    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(a0, call.reg(s1) + 2);
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kRecord)) return;
+        goto record;
+    }
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x1018));
+    goto nextSector;
+emptySector:
+    call.leave(s0, call.reg(s0) + 1);
+    call.write<uint32_t>(call.sp() + 0x1018, call.reg(s0));
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x1018));
+nextSector:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1004));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(call.sp() + 0x1000));
+        if (c)
+        {
+            if (call.checkpoint(32, kSector)) return;
+            goto sector;
+        }
+    }
+nextDirectory:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x100c));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x1008));
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v1, call.read<uint32_t>(call.sp() + 0x100c));
+        if (c)
+        {
+            if (call.checkpoint(32, kDirectory)) return;
+            goto directory;
+        }
+    }
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10d0));
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x10c0));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x10b0));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x10a0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x1090));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x1080));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x1070));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x1060));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x1050));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x1040));
+    call.leave(sp, call.sp() + 0x10e0);
+    return;
+}
+TMB_RESUMES(0x1c2c30, 0x1c2c98u, 0x1c2cc0u, 0x1c2cf8u, 0x1c2d00u, 0x1c2d0cu, 0x1c2d68u, 0x1c2de0u, 0x1c2df8u, 0x1c2e18u, 0x1c2e20u, 0x1c2e30u, 0x1c2e90u, 0x1c2eb0u, 0x1c2f90u, 0x1c2fe0u);
+TMB_WAITS(0x1c2c30);
+
+// int fileCdSearchFile(sceCdlFILE *file, const char *path): looks the path up in the cached TOC (cdFileSystemToc;
+// entries: +0x14 flags (2 a directory), +0x16 child count, +0x1c child pointers, +0x10 extent, +0x18 size, +0 name).
+// A path not starting with a backslash fails at once (returns 0, no print). Each backslash-separated component is
+// copied to sp+0 and matched (fileStringCompare) against the current directory's children: a directory match
+// descends and continues; a file match fills file->lsn (+0) = extent, file->size (+4) = size, file->name (+8, 16
+// bytes, cleared from +0x1f down first) and returns 1. When a directory was entered (sp+0x20), the rest of the path
+// (fp, from the last backslash) is matched against that directory's children as a whole name. Not found:
+// printf("Could not find file %s, toc starts at %p", path, cdFileSystemToc), 0. s3 file, s7 path, s6 the
+// directory entry, s4 the component buffer / write pointer, fp the remainder (sp+0x10 at first), s1 the child index,
+// s5/s4 its offset, s2 the child list, s0 the child slot.
+TMB_ROUTINE(0x1c3148, "fileCdSearchFile__FP10sceCdlFILEPCc", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFileStringCompare = 0x1c3570, kPrintf = 0x21d1c8, kComponentCompared = 0x1c3224, kRestCompared = 0x1c32f8, kMissPrinted = 0x1c339c, kComponentChar = 0x1c31b8, kClearName = 0x1c3260, kCopyName = 0x1c3288, kChild = 0x1c3210, kClearName2 = 0x1c3320, kCopyName2 = 0x1c3348, kRestChild = 0x1c32e8
+    };
+    const auto finish = [&] { call.close64(0xd0, {{fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s4, 0x70}, {s3, 0x60}, {ra, 0xc0}, {s5, 0x80}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kComponentChar:
+        goto componentChar;
+    case kChild:
+        goto child;
+    case kComponentCompared:
+        goto componentCompared;
+    case kClearName:
+        goto clearName;
+    case kCopyName:
+        goto copyName;
+    case kRestChild:
+        goto restChild;
+    case kRestCompared:
+        goto restCompared;
+    case kClearName2:
+        goto clearName2;
+    case kCopyName2:
+        goto copyName2;
+    case kMissPrinted:
+        goto missPrinted;
+    default:
+        return;
+    }
+    call.open64(0xd0, {{fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s4, 0x70}, {s3, 0x60}, {ra, 0xc0}, {s5, 0x80}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
+    call.leave(v0, 0x490000);
+    call.leave(fp, call.sp() + 0x10);
+    call.move(s7, a1);
+    call.leave(s6, call.reg(v0) + 0x6c00);
+    // cdFileSystemToc;
+    call.move(s4, sp);
+    call.move(s3, a0);
+    call.leave(v0, 0x5c);
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s7)))));
+    call.write<uint32_t>(call.sp() + 0x20, 0);
+    if (call.reg64(a1) != call.reg64(v0))
+        goto missPrinted;
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s7) + 1))));
+    call.leave(v1, call.reg(s7) + 1);
+    call.leave(v0, call.read<uint8_t>((call.reg(s7) + 1)));
+    if (call.reg64(a0) == call.reg64(a1))
+        goto emptyComponent;
+    call.move(a1, v0);
+    if (call.reg64(a0) == 0)
+        goto emptyComponent;
+    call.write<uint8_t>(call.reg(s4), call.reg(a1));
+componentChar:
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave(s4, call.reg(s4) + 1);
+    call.leave(v0, 0x5c);
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1)))));
+    call.move(a1, a0);
+    if (call.reg64(a0) == call.reg64(v0))
+        goto endComponent;
+    if (call.reg64(a0) != 0)
+    {
+        call.write<uint8_t>(call.reg(s4), call.reg(a1));
+        if (call.checkpoint(32, kComponentChar)) return;
+        goto componentChar;
+    }
+    call.write<uint8_t>(call.reg(s4), 0);
+    goto componentDone;
+emptyComponent:
+    call.move(a1, v0);
+endComponent:
+    call.write<uint8_t>(call.reg(s4), 0);
+componentDone:
+    call.leave(v0, call.reg(a1) << 24);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
+    call.leave(v1, call.reg(v1) + 1);
+    call.leave64(v0, call.reg64(v0) ^ 0x5cull);
+    call.leave(a0, call.read<uint16_t>((call.reg(s6) + 0x16)));
+    if (call.reg64(v0) == 0)
+        call.leave64(fp, call.reg64(v1));
+    call.move(s4, sp);
+    call.leave(s1, 0);
+    if (call.reg64(a0) == 0)
+        goto tryRest;
+    call.leave(s5, 0);
+child:
+    call.leave(s2, call.reg(s6) + 0x1c);
+    call.move(a1, s4);
+    call.leave(s0, call.reg(s2) + call.reg(s5));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    if (call.callGuest(8, kFileStringCompare, kComponentCompared)) return;
+componentCompared:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(a0, call.read<uint16_t>((call.reg(s6) + 0x16)));
+        goto nextChild;
+    }
+    call.leave(v0, call.read<uint16_t>((call.reg(s6) + 0x14)));
+    call.leave64(v0, call.reg64(v0) & 0x2ull);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(s6, call.read<uint32_t>(call.reg(s0)));
+        goto enterDirectory;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a2, call.reg(s3) + 0x1f);
+    call.leave(a3, call.reg(s3) + 8);
+    call.leave(a1, 7);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.write<uint32_t>(call.reg(s3), call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x18));
+    call.write<uint32_t>(call.reg(s3) + 4, call.reg(a0));
+clearName:
+    call.write<uint8_t>(call.reg(a2), 0);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(a2, call.reg(a2) - 0x1);
+    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+    {
+        if (call.checkpoint(32, kClearName)) return;
+        goto clearName;
+    }
+    call.leave(t0, call.reg(s2) + call.reg(s5));
+    call.move(a2, a3);
+    call.leave(a1, 0);
+copyName:
+    call.leave(v0, call.read<uint32_t>(call.reg(t0)));
+    call.leave(a0, call.reg(a2) + call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(a1, call.reg(a1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 16);
+    call.write<uint8_t>(call.reg(a0), call.reg(v1));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kCopyName)) return;
+        goto copyName;
+    }
+    call.leave(v0, 1);
+    goto done;
+enterDirectory:
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
+    call.leave(a0, call.read<uint16_t>((call.reg(s6) + 0x16)));
+nextChild:
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a0)));
+    call.leave(s5, call.reg(s5) + 4);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kChild)) return;
+        goto child;
+    }
+tryRest:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x20));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x490000);
+        if (c)
+            goto notFound;
+    }
+    call.leave(s1, 0);
+    if (call.reg64(a0) == 0)
+        goto notFound;
+    call.leave(s2, call.reg(s6) + 0x1c);
+    call.leave(s4, call.reg(s1) << 2);
+restChild:
+    call.move(a1, fp);
+    call.leave(s0, call.reg(s2) + call.reg(s4));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    if (call.callGuest(8, kFileStringCompare, kRestCompared)) return;
+restCompared:
+    call.leave(a2, call.reg(s3) + 0x1f);
+    if (call.reg64(v0) == 0)
+        goto nextRestChild;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a3, call.reg(s3) + 8);
+    call.leave(a1, 7);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.write<uint32_t>(call.reg(s3), call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x18));
+    call.write<uint32_t>(call.reg(s3) + 4, call.reg(a0));
+clearName2:
+    call.write<uint8_t>(call.reg(a2), 0);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(a2, call.reg(a2) - 0x1);
+    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+    {
+        if (call.checkpoint(32, kClearName2)) return;
+        goto clearName2;
+    }
+    call.leave(t0, call.reg(s2) + call.reg(s4));
+    call.move(a2, a3);
+    call.leave(a1, 0);
+copyName2:
+    call.leave(v0, call.read<uint32_t>(call.reg(t0)));
+    call.leave(a0, call.reg(a2) + call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(a1, call.reg(a1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 16);
+    call.write<uint8_t>(call.reg(a0), call.reg(v1));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kCopyName2)) return;
+        goto copyName2;
+    }
+    call.leave(v0, 1);
+    goto done;
+nextRestChild:
+    call.leave(v0, call.read<uint16_t>((call.reg(s6) + 0x16)));
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s4, call.reg(s1) << 2);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kRestChild)) return;
+        goto restChild;
+    }
+    call.leave(v0, 0x490000);
+notFound:
+    call.leave(a0, 0x4f0000);
+    call.move(a1, s7);
+    call.leave(a0, call.reg(a0) + 0x21c0); // "Could not find file %s, toc starts at %p"
+    call.leave(a2, call.reg(v0) + 0x6c00);
+    if (call.callGuest(8, kPrintf, kMissPrinted)) return;
+missPrinted:
+    call.leave(v0, 0);
+done:
+    return finish();
+}
+TMB_RESUMES(0x1c3148, 0x1c31b8u, 0x1c3210u, 0x1c3224u, 0x1c3260u, 0x1c3288u, 0x1c32e8u, 0x1c32f8u, 0x1c3320u, 0x1c3348u, 0x1c339cu);
+
+// void fileTrimPath(char *path): the file name part of a CD path into shortFileName.126 (cleared, 9 bytes): from
+// the character after the second backslash on (skipping further directories: a backslash restarts the copy), up
+// to the first '.'; then terminated. a0 path, a3 the index, a2/a1 the character's address, t0 the output length,
+// t2/t4 shortFileName.126, t1 '.', t3 backslash.
+TMB_ROUTINE(0x1c35c0, "fileTrimPath__FPc", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, sp = 29
+    };
+    enum : uint32_t
+    {
+        kClear = 0x1c35d0, kSkipDirectory = 0x1c3600, kCopy = 0x1c3650
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kClear:
+        goto clear;
+    case kSkipDirectory:
+        goto skipDirectory;
+    case kCopy:
+        goto copy;
+    default:
+        return;
+    }
+    call.leave(t4, 0x500000);
+    call.leave(a3, 8);
+    call.leave(v0, call.reg(t4) + 0x43e8);
+    // shortFileName_126;
+    call.leave(v0, call.reg(v0) + 8);
+clear:
+    call.write<uint8_t>(call.reg(v0), 0);
+    call.leave(a3, call.reg(a3) - 0x1);
+    call.leave(v0, call.reg(v0) - 0x1);
+    if (static_cast<int64_t>(call.reg64(a3)) >= 0)
+    {
+        if (call.checkpoint(32, kClear)) return;
+        goto clear;
+    }
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 1))));
+    call.leave(v0, 0x5c);
+    call.leave(a3, 1);
+    if (call.reg64(v1) == call.reg64(v0))
+        goto nameStart;
+    call.leave(a1, 0x5c);
+skipDirectory:
+    call.leave(a3, call.reg(a3) + 1);
+    call.leave(v0, call.reg(a0) + call.reg(a3));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    if (call.reg64(v1) != call.reg64(a1))
+    {
+        if (call.checkpoint(32, kSkipDirectory)) return;
+        goto skipDirectory;
+    }
+nameStart:
+    call.leave(a3, call.reg(a3) + 1);
+    call.leave(a2, call.reg(a0) + call.reg(a3));
+    call.leave(v1, 0x2e);
+    call.move(a1, a2);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1)))));
+    call.leave(t0, 0);
+    if (call.reg64(v0) == call.reg64(v1))
+        goto done;
+    call.leave(v0, 0x500000);
+    call.leave(t3, 0x5c);
+    call.leave(t2, call.reg(v0) + 0x43e8);
+    // shortFileName_126;
+    call.leave(t1, 0x2e);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1)))));
+copy:
+    if (call.reg64(v0) != call.reg64(t3))
+    {
+        call.leave(v1, call.read<uint8_t>(call.reg(a2)));
+        goto store;
+    }
+    call.leave(a3, call.reg(a3) + 1);
+    call.leave(t0, 0);
+    call.leave(a2, call.reg(a0) + call.reg(a3));
+    call.leave(v1, call.read<uint8_t>(call.reg(a2)));
+store:
+    call.leave(v0, call.reg(t0) + call.reg(t2));
+    call.leave(a3, call.reg(a3) + 1);
+    call.leave(t0, call.reg(t0) + 1);
+    call.write<uint8_t>(call.reg(v0), call.reg(v1));
+    call.leave(a1, call.reg(a0) + call.reg(a3));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a1)))));
+    call.move(a2, a1);
+    if (call.reg64(v0) != call.reg64(t1))
+    {
+        if (call.checkpoint(32, kCopy)) return;
+        goto copy;
+    }
+done:
+    call.leave(v0, call.reg(t4) + 0x43e8);
+    call.leave(v1, call.reg(t0) + call.reg(v0));
+    call.write<uint8_t>(call.reg(v1), 0);
+    return;
+}
+TMB_RESUMES(0x1c35c0, 0x1c35d0u, 0x1c3600u, 0x1c3650u);

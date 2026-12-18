@@ -552,3 +552,1440 @@ TMB_ROUTINE(0x13a7a8, "updateCurrentWaypointInLane__13HighwayDriver", calls, non
 }
 TMB_RESUMES(0x13a7a8, 0x13a81cu, 0x13a83cu, 0x13a84cu, 0x13a850u);
 TMB_WAITS(0x13a7a8);
+// void HighwayDriver::updatePosition(bool): moves a highway car by its controls. The driver (a0): +0 the model (a
+// hierarchy: +0x10 the position, +0x20 the heading row, +0x68 the yaw), +0x10 the car (its control bytes at +0x584).
+// The frame scale f20 is 60 / timerGetUpdateRate(). With a steer byte set (+0x58d left, +0x58e right) the turn rate
+// +0x1f8 is the car's +0x33c times -0.25 (left) or 0.25 (right) and the yaw grows by +0x1f8 * scale (boundFAngle,
+// mathfRotMatrixH on the model's +0x20); with neither, +0x1f8 = 0. The speed +0x2c4 (kept in +0x2c8 first) eases by
+// smoothEasyInTC(speed, f13, f14, 0.001) toward the gas target (+0x588: f14 +0x300, f13 +0x314) or, braking (+0x58c)
+// or coasting, toward +0x328 with 0. A speed not 0 moves the model by heading * speed * scale (mathfScaleVector into
+// the frame at sp, mathfAddVector), copies the position into the car's +0x1d0 and hdReparentCsGrid(model).
+// s0 the driver, s1 the car's controls, f20 the frame scale.
+TMB_ROUTINE(0x139a28, "updatePosition__13HighwayDriverb", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kBoundFAngle = 0x1bffc8, kHdReparentCsGrid = 0x1c89e8, kMathfAddVector = 0x1daef0, kMathfScaleVector = 0x1daf60, kMathfCopyVector = 0x1daf88, kMathfRotMatrixH = 0x1db120, kSmoothEasyInTC = 0x1ee778, kTimerGetUpdateRate = 0x1f6a40, kRated = 0x139a4c, kYawBounded = 0x139ad8, kRotated = 0x139ae8, kEased = 0x139b30, kScaled = 0x139b64, kMoved = 0x139b78, kCopied = 0x139b8c, kReparented = 0x139b94
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kRated:
+        goto rated;
+    case kYawBounded:
+        goto yawBounded;
+    case kRotated:
+        goto rotated;
+    case kEased:
+        goto eased;
+    case kScaled:
+        goto scaled;
+    case kMoved:
+        goto moved;
+    case kCopied:
+        goto copied;
+    case kReparented:
+        goto reparented;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
+    call.write<uint32_t>(call.sp() + 0x40, f[20]);
+    call.move(s0, a0);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(s1, call.reg(v0) + 0x584);
+    if (call.callGuest(8, kTimerGetUpdateRate, kRated)) return;
+rated:
+    call.leave(v1, 0x3c);
+    if (call.reg64(v0) == 0)
+    {
+        ctx->pc = 0x139a54;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto divide;
+    }
+divide:
+    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
+    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 9)));
+    call.leave64(v1, ctx->lo);
+    f[20] = call.reg(v1);
+    f[20] = bozo::ps2f::fromInt(f[20]);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    if (call.reg64(v0) != 0)
+        goto steer;
+    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0xa)));
+    if (call.reg64(v0) == 0)
+        goto straight;
+steer:
+    call.leave(v0, call.read<uint8_t>((call.reg(v1) + 0x58d)));
+    call.move(a0, v1);
+    if (call.reg64(v0) == 0)
+        goto steerRight;
+    call.leave(at, 0xbe800000); // -0.25f
+    f[1] = call.reg(at);
+    f[0] = call.read<uint32_t>(call.reg(v1) + 0x33c);
+    goto turn;
+steerRight:
+    f[0] = call.read<uint32_t>(call.reg(v1) + 0x33c);
+    call.leave(at, 0x3e800000); // 0.25f
+    f[1] = call.reg(at);
+turn:
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(v1) + 0x1f8, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(a0) + 0x1f8);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    call.leave(a0, call.reg(v0) + 0x68);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
+    if (call.callGuest(8, kBoundFAngle, kYawBounded)) return;
+yawBounded:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    f[12] = call.read<uint32_t>(call.reg(a0) + 0x68);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.callGuest(8, kMathfRotMatrixH, kRotated)) return;
+rotated:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    goto speed;
+straight:
+    call.write<uint32_t>(call.reg(v1) + 0x1f8, 0);
+speed:
+    f[12] = call.read<uint32_t>(call.reg(v1) + 0x2c4);
+    call.write<uint32_t>(call.reg(v1) + 0x2c8, f[12]);
+    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 8)));
+    if (call.reg64(v0) != 0)
+    {
+        f[14] = call.read<uint32_t>(call.reg(v1) + 0x328);
+        goto coast;
+    }
+    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 4)));
+    if (call.reg64(v0) == 0)
+    {
+        f[14] = call.read<uint32_t>(call.reg(v1) + 0x328);
+        goto coast;
+    }
+    f[14] = call.read<uint32_t>(call.reg(v1) + 0x300);
+    f[13] = call.read<uint32_t>(call.reg(v1) + 0x314);
+    goto ease;
+coast:
+    f[13] = 0;
+ease:
+    f[15] = call.read<uint32_t>(0x4f80dc); // 0.001f
+     if (call.callGuest(8, kSmoothEasyInTC, kEased)) return;
+eased:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.write<uint32_t>(call.reg(v1) + 0x2c4, f[0]);
+    f[12] = call.read<uint32_t>(call.reg(v1) + 0x2c4);
+    f[0] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[12], f[0]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    if (bozo::fcond(ctx))
+        goto done;
+    f[12] = bozo::fmul(ctx, f[12], f[20]);
+    call.move(a0, sp);
+    call.leave(a1, call.reg(s0) + 0x20);
+    if (call.callGuest(8, kMathfScaleVector, kScaled)) return;
+scaled:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.move(a2, sp);
+    call.leave(a0, call.reg(a0) + 0x10);
+    call.move(a1, a0);
+    if (call.callGuest(8, kMathfAddVector, kMoved)) return;
+moved:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, call.reg(a0) + 0x1d0);
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kMathfCopyVector, kCopied)) return;
+copied:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
+reparented:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+done:
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    f[20] = call.read<uint32_t>(call.sp() + 0x40);
+    call.leave(sp, call.sp() + 0x50);
+    return;
+}
+TMB_RESUMES(0x139a28, 0x139a4cu, 0x139ad8u, 0x139ae8u, 0x139b30u, 0x139b64u, 0x139b78u, 0x139b8cu, 0x139b94u);
+TMB_WAITS(0x139a28);
+
+// void HighwayDriver::updateSteering(void): the highway car's state machine and controls. The driver (a0): +0 the
+// model (+0x10 position, +0x68 yaw), +4 the state, +8 the lane waypoint, +0xc the lane change direction, +0x10 the car
+// (controls at +0x584: +2 and +4 gas, +8 brake, +9 left, +0xa right; +0x2c4 the speed, +0x17c8 a count), +0x14 the
+// highway (+0x2440 lanes, +0x2448 a row count and +0x244c its rows), +0x18 the current waypoint, +0x1c the target.
+// A car whose +0x17c8 is under 300 only gets updateCurrentWaypointInArea and the brake. Else
+// updateCurrentWaypointInLane (s4 its result), and getWaypointIndex's row (index / lanes) is matched against the
+// highway's list +0x244c (+0x2448 entries): a row 1 or 2 before an entry clears s5, 1 before also sets +8 to the
+// entry and the state to 0. Then by state: 0 (roadblock check: isRoadblockSet keeps the
+// target, else state 2), 6 (a lane change, isLaneClear, to state 3 or 4 by the speed against 0.8, else brake and
+// state 7), 3/4 (getClosestVehicleInLane under 225: brake, else gas and state 5 when the waypoint changed), 5 (the
+// same against speed^2 * 6400 + 2025, then state 2), and the rest (a slower car ahead within that distance: try the
+// lanes left and right (isLaneClear, isAnyoneEntering) to state 3/4 with the new target, else state 7). Last the
+// car steers at the target (atan2f less the yaw, boundFAngle: over 1 degree right, under -1 left) and the state's
+// row of the table at 0x4e5780 picks gas or brake from the angle (5, 15/30, 20/40 degrees) and the speed (1.711).
+// s1 the driver, s2 the controls, s3 sp + 0xc (the angle), s4 the waypoint changed, s5 1 away from a listed row, s0 the target.
+TMB_ROUTINE(0x139bc8, "updateSteering__13HighwayDriver", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kIsRoadblockSet = 0x1398e0, kIsLaneClear = 0x13a108, kIsAnyoneEntering = 0x13a240, kGetClosestVehicleInLane = 0x13a678, kUpdateCurrentWaypointInLane = 0x13a7a8, kUpdateCurrentWaypointInArea = 0x13a860, kGetWaypointIndex = 0x13aaa8, kBoundFAngle = 0x1bffc8, kAtan2f = 0x213ca0, kInArea = 0x139c0c, kInLane = 0x139c20, kIndexed = 0x139c34, kRoadblock = 0x139d08, kChangeClear = 0x139d44, kClosestChanging = 0x139db8, kClosestPassing = 0x139e20, kClosestFollowing = 0x139e80, kLeftClear = 0x139ee0, kRightClear = 0x139f10, kEntering = 0x139f40, kAimed = 0x139fcc, kAngleBounded = 0x139fe4, kExitRow = 0x139c98, kNextExit = 0x139c9c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kInArea:
+        goto inArea;
+    case kInLane:
+        goto inLane;
+    case kIndexed:
+        goto indexed;
+    case kExitRow:
+        goto exitRow;
+    case kNextExit:
+        goto nextExit;
+    case kRoadblock:
+        goto roadblock;
+    case kChangeClear:
+        goto changeClear;
+    case kClosestChanging:
+        goto closestChanging;
+    case kClosestPassing:
+        goto closestPassing;
+    case kClosestFollowing:
+        goto closestFollowing;
+    case kLeftClear:
+        goto leftClear;
+    case kRightClear:
+        goto rightClear;
+    case kEntering:
+        goto entering;
+    case kAimed:
+        goto aimed;
+    case kAngleBounded:
+        goto angleBounded;
+    default:
+        return;
+    }
+    call.open64(0x90, {{s2, 0x30}, {s1, 0x20}, {ra, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s0, 0x10}});
+    call.move(s1, a0);
+    call.write<uint32_t>(call.sp() + 0x80, f[20]);
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x17c8));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 300);
+    call.leave(s2, call.reg(v1) + 0x584);
+    if (call.reg64(v0) == 0)
+        goto laneMode;
+     if (call.callGuest(8, kUpdateCurrentWaypointInArea, kInArea)) return;
+inArea:
+    call.leave(v0, 1);
+    goto setBrake;
+laneMode:
+    call.move(a0, s1);
+    call.leave(s5, 1);
+    if (call.callGuest(8, kUpdateCurrentWaypointInLane, kInLane)) return;
+inLane:
+    call.leave(s0, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.move(s4, v0);
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x18));
+    call.move(a0, s0);
+    if (call.callGuest(8, kGetWaypointIndex, kIndexed)) return;
+indexed:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2440));
+    call.leave(a2, 0);
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x139c44;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto row;
+    }
+row:
+    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2448));
+    call.leave64(a1, ctx->lo);
+    call.move(t0, a3);
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+        goto noExits;
+    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0x244c));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v1)));
+    call.leave(s3, call.sp() + 0xc);
+    if (call.reg64(v0) == 0)
+        goto exitRow;
+    call.leave(v0, call.reg(v1) - 0x2);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(t0) + 0x2448));
+        goto nextExit;
+    }
+    call.leave(v0, call.reg(v1) - 0x1);
+    call.leave(s5, 0);
+    if (call.reg64(a1) != call.reg64(v0))
+        goto exitRow;
+    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v1));
+    call.leave(s3, call.sp() + 0xc);
+    call.write<uint32_t>(call.reg(s1) + 4, 0);
+    goto byState;
+exitRow:
+    call.leave(v0, call.read<uint32_t>(call.reg(t0) + 0x2448));
+nextExit:
+    call.leave(a2, call.reg(a2) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(a2) << 2);
+        if (c)
+            goto byState;
+    }
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x244c));
+    call.leave(v1, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(a0)));
+    call.leave(v0, call.reg(a0) - 0x2);
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kExitRow)) return;
+        goto exitRow;
+    }
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(t0) + 0x2448));
+        if (call.checkpoint(32, kNextExit)) return;
+        goto nextExit;
+    }
+    call.leave(v0, call.reg(a0) - 0x1);
+    call.leave(s5, 0);
+    if (call.reg64(a1) != call.reg64(v0))
+    {
+        if (call.checkpoint(32, kExitRow)) return;
+        goto exitRow;
+    }
+    call.write<uint32_t>(call.reg(s1) + 8, call.reg(a0));
+    call.write<uint32_t>(call.reg(s1) + 4, 0);
+    goto byState;
+noExits:
+    call.leave(s3, call.sp() + 0xc);
+byState:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, 6);
+    if (call.reg64(v1) != 0)
+        goto notState0;
+    call.leave(v0, 2);
+    if (call.reg64(s4) != 0)
+        goto setState;
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+    if (call.callGuest(8, kIsRoadblockSet, kRoadblock)) return;
+roadblock:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+        goto steerAt;
+    }
+    call.leave(v0, 2);
+    goto setState;
+notState0:
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(v0, call.reg(v1) - 0x3);
+        goto notState6;
+    }
+    call.leave(v0, 1);
+    if (call.reg64(s5) == 0)
+        goto brakeAndStop;
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0xc));
+    call.move(a0, s1);
+    if (call.reg64(a2) == 0)
+        goto brakeAndStop;
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x18));
+    call.leave(a3, 0);
+    call.leave(t0, 1);
+    if (call.callGuest(8, kIsLaneClear, kChangeClear)) return;
+changeClear:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto brakeAndStop;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2440));
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xc));
+    f[1] = call.read<uint32_t>(call.reg(a1) + 0x2c4);
+    call.leave(a0, call.reg(a0) << 4);
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x18));
+    call.leave(v1, call.reg(v1) << 4);
+    f[0] = call.read<uint32_t>(0x4f80e0); // 0.8f
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.write<uint32_t>(call.reg(s1) + 0x1c, call.reg(v0));
+    if (!bozo::fcond(ctx))
+        goto changeSlow;
+    call.leave(v0, 3);
+    goto setState;
+changeSlow:
+    call.leave(v0, 4);
+    goto setState;
+brakeAndStop:
+    call.leave(v1, 7);
+    call.write<uint8_t>(call.reg(s2) + 8, call.reg(v0));
+    call.write<uint32_t>(call.reg(s1) + 4, call.reg(v1));
+    goto steer;
+notState6:
+    call.leave(v0, call.reg64(v0) < 0x2ull);
+    call.move(a0, s1);
+    if (call.reg64(v0) == 0)
+        goto notChanging;
+    call.move(a1, sp);
+    if (call.callGuest(8, kGetClosestVehicleInLane, kClosestChanging)) return;
+closestChanging:
+    f[1] = call.read<uint32_t>(call.sp());
+    if (call.reg64(v0) == 0)
+        goto noneClose;
+    call.leave(at, 0x43610000); // 225.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(v0, 1);
+    if (bozo::fcond(ctx))
+        goto brake;
+noneClose:
+    call.leave(v0, 5);
+    if (call.reg64(s4) == 0)
+        goto gas;
+    call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
+    goto gas;
+notChanging:
+    call.leave(v0, 5);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+        if (c)
+            goto following;
+    }
+    call.move(a0, s1);
+    call.leave(at, 0x45c80000); // 6400.0f
+    f[2] = call.reg(at);
+    call.leave64(a1, call.reg64(sp) | 0x4ull);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    f[1] = call.read<uint32_t>(0x4f80e4); // 2025.0f
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    f[20] = bozo::fadd(ctx, f[0], f[1]);
+    if (call.callGuest(8, kGetClosestVehicleInLane, kClosestPassing)) return;
+closestPassing:
+    f[0] = call.read<uint32_t>(call.sp() + 4);
+    if (call.reg64(v0) == 0)
+        goto passed;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    call.leave(v0, 1);
+    if (!bozo::fcond(ctx))
+        goto passed;
+brake:
+    call.write<uint8_t>(call.reg(s2) + 8, call.reg(v0));
+    goto gas;
+passed:
+    call.leave(v0, 2);
+    if (call.reg64(s4) == 0)
+        goto gas;
+    call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
+gas:
+    call.leave(v0, 1);
+    call.write<uint8_t>(call.reg(s2) + 2, call.reg(v0));
+    goto steer;
+following:
+    call.move(a0, s1);
+    call.leave(at, 0x45c80000); // 6400.0f
+    f[2] = call.reg(at);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    f[1] = call.read<uint32_t>(0x4f80e8); // 2025.0f
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[0] = bozo::fmul(ctx, f[0], f[2]);
+    f[20] = bozo::fadd(ctx, f[0], f[1]);
+    if (call.callGuest(8, kGetClosestVehicleInLane, kClosestFollowing)) return;
+closestFollowing:
+    f[0] = call.read<uint32_t>(call.sp() + 8);
+    if (call.reg64(v0) == 0)
+        goto noneAhead;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v0, 2);
+        goto setState;
+    }
+    if (call.reg64(s5) == 0)
+    {
+        call.leave(v0, 7);
+        goto setState;
+    }
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[2] = call.reg(at);
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+    f[1] = bozo::fmul(ctx, f[1], f[2]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+    call.leave(s0, 0);
+    if (!bozo::fcond(ctx))
+        goto tooSlow;
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x18));
+    call.move(a0, s1);
+    call.leave(a2, 0xffffffff);
+    call.leave(a3, 1);
+    call.leave(t0, 1);
+    if (call.callGuest(8, kIsLaneClear, kLeftClear)) return;
+leftClear:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x18));
+        goto tryRight;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x18));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2440));
+    call.leave(a0, call.reg(a0) - 0x10);
+    goto target;
+tryRight:
+    call.move(a0, s1);
+    call.leave(a2, 1);
+    call.leave(a3, 1);
+    call.leave(t0, 1);
+    if (call.callGuest(8, kIsLaneClear, kRightClear)) return;
+rightClear:
+    if (call.reg64(v0) == 0)
+        goto checkEntering;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x18));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2440));
+    call.leave(a0, call.reg(a0) + 0x10);
+target:
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(s0, call.reg(a0) + call.reg(v1));
+checkEntering:
+    call.move(a0, s1);
+    if (call.reg64(s0) == 0)
+        goto blocked;
+    call.move(a1, s0);
+    if (call.callGuest(8, kIsAnyoneEntering, kEntering)) return;
+entering:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 7);
+        if (c)
+            goto setState;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+    f[1] = call.read<uint32_t>(0x4f80ec); // 0.8f
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    call.leave(v0, 4);
+    if (bozo::fcond(ctx))
+        goto setChange;
+    call.leave(v0, 3);
+setChange:
+    call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
+    call.write<uint32_t>(call.reg(s1) + 0x1c, call.reg(s0));
+    goto steer;
+blocked:
+    call.leave(v0, 7);
+    goto setState;
+tooSlow:
+    call.leave(v0, 7);
+    goto setState;
+noneAhead:
+    call.leave(v0, 2);
+setState:
+    call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
+steer:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+steerAt:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    f[1] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[0] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    f[3] = 0;
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    f[2] = call.read<uint32_t>(call.reg(v0));
+    f[0] = call.read<uint32_t>(call.reg(v1) + 0x10);
+    f[13] = call.read<uint32_t>(0x4f80f0); // 0.01f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[3]));
+    f[12] = bozo::fsub(ctx, f[2], f[0]);
+    if (bozo::fcond(ctx))
+        goto aim;
+    f[13] = f[1];
+aim:
+     if (call.callGuest(8, kAtan2f, kAimed)) return;
+aimed:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.move(a0, s3);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
+    f[0] = bozo::fsub(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.sp() + 0xc, f[0]);
+    if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
+angleBounded:
+    f[1] = call.read<uint32_t>(call.sp() + 0xc);
+    f[0] = call.read<uint32_t>(0x4f80f4); // 0.0174533f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave(v0, 1);
+    if (!bozo::fcond(ctx))
+        goto notRight;
+    call.write<uint8_t>(call.reg(s2) + 0xa, call.reg(v0));
+    goto turned;
+notRight:
+    f[0] = call.read<uint32_t>(0x4f80f8); // -0.0174533f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = f[1] & 0x7FFFFFFFu;
+        goto throttle;
+    }
+    call.write<uint8_t>(call.reg(s2) + 9, call.reg(v0));
+turned:
+    f[1] = call.read<uint32_t>(call.sp() + 0xc);
+    f[0] = f[1] & 0x7FFFFFFFu;
+throttle:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, call.reg64(v1) < 0x8ull);
+    call.write<uint32_t>(call.sp() + 0xc, f[0]);
+    if (call.reg64(v0) == 0)
+        goto otherState;
+    call.leave(v0, 0x4e0000);
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v0, call.reg(v0) + 0x5780);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x13a0d8: goto brakeOn; case 0x13a088: goto otherState; case 0x13a064: goto state3or5; case 0x13a050: goto state4; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+state4:
+    f[1] = call.read<uint32_t>(call.sp() + 0xc);
+    f[0] = call.read<uint32_t>(0x4f80fc); // 0.0872665f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+     goto gasIf;
+state3or5:
+    f[1] = call.read<uint32_t>(call.sp() + 0xc);
+    f[0] = call.read<uint32_t>(0x4f8100); // 0.349066f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+        goto gasUnderTop;
+    }
+    f[0] = call.read<uint32_t>(0x4f8104); // 0.698132f
+     goto brakeIfOver;
+otherState:
+    f[1] = call.read<uint32_t>(call.sp() + 0xc);
+    f[0] = call.read<uint32_t>(0x4f8108); // 0.261799f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+        goto wide;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+gasUnderTop:
+    f[1] = call.read<uint32_t>(0x4f810c); // 1.71111f
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+gasIf:
+    call.leave(v0, 1);
+    if (!bozo::fcond(ctx))
+        goto done;
+    call.write<uint8_t>(call.reg(s2) + 4, call.reg(v0));
+    goto done;
+wide:
+    f[0] = call.read<uint32_t>(0x4f8110); // 0.523599f
+brakeIfOver:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    if (!bozo::fcond(ctx))
+        goto restore;
+brakeOn:
+    call.leave(v0, 1);
+setBrake:
+    call.write<uint8_t>(call.reg(s2) + 8, call.reg(v0));
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+restore:
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    f[20] = call.read<uint32_t>(call.sp() + 0x80);
+    call.leave(sp, call.sp() + 0x90);
+    return;
+}
+TMB_RESUMES(0x139bc8, 0x139c0cu, 0x139c20u, 0x139c34u, 0x139c98u, 0x139c9cu, 0x139d08u, 0x139d44u, 0x139db8u, 0x139e20u, 0x139e80u, 0x139ee0u, 0x139f10u, 0x139f40u, 0x139fccu, 0x139fe4u);
+TMB_WAITS(0x139bc8);
+
+// bool HighwayDriver::isLaneClear(Highway::Waypoint *wp, int laneOffset, int back, int ahead): the waypoint's lane
+// (getWaypointIndex(highway +0x14, wp) % lanes (+0x2440)) moved by laneOffset must be a lane (0..lanes-1, else 0);
+// then the rows from (index / lanes) - back (at least 0) to + ahead (at most the row count +0x2444 / lanes, less 1)
+// of that lane must all be empty (the waypoint's +0xc vehicle list 0; the waypoints 16 bytes apart, a row lanes
+// waypoints long): 1, else 0. s4 the driver, s5 wp, s1 the lane, s2/s3 the first/last row, a0 the waypoint.
+TMB_ROUTINE(0x13a108, "isLaneClear__13HighwayDriverPQ27Highway8Waypointiii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetWaypointIndex = 0x13aaa8, kLaneIndexed = 0x13a148, kRowIndexed = 0x13a184, kRow = 0x13a1f0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kLaneIndexed:
+        goto laneIndexed;
+    case kRowIndexed:
+        goto rowIndexed;
+    case kRow:
+        goto row;
+    default:
+        return;
+    }
+    call.open64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x60}, {s0, 0}});
+    call.move(s5, a1);
+    call.move(s4, a0);
+    call.move(s3, t0);
+    call.move(s2, a3);
+    call.move(s1, a2);
+    call.leave(s0, call.read<uint32_t>(call.reg(s4) + 0x14));
+    call.move(a0, s0);
+    if (call.callGuest(8, kGetWaypointIndex, kLaneIndexed)) return;
+laneIndexed:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2440));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x13a154;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto lane;
+    }
+lane:
+    call.leave64(a0, ctx->hi);
+    call.leave(s1, call.reg(a0) + call.reg(s1));
+    call.leave(v0, 0);
+    if (static_cast<int64_t>(call.reg64(s1)) < 0)
+        goto done;
+    call.leave(s0, call.read<uint32_t>(call.reg(s4) + 0x14));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2440));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.move(a1, s5);
+    if (call.reg64(v0) == 0)
+        goto notClear;
+    call.move(a0, s0);
+    if (call.callGuest(8, kGetWaypointIndex, kRowIndexed)) return;
+rowIndexed:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2440));
+    call.leave(a0, 0xffffffff);
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x13a194;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto rows;
+    }
+rows:
+    call.leave(a2, call.read<uint32_t>(call.reg(s4) + 0x14));
+    call.leave(a1, call.read<uint32_t>(call.reg(a2) + 0x2440));
+    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x2444));
+    call.leave64(v0, ctx->lo);
+    bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(a1));
+    call.leave(s2, call.reg(v0) - call.reg(s2));
+    call.leave(s3, call.reg(s3) + call.reg(v0));
+    call.leave(a0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave64(v1, ctx->lo);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v1)));
+    if (call.reg64(a0) == 0)
+        call.leave64(s2, 0);
+    if (call.reg64(v0) != 0)
+        goto scan;
+    if (call.reg64(a1) == 0)
+    {
+        ctx->pc = 0x13a1cc;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto lastRow;
+    }
+lastRow:
+    call.leave(s3, call.reg(v1) - 0x1);
+scan:
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(a1)));
+    call.leave(v0, call.reg(v1) + call.reg(s1));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v1, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(a0, call.reg(a2) + call.reg(v0));
+    if (call.reg64(v1) != 0)
+        goto clear;
+    call.move(a1, a2);
+row:
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xc));
+    call.leave(s2, call.reg(s2) + 1);
+    if (call.reg64(v0) != 0)
+        goto notClear;
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2440));
+    call.leave(v1, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s2)));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kRow)) return;
+        goto row;
+    }
+clear:
+    call.leave(v0, 1);
+    goto done;
+notClear:
+    call.leave(v0, 0);
+done:
+    return finish();
+}
+TMB_RESUMES(0x13a108, 0x13a148u, 0x13a184u, 0x13a1f0u);
+
+// bool HighwayDriver::isAnyoneEntering(Highway::Waypoint *wp): is a car in the row before wp (index / lanes - 1;
+// none before row 0) in the lanes beside wp's (lane - 1 .. lane + 1, kept in 0..lanes) heading into wp's lane: for
+// each such waypoint's cars (+0xc, then the vehicle's +0x2014), its driver's (+0x200c) target (+0x1c) has the lane
+// (getWaypointIndex % lanes): 1, else 0. s5 the driver, s4 wp's lane, s3 the waypoint, s2 the count, s1 the car.
+TMB_ROUTINE(0x13a240, "isAnyoneEntering__13HighwayDriverPQ27Highway8Waypoint", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetWaypointIndex = 0x13aaa8, kLaneIndexed = 0x13a274, kRowIndexed = 0x13a2b8, kTargetIndexed = 0x13a320, kCar = 0x13a310, kWaypoint = 0x13a300
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {ra, 0x60}, {s2, 0x20}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kLaneIndexed:
+        goto laneIndexed;
+    case kRowIndexed:
+        goto rowIndexed;
+    case kWaypoint:
+        goto waypoint;
+    case kCar:
+        goto car;
+    case kTargetIndexed:
+        goto targetIndexed;
+    default:
+        return;
+    }
+    call.open64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {ra, 0x60}, {s2, 0x20}, {s0, 0}});
+    call.move(s5, a0);
+    call.move(s1, a1);
+    call.leave(s0, call.read<uint32_t>(call.reg(s5) + 0x14));
+    call.move(a0, s0);
+    if (call.callGuest(8, kGetWaypointIndex, kLaneIndexed)) return;
+laneIndexed:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2440));
+    call.move(a1, s1);
+    call.leave(a2, 0xffffffff);
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x13a288;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto lanes;
+    }
+lanes:
+    call.leave(s0, call.read<uint32_t>(call.reg(s5) + 0x14));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2440));
+    call.move(a0, s0);
+    call.leave64(s4, ctx->hi);
+    call.leave(s3, call.reg(s4) - 0x1);
+    call.leave(s1, call.reg(s4) + 1);
+    call.leave(a2, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s3)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s1)));
+    if (call.reg64(v0) != 0)
+        call.leave64(s1, call.reg64(v1));
+    if (call.reg64(a2) == 0)
+        call.leave64(s3, 0);
+    if (call.callGuest(8, kGetWaypointIndex, kRowIndexed)) return;
+rowIndexed:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2440));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x13a2c4;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto row;
+    }
+row:
+    call.leave64(v0, ctx->lo);
+    call.leave(a0, call.reg(v0) - 0x1);
+    if (static_cast<int64_t>(call.reg64(a0)) >= 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s5) + 0x14));
+        goto scan;
+    }
+    call.leave(v0, 0);
+    goto done;
+scan:
+    call.leave(s2, call.reg(s1) - call.reg(s3));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2440));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
+    call.leave(v0, call.reg(a1) + call.reg(s3));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(s3, call.reg(v1) + call.reg(v0));
+    if (call.reg64(s2) == 0)
+        goto nobody;
+waypoint:
+    call.leave(s1, call.read<uint32_t>(call.reg(s3) + 0xc));
+    if (call.reg64(s1) == 0)
+    {
+        call.leave(s2, call.reg(s2) - 0x1);
+        goto nextWaypoint;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x200c));
+car:
+    call.leave(s0, call.read<uint32_t>(call.reg(s5) + 0x14));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x1c));
+    call.move(a0, s0);
+    if (call.callGuest(8, kGetWaypointIndex, kTargetIndexed)) return;
+targetIndexed:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2440));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x13a32c;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto targetLane;
+    }
+targetLane:
+    call.leave64(a0, ctx->hi);
+    if (call.reg64(a0) == call.reg64(s4))
+    {
+        call.leave(v0, 1);
+        goto done;
+    }
+    call.leave(s1, call.read<uint32_t>(call.reg(s1) + 0x2014));
+    if (call.reg64(s1) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x200c));
+        if (call.checkpoint(32, kCar)) return;
+        goto car;
+    }
+    call.leave(s2, call.reg(s2) - 0x1);
+nextWaypoint:
+    call.leave(s3, call.reg(s3) + 0x10);
+    if (call.reg64(s2) != 0)
+    {
+        if (call.checkpoint(32, kWaypoint)) return;
+        goto waypoint;
+    }
+nobody:
+    call.leave(v0, 0);
+done:
+    return finish();
+}
+TMB_RESUMES(0x13a240, 0x13a274u, 0x13a2b8u, 0x13a300u, 0x13a310u, 0x13a320u);
+
+// void HighwayDriver::dodgeVehicle(Vehicle *other): a driver not in state 0 (+4) whose model (+0 : +0x10/+0x14 the
+// position, +0x20/+0x24 and +0x30/+0x34 the axes) has the other car's model (other +0x2018) within
+// sqrt((v1^2 + v2^2) * 6400 + 2025) (the two speeds +0x2c4) and nearly straight ahead (the unit direction against the
+// heading +0x30 at least 0.985): +0xc takes the side, 1 when the direction against the other's +0x30 axis plus ours
+// +0x20 is under -0.01, -1 over 0.01, else 0; the state goes to 6 and the car's horn plays (playBlowHornSound(car
+// +0x2b20)). sqrtf is called only when the square root is NaN. s0 the driver, s1 other, f21/f20 the distance x/y.
+TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPlayBlowHornSound = 0x16d0d0, kSqrtf = 0x2142d0, kRooted = 0x13a42c, kHonked = 0x13a4f0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kRooted:
+        goto rooted;
+    case kHonked:
+        goto honked;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+    call.move(s0, a0);
+    call.write<uint32_t>(call.sp() + 0x38, f[21]);
+    call.write<uint32_t>(call.sp() + 0x30, f[20]);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.move(s1, a1);
+    if (call.reg64(v0) == 0)
+        goto honked;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x2c4);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x2018));
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[4] = call.read<uint32_t>(call.reg(v1) + 0x10);
+    f[2] = call.read<uint32_t>(call.reg(a0) + 0x10);
+    f[5] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    f[3] = call.read<uint32_t>(call.reg(a0) + 0x14);
+    f[21] = bozo::fsub(ctx, f[4], f[2]);
+    call.leave(at, 0x45c80000); // 6400.0f
+    f[1] = call.reg(at);
+    f[20] = bozo::fsub(ctx, f[5], f[3]);
+    f[4] = call.read<uint32_t>(0x4f8114); // 2025.0f
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    f[2] = bozo::fmul(ctx, f[21], f[21]);
+    f[1] = bozo::fmul(ctx, f[20], f[20]);
+    f[0] = bozo::fadd(ctx, f[0], f[4]);
+    f[12] = bozo::fadd(ctx, f[2], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    if (!bozo::fcond(ctx))
+        goto done;
+    f[1] = bozo::fsqrt(ctx, f[12]);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[1]));
+    if (bozo::fcond(ctx))
+        goto unit;
+     if (call.callGuest(8, kSqrtf, kRooted)) return;
+rooted:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    f[1] = f[0];
+unit:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    f[2] = call.read<uint32_t>(call.reg(a0) + 0x30);
+    f[0] = bozo::fdiv(ctx, f[0], f[1]);
+    f[3] = call.read<uint32_t>(0x4f8118); // 0.985f
+    f[1] = call.read<uint32_t>(call.reg(a0) + 0x34);
+    f[20] = bozo::fmul(ctx, f[20], f[0]);
+    f[21] = bozo::fmul(ctx, f[21], f[0]);
+    f[1] = bozo::fmul(ctx, f[20], f[1]);
+    f[2] = bozo::fmul(ctx, f[21], f[2]);
+    f[2] = bozo::fadd(ctx, f[2], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[3]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+    if (bozo::fcond(ctx))
+        goto done;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2018));
+    f[1] = call.read<uint32_t>(call.reg(a0) + 0x24);
+    f[0] = call.read<uint32_t>(call.reg(a0) + 0x20);
+    f[3] = call.read<uint32_t>(call.reg(v0) + 0x34);
+    f[5] = bozo::fmul(ctx, f[1], f[20]);
+    f[4] = call.read<uint32_t>(call.reg(v0) + 0x30);
+    f[2] = bozo::fmul(ctx, f[0], f[21]);
+    f[1] = bozo::fmul(ctx, f[1], f[3]);
+    f[0] = bozo::fmul(ctx, f[0], f[4]);
+    f[3] = call.read<uint32_t>(0x4f811c); // -0.01f
+    f[2] = bozo::fadd(ctx, f[2], f[5]);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    f[2] = bozo::fadd(ctx, f[2], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[3]));
+    call.leave(v0, 1);
+    if (!bozo::fcond(ctx))
+        goto notLeft;
+    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    goto honk;
+notLeft:
+    f[0] = call.read<uint32_t>(0x4f8120); // 0.01f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    call.leave(v0, 0xffffffff);
+    if (!bozo::fcond(ctx))
+        goto straight;
+    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    goto honk;
+straight:
+    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+honk:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, 6);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    call.leave(a0, call.reg(a0) + 0x2b20);
+    if (call.callGuest(8, kPlayBlowHornSound, kHonked)) return;
+honked:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
+done:
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0x38);
+    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.leave(sp, call.sp() + 0x40);
+    return;
+}
+TMB_RESUMES(0x13a380, 0x13a42cu, 0x13a4f0u);
+TMB_WAITS(0x13a380);
+
+// Vehicle *HighwayDriver::getClosestVehicleInLane(float &distance): the closest car ahead (the offset from our model
+// +0x10/+0x14 against the heading +0x30/+0x34 at least 0) among the cars of the current waypoint (+0x18, its +0xc
+// list through +0x2014; ourselves (+0x200c the driver) skipped) and of the target waypoint (+0x1c); distance gets the
+// least squared distance (999999 when none), the car is returned (0 when none). a2 the model, v1 the car, t0 the
+// closest, f5 the least distance, f7/f6 the heading.
+TMB_ROUTINE(0x13a678, "getClosestVehicleInLane__13HighwayDriverRf", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, sp = 29
+    };
+    enum : uint32_t
+    {
+        kCurrentCar = 0x13a6a0, kTargetCar = 0x13a740
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCurrentCar:
+        goto currentCar;
+    case kTargetCar:
+        goto targetCar;
+    default:
+        return;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x18));
+    call.leave(t0, 0);
+    call.leave(a2, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
+    f[7] = call.read<uint32_t>(call.reg(a2) + 0x30);
+    f[5] = call.read<uint32_t>(0x4f8128); // 999999.0f
+    f[6] = call.read<uint32_t>(call.reg(a2) + 0x34);
+    if (call.reg64(v1) == 0)
+        goto noCurrent;
+    call.leave(a3, call.read<uint32_t>(call.reg(a0) + 0x1c));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x200c));
+currentCar:
+    if (call.reg64(v0) == call.reg64(a0))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        goto nextCurrent;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
+    f[2] = call.read<uint32_t>(call.reg(a2) + 0x10);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    f[1] = call.read<uint32_t>(call.reg(a2) + 0x14);
+    f[3] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    f[4] = bozo::fsub(ctx, f[0], f[2]);
+    f[2] = 0;
+    f[3] = bozo::fsub(ctx, f[3], f[1]);
+    f[0] = bozo::fmul(ctx, f[4], f[7]);
+    f[1] = bozo::fmul(ctx, f[3], f[6]);
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        goto nextCurrent;
+    }
+    f[1] = bozo::fmul(ctx, f[4], f[4]);
+    f[0] = bozo::fmul(ctx, f[3], f[3]);
+    f[0] = bozo::fadd(ctx, f[1], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[5]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        goto nextCurrent;
+    }
+    f[5] = f[0];
+    call.move(t0, v1);
+    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+nextCurrent:
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x200c));
+        if (call.checkpoint(32, kCurrentCar)) return;
+        goto currentCar;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0xc));
+    goto targetCars;
+noCurrent:
+    call.leave(a3, call.read<uint32_t>(call.reg(a0) + 0x1c));
+    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0xc));
+targetCars:
+    if (call.reg64(v1) == 0)
+    {
+        call.write<uint32_t>(call.reg(a1), f[5]);
+        goto done;
+    }
+    f[9] = call.read<uint32_t>(call.reg(a2) + 0x14);
+    f[8] = call.read<uint32_t>(call.reg(a2) + 0x10);
+    f[10] = 0;
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
+targetCar:
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    f[3] = bozo::fsub(ctx, f[0], f[9]);
+    f[4] = bozo::fsub(ctx, f[1], f[8]);
+    f[2] = bozo::fmul(ctx, f[3], f[6]);
+    f[0] = bozo::fmul(ctx, f[4], f[7]);
+    f[0] = bozo::fadd(ctx, f[0], f[2]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[10]));
+    if (bozo::fcond(ctx))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        goto nextTarget;
+    }
+    f[1] = bozo::fmul(ctx, f[4], f[4]);
+    f[0] = bozo::fmul(ctx, f[3], f[3]);
+    f[0] = bozo::fadd(ctx, f[1], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[5]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+        goto nextTarget;
+    }
+    f[5] = f[0];
+    call.move(t0, v1);
+    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2014));
+nextTarget:
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
+        if (call.checkpoint(32, kTargetCar)) return;
+        goto targetCar;
+    }
+    call.write<uint32_t>(call.reg(a1), f[5]);
+done:
+    call.move(v0, t0);
+    return;
+}
+TMB_RESUMES(0x13a678, 0x13a6a0u, 0x13a740u);
+TMB_WAITS(0x13a678);
+
+// void HighwayDriver::updateCurrentWaypointInArea(void): picks the waypoint closest to the model's position (+0
+// +0x10/+0x14) among the rows row-1..row+1 and lanes lane-1..lane+1 around the current one (+0x18;
+// getWaypointIndex(highway +0x14) / and % lanes +0x2440), the least squared distance starting at 1e7. A new one gets
+// changeWaypoints(this, wp), the target +0x1c = wp + lanes * 16 (the next row), and handleEndOfHighway when that is
+// not isValid. s1 the driver, s2 the lane, s3 the closest, a1 the row, a0 the lane looked at, f20 the least distance.
+TMB_ROUTINE(0x13a860, "updateCurrentWaypointInArea__13HighwayDriver", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kIsValid = 0x139708, kChangeWaypoints = 0x13a580, kHandleEndOfHighway = 0x13aa48, kGetWaypointIndex = 0x13aaa8, kLaneIndexed = 0x13a898, kRowIndexed = 0x13a8bc, kChanged = 0x13a9c8, kValidated = 0x13a9e8, kEnded = 0x13a9f8, kNextLane = 0x13a970, kLane = 0x13a920, kRow = 0x13a8f0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kLaneIndexed:
+        goto laneIndexed;
+    case kRowIndexed:
+        goto rowIndexed;
+    case kRow:
+        goto row;
+    case kLane:
+        goto lane;
+    case kNextLane:
+        goto nextLane;
+    case kChanged:
+        goto changed;
+    case kValidated:
+        goto validated;
+    case kEnded:
+        goto ended;
+    default:
+        return;
+    }
+    call.open64(0x60, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s0, 0}});
+    call.leave(s3, 0);
+    call.write<uint32_t>(call.sp() + 0x50, f[20]);
+    call.move(s1, a0);
+    call.leave(s0, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x18));
+    f[20] = call.read<uint32_t>(0x4f812c); // 1e+07f
+    call.move(a0, s0);
+    if (call.callGuest(8, kGetWaypointIndex, kLaneIndexed)) return;
+laneIndexed:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2440));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x13a8a4;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto rowOf;
+    }
+rowOf:
+    call.leave(s0, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x18));
+    call.leave64(s2, ctx->hi);
+    call.move(a0, s0);
+    if (call.callGuest(8, kGetWaypointIndex, kRowIndexed)) return;
+rowIndexed:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2440));
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x13a8c8;
+        bozo_break(rdram, ctx, rt, 0x7);
+        goto rows;
+    }
+rows:
+    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave64(v0, ctx->lo);
+    call.leave(v1, call.reg(v0) + 1);
+    call.leave(a1, call.reg(v0) - 0x1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a1)));
+    call.leave(t1, call.read<uint32_t>(call.reg(a3) + 0x2440));
+    if (call.reg64(v0) != 0)
+        goto noRows;
+    call.leave(t3, call.read<uint32_t>(call.reg(s1) + 0x18));
+    call.move(t2, v1);
+row:
+    call.leave(a0, call.reg(s2) - 0x1);
+    if (static_cast<int64_t>(call.reg64(a1)) < 0)
+        goto rowBefore;
+    call.leave(t0, call.reg(s2) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(a0)));
+    call.leave(a2, call.reg(a1) + 1);
+    if (call.reg64(v0) != 0)
+        goto nextRow;
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(t1)));
+    if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        goto nextLane;
+    if (call.reg64(v0) == 0)
+    {
+        call.move(a1, a2);
+        goto rowCounted;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2440));
+lane:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave64(t4, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
+    f[3] = call.read<uint32_t>(call.reg(v1) + 0x14);
+    f[2] = call.read<uint32_t>(call.reg(v1) + 0x10);
+    call.leave(v0, call.reg(t4) + call.reg(a0));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    f[1] = call.read<uint32_t>(call.reg(v0));
+    f[0] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[1] = bozo::fsub(ctx, f[1], f[2]);
+    f[0] = bozo::fsub(ctx, f[0], f[3]);
+    f[1] = bozo::fmul(ctx, f[1], f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[0]);
+    f[1] = bozo::fadd(ctx, f[1], f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(a0, call.reg(a0) + 1);
+        goto laneCounted;
+    }
+    call.move(s3, v0);
+    f[20] = f[1];
+nextLane:
+    call.leave(a0, call.reg(a0) + 1);
+laneCounted:
+    call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(a0)));
+    if (call.reg64(v0) != 0)
+    {
+        call.move(a1, a2);
+        goto rowCounted;
+    }
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(t1)));
+    if (static_cast<int64_t>(call.reg64(a0)) < 0)
+    {
+        if (call.checkpoint(32, kNextLane)) return;
+        goto nextLane;
+    }
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2440));
+        if (call.checkpoint(32, kLane)) return;
+        goto lane;
+    }
+    call.move(a1, a2);
+    goto rowCounted;
+rowBefore:
+    call.leave(a2, call.reg(a1) + 1);
+nextRow:
+    call.move(a1, a2);
+rowCounted:
+    call.leave(v0, static_cast<int64_t>(call.reg64(t2)) < static_cast<int64_t>(call.reg64(a1)));
+    if (call.reg64(v0) == 0)
+    {
+        if (call.checkpoint(32, kRow)) return;
+        goto row;
+    }
+     goto compare;
+noRows:
+    call.leave(t3, call.read<uint32_t>(call.reg(s1) + 0x18));
+compare:
+    call.move(a1, s3);
+    if (call.reg64(s3) == call.reg64(t3))
+        goto ended;
+    call.move(a0, s1);
+    if (call.callGuest(8, kChangeWaypoints, kChanged)) return;
+changed:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x14));
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x18));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2440));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.move(a1, v1);
+    call.write<uint32_t>(call.reg(s1) + 0x1c, call.reg(v1));
+    if (call.callGuest(8, kIsValid, kValidated)) return;
+validated:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    if (call.reg64(v0) != 0)
+        goto done;
+    call.move(a0, s1);
+    if (call.callGuest(8, kHandleEndOfHighway, kEnded)) return;
+ended:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+done:
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.leave(sp, call.sp() + 0x60);
+    return;
+}
+TMB_RESUMES(0x13a860, 0x13a898u, 0x13a8bcu, 0x13a8f0u, 0x13a920u, 0x13a970u, 0x13a9c8u, 0x13a9e8u, 0x13a9f8u);
+TMB_WAITS(0x13a860);

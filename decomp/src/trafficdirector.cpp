@@ -1786,3 +1786,1173 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     call.close64(0x80, {{ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
 }
 TMB_RESUMES(0x18d770, 0x18d7acu, 0x18d7b8u, 0x18d7f8u, 0x18d818u, 0x18d858u, 0x18d868u, 0x18d8b8u, 0x18d8c8u);
+// void TrafficDirector::update(void): runs the two highway directors (this and this + 0x230; each one's +0 its
+// highway) for the players' cars (game + 0x1b3dd4 and, with two players (+0x454 not 1), + 0x1b3dd8: car indexes,
+// cars 0x2d00 apart from the game): HighwayDirector::update(car) or update(car, car2) on both. The players' least
+// distance along each (getRangeFromStart of the cars' models' +0x10) drives the toll gates: within 950 of the first,
+// a gate state +0x220 of 1 goes to 2 and blocks the lanes (setRoadblock(highway, 2), (other highway, 0x52)); beyond,
+// states 2 and 3 go to 0. The same for the second with +0x450 and the highways the other way round. Then a state 2
+// gate whose toll is clear (isTollClear) goes to 3 and starts its animations (+0x1fc, +0x214 / +0x42c, +0x444), and a
+// state 0 gate goes to 1, clears the roadblocks (clearRoadblock) and starts +0x1f0, +0x208 / +0x420, +0x438 (the
+// second gate's last animationStart a tail jump). s0 this, s2 this + 0x230, s1 the first car, s3 the second,
+// f20/f21 the distances along the two.
+TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kClearRoadblock = 0x139838, kSetRoadblock = 0x139890, kIsTollClear = 0x18d380, kGetRangeFromStart = 0x18d958, kDirectorUpdate = 0x18d9c8, kDirectorUpdateTwo = 0x18dcc0, kAnimationStart = 0x1bde30, kFirstDirected = 0x18d08c, kSecondDirected = 0x18d098, kFirstDirectedTwo = 0x18d0dc, kSecondDirectedTwo = 0x18d0ec, kRangeFirst = 0x18d0fc, kRangeSecond = 0x18d110, kRangeFirstCar2 = 0x18d130, kRangeSecondCar2 = 0x18d150, kFirstBlocked = 0x18d190, kFirstBlockedOther = 0x18d19c, kSecondBlocked = 0x18d1ec, kSecondBlockedOther = 0x18d1f8, kFirstToll = 0x18d230, kFirstOpening = 0x18d248, kFirstOpening2 = 0x18d254, kFirstCleared = 0x18d278, kFirstClearedOther = 0x18d284, kFirstClosing = 0x18d290, kFirstClosing2 = 0x18d29c, kSecondToll = 0x18d2b8, kSecondOpening = 0x18d2d4, kSecondCleared = 0x18d31c, kSecondClearedOther = 0x18d328, kSecondClosing = 0x18d334
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kFirstDirected:
+        goto firstDirected;
+    case kSecondDirected:
+        goto secondDirected;
+    case kFirstDirectedTwo:
+        goto firstDirectedTwo;
+    case kSecondDirectedTwo:
+        goto secondDirectedTwo;
+    case kRangeFirst:
+        goto rangeFirst;
+    case kRangeSecond:
+        goto rangeSecond;
+    case kRangeFirstCar2:
+        goto rangeFirstCar2;
+    case kRangeSecondCar2:
+        goto rangeSecondCar2;
+    case kFirstBlocked:
+        goto firstBlocked;
+    case kFirstBlockedOther:
+        goto firstBlockedOther;
+    case kSecondBlocked:
+        goto secondBlocked;
+    case kSecondBlockedOther:
+        goto secondBlockedOther;
+    case kFirstToll:
+        goto firstToll;
+    case kFirstOpening:
+        goto firstOpening;
+    case kFirstOpening2:
+        goto firstOpening2;
+    case kFirstCleared:
+        goto firstCleared;
+    case kFirstClearedOther:
+        goto firstClearedOther;
+    case kFirstClosing:
+        goto firstClosing;
+    case kFirstClosing2:
+        goto firstClosing2;
+    case kSecondToll:
+        goto secondToll;
+    case kSecondOpening:
+        goto secondOpening;
+    case kSecondCleared:
+        goto secondCleared;
+    case kSecondClearedOther:
+        goto secondClearedOther;
+    case kSecondClosing:
+        goto secondClosing;
+    default:
+        return;
+    }
+    call.open64(0x60, {{s3, 0x30}, {s0, 0}, {ra, 0x40}, {s2, 0x20}, {s1, 0x10}});
+    call.leave(v0, 1);
+    call.move(s0, a0);
+    call.write<uint32_t>(call.sp() + 0x58, f[21]);
+    call.write<uint32_t>(call.sp() + 0x50, f[20]);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x454));
+    call.leave(s3, 0);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto twoPlayers;
+    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x1b0000);
+    call.leave(a2, 0x2d00);
+    call.leave(v1, call.reg(a1) + call.reg(v1));
+    call.leave(s2, call.reg(s0) + 0x230);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3dd4));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
+    call.leave(s1, call.reg(v1) + call.reg(a1));
+    call.move(a1, s1);
+    if (call.callGuest(8, kDirectorUpdate, kFirstDirected)) return;
+firstDirected:
+    call.move(a0, s2);
+    call.move(a1, s1);
+    if (call.callGuest(8, kDirectorUpdate, kSecondDirected)) return;
+secondDirected:
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x2018));
+    goto ranges;
+twoPlayers:
+    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1b0000);
+    call.leave(a3, 0x2d00);
+    call.move(a0, s0);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(s2, call.reg(s0) + 0x230);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dd8));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3dd4));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
+    call.leave(s3, call.reg(v0) + call.reg(a2));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(a3)));
+    call.leave(s1, call.reg(v0) + call.reg(a2));
+    call.move(a2, s3);
+    call.move(a1, s1);
+    if (call.callGuest(8, kDirectorUpdateTwo, kFirstDirectedTwo)) return;
+firstDirectedTwo:
+    call.move(a0, s2);
+    call.move(a1, s1);
+    call.move(a2, s3);
+    if (call.callGuest(8, kDirectorUpdateTwo, kSecondDirectedTwo)) return;
+secondDirectedTwo:
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x2018));
+ranges:
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kGetRangeFromStart, kRangeFirst)) return;
+rangeFirst:
+    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x2018));
+    f[20] = f[0];
+    call.move(a0, s2);
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kGetRangeFromStart, kRangeSecond)) return;
+rangeSecond:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x454));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
+    f[21] = f[0];
+    if (call.reg64(v0) != 0)
+        goto firstGate;
+    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x2018));
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kGetRangeFromStart, kRangeFirstCar2)) return;
+rangeFirstCar2:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
+    if (bozo::fcond(ctx))
+    {
+        f[20] = f[0];
+        goto secondCar2;
+    }
+secondCar2:
+    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x2018));
+    call.move(a0, s2);
+    call.leave(a1, call.reg(a1) + 0x10);
+    if (call.callGuest(8, kGetRangeFromStart, kRangeSecondCar2)) return;
+rangeSecondCar2:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+    if (bozo::fcond(ctx))
+    {
+        f[21] = f[0];
+        goto firstGate;
+    }
+firstGate:
+    f[0] = call.read<uint32_t>(0x4f94a4); // 950.0f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
+    call.leave(v0, 1);
+    if (!bozo::fcond(ctx))
+        goto firstFar;
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x220));
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 2);
+        if (c)
+            goto secondNear;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.write<uint32_t>(call.reg(s0) + 0x220, call.reg(v0));
+    call.leave(a1, 2);
+    if (call.callGuest(8, kSetRoadblock, kFirstBlocked)) return;
+firstBlocked:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x230));
+    call.leave(a1, 0x52);
+    if (call.callGuest(8, kSetRoadblock, kFirstBlockedOther)) return;
+firstBlockedOther:
+     goto secondGate;
+firstFar:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x220));
+    call.leave(v0, call.reg(v0) - 0x2);
+    call.leave(v0, call.reg64(v0) < 0x2ull);
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint32_t>(call.reg(s0) + 0x220, 0);
+        goto secondGate;
+    }
+secondGate:
+    f[0] = call.read<uint32_t>(0x4f94a8); // 950.0f
+secondNear:
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
+    call.leave(v0, 1);
+    if (!bozo::fcond(ctx))
+        goto secondFar;
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x450));
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x220));
+        goto firstState;
+    }
+    call.leave(v0, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x230));
+    call.write<uint32_t>(call.reg(s0) + 0x450, call.reg(v0));
+    call.leave(a1, 2);
+    if (call.callGuest(8, kSetRoadblock, kSecondBlocked)) return;
+secondBlocked:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a1, 0x52);
+    if (call.callGuest(8, kSetRoadblock, kSecondBlockedOther)) return;
+secondBlockedOther:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x220));
+    goto firstState;
+secondFar:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x450));
+    call.leave(v0, call.reg(v0) - 0x2);
+    call.leave(v0, call.reg64(v0) < 0x2ull);
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint32_t>(call.reg(s0) + 0x450, 0);
+        goto gates;
+    }
+gates:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x220));
+firstState:
+    call.leave(v0, 2);
+    call.move(a0, s0);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto firstNotBlocked;
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x230));
+    if (call.callGuest(8, kIsTollClear, kFirstToll)) return;
+firstToll:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 3);
+        if (c)
+            goto firstClosing2;
+    }
+    call.leave(a0, call.reg(s0) + 0x1fc);
+    call.write<uint32_t>(call.reg(s0) + 0x220, call.reg(v0));
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kFirstOpening)) return;
+firstOpening:
+    call.leave(a0, call.reg(s0) + 0x214);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kFirstOpening2)) return;
+firstOpening2:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x450));
+    goto secondState;
+firstNotBlocked:
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x450));
+        goto secondState;
+    }
+    call.leave(v0, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.write<uint32_t>(call.reg(s0) + 0x220, call.reg(v0));
+    call.leave(a1, 2);
+    if (call.callGuest(8, kClearRoadblock, kFirstCleared)) return;
+firstCleared:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x230));
+    call.leave(a1, 0x52);
+    if (call.callGuest(8, kClearRoadblock, kFirstClearedOther)) return;
+firstClearedOther:
+    call.leave(a0, call.reg(s0) + 0x1f0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kFirstClosing)) return;
+firstClosing:
+    call.leave(a0, call.reg(s0) + 0x208);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kFirstClosing2)) return;
+firstClosing2:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x450));
+secondState:
+    call.leave(v0, 2);
+    call.move(a0, s0);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto secondNotBlocked;
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x230));
+    call.leave(a2, call.read<uint32_t>(call.reg(s0)));
+    if (call.callGuest(8, kIsTollClear, kSecondToll)) return;
+secondToll:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    if (call.reg64(v0) == 0)
+        goto done;
+    call.leave(v0, 3);
+    call.leave(a0, call.reg(s0) + 0x42c);
+    call.write<uint32_t>(call.reg(s0) + 0x450, call.reg(v0));
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kSecondOpening)) return;
+secondOpening:
+    call.leave(a0, call.reg(s0) + 0x444);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(a1, 1);
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0x58);
+    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.leave(sp, call.sp() + 0x60);
+    call.jumpGuest(kAnimationStart);
+    return;
+secondNotBlocked:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    if (call.reg64(v1) != 0)
+        goto done;
+    call.leave(v0, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x230));
+    call.write<uint32_t>(call.reg(s0) + 0x450, call.reg(v0));
+    call.leave(a1, 2);
+    if (call.callGuest(8, kClearRoadblock, kSecondCleared)) return;
+secondCleared:
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a1, 0x52);
+    if (call.callGuest(8, kClearRoadblock, kSecondClearedOther)) return;
+secondClearedOther:
+    call.leave(a0, call.reg(s0) + 0x420);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kAnimationStart, kSecondClosing)) return;
+secondClosing:
+    call.leave(a0, call.reg(s0) + 0x438);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(a1, 1);
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0x58);
+    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.leave(sp, call.sp() + 0x60);
+    call.jumpGuest(kAnimationStart);
+    return;
+done:
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0x58);
+    f[20] = call.read<uint32_t>(call.sp() + 0x50);
+    call.leave(sp, call.sp() + 0x60);
+    return;
+}
+TMB_RESUMES(0x18d030, 0x18d08cu, 0x18d098u, 0x18d0dcu, 0x18d0ecu, 0x18d0fcu, 0x18d110u, 0x18d130u, 0x18d150u, 0x18d190u, 0x18d19cu, 0x18d1ecu, 0x18d1f8u, 0x18d230u, 0x18d248u, 0x18d254u, 0x18d278u, 0x18d284u, 0x18d290u, 0x18d29cu, 0x18d2b8u, 0x18d2d4u, 0x18d31cu, 0x18d328u, 0x18d334u);
+TMB_WAITS(0x18d030);
+
+// void HighwayDirector::update(Vehicle *car): keeps traffic around the car's segment (getVehicleSegment; segments
+// +0x1e4, lanes per segment +0x1e8, the highway +0 (+0x2440 lanes)). Off the highway: the tail jump
+// pruneAllVehicles. Else the segments up to 2 behind and from 2 ahead are pruned (pruneSegment), notifyOfOncoming,
+// and the density masks of the segments around (segment - 1 .. + 1, getSegmentDensityMask(this, i, +0x1ec * 0.5,
+// 1.5 short of the last segment)) are ORed. A new segment (+0xc the last one) populates the one beyond it
+// (populateSegment(this, 2 * new - old, mask)) and resets the clock +0x10 to 0 and the spawn credit +0x14 to
+// mathfRandf(0, 1). On the same segment, with the clock past 58 and a segment behind, each lane of the segment
+// behind not in the mask adds +0x1ec to the credit; an occupied waypoint (+0xc) takes 1 back, else a credit of 1 or
+// more spawns (spawn(this, waypoint)) and takes 1 back, a failed spawn ends it; then the clock is 0. Else the clock
+// counts up by 1. s1 this, fp the car, s4 the segment, s7/s5 the segments around, s3 the mask, s0 the waypoint, s2
+// the lane.
+TMB_ROUTINE(0x18d9c8, "update__15HighwayDirectorP7Vehicle", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetVehicleSegment = 0x18d920, kNotifyOfOncoming = 0x18e1d0, kGetSegmentDensityMask = 0x18e4b8, kPopulateSegment = 0x18e648, kSpawn = 0x18e768, kPruneAllVehicles = 0x18e7e8, kPruneSegment = 0x18e890, kMathfRandf = 0x1dc1d0, kSegment = 0x18da0c, kPrunedBehind = 0x18da98, kPrunedAhead = 0x18dad8, kNotified = 0x18daf8, kMasked = 0x18db3c, kPopulated = 0x18db7c, kCredited = 0x18db94, kSpawned = 0x18dc60, kPruneBehind = 0x18da90, kPruneAhead = 0x18dad0, kMask = 0x18db28, kNextLane = 0x18dbf8, kCreditKept = 0x18dbf0, kCreditSpent = 0x18dbe8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSegment:
+        goto segment;
+    case kPruneBehind:
+        goto pruneBehind;
+    case kPrunedBehind:
+        goto prunedBehind;
+    case kPruneAhead:
+        goto pruneAhead;
+    case kPrunedAhead:
+        goto prunedAhead;
+    case kNotified:
+        goto notified;
+    case kMask:
+        goto mask;
+    case kMasked:
+        goto masked;
+    case kPopulated:
+        goto populated;
+    case kCredited:
+        goto credited;
+    case kCreditSpent:
+        goto creditSpent;
+    case kCreditKept:
+        goto creditKept;
+    case kNextLane:
+        goto nextLane;
+    case kSpawned:
+        goto spawned;
+    default:
+        return;
+    }
+    call.open64(0xb0, {{fp, 0x80}, {s1, 0x10}, {s7, 0x70}, {s5, 0x50}, {s4, 0x40}, {ra, 0x90}, {s6, 0x60}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
+    call.move(fp, a1);
+    call.move(s1, a0);
+    call.leave(s7, 0);
+    call.write<uint32_t>(call.sp() + 0xa8, f[21]);
+    call.write<uint32_t>(call.sp() + 0xa0, f[20]);
+    if (call.callGuest(8, kGetVehicleSegment, kSegment)) return;
+segment:
+    call.move(s4, v0);
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x1e4));
+    call.leave(a1, call.reg(s4) + 1);
+    call.leave(a0, call.reg(s4) - 0x1);
+    call.leave(v1, static_cast<int64_t>(call.reg64(s4)) < 1);
+    call.leave(s5, call.reg(a2) - 0x1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(a2)));
+    if (call.reg64(v1) == 0)
+        call.leave64(s7, call.reg64(a0));
+    if (call.reg64(v0) != 0)
+        call.leave64(s5, call.reg64(a1));
+    if (static_cast<int64_t>(call.reg64(s4)) < 0)
+        goto offHighway;
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s4)));
+    call.leave(s2, call.reg(s4) - 0x2);
+    if (call.reg64(v0) == 0)
+        goto prune;
+offHighway:
+    call.move(a0, s1);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0xa8);
+    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave(sp, call.sp() + 0xb0);
+    call.jumpGuest(kPruneAllVehicles);
+    return;
+prune:
+    call.leave(s0, 0);
+    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
+        goto noneBehind;
+    call.leave(s3, call.reg(s4) + 2);
+    call.leave(s6, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(s7)));
+    call.move(a1, s0);
+pruneBehind:
+    call.move(a0, s1);
+    if (call.callGuest(8, kPruneSegment, kPrunedBehind)) return;
+prunedBehind:
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s2)));
+    call.move(a1, s0);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kPruneBehind)) return;
+        goto pruneBehind;
+    }
+    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x1e4));
+    goto ahead;
+noneBehind:
+    call.leave(s3, call.reg(s4) + 2);
+    call.leave(s6, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(s7)));
+ahead:
+    call.move(s0, s3);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(a2)));
+    call.move(a1, fp);
+    if (call.reg64(v0) == 0)
+        goto notify;
+    call.move(a1, s0);
+pruneAhead:
+    call.move(a0, s1);
+    if (call.callGuest(8, kPruneSegment, kPrunedAhead)) return;
+prunedAhead:
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1e4));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
+    call.move(a1, s0);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kPruneAhead)) return;
+        goto pruneAhead;
+    }
+    call.move(a1, fp);
+notify:
+    call.move(a0, s1);
+    if (call.callGuest(8, kNotifyOfOncoming, kNotified)) return;
+notified:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1e4));
+    call.leave(at, 0x3f000000); // 0.5f
+    f[20] = call.reg(at);
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s3, 0);
+    if (call.reg64(v0) == 0)
+        goto masks;
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[20] = call.reg(at);
+masks:
+    call.move(s0, s7);
+    if (call.reg64(s6) != 0)
+        goto segmentChanged;
+    f[12] = call.read<uint32_t>(call.reg(s1) + 0x1ec);
+mask:
+    call.move(a1, s0);
+    call.move(a0, s1);
+    call.leave(s0, call.reg(s0) + 1);
+    f[12] = bozo::fmul(ctx, f[12], f[20]);
+    if (call.callGuest(8, kGetSegmentDensityMask, kMasked)) return;
+masked:
+    call.leave64(s3, call.reg64(s3) | call.reg64(v0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(s0)));
+    if (call.reg64(v0) == 0)
+    {
+        f[12] = call.read<uint32_t>(call.reg(s1) + 0x1ec);
+        if (call.checkpoint(32, kMask)) return;
+        goto mask;
+    }
+segmentChanged:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xc));
+    {
+        const bool c = call.reg64(s4) == call.reg64(v0);
+        call.leave(v0, call.reg(s4) - call.reg(v0));
+        if (c)
+            goto sameSegment;
+    }
+    call.leave(a1, call.reg(s4) + call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(a1)) < 0)
+    {
+        call.write<uint32_t>(call.reg(s1) + 0x10, 0);
+        goto newSegment;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1e4));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.move(a2, s3);
+    if (call.reg64(v0) == 0)
+        goto populated;
+    call.move(a0, s1);
+    if (call.callGuest(8, kPopulateSegment, kPopulated)) return;
+populated:
+    call.write<uint32_t>(call.reg(s1) + 0x10, 0);
+newSegment:
+    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(s4));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[13] = call.reg(at);
+    f[12] = call.read<uint32_t>(call.reg(s1) + 0x10);
+    if (call.callGuest(8, kMathfRandf, kCredited)) return;
+credited:
+    call.write<uint32_t>(call.reg(s1) + 0x14, f[0]);
+    goto done;
+sameSegment:
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x10);
+    if (static_cast<int64_t>(call.reg64(s7)) <= 0)
+        goto tick;
+    call.leave(at, 0x42680000); // 58.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave(s2, 0);
+    if (!bozo::fcond(ctx))
+        goto tick;
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1e8));
+    call.leave(a0, call.read<uint32_t>(call.reg(s1)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s7), call.reg(v0)));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[21] = call.reg(at);
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2440));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(s0, call.reg(a0) + call.reg(v0));
+    goto lane;
+creditSpent:
+    call.leave(a0, call.read<uint32_t>(call.reg(s1)));
+    f[0] = bozo::fsub(ctx, f[0], f[20]);
+creditKept:
+    call.write<uint32_t>(call.reg(s1) + 0x14, f[0]);
+    call.leave(s2, call.reg(s2) + 1);
+nextLane:
+    call.leave(s0, call.reg(s0) + 0x10);
+lane:
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2440));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s3)) >> (call.reg(s2) & 31u)));
+        if (c)
+            goto clockReset;
+    }
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(s2, call.reg(s2) + 1);
+        if (call.checkpoint(32, kNextLane)) return;
+        goto nextLane;
+    }
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x14);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x1ec);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    f[0] = bozo::fadd(ctx, f[0], f[1]);
+    call.write<uint32_t>(call.reg(s1) + 0x14, f[0]);
+    if (call.reg64(v0) == 0)
+        goto credit;
+    f[0] = bozo::fsub(ctx, f[0], f[21]);
+    if (call.checkpoint(32, kCreditKept)) return;
+    goto creditKept;
+credit:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[20] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        call.leave(s2, call.reg(s2) + 1);
+        if (call.checkpoint(32, kNextLane)) return;
+        goto nextLane;
+    }
+    call.move(a0, s1);
+    call.move(a1, s0);
+    if (call.callGuest(8, kSpawn, kSpawned)) return;
+spawned:
+    if (call.reg64(v0) != 0)
+    {
+        f[0] = call.read<uint32_t>(call.reg(s1) + 0x14);
+        if (call.checkpoint(32, kCreditSpent)) return;
+        goto creditSpent;
+    }
+clockReset:
+    call.write<uint32_t>(call.reg(s1) + 0x10, 0);
+    goto done;
+tick:
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s1) + 0x10, f[0]);
+done:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    f[21] = call.read<uint32_t>(call.sp() + 0xa8);
+    f[20] = call.read<uint32_t>(call.sp() + 0xa0);
+    call.leave(sp, call.sp() + 0xb0);
+    return;
+}
+TMB_RESUMES(0x18d9c8, 0x18da0cu, 0x18da90u, 0x18da98u, 0x18dad0u, 0x18dad8u, 0x18daf8u, 0x18db28u, 0x18db3cu, 0x18db7cu, 0x18db94u, 0x18dbe8u, 0x18dbf0u, 0x18dbf8u, 0x18dc60u);
+TMB_WAITS(0x18d9c8);
+
+// void HighwayDirector::update(Vehicle *car, Vehicle *car2): the two-car form of update(car). Both cars' segments
+// (getVehicleSegment, kept at sp and sp + 4) must be on the highway (else pruneAllVehicles); the segments outside
+// both cars' -2..+2 windows are pruned, notifyOfOncoming for both, and per car (index 1 then 0) the density mask of
+// its segments around (getSegmentDensityMask, at sp + 0x10 + 4 * index, cleared first by 0x21d0b8 (a memset of 8
+// bytes)); the car ahead's mask also takes the other's. Each car has its record at +0xc + 12 * index (+0 its last
+// segment, +4 the clock, +8 the spawn credit), handled as update(car) does, a segment only repopulated when not within
+// a segment of the other car's, spawning only on its own segment. s3 this, s6 car, s7 car2 (later 12), fp sp + 0x10,
+// s5 the car index, s0 the record offset (then the waypoint), s1 the waypoint, s2 the lane.
+TMB_ROUTINE(0x18dcc0, "update__15HighwayDirectorP7VehicleT1", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGetVehicleSegment = 0x18d920, kNotifyOfOncoming = 0x18e1d0, kGetSegmentDensityMask = 0x18e4b8, kPopulateSegment = 0x18e648, kSpawn = 0x18e768, kPruneAllVehicles = 0x18e7e8, kPruneSegment = 0x18e890, kMathfRandf = 0x1dc1d0, kMemset = 0x21d0b8, kSegment = 0x18dd04, kSegment2 = 0x18dd14, kPrunedAll = 0x18dd70, kPrunedBehind = 0x18ddb0, kPrunedBetween = 0x18de08, kPrunedAhead = 0x18de38, kNotified = 0x18de58, kNotified2 = 0x18de68, kMasksCleared = 0x18de78, kMasked = 0x18def0, kPopulated = 0x18dfe4, kCredited = 0x18e01c, kSpawned = 0x18e12c, kPruneBehind = 0x18dda8, kPruneBetween = 0x18de00, kPruneAhead = 0x18de30, kMask = 0x18ded8, kCarMask = 0x18de80, kLane = 0x18e0c0, kCar = 0x18df70
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSegment:
+        goto segment;
+    case kSegment2:
+        goto segment2;
+    case kPrunedAll:
+        goto prunedAll;
+    case kPruneBehind:
+        goto pruneBehind;
+    case kPrunedBehind:
+        goto prunedBehind;
+    case kPruneBetween:
+        goto pruneBetween;
+    case kPrunedBetween:
+        goto prunedBetween;
+    case kPruneAhead:
+        goto pruneAhead;
+    case kPrunedAhead:
+        goto prunedAhead;
+    case kNotified:
+        goto notified;
+    case kNotified2:
+        goto notified2;
+    case kMasksCleared:
+        goto masksCleared;
+    case kCarMask:
+        goto carMask;
+    case kMask:
+        goto mask;
+    case kMasked:
+        goto masked;
+    case kCar:
+        goto car;
+    case kPopulated:
+        goto populated;
+    case kCredited:
+        goto credited;
+    case kLane:
+        goto lane;
+    case kSpawned:
+        goto spawned;
+    default:
+        return;
+    }
+    call.open64(0xe0, {{s6, 0x90}, {s3, 0x60}, {s7, 0xa0}, {ra, 0xc0}, {fp, 0xb0}, {s5, 0x80}, {s4, 0x70}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
+    call.move(s6, a1);
+    call.move(s3, a0);
+    call.move(s7, a2);
+    call.write<uint32_t>(call.sp() + 0xd8, f[21]);
+    call.write<uint32_t>(call.sp() + 0xd0, f[20]);
+    if (call.callGuest(8, kGetVehicleSegment, kSegment)) return;
+segment:
+    call.write<uint32_t>(call.sp(), call.reg(v0));
+    call.move(a0, s3);
+    call.move(a1, s7);
+    if (call.callGuest(8, kGetVehicleSegment, kSegment2)) return;
+segment2:
+    call.leave(a0, call.read<uint32_t>(call.sp()));
+    call.move(v1, v0);
+    call.write<uint32_t>(call.sp() + 4, call.reg(v1));
+    call.move(a2, a0);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v1)));
+    call.move(a1, a0);
+    if (call.reg64(v0) != 0)
+        goto checkFirst;
+    goto ordered;
+    call.move(a1, a0);
+ordered:
+    call.move(a1, v1);
+    call.move(v1, a0);
+checkFirst:
+    if (static_cast<int64_t>(call.reg64(a2)) < 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+        goto checkSecond;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x1e4));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a0)));
+    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    if (call.reg64(v0) == 0)
+        goto onHighway;
+checkSecond:
+    if (static_cast<int64_t>(call.reg64(a0)) < 0)
+        goto offHighway;
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x1e4));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a0)));
+    call.leave(s1, call.reg(a1) - 0x2);
+    if (call.reg64(v0) == 0)
+        goto prune;
+offHighway:
+    call.move(a0, s3);
+    if (call.callGuest(8, kPruneAllVehicles, kPrunedAll)) return;
+prunedAll:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+    goto done;
+onHighway:
+    call.leave(s1, call.reg(a1) - 0x2);
+prune:
+    call.leave(s0, 0);
+    if (static_cast<int64_t>(call.reg64(s1)) <= 0)
+        goto noneBehind;
+    call.leave(s5, call.reg(v1) + 2);
+    call.leave(s2, call.reg(v1) - 0x2);
+    call.leave(v0, call.reg(s3) + 0xc);
+    call.leave(v1, call.reg(s3) + 0x10);
+    call.write<uint32_t>(call.sp() + 0x24, call.reg(v0));
+    call.leave(s4, call.reg(a1) + 2);
+    call.write<uint32_t>(call.sp() + 0x28, call.reg(v1));
+    call.leave(fp, call.sp() + 0x10);
+    call.move(a1, s0);
+pruneBehind:
+    call.move(a0, s3);
+    if (call.callGuest(8, kPruneSegment, kPrunedBehind)) return;
+prunedBehind:
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1)));
+    call.move(a1, s0);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kPruneBehind)) return;
+        goto pruneBehind;
+    }
+    call.move(s0, s4);
+    goto between;
+noneBehind:
+    call.leave(s4, call.reg(a1) + 2);
+    call.leave(v0, call.reg(s3) + 0x10);
+    call.leave(a1, call.reg(s3) + 0xc);
+    call.write<uint32_t>(call.sp() + 0x28, call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0x24, call.reg(a1));
+    call.leave(s5, call.reg(v1) + 2);
+    call.leave(s2, call.reg(v1) - 0x2);
+    call.leave(fp, call.sp() + 0x10);
+    call.move(s0, s4);
+between:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s2)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x1e4));
+        goto ahead;
+    }
+    call.move(a1, s0);
+pruneBetween:
+    call.move(a0, s3);
+    if (call.callGuest(8, kPruneSegment, kPrunedBetween)) return;
+prunedBetween:
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s2)));
+    call.move(a1, s0);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kPruneBetween)) return;
+        goto pruneBetween;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x1e4));
+ahead:
+    call.move(s0, s5);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
+    call.move(a1, s6);
+    if (call.reg64(v0) == 0)
+        goto notify;
+    call.move(a1, s0);
+pruneAhead:
+    call.move(a0, s3);
+    if (call.callGuest(8, kPruneSegment, kPrunedAhead)) return;
+prunedAhead:
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x1e4));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
+    call.move(a1, s0);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kPruneAhead)) return;
+        goto pruneAhead;
+    }
+    call.move(a1, s6);
+notify:
+    call.move(a0, s3);
+    if (call.callGuest(8, kNotifyOfOncoming, kNotified)) return;
+notified:
+    call.leave(s5, 0xffffffff);
+    call.move(a1, s7);
+    call.move(a0, s3);
+    if (call.callGuest(8, kNotifyOfOncoming, kNotified2)) return;
+notified2:
+    call.move(a0, fp);
+    call.leave(a1, 0);
+    call.leave(a2, 8);
+    if (call.callGuest(8, kMemset, kMasksCleared)) return;
+masksCleared:
+    call.leave(a3, 1);
+    call.leave(s4, call.reg(a3) << 2);
+carMask:
+    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x1e4));
+    call.leave(v0, call.sp() + call.reg(s4));
+    call.leave(at, 0x3f000000); // 0.5f
+    f[20] = call.reg(at);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s1, call.reg(v1) - 0x1);
+    call.move(a1, s1);
+    call.leave(a2, call.reg(a0) + 1);
+    call.leave(a0, call.reg(a0) - 0x1);
+    call.leave(v1, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v1)));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(a0)));
+    if (call.reg64(v1) != 0)
+        call.leave64(s1, call.reg64(a2));
+    call.leave(a1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a1)));
+    if (call.reg64(v0) == 0)
+        call.leave64(a0, 0);
+    if (call.reg64(a1) == 0)
+        goto masks;
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[20] = call.reg(at);
+masks:
+    call.move(s0, a0);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s0)));
+    call.leave(s2, call.reg(a3) - 0x1);
+    if (call.reg64(v0) != 0)
+        goto noMask;
+mask:
+    f[12] = call.read<uint32_t>(call.reg(s3) + 0x1ec);
+    call.move(a1, s0);
+    call.move(a0, s3);
+    call.leave(s0, call.reg(s0) + 1);
+    f[12] = bozo::fmul(ctx, f[12], f[20]);
+    if (call.callGuest(8, kGetSegmentDensityMask, kMasked)) return;
+masked:
+    call.leave(a0, call.reg(fp) + call.reg(s4));
+    call.leave(a1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s0)));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave64(v1, call.reg64(v1) | call.reg64(v0));
+    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    if (call.reg64(a1) == 0)
+    {
+        if (call.checkpoint(32, kMask)) return;
+        goto mask;
+    }
+    call.move(a3, s2);
+    goto nextCarMask;
+noMask:
+    call.move(a3, s2);
+nextCarMask:
+    call.leave(s4, call.reg(a3) << 2);
+    if (static_cast<int64_t>(call.reg64(a3)) >= 0)
+    {
+        if (call.checkpoint(32, kCarMask)) return;
+        goto carMask;
+    }
+    call.leave(v0, call.read<uint32_t>(call.sp()));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(call.sp() + 0x10));
+        if (c)
+            goto secondAhead;
+    }
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
+    goto cars;
+secondAhead:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x10));
+    call.leave64(v0, call.reg64(v0) | call.reg64(v1));
+    call.write<uint32_t>(call.sp() + 0x14, call.reg(v0));
+cars:
+    call.leave(v1, call.reg(s3) + 0x14);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[21] = call.reg(at);
+    call.write<uint32_t>(call.sp() + 0x20, call.reg(v1));
+    call.leave(s5, 1);
+    call.leave(s7, 0xc);
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x24));
+car:
+    call.leave(s6, call.reg(s5) << 2);
+    ctx->lo = call.reg64(v0);
+    call.leave64(v1, bozo::madd(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
+    call.leave(v0, call.sp() + call.reg(s6));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a2, call.reg64(s5) < 0x1ull);
+    if (call.reg64(a0) == call.reg64(v1))
+        goto sameSegment;
+    call.leave(v0, call.reg(a0) - call.reg(v1));
+    call.leave(a1, call.reg(a0) + call.reg(v0));
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
+    if (static_cast<int64_t>(call.reg64(a1)) < 0)
+        goto newSegment;
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x1e4));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(a2) << 2);
+        if (c)
+            goto populated;
+    }
+    call.leave(v1, call.sp() + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg(v1) - 0x1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(fp) + call.reg(s6));
+        if (c)
+            goto populate;
+    }
+    call.leave(v0, call.reg(v1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a1)));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(fp) + call.reg(s6));
+        if (c)
+            goto populated;
+    }
+populate:
+    call.move(a0, s3);
+    call.leave(a2, call.read<uint32_t>(call.reg(v0)));
+    if (call.callGuest(8, kPopulateSegment, kPopulated)) return;
+populated:
+    call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
+newSegment:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x28));
+    call.leave(v0, call.sp() + call.reg(s6));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[13] = call.reg(at);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s4, call.reg(s5) - 0x1);
+    call.leave(v1, call.reg(a1) + call.reg(s0));
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x24));
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.leave(v0, call.reg(a1) + call.reg(s0));
+    f[12] = call.read<uint32_t>(call.reg(v1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    if (call.callGuest(8, kMathfRandf, kCredited)) return;
+credited:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(s0, call.reg(v0) + call.reg(s0));
+    call.write<uint32_t>(call.reg(s0), f[0]);
+    goto nextCar;
+sameSegment:
+    call.leave(v0, call.reg(a2) << 2);
+    call.leave(a1, static_cast<int64_t>(call.reg64(a0)) < 1);
+    call.leave(v1, call.sp() + call.reg(v0));
+    call.leave(a0, call.reg(a0) - 0x1);
+    call.leave(v1, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(a1) != 0)
+        call.leave64(a0, 0);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v1)));
+    call.leave(a1, 0);
+    if (call.reg64(v0) != 0)
+        goto ownSegment;
+    call.leave(v0, call.reg(v1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a0)));
+    if (call.reg64(v0) == 0)
+        goto spawnCheck;
+ownSegment:
+    call.leave(a1, 1);
+spawnCheck:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x28));
+    if (call.reg64(a1) == 0)
+        goto notOwn;
+    call.leave(s4, call.reg(s5) - 0x1);
+    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+        goto tick;
+    call.leave(at, 0x42680000); // 58.0f
+    f[1] = call.reg(at);
+    ctx->lo = call.reg64(v1);
+    call.leave64(v0, bozo::madd(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(s2, 0);
+    if (!bozo::fcond(ctx))
+        goto tick;
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x1e8));
+    call.leave(a2, call.read<uint32_t>(call.reg(s3)));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
+    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x2440));
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(s1, call.reg(a2) + call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+        goto noLanes;
+    call.leave(s4, call.reg(s5) - 0x1);
+lane:
+    call.leave(v1, call.reg(fp) + call.reg(s6));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> (call.reg(s2) & 31u)));
+    call.leave64(v0, call.reg64(v0) & 0x1ull);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x2440));
+        goto nextLane;
+    }
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x20));
+    f[0] = call.read<uint32_t>(call.reg(s3) + 0x1ec);
+    ctx->lo = call.reg64(v0);
+    call.leave64(s0, bozo::madd(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xc));
+    f[1] = call.read<uint32_t>(call.reg(s0));
+    f[0] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(s0), f[0]);
+    if (call.reg64(v0) == 0)
+        goto credit;
+    f[0] = bozo::fsub(ctx, f[0], f[21]);
+    call.write<uint32_t>(call.reg(s0), f[0]);
+credit:
+    f[0] = call.read<uint32_t>(call.reg(s0));
+    call.leave(at, 0x3f800000); // 1.0f
+    f[20] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
+    call.move(a0, s3);
+    if (!bozo::fcond(ctx))
+        goto nextLaneLoaded;
+    call.move(a1, s1);
+    if (call.callGuest(8, kSpawn, kSpawned)) return;
+spawned:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x28));
+    if (call.reg64(v0) == 0)
+        goto clockReset;
+    f[0] = call.read<uint32_t>(call.reg(s0));
+    call.leave(a2, call.read<uint32_t>(call.reg(s3)));
+    f[0] = bozo::fsub(ctx, f[0], f[20]);
+    call.write<uint32_t>(call.reg(s0), f[0]);
+nextLaneLoaded:
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x2440));
+nextLane:
+    call.leave(s2, call.reg(s2) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(s1, call.reg(s1) + 0x10);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kLane)) return;
+        goto lane;
+    }
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x28));
+    goto clockReset;
+noLanes:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x28));
+clockReset:
+    ctx->lo = call.reg64(v1);
+    call.leave64(v0, bozo::madd(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
+    call.write<uint32_t>(call.reg(v0), 0);
+    goto nextCar;
+notOwn:
+    call.leave(s4, call.reg(s5) - 0x1);
+tick:
+    ctx->lo = call.reg64(v1);
+    call.leave64(v0, bozo::madd(ctx->hi, ctx->lo, call.reg(s5), call.reg(s7)));
+    f[0] = call.read<uint32_t>(call.reg(v0));
+    f[0] = bozo::fadd(ctx, f[0], f[21]);
+    call.write<uint32_t>(call.reg(v0), f[0]);
+nextCar:
+    call.move(s5, s4);
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x24));
+    if (static_cast<int64_t>(call.reg64(s5)) >= 0)
+    {
+        if (call.checkpoint(32, kCar)) return;
+        goto car;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
+done:
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x30));
+    f[21] = call.read<uint32_t>(call.sp() + 0xd8);
+    f[20] = call.read<uint32_t>(call.sp() + 0xd0);
+    call.leave(sp, call.sp() + 0xe0);
+    return;
+}
+TMB_RESUMES(0x18dcc0, 0x18dd04u, 0x18dd14u, 0x18dd70u, 0x18dda8u, 0x18ddb0u, 0x18de00u, 0x18de08u, 0x18de30u, 0x18de38u, 0x18de58u, 0x18de68u, 0x18de78u, 0x18de80u, 0x18ded8u, 0x18def0u, 0x18df70u, 0x18dfe4u, 0x18e01cu, 0x18e0c0u, 0x18e12cu);
+TMB_WAITS(0x18dcc0);

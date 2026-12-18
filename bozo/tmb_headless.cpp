@@ -16,6 +16,7 @@
 // frame's end (the game's loop: uiTitle_Main__Fv at the title), the Shell (the menus' object, gp - 0x4148) and the
 // overrides that ran.
 #include "tmb_host.h"
+#include "tmb_native_blocks.h"
 #include "tmb_port.h"
 #include "tmb/decomp/routine.h"
 #include "tmb_state.h"
@@ -218,9 +219,9 @@ int main(int argc, char **argv)
             int32_t now = -1;
             if (gp)
             {
-                std::memcpy(&shell, d.runtime().memory.ram() + ((gp - 0x4148u) & 0x1FFFFFCu), 4);
+                std::memcpy(&shell, tmb::blocks::guestAt(d.runtime().memory.ram(), (gp - 0x4148u) & 0x1FFFFFCu, 4), 4);
                 if (fn == "uiMain__Fv")
-                    std::memcpy(&now, d.runtime().memory.ram() + ((gp - 0x3D2Cu) & 0x1FFFFFCu), 4);
+                    std::memcpy(&now, tmb::blocks::guestAt(d.runtime().memory.ram(), (gp - 0x3D2Cu) & 0x1FFFFFCu, 4), 4);
             }
             if (now != screen)
             {

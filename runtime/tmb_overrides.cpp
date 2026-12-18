@@ -316,7 +316,7 @@ namespace
             if (take == 0u)
                 return;
             for (uint32_t i = 0; i < take; ++i)
-                rdram[(i < length0 ? area0 + i : area1 + (i - length0)) & 0x1FFFFFFu] = g_moviePcm[i];
+                *tmb::blocks::guestAt(rdram, (i < length0 ? area0 + i : area1 + (i - length0)) & 0x1FFFFFFu, 1) = g_moviePcm[i];
             g_moviePcm.erase(g_moviePcm.begin(), g_moviePcm.begin() + take);
 
             uint32_t ringBytes = take;
@@ -353,7 +353,7 @@ namespace
             const uint32_t bytes = length - 4u;
             const uint32_t first = std::min(bytes, ringEnd - source);
             for (uint32_t i = 0; i < bytes; ++i)
-                g_moviePcm.push_back(rdram[(i < first ? source + i : readBuf + (i - first)) & 0x1FFFFFFu]);
+                g_moviePcm.push_back(*tmb::blocks::guestAt(rdram, (i < first ? source + i : readBuf + (i - first)) & 0x1FFFFFFu, 1));
             feedMoviePcm(rdram);
         }
         if (g_traceMovie && g_pcmCalls < 8u)
@@ -469,7 +469,7 @@ namespace
         std::cerr << std::hex << "[tmb:snd] #" << std::dec << n << " cmd=0x" << std::hex << command << " argc=" << std::dec << count;
         for (int32_t i = 0; i < count && i < 6; ++i)
         {
-            std::cerr << std::hex << " 0x" << *reinterpret_cast<const uint32_t *>(rdram + ((args + 4u * static_cast<uint32_t>(i)) & 0x1FFFFFFu));
+            std::cerr << std::hex << " 0x" << *reinterpret_cast<const uint32_t *>(tmb::blocks::guestAt(rdram, (args + 4u * static_cast<uint32_t>(i)) & 0x1FFFFFFu, 4));
         }
         std::cerr << std::dec << std::endl;
         tmb::original(snd_SendIOPCommandAndWait_0x1bbfc0, rdram, ctx, runtime);
@@ -512,7 +512,8 @@ namespace
         tmb::widescreen::update(rdram, ctx, runtime, true); // widescreen: the match's views (runtime/tmb_widescreen.cpp)
         tmb::native::onFrameEnd(); // TMB_NATIVE: publish the frame's native draws
         tmb::original(timerEndOfRealTimeProcessing__Fv_0x1f67f0, rdram, ctx, runtime);
-        int32_t *frameTicks = reinterpret_cast<int32_t *>(rdram + ((gp + kFrameTicksGpOffset) & 0x1FFFFFFu));
+        int32_t *frameTicks =
+            reinterpret_cast<int32_t *>(tmb::blocks::guestAt(rdram, (gp + kFrameTicksGpOffset) & 0x1FFFFFFu, 4));
         if (*frameTicks > g_maxFrameTicks)
             *frameTicks = g_maxFrameTicks;
     }
@@ -698,7 +699,7 @@ namespace
 
     int32_t *gpGlobal(uint8_t *rdram, int32_t offset)
     {
-        return reinterpret_cast<int32_t *>(rdram + ((g_substeps.gp + offset) & 0x1FFFFFFu));
+        return reinterpret_cast<int32_t *>(tmb::blocks::guestAt(rdram, (g_substeps.gp + offset) & 0x1FFFFFFu, 4));
     }
 
     void runSubstep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -875,21 +876,21 @@ namespace
         if (s_playerInterval != 0u && g_theGame != 0u && ++s_playerUpdates % s_playerInterval == 0u)
         {
             float health = 0.0f;
-            std::memcpy(&health, rdram + ((0x00257B50u + 1012u) & 0x1FFFFFFu), 4);
+            std::memcpy(&health, tmb::blocks::guestAt(rdram, 0x00257B50u + 1012u, 4), 4);
             if (health > 0.0f)
             {
-                rdram[0x00257B50u + 0x475u] = 1u; // takes hits (0 in a story started past the first level)
+                *tmb::blocks::guestAt(rdram, 0x00257B50u + 0x475u, 1) = 1u; // takes hits (0 in a story started past the first level)
                 R5900Context call = *ctx;
                 SET_GPR_U32(&call, 4, 0x00257B50u);
                 SET_GPR_U32(&call, 5, 0x00257B50u);
                 SET_GPR_U32(&call, 6, 10000u);
                 // The attacker: the first opponent still alive (the player's own index, 0, does no damage).
                 int32_t count = 0, attacker = 1;
-                std::memcpy(&count, rdram + ((g_theGame + 0x001B3DB4u) & 0x1FFFFFFu), 4);
+                std::memcpy(&count, tmb::blocks::guestAt(rdram, (g_theGame + 0x001B3DB4u) & 0x1FFFFFFu, 4), 4);
                 for (int32_t index = 1; index < std::min(count, 64); ++index)
                 {
                     float other = 0.0f;
-                    std::memcpy(&other, rdram + ((g_theGame + static_cast<uint32_t>(index) * 0x2D00u + 1012u) & 0x1FFFFFFu), 4);
+                    std::memcpy(&other, tmb::blocks::guestAt(rdram, (g_theGame + static_cast<uint32_t>(index) * 0x2D00u + 1012u) & 0x1FFFFFFu, 4), 4);
                     if (other > 0.0f)
                     {
                         attacker = index;
@@ -898,7 +899,7 @@ namespace
                 }
                 SET_GPR_U32(&call, 7, static_cast<uint32_t>(attacker));
                 tmb::original(vehicleTakeHit__7VehicleP8_fvectorii_0x1ad208, rdram, &call, runtime);
-                std::memcpy(&health, rdram + ((0x00257B50u + 1012u) & 0x1FFFFFFu), 4);
+                std::memcpy(&health, tmb::blocks::guestAt(rdram, 0x00257B50u + 1012u, 4), 4);
                 std::fprintf(stderr, "[tmb:kill] player 1 hit by vehicle %d: health %.0f\n", attacker, health);
             }
         }
@@ -906,13 +907,13 @@ namespace
         if (s_interval == 0u || g_theGame == 0u || ++s_updates % s_interval != 0u)
             return;
         int32_t count = 0;
-        std::memcpy(&count, rdram + ((g_theGame + 0x001B3DB4u) & 0x1FFFFFFu), 4);
+        std::memcpy(&count, tmb::blocks::guestAt(rdram, (g_theGame + 0x001B3DB4u) & 0x1FFFFFFu, 4), 4);
         int killed = 0;
         for (int32_t index = 0; index < std::min(count, 64); ++index)
         {
             const uint32_t vehicle = g_theGame + static_cast<uint32_t>(index) * 0x2D00u;
             float health = 0.0f;
-            std::memcpy(&health, rdram + ((vehicle + 1012u) & 0x1FFFFFFu), 4);
+            std::memcpy(&health, tmb::blocks::guestAt(rdram, (vehicle + 1012u) & 0x1FFFFFFu, 4), 4);
             if (vehicle == 0x00257B50u || !(health > 0.0f))
                 continue;
             R5900Context call = *ctx;
@@ -1009,7 +1010,7 @@ namespace
         {
             const uint32_t vehicle = getRegU32(ctx, 4);
             float p[3];
-            std::memcpy(p, rdram + ((vehicle + 0x260u) & 0x1FFFFFFu), sizeof(p));
+            std::memcpy(p, tmb::blocks::guestAt(rdram, (vehicle + 0x260u) & 0x1FFFFFFu, sizeof(p)), sizeof(p));
             std::fprintf(g_posTrace, "%llu %x %.2f %.2f %.2f\n",
                          static_cast<unsigned long long>(bozo::port::vblankCount(runtime)), vehicle, p[0], p[1],
                          p[2]);
@@ -1018,11 +1019,11 @@ namespace
         {
             if (g_blackbox.empty())
                 g_blackbox.resize(kBlackboxFrames * kVehicleBytes);
-            std::memcpy(g_blackbox.data() + (g_blackboxNext % kBlackboxFrames) * kVehicleBytes, rdram + kPlayerVehicle,
+            std::memcpy(g_blackbox.data() + (g_blackboxNext % kBlackboxFrames) * kVehicleBytes, tmb::blocks::guestAt(rdram, kPlayerVehicle, kVehicleBytes),
                         kVehicleBytes);
             ++g_blackboxNext;
             float pos[3];
-            std::memcpy(pos, rdram + kPlayerVehicle + 0x260u, sizeof(pos));
+            std::memcpy(pos, tmb::blocks::guestAt(rdram, kPlayerVehicle + 0x260u, sizeof(pos)), sizeof(pos));
             if (!(std::fabs(pos[0]) < 50000.0f && std::fabs(pos[1]) < 50000.0f && std::fabs(pos[2]) < 50000.0f))
             {
                 g_blackboxDumped = true;
@@ -1113,12 +1114,12 @@ namespace
         t.next = now + t.period;
         const int type = t.type++;
         float target[4];
-        std::memcpy(target, rdram + kPlayerVehicle + kVehiclePosition, sizeof(target));
+        std::memcpy(target, tmb::blocks::guestAt(rdram, kPlayerVehicle + kVehiclePosition, sizeof(target)), sizeof(target));
         target[3] = 1.0f;
         t.ra = getRegU32(ctx, 31);
         t.sp = getRegU32(ctx, 29);
         const uint32_t sp = (t.sp - 0x40u) & ~0xFu; // the vector above the callee's frame
-        std::memcpy(rdram + ((sp + 0x10u) & 0x1FFFFFFu), target, sizeof(target));
+        std::memcpy(tmb::blocks::guestAt(rdram, (sp + 0x10u) & 0x1FFFFFFu, sizeof(target)), target, sizeof(target));
         SET_GPR_U32(ctx, 29, sp);
         SET_GPR_U32(ctx, 4, sp + 0x10u);
         SET_GPR_U32(ctx, 5, static_cast<uint32_t>(type));

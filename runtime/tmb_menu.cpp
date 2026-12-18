@@ -138,8 +138,8 @@ namespace tmb::menu
             uint32_t string(const std::string &s)
             {
                 const size_t n = std::min<size_t>(s.size(), 255u);
-                std::memcpy(rdram + text, s.data(), n);
-                rdram[text + n] = 0;
+                std::memcpy(tmb::blocks::guestAt(rdram, text, static_cast<uint32_t>(n)), s.data(), n);
+                *tmb::blocks::guestAt(rdram, text + n, 1) = 0;
                 return text;
             }
             void sound(int which)

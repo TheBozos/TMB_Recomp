@@ -160,8 +160,9 @@ handlers'. What reaches them where they live:
 - the port's native code: `runtime/tmb_native_blocks.h` (`quadSpan`, `guestAt`, `flatAt`, `load`), the mesh renderer's
   reader; the port's calls of the game's originals run their lifted routines (`runtime/tmb_original.h`,
   `tmb::original`; the overridden functions are lifted as `TMB_PORT_ORIGINAL`, their labels bound);
-- the engine's services: the memory's resolver (BozoEngine's `GuestMemory::setResolver`, asked by its libraries' guest
-  accessors: libc, libm, the SIF RPCs, the pad).
+- the engine's services: the memory's resolver (BozoEngine 0.7.82's `GuestMemory::setResolver`, asked by its
+  libraries' guest accessors: libc, libm, the SIF RPCs, the pad); what reads all of memory (the records' RAM hash,
+  netplay's memory hash, save states) through `GuestMemory::visit` (0.7.83), a host page at a time from where it lives.
 
 Anything else that touches a block (DMA, a raw pointer) faults: the block is copied back into its guest pages and given
 back, and comes home again when the decompiled call that took it out returns, else at a routine's entry in a later
@@ -169,11 +170,11 @@ vblank. Nothing reads a stale copy; the record stays main's bit for bit. `TMB_BL
 `TMB_BLOCKS_HEAP=0` the heap; `TMB_BLOCKS_REPORT=1` lists, by block, the callees, guest addresses and native
 instructions that took it out. The check and off leave everything in guest RAM.
 
-9,500 frames of the 1P route: about 21,000 evictions besides the reference's own RAM hash (which reads all of RAM each
-frame), from 4.5 million when only the decompiled routines reached the blocks; the run is faster than with the data in
-guest RAM (3 min 49 s, from 4 min 42 s). Save states need nothing more: the engine copies RAM into and out of a state
-with ordinary reads and writes, which fault the blocks into guest RAM first; a state saved at frame 3,000 of an on run
-and loaded into another plays the same 1,000 frames on, bit for bit.
+9,500 frames of the 1P route: 44 evictions, every one brought home when the call that took it out returned (the
+kernel's CreateThread reading its parameters, the texture pack's check of a level file as it loads), all 64 blocks
+native at the end; from 4.5 million when only the decompiled routines reached the blocks. The run is as fast as with
+the data in guest RAM (1 min 16 s against 1 min 24 s, the same build, `TMB_BLOCKS=0`). A state saved at frame 3,000 of
+an on run and loaded into another plays the same 1,000 frames on, bit for bit.
 
 ## Done
 
@@ -185,8 +186,7 @@ and loaded into another plays the same 1,000 frames on, bit for bit.
 
 ## Next
 
-- What still takes a block out (`TMB_BLOCKS_REPORT=1`): `particleDraw`'s original (a generated body the port's
-  override reaches some other way), the menus' (`uiAiSel`...), `hier2pFlushDma`'s override; then the RAM hash itself
-  (the reference could hash the blocks where they live).
+- The kernel's own guest reads (CreateThread's parameters) and the texture pack's file checks could go through the
+  resolver too; they are a handful per level.
 - Naming: the lifted routines are first drafts, statement for statement; the typed views (`src/globals.h`) and named
   routines replace them file by file.

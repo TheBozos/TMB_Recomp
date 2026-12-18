@@ -1647,8 +1647,8 @@ namespace tmb::meshes
             {
                 const uint32_t gp = getRegU32(ctx, 28);
                 const uint32_t zero = 0;
-                std::memcpy(rdram + gp - 0x35c8u, &zero, 4);
-                std::memcpy(rdram + gp - 0x35c4u, &zero, 4);
+                std::memcpy(tmb::blocks::guestAt(rdram, gp - 0x35c8u, 4), &zero, 4);
+                std::memcpy(tmb::blocks::guestAt(rdram, gp - 0x35c4u, 4), &zero, 4);
                 ctx->pc = getRegU32(ctx, 31);
             }
             else

@@ -2250,8 +2250,14 @@ namespace tmb::particles
         {
             FlareMemory m;
             m.listAt = u32(rdram, gp + static_cast<uint32_t>(kGpLensLists) + (view & 1u) * 4u);
-            m.list.assign(rdram + (m.listAt & 0x1ffffffu), rdram + (m.listAt & 0x1ffffffu) + 0x4au * 0x30u);
-            m.tables.assign(rdram + kLensDebounce, rdram + kLensDebounce + kFlareTablesSize);
+            {
+                const uint8_t *list = tmb::blocks::guestAt(rdram, m.listAt & 0x1ffffffu, 0x4au * 0x30u);
+                m.list.assign(list, list + 0x4au * 0x30u);
+            }
+            {
+                const uint8_t *tables = tmb::blocks::guestAt(rdram, kLensDebounce, kFlareTablesSize);
+                m.tables.assign(tables, tables + kFlareTablesSize);
+            }
             for (uint32_t k = 0; k < 2u; ++k)
                 m.counts[k] = u32(rdram, gp + static_cast<uint32_t>(kGpLensCounts) + 4u * k);
             m.seed = u64(rdram, gp + static_cast<uint32_t>(kGpSeed));
@@ -2260,8 +2266,8 @@ namespace tmb::particles
 
         void restoreFlares(uint8_t *rdram, uint32_t gp, const FlareMemory &m)
         {
-            std::memcpy(rdram + (m.listAt & 0x1ffffffu), m.list.data(), m.list.size());
-            std::memcpy(rdram + kLensDebounce, m.tables.data(), m.tables.size());
+            std::memcpy(tmb::blocks::guestAt(rdram, m.listAt & 0x1ffffffu, static_cast<uint32_t>(m.list.size())), m.list.data(), m.list.size());
+            std::memcpy(tmb::blocks::guestAt(rdram, kLensDebounce, kFlareTablesSize), m.tables.data(), m.tables.size());
             for (uint32_t k = 0; k < 2u; ++k)
                 put32(rdram, gp + static_cast<uint32_t>(kGpLensCounts) + 4u * k, m.counts[k]);
             put64(rdram, gp + static_cast<uint32_t>(kGpSeed), m.seed);

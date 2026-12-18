@@ -17,6 +17,7 @@
 // (runtime/native/native_texture_pack.h, tools/native_pack/texture.py); what is TMB's here is the key scheme above.
 
 #include "bozo/state.h"
+#include "tmb_native_blocks.h"
 #include "tmb_original.h"
 #include "tmb_port.h"
 #include "bozo/render/texture.h"
@@ -120,7 +121,7 @@ namespace tmb::textures
             std::string name;
             for (uint32_t i = 0; i < 256u; ++i)
             {
-                const char c = static_cast<char>(rdram[(address + i) & 0x1ffffffu]);
+                const char c = static_cast<char>(*tmb::blocks::guestAt(rdram, (address + i) & 0x1ffffffu, 1));
                 if (c == '\0' || c == ';')
                     break;
                 if (c == '\\' || c == '/' || c == ':')
@@ -371,7 +372,7 @@ namespace tmb::textures
         if (!s.rdram)
             return;
         std::fill(s.idAt.begin(), s.idAt.end(), uint16_t{0xffff});
-        const uint8_t *table = s.rdram + kTexInfo;
+        const uint8_t *table = tmb::blocks::guestAt(s.rdram, kTexInfo, 1000u * 16u);
         for (uint32_t id = 0; id < 1000u; ++id)
         {
             uint32_t info;

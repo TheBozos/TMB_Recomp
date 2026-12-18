@@ -343,15 +343,22 @@ namespace tmb::decomp
         {
             if (!g_armed)
                 return;
-            uint64_t evictions = 0, reclaims = 0, native = 0;
+            uint64_t evictions = 0, reclaims = 0, returns = 0, native = 0, home = 0;
             for (int i = 0; i < kBlocks; ++i)
                 if (g_state[i].armed)
+                {
                     evictions += g_state[i].evictions, reclaims += g_state[i].reclaims, ++native;
+                    home += g_blocks[i].native != nullptr;
+                    for (const auto &[callee, n] : g_state[i].windows)
+                        returns += n;
+                }
             if (g_heapRange[1])
                 std::printf("[tmb:blocks] from the heap 0x%x..0x%x native but for the stacks\n", g_heapRange[0], g_heapRange[1]);
-            std::printf("[tmb:blocks] %llu blocks (0x%x..0x%x): %llu evictions, %llu reclaims\n",
+            std::printf("[tmb:blocks] %llu blocks (0x%x..0x%x): %llu evictions, %llu returns, %llu reclaims; %llu native at the "
+                        "end\n",
                         static_cast<unsigned long long>(native), g_blocksLo, g_blocksLo + g_blocksSpan,
-                        static_cast<unsigned long long>(evictions), static_cast<unsigned long long>(reclaims));
+                        static_cast<unsigned long long>(evictions), static_cast<unsigned long long>(returns),
+                        static_cast<unsigned long long>(reclaims), static_cast<unsigned long long>(home));
             if (!std::getenv("TMB_BLOCKS_REPORT"))
                 return;
             for (int i = 0; i < kBlocks; ++i)

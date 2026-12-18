@@ -467,7 +467,8 @@ namespace tmb::decomp
         struct Lifted
         {
             Routine *routine;
-            Bound *bound; // null: a TMB_REPLACED one
+            Bound *bound;        // null: a TMB_REPLACED one
+            bool resume = false; // its resume entry: run on from the label ctx->pc names
         };
         std::unordered_map<RecompiledFunction, Lifted> g_lifted;
         std::map<uint32_t, uint64_t> *g_originalCounts = nullptr;
@@ -500,6 +501,15 @@ namespace tmb::decomp
                 static std::map<uint32_t, uint64_t> *counts = new std::map<uint32_t, uint64_t>;
                 ++(*counts)[it->second.routine->address];
                 g_originalCounts = counts;
+            }
+            if (it->second.resume)
+            {
+                // From one of its labels (else the generated code: a stop the lifted routine does not have).
+                const Routine &r = *it->second.routine;
+                if (std::find(r.resumes, r.resumes + r.resumeCount, ctx->pc) == r.resumes + r.resumeCount)
+                    return false;
+                run(it->second.bound, ctx->pc, ram, ctx, rt);
+                return true;
             }
             if (it->second.bound)
             {
@@ -854,7 +864,11 @@ namespace tmb::decomp
         {
             for (size_t i = 0; i < g_bound.size(); ++i)
                 if (!g_bound[i].skip)
+                {
                     g_lifted.emplace(g_bound[i].original, Lifted{g_bound[i].routine, &g_bound[i]});
+                    if (g_bound[i].originalResume)
+                        g_lifted.emplace(g_bound[i].originalResume, Lifted{g_bound[i].routine, &g_bound[i], true});
+                }
             for (const auto &[r, original] : g_replaced)
                 g_lifted.emplace(original, Lifted{r, nullptr});
             // TMB_DECOMP_ORIGINALS=0: the port's calls run the generated originals (a bisection's switch).

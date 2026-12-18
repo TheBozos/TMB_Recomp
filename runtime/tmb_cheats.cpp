@@ -217,7 +217,7 @@ namespace tmb::cheats
         void shellScreenOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         {
             applyUnlocks(rdram, getRegU32(ctx, 28));
-            Screen(rdram, ctx, runtime);
+            tmb::original(Screen, rdram, ctx, runtime);
         }
 
 #if defined(BOZO_SETTINGS_UI)

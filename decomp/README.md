@@ -148,12 +148,12 @@ a generation without them as externals (the lifter's `<gen>`), so they keep the 
 
 ## Native state
 
-With `TMB_DECOMP=on` the game's data no longer lives in the guest's 32 MB (`core/blocks.cpp`, `include/tmb/decomp/blocks.h`;
-Dark Cloud's record is the model): at the first decompiled call, the main program's `.data`, small data and `.bss`
-(0x234D00..0x751B1C, 40 blocks of whole host pages) move into native arrays; once the kernel's SetupHeap has placed the
-heap and the boot has made its threads, so does the rest of RAM from the heap (the C heap, then the level memory the game
-manages itself: loaded files, models, textures, packets; 24 blocks), but for the threads' stacks and the interrupt
-handlers'. What reaches them where they live:
+With `TMB_DECOMP=on` the game no longer lives in the guest's 32 MB (`core/blocks.cpp`, `include/tmb/decomp/blocks.h`;
+Dark Cloud's record is the model): at the first decompiled call, the main program (0x100000..0x751B1C: its code bytes,
+`.data`, small data, `.bss`; 40 blocks of whole host pages) moves into native arrays, and once the kernel's SetupHeap
+has placed the heap, so does the rest of RAM from there (the C heap, the threads' and the interrupt handlers' stacks,
+the level memory the game manages itself: loaded files, models, textures, packets; 24 blocks). Only the first megabyte
+(below the program) stays in guest RAM. What reaches them where they live:
 
 - the decompiled routines: `lifted.h`'s loads and stores (the unaligned ones too, the uncached mirrors folded onto RAM)
   and `guest.h`'s `at()`;
@@ -162,7 +162,8 @@ handlers'. What reaches them where they live:
   five frames of the 4P route drew differently), the mesh renderer's reader; the port's calls of the game's originals run their lifted routines (`runtime/tmb_original.h`,
   `tmb::original`; the overridden functions are lifted as `TMB_PORT_ORIGINAL`, their labels bound);
 - the engine's services: the memory's resolver (BozoEngine 0.7.82's `GuestMemory::setResolver`, asked by its
-  libraries' guest accessors: libc, libm, the SIF RPCs, the pad); what reads all of memory (the records' RAM hash,
+  libraries' guest accessors: libc, libm, the SIF RPCs, the pad; and, since 0.7.84, by `hostPointer`: the kernel's parameter blocks,
+  the IOP libraries' copies, the mirrors' slow path); what reads all of memory (the records' RAM hash,
   netplay's memory hash, save states) through `GuestMemory::visit` (0.7.83), a host page at a time from where it lives.
 
 Anything else that touches a block (DMA, a raw pointer) faults: the block is copied back into its guest pages and given
@@ -171,9 +172,9 @@ vblank. Nothing reads a stale copy; the record stays main's bit for bit. `TMB_BL
 `TMB_BLOCKS_HEAP=0` the heap; `TMB_BLOCKS_REPORT=1` lists, by block, the callees, guest addresses and native
 instructions that took it out. The check and off leave everything in guest RAM.
 
-9,500 frames of the 1P route: 44 evictions, every one brought home when the call that took it out returned (the
-kernel's CreateThread reading its parameters, the texture pack's check of a level file as it loads), all 64 blocks
-native at the end; from 4.5 million when only the decompiled routines reached the blocks. The run is as fast as with
+9,500 frames of the 1P route: 22 evictions, all the mesh pack's checks of level files as they load (BozoEngine's
+`LoadedImages::bind` reads them through guest RAM), each brought home when the call that took it out returned; all 64
+blocks native at the end (4P: 12). The run is as fast as with
 the data in guest RAM (1 min 16 s against 1 min 24 s, the same build, `TMB_BLOCKS=0`). A state saved at frame 3,000 of
 an on run and loaded into another plays the same 1,000 frames on, bit for bit.
 
@@ -189,8 +190,8 @@ Nothing generated runs: the 1P route gives main's record (ac0c42592b3f) and the 
 21.6 MB instead of 40.7 MB. `TMB_DECOMP_GENERATED_REPORT=1` lists, in a build with it, the generated functions the
 dispatcher still enters (none on either route).
 
-What is left of the guest: the 32 MB block itself, for the threads' stacks, the engine's I/O buffers (sound, pads), and
-as the place a block is copied back to when something outside the decompiled code touches it; the decompiled routines'
+What is left of the guest: the 32 MB block itself, as the place a block is copied back to when something outside the
+decompiled code touches it, and its first megabyte; the decompiled routines'
 calling convention (the R5900 registers in `R5900Context`, the guest stack); the HUD, vehicle and contact fixtures
 (`native_original/`, copies of generated blocks), which only the `TMB_NATIVE_*_CHECK` diagnostics run.
 
@@ -204,7 +205,7 @@ calling convention (the R5900 registers in `R5900Context`, the guest stack); the
 
 ## Next
 
-- The kernel's own guest reads (CreateThread's parameters) and the texture pack's file checks could go through the
-  resolver too; they are a handful per level.
+- The mesh pack's checks of level files (`LoadedImages::bind`) could take the file's bytes where they live; a
+  handful per level.
 - Naming: the lifted routines are first drafts, statement for statement; the typed views (`src/globals.h`) and named
   routines replace them file by file.

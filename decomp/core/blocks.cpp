@@ -38,12 +38,11 @@ namespace tmb::decomp
             // gp words, _gp 0x4FEE70), then .bss (0x4FC000..0x751B1C: skidBuffer, hierCsPool, the libraries' state).
             // One region, so that an object across a chunk's end stays native (its chunks lie one after the other).
             constexpr Spec kSpecs[] = {
-                {"data", 0x234D00u, 0x751B1Cu - 0x234D00u, 40},
+                {"data", 0x100000u, 0x751B1Cu - 0x100000u, 40},
             };
             // The rest of RAM from the game's heap (the kernel's SetupHeap, after .bss), in this many chunks:
             // TMB_BLOCKS_HEAP=0 leaves it in guest RAM.
             constexpr int kHeapChunks = 24;
-            constexpr uint64_t kHeapAfter = 120; // vblanks
             constexpr int chunkCount()
             {
                 int n = kHeapChunks;
@@ -223,8 +222,7 @@ namespace tmb::decomp
                 // From the heap to the end of RAM: the C heap (to the main thread's stack, 0x7FF800 here), then what the
                 // game manages itself (its level memory from 0x800000: the loaded files, models, textures, packets).
                 const uint32_t lo = d.heapStart(), hi = 0x2000000u;
-                // After the boot has made its threads (their stacks stay in guest RAM).
-                if (!lo || bozo::port::vblankCount(g_rt) < kHeapAfter)
+                if (!lo)
                     return;
                 g_heapPending = false;
                 if (lo < 0x751B1Cu || hi <= lo + 0x100000u)
@@ -232,36 +230,10 @@ namespace tmb::decomp
                     std::printf("[tmb:blocks] heap 0x%x..0x%x left in guest RAM\n", lo, hi);
                     return;
                 }
-                // The threads' stacks (and the interrupt handlers', at the top of RAM) stay in guest RAM: the engine's
-                // services write their results there (libm's __ieee754_rem_pio2f, sprintf's buffers...). The rest, in
-                // regions between them, shares the chunks by size.
-                std::vector<std::pair<uint32_t, uint32_t>> holes{{bozo::ee::kHandlerStackTop + 0x10u - 0x40000u, hi}};
-                for (const auto &[id, t] : d.kernel().threads())
-                    if (t && t->stackSize && t->stack < hi && t->stack + t->stackSize > lo)
-                        holes.emplace_back(t->stack, t->stack + t->stackSize);
-                std::sort(holes.begin(), holes.end());
-                std::vector<Spec> gaps;
-                uint32_t at = lo, total = 0;
-                for (const auto &[from, to] : holes)
-                {
-                    if (from > at + 0x10000u)
-                        gaps.push_back(Spec{"heap", at, from - at, 0}), total += from - at;
-                    at = std::max(at, to);
-                }
+                // All of it, the threads' and the interrupt handlers' stacks included (the engine's services reach them
+                // through the memory's resolver).
                 std::lock_guard<std::mutex> lock(g_mutex);
-                int left = kHeapChunks;
-                for (size_t k = 0; k < gaps.size(); ++k)
-                {
-                    Spec &g = gaps[k];
-                    const int share = k + 1 == gaps.size() ? left
-                                                            : std::max(1, static_cast<int>(uint64_t(kHeapChunks) * g.size / total));
-                    g.chunks = std::max(0, std::min(share, left - static_cast<int>(gaps.size() - 1 - k)));
-                    left -= g.chunks;
-                    g.name = k == 0 ? "heap" : k == 1 ? "level" : "level+";
-                    if (g.chunks)
-                        arm(g);
-                    std::printf("[tmb:blocks] %s 0x%x..0x%x: %d blocks\n", g.name, g.lo, g.lo + g.size, g.chunks);
-                }
+                arm(Spec{"heap", lo, hi - lo, kHeapChunks});
                 index();
                 g_heapRange[0] = lo, g_heapRange[1] = hi;
             }
@@ -365,7 +337,7 @@ namespace tmb::decomp
                         returns += n;
                 }
             if (g_heapRange[1])
-                std::printf("[tmb:blocks] from the heap 0x%x..0x%x native but for the stacks\n", g_heapRange[0], g_heapRange[1]);
+                std::printf("[tmb:blocks] the heap 0x%x..0x%x native\n", g_heapRange[0], g_heapRange[1]);
             std::printf("[tmb:blocks] %llu blocks (0x%x..0x%x): %llu evictions, %llu returns, %llu reclaims; %llu native at the "
                         "end\n",
                         static_cast<unsigned long long>(native), g_blocksLo, g_blocksLo + g_blocksSpan,

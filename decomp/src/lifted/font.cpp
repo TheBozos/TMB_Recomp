@@ -331,22 +331,6 @@ TMB_ROUTINE(0x1c4228, "fontSetHilightColor__Fi", calls, none)
     call.jumpGuest(0x1c4258u); return; // falls through
 }
 
-// fontSetColor__Fiiii
-TMB_ROUTINE(0x1c4258, "fontSetColor__Fiiii", calls, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x500000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(4) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
-    BZ_D(8) = bozo::sx32(BZ_W(0) + 0x80u);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    st<uint8_t>(call, (BZ_W(3) + 0x1bu), static_cast<uint8_t>(BZ_W(8)));
-    st<uint8_t>(call, (BZ_W(3) + 0x18u), static_cast<uint8_t>(BZ_W(5)));
-    st<uint8_t>(call, (BZ_W(3) + 0x19u), static_cast<uint8_t>(BZ_W(6)));
-    st<uint8_t>(call, (BZ_W(3) + 0x1au), static_cast<uint8_t>(BZ_W(7))); call.jumpGuest(0x1c4118u); return; /* fontSetColorGifTag__Fi */
-    call.jumpGuest(0x1c4280u); return; // falls through
-}
-
 // fontClearCutOut__Fv
 TMB_ROUTINE(0x1c4280, "fontClearCutOut__Fv", leaf, none)
 {

@@ -730,57 +730,6 @@ L_219a28:;
 }
 TMB_RESUMES(0x2199a8, 0x2199c0u, 0x2199d8u, 0x2199e0u, 0x2199f8u, 0x219a10u, 0x219a28u);
 
-// fptoui
-TMB_ROUTINE(0x219a38, "fptoui", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x219a50u: goto L_219a50;
-    case 0x219a68u: goto L_219a68;
-    case 0x219a70u: goto L_219a70;
-    case 0x219a94u: goto L_219a94;
-    case 0x219aa0u: goto L_219aa0;
-    case 0x219ab8u: goto L_219ab8;
-    case 0x219ac4u: goto L_219ac4;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(4) = bozo::sx32(BZ_W(29) + 0x10u);
-    st<uint32_t>(call, (BZ_W(29) + 0x10u), BZ_F(12));
-    BZ_D(5) = BZ_D(29) + BZ_D(0); if (call.callGuest(8, 0x2190a8u, 0x219a50u)) return; // __unpack_f
-L_219a50:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(29)));
-    BZ_D(2) = BZ_D(3) ^ 0x2ull;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = BZ_D(3) < 0x2ull ? 1u : 0u; if (c) { goto L_219a68; } }
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x4u))); if (c) { goto L_219a70; } }
-L_219a68:;
-    BZ_D(2) = BZ_D(0) + BZ_D(0); goto L_219ac4;
-L_219a70:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_219ac4; } }
-    BZ_D(2) = BZ_D(3) ^ 0x4ull;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x8u))); if (c) { goto L_219a94; } }
-    { const bool c = BZ_SD(4) < 0; BZ_D(2) = BZ_SD(4) < 32ll ? 1u : 0u; if (c) { if (call.checkpoint(32, 0x219a68u)) return; goto L_219a68; } }
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = BZ_SD(4) < 31ll ? 1u : 0u; goto L_219aa0; } }
-L_219a94:;
-    BZ_D(2) = 0xffffffffffff0000ull;
-    BZ_D(2) = BZ_D(2) | 0xffffull; goto L_219ac4;
-L_219aa0:;
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1eu); goto L_219ab8; } }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0xcu)));
-    BZ_D(2) = bozo::sx32(BZ_W(4) + 0xffffffe2u);
-    BZ_D(2) = bozo::sx32(BZ_W(3) << (BZ_W(2) & 31u)); goto L_219ac4;
-L_219ab8:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0xcu)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) - BZ_W(4));
-    BZ_D(2) = bozo::sx32(BZ_W(3) >> (BZ_W(2) & 31u));
-L_219ac4:;
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x219a38, 0x219a50u, 0x219a68u, 0x219a70u, 0x219a94u, 0x219aa0u, 0x219ab8u, 0x219ac4u);
-
 // __negsf2
 TMB_ROUTINE(0x219ad0, "__negsf2", calls, none)
 {

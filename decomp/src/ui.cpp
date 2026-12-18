@@ -62,3 +62,40 @@ TMB_ROUTINE(0x19deb0, "unBlankSliders__Fi", leaf, v0)
         call.leave(3, shell); // v1
     }
 }
+
+// void setPov(float x, float y, float z): the first view's camera position (viewGetViewCs(0) + 0x10). f20..f22 z, x, y
+// across the call.
+TMB_ROUTINE(0x18f658, "setPov__Ffff", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, ra = 31
+    };
+    constexpr uint32_t kGetViewCs = 0x1fd238, kGot = 0x18f680;
+    static constexpr struct
+    {
+        int reg;
+        uint32_t offset;
+    } kFloats[] = {{22, 0x20}, {21, 0x18}, {20, 0x10}};
+    uint32_t *f = call.ctx->fu;
+    if (call.from != kGot)
+    {
+        call.open64(0x30, {{ra, 0}});
+        call.leave(a0, 0);
+        for (const auto &k : kFloats)
+            call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
+        f[22] = f[13];
+        f[21] = f[12];
+        f[20] = f[14];
+        if (call.callGuest(8, kGetViewCs, kGot))
+            return;
+    }
+    const uint32_t cs = call.reg(v0);
+    call.write<uint32_t>(cs + 0x18, f[20]);
+    call.write<uint32_t>(cs + 0x10, f[21]);
+    call.write<uint32_t>(cs + 0x14, f[22]);
+    for (const auto &k : kFloats)
+        f[k.reg] = call.read<uint32_t>(call.sp() + k.offset);
+    call.close64(0x30, {{ra, 0}});
+}
+TMB_RESUMES(0x18f658, 0x18f680u);

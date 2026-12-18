@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -100,4 +101,23 @@ TMB_ROUTINE(0x1c46c0, "fontSetCharSizesInPixels__Fiiiii", leaf, v0)
     call.leave(6, (arg2 << 4)); // a2
     call.leave(7, ((arg1 + arg3) << 4)); // a3
     call.leave(8, ((arg2 + arg4) << 4)); // t0
+}
+
+// void fontSetColor(int font, int r, int g, int b): the font's colour (fontInfo, 32 bytes a font: +0x18 red, green,
+// blue, alpha 0x80), then its GIF tag rebuilt (fontSetColorGifTag, jumped to).
+TMB_ROUTINE(0x1c4258, "fontSetColor__Fiiii", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
+    };
+    const uint32_t font = sym::fontInfo + (call.reg(a0) << 5);
+    call.leave(v0, sym::fontInfo);
+    call.leave(v1, font);
+    call.leave(t0, 0x80);
+    call.write<uint8_t>(font + 0x1b, 0x80);
+    call.write<uint8_t>(font + 0x18, static_cast<uint8_t>(call.reg(a1)));
+    call.write<uint8_t>(font + 0x19, static_cast<uint8_t>(call.reg(a2)));
+    call.write<uint8_t>(font + 0x1a, static_cast<uint8_t>(call.reg(a3)));
+    call.jumpGuest(0x1c4118); // fontSetColorGifTag
 }

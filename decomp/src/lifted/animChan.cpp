@@ -792,27 +792,6 @@ L_1be02c:;
 TMB_RESUMES(0x1bdf90, 0x1bdfccu, 0x1bdfd4u, 0x1be000u, 0x1be004u, 0x1be010u, 0x1be02cu);
 
 TMB_WAITS(0x1bdf90);
-// animationGetCurrentFrame__FR11_animHandle
-TMB_ROUTINE(0x1be048, "animationGetCurrentFrame__FR11_animHandle", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1be068u: goto L_1be068;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    BZ_D(1) = 0xffffffffbf800000ull;
-    BZ_F(0) = BZ_W(1);
-    { const bool c = BZ_D(2) == BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(31)); if (c) { goto L_1be068; } }
-     if (call.callGuest(8, 0x1bdd58u, 0x1be068u)) return; // animationGetCurrentTime__FR11_animHandle
-L_1be068:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
-}
-TMB_RESUMES(0x1be048, 0x1be068u);
-
 // animationSetToPercent__FR11_animHandlef
 TMB_ROUTINE(0x1be078, "animationSetToPercent__FR11_animHandlef", calls, none)
 {

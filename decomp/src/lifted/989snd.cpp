@@ -300,41 +300,6 @@ TMB_ROUTINE(0x1bb040, "snd_GetTick_CB", calls, none)
 }
 
 TMB_WAITS(0x1bb040);
-// snd_GotReturns
-TMB_ROUTINE(0x1bb058, "snd_GotReturns", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1bb068u: goto L_1bb068;
-    case 0x1bb0b0u: goto L_1bb0b0;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(31));
-    BZ_D(4) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x223820u, 0x1bb068u)) return;
-L_1bb068:;
-    BZ_D(6) = 0x480000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x6fc0u))); // gCommBusy
-    { const bool c = BZ_D(4) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_1bb0b0; } }
-    BZ_D(2) = 0xffffffffffff0000ull;
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    BZ_D(2) = BZ_D(2) | 0xffffull;
-    { const bool c = BZ_D(5) != BZ_D(2); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_1bb0b0; } }
-    BZ_D(2) = 0x480000ull;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x6fc4u))); // gAwaitingInts
-    BZ_D(3) = bozo::sx32(BZ_W(3) << 2);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(4));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x4u)));
-    { const bool c = BZ_D(2) != BZ_D(5); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_1bb0b0; } }
-    st<uint32_t>(call, (BZ_W(6) + 0x6fc0u), BZ_W(0)); // gCommBusy
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-L_1bb0b0:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
-}
-TMB_RESUMES(0x1bb058, 0x1bb068u, 0x1bb0b0u);
-
 // snd_BankLoad
 TMB_ROUTINE(0x1bb0e8, "snd_BankLoad", calls, none)
 {

@@ -354,28 +354,6 @@ TMB_ROUTINE(0x1c3bf0, "fogSetFogParms__Fffffiii", calls, none)
     call.jumpGuest(0x1c3c34u); return; // falls through
 }
 
-// fogGetFarClipRange__Fv
-TMB_ROUTINE(0x1c3cc8, "fogGetFarClipRange__Fv", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1c3cd8u: goto L_1c3cd8;
-    case 0x1c3ce4u: goto L_1c3ce4;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(31));
-     if (call.callGuest(8, 0x1f7c00u, 0x1c3cd8u)) return; // todActive__Fv
-L_1c3cd8:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_F(0) = ld<uint32_t>(call, BZ_GP(sym::fogTODFarClip)); if (c) { goto L_1c3ce4; } }
-    BZ_F(0) = ld<uint32_t>(call, BZ_GP(sym::fogFarClip));
-L_1c3ce4:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
-}
-TMB_RESUMES(0x1c3cc8, 0x1c3cd8u, 0x1c3ce4u);
-
 // fogSetTODFogParms__Fffffiii
 TMB_ROUTINE(0x1c3d60, "fogSetTODFogParms__Fffffiii", calls, none)
 {

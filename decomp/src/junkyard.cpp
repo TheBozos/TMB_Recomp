@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -84,4 +85,11 @@ TMB_ROUTINE(0x1446a8, "JunkyardTunnelDoorTrigger__Fi", leaf, v0)
         // The registers the original leaves.
         call.leave(3, 0x240000u); // v1
     }
+}
+
+// void JunkyardUpdate(void): the junkyard's car unlock updated (CarUnlock::update on s_junkCarUnlock, jumped to).
+TMB_ROUTINE(0x144fb0, "JunkyardUpdate__Fv", calls, none)
+{
+    call.leave(4, sym::s_junkCarUnlock); // a0
+    call.jumpGuest(0x125530);            // CarUnlock::update
 }

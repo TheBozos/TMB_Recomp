@@ -1679,29 +1679,6 @@ L_1f83cc:;
 }
 TMB_RESUMES(0x1f7e40, 0x1f7e7cu, 0x1f7e80u, 0x1f7ebcu, 0x1f7eccu, 0x1f7ef8u, 0x1f7f48u, 0x1f7f70u, 0x1f7fe0u, 0x1f8008u, 0x1f80c0u, 0x1f80e8u, 0x1f81f0u, 0x1f8220u, 0x1f83ccu);
 
-// todGetCurrentTOD__Fv
-TMB_ROUTINE(0x1f83f8, "todGetCurrentTOD__Fv", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1f8408u: goto L_1f8408;
-    case 0x1f8418u: goto L_1f8418;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(31));
-     if (call.callGuest(8, 0x1f7c00u, 0x1f8408u)) return; // todActive__Fv
-L_1f8408:;
-    BZ_D(1) = 0xffffffffbf800000ull;
-    BZ_F(0) = BZ_W(1);
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_F(0) = ld<uint32_t>(call, BZ_GP(sym::todTimeOfDay)); goto L_1f8418; } }
-L_1f8418:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
-}
-TMB_RESUMES(0x1f83f8, 0x1f8408u, 0x1f8418u);
-
 // todSetSkyEntry__FP9_hierhead
 TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
 {

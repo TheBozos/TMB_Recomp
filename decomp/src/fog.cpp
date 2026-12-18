@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -154,3 +155,23 @@ TMB_ROUTINE(0x1c3b60, "fogCalcFogValues__FfffPfT3", leaf, f0)
     call.leaveF(13, f13);
     call.leaveF(14, f14_3);
 }
+
+// float fogGetFarClipRange(void): the far clip: the time of day's (fogTODFarClip) while it runs (todActive), else
+// fogFarClip.
+TMB_ROUTINE(0x1c3cc8, "fogGetFarClipRange__Fv", calls, f0)
+{
+    enum
+    {
+        v0 = 2, ra = 31
+    };
+    constexpr uint32_t kTodActive = 0x1f7c00, kAsked = 0x1c3cd8;
+    if (call.from != kAsked)
+    {
+        call.open64(0x10, {{ra, 0}});
+        if (call.callGuest(8, kTodActive, kAsked))
+            return;
+    }
+    call.ctx->fu[0] = call.read<uint32_t>(call.reg64(v0) != 0 ? sym::fogTODFarClip : sym::fogFarClip);
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x1c3cc8, 0x1c3cd8u);

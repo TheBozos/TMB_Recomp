@@ -1470,3 +1470,123 @@ TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
     call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1da840, 0x1da870u, 0x1da8acu);
+
+// int mathfRand(int low, int high): a random int from low to high (mathfRandf over low .. high + 1, truncated); high
+// when they are equal, low when high is below it.
+TMB_ROUTINE(0x1dc248, "mathfRand__Fii", calls, v0)
+{
+    enum
+    {
+        at = 1, v0 = 2, a0 = 4, a1 = 5, ra = 31
+    };
+    constexpr uint32_t kRandf = 0x1dc1d0, kDrawn = 0x1dc290, kOne = 0x3f800000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    if (call.from != kDrawn)
+    {
+        call.open64(0x10, {{ra, 0}});
+        const int32_t low = static_cast<int32_t>(call.reg(a0)), high = static_cast<int32_t>(call.reg(a1));
+        if (low == high)
+        {
+            call.move(v0, a1);
+            return call.close64(0x10, {{ra, 0}});
+        }
+        if (low >= high)
+        {
+            call.move(v0, a0);
+            return call.close64(0x10, {{ra, 0}});
+        }
+        call.move(v0, a0);
+        f[0] = bozo::ps2f::fromInt(call.reg(a1));
+        call.leave(at, kOne);
+        f[12] = bozo::ps2f::fromInt(call.reg(a0));
+        f[13] = bozo::fadd(ctx, f[0], kOne);
+        if (call.callGuest(8, kRandf, kDrawn))
+            return;
+    }
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(v0, f[1]);
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x1dc248, 0x1dc290u);
+
+// void mathfRotationFromPointToPoint(_fvector *angles, _fvector *from, _fvector *to): the angles pointing from one
+// point to the other (mathfRotationFromVector of to - from, at sp). s0 angles.
+TMB_ROUTINE(0x1dbd58, "mathfRotationFromPointToPoint__FP8_fvectorT0T0", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+    };
+    constexpr uint32_t kSubVector = 0x1daf28, kFromVector = 0x1dbd98, kWay = 0x1dbd7c, kTurned = 0x1dbd88;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.move(v0, a1);
+        call.move(a1, a2);
+        call.move(s0, a0);
+        call.move(a2, v0);
+        call.leave(a0, call.sp());
+        if (call.callGuest(8, kSubVector, kWay))
+            return;
+        [[fallthrough]];
+    case kWay:
+        call.move(a0, s0);
+        call.leave(a1, call.sp());
+        if (call.callGuest(8, kFromVector, kTurned))
+            return;
+        break;
+    default:
+        break;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x1dbd58, 0x1dbd7cu, 0x1dbd88u);
+
+// float mathfDist3(_fvector *a, _fvector *b): the distance between the points (b may be null: a's length).
+TMB_ROUTINE(0x1dba40, "mathfDist3__FP8_fvectorT0", calls, f0)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, ra = 31
+    };
+    constexpr uint32_t kSqrtf = 0x2142d0, kRooted = 0x1dbab4;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    if (call.from != kRooted)
+    {
+        call.open64(0x10, {{ra, 0}});
+        const uint32_t a = call.reg(a0), b = call.reg(a1);
+        if (b == 0)
+        {
+            f[0] = call.read<uint32_t>(a);
+            f[2] = call.read<uint32_t>(a + 4);
+            f[0] = bozo::fmul(ctx, f[0], f[0]);
+            f[1] = call.read<uint32_t>(a + 8);
+        }
+        else
+        {
+            f[3] = call.read<uint32_t>(a);
+            f[0] = call.read<uint32_t>(b);
+            f[2] = call.read<uint32_t>(b + 4);
+            f[4] = call.read<uint32_t>(a + 4);
+            f[0] = bozo::fsub(ctx, f[0], f[3]);
+            f[1] = call.read<uint32_t>(b + 8);
+            f[2] = bozo::fsub(ctx, f[2], f[4]);
+            f[3] = call.read<uint32_t>(a + 8);
+            f[0] = bozo::fmul(ctx, f[0], f[0]);
+            f[1] = bozo::fsub(ctx, f[1], f[3]);
+        }
+        f[2] = bozo::fmul(ctx, f[2], f[2]);
+        f[1] = bozo::fmul(ctx, f[1], f[1]);
+        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        f[12] = bozo::fadd(ctx, f[0], f[1]);
+        f[0] = bozo::fsqrt(ctx, f[12]);
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
+        if (!bozo::fcond(ctx) && call.callGuest(8, kSqrtf, kRooted))
+            return;
+    }
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x1dba40, 0x1dbab4u);

@@ -218,3 +218,60 @@ TMB_ROUTINE(0x2193c8, "fpsub", calls, none)
     addFloats(call, {0x2193e8, 0x2193f8, 0x219414, 0x21941c}, true);
 }
 TMB_RESUMES(0x2193c8, 0x2193e8u, 0x2193f8u, 0x219414u, 0x21941cu);
+
+// unsigned int fptoui(float f): the float as an unsigned int, by its parts (__unpack_f at sp from sp + 0x10): 0 for
+// NaN, zero, negatives and below 1; all ones for infinity and 2^32 up; else the fraction (30 bits below its point)
+// shifted to the exponent.
+TMB_ROUTINE(0x219a38, "fptoui", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, ra = 31
+    };
+    constexpr uint32_t kUnpack = 0x2190a8, kUnpacked = 0x219a50, kZero = 0x219a68;
+    if (call.from == kZero)
+    {
+        call.leave64(v0, 0);
+        return call.close64(0x30, {{ra, 0x20}});
+    }
+    if (call.from != kUnpacked)
+    {
+        call.open64(0x30, {{ra, 0x20}});
+        call.leave(a0, call.sp() + 0x10);
+        call.write<uint32_t>(call.sp() + 0x10, call.ctx->fu[12]);
+        call.leave(a1, call.sp());
+        if (call.callGuest(8, kUnpack, kUnpacked))
+            return;
+    }
+    const uint32_t sp = call.sp();
+    const uint32_t kind = call.read<uint32_t>(sp);
+    call.leave(v1, kind);
+    const auto done = [&](uint64_t value) {
+        call.leave64(v0, value);
+        call.close64(0x30, {{ra, 0x20}});
+    };
+    if (kind == 2 || kind < 2)
+        return done(0);
+    if (call.read<uint32_t>(sp + 4) != 0)
+        return done(0);
+    const int32_t exponent = call.read<int32_t>(sp + 8);
+    call.leave(a0, static_cast<uint32_t>(exponent));
+    if (kind == 4)
+        return done(~0ull);
+    if (exponent < 0)
+    {
+        // the original's branch back to its zero return (a checkpoint)
+        call.leave(v0, 1);
+        if (call.checkpoint(32, kZero))
+            return;
+        return done(0);
+    }
+    if (exponent >= 32)
+        return done(~0ull);
+    const uint32_t fraction = call.read<uint32_t>(sp + 0xc);
+    call.leave(v1, fraction);
+    if (exponent < 31)
+        return done(static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(fraction >> (30 - exponent)))));
+    done(static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(fraction << (exponent - 30)))));
+}
+TMB_RESUMES(0x219a38, 0x219a50u, 0x219a68u);

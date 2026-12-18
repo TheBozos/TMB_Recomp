@@ -1086,15 +1086,6 @@ L_144f8c:;
 }
 TMB_RESUMES(0x144f30, 0x144f60u, 0x144f7cu, 0x144f8cu);
 
-// JunkyardUpdate__Fv
-TMB_ROUTINE(0x144fb0, "JunkyardUpdate__Fv", calls, none)
-{
-    TMB_LIFTED;
-    BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u); call.jumpGuest(0x125530u); return; /* update__9CarUnlock */ // s_junkCarUnlock
-    call.jumpGuest(0x144fbcu); return; // falls through
-}
-
 // junkyardUnlockCar__Fv
 TMB_ROUTINE(0x144fc0, "junkyardUnlockCar__Fv", calls, none)
 {

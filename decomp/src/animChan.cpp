@@ -575,3 +575,25 @@ TMB_ROUTINE(0x1be8c0, "animationClearDirty__FP17_animCharInstanceP14_animtransfo
     }
     call.write<uint16_t>(transform + 0xc0, 0);
 }
+
+// float animationGetCurrentFrame(_animHandle &handle): the animation's current time (animationGetCurrentTime), -1
+// without one.
+TMB_ROUTINE(0x1be048, "animationGetCurrentFrame__FR11_animHandle", calls, f0)
+{
+    enum
+    {
+        at = 1, v0 = 2, a0 = 4, ra = 31
+    };
+    constexpr uint32_t kGetCurrentTime = 0x1bdd58, kTimed = 0x1be068, kMinusOne = 0xbf800000;
+    if (call.from != kTimed)
+    {
+        call.open64(0x10, {{ra, 0}});
+        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        call.leave(at, kMinusOne);
+        call.ctx->fu[0] = kMinusOne;
+        if (call.reg64(v0) != 0 && call.callGuest(8, kGetCurrentTime, kTimed))
+            return;
+    }
+    call.close64(0x10, {{ra, 0}});
+}
+TMB_RESUMES(0x1be048, 0x1be068u);

@@ -31,29 +31,6 @@ L_142d18:;
 }
 TMB_RESUMES(0x142d08, 0x142d18u);
 
-// Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector
-TMB_ROUTINE(0x142d40, "Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x142d60u: goto L_142d60;
-    default: break;
-    }
-    BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x4000u)));
-    BZ_D(2) = bozo::sx32(BZ_W(8) << 2);
-    BZ_D(3) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(2) = BZ_D(3) + BZ_D(0);
-    st<uint32_t>(call, BZ_W(3), BZ_W(6));
-    { const bool c = BZ_D(6) == BZ_D(0); st<uint32_t>(call, (BZ_W(2) + 0x2000u), BZ_W(5)); if (c) { goto L_142d60; } }
-    st<uint32_t>(call, BZ_W(6), BZ_W(7));
-L_142d60:;
-    BZ_D(3) = bozo::sx32(BZ_W(8) + 0x1u);
-    BZ_D(2) = BZ_D(8) + BZ_D(0);
-    { st<uint32_t>(call, (BZ_W(4) + 0x4000u), BZ_W(3)); return; }
-}
-TMB_RESUMES(0x142d40, 0x142d60u);
-
 // GetInteractive__12Interactivesi
 TMB_ROUTINE(0x142d88, "GetInteractive__12Interactivesi", leaf, none)
 {

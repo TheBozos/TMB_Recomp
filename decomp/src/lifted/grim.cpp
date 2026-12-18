@@ -30,7 +30,7 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffb0u);
     BZ_D(2) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffc5f8u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffc5f8u); // grimState
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     BZ_D(18) = bozo::sx32(BZ_W(0) + 0xcu);
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
@@ -39,11 +39,11 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
     BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc5a8u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc5a8u); // grimHeading
     BZ_D(1) = 0x3f000000ull;
     BZ_F(20) = BZ_W(1);
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
-    BZ_D(7) = bozo::sx32(BZ_W(7) + 0xffffc5d0u);
+    BZ_D(7) = bozo::sx32(BZ_W(7) + 0xffffc5d0u); // grimFallTime
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x146u);
     BZ_D(3) = bozo::sx32(BZ_W(3) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(3) + BZ_W(2));
@@ -52,7 +52,7 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
     BZ_D(2) = 0x500000ull;
     st<uint32_t>(call, BZ_W(3), BZ_F(20));
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
-    BZ_D(17) = bozo::sx32(BZ_W(2) + 0xffffc440u);
+    BZ_D(17) = bozo::sx32(BZ_W(2) + 0xffffc440u); // grimHandlebar
     BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(6), BZ_W(18));
     BZ_D(2) = bozo::sx32(BZ_W(6) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(7));
@@ -81,7 +81,7 @@ L_136534:;
     BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(6), BZ_W(18));
 L_13653c:;
     BZ_D(2) = 0x500000ull;
-    BZ_D(17) = bozo::sx32(BZ_W(2) + 0xffffc4b8u);
+    BZ_D(17) = bozo::sx32(BZ_W(2) + 0xffffc4b8u); // grimAirborne
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x146u);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1bu);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(17)); if (call.callGuest(8, 0x1bdc20u, 0x136554u)) return; // animationGetHandle__FP11_animHandleUiUiUi
@@ -103,7 +103,7 @@ L_13658c:;
     BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(6), BZ_W(18));
 L_136594:;
     BZ_D(2) = 0x500000ull;
-    BZ_D(17) = bozo::sx32(BZ_W(2) + 0xffffc530u);
+    BZ_D(17) = bozo::sx32(BZ_W(2) + 0xffffc530u); // grimLanding
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x146u);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1cu);
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(17)); if (call.callGuest(8, 0x1bdc20u, 0x1365acu)) return; // animationGetHandle__FP11_animHandleUiUiUi
@@ -178,7 +178,7 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     BZ_D(16) = bozo::sx32(BZ_W(0) + 0xcu);
     BZ_D(18) = 0x500000ull;
     BZ_D(5) = bozo::mult(ctx->hi, ctx->lo, BZ_W(6), BZ_W(16));
-    BZ_D(2) = bozo::sx32(BZ_W(18) + 0xffffc440u);
+    BZ_D(2) = bozo::sx32(BZ_W(18) + 0xffffc440u); // grimHandlebar
     BZ_D(2) = bozo::sx32(BZ_W(5) + BZ_W(2));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
     { const bool c = BZ_D(3) == BZ_D(0); BZ_D(19) = 0x500000ull; if (c) { goto L_136798; } }
@@ -190,7 +190,7 @@ L_13668c:;
     { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x20a4u))); goto L_136778; } }
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x20a4u)));
     BZ_D(19) = 0x500000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(19) + 0xffffc4b8u);
+    BZ_D(2) = bozo::sx32(BZ_W(19) + 0xffffc4b8u); // grimAirborne
     BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(16));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2)); if (call.callGuest(8, 0x1be660u, 0x1366acu)) return; // animationIsRunning__FR11_animHandle
 L_1366ac:;
@@ -218,7 +218,7 @@ L_1366f0:;
 L_136724:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x20a4u)));
     BZ_D(16) = 0x500000ull;
-    BZ_D(16) = bozo::sx32(BZ_W(16) + 0xffffc5a8u);
+    BZ_D(16) = bozo::sx32(BZ_W(16) + 0xffffc5a8u); // grimHeading
     BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9124u));
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_F(15) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9128u));
@@ -241,7 +241,7 @@ L_136778:;
 L_13677c:;
     BZ_D(2) = 0x500000ull;
     BZ_D(3) = bozo::sx32(BZ_W(6) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffc5a8u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffc5a8u); // grimHeading
     BZ_D(1) = 0x3f000000ull;
     BZ_F(0) = BZ_W(1);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
@@ -321,19 +321,19 @@ TMB_ROUTINE(0x136878, "grimPauseAll__7Vehicle", calls, none)
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     BZ_D(4) = 0x500000ull;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc440u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc440u); // grimHandlebar
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(17));
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4)); if (call.callGuest(8, 0x1be190u, 0x1368a8u)) return; // animationPause__FR11_animHandle
 L_1368a8:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
     BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc4b8u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc4b8u); // grimAirborne
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(17));
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4)); if (call.callGuest(8, 0x1be190u, 0x1368c0u)) return; // animationPause__FR11_animHandle
 L_1368c0:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
     BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc530u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc530u); // grimLanding
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(17));
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
@@ -367,7 +367,7 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
     BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc530u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc530u); // grimLanding
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(17));
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4)); if (call.callGuest(8, 0x1be660u, 0x13691cu)) return; // animationIsRunning__FR11_animHandle
@@ -375,7 +375,7 @@ L_13691c:;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x30u)); if (c) { goto L_136980; } }
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
     BZ_D(2) = 0x500000ull;
-    BZ_D(18) = bozo::sx32(BZ_W(2) + 0xffffc4b8u);
+    BZ_D(18) = bozo::sx32(BZ_W(2) + 0xffffc4b8u); // grimAirborne
     BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(17));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(18)); if (call.callGuest(8, 0x1be660u, 0x13693cu)) return; // animationIsRunning__FR11_animHandle
 L_13693c:;
@@ -390,7 +390,7 @@ L_136960:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
 L_136964:;
     BZ_D(3) = 0x500000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc5f8u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc5f8u); // grimState
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -429,7 +429,7 @@ TMB_ROUTINE(0x136998, "grimCheckAirborneStart__7Vehicle", calls, none)
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(18));
     BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc530u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc530u); // grimLanding
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(17));
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4)); if (call.callGuest(8, 0x1be660u, 0x1369ccu)) return; // animationIsRunning__FR11_animHandle
@@ -437,7 +437,7 @@ L_1369cc:;
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x40u)); if (c) { goto L_136a7c; } }
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
     BZ_D(2) = 0x500000ull;
-    BZ_D(18) = bozo::sx32(BZ_W(2) + 0xffffc4b8u);
+    BZ_D(18) = bozo::sx32(BZ_W(2) + 0xffffc4b8u); // grimAirborne
     BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(17));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(18)); if (call.callGuest(8, 0x1be660u, 0x1369ecu)) return; // animationIsRunning__FR11_animHandle
 L_1369ec:;
@@ -467,7 +467,7 @@ L_136a5c:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
 L_136a60:;
     BZ_D(3) = 0x500000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc5f8u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc5f8u); // grimState
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
@@ -508,7 +508,7 @@ TMB_ROUTINE(0x136a90, "grimForceLanding__7Vehicle", calls, none)
     BZ_D(2) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    BZ_D(18) = bozo::sx32(BZ_W(2) + 0xffffc4b8u);
+    BZ_D(18) = bozo::sx32(BZ_W(2) + 0xffffc4b8u); // grimAirborne
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     BZ_D(17) = bozo::sx32(BZ_W(0) + 0xcu);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
@@ -531,7 +531,7 @@ L_136afc:;
 L_136b04:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
     BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc530u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc530u); // grimLanding
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(17));
     BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4)); if (call.callGuest(8, 0x1bde30u, 0x136b20u)) return; // animationStart__FR11_animHandleb
@@ -549,7 +549,7 @@ L_136b4c:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u))); goto L_136b98;
 L_136b54:;
     BZ_D(2) = 0x500000ull;
-    BZ_D(18) = bozo::sx32(BZ_W(2) + 0xffffc530u);
+    BZ_D(18) = bozo::sx32(BZ_W(2) + 0xffffc530u); // grimLanding
     BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(17));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(18)); if (call.callGuest(8, 0x1be660u, 0x136b68u)) return; // animationIsRunning__FR11_animHandle
 L_136b68:;
@@ -566,7 +566,7 @@ L_136b94:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x20a4u)));
 L_136b98:;
     BZ_D(3) = 0x500000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc5f8u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc5f8u); // grimState
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x2u);
     BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x30u));
@@ -596,7 +596,7 @@ TMB_ROUTINE(0x136bc8, "grimSetLandingSpeed__7Vehicle", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
     BZ_D(3) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc5d0u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffc5d0u); // grimFallTime
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x20a4u)));
     BZ_D(2) = bozo::sx32(BZ_W(16) << 2);
@@ -623,7 +623,7 @@ L_136c44:;
 L_136c48:;
     BZ_D(4) = 0x500000ull;
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(16), BZ_W(2));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc530u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc530u); // grimLanding
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_F(12) = BZ_F(0);
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));

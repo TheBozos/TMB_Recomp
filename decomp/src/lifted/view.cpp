@@ -548,17 +548,6 @@ TMB_ROUTINE(0x1fd168, "viewSetTOD__FifPvf", calls, none)
     call.jumpGuest(0x1fd170u); return; // falls through
 }
 
-// viewGetWorldCtx__Fi
-TMB_ROUTINE(0x1fd250, "viewGetWorldCtx__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0xf0u);
-    BZ_D(2) = 0x4a0000ull;
-    BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1220u); // worldCtx
-    { BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(2)); return; }
-}
-
 // viewSetWorldEpNode__FP9_hierhead
 TMB_ROUTINE(0x1fd268, "viewSetWorldEpNode__FP9_hierhead", calls, none)
 {
@@ -580,17 +569,6 @@ L_1fd278:;
     { return; }
 }
 TMB_RESUMES(0x1fd268, 0x1fd278u);
-
-// viewGetWeMat__Fi
-TMB_ROUTINE(0x1fd300, "viewGetWeMat__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0xf0u);
-    BZ_D(2) = 0x4a0000ull;
-    BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1250u); // worldCtx+0x30
-    { BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(2)); return; }
-}
 
 // viewSetSkyEntry__FP9_hierheadi
 TMB_ROUTINE(0x1fd318, "viewSetSkyEntry__FP9_hierheadi", calls, none)
@@ -668,18 +646,6 @@ L_1fd3f0:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); return; }
 }
 TMB_RESUMES(0x1fd318, 0x1fd358u, 0x1fd35cu, 0x1fd370u, 0x1fd378u, 0x1fd388u, 0x1fd390u, 0x1fd3bcu, 0x1fd3d0u, 0x1fd3f0u);
-
-// viewGetSky__Fi
-TMB_ROUTINE(0x1fd408, "viewGetSky__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0xf0u);
-    BZ_D(2) = 0x4a0000ull;
-    BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1220u); // worldCtx
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x4u))); return; }
-}
 
 // viewSetSkyTrans__FP8_fvectori
 TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
@@ -1208,38 +1174,6 @@ TMB_ROUTINE(0x1fdb88, "viewSetNumViews__Fi", leaf, none)
 }
 
 TMB_WAITS(0x1fdb88);
-// viewGameIsInRearViewMode__Fv
-TMB_ROUTINE(0x1fdbb0, "viewGameIsInRearViewMode__Fv", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1fdbc8u: goto L_1fdbc8;
-    case 0x1fdbecu: goto L_1fdbec;
-    case 0x1fdbf8u: goto L_1fdbf8;
-    default: break;
-    }
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::viewNumViews)));
-    { const bool c = BZ_SD(6) <= 0; BZ_D(5) = BZ_D(0) + BZ_D(0); if (c) { goto L_1fdbf8; } }
-    BZ_D(7) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(7) + 0xfffffcd0u); // viewInfo
-L_1fdbc8:;
-    BZ_D(4) = bozo::sx32(BZ_W(5) << 4);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x8u)));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xfffffff2u);
-    BZ_D(3) = BZ_D(3) < 0x2ull ? 1u : 0u;
-    { const bool c = BZ_D(3) == BZ_D(0); BZ_D(5) = bozo::sx32(BZ_W(5) + 0x1u); if (c) { goto L_1fdbec; } }
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); return; }
-L_1fdbec:;
-    BZ_D(2) = BZ_SD(5) < BZ_SD(6) ? 1u : 0u;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(7) + 0xfffffcd0u); if (c) { if (call.checkpoint(32, 0x1fdbc8u)) return; goto L_1fdbc8; } }
-L_1fdbf8:;
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x1fdbb0, 0x1fdbc8u, 0x1fdbecu, 0x1fdbf8u);
-
-TMB_WAITS(0x1fdbb0);
 // viewIsRearSmallActive__Fv
 TMB_ROUTINE(0x1fdc48, "viewIsRearSmallActive__Fv", leaf, none)
 {
@@ -1444,57 +1378,6 @@ L_1fdee4:;
 TMB_RESUMES(0x1fdea0, 0x1fdeb8u, 0x1fdec0u, 0x1fded4u, 0x1fdee4u);
 
 TMB_WAITS(0x1fdea0);
-// viewSetAmbient__Ffff
-TMB_ROUTINE(0x1fdef8, "viewSetAmbient__Ffff", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1fdf54u: goto L_1fdf54;
-    default: break;
-    }
-    BZ_F(0) = BZ_W(0);
-    BZ_D(2) = 0x230000ull;
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(12), BZ_F(0)));
-    { const bool c = bozo::fcond(ctx); BZ_D(2) = bozo::sx32(BZ_W(2) + 0x36d8u); if (c) { goto L_1fdf54; } }
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(13), BZ_F(0)));
-    { const bool c = bozo::fcond(ctx);  if (c) { goto L_1fdf54; } }
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(14), BZ_F(0)));
-    { const bool c = bozo::fcond(ctx); BZ_F(0) = ld<uint32_t>(call, BZ_GP(sym::viewAmbientFactor)); if (c) { goto L_1fdf54; } }
-    BZ_F(2) = bozo::fmul(ctx, BZ_F(14), BZ_F(0));
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(12), BZ_F(0));
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(13), BZ_F(0));
-    st<uint32_t>(call, (BZ_W(2) + 0x38u), BZ_F(2));
-    st<uint32_t>(call, (BZ_W(2) + 0x30u), BZ_F(1));
-    st<uint32_t>(call, (BZ_W(2) + 0x34u), BZ_F(0));
-    st<uint32_t>(call, BZ_GP(sym::viewAmbientRed), BZ_F(1));
-    st<uint32_t>(call, BZ_GP(sym::viewAmbientGreen), BZ_F(0));
-    st<uint32_t>(call, BZ_GP(sym::viewAmbientBlue), BZ_F(2));
-L_1fdf54:;
-    { return; }
-}
-TMB_RESUMES(0x1fdef8, 0x1fdf54u);
-
-// viewGetFov__FiPfT1
-TMB_ROUTINE(0x1fdf88, "viewGetFov__FiPfT1", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4e0000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(4) << 4);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffcd0u); // viewInfo
-    BZ_D(7) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
-    BZ_D(7) = bozo::sx32(BZ_W(7) + 0xfffffd30u); // viewScreenMats
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x4u)));
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 6);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(7));
-    BZ_F(1) = ld<uint32_t>(call, BZ_W(3));
-    st<uint32_t>(call, BZ_W(5), BZ_F(1));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x14u));
-    BZ_F(0) = bozo::fdiv(ctx, BZ_F(0), BZ_F(1));
-    { st<uint32_t>(call, BZ_W(6), BZ_F(0)); return; }
-}
-
 // viewSetFov__Fiff
 TMB_ROUTINE(0x1fdfc8, "viewSetFov__Fiff", calls, none)
 {

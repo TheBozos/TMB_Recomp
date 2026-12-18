@@ -353,20 +353,4 @@ L_125b80:;
 TMB_RESUMES(0x125940, 0x125970u, 0x12598cu, 0x1259a4u, 0x1259bcu, 0x1259c8u, 0x1259d4u, 0x1259e0u, 0x1259f0u, 0x125a20u, 0x125a3cu, 0x125a60u, 0x125a80u, 0x125aa8u, 0x125ac0u, 0x125ac4u, 0x125af0u, 0x125b1cu, 0x125b40u, 0x125b44u, 0x125b60u, 0x125b64u, 0x125b78u, 0x125b80u);
 
 TMB_WAITS(0x125940);
-// AddEpNode__7DriveIniP9_hierhead
-TMB_ROUTINE(0x125ba0, "AddEpNode__7DriveIniP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x125bacu: goto L_125bac;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x179fu);
-    { const bool c = BZ_D(5) == BZ_D(2); if (c) { st<uint32_t>(call, (BZ_W(4) + 0x58u), BZ_W(6)); goto L_125bac; } }
-L_125bac:;
-    { return; }
-}
-TMB_RESUMES(0x125ba0, 0x125bacu);
-
 }

@@ -524,7 +524,7 @@ TMB_ROUTINE(0x21a188, "find_fde", calls, none)
     BZ_D(2) = 0x750000ull;
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffdf90u)));
+    BZ_D(16) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffdf90u))); // objects
     BZ_D(17) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
 L_21a1a8:;
@@ -941,10 +941,10 @@ TMB_ROUTINE(0x21a710, "__register_frame_info", leaf, none)
 {
     TMB_LIFTED;
     BZ_D(2) = 0x750000ull;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffdf90u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffdf90u))); // objects
     st<uint32_t>(call, (BZ_W(5) + 0x8u), BZ_W(4));
     st<uint32_t>(call, (BZ_W(5) + 0x14u), BZ_W(3));
-    st<uint32_t>(call, (BZ_W(2) + 0xffffdf90u), BZ_W(5));
+    st<uint32_t>(call, (BZ_W(2) + 0xffffdf90u), BZ_W(5)); // objects
     st<uint32_t>(call, (BZ_W(5) + 0x4u), BZ_W(0));
     st<uint32_t>(call, BZ_W(5), BZ_W(0));
     st<uint32_t>(call, (BZ_W(5) + 0xcu), BZ_W(0));
@@ -982,10 +982,10 @@ TMB_ROUTINE(0x21a768, "__register_frame_info_table", leaf, none)
 {
     TMB_LIFTED;
     BZ_D(3) = 0x750000ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0xffffdf90u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0xffffdf90u))); // objects
     st<uint32_t>(call, (BZ_W(5) + 0xcu), BZ_W(4));
     st<uint32_t>(call, (BZ_W(5) + 0x14u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(3) + 0xffffdf90u), BZ_W(5));
+    st<uint32_t>(call, (BZ_W(3) + 0xffffdf90u), BZ_W(5)); // objects
     st<uint32_t>(call, (BZ_W(5) + 0x8u), BZ_W(4));
     st<uint32_t>(call, (BZ_W(5) + 0x4u), BZ_W(0));
     st<uint32_t>(call, BZ_W(5), BZ_W(0));
@@ -1034,8 +1034,8 @@ TMB_ROUTINE(0x21a7c0, "__deregister_frame_info", calls, none)
     }
     BZ_D(2) = 0x750000ull;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffdf90u)));
-    BZ_D(5) = bozo::sx32(BZ_W(2) + 0xffffdf90u);
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffdf90u))); // objects
+    BZ_D(5) = bozo::sx32(BZ_W(2) + 0xffffdf90u); // objects
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
     { const bool c = BZ_D(3) == BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(16)); if (c) { goto L_21a814; } }
 L_21a7e0:;

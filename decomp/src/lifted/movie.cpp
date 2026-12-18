@@ -691,7 +691,7 @@ L_1df558:;
     BZ_D(7) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::viBufData)));
     BZ_D(9) = bozo::sx32(BZ_W(0) + 0x100u);
     BZ_D(11) = bozo::sx32(BZ_W(0) + 0x200u);
-    BZ_D(10) = bozo::sx32(BZ_W(10) + 0x2a40u);
+    BZ_D(10) = bozo::sx32(BZ_W(10) + 0x2a40u); // timeStamp_36
     BZ_D(8) = bozo::sx32(BZ_W(8) + 0x5a40u); // viBufTag
     BZ_D(4) = BZ_D(18) + BZ_D(0);
     BZ_D(6) = BZ_D(6) | 0xb800ull; if (call.callGuest(8, 0x1fe590u, 0x1df590u)) return; // videoDecCreate__FP8VideoDecPUciPUI80T3iP9TimeStampi

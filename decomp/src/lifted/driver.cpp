@@ -2887,28 +2887,6 @@ L_128298:;
 TMB_RESUMES(0x127eb8, 0x127f00u, 0x127f14u, 0x127f38u, 0x127f88u, 0x127f8cu, 0x127fa0u, 0x127facu, 0x127fb8u, 0x127fdcu, 0x127fe8u, 0x127ff4u, 0x127ffcu, 0x128008u, 0x12801cu, 0x128040u, 0x128084u, 0x128090u, 0x1280a0u, 0x1280c4u, 0x1280f0u, 0x12810cu, 0x128134u, 0x12813cu, 0x128144u, 0x128150u, 0x128158u, 0x12816cu, 0x1281a0u, 0x1281e4u, 0x1281f4u, 0x12821cu, 0x128248u, 0x128260u, 0x128270u, 0x12827cu, 0x128284u, 0x128298u);
 
 TMB_WAITS(0x127eb8);
-// driverInitTurn__6Driver
-TMB_ROUTINE(0x1282f0, "driverInitTurn__6Driver", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x128314u: goto L_128314;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x64u);
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0xb0u)));
-    st<uint32_t>(call, (BZ_W(4) + 0x22cu), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x288u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x248u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x1b0u), BZ_W(0));
-    { const bool c = BZ_D(3) == BZ_D(0); st<uint32_t>(call, (BZ_W(4) + 0x230u), BZ_W(0)); if (c) { goto L_128314; } }
-    st<uint32_t>(call, (BZ_W(3) + 0x1a80u), BZ_W(0));
-L_128314:;
-    { return; }
-}
-TMB_RESUMES(0x1282f0, 0x128314u);
-
 // driverIsVehicleDoneTurning__6Driver
 TMB_ROUTINE(0x128320, "driverIsVehicleDoneTurning__6Driver", calls, none)
 {
@@ -3403,55 +3381,6 @@ L_12899c:;
 TMB_RESUMES(0x128638, 0x128694u, 0x1286a0u, 0x1286b0u, 0x1286bcu, 0x1286c4u, 0x1286c8u, 0x1286f0u, 0x128704u, 0x12870cu, 0x12872cu, 0x128744u, 0x128748u, 0x128758u, 0x1287b0u, 0x1287dcu, 0x1287e4u, 0x1287f4u, 0x1287fcu, 0x12880cu, 0x128810u, 0x128820u, 0x12884cu, 0x128874u, 0x128880u, 0x1288b0u, 0x1288c4u, 0x1288f4u, 0x128900u, 0x128914u, 0x128940u, 0x12894cu, 0x128980u, 0x128998u, 0x12899cu);
 
 TMB_WAITS(0x128638);
-// driverSetLineDriving__6Driverb
-TMB_ROUTINE(0x1289c0, "driverSetLineDriving__6Driverb", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1289e4u: goto L_1289e4;
-    case 0x1289f4u: goto L_1289f4;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x2a0u)));
-    { const bool c = BZ_D(5) == BZ_D(2);  if (c) { goto L_1289f4; } }
-    { const bool c = BZ_D(5) == BZ_D(0); st<uint32_t>(call, (BZ_W(4) + 0x2a0u), BZ_W(5)); if (c) { goto L_1289e4; } }
-    st<uint32_t>(call, (BZ_W(4) + 0x258u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x250u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x254u), BZ_W(0)); return; }
-L_1289e4:;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(4) + 0x258u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x250u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x254u), BZ_W(0));
-L_1289f4:;
-    { return; }
-}
-TMB_RESUMES(0x1289c0, 0x1289e4u, 0x1289f4u);
-
-// driverMustSnipe__6Driver
-TMB_ROUTINE(0x128a00, "driverMustSnipe__6Driver", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0xb4u)));
-    BZ_D(2) = 0x1b0000ull;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
-    BZ_D(2) = BZ_D(2) | 0x3fe0ull;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x20b4u)));
-    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x214u)));
-    BZ_D(6) = bozo::sx32(BZ_W(6) + BZ_W(2));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0xb8u)));
-    BZ_D(3) = bozo::sx32(BZ_W(3) << 2);
-    BZ_D(7) = bozo::sx32(BZ_W(7) << 2);
-    BZ_D(6) = bozo::sx32(BZ_W(6) + BZ_W(3));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(7));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(6)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x8u)));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    BZ_D(2) = ld<uint8_t>(call, (BZ_W(3) + 0x140u));
-    { BZ_D(2) = bozo::sx32(BZ_W(2) >> 7); return; }
-}
-
 // driverGetSnipePoint__6Driver
 TMB_ROUTINE(0x128a48, "driverGetSnipePoint__6Driver", calls, none)
 {

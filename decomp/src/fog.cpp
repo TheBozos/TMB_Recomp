@@ -1,9 +1,11 @@
 // TMB decompilation: fog, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 
 namespace sym = tmb::decomp::symbols;
+namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
 
 // fogGetFogValues(QwData *)
@@ -129,4 +131,26 @@ TMB_ROUTINE(0x1c3cf0, "fogGetIsSlavedToBg__Fv", leaf, v0)
 {
     const int32_t fogBackgroundColorIsSlaved = call.read<int32_t>(sym::fogBackgroundColorIsSlaved);
     call.ret(fogBackgroundColorIsSlaved);
+}
+
+// fogCalcFogValues(fffPfT3)
+TMB_ROUTINE(0x1c3b60, "fogCalcFogValues__FfffPfT3", leaf, f0)
+{
+    const float f0 = ps2::mul(call.farg(1), call.farg(0));
+    const float f13 = ps2::sub(call.farg(0), call.farg(1));
+    const float f14 = ps2::sub(call.farg(2), ps2::value(0x3f800000u));
+    const float f14_2 = ps2::mul(f14, f0);
+    const float f14_3 = ps2::div(f14_2, f13);
+    const float f12 = ps2::div(f14_3, call.farg(0));
+    call.write<float>(call.arg(1), f14_3);
+    const float f1 = ps2::sub(ps2::value(0x3f800000u), f12);
+    call.write<float>(call.arg(0), f1);
+    call.retFloat(f0);
+
+    // The registers the original leaves.
+    call.leave(1, 0x3f800000u); // at
+    call.leaveF(1, f1);
+    call.leaveF(12, f12);
+    call.leaveF(13, f13);
+    call.leaveF(14, f14_3);
 }

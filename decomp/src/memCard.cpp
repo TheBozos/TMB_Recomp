@@ -16,3 +16,12 @@ TMB_ROUTINE(0x1de350, "setSlot__10MemoryCardii", leaf, v0)
     call.write<int32_t>(call.arg(0) + 0x48u, static_cast<int32_t>(call.arg(2)));
     call.ret(1u);
 }
+
+// SwapShort(unsigned short)
+TMB_ROUTINE(0x1deb60, "SwapShort__FUs", leaf, v0)
+{
+    call.ret(static_cast<uint32_t>(static_cast<int32_t>(((((call.arg(0) & 0xffffu) << 8) | ((call.arg(0) & 0xffffu) >> 8)) << 16)) >> 16));
+
+    // The registers the original leaves.
+    call.leave(3, ((call.arg(0) & 0xffffu) >> 8)); // v1
+}

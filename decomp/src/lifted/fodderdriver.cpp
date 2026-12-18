@@ -1205,46 +1205,6 @@ L_12ccd0:;
 }
 TMB_RESUMES(0x12cc08, 0x12cc44u, 0x12cc58u, 0x12cc64u, 0x12cc78u, 0x12cc84u, 0x12cc94u, 0x12cca4u, 0x12ccb4u, 0x12ccc4u, 0x12ccd0u);
 
-// vectorCrossUp__12FodderDriverP8_fvectorT1
-TMB_ROUTINE(0x12cd10, "vectorCrossUp__12FodderDriverP8_fvectorT1", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(6) + 0x4u));
-    st<uint32_t>(call, BZ_W(5), BZ_F(1));
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(6));
-    st<uint32_t>(call, (BZ_W(5) + 0x8u), BZ_W(0));
-    BZ_F(0) = BZ_F(0) ^ 0x80000000u;
-    { st<uint32_t>(call, (BZ_W(5) + 0x4u), BZ_F(0)); return; }
-}
-
-// getHalfLaneWidth__12FodderDriverP12AttractPoint
-TMB_ROUTINE(0x12cd30, "getHalfLaneWidth__12FodderDriverP12AttractPoint", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x12cd68u: goto L_12cd68;
-    default: break;
-    }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
-    BZ_D(4) = 0x1b0000ull;
-    BZ_D(6) = BZ_D(5) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(4));
-    BZ_D(5) = bozo::sx32(BZ_W(0) + 0x6u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x3db0u)));
-    { const bool c = BZ_D(2) != BZ_D(5); BZ_D(2) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(6) + 0x1cu)))); if (c) { goto L_12cd68; } }
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9020u));
-    BZ_F(0) = BZ_W(2);
-    BZ_F(0) = bozo::ps2f::fromInt(BZ_F(0));
-    { BZ_F(0) = bozo::fmul(ctx, BZ_F(0), BZ_F(1)); return; }
-L_12cd68:;
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9024u));
-    BZ_F(0) = BZ_W(2);
-    BZ_F(0) = bozo::ps2f::fromInt(BZ_F(0));
-    { BZ_F(0) = bozo::fmul(ctx, BZ_F(0), BZ_F(1)); return; }
-}
-TMB_RESUMES(0x12cd30, 0x12cd68u);
-
 // getDistFromPrev__12FodderDriverP8_fvector
 TMB_ROUTINE(0x12cd80, "getDistFromPrev__12FodderDriverP8_fvector", calls, none)
 {

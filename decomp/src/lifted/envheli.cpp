@@ -1088,30 +1088,4 @@ L_12a358:;
 }
 TMB_RESUMES(0x12a310, 0x12a344u, 0x12a34cu, 0x12a358u);
 
-// AddEpNode__7EnvHeliP9_hierhead
-TMB_ROUTINE(0x12a368, "AddEpNode__7EnvHeliP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x12a398u: goto L_12a398;
-    case 0x12a3a0u: goto L_12a3a0;
-    default: break;
-    }
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_W(5)));
-    BZ_D(2) = 0xfffffffffffc0000ull;
-    BZ_D(3) = 0xffffffff9c800000ull;
-    BZ_D(2) = BZ_D(6) & BZ_D(2);
-    { const bool c = BZ_D(2) != BZ_D(3); BZ_D(3) = BZ_D(6) & 0x3full; if (c) { goto L_12a3a0; } }
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x3u);
-    { const bool c = BZ_D(3) != BZ_D(2);  if (c) { goto L_12a398; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x1cu)));
-    { st<uint32_t>(call, (BZ_W(4) + 0x298u), BZ_W(2)); return; }
-L_12a398:;
-    { st<uint32_t>(call, (BZ_W(4) + 0x298u), BZ_W(5)); return; }
-L_12a3a0:;
-    { st<uint32_t>(call, (BZ_W(4) + 0x294u), BZ_W(5)); return; }
-}
-TMB_RESUMES(0x12a368, 0x12a398u, 0x12a3a0u);
-
 }

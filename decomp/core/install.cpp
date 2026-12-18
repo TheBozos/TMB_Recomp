@@ -757,8 +757,18 @@ namespace tmb::decomp
         if (none)
             return;
         bool mistakes = false;
+        std::set<uint32_t> written;
         for (Routine *r = g_routines; r; r = r->next)
         {
+            // One routine per address: a hand-written one whose lifted copy is still there (tools/tmb_decomp_lift.py
+            // not run again) would be bound twice, the later registration silently winning.
+            if (!written.insert(r->address).second)
+            {
+                std::fprintf(stderr, "[tmb:decomp] %s @0x%06x: written twice (run tools/tmb_decomp_lift.py)\n", r->symbol,
+                             r->address);
+                mistakes = true;
+                continue;
+            }
             const auto generatedIn = [&](uint32_t address) { return rt.functions.generated(address); };
             const auto resumeIn = [&](uint32_t address) { return rt.functions.resumeEntry(address); };
             RecompiledFunction original = generatedIn(r->address);

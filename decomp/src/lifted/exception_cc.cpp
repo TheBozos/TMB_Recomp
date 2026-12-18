@@ -650,16 +650,6 @@ L_218e9c:;
 TMB_RESUMES(0x218e78, 0x218e9cu);
 
 TMB_WAITS(0x218e78);
-// __13bad_exception
-TMB_ROUTINE(0x218ea8, "__13bad_exception", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x4f0000ull;
-    BZ_D(2) = BZ_D(4) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x5dc8u); // o_vt_13bad_exception
-    { st<uint32_t>(call, BZ_W(4), BZ_W(3)); return; }
-}
-
 // __tf13bad_exception
 TMB_ROUTINE(0x218ec0, "__tf13bad_exception", calls, none)
 {
@@ -715,16 +705,6 @@ L_218f34:;
 TMB_RESUMES(0x218f10, 0x218f34u);
 
 TMB_WAITS(0x218f10);
-// __9exception
-TMB_ROUTINE(0x218f40, "__9exception", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x4f0000ull;
-    BZ_D(2) = BZ_D(4) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x5de0u); // o_vt_9exception
-    { st<uint32_t>(call, BZ_W(4), BZ_W(3)); return; }
-}
-
 // __tf9exception
 TMB_ROUTINE(0x218f58, "__tf9exception", calls, none)
 {

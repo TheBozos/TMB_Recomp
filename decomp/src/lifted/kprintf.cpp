@@ -52,7 +52,7 @@ TMB_ROUTINE(0x224c18, "deci2Putchar", calls, none)
     { const bool c = BZ_D(2) != BZ_D(0); st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18)); if (c) { goto L_224c60; } }
     BZ_D(18) = 0x750000ull;
     st<uint32_t>(call, (BZ_W(17) + 0x472cu), BZ_W(0)); // count_4e472c
-    BZ_D(2) = bozo::sx32(BZ_W(18) + 0xffffeb80u);
+    BZ_D(2) = bozo::sx32(BZ_W(18) + 0xffffeb80u); // linebuf
     BZ_D(4) = BZ_D(2) + BZ_D(0);
     st<uint8_t>(call, (BZ_W(2) + 0x7fu), static_cast<uint8_t>(BZ_W(0))); if (call.callGuest(8, 0x228948u, 0x224c58u)) return; // kputs
 L_224c58:;

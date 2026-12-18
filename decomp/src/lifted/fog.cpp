@@ -78,8 +78,8 @@ L_1c37b0:;
     st<uint64_t>(call, (BZ_W(4) + 0x10u), BZ_D(6));
     st<uint64_t>(call, (BZ_W(4) + 0x18u), BZ_D(3));
     BZ_D(8) = 0x500000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(8) + 0x4428u);
-    st<uint32_t>(call, (BZ_W(8) + 0x4428u), BZ_W(0));
+    BZ_D(5) = bozo::sx32(BZ_W(8) + 0x4428u); // s_fogVolBlend
+    st<uint32_t>(call, (BZ_W(8) + 0x4428u), BZ_W(0)); // s_fogVolBlend
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
     BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x20u));
@@ -154,16 +154,16 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     { const bool c = BZ_D(2) != BZ_D(0); st<uint32_t>(call, (BZ_W(29) + 0x80u), BZ_F(20)); if (c) { goto L_1c38b4; } }
     BZ_D(5) = 0x500000ull;
     BZ_D(6) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(5) + 0x4468u);
+    BZ_D(2) = bozo::sx32(BZ_W(5) + 0x4468u); // s_fogVolChanged
     BZ_D(2) = bozo::sx32(BZ_W(6) + BZ_W(2));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
     { const bool c = BZ_D(3) == BZ_D(0); BZ_F(12) = ld<uint32_t>(call, BZ_GP(sym::fogMaxRange)); if (c) { goto L_1c3acc; } }
-    BZ_D(2) = bozo::sx32(BZ_W(5) + 0x4468u); goto L_1c38c4;
+    BZ_D(2) = bozo::sx32(BZ_W(5) + 0x4468u); goto L_1c38c4; // s_fogVolChanged
 L_1c38b4:;
     BZ_D(6) = bozo::sx32(BZ_W(4) << 2);
     BZ_D(5) = 0x500000ull;
     BZ_F(12) = ld<uint32_t>(call, BZ_GP(sym::fogMaxRange));
-    BZ_D(2) = bozo::sx32(BZ_W(5) + 0x4468u);
+    BZ_D(2) = bozo::sx32(BZ_W(5) + 0x4468u); // s_fogVolChanged
 L_1c38c4:;
     BZ_F(11) = ld<uint32_t>(call, BZ_GP(sym::fogMinRange));
     BZ_D(8) = bozo::sx32(BZ_W(6) + BZ_W(2));
@@ -172,8 +172,8 @@ L_1c38c4:;
     { const bool c = bozo::fcond(ctx); st<uint32_t>(call, BZ_W(8), BZ_W(0)); if (c) { goto L_1c3b34; } }
     BZ_D(2) = 0x500000ull;
     BZ_D(5) = 0x500000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4428u);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4458u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4428u); // s_fogVolBlend
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0x4458u); // s_fogVolColorB
     BZ_D(7) = bozo::sx32(BZ_W(6) + BZ_W(2));
     BZ_D(1) = 0x3f800000ull;
     BZ_F(20) = BZ_W(1);
@@ -182,13 +182,13 @@ L_1c38c4:;
     BZ_D(5) = bozo::sx32(BZ_W(6) + BZ_W(5));
     BZ_D(4) = 0x500000ull;
     BZ_F(0) = bozo::fsub(ctx, BZ_F(20), BZ_F(2));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4438u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4438u); // s_fogVolColorR
     BZ_F(7) = ld<uint32_t>(call, BZ_W(5));
     BZ_F(7) = bozo::ps2f::fromInt(BZ_F(7));
     BZ_D(3) = bozo::sx32(BZ_W(6) + BZ_W(3));
     BZ_F(1) = ld<uint32_t>(call, BZ_GP(sym::fogColorBlue));
     BZ_F(1) = bozo::ps2f::fromInt(BZ_F(1));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4448u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4448u); // s_fogVolColorG
     BZ_F(8) = ld<uint32_t>(call, BZ_W(3));
     BZ_F(8) = bozo::ps2f::fromInt(BZ_F(8));
     BZ_D(4) = bozo::sx32(BZ_W(6) + BZ_W(4));
@@ -199,10 +199,10 @@ L_1c38c4:;
     BZ_D(3) = 0x500000ull;
     BZ_F(4) = ld<uint32_t>(call, BZ_GP(sym::fogColorRed));
     BZ_F(4) = bozo::ps2f::fromInt(BZ_F(4));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x43f8u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x43f8u); // s_fogVolMinRange
     BZ_F(3) = ld<uint32_t>(call, BZ_GP(sym::fogColorGreen));
     BZ_F(3) = bozo::ps2f::fromInt(BZ_F(3));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4408u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4408u); // s_fogVolMaxRange
     BZ_F(7) = bozo::fmul(ctx, BZ_F(2), BZ_F(7));
     BZ_D(2) = bozo::sx32(BZ_W(6) + BZ_W(2));
     BZ_D(3) = bozo::sx32(BZ_W(6) + BZ_W(3));
@@ -330,23 +330,6 @@ L_1c3b34:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x90u); return; }
 }
 TMB_RESUMES(0x1c3850, 0x1c38b4u, 0x1c38c4u, 0x1c39dcu, 0x1c39ecu, 0x1c39f4u, 0x1c3a58u, 0x1c3a60u, 0x1c3a6cu, 0x1c3a94u, 0x1c3accu, 0x1c3af0u, 0x1c3b0cu, 0x1c3b30u, 0x1c3b34u);
-
-// fogCalcFogValues__FfffPfT3
-TMB_ROUTINE(0x1c3b60, "fogCalcFogValues__FfffPfT3", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(1) = 0x3f800000ull;
-    BZ_F(1) = BZ_W(1);
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(13), BZ_F(12));
-    BZ_F(13) = bozo::fsub(ctx, BZ_F(12), BZ_F(13));
-    BZ_F(14) = bozo::fsub(ctx, BZ_F(14), BZ_F(1));
-    BZ_F(14) = bozo::fmul(ctx, BZ_F(14), BZ_F(0));
-    BZ_F(14) = bozo::fdiv(ctx, BZ_F(14), BZ_F(13));
-    BZ_F(12) = bozo::fdiv(ctx, BZ_F(14), BZ_F(12));
-    st<uint32_t>(call, BZ_W(5), BZ_F(14));
-    BZ_F(1) = bozo::fsub(ctx, BZ_F(1), BZ_F(12));
-    { st<uint32_t>(call, BZ_W(4), BZ_F(1)); return; }
-}
 
 // fogSetFogParms__Fffffiii
 TMB_ROUTINE(0x1c3bf0, "fogSetFogParms__Fffffiii", calls, none)

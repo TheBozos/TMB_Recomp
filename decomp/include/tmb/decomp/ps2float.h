@@ -52,6 +52,9 @@ namespace tmb::decomp::ps2
         uint32_t flags = 0;
         return value(bozo::ps2f::sqrt(bits(a), flags));
     }
+    // abs.s and neg.s: the sign bit cleared or flipped (no rounding, no flags).
+    inline float abs(float a) { return value(bits(a) & 0x7fffffffu); }
+    inline float neg(float a) { return value(bits(a) ^ 0x80000000u); }
     // cvt.s.w: an int to a float, rounded to nearest.
     inline float fromInt(int32_t i) { return value(bozo::ps2f::fromInt(static_cast<uint32_t>(i))); }
 

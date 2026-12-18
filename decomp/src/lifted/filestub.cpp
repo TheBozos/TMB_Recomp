@@ -46,25 +46,6 @@ L_226d0c:;
 }
 TMB_RESUMES(0x226ca8, 0x226cb0u, 0x226ce8u, 0x226d00u, 0x226d0cu);
 
-// get_iob
-TMB_ROUTINE(0x226d18, "get_iob", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x226d2cu: goto L_226d2c;
-    default: break;
-    }
-    BZ_D(2) = BZ_D(4) < 0x10ull ? 1u : 0u;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = 0x750000ull; if (c) { goto L_226d2c; } }
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-L_226d2c:;
-    BZ_D(3) = bozo::sx32(BZ_W(4) << 4);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x13d0u);
-    { BZ_D(2) = bozo::sx32(BZ_W(3) + BZ_W(2)); return; }
-}
-TMB_RESUMES(0x226d18, 0x226d2cu);
-
 // _sceFsIntrSigSema
 TMB_ROUTINE(0x226d60, "_sceFsIntrSigSema", calls, none)
 {
@@ -88,7 +69,7 @@ TMB_ROUTINE(0x226eb0, "_fs_version", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     BZ_D(5) = 0x4e0000ull;
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x14f8u);
+    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x14f8u); // o_fsversion
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0x471cu);
     BZ_D(16) = BZ_D(0) + BZ_D(0);

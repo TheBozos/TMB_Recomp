@@ -31,3 +31,20 @@ TMB_ROUTINE(0x1d6a58, "ieGsTweakInit__24IncognitoEntertainmentGSv", leaf, none)
 {
 
 }
+
+// ieGsInitAA__24IncognitoEntertainmentGSb
+TMB_ROUTINE(0x1d6a38, "ieGsInitAA__24IncognitoEntertainmentGSb", leaf, v0)
+{
+    if (call.arg64(0) == 0)
+    {
+        call.write<int32_t>(sym::sg_do2Circuit, 0);
+        call.write<int32_t>(sym::sg_doHalfTex, 1);
+        call.ret(1u);
+    }
+    else
+    {
+        call.write<int32_t>(sym::sg_doHalfTex, 0);
+        call.write<int32_t>(sym::sg_do2Circuit, 1);
+        call.ret(1u);
+    }
+}

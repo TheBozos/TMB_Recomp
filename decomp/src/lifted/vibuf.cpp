@@ -7,32 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// getFIFOindex__FP5ViBufPv
-TMB_ROUTINE(0x202438, "getFIFOindex__FP5ViBufPv", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x20246cu: goto L_20246c;
-    default: break;
-    }
-    BZ_D(6) = BZ_D(4) + BZ_D(0);
-    BZ_D(2) = 0xfff0000ull;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x8u)));
-    BZ_D(2) = BZ_D(2) | 0xffffull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x4u)));
-    BZ_D(3) = bozo::sx32(BZ_W(3) << 4);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(4));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x10u);
-    BZ_D(3) = BZ_D(3) & BZ_D(2);
-    { const bool c = BZ_D(5) != BZ_D(3); if (c) { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(6))); goto L_20246c; } }
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-L_20246c:;
-    BZ_D(2) = bozo::sx32(BZ_W(5) - BZ_W(2));
-    { BZ_D(2) = bozo::sx32(BZ_W(2) >> 11); return; }
-}
-TMB_RESUMES(0x202438, 0x20246cu);
-
 // setD3_CHCR__FUi
 TMB_ROUTINE(0x202478, "setD3_CHCR__FUi", calls, none)
 {

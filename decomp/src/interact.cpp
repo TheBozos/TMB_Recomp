@@ -20,3 +20,30 @@ TMB_ROUTINE(0x142d70, "SetInteractive__12InteractivesiP13DbInteractiveP8_fvector
     call.leave(4, (arg0 + (arg1 << 2))); // a0
     call.leave(5, (arg1 << 2)); // a1
 }
+
+// Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector
+TMB_ROUTINE(0x142d40, "Add__12Interactives16_interactiveTypeP13DbInteractiveP8_fvector", leaf, v0)
+{
+    const int32_t value = call.read<int32_t>(call.arg(0) + 0x4000u);
+    call.write<int32_t>((call.arg(0) + (value << 2)), static_cast<int32_t>(call.arg(2)));
+    call.write<int32_t>((call.arg(0) + (value << 2)) + 0x2000u, static_cast<int32_t>(call.arg(1)));
+    if (call.arg64(2) == 0)
+    {
+        call.write<int32_t>(call.arg(0) + 0x4000u, static_cast<int32_t>(value + 0x1u));
+        call.ret(value);
+
+        // The registers the original leaves.
+        call.leave(3, value + 0x1u); // v1
+        call.leave(8, value); // t0
+    }
+    else
+    {
+        call.write<int32_t>(call.arg(2), static_cast<int32_t>(call.arg(3)));
+        call.write<int32_t>(call.arg(0) + 0x4000u, static_cast<int32_t>(value + 0x1u));
+        call.ret(value);
+
+        // The registers the original leaves.
+        call.leave(3, value + 0x1u); // v1
+        call.leave(8, value); // t0
+    }
+}

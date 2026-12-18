@@ -1,12 +1,15 @@
 // TMB decompilation: view.c's accessors (the split-screen views: one per player, up to four).
 #include "globals.h"
 #include "symbols.h"
+#include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 #include <cstddef>
 
 namespace g = tmb::decomp::globals;
 namespace sym = tmb::decomp::symbols;
+namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
 
 namespace
@@ -315,3 +318,157 @@ TMB_ROUTINE(0x1fdf60, "viewGetAmbient__FPfT0T0", leaf, f0)
     // The registers the original leaves.
     call.leaveF(1, viewAmbientGreen);
 }
+
+// viewGetWorldCtx(int)
+TMB_ROUTINE(0x1fd250, "viewGetWorldCtx__Fi", leaf, v0)
+{
+    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xf0u));
+    call.ret((product + sym::worldCtx.address));
+
+    // The registers the original leaves.
+    call.leave(3, 0xf0u); // v1
+    call.leave(4, product); // a0
+}
+
+// viewGetWeMat(int)
+TMB_ROUTINE(0x1fd300, "viewGetWeMat__Fi", leaf, v0)
+{
+    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xf0u));
+    call.ret((product + 0x4a1250u));
+
+    // The registers the original leaves.
+    call.leave(3, 0xf0u); // v1
+    call.leave(4, product); // a0
+}
+
+// viewGetSky(int)
+TMB_ROUTINE(0x1fd408, "viewGetSky__Fi", leaf, v0)
+{
+    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0xf0u));
+    const int32_t value = call.read<int32_t>((product + sym::worldCtx.address) + 0x4u);
+    call.ret(value);
+
+    // The registers the original leaves.
+    call.leave(3, 0xf0u); // v1
+    call.leave(4, (product + sym::worldCtx.address)); // a0
+}
+
+// viewSetAmbient(float, float, float)
+TMB_ROUTINE(0x1fdef8, "viewSetAmbient__Ffff", leaf, v0)
+{
+    const bool isSet = ps2::less(call.farg(0), ps2::value(0x0u));
+    if (isSet)
+    {
+        call.ret(0x2336d8u);
+        call.retBits(0u);
+
+        // The registers the original leaves.
+        call.leaveFBits(0, 0u);
+        call.leaveCondition(isSet);
+    }
+    else
+    {
+        const bool isSet2 = ps2::less(call.farg(1), ps2::value(0x0u));
+        if (isSet2)
+        {
+            call.ret(0x2336d8u);
+            call.retBits(0u);
+
+            // The registers the original leaves.
+            call.leaveFBits(0, 0u);
+            call.leaveCondition(isSet2);
+        }
+        else
+        {
+            const bool isSet3 = ps2::less(call.farg(2), ps2::value(0x0u));
+            const float viewAmbientFactor = call.read<float>(sym::viewAmbientFactor);
+            if (isSet3)
+            {
+                call.ret(0x2336d8u);
+                call.retFloat(viewAmbientFactor);
+
+                // The registers the original leaves.
+                call.leaveF(0, viewAmbientFactor);
+                call.leaveCondition(isSet3);
+            }
+            else
+            {
+                const float f2 = ps2::mul(call.farg(2), viewAmbientFactor);
+                const float f1 = ps2::mul(call.farg(0), viewAmbientFactor);
+                const float f0 = ps2::mul(call.farg(1), viewAmbientFactor);
+                call.write<float>(0x233710u, f2);
+                call.write<float>(0x233708u, f1);
+                call.write<float>(0x23370cu, f0);
+                call.write<float>(sym::viewAmbientRed, f1);
+                call.write<float>(sym::viewAmbientGreen, f0);
+                call.write<float>(sym::viewAmbientBlue, f2);
+                call.ret(0x2336d8u);
+                call.retFloat(f0);
+
+                // The registers the original leaves.
+                call.leaveF(0, f0);
+                call.leaveF(1, f1);
+                call.leaveF(2, f2);
+                call.leaveCondition(isSet3);
+            }
+        }
+    }
+}
+
+// viewGetFov(iPfT1)
+TMB_ROUTINE(0x1fdf88, "viewGetFov__FiPfT1", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    const int32_t value = call.read<int32_t>((sym::viewInfo.address + (call.arg(0) << 4)) + 0x4u);
+    const float value2 = call.read<float>(value);
+    call.write<float>(call.arg(1), value2);
+    const float value3 = call.read<float>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x14u);
+    const float f0 = ps2::div(value3, value2);
+    call.write<float>(call.arg(2), f0);
+    call.ret((sym::viewInfo.address + (call.arg(0) << 4)));
+    call.retFloat(f0);
+
+    // The registers the original leaves.
+    call.leave(3, value); // v1
+    call.leave(4, ((arg0 << 6) + sym::viewScreenMats.address)); // a0
+    call.leave(7, sym::viewScreenMats.address); // a3
+    call.leaveF(0, f0);
+    call.leaveF(1, value2);
+}
+
+// bool viewGameIsInRearViewMode(void): a view in either rear-view mode (a1 the next view, a2 the count).
+TMB_ROUTINE(0x1fdbb0, "viewGameIsInRearViewMode__Fv", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
+    };
+    constexpr uint32_t kNext = 0x1fdbc8;
+    if (call.from != kNext)
+    {
+        call.leave(a2, call.read<uint32_t>(g::viewNumViews));
+        call.leave(a1, 0);
+        if (static_cast<int32_t>(call.reg(a2)) <= 0)
+            return call.ret(0);
+        call.leave(a3, 0x4e0000);
+        call.leave(v0, g::viewInfo);
+    }
+    for (;;)
+    {
+        call.leave(a0, call.reg(a1) << 4);
+        call.leave(v0, call.reg(v0) + call.reg(a0));
+        const int32_t mode = call.read<int32_t>(call.reg(v0) + offsetof(ViewInfo, mode));
+        const bool rear = static_cast<uint32_t>(mode - kRearSmall) < 2;
+        call.leave(v1, rear);
+        call.leave(a1, call.reg(a1) + 1);
+        if (rear)
+            return call.ret(1);
+        const bool more = static_cast<int32_t>(call.reg(a1)) < static_cast<int32_t>(call.reg(a2));
+        call.leave(v0, g::viewInfo);
+        if (!more)
+            return call.ret(0);
+        if (call.checkpoint(32, kNext))
+            return;
+    }
+}
+TMB_RESUMES(0x1fdbb0, 0x1fdbc8u);

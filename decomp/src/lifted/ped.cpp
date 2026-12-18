@@ -7,16 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// getDbId__10Pedestrian
-TMB_ROUTINE(0x10e0b8, "getDbId__10Pedestrian", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x4u)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
-    { BZ_D(2) = bozo::sx32(BZ_W(2) >> 18); return; }
-}
-
 // set__Q210Pedestrian10AnimConfigfff
 TMB_ROUTINE(0x152250, "set__Q210Pedestrian10AnimConfigfff", leaf, none)
 {
@@ -1536,39 +1526,6 @@ L_15355c:;
 }
 TMB_RESUMES(0x153548, 0x15355cu);
 
-// allocPedType__7PedPimpi
-TMB_ROUTINE(0x153568, "allocPedType__7PedPimpi", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1535bcu: goto L_1535bc;
-    default: break;
-    }
-    BZ_D(2) = 0x250000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffc430u); // PedPimp_s_numFreePedsByType
-    BZ_D(8) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(6) = ld<uint8_t>(call, BZ_W(8));
-    { const bool c = BZ_D(6) == BZ_D(0); BZ_D(5) = bozo::sx32(BZ_W(0) + 0xau); if (c) { goto L_1535bc; } }
-    BZ_D(6) = bozo::sx32(BZ_W(6) + 0xffffffffu);
-    BZ_D(5) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(5));
-    BZ_D(3) = BZ_D(6) & 0xffull;
-    BZ_D(2) = 0x250000ull;
-    st<uint8_t>(call, BZ_W(8), static_cast<uint8_t>(BZ_W(6)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffc330u); // PedPimp_s_freePedsByType
-    BZ_D(7) = bozo::sx32(BZ_W(0) + 0x8cu);
-    BZ_D(4) = 0x250000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(5));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffff8eb0u); // PedPimp_s_ped
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    BZ_D(2) = ld<uint8_t>(call, BZ_W(3));
-    BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(7));
-    { BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4)); return; }
-L_1535bc:;
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x153568, 0x1535bcu);
-
 // freePed__7PedPimpP10Pedestrian
 TMB_ROUTINE(0x1535c8, "freePed__7PedPimpP10Pedestrian", calls, none)
 {
@@ -1613,124 +1570,6 @@ L_153600:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
 }
 TMB_RESUMES(0x1535c8, 0x1535e0u, 0x153600u);
-
-// getPedIndex__7PedPimpP10Pedestrian
-TMB_ROUTINE(0x153650, "getPedIndex__7PedPimpP10Pedestrian", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x250000ull;
-    BZ_D(5) = 0xffffffff8af80000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffff8eb0u); // PedPimp_s_ped
-    BZ_D(5) = BZ_D(5) | 0xaf8bull;
-    BZ_D(2) = bozo::sx32(BZ_W(4) - BZ_W(3));
-    BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(5));
-    BZ_D(2) = bozo::sx32(static_cast<uint32_t>(BZ_SW(2) >> 2));
-    { BZ_D(2) = BZ_D(2) & 0xffull; return; }
-}
-
-// getPedPointer__7PedPimpUc
-TMB_ROUTINE(0x153678, "getPedPointer__7PedPimpUc", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x8cu);
-    BZ_D(4) = BZ_D(4) & 0xffull;
-    BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(2));
-    BZ_D(2) = 0x250000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffff8eb0u); // PedPimp_s_ped
-    { BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(2)); return; }
-}
-
-// freeAccessory__14CorpseStrategyPQ214CorpseStrategy9Accessory
-TMB_ROUTINE(0x153808, "freeAccessory__14CorpseStrategyPQ214CorpseStrategy9Accessory", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    BZ_D(3) = 0x240000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x7090u); // CorpseStrategy_s_accessoryPool
-    st<uint8_t>(call, (BZ_W(2) + 0xcu), static_cast<uint8_t>(BZ_W(0)));
-    BZ_D(4) = bozo::sx32(BZ_W(4) - BZ_W(3));
-    BZ_D(4) = bozo::sx32(static_cast<uint32_t>(BZ_SW(4) >> 8));
-    BZ_D(2) = ld<uint8_t>(call, (BZ_W(3) + 0x1e1eu));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffffffu);
-    st<uint8_t>(call, (BZ_W(3) + 0x1e1eu), static_cast<uint8_t>(BZ_W(2)));
-    BZ_D(5) = BZ_D(2) & 0xffull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(5));
-    { st<uint8_t>(call, (BZ_W(3) + 0x1e00u), static_cast<uint8_t>(BZ_W(4))); return; }
-}
-
-// grabAccessory__14CorpseStrategy
-TMB_ROUTINE(0x153840, "grabAccessory__14CorpseStrategy", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x153874u: goto L_153874;
-    default: break;
-    }
-    BZ_D(2) = 0x240000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(2) + 0x7090u); // CorpseStrategy_s_accessoryPool
-    BZ_D(3) = ld<uint8_t>(call, (BZ_W(5) + 0x1e1eu));
-    BZ_D(4) = BZ_D(3) & 0xffull;
-    BZ_D(2) = BZ_D(4) < 0x1eull ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(3) + 0x1u); if (c) { goto L_153874; } }
-    BZ_D(4) = bozo::sx32(BZ_W(5) + BZ_W(4));
-    st<uint8_t>(call, (BZ_W(5) + 0x1e1eu), static_cast<uint8_t>(BZ_W(2)));
-    BZ_D(3) = ld<uint8_t>(call, (BZ_W(4) + 0x1e00u));
-    BZ_D(3) = bozo::sx32(BZ_W(3) << 8);
-    { BZ_D(2) = bozo::sx32(BZ_W(3) + BZ_W(5)); return; }
-L_153874:;
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x153840, 0x153874u);
-
-// freeCorpse__14CorpseStrategyPQ214CorpseStrategy6Corpse
-TMB_ROUTINE(0x153880, "freeCorpse__14CorpseStrategyPQ214CorpseStrategy6Corpse", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x240000ull;
-    BZ_D(5) = 0xffffffff96f90000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffde30u); // CorpseStrategy_s_corpsePool
-    BZ_D(3) = BZ_D(0) | 0x8000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(3));
-    BZ_D(4) = bozo::sx32(BZ_W(4) - BZ_W(2));
-    BZ_D(5) = BZ_D(5) | 0x6f97ull;
-    BZ_D(2) = ld<uint8_t>(call, (BZ_W(3) + 0x125eu));
-    BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(5));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffffffu);
-    st<uint8_t>(call, (BZ_W(3) + 0x125eu), static_cast<uint8_t>(BZ_W(2)));
-    BZ_D(5) = BZ_D(2) & 0xffull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(5));
-    BZ_D(4) = bozo::sx32(static_cast<uint32_t>(BZ_SW(4) >> 5));
-    { st<uint8_t>(call, (BZ_W(3) + 0x1240u), static_cast<uint8_t>(BZ_W(4))); return; }
-}
-
-// grabCorpse__14CorpseStrategy
-TMB_ROUTINE(0x1538c0, "grabCorpse__14CorpseStrategy", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x153900u: goto L_153900;
-    default: break;
-    }
-    BZ_D(2) = 0x240000ull;
-    BZ_D(3) = BZ_D(0) | 0x8000ull;
-    BZ_D(6) = bozo::sx32(BZ_W(2) + 0xffffde30u); // CorpseStrategy_s_corpsePool
-    BZ_D(5) = bozo::sx32(BZ_W(6) + BZ_W(3));
-    BZ_D(3) = ld<uint8_t>(call, (BZ_W(5) + 0x125eu));
-    BZ_D(4) = BZ_D(3) & 0xffull;
-    BZ_D(2) = BZ_D(4) < 0x1eull ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(3) + 0x1u); if (c) { goto L_153900; } }
-    BZ_D(4) = bozo::sx32(BZ_W(5) + BZ_W(4));
-    st<uint8_t>(call, (BZ_W(5) + 0x125eu), static_cast<uint8_t>(BZ_W(2)));
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x4e0u);
-    BZ_D(2) = ld<uint8_t>(call, (BZ_W(4) + 0x1240u));
-    BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(3));
-    { BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(6)); return; }
-L_153900:;
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x1538c0, 0x153900u);
 
 // isDead__14CorpseStrategy
 TMB_ROUTINE(0x153908, "isDead__14CorpseStrategy", calls, none)
@@ -1777,14 +1616,6 @@ L_153958:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
 }
 TMB_RESUMES(0x153938, 0x153954u, 0x153958u);
-
-// isActive__14CorpseStrategy
-TMB_ROUTINE(0x153968, "isActive__14CorpseStrategy", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x8u)));
-    { BZ_D(2) = BZ_D(0) < BZ_D(2) ? 1u : 0u; return; }
-}
 
 // __tf14CorpseStrategy
 TMB_ROUTINE(0x153978, "__tf14CorpseStrategy", calls, none)

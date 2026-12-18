@@ -268,7 +268,7 @@ L_1d552c:;
 L_1d553c:;
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0x30u);
     BZ_D(4) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, BZ_W(8))));
-    BZ_D(28) = bozo::sx32(BZ_W(28) + 0xffffffffu); if (call.checkpoint(32, 0x1d552cu)) return; goto L_1d552c;
+    BZ_D(28) = bozo::sx32(BZ_GP(sym::fb0Packet + 0x4cfu)); if (call.checkpoint(32, 0x1d552cu)) return; goto L_1d552c;
 L_1d554c:;
     BZ_D(16) = 0x70000000ull;
     BZ_D(9) = bozo::sx32(BZ_W(19) >> 16);

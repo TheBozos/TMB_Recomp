@@ -1561,29 +1561,4 @@ L_1ee120:;
 }
 TMB_RESUMES(0x1ee100, 0x1ee120u);
 
-// createSkewSymmetric__9RigidBodyPA3_fR8_fvector
-TMB_ROUTINE(0x1ee150, "createSkewSymmetric__9RigidBodyPA3_fR8_fvector", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_F(1) = BZ_W(0);
-    st<uint32_t>(call, BZ_W(5), BZ_F(1));
-    st<uint32_t>(call, (BZ_W(5) + 0x28u), BZ_F(1));
-    st<uint32_t>(call, (BZ_W(5) + 0x14u), BZ_F(1));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(6) + 0x8u));
-    BZ_F(0) = BZ_F(0) ^ 0x80000000u;
-    st<uint32_t>(call, (BZ_W(5) + 0x4u), BZ_F(0));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(6) + 0x8u));
-    st<uint32_t>(call, (BZ_W(5) + 0x10u), BZ_F(1));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(6) + 0x4u));
-    st<uint32_t>(call, (BZ_W(5) + 0x8u), BZ_F(2));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(6) + 0x4u));
-    BZ_F(0) = BZ_F(0) ^ 0x80000000u;
-    st<uint32_t>(call, (BZ_W(5) + 0x20u), BZ_F(0));
-    BZ_F(1) = ld<uint32_t>(call, BZ_W(6));
-    BZ_F(1) = BZ_F(1) ^ 0x80000000u;
-    st<uint32_t>(call, (BZ_W(5) + 0x18u), BZ_F(1));
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(6));
-    { st<uint32_t>(call, (BZ_W(5) + 0x24u), BZ_F(0)); return; }
-}
-
 }

@@ -38,3 +38,27 @@ TMB_ROUTINE(0x18ffe0, "uiFadeAmb__Fif", leaf, none)
 {
 
 }
+
+// unBlankSliders(int)
+TMB_ROUTINE(0x19deb0, "unBlankSliders__Fi", leaf, v0)
+{
+    const int32_t shell = call.read<int32_t>(sym::shell);
+    const int32_t value = call.read<int32_t>(shell + 0x4650u);
+    call.write<int32_t>(value + 0x10u, 0);
+    if (call.arg64(0) != 0)
+    {
+        call.ret(value);
+
+        // The registers the original leaves.
+        call.leave(3, shell); // v1
+    }
+    else
+    {
+        const int32_t value2 = call.read<int32_t>(shell + 0x4680u);
+        call.write<int32_t>(value2 + 0x10u, 0);
+        call.ret(value2);
+
+        // The registers the original leaves.
+        call.leave(3, shell); // v1
+    }
+}

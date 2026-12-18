@@ -7,38 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// JunkyardAddToSkyList__FP9_hierhead
-TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1440bcu: goto L_1440bc;
-    case 0x1440e0u: goto L_1440e0;
-    default: break;
-    }
-    BZ_D(5) = BZ_D(4) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(5)));
-    BZ_D(2) = BZ_D(4) & 0x3full;
-    { const bool c = BZ_D(2) != BZ_D(3);  if (c) { goto L_1440bc; } }
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x20u)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(5)));
-    BZ_D(2) = BZ_D(4) & 0x3full;
-L_1440bc:;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::NumSkyObjects))); if (c) { goto L_1440e0; } }
-    BZ_D(3) = 0x240000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffcdc0u); // skyObjects
-    BZ_D(4) = bozo::sx32(BZ_W(2) << 2);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1u);
-    st<uint32_t>(call, BZ_W(4), BZ_W(5));
-    st<uint32_t>(call, BZ_GP(sym::NumSkyObjects), BZ_W(2));
-L_1440e0:;
-    { return; }
-}
-TMB_RESUMES(0x144098, 0x1440bcu, 0x1440e0u);
-
 // JunkyardInitBefore__Fv
 TMB_ROUTINE(0x1440e8, "JunkyardInitBefore__Fv", calls, none)
 {
@@ -54,7 +22,7 @@ TMB_ROUTINE(0x1440e8, "JunkyardInitBefore__Fv", calls, none)
     BZ_D(4) = 0x500000ull;
     BZ_F(12) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9424u));
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9428u));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u); // s_junkCarUnlock
     BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffff942cu));
     BZ_D(5) = BZ_D(0) + BZ_D(0);
     st<uint16_t>(call, (BZ_W(3) + 0x1eu), static_cast<uint16_t>(BZ_W(0)));
@@ -462,25 +430,6 @@ L_144668:;
 TMB_RESUMES(0x144318, 0x14436cu, 0x144394u, 0x1443b8u, 0x1445e8u, 0x1445f0u, 0x144608u, 0x144640u, 0x144644u, 0x144654u, 0x144668u);
 
 TMB_WAITS(0x144318);
-// JunkyardTunnelDoorTrigger__Fi
-TMB_ROUTINE(0x1446a8, "JunkyardTunnelDoorTrigger__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1446c0u: goto L_1446c0;
-    default: break;
-    }
-    { const bool c = BZ_D(4) == BZ_D(0); BZ_D(3) = 0x240000ull; if (c) { goto L_1446c0; } }
-    BZ_D(3) = 0x240000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    { st<uint16_t>(call, (BZ_W(3) + 0xffffcebcu), static_cast<uint16_t>(BZ_W(2))); return; } // tunnelDoor+0x1c
-L_1446c0:;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    { st<uint16_t>(call, (BZ_W(3) + 0xffffcebeu), static_cast<uint16_t>(BZ_W(2))); return; }
-}
-TMB_RESUMES(0x1446a8, 0x1446c0u);
-
 // JunkyardTunnelDoorUpdate__Fv
 TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
 {
@@ -1142,7 +1091,7 @@ TMB_ROUTINE(0x144fb0, "JunkyardUpdate__Fv", calls, none)
 {
     TMB_LIFTED;
     BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u); call.jumpGuest(0x125530u); return; /* update__9CarUnlock */
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u); call.jumpGuest(0x125530u); return; /* update__9CarUnlock */ // s_junkCarUnlock
     call.jumpGuest(0x144fbcu); return; // falls through
 }
 
@@ -1151,7 +1100,7 @@ TMB_ROUTINE(0x144fc0, "junkyardUnlockCar__Fv", calls, none)
 {
     TMB_LIFTED;
     BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u); call.jumpGuest(0x1256d0u); return; /* startUnlock__9CarUnlock */
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u); call.jumpGuest(0x1256d0u); return; /* startUnlock__9CarUnlock */ // s_junkCarUnlock
     call.jumpGuest(0x144fccu); return; // falls through
 }
 
@@ -1160,7 +1109,7 @@ TMB_ROUTINE(0x144fd0, "junkyardCleanupOnShutdown__Fv", calls, none)
 {
     TMB_LIFTED;
     BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u); call.jumpGuest(0x1256e0u); return; /* cleanup__9CarUnlock */
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffdf30u); call.jumpGuest(0x1256e0u); return; /* cleanup__9CarUnlock */ // s_junkCarUnlock
     call.jumpGuest(0x144fdcu); return; // falls through
 }
 

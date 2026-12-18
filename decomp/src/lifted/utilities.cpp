@@ -665,7 +665,7 @@ TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0xa0u), BZ_D(31));
     BZ_D(18) = bozo::sx32(BZ_W(16) << 4);
     st<uint32_t>(call, (BZ_W(29) + 0x4u), BZ_W(2));
-    BZ_D(6) = bozo::sx32(BZ_W(20) + 0xffff87f8u);
+    BZ_D(6) = bozo::sx32(BZ_W(20) + 0xffff87f8u); // partWeight
     st<uint32_t>(call, BZ_W(29), BZ_W(3));
     BZ_D(30) = 0x750000ull;
     BZ_D(19) = bozo::sx32(BZ_W(17) + 0x3ffu);
@@ -703,7 +703,7 @@ L_1fc608:;
     BZ_D(5) = 0x750000ull;
     st<uint32_t>(call, (BZ_W(30) + 0xffff87e0u), BZ_W(2));
     BZ_D(12) = BZ_D(0) + BZ_D(0);
-    st<uint32_t>(call, (BZ_W(5) + 0xffff8988u), BZ_W(21));
+    st<uint32_t>(call, (BZ_W(5) + 0xffff8988u), BZ_W(21)); // numSections
     BZ_F(0) = bozo::fdiv(ctx, BZ_F(0), BZ_F(1));
     { const bool c = BZ_SD(16) <= 0; st<uint32_t>(call, (BZ_W(20) + 0xffff87f8u), BZ_F(0)); if (c) { goto L_1fc688; } }
 L_1fc648:;
@@ -737,7 +737,7 @@ L_1fc688:;
 L_1fc6bc:;
     BZ_D(2) = 0x750000ull;
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0xc8u);
-    BZ_D(8) = bozo::sx32(BZ_W(2) + 0xffff8988u);
+    BZ_D(8) = bozo::sx32(BZ_W(2) + 0xffff8988u); // numSections
     BZ_F(1) = ld<uint32_t>(call, (BZ_W(28) + 0xffffb9f4u));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2u);
     BZ_D(13) = bozo::sx32(BZ_W(20) + 0xffff87f8u);
@@ -778,7 +778,7 @@ L_1fc750:;
 L_1fc76c:;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x4u)));
     BZ_D(5) = 0x750000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(5) + 0xffff8988u);
+    BZ_D(4) = bozo::sx32(BZ_W(5) + 0xffff8988u); // numSections
     BZ_D(12) = BZ_D(0) + BZ_D(0);
     BZ_D(2) = bozo::sx32(BZ_W(3) + BZ_W(16));
     BZ_D(3) = bozo::sx32(BZ_W(30) + 0xffff87e0u);
@@ -820,7 +820,7 @@ L_1fc7f8:;
     BZ_D(2) = 0x750000ull;
     BZ_D(1) = 0x3f800000ull;
     BZ_F(1) = BZ_W(1);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffff87f8u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffff87f8u); // partWeight
     BZ_D(3) = bozo::sx32(BZ_W(2) + 0x140u);
 L_1fc830:;
     BZ_F(0) = BZ_W(5);
@@ -833,8 +833,8 @@ L_1fc830:;
     { const bool c = BZ_D(2) != BZ_D(0);  if (c) { if (call.checkpoint(32, 0x1fc830u)) return; goto L_1fc830; } }
 L_1fc858:;
     BZ_D(2) = 0x750000ull;
-    st<uint32_t>(call, (BZ_W(28) + 0xffffd14cu), BZ_W(0));
-    BZ_D(4) = bozo::sx32(BZ_W(2) + 0xffff87e0u);
+    st<uint32_t>(call, BZ_GP(sym::totalWeight), BZ_W(0));
+    BZ_D(4) = bozo::sx32(BZ_W(2) + 0xffff87e0u); // portionWeight
     BZ_D(3) = BZ_D(0) + BZ_D(0);
     BZ_D(12) = bozo::sx32(BZ_W(0) + 0x5u);
 L_1fc870:;
@@ -842,7 +842,7 @@ L_1fc870:;
     BZ_D(12) = bozo::sx32(BZ_W(12) + 0xffffffffu);
     BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4u);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffd14cu), BZ_W(3));
+    st<uint32_t>(call, BZ_GP(sym::totalWeight), BZ_W(3));
     { const bool c = BZ_SD(12) >= 0;  if (c) { if (call.checkpoint(32, 0x1fc870u)) return; goto L_1fc870; } }
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0xa0u));
@@ -892,7 +892,7 @@ L_1fc8f4:;
     { const bool c = BZ_SD(8) <= 0; BZ_D(5) = BZ_D(0) + BZ_D(0); if (c) { goto L_1fc940; } }
     BZ_D(7) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::gWhichMicroSection)));
     BZ_D(11) = 0x750000ull;
-    BZ_D(9) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd14cu)));
+    BZ_D(9) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::totalWeight)));
     BZ_D(6) = 0x750000ull;
 L_1fc918:;
     BZ_D(3) = bozo::sx32(BZ_W(5) << 2);
@@ -906,13 +906,13 @@ L_1fc918:;
 L_1fc940:;
     BZ_D(7) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::gWhichMicroSection)));
     BZ_D(11) = 0x750000ull;
-    BZ_D(9) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd14cu)));
+    BZ_D(9) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::totalWeight)));
     BZ_D(6) = 0x750000ull;
 L_1fc950:;
     { const bool c = BZ_SD(7) <= 0; BZ_D(3) = bozo::sx32(BZ_W(0) + 0x50u); if (c) { goto L_1fc98c; } }
     BZ_D(2) = 0x750000ull;
     BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(8), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffff87f8u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffff87f8u); // partWeight
     BZ_D(5) = BZ_D(7) + BZ_D(0);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
 L_1fc970:;

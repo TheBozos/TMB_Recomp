@@ -23,7 +23,7 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
     BZ_D(17) = BZ_D(5) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
     BZ_D(16) = BZ_D(4) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffc620u)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffc620u))); // PICKUP_CYCLE
     BZ_D(4) = 0x190000ull;
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xa8u)));
     BZ_D(4) = BZ_D(4) | 0xbe40ull;
@@ -110,7 +110,7 @@ L_137cd4:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x8u)));
     BZ_D(6) = 0x190000ull;
     BZ_D(6) = BZ_D(6) | 0xbe40ull;
-    BZ_D(8) = bozo::sx32(BZ_W(8) + 0xffffc620u);
+    BZ_D(8) = bozo::sx32(BZ_W(8) + 0xffffc620u); // PICKUP_CYCLE
     BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1u);
     BZ_D(9) = bozo::sx32(BZ_W(0) + 0x8u);
     bozo::div(ctx->hi, ctx->lo, BZ_W(2), BZ_W(4));
@@ -379,10 +379,10 @@ L_138098:;
 L_1380a8:;
     BZ_D(4) = 0x500000ull;
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x8u);
-    BZ_D(3) = bozo::sx32(BZ_W(4) + 0xffffc620u);
+    BZ_D(3) = bozo::sx32(BZ_W(4) + 0xffffc620u); // PICKUP_CYCLE
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x6u);
     st<uint32_t>(call, (BZ_W(3) + 0x8u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0xffffc620u), BZ_W(0));
+    st<uint32_t>(call, (BZ_W(4) + 0xffffc620u), BZ_W(0)); // PICKUP_CYCLE
     st<uint32_t>(call, (BZ_W(3) + 0x4u), BZ_W(5));
 L_1380c4:;
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x60u));
@@ -1286,7 +1286,7 @@ L_138ce8:;
     BZ_F(1) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9250u));
     st<uint32_t>(call, BZ_GP(sym::o__tmp_0_817), BZ_W(2));
     BZ_F(0) = bozo::fmul(ctx, BZ_F(0), BZ_F(1));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcf6cu), BZ_F(0));
+    st<uint32_t>(call, BZ_GP(sym::MAX_V_816), BZ_F(0));
     BZ_F(0) = ld<uint32_t>(call, (BZ_W(3) + 0x18u));
 L_138d10:;
     BZ_D(4) = BZ_D(29) + BZ_D(0);

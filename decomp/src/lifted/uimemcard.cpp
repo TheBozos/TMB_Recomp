@@ -1596,7 +1596,7 @@ TMB_ROUTINE(0x19f790, "finishShellLoop__Fv", calls, none)
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x551u);
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16));
     BZ_D(17) = 0x500000ull;
-    BZ_D(16) = bozo::sx32(BZ_W(17) + 0xffffe490u);
+    BZ_D(16) = bozo::sx32(BZ_W(17) + 0xffffe490u); // packetBuf_962
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
     st<uint64_t>(call, (BZ_W(16) + 0x10u), BZ_D(3));
     st<uint64_t>(call, (BZ_W(16) + 0x18u), BZ_D(2)); if (call.callGuest(8, 0x1fd230u, 0x19f7c8u)) return; // viewGetCurView__Fv
@@ -4200,7 +4200,7 @@ L_1a1b98:;
 L_1a1b9c:;
     { const bool c = BZ_D(22) == BZ_D(0); BZ_D(5) = bozo::sx32(BZ_W(8) + 0xffffffffu); if (c) { goto L_1a1c20; } }
     BZ_D(23) = 0x500000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(23) + 0xffffe4e0u);
+    BZ_D(3) = bozo::sx32(BZ_W(23) + 0xffffe4e0u); // portExists_999
 L_1a1bb0:;
     BZ_D(6) = bozo::sx32(BZ_W(7) << 2);
     BZ_D(3) = bozo::sx32(BZ_W(6) + BZ_W(3));
@@ -4241,7 +4241,7 @@ L_1a1c34:;
     { const bool c = BZ_SD(20) <= 0; BZ_D(17) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a1d1c; } }
     BZ_D(2) = 0x500000ull;
     BZ_D(16) = BZ_D(29) + BZ_D(0);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffe4e0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffe4e0u); // portExists_999
     BZ_D(21) = bozo::sx32(BZ_W(2) + 0xfffffff8u);
     BZ_D(2) = BZ_SD(18) < 2ll ? 1u : 0u;
 L_1a1c60:;
@@ -4782,12 +4782,12 @@ L_1a23b4:;
     BZ_D(18) = BZ_D(18) | 0x9e48ull;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
 L_1a23c8:;
-    BZ_D(5) = bozo::sx32(BZ_W(28) + 0xffffcfb4u);
+    BZ_D(5) = bozo::sx32(BZ_GP(sym::size_1007));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(18)); if (call.callGuest(8, 0x1dcfe0u, 0x1a23d4u)) return; // getCardInfo__10MemoryCardPi
 L_1a23d4:;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
     BZ_D(16) = BZ_D(2) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(28) + 0xffffcfb4u);
+    BZ_D(5) = bozo::sx32(BZ_GP(sym::size_1007));
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(18)); if (call.callGuest(8, 0x1dcfe0u, 0x1a23e8u)) return; // getCardInfo__10MemoryCardPi
 L_1a23e8:;
     { const bool c = BZ_D(16) != BZ_D(2); BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell))); if (c) { if (call.checkpoint(32, 0x1a23c8u)) return; goto L_1a23c8; } }
@@ -4796,7 +4796,7 @@ L_1a23e8:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xb4u)));
 L_1a23fc:;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0xb0u)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfb4u)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::size_1007)));
     BZ_D(2) = bozo::sx32(BZ_W(2) - BZ_W(4));
     BZ_D(3) = BZ_SD(3) < BZ_SD(2) ? 1u : 0u;
     { const bool c = BZ_D(3) == BZ_D(0); BZ_D(16) = BZ_D(0) + BZ_D(0); if (c) { goto L_1a24bc; } }
@@ -5086,9 +5086,9 @@ TMB_ROUTINE(0x1a27a8, "selectGame__9UiMemCard", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(18));
     BZ_D(19) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(17));
-    BZ_D(18) = bozo::sx32(BZ_W(2) + 0xffffe660u);
+    BZ_D(18) = bozo::sx32(BZ_W(2) + 0xffffe660u); // spSaveArr_1019
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16));
-    BZ_D(17) = bozo::sx32(BZ_W(19) + 0xffffe4f8u);
+    BZ_D(17) = bozo::sx32(BZ_W(19) + 0xffffe4f8u); // coopSaveArr_1018
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(31));
     BZ_D(6) = BZ_D(17) + BZ_D(0);
@@ -6254,8 +6254,8 @@ TMB_ROUTINE(0x1a3760, "selectSaveSlot__9UiMemCard", calls, none)
 L_1a37a8:;
     BZ_D(6) = 0x500000ull;
     BZ_D(7) = 0x500000ull;
-    BZ_D(6) = bozo::sx32(BZ_W(6) + 0xffffe728u);
-    BZ_D(7) = bozo::sx32(BZ_W(7) + 0xffffe890u);
+    BZ_D(6) = bozo::sx32(BZ_W(6) + 0xffffe728u); // coopSaveArr_1043
+    BZ_D(7) = bozo::sx32(BZ_W(7) + 0xffffe890u); // spSaveArr_1044
     BZ_D(4) = BZ_D(16) + BZ_D(0);
     BZ_D(5) = BZ_D(29) + BZ_D(0);
     BZ_D(8) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x1a3230u, 0x1a37c8u)) return; // printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15TmSpMemCardDatab

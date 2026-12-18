@@ -14,3 +14,33 @@ TMB_ROUTINE(0x1430f0, "InitJetBefore__7JunkJet", leaf, none)
     call.write<int32_t>(call.arg(0) + 0xf0u, 0);
     call.write<int32_t>(call.arg(0) + 0xf4u, 0);
 }
+
+// AddEpNode__7JunkJetiP9_hierhead
+TMB_ROUTINE(0x143c00, "AddEpNode__7JunkJetiP9_hierhead", leaf, v0)
+{
+    if (call.arg64(1) != 10003)
+    {
+        if (call.arg64(1) != 10004)
+        {
+            if (call.arg64(1) == 10005)
+            {
+                call.write<int32_t>(call.arg(0) + 0xf8u, static_cast<int32_t>(call.arg(2)));
+                call.ret(0x2715u);
+            }
+            else
+            {
+                call.ret(0x2715u);
+            }
+        }
+        else
+        {
+            call.write<int32_t>(call.arg(0) + 0xf4u, static_cast<int32_t>(call.arg(2)));
+            call.ret(0x2715u);
+        }
+    }
+    else
+    {
+        call.write<int32_t>(call.arg(0) + 0xf0u, static_cast<int32_t>(call.arg(2)));
+        call.ret(0x2714u);
+    }
+}

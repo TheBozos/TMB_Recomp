@@ -7,47 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// find__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st1Zt4pair2ZCUsZUsZt4less1ZUsZt9allocator1ZUsRCUs
-TMB_ROUTINE(0x1c12a0, "find__t8_Rb_tree5ZUsZt4pair2ZCUsZUsZt10_Select1st1Zt4pair2ZCUsZUsZt4less1ZUsZt9allocator1ZUsRCUs", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1c12c0u: goto L_1c12c0;
-    case 0x1c12d4u: goto L_1c12d4;
-    case 0x1c12dcu: goto L_1c12dc;
-    case 0x1c12fcu: goto L_1c12fc;
-    case 0x1c1300u: goto L_1c1300;
-    default: break;
-    }
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_W(5)));
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x4u)));
-    { const bool c = BZ_D(3) == BZ_D(0); BZ_D(7) = BZ_D(5) + BZ_D(0); if (c) { goto L_1c12dc; } }
-    BZ_D(8) = ld<uint16_t>(call, BZ_W(6));
-    BZ_D(2) = ld<uint16_t>(call, (BZ_W(3) + 0x10u));
-L_1c12c0:;
-    BZ_D(2) = BZ_D(2) < BZ_D(8) ? 1u : 0u;
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0xcu))); goto L_1c12d4; } }
-    BZ_D(7) = BZ_D(3) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0x8u)));
-L_1c12d4:;
-    { const bool c = BZ_D(3) != BZ_D(0); if (c) { BZ_D(2) = ld<uint16_t>(call, (BZ_W(3) + 0x10u)); if (call.checkpoint(32, 0x1c12c0u)) return; goto L_1c12c0; } }
-L_1c12dc:;
-    st<uint32_t>(call, BZ_W(29), BZ_W(7));
-    { const bool c = BZ_D(7) == BZ_D(5); st<uint32_t>(call, (BZ_W(29) + 0x10u), BZ_W(5)); if (c) { goto L_1c12fc; } }
-    BZ_D(2) = ld<uint16_t>(call, BZ_W(6));
-    BZ_D(3) = ld<uint16_t>(call, (BZ_W(7) + 0x10u));
-    BZ_D(2) = BZ_D(2) < BZ_D(3) ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); if (c) { st<uint32_t>(call, BZ_W(4), BZ_W(7)); goto L_1c1300; } }
-L_1c12fc:;
-    st<uint32_t>(call, BZ_W(4), BZ_W(5));
-L_1c1300:;
-    BZ_D(2) = BZ_D(4) + BZ_D(0);
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
-}
-TMB_RESUMES(0x1c12a0, 0x1c12c0u, 0x1c12d4u, 0x1c12dcu, 0x1c12fcu, 0x1c1300u);
-
 // destroy_node__t8_Rb_tree5ZUiZt4pair2ZCUiZUsZt10_Select1st1Zt4pair2ZCUiZUsZt4less1ZUiZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUiZUs
 TMB_ROUTINE(0x1faba0, "destroy_node__t8_Rb_tree5ZUiZt4pair2ZCUiZUsZt10_Select1st1Zt4pair2ZCUiZUsZt4less1ZUiZt9allocator1ZUsPt13_Rb_tree_node1Zt4pair2ZCUiZUs", calls, none)
 {

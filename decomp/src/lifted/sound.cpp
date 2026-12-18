@@ -7675,7 +7675,7 @@ L_170a9c:;
     st<uint32_t>(call, (BZ_W(16) + 0x2cu), BZ_W(2));
     BZ_D(4) = 0x500000ull;
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe1d0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe1d0u); // NormalMineHandle
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0xfdbu);
     BZ_D(6) = BZ_D(0) + BZ_D(0);
@@ -10728,7 +10728,7 @@ TMB_ROUTINE(0x173190, "updateWreckingBallSound__17WreckingBallSound", calls, non
     BZ_F(0) = BZ_W(1);
     BZ_D(4) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(17));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe1e0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe1e0u); // RooftopWreckingBallHandle
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
     st<uint32_t>(call, (BZ_W(29) + 0x10u), BZ_W(2));
     st<uint32_t>(call, BZ_W(29), BZ_F(2));
@@ -10843,7 +10843,7 @@ TMB_ROUTINE(0x1732f8, "updateDeath4Elevator__11Death4Sound", calls, none)
     BZ_D(4) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
     st<uint32_t>(call, (BZ_W(29) + 0x10u), BZ_W(2));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe1f0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe1f0u); // Death4ElevatorHandle
     st<uint32_t>(call, (BZ_W(29) + 0x8u), BZ_F(0));
     st<uint32_t>(call, (BZ_W(29) + 0x14u), BZ_W(0));
     st<uint32_t>(call, BZ_W(29), BZ_W(0));
@@ -11521,7 +11521,7 @@ L_173c38:;
     BZ_F(2) = ld<uint32_t>(call, (BZ_W(28) + 0xffffa13cu));
     BZ_D(4) = 0x500000ull;
     BZ_F(1) = ld<uint32_t>(call, (BZ_W(28) + 0xffffa140u));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe220u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe220u); // Death3CraneHandle
     BZ_D(1) = 0x40a00000ull;
     BZ_F(0) = BZ_W(1);
     st<uint32_t>(call, BZ_W(29), BZ_F(2));
@@ -13140,7 +13140,7 @@ TMB_ROUTINE(0x175270, "updatePrisonFirstRoomDoorsSound__16PrisonLevelSound", cal
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(16));
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(17));
     BZ_D(16) = 0x500000ull;
-    BZ_D(16) = bozo::sx32(BZ_W(16) + 0xffffe240u);
+    BZ_D(16) = bozo::sx32(BZ_W(16) + 0xffffe240u); // PrisonAnimation_1_Handle
     BZ_D(17) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(18));
     BZ_D(4) = BZ_D(16) + BZ_D(0);
@@ -13440,7 +13440,7 @@ TMB_ROUTINE(0x175708, "updateFoldingRampSound__16PrisonLevelSound", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(16));
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(17));
     BZ_D(16) = 0x500000ull;
-    BZ_D(16) = bozo::sx32(BZ_W(16) + 0xffffe270u);
+    BZ_D(16) = bozo::sx32(BZ_W(16) + 0xffffe270u); // PrisonAnimation_10_Handle
     BZ_D(17) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(18));
     BZ_D(4) = BZ_D(16) + BZ_D(0);
@@ -19783,7 +19783,7 @@ L_17ab9c:;
 L_17abbc:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x27e3u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe290u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe290u); // CarSecretHandle
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x1bdc20u, 0x17abd4u)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17abd4:;
@@ -19851,7 +19851,7 @@ L_17acc0:;
 L_17acc8:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x27e3u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe290u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe290u); // CarSecretHandle
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x1bdc20u, 0x17ace0u)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17ace0:;
@@ -19864,7 +19864,7 @@ L_17ace0:;
 L_17acfc:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2844u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe200u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe200u); // FreewayCraneHandle_0
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x1bdc20u, 0x17ad14u)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17ad14:;
@@ -19873,7 +19873,7 @@ L_17ad14:;
     BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2849u);
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe210u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe210u); // FreewayCraneHandle_1
     BZ_F(21) = ld<uint32_t>(call, (BZ_W(29) + 0x38u));
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x30u));
@@ -19918,7 +19918,7 @@ L_17adb4:;
 L_17add4:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x27e3u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe290u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe290u); // CarSecretHandle
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x1bdc20u, 0x17adecu)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17adec:;
@@ -19931,31 +19931,31 @@ L_17adec:;
 L_17ae08:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1450u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe230u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe230u); // PrisonAnimation_0_Handle
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x1bdc20u, 0x17ae20u)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17ae20:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1450u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe240u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe240u); // PrisonAnimation_1_Handle
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x1bdc20u, 0x17ae38u)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17ae38:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1450u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe250u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe250u); // PrisonAnimation_3_Handle
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x3u); if (call.callGuest(8, 0x1bdc20u, 0x17ae50u)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17ae50:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1450u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe260u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe260u); // PrisonAnimation_4_Handle
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x4u); if (call.callGuest(8, 0x1bdc20u, 0x17ae68u)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17ae68:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1450u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe270u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe270u); // PrisonAnimation_10_Handle
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0xau); if (call.callGuest(8, 0x1bdc20u, 0x17ae80u)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17ae80:;
@@ -19964,7 +19964,7 @@ L_17ae80:;
     BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x27e2u);
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe280u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe280u); // PrisonSecretDoorHandle
     BZ_F(21) = ld<uint32_t>(call, (BZ_W(29) + 0x38u));
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x30u));
@@ -19996,7 +19996,7 @@ L_17af00:;
     BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2905u);
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe1e0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe1e0u); // RooftopWreckingBallHandle
     BZ_F(21) = ld<uint32_t>(call, (BZ_W(29) + 0x38u));
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x30u));
@@ -20130,13 +20130,13 @@ L_17b11c:;
 L_17b130:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x13f1u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2b0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2b0u); // CityAnimation_2_Handle
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x2u); if (call.callGuest(8, 0x1bdc20u, 0x17b148u)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17b148:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x13f1u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2c0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2c0u); // CityAnimation_3_Handle
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x3u); if (call.callGuest(8, 0x1bdc20u, 0x17b160u)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17b160:;
@@ -20145,7 +20145,7 @@ L_17b160:;
     BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x13f1u);
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2d0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2d0u); // CityAnimation_4_Handle
     BZ_F(21) = ld<uint32_t>(call, (BZ_W(29) + 0x38u));
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x30u));
@@ -20230,7 +20230,7 @@ L_17b2bc:;
 L_17b2c4:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2844u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe200u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe200u); // FreewayCraneHandle_0
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x1bdc20u, 0x17b2dcu)) return; // animationGetHandle__FP11_animHandleUiUiUi
 L_17b2dc:;
@@ -20239,7 +20239,7 @@ L_17b2dc:;
     BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2792u);
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe220u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe220u); // Death3CraneHandle
     BZ_F(21) = ld<uint32_t>(call, (BZ_W(29) + 0x38u));
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x30u));
@@ -20253,7 +20253,7 @@ L_17b314:;
     BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x12c7u);
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe1f0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe1f0u); // Death4ElevatorHandle
     BZ_F(21) = ld<uint32_t>(call, (BZ_W(29) + 0x38u));
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x30u));
@@ -23914,7 +23914,7 @@ TMB_ROUTINE(0x17df18, "updateElevatorSound__13ElevatorSound", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(16));
     BZ_D(4) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2a0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2a0u); // CityAnimation_1_Handle
     st<uint32_t>(call, (BZ_W(29) + 0x10u), BZ_W(0));
     st<uint32_t>(call, (BZ_W(29) + 0x14u), BZ_W(0)); if (call.callGuest(8, 0x1be048u, 0x17df40u)) return; // animationGetCurrentFrame__FR11_animHandle
 L_17df40:;
@@ -24131,7 +24131,7 @@ TMB_ROUTINE(0x17e218, "updateElevatorLoweringSound__13ElevatorSound", calls, non
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(16));
     BZ_D(4) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2b0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2b0u); // CityAnimation_2_Handle
     st<uint32_t>(call, (BZ_W(29) + 0x10u), BZ_W(0));
     st<uint32_t>(call, (BZ_W(29) + 0x14u), BZ_W(0)); if (call.callGuest(8, 0x1be048u, 0x17e240u)) return; // animationGetCurrentFrame__FR11_animHandle
 L_17e240:;
@@ -28203,29 +28203,6 @@ L_181894:;
 }
 TMB_RESUMES(0x1816f0, 0x1817c0u, 0x1817ccu, 0x1817e0u, 0x1817ecu, 0x1817fcu, 0x181804u, 0x18180cu, 0x181814u, 0x18181cu, 0x181824u, 0x18182cu, 0x181834u, 0x18183cu, 0x181844u, 0x18184cu, 0x181854u, 0x18185cu, 0x181864u, 0x18186cu, 0x181874u, 0x18187cu, 0x181884u, 0x18188cu, 0x181894u);
 
-// evaluateStreamState__19AmbientSoundManagerP14StreamingSound
-TMB_ROUTINE(0x1818f0, "evaluateStreamState__19AmbientSoundManagerP14StreamingSound", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x18191cu: goto L_18191c;
-    default: break;
-    }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x40u)));
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x4u);
-    { const bool c = BZ_D(3) != BZ_D(2); BZ_D(6) = bozo::sx32(BZ_W(0) + 0xffffffffu); if (c) { goto L_18191c; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x14u)));
-    { const bool c = BZ_D(2) == BZ_D(6); BZ_D(2) = bozo::sx32(BZ_W(2) << 3); if (c) { goto L_18191c; } }
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    st<uint32_t>(call, (BZ_W(2) + 0x3cu), BZ_W(3));
-    st<uint32_t>(call, (BZ_W(5) + 0x14u), BZ_W(6));
-L_18191c:;
-    { return; }
-}
-TMB_RESUMES(0x1818f0, 0x18191cu);
-
 // evaluateSFXState__19AmbientSoundManagerP17SFXStreamingSound
 TMB_ROUTINE(0x181928, "evaluateSFXState__19AmbientSoundManagerP17SFXStreamingSound", leaf, none)
 {
@@ -31790,18 +31767,6 @@ L_1848e0:;
 TMB_RESUMES(0x184630, 0x184664u, 0x18467cu, 0x184690u, 0x184698u, 0x1846a0u, 0x1846a8u, 0x1846b0u, 0x1846b8u, 0x1846ccu, 0x1846dcu, 0x1846e4u, 0x1846ecu, 0x1846f4u, 0x1846f8u, 0x184728u, 0x184738u, 0x184740u, 0x184748u, 0x184750u, 0x184754u, 0x184758u, 0x184768u, 0x184778u, 0x184780u, 0x184788u, 0x184790u, 0x184794u, 0x1847a8u, 0x1847b8u, 0x1847c0u, 0x1847c8u, 0x1847d0u, 0x1847d4u, 0x184804u, 0x184814u, 0x18481cu, 0x184824u, 0x18482cu, 0x184830u, 0x184834u, 0x184848u, 0x184868u, 0x184874u, 0x184880u, 0x18488cu, 0x184894u, 0x1848a8u, 0x1848b4u, 0x1848c4u, 0x1848ccu, 0x1848d4u, 0x1848dcu, 0x1848e0u);
 
 TMB_WAITS(0x184630);
-// __14StreamingSound
-TMB_ROUTINE(0x184928, "__14StreamingSound", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(1) = 0x3f800000ull;
-    BZ_F(0) = BZ_W(1);
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x4u);
-    BZ_D(2) = BZ_D(4) + BZ_D(0);
-    st<uint32_t>(call, (BZ_W(4) + 0x40u), BZ_W(3));
-    { st<uint32_t>(call, (BZ_W(4) + 0x24u), BZ_F(0)); return; }
-}
-
 // _$_14StreamingSound
 TMB_ROUTINE(0x184948, "_$_14StreamingSound", calls, none)
 {
@@ -34793,50 +34758,6 @@ L_186e5c:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
 }
 TMB_RESUMES(0x186dd8, 0x186df4u, 0x186e40u, 0x186e58u, 0x186e5cu);
-
-// calculateRangedVolume__FP8_fvectorT0ii
-TMB_ROUTINE(0x186e68, "calculateRangedVolume__FP8_fvectorT0ii", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x186e84u: goto L_186e84;
-    case 0x186eecu: goto L_186eec;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(17) = BZ_D(6) + BZ_D(0);
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(16) = BZ_D(7) + BZ_D(0); if (call.callGuest(8, 0x1dbb28u, 0x186e84u)) return; // mathfManhatDist__FP8_fvectorT0
-L_186e84:;
-    BZ_F(1) = BZ_F(0);
-    BZ_F(0) = BZ_W(17);
-    BZ_F(0) = bozo::ps2f::fromInt(BZ_F(0));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(1), BZ_F(0)));
-    { const bool c = bozo::fcond(ctx); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x400u); if (c) { goto L_186eec; } }
-    BZ_F(0) = BZ_W(16);
-    BZ_F(0) = bozo::ps2f::fromInt(BZ_F(0));
-    bozo::fcompare(ctx, bozo::ps2f::lt(BZ_F(0), BZ_F(1)));
-    { const bool c = bozo::fcond(ctx); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_186eec; } }
-    BZ_D(2) = bozo::sx32(BZ_W(16) - BZ_W(17));
-    BZ_F(0) = bozo::fsub(ctx, BZ_F(0), BZ_F(1));
-    BZ_F(1) = BZ_W(2);
-    BZ_F(1) = bozo::ps2f::fromInt(BZ_F(1));
-    BZ_D(1) = 0x44800000ull;
-    BZ_F(2) = BZ_W(1);
-    BZ_F(0) = bozo::fdiv(ctx, BZ_F(0), BZ_F(1));
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(0), BZ_F(2));
-    BZ_F(1) = bozo::ps2f::toInt(BZ_F(0));
-    BZ_D(2) = bozo::sx32(BZ_F(1));
-L_186eec:;
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x186e68, 0x186e84u, 0x186eecu);
 
 // calculatePanAngle__FP7VehicleP8_fvector
 TMB_ROUTINE(0x186f00, "calculatePanAngle__FP7VehicleP8_fvector", calls, none)

@@ -344,20 +344,4 @@ L_1b0d2c:;
 TMB_RESUMES(0x1b0b40, 0x1b0b70u, 0x1b0b8cu, 0x1b0ba4u, 0x1b0bbcu, 0x1b0bc8u, 0x1b0bd4u, 0x1b0be0u, 0x1b0bf0u, 0x1b0c1cu, 0x1b0c30u, 0x1b0c5cu, 0x1b0c70u, 0x1b0c94u, 0x1b0c98u, 0x1b0cb8u, 0x1b0cbcu, 0x1b0cdcu, 0x1b0ce0u, 0x1b0cfcu, 0x1b0d00u, 0x1b0d14u, 0x1b0d2cu);
 
 TMB_WAITS(0x1b0b40);
-// AddEpNode__10WaterToweriP9_hierhead
-TMB_ROUTINE(0x1b0d48, "AddEpNode__10WaterToweriP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1b0d54u: goto L_1b0d54;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x28a0u);
-    { const bool c = BZ_D(5) == BZ_D(2); if (c) { st<uint32_t>(call, (BZ_W(4) + 0x64u), BZ_W(6)); goto L_1b0d54; } }
-L_1b0d54:;
-    { return; }
-}
-TMB_RESUMES(0x1b0d48, 0x1b0d54u);
-
 }

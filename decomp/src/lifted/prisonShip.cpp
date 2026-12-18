@@ -7,24 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// prisonShipParseNode__FP9_hierhead
-TMB_ROUTINE(0x159950, "prisonShipParseNode__FP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x159964u: goto L_159964;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x4u);
-    BZ_D(2) = BZ_D(2) & 0x3full;
-    { const bool c = BZ_D(2) == BZ_D(3); if (c) { st<uint32_t>(call, BZ_GP(sym::skyRocking), BZ_W(4)); goto L_159964; } }
-L_159964:;
-    { return; }
-}
-TMB_RESUMES(0x159950, 0x159964u);
-
 // prisonShipInitAfter__Fv
 TMB_ROUTINE(0x159970, "prisonShipInitAfter__Fv", calls, none)
 {

@@ -6985,7 +6985,7 @@ L_14b008:;
     st<uint32_t>(call, (BZ_W(20) + 0x27cu), BZ_W(16));
     BZ_D(5) = BZ_D(21) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(20) + 0x280u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcf70u), BZ_W(0)); if (call.callGuest(8, 0x17ca58u, 0x14b05cu)) return; // triggerTowTruckSpecialLaunchSound__13LauncherSoundP7Vehicle
+    st<uint32_t>(call, BZ_GP(sym::towTruckDeltaPitch), BZ_W(0)); if (call.callGuest(8, 0x17ca58u, 0x14b05cu)) return; // triggerTowTruckSpecialLaunchSound__13LauncherSoundP7Vehicle
 L_14b05c:;
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(21) + 0x580u)));
     { const bool c = BZ_D(2) != BZ_D(16); if (c) { st<uint32_t>(call, (BZ_W(20) + 0x94u), BZ_W(0)); goto L_14b724; } }
@@ -11383,15 +11383,15 @@ L_14eb9c:;
     BZ_D(4) = BZ_D(17) + BZ_D(0);
     BZ_D(6) = BZ_D(29) + BZ_D(0); if (call.callGuest(8, 0x1daef0u, 0x14ebb4u)) return; // mathfAddVector__FP8_fvectorT0T0
 L_14ebb4:;
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(28) + 0xffffcf70u));
-    BZ_D(4) = bozo::sx32(BZ_W(28) + 0xffffcf70u);
+    BZ_F(0) = ld<uint32_t>(call, BZ_GP(sym::towTruckDeltaPitch));
+    BZ_D(4) = bozo::sx32(BZ_GP(sym::towTruckDeltaPitch));
     BZ_F(1) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9d58u));
     BZ_F(0) = bozo::fsub(ctx, BZ_F(0), BZ_F(1));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcf70u), BZ_F(0)); if (call.callGuest(8, 0x1bffc8u, 0x14ebccu)) return; // boundFAngle__FPf
+    st<uint32_t>(call, BZ_GP(sym::towTruckDeltaPitch), BZ_F(0)); if (call.callGuest(8, 0x1bffc8u, 0x14ebccu)) return; // boundFAngle__FPf
 L_14ebcc:;
     BZ_F(13) = BZ_W(0);
     BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_F(12) = ld<uint32_t>(call, (BZ_W(28) + 0xffffcf70u));
+    BZ_F(12) = ld<uint32_t>(call, BZ_GP(sym::towTruckDeltaPitch));
     BZ_F(14) = BZ_F(13); if (call.callGuest(8, 0x1dc008u, 0x14ebe0u)) return; // mathfSetFVector__FP8_fvectorfff
 L_14ebe0:;
     BZ_D(16) = bozo::sx32(BZ_W(29) + 0x30u);
@@ -13249,7 +13249,7 @@ TMB_ROUTINE(0x150718, "UpdateDerby__8LauncherP7Vehicle", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffff20u);
     BZ_D(3) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0xc0u), BZ_D(22));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffe060u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffe060u); // oldDerbyTrans_1058
     st<uint64_t>(call, (BZ_W(29) + 0xb0u), BZ_D(21));
     BZ_D(22) = BZ_D(0) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x80u), BZ_D(18));
@@ -13260,7 +13260,7 @@ TMB_ROUTINE(0x150718, "UpdateDerby__8LauncherP7Vehicle", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0xd0u), BZ_D(31));
     BZ_D(5) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0xa0u), BZ_D(20));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffdf60u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffdf60u); // oldDerbyMat_1057
     st<uint64_t>(call, (BZ_W(29) + 0x90u), BZ_D(19));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x20a4u)));
     BZ_D(6) = bozo::sx32(BZ_W(2) << 4);

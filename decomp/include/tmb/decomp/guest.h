@@ -95,6 +95,8 @@ namespace tmb::decomp
         uint32_t from = 0;
 
         uint32_t arg(int i) const { return ctx->r[(i < 4 ? 4 : 8) + (i & 3)].uw[0]; }
+        // All 64 bits of an argument register (what a 64-bit compare or move of it sees).
+        uint64_t arg64(int i) const { return ctx->r[(i < 4 ? 4 : 8) + (i & 3)].ud[0]; }
         float farg(int i) const { return ctx->f[12 + i]; }
         uint32_t fargBits(int i) const { return ctx->fu[12 + i]; }
         template <typename T>

@@ -2457,37 +2457,6 @@ L_11504c:;
 TMB_RESUMES(0x114de0, 0x114e98u, 0x114eb8u, 0x114ec8u, 0x114ed4u, 0x114f08u, 0x114f40u, 0x114f6cu, 0x114f78u, 0x114f88u, 0x114fa4u, 0x114fb4u, 0x114fe8u, 0x115018u, 0x115048u, 0x11504cu);
 
 TMB_WAITS(0x114de0);
-// UpdateDeathPullBack__6Camerai
-TMB_ROUTINE(0x115078, "UpdateDeathPullBack__6Camerai", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1150c4u: goto L_1150c4;
-    default: break;
-    }
-    BZ_D(6) = BZ_D(4) + BZ_D(0);
-    BZ_D(7) = bozo::sx32(BZ_W(5) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(6) + BZ_W(7));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x42c0u)));
-    BZ_D(4) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(3) + 0x475u))));
-    { const bool c = BZ_D(4) == BZ_D(0);  if (c) { goto L_1150c4; } }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x4444u)));
-    { const bool c = BZ_D(3) != BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(5) << 4); if (c) { goto L_1150c4; } }
-    BZ_F(3) = ld<uint32_t>(call, (BZ_W(28) + 0xffff88e4u));
-    BZ_D(2) = bozo::sx32(BZ_W(6) + BZ_W(2));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(28) + 0xffff88e8u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(2) + 0x4264u));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(2) + 0x4268u));
-    BZ_F(0) = bozo::fsub(ctx, BZ_F(0), BZ_F(3));
-    BZ_F(1) = bozo::fadd(ctx, BZ_F(1), BZ_F(2));
-    st<uint32_t>(call, (BZ_W(2) + 0x4264u), BZ_F(0));
-    st<uint32_t>(call, (BZ_W(2) + 0x4268u), BZ_F(1));
-L_1150c4:;
-    { return; }
-}
-TMB_RESUMES(0x115078, 0x1150c4u);
-
 // cameraIsValidLOSResult__6CameraiP9_hdResult
 TMB_ROUTINE(0x1150d0, "cameraIsValidLOSResult__6CameraiP9_hdResult", leaf, none)
 {

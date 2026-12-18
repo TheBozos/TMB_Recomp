@@ -975,46 +975,6 @@ L_168e4c:;
 }
 TMB_RESUMES(0x168a98, 0x168aecu, 0x168b08u, 0x168b30u, 0x168b44u, 0x168b58u, 0x168b5cu, 0x168ba8u, 0x168bd4u, 0x168c00u, 0x168c18u, 0x168c38u, 0x168c60u, 0x168c6cu, 0x168ca0u, 0x168ce4u, 0x168cfcu, 0x168d14u, 0x168d2cu, 0x168d44u, 0x168d64u, 0x168d7cu, 0x168d94u, 0x168dacu, 0x168dbcu, 0x168e40u, 0x168e44u, 0x168e48u, 0x168e4cu);
 
-// skidmarkValidSkidMaterial__7VehicleP8_tireDat
-TMB_ROUTINE(0x168e78, "skidmarkValidSkidMaterial__7VehicleP8_tireDat", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x168e98u: goto L_168e98;
-    case 0x168ea0u: goto L_168ea0;
-    case 0x168eb8u: goto L_168eb8;
-    case 0x168ee8u: goto L_168ee8;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0xb8u)));
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(6) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_168e98; } }
-    BZ_D(2) = ld<uint16_t>(call, (BZ_W(5) + 0xa0u));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffffe3u);
-    BZ_D(2) = BZ_D(2) < 0x3ull ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); if (c) { BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x20a8u))); goto L_168ea0; } }
-L_168e98:;
-    BZ_D(6) = BZ_D(0) + BZ_D(0); goto L_168ee8;
-L_168ea0:;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x160u);
-    { const bool c = BZ_D(3) != BZ_D(2); BZ_D(3) = bozo::sx32(BZ_W(4) + 0x1b70u); if (c) { goto L_168ee8; } }
-    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x23bcu)));
-    BZ_D(5) = bozo::sx32(BZ_W(0) + 0x3u);
-L_168eb8:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffffffu);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xf0u);
-    if (BZ_D(2) != 0) BZ_D(6) = BZ_D(0);
-    { const bool c = BZ_SD(5) >= 0;  if (c) { if (call.checkpoint(32, 0x168eb8u)) return; goto L_168eb8; } }
-    { const bool c = BZ_D(7) == BZ_D(0);  if (c) { goto L_168ee8; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x2470u)));
-    BZ_D(2) = BZ_D(2) ^ 0x2ull;
-    if (BZ_D(2) == 0) BZ_D(6) = BZ_D(0);
-L_168ee8:;
-    { BZ_D(2) = BZ_D(6) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x168e78, 0x168e98u, 0x168ea0u, 0x168eb8u, 0x168ee8u);
-
 // skidmarkStretchOldSkidMark__7VehicleP8_tireDat
 TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, none)
 {

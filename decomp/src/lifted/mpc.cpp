@@ -5591,31 +5591,6 @@ L_20e73c:;
 }
 TMB_RESUMES(0x20e558, 0x20e5a4u, 0x20e5acu, 0x20e5c8u, 0x20e5ccu, 0x20e5d4u, 0x20e5f8u, 0x20e608u, 0x20e618u, 0x20e660u, 0x20e6c0u, 0x20e6e8u, 0x20e71cu, 0x20e724u, 0x20e73cu);
 
-// _markOutput
-TMB_ROUTINE(0x20e748, "_markOutput", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x20e770u: goto L_20e770;
-    default: break;
-    }
-    BZ_D(2) = 0x4e0000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2u);
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x20acu))); // o_theSceMpeg
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x40u)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x8u)));
-    { const bool c = BZ_D(2) == BZ_D(5); BZ_D(2) = 0x4e0000ull; if (c) { goto L_20e770; } }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x21c4u)));
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0xacu), BZ_W(3));
-L_20e770:;
-    BZ_D(3) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    { st<uint32_t>(call, (BZ_W(3) + 0x2940u), BZ_W(2)); return; } // o_isOutputPicture
-}
-TMB_RESUMES(0x20e748, 0x20e770u);
-
 // _getPtsDtsFlags
 TMB_ROUTINE(0x20e780, "_getPtsDtsFlags", calls, none)
 {

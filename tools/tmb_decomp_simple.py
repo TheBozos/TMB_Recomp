@@ -243,6 +243,8 @@ class Routine:
             if a == 0 and b == 0:
                 return self.set(d, Val(0))
             src = a if b == 0 else b if a == 0 else None
+            if src is not None and self.r[src] is None and 4 <= src <= 11:
+                return self.set(d, self.reg(src))  # Val.entry: left with its 64 bits
             if src is None or (self.r[src] is None and src not in (0, 28)):
                 raise Bail('64-bit add or move of an entry register')
             return self.set(d, self.reg(src))
@@ -299,7 +301,61 @@ class Routine:
             op = {'lt': 'less', 'le': 'lessEqual', 'eq': 'equal'}[m.group(1)]
             self.condition = self.local('isSet', 'bool', f'ps2::{op}({a}, {b})')
             return
+        m = re.fullmatch(r'BZ_D\((\d+)\) = bozo::mult\(ctx->hi, ctx->lo, BZ_W\((\d+)\), BZ_W\((\d+)\)\);', s)
+        if m:
+            a, b = self.reg(int(m.group(2))), self.reg(int(m.group(3)))
+            name = self.local('product', 'uint32_t', f'static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, {a.cxx()}, {b.cxx()}))')
+            return self.set(int(m.group(1)), Val(text=name))
+        m = re.fullmatch(r'BZ_D\((\d+)\) = BZ_(S?)D\((\d+)\) < (?:BZ_S?D\((\d+)\)|(-?\d+)ll|0x([0-9a-f]+)ull) \? 1u : 0u;', s)
+        if m:
+            signed = bool(m.group(2))
+            a = self.wide(int(m.group(3)), signed)
+            if m.group(4):
+                b = self.wide(int(m.group(4)), signed)
+            elif m.group(5):
+                b = m.group(5) if signed else f'static_cast<uint64_t>({m.group(5)}ll)'
+            else:
+                k = int(m.group(6), 16)
+                b = (str(k - (1 << 64)) + 'll' if k >= 1 << 63 else str(k)) if signed else f'0x{k:x}ull'
+            name = self.local('isLess', 'bool', f'{a} < {b}')
+            return self.set(int(m.group(1)), Val(text=f'static_cast<uint32_t>({name})'))
+        m = re.fullmatch(r'BZ_D\((\d+)\) = BZ_D\((\d+)\) & 0x([0-9a-f]+)ull;', s)
+        if m:
+            v, k = self.reg(int(m.group(2))), int(m.group(3), 16)
+            if k > 0xffff:
+                raise Bail('wide and')
+            return self.set(int(m.group(1)), Val(v.const & k) if v.const is not None else Val(text=f'({v.cxx()} & 0x{k:x}u)'))
+        m = re.fullmatch(r'BZ_D\((\d+)\) = bozo::sx32\(BZ_W\((\d+)\) >> (\d+)\);', s)
+        if m:
+            v, n = self.reg(int(m.group(2))), int(m.group(3))
+            return self.set(int(m.group(1)), Val((v.const & 0xffffffff) >> n) if v.const is not None else Val(text=f'(static_cast<uint32_t>({v.cxx()}) >> {n})'))
+        m = re.fullmatch(r'BZ_D\((\d+)\) = bozo::sx32\(static_cast<uint32_t>\(BZ_SW\((\d+)\) >> (\d+)\)\);', s)
+        if m:
+            v, n = self.reg(int(m.group(2))), int(m.group(3))
+            return self.set(int(m.group(1)), Val(text=f'static_cast<uint32_t>(static_cast<int32_t>({v.cxx()}) >> {n})'))
+        m = re.fullmatch(r'BZ_F\((\d+)\) = bozo::fdiv\(ctx, BZ_F\((\d+)\), BZ_F\((\d+)\)\);', s)
+        if m:
+            a, b = self.fval(int(m.group(2))), self.fval(int(m.group(3)))
+            name = self.local(f'f{m.group(1)}', 'float', f'ps2::div({a}, {b})')
+            return self.setf(int(m.group(1)), Val(text=name, kind='float'))
+        m = re.fullmatch(r'BZ_F\((\d+)\) = BZ_F\((\d+)\) (&|\^) 0x(7FFFFFFF|80000000)u;', s)
+        if m:
+            v = self.fval(int(m.group(2)))
+            op = 'abs' if m.group(3) == '&' else 'neg'
+            name = self.local(f'f{m.group(1)}', 'float', f'ps2::{op}({v})')
+            return self.setf(int(m.group(1)), Val(text=name, kind='float'))
         raise Bail(f'statement {s}')
+
+    def wide(self, n, signed):
+        """A register's 64 bits for a compare: an entry argument's as it came, else the sign-extended value."""
+        v = self.reg(n)
+        if v.entry is not None and self.r[n] is None or (v.entry is not None and v.text == f'call.arg({v.entry - 4})'):
+            return f'static_cast<int64_t>(call.arg64({v.entry - 4}))' if signed else f'call.arg64({v.entry - 4})'
+        if v.const is not None:
+            c = v.const - (1 << 32) if v.const >= 0x80000000 else v.const
+            return f'{c}ll' if signed else f'static_cast<uint64_t>({c}ll)'
+        return f'static_cast<int64_t>(static_cast<int32_t>({v.cxx()}))' if signed else \
+            f'static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>({v.cxx()})))'
 
     def fval(self, n):
         """A float register's value as a C++ float."""
@@ -357,7 +413,11 @@ class Routine:
         for n in sorted(self.written):
             if n == 2:
                 continue
-            leaves.append(f'call.leave({n}, {self.r[n].cxx()}); // {REG[n]}')
+            v = self.r[n]
+            if v.entry is not None and v.text == f'call.arg({v.entry - 4})':
+                leaves.append(f'call.leave64({n}, call.arg64({v.entry - 4})); // {REG[n]}')
+            else:
+                leaves.append(f'call.leave({n}, {v.cxx()}); // {REG[n]}')
         for n in sorted(self.fwritten):
             if n == 0 and result == 'f0':
                 continue
@@ -373,6 +433,10 @@ class Routine:
                 if any(ref in l for l in leaves):
                     hoisted.add(n - 4)
                     leaves = [l.replace(ref, f'arg{n - 4}') for l in leaves]
+                ref = f'call.arg64({n - 4})'
+                if any(ref in l for l in leaves):
+                    hoisted.add(100 + n - 4)
+                    leaves = [l.replace(ref, f'arg64_{n - 4}') for l in leaves]
             lines += ['', '// The registers the original leaves.'] + leaves
         return lines, result, hoisted
 
@@ -382,7 +446,8 @@ class Routine:
 
 
 def routine_text(address, symbol, result, hoisted, lines):
-    lines = [f'const uint32_t arg{i} = call.arg({i});' for i in sorted(hoisted)] + lines
+    lines = [f'const uint32_t arg{i} = call.arg({i});' if i < 100 else f'const uint64_t arg64_{i - 100} = call.arg64({i - 100});'
+             for i in sorted(hoisted)] + lines
     while lines and not lines[0]:
         lines.pop(0)
     body = '\n'.join(('    ' + l) if l else '' for l in lines)
@@ -477,12 +542,15 @@ class Branching:
                 i += 1
             elif it[0] == 'stmt':
                 r.run(it[1])
+                if it[1] == 'return;' or it[1].endswith('return; }'):
+                    break  # the path ends here: the labels after it belong to other paths
                 i += 1
             elif it[0] == 'goto':
                 i = self.labels[it[1]]
             else:
                 _, cond, delay, likely, target = it
                 c = self.condition(r, cond)
+                start = len(r.stmts)
                 taken = copy.deepcopy(r)
                 if delay:
                     taken.run(delay)
@@ -498,7 +566,8 @@ class Branching:
                 if self.paths >= self.MAX_PATHS:
                     raise Bail('too many paths')
                 before = list(r.stmts)
-                taken.stmts, r.stmts = [], []
+                # A likely branch's delay slot runs on the taken path only: its statements open that path.
+                taken.stmts, r.stmts = (taken.stmts[start:] if likely else []), []
                 t_lines, t_res, t_h = self.walk(taken, self.labels[target])
                 f_lines, f_res, f_h = self.walk(r, i + 1)
                 lines = before + [f'if ({c})', '{'] + ['    ' + l if l else '' for l in t_lines] + ['}', 'else', '{'] + \
@@ -518,8 +587,11 @@ def merge(a, b):
 
 # The body stops at its own closing brace: never past the next routine (a routine followed by TMB_RESUMES has no blank
 # line after its brace, and a lazy match would run on into the routines after it).
-ROUTINE_RE = re.compile(r'^// (\S+)\nTMB_ROUTINE\((0x[0-9a-f]+), "([^"]+)", (\w+), (\w+)\)\n\{\n((?:(?!\nTMB_ROUTINE\().)*?)\n\}\n\n',
+ROUTINE_RE = re.compile(r'^// (\S+)\nTMB_ROUTINE\((0x[0-9a-f]+), "([^"]+)", (\w+), (\w+)\)\n\{\n((?:(?!\nTMB_ROUTINE\().)*?)\n\}\n(?:\n|(?=// |TMB_|\Z))',
                         re.S | re.M)
+
+
+RESUME_SWITCH = re.compile(r'^    switch \(call\.from\)\n    \{\n(?:    case 0x[0-9a-f]+u: goto L_[0-9a-f]+;\n)*    default: break;\n    \}\n', re.M)
 
 
 def convert_file(syms, path, dry, max_lines):
@@ -528,7 +600,14 @@ def convert_file(syms, path, dry, max_lines):
     done, kept = [], text
     for m in ROUTINE_RE.finditer(text):
         address, symbol, kind, body = int(m.group(2), 16), m.group(3), m.group(4), m.group(6)
-        if kind != 'leaf' or body.count('\n') + 1 > max_lines or re.search(rf'TMB_\w+\(0x{address:x}[,)]', text[m.end():]):
+        # A leaf has no checkpoint, so it never resumes at its labels: the lifter's resume switch is dead code.
+        body = RESUME_SWITCH.sub('', body)
+        if kind != 'leaf' or body.count('\n') + 1 > max_lines:
+            continue
+        # The resume labels of a leaf are the recompiler's block entries; with no backward jump (Branching bails on
+        # one) it has no checkpoint, so it never stops and never resumes: they go with it.
+        resumes = re.compile(rf'^TMB_RESUMES\(0x{address:x}, [^)]*\);\n', re.M)
+        if re.search(rf'TMB_(?!RESUMES)\w+\(0x{address:x}[,)]', text[m.end():]):
             continue
         r = Routine(syms, body)
         try:
@@ -547,7 +626,7 @@ def convert_file(syms, path, dry, max_lines):
         if re.search(r'call\.(read|write)<[^>]+>\(0x1[0-9a-f]{7}u', done[-1]):
             done.pop()
             continue
-        kept = kept.replace(m.group(0), '', 1)
+        kept = resumes.sub('', kept.replace(m.group(0), '', 1), 1)
     if not done or dry:
         return len(done)
     out = os.path.join(SRC, stem + '.cpp')
@@ -562,12 +641,20 @@ def convert_file(syms, path, dry, max_lines):
         if 'namespace sym =' not in src:
             src = src.replace('using tmb::decomp::Call;', 'namespace sym = tmb::decomp::symbols;\nusing tmb::decomp::Call;', 1)
         open(out, 'w', newline='\n').write(src)
-    if any('ps2::' in d for d in done) and 'namespace ps2 =' not in open(out).read():
+    if not head and any('ps2::' in d for d in done) and 'namespace ps2 =' not in open(out).read():
         src = open(out).read()
         if 'ps2float.h' not in src:
             src = src.replace('#include "tmb/decomp/routine.h"', '#include "tmb/decomp/ps2float.h"\n#include "tmb/decomp/routine.h"', 1)
         src = src.replace('using tmb::decomp::Call;', 'namespace ps2 = tmb::decomp::ps2;\nusing tmb::decomp::Call;', 1)
         open(out, 'w', newline='\n').write(src)
+    if any('bozo::mult' in d for d in done):
+        src = head or open(out).read()
+        if 'bozo/recomp.h' not in src:
+            src = src.replace('#include "tmb/decomp/routine.h"\n', '#include "tmb/decomp/routine.h"\n#include "bozo/recomp.h"\n', 1)
+            if head:
+                head = src
+            else:
+                open(out, 'w', newline='\n').write(src)
     with open(out, 'a', newline='\n') as f:
         f.write(head + '\n' + '\n'.join(done))
     if re.search(r'TMB_ROUTINE\(', kept):

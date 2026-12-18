@@ -103,56 +103,6 @@ L_200ce0:;
 TMB_RESUMES(0x200cc8, 0x200cd8u, 0x200ce0u);
 
 TMB_WAITS(0x200cc8);
-// audioDecBeginPut__FP8AudioDecPPUcPiT1T2
-TMB_ROUTINE(0x200cf0, "audioDecBeginPut__FP8AudioDecPPUcPiT1T2", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x200d30u: goto L_200d30;
-    case 0x200d64u: goto L_200d64;
-    default: break;
-    }
-    BZ_D(9) = BZ_D(4) + BZ_D(0);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(9)));
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x3cu))); goto L_200d30; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x2cu)));
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x28u);
-    BZ_D(3) = bozo::sx32(BZ_W(4) + 0x4u);
-    BZ_D(2) = bozo::sx32(BZ_W(2) - BZ_W(4));
-    BZ_D(3) = bozo::sx32(BZ_W(9) + BZ_W(3));
-    st<uint32_t>(call, BZ_W(6), BZ_W(2));
-    st<uint32_t>(call, BZ_W(5), BZ_W(3));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x3cu)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x30u)));
-    st<uint32_t>(call, BZ_W(8), BZ_W(2));
-    { st<uint32_t>(call, BZ_W(7), BZ_W(3)); return; }
-L_200d30:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x38u)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x34u)));
-    BZ_D(10) = bozo::sx32(BZ_W(3) - BZ_W(2));
-    BZ_D(3) = bozo::sx32(BZ_W(3) - BZ_W(4));
-    BZ_D(2) = BZ_SD(3) < BZ_SD(10) ? 1u : 0u;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x30u))); if (c) { goto L_200d64; } }
-    st<uint32_t>(call, BZ_W(6), BZ_W(10));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4));
-    st<uint32_t>(call, BZ_W(8), BZ_W(0));
-    st<uint32_t>(call, BZ_W(5), BZ_W(2));
-    { st<uint32_t>(call, BZ_W(7), BZ_W(0)); return; }
-L_200d64:;
-    st<uint32_t>(call, BZ_W(6), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4));
-    st<uint32_t>(call, BZ_W(5), BZ_W(2));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x34u)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x3cu)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x30u)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) - BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(10) - BZ_W(2));
-    st<uint32_t>(call, BZ_W(7), BZ_W(4));
-    { st<uint32_t>(call, BZ_W(8), BZ_W(2)); return; }
-}
-TMB_RESUMES(0x200cf0, 0x200d30u, 0x200d64u);
-
 // audioDecEndPut__FP8AudioDeci
 TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
 {

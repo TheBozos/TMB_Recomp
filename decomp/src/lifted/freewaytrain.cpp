@@ -111,54 +111,6 @@ L_12e2d8:;
 TMB_RESUMES(0x12e280, 0x12e2b0u, 0x12e2b8u, 0x12e2c8u, 0x12e2d0u, 0x12e2d8u);
 
 TMB_WAITS(0x12e280);
-// addNode__12FreewayTrainiP9_hierhead
-TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x12e33cu: goto L_12e33c;
-    case 0x12e36cu: goto L_12e36c;
-    case 0x12e370u: goto L_12e370;
-    case 0x12e374u: goto L_12e374;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2845u);
-    { const bool c = BZ_D(5) != BZ_D(2); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2846u); if (c) { goto L_12e33c; } }
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_W(6)));
-    BZ_D(2) = 0x30000ull;
-    BZ_D(2) = BZ_D(2) | 0xff80ull;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x100u);
-    BZ_D(2) = BZ_D(5) & BZ_D(2);
-    { const bool c = BZ_D(2) != BZ_D(3); BZ_D(2) = bozo::sx32(BZ_W(5) >> 7); if (c) { goto L_12e374; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
-    BZ_D(3) = 0x1b0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
-    st<uint32_t>(call, (BZ_W(2) + 0x3ba0u), BZ_W(6)); goto L_12e36c;
-L_12e33c:;
-    { const bool c = BZ_D(5) != BZ_D(2); BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_W(6))); if (c) { goto L_12e370; } }
-    BZ_D(2) = 0x30000ull;
-    BZ_D(2) = BZ_D(2) | 0xff80ull;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x100u);
-    BZ_D(2) = BZ_D(5) & BZ_D(2);
-    { const bool c = BZ_D(2) != BZ_D(3); BZ_D(2) = bozo::sx32(BZ_W(5) >> 7); if (c) { goto L_12e374; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
-    BZ_D(3) = 0x1b0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
-    st<uint32_t>(call, (BZ_W(2) + 0x3ba8u), BZ_W(6));
-L_12e36c:;
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_W(6)));
-L_12e370:;
-    BZ_D(2) = bozo::sx32(BZ_W(5) >> 7);
-L_12e374:;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x60u);
-    BZ_D(2) = BZ_D(2) & 0x7ffull;
-    BZ_D(5) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(5) + BZ_W(4));
-    { st<uint32_t>(call, (BZ_W(2) + 0x5cu), BZ_W(6)); return; }
-}
-TMB_RESUMES(0x12e300, 0x12e33cu, 0x12e36cu, 0x12e370u, 0x12e374u);
-
 // BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector
 TMB_ROUTINE(0x12e390, "BlowUpCar__12FreewayTrainP9_hierheadifP8_fvector", calls, none)
 {

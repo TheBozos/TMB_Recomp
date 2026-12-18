@@ -100,24 +100,6 @@ L_1eb118:;
 }
 TMB_RESUMES(0x1eb0f0, 0x1eb100u, 0x1eb118u);
 
-// plightSetPosition__FP11_pointlightfff
-TMB_ROUTINE(0x1eb180, "plightSetPosition__FP11_pointlightfff", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1eb194u: goto L_1eb194;
-    default: break;
-    }
-    { const bool c = BZ_D(4) == BZ_D(0);  if (c) { goto L_1eb194; } }
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_F(14));
-    st<uint32_t>(call, BZ_W(4), BZ_F(12));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_F(13));
-L_1eb194:;
-    { return; }
-}
-TMB_RESUMES(0x1eb180, 0x1eb194u);
-
 // plightSetDirection__FP11_pointlightfff
 TMB_ROUTINE(0x1eb1a0, "plightSetDirection__FP11_pointlightfff", calls, none)
 {
@@ -231,43 +213,6 @@ L_1eb2c8:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
 }
 TMB_RESUMES(0x1eb288, 0x1eb2c4u, 0x1eb2c8u);
-
-// plightSetRange__FP11_pointlightf
-TMB_ROUTINE(0x1eb2d8, "plightSetRange__FP11_pointlightf", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1eb2f0u: goto L_1eb2f0;
-    default: break;
-    }
-    { const bool c = BZ_D(4) == BZ_D(0); BZ_F(1) = ld<uint32_t>(call, BZ_GP(sym::ptBlowUp)); if (c) { goto L_1eb2f0; } }
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(12), BZ_F(12));
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_F(12));
-    BZ_F(0) = bozo::fdiv(ctx, BZ_F(0), BZ_F(1));
-    st<uint32_t>(call, (BZ_W(4) + 0x2cu), BZ_F(0));
-L_1eb2f0:;
-    { return; }
-}
-TMB_RESUMES(0x1eb2d8, 0x1eb2f0u);
-
-// plightSetColor__FP11_pointlightfff
-TMB_ROUTINE(0x1eb2f8, "plightSetColor__FP11_pointlightfff", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1eb30cu: goto L_1eb30c;
-    default: break;
-    }
-    { const bool c = BZ_D(4) == BZ_D(0);  if (c) { goto L_1eb30c; } }
-    st<uint32_t>(call, (BZ_W(4) + 0x28u), BZ_F(14));
-    st<uint32_t>(call, (BZ_W(4) + 0x20u), BZ_F(12));
-    st<uint32_t>(call, (BZ_W(4) + 0x24u), BZ_F(13));
-L_1eb30c:;
-    { return; }
-}
-TMB_RESUMES(0x1eb2f8, 0x1eb30cu);
 
 // plightInObject__FPA3_fP9_fvector4T1fT1P3_cs
 TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none)
@@ -1105,43 +1050,6 @@ L_1ebe00:;
 }
 TMB_RESUMES(0x1ebc00, 0x1ebc44u, 0x1ebca4u, 0x1ebcfcu, 0x1ebd70u, 0x1ebd78u, 0x1ebd88u, 0x1ebd90u, 0x1ebdc4u, 0x1ebdd4u, 0x1ebde4u, 0x1ebdf0u, 0x1ebe00u);
 
-// plightSetTODParaLight__Fifffff
-TMB_ROUTINE(0x1ebf18, "plightSetTODParaLight__Fifffff", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1ebf78u: goto L_1ebf78;
-    default: break;
-    }
-    BZ_D(8) = BZ_D(4) + BZ_D(0);
-    BZ_D(2) = BZ_D(8) < 0x3ull ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(3) = 0x4d0000ull; if (c) { goto L_1ebf78; } }
-    BZ_D(2) = bozo::sx32(BZ_W(8) << 2);
-    BZ_D(4) = 0x4d0000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffa1e0u);
-    BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(3));
-    BZ_D(5) = 0x4d0000ull;
-    BZ_D(6) = 0x4d0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffa1f0u); // paraTODLightG
-    st<uint32_t>(call, BZ_W(3), BZ_F(12));
-    BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4));
-    BZ_D(7) = 0x4d0000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffa200u); // paraTODLightB
-    BZ_D(6) = bozo::sx32(BZ_W(6) + 0xffffa220u); // paraTODLightP
-    st<uint32_t>(call, BZ_W(4), BZ_F(13));
-    BZ_D(6) = bozo::sx32(BZ_W(2) + BZ_W(6));
-    BZ_D(5) = bozo::sx32(BZ_W(2) + BZ_W(5));
-    BZ_D(7) = bozo::sx32(BZ_W(7) + 0xffffa210u); // paraTODLightH
-    st<uint32_t>(call, BZ_W(5), BZ_F(14));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(7));
-    st<uint32_t>(call, BZ_W(2), BZ_F(15));
-    st<uint32_t>(call, BZ_W(6), BZ_F(16));
-L_1ebf78:;
-    { return; }
-}
-TMB_RESUMES(0x1ebf18, 0x1ebf78u);
-
 // plightClosestPts__Fi
 TMB_ROUTINE(0x1ebf88, "plightClosestPts__Fi", calls, none)
 {
@@ -1356,23 +1264,5 @@ L_1ec264:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x1d0u); return; }
 }
 TMB_RESUMES(0x1ebf88, 0x1ebfbcu, 0x1ec000u, 0x1ec088u, 0x1ec08cu, 0x1ec0c4u, 0x1ec0e8u, 0x1ec108u, 0x1ec110u, 0x1ec11cu, 0x1ec150u, 0x1ec19cu, 0x1ec1a0u, 0x1ec1d0u, 0x1ec220u, 0x1ec254u, 0x1ec260u, 0x1ec264u);
-
-// plightRenderObj__Fv
-TMB_ROUTINE(0x1ec298, "plightRenderObj__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1ec2acu: goto L_1ec2ac;
-    default: break;
-    }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::ptLightsActive)));
-    { const bool c = BZ_D(3) == BZ_D(0); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_1ec2ac; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::plightRender)));
-    BZ_D(2) = BZ_D(0) < BZ_D(2) ? 1u : 0u;
-L_1ec2ac:;
-    { return; }
-}
-TMB_RESUMES(0x1ec298, 0x1ec2acu);
 
 }

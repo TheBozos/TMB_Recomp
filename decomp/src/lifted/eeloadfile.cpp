@@ -32,7 +32,7 @@ TMB_ROUTINE(0x227c20, "_lf_bind", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(17));
     { const bool c = BZ_SD(2) >= 0; st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16)); if (c) { goto L_227d04; } }
     BZ_D(17) = 0x750000ull;
-    BZ_D(16) = bozo::sx32(BZ_W(17) + 0x1940u);
+    BZ_D(16) = bozo::sx32(BZ_W(17) + 0x1940u); // cd_751940
 L_227c48:;
     BZ_D(5) = 0xffffffff80000000ull;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
@@ -50,7 +50,7 @@ L_227c6c:;
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = BZ_D(0) + BZ_D(0);
     BZ_D(8) = BZ_D(0) + BZ_D(0);
-    BZ_D(9) = bozo::sx32(BZ_W(17) + 0x1740u);
+    BZ_D(9) = bozo::sx32(BZ_W(17) + 0x1740u); // o_senddata
     BZ_D(10) = bozo::sx32(BZ_W(0) + 0x4u);
     BZ_D(11) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x2265e0u, 0x227ca0u)) return;
 L_227ca0:;
@@ -99,7 +99,7 @@ TMB_ROUTINE(0x227d20, "_lf_version", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     BZ_D(5) = 0x4e0000ull;
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x1968u);
+    BZ_D(17) = bozo::sx32(BZ_W(2) + 0x1968u); // o_lfversion
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0x471cu);
     BZ_D(16) = BZ_D(0) + BZ_D(0);
@@ -322,7 +322,7 @@ L_228250:;
     BZ_D(4) = 0x750000ull;
     st<uint8_t>(call, (BZ_W(16) + 0x1ffu), static_cast<uint8_t>(BZ_W(0)));
     BZ_D(5) = BZ_D(19) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x1940u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x1940u); // cd_751940
     st<uint32_t>(call, BZ_W(29), BZ_W(0));
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = BZ_D(16) + BZ_D(0);
@@ -429,7 +429,7 @@ L_228358:;
     st<uint32_t>(call, (BZ_W(17) + 0x1740u), BZ_W(19));
     BZ_D(7) = BZ_D(2) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(2) + 0x4u), BZ_W(16));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x1940u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x1940u); // cd_751940
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x3u);
     st<uint32_t>(call, BZ_W(29), BZ_W(0));
     BZ_D(6) = BZ_D(0) + BZ_D(0);
@@ -515,7 +515,7 @@ L_22848c:;
 L_228490:;
     BZ_D(7) = bozo::sx32(BZ_W(7) + 0x1740u);
     BZ_D(4) = 0x750000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x1940u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x1940u); // cd_751940
     st<uint32_t>(call, BZ_W(29), BZ_W(0));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2u);
     BZ_D(6) = BZ_D(0) + BZ_D(0);

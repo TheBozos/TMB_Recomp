@@ -35,9 +35,9 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
     BZ_D(20) = bozo::sx32(BZ_W(0) + 0xf0u);
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
     BZ_D(19) = bozo::sx32(BZ_W(0) + 0xc0u);
-    st<uint16_t>(call, (BZ_W(16) + 0x4540u), static_cast<uint16_t>(BZ_W(17)));
+    st<uint16_t>(call, (BZ_W(16) + 0x4540u), static_cast<uint16_t>(BZ_W(17))); // fontInfo
     BZ_D(18) = BZ_D(4) + BZ_D(0);
-    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x4540u);
+    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x4540u); // fontInfo
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(31));
     st<uint32_t>(call, BZ_GP(sym::fontFirstFrame), BZ_W(2));
     BZ_D(4) = BZ_D(0) + BZ_D(0);
@@ -79,7 +79,7 @@ L_1c3ef8:;
     BZ_D(16) = bozo::sx32(BZ_W(16) << 10);
     BZ_D(4) = 0x500000ull;
     BZ_D(16) = bozo::sx32(static_cast<uint32_t>(BZ_SW(16) >> 16));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4480u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4480u); // fontLoadImage
     BZ_D(5) = bozo::sx32(static_cast<uint32_t>(BZ_SW(5) >> 16));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x2u);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x14u);
@@ -90,7 +90,7 @@ L_1c3ef8:;
 L_1c3f50:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = BZ_D(16) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x44e0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x44e0u); // fontLoadClut
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x1u);
     BZ_D(7) = BZ_D(0) + BZ_D(0);
     BZ_D(8) = BZ_D(0) + BZ_D(0);
@@ -102,7 +102,7 @@ L_1c3f78:;
     BZ_D(5) = BZ_D(18) + BZ_D(0);
     BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4580u); if (call.callGuest(8, 0x1c4ad8u, 0x1c3f88u)) return; // fontInitPacket__FP6QwData10_vramAddrs
 L_1c3f88:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfd4u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::EndContext)));
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x60u));
     BZ_D(21) = ld<uint64_t>(call, (BZ_W(29) + 0x50u));
     BZ_D(20) = ld<uint64_t>(call, (BZ_W(29) + 0x40u));
@@ -110,7 +110,7 @@ L_1c3f88:;
     BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
     BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u), BZ_W(2));
+    st<uint32_t>(call, BZ_GP(sym::QuadCnt), BZ_W(2));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x70u); return; }
 }
 TMB_RESUMES(0x1c3e48, 0x1c3eb8u, 0x1c3ec4u, 0x1c3ef0u, 0x1c3ef8u, 0x1c3f50u, 0x1c3f78u, 0x1c3f88u);
@@ -137,7 +137,7 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
     default: break;
     }
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfccu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::previousGifTagType)));
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
     { const bool c = BZ_D(2) == BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(16)); if (c) { goto L_1c4104; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::fontFirstFrame)));
@@ -146,7 +146,7 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
 L_1c3fe0:;
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = 0x230000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4480u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4480u); // fontLoadImage
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffaba0u); if (call.callGuest(8, 0x204258u, 0x1c3ff4u)) return;
 L_1c3ff4:;
     BZ_D(4) = BZ_D(0) + BZ_D(0);
@@ -166,17 +166,17 @@ L_1c4024:;
 L_1c4030:;
     st<uint32_t>(call, BZ_GP(sym::fontFirstFrame), BZ_W(0));
 L_1c4034:;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfccu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::previousGifTagType)));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2u);
     { const bool c = BZ_D(3) != BZ_D(2); BZ_D(16) = 0x500000ull; if (c) { goto L_1c405c; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfd0u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::previousGifTagLocation)));
     BZ_D(3) = bozo::sx32(BZ_W(16) + 0x4580u);
-    BZ_D(4) = ld<uint16_t>(call, (BZ_W(28) + 0xffffcfc4u));
+    BZ_D(4) = ld<uint16_t>(call, BZ_GP(sym::numFontSprites));
     BZ_D(2) = bozo::sx32(BZ_W(2) << 4);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
     st<uint16_t>(call, BZ_W(2), static_cast<uint16_t>(BZ_W(4)));
 L_1c405c:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::QuadCnt)));
     BZ_D(16) = bozo::sx32(BZ_W(16) + 0x4580u);
     BZ_D(6) = 0x10000000ull;
     BZ_D(6) = BZ_D(6) << 32;
@@ -190,13 +190,13 @@ L_1c405c:;
     BZ_D(3) = bozo::sx32(BZ_W(3) << 4);
     st<uint64_t>(call, BZ_W(2), BZ_D(6));
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(16));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u), BZ_W(4));
+    st<uint32_t>(call, BZ_GP(sym::QuadCnt), BZ_W(4));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x4au);
     st<uint64_t>(call, (BZ_W(3) + 0x8u), BZ_D(2));
     BZ_D(4) = BZ_D(0) + BZ_D(0);
     st<uint64_t>(call, BZ_W(3), BZ_D(0)); if (call.callGuest(8, 0x223820u, 0x1c40acu)) return;
 L_1c40ac:;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::QuadCnt)));
     BZ_D(2) = 0x10000000ull;
     BZ_D(2) = BZ_D(2) | 0xa020ull;
     BZ_D(3) = 0x10000000ull;
@@ -212,12 +212,12 @@ L_1c40ac:;
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x101u);
     if (!bozo_native_instruction(rdram, ctx, rt, 0x1c40e4u)) { st<uint32_t>(call, BZ_W(2), BZ_W(3)); }
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfccu), BZ_W(4));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfd4u)));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfc4u), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::previousGifTagType), BZ_W(4));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::EndContext)));
+    st<uint32_t>(call, BZ_GP(sym::numFontSprites), BZ_W(0));
     BZ_D(3) = bozo::sx32(BZ_W(2) + 0xfffffffeu);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfd0u), BZ_W(3));
+    st<uint32_t>(call, BZ_GP(sym::QuadCnt), BZ_W(2));
+    st<uint32_t>(call, BZ_GP(sym::previousGifTagLocation), BZ_W(3));
 L_1c4104:;
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
@@ -237,20 +237,20 @@ TMB_ROUTINE(0x1c4118, "fontSetColorGifTag__Fi", leaf, none)
     case 0x1c4188u: goto L_1c4188;
     default: break;
     }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfccu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::previousGifTagType)));
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1u);
     { const bool c = BZ_D(2) == BZ_D(7); BZ_D(10) = BZ_D(4) + BZ_D(0); if (c) { goto L_1c417c; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfd0u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::previousGifTagLocation)));
     BZ_D(8) = 0x500000ull;
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u)));
-    BZ_D(6) = bozo::sx32(BZ_W(8) + 0x4580u);
-    BZ_D(4) = ld<uint16_t>(call, (BZ_W(28) + 0xffffcfc4u));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::QuadCnt)));
+    BZ_D(6) = bozo::sx32(BZ_W(8) + 0x4580u); // packetBuf_504580
+    BZ_D(4) = ld<uint16_t>(call, BZ_GP(sym::numFontSprites));
     BZ_D(2) = bozo::sx32(BZ_W(2) << 4);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(6));
     BZ_D(3) = bozo::sx32(BZ_W(5) << 4);
     st<uint16_t>(call, BZ_W(2), static_cast<uint16_t>(BZ_W(4)));
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(6));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfccu), BZ_W(7));
+    st<uint32_t>(call, BZ_GP(sym::previousGifTagType), BZ_W(7));
     BZ_D(4) = 0x24000000ull;
     BZ_D(4) = BZ_D(4) << 32;
     BZ_D(4) = BZ_D(4) | 0x1ull;
@@ -258,17 +258,17 @@ TMB_ROUTINE(0x1c4118, "fontSetColorGifTag__Fi", leaf, none)
     st<uint64_t>(call, BZ_W(3), BZ_D(4));
     st<uint64_t>(call, (BZ_W(3) + 0x8u), BZ_D(2));
     BZ_D(9) = bozo::sx32(BZ_W(5) + 0x1u);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfc4u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfd0u), BZ_W(5)); goto L_1c4188;
+    st<uint32_t>(call, BZ_GP(sym::numFontSprites), BZ_W(0));
+    st<uint32_t>(call, BZ_GP(sym::previousGifTagLocation), BZ_W(5)); goto L_1c4188;
 L_1c417c:;
-    BZ_D(9) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u)));
+    BZ_D(9) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::QuadCnt)));
     BZ_D(8) = 0x500000ull;
     BZ_D(9) = bozo::sx32(BZ_W(9) + 0xffffffffu);
 L_1c4188:;
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u), BZ_W(9));
+    st<uint32_t>(call, BZ_GP(sym::QuadCnt), BZ_W(9));
     BZ_D(2) = 0x500000ull;
     BZ_D(5) = bozo::sx32(BZ_W(8) + 0x4580u);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     BZ_D(3) = bozo::sx32(BZ_W(9) << 4);
     BZ_D(4) = bozo::sx32(BZ_W(10) << 5);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(5));
@@ -287,7 +287,7 @@ L_1c4188:;
     st<uint8_t>(call, (BZ_W(3) + 0x9u), static_cast<uint8_t>(BZ_W(6)));
     st<uint8_t>(call, (BZ_W(3) + 0xau), static_cast<uint8_t>(BZ_W(5)));
     st<uint8_t>(call, (BZ_W(3) + 0xbu), static_cast<uint8_t>(BZ_W(8)));
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u), BZ_W(9)); return; }
+    { st<uint32_t>(call, BZ_GP(sym::QuadCnt), BZ_W(9)); return; }
 }
 TMB_RESUMES(0x1c4118, 0x1c417cu, 0x1c4188u);
 
@@ -297,7 +297,7 @@ TMB_ROUTINE(0x1c41e8, "fontDimColor__Fi", calls, none)
     TMB_LIFTED;
     BZ_D(2) = 0x500000ull;
     BZ_D(3) = bozo::sx32(BZ_W(4) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x80u);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(6) = ld<uint8_t>(call, (BZ_W(3) + 0x18u));
@@ -319,7 +319,7 @@ TMB_ROUTINE(0x1c4228, "fontSetHilightColor__Fi", calls, none)
     TMB_LIFTED;
     BZ_D(2) = 0x500000ull;
     BZ_D(3) = bozo::sx32(BZ_W(4) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x80u);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0xc0u);
@@ -337,7 +337,7 @@ TMB_ROUTINE(0x1c4258, "fontSetColor__Fiiii", calls, none)
     TMB_LIFTED;
     BZ_D(2) = 0x500000ull;
     BZ_D(3) = bozo::sx32(BZ_W(4) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     BZ_D(8) = bozo::sx32(BZ_W(0) + 0x80u);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     st<uint8_t>(call, (BZ_W(3) + 0x1bu), static_cast<uint8_t>(BZ_W(8)));
@@ -354,7 +354,7 @@ TMB_ROUTINE(0x1c4280, "fontClearCutOut__Fv", leaf, none)
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::spriteTESTlocation)));
     BZ_D(4) = 0x500000ull;
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::spriteFBAlocation)));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4580u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x4580u); // packetBuf_504580
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::spritePRIMlocation)));
     BZ_D(2) = bozo::sx32(BZ_W(2) << 4);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4));
@@ -377,7 +377,7 @@ TMB_ROUTINE(0x1c42c8, "fontSetCutOut__Fi", leaf, none)
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::spriteTESTlocation)));
     BZ_D(7) = 0x500000ull;
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::spriteFBAlocation)));
-    BZ_D(7) = bozo::sx32(BZ_W(7) + 0x4580u);
+    BZ_D(7) = bozo::sx32(BZ_W(7) + 0x4580u); // packetBuf_504580
     BZ_D(2) = bozo::sx32(BZ_W(2) << 4);
     BZ_D(4) = BZ_D(4) << 4;
     BZ_D(5) = 0x30000ull;
@@ -423,7 +423,7 @@ TMB_ROUTINE(0x1c4330, "fontSetSize__Fii", leaf, none)
     bozo::div(ctx->hi, ctx->lo, BZ_W(5), BZ_W(6));
     BZ_D(2) = 0x500000ull;
     BZ_D(3) = bozo::sx32(BZ_W(4) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(4) = bozo::sx32(BZ_W(7) << 3);
     st<uint16_t>(call, (BZ_W(3) + 0xau), static_cast<uint16_t>(BZ_W(4)));
@@ -502,7 +502,7 @@ L_1c444c:;
 L_1c4460:;
     BZ_D(3) = 0x500000ull;
     BZ_D(4) = bozo::sx32(BZ_W(17) << 5);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4540u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4540u); // fontInfo
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(3));
     BZ_D(5) = ld<uint16_t>(call, (BZ_W(4) + 0xeu));
     BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(2), BZ_W(5)); goto L_1c4494;
@@ -527,7 +527,7 @@ TMB_ROUTINE(0x1c44a8, "fontSpritePrintXY__FiiiPc", calls, none)
     TMB_LIFTED;
     BZ_D(2) = 0x500000ull;
     BZ_D(3) = bozo::sx32(BZ_W(4) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     BZ_D(8) = bozo::sx32(BZ_W(5) << 4);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(6) = bozo::sx32(BZ_W(6) << 4);
@@ -552,7 +552,7 @@ TMB_ROUTINE(0x1c44d8, "fontSpritePrintCenteredXY__FiiiPc", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffa0u);
     BZ_D(2) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(19));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     BZ_D(19) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     BZ_D(17) = bozo::sx32(BZ_W(19) << 5);
@@ -601,7 +601,7 @@ TMB_ROUTINE(0x1c4568, "fontSpritePrintCentered__FiPc", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffc0u);
     BZ_D(2) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     BZ_D(17) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     BZ_D(16) = bozo::sx32(BZ_W(17) << 5);
@@ -643,7 +643,7 @@ TMB_ROUTINE(0x1c45d0, "fontSetCharSizesToFitScreen__Fiiiff", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffa0u);
     BZ_D(2) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(18));
     BZ_D(16) = bozo::sx32(BZ_W(4) << 5);
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(17));
@@ -706,7 +706,7 @@ TMB_ROUTINE(0x1c4730, "fontSetCursorAtColumnRow__Fiii", leaf, none)
     TMB_LIFTED;
     BZ_D(2) = 0x500000ull;
     BZ_D(4) = bozo::sx32(BZ_W(4) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
     BZ_D(3) = ld<uint16_t>(call, (BZ_W(4) + 0xeu));
     BZ_D(2) = ld<uint16_t>(call, (BZ_W(4) + 0xcu));
@@ -723,7 +723,7 @@ TMB_ROUTINE(0x1c4760, "fontSetCursorAtRowColumn__Fiii", leaf, none)
     TMB_LIFTED;
     BZ_D(2) = 0x500000ull;
     BZ_D(4) = bozo::sx32(BZ_W(4) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
     BZ_D(3) = ld<uint16_t>(call, (BZ_W(4) + 0xeu));
     BZ_D(2) = ld<uint16_t>(call, (BZ_W(4) + 0xcu));
@@ -758,7 +758,7 @@ TMB_ROUTINE(0x1c47d8, "fontSpritePrint__FiPc", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffc0u);
     BZ_D(2) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     BZ_D(18) = BZ_D(4) + BZ_D(0);
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
@@ -820,7 +820,7 @@ L_1c48d4:;
     BZ_D(5) = bozo::sx32(BZ_W(5) << 24);
     BZ_D(6) = 0x500000ull;
     BZ_D(5) = bozo::sx32(static_cast<uint32_t>(BZ_SW(5) >> 24));
-    BZ_D(6) = bozo::sx32(BZ_W(6) + 0x4580u);
+    BZ_D(6) = bozo::sx32(BZ_W(6) + 0x4580u); // packetBuf_504580
     BZ_D(4) = BZ_D(18) + BZ_D(0); if (call.callGuest(8, 0x1c4918u, 0x1c48ecu)) return;
 L_1c48ec:;
     BZ_D(17) = bozo::sx32(BZ_W(17) + 0x1u);
@@ -858,7 +858,7 @@ TMB_ROUTINE(0x1c4918, "fontBuildPrim__FicP6QwData", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(17));
     BZ_D(4) = bozo::sx32(BZ_W(4) << 5);
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u); // fontInfo
     BZ_D(17) = bozo::sx32(static_cast<uint32_t>(BZ_SW(5) >> 24));
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
     BZ_D(16) = bozo::sx32(BZ_W(4) + BZ_W(2));
@@ -890,35 +890,35 @@ L_1c4974:;
     BZ_D(2) = bozo::sx32(BZ_W(2) << 24);
     BZ_D(17) = bozo::sx32(static_cast<uint32_t>(BZ_SW(2) >> 24));
 L_1c49b4:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfccu)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::previousGifTagType)));
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x2u);
-    { const bool c = BZ_D(2) == BZ_D(4); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u))); if (c) { goto L_1c49f4; } }
+    { const bool c = BZ_D(2) == BZ_D(4); BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::QuadCnt))); if (c) { goto L_1c49f4; } }
     BZ_D(5) = 0x44000000ull;
     BZ_D(5) = BZ_D(5) << 32;
     BZ_D(5) = BZ_D(5) | 0x1ull;
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfccu), BZ_W(4));
+    st<uint32_t>(call, BZ_GP(sym::previousGifTagType), BZ_W(4));
     BZ_D(2) = bozo::sx32(BZ_W(3) << 4);
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfd0u), BZ_W(3));
+    st<uint32_t>(call, BZ_GP(sym::previousGifTagLocation), BZ_W(3));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(18));
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x53d3u);
     BZ_D(3) = bozo::sx32(BZ_W(3) + 0x1u);
     st<uint64_t>(call, (BZ_W(2) + 0x8u), BZ_D(4));
     st<uint64_t>(call, BZ_W(2), BZ_D(5));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u), BZ_W(3));
+    st<uint32_t>(call, BZ_GP(sym::QuadCnt), BZ_W(3));
 L_1c49f4:;
     BZ_D(2) = bozo::sx32(BZ_W(17) + 0xffffffdfu);
     BZ_D(7) = ld<uint16_t>(call, BZ_W(16));
     BZ_D(4) = bozo::sx32(static_cast<uint32_t>(BZ_SW(2) >> 3));
     BZ_D(8) = ld<uint16_t>(call, (BZ_W(16) + 0x2u));
     BZ_D(3) = bozo::sx32(BZ_W(4) << 3);
-    BZ_D(10) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u)));
+    BZ_D(10) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::QuadCnt)));
     BZ_D(2) = bozo::sx32(BZ_W(2) - BZ_W(3));
     BZ_D(8) = bozo::mult(ctx->hi, ctx->lo, BZ_W(8), BZ_W(4));
     BZ_D(7) = bozo::mult(ctx->hi1, ctx->lo1, BZ_W(7), BZ_W(2));
     BZ_D(3) = bozo::sx32(BZ_W(10) << 4);
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(18));
     BZ_D(9) = 0xff0000ull;
-    BZ_D(11) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfc4u)));
+    BZ_D(11) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::numFontSprites)));
     BZ_D(9) = BZ_D(9) | 0xffffull;
     BZ_D(8) = bozo::sx32(BZ_W(8) + 0x8u);
     BZ_D(12) = bozo::sx32(BZ_W(10) + 0x1u);
@@ -936,7 +936,7 @@ L_1c49f4:;
     BZ_D(6) = bozo::sx32(BZ_W(6) + BZ_W(13));
     st<uint16_t>(call, (BZ_W(3) + 0x8u), static_cast<uint16_t>(BZ_W(5)));
     st<uint16_t>(call, (BZ_W(3) + 0xau), static_cast<uint16_t>(BZ_W(6)));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u), BZ_W(12));
+    st<uint32_t>(call, BZ_GP(sym::QuadCnt), BZ_W(12));
     BZ_D(2) = ld<uint16_t>(call, (BZ_W(16) + 0x4u));
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x40u));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(7));
@@ -953,10 +953,10 @@ L_1c49f4:;
     st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(9));
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(6));
     st<uint16_t>(call, (BZ_W(4) + 0xau), static_cast<uint16_t>(BZ_W(3)));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u), BZ_W(10));
+    st<uint32_t>(call, BZ_GP(sym::QuadCnt), BZ_W(10));
     BZ_D(2) = ld<uint16_t>(call, (BZ_W(16) + 0x10u));
     BZ_D(3) = ld<uint16_t>(call, (BZ_W(16) + 0xeu));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfc4u), BZ_W(11));
+    st<uint32_t>(call, BZ_GP(sym::numFontSprites), BZ_W(11));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
     st<uint16_t>(call, (BZ_W(16) + 0x10u), static_cast<uint16_t>(BZ_W(2)));
     BZ_D(16) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
@@ -1040,8 +1040,8 @@ TMB_ROUTINE(0x1c4ad8, "fontInitPacket__FP6QwData10_vramAddrs", leaf, none)
     st<uint64_t>(call, (BZ_W(4) + 0x60u), BZ_D(0));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x40u);
     st<uint64_t>(call, (BZ_W(4) + 0x70u), BZ_D(0));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfd0u), BZ_W(13));
-    st<uint32_t>(call, (BZ_W(28) + 0xffffcfccu), BZ_W(11));
+    st<uint32_t>(call, BZ_GP(sym::previousGifTagLocation), BZ_W(13));
+    st<uint32_t>(call, BZ_GP(sym::previousGifTagType), BZ_W(11));
     BZ_D(13) = bozo::sx32(BZ_W(0) + 0xau);
     st<uint64_t>(call, (BZ_W(4) + 0x90u), BZ_D(12));
     st<uint64_t>(call, (BZ_W(4) + 0x98u), BZ_D(6));
@@ -1055,7 +1055,7 @@ TMB_ROUTINE(0x1c4ad8, "fontInitPacket__FP6QwData10_vramAddrs", leaf, none)
     st<uint8_t>(call, (BZ_W(2) + 0xbu), static_cast<uint8_t>(BZ_W(3)));
     st<uint8_t>(call, (BZ_W(2) + 0x8u), static_cast<uint8_t>(BZ_W(3)));
     st<uint8_t>(call, (BZ_W(2) + 0x9u), static_cast<uint8_t>(BZ_W(3)));
-    { st<uint32_t>(call, (BZ_W(28) + 0xffffcfd4u), BZ_W(13)); return; }
+    { st<uint32_t>(call, BZ_GP(sym::EndContext), BZ_W(13)); return; }
 }
 
 TMB_WAITS(0x1c4ad8);

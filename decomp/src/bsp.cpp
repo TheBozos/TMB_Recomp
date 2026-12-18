@@ -1,0 +1,90 @@
+// TMB decompilation: bsp, the binary space partition trees the collision code walks. Written by hand from the lifted
+// routines; the rest of the file (bspVecTestIn's recursion, the plane tests) stays lifted.
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+
+#include <cstdint>
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+namespace
+{
+    enum Reg
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kVecTest = 0x201310, kVecTestIn = 0x201318, kPlaneTest = 0x1da740
+    };
+}
+
+// void bspVecTest(_hierbsp *bsp, _fvector *from, _fvector *to, _bspresult *result): the result kept in gRet, then
+// bspVecTestIn (the code right after).
+TMB_ROUTINE(0x201310, "bspVecTest__FP8_hierbspP8_fvectorT1P10_bspresult", calls, none)
+{
+    call.write<uint32_t>(sym::gRet, call.reg(a3));
+    call.jumpGuest(kVecTestIn);
+}
+
+// void bspVecTest(_hierbsp *bsp, _linesegment *segment, _bspresult *result): the segment's two ends (+0, +0x10).
+TMB_ROUTINE(0x201650, "bspVecTest__FP8_hierbspP12_linesegmentP10_bspresult", calls, none)
+{
+    call.move(a3, a2);
+    call.leave(a2, call.reg(a1) + 0x10);
+    call.jumpGuest(kVecTest);
+}
+
+// unsigned short bspPointTest(_hierbsp *node, _fvector *point): down the tree from node, by the side of each node's
+// plane (+0x10) the point is on (mathfPlaneTest below 0: the back, +4 and +0xe; else the front, +0 and +0xc), to a leaf;
+// its value (0x200 with no tree). s0 the node, s1 the point, f20 zero.
+TMB_ROUTINE(0x2015c8, "bspPointTest__FP8_hierbspP8_fvector", calls, v0)
+{
+    enum : uint32_t
+    {
+        kNode = 0x2015f8, kTested = 0x201600
+    };
+    constexpr uint32_t kFrame = 0x40, kF20 = 0x30;
+    uint32_t *f = call.ctx->fu;
+    switch (call.from)
+    {
+    case kNode: goto node;
+    case kTested: goto tested;
+    default: break;
+    }
+    call.open64(kFrame, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+    call.leave(v0, 0x200);
+    call.move(s1, a1);
+    call.move(s0, a0);
+    call.write<uint32_t>(call.sp() + kF20, f[20]);
+    if (call.reg64(s0) == 0)
+        goto done;
+    f[20] = 0;
+    call.leave(a0, call.reg(s0) + 0x10);
+node:
+    call.move(a1, s1);
+    if (call.callGuest(8, kPlaneTest, kTested)) // mathfPlaneTest
+        return;
+tested:
+    {
+        bozo::fcompare(call.ctx, bozo::ps2f::lt(f[0], f[20]));
+        const bool back = bozo::fcond(call.ctx);
+        call.leave(v1, back);
+        const uint32_t at = call.reg(s0);
+        call.leave(v0, call.read<uint16_t>(at + (back ? 0xe : 0xc)));
+        call.leave(s0, call.read<uint32_t>(at + (back ? 4 : 0)));
+        call.leave(a0, call.reg(s0) + 0x10);
+        if (call.reg64(s0) != 0)
+        {
+            if (call.checkpoint(32, kNode))
+                return;
+            goto node;
+        }
+    }
+done:
+    f[20] = call.read<uint32_t>(call.sp() + kF20);
+    call.close64(kFrame, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x2015c8, 0x2015f8u, 0x201600u);

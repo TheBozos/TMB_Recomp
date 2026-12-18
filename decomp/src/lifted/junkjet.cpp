@@ -840,30 +840,6 @@ L_143bdc:;
 TMB_RESUMES(0x143728, 0x14377cu, 0x143784u, 0x143794u, 0x1437b0u, 0x1437d0u, 0x1437e4u, 0x1437ecu, 0x1437fcu, 0x143814u, 0x143830u, 0x143850u, 0x143864u, 0x143878u, 0x1438acu, 0x1438bcu, 0x1438d0u, 0x1438f0u, 0x1438f8u, 0x143910u, 0x143928u, 0x143940u, 0x143954u, 0x14396cu, 0x143980u, 0x1439bcu, 0x1439d8u, 0x1439f0u, 0x143a18u, 0x143a2cu, 0x143a44u, 0x143a58u, 0x143a60u, 0x143a68u, 0x143a70u, 0x143a8cu, 0x143aa0u, 0x143adcu, 0x143b0cu, 0x143b20u, 0x143b38u, 0x143b60u, 0x143b74u, 0x143b8cu, 0x143ba8u, 0x143bb8u, 0x143bc0u, 0x143bc8u, 0x143bd8u, 0x143bdcu);
 
 TMB_WAITS(0x143728);
-// AddEpNode__7JunkJetiP9_hierhead
-TMB_ROUTINE(0x143c00, "AddEpNode__7JunkJetiP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x143c14u: goto L_143c14;
-    case 0x143c24u: goto L_143c24;
-    case 0x143c2cu: goto L_143c2c;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2713u);
-    { const bool c = BZ_D(5) != BZ_D(2); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2714u); if (c) { goto L_143c14; } }
-    { st<uint32_t>(call, (BZ_W(4) + 0xf0u), BZ_W(6)); return; }
-L_143c14:;
-    { const bool c = BZ_D(5) != BZ_D(2); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2715u); if (c) { goto L_143c24; } }
-    { st<uint32_t>(call, (BZ_W(4) + 0xf4u), BZ_W(6)); return; }
-L_143c24:;
-    { const bool c = BZ_D(5) == BZ_D(2); if (c) { st<uint32_t>(call, (BZ_W(4) + 0xf8u), BZ_W(6)); goto L_143c2c; } }
-L_143c2c:;
-    { return; }
-}
-TMB_RESUMES(0x143c00, 0x143c14u, 0x143c24u, 0x143c2cu);
-
 // BlowCarsInJetCrash__Fv
 TMB_ROUTINE(0x143c38, "BlowCarsInJetCrash__Fv", calls, none)
 {

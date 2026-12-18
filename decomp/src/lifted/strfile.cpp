@@ -178,7 +178,7 @@ TMB_ROUTINE(0x1eeab0, "strFileRead__FP7StrFilePvi", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
     BZ_D(4) = bozo::sx32(static_cast<uint32_t>(BZ_SW(6) >> 11));
     st<uint64_t>(call, BZ_W(29), BZ_D(31));
-    BZ_D(7) = bozo::sx32(BZ_W(28) + 0xffffd0f4u);
+    BZ_D(7) = bozo::sx32(BZ_GP(sym::err_18));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x1u); if (call.callGuest(8, 0x213170u, 0x1eeac8u)) return;
 L_1eeac8:;
     BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
@@ -214,25 +214,4 @@ TMB_ROUTINE(0x1eeaf0, "sysRestoreSp", leaf, none)
 }
 
 TMB_PORT_ORIGINAL(0x1eeaf0);
-// sysZeroQBuf
-TMB_ROUTINE(0x1eeafc, "sysZeroQBuf", calls, none)
-{
-    TMB_LIFTED;
-    BZ_Q(3) = bozo::mmi::por(BZ_Q(0), BZ_Q(0));
-    BZ_D(2) = BZ_D(4) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffffffu);
-    call.jumpGuest(0x1eeb08u); return; // falls through
-}
-
-// sysZeroLabelA
-TMB_ROUTINE(0x1eeb08, "sysZeroLabelA", calls, none)
-{
-    TMB_LIFTED;
-L_1eeb08:;
-    st128(call, BZ_W(2), &BZ_Q(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x10u);
-    { const bool c = BZ_SD(5) > 0; BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffffffu); if (c) { if (call.checkpoint(32, 0x1eeb08u)) return; goto L_1eeb08; } }
-    { return; }
-}
-
 }

@@ -37,7 +37,7 @@ TMB_ROUTINE(0x204e80, "_send_to_iop", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x120u), BZ_D(18));
     BZ_D(21) = 0x750000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x100u), BZ_D(16));
-    BZ_D(18) = bozo::sx32(BZ_W(21) + 0xffffa310u);
+    BZ_D(18) = bozo::sx32(BZ_W(21) + 0xffffa310u); // PadInfo
     st<uint64_t>(call, (BZ_W(29) + 0x160u), BZ_D(31));
     st<uint64_t>(call, (BZ_W(29) + 0x110u), BZ_D(17));
     BZ_D(16) = bozo::sx32(BZ_W(3) + BZ_W(2));
@@ -120,7 +120,7 @@ TMB_ROUTINE(0x205d40, "scePadGetButtonMask", calls, none)
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
     BZ_D(2) = 0x750000ull;
     st<uint64_t>(call, BZ_W(29), BZ_D(31));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa310u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa310u); // PadInfo
     BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(3));
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x10u)));

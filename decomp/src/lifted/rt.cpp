@@ -574,27 +574,6 @@ L_15bb3c:;
 }
 TMB_RESUMES(0x15ba28, 0x15ba50u, 0x15ba68u, 0x15ba70u, 0x15ba7cu, 0x15baa4u, 0x15baacu, 0x15babcu, 0x15bac0u, 0x15bae0u, 0x15bb1cu, 0x15bb3cu);
 
-// rtReturnToShell__F14RtReturnReasoni
-TMB_ROUTINE(0x15bb58, "rtReturnToShell__F14RtReturnReasoni", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x15bb78u: goto L_15bb78;
-    default: break;
-    }
-    BZ_D(3) = 0x250000ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x5b10u))); // gRtReturn
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(6) = bozo::sx32(BZ_W(3) + 0x5b10u); if (c) { goto L_15bb78; } } // gRtReturn
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(6) + 0x4u), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(3) + 0x5b10u), BZ_W(2)); // gRtReturn
-    st<uint32_t>(call, (BZ_W(6) + 0x8u), BZ_W(4));
-L_15bb78:;
-    { return; }
-}
-TMB_RESUMES(0x15bb58, 0x15bb78u);
-
 // rtTimeToReturnToShell__Fi
 TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
 {

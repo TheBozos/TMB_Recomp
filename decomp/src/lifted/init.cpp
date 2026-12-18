@@ -289,19 +289,6 @@ L_209560:;
 }
 TMB_RESUMES(0x2094c8, 0x209508u, 0x209560u);
 
-// _RefImageInit
-TMB_ROUTINE(0x2095a0, "_RefImageInit", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(static_cast<uint32_t>(BZ_SW(5) >> 4));
-    BZ_D(3) = bozo::sx32(static_cast<uint32_t>(BZ_SW(6) >> 4));
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(5));
-    { st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(6)); return; }
-}
-
 // _sequenceHeader
 TMB_ROUTINE(0x2095c0, "_sequenceHeader", calls, none)
 {

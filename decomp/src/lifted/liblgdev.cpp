@@ -98,7 +98,7 @@ L_20fa4c:;
 L_20fa58:;
     BZ_D(4) = 0x750000ull;
     BZ_D(16) = bozo::sx32(BZ_W(19) + 0xffffc880u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, (BZ_W(16) + 0x4u), BZ_W(17));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u);
     st<uint32_t>(call, BZ_W(29), BZ_W(0));
@@ -179,7 +179,7 @@ L_20fb4c:;
 L_20fb58:;
     BZ_D(4) = 0x750000ull;
     BZ_D(16) = bozo::sx32(BZ_W(19) + 0xffffc880u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, (BZ_W(16) + 0x4u), BZ_W(17));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x2u);
     st<uint32_t>(call, BZ_W(29), BZ_W(0));
@@ -243,7 +243,7 @@ L_20fc1c:;
     BZ_D(17) = bozo::sx32(BZ_W(18) + 0xffffc880u);
     BZ_D(4) = 0x750000ull;
     st<uint32_t>(call, (BZ_W(17) + 0x8u), BZ_W(16));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, BZ_W(29), BZ_W(0));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x3u);
     BZ_D(6) = BZ_D(0) + BZ_D(0);
@@ -311,7 +311,7 @@ L_20fce4:;
 L_20fcf0:;
     BZ_D(4) = 0x750000ull;
     BZ_D(16) = bozo::sx32(BZ_W(20) + 0xffffc880u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, (BZ_W(16) + 0x8u), BZ_W(17));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x4u);
     st<uint32_t>(call, (BZ_W(16) + 0x10u), BZ_W(18));
@@ -379,7 +379,7 @@ L_20fdbc:;
     BZ_D(4) = 0x750000ull;
     st<uint32_t>(call, (BZ_W(19) + 0x8u), BZ_W(16));
     st<uint32_t>(call, (BZ_W(19) + 0x10u), BZ_W(17));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, (BZ_W(19) + 0x14u), BZ_W(18));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x5u);
     BZ_D(6) = BZ_D(0) + BZ_D(0);
@@ -450,7 +450,7 @@ L_20fe94:;
 L_20fea0:;
     BZ_D(4) = 0x750000ull;
     BZ_D(16) = bozo::sx32(BZ_W(20) + 0xffffc880u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, (BZ_W(16) + 0x8u), BZ_W(17));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x6u);
     st<uint32_t>(call, (BZ_W(16) + 0x1cu), BZ_W(18));
@@ -538,7 +538,7 @@ L_20ffa8:;
 L_20ffb4:;
     BZ_D(4) = 0x750000ull;
     BZ_D(16) = bozo::sx32(BZ_W(20) + 0xffffc880u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, (BZ_W(16) + 0x8u), BZ_W(18));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x7u);
     st<uint32_t>(call, BZ_W(29), BZ_W(0));
@@ -636,7 +636,7 @@ L_2100f4:;
     BZ_D(4) = 0x750000ull;
     st<uint32_t>(call, (BZ_W(18) + 0x8u), BZ_W(16));
     st<uint32_t>(call, (BZ_W(18) + 0xcu), BZ_W(17));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, BZ_W(29), BZ_W(0));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x8u);
     BZ_D(6) = BZ_D(0) + BZ_D(0);
@@ -697,7 +697,7 @@ L_2101ac:;
     BZ_D(4) = 0x750000ull;
     st<uint32_t>(call, (BZ_W(18) + 0x8u), BZ_W(16));
     st<uint32_t>(call, (BZ_W(18) + 0xcu), BZ_W(17));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, BZ_W(29), BZ_W(0));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x9u);
     BZ_D(6) = BZ_D(0) + BZ_D(0);
@@ -758,7 +758,7 @@ L_210264:;
     BZ_D(4) = 0x750000ull;
     st<uint32_t>(call, (BZ_W(18) + 0x8u), BZ_W(16));
     st<uint32_t>(call, (BZ_W(18) + 0xcu), BZ_W(17));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, BZ_W(29), BZ_W(0));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0xau);
     BZ_D(6) = BZ_D(0) + BZ_D(0);
@@ -815,7 +815,7 @@ L_210310:;
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u)); goto L_210330;
 L_210320:;
     BZ_D(4) = 0x750000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); if (call.callGuest(8, 0x2267d0u, 0x21032cu)) return;
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); if (call.callGuest(8, 0x2267d0u, 0x21032cu)) return; // cdLGDevice
 L_21032c:;
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
 L_210330:;
@@ -845,31 +845,6 @@ TMB_ROUTINE(0x210340, "fnReadEndFunc", leaf, none)
     BZ_D(3) = BZ_D(2) | BZ_D(3);
     { st<uint32_t>(call, (BZ_W(5) + 0x2b40u), BZ_W(3)); return; } // devicechanged
 }
-
-// fnCheckDeviceChangeEndFunc
-TMB_ROUTINE(0x2103a8, "fnCheckDeviceChangeEndFunc", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x2103d8u: goto L_2103d8;
-    default: break;
-    }
-    BZ_D(8) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x18u)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(8) + 0x2b40u))); // devicechanged
-    BZ_D(5) = bozo::sx32(BZ_W(0) + 0xfffffffdu);
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x60u)));
-    BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(3) = BZ_D(3) & BZ_D(5);
-    BZ_D(2) = BZ_D(3) | BZ_D(2);
-    st<uint32_t>(call, (BZ_W(8) + 0x2b40u), BZ_W(2)); // devicechanged
-    { const bool c = BZ_D(2) != BZ_D(7); st<uint32_t>(call, BZ_W(6), BZ_W(2)); if (c) { goto L_2103d8; } }
-    st<uint32_t>(call, (BZ_W(8) + 0x2b40u), BZ_W(0)); // devicechanged
-L_2103d8:;
-    { return; }
-}
-TMB_RESUMES(0x2103a8, 0x2103d8u);
 
 // lgDevAEnumHint
 TMB_ROUTINE(0x2103e0, "lgDevAEnumHint", calls, none)
@@ -910,7 +885,7 @@ L_210430:;
     BZ_D(11) = 0x210000ull;
     BZ_D(7) = BZ_D(2) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(2) + 0x60u), BZ_W(16));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     BZ_D(11) = bozo::sx32(BZ_W(11) + 0x3a8u);
     st<uint32_t>(call, BZ_W(29), BZ_W(2));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x6u);
@@ -971,7 +946,7 @@ L_2104e0:;
     BZ_D(7) = BZ_D(2) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(2) + 0x8u), BZ_W(17));
     st<uint32_t>(call, (BZ_W(2) + 0x1cu), BZ_W(18));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, (BZ_W(2) + 0x5cu), BZ_W(16));
     BZ_D(11) = bozo::sx32(BZ_W(11) + 0x340u);
     st<uint32_t>(call, BZ_W(29), BZ_W(2));
@@ -1042,7 +1017,7 @@ L_2105b4:;
     st<uint32_t>(call, (BZ_W(2) + 0x8u), BZ_W(17));
     BZ_D(7) = BZ_D(2) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(2) + 0xcu), BZ_W(16));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     st<uint32_t>(call, BZ_W(29), BZ_W(2));
     BZ_D(11) = bozo::sx32(BZ_W(11) + 0x388u);
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x7u);
@@ -1125,7 +1100,7 @@ L_2106c4:;
     BZ_D(7) = BZ_D(2) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(2) + 0x8u), BZ_W(16));
     st<uint32_t>(call, (BZ_W(2) + 0xcu), BZ_W(17));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     BZ_D(11) = bozo::sx32(BZ_W(11) + 0x388u);
     st<uint32_t>(call, BZ_W(29), BZ_W(2));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x8u);
@@ -1177,7 +1152,7 @@ L_21075c:;
     BZ_D(7) = BZ_D(2) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(2) + 0x8u), BZ_W(16));
     st<uint32_t>(call, (BZ_W(2) + 0xcu), BZ_W(17));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffc840u); // cdLGDevice
     BZ_D(11) = bozo::sx32(BZ_W(11) + 0x388u);
     st<uint32_t>(call, BZ_W(29), BZ_W(2));
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x9u);

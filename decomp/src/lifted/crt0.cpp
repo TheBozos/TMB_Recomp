@@ -35,7 +35,7 @@ L_100018:;
     BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffee70u); // o_gp
     BZ_D(5) = bozo::sx32(BZ_W(5) + 0xfffff800u); // o_stack
     BZ_D(6) = bozo::sx32(BZ_W(6) + 0x0u);
-    BZ_D(7) = bozo::sx32(BZ_W(7) + 0xffffc240u);
+    BZ_D(7) = bozo::sx32(BZ_W(7) + 0xffffc240u); // o_args
     BZ_D(8) = bozo::sx32(BZ_W(8) + 0xb8u);
     BZ_D(28) = BZ_D(4) + BZ_D(0);
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x3cu);
@@ -53,7 +53,7 @@ L_100088:;
 L_100090:;
     ctx->pc = 0x100090u; bozo_set_interrupts(rdram, ctx, rt, true);
     BZ_D(2) = 0x500000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffc240u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffc240u); // o_args
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
     BZ_D(5) = bozo::sx32(BZ_W(2) + 0x4u); if (call.callGuest(8, 0x15e5f8u, 0x1000a8u)) return; // main
 L_1000a8:;

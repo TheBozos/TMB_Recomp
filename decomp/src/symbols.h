@@ -1640,18 +1640,495 @@ namespace tmb::decomp::symbols
     constexpr Symbol gRet{0x4fbcb8, 4};
     constexpr Symbol curStackIndex{0x4fbcbc, 4};
     constexpr Symbol o_fbss{0x4fbd00, 0}; // _fbss
+    constexpr Symbol lastSparkField_978{0x4fbd04, 4}; // lastSparkField.978
+    constexpr Symbol upPressed{0x4fbd08, 4};
+    constexpr Symbol downPressed{0x4fbd0c, 4};
+    constexpr Symbol leftPressed{0x4fbd10, 4};
+    constexpr Symbol rightPressed{0x4fbd14, 4};
+    constexpr Symbol trianglePressed{0x4fbd18, 4};
+    constexpr Symbol circlePressed{0x4fbd1c, 4};
+    constexpr Symbol xPressed{0x4fbd20, 4};
+    constexpr Symbol squarePressed{0x4fbd24, 4};
+    constexpr Symbol L1Pressed{0x4fbd28, 4};
+    constexpr Symbol L2Pressed{0x4fbd2c, 4};
+    constexpr Symbol R1Pressed{0x4fbd30, 4};
+    constexpr Symbol R2Pressed{0x4fbd34, 4};
+    constexpr Symbol selectPressed{0x4fbd38, 4};
+    constexpr Symbol joyStick{0x4fbd3c, 4};
+    constexpr Symbol leftButtonPressed{0x4fbd40, 4};
+    constexpr Symbol state_798{0x4fbd44, 4}; // state.798
+    constexpr Symbol mat{0x4fbd48, 4};
+    constexpr Symbol pos{0x4fbd4c, 4};
+    constexpr Symbol isHit{0x4fbd50, 4};
+    constexpr Symbol hitMemory{0x4fbd54, 4};
+    constexpr Symbol isTrueHitDir{0x4fbd58, 4};
+    constexpr Symbol theBoss{0x4fbd5c, 4};
+    constexpr Symbol amplitude{0x4fbd60, 4};
+    constexpr Symbol hitAmplitude{0x4fbd64, 4};
+    constexpr Symbol restAmplitude{0x4fbd68, 4};
+    constexpr Symbol bossShieldModelSwitch{0x4fbd6c, 4};
+    constexpr Symbol bossShieldModelScale{0x4fbd70, 8};
+    constexpr Symbol heliPTool{0x4fbd78, 4};
+    constexpr Symbol sweetToothSpecialActive{0x4fbd7c, 4};
+    constexpr Symbol maxNumFodder{0x4fbd80, 4};
+    constexpr Symbol newNumFodder{0x4fbd84, 4};
+    constexpr Symbol numHighwayFodder{0x4fbd88, 4};
+    constexpr Symbol cameraToTweak{0x4fbd8c, 4};
+    constexpr Symbol cameraCollisions{0x4fbd90, 4};
+    constexpr Symbol cameraHAT{0x4fbd94, 4};
+    constexpr Symbol enableAI{0x4fbd98, 4};
+    constexpr Symbol oldEnableAI{0x4fbd9c, 4};
+    constexpr Symbol oldGravity{0x4fbda0, 4};
+    constexpr Symbol cameraCollisionSmoother{0x4fbda4, 4};
+    constexpr Symbol cameraMinYOffset{0x4fbda8, 4};
+    constexpr Symbol cameraZOffset{0x4fbdac, 4};
+    constexpr Symbol cameraMaxHeadingDiff{0x4fbdb0, 4};
+    constexpr Symbol cameraTransSmoother{0x4fbdb4, 4};
+    constexpr Symbol cameraPitch{0x4fbdb8, 4};
+    constexpr Symbol cameraAddHeight{0x4fbdbc, 4};
+    constexpr Symbol oldCameraAddHeight{0x4fbdc0, 4};
+    constexpr Symbol cameraSlopeAdjust{0x4fbdc4, 4};
+    constexpr Symbol aiDrivingMode{0x4fbdc8, 4};
+    constexpr Symbol aiEnableDrivingMode{0x4fbdcc, 4};
+    constexpr Symbol fodderDrivingMode{0x4fbdd0, 4};
+    constexpr Symbol transitionPath{0x4fbdd4, 4};
+    constexpr Symbol aiAggressiveTweak{0x4fbdd8, 4};
+    constexpr Symbol MAX_V_816{0x4fbddc, 4}; // MAX_V.816
+    constexpr Symbol towTruckDeltaPitch{0x4fbde0, 4};
+    constexpr Symbol regenMultiplier{0x4fbde4, 4};
+    constexpr Symbol oldRegenMultiplier{0x4fbde8, 4};
+    constexpr Symbol portHandle{0x4fbdec, 4};
+    constexpr Symbol starbHandle{0x4fbdf0, 4};
+    constexpr Symbol portPartic_4fbdf4{0x4fbdf4, 4}; // portPartic
+    constexpr Symbol starbPartic_4fbdf8{0x4fbdf8, 8}; // starbPartic
+    constexpr Symbol clutOffs{0x4fbe00, 8};
+    constexpr Symbol frame{0x4fbe08, 4};
+    constexpr Symbol oddEven{0x4fbe0c, 4};
+    constexpr Symbol cloudPos_4fbe10{0x4fbe10, 4}; // cloudPos
+    constexpr Symbol ThunderstormHandle{0x4fbe14, 4};
+    constexpr Symbol movieElapsedTime_1115{0x4fbe18, 4}; // movieElapsedTime.1115
+    constexpr Symbol movieEnable{0x4fbe1c, 4};
+    constexpr Symbol select{0x4fbe20, 4};
+    constexpr Symbol size_1007{0x4fbe24, 4}; // size.1007
+    constexpr Symbol carLightOffY{0x4fbe28, 4};
+    constexpr Symbol carLightOffZ{0x4fbe2c, 4};
+    constexpr Symbol carLightP{0x4fbe30, 4};
+    constexpr Symbol numFontSprites{0x4fbe34, 4};
+    constexpr Symbol QuadCnt{0x4fbe38, 4};
+    constexpr Symbol previousGifTagType{0x4fbe3c, 4};
+    constexpr Symbol previousGifTagLocation{0x4fbe40, 4};
+    constexpr Symbol EndContext{0x4fbe44, 4};
+    constexpr Symbol hdCsTestPts_4fbe48{0x4fbe48, 4}; // hdCsTestPts
+    constexpr Symbol hdTestPt_4fbe4c{0x4fbe4c, 4}; // hdTestPt
+    constexpr Symbol hdPrevPt_4fbe50{0x4fbe50, 4}; // hdPrevPt
+    constexpr Symbol hdPrevMat_4fbe54{0x4fbe54, 4}; // hdPrevMat
+    constexpr Symbol hdResult_4fbe58{0x4fbe58, 4}; // hdResult
+    constexpr Symbol hdCsBeingTested_4fbe5c{0x4fbe5c, 4}; // hdCsBeingTested
+    constexpr Symbol hdIgnoreInteractive_4fbe60{0x4fbe60, 4}; // hdIgnoreInteractive
+    constexpr Symbol hdBothInCollision_4fbe64{0x4fbe64, 4}; // hdBothInCollision
+    constexpr Symbol hdStackIdx_4fbe68{0x4fbe68, 4}; // hdStackIdx
+    constexpr Symbol hdMatIdx_4fbe6c{0x4fbe6c, 4}; // hdMatIdx
+    constexpr Symbol csSphereTest{0x4fbe70, 4};
+    constexpr Symbol tracingGrid_4fbe74{0x4fbe74, 4}; // tracingGrid
+    constexpr Symbol hdCsTestPts_4fbe78{0x4fbe78, 4}; // hdCsTestPts
+    constexpr Symbol hdEndPt_4fbe7c{0x4fbe7c, 4}; // hdEndPt
+    constexpr Symbol hdStartPt_4fbe80{0x4fbe80, 4}; // hdStartPt
+    constexpr Symbol hdPrevMat_4fbe84{0x4fbe84, 4}; // hdPrevMat
+    constexpr Symbol hdResult_4fbe88{0x4fbe88, 4}; // hdResult
+    constexpr Symbol hdCsBeingTested_4fbe8c{0x4fbe8c, 4}; // hdCsBeingTested
+    constexpr Symbol hdIgnoreInteractive_4fbe90{0x4fbe90, 4}; // hdIgnoreInteractive
+    constexpr Symbol hdCsPtIndex{0x4fbe94, 4};
+    constexpr Symbol hdBothInCollision_4fbe98{0x4fbe98, 4}; // hdBothInCollision
+    constexpr Symbol hdEndPtOut{0x4fbe9c, 4};
+    constexpr Symbol hdStartPtOut{0x4fbea0, 4};
+    constexpr Symbol hdPtIndex{0x4fbea4, 4};
+    constexpr Symbol csRadiusAdj{0x4fbea8, 4};
+    constexpr Symbol hdStackIdx_4fbeac{0x4fbeac, 4}; // hdStackIdx
+    constexpr Symbol tracingGrid_4fbeb0{0x4fbeb0, 4}; // tracingGrid
+    constexpr Symbol hdStartPt_4fbeb4{0x4fbeb4, 4}; // hdStartPt
+    constexpr Symbol hdEndPt_4fbeb8{0x4fbeb8, 4}; // hdEndPt
+    constexpr Symbol hdResult_4fbebc{0x4fbebc, 4}; // hdResult
+    constexpr Symbol hdStackIdx_4fbec0{0x4fbec0, 4}; // hdStackIdx
+    constexpr Symbol hdMatIdx_4fbec4{0x4fbec4, 4}; // hdMatIdx
+    constexpr Symbol tracingGrid_4fbec8{0x4fbec8, 4}; // tracingGrid
+    constexpr Symbol hdTestPt_4fbecc{0x4fbecc, 4}; // hdTestPt
+    constexpr Symbol hdPrevPt_4fbed0{0x4fbed0, 4}; // hdPrevPt
+    constexpr Symbol hdGridStartPt{0x4fbed4, 4};
+    constexpr Symbol hdGridEndPt{0x4fbed8, 4};
+    constexpr Symbol hdResult_4fbedc{0x4fbedc, 4}; // hdResult
+    constexpr Symbol hdStackIdx_4fbee0{0x4fbee0, 4}; // hdStackIdx
+    constexpr Symbol hdMatIdx_4fbee4{0x4fbee4, 4}; // hdMatIdx
+    constexpr Symbol doCSTest{0x4fbee8, 4};
+    constexpr Symbol hdIgnoreInteractive_4fbeec{0x4fbeec, 4}; // hdIgnoreInteractive
+    constexpr Symbol tracingGrid_4fbef0{0x4fbef0, 4}; // tracingGrid
+    constexpr Symbol cameraTest{0x4fbef4, 4};
+    constexpr Symbol firstDmaObj{0x4fbef8, 4};
+    constexpr Symbol nextBookmark{0x4fbefc, 4};
+    constexpr Symbol prevBookmark{0x4fbf00, 4};
+    constexpr Symbol lastBookmark{0x4fbf04, 4};
+    constexpr Symbol padInputMode{0x4fbf08, 4};
+    constexpr Symbol mtapConnected{0x4fbf0c, 4};
+    constexpr Symbol numUsbDevices{0x4fbf10, 8};
+    constexpr Symbol oldRainView{0x4fbf18, 4};
+    constexpr Symbol rainPos{0x4fbf1c, 4};
+    constexpr Symbol rainThresholds{0x4fbf20, 4};
+    constexpr Symbol rainVel{0x4fbf24, 4};
+    constexpr Symbol rainCsMat{0x4fbf28, 4};
+    constexpr Symbol PrecipitationIsRain{0x4fbf2c, 4};
+    constexpr Symbol colorSequenceMap{0x4fbf30, 4};
+    constexpr Symbol displayListTop{0x4fbf34, 4};
+    constexpr Symbol fxActiveTop{0x4fbf38, 4};
+    constexpr Symbol fxInactiveTop{0x4fbf3c, 4};
+    constexpr Symbol numEmitNodes{0x4fbf40, 8};
+    constexpr Symbol lensFlareIndex{0x4fbf48, 8};
+    constexpr Symbol lensFlareList{0x4fbf50, 8};
+    constexpr Symbol lensFlarePacket{0x4fbf58, 8};
+    constexpr Symbol numLightDeBounce{0x4fbf60, 4};
+    constexpr Symbol err_18{0x4fbf64, 4}; // err.18
+    constexpr Symbol tdEpNode{0x4fbf68, 4};
+    constexpr Symbol tdStackIdx{0x4fbf6c, 4};
+    constexpr Symbol gNumVols{0x4fbf70, 4};
+    constexpr Symbol colorVal{0x4fbf74, 4};
+    constexpr Symbol fieldsLastFrame{0x4fbf78, 4};
+    constexpr Symbol lastFrameHZ{0x4fbf7c, 4};
+    constexpr Symbol fieldCount{0x4fbf80, 4};
+    constexpr Symbol oldFieldCount{0x4fbf84, 4};
+    constexpr Symbol totalTics{0x4fbf88, 4};
+    constexpr Symbol lastFrameTics{0x4fbf8c, 4};
+    constexpr Symbol begFrameTics{0x4fbf90, 4};
+    constexpr Symbol endFrameTics{0x4fbf94, 4};
+    constexpr Symbol updateRate{0x4fbf98, 4};
+    constexpr Symbol minUpdateRate{0x4fbf9c, 4};
+    constexpr Symbol overloadScaleValue{0x4fbfa0, 4};
+    constexpr Symbol texFile01_576{0x4fbfa4, 4}; // texFile01.576
+    constexpr Symbol texHeaderLast_577{0x4fbfa8, 4}; // texHeaderLast.577
+    constexpr Symbol texHeadLast_718{0x4fbfac, 4}; // texHeadLast.718
+    constexpr Symbol sizeofLastClut_719{0x4fbfb0, 2}; // sizeofLastClut.719
+    constexpr Symbol sizeofLastRes_720{0x4fbfb2, 2}; // sizeofLastRes.720
+    constexpr Symbol nextFileVramAddr_721{0x4fbfb4, 4}; // nextFileVramAddr.721
+    constexpr Symbol nextFileResVramAddr_722{0x4fbfb8, 4}; // nextFileResVramAddr.722
+    constexpr Symbol totalWeight{0x4fbfbc, 4};
+    constexpr Symbol g_unused{0x4fbfc0, 8};
     constexpr Symbol o__tiQ210Pedestrian8Strategy{0x4fbfc8, 8}; // __tiQ210Pedestrian8Strategy
     constexpr Symbol o__ti8resetcom{0x4fbfd0, 8}; // __ti8resetcom
     constexpr Symbol o__ti9exception{0x4fbfd8, 8}; // __ti9exception
     constexpr Symbol o__ti9type_info{0x4fbfe0, 8}; // __ti9type_info
     constexpr Symbol errno_{0x4fbfe8, 4}; // errno
+    constexpr Symbol ob_3{0x4fc000, 24}; // ob.3
+    constexpr Symbol axleTurning{0x4fc018, 120};
+    constexpr Symbol axleAirborne{0x4fc090, 120};
+    constexpr Symbol axleLanding{0x4fc108, 120};
+    constexpr Symbol axleHeading{0x4fc180, 40};
+    constexpr Symbol axleFallTime{0x4fc1a8, 40};
+    constexpr Symbol axleState{0x4fc1d0, 48};
+    constexpr Symbol tmpVec_801{0x4fc200, 64}; // tmpVec.801
+    constexpr Symbol o_args{0x4fc240, 324}; // _args
+    constexpr Symbol g_oddOrEvenFrame{0x4fc384, 12};
+    constexpr Symbol scale{0x4fc390, 16};
+    constexpr Symbol hitDir{0x4fc3a0, 16};
+    constexpr Symbol listFxHandles{0x4fc3b0, 64};
+    constexpr Symbol listCLUTstates{0x4fc3f0, 64};
+    constexpr Symbol playerPos{0x4fc430, 16};
+    constexpr Symbol grimHandlebar{0x4fc440, 120};
+    constexpr Symbol grimAirborne{0x4fc4b8, 120};
+    constexpr Symbol grimLanding{0x4fc530, 120};
+    constexpr Symbol grimHeading{0x4fc5a8, 40};
+    constexpr Symbol grimFallTime{0x4fc5d0, 40};
+    constexpr Symbol grimState{0x4fc5f8, 40};
+    constexpr Symbol PICKUP_CYCLE{0x4fc620, 16};
+    constexpr Symbol packetBuf_4fc630{0x4fc630, 6400}; // packetBuf
+    constexpr Symbol s_junkCarUnlock{0x4fdf30, 48};
+    constexpr Symbol oldDerbyMat_1057{0x4fdf60, 256}; // oldDerbyMat.1057
+    constexpr Symbol oldDerbyTrans_1058{0x4fe060, 64}; // oldDerbyTrans.1058
+    constexpr Symbol tweakMinRegenCount{0x4fe0a0, 72};
+    constexpr Symbol tweakMaxRegenCount{0x4fe0e8, 72};
+    constexpr Symbol s_prisonCarUnlock{0x4fe130, 48};
+    constexpr Symbol handle{0x4fe160, 32};
+    constexpr Symbol packetBuf_912{0x4fe180, 80}; // packetBuf.912
+    constexpr Symbol NormalMineHandle{0x4fe1d0, 16};
+    constexpr Symbol RooftopWreckingBallHandle{0x4fe1e0, 16};
+    constexpr Symbol Death4ElevatorHandle{0x4fe1f0, 16};
+    constexpr Symbol FreewayCraneHandle_0{0x4fe200, 16};
+    constexpr Symbol FreewayCraneHandle_1{0x4fe210, 16};
+    constexpr Symbol Death3CraneHandle{0x4fe220, 16};
+    constexpr Symbol PrisonAnimation_0_Handle{0x4fe230, 16};
+    constexpr Symbol PrisonAnimation_1_Handle{0x4fe240, 16};
+    constexpr Symbol PrisonAnimation_3_Handle{0x4fe250, 16};
+    constexpr Symbol PrisonAnimation_4_Handle{0x4fe260, 16};
+    constexpr Symbol PrisonAnimation_10_Handle{0x4fe270, 16};
+    constexpr Symbol PrisonSecretDoorHandle{0x4fe280, 16};
+    constexpr Symbol CarSecretHandle{0x4fe290, 16};
+    constexpr Symbol CityAnimation_1_Handle{0x4fe2a0, 16};
+    constexpr Symbol CityAnimation_2_Handle{0x4fe2b0, 16};
+    constexpr Symbol CityAnimation_3_Handle{0x4fe2c0, 16};
+    constexpr Symbol CityAnimation_4_Handle{0x4fe2d0, 16};
+    constexpr Symbol s_subCarUnlock{0x4fe2e0, 48};
+    constexpr Symbol leftTrackHandle{0x4fe310, 120};
+    constexpr Symbol rightTrackHandle{0x4fe388, 120};
+    constexpr Symbol trackSpeed{0x4fe400, 48};
+    constexpr Symbol lightningStart_805{0x4fe430, 16}; // lightningStart.805
+    constexpr Symbol lightningEnd_806{0x4fe440, 16}; // lightningEnd.806
+    constexpr Symbol dmaScanMsk_999{0x4fe450, 48}; // dmaScanMsk.999
+    constexpr Symbol gUiReturn{0x4fe480, 16};
+    constexpr Symbol packetBuf_962{0x4fe490, 80}; // packetBuf.962
+    constexpr Symbol portExists_999{0x4fe4e0, 24}; // portExists.999
+    constexpr Symbol coopSaveArr_1018{0x4fe4f8, 360}; // coopSaveArr.1018
+    constexpr Symbol spSaveArr_1019{0x4fe660, 200}; // spSaveArr.1019
+    constexpr Symbol coopSaveArr_1043{0x4fe728, 360}; // coopSaveArr.1043
+    constexpr Symbol spSaveArr_1044{0x4fe890, 208}; // spSaveArr.1044
+    constexpr Symbol tmpVec_912{0x4fe960, 16}; // tmpVec.912
+    constexpr Symbol gSLClientData{0x4fe970, 48};
+    constexpr Symbol fb0Packet{0x4fe9a0, 1280};
     constexpr Symbol o_gp{0x4fee70, 4}; // _gp
+    constexpr Symbol fb1Packet{0x4feea0, 1280};
+    constexpr Symbol globalAnimation{0x4ff3a0, 56};
+    constexpr Symbol BlendingMemPool{0x4ff3d8, 20480};
+    constexpr Symbol g_data{0x5043d8, 16};
+    constexpr Symbol shortFileName_126{0x5043e8, 16}; // shortFileName.126
+    constexpr Symbol s_fogVolMinRange{0x5043f8, 16};
+    constexpr Symbol s_fogVolMaxRange{0x504408, 16};
+    constexpr Symbol s_fogVolFarClip{0x504418, 16};
+    constexpr Symbol s_fogVolBlend{0x504428, 16};
+    constexpr Symbol s_fogVolColorR{0x504438, 16};
+    constexpr Symbol s_fogVolColorG{0x504448, 16};
+    constexpr Symbol s_fogVolColorB{0x504458, 16};
+    constexpr Symbol s_fogVolChanged{0x504468, 24};
+    constexpr Symbol fontLoadImage{0x504480, 96};
+    constexpr Symbol fontLoadClut{0x5044e0, 96};
+    constexpr Symbol fontInfo{0x504540, 64};
+    constexpr Symbol packetBuf_504580{0x504580, 48000}; // packetBuf
+    constexpr Symbol hdRayDir_510100{0x510100, 16}; // hdRayDir
+    constexpr Symbol hdWsTestPt{0x510110, 16};
+    constexpr Symbol hdWsPrevPt{0x510120, 16};
+    constexpr Symbol hdTestPtDot{0x510130, 64};
+    constexpr Symbol hdPrevPtDot{0x510170, 64};
+    constexpr Symbol hdStack_5101b0{0x5101b0, 9600}; // hdStack
+    constexpr Symbol hdCurStack_512730{0x512730, 64}; // hdCurStack
+    constexpr Symbol hdMatStack_512770{0x512770, 76800}; // hdMatStack
+    constexpr Symbol dummyGroup_525370{0x525370, 48}; // dummyGroup
+    constexpr Symbol hdRayDir_5253a0{0x5253a0, 16}; // hdRayDir
+    constexpr Symbol hdWsEndPt{0x5253b0, 16};
+    constexpr Symbol hdWsStartPt{0x5253c0, 16};
+    constexpr Symbol hdRotEndPt{0x5253d0, 16};
+    constexpr Symbol hdRotStartPt{0x5253e0, 16};
+    constexpr Symbol hdEndPtDot{0x5253f0, 64};
+    constexpr Symbol hdStartPtDot{0x525430, 64};
+    constexpr Symbol hdCornerAdded{0x525470, 16};
+    constexpr Symbol hdStack_525480{0x525480, 9600}; // hdStack
+    constexpr Symbol hdCurStack_527a00{0x527a00, 64}; // hdCurStack
+    constexpr Symbol hdMatStack_527a40{0x527a40, 76800}; // hdMatStack
+    constexpr Symbol dummyGroup_53a640{0x53a640, 48}; // dummyGroup
+    constexpr Symbol hdClosestResult_53a670{0x53a670, 64}; // hdClosestResult
+    constexpr Symbol hdStack_53a6b0{0x53a6b0, 9600}; // hdStack
+    constexpr Symbol hdCurStack_53cc30{0x53cc30, 64}; // hdCurStack
+    constexpr Symbol hdMatStack_53cc70{0x53cc70, 76800}; // hdMatStack
+    constexpr Symbol hdRayDir_54f870{0x54f870, 16}; // hdRayDir
+    constexpr Symbol hdClosestResult_54f880{0x54f880, 64}; // hdClosestResult
+    constexpr Symbol hdStack_54f8c0{0x54f8c0, 9600}; // hdStack
+    constexpr Symbol hdCurStack_551e40{0x551e40, 64}; // hdCurStack
+    constexpr Symbol hdMatStack_551e80{0x551e80, 76800}; // hdMatStack
+    constexpr Symbol hierObjPkt{0x564a80, 557056};
+    constexpr Symbol hierObjPkt2{0x5eca80, 278528};
+    constexpr Symbol hierAlphaPkt{0x630a80, 122880};
+    constexpr Symbol hierAlphaPkt2{0x64ea80, 122880};
+    constexpr Symbol hierAlphaBins{0x66ca80, 2064};
+    constexpr Symbol lastAlpEntry{0x66d290, 528};
+    constexpr Symbol hierAlphaBins2{0x66d4a0, 2064};
+    constexpr Symbol lastAlpEntry2{0x66dcb0, 528};
+    constexpr Symbol hoserInfo{0x66dec0, 4928};
+    constexpr Symbol padDMABuf{0x66f200, 2048};
+    constexpr Symbol ctlpadBuf{0x66fa00, 256};
+    constexpr Symbol portAndSlotMap{0x66fb00, 32};
+    constexpr Symbol padPortMap{0x66fb20, 32};
+    constexpr Symbol padSlotMap{0x66fb40, 32};
+    constexpr Symbol padState{0x66fb60, 32};
+    constexpr Symbol padPhase{0x66fb80, 32};
+    constexpr Symbol padId{0x66fba0, 32};
+    constexpr Symbol keyRepeatTime{0x66fbc0, 32};
+    constexpr Symbol keyInterval{0x66fbe0, 32};
+    constexpr Symbol keyWasAlreadyDown{0x66fc00, 32};
+    constexpr Symbol alternateButtons{0x66fc20, 32};
+    constexpr Symbol playerToPad{0x66fc40, 32};
+    constexpr Symbol termId{0x66fc60, 32};
+    constexpr Symbol padPortOpen{0x66fc80, 32};
+    constexpr Symbol useActuator{0x66fca0, 32};
+    constexpr Symbol padReady{0x66fcc0, 32};
+    constexpr Symbol actAlign{0x66fce0, 48};
+    constexpr Symbol actDirect{0x66fd10, 48};
+    constexpr Symbol actDuration{0x66fd40, 64};
+    constexpr Symbol usbDeviceId{0x66fd80, 16};
+    constexpr Symbol useLgActuator{0x66fd90, 32};
+    constexpr Symbol usbDeviceDescription{0x66fdb0, 96};
+    constexpr Symbol usbDevicePosition{0x66fe10, 64};
+    constexpr Symbol springForceEffect{0x66fe50, 240};
+    constexpr Symbol collisionForceEffect{0x66ff40, 240};
+    constexpr Symbol smallActuatorForceEffect{0x670030, 480};
+    constexpr Symbol smallActuatorStarted{0x670210, 16};
+    constexpr Symbol largeActuatorForceEffect{0x670220, 240};
+    constexpr Symbol springEffectId{0x670310, 16};
+    constexpr Symbol collisionEffectId{0x670320, 16};
+    constexpr Symbol smallActuatorEffectId{0x670330, 32};
+    constexpr Symbol largeActuatorEffectId{0x670350, 16};
+    constexpr Symbol springOffset{0x670360, 16};
+    constexpr Symbol springDeadband{0x670370, 16};
+    constexpr Symbol springSaturation{0x670380, 16};
+    constexpr Symbol springCoefficient{0x670390, 16};
+    constexpr Symbol collisionDuration{0x6703a0, 16};
+    constexpr Symbol collisionMagnitude{0x6703b0, 16};
+    constexpr Symbol collisionDirection{0x6703c0, 16};
+    constexpr Symbol smallActuatorDuration{0x6703d0, 16};
+    constexpr Symbol smallActuatorMagnitude{0x6703e0, 16};
+    constexpr Symbol largeActuatorDuration{0x6703f0, 16};
+    constexpr Symbol largeActuatorMagnitude{0x670400, 16};
+    constexpr Symbol largeActuatorDirection{0x670410, 16};
+    constexpr Symbol largeActuatorPeriod{0x670420, 16};
+    constexpr Symbol largeActuatorFadeTime{0x670430, 16};
+    constexpr Symbol lgTurningFriction{0x670440, 16};
+    constexpr Symbol turnVal{0x670450, 16};
+    constexpr Symbol oldTurnVal{0x670460, 16};
+    constexpr Symbol lgCombo{0x670470, 16};
+    constexpr Symbol lgComboPressCount{0x670480, 16};
+    constexpr Symbol lgComboReleaseCount{0x670490, 16};
+    constexpr Symbol lgComboBeingPressed{0x6704a0, 32};
+    constexpr Symbol directoryListing_57{0x6704c0, 3200}; // directoryListing.57
+    constexpr Symbol directoryListing_73{0x671140, 3200}; // directoryListing.73
+    constexpr Symbol directoryListing_110{0x671dc0, 3200}; // directoryListing.110
+    constexpr Symbol timeStamp_36{0x672a40, 12288}; // timeStamp.36
     constexpr Symbol viBufTag{0x675a40, 4112};
     constexpr Symbol defStack{0x676a80, 2048};
     constexpr Symbol videoDecStack{0x677280, 16384};
     constexpr Symbol audioBuff{0x67b280, 49152};
+    constexpr Symbol TextureInfo{0x687280, 1024};
+    constexpr Symbol viewMat{0x687680, 256};
+    constexpr Symbol rainShelterFactor{0x687780, 16};
+    constexpr Symbol rainShelterCount{0x687790, 16};
+    constexpr Symbol fogShelterCount{0x6877a0, 16};
+    constexpr Symbol burningManSkelNew{0x6877b0, 240};
+    constexpr Symbol burningManSkelOld{0x6878a0, 240};
+    constexpr Symbol maxParticles{0x687990, 48};
+    constexpr Symbol TEX0{0x6879c0, 1024};
+    constexpr Symbol texId{0x687dc0, 320};
+    constexpr Symbol fx{0x687f00, 761856};
+    constexpr Symbol displayList{0x741f00, 4224};
+    constexpr Symbol fxList{0x742f80, 768};
+    constexpr Symbol EmitterNodeList{0x743280, 512};
+    constexpr Symbol debounce{0x743480, 320};
+    constexpr Symbol zBuffSample{0x7435c0, 4736};
+    constexpr Symbol zBuffFetch{0x744840, 8288};
+    constexpr Symbol tdStack{0x7468a0, 7200};
+    constexpr Symbol tdCurStack{0x7484c0, 48};
+    constexpr Symbol terrainGifLineTag_90{0x7484f0, 16}; // terrainGifLineTag.90
+    constexpr Symbol terrainLinePtBuf_91{0x748500, 160}; // terrainLinePtBuf.91
+    constexpr Symbol terrainLineColorBuf_92{0x7485a0, 160}; // terrainLineColorBuf.92
+    constexpr Symbol terrainGifLineTag_96{0x748640, 16}; // terrainGifLineTag.96
+    constexpr Symbol terrainLinePtBuf_97{0x748650, 160}; // terrainLinePtBuf.97
+    constexpr Symbol terrainLineColorBuf_98{0x7486f0, 160}; // terrainLineColorBuf.98
+    constexpr Symbol idMap_578{0x748790, 16}; // idMap.578
+    constexpr Symbol jBookmark{0x7487a0, 64};
+    constexpr Symbol portionWeight{0x7487e0, 24};
+    constexpr Symbol partWeight{0x7487f8, 400};
+    constexpr Symbol numSections{0x748988, 24};
+    constexpr Symbol g_csListNodeArr{0x7489a0, 6400};
+    constexpr Symbol oddOrEvenFrame_6{0x74a2a0, 32}; // oddOrEvenFrame.6
+    constexpr Symbol padsif{0x74a2c0, 80};
+    constexpr Symbol PadInfo{0x74a310, 240};
+    constexpr Symbol dma_iop_data{0x74a400, 512};
+    constexpr Symbol buffer{0x74a600, 128};
+    constexpr Symbol port_open{0x74a680, 40};
+    constexpr Symbol port_close{0x74a6a8, 40};
+    constexpr Symbol get_connection{0x74a6d0, 40};
+    constexpr Symbol change_priority{0x74a6f8, 40};
+    constexpr Symbol module_version{0x74a720, 96};
+    constexpr Symbol sif_buffer{0x74a780, 128};
+    constexpr Symbol mcClientID{0x74a800, 40};
+    constexpr Symbol typeAddr{0x74a828, 4};
+    constexpr Symbol freeAddr{0x74a82c, 4};
+    constexpr Symbol formAddr{0x74a830, 16};
+    constexpr Symbol buffFileInfo{0x74a840, 64};
+    constexpr Symbol sifParamOrd{0x74a880, 48};
+    constexpr Symbol sifParamFname{0x74a8b0, 1104};
+    constexpr Symbol sifParamNext{0x74ad00, 192};
+    constexpr Symbol currentDir{0x74adc0, 4096};
+    constexpr Symbol retval{0x74bdc0, 64};
     constexpr Symbol o_sprtagdata{0x74be00, 512}; // _sprtagdata
     constexpr Symbol o_bstag{0x74c000, 2064}; // _bstag
+    constexpr Symbol cdLGDevice{0x74c840, 64};
+    constexpr Symbol devRpcData{0x74c880, 128};
+    constexpr Symbol my_thid{0x74c900, 8};
+    constexpr Symbol my_th_info{0x74c908, 48};
+    constexpr Symbol cb_tp{0x74c938, 72};
+    constexpr Symbol ncmdrdata{0x74c980, 96};
+    constexpr Symbol icmdcd{0x74c9e0, 40};
+    constexpr Symbol func_num{0x74ca08, 56};
+    constexpr Symbol icmdrdata{0x74ca40, 64};
+    constexpr Symbol o_sf_data{0x74ca80, 320}; // _sf_data
+    constexpr Symbol sfrdata{0x74cbc0, 64};
+    constexpr Symbol cdrd{0x74cc00, 40};
+    constexpr Symbol cdrdsf{0x74cc28, 88};
+    constexpr Symbol o_rd_intr_data{0x74cc80, 192}; // _rd_intr_data
+    constexpr Symbol o_rd_data{0x74cd40, 64}; // _rd_data
+    constexpr Symbol o_rdc_data{0x74cd80, 832}; // _rdc_data
+    constexpr Symbol o_Read_cur_pos{0x74d0c0, 16}; // _Read_cur_pos
+    constexpr Symbol o_gt_data{0x74d0d0, 48}; // _gt_data
+    constexpr Symbol tocbf{0x74d100, 2064};
+    constexpr Symbol o_lbn_prm{0x74d910, 48}; // _lbn_prm
+    constexpr Symbol scmdrdata{0x74d940, 1056};
+    constexpr Symbol cdrc{0x74dd60, 40};
+    constexpr Symbol cdit{0x74dd88, 40};
+    constexpr Symbol cddr{0x74ddb0, 40};
+    constexpr Symbol cddr1{0x74ddd8, 40};
+    constexpr Symbol cdbk{0x74de00, 40};
+    constexpr Symbol cddr2{0x74de28, 40};
+    constexpr Symbol o_i_mode{0x74de50, 16}; // _i_mode
+    constexpr Symbol o_dr_mode{0x74de60, 16}; // _dr_mode
+    constexpr Symbol o_mmode{0x74de70, 16}; // _mmode
+    constexpr Symbol o_prio{0x74de80, 16}; // _prio
+    constexpr Symbol o_acn_data{0x74de90, 144}; // _acn_data
+    constexpr Symbol TrayReq{0x74df20, 16};
+    constexpr Symbol o_rs_data{0x74df30, 20}; // _rs_data
+    constexpr Symbol initialized_10{0x74df44, 4}; // initialized.10
+    constexpr Symbol eh_39{0x74df48, 16}; // eh.39
+    constexpr Symbol initialized_40{0x74df58, 8}; // initialized.40
+    constexpr Symbol top_elt_41{0x74df60, 8}; // top_elt.41
+    constexpr Symbol thenan_3_74df68{0x74df68, 24}; // thenan.3
+    constexpr Symbol thenan_3_74df80{0x74df80, 16}; // thenan.3
+    constexpr Symbol objects{0x74df90, 16};
+    constexpr Symbol stack_6{0x74dfa0, 1024}; // stack.6
+    constexpr Symbol topSema{0x74e3a0, 8};
+    constexpr Symbol topArg{0x74e3a8, 1048};
+    constexpr Symbol q_3{0x74e7c0, 272}; // q.3
+    constexpr Symbol tinfo{0x74e8d0, 48};
+    constexpr Symbol wbuf{0x74e900, 320};
+    constexpr Symbol rbuf{0x74ea40, 320};
+    constexpr Symbol linebuf{0x74eb80, 128};
+    constexpr Symbol o_pckt_buffer{0x74ec00, 128}; // _pckt_buffer
+    constexpr Symbol o_send_buffer{0x74ec80, 64}; // _send_buffer
+    constexpr Symbol o_csdata{0x74ecc0, 20}; // _csdata
+    constexpr Symbol sif0_handleid{0x74ecd4, 4};
+    constexpr Symbol o_data_table_74ecd8{0x74ecd8, 40}; // _data_table
+    constexpr Symbol o_sys_buffer{0x74ed00, 256}; // _sys_buffer
+    constexpr Symbol soft_reg{0x74ee00, 128};
+    constexpr Symbol o_packet_buffer{0x74ee80, 2048}; // _packet_buffer
+    constexpr Symbol o_free_buffer{0x74f680, 2048}; // _free_buffer
+    constexpr Symbol o_free_buffer2{0x74fe80, 2048}; // _free_buffer2
+    constexpr Symbol o_data_table_750680{0x750680, 64}; // _data_table
+    constexpr Symbol o_send_data{0x7506c0, 3136}; // _send_data
+    constexpr Symbol o_rcv_data{0x751300, 64}; // _rcv_data
+    constexpr Symbol o_intr_data{0x751340, 144}; // _intr_data
+    constexpr Symbol o_iob{0x7513d0, 256}; // _iob
+    constexpr Symbol o_cd{0x7514d0, 40}; // _cd
+    constexpr Symbol o_fsversion{0x7514f8, 8}; // _fsversion
+    constexpr Symbol o_riu{0x751500, 64}; // _riu
+    constexpr Symbol cd_751540{0x751540, 64}; // cd
+    constexpr Symbol rdata_751580{0x751580, 64}; // rdata
+    constexpr Symbol o_aih_data{0x7515c0, 64}; // _aih_data
+    constexpr Symbol o_fih_data{0x751600, 64}; // _fih_data
+    constexpr Symbol o_lih_data{0x751640, 256}; // _lih_data
+    constexpr Symbol o_senddata{0x751740, 512}; // _senddata
+    constexpr Symbol cd_751940{0x751940, 40}; // cd
+    constexpr Symbol o_lfversion{0x751968, 24}; // _lfversion
+    constexpr Symbol rdata_751980{0x751980, 104}; // rdata
+    constexpr Symbol userarea{0x7519e8, 40};
     constexpr Symbol o__ti10AttractPed{0x751a10, 12}; // __ti10AttractPed
     constexpr Symbol o__ti14CorpseStrategy{0x751a20, 12}; // __ti14CorpseStrategy
     constexpr Symbol o__ti5reset{0x751a30, 12}; // __ti5reset

@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
@@ -24,3 +25,157 @@ TMB_ROUTINE(0x108b98, "attractInitBeforeDbLoad__15AttractorPointsP12AttractPoint
     call.write<int32_t>(call.arg(0) + 0x24cu, 0);
     call.write<int32_t>(call.arg(0) + 0x250u, 0);
 }
+
+// attractGetMaxRangeForBeadBetweenGroups__15AttractorPointsii
+TMB_ROUTINE(0x108f40, "attractGetMaxRangeForBeadBetweenGroups__15AttractorPointsii", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    const uint32_t arg1 = call.arg(1);
+    const uint32_t arg2 = call.arg(2);
+    const int32_t value = call.read<int32_t>((call.arg(0) + (call.arg(1) << 2)) + 0x8u);
+    const uint8_t value2 = call.read<uint8_t>((value + call.arg(2)) + 0x140u);
+    if (static_cast<int32_t>((static_cast<uint32_t>(value2) & 0x1u)) != 0)
+    {
+        const float value3 = call.read<float>(value + 0x18u);
+        call.ret((static_cast<uint32_t>(value2) & 0x1u));
+        call.retFloat(value3);
+
+        // The registers the original leaves.
+        call.leave(3, value); // v1
+        call.leave(4, (arg0 + (arg1 << 2))); // a0
+        call.leave(5, (arg1 << 2)); // a1
+        call.leave(6, (value + arg2)); // a2
+        call.leaveF(0, value3);
+    }
+    else
+    {
+        call.ret((static_cast<uint32_t>(value2) & 0x1u));
+        call.retBits(0u);
+
+        // The registers the original leaves.
+        call.leave(3, value); // v1
+        call.leave(4, (arg0 + (arg1 << 2))); // a0
+        call.leave(5, (arg1 << 2)); // a1
+        call.leave(6, (value + arg2)); // a2
+        call.leaveFBits(0, 0u);
+    }
+}
+
+// void AttractorPoints::attractGetCenterOfGroup(_fvector *center, int group): the centre of a group's box (the
+// group's record, through this + 8 + group * 4: position +0, size +0x10, +0x14, heading in degrees +0x1c): the
+// position plus half the size, turned by the heading (degrees times the constant at 0x4f7274, pi, over 180) when it
+// has one (mathfSetFVector, mathfRotMatrixRPH into a matrix at sp, the half size at sp + 0x40 turned by the routine at
+// 0x1da1e8 into sp + 0x50); z the position's. s0 sp + 0x40, s1 the record, s2 center; f20 zero.
+TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSetFVector = 0x1dc008, kRotMatrixRPH = 0x1db230, kApply = 0x1da1e8,
+        kSet = 0x109830, kRotation = 0x10983c, kTurned = 0x109870
+    };
+    constexpr uint32_t kFrame = 0xb0, kF20 = 0xa0, kPi = 0x4f7274;
+    constexpr uint32_t kHalf = 0x3f000000, k180 = 0x43340000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    uint32_t record = 0, center = 0;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(kFrame, {{s2, 0x80}, {ra, 0x90}, {s0, 0x60}, {s1, 0x70}});
+        call.leave(a2, call.reg(a2) << 2);
+        call.leave(a0, call.reg(a0) + call.reg(a2));
+        call.write<uint32_t>(call.sp() + kF20, f[20]);
+        call.leave(s1, call.read<uint32_t>(call.reg(a0) + 8));
+        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+        call.move(s2, a1);
+        if (call.reg64(v0) == 0)
+        {
+            // No heading: the position plus half the size.
+            record = call.reg(s1);
+            center = call.reg(s2);
+            call.leave(at, kHalf);
+            f[1] = call.read<uint32_t>(record + 0x10);
+            f[2] = kHalf;
+            f[0] = call.read<uint32_t>(record);
+            f[1] = bozo::fmul(ctx, f[1], f[2]);
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            call.write<uint32_t>(center, f[0]);
+            f[1] = call.read<uint32_t>(record + 0x14);
+            f[0] = call.read<uint32_t>(record + 4);
+            f[1] = bozo::fmul(ctx, f[1], f[2]);
+            f[0] = bozo::fadd(ctx, f[0], f[1]);
+            goto done;
+        }
+        f[14] = bozo::ps2f::fromInt(call.reg(v0));
+        f[0] = call.read<uint32_t>(kPi);
+        call.leave(at, k180);
+        f[1] = k180;
+        call.leave(s0, call.sp() + 0x40);
+        f[20] = 0;
+        call.move(a0, s0);
+        f[14] = bozo::fmul(ctx, f[14], f[0]);
+        f[12] = f[20];
+        f[13] = f[20];
+        f[14] = bozo::fdiv(ctx, f[14], f[1]);
+        if (call.callGuest(8, kSetFVector, kSet))
+            return;
+        [[fallthrough]];
+    }
+    case kSet:
+        call.leave(a0, call.sp());
+        call.move(a1, s0);
+        if (call.callGuest(8, kRotMatrixRPH, kRotation))
+            return;
+        [[fallthrough]];
+    case kRotation:
+    {
+        const uint32_t sp = call.sp();
+        record = call.reg(s1);
+        f[1] = call.read<uint32_t>(record + 0x10);
+        call.move(a1, s0);
+        call.leave(at, kHalf);
+        f[2] = kHalf;
+        call.leave(a0, sp);
+        call.leave(a2, sp + 0x50);
+        f[1] = bozo::fmul(ctx, f[1], f[2]);
+        call.write<uint32_t>(sp + 0x40, f[1]);
+        f[0] = call.read<uint32_t>(record + 0x14);
+        call.write<uint32_t>(sp + 0x48, f[20]);
+        f[0] = bozo::fmul(ctx, f[0], f[2]);
+        call.write<uint32_t>(sp + 0x44, f[0]);
+        if (call.callGuest(8, kApply, kTurned))
+            return;
+        [[fallthrough]];
+    }
+    case kTurned:
+    {
+        const uint32_t sp = call.sp();
+        record = call.reg(s1);
+        center = call.reg(s2);
+        f[0] = call.read<uint32_t>(sp + 0x50);
+        f[1] = call.read<uint32_t>(record);
+        f[2] = call.read<uint32_t>(sp + 0x54);
+        f[1] = bozo::fadd(ctx, f[1], f[0]);
+        call.write<uint32_t>(center, f[1]);
+        f[0] = call.read<uint32_t>(record + 4);
+        f[0] = bozo::fadd(ctx, f[0], f[2]);
+        break;
+    }
+    default:
+        break;
+    }
+done:
+    record = call.reg(s1);
+    center = call.reg(s2);
+    call.write<uint32_t>(center + 4, f[0]);
+    f[1] = call.read<uint32_t>(record + 8);
+    call.write<uint32_t>(center + 8, f[1]);
+    f[20] = call.read<uint32_t>(call.sp() + kF20);
+    call.close64(kFrame, {{ra, 0x90}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}});
+}
+TMB_RESUMES(0x1097c8, 0x109830u, 0x10983cu, 0x109870u);

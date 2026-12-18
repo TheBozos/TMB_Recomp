@@ -57,3 +57,57 @@ TMB_ROUTINE(0x225988, "sceSifSetSysCmdBuffer", leaf, v0)
     // The registers the original leaves.
     call.leave(3, 0x74ecd8u); // v1
 }
+
+// sceSifAddCmdHandler
+TMB_ROUTINE(0x2259a0, "sceSifAddCmdHandler", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    if (call.arg64(0) >= 0)
+    {
+        const int32_t o_data_table_74ecd8_14 = call.read<int32_t>(sym::o_data_table_74ecd8 + 0x14u);
+        call.write<int32_t>(((call.arg(0) << 3) + o_data_table_74ecd8_14) + 0x4u, static_cast<int32_t>(call.arg(2)));
+        call.write<int32_t>(((call.arg(0) << 3) + o_data_table_74ecd8_14), static_cast<int32_t>(call.arg(1)));
+        call.ret(0x750000u);
+
+        // The registers the original leaves.
+        call.leave(3, ((arg0 << 3) + o_data_table_74ecd8_14)); // v1
+        call.leave(4, o_data_table_74ecd8_14); // a0
+    }
+    else
+    {
+        const int32_t o_data_table_74ecd8_c = call.read<int32_t>(sym::o_data_table_74ecd8 + 0xcu);
+        call.write<int32_t>(((call.arg(0) << 3) + o_data_table_74ecd8_c) + 0x4u, static_cast<int32_t>(call.arg(2)));
+        call.write<int32_t>(((call.arg(0) << 3) + o_data_table_74ecd8_c), static_cast<int32_t>(call.arg(1)));
+        call.ret(0x750000u);
+
+        // The registers the original leaves.
+        call.leave(3, ((arg0 << 3) + o_data_table_74ecd8_c)); // v1
+        call.leave(4, o_data_table_74ecd8_c); // a0
+    }
+}
+
+// sceSifRemoveCmdHandler
+TMB_ROUTINE(0x2259d0, "sceSifRemoveCmdHandler", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    if (call.arg64(0) >= 0)
+    {
+        const int32_t o_data_table_74ecd8_14 = call.read<int32_t>(sym::o_data_table_74ecd8 + 0x14u);
+        call.write<int32_t>(((call.arg(0) << 3) + o_data_table_74ecd8_14), 0);
+        call.ret(0x750000u);
+
+        // The registers the original leaves.
+        call.leave(3, ((arg0 << 3) + o_data_table_74ecd8_14)); // v1
+        call.leave(4, o_data_table_74ecd8_14); // a0
+    }
+    else
+    {
+        const int32_t o_data_table_74ecd8_c = call.read<int32_t>(sym::o_data_table_74ecd8 + 0xcu);
+        call.write<int32_t>(((call.arg(0) << 3) + o_data_table_74ecd8_c), 0);
+        call.ret(0x750000u);
+
+        // The registers the original leaves.
+        call.leave(3, ((arg0 << 3) + o_data_table_74ecd8_c)); // v1
+        call.leave(4, o_data_table_74ecd8_c); // a0
+    }
+}

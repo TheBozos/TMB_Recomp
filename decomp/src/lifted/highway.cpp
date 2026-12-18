@@ -7,26 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// isValid__7HighwayPQ27Highway8Waypoint
-TMB_ROUTINE(0x139708, "isValid__7HighwayPQ27Highway8Waypoint", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x139724u: goto L_139724;
-    default: break;
-    }
-    BZ_D(2) = BZ_D(5) < BZ_D(4) ? 1u : 0u;
-    { const bool c = BZ_D(2) != BZ_D(0); BZ_D(3) = BZ_D(0) + BZ_D(0); if (c) { goto L_139724; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x2444u)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 4);
-    BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(3) = BZ_D(5) < BZ_D(2) ? 1u : 0u;
-L_139724:;
-    { BZ_D(2) = BZ_D(3) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x139708, 0x139724u);
-
 // removeOccupant__Q27Highway8WaypointP7Vehicle
 TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, none)
 {
@@ -186,34 +166,5 @@ L_1398d0:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
 }
 TMB_RESUMES(0x139890, 0x1398acu, 0x1398d0u);
-
-// isRoadblockSet__7Highwayi
-TMB_ROUTINE(0x1398e0, "isRoadblockSet__7Highwayi", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1398f8u: goto L_1398f8;
-    case 0x1398fcu: goto L_1398fc;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x244cu)));
-    { const bool c = BZ_D(2) == BZ_D(5); BZ_D(3) = BZ_D(0) + BZ_D(0); if (c) { goto L_1398f8; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x2450u)));
-    { const bool c = BZ_D(2) != BZ_D(5);  if (c) { goto L_1398fc; } }
-L_1398f8:;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
-L_1398fc:;
-    { BZ_D(2) = BZ_D(3) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x1398e0, 0x1398f8u, 0x1398fcu);
-
-// getWaypointIndex__7HighwayPQ27Highway8Waypoint
-TMB_ROUTINE(0x13aaa8, "getWaypointIndex__7HighwayPQ27Highway8Waypoint", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(5) - BZ_W(4));
-    { BZ_D(2) = bozo::sx32(static_cast<uint32_t>(BZ_SW(2) >> 4)); return; }
-}
 
 }

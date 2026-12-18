@@ -27,3 +27,23 @@ TMB_ROUTINE(0x218878, "set_unexpected__FPFv_v", leaf, v0)
     // The registers the original leaves.
     call.leave(3, 0x4e0000u); // v1
 }
+
+// __13bad_exception
+TMB_ROUTINE(0x218ea8, "__13bad_exception", leaf, v0)
+{
+    call.write<int32_t>(call.arg(0), 5201352);
+    call.ret(call.arg(0));
+
+    // The registers the original leaves.
+    call.leave(3, sym::o_vt_13bad_exception.address); // v1
+}
+
+// __9exception
+TMB_ROUTINE(0x218f40, "__9exception", leaf, v0)
+{
+    call.write<int32_t>(call.arg(0), 5201376);
+    call.ret(call.arg(0));
+
+    // The registers the original leaves.
+    call.leave(3, sym::o_vt_9exception.address); // v1
+}

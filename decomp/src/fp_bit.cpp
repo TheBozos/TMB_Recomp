@@ -1,0 +1,220 @@
+// TMB decompilation: fp_bit, libgcc's software floats: the straight-line routines (first written by
+// tools/tmb_decomp_simple.py from the lifted ones: reads and writes by name, the registers the original leaves at the
+// end) and the conversion to double written by hand.
+#include "symbols.h"
+#include "tmb/decomp/ps2float.h"
+#include "tmb/decomp/routine.h"
+
+namespace sym = tmb::decomp::symbols;
+namespace ps2 = tmb::decomp::ps2;
+using tmb::decomp::Call;
+
+// __unpack_f
+TMB_ROUTINE(0x2190a8, "__unpack_f", leaf, v0)
+{
+    const int32_t value = call.read<int32_t>(call.arg(0));
+    call.write<int32_t>(call.arg(1) + 0x4u, static_cast<int32_t>((static_cast<uint32_t>(value) >> 31)));
+    if (static_cast<int32_t>(((static_cast<uint32_t>(value) >> 23) & 0xffu)) != 0)
+    {
+        if (static_cast<int32_t>(((static_cast<uint32_t>(value) >> 23) & 0xffu)) != 255)
+        {
+            call.write<int32_t>(call.arg(1) + 0xcu, static_cast<int32_t>((((value & 0x7fffffu) << 7) | 0x40000000u)));
+            call.write<int32_t>(call.arg(1) + 0x8u, static_cast<int32_t>(((static_cast<uint32_t>(value) >> 23) & 0xffu) - 0x7fu));
+            call.write<int32_t>(call.arg(1), 3);
+            call.ret(3u);
+
+            // The registers the original leaves.
+            call.leave(3, (((value & 0x7fffffu) << 7) | 0x40000000u)); // v1
+            call.leave(4, ((static_cast<uint32_t>(value) >> 23) & 0xffu) - 0x7fu); // a0
+            call.leave(6, ((static_cast<uint32_t>(value) >> 23) & 0xffu)); // a2
+        }
+        else
+        {
+            if (static_cast<int32_t>((value & 0x7fffffu)) != 0)
+            {
+                if (static_cast<int32_t>(((value & 0x7fffffu) & 0x100000u)) == 0)
+                {
+                    call.write<int32_t>(call.arg(1), 0);
+                    call.write<int32_t>(call.arg(1) + 0xcu, static_cast<int32_t>((value & 0x7fffffu)));
+                    call.ret(1u);
+
+                    // The registers the original leaves.
+                    call.leave(3, (value & 0x7fffffu)); // v1
+                    call.leave(4, (static_cast<uint32_t>(value) >> 31)); // a0
+                    call.leave(6, ((static_cast<uint32_t>(value) >> 23) & 0xffu)); // a2
+                }
+                else
+                {
+                    call.write<int32_t>(call.arg(1), 1);
+                    call.write<int32_t>(call.arg(1) + 0xcu, static_cast<int32_t>((value & 0x7fffffu)));
+                    call.ret(1u);
+
+                    // The registers the original leaves.
+                    call.leave(3, (value & 0x7fffffu)); // v1
+                    call.leave(4, (static_cast<uint32_t>(value) >> 31)); // a0
+                    call.leave(6, ((static_cast<uint32_t>(value) >> 23) & 0xffu)); // a2
+                }
+            }
+            else
+            {
+                call.write<int32_t>(call.arg(1), 4);
+                call.ret(4u);
+
+                // The registers the original leaves.
+                call.leave(3, (value & 0x7fffffu)); // v1
+                call.leave(4, (static_cast<uint32_t>(value) >> 31)); // a0
+                call.leave(6, ((static_cast<uint32_t>(value) >> 23) & 0xffu)); // a2
+            }
+        }
+    }
+    else
+    {
+        call.write<int32_t>(call.arg(1), 2);
+        call.ret(2u);
+
+        // The registers the original leaves.
+        call.leave(3, (value & 0x7fffffu)); // v1
+        call.leave(4, (static_cast<uint32_t>(value) >> 31)); // a0
+        call.leave(6, ((static_cast<uint32_t>(value) >> 23) & 0xffu)); // a2
+    }
+}
+
+// double fptodp(float f): f unpacked (__unpack_f, from its bits saved at sp + 0x10 into the parts at sp), its fraction
+// widened to the double's (<< 30), and made a double (__make_dp).
+TMB_ROUTINE(0x219b38, "fptodp", calls, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6, a3 = 7, ra = 31
+    };
+    enum : uint32_t
+    {
+        kUnpackF = 0x2190a8, kMakeDp = 0x2187b8, kUnpacked = 0x219b50, kMade = 0x219b6c
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{ra, 0x20}});
+        call.leave(a0, call.sp() + 0x10);
+        call.write<uint32_t>(call.sp() + 0x10, call.fargBits(0));
+        call.leave(a1, call.sp());
+        if (call.callGuest(8, kUnpackF, kUnpacked))
+            return;
+        [[fallthrough]];
+    case kUnpacked:
+    {
+        const uint32_t parts = call.sp();
+        const uint64_t fraction = static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(parts + 0xc)));
+        call.leave(a0, call.read<uint32_t>(parts));
+        call.leave(a1, call.read<uint32_t>(parts + 4));
+        call.leave(a2, call.read<uint32_t>(parts + 8));
+        call.leave64(a3, (fraction << 32) >> 2);
+        if (call.callGuest(8, kMakeDp, kMade))
+            return;
+        break;
+    }
+    default:
+        break;
+    }
+    call.close64(0x30, {{ra, 0x20}});
+}
+TMB_RESUMES(0x219b38, 0x219b50u, 0x219b6cu);
+
+// float __make_fp(fp_class_type class, unsigned int sign, int exp, unsigned long fraction): the parts set out in a
+// frame (an fp_number_type at sp) and packed (__pack_f).
+TMB_ROUTINE(0x219b08, "__make_fp", calls, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6, a3 = 7, ra = 31
+    };
+    constexpr uint32_t kPackF = 0x218f98, kPacked = 0x219b28;
+    if (call.from != kPacked)
+    {
+        call.open64(0x20, {{ra, 0x10}});
+        const uint32_t parts = call.sp();
+        call.write<uint32_t>(parts, call.reg(a0));
+        call.leave(a0, parts);
+        call.write<uint32_t>(parts + 4, call.reg(a1));
+        call.write<uint32_t>(parts + 8, call.reg(a2));
+        call.write<uint32_t>(parts + 0xc, call.reg(a3));
+        if (call.callGuest(8, kPackF, kPacked))
+            return;
+    }
+    call.close64(0x20, {{ra, 0x10}});
+}
+TMB_RESUMES(0x219b08, 0x219b28u);
+
+namespace
+{
+    // The labels of fpadd's and fpsub's calls (where each returns).
+    struct AddLabels
+    {
+        uint32_t unpackedA, unpackedB, added, packed;
+    };
+
+    // a + b, or a - b with `negate` (b's sign flipped): both unpacked (a at sp, b at sp + 0x10, from their bits saved
+    // at +0x30 and +0x34), added (_fpadd_parts into sp + 0x20) and packed (__pack_f). s0 sp + 0x10.
+    void addFloats(const Call &call, AddLabels at, bool negate)
+    {
+        enum
+        {
+            v0 = 2, a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+        };
+        constexpr uint32_t kUnpackF = 0x2190a8, kFpaddParts = 0x219138, kPackF = 0x218f98;
+        const uint32_t from = call.from;
+        if (from == 0)
+        {
+            call.open64(0x60, {{s0, 0x40}, {ra, 0x50}});
+            call.leave(a0, call.sp() + 0x30);
+            call.leave(a1, call.sp());
+            call.write<uint32_t>(call.sp() + 0x30, call.fargBits(0));
+            call.write<uint32_t>(call.sp() + 0x34, call.fargBits(1));
+            if (call.callGuest(8, kUnpackF, at.unpackedA))
+                return;
+        }
+        if (from == 0 || from == at.unpackedA)
+        {
+            call.leave(s0, call.sp() + 0x10);
+            call.leave(a0, call.sp() + 0x34);
+            call.move(a1, s0);
+            if (call.callGuest(8, kUnpackF, at.unpackedB))
+                return;
+        }
+        if (from != at.added && from != at.packed)
+        {
+            if (negate)
+            {
+                const uint32_t sign = call.sp() + 0x14;
+                call.leave(v0, call.read<uint32_t>(sign) ^ 1);
+                call.write<uint32_t>(sign, call.reg(v0));
+            }
+            call.move(a1, s0);
+            call.leave(a2, call.sp() + 0x20);
+            call.leave(a0, call.sp());
+            if (call.callGuest(8, kFpaddParts, at.added))
+                return;
+        }
+        if (from != at.packed)
+        {
+            call.move(a0, v0);
+            if (call.callGuest(8, kPackF, at.packed))
+                return;
+        }
+        call.close64(0x60, {{ra, 0x50}, {s0, 0x40}});
+    }
+}
+
+// float fpadd(float a, float b)
+TMB_ROUTINE(0x219370, "fpadd", calls, none)
+{
+    addFloats(call, {0x219390, 0x2193a0, 0x2193b0, 0x2193b8}, false);
+}
+TMB_RESUMES(0x219370, 0x219390u, 0x2193a0u, 0x2193b0u, 0x2193b8u);
+
+// float fpsub(float a, float b)
+TMB_ROUTINE(0x2193c8, "fpsub", calls, none)
+{
+    addFloats(call, {0x2193e8, 0x2193f8, 0x219414, 0x21941c}, true);
+}
+TMB_RESUMES(0x2193c8, 0x2193e8u, 0x2193f8u, 0x219414u, 0x21941cu);

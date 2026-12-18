@@ -628,22 +628,4 @@ L_1d6a10:;
 TMB_RESUMES(0x1d6848, 0x1d6888u, 0x1d68d4u, 0x1d6920u, 0x1d6960u, 0x1d6968u, 0x1d6970u, 0x1d698cu, 0x1d69acu, 0x1d69dcu, 0x1d69ecu, 0x1d6a10u);
 
 TMB_WAITS(0x1d6848);
-// ieGsInitAA__24IncognitoEntertainmentGSb
-TMB_ROUTINE(0x1d6a38, "ieGsInitAA__24IncognitoEntertainmentGSb", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1d6a4cu: goto L_1d6a4c;
-    default: break;
-    }
-    { const bool c = BZ_D(4) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); if (c) { goto L_1d6a4c; } }
-    st<uint32_t>(call, BZ_GP(sym::sg_doHalfTex), BZ_W(0));
-    { st<uint32_t>(call, BZ_GP(sym::sg_do2Circuit), BZ_W(2)); return; }
-L_1d6a4c:;
-    st<uint32_t>(call, BZ_GP(sym::sg_do2Circuit), BZ_W(0));
-    { st<uint32_t>(call, BZ_GP(sym::sg_doHalfTex), BZ_W(2)); return; }
-}
-TMB_RESUMES(0x1d6a38, 0x1d6a4cu);
-
 }

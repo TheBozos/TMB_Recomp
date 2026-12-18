@@ -55,8 +55,8 @@ L_1bcf50:;
     BZ_D(4) = 0x500000ull;
     BZ_D(16) = bozo::mult(ctx->hi, ctx->lo, BZ_W(23), BZ_W(16));
     BZ_D(3) = 0x500000ull;
-    BZ_D(17) = bozo::sx32(BZ_W(4) + 0xffffeea0u);
-    BZ_D(2) = bozo::sx32(BZ_W(3) + 0xffffe9a0u);
+    BZ_D(17) = bozo::sx32(BZ_W(4) + 0xffffeea0u); // fb1Packet
+    BZ_D(2) = bozo::sx32(BZ_W(3) + 0xffffe9a0u); // fb0Packet
     BZ_D(4) = BZ_D(23) + BZ_D(0);
     BZ_D(23) = bozo::sx32(BZ_W(23) + 0x1u);
     BZ_D(17) = bozo::sx32(BZ_W(16) + BZ_W(17));
@@ -283,8 +283,8 @@ TMB_ROUTINE(0x1bd2b0, "setAlpha__12MotionBlurAAfi", leaf, none)
     BZ_F(12) = bozo::fmul(ctx, BZ_F(12), BZ_F(0));
     BZ_D(5) = 0x500000ull;
     BZ_D(3) = 0x500000ull;
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffeea0u);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffe9a0u);
+    BZ_D(5) = bozo::sx32(BZ_W(5) + 0xffffeea0u); // fb1Packet
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffe9a0u); // fb0Packet
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x64u);
     BZ_F(12) = bozo::fdiv(ctx, BZ_F(12), BZ_F(1));
     BZ_D(5) = bozo::sx32(BZ_W(4) + BZ_W(5));
@@ -335,8 +335,8 @@ TMB_ROUTINE(0x1bd330, "setEnlarge__12MotionBlurAAfi", calls, none)
     BZ_D(17) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(17));
     BZ_D(18) = 0x500000ull;
     BZ_F(12) = bozo::fdiv(ctx, BZ_F(12), BZ_F(1));
-    BZ_D(18) = bozo::sx32(BZ_W(18) + 0xffffeea0u);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffe9a0u);
+    BZ_D(18) = bozo::sx32(BZ_W(18) + 0xffffeea0u); // fb1Packet
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffe9a0u); // fb0Packet
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
     BZ_D(18) = bozo::sx32(BZ_W(17) + BZ_W(18));
@@ -441,11 +441,11 @@ L_1bd4bc:;
     { const bool c = BZ_D(17) == BZ_D(0); BZ_D(3) = bozo::sx32(BZ_W(0) + 0x140u); if (c) { goto L_1bd4e0; } }
     BZ_D(2) = 0x500000ull;
     BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(16), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffe9a0u); goto L_1bd4ec;
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffe9a0u); goto L_1bd4ec; // fb0Packet
 L_1bd4e0:;
     BZ_D(2) = 0x500000ull;
     BZ_D(3) = bozo::mult(ctx->hi, ctx->lo, BZ_W(16), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffeea0u);
+    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffeea0u); // fb1Packet
 L_1bd4ec:;
     BZ_D(5) = bozo::sx32(BZ_W(3) + BZ_W(2));
     BZ_D(3) = 0x10000000ull;

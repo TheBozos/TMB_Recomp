@@ -59,63 +59,6 @@ L_21ae58:;
 }
 TMB_RESUMES(0x21ae28, 0x21ae48u, 0x21ae50u, 0x21ae58u);
 
-// __rtti_class
-TMB_ROUTINE(0x21ae68, "__rtti_class", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x21ae84u: goto L_21ae84;
-    default: break;
-    }
-    { const bool c = BZ_D(4) == BZ_D(0); BZ_D(2) = 0x4f0000ull; if (c) { goto L_21ae84; } }
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(7));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5f60u);
-    st<uint32_t>(call, BZ_W(4), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(6));
-L_21ae84:;
-    { return; }
-}
-TMB_RESUMES(0x21ae68, 0x21ae84u);
-
-// __rtti_si
-TMB_ROUTINE(0x21ae90, "__rtti_si", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x21aea8u: goto L_21aea8;
-    default: break;
-    }
-    { const bool c = BZ_D(4) == BZ_D(0); BZ_D(2) = 0x4f0000ull; if (c) { goto L_21aea8; } }
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(6));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5f78u);
-    st<uint32_t>(call, BZ_W(4), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(2));
-L_21aea8:;
-    { return; }
-}
-TMB_RESUMES(0x21ae90, 0x21aea8u);
-
-// __rtti_user
-TMB_ROUTINE(0x21aeb0, "__rtti_user", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x21aec4u: goto L_21aec4;
-    default: break;
-    }
-    { const bool c = BZ_D(4) == BZ_D(0); BZ_D(2) = 0x4f0000ull; if (c) { goto L_21aec4; } }
-    st<uint32_t>(call, BZ_W(4), BZ_W(5));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5f90u);
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(2));
-L_21aec4:;
-    { return; }
-}
-TMB_RESUMES(0x21aeb0, 0x21aec4u);
-
 // dcast__C16__user_type_infoRC9type_infoiPvPC9type_infoT3
 TMB_ROUTINE(0x21aed0, "dcast__C16__user_type_infoRC9type_infoiPvPC9type_infoT3", calls, none)
 {
@@ -389,18 +332,6 @@ L_21b1f0:;
 TMB_RESUMES(0x21b1e0, 0x21b1f0u);
 
 TMB_WAITS(0x21b1e0);
-// __14__si_type_infoPCcRC16__user_type_info
-TMB_ROUTINE(0x21b200, "__14__si_type_infoPCcRC16__user_type_info", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4f0000ull;
-    st<uint32_t>(call, BZ_W(4), BZ_W(5));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x5f78u); // o_vt_14__si_type_info
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(6));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(2));
-    { BZ_D(2) = BZ_D(4) + BZ_D(0); return; }
-}
-
 // __tf14__si_type_info
 TMB_ROUTINE(0x21b220, "__tf14__si_type_info", calls, none)
 {
@@ -538,16 +469,6 @@ L_21b33c:;
 TMB_RESUMES(0x21b318, 0x21b33cu);
 
 TMB_WAITS(0x21b318);
-// __10bad_typeid
-TMB_ROUTINE(0x21b348, "__10bad_typeid", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x4f0000ull;
-    BZ_D(2) = BZ_D(4) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x5fa8u); // o_vt_10bad_typeid
-    { st<uint32_t>(call, BZ_W(4), BZ_W(3)); return; }
-}
-
 // __tf10bad_typeid
 TMB_ROUTINE(0x21b360, "__tf10bad_typeid", calls, none)
 {
@@ -603,16 +524,6 @@ L_21b3d4:;
 TMB_RESUMES(0x21b3b0, 0x21b3d4u);
 
 TMB_WAITS(0x21b3b0);
-// __8bad_cast
-TMB_ROUTINE(0x21b3e0, "__8bad_cast", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x4f0000ull;
-    BZ_D(2) = BZ_D(4) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x5fc0u); // o_vt_8bad_cast
-    { st<uint32_t>(call, BZ_W(4), BZ_W(3)); return; }
-}
-
 // __tf8bad_cast
 TMB_ROUTINE(0x21b3f8, "__tf8bad_cast", calls, none)
 {
@@ -662,17 +573,6 @@ L_21b458:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
 }
 TMB_RESUMES(0x21b448, 0x21b458u);
-
-// __9type_infoPCc
-TMB_ROUTINE(0x21b470, "__9type_infoPCc", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x4f0000ull;
-    BZ_D(2) = BZ_D(4) + BZ_D(0);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x5fd8u); // o_vt_9type_info
-    st<uint32_t>(call, BZ_W(2), BZ_W(5));
-    { st<uint32_t>(call, (BZ_W(2) + 0x4u), BZ_W(3)); return; }
-}
 
 // __tf9type_info
 TMB_ROUTINE(0x21b488, "__tf9type_info", calls, none)

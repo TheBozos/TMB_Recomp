@@ -68,13 +68,13 @@ TMB_ROUTINE(0x206f60, "mceGetInfoApdx", leaf, none)
     }
     BZ_D(2) = 0x750000ull;
     BZ_D(3) = 0x20000000ull;
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffa828u)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffa828u))); // typeAddr
     { const bool c = BZ_D(5) == BZ_D(0); BZ_D(4) = BZ_D(4) | BZ_D(3); if (c) { goto L_206f7c; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
     st<uint32_t>(call, BZ_W(5), BZ_W(2));
 L_206f7c:;
     BZ_D(2) = 0x750000ull;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffa82cu)));
+    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffa82cu))); // freeAddr
     { const bool c = BZ_D(3) == BZ_D(0); BZ_D(2) = 0x750000ull; if (c) { goto L_206f98; } }
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x4u)));
     st<uint32_t>(call, BZ_W(3), BZ_W(2));
@@ -110,7 +110,7 @@ TMB_ROUTINE(0x2071d8, "mceStorePwd", calls, none)
     { const bool c = BZ_D(17) == BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(16)); if (c) { goto L_207244; } }
     BZ_D(18) = 0x750000ull;
     BZ_D(2) = 0x20000000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(18) + 0xffffadc0u);
+    BZ_D(3) = bozo::sx32(BZ_W(18) + 0xffffadc0u); // currentDir
     BZ_D(16) = BZ_D(3) | BZ_D(2);
     BZ_D(4) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x21dde4u, 0x20720cu)) return;
 L_20720c:;

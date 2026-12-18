@@ -10584,7 +10584,7 @@ L_1b9cc4:;
 L_1b9cdc:;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x14u)));
     BZ_D(3) = 0x500000ull;
-    BZ_D(18) = bozo::sx32(BZ_W(3) + 0xffffe960u);
+    BZ_D(18) = bozo::sx32(BZ_W(3) + 0xffffe960u); // tmpVec_912
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x130u)));
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
     st<uint32_t>(call, (BZ_W(2) + 0x10u), BZ_W(4));
@@ -11552,32 +11552,6 @@ L_1baa00:;
 }
 TMB_RESUMES(0x1ba948, 0x1ba960u, 0x1ba98cu, 0x1ba9d0u, 0x1ba9e8u, 0x1ba9f0u, 0x1baa00u);
 
-// ClearGasCanReticle__7WeaponsP6Weapon
-TMB_ROUTINE(0x1baa08, "ClearGasCanReticle__7WeaponsP6Weapon", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1baa3cu: goto L_1baa3c;
-    default: break;
-    }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x48u)));
-    { const bool c = BZ_SD(3) < 0; BZ_D(2) = BZ_D(4) + BZ_D(0); if (c) { goto L_1baa3c; } }
-    BZ_D(4) = BZ_D(0) | 0x8000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) << 2);
-    BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4));
-    BZ_D(3) = bozo::sx32(BZ_W(4) + BZ_W(3));
-    st<uint32_t>(call, (BZ_W(3) + 0x2fb8u), BZ_W(0));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x48u)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x2fa8u)));
-    st<uint8_t>(call, (BZ_W(3) + 0xcu), static_cast<uint8_t>(BZ_W(0)));
-L_1baa3c:;
-    { return; }
-}
-TMB_RESUMES(0x1baa08, 0x1baa3cu);
-
 // GetSatelliteReticle__7WeaponsP7Vehicle
 TMB_ROUTINE(0x1baa48, "GetSatelliteReticle__7WeaponsP7Vehicle", calls, none)
 {
@@ -11634,37 +11608,6 @@ L_1baaf8:;
     { st<uint32_t>(call, (BZ_W(5) + 0x2394u), BZ_W(0)); return; }
 }
 TMB_RESUMES(0x1baa48, 0x1baa60u, 0x1baa84u, 0x1baa90u, 0x1baac8u, 0x1baaecu, 0x1baaf8u);
-
-// ClearSatelliteReticle__7WeaponsP7Vehicle
-TMB_ROUTINE(0x1bab00, "ClearSatelliteReticle__7WeaponsP7Vehicle", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1bab48u: goto L_1bab48;
-    default: break;
-    }
-    BZ_D(6) = BZ_D(5) + BZ_D(0);
-    BZ_D(2) = BZ_D(4) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x2394u)));
-    { const bool c = BZ_D(4) == BZ_D(0); BZ_D(3) = BZ_D(0) | 0x8000ull; if (c) { goto L_1bab48; } }
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    BZ_D(3) = bozo::sx32(BZ_W(2) + BZ_W(3));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) >> 18);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffff02eu);
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
-    BZ_D(4) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x2fecu)));
-    BZ_D(3) = BZ_D(4) + BZ_D(0);
-    st<uint32_t>(call, (BZ_W(3) + 0x2ffcu), BZ_W(0));
-    st<uint8_t>(call, (BZ_W(5) + 0xcu), static_cast<uint8_t>(BZ_W(0)));
-    st<uint32_t>(call, (BZ_W(6) + 0x2380u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(6) + 0x2394u), BZ_W(0));
-L_1bab48:;
-    { return; }
-}
-TMB_RESUMES(0x1bab00, 0x1bab48u);
 
 // GetWreckingBallReticle__7WeaponsP6Weapon
 TMB_ROUTINE(0x1bab50, "GetWreckingBallReticle__7WeaponsP6Weapon", calls, none)
@@ -11725,31 +11668,5 @@ L_1bac08:;
     { st<uint32_t>(call, (BZ_W(5) + 0x48u), BZ_W(2)); return; }
 }
 TMB_RESUMES(0x1bab50, 0x1bab68u, 0x1bab94u, 0x1babd8u, 0x1babf0u, 0x1babf8u, 0x1bac08u);
-
-// ClearWreckingBallReticle__7WeaponsP6Weapon
-TMB_ROUTINE(0x1bac10, "ClearWreckingBallReticle__7WeaponsP6Weapon", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1bac44u: goto L_1bac44;
-    default: break;
-    }
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x48u)));
-    { const bool c = BZ_SD(3) < 0; BZ_D(2) = BZ_D(4) + BZ_D(0); if (c) { goto L_1bac44; } }
-    BZ_D(4) = BZ_D(0) | 0x8000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) << 2);
-    BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4));
-    BZ_D(3) = bozo::sx32(BZ_W(4) + BZ_W(3));
-    st<uint32_t>(call, (BZ_W(3) + 0x3020u), BZ_W(0));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x48u)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x3010u)));
-    st<uint8_t>(call, (BZ_W(3) + 0xcu), static_cast<uint8_t>(BZ_W(0)));
-L_1bac44:;
-    { return; }
-}
-TMB_RESUMES(0x1bac10, 0x1bac44u);
 
 }

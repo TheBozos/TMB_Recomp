@@ -30,7 +30,7 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
     BZ_D(4) = 0x500000ull;
     BZ_F(13) = ld<uint32_t>(call, (BZ_W(28) + 0xffffa36cu));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2e0u);
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2e0u); // s_subCarUnlock
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(17)));
     BZ_D(6) = bozo::sx32(BZ_W(0) + 0x136u);
     BZ_F(14) = ld<uint32_t>(call, (BZ_W(28) + 0xffffa370u));
@@ -349,7 +349,7 @@ TMB_ROUTINE(0x187500, "SuburbUnlockCar__Fv", calls, none)
 {
     TMB_LIFTED;
     BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2e0u); call.jumpGuest(0x1256d0u); return; /* startUnlock__9CarUnlock */
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2e0u); call.jumpGuest(0x1256d0u); return; /* startUnlock__9CarUnlock */ // s_subCarUnlock
     call.jumpGuest(0x18750cu); return; // falls through
 }
 
@@ -358,7 +358,7 @@ TMB_ROUTINE(0x187510, "suburbCleanupOnShutdown__Fv", calls, none)
 {
     TMB_LIFTED;
     BZ_D(4) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2e0u); call.jumpGuest(0x1256e0u); return; /* cleanup__9CarUnlock */
+    BZ_D(4) = bozo::sx32(BZ_W(4) + 0xffffe2e0u); call.jumpGuest(0x1256e0u); return; /* cleanup__9CarUnlock */ // s_subCarUnlock
     call.jumpGuest(0x18751cu); return; // falls through
 }
 

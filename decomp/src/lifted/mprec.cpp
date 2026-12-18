@@ -67,28 +67,6 @@ L_222024:;
 }
 TMB_RESUMES(0x221f90, 0x221fbcu, 0x221fc8u, 0x221fe8u, 0x222000u, 0x22200cu, 0x222014u, 0x222018u, 0x222024u);
 
-// _Bfree
-TMB_ROUTINE(0x222038, "_Bfree", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x22205cu: goto L_22205c;
-    default: break;
-    }
-    { const bool c = BZ_D(5) == BZ_D(0);  if (c) { goto L_22205c; } }
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x4u)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x4cu)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(2)));
-    st<uint32_t>(call, BZ_W(5), BZ_W(3));
-    st<uint32_t>(call, BZ_W(2), BZ_W(5));
-L_22205c:;
-    { return; }
-}
-TMB_RESUMES(0x222038, 0x22205cu);
-
 // _multadd
 TMB_ROUTINE(0x222068, "_multadd", calls, none)
 {

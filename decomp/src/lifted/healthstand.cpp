@@ -71,32 +71,6 @@ L_136d08:;
 }
 TMB_RESUMES(0x136c70, 0x136cd8u, 0x136ce8u, 0x136d08u);
 
-// healthStandSetInert__Fi
-TMB_ROUTINE(0x136d40, "healthStandSetInert__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x70u);
-    BZ_D(2) = 0x240000ull;
-    BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffff94c0u); // healthStand
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { st<uint32_t>(call, (BZ_W(4) + 0x68u), BZ_W(0)); return; }
-}
-
-// healthStandSetPrimed__Fi
-TMB_ROUTINE(0x136d60, "healthStandSetPrimed__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x70u);
-    BZ_D(2) = 0x240000ull;
-    BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffff94c0u); // healthStand
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x68u), BZ_W(3));
-    { st<uint32_t>(call, (BZ_W(4) + 0x64u), BZ_W(0)); return; }
-}
-
 // healthStandSetFiring__FiP8_fvectori
 TMB_ROUTINE(0x136d88, "healthStandSetFiring__FiP8_fvectori", calls, none)
 {

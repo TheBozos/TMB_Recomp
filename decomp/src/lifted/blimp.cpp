@@ -682,24 +682,4 @@ L_10f178:;
 TMB_RESUMES(0x10ee18, 0x10ee5cu, 0x10ee8cu, 0x10eeb8u, 0x10eeccu, 0x10eee0u, 0x10eef4u, 0x10ef18u, 0x10ef28u, 0x10ef48u, 0x10ef58u, 0x10ef70u, 0x10ef88u, 0x10efa0u, 0x10efb4u, 0x10efccu, 0x10efe4u, 0x10effcu, 0x10f000u, 0x10f020u, 0x10f040u, 0x10f058u, 0x10f05cu, 0x10f068u, 0x10f088u, 0x10f0a8u, 0x10f0c0u, 0x10f0c4u, 0x10f0d8u, 0x10f0fcu, 0x10f104u, 0x10f12cu, 0x10f144u, 0x10f15cu, 0x10f16cu, 0x10f174u, 0x10f178u);
 
 TMB_WAITS(0x10ee18);
-// AddEpNode__5BlimpiP9_hierhead
-TMB_ROUTINE(0x10f198, "AddEpNode__5BlimpiP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x10f1acu: goto L_10f1ac;
-    case 0x10f1b4u: goto L_10f1b4;
-    default: break;
-    }
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x27d9u);
-    { const bool c = BZ_D(5) != BZ_D(2); BZ_D(2) = bozo::sx32(BZ_W(0) + 0x27dau); if (c) { goto L_10f1ac; } }
-    { st<uint32_t>(call, (BZ_W(4) + 0x90u), BZ_W(6)); return; }
-L_10f1ac:;
-    { const bool c = BZ_D(5) == BZ_D(2); if (c) { st<uint32_t>(call, (BZ_W(4) + 0x94u), BZ_W(6)); goto L_10f1b4; } }
-L_10f1b4:;
-    { return; }
-}
-TMB_RESUMES(0x10f198, 0x10f1acu, 0x10f1b4u);
-
 }

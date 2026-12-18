@@ -319,28 +319,6 @@ L_108f18:;
 }
 TMB_RESUMES(0x108e78, 0x108ed8u, 0x108ee4u, 0x108ef0u, 0x108f0cu, 0x108f18u);
 
-// attractGetMaxRangeForBeadBetweenGroups__15AttractorPointsii
-TMB_ROUTINE(0x108f40, "attractGetMaxRangeForBeadBetweenGroups__15AttractorPointsii", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x108f64u: goto L_108f64;
-    default: break;
-    }
-    BZ_D(5) = bozo::sx32(BZ_W(5) << 2);
-    BZ_F(0) = BZ_W(0);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(5));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x8u)));
-    BZ_D(6) = bozo::sx32(BZ_W(3) + BZ_W(6));
-    BZ_D(2) = ld<uint8_t>(call, (BZ_W(6) + 0x140u));
-    BZ_D(2) = BZ_D(2) & 0x1ull;
-    { const bool c = BZ_D(2) != BZ_D(0); if (c) { BZ_F(0) = ld<uint32_t>(call, (BZ_W(3) + 0x18u)); goto L_108f64; } }
-L_108f64:;
-    { return; }
-}
-TMB_RESUMES(0x108f40, 0x108f64u);
-
 // attractGetClosestPoint__15AttractorPointsP8_fvector
 TMB_ROUTINE(0x108f70, "attractGetClosestPoint__15AttractorPointsP8_fvector", calls, none)
 {
@@ -1019,91 +997,6 @@ L_1097ac:;
     call.jumpGuest(0x1097c8u); return; // falls through
 }
 TMB_RESUMES(0x109798, 0x1097acu);
-
-// attractGetCenterOfGroup__15AttractorPointsP8_fvectori
-TMB_ROUTINE(0x1097c8, "attractGetCenterOfGroup__15AttractorPointsP8_fvectori", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x109830u: goto L_109830;
-    case 0x10983cu: goto L_10983c;
-    case 0x109870u: goto L_109870;
-    case 0x109890u: goto L_109890;
-    case 0x1098bcu: goto L_1098bc;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffff50u);
-    BZ_D(6) = bozo::sx32(BZ_W(6) << 2);
-    st<uint64_t>(call, (BZ_W(29) + 0x80u), BZ_D(18));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(6));
-    st<uint64_t>(call, (BZ_W(29) + 0x90u), BZ_D(31));
-    st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(16));
-    st<uint32_t>(call, (BZ_W(29) + 0xa0u), BZ_F(20));
-    st<uint64_t>(call, (BZ_W(29) + 0x70u), BZ_D(17));
-    BZ_D(17) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x8u)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x1cu)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(18) = BZ_D(5) + BZ_D(0); if (c) { goto L_109890; } }
-    BZ_F(14) = BZ_W(2);
-    BZ_F(14) = bozo::ps2f::fromInt(BZ_F(14));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(28) + 0xffff8404u));
-    BZ_D(1) = 0x43340000ull;
-    BZ_F(1) = BZ_W(1);
-    BZ_D(16) = bozo::sx32(BZ_W(29) + 0x40u);
-    BZ_F(20) = BZ_W(0);
-    BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_F(14) = bozo::fmul(ctx, BZ_F(14), BZ_F(0));
-    BZ_F(12) = BZ_F(20);
-    BZ_F(13) = BZ_F(20);
-    BZ_F(14) = bozo::fdiv(ctx, BZ_F(14), BZ_F(1)); if (call.callGuest(8, 0x1dc008u, 0x109830u)) return; // mathfSetFVector__FP8_fvectorfff
-L_109830:;
-    BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_D(5) = BZ_D(16) + BZ_D(0); if (call.callGuest(8, 0x1db230u, 0x10983cu)) return; // mathfRotMatrixRPH__FPA3_fP8_fvector
-L_10983c:;
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(17) + 0x10u));
-    BZ_D(5) = BZ_D(16) + BZ_D(0);
-    BZ_D(1) = 0x3f000000ull;
-    BZ_F(2) = BZ_W(1);
-    BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_D(6) = bozo::sx32(BZ_W(29) + 0x50u);
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(1), BZ_F(2));
-    st<uint32_t>(call, (BZ_W(29) + 0x40u), BZ_F(1));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(17) + 0x14u));
-    st<uint32_t>(call, (BZ_W(29) + 0x48u), BZ_F(20));
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(0), BZ_F(2));
-    st<uint32_t>(call, (BZ_W(29) + 0x44u), BZ_F(0)); if (call.callGuest(8, 0x1da1e8u, 0x109870u)) return;
-L_109870:;
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(29) + 0x50u));
-    BZ_F(1) = ld<uint32_t>(call, BZ_W(17));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(29) + 0x54u));
-    BZ_F(1) = bozo::fadd(ctx, BZ_F(1), BZ_F(0));
-    st<uint32_t>(call, BZ_W(18), BZ_F(1));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(17) + 0x4u));
-    BZ_F(0) = bozo::fadd(ctx, BZ_F(0), BZ_F(2)); goto L_1098bc;
-L_109890:;
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(17) + 0x10u));
-    BZ_D(1) = 0x3f000000ull;
-    BZ_F(2) = BZ_W(1);
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(17));
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(1), BZ_F(2));
-    BZ_F(0) = bozo::fadd(ctx, BZ_F(0), BZ_F(1));
-    st<uint32_t>(call, BZ_W(18), BZ_F(0));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(17) + 0x14u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(17) + 0x4u));
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(1), BZ_F(2));
-    BZ_F(0) = bozo::fadd(ctx, BZ_F(0), BZ_F(1));
-L_1098bc:;
-    st<uint32_t>(call, (BZ_W(18) + 0x4u), BZ_F(0));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(17) + 0x8u));
-    st<uint32_t>(call, (BZ_W(18) + 0x8u), BZ_F(1));
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x90u));
-    BZ_D(18) = ld<uint64_t>(call, (BZ_W(29) + 0x80u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x70u));
-    BZ_D(16) = ld<uint64_t>(call, (BZ_W(29) + 0x60u));
-    BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0xa0u));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0xb0u); return; }
-}
-TMB_RESUMES(0x1097c8, 0x109830u, 0x10983cu, 0x109870u, 0x109890u, 0x1098bcu);
 
 // attractGetRandomPositionInGroup__15AttractorPointsP8_fvectori
 TMB_ROUTINE(0x1098e8, "attractGetRandomPositionInGroup__15AttractorPointsP8_fvectori", calls, none)

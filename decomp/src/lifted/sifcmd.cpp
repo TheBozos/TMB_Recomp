@@ -7,51 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// sceSifAddCmdHandler
-TMB_ROUTINE(0x2259a0, "sceSifAddCmdHandler", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x2259b4u: goto L_2259b4;
-    case 0x2259bcu: goto L_2259bc;
-    default: break;
-    }
-    { const bool c = BZ_SD(4) >= 0; BZ_D(3) = bozo::sx32(BZ_W(4) << 3); if (c) { goto L_2259b4; } }
-    BZ_D(2) = 0x750000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffece4u))); goto L_2259bc;
-L_2259b4:;
-    BZ_D(2) = 0x750000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffececu)));
-L_2259bc:;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(4));
-    st<uint32_t>(call, (BZ_W(3) + 0x4u), BZ_W(6));
-    { st<uint32_t>(call, BZ_W(3), BZ_W(5)); return; }
-}
-TMB_RESUMES(0x2259a0, 0x2259b4u, 0x2259bcu);
-
-// sceSifRemoveCmdHandler
-TMB_ROUTINE(0x2259d0, "sceSifRemoveCmdHandler", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x2259e4u: goto L_2259e4;
-    case 0x2259ecu: goto L_2259ec;
-    default: break;
-    }
-    { const bool c = BZ_SD(4) >= 0; BZ_D(3) = bozo::sx32(BZ_W(4) << 3); if (c) { goto L_2259e4; } }
-    BZ_D(2) = 0x750000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffece4u))); goto L_2259ec;
-L_2259e4:;
-    BZ_D(2) = 0x750000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffececu)));
-L_2259ec:;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(4));
-    { st<uint32_t>(call, BZ_W(3), BZ_W(0)); return; }
-}
-TMB_RESUMES(0x2259d0, 0x2259e4u, 0x2259ecu);
-
 // _sceSifSendCmd
 TMB_ROUTINE(0x2259f8, "_sceSifSendCmd", calls, none)
 {
@@ -110,7 +65,7 @@ L_225a94:;
     BZ_D(5) = bozo::sx32(BZ_W(18) << 4);
 L_225a98:;
     BZ_D(2) = 0x750000ull;
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffece0u)));
+    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffece0u))); // o_data_table_74ecd8+0x8
     BZ_D(3) = bozo::sx32(BZ_W(29) + BZ_W(5));
     st<uint32_t>(call, BZ_W(3), BZ_W(16));
     BZ_D(2) = bozo::sx32(BZ_W(29) + 0x4u);
@@ -219,9 +174,9 @@ TMB_ROUTINE(0x225bb0, "_sceSifCmdIntrHdlr", calls, none)
     BZ_D(3) = 0x750000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x70u), BZ_D(16));
     st<uint64_t>(call, (BZ_W(29) + 0x80u), BZ_D(31));
-    BZ_D(16) = bozo::sx32(BZ_W(3) + 0xffffecd8u);
+    BZ_D(16) = bozo::sx32(BZ_W(3) + 0xffffecd8u); // o_data_table_74ecd8
     ctx->pc = 0x225bc4u; bozo_set_interrupts(rdram, ctx, rt, true);
-    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0xffffecd8u)));
+    BZ_D(7) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0xffffecd8u))); // o_data_table_74ecd8
     BZ_D(2) = ld<uint8_t>(call, BZ_W(7));
     BZ_D(5) = BZ_D(2) & 0xffull;
     { const bool c = BZ_D(5) == BZ_D(0); BZ_D(2) = BZ_D(0) + BZ_D(0); if (c) { goto L_225cc0; } }

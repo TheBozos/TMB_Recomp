@@ -54,7 +54,7 @@ TMB_ROUTINE(0x1baca0, "snd_StartSoundSystem", calls, none)
     st<uint32_t>(call, (BZ_W(12) + 0x6ff0u), BZ_W(5)); // gReturnValuesPtr
     BZ_D(4) = BZ_D(0) + BZ_D(0);
     st<uint32_t>(call, (BZ_W(13) + 0x6fe8u), BZ_W(7)); // gSndCommandReturnDefPtr
-    BZ_D(19) = bozo::sx32(BZ_W(16) + 0xffffe970u);
+    BZ_D(19) = bozo::sx32(BZ_W(16) + 0xffffe970u); // gSLClientData
     st<uint32_t>(call, (BZ_W(9) + 0x4u), BZ_W(3));
     st<uint32_t>(call, (BZ_W(10) + 0x4u), BZ_W(6));
     BZ_D(18) = 0x4f0000ull;

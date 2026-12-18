@@ -186,27 +186,6 @@ L_189768:;
 TMB_RESUMES(0x189650, 0x18968cu, 0x1896a0u, 0x1896b4u, 0x1896bcu, 0x1896c4u, 0x1896c8u, 0x1896d8u, 0x1896ecu, 0x189714u, 0x189730u, 0x189748u, 0x189768u);
 
 TMB_WAITS(0x189650);
-// skipInstanceProxy__FP9_hierhead
-TMB_ROUTINE(0x189788, "skipInstanceProxy__FP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1897acu: goto L_1897ac;
-    default: break;
-    }
-    BZ_D(5) = BZ_D(4) + BZ_D(0);
-    BZ_D(2) = 0xfffffffffffc0000ull;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(5)));
-    BZ_D(4) = 0x68280000ull;
-    BZ_D(3) = BZ_D(3) & BZ_D(2);
-    { const bool c = BZ_D(3) != BZ_D(4);  if (c) { goto L_1897ac; } }
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x20u))); return; }
-L_1897ac:;
-    { BZ_D(2) = BZ_D(5) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x189788, 0x1897acu);
-
 // Init__12TimberDebrisP12Destructible
 TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
 {

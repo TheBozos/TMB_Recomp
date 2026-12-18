@@ -46,7 +46,7 @@ L_2021bc:;
     BZ_D(4) = 0x4e0000ull;
     BZ_D(4) = bozo::sx32(BZ_W(4) + 0x340u); // viewDb
     BZ_D(5) = 0x750000ull;
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0xffffa2a0u)));
+    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0xffffa2a0u))); // oddOrEvenFrame_6
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1u);
      if (call.callGuest(8, 0x1d67f0u, 0x2021dcu)) return; // ieGsSwapDBuffDc__24IncognitoEntertainmentGSPQ224IncognitoEntertainmentGS11ieGsDBuffDciii
@@ -56,11 +56,11 @@ L_2021dc:;
      if (call.callGuest(8, 0x203c18u, 0x2021ecu)) return;
 L_2021ec:;
     BZ_D(2) = 0x750000ull;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffa2a0u)));
+    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0xffffa2a0u))); // oddOrEvenFrame_6
     BZ_D(3) = BZ_D(2) ^ 0x0ull;
     BZ_D(2) = BZ_D(3) < 0x1ull ? 1u : 0u;
     BZ_D(1) = 0x750000ull;
-    st<uint32_t>(call, (BZ_W(1) + 0xffffa2a0u), BZ_W(2));
+    st<uint32_t>(call, (BZ_W(1) + 0xffffa2a0u), BZ_W(2)); // oddOrEvenFrame_6
     BZ_D(2) = BZ_D(0) + BZ_D(0);
      goto L_202220;
      goto L_202220;

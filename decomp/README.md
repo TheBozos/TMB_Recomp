@@ -131,7 +131,7 @@ them, and a constant added to a register holding a `lui`'s upper half gets the o
 
 **Straight-line routines.** `tools/tmb_decomp_simple.py <ELF>` rewrites the lifted leaves with no branch, call or loop
 (getters, setters, initialisers) as hand-written C++: evaluated symbolically, each load and store by name in order,
-the result (`call.ret`), then the registers the original leaves. 238 so far, in `src/<file>.cpp` beside the lifted
+the result (`call.ret`), then the registers the original leaves. About 390 so far, in `src/<file>.cpp` beside the lifted
 `src/lifted/<file>.cpp` (the lifter then skips them). `--branches` takes leaves whose branches only go forward too,
 as nested `if`/`else`; few are left of either kind: the other leaves loop, and a loop has checkpoints. A routine
 touching a hardware register (0x10000000 and up: a timer's count, the IPU's control) stays lifted, since `Call`'s
@@ -147,7 +147,12 @@ there), calls resuming at their return labels (`switch (call.from)`), frames ope
 file's frame registration (`ccEdaaaa`), `stl_algobase`, `new_cc`, and from newlib `fabsf`/`finitef`/`isnanf`/
 `copysignf`/`isnan`/`isinf` (`newlib_float`), `ceilf`, `floorf`, `sinf`/`cosf` (`sf_sincos`), `memcmp`, `locale`,
 the reentrant system call wrappers (`reent_syscalls`) and `_mbtowc_r`, `abort`, `atexit`, `_fwalk`, `_printf_r`,
-`_sprintf_r`, `matherr`, `kputs` (`newlib_misc`). 349 routines are hand-written, 2,954 lifted.
+`_sprintf_r`, `matherr`, `kputs` (`newlib_misc`). Then the hottest routines a race runs (by the check mode's call
+counts): the terrain's height queries (`terrainGetHATflat`, `terrainGetQuickHAT`), the height and line-of-sight
+stacks (`hdhat`, `hdlos`), the BSP point test (`bsp`), libgcc's software doubles and floats (`dp_bit`, `fp_bit`:
+unpack, pack, add, subtract, compare, conversions; `__muldi3`), the rotation matrices and vector helpers (`mathf`),
+the HUD's player colours, animation time and dirty bits, input, sound volume, particles and vehicle checks.
+596 routines are hand-written, 2,707 lifted.
 
 **How they are bound.** In the on and off modes every routine and label goes straight into the engine's function
 table (`Runtime::functions.setOverride`), as generated code is, not through the port's registry, which would make each

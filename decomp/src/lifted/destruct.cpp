@@ -4430,35 +4430,6 @@ L_1253b0:;
 TMB_RESUMES(0x125028, 0x1250e8u, 0x1250f8u, 0x12514cu, 0x125150u, 0x125154u, 0x12518cu, 0x125198u, 0x1251bcu, 0x1251c0u, 0x1251fcu, 0x125220u, 0x125230u, 0x125240u, 0x125244u, 0x125254u, 0x12525cu, 0x125264u, 0x125288u, 0x125298u, 0x1252e8u, 0x1252fcu, 0x125328u, 0x12532cu, 0x125354u, 0x125360u, 0x125374u, 0x125380u, 0x1253a4u, 0x1253a8u, 0x1253b0u);
 
 TMB_WAITS(0x125028);
-// AddVehicleDestruct__13DestructiblesP9_hierhead
-TMB_ROUTINE(0x1253e0, "AddVehicleDestruct__13DestructiblesP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x125424u: goto L_125424;
-    default: break;
-    }
-    BZ_D(2) = 0x10000ull;
-    BZ_D(2) = BZ_D(2) | 0x8000ull;
-    BZ_D(6) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x3d54u)));
-    BZ_D(2) = BZ_SD(3) < 1500ll ? 1u : 0u;
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = bozo::sx32(BZ_W(3) << 6); if (c) { goto L_125424; } }
-    BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    st<uint32_t>(call, (BZ_W(2) + 0x18u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(2) + 0x10u), BZ_W(5));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x3d54u)));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x1u);
-    BZ_D(2) = bozo::sx32(BZ_W(3) << 6);
-    st<uint32_t>(call, (BZ_W(6) + 0x3d54u), BZ_W(3));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffffc0u);
-    { BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(2)); return; }
-L_125424:;
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-}
-TMB_RESUMES(0x1253e0, 0x125424u);
-
 // VehicleTakeHit__12DestructibleP8_fvectoriiiT1T1
 TMB_ROUTINE(0x125430, "VehicleTakeHit__12DestructibleP8_fvectoriiiT1T1", calls, none)
 {

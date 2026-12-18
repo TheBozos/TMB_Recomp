@@ -29,7 +29,7 @@ TMB_ROUTINE(0x188bb0, "tankCarInit__7Vehicle", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     BZ_D(18) = bozo::sx32(BZ_W(0) + 0xcu);
     st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(17) = bozo::sx32(BZ_W(2) + 0xffffe310u);
+    BZ_D(17) = bozo::sx32(BZ_W(2) + 0xffffe310u); // leftTrackHandle
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(31));
     BZ_D(16) = BZ_D(4) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1au);
@@ -54,7 +54,7 @@ L_188c24:;
     BZ_D(4) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(18));
 L_188c2c:;
     BZ_D(2) = 0x500000ull;
-    BZ_D(17) = bozo::sx32(BZ_W(2) + 0xffffe388u);
+    BZ_D(17) = bozo::sx32(BZ_W(2) + 0xffffe388u); // rightTrackHandle
     BZ_D(5) = bozo::sx32(BZ_W(0) + 0x180u);
     BZ_D(6) = BZ_D(0) + BZ_D(0);
     BZ_D(7) = bozo::sx32(BZ_W(0) + 0x1bu);
@@ -129,7 +129,7 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(19));
     BZ_D(20) = 0x500000ull;
     st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(18));
-    BZ_D(19) = bozo::sx32(BZ_W(20) + 0xffffe310u);
+    BZ_D(19) = bozo::sx32(BZ_W(20) + 0xffffe310u); // leftTrackHandle
     st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
     BZ_D(18) = bozo::sx32(BZ_W(0) + 0xcu);
     st<uint64_t>(call, (BZ_W(29) + 0x60u), BZ_D(31));
@@ -251,7 +251,7 @@ L_188e80:;
 L_188eb4:;
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(17) + 0x20a4u)));
     BZ_D(3) = 0x500000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffe400u);
+    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffe400u); // trackSpeed
     BZ_D(2) = bozo::sx32(BZ_W(4) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
     st<uint32_t>(call, BZ_W(2), BZ_F(21));

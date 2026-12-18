@@ -69,3 +69,75 @@ TMB_ROUTINE(0x1d5028, "hierSetCameraVehiclePos__FP8_fvectori", leaf, v0)
     call.leaveF(0, value2);
     call.leaveF(1, value3);
 }
+
+// void hierSetSwitch(_hierswitch *sw, int n): a switch node (type 6 in the low 6 bits of its first word) shows its
+// child n (+8), when it has more than n (+0xb).
+TMB_ROUTINE(0x1d4ff8, "hierSetSwitch__FP11_hierswitchi", leaf, none)
+{
+    const uint32_t sw = call.arg(0);
+    call.leave(3, 6); // v1
+    if (call.reg64(4) == 0)
+        return;
+    call.leave(2, call.read<uint32_t>(sw) & 0x3f);
+    if (call.reg(2) != 6)
+        return;
+    const uint8_t children = call.read<uint8_t>(sw + 0xb);
+    const bool inRange = static_cast<int64_t>(call.reg64(5)) < children;
+    call.leave(2, inRange);
+    if (inRange)
+        call.write<uint8_t>(sw + 8, static_cast<uint8_t>(call.arg(1)));
+}
+
+// hierRegisterLocator(unsigned int, int)
+TMB_ROUTINE(0x1d4400, "hierRegisterLocator__FUii", leaf, v0)
+{
+    const bool isLess = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(call.arg(0) - 0x1d4cu))) < 0x20ull;
+    if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
+    {
+        call.ret(0x4c0000u);
+
+        // The registers the original leaves.
+        call.leave(3, call.arg(0) - 0x1d4cu); // v1
+    }
+    else
+    {
+        call.write<int32_t>(((call.arg(0) - 0x1d4cu << 2) + sym::FxToKill.address), static_cast<int32_t>(call.arg(1)));
+        call.ret(sym::FxToKill.address);
+
+        // The registers the original leaves.
+        call.leave(3, ((call.arg(0) - 0x1d4cu << 2) + sym::FxToKill.address)); // v1
+    }
+}
+
+// hierCsPtLightMe(_cs *, int)
+TMB_ROUTINE(0x1d4ee0, "hierCsPtLightMe__FP3_csi", leaf, v0)
+{
+    if (call.arg64(0) == 0)
+    {
+        call.ret(1u);
+    }
+    else
+    {
+        call.write<int8_t>(call.arg(0) + 0xfu, 1);
+        call.ret(1u);
+    }
+}
+
+// hierSetCsDrawMe(_cs *, unsigned char)
+TMB_ROUTINE(0x1d4f28, "hierSetCsDrawMe__FP3_csUc", leaf, none)
+{
+    const uint32_t arg1 = call.arg(1);
+    if (call.arg64(0) == 0)
+    {
+
+        // The registers the original leaves.
+        call.leave(5, (arg1 & 0xffu)); // a1
+    }
+    else
+    {
+        call.write<int8_t>(call.arg(0) + 0xcu, static_cast<int8_t>((call.arg(1) & 0xffu)));
+
+        // The registers the original leaves.
+        call.leave(5, (arg1 & 0xffu)); // a1
+    }
+}

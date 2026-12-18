@@ -250,7 +250,7 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
     BZ_D(18) = bozo::sx32(BZ_W(29) + 0x10u);
     BZ_D(22) = 0x4e0000ull;
     BZ_D(30) = 0x4e0000ull;
-    BZ_D(23) = bozo::sx32(BZ_W(28) + 0xffffcf90u);
+    BZ_D(23) = bozo::sx32(BZ_GP(sym::clutOffs));
 L_15cafc:;
     BZ_D(4) = ld<uint64_t>(call, BZ_W(5));
     BZ_D(6) = ld<uint64_t>(call, (BZ_W(5) + 0x8u));
@@ -592,7 +592,7 @@ L_15d078:;
     BZ_D(21) = bozo::sx32(BZ_W(29) + 0x20u);
     BZ_D(18) = bozo::sx32(BZ_W(29) + 0x10u);
     BZ_D(22) = 0x4e0000ull;
-    BZ_D(23) = bozo::sx32(BZ_W(28) + 0xffffcf90u);
+    BZ_D(23) = bozo::sx32(BZ_GP(sym::clutOffs));
     BZ_D(30) = 0x4e0000ull;
 L_15d08c:;
     BZ_D(2) = 0x1a0000ull;
@@ -1322,7 +1322,7 @@ L_15dc10:;
 L_15dc3c:;
     BZ_D(19) = BZ_D(2) + BZ_D(0);
     BZ_D(4) = 0x500000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(4) + 0xffffe160u);
+    BZ_D(3) = bozo::sx32(BZ_W(4) + 0xffffe160u); // handle
     BZ_D(2) = bozo::sx32(BZ_W(18) << 2);
     BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
     st<uint32_t>(call, BZ_W(2), BZ_W(19)); if (call.callGuest(8, 0x21d228u, 0x15dc58u)) return;

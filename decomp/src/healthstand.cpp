@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -31,4 +32,29 @@ TMB_ROUTINE(0x1375e8, "prisonShipHasDocked__12HealthStands", leaf, v0)
 {
     call.write<int32_t>(sym::normalLevelOrPrisonShipDocked, 1);
     call.ret(1u);
+}
+
+// healthStandSetInert(int)
+TMB_ROUTINE(0x136d40, "healthStandSetInert__Fi", leaf, v0)
+{
+    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x70u));
+    call.write<int32_t>((product + sym::healthStand.address) + 0x68u, 0);
+    call.ret(sym::healthStand.address);
+
+    // The registers the original leaves.
+    call.leave(3, 0x70u); // v1
+    call.leave(4, (product + sym::healthStand.address)); // a0
+}
+
+// healthStandSetPrimed(int)
+TMB_ROUTINE(0x136d60, "healthStandSetPrimed__Fi", leaf, v0)
+{
+    const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, call.arg(0), 0x70u));
+    call.write<int32_t>((product + sym::healthStand.address) + 0x68u, 1);
+    call.write<int32_t>((product + sym::healthStand.address) + 0x64u, 0);
+    call.ret(sym::healthStand.address);
+
+    // The registers the original leaves.
+    call.leave(3, 1u); // v1
+    call.leave(4, (product + sym::healthStand.address)); // a0
 }

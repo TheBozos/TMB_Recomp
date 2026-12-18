@@ -3459,24 +3459,4 @@ L_1bce90:;
 TMB_RESUMES(0x1bce78, 0x1bce90u);
 
 TMB_WAITS(0x1bce78);
-// snd_GetDopplerPitchMod
-TMB_ROUTINE(0x1bcea0, "snd_GetDopplerPitchMod", leaf, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1bceb4u: goto L_1bceb4;
-    default: break;
-    }
-    BZ_D(5) = bozo::sx32(BZ_W(0) + 0x5f4u);
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x2e5u);
-    BZ_D(2) = bozo::mult(ctx->hi, ctx->lo, BZ_W(4), BZ_W(5));
-    { const bool c = BZ_D(3) == BZ_D(0); if (c) { ctx->pc = 0x1bceb0u; bozo_break(rdram, ctx, rt, 0x7u); goto L_1bceb4; } }
-L_1bceb4:;
-    bozo::div(ctx->hi, ctx->lo, BZ_W(2), BZ_W(3));
-    BZ_D(2) = ctx->lo;
-    { return; }
-}
-TMB_RESUMES(0x1bcea0, 0x1bceb4u);
-
 }

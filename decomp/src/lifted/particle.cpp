@@ -4187,45 +4187,6 @@ L_1e38b0:;
 }
 TMB_RESUMES(0x1e3780, 0x1e37d0u, 0x1e37d4u, 0x1e37e8u, 0x1e3804u, 0x1e3838u, 0x1e387cu, 0x1e3880u, 0x1e3894u, 0x1e38b0u);
 
-// particleSetBurningManPoint__FP8_fvectori
-TMB_ROUTINE(0x1e38f0, "particleSetBurningManPoint__FP8_fvectori", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1e3930u: goto L_1e3930;
-    case 0x1e394cu: goto L_1e394c;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    BZ_D(2) = BZ_SD(5) < 15ll ? 1u : 0u;
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(17) = BZ_D(4) + BZ_D(0);
-    { const bool c = BZ_D(2) == BZ_D(0); st<uint64_t>(call, BZ_W(29), BZ_D(16)); if (c) { goto L_1e394c; } }
-    BZ_D(16) = 0x680000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(5) << 4);
-    BZ_D(16) = bozo::sx32(BZ_W(16) + 0x77b0u); // burningManSkelNew
-    BZ_D(4) = 0x680000ull;
-    BZ_D(16) = bozo::sx32(BZ_W(2) + BZ_W(16));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x78a0u); // burningManSkelOld
-    BZ_D(5) = BZ_D(16) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(BZ_W(2) + BZ_W(4)); if (call.callGuest(8, 0x1daf88u, 0x1e3930u)) return; // mathfCopyVector__FP8_fvectorT0
-L_1e3930:;
-    BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_D(5) = BZ_D(17) + BZ_D(0);
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); call.jumpGuest(0x1daf88u); return; /* mathfCopyVector__FP8_fvectorT0 */
-L_1e394c:;
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x1e38f0, 0x1e3930u, 0x1e394cu);
-
 // particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvectorT5T5
 TMB_ROUTINE(0x1e3960, "particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvectorT5T5", calls, none)
 {

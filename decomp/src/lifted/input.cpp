@@ -1481,63 +1481,6 @@ L_1d82ac:;
 }
 TMB_RESUMES(0x1d80b8, 0x1d8144u, 0x1d8178u, 0x1d817cu, 0x1d81ccu, 0x1d81d0u, 0x1d8200u, 0x1d8240u, 0x1d8288u, 0x1d82acu);
 
-// inputGetPadAnalog__Fi
-TMB_ROUTINE(0x1d84a0, "inputGetPadAnalog__Fi", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1d84dcu: goto L_1d84dc;
-    case 0x1d84ecu: goto L_1d84ec;
-    case 0x1d8504u: goto L_1d8504;
-    case 0x1d851cu: goto L_1d851c;
-    case 0x1d8530u: goto L_1d8530;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    BZ_D(2) = 0x670000ull;
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffcc0u); // padReady
-    BZ_D(17) = BZ_D(4) + BZ_D(0);
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(3) = bozo::sx32(BZ_W(17) << 2);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(3)));
-    { const bool c = BZ_D(2) == BZ_D(0); BZ_D(16) = BZ_D(0) + BZ_D(0); if (c) { goto L_1d8530; } }
-    BZ_D(4) = bozo::sx32(BZ_W(0) + 0x2u);
-    BZ_D(5) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x1d8da8u, 0x1d84dcu)) return; // inputFixAnalogValue__Fii
-L_1d84dc:;
-    BZ_D(16) = BZ_D(2) & 0xffull;
-    BZ_D(4) = bozo::sx32(BZ_W(0) + 0x3u);
-    BZ_D(5) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x1d8da8u, 0x1d84ecu)) return; // inputFixAnalogValue__Fii
-L_1d84ec:;
-    BZ_D(2) = BZ_D(2) & 0xffull;
-    BZ_D(4) = BZ_D(0) + BZ_D(0);
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 8);
-    BZ_D(5) = BZ_D(17) + BZ_D(0);
-    BZ_D(16) = BZ_D(16) | BZ_D(2); if (call.callGuest(8, 0x1d8da8u, 0x1d8504u)) return; // inputFixAnalogValue__Fii
-L_1d8504:;
-    BZ_D(2) = BZ_D(2) & 0xffull;
-    BZ_D(5) = BZ_D(17) + BZ_D(0);
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 16);
-    BZ_D(4) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(16) = BZ_D(16) | BZ_D(2); if (call.callGuest(8, 0x1d8da8u, 0x1d851cu)) return; // inputFixAnalogValue__Fii
-L_1d851c:;
-    BZ_D(3) = 0xff0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 24);
-    BZ_D(3) = BZ_D(3) | 0xffffull;
-    BZ_D(16) = BZ_D(16) & BZ_D(3);
-    BZ_D(16) = BZ_D(16) | BZ_D(2);
-L_1d8530:;
-    BZ_D(2) = BZ_D(16) + BZ_D(0);
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x1d84a0, 0x1d84dcu, 0x1d84ecu, 0x1d8504u, 0x1d851cu, 0x1d8530u);
-
 // inputSetInputMode__Fi
 TMB_ROUTINE(0x1d8548, "inputSetInputMode__Fi", calls, none)
 {

@@ -1887,38 +1887,4 @@ L_1394e0:;
 TMB_RESUMES(0x139390, 0x1393c4u, 0x139418u, 0x139438u, 0x139458u, 0x13946cu, 0x139484u, 0x139498u, 0x1394a8u, 0x1394b8u, 0x1394dcu, 0x1394e0u);
 
 TMB_WAITS(0x139390);
-// GetHeading__10HelicopterP8_fvectorT1
-TMB_ROUTINE(0x1394f8, "GetHeading__10HelicopterP8_fvectorT1", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x13952cu: goto L_13952c;
-    case 0x139534u: goto L_139534;
-    case 0x139540u: goto L_139540;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffe0u);
-    BZ_F(3) = BZ_W(0);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    BZ_F(1) = ld<uint32_t>(call, BZ_W(6));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(5) + 0x4u));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(6) + 0x4u));
-    BZ_F(13) = bozo::fsub(ctx, BZ_F(2), BZ_F(0));
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(5));
-    bozo::fcompare(ctx, bozo::ps2f::eq(BZ_F(13), BZ_F(3)));
-    { const bool c = !bozo::fcond(ctx); BZ_F(12) = bozo::fsub(ctx, BZ_F(1), BZ_F(0)); if (c) { goto L_13952c; } }
-    BZ_F(13) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9268u));
-L_13952c:;
-     if (call.callGuest(8, 0x213ca0u, 0x139534u)) return; // atan2f
-L_139534:;
-    st<uint32_t>(call, BZ_W(29), BZ_F(0));
-    BZ_D(4) = BZ_D(29) + BZ_D(0); if (call.callGuest(8, 0x1bffc8u, 0x139540u)) return; // boundFAngle__FPf
-L_139540:;
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(29));
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
-}
-TMB_RESUMES(0x1394f8, 0x13952cu, 0x139534u, 0x139540u);
-
 }

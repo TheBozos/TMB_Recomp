@@ -1285,3 +1285,188 @@ TMB_ROUTINE(0x1dc0b8, "mathfOrthonormalizeOverTime__FPA3_fPi", calls, none)
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1dc0b8, 0x1dc128u, 0x1dc144u, 0x1dc158u);
+
+// float mathfRandf(float a, float b): a random float between the two (the lower first): low + (high - low) * (rand()
+// & 0x3fff) / 16384. f20, f21 the two across the call.
+TMB_ROUTINE(0x1dc1d0, "mathfRandf__Fff", calls, f0)
+{
+    enum
+    {
+        at = 1, v0 = 2, ra = 31
+    };
+    constexpr uint32_t kRand = 0x21d228, kDrawn = 0x1dc208;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    if (call.from != kDrawn)
+    {
+        call.open64(0x20, {{ra, 0}});
+        call.write<uint32_t>(call.sp() + 0x18, f[21]);
+        call.write<uint32_t>(call.sp() + 0x10, f[20]);
+        f[21] = f[12];
+        f[20] = f[13];
+        bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
+        if (bozo::fcond(ctx))
+        {
+            f[13] = f[21];
+            f[21] = f[20];
+            f[20] = f[13];
+        }
+        if (call.callGuest(8, kRand, kDrawn))
+            return;
+    }
+    call.leave64(v0, call.reg64(v0) & 0x3fff);
+    f[0] = bozo::fsub(ctx, f[20], f[21]);
+    f[13] = bozo::ps2f::fromInt(call.reg(v0));
+    call.leave(at, 0x38800000);
+    f[1] = 0x38800000;
+    f[0] = bozo::fmul(ctx, f[0], f[13]);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    f[0] = bozo::fadd(ctx, f[21], f[0]);
+    f[20] = call.read<uint32_t>(call.sp() + 0x10);
+    f[21] = call.read<uint32_t>(call.sp() + 0x18);
+    call.close64(0x20, {{ra, 0}});
+}
+TMB_RESUMES(0x1dc1d0, 0x1dc208u);
+
+// void mathfRotationFromVector(_fvector *angles, _fvector *v): the angles pointing along v: x = atan2(v.z, |v.xy|),
+// y = 0, z = atan2(v.x, v.y). s0 v, s1 angles.
+TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSqrtf = 0x2142d0, kAtan2f = 0x213ca0, kRooted = 0x1dbddc, kPitch = 0x1dbde8, kHeading = 0x1dbdfc
+    };
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+    {
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.move(s0, a1);
+        const uint32_t v = call.reg(s0);
+        f[1] = call.read<uint32_t>(v);
+        f[0] = call.read<uint32_t>(v + 4);
+        f[1] = bozo::fmul(ctx, f[1], f[1]);
+        f[0] = bozo::fmul(ctx, f[0], f[0]);
+        f[12] = bozo::fadd(ctx, f[1], f[0]);
+        f[0] = bozo::fsqrt(ctx, f[12]);
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
+        const bool number = bozo::fcond(ctx);
+        call.move(s1, a0);
+        if (!number && call.callGuest(8, kSqrtf, kRooted))
+            return;
+        [[fallthrough]];
+    }
+    case kRooted:
+        f[12] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[13] = f[0];
+        if (call.callGuest(8, kAtan2f, kPitch))
+            return;
+        [[fallthrough]];
+    case kPitch:
+        call.write<uint32_t>(call.reg(s1), f[0]);
+        call.write<uint32_t>(call.reg(s1) + 4, 0);
+        f[13] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[12] = call.read<uint32_t>(call.reg(s0));
+        if (call.callGuest(8, kAtan2f, kHeading))
+            return;
+        [[fallthrough]];
+    case kHeading:
+        call.write<uint32_t>(call.reg(s1) + 8, f[0]);
+        break;
+    default:
+        break;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1dbd98, 0x1dbddcu, 0x1dbde8u, 0x1dbdfcu);
+
+// void mathfNormalizeColumns(float m[4][4]): each of the 3x3's columns made unit length (a column shorter than the
+// constant at 0x4fa650 becomes (0, 0, 1)). s0 the column's last element, s1 the columns left; f20 1, f21 the least.
+TMB_ROUTINE(0x1da840, "mathfNormalizeColumns__FPA3_f", calls, none)
+{
+    enum
+    {
+        at = 1, a0 = 4, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kSqrtf = 0x2142d0, kColumn = 0x1da870, kRooted = 0x1da8ac, kLeast = 0x4fa650;
+    constexpr uint32_t kOne = 0x3f800000;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x40, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.write<uint32_t>(call.sp() + 0x38, f[21]);
+        call.write<uint32_t>(call.sp() + 0x30, f[20]);
+        call.leave(s1, 2);
+        call.leave(s0, call.reg(a0) + 0x20);
+        f[21] = call.read<uint32_t>(kLeast);
+        call.leave(at, kOne);
+        f[20] = kOne;
+        break;
+    case kColumn:
+        break;
+    case kRooted:
+        goto rooted;
+    default:
+        return;
+    }
+    for (;;)
+    {
+        {
+            const uint32_t last = call.reg(s0);
+            f[0] = call.read<uint32_t>(last - 0x20);
+            f[2] = call.read<uint32_t>(last - 0x10);
+            f[0] = bozo::fmul(ctx, f[0], f[0]);
+            f[1] = call.read<uint32_t>(last);
+            f[2] = bozo::fmul(ctx, f[2], f[2]);
+            f[1] = bozo::fmul(ctx, f[1], f[1]);
+            f[0] = bozo::fadd(ctx, f[0], f[2]);
+            f[12] = bozo::fadd(ctx, f[0], f[1]);
+            f[0] = bozo::fsqrt(ctx, f[12]);
+            bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
+            if (!bozo::fcond(ctx) && call.callGuest(8, kSqrtf, kRooted))
+                return;
+        }
+    rooted:
+        {
+            const uint32_t last = call.reg(s0);
+            bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
+            if (bozo::fcond(ctx))
+            {
+                call.write<uint32_t>(last - 0x20, 0);
+                call.write<uint32_t>(last - 0x10, 0);
+                call.write<uint32_t>(last, f[20]);
+            }
+            else
+            {
+                f[1] = bozo::fdiv(ctx, f[20], f[0]);
+                f[2] = call.read<uint32_t>(last - 0x20);
+                f[3] = call.read<uint32_t>(last - 0x10);
+                f[0] = call.read<uint32_t>(last);
+                f[2] = bozo::fmul(ctx, f[2], f[1]);
+                f[0] = bozo::fmul(ctx, f[0], f[1]);
+                f[3] = bozo::fmul(ctx, f[3], f[1]);
+                call.write<uint32_t>(last - 0x20, f[2]);
+                call.write<uint32_t>(last, f[0]);
+                call.write<uint32_t>(last - 0x10, f[3]);
+            }
+        }
+        call.leave(s1, call.reg(s1) - 1);
+        call.leave(s0, call.reg(s0) + 4);
+        if (static_cast<int32_t>(call.reg(s1)) < 0)
+            break;
+        if (call.checkpoint(32, kColumn))
+            return;
+    }
+    f[21] = call.read<uint32_t>(call.sp() + 0x38);
+    f[20] = call.read<uint32_t>(call.sp() + 0x30);
+    call.close64(0x40, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1da840, 0x1da870u, 0x1da8acu);

@@ -7,45 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// tdTest__FP8_fvectorP9_tdResult
-TMB_ROUTINE(0x1eeb30, "tdTest__FP8_fvectorP9_tdResult", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1eeb7cu: goto L_1eeb7c;
-    case 0x1eeb88u: goto L_1eeb88;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::tdEpNode)));
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(17) = BZ_D(5) + BZ_D(0);
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(16) = BZ_D(4) + BZ_D(0);
-    { const bool c = BZ_D(2) == BZ_D(0); st<uint32_t>(call, BZ_GP(sym::gNumVols), BZ_W(0)); if (c) { goto L_1eeb88; } }
-    BZ_D(2) = 0x750000ull;
-    st<uint32_t>(call, BZ_GP(sym::tdStackIdx), BZ_W(0));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffff84c0u); // tdCurStack
-    BZ_D(4) = bozo::sx32(BZ_GP(sym::tdEpNode));
-    st<uint8_t>(call, (BZ_W(2) + 0x1eu), static_cast<uint8_t>(BZ_W(0)));
-    BZ_D(5) = BZ_D(16) + BZ_D(0);
-    st<uint16_t>(call, (BZ_W(2) + 0x1au), static_cast<uint16_t>(BZ_W(0)));
-    BZ_D(6) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(7) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x1eec38u, 0x1eeb7cu)) return; // tdPush__FPP9_hierheadP8_fvectorUiP17_animCharInstance
-L_1eeb7c:;
-    BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_D(5) = BZ_D(17) + BZ_D(0); if (call.callGuest(8, 0x1eec98u, 0x1eeb88u)) return; // tdTraverse__FP8_fvectorP9_tdResult
-L_1eeb88:;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::gNumVols)));
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x1eeb30, 0x1eeb7cu, 0x1eeb88u);
-
 // tdTraverse__FP8_fvectorP9_tdResult
 TMB_ROUTINE(0x1eec98, "tdTraverse__FP8_fvectorP9_tdResult", calls, none)
 {

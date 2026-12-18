@@ -143,3 +143,18 @@ TMB_ROUTINE(0x140828, "GetIdColor__3HudiPUcT2T2", calls, none)
     }
 }
 TMB_RESUMES(0x140828, 0x140960u, 0x140a78u);
+
+// void Hud::GetBlipColor(int id, int slot): a player id's colour into the slot's red, green and blue bytes
+// (this + 0x340, + 0x3a4, + 0x408, one per slot), by GetIdColor (jumped to).
+TMB_ROUTINE(0x140808, "GetBlipColor__3Hudii", calls, none)
+{
+    enum
+    {
+        a0 = 4, a2 = 6, a3 = 7, t0 = 8
+    };
+    const uint32_t hud = call.reg(a0), slot = call.reg(a2);
+    call.leave(t0, hud + slot + 0x408);
+    call.leave(a2, hud + slot + 0x340);
+    call.leave(a3, hud + slot + 0x3a4);
+    call.jumpGuest(0x140828); // GetIdColor
+}

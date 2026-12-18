@@ -472,3 +472,53 @@ TMB_ROUTINE(0x1fdbb0, "viewGameIsInRearViewMode__Fv", calls, v0)
     }
 }
 TMB_RESUMES(0x1fdbb0, 0x1fdbc8u);
+
+// int viewGetScreenDisplay(void): how the screen is split for the current view layout (viewInfo + 8; the original's
+// jump table at 0x4f35c0): 2 for layouts 1, 2, 5, 6, 15, 16; 1 for 3, 4, 7, 8; 0 otherwise.
+TMB_ROUTINE(0x1fe510, "viewGetScreenDisplay__Fv", leaf, v0)
+{
+    enum
+    {
+        v1 = 3, a0 = 4
+    };
+    static constexpr uint8_t kDisplay[17] = {0, 2, 2, 1, 1, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 2, 2};
+    constexpr uint32_t kTable = 0x4f35c0;
+    const uint32_t layout = call.read<uint32_t>(sym::viewInfo + 8);
+    call.leave(a0, layout);
+    call.leave(v1, layout < 17);
+    if (layout >= 17)
+        return call.ret(0);
+    call.leave(v1, kTable + (layout << 2));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.ret(kDisplay[layout]);
+}
+
+// void viewApplySwap(float m[4][4], float src[4][4]): src with its second and third rows swapped, the new second
+// row negated (rows 0 and 3 copied whole).
+TMB_ROUTINE(0x1fd8e8, "viewApplySwap__FPA3_fT0", leaf, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5
+    };
+    uint32_t *f = call.ctx->fu;
+    const uint32_t m = call.reg(a0), src = call.reg(a1);
+    uint32_t quad[4];
+    for (int i = 0; i < 4; ++i)
+        quad[i] = call.read<uint32_t>(src + 0x30 + 4 * i);
+    for (uint32_t i = 0; i < 4; ++i)
+        call.write<uint32_t>(m + 4 * i, call.read<uint32_t>(src + 4 * i));
+    for (uint32_t i = 0; i < 4; ++i)
+        call.write<uint32_t>(m + 0x30 + 4 * i, quad[i]);
+    call.leaveQuad(v0, quad);
+    for (uint32_t i = 0; i < 4; ++i)
+    {
+        f[i & 1] = call.read<uint32_t>(src + 0x20 + 4 * i) ^ 0x80000000u;
+        call.write<uint32_t>(m + 0x10 + 4 * i, f[i & 1]);
+    }
+    for (uint32_t i = 0; i < 4; ++i)
+    {
+        f[i & 1] = call.read<uint32_t>(src + 0x10 + 4 * i);
+        call.write<uint32_t>(m + 0x20 + 4 * i, f[i & 1]);
+    }
+}

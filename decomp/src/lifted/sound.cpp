@@ -34442,43 +34442,6 @@ L_186a40:;
 TMB_RESUMES(0x186a10, 0x186a38u, 0x186a40u);
 
 TMB_WAITS(0x186a10);
-// findApproachingSpeed__FP8_fvectorPiPf
-TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x186a80u: goto L_186a80;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::game)));
-    BZ_D(2) = 0x140000ull;
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(17));
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    BZ_D(2) = BZ_D(2) | 0xc0d0ull;
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
-    BZ_D(17) = BZ_D(5) + BZ_D(0);
-    BZ_D(16) = BZ_D(6) + BZ_D(0);
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(3) + 0x42c0u)));
-    BZ_D(5) = BZ_D(4) + BZ_D(0);
-    BZ_D(4) = bozo::sx32(BZ_W(2) + 0x1d0u); if (call.callGuest(8, 0x1dbb28u, 0x186a80u)) return; // mathfManhatDist__FP8_fvectorT0
-L_186a80:;
-    BZ_F(1) = ld<uint32_t>(call, BZ_W(16));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(28) + 0xffffa360u));
-    BZ_F(1) = bozo::fsub(ctx, BZ_F(1), BZ_F(0));
-    st<uint32_t>(call, BZ_W(16), BZ_F(0));
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(1), BZ_F(2));
-    BZ_F(0) = bozo::ps2f::toInt(BZ_F(1));
-    st<uint32_t>(call, BZ_W(17), BZ_F(0));
-    BZ_D(17) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x186a48, 0x186a80u);
-
 // calcCheapDualMonoMixPan__Fi
 TMB_ROUTINE(0x186ab0, "calcCheapDualMonoMixPan__Fi", leaf, none)
 {

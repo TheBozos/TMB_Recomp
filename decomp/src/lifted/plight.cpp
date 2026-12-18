@@ -100,60 +100,6 @@ L_1eb118:;
 }
 TMB_RESUMES(0x1eb0f0, 0x1eb100u, 0x1eb118u);
 
-// plightSetDirection__FP11_pointlightfff
-TMB_ROUTINE(0x1eb1a0, "plightSetDirection__FP11_pointlightfff", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x1eb1ecu: goto L_1eb1ec;
-    case 0x1eb1f4u: goto L_1eb1f4;
-    case 0x1eb1fcu: goto L_1eb1fc;
-    case 0x1eb204u: goto L_1eb204;
-    case 0x1eb21cu: goto L_1eb21c;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffc0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(16));
-    st<uint32_t>(call, (BZ_W(29) + 0x38u), BZ_F(23));
-    BZ_D(16) = BZ_D(4) + BZ_D(0);
-    st<uint32_t>(call, (BZ_W(29) + 0x30u), BZ_F(22));
-    BZ_F(23) = BZ_F(13);
-    st<uint32_t>(call, (BZ_W(29) + 0x28u), BZ_F(21));
-    BZ_F(22) = BZ_F(12);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(31));
-    BZ_F(21) = BZ_F(14);
-    { const bool c = BZ_D(16) == BZ_D(0); st<uint32_t>(call, (BZ_W(29) + 0x20u), BZ_F(20)); if (c) { goto L_1eb21c; } }
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(23), BZ_F(23));
-    BZ_F(20) = bozo::fmul(ctx, BZ_F(22), BZ_F(22));
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(21), BZ_F(21));
-    BZ_F(20) = bozo::fadd(ctx, BZ_F(20), BZ_F(0));
-    BZ_F(20) = bozo::fadd(ctx, BZ_F(20), BZ_F(1));
-    BZ_F(12) = BZ_F(20); if (call.callGuest(8, 0x219b38u, 0x1eb1ecu)) return; // fptodp
-L_1eb1ec:;
-    BZ_F(12) = BZ_F(20); if (call.callGuest(8, 0x219b38u, 0x1eb1f4u)) return; // fptodp
-L_1eb1f4:;
-    BZ_D(4) = BZ_D(2) + BZ_D(0); if (call.callGuest(8, 0x213b90u, 0x1eb1fcu)) return;
-L_1eb1fc:;
-    BZ_D(4) = BZ_D(2) + BZ_D(0); if (call.callGuest(8, 0x2187e8u, 0x1eb204u)) return; // dptofp
-L_1eb204:;
-    BZ_F(1) = bozo::fdiv(ctx, BZ_F(21), BZ_F(0));
-    BZ_F(2) = bozo::fdiv(ctx, BZ_F(22), BZ_F(0));
-    BZ_F(0) = bozo::fdiv(ctx, BZ_F(23), BZ_F(0));
-    st<uint32_t>(call, (BZ_W(16) + 0x18u), BZ_F(1));
-    st<uint32_t>(call, (BZ_W(16) + 0x10u), BZ_F(2));
-    st<uint32_t>(call, (BZ_W(16) + 0x14u), BZ_F(0));
-L_1eb21c:;
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
-    BZ_F(23) = ld<uint32_t>(call, (BZ_W(29) + 0x38u));
-    BZ_F(22) = ld<uint32_t>(call, (BZ_W(29) + 0x30u));
-    BZ_F(21) = ld<uint32_t>(call, (BZ_W(29) + 0x28u));
-    BZ_F(20) = ld<uint32_t>(call, (BZ_W(29) + 0x20u));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); return; }
-}
-TMB_RESUMES(0x1eb1a0, 0x1eb1ecu, 0x1eb1f4u, 0x1eb1fcu, 0x1eb204u, 0x1eb21cu);
-
 // plightSetBeamAngle__FP11_pointlightf
 TMB_ROUTINE(0x1eb240, "plightSetBeamAngle__FP11_pointlightf", calls, none)
 {

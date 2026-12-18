@@ -442,3 +442,36 @@ cosine:
     call.close64(kFrame, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1df890, 0x1df8d0u, 0x1df934u, 0x1df94cu, 0x1df990u, 0x1df9a0u);
+
+// void particleSetBurningManPoint(_fvector *point, int joint): a joint (0 to 14) of the burning man's skeleton moved:
+// its new position (burningManSkelNew) kept as the old (burningManSkelOld) and the point copied in (mathfCopyVector
+// twice, the second jumped to). s0 the joint's new entry, s1 point.
+TMB_ROUTINE(0x1e38f0, "particleSetBurningManPoint__FP8_fvectori", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kCopyVector = 0x1daf88, kKept = 0x1e3930;
+    if (call.from != kKept)
+    {
+        call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
+        const int32_t joint = static_cast<int32_t>(call.reg(a1));
+        call.leave(v0, joint < 15);
+        call.move(s1, a0);
+        if (joint >= 15)
+            return call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+        const uint32_t offset = static_cast<uint32_t>(joint) << 4;
+        call.leave(v0, offset);
+        call.leave(s0, offset + sym::burningManSkelNew);
+        call.move(a1, s0);
+        call.leave(a0, offset + sym::burningManSkelOld);
+        if (call.callGuest(8, kCopyVector, kKept))
+            return;
+    }
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+    call.jumpGuest(kCopyVector);
+}
+TMB_RESUMES(0x1e38f0, 0x1e3930u);

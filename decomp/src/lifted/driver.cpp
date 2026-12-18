@@ -978,47 +978,6 @@ L_126940:;
 }
 TMB_RESUMES(0x126850, 0x126880u, 0x126888u, 0x12689cu, 0x1268a0u, 0x1268c4u, 0x1268ccu, 0x1268f0u, 0x1268fcu, 0x126918u, 0x126938u, 0x126940u);
 
-// driverUpdatePointInfo__6Driver
-TMB_ROUTINE(0x126960, "driverUpdatePointInfo__6Driver", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x126984u: goto L_126984;
-    case 0x126990u: goto L_126990;
-    case 0x1269b4u: goto L_1269b4;
-    case 0x1269c0u: goto L_1269c0;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xffffffd0u);
-    st<uint64_t>(call, (BZ_W(29) + 0x10u), BZ_D(16));
-    st<uint64_t>(call, (BZ_W(29) + 0x20u), BZ_D(31));
-    BZ_D(16) = BZ_D(4) + BZ_D(0);
-    BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_D(5) = bozo::sx32(BZ_W(16) + 0x10u);
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(16) + 0x174u)));
-    BZ_D(6) = bozo::sx32(BZ_W(6) + 0x10u); if (call.callGuest(8, 0x1daf28u, 0x126984u)) return; // mathfSubVector__FP8_fvectorT0T0
-L_126984:;
-    BZ_D(4) = BZ_D(29) + BZ_D(0);
-    BZ_D(5) = BZ_D(0) + BZ_D(0); if (call.callGuest(8, 0x1dbbf0u, 0x126990u)) return; // mathfManhatDist2D__FP8_fvectorT0
-L_126990:;
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(29) + 0x4u));
-    BZ_F(1) = BZ_W(0);
-    bozo::fcompare(ctx, bozo::ps2f::eq(BZ_F(2), BZ_F(1)));
-    { const bool c = !bozo::fcond(ctx); st<uint32_t>(call, (BZ_W(16) + 0x4cu), BZ_F(0)); if (c) { goto L_1269b4; } }
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(28) + 0xffff8de8u));
-    st<uint32_t>(call, (BZ_W(29) + 0x4u), BZ_F(0));
-L_1269b4:;
-    BZ_F(12) = ld<uint32_t>(call, BZ_W(29));
-    BZ_F(13) = ld<uint32_t>(call, (BZ_W(29) + 0x4u)); if (call.callGuest(8, 0x213ca0u, 0x1269c0u)) return; // atan2f
-L_1269c0:;
-    st<uint32_t>(call, (BZ_W(16) + 0x48u), BZ_F(0));
-    BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
-    BZ_D(16) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
-}
-TMB_RESUMES(0x126960, 0x126984u, 0x126990u, 0x1269b4u, 0x1269c0u);
-
 // driverGetNextPoint__6Driveri
 TMB_ROUTINE(0x1269d8, "driverGetNextPoint__6Driveri", calls, none)
 {

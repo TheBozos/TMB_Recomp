@@ -206,3 +206,40 @@ TMB_ROUTINE(0x186e68, "calculateRangedVolume__FP8_fvectorT0ii", calls, v0)
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x186e68, 0x186e84u);
+
+// void findApproachingSpeed(_fvector *source, int *speed, float *distance): how fast a sound comes toward the
+// listener (the game's listening vehicle, game + 0x1502c0 + 0x1d0): the distance (mathfManhatDist) less than last
+// time (*distance, then replaced) times the constant at 0x4f91d0, as an int in *speed. s0 distance, s1 speed.
+TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kManhatDist = 0x1dbb28, kMeasured = 0x186a80, kScale = 0x4f91d0;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    if (call.from != kMeasured)
+    {
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.leave(v0, 0x14c0d0);
+        call.leave(v1, call.read<uint32_t>(sym::game) + 0x14c0d0);
+        call.move(s1, a1);
+        call.move(s0, a2);
+        call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x42c0));
+        call.move(a1, a0);
+        call.leave(a0, call.reg(v0) + 0x1d0);
+        if (call.callGuest(8, kManhatDist, kMeasured))
+            return;
+    }
+    const uint32_t distance = call.reg(s0);
+    f[1] = call.read<uint32_t>(distance);
+    f[2] = call.read<uint32_t>(kScale);
+    f[1] = bozo::fsub(ctx, f[1], f[0]);
+    call.write<uint32_t>(distance, f[0]);
+    f[1] = bozo::fmul(ctx, f[1], f[2]);
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.write<uint32_t>(call.reg(s1), f[0]);
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x186a48, 0x186a80u);

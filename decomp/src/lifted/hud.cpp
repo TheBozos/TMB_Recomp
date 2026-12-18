@@ -6403,20 +6403,6 @@ L_1407d4:;
 }
 TMB_RESUMES(0x1402a0, 0x14033cu, 0x140340u, 0x140344u, 0x14037cu, 0x1403c8u, 0x1403d0u, 0x140420u, 0x140448u, 0x140474u, 0x140480u, 0x14048cu, 0x140494u, 0x140498u, 0x1404b4u, 0x1404c4u, 0x1404d4u, 0x1404dcu, 0x1404ecu, 0x1404fcu, 0x14050cu, 0x14051cu, 0x140524u, 0x140534u, 0x140544u, 0x140554u, 0x140560u, 0x140568u, 0x14056cu, 0x1405a0u, 0x1405b0u, 0x1405bcu, 0x1405e0u, 0x1405e4u, 0x1405e8u, 0x140650u, 0x14069cu, 0x1406acu, 0x1406b8u, 0x1406c0u, 0x1406ecu, 0x1407acu, 0x1407b0u, 0x1407d0u, 0x1407d4u);
 
-// GetBlipColor__3Hudii
-TMB_ROUTINE(0x140808, "GetBlipColor__3Hudii", calls, none)
-{
-    TMB_LIFTED;
-    BZ_D(7) = BZ_D(6) + BZ_D(0);
-    BZ_D(8) = bozo::sx32(BZ_W(7) + 0x408u);
-    BZ_D(6) = bozo::sx32(BZ_W(7) + 0x340u);
-    BZ_D(7) = bozo::sx32(BZ_W(7) + 0x3a4u);
-    BZ_D(6) = bozo::sx32(BZ_W(4) + BZ_W(6));
-    BZ_D(7) = bozo::sx32(BZ_W(4) + BZ_W(7));
-    BZ_D(8) = bozo::sx32(BZ_W(4) + BZ_W(8)); call.jumpGuest(0x140828u); return; /* GetIdColor__3HudiPUcT2T2 */
-    call.jumpGuest(0x140828u); return; // falls through
-}
-
 // BuildChargeUpBar__3HudP6QwData
 TMB_ROUTINE(0x140aa8, "BuildChargeUpBar__3HudP6QwData", calls, none)
 {

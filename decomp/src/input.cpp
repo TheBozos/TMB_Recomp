@@ -350,3 +350,63 @@ analog:
     finish();
 }
 TMB_RESUMES(0x1d8380, 0x1d83c4u, 0x1d83d4u, 0x1d83e4u, 0x1d83f4u);
+
+// unsigned int inputGetPadAnalog(int pad): a ready pad's four analog axes packed in a word, each corrected by
+// inputFixAnalogValue: axis 2 in byte 0, 3 in byte 1, 0 in byte 2, 1 in byte 3; 0 for a pad not ready. s0 the word,
+// s1 the pad.
+TMB_ROUTINE(0x1d84a0, "inputGetPadAnalog__Fi", calls, v0)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, ra = 31
+    };
+    constexpr uint32_t kFixAnalogValue = 0x1d8da8;
+    static constexpr uint32_t kAxis[4] = {2, 3, 0, 1};
+    static constexpr uint32_t kReturn[4] = {0x1d84dc, 0x1d84ec, 0x1d8504, 0x1d851c};
+    int done = 0; // axes read
+    if (call.from == 0)
+    {
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.move(s1, a0);
+        const uint32_t ready = sym::padReady + (call.reg(s1) << 2);
+        call.leave(v1, ready);
+        call.leave(v0, call.read<uint32_t>(ready));
+        call.leave(s0, 0);
+        if (call.reg64(v0) == 0)
+        {
+            call.move(v0, s0);
+            return call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+        }
+    }
+    else
+        for (done = 1; kReturn[done - 1] != call.from; ++done)
+            ;
+    for (;; ++done)
+    {
+        if (done > 0)
+        {
+            const uint32_t value = call.reg(v0) & 0xff;
+            if (done == 1)
+                call.leave(s0, value);
+            else if (done < 4)
+            {
+                call.leave(v0, value << (8 * (done - 1)));
+                call.leave64(s0, call.reg64(s0) | call.reg64(v0));
+            }
+            else
+            {
+                call.leave(v1, 0xffffff);
+                call.leave(v0, call.reg(v0) << 24);
+                call.leave64(s0, (call.reg64(s0) & 0xffffff) | call.reg64(v0));
+                break;
+            }
+        }
+        call.leave(a0, kAxis[done]);
+        call.move(a1, s1);
+        if (call.callGuest(8, kFixAnalogValue, kReturn[done]))
+            return;
+    }
+    call.move(v0, s0);
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1d84a0, 0x1d84dcu, 0x1d84ecu, 0x1d8504u, 0x1d851cu);

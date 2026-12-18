@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -223,3 +224,81 @@ TMB_ROUTINE(0x1ec298, "plightRenderObj__Fv", leaf, v0)
         call.leave(3, ptLightsActive); // v1
     }
 }
+
+// void plightSetDirection(_pointlight *light, float x, float y, float z): the light's direction (+0x10) the vector
+// normalized, its length taken in double (fptodp, twice as the original does, sqrt at 0x213b90, dptofp). Nothing
+// without a light. s0 light; f20 the squared length, f21..f23 z, x, y.
+TMB_ROUTINE(0x1eb1a0, "plightSetDirection__FP11_pointlightfff", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFptodp = 0x219b38, kSqrt = 0x213b90, kDptofp = 0x2187e8,
+        kFirst = 0x1eb1ec, kSecond = 0x1eb1f4, kRooted = 0x1eb1fc, kLength = 0x1eb204
+    };
+    static constexpr struct
+    {
+        int reg;
+        uint32_t offset;
+    } kFloats[] = {{23, 0x38}, {22, 0x30}, {21, 0x28}, {20, 0x20}};
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x40, {{s0, 0}, {ra, 0x10}});
+        call.move(s0, a0);
+        for (const auto &k : kFloats)
+            call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
+        f[23] = f[13];
+        f[22] = f[12];
+        f[21] = f[14];
+        if (call.reg64(s0) == 0)
+            goto done;
+        f[0] = bozo::fmul(ctx, f[23], f[23]);
+        f[20] = bozo::fmul(ctx, f[22], f[22]);
+        f[1] = bozo::fmul(ctx, f[21], f[21]);
+        f[20] = bozo::fadd(ctx, f[20], f[0]);
+        f[20] = bozo::fadd(ctx, f[20], f[1]);
+        f[12] = f[20];
+        if (call.callGuest(8, kFptodp, kFirst))
+            return;
+        [[fallthrough]];
+    case kFirst:
+        f[12] = f[20];
+        if (call.callGuest(8, kFptodp, kSecond))
+            return;
+        [[fallthrough]];
+    case kSecond:
+        call.move(a0, v0);
+        if (call.callGuest(8, kSqrt, kRooted))
+            return;
+        [[fallthrough]];
+    case kRooted:
+        call.move(a0, v0);
+        if (call.callGuest(8, kDptofp, kLength))
+            return;
+        [[fallthrough]];
+    case kLength:
+    {
+        const uint32_t light = call.reg(s0);
+        f[1] = bozo::fdiv(ctx, f[21], f[0]);
+        f[2] = bozo::fdiv(ctx, f[22], f[0]);
+        f[0] = bozo::fdiv(ctx, f[23], f[0]);
+        call.write<uint32_t>(light + 0x18, f[1]);
+        call.write<uint32_t>(light + 0x10, f[2]);
+        call.write<uint32_t>(light + 0x14, f[0]);
+        break;
+    }
+    default:
+        break;
+    }
+done:
+    for (const auto &k : kFloats)
+        f[k.reg] = call.read<uint32_t>(call.sp() + k.offset);
+    call.close64(0x40, {{ra, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1eb1a0, 0x1eb1ecu, 0x1eb1f4u, 0x1eb1fcu, 0x1eb204u);

@@ -192,3 +192,51 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1eeff0, 0x1ef010u);
+
+// int tdTest(_fvector *point, _tdResult *results): the trigger volumes holding the point, into results; their count
+// (gNumVols). With a tree (tdEpNode), the stack is reset (tdStackIdx 0, tdCurStack's id +0x1a and kind +0x1e cleared),
+// the root pushed (tdPush(&tdEpNode, point, 1, 0)) and walked (tdTraverse). s0 point, s1 results.
+TMB_ROUTINE(0x1eeb30, "tdTest__FP8_fvectorP9_tdResult", calls, v0)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPush = 0x1eec38, kTraverse = 0x1eec98, kPushed = 0x1eeb7c, kWalked = 0x1eeb88
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
+        call.leave(v0, call.read<uint32_t>(sym::tdEpNode));
+        call.move(s1, a1);
+        call.move(s0, a0);
+        call.write<uint32_t>(sym::gNumVols, 0);
+        if (call.reg64(v0) == 0)
+            break;
+        call.leave(v0, sym::tdCurStack);
+        call.write<uint32_t>(sym::tdStackIdx, 0);
+        call.leave(a0, sym::tdEpNode);
+        call.write<uint8_t>(sym::tdCurStack + 0x1e, 0);
+        call.move(a1, s0);
+        call.write<uint16_t>(sym::tdCurStack + 0x1a, 0);
+        call.leave(a2, 1);
+        call.leave(a3, 0);
+        if (call.callGuest(8, kPush, kPushed))
+            return;
+        [[fallthrough]];
+    case kPushed:
+        call.move(a0, s0);
+        call.move(a1, s1);
+        if (call.callGuest(8, kTraverse, kWalked))
+            return;
+        break;
+    default:
+        break;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::gNumVols));
+    call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+}
+TMB_RESUMES(0x1eeb30, 0x1eeb7cu, 0x1eeb88u);

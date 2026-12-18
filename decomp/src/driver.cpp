@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -96,3 +97,65 @@ TMB_ROUTINE(0x128a00, "driverMustSnipe__6Driver", leaf, v0)
     call.leave(6, ((game + 0x1b3fe0u) + (value2 << 2))); // a2
     call.leave(7, (value3 << 2)); // a3
 }
+
+// void Driver::driverUpdatePointInfo(void): the way to the driver's target point (this + 0x174, its position +0x10)
+// from its own (+0x10), at sp (mathfSubVector): the flat distance (mathfManhatDist2D) in +0x4c and the heading to it
+// (atan2 of x over y, y the constant at 0x4f7c58 when 0) in +0x48. s0 this.
+TMB_ROUTINE(0x126960, "driverUpdatePointInfo__6Driver", calls, none)
+{
+    enum
+    {
+        a0 = 4, a1 = 5, a2 = 6, s0 = 16, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSubVector = 0x1daf28, kManhatDist2D = 0x1dbbf0, kAtan2f = 0x213ca0,
+        kWay = 0x126984, kDistance = 0x126990, kHeading = 0x1269c0
+    };
+    constexpr uint32_t kTinyY = 0x4f7c58;
+    auto *ctx = call.ctx;
+    uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
+        call.move(s0, a0);
+        call.leave(a0, call.sp());
+        call.leave(a1, call.reg(s0) + 0x10);
+        call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x174) + 0x10);
+        if (call.callGuest(8, kSubVector, kWay))
+            return;
+        [[fallthrough]];
+    case kWay:
+        call.leave(a0, call.sp());
+        call.leave(a1, 0);
+        if (call.callGuest(8, kManhatDist2D, kDistance))
+            return;
+        [[fallthrough]];
+    case kDistance:
+    {
+        const uint32_t sp = call.sp();
+        f[2] = call.read<uint32_t>(sp + 4);
+        f[1] = 0;
+        bozo::fcompare(ctx, bozo::ps2f::eq(f[2], f[1]));
+        call.write<uint32_t>(call.reg(s0) + 0x4c, f[0]);
+        if (bozo::fcond(ctx))
+        {
+            f[0] = call.read<uint32_t>(kTinyY);
+            call.write<uint32_t>(sp + 4, f[0]);
+        }
+        f[12] = call.read<uint32_t>(sp);
+        f[13] = call.read<uint32_t>(sp + 4);
+        if (call.callGuest(8, kAtan2f, kHeading))
+            return;
+        [[fallthrough]];
+    }
+    case kHeading:
+        call.write<uint32_t>(call.reg(s0) + 0x48, f[0]);
+        break;
+    default:
+        break;
+    }
+    call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
+}
+TMB_RESUMES(0x126960, 0x126984u, 0x126990u, 0x1269c0u);

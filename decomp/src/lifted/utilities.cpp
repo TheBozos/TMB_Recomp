@@ -618,14 +618,6 @@ TMB_RESUMES(0x1fc2a8, 0x1fc2e4u, 0x1fc2f4u, 0x1fc314u, 0x1fc3d8u, 0x1fc3e0u, 0x1
 
 TMB_PORT_ORIGINAL(0x1fc2a8);
 TMB_WAITS(0x1fc2a8);
-// getLoadbarPacket__Fv
-TMB_ROUTINE(0x1fc520, "getLoadbarPacket__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4e0000ull;
-    { BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffee30u); return; } // loadbarBuf
-}
-
 // initProgressBar__Fiiib
 TMB_ROUTINE(0x1fc530, "initProgressBar__Fiiib", calls, none)
 {

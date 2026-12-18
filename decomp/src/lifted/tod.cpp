@@ -1702,14 +1702,6 @@ L_1f8418:;
 }
 TMB_RESUMES(0x1f83f8, 0x1f8408u, 0x1f8418u);
 
-// todSetCurrentTOD__Ff
-TMB_ROUTINE(0x1f8428, "todSetCurrentTOD__Ff", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, BZ_GP(sym::hour), BZ_F(12));
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); return; }
-}
-
 // todSetSkyEntry__FP9_hierhead
 TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
 {
@@ -1983,13 +1975,6 @@ L_1f87a8:;
 }
 TMB_RESUMES(0x1f8748, 0x1f8770u, 0x1f87a4u, 0x1f87a8u);
 
-// DeleteEntry__12CTODLinkListi
-TMB_ROUTINE(0x1f87b8, "DeleteEntry__12CTODLinkListi", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
 // FindFreeNode__12CTODLinkList
 TMB_ROUTINE(0x1f87d0, "FindFreeNode__12CTODLinkList", calls, none)
 {
@@ -2013,13 +1998,6 @@ L_1f87f4:;
     { BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu); return; }
 }
 TMB_RESUMES(0x1f87d0, 0x1f87e0u, 0x1f87f4u);
-
-// SortList__12CTODLinkList
-TMB_ROUTINE(0x1f8808, "SortList__12CTODLinkList", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
 
 // _GLOBAL_$D$todLink
 TMB_ROUTINE(0x1f8830, "_GLOBAL_$D$todLink", calls, none)

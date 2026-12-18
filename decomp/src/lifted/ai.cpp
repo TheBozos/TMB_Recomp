@@ -4551,13 +4551,6 @@ L_1040b8:;
 }
 TMB_RESUMES(0x103f88, 0x103fc0u, 0x103fdcu, 0x103ff0u, 0x104014u, 0x104024u, 0x104064u, 0x1040a8u, 0x1040b0u, 0x1040b4u, 0x1040b8u);
 
-// aiGoingTooFast__7Vehicle
-TMB_ROUTINE(0x1040d8, "aiGoingTooFast__7Vehicle", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-}
-
 // aiLoseBeads__7Vehicle
 TMB_ROUTINE(0x1040e8, "aiLoseBeads__7Vehicle", leaf, none)
 {

@@ -1023,18 +1023,6 @@ L_152e90:;
 }
 TMB_RESUMES(0x152e10, 0x152e3cu, 0x152e4cu, 0x152e58u, 0x152e90u);
 
-// init__14CorpseStrategyP10Pedestrian
-TMB_ROUTINE(0x152ec8, "init__14CorpseStrategyP10Pedestrian", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu);
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x14u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(0)); return; }
-}
-
 // takeHit__14CorpseStrategyP8_fvectorii
 TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
 {

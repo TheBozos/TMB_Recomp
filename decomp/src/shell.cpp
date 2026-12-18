@@ -17,3 +17,30 @@ TMB_ROUTINE(0x162d68, "GetLevelName__5Shell", leaf, v0)
     call.leave(3, sym::levelName.address); // v1
     call.leave(4, (arg0 + 0x18000u)); // a0
 }
+
+// Shell::HasTimeElapsed()
+TMB_ROUTINE(0x160ea8, "HasTimeElapsed__5Shell", leaf, v0)
+{
+    call.ret(0u);
+}
+
+// Shell::ResetShellStats()
+TMB_ROUTINE(0x161028, "ResetShellStats__5Shell", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    call.write<int32_t>((call.arg(0) + 0x18000u) + 0x1e44u, 0);
+    call.write<int32_t>((call.arg(0) + 0x18000u) + 0x1e34u, 0);
+    call.write<int32_t>((call.arg(0) + 0x18000u) + 0x1e38u, 0);
+    call.write<int32_t>((call.arg(0) + 0x18000u) + 0x238cu, 0);
+    call.write<int32_t>((call.arg(0) + 0x18000u) + 0x1e40u, 0);
+    call.ret(0x18000u);
+
+    // The registers the original leaves.
+    call.leave(4, (arg0 + 0x18000u)); // a0
+}
+
+// Shell::Use30HzMode()
+TMB_ROUTINE(0x162d60, "Use30HzMode__5Shell", leaf, v0)
+{
+    call.ret(0u);
+}

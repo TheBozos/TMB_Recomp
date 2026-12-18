@@ -1,0 +1,234 @@
+// TMB decompilation: bit.c (the SDK's libmpeg), a bitstream reader over a ring buffer: a 64-bit window holding the
+// next bits, most significant first, refilled a byte at a time. Written by hand from the lifted routines.
+#include "tmb/decomp/routine.h"
+
+#include <cstdint>
+
+using tmb::decomp::Call;
+
+namespace
+{
+    // struct _sysbit
+    constexpr uint32_t kWindow = 0x00;      // uint64_t: the next bits, most significant first
+    constexpr uint32_t kOrigin = 0x08;      // uint8_t *: where the stream starts
+    constexpr uint32_t kNext = 0x0c;        // uint8_t *: the next byte to take into the window
+    constexpr uint32_t kBits = 0x10;        // int: bits in the window
+    constexpr uint32_t kPosition = 0x18;    // uint64_t: bits read since the origin
+    constexpr uint32_t kBufferStart = 0x20; // uint8_t *: the ring buffer
+    constexpr uint32_t kBufferEnd = 0x24;
+    constexpr uint32_t kBufferSize = 0x28;
+    constexpr int32_t kFull = 0x39; // the window is refilled while it holds fewer than 57 bits
+
+    constexpr uint32_t kNextBits = 0x20f0d0; // _sysbitNext
+    constexpr uint32_t kFlush = 0x20f0f0;    // _sysbitFlush
+
+    enum Reg
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, ra = 31
+    };
+
+    uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
+
+    // An address past the buffer's end wraps once to its start (sltu against the end; minus its size).
+    uint32_t wrapped(const Call &call, uint32_t bs, uint32_t at)
+    {
+        const bool inside = at < call.read<uint32_t>(bs + kBufferEnd);
+        call.leave(v1, inside);
+        if (inside)
+            return at;
+        const uint32_t size = call.read<uint32_t>(bs + kBufferSize);
+        call.leave(v0, size);
+        return at - size;
+    }
+}
+
+// void _sysbitInit(_sysbit *bs, uint8_t *at, uint8_t *buffer, int size): empty, then filled from `at`.
+TMB_ROUTINE(0x20f098, "_sysbitInit", calls, none)
+{
+    const uint32_t bs = call.arg(0), at = call.arg(1), buffer = call.arg(2), size = call.arg(3);
+    call.move(v0, a0);
+    call.move(t0, a1);
+    call.write<uint32_t>(bs + kNext, at);
+    call.write<uint32_t>(bs + kBufferEnd, buffer + size);
+    call.write<uint32_t>(bs + kBufferSize, size);
+    call.write<uint32_t>(bs + kOrigin, at);
+    call.write<uint64_t>(bs + kWindow, 0);
+    call.write<uint32_t>(bs + kBits, 0);
+    call.write<uint64_t>(bs + kPosition, 0);
+    call.write<uint32_t>(bs + kBufferStart, buffer);
+
+    call.leave(v1, buffer + size);
+    call.leave(a1, 0); // _sysbitFlush(bs, 0)
+    call.jumpGuest(kFlush);
+}
+
+// int _sysbitNext(_sysbit *bs, int n): the next n bits, not taken.
+TMB_ROUTINE(0x20f0d0, "_sysbitNext", leaf, v0)
+{
+    const uint64_t window = call.read<uint64_t>(call.arg(0) + kWindow);
+    const uint32_t shift = 0x40u - call.arg(1);
+    call.ret(static_cast<uint32_t>(window >> (shift & 63)));
+
+    call.leave(v1, shift);
+}
+
+// void _sysbitFlush(_sysbit *bs, int n): n bits taken; the window refilled to 57 bits or more.
+TMB_ROUTINE(0x20f0f0, "_sysbitFlush", calls, none)
+{
+    constexpr uint32_t kRefill = 0x20f120;
+    uint32_t bs;
+    if (call.from != kRefill)
+    {
+        call.move(a2, a0);
+        bs = call.reg(a2);
+        const uint32_t n = call.arg(1);
+        const uint64_t window = call.read<uint64_t>(bs + kWindow) << (n & 63);
+        const uint32_t bits = call.read<uint32_t>(bs + kBits) - n;
+        call.write<uint64_t>(bs + kWindow, window);
+        call.leave64(v0, window);
+        call.leave(v1, bits);
+        const bool refill = sx(bits) < kFull;
+        call.leave(a0, refill);
+        call.write<uint32_t>(bs + kBits, bits);
+        if (!refill)
+        {
+            call.leave64(t2, call.read<uint64_t>(bs + kPosition));
+            call.move(t1, a1);
+            call.leave64(v0, call.reg64(t2) + call.reg64(t1));
+            call.write<uint64_t>(bs + kPosition, call.reg64(v0));
+            return;
+        }
+        call.leave(t0, call.read<uint32_t>(bs + kBufferEnd));
+        call.move(t1, a1);
+        call.leave64(t2, call.read<uint64_t>(bs + kPosition));
+    }
+    bs = call.reg(a2);
+    // The refill: t0 the buffer's end, t1 n, t2 the position before.
+    for (;;)
+    {
+        const uint32_t next = call.read<uint32_t>(bs + kNext);
+        const uint32_t bits = call.read<uint32_t>(bs + kBits);
+        const uint32_t shift = 0x38u - bits;
+        const uint64_t byte = static_cast<uint64_t>(call.read<uint8_t>(next)) << (shift & 63);
+        const uint64_t window = call.read<uint64_t>(bs + kWindow) | byte;
+        const bool inside = next + 1 < call.reg(t0);
+        call.write<uint64_t>(bs + kWindow, window);
+        call.write<uint32_t>(bs + kNext, next + 1);
+        if (!inside)
+            call.write<uint32_t>(bs + kNext, call.read<uint32_t>(bs + kBufferStart));
+        const uint32_t now = bits + 8;
+        const bool more = sx(now) < kFull;
+        call.write<uint32_t>(bs + kBits, now);
+
+        call.leave(v0, now);
+        call.leave(v1, more);
+        call.leave64(a0, window);
+        call.leave(a1, next + 1);
+        call.leave(a3, bits);
+        if (!more)
+            break;
+        if (call.checkpoint(32, kRefill))
+            return;
+    }
+    call.leave64(v0, call.reg64(t2) + call.reg64(t1));
+    call.write<uint64_t>(bs + kPosition, call.reg64(v0));
+}
+TMB_RESUMES(0x20f0f0, 0x20f120u);
+
+// int _sysbitGet(_sysbit *bs, int n): the next n bits, taken.
+TMB_ROUTINE(0x20f188, "_sysbitGet", calls, v0)
+{
+    enum : uint32_t
+    {
+        kPeeked = 0x20f1a8, kTaken = 0x20f1b8
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x40, {{s1, 0x10}, {s0, 0}, {s2, 0x20}, {ra, 0x30}});
+        call.move(s1, a1);
+        call.move(s0, a0);
+        if (call.callGuest(8, kNextBits, kPeeked))
+            return;
+        [[fallthrough]];
+    case kPeeked:
+        call.move(s2, v0);
+        call.move(a0, s0);
+        call.move(a1, s1);
+        if (call.callGuest(8, kFlush, kTaken))
+            return;
+        [[fallthrough]];
+    case kTaken:
+        call.move(v0, s2);
+        call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    }
+}
+TMB_RESUMES(0x20f188, 0x20f1a8u, 0x20f1b8u);
+
+// int _sysbitMarker(_sysbit *bs): the next bit, taken (a marker bit).
+TMB_ROUTINE(0x20f1d8, "_sysbitMarker", calls, v0)
+{
+    enum : uint32_t
+    {
+        kPeeked = 0x20f1f4, kTaken = 0x20f204
+    };
+    switch (call.from)
+    {
+    case 0:
+        call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
+        call.leave(a1, 1);
+        call.move(s0, a0);
+        if (call.callGuest(8, kNextBits, kPeeked))
+            return;
+        [[fallthrough]];
+    case kPeeked:
+        call.move(s1, v0);
+        call.move(a0, s0);
+        call.leave(a1, 1);
+        if (call.callGuest(8, kFlush, kTaken))
+            return;
+        [[fallthrough]];
+    case kTaken:
+        call.move(v0, s1);
+        call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
+    }
+}
+TMB_RESUMES(0x20f1d8, 0x20f1f4u, 0x20f204u);
+
+// void _sysbitJump(_sysbit *bs, int bytes): the position moved on, the window emptied and filled from there.
+TMB_ROUTINE(0x20f220, "_sysbitJump", calls, none)
+{
+    const uint32_t bs = call.arg(0);
+    call.move(a3, a0);
+    const uint64_t position = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(call.arg(1) << 3))) +
+                              call.read<uint64_t>(bs + kPosition);
+    const uint32_t byte = static_cast<uint32_t>(position >> 3); // (position << 29) >> 32, arithmetically: its low 32
+    call.write<uint64_t>(bs + kWindow, 0);
+    call.write<uint32_t>(bs + kBits, 0);
+    call.write<uint64_t>(bs + kPosition, position);
+    call.leave64(v0, position);
+    const uint32_t at = call.read<uint32_t>(bs + kOrigin) + byte;
+    call.write<uint32_t>(bs + kNext, at);
+    const uint32_t next = wrapped(call, bs, at);
+    if (call.reg(v1) == 0) // wrapped: v0 the wrapped address
+    {
+        call.write<uint32_t>(bs + kNext, next);
+        call.leave(v0, next);
+    }
+
+    call.leave(a1, 0);
+    call.leave(a2, at);
+    call.move(a0, a3); // _sysbitFlush(bs, 0)
+    call.jumpGuest(kFlush);
+}
+
+// uint8_t *_sysbitPtr(_sysbit *bs, int bit): the byte that bit of the stream is in.
+TMB_ROUTINE(0x20f278, "_sysbitPtr", leaf, v0)
+{
+    const uint32_t bs = call.arg(0);
+    const uint32_t byte = static_cast<uint32_t>(static_cast<int32_t>(call.arg(1)) >> 3);
+    call.leave(a1, byte);
+    const uint32_t at = wrapped(call, bs, call.read<uint32_t>(bs + kOrigin) + byte);
+    call.leave(v1, at);
+    call.ret(at);
+}

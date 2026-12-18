@@ -7,16 +7,6 @@ namespace sym = tmb::decomp::symbols;
 
 namespace
 {
-// SignOfFloat__Ff
-TMB_ROUTINE(0x1ef3a0, "SignOfFloat__Ff", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(4) = bozo::sx32(BZ_F(12));
-    BZ_D(3) = 0xffffffff80000000ull;
-    BZ_D(2) = BZ_D(4) + BZ_D(0);
-    { BZ_D(2) = BZ_D(2) & BZ_D(3); return; }
-}
-
 // terrainAddTerrainNode__FP12_terrainnode
 TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
 {
@@ -337,13 +327,6 @@ L_1ef808:;
 }
 TMB_RESUMES(0x1ef3c0, 0x1ef44cu, 0x1ef45cu, 0x1ef484u, 0x1ef494u, 0x1ef4c0u, 0x1ef4d4u, 0x1ef4fcu, 0x1ef510u, 0x1ef530u, 0x1ef544u, 0x1ef554u, 0x1ef568u, 0x1ef578u, 0x1ef5b8u, 0x1ef5c8u, 0x1ef600u, 0x1ef61cu, 0x1ef620u, 0x1ef634u, 0x1ef63cu, 0x1ef650u, 0x1ef654u, 0x1ef68cu, 0x1ef69cu, 0x1ef6d4u, 0x1ef6e4u, 0x1ef740u, 0x1ef744u, 0x1ef764u, 0x1ef768u, 0x1ef78cu, 0x1ef790u, 0x1ef7b4u, 0x1ef7b8u, 0x1ef7dcu, 0x1ef7e0u, 0x1ef804u, 0x1ef808u);
 
-// terrainInitBeforeDbLoad__Fv
-TMB_ROUTINE(0x1ef840, "terrainInitBeforeDbLoad__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    { st<uint32_t>(call, BZ_GP(sym::numParsedNodes), BZ_W(0)); return; }
-}
-
 // terrainInitialize__Fv
 TMB_ROUTINE(0x1ef848, "terrainInitialize__Fv", calls, none)
 {
@@ -480,14 +463,6 @@ L_1efa18:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
 }
 TMB_RESUMES(0x1ef848, 0x1ef878u, 0x1ef8f0u, 0x1ef970u, 0x1ef980u, 0x1ef9a0u, 0x1ef9c8u, 0x1ef9ccu, 0x1ef9d0u, 0x1ef9ecu, 0x1ef9f0u, 0x1efa04u, 0x1efa0cu, 0x1efa18u);
-
-// terrainSetContext__FP12_terrainnode
-TMB_ROUTINE(0x1efa28, "terrainSetContext__FP12_terrainnode", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + 0x10u);
-    { st<uint32_t>(call, BZ_GP(sym::currentContext), BZ_W(4)); return; }
-}
 
 // terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType
 TMB_ROUTINE(0x1efa38, "terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType", calls, none)
@@ -7787,13 +7762,6 @@ L_1f64f8:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0xd0u); return; }
 }
 TMB_RESUMES(0x1f6248, 0x1f62b4u, 0x1f6318u, 0x1f6340u, 0x1f63acu, 0x1f63b0u, 0x1f63d0u, 0x1f63e4u, 0x1f646cu, 0x1f648cu, 0x1f6490u, 0x1f64b0u, 0x1f64b4u, 0x1f64ccu, 0x1f64f4u, 0x1f64f8u);
-
-// terrainUpdateEarthQuake__Fi
-TMB_ROUTINE(0x1f6530, "terrainUpdateEarthQuake__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
 
 // terrainUpdate__Fv
 TMB_ROUTINE(0x1f6540, "terrainUpdate__Fv", calls, none)

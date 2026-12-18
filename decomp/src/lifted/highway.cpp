@@ -27,15 +27,6 @@ L_139724:;
 }
 TMB_RESUMES(0x139708, 0x139724u);
 
-// addOccupant__Q27Highway8WaypointP7Vehicle
-TMB_ROUTINE(0x139730, "addOccupant__Q27Highway8WaypointP7Vehicle", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0xcu)));
-    st<uint32_t>(call, (BZ_W(5) + 0x2014u), BZ_W(2));
-    { st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(5)); return; }
-}
-
 // removeOccupant__Q27Highway8WaypointP7Vehicle
 TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, none)
 {

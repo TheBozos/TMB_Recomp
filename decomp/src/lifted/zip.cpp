@@ -2126,12 +2126,4 @@ L_200be4:;
 TMB_RESUMES(0x200b80, 0x200b90u, 0x200bb4u, 0x200bd0u, 0x200bd8u, 0x200be4u);
 
 TMB_WAITS(0x200b80);
-// _GLOBAL_$I$whichHalfMeg
-TMB_ROUTINE(0x200bf8, "_GLOBAL_$I$whichHalfMeg", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::outFileBuf)));
-    { st<uint32_t>(call, BZ_GP(sym::outFileWindow), BZ_W(2)); return; }
-}
-
 }

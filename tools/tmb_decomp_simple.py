@@ -168,7 +168,13 @@ class Routine:
         n = self.locals.get(name, 0)
         self.locals[name] = n + 1
         if n:
-            name = f'{name}{n + 1}'
+            # f1's second value is f1_2, never f12 (register f12's name).
+            sep = '_' if name[-1].isdigit() else ''
+            name = f'{name}{sep}{n + 1}'
+            while name in self.locals:
+                n += 1
+                name = f'{base[0].lower() + base[1:]}{sep}{n + 1}'
+            self.locals[name] = 1
         self.stmts.append(f'const {ctype} {name} = {expr};')
         return name
 
@@ -510,7 +516,10 @@ def merge(a, b):
     return 'v0'
 
 
-ROUTINE_RE = re.compile(r'^// (\S+)\nTMB_ROUTINE\((0x[0-9a-f]+), "([^"]+)", (\w+), (\w+)\)\n\{\n(.*?)\n\}\n\n', re.S | re.M)
+# The body stops at its own closing brace: never past the next routine (a routine followed by TMB_RESUMES has no blank
+# line after its brace, and a lazy match would run on into the routines after it).
+ROUTINE_RE = re.compile(r'^// (\S+)\nTMB_ROUTINE\((0x[0-9a-f]+), "([^"]+)", (\w+), (\w+)\)\n\{\n((?:(?!\nTMB_ROUTINE\().)*?)\n\}\n\n',
+                        re.S | re.M)
 
 
 def convert_file(syms, path, dry, max_lines):
@@ -533,6 +542,11 @@ def convert_file(syms, path, dry, max_lines):
                 done.append(Branching(syms, body).convert(address, symbol))
             except Bail:
                 continue
+        # Hardware registers (0x10000000..0x1fffffff) stay with the recompiled code: Call's reads and writes reach
+        # memory only.
+        if re.search(r'call\.(read|write)<[^>]+>\(0x1[0-9a-f]{7}u', done[-1]):
+            done.pop()
+            continue
         kept = kept.replace(m.group(0), '', 1)
     if not done or dry:
         return len(done)
@@ -547,6 +561,12 @@ def convert_file(syms, path, dry, max_lines):
         src = open(out).read().replace('#include "tmb/decomp/routine.h"', '#include "symbols.h"\n#include "tmb/decomp/routine.h"', 1)
         if 'namespace sym =' not in src:
             src = src.replace('using tmb::decomp::Call;', 'namespace sym = tmb::decomp::symbols;\nusing tmb::decomp::Call;', 1)
+        open(out, 'w', newline='\n').write(src)
+    if any('ps2::' in d for d in done) and 'namespace ps2 =' not in open(out).read():
+        src = open(out).read()
+        if 'ps2float.h' not in src:
+            src = src.replace('#include "tmb/decomp/routine.h"', '#include "tmb/decomp/ps2float.h"\n#include "tmb/decomp/routine.h"', 1)
+        src = src.replace('using tmb::decomp::Call;', 'namespace ps2 = tmb::decomp::ps2;\nusing tmb::decomp::Call;', 1)
         open(out, 'w', newline='\n').write(src)
     with open(out, 'a', newline='\n') as f:
         f.write(head + '\n' + '\n'.join(done))

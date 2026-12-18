@@ -36,13 +36,6 @@ L_1fedd8:;
 }
 TMB_RESUMES(0x1fed98, 0x1fedb8u, 0x1fedd8u);
 
-// voBufDelete__FP5VoBuf
-TMB_ROUTINE(0x1fede0, "voBufDelete__FP5VoBuf", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
 // voBufIsFull__FP5VoBuf
 TMB_ROUTINE(0x1fee00, "voBufIsFull__FP5VoBuf", leaf, none)
 {

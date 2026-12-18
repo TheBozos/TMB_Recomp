@@ -161,6 +161,27 @@ namespace tmb::decomp
                 std::memcpy(&ctx->r[s.reg], at(ram, sp + s.offset, 16), 16);
             ctx->r[29].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp + size)));
         }
+        // The same with the doubleword saves TMB's compiler makes (sd/ld: 8 bytes a register, not sq's 16).
+        void open64(uint32_t size, std::initializer_list<Save> saves) const
+        {
+            const uint32_t sp = this->sp() - size;
+            ctx->r[29].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp)));
+            for (const Save &s : saves)
+                std::memcpy(at(ram, sp + s.offset, 8), &ctx->r[s.reg].ud[0], 8);
+        }
+        void close64(uint32_t size, std::initializer_list<Save> saves) const
+        {
+            const uint32_t sp = this->sp();
+            for (const Save &s : saves)
+                std::memcpy(&ctx->r[s.reg].ud[0], at(ram, sp + s.offset, 8), 8);
+            ctx->r[29].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(sp + size)));
+        }
+        // A register's value (its low 32 bits; all 64 for reg64): what a routine resumed at a label reads back.
+        uint32_t reg(int r) const { return ctx->r[r].uw[0]; }
+        uint64_t reg64(int r) const { return ctx->r[r].ud[0]; }
+        // A register set as a 64-bit move leaves it (daddu/or with zero: the source's 64 bits).
+        void move(int to, int from) const { ctx->r[to].ud[0] = ctx->r[from].ud[0]; }
+
         // One of the original's checkpoints: its cycles charged; true when the thread leaves here, ctx->pc = `pc`.
         bool checkpoint(uint32_t cycles, uint32_t pc) const;
         // A call of the original's (jal callee, return address site): ra set, its checkpoint before the callee (the

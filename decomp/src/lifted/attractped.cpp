@@ -3447,19 +3447,6 @@ L_10de20:;
 TMB_RESUMES(0x10dd88, 0x10ddb8u, 0x10ddc0u, 0x10dddcu, 0x10ddf0u, 0x10de08u, 0x10de20u);
 
 TMB_WAITS(0x10dd88);
-// getNeighbor__10AttractPedi
-TMB_ROUTINE(0x10de48, "getNeighbor__10AttractPedi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x74u)));
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x6cu)));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(5));
-    BZ_D(2) = ld<uint8_t>(call, (BZ_W(3) + 0x18u));
-    BZ_D(2) = bozo::sx32(BZ_W(2) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x30u);
-    { BZ_D(2) = bozo::sx32(BZ_W(6) + BZ_W(2)); return; }
-}
-
 // behaviorUpdate__10AttractPed
 TMB_ROUTINE(0x10de80, "behaviorUpdate__10AttractPed", calls, none)
 {

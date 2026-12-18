@@ -66,16 +66,6 @@ L_208ab4:;
 }
 TMB_RESUMES(0x208a70, 0x208ab4u);
 
-// sceMpegSetDecodeMode
-TMB_ROUTINE(0x208ac0, "sceMpegSetDecodeMode", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x40u)));
-    st<uint32_t>(call, (BZ_W(2) + 0x9cu), BZ_W(7));
-    st<uint32_t>(call, (BZ_W(2) + 0x94u), BZ_W(5));
-    { st<uint32_t>(call, (BZ_W(2) + 0x98u), BZ_W(6)); return; }
-}
-
 // sceMpegGetDecodeMode
 TMB_ROUTINE(0x208ad8, "sceMpegGetDecodeMode", calls, none)
 {
@@ -260,17 +250,6 @@ L_208d9c:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
 }
 TMB_RESUMES(0x208d40, 0x208d54u, 0x208d90u, 0x208d98u, 0x208d9cu);
-
-// _alalcRest
-TMB_ROUTINE(0x208da8, "_alalcRest", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x4u)));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x8u)));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3));
-    { BZ_D(2) = bozo::sx32(BZ_W(2) - BZ_W(5)); return; }
-}
 
 // _getpic
 TMB_ROUTINE(0x208dc0, "_getpic", calls, none)

@@ -436,17 +436,6 @@ L_1c4374:;
 }
 TMB_RESUMES(0x1c4330, 0x1c436cu, 0x1c4374u);
 
-// fontSetCharWidth__Fii
-TMB_ROUTINE(0x1c4380, "fontSetCharWidth__Fii", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { st<uint16_t>(call, (BZ_W(4) + 0x4u), static_cast<uint16_t>(BZ_W(5))); return; }
-}
-
 // fontSetDefaultSize__Fi
 TMB_ROUTINE(0x1c4398, "fontSetDefaultSize__Fi", calls, none)
 {
@@ -485,20 +474,6 @@ L_1c43f8:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
 }
 TMB_RESUMES(0x1c4398, 0x1c43b8u, 0x1c43c4u, 0x1c43d8u, 0x1c43e4u, 0x1c43f8u);
-
-// fontSetSpacing__Fii
-TMB_ROUTINE(0x1c4400, "fontSetSpacing__Fii", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x500000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 5);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x4540u);
-    BZ_D(5) = bozo::sx32(BZ_W(5) << 4);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(3));
-    BZ_D(2) = ld<uint16_t>(call, (BZ_W(4) + 0x8u));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(5));
-    { st<uint16_t>(call, (BZ_W(4) + 0xeu), static_cast<uint16_t>(BZ_W(2))); return; }
-}
 
 // fontStringWidth__FiPc
 TMB_ROUTINE(0x1c4428, "fontStringWidth__FiPc", calls, none)
@@ -724,26 +699,6 @@ L_1c4644:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x60u); return; }
 }
 TMB_RESUMES(0x1c45d0, 0x1c4610u, 0x1c4620u, 0x1c4628u, 0x1c4638u, 0x1c4644u);
-
-// fontSetCharSizesInPixels__Fiiiii
-TMB_ROUTINE(0x1c46c0, "fontSetCharSizesInPixels__Fiiiii", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x500000ull;
-    BZ_D(7) = bozo::sx32(BZ_W(5) + BZ_W(7));
-    BZ_D(8) = bozo::sx32(BZ_W(6) + BZ_W(8));
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 5);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4540u);
-    BZ_D(7) = bozo::sx32(BZ_W(7) << 4);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(8) = bozo::sx32(BZ_W(8) << 4);
-    BZ_D(5) = bozo::sx32(BZ_W(5) << 4);
-    BZ_D(6) = bozo::sx32(BZ_W(6) << 4);
-    st<uint16_t>(call, (BZ_W(4) + 0xcu), static_cast<uint16_t>(BZ_W(8)));
-    st<uint16_t>(call, (BZ_W(4) + 0x8u), static_cast<uint16_t>(BZ_W(5)));
-    st<uint16_t>(call, (BZ_W(4) + 0xau), static_cast<uint16_t>(BZ_W(6)));
-    { st<uint16_t>(call, (BZ_W(4) + 0xeu), static_cast<uint16_t>(BZ_W(7))); return; }
-}
 
 // fontSetCursorAtColumnRow__Fiii
 TMB_ROUTINE(0x1c4730, "fontSetCursorAtColumnRow__Fiii", leaf, none)

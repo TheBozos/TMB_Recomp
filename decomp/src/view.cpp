@@ -248,3 +248,70 @@ TMB_ROUTINE(0x1fdf80, "viewSetAmbientFactor__Ff", leaf, none)
 {
     call.write<float>(sym::viewAmbientFactor, call.farg(0));
 }
+
+// viewSetAmbientVol(int, float, float, float, float)
+TMB_ROUTINE(0x1fd2a0, "viewSetAmbientVol__Fiffff", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    call.write<float>(((call.arg(0) << 2) + sym::s_viewAmbientVolBlend.address), call.farg(0));
+    call.write<float>(((call.arg(0) << 2) + sym::s_viewAmbientVolRed.address), call.farg(1));
+    call.write<float>(((call.arg(0) << 2) + sym::s_viewAmbientVolGreen.address), call.farg(2));
+    call.write<float>(((call.arg(0) << 2) + sym::s_viewAmbientVolBlue.address), call.farg(3));
+    call.ret(((call.arg(0) << 2) + sym::s_viewAmbientVolBlend.address));
+
+    // The registers the original leaves.
+    call.leave(3, ((arg0 << 2) + sym::s_viewAmbientVolRed.address)); // v1
+    call.leave(4, ((arg0 << 2) + sym::s_viewAmbientVolGreen.address)); // a0
+    call.leave(5, ((arg0 << 2) + sym::s_viewAmbientVolBlue.address)); // a1
+    call.leave(6, sym::s_viewAmbientVolGreen.address); // a2
+}
+
+// viewGetBgColor(RiT0T0T0)
+TMB_ROUTINE(0x1fdb38, "viewGetBgColor__FRiT0T0T0", leaf, v0)
+{
+    const uint8_t viewDb_1b0 = call.read<uint8_t>(sym::viewDb + 0x1b0u);
+    call.write<int32_t>(call.arg(0), static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b0)));
+    const uint8_t viewDb_1b1 = call.read<uint8_t>(sym::viewDb + 0x1b1u);
+    call.write<int32_t>(call.arg(1), static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b1)));
+    const uint8_t viewDb_1b2 = call.read<uint8_t>(sym::viewDb + 0x1b2u);
+    call.write<int32_t>(call.arg(2), static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b2)));
+    const uint8_t viewDb_1b3 = call.read<uint8_t>(sym::viewDb + 0x1b3u);
+    call.write<int32_t>(call.arg(3), static_cast<int32_t>(static_cast<uint32_t>(viewDb_1b3)));
+    call.ret(static_cast<uint32_t>(viewDb_1b2));
+
+    // The registers the original leaves.
+    call.leave(3, static_cast<uint32_t>(viewDb_1b3)); // v1
+    call.leave(8, sym::viewDb.address); // t0
+}
+
+// viewGetZBuffParams(iPfT1)
+TMB_ROUTINE(0x1fde00, "viewGetZBuffParams__FiPfT1", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    const float value = call.read<float>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x28u);
+    call.write<float>(call.arg(1), value);
+    const float value2 = call.read<float>(((call.arg(0) << 6) + sym::viewScreenMats.address) + 0x2cu);
+    call.write<float>(call.arg(2), value2);
+    call.ret(sym::viewScreenMats.address);
+    call.retFloat(value);
+
+    // The registers the original leaves.
+    call.leave(4, ((arg0 << 6) + sym::viewScreenMats.address)); // a0
+    call.leaveF(0, value);
+    call.leaveF(1, value2);
+}
+
+// viewGetAmbient(PfT0T0)
+TMB_ROUTINE(0x1fdf60, "viewGetAmbient__FPfT0T0", leaf, f0)
+{
+    const float viewAmbientRed = call.read<float>(sym::viewAmbientRed);
+    call.write<float>(call.arg(0), viewAmbientRed);
+    const float viewAmbientGreen = call.read<float>(sym::viewAmbientGreen);
+    call.write<float>(call.arg(1), viewAmbientGreen);
+    const float viewAmbientBlue = call.read<float>(sym::viewAmbientBlue);
+    call.write<float>(call.arg(2), viewAmbientBlue);
+    call.retFloat(viewAmbientBlue);
+
+    // The registers the original leaves.
+    call.leaveF(1, viewAmbientGreen);
+}

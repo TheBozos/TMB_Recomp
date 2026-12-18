@@ -8184,16 +8184,6 @@ L_14c1d8:;
 }
 TMB_RESUMES(0x14c140, 0x14c168u, 0x14c170u, 0x14c178u, 0x14c180u, 0x14c188u, 0x14c190u, 0x14c198u, 0x14c1a0u, 0x14c1c0u, 0x14c1c8u, 0x14c1d0u, 0x14c1d8u);
 
-// RequestAnimation__8Launcherii
-TMB_ROUTINE(0x14c1e0, "RequestAnimation__8Launcherii", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(4) + 0xb8u), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0xb0u), BZ_W(2));
-    { st<uint32_t>(call, (BZ_W(4) + 0xb4u), BZ_W(6)); return; }
-}
-
 // StartAnimation__8LauncherP7Vehicleif
 TMB_ROUTINE(0x14c1f8, "StartAnimation__8LauncherP7Vehicleif", calls, none)
 {

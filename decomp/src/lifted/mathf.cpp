@@ -411,36 +411,6 @@ L_1da670:;
 }
 TMB_RESUMES(0x1da658, 0x1da660u, 0x1da670u);
 
-// mathfCrossProduct__FP8_fvectorT0T0
-TMB_ROUTINE(0x1da6a8, "mathfCrossProduct__FP8_fvectorT0T0", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_F(3) = ld<uint32_t>(call, (BZ_W(6) + 0x8u));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(6) + 0x4u));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(5) + 0x4u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(5) + 0x8u));
-    BZ_F(2) = bozo::fmul(ctx, BZ_F(2), BZ_F(3));
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(0), BZ_F(1));
-    BZ_F(2) = bozo::fsub(ctx, BZ_F(2), BZ_F(0));
-    st<uint32_t>(call, BZ_W(4), BZ_F(2));
-    BZ_F(3) = ld<uint32_t>(call, BZ_W(6));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(6) + 0x8u));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(5) + 0x8u));
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(5));
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(1), BZ_F(3));
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(0), BZ_F(2));
-    BZ_F(1) = bozo::fsub(ctx, BZ_F(1), BZ_F(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_F(1));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(5) + 0x4u));
-    BZ_F(3) = ld<uint32_t>(call, BZ_W(6));
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(5));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(6) + 0x4u));
-    BZ_F(2) = bozo::fmul(ctx, BZ_F(2), BZ_F(3));
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(0), BZ_F(1));
-    BZ_F(0) = bozo::fsub(ctx, BZ_F(0), BZ_F(2));
-    { st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_F(0)); return; }
-}
-
 // mathfNormalize__FP8_fvectorT0
 TMB_ROUTINE(0x1da778, "mathfNormalize__FP8_fvectorT0", calls, none)
 {
@@ -1000,42 +970,6 @@ L_1daed8:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x70u); return; }
 }
 TMB_RESUMES(0x1daea8, 0x1daec8u, 0x1daed8u);
-
-// mathfAddVector__FP8_fvectorT0T0
-TMB_ROUTINE(0x1daef0, "mathfAddVector__FP8_fvectorT0T0", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(6));
-    BZ_F(1) = ld<uint32_t>(call, BZ_W(5));
-    BZ_F(1) = bozo::fadd(ctx, BZ_F(1), BZ_F(0));
-    st<uint32_t>(call, BZ_W(4), BZ_F(1));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(6) + 0x4u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(5) + 0x4u));
-    BZ_F(0) = bozo::fadd(ctx, BZ_F(0), BZ_F(1));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_F(0));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(5) + 0x8u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(6) + 0x8u));
-    BZ_F(1) = bozo::fadd(ctx, BZ_F(1), BZ_F(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_F(1)); return; }
-}
-
-// mathfSubVector__FP8_fvectorT0T0
-TMB_ROUTINE(0x1daf28, "mathfSubVector__FP8_fvectorT0T0", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(6));
-    BZ_F(1) = ld<uint32_t>(call, BZ_W(5));
-    BZ_F(1) = bozo::fsub(ctx, BZ_F(1), BZ_F(0));
-    st<uint32_t>(call, BZ_W(4), BZ_F(1));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(6) + 0x4u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(5) + 0x4u));
-    BZ_F(0) = bozo::fsub(ctx, BZ_F(0), BZ_F(1));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_F(0));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(5) + 0x8u));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(6) + 0x8u));
-    BZ_F(1) = bozo::fsub(ctx, BZ_F(1), BZ_F(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_F(1)); return; }
-}
 
 // mathfCopyMatrixNotAligned__FPA3_fT0
 TMB_ROUTINE(0x1dafa8, "mathfCopyMatrixNotAligned__FPA3_fT0", calls, none)
@@ -1954,26 +1888,6 @@ L_1dbab8:;
 }
 TMB_RESUMES(0x1dba40, 0x1dba60u, 0x1dba88u, 0x1dbab4u, 0x1dbab8u);
 
-// mathfDist3Squared__FP8_fvectorT0
-TMB_ROUTINE(0x1dbae8, "mathfDist3Squared__FP8_fvectorT0", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_F(3) = ld<uint32_t>(call, BZ_W(4));
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(5));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(5) + 0x4u));
-    BZ_F(4) = ld<uint32_t>(call, (BZ_W(4) + 0x4u));
-    BZ_F(0) = bozo::fsub(ctx, BZ_F(0), BZ_F(3));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(5) + 0x8u));
-    BZ_F(2) = bozo::fsub(ctx, BZ_F(2), BZ_F(4));
-    BZ_F(3) = ld<uint32_t>(call, (BZ_W(4) + 0x8u));
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(0), BZ_F(0));
-    BZ_F(1) = bozo::fsub(ctx, BZ_F(1), BZ_F(3));
-    BZ_F(2) = bozo::fmul(ctx, BZ_F(2), BZ_F(2));
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(1), BZ_F(1));
-    BZ_F(0) = bozo::fadd(ctx, BZ_F(0), BZ_F(2));
-    { BZ_F(0) = bozo::fadd(ctx, BZ_F(0), BZ_F(1)); return; }
-}
-
 // mathfManhatDist__FP8_fvectorT0
 TMB_ROUTINE(0x1dbb28, "mathfManhatDist__FP8_fvectorT0", leaf, none)
 {
@@ -2400,16 +2314,6 @@ L_1dbfc4:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); return; }
 }
 TMB_RESUMES(0x1dbef0, 0x1dbf50u, 0x1dbf54u, 0x1dbfa4u, 0x1dbfc4u);
-
-// mathfSetFVector__FP8_fvectorffff
-TMB_ROUTINE(0x1dc018, "mathfSetFVector__FP8_fvectorffff", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_F(15));
-    st<uint32_t>(call, BZ_W(4), BZ_F(12));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_F(13));
-    { st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_F(14)); return; }
-}
 
 // mathfOrthonormalize__FPA3_f
 TMB_ROUTINE(0x1dc030, "mathfOrthonormalize__FPA3_f", calls, none)

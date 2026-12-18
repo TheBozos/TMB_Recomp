@@ -171,13 +171,6 @@ L_2168e4:;
 }
 TMB_RESUMES(0x2168d0, 0x2168e4u);
 
-// __empty
-TMB_ROUTINE(0x216900, "__empty", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
 // new_eh_context
 TMB_ROUTINE(0x216908, "new_eh_context", calls, none)
 {
@@ -569,13 +562,6 @@ L_216d30:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
 }
 TMB_RESUMES(0x216cf8, 0x216d0cu, 0x216d24u, 0x216d2cu, 0x216d30u);
-
-// __get_eh_table_version
-TMB_ROUTINE(0x216d40, "__get_eh_table_version", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = static_cast<uint64_t>(static_cast<int16_t>(ld<uint16_t>(call, (BZ_W(4) + 0x6u)))); return; }
-}
 
 // old_find_exception_handler
 TMB_ROUTINE(0x216d50, "old_find_exception_handler", calls, none)

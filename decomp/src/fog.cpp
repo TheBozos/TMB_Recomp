@@ -117,3 +117,16 @@ TMB_ROUTINE(0x1c3d20, "fogGetTODFogParms__FPfT0T0T0PiT4T4", leaf, v0)
     // The registers the original leaves.
     call.leaveF(0, fogTODFarClip);
 }
+
+// fogInitStats()
+TMB_ROUTINE(0x1c3810, "fogInitStats__Fv", leaf, none)
+{
+
+}
+
+// fogGetIsSlavedToBg()
+TMB_ROUTINE(0x1c3cf0, "fogGetIsSlavedToBg__Fv", leaf, v0)
+{
+    const int32_t fogBackgroundColorIsSlaved = call.read<int32_t>(sym::fogBackgroundColorIsSlaved);
+    call.ret(fogBackgroundColorIsSlaved);
+}

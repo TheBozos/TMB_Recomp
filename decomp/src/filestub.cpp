@@ -23,3 +23,9 @@ TMB_ROUTINE(0x226d58, "_sceFsSigSema", leaf, none)
 {
 
 }
+
+// _sceFsSemInit
+TMB_ROUTINE(0x226d40, "_sceFsSemInit", leaf, none)
+{
+
+}

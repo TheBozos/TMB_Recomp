@@ -62,19 +62,6 @@ L_1890d4:;
 }
 TMB_RESUMES(0x189050, 0x189088u, 0x1890a4u, 0x1890d0u, 0x1890d4u);
 
-// thunderstormHitInit__Fi
-TMB_ROUTINE(0x1890f8, "thunderstormHitInit__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x1u);
-    BZ_D(2) = bozo::sx32(BZ_W(4) + 0x1u);
-    st<uint32_t>(call, BZ_GP(sym::LightningStrikeCloudGlow), BZ_W(4));
-    st<uint32_t>(call, BZ_GP(sym::LightningStrikeTime), BZ_W(2));
-    st<uint32_t>(call, BZ_GP(sym::LightningStrikeTarget), BZ_W(3));
-    st<uint32_t>(call, BZ_GP(sym::LightningStrikeDuration), BZ_W(0));
-    { st<uint32_t>(call, BZ_GP(sym::LightningNumTargets), BZ_W(0)); return; }
-}
-
 // thunderstormHit__FP8_fvector
 TMB_ROUTINE(0x189118, "thunderstormHit__FP8_fvector", leaf, none)
 {

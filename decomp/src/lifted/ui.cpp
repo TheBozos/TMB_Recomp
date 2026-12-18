@@ -1034,25 +1034,6 @@ L_18f680:;
 }
 TMB_RESUMES(0x18f658, 0x18f680u);
 
-// offsetButtonLegend__Ff
-TMB_ROUTINE(0x18f6a8, "offsetButtonLegend__Ff", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::shell)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x3660u)));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x3690u)));
-    st<uint32_t>(call, (BZ_W(3) + 0x10u), BZ_F(12));
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x36c0u)));
-    st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_F(12));
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x36f0u)));
-    st<uint32_t>(call, (BZ_W(5) + 0x10u), BZ_F(12));
-    BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x3720u)));
-    st<uint32_t>(call, (BZ_W(6) + 0x10u), BZ_F(12));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x3750u)));
-    st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_F(12));
-    { st<uint32_t>(call, (BZ_W(3) + 0x10u), BZ_F(12)); return; }
-}
-
 // delayButtonPress__Fv
 TMB_ROUTINE(0x18f6e0, "delayButtonPress__Fv", leaf, none)
 {
@@ -1729,13 +1710,6 @@ L_18ffb4:;
     call.jumpGuest(0x18ffe0u); return; // falls through
 }
 TMB_RESUMES(0x18f868, 0x18fa78u, 0x18fa98u, 0x18fab8u, 0x18fadcu, 0x18fae4u, 0x18fb28u, 0x18fb38u, 0x18fb48u, 0x18fb68u, 0x18fb78u, 0x18fb98u, 0x18fbb8u, 0x18fbc8u, 0x18fbd8u, 0x18fbe8u, 0x18fbf8u, 0x18fc08u, 0x18fc18u, 0x18fc28u, 0x18fc38u, 0x18fc48u, 0x18fc58u, 0x18fc68u, 0x18fc78u, 0x18fc88u, 0x18fca8u, 0x18fcb8u, 0x18fcc8u, 0x18fcd8u, 0x18fce8u, 0x18fcf8u, 0x18fd18u, 0x18fd38u, 0x18fd58u, 0x18fd78u, 0x18fd7cu, 0x18fd98u, 0x18fda8u, 0x18fdb8u, 0x18fdc8u, 0x18fdd8u, 0x18fde8u, 0x18fdf8u, 0x18fe18u, 0x18fe20u, 0x18fe28u, 0x18fe2cu, 0x18fe38u, 0x18fe48u, 0x18fe58u, 0x18fe68u, 0x18fe78u, 0x18fe88u, 0x18fe98u, 0x18fea8u, 0x18feb8u, 0x18fec8u, 0x18fed8u, 0x18fee8u, 0x18fef8u, 0x18ff08u, 0x18ff18u, 0x18ff28u, 0x18ff38u, 0x18ff48u, 0x18ff54u, 0x18ff60u, 0x18ff6cu, 0x18ff78u, 0x18ff84u, 0x18ff90u, 0x18ff9cu, 0x18ffa8u, 0x18ffb4u);
-
-// uiFadeAmb__Fif
-TMB_ROUTINE(0x18ffe0, "uiFadeAmb__Fif", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
 
 // uiChangeScreen__Fii
 TMB_ROUTINE(0x18ffe8, "uiChangeScreen__Fii", calls, none)

@@ -660,13 +660,6 @@ L_10a55c:;
 }
 TMB_RESUMES(0x10a130, 0x10a168u, 0x10a1ccu, 0x10a1d4u, 0x10a240u, 0x10a2acu, 0x10a320u, 0x10a38cu, 0x10a3f8u, 0x10a46cu, 0x10a4e8u, 0x10a55cu);
 
-// attractiInitSuburbGroups__FP8GroupDat
-TMB_ROUTINE(0x10a568, "attractiInitSuburbGroups__FP8GroupDat", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x3au); return; }
-}
-
 // attractiInitDefaultGroups__FP8GroupDat
 TMB_ROUTINE(0x10a5c0, "attractiInitDefaultGroups__FP8GroupDat", calls, none)
 {

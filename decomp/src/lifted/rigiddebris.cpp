@@ -400,14 +400,6 @@ L_15a164:;
 }
 TMB_RESUMES(0x15a0a0, 0x15a0d4u, 0x15a12cu, 0x15a13cu, 0x15a154u, 0x15a15cu, 0x15a164u);
 
-// setFriction__11RigidDebrisff
-TMB_ROUTINE(0x15a188, "setFriction__11RigidDebrisff", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x704u), BZ_F(13));
-    { st<uint32_t>(call, (BZ_W(4) + 0x700u), BZ_F(12)); return; }
-}
-
 // debrisDestructible__11RigidDebrisP12DestructiblefP8_fvector
 TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvector", calls, none)
 {

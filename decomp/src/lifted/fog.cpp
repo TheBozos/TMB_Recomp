@@ -90,13 +90,6 @@ L_1c37b0:;
 }
 TMB_RESUMES(0x1c36f8, 0x1c3764u, 0x1c37a8u, 0x1c37b0u);
 
-// fogInitStats__Fv
-TMB_ROUTINE(0x1c3810, "fogInitStats__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
 // fogSetChanged__Fv
 TMB_ROUTINE(0x1c3818, "fogSetChanged__Fv", calls, none)
 {
@@ -399,13 +392,6 @@ L_1c3ce4:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
 }
 TMB_RESUMES(0x1c3cc8, 0x1c3cd8u, 0x1c3ce4u);
-
-// fogGetIsSlavedToBg__Fv
-TMB_ROUTINE(0x1c3cf0, "fogGetIsSlavedToBg__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::fogBackgroundColorIsSlaved))); return; }
-}
 
 // fogSetTODFogParms__Fffffiii
 TMB_ROUTINE(0x1c3d60, "fogSetTODFogParms__Fffffiii", calls, none)

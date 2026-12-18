@@ -2052,16 +2052,6 @@ L_114a94:;
 TMB_RESUMES(0x114940, 0x11497cu, 0x114990u, 0x1149bcu, 0x1149c4u, 0x1149c8u, 0x1149d0u, 0x114a04u, 0x114a08u, 0x114a2cu, 0x114a38u, 0x114a64u, 0x114a68u, 0x114a6cu, 0x114a7cu, 0x114a94u);
 
 TMB_WAITS(0x114940);
-// SetDeathPOV__6Camerai
-TMB_ROUTINE(0x114ab8, "SetDeathPOV__6Camerai", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(5) = bozo::sx32(BZ_W(5) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x6u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(5));
-    { st<uint32_t>(call, BZ_W(4), BZ_W(2)); return; }
-}
-
 // SetCameraOffsets__6Cameraiffffff
 TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
 {

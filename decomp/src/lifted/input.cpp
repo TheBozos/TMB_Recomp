@@ -1481,17 +1481,6 @@ L_1d82ac:;
 }
 TMB_RESUMES(0x1d80b8, 0x1d8144u, 0x1d8178u, 0x1d817cu, 0x1d81ccu, 0x1d81d0u, 0x1d8200u, 0x1d8240u, 0x1d8288u, 0x1d82acu);
 
-// inputUsingActuator__Fi
-TMB_ROUTINE(0x1d82c8, "inputUsingActuator__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffca0u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
-}
-
 // inputSetPlayerActuator__Fib
 TMB_ROUTINE(0x1d82f8, "inputSetPlayerActuator__Fib", leaf, none)
 {
@@ -1528,17 +1517,6 @@ L_1d8330:;
     { st<uint32_t>(call, BZ_W(4), BZ_W(6)); return; }
 }
 TMB_RESUMES(0x1d82f8, 0x1d8330u);
-
-// inputUseLgActuator__Fib
-TMB_ROUTINE(0x1d8368, "inputUseLgActuator__Fib", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffd90u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { st<uint32_t>(call, BZ_W(4), BZ_W(5)); return; }
-}
 
 // inputAnyKey__Fi
 TMB_ROUTINE(0x1d8380, "inputAnyKey__Fi", calls, none)
@@ -1592,17 +1570,6 @@ L_1d8404:;
 }
 TMB_RESUMES(0x1d8380, 0x1d83c4u, 0x1d83d4u, 0x1d83dcu, 0x1d83e4u, 0x1d83f4u, 0x1d8400u, 0x1d8404u);
 
-// inputIsCtlAvailable__Fib
-TMB_ROUTINE(0x1d8418, "inputIsCtlAvailable__Fib", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffcc0u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
-}
-
 // inputGetPadButtons__Fi
 TMB_ROUTINE(0x1d8430, "inputGetPadButtons__Fi", leaf, none)
 {
@@ -1628,17 +1595,6 @@ L_1d8464:;
     { BZ_D(2) = BZ_D(5) + BZ_D(0); return; }
 }
 TMB_RESUMES(0x1d8430, 0x1d8464u);
-
-// inputGetPadType__Fi
-TMB_ROUTINE(0x1d8470, "inputGetPadType__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffba0u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
-}
 
 // inputGetPadAnalog__Fi
 TMB_ROUTINE(0x1d84a0, "inputGetPadAnalog__Fi", calls, none)
@@ -1779,17 +1735,6 @@ L_1d8608:;
     { st<uint32_t>(call, BZ_W(4), BZ_W(6)); return; }
 }
 TMB_RESUMES(0x1d85d0, 0x1d8608u);
-
-// inputGetAlternateButtons__Fi
-TMB_ROUTINE(0x1d8640, "inputGetAlternateButtons__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffc20u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
-}
 
 // inputGetPlayerPad__Fi
 TMB_ROUTINE(0x1d8658, "inputGetPlayerPad__Fi", leaf, none)
@@ -2634,17 +2579,6 @@ L_1d91b4:;
 }
 TMB_RESUMES(0x1d9148, 0x1d919cu, 0x1d91b0u, 0x1d91b4u);
 
-// inputGetPadPort__Fi
-TMB_ROUTINE(0x1d91c0, "inputGetPadPort__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffb20u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
-}
-
 // inputSetSpringSaturation__Fii
 TMB_ROUTINE(0x1d91f0, "inputSetSpringSaturation__Fii", calls, none)
 {
@@ -2958,16 +2892,5 @@ L_1d9bf4:;
     { BZ_D(2) = BZ_D(6) + BZ_D(0); return; }
 }
 TMB_RESUMES(0x1d9bb0, 0x1d9bf4u);
-
-// inputGetLogitechCombo__Fi
-TMB_ROUTINE(0x1d9c00, "inputGetLogitechCombo__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x470u);
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
-}
 
 }

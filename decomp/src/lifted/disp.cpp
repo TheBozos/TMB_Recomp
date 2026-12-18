@@ -616,14 +616,6 @@ L_1c1a28:;
 TMB_RESUMES(0x1c1a10, 0x1c1a20u, 0x1c1a28u);
 
 TMB_WAITS(0x1c1a10);
-// endDisplay__Fv
-TMB_ROUTINE(0x1c1a48, "endDisplay__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, BZ_GP(sym::isCountVblank), BZ_W(0));
-    { return; }
-}
-
 // blitLastMovieFrame__Fv
 TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
 {

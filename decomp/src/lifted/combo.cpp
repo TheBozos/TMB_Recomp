@@ -3375,16 +3375,6 @@ L_11f810:;
 TMB_RESUMES(0x11f398, 0x11f400u, 0x11f428u, 0x11f43cu, 0x11f470u, 0x11f498u, 0x11f4acu, 0x11f4e0u, 0x11f508u, 0x11f51cu, 0x11f550u, 0x11f578u, 0x11f588u, 0x11f5a4u, 0x11f5e0u, 0x11f600u, 0x11f61cu, 0x11f650u, 0x11f678u, 0x11f68cu, 0x11f6c0u, 0x11f6e8u, 0x11f6fcu, 0x11f730u, 0x11f758u, 0x11f76cu, 0x11f7a0u, 0x11f7c8u, 0x11f7d8u, 0x11f80cu, 0x11f810u);
 
 TMB_WAITS(0x11f398);
-// ClearSecretCode__5Combo
-TMB_ROUTINE(0x11f828, "ClearSecretCode__5Combo", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x14u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x18u), BZ_W(0)); return; }
-}
-
 // ClearCombo__5Combo
 TMB_ROUTINE(0x11f840, "ClearCombo__5Combo", calls, none)
 {

@@ -65,13 +65,6 @@ L_226d2c:;
 }
 TMB_RESUMES(0x226d18, 0x226d2cu);
 
-// _sceFsSemInit
-TMB_ROUTINE(0x226d40, "_sceFsSemInit", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
 // _sceFsIntrSigSema
 TMB_ROUTINE(0x226d60, "_sceFsIntrSigSema", calls, none)
 {

@@ -65,3 +65,9 @@ TMB_ROUTINE(0x10a5b8, "attractiInitStadiumGroups__FP8GroupDat", leaf, v0)
 {
     call.ret(0x1du);
 }
+
+// attractiInitSuburbGroups(GroupDat *)
+TMB_ROUTINE(0x10a568, "attractiInitSuburbGroups__FP8GroupDat", leaf, v0)
+{
+    call.ret(0x3au);
+}

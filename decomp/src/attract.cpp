@@ -14,3 +14,13 @@ TMB_ROUTINE(0x108af8, "addOccupant__12AttractPointP7Vehicle", leaf, v0)
     call.write<int32_t>(call.arg(0) + 0xcu, static_cast<int32_t>(call.arg(1)));
     call.ret(value);
 }
+
+// attractInitBeforeDbLoad__15AttractorPointsP12AttractPointP10StartPoint
+TMB_ROUTINE(0x108b98, "attractInitBeforeDbLoad__15AttractorPointsP12AttractPointP10StartPoint", leaf, none)
+{
+    call.write<int32_t>(call.arg(0) + 0x4u, static_cast<int32_t>(call.arg(2)));
+    call.write<int32_t>(call.arg(0), static_cast<int32_t>(call.arg(1)));
+    call.write<int32_t>(call.arg(0) + 0x248u, 0);
+    call.write<int32_t>(call.arg(0) + 0x24cu, 0);
+    call.write<int32_t>(call.arg(0) + 0x250u, 0);
+}

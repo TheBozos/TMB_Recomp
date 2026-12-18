@@ -663,13 +663,6 @@ L_21b458:;
 }
 TMB_RESUMES(0x21b448, 0x21b458u);
 
-// name__C9type_info
-TMB_ROUTINE(0x21b468, "name__C9type_info", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4))); return; }
-}
-
 // __9type_infoPCc
 TMB_ROUTINE(0x21b470, "__9type_infoPCc", leaf, none)
 {

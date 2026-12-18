@@ -91,3 +91,26 @@ TMB_ROUTINE(0x208d30, "_alalcFree", leaf, v0)
     call.write<int32_t>(call.arg(0) + 0x8u, static_cast<int32_t>(value));
     call.ret(value);
 }
+
+// sceMpegSetDecodeMode
+TMB_ROUTINE(0x208ac0, "sceMpegSetDecodeMode", leaf, v0)
+{
+    const int32_t value = call.read<int32_t>(call.arg(0) + 0x40u);
+    call.write<int32_t>(value + 0x9cu, static_cast<int32_t>(call.arg(3)));
+    call.write<int32_t>(value + 0x94u, static_cast<int32_t>(call.arg(1)));
+    call.write<int32_t>(value + 0x98u, static_cast<int32_t>(call.arg(2)));
+    call.ret(value);
+}
+
+// _alalcRest
+TMB_ROUTINE(0x208da8, "_alalcRest", leaf, v0)
+{
+    const int32_t value = call.read<int32_t>(call.arg(0));
+    const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x4u);
+    const int32_t value3 = call.read<int32_t>(call.arg(0) + 0x8u);
+    call.ret(((value + value2) - value3));
+
+    // The registers the original leaves.
+    call.leave(3, value2); // v1
+    call.leave(5, value3); // a1
+}

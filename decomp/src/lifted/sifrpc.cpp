@@ -59,18 +59,6 @@ L_226000:;
 }
 TMB_RESUMES(0x225f68, 0x225f78u, 0x225fa8u, 0x225fe0u, 0x225ff4u, 0x226000u);
 
-// _sceRpcFreePacket
-TMB_ROUTINE(0x226010, "_sceRpcFreePacket", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x10u)));
-    BZ_D(2) = 0xffffffffffff0000ull;
-    BZ_D(2) = BZ_D(2) | 0xfffeull;
-    st<uint32_t>(call, (BZ_W(4) + 0x18u), BZ_W(0));
-    BZ_D(3) = BZ_D(3) & BZ_D(2);
-    { st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_W(3)); return; }
-}
-
 // _sceRpcGetFPacket
 TMB_ROUTINE(0x226030, "_sceRpcGetFPacket", leaf, none)
 {

@@ -13,3 +13,9 @@ TMB_ROUTINE(0x1fede8, "voBufReset__FP5VoBuf", leaf, v0)
     call.write<int32_t>(call.arg(0) + 0x8u, 0);
     call.ret(1u);
 }
+
+// voBufDelete(VoBuf *)
+TMB_ROUTINE(0x1fede0, "voBufDelete__FP5VoBuf", leaf, none)
+{
+
+}

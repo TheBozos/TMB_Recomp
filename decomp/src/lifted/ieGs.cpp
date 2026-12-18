@@ -646,11 +646,4 @@ L_1d6a4c:;
 }
 TMB_RESUMES(0x1d6a38, 0x1d6a4cu);
 
-// ieGsTweakInit__24IncognitoEntertainmentGSv
-TMB_ROUTINE(0x1d6a58, "ieGsTweakInit__24IncognitoEntertainmentGSv", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
 }

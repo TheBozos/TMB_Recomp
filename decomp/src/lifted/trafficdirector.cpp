@@ -833,13 +833,6 @@ L_18d750:;
 }
 TMB_RESUMES(0x18d738, 0x18d750u);
 
-// setTrafficDensity__15HighwayDirectorf
-TMB_ROUTINE(0x18d768, "setTrafficDensity__15HighwayDirectorf", leaf, none)
-{
-    TMB_LIFTED;
-    { st<uint32_t>(call, (BZ_W(4) + 0x1ecu), BZ_F(12)); return; }
-}
-
 // getVehicleSection__15HighwayDirectorP7Vehicle
 TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, none)
 {

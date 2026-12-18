@@ -624,19 +624,6 @@ L_1f9000:;
 TMB_RESUMES(0x1f8f60, 0x1f8f9cu, 0x1f8fb0u, 0x1f8ffcu, 0x1f9000u);
 
 TMB_PORT_ORIGINAL(0x1f8f60);
-// texmGetTextureDMATagAddress__FiPPUi
-TMB_ROUTINE(0x1f9090, "texmGetTextureDMATagAddress__FiPPUi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4d0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 4);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1930u); // texInfo
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x10u);
-    { st<uint32_t>(call, BZ_W(5), BZ_W(3)); return; }
-}
-
 // texmGetTextureAddrs__FiP6QwDataP9Vu1DmaPkt
 TMB_ROUTINE(0x1f90b0, "texmGetTextureAddrs__FiP6QwDataP9Vu1DmaPkt", calls, none)
 {
@@ -2379,20 +2366,4 @@ L_1fa7c4:;
 TMB_RESUMES(0x1fa388, 0x1fa3c8u, 0x1fa3e0u, 0x1fa3f0u, 0x1fa3fcu, 0x1fa418u, 0x1fa458u, 0x1fa460u, 0x1fa47cu, 0x1fa4c0u, 0x1fa4d0u, 0x1fa4e0u, 0x1fa4f8u, 0x1fa528u, 0x1fa530u, 0x1fa540u, 0x1fa548u, 0x1fa560u, 0x1fa58cu, 0x1fa598u, 0x1fa5a0u, 0x1fa5d0u, 0x1fa610u, 0x1fa618u, 0x1fa62cu, 0x1fa644u, 0x1fa688u, 0x1fa6a8u, 0x1fa6b0u, 0x1fa6b8u, 0x1fa6ccu, 0x1fa6e4u, 0x1fa6ecu, 0x1fa6fcu, 0x1fa714u, 0x1fa72cu, 0x1fa75cu, 0x1fa764u, 0x1fa774u, 0x1fa778u, 0x1fa798u, 0x1fa7b4u, 0x1fa7c0u, 0x1fa7c4u);
 
 TMB_WAITS(0x1fa388);
-// texmCacheForAsm__FP6QwData
-TMB_ROUTINE(0x1fa7f0, "texmCacheForAsm__FP6QwData", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(5) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::texLastUsedCnt)));
-    BZ_D(3) = 0x4d0000ull;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::texBins)));
-    BZ_D(2) = 0x4d0000ull;
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0x57b0u); // texBinE
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1930u); // texInfo
-    st<uint32_t>(call, (BZ_W(4) + 0x44u), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0x40u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x48u), BZ_W(3));
-    { st<uint32_t>(call, (BZ_W(4) + 0x7cu), BZ_W(6)); return; }
-}
-
 }

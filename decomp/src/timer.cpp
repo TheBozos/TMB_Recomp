@@ -70,3 +70,10 @@ TMB_ROUTINE(0x1f6b30, "timerGetFrameStart__Fv", leaf, v0)
     const int32_t value = call.read<int32_t>(0x4fbf90u);
     call.ret(value);
 }
+
+// timerGetMinUpdateRate()
+TMB_ROUTINE(0x1f6b28, "timerGetMinUpdateRate__Fv", leaf, v0)
+{
+    const int32_t value = call.read<int32_t>(0x4fbf9cu);
+    call.ret(value);
+}

@@ -11,3 +11,9 @@ TMB_ROUTINE(0x1040e0, "aiLockingOnHuntCs__7Vehicle", leaf, v0)
 {
     call.ret(0u);
 }
+
+// Vehicle::aiGoingTooFast()
+TMB_ROUTINE(0x1040d8, "aiGoingTooFast__7Vehicle", leaf, v0)
+{
+    call.ret(0u);
+}

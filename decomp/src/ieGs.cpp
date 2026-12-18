@@ -25,3 +25,9 @@ TMB_ROUTINE(0x1d6a70, "ieGsHalfTexelOffsetOnOff__24IncognitoEntertainmentGSv", l
     const int32_t sg_doHalfTex = call.read<int32_t>(sym::sg_doHalfTex);
     call.ret(sg_doHalfTex);
 }
+
+// ieGsTweakInit__24IncognitoEntertainmentGSv
+TMB_ROUTINE(0x1d6a58, "ieGsTweakInit__24IncognitoEntertainmentGSv", leaf, none)
+{
+
+}

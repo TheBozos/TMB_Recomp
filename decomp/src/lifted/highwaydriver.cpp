@@ -1324,22 +1324,6 @@ L_13a9fc:;
 TMB_RESUMES(0x13a860, 0x13a898u, 0x13a8a8u, 0x13a8bcu, 0x13a8ccu, 0x13a8f0u, 0x13a920u, 0x13a970u, 0x13a974u, 0x13a998u, 0x13a99cu, 0x13a9a0u, 0x13a9b4u, 0x13a9b8u, 0x13a9c8u, 0x13a9e8u, 0x13a9f8u, 0x13a9fcu);
 
 TMB_WAITS(0x13a860);
-// getRangeToWaypoint2__13HighwayDriverPQ27Highway8Waypoint
-TMB_ROUTINE(0x13aa18, "getRangeToWaypoint2__13HighwayDriverPQ27Highway8Waypoint", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(5) + 0x4u));
-    BZ_F(3) = ld<uint32_t>(call, (BZ_W(2) + 0x14u));
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(5));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(2) + 0x10u));
-    BZ_F(1) = bozo::fsub(ctx, BZ_F(1), BZ_F(3));
-    BZ_F(0) = bozo::fsub(ctx, BZ_F(0), BZ_F(2));
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(1), BZ_F(1));
-    BZ_F(0) = bozo::fmul(ctx, BZ_F(0), BZ_F(0));
-    { BZ_F(0) = bozo::fadd(ctx, BZ_F(0), BZ_F(1)); return; }
-}
-
 // handleEndOfHighway__13HighwayDriver
 TMB_ROUTINE(0x13aa48, "handleEndOfHighway__13HighwayDriver", calls, none)
 {

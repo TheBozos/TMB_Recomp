@@ -320,11 +320,4 @@ L_1f6b18:;
 }
 TMB_RESUMES(0x1f6a68, 0x1f6a80u, 0x1f6a9cu, 0x1f6aa8u, 0x1f6ab8u, 0x1f6ac0u, 0x1f6ac8u, 0x1f6aecu, 0x1f6af8u, 0x1f6b18u);
 
-// timerGetMinUpdateRate__Fv
-TMB_ROUTINE(0x1f6b28, "timerGetMinUpdateRate__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffd12cu))); return; }
-}
-
 }

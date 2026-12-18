@@ -51,3 +51,22 @@ TMB_ROUTINE(0x1f8810, "ClearNode__12CTODLinkListP9_LinkNode", leaf, v0)
     call.write<int32_t>(call.arg(1) + 0x8u, -1);
     call.ret(sym::o_heap_size.address);
 }
+
+// todSetCurrentTOD(float)
+TMB_ROUTINE(0x1f8428, "todSetCurrentTOD__Ff", leaf, v0)
+{
+    call.write<float>(sym::hour, call.farg(0));
+    call.ret(1u);
+}
+
+// DeleteEntry__12CTODLinkListi
+TMB_ROUTINE(0x1f87b8, "DeleteEntry__12CTODLinkListi", leaf, none)
+{
+
+}
+
+// CTODLinkList::SortList()
+TMB_ROUTINE(0x1f8808, "SortList__12CTODLinkList", leaf, none)
+{
+
+}

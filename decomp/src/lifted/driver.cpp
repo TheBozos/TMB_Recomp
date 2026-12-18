@@ -2887,19 +2887,6 @@ L_128298:;
 TMB_RESUMES(0x127eb8, 0x127f00u, 0x127f14u, 0x127f38u, 0x127f88u, 0x127f8cu, 0x127fa0u, 0x127facu, 0x127fb8u, 0x127fdcu, 0x127fe8u, 0x127ff4u, 0x127ffcu, 0x128008u, 0x12801cu, 0x128040u, 0x128084u, 0x128090u, 0x1280a0u, 0x1280c4u, 0x1280f0u, 0x12810cu, 0x128134u, 0x12813cu, 0x128144u, 0x128150u, 0x128158u, 0x12816cu, 0x1281a0u, 0x1281e4u, 0x1281f4u, 0x12821cu, 0x128248u, 0x128260u, 0x128270u, 0x12827cu, 0x128284u, 0x128298u);
 
 TMB_WAITS(0x127eb8);
-// driverSetPlayerToHunt__6DriverP7Vehicle
-TMB_ROUTINE(0x1282d0, "driverSetPlayerToHunt__6DriverP7Vehicle", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x2018u)));
-    BZ_D(2) = bozo::sx32(BZ_W(5) + 0x1f20u);
-    st<uint32_t>(call, (BZ_W(4) + 0x160u), BZ_W(2));
-    BZ_D(3) = bozo::sx32(BZ_W(6) + 0x10u);
-    st<uint32_t>(call, (BZ_W(4) + 0xb4u), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0x164u), BZ_W(3));
-    { st<uint32_t>(call, (BZ_W(4) + 0x170u), BZ_W(6)); return; }
-}
-
 // driverInitTurn__6Driver
 TMB_ROUTINE(0x1282f0, "driverInitTurn__6Driver", leaf, none)
 {

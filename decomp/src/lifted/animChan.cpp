@@ -519,13 +519,6 @@ L_1bdbf4:;
 TMB_RESUMES(0x1bda40, 0x1bda94u, 0x1bdab8u, 0x1bdaf4u, 0x1bdb28u, 0x1bdb2cu, 0x1bdb3cu, 0x1bdb48u, 0x1bdb50u, 0x1bdb54u, 0x1bdbb4u, 0x1bdbe8u, 0x1bdbf4u);
 
 TMB_WAITS(0x1bda40);
-// animationSetChain__FR11_animHandleT0
-TMB_ROUTINE(0x1bdc18, "animationSetChain__FR11_animHandleT0", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
 // animationGetHandle__FP11_animHandleUiUiUi
 TMB_ROUTINE(0x1bdc20, "animationGetHandle__FP11_animHandleUiUiUi", calls, none)
 {
@@ -1823,24 +1816,6 @@ L_1beb38:;
     call.jumpGuest(0x1beb48u); return; // falls through
 }
 TMB_RESUMES(0x1bea20, 0x1bea80u, 0x1bea88u, 0x1bea90u, 0x1bea98u, 0x1beae0u, 0x1beaf0u, 0x1beb18u, 0x1beb38u);
-
-// evaluateBetweenKeyframes__FP8_animkeyf
-TMB_ROUTINE(0x1beb48, "evaluateBetweenKeyframes__FP8_animkeyf", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(4));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(4) + 0x4u));
-    BZ_F(12) = bozo::fsub(ctx, BZ_F(12), BZ_F(0));
-    BZ_F(2) = ld<uint32_t>(call, (BZ_W(4) + 0x8u));
-    BZ_F(3) = ld<uint32_t>(call, (BZ_W(4) + 0xcu));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x10u));
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(12), BZ_F(1));
-    BZ_F(1) = bozo::fadd(ctx, BZ_F(1), BZ_F(2));
-    BZ_F(1) = bozo::fmul(ctx, BZ_F(12), BZ_F(1));
-    BZ_F(1) = bozo::fadd(ctx, BZ_F(1), BZ_F(3));
-    BZ_F(12) = bozo::fmul(ctx, BZ_F(12), BZ_F(1));
-    { BZ_F(0) = bozo::fadd(ctx, BZ_F(12), BZ_F(0)); return; }
-}
 
 // animationChannelEvaluate__FP12_animchannelfPUsP21_animationOutputBlock
 TMB_ROUTINE(0x1beb80, "animationChannelEvaluate__FP12_animchannelfPUsP21_animationOutputBlock", calls, none)

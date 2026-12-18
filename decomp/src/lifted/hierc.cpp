@@ -2958,14 +2958,6 @@ L_1d4de0:;
 TMB_RESUMES(0x1d4d28, 0x1d4d70u, 0x1d4d80u, 0x1d4de0u);
 
 TMB_WAITS(0x1d4d28);
-// hierDisableFov__Fv
-TMB_ROUTINE(0x1d4e48, "hierDisableFov__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    { st<uint32_t>(call, BZ_GP(sym::gDisableFov), BZ_W(2)); return; }
-}
-
 // csCreate__Fv
 TMB_ROUTINE(0x1d4e58, "csCreate__Fv", calls, none)
 {
@@ -3020,13 +3012,6 @@ L_1d4ecc:;
 }
 TMB_RESUMES(0x1d4eb8, 0x1d4eccu);
 
-// hierSetCsEpNode__FP3_csP9_hierhead
-TMB_ROUTINE(0x1d4ed8, "hierSetCsEpNode__FP3_csP9_hierhead", leaf, none)
-{
-    TMB_LIFTED;
-    { st<uint32_t>(call, BZ_W(4), BZ_W(5)); return; }
-}
-
 // hierCsPtLightMe__FP3_csi
 TMB_ROUTINE(0x1d4ee0, "hierCsPtLightMe__FP3_csi", leaf, none)
 {
@@ -3063,13 +3048,6 @@ L_1d4f0c:;
 }
 TMB_RESUMES(0x1d4ef8, 0x1d4f0cu);
 
-// hierCsGetList__Fv
-TMB_ROUTINE(0x1d4f20, "hierCsGetList__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_GP(sym::csListHead))); return; }
-}
-
 // hierSetCsDrawMe__FP3_csUc
 TMB_ROUTINE(0x1d4f28, "hierSetCsDrawMe__FP3_csUc", leaf, none)
 {
@@ -3085,13 +3063,6 @@ L_1d4f34:;
     { return; }
 }
 TMB_RESUMES(0x1d4f28, 0x1d4f34u);
-
-// hierSetTraversalCallback__FPFP3_csP11_hierobjectPA3_fP8_fvector_v
-TMB_ROUTINE(0x1d4f40, "hierSetTraversalCallback__FPFP3_csP11_hierobjectPA3_fP8_fvector_v", leaf, none)
-{
-    TMB_LIFTED;
-    { st<uint32_t>(call, BZ_GP(sym::gTraversalCallback), BZ_W(4)); return; }
-}
 
 // hierInitCs__FP3_cs
 TMB_ROUTINE(0x1d4f48, "hierInitCs__FP3_cs", calls, none)
@@ -3167,22 +3138,6 @@ L_1d5020:;
     { return; }
 }
 TMB_RESUMES(0x1d4ff8, 0x1d5020u);
-
-// hierSetCameraVehiclePos__FP8_fvectori
-TMB_ROUTINE(0x1d5028, "hierSetCameraVehiclePos__FP8_fvectori", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4c0000ull;
-    BZ_F(1) = ld<uint32_t>(call, BZ_W(4));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x4900u); // cameraVehiclePos
-    BZ_D(5) = bozo::sx32(BZ_W(5) << 4);
-    BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(2));
-    st<uint32_t>(call, BZ_W(5), BZ_F(1));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x4u));
-    st<uint32_t>(call, (BZ_W(5) + 0x4u), BZ_F(0));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(4) + 0x8u));
-    { st<uint32_t>(call, (BZ_W(5) + 0x8u), BZ_F(1)); return; }
-}
 
 // vu0GetNearRangeAsm__FP6QwData
 TMB_ROUTINE(0x1d5078, "vu0GetNearRangeAsm__FP6QwData", leaf, none)

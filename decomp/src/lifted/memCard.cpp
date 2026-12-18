@@ -1779,16 +1779,6 @@ L_1de340:;
 TMB_RESUMES(0x1de310, 0x1de328u, 0x1de340u);
 
 TMB_WAITS(0x1de310);
-// setSlot__10MemoryCardii
-TMB_ROUTINE(0x1de350, "setSlot__10MemoryCardii", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(4) + 0x44u), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0x40u), BZ_W(2));
-    { st<uint32_t>(call, (BZ_W(4) + 0x48u), BZ_W(6)); return; }
-}
-
 // listDirectory__10MemoryCardPc
 TMB_ROUTINE(0x1de368, "listDirectory__10MemoryCardPc", calls, none)
 {

@@ -3033,13 +3033,6 @@ L_160e74:;
 TMB_RESUMES(0x160a18, 0x160a68u, 0x160a80u, 0x160ab8u, 0x160afcu, 0x160b5cu, 0x160b70u, 0x160bdcu, 0x160be0u, 0x160be4u, 0x160c00u, 0x160c04u, 0x160c0cu, 0x160c1cu, 0x160c88u, 0x160cbcu, 0x160ce4u, 0x160ce8u, 0x160cecu, 0x160d00u, 0x160d04u, 0x160d0cu, 0x160d14u, 0x160d1cu, 0x160d48u, 0x160d6cu, 0x160d74u, 0x160d88u, 0x160d90u, 0x160d98u, 0x160dd0u, 0x160e04u, 0x160e2cu, 0x160e30u, 0x160e34u, 0x160e50u, 0x160e70u, 0x160e74u);
 
 TMB_WAITS(0x160a18);
-// HasTimeElapsed__5Shell
-TMB_ROUTINE(0x160ea8, "HasTimeElapsed__5Shell", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-}
-
 // InitPlayerLives__5Shell
 TMB_ROUTINE(0x160eb0, "InitPlayerLives__5Shell", calls, none)
 {
@@ -3162,20 +3155,6 @@ L_160ff0:;
     { st<uint32_t>(call, (BZ_W(2) + 0x2350u), BZ_W(3)); return; }
 }
 TMB_RESUMES(0x160fe0, 0x160ff0u);
-
-// ResetShellStats__5Shell
-TMB_ROUTINE(0x161028, "ResetShellStats__5Shell", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x10000ull;
-    BZ_D(2) = BZ_D(2) | 0x8000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x1e44u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x1e34u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x1e38u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x238cu), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x1e40u), BZ_W(0)); return; }
-}
 
 // ResetShellOptions__5Shell
 TMB_ROUTINE(0x161050, "ResetShellOptions__5Shell", calls, none)
@@ -5460,13 +5439,6 @@ L_162d4c:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
 }
 TMB_RESUMES(0x162d00, 0x162d14u, 0x162d24u, 0x162d4cu);
-
-// Use30HzMode__5Shell
-TMB_ROUTINE(0x162d60, "Use30HzMode__5Shell", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-}
 
 // LoadLevelFiles__5Shellb
 TMB_ROUTINE(0x162d90, "LoadLevelFiles__5Shellb", calls, none)

@@ -53,3 +53,51 @@ TMB_ROUTINE(0x1c47b8, "fontSetCursorAtSubPixel__Fiii", leaf, v0)
     // The registers the original leaves.
     call.leave(4, ((arg0 << 5) + 0x504540u)); // a0
 }
+
+// fontSetCharWidth(int, int)
+TMB_ROUTINE(0x1c4380, "fontSetCharWidth__Fii", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0x4u, static_cast<int16_t>(call.arg(1)));
+    call.ret(0x504540u);
+
+    // The registers the original leaves.
+    call.leave(4, ((arg0 << 5) + 0x504540u)); // a0
+}
+
+// fontSetSpacing(int, int)
+TMB_ROUTINE(0x1c4400, "fontSetSpacing__Fii", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    const uint32_t arg1 = call.arg(1);
+    const uint16_t value = call.read<uint16_t>(((call.arg(0) << 5) + 0x504540u) + 0x8u);
+    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0xeu, static_cast<int16_t>((static_cast<uint32_t>(value) + (call.arg(1) << 4))));
+    call.ret((static_cast<uint32_t>(value) + (call.arg(1) << 4)));
+
+    // The registers the original leaves.
+    call.leave(3, 0x504540u); // v1
+    call.leave(4, ((arg0 << 5) + 0x504540u)); // a0
+    call.leave(5, (arg1 << 4)); // a1
+}
+
+// fontSetCharSizesInPixels(int, int, int, int, int)
+TMB_ROUTINE(0x1c46c0, "fontSetCharSizesInPixels__Fiiiii", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    const uint32_t arg1 = call.arg(1);
+    const uint32_t arg2 = call.arg(2);
+    const uint32_t arg3 = call.arg(3);
+    const uint32_t arg4 = call.arg(4);
+    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0xcu, static_cast<int16_t>(((call.arg(2) + call.arg(4)) << 4)));
+    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0x8u, static_cast<int16_t>((call.arg(1) << 4)));
+    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0xau, static_cast<int16_t>((call.arg(2) << 4)));
+    call.write<int16_t>(((call.arg(0) << 5) + 0x504540u) + 0xeu, static_cast<int16_t>(((call.arg(1) + call.arg(3)) << 4)));
+    call.ret(0x504540u);
+
+    // The registers the original leaves.
+    call.leave(4, ((arg0 << 5) + 0x504540u)); // a0
+    call.leave(5, (arg1 << 4)); // a1
+    call.leave(6, (arg2 << 4)); // a2
+    call.leave(7, ((arg1 + arg3) << 4)); // a3
+    call.leave(8, ((arg2 + arg4) << 4)); // t0
+}

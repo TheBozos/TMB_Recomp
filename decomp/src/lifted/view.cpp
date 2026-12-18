@@ -581,29 +581,6 @@ L_1fd278:;
 }
 TMB_RESUMES(0x1fd268, 0x1fd278u);
 
-// viewSetAmbientVol__Fiffff
-TMB_ROUTINE(0x1fd2a0, "viewSetAmbientVol__Fiffff", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4e0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(3) = 0x4e0000ull;
-    BZ_D(5) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffc90u); // s_viewAmbientVolBlend
-    BZ_D(6) = 0x4e0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xfffffca0u); // s_viewAmbientVolRed
-    BZ_D(5) = bozo::sx32(BZ_W(5) + 0xfffffcc0u); // s_viewAmbientVolBlue
-    st<uint32_t>(call, BZ_W(2), BZ_F(12));
-    BZ_D(5) = bozo::sx32(BZ_W(4) + BZ_W(5));
-    BZ_D(3) = bozo::sx32(BZ_W(4) + BZ_W(3));
-    BZ_D(6) = bozo::sx32(BZ_W(6) + 0xfffffcb0u); // s_viewAmbientVolGreen
-    st<uint32_t>(call, BZ_W(3), BZ_F(13));
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(6));
-    st<uint32_t>(call, BZ_W(4), BZ_F(14));
-    { st<uint32_t>(call, BZ_W(5), BZ_F(15)); return; }
-}
-
 // viewGetWeMat__Fi
 TMB_ROUTINE(0x1fd300, "viewGetWeMat__Fi", leaf, none)
 {
@@ -1223,22 +1200,6 @@ L_1fdb10:;
 }
 TMB_RESUMES(0x1fda48, 0x1fda74u, 0x1fdac8u, 0x1fdaecu, 0x1fdb10u);
 
-// viewGetBgColor__FRiT0T0T0
-TMB_ROUTINE(0x1fdb38, "viewGetBgColor__FRiT0T0T0", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(8) = 0x4e0000ull;
-    BZ_D(8) = bozo::sx32(BZ_W(8) + 0x340u); // viewDb
-    BZ_D(2) = ld<uint8_t>(call, (BZ_W(8) + 0x1b0u));
-    st<uint32_t>(call, BZ_W(4), BZ_W(2));
-    BZ_D(3) = ld<uint8_t>(call, (BZ_W(8) + 0x1b1u));
-    st<uint32_t>(call, BZ_W(5), BZ_W(3));
-    BZ_D(2) = ld<uint8_t>(call, (BZ_W(8) + 0x1b2u));
-    st<uint32_t>(call, BZ_W(6), BZ_W(2));
-    BZ_D(3) = ld<uint8_t>(call, (BZ_W(8) + 0x1b3u));
-    { st<uint32_t>(call, BZ_W(7), BZ_W(3)); return; }
-}
-
 // viewSetNumViews__Fi
 TMB_ROUTINE(0x1fdb88, "viewSetNumViews__Fi", leaf, none)
 {
@@ -1407,20 +1368,6 @@ L_1fdd98:;
 }
 TMB_RESUMES(0x1fdc90, 0x1fdcc0u, 0x1fdd04u, 0x1fdd08u, 0x1fdd2cu, 0x1fdd3cu, 0x1fdd98u);
 
-// viewGetZBuffParams__FiPfT1
-TMB_ROUTINE(0x1fde00, "viewGetZBuffParams__FiPfT1", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4e0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 6);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xfffffd30u); // viewScreenMats
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(4) + 0x28u));
-    st<uint32_t>(call, BZ_W(5), BZ_F(0));
-    BZ_F(1) = ld<uint32_t>(call, (BZ_W(4) + 0x2cu));
-    { st<uint32_t>(call, BZ_W(6), BZ_F(1)); return; }
-}
-
 // viewInit__Fv
 TMB_ROUTINE(0x1fde40, "viewInit__Fv", calls, none)
 {
@@ -1527,18 +1474,6 @@ L_1fdf54:;
     { return; }
 }
 TMB_RESUMES(0x1fdef8, 0x1fdf54u);
-
-// viewGetAmbient__FPfT0T0
-TMB_ROUTINE(0x1fdf60, "viewGetAmbient__FPfT0T0", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_F(0) = ld<uint32_t>(call, BZ_GP(sym::viewAmbientRed));
-    st<uint32_t>(call, BZ_W(4), BZ_F(0));
-    BZ_F(1) = ld<uint32_t>(call, BZ_GP(sym::viewAmbientGreen));
-    st<uint32_t>(call, BZ_W(5), BZ_F(1));
-    BZ_F(0) = ld<uint32_t>(call, BZ_GP(sym::viewAmbientBlue));
-    { st<uint32_t>(call, BZ_W(6), BZ_F(0)); return; }
-}
 
 // viewGetFov__FiPfT1
 TMB_ROUTINE(0x1fdf88, "viewGetFov__FiPfT1", leaf, none)

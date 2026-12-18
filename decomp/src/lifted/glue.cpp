@@ -185,13 +185,6 @@ L_223bc8:;
 }
 TMB_RESUMES(0x223bb8, 0x223bc8u);
 
-// close
-TMB_ROUTINE(0x223be0, "close", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu); return; }
-}
-
 // sbrk
 TMB_ROUTINE(0x223bf8, "sbrk", calls, none)
 {
@@ -251,13 +244,6 @@ L_223c8c:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); return; }
 }
 TMB_RESUMES(0x223bf8, 0x223c20u, 0x223c44u, 0x223c48u, 0x223c50u, 0x223c64u, 0x223c74u, 0x223c80u, 0x223c8cu);
-
-// isatty
-TMB_ROUTINE(0x223ca8, "isatty", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u); return; }
-}
 
 // fstat
 TMB_ROUTINE(0x223cb0, "fstat", leaf, none)
@@ -364,15 +350,5 @@ L_223d90:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
 }
 TMB_RESUMES(0x223d48, 0x223d58u, 0x223d74u, 0x223d90u);
-
-// get_mem_info
-TMB_ROUTINE(0x223da0, "get_mem_info", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x200000ull;
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(0));
-    st<uint32_t>(call, BZ_W(4), BZ_W(2));
-    { st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(0)); return; }
-}
 
 }

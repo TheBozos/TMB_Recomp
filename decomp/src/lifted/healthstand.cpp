@@ -408,22 +408,6 @@ L_1371ac:;
 TMB_RESUMES(0x136e18, 0x136e58u, 0x136e8cu, 0x136eb8u, 0x136edcu, 0x136f04u, 0x136f30u, 0x136f34u, 0x136fb8u, 0x136fd4u, 0x137010u, 0x137034u, 0x13703cu, 0x137068u, 0x137084u, 0x1370a0u, 0x1370bcu, 0x1370d8u, 0x137118u, 0x13712cu, 0x137170u, 0x13718cu, 0x137194u, 0x13719cu, 0x1371a0u, 0x1371acu);
 
 TMB_WAITS(0x136e18);
-// init__Q212HealthStands5Stand
-TMB_ROUTINE(0x1371e0, "init__Q212HealthStands5Stand", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(1) = 0x3f800000ull;
-    BZ_F(0) = BZ_W(1);
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0xffffffffu);
-    st<uint32_t>(call, (BZ_W(4) + 0x6cu), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x74u), BZ_F(0));
-    st<uint32_t>(call, BZ_W(4), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x70u), BZ_W(0)); return; }
-}
-
 // InitBeforeDbLoad__12HealthStands
 TMB_ROUTINE(0x137210, "InitBeforeDbLoad__12HealthStands", calls, none)
 {
@@ -731,14 +715,6 @@ L_1375d0:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); return; }
 }
 TMB_RESUMES(0x137378, 0x1373c8u, 0x1373dcu, 0x1373ecu, 0x137410u, 0x137450u, 0x137460u, 0x13746cu, 0x137478u, 0x13747cu, 0x137488u, 0x13749cu, 0x1374acu, 0x1374ecu, 0x1374fcu, 0x137508u, 0x13750cu, 0x137518u, 0x13752cu, 0x13753cu, 0x13757cu, 0x13758cu, 0x137598u, 0x1375a4u, 0x1375a8u, 0x1375b0u, 0x1375c4u, 0x1375d0u);
-
-// prisonShipHasDocked__12HealthStands
-TMB_ROUTINE(0x1375e8, "prisonShipHasDocked__12HealthStands", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    { st<uint32_t>(call, BZ_GP(sym::normalLevelOrPrisonShipDocked), BZ_W(2)); return; }
-}
 
 // update__12HealthStands
 TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)

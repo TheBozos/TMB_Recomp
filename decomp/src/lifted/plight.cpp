@@ -100,14 +100,6 @@ L_1eb118:;
 }
 TMB_RESUMES(0x1eb0f0, 0x1eb100u, 0x1eb118u);
 
-// plightDestroy__FP11_pointlight
-TMB_ROUTINE(0x1eb130, "plightDestroy__FP11_pointlight", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x34u), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x30u), BZ_W(0)); return; }
-}
-
 // plightSetPosition__FP11_pointlightfff
 TMB_ROUTINE(0x1eb180, "plightSetPosition__FP11_pointlightfff", leaf, none)
 {
@@ -276,14 +268,6 @@ L_1eb30c:;
     { return; }
 }
 TMB_RESUMES(0x1eb2f8, 0x1eb30cu);
-
-// plightGetParaLight__Fv
-TMB_ROUTINE(0x1eb318, "plightGetParaLight__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4d0000ull;
-    { BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa150u); return; } // paraL
-}
 
 // plightInObject__FPA3_fP9_fvector4T1fT1P3_cs
 TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none)
@@ -1121,38 +1105,6 @@ L_1ebe00:;
 }
 TMB_RESUMES(0x1ebc00, 0x1ebc44u, 0x1ebca4u, 0x1ebcfcu, 0x1ebd70u, 0x1ebd78u, 0x1ebd88u, 0x1ebd90u, 0x1ebdc4u, 0x1ebdd4u, 0x1ebde4u, 0x1ebdf0u, 0x1ebe00u);
 
-// plightGetParaLight__FiPfT1T1T1T1
-TMB_ROUTINE(0x1ebe50, "plightGetParaLight__FiPfT1T1T1T1", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4d0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa190u); // paraLightR
-    BZ_D(3) = 0x4d0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xffffa1a0u); // paraLightG
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(2));
-    BZ_D(3) = bozo::sx32(BZ_W(4) + BZ_W(3));
-    BZ_D(10) = 0x4d0000ull;
-    BZ_D(11) = 0x4d0000ull;
-    st<uint32_t>(call, BZ_W(5), BZ_F(0));
-    BZ_D(10) = bozo::sx32(BZ_W(10) + 0xffffa1b0u); // paraLightB
-    BZ_D(10) = bozo::sx32(BZ_W(4) + BZ_W(10));
-    BZ_D(11) = bozo::sx32(BZ_W(11) + 0xffffa1c0u); // paraLightH
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(3));
-    BZ_D(11) = bozo::sx32(BZ_W(4) + BZ_W(11));
-    BZ_D(2) = 0x4d0000ull;
-    st<uint32_t>(call, BZ_W(6), BZ_F(0));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa1d0u); // paraLightP
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(10));
-    st<uint32_t>(call, BZ_W(7), BZ_F(0));
-    BZ_F(1) = ld<uint32_t>(call, BZ_W(11));
-    st<uint32_t>(call, BZ_W(8), BZ_F(1));
-    BZ_F(0) = ld<uint32_t>(call, BZ_W(4));
-    { st<uint32_t>(call, BZ_W(9), BZ_F(0)); return; }
-}
-
 // plightSetTODParaLight__Fifffff
 TMB_ROUTINE(0x1ebf18, "plightSetTODParaLight__Fifffff", leaf, none)
 {
@@ -1189,13 +1141,6 @@ L_1ebf78:;
     { return; }
 }
 TMB_RESUMES(0x1ebf18, 0x1ebf78u);
-
-// plightUpdateLights__Fv
-TMB_ROUTINE(0x1ebf80, "plightUpdateLights__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
 
 // plightClosestPts__Fi
 TMB_ROUTINE(0x1ebf88, "plightClosestPts__Fi", calls, none)
@@ -1429,13 +1374,5 @@ L_1ec2ac:;
     { return; }
 }
 TMB_RESUMES(0x1ec298, 0x1ec2acu);
-
-// plightGetPktPtr__Fv
-TMB_ROUTINE(0x1ec2b8, "plightGetPktPtr__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4d0000ull;
-    { BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffa250u); return; } // plightOut
-}
 
 }

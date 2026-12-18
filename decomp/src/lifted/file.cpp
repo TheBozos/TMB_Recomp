@@ -329,14 +329,6 @@ L_1c2578:;
 TMB_RESUMES(0x1c24e8, 0x1c2500u, 0x1c2508u, 0x1c2510u, 0x1c2518u, 0x1c2520u, 0x1c2530u, 0x1c253cu, 0x1c2544u, 0x1c254cu, 0x1c2550u, 0x1c2558u, 0x1c2568u, 0x1c2570u, 0x1c2578u);
 
 TMB_WAITS(0x1c24e8);
-// getTexFilesLoaded__Fv
-TMB_ROUTINE(0x1c2590, "getTexFilesLoaded__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x4a0000ull;
-    { BZ_D(2) = static_cast<uint64_t>(static_cast<int8_t>(ld<uint8_t>(call, (BZ_W(3) + 0xfffff448u)))); return; } // fileStatus+0x38
-}
-
 // getNgpAddr__Fi
 TMB_ROUTINE(0x1c2620, "getNgpAddr__Fi", leaf, none)
 {
@@ -421,17 +413,6 @@ L_1c26d8:;
     { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
 }
 TMB_RESUMES(0x1c26b0, 0x1c26d8u);
-
-// getMaxTexId__Fi
-TMB_ROUTINE(0x1c26e0, "getMaxTexId__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x4a0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) << 1);
-    BZ_D(3) = bozo::sx32(BZ_W(3) + 0xfffff410u); // fileStatus
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(4));
-    { BZ_D(2) = ld<uint16_t>(call, (BZ_W(3) + 0x130u)); return; }
-}
 
 // getIdxOfAddr__FPc
 TMB_ROUTINE(0x1c2770, "getIdxOfAddr__FPc", calls, none)
@@ -1171,28 +1152,6 @@ L_1c3054:;
 TMB_RESUMES(0x1c2c30, 0x1c2c98u, 0x1c2cc0u, 0x1c2cf8u, 0x1c2d00u, 0x1c2d0cu, 0x1c2d68u, 0x1c2de0u, 0x1c2df8u, 0x1c2e18u, 0x1c2e20u, 0x1c2e30u, 0x1c2e90u, 0x1c2eb0u, 0x1c2eb8u, 0x1c2ec8u, 0x1c2eccu, 0x1c2ef0u, 0x1c2f64u, 0x1c2f90u, 0x1c2fb0u, 0x1c2fe0u, 0x1c3000u, 0x1c3004u, 0x1c3028u, 0x1c3034u, 0x1c3044u, 0x1c3054u);
 
 TMB_WAITS(0x1c2c30);
-// fourCharsToInt__Fi
-TMB_ROUTINE(0x1c3088, "fourCharsToInt__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x4a0000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffec00u); // cdSectorBuffer
-    BZ_D(8) = bozo::sx32(BZ_W(4) + BZ_W(2));
-    BZ_D(5) = BZ_D(8) + BZ_D(0);
-    BZ_D(6) = BZ_D(5) + BZ_D(0);
-    BZ_D(7) = ld<uint8_t>(call, (BZ_W(5) + 0x3u));
-    BZ_D(4) = BZ_D(5) + BZ_D(0);
-    BZ_D(3) = ld<uint8_t>(call, (BZ_W(6) + 0x2u));
-    BZ_D(5) = ld<uint8_t>(call, (BZ_W(8) + 0x1u));
-    BZ_D(7) = bozo::sx32(BZ_W(7) << 24);
-    BZ_D(2) = ld<uint8_t>(call, BZ_W(4));
-    BZ_D(3) = bozo::sx32(BZ_W(3) << 16);
-    BZ_D(5) = bozo::sx32(BZ_W(5) << 8);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(7));
-    BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(5));
-    { BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(3)); return; }
-}
-
 // twoCharsToShort__Fi
 TMB_ROUTINE(0x1c30d0, "twoCharsToShort__Fi", leaf, none)
 {
@@ -1657,13 +1616,6 @@ L_1c3688:;
     { st<uint8_t>(call, BZ_W(3), static_cast<uint8_t>(BZ_W(0))); return; }
 }
 TMB_RESUMES(0x1c35c0, 0x1c35d0u, 0x1c3600u, 0x1c361cu, 0x1c3650u, 0x1c3668u, 0x1c3688u);
-
-// fileOutputTime__Fv
-TMB_ROUTINE(0x1c3698, "fileOutputTime__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
 
 // fileGetTimeString__Fv
 TMB_ROUTINE(0x1c36a0, "fileGetTimeString__Fv", calls, none)

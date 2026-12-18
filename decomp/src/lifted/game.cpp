@@ -3772,14 +3772,6 @@ L_1319f8:;
 TMB_RESUMES(0x1319a0, 0x1319dcu, 0x1319f8u);
 
 TMB_WAITS(0x1319a0);
-// GetCameraMaxHeight__7TheGameP8_fvector
-TMB_ROUTINE(0x131a00, "GetCameraMaxHeight__7TheGameP8_fvector", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_F(0) = ld<uint32_t>(call, (BZ_W(28) + 0xffff9090u));
-    { return; }
-}
-
 // gameCheckNumFodder__7TheGame
 TMB_ROUTINE(0x131a10, "gameCheckNumFodder__7TheGame", calls, none)
 {
@@ -6437,20 +6429,6 @@ L_133ea4:;
     { return; }
 }
 TMB_RESUMES(0x133e68, 0x133e88u, 0x133ea4u);
-
-// RegisterFodderLock__7TheGameP8_fvector
-TMB_ROUTINE(0x133eb0, "RegisterFodderLock__7TheGameP8_fvector", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x1b0000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(3));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x3d70u)));
-    BZ_D(3) = bozo::sx32(BZ_W(2) << 2);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x1u);
-    BZ_D(3) = bozo::sx32(BZ_W(4) + BZ_W(3));
-    st<uint32_t>(call, (BZ_W(4) + 0x3d70u), BZ_W(2));
-    { st<uint32_t>(call, (BZ_W(3) + 0x3be0u), BZ_W(5)); return; }
-}
 
 // gameGetStartPoint__7TheGameP7Vehiclei
 TMB_ROUTINE(0x133ed8, "gameGetStartPoint__7TheGameP7Vehiclei", calls, none)

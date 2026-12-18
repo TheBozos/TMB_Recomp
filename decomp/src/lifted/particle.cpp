@@ -136,22 +136,6 @@ L_1df9ec:;
 }
 TMB_RESUMES(0x1df9d8, 0x1df9ecu);
 
-// particleInitializeMaximums__Fv
-TMB_ROUTINE(0x1dfa38, "particleInitializeMaximums__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x680000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(0) + 0x100u);
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x7990u);
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x80u);
-    st<uint32_t>(call, (BZ_W(2) + 0x18u), BZ_W(3));
-    st<uint32_t>(call, (BZ_W(2) + 0x20u), BZ_W(4));
-    st<uint32_t>(call, (BZ_W(2) + 0x4u), BZ_W(4));
-    st<uint32_t>(call, (BZ_W(2) + 0x8u), BZ_W(4));
-    st<uint32_t>(call, (BZ_W(2) + 0xcu), BZ_W(4));
-    { st<uint32_t>(call, (BZ_W(2) + 0x10u), BZ_W(4)); return; }
-}
-
 // particleParseTexture__FiP9_hierhead
 TMB_ROUTINE(0x1dfa68, "particleParseTexture__FiP9_hierhead", calls, none)
 {
@@ -1518,23 +1502,6 @@ L_1e0cfc:;
 }
 TMB_RESUMES(0x1e0c88, 0x1e0cf8u, 0x1e0cfcu);
 
-// spritePacketInit__FP13_ParticleType
-TMB_ROUTINE(0x1e0d88, "spritePacketInit__FP13_ParticleType", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x680000ull;
-    BZ_D(3) = 0xffffffffffff0000ull;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x7998u)));
-    BZ_D(3) = BZ_D(3) | 0xfff0ull;
-    BZ_D(5) = bozo::sx32(BZ_W(4) + 0x1cu);
-    BZ_D(2) = bozo::sx32(BZ_W(4) + 0x190cu);
-    BZ_D(5) = BZ_D(5) & BZ_D(3);
-    BZ_D(2) = BZ_D(2) & BZ_D(3);
-    st<uint32_t>(call, (BZ_W(4) + 0x2e74u), BZ_W(6));
-    st<uint32_t>(call, (BZ_W(4) + 0x2e64u), BZ_W(2));
-    { st<uint32_t>(call, (BZ_W(4) + 0x2e60u), BZ_W(5)); return; }
-}
-
 // spritePacketBuild__FP13_ParticleType
 TMB_ROUTINE(0x1e0db8, "spritePacketBuild__FP13_ParticleType", calls, none)
 {
@@ -1871,23 +1838,6 @@ L_1e1250:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0xd0u); return; }
 }
 TMB_RESUMES(0x1e0db8, 0x1e0f68u, 0x1e1078u, 0x1e108cu, 0x1e10bcu, 0x1e1128u, 0x1e1190u, 0x1e11dcu, 0x1e11e8u, 0x1e122cu, 0x1e1230u, 0x1e1240u, 0x1e1250u);
-
-// texSpritePacketInit__FP13_ParticleType
-TMB_ROUTINE(0x1e12a8, "texSpritePacketInit__FP13_ParticleType", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x680000ull;
-    BZ_D(3) = 0xffffffffffff0000ull;
-    BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(2) + 0x799cu)));
-    BZ_D(3) = BZ_D(3) | 0xfff0ull;
-    BZ_D(5) = bozo::sx32(BZ_W(4) + 0x1cu);
-    BZ_D(2) = bozo::sx32(BZ_W(4) + 0x190cu);
-    BZ_D(5) = BZ_D(5) & BZ_D(3);
-    BZ_D(2) = BZ_D(2) & BZ_D(3);
-    st<uint32_t>(call, (BZ_W(4) + 0x2e74u), BZ_W(6));
-    st<uint32_t>(call, (BZ_W(4) + 0x2e64u), BZ_W(2));
-    { st<uint32_t>(call, (BZ_W(4) + 0x2e60u), BZ_W(5)); return; }
-}
 
 // texSpritePacketBuild__FP13_ParticleType
 TMB_ROUTINE(0x1e12d8, "texSpritePacketBuild__FP13_ParticleType", calls, none)
@@ -8723,13 +8673,6 @@ L_1e7494:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x60u); return; }
 }
 TMB_RESUMES(0x1e7278, 0x1e72a8u, 0x1e72b0u, 0x1e72d0u, 0x1e7314u, 0x1e731cu, 0x1e7358u, 0x1e735cu, 0x1e7374u, 0x1e738cu, 0x1e73a0u, 0x1e73a8u, 0x1e73c0u, 0x1e73d4u, 0x1e73e8u, 0x1e7420u, 0x1e7438u, 0x1e7450u, 0x1e7480u, 0x1e7484u, 0x1e7488u, 0x1e7494u);
-
-// particleUpdatePickupFX__FP3_csi
-TMB_ROUTINE(0x1e74b8, "particleUpdatePickupFX__FP3_csi", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
 
 // particleElectricArc__FP8_fvectorT0UiUiffffiUiUi
 TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, none)

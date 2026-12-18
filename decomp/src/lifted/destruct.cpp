@@ -4679,14 +4679,6 @@ L_1256c0:;
 }
 TMB_RESUMES(0x125530, 0x1255a0u, 0x1255b8u, 0x1255c4u, 0x1255c8u, 0x1255ecu, 0x1255f4u, 0x125604u, 0x125620u, 0x125640u, 0x125658u, 0x12565cu, 0x125678u, 0x125688u, 0x1256a0u, 0x1256a4u, 0x1256b8u, 0x1256bcu, 0x1256c0u);
 
-// startUnlock__9CarUnlock
-TMB_ROUTINE(0x1256d0, "startUnlock__9CarUnlock", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    { st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(2)); return; }
-}
-
 // cleanup__9CarUnlock
 TMB_ROUTINE(0x1256e0, "cleanup__9CarUnlock", calls, none)
 {

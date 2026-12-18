@@ -1205,16 +1205,6 @@ L_12ccd0:;
 }
 TMB_RESUMES(0x12cc08, 0x12cc44u, 0x12cc58u, 0x12cc64u, 0x12cc78u, 0x12cc84u, 0x12cc94u, 0x12cca4u, 0x12ccb4u, 0x12ccc4u, 0x12ccd0u);
 
-// forceFullCollis__12FodderDriver
-TMB_ROUTINE(0x12ccf8, "forceFullCollis__12FodderDriver", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(3) + 0x1a54u), BZ_W(2));
-    { st<uint32_t>(call, (BZ_W(3) + 0x17c0u), BZ_W(0)); return; }
-}
-
 // vectorCrossUp__12FodderDriverP8_fvectorT1
 TMB_ROUTINE(0x12cd10, "vectorCrossUp__12FodderDriverP8_fvectorT1", leaf, none)
 {

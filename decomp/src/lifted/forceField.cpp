@@ -131,13 +131,6 @@ L_12d008:;
 }
 TMB_RESUMES(0x12ce88, 0x12cf08u, 0x12cf10u, 0x12cf3cu, 0x12cf40u, 0x12cf44u, 0x12cf84u, 0x12cf98u, 0x12cfb8u, 0x12cfd4u, 0x12d000u, 0x12d008u);
 
-// forceFieldSetState__Fi
-TMB_ROUTINE(0x12d030, "forceFieldSetState__Fi", leaf, none)
-{
-    TMB_LIFTED;
-    { st<uint32_t>(call, BZ_GP(sym::state), BZ_W(4)); return; }
-}
-
 // forceFieldTakeHit__FP8_fvector
 TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
 {

@@ -197,16 +197,6 @@ L_16a090:;
 TMB_RESUMES(0x16a040, 0x16a060u, 0x16a068u, 0x16a090u);
 
 TMB_WAITS(0x16a040);
-// initAnimationSound__14AnimationSoundP7Vehicle
-TMB_ROUTINE(0x16a098, "initAnimationSound__14AnimationSoundP7Vehicle", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x4cu), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_W(0));
-    st<uint32_t>(call, BZ_W(4), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x3cu), BZ_W(0)); return; }
-}
-
 // stopAnimationSounds__14AnimationSound
 TMB_ROUTINE(0x16a0b0, "stopAnimationSounds__14AnimationSound", calls, none)
 {
@@ -10365,18 +10355,6 @@ L_172cb0:;
 TMB_RESUMES(0x172a70, 0x172ad0u, 0x172afcu, 0x172b04u, 0x172b68u, 0x172b90u, 0x172bb0u, 0x172bbcu, 0x172bc8u, 0x172bd0u, 0x172be8u, 0x172becu, 0x172c2cu, 0x172c34u, 0x172c5cu, 0x172c64u, 0x172c84u, 0x172c8cu, 0x172cb0u);
 
 TMB_WAITS(0x172a70);
-// initBuildingFallingSound__20BuildingFallingSound
-TMB_ROUTINE(0x172cc8, "initBuildingFallingSound__20BuildingFallingSound", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x14u), BZ_W(0));
-    st<uint32_t>(call, BZ_W(4), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_W(0)); return; }
-}
-
 // terminateBuildingFallingSound__20BuildingFallingSoundi
 TMB_ROUTINE(0x172ce8, "terminateBuildingFallingSound__20BuildingFallingSoundi", calls, none)
 {
@@ -11357,14 +11335,6 @@ L_1739c4:;
 TMB_RESUMES(0x173900, 0x173950u, 0x17396cu, 0x173978u, 0x173988u, 0x173998u, 0x1739a0u, 0x1739c0u, 0x1739c4u);
 
 TMB_WAITS(0x173900);
-// initCraneSound__10CraneSound
-TMB_ROUTINE(0x1739e0, "initCraneSound__10CraneSound", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(0));
-    { st<uint32_t>(call, BZ_W(4), BZ_W(0)); return; }
-}
-
 // updateCraneSound__10CraneSound
 TMB_ROUTINE(0x1739f0, "updateCraneSound__10CraneSound", calls, none)
 {
@@ -11649,18 +11619,6 @@ L_173dd4:;
 TMB_RESUMES(0x1739f0, 0x173a50u, 0x173a64u, 0x173a78u, 0x173a94u, 0x173ab8u, 0x173ac0u, 0x173ae0u, 0x173ae4u, 0x173b0cu, 0x173b3cu, 0x173b50u, 0x173b60u, 0x173b68u, 0x173b90u, 0x173ba0u, 0x173bc4u, 0x173bccu, 0x173be4u, 0x173c08u, 0x173c10u, 0x173c34u, 0x173c38u, 0x173c68u, 0x173c84u, 0x173ca0u, 0x173ca8u, 0x173cc0u, 0x173cc4u, 0x173cecu, 0x173d20u, 0x173d28u, 0x173d50u, 0x173d60u, 0x173d7cu, 0x173da0u, 0x173da8u, 0x173dccu, 0x173dd0u, 0x173dd4u);
 
 TMB_WAITS(0x1739f0);
-// initRainSound__9RainSound
-TMB_ROUTINE(0x173df0, "initRainSound__9RainSound", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x14u), BZ_W(0));
-    st<uint32_t>(call, BZ_W(4), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_W(0)); return; }
-}
-
 // updateRainSound__9RainSoundi
 TMB_ROUTINE(0x173e10, "updateRainSound__9RainSoundi", calls, none)
 {
@@ -13633,14 +13591,6 @@ L_175988:;
 TMB_RESUMES(0x175708, 0x17573cu, 0x17574cu, 0x175794u, 0x1757e0u, 0x1757e8u, 0x175810u, 0x175814u, 0x175824u, 0x175840u, 0x175848u, 0x17586cu, 0x1758a8u, 0x1758f4u, 0x1758fcu, 0x175924u, 0x175928u, 0x175938u, 0x175954u, 0x17595cu, 0x175980u, 0x175984u, 0x175988u);
 
 TMB_WAITS(0x175708);
-// updateBlimpWeaponState__16PrisonLevelSoundii
-TMB_ROUTINE(0x1759a0, "updateBlimpWeaponState__16PrisonLevelSoundii", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x58u), BZ_W(5));
-    { st<uint32_t>(call, (BZ_W(4) + 0x5cu), BZ_W(6)); return; }
-}
-
 // updatePrisonLevelSound__16PrisonLevelSoundifiii
 TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, none)
 {
@@ -14422,13 +14372,6 @@ L_176554:;
 TMB_RESUMES(0x1764b0, 0x17650cu, 0x176538u, 0x176554u);
 
 TMB_WAITS(0x1764b0);
-// setACUnitDestroyed__16PrisonLevelSoundi
-TMB_ROUTINE(0x176568, "setACUnitDestroyed__16PrisonLevelSoundi", leaf, none)
-{
-    TMB_LIFTED;
-    { return; }
-}
-
 // __10PhoneSound
 TMB_ROUTINE(0x176570, "__10PhoneSound", calls, none)
 {
@@ -17736,20 +17679,6 @@ L_179284:;
 TMB_RESUMES(0x179148, 0x1791b4u, 0x1791f8u, 0x179200u, 0x179228u, 0x179230u, 0x179250u, 0x179258u, 0x17927cu, 0x179280u, 0x179284u);
 
 TMB_WAITS(0x179148);
-// initFireSound__9FireSoundfffii
-TMB_ROUTINE(0x179290, "initFireSound__9FireSoundfffii", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint32_t>(call, (BZ_W(4) + 0x10u), BZ_F(12));
-    st<uint32_t>(call, BZ_W(4), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x14u), BZ_F(13));
-    st<uint32_t>(call, (BZ_W(4) + 0x18u), BZ_F(14));
-    st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0xcu), BZ_W(6));
-    { st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(0)); return; }
-}
-
 // updateFireSound__9FireSound
 TMB_ROUTINE(0x1792b8, "updateFireSound__9FireSound", calls, none)
 {
@@ -23842,14 +23771,6 @@ L_17dda8:;
 TMB_RESUMES(0x17dd68, 0x17dda8u);
 
 TMB_WAITS(0x17dd68);
-// initElevatorSound__13ElevatorSound
-TMB_ROUTINE(0x17ddb8, "initElevatorSound__13ElevatorSound", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(0));
-    { st<uint32_t>(call, BZ_W(4), BZ_W(0)); return; }
-}
-
 // startElevatorSound__13ElevatorSoundii
 TMB_ROUTINE(0x17ddc8, "startElevatorSound__13ElevatorSoundii", calls, none)
 {
@@ -28281,19 +28202,6 @@ L_181894:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0xe0u); return; }
 }
 TMB_RESUMES(0x1816f0, 0x1817c0u, 0x1817ccu, 0x1817e0u, 0x1817ecu, 0x1817fcu, 0x181804u, 0x18180cu, 0x181814u, 0x18181cu, 0x181824u, 0x18182cu, 0x181834u, 0x18183cu, 0x181844u, 0x18184cu, 0x181854u, 0x18185cu, 0x181864u, 0x18186cu, 0x181874u, 0x18187cu, 0x181884u, 0x18188cu, 0x181894u);
-
-// setReverbDepth__19AmbientSoundManagerffii
-TMB_ROUTINE(0x1818d0, "setReverbDepth__19AmbientSoundManagerffii", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(5) = bozo::sx32(BZ_W(5) << 2);
-    BZ_D(2) = 0x480000ull;
-    BZ_D(4) = bozo::sx32(BZ_W(4) + BZ_W(5));
-    BZ_D(2) = bozo::sx32(BZ_W(2) + 0x6170u); // gCurrentId1
-    BZ_D(5) = bozo::sx32(BZ_W(5) + BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x80cu), BZ_F(12));
-    { st<uint32_t>(call, BZ_W(5), BZ_W(6)); return; }
-}
 
 // evaluateStreamState__19AmbientSoundManagerP14StreamingSound
 TMB_ROUTINE(0x1818f0, "evaluateStreamState__19AmbientSoundManagerP14StreamingSound", leaf, none)
@@ -33492,14 +33400,6 @@ L_185d8c:;
 TMB_RESUMES(0x185d48, 0x185d68u, 0x185d8cu);
 
 TMB_WAITS(0x185d48);
-// initHealthStandSound__16HealthStandSound
-TMB_ROUTINE(0x185d98, "initHealthStandSound__16HealthStandSound", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(0));
-    { st<uint32_t>(call, BZ_W(4), BZ_W(0)); return; }
-}
-
 // updateHealthStandSound__16HealthStandSoundP8_fvectori
 TMB_ROUTINE(0x185da8, "updateHealthStandSound__16HealthStandSoundP8_fvectori", calls, none)
 {

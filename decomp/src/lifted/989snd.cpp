@@ -335,20 +335,6 @@ L_1bb0b0:;
 }
 TMB_RESUMES(0x1bb058, 0x1bb068u, 0x1bb0b0u);
 
-// snd_PrepareReturnBuffer
-TMB_ROUTINE(0x1bb0c0, "snd_PrepareReturnBuffer", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = 0x480000ull;
-    BZ_D(2) = bozo::sx32(BZ_W(5) << 2);
-    st<uint32_t>(call, (BZ_W(3) + 0x6fc4u), BZ_W(5)); // gAwaitingInts
-    BZ_D(2) = bozo::sx32(BZ_W(2) + BZ_W(4));
-    st<uint32_t>(call, (BZ_W(2) + 0x4u), BZ_W(0));
-    BZ_D(3) = 0x480000ull;
-    st<uint32_t>(call, (BZ_W(3) + 0x6fc0u), BZ_W(4)); // gCommBusy
-    { st<uint32_t>(call, BZ_W(4), BZ_W(0)); return; }
-}
-
 // snd_BankLoad
 TMB_ROUTINE(0x1bb0e8, "snd_BankLoad", calls, none)
 {

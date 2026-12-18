@@ -3193,18 +3193,6 @@ L_13d8d0:;
 TMB_RESUMES(0x13d660, 0x13d6a4u, 0x13d6c8u, 0x13d744u, 0x13d760u, 0x13d778u, 0x13d7e0u, 0x13d808u, 0x13d810u, 0x13d824u, 0x13d848u, 0x13d850u, 0x13d860u, 0x13d878u, 0x13d88cu, 0x13d894u, 0x13d8a0u, 0x13d8a8u, 0x13d8b8u, 0x13d8d0u);
 
 TMB_WAITS(0x13d660);
-// InitForReplay__3Hud
-TMB_ROUTINE(0x13d8e8, "InitForReplay__3Hud", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(BZ_W(0) + 0xau);
-    st<uint32_t>(call, (BZ_W(4) + 0x9ccu), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x9e4u), BZ_W(2));
-    st<uint32_t>(call, (BZ_W(4) + 0x9d4u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x9d8u), BZ_W(2));
-    { st<uint32_t>(call, (BZ_W(4) + 0x9dcu), BZ_W(0)); return; }
-}
-
 // Update__3Hudi
 TMB_ROUTINE(0x13d908, "Update__3Hudi", calls, none)
 {
@@ -6069,21 +6057,6 @@ L_140240:;
 TMB_RESUMES(0x140098, 0x1400b4u, 0x1400d8u, 0x1400dcu, 0x140124u, 0x14012cu, 0x140174u, 0x140190u, 0x140194u, 0x1401b4u, 0x1401bcu, 0x1401d0u, 0x1401e0u, 0x1401f4u, 0x140204u, 0x140220u, 0x140228u, 0x14022cu, 0x140230u, 0x140240u);
 
 TMB_WAITS(0x140098);
-// ResetDBElements__3Hud
-TMB_ROUTINE(0x140278, "ResetDBElements__3Hud", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x99cu)));
-    BZ_D(5) = bozo::sx32(BZ_W(0) + 0x1u);
-    st<uint8_t>(call, (BZ_W(2) + 0x8u), static_cast<uint8_t>(BZ_W(5)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x9a0u)));
-    st<uint8_t>(call, (BZ_W(3) + 0x8u), static_cast<uint8_t>(BZ_W(5)));
-    BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x9a4u)));
-    st<uint8_t>(call, (BZ_W(2) + 0x8u), static_cast<uint8_t>(BZ_W(5)));
-    BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x9a8u)));
-    { st<uint8_t>(call, (BZ_W(3) + 0x8u), static_cast<uint8_t>(BZ_W(5))); return; }
-}
-
 // AddRadarSignal__3HudiP8_fvector9_bliptypef
 TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
 {

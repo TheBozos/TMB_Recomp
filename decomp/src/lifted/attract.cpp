@@ -61,17 +61,6 @@ L_108b8c:;
 }
 TMB_RESUMES(0x108b60, 0x108b70u, 0x108b8cu);
 
-// attractInitBeforeDbLoad__15AttractorPointsP12AttractPointP10StartPoint
-TMB_ROUTINE(0x108b98, "attractInitBeforeDbLoad__15AttractorPointsP12AttractPointP10StartPoint", leaf, none)
-{
-    TMB_LIFTED;
-    st<uint32_t>(call, (BZ_W(4) + 0x4u), BZ_W(6));
-    st<uint32_t>(call, BZ_W(4), BZ_W(5));
-    st<uint32_t>(call, (BZ_W(4) + 0x248u), BZ_W(0));
-    st<uint32_t>(call, (BZ_W(4) + 0x24cu), BZ_W(0));
-    { st<uint32_t>(call, (BZ_W(4) + 0x250u), BZ_W(0)); return; }
-}
-
 // attractInitAfterDbLoad__15AttractorPoints
 TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
 {

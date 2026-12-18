@@ -350,13 +350,6 @@ L_1d6020:;
 }
 TMB_RESUMES(0x1d5f98, 0x1d5ff8u, 0x1d6008u, 0x1d6020u);
 
-// hoserGotoBookmark__FP9HoserInfo
-TMB_ROUTINE(0x1d6068, "hoserGotoBookmark__FP9HoserInfo", leaf, none)
-{
-    TMB_LIFTED;
-    { BZ_D(2) = BZ_D(0) + BZ_D(0); return; }
-}
-
 // hoserNextBookmark__FP9HoserInfo
 TMB_ROUTINE(0x1d6070, "hoserNextBookmark__FP9HoserInfo", leaf, none)
 {
@@ -465,13 +458,5 @@ L_1d6164:;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x90u); return; }
 }
 TMB_RESUMES(0x1d60d0, 0x1d6118u, 0x1d612cu, 0x1d6144u, 0x1d6148u, 0x1d6164u);
-
-// hoserGetHoserInfo__Fv
-TMB_ROUTINE(0x1d6198, "hoserGetHoserInfo__Fv", leaf, none)
-{
-    TMB_LIFTED;
-    BZ_D(2) = 0x670000ull;
-    { BZ_D(2) = bozo::sx32(BZ_W(2) + 0xffffdec0u); return; }
-}
 
 }

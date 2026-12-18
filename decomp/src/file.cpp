@@ -115,3 +115,50 @@ TMB_ROUTINE(0x1c2758, "setMaxResAddr__FiUs", leaf, v0)
     // The registers the original leaves.
     call.leave(4, (arg0 << 1)); // a0
 }
+
+// getTexFilesLoaded()
+TMB_ROUTINE(0x1c2590, "getTexFilesLoaded__Fv", leaf, v0)
+{
+    const int8_t fileStatus_38 = call.read<int8_t>(sym::fileStatus + 0x38u);
+    call.ret(static_cast<uint32_t>(static_cast<int32_t>(fileStatus_38)));
+
+    // The registers the original leaves.
+    call.leave(3, 0x4a0000u); // v1
+}
+
+// getMaxTexId(int)
+TMB_ROUTINE(0x1c26e0, "getMaxTexId__Fi", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    const uint16_t value = call.read<uint16_t>((sym::fileStatus.address + (call.arg(0) << 1)) + 0x130u);
+    call.ret(static_cast<uint32_t>(value));
+
+    // The registers the original leaves.
+    call.leave(3, (sym::fileStatus.address + (arg0 << 1))); // v1
+    call.leave(4, (arg0 << 1)); // a0
+}
+
+// fourCharsToInt(int)
+TMB_ROUTINE(0x1c3088, "fourCharsToInt__Fi", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    const uint8_t value = call.read<uint8_t>((call.arg(0) + sym::cdSectorBuffer.address) + 0x3u);
+    const uint8_t value2 = call.read<uint8_t>((call.arg(0) + sym::cdSectorBuffer.address) + 0x2u);
+    const uint8_t value3 = call.read<uint8_t>((call.arg(0) + sym::cdSectorBuffer.address) + 0x1u);
+    const uint8_t value4 = call.read<uint8_t>((call.arg(0) + sym::cdSectorBuffer.address));
+    call.ret(((static_cast<uint32_t>(value4) + (static_cast<uint32_t>(value) << 24)) + ((static_cast<uint32_t>(value2) << 16) + (static_cast<uint32_t>(value3) << 8))));
+
+    // The registers the original leaves.
+    call.leave(3, ((static_cast<uint32_t>(value2) << 16) + (static_cast<uint32_t>(value3) << 8))); // v1
+    call.leave(4, (arg0 + sym::cdSectorBuffer.address)); // a0
+    call.leave(5, (static_cast<uint32_t>(value3) << 8)); // a1
+    call.leave(6, (arg0 + sym::cdSectorBuffer.address)); // a2
+    call.leave(7, (static_cast<uint32_t>(value) << 24)); // a3
+    call.leave(8, (arg0 + sym::cdSectorBuffer.address)); // t0
+}
+
+// fileOutputTime()
+TMB_ROUTINE(0x1c3698, "fileOutputTime__Fv", leaf, none)
+{
+
+}

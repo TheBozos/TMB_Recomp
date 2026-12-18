@@ -64,3 +64,54 @@ TMB_ROUTINE(0x1ebec0, "plightSetParaLight__Fifffff", leaf, v0)
     call.leave(6, ((arg0 << 2) + sym::paraLightP.address)); // a2
     call.leave(7, sym::paraLightH.address); // a3
 }
+
+// plightDestroy(_pointlight *)
+TMB_ROUTINE(0x1eb130, "plightDestroy__FP11_pointlight", leaf, none)
+{
+    call.write<int32_t>(call.arg(0) + 0x34u, 0);
+    call.write<int32_t>(call.arg(0) + 0x30u, 0);
+}
+
+// plightGetParaLight()
+TMB_ROUTINE(0x1eb318, "plightGetParaLight__Fv", leaf, v0)
+{
+    call.ret(sym::paraL.address);
+}
+
+// plightGetParaLight(iPfT1T1T1T1)
+TMB_ROUTINE(0x1ebe50, "plightGetParaLight__FiPfT1T1T1T1", leaf, v0)
+{
+    const uint32_t arg0 = call.arg(0);
+    const float value = call.read<float>(((call.arg(0) << 2) + sym::paraLightR.address));
+    call.write<float>(call.arg(1), value);
+    const float value2 = call.read<float>(((call.arg(0) << 2) + sym::paraLightG.address));
+    call.write<float>(call.arg(2), value2);
+    const float value3 = call.read<float>(((call.arg(0) << 2) + sym::paraLightB.address));
+    call.write<float>(call.arg(3), value3);
+    const float value4 = call.read<float>(((call.arg(0) << 2) + sym::paraLightH.address));
+    call.write<float>(call.arg(4), value4);
+    const float value5 = call.read<float>(((call.arg(0) << 2) + sym::paraLightP.address));
+    call.write<float>(call.arg(5), value5);
+    call.ret(sym::paraLightP.address);
+    call.retFloat(value5);
+
+    // The registers the original leaves.
+    call.leave(3, ((arg0 << 2) + sym::paraLightG.address)); // v1
+    call.leave(4, ((arg0 << 2) + sym::paraLightP.address)); // a0
+    call.leave(10, ((arg0 << 2) + sym::paraLightB.address)); // t2
+    call.leave(11, ((arg0 << 2) + sym::paraLightH.address)); // t3
+    call.leaveF(0, value5);
+    call.leaveF(1, value4);
+}
+
+// plightUpdateLights()
+TMB_ROUTINE(0x1ebf80, "plightUpdateLights__Fv", leaf, none)
+{
+
+}
+
+// plightGetPktPtr()
+TMB_ROUTINE(0x1ec2b8, "plightGetPktPtr__Fv", leaf, v0)
+{
+    call.ret(sym::plightOut.address);
+}

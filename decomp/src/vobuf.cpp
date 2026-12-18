@@ -88,3 +88,186 @@ TMB_ROUTINE(0x1fee98, "voBufGetData__FP5VoBuf", calls, v0)
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1fee98, 0x1feeacu);
+// int voBufCreate(VoBuf *buf, VoData *data, VoTag *tags, int size): the movie's decoded-picture ring: +0 data, +4 tags,
+// +8 write index = 0, +0xc count = 0, +0x10 size; every tag's status (+0 of each 0x85740-byte VoTag, tags + i *
+// 0x85740) cleared. Returns 1.
+TMB_ROUTINE(0x1fed98, "voBufCreate__FP5VoBufP6VoDataP5VoTagi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
+    };
+    enum : uint32_t
+    {
+        kClearTag = 0x1fedb8, kDone = 0x1fedd8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kClearTag:
+        goto clearTag;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.write<uint32_t>(call.reg(a0) + 0xc, 0);
+    call.write<uint32_t>(call.reg(a0), call.reg(a1));
+    call.leave(a1, 0);
+    call.write<uint32_t>(call.reg(a0) + 8, 0);
+    call.write<uint32_t>(call.reg(a0) + 4, call.reg(a2));
+    call.write<uint32_t>(call.reg(a0) + 0x10, call.reg(a3));
+    if (static_cast<int64_t>(call.reg64(a3)) <= 0)
+        goto done;
+clearTag:
+    call.leave(v0, 0x80000);
+    call.leave64(v0, call.reg64(v0) | 0x5740ull);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
+    call.leave(a1, call.reg(a1) + 1);
+    call.leave(v0, call.reg(v1) + call.reg(a2));
+    call.leave(v1, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(a3)));
+    call.write<uint32_t>(call.reg(v0), 0);
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kClearTag)) return;
+        goto clearTag;
+    }
+done:
+    call.leave(v0, 1);
+    return;
+}
+TMB_RESUMES(0x1fed98, 0x1fedb8u, 0x1fedd8u);
+
+// void voBufIncCount(VoBuf *buf): one more picture in the ring, with interrupts off: `di`, then COP0 Status (12) read
+// until its EIE bit (0x10000) is clear (the standard DI loop); the tag at the write index (+8) gets status 2; count
+// (+0xc) + 1; write index = (write index + 1) % size (+0x10; a zero size traps: break 7); `ei`.
+TMB_ROUTINE(0x1fee18, "voBufIncCount__FP5VoBuf", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7
+    };
+    enum : uint32_t
+    {
+        kDisableInterrupts = 0x1fee28, kAdvance = 0x1fee78
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDisableInterrupts:
+        goto disableInterrupts;
+    case kAdvance:
+        goto advance;
+    default:
+        return;
+    }
+    call.move(a1, a0);
+    call.leave(v1, 0x10000);
+    call.leave(a2, call.read<uint32_t>(call.reg(a1) + 4));
+disableInterrupts:
+    ctx->pc = 0x1fee28;
+    bozo_set_interrupts(call.ram, call.ctx, call.rt, false);
+    /* no caches, no pipeline to drain */
+    call.leave(v0, (ctx->pc = 0x1fee30, bozo_cop0_read(call.ctx, call.rt, 12)));
+    call.leave64(v0, call.reg64(v0) & call.reg64(v1));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kDisableInterrupts)) return;
+        goto disableInterrupts;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 8));
+    call.leave(v0, 0x80000);
+    call.leave64(v0, call.reg64(v0) | 0x5740ull);
+    call.leave(a0, 2);
+    call.leave64(a3, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
+    call.leave(v1, call.reg(a3) + call.reg(a2));
+    call.write<uint32_t>(call.reg(v1), call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0xc));
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x10));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(call.reg(a1) + 0xc, call.reg(v0));
+    if (call.reg64(a0) == 0)
+    {
+        ctx->pc = 0x1fee74;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto advance;
+    }
+advance:
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 8));
+    call.leave(v0, call.reg(v0) + 1);
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0));
+    call.leave64(v1, ctx->hi);
+    call.write<uint32_t>(call.reg(a1) + 8, call.reg(v1));
+    ctx->pc = 0x1fee8c;
+    bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
+    return;
+}
+TMB_RESUMES(0x1fee18, 0x1fee28u, 0x1fee78u);
+
+// VoTag *voBufGetTag(VoBuf *buf): the oldest picture's tag: 0 when voBufIsEmpty(buf); else tags (+4) + ((write index
+// (+8) - count (+0xc) + size (+0x10)) % size) * 0x85740 (a zero size traps: break 7).
+TMB_ROUTINE(0x1feef0, "voBufGetTag__FP5VoBuf", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kVoBufIsEmpty = 0x1feee0, kAfterVoBufIsEmpty = 0x1fef04, kOldest = 0x1fef30, kFinish = 0x1fef44
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterVoBufIsEmpty:
+        goto afterVoBufIsEmpty;
+    case kOldest:
+        goto oldest;
+    case kFinish:
+        goto finish;
+    default:
+        return;
+    }
+    call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.move(s0, a0);
+    if (call.callGuest(8, kVoBufIsEmpty, kAfterVoBufIsEmpty)) return;
+afterVoBufIsEmpty:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, 0);
+        goto finish;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(a2, 0x80000);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave64(a2, call.reg64(a2) | 0x5740ull);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, call.reg(a0) - call.reg(v0));
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x1fef2c;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto oldest;
+    }
+oldest:
+    bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave64(v0, ctx->hi);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+finish:
+    return finish();
+}
+TMB_RESUMES(0x1feef0, 0x1fef04u, 0x1fef30u, 0x1fef44u);

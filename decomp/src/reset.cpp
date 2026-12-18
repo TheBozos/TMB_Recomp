@@ -1,0 +1,1287 @@
+// TMB decompilation: reset. Written by hand from the lifted routines; the rest stays lifted.
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+#include "tmb/decomp/lifted.h"
+
+#include <cstdint>
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+// reset::reset(CREATOR_KEY creator): resetcom::resetcom(this, creator), then the vtable pointer (+0x4094) = _vt$5reset.
+// Returns this.
+TMB_ROUTINE(0x15bd90, "__5reset11CREATOR_KEY", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        k8resetcom11CREATORKEY = 0x1ec748, kAfter8resetcom11CREATORKEY = 0x15bda4
+    };
+    const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfter8resetcom11CREATORKEY:
+        goto after8resetcom11CREATORKEY;
+    default:
+        return;
+    }
+    call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.move(s0, a0);
+    if (call.callGuest(8, k8resetcom11CREATORKEY, kAfter8resetcom11CREATORKEY)) return;
+after8resetcom11CREATORKEY:
+    call.leave(v1, 0x4e0000);
+    call.move(v0, s0);
+    call.leave(v1, call.reg(v1) + 0x78d8); // o_vt_5reset
+    call.write<uint32_t>(call.reg(s0) + 0x4094, call.reg(v1));
+    return finish();
+}
+TMB_RESUMES(0x15bd90, 0x15bda4u);
+TMB_WAITS(0x15bd90);
+
+// int reset::writeKeys(char *buf): resetcom::writeKeys(buf) for the level's look, then the game's own keys {type, size,
+// data}: 10 (0x590 bytes: +8 = 1.0f, then per player 0..3 the vehicle's (game + 0x1b28b0[i]) position (+0x1d0..+0x1d8,
+// to +0x10 + 0x10 * i) and matrix (vehicle + 0xd0, mathfCopyMatrixNotAligned to +0x50 + 0x40 * i), or zeros and
+// mathfUnitMatrix with no vehicle); 2000 (0x14: CsColor::save(the game's colors, +8)); 2001 (0x18, its type and size
+// only); 2002 (0xc: gravity, game + 0x1b3d7c); 2003 (0xc: ground height, game + 0x1b3d78); 2004 (0x10: the two highway
+// directors' traffic densities, (game + 0x154e30)+0x1ec and (game + 0x155060)+0x1ec). Returns the bytes written.
+TMB_ROUTINE(0x15bdc8, "writeKeys__5resetPc", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCsColorSave = 0x1c0170, kMathfCopyMatrixNotAligned = 0x1dafa8, kMathfUnitMatrix = 0x1db098, kResetcomWriteKeys = 0x1ec790, kAfterWriteKeys = 0x15bdfc, kAfterMathfCopyMatrixNotAligned = 0x15be64, kAfterMathfUnitMatrix = 0x15be80, kAfterSave = 0x15beb8, kNextPlayer = 0x15be28, kNoVehicle = 0x15be6c, kPlayerDone = 0x15be84
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x80, {{s4, 0x40}, {s6, 0x60}, {s5, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterWriteKeys:
+        goto afterWriteKeys;
+    case kNextPlayer:
+        goto nextPlayer;
+    case kAfterMathfCopyMatrixNotAligned:
+        goto afterMathfCopyMatrixNotAligned;
+    case kNoVehicle:
+        goto noVehicle;
+    case kAfterMathfUnitMatrix:
+        goto afterMathfUnitMatrix;
+    case kPlayerDone:
+        goto playerDone;
+    case kAfterSave:
+        goto afterSave;
+    default:
+        return;
+    }
+    call.open64(0x80, {{s4, 0x40}, {s6, 0x60}, {s5, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x70}});
+    call.move(s4, a1);
+    call.leave(s5, 0);
+    call.leave(s6, 0x1b0000);
+    if (call.callGuest(8, kResetcomWriteKeys, kAfterWriteKeys)) return;
+afterWriteKeys:
+    call.move(s2, v0);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    call.leave(s3, call.reg(s4) + call.reg(s2));
+    call.leave(v0, 0xa);
+    call.leave(v1, 0x590);
+    call.write<uint32_t>(call.reg(s3), call.reg(v0));
+    call.write<uint32_t>(call.reg(s3) + 4, call.reg(v1));
+    call.move(s0, s3);
+    call.write<uint32_t>(call.reg(s3) + 8, f[0]);
+    call.leave(s1, call.reg(s3) + 0x50);
+nextPlayer:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, call.reg(s5) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s6));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(a1, call.reg(v0) + 0xd0);
+    if (call.reg64(v0) == 0)
+        goto noVehicle;
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x1d0);
+    call.move(a0, s1);
+    call.write<uint32_t>(call.reg(s0) + 0x10, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
+    call.write<uint32_t>(call.reg(s0) + 0x14, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x1d8);
+    call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
+    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
+afterMathfCopyMatrixNotAligned:
+    call.leave(s5, call.reg(s5) + 1);
+    goto playerDone;
+noVehicle:
+    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
+    call.move(a0, s1);
+    call.write<uint32_t>(call.reg(s0) + 0x14, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x18, 0);
+    if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
+afterMathfUnitMatrix:
+    call.leave(s5, call.reg(s5) + 1);
+playerDone:
+    call.leave(s0, call.reg(s0) + 0x10);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < 4);
+    call.leave(s1, call.reg(s1) + 0x40);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextPlayer)) return;
+        goto nextPlayer;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 4));
+    call.leave(v1, 0x7d0);
+    call.leave(a1, 0x14);
+    call.leave(s2, call.reg(s2) + call.reg(v0));
+    call.leave(s0, call.reg(s4) + call.reg(s2));
+    call.write<uint32_t>(call.reg(s0), call.reg(v1));
+    call.leave(a0, call.reg(s0) + 8);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a1));
+    if (call.callGuest(8, kCsColorSave, kAfterSave)) return;
+afterSave:
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, 0x1b0000);
+    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a0, 0x150000);
+    call.leave(s2, call.reg(s2) + call.reg(v1));
+    call.leave64(a0, call.reg64(a0) | 0x4e30ull);
+    call.leave(t3, call.reg(s4) + call.reg(s2));
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d7c);
+    call.leave(s2, call.reg(s2) + 0x18);
+    call.leave(a3, call.reg(s4) + call.reg(s2));
+    call.leave(a0, call.reg(a2) + call.reg(a0));
+    call.write<uint32_t>(call.reg(a3) + 8, f[0]);
+    call.leave(s2, call.reg(s2) + 0xc);
+    call.leave(t0, call.reg(s4) + call.reg(s2));
+    call.leave(t1, 0x7d1);
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d78);
+    call.leave(s2, call.reg(s2) + 0xc);
+    call.leave(v0, 0x18);
+    call.leave(a1, call.reg(s4) + call.reg(s2));
+    call.write<uint32_t>(call.reg(t0) + 8, f[0]);
+    call.leave(v1, 0x150000);
+    call.write<uint32_t>(call.reg(t3) + 4, call.reg(v0));
+    call.leave64(v1, call.reg64(v1) | 0x5060ull);
+    f[0] = call.read<uint32_t>(call.reg(a0) + 0x1ec);
+    call.leave(v0, 0x7d2);
+    call.write<uint32_t>(call.reg(t3), call.reg(t1));
+    call.leave(a2, call.reg(a2) + call.reg(v1));
+    call.write<uint32_t>(call.reg(a1) + 8, f[0]);
+    call.leave(t2, 0xc);
+    call.write<uint32_t>(call.reg(a3), call.reg(v0));
+    call.leave(v1, 0x7d3);
+    call.write<uint32_t>(call.reg(a3) + 4, call.reg(t2));
+    call.leave(v0, call.reg(s2) + 0x10);
+    f[0] = call.read<uint32_t>(call.reg(a2) + 0x1ec);
+    call.leave(t1, 0x7d4);
+    call.write<uint32_t>(call.reg(t0), call.reg(v1));
+    call.leave(a0, 0x10);
+    call.write<uint32_t>(call.reg(t0) + 4, call.reg(t2));
+    call.write<uint32_t>(call.reg(a1) + 0xc, f[0]);
+    call.write<uint32_t>(call.reg(a1), call.reg(t1));
+    call.write<uint32_t>(call.reg(a1) + 4, call.reg(a0));
+    return finish();
+}
+TMB_RESUMES(0x15bdc8, 0x15bdfcu, 0x15be28u, 0x15be64u, 0x15be6cu, 0x15be80u, 0x15be84u, 0x15beb8u);
+TMB_WAITS(0x15bdc8);
+
+// int reset::readKey(char *key): applies the game's keys by type (+0): 10 (players 0 and 1: the vehicle's position
+// (+0x1d0..) and matrix (vehicle + 0xd0) from the key; returns 0x590), 2000 (CsColor::load(key + 8); 0x14), 2001
+// (nothing; 0x18), 2002 (TheGame::SetGravity(game, +8)), 2003 (TheGame::SetDefaultGroundHeight(game, +8)), 2004
+// (HighwayDirector::setTrafficDensity on game + 0x154e30 with +8 and on game + 0x155060 with +0xc) - these three return
+// -1; any other type goes to resetcom::readKey(key). Returns the key's size.
+TMB_ROUTINE(0x15bf88, "readKey__5resetPc", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSetGravity = 0x133e68, kSetDefaultGroundHeight = 0x15ca08, kSetTrafficDensity = 0x18d768, kCsColorLoad = 0x1c0120, kMathfCopyMatrixNotAligned = 0x1dafa8, kResetcomReadKey = 0x1ec9e0, kAfterMathfCopyMatrixNotAligned = 0x15c04c, kAfterLoad = 0x15c070, kAfterSetGravity = 0x15c088, kAfterSetDefaultGroundHeight = 0x15c09c, kAfterSetTrafficDensity1 = 0x15c0b8, kAfterSetTrafficDensity2 = 0x15c0d0, kAfterReadKey = 0x15c0e0, kNextPlayer = 0x15c010, kAbove2001 = 0x15bfd8, kPlayers = 0x15c000, kColors = 0x15c068, kGravitySize = 0x15c078, kGravity = 0x15c080, kGroundHeight = 0x15c090, kTraffic = 0x15c0a4, kCommon = 0x15c0d8, kReturnSize = 0x15c0e4, kFinish = 0x15c0e8
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x50, {{s1, 0x10}, {s0, 0}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAbove2001:
+        goto above2001;
+    case kPlayers:
+        goto players;
+    case kNextPlayer:
+        goto nextPlayer;
+    case kAfterMathfCopyMatrixNotAligned:
+        goto afterMathfCopyMatrixNotAligned;
+    case kColors:
+        goto colors;
+    case kAfterLoad:
+        goto afterLoad;
+    case kGravitySize:
+        goto gravitySize;
+    case kGravity:
+        goto gravity;
+    case kAfterSetGravity:
+        goto afterSetGravity;
+    case kGroundHeight:
+        goto groundHeight;
+    case kAfterSetDefaultGroundHeight:
+        goto afterSetDefaultGroundHeight;
+    case kTraffic:
+        goto traffic;
+    case kAfterSetTrafficDensity1:
+        goto afterSetTrafficDensity1;
+    case kAfterSetTrafficDensity2:
+        goto afterSetTrafficDensity2;
+    case kCommon:
+        goto common;
+    case kAfterReadKey:
+        goto afterReadKey;
+    case kReturnSize:
+        goto returnSize;
+    case kFinish:
+        goto finish;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s1, 0x10}, {s0, 0}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}});
+    call.leave(v0, 0x7d1);
+    call.move(s1, a1);
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(s0, 0xffffffff);
+    if (call.reg64(v1) == call.reg64(v0))
+        goto gravitySize;
+    call.leave(v0, call.reg64(v1) < 0x7d2ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0xa);
+        if (c)
+            goto above2001;
+    }
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, 0x7d0);
+        if (c)
+            goto players;
+    }
+    if (call.reg64(v1) == call.reg64(v0))
+    {
+        call.leave(a0, call.reg(s1) + 8);
+        goto colors;
+    }
+     goto common;
+above2001:
+    call.leave(v0, 0x7d3);
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, call.reg64(v1) < 0x7d3ull);
+        if (c)
+            goto groundHeight;
+    }
+    if (call.reg64(v0) != 0)
+    {
+        f[12] = call.read<uint32_t>(call.reg(s1) + 8);
+        goto gravity;
+    }
+    call.leave(v0, 0x7d4);
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::game));
+        if (c)
+            goto traffic;
+    }
+     goto common;
+players:
+    call.move(s0, s1);
+    call.leave(s2, 0);
+    call.leave(s3, 0x1b0000);
+    call.leave(s1, call.reg(s1) + 0x50);
+nextPlayer:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, call.reg(s2) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s3));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(a0, call.reg(v0) + 0xd0);
+    if (call.reg64(v0) == 0)
+        goto afterMathfCopyMatrixNotAligned;
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    call.move(a1, s1);
+    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[0]);
+    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned)) return;
+afterMathfCopyMatrixNotAligned:
+    call.leave(s2, call.reg(s2) + 1);
+    call.leave(s1, call.reg(s1) + 0x40);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 2);
+    call.leave(s0, call.reg(s0) + 0x10);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextPlayer)) return;
+        goto nextPlayer;
+    }
+    call.leave(s0, 0x590);
+    goto returnSize;
+colors:
+    call.leave(s0, 0x14);
+    if (call.callGuest(8, kCsColorLoad, kAfterLoad)) return;
+afterLoad:
+    call.move(v0, s0);
+    goto finish;
+gravitySize:
+    call.leave(s0, 0x18);
+    goto returnSize;
+gravity:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kSetGravity, kAfterSetGravity)) return;
+afterSetGravity:
+    call.move(v0, s0);
+    goto finish;
+groundHeight:
+    f[12] = call.read<uint32_t>(call.reg(s1) + 8);
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight)) return;
+afterSetDefaultGroundHeight:
+    call.move(v0, s0);
+    goto finish;
+traffic:
+    call.leave(a0, 0x150000);
+    call.leave64(a0, call.reg64(a0) | 0x4e30ull);
+    f[12] = call.read<uint32_t>(call.reg(s1) + 8);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1)) return;
+afterSetTrafficDensity1:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(a0, 0x150000);
+    call.leave64(a0, call.reg64(a0) | 0x5060ull);
+    f[12] = call.read<uint32_t>(call.reg(s1) + 0xc);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity2)) return;
+afterSetTrafficDensity2:
+    call.move(v0, s0);
+    goto finish;
+common:
+    call.move(a1, s1);
+    if (call.callGuest(8, kResetcomReadKey, kAfterReadKey)) return;
+afterReadKey:
+    call.move(s0, v0);
+returnSize:
+    call.move(v0, s0);
+finish:
+    return finish();
+}
+TMB_RESUMES(0x15bf88, 0x15bfd8u, 0x15c000u, 0x15c010u, 0x15c04cu, 0x15c068u, 0x15c070u, 0x15c078u, 0x15c080u, 0x15c088u, 0x15c090u, 0x15c09cu, 0x15c0a4u, 0x15c0b8u, 0x15c0d0u, 0x15c0d8u, 0x15c0e0u, 0x15c0e4u, 0x15c0e8u);
+TMB_WAITS(0x15bf88);
+
+// int reset::oldStyleRead(char *buf): reads the fixed-layout reset files of versions 1.0 to 1.4 (buf + 4; f20 holds it,
+// saved at sp + 0xe0): per version, from that version's offsets: the players' vehicle positions and matrices
+// (mathfCopyMatrixNotAligned), viewSetBgColor, fogSetFogParms, viewSetAmbient, TheGame::SetGravity,
+// TheGame::SetDefaultGroundHeight, the three plightSetParaLight (and plightUpdateParaLights from 1.1), the two
+// HighwayDirector::setTrafficDensity (1.0), viewSetTOD, and from 1.1 the hoser info copied over hoserGetHoserInfo() (32
+// bytes a step), and in 1.4 the colors (CsColor::load). Returns 1, or 0 for any other version.
+TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSetGravity = 0x133e68, kSetDefaultGroundHeight = 0x15ca08, kSetTrafficDensity = 0x18d768, kCsColorLoad = 0x1c0120, kFogSetFogParms = 0x1c3bf0, kHoserGetHoserInfo = 0x1d6198, kMathfCopyMatrixNotAligned = 0x1dafa8, kPlightUpdateParaLights = 0x1ebc00, kPlightSetParaLight = 0x1ebec0, kViewSetTOD = 0x1fd168, kViewSetBgColor = 0x1fd950, kViewSetAmbient = 0x1fdef8, kAfterMathfCopyMatrixNotAligned1 = 0x15c1c4, kAfterViewSetBgColor1 = 0x15c204, kAfterFogSetFogParms1 = 0x15c224, kAfterViewSetAmbient1 = 0x15c234, kAfterSetGravity1 = 0x15c240, kAfterSetDefaultGroundHeight1 = 0x15c24c, kAfterPlightSetParaLight1 = 0x15c280, kAfterSetTrafficDensity1 = 0x15c2a4, kAfterSetTrafficDensity2 = 0x15c2bc, kAfterViewSetTOD1 = 0x15c2d0, kAfterMathfCopyMatrixNotAligned2 = 0x15c36c, kAfterViewSetBgColor2 = 0x15c3ac, kAfterFogSetFogParms2 = 0x15c3cc, kAfterViewSetAmbient2 = 0x15c3dc, kAfterSetGravity2 = 0x15c3e8, kAfterSetDefaultGroundHeight2 = 0x15c3f4, kAfterPlightSetParaLight2 = 0x15c428, kAfterPlightUpdateParaLights1 = 0x15c43c, kAfterViewSetTOD2 = 0x15c450, kAfterHoserGetHoserInfo1 = 0x15c458, kAfterMathfCopyMatrixNotAligned3 = 0x15c524, kAfterViewSetBgColor3 = 0x15c564, kAfterFogSetFogParms3 = 0x15c584, kAfterViewSetAmbient3 = 0x15c594, kAfterSetGravity3 = 0x15c5a0, kAfterSetDefaultGroundHeight3 = 0x15c5ac, kAfterPlightSetParaLight3 = 0x15c5e0, kAfterPlightUpdateParaLights2 = 0x15c5f4, kAfterViewSetTOD3 = 0x15c608, kAfterHoserGetHoserInfo2 = 0x15c610, kAfterMathfCopyMatrixNotAligned4 = 0x15c6dc, kAfterViewSetBgColor4 = 0x15c718, kAfterFogSetFogParms4 = 0x15c738, kAfterViewSetAmbient4 = 0x15c748, kAfterSetGravity4 = 0x15c754, kAfterSetDefaultGroundHeight4 = 0x15c760, kAfterPlightSetParaLight4 = 0x15c798, kAfterPlightUpdateParaLights3 = 0x15c7ac, kAfterViewSetTOD4 = 0x15c7c0, kAfterHoserGetHoserInfo3 = 0x15c7c8, kAfterMathfCopyMatrixNotAligned5 = 0x15c89c, kAfterViewSetBgColor5 = 0x15c8d8, kAfterFogSetFogParms5 = 0x15c8f8, kAfterViewSetAmbient5 = 0x15c908, kAfterSetGravity5 = 0x15c914, kAfterSetDefaultGroundHeight5 = 0x15c920, kAfterPlightSetParaLight5 = 0x15c958, kAfterPlightUpdateParaLights4 = 0x15c96c, kAfterViewSetTOD5 = 0x15c980, kAfterHoserGetHoserInfo4 = 0x15c988, kAfterLoad = 0x15c9c8, kV10Player = 0x15c188, kV10Light = 0x15c250, kV11Player = 0x15c330, kV11Light = 0x15c3f8, kV11Hoser = 0x15c45c, kV12Player = 0x15c4e8, kV12Light = 0x15c5b0, kV12Hoser = 0x15c614, kV13Player = 0x15c6a0, kV13Light = 0x15c768, kV13Hoser = 0x15c7cc, kV14Player = 0x15c860, kV14Light = 0x15c928, kV14Hoser = 0x15c98c, kNotV10 = 0x15c2d8, kNotV11 = 0x15c498, kNotV12 = 0x15c650, kNotV13 = 0x15c808, kUnknownVersion = 0x15c9d0, kFinish = 0x15c9d4
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kV10Player:
+        goto v10Player;
+    case kAfterMathfCopyMatrixNotAligned1:
+        goto afterMathfCopyMatrixNotAligned1;
+    case kAfterViewSetBgColor1:
+        goto afterViewSetBgColor1;
+    case kAfterFogSetFogParms1:
+        goto afterFogSetFogParms1;
+    case kAfterViewSetAmbient1:
+        goto afterViewSetAmbient1;
+    case kAfterSetGravity1:
+        goto afterSetGravity1;
+    case kAfterSetDefaultGroundHeight1:
+        goto afterSetDefaultGroundHeight1;
+    case kV10Light:
+        goto v10Light;
+    case kAfterPlightSetParaLight1:
+        goto afterPlightSetParaLight1;
+    case kAfterSetTrafficDensity1:
+        goto afterSetTrafficDensity1;
+    case kAfterSetTrafficDensity2:
+        goto afterSetTrafficDensity2;
+    case kAfterViewSetTOD1:
+        goto afterViewSetTOD1;
+    case kNotV10:
+        goto notV10;
+    case kV11Player:
+        goto v11Player;
+    case kAfterMathfCopyMatrixNotAligned2:
+        goto afterMathfCopyMatrixNotAligned2;
+    case kAfterViewSetBgColor2:
+        goto afterViewSetBgColor2;
+    case kAfterFogSetFogParms2:
+        goto afterFogSetFogParms2;
+    case kAfterViewSetAmbient2:
+        goto afterViewSetAmbient2;
+    case kAfterSetGravity2:
+        goto afterSetGravity2;
+    case kAfterSetDefaultGroundHeight2:
+        goto afterSetDefaultGroundHeight2;
+    case kV11Light:
+        goto v11Light;
+    case kAfterPlightSetParaLight2:
+        goto afterPlightSetParaLight2;
+    case kAfterPlightUpdateParaLights1:
+        goto afterPlightUpdateParaLights1;
+    case kAfterViewSetTOD2:
+        goto afterViewSetTOD2;
+    case kAfterHoserGetHoserInfo1:
+        goto afterHoserGetHoserInfo1;
+    case kV11Hoser:
+        goto v11Hoser;
+    case kNotV11:
+        goto notV11;
+    case kV12Player:
+        goto v12Player;
+    case kAfterMathfCopyMatrixNotAligned3:
+        goto afterMathfCopyMatrixNotAligned3;
+    case kAfterViewSetBgColor3:
+        goto afterViewSetBgColor3;
+    case kAfterFogSetFogParms3:
+        goto afterFogSetFogParms3;
+    case kAfterViewSetAmbient3:
+        goto afterViewSetAmbient3;
+    case kAfterSetGravity3:
+        goto afterSetGravity3;
+    case kAfterSetDefaultGroundHeight3:
+        goto afterSetDefaultGroundHeight3;
+    case kV12Light:
+        goto v12Light;
+    case kAfterPlightSetParaLight3:
+        goto afterPlightSetParaLight3;
+    case kAfterPlightUpdateParaLights2:
+        goto afterPlightUpdateParaLights2;
+    case kAfterViewSetTOD3:
+        goto afterViewSetTOD3;
+    case kAfterHoserGetHoserInfo2:
+        goto afterHoserGetHoserInfo2;
+    case kV12Hoser:
+        goto v12Hoser;
+    case kNotV12:
+        goto notV12;
+    case kV13Player:
+        goto v13Player;
+    case kAfterMathfCopyMatrixNotAligned4:
+        goto afterMathfCopyMatrixNotAligned4;
+    case kAfterViewSetBgColor4:
+        goto afterViewSetBgColor4;
+    case kAfterFogSetFogParms4:
+        goto afterFogSetFogParms4;
+    case kAfterViewSetAmbient4:
+        goto afterViewSetAmbient4;
+    case kAfterSetGravity4:
+        goto afterSetGravity4;
+    case kAfterSetDefaultGroundHeight4:
+        goto afterSetDefaultGroundHeight4;
+    case kV13Light:
+        goto v13Light;
+    case kAfterPlightSetParaLight4:
+        goto afterPlightSetParaLight4;
+    case kAfterPlightUpdateParaLights3:
+        goto afterPlightUpdateParaLights3;
+    case kAfterViewSetTOD4:
+        goto afterViewSetTOD4;
+    case kAfterHoserGetHoserInfo3:
+        goto afterHoserGetHoserInfo3;
+    case kV13Hoser:
+        goto v13Hoser;
+    case kNotV13:
+        goto notV13;
+    case kV14Player:
+        goto v14Player;
+    case kAfterMathfCopyMatrixNotAligned5:
+        goto afterMathfCopyMatrixNotAligned5;
+    case kAfterViewSetBgColor5:
+        goto afterViewSetBgColor5;
+    case kAfterFogSetFogParms5:
+        goto afterFogSetFogParms5;
+    case kAfterViewSetAmbient5:
+        goto afterViewSetAmbient5;
+    case kAfterSetGravity5:
+        goto afterSetGravity5;
+    case kAfterSetDefaultGroundHeight5:
+        goto afterSetDefaultGroundHeight5;
+    case kV14Light:
+        goto v14Light;
+    case kAfterPlightSetParaLight5:
+        goto afterPlightSetParaLight5;
+    case kAfterPlightUpdateParaLights4:
+        goto afterPlightUpdateParaLights4;
+    case kAfterViewSetTOD5:
+        goto afterViewSetTOD5;
+    case kAfterHoserGetHoserInfo4:
+        goto afterHoserGetHoserInfo4;
+    case kV14Hoser:
+        goto v14Hoser;
+    case kAfterLoad:
+        goto afterLoad;
+    case kUnknownVersion:
+        goto unknownVersion;
+    case kFinish:
+        goto finish;
+    default:
+        return;
+    }
+    call.open64(0xf0, {{s0, 0x40}, {ra, 0xd0}, {fp, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s3, 0x70}, {s2, 0x60}, {s1, 0x50}});
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    call.move(s0, a1);
+    call.write<uint32_t>(call.sp() + 0xe0, f[20]);
+    f[20] = call.read<uint32_t>(call.reg(s0) + 4);
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    call.leave(v0, call.reg(s0) + 0x110);
+    if (!bozo::fcond(ctx))
+        goto notV10;
+    call.leave(a0, call.reg(s0) + 0x114);
+    call.leave(a1, call.reg(s0) + 0x15c);
+    call.write<uint32_t>(call.sp() + 0x34, call.reg(v0));
+    call.write<uint32_t>(call.sp(), call.reg(a0));
+    call.leave(s3, 0);
+    call.write<uint32_t>(call.sp() + 0x14, call.reg(a1));
+    call.leave(fp, call.reg(s0) + 0x118);
+    call.leave(s7, call.reg(s0) + 0x11c);
+    call.leave(s4, call.reg(s0) + 0x120);
+    call.leave(s5, 0x1b0000);
+    call.leave(s2, call.reg(s0) + 0x30);
+    call.move(s1, s0);
+v10Player:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, call.reg(s3) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(a0, call.reg(v0) + 0xd0);
+    if (call.reg64(v0) == 0)
+        goto afterMathfCopyMatrixNotAligned1;
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+    call.move(a1, s2);
+    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[0]);
+    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned1)) return;
+afterMathfCopyMatrixNotAligned1:
+    call.leave(s3, call.reg(s3) + 1);
+    call.leave(s2, call.reg(s2) + 0x40);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2);
+    call.leave(s1, call.reg(s1) + 0x10);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kV10Player)) return;
+        goto v10Player;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xd0));
+    call.move(s6, s4);
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xd4));
+    call.move(s5, s7);
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xd8));
+    call.move(s4, fp);
+    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0xdc));
+    call.leave(s2, 0);
+    call.leave(s3, call.read<uint32_t>(call.sp()));
+    call.leave(s1, call.read<uint32_t>(call.sp() + 0x34));
+    if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor1)) return;
+afterViewSetBgColor1:
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0xe4);
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0xe0);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0xe8);
+    f[15] = f[13];
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xec));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xf0));
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xf4));
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms1)) return;
+afterFogSetFogParms1:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x104);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0x108);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0x10c);
+    if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient1)) return;
+afterViewSetAmbient1:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0xf8);
+    if (call.callGuest(8, kSetGravity, kAfterSetGravity1)) return;
+afterSetGravity1:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x100);
+    if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight1)) return;
+afterSetDefaultGroundHeight1:
+    f[12] = call.read<uint32_t>(call.reg(s1));
+v10Light:
+    call.move(a0, s2);
+    f[13] = call.read<uint32_t>(call.reg(s3));
+    call.leave(s2, call.reg(s2) + 1);
+    f[14] = call.read<uint32_t>(call.reg(s4));
+    call.leave(s3, call.reg(s3) + 0x14);
+    f[15] = call.read<uint32_t>(call.reg(s5));
+    call.leave(s4, call.reg(s4) + 0x14);
+    f[16] = call.read<uint32_t>(call.reg(s6));
+    call.leave(s5, call.reg(s5) + 0x14);
+    call.leave(s6, call.reg(s6) + 0x14);
+    call.leave(s1, call.reg(s1) + 0x14);
+    if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight1)) return;
+afterPlightSetParaLight1:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+    if (call.reg64(v0) != 0)
+    {
+        f[12] = call.read<uint32_t>(call.reg(s1));
+        if (call.checkpoint(32, kV10Light)) return;
+        goto v10Light;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(a0, 0x150000);
+    call.leave64(a0, call.reg64(a0) | 0x4e30ull);
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x14c);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1)) return;
+afterSetTrafficDensity1:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(a0, 0x150000);
+    call.leave64(a0, call.reg64(a0) | 0x5060ull);
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x150);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity2)) return;
+afterSetTrafficDensity2:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x158);
+    f[13] = f[20];
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x154));
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD1)) return;
+afterViewSetTOD1:
+    call.leave(v0, 1);
+    goto finish;
+notV10:
+    f[0] = call.read<uint32_t>(0x4f8ec0); // 1.1f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    call.leave(a2, call.reg(s0) + 0x110);
+    if (!bozo::fcond(ctx))
+        goto notV11;
+    call.leave(a3, call.reg(s0) + 0x114);
+    call.leave(v0, call.reg(s0) + 0x15c);
+    call.leave(a0, call.reg(s0) + 0x430);
+    call.leave(a1, call.reg(s0) + 0x1770);
+    call.write<uint32_t>(call.sp() + 0x34, call.reg(a2));
+    call.write<uint32_t>(call.sp(), call.reg(a3));
+    call.leave(s3, 0);
+    call.write<uint32_t>(call.sp() + 0x14, call.reg(v0));
+    call.leave(fp, call.reg(s0) + 0x118);
+    call.write<uint32_t>(call.sp() + 0x10, call.reg(a0));
+    call.leave(s7, call.reg(s0) + 0x11c);
+    call.write<uint32_t>(call.sp() + 0x24, call.reg(a1));
+    call.leave(s4, call.reg(s0) + 0x120);
+    call.leave(s5, 0x1b0000);
+    call.leave(s2, call.reg(s0) + 0x30);
+    call.move(s1, s0);
+v11Player:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, call.reg(s3) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s5));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(a0, call.reg(v0) + 0xd0);
+    if (call.reg64(v0) == 0)
+        goto afterMathfCopyMatrixNotAligned2;
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+    call.move(a1, s2);
+    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[0]);
+    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned2)) return;
+afterMathfCopyMatrixNotAligned2:
+    call.leave(s3, call.reg(s3) + 1);
+    call.leave(s2, call.reg(s2) + 0x40);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2);
+    call.leave(s1, call.reg(s1) + 0x10);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kV11Player)) return;
+        goto v11Player;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xd0));
+    call.move(s6, s4);
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xd4));
+    call.move(s5, s7);
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xd8));
+    call.move(s4, fp);
+    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0xdc));
+    call.leave(s2, 0);
+    call.leave(s3, call.read<uint32_t>(call.sp()));
+    call.leave(s1, call.read<uint32_t>(call.sp() + 0x34));
+    if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor2)) return;
+afterViewSetBgColor2:
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0xe4);
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0xe0);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0xe8);
+    f[15] = f[13];
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xec));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xf0));
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xf4));
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms2)) return;
+afterFogSetFogParms2:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x104);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0x108);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0x10c);
+    if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient2)) return;
+afterViewSetAmbient2:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0xf8);
+    if (call.callGuest(8, kSetGravity, kAfterSetGravity2)) return;
+afterSetGravity2:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x100);
+    if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight2)) return;
+afterSetDefaultGroundHeight2:
+    f[12] = call.read<uint32_t>(call.reg(s1));
+v11Light:
+    call.move(a0, s2);
+    f[13] = call.read<uint32_t>(call.reg(s3));
+    call.leave(s2, call.reg(s2) + 1);
+    f[14] = call.read<uint32_t>(call.reg(s4));
+    call.leave(s3, call.reg(s3) + 0x14);
+    f[15] = call.read<uint32_t>(call.reg(s5));
+    call.leave(s4, call.reg(s4) + 0x14);
+    f[16] = call.read<uint32_t>(call.reg(s6));
+    call.leave(s5, call.reg(s5) + 0x14);
+    call.leave(s6, call.reg(s6) + 0x14);
+    call.leave(s1, call.reg(s1) + 0x14);
+    if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight2)) return;
+afterPlightSetParaLight2:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+    if (call.reg64(v0) != 0)
+    {
+        f[12] = call.read<uint32_t>(call.reg(s1));
+        if (call.checkpoint(32, kV11Light)) return;
+        goto v11Light;
+    }
+     if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights1)) return;
+afterPlightUpdateParaLights1:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x158);
+    f[13] = f[20];
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x14));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x154));
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD2)) return;
+afterViewSetTOD2:
+     if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo1)) return;
+afterHoserGetHoserInfo1:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x10));
+v11Hoser:
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1)));
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a0, call.read<uint64_t>(call.reg(v1) + 0x10));
+    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 0x18));
+    call.write<uint64_t>(call.reg(v0), call.reg64(a2));
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a3));
+    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a0));
+    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(a1));
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x24));
+    call.leave(v1, call.reg(v1) + 0x20);
+    call.leave(v0, call.reg(v0) + 0x20);
+    if (call.reg64(v1) != call.reg64(a2))
+    {
+        if (call.checkpoint(32, kV11Hoser)) return;
+        goto v11Hoser;
+    }
+    call.leave(v0, 1);
+    goto finish;
+notV11:
+    f[0] = call.read<uint32_t>(0x4f8ec4); // 1.2f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    call.leave(a3, call.reg(s0) + 0x114);
+    if (!bozo::fcond(ctx))
+        goto notV12;
+    call.leave(v0, call.reg(s0) + 0x160);
+    call.leave(a0, call.reg(s0) + 0x5b0);
+    call.leave(a1, call.reg(s0) + 0x18f0);
+    call.write<uint32_t>(call.sp(), call.reg(a3));
+    call.leave(s3, 0);
+    call.write<uint32_t>(call.sp() + 0x18, call.reg(v0));
+    call.leave(fp, call.reg(s0) + 0x118);
+    call.write<uint32_t>(call.sp() + 0x28, call.reg(a0));
+    call.leave(s7, call.reg(s0) + 0x11c);
+    call.write<uint32_t>(call.sp() + 0xc, call.reg(a1));
+    call.leave(s4, call.reg(s0) + 0x120);
+    call.leave(s5, call.reg(s0) + 0x124);
+    call.leave(s6, 0x1b0000);
+    call.leave(s2, call.reg(s0) + 0x30);
+    call.move(s1, s0);
+v12Player:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, call.reg(s3) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s6));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(a0, call.reg(v0) + 0xd0);
+    if (call.reg64(v0) == 0)
+        goto afterMathfCopyMatrixNotAligned3;
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+    call.move(a1, s2);
+    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[0]);
+    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned3)) return;
+afterMathfCopyMatrixNotAligned3:
+    call.leave(s3, call.reg(s3) + 1);
+    call.leave(s2, call.reg(s2) + 0x40);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2);
+    call.leave(s1, call.reg(s1) + 0x10);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kV12Player)) return;
+        goto v12Player;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xd0));
+    call.move(s6, s5);
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xd4));
+    call.move(s5, s4);
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xd8));
+    call.move(s4, s7);
+    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0xdc));
+    call.move(s3, fp);
+    call.leave(s1, call.read<uint32_t>(call.sp()));
+    call.leave(s2, 0);
+    if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor3)) return;
+afterViewSetBgColor3:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0xe0);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0xe4);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0xe8);
+    f[15] = call.read<uint32_t>(call.reg(s0) + 0xec);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xf0));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xf4));
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xf8));
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms3)) return;
+afterFogSetFogParms3:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x108);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0x10c);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0x110);
+    if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient3)) return;
+afterViewSetAmbient3:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0xfc);
+    if (call.callGuest(8, kSetGravity, kAfterSetGravity3)) return;
+afterSetGravity3:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x104);
+    if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight3)) return;
+afterSetDefaultGroundHeight3:
+    f[12] = call.read<uint32_t>(call.reg(s1));
+v12Light:
+    call.move(a0, s2);
+    f[13] = call.read<uint32_t>(call.reg(s3));
+    call.leave(s2, call.reg(s2) + 1);
+    f[14] = call.read<uint32_t>(call.reg(s4));
+    call.leave(s3, call.reg(s3) + 0x14);
+    f[15] = call.read<uint32_t>(call.reg(s5));
+    call.leave(s4, call.reg(s4) + 0x14);
+    f[16] = call.read<uint32_t>(call.reg(s6));
+    call.leave(s5, call.reg(s5) + 0x14);
+    call.leave(s6, call.reg(s6) + 0x14);
+    call.leave(s1, call.reg(s1) + 0x14);
+    if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight3)) return;
+afterPlightSetParaLight3:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+    if (call.reg64(v0) != 0)
+    {
+        f[12] = call.read<uint32_t>(call.reg(s1));
+        if (call.checkpoint(32, kV12Light)) return;
+        goto v12Light;
+    }
+     if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights2)) return;
+afterPlightUpdateParaLights2:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x15c);
+    f[13] = f[20];
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x18));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x158));
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD3)) return;
+afterViewSetTOD3:
+     if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
+afterHoserGetHoserInfo2:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x28));
+v12Hoser:
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1)));
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a0, call.read<uint64_t>(call.reg(v1) + 0x10));
+    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 0x18));
+    call.write<uint64_t>(call.reg(v0), call.reg64(a2));
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a3));
+    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a0));
+    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(a1));
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0xc));
+    call.leave(v1, call.reg(v1) + 0x20);
+    call.leave(v0, call.reg(v0) + 0x20);
+    if (call.reg64(v1) != call.reg64(a2))
+    {
+        if (call.checkpoint(32, kV12Hoser)) return;
+        goto v12Hoser;
+    }
+    call.leave(v0, 1);
+    goto finish;
+notV12:
+    f[0] = call.read<uint32_t>(0x4f8ec8); // 1.3f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    call.leave(a3, call.reg(s0) + 0x1d4);
+    if (!bozo::fcond(ctx))
+        goto notV13;
+    call.leave(v0, call.reg(s0) + 0x220);
+    call.leave(a0, call.reg(s0) + 0x700);
+    call.leave(a1, call.reg(s0) + 0x1a40);
+    call.write<uint32_t>(call.sp() + 0x30, call.reg(a3));
+    call.leave(s3, 0);
+    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    call.leave(fp, call.reg(s0) + 0x1d8);
+    call.write<uint32_t>(call.sp() + 0x38, call.reg(a0));
+    call.leave(s7, call.reg(s0) + 0x1dc);
+    call.write<uint32_t>(call.sp() + 0x1c, call.reg(a1));
+    call.leave(s5, call.reg(s0) + 0x1e0);
+    call.leave(s4, call.reg(s0) + 0x1e4);
+    call.leave(s6, 0x1b0000);
+    call.leave(s2, call.reg(s0) + 0x50);
+    call.move(s1, s0);
+v13Player:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, call.reg(s3) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s6));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(a0, call.reg(v0) + 0xd0);
+    if (call.reg64(v0) == 0)
+        goto afterMathfCopyMatrixNotAligned4;
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+    call.move(a1, s2);
+    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[0]);
+    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned4)) return;
+afterMathfCopyMatrixNotAligned4:
+    call.leave(s3, call.reg(s3) + 1);
+    call.leave(s2, call.reg(s2) + 0x40);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2);
+    call.leave(s1, call.reg(s1) + 0x10);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kV13Player)) return;
+        goto v13Player;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x190));
+    call.move(s6, s4);
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x194));
+    call.move(s4, s7);
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x198));
+    call.move(s3, fp);
+    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x19c));
+    call.leave(s2, 0);
+    call.leave(s1, call.read<uint32_t>(call.sp() + 0x30));
+    if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor4)) return;
+afterViewSetBgColor4:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1a0);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0x1a4);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0x1a8);
+    f[15] = call.read<uint32_t>(call.reg(s0) + 0x1ac);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x1b0));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x1b4));
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x1b8));
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms4)) return;
+afterFogSetFogParms4:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c8);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0x1cc);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
+    if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient4)) return;
+afterViewSetAmbient4:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1bc);
+    if (call.callGuest(8, kSetGravity, kAfterSetGravity4)) return;
+afterSetGravity4:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c4);
+    if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight4)) return;
+afterSetDefaultGroundHeight4:
+    f[12] = call.read<uint32_t>(call.reg(s1));
+v13Light:
+    call.move(a0, s2);
+    f[13] = call.read<uint32_t>(call.reg(s3));
+    call.leave(s2, call.reg(s2) + 1);
+    f[14] = call.read<uint32_t>(call.reg(s4));
+    call.leave(s3, call.reg(s3) + 0x14);
+    f[15] = call.read<uint32_t>(call.reg(s5));
+    call.leave(s4, call.reg(s4) + 0x14);
+    f[16] = call.read<uint32_t>(call.reg(s6));
+    call.leave(s5, call.reg(s5) + 0x14);
+    call.leave(s6, call.reg(s6) + 0x14);
+    call.leave(s1, call.reg(s1) + 0x14);
+    if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight4)) return;
+afterPlightSetParaLight4:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+    if (call.reg64(v0) != 0)
+    {
+        f[12] = call.read<uint32_t>(call.reg(s1));
+        if (call.checkpoint(32, kV13Light)) return;
+        goto v13Light;
+    }
+     if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights3)) return;
+afterPlightUpdateParaLights3:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x21c);
+    f[13] = f[20];
+    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x218));
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD4)) return;
+afterViewSetTOD4:
+     if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo3)) return;
+afterHoserGetHoserInfo3:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x38));
+v13Hoser:
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1)));
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a0, call.read<uint64_t>(call.reg(v1) + 0x10));
+    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 0x18));
+    call.write<uint64_t>(call.reg(v0), call.reg64(a2));
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a3));
+    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a0));
+    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(a1));
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x1c));
+    call.leave(v1, call.reg(v1) + 0x20);
+    call.leave(v0, call.reg(v0) + 0x20);
+    if (call.reg64(v1) != call.reg64(a2))
+    {
+        if (call.checkpoint(32, kV13Hoser)) return;
+        goto v13Hoser;
+    }
+    call.leave(v0, 1);
+    goto finish;
+notV13:
+    f[0] = call.read<uint32_t>(0x4f8ecc); // 1.4f
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
+    call.leave(v0, call.reg(s0) + 0x220);
+    if (!bozo::fcond(ctx))
+        goto unknownVersion;
+    call.leave(a0, call.reg(s0) + 0x820);
+    call.leave(a1, call.reg(s0) + 0x1b60);
+    call.leave(a2, call.reg(s0) + 0x1b70);
+    call.write<uint32_t>(call.sp() + 0x30, call.reg(a3));
+    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    call.leave(s3, 0);
+    call.write<uint32_t>(call.sp() + 8, call.reg(a0));
+    call.leave(fp, call.reg(s0) + 0x1d8);
+    call.write<uint32_t>(call.sp() + 0x20, call.reg(a1));
+    call.leave(s7, call.reg(s0) + 0x1dc);
+    call.write<uint32_t>(call.sp() + 0x2c, call.reg(a2));
+    call.leave(s5, call.reg(s0) + 0x1e0);
+    call.leave(s4, call.reg(s0) + 0x1e4);
+    call.leave(s6, 0x1b0000);
+    call.leave(s2, call.reg(s0) + 0x50);
+    call.move(s1, s0);
+v14Player:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, call.reg(s3) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s6));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.leave(a0, call.reg(v0) + 0xd0);
+    if (call.reg64(v0) == 0)
+        goto afterMathfCopyMatrixNotAligned5;
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x10);
+    call.move(a1, s2);
+    call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
+    f[1] = call.read<uint32_t>(call.reg(s1) + 0x14);
+    call.write<uint32_t>(call.reg(v0) + 0x1d4, f[1]);
+    f[0] = call.read<uint32_t>(call.reg(s1) + 0x18);
+    call.write<uint32_t>(call.reg(v0) + 0x1d8, f[0]);
+    if (call.callGuest(8, kMathfCopyMatrixNotAligned, kAfterMathfCopyMatrixNotAligned5)) return;
+afterMathfCopyMatrixNotAligned5:
+    call.leave(s3, call.reg(s3) + 1);
+    call.leave(s2, call.reg(s2) + 0x40);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < 2);
+    call.leave(s1, call.reg(s1) + 0x10);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kV14Player)) return;
+        goto v14Player;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x190));
+    call.move(s6, s4);
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x194));
+    call.move(s4, s7);
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x198));
+    call.move(s3, fp);
+    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x19c));
+    call.leave(s2, 0);
+    call.leave(s1, call.read<uint32_t>(call.sp() + 0x30));
+    if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor5)) return;
+afterViewSetBgColor5:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1a0);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0x1a4);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0x1a8);
+    f[15] = call.read<uint32_t>(call.reg(s0) + 0x1ac);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x1b0));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x1b4));
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x1b8));
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms5)) return;
+afterFogSetFogParms5:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c8);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0x1cc);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
+    if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient5)) return;
+afterViewSetAmbient5:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1bc);
+    if (call.callGuest(8, kSetGravity, kAfterSetGravity5)) return;
+afterSetGravity5:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c4);
+    if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight5)) return;
+afterSetDefaultGroundHeight5:
+    f[12] = call.read<uint32_t>(call.reg(s1));
+v14Light:
+    call.move(a0, s2);
+    f[13] = call.read<uint32_t>(call.reg(s3));
+    call.leave(s2, call.reg(s2) + 1);
+    f[14] = call.read<uint32_t>(call.reg(s4));
+    call.leave(s3, call.reg(s3) + 0x14);
+    f[15] = call.read<uint32_t>(call.reg(s5));
+    call.leave(s4, call.reg(s4) + 0x14);
+    f[16] = call.read<uint32_t>(call.reg(s6));
+    call.leave(s5, call.reg(s5) + 0x14);
+    call.leave(s6, call.reg(s6) + 0x14);
+    call.leave(s1, call.reg(s1) + 0x14);
+    if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight5)) return;
+afterPlightSetParaLight5:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 3);
+    if (call.reg64(v0) != 0)
+    {
+        f[12] = call.read<uint32_t>(call.reg(s1));
+        if (call.checkpoint(32, kV14Light)) return;
+        goto v14Light;
+    }
+     if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights4)) return;
+afterPlightUpdateParaLights4:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x21c);
+    f[13] = f[20];
+    call.leave(a1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x218));
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD5)) return;
+afterViewSetTOD5:
+     if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo4)) return;
+afterHoserGetHoserInfo4:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 8));
+v14Hoser:
+    call.leave64(a3, call.read<uint64_t>(call.reg(v1)));
+    call.leave64(a0, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(a1, call.read<uint64_t>(call.reg(v1) + 0x10));
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 0x18));
+    call.write<uint64_t>(call.reg(v0), call.reg64(a3));
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a0));
+    call.write<uint64_t>(call.reg(v0) + 0x10, call.reg64(a1));
+    call.write<uint64_t>(call.reg(v0) + 0x18, call.reg64(a2));
+    call.leave(a3, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(v1, call.reg(v1) + 0x20);
+    call.leave(v0, call.reg(v0) + 0x20);
+    if (call.reg64(v1) != call.reg64(a3))
+    {
+        if (call.checkpoint(32, kV14Hoser)) return;
+        goto v14Hoser;
+    }
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x2c));
+    if (call.callGuest(8, kCsColorLoad, kAfterLoad)) return;
+afterLoad:
+    call.leave(v0, 1);
+    goto finish;
+unknownVersion:
+    call.leave(v0, 0);
+finish:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x40));
+    f[20] = call.read<uint32_t>(call.sp() + 0xe0);
+    call.leave(sp, call.sp() + 0xf0);
+    return;
+}
+TMB_RESUMES(0x15c108, 0x15c188u, 0x15c1c4u, 0x15c204u, 0x15c224u, 0x15c234u, 0x15c240u, 0x15c24cu, 0x15c250u, 0x15c280u, 0x15c2a4u, 0x15c2bcu, 0x15c2d0u, 0x15c2d8u, 0x15c330u, 0x15c36cu, 0x15c3acu, 0x15c3ccu, 0x15c3dcu, 0x15c3e8u, 0x15c3f4u, 0x15c3f8u, 0x15c428u, 0x15c43cu, 0x15c450u, 0x15c458u, 0x15c45cu, 0x15c498u, 0x15c4e8u, 0x15c524u, 0x15c564u, 0x15c584u, 0x15c594u, 0x15c5a0u, 0x15c5acu, 0x15c5b0u, 0x15c5e0u, 0x15c5f4u, 0x15c608u, 0x15c610u, 0x15c614u, 0x15c650u, 0x15c6a0u, 0x15c6dcu, 0x15c718u, 0x15c738u, 0x15c748u, 0x15c754u, 0x15c760u, 0x15c768u, 0x15c798u, 0x15c7acu, 0x15c7c0u, 0x15c7c8u, 0x15c7ccu, 0x15c808u, 0x15c860u, 0x15c89cu, 0x15c8d8u, 0x15c8f8u, 0x15c908u, 0x15c914u, 0x15c920u, 0x15c928u, 0x15c958u, 0x15c96cu, 0x15c980u, 0x15c988u, 0x15c98cu, 0x15c9c8u, 0x15c9d0u, 0x15c9d4u);
+TMB_WAITS(0x15c108);
+
+// type_info &__tf5reset(void): the class's type info: on first use __tf8resetcom(), then __rtti_si(&__ti5reset,
+// "5reset", &__ti8resetcom); returns &__ti5reset.
+TMB_ROUTINE(0x15ca20, "__tf5reset", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kTf8resetcom = 0x1ecf20, kRttisi = 0x21ae90, kAfterTf8resetcom = 0x15ca44, kAfterRttisi = 0x15ca58
+    };
+    const auto finish = [&] { call.close64(0x20, {{s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterTf8resetcom:
+        goto afterTf8resetcom;
+    case kAfterRttisi:
+        goto afterRttisi;
+    default:
+        return;
+    }
+    call.open64(0x20, {{s0, 0}});
+    call.leave(v1, 0x750000);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1a30)); // o__ti5reset
+    call.leave(s0, call.reg(v1) + 0x1a30); // o__ti5reset
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(ra));
+    if (call.reg64(v0) != 0)
+        goto afterRttisi;
+     if (call.callGuest(8, kTf8resetcom, kAfterTf8resetcom)) return;
+afterTf8resetcom:
+    call.leave(a1, 0x500000);
+    call.move(a0, s0);
+    call.leave(a2, sym::o__ti8resetcom);
+    call.leave(a1, call.reg(a1) - 0x53a0);
+    if (call.callGuest(8, kRttisi, kAfterRttisi)) return;
+afterRttisi:
+    call.move(v0, s0);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    return finish();
+}
+TMB_RESUMES(0x15ca20, 0x15ca44u, 0x15ca58u);

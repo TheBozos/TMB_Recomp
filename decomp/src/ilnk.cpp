@@ -159,3 +159,99 @@ TMB_ROUTINE(0x1d6b48, "ilnkListRem__FP9_ilnklistiPi", leaf, v0)
         }
     }
 }
+// void ilnkListInit(_ilnklist *list, int count, int *head): an index-linked list of `count` 12-byte nodes {int inUse;
+// int prev (+4); int next (+8)}: every node cleared to {0, -1, -1}; *head = -1 (empty).
+TMB_ROUTINE(0x1d6a78, "ilnkListInit__FP9_ilnklistiPi", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, a2 = 6
+    };
+    enum : uint32_t
+    {
+        kNextNode = 0x1d6a80, kSetHead = 0x1d6a9c
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextNode:
+        goto nextNode;
+    case kSetHead:
+        goto setHead;
+    default:
+        return;
+    }
+    call.leave(v0, 0xffffffff);
+    if (static_cast<int64_t>(call.reg64(a1)) <= 0)
+        goto setHead;
+nextNode:
+    call.write<uint32_t>(call.reg(a0), 0);
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.write<uint32_t>(call.reg(a0) + 8, call.reg(v0));
+    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    call.leave(a0, call.reg(a0) + 0xc);
+    if (call.reg64(a1) != 0)
+    {
+        if (call.checkpoint(32, kNextNode)) return;
+        goto nextNode;
+    }
+setHead:
+    call.leave(v0, 0xffffffff);
+    call.write<uint32_t>(call.reg(a2), call.reg(v0));
+    return;
+}
+TMB_RESUMES(0x1d6a78, 0x1d6a80u, 0x1d6a9cu);
+
+// void ilnkListFill(_ilnklist *list, int count, int *head, bool inUse): links all `count` nodes into one list: node i
+// gets {inUse, prev = i + 1, next = i - 1}; the last node (count - 1) is the head (prev -1): *head = count - 1. With
+// count <= 1, only node 0 is written, as the head ({inUse, -1, -1}), and *head = 0.
+TMB_ROUTINE(0x1d6aa8, "ilnkListFill__FP9_ilnklistiPib", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
+    };
+    enum : uint32_t
+    {
+        kNextNode = 0x1d6ab8, kLastNode = 0x1d6adc
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNextNode:
+        goto nextNode;
+    case kLastNode:
+        goto lastNode;
+    default:
+        return;
+    }
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.leave(t0, 0);
+    if (static_cast<int64_t>(call.reg64(a1)) <= 0)
+        goto lastNode;
+nextNode:
+    call.leave(v1, call.reg(t0) - 0x1);
+    call.leave(v0, call.reg(t0) + 1);
+    call.write<uint32_t>(call.reg(a0) + 8, call.reg(v1));
+    call.move(t0, v0);
+    call.write<uint32_t>(call.reg(a0), call.reg(a3));
+    call.leave(v1, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(a1)));
+    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    call.leave(a0, call.reg(a0) + 0xc);
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kNextNode)) return;
+        goto nextNode;
+    }
+lastNode:
+    call.leave(v1, call.reg(t0) - 0x1);
+    call.leave(v0, 0xffffffff);
+    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    call.write<uint32_t>(call.reg(a0), call.reg(a3));
+    call.write<uint32_t>(call.reg(a0) + 8, call.reg(v1));
+    call.write<uint32_t>(call.reg(a2), call.reg(t0));
+    return;
+}
+TMB_RESUMES(0x1d6aa8, 0x1d6ab8u, 0x1d6adcu);

@@ -1,0 +1,1011 @@
+// TMB decompilation: resetcom. Written by hand from the lifted routines; the rest stays lifted.
+#include "symbols.h"
+#include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
+#include "tmb/decomp/lifted.h"
+
+#include <cstdint>
+
+namespace sym = tmb::decomp::symbols;
+using tmb::decomp::Call;
+
+// resetcom::resetcom(void): the vtable pointer (+0x4094) = _vt$8resetcom; setReset(this) (the global resetPtr); creator
+// (+0x4090) = 1. Returns this.
+TMB_ROUTINE(0x1ec708, "__8resetcom", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSetReset = 0x1ecef0, kAfterSetReset = 0x1ec728
+    };
+    const auto finish = [&] { call.close64(0x20, {{s0, 0}, {ra, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterSetReset:
+        goto afterSetReset;
+    default:
+        return;
+    }
+    call.open64(0x20, {{s0, 0}, {ra, 0x10}});
+    call.leave(v0, 0x4f0000);
+    call.leave(v0, call.reg(v0) + 0x33a0); // o_vt_8resetcom
+    call.move(s0, a0);
+    call.write<uint32_t>(call.reg(s0) + 0x4094, call.reg(v0));
+    if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
+afterSetReset:
+    call.leave(v1, 1);
+    call.move(v0, s0);
+    call.write<uint32_t>(call.reg(s0) + 0x4090, call.reg(v1));
+    return finish();
+}
+TMB_RESUMES(0x1ec708, 0x1ec728u);
+TMB_WAITS(0x1ec708);
+
+// resetcom::resetcom(CREATOR_KEY creator): the vtable pointer (+0x4094) = _vt$8resetcom; setReset(this); creator
+// (+0x4090) = creator. Returns this.
+TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kSetReset = 0x1ecef0, kAfterSetReset = 0x1ec770
+    };
+    const auto finish = [&] { call.close64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterSetReset:
+        goto afterSetReset;
+    default:
+        return;
+    }
+    call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
+    call.leave(v0, 0x4f0000);
+    call.leave(v0, call.reg(v0) + 0x33a0); // o_vt_8resetcom
+    call.move(s0, a0);
+    call.move(s1, a1);
+    call.write<uint32_t>(call.reg(s0) + 0x4094, call.reg(v0));
+    if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
+afterSetReset:
+    call.write<uint32_t>(call.reg(s0) + 0x4090, call.reg(s1));
+    call.move(v0, s0);
+    return finish();
+}
+TMB_RESUMES(0x1ec748, 0x1ec770u);
+TMB_WAITS(0x1ec748);
+
+// int resetcom::writeKeys(char *buf): writes the level's look as reset-file keys {int type, int size, data...}: type 2
+// (0x18 bytes) viewGetBgColor(+8, +0xc, +0x10, +0x14); 3 (0x18) viewGetAmbient(+8, +0xc, +0x10); 4 (0x40)
+// fogGetFogParms(+8 .. +0x20); 5 (0x84) plightGetParaLight(i, +8, +0x14, +0x20, +0x2c, +0x38 (+ 4 * i)) for the 3
+// lights; 7 (0xa14) +8 = 1.4f, viewGetTOD(+0xc, +0x10, +0x14). Returns the bytes written.
+TMB_ROUTINE(0x1ec790, "writeKeys__8resetcomPc", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFogGetFogParms = 0x1c3bb0, kPlightGetParaLight = 0x1ebe50, kViewGetTOD = 0x1fd160, kViewGetBgColor = 0x1fdb38, kViewGetAmbient = 0x1fdf60, kAfterViewGetBgColor = 0x1ec7e8, kAfterViewGetAmbient = 0x1ec80c, kAfterFogGetFogParms = 0x1ec848, kAfterPlightGetParaLight = 0x1ec894, kAfterViewGetTOD = 0x1ec8e8, kNextLight = 0x1ec878
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0xa0, {{s7, 0x70}, {s1, 0x10}, {fp, 0x80}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x90}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterViewGetBgColor:
+        goto afterViewGetBgColor;
+    case kAfterViewGetAmbient:
+        goto afterViewGetAmbient;
+    case kAfterFogGetFogParms:
+        goto afterFogGetFogParms;
+    case kNextLight:
+        goto nextLight;
+    case kAfterPlightGetParaLight:
+        goto afterPlightGetParaLight;
+    case kAfterViewGetTOD:
+        goto afterViewGetTOD;
+    default:
+        return;
+    }
+    call.open64(0xa0, {{s7, 0x70}, {s1, 0x10}, {fp, 0x80}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}, {ra, 0x90}});
+    call.leave(v0, 2);
+    call.move(s7, a1);
+    call.leave(s1, 0x18);
+    call.leave(a0, call.reg(s7) + 8);
+    call.leave(a1, call.reg(s7) + 0xc);
+    call.leave(a2, call.reg(s7) + 0x10);
+    call.leave(a3, call.reg(s7) + 0x14);
+    call.leave(fp, 0);
+    call.write<uint32_t>(call.reg(s7) + 4, call.reg(s1));
+    call.write<uint32_t>(call.reg(s7), call.reg(v0));
+    if (call.callGuest(8, kViewGetBgColor, kAfterViewGetBgColor)) return;
+afterViewGetBgColor:
+    call.leave(s6, call.read<uint32_t>(call.reg(s7) + 4));
+    call.leave(v0, 3);
+    call.leave(s0, call.reg(s7) + call.reg(s6));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(s1));
+    call.leave(a0, call.reg(s0) + 8);
+    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    call.leave(a1, call.reg(s0) + 0xc);
+    call.leave(a2, call.reg(s0) + 0x10);
+    if (call.callGuest(8, kViewGetAmbient, kAfterViewGetAmbient)) return;
+afterViewGetAmbient:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, 0x40);
+    call.leave(v1, 4);
+    call.leave(s6, call.reg(s6) + call.reg(v0));
+    call.leave(s0, call.reg(s7) + call.reg(s6));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a1));
+    call.leave(a0, call.reg(s0) + 8);
+    call.write<uint32_t>(call.reg(s0), call.reg(v1));
+    call.leave(a1, call.reg(s0) + 0xc);
+    call.leave(a2, call.reg(s0) + 0x10);
+    call.leave(a3, call.reg(s0) + 0x14);
+    call.leave(t0, call.reg(s0) + 0x18);
+    call.leave(t1, call.reg(s0) + 0x1c);
+    call.leave(t2, call.reg(s0) + 0x20);
+    if (call.callGuest(8, kFogGetFogParms, kAfterFogGetFogParms)) return;
+afterFogGetFogParms:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, 5);
+    call.leave(a0, 0x84);
+    call.leave(s6, call.reg(s6) + call.reg(v0));
+    call.leave(s0, call.reg(s7) + call.reg(s6));
+    call.write<uint32_t>(call.reg(s0), call.reg(v1));
+    call.leave(s5, call.reg(s0) + 0x38);
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    call.leave(s4, call.reg(s0) + 0x2c);
+    call.leave(s3, call.reg(s0) + 0x20);
+    call.leave(s2, call.reg(s0) + 0x14);
+    call.leave(s1, call.reg(s0) + 8);
+nextLight:
+    call.move(a0, fp);
+    call.move(a1, s1);
+    call.move(a2, s2);
+    call.move(a3, s3);
+    call.move(t0, s4);
+    call.move(t1, s5);
+    if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight)) return;
+afterPlightGetParaLight:
+    call.leave(fp, call.reg(fp) + 1);
+    call.leave(s5, call.reg(s5) + 4);
+    call.leave(s4, call.reg(s4) + 4);
+    call.leave(s3, call.reg(s3) + 4);
+    call.leave(s2, call.reg(s2) + 4);
+    call.leave(v0, static_cast<int64_t>(call.reg64(fp)) < 3);
+    call.leave(s1, call.reg(s1) + 4);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextLight)) return;
+        goto nextLight;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, 0xa14);
+    f[0] = call.read<uint32_t>(0x4fa7a4); // 1.4f
+    call.leave(v1, 7);
+    call.leave(s6, call.reg(s6) + call.reg(v0));
+    call.leave(s0, call.reg(s7) + call.reg(s6));
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a1));
+    call.leave(a0, call.reg(s0) + 0xc);
+    call.write<uint32_t>(call.reg(s0), call.reg(v1));
+    call.leave(a1, call.reg(s0) + 0x10);
+    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    call.leave(a2, call.reg(s0) + 0x14);
+    if (call.callGuest(8, kViewGetTOD, kAfterViewGetTOD)) return;
+afterViewGetTOD:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, call.reg(s6) + call.reg(v0));
+    return finish();
+}
+TMB_RESUMES(0x1ec790, 0x1ec7e8u, 0x1ec80cu, 0x1ec848u, 0x1ec878u, 0x1ec894u, 0x1ec8e8u);
+
+// void resetcom::write(char *buf): the reset file: a header {magic 1263096485.0f (0x4e9692a5), version 2.0f,
+// (float)creator (+0x4090)}, version (+0x408c) = 2.0f; the keys from the virtual writeKeys(buf + 0xc) (vtable +8 this
+// delta, +0xc function); an end key {1, 8} after them; then printf("Writing Reset File: Version %f, Creator = %f, Size
+// = %d\n", version, creator (doubles by fptodp), keys + 0x14) as a tail call.
+TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFptodp = 0x219b38, kAfterFptodp1 = 0x1ec9a8, kAfterFptodp2 = 0x1ec9b4, kAfterWriteKeys = 0x1ec97c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterWriteKeys:
+        goto afterWriteKeys;
+    case kAfterFptodp1:
+        goto afterFptodp1;
+    case kAfterFptodp2:
+        goto afterFptodp2;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
+    call.leave(at, 0x40000000); // 2.0f
+    f[1] = call.reg(at);
+    call.move(s2, a1);
+    call.leave(a1, call.reg(s2) + 0xc);
+    call.move(s0, a0);
+    f[0] = call.read<uint32_t>(0x4fa7a8); // 1.2631e+09f
+    f[2] = call.read<uint32_t>(call.reg(s0) + 0x4090);
+    f[2] = bozo::ps2f::fromInt(f[2]);
+    call.write<uint32_t>(call.reg(s2) + 4, f[1]);
+    call.write<uint32_t>(call.reg(s2), f[0]);
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x4094));
+    call.write<uint32_t>(call.reg(s2) + 8, f[2]);
+    call.write<uint32_t>(call.reg(s0) + 0x408c, f[1]);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xc));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 8))));
+    {
+        const uint32_t target = call.reg(v0);
+        call.leave(a0, call.reg(s0) + call.reg(a0));
+        if (call.callGuest(8, target, 0x1ec97c)) return;
+    }
+afterWriteKeys:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x408c);
+    call.leave(s3, call.reg(v0) + 0xc);
+    call.leave(a0, call.reg(s2) + call.reg(s3));
+    call.leave(a1, 1);
+    call.leave(v1, 8);
+    call.leave(s0, 0x4f0000);
+    call.leave(s3, call.reg(v0) + 0x14);
+    call.leave(s0, call.reg(s0) + 0x31f0);
+    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v1));
+    call.write<uint32_t>(call.reg(a0), call.reg(a1));
+    if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
+afterFptodp1:
+    f[12] = call.read<uint32_t>(call.reg(s2) + 8);
+    call.move(s1, v0);
+    if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
+afterFptodp2:
+    call.move(a0, s0);
+    call.move(a1, s1);
+    call.move(a3, s3);
+    call.move(a2, v0);
+    finish();
+    call.tailGuest(0x21d1c8);
+    return;
+}
+TMB_RESUMES(0x1ec920, 0x1ec97cu, 0x1ec9a8u, 0x1ec9b4u);
+
+// int resetcom::readKey(char *key): applies one key by its type (+0), a jump table (0x4f3230) for 2..8: 2
+// viewSetBgColor(+8, +0xc, +0x10, +0x14); 3 viewSetAmbient(+8, +0xc, +0x10 in f12..f14); 4 fogSetFogParms(+0x18, +0x1c,
+// +0x20; f12..f15 = +8..+0x14); 5 plightSetParaLight(i, +8, +0x14, +0x20, +0x2c, +0x38 (+ 4 * i) in f12..f16) for the 3
+// lights, then plightUpdateParaLights(); 7 viewSetTOD(f13 = +8, +0xc, f12 = +0x10, key + 0x14); 8 the hoser info:
+// 0x1340 bytes from key + 0x10 copied over hoserGetHoserInfo() (32 bytes a step), and
+// hoserInfoInit(hoserGetHoserInfo()) when its +4 is 0. Returns the key's size (0x18, 0x18, 0x40, 0x84, 0xa14, 0x1750),
+// or -1 for type 6 or a type outside 2..8.
+TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFogSetFogParms = 0x1c3bf0, kHoserInfoInit = 0x1d5c08, kHoserGetHoserInfo = 0x1d6198, kPlightUpdateParaLights = 0x1ebc00, kPlightSetParaLight = 0x1ebec0, kViewSetTOD = 0x1fd168, kViewSetBgColor = 0x1fd950, kViewSetAmbient = 0x1fdef8, kAfterViewSetBgColor = 0x1eca48, kAfterViewSetAmbient = 0x1eca60, kAfterFogSetFogParms = 0x1eca88, kAfterPlightSetParaLight = 0x1ecae0, kAfterPlightUpdateParaLights = 0x1ecaf4, kAfterViewSetTOD = 0x1ecb10, kAfterHoserGetHoserInfo1 = 0x1ecb20, kAfterHoserGetHoserInfo2 = 0x1ecb68, kAfterHoserGetHoserInfo3 = 0x1ecb7c, kAfterHoserInfoInit = 0x1ecb84, kNextLight = 0x1ecab0, kCopyHoser = 0x1ecb2c, kBgColor = 0x1eca34, kAmbient = 0x1eca50, kFog = 0x1eca68, kParaLights = 0x1eca90, kTimeOfDay = 0x1ecafc, kHoserInfo = 0x1ecb18, kFinish = 0x1ecb88
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x70, {{s0, 0}, {ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kBgColor:
+        goto bgColor;
+    case kAfterViewSetBgColor:
+        goto afterViewSetBgColor;
+    case kAmbient:
+        goto ambient;
+    case kAfterViewSetAmbient:
+        goto afterViewSetAmbient;
+    case kFog:
+        goto fog;
+    case kAfterFogSetFogParms:
+        goto afterFogSetFogParms;
+    case kParaLights:
+        goto paraLights;
+    case kNextLight:
+        goto nextLight;
+    case kAfterPlightSetParaLight:
+        goto afterPlightSetParaLight;
+    case kAfterPlightUpdateParaLights:
+        goto afterPlightUpdateParaLights;
+    case kTimeOfDay:
+        goto timeOfDay;
+    case kAfterViewSetTOD:
+        goto afterViewSetTOD;
+    case kHoserInfo:
+        goto hoserInfo;
+    case kAfterHoserGetHoserInfo1:
+        goto afterHoserGetHoserInfo1;
+    case kCopyHoser:
+        goto copyHoser;
+    case kAfterHoserGetHoserInfo2:
+        goto afterHoserGetHoserInfo2;
+    case kAfterHoserGetHoserInfo3:
+        goto afterHoserGetHoserInfo3;
+    case kAfterHoserInfoInit:
+        goto afterHoserInfoInit;
+    case kFinish:
+        goto finish;
+    default:
+        return;
+    }
+    call.open64(0x70, {{s0, 0}, {ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}});
+    call.move(s0, a1);
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, call.reg(v0) - 0x2);
+    call.leave(v1, call.reg64(a0) < 0x7ull);
+    call.leave(a1, 0xffffffff);
+    if (call.reg64(v1) == 0)
+        goto finish;
+    call.leave(v0, 0x4f0000);
+    call.leave(v1, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + 0x3230);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case kBgColor: goto bgColor; case kAmbient: goto ambient; case kFog: goto fog; case kParaLights: goto paraLights; case kFinish: goto finish; case kTimeOfDay: goto timeOfDay; case kHoserInfo: goto hoserInfo; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+bgColor:
+    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x14));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x10));
+    if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor)) return;
+afterViewSetBgColor:
+    call.leave(a1, 0x18);
+    goto finish;
+ambient:
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    f[12] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient)) return;
+afterViewSetAmbient:
+    call.leave(a1, 0x18);
+    goto finish;
+fog:
+    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x20));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[13] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[14] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    f[15] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x18));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms)) return;
+afterFogSetFogParms:
+    call.leave(a1, 0x40);
+    goto finish;
+paraLights:
+    call.leave(s5, call.reg(s0) + 8);
+    call.leave(s3, call.reg(s0) + 0x38);
+    call.leave(s2, call.reg(s0) + 0x2c);
+    call.leave(s1, call.reg(s0) + 0x20);
+    call.leave(s4, 0);
+    call.leave(s0, call.reg(s0) + 0x14);
+    f[12] = call.read<uint32_t>(call.reg(s5));
+nextLight:
+    call.move(a0, s4);
+    f[13] = call.read<uint32_t>(call.reg(s0));
+    call.leave(s4, call.reg(s4) + 1);
+    f[14] = call.read<uint32_t>(call.reg(s1));
+    call.leave(s0, call.reg(s0) + 4);
+    f[15] = call.read<uint32_t>(call.reg(s2));
+    call.leave(s1, call.reg(s1) + 4);
+    f[16] = call.read<uint32_t>(call.reg(s3));
+    call.leave(s2, call.reg(s2) + 4);
+    call.leave(s3, call.reg(s3) + 4);
+    call.leave(s5, call.reg(s5) + 4);
+    if (call.callGuest(8, kPlightSetParaLight, kAfterPlightSetParaLight)) return;
+afterPlightSetParaLight:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 3);
+    if (call.reg64(v0) != 0)
+    {
+        f[12] = call.read<uint32_t>(call.reg(s5));
+        if (call.checkpoint(32, kNextLight)) return;
+        goto nextLight;
+    }
+     if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights)) return;
+afterPlightUpdateParaLights:
+    call.leave(a1, 0x84);
+    goto finish;
+timeOfDay:
+    f[13] = call.read<uint32_t>(call.reg(s0) + 8);
+    call.leave(a1, call.reg(s0) + 0x14);
+    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD)) return;
+afterViewSetTOD:
+    call.leave(a1, 0xa14);
+    goto finish;
+hoserInfo:
+     if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo1)) return;
+afterHoserGetHoserInfo1:
+    call.move(v1, v0);
+    call.leave(a0, call.reg(s0) + 0x1350);
+    call.leave(v0, call.reg(s0) + 0x10);
+copyHoser:
+    call.leave64(a1, call.read<uint64_t>(call.reg(v0)));
+    call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 8));
+    call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 0x10));
+    call.leave64(t0, call.read<uint64_t>(call.reg(v0) + 0x18));
+    call.write<uint64_t>(call.reg(v1), call.reg64(a1));
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(a2));
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(a3));
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t0));
+    call.leave(v0, call.reg(v0) + 0x20);
+    call.leave(v1, call.reg(v1) + 0x20);
+    if (call.reg64(v0) != call.reg64(a0))
+    {
+        if (call.checkpoint(32, kCopyHoser)) return;
+        goto copyHoser;
+    }
+     if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo2)) return;
+afterHoserGetHoserInfo2:
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a1, 0x1750);
+    if (call.reg64(v1) != 0)
+        goto finish;
+     if (call.callGuest(8, kHoserGetHoserInfo, kAfterHoserGetHoserInfo3)) return;
+afterHoserGetHoserInfo3:
+    call.move(a0, v0);
+    if (call.callGuest(8, kHoserInfoInit, kAfterHoserInfoInit)) return;
+afterHoserInfoInit:
+    call.leave(a1, 0x1750);
+finish:
+    call.move(v0, a1);
+    return finish();
+}
+TMB_RESUMES(0x1ec9e0, 0x1eca34u, 0x1eca48u, 0x1eca50u, 0x1eca60u, 0x1eca68u, 0x1eca88u, 0x1eca90u, 0x1ecab0u, 0x1ecae0u, 0x1ecaf4u, 0x1ecafcu, 0x1ecb10u, 0x1ecb18u, 0x1ecb20u, 0x1ecb2cu, 0x1ecb68u, 0x1ecb7cu, 0x1ecb84u, 0x1ecb88u);
+
+// void resetcom::read(char *buf): checks the header's magic (1263096485.0f): if not, printf("This is not a valid reset
+// file, please rebuild it.\n"). Version (buf + 4) in [1.0, 2.0): the virtual oldStyleRead(buf) (vtable +0x18/+0x1c);
+// 2.0: each key from buf + 0xc to the end key (type 1) through the virtual readKey (vtable +0x10/+0x14), counting
+// results > 0 as keys and the others as unknown; any other version: printf("Found an illegal version of the reset file,
+// please rebuild it.\n"). Then version (+0x408c) = buf + 4 and a tail call printf("Reading a Reset File, Version: %f,
+// Creator: %f, Size: %d, Num Keys: %d, Num Unknown: %d\n", ...).
+TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFptodp = 0x219b38, kPrintf = 0x21d1c8, kAfterPrintf = 0x1ecd00, kAfterFptodp1 = 0x1ecd0c, kAfterFptodp2 = 0x1ecd1c, kNextKey = 0x1ecc88, kAfterOldStyleRead = 0x1ecc4c, kBelow1 = 0x1ecc54, kIsVersion2 = 0x1ecc60, kAfterReadKey = 0x1ecc9c, kCounted = 0x1ecca8, kNoKeys = 0x1ecccc, kEndKey = 0x1eccd0, kIllegalVersion = 0x1eccdc, kNotResetFile = 0x1eccec, kComplain = 0x1eccf8, kReport = 0x1ecd04
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    const auto finish = [&] { call.close64(0x80, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x70}, {s6, 0x60}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterOldStyleRead:
+        goto afterOldStyleRead;
+    case kBelow1:
+        goto below1;
+    case kIsVersion2:
+        goto isVersion2;
+    case kNextKey:
+        goto nextKey;
+    case kAfterReadKey:
+        goto afterReadKey;
+    case kCounted:
+        goto counted;
+    case kNoKeys:
+        goto noKeys;
+    case kEndKey:
+        goto endKey;
+    case kIllegalVersion:
+        goto illegalVersion;
+    case kNotResetFile:
+        goto notResetFile;
+    case kComplain:
+        goto complain;
+    case kAfterPrintf:
+        goto afterPrintf;
+    case kReport:
+        goto report;
+    case kAfterFptodp1:
+        goto afterFptodp1;
+    case kAfterFptodp2:
+        goto afterFptodp2;
+    default:
+        return;
+    }
+    call.open64(0x80, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {ra, 0x70}, {s6, 0x60}, {s0, 0}});
+    f[1] = call.read<uint32_t>(0x4fa7ac); // 1.2631e+09f
+    call.leave(s5, 0);
+    call.leave(s4, 0);
+    call.leave(s3, 0xc);
+    call.move(s2, a1);
+    f[0] = call.read<uint32_t>(call.reg(s2));
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
+    call.move(s1, a0);
+    if (!bozo::fcond(ctx))
+        goto notResetFile;
+    f[12] = call.read<uint32_t>(call.reg(s2) + 4);
+    call.leave(at, 0x3f800000); // 1.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[12]));
+    f[1] = f[12];
+    if (!bozo::fcond(ctx))
+        goto below1;
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
+    call.leave(s6, 0x4f0000);
+    if (!bozo::fcond(ctx))
+        goto isVersion2;
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x4094));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 0x18))));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1c));
+    {
+        const uint32_t target = call.reg(v0);
+        call.leave(a0, call.reg(s1) + call.reg(a0));
+        if (call.callGuest(8, target, 0x1ecc4c)) return;
+    }
+afterOldStyleRead:
+    f[12] = call.read<uint32_t>(call.reg(s2) + 4);
+    goto report;
+below1:
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+isVersion2:
+    bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
+    call.leave(v0, 1);
+    if (!bozo::fcond(ctx))
+        goto illegalVersion;
+    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0xc));
+    call.leave(s0, call.reg(s2) + 0xc);
+    if (call.reg64(v1) == call.reg64(v0))
+        goto noKeys;
+    call.move(a1, s0);
+    call.leave(s6, 0x4f0000);
+nextKey:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x4094));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 0x10))));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x14));
+    {
+        const uint32_t target = call.reg(v0);
+        call.leave(a0, call.reg(s1) + call.reg(a0));
+        if (call.callGuest(8, target, 0x1ecc9c)) return;
+    }
+afterReadKey:
+    if (static_cast<int64_t>(call.reg64(v0)) <= 0)
+    {
+        call.leave(s5, call.reg(s5) + 1);
+        goto counted;
+    }
+    call.leave(s4, call.reg(s4) + 1);
+counted:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, 1);
+    call.leave(s3, call.reg(s3) + call.reg(v0));
+    call.leave(s0, call.reg(s2) + call.reg(s3));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.move(a1, s0);
+    if (call.reg64(v0) != call.reg64(v1))
+    {
+        if (call.checkpoint(32, kNextKey)) return;
+        goto nextKey;
+    }
+    f[12] = call.read<uint32_t>(call.reg(s2) + 4);
+    goto endKey;
+noKeys:
+    call.leave(s6, 0x4f0000);
+endKey:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(s3, call.reg(s3) + call.reg(v0));
+    goto report;
+illegalVersion:
+    call.leave(a0, 0x4f0000);
+    call.leave(s6, 0x4f0000);
+    call.leave(a0, call.reg(a0) + 0x3250);
+    goto complain;
+notResetFile:
+    call.leave(a0, 0x4f0000);
+    call.leave(a0, call.reg(a0) + 0x3290);
+    call.leave(s6, 0x4f0000);
+complain:
+     if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
+afterPrintf:
+    f[12] = call.read<uint32_t>(call.reg(s2) + 4);
+report:
+    call.write<uint32_t>(call.reg(s1) + 0x408c, f[12]);
+    if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
+afterFptodp1:
+    call.leave(s1, call.reg(s6) + 0x32c8);
+    f[12] = call.read<uint32_t>(call.reg(s2) + 8);
+    call.move(s0, v0);
+    if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
+afterFptodp2:
+    call.move(a0, s1);
+    call.move(a1, s0);
+    call.move(a3, s3);
+    call.move(t0, s4);
+    call.move(t1, s5);
+    call.move(a2, v0);
+    finish();
+    call.tailGuest(0x21d1c8);
+    return;
+}
+TMB_RESUMES(0x1ecbb0, 0x1ecc4cu, 0x1ecc54u, 0x1ecc60u, 0x1ecc88u, 0x1ecc9cu, 0x1ecca8u, 0x1eccccu, 0x1eccd0u, 0x1eccdcu, 0x1eccecu, 0x1eccf8u, 0x1ecd00u, 0x1ecd04u, 0x1ecd0cu, 0x1ecd1cu);
+
+// int resetcom::oldStyleRead(char *buf): returns 0.
+TMB_ROUTINE(0x1ecd60, "oldStyleRead__8resetcomPc", leaf, none)
+{
+    enum
+    {
+        v0 = 2
+    };
+    call.leave(v0, 0);
+    return;
+}
+TMB_WAITS(0x1ecd60);
+
+// void resetcom::init(void): nothing.
+TMB_ROUTINE(0x1ecd68, "init__8resetcom", leaf, none)
+{
+    enum
+    {
+        
+    };
+    return;
+}
+TMB_WAITS(0x1ecd68);
+
+// void resetcom::update(void): the buffer (+0x4080) = this (the object's first 0x4000 bytes); the path (+0x4000) =
+// sprintf("\RST\%s.MDR;1" for creator (+0x4090) 2, ".RST;1" for 3 and any other, ".MRS;1" for 4, the name (+0x4040)). A
+// pending read (+0x4084 == 1): fileReadf(path, buffer) < 0 prints "ACCESS_DENIED to the reset file.\n", else
+// read(buffer); the read flag cleared (and the write flag when set). A pending write (+0x4088 == 1): printf("Saving
+// reset file named : %s\n", name), write(buffer), fileWritef(path, buffer, 0x4000), the flag cleared.
+TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFileReadf = 0x1c21d0, kFileWritef = 0x1c2480, kWrite = 0x1ec920, kRead = 0x1ecbb0, kPrintf = 0x21d1c8, kSprintf = 0x21d6f0, kAfterSprintf1 = 0x1ecdec, kAfterSprintf2 = 0x1ece0c, kAfterFileReadf = 0x1ece28, kAfterPrintf1 = 0x1ece3c, kAfterRead = 0x1ece4c, kAfterPrintf2 = 0x1ece78, kAfterWrite = 0x1ece84, kAfterFileWritef = 0x1ece94, kNotMdr = 0x1ecdb0, kNotRst = 0x1ecdcc, kMakePath = 0x1ecde0, kDefaultRst = 0x1ecdf4, kPathMade = 0x1ece10, kReadIt = 0x1ece44, kReadDone = 0x1ece50, kCheckWrite = 0x1ece60, kFinish = 0x1ece98, kClose = 0x1ece9c
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNotMdr:
+        goto notMdr;
+    case kNotRst:
+        goto notRst;
+    case kMakePath:
+        goto makePath;
+    case kAfterSprintf1:
+        goto afterSprintf1;
+    case kDefaultRst:
+        goto defaultRst;
+    case kAfterSprintf2:
+        goto afterSprintf2;
+    case kPathMade:
+        goto pathMade;
+    case kAfterFileReadf:
+        goto afterFileReadf;
+    case kAfterPrintf1:
+        goto afterPrintf1;
+    case kReadIt:
+        goto readIt;
+    case kAfterRead:
+        goto afterRead;
+    case kReadDone:
+        goto readDone;
+    case kCheckWrite:
+        goto checkWrite;
+    case kAfterPrintf2:
+        goto afterPrintf2;
+    case kAfterWrite:
+        goto afterWrite;
+    case kAfterFileWritef:
+        goto afterFileWritef;
+    case kFinish:
+        goto finish;
+    case kClose:
+        goto close;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
+    call.leave(v0, 2);
+    call.move(s0, a0);
+    call.write<uint32_t>(call.reg(s0) + 0x4080, call.reg(s0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x4090));
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto notMdr;
+    }
+    call.leave(s2, call.reg(s0) + 0x4000);
+    call.leave(a1, 0x4f0000);
+    call.leave(s1, call.reg(s0) + 0x4040);
+    call.leave(a1, call.reg(a1) + 0x3328);
+    goto makePath;
+notMdr:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 4);
+        if (c)
+            goto notRst;
+    }
+    call.leave(s2, call.reg(s0) + 0x4000);
+    call.leave(a1, 0x4f0000);
+    call.leave(s1, call.reg(s0) + 0x4040);
+    call.leave(a1, call.reg(a1) + 0x3338);
+    goto makePath;
+notRst:
+    call.leave(s2, call.reg(s0) + 0x4000);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto defaultRst;
+    call.leave(a1, 0x4f0000);
+    call.leave(s1, call.reg(s0) + 0x4040);
+    call.leave(a1, call.reg(a1) + 0x3348);
+makePath:
+    call.move(a0, s2);
+    call.move(a2, s1);
+    if (call.callGuest(8, kSprintf, kAfterSprintf1)) return;
+afterSprintf1:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4084));
+    goto pathMade;
+defaultRst:
+    call.leave(a1, 0x4f0000);
+    call.leave(s1, call.reg(s0) + 0x4040);
+    call.leave(a1, call.reg(a1) + 0x3338);
+    call.move(a0, s2);
+    call.move(a2, s1);
+    if (call.callGuest(8, kSprintf, kAfterSprintf2)) return;
+afterSprintf2:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4084));
+pathMade:
+    call.leave(v1, 1);
+    if (call.reg64(v0) != call.reg64(v1))
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4088));
+        goto checkWrite;
+    }
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x4080));
+    call.move(a0, s2);
+    if (call.callGuest(8, kFileReadf, kAfterFileReadf)) return;
+afterFileReadf:
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x4080));
+        goto readIt;
+    }
+    call.leave(a0, 0x4f0000);
+    call.leave(a0, call.reg(a0) + 0x3358);
+    if (call.callGuest(8, kPrintf, kAfterPrintf1)) return;
+afterPrintf1:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4088));
+    goto readDone;
+readIt:
+    call.move(a0, s0);
+    if (call.callGuest(8, kRead, kAfterRead)) return;
+afterRead:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4088));
+readDone:
+    call.write<uint32_t>(call.reg(s0) + 0x4084, 0);
+    if (call.reg64(v0) == 0)
+        goto finish;
+    call.write<uint32_t>(call.reg(s0) + 0x4088, 0);
+    goto finish;
+checkWrite:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    if (call.reg64(v0) != call.reg64(v1))
+        goto close;
+    call.leave(a0, 0x4f0000);
+    call.move(a1, s1);
+    call.leave(a0, call.reg(a0) + 0x3380);
+    if (call.callGuest(8, kPrintf, kAfterPrintf2)) return;
+afterPrintf2:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x4080));
+    call.move(a0, s0);
+    if (call.callGuest(8, kWrite, kAfterWrite)) return;
+afterWrite:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x4080));
+    call.move(a0, s2);
+    call.leave(a2, 0x4000);
+    if (call.callGuest(8, kFileWritef, kAfterFileWritef)) return;
+afterFileWritef:
+    call.write<uint32_t>(call.reg(s0) + 0x4088, 0);
+finish:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+close:
+    call.close64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    return;
+}
+TMB_RESUMES(0x1ecd70, 0x1ecdb0u, 0x1ecdccu, 0x1ecde0u, 0x1ecdecu, 0x1ecdf4u, 0x1ece0cu, 0x1ece10u, 0x1ece28u, 0x1ece3cu, 0x1ece44u, 0x1ece4cu, 0x1ece50u, 0x1ece60u, 0x1ece78u, 0x1ece84u, 0x1ece94u, 0x1ece98u, 0x1ece9cu);
+TMB_WAITS(0x1ecd70);
+
+// void resetcom::forceRead(void): read flag (+0x4084) = 1, write flag (+0x4088) = 0; tail call update().
+TMB_ROUTINE(0x1eceb0, "forceRead__8resetcom", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4
+    };
+    enum : uint32_t
+    {
+        kUpdate = 0x1ecd70
+    };
+    call.move(v0, a0);
+    call.leave(v1, 1);
+    call.write<uint32_t>(call.reg(v0) + 0x4084, call.reg(v1));
+    call.write<uint32_t>(call.reg(v0) + 0x4088, 0);
+    call.jumpGuest(kUpdate);
+    return;
+}
+TMB_WAITS(0x1eceb0);
+
+// void resetcom::forceWrite(void): write flag (+0x4088) = 1, read flag (+0x4084) = 0; tail call update().
+TMB_ROUTINE(0x1ecec8, "forceWrite__8resetcom", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4
+    };
+    enum : uint32_t
+    {
+        kUpdate = 0x1ecd70
+    };
+    call.move(v0, a0);
+    call.leave(v1, 1);
+    call.write<uint32_t>(call.reg(v0) + 0x4088, call.reg(v1));
+    call.write<uint32_t>(call.reg(v0) + 0x4084, 0);
+    call.jumpGuest(kUpdate);
+    return;
+}
+TMB_WAITS(0x1ecec8);
+
+// void resetcom::getFileName(char *name): nothing (an empty body).
+TMB_ROUTINE(0x1ecee0, "getFileName__8resetcomPc", leaf, none)
+{
+    enum
+    {
+        
+    };
+    return;
+}
+TMB_WAITS(0x1ecee0);
+
+// void resetcom::setFileName(char *name): strcpy(this + 0x4040, name), a tail call.
+TMB_ROUTINE(0x1ecee8, "setFileName__8resetcomPc", calls, none)
+{
+    enum
+    {
+        a0 = 4
+    };
+    call.leave(a0, call.reg(a0) + 0x4040);
+    call.tailGuest(0x21dcd0);
+    return;
+}
+TMB_WAITS(0x1ecee8);
+
+// void setReset(resetcom *r): resetPtr = r.
+TMB_ROUTINE(0x1ecef0, "setReset__FP8resetcom", leaf, none)
+{
+    enum
+    {
+        a0 = 4
+    };
+    call.write<uint32_t>(sym::resetPtr, call.reg(a0));
+    return;
+}
+TMB_WAITS(0x1ecef0);
+
+// resetcom *getReset(void): resetPtr.
+TMB_ROUTINE(0x1ecef8, "getReset__Fv", leaf, none)
+{
+    enum
+    {
+        v0 = 2
+    };
+    call.leave(v0, call.read<uint32_t>(sym::resetPtr));
+    return;
+}
+TMB_WAITS(0x1ecef8);
+
+// void resetUpdate(void): resetPtr->update() (a tail jump) when resetPtr is set.
+TMB_ROUTINE(0x1ecf00, "resetUpdate__Fv", calls, none)
+{
+    enum
+    {
+        a0 = 4
+    };
+    enum : uint32_t
+    {
+        kUpdate = 0x1ecd70, kNone = 0x1ecf14
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNone:
+        goto none;
+    default:
+        return;
+    }
+    call.leave(a0, call.read<uint32_t>(sym::resetPtr));
+    if (call.reg64(a0) == 0)
+        goto none;
+     call.jumpGuest(kUpdate);
+     return;
+none:
+    return;
+}
+TMB_RESUMES(0x1ecf00, 0x1ecf14u);
+TMB_WAITS(0x1ecf00);
+
+// type_info &__tf8resetcom(void): the class's type info: on first use __rtti_user(&__ti8resetcom, "8resetcom"); returns
+// &__ti8resetcom.
+TMB_ROUTINE(0x1ecf20, "__tf8resetcom", calls, none)
+{
+    enum
+    {
+        v0 = 2, a0 = 4, a1 = 5, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kRttiuser = 0x21aeb0, kAfterRttiuser = 0x1ecf48
+    };
+    const auto finish = [&] { call.close64(0x20, {{s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterRttiuser:
+        goto afterRttiuser;
+    default:
+        return;
+    }
+    call.open64(0x20, {{s0, 0}});
+    call.leave(v0, call.read<uint32_t>(sym::o__ti8resetcom));
+    call.leave(s0, sym::o__ti8resetcom);
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(ra));
+    if (call.reg64(v0) != 0)
+        goto afterRttiuser;
+    call.leave(a1, 0x4f0000);
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a1) + 0x33c0);
+    if (call.callGuest(8, kRttiuser, kAfterRttiuser)) return;
+afterRttiuser:
+    call.move(v0, s0);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
+    return finish();
+}
+TMB_RESUMES(0x1ecf20, 0x1ecf48u);

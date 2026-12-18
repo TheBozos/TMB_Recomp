@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
@@ -32,3 +33,1127 @@ TMB_ROUTINE(0x15bb58, "rtReturnToShell__F14RtReturnReasoni", leaf, v0)
         call.leave(6, sym::gRtReturn.address); // a2
     }
 }
+// int rtMain(int firstFrame): the race's real-time loop, run until rtTimeToReturnToShell(1) says to leave. Set up:
+// MotionBlurAA::init(viewGetNumViews(), 40.0f, 0.0f) (f12, f13); gRtReturn (+0) and game + 0x1b4028 cleared; sp+0 =
+// (sceGsSyncV(0) == 0) (the field); TheGame::cameraReset(game, i) per player (game + 0x1504b0); the timer primed
+// (timerEndOfRealTimeProcessing, timer1Handler(sp), timerWaitForMinUpdateRate(sp), timerSetFieldsLastFrame(1),
+// timerSetFrameStart() when firstFrame). inputUpdate(); every active player's vehicle (game + 0x1b28b0[i], i < game +
+// 0x1b3db8) holding pad bit 0x100 gets +0x593 = 1; inputSetSpringSaturation(i, 150) for each view's pad (2 in rear-view
+// mode, else the player count). Per frame (s3 counts frames; its low bit picks the draw buffer): texmPrepTexInfoZero on
+// viewGetDb(0) + 0x50 / + 0x10; then per view: viewGetDb, FlushCache(0), sceGsSyncPath, the buffer swap (ieGsPutDrawEnv
+// on the first 4 frames when firstFrame, else ieGsSwapDBuffDc with ieGs2CircuitOnOff()), sceGsSyncPath, the half offset
+// (ieGsSetHalfOffsetDc, half-texel when ieGsHalfTexelOffsetOnOff()), viewUpdate, TheGame::HudUpdateHUDPosition, the
+// scene (hier, or hier2p / hier2pFlushDma for the split-screen pairs of 3 and 4 views), particlePrepDraw/ClearBuffers
+// on view 0; after the last view: animationRunGlobal, soundUpdate, LevelObjectSound::updateLevelObjectSound(game +
+// 0x1b37c0), on odd frames without doTweaks rtPauseRT() and rtTimeToReturnToShell(0) (leaving at once when it says so),
+// then TheGame::Update(game); per view particleUpdateRainViewport / particleDraw, after the last TheGame::UpdateShadow
+// and SkidMarks::draw(game + 0x163570); on view 0 inputUpdate and the view count again; TheGame::HudUpdate,
+// fontDmaFontData, MotionBlurAA::drawOverlay. Frame end: sceGsSyncPath(0, 0), the timer calls, and
+// rtTimeToReturnToShell(1). On leaving, unless the reason (gRtReturn + 8) is 2 or 6: TheGame::SavePlayerCodes,
+// TheGame::CleanUpVehicles, animationRunGlobal. Returns the reason; gRtReturn (+0) cleared.
+TMB_ROUTINE(0x15b450, "rtMain__Fi", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kCleanUpVehicles = 0x12fca8, kGameUpdate = 0x12fe28, kGameUpdateShadow = 0x130af8, kSavePlayerCodes = 0x134e58, kRtPauseRT = 0x15ba28, kRtTimeToReturnToShell = 0x15bb80, kHudUpdateHUDPosition = 0x15bd20, kHudUpdate = 0x15bd40, kCameraReset = 0x15bd60, kSkidMarksDraw = 0x169490, kUpdateLevelObjectSound = 0x17b380, kSoundUpdate = 0x1869b8, kMotionBlurInit = 0x1bcec8, kMotionBlurDrawOverlay = 0x1bd478, kAnimationRunGlobal = 0x1bfcb0, kFontDmaFontData = 0x1c3fb8, kHier2pFlushDma = 0x1d28f0, kHier2p = 0x1d29b0, kHier = 0x1d2ea0, kIeGsPutDrawEnv = 0x1d67a8, kIeGsSwapDBuffDc = 0x1d67f0, kIeGsSetHalfOffsetDc = 0x1d6848, kIeGs2CircuitOnOff = 0x1d6a68, kIeGsHalfTexelOffsetOnOff = 0x1d6a70, kInputUpdate = 0x1d7208, kInputGetPlayerPad = 0x1d8658, kInputGetInput = 0x1d8770, kInputSetSpringSaturation = 0x1d91f0, kParticleUpdateRainViewport = 0x1e87a0, kParticlePrepDraw = 0x1e9178, kParticleClearBuffers = 0x1e92d8, kParticleDraw = 0x1e9540, kTimerEndOfRealTimeProcessing = 0x1f67f0, kTimerSetFrameStart = 0x1f6868, kTimer1Handler = 0x1f6888, kTimerWaitForMinUpdateRate = 0x1f6918, kTimerSetFieldsLastFrame = 0x1f6a58, kTexmPrepTexInfoZero = 0x1f91d0, kViewUpdate = 0x1fccb8, kViewGetDb = 0x1fdb68, kViewGetNumViews = 0x1fdb80, kViewGameIsInRearViewMode = 0x1fdbb0, kSceGsSyncV = 0x203b80, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kAfterViewGetNumViews1 = 0x15b48c, kAfterViewGetNumViews2 = 0x15b494, kAfterInit = 0x15b4a8, kAfterSceGsSyncV = 0x15b4c8, kAfterCameraReset = 0x15b4fc, kAfterTimerEndOfRealTimeProcessing1 = 0x15b510, kAfterTimer1Handler1 = 0x15b518, kAfterTimerWaitForMinUpdateRate1 = 0x15b520, kAfterTimerSetFieldsLastFrame = 0x15b528, kAfterTimerSetFrameStart = 0x15b538, kAfterInputUpdate1 = 0x15b540, kAfterInputGetPlayerPad = 0x15b584, kAfterInputGetInput = 0x15b590, kAfterViewGameIsInRearViewMode1 = 0x15b5d0, kAfterInputSetSpringSaturation = 0x15b600, kAfterViewGetDb1 = 0x15b634, kAfterViewGetDb2 = 0x15b644, kAfterTexmPrepTexInfoZero = 0x15b650, kAfterViewGetNumViews3 = 0x15b658, kAfterViewGetDb3 = 0x15b678, kAfterFlushCache = 0x15b684, kAfterSceGsSyncPath1 = 0x15b690, kAfterIeGsPutDrawEnv = 0x15b6b4, kAfterIeGs2CircuitOnOff = 0x15b6c4, kAfterIeGsSwapDBuffDc = 0x15b6d8, kAfterSceGsSyncPath2 = 0x15b6e4, kAfterIeGsHalfTexelOffsetOnOff = 0x15b700, kAfterIeGsSetHalfOffsetDc1 = 0x15b724, kAfterIeGsSetHalfOffsetDc2 = 0x15b748, kAfterViewUpdate1 = 0x15b750, kAfterHudUpdateHUDPosition1 = 0x15b76c, kAfterHier2pFlushDma = 0x15b788, kAfterHier = 0x15b798, kAfterParticlePrepDraw = 0x15b7a8, kAfterParticleClearBuffers = 0x15b7b0, kAfterViewUpdate2 = 0x15b7cc, kAfterHudUpdateHUDPosition2 = 0x15b7e4, kAfterHier2p1 = 0x15b7ec, kAfterViewUpdate3 = 0x15b7f4, kAfterViewUpdate4 = 0x15b818, kAfterHudUpdateHUDPosition3 = 0x15b830, kAfterHier2p2 = 0x15b838, kAfterViewUpdate5 = 0x15b840, kAfterAnimationRunGlobal1 = 0x15b858, kAfterSoundUpdate = 0x15b860, kAfterUpdateLevelObjectSound = 0x15b874, kAfterRtPauseRT = 0x15b890, kAfterRtTimeToReturnToShell1 = 0x15b898, kAfterUpdate = 0x15b8a8, kAfterParticleUpdateRainViewport = 0x15b8e0, kAfterParticleDraw = 0x15b8e8, kAfterUpdateShadow = 0x15b8f8, kAfterDraw = 0x15b90c, kAfterInputUpdate2 = 0x15b91c, kAfterViewGameIsInRearViewMode2 = 0x15b924, kAfterHudUpdate = 0x15b944, kAfterFontDmaFontData = 0x15b94c, kAfterDrawOverlay = 0x15b958, kAfterSceGsSyncPath3 = 0x15b98c, kAfterTimerEndOfRealTimeProcessing2 = 0x15b994, kAfterTimer1Handler2 = 0x15b99c, kAfterTimerWaitForMinUpdateRate2 = 0x15b9a4, kAfterRtTimeToReturnToShell2 = 0x15b9ac, kAfterSavePlayerCodes = 0x15b9d8, kAfterCleanUpVehicles = 0x15b9e0, kAfterAnimationRunGlobal2 = 0x15b9e8, kResetCamera = 0x15b4f0, kNextPlayerInput = 0x15b568, kNextSpring = 0x15b5f8, kNextView = 0x15b670, kNextFrame = 0x15b620, kPrimeTimer = 0x15b508, kInputChecked = 0x15b5a8, kNextPlayer = 0x15b5b0, kSpringViews = 0x15b5c8, kSpringPads = 0x15b5ec, kStartLoop = 0x15b610, kEvenFrameDb = 0x15b63c, kPrepTex = 0x15b648, kSwapBuffers = 0x15b6bc, kSwapped = 0x15b6dc, kHalfOffset = 0x15b6f8, kWholeOffset = 0x15b72c, kHudPosition = 0x15b764, kScene = 0x15b770, kFlushPair = 0x15b780, kDrawHier = 0x15b790, kParticlesPrepped = 0x15b7b4, kHudPosition1 = 0x15b7dc, kSecondPair = 0x15b7fc, kHudPosition3 = 0x15b828, kViewDrawn = 0x15b844, kAfterScene = 0x15b848, kUpdateGame = 0x15b8a0, kViewParticles = 0x15b8ac, kViewCounted = 0x15b938, kHud = 0x15b93c, kSkipView = 0x15b960, kViewDone = 0x15b964, kNoViews = 0x15b978, kFrameEnd = 0x15b984, kLeave = 0x15b9ec
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterViewGetNumViews1:
+        goto afterViewGetNumViews1;
+    case kAfterViewGetNumViews2:
+        goto afterViewGetNumViews2;
+    case kAfterInit:
+        goto afterInit;
+    case kAfterSceGsSyncV:
+        goto afterSceGsSyncV;
+    case kResetCamera:
+        goto resetCamera;
+    case kAfterCameraReset:
+        goto afterCameraReset;
+    case kPrimeTimer:
+        goto primeTimer;
+    case kAfterTimerEndOfRealTimeProcessing1:
+        goto afterTimerEndOfRealTimeProcessing1;
+    case kAfterTimer1Handler1:
+        goto afterTimer1Handler1;
+    case kAfterTimerWaitForMinUpdateRate1:
+        goto afterTimerWaitForMinUpdateRate1;
+    case kAfterTimerSetFieldsLastFrame:
+        goto afterTimerSetFieldsLastFrame;
+    case kAfterTimerSetFrameStart:
+        goto afterTimerSetFrameStart;
+    case kAfterInputUpdate1:
+        goto afterInputUpdate1;
+    case kNextPlayerInput:
+        goto nextPlayerInput;
+    case kAfterInputGetPlayerPad:
+        goto afterInputGetPlayerPad;
+    case kAfterInputGetInput:
+        goto afterInputGetInput;
+    case kInputChecked:
+        goto inputChecked;
+    case kNextPlayer:
+        goto nextPlayer;
+    case kSpringViews:
+        goto springViews;
+    case kAfterViewGameIsInRearViewMode1:
+        goto afterViewGameIsInRearViewMode1;
+    case kSpringPads:
+        goto springPads;
+    case kNextSpring:
+        goto nextSpring;
+    case kAfterInputSetSpringSaturation:
+        goto afterInputSetSpringSaturation;
+    case kStartLoop:
+        goto startLoop;
+    case kNextFrame:
+        goto nextFrame;
+    case kAfterViewGetDb1:
+        goto afterViewGetDb1;
+    case kEvenFrameDb:
+        goto evenFrameDb;
+    case kAfterViewGetDb2:
+        goto afterViewGetDb2;
+    case kPrepTex:
+        goto prepTex;
+    case kAfterTexmPrepTexInfoZero:
+        goto afterTexmPrepTexInfoZero;
+    case kAfterViewGetNumViews3:
+        goto afterViewGetNumViews3;
+    case kNextView:
+        goto nextView;
+    case kAfterViewGetDb3:
+        goto afterViewGetDb3;
+    case kAfterFlushCache:
+        goto afterFlushCache;
+    case kAfterSceGsSyncPath1:
+        goto afterSceGsSyncPath1;
+    case kAfterIeGsPutDrawEnv:
+        goto afterIeGsPutDrawEnv;
+    case kSwapBuffers:
+        goto swapBuffers;
+    case kAfterIeGs2CircuitOnOff:
+        goto afterIeGs2CircuitOnOff;
+    case kAfterIeGsSwapDBuffDc:
+        goto afterIeGsSwapDBuffDc;
+    case kSwapped:
+        goto swapped;
+    case kAfterSceGsSyncPath2:
+        goto afterSceGsSyncPath2;
+    case kHalfOffset:
+        goto halfOffset;
+    case kAfterIeGsHalfTexelOffsetOnOff:
+        goto afterIeGsHalfTexelOffsetOnOff;
+    case kAfterIeGsSetHalfOffsetDc1:
+        goto afterIeGsSetHalfOffsetDc1;
+    case kWholeOffset:
+        goto wholeOffset;
+    case kAfterIeGsSetHalfOffsetDc2:
+        goto afterIeGsSetHalfOffsetDc2;
+    case kAfterViewUpdate1:
+        goto afterViewUpdate1;
+    case kHudPosition:
+        goto hudPosition;
+    case kAfterHudUpdateHUDPosition1:
+        goto afterHudUpdateHUDPosition1;
+    case kScene:
+        goto scene;
+    case kFlushPair:
+        goto flushPair;
+    case kAfterHier2pFlushDma:
+        goto afterHier2pFlushDma;
+    case kDrawHier:
+        goto drawHier;
+    case kAfterHier:
+        goto afterHier;
+    case kAfterParticlePrepDraw:
+        goto afterParticlePrepDraw;
+    case kAfterParticleClearBuffers:
+        goto afterParticleClearBuffers;
+    case kParticlesPrepped:
+        goto particlesPrepped;
+    case kAfterViewUpdate2:
+        goto afterViewUpdate2;
+    case kHudPosition1:
+        goto hudPosition1;
+    case kAfterHudUpdateHUDPosition2:
+        goto afterHudUpdateHUDPosition2;
+    case kAfterHier2p1:
+        goto afterHier2p1;
+    case kAfterViewUpdate3:
+        goto afterViewUpdate3;
+    case kSecondPair:
+        goto secondPair;
+    case kAfterViewUpdate4:
+        goto afterViewUpdate4;
+    case kHudPosition3:
+        goto hudPosition3;
+    case kAfterHudUpdateHUDPosition3:
+        goto afterHudUpdateHUDPosition3;
+    case kAfterHier2p2:
+        goto afterHier2p2;
+    case kAfterViewUpdate5:
+        goto afterViewUpdate5;
+    case kViewDrawn:
+        goto viewDrawn;
+    case kAfterScene:
+        goto afterScene;
+    case kAfterAnimationRunGlobal1:
+        goto afterAnimationRunGlobal1;
+    case kAfterSoundUpdate:
+        goto afterSoundUpdate;
+    case kAfterUpdateLevelObjectSound:
+        goto afterUpdateLevelObjectSound;
+    case kAfterRtPauseRT:
+        goto afterRtPauseRT;
+    case kAfterRtTimeToReturnToShell1:
+        goto afterRtTimeToReturnToShell1;
+    case kUpdateGame:
+        goto updateGame;
+    case kAfterUpdate:
+        goto afterUpdate;
+    case kViewParticles:
+        goto viewParticles;
+    case kAfterParticleUpdateRainViewport:
+        goto afterParticleUpdateRainViewport;
+    case kAfterParticleDraw:
+        goto afterParticleDraw;
+    case kAfterUpdateShadow:
+        goto afterUpdateShadow;
+    case kAfterDraw:
+        goto afterDraw;
+    case kAfterInputUpdate2:
+        goto afterInputUpdate2;
+    case kAfterViewGameIsInRearViewMode2:
+        goto afterViewGameIsInRearViewMode2;
+    case kViewCounted:
+        goto viewCounted;
+    case kHud:
+        goto hud;
+    case kAfterHudUpdate:
+        goto afterHudUpdate;
+    case kAfterFontDmaFontData:
+        goto afterFontDmaFontData;
+    case kAfterDrawOverlay:
+        goto afterDrawOverlay;
+    case kSkipView:
+        goto skipView;
+    case kViewDone:
+        goto viewDone;
+    case kNoViews:
+        goto noViews;
+    case kFrameEnd:
+        goto frameEnd;
+    case kAfterSceGsSyncPath3:
+        goto afterSceGsSyncPath3;
+    case kAfterTimerEndOfRealTimeProcessing2:
+        goto afterTimerEndOfRealTimeProcessing2;
+    case kAfterTimer1Handler2:
+        goto afterTimer1Handler2;
+    case kAfterTimerWaitForMinUpdateRate2:
+        goto afterTimerWaitForMinUpdateRate2;
+    case kAfterRtTimeToReturnToShell2:
+        goto afterRtTimeToReturnToShell2;
+    case kAfterSavePlayerCodes:
+        goto afterSavePlayerCodes;
+    case kAfterCleanUpVehicles:
+        goto afterCleanUpVehicles;
+    case kAfterAnimationRunGlobal2:
+        goto afterAnimationRunGlobal2;
+    case kLeave:
+        goto leave;
+    default:
+        return;
+    }
+    call.open64(0xb0, {{s7, 0x80}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0xa0}, {fp, 0x90}, {s6, 0x70}, {s5, 0x60}});
+    call.move(s7, a0);
+    call.leave(s3, 0);
+    call.leave(s0, 0);
+    call.write<uint64_t>(call.sp() + 0x50, call.reg64(s4));
+    if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews1)) return;
+afterViewGetNumViews1:
+     if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews2)) return;
+afterViewGetNumViews2:
+    call.leave(at, 0x42200000); // 40.0f
+    f[12] = call.reg(at);
+    f[13] = 0;
+    call.move(a0, v0);
+    if (call.callGuest(8, kMotionBlurInit, kAfterInit)) return;
+afterInit:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x1b0000);
+    call.leave(a0, 0x250000);
+    call.write<uint32_t>(call.reg(a0) + 0x5b10, 0); // gRtReturn
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, 0);
+    call.write<uint32_t>(call.reg(v0) + 0x4028, 0);
+    if (call.callGuest(8, kSceGsSyncV, kAfterSceGsSyncV)) return;
+afterSceGsSyncV:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x140000);
+    call.leave(v0, call.reg64(v0) < 0x1ull);
+    call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
+    call.write<uint32_t>(call.sp(), call.reg(v0));
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    call.leave(s2, call.read<uint32_t>(call.reg(a0) + 0x43e0));
+    call.move(s1, s2);
+    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
+        goto primeTimer;
+    call.leave(a0, call.read<uint32_t>(sym::game));
+resetCamera:
+    call.move(a1, s0);
+    call.leave(s0, call.reg(s0) + 1);
+    if (call.callGuest(8, kCameraReset, kAfterCameraReset)) return;
+afterCameraReset:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1)));
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kResetCamera)) return;
+        goto resetCamera;
+    }
+primeTimer:
+     if (call.callGuest(8, kTimerEndOfRealTimeProcessing, kAfterTimerEndOfRealTimeProcessing1)) return;
+afterTimerEndOfRealTimeProcessing1:
+    call.move(a0, sp);
+    if (call.callGuest(8, kTimer1Handler, kAfterTimer1Handler1)) return;
+afterTimer1Handler1:
+    call.move(a0, sp);
+    if (call.callGuest(8, kTimerWaitForMinUpdateRate, kAfterTimerWaitForMinUpdateRate1)) return;
+afterTimerWaitForMinUpdateRate1:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kTimerSetFieldsLastFrame, kAfterTimerSetFieldsLastFrame)) return;
+afterTimerSetFieldsLastFrame:
+    if (call.reg64(s7) == 0)
+        goto afterTimerSetFrameStart;
+     if (call.callGuest(8, kTimerSetFrameStart, kAfterTimerSetFrameStart)) return;
+afterTimerSetFrameStart:
+    call.leave(s0, 0);
+    if (call.callGuest(8, kInputUpdate, kAfterInputUpdate1)) return;
+afterInputUpdate1:
+    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1b0000);
+    call.move(a0, a1);
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(s2, 0x1b0000);
+    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+        goto springViews;
+    call.leave(s4, 1);
+    call.leave(v0, call.reg(a0) + call.reg(s2));
+nextPlayerInput:
+    call.leave(s1, call.reg(s0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.move(a0, a1);
+    if (call.reg64(v1) == 0)
+        goto nextPlayer;
+    call.move(a0, s0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad)) return;
+afterInputGetPlayerPad:
+    call.move(a1, v0);
+    call.leave(a0, 0x100);
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput)) return;
+afterInputGetInput:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::game));
+        if (c)
+            goto inputChecked;
+    }
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(v0, call.reg(v0) + call.reg(s1));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x28b0));
+    call.write<uint8_t>(call.reg(v1) + 0x593, call.reg(s4));
+inputChecked:
+    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.move(a0, a1);
+nextPlayer:
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(v1, call.reg(a0) + call.reg(s2));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(a0) + call.reg(s2));
+        if (c)
+        {
+            if (call.checkpoint(32, kNextPlayerInput)) return;
+            goto nextPlayerInput;
+        }
+    }
+springViews:
+     if (call.callGuest(8, kViewGameIsInRearViewMode, kAfterViewGameIsInRearViewMode1)) return;
+afterViewGameIsInRearViewMode1:
+    call.leave(s2, 2);
+    if (call.reg64(v0) != 0)
+        goto springPads;
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x140000);
+    call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(s2, call.read<uint32_t>(call.reg(v1) + 0x43e0));
+springPads:
+    call.leave(s0, 0);
+    if (static_cast<int64_t>(call.reg64(s2)) <= 0)
+        goto startLoop;
+    call.move(a0, s0);
+nextSpring:
+    call.leave(a1, 0x96);
+    if (call.callGuest(8, kInputSetSpringSaturation, kAfterInputSetSpringSaturation)) return;
+afterInputSetSpringSaturation:
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s2)));
+    call.move(a0, s0);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextSpring)) return;
+        goto nextSpring;
+    }
+startLoop:
+    call.leave(s6, 0x140000);
+    call.leave64(s6, call.reg64(s6) | 0xc0d0ull);
+    goto afterTimerWaitForMinUpdateRate2;
+nextFrame:
+    call.leave64(s5, call.reg64(s3) & 0x1ull);
+    if (call.reg64(s5) == 0)
+        goto evenFrameDb;
+    call.leave(a0, 0);
+    if (call.callGuest(8, kViewGetDb, kAfterViewGetDb1)) return;
+afterViewGetDb1:
+    call.leave(a0, call.reg(v0) + 0x50);
+    goto prepTex;
+evenFrameDb:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kViewGetDb, kAfterViewGetDb2)) return;
+afterViewGetDb2:
+    call.leave(a0, call.reg(v0) + 0x10);
+prepTex:
+    call.leave(s0, 0);
+    if (call.callGuest(8, kTexmPrepTexInfoZero, kAfterTexmPrepTexInfoZero)) return;
+afterTexmPrepTexInfoZero:
+     if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews3)) return;
+afterViewGetNumViews3:
+    call.move(fp, v0);
+    call.leave(v0, call.reg64(s3) < 0x4ull);
+    if (static_cast<int64_t>(call.reg64(fp)) <= 0)
+        goto noViews;
+    call.leave(v1, call.reg(s3) + 1);
+    call.write<uint32_t>(call.sp() + 4, call.reg(v0));
+    call.write<uint32_t>(call.sp() + 8, call.reg(v1));
+nextView:
+    call.move(a0, s0);
+    if (call.callGuest(8, kViewGetDb, kAfterViewGetDb3)) return;
+afterViewGetDb3:
+    call.move(s1, v0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kAfterFlushCache)) return;
+afterFlushCache:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath1)) return;
+afterSceGsSyncPath1:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 4));
+    if (call.reg64(a0) == 0)
+        goto swapBuffers;
+    call.move(a0, s1);
+    if (call.reg64(s7) == 0)
+        goto swapBuffers;
+    call.leave64(a1, call.reg64(s3) ^ 0x1ull);
+    call.leave64(a1, call.reg64(a1) & 0x1ull);
+    call.leave(a2, 1);
+    if (call.callGuest(8, kIeGsPutDrawEnv, kAfterIeGsPutDrawEnv)) return;
+afterIeGsPutDrawEnv:
+    call.leave(a0, 0);
+    goto swapped;
+swapBuffers:
+     if (call.callGuest(8, kIeGs2CircuitOnOff, kAfterIeGs2CircuitOnOff)) return;
+afterIeGs2CircuitOnOff:
+    call.move(a2, v0);
+    call.move(a0, s1);
+    call.move(a1, s5);
+    call.leave(a3, 1);
+    if (call.callGuest(8, kIeGsSwapDBuffDc, kAfterIeGsSwapDBuffDc)) return;
+afterIeGsSwapDBuffDc:
+    call.leave(a0, 0);
+swapped:
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath2)) return;
+afterSceGsSyncPath2:
+    call.leave(v0, 3);
+    if (call.reg64(s2) != call.reg64(v0))
+        goto halfOffset;
+    if (call.reg64(s0) == call.reg64(s2))
+    {
+        call.leave(s1, call.reg(s0) + 1);
+        goto skipView;
+    }
+halfOffset:
+     if (call.callGuest(8, kIeGsHalfTexelOffsetOnOff, kAfterIeGsHalfTexelOffsetOnOff)) return;
+afterIeGsHalfTexelOffsetOnOff:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::game));
+        if (c)
+            goto wholeOffset;
+    }
+    call.move(a1, s1);
+    call.leave(a3, call.read<uint32_t>(call.sp()));
+    call.move(a0, s0);
+    call.leave(v0, call.reg(v0) + call.reg(s6));
+    call.move(a2, s3);
+    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1)) return;
+afterIeGsSetHalfOffsetDc1:
+     goto afterIeGsSetHalfOffsetDc2;
+wholeOffset:
+    call.move(a1, s1);
+    call.move(a0, s0);
+    call.move(a2, s3);
+    call.leave(v0, call.reg(v0) + call.reg(s6));
+    call.leave(a3, 0);
+    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2)) return;
+afterIeGsSetHalfOffsetDc2:
+    call.move(a0, s0);
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate1)) return;
+afterViewUpdate1:
+    if (call.reg64(s3) != 0)
+    {
+        call.leave(a0, call.read<uint32_t>(sym::game));
+        goto hudPosition;
+    }
+    call.leave(v0, 1);
+    if (call.reg64(s7) != 0)
+        goto scene;
+    call.leave(a0, call.read<uint32_t>(sym::game));
+hudPosition:
+    call.move(a1, s0);
+    if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition1)) return;
+afterHudUpdateHUDPosition1:
+    call.leave(v0, 1);
+scene:
+    call.leave(v1, 3);
+    if (call.reg64(s0) == call.reg64(v0))
+        goto flushPair;
+    if (call.reg64(s0) != call.reg64(v1))
+        goto drawHier;
+flushPair:
+    call.leave(s1, call.reg(s0) + 1);
+    if (call.callGuest(8, kHier2pFlushDma, kAfterHier2pFlushDma)) return;
+afterHier2pFlushDma:
+    call.move(s4, s1);
+    goto afterScene;
+drawHier:
+    call.move(a0, s0);
+    if (call.callGuest(8, kHier, kAfterHier)) return;
+afterHier:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 2);
+    if (call.reg64(s0) != 0)
+        goto particlesPrepped;
+     if (call.callGuest(8, kParticlePrepDraw, kAfterParticlePrepDraw)) return;
+afterParticlePrepDraw:
+     if (call.callGuest(8, kParticleClearBuffers, kAfterParticleClearBuffers)) return;
+afterParticleClearBuffers:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 2);
+particlesPrepped:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 4);
+        if (c)
+            goto secondPair;
+    }
+    if (call.reg64(s0) != 0)
+        goto secondPair;
+    call.leave(a0, 1);
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate2)) return;
+afterViewUpdate2:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.reg64(s3) != 0)
+        goto hudPosition1;
+    if (call.reg64(s7) != 0)
+        goto afterHudUpdateHUDPosition2;
+hudPosition1:
+    call.leave(a1, 1);
+    if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition2)) return;
+afterHudUpdateHUDPosition2:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kHier2p, kAfterHier2p1)) return;
+afterHier2p1:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate3)) return;
+afterViewUpdate3:
+    call.leave(s1, call.reg(s0) + 1);
+    goto viewDrawn;
+secondPair:
+    call.leave(s1, call.reg(s0) + 1);
+    if (call.reg64(v0) != 0)
+        goto viewDrawn;
+    call.leave(v0, 2);
+    call.move(s4, s1);
+    if (call.reg64(s0) != call.reg64(v0))
+        goto afterScene;
+    call.leave(a0, 3);
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate4)) return;
+afterViewUpdate4:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.reg64(s3) != 0)
+        goto hudPosition3;
+    if (call.reg64(s7) != 0)
+        goto afterHudUpdateHUDPosition3;
+hudPosition3:
+    call.leave(a1, 3);
+    if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition3)) return;
+afterHudUpdateHUDPosition3:
+    call.leave(a0, 3);
+    if (call.callGuest(8, kHier2p, kAfterHier2p2)) return;
+afterHier2p2:
+    call.leave(a0, 2);
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate5)) return;
+afterViewUpdate5:
+    call.leave(s1, call.reg(s0) + 1);
+viewDrawn:
+    call.move(s4, s1);
+afterScene:
+    call.leave(a1, call.read<uint32_t>(sym::game));
+    if (call.reg64(s2) != call.reg64(s1))
+        goto viewParticles;
+     if (call.callGuest(8, kAnimationRunGlobal, kAfterAnimationRunGlobal1)) return;
+afterAnimationRunGlobal1:
+     if (call.callGuest(8, kSoundUpdate, kAfterSoundUpdate)) return;
+afterSoundUpdate:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(a0, 0x1b0000);
+    call.leave64(a0, call.reg64(a0) | 0x37c0ull);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kUpdateLevelObjectSound, kAfterUpdateLevelObjectSound)) return;
+afterUpdateLevelObjectSound:
+    call.leave(v0, call.read<uint32_t>(sym::doTweaks));
+    if (call.reg64(v0) != 0)
+        goto updateGame;
+    if (call.reg64(s5) == 0)
+        goto updateGame;
+     if (call.callGuest(8, kRtPauseRT, kAfterRtPauseRT)) return;
+afterRtPauseRT:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kRtTimeToReturnToShell, kAfterRtTimeToReturnToShell1)) return;
+afterRtTimeToReturnToShell1:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, 0);
+        goto frameEnd;
+    }
+updateGame:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kGameUpdate, kAfterUpdate)) return;
+afterUpdate:
+    call.leave(a1, call.read<uint32_t>(sym::game));
+viewParticles:
+    call.leave(v0, 0x1b0000);
+    call.leave64(v0, call.reg64(v0) | 0x3dd4ull);
+    call.leave(v1, call.reg(s0) << 2);
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(a3, 0x2d00);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.move(a0, s0);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a2, 1);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
+    call.leave(v1, call.reg(v0) + call.reg(a1));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2018));
+    if (call.callGuest(8, kParticleUpdateRainViewport, kAfterParticleUpdateRainViewport)) return;
+afterParticleUpdateRainViewport:
+    call.move(a0, s0);
+    if (call.callGuest(8, kParticleDraw, kAfterParticleDraw)) return;
+afterParticleDraw:
+    if (call.reg64(s2) != call.reg64(s4))
+        goto afterDraw;
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kGameUpdateShadow, kAfterUpdateShadow)) return;
+afterUpdateShadow:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x3570ull);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kSkidMarksDraw, kAfterDraw)) return;
+afterDraw:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.reg64(s0) != 0)
+        goto hud;
+     if (call.callGuest(8, kInputUpdate, kAfterInputUpdate2)) return;
+afterInputUpdate2:
+     if (call.callGuest(8, kViewGameIsInRearViewMode, kAfterViewGameIsInRearViewMode2)) return;
+afterViewGameIsInRearViewMode2:
+    call.leave(s2, 2);
+    if (call.reg64(v0) != 0)
+        goto viewCounted;
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) + call.reg(s6));
+    call.leave(s2, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+viewCounted:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+hud:
+    call.move(a1, s0);
+    if (call.callGuest(8, kHudUpdate, kAfterHudUpdate)) return;
+afterHudUpdate:
+     if (call.callGuest(8, kFontDmaFontData, kAfterFontDmaFontData)) return;
+afterFontDmaFontData:
+    call.move(a1, s0);
+    call.move(a0, s5);
+    if (call.callGuest(8, kMotionBlurDrawOverlay, kAfterDrawOverlay)) return;
+afterDrawOverlay:
+    call.move(s0, s1);
+    goto viewDone;
+skipView:
+    call.move(s0, s1);
+viewDone:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(fp)));
+    call.leave(a0, 0);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextView)) return;
+        goto nextView;
+    }
+     goto frameEnd;
+noViews:
+    call.leave(s3, call.reg(s3) + 1);
+    call.write<uint32_t>(call.sp() + 8, call.reg(s3));
+    call.leave(a0, 0);
+frameEnd:
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath3)) return;
+afterSceGsSyncPath3:
+    call.leave(s3, call.read<uint32_t>(call.sp() + 8));
+    if (call.callGuest(8, kTimerEndOfRealTimeProcessing, kAfterTimerEndOfRealTimeProcessing2)) return;
+afterTimerEndOfRealTimeProcessing2:
+    call.move(a0, sp);
+    if (call.callGuest(8, kTimer1Handler, kAfterTimer1Handler2)) return;
+afterTimer1Handler2:
+    call.move(a0, sp);
+    if (call.callGuest(8, kTimerWaitForMinUpdateRate, kAfterTimerWaitForMinUpdateRate2)) return;
+afterTimerWaitForMinUpdateRate2:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kRtTimeToReturnToShell, kAfterRtTimeToReturnToShell2)) return;
+afterRtTimeToReturnToShell2:
+    call.leave(v1, 0x250000);
+    if (call.reg64(v0) == 0)
+    {
+        if (call.checkpoint(32, kNextFrame)) return;
+        goto nextFrame;
+    }
+    call.leave(v0, call.reg(v1) + 0x5b10);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(v1, 2);
+    call.leave(v0, 6);
+    if (call.reg64(a0) == call.reg64(v1))
+        goto afterAnimationRunGlobal2;
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(a0, 0x250000);
+        if (c)
+            goto leave;
+    }
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kSavePlayerCodes, kAfterSavePlayerCodes)) return;
+afterSavePlayerCodes:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kCleanUpVehicles, kAfterCleanUpVehicles)) return;
+afterCleanUpVehicles:
+     if (call.callGuest(8, kAnimationRunGlobal, kAfterAnimationRunGlobal2)) return;
+afterAnimationRunGlobal2:
+    call.leave(a0, 0x250000);
+leave:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave(v1, call.reg(a0) + 0x5b10);
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 8));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    call.write<uint32_t>(call.reg(a0) + 0x5b10, 0); // gRtReturn
+    call.leave(sp, call.sp() + 0xb0);
+    return;
+}
+TMB_RESUMES(0x15b450, 0x15b48cu, 0x15b494u, 0x15b4a8u, 0x15b4c8u, 0x15b4f0u, 0x15b4fcu, 0x15b508u, 0x15b510u, 0x15b518u, 0x15b520u, 0x15b528u, 0x15b538u, 0x15b540u, 0x15b568u, 0x15b584u, 0x15b590u, 0x15b5a8u, 0x15b5b0u, 0x15b5c8u, 0x15b5d0u, 0x15b5ecu, 0x15b5f8u, 0x15b600u, 0x15b610u, 0x15b620u, 0x15b634u, 0x15b63cu, 0x15b644u, 0x15b648u, 0x15b650u, 0x15b658u, 0x15b670u, 0x15b678u, 0x15b684u, 0x15b690u, 0x15b6b4u, 0x15b6bcu, 0x15b6c4u, 0x15b6d8u, 0x15b6dcu, 0x15b6e4u, 0x15b6f8u, 0x15b700u, 0x15b724u, 0x15b72cu, 0x15b748u, 0x15b750u, 0x15b764u, 0x15b76cu, 0x15b770u, 0x15b780u, 0x15b788u, 0x15b790u, 0x15b798u, 0x15b7a8u, 0x15b7b0u, 0x15b7b4u, 0x15b7ccu, 0x15b7dcu, 0x15b7e4u, 0x15b7ecu, 0x15b7f4u, 0x15b7fcu, 0x15b818u, 0x15b828u, 0x15b830u, 0x15b838u, 0x15b840u, 0x15b844u, 0x15b848u, 0x15b858u, 0x15b860u, 0x15b874u, 0x15b890u, 0x15b898u, 0x15b8a0u, 0x15b8a8u, 0x15b8acu, 0x15b8e0u, 0x15b8e8u, 0x15b8f8u, 0x15b90cu, 0x15b91cu, 0x15b924u, 0x15b938u, 0x15b93cu, 0x15b944u, 0x15b94cu, 0x15b958u, 0x15b960u, 0x15b964u, 0x15b978u, 0x15b984u, 0x15b98cu, 0x15b994u, 0x15b99cu, 0x15b9a4u, 0x15b9acu, 0x15b9d8u, 0x15b9e0u, 0x15b9e8u, 0x15b9ecu);
+TMB_WAITS(0x15b450);
+
+// void rtPauseRT(void): the pause check: for each player (game + 0x1504b0), whether pad button 8 (START) is held
+// (inputGetInput(8, inputGetPlayerPad(i))): newly pressed (pauseSelect[i] == 0): shellSetPlayerThatPaused(i),
+// pauseSelect[i] = 1, a pause; released: pauseSelect[i] = 0. On a pause the race returns to the shell:
+// rtReturnToShell(1, 1), or rtReturnToShell(2, 0) when game + 0x1ae650 is set (tail jumps).
+TMB_ROUTINE(0x15ba28, "rtPauseRT__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kRtReturnToShell = 0x15bb58, kShellSetPlayerThatPaused = 0x168148, kInputGetPlayerPad = 0x1d8658, kInputGetInput = 0x1d8770, kAfterInputGetPlayerPad = 0x15ba70, kAfterInputGetInput = 0x15ba7c, kAfterShellSetPlayerThatPaused = 0x15baa4, kNextPlayer = 0x15ba68, kCount = 0x15ba50, kReleased = 0x15baac, kReloadGame = 0x15babc, kPlayerDone = 0x15bac0, kPlayersDone = 0x15bae0, kReturnReason2 = 0x15bb1c, kFinish = 0x15bb3c
+    };
+    const auto finish = [&] { call.close64(0x50, {{s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s3, 0x30}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCount:
+        goto count;
+    case kNextPlayer:
+        goto nextPlayer;
+    case kAfterInputGetPlayerPad:
+        goto afterInputGetPlayerPad;
+    case kAfterInputGetInput:
+        goto afterInputGetInput;
+    case kAfterShellSetPlayerThatPaused:
+        goto afterShellSetPlayerThatPaused;
+    case kReleased:
+        goto released;
+    case kReloadGame:
+        goto reloadGame;
+    case kPlayerDone:
+        goto playerDone;
+    case kPlayersDone:
+        goto playersDone;
+    case kReturnReason2:
+        goto returnReason2;
+    case kFinish:
+        goto finish;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s3, 0x30}});
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x140000);
+    call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave(s1, 0);
+count:
+    call.write<uint64_t>(call.sp(), call.reg64(s0)); // s0's save sits after the resume label, as in the original
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    call.leave(s2, 0);
+    if (static_cast<int64_t>(call.reg64(v1)) <= 0)
+        goto playersDone;
+    call.leave(s3, 0x250000);
+nextPlayer:
+    call.move(a0, s1);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad)) return;
+afterInputGetPlayerPad:
+    call.move(a1, v0);
+    call.leave(a0, 8);
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput)) return;
+afterInputGetInput:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(s3) + 0x5b00);
+        if (c)
+            goto released;
+    }
+    call.leave(v1, call.reg(s1) << 2);
+    call.leave(s0, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+    {
+        const bool c = call.reg64(a0) != 0;
+        call.leave(a0, call.read<uint32_t>(sym::game));
+        if (c)
+            goto playerDone;
+    }
+    call.move(a0, s1);
+    call.leave(s2, 1);
+    if (call.callGuest(8, kShellSetPlayerThatPaused, kAfterShellSetPlayerThatPaused)) return;
+afterShellSetPlayerThatPaused:
+    call.write<uint32_t>(call.reg(s0), call.reg(s2));
+    goto reloadGame;
+released:
+    call.leave(v1, call.reg(s3) + 0x5b00);
+    call.leave(v0, call.reg(s1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(v0), 0);
+reloadGame:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+playerDone:
+    call.leave(v1, 0x140000);
+    call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
+    call.leave(s1, call.reg(s1) + 1);
+    call.leave(v1, call.reg(a0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x43e0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kNextPlayer)) return;
+        goto nextPlayer;
+    }
+playersDone:
+    call.leave(v0, 0x1a0000);
+    if (call.reg64(s2) == 0)
+        goto finish;
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
+    if (call.reg64(v1) != 0)
+        goto returnReason2;
+    call.leave(a0, 1);
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(a1, 1);
+    call.close64(0x50, {{s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    call.jumpGuest(kRtReturnToShell);
+    return;
+returnReason2:
+    call.leave(a0, 2);
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave(a1, 0);
+    call.close64(0x50, {{s2, 0x20}, {s1, 0x10}, {s0, 0}});
+    call.jumpGuest(kRtReturnToShell);
+    return;
+finish:
+    return finish();
+}
+TMB_RESUMES(0x15ba28, 0x15ba50u, 0x15ba68u, 0x15ba70u, 0x15ba7cu, 0x15baa4u, 0x15baacu, 0x15babcu, 0x15bac0u, 0x15bae0u, 0x15bb1cu, 0x15bb3cu);
+
+// int rtTimeToReturnToShell(int countDown): 0 unless a return was asked (gRtReturn +0). Its delay (gRtReturn +4) is
+// decremented when countDown; while it is >= 0, returns 0. Then every player's pad is stilled (inputSetActuator(pad, 0,
+// 0, 0), inputStopLgLargeActuatorEffect, inputStopLgSmallActuatorEffect, inputSetSpringSaturation(pad, 0)) and it
+// returns 1. A hand-made frame (no open64: the saves follow the sp adjust).
+TMB_ROUTINE(0x15bb80, "rtTimeToReturnToShell__Fi", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kInputSetActuator = 0x1d80b8, kInputGetPlayerPad = 0x1d8658, kInputSetSpringSaturation = 0x1d91f0, kInputStopLgSmallActuatorEffect = 0x1d9900, kInputStopLgLargeActuatorEffect = 0x1d9ac8, kAfterInputGetPlayerPad = 0x15bbf0, kAfterInputSetActuator = 0x15bc0c, kAfterInputStopLgLargeActuatorEffect = 0x15bc14, kAfterInputStopLgSmallActuatorEffect = 0x15bc1c, kAfterInputSetSpringSaturation = 0x15bc28, kNextPad = 0x15bbe8, kCheckDelay = 0x15bbb8, kFirstPad = 0x15bbd8, kPads = 0x15bbdc, kReturn1 = 0x15bc40, kReturn0 = 0x15bc48, kFinish = 0x15bc4c
+    };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kCheckDelay:
+        goto checkDelay;
+    case kFirstPad:
+        goto firstPad;
+    case kPads:
+        goto pads;
+    case kNextPad:
+        goto nextPad;
+    case kAfterInputGetPlayerPad:
+        goto afterInputGetPlayerPad;
+    case kAfterInputSetActuator:
+        goto afterInputSetActuator;
+    case kAfterInputStopLgLargeActuatorEffect:
+        goto afterInputStopLgLargeActuatorEffect;
+    case kAfterInputStopLgSmallActuatorEffect:
+        goto afterInputStopLgSmallActuatorEffect;
+    case kAfterInputSetSpringSaturation:
+        goto afterInputSetSpringSaturation;
+    case kReturn1:
+        goto return1;
+    case kReturn0:
+        goto return0;
+    case kFinish:
+        goto finish;
+    default:
+        return;
+    }
+    call.leave(v1, 0x250000);
+    call.leave(sp, call.sp() - 0x40);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x5b10)); // gRtReturn
+    call.leave(a1, call.reg(v1) + 0x5b10); // gRtReturn
+    call.write<uint64_t>(call.sp() + 0x30, call.reg64(ra));
+    call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
+    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    if (call.reg64(v0) == 0)
+        goto return0;
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 4));
+    if (call.reg64(a0) == 0)
+        goto checkDelay;
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.write<uint32_t>(call.reg(a1) + 4, call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 4));
+checkDelay:
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v0)) >= 0;
+        call.leave(v0, 0);
+        if (c)
+            goto finish;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v1, 0x140000);
+    call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    call.leave(s1, 0);
+    if (static_cast<int64_t>(call.reg64(a0)) <= 0)
+        goto return1;
+    goto pads;
+firstPad:
+    call.leave(s1, 0);
+pads:
+    call.leave(s2, 0x140000);
+    call.leave64(s2, call.reg64(s2) | 0xc0d0ull);
+nextPad:
+    call.move(a0, s1);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad)) return;
+afterInputGetPlayerPad:
+    call.leave(s1, call.reg(s1) + 1);
+    call.move(s0, v0);
+    call.leave(a2, 0);
+    call.leave(a3, 0);
+    call.leave(a1, 0);
+    call.move(a0, s0);
+    if (call.callGuest(8, kInputSetActuator, kAfterInputSetActuator)) return;
+afterInputSetActuator:
+    call.move(a0, s0);
+    if (call.callGuest(8, kInputStopLgLargeActuatorEffect, kAfterInputStopLgLargeActuatorEffect)) return;
+afterInputStopLgLargeActuatorEffect:
+    call.move(a0, s0);
+    if (call.callGuest(8, kInputStopLgSmallActuatorEffect, kAfterInputStopLgSmallActuatorEffect)) return;
+afterInputStopLgSmallActuatorEffect:
+    call.move(a0, s0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kInputSetSpringSaturation, kAfterInputSetSpringSaturation)) return;
+afterInputSetSpringSaturation:
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v1)));
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kNextPad)) return;
+        goto nextPad;
+    }
+return1:
+    call.leave(v0, 1);
+    goto finish;
+return0:
+    call.leave(v0, 0);
+finish:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
+    call.leave64(s0, call.read<uint64_t>(call.sp()));
+    call.leave(sp, call.sp() + 0x40);
+    return;
+}
+TMB_RESUMES(0x15bb80, 0x15bbb8u, 0x15bbd8u, 0x15bbdcu, 0x15bbe8u, 0x15bbf0u, 0x15bc0cu, 0x15bc14u, 0x15bc1cu, 0x15bc28u, 0x15bc40u, 0x15bc48u, 0x15bc4cu);
+
+// void rtShutdown(void): particleKillAllFx(); TheGame::gameTerminateAllBurningMen(game);
+// TheGame::SavePlayerState(game); then the level's cleanup by the level (game + 0x1b3db0), tail jumps: 0
+// suburbCleanupOnShutdown(), 1 junkyardCleanupOnShutdown(), 2 Freeway::cleanupOnShutdown(game + 0x163070), 3
+// Prison::cleanupOnShutdown(game + 0x162ee0); any other level returns.
+TMB_ROUTINE(0x15bc68, "rtShutdown__Fv", calls, none)
+{
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFreewayCleanupOnShutdown = 0x12e140, kGameTerminateAllBurningMen = 0x134d00, kSavePlayerState = 0x134d58, kJunkyardCleanupOnShutdown = 0x144fd0, kPrisonCleanupOnShutdown = 0x159920, kSuburbCleanupOnShutdown = 0x187510, kParticleKillAllFx = 0x1e7108, kAfterParticleKillAllFx = 0x15bc78, kAfterGameTerminateAllBurningMen = 0x15bc80, kAfterSavePlayerState = 0x15bc88, kLevel2Or3 = 0x15bcbc, kSuburb = 0x15bcd4, kFreeway = 0x15bcdc, kPrison = 0x15bcf4, kJunkyard = 0x15bd08, kOther = 0x15bd14
+    };
+    const auto finish = [&] { call.close64(0x10, {{ra, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterParticleKillAllFx:
+        goto afterParticleKillAllFx;
+    case kAfterGameTerminateAllBurningMen:
+        goto afterGameTerminateAllBurningMen;
+    case kAfterSavePlayerState:
+        goto afterSavePlayerState;
+    case kLevel2Or3:
+        goto level2Or3;
+    case kSuburb:
+        goto suburb;
+    case kFreeway:
+        goto freeway;
+    case kPrison:
+        goto prison;
+    case kJunkyard:
+        goto junkyard;
+    case kOther:
+        goto other;
+    default:
+        return;
+    }
+    call.open64(0x10, {{ra, 0}});
+     if (call.callGuest(8, kParticleKillAllFx, kAfterParticleKillAllFx)) return;
+afterParticleKillAllFx:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kGameTerminateAllBurningMen, kAfterGameTerminateAllBurningMen)) return;
+afterGameTerminateAllBurningMen:
+    call.leave(a0, call.read<uint32_t>(sym::game));
+    if (call.callGuest(8, kSavePlayerState, kAfterSavePlayerState)) return;
+afterSavePlayerState:
+    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1b0000);
+    call.leave(v1, 1);
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
+    if (call.reg64(a0) == call.reg64(v1))
+        goto junkyard;
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, 2);
+        goto level2Or3;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    if (call.reg64(a0) == 0)
+        goto suburb;
+     goto other;
+level2Or3:
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto freeway;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp()));
+    if (call.reg64(a0) == call.reg64(v0))
+        goto prison;
+     goto other;
+suburb:
+    call.leave(sp, call.sp() + 0x10);
+    call.jumpGuest(kSuburbCleanupOnShutdown);
+    return;
+freeway:
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x3070ull);
+    call.leave(a0, call.reg(a1) + call.reg(a0));
+    finish();
+    call.jumpGuest(kFreewayCleanupOnShutdown);
+    return;
+prison:
+    call.leave(a0, 0x160000);
+    call.leave64(a0, call.reg64(a0) | 0x2ee0ull);
+    call.leave(a0, call.reg(a1) + call.reg(a0));
+    call.leave(sp, call.sp() + 0x10);
+    call.jumpGuest(kPrisonCleanupOnShutdown);
+    return;
+junkyard:
+    finish();
+    call.jumpGuest(kJunkyardCleanupOnShutdown);
+    return;
+other:
+    call.leave(sp, call.sp() + 0x10);
+    return;
+}
+TMB_RESUMES(0x15bc68, 0x15bc78u, 0x15bc80u, 0x15bc88u, 0x15bcbcu, 0x15bcd4u, 0x15bcdcu, 0x15bcf4u, 0x15bd08u, 0x15bd14u);
+TMB_WAITS(0x15bc68);

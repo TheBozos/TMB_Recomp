@@ -152,7 +152,7 @@ counts): the terrain's height queries (`terrainGetHATflat`, `terrainGetQuickHAT`
 stacks (`hdhat`, `hdlos`), the BSP point test (`bsp`), libgcc's software doubles and floats (`dp_bit`, `fp_bit`:
 unpack, pack, add, subtract, compare, conversions; `__muldi3`), the rotation matrices and vector helpers (`mathf`),
 the HUD's player colours, animation time and dirty bits, input, sound volume, particles and vehicle checks.
-2,723 routines are hand-written, 580 lifted.
+2,829 routines are hand-written, 474 lifted.
 
 **How they are bound.** In the on and off modes every routine and label goes straight into the engine's function
 table (`Runtime::functions.setOverride`), as generated code is, not through the port's registry, which would make each

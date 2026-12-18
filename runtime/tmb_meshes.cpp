@@ -58,6 +58,7 @@
 // VU 0-21, matrix and strips against its own translation.
 
 #include "bozo/state.h"
+#include "tmb_native_blocks.h"
 #include "tmb_original.h"
 #include "tmb_port.h"
 #include "tmb_host.h"
@@ -225,9 +226,15 @@ namespace tmb::meshes
         {
             uint8_t *rdram;
             uint8_t *scratch;
-            uint8_t *at(uint32_t address) const
+            // `size` bytes from there: a native block's home while the game's data lives there (tmb_native_blocks.h),
+            // else guest RAM or the scratchpad.
+            uint8_t *at(uint32_t address, uint32_t size = 16) const
             {
-                return (address >> 28) == 7u ? scratch + (address & 0x3fffu) : rdram + (address & 0x1ffffffu);
+                if ((address >> 28) == 7u)
+                    return scratch + (address & 0x3fffu);
+                if (uint8_t *p = tmb::blocks::nativeAt(address & 0x1ffffffu, size))
+                    return p;
+                return rdram + (address & 0x1ffffffu);
             }
             uint32_t u32(uint32_t address) const
             {
@@ -260,9 +267,9 @@ namespace tmb::meshes
         // and the TEX0 in its register block (obj + 0x70 + 0x30 * slot), looked up as a draw of it would be.
         void dumpLoadedObjects(const uint8_t *rdram)
         {
-            const auto u16 = [&](uint32_t a) { uint16_t v; std::memcpy(&v, rdram + (a & 0x1ffffffu), 2); return v; };
-            const auto u32 = [&](uint32_t a) { uint32_t v; std::memcpy(&v, rdram + (a & 0x1ffffffu), 4); return v; };
-            const auto u64 = [&](uint32_t a) { uint64_t v; std::memcpy(&v, rdram + (a & 0x1ffffffu), 8); return v; };
+            const auto u16 = [&](uint32_t a) { uint16_t v; std::memcpy(&v, tmb::blocks::guestAt(rdram, a & 0x1ffffffu, 2), 2); return v; };
+            const auto u32 = [&](uint32_t a) { uint32_t v; std::memcpy(&v, tmb::blocks::guestAt(rdram, a & 0x1ffffffu, 4), 4); return v; };
+            const auto u64 = [&](uint32_t a) { uint64_t v; std::memcpy(&v, tmb::blocks::guestAt(rdram, a & 0x1ffffffu, 8), 8); return v; };
             uint64_t objects = 0, slots = 0, found = 0;
             g_loaded.forEach([&](const bozo::render::packs::LoadedImages::Image &image)
                              {
@@ -574,7 +581,7 @@ namespace tmb::meshes
         template <typename T> T record(const Ee &ee, uint32_t address)
         {
             T out;
-            std::memcpy(&out, ee.at(address), sizeof(out));
+            std::memcpy(&out, ee.at(address, sizeof(out)), sizeof(out));
             return out;
         }
 
@@ -646,7 +653,7 @@ namespace tmb::meshes
                     continue;
                 if (offset != 0xffffffffu)
                 {
-                    const uint8_t *from = ee.at(fileBase + offset);
+                    const uint8_t *from = ee.at(fileBase + offset, count * 12u);
                     for (uint32_t v = 0; v < count; ++v)
                         std::memcpy(&s_positions[static_cast<size_t>(first + v) * 4u], from + v * 12u, 12);
                 }
@@ -654,7 +661,7 @@ namespace tmb::meshes
                 // MADD.xyz vf10, vf7, vf6), the deltas read where the game keeps them in the loaded file (else the pack's).
                 if (pass == 0x10u && (deltas || deltaOffset != 0xffffffffu))
                 {
-                    const uint8_t *from = deltaOffset != 0xffffffffu ? ee.at(fileBase + deltaOffset) : nullptr;
+                    const uint8_t *from = deltaOffset != 0xffffffffu ? ee.at(fileBase + deltaOffset, count * 12u) : nullptr;
                     for (uint32_t v = 0; v < count; ++v)
                     {
                         float delta[3];
@@ -694,7 +701,7 @@ namespace tmb::meshes
                     float matrix[3][16];
                     const float *matrices[3] = {matrix[0], matrix[1], matrix[2]};
                     for (int b = 0; b < 3; ++b)
-                        std::memcpy(matrix[b], ee.at(bones + 64u * v[4 + b]), 64);
+                        std::memcpy(matrix[b], ee.at(bones + 64u * v[4 + b], 64), 64);
                     const float n[3] = {1.0f - static_cast<float>(v[1]) / 128.0f, 1.0f - static_cast<float>(v[2]) / 128.0f, 1.0f - static_cast<float>(v[3]) / 128.0f};
                     float *pos = &s_positions[static_cast<size_t>(i) * 4u];
                     const float bind[3] = {pos[0], pos[1], pos[2]};

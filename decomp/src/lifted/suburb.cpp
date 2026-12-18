@@ -162,14 +162,14 @@ L_187220:;
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x29c0u)));
     { const bool c = BZ_D(3) == BZ_D(0); BZ_D(2) = 0x4f0000ull; if (c) { goto L_1874d0; } }
     BZ_D(7) = bozo::sx32(BZ_W(2) + 0xffffac20u);
-    BZ_D(3) = bozo::ldl(rdram, ctx, rt, (BZ_W(7) + 0x7u), BZ_D(3));
-    BZ_D(3) = bozo::ldr(rdram, ctx, rt, BZ_W(7), BZ_D(3));
-    BZ_D(5) = bozo::ldl(rdram, ctx, rt, (BZ_W(7) + 0xfu), BZ_D(5));
-    BZ_D(5) = bozo::ldr(rdram, ctx, rt, (BZ_W(7) + 0x8u), BZ_D(5));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0x7u), BZ_D(3));
-    bozo::sdr(rdram, ctx, rt, BZ_W(29), BZ_D(3));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0xfu), BZ_D(5));
-    bozo::sdr(rdram, ctx, rt, (BZ_W(29) + 0x8u), BZ_D(5));
+    BZ_D(3) = ldl(call, (BZ_W(7) + 0x7u), BZ_D(3));
+    BZ_D(3) = ldr(call, BZ_W(7), BZ_D(3));
+    BZ_D(5) = ldl(call, (BZ_W(7) + 0xfu), BZ_D(5));
+    BZ_D(5) = ldr(call, (BZ_W(7) + 0x8u), BZ_D(5));
+    sdl(call, (BZ_W(29) + 0x7u), BZ_D(3));
+    sdr(call, BZ_W(29), BZ_D(3));
+    sdl(call, (BZ_W(29) + 0xfu), BZ_D(5));
+    sdr(call, (BZ_W(29) + 0x8u), BZ_D(5));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(4) + 0x29ccu)));
     BZ_D(16) = bozo::sx32(BZ_W(3) + 0xffffffffu); if (call.callGuest(8, 0x1f6a50u, 0x187264u)) return; // timerGetFieldsLastFrame__Fv
 L_187264:;

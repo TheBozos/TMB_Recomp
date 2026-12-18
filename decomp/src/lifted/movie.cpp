@@ -865,6 +865,7 @@ L_1df7c8:;
     st<uint32_t>(call, (BZ_W(28) + 0xffffcad8u), BZ_W(0));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
 }
+TMB_RESUMES(0x1df738, 0x1df750u, 0x1df75cu, 0x1df764u, 0x1df76cu, 0x1df774u, 0x1df77cu, 0x1df784u, 0x1df794u, 0x1df79cu, 0x1df7a8u, 0x1df7b0u, 0x1df7bcu, 0x1df7c8u);
 
 TMB_PORT_ORIGINAL(0x1df738);
 TMB_WAITS(0x1df738);

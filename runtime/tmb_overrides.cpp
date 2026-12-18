@@ -3,6 +3,7 @@
 // the emulation (BozoEngine's phase4-inventory.md section 3).
 
 #include "bozo/state.h"
+#include "tmb_native_blocks.h"
 #include "tmb_original.h"
 #include "tmb_port.h"
 
@@ -237,7 +238,7 @@ namespace
     void termAllTrace(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t gp = getRegU32(ctx, 28);
-        const auto readGuest = [&](uint32_t addr) { return *reinterpret_cast<const int32_t *>(rdram + (addr & 0x1FFFFFFu)); };
+        const auto readGuest = [&](uint32_t addr) { return *reinterpret_cast<const int32_t *>(tmb::blocks::guestAt(rdram, addr & 0x1FFFFFFu, sizeof(int32_t))); };
         const int ids[2] = {readGuest(gp + -0x34EC), readGuest(gp + -0x34E8)};
         tmb::original(termAll__Fv_0x1df738, rdram, ctx, runtime);
         for (int id : ids)
@@ -271,13 +272,13 @@ namespace
     uint32_t guestU32(const uint8_t *rdram, uint32_t address)
     {
         uint32_t value = 0;
-        std::memcpy(&value, rdram + (address & 0x1FFFFFFu), sizeof(value));
+        std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFFu, sizeof(value)), sizeof(value));
         return value;
     }
 
     void setGuestU32(uint8_t *rdram, uint32_t address, uint32_t value)
     {
-        std::memcpy(rdram + (address & 0x1FFFFFFu), &value, sizeof(value));
+        std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1FFFFFFu, sizeof(value)), &value, sizeof(value));
     }
 
     // audioDecBeginPut / audioDecEndPut (0x201f00 / 0x201fa0), with the copy pcmCallback makes in between.
@@ -427,8 +428,8 @@ namespace
     void fontDmaFontDataTrace(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t gp = getRegU32(ctx, 28);
-        const auto rd32 = [&](uint32_t addr) { return *reinterpret_cast<const int32_t *>(rdram + (addr & 0x1FFFFFFu)); };
-        const auto rd64 = [&](uint32_t addr) { return *reinterpret_cast<const uint64_t *>(rdram + (addr & 0x1FFFFFFu)); };
+        const auto rd32 = [&](uint32_t addr) { return *reinterpret_cast<const int32_t *>(tmb::blocks::guestAt(rdram, addr & 0x1FFFFFFu, sizeof(int32_t))); };
+        const auto rd64 = [&](uint32_t addr) { return *reinterpret_cast<const uint64_t *>(tmb::blocks::guestAt(rdram, addr & 0x1FFFFFFu, sizeof(uint64_t))); };
         const int32_t state = rd32(gp + -0x3034), count = rd32(gp + -0x3038), base = rd32(gp + -0x302C);
         const int32_t tagIdx = rd32(gp + -0x3030), prims = static_cast<int32_t>(rd32(gp + -0x303C) & 0xFFFF);
         tmb::original(fontDmaFontData__Fv_0x1c3fb8, rdram, ctx, runtime);
@@ -482,7 +483,7 @@ namespace
     void hierDmaHandlerTrace(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t channel = getRegU32(ctx, 4);
-        const auto rd = [&](uint32_t addr) { return *reinterpret_cast<const uint32_t *>(rdram + (addr & 0x1FFFFFFu)); };
+        const auto rd = [&](uint32_t addr) { return *reinterpret_cast<const uint32_t *>(tmb::blocks::guestAt(rdram, addr & 0x1FFFFFFu, sizeof(uint32_t))); };
         const uint32_t before0 = rd(0x004FB8A8u), before1 = rd(0x004FB8ACu);
         tmb::original(hierDmaHandler__Fi_0x1d5190, rdram, ctx, runtime);
         const uint32_t n = g_hierDmaCalls.fetch_add(1);
@@ -538,7 +539,7 @@ namespace
 
     int32_t *gpWord(uint8_t *rdram, uint32_t gp, int32_t offset)
     {
-        return reinterpret_cast<int32_t *>(rdram + ((gp + offset) & 0x1FFFFFFu));
+        return reinterpret_cast<int32_t *>(tmb::blocks::guestAt(rdram, (gp + offset) & 0x1FFFFFFu, 4));
     }
 
     // The game's fields per second (50 PAL, 60 NTSC; set by timerInit).
@@ -649,7 +650,7 @@ namespace
         const double step = nativeFrameEnd(rdram, gp, ctx, runtime);
         g_syncVParity ^= 1u;
         if (parityOut != 0u)
-            *reinterpret_cast<uint32_t *>(rdram + (parityOut & 0x1FFFFFFu)) = g_syncVParity == 0u ? 1u : 0u;
+            *reinterpret_cast<uint32_t *>(tmb::blocks::guestAt(rdram, parityOut & 0x1FFFFFFu, 4)) = g_syncVParity == 0u ? 1u : 0u;
         g_fieldCarry += step * fieldRate(rdram, gp);
         const int32_t fields = std::clamp(static_cast<int32_t>(std::floor(g_fieldCarry)), 1, 15);
         g_fieldCarry = std::clamp(g_fieldCarry - fields, -1.0, 1.0);

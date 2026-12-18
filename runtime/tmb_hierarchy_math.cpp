@@ -55,7 +55,7 @@ namespace tmb::hierarchy
                 vu=saved;
             }
             // Preserve the scalar prefix's observable CPU contract, including the shortcut's no-vector-read rule.
-            ctx->fu[0] = bozo::load<uint32_t>(ram, ctx, rt, getRegU32(ctx, 28) - 0x4854u);
+            ctx->fu[0] = tmb::blocks::load<uint32_t>(ram, ctx, rt, getRegU32(ctx, 28) - 0x4854u);
             bozo::fcompare(ctx, bozo::ps2f::lt(ctx->fu[0], ctx->fu[12]));
             uint32_t result = 1;
             if (bozo::fcond(ctx)) ++statistics.shortcuts;

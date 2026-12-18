@@ -826,6 +826,7 @@ TMB_ROUTINE(0x1cf7c0, "hdHatSphereTestAsm__FP8_fvectorfT0T0", leaf, none)
 L_1cf7ec:;
     { return; }
 }
+TMB_RESUMES(0x1cf7c0, 0x1cf7ecu);
 
 TMB_PORT_ORIGINAL(0x1cf7c0);
 // hdSphereTest__FP8_fvectorfT0T0

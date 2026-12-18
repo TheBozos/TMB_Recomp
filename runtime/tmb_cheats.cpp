@@ -25,6 +25,7 @@
 //   movies, three arrays of 14 at + 0x2220, + 0x2258, + 0x2290 (uiMovies; 2 for a movie the character does not have).
 
 #include "bozo/state.h"
+#include "tmb_native_blocks.h"
 #include "tmb_original.h"
 #include "tmb_port.h"
 #include "bozo/app/determinism.h"
@@ -96,17 +97,17 @@ namespace tmb::cheats
         uint32_t word(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value = 0;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFFu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFFu, 4), 4);
             return value;
         }
         float flt(const uint8_t *rdram, uint32_t address)
         {
             float value = 0.0f;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFFu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFFu, 4), 4);
             return value;
         }
-        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(rdram + (address & 0x1FFFFFFu), &value, 4); }
-        void setFlt(uint8_t *rdram, uint32_t address, float value) { std::memcpy(rdram + (address & 0x1FFFFFFu), &value, 4); }
+        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1FFFFFFu, 4), &value, 4); }
+        void setFlt(uint8_t *rdram, uint32_t address, float value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1FFFFFFu, 4), &value, 4); }
 
         int playerCount(const uint8_t *rdram, uint32_t game)
         {

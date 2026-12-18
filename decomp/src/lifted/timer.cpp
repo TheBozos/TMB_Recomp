@@ -77,6 +77,7 @@ L_1f6850:;
     BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
 }
+TMB_RESUMES(0x1f67f0, 0x1f6800u, 0x1f6844u, 0x1f684cu, 0x1f6850u);
 
 TMB_PORT_ORIGINAL(0x1f67f0);
 // timerSetFieldCount__Fi
@@ -154,6 +155,7 @@ L_1f68f4:;
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); return; }
 }
+TMB_RESUMES(0x1f6888, 0x1f68c8u, 0x1f68d4u, 0x1f68dcu, 0x1f68e0u, 0x1f68f4u);
 
 TMB_PORT_ORIGINAL(0x1f6888);
 TMB_WAITS(0x1f6888);

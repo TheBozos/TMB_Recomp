@@ -326,11 +326,11 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
     BZ_D(8) = BZ_D(4) + BZ_D(0);
     BZ_D(9) = BZ_D(5) + BZ_D(0);
     BZ_D(10) = BZ_D(7) + BZ_D(0);
-    BZ_D(2) = bozo::ldl(rdram, ctx, rt, (BZ_W(6) + 0x7u), BZ_D(2));
-    BZ_D(2) = bozo::ldr(rdram, ctx, rt, BZ_W(6), BZ_D(2));
+    BZ_D(2) = ldl(call, (BZ_W(6) + 0x7u), BZ_D(2));
+    BZ_D(2) = ldr(call, BZ_W(6), BZ_D(2));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x8u)));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0x7u), BZ_D(2));
-    bozo::sdr(rdram, ctx, rt, BZ_W(29), BZ_D(2));
+    sdl(call, (BZ_W(29) + 0x7u), BZ_D(2));
+    sdr(call, BZ_W(29), BZ_D(2));
     { const bool c = BZ_D(9) == BZ_D(0); st<uint32_t>(call, (BZ_W(29) + 0x8u), BZ_W(3)); if (c) { goto L_16a400; } }
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(8) + 0x4cu)));
     { const bool c = BZ_D(3) == BZ_D(0);  if (c) { goto L_16a400; } }
@@ -356,11 +356,11 @@ L_16a208:;
     st<uint32_t>(call, (BZ_W(8) + 0x10u), BZ_W(6));
     BZ_D(3) = bozo::sx32(BZ_W(3) + BZ_W(2));
     st<uint32_t>(call, (BZ_W(8) + 0x48u), BZ_W(3));
-    BZ_D(2) = bozo::ldl(rdram, ctx, rt, (BZ_W(29) + 0x7u), BZ_D(2));
-    BZ_D(2) = bozo::ldr(rdram, ctx, rt, BZ_W(29), BZ_D(2));
+    BZ_D(2) = ldl(call, (BZ_W(29) + 0x7u), BZ_D(2));
+    BZ_D(2) = ldr(call, BZ_W(29), BZ_D(2));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x8u)));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(8) + 0x43u), BZ_D(2));
-    bozo::sdr(rdram, ctx, rt, (BZ_W(8) + 0x3cu), BZ_D(2));
+    sdl(call, (BZ_W(8) + 0x43u), BZ_D(2));
+    sdr(call, (BZ_W(8) + 0x3cu), BZ_D(2));
     st<uint32_t>(call, (BZ_W(8) + 0x44u), BZ_W(3));
     BZ_D(5) = bozo::sx32(ld<uint32_t>(call, (BZ_W(9) + 0x20a8u)));
     { const bool c = BZ_D(5) == BZ_D(7); BZ_D(2) = 0x480000ull; if (c) { goto L_16a3c8; } }
@@ -16220,11 +16220,11 @@ TMB_ROUTINE(0x177d80, "playSmasherOpening__12SmasherSoundG11_animHandle", calls,
     BZ_D(9) = BZ_D(0) + BZ_D(0);
     st<uint64_t>(call, (BZ_W(29) + 0x50u), BZ_D(31));
     BZ_D(16) = BZ_D(4) + BZ_D(0);
-    BZ_D(3) = bozo::ldl(rdram, ctx, rt, (BZ_W(5) + 0x7u), BZ_D(3));
-    BZ_D(3) = bozo::ldr(rdram, ctx, rt, BZ_W(5), BZ_D(3));
+    BZ_D(3) = ldl(call, (BZ_W(5) + 0x7u), BZ_D(3));
+    BZ_D(3) = ldr(call, BZ_W(5), BZ_D(3));
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x8u)));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0x7u), BZ_D(3));
-    bozo::sdr(rdram, ctx, rt, BZ_W(29), BZ_D(3));
+    sdl(call, (BZ_W(29) + 0x7u), BZ_D(3));
+    sdr(call, BZ_W(29), BZ_D(3));
     BZ_D(4) = bozo::sx32(BZ_W(29) + 0x10u);
     BZ_D(1) = 0x434f0000ull;
     BZ_F(1) = BZ_W(1);
@@ -16338,11 +16338,11 @@ TMB_ROUTINE(0x177ed0, "playSmasherClosing__12SmasherSoundG11_animHandle", calls,
     BZ_D(4) = bozo::sx32(BZ_W(29) + 0x10u);
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(16));
     st<uint32_t>(call, (BZ_W(29) + 0x80u), BZ_F(20));
-    BZ_D(3) = bozo::ldl(rdram, ctx, rt, (BZ_W(5) + 0x7u), BZ_D(3));
-    BZ_D(3) = bozo::ldr(rdram, ctx, rt, BZ_W(5), BZ_D(3));
+    BZ_D(3) = ldl(call, (BZ_W(5) + 0x7u), BZ_D(3));
+    BZ_D(3) = ldr(call, BZ_W(5), BZ_D(3));
     BZ_D(6) = bozo::sx32(ld<uint32_t>(call, (BZ_W(5) + 0x8u)));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0x7u), BZ_D(3));
-    bozo::sdr(rdram, ctx, rt, BZ_W(29), BZ_D(3));
+    sdl(call, (BZ_W(29) + 0x7u), BZ_D(3));
+    sdr(call, BZ_W(29), BZ_D(3));
     BZ_D(1) = 0x434f0000ull;
     BZ_F(1) = BZ_W(1);
     BZ_D(1) = 0x42000000ull;
@@ -16489,18 +16489,18 @@ TMB_ROUTINE(0x178128, "updateSmasherSound__12SmasherSoundiG11_animHandleT2", cal
     st<uint64_t>(call, (BZ_W(29) + 0x30u), BZ_D(16));
     st<uint64_t>(call, (BZ_W(29) + 0x40u), BZ_D(31));
     BZ_D(16) = BZ_D(4) + BZ_D(0);
-    BZ_D(2) = bozo::ldl(rdram, ctx, rt, (BZ_W(6) + 0x7u), BZ_D(2));
-    BZ_D(2) = bozo::ldr(rdram, ctx, rt, BZ_W(6), BZ_D(2));
+    BZ_D(2) = ldl(call, (BZ_W(6) + 0x7u), BZ_D(2));
+    BZ_D(2) = ldr(call, BZ_W(6), BZ_D(2));
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(6) + 0x8u)));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0x7u), BZ_D(2));
-    bozo::sdr(rdram, ctx, rt, BZ_W(29), BZ_D(2));
+    sdl(call, (BZ_W(29) + 0x7u), BZ_D(2));
+    sdr(call, BZ_W(29), BZ_D(2));
     st<uint32_t>(call, (BZ_W(29) + 0x8u), BZ_W(3));
     BZ_D(2) = bozo::sx32(BZ_W(0) + 0x2u);
-    BZ_D(3) = bozo::ldl(rdram, ctx, rt, (BZ_W(7) + 0x7u), BZ_D(3));
-    BZ_D(3) = bozo::ldr(rdram, ctx, rt, BZ_W(7), BZ_D(3));
+    BZ_D(3) = ldl(call, (BZ_W(7) + 0x7u), BZ_D(3));
+    BZ_D(3) = ldr(call, BZ_W(7), BZ_D(3));
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(7) + 0x8u)));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0x17u), BZ_D(3));
-    bozo::sdr(rdram, ctx, rt, (BZ_W(29) + 0x10u), BZ_D(3));
+    sdl(call, (BZ_W(29) + 0x17u), BZ_D(3));
+    sdr(call, (BZ_W(29) + 0x10u), BZ_D(3));
     st<uint32_t>(call, (BZ_W(29) + 0x18u), BZ_W(4));
     { const bool c = BZ_D(5) == BZ_D(2); BZ_D(2) = BZ_SD(5) < 3ll ? 1u : 0u; if (c) { goto L_178190; } }
     { const bool c = BZ_D(2) != BZ_D(0); BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x40u)); if (c) { goto L_1781e8; } }
@@ -16509,21 +16509,21 @@ TMB_ROUTINE(0x178128, "updateSmasherSound__12SmasherSoundiG11_animHandleT2", cal
     BZ_D(16) = ld<uint64_t>(call, (BZ_W(29) + 0x30u)); goto L_1781ec;
 L_178190:;
     BZ_D(4) = BZ_D(16) + BZ_D(0);
-    BZ_D(9) = bozo::ldl(rdram, ctx, rt, (BZ_W(29) + 0x17u), BZ_D(9));
-    BZ_D(9) = bozo::ldr(rdram, ctx, rt, (BZ_W(29) + 0x10u), BZ_D(9));
+    BZ_D(9) = ldl(call, (BZ_W(29) + 0x17u), BZ_D(9));
+    BZ_D(9) = ldr(call, (BZ_W(29) + 0x10u), BZ_D(9));
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x18u)));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0x27u), BZ_D(9));
-    bozo::sdr(rdram, ctx, rt, (BZ_W(29) + 0x20u), BZ_D(9));
+    sdl(call, (BZ_W(29) + 0x27u), BZ_D(9));
+    sdr(call, (BZ_W(29) + 0x20u), BZ_D(9));
     st<uint32_t>(call, (BZ_W(29) + 0x28u), BZ_W(2));
     BZ_D(5) = bozo::sx32(BZ_W(29) + 0x20u); if (call.callGuest(8, 0x177ed0u, 0x1781b4u)) return; // playSmasherClosing__12SmasherSoundG11_animHandle
 L_1781b4:;
     BZ_D(31) = ld<uint64_t>(call, (BZ_W(29) + 0x40u)); goto L_1781e8;
 L_1781bc:;
-    BZ_D(7) = bozo::ldl(rdram, ctx, rt, (BZ_W(29) + 0x7u), BZ_D(7));
-    BZ_D(7) = bozo::ldr(rdram, ctx, rt, BZ_W(29), BZ_D(7));
+    BZ_D(7) = ldl(call, (BZ_W(29) + 0x7u), BZ_D(7));
+    BZ_D(7) = ldr(call, BZ_W(29), BZ_D(7));
     BZ_D(8) = bozo::sx32(ld<uint32_t>(call, (BZ_W(29) + 0x8u)));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0x27u), BZ_D(7));
-    bozo::sdr(rdram, ctx, rt, (BZ_W(29) + 0x20u), BZ_D(7));
+    sdl(call, (BZ_W(29) + 0x27u), BZ_D(7));
+    sdr(call, (BZ_W(29) + 0x20u), BZ_D(7));
     st<uint32_t>(call, (BZ_W(29) + 0x28u), BZ_W(8));
     BZ_D(5) = bozo::sx32(BZ_W(29) + 0x20u); if (call.callGuest(8, 0x177d80u, 0x1781dcu)) return; // playSmasherOpening__12SmasherSoundG11_animHandle
 L_1781dc:;

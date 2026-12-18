@@ -53,6 +53,7 @@ L_1d513c:;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u);
     { return; }
 }
+TMB_RESUMES(0x1d50b0, 0x1d50e4u, 0x1d513cu);
 
 TMB_PORT_ORIGINAL(0x1d50b0);
 TMB_WAITS(0x1d50b0);
@@ -81,6 +82,7 @@ L_1d5178:;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u);
     { return; }
 }
+TMB_RESUMES(0x1d5150, 0x1d5178u);
 
 TMB_PORT_ORIGINAL(0x1d5150);
 TMB_WAITS(0x1d5150);
@@ -113,6 +115,7 @@ L_1d51c8:;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u);
     { return; }
 }
+TMB_RESUMES(0x1d5190, 0x1d51bcu, 0x1d51c8u);
 
 TMB_PORT_ORIGINAL(0x1d5190);
 TMB_WAITS(0x1d5190);

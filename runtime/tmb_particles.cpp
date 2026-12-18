@@ -49,6 +49,7 @@
 // compared with what runtime/tmb_native.cpp's translations draw from the same systems' packets.
 
 #include "bozo/state.h"
+#include "tmb_native_blocks.h"
 #include "tmb_original.h"
 #include "bozo/libs/crt_math.h"
 #include "tmb_port.h"
@@ -256,32 +257,32 @@ namespace tmb::particles
         uint32_t u32(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value;
-            std::memcpy(&value, rdram + (address & 0x1fffffcu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffffcu, 4), 4);
             return value;
         }
         uint64_t u64(const uint8_t *rdram, uint32_t address)
         {
             uint64_t value;
-            std::memcpy(&value, rdram + (address & 0x1fffff8u), 8);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffff8u, 8), 8);
             return value;
         }
         uint16_t u16(const uint8_t *rdram, uint32_t address)
         {
             uint16_t value;
-            std::memcpy(&value, rdram + (address & 0x1fffffeu), 2);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffffeu, 2), 2);
             return value;
         }
-        uint8_t u8(const uint8_t *rdram, uint32_t address) { return rdram[address & 0x1ffffffu]; }
+        uint8_t u8(const uint8_t *rdram, uint32_t address) { return (*tmb::blocks::guestAt(rdram, address & 0x1ffffffu, 1)); }
         float f32(const uint8_t *rdram, uint32_t address)
         {
             float value;
-            std::memcpy(&value, rdram + (address & 0x1fffffcu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffffcu, 4), 4);
             return value;
         }
-        void put32(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(rdram + (address & 0x1fffffcu), &value, 4); }
-        void put64(uint8_t *rdram, uint32_t address, uint64_t value) { std::memcpy(rdram + (address & 0x1fffff8u), &value, 8); }
-        void putF(uint8_t *rdram, uint32_t address, float value) { std::memcpy(rdram + (address & 0x1fffffcu), &value, 4); }
-        void put8(uint8_t *rdram, uint32_t address, uint8_t value) { rdram[address & 0x1ffffffu] = value; }
+        void put32(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1fffffcu, 4), &value, 4); }
+        void put64(uint8_t *rdram, uint32_t address, uint64_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1fffff8u, 8), &value, 8); }
+        void putF(uint8_t *rdram, uint32_t address, float value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1fffffcu, 4), &value, 4); }
+        void put8(uint8_t *rdram, uint32_t address, uint8_t value) { (*tmb::blocks::guestAt(rdram, address & 0x1ffffffu, 1)) = value; }
 
         uint64_t reg64(const R5900Context *ctx, int reg) { return reg == 0 ? 0u : ctx->r[reg].ud[0]; }
         void setReg(R5900Context *ctx, int reg, uint32_t value)

@@ -42,6 +42,7 @@ L_200c5c:;
     BZ_D(2) = BZ_SD(2) < BZ_SD(3) ? 1u : 0u;
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
 }
+TMB_RESUMES(0x200c08, 0x200c5cu);
 
 TMB_PORT_ORIGINAL(0x200c08);
 TMB_WAITS(0x200c08);
@@ -72,6 +73,7 @@ L_200c94:;
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
 }
+TMB_RESUMES(0x200c80, 0x200c94u);
 
 TMB_PORT_ORIGINAL(0x200c80);
 TMB_WAITS(0x200c80);
@@ -363,6 +365,7 @@ L_201018:;
     BZ_D(16) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); return; }
 }
+TMB_RESUMES(0x200e80, 0x200ec0u, 0x200ed8u, 0x200ee8u, 0x200f10u, 0x200f18u, 0x200f44u, 0x200f4cu, 0x200f50u, 0x200f7cu, 0x200fd8u, 0x200fe0u, 0x200fe4u, 0x201010u, 0x201018u);
 
 TMB_PORT_ORIGINAL(0x200e80);
 TMB_WAITS(0x200e80);

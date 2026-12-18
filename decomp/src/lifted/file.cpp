@@ -104,6 +104,7 @@ L_1c22ec:;
     BZ_D(16) = ld<uint64_t>(call, (BZ_W(29) + 0x20u));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0xa0u); return; }
 }
+TMB_RESUMES(0x1c21d0, 0x1c221cu, 0x1c2238u, 0x1c2240u, 0x1c2248u, 0x1c2260u, 0x1c2278u, 0x1c2288u, 0x1c2290u, 0x1c22a0u, 0x1c22acu, 0x1c22b4u, 0x1c22ccu, 0x1c22d8u, 0x1c22e0u, 0x1c22ecu);
 
 TMB_PORT_ORIGINAL(0x1c21d0);
 TMB_WAITS(0x1c21d0);
@@ -694,6 +695,7 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
 L_1c2934:;
     { return; }
 }
+TMB_RESUMES(0x1c28a0, 0x1c2934u);
 
 TMB_PORT_ORIGINAL(0x1c28a0);
 // fileAddTexFile__FPci
@@ -743,6 +745,7 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
 L_1c29d0:;
     { return; }
 }
+TMB_RESUMES(0x1c2940, 0x1c29d0u);
 
 TMB_PORT_ORIGINAL(0x1c2940);
 // fileAddResFile__FPci
@@ -793,6 +796,7 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
 L_1c2a6c:;
     { return; }
 }
+TMB_RESUMES(0x1c29d8, 0x1c2a6cu);
 
 TMB_PORT_ORIGINAL(0x1c29d8);
 // fileAddName__FPc
@@ -872,6 +876,7 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
 L_1c2b58:;
     { return; }
 }
+TMB_RESUMES(0x1c2b18, 0x1c2b58u);
 
 TMB_PORT_ORIGINAL(0x1c2b18);
 // fileOnlyTexFile__FPci
@@ -901,6 +906,7 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
 L_1c2ba0:;
     { return; }
 }
+TMB_RESUMES(0x1c2b60, 0x1c2ba0u);
 
 TMB_PORT_ORIGINAL(0x1c2b60);
 // fileOnlyResFile__FPci
@@ -930,6 +936,7 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
 L_1c2be8:;
     { return; }
 }
+TMB_RESUMES(0x1c2ba8, 0x1c2be8u);
 
 TMB_PORT_ORIGINAL(0x1c2ba8);
 // fileInitBeforeDbLoad__Fv

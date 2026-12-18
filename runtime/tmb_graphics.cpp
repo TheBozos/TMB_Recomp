@@ -3,6 +3,7 @@
 // Replace those instructions before they reach MMIO; never maintain channel registers or synthesize DMA interrupts.
 // The checker host deliberately executes the original instructions for historical call-log comparisons.
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
 #include "tmb_original.h"
 #include "bozo/libs/libraries.h"
 #include "tmb_scene.h"
@@ -99,7 +100,7 @@ namespace tmb::graphics
             // The view was submitted by hierCheckVifCompleteOverride. Release the game's two queued-view flags
             // directly, instead of kicking a dummy channel and waiting for hierDmaHandler to flush them.
             const uint64_t cleared = 0;
-            std::memcpy(ram + 0x004fb8a8u, &cleared, sizeof(cleared));
+            std::memcpy(tmb::blocks::guestAt(ram, 0x004fb8a8u, sizeof(cleared)), &cleared, sizeof(cleared));
             ctx->pc = getRegU32(ctx, 31);
         }
 

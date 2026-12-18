@@ -53,6 +53,9 @@ namespace tmb::decomp
             RecompiledFunction originalResume = nullptr; // the original's resume entry (it runs on from ctx->pc)
             uint64_t calls = 0, checked = 0, skipped = 0, failed = 0, resumed = 0;
             bool skip = false;
+            // Its entry bound (false: a TMB_PORT_ORIGINAL the port answers; only its labels are, where the original the
+            // port's override ran through tmb::original runs on after a stop).
+            bool entry = true;
             bool trace = false; // TMB_DECOMP_SKIP: the original runs, as with TMB_DECOMP=off (to find a routine by halves)
         };
         std::vector<Bound> g_bound; // sorted by address
@@ -74,6 +77,31 @@ namespace tmb::decomp
         void finish(const Call &call)
         {
             call.ctx->pc = call.ctx->r[31].uw[0];
+        }
+
+        // A call of `callee` as the dispatcher finds it. The engine's memcpy, memset and string functions on a native
+        // block's bytes (`before`: the blocks native) are done through the blocks, the library called on an empty job
+        // (blocks.h).
+        void dispatch(uint8_t *ram, R5900Context *ctx, Runtime *rt, uint32_t callee, uint64_t before)
+        {
+            uint32_t args[3] = {ctx->r[4].uw[0], ctx->r[5].uw[0], ctx->r[6].uw[0]};
+            int32_t v0 = 0;
+            if (!before || !blocks::libcCallee(callee) || !blocks::libc(ram, callee, args, v0))
+            {
+                bozo_call_indirect(ram, ctx, rt, callee);
+                return;
+            }
+            const uint64_t a0 = ctx->r[4].ud[0], a1 = ctx->r[5].ud[0], a2 = ctx->r[6].ud[0];
+            ctx->r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(args[0])));
+            ctx->r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(args[1])));
+            ctx->r[6].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(args[2])));
+            bozo_call_indirect(ram, ctx, rt, callee);
+            ctx->r[4].ud[0] = a0, ctx->r[5].ud[0] = a1, ctx->r[6].ud[0] = a2;
+            if (!ctx->leaving)
+            {
+                ctx->r[2].sd[0] = v0;
+                ctx->r[2].ud[1] = 0;
+            }
         }
 
         [[noreturn]] void fault(const char *what, uint32_t address, uint32_t pc)
@@ -561,7 +589,7 @@ namespace tmb::decomp
             // stubs and recompiled routines alike. On the thread's context: a stop in it leaves (kernel.md 3b), and so
             // does a recursive call's return there; the thread then runs on from there in recompiled code.
             const uint64_t before = blocks::native();
-            bozo_call_indirect(ram, ctx, rt, callee);
+            dispatch(ram, ctx, rt, callee, before);
             if (before)
                 blocks::returned(callee, before);
             if (ctx->leaving)
@@ -620,16 +648,16 @@ namespace tmb::decomp
     {
         jumped = true;
         // The callee as the dispatcher finds it, or the game's original (tmb::original: its lifted routine while on).
-        auto go = [&](R5900Context *c) {
+        auto go = [&](R5900Context *c, uint64_t before = 0) {
             if (generated)
                 tmb::original(generated, ram, c, rt);
             else
-                bozo_call_indirect(ram, c, rt, callee);
+                dispatch(ram, c, rt, callee, before);
         };
         if (!g_noStops)
         {
             const uint64_t before = blocks::native();
-            go(ctx);
+            go(ctx, before);
             if (before)
                 blocks::returned(callee, before);
             return ctx->leaving != 0;
@@ -719,14 +747,9 @@ namespace tmb::decomp
             const bool overridden = registry.find(r->address) || engineAnswers(r->address, r->symbol);
             if ((!original || overridden) && r->kind == Kind::probe)
                 continue; // a probe only counts: one the port or nothing answers is left out
+            const bool portEntry = original && r->portOriginal && overridden; // the port answers its entry
             if (original && r->portOriginal)
-            {
-                if (overridden)
-                {
-                    g_replaced.emplace_back(r, original);
-                    continue; // the port answers it: its calls of the original run this (tmb::original)
-                }
-            }
+                ; // the port's override runs it (tmb::original), else bound as any routine
             else if (!original || overridden != r->replaced)
             {
                 // No recompiled function there, the port already overrides it (no TMB_REPLACED), or a TMB_REPLACED one it
@@ -744,6 +767,7 @@ namespace tmb::decomp
                 continue; // the port's or the engine's (TMB_REPLACED): written out, never bound
             }
             g_bound.push_back(Bound{r, original});
+            g_bound.back().entry = !portEntry;
             if (r->resumeCount)
             {
                 const BozoResumeEntry *e = resumeIn(r->address);
@@ -810,7 +834,8 @@ namespace tmb::decomp
             // drift), so a bisection by skipping compares like with like.
             if (g_bound[i].skip && g_mode != Mode::off)
                 continue;
-            bind(g_bound[i].routine->address, &entry);
+            if (g_bound[i].entry)
+                bind(g_bound[i].routine->address, &entry);
             // TMB_DECOMP=off leaves the labels unbound: the original then runs on from them as with nothing bound. (Bound,
             // it would run on inside an override, where a recursive original's every return leaves it: Dark Cloud's
             // town walk ran a frame counter a tick further.)
@@ -829,7 +854,8 @@ namespace tmb::decomp
             bozo::port::Registry bound;
             for (const Bound &b : g_bound)
             {
-                bound.registerFunction(b.routine->address, &entry);
+                if (b.entry)
+                    bound.registerFunction(b.routine->address, &entry);
                 for (uint32_t k = 0; k < b.routine->resumeCount; ++k)
                     bound.registerFunction(b.routine->resumes[k], &resume);
             }

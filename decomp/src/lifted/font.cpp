@@ -110,6 +110,7 @@ L_1c3f88:;
     st<uint32_t>(call, (BZ_W(28) + 0xffffcfc8u), BZ_W(2));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x70u); return; }
 }
+TMB_RESUMES(0x1c3e48, 0x1c3eb8u, 0x1c3ec4u, 0x1c3ef0u, 0x1c3ef8u, 0x1c3f50u, 0x1c3f78u, 0x1c3f88u);
 
 TMB_PORT_ORIGINAL(0x1c3e48);
 TMB_WAITS(0x1c3e48);
@@ -219,6 +220,7 @@ L_1c4104:;
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x20u); return; }
 }
+TMB_RESUMES(0x1c3fb8, 0x1c3fe0u, 0x1c3ff4u, 0x1c3ff8u, 0x1c4000u, 0x1c4008u, 0x1c4024u, 0x1c4030u, 0x1c4034u, 0x1c405cu, 0x1c40acu, 0x1c4104u);
 
 TMB_PORT_ORIGINAL(0x1c3fb8);
 TMB_WAITS(0x1c3fb8);
@@ -606,6 +608,7 @@ L_1c4524:;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0x60u); call.jumpGuest(0x1c47d8u); return; /* fontSpritePrint__FiPc */
     call.jumpGuest(0x1c4568u); return; // falls through
 }
+TMB_RESUMES(0x1c44d8, 0x1c4524u);
 
 TMB_PORT_ORIGINAL(0x1c44d8);
 // fontSpritePrintCentered__FiPc
@@ -1045,6 +1048,7 @@ L_1c49f4:;
     BZ_D(16) = ld<uint64_t>(call, (BZ_W(29) + 0x10u));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x50u); return; }
 }
+TMB_RESUMES(0x1c4918, 0x1c494cu, 0x1c495cu, 0x1c4964u, 0x1c4974u, 0x1c49b4u, 0x1c49f4u);
 
 TMB_PORT_ORIGINAL(0x1c4918);
 // fontInitPacket__FP6QwData10_vramAddrs

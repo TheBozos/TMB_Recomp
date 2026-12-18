@@ -175,6 +175,7 @@ def lift(symbol, start, body):
         code = code.replace('bozo::checkpoint(rdram, ctx, rt, ', 'call.checkpoint(')
         code = re.sub(r'bozo::load<(\w+)>\(rdram, ctx, rt, ', r'ld<\1>(call, ', code)
         code = re.sub(r'bozo::store<(\w+)>\(rdram, ctx, rt, ', r'st<\1>(call, ', code)
+        code = re.sub(r'bozo::(ldl|ldr|sdl|sdr|lwl|lwr|swl|swr)\(rdram, ctx, rt, ', r'\1(call, ', code)
         code = code.replace('bozo::load128(rdram, ctx, rt, ', 'ld128(call, ').replace('bozo::store128(rdram, ctx, rt, ', 'st128(call, ')
         leftover = ALLOWED_RAW.sub('', code)
         if 'rdram, ctx, rt' in leftover:
@@ -301,8 +302,8 @@ def main():
                 continue
             text, kind = lift(symbol, start, body)
             if text is not None and replaced:
-                # Never bound: no labels to resume at (a stop inside leaves to the generated code's own resume).
-                text = re.sub(r'\nTMB_RESUMES\(0x[0-9a-f]+,[^\n]*\);', '', text) + f'\nTMB_PORT_ORIGINAL(0x{start:x});'
+                # Its entry is the port's; its labels are bound (a stop inside runs on in the lifted routine).
+                text += f'\nTMB_PORT_ORIGINAL(0x{start:x});'
                 counts['replaced'] += 1
             # A recursive routine's inner calls and a jump through a register stay in place only as generated code: the check's out-call takes
             # them as stops, which its decompiled side cannot make. Never checked either (on runs it).

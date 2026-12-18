@@ -742,14 +742,14 @@ TMB_ROUTINE(0x1c5470, "hdColGrid__Fv", calls, none)
     st<uint32_t>(call, (BZ_W(29) + 0x30u), BZ_W(0));
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffc9ecu)));
     BZ_D(8) = bozo::sx32(BZ_W(3) + 0x22d8u);
-    BZ_D(5) = bozo::ldl(rdram, ctx, rt, (BZ_W(8) + 0x7u), BZ_D(5));
-    BZ_D(5) = bozo::ldr(rdram, ctx, rt, BZ_W(8), BZ_D(5));
-    BZ_D(6) = bozo::ldl(rdram, ctx, rt, (BZ_W(8) + 0xfu), BZ_D(6));
-    BZ_D(6) = bozo::ldr(rdram, ctx, rt, (BZ_W(8) + 0x8u), BZ_D(6));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0x7u), BZ_D(5));
-    bozo::sdr(rdram, ctx, rt, BZ_W(29), BZ_D(5));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0xfu), BZ_D(6));
-    bozo::sdr(rdram, ctx, rt, (BZ_W(29) + 0x8u), BZ_D(6));
+    BZ_D(5) = ldl(call, (BZ_W(8) + 0x7u), BZ_D(5));
+    BZ_D(5) = ldr(call, BZ_W(8), BZ_D(5));
+    BZ_D(6) = ldl(call, (BZ_W(8) + 0xfu), BZ_D(6));
+    BZ_D(6) = ldr(call, (BZ_W(8) + 0x8u), BZ_D(6));
+    sdl(call, (BZ_W(29) + 0x7u), BZ_D(5));
+    sdr(call, BZ_W(29), BZ_D(5));
+    sdl(call, (BZ_W(29) + 0xfu), BZ_D(6));
+    sdr(call, (BZ_W(29) + 0x8u), BZ_D(6));
     { const bool c = BZ_D(4) == BZ_D(0); st<uint32_t>(call, (BZ_W(28) + 0xffffc9e4u), BZ_W(2)); if (c) { goto L_1c5920; } }
     BZ_D(3) = bozo::sx32(ld<uint32_t>(call, (BZ_W(28) + 0xffffcfd8u)));
     BZ_D(4) = bozo::sx32(BZ_W(0) + 0x2u);
@@ -4481,14 +4481,14 @@ TMB_ROUTINE(0x1c89e8, "hdReparentCsGrid__FP3_cs", calls, none)
     { const bool c = BZ_D(2) == BZ_D(0); BZ_D(2) = 0x4f0000ull; if (c) { goto L_1c8d0c; } }
     BZ_D(4) = bozo::sx32(ld<uint32_t>(call, BZ_W(19)));
     BZ_D(7) = bozo::sx32(BZ_W(2) + 0x22d8u);
-    BZ_D(3) = bozo::ldl(rdram, ctx, rt, (BZ_W(7) + 0x7u), BZ_D(3));
-    BZ_D(3) = bozo::ldr(rdram, ctx, rt, BZ_W(7), BZ_D(3));
-    BZ_D(5) = bozo::ldl(rdram, ctx, rt, (BZ_W(7) + 0xfu), BZ_D(5));
-    BZ_D(5) = bozo::ldr(rdram, ctx, rt, (BZ_W(7) + 0x8u), BZ_D(5));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0x17u), BZ_D(3));
-    bozo::sdr(rdram, ctx, rt, (BZ_W(29) + 0x10u), BZ_D(3));
-    bozo::sdl(rdram, ctx, rt, (BZ_W(29) + 0x1fu), BZ_D(5));
-    bozo::sdr(rdram, ctx, rt, (BZ_W(29) + 0x18u), BZ_D(5));
+    BZ_D(3) = ldl(call, (BZ_W(7) + 0x7u), BZ_D(3));
+    BZ_D(3) = ldr(call, BZ_W(7), BZ_D(3));
+    BZ_D(5) = ldl(call, (BZ_W(7) + 0xfu), BZ_D(5));
+    BZ_D(5) = ldr(call, (BZ_W(7) + 0x8u), BZ_D(5));
+    sdl(call, (BZ_W(29) + 0x17u), BZ_D(3));
+    sdr(call, (BZ_W(29) + 0x10u), BZ_D(3));
+    sdl(call, (BZ_W(29) + 0x1fu), BZ_D(5));
+    sdr(call, (BZ_W(29) + 0x18u), BZ_D(5));
     BZ_D(3) = bozo::sx32(BZ_W(0) + 0x2u);
     BZ_D(2) = bozo::sx32(ld<uint32_t>(call, BZ_W(4)));
     BZ_D(5) = BZ_D(2) & 0x3full;

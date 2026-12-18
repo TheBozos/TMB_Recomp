@@ -31,6 +31,7 @@
 // Only where the game's graphics are native (every free run): the reference checker runs the game's own code.
 
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
 #include "tmb_original.h"
 #include "tmb_menu.h"
 #include "bozo/render/renderer.h"
@@ -97,10 +98,10 @@ namespace tmb::menu
         uint32_t word(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFCu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFCu, 4), 4);
             return value;
         }
-        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(rdram + (address & 0x1FFFFFCu), &value, 4); }
+        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1FFFFFCu, 4), &value, 4); }
 
         // The game's functions called from an override, with their arguments in a0..a3, t0, on a copy of the thread's
         // context (BozoEngine kernel.md section 3b, "Guest code on an override's own context"): guest code there never

@@ -54,6 +54,7 @@ L_1f88bc:;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0x30u); call.jumpGuest(0x1f8ce0u); return; /* texmLoadTexture__FP6QwData */
     call.jumpOriginal(0x1f88f8u); return; // falls through
 }
+TMB_RESUMES(0x1f8868, 0x1f8894u, 0x1f8898u, 0x1f88a0u, 0x1f88a8u, 0x1f88b4u, 0x1f88bcu);
 
 TMB_PORT_ORIGINAL(0x1f8868);
 TMB_WAITS(0x1f8868);
@@ -118,6 +119,7 @@ L_1f899c:;
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x50u); return; }
 }
+TMB_RESUMES(0x1f88f8, 0x1f8928u, 0x1f8930u, 0x1f8938u, 0x1f8948u, 0x1f8954u, 0x1f8958u, 0x1f8960u, 0x1f899cu);
 
 TMB_PORT_ORIGINAL(0x1f88f8);
 TMB_WAITS(0x1f88f8);
@@ -344,6 +346,7 @@ L_1f8c6c:;
     st<uint32_t>(call, (BZ_W(28) + 0xffffcd50u), BZ_W(3));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x120u); return; }
 }
+TMB_RESUMES(0x1f89b8, 0x1f8a1cu, 0x1f8a28u, 0x1f8a38u, 0x1f8a68u, 0x1f8ab4u, 0x1f8abcu, 0x1f8ae8u, 0x1f8aecu, 0x1f8af4u, 0x1f8b04u, 0x1f8b10u, 0x1f8b3cu, 0x1f8b40u, 0x1f8b48u, 0x1f8bf4u, 0x1f8c24u, 0x1f8c2cu, 0x1f8c6cu);
 
 TMB_PORT_ORIGINAL(0x1f89b8);
 TMB_WAITS(0x1f89b8);
@@ -615,6 +618,7 @@ L_1f9000:;
     st<uint32_t>(call, (BZ_W(7) + 0x4u), BZ_W(2));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x60u); return; }
 }
+TMB_RESUMES(0x1f8f60, 0x1f8f9cu, 0x1f8fb0u, 0x1f8ffcu, 0x1f9000u);
 
 TMB_PORT_ORIGINAL(0x1f8f60);
 // texmGetTextureDMATagAddress__FiPPUi

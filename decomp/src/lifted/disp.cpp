@@ -556,6 +556,7 @@ L_1c19c0:;
     BZ_D(16) = ld<uint64_t>(call, BZ_W(29));
     { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u); return; }
 }
+TMB_RESUMES(0x1c1890, 0x1c18dcu, 0x1c18f8u, 0x1c1910u, 0x1c1928u, 0x1c195cu, 0x1c1968u, 0x1c1974u, 0x1c1994u, 0x1c19a0u, 0x1c19a8u, 0x1c19b4u, 0x1c19c0u);
 
 TMB_PORT_ORIGINAL(0x1c1890);
 TMB_WAITS(0x1c1890);

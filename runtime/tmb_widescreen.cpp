@@ -32,6 +32,7 @@
 // game's own picture.
 
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
 #include "tmb_original.h"
 #include "tmb_menu.h"
 #include "bozo/net/rules.h"
@@ -68,23 +69,23 @@ namespace tmb::widescreen
         uint32_t word(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFCu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFCu, 4), 4);
             return value;
         }
         uint16_t half(const uint8_t *rdram, uint32_t address)
         {
             uint16_t value;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFEu), 2);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFEu, 2), 2);
             return value;
         }
-        void setHalf(uint8_t *rdram, uint32_t address, uint16_t value) { std::memcpy(rdram + (address & 0x1FFFFFEu), &value, 2); }
+        void setHalf(uint8_t *rdram, uint32_t address, uint16_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1FFFFFEu, 2), &value, 2); }
         float flt(const uint8_t *rdram, uint32_t address)
         {
             float value;
-            std::memcpy(&value, rdram + (address & 0x1FFFFFCu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1FFFFFCu, 4), 4);
             return value;
         }
-        void setFlt(uint8_t *rdram, uint32_t address, float value) { std::memcpy(rdram + (address & 0x1FFFFFCu), &value, 4); }
+        void setFlt(uint8_t *rdram, uint32_t address, float value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1FFFFFCu, 4), &value, 4); }
 
         // The view's viewport (0 none).
         uint32_t viewport(const uint8_t *rdram, uint32_t view)

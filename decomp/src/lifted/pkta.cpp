@@ -301,6 +301,7 @@ L_1eaf64:;
     if (!bozo_native_instruction(rdram, ctx, rt, 0x1eaf78u)) { st128(call, BZ_W(5), &BZ_Q(3)); }
     { st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(5)); return; }
 }
+TMB_RESUMES(0x1eaae8, 0x1eab38u, 0x1eab40u, 0x1eab8cu, 0x1eab94u, 0x1eabc4u, 0x1eabf8u, 0x1eac38u, 0x1eac80u, 0x1eaca0u, 0x1eaca8u, 0x1eacd0u, 0x1ead10u, 0x1ead28u, 0x1ead40u, 0x1ead58u, 0x1eada0u, 0x1eadb8u, 0x1eadd0u, 0x1eae08u, 0x1eae14u, 0x1eae34u, 0x1eae94u, 0x1eaeb4u, 0x1eaeecu, 0x1eaf44u, 0x1eaf64u);
 
 TMB_PORT_ORIGINAL(0x1eaae8);
 // pktLinkAlphaObjAsm
@@ -350,6 +351,7 @@ L_1eb000:;
     st<uint32_t>(call, (BZ_W(12) + 0x4u), BZ_W(14));
     { st<uint32_t>(call, (BZ_W(4) + 0x8u), BZ_W(2)); return; }
 }
+TMB_RESUMES(0x1eaf84, 0x1eafc8u, 0x1eaff4u, 0x1eb000u);
 
 TMB_PORT_ORIGINAL(0x1eaf84);
 }

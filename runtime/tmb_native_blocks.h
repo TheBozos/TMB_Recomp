@@ -56,6 +56,36 @@ namespace tmb::blocks
         return nullptr;
     }
 
+    // `size` bytes of guest RAM at a physical address (masked to RAM by the caller): a native block's home while the
+    // block is there, else guest RAM.
+    inline uint8_t *guestAt(const uint8_t *rdram, uint32_t address, uint32_t size)
+    {
+        if (BOZO_UNLIKELY(address - g_blocksLo < g_blocksSpan))
+            if (uint8_t *p = nativeAt(address, size))
+                return p;
+        return const_cast<uint8_t *>(rdram) + address;
+    }
+
+    // `size` bytes at a flat offset (bozo::GuestMemory::flatOffset): a native block's home while the block is there,
+    // else the flat memory itself.
+    inline uint8_t *flatAt(Runtime *rt, int64_t offset, uint32_t size)
+    {
+        if (BOZO_UNLIKELY(uint64_t(offset) - g_blocksLo < g_blocksSpan))
+            if (uint8_t *p = nativeAt(static_cast<uint32_t>(offset), size))
+                return p;
+        return rt->memory.flat() + offset;
+    }
+
+    // A load as the generated code makes it (bozo::load), from a native block's home while the block is there.
+    template <typename T>
+    inline T load(uint8_t *ram, R5900Context *ctx, Runtime *rt, uint32_t address)
+    {
+        if (BOZO_UNLIKELY(address - g_blocksLo < g_blocksSpan))
+            if (const uint8_t *p = nativeAt(address, sizeof(T)))
+                return bozo::loadRaw<T>(p);
+        return bozo::load<T>(ram, ctx, rt, address);
+    }
+
     // `bytes` of the game's memory at a quadword's address (its low four bits ignored, as lq/sq and the VU0's loads
     // do): a native block's home, else the guest's flat memory (RAM, its mirrors, the scratchpad). Anything else throws
     // BadAccess.

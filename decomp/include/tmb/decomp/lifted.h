@@ -54,6 +54,78 @@ namespace tmb::decomp::lifted
                 return void(std::memcpy(p, in, 16));
         bozo::store128(call.ram, call.ctx, call.rt, address, in);
     }
+
+    // The unaligned word and doubleword accesses (lwl/lwr/swl/swr, ldl/ldr/sdl/sdr), as BozoEngine's ops_mem.h makes
+    // them, through ld/st (a native block's bytes where they live).
+    inline uint64_t lwl(const Call &call, uint32_t addr, uint64_t old)
+    {
+        const uint32_t k = addr & 3u;
+        const uint32_t mem = ld<uint32_t>(call, addr & ~3u);
+        const uint32_t shift = 24u - 8u * k;
+        const uint32_t keep = 0x00FFFFFFu >> (8u * k);
+        const uint32_t merged = (mem << shift) | (static_cast<uint32_t>(old) & keep);
+        return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(merged)));
+    }
+    inline uint64_t lwr(const Call &call, uint32_t addr, uint64_t old)
+    {
+        const uint32_t k = addr & 3u;
+        const uint32_t mem = ld<uint32_t>(call, addr & ~3u);
+        if (k == 0)
+            return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(mem)));
+        const uint32_t keep = ~(0xFFFFFFFFu >> (8u * k));
+        const uint32_t merged = (mem >> (8u * k)) | (static_cast<uint32_t>(old) & keep);
+        return (old & 0xFFFFFFFF00000000ull) | merged;
+    }
+    inline void swl(const Call &call, uint32_t addr, uint64_t value)
+    {
+        const uint32_t k = addr & 3u;
+        const uint32_t a = addr & ~3u;
+        const uint32_t mem = ld<uint32_t>(call, a);
+        const uint32_t v = static_cast<uint32_t>(value);
+        const uint32_t keep = k == 3u ? 0u : (0xFFFFFF00u << (8u * k));
+        st<uint32_t>(call, a, (v >> (24u - 8u * k)) | (mem & keep));
+    }
+    inline void swr(const Call &call, uint32_t addr, uint64_t value)
+    {
+        const uint32_t k = addr & 3u;
+        const uint32_t a = addr & ~3u;
+        const uint32_t mem = ld<uint32_t>(call, a);
+        const uint32_t v = static_cast<uint32_t>(value);
+        const uint32_t keep = k == 0u ? 0u : (0xFFFFFFFFu >> (32u - 8u * k));
+        st<uint32_t>(call, a, (v << (8u * k)) | (mem & keep));
+    }
+    inline uint64_t ldl(const Call &call, uint32_t addr, uint64_t old)
+    {
+        const uint32_t k = addr & 7u;
+        const uint64_t mem = ld<uint64_t>(call, addr & ~7u);
+        const uint64_t keep = 0x00FFFFFFFFFFFFFFull >> (8u * k);
+        return (mem << (56u - 8u * k)) | (old & keep);
+    }
+    inline uint64_t ldr(const Call &call, uint32_t addr, uint64_t old)
+    {
+        const uint32_t k = addr & 7u;
+        const uint64_t mem = ld<uint64_t>(call, addr & ~7u);
+        if (k == 0)
+            return mem;
+        const uint64_t keep = ~(~0ull >> (8u * k));
+        return (mem >> (8u * k)) | (old & keep);
+    }
+    inline void sdl(const Call &call, uint32_t addr, uint64_t value)
+    {
+        const uint32_t k = addr & 7u;
+        const uint32_t a = addr & ~7u;
+        const uint64_t mem = ld<uint64_t>(call, a);
+        const uint64_t keep = k == 7u ? 0ull : (0xFFFFFFFFFFFFFF00ull << (8u * k));
+        st<uint64_t>(call, a, (value >> (56u - 8u * k)) | (mem & keep));
+    }
+    inline void sdr(const Call &call, uint32_t addr, uint64_t value)
+    {
+        const uint32_t k = addr & 7u;
+        const uint32_t a = addr & ~7u;
+        const uint64_t mem = ld<uint64_t>(call, a);
+        const uint64_t keep = k == 0u ? 0ull : (~0ull >> (64u - 8u * k));
+        st<uint64_t>(call, a, (value << (8u * k)) | (mem & keep));
+    }
 }
 
 // The names the generated statements use (rdram, ctx, rt), from the routine's call.

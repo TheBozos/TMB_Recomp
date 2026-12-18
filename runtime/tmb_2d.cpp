@@ -10,6 +10,7 @@
 // only resets what it would after sending (the font's texture from the texture pack: no upload).
 
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
 #include "tmb_original.h"
 #include "bozo/render/renderer.h"
 #include "bozo/libs/crt_math.h"
@@ -136,17 +137,17 @@ namespace tmb::twod
         uint32_t word(const uint8_t *rdram, uint32_t address)
         {
             uint32_t value;
-            std::memcpy(&value, rdram + (address & 0x1fffffcu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffffcu, 4), 4);
             return value;
         }
         uint16_t half(const uint8_t *rdram, uint32_t address)
         {
             uint16_t value;
-            std::memcpy(&value, rdram + (address & 0x1fffffeu), 2);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffffeu, 2), 2);
             return value;
         }
-        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(rdram + (address & 0x1fffffcu), &value, 4); }
-        void setHalf(uint8_t *rdram, uint32_t address, uint16_t value) { std::memcpy(rdram + (address & 0x1fffffeu), &value, 2); }
+        void setWord(uint8_t *rdram, uint32_t address, uint32_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1fffffcu, 4), &value, 4); }
+        void setHalf(uint8_t *rdram, uint32_t address, uint16_t value) { std::memcpy(tmb::blocks::guestAt(rdram, address & 0x1fffffeu, 2), &value, 2); }
 
         // fontBuildPrim(size, character, packet): one glyph at the font's cursor, which then advances.
         void fontBuildPrimOverride(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -173,7 +174,7 @@ namespace tmb::twod
             const int32_t x0 = static_cast<uint16_t>(half(rdram, record + 0x10u) + left), y0 = static_cast<uint16_t>(half(rdram, record + 0x12u) + top);
             const int32_t x1 = static_cast<uint16_t>(half(rdram, record + 8u) + x0), y1 = static_cast<uint16_t>(half(rdram, record + 0xau) + y0);
             uint32_t rgba;
-            std::memcpy(&rgba, rdram + record + 0x18u, 4);
+            std::memcpy(&rgba, tmb::blocks::guestAt(rdram, (record + 0x18u) & 0x1ffffffu, 4), 4);
 
             // The sprite as two triangles: positions in GS pixels (12.4 / 16), texture coordinates over the 128 x 128 font.
             bozo::render::Vertex corners[4];
@@ -262,16 +263,16 @@ namespace tmb::twod
         float flt(const uint8_t *rdram, uint32_t address)
         {
             float value;
-            std::memcpy(&value, rdram + (address & 0x1fffffcu), 4);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffffcu, 4), 4);
             return value;
         }
         double dbl(const uint8_t *rdram, uint32_t address)
         {
             double value;
-            std::memcpy(&value, rdram + (address & 0x1fffff8u), 8);
+            std::memcpy(&value, tmb::blocks::guestAt(rdram, address & 0x1fffff8u, 8), 8);
             return value;
         }
-        int8_t byte(const uint8_t *rdram, uint32_t address) { return static_cast<int8_t>(rdram[address & 0x1ffffffu]); }
+        int8_t byte(const uint8_t *rdram, uint32_t address) { return static_cast<int8_t>((*tmb::blocks::guestAt(rdram, address & 0x1ffffffu, 1))); }
 
         // A view's centre and size (viewGetCenter / viewGetWH), in GS pixels.
         struct View
@@ -415,11 +416,11 @@ namespace tmb::twod
             const uint32_t blips = std::min<uint32_t>(word(rdram, hud + 0x1cu), 100u);
             for (uint32_t i = 0; i < blips; ++i)
             {
-                if (rdram[(hud + 0x534u + i) & 0x1ffffffu] == 0u)
+                if ((*tmb::blocks::guestAt(rdram, (hud + 0x534u + i) & 0x1ffffffu, 1)) == 0u)
                     continue;
                 const float x = static_cast<float>(centreX + static_cast<int32_t>(word(rdram, hud + 0x20u + 4u * i))) / 16.0f;
                 const float y = static_cast<float>(centreY - static_cast<int32_t>(word(rdram, hud + 0x1b0u + 4u * i))) / 16.0f;
-                const uint32_t r = rdram[(hud + 0x340u + i) & 0x1ffffffu], g = rdram[(hud + 0x3a4u + i) & 0x1ffffffu], b = rdram[(hud + 0x408u + i) & 0x1ffffffu];
+                const uint32_t r = (*tmb::blocks::guestAt(rdram, (hud + 0x340u + i) & 0x1ffffffu, 1)), g = (*tmb::blocks::guestAt(rdram, (hud + 0x3a4u + i) & 0x1ffffffu, 1)), b = (*tmb::blocks::guestAt(rdram, (hud + 0x408u + i) & 0x1ffffffu, 1));
                 switch (word(rdram, hud + 0x5e4u + 4u * i))
                 {
                 case 0:

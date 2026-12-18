@@ -54,5 +54,17 @@ namespace tmb::decomp
         void report();
         // Whether any is armed (on mode, Windows, TMB_BLOCKS not 0).
         bool armed();
+        // The engine's memcpy, memset, strcpy, strcmp and strlen (native services: they read and write guest RAM).
+        constexpr uint32_t kMemcpy = 0x21D008u, kMemset = 0x21D0B8u, kStrcpy = 0x21DCD0u, kStrcmp = 0x21DB8Cu,
+                           kStrlen = 0x21DDE4u;
+        inline bool libcCallee(uint32_t callee)
+        {
+            return callee == kMemcpy || callee == kMemset || callee == kStrcpy || callee == kStrcmp || callee == kStrlen;
+        }
+        // Before a decompiled routine's call of one of them whose bytes reach a native block: does the work itself,
+        // through the blocks, and says so (true); `args` (a0, a1, a2) are then what the library runs with (memcpy and
+        // memset with 0 bytes, the string functions on an empty string in guest RAM), so the call is the same call
+        // without touching a block, and `v0` the library's result. The caller puts a0..a2 back afterwards and sets v0.
+        bool libc(uint8_t *ram, uint32_t callee, uint32_t (&args)[3], int32_t &v0);
     }
 }

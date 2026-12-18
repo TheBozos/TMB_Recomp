@@ -213,6 +213,7 @@ L_20241c:;
     BZ_D(29) = bozo::sx32(BZ_W(29) + 0x40u);
     { return; }
 }
+TMB_RESUMES(0x202238, 0x2022f8u, 0x20230cu, 0x202328u, 0x20234cu, 0x20235cu, 0x2023a8u, 0x2023dcu, 0x20241cu);
 
 TMB_PORT_ORIGINAL(0x202238);
 TMB_WAITS(0x202238);

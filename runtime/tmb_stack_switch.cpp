@@ -10,6 +10,7 @@
 // decomp's check runs every guest call on a copy) takes no callback (kernel.md section 3b), so nothing is parked there.
 
 #include "tmb_port.h"
+#include "tmb_native_blocks.h"
 #include "bozo/ee/dispatcher.h"
 #include "bozo/ee/kernel.h"
 
@@ -65,7 +66,7 @@ namespace tmb::stackSwitch
             ctx->r[29].ud[0] = 0;
             return true;
         }
-        ctx->r[29].ud[0] = bozo::load<uint64_t>(ram, ctx, rt, getRegU32(ctx, 16) + 0x270u);
+        ctx->r[29].ud[0] = tmb::blocks::load<uint64_t>(ram, ctx, rt, getRegU32(ctx, 16) + 0x270u);
         if (!bozo::port::dispatcher(rt).ownContext(ctx))
             bozo::port::kernel(rt).resumeThreadStack(getRegU32(ctx, 29));
         return true;

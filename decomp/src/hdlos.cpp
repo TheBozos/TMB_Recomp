@@ -4,6 +4,7 @@
 #include "records/TheGame.h"
 using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
+using tmb::decomp::records::Camera;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -368,19 +369,19 @@ takeObject:
     call.leave(a0, sdata->hdResult_4fbedc);
     call.write<uint64_t>(call.reg(a0), call.reg64(v1));
     call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 8));
-    as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult08 = call.reg64(v0);
+    as<Camera>(call.reg(a0) - 0xe60)->view0LosResult08 = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x10));
-    as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult10 = call.reg64(v1);
+    as<Camera>(call.reg(a0) - 0xe60)->view0LosResult10 = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 0x18));
-    as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult18 = call.reg64(v0);
+    as<Camera>(call.reg(a0) - 0xe60)->view0LosResult18 = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x20));
-    as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult20 = call.reg64(v1);
+    as<Camera>(call.reg(a0) - 0xe60)->view0LosResult20 = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 0x28));
-    as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult28 = call.reg64(v0);
+    as<Camera>(call.reg(a0) - 0xe60)->view0LosResult28 = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x30));
-    as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult30 = call.reg64(v1);
+    as<Camera>(call.reg(a0) - 0xe60)->view0LosResult30 = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 0x38));
-    as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult38 = call.reg64(v0);
+    as<Camera>(call.reg(a0) - 0xe60)->view0LosResult38 = call.reg64(v0);
     goto distance;
 checkTerrain:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.sp() + 0x70))));
@@ -2367,19 +2368,19 @@ bspDone:
         goto checkFirstHit;
     call.leave64(v0, call.read<uint64_t>(call.reg(a0)));
     call.write<uint64_t>(call.reg(v1) - 0x780, call.reg64(v0));
-    call.leave64(v1, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult08);
+    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult08);
     call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
-    call.leave64(v0, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult10);
+    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult10);
     call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(v0));
-    call.leave64(v1, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult18);
+    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult18);
     call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(v1));
-    call.leave64(v0, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult20);
+    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult20);
     call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(v0));
-    call.leave64(v1, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult28);
+    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult28);
     call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
-    call.leave64(v0, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult30);
+    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult30);
     call.write<uint64_t>(call.reg(a1) + 0x30, call.reg64(v0));
-    call.leave64(v1, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult38);
+    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult38);
     call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
     call.leave(v0, sdata->losFirstHit);
 checkFirstHit:
@@ -2390,19 +2391,19 @@ checkFirstHit:
 firstHit:
     call.leave64(v0, call.read<uint64_t>(call.reg(a0)));
     call.write<uint64_t>(call.reg(v1) - 0x780, call.reg64(v0));
-    call.leave64(v1, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult08);
+    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult08);
     call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
-    call.leave64(v0, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult10);
+    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult10);
     call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(v0));
-    call.leave64(v1, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult18);
+    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult18);
     call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(v1));
-    call.leave64(v0, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult20);
+    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult20);
     call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(v0));
-    call.leave64(v1, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult28);
+    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult28);
     call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
-    call.leave64(v0, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult30);
+    call.leave64(v0, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult30);
     call.write<uint64_t>(call.reg(a1) + 0x30, call.reg64(v0));
-    call.leave64(v1, as<TheGame>(call.reg(a0) - 0x14cf30)->cameraView0LosResult38);
+    call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->view0LosResult38);
     call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
     goto pop;
 case1d1b60:

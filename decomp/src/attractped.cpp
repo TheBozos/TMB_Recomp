@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
+using tmb::decomp::records::Camera;
 #include "records/AttractPed.h"
 using tmb::decomp::records::AttractPed;
 #include "records/Vehicle.h"
@@ -1647,7 +1648,7 @@ TMB_ROUTINE(0x10d6c8, "managePedGroups__15PedWorldManager", calls, none)
         call.leave(s2, call.reg(s3) + 0x10);
         call.leave(s0, 0);
         call.leave64(a0, call.read<uint8_t>(call.reg(s3)));
-        call.leave(s7, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+        call.leave(s7, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
         if (call.reg64(a0) == 0)
             goto done;
         call.leave(fp, 0x2d00);
@@ -4750,7 +4751,7 @@ havePoint:
     call.leave(v0, 0x140000);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x14c0d0)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0))->viewCount);
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto regen;
@@ -4762,7 +4763,7 @@ havePoint:
 vehicle:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.move(a1, s3);
-    call.leave(s0, as<TheGame>(call.reg(v1) - 0x14c0d0)->cameraView0Cs);
+    call.leave(s0, as<Camera>(call.reg(v1))->view0Cs);
     call.leave(a0, call.reg(s0) + 0x10);
     if (call.callGuest(8, kMathfDist2Squared, kMeasured)) return;
 measured:
@@ -4784,7 +4785,7 @@ seen:
     call.leave(s1, call.reg(s1) + 1);
     call.move(a0, v0);
     call.leave(v1, call.reg(a0) + call.reg(s4));
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x14c0d0)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1))->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;

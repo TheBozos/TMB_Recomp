@@ -125,6 +125,10 @@ def size_of(t):
     return int(m[1]) if m else SIZES[t]
 
 
+def members(s):
+    return [(o, o + count * spec(os.path.join('decomp', 'records', c + '.txt'))['size']) for o, c, count, _ in s['members']]
+
+
 def layout(cls, s, sites, src):
     """The class's fields: the spec's, then each offset the census saw accessed with one size (a name from its offset
     until one is given), the largest first where they overlap."""
@@ -150,13 +154,13 @@ def layout(cls, s, sites, src):
     # Every field the header declares stays (its accesses, rewritten, no longer reach the census).
     if os.path.exists(h):
         for m in re.finditer(r'^        (\w+) (\w+)(\[\d+\])?;\s+// \+0x([0-9a-f]+)', open(h, encoding='utf-8').read(), re.M):
-            if not m[2].startswith('pad') and m[1] in SIZES:
+            if not re.fullmatch(r'pad\d+', m[2]) and m[1] in SIZES:
                 t = 'uint8_t%s' % m[3] if m[3] else m[1]
-                fields[int(m[4], 16)] = (t, m[2], '')
+                if not any(lo <= int(m[4], 16) < hi for lo, hi in members(s)):  # not since moved into a member
+                    fields[int(m[4], 16)] = (t, m[2], '')
     for off, (t, name, note) in s['fields'].items():
         fields[off] = (t, name, note)
-    taken = [(o, o + count * spec(os.path.join('decomp', 'records', c + '.txt'))['size'])
-             for o, c, count, _ in s['members']]
+    taken = members(s)
     for off, (t, name, note) in fields.items():
         taken.append((off, off + size_of(t)))
     for off in sorted(seen, key=lambda o: (-max(seen[o]), o)):

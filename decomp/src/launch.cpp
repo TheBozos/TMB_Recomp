@@ -1,6 +1,8 @@
 // TMB decompilation: launch, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Combo.h"
+using tmb::decomp::records::Combo;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Launcher.h"
@@ -8037,14 +8039,14 @@ TMB_ROUTINE(0x147260, "UpdateLauncher__8LauncherP7Vehicle", calls, none)
         goto readFireNoLock;
     call.leave(v0, as<Vehicle>(call.reg(s3))->controller);
     call.leave(a0, 0x400);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a1, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputGetInput, kLockButton400)) return;
 lockButton400:
     call.leave(a0, 0x100);
     if (call.reg64(v0) == 0)
         goto readFireNoLock;
     call.leave(v0, as<Vehicle>(call.reg(s3))->controller);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a1, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputGetInput, kLockButton100)) return;
 lockButton100:
     call.leave(a0, 0x800);

@@ -13,14 +13,705 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct Combo
     {
-        uint8_t pad0[0x28];
+        uint32_t comboCode;                      // +0x0 the combo / secret code entered this frame (1 freeze, 3 rear fire, 4/5 mine, 6 gas can, 7 shield, 8 cloak, 9-12 specials, or a 4-digit code word); cleared each Update, read by vehicleCheckForCombos
+        uint32_t inputPad;                       // +0x4 the pad Update reads (Init argument; playerInit sets it with padPort)
+        uint32_t framesSinceClear;               // +0x8 incremented each Update; cleared by Init and ClearCombo
+        uint32_t secretCodeReleased;             // +0xc set once every button is released; the next press is taken as a code digit (which clears it)
+        uint32_t secretCodeDigits;               // +0x10 digits entered into secretCode (ClearSecretCode at 4)
+        uint32_t secretCodeTime;                 // +0x14 frame time since the last digit; ClearSecretCode past 30
+        int32_t secretCode;                      // +0x18 up to 4 digit bytes (up 1, down 2, left 3, right 4, triangle 5, circle 6, x 7, square 8, select 13); matched against the known codes with L1+L2+R1+R2 held
+        uint32_t historyFrame;                   // +0x1c current frame index 0..59 into the eight input histories; advanced each Update
+        uint32_t dropMineCharge;                 // +0x20 frame time added while the drop-mine / gas-can sequence is held; past DROP_MINE_CHARGE_UP code 4 drops a double mine; kept by ClearCombo when the code is 4
+        uint32_t unlockCodeArmed;                // +0x24 set by secret code 0x7010701 (vehicleCheckForCombos); then, framesSinceInit past 600, code 0x6030603 clears the shell unlock tables (god-mode sound); cleared past 1200 frames and by Init
         uint32_t framesSinceInit;                // +0x28 counts every Update (cleared only by Init); past 1200 it clears +0x24 each frame
-        uint8_t pad1[0x788];
-        uint32_t padPort;                        // +0x7b4 the controller port (inputGetInput / inputUsingUSB / inputSetActuator; Vehicle +0x2000 -> +0x7b4, negative none)
+        uint32_t dropMineArmed;                  // +0x2c drop-mine sequence found; fires (comboCode 4) once down and leftButton are released
+        uint32_t combosActive;                   // +0x30 set when nothing is held and the stick histories are clear; combos are only checked while set; cleared by ClearCombo and the L1+L2+R1+R2 code check
+        uint32_t dpadUpHistory0;                 // +0x34 d-pad up (inputGetInput 0x10) history frame 0 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory1;                 // +0x38 d-pad up (inputGetInput 0x10) history frame 1 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory2;                 // +0x3c d-pad up (inputGetInput 0x10) history frame 2 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory3;                 // +0x40 d-pad up (inputGetInput 0x10) history frame 3 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory4;                 // +0x44 d-pad up (inputGetInput 0x10) history frame 4 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory5;                 // +0x48 d-pad up (inputGetInput 0x10) history frame 5 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory6;                 // +0x4c d-pad up (inputGetInput 0x10) history frame 6 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory7;                 // +0x50 d-pad up (inputGetInput 0x10) history frame 7 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory8;                 // +0x54 d-pad up (inputGetInput 0x10) history frame 8 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory9;                 // +0x58 d-pad up (inputGetInput 0x10) history frame 9 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory10;                // +0x5c d-pad up (inputGetInput 0x10) history frame 10 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory11;                // +0x60 d-pad up (inputGetInput 0x10) history frame 11 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory12;                // +0x64 d-pad up (inputGetInput 0x10) history frame 12 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory13;                // +0x68 d-pad up (inputGetInput 0x10) history frame 13 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory14;                // +0x6c d-pad up (inputGetInput 0x10) history frame 14 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory15;                // +0x70 d-pad up (inputGetInput 0x10) history frame 15 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory16;                // +0x74 d-pad up (inputGetInput 0x10) history frame 16 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory17;                // +0x78 d-pad up (inputGetInput 0x10) history frame 17 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory18;                // +0x7c d-pad up (inputGetInput 0x10) history frame 18 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory19;                // +0x80 d-pad up (inputGetInput 0x10) history frame 19 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory20;                // +0x84 d-pad up (inputGetInput 0x10) history frame 20 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory21;                // +0x88 d-pad up (inputGetInput 0x10) history frame 21 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory22;                // +0x8c d-pad up (inputGetInput 0x10) history frame 22 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory23;                // +0x90 d-pad up (inputGetInput 0x10) history frame 23 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory24;                // +0x94 d-pad up (inputGetInput 0x10) history frame 24 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory25;                // +0x98 d-pad up (inputGetInput 0x10) history frame 25 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory26;                // +0x9c d-pad up (inputGetInput 0x10) history frame 26 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory27;                // +0xa0 d-pad up (inputGetInput 0x10) history frame 27 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory28;                // +0xa4 d-pad up (inputGetInput 0x10) history frame 28 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory29;                // +0xa8 d-pad up (inputGetInput 0x10) history frame 29 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory30;                // +0xac d-pad up (inputGetInput 0x10) history frame 30 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory31;                // +0xb0 d-pad up (inputGetInput 0x10) history frame 31 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadUpHistory32;                // +0xb4 d-pad up (inputGetInput 0x10) history frame 32 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
+        uint8_t pad0[0x6c];
+        uint32_t dpadDownHistory0;               // +0x124 d-pad down (0x40) history frame 0 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory1;               // +0x128 d-pad down (0x40) history frame 1 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory2;               // +0x12c d-pad down (0x40) history frame 2 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory3;               // +0x130 d-pad down (0x40) history frame 3 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory4;               // +0x134 d-pad down (0x40) history frame 4 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory5;               // +0x138 d-pad down (0x40) history frame 5 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory6;               // +0x13c d-pad down (0x40) history frame 6 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory7;               // +0x140 d-pad down (0x40) history frame 7 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory8;               // +0x144 d-pad down (0x40) history frame 8 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory9;               // +0x148 d-pad down (0x40) history frame 9 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory10;              // +0x14c d-pad down (0x40) history frame 10 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory11;              // +0x150 d-pad down (0x40) history frame 11 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory12;              // +0x154 d-pad down (0x40) history frame 12 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory13;              // +0x158 d-pad down (0x40) history frame 13 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory14;              // +0x15c d-pad down (0x40) history frame 14 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory15;              // +0x160 d-pad down (0x40) history frame 15 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory16;              // +0x164 d-pad down (0x40) history frame 16 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory17;              // +0x168 d-pad down (0x40) history frame 17 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory18;              // +0x16c d-pad down (0x40) history frame 18 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory19;              // +0x170 d-pad down (0x40) history frame 19 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory20;              // +0x174 d-pad down (0x40) history frame 20 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory21;              // +0x178 d-pad down (0x40) history frame 21 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory22;              // +0x17c d-pad down (0x40) history frame 22 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory23;              // +0x180 d-pad down (0x40) history frame 23 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory24;              // +0x184 d-pad down (0x40) history frame 24 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory25;              // +0x188 d-pad down (0x40) history frame 25 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory26;              // +0x18c d-pad down (0x40) history frame 26 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory27;              // +0x190 d-pad down (0x40) history frame 27 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory28;              // +0x194 d-pad down (0x40) history frame 28 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory29;              // +0x198 d-pad down (0x40) history frame 29 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory30;              // +0x19c d-pad down (0x40) history frame 30 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory31;              // +0x1a0 d-pad down (0x40) history frame 31 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadDownHistory32;              // +0x1a4 d-pad down (0x40) history frame 32 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
+        uint8_t pad1[0x6c];
+        uint32_t dpadLeftHistory0;               // +0x214 d-pad left (0x80) history frame 0 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory1;               // +0x218 d-pad left (0x80) history frame 1 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory2;               // +0x21c d-pad left (0x80) history frame 2 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory3;               // +0x220 d-pad left (0x80) history frame 3 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory4;               // +0x224 d-pad left (0x80) history frame 4 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory5;               // +0x228 d-pad left (0x80) history frame 5 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory6;               // +0x22c d-pad left (0x80) history frame 6 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory7;               // +0x230 d-pad left (0x80) history frame 7 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory8;               // +0x234 d-pad left (0x80) history frame 8 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory9;               // +0x238 d-pad left (0x80) history frame 9 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory10;              // +0x23c d-pad left (0x80) history frame 10 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory11;              // +0x240 d-pad left (0x80) history frame 11 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory12;              // +0x244 d-pad left (0x80) history frame 12 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory13;              // +0x248 d-pad left (0x80) history frame 13 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory14;              // +0x24c d-pad left (0x80) history frame 14 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory15;              // +0x250 d-pad left (0x80) history frame 15 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory16;              // +0x254 d-pad left (0x80) history frame 16 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory17;              // +0x258 d-pad left (0x80) history frame 17 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory18;              // +0x25c d-pad left (0x80) history frame 18 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory19;              // +0x260 d-pad left (0x80) history frame 19 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory20;              // +0x264 d-pad left (0x80) history frame 20 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory21;              // +0x268 d-pad left (0x80) history frame 21 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory22;              // +0x26c d-pad left (0x80) history frame 22 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory23;              // +0x270 d-pad left (0x80) history frame 23 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory24;              // +0x274 d-pad left (0x80) history frame 24 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory25;              // +0x278 d-pad left (0x80) history frame 25 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory26;              // +0x27c d-pad left (0x80) history frame 26 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory27;              // +0x280 d-pad left (0x80) history frame 27 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory28;              // +0x284 d-pad left (0x80) history frame 28 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory29;              // +0x288 d-pad left (0x80) history frame 29 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory30;              // +0x28c d-pad left (0x80) history frame 30 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory31;              // +0x290 d-pad left (0x80) history frame 31 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory32;              // +0x294 d-pad left (0x80) history frame 32 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory33;              // +0x298 d-pad left (0x80) history frame 33 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory34;              // +0x29c d-pad left (0x80) history frame 34 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory35;              // +0x2a0 d-pad left (0x80) history frame 35 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory36;              // +0x2a4 d-pad left (0x80) history frame 36 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory37;              // +0x2a8 d-pad left (0x80) history frame 37 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory38;              // +0x2ac d-pad left (0x80) history frame 38 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory39;              // +0x2b0 d-pad left (0x80) history frame 39 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory40;              // +0x2b4 d-pad left (0x80) history frame 40 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory41;              // +0x2b8 d-pad left (0x80) history frame 41 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory42;              // +0x2bc d-pad left (0x80) history frame 42 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory43;              // +0x2c0 d-pad left (0x80) history frame 43 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory44;              // +0x2c4 d-pad left (0x80) history frame 44 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory45;              // +0x2c8 d-pad left (0x80) history frame 45 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory46;              // +0x2cc d-pad left (0x80) history frame 46 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadLeftHistory47;              // +0x2d0 d-pad left (0x80) history frame 47 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
         uint8_t pad2[0x2c];
+        uint32_t dpadLeftHistory59;              // +0x300 d-pad left (0x80) history frame 59 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory0;              // +0x304 d-pad right (0x20) history frame 0 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory1;              // +0x308 d-pad right (0x20) history frame 1 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory2;              // +0x30c d-pad right (0x20) history frame 2 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory3;              // +0x310 d-pad right (0x20) history frame 3 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory4;              // +0x314 d-pad right (0x20) history frame 4 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory5;              // +0x318 d-pad right (0x20) history frame 5 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory6;              // +0x31c d-pad right (0x20) history frame 6 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory7;              // +0x320 d-pad right (0x20) history frame 7 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory8;              // +0x324 d-pad right (0x20) history frame 8 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory9;              // +0x328 d-pad right (0x20) history frame 9 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory10;             // +0x32c d-pad right (0x20) history frame 10 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory11;             // +0x330 d-pad right (0x20) history frame 11 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory12;             // +0x334 d-pad right (0x20) history frame 12 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory13;             // +0x338 d-pad right (0x20) history frame 13 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory14;             // +0x33c d-pad right (0x20) history frame 14 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory15;             // +0x340 d-pad right (0x20) history frame 15 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory16;             // +0x344 d-pad right (0x20) history frame 16 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory17;             // +0x348 d-pad right (0x20) history frame 17 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory18;             // +0x34c d-pad right (0x20) history frame 18 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory19;             // +0x350 d-pad right (0x20) history frame 19 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory20;             // +0x354 d-pad right (0x20) history frame 20 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory21;             // +0x358 d-pad right (0x20) history frame 21 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory22;             // +0x35c d-pad right (0x20) history frame 22 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory23;             // +0x360 d-pad right (0x20) history frame 23 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory24;             // +0x364 d-pad right (0x20) history frame 24 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory25;             // +0x368 d-pad right (0x20) history frame 25 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory26;             // +0x36c d-pad right (0x20) history frame 26 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory27;             // +0x370 d-pad right (0x20) history frame 27 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory28;             // +0x374 d-pad right (0x20) history frame 28 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory29;             // +0x378 d-pad right (0x20) history frame 29 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory30;             // +0x37c d-pad right (0x20) history frame 30 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory31;             // +0x380 d-pad right (0x20) history frame 31 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory32;             // +0x384 d-pad right (0x20) history frame 32 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory33;             // +0x388 d-pad right (0x20) history frame 33 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory34;             // +0x38c d-pad right (0x20) history frame 34 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory35;             // +0x390 d-pad right (0x20) history frame 35 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory36;             // +0x394 d-pad right (0x20) history frame 36 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory37;             // +0x398 d-pad right (0x20) history frame 37 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory38;             // +0x39c d-pad right (0x20) history frame 38 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory39;             // +0x3a0 d-pad right (0x20) history frame 39 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory40;             // +0x3a4 d-pad right (0x20) history frame 40 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory41;             // +0x3a8 d-pad right (0x20) history frame 41 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory42;             // +0x3ac d-pad right (0x20) history frame 42 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory43;             // +0x3b0 d-pad right (0x20) history frame 43 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory44;             // +0x3b4 d-pad right (0x20) history frame 44 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory45;             // +0x3b8 d-pad right (0x20) history frame 45 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory46;             // +0x3bc d-pad right (0x20) history frame 46 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory47;             // +0x3c0 d-pad right (0x20) history frame 47 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint32_t dpadRightHistory48;             // +0x3c4 d-pad right (0x20) history frame 48 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
+        uint8_t pad3[0x2c];
+        uint32_t stickUpHistory0;                // +0x3f4 left stick Y (inputFixAnalogValue 3) below -126 history frame 0 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory1;                // +0x3f8 left stick Y (inputFixAnalogValue 3) below -126 history frame 1 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory2;                // +0x3fc left stick Y (inputFixAnalogValue 3) below -126 history frame 2 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory3;                // +0x400 left stick Y (inputFixAnalogValue 3) below -126 history frame 3 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory4;                // +0x404 left stick Y (inputFixAnalogValue 3) below -126 history frame 4 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory5;                // +0x408 left stick Y (inputFixAnalogValue 3) below -126 history frame 5 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory6;                // +0x40c left stick Y (inputFixAnalogValue 3) below -126 history frame 6 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory7;                // +0x410 left stick Y (inputFixAnalogValue 3) below -126 history frame 7 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory8;                // +0x414 left stick Y (inputFixAnalogValue 3) below -126 history frame 8 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory9;                // +0x418 left stick Y (inputFixAnalogValue 3) below -126 history frame 9 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory10;               // +0x41c left stick Y (inputFixAnalogValue 3) below -126 history frame 10 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory11;               // +0x420 left stick Y (inputFixAnalogValue 3) below -126 history frame 11 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory12;               // +0x424 left stick Y (inputFixAnalogValue 3) below -126 history frame 12 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory13;               // +0x428 left stick Y (inputFixAnalogValue 3) below -126 history frame 13 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory14;               // +0x42c left stick Y (inputFixAnalogValue 3) below -126 history frame 14 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory15;               // +0x430 left stick Y (inputFixAnalogValue 3) below -126 history frame 15 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory16;               // +0x434 left stick Y (inputFixAnalogValue 3) below -126 history frame 16 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory17;               // +0x438 left stick Y (inputFixAnalogValue 3) below -126 history frame 17 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory18;               // +0x43c left stick Y (inputFixAnalogValue 3) below -126 history frame 18 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory19;               // +0x440 left stick Y (inputFixAnalogValue 3) below -126 history frame 19 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory20;               // +0x444 left stick Y (inputFixAnalogValue 3) below -126 history frame 20 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory21;               // +0x448 left stick Y (inputFixAnalogValue 3) below -126 history frame 21 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory22;               // +0x44c left stick Y (inputFixAnalogValue 3) below -126 history frame 22 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory23;               // +0x450 left stick Y (inputFixAnalogValue 3) below -126 history frame 23 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory24;               // +0x454 left stick Y (inputFixAnalogValue 3) below -126 history frame 24 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory25;               // +0x458 left stick Y (inputFixAnalogValue 3) below -126 history frame 25 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory26;               // +0x45c left stick Y (inputFixAnalogValue 3) below -126 history frame 26 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory27;               // +0x460 left stick Y (inputFixAnalogValue 3) below -126 history frame 27 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory28;               // +0x464 left stick Y (inputFixAnalogValue 3) below -126 history frame 28 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory29;               // +0x468 left stick Y (inputFixAnalogValue 3) below -126 history frame 29 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory30;               // +0x46c left stick Y (inputFixAnalogValue 3) below -126 history frame 30 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory31;               // +0x470 left stick Y (inputFixAnalogValue 3) below -126 history frame 31 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickUpHistory32;               // +0x474 left stick Y (inputFixAnalogValue 3) below -126 history frame 32 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
+        uint8_t pad4[0x6c];
+        uint32_t stickDownHistory0;              // +0x4e4 left stick Y above 126 history frame 0 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory1;              // +0x4e8 left stick Y above 126 history frame 1 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory2;              // +0x4ec left stick Y above 126 history frame 2 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory3;              // +0x4f0 left stick Y above 126 history frame 3 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory4;              // +0x4f4 left stick Y above 126 history frame 4 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory5;              // +0x4f8 left stick Y above 126 history frame 5 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory6;              // +0x4fc left stick Y above 126 history frame 6 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory7;              // +0x500 left stick Y above 126 history frame 7 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory8;              // +0x504 left stick Y above 126 history frame 8 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory9;              // +0x508 left stick Y above 126 history frame 9 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory10;             // +0x50c left stick Y above 126 history frame 10 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory11;             // +0x510 left stick Y above 126 history frame 11 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory12;             // +0x514 left stick Y above 126 history frame 12 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory13;             // +0x518 left stick Y above 126 history frame 13 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory14;             // +0x51c left stick Y above 126 history frame 14 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory15;             // +0x520 left stick Y above 126 history frame 15 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory16;             // +0x524 left stick Y above 126 history frame 16 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory17;             // +0x528 left stick Y above 126 history frame 17 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory18;             // +0x52c left stick Y above 126 history frame 18 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory19;             // +0x530 left stick Y above 126 history frame 19 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory20;             // +0x534 left stick Y above 126 history frame 20 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory21;             // +0x538 left stick Y above 126 history frame 21 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory22;             // +0x53c left stick Y above 126 history frame 22 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory23;             // +0x540 left stick Y above 126 history frame 23 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory24;             // +0x544 left stick Y above 126 history frame 24 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory25;             // +0x548 left stick Y above 126 history frame 25 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory26;             // +0x54c left stick Y above 126 history frame 26 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory27;             // +0x550 left stick Y above 126 history frame 27 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory28;             // +0x554 left stick Y above 126 history frame 28 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory29;             // +0x558 left stick Y above 126 history frame 29 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory30;             // +0x55c left stick Y above 126 history frame 30 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory31;             // +0x560 left stick Y above 126 history frame 31 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickDownHistory32;             // +0x564 left stick Y above 126 history frame 32 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
+        uint8_t pad5[0x6c];
+        uint32_t stickLeftHistory0;              // +0x5d4 left stick X (inputFixAnalogValue 2) below -126 history frame 0 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory1;              // +0x5d8 left stick X (inputFixAnalogValue 2) below -126 history frame 1 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory2;              // +0x5dc left stick X (inputFixAnalogValue 2) below -126 history frame 2 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory3;              // +0x5e0 left stick X (inputFixAnalogValue 2) below -126 history frame 3 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory4;              // +0x5e4 left stick X (inputFixAnalogValue 2) below -126 history frame 4 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory5;              // +0x5e8 left stick X (inputFixAnalogValue 2) below -126 history frame 5 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory6;              // +0x5ec left stick X (inputFixAnalogValue 2) below -126 history frame 6 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory7;              // +0x5f0 left stick X (inputFixAnalogValue 2) below -126 history frame 7 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory8;              // +0x5f4 left stick X (inputFixAnalogValue 2) below -126 history frame 8 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory9;              // +0x5f8 left stick X (inputFixAnalogValue 2) below -126 history frame 9 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory10;             // +0x5fc left stick X (inputFixAnalogValue 2) below -126 history frame 10 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory11;             // +0x600 left stick X (inputFixAnalogValue 2) below -126 history frame 11 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory12;             // +0x604 left stick X (inputFixAnalogValue 2) below -126 history frame 12 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory13;             // +0x608 left stick X (inputFixAnalogValue 2) below -126 history frame 13 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory14;             // +0x60c left stick X (inputFixAnalogValue 2) below -126 history frame 14 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory15;             // +0x610 left stick X (inputFixAnalogValue 2) below -126 history frame 15 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory16;             // +0x614 left stick X (inputFixAnalogValue 2) below -126 history frame 16 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory17;             // +0x618 left stick X (inputFixAnalogValue 2) below -126 history frame 17 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory18;             // +0x61c left stick X (inputFixAnalogValue 2) below -126 history frame 18 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory19;             // +0x620 left stick X (inputFixAnalogValue 2) below -126 history frame 19 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory20;             // +0x624 left stick X (inputFixAnalogValue 2) below -126 history frame 20 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory21;             // +0x628 left stick X (inputFixAnalogValue 2) below -126 history frame 21 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory22;             // +0x62c left stick X (inputFixAnalogValue 2) below -126 history frame 22 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory23;             // +0x630 left stick X (inputFixAnalogValue 2) below -126 history frame 23 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory24;             // +0x634 left stick X (inputFixAnalogValue 2) below -126 history frame 24 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory25;             // +0x638 left stick X (inputFixAnalogValue 2) below -126 history frame 25 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory26;             // +0x63c left stick X (inputFixAnalogValue 2) below -126 history frame 26 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory27;             // +0x640 left stick X (inputFixAnalogValue 2) below -126 history frame 27 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory28;             // +0x644 left stick X (inputFixAnalogValue 2) below -126 history frame 28 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory29;             // +0x648 left stick X (inputFixAnalogValue 2) below -126 history frame 29 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory30;             // +0x64c left stick X (inputFixAnalogValue 2) below -126 history frame 30 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory31;             // +0x650 left stick X (inputFixAnalogValue 2) below -126 history frame 31 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory32;             // +0x654 left stick X (inputFixAnalogValue 2) below -126 history frame 32 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory33;             // +0x658 left stick X (inputFixAnalogValue 2) below -126 history frame 33 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory34;             // +0x65c left stick X (inputFixAnalogValue 2) below -126 history frame 34 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory35;             // +0x660 left stick X (inputFixAnalogValue 2) below -126 history frame 35 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory36;             // +0x664 left stick X (inputFixAnalogValue 2) below -126 history frame 36 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory37;             // +0x668 left stick X (inputFixAnalogValue 2) below -126 history frame 37 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickLeftHistory38;             // +0x66c left stick X (inputFixAnalogValue 2) below -126 history frame 38 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
+        uint8_t pad6[0x54];
+        uint32_t stickRightHistory0;             // +0x6c4 left stick X above 126 history frame 0 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory1;             // +0x6c8 left stick X above 126 history frame 1 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory2;             // +0x6cc left stick X above 126 history frame 2 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory3;             // +0x6d0 left stick X above 126 history frame 3 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory4;             // +0x6d4 left stick X above 126 history frame 4 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory5;             // +0x6d8 left stick X above 126 history frame 5 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory6;             // +0x6dc left stick X above 126 history frame 6 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory7;             // +0x6e0 left stick X above 126 history frame 7 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory8;             // +0x6e4 left stick X above 126 history frame 8 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory9;             // +0x6e8 left stick X above 126 history frame 9 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory10;            // +0x6ec left stick X above 126 history frame 10 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory11;            // +0x6f0 left stick X above 126 history frame 11 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory12;            // +0x6f4 left stick X above 126 history frame 12 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory13;            // +0x6f8 left stick X above 126 history frame 13 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory14;            // +0x6fc left stick X above 126 history frame 14 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory15;            // +0x700 left stick X above 126 history frame 15 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory16;            // +0x704 left stick X above 126 history frame 16 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory17;            // +0x708 left stick X above 126 history frame 17 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory18;            // +0x70c left stick X above 126 history frame 18 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory19;            // +0x710 left stick X above 126 history frame 19 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory20;            // +0x714 left stick X above 126 history frame 20 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory21;            // +0x718 left stick X above 126 history frame 21 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory22;            // +0x71c left stick X above 126 history frame 22 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory23;            // +0x720 left stick X above 126 history frame 23 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory24;            // +0x724 left stick X above 126 history frame 24 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory25;            // +0x728 left stick X above 126 history frame 25 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory26;            // +0x72c left stick X above 126 history frame 26 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory27;            // +0x730 left stick X above 126 history frame 27 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory28;            // +0x734 left stick X above 126 history frame 28 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory29;            // +0x738 left stick X above 126 history frame 29 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory30;            // +0x73c left stick X above 126 history frame 30 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory31;            // +0x740 left stick X above 126 history frame 31 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory32;            // +0x744 left stick X above 126 history frame 32 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint8_t pad7[0x24];
+        uint32_t stickRightHistory42;            // +0x76c left stick X above 126 history frame 42 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory43;            // +0x770 left stick X above 126 history frame 43 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory44;            // +0x774 left stick X above 126 history frame 44 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory45;            // +0x778 left stick X above 126 history frame 45 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory46;            // +0x77c left stick X above 126 history frame 46 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory47;            // +0x780 left stick X above 126 history frame 47 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory48;            // +0x784 left stick X above 126 history frame 48 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory49;            // +0x788 left stick X above 126 history frame 49 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory50;            // +0x78c left stick X above 126 history frame 50 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory51;            // +0x790 left stick X above 126 history frame 51 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory52;            // +0x794 left stick X above 126 history frame 52 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory53;            // +0x798 left stick X above 126 history frame 53 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory54;            // +0x79c left stick X above 126 history frame 54 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory55;            // +0x7a0 left stick X above 126 history frame 55 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory56;            // +0x7a4 left stick X above 126 history frame 56 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory57;            // +0x7a8 left stick X above 126 history frame 57 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory58;            // +0x7ac left stick X above 126 history frame 58 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t stickRightHistory59;            // +0x7b0 left stick X above 126 history frame 59 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
+        uint32_t padPort;                        // +0x7b4 the controller port (inputGetInput / inputUsingUSB / inputSetActuator; Vehicle +0x2000 -> +0x7b4, negative none)
+        int32_t turboPressTime;                  // +0x7b8 playerCheckForTurboDoubleTap: frame time the turbo button has been held (playerTimeButtonPressed)
+        int32_t turboReleaseTime;                // +0x7bc frame time since turbo was released (playerTimeButtonReleased)
+        int32_t brakePressTime;                  // +0x7c0 playerCheckForBrakeDoubleTap: frame time the brake button has been held
+        int32_t brakeReleaseTime;                // +0x7c4 frame time since brake was released
+        uint8_t pad8[0x10];
+        int8_t turboTapped;                      // +0x7d8 a short turbo press seen (under 20), awaiting release
+        int8_t turboDoubleTap;                   // +0x7d9 turbo tapped and released within 20: the next press is a double tap (returned)
+        uint8_t turboDoubleTapUsed;              // +0x7da set when the double tap is acted on; a pending one clears turboDoubleTap and itself on release
+        int8_t brakeTapped;                      // +0x7db a short brake press seen, awaiting release
+        int8_t brakeDoubleTap;                   // +0x7dc brake tapped and released quickly: double tap (reverse)
+        uint8_t brakeDoubleTapUsed;              // +0x7dd set when the brake double tap is acted on; a pending one clears brakeDoubleTap on release
+        uint8_t pad9[0x6];
     };
 #pragma pack(pop)
     static_assert(sizeof(Combo) == 0x7e4);
+    static_assert(offsetof(Combo, comboCode) == 0x0);
+    static_assert(offsetof(Combo, inputPad) == 0x4);
+    static_assert(offsetof(Combo, framesSinceClear) == 0x8);
+    static_assert(offsetof(Combo, secretCodeReleased) == 0xc);
+    static_assert(offsetof(Combo, secretCodeDigits) == 0x10);
+    static_assert(offsetof(Combo, secretCodeTime) == 0x14);
+    static_assert(offsetof(Combo, secretCode) == 0x18);
+    static_assert(offsetof(Combo, historyFrame) == 0x1c);
+    static_assert(offsetof(Combo, dropMineCharge) == 0x20);
+    static_assert(offsetof(Combo, unlockCodeArmed) == 0x24);
     static_assert(offsetof(Combo, framesSinceInit) == 0x28);
+    static_assert(offsetof(Combo, dropMineArmed) == 0x2c);
+    static_assert(offsetof(Combo, combosActive) == 0x30);
+    static_assert(offsetof(Combo, dpadUpHistory0) == 0x34);
+    static_assert(offsetof(Combo, dpadUpHistory1) == 0x38);
+    static_assert(offsetof(Combo, dpadUpHistory2) == 0x3c);
+    static_assert(offsetof(Combo, dpadUpHistory3) == 0x40);
+    static_assert(offsetof(Combo, dpadUpHistory4) == 0x44);
+    static_assert(offsetof(Combo, dpadUpHistory5) == 0x48);
+    static_assert(offsetof(Combo, dpadUpHistory6) == 0x4c);
+    static_assert(offsetof(Combo, dpadUpHistory7) == 0x50);
+    static_assert(offsetof(Combo, dpadUpHistory8) == 0x54);
+    static_assert(offsetof(Combo, dpadUpHistory9) == 0x58);
+    static_assert(offsetof(Combo, dpadUpHistory10) == 0x5c);
+    static_assert(offsetof(Combo, dpadUpHistory11) == 0x60);
+    static_assert(offsetof(Combo, dpadUpHistory12) == 0x64);
+    static_assert(offsetof(Combo, dpadUpHistory13) == 0x68);
+    static_assert(offsetof(Combo, dpadUpHistory14) == 0x6c);
+    static_assert(offsetof(Combo, dpadUpHistory15) == 0x70);
+    static_assert(offsetof(Combo, dpadUpHistory16) == 0x74);
+    static_assert(offsetof(Combo, dpadUpHistory17) == 0x78);
+    static_assert(offsetof(Combo, dpadUpHistory18) == 0x7c);
+    static_assert(offsetof(Combo, dpadUpHistory19) == 0x80);
+    static_assert(offsetof(Combo, dpadUpHistory20) == 0x84);
+    static_assert(offsetof(Combo, dpadUpHistory21) == 0x88);
+    static_assert(offsetof(Combo, dpadUpHistory22) == 0x8c);
+    static_assert(offsetof(Combo, dpadUpHistory23) == 0x90);
+    static_assert(offsetof(Combo, dpadUpHistory24) == 0x94);
+    static_assert(offsetof(Combo, dpadUpHistory25) == 0x98);
+    static_assert(offsetof(Combo, dpadUpHistory26) == 0x9c);
+    static_assert(offsetof(Combo, dpadUpHistory27) == 0xa0);
+    static_assert(offsetof(Combo, dpadUpHistory28) == 0xa4);
+    static_assert(offsetof(Combo, dpadUpHistory29) == 0xa8);
+    static_assert(offsetof(Combo, dpadUpHistory30) == 0xac);
+    static_assert(offsetof(Combo, dpadUpHistory31) == 0xb0);
+    static_assert(offsetof(Combo, dpadUpHistory32) == 0xb4);
+    static_assert(offsetof(Combo, dpadDownHistory0) == 0x124);
+    static_assert(offsetof(Combo, dpadDownHistory1) == 0x128);
+    static_assert(offsetof(Combo, dpadDownHistory2) == 0x12c);
+    static_assert(offsetof(Combo, dpadDownHistory3) == 0x130);
+    static_assert(offsetof(Combo, dpadDownHistory4) == 0x134);
+    static_assert(offsetof(Combo, dpadDownHistory5) == 0x138);
+    static_assert(offsetof(Combo, dpadDownHistory6) == 0x13c);
+    static_assert(offsetof(Combo, dpadDownHistory7) == 0x140);
+    static_assert(offsetof(Combo, dpadDownHistory8) == 0x144);
+    static_assert(offsetof(Combo, dpadDownHistory9) == 0x148);
+    static_assert(offsetof(Combo, dpadDownHistory10) == 0x14c);
+    static_assert(offsetof(Combo, dpadDownHistory11) == 0x150);
+    static_assert(offsetof(Combo, dpadDownHistory12) == 0x154);
+    static_assert(offsetof(Combo, dpadDownHistory13) == 0x158);
+    static_assert(offsetof(Combo, dpadDownHistory14) == 0x15c);
+    static_assert(offsetof(Combo, dpadDownHistory15) == 0x160);
+    static_assert(offsetof(Combo, dpadDownHistory16) == 0x164);
+    static_assert(offsetof(Combo, dpadDownHistory17) == 0x168);
+    static_assert(offsetof(Combo, dpadDownHistory18) == 0x16c);
+    static_assert(offsetof(Combo, dpadDownHistory19) == 0x170);
+    static_assert(offsetof(Combo, dpadDownHistory20) == 0x174);
+    static_assert(offsetof(Combo, dpadDownHistory21) == 0x178);
+    static_assert(offsetof(Combo, dpadDownHistory22) == 0x17c);
+    static_assert(offsetof(Combo, dpadDownHistory23) == 0x180);
+    static_assert(offsetof(Combo, dpadDownHistory24) == 0x184);
+    static_assert(offsetof(Combo, dpadDownHistory25) == 0x188);
+    static_assert(offsetof(Combo, dpadDownHistory26) == 0x18c);
+    static_assert(offsetof(Combo, dpadDownHistory27) == 0x190);
+    static_assert(offsetof(Combo, dpadDownHistory28) == 0x194);
+    static_assert(offsetof(Combo, dpadDownHistory29) == 0x198);
+    static_assert(offsetof(Combo, dpadDownHistory30) == 0x19c);
+    static_assert(offsetof(Combo, dpadDownHistory31) == 0x1a0);
+    static_assert(offsetof(Combo, dpadDownHistory32) == 0x1a4);
+    static_assert(offsetof(Combo, dpadLeftHistory0) == 0x214);
+    static_assert(offsetof(Combo, dpadLeftHistory1) == 0x218);
+    static_assert(offsetof(Combo, dpadLeftHistory2) == 0x21c);
+    static_assert(offsetof(Combo, dpadLeftHistory3) == 0x220);
+    static_assert(offsetof(Combo, dpadLeftHistory4) == 0x224);
+    static_assert(offsetof(Combo, dpadLeftHistory5) == 0x228);
+    static_assert(offsetof(Combo, dpadLeftHistory6) == 0x22c);
+    static_assert(offsetof(Combo, dpadLeftHistory7) == 0x230);
+    static_assert(offsetof(Combo, dpadLeftHistory8) == 0x234);
+    static_assert(offsetof(Combo, dpadLeftHistory9) == 0x238);
+    static_assert(offsetof(Combo, dpadLeftHistory10) == 0x23c);
+    static_assert(offsetof(Combo, dpadLeftHistory11) == 0x240);
+    static_assert(offsetof(Combo, dpadLeftHistory12) == 0x244);
+    static_assert(offsetof(Combo, dpadLeftHistory13) == 0x248);
+    static_assert(offsetof(Combo, dpadLeftHistory14) == 0x24c);
+    static_assert(offsetof(Combo, dpadLeftHistory15) == 0x250);
+    static_assert(offsetof(Combo, dpadLeftHistory16) == 0x254);
+    static_assert(offsetof(Combo, dpadLeftHistory17) == 0x258);
+    static_assert(offsetof(Combo, dpadLeftHistory18) == 0x25c);
+    static_assert(offsetof(Combo, dpadLeftHistory19) == 0x260);
+    static_assert(offsetof(Combo, dpadLeftHistory20) == 0x264);
+    static_assert(offsetof(Combo, dpadLeftHistory21) == 0x268);
+    static_assert(offsetof(Combo, dpadLeftHistory22) == 0x26c);
+    static_assert(offsetof(Combo, dpadLeftHistory23) == 0x270);
+    static_assert(offsetof(Combo, dpadLeftHistory24) == 0x274);
+    static_assert(offsetof(Combo, dpadLeftHistory25) == 0x278);
+    static_assert(offsetof(Combo, dpadLeftHistory26) == 0x27c);
+    static_assert(offsetof(Combo, dpadLeftHistory27) == 0x280);
+    static_assert(offsetof(Combo, dpadLeftHistory28) == 0x284);
+    static_assert(offsetof(Combo, dpadLeftHistory29) == 0x288);
+    static_assert(offsetof(Combo, dpadLeftHistory30) == 0x28c);
+    static_assert(offsetof(Combo, dpadLeftHistory31) == 0x290);
+    static_assert(offsetof(Combo, dpadLeftHistory32) == 0x294);
+    static_assert(offsetof(Combo, dpadLeftHistory33) == 0x298);
+    static_assert(offsetof(Combo, dpadLeftHistory34) == 0x29c);
+    static_assert(offsetof(Combo, dpadLeftHistory35) == 0x2a0);
+    static_assert(offsetof(Combo, dpadLeftHistory36) == 0x2a4);
+    static_assert(offsetof(Combo, dpadLeftHistory37) == 0x2a8);
+    static_assert(offsetof(Combo, dpadLeftHistory38) == 0x2ac);
+    static_assert(offsetof(Combo, dpadLeftHistory39) == 0x2b0);
+    static_assert(offsetof(Combo, dpadLeftHistory40) == 0x2b4);
+    static_assert(offsetof(Combo, dpadLeftHistory41) == 0x2b8);
+    static_assert(offsetof(Combo, dpadLeftHistory42) == 0x2bc);
+    static_assert(offsetof(Combo, dpadLeftHistory43) == 0x2c0);
+    static_assert(offsetof(Combo, dpadLeftHistory44) == 0x2c4);
+    static_assert(offsetof(Combo, dpadLeftHistory45) == 0x2c8);
+    static_assert(offsetof(Combo, dpadLeftHistory46) == 0x2cc);
+    static_assert(offsetof(Combo, dpadLeftHistory47) == 0x2d0);
+    static_assert(offsetof(Combo, dpadLeftHistory59) == 0x300);
+    static_assert(offsetof(Combo, dpadRightHistory0) == 0x304);
+    static_assert(offsetof(Combo, dpadRightHistory1) == 0x308);
+    static_assert(offsetof(Combo, dpadRightHistory2) == 0x30c);
+    static_assert(offsetof(Combo, dpadRightHistory3) == 0x310);
+    static_assert(offsetof(Combo, dpadRightHistory4) == 0x314);
+    static_assert(offsetof(Combo, dpadRightHistory5) == 0x318);
+    static_assert(offsetof(Combo, dpadRightHistory6) == 0x31c);
+    static_assert(offsetof(Combo, dpadRightHistory7) == 0x320);
+    static_assert(offsetof(Combo, dpadRightHistory8) == 0x324);
+    static_assert(offsetof(Combo, dpadRightHistory9) == 0x328);
+    static_assert(offsetof(Combo, dpadRightHistory10) == 0x32c);
+    static_assert(offsetof(Combo, dpadRightHistory11) == 0x330);
+    static_assert(offsetof(Combo, dpadRightHistory12) == 0x334);
+    static_assert(offsetof(Combo, dpadRightHistory13) == 0x338);
+    static_assert(offsetof(Combo, dpadRightHistory14) == 0x33c);
+    static_assert(offsetof(Combo, dpadRightHistory15) == 0x340);
+    static_assert(offsetof(Combo, dpadRightHistory16) == 0x344);
+    static_assert(offsetof(Combo, dpadRightHistory17) == 0x348);
+    static_assert(offsetof(Combo, dpadRightHistory18) == 0x34c);
+    static_assert(offsetof(Combo, dpadRightHistory19) == 0x350);
+    static_assert(offsetof(Combo, dpadRightHistory20) == 0x354);
+    static_assert(offsetof(Combo, dpadRightHistory21) == 0x358);
+    static_assert(offsetof(Combo, dpadRightHistory22) == 0x35c);
+    static_assert(offsetof(Combo, dpadRightHistory23) == 0x360);
+    static_assert(offsetof(Combo, dpadRightHistory24) == 0x364);
+    static_assert(offsetof(Combo, dpadRightHistory25) == 0x368);
+    static_assert(offsetof(Combo, dpadRightHistory26) == 0x36c);
+    static_assert(offsetof(Combo, dpadRightHistory27) == 0x370);
+    static_assert(offsetof(Combo, dpadRightHistory28) == 0x374);
+    static_assert(offsetof(Combo, dpadRightHistory29) == 0x378);
+    static_assert(offsetof(Combo, dpadRightHistory30) == 0x37c);
+    static_assert(offsetof(Combo, dpadRightHistory31) == 0x380);
+    static_assert(offsetof(Combo, dpadRightHistory32) == 0x384);
+    static_assert(offsetof(Combo, dpadRightHistory33) == 0x388);
+    static_assert(offsetof(Combo, dpadRightHistory34) == 0x38c);
+    static_assert(offsetof(Combo, dpadRightHistory35) == 0x390);
+    static_assert(offsetof(Combo, dpadRightHistory36) == 0x394);
+    static_assert(offsetof(Combo, dpadRightHistory37) == 0x398);
+    static_assert(offsetof(Combo, dpadRightHistory38) == 0x39c);
+    static_assert(offsetof(Combo, dpadRightHistory39) == 0x3a0);
+    static_assert(offsetof(Combo, dpadRightHistory40) == 0x3a4);
+    static_assert(offsetof(Combo, dpadRightHistory41) == 0x3a8);
+    static_assert(offsetof(Combo, dpadRightHistory42) == 0x3ac);
+    static_assert(offsetof(Combo, dpadRightHistory43) == 0x3b0);
+    static_assert(offsetof(Combo, dpadRightHistory44) == 0x3b4);
+    static_assert(offsetof(Combo, dpadRightHistory45) == 0x3b8);
+    static_assert(offsetof(Combo, dpadRightHistory46) == 0x3bc);
+    static_assert(offsetof(Combo, dpadRightHistory47) == 0x3c0);
+    static_assert(offsetof(Combo, dpadRightHistory48) == 0x3c4);
+    static_assert(offsetof(Combo, stickUpHistory0) == 0x3f4);
+    static_assert(offsetof(Combo, stickUpHistory1) == 0x3f8);
+    static_assert(offsetof(Combo, stickUpHistory2) == 0x3fc);
+    static_assert(offsetof(Combo, stickUpHistory3) == 0x400);
+    static_assert(offsetof(Combo, stickUpHistory4) == 0x404);
+    static_assert(offsetof(Combo, stickUpHistory5) == 0x408);
+    static_assert(offsetof(Combo, stickUpHistory6) == 0x40c);
+    static_assert(offsetof(Combo, stickUpHistory7) == 0x410);
+    static_assert(offsetof(Combo, stickUpHistory8) == 0x414);
+    static_assert(offsetof(Combo, stickUpHistory9) == 0x418);
+    static_assert(offsetof(Combo, stickUpHistory10) == 0x41c);
+    static_assert(offsetof(Combo, stickUpHistory11) == 0x420);
+    static_assert(offsetof(Combo, stickUpHistory12) == 0x424);
+    static_assert(offsetof(Combo, stickUpHistory13) == 0x428);
+    static_assert(offsetof(Combo, stickUpHistory14) == 0x42c);
+    static_assert(offsetof(Combo, stickUpHistory15) == 0x430);
+    static_assert(offsetof(Combo, stickUpHistory16) == 0x434);
+    static_assert(offsetof(Combo, stickUpHistory17) == 0x438);
+    static_assert(offsetof(Combo, stickUpHistory18) == 0x43c);
+    static_assert(offsetof(Combo, stickUpHistory19) == 0x440);
+    static_assert(offsetof(Combo, stickUpHistory20) == 0x444);
+    static_assert(offsetof(Combo, stickUpHistory21) == 0x448);
+    static_assert(offsetof(Combo, stickUpHistory22) == 0x44c);
+    static_assert(offsetof(Combo, stickUpHistory23) == 0x450);
+    static_assert(offsetof(Combo, stickUpHistory24) == 0x454);
+    static_assert(offsetof(Combo, stickUpHistory25) == 0x458);
+    static_assert(offsetof(Combo, stickUpHistory26) == 0x45c);
+    static_assert(offsetof(Combo, stickUpHistory27) == 0x460);
+    static_assert(offsetof(Combo, stickUpHistory28) == 0x464);
+    static_assert(offsetof(Combo, stickUpHistory29) == 0x468);
+    static_assert(offsetof(Combo, stickUpHistory30) == 0x46c);
+    static_assert(offsetof(Combo, stickUpHistory31) == 0x470);
+    static_assert(offsetof(Combo, stickUpHistory32) == 0x474);
+    static_assert(offsetof(Combo, stickDownHistory0) == 0x4e4);
+    static_assert(offsetof(Combo, stickDownHistory1) == 0x4e8);
+    static_assert(offsetof(Combo, stickDownHistory2) == 0x4ec);
+    static_assert(offsetof(Combo, stickDownHistory3) == 0x4f0);
+    static_assert(offsetof(Combo, stickDownHistory4) == 0x4f4);
+    static_assert(offsetof(Combo, stickDownHistory5) == 0x4f8);
+    static_assert(offsetof(Combo, stickDownHistory6) == 0x4fc);
+    static_assert(offsetof(Combo, stickDownHistory7) == 0x500);
+    static_assert(offsetof(Combo, stickDownHistory8) == 0x504);
+    static_assert(offsetof(Combo, stickDownHistory9) == 0x508);
+    static_assert(offsetof(Combo, stickDownHistory10) == 0x50c);
+    static_assert(offsetof(Combo, stickDownHistory11) == 0x510);
+    static_assert(offsetof(Combo, stickDownHistory12) == 0x514);
+    static_assert(offsetof(Combo, stickDownHistory13) == 0x518);
+    static_assert(offsetof(Combo, stickDownHistory14) == 0x51c);
+    static_assert(offsetof(Combo, stickDownHistory15) == 0x520);
+    static_assert(offsetof(Combo, stickDownHistory16) == 0x524);
+    static_assert(offsetof(Combo, stickDownHistory17) == 0x528);
+    static_assert(offsetof(Combo, stickDownHistory18) == 0x52c);
+    static_assert(offsetof(Combo, stickDownHistory19) == 0x530);
+    static_assert(offsetof(Combo, stickDownHistory20) == 0x534);
+    static_assert(offsetof(Combo, stickDownHistory21) == 0x538);
+    static_assert(offsetof(Combo, stickDownHistory22) == 0x53c);
+    static_assert(offsetof(Combo, stickDownHistory23) == 0x540);
+    static_assert(offsetof(Combo, stickDownHistory24) == 0x544);
+    static_assert(offsetof(Combo, stickDownHistory25) == 0x548);
+    static_assert(offsetof(Combo, stickDownHistory26) == 0x54c);
+    static_assert(offsetof(Combo, stickDownHistory27) == 0x550);
+    static_assert(offsetof(Combo, stickDownHistory28) == 0x554);
+    static_assert(offsetof(Combo, stickDownHistory29) == 0x558);
+    static_assert(offsetof(Combo, stickDownHistory30) == 0x55c);
+    static_assert(offsetof(Combo, stickDownHistory31) == 0x560);
+    static_assert(offsetof(Combo, stickDownHistory32) == 0x564);
+    static_assert(offsetof(Combo, stickLeftHistory0) == 0x5d4);
+    static_assert(offsetof(Combo, stickLeftHistory1) == 0x5d8);
+    static_assert(offsetof(Combo, stickLeftHistory2) == 0x5dc);
+    static_assert(offsetof(Combo, stickLeftHistory3) == 0x5e0);
+    static_assert(offsetof(Combo, stickLeftHistory4) == 0x5e4);
+    static_assert(offsetof(Combo, stickLeftHistory5) == 0x5e8);
+    static_assert(offsetof(Combo, stickLeftHistory6) == 0x5ec);
+    static_assert(offsetof(Combo, stickLeftHistory7) == 0x5f0);
+    static_assert(offsetof(Combo, stickLeftHistory8) == 0x5f4);
+    static_assert(offsetof(Combo, stickLeftHistory9) == 0x5f8);
+    static_assert(offsetof(Combo, stickLeftHistory10) == 0x5fc);
+    static_assert(offsetof(Combo, stickLeftHistory11) == 0x600);
+    static_assert(offsetof(Combo, stickLeftHistory12) == 0x604);
+    static_assert(offsetof(Combo, stickLeftHistory13) == 0x608);
+    static_assert(offsetof(Combo, stickLeftHistory14) == 0x60c);
+    static_assert(offsetof(Combo, stickLeftHistory15) == 0x610);
+    static_assert(offsetof(Combo, stickLeftHistory16) == 0x614);
+    static_assert(offsetof(Combo, stickLeftHistory17) == 0x618);
+    static_assert(offsetof(Combo, stickLeftHistory18) == 0x61c);
+    static_assert(offsetof(Combo, stickLeftHistory19) == 0x620);
+    static_assert(offsetof(Combo, stickLeftHistory20) == 0x624);
+    static_assert(offsetof(Combo, stickLeftHistory21) == 0x628);
+    static_assert(offsetof(Combo, stickLeftHistory22) == 0x62c);
+    static_assert(offsetof(Combo, stickLeftHistory23) == 0x630);
+    static_assert(offsetof(Combo, stickLeftHistory24) == 0x634);
+    static_assert(offsetof(Combo, stickLeftHistory25) == 0x638);
+    static_assert(offsetof(Combo, stickLeftHistory26) == 0x63c);
+    static_assert(offsetof(Combo, stickLeftHistory27) == 0x640);
+    static_assert(offsetof(Combo, stickLeftHistory28) == 0x644);
+    static_assert(offsetof(Combo, stickLeftHistory29) == 0x648);
+    static_assert(offsetof(Combo, stickLeftHistory30) == 0x64c);
+    static_assert(offsetof(Combo, stickLeftHistory31) == 0x650);
+    static_assert(offsetof(Combo, stickLeftHistory32) == 0x654);
+    static_assert(offsetof(Combo, stickLeftHistory33) == 0x658);
+    static_assert(offsetof(Combo, stickLeftHistory34) == 0x65c);
+    static_assert(offsetof(Combo, stickLeftHistory35) == 0x660);
+    static_assert(offsetof(Combo, stickLeftHistory36) == 0x664);
+    static_assert(offsetof(Combo, stickLeftHistory37) == 0x668);
+    static_assert(offsetof(Combo, stickLeftHistory38) == 0x66c);
+    static_assert(offsetof(Combo, stickRightHistory0) == 0x6c4);
+    static_assert(offsetof(Combo, stickRightHistory1) == 0x6c8);
+    static_assert(offsetof(Combo, stickRightHistory2) == 0x6cc);
+    static_assert(offsetof(Combo, stickRightHistory3) == 0x6d0);
+    static_assert(offsetof(Combo, stickRightHistory4) == 0x6d4);
+    static_assert(offsetof(Combo, stickRightHistory5) == 0x6d8);
+    static_assert(offsetof(Combo, stickRightHistory6) == 0x6dc);
+    static_assert(offsetof(Combo, stickRightHistory7) == 0x6e0);
+    static_assert(offsetof(Combo, stickRightHistory8) == 0x6e4);
+    static_assert(offsetof(Combo, stickRightHistory9) == 0x6e8);
+    static_assert(offsetof(Combo, stickRightHistory10) == 0x6ec);
+    static_assert(offsetof(Combo, stickRightHistory11) == 0x6f0);
+    static_assert(offsetof(Combo, stickRightHistory12) == 0x6f4);
+    static_assert(offsetof(Combo, stickRightHistory13) == 0x6f8);
+    static_assert(offsetof(Combo, stickRightHistory14) == 0x6fc);
+    static_assert(offsetof(Combo, stickRightHistory15) == 0x700);
+    static_assert(offsetof(Combo, stickRightHistory16) == 0x704);
+    static_assert(offsetof(Combo, stickRightHistory17) == 0x708);
+    static_assert(offsetof(Combo, stickRightHistory18) == 0x70c);
+    static_assert(offsetof(Combo, stickRightHistory19) == 0x710);
+    static_assert(offsetof(Combo, stickRightHistory20) == 0x714);
+    static_assert(offsetof(Combo, stickRightHistory21) == 0x718);
+    static_assert(offsetof(Combo, stickRightHistory22) == 0x71c);
+    static_assert(offsetof(Combo, stickRightHistory23) == 0x720);
+    static_assert(offsetof(Combo, stickRightHistory24) == 0x724);
+    static_assert(offsetof(Combo, stickRightHistory25) == 0x728);
+    static_assert(offsetof(Combo, stickRightHistory26) == 0x72c);
+    static_assert(offsetof(Combo, stickRightHistory27) == 0x730);
+    static_assert(offsetof(Combo, stickRightHistory28) == 0x734);
+    static_assert(offsetof(Combo, stickRightHistory29) == 0x738);
+    static_assert(offsetof(Combo, stickRightHistory30) == 0x73c);
+    static_assert(offsetof(Combo, stickRightHistory31) == 0x740);
+    static_assert(offsetof(Combo, stickRightHistory32) == 0x744);
+    static_assert(offsetof(Combo, stickRightHistory42) == 0x76c);
+    static_assert(offsetof(Combo, stickRightHistory43) == 0x770);
+    static_assert(offsetof(Combo, stickRightHistory44) == 0x774);
+    static_assert(offsetof(Combo, stickRightHistory45) == 0x778);
+    static_assert(offsetof(Combo, stickRightHistory46) == 0x77c);
+    static_assert(offsetof(Combo, stickRightHistory47) == 0x780);
+    static_assert(offsetof(Combo, stickRightHistory48) == 0x784);
+    static_assert(offsetof(Combo, stickRightHistory49) == 0x788);
+    static_assert(offsetof(Combo, stickRightHistory50) == 0x78c);
+    static_assert(offsetof(Combo, stickRightHistory51) == 0x790);
+    static_assert(offsetof(Combo, stickRightHistory52) == 0x794);
+    static_assert(offsetof(Combo, stickRightHistory53) == 0x798);
+    static_assert(offsetof(Combo, stickRightHistory54) == 0x79c);
+    static_assert(offsetof(Combo, stickRightHistory55) == 0x7a0);
+    static_assert(offsetof(Combo, stickRightHistory56) == 0x7a4);
+    static_assert(offsetof(Combo, stickRightHistory57) == 0x7a8);
+    static_assert(offsetof(Combo, stickRightHistory58) == 0x7ac);
+    static_assert(offsetof(Combo, stickRightHistory59) == 0x7b0);
     static_assert(offsetof(Combo, padPort) == 0x7b4);
+    static_assert(offsetof(Combo, turboPressTime) == 0x7b8);
+    static_assert(offsetof(Combo, turboReleaseTime) == 0x7bc);
+    static_assert(offsetof(Combo, brakePressTime) == 0x7c0);
+    static_assert(offsetof(Combo, brakeReleaseTime) == 0x7c4);
+    static_assert(offsetof(Combo, turboTapped) == 0x7d8);
+    static_assert(offsetof(Combo, turboDoubleTap) == 0x7d9);
+    static_assert(offsetof(Combo, turboDoubleTapUsed) == 0x7da);
+    static_assert(offsetof(Combo, brakeTapped) == 0x7db);
+    static_assert(offsetof(Combo, brakeDoubleTap) == 0x7dc);
+    static_assert(offsetof(Combo, brakeDoubleTapUsed) == 0x7dd);
 }

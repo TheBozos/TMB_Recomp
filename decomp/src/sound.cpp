@@ -3,6 +3,7 @@
 #include "symbols.h"
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
+using tmb::decomp::records::Camera;
 #include "records/Launcher.h"
 #include "records/VehicleSound.h"
 using tmb::decomp::records::Launcher;
@@ -239,7 +240,7 @@ TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
         call.leave(v1, sdata->game + 0x14c0d0);
         call.move(s1, a1);
         call.move(s0, a2);
-        call.leave(v0, as<TheGame>(call.reg(v1) - 0x14c0d0)->cameraView0Vehicle);
+        call.leave(v0, as<Camera>(call.reg(v1))->view0Vehicle);
         call.move(a1, a0);
         call.leave(a0, call.reg(v0) + 0x1d0);
         if (call.callGuest(8, kManhatDist, kMeasured))
@@ -11667,7 +11668,7 @@ TMB_ROUTINE(0x17d988, "playClapperSound__Fv", calls, none)
     call.leave(t3, sdata->game);
     call.leave(a0, sdata->shell);
     call.leave(v1, call.reg(t3) + call.reg(v1));
-    call.leave(a1, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(a1, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(a2, call.read<uint32_t>(call.reg(a0) + 0x2354));
     call.leave(v1, 0x400);
@@ -11692,7 +11693,7 @@ clear:
     call.leave(v1, call.reg(t3) + call.reg(v1));
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(a0, call.reg(a0) + 1);
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -11729,7 +11730,7 @@ clapperLevel:
     call.leave(v0, call.reg(t3) + call.reg(v0));
     call.leave(at, 0xc4180000); // -608.0f
     f[0] = call.reg(at);
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(a2, 0);
     call.write<uint32_t>(call.reg(fp), f[1]);
     call.write<uint32_t>(call.reg(fp) + 4, f[0]);
@@ -11758,7 +11759,7 @@ listening:
 nextListener:
     call.leave(a2, call.reg(a2) + 1);
     call.leave(v1, call.reg(t3) + call.reg(v1));
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -13192,7 +13193,7 @@ startMixed:
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.move(a1, s0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(v1) - 0x14c0d0)->cameraView0Vehicle);
+    call.leave(a0, as<Camera>(call.reg(v1))->view0Vehicle);
     call.leave(a0, call.reg(a0) + 0x1d0);
     if (call.callGuest(8, kMathfManhatDist, kStartMeasured)) return;
 startMeasured:
@@ -13240,7 +13241,7 @@ playMixed:
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.move(a1, s0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(v1) - 0x14c0d0)->cameraView0Vehicle);
+    call.leave(a0, as<Camera>(call.reg(v1))->view0Vehicle);
     call.leave(a0, call.reg(a0) + 0x1d0);
     if (call.callGuest(8, kMathfManhatDist, kPlayMeasured)) return;
 playMeasured:
@@ -13787,7 +13788,7 @@ copyPositions:
     call.leave(v0, 0x150000);
     call.leave(a0, 0);
     call.leave(a1, call.reg(t0) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(a1) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(a1) - 0x3f30)->viewCount);
     call.leave(v0, call.reg(v1) << 5);
     call.leave(v0, call.reg(v0) >> 3);
     call.leave(v0, call.reg(v0) + 0xf);
@@ -13803,7 +13804,7 @@ setWords:
     call.write<uint32_t>(call.reg(v1), call.reg(a2));
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v1, call.reg(v1) + 4);
-    call.leave(v0, as<TheGame>(call.reg(a1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(a1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
@@ -13813,7 +13814,7 @@ setWords:
 listeners:
     call.leave(v0, 0x150000);
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(a2, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto fansOn;
@@ -13836,7 +13837,7 @@ listener:
 nextListener:
     call.leave(a2, call.reg(a2) + 1);
     call.leave(v1, call.reg(t0) + call.reg(v1));
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -19846,7 +19847,7 @@ fillQuiet:
 countPlayers:
     call.leave(v0, 0x150000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto audibleCheck;
@@ -19890,7 +19891,7 @@ playerDone:
     call.leave(s2, call.reg(s2) + 1);
     call.leave(v1, call.reg(t2) + call.reg(v0));
     call.leave(s0, call.reg(s0) + 4);
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(s5, call.reg(s5) + 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s1, call.reg(s1) + 4);
@@ -19909,7 +19910,7 @@ audibleCheck:
 audible:
     call.leave(v1, 1);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(a0, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(v0, 2);
     if (call.reg64(a0) != call.reg64(v1))
         goto twoPlayers;
@@ -19919,7 +19920,7 @@ audible:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(v0, call.reg(t2) + call.reg(v0));
     call.write<uint32_t>(call.reg(s3), call.reg(v1));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x14c0d0)->cameraView0Vehicle);
+    call.leave(a0, as<Camera>(call.reg(v0))->view0Vehicle);
     if (call.callGuest(8, kCalculatePanAngle, kPanned)) return;
 panned:
     call.write<uint32_t>(call.reg(s6), call.reg(v0));
@@ -27701,7 +27702,7 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
     call.leave(v1, sdata->shell);
     call.leave(a2, call.reg(t0) + call.reg(a2));
     call.move(t3, t0);
-    call.leave(a3, as<TheGame>(call.reg(a2) - 0x150000)->cameraViewCount);
+    call.leave(a3, as<Camera>(call.reg(a2) - 0x3f30)->viewCount);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(t2, call.read<uint32_t>(call.reg(v1) + 0x2354));
     call.leave(v0, call.reg(a3) << 5);
@@ -27719,7 +27720,7 @@ clearFlags:
     call.write<uint32_t>(call.reg(v1), 0);
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v1, call.reg(v1) + 4);
-    call.leave(v0, as<TheGame>(call.reg(a1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(a1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
@@ -27746,7 +27747,7 @@ flagsCleared:
 flagLevel:
     call.leave(v0, 0x150000);
     call.leave(v0, call.reg(t3) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(a1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noPlayers;
@@ -27770,7 +27771,7 @@ nextPlayer:
     call.leave(v1, 0x150000);
     call.leave(a1, call.reg(a1) + 1);
     call.leave(v1, call.reg(t0) + call.reg(v1));
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(v1, call.reg(a2) + 0x6170);
     if (call.reg64(v0) != 0)
@@ -29436,7 +29437,7 @@ TMB_ROUTINE(0x178848, "updateHelicopterSound__15HelicopterSoundP8_fvectorii", ca
     call.leave(t2, sdata->game);
     call.leave(a2, sdata->shell);
     call.leave(v1, call.reg(t2) + call.reg(v1));
-    call.leave(t0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(t0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(a2, call.reg(a2) + call.reg(v0));
     call.leave(s0, call.read<uint32_t>(call.reg(a2) + 0x2354));
     call.leave(v0, call.reg(t0) << 5);
@@ -29456,7 +29457,7 @@ clearFlags:
     call.leave(v1, call.reg(t2) + call.reg(v1));
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(a0, call.reg(a0) + 1);
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -29574,7 +29575,7 @@ notLevel0:
 level1Flags:
     call.leave(v0, 0x150000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(a1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto mix;
@@ -29596,7 +29597,7 @@ next1:
     call.leave(v1, 0x150000);
     call.leave(a1, call.reg(a1) + 1);
     call.leave(v1, call.reg(t2) + call.reg(v1));
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(v1, call.reg(a3) + 0x6170);
     if (call.reg64(v0) != 0)
@@ -34304,7 +34305,7 @@ player:
     call.leave(v0, 0x150000);
 playerCount:
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 2);
     call.leave(v0, 0x400);
     if (call.reg64(v1) != 0)
@@ -36365,7 +36366,7 @@ TMB_ROUTINE(0x173e10, "updateRainSound__9RainSoundi", calls, none)
     call.write<uint32_t>(call.reg(fp), call.reg(v1));
     call.leave(v0, call.reg(t0) + call.reg(v0));
     call.move(t1, t0);
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(v0, call.reg(v1) << 5);
     call.leave(v0, call.reg(v0) >> 3);
     call.leave(v0, call.reg(v0) + 0xf);
@@ -36383,7 +36384,7 @@ clearLoop:
     call.leave(v1, call.reg(t0) + call.reg(v1));
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(a0, call.reg(a0) + 1);
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -36403,7 +36404,7 @@ heard:
         goto quiet;
     call.move(a0, t0);
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(a2, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noPlayers;
@@ -36427,7 +36428,7 @@ flagNext:
     call.leave(v1, 0x150000);
     call.leave(a2, call.reg(a2) + 1);
     call.leave(v1, call.reg(t0) + call.reg(v1));
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v0)));
     call.move(a0, t0);
     if (call.reg64(v0) != 0)
@@ -36444,7 +36445,7 @@ noPlayers:
 flagged:
     call.leave(a0, call.read<uint32_t>(call.reg(fp)));
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(a1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(a1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave64(v1, call.reg64(a1) ^ call.reg64(t4));
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 2);
     if (call.reg64(v1) == 0)
@@ -36525,7 +36526,7 @@ light:
     }
     call.leave(a0, 1);
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     if (call.reg64(v1) != call.reg64(a0))
     {
         call.leave(v1, call.read<uint32_t>(call.reg(s5) + 8));
@@ -37053,7 +37054,7 @@ heavySet:
 notHeavy:
     call.leave(a0, 1);
     call.leave(v0, call.reg(t1) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     if (call.reg64(v1) == call.reg64(a0))
         goto quietFirstStopped;
     call.leave(v0, 0xffff0000);
@@ -37080,7 +37081,7 @@ heavyPairStopped:
 quiet:
     call.leave(a0, 1);
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     if (call.reg64(v1) != call.reg64(a0))
     {
         call.leave(v1, call.read<uint32_t>(call.reg(s5) + 8));
@@ -39564,7 +39565,7 @@ TMB_ROUTINE(0x176d28, "updateWindSound__9WindSound", calls, none)
     call.leave(a3, sdata->game);
     call.leave(v1, sdata->shell);
     call.leave(a2, call.reg(a3) + call.reg(a1));
-    call.leave(a1, as<TheGame>(call.reg(a2) - 0x150000)->cameraViewCount);
+    call.leave(a1, as<Camera>(call.reg(a2) - 0x3f30)->viewCount);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(s0, call.read<uint32_t>(call.reg(v1) + 0x2354));
     call.leave(v0, call.reg(a1) << 5);
@@ -39582,7 +39583,7 @@ clearLoop:
     call.write<uint32_t>(call.reg(v1), 0);
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v1, call.reg(v1) + 4);
-    call.leave(v0, as<TheGame>(call.reg(a1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(a1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
@@ -39954,7 +39955,7 @@ notLevel0:
 mark1:
     call.leave(v0, 0x150000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(a1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto marked;
@@ -39977,7 +39978,7 @@ mark1Next:
     call.leave(v1, 0x150000);
     call.leave(a1, call.reg(a1) + 1);
     call.leave(v1, call.reg(a3) + call.reg(v1));
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(v1, call.reg(t1) + 0x6170);
     if (call.reg64(v0) != 0)
@@ -39989,7 +39990,7 @@ marked:
     call.leave(v0, 0x150000);
 pan:
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v0, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 2);
     if (call.reg64(v1) != 0)
     {
@@ -40063,7 +40064,7 @@ panned:
     call.leave(v0, 0x150000);
 sheltered:
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     if (call.reg64(t0) != call.reg64(v1))
     {
         call.leave(a1, 1);
@@ -41304,7 +41305,7 @@ stream690Evaluated:
     call.leave(v0, 0x150000);
     call.move(a0, a3);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.leave(v0, sdata->gPlayInteractiveMusic);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto music;
@@ -41342,7 +41343,7 @@ battleCars:
     call.leave(a0, call.reg(a3) + call.reg(s3));
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(a1, as<Vehicle>(call.reg(a2))->playerIndex);
-    call.leave(v0, as<TheGame>(call.reg(a0) - 0x14c0d0)->cameraView0Vehicle);
+    call.leave(v0, as<Camera>(call.reg(a0))->view0Vehicle);
     call.leave(v1, as<Vehicle>(call.reg(v0))->playerIndex);
     call.leave(v0, sdata->gUseOnlyHunter);
     if (call.reg64(v1) == call.reg64(a1))
@@ -41391,7 +41392,7 @@ distance:
     call.leave(v0, call.reg(s0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a1, call.reg(a2) + 0x1d0);
-    call.leave(a0, as<TheGame>(call.reg(v1) - 0x14c0d0)->cameraView0Vehicle);
+    call.leave(a0, as<Camera>(call.reg(v1))->view0Vehicle);
     call.leave(a0, call.reg(a0) + 0x1d0);
     if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
 measured:
@@ -41435,7 +41436,7 @@ nextPlayer:
     call.leave(a0, sdata->game);
     call.move(s0, s4);
     call.leave(v1, call.reg(a0) + call.reg(v1));
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
     call.move(a3, a0);
     if (call.reg64(v0) != 0)
@@ -46906,7 +46907,7 @@ idleRandomChance:
     call.leave(v0, sdata->game);
     call.leave(v1, 0x150000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(a0, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     if (call.reg64(a0) != call.reg64(a1))
     {
         call.move(s3, s4);

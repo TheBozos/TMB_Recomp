@@ -4,6 +4,7 @@
 #include "records/TheGame.h"
 using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
+using tmb::decomp::records::Camera;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -1317,7 +1318,7 @@ primed:
     call.leave(s6, call.reg(s1) + 0x50);
     call.leave(s0, 0);
     call.leave(v0, call.reg(s3) + call.reg(v1));
-    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
     call.move(s7, s6);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noPlayers;
@@ -1340,7 +1341,7 @@ signalPrimed:
 afterAddRadarSignal1:
     call.leave(v0, 0x150000);
     call.leave(v1, call.reg(s3) + call.reg(v0));
-    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;

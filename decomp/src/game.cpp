@@ -1,8 +1,13 @@
 // TMB decompilation: game, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/AiRecord.h"
+#include "records/Combo.h"
+using tmb::decomp::records::Combo;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
+using tmb::decomp::records::Camera;
+using tmb::decomp::records::AiRecord;
 #include "records/Driver.h"
 using tmb::decomp::records::Driver;
 #include "records/Vehicle.h"
@@ -442,7 +447,7 @@ TMB_ROUTINE(0x132298, "gameClearCruiseZone__7TheGameP7Vehiclei", leaf, none)
     call.leave(a0, call.arg(0) + kZones);
     call.leave(v1, 0xffffffffu);
     call.leave(a0, call.reg(a0) + call.reg(a2));
-    call.write<uint32_t>(call.reg(a3) + 0x41c, 0xffffffffu);
+    as<AiRecord>(call.reg(a3))->cruiseZone = 0xffffffffu;
     call.write<uint32_t>(call.reg(a0), 0);
 }
 TMB_WAITS(0x132298);
@@ -744,7 +749,7 @@ drivers:
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
     call.leave(a1, call.reg(a1) + 1);
     call.leave(v1, as<Vehicle>(call.reg(v0))->ai);
-    call.write<uint32_t>(call.reg(v1) + 0x41c, call.reg(a3));
+    as<AiRecord>(call.reg(v1))->cruiseZone = call.reg(a3);
     call.leave(v0, as<TheGame>(call.reg(a2) - 0x1b0000)->aiCarCount);
     call.leave(v0, static_cast<int32_t>(call.reg(a1)) < static_cast<int32_t>(call.reg(v0)));
     call.leave(a0, call.reg(a0) + 4);
@@ -2281,7 +2286,7 @@ TMB_ROUTINE(0x132170, "gameTakeCruiseZone__7TheGameP7Vehiclei", calls, none)
         call.leave(v0, call.reg(v0) + call.reg(v1));
         call.leave(a0, as<Driver>(call.reg(a1))->attractorPoints);
         call.leave(v1, 1);
-        call.write<uint32_t>(call.reg(a2) + 0x41c, zone);
+        as<AiRecord>(call.reg(a2))->cruiseZone = zone;
         call.write<uint32_t>(call.reg(v0), call.reg(v1));
         call.move(a1, s0);
         call.move(a2, s2);
@@ -2296,7 +2301,7 @@ TMB_ROUTINE(0x132170, "gameTakeCruiseZone__7TheGameP7Vehiclei", calls, none)
         call.leave(a3, call.read<uint32_t>(car + 0x2004));
         as<Driver>(call.reg(v1))->goalPoint = call.reg(v0);
         call.leave(a0, as<Driver>(call.reg(v1))->attractorPoints);
-        call.leave(a2, call.read<uint32_t>(call.reg(a3) + 0x41c));
+        call.leave(a2, as<AiRecord>(call.reg(a3))->cruiseZone);
         if (call.callGuest(8, kClosestPoint, kSecondPoint))
             return;
         from = kSecondPoint;
@@ -2637,7 +2642,7 @@ TMB_ROUTINE(0x132d00, "gameGetAiToHuntPlayer__7TheGamei", calls, none)
                 call.leave(v0, call.read<uint32_t>(car + 0x2004));
                 if (call.reg64(v0) != 0)
                 {
-                    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3fc);
+                    f[0] = as<AiRecord>(call.reg(v0))->huntPriority;
                     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
                     if (bozo::fcond(ctx))
                     {
@@ -3981,7 +3986,7 @@ car:
     call.move(a1, s0);
     call.leave(v1, as<Vehicle>(call.reg(s0))->ai);
     call.leave(v0, as<Driver>(call.reg(a3))->drivingMode);
-    call.write<uint32_t>(call.reg(v1) + 0x40c, call.reg(v0));
+    as<AiRecord>(call.reg(v1))->lastDrivingMode = call.reg(v0);
     as<Driver>(call.reg(a3))->drivingMode = call.reg(s7);
     if (call.callGuest(8, kGamePickCruiseZone, kPicked)) return;
 picked:
@@ -3990,14 +3995,14 @@ picked:
     if (call.callGuest(8, kAiSetToStartPoint, kPlaced)) return;
 placed:
     call.leave(v1, as<Vehicle>(call.reg(s0))->ai);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x40c));
+    call.leave(a0, as<AiRecord>(call.reg(v1))->lastDrivingMode);
     if (call.reg64(a0) != call.reg64(s6))
     {
         call.leave(v0, as<TheGame>(call.reg(s4) - 0x1b0000)->aiCarCount);
         goto nextCar;
     }
     call.leave(v0, as<Vehicle>(call.reg(s0))->driver);
-    as<TheGame>(call.reg(v1) - 0x142fb0)->ai1CruiseZone = call.reg(s5);
+    as<AiRecord>(call.reg(v1))->cruiseZone = call.reg(s5);
     as<Driver>(call.reg(v0))->drivingMode = call.reg(a0);
     call.leave(v0, as<TheGame>(call.reg(s4) - 0x1b0000)->aiCarCount);
 nextCar:
@@ -5652,13 +5657,13 @@ TMB_ROUTINE(0x131db8, "gamePickCruiseZone__7TheGameP7Vehiclei", calls, none)
         goto noRecord;
     }
     call.leave(a1, as<Vehicle>(call.reg(s3))->ai);
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x618));
+    call.leave(v0, as<AiRecord>(call.reg(a1))->sniping);
     if (call.reg64(v0) != 0)
     {
         call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
         goto noRecord;
     }
-    f[0] = call.read<uint32_t>(call.reg(a1) + 0x408);
+    f[0] = as<AiRecord>(call.reg(a1))->sniperChance;
     f[12] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[12]));
     if (bozo::fcond(ctx))
@@ -5678,7 +5683,7 @@ TMB_ROUTINE(0x131db8, "gamePickCruiseZone__7TheGameP7Vehiclei", calls, none)
      if (call.callGuest(8, kMathfRandf, kChanceRolled)) return;
 chanceRolled:
     call.leave(a1, as<Vehicle>(call.reg(s3))->ai);
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x408);
+    f[1] = as<AiRecord>(call.reg(a1))->sniperChance;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
@@ -5697,11 +5702,11 @@ sniperPointPicked:
     call.leave(v1, 0x150000);
     call.leave64(v1, call.reg64(v1) | 0x5290ull);
     call.leave(a1, 1);
-    call.write<uint32_t>(call.reg(a2) + 0x46c, 0);
+    as<AiRecord>(call.reg(a2))->sniperModeTime = 0;
     call.leave(v1, call.reg(s4) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, as<Driver>(call.reg(a3))->goalPoint);
-    call.write<uint32_t>(call.reg(a2) + 0x618, call.reg(a1));
+    as<AiRecord>(call.reg(a2))->sniping = call.reg(a1);
     call.leave(v0, call.reg(v0) << 5);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x1d))));
@@ -5721,7 +5726,7 @@ pickZone:
         goto countZones;
     f[20] = 0;
 countZones:
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x4b4));
+    call.leave(v0, as<AiRecord>(call.reg(a1))->huntPriorityRank);
     call.leave(s2, call.reg(v0) << 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(s2)) < 2);
     {
@@ -5769,7 +5774,7 @@ zone:
     if (call.reg64(fp) != 0)
         goto measure;
     call.leave(v0, as<Vehicle>(call.reg(s3))->ai);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x41c));
+    call.leave(v1, as<AiRecord>(call.reg(v0))->cruiseZone);
     if (call.reg64(s0) == call.reg64(v1))
     {
         call.leave(s1, call.reg(s1) + 1);
@@ -5985,7 +5990,7 @@ listEntry:
     f[5] = as<Vehicle>(call.reg(a1))->huntDistance;
     goto nextCounted;
 candidate:
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x28);
+    f[0] = as<AiRecord>(call.reg(v1))->targetYawFromTarget;
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[6]));
     if (!bozo::fcond(ctx))
@@ -5993,7 +5998,7 @@ candidate:
         call.leave(a2, call.reg(a2) - 0x1);
         goto next;
     }
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x20);
+    f[1] = as<AiRecord>(call.reg(v1))->targetDistance;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
     if (!bozo::fcond(ctx))
     {
@@ -6003,9 +6008,9 @@ candidate:
     call.leave(v0, as<Driver>(call.reg(a0))->drivingMode);
     if (call.reg64(v0) != call.reg64(t0))
         goto judgeCandidate;
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x45c);
+    f[0] = as<AiRecord>(call.reg(v1))->modeClock;
     f[0] = bozo::ps2f::fromInt(f[0]);
-    f[2] = call.read<uint32_t>(call.reg(v1) + 0x60);
+    f[2] = as<AiRecord>(call.reg(v1))->cruisePointTime;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     if (!bozo::fcond(ctx))
         goto compareDistance;
@@ -6041,12 +6046,12 @@ chosen:
         goto change;
     call.leave(v0, as<Vehicle>(call.reg(s0))->ai);
     f[2] = call.read<uint32_t>(0x4f7f2c); // 1.5708f
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x28);
+    f[0] = as<AiRecord>(call.reg(v0))->targetYawFromTarget;
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (bozo::fcond(ctx))
         goto hunterFar;
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x20);
+    f[1] = as<AiRecord>(call.reg(v0))->targetDistance;
     call.leave(at, 0x447a0000); // 1000.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -6058,10 +6063,10 @@ hunterFar:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
     if (bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(v0) + 0x24);
+        f[0] = as<AiRecord>(call.reg(v0))->targetYaw;
         goto checkHunterAngle;
     }
-    f[0] = as<TheGame>(call.reg(v0) - 0x144210)->ai4TargetDistance;
+    f[0] = as<AiRecord>(call.reg(v0))->targetDistance;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto decided;
@@ -6071,7 +6076,7 @@ checkHunterAngle:
     call.leave(v1, 1);
     if (!bozo::fcond(ctx))
         goto checkCloser;
-    f[1] = as<TheGame>(call.reg(v0) - 0x142fb0)->ai1OtherDamageTaken;
+    f[1] = as<AiRecord>(call.reg(v0))->otherDamageTaken;
     call.leave(at, 0x40400000); // 3.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -6083,7 +6088,7 @@ checkHunterAngle:
 checkCloser:
     if (call.reg64(v1) == 0)
         goto decided;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x20);
+    f[0] = as<AiRecord>(call.reg(v0))->targetDistance;
     call.leave(at, 0x40400000); // 3.0f
     f[1] = call.reg(at);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
@@ -6160,7 +6165,7 @@ decided:
     if (call.callGuest(8, kMathfRandf, kChanceRolled)) return;
 chanceRolled:
     call.leave(a1, as<Vehicle>(call.reg(s1))->ai);
-    f[1] = as<TheGame>(call.reg(a1) - 0x144210)->ai4HuntChance;
+    f[1] = as<AiRecord>(call.reg(a1))->huntChance;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(v1, 3);
     if (!bozo::fcond(ctx))
@@ -6205,12 +6210,12 @@ changeHunter:
     if (call.callGuest(8, kDriverSetDrivingMode, kCandidateHunting)) return;
 candidateHunting:
     call.leave(v0, as<Vehicle>(call.reg(s1))->ai);
-    call.write<uint32_t>(call.reg(v0) + 0x48, 0);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x5c);
+    as<AiRecord>(call.reg(v0))->huntDamageTaken = 0;
+    f[1] = as<AiRecord>(call.reg(v0))->damageToleranceFraction;
     f[0] = as<Vehicle>(call.reg(s1))->health;
-    call.write<uint32_t>(call.reg(v0) + 0x5f4, 0);
+    as<AiRecord>(call.reg(v0))->lookingForPickups = 0;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x54, f[0]);
+    as<AiRecord>(call.reg(v0))->damageTolerance = f[0];
     if (call.reg64(s0) == 0)
         goto done;
     call.leave(a0, as<Vehicle>(call.reg(s0))->driver);
@@ -6218,8 +6223,8 @@ candidateHunting:
     if (call.callGuest(8, kDriverSetDrivingMode, kHunterReleased)) return;
 hunterReleased:
     call.leave(v0, as<Vehicle>(call.reg(s0))->ai);
-    as<TheGame>(call.reg(v0) - 0x1435d0)->ai2OtherDamageTaken = 0;
-    as<TheGame>(call.reg(v0) - 0x1435d0)->ai2LookingForPickups = 0;
+    as<AiRecord>(call.reg(v0))->otherDamageTaken = 0;
+    as<AiRecord>(call.reg(v0))->lookingForPickups = 0;
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
 noCandidate:
@@ -7124,7 +7129,7 @@ listIndex:
     call.move(v1, v0);
     call.write<uint32_t>(call.reg(v1) + 0x3d88, call.reg(s2));
     call.leave(v0, as<Vehicle>(call.reg(a0))->ai);
-    call.write<uint32_t>(call.reg(v0) + 0x4b4, call.reg(s2));
+    as<AiRecord>(call.reg(v0))->huntPriorityRank = call.reg(s2);
     call.leave(s2, call.reg(s2) + 1);
     call.leave(v0, as<TheGame>(call.reg(a1) - 0x1b0000)->aiListCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
@@ -7301,7 +7306,7 @@ povSet:
     call.leave(v1, call.read<uint32_t>(call.reg(s0)));
     call.leave(s0, call.reg(s0) + 4);
     call.leave(v0, as<Vehicle>(call.reg(v1))->controller);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputStartLgSpringEffect, kSpringStarted)) return;
 springStarted:
     call.leave(v0, as<TheGame>(call.reg(s3) - 0x1b0000)->playerCount);
@@ -9503,7 +9508,7 @@ view3:
     call.leave(v1, call.reg(s1) + call.reg(v1));
     call.leave(a1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.move(a0, v1);
-    as<TheGame>(call.reg(v1) - 0x14c0d0)->cameraViewCount = call.reg(a1);
+    as<Camera>(call.reg(v1))->viewCount = call.reg(a1);
     if (call.callGuest(8, kCameraInit, kCamera4Ready)) return;
 camera4Ready:
     call.leave(at, 0x3f800000); // 1.0f
@@ -9568,7 +9573,7 @@ overlayView:
     call.leave64(s0, call.reg64(s0) | 0xc0d0ull);
     call.leave(a0, 1);
     call.leave(s0, call.reg(s1) + call.reg(s0));
-    as<TheGame>(call.reg(s0) - 0x14c0d0)->cameraViewCount = call.reg(v0);
+    as<Camera>(call.reg(s0))->viewCount = call.reg(v0);
     if (call.callGuest(8, kViewSetNumViews, kOneView)) return;
 oneView:
     call.leave(a0, 0);
@@ -9579,7 +9584,7 @@ mainView:
     if (call.callGuest(8, kCameraInit, kCamera1Ready)) return;
 camera1Ready:
     call.leave(v0, 1);
-    as<TheGame>(call.reg(s0) - 0x14c0d0)->cameraViewCount = call.reg(v0);
+    as<Camera>(call.reg(s0))->viewCount = call.reg(v0);
 aiGlobals:
     call.leave(at, 0x3f800000); // 1.0f
     f[1] = call.reg(at);
@@ -10022,7 +10027,7 @@ nextCar:
     call.leave(v1, call.reg(a1) + call.reg(v1));
     call.leave(s1, call.read<uint32_t>(call.reg(v1) + 0x28c0));
     call.leave(v0, call.reg(t1) + call.reg(s4));
-    call.leave(v1, as<TheGame>(call.reg(a2) - 0x150000)->cameraViewCount);
+    call.leave(v1, as<Camera>(call.reg(a2) - 0x3f30)->viewCount);
     call.leave(v0, call.reg(v0) + call.reg(t0));
     as<Vehicle>(call.reg(s1))->nearestPlayerDist = f[0];
     call.write<uint32_t>(call.reg(v0) + 0x2f8c, call.reg(a0));
@@ -10063,7 +10068,7 @@ measured:
         goto nextEntryCounted;
     }
 nextEntryCounted:
-    call.leave(v0, as<TheGame>(call.reg(s5) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(s5) - 0x3f30)->viewCount);
 nextEntry:
     call.leave(s0, call.reg(s0) + 1);
     call.leave(s3, call.reg(s3) + 4);
@@ -10332,8 +10337,8 @@ order:
     call.leave(a1, call.read<uint32_t>(call.reg(v1)));
     call.leave(t3, as<Vehicle>(call.reg(a0))->ai);
     call.leave(a0, as<Vehicle>(call.reg(a1))->ai);
-    f[1] = call.read<uint32_t>(call.reg(t3) + 0x3fc);
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x3fc);
+    f[1] = as<AiRecord>(call.reg(t3))->huntPriority;
+    f[0] = as<AiRecord>(call.reg(a0))->huntPriority;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave64(v0, call.reg64(t1) ^ call.reg64(t0));
     if (!bozo::fcond(ctx))
@@ -10345,8 +10350,8 @@ order:
     call.leave(v0, call.read<uint32_t>(call.reg(a2)));
     call.leave64(v0, call.reg64(v0) ^ call.reg64(v1));
     call.write<uint32_t>(call.reg(a2), call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 0x4b4, call.reg(s0));
-    call.write<uint32_t>(call.reg(t3) + 0x4b4, call.reg(t2));
+    as<AiRecord>(call.reg(a0))->huntPriorityRank = call.reg(s0);
+    as<AiRecord>(call.reg(t3))->huntPriorityRank = call.reg(t2);
 nextOrder:
     call.leave(v0, as<TheGame>(call.reg(t6) - 0x1b0000)->aiCarCount);
     call.move(s0, t2);
@@ -10439,12 +10444,12 @@ huntPlayer:
 targetHuntsPlayer:
     call.leave(v1, call.read<uint32_t>(call.reg(s1)));
     call.leave(v0, as<Vehicle>(call.reg(v1))->ai);
-    as<TheGame>(call.reg(v0) - 0x142fb0)->ai1HuntDamageTaken = 0;
-    f[1] = as<TheGame>(call.reg(v0) - 0x142fb0)->ai1DamageToleranceFraction;
+    as<AiRecord>(call.reg(v0))->huntDamageTaken = 0;
+    f[1] = as<AiRecord>(call.reg(v0))->damageToleranceFraction;
     f[0] = as<Vehicle>(call.reg(v1))->health;
-    as<TheGame>(call.reg(v0) - 0x142fb0)->ai1LookingForPickups = 0;
+    as<AiRecord>(call.reg(v0))->lookingForPickups = 0;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    as<TheGame>(call.reg(v0) - 0x142fb0)->ai1DamageTolerance = f[0];
+    as<AiRecord>(call.reg(v0))->damageTolerance = f[0];
     goto nextReset;
 otherCar:
     if (call.reg64(a0) == 0)
@@ -10487,12 +10492,12 @@ clearFields:
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(a0) + 0x4c, 0);
+        as<AiRecord>(call.reg(a0))->otherDamageTaken = 0;
         goto clear5f4;
     }
 clear5f4:
     call.leave(v0, as<Vehicle>(call.reg(a1))->ai);
-    call.write<uint32_t>(call.reg(v0) + 0x5f4, 0);
+    as<AiRecord>(call.reg(v0))->lookingForPickups = 0;
 nextReset:
     call.leave(v0, as<TheGame>(call.reg(s2) - 0x1b0000)->aiCarCount);
     call.leave(s0, call.reg(s0) + 1);

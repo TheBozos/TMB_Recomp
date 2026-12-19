@@ -1,0 +1,22 @@
+# Camera: the game's camera (TheGame +0x14c0d0), its per-view state in arrays indexed by view (camera.cpp).
+instances 3a3c20 4490 1
+window
+0 uint32_t view0Pov Camera (game+0x14c0d0) +0: view 0 point of view (SetCameraPOV)
+e60 uint64_t view0LosResult00 Camera +0xe60: view 0 LOS result buffer start (hdResult +0); no direct use seen
+e68 uint64_t view0LosResult08 Camera +0xe68: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x8 (hdLosTest copies, hdTraverse)
+e70 uint64_t view0LosResult10 Camera +0xe70: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x10 (hdLosTest copies, hdTraverse)
+e78 uint64_t view0LosResult18 Camera +0xe78: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x18 (hdLosTest copies, hdTraverse)
+e80 uint64_t view0LosResult20 Camera +0xe80: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x20 (hdLosTest copies, hdTraverse)
+e88 uint64_t view0LosResult28 Camera +0xe88: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x28 (hdLosTest copies, hdTraverse)
+e90 uint64_t view0LosResult30 Camera +0xe90: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x30 (hdLosTest copies, hdTraverse)
+e98 uint64_t view0LosResult38 Camera +0xe98: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x38 (hdLosTest copies, hdTraverse)
+4264 float view0BlurVecY Camera +0x4264: y of view 0 vector +0x4260 (motion blur offset; added to camera point in Update)
+4268 float view0BlurVecZ Camera +0x4268: z of view 0 vector +0x4260
+42a0 uint32_t view0Cs Camera +0x42a0[0]: view 0 camera cs (position +0x10); list counted by +0x43e0 (regenPed, gameUpdateAIFlags)
+42c0 uint32_t view0Vehicle Camera +0x42c0[0]: vehicle view 0 follows (position +0x1d0; sound distance)
+42e0 uint32_t view0ChaseRange Camera +0x42e0[0]: sqrt(height^2 + distance^2) of the POV (SetCameraPOV)
+42f0 uint32_t u_42f0 
+4380 uint32_t view0CollisionArg Camera +0x4380[0]: float x of CheckCameraCollisions (init 0.018); Update tests it against 0
+43e0 uint32_t viewCount Camera +0x43e0: number of player views (Camera::Update, rt, sound, vehicle loops)
+4404 uint32_t view0Reset Camera +0x4404[0]: reset flag (SetCameraToFollowVehicle sets, Update clears)
+4444 uint32_t view0LosClear Camera +0x4444[0]: line of sight to the vehicle clear (Update)

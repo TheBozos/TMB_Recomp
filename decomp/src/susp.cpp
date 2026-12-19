@@ -1,5 +1,7 @@
 // TMB decompilation: susp. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/Combo.h"
+using tmb::decomp::records::Combo;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -543,7 +545,7 @@ checkPad:
     call.leave(a0, as<Vehicle>(call.reg(s0))->controller);
     if (call.reg64(a0) == 0)
         goto resetScales;
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(a0))->padPort);
     if (static_cast<int64_t>(call.reg64(a0)) < 0)
         goto resetScales;
     f[12] = as<Vehicle>(call.reg(s0))->steerScale;
@@ -1961,7 +1963,7 @@ setPhase:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(a0) == 0)
         goto doneNoPad;
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(a0))->padPort);
     if (static_cast<int64_t>(call.reg64(a0)) < 0)
     {
         call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
@@ -1993,7 +1995,7 @@ smallMotor:
         goto bigMotor;
     }
 bigMotor:
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(v1))->padPort);
     call.leave(a1, 1);
     call.leave(a2, 0);
     call.leave64(a3, ctx->lo);

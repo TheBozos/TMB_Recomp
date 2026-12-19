@@ -1,6 +1,8 @@
 // TMB decompilation: tire, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Combo.h"
+using tmb::decomp::records::Combo;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
@@ -1732,7 +1734,7 @@ checkPlayer:
     call.leave64(fp, call.read<uint64_t>(call.sp() + 0x120));
     if (call.reg64(a0) == 0)
         goto doneRestored;
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(a0))->padPort);
     call.leave64(s7, call.read<uint64_t>(call.sp() + 0x110));
     if (static_cast<int64_t>(call.reg64(a0)) < 0)
         goto doneNoPad;
@@ -2993,7 +2995,7 @@ L18a9e8:
         call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x1f00));
         goto L18abb0;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(a0))->padPort);
     if (static_cast<int64_t>(call.reg64(a0)) < 0)
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x1f00));
@@ -3115,7 +3117,7 @@ deltaZChecked:
         call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x1f00));
         goto L18abb0;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(a0))->padPort);
     if (static_cast<int64_t>(call.reg64(a0)) < 0)
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x1f00));

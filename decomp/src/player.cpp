@@ -1,6 +1,8 @@
 // TMB decompilation: player, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Combo.h"
+using tmb::decomp::records::Combo;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
@@ -185,8 +187,8 @@ padFound:
     call.leave(v1, as<Vehicle>(call.reg(s1))->controller);
     call.move(a0, s1);
     as<Vehicle>(call.reg(s1))->swapSteering = 0;
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x7b4, call.reg(v0));
+    as<Combo>(call.reg(v1))->inputPad = call.reg(v0);
+    as<Combo>(call.reg(v1))->padPort = call.reg(v0);
     if (call.callGuest(8, kVehicleInit, kVehicleReady)) return;
 vehicleReady:
     call.leave(v1, sdata->game);
@@ -248,7 +250,7 @@ noScale:
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2000));
 combo:
     f[0] = as<Vehicle>(call.reg(s1))->maxHealth;
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(a1, as<Combo>(call.reg(a0))->padPort);
     as<Vehicle>(call.reg(s1))->health = f[0];
     if (call.callGuest(8, kComboInit, kComboReady)) return;
 comboReady:
@@ -473,8 +475,8 @@ padFound:
     call.leave(v1, as<Vehicle>(call.reg(s0))->controller);
     call.move(a0, v0);
     call.leave(a1, 0);
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x7b4, call.reg(v0));
+    as<Combo>(call.reg(v1))->inputPad = call.reg(v0);
+    as<Combo>(call.reg(v1))->padPort = call.reg(v0);
     if (call.callGuest(8, kInputIsCtlAvailable, kCtlChecked)) return;
 ctlChecked:
     if (call.reg64(v0) != 0)
@@ -496,7 +498,7 @@ pauseSet:
 flagsSaved:
     call.leave(a0, as<Vehicle>(call.reg(s0))->controller);
     call.leave(v0, as<Vehicle>(call.reg(s0))->caughtInTrap);
-    call.leave(s2, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(s2, as<Combo>(call.reg(a0))->padPort);
     if (call.reg64(v0) != 0)
         goto comboInit;
     call.leave(v0, as<Vehicle>(call.reg(s0))->stunTime);
@@ -1788,7 +1790,7 @@ TMB_ROUTINE(0x1575b8, "playerCheckForBrakeDoubleTap__7Vehicle", calls, none)
     call.move(s0, a0);
     call.leave(a0, 0x2000);
     call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a1, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputGetAnalogButton, kAnalogRead)) return;
 analogRead:
     call.move(s1, v0);
@@ -1804,7 +1806,7 @@ analogRead:
     goto checkPressed;
 digital:
     call.leave(a0, 0x2000);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a1, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputGetInput, kDigitalRead)) return;
 digitalRead:
     call.move(s1, v0);
@@ -1814,7 +1816,7 @@ checkPressed:
         goto pressed;
     call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
     call.leave(a0, 1);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a1, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputFixAnalogValue, kStickRead)) return;
 stickRead:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 106);
@@ -1843,7 +1845,7 @@ pressTimed:
     call.leave(a0, as<Vehicle>(call.reg(s0))->controller);
     goto checkDoubleTap;
 released:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3) + 0x7dd))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Combo>(call.reg(a3))->brakeDoubleTapUsed)));
     call.leave(t0, call.reg(a3) + 0x7dc);
     if (call.reg64(v0) == 0)
         goto timeRelease;
@@ -1862,7 +1864,7 @@ timeRelease:
 releaseTimed:
     call.leave(a0, as<Vehicle>(call.reg(s0))->controller);
 checkDoubleTap:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x7dc))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(call.reg(a0))->brakeDoubleTap))));
     if (call.reg64(v0) == 0)
     {
         f[1] = as<Vehicle>(call.reg(s0))->speed;
@@ -2009,7 +2011,7 @@ TMB_ROUTINE(0x157878, "playerCheckForTurboDoubleTap__7Vehicle", calls, none)
     call.move(s1, a0);
     call.leave(a0, 0x8000);
     call.leave(v0, as<Vehicle>(call.reg(s1))->controller);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a1, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputGetAnalogButton, kAnalogRead)) return;
 analogRead:
     call.move(s0, v0);
@@ -2025,7 +2027,7 @@ analogRead:
     goto checkPressed;
 digital:
     call.leave(a0, 0x8000);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a1, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputGetInput, kDigitalRead)) return;
 digitalRead:
     call.move(s0, v0);
@@ -2037,7 +2039,7 @@ checkPressed:
     }
     call.leave(v0, as<Vehicle>(call.reg(s1))->controller);
     call.leave(a0, 1);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a1, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputFixAnalogValue, kStickRead)) return;
 stickRead:
     call.leave(v0, 0 - call.reg(v0));
@@ -2057,7 +2059,7 @@ pressTimed:
     call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
     goto result;
 released:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3) + 0x7da))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Combo>(call.reg(a3))->turboDoubleTapUsed)));
     call.leave(t0, call.reg(a3) + 0x7d9);
     if (call.reg64(v0) == 0)
         goto timeRelease;
@@ -2075,7 +2077,7 @@ timeRelease:
 releaseTimed:
     call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
 result:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x7d9))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Combo>(call.reg(a0))->turboDoubleTap))));
     call.leave(v1, 0 < call.reg64(s0));
     if (call.reg64(v0) == 0)
         goto notTapped;

@@ -1,8 +1,11 @@
 // TMB decompilation: vehicle, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/AiRecord.h"
+using tmb::decomp::records::AiRecord;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
+using tmb::decomp::records::Camera;
 #include "records/Combo.h"
 #include "records/Driver.h"
 using tmb::decomp::records::Combo;
@@ -1427,7 +1430,7 @@ launcher:
         call.leave(s5, call.read<uint32_t>(vehicle + 0x20a8));
         call.leave(s4, vehicle + 0x1d0);
         call.leave(v1, game + 0x150000);
-        call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
+        call.leave(v0, as<Camera>(call.reg(v1) - 0x3f30)->viewCount);
         call.leave(s2, 0);
         if (static_cast<int32_t>(call.reg(v0)) <= 0)
         {
@@ -1448,7 +1451,7 @@ hud:
     if (call.callGuest(8, kAddRadarSignal, kBlip))
         return;
 blip:
-    call.leave(v0, as<TheGame>(call.reg(s3) - 0x150000)->cameraViewCount);
+    call.leave(v0, as<Camera>(call.reg(s3) - 0x3f30)->viewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s1, call.reg(s1) + kHudSize);
     if (call.reg64(v0) != 0)
@@ -4290,7 +4293,7 @@ checkPlayer:
         call.leave(s1, call.reg(s1) + 1);
         goto nextTire;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(a0))->padPort);
     call.leave(a1, 1);
     if (static_cast<int64_t>(call.reg64(a0)) < 0)
         goto actuated;
@@ -10394,7 +10397,7 @@ attackerChecked:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
         goto checkField;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x598));
+    call.leave(v0, as<AiRecord>(call.reg(v0))->facedByTarget);
     if (call.reg64(v0) == 0)
     {
         call.leave(s4, 0);
@@ -10598,7 +10601,7 @@ rumble:
         call.leave(a0, sdata->game);
         goto findAttacker;
     }
-    call.leave(a0, as<TheGame>(call.reg(a0) - 0x140a00)->player0PadPort);
+    call.leave(a0, as<Combo>(call.reg(a0))->padPort);
     call.leave(a1, 1);
     if (static_cast<int64_t>(call.reg64(a0)) < 0)
         goto readGame;
@@ -10620,7 +10623,7 @@ rumbleStrength:
     call.leave(a1, 0);
     call.leave(v0, as<Vehicle>(call.reg(s3))->controller);
     call.leave(v1, static_cast<int64_t>(call.reg64(a2)) < 256);
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x140a00)->player0PadPort);
+    call.leave(a0, as<Combo>(call.reg(v0))->padPort);
     if (call.reg64(v1) == 0)
         call.leave64(a2, call.reg64(t0));
     bozo::div(ctx->hi, ctx->lo, call.reg(a2), call.reg(a3));
@@ -10648,7 +10651,7 @@ aiTarget:
     call.leave(v0, 5);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        f[0] = call.read<uint32_t>(call.reg(a0) + 0x4c);
+        f[0] = as<AiRecord>(call.reg(a0))->otherDamageTaken;
         goto targetOther;
     }
     f[1] = call.reg(s4);
@@ -10661,9 +10664,9 @@ targetOther:
     f[1] = call.reg(s4);
     f[1] = bozo::ps2f::fromInt(f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(a0) + 0x4c, f[0]);
+    as<AiRecord>(call.reg(a0))->otherDamageTaken = f[0];
 targetCourage:
-    f[2] = call.read<uint32_t>(call.reg(a1) + 0x3f8);
+    f[2] = as<AiRecord>(call.reg(a1))->confidence;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     if (!bozo::fcond(ctx))
@@ -10674,7 +10677,7 @@ targetCourage:
     f[0] = as<Vehicle>(call.reg(s3))->maxHealth;
     f[0] = bozo::fdiv(ctx, f[1], f[0]);
     f[0] = bozo::fsub(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(a0) + 0x3f8, f[0]);
+    as<AiRecord>(call.reg(a0))->confidence = f[0];
 readGame:
     call.leave(a0, sdata->game);
 findAttacker:
@@ -10935,14 +10938,14 @@ alive:
     call.leave(v0, as<Vehicle>(call.reg(s3))->ai);
     f[0] = call.reg(s4);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x34);
-    f[2] = call.read<uint32_t>(call.reg(v0) + 0x3c);
+    f[1] = as<AiRecord>(call.reg(v0))->recentDamage;
+    f[2] = as<AiRecord>(call.reg(v0))->u_3c;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x430, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x34, f[1]);
+    as<AiRecord>(call.reg(v0))->timeSinceHit = 0;
+    as<AiRecord>(call.reg(v0))->recentDamage = f[1];
     f[0] = as<Vehicle>(call.reg(s3))->health;
     f[0] = bozo::fmul(ctx, f[0], f[2]);
-    call.write<uint32_t>(call.reg(v0) + 0x38, f[0]);
+    as<AiRecord>(call.reg(v0))->recentDamageLimit = f[0];
 creditAttacker:
     if (call.reg64(s5) == 0)
     {
@@ -12130,7 +12133,7 @@ notPlayer:
     if (call.reg64(a0) != call.reg64(v0))
         goto checkCombo;
     call.leave(v0, as<Vehicle>(call.reg(s1))->ai);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x418));
+    call.leave(v1, as<AiRecord>(call.reg(v0))->fireMode);
 checkCombo:
     call.leave(v0, 0xc);
     if (call.reg64(v1) != 0)

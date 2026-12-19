@@ -1,6 +1,8 @@
 // TMB decompilation: driver, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/AiRecord.h"
+using tmb::decomp::records::AiRecord;
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
 #include "records/Driver.h"
@@ -1454,7 +1456,7 @@ L_128570:
     call.leave(v0, as<Driver>(call.reg(s0))->vehicle);
     call.leave(v0, as<Vehicle>(call.reg(v0))->ai);
     if (call.reg64(v0) != 0)
-        call.write<uint32_t>(call.reg(v0) + 0x434, 0);
+        as<AiRecord>(call.reg(v0))->baitWaitClock = 0;
 L_12858c:
     call.leave(v0, as<Driver>(call.reg(s0))->turning);
 L_128590:

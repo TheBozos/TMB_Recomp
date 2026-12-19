@@ -4,6 +4,7 @@
 #include "symbols.h"
 #include "records/TheGame.h"
 using tmb::decomp::records::TheGame;
+using tmb::decomp::records::Combo;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -5471,7 +5472,7 @@ morphed:
         call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x20a8));
         goto record;
     }
-    call.leave(a3, as<TheGame>(call.reg(a0) - 0x140a00)->player0PadPort);
+    call.leave(a3, as<Combo>(call.reg(a0))->padPort);
     call.leave(a2, 0xff);
     if (static_cast<int64_t>(call.reg64(a3)) < 0)
         goto rumbled;
@@ -5523,7 +5524,7 @@ rumbleThis:
         goto longRumble;
     }
 longRumble:
-    call.leave(a0, as<TheGame>(call.reg(v1) - 0x140a00)->player0PadPort);
+    call.leave(a0, as<Combo>(call.reg(v1))->padPort);
     call.leave(a1, 1);
     call.leave(a2, 0);
     call.leave64(s0, ctx->lo);
@@ -7279,7 +7280,7 @@ rumble:
         call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x58e)));
         goto steerRight;
     }
-    call.leave(v0, as<TheGame>(call.reg(a0) - 0x140a00)->player0PadPort);
+    call.leave(v0, as<Combo>(call.reg(a0))->padPort);
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 256);
@@ -7300,7 +7301,7 @@ rumbleLimit:
     if (call.reg64(v0) == 0)
         call.leave64(s2, call.reg64(v1));
 rumbleSet:
-    call.leave(a0, as<TheGame>(call.reg(a0) - 0x140a00)->player0PadPort);
+    call.leave(a0, as<Combo>(call.reg(a0))->padPort);
     call.leave(a1, 0);
     call.leave64(a2, call.reg64(s2) & 0xffull);
     call.leave(a3, 0x3c);
@@ -7453,7 +7454,7 @@ spinDone:
         f[20] = f[12];
         goto turn;
     }
-    call.leave(t1, as<TheGame>(call.reg(a0) - 0x140a00)->player0PadPort);
+    call.leave(t1, as<Combo>(call.reg(a0))->padPort);
     call.leave(v0, 0x19);
     if (static_cast<int64_t>(call.reg64(t1)) < 0)
         goto keepSpin;
@@ -7485,7 +7486,7 @@ effect:
     if (call.callGuest(8, kInput1d9568, kEffectSet)) return;
 effectSet:
     call.leave(v0, as<Vehicle>(call.reg(s1))->controller);
-    call.leave(a0, as<TheGame>(call.reg(v0) - 0x140a00)->player0PadPort);
+    call.leave(a0, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputStartLgCollisionEffect, kEffectStarted)) return;
 effectStarted:
     f[20] = call.read<uint32_t>(call.reg(s1) + 0x1f8);

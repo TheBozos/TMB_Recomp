@@ -1,6 +1,8 @@
 // TMB decompilation: shell, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/ShellInfo.h"
+using tmb::decomp::records::ShellInfo;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -723,7 +725,7 @@ TMB_ROUTINE(0x160eb0, "InitPlayerLives__5Shell", calls, none)
     constexpr uint32_t kShellPart = 0x18000;
     const auto lives = [&](uint32_t value) { // the first, v0 this + 0x18000
         call.leave(v0, call.reg(a1) + kShellPart);
-        call.write<uint32_t>(call.reg(v0) + 0x2370, value);
+        as<ShellInfo>(call.reg(v0) - 0x18000)->playerLives0 = value;
     };
     if (call.from == kFirstTwo)
         goto firstTwo;
@@ -749,7 +751,7 @@ TMB_ROUTINE(0x160eb0, "InitPlayerLives__5Shell", calls, none)
             }
         }
         call.leave(v0, call.reg(a1) + kShellPart);
-        call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+        call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
         call.leave(v1, call.reg64(a0) < 9 ? 1 : 0);
         call.leave(v0, 0x4e0000);
         if (call.reg64(v1) == 0)
@@ -851,11 +853,11 @@ TMB_ROUTINE(0x160100, "EvaluateOnePlayerChallengeStatus__5Shelli", calls, none)
         {
             call.leave(v1, kShellPart);
             call.leave(s0, call.reg(s1) + kShellPart);
-            const uint32_t left = call.read<uint32_t>(call.reg(s0) + 0x2370);
+            const uint32_t left = as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives0;
             call.leave(a0, cameraView());
             call.leave(v0, 6);
             call.leave(v1, left - 1);
-            call.write<uint32_t>(call.reg(s0) + 0x2370, call.reg(v1));
+            as<ShellInfo>(call.reg(s0) - 0x18000)->playerLives0 = call.reg(v1);
             if (call.reg(a0) == 6)
             {
                 call.move(a0, a1);
@@ -919,7 +921,7 @@ viewed:
 restarted:
     call.leave(v1, 1);
     call.leave(v0, call.reg(s1) + kShellPart);
-    call.write<uint32_t>(call.reg(v0) + 0x2380, 1);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning = 1;
     close();
 }
 TMB_RESUMES(0x160100, 0x160160u, 0x160198u, 0x160200u);
@@ -952,7 +954,7 @@ TMB_ROUTINE(0x1624d8, "InitMenuItemsBefore__5Shell", calls, none)
         call.move(s1, a0);
         call.leave(v0, call.reg(s1) + kShellPart);
         call.leave(a1, 0);
-        call.write<uint32_t>(call.reg(v0) + 0x1da0, 0);
+        as<ShellInfo>(call.reg(v0) - 0x18000)->menuItemTotal = 0;
         call.leave(t0, 1);
         call.leave(t7, call.reg(v0) + 0x1be4);
         call.leave(t6, call.reg(v0) + 0x1a50);
@@ -1713,7 +1715,7 @@ TMB_ROUTINE(0x161ea0, "LoadLevelDB__5Shell", calls, none)
     call.move(s0, a0);
     call.leave(v0, call.reg(s0) + call.reg(v0));
     call.leave(v1, 0x15);
-    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 21);
     if (call.reg64(a2) != call.reg64(v1))
         goto notMode15;
@@ -1784,7 +1786,7 @@ whichLength:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.move(a0, s1);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    call.leave(a1, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
     call.leave(a1, call.reg(a1) << 4);
     call.leave(a1, call.reg(a1) + call.reg(v1));
     if (call.callGuest(8, kStrcpy, kWhichSet)) return;
@@ -1888,8 +1890,8 @@ inputOff:
     call.leave(a0, 2);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, call.reg(s0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x2354));
-    call.write<uint32_t>(call.reg(a1) + 0x2358, call.reg(v1));
+    call.leave(v1, as<ShellInfo>(call.reg(a1) - 0x18000)->level);
+    as<ShellInfo>(call.reg(a1) - 0x18000)->previousLevel = call.reg(v1);
     if (call.reg64(s1) != call.reg64(a0))
         goto notTwo;
     call.leave(a0, 0);
@@ -1901,7 +1903,7 @@ notTwo:
     call.leave(v0, 6);
     if (call.reg64(s1) != call.reg64(v0))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x235c));
+        call.leave(v1, as<ShellInfo>(call.reg(a1) - 0x18000)->gameMode);
         goto byKind;
     }
     call.leave(a0, 0x10);
@@ -4157,7 +4159,7 @@ TMB_ROUTINE(0x15ebc0, "RandomlySelectAI__5Shelliii", calls, none)
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     call.leave(a0, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noPlayers;
@@ -4196,7 +4198,7 @@ nextPlayerId:
     call.move(a0, t1);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v1, call.reg(t3) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(a3, 0);
     if (call.reg64(v0) != 0)
@@ -4214,7 +4216,7 @@ lastId:
     call.leave(a0, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x21c4));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->carLocked14);
     if (call.reg64(v1) == call.reg64(a0))
     {
         call.leave(v0, 0xffffffff);
@@ -4235,7 +4237,7 @@ kindSeven:
     call.leave(a0, 7);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(v0, 0x10000);
     if (call.reg64(v1) != call.reg64(a0))
         goto toChosen;
@@ -4440,10 +4442,10 @@ types:
     call.leave(a2, sdata->game);
     call.leave(a0, call.reg(a3) + call.reg(a0));
     call.leave(v0, 0x1b0000);
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x2360));
+    call.leave(a1, as<ShellInfo>(call.reg(a0) - 0x18000)->numPlayers);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount = call.reg(a1);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2360));
+    call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x18000)->numPlayers);
     call.leave(s5, 0x10000);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto aiCars;
@@ -4537,7 +4539,7 @@ playerCarNew:
 nextPlayer:
     call.move(s0, s2);
     call.leave(v1, call.reg(a3) + call.reg(s5));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(a2, call.reg(s0) << 2);
     if (call.reg64(v0) != 0)
@@ -4553,9 +4555,9 @@ aiCars:
     call.leave(a0, call.reg(a2) + call.reg(a0));
     call.leave(v1, call.reg(a3) + call.reg(v1));
     call.leave(t0, 0);
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2368));
+    call.leave(a1, as<ShellInfo>(call.reg(v1) - 0x18000)->numAiCars);
     as<TheGame>(call.reg(a0) - 0x1b0000)->aiCarCount = call.reg(a1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2368));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->numAiCars);
     call.leave(a3, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto toFodder;
@@ -4639,7 +4641,7 @@ aICarNew:
 nextAI:
     call.move(t0, s2);
     call.leave(v1, call.reg(v1) + call.reg(s6));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2368));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->numAiCars);
     call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(v0)));
     call.move(a3, s3);
     if (call.reg64(v0) != 0)
@@ -4725,172 +4727,172 @@ afterShellSound:
     call.leave(a0, 7);
     call.leave(v1, 3);
     call.leave(a2, 0x29a);
-    call.write<uint32_t>(call.reg(s0) + 0x2398, call.reg(v1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->twoPlayerBestOf = call.reg(v1);
     call.leave(a3, 0x370);
-    call.write<uint32_t>(call.reg(s0) + 0x1df0, call.reg(a0));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel5 = call.reg(a0);
     call.leave(v1, 0x400);
-    call.write<uint32_t>(call.reg(s0) + 0x1e24, call.reg(a1));
-    call.write<uint32_t>(call.reg(s0) + 0x1e28, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x238c, call.reg(a2));
-    call.write<uint32_t>(call.reg(s0) + 0x1ddc, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x1de0, call.reg(a0));
-    call.write<uint32_t>(call.reg(s0) + 0x1de4, call.reg(a0));
-    call.write<uint32_t>(call.reg(s0) + 0x1de8, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x1dec, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x1df4, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x1df8, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x1dfc, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x1e00, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x1e04, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x1e08, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x1e0c, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x1e10, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x1e14, call.reg(a1));
-    call.write<uint32_t>(call.reg(s0) + 0x1e2c, call.reg(a1));
-    call.write<uint32_t>(call.reg(s0) + 0x1e18, call.reg(a1));
-    call.write<uint32_t>(call.reg(s0) + 0x1e1c, call.reg(a1));
-    call.write<uint32_t>(call.reg(s0) + 0x1e20, call.reg(a1));
-    call.write<uint32_t>(call.reg(s0) + 0x2380, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2384, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2388, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2360, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x239c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x23a4, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2364, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2390, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x1e34, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x1e38, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x1e3c, 0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel18 = call.reg(a1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel19 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->lastManStandingRounds = call.reg(a2);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel0 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel1 = call.reg(a0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel2 = call.reg(a0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel3 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel4 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel6 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel7 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel8 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel9 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel10 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel11 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel12 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel13 = call.reg(v0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel14 = call.reg(a1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel20 = call.reg(a1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel15 = call.reg(a1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel16 = call.reg(a1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountLevel17 = call.reg(a1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->gameRunning = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->stayInGame = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->u_1a388 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->numPlayers = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->nextChooserRule = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->roundWinner = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->backFromGame = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->monoSound = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->enduranceAiIndex = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->enduranceKills = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->enduranceBest = 0;
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 0x2178, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x217c, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->vibration0 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->vibration1 = call.reg(s1);
     f[12] = f[0];
-    call.write<uint32_t>(call.reg(s0) + 0x2180, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2184, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x1e40, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x1e44, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x216c, call.reg(a3));
-    call.write<uint32_t>(call.reg(s0) + 0x2170, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x2174, f[0]);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->vibration2 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->vibration3 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->lastManRounds0 = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->lastManRounds1 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->sfxVolume = call.reg(a3);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->musicVolume = call.reg(v1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->brightness = f[0];
     if (call.callGuest(8, kViewSetAmbientFactor, kAmbient)) return;
 ambient:
-    call.write<uint32_t>(call.reg(s0) + 0x21b0, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked9 = call.reg(s1);
     call.leave(v1, 2);
-    call.write<uint32_t>(call.reg(s0) + 0x21b4, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked10 = call.reg(s1);
     call.leave(s6, 0x100);
-    call.write<uint32_t>(call.reg(s0) + 0x21b8, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked11 = call.reg(s1);
     call.leave(s5, 0xe0);
-    call.write<uint32_t>(call.reg(s0) + 0x21bc, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked12 = call.reg(s1);
     call.leave(s4, 0x60);
-    call.write<uint32_t>(call.reg(s0) + 0x21c4, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked14 = call.reg(s1);
     call.leave(s3, 0x140);
-    call.write<uint32_t>(call.reg(s0) + 0x21c8, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked15 = call.reg(s1);
     call.leave(t7, 0x20);
-    call.write<uint32_t>(call.reg(s0) + 0x21d4, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked2 = call.reg(s1);
     call.leave(t6, 0xa0);
-    call.write<uint32_t>(call.reg(s0) + 0x21d8, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked3 = call.reg(s1);
     call.leave(t5, 0x80);
-    call.write<uint32_t>(call.reg(s0) + 0x21dc, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked4 = call.reg(s1);
     call.leave(t4, 0x1a0);
-    call.write<uint32_t>(call.reg(s0) + 0x21e8, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked7 = call.reg(s1);
     call.leave(t3, 0x120);
-    call.write<uint32_t>(call.reg(s0) + 0x21f0, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked9 = call.reg(s1);
     call.leave(t2, 0x40);
-    call.write<uint32_t>(call.reg(s0) + 0x21f8, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked11 = call.reg(s1);
     call.leave(t1, 0x160);
-    call.write<uint32_t>(call.reg(s0) + 0x2200, call.reg(s1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked13 = call.reg(s1);
     call.leave(t0, 0x180);
-    call.write<uint32_t>(call.reg(s0) + 0x2394, 0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->u_1a394 = 0;
     call.leave(a3, 0x1c0);
-    call.write<uint32_t>(call.reg(s0) + 0x2308, 0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyBeaten = 0;
     call.leave(a2, 0xc0);
-    call.write<uint32_t>(call.reg(s0) + 0x2188, 0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->unlockPending = 0;
     call.leave(a1, 0x1e0);
-    call.write<uint32_t>(call.reg(s0) + 0x218c, 0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked0 = 0;
     call.leave(a0, 0x200);
-    call.write<uint32_t>(call.reg(s0) + 0x2190, 0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked1 = 0;
     call.move(v0, s2);
-    call.write<uint32_t>(call.reg(s0) + 0x2194, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2198, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x219c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21a0, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21a4, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21a8, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21ac, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21c0, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21cc, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21d0, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21e0, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21e4, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21ec, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21f4, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x21fc, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2204, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2288, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x2208, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2214, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2218, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x221c, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2244, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2248, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x224c, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x2250, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x2258, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x225c, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2260, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2264, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2268, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x226c, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2270, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2274, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2278, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x227c, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x2280, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x2284, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x220c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2210, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2220, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2224, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2228, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x222c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2230, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2234, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2238, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x223c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2240, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2254, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x228c, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x22c4, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x22c8, call.reg(s6));
-    call.write<uint32_t>(call.reg(s0) + 0x22cc, call.reg(s5));
-    call.write<uint32_t>(call.reg(s0) + 0x22d0, call.reg(s4));
-    call.write<uint32_t>(call.reg(s0) + 0x22d4, call.reg(s3));
-    call.write<uint32_t>(call.reg(s0) + 0x2290, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2294, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2298, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x229c, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x22a0, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x22a4, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x22a8, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x22ac, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x22b0, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x22b4, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x22b8, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x22bc, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x22c0, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x2304, call.reg(a0));
-    call.write<uint32_t>(call.reg(s0) + 0x22d8, call.reg(t7));
-    call.write<uint32_t>(call.reg(s0) + 0x22dc, call.reg(t6));
-    call.write<uint32_t>(call.reg(s0) + 0x22e0, call.reg(t5));
-    call.write<uint32_t>(call.reg(s0) + 0x22e4, call.reg(t4));
-    call.write<uint32_t>(call.reg(s0) + 0x22e8, call.reg(t3));
-    call.write<uint32_t>(call.reg(s0) + 0x22ec, call.reg(t2));
-    call.write<uint32_t>(call.reg(s0) + 0x22f0, call.reg(t1));
-    call.write<uint32_t>(call.reg(s0) + 0x22f4, call.reg(t0));
-    call.write<uint32_t>(call.reg(s0) + 0x22f8, call.reg(a3));
-    call.write<uint32_t>(call.reg(s0) + 0x22fc, call.reg(a2));
-    call.write<uint32_t>(call.reg(s0) + 0x2300, call.reg(a1));
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked2 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked3 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked4 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked5 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked6 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked7 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked8 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carLocked13 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked0 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked1 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked5 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked6 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked8 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked10 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked12 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked14 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State12 = call.reg(v1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked15 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked18 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked19 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked20 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State9 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State10 = call.reg(v1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State11 = call.reg(v1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State12 = call.reg(v1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State0 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State1 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State2 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State3 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State4 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State5 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State6 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State7 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State8 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State9 = call.reg(v1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State10 = call.reg(v1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State11 = call.reg(v1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked16 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked17 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State0 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State1 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State2 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State3 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State4 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State5 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State6 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State7 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State8 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie1State13 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie2State13 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State13 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId0 = call.reg(s6);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId1 = call.reg(s5);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId2 = call.reg(s4);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId3 = call.reg(s3);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State0 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State1 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State2 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State3 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State4 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State5 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State6 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State7 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State8 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State9 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State10 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State11 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->storyMovie3State12 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId15 = call.reg(a0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId4 = call.reg(t7);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId5 = call.reg(t6);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId6 = call.reg(t5);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId7 = call.reg(t4);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId8 = call.reg(t3);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId9 = call.reg(t2);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId10 = call.reg(t1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId11 = call.reg(t0);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId12 = call.reg(a3);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId13 = call.reg(a2);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->carSelectId14 = call.reg(a1);
     return finish();
 }
 TMB_RESUMES(0x15f270, 0x15f2acu, 0x15f2bcu, 0x15f2ccu, 0x15f2dcu, 0x15f3c0u);
@@ -5350,7 +5352,7 @@ TMB_ROUTINE(0x1615a8, "LoadLevelResTexture__5Shell", calls, none)
     call.move(s3, a0);
     call.leave(v0, call.reg(s3) + call.reg(v0));
     call.leave(v1, 0x15);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 21);
     if (call.reg64(a0) != call.reg64(v1))
         goto notMode15;
@@ -5404,10 +5406,10 @@ levelNoted:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 7);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x2360));
+        call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
         goto players;
     }
     call.leave(s2, 0x10000);
@@ -5531,14 +5533,14 @@ player:
     if (call.reg64(v0) == 0)
         goto unknownPlayerCar;
     call.leave(v1, 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x235c));
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->gameMode);
     {
         const bool c = call.reg64(v0) == call.reg64(v1);
         call.leave(v0, 0x1e0);
         if (c)
             goto byCar;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) != 0)
     {
@@ -5600,7 +5602,7 @@ playerNext:
     call.leave(a3, sdata->shell);
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v1, call.reg(a3) + call.reg(s4));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s2, call.reg(s2) + 4);
     if (call.reg64(v0) != 0)
@@ -5614,7 +5616,7 @@ aiCountByKind:
     call.leave(v1, 2);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(v0, 1);
     if (call.reg64(a0) == call.reg64(v1))
         goto aiStory;
@@ -5635,7 +5637,7 @@ aiStory:
     call.leave(a0, 0x14);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
     call.leave(v0, 0x10000);
     if (call.reg64(v1) != call.reg64(a0))
         goto aiFromShell;
@@ -5644,7 +5646,7 @@ aiStory:
 aiFromShell:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(s4, call.read<uint32_t>(call.reg(v0) + 0x2368));
+    call.leave(s4, as<ShellInfo>(call.reg(v0) - 0x18000)->numAiCars);
 ai:
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(s4)) <= 0)
@@ -5813,7 +5815,7 @@ TMB_ROUTINE(0x161a28, "LoadLevelTexture__5Shell", calls, none)
     call.move(s3, a0);
     call.leave(v0, call.reg(s3) + call.reg(v0));
     call.leave(v1, 0x15);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 21);
     if (call.reg64(a0) != call.reg64(v1))
         goto notMode15;
@@ -5867,10 +5869,10 @@ levelNoted:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 7);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x2360));
+        call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
         goto players;
     }
     call.leave(s2, 0x10000);
@@ -5994,14 +5996,14 @@ player:
     if (call.reg64(v0) == 0)
         goto unknownPlayerCar;
     call.leave(v1, 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x235c));
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->gameMode);
     {
         const bool c = call.reg64(v0) == call.reg64(v1);
         call.leave(v0, 0x1e0);
         if (c)
             goto byCar;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) != 0)
     {
@@ -6063,7 +6065,7 @@ playerNext:
     call.leave(a3, sdata->shell);
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v1, call.reg(a3) + call.reg(s4));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s2, call.reg(s2) + 4);
     if (call.reg64(v0) != 0)
@@ -6077,7 +6079,7 @@ aiCountByKind:
     call.leave(v1, 2);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(v0, 1);
     if (call.reg64(a0) == call.reg64(v1))
         goto aiStory;
@@ -6098,7 +6100,7 @@ aiStory:
     call.leave(a0, 0x14);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
     call.leave(v0, 0x10000);
     if (call.reg64(v1) != call.reg64(a0))
         goto aiFromShell;
@@ -6107,7 +6109,7 @@ aiStory:
 aiFromShell:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(s4, call.read<uint32_t>(call.reg(v0) + 0x2368));
+    call.leave(s4, as<ShellInfo>(call.reg(v0) - 0x18000)->numAiCars);
 ai:
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(s4)) <= 0)
@@ -6281,10 +6283,10 @@ TMB_ROUTINE(0x162040, "LoadCarsDB__5Shell", calls, none)
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 7);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x2360));
+        call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
         goto players;
     }
     call.leave(s2, 0x10000);
@@ -6414,14 +6416,14 @@ player:
     if (call.reg64(v0) == 0)
         goto unknownPlayerCar;
     call.leave(v1, 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x235c));
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->gameMode);
     {
         const bool c = call.reg64(v0) == call.reg64(v1);
         call.leave(v0, 0x1e0);
         if (c)
             goto byCar;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) != 0)
     {
@@ -6489,7 +6491,7 @@ playerNext:
     call.leave(a3, sdata->shell);
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v1, call.reg(a3) + call.reg(s4));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s2, call.reg(s2) + 4);
     if (call.reg64(v0) != 0)
@@ -6503,7 +6505,7 @@ aiCountByKind:
     call.leave(v1, 2);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(v0, 1);
     if (call.reg64(a0) == call.reg64(v1))
         goto aiStory;
@@ -6524,7 +6526,7 @@ aiStory:
     call.leave(a0, 0x14);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->level);
     call.leave(v0, 0x10000);
     if (call.reg64(v1) != call.reg64(a0))
         goto aiFromShell;
@@ -6533,7 +6535,7 @@ aiStory:
 aiFromShell:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(s4, call.read<uint32_t>(call.reg(v0) + 0x2368));
+    call.leave(s4, as<ShellInfo>(call.reg(v0) - 0x18000)->numAiCars);
 ai:
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(s4)) <= 0)
@@ -6602,7 +6604,7 @@ nodeMask:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(v1, call.reg(v1) - 0x1);
     call.leave(v0, call.reg64(v1) < 0x8ull);
     {
@@ -6629,7 +6631,7 @@ byPlayers:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.leave(v0, 0x20);
     if (call.reg64(v1) != 0)
@@ -6879,8 +6881,8 @@ barBuilt:
     call.move(a2, s0);
     call.leave(v0, call.reg(self) + call.reg(v0));
     call.move(a3, fromGame);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2368));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->numAiCars);
     call.leave(a0, call.reg(a0) + call.reg(v1));
     if (call.callGuest(8, kInitProgressBar, kBarReady)) return;
 barReady:
@@ -7116,8 +7118,8 @@ initialised:
     call.leave(v0, call.reg(t7) + call.reg(v0));
     sdata->interactives = call.reg(a0);
     call.leave(a2, 0x20);
-    call.write<uint32_t>(call.reg(v0) + 0x232c, call.reg(fp));
-    call.write<uint32_t>(call.reg(v0) + 0x1da4, call.reg(a2));
+    as<ShellInfo>(call.reg(v0) - 0x18000)->playerTeam3 = call.reg(fp);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->playerCar0 = call.reg(a2);
     call.leave(a0, 0x10000000);
     call.leave(v1, 0x1a0000);
     call.write<uint32_t>(call.sp(), call.reg(a0));
@@ -7129,43 +7131,43 @@ initialised:
     call.leave(t0, 0xc0);
     call.leave(t1, 5);
     call.leave(v1, call.reg(t8) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x1db4, call.reg(t2));
+    as<ShellInfo>(call.reg(v0) - 0x18000)->aiCar0 = call.reg(t2);
     call.leave(t6, 0xe10);
-    call.write<uint32_t>(call.reg(v0) + 0x1db8, call.reg(t3));
+    as<ShellInfo>(call.reg(v0) - 0x18000)->aiCar1 = call.reg(t3);
     call.leave(a1, 0x430000);
-    call.write<uint32_t>(call.reg(v0) + 0x1dbc, call.reg(a3));
+    as<ShellInfo>(call.reg(v0) - 0x18000)->aiCar2 = call.reg(a3);
     call.leave(t5, 3);
-    call.write<uint32_t>(call.reg(v0) + 0x1dc0, call.reg(t4));
+    as<ShellInfo>(call.reg(v0) - 0x18000)->aiCar3 = call.reg(t4);
     call.leave(a1, call.reg(a1) - 0x58c0); // shellDestructibles
-    call.write<uint32_t>(call.reg(v0) + 0x1dc4, call.reg(t0));
-    call.write<uint32_t>(call.reg(v0) + 0x2368, call.reg(t1));
+    as<ShellInfo>(call.reg(v0) - 0x18000)->aiCar4 = call.reg(t0);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->numAiCars = call.reg(t1);
     as<TheGame>(call.reg(v1) - 0x1a8000)->mono = 0;
-    call.write<uint32_t>(call.reg(v0) + 0x231c, call.reg(t6));
+    as<ShellInfo>(call.reg(v0) - 0x18000)->u_1a31c = call.reg(t6);
     sdata->destructibles = call.reg(a1);
     call.leave(a0, call.read<uint32_t>(call.sp()));
     sdata->game = call.reg(t8);
     call.leave64(a0, call.reg64(a0) | 0x8030ull);
     sdata->shell = call.reg(t7);
     call.write<uint32_t>(call.sp(), call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x2314, call.reg(t5));
-    call.write<uint32_t>(call.reg(v0) + 0x1da8, call.reg(t2));
-    call.write<uint32_t>(call.reg(v0) + 0x1dac, call.reg(t3));
-    call.write<uint32_t>(call.reg(v0) + 0x1db0, call.reg(t4));
+    as<ShellInfo>(call.reg(v0) - 0x18000)->livesPerTeam = call.reg(t5);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->playerCar1 = call.reg(t2);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->playerCar2 = call.reg(t3);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->playerCar3 = call.reg(t4);
     as<TheGame>(call.reg(v1) - 0x1a8000)->difficulty = call.reg(fp);
     as<TheGame>(call.reg(v1) - 0x1a8000)->controls0 = 0;
     as<TheGame>(call.reg(v1) - 0x1a8000)->controls1 = 0;
     as<TheGame>(call.reg(v1) - 0x1a8000)->controls2 = 0;
     as<TheGame>(call.reg(v1) - 0x1a8000)->controls3 = 0;
-    call.write<uint32_t>(call.reg(v0) + 0x2178, call.reg(fp));
-    call.write<uint32_t>(call.reg(v0) + 0x217c, call.reg(fp));
-    call.write<uint32_t>(call.reg(v0) + 0x2180, call.reg(fp));
-    call.write<uint32_t>(call.reg(v0) + 0x2184, call.reg(fp));
-    call.write<uint32_t>(call.reg(v0) + 0x230c, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2310, call.reg(t5));
-    call.write<uint32_t>(call.reg(v0) + 0x2318, call.reg(t6));
-    call.write<uint32_t>(call.reg(v0) + 0x2320, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2324, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x2328, call.reg(fp));
+    as<ShellInfo>(call.reg(v0) - 0x18000)->vibration0 = call.reg(fp);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->vibration1 = call.reg(fp);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->vibration2 = call.reg(fp);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->vibration3 = call.reg(fp);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->fourPlayerDmMode = 0;
+    as<ShellInfo>(call.reg(v0) - 0x18000)->killsToWin = call.reg(t5);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->u_1a318 = call.reg(t6);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->playerTeam0 = 0;
+    as<ShellInfo>(call.reg(v0) - 0x18000)->playerTeam1 = 0;
+    as<ShellInfo>(call.reg(v0) - 0x18000)->playerTeam2 = call.reg(fp);
     if (call.callGuest(8, kFileInitializeCd, kCdReady)) return;
 cdReady:
     if (call.callGuest(8, kInputInit, kInputReady))
@@ -7201,7 +7203,7 @@ mpStatsReset:
 statsReset:
     call.leave(a0, sdata->shell);
     call.leave(v0, call.reg(a0) + call.reg(s6));
-    call.write<uint32_t>(call.reg(v0) + 0x2384, call.reg(fp));
+    as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame = call.reg(fp);
     if (call.callGuest(8, kResetShellOptions, kOptionsReset)) return;
 optionsReset:
     call.leave(v1, sdata->game);
@@ -7211,7 +7213,7 @@ optionsReset:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v0, 9);
     call.leave(a1, call.reg(a0) + call.reg(s6));
-    call.write<uint32_t>(call.reg(a1) + 0x235c, call.reg(v0));
+    as<ShellInfo>(call.reg(a1) - 0x18000)->gameMode = call.reg(v0);
     as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode = call.reg(v0);
     if (call.callGuest(8, kBootInitUi, kUiBooted)) return;
 uiBooted:
@@ -7264,7 +7266,7 @@ synced:
 microcodeSent:
     call.leave(t7, sdata->shell);
     call.leave(v0, call.reg(t7) + call.reg(s6));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2384));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->stayInGame);
     call.leave(a0, sdata->shell);
     if (call.reg64(v1) == 0) { if (call.checkpoint(32, kFrontEnd)) { return; } goto frontEnd; }
     call.leave(s3, 0x10000);
@@ -7273,7 +7275,7 @@ microcodeSent:
 gameLoop:
     call.leave(v0, 1);
     call.leave(v1, sdata->commandLineLevelSelected);
-    call.write<uint32_t>(call.reg(a0) + 0x2380, call.reg(v0));
+    as<ShellInfo>(call.reg(a0) - 0x18000)->gameRunning = call.reg(v0);
     if (call.reg64(v1) == 0)
         goto chosenLevel;
     call.leave(v1, 0x230000);
@@ -7285,7 +7287,7 @@ commandLineLevel:
     call.leave(a0, sdata->shell);
     goto setUpGame;
 chosenLevel:
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x2354));
+    call.leave(a1, as<ShellInfo>(call.reg(a0) - 0x18000)->level);
     call.leave(v1, 0x420000);
     call.leave(v0, call.reg(v1) + 0x6070); // levelName
     call.leave(v1, 0x230000);
@@ -7331,7 +7333,7 @@ playersReady:
     call.leave(v0, call.reg(t8) + call.reg(v0));
     as<TheGame>(call.reg(v0) - 0x1b0000)->levelLoading = 0;
     call.leave(v1, call.reg(v1) + call.reg(s3));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
     call.leave(s1, 0x10000);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto resetGraph;
@@ -7348,7 +7350,7 @@ playerInit:
 playerReady:
     call.leave(v0, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(s1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     call.leave(v1, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(s0, call.reg(s0) + 0xa00);
     if (call.reg64(v1) != 0) { if (call.checkpoint(32, kPlayerLoop)) { return; } goto playerLoop; }
@@ -7370,7 +7372,7 @@ vu1Ready:
 viewsReady:
     call.leave(t7, sdata->shell);
     call.leave(v0, call.reg(t7) + call.reg(s3));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2380));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning);
     if (call.reg64(v1) == 0)
     {
         call.leave(a0, call.reg(t7) + call.reg(soundOffset));
@@ -7401,7 +7403,7 @@ frameDone:
 statusEvaluated:
     call.leave(t7, sdata->shell);
     call.leave(v0, call.reg(t7) + call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2380));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameRunning);
     if (call.reg64(v1) != 0) { if (call.checkpoint(32, kFrameLoop)) { return; } goto frameLoop; }
     call.leave(v0, call.reg(t7) + call.reg(s3));
     call.leave(a0, call.reg(t7) + call.reg(soundOffset));

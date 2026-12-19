@@ -1,6 +1,9 @@
 // TMB decompilation: ui, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/ShellInfo.h"
+using tmb::decomp::as;
+using tmb::decomp::records::ShellInfo;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -3060,7 +3063,7 @@ inputRead:
     call.leave(v1, sdata->shell);
     call.leave(a1, 0);
     call.leave(v0, sdata->up_btn);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x54));
+    call.leave(a0, as<ShellInfo>(call.reg(v1))->modes1PUpArrowSwitch);
     if (call.reg64(v0) == 0)
         call.leave64(s0, call.reg64(s2));
     if (call.callGuest(8, kHierSetSwitch, kUpShown)) return;
@@ -3084,17 +3087,17 @@ move:
 moveSounded:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x58));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->modes1PChoice2Switch);
     if (call.callGuest(8, kHierSetSwitch, kDownCleared)) return;
 downCleared:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->modes1PChoice3Switch);
     if (call.callGuest(8, kHierSetSwitch, kLeftCleared)) return;
 leftCleared:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->modes1PChoice4Switch);
     if (call.callGuest(8, kHierSetSwitch, kRightCleared)) return;
 rightCleared:
     call.leave(a1, sdata->shell);
@@ -3105,12 +3108,12 @@ rightCleared:
     call.leave(a1, call.reg(a2) + call.reg(v0));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(a1) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1be4));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18004)->modes1PChoice);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 5);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x1be8));
+        call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x18000)->modes1PChoice);
         goto inRange;
     }
     call.leave(v0, 2);
@@ -3128,7 +3131,7 @@ inRange:
     goto setDescription;
 setChoice:
     call.leave(v0, 2);
-    call.write<uint32_t>(call.reg(a1) + 0x1be8, call.reg(a0));
+    as<ShellInfo>(call.reg(a1) - 0x18000)->modes1PChoice = call.reg(a0);
     if (call.reg64(a0) != call.reg64(v0))
         goto notChoice2;
     sdata->whichModeDescription = call.reg(s2);
@@ -3208,10 +3211,10 @@ notChoice2Picked:
     call.leave(v0, call.reg(a0) << 2);
     if (call.reg64(v1) != call.reg64(s1))
         goto checkChoice4;
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x234));
+    call.leave(a0, as<ShellInfo>(call.reg(a1))->aiSelItem1Switch);
     call.leave(a1, 1);
-    call.write<uint32_t>(call.reg(a2) + 0x235c, call.reg(t0));
-    call.write<uint32_t>(call.reg(a2) + 0x2360, call.reg(s2));
+    as<ShellInfo>(call.reg(a2) - 0x18000)->gameMode = call.reg(t0);
+    as<ShellInfo>(call.reg(a2) - 0x18000)->numPlayers = call.reg(s2);
     if (call.callGuest(8, kHierSetSwitch, kChoice3Switch)) return;
 choice3Switch:
     call.leave(a1, sdata->shell);
@@ -3221,7 +3224,7 @@ checkChoice4:
     call.leave(a2, call.reg(a1) + call.reg(s0));
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(a0, 4);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1be4));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18004)->modes1PChoice);
     if (call.reg64(v1) != call.reg64(a0))
     {
         sdata->nextMovie = call.reg(s1);
@@ -3335,7 +3338,7 @@ TMB_ROUTINE(0x19a710, "uiFilmClutter__FP8_fvectorT0", calls, none)
 framePicked:
     call.leave(v1, sdata->shell);
     call.move(a1, v0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(a0, as<ShellInfo>(call.reg(v1))->titleFilmClutterSwitch);
     if (call.callGuest(8, kHierSetSwitch, kFrameShown)) return;
 frameShown:
     call.leave(at, 0xc2480000); // -50.0f
@@ -3348,7 +3351,7 @@ offsetPicked:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x18000)->gameMode);
     f[4] = f[0];
     if (call.reg64(a0) == 0)
         goto loading;
@@ -3361,7 +3364,7 @@ loading:
     call.leave(at, 0x447a0000); // 1000.0f
     f[1] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[4], f[0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x1fc0)->clutterBCs);
     f[1] = bozo::fadd(ctx, f[4], f[1]);
     call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
@@ -3370,8 +3373,8 @@ byScreen:
     call.move(a0, v1);
     if (call.reg64(v1) != 0)
         goto notScreen0;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2110)->clutterACs);
+    call.leave(v1, as<ShellInfo>(call.reg(s1) - 0x1fc0)->clutterBCs);
     call.write<uint32_t>(call.reg(v0) + 0x10, 0);
     call.write<uint32_t>(call.reg(v0) + 0x18, 0);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
@@ -3414,7 +3417,7 @@ notScreen2:
     f[2] = call.reg(at);
     call.leave(at, 0xc4fa0000); // -2000.0f
     f[0] = call.reg(at);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x2110)->clutterACs);
     goto corner;
 notScreen16:
     {
@@ -3489,11 +3492,11 @@ notScreen5:
 corner2000:
     call.leave(at, 0xc47a0000); // -1000.0f
     f[0] = call.reg(at);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x2110)->clutterACs);
 corner:
     f[3] = bozo::fadd(ctx, f[4], f[2]);
     f[1] = bozo::fadd(ctx, f[4], f[0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x1fc0)->clutterBCs);
     call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
     call.write<uint32_t>(call.reg(v1) + 0x10, f[2]);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
@@ -3538,10 +3541,10 @@ notScreen9:
     f[1] = call.reg(at);
 side:
     f[0] = 0;
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x2110)->clutterACs);
     f[2] = bozo::fadd(ctx, f[4], f[1]);
     f[0] = bozo::fadd(ctx, f[4], f[0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x1fc0)->clutterBCs);
     call.write<uint32_t>(call.reg(v1) + 0x18, 0);
     call.write<uint32_t>(call.reg(v1) + 0x10, f[1]);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
@@ -4122,23 +4125,23 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
     call.leave(a1, 0x10000);
     f[0] = call.read<uint32_t>(0x4f94c4); // 3000.0f
     call.leave64(a1, call.reg64(a1) | 0x7200ull);
-    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x20));
+    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x171a0)->loadingItem3Cs);
     call.leave(a1, call.reg(t2) + call.reg(a1));
-    call.leave(a3, call.read<uint32_t>(call.reg(v1) + 0x20));
+    call.leave(a3, as<ShellInfo>(call.reg(v1) - 0x17140)->loadingItem1Cs);
     call.leave(v0, 0x10000);
     call.write<uint32_t>(call.reg(a2) + 0x18, f[0]);
     call.leave64(v0, call.reg64(v0) | 0x7170ull);
     call.leave(v1, 0x10000);
-    call.leave(a2, call.read<uint32_t>(call.reg(a1) + 0x20));
+    call.leave(a2, as<ShellInfo>(call.reg(a1) - 0x17200)->loadingItem5Cs);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     call.leave64(v1, call.reg64(v1) | 0x7230ull);
     call.write<uint32_t>(call.reg(a3) + 0x18, 0);
     call.leave(v1, call.reg(t2) + call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x20));
+    call.leave(a1, as<ShellInfo>(call.reg(v0) - 0x17170)->loadBarCCs);
     call.leave(t0, 0x480000);
     call.write<uint32_t>(call.reg(a2) + 0x18, 0);
     call.leave(a3, 0x480000);
-    call.leave(t1, call.read<uint32_t>(call.reg(v1) + 0x20));
+    call.leave(t1, as<ShellInfo>(call.reg(v1) - 0x17230)->loadBarBCs);
     call.leave(a2, 0x480000);
     call.write<uint32_t>(call.reg(a1) + 0x18, 0);
     call.leave(v1, call.reg(t0) + 0x6238); // pov_x
@@ -4284,180 +4287,180 @@ nextScreen:
     call.leave(v1, call.reg(t2) + call.reg(s0));
     call.leave(a2, 2);
     call.leave(v0, 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(t2) + 8));
-    call.write<uint32_t>(call.reg(v1) + 0x1bf0, call.reg(v0));
+    call.leave(a0, as<ShellInfo>(call.reg(t2))->titleOnePlayerSwitch);
+    as<ShellInfo>(call.reg(v1) - 0x18000)->carSelChoice = call.reg(v0);
     call.leave(a1, 1);
-    call.write<uint32_t>(call.reg(v1) + 0x1bec, call.reg(a2));
-    call.write<uint32_t>(call.reg(v1) + 0x1be4, call.reg(a2));
-    call.write<uint32_t>(call.reg(v1) + 0x1be8, call.reg(a2));
+    as<ShellInfo>(call.reg(v1) - 0x18000)->modesMPChoice = call.reg(a2);
+    as<ShellInfo>(call.reg(v1) - 0x18000)->titleChoice = call.reg(a2);
+    as<ShellInfo>(call.reg(v1) - 0x18000)->modes1PChoice = call.reg(a2);
     if (call.callGuest(8, kHierSetSwitch, kSwitch08Set)) return;
 switch08Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->titleItem7Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch1cSet)) return;
 switch1cSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x54));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->modes1PUpArrowSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch54Set)) return;
 switch54Set:
     call.leave(a2, sdata->shell);
     call.leave(a1, 1);
     call.leave(v1, call.reg(a2) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1be8));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->modes1PChoice);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a2, call.reg(a2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x50));
+    call.leave(a0, as<ShellInfo>(call.reg(a2) - 0x8)->modes1PChoice2Switch);
     if (call.callGuest(8, kHierSetSwitch, kScreen1ChoiceSet)) return;
 screen1ChoiceSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xa4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->modesMPCursorSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitchA4Set)) return;
 switchA4Set:
     call.leave(a2, sdata->shell);
     call.leave(a1, 1);
     call.leave(v1, call.reg(a2) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1bec));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->modesMPChoice);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a2, call.reg(a2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0xa0));
+    call.leave(a0, as<ShellInfo>(call.reg(a2) - 0x8)->modesMPDeathMatchSwitch);
     if (call.callGuest(8, kHierSetSwitch, kScreen2ChoiceSet)) return;
 screen2ChoiceSet:
     call.leave(a2, sdata->shell);
     call.leave(a1, 0);
     call.leave(v1, call.reg(a2) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1be8));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->modes1PChoice);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a2, call.reg(a2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x320));
+    call.leave(a0, as<ShellInfo>(call.reg(a2) - 0x8)->optionsSlider1Switch);
     if (call.callGuest(8, kHierSetSwitch, kScreen10ChoiceSet)) return;
 screen10ChoiceSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x324));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->optionsItem1Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch324Set)) return;
 switch324Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->optionsSlider2Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch32cSet)) return;
 switch32cSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x330));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->optionsSlider3Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch330Set)) return;
 switch330Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x334));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->optionsFrame1Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch334Set)) return;
 switch334Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x338));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->optionsFrame2Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch338Set)) return;
 switch338Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x33c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->optionsFrame3Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch33cSet)) return;
 switch33cSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6e4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsUpArrowSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch6e4Set)) return;
 switch6e4Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6e8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsFocusSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch6e8Set)) return;
 switch6e8Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6ec));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsBestOfSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch6ecSet)) return;
 switch6ecSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f0));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsKills3PSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch6f0Set)) return;
 switch6f0Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsLives3PSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch6f4Set)) return;
 switch6f4Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsKills4PSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch6f8Set)) return;
 switch6f8Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6fc));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsLives4PSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch6fcSet)) return;
 switch6fcSet:
     call.leave(a2, sdata->shell);
     call.leave(a1, sdata->currentCar);
     call.leave(v1, call.reg(a2) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1bf0));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->carSelChoice);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a2, call.reg(a2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0xf0));
+    call.leave(a0, as<ShellInfo>(call.reg(a2) - 0xc)->carSelCarSwitch);
     if (call.callGuest(8, kHierSetSwitch, kScreen3CarSet)) return;
 screen3CarSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelStatsSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch10cSet)) return;
 switch10cSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0x10);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x108));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelInfoSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch108Set)) return;
 switch108Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelRightArrowSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch100Set)) return;
 switch100Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x240));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelArrowSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch240Set)) return;
 switch240Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelRightArrowSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch19cSet)) return;
 switch19cSet:
     call.leave(a1, sdata->shell);
     call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x964));
+    call.leave(a0, as<ShellInfo>(call.reg(a1))->poster1Switch);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2220));
+    call.leave(a1, as<ShellInfo>(call.reg(v1) - 0x18000)->storyMovie1State0);
     if (call.callGuest(8, kHierSetSwitch, kPoster964Set)) return;
 poster964Set:
     call.leave(a1, sdata->shell);
     call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x968));
+    call.leave(a0, as<ShellInfo>(call.reg(a1))->poster2Switch);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2258));
+    call.leave(a1, as<ShellInfo>(call.reg(v1) - 0x18000)->storyMovie2State0);
     if (call.callGuest(8, kHierSetSwitch, kPoster968Set)) return;
 poster968Set:
     call.leave(a1, sdata->shell);
     call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x96c));
+    call.leave(a0, as<ShellInfo>(call.reg(a1))->poster3Switch);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2290));
+    call.leave(a1, as<ShellInfo>(call.reg(v1) - 0x18000)->storyMovie3State0);
     if (call.callGuest(8, kHierSetSwitch, kPoster96cSet)) return;
 poster96cSet:
     call.leave(v1, sdata->currentPoster);
@@ -4489,39 +4492,39 @@ checkPoster968:
 poster968Forced:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x144));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->statBarControlSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch144Set)) return;
 switch144Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x148));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->statBarSpeedSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch148Set)) return;
 switch148Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x14c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->statBarArmorSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch14cSet)) return;
 switch14cSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x150));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->statBarSpecialSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch150Set)) return;
 switch150Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x194));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelItem1Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch194Set)) return;
 switch194Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1a0));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelItem4Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch1a0Set)) return;
 switch1a0Set:
     call.leave(a0, sdata->shell);
     call.leave(v1, call.reg(a0) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x198));
+    call.leave(a0, as<ShellInfo>(call.reg(a0))->lvlSelLevelSwitch);
     if (call.reg64(v0) != 0)
         goto clear198;
     call.leave(a1, 7);
@@ -4536,92 +4539,92 @@ switch198Cleared:
     call.leave(v0, sdata->shell);
 set234:
     call.leave(a1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x234));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelItem1Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch234Set)) return;
 switch234Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelCountSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch248Set)) return;
 switch248Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x250));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen0Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch250Set)) return;
 switch250Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x254));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen1Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch254Set)) return;
 switch254Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x258));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen2Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch258Set)) return;
 switch258Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x25c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen3Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch25cSet)) return;
 switch25cSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x260));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen4Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch260Set)) return;
 switch260Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x264));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen5Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch264Set)) return;
 switch264Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x268));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen6Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch268Set)) return;
 switch268Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x26c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen7Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch26cSet)) return;
 switch26cSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x270));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen8Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch270Set)) return;
 switch270Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x274));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen9Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch274Set)) return;
 switch274Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item1Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch1e4Set)) return;
 switch1e4Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item2Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch1e8Set)) return;
 switch1e8Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item3Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch1ecSet)) return;
 switch1ecSet:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item4Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch1f0Set)) return;
 switch1f0Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item5Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch1f4Set)) return;
 switch1f4Set:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item6Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitch1f8Set)) return;
 switch1f8Set:
     f[12] = 0;
@@ -6561,7 +6564,7 @@ TMB_ROUTINE(0x1944b0, "LoadingBarBackground__Fv", calls, none)
     call.leave(a1, call.reg(a1) + 1);
     call.leave64(v1, call.reg64(v1) | 0x7230ull);
     call.leave64(a0, call.reg64(a0) | 0x7170ull);
-    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(s0, call.reg(a3) + 0x2110);
     call.leave(s1, call.reg(a3) + call.reg(v1));
     call.leave(s2, call.reg(a3) + call.reg(a0));
@@ -6575,7 +6578,7 @@ loadBarSet2:
     call.leave(v1, sdata->LoadBarScreenCount);
     goto byCount;
 modeSet:
-    call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x1c38));
+    call.leave(a0, as<ShellInfo>(call.reg(a3))->loadingModeSwitch);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kLoadBarSet1)) return;
 loadBarSet1:
@@ -6808,22 +6811,22 @@ old18Switch9:
 old7:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x234));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelItem1Switch);
     if (call.callGuest(8, kHierSetSwitch, kOld7Switch1)) return;
 old7Switch1:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelCountSwitch);
     if (call.callGuest(8, kHierSetSwitch, kOld7Switch2)) return;
 old7Switch2:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0x12);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x23c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelCarSwitch);
     if (call.callGuest(8, kHierSetSwitch, kOld7Switch3)) return;
 old7Switch3:
     call.leave(v0, sdata->shell);
     call.leave(a1, 7);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x240));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelArrowSwitch);
     goto oldMenu;
 old3:
     call.leave(v0, sdata->shell);
@@ -6849,27 +6852,27 @@ oldMenu:
 oldMenuSwitch1:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelStatsSwitch);
     if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch2)) return;
 oldMenuSwitch2:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x144));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->statBarControlSwitch);
     if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch3)) return;
 oldMenuSwitch3:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x148));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->statBarSpeedSwitch);
     if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch4)) return;
 oldMenuSwitch4:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x14c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->statBarArmorSwitch);
     if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch5)) return;
 oldMenuSwitch5:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x150));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->statBarSpecialSwitch);
     if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch6)) return;
 oldMenuSwitch6:
     call.leave(v0, sdata->shell);
@@ -6877,55 +6880,55 @@ oldMenuSwitch6:
 old5:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x194));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelItem1Switch);
     if (call.callGuest(8, kHierSetSwitch, kOld5Switch1)) return;
 old5Switch1:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0x15);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x198));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelLevelSwitch);
     if (call.callGuest(8, kHierSetSwitch, kOld5Switch2)) return;
 old5Switch2:
     call.leave(v0, sdata->shell);
     call.leave(a1, 7);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelRightArrowSwitch);
     if (call.callGuest(8, kHierSetSwitch, kOldScreenCleared)) return;
 oldScreenCleared:
     call.leave(v0, sdata->shell);
 barSwitches:
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item1Switch);
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch1)) return;
 barSwitch1:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item2Switch);
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch2)) return;
 barSwitch2:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item3Switch);
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch3)) return;
 barSwitch3:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item4Switch);
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch4)) return;
 barSwitch4:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item5Switch);
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch5)) return;
 barSwitch5:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item6Switch);
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch6)) return;
 barSwitch6:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2110)->clutterACs);
     call.leave(a2, 3);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v1, as<ShellInfo>(call.reg(s1) - 0x17230)->loadBarBCs);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x20));
+    call.leave(a0, as<ShellInfo>(call.reg(s2) - 0x17170)->loadBarCCs);
     call.write<uint32_t>(call.reg(v1) + 0x10, f[0]);
     call.leave(a1, sdata->LoadBarScreenCount);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
@@ -6952,11 +6955,11 @@ slide:
         if (c)
             goto finished;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x2110)->clutterACs);
     call.leave(at, 0x43480000); // 200.0f
     f[2] = call.reg(at);
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x17230)->loadBarBCs);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x18);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -6978,7 +6981,7 @@ slide:
         goto slideC;
     }
 slideC:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s2) - 0x17170)->loadBarCCs);
     call.leave(at, 0x41a00000); // 20.0f
     f[0] = call.reg(at);
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x18);
@@ -6999,40 +7002,40 @@ slideC:
 slid:
     call.leave(at, 0x447a0000); // 1000.0f
     f[0] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1fe0));
+    call.leave(v0, as<ShellInfo>(call.reg(v1))->clutterBCs);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
     call.write<uint32_t>(call.reg(v0) + 0x10, 0);
     goto slideSwitches;
 cSet:
     call.leave(v1, sdata->shell);
 slideSwitches:
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x1e4));
+    call.leave(a0, as<ShellInfo>(call.reg(v1))->menu6Item1Switch);
     call.leave(a1, 2);
     if (call.callGuest(8, kHierSetSwitch, kSlideSwitch1)) return;
 slideSwitch1:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item2Switch);
     if (call.callGuest(8, kHierSetSwitch, kSlideSwitch2)) return;
 slideSwitch2:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item3Switch);
     if (call.callGuest(8, kHierSetSwitch, kSlideSwitch3)) return;
 slideSwitch3:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item4Switch);
     if (call.callGuest(8, kHierSetSwitch, kSlideSwitch4)) return;
 slideSwitch4:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item5Switch);
     if (call.callGuest(8, kHierSetSwitch, kSlideSwitch5)) return;
 slideSwitch5:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item6Switch);
     finish();
     call.jumpGuest(kHierSetSwitch);
     return;
@@ -7040,11 +7043,11 @@ finished:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) != 0)
         goto restore;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2110)->clutterACs);
     call.leave(at, 0x43480000); // 200.0f
     f[2] = call.reg(at);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(v1, as<ShellInfo>(call.reg(s1) - 0x17230)->loadBarBCs);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
     f[1] = call.read<uint32_t>(call.reg(v1) + 0x18);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
@@ -7055,7 +7058,7 @@ finished:
     call.leave(at, 0x447a0000); // 1000.0f
     f[0] = call.reg(at);
     call.leave(a0, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1fe0));
+    call.leave(v0, as<ShellInfo>(call.reg(v1))->clutterBCs);
     call.leave(a1, 0xc0);
     sdata->LoadBarScreenCount = 0;
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
@@ -7293,7 +7296,7 @@ moveSounded:
     call.leave(v0, sdata->shell);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->titleOnePlayerSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitchCleared1)) return;
 switchCleared1:
     call.leave(v1, sdata->screen);
@@ -7301,7 +7304,7 @@ switchCleared1:
     call.leave(v0, sdata->shell);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->titleMultiPlayerSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitchCleared2)) return;
 switchCleared2:
     call.leave(v1, sdata->screen);
@@ -7309,7 +7312,7 @@ switchCleared2:
     call.leave(v0, sdata->shell);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->titleOptionsSwitch);
     if (call.callGuest(8, kHierSetSwitch, kSwitchCleared3)) return;
 switchCleared3:
     call.leave(v1, sdata->screen);
@@ -7317,7 +7320,7 @@ switchCleared3:
     call.leave(v0, sdata->shell);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x14));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->titleChoice5Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitchCleared4)) return;
 switchCleared4:
     call.leave(v1, sdata->screen);
@@ -7325,7 +7328,7 @@ switchCleared4:
     call.leave(v0, sdata->shell);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x24));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->titleChoice9Switch);
     if (call.callGuest(8, kHierSetSwitch, kSwitchCleared5)) return;
 switchCleared5:
     call.leave(t0, sdata->shell);
@@ -7443,25 +7446,25 @@ notMove:
         call.leave(v0, 3);
         goto notChoice2;
     }
-    call.write<uint32_t>(call.reg(a2) + 0x2360, call.reg(s2));
+    as<ShellInfo>(call.reg(a2) - 0x18000)->numPlayers = call.reg(s2);
     call.leave(a1, 1);
     sdata->nextScreen = call.reg(s2);
     sdata->nextMovie = call.reg(s2);
-    call.write<uint32_t>(call.reg(a2) + 0x1be8, call.reg(v1));
+    as<ShellInfo>(call.reg(a2) - 0x18000)->modes1PChoice = call.reg(v1);
     call.leave(v0, call.read<uint32_t>(call.reg(v0)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x50));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x8)->modes1PChoice2Switch);
     if (call.callGuest(8, kHierSetSwitch, kChoice2Switch)) return;
 choice2Switch:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->modes1PChoice3Switch);
     if (call.callGuest(8, kHierSetSwitch, kChoice2Cleared1)) return;
 choice2Cleared1:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->modes1PChoice4Switch);
     if (call.callGuest(8, kHierSetSwitch, kChoice2Cleared2)) return;
 choice2Cleared2:
     call.leave(v0, sdata->shell);
@@ -7498,27 +7501,27 @@ choice3Pad1Checked:
     call.leave(a0, sdata->screen);
     call.leave(a1, 1);
     call.leave(v1, call.reg(a2) + call.reg(s0));
-    call.write<uint32_t>(call.reg(v1) + 0x2360, call.reg(s1));
+    as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers = call.reg(s1);
     call.leave(a0, call.reg(a0) << 2);
     sdata->nextScreen = call.reg(s1);
     call.leave(a0, call.reg(v1) + call.reg(a0));
     sdata->nextMovie = call.reg(s2);
-    call.write<uint32_t>(call.reg(v1) + 0x1bec, call.reg(s1));
-    call.write<uint32_t>(call.reg(v1) + 0x235c, call.reg(a3));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x1be4));
+    as<ShellInfo>(call.reg(v1) - 0x18000)->modesMPChoice = call.reg(s1);
+    as<ShellInfo>(call.reg(v1) - 0x18000)->gameMode = call.reg(a3);
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->titleChoice);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a2, call.reg(a2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0xa0));
+    call.leave(a0, as<ShellInfo>(call.reg(a2) - 0xc)->modesMPChoice3Switch);
     if (call.callGuest(8, kHierSetSwitch, kChoice3Switch)) return;
 choice3Switch:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xac));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->modesMPChoice3Switch);
     if (call.callGuest(8, kHierSetSwitch, kChoice3Cleared1)) return;
 choice3Cleared1:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xb0));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->modesMPChoice4Switch);
     if (call.callGuest(8, kHierSetSwitch, kChoice3Cleared2)) return;
 choice3Cleared2:
     call.leave(v1, sdata->shell);
@@ -8264,14 +8267,14 @@ showOptions:
     call.leave(a2, 0xffffffff);
     call.leave(v0, sdata->up_btn);
     call.leave(a1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6e4));
+    call.leave(a0, as<ShellInfo>(call.reg(v1))->dmOptionsUpArrowSwitch);
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(a2));
     if (call.callGuest(8, kHierSetSwitch, kUpArrowShown)) return;
 upArrowShown:
     call.leave(v0, sdata->shell);
     call.leave(a1, sdata->whichDeathMatchmodeFocus);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6e8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsFocusSwitch);
     if (call.callGuest(8, kHierSetSwitch, kFocusShown)) return;
 focusShown:
     call.leave(v0, sdata->whichDeathMatchmodeFocus);
@@ -8282,7 +8285,7 @@ focusShown:
             goto bestOfPlain;
     }
     call.leave(a1, sdata->twoP_BestOf_Number);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6ec));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsBestOfSwitch);
     call.leave(a1, call.reg(a1) + 8);
     if (call.callGuest(8, kHierSetSwitch, kBestOfFocusedShown)) return;
 bestOfFocusedShown:
@@ -8290,7 +8293,7 @@ bestOfFocusedShown:
     goto kills3P;
 bestOfPlain:
     call.leave(a1, sdata->twoP_BestOf_Number);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6ec));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsBestOfSwitch);
     if (call.callGuest(8, kHierSetSwitch, kBestOfShown)) return;
 bestOfShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
@@ -8303,7 +8306,7 @@ kills3P:
             goto kills3PPlain;
     }
     call.leave(a1, sdata->killsToCompleteNum_3P);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f0));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsKills3PSwitch);
     call.leave(a1, call.reg(a1) + 8);
     if (call.callGuest(8, kHierSetSwitch, kKills3PFocusedShown)) return;
 kills3PFocusedShown:
@@ -8311,7 +8314,7 @@ kills3PFocusedShown:
     goto lives3P;
 kills3PPlain:
     call.leave(a1, sdata->killsToCompleteNum_3P);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f0));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsKills3PSwitch);
     if (call.callGuest(8, kHierSetSwitch, kKills3PShown)) return;
 kills3PShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
@@ -8324,7 +8327,7 @@ lives3P:
             goto lives3PPlain;
     }
     call.leave(a1, sdata->livesPerTeamNum_3P);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsLives3PSwitch);
     call.leave(a1, call.reg(a1) + 8);
     if (call.callGuest(8, kHierSetSwitch, kLives3PFocusedShown)) return;
 lives3PFocusedShown:
@@ -8332,7 +8335,7 @@ lives3PFocusedShown:
     goto kills4P;
 lives3PPlain:
     call.leave(a1, sdata->livesPerTeamNum_3P);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsLives3PSwitch);
     if (call.callGuest(8, kHierSetSwitch, kLives3PShown)) return;
 lives3PShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
@@ -8345,7 +8348,7 @@ kills4P:
             goto kills4PPlain;
     }
     call.leave(a1, sdata->killsToCompleteNum_4P);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsKills4PSwitch);
     call.leave(a1, call.reg(a1) + 8);
     if (call.callGuest(8, kHierSetSwitch, kKills4PFocusedShown)) return;
 kills4PFocusedShown:
@@ -8353,7 +8356,7 @@ kills4PFocusedShown:
     goto lives4P;
 kills4PPlain:
     call.leave(a1, sdata->killsToCompleteNum_4P);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsKills4PSwitch);
     if (call.callGuest(8, kHierSetSwitch, kKills4PShown)) return;
 kills4PShown:
     call.leave(v1, sdata->whichDeathMatchmodeFocus);
@@ -8374,7 +8377,7 @@ lives4PFocusedShown:
     goto input;
 lives4PPlain:
     call.leave(a1, sdata->livesPerTeamNum_4P);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6fc));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsLives4PSwitch);
     if (call.callGuest(8, kHierSetSwitch, kLives4PShown)) return;
 lives4PShown:
     call.leave(a1, sdata->up_btn);
@@ -8535,7 +8538,7 @@ downWrap:
 downShow:
     call.leave(v0, sdata->shell);
     call.leave(a1, sdata->whichDeathMatchmodeFocus);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6e8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->dmOptionsFocusSwitch);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
@@ -8816,9 +8819,9 @@ xNotLives3P:
     call.leave(a0, sdata->killsToCompleteNum_4P);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x2310, call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x2360, call.reg(a3));
-    call.write<uint32_t>(call.reg(v0) + 0x230c, 0);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->killsToWin = call.reg(a0);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers = call.reg(a3);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->fourPlayerDmMode = 0;
     goto xNext;
 xNotKills4P:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
@@ -9683,7 +9686,7 @@ fieldsCounted:
         goto restore;
     call.leave(v0, sdata->shell);
     call.leave(a1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelStatsSwitch);
     if (call.callGuest(8, kHierSetSwitch, kStatsShown)) return;
 statsShown:
     call.leave(v1, sdata->screen);
@@ -9708,14 +9711,14 @@ statsShown:
             goto statsNotFront;
     }
 statsDepth0:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x2c20)->carStatsCs);
     call.write<uint32_t>(call.reg(v0) + 0x18, 0);
     goto statsPlaced;
 statsNotFront:
     call.leave(a1, sdata->carInfo);
     if (call.reg64(v1) != call.reg64(v0))
         goto checkCarInfo;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x2c20)->carStatsCs);
     call.leave(at, 0xc47a0000); // -1000.0f
     f[0] = call.reg(at);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
@@ -9737,7 +9740,7 @@ checkCarInfo:
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x1f4));
+    call.leave(a0, as<ShellInfo>(call.reg(t0))->menu6Item5Switch);
     if (call.reg64(v1) != call.reg64(a1))
         goto car0NotFlagged;
     call.leave(a1, 2);
@@ -9756,7 +9759,7 @@ car0NotFlagged:
 car0Switch1F4:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item6Switch);
     if (call.callGuest(8, kHierSetSwitch, kCar0Switch1F8)) return;
 car0Switch1F8:
     call.leave(v0, sdata->shell);
@@ -9807,7 +9810,7 @@ car1Switch1F8:
     call.leave(v0, sdata->shell);
     call.leave(a1, sdata->currentCar);
 setCarSwitch:
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x108));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelInfoSwitch);
     if (call.callGuest(8, kHierSetSwitch, kCarSwitchSet)) return;
 carSwitchSet:
     call.leave(t0, sdata->shell);
@@ -9941,26 +9944,26 @@ barTest:
         if (call.checkpoint(32, kBar)) return;
         goto bar;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x144));
+    call.leave(a0, as<ShellInfo>(call.reg(t0))->statBarControlSwitch);
     call.leave(s0, call.reg(t2) + 0x6998);
     call.leave(s3, call.reg(t0) + 0x2ec0);
     if (call.callGuest(8, kHierSetSwitch, kBar0Shown)) return;
 bar0Shown:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x148));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->statBarSpeedSwitch);
     call.leave(s2, call.reg(v0) + 0x2ef0);
     if (call.callGuest(8, kHierSetSwitch, kBar1Shown)) return;
 bar1Shown:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x14c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->statBarArmorSwitch);
     call.leave(s1, call.reg(v0) + 0x2f20);
     if (call.callGuest(8, kHierSetSwitch, kBar2Shown)) return;
 bar2Shown:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x150));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->statBarSpecialSwitch);
     call.leave(s0, call.reg(v0) + 0x2f50);
     if (call.callGuest(8, kHierSetSwitch, kBar3Shown)) return;
 bar3Shown:
@@ -9969,7 +9972,7 @@ bar3Shown:
     call.leave(v0, call.reg64(v0) < 0x2ull);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x20));
+        call.leave(v0, as<ShellInfo>(call.reg(s3) - 0x2ec0)->statBarControlCs);
         goto barsSetDepth0;
     }
     call.leave(v0, 0x1e);
@@ -9986,13 +9989,13 @@ bar3Shown:
             goto barsNotFront;
     }
 barsDepth0:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s3) - 0x2ec0)->statBarControlCs);
 barsSetDepth0:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x20));
+    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x2ef0)->statBarSpeedCs);
     call.write<uint32_t>(call.reg(v0) + 0x18, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(a0, as<ShellInfo>(call.reg(s1) - 0x2f20)->statBarArmorCs);
     call.write<uint32_t>(call.reg(v1) + 0x18, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2f50)->statBarSpecialCs);
     call.write<uint32_t>(call.reg(a0) + 0x18, 0);
     call.write<uint32_t>(call.reg(v0) + 0x18, 0);
     goto done;
@@ -10002,12 +10005,12 @@ barsNotFront:
         goto restore;
     call.leave(at, 0xc47a0000); // -1000.0f
     f[0] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x20));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s3) - 0x2ec0)->statBarControlCs);
+    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x2ef0)->statBarSpeedCs);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20));
+    call.leave(a0, as<ShellInfo>(call.reg(s1) - 0x2f20)->statBarArmorCs);
     call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2f50)->statBarSpecialCs);
     call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
 done:
@@ -11053,7 +11056,7 @@ clearPlayerCar:
     call.write<uint32_t>(call.reg(v0) + 8, 0);
     call.leave(v1, call.reg(s0) + call.reg(v1));
     sdata->currentCar = 0;
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) != 0)
     {
@@ -11177,7 +11180,7 @@ levelChosen:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     call.write<uint32_t>(call.reg(a2) + 4, call.reg(t7));
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2398));
+    call.leave(v0, as<ShellInfo>(call.reg(a3) - 0x18000)->twoPlayerBestOf);
     sdata->blurb_easePercent = f[0];
     sdata->HDMP_easePercent = f[0];
     sdata->milepostSwitch = 0;
@@ -11193,7 +11196,7 @@ bestOfNumber:
     call.leave(a0, 3);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2398));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->twoPlayerBestOf);
     sdata->twoP_BestOf_Number = call.reg(v1);
     if (call.reg64(v1) == call.reg64(a0))
         goto deathMatchSettings;
@@ -11214,15 +11217,15 @@ deathMatchSettings:
     call.leave(t1, 2);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2314));
-    call.leave(t3, call.read<uint32_t>(call.reg(v0) + 0x230c));
-    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 0x2310));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->livesPerTeam);
+    call.leave(t3, as<ShellInfo>(call.reg(v0) - 0x18000)->fourPlayerDmMode);
+    call.leave(t0, as<ShellInfo>(call.reg(v0) - 0x18000)->killsToWin);
     call.leave(v1, call.reg(v1) + 1);
-    call.leave(a3, call.read<uint32_t>(call.reg(v0) + 0x2320));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2324));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2328));
-    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x232c));
-    call.leave(t2, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(a3, as<ShellInfo>(call.reg(v0) - 0x18000)->playerTeam0);
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->playerTeam1);
+    call.leave(a1, as<ShellInfo>(call.reg(v0) - 0x18000)->playerTeam2);
+    call.leave(a2, as<ShellInfo>(call.reg(v0) - 0x18000)->playerTeam3);
+    call.leave(t2, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     sdata->killsToCompleteNum_4P = call.reg(t0);
     sdata->livesPerTeamNum_4P = call.reg(v1);
     sdata->teamName0 = call.reg(a3);
@@ -12273,7 +12276,7 @@ notCarInfo1:
     call.leave(v0, sdata->CItoCS);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2360));
+        call.leave(v0, as<ShellInfo>(call.reg(a3) - 0x18000)->numPlayers);
         if (c)
             goto notCiToCs;
     }
@@ -12341,7 +12344,7 @@ cutsceneNamed:
 playCutscene:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 2);
     {
         const bool c = call.reg64(v1) == 0;
@@ -14194,7 +14197,7 @@ afterFontSetCharWidth1:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2364));
+    call.leave(v1, as<ShellInfo>(call.reg(a0) - 0x18000)->backFromGame);
     call.leave(v0, sdata->playLegalMovies);
     if (call.reg64(v1) != call.reg64(s0))
         goto freshStart;
@@ -15284,7 +15287,7 @@ afterFontSetCharWidth2:
     call.leave(a0, 0x10000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     sdata->playerChosenGameMode = call.reg(v1);
     if (call.callGuest(8, kCleanUpShellSound, kAfterCleanUpShellSound)) return;
@@ -16783,9 +16786,9 @@ afterPlayShellCarsEngineSound:
 afterTextShake:
     call.leave(v1, sdata->shell);
     call.leave(s0, call.reg(v1) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x18000)->numPlayers);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x198));
+    call.leave(a0, as<ShellInfo>(call.reg(v1))->lvlSelLevelSwitch);
     if (call.reg64(v0) != 0)
         goto toHierSetSwitch;
     call.leave(a1, 7);
@@ -16804,7 +16807,7 @@ readShell:
         goto readShell2;
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelPlayerSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
 afterHierSetSwitch3:
     sdata->uiCheckPads = 0;
@@ -16836,7 +16839,7 @@ readShell2:
     }
     call.leave(v0, sdata->shell);
     call.leave(a1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelPlayerSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
 afterHierSetSwitch4:
     sdata->uiCheckPads = call.reg(s0);
@@ -16868,7 +16871,7 @@ readShell3:
     }
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelPlayerSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
 afterHierSetSwitch5:
     call.leave(a0, 2);
@@ -16916,7 +16919,7 @@ readShell4:
             goto afterDisplayWarning4;
     }
     call.leave(a1, 3);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelPlayerSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
 afterHierSetSwitch6:
     call.leave(a0, 3);
@@ -16972,7 +16975,7 @@ afterTimerGetFieldCount5:
         goto arrows;
     call.leave(v0, sdata->shell);
     call.leave(a1, sdata->currentCar);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xfc));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelCarSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
 afterHierSetSwitch7:
     call.leave(a3, sdata->shell);
@@ -16986,7 +16989,7 @@ afterHierSetSwitch7:
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a1))
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x114));
+        call.leave(a0, as<ShellInfo>(call.reg(a3))->carSelItem9Switch);
         goto arrowsToHierSetSwitch2;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0xfc));
@@ -17002,7 +17005,7 @@ arrowsToHierSetSwitch2:
 afterHierSetSwitch9:
     call.leave(v0, sdata->shell);
     call.leave(a1, sdata->arrowFlashState);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->carSelRightArrowSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch10)) return;
 afterHierSetSwitch10:
     call.leave(v0, sdata->rightArrowFlashEnable);
@@ -17615,7 +17618,7 @@ afterTerminateShellCarsEngineSound1:
     sdata->flashEnable = call.reg(s3);
     call.leave(v0, 2);
     call.write<uint32_t>(call.reg(a0) + 0x1da4, call.reg(a2));
-    call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x235c));
+    call.leave(a3, as<ShellInfo>(call.reg(t0) - 0x18000)->gameMode);
     call.write<uint32_t>(call.reg(v1), call.reg(t1));
     if (call.reg64(a3) != call.reg64(v0))
         goto pickReadCurrentCar;
@@ -17646,7 +17649,7 @@ pickWriteXBtnInterruptedMovie2:
     sdata->xBtnInterruptedMovie = 0;
     call.leave(v0, call.reg(t2) + call.reg(s0));
     call.leave(s1, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1da4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->playerCar0);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a0)));
     call.leave(v0, call.reg(a0) + 0x1f);
     if (call.reg64(v1) != 0)
@@ -17660,7 +17663,7 @@ afterGetCarSelNumFromID:
     call.leave(v0, call.reg(v0) - 0x1);
     sdata->characterMovieNum = call.reg(v0);
     call.leave(v0, call.reg(a3) + call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.move(t0, a3);
     if (call.reg64(v1) == call.reg64(s1))
         goto story;
@@ -17693,11 +17696,11 @@ levelReadWhichPlayerIsPicking:
     call.leave(a0, 6);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(s0, 0x10000);
     if (call.reg64(v1) != call.reg64(a0))
         goto levelStep;
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(a1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     call.leave(v1, sdata->whichPlayerIsPicking);
     call.leave(v0, call.reg(a1) - 0x1);
     call.leave(s2, 2);
@@ -17728,7 +17731,7 @@ levelReadCurrentLevel:
     call.leave(a1, sdata->currentLevel);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(v0, call.reg(a0) + call.reg(t0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x9b0)->screen31LevelSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18)) return;
 afterHierSetSwitch18:
     call.leave(v0, 1);
@@ -17739,7 +17742,7 @@ levelStep:
 levelStep2:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(a1, call.reg(t0) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x235c));
+    call.leave(a0, as<ShellInfo>(call.reg(a1) - 0x18000)->gameMode);
     call.leave(v0, 3);
     if (call.reg64(a0) == call.reg64(s2))
         goto levelReadScreen2;
@@ -17755,13 +17758,13 @@ levelReadScreen2:
     call.leave(a1, sdata->currentLevel);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
     call.leave(v0, call.reg(v1) + call.reg(a3));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0xf0)->carSelLevelSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19)) return;
 afterHierSetSwitch19:
     call.leave(a0, sdata->shell);
     call.leave(v1, 3);
     call.leave(v0, call.reg(a0) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
         call.leave(v1, sdata->screen);
@@ -17790,7 +17793,7 @@ levelReadScreen3:
     sdata->currentLevel = 0;
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
     call.leave(v0, call.reg(v1) + call.reg(a0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0xf0)->carSelLevelSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21)) return;
 afterHierSetSwitch21:
     call.leave(v0, 5);
@@ -17819,7 +17822,7 @@ playerReadWhichPlayerIsPicking2:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(a0) != call.reg64(v0))
         goto doneFinish2;
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2360));
+    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x18000)->numPlayers);
     call.leave(v1, sdata->whichPlayerIsPicking);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
@@ -17869,7 +17872,7 @@ playerStep:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.leave(v0, call.reg(a2) + 5);
     if (call.reg64(v1) != 0)
@@ -18517,7 +18520,7 @@ TMB_ROUTINE(0x1976b0, "uiLvlSel__Fv", calls, none)
     call.leave(s4, 0x5a);
     call.move(a1, a2);
     call.leave(s2, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(v1) - 0x18000)->gameMode);
     call.leave(v0, 2);
     call.leave(s1, 0x14);
     if (call.reg64(v1) != call.reg64(v0))
@@ -18540,13 +18543,13 @@ step2:
     call.leave(v1, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     if (call.reg64(a0) != call.reg64(v1))
     {
         call.leave(v0, 2);
         goto readFirstLSMovieHasPlayed2;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(v0, 3);
     call.leave(s2, 0);
     if (call.reg64(v1) != call.reg64(v0))
@@ -18653,7 +18656,7 @@ inputWriteUiCheckPads2:
     call.leave(v1, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->numPlayers);
     call.leave(v0, 2);
     if (call.reg64(a0) != call.reg64(v1))
         goto inputTest;
@@ -18723,12 +18726,12 @@ afterTimerGetFieldCount4:
         goto inputReadArrowFlashState;
     call.leave(v0, sdata->shell);
     call.leave(a1, sdata->currentLevel);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x198));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelLevelSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1a0));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelItem4Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
     call.leave(a2, sdata->shell);
@@ -18742,7 +18745,7 @@ afterHierSetSwitch2:
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a1))
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x19c));
+        call.leave(a0, as<ShellInfo>(call.reg(a2))->lvlSelRightArrowSwitch);
         goto arrows;
     }
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5)) return;
@@ -18773,7 +18776,7 @@ afterTimerGetFieldCount5:
     call.leave(a2, sdata->shell);
     if (call.reg64(v1) == call.reg64(v0))
         goto inputToDisplayWarning;
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x19c));
+    call.leave(a0, as<ShellInfo>(call.reg(a2))->lvlSelRightArrowSwitch);
     goto arrows;
 inputReadShell:
     call.leave(v0, 0x12);
@@ -18795,7 +18798,7 @@ inputToDisplayWarning4:
 afterDisplayWarning:
     call.leave(a2, sdata->shell);
 inputReadArrowFlashState:
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x19c));
+    call.leave(a0, as<ShellInfo>(call.reg(a2))->lvlSelRightArrowSwitch);
 arrows:
     call.leave(a1, sdata->arrowFlashState);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
@@ -18818,7 +18821,7 @@ afterHierSetSwitch3:
     }
     call.leave(a1, 0);
     sdata->arrowFlashState = 0;
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelRightArrowSwitch);
     sdata->rightArrowFlashEnable = 0;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
 afterHierSetSwitch4:
@@ -18852,12 +18855,12 @@ arrowsWriteArrowFlashState:
     call.move(a1, v1);
     sdata->arrowFlashState = call.reg(v1);
 arrowsToHierSetSwitch:
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelRightArrowSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
 afterHierSetSwitch5:
     call.leave(v0, sdata->shell);
     call.leave(a1, 0x15);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x198));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelLevelSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
 afterHierSetSwitch6:
     call.leave(v1, sdata->left_btn);
@@ -19199,7 +19202,7 @@ stepWriteCurrentLevel5:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a3, 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x18000)->gameMode);
     call.leave(v0, 3);
     if (call.reg64(a0) != call.reg64(a3))
         goto stepTest5;
@@ -19243,7 +19246,7 @@ stepWriteCurrentLevel7:
 stepTest5:
     if (call.reg64(a0) != call.reg64(v0))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2360));
+        call.leave(v1, as<ShellInfo>(call.reg(v1) - 0x18000)->numPlayers);
         goto stepStep5;
     }
     call.leave(v0, 0x480000);
@@ -19604,7 +19607,7 @@ afterTimerGetFieldCount7:
         goto done;
     call.leave(v0, sdata->shell);
     call.leave(a1, sdata->currentLevel);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x198));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->lvlSelLevelSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
 afterHierSetSwitch8:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
@@ -19648,14 +19651,14 @@ afterPlayShellSFXSound2:
         goto pickReadShell2;
     call.leave(a2, sdata->shell);
     call.leave(v0, call.reg(a2) + call.reg(s0));
-    call.write<uint32_t>(call.reg(v0) + 0x2354, call.reg(a1));
+    as<ShellInfo>(call.reg(v0) - 0x18000)->level = call.reg(a1);
     goto pickStep;
 pickReadShell2:
     call.leave(a2, sdata->shell);
 pickStep:
     call.leave(a2, call.reg(a2) + call.reg(s0));
     call.leave(v1, 0x14);
-    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x2354));
+    call.leave(v0, as<ShellInfo>(call.reg(a2) - 0x18000)->level);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
         call.leave(v0, call.reg64(a1) < 0x15ull);
@@ -19693,11 +19696,11 @@ pickReadShell3:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, 2);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(s0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(s0, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(a1, 3);
     if (call.reg64(s0) != call.reg64(v1))
         goto pickToHierSetSwitch;
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x234));
+    call.leave(a0, as<ShellInfo>(call.reg(a0))->aiSelItem1Switch);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9)) return;
 afterHierSetSwitch9:
@@ -20374,14 +20377,14 @@ TMB_ROUTINE(0x1986a8, "uiAiSel__Fv", calls, none)
     call.leave(a3, 0x4f0000);
     call.leave(a2, sdata->currentCar);
     call.leave(s1, 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2354));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->level);
     call.leave(s4, 1);
     call.leave(a2, call.reg(a2) << 2);
     call.leave(s5, 1);
     call.leave(a2, call.reg(v1) + call.reg(a2));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(s3, call.read<uint32_t>(call.reg(v1) + 0x1ddc));
+    call.leave(s3, as<ShellInfo>(call.reg(v1) - 0x18004)->aiCountLevel1);
     call.leave(t0, call.reg(a3) - 0x49b8);
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(v0)));
     call.leave64(v0, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(v0)));
@@ -20397,25 +20400,25 @@ afterPlayShellCarsEngineSound:
     call.leave(a0, sdata->shell);
     call.leave(v0, 2);
     call.leave(s0, call.reg(a0) + call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x18000)->gameMode);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v0, 3);
         if (c)
             goto padsWriteAItoChoose;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x234));
+    call.leave(a0, as<ShellInfo>(call.reg(a0))->aiSelItem1Switch);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
     call.leave(v0, sdata->shell);
     call.move(a1, s3);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelCountSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
     call.leave(v0, sdata->shell);
     call.move(a1, s3);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x24c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelCount2Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
 afterHierSetSwitch3:
     sdata->uiCheckPads = 0;
@@ -20550,22 +20553,22 @@ loadReadShell:
             goto input;
     }
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e4));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item1Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch10)) return;
 afterHierSetSwitch10:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item2Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch11)) return;
 afterHierSetSwitch11:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item3Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch12)) return;
 afterHierSetSwitch12:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item4Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13)) return;
 afterHierSetSwitch13:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
@@ -20706,53 +20709,53 @@ arrows:
     }
     call.leave(s0, 0x480000);
     call.leave(a1, call.read<uint32_t>(sym::chosenAI));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x250));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen0Switch);
     call.leave(s0, call.reg(s0) + 0x6960);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch15)) return;
 afterHierSetSwitch15:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x254));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen1Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16)) return;
 afterHierSetSwitch16:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x258));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen2Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17)) return;
 afterHierSetSwitch17:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x25c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen3Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18)) return;
 afterHierSetSwitch18:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x260));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen4Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19)) return;
 afterHierSetSwitch19:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x14));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x264));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen5Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20)) return;
 afterHierSetSwitch20:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x18));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x268));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen6Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21)) return;
 afterHierSetSwitch21:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x1c));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x26c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen7Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22)) return;
 afterHierSetSwitch22:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x270));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen8Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23)) return;
 afterHierSetSwitch23:
     call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x24));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x274));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->aiSelChosen9Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch24)) return;
 afterHierSetSwitch24:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
@@ -20776,7 +20779,7 @@ afterTimerGetFieldCount6:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(a1, sdata->currentCar);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x230)->aiSelCarSwitch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch25)) return;
 afterHierSetSwitch25:
     call.leave(t0, sdata->shell);
@@ -20807,7 +20810,7 @@ arrowsReadDisplayRandomChoices:
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) != call.reg64(a3))
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x23c));
+        call.leave(a0, as<ShellInfo>(call.reg(a2))->aiSelCarSwitch);
         goto arrowsReadCurrentCar;
     }
     call.leave(v0, sdata->displayRandomChoices);
@@ -20832,7 +20835,7 @@ arrowsToHierSetSwitch:
 afterHierSetSwitch26:
     call.leave(t0, sdata->shell);
 arrowsReadArrowFlashState:
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x240));
+    call.leave(a0, as<ShellInfo>(call.reg(t0))->aiSelArrowSwitch);
 arrowsReadArrowFlashState2:
     call.leave(a1, sdata->arrowFlashState);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch27)) return;
@@ -21185,7 +21188,7 @@ pick:
     call.leave(v0, 3);
     call.leave64(s1, call.reg64(s1) | 0x8000ull);
     call.leave(v1, call.reg(t0) + call.reg(s1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x18000)->gameMode);
     {
         const bool c = call.reg64(a0) == call.reg64(v0);
         call.leave(v0, sdata->AItoChoose);
@@ -21245,7 +21248,7 @@ afterHierSetSwitch34:
     call.leave(v0, call.reg(v0) + 1);
     call.move(t5, v0);
     call.leave(v1, call.reg(t0) + call.reg(s1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->gameMode);
     call.move(t6, t0);
     sdata->AItoChoose = call.reg(t5);
     sdata->displayWhichAIName = call.reg(t5);
@@ -21263,7 +21266,7 @@ pickStep:
     call.leave(v1, 2);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t6) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(v0, 7);
     if (call.reg64(a0) == call.reg64(v1))
         goto pickReadAIDpadDirection;
@@ -21375,7 +21378,7 @@ pickStep6:
         goto loopPickTest;
     }
 pickWriteCurrentCar3:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x18000)->gameMode);
     {
         const bool c = call.reg64(v0) == call.reg64(s1);
         call.leave(v0, 1);
@@ -21397,7 +21400,7 @@ pickStep7:
     call.leave(a0, 2);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, call.reg(t6) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(a1) - 0x18000)->gameMode);
     call.leave(v0, 0x10000);
     if (call.reg64(v1) != call.reg64(a0))
         goto pickReadAItoChoose;
@@ -21447,7 +21450,7 @@ pickReadAItoChoose:
     call.leave(a0, 7);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, call.reg(t0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x235c));
+    call.leave(v1, as<ShellInfo>(call.reg(a1) - 0x18000)->gameMode);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v1) != call.reg64(a0))
         goto backFinish2;
@@ -21629,7 +21632,7 @@ waitReadTriangleBtn:
     call.leave(v0, 3);
     call.leave64(s1, call.reg64(s1) | 0x8000ull);
     call.leave(v1, call.reg(t0) + call.reg(s1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x18000)->gameMode);
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
         call.leave(v0, sdata->triangle_btn);
@@ -21658,8 +21661,8 @@ circleWriteFlashEnable2:
     sdata->flashEnable = call.reg(v1);
     sdata->buttonToFlash = call.reg(a0);
     sdata->warningMsgNum = 0;
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x235c));
-    call.write<uint32_t>(call.reg(a1) + 0x238c, call.reg(s3));
+    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x18000)->gameMode);
+    as<ShellInfo>(call.reg(a1) - 0x18000)->lastManStandingRounds = call.reg(s3);
     if (call.reg64(v0) != call.reg64(a0))
         goto circleStep;
     call.leave(v0, 8);
@@ -21667,10 +21670,10 @@ circleWriteFlashEnable2:
 circleStep:
     call.move(a0, a1);
     call.leave(v1, 7);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x235c));
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x18000)->gameMode);
     if (call.reg64(v0) != call.reg64(v1))
     {
-        call.write<uint32_t>(call.reg(a1) + 0x2368, call.reg(s3));
+        as<ShellInfo>(call.reg(a1) - 0x18000)->numAiCars = call.reg(s3);
         goto circleStep2;
     }
     call.write<uint32_t>(call.reg(a0) + 0x2368, 0);
@@ -21679,7 +21682,7 @@ circleStep2:
     call.leave(v1, 2);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x18000)->gameMode);
     call.leave(v0, 3);
     if (call.reg64(a0) == call.reg64(v1))
         goto random;
@@ -21789,7 +21792,7 @@ randomStep:
             goto loopRandomStep2;
         }
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x1e4));
+    call.leave(a0, as<ShellInfo>(call.reg(t0))->menu6Item1Switch);
     goto randomToHierSetSwitch;
 randomReadShell2:
     call.leave(t0, sdata->shell);
@@ -21800,17 +21803,17 @@ randomToHierSetSwitch:
 afterHierSetSwitch36:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item2Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch37)) return;
 afterHierSetSwitch37:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item3Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch38)) return;
 afterHierSetSwitch38:
     call.leave(v0, sdata->shell);
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
+    call.leave(a0, as<ShellInfo>(call.reg(v0))->menu6Item4Switch);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch39)) return;
 afterHierSetSwitch39:
     call.leave(v0, 1);

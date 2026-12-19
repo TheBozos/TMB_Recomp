@@ -1,6 +1,8 @@
 // TMB decompilation: sound, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/ShellInfo.h"
+using tmb::decomp::records::ShellInfo;
 #include "records/Camera.h"
 #include "records/Hud.h"
 #include "records/StreamingSound.h"
@@ -15212,7 +15214,7 @@ TMB_ROUTINE(0x16a188, "startAnimationSound__14AnimationSoundP7VehicleG11_animHan
     call.move(t2, a3);
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v0)));
     call.leave64(v0, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 8));
+    call.leave(v1, as<Launcher>(call.reg(a2) - 0x7b4)->animSoundVehicle);
     tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v0));
     call.write<uint32_t>(call.sp() + 8, call.reg(v1));
@@ -20202,7 +20204,7 @@ motoMixed:
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
         goto motoPlayed;
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x613c));
+    call.leave(a0, as<Launcher>(call.reg(v0) + 0x5990)->animSoundAnim0);
     call.leave(a1, 4);
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -41487,7 +41489,7 @@ countEntries:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x17ffc)->gameMode);
     call.move(a1, v0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto counted;

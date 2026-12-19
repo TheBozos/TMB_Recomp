@@ -1,6 +1,8 @@
 // TMB decompilation: game, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/ShellInfo.h"
+using tmb::decomp::records::ShellInfo;
 #include "records/AiRecord.h"
 #include "records/Combo.h"
 using tmb::decomp::records::Combo;
@@ -8692,7 +8694,7 @@ TMB_ROUTINE(0x12f258, "InitAfterDbLoad__7TheGame", calls, none)
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(v1, 3);
-    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x235c));
+    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x18000)->gameMode);
     call.move(s2, a0);
     if (call.reg64(v0) != call.reg64(v1))
         goto pickups;

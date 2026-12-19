@@ -1,0 +1,309 @@
+# ShellInfo: shellInfo, the front end's state (menus, options, the players' choices, the save data).
+instances 40bcc0 1a3b0 1
+window
+4 uint32_t titleFilmClutterSwitch menu 0 item 1 hier switch node (menuItemNodes[0][1]); uiFilmClutter sets a random frame 0..0x27
+8 uint32_t titleOnePlayerSwitch menu 0 item 2 switch: title choice 2 (to screen 1, one-player modes); uiTitle_Main, uiInitScreens
+c uint32_t titleMultiPlayerSwitch menu 0 item 3 switch: title choice 3 (to screen 2, needs pad 1); uiTitle_Main
+10 uint32_t titleOptionsSwitch menu 0 item 4 switch: title choice 4 (to screen 0xa, options sliders); uiTitle_Main
+14 uint32_t titleChoice5Switch menu 0 item 5 switch: title choice 5 (to screen 0xb, sets the poster switches); uiTitle_Main
+1c uint32_t titleItem7Switch menu 0 item 7 switch; set 1 by uiInitScreens and by LoadingBarBackground leaving screen 9
+24 uint32_t titleChoice9Switch menu 0 item 9 switch: title choice 9 (to screen 9, movie 0x70); uiTitle_Main
+54 uint32_t modes1PUpArrowSwitch menu 1 item 1: one-player modes up-arrow switch (uiGameModes_1P)
+58 uint32_t modes1PChoice2Switch menu 1 item 2: one-player mode choice 2 (game type +0x235c = 1); also read as screen-indexed choice slot
+5c uint32_t modes1PChoice3Switch menu 1 item 3: one-player mode choice 3 (game type 2)
+60 uint32_t modes1PChoice4Switch menu 1 item 4: one-player mode choice 4 (game type 3)
+a4 uint32_t modesMPCursorSwitch menu 2 item 1: multiplayer modes cursor switch (uiGameModes_MP, off)
+a8 uint32_t modesMPDeathMatchSwitch menu 2 item 2: MP mode 2 highlight (to deathmatch options, screen 0x16); screen-indexed choice slot in uiInitScreens
+ac uint32_t modesMPChoice3Switch menu 2 item 3: MP mode 3 highlight (play kind 4, to car select)
+b0 uint32_t modesMPChoice4Switch menu 2 item 4: MP mode 4 highlight (play kind 7, last man, to level select)
+f4 uint32_t carSelPlayerSwitch menu 3 item 1: car select's picking-player indicator (set 0..3 by player); uiCarSel
+f8 uint32_t carSelLevelSwitch menu 3 item 2: the current screen's item 2 set to currentLevel in uiCarSel (screen-indexed, census saw screen 3)
+fc uint32_t carSelCarSwitch menu 3 item 3: the car shown (currentCar, 0x10 for a flagged/locked car); uiCarSel, uiInitScreens
+100 uint32_t carSelRightArrowSwitch menu 3 item 4: arrow blink (arrowFlashState, reset with rightArrowFlashEnable); uiCarSel
+108 uint32_t carSelInfoSwitch menu 3 item 6: car info picture (0x10 or currentCar by carInfo); uicarStatsUpdate
+10c uint32_t carSelStatsSwitch menu 3 item 7: stats panel switch (1 in uicarStatsUpdate, 0 on init/leave)
+114 uint32_t carSelItem9Switch menu 3 item 9 switch; switched off (0) each frame in uiCarSel's arrows path
+144 uint32_t statBarControlSwitch menu 4 item 1: control stat bar (currentBarCnt[0]); uicarStatsUpdate
+148 uint32_t statBarSpeedSwitch menu 4 item 2: speed stat bar (currentBarCnt[1])
+14c uint32_t statBarArmorSwitch menu 4 item 3: armor stat bar (currentBarCnt[2])
+150 uint32_t statBarSpecialSwitch menu 4 item 4: special stat bar (currentBarCnt[3])
+194 uint32_t lvlSelItem1Switch menu 5 item 1 switch; 0 on init, 2 leaving screen 5 (LoadingBarBackground)
+198 uint32_t lvlSelLevelSwitch menu 5 item 2: level shown (currentLevel); uiLvlSel, uiCarSel; init 7 or 0 by player count
+19c uint32_t lvlSelRightArrowSwitch menu 5 item 3: arrow blink (arrowFlashState / rightArrowFlashEnable); uiLvlSel
+1a0 uint32_t lvlSelItem4Switch menu 5 item 4 switch; set 0 in uiLvlSel and uiInitScreens
+1e4 uint32_t menu6Item1Switch menu 6 item 1 switch (one of six shared switches set 2 by loading/uiAiSel, 0 on init)
+1e8 uint32_t menu6Item2Switch menu 6 item 2 switch (as item 1)
+1ec uint32_t menu6Item3Switch menu 6 item 3 switch (as item 1)
+1f0 uint32_t menu6Item4Switch menu 6 item 4 switch (as item 1)
+1f4 uint32_t menu6Item5Switch menu 6 item 5 switch; uicarStatsUpdate: carInfo 0 -> flag ? 2 : 0, carInfo 1 -> 2
+1f8 uint32_t menu6Item6Switch menu 6 item 6 switch; uicarStatsUpdate: carInfo 0 -> 2, carInfo 1 -> 0; init 2
+234 uint32_t aiSelItem1Switch menu 7 item 1 switch; set 1 or 2 by game mode (uiGameModes_1P, uiLvlSel, uiAiSel)
+23c uint32_t aiSelCarSwitch menu 7 item 3: opponent car shown (currentCar; screen-indexed item 3); uiAiSel
+240 uint32_t aiSelArrowSwitch menu 7 item 4: arrow blink (arrowFlashState); uiAiSel
+248 uint32_t aiSelCountSwitch menu 7 item 6: set to the opponent count (uiAiSel), 0xb on init / mode 4
+24c uint32_t aiSelCount2Switch menu 7 item 7 (group 8 folded): also set to the opponent count in uiAiSel
+250 uint32_t aiSelChosen0Switch menu 7 item 8: chosen AI slot 0 (chosenAI[0]); uiAiSel
+254 uint32_t aiSelChosen1Switch menu 7 item 9: chosenAI[1]
+258 uint32_t aiSelChosen2Switch menu 7 item 10: chosenAI[2]
+25c uint32_t aiSelChosen3Switch menu 7 item 11: chosenAI[3]
+260 uint32_t aiSelChosen4Switch menu 7 item 12: chosenAI[4]
+264 uint32_t aiSelChosen5Switch menu 7 item 13: chosenAI[5]
+268 uint32_t aiSelChosen6Switch menu 7 item 14: chosenAI[6]
+26c uint32_t aiSelChosen7Switch menu 7 item 15: chosenAI[7]
+270 uint32_t aiSelChosen8Switch menu 7 item 16: chosenAI[8]
+274 uint32_t aiSelChosen9Switch menu 7 item 17: chosenAI[9]
+324 uint32_t optionsItem1Switch menu 10 (options) item 1 switch; 0 on init, 3 on leaving screen 0xa
+328 uint32_t optionsSlider1Switch menu 10 item 2 switch (blankSliders turns it off); screen-indexed choice slot in uiInitScreens
+32c uint32_t optionsSlider2Switch menu 10 item 3 switch (blankSliders turns it off)
+330 uint32_t optionsSlider3Switch menu 10 item 4 switch (blankSliders off when keep is 0)
+334 uint32_t optionsFrame1Switch menu 10 item 5 switch (option frames shell + 0x338.. per uiOptions); 0 init, 1 leaving
+338 uint32_t optionsFrame2Switch menu 10 item 6 switch (option frame)
+33c uint32_t optionsFrame3Switch menu 10 item 7 switch (option frame)
+6e4 uint32_t dmOptionsUpArrowSwitch menu 22 item 1: deathmatch options up-arrow switch; uiMP_DeathMatch_Options
+6e8 uint32_t dmOptionsFocusSwitch menu 22 item 2: focus switch (whichDeathMatchmodeFocus)
+6ec uint32_t dmOptionsBestOfSwitch menu 22 item 3: twoP_BestOf_Number (+8 when focused)
+6f0 uint32_t dmOptionsKills3PSwitch menu 22 item 4: killsToCompleteNum_3P
+6f4 uint32_t dmOptionsLives3PSwitch menu 22 item 5: livesPerTeamNum_3P
+6f8 uint32_t dmOptionsKills4PSwitch menu 22 item 6: killsToCompleteNum_4P
+6fc uint32_t dmOptionsLives4PSwitch menu 22 item 7: livesPerTeamNum_4P
+964 uint32_t poster1Switch menu 30 item 1: poster switch = +0x1a220[currentPoster] (2 for posters 10..12); uiInitScreens, uiTitle_Main
+968 uint32_t poster2Switch menu 30 item 2: = +0x1a258[currentPoster] (2 for posters 9..12)
+96c uint32_t poster3Switch menu 30 item 3: = +0x1a290[currentPoster]
+9b8 uint32_t screen31LevelSwitch menu 31 item 2: current screen's item 2 set to currentLevel in uiCarSel (screen-indexed; census saw screen 0x1f)
+1c38 uint32_t loadingModeSwitch menu 90 item 6: LoadingBarBackground sets it to game type (+0x235c) ? 1 : 2
+1fe0 uint32_t clutterBCs menu 0 item 1 entry's cs (+0x20 of item entry at 0x1fc0): film clutter node B; uiFilmClutter, LoadingBarBackground
+2130 uint32_t clutterACs menu 0 item 8 entry's cs (entry 0x2110): film clutter / loading node A
+2c40 uint32_t carStatsCs menu 3 item 7 entry's cs (entry 0x2c20): stats node, z by screen; uicarStatsUpdate
+2ee0 uint32_t statBarControlCs menu 4 item 1 entry's cs (entry 0x2ec0): control bar node; uicarStatsUpdate
+2f10 uint32_t statBarSpeedCs menu 4 item 2 entry's cs (entry 0x2ef0): speed bar node
+2f40 uint32_t statBarArmorCs menu 4 item 3 entry's cs (entry 0x2f20): armor bar node
+2f70 uint32_t statBarSpecialCs menu 4 item 4 entry's cs (entry 0x2f50): special bar node
+17160 uint32_t loadingItem1Cs menu 90 item 1 entry's cs (entry 0x17140); uiInitScreens sets its z 0
+17190 uint32_t loadBarCCs menu 90 item 2 entry's cs (entry 0x17170): loading node C (slides z -20/frame); LoadingBarBackground
+171c0 uint32_t loadingItem3Cs menu 90 item 3 entry's cs (entry 0x171a0); uiInitScreens sets its z 3000.0f
+17220 uint32_t loadingItem5Cs menu 90 item 5 entry's cs (entry 0x17200); uiInitScreens sets its z 0
+17250 uint32_t loadBarBCs menu 90 item 6 entry's cs (entry 0x17230): loading node B (slides z +10/frame); LoadingBarBackground
+19be4 uint32_t titleChoice menuChoice[0]: title menu's selected item (2,3,4,5,9); init 2
+19be8 uint32_t modes1PChoice menuChoice[1]: one-player modes choice (2..4); init 2
+19bec uint32_t modesMPChoice menuChoice[2]: multiplayer modes choice (2..4); init 2
+19bf0 uint32_t carSelChoice menuChoice[3]: car select screen's choice; init 3
+19da0 uint32_t menuItemTotal items added over all menus (AddEpNode counts up; InitMenuItemsBefore clears)
+19da4 uint32_t playerCar0 player 0's car id (multiples of 0x20; characterNum = id/32 - 1); main sets 0x20
+19da8 uint32_t playerCar1 player 1's car id; main 0x40
+19dac uint32_t playerCar2 player 2's car id; main 0x60
+19db0 uint32_t playerCar3 player 3's car id; main 0xa0
+19db4 uint32_t aiCar0 AI car id 0 (RandomlySelectAI / SelectAICars fill); main 0x40
+19db8 uint32_t aiCar1 AI car id 1; main 0x60
+19dbc uint32_t aiCar2 AI car id 2; main 0x80
+19dc0 uint32_t aiCar3 AI car id 3; main 0xa0
+19dc4 uint32_t aiCar4 AI car id 4; main 0xc0
+19ddc uint32_t aiCountLevel0 opponent count for level 0 (table +0x19ddc + level*4, SelectAICars / uiAiSel); ctor 8
+19de0 uint32_t aiCountLevel1 opponent count, level 1; ctor 7
+19de4 uint32_t aiCountLevel2 opponent count, level 2; ctor 7
+19de8 uint32_t aiCountLevel3 opponent count, level 3; ctor 8
+19dec uint32_t aiCountLevel4 opponent count, level 4; ctor 8
+19df0 uint32_t aiCountLevel5 opponent count, level 5; ctor 7
+19df4 uint32_t aiCountLevel6 opponent count, level 6; ctor 8
+19df8 uint32_t aiCountLevel7 opponent count, level 7; ctor 8
+19dfc uint32_t aiCountLevel8 opponent count, level 8; ctor 8
+19e00 uint32_t aiCountLevel9 opponent count, level 9; ctor 8
+19e04 uint32_t aiCountLevel10 opponent count, level 10; ctor 8
+19e08 uint32_t aiCountLevel11 opponent count, level 11; ctor 8
+19e0c uint32_t aiCountLevel12 opponent count, level 12; ctor 8
+19e10 uint32_t aiCountLevel13 opponent count, level 13; ctor 8
+19e14 uint32_t aiCountLevel14 opponent count, level 14; ctor 6
+19e18 uint32_t aiCountLevel15 opponent count, level 15; ctor 6
+19e1c uint32_t aiCountLevel16 opponent count, level 16; ctor 6
+19e20 uint32_t aiCountLevel17 opponent count, level 17; ctor 6
+19e24 uint32_t aiCountLevel18 opponent count, level 18; ctor 6
+19e28 uint32_t aiCountLevel19 opponent count, level 19; ctor 8
+19e2c uint32_t aiCountLevel20 opponent count, level 20; ctor 6
+19e34 uint32_t enduranceAiIndex endurance: up one per kill, wraps 0 from 8; picks the next AI car (+0x19db4 + n*4); EvaluateEnduranceStatus
+19e38 uint32_t enduranceKills endurance kill count (capped 0xffff; waves 10/15 unlock); HUD "KILLS:%d"
+19e3c uint32_t enduranceBest endurance record compared by UiMemCard::saveEndurance; loaded from the global save
+19e40 int32_t lastManRounds0 last-man-standing rounds counted for player 0; EvaluateMultiPlayerLastManStatus
+19e44 uint32_t lastManRounds1 last-man-standing rounds counted for player 1
+19e48 uint32_t memCardResult TwistedMemoryCard (at 0x19e48) +0x0: sceMcSync result; no uses seen
+19e4c uint32_t memCardFileOpen TwistedMemoryCard +0x4: a file is open; no uses seen
+19e50 uint32_t memCardFd TwistedMemoryCard +0x8: open file descriptor; no uses seen
+19e84 uint32_t memCardSizeAdjust TwistedMemoryCard +0x3c: added to the size read back; no uses seen
+19e88 uint32_t memCardChanged TwistedMemoryCard +0x40: set by setSlot / getCardInfo on -1/-2 (card changed); UiMemCard::loop clears
+19e8c uint32_t memCardPort TwistedMemoryCard +0x44: port (setSlot); no uses seen
+19e90 uint32_t memCardSlot TwistedMemoryCard +0x48: slot (setSlot); no uses seen
+19e94 uint8_t memCardDirName TwistedMemoryCard +0x4c: first byte of the directory name; no uses seen
+19eb4 int32_t memCardInitWanted TwistedMemoryCard +0x6c: initialize wanted (ctor 1, prep clears); no uses seen
+19ec0 uint32_t memUiState UiMemCard (at 0x19ec0) +0x0: the screen's state (1..4 error screens); no u_ uses seen
+19eca uint16_t memUiStep0Index UiMemCard +0xa: program entry 0's member-function-pointer index (-1 plain function); loadGlobalData
+19ecc uint32_t memUiStep0Func UiMemCard +0xc: program entry 0's function (selectPort check); loadGlobalData
+19ed2 uint16_t memUiStep1Index UiMemCard +0x12: program entry 1's index; loadGlobalData
+19ed4 uint32_t memUiStep1Func UiMemCard +0x14: program entry 1's function; loadGlobalData
+19f68 uint32_t memUiSelection UiMemCard +0xa8: the selection / current program step; loop
+19f6c uint32_t memUiFlags UiMemCard +0xac: flags (|= 3, |= 0xf); loop
+19f70 uint32_t memUiSaveSize UiMemCard +0xb0: the save's size (-1 unknown); calcCurSaveSize, checkSizeOnAllCards
+19f74 uint32_t memUiCardRoom UiMemCard +0xb4: the card's room; checkSizeOnAllCards
+19f7c uint32_t memUiSelectionValue UiMemCard +0xbc: the selection's current value (from +0x80 + 4*selection); loop
+19f80 uint32_t memUiStepCounter UiMemCard +0xc0: handler answer kept / -1; loadGlobalData counts it up as a wait
+19f88 uint32_t memUiResult UiMemCard +0xc8: set on success; loop returns +0xc8 > 0
+19fa8 uint32_t memUiDelay UiMemCard +0xe8: delay before the next step's handler (set 2); loop
+19fb0 uint32_t memUiAskedOnce UiMemCard +0xf0: question asked once / selection restore flag; prep, checkSizeOnAllCards clear
+19fb4 uint32_t memUiFirstLoadDone UiMemCard +0xf4: loadGlobalData's first-time flag
+19fc0 uint32_t memUiLoadingGame UiMemCard +0x100: set by loadGame (loading game data vs settings); loadGlobalData title
+19fc4 uint32_t memUiStarted UiMemCard +0x104: set by initialStartup / loadGame
+19fcc uint32_t memUiNeedsPrep UiMemCard +0x10c: set when idle; cleared as a screen program starts (initialStartup etc.)
+19fd4 uint32_t memUiInterruptState UiMemCard +0x114: interrupt state; textSize scales the layout by it
+19fd8 uint32_t memUiCardsScanned UiMemCard +0x118: cards already scanned / room read; checkSizeOnAllCards
+19fdc uint32_t memCardLineHeight UiMemCard (embedded at 0x19ec0) +0x11c: text line height (textSize: 0x1b - n*13.5, less 8/(n+1) with lines)
+19fe0 uint32_t memCardDone UiMemCard (embedded at 0x19ec0) +0x120: screen finished/backed out (loop, handleInput triangle); cleared by prep
+19fe4 uint32_t memCardUnlockPrompt UiMemCard (embedded at 0x19ec0) +0x124: unlock question mode (UNLOCK_PROMPT lines); set by save overlays when shell unlockPending
+19fe8 uint32_t memCardTextX UiMemCard (embedded at 0x19ec0) +0x128: text x (textSize: 0x140)
+19fec uint32_t memCardTextY UiMemCard (embedded at 0x19ec0) +0x12c: text y (textSize: 0xaa - n*85)
+19ff0 uint32_t memCardInputBlocked UiMemCard (embedded at 0x19ec0) +0x130: handleInput does nothing while set; cleared by loop
+19ff8 int32_t memCardHeldUp UiMemCard (embedded at 0x19ec0) +0x138: acts as up_btn in handleInput
+19ffc int32_t memCardHeldDown UiMemCard (embedded at 0x19ec0) +0x13c: acts as down_btn in handleInput
+1a000 int32_t memCardBackPressed UiMemCard (embedded at 0x19ec0) +0x140: triangle/back (handleInput); cleared by prep, cardPulledOutScreen
+1a004 uint32_t memCardSelectPressed UiMemCard (embedded at 0x19ec0) +0x144: X pressed / answer given (handleInput sets, question screens read)
+1a028 uint8_t memCardPromptText UiMemCard (embedded at 0x19ec0) +0x168: first byte of the button prompt text (char[0x80], setButtonPrompt strcpy; 0 = empty)
+1a048 uint32_t memCardPromptText20 UiMemCard (embedded at 0x19ec0) +0x188: bytes 0x20..0x23 of the prompt text (loop copies 0x26 bytes of 0x4f0ce8)
+1a04c uint8_t memCardPromptText24 UiMemCard (embedded at 0x19ec0) +0x18c: byte 0x24 of the prompt text (loop copy)
+1a04d uint8_t memCardPromptText25 UiMemCard (embedded at 0x19ec0) +0x18d: byte 0x25 of the prompt text (loop copy, the terminator)
+1a0a8 uint32_t memCardPromptWithBack UiMemCard (embedded at 0x19ec0) +0x1e8: prompt has the BACK button (set by loop, cleared by setButtonPrompt; showButtonPrompt pov 0x50)
+1a0b0 uint32_t soundShellBanksLoaded SoundManager (embedded at 0x1a0b0) +0x0: shell banks loaded (loadShellSoundBanks 1, unloadShellSoundBanks 0)
+1a0b4 uint32_t soundGameBanksLoaded SoundManager (embedded at 0x1a0b0) +0x4: game (RT) banks loaded (loadRTSoundBanks 1, unloadRTSoundBanks 0)
+1a0b8 uint32_t soundVehicleBankCount SoundManager (embedded at 0x1a0b0) +0x8: count of vehicle ids listed at +0x10 (loaded vehicle banks)
+1a0bc uint32_t soundAiWeaponBankCount SoundManager (embedded at 0x1a0b0) +0xc: count of AI weapon ids listed at +0x50
+1a140 uint32_t soundVagStreamingOpen SoundManager (embedded at 0x1a0b0) +0x90: VAG streaming initialised (snd_InitVAGStreamingEx / snd_CloseVAGStreaming)
+1a144 uint32_t shellSfxHandle0 ShellSound (embedded at 0x1a144) +0x0: first handle of the three-part effect (sound 8)
+1a148 uint32_t shellSfxHandle1 ShellSound (embedded at 0x1a144) +0x4: second handle (sound 10, pitch rises)
+1a14c uint32_t shellSfxHandle2 ShellSound (embedded at 0x1a144) +0x8: third handle (sound 9, fades out)
+1a150 uint32_t shellEngineLoopHandle ShellSound (embedded at 0x1a144) +0xc: front-end car engine loop handle
+1a154 uint32_t shellMusicHandle ShellSound (embedded at 0x1a144) +0x10: shell music handle (gShellMusicBank sound 0)
+1a158 uint32_t shellSfxStartField ShellSound (embedded at 0x1a144) +0x14: field count when the effect started
+1a15c uint32_t shellSfxStopField ShellSound (embedded at 0x1a144) +0x18: field count when the effect stopped (fade timer)
+1a160 uint32_t shellSoundOn ShellSound (embedded at 0x1a144) +0x1c: shell sound active (initShellSound 1, stopShellMusic 0)
+1a164 uint32_t shellMusicOn ShellSound (embedded at 0x1a144) +0x20: shell music wanted (startShellMusic 1, stopShellMusic 0)
+1a168 uint32_t shellEngineCar ShellSound (embedded at 0x1a144) +0x24: car id whose engine loop plays (-1 none)
+1a16c uint32_t sfxVolume sound effects volume (default 0x370; uiSFXVolume, saved 12 bits; SoundManager::initSound)
+1a170 uint32_t musicVolume music volume (default 0x400; uiMusicVolume, saved 12 bits)
+1a174 uint32_t brightness (float) brightness/ambient factor (default 1.0f; uiBrightnessFactor, viewSetAmbientFactor, saved as float)
+1a178 uint32_t vibration0 controller 0 vibration on (uiVibrator[0], default 1, saved bit 27)
+1a17c uint32_t vibration1 controller 1 vibration on (uiVibrator[1], default 1, saved bit 28)
+1a180 uint32_t vibration2 controller 2 vibration on (uiVibrator[2], default 1, saved bit 29)
+1a184 uint32_t vibration3 controller 3 vibration on (uiVibrator[3], default 1, saved bit 30)
+1a188 uint32_t unlockPending an unlock just earned, to be saved (wonLevelOverlay/uiPlayEndMovie set; saves then memCardUnlockPrompt); cleared by saveGlobalData
+1a18c uint32_t carLocked0 car slot 0 locked (1) - parallels carSelectId0; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a190 uint32_t carLocked1 car slot 1 locked (1) - parallels carSelectId1; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a194 uint32_t carLocked2 car slot 2 locked (1) - parallels carSelectId2; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a198 uint32_t carLocked3 car slot 3 locked (1) - parallels carSelectId3; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a19c uint32_t carLocked4 car slot 4 locked (1) - parallels carSelectId4; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1a0 uint32_t carLocked5 car slot 5 locked (1) - parallels carSelectId5; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1a4 uint32_t carLocked6 car slot 6 locked (1) - parallels carSelectId6; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1a8 uint32_t carLocked7 car slot 7 locked (1) - parallels carSelectId7; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1ac uint32_t carLocked8 car slot 8 locked (1) - parallels carSelectId8; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1b0 uint32_t carLocked9 car slot 9 locked (1) - parallels carSelectId9; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1b4 uint32_t carLocked10 car slot 10 locked (1) - parallels carSelectId10; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1b8 uint32_t carLocked11 car slot 11 locked (1) - parallels carSelectId11; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1bc uint32_t carLocked12 car slot 12 locked (1) - parallels carSelectId12; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1c0 uint32_t carLocked13 car slot 13 locked (1) - parallels carSelectId13; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1c4 uint32_t carLocked14 car slot 14 locked (1) - parallels carSelectId14; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1c8 uint32_t carLocked15 car slot 15 locked (1) - parallels carSelectId15; RandomlySelectAI strikes locked ids; saved as unlock bits
+1a1cc uint32_t levelLocked0 level 0 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 37
+1a1d0 uint32_t levelLocked1 level 1 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 38
+1a1d4 uint32_t levelLocked2 level 2 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 39
+1a1d8 uint32_t levelLocked3 level 3 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 40
+1a1dc uint32_t levelLocked4 level 4 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 41
+1a1e0 uint32_t levelLocked5 level 5 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 42
+1a1e4 uint32_t levelLocked6 level 6 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 43
+1a1e8 uint32_t levelLocked7 level 7 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 44
+1a1ec uint32_t levelLocked8 level 8 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 45
+1a1f0 uint32_t levelLocked9 level 9 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 46
+1a1f4 uint32_t levelLocked10 level 10 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 47
+1a1f8 uint32_t levelLocked11 level 11 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 48
+1a1fc uint32_t levelLocked12 level 12 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 49
+1a200 uint32_t levelLocked13 level 13 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 50
+1a204 uint32_t levelLocked14 level 14 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 51
+1a208 uint32_t levelLocked15 level 15 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 52
+1a20c uint32_t levelLocked16 level 16 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 53
+1a210 uint32_t levelLocked17 level 17 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 54
+1a214 uint32_t levelLocked18 level 18 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 55
+1a218 uint32_t levelLocked19 level 19 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 56
+1a21c uint32_t levelLocked20 level 20 locked (1) - level menus skip it; god-mode combo clears all 21; saved bit 57
+1a220 uint32_t storyMovie1State0 character 0 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a224 uint32_t storyMovie1State1 character 1 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a228 uint32_t storyMovie1State2 character 2 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a22c uint32_t storyMovie1State3 character 3 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a230 uint32_t storyMovie1State4 character 4 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a234 uint32_t storyMovie1State5 character 5 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a238 uint32_t storyMovie1State6 character 6 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a23c uint32_t storyMovie1State7 character 7 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a240 uint32_t storyMovie1State8 character 8 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a244 uint32_t storyMovie1State9 character 9 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a248 uint32_t storyMovie1State10 character 10 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a24c uint32_t storyMovie1State11 character 11 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a250 uint32_t storyMovie1State12 character 12 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a254 uint32_t storyMovie1State13 character 13 story movie 1 ("x..a"): 0 open, 1 locked, 2 none; saved byte +0x14
+1a258 uint32_t storyMovie2State0 character 0 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a25c uint32_t storyMovie2State1 character 1 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a260 uint32_t storyMovie2State2 character 2 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a264 uint32_t storyMovie2State3 character 3 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a268 uint32_t storyMovie2State4 character 4 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a26c uint32_t storyMovie2State5 character 5 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a270 uint32_t storyMovie2State6 character 6 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a274 uint32_t storyMovie2State7 character 7 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a278 uint32_t storyMovie2State8 character 8 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a27c uint32_t storyMovie2State9 character 9 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a280 uint32_t storyMovie2State10 character 10 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a284 uint32_t storyMovie2State11 character 11 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a288 uint32_t storyMovie2State12 character 12 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a28c uint32_t storyMovie2State13 character 13 story movie 2 ("x..b"): 0 open, 1 locked, 2 none; saved byte +0x24
+1a290 uint32_t storyMovie3State0 character 0 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34 (ending: sum==1 unlocks Minion)
+1a294 uint32_t storyMovie3State1 character 1 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a298 uint32_t storyMovie3State2 character 2 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a29c uint32_t storyMovie3State3 character 3 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a2a0 uint32_t storyMovie3State4 character 4 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a2a4 uint32_t storyMovie3State5 character 5 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a2a8 uint32_t storyMovie3State6 character 6 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a2ac uint32_t storyMovie3State7 character 7 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a2b0 uint32_t storyMovie3State8 character 8 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a2b4 uint32_t storyMovie3State9 character 9 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a2b8 uint32_t storyMovie3State10 character 10 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a2bc uint32_t storyMovie3State11 character 11 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a2c0 uint32_t storyMovie3State12 character 12 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a2c4 uint32_t storyMovie3State13 character 13 story movie 3 ("x..c"): 0 open, 1 locked, 2 none; saved byte +0x34
+1a2c8 uint32_t carSelectId0 car id of select slot 0 (default 0x100; getCarSelNumFromID)
+1a2cc uint32_t carSelectId1 car id of select slot 1 (default 0xe0; getCarSelNumFromID)
+1a2d0 uint32_t carSelectId2 car id of select slot 2 (default 0x60; getCarSelNumFromID)
+1a2d4 uint32_t carSelectId3 car id of select slot 3 (default 0x140; getCarSelNumFromID)
+1a2d8 uint32_t carSelectId4 car id of select slot 4 (default 0x20; getCarSelNumFromID)
+1a2dc uint32_t carSelectId5 car id of select slot 5 (default 0xa0; getCarSelNumFromID)
+1a2e0 uint32_t carSelectId6 car id of select slot 6 (default 0x80; getCarSelNumFromID)
+1a2e4 uint32_t carSelectId7 car id of select slot 7 (default 0x1a0; getCarSelNumFromID)
+1a2e8 uint32_t carSelectId8 car id of select slot 8 (default 0x120; getCarSelNumFromID)
+1a2ec uint32_t carSelectId9 car id of select slot 9 (default 0x40; getCarSelNumFromID)
+1a2f0 uint32_t carSelectId10 car id of select slot 10 (default 0x160; getCarSelNumFromID)
+1a2f4 uint32_t carSelectId11 car id of select slot 11 (default 0x180; getCarSelNumFromID)
+1a2f8 uint32_t carSelectId12 car id of select slot 12 (default 0x1c0; getCarSelNumFromID)
+1a2fc uint32_t carSelectId13 car id of select slot 13 (default 0xc0; getCarSelNumFromID)
+1a300 uint32_t carSelectId14 car id of select slot 14 (default 0x1e0; getCarSelNumFromID)
+1a304 uint32_t carSelectId15 car id of select slot 15 (default 0x200; getCarSelNumFromID)
+1a308 uint32_t storyBeaten set on winning the final level (0x14) in story; uiMain opens screen 0x6c; credits clear it
+1a30c uint32_t fourPlayerDmMode which4PDM_mode: 0 kills, 1 lives/teams (team colours in Hud radar when set)
+1a310 uint32_t killsToWin killsToCompleteNum_3P/_4P (default 3)
+1a314 uint32_t livesPerTeam livesPerTeamNum_3P/_4P minus 1 (default 3)
+1a320 uint32_t playerTeam0 player 0 team (teamName0; Hud: 0 = teammate colour)
+1a324 uint32_t playerTeam1 player 1 team (teamName1; Hud: 0 = teammate colour)
+1a328 uint32_t playerTeam2 player 2 team (teamName2; Hud: 0 = teammate colour)
+1a32c uint32_t playerTeam3 player 3 team (teamName3; Hud: 0 = teammate colour)
+1a354 uint32_t level the level/arena number (game + 0x1b3db0; levelName index)
+1a358 uint32_t previousLevel level remembered by EvaluateGameStatus (UnloadRTSoundBanks argument)
+1a35c uint32_t gameMode game mode / play kind (copied to game + 0x1ae650; 9 while in the front end; selects vehicles and AI counts)
+1a360 uint32_t numPlayers human players (game + 0x1b3db8)
+1a364 uint32_t backFromGame returning to the front end from a game (uiMain keeps the chosen mode); set by wonLevelOverlay
+1a368 uint32_t numAiCars AI car count (ids at 0x19db4; game + 0x1b3dc0; default 5)
+1a370 uint32_t playerLives0 lives left, player 0 (array 0x1a370 + 4*i; 0x1a378 shared in play kind 4)
+1a380 uint32_t gameRunning game frame loop runs while set (main); cleared to leave a game
+1a384 uint32_t stayInGame main goes back to the game loop while set, else to the front end
+1a38c uint32_t lastManStandingRounds rounds to win in last man standing (default 666); uiAiSel stores the opponent count; the AI id count for mode 7 in loadRTSoundBanks
+1a390 uint32_t monoSound mono audio (uiMono); snd_SetPlaybackMode 1 when set
+1a398 uint32_t twoPlayerBestOf two-player match: best of 3/5/7, 0 continuous (default 3)
+1a39c uint32_t nextChooserRule who picks the next level after a battle: 0 survivor, 1 random other, 2 random, 3 rotate
+1a3a4 uint32_t roundWinner round winner / next level chooser (-1 both); its pad picks the next level

@@ -3160,7 +3160,7 @@ liftBySpeed:
 lift:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x118));
     call.leave(v0, call.reg(a1) + call.reg(fp));
-    f[1] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    f[1] = as<Camera>(call.reg(s7) - 0x42c8)->chaseRange[0];
     call.leave(v1, call.reg(a0) + call.reg(fp));
     f[0] = call.read<uint32_t>(call.reg(v0));
     f[2] = call.read<uint32_t>(call.reg(v1));
@@ -3284,7 +3284,7 @@ bumpUp:
     call.write<uint32_t>(call.reg(v1), f[0]);
 lookVector:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xf4));
-    f[0] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    f[0] = as<Camera>(call.reg(s7) - 0x4328)->groundLift[0];
     call.leave(v0, call.reg(a1) + call.reg(fp));
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xe4));
     f[1] = call.read<uint32_t>(call.reg(v0));

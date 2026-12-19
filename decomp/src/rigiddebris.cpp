@@ -1,6 +1,8 @@
 // TMB decompilation: rigiddebris, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -1461,7 +1463,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
             if (type < 0x1a90)
                 break;
             call.leave(v0, type < 0x1a93);
-            call.leave(a0, call.read<uint32_t>(sym::game));
+            call.leave(a0, sdata->game);
             if (type >= 0x1a93)
                 break;
             if (blow(kBlowB, kBlowB2, kBlowB3, kBlownB))
@@ -1469,7 +1471,7 @@ TMB_ROUTINE(0x15a198, "debrisDestructible__11RigidDebrisP12DestructiblefP8_fvect
             break;
         }
         call.leave(s0, call.reg(s1) + 0x20);
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         if (blow(kBlowA, kBlowA2, kBlowA3, kBlown))
             return;
     }
@@ -2196,7 +2198,7 @@ nextContact:
     call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0x2e)));
     call.leave(v0, call.reg(v0) - 0x1a90);
     call.leave(v0, call.reg64(v0) < 0xc8ull);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     if (call.reg64(v0) == 0)
         goto bounce;
     call.leave(a1, call.read<uint16_t>((call.reg(s1) + 0x2c)));

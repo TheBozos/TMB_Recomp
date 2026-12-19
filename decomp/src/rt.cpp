@@ -1,6 +1,8 @@
 // TMB decompilation: rt, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -289,7 +291,7 @@ afterViewGetNumViews2:
     call.move(a0, v0);
     if (call.callGuest(8, kMotionBlurInit, kAfterInit)) return;
 afterInit:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(a0, 0x250000);
     call.write<uint32_t>(call.reg(a0) + 0x5b10, 0); // gRtReturn
@@ -298,7 +300,7 @@ afterInit:
     call.write<uint32_t>(call.reg(v0) + 0x4028, 0);
     if (call.callGuest(8, kSceGsSyncV, kAfterSceGsSyncV)) return;
 afterSceGsSyncV:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v1, 0x140000);
     call.leave(v0, call.reg64(v0) < 0x1ull);
     call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
@@ -308,14 +310,14 @@ afterSceGsSyncV:
     call.move(s1, s2);
     if (static_cast<int64_t>(call.reg64(s2)) <= 0)
         goto primeTimer;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 resetCamera:
     call.move(a1, s0);
     call.leave(s0, call.reg(s0) + 1);
     if (call.callGuest(8, kCameraReset, kAfterCameraReset)) return;
 afterCameraReset:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s1)));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kResetCamera)) return;
@@ -340,7 +342,7 @@ afterTimerSetFrameStart:
     call.leave(s0, 0);
     if (call.callGuest(8, kInputUpdate, kAfterInputUpdate1)) return;
 afterInputUpdate1:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x1b0000);
     call.move(a0, a1);
     call.leave(v0, call.reg(a0) + call.reg(v0));
@@ -366,7 +368,7 @@ afterInputGetPlayerPad:
 afterInputGetInput:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto inputChecked;
     }
@@ -375,7 +377,7 @@ afterInputGetInput:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x28b0));
     call.write<uint8_t>(call.reg(v1) + 0x593, call.reg(s4));
 inputChecked:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.move(a0, a1);
 nextPlayer:
     call.leave(s0, call.reg(s0) + 1);
@@ -397,7 +399,7 @@ afterViewGameIsInRearViewMode1:
     call.leave(s2, 2);
     if (call.reg64(v0) != 0)
         goto springPads;
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x140000);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -502,7 +504,7 @@ halfOffset:
 afterIeGsHalfTexelOffsetOnOff:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto wholeOffset;
     }
@@ -529,13 +531,13 @@ afterIeGsSetHalfOffsetDc2:
 afterViewUpdate1:
     if (call.reg64(s3) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         goto hudPosition;
     }
     call.leave(v0, 1);
     if (call.reg64(s7) != 0)
         goto scene;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 hudPosition:
     call.move(a1, s0);
     if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition1)) return;
@@ -577,7 +579,7 @@ particlesPrepped:
     call.leave(a0, 1);
     if (call.callGuest(8, kViewUpdate, kAfterViewUpdate2)) return;
 afterViewUpdate2:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(s3) != 0)
         goto hudPosition1;
     if (call.reg64(s7) != 0)
@@ -605,7 +607,7 @@ secondPair:
     call.leave(a0, 3);
     if (call.callGuest(8, kViewUpdate, kAfterViewUpdate4)) return;
 afterViewUpdate4:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(s3) != 0)
         goto hudPosition3;
     if (call.reg64(s7) != 0)
@@ -624,20 +626,20 @@ afterViewUpdate5:
 viewDrawn:
     call.move(s4, s1);
 afterScene:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     if (call.reg64(s2) != call.reg64(s1))
         goto viewParticles;
      if (call.callGuest(8, kAnimationRunGlobal, kAfterAnimationRunGlobal1)) return;
 afterAnimationRunGlobal1:
      if (call.callGuest(8, kSoundUpdate, kAfterSoundUpdate)) return;
 afterSoundUpdate:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x37c0ull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kUpdateLevelObjectSound, kAfterUpdateLevelObjectSound)) return;
 afterUpdateLevelObjectSound:
-    call.leave(v0, call.read<uint32_t>(sym::doTweaks));
+    call.leave(v0, sdata->doTweaks);
     if (call.reg64(v0) != 0)
         goto updateGame;
     if (call.reg64(s5) == 0)
@@ -653,10 +655,10 @@ afterRtTimeToReturnToShell1:
         goto frameEnd;
     }
 updateGame:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kGameUpdate, kAfterUpdate)) return;
 afterUpdate:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
 viewParticles:
     call.leave(v0, 0x1b0000);
     call.leave64(v0, call.reg64(v0) | 0x3dd4ull);
@@ -677,16 +679,16 @@ afterParticleUpdateRainViewport:
 afterParticleDraw:
     if (call.reg64(s2) != call.reg64(s4))
         goto afterDraw;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kGameUpdateShadow, kAfterUpdateShadow)) return;
 afterUpdateShadow:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x160000);
     call.leave64(a0, call.reg64(a0) | 0x3570ull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kSkidMarksDraw, kAfterDraw)) return;
 afterDraw:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(s0) != 0)
         goto hud;
      if (call.callGuest(8, kInputUpdate, kAfterInputUpdate2)) return;
@@ -696,11 +698,11 @@ afterViewGameIsInRearViewMode2:
     call.leave(s2, 2);
     if (call.reg64(v0) != 0)
         goto viewCounted;
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(s2, call.read<uint32_t>(call.reg(v0) + 0x43e0));
 viewCounted:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 hud:
     call.move(a1, s0);
     if (call.callGuest(8, kHudUpdate, kAfterHudUpdate)) return;
@@ -762,10 +764,10 @@ afterRtTimeToReturnToShell2:
         if (c)
             goto leave;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kSavePlayerCodes, kAfterSavePlayerCodes)) return;
 afterSavePlayerCodes:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kCleanUpVehicles, kAfterCleanUpVehicles)) return;
 afterCleanUpVehicles:
      if (call.callGuest(8, kAnimationRunGlobal, kAfterAnimationRunGlobal2)) return;
@@ -836,7 +838,7 @@ TMB_ROUTINE(0x15ba28, "rtPauseRT__Fv", calls, none)
         return;
     }
     call.open64(0x50, {{s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s3, 0x30}});
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x140000);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
@@ -867,7 +869,7 @@ afterInputGetInput:
     call.leave(a0, call.read<uint32_t>(call.reg(s0)));
     {
         const bool c = call.reg64(a0) != 0;
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         if (c)
             goto playerDone;
     }
@@ -883,7 +885,7 @@ released:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.write<uint32_t>(call.reg(v0), 0);
 reloadGame:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 playerDone:
     call.leave(v1, 0x140000);
     call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
@@ -992,7 +994,7 @@ checkDelay:
         if (c)
             goto finish;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x140000);
     call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -1028,7 +1030,7 @@ afterInputStopLgSmallActuatorEffect:
     call.leave(a1, 0);
     if (call.callGuest(8, kInputSetSpringSaturation, kAfterInputSetSpringSaturation)) return;
 afterInputSetSpringSaturation:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x43e0));
     call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v1)));
@@ -1095,13 +1097,13 @@ TMB_ROUTINE(0x15bc68, "rtShutdown__Fv", calls, none)
     call.open64(0x10, {{ra, 0}});
      if (call.callGuest(8, kParticleKillAllFx, kAfterParticleKillAllFx)) return;
 afterParticleKillAllFx:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kGameTerminateAllBurningMen, kAfterGameTerminateAllBurningMen)) return;
 afterGameTerminateAllBurningMen:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kSavePlayerState, kAfterSavePlayerState)) return;
 afterSavePlayerState:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(v1, 1);
     call.leave(v0, call.reg(a1) + call.reg(v0));

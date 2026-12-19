@@ -1,6 +1,8 @@
 // TMB decompilation: junkjet, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -211,7 +213,7 @@ afterMathfRotMatrixRPH:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
     call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(s1));
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x70));
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(a3) + 0x10);
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
@@ -221,7 +223,7 @@ afterAdd:
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(a2, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 7);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v1, call.read<uint32_t>(call.reg(a2)));
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
@@ -560,7 +562,7 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v0) != 0)
         goto doneNotHit;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, sp);
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle)) return;
 afterIsInteractiveAVehicle:
@@ -568,7 +570,7 @@ afterIsInteractiveAVehicle:
     if (call.reg64(v0) == 0)
         goto aim;
     call.leave(v1, 0x2d00);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
@@ -1040,7 +1042,7 @@ afterHierSetSwitch:
     f[12] = f[21];
     f[14] = call.read<uint32_t>(0x4f8284); // 0.05f
     call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x70));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(a2) + 0x60);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xf8));
     f[15] = call.read<uint32_t>(0x4f8288); // 0.02f
@@ -1228,7 +1230,7 @@ afterMemset:
     call.leave(v0, call.sp() + 0xc);
     f[20] = call.read<uint32_t>(0x4f8290); // 8100.0f
     call.write<uint32_t>(call.sp() + 0x38, f[0]);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 clearFlags:
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(s4, call.reg(s4) - 0x1);
@@ -1299,7 +1301,7 @@ afterMathfSubVector2:
         goto checkPlayerNear;
     }
 checkPlayerNear:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(s3) == 0)
         goto nextPlayer;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x484))));
@@ -1322,25 +1324,25 @@ playerPutBack:
     call.leave(a1, 0xe5);
     if (call.reg64(v0) == 0)
         goto afterAddMessage1;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x20c0));
     call.leave(a2, 1);
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage1)) return;
 afterAddMessage1:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x150000);
     call.leave64(a0, call.reg64(a0) | 0x5290ull);
     call.leave(a1, call.reg(s0) + 0x1e70);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint1)) return;
 afterAttractGetClosestPoint1:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s0);
     call.move(a2, v0);
     if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint1)) return;
 afterGameGetStartPoint1:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     goto nextPlayer;
 playerHit:
     call.leave(v0, call.reg(a3) << 2);
@@ -1351,7 +1353,7 @@ playerHit:
         call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x20b0));
         goto playerDispatch;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 0xe0);
     call.leave(a2, 0);
     call.leave(t0, 0);
@@ -1365,12 +1367,12 @@ afterAddMessage2:
     call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x20b0));
 playerDispatch:
     call.move(a1, s5);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a2, 0x190);
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
 afterDispatchHit1:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 nextPlayer:
     call.leave(v1, call.reg(a0) + call.reg(s6));
     call.leave(s4, call.reg(s4) + 1);
@@ -1444,7 +1446,7 @@ afterMathfSubVector4:
         goto checkAiNear;
     }
 checkAiNear:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(s3) == 0)
         goto nextAiCar;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x484))));
@@ -1463,19 +1465,19 @@ aiPutBack:
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage3)) return;
 afterAddMessage3:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x150000);
     call.leave64(a0, call.reg64(a0) | 0x5290ull);
     call.leave(a1, call.reg(s0) + 0x1e70);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint2)) return;
 afterAttractGetClosestPoint2:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s0);
     call.move(a2, v0);
     if (call.callGuest(8, kGameGetStartPoint, kAfterGameGetStartPoint2)) return;
 afterGameGetStartPoint2:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     goto nextAiCar;
 aiHit:
     call.leave(v0, call.reg(a3) << 2);
@@ -1486,7 +1488,7 @@ aiHit:
         call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x20b0));
         goto aiDispatch;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 0xe0);
     call.leave(a2, 0);
     call.leave(t0, 0);
@@ -1500,12 +1502,12 @@ afterAddMessage4:
     call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x20b0));
 aiDispatch:
     call.move(a1, s5);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a2, 0x190);
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
 afterDispatchHit2:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 nextAiCar:
     call.leave(v1, call.reg(a0) + call.reg(s6));
     call.leave(s4, call.reg(s4) + 1);

@@ -1,5 +1,7 @@
 // TMB decompilation: rooftop. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -57,7 +59,7 @@ afterAnimationGetHandle1:
     call.move(a0, sp);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1)) return;
 afterAnimationSetToFrame1:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.move(a0, sp);
     call.leave(a1, 0x2911);
     call.leave(a2, 0);
@@ -72,7 +74,7 @@ afterAnimationGetHandle2:
     call.move(a0, sp);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame2)) return;
 afterAnimationSetToFrame2:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.move(a0, sp);
     call.leave(a1, 0x2912);
     call.leave(a2, 0);
@@ -87,7 +89,7 @@ afterAnimationGetHandle3:
     call.move(a0, sp);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame3)) return;
 afterAnimationSetToFrame3:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[20] = call.read<uint32_t>(call.sp() + 0x30);
@@ -483,7 +485,7 @@ TMB_ROUTINE(0x15ca70, "RoofTopUpdate__Fv", calls, none)
         return;
     }
     call.open64(0x160, {{ra, 0x130}, {fp, 0x120}, {s7, 0x110}, {s6, 0x100}, {s5, 0xf0}, {s4, 0xe0}, {s3, 0xd0}, {s2, 0xc0}, {s1, 0xb0}, {s0, 0xa0}});
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
@@ -527,7 +529,7 @@ copyPoints1:
     call.leave(s0, 0x1a0000);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame1)) return;
 afterTimerGetFieldsLastFrame1:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x29dc));
@@ -538,7 +540,7 @@ afterTimerGetCurTics1:
     call.move(a0, v0);
     if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit1)) return;
 afterMathfRandInit1:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a2, call.reg(v0) + call.reg(s0));
     call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x29dc));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 30);
@@ -718,7 +720,7 @@ nextPoint1:
         if (call.checkpoint(32, kFirePoint1)) return;
         goto firePoint1;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     goto rooftop2;
 late1:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 40);
@@ -807,7 +809,7 @@ centreFlame1:
     call.leave(a1, 5);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand10)) return;
 afterMathfRand10:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) != 0)
         goto rooftop2;
     call.leave(at, 0xc2b40000); // -90.0f
@@ -868,7 +870,7 @@ afterParticleCreateFx8:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand11)) return;
 afterMathfRand11:
     call.leave(v1, 1);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) != call.reg64(v1))
         goto rooftop2;
     call.leave(a0, 0);
@@ -882,7 +884,7 @@ afterMathfRand12:
     call.leave(t0, 0x9c4);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound4)) return;
 afterPlayDestructibleSound4:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     goto rooftop2;
 end1:
     call.write<uint32_t>(call.reg(a2) + 0x29d4, 0);
@@ -929,7 +931,7 @@ afterMathfRandf23:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx10)) return;
 afterParticleCreateFx10:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (static_cast<int64_t>(call.reg64(s3)) >= 0)
     {
         if (call.checkpoint(32, kBurst1)) return;
@@ -979,7 +981,7 @@ copyPoints2:
     call.leave(s0, 0x1a0000);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame2)) return;
 afterTimerGetFieldsLastFrame2:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x29e8));
@@ -990,7 +992,7 @@ afterTimerGetCurTics2:
     call.move(a0, v0);
     if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit2)) return;
 afterMathfRandInit2:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a2, call.reg(v0) + call.reg(s0));
     call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x29e8));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 30);
@@ -1170,7 +1172,7 @@ nextPoint2:
         if (call.checkpoint(32, kFirePoint2)) return;
         goto firePoint2;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     goto rooftop3;
 late2:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 60);
@@ -1258,7 +1260,7 @@ centreFlame2:
     call.leave(a1, 0xa);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand22)) return;
 afterMathfRand22:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) != 0)
         goto rooftop3;
     call.leave(at, 0xc2200000); // -40.0f
@@ -1319,7 +1321,7 @@ afterParticleCreateFx18:
     if (call.callGuest(8, kMathfRand, kAfterMathfRand23)) return;
 afterMathfRand23:
     call.leave(v1, 1);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) != call.reg64(v1))
         goto rooftop3;
     call.leave(a0, 0);
@@ -1333,7 +1335,7 @@ afterMathfRand24:
     call.leave(t0, 0x9c4);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound8)) return;
 afterPlayDestructibleSound8:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     goto rooftop3;
 end2:
     call.write<uint32_t>(call.reg(a2) + 0x29e0, 0);
@@ -1387,7 +1389,7 @@ afterParticleCreateFx20:
         if (call.checkpoint(32, kBurst2)) return;
         goto burst2;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 rooftop3:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -1423,7 +1425,7 @@ copyPoints3:
     call.leave(s0, 0x1a0000);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame3)) return;
 afterTimerGetFieldsLastFrame3:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x29f4));
@@ -1434,7 +1436,7 @@ afterTimerGetCurTics3:
     call.move(a0, v0);
     if (call.callGuest(8, kMathfRandInit, kAfterMathfRandInit3)) return;
 afterMathfRandInit3:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a2, call.reg(v0) + call.reg(s0));
     call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x29f4));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 30);
@@ -1614,7 +1616,7 @@ nextPoint3:
         if (call.checkpoint(32, kFirePoint3)) return;
         goto firePoint3;
     }
-    call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+    call.leave(v0, sdata->count_4fb9c8);
     goto arcSlot;
 late3:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 60);
@@ -1705,7 +1707,7 @@ centreFlame3:
 afterMathfRand34:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+        call.leave(v0, sdata->count_4fb9c8);
         if (c)
             goto arcSlot;
     }
@@ -1769,7 +1771,7 @@ afterMathfRand35:
     call.leave(v1, 1);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+        call.leave(v0, sdata->count_4fb9c8);
         if (c)
             goto arcSlot;
     }
@@ -1784,7 +1786,7 @@ afterMathfRand36:
     call.leave(t0, 0x9c4);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound12)) return;
 afterPlayDestructibleSound12:
-    call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+    call.leave(v0, sdata->count_4fb9c8);
     goto arcSlot;
 end3:
     call.write<uint32_t>(call.reg(a2) + 0x29ec, 0);
@@ -1839,7 +1841,7 @@ afterParticleCreateFx30:
         goto burst3;
     }
 arcs:
-    call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+    call.leave(v0, sdata->count_4fb9c8);
 arcSlot:
     call.leave(v1, 0x230000);
     call.leave(s4, call.reg(v1) - 0x2a60);
@@ -1939,7 +1941,7 @@ noArc:
 arcFailed:
     call.leave(v0, 0x500000);
 updateArcs:
-    call.leave(t1, call.read<uint32_t>(sym::count_4fb9c8));
+    call.leave(t1, sdata->count_4fb9c8);
     call.leave(s3, call.reg(v0) - 0x1ea0);
     call.leave(s0, 1);
     call.leave(s1, 0xffffffff);
@@ -1963,7 +1965,7 @@ updateArc:
     call.leave(a1, call.reg(s4) + call.reg(a1));
     if (call.callGuest(8, kArcUpdate1e2670, kAfterArcUpdate)) return;
 afterArcUpdate:
-    call.leave(t1, call.read<uint32_t>(sym::count_4fb9c8));
+    call.leave(t1, sdata->count_4fb9c8);
 nextArc:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 8);
     if (call.reg64(v0) != 0)

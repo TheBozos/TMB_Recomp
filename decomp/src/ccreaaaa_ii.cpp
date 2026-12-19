@@ -1,5 +1,7 @@
 // TMB decompilation: ccreaaaa_ii. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -122,11 +124,11 @@ TMB_ROUTINE(0x1d50b0, "hierFlushObjQ__Fv", leaf, none)
     call.open64(0x10, {{fp, 0}});
     call.move(fp, sp);
     call.leave(v0, 0x500000);
-    call.leave(v0, call.read<uint32_t>(sym::objsInPacket));
+    call.leave(v0, sdata->objsInPacket);
     if (call.reg64(v0) != 0)
         goto kick;
     call.leave(v0, 0x500000);
-    call.leave(v0, call.read<uint32_t>(sym::objsInAlphaPacket));
+    call.leave(v0, sdata->objsInAlphaPacket);
     if (call.reg64(v0) != 0)
         goto kick;
      goto done;
@@ -153,9 +155,9 @@ kick:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5128))
         tmb::decomp::lifted::st<uint32_t>(call, kD1Chcr, call.reg(v0));
     call.leave(at, 0x500000);
-    call.write<uint32_t>(sym::objsInPacket, 0);
+    sdata->objsInPacket = 0;
     call.leave(at, 0x500000);
-    call.write<uint32_t>(sym::objsInAlphaPacket, 0);
+    sdata->objsInAlphaPacket = 0;
 done:
     call.move(sp, fp);
     return finish();

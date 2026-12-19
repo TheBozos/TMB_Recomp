@@ -1,6 +1,8 @@
 // TMB decompilation: camera, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -649,7 +651,7 @@ TMB_ROUTINE(0x113180, "SetCameraPOV__6Camerai10_cameraPOV", calls, none)
 layoutFull:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto notFull;
     }
@@ -960,7 +962,7 @@ fromTwo:
         if (c)
             goto fromThree;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -996,14 +998,14 @@ fromFour:
         goto noRear;
     call.leave(v0, call.reg(s1) + call.reg(s3));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     if (call.reg64(v1) != 0)
         goto checkGame;
     call.leave(v0, 4);
     call.write<uint32_t>(call.reg(a2), call.reg(v0));
     goto apply;
 noRear:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
 checkGame:
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
@@ -1026,7 +1028,7 @@ fromFive:
         if (c)
             goto toOneDefault;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -1117,7 +1119,7 @@ TMB_ROUTINE(0x114ad0, "SetCameraOffsets__6Cameraiffffff", calls, none)
 layoutFull:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto notFull;
     }
@@ -2078,7 +2080,7 @@ afterMathfRotMatrixRPH1:
     call.leave(v0, call.reg(self) + 0x4404);
     call.leave(s1, call.reg(v0) + call.reg(fp));
     call.leave(v1, call.read<uint32_t>(call.reg(s1)));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     if (call.reg64(v1) == 0)
         goto orbitGround;
     call.leave(v1, 0x1a0000);

@@ -1,6 +1,8 @@
 // TMB decompilation: attract, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -203,7 +205,7 @@ TMB_ROUTINE(0x108e78, "attractGetClosestGroupToTestPoint__15AttractorPointsP8_fv
     case 0:
     {
         call.open64(0x80, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x60}});
-        const uint32_t game = call.read<uint32_t>(sym::game) + 0x1b0000;
+        const uint32_t game = sdata->game + 0x1b0000;
         call.move(s3, a0);
         call.move(s4, a1);
         call.leave(s2, 0);
@@ -391,7 +393,7 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
     case kCounted:
     {
         const uint32_t self = call.reg(s0);
-        call.leave(t3, call.read<uint32_t>(sym::game));
+        call.leave(t3, sdata->game);
         call.leave(v1, call.reg(t3) + kGroups);
         call.write<uint32_t>(self + 0x248, call.reg(v0));
         call.leave(t0, 0);
@@ -1440,7 +1442,7 @@ TMB_ROUTINE(0x109430, "attractGetStartPoint__15AttractorPoints", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.move(s0, a0);

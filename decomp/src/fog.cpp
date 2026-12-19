@@ -1,6 +1,9 @@
 // TMB decompilation: fog, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -13,9 +16,9 @@ using tmb::decomp::Call;
 // fogGetFogValues(QwData *)
 TMB_ROUTINE(0x1c3b90, "fogGetFogValues__FP6QwData", leaf, f0)
 {
-    const float fogFA = call.read<float>(sym::fogFA);
-    const float fogMaxVal = call.read<float>(sym::fogMaxVal);
-    const float fogFB = call.read<float>(sym::fogFB);
+    const float fogFA = std::bit_cast<float>(sdata->fogFA);
+    const float fogMaxVal = std::bit_cast<float>(sdata->fogMaxVal);
+    const float fogFB = std::bit_cast<float>(sdata->fogFB);
     call.write<float>(call.arg(0), fogFA);
     call.write<float>(call.arg(0) + 0xcu, fogFB);
     call.write<float>(call.arg(0) + 0x4u, fogMaxVal);
@@ -29,19 +32,19 @@ TMB_ROUTINE(0x1c3b90, "fogGetFogValues__FP6QwData", leaf, f0)
 // fogGetFogParms(PfT0T0T0PiT4T4)
 TMB_ROUTINE(0x1c3bb0, "fogGetFogParms__FPfT0T0T0PiT4T4", leaf, v0)
 {
-    const float fogMinRange = call.read<float>(sym::fogMinRange);
-    const int32_t fogColorRed = call.read<int32_t>(sym::fogColorRed);
+    const float fogMinRange = std::bit_cast<float>(sdata->fogMinRange);
+    const int32_t fogColorRed = std::bit_cast<int32_t>(sdata->fogColorRed);
     call.write<float>(call.arg(0), fogMinRange);
     call.write<int32_t>(call.arg(4), static_cast<int32_t>(fogColorRed));
-    const float fogMaxRange = call.read<float>(sym::fogMaxRange);
-    const int32_t fogColorGreen = call.read<int32_t>(sym::fogColorGreen);
+    const float fogMaxRange = std::bit_cast<float>(sdata->fogMaxRange);
+    const int32_t fogColorGreen = std::bit_cast<int32_t>(sdata->fogColorGreen);
     call.write<float>(call.arg(1), fogMaxRange);
     call.write<int32_t>(call.arg(5), static_cast<int32_t>(fogColorGreen));
-    const float fogMaxVal = call.read<float>(sym::fogMaxVal);
-    const int32_t fogColorBlue = call.read<int32_t>(sym::fogColorBlue);
+    const float fogMaxVal = std::bit_cast<float>(sdata->fogMaxVal);
+    const int32_t fogColorBlue = std::bit_cast<int32_t>(sdata->fogColorBlue);
     call.write<float>(call.arg(2), fogMaxVal);
     call.write<int32_t>(call.arg(6), static_cast<int32_t>(fogColorBlue));
-    const float fogFarClip = call.read<float>(sym::fogFarClip);
+    const float fogFarClip = std::bit_cast<float>(sdata->fogFarClip);
     call.write<float>(call.arg(3), fogFarClip);
     call.ret(fogColorBlue);
     call.retFloat(fogFarClip);
@@ -79,15 +82,15 @@ TMB_ROUTINE(0x1c3c38, "fogSetVolumeParms__Fiffffiii", leaf, v0)
 // fogClearSlavedToBg()
 TMB_ROUTINE(0x1c3cf8, "fogClearSlavedToBg__Fv", leaf, none)
 {
-    call.write<int32_t>(sym::fogBackgroundColorIsSlaved, 0);
+    sdata->fogBackgroundColorIsSlaved = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
 // fogGetTODFogValues(QwData *)
 TMB_ROUTINE(0x1c3d00, "fogGetTODFogValues__FP6QwData", leaf, f0)
 {
-    const float fogTODFA = call.read<float>(sym::fogTODFA);
-    const float fogTODMaxVal = call.read<float>(sym::fogTODMaxVal);
-    const float fogTODFB = call.read<float>(sym::fogTODFB);
+    const float fogTODFA = sdata->fogTODFA;
+    const float fogTODMaxVal = std::bit_cast<float>(sdata->fogTODMaxVal);
+    const float fogTODFB = sdata->fogTODFB;
     call.write<float>(call.arg(0), fogTODFA);
     call.write<float>(call.arg(0) + 0xcu, fogTODFB);
     call.write<float>(call.arg(0) + 0x4u, fogTODMaxVal);
@@ -101,19 +104,19 @@ TMB_ROUTINE(0x1c3d00, "fogGetTODFogValues__FP6QwData", leaf, f0)
 // fogGetTODFogParms(PfT0T0T0PiT4T4)
 TMB_ROUTINE(0x1c3d20, "fogGetTODFogParms__FPfT0T0T0PiT4T4", leaf, v0)
 {
-    const float fogTODMinRange = call.read<float>(sym::fogTODMinRange);
-    const int32_t fogTODColorRed = call.read<int32_t>(sym::fogTODColorRed);
+    const float fogTODMinRange = std::bit_cast<float>(sdata->fogTODMinRange);
+    const int32_t fogTODColorRed = std::bit_cast<int32_t>(sdata->fogTODColorRed);
     call.write<float>(call.arg(0), fogTODMinRange);
     call.write<int32_t>(call.arg(4), static_cast<int32_t>(fogTODColorRed));
-    const float fogTODMaxRange = call.read<float>(sym::fogTODMaxRange);
-    const int32_t fogTODColorGreen = call.read<int32_t>(sym::fogTODColorGreen);
+    const float fogTODMaxRange = std::bit_cast<float>(sdata->fogTODMaxRange);
+    const int32_t fogTODColorGreen = std::bit_cast<int32_t>(sdata->fogTODColorGreen);
     call.write<float>(call.arg(1), fogTODMaxRange);
     call.write<int32_t>(call.arg(5), static_cast<int32_t>(fogTODColorGreen));
-    const float fogTODMaxVal = call.read<float>(sym::fogTODMaxVal);
-    const int32_t fogTODColorBlue = call.read<int32_t>(sym::fogTODColorBlue);
+    const float fogTODMaxVal = std::bit_cast<float>(sdata->fogTODMaxVal);
+    const int32_t fogTODColorBlue = std::bit_cast<int32_t>(sdata->fogTODColorBlue);
     call.write<float>(call.arg(2), fogTODMaxVal);
     call.write<int32_t>(call.arg(6), static_cast<int32_t>(fogTODColorBlue));
-    const float fogTODFarClip = call.read<float>(sym::fogTODFarClip);
+    const float fogTODFarClip = std::bit_cast<float>(sdata->fogTODFarClip);
     call.write<float>(call.arg(3), fogTODFarClip);
     call.ret(fogTODColorBlue);
     call.retFloat(fogTODFarClip);
@@ -131,7 +134,7 @@ TMB_ROUTINE(0x1c3810, "fogInitStats__Fv", leaf, none)
 // fogGetIsSlavedToBg()
 TMB_ROUTINE(0x1c3cf0, "fogGetIsSlavedToBg__Fv", leaf, v0)
 {
-    const int32_t fogBackgroundColorIsSlaved = call.read<int32_t>(sym::fogBackgroundColorIsSlaved);
+    const int32_t fogBackgroundColorIsSlaved = std::bit_cast<int32_t>(sdata->fogBackgroundColorIsSlaved);
     call.ret(fogBackgroundColorIsSlaved);
 }
 
@@ -190,19 +193,19 @@ TMB_ROUTINE(0x1c3bf0, "fogSetFogParms__Fffffiii", calls, none)
     f[0] = f[12];
     f[1] = f[13];
     f[2] = f[14];
-    call.write<uint32_t>(sym::fogColorRed, call.reg(a0));
-    call.write<uint32_t>(sym::fogColorGreen, call.reg(a1));
+    sdata->fogColorRed = call.reg(a0);
+    sdata->fogColorGreen = call.reg(a1);
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::fogFarClip, f[15]);
+    sdata->fogFarClip = f[15];
     f[12] = f[1];
-    call.write<uint32_t>(sym::fogColorBlue, call.reg(a2));
+    sdata->fogColorBlue = call.reg(a2);
     f[13] = f[0];
-    call.write<uint32_t>(sym::fogChanged, 1);
-    call.write<uint32_t>(sym::fogMinRange, f[0]);
+    sdata->fogChanged = 1;
+    sdata->fogMinRange = f[0];
     call.leave(a0, sym::fogFA);
-    call.write<uint32_t>(sym::fogMaxRange, f[1]);
+    sdata->fogMaxRange = f[1];
     call.leave(a1, sym::fogFB);
-    call.write<uint32_t>(sym::fogMaxVal, f[2]);
+    sdata->fogMaxVal = f[2];
     call.jumpGuest(0x1c3b60); // fogCalcFogValues
 }
 
@@ -226,39 +229,39 @@ TMB_ROUTINE(0x1c3da8, "fogAdjust__Ff", calls, none)
         if (call.callGuest(8, kTodActive, kAsked))
             return;
     }
-    f[2] = call.read<uint32_t>(sym::fogMinRange);
+    f[2] = sdata->fogMinRange;
     if (call.reg64(v0) != 0)
     {
-        f[0] = call.read<uint32_t>(sym::fogTODMinRange);
+        f[0] = sdata->fogTODMinRange;
         call.leave(a0, sym::fogTODFA);
-        f[1] = call.read<uint32_t>(sym::fogTODMaxRange);
+        f[1] = sdata->fogTODMaxRange;
         call.leave(a1, sym::fogTODFB);
-        f[2] = call.read<uint32_t>(sym::fogTODFarClip);
+        f[2] = sdata->fogTODFarClip;
         f[0] = bozo::fmul(ctx, f[0], f[20]);
         f[1] = bozo::fmul(ctx, f[1], f[20]);
-        f[14] = call.read<uint32_t>(sym::fogTODMaxVal);
+        f[14] = sdata->fogTODMaxVal;
         f[2] = bozo::fmul(ctx, f[2], f[20]);
         f[20] = call.read<uint32_t>(call.sp() + 0x10);
         f[13] = f[0];
-        call.write<uint32_t>(sym::fogTODMinRange, f[0]);
+        sdata->fogTODMinRange = f[0];
         f[12] = f[1];
-        call.write<uint32_t>(sym::fogTODMaxRange, f[1]);
-        call.write<uint32_t>(sym::fogTODFarClip, f[2]);
+        sdata->fogTODMaxRange = f[1];
+        sdata->fogTODFarClip = f[2];
         call.close64(0x20, {{ra, 0}});
         call.jumpGuest(kCalcFogValues);
         return;
     }
     call.leave(v0, 1);
-    f[0] = call.read<uint32_t>(sym::fogFarClip);
-    f[1] = call.read<uint32_t>(sym::fogMaxRange);
+    f[0] = sdata->fogFarClip;
+    f[1] = sdata->fogMaxRange;
     f[2] = bozo::fmul(ctx, f[2], f[20]);
     f[0] = bozo::fmul(ctx, f[0], f[20]);
     f[1] = bozo::fmul(ctx, f[1], f[20]);
-    call.write<uint32_t>(sym::fogChanged, 1);
+    sdata->fogChanged = 1;
     f[20] = call.read<uint32_t>(call.sp() + 0x10);
-    call.write<uint32_t>(sym::fogMinRange, f[2]);
-    call.write<uint32_t>(sym::fogFarClip, f[0]);
-    call.write<uint32_t>(sym::fogMaxRange, f[1]);
+    sdata->fogMinRange = f[2];
+    sdata->fogFarClip = f[0];
+    sdata->fogMaxRange = f[1];
     call.close64(0x20, {{ra, 0}});
 }
 TMB_RESUMES(0x1c3da8, 0x1c3dbcu);
@@ -276,10 +279,10 @@ TMB_ROUTINE(0x1c3818, "fogSetChanged__Fv", calls, none)
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        call.ctx->fu[12] = call.read<uint32_t>(sym::fogMaxRange);
-        call.ctx->fu[13] = call.read<uint32_t>(sym::fogMinRange);
+        call.ctx->fu[12] = sdata->fogMaxRange;
+        call.ctx->fu[13] = sdata->fogMinRange;
         call.leave(a0, sym::fogFA);
-        call.ctx->fu[14] = call.read<uint32_t>(sym::fogMaxVal);
+        call.ctx->fu[14] = sdata->fogMaxVal;
         call.leave(a1, sym::fogFB);
         if (call.callGuest(8, kCalcFogValues, kCalculated))
             return;
@@ -287,7 +290,7 @@ TMB_ROUTINE(0x1c3818, "fogSetChanged__Fv", calls, none)
     else if (call.from != kCalculated)
         return;
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::fogChanged, 1);
+    sdata->fogChanged = 1;
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x1c3818, 0x1c383cu);
@@ -307,19 +310,19 @@ TMB_ROUTINE(0x1c3d60, "fogSetTODFogParms__Fffffiii", calls, none)
     f[0] = minRange;
     f[1] = maxRange;
     f[2] = maxVal;
-    call.write<uint32_t>(sym::fogTODColorRed, call.reg(a0));
-    call.write<uint32_t>(sym::fogTODColorGreen, call.reg(a1));
+    sdata->fogTODColorRed = call.reg(a0);
+    sdata->fogTODColorGreen = call.reg(a1);
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::fogTODFarClip, f[15]);
+    sdata->fogTODFarClip = f[15];
     f[12] = maxRange;
-    call.write<uint32_t>(sym::fogTODColorBlue, call.reg(a2));
+    sdata->fogTODColorBlue = call.reg(a2);
     f[13] = minRange;
-    call.write<uint32_t>(sym::fogChanged, 1);
-    call.write<uint32_t>(sym::fogTODMinRange, minRange);
+    sdata->fogChanged = 1;
+    sdata->fogTODMinRange = minRange;
     call.leave(a0, sym::fogTODFA);
-    call.write<uint32_t>(sym::fogTODMaxRange, maxRange);
+    sdata->fogTODMaxRange = maxRange;
     call.leave(a1, sym::fogTODFB);
-    call.write<uint32_t>(sym::fogTODMaxVal, maxVal);
+    sdata->fogTODMaxVal = maxVal;
     call.jumpGuest(kCalcFogValues);
 }
 // void fogInit(void): the default fog. fogMinRange = 300, fogMaxRange = fogFarClip = 2000, fogMaxVal = 220, fogColor
@@ -367,17 +370,17 @@ TMB_ROUTINE(0x1c36f8, "fogInit__Fv", calls, none)
     call.leave(a0, sym::fogFA);
     f[13] = f[20];
     call.leave(sixty, 0x3c);
-    call.write<uint32_t>(sym::fogMinRange, f[20]);
-    call.write<uint32_t>(sym::fogColorRed, call.reg(sixty));
+    sdata->fogMinRange = f[20];
+    sdata->fogColorRed = call.reg(sixty);
     f[14] = f[1];
-    call.write<uint32_t>(sym::fogColorGreen, call.reg(sixty));
+    sdata->fogColorGreen = call.reg(sixty);
     call.leave(a1, sym::fogFB);
-    call.write<uint32_t>(sym::fogColorBlue, call.reg(sixty));
-    call.write<uint32_t>(sym::fogChanged, call.reg(v0));
-    call.write<uint32_t>(sym::fogMaxRange, f[0]);
-    call.write<uint32_t>(sym::fogMaxVal, f[1]);
-    call.write<uint32_t>(sym::fogFarClip, f[0]);
-    call.write<uint32_t>(sym::fogBackgroundColorIsSlaved, call.reg(v0));
+    sdata->fogColorBlue = call.reg(sixty);
+    sdata->fogChanged = call.reg(v0);
+    sdata->fogMaxRange = f[0];
+    sdata->fogMaxVal = f[1];
+    sdata->fogFarClip = f[0];
+    sdata->fogBackgroundColorIsSlaved = call.reg(v0);
     if (call.callGuest(8, kFogCalcFogValues, kFogSet)) return;
 fogSet:
     call.leave(at, 0x45fa0000); // 8000.0f
@@ -386,16 +389,16 @@ fogSet:
     call.leave(at, 0x437f0000); // 255.0f
     f[1] = call.reg(at);
     call.leave(a0, sym::fogTODFA);
-    call.write<uint32_t>(sym::fogTODColorBlue, call.reg(sixty));
+    sdata->fogTODColorBlue = call.reg(sixty);
     f[12] = f[0];
-    call.write<uint32_t>(sym::fogTODMinRange, f[20]);
+    sdata->fogTODMinRange = f[20];
     f[14] = f[1];
-    call.write<uint32_t>(sym::fogTODColorRed, call.reg(sixty));
+    sdata->fogTODColorRed = call.reg(sixty);
     call.leave(a1, sym::fogTODFB);
-    call.write<uint32_t>(sym::fogTODColorGreen, call.reg(sixty));
-    call.write<uint32_t>(sym::fogTODMaxRange, f[0]);
-    call.write<uint32_t>(sym::fogTODMaxVal, f[1]);
-    call.write<uint32_t>(sym::fogTODFarClip, f[0]);
+    sdata->fogTODColorGreen = call.reg(sixty);
+    sdata->fogTODMaxRange = f[0];
+    sdata->fogTODMaxVal = f[1];
+    sdata->fogTODFarClip = f[0];
     if (call.callGuest(8, kFogCalcFogValues, kTodFogSet)) return;
 todFogSet:
     if (call.callGuest(8, kFogInitStats, kStatsReset))
@@ -491,7 +494,7 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
         return;
     }
     call.open64(0x90, {{s6, 0x60}, {s5, 0x50}, {constants, 0x40}, {s2, 0x20}, {ra, 0x70}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
-    call.leave(v0, call.read<uint32_t>(sym::fogChanged));
+    call.leave(v0, sdata->fogChanged);
     call.leave(s6, 0x230000);
     call.leave(s5, 0x230000);
     call.leave(constants, call.reg(s6) + 0x4040);
@@ -504,7 +507,7 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
     call.leave(v0, call.reg(a1) + 0x4468); // s_fogVolChanged
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
-    f[12] = call.read<uint32_t>(sym::fogMaxRange);
+    f[12] = sdata->fogMaxRange;
     if (call.reg64(v1) == 0)
         goto clip;
     call.leave(v0, call.reg(a1) + 0x4468);
@@ -512,12 +515,12 @@ TMB_ROUTINE(0x1c3850, "fogUpdate__Fi", calls, none)
 changed:
     call.leave(a2, call.reg(a0) << 2);
     call.leave(a1, 0x500000);
-    f[12] = call.read<uint32_t>(sym::fogMaxRange);
+    f[12] = sdata->fogMaxRange;
     call.leave(v0, call.reg(a1) + 0x4468); // s_fogVolChanged
 clear:
-    f[11] = call.read<uint32_t>(sym::fogMinRange);
+    f[11] = sdata->fogMinRange;
     call.leave(t0, call.reg(a2) + call.reg(v0));
-    call.write<uint32_t>(sym::fogChanged, 0);
+    sdata->fogChanged = 0;
     bozo::fcompare(ctx, bozo::ps2f::le(f[12], f[11]));
     call.write<uint32_t>(call.reg(t0), 0);
     if (bozo::fcond(ctx))
@@ -538,7 +541,7 @@ clear:
     f[7] = call.read<uint32_t>(call.reg(a1));
     f[7] = bozo::ps2f::fromInt(f[7]);
     call.leave(v1, call.reg(a2) + call.reg(v1));
-    f[1] = call.read<uint32_t>(sym::fogColorBlue);
+    f[1] = sdata->fogColorBlue;
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(a0, call.reg(a0) + 0x4448); // s_fogVolColorG
     f[8] = call.read<uint32_t>(call.reg(v1));
@@ -549,10 +552,10 @@ clear:
     f[9] = bozo::ps2f::fromInt(f[9]);
     f[1] = bozo::fmul(ctx, f[0], f[1]);
     call.leave(v1, 0x500000);
-    f[4] = call.read<uint32_t>(sym::fogColorRed);
+    f[4] = sdata->fogColorRed;
     f[4] = bozo::ps2f::fromInt(f[4]);
     call.leave(v0, call.reg(v0) + 0x43f8); // s_fogVolMinRange
-    f[3] = call.read<uint32_t>(sym::fogColorGreen);
+    f[3] = sdata->fogColorGreen;
     f[3] = bozo::ps2f::fromInt(f[3]);
     call.leave(v1, call.reg(v1) + 0x4408); // s_fogVolMaxRange
     f[7] = bozo::fmul(ctx, f[2], f[7]);
@@ -589,23 +592,23 @@ clear:
 calc:
     call.leave(a0, sym::fogFA);
     call.leave(a1, sym::fogFB);
-    f[14] = call.read<uint32_t>(sym::fogMaxVal);
+    f[14] = sdata->fogMaxVal;
     if (call.callGuest(8, kFogCalcFogValues, kCalculated)) return;
 calculated:
     call.move(a0, s2);
     if (call.callGuest(8, kFogGetFogValues, kHaveValues)) return;
 haveValues:
-    f[0] = call.read<uint32_t>(sym::fogFA);
+    f[0] = sdata->fogFA;
     call.leave(v0, 0x230000);
     f[5] = call.read<uint32_t>(call.reg(s2) + 0xc);
     call.leave(v1, 0x230000);
     f[4] = call.read<uint32_t>(call.reg(s2) + 4);
-    f[1] = call.read<uint32_t>(sym::fogFB);
-    f[2] = call.read<uint32_t>(sym::fogMaxVal);
+    f[1] = sdata->fogFB;
+    f[2] = sdata->fogMaxVal;
     f[3] = call.read<uint32_t>(call.reg(s5) + 0x3720);
     call.write<uint32_t>(call.reg(v0) + 0x5c, f[0]);
     call.leave(v0, 0x230000);
-    call.leave(a0, call.read<uint32_t>(sym::fogBackgroundColorIsSlaved));
+    call.leave(a0, sdata->fogBackgroundColorIsSlaved);
     call.write<uint32_t>(call.reg(v1) + 0x6c, f[1]);
     call.write<uint32_t>(call.reg(v0) + 0x8c, f[2]);
     call.write<uint32_t>(call.reg(s6) + 0x4040, f[3]);
@@ -659,7 +662,7 @@ flushed:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c3ac8))
         tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), call.reg(v1)); // D2_CHCR
 clip:
-    call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+    call.leave(v0, sdata->count_4fb9c8);
     call.leave64(v1, call.reg64(v0) & 0x7full);
     call.leave(a0, call.reg(s5) + 0x3720);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -684,7 +687,7 @@ setClip:
     call.write<uint32_t>(call.reg(a0) + 8, f[0]);
     if (call.callGuest(8, kTodGetCurrentTOD, kHaveTod)) return;
 haveTod:
-    call.write<uint32_t>(sym::fogTOD, f[0]);
+    sdata->fogTOD = f[0];
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));

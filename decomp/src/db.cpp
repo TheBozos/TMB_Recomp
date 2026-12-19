@@ -1,5 +1,7 @@
 // TMB decompilation: db. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -179,7 +181,7 @@ nextNode:
     call.move(a0, a3);
     if (call.reg64(s3) == 0)
         goto nodeDone;
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3fd8));
     if (call.callGuest(8, kAnimationSetInstance, kAfterAnimationSetInstance)) return;
@@ -316,7 +318,7 @@ TMB_ROUTINE(0x11fa68, "dbProcInteractive__FP9_hierheadP8_fvectorPA3_f", calls, n
             goto checkId13;
     }
     call.move(a2, s0);
-    call.leave(a0, call.read<uint32_t>(sym::destructibles));
+    call.leave(a0, sdata->destructibles);
     call.leave(a1, 0);
     finish();
     call.jumpGuest(kAddDestruct);
@@ -330,7 +332,7 @@ checkId13:
         if (c)
             goto lowIds;
     }
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 0x1b0000);
@@ -352,7 +354,7 @@ playerCar:
     call.leave(v0, 3);
     if (call.reg64(a3) != 0)
         goto checkThreePlayers;
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
     call.leave(a0, 0);
@@ -390,7 +392,7 @@ checkThreePlayers:
         if (c)
             goto checkOnePlayer;
     }
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
     call.leave(a0, 0);
@@ -425,7 +427,7 @@ checkOnePlayer:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(a3) != call.reg64(v0))
         goto done;
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
     call.leave(a0, 0);
@@ -527,7 +529,7 @@ highIds:
         if (c)
             goto checkFodder;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s0);
     if (call.callGuest(8, kVehicleParse, kAfterVehicleParse)) return;
 afterVehicleParse:
@@ -540,7 +542,7 @@ checkFodder:
         if (c)
             goto checkPed;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s0);
     if (call.callGuest(8, kFodderParse, kAfterFodderParse)) return;
 afterFodderParse:
@@ -561,7 +563,7 @@ afterAddPedEpNode:
 checkWeapon:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto checkPickup;
     }
@@ -579,7 +581,7 @@ checkPickup:
     call.leave(v0, call.reg64(a1) < 0x5aull);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto checkStand;
     }
@@ -599,7 +601,7 @@ checkStand:
         if (c)
             goto checkDestruct;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x190000);
     call.leave64(a0, call.reg64(a0) | 0xe0c0ull);
     call.move(a2, a3);
@@ -614,7 +616,7 @@ checkDestruct:
     call.move(a1, a2);
     if (call.reg64(v0) == 0)
         goto checkTexture;
-    call.leave(a0, call.read<uint32_t>(sym::destructibles));
+    call.leave(a0, sdata->destructibles);
     call.move(a2, s0);
     if (call.callGuest(8, kAddDestruct, kAfterAddDestruct)) return;
 afterAddDestruct:
@@ -666,7 +668,7 @@ check0x1edd:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(a2) != call.reg64(v0))
         goto done;
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x180000);
     call.leave(a0, 0xffffffc0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -695,7 +697,7 @@ checkShell:
     call.leave(a1, call.reg(a2) - 0x2328);
     if (call.reg64(v0) == 0)
         goto checkLevels;
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.move(a2, s0);
     if (call.callGuest(8, kAddEpNode, kAfterAddEpNode)) return;
 afterAddEpNode:
@@ -726,7 +728,7 @@ checkPrison:
     call.move(a1, a2);
     if (call.reg64(v0) == 0)
         goto checkFreeway;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, s0);
     if (call.callGuest(8, kPrisonAddNode, kAfterPrisonAddNode)) return;
 afterPrisonAddNode:
@@ -736,7 +738,7 @@ checkFreeway:
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 10400);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto checkSuburb;
     }
@@ -775,7 +777,7 @@ afterCityInit:
 checkHighway:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto check0x297c;
     }
@@ -799,7 +801,7 @@ check0x297c:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(a2) != call.reg64(v0))
         goto done;
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));

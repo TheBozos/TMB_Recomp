@@ -1,5 +1,7 @@
 // TMB decompilation: highwayptool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -53,7 +55,7 @@ TMB_ROUTINE(0x13aab8, "readHighwaysFromDisk__12HighwayPToolP7Highwayi", calls, n
         return;
     }
     call.open64(0xa0, {{s4, 0x60}, {s0, 0x20}, {ra, 0x90}, {s6, 0x80}, {s5, 0x70}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}});
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a2, 0x240000);

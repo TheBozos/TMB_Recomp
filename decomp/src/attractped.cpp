@@ -1,6 +1,8 @@
 // TMB decompilation: attractped, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -177,7 +179,7 @@ TMB_ROUTINE(0x10cde8, "getClosestVehicle__10AttractPedPf", calls, v0)
     case 0:
     {
         call.open64(kFrame, {{s4, 0x50}, {s2, 0x30}, {s0, 0x10}, {ra, 0x60}, {s3, 0x40}, {s1, 0x20}});
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(a3, game);
         call.leave(v1, game + 0x1b0000);
         call.leave(v0, 0x1b28b0);
@@ -930,7 +932,7 @@ TMB_ROUTINE(0x10dd88, "handleDestruct__15PedWorldManagerUii", leaf, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6
     };
     call.leave(a2, 0x1b0000);
-    call.leave(v1, call.read<uint32_t>(call.read<uint32_t>(sym::game) + 0x1b3db0));
+    call.leave(v1, call.read<uint32_t>(sdata->game + 0x1b3db0));
     call.leave(v0, 0x1789);
     if (call.reg64(v1) != 0)
         return;
@@ -1633,7 +1635,7 @@ TMB_ROUTINE(0x10d6c8, "managePedGroups__15PedWorldManager", calls, none)
                              {s5, 0x50}, {s4, 0x40}, {s1, 0x10}});
         call.leave(v1, 0x150000);
         call.move(s3, a0);
-        call.leave(v0, call.read<uint32_t>(sym::game) + call.reg(v1));
+        call.leave(v0, sdata->game + call.reg(v1));
         call.leave(s2, call.reg(s3) + 0x10);
         call.leave(s0, 0);
         call.leave64(a0, call.read<uint8_t>(call.reg(s3)));
@@ -1669,7 +1671,7 @@ player:
     {
         const bool more = static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s7));
         call.leave(v0, more ? 1 : 0);
-        call.leave(a1, call.read<uint32_t>(sym::game));
+        call.leave(a1, sdata->game);
         if (!more)
             goto decided;
         call.leave(v1, 0x1b0000);
@@ -4386,7 +4388,7 @@ TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
     call.move(s3, a1);
     call.move(s2, a3);
     call.write<uint32_t>(call.sp() + 0x80, f[20]);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20));
     call.leave(a1, call.reg(a0) + call.reg(v0));
     if (call.reg64(v1) != 0)
@@ -4413,7 +4415,7 @@ modeOne:
             goto done;
     }
     call.leave(v1, 0x2d00);
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(a0, 0x180);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(s1, call.reg(a1) + call.reg(v0));
@@ -4444,7 +4446,7 @@ modeTwo:
     if (call.reg64(v0) == 0)
         goto toHit;
     call.leave(a0, 0x2d00);
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -4459,7 +4461,7 @@ burn:
 killed:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
     call.move(a1, s1);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a2, call.read<uint32_t>(call.reg(v0) + 4));
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kSpawnBurningPed, kBurning)) return;
@@ -4498,7 +4500,7 @@ effect:
     goto done;
 otherModes:
     call.leave(v0, call.reg64(v0) < 0x2ull);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) != 0)
         goto debrisAsk;
     call.leave(v0, 6);
@@ -4585,7 +4587,7 @@ otherModes:
     call.move(a0, s0);
     if (call.reg64(a1) != call.reg64(v0))
         goto otherHit;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 debrisAsk:
     call.move(a1, s2);
 debrisAskWho:
@@ -4600,7 +4602,7 @@ debrisCheck:
 killedDebris:
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
     call.leave(v0, 0x190000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, call.reg64(v0) | 0xc20ull);
     call.leave(a2, call.read<uint32_t>(call.reg(a1) + 4));
     call.leave64(v1, 0 | 0x8000ull);
@@ -4734,7 +4736,7 @@ havePoint:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
     if (call.reg64(v0) == call.reg64(a0))
         goto restore;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(s0) == 0)
         goto regen;
     call.leave(v0, 0x140000);
@@ -4767,7 +4769,7 @@ measured:
 seen:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto cancelled;
     }

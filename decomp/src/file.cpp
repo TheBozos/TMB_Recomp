@@ -1,6 +1,8 @@
 // TMB decompilation: file, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -1018,7 +1020,7 @@ readyTried:
     if (call.callGuest(8, kFileMakeDirTree, kTreeMade)) return;
 treeMade:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::cdHasBeenInitialized, call.reg(v0));
+    sdata->cdHasBeenInitialized = call.reg(v0);
 readyAgain:
     call.leave(a0, 0);
     if (call.callGuest(8, kLib2124b8, kReadyAgainTried)) return;

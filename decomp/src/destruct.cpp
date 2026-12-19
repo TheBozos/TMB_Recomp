@@ -1,6 +1,8 @@
 // TMB decompilation: destruct, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -270,7 +272,7 @@ TMB_ROUTINE(0x121bd0, "TakeHit__12DestructibleP8_fvectorii", calls, none)
     call.move(s3, a3);
     call.move(s1, a2);
     call.move(s0, a0);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
     call.leave(s2, call.reg(a0) + call.reg(v0));
     call.leave(t1, call.read<uint32_t>(call.reg(s0) + 0x10));
@@ -374,7 +376,7 @@ compareIds:
             goto plainEffect;
     }
 checkVehicle:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s3);
     call.move(a2, sp);
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle)) return;
@@ -489,7 +491,7 @@ TMB_ROUTINE(0x125028, "GenericTakeHit__12DestructibleP8_fvectoriiii", calls, non
     call.move(s3, a0);
     call.move(s1, a2);
     call.leave(s2, call.read<uint32_t>(call.reg(s3) + 0x10));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(s4, call.read<uint16_t>((call.reg(s2) + 0xa)));
     call.write<uint32_t>(call.sp() + 0x18, call.reg(a1));
     call.leave(a0, call.reg(a0) + call.reg(v0));
@@ -538,7 +540,7 @@ TMB_ROUTINE(0x125028, "GenericTakeHit__12DestructibleP8_fvectoriiii", calls, non
             goto carIds;
     }
 vehicleOnly:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a2, call.sp() + 0x10);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x1c));
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle1)) return;
@@ -555,7 +557,7 @@ afterIsInteractiveAVehicle1:
     }
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(a0, 0x2d00);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     f[1] = call.read<uint32_t>(0x4f7bd4); // 1.22222f
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -581,7 +583,7 @@ carIds:
     call.leave(v0, call.read<uint16_t>((call.reg(v0) + 0x12)));
     call.leave(v1, call.reg(v0) - 0x17b5);
     call.leave(v1, call.reg64(v1) < 0x4ull);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v1) != 0)
         goto carOnly;
     call.leave64(v1, call.reg64(v0) & 0xffffull);
@@ -598,7 +600,7 @@ carIds:
         if (c)
             goto stages;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 carOnly:
     call.leave(a2, call.sp() + 0x14);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x1c));
@@ -608,7 +610,7 @@ afterIsInteractiveAVehicle2:
     if (call.reg64(v0) == 0)
         goto otherLevel;
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 8));
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     if (call.reg64(v0) != 0)
         goto checkLevel;
     call.leave(v1, 1);
@@ -616,7 +618,7 @@ afterIsInteractiveAVehicle2:
     call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(v1));
     goto restoreHealth;
 otherLevel:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
 checkLevel:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 0x14);
@@ -1076,7 +1078,7 @@ checkIgnored:
     }
     call.leave(a1, 8);
     call.leave(v0, call.reg(s6) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.move(a2, v0);
     call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(s4));
     call.leave(a3, call.reg(a2) + 0x20);
@@ -1772,7 +1774,7 @@ health1:
     goto setHealth;
 slot2974:
     call.leave(v1, 0x1a0000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave(s1, 1);
@@ -1783,7 +1785,7 @@ slot2974:
 slot2978:
     call.leave(v0, call.read<uint32_t>(call.reg(s4)));
     call.leave(v1, 0x1a0000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave(s1, 1);
@@ -1794,7 +1796,7 @@ slot2978:
 slot297c:
     call.leave(v0, call.read<uint32_t>(call.reg(s4)));
     call.leave(v1, 0x1a0000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave(s1, 1);
@@ -1805,7 +1807,7 @@ slot297c:
 slot2980:
     call.leave(v0, call.read<uint32_t>(call.reg(s4)));
     call.leave(v1, 0x1a0000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave(s1, 1);
@@ -1816,7 +1818,7 @@ slot2980:
 slot2984:
     call.leave(v0, call.read<uint32_t>(call.reg(s4)));
     call.leave(v1, 0x1a0000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave(s1, 1);
@@ -1830,7 +1832,7 @@ health25:
 slot2ac8:
     call.leave(v0, call.read<uint32_t>(call.reg(s4)));
     call.leave(v1, 0x1a0000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave(s1, 0xa);
@@ -1841,7 +1843,7 @@ slot2ac8:
 slot2acc:
     call.leave(v0, call.read<uint32_t>(call.reg(s4)));
     call.leave(v1, 0x1a0000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave(s1, 0xa);
@@ -1852,7 +1854,7 @@ slot2acc:
 slot2ad0:
     call.leave(v0, call.read<uint32_t>(call.reg(s4)));
     call.leave(v1, 0x1a0000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave(s1, 0xa);
@@ -1863,7 +1865,7 @@ slot2ad0:
 slot2ad4:
     call.leave(v0, call.read<uint32_t>(call.reg(s4)));
     call.leave(v1, 0x1a0000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave(s1, 0xa);
@@ -1879,7 +1881,7 @@ craneTop:
         goto setHealth;
     call.leave(v0, call.reg(s6) + call.reg(s3));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3d54));
-    call.write<uint32_t>(sym::craneTopInteractiveIndex, call.reg(v1));
+    sdata->craneTopInteractiveIndex = call.reg(v1);
     goto setHealth;
 anim2910:
     call.leave(s0, call.sp() + 0x40);
@@ -1894,7 +1896,7 @@ afterAnimationGetHandle1:
     call.move(a0, s0);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1)) return;
 afterAnimationSetToFrame1:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -1915,7 +1917,7 @@ afterAnimationGetHandle2:
     call.move(a0, s0);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame2)) return;
 afterAnimationSetToFrame2:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -1936,7 +1938,7 @@ afterAnimationGetHandle3:
     call.move(a0, s0);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame3)) return;
 afterAnimationSetToFrame3:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -2556,7 +2558,7 @@ TMB_ROUTINE(0x121dc0, "DoEffect__12DestructibleP8_fvectoriiP9_hierheadii", calls
         return;
     }
     call.open64(0x180, {{fp, 0x130}, {s5, 0x100}, {s3, 0xe0}, {s1, 0xc0}, {s7, 0x120}, {s4, 0xf0}, {s0, 0xb0}, {ra, 0x140}, {s6, 0x110}, {s2, 0xd0}});
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x150000);
     call.leave64(v0, call.reg64(v0) | 0x560ull);
     call.move(s5, a2);
@@ -2589,7 +2591,7 @@ afterIsInteractiveAVehicle1:
         goto effectPart3;
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x90));
     call.leave(v1, 0x2d00);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.write<uint32_t>(call.sp() + 0xa4, call.reg(a1));
@@ -2934,7 +2936,7 @@ effectPart13:
         if (c)
             goto effectPart141;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) == 0)
         goto effectPart25;
     call.move(a2, fp);
@@ -2945,7 +2947,7 @@ afterIsInteractiveAVehicle2:
     if (call.reg64(v0) == 0)
         goto effectPart172;
     call.leave(a0, 0x2d00);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -3005,7 +3007,7 @@ effectPart14:
     if (call.reg64(v0) != 0)
         goto effectPart195;
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart147;
     call.leave(v0, 0x160000);
@@ -3270,7 +3272,7 @@ effectPart25:
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f79cc); // 0.1f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[14] = call.read<uint32_t>(0x4f79d0); // 0.01f
     call.move(t0, s6);
@@ -3280,7 +3282,7 @@ effectPart25:
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris1)) return;
 afterBlowDebris1:
     call.leave(t1, call.read<uint32_t>(call.sp() + 0x9c));
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     if (call.reg64(t1) == 0)
         goto afterPlayDestructibleSound58;
     call.leave(v1, 0x10000);
@@ -3298,7 +3300,7 @@ afterBlowDebris1:
             goto effectPart27;
     }
 effectPart26:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x38c4ull);
     call.move(a1, s0);
@@ -3314,7 +3316,7 @@ effectPart27:
         if (c)
             goto effectPart28;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x160000);
     call.leave64(a0, call.reg64(a0) | 0x2ffcull);
     call.move(a1, s0);
@@ -3337,7 +3339,7 @@ effectPart28:
             goto effectPart30;
     }
 effectPart29:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x3950ull);
     call.move(a1, s0);
@@ -3510,7 +3512,7 @@ effectPart44:
         goto effectPart45;
     f[15] = call.read<uint32_t>(0x4f79ec); // 0.01f
 effectPart45:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s4);
     call.move(t0, s6);
     call.move(a2, s2);
@@ -3572,7 +3574,7 @@ effectPart49:
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(at, 0x3f000000); // 0.5f
     f[13] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s4);
     f[14] = call.read<uint32_t>(0x4f79f4); // 0.01f
     call.leave(a3, call.reg(s1) + 0x30);
@@ -3686,7 +3688,7 @@ afterPlayDestructibleSound16:
     call.leave(v0, 0x17e7);
     {
         const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto effectPart53;
     }
@@ -3741,7 +3743,7 @@ effectPart57:
 effectPart58:
     call.leave(v0, call.reg64(s1) < 0x4ull);
 effectPart59:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) == 0)
         goto effectPart60;
     call.move(a1, s0);
@@ -3757,7 +3759,7 @@ effectPart60:
         call.write<uint32_t>(call.reg(s7) + 0x18, 0);
         goto effectPart119;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s0);
     if (call.callGuest(8, kGameOpenCityCorridor, kAfterGameOpenCityCorridor)) return;
 afterGameOpenCityCorridor:
@@ -3780,7 +3782,7 @@ effectPart62:
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(at, 0x3f400000); // 0.75f
     f[13] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s4);
     f[14] = call.read<uint32_t>(0x4f7a00); // 0.005f
     call.leave(a3, call.reg(s1) + 0x30);
@@ -3885,7 +3887,7 @@ effectPart67:
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(at, 0x3f800000); // 1.0f
     f[13] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[14] = call.read<uint32_t>(0x4f7a0c); // 0.005f
     call.move(t0, s6);
@@ -3907,7 +3909,7 @@ afterPlayDestructibleSound22:
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
     goto effectPart119;
 effectPart68:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, fp);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x98));
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle3)) return;
@@ -3919,7 +3921,7 @@ afterIsInteractiveAVehicle3:
             goto effectPart69;
     }
     call.leave(v1, 0x2d00);
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(a0, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(v0, call.reg(a2) + call.reg(v0));
@@ -3978,7 +3980,7 @@ effectPart73:
         goto effectPart159;
     }
 effectPart74:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x1e10ull);
     f[12] = f[21];
@@ -4078,7 +4080,7 @@ effectPart78:
     call.move(t0, s6);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[14] = call.read<uint32_t>(0x4f7a18); // 0.01f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, s0);
     f[15] = call.read<uint32_t>(0x4f7a1c); // 0.02f
     f[13] = f[20];
@@ -4128,7 +4130,7 @@ effectPart80:
     call.move(s3, s2);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f7a24); // 0.2f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s4);
     f[14] = call.read<uint32_t>(0x4f7a28); // 0.01f
     call.leave(a3, call.reg(s1) + 0x30);
@@ -4235,7 +4237,7 @@ effectPart87:
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f7a34); // 0.1f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[14] = call.read<uint32_t>(0x4f7a38); // 0.01f
     call.move(t0, s6);
@@ -4281,7 +4283,7 @@ effectPart89:
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f7a44); // 0.1f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[14] = call.read<uint32_t>(0x4f7a48); // 0.01f
     call.move(t0, s6);
@@ -4313,7 +4315,7 @@ effectPart90:
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f7a54); // 0.1f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[14] = call.read<uint32_t>(0x4f7a58); // 0.01f
     call.move(t0, s6);
@@ -4344,7 +4346,7 @@ effectPart91:
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f7a64); // 0.2f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[14] = call.read<uint32_t>(0x4f7a68); // 0.01f
     call.move(t0, s6);
@@ -4388,7 +4390,7 @@ effectPart92:
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f7a74); // 0.1f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[14] = call.read<uint32_t>(0x4f7a78); // 0.01f
     call.move(t0, s6);
@@ -4440,7 +4442,7 @@ effectPart93:
             goto effectPart99;
     }
 effectPart94:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x1e10ull);
     f[12] = f[21];
@@ -4504,7 +4506,7 @@ effectPart97:
             goto effectPart99;
     }
 effectPart98:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x1e10ull);
     f[12] = f[21];
@@ -4559,7 +4561,7 @@ effectPart100:
 afterHierSetSwitch1:
     f[12] = call.read<uint32_t>(0x4f7a88); // 0.075f
     call.move(a1, s4);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[14] = call.read<uint32_t>(0x4f7a8c); // 0.01f
@@ -4591,7 +4593,7 @@ afterParticleCreateFx11:
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
     goto effectPart146;
 effectPart101:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, fp);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x98));
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle4)) return;
@@ -4609,7 +4611,7 @@ afterIsInteractiveAVehicle4:
     }
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x90));
     call.leave(v1, 0x2d00);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     f[1] = call.read<uint32_t>(0x4f7a94); // 1.22222f
     call.leave(a0, call.reg(a0) + call.reg(v0));
@@ -4642,7 +4644,7 @@ afterHierSetSwitch2:
     call.move(s3, s2);
     f[12] = call.read<uint32_t>(0x4f7a98); // 0.075f
     call.move(a1, s4);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[14] = call.read<uint32_t>(0x4f7a9c); // 0.01f
@@ -4745,7 +4747,7 @@ afterPlayVehicleHitPoofableCollisionSound1:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x140));
     goto effectPart195;
 effectPart112:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(s2, 0x160000);
     call.leave64(s2, call.reg64(s2) | 0x33e0ull);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x98));
@@ -4770,7 +4772,7 @@ afterHierSetSwitch3:
     call.move(a2, s0);
     f[0] = call.read<uint32_t>(0x4f7aa4); // 1.047f
     f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(t0, call.sp() + 0x20);
     f[14] = call.read<uint32_t>(0x4f7aa8); // 0.001f
     f[13] = f[20];
@@ -4798,11 +4800,11 @@ afterPlayDestructibleSound42:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx14)) return;
 afterParticleCreateFx14:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a0, call.reg(a0) + call.reg(s2));
     if (call.callGuest(8, kKillBall, kAfterKillBall)) return;
 afterKillBall:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x150000);
     call.leave64(v0, call.reg64(v0) | 0x5bb0ull);
     call.leave(a1, 0x37);
@@ -4825,7 +4827,7 @@ effectPart113:
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f7ab4); // 0.2f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[14] = call.read<uint32_t>(0x4f7ab8); // 0.01f
     call.move(t0, s6);
@@ -4884,7 +4886,7 @@ afterPlayDestructibleSound45:
             goto effectPart115;
     }
 effectPart114:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x3a90ull);
     goto effectPart117;
@@ -4902,7 +4904,7 @@ effectPart115:
             goto effectPart118;
     }
 effectPart116:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x3ac0ull);
 effectPart117:
@@ -4917,7 +4919,7 @@ effectPart118:
         call.write<uint32_t>(call.reg(s7) + 0x18, 0);
         goto effectPart119;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x3af0ull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
@@ -4950,7 +4952,7 @@ effectPart120:
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f7ac4); // 0.2f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[14] = call.read<uint32_t>(0x4f7ac8); // 0.01f
     call.move(t0, s6);
@@ -4985,7 +4987,7 @@ effectPart121:
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(at, 0x3f400000); // 0.75f
     f[13] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(t0, s6);
     f[15] = call.read<uint32_t>(0x4f7ad4); // 0.02f
     call.move(a2, s2);
@@ -5004,7 +5006,7 @@ afterBlowDebris21:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx16)) return;
 afterParticleCreateFx16:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(a0, 0x190000);
     call.leave64(a0, call.reg64(a0) | 0xe2d0ull);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x98));
@@ -5030,7 +5032,7 @@ effectPart122:
         goto effectPart195;
     f[12] = call.read<uint32_t>(0x4f7ad8); // 0.075f
     call.leave(s0, call.reg(s1) + 0x20);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f7adc); // 0.4f
@@ -5079,7 +5081,7 @@ afterPlayDestructibleSound48:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x140));
     goto effectPart195;
 effectPart123:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x160000);
     f[22] = 0;
     call.leave(v0, call.reg(a0) + call.reg(v0));
@@ -5126,7 +5128,7 @@ afterParticleCreateFadingFlame2:
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
 afterHierSetSwitch4:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kPrisonGuardTowerDestroyed, kAfterPrisonGuardTowerDestroyed1)) return;
 afterPrisonGuardTowerDestroyed1:
     call.write<uint32_t>(call.reg(s1) + 4, 0);
@@ -5135,7 +5137,7 @@ afterPrisonGuardTowerDestroyed1:
     call.leave(a2, 0x41);
     goto effectPart170;
 effectPart124:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x160000);
     f[22] = 0;
     call.leave(v0, call.reg(a0) + call.reg(v0));
@@ -5182,7 +5184,7 @@ afterParticleCreateFadingFlame3:
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
 afterHierSetSwitch5:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kPrisonGuardTowerDestroyed, kAfterPrisonGuardTowerDestroyed2)) return;
 afterPrisonGuardTowerDestroyed2:
     call.write<uint32_t>(call.reg(s1) + 4, 0);
@@ -5195,7 +5197,7 @@ effectPart125:
     call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
     goto effectPart194;
 effectPart126:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(s2, 0x1a0000);
     call.leave64(s2, call.reg64(s2) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(s2));
@@ -5213,7 +5215,7 @@ afterIsInteractiveAVehicle5:
     if (call.reg64(v0) == 0)
         goto effectPart131;
     call.leave(a0, 0x2d00);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -5234,7 +5236,7 @@ afterIsInteractiveAVehicle5:
     call.leave(t1, 0x168);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[14] = call.read<uint32_t>(0x4f7b0c); // 0.01f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[13] = 0;
     call.leave(v0, call.reg(a0) + call.reg(s2));
     f[15] = call.read<uint32_t>(0x4f7b10); // 0.02f
@@ -5250,7 +5252,7 @@ afterBlowDebris25:
         if (c)
             goto effectPart127;
     }
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 0x2964, call.reg(s3));
     goto effectPart130;
@@ -5261,7 +5263,7 @@ effectPart127:
         if (c)
             goto effectPart128;
     }
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 0x2968, call.reg(s3));
     goto effectPart130;
@@ -5272,12 +5274,12 @@ effectPart128:
         if (c)
             goto effectPart129;
     }
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 0x296c, call.reg(s3));
     goto effectPart130;
 effectPart129:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     if (call.reg64(s0) != call.reg64(v0))
         goto effectPart130;
     call.leave(v0, call.reg(a1) + call.reg(s2));
@@ -5321,7 +5323,7 @@ afterPlayVehicleHitPoofableCollisionSound3:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x140));
     goto effectPart195;
 effectPart135:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(s2, 0x1a0000);
     call.leave64(s2, call.reg64(s2) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(s2));
@@ -5342,7 +5344,7 @@ effectPart135:
     call.move(t0, s6);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f7b18); // 0.2f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(t1, 0x168);
     f[14] = call.read<uint32_t>(0x4f7b1c); // 0.01f
     call.leave(v0, call.reg(a0) + call.reg(s2));
@@ -5353,7 +5355,7 @@ effectPart135:
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris26)) return;
 afterBlowDebris26:
     call.leave(v0, 0x4e0000);
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v1, call.reg(v0) + 0x4f40);
     call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x4f40));
     call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
@@ -5372,7 +5374,7 @@ afterBlowDebris26:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterParticleCreateFx20)) return;
 afterParticleCreateFx20:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(a1, 0);
     call.leave(a2, 0x41);
     call.leave(a3, 0x46);
@@ -5382,7 +5384,7 @@ afterParticleCreateFx20:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound50)) return;
 afterPlayDestructibleSound50:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, 0);
     call.leave(a2, 0x1f4);
     call.leave(a3, 0x3e8);
@@ -5395,7 +5397,7 @@ afterPlayLevelSpecificSound1:
     call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
     goto effectPart194;
 effectPart136:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, fp);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x98));
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle6)) return;
@@ -5404,7 +5406,7 @@ afterIsInteractiveAVehicle6:
     if (call.reg64(v0) == 0)
         goto effectPart172;
     call.leave(a0, 0x2d00);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -5423,7 +5425,7 @@ afterIsInteractiveAVehicle6:
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(at, 0x3f000000); // 0.5f
     f[13] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(t0, s6);
     f[14] = call.read<uint32_t>(0x4f7b2c); // 0.01f
     call.leave(t1, 0x168);
@@ -5434,7 +5436,7 @@ afterIsInteractiveAVehicle6:
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris27)) return;
 afterBlowDebris27:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, 0);
     call.leave(a2, 0x41);
     call.leave(a3, 0x46);
@@ -5445,7 +5447,7 @@ afterBlowDebris27:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound51)) return;
 afterPlayDestructibleSound51:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, 4);
     call.leave(a2, 0x46);
     call.leave(a3, 0x2bc);
@@ -5454,7 +5456,7 @@ afterPlayDestructibleSound51:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kPlayLevelSpecificSound, kAfterPlayLevelSpecificSound2)) return;
 afterPlayLevelSpecificSound2:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(a0, 0x1b0000);
     call.leave(a1, 0);
@@ -5487,7 +5489,7 @@ effectPart137:
     call.leave64(s1, call.reg64(s1) | 0x8000ull);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[14] = call.read<uint32_t>(0x4f7b38); // 0.01f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(t0, s6);
     f[13] = 0;
     call.leave(t1, 0x168);
@@ -5505,7 +5507,7 @@ afterBlowDebris28:
         if (c)
             goto effectPart138;
     }
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0) + 0x2abc, call.reg(s2));
     goto effectPart140;
@@ -5516,12 +5518,12 @@ effectPart138:
         if (c)
             goto effectPart139;
     }
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0) + 0x2ac0, call.reg(s2));
     goto effectPart140;
 effectPart139:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     if (call.reg64(s0) != call.reg64(v0))
         goto effectPart140;
     call.leave(v0, call.reg(a1) + call.reg(s1));
@@ -5564,7 +5566,7 @@ effectPart141:
     call.move(a1, s4);
     f[12] = call.read<uint32_t>(0x4f7b40); // 0.075f
     call.move(t0, s6);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(t1, 0x168);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[13] = call.read<uint32_t>(0x4f7b44); // 0.2f
@@ -5619,7 +5621,7 @@ afterParticleCreateFx22:
         if (call.checkpoint(32, kRepeat123ed8)) return;
         goto repeat123ed8;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a1, 0);
@@ -5633,7 +5635,7 @@ afterParticleCreateFx22:
 afterPlayDestructibleSound53:
      goto afterDispatchHit3;
 effectPart142:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(s0, 0x1a0000);
     call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
@@ -5648,11 +5650,11 @@ effectPart142:
     call.leave(a2, 0x64);
     call.leave(t0, call.read<uint32_t>(call.reg(v1) + 0x2ac8));
     call.leave(a3, 0);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
 afterDispatchHit1:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v1, call.reg(a1) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2ac0));
 effectPart143:
@@ -5663,11 +5665,11 @@ effectPart143:
     call.leave(a2, 0x64);
     call.leave(t0, call.read<uint32_t>(call.reg(v1) + 0x2acc));
     call.leave(a3, 0);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
 afterDispatchHit2:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(a0, call.reg(a1) + call.reg(s0));
 effectPart144:
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2ac4));
@@ -5677,7 +5679,7 @@ effectPart144:
     call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x2b04));
     call.leave(t0, call.read<uint32_t>(call.reg(a0) + 0x2ad0));
     call.leave(a3, 0);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
 afterDispatchHit3:
@@ -5690,7 +5692,7 @@ effectPart145:
         call.write<uint32_t>(call.reg(s7) + 0x18, 0);
         goto effectPart146;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(t0, call.reg(v0) + call.reg(v1));
@@ -5753,7 +5755,7 @@ effectPart148:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) > 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto afterPlayRooftopSatSound1;
     }
@@ -5788,7 +5790,7 @@ effectPart149:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) > 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto afterPlayRooftopSatSound2;
     }
@@ -5823,7 +5825,7 @@ effectPart150:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) > 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto afterPlayRooftopSatSound3;
     }
@@ -6127,7 +6129,7 @@ effectPart154:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart193;
     f[12] = call.read<uint32_t>(0x4f7b70); // 0.075f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(at, 0x3f400000); // 0.75f
@@ -6173,7 +6175,7 @@ effectPart155:
 afterHierSetSwitch6:
     f[12] = call.read<uint32_t>(0x4f7b7c); // 0.075f
     call.move(a1, s4);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[14] = call.read<uint32_t>(0x4f7b80); // 0.01f
@@ -6192,7 +6194,7 @@ afterBlowDebris31:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx30)) return;
 afterParticleCreateFx30:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 1);
@@ -6207,7 +6209,7 @@ afterParticleCreateFx30:
         goto effectPart159;
     }
 effectPart156:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
     call.leave(a0, 0);
@@ -6248,12 +6250,12 @@ afterAnimationGetHandle7:
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart7)) return;
 afterAnimationStart7:
     call.leave(s1, 1);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.write<uint32_t>(call.reg(v0), call.reg(s1));
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount)) return;
 afterTimerGetFieldCount:
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave64(v1, call.reg64(v1) | 0x3bb0ull);
     call.move(a0, s2);
@@ -6274,7 +6276,7 @@ effectPart159:
     call.write<uint32_t>(call.reg(s7) + 0xc, 0);
     goto effectPart194;
 effectPart160:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(s0, 0x160000);
     call.leave64(s0, call.reg64(s0) | 0x3070ull);
     call.leave(v0, call.reg(v0) + call.reg(s0));
@@ -6295,7 +6297,7 @@ effectPart161:
     call.leave(a0, 0);
     if (call.callGuest(8, kBridgeDust, kAfterBridgeDust2)) return;
 afterBridgeDust2:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x10));
     call.leave(a2, call.reg(s1) + 0x20);
@@ -6309,7 +6311,7 @@ effectPart162:
     if (call.reg64(v0) == 0)
         goto effectPart163;
     f[12] = call.read<uint32_t>(0x4f7b88); // 0.075f
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0x30d0ull);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x10));
@@ -6318,7 +6320,7 @@ effectPart162:
     goto effectPart164;
 effectPart163:
     f[12] = call.read<uint32_t>(0x4f7b8c); // 0.075f
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0x3250ull);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x10));
@@ -6331,7 +6333,7 @@ afterBlowUpCar:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x140));
     goto effectPart195;
 effectPart165:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, fp);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x98));
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle7)) return;
@@ -6340,7 +6342,7 @@ afterIsInteractiveAVehicle7:
     if (call.reg64(v0) == 0)
         goto effectPart172;
     call.leave(v1, 0x2d00);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
@@ -6357,7 +6359,7 @@ afterIsInteractiveAVehicle7:
 afterHierSetSwitch7:
     f[12] = call.read<uint32_t>(0x4f7b90); // 0.075f
     call.move(a1, s4);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s1) + 0x30);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     f[14] = call.read<uint32_t>(0x4f7b94); // 0.01f
@@ -6376,7 +6378,7 @@ afterBlowDebris32:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx31)) return;
 afterParticleCreateFx31:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(a0, 0x160000);
     call.leave64(a0, call.reg64(a0) | 0x2ee0ull);
     call.leave(a0, call.reg(v1) + call.reg(a0));
@@ -6396,7 +6398,7 @@ effectPart166:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart193;
     f[12] = call.read<uint32_t>(0x4f7b9c); // 0.075f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(at, 0x3e800000); // 0.25f
@@ -6416,7 +6418,7 @@ afterBlowDebris33:
     call.leave(v0, call.reg64(v0) < 0x2ull);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto effectPart167;
     }
@@ -6453,7 +6455,7 @@ effectPart168:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart193;
     f[12] = call.read<uint32_t>(0x4f7ba8); // 0.075f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(at, 0x3f000000); // 0.5f
@@ -6482,7 +6484,7 @@ effectPart169:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto effectPart193;
     f[12] = call.read<uint32_t>(0x4f7bb4); // 0.075f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(at, 0x3f400000); // 0.75f
@@ -6560,7 +6562,7 @@ afterAnimationGetHandle8:
     call.leave(a1, 0);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart8)) return;
 afterAnimationStart8:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x160000);
     call.leave64(a0, call.reg64(a0) | 0x2ffcull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
@@ -6576,7 +6578,7 @@ effectPart174:
     call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
     goto effectPart193;
 effectPart175:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(s2, call.sp() + 0x94);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x98));
@@ -6589,7 +6591,7 @@ afterIsInteractiveAVehicle8:
     if (call.reg64(v0) == 0)
         goto effectPart192;
     call.leave(v0, 0x2d00);
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(s0, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(v1, call.reg(a0) + call.reg(a2));
@@ -6664,7 +6666,7 @@ afterHierSetSwitch8:
     f[20] = 0;
     call.move(a2, s0);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x1c));
     call.leave(a3, call.reg(s1) + 0x30);
     f[14] = call.read<uint32_t>(0x4f7bc0); // 0.01f
@@ -6681,11 +6683,11 @@ afterBlowDebris36:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx32)) return;
 afterParticleCreateFx32:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     goto effectPart178;
 effectPart177:
     f[12] = call.read<uint32_t>(0x4f7bc8); // 0.075f
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s4);
     f[12] = bozo::fmul(ctx, f[21], f[12]);
     call.leave(at, 0x3f400000); // 0.75f
@@ -6698,7 +6700,7 @@ effectPart177:
     call.leave(t1, 0x168);
     if (call.callGuest(8, kGameBlowDebris, kAfterBlowDebris37)) return;
 afterBlowDebris37:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
 effectPart178:
     call.leave(v0, 0x1b0000);
     call.leave64(v0, call.reg64(v0) | 0x3bb0ull);
@@ -6723,14 +6725,14 @@ afterAnimationGetHandle9:
     call.leave(a1, 0);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart9)) return;
 afterAnimationStart9:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 0xde);
     call.leave(a2, 0);
     call.leave(a3, 0);
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage1)) return;
 afterAddMessage1:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -6756,7 +6758,7 @@ effectPart179:
     }
     {
         const bool c = call.reg64(s3) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto effectPart193;
     }
@@ -6765,14 +6767,14 @@ effectPart179:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kUnlockCar, kAfterUnlockCar)) return;
 afterUnlockCar:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 0xcc);
     call.leave(a2, 1);
     call.leave(a3, 0);
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage2)) return;
 afterAddMessage2:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     call.leave(a2, 0x1c0);
@@ -6804,14 +6806,14 @@ effectPart181:
 effectPart182:
      if (call.callGuest(8, kSuburbUnlockCar, kAfterSuburbUnlockCar)) return;
 afterSuburbUnlockCar:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 0xcf);
     call.leave(a2, 1);
     call.leave(a3, 0);
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage3)) return;
 afterAddMessage3:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     call.leave(a2, 0x180);
@@ -6843,14 +6845,14 @@ effectPart184:
 effectPart185:
      if (call.callGuest(8, kJunkyardUnlockCar, kAfterJunkyardUnlockCar)) return;
 afterJunkyardUnlockCar:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 0xce);
     call.leave(a2, 1);
     call.leave(a3, 0);
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage4)) return;
 afterAddMessage4:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     call.leave(a2, 0x40);
@@ -6880,7 +6882,7 @@ effectPart187:
     }
      goto effectPart193;
 effectPart188:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x160000);
     call.leave64(a0, call.reg64(a0) | 0x3070ull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
@@ -6968,7 +6970,7 @@ effectPart192:
     if (call.reg64(v1) != 0)
         goto effectPart193;
     call.leave(v0, 2);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(s3) != call.reg64(v0))
         goto effectPart193;
     call.leave(v0, 0x160000);

@@ -1,6 +1,9 @@
 // TMB decompilation: zip, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -13,8 +16,8 @@ using tmb::decomp::Call;
 // _GLOBAL_$I$whichHalfMeg
 TMB_ROUTINE(0x200bf8, "_GLOBAL_$I$whichHalfMeg", leaf, v0)
 {
-    const int32_t outFileBuf = call.read<int32_t>(sym::outFileBuf);
-    call.write<int32_t>(sym::outFileWindow, static_cast<int32_t>(outFileBuf));
+    const int32_t outFileBuf = std::bit_cast<int32_t>(sdata->outFileBuf);
+    sdata->outFileWindow = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(outFileBuf)));
     call.ret(outFileBuf);
 }
 // u_long zipCrc32(u_long crc, const u_char *buf, long len): the CRC-32 of buf (zlib's crc32): 0 for a null buf; else
@@ -207,22 +210,22 @@ TMB_ROUTINE(0x1ff158, "zipFlush__FUl", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.leave(a1, call.read<uint32_t>(sym::outFileBuf));
+    call.leave(a1, sdata->outFileBuf);
     call.move(s0, a0);
-    call.leave64(a0, call.read<uint64_t>(sym::G_crc32val));
+    call.leave64(a0, sdata->G_crc32val);
     call.move(a2, s0);
     if (call.callGuest(8, kZipCrc32, kAfterZipCrc32)) return;
 afterZipCrc32:
-    call.leave64(v1, call.read<uint64_t>(sym::G_outSize));
+    call.leave64(v1, sdata->G_outSize);
     call.leave64(a1, call.reg64(s0) << 32);
     call.leave64(a1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a1)) >> 32));
-    call.leave(a0, call.read<uint32_t>(sym::outFileBuf));
+    call.leave(a0, sdata->outFileBuf);
     call.leave64(v1, call.reg64(v1) - call.reg64(s0));
-    call.write<uint64_t>(sym::G_crc32val, call.reg64(v0));
+    sdata->G_crc32val = call.reg64(v0);
     call.leave(a0, call.reg(a0) + call.reg(a1));
     call.leave(v0, 0);
-    call.write<uint32_t>(sym::outFileBuf, call.reg(a0));
-    call.write<uint64_t>(sym::G_outSize, call.reg64(v1));
+    sdata->outFileBuf = call.reg(a0);
+    sdata->G_outSize = call.reg64(v1);
     return finish();
 }
 TMB_RESUMES(0x1ff158, 0x1ff178u);
@@ -265,7 +268,7 @@ afterHierGetBigBufAddr:
     call.leave(v0, 0x4030000);
     call.leave(a1, call.read<uint32_t>(call.reg(t0)));
     call.leave64(v0, call.reg64(v0) | 0x4549ull);
-    call.write<uint32_t>(sym::zipFileBuf, call.reg(t0));
+    sdata->zipFileBuf = call.reg(t0);
     if (call.reg64(a1) == call.reg64(v0))
         goto signatureOk;
     call.leave(a0, 0x4f0000);
@@ -277,7 +280,7 @@ afterPrintf:
 signatureOk:
     call.leave(v1, call.reg(t0) + 0x12);
     call.leave(a3, call.reg(t0) + 0x16);
-    call.write<uint32_t>(sym::zipFileBuf, call.reg(v1));
+    sdata->zipFileBuf = call.reg(v1);
     call.leave(a2, call.read<uint16_t>((call.reg(t0) + 0x1a)));
     call.leave(a1, call.read<uint8_t>((call.reg(v1) + 1)));
     call.leave(a0, call.read<uint8_t>((call.reg(v1) + 3)));
@@ -287,7 +290,7 @@ signatureOk:
     call.leave(v1, call.read<uint8_t>((call.reg(t0) + 0x12)));
     call.leave(a0, call.reg(a0) << 24);
     call.leave(v0, call.reg(v0) << 16);
-    call.write<uint32_t>(sym::zipFileBuf, call.reg(a3));
+    sdata->zipFileBuf = call.reg(a3);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -300,7 +303,7 @@ signatureOk:
     call.leave(v1, call.read<uint8_t>((call.reg(t0) + 0x16)));
     call.leave(a0, call.reg(a0) << 24);
     call.leave(v0, call.reg(v0) << 16);
-    call.write<uint32_t>(sym::zipFileBuf, call.reg(a2));
+    sdata->zipFileBuf = call.reg(a2);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v1) + call.reg(v0));
@@ -433,10 +436,10 @@ TMB_ROUTINE(0x1ff278, "zipInflateCodes__FP4huftT0ii", calls, none)
     call.write<uint32_t>(call.sp() + 0x10, call.reg(a2));
     call.write<uint32_t>(call.sp() + 0x14, call.reg(v1));
     call.write<uint32_t>(call.sp() + 4, call.reg(a1));
-    call.leave64(s3, call.read<uint32_t>(sym::G_bitBucket));
+    call.leave64(s3, sdata->G_bitBucket);
     call.write<uint32_t>(call.sp() + 0x18, 0);
-    call.leave(s2, call.read<uint32_t>(sym::G_bitCount));
-    call.leave(s5, call.read<uint32_t>(sym::G_windowPos));
+    call.leave(s2, sdata->G_bitCount);
+    call.leave(s5, sdata->G_windowPos);
 loop1ff2f0:
     call.leave(v1, call.read<uint32_t>(call.sp() + 8));
 loop1ff2f4:
@@ -530,7 +533,7 @@ resume1ff3e4:
     call.leave64(s3, call.reg64(s3) >> (call.reg(v0) & 63u));
     if (call.reg64(s0) != call.reg64(v1))
         goto resume1ff428;
-    call.leave(v0, call.read<uint32_t>(sym::outFileBuf));
+    call.leave(v0, sdata->outFileBuf);
     call.leave(a0, 0x80000);
     call.leave(v1, call.read<uint8_t>((call.reg(s4) + 4)));
     call.leave(v0, call.reg(v0) + call.reg(s5));
@@ -724,14 +727,14 @@ resume1ff5e0:
     call.leave64(s1, call.reg64(s1) & call.reg64(s4));
 loop1ff620:
     call.leave(v0, call.reg64(s1) < call.reg64(s5));
-    call.leave(a2, call.read<uint32_t>(sym::outFileBuf));
+    call.leave(a2, sdata->outFileBuf);
     if (call.reg64(v0) != 0)
         goto resume1ff638;
     call.leave(v0, call.reg(a2) + call.reg(fp));
-    call.write<uint32_t>(sym::outFileWindow, call.reg(v0));
+    sdata->outFileWindow = call.reg(v0);
     goto resume1ff63c;
 resume1ff638:
-    call.write<uint32_t>(sym::outFileWindow, call.reg(a2));
+    sdata->outFileWindow = call.reg(a2);
 resume1ff63c:
     call.leave(v1, call.reg64(s5) < call.reg64(s1));
     call.move(v0, s1);
@@ -746,7 +749,7 @@ resume1ff63c:
     call.leave(s6, call.reg(s6) - call.reg(s0));
     if (call.reg64(a0) != 0)
         goto resume1ff68c;
-    call.leave(a1, call.read<uint32_t>(sym::outFileWindow));
+    call.leave(a1, sdata->outFileWindow);
     call.leave(a0, call.reg(a2) + call.reg(s5));
     call.move(a2, s0);
     call.leave(s5, call.reg(s5) + call.reg(s0));
@@ -756,9 +759,9 @@ afterMemcpy:
     call.leave(s1, call.reg(s1) + call.reg(s0));
     goto resume1ff6b0;
 loop1ff688:
-    call.leave(a2, call.read<uint32_t>(sym::outFileBuf));
+    call.leave(a2, sdata->outFileBuf);
 resume1ff68c:
-    call.leave(v0, call.read<uint32_t>(sym::outFileWindow));
+    call.leave(v0, sdata->outFileWindow);
     call.leave(a0, call.reg(a2) + call.reg(s5));
     call.leave(s5, call.reg(s5) + 1);
     call.leave(s0, call.reg(s0) - 0x1);
@@ -794,10 +797,10 @@ resume1ff6cc:
 resume1ff6dc:
     call.leave64(v0, call.reg64(s3) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.write<uint32_t>(sym::G_windowPos, call.reg(s5));
-    call.write<uint32_t>(sym::G_bitBucket, call.reg(v0));
+    sdata->G_windowPos = call.reg(s5);
+    sdata->G_bitBucket = call.reg(v0);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x18));
-    call.write<uint32_t>(sym::G_bitCount, call.reg(s2));
+    sdata->G_bitCount = call.reg(s2);
 resume1ff6f4:
     return finish();
 }
@@ -1673,15 +1676,15 @@ TMB_ROUTINE(0x1ffef8, "zipInflateBlockStored__Fv", calls, none)
     }
     call.open64(0x90, {{s0, 0}, {s3, 0x30}, {s1, 0x10}, {s6, 0x60}, {s4, 0x40}, {ra, 0x80}, {s7, 0x70}, {s5, 0x50}, {s2, 0x20}});
     call.leave(v0, 0x4f0000);
-    call.leave(s0, call.read<uint32_t>(sym::G_bitCount));
+    call.leave(s0, sdata->G_bitCount);
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0x3826))); // mask_bits+0x6
     call.leave64(s3, call.reg64(s0) & call.reg64(v1));
-    call.leave64(s1, call.read<uint32_t>(sym::G_bitBucket));
+    call.leave64(s1, sdata->G_bitBucket);
     call.leave(s0, call.reg(s0) - call.reg(s3));
     call.leave(v0, call.reg64(s0) < 0x10ull);
     call.leave(s6, 0);
     call.leave64(s1, call.reg64(s1) >> (call.reg(s3) & 63u));
-    call.leave(s4, call.read<uint32_t>(sym::G_windowPos));
+    call.leave(s4, sdata->G_windowPos);
     if (call.reg64(v0) == 0)
         goto aligned;
 alignBits:
@@ -1758,7 +1761,7 @@ afterZipGetChar3:
     call.leave(v0, call.reg64(s0) < 0x8ull);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::outFileBuf));
+        call.leave(v0, sdata->outFileBuf);
         if (c)
         {
             if (call.checkpoint(32, kNeedByte)) return;
@@ -1768,7 +1771,7 @@ afterZipGetChar3:
     call.leave64(v1, call.reg64(s1) & 0xffull);
     goto store;
 haveByte:
-    call.leave(v0, call.read<uint32_t>(sym::outFileBuf));
+    call.leave(v0, sdata->outFileBuf);
     call.leave64(v1, call.reg64(s1) & 0xffull);
 store:
     call.leave(v0, call.reg(v0) + call.reg(s4));
@@ -1795,9 +1798,9 @@ byteDone:
 save:
     call.leave64(v0, call.reg64(s1) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.write<uint32_t>(sym::G_windowPos, call.reg(s4));
-    call.write<uint32_t>(sym::G_bitBucket, call.reg(v0));
-    call.write<uint32_t>(sym::G_bitCount, call.reg(s0));
+    sdata->G_windowPos = call.reg(s4);
+    sdata->G_bitBucket = call.reg(v0);
+    sdata->G_bitCount = call.reg(s0);
 flushFailed:
     call.move(v0, s6);
 finish:
@@ -1855,7 +1858,7 @@ TMB_ROUTINE(0x2000c0, "zipInflateBlockFixed__Fv", calls, none)
         return;
     }
     call.open64(0x4a0, {{ra, 0x490}});
-    call.leave(v0, call.read<uint32_t>(sym::G_fixedTlen));
+    call.leave(v0, sdata->G_fixedTlen);
     call.write<uint64_t>(call.sp() + 0x480, call.reg64(s0));
     if (call.reg64(v0) != 0)
         goto resume20023c;
@@ -1920,7 +1923,7 @@ resume20017c:
     call.leave(a3, 0x4f0000);
     call.leave(t0, 0x4f0000);
     call.leave(a3, call.reg(a3) + 0x3898); // c_plens
-    call.write<uint32_t>(sym::G_fixedBlen, call.reg(v0));
+    sdata->G_fixedBlen = call.reg(v0);
     call.leave(t0, call.reg(t0) + 0x38d8); // c_plext
     call.move(a0, sp);
     call.leave(a1, 0x120);
@@ -1933,7 +1936,7 @@ afterZipBuildHuffmanTable1:
     call.leave(a0, 5);
     if (call.reg64(s0) == 0)
         goto resume2001c0;
-    call.write<uint32_t>(sym::G_fixedTlen, 0);
+    sdata->G_fixedTlen = 0;
     goto afterZipInflateCodes;
 resume2001c0:
     call.move(v1, sp);
@@ -1951,7 +1954,7 @@ loop2001c8:
     call.leave(a3, 0x4f0000);
     call.leave(t0, 0x4f0000);
     call.leave(a3, call.reg(a3) + 0x3918); // c_pdist
-    call.write<uint32_t>(sym::G_fixedBdist, call.reg(v0));
+    sdata->G_fixedBdist = call.reg(v0);
     call.leave(t0, call.reg(t0) + 0x3958); // c_pdext
     call.move(a0, sp);
     call.leave(a1, 0x1e);
@@ -1962,22 +1965,22 @@ loop2001c8:
 afterZipBuildHuffmanTable2:
     call.move(s0, v0);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 2);
-    call.leave(a0, call.read<uint32_t>(sym::G_fixedTlen));
+    call.leave(a0, sdata->G_fixedTlen);
     if (call.reg64(v0) != 0)
         goto resume200240;
-    call.leave(a0, call.read<uint32_t>(sym::G_fixedTlen));
+    call.leave(a0, sdata->G_fixedTlen);
     if (call.callGuest(8, kZipFreeHuffmanTable, kAfterZipFreeHuffmanTable)) return;
 afterZipFreeHuffmanTable:
     call.move(v0, s0);
-    call.write<uint32_t>(sym::G_fixedTlen, 0);
-    call.write<uint32_t>(sym::G_fixedTdist, 0);
+    sdata->G_fixedTlen = 0;
+    sdata->G_fixedTdist = 0;
     goto afterZipInflateCodes;
 resume20023c:
-    call.leave(a0, call.read<uint32_t>(sym::G_fixedTlen));
+    call.leave(a0, sdata->G_fixedTlen);
 resume200240:
-    call.leave(a1, call.read<uint32_t>(sym::G_fixedTdist));
-    call.leave(a2, call.read<uint32_t>(sym::G_fixedBlen));
-    call.leave(a3, call.read<uint32_t>(sym::G_fixedBdist));
+    call.leave(a1, sdata->G_fixedTdist);
+    call.leave(a2, sdata->G_fixedBlen);
+    call.leave(a3, sdata->G_fixedBdist);
     if (call.callGuest(8, kZipInflateCodes, kAfterZipInflateCodes)) return;
 afterZipInflateCodes:
     call.close64(0x4a0, {{ra, 0x490}, {s0, 0x480}});
@@ -2130,9 +2133,9 @@ TMB_ROUTINE(0x200260, "zipInflateBlockDynamic__Fv", calls, none)
         return;
     }
     call.open64(0x5b0, {{s0, 0x510}, {s1, 0x520}, {ra, 0x5a0}, {fp, 0x590}, {s7, 0x580}, {s6, 0x570}, {s5, 0x560}, {s4, 0x550}, {s3, 0x540}, {s2, 0x530}});
-    call.leave(s0, call.read<uint32_t>(sym::G_bitCount));
+    call.leave(s0, sdata->G_bitCount);
     call.leave(v0, call.reg64(s0) < 0x5ull);
-    call.leave64(s1, call.read<uint32_t>(sym::G_bitBucket));
+    call.leave64(s1, sdata->G_bitBucket);
     if (call.reg64(v0) == 0)
         goto resume2002cc;
     call.leave(s7, 0x4f0000);
@@ -2616,9 +2619,9 @@ afterZipFreeHuffmanTable2:
     call.leave(a3, call.reg(a3) + 0x3898); // c_plens
     call.leave(t2, call.read<uint32_t>(call.sp() + 0x50c));
     call.leave(t0, call.reg(t0) + 0x38d8); // c_plext
-    call.write<uint32_t>(sym::G_bitBucket, call.reg(v1));
+    sdata->G_bitBucket = call.reg(v1);
     call.move(a0, sp);
-    call.write<uint32_t>(sym::G_bitCount, call.reg(s0));
+    sdata->G_bitCount = call.reg(s0);
     call.move(a1, fp);
     call.write<uint32_t>(call.sp() + 0x4f4, call.reg(v0));
     call.leave(a2, 0x101);
@@ -2744,8 +2747,8 @@ TMB_ROUTINE(0x2008f0, "zipInflateBlock__FPi", calls, none)
     }
     call.open64(0x50, {{s0, 0}, {s2, 0x20}, {s1, 0x10}, {ra, 0x40}, {s3, 0x30}});
     call.move(s2, a0);
-    call.leave(s0, call.read<uint32_t>(sym::G_bitCount));
-    call.leave64(s1, call.read<uint32_t>(sym::G_bitBucket));
+    call.leave(s0, sdata->G_bitCount);
+    call.leave64(s1, sdata->G_bitBucket);
     if (call.reg64(s0) != 0)
         goto haveBits;
     call.leave(s3, 0x4f0000);
@@ -2798,9 +2801,9 @@ haveType:
     call.leave64(v1, call.reg64(s1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
     call.leave(s0, call.reg(s0) - 0x2);
-    call.write<uint32_t>(sym::G_bitBucket, call.reg(a0));
+    sdata->G_bitBucket = call.reg(a0);
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
-    call.write<uint32_t>(sym::G_bitCount, call.reg(s0));
+    sdata->G_bitCount = call.reg(s0);
     if (call.reg64(v1) != 0)
         goto notStored;
      if (call.callGuest(8, kZipInflateBlockStored, kAfterZipInflateBlockStored)) return;
@@ -2901,25 +2904,25 @@ TMB_ROUTINE(0x200a20, "zipInflateAll__FPcPv", calls, none)
         return;
     }
     call.open64(0x60, {{s1, 0x20}, {ra, 0x50}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}});
-    call.write<uint32_t>(sym::outFileWindow, call.reg(a1));
+    sdata->outFileWindow = call.reg(a1);
     call.move(s1, a0);
     call.write<uint32_t>(call.sp() + 4, 0);
     call.write<uint32_t>(call.sp(), 0);
-    call.write<uint32_t>(sym::G_FileName, call.reg(s1));
-    call.write<uint32_t>(sym::G_FileAddr, call.reg(a1));
-    call.write<uint32_t>(sym::G_bitBucket, 0);
-    call.write<uint32_t>(sym::G_bitCount, 0);
-    call.write<uint32_t>(sym::G_windowPos, 0);
-    call.write<uint32_t>(sym::whichHalfMeg, 0);
-    call.write<uint32_t>(sym::outFileBuf, call.reg(a1));
+    sdata->G_FileName = call.reg(s1);
+    sdata->G_FileAddr = call.reg(a1);
+    sdata->G_bitBucket = 0;
+    sdata->G_bitCount = 0;
+    sdata->G_windowPos = 0;
+    sdata->whichHalfMeg = 0;
+    sdata->outFileBuf = call.reg(a1);
     if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr1)) return;
 afterHierGetBigBufAddr1:
-    call.leave(v1, call.read<uint32_t>(sym::whichHalfMeg));
+    call.leave(v1, sdata->whichHalfMeg);
     call.move(a1, v0);
     call.move(a0, s1);
     call.move(a2, v1);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::whichHalfMeg, call.reg(v1));
+    sdata->whichHalfMeg = call.reg(v1);
     if (call.callGuest(8, kFileReads, kAfterFileReads)) return;
 afterFileReads:
     call.leave(s0, 0x4f0000);
@@ -2951,7 +2954,7 @@ afterPrintf2:
     goto finish;
 blockFailed:
     call.leave(a0, 0x4f0000);
-    call.leave(a1, call.read<uint32_t>(sym::howManyBlocks));
+    call.leave(a1, sdata->howManyBlocks);
     call.leave(a0, call.reg(a0) + 0x3800);
     if (call.callGuest(8, kPrintf, kAfterPrintf3)) return;
 afterPrintf3:
@@ -2968,7 +2971,7 @@ headerOk:
 blocks:
     call.leave(s2, call.sp() + 4);
     bozo::divu(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    call.write<uint32_t>(sym::howManyBlocks, 0);
+    sdata->howManyBlocks = 0;
     call.leave64(v0, ctx->lo);
     call.leave(s1, call.reg(v0) + 1);
 nextBlock:
@@ -2976,7 +2979,7 @@ nextBlock:
     if (call.callGuest(8, kZipInflateBlock, kAfterZipInflateBlock)) return;
 afterZipInflateBlock:
     call.move(s0, v0);
-    call.leave(v0, call.read<uint32_t>(sym::howManyBlocks));
+    call.leave(v0, sdata->howManyBlocks);
     if (call.reg64(s0) != 0)
     {
         if (call.checkpoint(32, kBlockFailed)) return;
@@ -2987,7 +2990,7 @@ afterZipInflateBlock:
     call.leave(v0, call.reg(v0) + 1);
     f[12] = call.reg(v0);
     f[12] = bozo::ps2f::fromInt(f[12]);
-    call.write<uint32_t>(sym::howManyBlocks, call.reg(v0));
+    sdata->howManyBlocks = call.reg(v0);
     f[12] = bozo::fdiv(ctx, f[12], f[0]);
     if (call.callGuest(8, kInformProgressBar, kAfterInformProgressBar)) return;
 afterInformProgressBar:
@@ -2997,7 +3000,7 @@ afterInformProgressBar:
         if (call.checkpoint(32, kNextBlock)) return;
         goto nextBlock;
     }
-    call.leave64(a0, call.read<uint32_t>(sym::G_windowPos));
+    call.leave64(a0, sdata->G_windowPos);
     if (call.callGuest(8, kZipFlush, kAfterZipFlush)) return;
 afterZipFlush:
     call.move(v0, s3);
@@ -3043,7 +3046,7 @@ TMB_ROUTINE(0x200b80, "zipGetChar__Fv", calls, none)
      if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr1)) return;
 afterHierGetBigBufAddr1:
     call.leave(v1, 0x70000);
-    call.leave(a0, call.read<uint32_t>(sym::zipFileBuf));
+    call.leave(a0, sdata->zipFileBuf);
     call.leave64(v1, call.reg64(v1) | 0xffffull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(v0, call.reg64(v0) < call.reg64(a0));
@@ -3055,21 +3058,21 @@ afterHierGetBigBufAddr1:
      if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr2)) return;
 afterHierGetBigBufAddr2:
     call.move(a1, v0);
-    call.leave(a0, call.read<uint32_t>(sym::G_FileName));
-    call.leave(v0, call.read<uint32_t>(sym::whichHalfMeg));
+    call.leave(a0, sdata->G_FileName);
+    call.leave(v0, sdata->whichHalfMeg);
     call.move(a2, v0);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(sym::whichHalfMeg, call.reg(v0));
+    sdata->whichHalfMeg = call.reg(v0);
     if (call.callGuest(8, kFileReads, kAfterFileReads)) return;
 afterFileReads:
      if (call.callGuest(8, kHierGetBigBufAddr, kAfterHierGetBigBufAddr3)) return;
 afterHierGetBigBufAddr3:
     call.move(a0, v0);
-    call.write<uint32_t>(sym::zipFileBuf, call.reg(a0));
+    sdata->zipFileBuf = call.reg(a0);
     call.leave(v0, call.read<uint8_t>(call.reg(a0)));
 take:
     call.leave(a0, call.reg(a0) + 1);
-    call.write<uint32_t>(sym::zipFileBuf, call.reg(a0));
+    sdata->zipFileBuf = call.reg(a0);
     return finish();
 }
 TMB_RESUMES(0x200b80, 0x200b90u, 0x200bb4u, 0x200bd0u, 0x200bd8u, 0x200be4u);

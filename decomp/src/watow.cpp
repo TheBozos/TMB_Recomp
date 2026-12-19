@@ -1,6 +1,8 @@
 // TMB decompilation: watow, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -438,7 +440,7 @@ afterMathfSetFVector:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x18));
         goto checkLeg1;
     }
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.move(a1, sp);
     call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x24));
     call.leave(a2, 0x64);
@@ -452,7 +454,7 @@ checkLeg1:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
         goto checkLeg2;
     }
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.move(a1, sp);
     call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x28));
     call.leave(a2, 0x64);
@@ -466,7 +468,7 @@ checkLeg2:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
         goto checkLeg3;
     }
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.move(a1, sp);
     call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x2c));
     call.leave(a2, 0x64);
@@ -475,7 +477,7 @@ checkLeg2:
 afterDispatchHit3:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
 checkLeg3:
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     if (call.reg64(v0) != 0)
         goto base;
     call.move(a1, sp);
@@ -484,7 +486,7 @@ checkLeg3:
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4)) return;
 afterDispatchHit4:
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
 base:
     call.move(a1, sp);
     call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x34));

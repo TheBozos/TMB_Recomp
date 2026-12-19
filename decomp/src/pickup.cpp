@@ -1,6 +1,8 @@
 // TMB decompilation: pickup, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -381,7 +383,7 @@ TMB_ROUTINE(0x153d90, "InitPickupsBefore__7Pickups", calls, none)
     f[0] = kTwo;
     call.leave(a2, 0x10);
     call.move(s0, a0);
-    call.write<uint32_t>(sym::regenMultiplier, f[0]);
+    sdata->regenMultiplier = f[0];
     {
         const uint32_t self = call.reg(s0);
         call.leave(v1, self + 0x48);
@@ -450,7 +452,7 @@ slot:
         }
     }
     call.move(a0, s0);
-    call.write<uint32_t>(sym::oldRegenMultiplier, f[0]);
+    sdata->oldRegenMultiplier = f[0];
     if (call.callGuest(8, kLoadRegenTimes, kLoaded))
         return;
 loaded:
@@ -774,7 +776,7 @@ TMB_ROUTINE(0x1564d0, "hidePickupsOutsideOfBoat__7Pickupsb", calls, none)
     call.open64(0xa0, {{s2, 0x20}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30},
                        {s1, 0x10}, {s0, 0}, {ra, 0x90}});
     {
-        const uint32_t self = call.reg(a0), game = call.read<uint32_t>(sym::game);
+        const uint32_t self = call.reg(a0), game = sdata->game;
         call.leave(v0, game);
         call.leave(v1, kAttractorPoints);
         call.move(s2, a1);
@@ -1064,7 +1066,7 @@ checkCs:
         if (call.checkpoint(32, kCsSlot)) return;
         goto csSlot;
     }
-    call.leave(t2, call.read<uint32_t>(sym::game));
+    call.leave(t2, sdata->game);
     call.leave(a0, call.reg(s5) + 0x40);
     call.leave(a3, 0x10);
 clearRegen:
@@ -2739,7 +2741,7 @@ applyMultiplier:
     call.leave(v0, 0x500000);
     call.leave(a2, call.reg(a0) - 0x3818);
     // MAX_REGEN_COUNT;
-    call.write<uint32_t>(sym::regenMultiplier, f[0]);
+    sdata->regenMultiplier = f[0];
     f[2] = f[0];
     call.leave(t1, call.reg(v0) - 0x1f18);
     // tweakMaxRegenCount;
@@ -2841,7 +2843,7 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     call.leave(v0, call.reg64(a1) < 0x7ull);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto place;
     }
@@ -2866,7 +2868,7 @@ unlockMode:
 checkUnlock:
     call.leave(a0, call.reg(a1) << 3);
     call.leave(v1, call.reg(v1) + 0x76b0);
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave(v0, 0x10000);
     call.leave(v1, call.read<uint32_t>(call.reg(a0)));
@@ -3077,8 +3079,8 @@ TMB_ROUTINE(0x155ad8, "LoadRegenTimes__7Pickups", calls, none)
     default:
         return;
     }
-    f[3] = call.read<uint32_t>(sym::regenMultiplier);
-    f[0] = call.read<uint32_t>(sym::oldRegenMultiplier);
+    f[3] = sdata->regenMultiplier;
+    f[0] = sdata->oldRegenMultiplier;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[3], f[0]));
     call.move(a3, a0);
     if (!bozo::fcond(ctx))
@@ -3168,7 +3170,7 @@ scaled:
         if (call.checkpoint(32, kScaled)) return;
         goto scaled;
     }
-    call.write<uint32_t>(sym::oldRegenMultiplier, f[3]);
+    sdata->oldRegenMultiplier = f[3];
     return;
 }
 TMB_RESUMES(0x155ad8, 0x155b18u, 0x155ba0u);
@@ -3278,7 +3280,7 @@ take:
     call.leave(v1, 0x250000);
     call.leave(v1, call.reg(v1) - 0x38a8);
     // PICKUP_WEAPON_MAPPING;
-    call.leave(a1, call.read<uint32_t>(sym::hitPickups));
+    call.leave(a1, sdata->hitPickups);
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
     call.leave(v0, call.reg(v0) >> 18);
     call.leave(s7, call.reg(v0) - 0x1388);
@@ -3293,7 +3295,7 @@ take:
         call.leave(v0, call.reg64(s7) < 0x11ull);
         goto byKind;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, call.reg(v0) - 0x12dd);
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20c0));
     call.leave(a2, 1);
@@ -3389,7 +3391,7 @@ weaponFull:
         if (c)
             goto storeWeapon;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 0xa6);
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20c0));
     call.leave(a2, 1);
@@ -3457,7 +3459,7 @@ specialTotal:
     goto specialFullMessage;
 specialFull:
     call.leave(v0, 1);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v1) != call.reg64(v0))
         goto specialFullMessage;
     call.leave(a1, 0xa6);
@@ -3479,7 +3481,7 @@ specialFullMessage:
     call.leave(v0, 1);
     call.write<uint32_t>(call.reg(a0), call.reg(v0));
 pickSpecial:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(a0, 0x14);
     call.leave(v0, call.reg(a1) + call.reg(v0));
@@ -3522,7 +3524,7 @@ specialPicked:
     }
     call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x224c));
     call.leave(a2, 0);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(t0, 0);
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20c0));
     call.leave(a1, call.reg(a1) + 0xb1);
@@ -3616,7 +3618,7 @@ healthRestored:
     call.write<uint32_t>(call.reg(s0) + 0x217c, 0);
     goto taken;
 kindUnlock10:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -3636,7 +3638,7 @@ unlock10:
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -3644,7 +3646,7 @@ unlock10:
     call.write<uint32_t>(call.reg(v1) + 0x221c, 0);
     goto taken;
 kindUnlock11:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -3664,7 +3666,7 @@ unlock11:
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -3673,7 +3675,7 @@ unlock11:
     call.write<uint32_t>(call.reg(v1) + 0x2200, 0);
     goto taken;
 kindUnlock12:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -3693,7 +3695,7 @@ unlock12:
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -3701,7 +3703,7 @@ unlock12:
     call.write<uint32_t>(call.reg(v1) + 0x21f8, 0);
     goto taken;
 kindUnlock13:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -3721,7 +3723,7 @@ unlock13:
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -3729,7 +3731,7 @@ unlock13:
     call.write<uint32_t>(call.reg(v1) + 0x21e8, 0);
     goto taken;
 kindUnlock14:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -3749,7 +3751,7 @@ unlock14:
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -3757,7 +3759,7 @@ unlock14:
     call.write<uint32_t>(call.reg(v1) + 0x21f0, 0);
     goto taken;
 kindUnlock15:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -3777,7 +3779,7 @@ unlock15:
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -3785,7 +3787,7 @@ unlock15:
     call.write<uint32_t>(call.reg(v1) + 0x21d8, 0);
     goto taken;
 kindUnlock16:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -3805,7 +3807,7 @@ unlock16:
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));

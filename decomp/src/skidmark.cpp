@@ -1,6 +1,8 @@
 // TMB decompilation: skidmark, the tire marks. Written by hand from the lifted routines; the rest of the file stays
 // lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -1126,7 +1128,7 @@ checkStretched:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
     if (call.reg64(s0) != 0)
         goto done;
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, 0xffffffff);
@@ -1194,7 +1196,7 @@ takeFree:
     if (call.callGuest(8, kIlnkListRem, kTakenFromFree)) return;
 takenFromFree:
     call.leave(s5, call.reg(s6) + 0x40);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x170000);
     call.leave(a2, 0x180000);
     call.leave64(a0, call.reg64(a0) | 0xac70ull);
@@ -1222,7 +1224,7 @@ makeQuad:
     call.write<uint32_t>(call.sp(), f[0]);
     if (call.callGuest(8, kMathfMulTransVec, kSideTurned)) return;
 sideTurned:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[1] = call.read<uint32_t>(call.reg(s3) + 0x2c4);
     f[0] = 0;
     call.leave(v0, call.reg(a0) + call.reg(fp));
@@ -1240,28 +1242,28 @@ sideTurned:
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kMathfSubVector, kForward0)) return;
 forward0:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s7);
     call.move(a2, s2);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kForward1)) return;
 forward1:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s5);
     call.move(a2, s2);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfSubVector, kForward2)) return;
 forward2:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s5);
     call.move(a2, s2);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     call.leave(a0, call.reg(a0) + 0x30);
     if (call.callGuest(8, kMathfAddVector, kForward3)) return;
 forward3:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v1, 1);
     call.leave(v0, call.reg(a1) + call.reg(fp));
     call.leave(v0, call.reg(v0) + call.reg(s4));
@@ -1277,28 +1279,28 @@ backward:
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kMathfSubVector, kBack0)) return;
 back0:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s5);
     call.move(a2, s2);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kBack1)) return;
 back1:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s7);
     call.move(a2, s2);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfSubVector, kBack2)) return;
 back2:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s7);
     call.move(a2, s2);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     call.leave(a0, call.reg(a0) + 0x30);
     if (call.callGuest(8, kMathfAddVector, kBack3)) return;
 back3:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, call.reg(a1) + call.reg(fp));
     call.leave(v0, call.reg(v0) + call.reg(s4));
     call.write<uint32_t>(call.reg(v0) + 0x5d34, 0);
@@ -1436,7 +1438,7 @@ TMB_ROUTINE(0x168ef0, "skidmarkStretchOldSkidMark__7VehicleP8_tireDat", calls, n
     call.move(s2, a1);
     if (bozo::fcond(ctx))
         goto stopped;
-    call.leave(t0, call.read<uint32_t>(sym::game));
+    call.leave(t0, sdata->game);
     call.leave(v0, 0x180000);
     call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0xa4));
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -1505,7 +1507,7 @@ measured:
     call.leave(at, 0x41700000); // 15.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (!bozo::fcond(ctx))
         goto checkStretch;
     call.leave(v0, 0x180000);
@@ -1543,7 +1545,7 @@ measured:
     call.leave(s5, 1);
     goto checkStretch;
 stopped:
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(v0, 0x180000);
     call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0xa4));
     call.leave64(v0, call.reg64(v0) | 0xf4a4ull);
@@ -1625,17 +1627,17 @@ upTurned:
         goto checkBackFlag;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xd4));
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     if (call.reg64(v0) == 0)
         goto stretchBack;
     call.leave(v0, 0x180000);
     goto stretchFrontLoaded;
 checkBackFlag:
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     if (call.reg64(v0) == 0)
         goto stretchFront;
 stretchBack:
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     call.leave(v0, 0x180000);
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xa4));
     call.leave64(v0, call.reg64(v0) | 0x3918ull);
@@ -1658,7 +1660,7 @@ stretchBack:
 backLower:
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xa4));
     call.move(a1, s3);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, s1);
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v0, call.reg(v0) + call.reg(s0));
@@ -1695,7 +1697,7 @@ stretchFrontLoaded:
 frontLower:
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xa4));
     call.move(a1, s3);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, s1);
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v0, call.reg(v0) + call.reg(s0));
@@ -1704,7 +1706,7 @@ frontLower:
 raise:
      if (call.callGuest(8, kMathfAddVector, kRaised)) return;
 raised:
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xa4));
     f[1] = call.read<uint32_t>(call.reg(s4) + 0x530);
     goto storeHeight;
@@ -1762,7 +1764,7 @@ sideTurned:
         goto backward;
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xa4));
     call.leave64(s0, call.reg64(s0) | 0x3570ull);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, call.reg(a0) << 6);
     call.leave(s1, call.reg(s2) + 0x30);
     call.leave(a0, call.reg(a0) + call.reg(s0));
@@ -1773,7 +1775,7 @@ sideTurned:
 forwardLeft:
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xa4));
     call.move(a1, s3);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, s1);
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v0, call.reg(v0) + call.reg(s0));
@@ -1786,7 +1788,7 @@ forwardRight:
 backward:
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xa4));
     call.leave64(s0, call.reg64(s0) | 0x3570ull);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, call.reg(v0) << 6);
     call.leave(s1, call.reg(s2) + 0x30);
     call.leave(v0, call.reg(v0) + call.reg(s0));
@@ -1798,7 +1800,7 @@ backward:
 backLeft:
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xa4));
     call.move(a1, s1);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, s3);
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v0, call.reg(v0) + call.reg(s0));
@@ -1810,7 +1812,7 @@ backRight:
 storeAngles:
     call.leave(a1, 0x180000);
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0xa4));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, call.reg(v1) << 2);
     f[1] = call.read<uint32_t>(call.reg(a2) + 0x68);
     call.leave(v0, call.reg(v0) + call.reg(a1));

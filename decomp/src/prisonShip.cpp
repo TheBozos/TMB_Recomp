@@ -1,6 +1,9 @@
 // TMB decompilation: prisonShip, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -19,7 +22,7 @@ TMB_ROUTINE(0x159950, "prisonShipParseNode__FP9_hierhead", leaf, v0)
     const int32_t value = call.read<int32_t>(call.arg(0));
     if (static_cast<int32_t>((value & 0x3fu)) == 4)
     {
-        call.write<int32_t>(sym::skyRocking, static_cast<int32_t>(call.arg(0)));
+        sdata->skyRocking = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
         call.ret((value & 0x3fu));
 
         // The registers the original leaves.
@@ -128,7 +131,7 @@ afterParticleGetParticle1:
     f[13] = f[21];
     call.leave(a0, call.reg(a0) - 0x3260);
     // starbWave_24cda0;
-    call.write<uint32_t>(sym::portPartic, call.reg(v0));
+    sdata->portPartic = call.reg(v0);
     call.write<uint32_t>(call.sp() + 0x14, f[0]);
     call.leave(a2, 0x45);
     call.write<uint32_t>(call.sp() + 0x20, f[1]);
@@ -141,7 +144,7 @@ afterStarboardWave:
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2)) return;
 afterParticleGetParticle2:
     call.leave(a0, 0x250000);
-    call.write<uint32_t>(sym::starbPartic, call.reg(v0));
+    sdata->starbPartic = call.reg(v0);
     call.leave(a0, call.reg(a0) - 0x3250);
     if (call.callGuest(8, kInitShipLevelSound, kAfterInitShipLevelSound)) return;
 afterInitShipLevelSound:
@@ -193,12 +196,12 @@ TMB_ROUTINE(0x159aa0, "prisonShipUpdate__Fv", calls, none)
         return;
     }
     call.open64(0x30, {{ra, 0x10}});
-    call.leave(a3, call.read<uint32_t>(sym::portPartic));
+    call.leave(a3, sdata->portPartic);
     call.write<uint32_t>(call.sp() + 0x28, f[21]);
     call.write<uint32_t>(call.sp() + 0x20, f[20]);
     if (call.reg64(a3) == 0)
         goto afterUpdateShipLevelSound;
-    call.leave(a2, call.read<uint32_t>(sym::count_4fb9c8));
+    call.leave(a2, sdata->count_4fb9c8);
     call.leave64(v0, ~(0 | call.reg64(a2)));
     call.leave64(v0, call.reg64(v0) & 0x1ffull);
     call.leave(v0, call.reg(v0) << 2);
@@ -249,7 +252,7 @@ waves:
     call.write<uint32_t>(call.reg(v0) + 4, f[5]);
     call.write<uint32_t>(call.reg(a0) + 4, f[5]);
     f[0] = 0;
-    call.leave(v1, call.read<uint32_t>(sym::starbPartic));
+    call.leave(v1, sdata->starbPartic);
     if (bozo::fcond(ctx))
         goto setSize;
     f[0] = call.read<uint32_t>(0x4f8de0); // 9.76563e-05f
@@ -259,7 +262,7 @@ waves:
     f[0] = bozo::fadd(ctx, f[0], f[1]);
 setSize:
     call.write<uint32_t>(call.reg(a3) + 0x2d88, f[0]);
-    call.leave(v0, call.read<uint32_t>(sym::skyRocking));
+    call.leave(v0, sdata->skyRocking);
     call.write<uint32_t>(call.reg(v1) + 0x2d88, f[0]);
     if (call.reg64(v0) == 0)
         goto sound;
@@ -318,7 +321,7 @@ afterSinf2:
     f[4] = call.read<uint32_t>(0x4f8df4); // 0.012f
     f[21] = bozo::fmul(ctx, f[21], f[3]);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
-    call.leave(a0, call.read<uint32_t>(sym::skyRocking));
+    call.leave(a0, sdata->skyRocking);
     f[1] = bozo::fmul(ctx, f[1], f[4]);
     call.write<uint32_t>(call.sp(), f[21]);
     call.leave(a0, call.reg(a0) + 0x10);
@@ -326,7 +329,7 @@ afterSinf2:
     call.write<uint32_t>(call.sp() + 8, f[1]);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(a3, call.read<uint32_t>(sym::portPartic));
+    call.leave(a3, sdata->portPartic);
 sound:
     call.leave(a0, 0x250000);
     f[12] = call.read<uint32_t>(call.reg(a3) + 0x2d88);

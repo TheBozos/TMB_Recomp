@@ -1,6 +1,9 @@
 // TMB decompilation: forceField, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 
@@ -11,8 +14,8 @@ using tmb::decomp::Call;
 TMB_ROUTINE(0x12ce70, "forceFieldInitBefore__Fv", leaf, none)
 {
     call.write<int32_t>(0x4fbd5cu, 0);
-    call.write<int32_t>(sym::theCLUT, 0);
-    call.write<int32_t>(sym::state, 0);
+    sdata->theCLUT = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    sdata->state = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.write<int32_t>(0x4fbd6cu, 0);
     call.write<int32_t>(0x4fbd70u, 0);
 }
@@ -20,7 +23,7 @@ TMB_ROUTINE(0x12ce70, "forceFieldInitBefore__Fv", leaf, none)
 // forceFieldSetState(int)
 TMB_ROUTINE(0x12d030, "forceFieldSetState__Fi", leaf, none)
 {
-    call.write<int32_t>(sym::state, static_cast<int32_t>(call.arg(0)));
+    sdata->state = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
 }
 // void forceFieldTakeHit(_fvector *hit): the boss's force field is hit: isHit = 2, hitMemory = repercussion[state]
 // + 2, amplitude = hitAmplitude. With a boss (theBoss) and a hit point: hitDir = hit - pos (xyz, VU0: vf11 - vf12),
@@ -65,7 +68,7 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     default:
         return;
     }
-    call.leave(v1, call.read<uint32_t>(sym::state));
+    call.leave(v1, sdata->state);
     call.leave(sp, call.sp() - 0x50); // the frame (ra, s1, s0, f20, f21 saved below)
     call.leave(v0, 0x230000);
     call.write<uint64_t>(call.sp() + 0x30, call.reg64(ra));
@@ -77,23 +80,23 @@ TMB_ROUTINE(0x12d038, "forceFieldTakeHit__FP8_fvector", calls, none)
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.write<uint32_t>(call.sp() + 0x40, f[20]);
     call.leave(a1, 2);
-    call.leave(a2, call.read<uint32_t>(sym::theBoss));
+    call.leave(a2, sdata->theBoss);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
-    call.write<uint32_t>(sym::isHit, call.reg(a1));
+    sdata->isHit = call.reg(a1);
     call.leave(v0, call.reg(v0) + 2);
-    call.write<uint32_t>(sym::hitMemory, call.reg(v0));
+    sdata->hitMemory = call.reg(v0);
     if (call.reg64(a2) == 0)
         goto noDirection;
     call.leave(s1, 0x500000);
     if (call.reg64(a0) == 0)
         goto noDirection;
-    call.leave(v0, call.read<uint32_t>(sym::pos));
+    call.leave(v0, sdata->pos);
     call.leave(dir, call.reg(s1) - 0x3c60); // hitDir
     tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[11]);
     tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[12]);
     bozo::vu0::sub(ctx, vf[13], vf[11], vf[12], 14);
     tmb::decomp::lifted::st128(call, call.reg(dir), &vf[13]);
-    call.leave(a0, call.read<uint32_t>(sym::mat));
+    call.leave(a0, sdata->mat);
     call.move(a2, dir);
     call.move(a1, dir);
     if (call.callGuest(8, kMathfMulVec, kAfterMulVec)) return;
@@ -155,7 +158,7 @@ scaleDir:
     call.leave(v0, 1);
     f[0] = call.read<uint32_t>(call.reg(dir) + 8);
     f[2] = bozo::fmul(ctx, f[2], f[1]);
-    call.write<uint32_t>(sym::isTrueHitDir, call.reg(v0));
+    sdata->isTrueHitDir = call.reg(v0);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[3] = bozo::fmul(ctx, f[3], f[1]);
     call.write<uint32_t>(call.reg(s1) - 0x3c60, f[2]);
@@ -163,15 +166,15 @@ scaleDir:
     call.write<uint32_t>(call.reg(dir) + 4, f[3]);
     goto setAmplitude;
 noDirection:
-    call.write<uint32_t>(sym::isTrueHitDir, 0);
+    sdata->isTrueHitDir = 0;
 setAmplitude:
-    f[0] = call.read<uint32_t>(sym::hitAmplitude);
+    f[0] = sdata->hitAmplitude;
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(dir, call.read<uint64_t>(call.sp() + 0x10));
     f[21] = call.read<uint32_t>(call.sp() + 0x48);
     f[20] = call.read<uint32_t>(call.sp() + 0x40);
-    call.write<uint32_t>(sym::amplitude, f[0]);
+    sdata->amplitude = f[0];
     call.leave(sp, call.sp() + 0x50);
     return;
 }
@@ -209,7 +212,7 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
         return;
     }
     call.open64(0x60, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.write<uint32_t>(call.sp() + 0x50, f[24]);
@@ -233,53 +236,53 @@ TMB_ROUTINE(0x12ce88, "forceFieldCreate__FPA3_A3_fP8_fvectorifffff", calls, none
     call.leave(v0, 0x230000);
     call.leave(v1, 1);
     call.leave(v0, call.reg(v0) - 0x3460);
-    call.leave(a0, call.read<uint32_t>(sym::game));
-    call.write<uint32_t>(sym::theCLUT, call.reg(v0));
+    call.leave(a0, sdata->game);
+    sdata->theCLUT = call.reg(v0);
     call.leave(a1, 0x1e0);
-    call.write<uint32_t>(sym::theBoss, call.reg(v1));
+    sdata->theBoss = call.reg(v1);
     if (call.callGuest(8, kGetVehicleFromName, kAfterGetVehicleFromName1)) return;
 afterGetVehicleFromName1:
     call.move(a3, v0);
     goto haveCar;
 checkBoss2:
     call.leave(v0, 0x14);
-    call.leave(a0, call.read<uint32_t>(sym::theBoss));
+    call.leave(a0, sdata->theBoss);
     if (call.reg64(v1) != call.reg64(v0))
         goto checkBoss;
     call.leave(v0, 0x230000);
     call.leave(v1, 2);
     call.leave(v0, call.reg(v0) - 0x5ca0);
-    call.leave(a0, call.read<uint32_t>(sym::game));
-    call.write<uint32_t>(sym::theCLUT, call.reg(v0));
+    call.leave(a0, sdata->game);
+    sdata->theCLUT = call.reg(v0);
     call.leave(a1, 0x200);
-    call.write<uint32_t>(sym::theBoss, call.reg(v1));
+    sdata->theBoss = call.reg(v1);
     if (call.callGuest(8, kGetVehicleFromName, kAfterGetVehicleFromName2)) return;
 afterGetVehicleFromName2:
     call.move(a3, v0);
 haveCar:
-    call.leave(a0, call.read<uint32_t>(sym::theBoss));
+    call.leave(a0, sdata->theBoss);
 checkBoss:
     if (call.reg64(a0) == 0)
         goto shield;
     call.leave(v0, 0x500000);
-    call.write<uint32_t>(sym::mat, call.reg(s0));
+    sdata->mat = call.reg(s0);
     call.leave(v1, call.reg(v0) - 0x3c70);
     // scale;
     call.write<uint32_t>(call.reg(v0) - 0x3c70, f[21]);
     // scale;
     call.write<uint32_t>(call.reg(v1) + 8, f[20]);
     call.leave(v0, 2);
-    call.write<uint32_t>(sym::pos, call.reg(s1));
+    sdata->pos = call.reg(s1);
     call.write<uint32_t>(call.reg(v1) + 4, f[22]);
-    call.write<uint32_t>(sym::isHit, 0);
-    call.write<uint32_t>(sym::hitMemory, 0);
+    sdata->isHit = 0;
+    sdata->hitMemory = 0;
     f[0] = call.read<uint32_t>(0x4f7e98); // 0.1f
-    call.write<uint32_t>(sym::isTrueHitDir, 0);
+    sdata->isTrueHitDir = 0;
     if (call.reg64(a0) != call.reg64(v0))
         goto setHit;
     f[0] = call.read<uint32_t>(0x4f7e9c); // 0.3f
 setHit:
-    call.write<uint32_t>(sym::hitAmplitude, f[0]);
+    sdata->hitAmplitude = f[0];
     f[0] = call.read<uint32_t>(0x4f7ea0); // 0.05f
     call.leave(v1, 0x500000);
     if (call.reg64(a0) != call.reg64(v0))
@@ -287,10 +290,10 @@ setHit:
     f[0] = call.read<uint32_t>(0x4f7ea4); // 0.01f
 setAmplitude:
     call.leave(v0, 0x500000);
-    call.write<uint32_t>(sym::amplitude, f[0]);
+    sdata->amplitude = f[0];
     call.leave(v0, call.reg(v0) - 0x3c10);
     // listCLUTstates;
-    call.write<uint32_t>(sym::restAmplitude, f[0]);
+    sdata->restAmplitude = f[0];
     call.leave(v1, call.reg(v1) - 0x3c50);
     call.leave(a1, 0xffffffff);
     call.leave(a0, 0xf);
@@ -310,7 +313,7 @@ shield:
     if (call.reg64(a3) == 0)
         goto done;
     call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x204c));
-    call.write<uint32_t>(sym::bossShieldModelSwitch, call.reg(v0));
+    sdata->bossShieldModelSwitch = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noShield;
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0xc));
@@ -320,7 +323,7 @@ shield:
     call.write<uint32_t>(call.reg(v0) + 0x10, 0);
     goto done;
 noShield:
-    call.write<uint32_t>(sym::theBoss, 0);
+    sdata->theBoss = 0;
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
 done:
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
@@ -495,14 +498,14 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
         return;
     }
     call.open64(0xa0, {{ra, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {clut, 0x40}, {s0, 0x30}});
-    call.leave(a2, call.read<uint32_t>(sym::theBoss));
+    call.leave(a2, sdata->theBoss);
     call.write<uint32_t>(call.sp() + 0x98, f[21]);
     call.write<uint32_t>(call.sp() + 0x90, f[20]);
     if (call.reg64(a2) == 0)
         goto restore;
     call.leave(v0, call.read<uint32_t>(sym::bossShieldModelScale));
     call.leave(a0, call.sp() + 0x10);
-    call.leave(a1, call.read<uint32_t>(sym::mat));
+    call.leave(a1, sdata->mat);
     call.leave(v0, call.reg(v0) + 0x10);
     tmb::decomp::lifted::ld128(call, call.reg(a1), &vf[11]);
     tmb::decomp::lifted::ld128(call, call.reg(v0), &vf[15]);
@@ -512,7 +515,7 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     bozo::vu0::madd(ctx, ctx->vu0_acc, ctx->vu0_acc, vf[12], bozo::vu0::bc(vf[15], 1), 14);
     bozo::vu0::madd(ctx, vf[16], ctx->vu0_acc, vf[13], bozo::vu0::bc(vf[15], 2), 14);
     tmb::decomp::lifted::st128(call, call.reg(a0), &vf[16]);
-    call.leave(v1, call.read<uint32_t>(sym::pos));
+    call.leave(v1, sdata->pos);
     tmb::decomp::lifted::ld128(call, call.reg(v1), &vf[11]);
     tmb::decomp::lifted::ld128(call, call.reg(a0), &vf[12]);
     bozo::vu0::add(ctx, vf[13], vf[11], vf[12], 14);
@@ -520,7 +523,7 @@ TMB_ROUTINE(0x12d1c0, "forceFieldUpdate__Fv", calls, none)
     call.leave(v0, 1);
     {
         const bool c = call.reg64(a2) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+        call.leave(v0, sdata->count_4fb9c8);
         if (c)
             goto phaseOther;
     }
@@ -557,13 +560,13 @@ phaseOtherScale:
     f[0] = call.read<uint32_t>(0x4f7eac); // 0.314f
     f[21] = bozo::fmul(ctx, f[12], f[0]);
 amplitude:
-    f[12] = call.read<uint32_t>(sym::amplitude);
+    f[12] = sdata->amplitude;
     call.leave(s2, 0x500000);
     if (call.callGuest(8, kFptodp, kAfterAmplitudeToDouble)) return;
 afterAmplitudeToDouble:
-    f[0] = call.read<uint32_t>(sym::amplitude);
+    f[0] = sdata->amplitude;
     call.move(s0, v0);
-    f[12] = call.read<uint32_t>(sym::restAmplitude);
+    f[12] = sdata->restAmplitude;
     f[12] = bozo::fsub(ctx, f[12], f[0]);
     if (call.callGuest(8, kFptodp, kAfterGapToDouble)) return;
 afterGapToDouble:
@@ -579,7 +582,7 @@ afterDpadd:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kAfterDptofp)) return;
 afterDptofp:
-    call.write<uint32_t>(sym::amplitude, f[0]);
+    sdata->amplitude = f[0];
     f[12] = f[21];
     if (call.callGuest(8, kSinf, kAfterSinX)) return;
 afterSinX:
@@ -589,7 +592,7 @@ afterSinX:
     if (call.callGuest(8, kSinf, kAfterSinY)) return;
 afterSinY:
     f[2] = bozo::fadd(ctx, f[20], f[0]);
-    f[1] = call.read<uint32_t>(sym::amplitude);
+    f[1] = sdata->amplitude;
     call.leave(at, 0x3f800000); // 1.0f
     f[3] = call.reg(at);
     call.leave(v0, call.reg(s2) - 0x3c70); // scale
@@ -632,18 +635,18 @@ maxOfXY:
         goto byBoss;
     f[1] = f[2];
 byBoss:
-    call.leave(v0, call.read<uint32_t>(sym::theBoss));
+    call.leave(v0, sdata->theBoss);
     call.leave(clut, 0);
     call.leave(s0, 1);
     call.write<uint32_t>(call.sp() + 0x1c, f[1]);
     if (call.reg64(v0) != call.reg64(s0))
         goto otherBoss;
-    call.leave(v1, call.read<uint32_t>(sym::bossShieldModelSwitch));
+    call.leave(v1, sdata->bossShieldModelSwitch);
     call.leave(s3, 5);
     call.write<uint8_t>(call.reg(v1) + 8, 0);
     f[1] = call.read<uint32_t>(call.sp() + 0x20);
     call.leave(v0, call.read<uint32_t>(sym::bossShieldModelScale));
-    call.leave(v1, call.read<uint32_t>(sym::state));
+    call.leave(v1, sdata->state);
     call.write<uint32_t>(call.reg(v0) + 0x20, f[1]);
     f[0] = call.read<uint32_t>(call.sp() + 0x24);
     call.write<uint32_t>(call.reg(v0) + 0x24, f[0]);
@@ -651,18 +654,18 @@ byBoss:
     call.write<uint32_t>(call.reg(v0) + 0x28, f[1]);
     if (call.reg64(v1) == 0)
         goto interval;
-    call.leave(clut, call.read<uint32_t>(sym::theCLUT));
-    call.leave(v1, call.read<uint32_t>(sym::hitMemory));
+    call.leave(clut, sdata->theCLUT);
+    call.leave(v1, sdata->hitMemory);
     call.leave(v0, call.reg(clut) + 0x800);
     if (call.reg64(v1) != 0)
         call.leave64(clut, call.reg64(v0));
 interval:
-    call.leave(v0, call.read<uint32_t>(sym::interval_926));
+    call.leave(v0, sdata->interval_926);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto arcs;
     if (call.callGuest(8, kRand, kAfterRandState)) return;
 afterRandState:
-    call.leave(v1, call.read<uint32_t>(sym::state));
+    call.leave(v1, sdata->state);
     call.leave64(a1, call.reg64(v0) & 0x7fffull);
     call.leave(v1, call.reg(v1) - 0x2);
     call.leave(v0, call.reg64(v1) < 0x6ull);
@@ -700,47 +703,47 @@ state2or3:
     call.leave(v0, call.reg(s2) - 0x3c70);
     f[1] = call.read<uint32_t>(call.sp() + 0x24);
     f[0] = call.read<uint32_t>(call.reg(v0) + 4);
-    call.write<uint32_t>(sym::interval_926, 0);
+    sdata->interval_926 = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.write<uint32_t>(sym::modCount_925, 0);
-    call.leave(v0, call.read<uint32_t>(sym::theCLUT));
+    sdata->modCount_925 = 0;
+    call.leave(v0, sdata->theCLUT);
     if (bozo::fcond(ctx))
         goto setClutMod;
     call.leave(v0, call.reg(v0) + 0x200);
     goto setClutMod;
 state4:
-    call.leave(v0, call.read<uint32_t>(sym::theCLUT));
+    call.leave(v0, sdata->theCLUT);
     call.leave64(v1, call.reg64(a1) & 0x1full);
     call.leave(v1, call.reg(v1) + 5);
     call.leave(a0, 4);
     call.leave(v0, call.reg(v0) + 0x200);
-    call.write<uint32_t>(sym::interval_926, call.reg(v1));
-    call.write<uint32_t>(sym::modCount_925, call.reg(a0));
+    sdata->interval_926 = call.reg(v1);
+    sdata->modCount_925 = call.reg(a0);
 setClutMod:
-    call.write<uint32_t>(sym::clutMod_924, call.reg(v0));
+    sdata->clutMod_924 = call.reg(v0);
     goto arcs;
 state5:
     call.leave64(v0, call.reg64(a1) & 0x1full);
     call.leave(v1, 4);
     call.leave(a2, call.reg(v0) + 5);
-    call.write<uint32_t>(sym::modCount_925, call.reg(v1));
+    sdata->modCount_925 = call.reg(v1);
     call.leave(v0, call.reg64(a1) < 0x2711ull);
-    call.write<uint32_t>(sym::interval_926, call.reg(a2));
+    sdata->interval_926 = call.reg(a2);
     if (call.reg64(v0) == 0)
         goto clutMod200;
     call.leave(v0, call.reg64(a1) < 0xbb9ull);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::theCLUT));
+        call.leave(v0, sdata->theCLUT);
         if (c)
             goto clutMod800;
     }
     call.leave(a1, 0x10);
     call.leave(v1, 0xf);
-    call.leave(a0, call.read<uint32_t>(sym::theCLUT));
+    call.leave(a0, sdata->theCLUT);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a2)));
     call.move(v0, a1);
-    call.write<uint32_t>(sym::modCount_925, call.reg(a1));
+    sdata->modCount_925 = call.reg(a1);
     if (call.reg64(v1) != 0)
         call.leave64(v0, call.reg64(a2));
     call.leave(a0, call.reg(a0) + 0x400);
@@ -749,13 +752,13 @@ state6:
     call.leave64(v0, call.reg64(a1) & 0x1full);
     call.leave(v1, 4);
     call.leave(a2, call.reg(v0) + 5);
-    call.write<uint32_t>(sym::modCount_925, call.reg(v1));
+    sdata->modCount_925 = call.reg(v1);
     call.leave(v0, call.reg64(a1) < 0x36b1ull);
-    call.write<uint32_t>(sym::interval_926, call.reg(a2));
+    sdata->interval_926 = call.reg(a2);
     if (call.reg64(v0) != 0)
         goto state6Low;
 clutMod200:
-    call.leave(v0, call.read<uint32_t>(sym::theCLUT));
+    call.leave(v0, sdata->theCLUT);
     call.leave(v0, call.reg(v0) + 0x200);
     if (call.checkpoint(32, kSetClutMod)) return;
     goto setClutMod;
@@ -769,10 +772,10 @@ state6Low:
     }
     call.leave(a1, 0x10);
     call.leave(v1, 0xf);
-    call.leave(a0, call.read<uint32_t>(sym::theCLUT));
+    call.leave(a0, sdata->theCLUT);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a2)));
     call.move(v0, a1);
-    call.write<uint32_t>(sym::modCount_925, call.reg(a1));
+    sdata->modCount_925 = call.reg(a1);
     if (call.reg64(v1) != 0)
         call.leave64(v0, call.reg64(a2));
     call.leave(a0, call.reg(a0) + 0x400);
@@ -780,56 +783,56 @@ state6Low:
 state6Lower:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::theCLUT));
+        call.leave(v0, sdata->theCLUT);
         if (c)
             goto clutMod800;
     }
     call.leave(a1, 0x10);
     call.leave(v1, 0xf);
-    call.leave(a0, call.read<uint32_t>(sym::theCLUT));
+    call.leave(a0, sdata->theCLUT);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a2)));
     call.move(v0, a1);
-    call.write<uint32_t>(sym::modCount_925, call.reg(a1));
+    sdata->modCount_925 = call.reg(a1);
     if (call.reg64(v1) != 0)
         call.leave64(v0, call.reg64(a2));
     call.leave(a0, call.reg(a0) + 0x600);
 flash:
-    call.write<uint32_t>(sym::interval_926, call.reg(v0));
-    call.write<uint32_t>(sym::clutMod_924, call.reg(a0));
+    sdata->interval_926 = call.reg(v0);
+    sdata->clutMod_924 = call.reg(a0);
     goto arcs;
 clutMod800:
     call.leave(v1, 2);
-    call.write<uint32_t>(sym::modCount_925, call.reg(v1));
+    sdata->modCount_925 = call.reg(v1);
     call.leave(v0, call.reg(v0) + 0x800);
     if (call.checkpoint(32, kSetClutMod)) return;
     goto setClutMod;
 state7:
-    call.leave(v0, call.read<uint32_t>(sym::bossShieldModelSwitch));
+    call.leave(v0, sdata->bossShieldModelSwitch);
     call.leave(v1, call.reg64(a1) < 0x1f41ull);
     call.leave64(v1, call.reg64(v1) ^ 0x1ull);
     call.leave(a0, call.reg64(a1) < 0xfa1ull);
     call.write<uint8_t>(call.reg(v0) + 8, call.reg(v1));
     if (call.reg64(a0) == 0)
         goto state7NoClut;
-    call.leave(v0, call.read<uint32_t>(sym::theCLUT));
+    call.leave(v0, sdata->theCLUT);
     call.leave(clut, call.reg(v0) + 0x800);
     goto clearClutMod;
 state7NoClut:
     call.leave(clut, 0);
     goto clearClutMod;
 otherState:
-    call.leave(v0, call.read<uint32_t>(sym::bossShieldModelSwitch));
+    call.leave(v0, sdata->bossShieldModelSwitch);
     call.leave(clut, 0);
     call.write<uint8_t>(call.reg(v0) + 8, call.reg(s0));
 clearClutMod:
-    call.write<uint32_t>(sym::clutMod_924, 0);
+    sdata->clutMod_924 = 0;
     goto arcs;
 otherBoss:
-    call.leave(v1, call.read<uint32_t>(sym::bossShieldModelSwitch));
-    call.write<uint32_t>(sym::clutMod_924, 0);
+    call.leave(v1, sdata->bossShieldModelSwitch);
+    sdata->clutMod_924 = 0;
     call.leave(v0, 2);
     call.write<uint8_t>(call.reg(v1) + 8, call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(sym::state));
+    call.leave(v1, sdata->state);
     call.leave(s3, 0);
     if (call.reg64(v1) == call.reg64(v0))
         goto otherBossState2;
@@ -840,7 +843,7 @@ otherBoss:
         if (c)
             goto otherBossState;
     }
-    call.leave(v0, call.read<uint32_t>(sym::bossShieldModelSwitch));
+    call.leave(v0, sdata->bossShieldModelSwitch);
     if (call.reg64(v1) == 0)
         goto arcs;
     call.write<uint8_t>(call.reg(v0) + 8, 0);
@@ -848,7 +851,7 @@ otherBoss:
 otherBossState:
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::bossShieldModelSwitch));
+        call.leave(v0, sdata->bossShieldModelSwitch);
         if (c)
             goto otherBossState7;
     }
@@ -858,18 +861,18 @@ otherBossState2:
     f[0] = call.read<uint32_t>(call.sp() + 0x20);
     call.leave(s3, 1);
     call.leave(v1, call.read<uint32_t>(sym::bossShieldModelScale));
-    call.leave(v0, call.read<uint32_t>(sym::theCLUT));
+    call.leave(v0, sdata->theCLUT);
     call.write<uint32_t>(call.reg(v1) + 0x20, f[0]);
     call.leave(clut, call.reg(v0) + 0x400);
     f[0] = call.read<uint32_t>(call.sp() + 0x24);
     call.write<uint32_t>(call.reg(v1) + 0x24, f[0]);
     f[1] = call.read<uint32_t>(call.sp() + 0x28);
     call.write<uint32_t>(call.reg(v1) + 0x28, f[1]);
-    call.leave(v0, call.read<uint32_t>(sym::bossShieldModelSwitch));
+    call.leave(v0, sdata->bossShieldModelSwitch);
     call.write<uint8_t>(call.reg(v0) + 8, 0);
 hitClut:
-    call.leave(v1, call.read<uint32_t>(sym::hitMemory));
-    call.leave(v0, call.read<uint32_t>(sym::isHit));
+    call.leave(v1, sdata->hitMemory);
+    call.leave(v0, sdata->isHit);
     if (call.reg64(v1) == 0)
         goto arcs;
     call.leave(v1, 0xa);
@@ -880,19 +883,19 @@ hitClut:
 afterRandHit:
     call.leave64(a1, call.reg64(v0) & 0x7fffull);
     call.leave(v0, call.reg64(a1) < 0x5556ull);
-    call.leave(clut, call.read<uint32_t>(sym::theCLUT));
+    call.leave(clut, sdata->theCLUT);
     if (call.reg64(v0) == 0)
         goto clut400;
     call.leave(v1, call.reg64(a1) < 0x2aabull);
     goto clutPick;
 otherBossState7:
-    call.leave(v1, call.read<uint32_t>(sym::theCLUT));
+    call.leave(v1, sdata->theCLUT);
     call.leave(s3, 1);
-    call.leave(v0, call.read<uint32_t>(sym::hitMemory));
+    call.leave(v0, sdata->hitMemory);
     call.leave(clut, call.reg(v1) + 0x600);
     if (call.reg64(v0) == 0)
         goto arcs;
-    call.leave(v0, call.read<uint32_t>(sym::isHit));
+    call.leave(v0, sdata->isHit);
     call.leave(v1, 0xa);
     call.leave(s3, 2);
     if (call.reg64(v0) != 0)
@@ -901,11 +904,11 @@ otherBossState7:
 afterRandHit7:
     call.leave64(a1, call.reg64(v0) & 0x7fffull);
     call.leave(v0, call.reg64(a1) < 0x5556ull);
-    call.leave(clut, call.read<uint32_t>(sym::theCLUT));
+    call.leave(clut, sdata->theCLUT);
     if (call.reg64(v0) != 0)
         goto clutLowThirds;
 clut400:
-    call.leave(v0, call.read<uint32_t>(sym::theCLUT));
+    call.leave(v0, sdata->theCLUT);
     call.leave(clut, call.reg(v0) + 0x400);
     goto arcs;
 clutLowThirds:
@@ -915,14 +918,14 @@ clutPick:
     if (call.reg64(v1) == 0)
         call.leave64(clut, call.reg64(v0));
 arcs:
-    call.leave(a1, call.read<uint32_t>(sym::count_4fb9c8));
+    call.leave(a1, sdata->count_4fb9c8);
     if (call.reg64(clut) == 0)
         goto noArc;
     if (call.callGuest(8, kRand, kAfterRandArc)) return;
 afterRandArc:
     call.move(t2, v0);
     call.leave(s2, call.sp() + 0x20);
-    call.leave(v0, call.read<uint32_t>(sym::isTrueHitDir));
+    call.leave(v0, sdata->isTrueHitDir);
     call.move(a2, s2);
     if (call.reg64(v0) == 0)
         goto noHitDir;
@@ -932,7 +935,7 @@ afterRandArc:
 noHitDir:
     call.leave(v0, 0);
 spawnArc:
-    call.leave(a1, call.read<uint32_t>(sym::mat));
+    call.leave(a1, sdata->mat);
     call.move(t1, s3);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -947,7 +950,7 @@ spawnArc:
     if (call.callGuest(8, kParticleElectricArcOnSphere, kAfterSpawnArc)) return;
 afterSpawnArc:
     call.leave(s4, 0x500000);
-    call.leave(a1, call.read<uint32_t>(sym::count_4fb9c8));
+    call.leave(a1, sdata->count_4fb9c8);
     call.leave(a0, call.reg(s4) - 0x3c50); // listFxHandles
     call.leave64(v1, call.reg64(a1) & 0xfull);
     call.leave(v1, call.reg(v1) << 2);
@@ -977,9 +980,9 @@ moveOldArc:
     call.leave64(v0, call.reg64(v0) & 0xfull);
     call.leave(v1, call.reg(s4) - 0x3c50);
     call.leave(v0, call.reg(v0) << 2);
-    call.leave(t0, call.read<uint32_t>(sym::clutMod_924));
+    call.leave(t0, sdata->clutMod_924);
     call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.leave(a3, call.read<uint32_t>(sym::mat));
+    call.leave(a3, sdata->mat);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.read<uint32_t>(call.reg(a0)));
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
@@ -996,50 +999,50 @@ afterArcUpdate:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 16);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, call.read<uint32_t>(sym::count_4fb9c8));
+        call.leave(a1, sdata->count_4fb9c8);
         if (call.checkpoint(32, kMoveOldArc)) return;
         goto moveOldArc;
     }
-    call.leave(v0, call.read<uint32_t>(sym::isHit));
+    call.leave(v0, sdata->isHit);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(v0) - 0x1);
         if (c)
             goto hitMemoryDown;
     }
-    call.write<uint32_t>(sym::isHit, call.reg(v0));
+    sdata->isHit = call.reg(v0);
 hitMemoryDown:
-    call.leave(v0, call.read<uint32_t>(sym::hitMemory));
+    call.leave(v0, sdata->hitMemory);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(v0) - 0x1);
         if (c)
             goto intervalDown;
     }
-    call.write<uint32_t>(sym::hitMemory, call.reg(v0));
+    sdata->hitMemory = call.reg(v0);
 intervalDown:
-    call.leave(v0, call.read<uint32_t>(sym::interval_926));
+    call.leave(v0, sdata->interval_926);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(v0) - 0x1);
         if (c)
             goto modCountDown;
     }
-    call.write<uint32_t>(sym::interval_926, call.reg(v0));
+    sdata->interval_926 = call.reg(v0);
 modCountDown:
-    call.leave(v0, call.read<uint32_t>(sym::modCount_925));
+    call.leave(v0, sdata->modCount_925);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(v0) - 0x1);
         if (c)
             goto modCountOut;
     }
-    call.write<uint32_t>(sym::modCount_925, call.reg(v0));
+    sdata->modCount_925 = call.reg(v0);
     goto clearTrueHitDir;
 modCountOut:
-    call.write<uint32_t>(sym::clutMod_924, 0);
+    sdata->clutMod_924 = 0;
 clearTrueHitDir:
-    call.write<uint32_t>(sym::isTrueHitDir, 0);
+    sdata->isTrueHitDir = 0;
 restore:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
     call.leave64(s4, call.read<uint64_t>(call.sp() + 0x70));

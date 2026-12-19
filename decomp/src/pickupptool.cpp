@@ -1,5 +1,7 @@
 // TMB decompilation: pickupptool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -48,7 +50,7 @@ TMB_ROUTINE(0x1565d8, "readPointsFromDisk__11PickupPToolP7Pickups", calls, none)
     call.write<uint64_t>(call.sp() + 0x40, call.reg64(s0));
     if (call.callGuest(8, kKillPickups, kAfterKillPickups)) return;
 afterKillPickups:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, 0x1b0000);
     call.leave(v1, 0x250000);
     call.move(a0, sp);

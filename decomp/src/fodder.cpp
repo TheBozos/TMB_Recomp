@@ -1,5 +1,7 @@
 // TMB decompilation: fodder. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -1167,7 +1169,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     case 0:
     {
         call.open64(0x80, {{s0, 0x10}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {ra, 0x60}, {s1, 0x20}});
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(s0, kPoints);
         call.leave(v0, game + kPoints);
         call.move(s3, a0);
@@ -1180,7 +1182,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
     }
     case kRolled:
     {
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(a2, game);
         call.move(s4, v0);
         call.leave(a0, call.reg(s4) << 5);
@@ -1235,7 +1237,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
         f[0] = bozo::fadd(ctx, f[0], f[2]);
         f[0] = bozo::fadd(ctx, f[0], f[1]);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(v0, game);
         if (bozo::fcond(ctx))
             return close(); // too close
@@ -1316,7 +1318,7 @@ TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
     call.write<uint32_t>(call.reg(s0) + 0x580, call.reg(v0));
     if (call.callGuest(8, kVehicleInit, kAfterVehicleInit)) return;
 afterVehicleInit:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x150000);
     call.leave(v1, 0x1b0000);
     call.leave64(v0, call.reg64(v0) | 0x91b0ull);
@@ -1577,60 +1579,60 @@ afterInputGetInput6:
     call.leave(s1, 0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
 afterTimerGetFieldCount1:
-    call.leave(v1, call.read<uint32_t>(sym::lastChangeField_795));
-    call.leave(a1, call.read<uint32_t>(sym::whichSwitch_797));
+    call.leave(v1, sdata->lastChangeField_795);
+    call.leave(a1, sdata->whichSwitch_797);
     if (call.reg64(v1) == call.reg64(v0))
         goto showSwitch;
     call.leave(s1, 1);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
 afterTimerGetFieldCount2:
-    call.leave(a1, call.read<uint32_t>(sym::whichSwitch_797));
-    call.write<uint32_t>(sym::lastChangeField_795, call.reg(v0));
+    call.leave(a1, sdata->whichSwitch_797);
+    sdata->lastChangeField_795 = call.reg(v0);
     if (call.reg64(a1) == 0)
         goto stepHeadlights;
-    call.leave(v0, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(v0, sdata->whichChild_796);
     if (call.reg64(a1) == call.reg64(s1))
         goto stepLeft;
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(sym::whichChild_796, call.reg(v0));
+    sdata->whichChild_796 = call.reg(v0);
     call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) != 0)
         goto showSwitch;
-    call.write<uint32_t>(sym::whichChild_796, 0);
+    sdata->whichChild_796 = 0;
     call.leave(a1, 0);
-    call.write<uint32_t>(sym::whichSwitch_797, 0);
+    sdata->whichSwitch_797 = 0;
     goto showSwitch;
 stepHeadlights:
-    call.leave(v0, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(v0, sdata->whichChild_796);
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(sym::whichChild_796, call.reg(v0));
+    sdata->whichChild_796 = call.reg(v0);
     call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) != 0)
         goto showSwitch;
-    call.write<uint32_t>(sym::whichChild_796, 0);
+    sdata->whichChild_796 = 0;
     call.leave(a1, 1);
-    call.write<uint32_t>(sym::whichSwitch_797, call.reg(s1));
+    sdata->whichSwitch_797 = call.reg(s1);
     goto showSwitch;
 stepLeft:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(sym::whichChild_796, call.reg(v0));
+    sdata->whichChild_796 = call.reg(v0);
     call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) != 0)
         goto showSwitch;
     call.leave(a1, 2);
-    call.write<uint32_t>(sym::whichChild_796, 0);
-    call.write<uint32_t>(sym::whichSwitch_797, call.reg(a1));
+    sdata->whichChild_796 = 0;
+    sdata->whichSwitch_797 = call.reg(a1);
 showSwitch:
     call.leave(v0, 1);
     if (call.reg64(a1) != 0)
         goto checkRightSwitch;
-    call.leave(v0, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(v0, sdata->whichChild_796);
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
@@ -1652,7 +1654,7 @@ showHeadlights:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
         goto blinkers;
     }
-    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(a1, sdata->whichChild_796);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
 afterHierSetSwitch4:
     call.write<uint8_t>(call.reg(s0) + 0x479, 0);
@@ -1660,7 +1662,7 @@ afterHierSetSwitch4:
         goto readBlinkers;
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x202c));
     call.leave(a0, 0x4e0000);
-    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(a1, sdata->whichChild_796);
     call.leave(a0, call.reg(a0) + 0x5150);
     goto printChild;
 checkRightSwitch:
@@ -1670,7 +1672,7 @@ checkRightSwitch:
         if (c)
             goto checkLeftSwitch;
     }
-    call.leave(v0, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(v0, sdata->whichChild_796);
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
@@ -1692,7 +1694,7 @@ showRight:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
         goto blinkers;
     }
-    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(a1, sdata->whichChild_796);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
 afterHierSetSwitch6:
     call.write<uint8_t>(call.reg(s0) + 0x479, 0);
@@ -1700,7 +1702,7 @@ afterHierSetSwitch6:
         goto readBlinkers;
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2038));
     call.leave(a0, 0x4e0000);
-    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(a1, sdata->whichChild_796);
     call.leave(a0, call.reg(a0) + 0x5178);
 printChild:
     call.leave(a2, call.read<uint8_t>((call.reg(v0) + 0xb)));
@@ -1714,7 +1716,7 @@ checkLeftSwitch:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
         goto blinkers;
     }
-    call.leave(v0, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(v0, sdata->whichChild_796);
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
@@ -1736,7 +1738,7 @@ showLeft:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
         goto blinkers;
     }
-    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(a1, sdata->whichChild_796);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
 afterHierSetSwitch8:
     call.write<uint8_t>(call.reg(s0) + 0x479, 0);
@@ -1744,12 +1746,12 @@ afterHierSetSwitch8:
         goto readBlinkers;
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2034));
     call.leave(a0, 0x4e0000);
-    call.leave(a1, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(a1, sdata->whichChild_796);
     call.leave(a0, call.reg(a0) + 0x51a8);
     call.leave(a2, call.read<uint8_t>((call.reg(v0) + 0xb)));
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintLeft)) return;
 afterPrintLeft:
-    call.leave(v1, call.read<uint32_t>(sym::whichChild_796));
+    call.leave(v1, sdata->whichChild_796);
     if (call.reg64(v1) != 0)
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));

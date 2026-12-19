@@ -1,5 +1,7 @@
 // TMB decompilation: attach. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -518,7 +520,7 @@ checkKind17:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v0) != call.reg64(a0))
         goto skip;
-    call.leave(a0, call.read<uint32_t>(sym::destructibles));
+    call.leave(a0, sdata->destructibles);
     call.move(a1, a2);
     if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct1)) return;
 afterAddVehicleDestruct1:
@@ -539,7 +541,7 @@ checkKind18:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v0) != call.reg64(a0))
         goto skip;
-    call.leave(a0, call.read<uint32_t>(sym::destructibles));
+    call.leave(a0, sdata->destructibles);
     call.move(a1, a2);
     if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct2)) return;
 afterAddVehicleDestruct2:

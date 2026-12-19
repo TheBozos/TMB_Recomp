@@ -2,6 +2,8 @@
 // tools/tmb_decomp_simple.py from the lifted ones: reads and writes by name, the registers the original leaves at the
 // end) and the keyframe search written by hand.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -1897,7 +1899,7 @@ timed:
     call.write<uint32_t>(call.reg(s0) + 0x30, f[0]);
     call.write<uint32_t>(call.reg(s0) + 0x2c, f[0]);
     call.write<uint32_t>(call.reg(s0) + 0x10, 0);
-    call.write<uint32_t>(sym::okToBlend, 0);
+    sdata->okToBlend = 0;
     goto done;
 start:
     call.move(a0, s1);
@@ -2047,7 +2049,7 @@ timed:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(s0) + 0x34, 0);
     call.write<uint32_t>(call.reg(s0) + 0x10, 0);
-    call.write<uint32_t>(sym::okToBlend, 0);
+    sdata->okToBlend = 0;
     call.write<uint32_t>(call.reg(s0) + 0x30, f[1]);
     goto done;
 start:
@@ -2194,7 +2196,7 @@ timed:
     call.write<uint32_t>(call.reg(s0) + 0x30, f[0]);
     call.write<uint32_t>(call.reg(s0) + 0x2c, f[0]);
     call.write<uint32_t>(call.reg(s0) + 0x10, 0);
-    call.write<uint32_t>(sym::okToBlend, 0);
+    sdata->okToBlend = 0;
     goto done;
 start:
     call.move(a0, s1);
@@ -2380,7 +2382,7 @@ timed:
     call.write<uint32_t>(call.reg(s0) + 0x30, f[0]);
     call.write<uint32_t>(call.reg(s0) + 0x2c, f[0]);
     call.write<uint32_t>(call.reg(s0) + 0x10, 0);
-    call.write<uint32_t>(sym::okToBlend, 0);
+    sdata->okToBlend = 0;
     goto started;
 start:
     call.move(a0, s1);
@@ -4058,7 +4060,7 @@ free:
     if (call.callGuest(8, kBuiltindelete, kFreed)) return;
 freed:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::okToBlend, call.reg(v0));
+    sdata->okToBlend = call.reg(v0);
 popFrame:
     call.leave(a3, call.reg(blendPage) - 0x5960);
 popLink:

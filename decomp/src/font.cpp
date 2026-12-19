@@ -1,6 +1,8 @@
 // TMB decompilation: font, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -201,22 +203,22 @@ TMB_ROUTINE(0x1c4118, "fontSetColorGifTag__Fi", leaf, none)
     const uint32_t packet = sym::packetBuf_504580;
     call.move(t2, a0);
     uint32_t entry;
-    if (call.read<uint32_t>(sym::previousGifTagType) == kColorTag)
-        entry = call.read<uint32_t>(sym::QuadCnt) - 1;
+    if (sdata->previousGifTagType == kColorTag)
+        entry = sdata->QuadCnt - 1;
     else
     {
-        const uint32_t previous = call.read<uint32_t>(sym::previousGifTagLocation);
-        const uint32_t count = call.read<uint32_t>(sym::QuadCnt);
+        const uint32_t previous = sdata->previousGifTagLocation;
+        const uint32_t count = sdata->QuadCnt;
         const uint16_t sprites = call.read<uint16_t>(sym::numFontSprites);
         call.write<uint16_t>(packet + (previous << 4), sprites);
-        call.write<uint32_t>(sym::previousGifTagType, kColorTag);
+        sdata->previousGifTagType = kColorTag;
         call.write<uint64_t>(packet + (count << 4), kGifTag);
         call.write<uint64_t>(packet + (count << 4) + 8, kRegs);
-        call.write<uint32_t>(sym::numFontSprites, 0);
-        call.write<uint32_t>(sym::previousGifTagLocation, count);
+        sdata->numFontSprites = 0;
+        sdata->previousGifTagLocation = count;
         entry = count + 1;
     }
-    call.write<uint32_t>(sym::QuadCnt, entry);
+    sdata->QuadCnt = entry;
     const uint32_t font = sym::fontInfo + (call.reg(t2) << 5);
     const uint32_t slot = packet + (entry << 4);
     const uint8_t alpha = call.read<uint8_t>(font + 0x1b);
@@ -229,7 +231,7 @@ TMB_ROUTINE(0x1c4118, "fontSetColorGifTag__Fi", leaf, none)
     call.write<uint8_t>(slot + 0x9, green);
     call.write<uint8_t>(slot + 0xa, blue);
     call.write<uint8_t>(slot + 0xb, alpha);
-    call.write<uint32_t>(sym::QuadCnt, entry + 1);
+    sdata->QuadCnt = entry + 1;
 
     // The registers the original leaves.
     call.leave(at, kOne);
@@ -300,9 +302,9 @@ TMB_ROUTINE(0x1c4280, "fontClearCutOut__Fv", leaf, none)
     };
     constexpr uint32_t kTest = 0x3008d, kPrim = 0x156;
     const uint32_t packet = sym::packetBuf_504580;
-    const uint32_t test = packet + (call.read<uint32_t>(sym::spriteTESTlocation) << 4);
-    const uint32_t fba = packet + (call.read<uint32_t>(sym::spriteFBAlocation) << 4);
-    const uint32_t prim = packet + (call.read<uint32_t>(sym::spritePRIMlocation) << 4);
+    const uint32_t test = packet + (sdata->spriteTESTlocation << 4);
+    const uint32_t fba = packet + (sdata->spriteFBAlocation << 4);
+    const uint32_t prim = packet + (sdata->spritePRIMlocation << 4);
     call.write<uint64_t>(test, kTest);
     call.write<uint64_t>(fba, 0);
     call.write<uint64_t>(prim, kPrim);
@@ -325,10 +327,10 @@ TMB_ROUTINE(0x1c42c8, "fontSetCutOut__Fi", leaf, none)
     };
     constexpr uint32_t kTest = 0x3000d, kPrim = 0x116;
     const uint32_t packet = sym::packetBuf_504580;
-    const uint32_t test = packet + (call.read<uint32_t>(sym::spriteTESTlocation) << 4);
-    const uint32_t fbaIndex = call.read<uint32_t>(sym::spriteFBAlocation);
+    const uint32_t test = packet + (sdata->spriteTESTlocation << 4);
+    const uint32_t fbaIndex = sdata->spriteFBAlocation;
     const uint64_t testValue = (call.reg64(a0) << 4) | kTest;
-    const uint32_t prim = packet + (call.read<uint32_t>(sym::spritePRIMlocation) << 4);
+    const uint32_t prim = packet + (sdata->spritePRIMlocation << 4);
     const uint32_t fba = packet + (fbaIndex << 4);
     call.write<uint64_t>(test, testValue);
     call.write<uint64_t>(fba, 1);
@@ -636,12 +638,12 @@ TMB_ROUTINE(0x1c4ad8, "fontInitPacket__FP6QwData10_vramAddrs", leaf, none)
     call.write<uint64_t>(packet + 0x30, 0x61);
     call.write<uint64_t>(packet + 0x38, 0x14);
     call.write<uint64_t>(packet + 0x10, 0);
-    call.write<uint32_t>(sym::spriteTESTlocation, 4);
+    sdata->spriteTESTlocation = 4;
     call.write<uint64_t>(packet + 0x40, 0x3008d);
     call.write<uint64_t>(packet + 0x48, 0x47);
     call.write<uint64_t>(packet + 0x50, 0x8000000044ull);
     call.write<uint64_t>(packet + 0x58, 0x42);
-    call.write<uint32_t>(sym::spriteFBAlocation, 6);
+    sdata->spriteFBAlocation = 6;
     call.write<uint64_t>(packet + 0x78, 0x49);
     call.write<uint64_t>(packet + 0x88, 0x1a);
     call.write<uint64_t>(packet + 0x68, 0x4a);
@@ -649,11 +651,11 @@ TMB_ROUTINE(0x1c4ad8, "fontInitPacket__FP6QwData10_vramAddrs", leaf, none)
     call.write<uint64_t>(packet, kHeadTag);
     call.write<uint64_t>(packet + 0x60, 0);
     call.write<uint64_t>(packet + 0x70, 0);
-    call.write<uint32_t>(sym::previousGifTagLocation, 9);
-    call.write<uint32_t>(sym::previousGifTagType, 1);
+    sdata->previousGifTagLocation = 9;
+    sdata->previousGifTagType = 1;
     call.write<uint64_t>(packet + 0x90, kColorTag);
     call.write<uint64_t>(packet + 0x98, 0x10);
-    call.write<uint32_t>(sym::spritePRIMlocation, 0xa);
+    sdata->spritePRIMlocation = 0xa;
     const uint32_t color = packet + 0xa0;
     call.write<uint64_t>(color, 0x156);
     call.write<uint32_t>(color + 0xc, kOne);
@@ -661,7 +663,7 @@ TMB_ROUTINE(0x1c4ad8, "fontInitPacket__FP6QwData10_vramAddrs", leaf, none)
     call.write<uint8_t>(color + 0xb, 0x80);
     call.write<uint8_t>(color + 0x8, 0x80);
     call.write<uint8_t>(color + 0x9, 0x80);
-    call.write<uint32_t>(sym::EndContext, 0xb);
+    sdata->EndContext = 0xb;
 
     // The registers the original leaves.
     call.leave(at, kOne);
@@ -938,7 +940,7 @@ TMB_ROUTINE(0x1c3e48, "fontInit__F10_vramAddrs", calls, none)
     call.write<uint16_t>(call.reg(s0) + 0x4540, call.reg(s1)); // fontInfo
     call.move(s2, a0);
     call.leave(s0, call.reg(s0) + 0x4540); // fontInfo
-    call.write<uint32_t>(sym::fontFirstFrame, call.reg(v0));
+    sdata->fontFirstFrame = call.reg(v0);
     call.leave(a0, 0);
     call.write<uint16_t>(call.reg(s0) + 2, call.reg(s1));
     call.write<uint16_t>(call.reg(s0) + 4, call.reg(s3));
@@ -1008,8 +1010,8 @@ clutSet:
     call.move(a1, s2);
     if (call.callGuest(8, kFontInitPacket, kPacketReady)) return;
 packetReady:
-    call.leave(v0, call.read<uint32_t>(sym::EndContext));
-    call.write<uint32_t>(sym::QuadCnt, call.reg(v0));
+    call.leave(v0, sdata->EndContext);
+    sdata->QuadCnt = call.reg(v0);
     return finish();
 }
 TMB_RESUMES(0x1c3e48, 0x1c3eb8u, 0x1c3ec4u, 0x1c3ef0u, 0x1c3ef8u, 0x1c3f50u, 0x1c3f78u, 0x1c3f88u);
@@ -1096,37 +1098,37 @@ gotSize:
     call.leave(v0, call.reg(v0) << 24);
     call.leave(s1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
 tag:
-    call.leave(v0, call.read<uint32_t>(sym::previousGifTagType));
+    call.leave(v0, sdata->previousGifTagType);
     call.leave(a0, 2);
-    call.leave(v1, call.read<uint32_t>(sym::QuadCnt));
+    call.leave(v1, sdata->QuadCnt);
     if (call.reg64(v0) == call.reg64(a0))
         goto sprite;
     call.leave(a1, 0x44000000);
     call.leave64(a1, call.reg64(a1) << 32);
     call.leave64(a1, call.reg64(a1) | 0x1ull);
-    call.write<uint32_t>(sym::previousGifTagType, call.reg(a0));
+    sdata->previousGifTagType = call.reg(a0);
     call.leave(v0, call.reg(v1) << 4);
-    call.write<uint32_t>(sym::previousGifTagLocation, call.reg(v1));
+    sdata->previousGifTagLocation = call.reg(v1);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, kTagRegs);
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a0));
     call.write<uint64_t>(call.reg(v0), call.reg64(a1));
-    call.write<uint32_t>(sym::QuadCnt, call.reg(v1));
+    sdata->QuadCnt = call.reg(v1);
 sprite:
     call.leave(v0, call.reg(s1) - 0x21);
     call.leave(a3, call.read<uint16_t>(call.reg(s0)));
     call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 3));
     call.leave(t0, call.read<uint16_t>((call.reg(s0) + 2)));
     call.leave(v1, call.reg(a0) << 3);
-    call.leave(t2, call.read<uint32_t>(sym::QuadCnt));
+    call.leave(t2, sdata->QuadCnt);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     call.leave64(t0, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a0)));
     call.leave64(a3, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a3), call.reg(v0)));
     call.leave(v1, call.reg(t2) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.leave(t1, 0xff0000);
-    call.leave(t3, call.read<uint32_t>(sym::numFontSprites));
+    call.leave(t3, sdata->numFontSprites);
     call.leave64(t1, call.reg64(t1) | 0xffffull);
     call.leave(t0, call.reg(t0) + 8);
     call.leave(t4, call.reg(t2) + 1);
@@ -1144,7 +1146,7 @@ sprite:
     call.leave(a2, call.reg(a2) + call.reg(t5));
     call.write<uint16_t>(call.reg(v1) + 8, call.reg(a1));
     call.write<uint16_t>(call.reg(v1) + 0xa, call.reg(a2));
-    call.write<uint32_t>(sym::QuadCnt, call.reg(t4));
+    sdata->QuadCnt = call.reg(t4);
     call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
     call.leave(v0, call.reg(v0) + call.reg(a3));
     call.write<uint16_t>(call.reg(a0), call.reg(v0));
@@ -1158,10 +1160,10 @@ sprite:
     call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(t1));
     call.leave(v1, call.reg(v1) + call.reg(a2));
     call.write<uint16_t>(call.reg(a0) + 0xa, call.reg(v1));
-    call.write<uint32_t>(sym::QuadCnt, call.reg(t2));
+    sdata->QuadCnt = call.reg(t2);
     call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x10)));
     call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xe)));
-    call.write<uint32_t>(sym::numFontSprites, call.reg(t3));
+    sdata->numFontSprites = call.reg(t3);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.write<uint16_t>(call.reg(s0) + 0x10, call.reg(v0));
     return finish();
@@ -1227,12 +1229,12 @@ TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
         return;
     }
     call.open64(0x20, {});
-    call.leave(v0, call.read<uint32_t>(sym::previousGifTagType));
+    call.leave(v0, sdata->previousGifTagType);
     call.write<uint64_t>(call.sp() + 0x10, call.reg64(ra));
     call.write<uint64_t>(call.sp(), call.reg64(s0));
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(sym::fontFirstFrame));
+    call.leave(v0, sdata->fontFirstFrame);
     call.leave(a0, 0);
     if (call.reg64(v0) == 0)
         goto sync;
@@ -1253,7 +1255,7 @@ synced:
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
-    call.leave(v0, call.read<uint32_t>(sym::fontFirstFrame));
+    call.leave(v0, sdata->fontFirstFrame);
     call.leave(a0, 0x500000);
     if (call.reg64(v0) == 0)
         goto patchTag;
@@ -1266,21 +1268,21 @@ clutSent:
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kClutDone)) return;
 clutDone:
-    call.write<uint32_t>(sym::fontFirstFrame, 0);
+    sdata->fontFirstFrame = 0;
 patchTag:
-    call.leave(v1, call.read<uint32_t>(sym::previousGifTagType));
+    call.leave(v1, sdata->previousGifTagType);
     call.leave(v0, 2);
     call.leave(s0, 0x500000);
     if (call.reg64(v1) != call.reg64(v0))
         goto closePacket;
-    call.leave(v0, call.read<uint32_t>(sym::previousGifTagLocation));
+    call.leave(v0, sdata->previousGifTagLocation);
     call.leave(v1, call.reg(s0) + 0x4580); // kFontPacket
     call.leave(a0, call.read<uint16_t>(sym::numFontSprites));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.write<uint16_t>(call.reg(v0), call.reg(a0));
 closePacket:
-    call.leave(a0, call.read<uint32_t>(sym::QuadCnt));
+    call.leave(a0, sdata->QuadCnt);
     call.leave(s0, call.reg(s0) + 0x4580); // kFontPacket
     call.leave(a2, 0x10000000);
     call.leave64(a2, call.reg64(a2) << 32);
@@ -1294,14 +1296,14 @@ closePacket:
     call.leave(v1, call.reg(v1) << 4);
     call.write<uint64_t>(call.reg(v0), call.reg64(a2));
     call.leave(v1, call.reg(v1) + call.reg(s0));
-    call.write<uint32_t>(sym::QuadCnt, call.reg(a0));
+    sdata->QuadCnt = call.reg(a0);
     call.leave(v0, kGsFinish);
     call.write<uint64_t>(call.reg(v1) + 8, call.reg64(v0));
     call.leave(a0, 0);
     call.write<uint64_t>(call.reg(v1), 0);
     if (call.callGuest(8, kFlushCache, kSend)) return;
 send:
-    call.leave(a0, call.read<uint32_t>(sym::QuadCnt));
+    call.leave(a0, sdata->QuadCnt);
     call.leave(v0, kD2Qwc);
     call.leave(v1, 0x10000000);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40bc))
@@ -1318,12 +1320,12 @@ send:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40e4))
         tmb::decomp::lifted::st<uint32_t>(call, kD2Chcr, call.reg(v1));
     call.leave(a0, 1);
-    call.write<uint32_t>(sym::previousGifTagType, call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(sym::EndContext));
-    call.write<uint32_t>(sym::numFontSprites, 0);
+    sdata->previousGifTagType = call.reg(a0);
+    call.leave(v0, sdata->EndContext);
+    sdata->numFontSprites = 0;
     call.leave(v1, call.reg(v0) - 0x2);
-    call.write<uint32_t>(sym::QuadCnt, call.reg(v0));
-    call.write<uint32_t>(sym::previousGifTagLocation, call.reg(v1));
+    sdata->QuadCnt = call.reg(v0);
+    sdata->previousGifTagLocation = call.reg(v1);
 done:
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
     return;

@@ -1,6 +1,9 @@
 // TMB decompilation: tod, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -10,18 +13,18 @@ using tmb::decomp::Call;
 // todDisable()
 TMB_ROUTINE(0x1f8438, "todDisable__Fv", leaf, none)
 {
-    call.write<int32_t>(sym::todTimeOfDayOn, 0);
-    call.write<int32_t>(sym::todSetTimeOfDay, 0);
+    sdata->todTimeOfDayOn = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    sdata->todSetTimeOfDay = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
 // todGetAmbient(PfT0T0)
 TMB_ROUTINE(0x1f8448, "todGetAmbient__FPfT0T0", leaf, f0)
 {
-    const float todAmbientRed = call.read<float>(sym::todAmbientRed);
+    const float todAmbientRed = std::bit_cast<float>(sdata->todAmbientRed);
     call.write<float>(call.arg(0), todAmbientRed);
-    const float todAmbientGreen = call.read<float>(sym::todAmbientGreen);
+    const float todAmbientGreen = std::bit_cast<float>(sdata->todAmbientGreen);
     call.write<float>(call.arg(1), todAmbientGreen);
-    const float todAmbientBlue = call.read<float>(sym::todAmbientBlue);
+    const float todAmbientBlue = std::bit_cast<float>(sdata->todAmbientBlue);
     call.write<float>(call.arg(2), todAmbientBlue);
     call.retFloat(todAmbientBlue);
 
@@ -56,7 +59,7 @@ TMB_ROUTINE(0x1f8810, "ClearNode__12CTODLinkListP9_LinkNode", leaf, v0)
 // todSetCurrentTOD(float)
 TMB_ROUTINE(0x1f8428, "todSetCurrentTOD__Ff", leaf, v0)
 {
-    call.write<float>(sym::hour, call.farg(0));
+    sdata->hour = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
     call.ret(1u);
 }
 
@@ -87,7 +90,7 @@ TMB_ROUTINE(0x1f83f8, "todGetCurrentTOD__Fv", calls, f0)
             return;
     }
     call.leave(at, kMinusOne);
-    call.ctx->fu[0] = call.reg64(v0) != 0 ? call.read<uint32_t>(sym::todTimeOfDay) : kMinusOne;
+    call.ctx->fu[0] = call.reg64(v0) != 0 ? sdata->todTimeOfDay : kMinusOne;
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x1f83f8, 0x1f8408u);
@@ -172,8 +175,8 @@ TMB_ROUTINE(0x1f8840, "_GLOBAL_$I$todLink", calls, none)
     }
     else if (call.from != kBuilt)
         return;
-    f[0] = call.read<uint32_t>(sym::startTOD);
-    call.write<uint32_t>(sym::hour, f[0]);
+    f[0] = sdata->startTOD;
+    sdata->hour = f[0];
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x1f8840, 0x1f8854u);
@@ -563,16 +566,16 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
         const bool set = call.read<uint32_t>(skies + 0x150) != 0;
         call.leave(v0, 1);
         if (set)
-            call.write<uint32_t>(sym::todSkySetFound, call.reg(v0));
+            sdata->todSkySetFound = call.reg(v0);
     };
     const auto counted = [&] {
         call.leave(v0, call.reg(t2) + 1);
-        call.write<uint32_t>(sym::todNumSkys, call.reg(v0));
+        sdata->todNumSkys = call.reg(v0);
         checkFound();
     };
     if (call.from == 0)
     {
-        call.leave(v0, call.read<uint32_t>(sym::todNumSkys));
+        call.leave(v0, sdata->todNumSkys);
         call.move(t2, v0);
         const bool room = static_cast<int32_t>(call.reg(t2)) < 10;
         call.leave(v0, room);
@@ -727,15 +730,15 @@ TMB_ROUTINE(0x1f6c60, "todInit__Fv", calls, none)
     call.write<uint32_t>(call.sp() + 0x70, f[22]);
     call.write<uint32_t>(call.sp() + 0x68, f[21]);
     call.write<uint32_t>(call.sp() + 0x60, f[20]);
-    call.write<uint32_t>(sym::todNumSkys, 0);
-    call.write<uint32_t>(sym::todTimeOfDayMinutesPerSecond, f[0]);
-    call.write<uint32_t>(sym::todSkySetFound, 0);
-    call.write<uint32_t>(sym::todTimeOfDayOn, 0);
-    call.write<uint32_t>(sym::todSetTimeOfDay, 0);
-    call.write<uint32_t>(sym::todTimeOfDay, 0);
-    call.write<uint32_t>(sym::todFrame, 0);
-    call.write<uint32_t>(sym::todAddFrame, 0);
-    call.write<uint32_t>(sym::todDeleteFrame, 0);
+    sdata->todNumSkys = 0;
+    sdata->todTimeOfDayMinutesPerSecond = f[0];
+    sdata->todSkySetFound = 0;
+    sdata->todTimeOfDayOn = 0;
+    sdata->todSetTimeOfDay = 0;
+    sdata->todTimeOfDay = 0;
+    sdata->todFrame = 0;
+    sdata->todAddFrame = 0;
+    sdata->todDeleteFrame = 0;
 clearSky:
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(s2, call.reg(s2) - 0x1);
@@ -1018,7 +1021,7 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
     call.leave(sp, call.sp() - 0xc0);
     call.leave(v1, call.reg(v1) + 0xe70);
     // todInfo;
-    call.leave(v0, call.read<uint32_t>(sym::todTimeOfDayOn));
+    call.leave(v0, sdata->todTimeOfDayOn);
     call.write<uint64_t>(call.sp() + 0xb0, call.reg64(fp));
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
     call.move(fp, a2);
@@ -1031,7 +1034,7 @@ TMB_ROUTINE(0x1f7c10, "todGetTOD__FPiPfP10_todInfo14", calls, none)
     call.write<uint64_t>(call.sp() + 0x40, call.reg64(s1));
     call.write<uint64_t>(call.sp() + 0x30, call.reg64(s0));
     call.write<uint32_t>(call.reg(a0), call.reg(v0));
-    f[0] = call.read<uint32_t>(sym::todTimeOfDayMinutesPerSecond);
+    f[0] = sdata->todTimeOfDayMinutesPerSecond;
     call.leave(t9, call.read<uint32_t>(call.sp() + 0x10));
     call.write<uint32_t>(call.reg(a1), f[0]);
     call.write<uint32_t>(call.sp(), 0);
@@ -1201,10 +1204,10 @@ TMB_ROUTINE(0x1f7e40, "todSetTOD__FifPvf", calls, none)
     call.write<uint64_t>(call.sp() + 0x30, call.reg64(s0));
     if (call.reg64(v0) == 0)
         goto badSet;
-    call.write<uint32_t>(sym::todSetTimeOfDay, call.reg(a0));
+    sdata->todSetTimeOfDay = call.reg(a0);
     goto checkRate;
 badSet:
-    call.write<uint32_t>(sym::todSetTimeOfDay, 0);
+    sdata->todSetTimeOfDay = 0;
 checkRate:
     call.leave(at, 0x42700000); // 60.0f
     f[0] = call.reg(at);
@@ -1215,12 +1218,12 @@ checkRate:
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[12]));
     if (!bozo::fcond(ctx))
         goto defaultRate;
-    call.write<uint32_t>(sym::todTimeOfDayMinutesPerSecond, f[12]);
+    sdata->todTimeOfDayMinutesPerSecond = f[12];
     goto version10;
 defaultRate:
     call.leave(at, 0x41f00000); // 30.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(sym::todTimeOfDayMinutesPerSecond, f[0]);
+    sdata->todTimeOfDayMinutesPerSecond = f[0];
 version10:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
@@ -1680,7 +1683,7 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     call.open64(0x100, {{fp, 0xb0}, {s1, 0x40}, {ra, 0xc0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s2, 0x50}, {s0, 0x30}});
     call.leave(v0, 0x230000);
     call.move(fp, a0);
-    call.leave(v1, call.read<uint32_t>(sym::todSetTimeOfDay));
+    call.leave(v1, sdata->todSetTimeOfDay);
     call.leave(s1, call.reg(v0) + 0x36d8);
     call.write<uint32_t>(call.sp() + 0xf0, f[24]);
     call.write<uint32_t>(call.sp() + 0xe8, f[23]);
@@ -1689,23 +1692,23 @@ TMB_ROUTINE(0x1f7088, "todUpdate__Fi", calls, none)
     call.write<uint32_t>(call.sp() + 0xd0, f[20]);
     if (call.reg64(v1) == 0)
         goto checkOff;
-    call.leave(v0, call.read<uint32_t>(sym::todTimeOfDayOn));
+    call.leave(v0, sdata->todTimeOfDayOn);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
         if (c)
             goto advance;
     }
-    call.write<uint32_t>(sym::todTimeOfDayOn, call.reg(v0));
+    sdata->todTimeOfDayOn = call.reg(v0);
     goto checkOn;
 checkOff:
-    call.leave(v0, call.read<uint32_t>(sym::todTimeOfDayOn));
+    call.leave(v0, sdata->todTimeOfDayOn);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = call.reg(at);
-    call.write<uint32_t>(sym::todTimeOfDayOn, 0);
+    sdata->todTimeOfDayOn = 0;
     if (call.callGuest(8, kFogSetChanged, kAfterFogSetChanged)) return;
 afterFogSetChanged:
     f[21] = 0;
@@ -1742,7 +1745,7 @@ afterViewSetSkyNode2:
     f[17] = f[12];
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects2)) return;
 afterTodSetSkyObjects2:
-    call.leave(v0, call.read<uint32_t>(sym::todTimeOfDayOn));
+    call.leave(v0, sdata->todTimeOfDayOn);
 checkOn:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
     if (call.reg64(v0) == 0)
@@ -1750,19 +1753,19 @@ checkOn:
 advance:
     call.leave(at, 0x42700000); // 60.0f
     f[1] = call.reg(at);
-    f[0] = call.read<uint32_t>(sym::todTimeOfDayMinutesPerSecond);
-    f[2] = call.read<uint32_t>(sym::hour);
+    f[0] = sdata->todTimeOfDayMinutesPerSecond;
+    f[2] = sdata->hour;
     f[0] = bozo::fdiv(ctx, f[0], f[1]);
     call.leave(at, 0x41c00000); // 24.0f
     f[3] = call.reg(at);
     f[0] = bozo::fdiv(ctx, f[0], f[1]);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
-    call.write<uint32_t>(sym::hour, f[2]);
+    sdata->hour = f[2];
     if (!bozo::fcond(ctx))
         goto slots;
     f[2] = bozo::fsub(ctx, f[2], f[3]);
-    call.write<uint32_t>(sym::hour, f[2]);
+    sdata->hour = f[2];
 slots:
     call.leave(at, 0x3f000000); // 0.5f
     f[0] = call.reg(at);
@@ -1773,7 +1776,7 @@ slots:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 12);
     if (call.reg64(v0) == 0)
         call.leave64(v1, 0);
-    call.write<uint32_t>(sym::todTimeOfDay, f[2]);
+    sdata->todTimeOfDay = f[2];
     if (call.reg64(v1) != 0)
         goto nextSlot;
     call.leave(s7, 0x4d0000);
@@ -1833,9 +1836,9 @@ blend:
     call.write<uint32_t>(call.reg(s1) + 0x30, f[6]);
     call.write<uint32_t>(call.reg(s1) + 0x34, f[7]);
     call.write<uint32_t>(call.reg(s1) + 0x38, f[5]);
-    call.write<uint32_t>(sym::todAmbientRed, f[6]);
-    call.write<uint32_t>(sym::todAmbientGreen, f[7]);
-    call.write<uint32_t>(sym::todAmbientBlue, f[5]);
+    sdata->todAmbientRed = f[6];
+    sdata->todAmbientGreen = f[7];
+    sdata->todAmbientBlue = f[5];
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle1)) return;
 afterTodBoundAngle1:
     call.leave(s2, call.sp() + 0x24);
@@ -1862,7 +1865,7 @@ afterTodBoundAngle3:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x20, f[3]);
     call.write<uint32_t>(call.sp() + 0x24, f[2]);
-    call.write<uint32_t>(sym::todDirHeading, f[1]);
+    sdata->todDirHeading = f[1];
     if (call.callGuest(8, kTodBoundAngle, kAfterTodBoundAngle4)) return;
 afterTodBoundAngle4:
     call.move(a0, s2);
@@ -1879,10 +1882,10 @@ afterTodBoundAngle6:
     call.move(a0, sp);
     f[0] = call.read<uint32_t>(call.sp() + 0x20);
     f[1] = bozo::fmul(ctx, f[22], f[1]);
-    f[12] = call.read<uint32_t>(sym::todDirHeading);
+    f[12] = sdata->todDirHeading;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     f[13] = f[0];
-    call.write<uint32_t>(sym::todDirPitch, f[0]);
+    sdata->todDirPitch = f[0];
     if (call.callGuest(8, kMathfHPtoVector, kAfterMathfHPtoVector)) return;
 afterMathfHPtoVector:
     f[2] = call.read<uint32_t>(call.sp());
@@ -1936,24 +1939,24 @@ afterMathfRotationFromVector:
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = call.reg(at);
     f[4] = bozo::fmul(ctx, f[22], f[4]);
-    f[15] = call.read<uint32_t>(sym::todDirHeading);
+    f[15] = sdata->todDirHeading;
     f[10] = bozo::fdiv(ctx, f[10], f[1]);
-    f[16] = call.read<uint32_t>(sym::todDirPitch);
+    f[16] = sdata->todDirPitch;
     f[0] = bozo::fdiv(ctx, f[0], f[7]);
     f[5] = bozo::fdiv(ctx, f[5], f[7]);
     f[2] = bozo::fmul(ctx, f[22], f[2]);
     f[11] = bozo::fadd(ctx, f[11], f[3]);
     f[8] = bozo::fadd(ctx, f[8], f[4]);
     f[9] = bozo::fadd(ctx, f[9], f[2]);
-    call.write<uint32_t>(sym::todBackIntensity, f[10]);
-    call.write<uint32_t>(sym::todBackPitch, f[0]);
+    sdata->todBackIntensity = f[10];
+    sdata->todBackPitch = f[0];
     f[12] = f[11];
-    call.write<uint32_t>(sym::todBackHeading, f[5]);
+    sdata->todBackHeading = f[5];
     f[13] = f[8];
     f[14] = f[9];
-    call.write<uint32_t>(sym::todDirRed, f[11]);
-    call.write<uint32_t>(sym::todDirGreen, f[8]);
-    call.write<uint32_t>(sym::todDirBlue, f[9]);
+    sdata->todDirRed = f[11];
+    sdata->todDirGreen = f[8];
+    sdata->todDirBlue = f[9];
     if (call.callGuest(8, kPlightSetTODParaLight, kAfterPlightSetTODParaLight1)) return;
 afterPlightSetTODParaLight1:
     f[0] = call.read<uint32_t>(call.reg(s1));
@@ -1963,18 +1966,18 @@ afterPlightSetTODParaLight1:
         goto checkIntensity;
     f[0] = call.read<uint32_t>(call.reg(s2));
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
-    f[0] = call.read<uint32_t>(sym::todBackIntensity);
+    f[0] = sdata->todBackIntensity;
     if (bozo::fcond(ctx))
         goto checkIntensity;
-    f[1] = call.read<uint32_t>(sym::todDirRed);
-    f[2] = call.read<uint32_t>(sym::todDirGreen);
-    f[3] = call.read<uint32_t>(sym::todDirBlue);
+    f[1] = sdata->todDirRed;
+    f[2] = sdata->todDirGreen;
+    f[3] = sdata->todDirBlue;
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     f[2] = bozo::fmul(ctx, f[2], f[0]);
     f[3] = bozo::fmul(ctx, f[3], f[0]);
-    call.write<uint32_t>(sym::todBackRed, f[1]);
-    call.write<uint32_t>(sym::todBackGreen, f[2]);
-    call.write<uint32_t>(sym::todBackBlue, f[3]);
+    sdata->todBackRed = f[1];
+    sdata->todBackGreen = f[2];
+    sdata->todBackBlue = f[3];
     goto setLights;
 checkIntensity:
     call.leave(at, 0xbf800000); // -1.0f
@@ -2012,20 +2015,20 @@ checkIntensity:
     f[1] = bozo::fmul(ctx, f[1], f[4]);
     f[2] = bozo::fmul(ctx, f[2], f[4]);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
-    call.write<uint32_t>(sym::todDirBlue, f[0]);
+    sdata->todDirBlue = f[0];
     f[5] = bozo::fsub(ctx, f[5], f[1]);
-    call.write<uint32_t>(sym::todDirRed, f[1]);
+    sdata->todDirRed = f[1];
     f[6] = bozo::fsub(ctx, f[6], f[2]);
-    call.write<uint32_t>(sym::todDirGreen, f[2]);
+    sdata->todDirGreen = f[2];
     f[3] = bozo::fmul(ctx, f[22], f[3]);
     f[5] = bozo::fmul(ctx, f[22], f[5]);
     f[6] = bozo::fmul(ctx, f[22], f[6]);
     f[0] = bozo::fadd(ctx, f[0], f[3]);
     f[1] = bozo::fadd(ctx, f[1], f[5]);
     f[2] = bozo::fadd(ctx, f[2], f[6]);
-    call.write<uint32_t>(sym::todBackBlue, f[0]);
-    call.write<uint32_t>(sym::todBackRed, f[1]);
-    call.write<uint32_t>(sym::todBackGreen, f[2]);
+    sdata->todBackBlue = f[0];
+    sdata->todBackRed = f[1];
+    sdata->todBackGreen = f[2];
     goto setLights;
 checkNextIntensity:
     call.leave(a2, call.reg(s7) + 0xe70);
@@ -2063,20 +2066,20 @@ nextIntensity:
     f[4] = bozo::fmul(ctx, f[4], f[1]);
     f[3] = bozo::fmul(ctx, f[3], f[1]);
     f[2] = bozo::fsub(ctx, f[0], f[5]);
-    call.write<uint32_t>(sym::todDirBlue, f[0]);
+    sdata->todDirBlue = f[0];
     f[0] = bozo::fsub(ctx, f[4], f[7]);
-    call.write<uint32_t>(sym::todDirGreen, f[4]);
+    sdata->todDirGreen = f[4];
     f[1] = bozo::fsub(ctx, f[3], f[6]);
-    call.write<uint32_t>(sym::todDirRed, f[3]);
+    sdata->todDirRed = f[3];
     f[2] = bozo::fmul(ctx, f[22], f[2]);
     f[0] = bozo::fmul(ctx, f[22], f[0]);
     f[1] = bozo::fmul(ctx, f[22], f[1]);
     f[5] = bozo::fadd(ctx, f[5], f[2]);
     f[7] = bozo::fadd(ctx, f[7], f[0]);
     f[6] = bozo::fadd(ctx, f[6], f[1]);
-    call.write<uint32_t>(sym::todBackBlue, f[5]);
-    call.write<uint32_t>(sym::todBackGreen, f[7]);
-    call.write<uint32_t>(sym::todBackRed, f[6]);
+    sdata->todBackBlue = f[5];
+    sdata->todBackGreen = f[7];
+    sdata->todBackRed = f[6];
     goto setLights;
 blendBack:
     call.leave(v0, call.reg(s7) + 0xe70);
@@ -2105,18 +2108,18 @@ blendBackColours:
     f[3] = bozo::fadd(ctx, f[3], f[0]);
     f[4] = bozo::fadd(ctx, f[4], f[1]);
     f[5] = bozo::fadd(ctx, f[5], f[2]);
-    call.write<uint32_t>(sym::todBackRed, f[3]);
-    call.write<uint32_t>(sym::todBackGreen, f[4]);
-    call.write<uint32_t>(sym::todBackBlue, f[5]);
+    sdata->todBackRed = f[3];
+    sdata->todBackGreen = f[4];
+    sdata->todBackBlue = f[5];
 setLights:
-    f[12] = call.read<uint32_t>(sym::todBackRed);
+    f[12] = sdata->todBackRed;
     call.leave(a0, 1);
-    f[13] = call.read<uint32_t>(sym::todBackGreen);
+    f[13] = sdata->todBackGreen;
     call.leave(s1, 1);
-    f[14] = call.read<uint32_t>(sym::todBackBlue);
-    f[15] = call.read<uint32_t>(sym::todBackHeading);
+    f[14] = sdata->todBackBlue;
+    f[15] = sdata->todBackHeading;
     f[24] = 0;
-    f[16] = call.read<uint32_t>(sym::todBackPitch);
+    f[16] = sdata->todBackPitch;
     if (call.callGuest(8, kPlightSetTODParaLight, kAfterPlightSetTODParaLight2)) return;
 afterPlightSetTODParaLight2:
     call.leave(a0, 2);
@@ -2131,14 +2134,14 @@ afterPlightSetTODParaLight3:
     call.leave(v1, call.reg(fp) << 2);
     call.leave(v0, call.reg(v0) + 0x1470);
     // s_todPlightsEnabled;
-    call.leave(s0, call.read<uint32_t>(sym::todTimeOfDayOn));
+    call.leave(s0, sdata->todTimeOfDayOn);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     call.write<uint32_t>(call.reg(v1), call.reg(s1));
-    call.write<uint32_t>(sym::todTimeOfDayOn, call.reg(v0));
+    sdata->todTimeOfDayOn = call.reg(v0);
     if (call.callGuest(8, kPlightUpdateParaLights, kAfterPlightUpdateParaLights2)) return;
 afterPlightUpdateParaLights2:
-    call.write<uint32_t>(sym::todTimeOfDayOn, call.reg(s0));
+    sdata->todTimeOfDayOn = call.reg(s0);
     if (static_cast<int64_t>(call.reg64(fp)) > 0)
         goto skipped;
     call.leave(s3, call.reg(s7) + 0xe70);
@@ -2209,15 +2212,15 @@ afterPlightUpdateParaLights2:
     f[8] = bozo::fadd(ctx, f[8], f[1]);
     call.move(a2, v0);
     f[12] = f[6];
-    call.write<uint32_t>(sym::todFogMinRange, f[6]);
+    sdata->todFogMinRange = f[6];
     f[13] = f[7];
-    call.write<uint32_t>(sym::todFogMaxRange, f[7]);
+    sdata->todFogMaxRange = f[7];
     f[14] = f[8];
-    call.write<uint32_t>(sym::todFogMaxVal, f[8]);
-    call.write<uint32_t>(sym::todFogFarClip, f[5]);
-    call.write<uint32_t>(sym::todFogRed, call.reg(a3));
-    call.write<uint32_t>(sym::todFogGreen, call.reg(v1));
-    call.write<uint32_t>(sym::todFogBlue, call.reg(v0));
+    sdata->todFogMaxVal = f[8];
+    sdata->todFogFarClip = f[5];
+    sdata->todFogRed = call.reg(a3);
+    sdata->todFogGreen = call.reg(v1);
+    sdata->todFogBlue = call.reg(v0);
     if (call.callGuest(8, kFogSetTODFogParms, kAfterFogSetTODFogParms)) return;
 afterFogSetTODFogParms:
     call.leave(v0, call.reg(s3) + 0x2c);
@@ -2246,20 +2249,20 @@ afterFogSetTODFogParms:
     f[3] = bozo::fadd(ctx, f[3], f[2]);
     f[5] = bozo::fadd(ctx, f[5], f[1]);
     f[0] = bozo::ps2f::toInt(f[4]);
-    call.write<uint32_t>(sym::todBackgroundRed, f[0]);
+    sdata->todBackgroundRed = f[0];
     f[0] = bozo::ps2f::toInt(f[3]);
-    call.write<uint32_t>(sym::todBackgroundBlue, f[0]);
+    sdata->todBackgroundBlue = f[0];
     f[0] = bozo::ps2f::toInt(f[5]);
-    call.write<uint32_t>(sym::todBackgroundGreen, f[0]);
-    call.leave(a0, call.read<uint32_t>(sym::todBackgroundRed));
-    call.leave(a2, call.read<uint32_t>(sym::todBackgroundBlue));
-    call.leave(a1, call.read<uint32_t>(sym::todBackgroundGreen));
+    sdata->todBackgroundGreen = f[0];
+    call.leave(a0, sdata->todBackgroundRed);
+    call.leave(a2, sdata->todBackgroundBlue);
+    call.leave(a1, sdata->todBackgroundGreen);
     if (call.callGuest(8, kViewSetTODBgColor, kAfterViewSetTODBgColor)) return;
 afterViewSetTODBgColor:
-    call.leave(v0, call.read<uint32_t>(sym::todSkySetFound));
+    call.leave(v0, sdata->todSkySetFound);
     {
         const bool c = call.reg64(v0) != call.reg64(s1);
-        call.leave(v0, call.read<uint32_t>(sym::todNumSkys));
+        call.leave(v0, sdata->todNumSkys);
         if (c)
             goto clearSkies;
     }
@@ -2336,14 +2339,14 @@ afterViewSetTODBgColor:
     f[18] = bozo::fadd(ctx, f[18], f[6]);
     f[12] = f[11];
     f[19] = bozo::fadd(ctx, f[19], f[7]);
-    call.write<uint32_t>(sym::todSkyRedMod, f[21]);
-    call.write<uint32_t>(sym::todSkyGreenMod, f[20]);
-    call.write<uint32_t>(sym::todSkyBlueMod, f[18]);
-    call.write<uint32_t>(sym::todSkyFogBurnThru, f[19]);
-    call.write<uint32_t>(sym::todCloudRedMod, f[8]);
-    call.write<uint32_t>(sym::todCloudGreenMod, f[9]);
-    call.write<uint32_t>(sym::todCloudBlueMod, f[10]);
-    call.write<uint32_t>(sym::todCloudAlphaMod, f[11]);
+    sdata->todSkyRedMod = f[21];
+    sdata->todSkyGreenMod = f[20];
+    sdata->todSkyBlueMod = f[18];
+    sdata->todSkyFogBurnThru = f[19];
+    sdata->todCloudRedMod = f[8];
+    sdata->todCloudGreenMod = f[9];
+    sdata->todCloudBlueMod = f[10];
+    sdata->todCloudAlphaMod = f[11];
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects3)) return;
 afterTodSetSkyObjects3:
     call.leave(v0, call.reg(s3) + 0x5c);
@@ -2356,13 +2359,13 @@ afterTodSetSkyObjects3:
         f[12] = bozo::fsub(ctx, f[23], f[22]);
         goto crossFade;
     }
-    f[14] = call.read<uint32_t>(sym::todSkyFogBurnThru);
+    f[14] = sdata->todSkyFogBurnThru;
     f[12] = f[23];
-    f[15] = call.read<uint32_t>(sym::todSkyRedMod);
+    f[15] = sdata->todSkyRedMod;
     f[13] = f[24];
-    f[16] = call.read<uint32_t>(sym::todSkyGreenMod);
+    f[16] = sdata->todSkyGreenMod;
     call.move(a0, s0);
-    f[17] = call.read<uint32_t>(sym::todSkyBlueMod);
+    f[17] = sdata->todSkyBlueMod;
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects4)) return;
 afterTodSetSkyObjects4:
     call.leave(v1, 0x70);
@@ -2403,13 +2406,13 @@ fadeSkies:
     // todSky;
     call.leave(s1, call.reg(v1) + call.reg(s2));
     call.leave(v0, call.read<uint32_t>(call.reg(s1)));
-    f[14] = call.read<uint32_t>(sym::todSkyFogBurnThru);
+    f[14] = sdata->todSkyFogBurnThru;
     if (call.reg64(v0) == 0)
         goto afterViewSetSkyNode4;
     f[13] = call.read<uint32_t>(0x4fa850); // 2.98e-07f
-    f[15] = call.read<uint32_t>(sym::todSkyRedMod);
-    f[16] = call.read<uint32_t>(sym::todSkyGreenMod);
-    f[17] = call.read<uint32_t>(sym::todSkyBlueMod);
+    f[15] = sdata->todSkyRedMod;
+    f[16] = sdata->todSkyGreenMod;
+    f[17] = sdata->todSkyBlueMod;
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects5)) return;
 afterTodSetSkyObjects5:
     call.leave(a0, call.read<uint32_t>(call.reg(s1)));
@@ -2419,15 +2422,15 @@ afterViewSetSkyNode4:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s3)));
     call.leave(s1, call.reg(v0) + call.reg(s2));
     call.leave(v0, call.read<uint32_t>(call.reg(s1)));
-    f[14] = call.read<uint32_t>(sym::todSkyFogBurnThru);
+    f[14] = sdata->todSkyFogBurnThru;
     if (call.reg64(v0) == 0)
         goto skipped;
     call.move(a0, s0);
-    f[15] = call.read<uint32_t>(sym::todSkyRedMod);
+    f[15] = sdata->todSkyRedMod;
     f[12] = f[20];
-    f[16] = call.read<uint32_t>(sym::todSkyGreenMod);
+    f[16] = sdata->todSkyGreenMod;
     f[13] = f[24];
-    f[17] = call.read<uint32_t>(sym::todSkyBlueMod);
+    f[17] = sdata->todSkyBlueMod;
     if (call.callGuest(8, kTodSetSkyObjects, kAfterTodSetSkyObjects6)) return;
 afterTodSetSkyObjects6:
     call.leave(a0, call.read<uint32_t>(call.reg(s1)));

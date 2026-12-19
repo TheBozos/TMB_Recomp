@@ -1,6 +1,8 @@
 // TMB decompilation: blimp, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -73,7 +75,7 @@ TMB_ROUTINE(0x10ed38, "TakeHit__5BlimpP8_fvectorii", calls, none)
     call.move(a1, a3);
     call.move(a2, sp);
     call.move(s0, a0);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.write<uint32_t>(call.sp() + 0x38, f[21]);
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle)) return;
@@ -82,7 +84,7 @@ afterIsInteractiveAVehicle:
     if (call.reg64(v0) == 0)
         goto counted;
     call.leave(v1, 0x2d00);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
@@ -290,7 +292,7 @@ afterMathfRotMatrixRPH:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
     call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(s1));
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x30));
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(a3) + 0x10);
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
@@ -300,7 +302,7 @@ afterAdd:
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(a2, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 7);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v1, call.read<uint32_t>(call.reg(a2)));
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
@@ -721,7 +723,7 @@ afterMathfAddVector1:
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand)) return;
 afterMathfRand:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (call.reg64(v0) != 0)
         goto burnCars;
      if (call.callGuest(8, kRand21d228, kAfterRand)) return;
@@ -779,14 +781,14 @@ afterMathfRandf3:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x37b0ull);
     call.move(a1, s0);
     call.leave(a0, call.reg(v1) + call.reg(a0));
     if (call.callGuest(8, kPlayBlimpExplosion, kAfterPlayBlimpExplosion)) return;
 afterPlayBlimpExplosion:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
 burnCars:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(v1) + call.reg(v0));
@@ -819,7 +821,7 @@ afterSetCarOnFire1:
     call.leave(s1, call.reg(s1) + 1);
 carDone:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextCar)) return;
@@ -857,7 +859,7 @@ afterSetCarOnFire2:
     call.leave(s1, call.reg(s1) + 1);
 car2Done:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s3)));
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextCar2)) return;

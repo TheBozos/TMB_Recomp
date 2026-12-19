@@ -1,5 +1,7 @@
 // TMB decompilation: clapper. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -128,7 +130,7 @@ TMB_ROUTINE(0x115240, "Init__8Clappers", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(s0, a0);
@@ -410,7 +412,7 @@ giveBack:
     call.leave(s2, call.reg(s2) + 0x30);
 nextCamera:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) == 0)
         goto cameraDone;
     call.move(a1, s1);
@@ -910,10 +912,10 @@ takeSlot:
     call.write<uint32_t>(call.reg(a1), call.reg(s1));
     call.leave(v0, 1);
     call.write<uint8_t>(call.reg(s1) + 0x480, call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.move(a1, s3);
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x70));
     call.leave(a2, 0xf);
@@ -992,14 +994,14 @@ camera:
     call.write<uint32_t>(call.reg(v0), call.reg(s1));
     if (!bozo::fcond(ctx))
         goto otherPoint;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, s0);
     if (call.callGuest(8, kDetachCamera, kAfterDetachCamera1)) return;
 afterDetachCamera1:
     call.move(s0, s2);
     goto stun;
 otherPoint:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, s6);
     if (call.callGuest(8, kDetachCamera, kAfterDetachCamera2)) return;
 afterDetachCamera2:

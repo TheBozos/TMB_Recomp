@@ -146,6 +146,13 @@ namespace tmb::decomp
         // A routine's body: TMB's C++, or the shared routine bound there.
         void invoke(const Routine &r, const Call &call)
         {
+            // The typed state's accessors (smalldata.h) reach the memory this call runs on (the check's copy too).
+            struct Memory
+            {
+                uint8_t *was = g_ram;
+                ~Memory() { g_ram = was; }
+            } memory;
+            g_ram = call.ram;
             if (!r.shared)
                 return r.body(call);
             bozo::decomp::Call c; // (not an aggregate: its write batch is private)

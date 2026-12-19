@@ -1,6 +1,9 @@
 // TMB decompilation: plight, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -13,41 +16,41 @@ using tmb::decomp::Call;
 // plightParaActivate()
 TMB_ROUTINE(0x1eb140, "plightParaActivate__Fv", leaf, v0)
 {
-    call.write<int32_t>(sym::doParaLights, 1);
+    sdata->doParaLights = 1;
     call.ret(1u);
 }
 
 // plightParaActive()
 TMB_ROUTINE(0x1eb150, "plightParaActive__Fv", leaf, v0)
 {
-    const int32_t doParaLights = call.read<int32_t>(sym::doParaLights);
+    const int32_t doParaLights = sdata->doParaLights;
     call.ret(doParaLights);
 }
 
 // plightParaDeactivate()
 TMB_ROUTINE(0x1eb158, "plightParaDeactivate__Fv", leaf, none)
 {
-    call.write<int32_t>(sym::doParaLights, 0);
+    sdata->doParaLights = 0;
 }
 
 // plightActivate()
 TMB_ROUTINE(0x1eb160, "plightActivate__Fv", leaf, v0)
 {
-    call.write<int32_t>(sym::ptLightsActive, 1);
+    sdata->ptLightsActive = 1;
     call.ret(1u);
 }
 
 // plightIsActive()
 TMB_ROUTINE(0x1eb170, "plightIsActive__Fv", leaf, v0)
 {
-    const int32_t ptLightsActive = call.read<int32_t>(sym::ptLightsActive);
+    const int32_t ptLightsActive = sdata->ptLightsActive;
     call.ret(ptLightsActive);
 }
 
 // plightDeActivate()
 TMB_ROUTINE(0x1eb178, "plightDeActivate__Fv", leaf, none)
 {
-    call.write<int32_t>(sym::ptLightsActive, 0);
+    sdata->ptLightsActive = 0;
 }
 
 // plightSetParaLight(int, float, float, float, float, float)
@@ -137,7 +140,7 @@ TMB_ROUTINE(0x1eb180, "plightSetPosition__FP11_pointlightfff", leaf, none)
 // plightSetRange(_pointlight *, float)
 TMB_ROUTINE(0x1eb2d8, "plightSetRange__FP11_pointlightf", leaf, f0)
 {
-    const float ptBlowUp = call.read<float>(sym::ptBlowUp);
+    const float ptBlowUp = std::bit_cast<float>(sdata->ptBlowUp);
     if (call.arg64(0) == 0)
     {
 
@@ -207,7 +210,7 @@ TMB_ROUTINE(0x1ebf18, "plightSetTODParaLight__Fifffff", leaf, v0)
 // plightRenderObj()
 TMB_ROUTINE(0x1ec298, "plightRenderObj__Fv", leaf, v0)
 {
-    const int32_t ptLightsActive = call.read<int32_t>(sym::ptLightsActive);
+    const int32_t ptLightsActive = sdata->ptLightsActive;
     if (static_cast<int32_t>(ptLightsActive) == 0)
     {
         call.ret(0u);
@@ -217,7 +220,7 @@ TMB_ROUTINE(0x1ec298, "plightRenderObj__Fv", leaf, v0)
     }
     else
     {
-        const int32_t plightRender = call.read<int32_t>(sym::plightRender);
+        const int32_t plightRender = std::bit_cast<int32_t>(sdata->plightRender);
         const bool isLess = static_cast<uint64_t>(0ll) < static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(plightRender)));
         call.ret(static_cast<uint32_t>(isLess));
 
@@ -622,9 +625,9 @@ TMB_ROUTINE(0x1eb068, "plightInit__Fv", calls, none)
     }
     call.leave(at, kIntensity);
     f[0] = kIntensity;
-    call.write<uint32_t>(sym::ptLightsActive, 0);
-    call.write<uint32_t>(sym::ptBlowUp, f[0]);
-    call.write<uint32_t>(sym::doParaLights, 0);
+    sdata->ptLightsActive = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+    sdata->ptBlowUp = f[0];
+    sdata->doParaLights = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
     call.jumpGuest(drw_kPlightUpdateParaLights);
 }
 TMB_RESUMES(0x1eb068, 0x1eb090u);
@@ -693,7 +696,7 @@ TMB_ROUTINE(0x1eb288, "plightSetIntensity__FP11_pointlightf", calls, none)
         call.move(s0, a0);
         if (call.reg64(s0) == 0)
             break;
-        f[0] = call.read<uint32_t>(sym::ptBlowUp);
+        f[0] = sdata->ptBlowUp;
         call.write<uint32_t>(call.reg(s0) + 0x2c, f[12]);
         f[12] = bozo::fmul(ctx, f[12], f[0]);
         f[0] = bozo::fsqrt(ctx, f[12]);
@@ -737,7 +740,7 @@ TMB_ROUTINE(0x1eb7b8, "plightTest__Fv", calls, v0)
         [[fallthrough]];
     case kCreated:
         call.move(s0, v0);
-        f[12] = call.read<uint32_t>(sym::ptLightRange);
+        f[12] = sdata->ptLightRange;
         call.move(a0, s0);
         if (call.callGuest(8, drw_kPlightSetRange, kRanged))
             return;
@@ -830,7 +833,7 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
         return;
     }
     call.open64(0x130, {{ra, 0x100}, {fp, 0xf0}, {s7, 0xe0}, {s6, 0xd0}, {s5, 0xc0}, {s4, 0xb0}, {s3, 0xa0}, {s2, 0x90}, {s1, 0x80}, {s0, 0x70}});
-    call.leave(v0, call.read<uint32_t>(sym::ptLightsActive));
+    call.leave(v0, std::bit_cast<uint32_t>(sdata->ptLightsActive));
     call.write<uint32_t>(call.sp() + 0x118, f[21]);
     f[21] = f[12];
     call.write<uint32_t>(call.sp() + 0x120, f[22]);
@@ -839,7 +842,7 @@ TMB_ROUTINE(0x1eb328, "plightInObject__FPA3_fP9_fvector4T1fT1P3_cs", calls, none
     call.write<uint32_t>(call.sp() + 0x44, call.reg(a1));
     call.write<uint32_t>(call.sp() + 0x48, call.reg(a2));
     call.write<uint32_t>(call.sp() + 0x4c, call.reg(a3));
-    call.write<uint32_t>(sym::plightRender, 0);
+    sdata->plightRender = 0;
     if (call.reg64(v0) == 0)
         goto none;
     if (call.reg64(t0) == 0)
@@ -1037,7 +1040,7 @@ fourthDirectional:
     call.write<uint32_t>(call.reg(s3) + 0x9c, f[3]);
 directionalDone:
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::plightRender, call.reg(v1));
+    sdata->plightRender = call.reg(v1);
     goto kept;
 spot:
     call.move(a0, s1);
@@ -1104,7 +1107,7 @@ fourthSpot:
     call.write<uint32_t>(call.reg(s3) + 0x9c, f[3]);
 spotDone:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::plightRender, call.reg(v0));
+    sdata->plightRender = call.reg(v0);
 kept:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x50));
     call.leave(s4, call.reg(s4) + 1);
@@ -1457,7 +1460,7 @@ haveEye:
     call.leave(v0, 0x4d0000);
     call.leave(at, 0xbf800000); // -1.0f
     f[4] = call.reg(at);
-    call.write<uint32_t>(sym::omniDirMask, 0);
+    sdata->omniDirMask = 0;
     call.leave(t2, 0xffffffff);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x110));
     call.leave(v1, call.reg(v0) - 0x6630); // pLights
@@ -1501,7 +1504,7 @@ distanceLoop:
     f[20] = f[2];
     call.write<uint32_t>(call.reg(t1) - 0x5dd0, call.reg(a1));
     call.leave(omniMask, 0 < call.reg64(v0));
-    call.write<uint32_t>(sym::omniDirMask, call.reg(omniMask));
+    sdata->omniDirMask = call.reg(omniMask);
     goto nextLight;
 off:
     call.write<uint32_t>(call.reg(a0), f[4]);
@@ -1529,7 +1532,7 @@ firstFound:
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(slot, 1);
     call.write<uint32_t>(call.reg(v0), call.reg(a0));
-    call.leave(omniMask, call.read<uint32_t>(sym::omniDirMask));
+    call.leave(omniMask, sdata->omniDirMask);
     call.leave(a0, 0x4d0000);
 slotLoop:
     call.leave(s4, call.reg(slot) << 2);
@@ -1606,7 +1609,7 @@ slotTaken:
     call.leave(a0, 1);
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x114));
     call.leave(v0, call.reg(v0) << 2);
-    call.write<uint32_t>(sym::omniDirMask, call.reg(omniMask));
+    sdata->omniDirMask = call.reg(omniMask);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.write<uint32_t>(call.reg(v0), call.reg(a0));
 nextSlot:

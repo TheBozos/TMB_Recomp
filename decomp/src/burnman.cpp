@@ -1,5 +1,7 @@
 // TMB decompilation: burnman. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -235,7 +237,7 @@ afterParticleCreateFx:
     call.write<uint32_t>(call.reg(s6) + 0x68, f[0]);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(s0, call.read<uint32_t>(sym::game));
+    call.leave(s0, sdata->game);
     call.leave(v0, 0x150000);
     call.leave64(v0, call.reg64(v0) | 0x5290ull);
     call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x34));
@@ -307,7 +309,7 @@ afterAnimationSetSpeed:
 afterAnimationStart:
     call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x34));
     call.leave(a0, 0x1b0000);
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0x2a50ull);
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x20a8));
     call.move(a2, s2);
@@ -432,7 +434,7 @@ afterParticleCreateFx:
     call.write<uint32_t>(call.reg(s2) + 0x1c, call.reg(v0));
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(s0, call.read<uint32_t>(sym::game));
+    call.leave(s0, sdata->game);
     call.leave(v0, 0x150000);
     call.leave64(v0, call.reg64(v0) | 0x5290ull);
     call.move(a1, s4);
@@ -569,7 +571,7 @@ scream:
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x34));
     call.leave64(a0, call.reg64(a0) | 0x2a50ull);
     call.leave(a2, call.read<uint32_t>(call.reg(v1) + 4));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, call.read<uint32_t>(call.reg(a3) + 0x20a8));
     call.leave(a2, call.reg(a2) + 0x10);
     call.leave(a0, call.reg(v0) + call.reg(a0));
@@ -911,7 +913,7 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
     call.move(s2, a0);
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x30));
     call.leave(s0, call.read<uint32_t>(call.reg(v0) + 4));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     if (call.reg64(s0) == 0)
         goto done;
     call.leave(v1, 0x150000);

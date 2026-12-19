@@ -1,6 +1,8 @@
 // TMB decompilation: bsp, the binary space partition trees the collision code walks. Written by hand from the lifted
 // routines; the rest of the file (bspVecTestIn's recursion, the plane tests) stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -26,7 +28,7 @@ namespace
 // bspVecTestIn (the code right after).
 TMB_ROUTINE(0x201310, "bspVecTest__FP8_hierbspP8_fvectorT1P10_bspresult", calls, none)
 {
-    call.write<uint32_t>(sym::gRet, call.reg(a3));
+    sdata->gRet = call.reg(a3);
     call.jumpGuest(kVecTestIn);
 }
 
@@ -268,7 +270,7 @@ entry:
     call.move(node, a0);
     call.write<uint64_t>(call.sp() + 0x60, call.reg64(ra));
     call.leave(a0, call.reg(node) + 0x10);
-    call.leave(result, call.read<uint32_t>(sym::gRet));
+    call.leave(result, sdata->gRet);
     if (call.callGuest(8, kBspPlaneTest2Vec, kHaveDistances)) return;
 haveDistances:
     f[3] = call.read<uint32_t>(call.sp());

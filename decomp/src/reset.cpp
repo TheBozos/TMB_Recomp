@@ -1,5 +1,7 @@
 // TMB decompilation: reset. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -102,7 +104,7 @@ afterWriteKeys:
     call.write<uint32_t>(call.reg(s3) + 8, f[0]);
     call.leave(s1, call.reg(s3) + 0x50);
 nextPlayer:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, call.reg(s5) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -150,7 +152,7 @@ playerDone:
 afterSave:
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
     call.leave(v0, 0x1b0000);
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(a0, 0x150000);
     call.leave(s2, call.reg(s2) + call.reg(v1));
     call.leave64(a0, call.reg64(a0) | 0x4e30ull);
@@ -298,7 +300,7 @@ above2001:
     call.leave(v0, 0x7d4);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto traffic;
     }
@@ -309,7 +311,7 @@ players:
     call.leave(s3, 0x1b0000);
     call.leave(s1, call.reg(s1) + 0x50);
 nextPlayer:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, call.reg(s2) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -347,14 +349,14 @@ gravitySize:
     call.leave(s0, 0x18);
     goto returnSize;
 gravity:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kSetGravity, kAfterSetGravity)) return;
 afterSetGravity:
     call.move(v0, s0);
     goto finish;
 groundHeight:
     f[12] = call.read<uint32_t>(call.reg(s1) + 8);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight)) return;
 afterSetDefaultGroundHeight:
     call.move(v0, s0);
@@ -366,7 +368,7 @@ traffic:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1)) return;
 afterSetTrafficDensity1:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x150000);
     call.leave64(a0, call.reg64(a0) | 0x5060ull);
     f[12] = call.read<uint32_t>(call.reg(s1) + 0xc);
@@ -578,7 +580,7 @@ TMB_ROUTINE(0x15c108, "oldStyleRead__5resetPc", calls, none)
     call.leave(s2, call.reg(s0) + 0x30);
     call.move(s1, s0);
 v10Player:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, call.reg(s3) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -630,11 +632,11 @@ afterFogSetFogParms1:
     f[14] = call.read<uint32_t>(call.reg(s0) + 0x10c);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient1)) return;
 afterViewSetAmbient1:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0xf8);
     if (call.callGuest(8, kSetGravity, kAfterSetGravity1)) return;
 afterSetGravity1:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x100);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight1)) return;
 afterSetDefaultGroundHeight1:
@@ -660,14 +662,14 @@ afterPlightSetParaLight1:
         if (call.checkpoint(32, kV10Light)) return;
         goto v10Light;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x150000);
     call.leave64(a0, call.reg64(a0) | 0x4e30ull);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x14c);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1)) return;
 afterSetTrafficDensity1:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x150000);
     call.leave64(a0, call.reg64(a0) | 0x5060ull);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x150);
@@ -705,7 +707,7 @@ notV10:
     call.leave(s2, call.reg(s0) + 0x30);
     call.move(s1, s0);
 v11Player:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, call.reg(s3) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -757,11 +759,11 @@ afterFogSetFogParms2:
     f[14] = call.read<uint32_t>(call.reg(s0) + 0x10c);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient2)) return;
 afterViewSetAmbient2:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0xf8);
     if (call.callGuest(8, kSetGravity, kAfterSetGravity2)) return;
 afterSetGravity2:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x100);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight2)) return;
 afterSetDefaultGroundHeight2:
@@ -839,7 +841,7 @@ notV11:
     call.leave(s2, call.reg(s0) + 0x30);
     call.move(s1, s0);
 v12Player:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, call.reg(s3) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -891,11 +893,11 @@ afterFogSetFogParms3:
     f[14] = call.read<uint32_t>(call.reg(s0) + 0x110);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient3)) return;
 afterViewSetAmbient3:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0xfc);
     if (call.callGuest(8, kSetGravity, kAfterSetGravity3)) return;
 afterSetGravity3:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x104);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight3)) return;
 afterSetDefaultGroundHeight3:
@@ -973,7 +975,7 @@ notV12:
     call.leave(s2, call.reg(s0) + 0x50);
     call.move(s1, s0);
 v13Player:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, call.reg(s3) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -1024,11 +1026,11 @@ afterFogSetFogParms4:
     f[14] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient4)) return;
 afterViewSetAmbient4:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x1bc);
     if (call.callGuest(8, kSetGravity, kAfterSetGravity4)) return;
 afterSetGravity4:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c4);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight4)) return;
 afterSetDefaultGroundHeight4:
@@ -1107,7 +1109,7 @@ notV13:
     call.leave(s2, call.reg(s0) + 0x50);
     call.move(s1, s0);
 v14Player:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, call.reg(s3) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -1158,11 +1160,11 @@ afterFogSetFogParms5:
     f[14] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient5)) return;
 afterViewSetAmbient5:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x1bc);
     if (call.callGuest(8, kSetGravity, kAfterSetGravity5)) return;
 afterSetGravity5:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x1c4);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight5)) return;
 afterSetDefaultGroundHeight5:

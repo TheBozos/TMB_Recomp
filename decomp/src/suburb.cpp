@@ -1,5 +1,7 @@
 // TMB decompilation: suburb. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -65,7 +67,7 @@ TMB_ROUTINE(0x187190, "SuburbInitAfter__Fv", calls, none)
     default:
         return;
     }
-    const uint32_t record = call.read<uint32_t>(sym::game) + 0x1a8000u;
+    const uint32_t record = sdata->game + 0x1a8000u;
     call.leave(v0, 0x1a8000u);
     call.leave(v1, record);
     call.write<uint32_t>(record + 0x29cc, 0);
@@ -142,7 +144,7 @@ checkDebris:
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     goto done;
 waterTower:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.move(a2, s1);
     call.leave(a0, 0x1a0000);
     call.leave64(a0, call.reg64(a0) | 0xa950ull);
@@ -154,7 +156,7 @@ waterTower:
     call.jumpGuest(kWaterTowerAddEpNode);
     return;
 ferrisWheel:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.move(a1, s0);
     call.move(a2, s1);
     call.leave(a0, 0x1a0000);
@@ -164,7 +166,7 @@ ferrisWheel:
     call.jumpGuest(kFerrisWheelAddEpNode);
     return;
 debrisNode:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x10));
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
@@ -262,7 +264,7 @@ afterThunderstormUpdate:
     call.leave(a0, call.reg(a0) - 0x1d20);
     if (call.callGuest(8, kCarUnlockUpdate, kAfterCarUnlockUpdate)) return;
 afterCarUnlockUpdate:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, call.reg(v0) + call.reg(s2));
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x29c0));
     call.leave(v0, 0x4f0000);
@@ -281,7 +283,7 @@ afterCarUnlockUpdate:
     call.leave(s0, call.reg(v1) - 0x1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
 afterTimerGetFieldsLastFrame:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v1, call.reg(s0) << 2);
     call.leave(a1, call.sp() + call.reg(v1));
     call.leave(a0, call.reg(a0) + call.reg(s2));
@@ -433,7 +435,7 @@ afterMathfRandf10:
     f[13] = f[21];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.move(a0, s1);
     f[12] = call.read<uint32_t>(0x4f91e4); // -1.5708f
     f[13] = f[21];
@@ -442,7 +444,7 @@ afterParticleCreateFx4:
     call.write<uint32_t>(call.reg(v1) + 0x29c0, 0);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, s0);
     call.leave(at, 0x3f400000); // 0.75f
     f[13] = call.reg(at);

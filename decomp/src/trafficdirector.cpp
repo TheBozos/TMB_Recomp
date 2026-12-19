@@ -1,6 +1,8 @@
 // TMB decompilation: trafficdirector, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -791,7 +793,7 @@ TMB_ROUTINE(0x18cd68, "init__15TrafficDirectorP7HighwayP7Vehiclei", calls, none)
     {
         call.open64(0x90, {{s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s0, 0}, {ra, 0x80},
                            {s2, 0x20}, {s1, 0x10}});
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(v0, game + 0x150000);
         call.move(s6, a1);
         call.move(s5, a2);
@@ -814,7 +816,7 @@ TMB_ROUTINE(0x18cd68, "init__15TrafficDirectorP7HighwayP7Vehiclei", calls, none)
         call.leave(v1, 1);
         call.leave(s4, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
         call.leave(s7, count - call.reg(s4));
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(v1, game);
         call.move(a0, s3);
         call.leave(v0, game + 0x1b0000);
@@ -1872,7 +1874,7 @@ TMB_ROUTINE(0x18d030, "update__15TrafficDirector", calls, none)
     call.leave(s3, 0);
     if (call.reg64(v1) != call.reg64(v0))
         goto twoPlayers;
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(a2, 0x2d00);
     call.leave(v1, call.reg(a1) + call.reg(v1));
@@ -1890,7 +1892,7 @@ secondDirected:
     call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x2018));
     goto ranges;
 twoPlayers:
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(a3, 0x2d00);
     call.move(a0, s0);

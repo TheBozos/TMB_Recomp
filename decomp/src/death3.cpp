@@ -1,5 +1,7 @@
 // TMB decompilation: death3. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -53,7 +55,7 @@ TMB_ROUTINE(0x120078, "Death3Update__Fv", calls, none)
         return;
     }
     call.open64(0x90, {{ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -82,7 +84,7 @@ nextArc:
     call.leave(s0, call.reg(s0) + call.reg(s3));
     if (call.callGuest(8, kRand21d228, kAfterRand1)) return;
 afterRand1:
-    call.leave(a2, call.read<uint32_t>(sym::purple_4fa980));
+    call.leave(a2, sdata->purple_4fa980);
     call.move(a0, s2);
     call.leave(at, 0x41200000); // 10.0f
     f[13] = call.reg(at);
@@ -143,7 +145,7 @@ afterMathfRand:
 afterMathfAddVector:
      if (call.callGuest(8, kRand21d228, kAfterRand2)) return;
 afterRand2:
-    call.leave(a2, call.read<uint32_t>(sym::blueWhite_4fa97c));
+    call.leave(a2, sdata->blueWhite_4fa97c);
     f[12] = f[22];
     call.leave(at, 0x40a00000); // 5.0f
     f[13] = call.reg(at);

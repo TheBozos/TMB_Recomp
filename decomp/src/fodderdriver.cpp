@@ -1,6 +1,9 @@
 // TMB decompilation: fodderdriver, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -40,7 +43,7 @@ TMB_ROUTINE(0x12cd10, "vectorCrossUp__12FodderDriverP8_fvectorT1", leaf, f0)
 TMB_ROUTINE(0x12cd30, "getHalfLaneWidth__12FodderDriverP12AttractPoint", leaf, v0)
 {
     const uint64_t arg64_1 = call.arg64(1);
-    const int32_t game = call.read<int32_t>(sym::game);
+    const int32_t game = std::bit_cast<int32_t>(sdata->game);
     const int32_t value = call.read<int32_t>((game + 0x1b0000u) + 0x3db0u);
     const int8_t value2 = call.read<int8_t>(call.arg(1) + 0x1cu);
     if (static_cast<int32_t>(value) != 6)
@@ -127,7 +130,7 @@ namespace
 // void FodderDriver::init(AttractorPoints *points): the attractor points all fodder drivers follow (s_points).
 TMB_ROUTINE(0x12bde0, "init__12FodderDriverP15AttractorPoints", leaf, none)
 {
-    call.write<uint32_t>(sym::FodderDriver_s_points, call.arg(0));
+    sdata->FodderDriver_s_points = call.arg(0);
 }
 TMB_WAITS(0x12bde0);
 
@@ -864,7 +867,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
         call.move(s1, a0);
         const uint32_t driver = call.reg(s1), vehicle = call.reg(s2);
         call.leave(a1, call.sp() + 0x10);
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         call.leave(s4, driver + 0x50);
         const uint32_t cs = call.read<uint32_t>(vehicle + 0x2018);
         call.leave(v0, cs);
@@ -881,7 +884,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
     }
     case kChecked:
     {
-        const uint32_t points = call.read<uint32_t>(sym::FodderDriver_s_points);
+        const uint32_t points = sdata->FodderDriver_s_points;
         call.leave(v1, points);
         call.leave64(a0, 0);
         const uint32_t offset = call.read<uint32_t>(call.sp() + 0x10) << 5;
@@ -898,7 +901,7 @@ TMB_ROUTINE(0x12bde8, "initToPoint__12FodderDriverP7Vehiclei", calls, none)
     {
         const uint32_t driver = call.reg(s1);
         call.leave(v0, call.reg(v0) << 1);
-        const uint32_t points = call.read<uint32_t>(sym::FodderDriver_s_points);
+        const uint32_t points = sdata->FodderDriver_s_points;
         call.leave(s0, call.reg(s0) + call.reg(v0));
         const uint32_t current = call.read<uint32_t>(driver + 0x10);
         call.leave(a2, current);
@@ -1027,7 +1030,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
         call.leave(a3, next);
         const bool few = static_cast<int32_t>(linkCount(next)) < 2;
         call.leave(v0, few);
-        const uint32_t points = call.read<uint32_t>(sym::FodderDriver_s_points);
+        const uint32_t points = sdata->FodderDriver_s_points;
         call.leave(a0, points);
         call.leave(s4, driver + 0x60);
         if (!few)
@@ -1111,7 +1114,7 @@ TMB_ROUTINE(0x12c600, "getRandomNextPoint__12FodderDriver", calls, none)
             // a3: the next point; s1 the link to try.
             const uint32_t driver = call.reg(s0), next = call.reg(a3);
             call.leave(v1, next + (call.reg(s1) << 1));
-            const uint32_t points = call.read<uint32_t>(sym::FodderDriver_s_points);
+            const uint32_t points = sdata->FodderDriver_s_points;
             call.leave(a1, points);
             const uint32_t current = call.read<uint32_t>(driver + 0x10);
             call.leave(a2, current);
@@ -1706,7 +1709,7 @@ gas:
     f[1] = call.reg(at);
     f[2] = call.read<uint32_t>(call.reg(s1) + 0x48);
     f[0] = call.read<uint32_t>(call.reg(a0) + 0x314);
-    f[4] = call.read<uint32_t>(sym::FodderDriver_s_speedFactor);
+    f[4] = sdata->FodderDriver_s_speedFactor;
     f[3] = bozo::fsub(ctx, f[1], f[3]);
     f[2] = f[2] & 0x7FFFFFFFu;
     f[5] = call.read<uint32_t>(call.reg(a0) + 0x2c4);
@@ -1811,7 +1814,7 @@ halfLane2:
         goto intersection;
     call.leave(v1, call.reg(s2) << 1);
 link:
-    call.leave(a1, call.read<uint32_t>(sym::FodderDriver_s_points));
+    call.leave(a1, sdata->FodderDriver_s_points);
     call.leave(v1, call.reg(t0) + call.reg(v1));
     call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x10));
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 0x10))));

@@ -1,5 +1,7 @@
 // TMB decompilation: elevator. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -49,7 +51,7 @@ TMB_ROUTINE(0x1292f0, "ElevatorCollisionHit__8ElevatorP9_hdResultP7Vehicle", cal
     };
     constexpr uint32_t kOverload = 0x129358, kModeOffset = 0x1b3db0;
     const uint32_t hit = call.arg(1);
-    const uint32_t game = call.read<uint32_t>(sym::game);
+    const uint32_t game = sdata->game;
     call.leave(a2, game);
     call.move(a3, a0);
     const uint32_t mode = call.read<uint32_t>(game + kModeOffset);
@@ -105,7 +107,7 @@ TMB_ROUTINE(0x1294a0, "ElevatorSuckCar__8Elevatori", calls, none)
         call.leave(v0, call.reg(a3) + 0x40);
         call.leave(s1, call.reg(v0) + call.reg(v1));
         call.leave(a2, call.read<uint32_t>(call.reg(s1)));
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (call.reg64(a2) == 0)
             return finish();
         call.leave(v1, 0x1b0000);
@@ -177,7 +179,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
     if (call.from == 0)
     {
         call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(a3, game);
         call.leave(v1, call.read<uint32_t>(game + kModeOffset));
         call.move(s1, a0);
@@ -234,7 +236,7 @@ TMB_ROUTINE(0x1291d8, "ElevatorTriggerHit__8ElevatorP9_tdResultP7Vehicle", calls
     }
     if (call.reg64(v1) != 3)
         return finish();
-    const uint32_t game = call.read<uint32_t>(sym::game);
+    const uint32_t game = sdata->game;
     call.leave(a0, 0x1b0000);
     call.leave(a1, 7);
     call.leave(v0, game + 0x1b0000);
@@ -344,7 +346,7 @@ TMB_ROUTINE(0x128a78, "Init__8Elevator", calls, none)
     f[21] = call.read<uint32_t>(0x4f7cdc); // -545.0f
     call.write<uint32_t>(call.sp(), call.reg(v0));
 nextElevator:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.write<uint32_t>(call.reg(s5), 0);
     call.leave(a0, 7);
@@ -695,7 +697,7 @@ afterAnimationStart1:
     call.leave(a0, call.reg(s3) + call.reg(s0));
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2)) return;
 afterAnimationStart2:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.write<uint32_t>(call.reg(s1), 0);
     call.leave(a1, call.reg(s5) + call.reg(s2));
@@ -735,7 +737,7 @@ stateRising:
     call.leave(a0, call.reg(s3) + call.reg(a0));
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
 afterAnimationIsRunning:
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     if (call.reg64(v0) != 0)
         goto checkSuck;
     call.leave(a0, call.reg(s7) + call.reg(s0));
@@ -758,7 +760,7 @@ afterAnimationIsRunning:
     call.leave(a1, call.reg(s3) + call.reg(a1));
     if (call.callGuest(8, kPlayElevatorStoppedSound, kAfterPlayElevatorStoppedSound)) return;
 afterPlayElevatorStoppedSound:
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
 checkSuck:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 5);
@@ -828,7 +830,7 @@ afterAnimationStart3:
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart4)) return;
 afterAnimationStart4:
     call.leave(a0, 0x78);
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.write<uint32_t>(call.reg(s1), call.reg(a0));
     call.leave(v0, 0x1b0000);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -873,7 +875,7 @@ afterTimerGetFieldsLastFrame3:
     call.write<uint32_t>(call.reg(a0), 0);
     call.write<uint32_t>(call.reg(v0), 0);
 lowering:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(a0, 5);
     call.leave(v0, call.reg(v0) + call.reg(v1));

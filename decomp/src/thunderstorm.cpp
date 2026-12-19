@@ -1,6 +1,9 @@
 // TMB decompilation: thunderstorm, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -17,11 +20,11 @@ TMB_ROUTINE(0x189040, "thunderstormInit__Fv", leaf, v0)
 // thunderstormHitInit(int)
 TMB_ROUTINE(0x1890f8, "thunderstormHitInit__Fi", leaf, v0)
 {
-    call.write<int32_t>(sym::LightningStrikeCloudGlow, static_cast<int32_t>(call.arg(0)));
-    call.write<int32_t>(sym::LightningStrikeTime, static_cast<int32_t>(call.arg(0) + 0x1u));
-    call.write<int32_t>(sym::LightningStrikeTarget, 1);
-    call.write<int32_t>(sym::LightningStrikeDuration, 0);
-    call.write<int32_t>(sym::LightningNumTargets, 0);
+    sdata->LightningStrikeCloudGlow = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0))));
+    sdata->LightningStrikeTime = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(call.arg(0) + 0x1u)));
+    sdata->LightningStrikeTarget = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
+    sdata->LightningStrikeDuration = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
+    sdata->LightningNumTargets = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
     call.ret(call.arg(0) + 0x1u);
 
     // The registers the original leaves.
@@ -32,7 +35,7 @@ TMB_ROUTINE(0x1890f8, "thunderstormHitInit__Fi", leaf, v0)
 TMB_ROUTINE(0x189118, "thunderstormHit__FP8_fvector", leaf, v0)
 {
     const uint64_t arg64_0 = call.arg64(0);
-    const int32_t lightningNumTargets = call.read<int32_t>(sym::LightningNumTargets);
+    const int32_t lightningNumTargets = std::bit_cast<int32_t>(sdata->LightningNumTargets);
     const bool isLess = static_cast<int64_t>(static_cast<int32_t>(lightningNumTargets)) < 10;
     if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) == 0)
     {
@@ -44,7 +47,7 @@ TMB_ROUTINE(0x189118, "thunderstormHit__FP8_fvector", leaf, v0)
     }
     else
     {
-        call.write<int32_t>(sym::LightningNumTargets, static_cast<int32_t>(lightningNumTargets + 0x1u));
+        sdata->LightningNumTargets = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(lightningNumTargets + 0x1u)));
         call.write<int32_t>(((lightningNumTargets << 2) + sym::LightningTarget.address), static_cast<int32_t>(call.arg(0)));
         call.ret(sym::LightningTarget.address);
 
@@ -89,7 +92,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
     case 0:
     {
         call.open64(0x50, {{s1, 0x20}, {ra, 0x30}, {s0, 0x10}});
-        const uint32_t handle = call.read<uint32_t>(sym::ThunderstormHandle);
+        const uint32_t handle = sdata->ThunderstormHandle;
         call.leave(v1, handle);
         call.write<uint32_t>(call.sp() + 0x40, f[20]);
         call.leave(v0, 0xffffffffu);
@@ -108,7 +111,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
         call.leave(s0, sym::smoothCloudPos);
         call.write<uint32_t>(call.sp() + 8, f[20]);
         call.move(a1, s1);
-        call.write<uint32_t>(sym::cloudPos_4fbe10, call.reg(s1));
+        sdata->cloudPos_4fbe10 = call.reg(s1);
         call.move(a0, s0);
         if (call.callGuest(8, kCopyVector, kCopied))
             return;
@@ -127,7 +130,7 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
             return;
         [[fallthrough]];
     case kCreated:
-        call.write<uint32_t>(sym::ThunderstormHandle, call.reg(v0));
+        sdata->ThunderstormHandle = call.reg(v0);
         break;
     default:
         return;
@@ -135,8 +138,8 @@ TMB_ROUTINE(0x189050, "thunderstormCreate__FP8_fvectorf", calls, none)
 done:
     f[20] = call.read<uint32_t>(call.sp() + 0x40);
     call.close64(0x50, {{ra, 0x30}, {s1, 0x20}, {s0, 0x10}});
-    call.write<uint32_t>(sym::LightningStrikeTime, 0);
-    call.write<uint32_t>(sym::LightningNumTargets, 0);
+    sdata->LightningStrikeTime = 0;
+    sdata->LightningNumTargets = 0;
 }
 TMB_RESUMES(0x189050, 0x189088u, 0x1890a4u, 0x1890d0u);
 // void thunderstormUpdate(void): the storm's lightning. shapeCount steps each frame; with a storm particle
@@ -213,11 +216,11 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     default:
         return;
     }
-    call.leave(v0, call.read<uint32_t>(sym::shapeCount));
+    call.leave(v0, sdata->shapeCount);
     call.leave(sp, call.sp() - 0xb0);
     call.write<uint64_t>(call.sp() + 0x50, call.reg64(s2));
     call.leave(v0, call.reg(v0) + 1);
-    call.leave(a0, call.read<uint32_t>(sym::ThunderstormHandle));
+    call.leave(a0, sdata->ThunderstormHandle);
     call.write<uint64_t>(call.sp() + 0xa0, call.reg64(ra));
     call.leave(s2, 0xffffffff);
     call.write<uint64_t>(call.sp() + 0x90, call.reg64(s6));
@@ -226,7 +229,7 @@ TMB_ROUTINE(0x189160, "thunderstormUpdate__Fv", calls, none)
     call.write<uint64_t>(call.sp() + 0x60, call.reg64(s3));
     call.write<uint64_t>(call.sp() + 0x40, call.reg64(s1));
     call.write<uint64_t>(call.sp() + 0x30, call.reg64(s0));
-    call.write<uint32_t>(sym::shapeCount, call.reg(v0));
+    sdata->shapeCount = call.reg(v0);
     if (call.reg64(a0) == call.reg64(s2))
         goto done;
      if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle1)) return;
@@ -234,9 +237,9 @@ afterParticleGetParticle1:
     call.move(s5, v0);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
 afterTimerGetFieldsLastFrame:
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v1, sdata->LightningStrikeTime);
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint32_t>(sym::LightningStrikeTime, call.reg(v1));
+    sdata->LightningStrikeTime = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto afterTerminateCloudSound;
     call.leave(s0, 0x500000);
@@ -263,39 +266,39 @@ afterMathfAddVector1:
 afterRandDelay:
     call.leave64(v0, call.reg64(v0) & 0xffull);
     call.leave(v1, call.reg(v0) + 0x1f);
-    call.write<uint32_t>(sym::LightningStrikeTime, call.reg(v1));
+    sdata->LightningStrikeTime = call.reg(v1);
     if (call.callGuest(8, kRand21d228, kAfterRandDuration)) return;
 afterRandDuration:
     call.leave64(v0, call.reg64(v0) & 0x1full);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(sym::LightningStrikeDuration, call.reg(v0));
+    sdata->LightningStrikeDuration = call.reg(v0);
     if (call.callGuest(8, kRand21d228, kAfterRandGlow)) return;
 afterRandGlow:
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeDuration));
+    call.leave(v1, sdata->LightningStrikeDuration);
     call.leave64(v0, call.reg64(v0) & 0x1full);
-    call.write<uint32_t>(sym::LightningStrikeTarget, 0);
+    sdata->LightningStrikeTarget = 0;
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::LightningStrikeCloudGlow, call.reg(v1));
+    sdata->LightningStrikeCloudGlow = call.reg(v1);
     if (call.callGuest(8, kRand21d228, kAfterRandShape)) return;
 afterRandShape:
     call.leave(s0, 0x480000);
-    call.write<uint32_t>(sym::LightningStrikeShape, call.reg(v0));
+    sdata->LightningStrikeShape = call.reg(v0);
     call.leave(s0, call.reg(s0) + 0x61d0);
     if (call.callGuest(8, kRand21d228, kAfterRandHue)) return;
 afterRandHue:
     call.leave64(v0, call.reg64(v0) & 0x3ull);
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave64(a0, call.reg64(a0) | 0x3804ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.write<uint32_t>(sym::LightningStrikeColor, call.reg(v1));
+    sdata->LightningStrikeColor = call.reg(v1);
     if (call.callGuest(8, kTerminateCloudSound, kAfterTerminateCloudSound)) return;
 afterTerminateCloudSound:
-    call.leave(v0, call.read<uint32_t>(sym::LightningStrikeTarget));
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v0, sdata->LightningStrikeTarget);
+    call.leave(v1, sdata->LightningStrikeTime);
     if (call.reg64(v0) == 0)
         goto single;
      if (call.callGuest(8, kRand21d228, kAfterRandPairColor)) return;
@@ -315,7 +318,7 @@ afterRandPairColor:
     if (call.callGuest(8, kParticleElectricArcPairs, kAfterParticleElectricArcPairs)) return;
 afterParticleElectricArcPairs:
     call.move(s3, v0);
-    call.leave(v0, call.read<uint32_t>(sym::shapeCount));
+    call.leave(v0, sdata->shapeCount);
     if (call.reg64(s3) == call.reg64(s2))
         goto noPairs;
     call.leave64(v0, call.reg64(v0) & 0x3ull);
@@ -326,15 +329,15 @@ afterParticleElectricArcPairs:
     }
      if (call.callGuest(8, kRand21d228, kAfterRandPairShape)) return;
 afterRandPairShape:
-    call.write<uint32_t>(sym::LightningStrikeShape, call.reg(v0));
+    sdata->LightningStrikeShape = call.reg(v0);
     call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x2d60));
 pairs:
     call.leave(a0, call.sp() + 0x10);
-    call.leave(s1, call.read<uint32_t>(sym::LightningStrikeShape));
+    call.leave(s1, sdata->LightningStrikeShape);
     call.leave(a2, call.reg(s5) + 0x2cf0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
-    call.leave(v0, call.read<uint32_t>(sym::LightningNumTargets));
+    call.leave(v0, sdata->LightningNumTargets);
     call.leave(s0, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto noTargets;
@@ -375,7 +378,7 @@ nextTarget:
     call.write<uint32_t>(call.sp() + 0x24, f[2]);
     if (call.callGuest(8, kParticleElectricArcAddPair, kAfterParticleElectricArcAddPair)) return;
 afterParticleElectricArcAddPair:
-    call.leave(v0, call.read<uint32_t>(sym::LightningNumTargets));
+    call.leave(v0, sdata->LightningNumTargets);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(v1, call.reg(s0) << 2);
     if (call.reg64(v0) != 0)
@@ -398,10 +401,10 @@ afterParticleGetParticle2:
     call.move(a2, sp);
     if (call.callGuest(8, kF1e22f0, kAfterF1e22f0)) return;
 afterF1e22f0:
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v1, sdata->LightningStrikeTime);
     goto checkGlow;
 single:
-    call.leave(v0, call.read<uint32_t>(sym::LightningStrikeDuration));
+    call.leave(v0, sdata->LightningStrikeDuration);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s6, 0x480000);
     if (call.reg64(v0) == 0)
@@ -411,7 +414,7 @@ afterRandArcColor:
     call.leave(at, 0x3f000000); // 0.5f
     f[14] = call.reg(at);
     call.leave64(v0, call.reg64(v0) & 0xaaull);
-    call.leave(a3, call.read<uint32_t>(sym::LightningStrikeColor));
+    call.leave(a3, sdata->LightningStrikeColor);
     call.leave(v0, call.reg(v0) << 24);
     call.leave(a0, 0x500000);
     call.leave(a1, 0x500000);
@@ -422,21 +425,21 @@ afterRandArcColor:
     f[13] = call.reg(at);
     call.leave(a1, call.reg(a1) - 0x1bc0);
     // lightningEnd_806;
-    call.leave(t1, call.read<uint32_t>(sym::LightningStrikeShape));
+    call.leave(t1, sdata->LightningStrikeShape);
     call.leave64(a2, call.reg64(v0) | call.reg64(a3));
     f[15] = f[14];
     call.leave(t0, 3);
     call.leave(t2, 1);
     if (call.callGuest(8, kParticleElectricArc, kAfterParticleElectricArc)) return;
 afterParticleElectricArc:
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v1, sdata->LightningStrikeTime);
     goto checkGlow;
 noPairs:
     call.leave(s6, 0x480000);
 noPairCount:
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v1, sdata->LightningStrikeTime);
 checkGlow:
-    call.leave(v0, call.read<uint32_t>(sym::LightningStrikeDuration));
+    call.leave(v0, sdata->LightningStrikeDuration);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -444,10 +447,10 @@ checkGlow:
         if (c)
             goto setGlow;
     }
-    call.leave(v0, call.read<uint32_t>(sym::LightningStrikeCloudGlow));
+    call.leave(v0, sdata->LightningStrikeCloudGlow);
     goto glowTime;
 checkGlowTime:
-    call.leave(v0, call.read<uint32_t>(sym::LightningStrikeCloudGlow));
+    call.leave(v0, sdata->LightningStrikeCloudGlow);
 glowTime:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     {
@@ -469,7 +472,7 @@ afterRandFlicker:
 setGlow:
     call.write<uint32_t>(call.reg(s5) + 0x2e50, call.reg(v0));
 bob:
-    call.leave(a0, call.read<uint32_t>(sym::shapeCount));
+    call.leave(a0, sdata->shapeCount);
     call.leave64(v0, call.reg64(a0) & 0x600ull);
     {
         const bool c = call.reg64(v0) != 0;
@@ -479,7 +482,7 @@ bob:
     }
     call.leave(s1, call.reg(s6) + 0x61e0);
     call.leave64(v1, call.reg64(a0) & 0x1ffull);
-    call.leave(s0, call.read<uint32_t>(sym::cloudPos_4fbe10));
+    call.leave(s0, sdata->cloudPos_4fbe10);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto bobLarge;
     f[0] = call.reg(v1);
@@ -498,7 +501,7 @@ bobSlow:
 bobFast:
     call.leave(s1, call.reg(s6) + 0x61e0);
     call.leave(v0, call.reg(v0) + 0x400);
-    call.leave(s0, call.read<uint32_t>(sym::cloudPos_4fbe10));
+    call.leave(s0, sdata->cloudPos_4fbe10);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto bobFastLarge;
     f[0] = call.reg(v0);

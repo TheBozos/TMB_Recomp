@@ -2,6 +2,9 @@
 // words (written by hand), and the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -38,7 +41,7 @@ namespace
 // endDisplay()
 TMB_ROUTINE(0x1c1a48, "endDisplay__Fv", leaf, none)
 {
-    call.write<int32_t>(sym::isCountVblank, 0);
+    sdata->isCountVblank = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
 // u_int *setDMAscTag(u_int *tag, u_int spr, void *addr, u_int irq, u_int id, u_int pce, u_int qwc): the tag's
@@ -166,7 +169,7 @@ TMB_ROUTINE(0x1c1a10, "startDisplay__Fi", calls, none)
         from = 0;
     }
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
-    call.write<uint32_t>(sym::isCountVblank, call.reg(v0));
+    sdata->isCountVblank = call.reg(v0);
 }
 TMB_RESUMES(0x1c1a10, 0x1c1a20u, 0x1c1a28u);
 TMB_WAITS(0x1c1a10);
@@ -197,14 +200,14 @@ TMB_ROUTINE(0x1c1310, "dispCreate__FP8_Displayii", calls, none)
         };
         const uint32_t rows = roundUp(height, 0x1f, 5), columns = roundUp(width, 0x3f, 6);
         call.leave(v0, rows << 11);
-        call.write<uint32_t>(sym::isCountVblank, 0);
+        sdata->isCountVblank = 0;
         call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, columns, call.reg(v0)));
-        call.write<uint32_t>(sym::isFrameEnd, 0);
+        sdata->isFrameEnd = 0;
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        call.write<uint32_t>(sym::isUp, 0);
+        sdata->isUp = 0;
         call.move(s0, a0);
         call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 11));
-        call.write<uint32_t>(sym::handler_error, 0);
+        sdata->handler_error = 0;
         const uint32_t display = call.reg(s0);
         call.write<uint32_t>(display + 0x30, call.reg(t1));
         call.write<uint32_t>(display + 0x28, 0);
@@ -457,7 +460,7 @@ TMB_ROUTINE(0x1c19d8, "handler_endimage__Fi", calls, none)
         return;
     }
     call.open64(0x10, {});
-    call.leave(v0, call.read<uint32_t>(sym::isFrameEnd));
+    call.leave(v0, sdata->isFrameEnd);
     call.write<uint64_t>(call.sp(), call.reg64(ra));
     if (call.reg64(v0) == 0)
         goto enableInterrupts;
@@ -465,7 +468,7 @@ TMB_ROUTINE(0x1c19d8, "handler_endimage__Fi", calls, none)
     call.leave(a0, call.reg(a0) + 0x4a18);
     if (call.callGuest(8, kVoBufDecCount, kCounted)) return;
 counted:
-    call.write<uint32_t>(sym::isFrameEnd, 0);
+    sdata->isFrameEnd = 0;
 enableInterrupts:
     /* no caches, no pipeline to drain */
     ctx->pc = 0x1c19fc;
@@ -518,14 +521,14 @@ TMB_ROUTINE(0x1c1770, "setPMODE__F12PMODESetting", leaf, none)
     default:
         return;
     }
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
         if (c)
             goto checkPlayed;
     }
-    call.write<uint32_t>(sym::movieHasPlayed_45, call.reg(v0));
+    sdata->movieHasPlayed_45 = call.reg(v0);
 checkPlayed:
     call.leave(a2, 0x4c0000);
     call.leave(v1, 0x170);
@@ -544,27 +547,27 @@ not0x170:
     if (call.reg64(v0) != 0)
         call.leave64(yOffset, 0);
 haveOffset:
-    call.leave(v0, call.read<uint32_t>(sym::movieHasPlayed_45));
+    call.leave(v0, sdata->movieHasPlayed_45);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(v0, 1);
     if (call.reg64(a0) != 0)
         goto modeNot0;
-    call.write<uint32_t>(sym::chan2, 0);
-    call.write<uint32_t>(sym::chan1, call.reg(v0));
+    sdata->chan2 = 0;
+    sdata->chan1 = call.reg(v0);
     goto write;
 modeNot0:
-    call.write<uint32_t>(sym::chan2, call.reg(v0));
+    sdata->chan2 = call.reg(v0);
     if (call.reg64(a0) != call.reg64(v0))
         goto mode2;
-    call.write<uint32_t>(sym::chan1, call.reg(v0));
+    sdata->chan1 = call.reg(v0);
     goto write;
 mode2:
-    call.write<uint32_t>(sym::chan1, 0);
+    sdata->chan1 = 0;
 write:
-    call.leave(v0, call.read<uint32_t>(sym::chan2));
+    call.leave(v0, sdata->chan2);
     call.leave(a1, 0xff00);
-    call.leave(v1, call.read<uint32_t>(sym::chan1));
+    call.leave(v1, sdata->chan1);
     call.leave(a0, call.reg(a2) + 0x4a30);
     call.leave64(v0, call.reg64(v0) << 1);
     call.leave(t0, call.read<uint32_t>(call.reg(a0) + 4));
@@ -660,7 +663,7 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
     call.leave(v1, 0x12000000);
     call.leave64(v1, call.reg64(v1) | 0x1000ull);
     call.leave(s0, 0x4c0000);
-    call.leave(a2, call.read<uint32_t>(sym::lastWriteValue));
+    call.leave(a2, sdata->lastWriteValue);
     call.leave(s0, call.reg(s0) + 0x4a18); // voBuf
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c1a78))
         call.leave64(v0, tmb::decomp::lifted::ld<uint64_t>(call, call.reg(v1))); // GS_CSR
@@ -672,7 +675,7 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.write<uint32_t>(sym::isUp, call.reg(v0));
+    sdata->isUp = call.reg(v0);
     call.write<uint32_t>(call.reg(s0) + 8, call.reg(a2));
     call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v1));
     if (call.callGuest(8, kVideoDecSetState, kStateSet))
@@ -682,7 +685,7 @@ stateSet:
     if (call.callGuest(8, kVoBufGetTag, kHaveTag)) return;
 haveTag:
     call.move(s0, v0);
-    call.leave(v0, call.read<uint32_t>(sym::tempflag_61));
+    call.leave(v0, sdata->tempflag_61);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 2);
@@ -691,7 +694,7 @@ haveTag:
     }
     call.leave(v1, 1);
     call.write<uint32_t>(call.reg(s0), call.reg(v0));
-    call.write<uint32_t>(sym::tempflag_61, call.reg(v1));
+    sdata->tempflag_61 = call.reg(v1);
 flush:
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
@@ -786,16 +789,16 @@ TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
     call.leave64(v1, call.reg64(v1) & 0x1ull);
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
-    call.write<uint32_t>(sym::isUp, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(sym::isCountVblank));
+    sdata->isUp = call.reg(v1);
+    call.leave(v0, sdata->isCountVblank);
     call.leave(a0, 1);
     if (call.reg64(v0) == 0)
         goto playing;
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kPathsChecked)) return;
 pathsChecked:
-    call.write<uint32_t>(sym::handler_error, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(sym::handler_error));
+    sdata->handler_error = call.reg(v0);
+    call.leave(v0, sdata->handler_error);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0x4c0000);
@@ -826,9 +829,9 @@ haveTag:
     }
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(sym::isUp));
+    call.leave(a1, sdata->isUp);
     call.leave64(a0, ctx->hi);
-    call.write<uint32_t>(sym::lastWriteValue, call.reg(a0));
+    sdata->lastWriteValue = call.reg(a0);
     if (call.reg64(a1) != 0)
         goto oddField;
     call.leave(v1, call.read<uint32_t>(call.reg(s0)));
@@ -849,7 +852,7 @@ secondDone:
     call.write<uint32_t>(call.reg(s0), call.reg(v1));
     goto playing;
 oddField:
-    call.leave(v0, call.read<uint32_t>(sym::isUp));
+    call.leave(v0, sdata->isUp);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
@@ -868,12 +871,12 @@ firstSent:
     if (call.callGuest(8, kSceGsSyncPath, kFirstDone)) return;
 firstDone:
     call.write<uint32_t>(call.reg(s0), 0);
-    call.write<uint32_t>(sym::isFrameEnd, call.reg(s1));
+    sdata->isFrameEnd = call.reg(s1);
 playing:
     call.leave(v0, 1);
     if (call.reg64(s2) == 0)
         goto enable;
-    call.write<uint32_t>(sym::movieIsPlaying, call.reg(v0));
+    sdata->movieIsPlaying = call.reg(v0);
 enable:
     /* no caches, no pipeline to drain */
     ctx->pc = 0x1c19b8;

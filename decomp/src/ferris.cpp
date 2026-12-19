@@ -1,6 +1,8 @@
 // TMB decompilation: ferris, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -286,10 +288,10 @@ afterMathfAddVector:
     f[1] = call.reg(at);
     f[0] = call.read<uint32_t>(call.reg(a3) + 0x18);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v1, call.read<uint32_t>(sym::state_798));
+    call.leave(v1, sdata->state_798);
     if (!bozo::fcond(ctx))
         goto belowTen;
-    call.write<uint32_t>(sym::state_798, 0);
+    sdata->state_798 = 0;
     goto afterPlayLevelSpecificSound;
 belowTen:
     call.leave64(v0, call.reg64(v1) & 0x1ull);
@@ -305,7 +307,7 @@ belowTen:
     call.leave(v1, 1);
     if (!bozo::fcond(ctx))
         goto checkTwo;
-    call.write<uint32_t>(sym::state_798, call.reg(v1));
+    sdata->state_798 = call.reg(v1);
     goto afterPlayLevelSpecificSound;
 checkTwo:
     call.leave(v0, 2);
@@ -322,7 +324,7 @@ stateTwo:
     call.leave(v1, 3);
     if (!bozo::fcond(ctx))
         goto checkFour;
-    call.write<uint32_t>(sym::state_798, call.reg(v1));
+    sdata->state_798 = call.reg(v1);
     goto afterPlayLevelSpecificSound;
 checkFour:
     call.leave(v0, 4);
@@ -337,7 +339,7 @@ stateFour:
     call.leave(v1, 5);
     if (!bozo::fcond(ctx))
         goto done;
-    call.write<uint32_t>(sym::state_798, call.reg(v1));
+    sdata->state_798 = call.reg(v1);
     goto done;
 oddState:
     f[0] = call.read<uint32_t>(call.reg(a3) + 0x10);
@@ -361,7 +363,7 @@ afterParticleCreateFx:
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle)) return;
 afterParticleGetParticle:
     call.move(a0, v0);
-    call.leave(v1, call.read<uint32_t>(sym::state_798));
+    call.leave(v1, sdata->state_798);
     if (call.reg64(a0) == 0)
         goto checkStop;
     call.leave(at, 0x41c80000); // 25.0f
@@ -395,11 +397,11 @@ checkStop:
 afterAnimationPause:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
-    call.leave(v1, call.read<uint32_t>(sym::state_798));
+    call.leave(v1, sdata->state_798);
     call.leave(v1, call.reg(v1) + 1);
 nextState:
     call.move(a0, s1);
-    call.write<uint32_t>(sym::state_798, call.reg(v1));
+    sdata->state_798 = call.reg(v1);
     call.leave(a1, 0);
     call.leave(a2, 0xe1);
     call.leave(a3, 0x226);
@@ -540,7 +542,7 @@ TMB_ROUTINE(0x12a580, "UpdateFerrisWheel__11FerrisWheel", calls, none)
     call.leave64(t0, call.read<uint64_t>(call.reg(a1) + 8));
     call.leave64(v0, call.read<uint64_t>(call.reg(v1) + 0x5110));
     call.leave64(a1, call.read<uint64_t>(call.reg(a2) + 8));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.write<uint64_t>(call.sp() + 0x10, call.reg64(a3));
     call.write<uint64_t>(call.sp() + 0x18, call.reg64(t0));
     call.write<uint64_t>(call.sp() + 0x20, call.reg64(v0));
@@ -835,7 +837,7 @@ afterHdPntSphereTest1:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
         goto secondPoint;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo2)) return;
 afterInitTakeHitInfo2:
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x90));
@@ -847,14 +849,14 @@ afterInitTakeHitInfo2:
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a2, call.sp() + 0x78);
     call.leave(a1, call.read<uint16_t>((call.sp() + 0x5c)));
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle1)) return;
 afterIsInteractiveAVehicle1:
     call.leave(v1, 0x64);
     call.leave(a2, 1);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     if (call.reg64(v0) == 0)
         call.leave64(a2, call.reg64(v1));
     call.leave(t0, call.read<uint16_t>((call.sp() + 0x5c)));
@@ -895,7 +897,7 @@ afterHdPntSphereTest2:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo3)) return;
 afterInitTakeHitInfo3:
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x90));
@@ -907,14 +909,14 @@ afterInitTakeHitInfo3:
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
 afterMathfSubVector2:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a2, call.sp() + 0x7c);
     call.leave(a1, call.read<uint16_t>((call.sp() + 0x5c)));
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle2)) return;
 afterIsInteractiveAVehicle2:
     call.leave(v1, 0x64);
     call.leave(a2, 1);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     if (call.reg64(v0) == 0)
         call.leave64(a2, call.reg64(v1));
     call.leave(t0, call.read<uint16_t>((call.sp() + 0x5c)));

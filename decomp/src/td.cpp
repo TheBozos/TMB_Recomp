@@ -2,6 +2,9 @@
 // from the lifted ones: reads and writes by name, the registers the original leaves at the end) and the sphere test
 // written by hand.
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -47,11 +50,11 @@ TMB_ROUTINE(0x1eeed8, "tdSphereTest__FP8_fvectorffT0", leaf, v0)
 // tdPop(_tdstack *, _hierhead **)
 TMB_ROUTINE(0x1eeba0, "tdPop__FP8_tdstackPP9_hierhead", leaf, v0)
 {
-    const int32_t tdStackIdx = call.read<int32_t>(sym::tdStackIdx);
+    const int32_t tdStackIdx = sdata->tdStackIdx;
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, tdStackIdx, 0x30u));
     if (static_cast<int32_t>(tdStackIdx) <= 0)
     {
-        call.write<int32_t>(sym::tdStackIdx, static_cast<int32_t>(tdStackIdx - 0x1u));
+        sdata->tdStackIdx = static_cast<int32_t>(tdStackIdx - 0x1u);
         call.ret(tdStackIdx - 0x1u);
 
         // The registers the original leaves.
@@ -81,7 +84,7 @@ TMB_ROUTINE(0x1eeba0, "tdPop__FP8_tdstackPP9_hierhead", leaf, v0)
         if (static_cast<int32_t>(value8 - 0x1u) != 0)
         {
             const int32_t value10 = call.read<int32_t>((product + 0x746870u) + 0x10u);
-            const int32_t tdStackIdx2 = call.read<int32_t>(sym::tdStackIdx);
+            const int32_t tdStackIdx2 = sdata->tdStackIdx;
             call.write<int32_t>((product + 0x746870u) + 0x10u, static_cast<int32_t>(value10 + 0x4u));
             call.ret(tdStackIdx2);
             call.retFloat(value6);
@@ -94,8 +97,8 @@ TMB_ROUTINE(0x1eeba0, "tdPop__FP8_tdstackPP9_hierhead", leaf, v0)
         }
         else
         {
-            const int32_t tdStackIdx2 = call.read<int32_t>(sym::tdStackIdx);
-            call.write<int32_t>(sym::tdStackIdx, static_cast<int32_t>(tdStackIdx2 - 0x1u));
+            const int32_t tdStackIdx2 = sdata->tdStackIdx;
+            sdata->tdStackIdx = static_cast<int32_t>(tdStackIdx2 - 0x1u);
             call.ret(tdStackIdx2 - 0x1u);
             call.retFloat(value6);
 
@@ -111,7 +114,7 @@ TMB_ROUTINE(0x1eeba0, "tdPop__FP8_tdstackPP9_hierhead", leaf, v0)
 // tdPush(_hierhead **, _fvector *, unsigned int, _animCharInstance *)
 TMB_ROUTINE(0x1eec38, "tdPush__FPP9_hierheadP8_fvectorUiP17_animCharInstance", leaf, v0)
 {
-    const int32_t tdStackIdx = call.read<int32_t>(sym::tdStackIdx);
+    const int32_t tdStackIdx = sdata->tdStackIdx;
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, tdStackIdx, 0x30u));
     const float value = call.read<float>(call.arg(1));
     const uint8_t tdCurStack_1e = call.read<uint8_t>(sym::tdCurStack + 0x1eu);
@@ -126,7 +129,7 @@ TMB_ROUTINE(0x1eec38, "tdPush__FPP9_hierheadP8_fvectorUiP17_animCharInstance", l
     call.write<int8_t>((product + sym::tdStack.address) + 0x1eu, static_cast<int8_t>(static_cast<uint32_t>(tdCurStack_1e)));
     call.write<float>((product + sym::tdStack.address) + 0x8u, value3);
     call.write<int16_t>((product + sym::tdStack.address) + 0x1au, static_cast<int16_t>(static_cast<uint32_t>(tdCurStack_1a)));
-    call.write<int32_t>(sym::tdStackIdx, static_cast<int32_t>(tdStackIdx + 0x1u));
+    sdata->tdStackIdx = static_cast<int32_t>(tdStackIdx + 0x1u);
     call.ret(sym::tdCurStack.address);
     call.retFloat(value3);
 
@@ -161,7 +164,7 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
     }
     const bool outside = call.reg64(v0) == kOutside;
     call.leave(v1, kOutside);
-    const uint32_t count = call.read<uint32_t>(sym::gNumVols);
+    const uint32_t count = sdata->gNumVols;
     call.leave(v0, count);
     if (!outside)
     {
@@ -187,7 +190,7 @@ TMB_ROUTINE(0x1eeff0, "tdColTriggerNode__FP21_hiercollisiontriggerP8_fvectorP9_t
             call.write<uint16_t>(entry + 6, static_cast<uint16_t>(call.reg(a0)));
         }
         call.leave(v0, count + 1);
-        call.write<uint32_t>(sym::gNumVols, count + 1);
+        sdata->gNumVols = count + 1;
     }
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -210,14 +213,14 @@ TMB_ROUTINE(0x1eeb30, "tdTest__FP8_fvectorP9_tdResult", calls, v0)
     {
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.leave(v0, call.read<uint32_t>(sym::tdEpNode));
+        call.leave(v0, sdata->tdEpNode);
         call.move(s1, a1);
         call.move(s0, a0);
-        call.write<uint32_t>(sym::gNumVols, 0);
+        sdata->gNumVols = 0;
         if (call.reg64(v0) == 0)
             break;
         call.leave(v0, sym::tdCurStack);
-        call.write<uint32_t>(sym::tdStackIdx, 0);
+        sdata->tdStackIdx = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
         call.leave(a0, sym::tdEpNode);
         call.write<uint8_t>(sym::tdCurStack + 0x1e, 0);
         call.move(a1, s0);
@@ -236,7 +239,7 @@ TMB_ROUTINE(0x1eeb30, "tdTest__FP8_fvectorP9_tdResult", calls, v0)
     default:
         break;
     }
-    call.leave(v0, call.read<uint32_t>(sym::gNumVols));
+    call.leave(v0, sdata->gNumVols);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1eeb30, 0x1eeb7cu, 0x1eeb88u);

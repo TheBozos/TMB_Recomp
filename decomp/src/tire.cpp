@@ -1,6 +1,8 @@
 // TMB decompilation: tire, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -1955,7 +1957,7 @@ tire:
     call.write<uint32_t>(call.reg(s0) + 0x38, f[0]);
     if (call.callGuest(8, kHdHatTest, kHatTested)) return;
 hatTested:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     f[20] = f[0];
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x38);
@@ -2014,12 +2016,12 @@ L189e60:
     }
     call.leave(v0, call.reg(v1) - 0xbb8);
     call.leave(v0, call.reg64(v0) < 0x3e8ull);
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     if (call.reg64(v0) == 0)
         goto L189e88;
     call.write<uint8_t>(call.reg(a1) + 0x30, 0);
 L189e84:
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
 L189e88:
     call.leave(v0, 0x1b0000);
     f[1] = call.read<uint32_t>(call.reg(s6) + 8);
@@ -2051,7 +2053,7 @@ L189e88:
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kMessageShown)) return;
 messageShown:
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(a0, 0x150000);
 L189efc:
     call.leave(a1, call.reg(s3) + 0x1e70);
@@ -2059,7 +2061,7 @@ L189efc:
     call.leave(a0, call.reg(a2) + call.reg(a0));
     if (call.callGuest(8, kAttractGetClosestPoint, kPointFound)) return;
 pointFound:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, v0);
     call.move(a1, s3);
     if (call.callGuest(8, kGameGetStartPoint, kRestarted)) return;

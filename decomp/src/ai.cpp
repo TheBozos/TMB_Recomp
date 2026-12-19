@@ -1,6 +1,9 @@
 // TMB decompilation: ai, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -140,7 +143,7 @@ TMB_ROUTINE(0x1078d8, "aiInWeaponRange__7Vehiclei", leaf, v0)
     }
     else
     {
-        const int32_t game = call.read<int32_t>(sym::game);
+        const int32_t game = std::bit_cast<int32_t>(sdata->game);
         const int32_t value3 = call.read<int32_t>((game + 0x1b0000u) + 0x3db0u);
         if (static_cast<int32_t>(value3) == 4)
         {
@@ -245,7 +248,7 @@ TMB_ROUTINE(0x1035f0, "aiOkToHuntUsingLOS__7Vehicle", leaf, v0)
         call.leave(a2, node << 2);
         call.leave(a1, 0x1b3fe0);
         const uint32_t which = call.read<uint32_t>(track + 0x20b4);
-        const uint32_t slot = call.read<uint32_t>(sym::game) + 0x1b3fe0 + (which << 2);
+        const uint32_t slot = sdata->game + 0x1b3fe0 + (which << 2);
         call.leave(v1, slot);
         call.leave(a0, call.read<uint32_t>(target + 0xb8) + (node << 2));
         call.leave(a1, call.read<uint32_t>(slot));
@@ -505,7 +508,7 @@ TMB_ROUTINE(0x105860, "aiDelayAfterTogglingToWeapon__7Vehicle", calls, none)
     constexpr uint32_t kSetAttackState = 0x1068e8;
     call.move(t0, a0);
     const uint32_t self = call.reg(t0);
-    const uint32_t game = call.read<uint32_t>(sym::game) + 0x1b0000;
+    const uint32_t game = sdata->game + 0x1b0000;
     const uint32_t ai = call.read<uint32_t>(self + 0x2004);
     call.leave(a3, ai);
     const int32_t count = call.read<int32_t>(game + 0x3dcc);
@@ -586,7 +589,7 @@ TMB_ROUTINE(0x107888, "aiGetFleeSpot__7Vehiclei", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(a2, a1);
         call.move(s0, a0);
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         call.move(a1, s0);
         if (call.callGuest(8, kPickCruiseZone, kPicked))
             return;
@@ -625,7 +628,7 @@ TMB_ROUTINE(0x1057f8, "aiUsingNonLOSWeapon__7Vehicle", leaf, v0)
     {
         call.leave(v1, call.read<uint32_t>(self + 0x224c));
         const bool special = call.reg64(v1) == 12;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (special)
         {
             call.leave(a0, 4);
@@ -733,7 +736,7 @@ TMB_ROUTINE(0x105330, "aiPickWeapon__7Vehicle", calls, none)
         return;
     }
     call.leave(v0, call.read<uint32_t>(ai + 0x618));
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (call.reg64(v0) != 0)
     {
         call.jumpGuest(kForward);
@@ -833,7 +836,7 @@ TMB_ROUTINE(0x1071a8, "aiStartTurnToNewCruisePoint__7Vehicle", calls, none)
     bool reload = from == kModeSet;
     if (from != kModeSet)
     {
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(v1, 0x1a8000);
         const uint32_t ai = call.read<uint32_t>(self + 0x2004);
         call.leave(a1, ai);
@@ -1572,7 +1575,7 @@ TMB_ROUTINE(0x106908, "aiUpdateBaitMode__7Vehicle", calls, none)
         call.leave(v0, call.read<int32_t>(self + 0x20dc) < 10);
         if (call.reg64(v0) != 0)
             return startTurn();
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         call.leave(v0, 0x1b0000);
         const uint32_t driver = call.read<uint32_t>(self + 0x2008);
         call.leave(a3, driver);
@@ -1758,7 +1761,7 @@ TMB_ROUTINE(0x103968, "aiPerformAmbush__7Vehicle", calls, none)
     if (from == 0)
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         call.leave(v1, 0x1a8000);
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
@@ -1781,14 +1784,14 @@ TMB_ROUTINE(0x103968, "aiPerformAmbush__7Vehicle", calls, none)
                     call.leave(at, kNear);
                     f[0] = kNear;
                     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-                    call.leave(a0, call.read<uint32_t>(sym::game));
+                    call.leave(a0, sdata->game);
                     repick = bozo::fcond(ctx);
                 }
             }
         }
         if (repick)
         {
-            call.leave(a0, call.read<uint32_t>(sym::game));
+            call.leave(a0, sdata->game);
             call.move(a1, s0);
             call.leave(a2, 0);
             if (call.callGuest(8, kPickCruiseZone, kZonePicked))
@@ -2092,7 +2095,7 @@ TMB_ROUTINE(0x100268, "aiSetToStartPoint__7Vehicleb", calls, none)
         }
         else
         {
-            call.leave(v0, call.read<uint32_t>(sym::game));
+            call.leave(v0, sdata->game);
             call.leave(a0, 0x1b0000);
             call.leave(a1, 3);
             call.leave(v0, call.reg(v0) + call.reg(a0));
@@ -2136,7 +2139,7 @@ TMB_ROUTINE(0x100268, "aiSetToStartPoint__7Vehicleb", calls, none)
         call.leave(a1, call.read<uint32_t>(self + 0x2008));
         if (from != kDisabled)
             call.write<uint32_t>(call.reg(a1) + 0x20c, call.reg(v0));
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         call.leave(a1, call.reg(a1) + 0x20c);
         call.leave(a2, 0);
         if (call.callGuest(8, kCheckStartPoint, kChecked))
@@ -2337,7 +2340,7 @@ TMB_ROUTINE(0x103f88, "aiNeedThisPickup__7VehicleP3_cs", calls, none)
     if (from == 0)
     {
         call.open64(0x50, {{s2, 0x20}, {s1, 0x10}, {s3, 0x30}, {s0, 0}, {ra, 0x40}});
-        call.leave(v1, call.read<uint32_t>(sym::game));
+        call.leave(v1, sdata->game);
         call.leave(v0, 0x19be40);
         call.move(s1, a0);
         call.move(s2, a1);
@@ -2353,7 +2356,7 @@ TMB_ROUTINE(0x103f88, "aiNeedThisPickup__7VehicleP3_cs", calls, none)
         call.move(s0, v0);
         call.leave(v0, 5);
         const bool five = call.reg64(s0) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (five)
         {
             call.leave(a0, 0);
@@ -2366,12 +2369,12 @@ TMB_ROUTINE(0x103f88, "aiNeedThisPickup__7VehicleP3_cs", calls, none)
     if (from == kCoinFlipped)
     {
         const bool heads = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (heads)
         {
             call.leave(v0, call.read<uint32_t>(self + 0x22d8));
             const bool clear = call.reg64(v0) == 0;
-            call.leave(v0, call.read<uint32_t>(sym::game));
+            call.leave(v0, sdata->game);
             if (clear)
                 return yes();
         }
@@ -2491,7 +2494,7 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
         call.leave(v0, call.read<uint32_t>(ai + 0x4b0));
         call.leave(v0, static_cast<int32_t>(call.reg(v0)) < 10);
         const bool early = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         bool check = true;
         if (early)
         {
@@ -2519,7 +2522,7 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
                 call.leave(v0, call.read<uint32_t>(target + 0x20d0));
                 call.leave(v0, static_cast<int32_t>(call.reg(v0)) < 1801);
                 const bool young = call.reg64(v0) != 0;
-                call.leave(v0, call.read<uint32_t>(sym::game));
+                call.leave(v0, sdata->game);
                 angle = Angle::pi;
                 if (young)
                 {
@@ -2666,7 +2669,7 @@ TMB_ROUTINE(0x106c68, "aiUpdateFleeMode__7Vehicle", calls, none)
     call.leave(a0, 0);
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         call.leave(v1, 0x1a8000);
         call.leave(v0, call.reg(v0) + call.reg(v1));
         call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
@@ -3043,7 +3046,7 @@ TMB_ROUTINE(0x107cf8, "aiCheckShadowDetonation__7Vehicle", calls, none)
     {
         call.leave(at, kHalf);
         f[20] = kHalf;
-        f[1] = call.read<uint32_t>(sym::SHADOW_RANGE);
+        f[1] = sdata->SHADOW_RANGE;
         f[1] = bozo::fmul(ctx, f[1], f[20]);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         if (!bozo::fcond(ctx))
@@ -3083,7 +3086,7 @@ TMB_ROUTINE(0x107cf8, "aiCheckShadowDetonation__7Vehicle", calls, none)
         f[0] = call.read<uint32_t>(ai + 0x3dc);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
         const bool away = bozo::fcond(ctx);
-        f[0] = call.read<uint32_t>(sym::SHADOW_RANGE);
+        f[0] = sdata->SHADOW_RANGE;
         if (away)
         {
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
@@ -3111,7 +3114,7 @@ TMB_ROUTINE(0x107cf8, "aiCheckShadowDetonation__7Vehicle", calls, none)
         }
         else
         {
-            f[0] = call.read<uint32_t>(sym::SHADOW_RANGE);
+            f[0] = sdata->SHADOW_RANGE;
             f[0] = bozo::fmul(ctx, f[0], f[20]);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
             if (bozo::fcond(ctx))
@@ -3492,7 +3495,7 @@ namespace
         const uint32_t self = call.reg(s0);
         if (from == kFromCar)
         {
-            f[1] = call.read<uint32_t>(sym::GAS_CAN_RANGE);
+            f[1] = sdata->GAS_CAN_RANGE;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
             if (!bozo::fcond(ctx))
                 return finish();
@@ -3553,7 +3556,7 @@ namespace
             f[0] = call.read<uint32_t>(ai + 0x3dc);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
             const bool away = bozo::fcond(ctx);
-            f[0] = call.read<uint32_t>(sym::GAS_CAN_RANGE);
+            f[0] = sdata->GAS_CAN_RANGE;
             if (away)
             {
                 bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
@@ -3574,7 +3577,7 @@ namespace
         call.leave(v0, 0);
         if (bozo::fcond(ctx))
         {
-            f[0] = call.read<uint32_t>(sym::GAS_CAN_RANGE);
+            f[0] = sdata->GAS_CAN_RANGE;
             call.leave(at, kHalf);
             f[1] = kHalf;
             f[0] = bozo::fmul(ctx, f[0], f[1]);
@@ -3589,7 +3592,7 @@ namespace
         }
         else
         {
-            f[0] = call.read<uint32_t>(sym::GAS_CAN_RANGE);
+            f[0] = sdata->GAS_CAN_RANGE;
             bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
             if (bozo::fcond(ctx))
                 call.leave(v0, 1);
@@ -3837,7 +3840,7 @@ TMB_ROUTINE(0x106dc0, "aiUpdateSnipeMode__7Vehicle", calls, none)
     f[0] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(a1) + 0x3f8, f[0]);
 judge:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dcc));
@@ -4034,7 +4037,7 @@ toCruise:
     call.leave(a1, 3);
     if (call.callGuest(8, kDriverSetDrivingMode, kCruising)) return;
 cruising:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s0);
     call.leave(a2, 0);
     if (call.callGuest(8, kGamePickCruiseZone, kZoned)) return;
@@ -4048,7 +4051,7 @@ cruiseMode:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v1) != call.reg64(v0))
         goto restoreS0;
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -4171,7 +4174,7 @@ TMB_ROUTINE(0x1000c0, "aiInit__7Vehicle", calls, none)
     call.write<uint32_t>(call.reg(s0) + 0x580, call.reg(v0));
     if (call.callGuest(8, kVehicleInit, kVehicleDone)) return;
 vehicleDone:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 4);
@@ -4233,7 +4236,7 @@ driverDone:
     call.write<uint32_t>(call.reg(v1) + 0x41c, call.reg(v0));
     if (call.callGuest(8, kAiSetToStartPoint, kPlaced)) return;
 placed:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave(v1, 0x1b0000);
     call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
@@ -4326,7 +4329,7 @@ compareLimit:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
      goto fire;
 facing:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x403c));
@@ -4513,7 +4516,7 @@ halfway:
     call.write<uint32_t>(call.sp() + 8, f[0]);
     if (call.callGuest(8, kMathfAddVector, kMidpoint)) return;
 midpoint:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x190000);
     call.leave64(a0, call.reg64(a0) | 0xbe40ull);
     call.move(a1, sp);
@@ -5483,7 +5486,7 @@ TMB_ROUTINE(0x107228, "aiUpdateHuntMode__7Vehicle", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.move(s0, a0);
@@ -5524,7 +5527,7 @@ toCruise:
     call.leave(a1, 3);
     if (call.callGuest(8, kDriverSetDrivingMode, kCruising)) return;
 cruising:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s0);
     call.leave(a2, 0);
     if (call.callGuest(8, kGamePickCruiseZone, kZoned)) return;
@@ -5537,7 +5540,7 @@ zoned:
     goto range;
 hunting:
     call.leave(v0, 0xffffffff);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(a2) == call.reg64(v0))
         goto zoneCleared;
     call.move(a1, s0);
@@ -5787,7 +5790,7 @@ special:
     call.jumpGuest(kAiCheckSpecialWeaponFiring);
     return;
 delay:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x1b0000);
     f[0] = 0;
     call.leave(v0, call.reg(a1) + call.reg(v0));
@@ -5875,7 +5878,7 @@ attackSet:
     call.leave(a1, 3);
     if (call.callGuest(8, kDriverSetDrivingMode, kCruising)) return;
 cruising:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s0);
     call.leave(a2, 0);
     if (call.callGuest(8, kGamePickCruiseZone, kZoned)) return;
@@ -7112,7 +7115,7 @@ checkEnd:
     call.leave(a1, 3);
     if (call.callGuest(8, kDriverSetDrivingMode, kModeSet)) return;
 modeSet:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s1);
     call.leave(a2, 0);
     if (call.callGuest(8, kGamePickCruiseZone, kZonePicked)) return;
@@ -7237,7 +7240,7 @@ TMB_ROUTINE(0x106f40, "aiUpdateCruiseMode__7Vehicle", calls, none)
     f[0] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(a0) + 0x3f8, f[0]);
 checkGame:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
@@ -7291,10 +7294,10 @@ groupsCounted:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) == 0)
         goto checkEnd;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kGetNumAIsHunting, kHuntersCounted)) return;
 huntersCounted:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(s0, v0);
     if (call.callGuest(8, kGetNumAIInBaitMode, kBaitersCounted)) return;
 baitersCounted:
@@ -7327,7 +7330,7 @@ checkEnd:
     call.leave(a1, 3);
     if (call.callGuest(8, kDriverSetDrivingMode, kCruiseEnded)) return;
 cruiseEnded:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s1);
     call.leave(a2, 0);
     if (call.callGuest(8, kGamePickCruiseZone, kZonePicked)) return;
@@ -7595,7 +7598,7 @@ secondRand:
 scale3f0:
     f[1] = bozo::fadd(ctx, f[20], f[20]);
     f[0] = call.read<uint32_t>(call.reg(t2) + 0x3f0);
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
@@ -7680,7 +7683,7 @@ TMB_ROUTINE(0x105bb0, "aiCheckForGoodShot__7Vehicleff", calls, none)
         return;
     }
     call.open64(0x70, {{s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x40}});
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(s2, 0);
@@ -9549,7 +9552,7 @@ TMB_ROUTINE(0x101d48, "aiTurnAndShoot__7Vehicle", calls, none)
     call.write<uint32_t>(call.sp(), f[0]);
     if (call.callGuest(8, kBoundFAngle, kAngleBounded)) return;
 angleBounded:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(a0, 4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -9987,11 +9990,11 @@ checkHoldKinds:
     }
 hold:
     call.leave(v0, 1);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.write<uint32_t>(call.reg(t0) + 0x294, call.reg(v0));
     goto gameHigh;
 holdByGame:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) == 0)
         goto checkStartHold;
     call.leave(v0, 0x1b0000);
@@ -10052,7 +10055,7 @@ checkGuns:
     call.move(a0, s0);
     if (call.callGuest(8, kAiCheckMachineGuns, kGunsChecked)) return;
 gunsChecked:
-    call.leave(t1, call.read<uint32_t>(sym::game));
+    call.leave(t1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
@@ -10296,7 +10299,7 @@ checkMode4:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 10);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto readRamFlag;
     }
@@ -10461,7 +10464,7 @@ checkCloseShot:
     f[0] = call.read<uint32_t>(call.reg(a2) + 0x2c);
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     if (!bozo::fcond(ctx))
         goto readStateAgain;
     call.leave(v1, 0x1b0000);
@@ -12121,16 +12124,16 @@ TMB_ROUTINE(0x100a38, "aiInitWeaponPreferences__7Vehicle", calls, none)
         return;
     }
     call.move(t4, a0);
-    call.leave(t3, call.read<uint32_t>(sym::HOMING_MISSILE_DAMAGE));
+    call.leave(t3, sdata->HOMING_MISSILE_DAMAGE);
     call.leave(a1, call.read<uint32_t>(call.reg(t4) + 0x2004));
     call.leave(a2, 0x22);
     call.leave(v0, call.read<uint32_t>(call.reg(t4) + 0x20ac));
-    call.leave(t0, call.read<uint32_t>(sym::FIRE_MISSILE_DAMAGE));
+    call.leave(t0, sdata->FIRE_MISSILE_DAMAGE);
     call.leave(a0, call.reg(a1) + 0x320);
-    call.leave(a3, call.read<uint32_t>(sym::POWER_MISSILE_DAMAGE));
-    call.leave(t1, call.read<uint32_t>(sym::GAS_CAN_DAMAGE));
-    call.leave(t2, call.read<uint32_t>(sym::RICOCHET_BOMB_DAMAGE));
-    call.leave(t5, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->POWER_MISSILE_DAMAGE);
+    call.leave(t1, sdata->GAS_CAN_DAMAGE);
+    call.leave(t2, sdata->RICOCHET_BOMB_DAMAGE);
+    call.leave(t5, sdata->game);
     call.leave(at, 0x447a0000); // 1000.0f
     f[2] = call.reg(at);
     f[1] = call.read<uint32_t>(0x4f6f18); // 0.139626f
@@ -12720,7 +12723,7 @@ gotViews:
         call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
         goto drive;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -12752,7 +12755,7 @@ gotPovButton:
         call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
         goto drive;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20c0));
     if (call.callGuest(8, kTogglePOV, kPovToggled)) return;
 povToggled:
@@ -12795,7 +12798,7 @@ gotSplitButton:
 splitToggled:
      if (call.callGuest(8, kViewGetNumViews, kGotViewsAgain)) return;
 gotViewsAgain:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v1, 0x140000);
     call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
     call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));

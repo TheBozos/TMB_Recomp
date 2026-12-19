@@ -2,6 +2,8 @@
 // sbrkr.c, signalr.c): errno cleared, the call, and on -1 with errno set, errno copied into the struct _reent. Written by hand
 // from the lifted routines.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 
 #include <cstdint>
@@ -26,13 +28,13 @@ namespace
             call.leave(reent == s0 ? s1 : s0, 0x500000);
             for (int i = 0; i < args; ++i)
                 call.move(a0 + i, a1 + i);
-            call.write<uint32_t>(sym::errno_, 0);
+            sdata->errno_ = 0;
             if (call.callGuest(8, syscall, returned))
                 return;
         }
         const uint64_t result = call.reg64(v0); // the 64-bit register against -1 (sbrk's pointer too)
         if (result == ~0ull)
-            if (const uint32_t error = call.read<uint32_t>(sym::errno_); error != 0)
+            if (const uint32_t error = sdata->errno_; error != 0)
                 call.write<uint32_t>(call.reg(reent), error); // r->_errno
         call.leave64(v1, result);
         call.leave64(v0, result);

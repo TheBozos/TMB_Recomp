@@ -1,6 +1,9 @@
 // TMB decompilation: hierc, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -11,13 +14,13 @@ using tmb::decomp::Call;
 // hierSetKlod(float)
 TMB_ROUTINE(0x1d5058, "hierSetKlod__Ff", leaf, none)
 {
-    call.write<float>(sym::hierKlod, call.farg(0));
+    sdata->hierKlod = std::bit_cast<uint32_t>(static_cast<float>(call.farg(0)));
 }
 
 // hierGetKlod()
 TMB_ROUTINE(0x1d5060, "hierGetKlod__Fv", leaf, f0)
 {
-    const float hierKlod = call.read<float>(sym::hierKlod);
+    const float hierKlod = std::bit_cast<float>(sdata->hierKlod);
     call.retFloat(hierKlod);
 }
 
@@ -30,7 +33,7 @@ TMB_ROUTINE(0x1d5068, "hierGetBigBufAddr__Fv", leaf, v0)
 // hierDisableFov()
 TMB_ROUTINE(0x1d4e48, "hierDisableFov__Fv", leaf, v0)
 {
-    call.write<int32_t>(sym::gDisableFov, 1);
+    sdata->gDisableFov = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
     call.ret(1u);
 }
 
@@ -43,14 +46,14 @@ TMB_ROUTINE(0x1d4ed8, "hierSetCsEpNode__FP3_csP9_hierhead", leaf, none)
 // hierCsGetList()
 TMB_ROUTINE(0x1d4f20, "hierCsGetList__Fv", leaf, v0)
 {
-    const int32_t csListHead = call.read<int32_t>(sym::csListHead);
+    const int32_t csListHead = std::bit_cast<int32_t>(sdata->csListHead);
     call.ret(csListHead);
 }
 
 // hierSetTraversalCallback(PFP3_csP11_hierobjectPA3_fP8_fvector_v)
 TMB_ROUTINE(0x1d4f40, "hierSetTraversalCallback__FPFP3_csP11_hierobjectPA3_fP8_fvector_v", leaf, none)
 {
-    call.write<int32_t>(sym::gTraversalCallback, static_cast<int32_t>(call.arg(0)));
+    sdata->gTraversalCallback = static_cast<int32_t>(call.arg(0));
 }
 
 // hierSetCameraVehiclePos(_fvector *, int)
@@ -156,7 +159,7 @@ TMB_ROUTINE(0x1d4e58, "csCreate__Fv", calls, v0)
     auto *ctx = call.ctx;
     if (call.from != kInitialised)
     {
-        const int32_t next = call.read<int32_t>(sym::gNextCs);
+        const int32_t next = std::bit_cast<int32_t>(sdata->gNextCs);
         call.leave(v1, static_cast<uint32_t>(next));
         call.open64(0x20, {{ra, 0x10}, {s0, 0}});
         call.leave(v0, next < 800);
@@ -172,9 +175,9 @@ TMB_ROUTINE(0x1d4e58, "csCreate__Fv", calls, v0)
         if (call.callGuest(8, kInitCs, kInitialised))
             return;
     }
-    call.leave(v1, call.read<uint32_t>(sym::gNextCs) + 1);
+    call.leave(v1, sdata->gNextCs + 1);
     call.move(v0, s0);
-    call.write<uint32_t>(sym::gNextCs, call.reg(v1));
+    sdata->gNextCs = call.reg(v1);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1d4e58, 0x1d4e8cu);
@@ -187,7 +190,7 @@ TMB_ROUTINE(0x1d4eb8, "hierCsAddToCsList__FP3_cs", calls, none)
     {
         v0 = 2, a0 = 4
     };
-    call.leave(v0, call.read<uint32_t>(sym::csListHead));
+    call.leave(v0, sdata->csListHead);
     const uint32_t cs = call.reg(a0);
     if (cs == 0)
     {
@@ -195,14 +198,14 @@ TMB_ROUTINE(0x1d4eb8, "hierCsAddToCsList__FP3_cs", calls, none)
         call.tailGuest(0x21d1c8);
         return;
     }
-    call.write<uint32_t>(sym::csListHead, cs);
+    sdata->csListHead = cs;
     call.write<uint32_t>(cs + 0x90, call.reg(v0));
 }
 
 // int hierGetLastGSCtx(void): lastGsCtx.
 TMB_ROUTINE(0x1d28e8, "hierGetLastGSCtx__Fv", leaf, v0)
 {
-    call.ret(call.read<uint32_t>(sym::lastGsCtx));
+    call.ret(sdata->lastGsCtx);
 }
 TMB_WAITS(0x1d28e8);
 
@@ -272,13 +275,13 @@ TMB_ROUTINE(0x1d4ef8, "hierCsPoolInit__Fv", calls, none)
     };
     if (call.from != kDone)
     {
-        call.write<uint32_t>(sym::gNextCs, 0);
+        sdata->gNextCs = 0;
         call.open64(0x10, {{ra, 0}});
-        call.write<uint32_t>(sym::csListHead, 0);
+        sdata->csListHead = 0;
         if (call.callGuest(8, kInitCsListArray, kDone))
             return;
     }
-    call.write<uint32_t>(sym::g_largeCsList, 0);
+    sdata->g_largeCsList = 0;
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x1d4ef8, 0x1d4f0cu);
@@ -449,9 +452,9 @@ TMB_ROUTINE(0x1d4c88, "hierInit__Fv", calls, none)
     f[0] = kOne;
     call.leave(v1, sym::worldCtx);
     call.leave(a0, sym::worldCtx + 0x3c0);
-    call.write<uint32_t>(sym::farPlaneDist, f[2]);
-    call.write<uint32_t>(sym::hierClipRange, f[1]);
-    call.write<uint32_t>(sym::hierKlod, f[0]);
+    sdata->farPlaneDist = f[2];
+    sdata->hierClipRange = f[1];
+    sdata->hierKlod = f[0];
 clearCtx:
     call.write<uint32_t>(call.reg(v1) + 4, 0);
     call.write<uint32_t>(call.reg(v1) + 8, 0);
@@ -478,7 +481,7 @@ clearFx:
             return;
         goto clearFx;
     }
-    call.write<uint32_t>(sym::gDisableFov, 0);
+    sdata->gDisableFov = 0;
     if (call.callGuest(8, kCsPoolInit, kPooled))
         return;
 pooled:
@@ -593,9 +596,9 @@ TMB_ROUTINE(0x1d3d58, "hierTranslateNode__FP14_hiertranslateP14_hierstackinfoP10
 translated:
     {
         const uint32_t node = call.reg(s0), stack = call.reg(s1);
-        call.leave(v0, call.read<uint32_t>(sym::eoCnt) + 1);
+        call.leave(v0, sdata->eoCnt + 1);
         call.leave(a0, call.read<uint32_t>(node + 4));
-        call.write<uint32_t>(sym::eoCnt, call.reg(v0));
+        sdata->eoCnt = call.reg(v0);
         call.leave(v1, call.read<uint16_t>(sym::eoCnt));
         call.write<uint16_t>(stack + 0x12, static_cast<uint16_t>(call.reg(v1)));
         if (call.reg64(a0) != 0)
@@ -609,7 +612,7 @@ translated:
         call.leave(t1, call.read<uint32_t>(stack + 0x20));
         call.leave(a0, node + 0x20);
         call.leave(a1, call.read<uint16_t>(stack + 0x10));
-        call.leave(a3, call.read<uint32_t>(sym::eoCnt));
+        call.leave(a3, sdata->eoCnt);
         call.leave(t0, call.read<uint32_t>(stack + 0x18));
         call.ctx->fu[12] = call.read<uint32_t>(stack + 0x1c);
         if (call.callGuest(8, kPush, kPushed))
@@ -666,9 +669,9 @@ TMB_ROUTINE(0x1d3e00, "hierRotateNode__FP11_hierrotateP10_hierstackPP9_hierhead"
 rotated:
     {
         const uint32_t node = call.reg(s1), stack = call.reg(s0);
-        call.leave(v0, call.read<uint32_t>(sym::eoCnt) + 1);
+        call.leave(v0, sdata->eoCnt + 1);
         call.leave(a0, call.read<uint32_t>(node + 4));
-        call.write<uint32_t>(sym::eoCnt, call.reg(v0));
+        sdata->eoCnt = call.reg(v0);
         call.leave(v1, call.read<uint16_t>(sym::eoCnt));
         call.write<uint16_t>(stack + 0x12, static_cast<uint16_t>(call.reg(v1)));
         if (call.reg64(a0) != 0)
@@ -691,7 +694,7 @@ waited:
         call.leave(a0, call.reg(s1) + 0x54);
         call.leave(a1, call.read<uint16_t>(stack + 0x10));
         call.move(a2, s2);
-        call.leave(a3, call.read<uint32_t>(sym::eoCnt));
+        call.leave(a3, sdata->eoCnt);
         call.leave(t0, call.read<uint32_t>(stack + 0x18));
         call.ctx->fu[12] = call.read<uint32_t>(stack + 0x1c);
         if (call.callGuest(8, kPush, kPushed))
@@ -1136,7 +1139,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
         call.move(s2, a1);
         if (call.reg64(v0) != kLight)
             return close();
-        call.leave(v0, call.read<int32_t>(sym::lensFlareListIndex) < static_cast<int32_t>(kMaxFlares) ? 1 : 0);
+        call.leave(v0, std::bit_cast<int32_t>(sdata->lensFlareListIndex) < static_cast<int32_t>(kMaxFlares) ? 1 : 0);
         if (call.reg64(v0) == 0)
             return close();
         call.move(a0, sp);
@@ -1164,7 +1167,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
             return;
         [[fallthrough]];
     case kTrans:
-        call.leave(a0, call.read<uint32_t>(sym::lensFlareListPtr));
+        call.leave(a0, sdata->lensFlareListPtr);
         call.move(a2, v0);
         call.move(a1, s0);
         if (call.callGuest(8, kAddVector, kPlaced))
@@ -1182,7 +1185,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
         const uint64_t flags = call.read<uint64_t>(call.reg(s1));
         call.leave64(v1, flags);
         call.leave64(v0, flags & kNoFacing);
-        call.leave(a0, call.read<uint32_t>(sym::lensFlareListPtr));
+        call.leave(a0, sdata->lensFlareListPtr);
         if (call.reg64(v0) != 0)
             break;
         call.leave64(v0, flags & kFacing);
@@ -1210,7 +1213,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
         [[fallthrough]];
     case kDotted:
         f[0] ^= 0x80000000u;
-        call.leave(a0, call.read<uint32_t>(sym::lensFlareListPtr));
+        call.leave(a0, sdata->lensFlareListPtr);
         call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
         f[0] = call.read<uint32_t>(call.reg(s1) + 0x3c);
         call.write<uint32_t>(call.reg(a0) + 0x1c, f[0]);
@@ -1234,10 +1237,10 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
     call.write<uint32_t>(flare + 0xc, call.reg(v0));
     call.leave(v1, call.read<uint8_t>(node + 4));
     call.write<uint8_t>(flare + 0x10, static_cast<uint8_t>(call.reg(v1)));
-    call.leave(a0, call.read<uint32_t>(sym::lensFlareListPtr) + kFlareSize);
-    call.leave(v0, call.read<uint32_t>(sym::lensFlareListIndex) + 1);
-    call.write<uint32_t>(sym::lensFlareListPtr, call.reg(a0));
-    call.write<uint32_t>(sym::lensFlareListIndex, call.reg(v0));
+    call.leave(a0, sdata->lensFlareListPtr + kFlareSize);
+    call.leave(v0, sdata->lensFlareListIndex + 1);
+    sdata->lensFlareListPtr = call.reg(a0);
+    sdata->lensFlareListIndex = call.reg(v0);
     close();
 }
 TMB_RESUMES(0x1d4210, 0x1d4260u, 0x1d4270u, 0x1d4284u, 0x1d428cu, 0x1d429cu, 0x1d42acu, 0x1d42e8u, 0x1d42f4u);
@@ -1833,9 +1836,9 @@ nextTest:
     call.move(a0, entry);
     if (call.callGuest(8, kHierGetMatStackAsm, kAfterGetMat)) return;
 afterGetMat:
-    call.leave(a3, call.read<uint32_t>(sym::world));
+    call.leave(a3, sdata->world);
     call.leave(segmentEnd, call.sp() + 0x50);
-    call.leave(v1, call.read<uint32_t>(sym::gCameraVehicle));
+    call.leave(v1, sdata->gCameraVehicle);
     call.move(a0, v0);
     f[1] = call.read<uint32_t>(call.reg(a3) + 0x20);
     call.move(a1, segmentEnd);
@@ -2095,9 +2098,9 @@ TMB_ROUTINE(0x1d29b0, "hier2p__Fi", calls, none)
     call.leave(v1, call.reg(view) << 4);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.write<uint32_t>(call.sp() + 0x80, f[20]);
-    call.write<uint32_t>(sym::eoCnt, 0);
-    call.write<uint32_t>(sym::gCameraVehicle, call.reg(v1));
-    call.write<uint32_t>(sym::lastGsCtx, 0);
+    sdata->eoCnt = 0;
+    sdata->gCameraVehicle = call.reg(v1);
+    sdata->lastGsCtx = 0;
     call.leave(at, 0x70000000); // the scratchpad
     call.write<uint32_t>(call.reg(at) + 0x2b8, 0);
     call.leave(at, 0x70000000); // the scratchpad
@@ -2174,17 +2177,17 @@ afterTexmCacheForAsm:
     call.leave(v1, call.reg(v1) + 0x1220); // worldCtx
     call.leave(v0, 0x70000000);
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x308));
-    call.write<uint32_t>(sym::hier2ndDmaPtr, call.reg(v0));
+    sdata->hier2ndDmaPtr = call.reg(v0);
     call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.write<uint32_t>(sym::world, call.reg(a0));
+    sdata->world = call.reg(a0);
     if (call.callGuest(8, kPlightGetParaLight, kAfterPlightGetParaLight)) return;
 afterPlightGetParaLight:
     call.move(s0, v0);
     if (call.callGuest(8, kFogGetFarClipRange, kAfterFogGetFarClipRange)) return;
 afterFogGetFarClipRange:
-    f[13] = call.read<uint32_t>(sym::hierKlod);
+    f[13] = sdata->hierKlod;
     call.move(a1, s0);
-    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a0, sdata->world);
     f[12] = f[0];
     if (call.callGuest(8, kHierCacheForAsm, kAfterHierCacheForAsm)) return;
 afterHierCacheForAsm:
@@ -2197,14 +2200,14 @@ afterPlightIsActive2:
     call.leave(v1, 1);
     call.leave(at, 0x70000000); // the scratchpad
     call.write<uint32_t>(call.reg(at) + 0x9c, call.reg(v0));
-    call.write<uint32_t>(sym::firstDmaObj, call.reg(v1));
+    sdata->firstDmaObj = call.reg(v1);
     call.leave(at, 0x70000000); // the scratchpad
     call.write<uint32_t>(call.reg(at) + 0x70, call.reg(v1));
     call.leave(at, 0x70000000); // the scratchpad
     call.write<uint32_t>(call.reg(at) + 0x38, 0);
     /* no caches, no pipeline to drain */
     /* no caches, no pipeline to drain */
-    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a0, sdata->world);
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 4));
     if (call.reg64(v1) == 0)
     {
@@ -2222,12 +2225,12 @@ afterPlightIsActive2:
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 4));
     if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree1Update)) return;
 afterTree1Update:
-    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.leave(v0, sdata->world);
     call.move(a1, view);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 4));
     if (call.callGuest(8, kHierTraverseAsm, kAfterTree1)) return;
 afterTree1:
-    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a0, sdata->world);
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
 tree2:
     if (call.reg64(v1) == 0)
@@ -2246,12 +2249,12 @@ tree2:
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 8));
     if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree2Update)) return;
 afterTree2Update:
-    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.leave(v0, sdata->world);
     call.move(a1, view);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
     if (call.callGuest(8, kHierTraverseAsm, kAfterTree2)) return;
 afterTree2:
-    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a0, sdata->world);
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xc));
 tree3:
     if (call.reg64(v1) == 0)
@@ -2270,12 +2273,12 @@ tree3:
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0xc));
     if (call.callGuest(8, kHierCsUpdateAsm, kAfterTree3Update)) return;
 afterTree3Update:
-    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.leave(v0, sdata->world);
     call.move(a1, view);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
     if (call.callGuest(8, kHierTraverseAsm, kAfterTree3)) return;
 afterTree3:
-    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a0, sdata->world);
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
 root:
     if (call.reg64(v0) == 0)
@@ -2459,7 +2462,7 @@ afterViewIsRearView2:
     f[12] = call.reg(at);
     if (call.callGuest(8, kFogAdjust, kAfterFogBackRear)) return;
 afterFogBackRear:
-    call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+    call.leave(a0, sdata->lensFlareListIndex);
     goto lensFlares;
 fogBackViews:
     if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews2)) return;
@@ -2467,14 +2470,14 @@ afterViewGetNumViews2:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+        call.leave(a0, sdata->lensFlareListIndex);
         goto lensFlares;
     }
     call.leave(at, 0x3fa00000); // 1.25f
     f[12] = call.reg(at);
     if (call.callGuest(8, kFogAdjust, kAfterFogBackViews)) return;
 afterFogBackViews:
-    call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+    call.leave(a0, sdata->lensFlareListIndex);
 lensFlares:
     call.move(a1, view);
     if (call.callGuest(8, kParticleSetLensFlareNumEntries, kAfterParticleSetLensFlareNumEntries)) return;
@@ -3098,10 +3101,10 @@ scale:
     call.move(a0, s1);
     if (call.callGuest(8, kHierScaleNode, kScaled)) return;
 scaled:
-    call.leave(v0, call.read<uint32_t>(sym::eoCnt));
+    call.leave(v0, sdata->eoCnt);
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(sym::eoCnt, call.reg(v0));
+    sdata->eoCnt = call.reg(v0);
     call.leave(v1, call.read<uint16_t>(sym::eoCnt));
     call.leave(at, 0x70000000); // the scratchpad
     call.write<uint16_t>(call.reg(at) + 0x12, call.reg(v1));
@@ -3168,11 +3171,11 @@ animTransDone:
     if (call.callGuest(8, kVu0HierRotateAsm, kAnimRotated))
         return;
 animRotated:
-    call.leave(v1, call.read<uint32_t>(sym::eoCnt));
+    call.leave(v1, sdata->eoCnt);
     call.leave(a0, 0x70000000);
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x20));
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::eoCnt, call.reg(v1));
+    sdata->eoCnt = call.reg(v1);
     call.leave(v0, call.read<uint16_t>(sym::eoCnt));
     call.leave(at, 0x70000000); // the scratchpad
     call.write<uint16_t>(call.reg(at) + 0x12, call.reg(v0));
@@ -3562,7 +3565,7 @@ haveEo:
     call.leave(a0, call.read<uint16_t>((call.reg(stack) + 0x10)));
     if (call.callGuest(8, kHierGetMatStackAsm, kHaveMatrix)) return;
 haveMatrix:
-    call.leave(a3, call.read<uint32_t>(sym::world));
+    call.leave(a3, sdata->world);
     call.move(a0, v0);
     f[12] = call.read<uint32_t>(call.reg(obj) + 0x1c);
     call.move(a2, s0);
@@ -3571,7 +3574,7 @@ haveMatrix:
     call.leave(t0, call.read<uint32_t>(call.reg(info) + 0x38));
     if (call.callGuest(8, kPlightInObject, kLightsDone)) return;
 lightsDone:
-    call.leave(v0, call.read<uint32_t>(sym::lastGsCtx));
+    call.leave(v0, sdata->lastGsCtx);
     if (call.reg64(alphaPacket) == 0)
         goto opaqueCtx;
     call.leave(a1, call.read<uint32_t>(call.reg(stack) + 0x18));
@@ -3583,7 +3586,7 @@ opaqueCtx:
         call.leave(a1, 0);
         goto addObject;
     }
-    call.write<uint32_t>(sym::lastGsCtx, call.reg(a1));
+    sdata->lastGsCtx = call.reg(a1);
 addObject:
     call.move(a0, packet);
     if (call.reg64(alphaPacket) == 0)
@@ -3627,11 +3630,11 @@ addOpaque:
     call.leave(a3, 0 < call.reg64(a3));
     if (call.callGuest(8, kPktAddVu1Obj, kOpaqueAdded)) return;
 opaqueAdded:
-    call.leave(v1, call.read<uint32_t>(sym::firstDmaObj));
+    call.leave(v1, sdata->firstDmaObj);
     call.leave(v0, 0);
     if (call.reg64(v1) == 0)
         goto flushCheck;
-    call.write<uint32_t>(sym::firstDmaObj, 0);
+    sdata->firstDmaObj = 0;
     goto vifChecked;
 flushCheck:
     call.leave(v0, 0x70000000);
@@ -3737,11 +3740,11 @@ TMB_ROUTINE(0x1d28f0, "hier2pFlushDma__Fv", calls, none)
         return;
     }
     call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
-    call.write<uint32_t>(sym::objsInPacket, 0);
+    sdata->objsInPacket = 0;
     call.leave(a0, 1);
     call.leave(s3, kD1Qwc);
     call.leave(s1, kD1Tadr);
-    call.write<uint32_t>(sym::objsInAlphaPacket, 0);
+    sdata->objsInAlphaPacket = 0;
     call.leave(s0, 0x10000000);
     if (call.callGuest(8, kDisableDmac, kDmacOff)) return;
 dmacOff:
@@ -3773,7 +3776,7 @@ synced:
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kSecondSynced)) return;
 secondSynced:
-    call.leave(v1, call.read<uint32_t>(sym::hier2ndDmaPtr));
+    call.leave(v1, sdata->hier2ndDmaPtr);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2988))
         tmb::decomp::lifted::st<uint32_t>(call, call.reg(s3), 0); // kD1Qwc
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d298c))
@@ -3977,10 +3980,10 @@ dmacOff:
     call.leave(v1, 0x4c0000);
     call.leave(v0, call.reg(s4) << 4);
     call.leave(v1, call.reg(v1) + 0x4900); // cameraVehiclePos
-    call.write<uint32_t>(sym::eoCnt, 0);
+    sdata->eoCnt = 0;
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(sym::lastGsCtx, 0);
-    call.write<uint32_t>(sym::gCameraVehicle, call.reg(v0));
+    sdata->lastGsCtx = 0;
+    sdata->gCameraVehicle = call.reg(v0);
     call.move(a0, s4);
     call.leave(at, 0x70000000); // 1.58456e+29f
     call.write<uint32_t>(call.reg(at) + 0x2b8, 0);
@@ -3990,8 +3993,8 @@ dmacOff:
     call.write<uint32_t>(call.reg(at) + 0x6c, 0);
     call.leave(at, 0x70000000); // 1.58456e+29f
     call.write<uint32_t>(call.reg(at) + 0x68, 0);
-    call.write<uint32_t>(sym::objsInPacket, 0);
-    call.write<uint32_t>(sym::objsInAlphaPacket, 0);
+    sdata->objsInPacket = 0;
+    sdata->objsInAlphaPacket = 0;
     if (call.callGuest(8, kViewIsRearView, kRearViewChecked)) return;
 rearViewChecked:
     if (call.reg64(v0) == 0)
@@ -4112,15 +4115,15 @@ texmCached:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(v1)));
     call.leave(v0, call.reg(v0) + 0x1220); // worldCtx
     call.leave(a0, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::world, call.reg(a0));
+    sdata->world = call.reg(a0);
     if (call.callGuest(8, kPlightGetParaLight, kGotParaLight)) return;
 gotParaLight:
     call.move(s0, v0);
     if (call.callGuest(8, kFogGetFarClipRange, kGotFarClip)) return;
 gotFarClip:
-    f[13] = call.read<uint32_t>(sym::hierKlod);
+    f[13] = sdata->hierKlod;
     call.move(a1, s0);
-    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a0, sdata->world);
     f[12] = f[0];
     if (call.callGuest(8, kHierCacheForAsm, kHierCached)) return;
 hierCached:
@@ -4132,12 +4135,12 @@ gotGsCtx:
 lightFlag:
     call.leave(at, 0x70000000); // 1.58456e+29f
     call.write<uint32_t>(call.reg(at) + 0x9c, call.reg(v0));
-    call.write<uint32_t>(sym::firstDmaObj, call.reg(s3));
+    sdata->firstDmaObj = call.reg(s3);
     call.leave(at, 0x70000000); // 1.58456e+29f
     call.write<uint32_t>(call.reg(at) + 0x38, 0);
     /* no caches, no pipeline to drain */
     /* no caches, no pipeline to drain */
-    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a0, sdata->world);
     call.leave(a1, call.read<uint32_t>(call.reg(a0) + 4));
     if (call.reg64(a1) == 0)
     {
@@ -4155,12 +4158,12 @@ lightFlag:
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 4));
     if (call.callGuest(8, kHierCsUpdateAsm, kTree1Updated)) return;
 tree1Updated:
-    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.leave(v0, sdata->world);
     call.move(a1, s4);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 4));
     if (call.callGuest(8, kHierTraverseAsm, kTree1Drawn)) return;
 tree1Drawn:
-    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a0, sdata->world);
     call.leave(a1, call.read<uint32_t>(call.reg(a0) + 8));
 tree2:
     if (call.reg64(a1) == 0)
@@ -4179,12 +4182,12 @@ tree2:
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 8));
     if (call.callGuest(8, kHierCsUpdateAsm, kTree2Updated)) return;
 tree2Updated:
-    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.leave(v0, sdata->world);
     call.move(a1, s4);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
     if (call.callGuest(8, kHierTraverseAsm, kTree2Drawn)) return;
 tree2Drawn:
-    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a0, sdata->world);
     call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0xc));
 tree3:
     if (call.reg64(a1) == 0)
@@ -4203,12 +4206,12 @@ tree3:
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0xc));
     if (call.callGuest(8, kHierCsUpdateAsm, kTree3Updated)) return;
 tree3Updated:
-    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.leave(v0, sdata->world);
     call.move(a1, s4);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
     if (call.callGuest(8, kHierTraverseAsm, kTree3Drawn)) return;
 tree3Drawn:
-    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a0, sdata->world);
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
 root:
     if (call.reg64(v0) == 0)
@@ -4285,8 +4288,8 @@ counts:
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x6c));
     call.leave(v1, 0x70000000);
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x68));
-    call.write<uint32_t>(sym::objsInPacket, call.reg(v0));
-    call.write<uint32_t>(sym::objsInAlphaPacket, call.reg(v1));
+    sdata->objsInPacket = call.reg(v0);
+    sdata->objsInAlphaPacket = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto alpha;
     if (call.reg64(v1) == 0)
@@ -4361,11 +4364,11 @@ nextTexture:
         if (call.checkpoint(32, kTexture)) return;
         goto texture;
     }
-    call.leave(v0, call.read<uint32_t>(sym::objsInAlphaPacket));
+    call.leave(v0, sdata->objsInAlphaPacket);
     goto nextBin;
 emptyBin:
     call.leave(s1, call.reg(a1) + 1);
-    call.leave(v0, call.read<uint32_t>(sym::objsInAlphaPacket));
+    call.leave(v0, sdata->objsInAlphaPacket);
 nextBin:
     call.move(a1, s1);
     call.leave(v0, call.reg64(a1) < call.reg64(v0));
@@ -4427,7 +4430,7 @@ rearViewChecked2:
     f[12] = call.reg(at);
      if (call.callGuest(8, kFogAdjust, kRearFogBack)) return;
 rearFogBack:
-    call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+    call.leave(a0, sdata->lensFlareListIndex);
     goto flareCount;
 notRearView2:
      if (call.callGuest(8, kViewGetNumViews, kGotViews2)) return;
@@ -4435,14 +4438,14 @@ gotViews2:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+        call.leave(a0, sdata->lensFlareListIndex);
         goto flareCount;
     }
     call.leave(at, 0x3fa00000); // 1.25f
     f[12] = call.reg(at);
      if (call.callGuest(8, kFogAdjust, kFogBackSet)) return;
 fogBackSet:
-    call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+    call.leave(a0, sdata->lensFlareListIndex);
 flareCount:
     call.move(a1, s4);
     if (call.callGuest(8, kParticleSetLensFlareNumEntries, kFlaresSet)) return;

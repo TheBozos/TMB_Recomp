@@ -1,5 +1,8 @@
 // TMB decompilation: uimemcard. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -150,7 +153,7 @@ TMB_ROUTINE(0x19edd0, "prep__9UiMemCard", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.move(s1, a0);
         call.leave(s0, memo_kCard);
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.write<uint32_t>(call.reg(s1) + 0x120, 0);
         call.write<uint32_t>(call.reg(s1) + 0x140, 0);
         call.leave(a0, shell + memo_kCard);
@@ -160,7 +163,7 @@ TMB_ROUTINE(0x19edd0, "prep__9UiMemCard", calls, none)
     }
     case kPrepped:
         call.leave(a1, 0);
-        call.leave(a0, call.read<uint32_t>(sym::shell) + call.reg(s0));
+        call.leave(a0, sdata->shell + call.reg(s0));
         if (call.callGuest(8, memo_kGetCardInfo, kInfo))
             return;
         [[fallthrough]];
@@ -375,7 +378,7 @@ TMB_ROUTINE(0x19f408, "calcCurSaveSize__9UiMemCard", calls, none)
         call.leave(a1, call.sp());
         call.move(s0, a0);
         call.leave(s1, memo_kCard);
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.write<uint32_t>(call.reg(s0) + 0xb0, 0);
         call.leave(a0, shell + memo_kCard);
         if (call.callGuest(8, memo_kTwistedDirExists, kDirectory))
@@ -391,7 +394,7 @@ TMB_ROUTINE(0x19f408, "calcCurSaveSize__9UiMemCard", calls, none)
         call.leave(a0, call.read<int32_t>(call.reg(s0) + 0x4));
         call.leave(v1, 3);
         call.write<uint32_t>(call.reg(s0) + 0xb0, 0x4f);
-        call.leave(a0, call.read<uint32_t>(sym::shell) + call.reg(s1));
+        call.leave(a0, sdata->shell + call.reg(s1));
         if (call.callGuest(8, memo_kGlobalExists, kGlobal))
             return;
         [[fallthrough]];
@@ -407,7 +410,7 @@ TMB_ROUTINE(0x19f408, "calcCurSaveSize__9UiMemCard", calls, none)
             call.leave(v1, call.read<int32_t>(self + 0x4));
             call.write<uint32_t>(self + 0xb0, size);
         }
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(v0, shell);
         call.leave(a0, shell + memo_kCard);
         if (call.callGuest(8, memo_kCoopExists, kCoop))
@@ -456,7 +459,7 @@ TMB_ROUTINE(0x1a3760, "selectSaveSlot__9UiMemCard", calls, none)
     if (call.from != kListed)
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        const uint32_t mode = call.read<uint32_t>(sym::shell) + 0x18000;
+        const uint32_t mode = sdata->shell + 0x18000;
         call.leave(v1, mode);
         call.move(s0, a0);
         const uint64_t attract = static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(mode + 0x235c))) ^ 4;
@@ -604,7 +607,7 @@ TMB_ROUTINE(0x19e6f8, "showButtonPrompt__9UiMemCard", calls, none)
     }
 switched:
     {
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(v0, shell);
         call.leave(a1, position);
         call.leave(a0, call.read<uint32_t>(shell + kHierSwitch));
@@ -878,7 +881,7 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
         call.leave(s1, memo_kCard);
         call.move(s3, a1);
         call.move(s0, a0);
-        call.leave(a0, call.read<int32_t>(sym::shell));
+        call.leave(a0, std::bit_cast<int32_t>(sdata->shell));
         break;
     case kAsk:
         break;
@@ -904,7 +907,7 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
         }
         if (step <= 1)
         {
-            call.leave(a0, call.read<int32_t>(sym::shell));
+            call.leave(a0, std::bit_cast<int32_t>(sdata->shell));
             call.move(s2, v0);
             call.leave(a1, call.sp());
             call.leave(a0, call.reg(a0) + call.reg(s1));
@@ -913,7 +916,7 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
         }
         step = 0;
         const bool same = call.reg64(s2) == call.reg64(v0);
-        call.leave(a0, call.read<int32_t>(sym::shell));
+        call.leave(a0, std::bit_cast<int32_t>(sdata->shell));
         if (same)
             break;
         if (call.checkpoint(32, kAsk))
@@ -922,7 +925,7 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
     if (call.reg64(s3) != 0)
         call.write<uint32_t>(call.reg(s3), call.reg(s2));
     {
-        const uint32_t card = call.read<uint32_t>(sym::shell) + memo_kCard;
+        const uint32_t card = sdata->shell + memo_kCard;
         call.leave(v1, memo_kCard);
         call.leave(v0, card);
         call.leave(a0, call.read<int32_t>(card + 0x40));
@@ -1206,7 +1209,7 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
     case 0:
     {
         call.open64(kFrame, {{s1, 0x20}, {s0, 0x10}, {ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}});
-        const uint32_t level = call.read<uint32_t>(sym::shell) + 0x18000;
+        const uint32_t level = sdata->shell + 0x18000;
         call.leave(s1, 0x18000);
         call.leave(a1, sym::Shell_m_nextLevelMap);
         call.move(s0, a0);
@@ -1236,7 +1239,7 @@ TMB_ROUTINE(0x1a2c98, "selectLevel__9UiMemCard", calls, v0)
         call.leave(v0, 0x420000);
         if (one)
         {
-            const uint32_t level = call.read<uint32_t>(sym::shell) + call.reg(s1);
+            const uint32_t level = sdata->shell + call.reg(s1);
             call.leave(v1, level);
             call.leave(v0, 1);
             call.write<uint32_t>(call.reg(s0) + 0xc8, 1);
@@ -1355,7 +1358,7 @@ sized:
             goto done;
         }
         const uint32_t selection = call.read<uint32_t>(self + 0xbc) << 2;
-        const uint32_t level = call.read<uint32_t>(sym::shell) + 0x18000;
+        const uint32_t level = sdata->shell + 0x18000;
         call.leave(v1, 0x18000);
         call.leave(a3, 1);
         call.leave(a0, call.sp() + selection);
@@ -1429,7 +1432,7 @@ TMB_ROUTINE(0x1a3040, "chooseToSave__9UiMemCard", calls, v0)
         call.move(a0, s0);
         call.write<uint32_t>(call.reg(s0) + 0xd0, 0);
         call.leave(a1, 1);
-        call.write<uint32_t>(sym::triangle_btn, 0);
+        sdata->triangle_btn = 0;
         if (call.callGuest(8, kSetMaxSelect, kOneSelection))
             return;
         [[fallthrough]];
@@ -1536,7 +1539,7 @@ sized:
             goto done;
         }
         call.leave(v0, call.read<int32_t>(self + 0x124));
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(v1, shell);
         if (call.reg64(v0) == 0)
         {
@@ -1628,12 +1631,12 @@ TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
         call.leave(v0, call.read<int32_t>(self + 0x130));
         if (call.reg64(v0) != 0)
             goto done;
-        call.leave(v0, call.read<int32_t>(sym::up_btn));
+        call.leave(v0, std::bit_cast<int32_t>(sdata->up_btn));
         call.write<uint32_t>(self + 0x144, 0);
         if (call.reg64(v0) == 0)
         {
             const bool held = call.read<int32_t>(self + 0x138) != 0;
-            call.leave(v0, call.read<int32_t>(sym::down_btn));
+            call.leave(v0, std::bit_cast<int32_t>(sdata->down_btn));
             if (!held)
                 goto down;
         }
@@ -1646,23 +1649,23 @@ TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
             call.write<uint32_t>(self + 0xbc, call.reg(v0));
         }
         call.leave64(v0, (static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(self + 0xac))) ^ 1) & 1);
-        call.leave(a2, call.read<int32_t>(sym::shell));
+        call.leave(a2, std::bit_cast<int32_t>(sdata->shell));
         if (call.reg64(v0) != 0 &&
             memo_menuSound(call, 1, 0x2b, kUpSfx, kUpRt, sym::down_btn))
             return;
-        call.leave(v0, call.read<int32_t>(sym::down_btn));
+        call.leave(v0, std::bit_cast<int32_t>(sdata->down_btn));
         goto down;
     }
     case kUpSfx:
     case kUpRt:
-        call.leave(v0, call.read<int32_t>(sym::down_btn));
+        call.leave(v0, std::bit_cast<int32_t>(sdata->down_btn));
     down:
     {
         const uint32_t self = call.reg(s0);
         if (call.reg64(v0) == 0)
         {
             const bool held = call.read<int32_t>(self + 0x13c) != 0;
-            call.leave(v0, call.read<int32_t>(sym::triangle_btn));
+            call.leave(v0, std::bit_cast<int32_t>(sdata->triangle_btn));
             if (!held)
                 goto triangle;
         }
@@ -1674,18 +1677,18 @@ TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
             call.write<uint32_t>(self + 0xbc, 0);
         call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(self + 0xac))) & 2);
         const bool quiet = call.reg64(v0) != 0;
-        call.leave(v0, call.read<int32_t>(sym::triangle_btn));
+        call.leave(v0, std::bit_cast<int32_t>(sdata->triangle_btn));
         if (quiet)
             goto triangle;
-        call.leave(a2, call.read<int32_t>(sym::shell));
+        call.leave(a2, std::bit_cast<int32_t>(sdata->shell));
         if (memo_menuSound(call, 0, 0x2c, kDownSfx, kDownRt, sym::triangle_btn))
             return;
-        call.leave(v0, call.read<int32_t>(sym::triangle_btn));
+        call.leave(v0, std::bit_cast<int32_t>(sdata->triangle_btn));
         goto triangle;
     }
     case kDownSfx:
     case kDownRt:
-        call.leave(v0, call.read<int32_t>(sym::triangle_btn));
+        call.leave(v0, std::bit_cast<int32_t>(sdata->triangle_btn));
     triangle:
     {
         const uint32_t self = call.reg(s0);
@@ -1693,7 +1696,7 @@ TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
         if (call.reg64(v0) == 0)
         {
             const bool held = call.read<int32_t>(self + 0x140) != 0;
-            call.leave(v0, call.read<int32_t>(sym::x_btn));
+            call.leave(v0, std::bit_cast<int32_t>(sdata->x_btn));
             if (!held)
                 goto x;
         }
@@ -1733,13 +1736,13 @@ TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
             {
                 call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int32_t>(self + 0xac))) & 8);
                 const bool quiet = call.reg64(v0) != 0;
-                call.leave(v0, call.read<int32_t>(sym::x_btn));
+                call.leave(v0, std::bit_cast<int32_t>(sdata->x_btn));
                 if (quiet)
                     goto x;
-                call.leave(a2, call.read<int32_t>(sym::shell));
+                call.leave(a2, std::bit_cast<int32_t>(sdata->shell));
                 if (memo_menuSound(call, 3, 0x2d, kBackSfx, kBackRt, sym::x_btn))
                     return;
-                call.leave(v0, call.read<int32_t>(sym::x_btn));
+                call.leave(v0, std::bit_cast<int32_t>(sdata->x_btn));
                 goto x;
             }
             if (call.checkpoint(32, kBack))
@@ -1753,7 +1756,7 @@ TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
     case kReset:
     {
         const uint32_t self = call.reg(s0);
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(a2, shell);
         call.write<uint32_t>(self + 0xc8, 0);
         call.leave(v1, shell + call.reg(s1));
@@ -1778,7 +1781,7 @@ TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
     }
     case kBackSfx:
     case kBackRt:
-        call.leave(v0, call.read<int32_t>(sym::x_btn));
+        call.leave(v0, std::bit_cast<int32_t>(sdata->x_btn));
     x:
     {
         if (call.reg64(v0) == 0)
@@ -1789,7 +1792,7 @@ TMB_ROUTINE(0x19ee30, "handleInput__9UiMemCard", calls, none)
         call.write<uint32_t>(self + 0x144, 1);
         if (call.reg64(v0) != 0)
             goto done;
-        call.leave(a2, call.read<int32_t>(sym::shell));
+        call.leave(a2, std::bit_cast<int32_t>(sdata->shell));
         if (memo_menuSound(call, 2, 0x2a, kXSfx, kXRt, 0))
             return;
         goto done;
@@ -1883,31 +1886,31 @@ TMB_ROUTINE(0x1a24f0, "chooseSpOrCoop__9UiMemCard", calls, v0)
         if (!ok)
             goto done;
         const bool known = call.read<int32_t>(call.reg(s1) + 0x108) != 0;
-        call.leave(v0, call.read<int32_t>(sym::spExists_1013));
+        call.leave(v0, sdata->spExists_1013);
         if (known)
             goto exists;
         call.leave(s0, memo_kCard);
         call.leave(a1, call.sp());
-        call.leave(a0, call.read<uint32_t>(sym::shell) + memo_kCard);
+        call.leave(a0, sdata->shell + memo_kCard);
         if (call.callGuest(8, kDoesTwistedSaveExist, kSpChecked))
             return;
         [[fallthrough]];
     }
     case kSpChecked:
-        call.leave(a0, call.read<uint32_t>(sym::shell) + call.reg(s0));
-        call.write<uint32_t>(sym::spExists_1013, call.reg(v0));
+        call.leave(a0, sdata->shell + call.reg(s0));
+        sdata->spExists_1013 = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
         if (call.callGuest(8, memo_kCoopExists, kCoopChecked))
             return;
         [[fallthrough]];
     case kCoopChecked:
         call.leave(v1, 1);
-        call.write<uint32_t>(sym::coopExists_1014, call.reg(v0));
+        sdata->coopExists_1014 = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
         call.write<uint32_t>(call.reg(s1) + 0x108, 1);
-        call.leave(v0, call.read<int32_t>(sym::spExists_1013));
+        call.leave(v0, sdata->spExists_1013);
     exists:
     {
         const bool sp = call.reg64(v0) != 0;
-        call.leave(v0, call.read<int32_t>(sym::coopExists_1014));
+        call.leave(v0, sdata->coopExists_1014);
         const uint32_t self = call.reg(s1);
         if (sp && call.reg64(v0) != 0)
         {
@@ -2073,7 +2076,7 @@ TMB_ROUTINE(0x1a24f0, "chooseSpOrCoop__9UiMemCard", calls, v0)
     {
         const uint32_t self = call.reg(s1);
         const bool chosen = call.reg64(v0) != 0;
-        call.leave(v0, call.read<int32_t>(sym::spExists_1013));
+        call.leave(v0, sdata->spExists_1013);
         if (!chosen)
         {
             call.leave(v0, 0);
@@ -2082,7 +2085,7 @@ TMB_ROUTINE(0x1a24f0, "chooseSpOrCoop__9UiMemCard", calls, v0)
         const bool sp = call.reg64(v0) != 0;
         if (sp)
         {
-            call.leave(v0, call.read<int32_t>(sym::coopExists_1014));
+            call.leave(v0, sdata->coopExists_1014);
             const bool coop = call.reg64(v0) != 0;
             call.leave(v0, 1);
             if (coop)
@@ -2095,9 +2098,9 @@ TMB_ROUTINE(0x1a24f0, "chooseSpOrCoop__9UiMemCard", calls, v0)
             }
         }
         else
-            call.leave(v0, call.read<int32_t>(sym::coopExists_1014));
+            call.leave(v0, sdata->coopExists_1014);
         call.leave(v0, call.read<int32_t>(self + 0xcc));
-        if (call.reg64(v0) != 0 || call.read<int32_t>(sym::coopExists_1014) != 0)
+        if (call.reg64(v0) != 0 || sdata->coopExists_1014 != 0)
         {
             call.leave(v0, 0);
             goto done;
@@ -2431,7 +2434,7 @@ TMB_ROUTINE(0x19ea48, "saveEndurance__9UiMemCardi", calls, none)
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
         const uint32_t pending = call.read<uint32_t>(self + 0x10c);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (pending == 0)
             goto loop;
         call.leave(v1, draf_uimemcardShellPart);
@@ -2520,7 +2523,7 @@ TMB_ROUTINE(0x19eb78, "saveGame__9UiMemCardi", calls, none)
             return;
         [[fallthrough]];
     case kPrepared:
-        call.leave(a2, call.read<uint32_t>(sym::shell));
+        call.leave(a2, sdata->shell);
         call.leave(a1, 1);
         draf_uimemcardClearStart(call);
         [[fallthrough]];
@@ -2655,7 +2658,7 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
         if (call.reg64(v0) == 0)
             goto failed;
         call.leave(s2, memo_kCard);
-        call.leave(a0, call.read<uint32_t>(sym::shell));
+        call.leave(a0, sdata->shell);
         [[fallthrough]];
     case kInfo:
     info:
@@ -2665,7 +2668,7 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
             return;
         [[fallthrough]];
     case kFirstRead:
-        call.leave(a0, call.read<uint32_t>(sym::shell));
+        call.leave(a0, sdata->shell);
         call.move(s0, v0);
         call.leave(a1, sym::size_1007);
         call.leave(a0, call.reg(a0) + call.reg(s2));
@@ -2675,7 +2678,7 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
     case kSecondRead:
     {
         const bool differ = call.reg64(s0) != call.reg64(v0);
-        call.leave(a0, call.read<uint32_t>(sym::shell));
+        call.leave(a0, sdata->shell);
         if (differ)
         {
             if (call.checkpoint(32, kInfo))
@@ -2690,7 +2693,7 @@ TMB_ROUTINE(0x1a2338, "checkSizeRemaining__9UiMemCard", calls, none)
     {
         const uint32_t self = call.reg(s1);
         call.leave(a0, call.read<uint32_t>(self + 0xb0));
-        call.leave(v1, call.read<uint32_t>(sym::size_1007));
+        call.leave(v1, sdata->size_1007);
         call.leave(v0, call.reg(v0) - call.reg(a0));
         call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)) ? 1 : 0);
         call.leave(s0, 0);
@@ -2937,7 +2940,7 @@ TMB_ROUTINE(0x1a2e78, "askToSaveEndurance__9UiMemCard", calls, none)
         call.write<uint32_t>(self + 0xc8, 0);
         if (call.reg64(v0) != 0)
         {
-            call.leave(v1, call.read<uint32_t>(sym::shell) + 0x18000);
+            call.leave(v1, sdata->shell + 0x18000);
             call.leave(v0, 0x18000);
             call.write<uint32_t>(call.reg(v1) + 0x2188, 0);
         }
@@ -2986,7 +2989,7 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
             goto asked;
         }
         call.leave(s1, 1);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         call.write<uint32_t>(call.reg(s0) + 0xf0, call.reg(s1));
         call.leave(a0, call.reg(v0) + memo_kCard);
         if (call.callGuest(8, memo_kGlobalExists, kExists))
@@ -3119,7 +3122,7 @@ TMB_ROUTINE(0x1a3828, "askOverwrite__9UiMemCard", calls, none)
     checked:
     {
         const bool passed = call.reg64(v0) != 0;
-        call.leave(v1, call.read<uint32_t>(sym::shell));
+        call.leave(v1, sdata->shell);
         if (!passed)
         {
             call.leave(v0, 0);
@@ -3219,7 +3222,7 @@ TMB_ROUTINE(0x19e490, "loop__9UiMemCard", calls, none)
     call.write<uint8_t>(call.reg(s0) + 0x18d, call.reg(a1));
     call.write<uint32_t>(call.reg(s0) + 0x1e8, call.reg(v1));
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xb0));
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     if (call.reg64(v0) == call.reg64(a0))
         goto sizeUnknown;
     call.leave(v0, 0x10000);
@@ -3783,14 +3786,14 @@ nowLine:
         if (call.checkpoint(32, kNowLoop)) return;
         goto nowLoop;
     }
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(s0, 0x10000);
     call.leave64(s0, call.reg64(s0) | 0x9e48ull);
     call.leave(a1, 0);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kGetCardInfo, kCardInfo)) return;
 cardInfo:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kUnformatMemoryCard, kUnformatted)) return;
 unformatted:
@@ -4004,13 +4007,13 @@ checkChosen:
     }
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
     call.leave(a3, 0x14);
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(t3, 1);
-    call.leave(t0, call.read<uint32_t>(sym::game));
+    call.leave(t0, sdata->game);
     call.leave(a2, 0x1a0000);
     call.leave64(a2, call.reg64(a2) | 0x8000ull);
     call.leave(t1, 0x1b0000);
@@ -4045,7 +4048,7 @@ checkChosen:
     call.leave64(v1, call.reg64(v1) & 0x1ull);
     call.write<uint8_t>(call.reg(t0) + 0x28ec, call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a3)));
     call.leave(a1, call.reg(a1) + call.reg(t1));
     call.leave(a0, call.reg(v0) + call.reg(s2));
@@ -4054,7 +4057,7 @@ checkChosen:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a1) + 0x28ee, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
     call.leave(a0, call.reg(a0) + call.reg(t1));
     call.leave(v1, call.reg(v0) + call.reg(s2));
@@ -4063,7 +4066,7 @@ checkChosen:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x28ef, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
     call.leave(a0, call.reg(a0) + call.reg(t1));
     call.leave(v1, call.reg(v0) + call.reg(s2));
@@ -4072,7 +4075,7 @@ checkChosen:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x28f0, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
     call.leave(a0, call.reg(a0) + call.reg(t1));
     call.leave(v1, call.reg(v0) + call.reg(s2));
@@ -4081,7 +4084,7 @@ checkChosen:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x28f1, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
     call.leave(a0, call.reg(a0) + call.reg(t1));
     call.leave(v1, call.reg(v0) + call.reg(s2));
@@ -4089,7 +4092,7 @@ checkChosen:
     call.leave(v0, call.reg(v0) >> 5);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x28f2, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.write<uint32_t>(call.reg(s0) + 0xc4, call.reg(t3));
     call.leave(a1, call.reg(v1) + call.reg(t2));
 spByte:
@@ -4111,12 +4114,12 @@ spByte:
     goto done;
 coop:
     call.leave(a2, 0x24);
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(t0, 0x10000);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
     call.leave64(t0, call.reg64(t0) | 0x8000ull);
     call.leave(a0, call.reg(a0) + call.reg(t0));
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(a3, 0x1b0000);
     call.leave(t2, 1);
     call.leave(a1, call.reg(a1) + call.reg(a3));
@@ -4137,7 +4140,7 @@ coop:
     call.leave64(v1, call.reg64(v1) & 0x1ull);
     call.write<uint8_t>(call.reg(a1) + 0x28ec, call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a2)));
     call.leave(a1, call.reg(a1) + call.reg(a3));
     call.leave(a0, call.reg(v0) + call.reg(s1));
@@ -4146,7 +4149,7 @@ coop:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a1) + 0x28ee, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
     call.leave(a0, call.reg(a0) + call.reg(a3));
     call.leave(v1, call.reg(v0) + call.reg(s1));
@@ -4155,7 +4158,7 @@ coop:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x28ef, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
     call.leave(a0, call.reg(a0) + call.reg(a3));
     call.leave(v1, call.reg(v0) + call.reg(s1));
@@ -4164,7 +4167,7 @@ coop:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x28f0, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
     call.leave(a0, call.reg(a0) + call.reg(a3));
     call.leave(v1, call.reg(v0) + call.reg(s1));
@@ -4173,7 +4176,7 @@ coop:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x28f1, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
     call.leave(a0, call.reg(a0) + call.reg(a3));
     call.leave(v1, call.reg(v0) + call.reg(s1));
@@ -4182,9 +4185,9 @@ coop:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x28f2, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(a0, call.reg(a0) + call.reg(t0));
     call.leave(a1, call.reg(a1) + call.reg(a3));
     call.leave(v1, call.reg(v0) + call.reg(s1));
@@ -4200,7 +4203,7 @@ coop:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a1) + 0x2940, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
     call.leave(a0, call.reg(a0) + call.reg(a3));
     call.leave(v1, call.reg(v0) + call.reg(s1));
@@ -4208,7 +4211,7 @@ coop:
     call.leave64(v0, call.reg64(v0) >> 7);
     call.write<uint8_t>(call.reg(a0) + 0x2942, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
     call.leave(a0, call.reg(a0) + call.reg(a3));
     call.leave(v1, call.reg(v0) + call.reg(s1));
@@ -4217,7 +4220,7 @@ coop:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x2943, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
     call.leave(a0, call.reg(a0) + call.reg(a3));
     call.leave(v1, call.reg(v0) + call.reg(s1));
@@ -4226,7 +4229,7 @@ coop:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x2944, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
     call.leave(a0, call.reg(a0) + call.reg(a3));
     call.leave(v1, call.reg(v0) + call.reg(s1));
@@ -4235,7 +4238,7 @@ coop:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x2945, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2)));
     call.leave(a0, call.reg(a0) + call.reg(a3));
     call.leave(v1, call.reg(v0) + call.reg(s1));
@@ -4244,8 +4247,8 @@ coop:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x2946, call.reg(v0));
     call.write<uint32_t>(call.reg(s0) + 0xc4, call.reg(t2));
-    call.leave(a0, call.read<uint32_t>(sym::shell));
-    call.leave(t2, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->shell);
+    call.leave(t2, sdata->game);
     call.leave(a0, call.reg(a0) + call.reg(t0));
     call.write<uint32_t>(call.reg(a0) + 0x2360, call.reg(t4));
     call.leave(t1, call.reg(t2) + call.reg(t1));
@@ -4376,7 +4379,7 @@ TMB_ROUTINE(0x1a3230, "printSavedGameList__9UiMemCardRbP17TmCoopMemCardDataP15Tm
         return;
     }
     call.open64(0x1c0, {{s0, 0x110}, {s2, 0x130}, {s1, 0x120}, {s5, 0x160}, {s4, 0x150}, {ra, 0x1a0}, {fp, 0x190}});
-    call.leave(v0, call.read<uint32_t>(sym::numSavedGames_1036));
+    call.leave(v0, sdata->numSavedGames_1036);
     call.move(s0, t0);
     call.leave(v1, call.reg(s0) - 0x1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -4414,10 +4417,10 @@ checked:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x110));
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(sym::shell));
+        call.leave(a0, sdata->shell);
         goto coop;
     }
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0x9e48ull);
     call.leave(a1, call.sp() + 0x100);
@@ -4426,7 +4429,7 @@ checked:
 spExists:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto spListing;
     }
@@ -4434,7 +4437,7 @@ spExists:
     call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto noSave;
     }
@@ -4454,7 +4457,7 @@ coop:
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kDoesCoopSaveExist, kCoopExists)) return;
 coopExists:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     if (call.reg64(v0) != 0)
         goto coopListing;
 noSave:
@@ -4558,7 +4561,7 @@ levelNames:
 coopNamed:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::numSavedGames_1036));
+        call.leave(v0, sdata->numSavedGames_1036);
         if (c)
             goto entry;
     }
@@ -4576,7 +4579,7 @@ spLevelNames:
 spNamed:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::numSavedGames_1036));
+        call.leave(v0, sdata->numSavedGames_1036);
         if (c)
         {
             if (call.checkpoint(32, kNoneFound)) return;
@@ -4702,7 +4705,7 @@ rowPrinted:
     call.leave(a3, 0);
     if (call.callGuest(8, kTextSize, kListDone)) return;
 listDone:
-    call.leave(v0, call.read<uint32_t>(sym::numSavedGames_1036));
+    call.leave(v0, sdata->numSavedGames_1036);
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x1a0));
     call.leave64(fp, call.read<uint64_t>(call.sp() + 0x190));
@@ -4908,7 +4911,7 @@ formatChecked:
     call.leave(v0, 2);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto format;
     }
@@ -4997,13 +5000,13 @@ questionChecked:
     call.leave(s2, 0x10000);
     call.write<uint32_t>(call.reg(s1) + 0xd4, call.reg(v0));
     call.leave64(s2, call.reg64(s2) | 0x9e48ull);
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
 info:
     call.leave(a1, 0);
     call.leave(a0, call.reg(a0) + call.reg(s2));
     if (call.callGuest(8, kGetCardInfo, kInfoRead)) return;
 infoRead:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.move(s0, v0);
     call.leave(a1, 0);
     call.leave(a0, call.reg(a0) + call.reg(s2));
@@ -5011,7 +5014,7 @@ infoRead:
 infoReread:
     if (call.reg64(s0) != call.reg64(v0))
     {
-        call.leave(a0, call.read<uint32_t>(sym::shell));
+        call.leave(a0, sdata->shell);
         if (call.checkpoint(32, kInfo)) return;
         goto info;
     }
@@ -5281,7 +5284,7 @@ TMB_ROUTINE(0x1a19f0, "selectPort__9UiMemCard", calls, none)
     if (call.callGuest(8, kInputIsMtapConnected, kMtapChecked)) return;
 mtapChecked:
     call.leave(v1, 5);
-    call.leave(a0, call.read<uint32_t>(sym::numCheckedPlayers_1000));
+    call.leave(a0, sdata->numCheckedPlayers_1000);
     if (call.reg64(v0) != 0)
         call.leave64(s6, call.reg64(v1));
     call.write<uint32_t>(call.reg(s3) + 0xf0, 0);
@@ -5291,14 +5294,14 @@ mtapChecked:
     call.write<uint32_t>(call.reg(s3) + 0xd0, 0);
 checked:
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0xd0));
-    call.leave(t0, call.read<uint32_t>(sym::numCardsInserted_998));
+    call.leave(t0, sdata->numCardsInserted_998);
     if (call.reg64(v0) != 0)
         goto scanned;
-    call.write<uint32_t>(sym::numCheckedPlayers_1000, call.reg(s6));
+    sdata->numCheckedPlayers_1000 = call.reg(s6);
     call.leave(v0, 1);
     call.write<uint32_t>(call.reg(s3) + 0xd0, call.reg(v0));
     call.leave(s4, 0);
-    call.write<uint32_t>(sym::numCardsInserted_998, 0);
+    sdata->numCardsInserted_998 = 0;
     call.leave(t0, 0);
     if (call.reg64(s6) == 0)
         goto scanned;
@@ -5307,14 +5310,14 @@ scan:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 4);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto scanSlot2;
     }
     call.move(a0, s4);
     if (call.callGuest(8, kInputGetPlayerPad, kScanPad)) return;
 scanPad:
-    call.leave(s0, call.read<uint32_t>(sym::shell));
+    call.leave(s0, sdata->shell);
     call.leave(v1, 0x10000);
     call.move(s2, v0);
     call.leave64(v1, call.reg64(v1) | 0x9e48ull);
@@ -5346,13 +5349,13 @@ scanInfo:
     call.leave(s5, call.reg(s4) + 1);
     call.leave(s2, call.reg(s4) << 2);
     call.leave64(s0, call.reg64(s0) | 0x9e48ull);
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
 info:
     call.leave(a1, 0);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kGetCardInfo, kInfoRead)) return;
 infoRead:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.move(s1, v0);
     call.leave(a1, 0);
     call.leave(a0, call.reg(a0) + call.reg(s0));
@@ -5360,12 +5363,12 @@ infoRead:
 infoReread:
     if (call.reg64(s1) != call.reg64(v0))
     {
-        call.leave(a0, call.read<uint32_t>(sym::shell));
+        call.leave(a0, sdata->shell);
         if (call.checkpoint(32, kInfo)) return;
         goto info;
     }
     call.leave(v0, call.reg(s1) - 0x3);
-    call.leave(t0, call.read<uint32_t>(sym::numCardsInserted_998));
+    call.leave(t0, sdata->numCardsInserted_998);
     call.leave(v0, call.reg64(v0) < 0x2ull);
     call.leave(v1, call.reg(s7) - 0x1b20);
     call.leave64(v0, call.reg64(v0) ^ 0x1ull);
@@ -5374,7 +5377,7 @@ infoReread:
     call.move(s4, s5);
     call.write<uint32_t>(call.reg(v1), call.reg(s1));
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s6)));
-    call.write<uint32_t>(sym::numCardsInserted_998, call.reg(t0));
+    sdata->numCardsInserted_998 = call.reg(t0);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kScan)) return;
@@ -5441,7 +5444,7 @@ setCount:
         call.leave64(a1, 0);
     if (call.callGuest(8, kSetMaxSelect, kCountSet)) return;
 countSet:
-    call.leave(v0, call.read<uint32_t>(sym::numCardsInserted_998));
+    call.leave(v0, sdata->numCardsInserted_998);
     call.leave(s2, 0);
     if (call.reg64(v0) == 0)
         goto noCard;
@@ -5531,7 +5534,7 @@ linesDone:
     call.leave(a3, 0);
     if (call.callGuest(8, kTextSize, kCardsDone)) return;
 cardsDone:
-    call.leave(v1, call.read<uint32_t>(sym::numCardsInserted_998));
+    call.leave(v1, sdata->numCardsInserted_998);
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(v0))
     {
@@ -5611,7 +5614,7 @@ answer:
 checkAnswer:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::numCardsInserted_998));
+        call.leave(v0, sdata->numCardsInserted_998);
         if (c)
             goto returnZero;
     }
@@ -5665,7 +5668,7 @@ portFound:
     call.leave(a1, call.reg(a1) + 0x12b0);
     if (call.callGuest(8, kSprintf, kSlot2Named)) return;
 slot2Named:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0x9e48ull);
     call.leave(a1, 1);
@@ -5692,7 +5695,7 @@ slotNamed:
     call.move(a0, s0);
     if (call.callGuest(8, kInputGetPlayerPad, kChosenPad)) return;
 chosenPad:
-    call.leave(s0, call.read<uint32_t>(sym::shell));
+    call.leave(s0, sdata->shell);
     call.leave(v1, 0x10000);
     call.move(s2, v0);
     call.leave64(v1, call.reg64(v1) | 0x9e48ull);
@@ -5860,7 +5863,7 @@ port:
     call.leave(a1, 1);
     if (call.reg64(s3) != call.reg64(v0))
         goto padSlot;
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(a2, 0);
     call.leave(a0, call.reg(a0) + call.reg(s4));
     if (call.callGuest(8, kSetSlot, kSlot2Set)) return;
@@ -5871,7 +5874,7 @@ padSlot:
     call.move(a0, s3);
     if (call.callGuest(8, kInputGetPlayerPad, kScanPad)) return;
 scanPad:
-    call.leave(s0, call.read<uint32_t>(sym::shell));
+    call.leave(s0, sdata->shell);
     call.move(s5, v0);
     call.move(a0, s5);
     call.leave(s0, call.reg(s0) + call.reg(s4));
@@ -5889,19 +5892,19 @@ slotSet:
     call.leave(s1, 0x10000);
 readInfo:
     call.leave64(s1, call.reg64(s1) | 0x9e48ull);
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
 info:
     call.leave(a1, 0);
     call.leave(a0, call.reg(a0) + call.reg(s1));
     if (call.callGuest(8, kGetCardInfo, kInfoRead)) return;
 infoRead:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.move(s0, v0);
     call.move(a1, sp);
     call.leave(a0, call.reg(a0) + call.reg(s1));
     if (call.callGuest(8, kGetCardInfo, kRoomRead)) return;
 roomRead:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     if (call.reg64(s0) != call.reg64(v0))
     {
         if (call.checkpoint(32, kInfo)) return;
@@ -5917,8 +5920,8 @@ roomRead:
     call.write<uint32_t>(call.sp() + 8, call.reg(a0));
     if (call.reg64(v0) != 0)
         goto nextPort;
-    call.leave(a0, call.read<uint32_t>(sym::shell));
-    call.write<uint32_t>(sym::cardExists_985, call.reg(a1));
+    call.leave(a0, sdata->shell);
+    sdata->cardExists_985 = call.reg(a1);
     call.leave(a0, call.reg(a0) + call.reg(s4));
     if (call.callGuest(8, kDoesGlobalDataExist, kGlobalChecked)) return;
 globalChecked:
@@ -5970,7 +5973,7 @@ noGlobal:
     call.leave(v1, call.read<uint32_t>(call.sp()));
     call.leave(v0, call.reg(v0) - call.reg(a0));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
-    call.leave(v0, call.read<uint32_t>(sym::firstFullCard_987));
+    call.leave(v0, sdata->firstFullCard_987);
     if (call.reg64(v1) != 0)
         goto tooSmall;
     if (call.reg64(s6) != call.reg64(fp))
@@ -5985,7 +5988,7 @@ noGlobal:
 tooSmall:
     if (call.reg64(v0) == call.reg64(fp))
     {
-        call.write<uint32_t>(sym::firstFullCard_987, call.reg(s3));
+        sdata->firstFullCard_987 = call.reg(s3);
         goto nextPort;
     }
 nextPort:
@@ -6002,14 +6005,14 @@ portDone:
         }
     }
 scanned:
-    call.leave(v0, call.read<uint32_t>(sym::cardExists_985));
+    call.leave(v0, sdata->cardExists_985);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, call.read<uint32_t>(call.sp() + 8));
         if (c)
             goto checkUnformatted;
     }
-    call.leave(v0, call.read<uint32_t>(sym::exitOnNoCard_986));
+    call.leave(v0, sdata->exitOnNoCard_986);
     call.leave(v1, 1);
     if (call.reg64(v0) != 0)
         goto giveUp;
@@ -6024,7 +6027,7 @@ giveUp:
     goto done;
 checkRoom:
     call.leave(a0, call.read<uint32_t>(call.sp() + 4));
-    call.leave(s0, call.read<uint32_t>(sym::shell));
+    call.leave(s0, sdata->shell);
     if (call.reg64(a0) == 0)
         goto prompt;
     call.leave(v0, 0x10000);
@@ -6077,10 +6080,10 @@ prompt:
     if (call.callGuest(8, kInputIsMtapConnected, kPromptMtap)) return;
 promptMtap:
     call.move(a1, v0);
-    call.leave(v0, call.read<uint32_t>(sym::cardExists_985));
+    call.leave(v0, sdata->cardExists_985);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::firstFullCard_987));
+        call.leave(v0, sdata->firstFullCard_987);
         if (c)
             goto noCard;
     }
@@ -6200,7 +6203,7 @@ answer:
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x144));
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::cardExists_985));
+        call.leave(v0, sdata->cardExists_985);
         if (c)
             goto returnZero;
     }
@@ -6210,13 +6213,13 @@ answer:
         goto forget;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::exitOnNoCard_986, call.reg(v0));
+    sdata->exitOnNoCard_986 = call.reg(v0);
     call.write<uint32_t>(call.reg(s2) + 0x118, 0);
 forget:
     call.leave(s6, 0xffffffff);
-    call.write<uint32_t>(sym::cardExists_985, 0);
+    sdata->cardExists_985 = 0;
     call.write<uint32_t>(call.reg(s2) + 0xf0, 0);
-    call.write<uint32_t>(sym::firstFullCard_987, call.reg(s6));
+    sdata->firstFullCard_987 = call.reg(s6);
 returnZero:
     call.leave(v0, 0);
 done:
@@ -6376,7 +6379,7 @@ interruptStarted:
     call.leave(a1, 0);
     if (call.callGuest(8, kDoStandardAccessChecks, kChecked)) return;
 checked:
-    call.leave(t6, call.read<uint32_t>(sym::shell));
+    call.leave(t6, sdata->shell);
     if (call.reg64(v0) == 0)
         goto returnZero;
     call.leave(t0, 0x10000);
@@ -6421,14 +6424,14 @@ checked:
     call.leave64(t3, call.reg64(t3) << 16);
     call.leave64(t3, call.reg64(t3) | 0xffffull);
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
-    call.leave(a1, call.read<uint32_t>(sym::uiMusicVolume));
+    call.leave(a1, sdata->uiMusicVolume);
     call.leave64(v1, call.reg64(v1) & 0x3ull);
     call.leave64(v0, call.reg64(v0) & call.reg64(t3));
     call.leave64(v1, call.reg64(v1) << 43);
     call.leave(t1, 0xffffc003);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.leave64(a1, call.reg64(a1) & 0xfffull);
-    call.leave(a0, call.read<uint32_t>(sym::uiSFXVolume));
+    call.leave(a0, sdata->uiSFXVolume);
     call.leave64(a1, call.reg64(a1) << 2);
     call.leave64(v0, call.reg64(v0) & call.reg64(t1));
     call.leave(t2, 0xfc000000);
@@ -6438,14 +6441,14 @@ checked:
     call.leave64(a0, call.reg64(a0) << 14);
     call.leave64(v0, call.reg64(v0) & call.reg64(t2));
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v1, 0x1a0000);
     call.write<uint64_t>(call.sp() + 0x28, call.reg64(v0));
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a2, 0xfbff0000);
     call.leave64(a2, call.reg64(a2) | 0xffffull);
     call.leave(a1, call.reg(a1) + call.reg(v1));
-    call.leave64(a0, call.read<uint32_t>(sym::uiDifficulty));
+    call.leave64(a0, sdata->uiDifficulty);
     call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x6668));
     call.leave64(v0, call.reg64(v0) & call.reg64(a2));
     call.leave(a2, 0xfffffffc);
@@ -6984,7 +6987,7 @@ title:
 checked:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto notReady;
     }
@@ -7003,11 +7006,11 @@ notReady:
 firstTime:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::noSettingsFound_978));
+        call.leave(v0, sdata->noSettingsFound_978);
         if (c)
             goto checkMissing;
     }
-    call.write<uint32_t>(sym::noSettingsFound_978, 0);
+    sdata->noSettingsFound_978 = 0;
     call.leave(s0, 1);
     call.write<uint32_t>(call.reg(s2) + 0xf4, call.reg(s0));
     call.move(a0, v1);
@@ -7015,19 +7018,19 @@ firstTime:
 globalChecked:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::noSettingsFound_978));
+        call.leave(v0, sdata->noSettingsFound_978);
         if (c)
             goto checkMissing;
     }
     if (call.reg64(s3) != 0)
     {
-        call.write<uint32_t>(sym::noSettingsFound_978, call.reg(s0));
+        sdata->noSettingsFound_978 = call.reg(s0);
         goto missing;
     }
     call.leave(v0, 1);
     goto done;
 missing:
-    call.leave(v0, call.read<uint32_t>(sym::noSettingsFound_978));
+    call.leave(v0, sdata->noSettingsFound_978);
 checkMissing:
     call.leave(s0, 0);
     if (call.reg64(v0) == 0)
@@ -7090,7 +7093,7 @@ missingPrinted:
     call.write<uint32_t>(call.reg(s2) + 0xd0, 0);
     call.write<uint32_t>(call.reg(s2) + 0xf0, 0);
 missingDone:
-    call.write<uint32_t>(sym::noSettingsFound_978, 0);
+    sdata->noSettingsFound_978 = 0;
     goto returnZero;
 loading:
     call.leave(v0, 1);
@@ -7167,7 +7170,7 @@ loadingPrinted:
             goto done;
     }
 load:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave(v1, 0xffffffff);
     call.leave64(a0, call.reg64(a0) | 0x9e48ull);
@@ -7192,7 +7195,7 @@ loadOk:
             goto dataBit1;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x100));
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     if (call.reg64(v0) != 0)
         goto settingsCommon;
     call.leave64(v0, call.read<uint32_t>(call.sp() + 0x5c));
@@ -7230,7 +7233,7 @@ settingsCommon:
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x58));
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     call.leave64(v0, call.reg64(v0) >> 26);
     call.leave(v1, call.reg(a1) + call.reg(v1));
     call.leave64(v0, call.reg64(v0) & 0x1ull);
@@ -7278,7 +7281,7 @@ unpackBits27:
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x50));
     call.leave64(v0, call.reg64(v1) & 0x2ull);
 dataBit1:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     if (call.reg64(v0) == 0)
         goto applied;
     call.leave(v0, 0x10000);
@@ -7722,7 +7725,7 @@ checked:
             goto done;
     }
     call.leave(v1, 0xffffffff);
-    call.leave(t6, call.read<uint32_t>(sym::shell));
+    call.leave(t6, sdata->shell);
     call.write<uint32_t>(call.reg(s2) + 0xc0, call.reg(v1));
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
@@ -7997,7 +8000,7 @@ packBits37:
     if (call.callGuest(8, kSaveGlobalData, kGlobalSaved)) return;
 globalSaved:
     call.leave(s0, 0x10000);
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(v1, call.reg(v0) + call.reg(s0));
     call.write<uint32_t>(call.reg(v1) + 0x2188, 0);
@@ -8022,7 +8025,7 @@ globalSaved:
     if (call.callGuest(8, kMemset, kSpCleared)) return;
 spCleared:
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x114));
-    call.leave(t6, call.read<uint32_t>(sym::shell));
+    call.leave(t6, sdata->shell);
     if (call.reg64(v1) != 0)
         goto spLevel;
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x70));
@@ -8053,7 +8056,7 @@ spFields:
     call.leave(a1, 0xfffff800);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1da4));
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
-    call.leave(t0, call.read<uint32_t>(sym::game));
+    call.leave(t0, sdata->game);
     call.leave(a3, 0x1a0000);
     call.leave(a2, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(a0)));
     call.leave(v0, call.reg(a0) + 0x1f);
@@ -8194,7 +8197,7 @@ notSp:
     if (call.callGuest(8, kMemset, kCoopCleared)) return;
 coopCleared:
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x114));
-    call.leave(t6, call.read<uint32_t>(sym::shell));
+    call.leave(t6, sdata->shell);
     if (call.reg64(v1) != 0)
         goto coopLevel;
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x90));
@@ -8214,7 +8217,7 @@ coopLevel:
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.sp() + 0x90, call.reg64(v1));
 coopFields:
-    call.leave(t7, call.read<uint32_t>(sym::game));
+    call.leave(t7, sdata->game);
     call.leave(t1, 0x1a0000);
     call.leave64(t1, call.reg64(t1) | 0x8000ull);
     call.leave64(a1, call.read<uint64_t>(call.sp() + 0x90));

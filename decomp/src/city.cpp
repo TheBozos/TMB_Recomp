@@ -1,6 +1,8 @@
 // TMB decompilation: city.c, the city level's script: four of the level's nodes kept in the game record, and its
 // weather. Written by hand from the lifted routines.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 
 #include <cstdint>
@@ -38,7 +40,7 @@ TMB_ROUTINE(0x115110, "CityInit__FP9_hierheadP8_fvector", leaf, none)
     case 0x28d9: slot = 0x2cd0; break;
     case 0x28db: slot = 0x2cd8; break;
     }
-    const uint32_t game = call.read<uint32_t>(sym::game);
+    const uint32_t game = sdata->game;
     if (!slot)
     {
         // The last id the original compared with.

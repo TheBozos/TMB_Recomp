@@ -1,5 +1,7 @@
 // TMB decompilation: cc6caaaa_ii. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -191,10 +193,10 @@ TMB_ROUTINE(0x202238, "updateBarVSyncCallback__Fi", calls, none)
     call.write<uint32_t>(call.reg(fp) + 0x10, call.reg(v0));
     call.leave(v0, 1);
     call.leave(v1, 0x500000);
-    call.leave(v1, call.read<uint32_t>(sym::evenOdd));
+    call.leave(v1, sdata->evenOdd);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     call.leave(at, 0x500000);
-    call.write<uint32_t>(sym::evenOdd, call.reg(v0));
+    sdata->evenOdd = call.reg(v0);
     call.leave(a0, 0);
      if (call.callGuest(8, kViewGetDb, kGotDb)) return;
 gotDb:
@@ -205,7 +207,7 @@ gotDb:
 synced:
     call.leave(a0, call.read<uint32_t>(call.reg(fp) + 0x14));
     call.leave(a1, 0x500000);
-    call.leave(a1, call.read<uint32_t>(sym::evenOdd));
+    call.leave(a1, sdata->evenOdd);
     call.leave(a2, 0);
     call.leave(a3, 1);
      if (call.callGuest(8, kIeGsSwapDBuffDc, kSwapped)) return;
@@ -213,9 +215,9 @@ swapped:
     call.leave(a0, 0);
     call.leave(a1, call.read<uint32_t>(call.reg(fp) + 0x14));
     call.leave(a2, 0x500000);
-    call.leave(a2, call.read<uint32_t>(sym::evenOdd));
+    call.leave(a2, sdata->evenOdd);
     call.leave(a3, 0x500000);
-    call.leave(a3, call.read<uint32_t>(sym::evenOdd));
+    call.leave(a3, sdata->evenOdd);
     call.leave(t0, 1);
      if (call.callGuest(8, kIeGsSetHalfOffsetDc, kOffsetSet)) return;
 offsetSet:
@@ -248,22 +250,22 @@ send:
      if (call.callGuest(8, kSceGsSyncPath, kSent)) return;
 sent:
     call.leave(v0, 0x500000);
-    call.leave(v0, call.read<uint32_t>(sym::globalPercentDone));
+    call.leave(v0, sdata->globalPercentDone);
     call.leave(v1, call.reg(v0) + 1);
     call.leave(at, 0x500000);
-    call.write<uint32_t>(sym::globalPercentDone, call.reg(v1));
+    sdata->globalPercentDone = call.reg(v1);
     call.leave(v0, 0x500000);
-    call.leave(v0, call.read<uint32_t>(sym::globalPercentDone));
+    call.leave(v0, sdata->globalPercentDone);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 1025);
     if (call.reg64(v1) != 0)
         goto percent;
     call.leave(v0, kMaxPercent);
     call.leave(at, 0x500000);
-    call.write<uint32_t>(sym::globalPercentDone, call.reg(v0));
+    sdata->globalPercentDone = call.reg(v0);
 percent:
     call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x10));
     call.leave(v1, 0x500000);
-    call.leave(v1, call.read<uint32_t>(sym::globalPercentDone));
+    call.leave(v1, sdata->globalPercentDone);
     call.leave(a0, call.read<uint32_t>(call.reg(fp) + 0xc));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));

@@ -36,6 +36,10 @@ namespace tmb::decomp
         std::abort(); // not RAM: a decompiled routine must not get here (the recompiled one handles devices)
     }
 
+    // The memory the running decompiled routine works on (its Call's ram; install.cpp sets it around each one): what
+    // the typed state's accessors (smalldata.h's sdata) reach, through at() at each access.
+    inline uint8_t *g_ram = nullptr;
+
     // lq and sq: the 16 bytes at the address with its low 4 bits cleared, wherever they live (guest RAM or the
     // scratchpad).
     inline void lq(uint8_t *ram, uint32_t address, void *out) { std::memcpy(out, at(ram, address & ~15u, 16), 16); }

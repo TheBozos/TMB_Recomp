@@ -1,6 +1,8 @@
 // TMB decompilation: envheli, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -232,7 +234,7 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
         [[fallthrough]];
     case kAdded:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
-        f[13] = call.read<uint32_t>(sym::HELI_HEIGHT);
+        f[13] = sdata->HELI_HEIGHT;
         f[14] = call.read<uint32_t>(kEaseRate);
         f[15] = call.read<uint32_t>(kEaseLimit);
         f[12] = call.read<uint32_t>(call.reg(v0) + 0x18);
@@ -380,7 +382,7 @@ TMB_ROUTINE(0x1295d8, "InitAfter__7EnvHeli", calls, none)
     call.move(s4, a0);
     call.leave(s3, call.reg(s4) + 0xa0);
     f[13] = call.read<uint32_t>(0x4f7d00); // 453.0f
-    f[14] = call.read<uint32_t>(sym::HELI_HEIGHT);
+    f[14] = sdata->HELI_HEIGHT;
     call.move(a0, s3);
     call.leave(s5, 1);
     call.leave(s2, 2);
@@ -397,7 +399,7 @@ afterMathfSetFVector1:
     f[12] = call.read<uint32_t>(0x4f7d04); // -1014.0f
     f[13] = call.read<uint32_t>(0x4f7d08); // -329.0f
     call.move(a0, s3);
-    f[14] = call.read<uint32_t>(sym::HELI_HEIGHT);
+    f[14] = sdata->HELI_HEIGHT;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     call.write<uint32_t>(call.reg(s3) + 0x1c, call.reg(s1));
@@ -409,7 +411,7 @@ afterMathfSetFVector2:
     f[12] = call.reg(at);
     f[13] = call.read<uint32_t>(0x4f7d0c); // 1143.0f
     call.move(a0, s3);
-    f[14] = call.read<uint32_t>(sym::HELI_HEIGHT);
+    f[14] = sdata->HELI_HEIGHT;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
     call.write<uint32_t>(call.reg(s3) + 0x1c, call.reg(s1));
@@ -420,7 +422,7 @@ afterMathfSetFVector3:
     f[12] = call.read<uint32_t>(0x4f7d10); // 1121.0f
     f[13] = call.read<uint32_t>(0x4f7d14); // 1286.0f
     call.move(a0, s3);
-    f[14] = call.read<uint32_t>(sym::HELI_HEIGHT);
+    f[14] = sdata->HELI_HEIGHT;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     call.write<uint32_t>(call.reg(s3) + 0x1c, call.reg(s1));
@@ -432,7 +434,7 @@ afterMathfSetFVector4:
     call.leave(at, 0xc3520000); // -210.0f
     f[13] = call.reg(at);
     call.move(a0, s3);
-    f[14] = call.read<uint32_t>(sym::HELI_HEIGHT);
+    f[14] = sdata->HELI_HEIGHT;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
     call.write<uint32_t>(call.reg(s3) + 0x1c, call.reg(s0));
@@ -456,7 +458,7 @@ afterHierCsAddToCsList:
     call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x90));
     call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(s5));
     call.leave(a3, call.read<uint32_t>(call.reg(s4) + 0x90));
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(a3) + 0x10);
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
@@ -466,7 +468,7 @@ afterAdd:
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(a2, call.read<uint32_t>(call.reg(v1)));
     call.leave(v0, call.reg(v0) << 7);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v1, call.read<uint32_t>(call.reg(a2)));
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
@@ -926,7 +928,7 @@ afterMulTransVec:
 afterMathfAddVector:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x90));
     call.leave(a0, 0x190000);
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.move(t0, s0);
@@ -1372,7 +1374,7 @@ checkExplode:
         goto done;
     call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x90));
     call.leave(t0, 0);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(t1, 0x168);
     call.leave(a3, call.reg(a2) + 0x60);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x298));

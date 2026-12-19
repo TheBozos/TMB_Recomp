@@ -1,6 +1,9 @@
 // TMB decompilation: view.c's accessors (the split-screen views: one per player, up to four).
 #include "globals.h"
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -249,7 +252,7 @@ TMB_ROUTINE(0x1fde28, "viewGetWorldToScreenMat__Fi", leaf, v0)
 // viewSetAmbientFactor(float)
 TMB_ROUTINE(0x1fdf80, "viewSetAmbientFactor__Ff", leaf, none)
 {
-    call.write<float>(sym::viewAmbientFactor, call.farg(0));
+    sdata->viewAmbientFactor = call.farg(0);
 }
 
 // viewSetAmbientVol(int, float, float, float, float)
@@ -307,11 +310,11 @@ TMB_ROUTINE(0x1fde00, "viewGetZBuffParams__FiPfT1", leaf, v0)
 // viewGetAmbient(PfT0T0)
 TMB_ROUTINE(0x1fdf60, "viewGetAmbient__FPfT0T0", leaf, f0)
 {
-    const float viewAmbientRed = call.read<float>(sym::viewAmbientRed);
+    const float viewAmbientRed = sdata->viewAmbientRed;
     call.write<float>(call.arg(0), viewAmbientRed);
-    const float viewAmbientGreen = call.read<float>(sym::viewAmbientGreen);
+    const float viewAmbientGreen = sdata->viewAmbientGreen;
     call.write<float>(call.arg(1), viewAmbientGreen);
-    const float viewAmbientBlue = call.read<float>(sym::viewAmbientBlue);
+    const float viewAmbientBlue = std::bit_cast<float>(sdata->viewAmbientBlue);
     call.write<float>(call.arg(2), viewAmbientBlue);
     call.retFloat(viewAmbientBlue);
 
@@ -381,7 +384,7 @@ TMB_ROUTINE(0x1fdef8, "viewSetAmbient__Ffff", leaf, v0)
         else
         {
             const bool isSet3 = ps2::less(call.farg(2), ps2::value(0x0u));
-            const float viewAmbientFactor = call.read<float>(sym::viewAmbientFactor);
+            const float viewAmbientFactor = sdata->viewAmbientFactor;
             if (isSet3)
             {
                 call.ret(0x2336d8u);
@@ -399,9 +402,9 @@ TMB_ROUTINE(0x1fdef8, "viewSetAmbient__Ffff", leaf, v0)
                 call.write<float>(0x233710u, f2);
                 call.write<float>(0x233708u, f1);
                 call.write<float>(0x23370cu, f0);
-                call.write<float>(sym::viewAmbientRed, f1);
-                call.write<float>(sym::viewAmbientGreen, f0);
-                call.write<float>(sym::viewAmbientBlue, f2);
+                sdata->viewAmbientRed = f1;
+                sdata->viewAmbientGreen = f0;
+                sdata->viewAmbientBlue = std::bit_cast<uint32_t>(static_cast<float>(f2));
                 call.ret(0x2336d8u);
                 call.retFloat(f0);
 
@@ -833,21 +836,21 @@ TMB_ROUTINE(0x1fd168, "viewSetTOD__FifPvf", calls, none)
 // void viewSetNumViews(int n): viewNumViews = n.
 TMB_ROUTINE(0x1fdb88, "viewSetNumViews__Fi", leaf, none)
 {
-    call.write<uint32_t>(sym::viewNumViews, call.arg(0));
+    sdata->viewNumViews = call.arg(0);
 }
 TMB_WAITS(0x1fdb88);
 
 // int viewIsRearSmallActive(void): viewRearSmallActive.
 TMB_ROUTINE(0x1fdc48, "viewIsRearSmallActive__Fv", leaf, v0)
 {
-    call.ret(call.read<uint32_t>(sym::viewRearSmallActive));
+    call.ret(sdata->viewRearSmallActive);
 }
 TMB_WAITS(0x1fdc48);
 
 // int viewGetRearViewConfig(void): viewRearViewConfig.
 TMB_ROUTINE(0x1fdc50, "viewGetRearViewConfig__Fv", leaf, v0)
 {
-    call.ret(call.read<uint32_t>(sym::viewRearViewConfig));
+    call.ret(sdata->viewRearViewConfig);
 }
 TMB_WAITS(0x1fdc50);
 
@@ -912,12 +915,12 @@ TMB_ROUTINE(0x1fdc58, "viewToggleRearViewConfig__Fv", calls, none)
     };
     if (call.from != kToggled)
     {
-        const uint32_t config = call.read<uint32_t>(sym::viewRearViewConfig);
+        const uint32_t config = sdata->viewRearViewConfig;
         call.open64(0x10, {{ra, 0}});
         call.leave(a0, 1);
         call.leave(v0, config == 0);
         call.leave(a1, 0);
-        call.write<uint32_t>(sym::viewRearViewConfig, call.reg(v0));
+        sdata->viewRearViewConfig = call.reg(v0);
         if (call.callGuest(8, kViewToggleSplitScreen, kToggled))
             return;
     }
@@ -968,8 +971,8 @@ TMB_ROUTINE(0x1fde40, "viewInit__Fv", calls, none)
         [[fallthrough]];
     case kInitialised:
         call.close64(0x10, {{ra, 0}});
-        call.write<uint32_t>(sym::viewRearLargeActive, 0);
-        call.write<uint32_t>(sym::viewRearSmallActive, 0);
+        sdata->viewRearLargeActive = 0;
+        sdata->viewRearSmallActive = 0;
         break;
     default:
         return;
@@ -994,7 +997,7 @@ TMB_ROUTINE(0x1fdea0, "viewTweakSetFov__Fv", calls, none)
     case 0:
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        const int32_t views = call.read<int32_t>(sym::viewNumViews);
+        const int32_t views = std::bit_cast<int32_t>(sdata->viewNumViews);
         call.leave(v0, static_cast<uint32_t>(views));
         call.leave(s0, 0);
         if (views <= 0)
@@ -1018,13 +1021,13 @@ TMB_ROUTINE(0x1fdea0, "viewTweakSetFov__Fv", calls, none)
     gotDef:
         call.ctx->fu[13] = call.read<uint32_t>(call.reg(v0) + 0x20);
         call.move(a0, s0);
-        call.ctx->fu[12] = call.read<uint32_t>(sym::viewFovH);
+        call.ctx->fu[12] = sdata->viewFovH;
         call.leave(s0, call.reg(s0) + 1);
         if (call.callGuest(8, kViewSetFov, kFovSet))
             return;
     fovSet:
         {
-            const int32_t views = call.read<int32_t>(sym::viewNumViews);
+            const int32_t views = std::bit_cast<int32_t>(sdata->viewNumViews);
             const bool more = static_cast<int32_t>(call.reg(s0)) < views;
             call.leave(v0, more);
             if (!more)
@@ -1264,26 +1267,26 @@ dbSet:
 background:
      if (call.callGuest(8, kTodActive, kTodChecked)) return;
 todChecked:
-    call.leave(t1, call.read<uint32_t>(sym::viewTODBgB));
+    call.leave(t1, sdata->viewTODBgB);
     if (call.reg64(v0) != 0)
         goto todBackground;
-    call.leave(t1, call.read<uint32_t>(sym::viewBgB));
+    call.leave(t1, sdata->viewBgB);
     call.leave64(t2, 0 | 0xfe00ull);
     call.leave64(t2, call.reg64(t2) << 46);
-    call.leave(a1, call.read<uint32_t>(sym::viewBgG));
-    call.leave(v1, call.read<uint32_t>(sym::viewBgR));
+    call.leave(a1, sdata->viewBgG);
+    call.leave(v1, sdata->viewBgR);
     call.move(a2, t1);
     call.move(a3, a1);
-    call.leave(t0, call.read<uint32_t>(sym::viewBgA));
+    call.leave(t0, sdata->viewBgA);
     goto storeBackground;
 todBackground:
     call.leave64(t2, 0 | 0xfe00ull);
     call.leave64(t2, call.reg64(t2) << 46);
-    call.leave(a1, call.read<uint32_t>(sym::viewTODBgG));
-    call.leave(v1, call.read<uint32_t>(sym::viewTODBgR));
+    call.leave(a1, sdata->viewTODBgG);
+    call.leave(v1, sdata->viewTODBgR);
     call.move(a2, t1);
     call.move(a3, a1);
-    call.leave(t0, call.read<uint32_t>(sym::viewTODBgA));
+    call.leave(t0, sdata->viewTODBgA);
 storeBackground:
     call.move(v0, v1);
     call.leave64(t1, call.reg64(t1) << 16);
@@ -1455,7 +1458,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     // worldCtx;
     call.leave(s1, call.reg(a0) + call.reg(v0));
     call.write<uint32_t>(call.sp() + 0xa0, f[20]);
-    call.write<uint32_t>(sym::viewCurView, call.reg(fp));
+    sdata->viewCurView = call.reg(fp);
     call.leave(v1, call.read<uint32_t>(call.reg(s7) + 8));
     call.leave(v1, call.reg(v1) - 0xe);
     call.leave(v1, call.reg64(v1) < 0x2ull);
@@ -1673,18 +1676,18 @@ packetSet:
     f[0] = call.read<uint32_t>(call.reg(s2));
     f[1] = call.read<uint32_t>(call.reg(s1));
     call.leave(s3, call.reg(a1) + call.reg(v0));
-    f[9] = call.read<uint32_t>(sym::viewAmbientRed);
+    f[9] = std::bit_cast<uint32_t>(sdata->viewAmbientRed);
     f[0] = bozo::fmul(ctx, f[8], f[0]);
-    f[10] = call.read<uint32_t>(sym::viewAmbientGreen);
+    f[10] = std::bit_cast<uint32_t>(sdata->viewAmbientGreen);
     f[1] = bozo::fmul(ctx, f[8], f[1]);
     f[5] = call.read<uint32_t>(call.reg(s3));
     f[6] = bozo::fmul(ctx, f[9], f[20]);
-    f[2] = call.read<uint32_t>(sym::viewAmbientBlue);
+    f[2] = sdata->viewAmbientBlue;
     f[7] = bozo::fmul(ctx, f[10], f[20]);
     f[8] = bozo::fmul(ctx, f[8], f[5]);
     f[3] = call.read<uint32_t>(0x4fa874); // 0.3f
     f[2] = bozo::fmul(ctx, f[2], f[20]);
-    f[4] = call.read<uint32_t>(sym::viewAmbientBlue);
+    f[4] = sdata->viewAmbientBlue;
     f[6] = bozo::fadd(ctx, f[6], f[0]);
     call.leave(v0, 0x230000);
     f[7] = bozo::fadd(ctx, f[7], f[1]);
@@ -1716,7 +1719,7 @@ haveTod:
     call.leave(a0, sym::viewTODAmbientRed);
     call.leave(a1, sym::viewTODAmbientGreen);
     call.leave(a2, sym::viewTODAmbientBlue);
-    call.write<uint32_t>(sym::viewTimeOfDay, f[0]);
+    sdata->viewTimeOfDay = f[0];
     if (call.callGuest(8, kTodGetAmbient, kHaveTodAmbient)) return;
 haveTodAmbient:
     f[1] = call.read<uint32_t>(call.reg(s0));
@@ -1725,11 +1728,11 @@ haveTodAmbient:
     f[4] = call.read<uint32_t>(call.reg(s3));
     f[6] = call.read<uint32_t>(call.reg(s1));
     f[5] = bozo::fmul(ctx, f[1], f[5]);
-    f[2] = call.read<uint32_t>(sym::viewTODAmbientRed);
+    f[2] = sdata->viewTODAmbientRed;
     f[4] = bozo::fmul(ctx, f[1], f[4]);
-    f[3] = call.read<uint32_t>(sym::viewTODAmbientGreen);
+    f[3] = sdata->viewTODAmbientGreen;
     f[1] = bozo::fmul(ctx, f[1], f[6]);
-    f[0] = call.read<uint32_t>(sym::viewTODAmbientBlue);
+    f[0] = sdata->viewTODAmbientBlue;
     f[2] = bozo::fmul(ctx, f[2], f[20]);
     f[3] = bozo::fmul(ctx, f[3], f[20]);
     call.write<uint32_t>(call.reg(s0), 0);
@@ -1748,9 +1751,9 @@ haveTodAmbient:
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     f[20] = call.read<uint32_t>(call.sp() + 0xa0);
-    call.write<uint32_t>(sym::viewTODAmbientRed, f[2]);
-    call.write<uint32_t>(sym::viewTODAmbientBlue, f[0]);
-    call.write<uint32_t>(sym::viewTODAmbientGreen, f[3]);
+    sdata->viewTODAmbientRed = f[2];
+    sdata->viewTODAmbientBlue = f[0];
+    sdata->viewTODAmbientGreen = f[3];
     call.leave(sp, call.sp() + 0xb0);
     call.jumpGuest(kTodUpdate);
     return;
@@ -2068,7 +2071,7 @@ cleared:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
     if (call.reg64(s0) != 0)
         goto done;
-    call.leave(v1, call.read<uint32_t>(sym::viewRearViewConfig));
+    call.leave(v1, sdata->viewRearViewConfig);
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(v0))
     {
@@ -2333,7 +2336,7 @@ halfAngle:
     f[14] = f[22];
     call.write<uint32_t>(call.sp() + 8, f[1]);
     call.leave(a2, call.reg(s3) + call.reg(a2));
-    call.write<uint32_t>(sym::viewFovH, f[20]);
+    sdata->viewFovH = f[20];
     call.leave(a0, call.reg(s3) + call.reg(a0));
     call.leave(v0, call.read<uint16_t>((call.reg(s0) + 6)));
     f[0] = bozo::fadd(ctx, f[0], f[0]);
@@ -2342,7 +2345,7 @@ halfAngle:
     call.leave(v0, call.reg(v0) + 0x10);
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(sym::viewDegrees, f[0]);
+    sdata->viewDegrees = f[0];
     call.write<uint32_t>(call.sp() + 0x10, f[1]);
     f[15] = call.read<uint32_t>(call.reg(s0) + 0x10);
     f[16] = call.read<uint32_t>(call.reg(s0) + 0x14);
@@ -2435,7 +2438,7 @@ TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
     default:
         return;
     }
-    call.leave(v1, call.read<uint32_t>(sym::viewNumViews));
+    call.leave(v1, sdata->viewNumViews);
     call.leave(sp, call.sp() - 0x10);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.write<uint64_t>(call.sp(), call.reg64(ra));
@@ -2447,24 +2450,24 @@ TMB_ROUTINE(0x1fe348, "viewToggleSplitScreen__Fbb", calls, none)
         if (c)
             goto split;
     }
-    call.write<uint32_t>(sym::viewRearLargeActive, 0);
-    call.write<uint32_t>(sym::viewRearSmallActive, 0);
+    sdata->viewRearLargeActive = 0;
+    sdata->viewRearSmallActive = 0;
     if (call.reg64(v1) != call.reg64(a0))
         goto toSingle;
     call.leave(v0, 2);
-    call.leave(v1, call.read<uint32_t>(sym::viewRearViewConfig));
-    call.write<uint32_t>(sym::viewNumViews, call.reg(v0));
+    call.leave(v1, sdata->viewRearViewConfig);
+    sdata->viewNumViews = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto makeLargeRear;
-    call.write<uint32_t>(sym::viewRearSmallActive, call.reg(a0));
+    sdata->viewRearSmallActive = call.reg(a0);
     call.leave(a1, 1);
     call.leave(a0, 0xe);
     if (call.callGuest(8, kViewCreate, kSmallRear)) return;
 smallRear:
-    call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+    call.leave(a0, sdata->viewNumViews);
     goto blurInit;
 makeLargeRear:
-    call.write<uint32_t>(sym::viewRearLargeActive, call.reg(a0));
+    sdata->viewRearLargeActive = call.reg(a0);
     call.leave(a1, 0);
     call.leave(a0, 0x10);
     if (call.callGuest(8, kViewCreate, kLargeRearMain)) return;
@@ -2473,15 +2476,15 @@ largeRearMain:
     call.leave(a1, 1);
     if (call.callGuest(8, kViewCreate, kLargeRear)) return;
 largeRear:
-    call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+    call.leave(a0, sdata->viewNumViews);
     goto blurInit;
 toSingle:
-    call.write<uint32_t>(sym::viewNumViews, call.reg(a0));
+    sdata->viewNumViews = call.reg(a0);
     call.leave(a1, 0);
     call.leave(a0, 0);
     if (call.callGuest(8, kViewCreate, kSingle)) return;
 single:
-    call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+    call.leave(a0, sdata->viewNumViews);
 blurInit:
     call.leave(at, 0x42200000); // 40.0f
     f[12] = call.reg(at);
@@ -2585,12 +2588,12 @@ createSecond:
     call.leave(a1, 1);
     if (call.callGuest(8, kViewCreate, kSecondView)) return;
 secondView:
-    call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+    call.leave(a0, sdata->viewNumViews);
     goto blurInitSplit;
 split8:
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
-        call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+        call.leave(a0, sdata->viewNumViews);
         if (c)
             goto blurInitSplit;
     }
@@ -2602,7 +2605,7 @@ from8:
     call.leave(a1, 1);
     if (call.callGuest(8, kViewCreate, kFrom8Second)) return;
 from8Second:
-    call.leave(a0, call.read<uint32_t>(sym::viewNumViews));
+    call.leave(a0, sdata->viewNumViews);
 blurInitSplit:
     call.leave(at, 0x42200000); // 40.0f
     f[12] = call.reg(at);

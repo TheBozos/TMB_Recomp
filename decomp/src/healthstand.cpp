@@ -1,6 +1,9 @@
 // TMB decompilation: healthstand, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -30,7 +33,7 @@ TMB_ROUTINE(0x1371e0, "init__Q212HealthStands5Stand", leaf, v0)
 // HealthStands::prisonShipHasDocked()
 TMB_ROUTINE(0x1375e8, "prisonShipHasDocked__12HealthStands", leaf, v0)
 {
-    call.write<int32_t>(sym::normalLevelOrPrisonShipDocked, 1);
+    sdata->normalLevelOrPrisonShipDocked = std::bit_cast<uint32_t>(static_cast<int32_t>(1));
     call.ret(1u);
 }
 
@@ -107,7 +110,7 @@ TMB_ROUTINE(0x137210, "InitBeforeDbLoad__12HealthStands", calls, none)
     }
     call.write<uint32_t>(call.reg(s2), 0);
     call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.write<uint32_t>(sym::numHealthStands, 0);
+    sdata->numHealthStands = 0;
 }
 TMB_RESUMES(0x137210, 0x137230u, 0x13723cu);
 
@@ -190,7 +193,7 @@ TMB_ROUTINE(0x136d88, "healthStandSetFiring__FiP8_fvectori", calls, none)
         call.leave(s1, 3);
         const uint32_t record = call.reg(a0) + sym::healthStand;
         call.leave(v0, record);
-        call.leave64(t0, call.read<uint64_t>(sym::germ));
+        call.leave64(t0, sdata->germ);
         call.leave(s0, call.reg(a0) + call.reg(v1));
         call.write<uint32_t>(record + 0x60, call.reg(a2));
         call.write<uint32_t>(record + 0x68, call.reg(a3));
@@ -213,7 +216,7 @@ TMB_ROUTINE(0x136d88, "healthStandSetFiring__FiP8_fvectori", calls, none)
         const uint64_t seed = call.reg64(v0) + 0x3039;
         call.leave64(t0, seed);
         call.leave(v0, static_cast<uint32_t>(seed));
-        call.write<uint64_t>(sym::germ, seed);
+        sdata->germ = seed;
         call.write<uint32_t>(call.reg(s0), call.reg(v0));
         const bool more = static_cast<int64_t>(call.reg64(s1)) >= 0;
         call.leave(s0, call.reg(s0) + 4);
@@ -391,7 +394,7 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
     {
     case 0:
     {
-        const uint32_t count = call.read<uint32_t>(sym::numHealthStands);
+        const uint32_t count = sdata->numHealthStands;
         call.leave(a2, kRecordSize);
         call.open64(0x80, {{s4, 0x50}, {s1, 0x20}, {s5, 0x60}, {s3, 0x40}, {s2, 0x30}, {s0, 0x10}, {ra, 0x70}});
         call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, count, kRecordSize));
@@ -431,7 +434,7 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
         if (part == 1)
         {
             call.leave(s0, call.reg(s0) - 1);
-            call.leave(a0, call.read<uint32_t>(sym::numHealthStands));
+            call.leave(a0, sdata->numHealthStands);
             call.move(a1, sp);
             call.move(a2, s4);
             call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a0), call.reg(s5)));
@@ -448,11 +451,11 @@ TMB_ROUTINE(0x136c70, "healthStandInit__FP8_fvectorPA3_f", calls, none)
             return;
         part = 0;
     }
-    const uint32_t count = call.read<uint32_t>(sym::numHealthStands);
+    const uint32_t count = sdata->numHealthStands;
     call.leave(v0, count);
     call.leave(v1, count + 1);
     call.close64(0x80, {{ra, 0x70}, {s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
-    call.write<uint32_t>(sym::numHealthStands, call.reg(v1));
+    sdata->numHealthStands = call.reg(v1);
 }
 TMB_RESUMES(0x136c70, 0x136cd8u, 0x136ce8u, 0x136d08u);
 // void HealthStands::handleTrigger(_tdResult *hit, Vehicle *car, bool inside): a car at a health stand (the stand
@@ -628,7 +631,7 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.move(a2, a0);
@@ -637,7 +640,7 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
     call.leave(s0, call.reg(a2) + 0x10);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
     call.leave(v0, 3);
-    call.write<uint32_t>(sym::normalLevelOrPrisonShipDocked, call.reg(v1));
+    sdata->normalLevelOrPrisonShipDocked = call.reg(v1);
     if (call.reg64(a0) != call.reg64(v0))
         goto byMode;
     call.write<uint32_t>(call.reg(a2) + 0xc, 0);
@@ -899,7 +902,7 @@ TMB_ROUTINE(0x136e18, "healthStandsUpdate__Fv", calls, none)
     call.open64(0x90, {{s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {ra, 0x60}, {s5, 0x50}, {s2, 0x20}, {s0, 0}});
     call.leave(v0, 0x240000);
     call.leave(s3, 0);
-    call.leave(s4, call.read<uint32_t>(sym::numHealthStands));
+    call.leave(s4, sdata->numHealthStands);
     call.leave(s1, call.reg(v0) - 0x6b40);
     // healthStand;
     call.write<uint32_t>(call.sp() + 0x80, f[22]);
@@ -923,7 +926,7 @@ nextStand:
         if (c)
             goto countDown;
     }
-    call.leave64(a0, call.read<uint64_t>(sym::germ));
+    call.leave64(a0, sdata->germ);
     call.leave(v0, 7);
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
@@ -936,7 +939,7 @@ afterMuldi31:
     call.leave64(v1, call.reg64(v0) & 0x3full);
     call.move(a0, v0);
     call.leave64(v1, call.reg64(v1) + 0x11ull);
-    call.write<uint64_t>(sym::germ, call.reg64(v0));
+    sdata->germ = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
     call.write<uint32_t>(call.reg(s1) + 0x64, call.reg(v1));
@@ -949,7 +952,7 @@ afterMuldi32:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
     call.move(a0, v0);
     call.write<uint32_t>(call.reg(s1) + 0x40, call.reg(v1));
-    call.write<uint64_t>(sym::germ, call.reg64(v0));
+    sdata->germ = call.reg64(v0);
     if (call.callGuest(8, kMuldi3, kAfterMuldi33)) return;
 afterMuldi33:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
@@ -958,14 +961,14 @@ afterMuldi33:
     call.leave64(v1, call.reg64(v0) >> 16);
     call.move(a0, v0);
     call.leave64(v1, call.reg64(v1) & 0x3ull);
-    call.write<uint64_t>(sym::germ, call.reg64(v0));
+    sdata->germ = call.reg64(v0);
     call.leave64(s0, call.reg64(v1) & 0xffffull);
     call.write<uint16_t>(call.reg(s1) + 0x6c, call.reg(s0));
     if (call.callGuest(8, kMuldi3, kAfterMuldi34)) return;
 afterMuldi34:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
     call.leave64(v1, call.reg64(v0) >> 16);
-    call.write<uint64_t>(sym::germ, call.reg64(v0));
+    sdata->germ = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) & 0x3ull);
     call.leave64(v1, call.reg64(v1) & 0xffffull);
     call.write<uint16_t>(call.reg(s1) + 0x6e, call.reg(v1));
@@ -986,7 +989,7 @@ checkArc:
         call.leave(s3, call.reg(s3) + 1);
         goto next;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x190000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -1051,7 +1054,7 @@ afterParticleElectricArc1:
     call.leave(a0, call.reg(s1) + call.reg(a0));
     if (call.callGuest(8, kSoundPlayHealthStandSparky, kAfterSoundPlayHealthStandSparky)) return;
 afterSoundPlayHealthStandSparky:
-    call.leave(s4, call.read<uint32_t>(sym::numHealthStands));
+    call.leave(s4, sdata->numHealthStands);
     goto loopCheck;
 checkFading:
     if (call.reg64(v1) != call.reg64(v0))
@@ -1114,7 +1117,7 @@ fadeArcs:
     call.leave(v0, f[1]);
     call.leave(s5, call.reg(v0) << 16);
 nextArc:
-    call.leave64(a0, call.read<uint64_t>(sym::germ));
+    call.leave64(a0, sdata->germ);
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
     call.leave(s4, call.reg(s4) - 0x1);
@@ -1131,7 +1134,7 @@ afterMuldi35:
     call.move(a0, s0);
     call.leave64(t1, call.reg64(v0) << 32);
     call.leave64(t1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(t1)) >> 32));
-    call.write<uint64_t>(sym::germ, call.reg64(v0));
+    sdata->germ = call.reg64(v0);
     call.leave64(a2, call.reg64(a2) | 0x6060ull);
     call.leave64(a3, call.reg64(s5) | 0xf0ull);
     call.leave(t0, 5);
@@ -1150,7 +1153,7 @@ afterParticleElectricArc2:
         call.write<uint32_t>(call.reg(s1) + 0x68, 0);
         goto reloadCount;
     }
-    call.leave(s4, call.read<uint32_t>(sym::numHealthStands));
+    call.leave(s4, sdata->numHealthStands);
     goto loopCheck;
 nextAfterSound:
     call.leave(s2, call.reg(s1) + 0x70);
@@ -1159,7 +1162,7 @@ next:
     call.leave(s2, call.reg(s1) + 0x70);
     goto loopCheck;
 reloadCount:
-    call.leave(s4, call.read<uint32_t>(sym::numHealthStands));
+    call.leave(s4, sdata->numHealthStands);
 loopCheck:
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(s4)));
     call.move(s1, s2);
@@ -1256,7 +1259,7 @@ TMB_ROUTINE(0x1375f8, "update__12HealthStands", calls, none)
         return;
     }
     call.open64(0xe0, {{fp, 0xa0}, {ra, 0xb0}, {s7, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
-    call.leave(v0, call.read<uint32_t>(sym::normalLevelOrPrisonShipDocked));
+    call.leave(v0, sdata->normalLevelOrPrisonShipDocked);
     call.move(fp, a0);
     call.write<uint32_t>(call.sp() + 0xd0, f[22]);
     call.write<uint32_t>(call.sp() + 0xc8, f[21]);
@@ -1304,7 +1307,7 @@ primed:
     if (call.reg64(v0) == call.reg64(v1))
         goto otherState;
     call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0xc));
-    call.leave(s3, call.read<uint32_t>(sym::game));
+    call.leave(s3, sdata->game);
     if (call.reg64(v0) == 0)
         goto noCharges;
     call.leave(v1, 0x150000);
@@ -1383,7 +1386,7 @@ afterDpadd:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kAfterDptofp)) return;
 afterDptofp:
-    call.leave(s0, call.read<uint32_t>(sym::game));
+    call.leave(s0, sdata->game);
     call.leave(v1, 0x150000);
     f[20] = f[0];
     call.leave(v0, call.reg(s0) + call.reg(v1));

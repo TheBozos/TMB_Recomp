@@ -1,6 +1,8 @@
 // TMB decompilation: utilities, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -127,7 +129,7 @@ clearWeight:
         if (call.checkpoint(32, kClearRow)) return;
         goto clearRow;
     }
-    call.write<uint32_t>(sym::updateWithVSyncCallback, call.reg(a3));
+    sdata->updateWithVSyncCallback = call.reg(a3);
     if (call.reg64(a3) == 0)
         goto afterF204a68;
     call.leave(a0, 0);
@@ -135,7 +137,7 @@ clearWeight:
 afterF203b80:
     call.leave(v0, call.reg64(v0) < 0x1ull);
     call.leave(a0, 0x200000);
-    call.write<uint32_t>(sym::evenOdd, call.reg(v0));
+    sdata->evenOdd = call.reg(v0);
     call.leave(a0, call.reg(a0) + 0x2238);
     if (call.callGuest(8, kF204a68, kAfterF204a68)) return;
 afterF204a68:
@@ -325,7 +327,7 @@ fillSection4:
     }
 total:
     call.leave(v0, 0x750000);
-    call.write<uint32_t>(sym::totalWeight, 0);
+    sdata->totalWeight = 0;
     call.leave(a0, call.reg(v0) - 0x7820);
     // portionWeight;
     call.leave(v1, 0);
@@ -335,16 +337,16 @@ sumWeights:
     call.leave(t4, call.reg(t4) - 0x1);
     call.leave(a0, call.reg(a0) + 4);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::totalWeight, call.reg(v1));
+    sdata->totalWeight = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(t4)) >= 0)
     {
         if (call.checkpoint(32, kSumWeights)) return;
         goto sumWeights;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::gWhichMacroSection, 0);
-    call.write<uint32_t>(sym::gOkToDrawProgressBar, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, 0);
+    sdata->gWhichMacroSection = 0;
+    sdata->gOkToDrawProgressBar = call.reg(v0);
+    sdata->gWhichMicroSection = 0;
     return finish();
 }
 TMB_RESUMES(0x1fc530, 0x1fc5a8u, 0x1fc5b8u, 0x1fc5f4u, 0x1fc608u, 0x1fc648u, 0x1fc750u, 0x1fc7a0u, 0x1fc830u, 0x1fc870u);
@@ -402,16 +404,16 @@ TMB_ROUTINE(0x1fc8d0, "informProgressBar__Ff", calls, none)
         goto clamped;
     f[3] = f[0];
 clamped:
-    call.leave(v0, call.read<uint32_t>(sym::gOkToDrawProgressBar));
-    call.leave(t0, call.read<uint32_t>(sym::gWhichMacroSection));
+    call.leave(v0, sdata->gOkToDrawProgressBar);
+    call.leave(t0, sdata->gWhichMacroSection);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(a1, 0);
     if (static_cast<int64_t>(call.reg64(t0)) <= 0)
         goto noPortions;
-    call.leave(a3, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(a3, sdata->gWhichMicroSection);
     call.leave(t3, 0x750000);
-    call.leave(t1, call.read<uint32_t>(sym::totalWeight));
+    call.leave(t1, sdata->totalWeight);
     call.leave(a2, 0x750000);
 portion:
     call.leave(v1, call.reg(a1) << 2);
@@ -428,9 +430,9 @@ portion:
     }
      goto parts;
 noPortions:
-    call.leave(a3, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(a3, sdata->gWhichMicroSection);
     call.leave(t3, 0x750000);
-    call.leave(t1, call.read<uint32_t>(sym::totalWeight));
+    call.leave(t1, sdata->totalWeight);
     call.leave(a2, 0x750000);
 parts:
     call.leave(v1, 0x50);
@@ -1048,7 +1050,7 @@ TMB_ROUTINE(0x1fc2a8, "buildProgressBar__FUi", calls, none)
     call.write<uint64_t>(call.sp() + 0x20, call.reg64(s1));
     call.leave64(a2, call.reg64(sp) | 0x4ull);
     call.write<uint64_t>(call.sp() + 0x10, call.reg64(s0));
-    call.write<uint32_t>(sym::globalPercentDone, call.reg(s3));
+    sdata->globalPercentDone = call.reg(s3);
     if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
 gotCenter:
     call.leave(a0, 0);
@@ -1056,7 +1058,7 @@ gotCenter:
     call.leave64(a2, call.reg64(sp) | 0xcull);
     if (call.callGuest(8, kViewGetWH, kGotSize)) return;
 gotSize:
-    call.leave(t9, call.read<uint32_t>(sym::updateWithVSyncCallback));
+    call.leave(t9, sdata->updateWithVSyncCallback);
     call.leave(v0, call.read<uint32_t>(call.sp() + 8));
     if (call.reg64(t9) == 0)
         goto tag;
@@ -1169,7 +1171,7 @@ barEnd:
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
-    call.leave(v0, call.read<uint32_t>(sym::updateWithVSyncCallback));
+    call.leave(v0, sdata->updateWithVSyncCallback);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v0) != 0)
         goto done;

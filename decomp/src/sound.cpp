@@ -1,6 +1,8 @@
 // TMB decompilation: sound, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -224,7 +226,7 @@ TMB_ROUTINE(0x186a48, "findApproachingSpeed__FP8_fvectorPiPf", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.leave(v0, 0x14c0d0);
-        call.leave(v1, call.read<uint32_t>(sym::game) + 0x14c0d0);
+        call.leave(v1, sdata->game + 0x14c0d0);
         call.move(s1, a1);
         call.move(s0, a2);
         call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x42c0));
@@ -888,8 +890,8 @@ TMB_ROUTINE(0x16a0b8, "playAxleAnimationSound__14AnimationSound", calls, none)
     if (call.from == 0)
     {
         call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x4c) + 0x1d0);
-        if (soundI_mix(call, call.read<uint32_t>(sym::gInnerWeaponSoundRange),
-                       call.read<uint32_t>(sym::gMaxWeaponSoundRange), true, kMixed))
+        if (soundI_mix(call, sdata->gInnerWeaponSoundRange,
+                       sdata->gMaxWeaponSoundRange, true, kMixed))
             return;
     }
     else if (call.from != kMixed && call.from != kPlayed)
@@ -914,8 +916,8 @@ TMB_ROUTINE(0x16a120, "playTaxiAnimationSound__14AnimationSound", calls, none)
     if (call.from == 0)
     {
         call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x4c) + 0x1d0);
-        if (soundI_mix(call, call.read<uint32_t>(sym::gInnerWeaponSoundRange),
-                       call.read<uint32_t>(sym::gMaxWeaponSoundRange), true, kMixed))
+        if (soundI_mix(call, sdata->gInnerWeaponSoundRange,
+                       sdata->gMaxWeaponSoundRange, true, kMixed))
             return;
     }
     else if (call.from != kMixed && call.from != kPlayed)
@@ -1065,7 +1067,7 @@ namespace
     {
         using namespace soundJ_reg;
         const bool zero = call.reg64(a1) == 0;
-        call.leave(a0, call.read<uint32_t>(sym::gShellSFXBank));
+        call.leave(a0, sdata->gShellSFXBank);
         call.leave(a1, zero ? ifZero : otherwise);
         call.leave(a2, soundJ_kFullVolume);
         call.leave(a3, 0);
@@ -1141,9 +1143,9 @@ namespace
                 if (player != 1)
                     return call.close64(0x20, {{ra, 0x10}});
             }
-            const uint32_t inner = call.read<uint32_t>(sym::gInnerWeaponSoundRange);
+            const uint32_t inner = sdata->gInnerWeaponSoundRange;
             call.leave(a0, vehicle + soundJ_kVehiclePosition);
-            soundJ_mixArgs(call, inner, call.read<uint32_t>(sym::gMaxWeaponSoundRange));
+            soundJ_mixArgs(call, inner, sdata->gMaxWeaponSoundRange);
             if (call.callGuest(8, soundJ_kMixVolPan, mixed))
                 return;
         }
@@ -1337,7 +1339,7 @@ TMB_ROUTINE(0x174d20, "initPrisonLevelSound__16PrisonLevelSound", leaf, none)
     const uint32_t self = call.arg(0);
     for (const uint32_t offset : kCleared)
         call.write<uint32_t>(self + offset, 0);
-    call.write<uint32_t>(sym::gShipHasDocked, 0);
+    sdata->gShipHasDocked = 0;
 }
 TMB_WAITS(0x174d20);
 
@@ -1599,7 +1601,7 @@ TMB_ROUTINE(0x179720, "playShellSFXSound__10ShellSoundi", calls, none)
     else if (call.from != kStopped)
         return;
     call.move(a1, s0);
-    call.leave(a0, call.read<uint32_t>(sym::gShellSFXBank));
+    call.leave(a0, sdata->gShellSFXBank);
     call.leave(a2, soundJ_kFullVolume);
     call.leave(a3, 0);
     call.leave(t0, 0);
@@ -1785,7 +1787,7 @@ TMB_ROUTINE(0x17bcb0, "playDeath3EnvWeaponSound__13LauncherSoundP8_fvector", cal
         if (static_cast<int32_t>(volume) <= 0)
             break;
         call.leave(a1, 5);
-        call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+        call.leave(a0, sdata->gLevelBank);
         call.leave(t0, 0);
         call.leave(t1, 0);
         if (call.callGuest(8, soundJ_kPlayA, kPlayed))
@@ -1856,8 +1858,8 @@ TMB_ROUTINE(0x17bfd0, "triggerTaxiSpecialFireSound__13LauncherSoundP7Vehicle", c
         call.leave(a0, call.reg(a1) + soundJ_kVehiclePosition);
         call.open64(0x20, {{ra, 0x10}});
         call.leave(v0, soundJ_kFullVolume);
-        soundJ_mixArgs(call, call.read<uint32_t>(sym::gInnerWeaponSoundRange),
-                       call.read<uint32_t>(sym::gMaxWeaponSoundRange));
+        soundJ_mixArgs(call, sdata->gInnerWeaponSoundRange,
+                       sdata->gMaxWeaponSoundRange);
         soundJ_mixSlots(call);
         if (call.callGuest(8, soundJ_kMixVolPan, kMixed))
             return;
@@ -2100,7 +2102,7 @@ TMB_ROUTINE(0x1795e0, "startShellMusic__10ShellSound", calls, none)
     call.leave(t3, self + 0x10);
     call.leave(t2, soundJ_kPlayCB);
     call.write<uint32_t>(self + 0x10, 0xffffffffu);
-    call.leave(a0, call.read<uint32_t>(sym::gShellMusicBank));
+    call.leave(a0, sdata->gShellMusicBank);
     call.leave(a1, 0);
     call.leave(a2, 0x333);
     call.leave(a3, 0);
@@ -2374,11 +2376,11 @@ TMB_ROUTINE(0x17eb00, "__12SoundManager", leaf, none)
         v0 = 2, a0 = 4
     };
     const uint32_t self = call.reg(a0);
-    call.write<uint32_t>(sym::gShellSFXBank, 0);
+    sdata->gShellSFXBank = 0;
     call.move(v0, a0);
     call.write<uint32_t>(self + 0x90, 0);
-    call.write<uint32_t>(sym::gShellCarsBank, 0);
-    call.write<uint32_t>(sym::gShellMusicBank, 0);
+    sdata->gShellCarsBank = 0;
+    sdata->gShellMusicBank = 0;
 }
 TMB_WAITS(0x17eb00);
 
@@ -2732,7 +2734,7 @@ TMB_ROUTINE(0x17d810, "playRooftopSparkySound__FP8_fvector", calls, none)
         if (soundK_audible(call, 0))
         {
             call.leave(a1, 0xb);
-            if (soundK_play(call, 0, call.read<uint32_t>(sym::gLevelBank), kPlayed))
+            if (soundK_play(call, 0, sdata->gLevelBank, kPlayed))
                 return;
         }
         break;
@@ -2754,7 +2756,7 @@ TMB_ROUTINE(0x186ab0, "calcCheapDualMonoMixPan__Fi", leaf, v0)
     {
         v0 = 2, v1 = 3, a0 = 4, a1 = 5
     };
-    const uint32_t game = call.read<uint32_t>(sym::game);
+    const uint32_t game = sdata->game;
     call.move(a1, a0);
     call.leave(a0, 1);
     const int32_t mode = call.read<int32_t>(game + 0x1504b0);
@@ -2970,8 +2972,8 @@ TMB_ROUTINE(0x17d648, "activateSUVMachineGunPopupSound__FP7Vehicle", calls, none
         call.open64(0x20, {{ra, 0x10}});
         call.leave(a0, call.reg(a0) + 0x1d0);
         soundK_prime(call, 0);
-        if (soundK_mix(call, call.read<uint32_t>(sym::gInnerWeaponSoundRange),
-                       call.read<uint32_t>(sym::gMaxWeaponSoundRange), 0, kMixed))
+        if (soundK_mix(call, sdata->gInnerWeaponSoundRange,
+                       sdata->gMaxWeaponSoundRange, 0, kMixed))
             return;
         [[fallthrough]];
     case kMixed:
@@ -3006,8 +3008,8 @@ TMB_ROUTINE(0x17d6a8, "activateHearseMachineGunPopupSound__FP7Vehicle", calls, n
         call.open64(0x20, {{ra, 0x10}});
         call.leave(a0, call.reg(a0) + 0x1d0);
         soundK_prime(call, 0);
-        if (soundK_mix(call, call.read<uint32_t>(sym::gInnerWeaponSoundRange),
-                       call.read<uint32_t>(sym::gMaxWeaponSoundRange), 0, kMixed))
+        if (soundK_mix(call, sdata->gInnerWeaponSoundRange,
+                       sdata->gMaxWeaponSoundRange, 0, kMixed))
             return;
         [[fallthrough]];
     case kMixed:
@@ -3050,8 +3052,8 @@ TMB_ROUTINE(0x185968, "playDebris__14ExplosionSoundP8_fvectori", calls, none)
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
         call.move(a0, a1);
         call.move(s0, a2);
-        if (soundK_mix(call, call.read<uint32_t>(sym::gInnerExplosionSoundRange),
-                       call.read<uint32_t>(sym::gMaxExplosionSoundRange), 0, kMixed))
+        if (soundK_mix(call, sdata->gInnerExplosionSoundRange,
+                       sdata->gMaxExplosionSoundRange, 0, kMixed))
             return;
         [[fallthrough]];
     case kMixed:
@@ -3101,7 +3103,7 @@ TMB_ROUTINE(0x1862b8, "playLevelSpecificSound__FP8_fvectoriii", calls, none)
         if (soundK_audible(call, 0))
         {
             call.move(a1, s0);
-            if (soundK_play(call, 0, call.read<uint32_t>(sym::gLevelBank), kPlayed))
+            if (soundK_play(call, 0, sdata->gLevelBank, kPlayed))
                 return;
         }
         break;
@@ -3145,11 +3147,11 @@ TMB_ROUTINE(0x17db38, "playTunnelDoorOpenSound__Fv", calls, none)
         [[fallthrough]];
     }
     case kMixed:
-        call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+        call.leave(a0, sdata->gLevelBank);
         if (soundK_audible(call, 0x10))
         {
             call.leave(a1, 0x12);
-            if (soundK_play(call, 0x10, call.read<uint32_t>(sym::gLevelBank), kPlayed))
+            if (soundK_play(call, 0x10, sdata->gLevelBank, kPlayed))
                 return;
         }
         break;
@@ -3193,11 +3195,11 @@ TMB_ROUTINE(0x17dcf0, "playTunnelDoorCloseSound__Fv", calls, none)
         [[fallthrough]];
     }
     case kMixed:
-        call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+        call.leave(a0, sdata->gLevelBank);
         if (soundK_audible(call, 0x10))
         {
             call.leave(a1, 0x13);
-            if (soundK_play(call, 0x10, call.read<uint32_t>(sym::gLevelBank), kPlayed))
+            if (soundK_play(call, 0x10, sdata->gLevelBank, kPlayed))
                 return;
         }
         break;
@@ -3373,7 +3375,7 @@ TMB_ROUTINE(0x17e568, "playElevatorStoppedSound__13ElevatorSoundP8_fvector", cal
         [[fallthrough]];
     case kMixed:
     {
-        call.leave(a0, call.read<uint32_t>(sym::shell));
+        call.leave(a0, sdata->shell);
         if (!soundK_audible(call, 0))
             break;
         call.leave(v0, 0x18000);
@@ -3383,7 +3385,7 @@ TMB_ROUTINE(0x17e568, "playElevatorStoppedSound__13ElevatorSoundP8_fvector", cal
         if (call.reg64(v1) != 7)
             break;
         call.leave(a1, 2);
-        if (soundK_play(call, 0, call.read<uint32_t>(sym::gLevelBank), kPlayed))
+        if (soundK_play(call, 0, sdata->gLevelBank, kPlayed))
             return;
         break;
     }
@@ -3505,7 +3507,7 @@ TMB_ROUTINE(0x170228, "playVehicleHitPoofableCollisionSound__12VehicleSound", ca
         if (vehicle == 0)
             break;
         call.leave(a0, vehicle + 0x1d0);
-        if (drab_mix(call, call.read<uint32_t>(sym::gInnerCarSoundRange), call.read<uint32_t>(sym::gMaxCarSoundRange),
+        if (drab_mix(call, sdata->gInnerCarSoundRange, sdata->gMaxCarSoundRange,
                      kMixed))
             return;
         [[fallthrough]];
@@ -3693,24 +3695,24 @@ TMB_ROUTINE(0x180688, "unloadShellSoundBanks__12SoundManager", calls, none)
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        call.leave(a0, call.read<uint32_t>(sym::gShellSFXBank));
+        call.leave(a0, sdata->gShellSFXBank);
         if (call.callGuest(8, drab_kUnloadBank, kSfxGone))
             return;
         [[fallthrough]];
     case kSfxGone:
-        call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
-        call.write<uint32_t>(sym::gShellSFXBank, 0);
+        call.leave(a0, sdata->gShellCarsBank);
+        sdata->gShellSFXBank = 0;
         if (call.callGuest(8, drab_kUnloadBank, kCarsGone))
             return;
         [[fallthrough]];
     case kCarsGone:
-        call.leave(a0, call.read<uint32_t>(sym::gShellMusicBank));
-        call.write<uint32_t>(sym::gShellCarsBank, 0);
+        call.leave(a0, sdata->gShellMusicBank);
+        sdata->gShellCarsBank = 0;
         if (call.callGuest(8, drab_kUnloadBank, kMusicGone))
             return;
         [[fallthrough]];
     case kMusicGone:
-        call.write<uint32_t>(sym::gShellMusicBank, 0);
+        sdata->gShellMusicBank = 0;
         if (call.callGuest(8, drab_kResolveXrefs, kResolved))
             return;
         [[fallthrough]];
@@ -3760,7 +3762,7 @@ TMB_ROUTINE(0x171c98, "playCreakySound__14FinalBossSoundP8_fvector", calls, none
         [[fallthrough]];
     }
     case kRolled:
-        drab_mixedArgs(call, call.read<uint32_t>(sym::gRoofBossBank), call.reg(v0) + 0xe);
+        drab_mixedArgs(call, sdata->gRoofBossBank, call.reg(v0) + 0xe);
         if (call.callGuest(8, drab_kPlayA, kPlayed))
             return;
         break;
@@ -3993,7 +3995,7 @@ namespace
         if (call.from == 0)
         {
             call.open64(0x30, {{ra, 0x20}, {s0, 0x10}});
-            const uint32_t level = call.read<uint32_t>(sym::shell) + 0x18000;
+            const uint32_t level = sdata->shell + 0x18000;
             call.leave(v0, level);
             call.leave(v1, 0x18000);
             call.leave(a2, 0x400);
@@ -4016,7 +4018,7 @@ namespace
         call.leave(v0, 7);
         if (volume > 0 && call.reg64(s0) == 7)
         {
-            drab_mixedArgs(call, call.read<uint32_t>(sym::gLevelBank), sound);
+            drab_mixedArgs(call, sdata->gLevelBank, sound);
             if (call.callGuest(8, drab_kPlayA, played))
                 return;
         }
@@ -4171,7 +4173,7 @@ TMB_ROUTINE(0x171ec8, "playRicoReloadSound__14FinalBossSoundP8_fvector", calls, 
         if (playing != 0)
             break;
         call.leave(v0, 0xffffffffu);
-        drab_mixedArgs(call, call.read<uint32_t>(sym::gRoofBossBank), 4);
+        drab_mixedArgs(call, sdata->gRoofBossBank, 4);
         drab_handle(call, call.reg(s0));
         call.move(t3, s0);
         if (call.callGuest(8, drab_kPlayCB, kPlayed))
@@ -4374,8 +4376,8 @@ TMB_ROUTINE(0x170b70, "updateRichochetBounce__15ProjectileSoundP8_fvector", call
         call.move(s0, a0);
         call.move(a0, a1);
         drab_prime(call);
-        if (drab_mix(call, call.read<uint32_t>(sym::gInnerProjectileSoundRange),
-                     call.read<uint32_t>(sym::gMaxProjectileSoundRange), kMixed))
+        if (drab_mix(call, sdata->gInnerProjectileSoundRange,
+                     sdata->gMaxProjectileSoundRange, kMixed))
             return;
         [[fallthrough]];
     case kMixed:
@@ -4773,7 +4775,7 @@ TMB_ROUTINE(0x171e28, "playDamagedShieldSound__14FinalBossSoundP8_fvector", call
             break;
         call.leave(v0, 0xffffffffu);
         call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-        call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+        call.leave(a0, sdata->gRoofBossBank);
         drab_handle(call, call.reg(s0) + 8);
         call.leave(a1, 7);
         call.leave(t0, 0);
@@ -4814,8 +4816,8 @@ TMB_ROUTINE(0x17d5a8, "activateSUVMachineGunSound__FP7Vehicle", calls, none)
         call.move(s0, a0);
         drab_prime(call);
         call.leave(a0, call.reg(s0) + 0x1d0);
-        if (drab_mix(call, call.read<uint32_t>(sym::gInnerWeaponSoundRange),
-                     call.read<uint32_t>(sym::gMaxWeaponSoundRange), kMixed))
+        if (drab_mix(call, sdata->gInnerWeaponSoundRange,
+                     sdata->gMaxWeaponSoundRange, kMixed))
             return;
         [[fallthrough]];
     case kMixed:
@@ -5003,7 +5005,7 @@ TMB_ROUTINE(0x170c00, "updateGrimSpecialSound__15ProjectileSoundP8_fvector", cal
         call.leave(v1, since);
         const bool recent = static_cast<int32_t>(call.reg(v0) - since) < 181;
         call.leave(v0, recent ? 1 : 0);
-        call.leave(a1, call.read<uint32_t>(sym::gInnerProjectileSoundRange));
+        call.leave(a1, sdata->gInnerProjectileSoundRange);
         if (!recent)
         {
             call.leave(a0, call.reg(s0) + 0x14);
@@ -5012,7 +5014,7 @@ TMB_ROUTINE(0x170c00, "updateGrimSpecialSound__15ProjectileSoundP8_fvector", cal
             break;
         }
         call.move(a0, s1);
-        call.leave(a2, call.read<uint32_t>(sym::gMaxProjectileSoundRange));
+        call.leave(a2, sdata->gMaxProjectileSoundRange);
         call.move(a3, sp);
         call.leave64(t0, call.reg64(sp) | 4);
         call.leave(t1, 0);
@@ -5344,8 +5346,8 @@ namespace
             call.move(s0, a0);
             drab_prime(call);
             call.leave(a0, call.reg(a1) + 0x1d0);
-            if (drab_mix(call, call.read<uint32_t>(sym::gInnerWeaponSoundRange),
-                         call.read<uint32_t>(sym::gMaxWeaponSoundRange), mixed))
+            if (drab_mix(call, sdata->gInnerWeaponSoundRange,
+                         sdata->gMaxWeaponSoundRange, mixed))
                 return;
         }
         else if (call.from != mixed)
@@ -5721,7 +5723,7 @@ TMB_ROUTINE(0x17a168, "updateAmbientTrafficSound__19AmbientTrafficSound", calls,
     if (call.from == 0)
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        const uint32_t shellState = call.read<uint32_t>(sym::shell) + 0x18000;
+        const uint32_t shellState = sdata->shell + 0x18000;
         call.leave(v1, shellState);
         call.move(s0, a0);
         const uint32_t mode = call.read<uint32_t>(shellState + 0x2360);
@@ -5731,7 +5733,7 @@ TMB_ROUTINE(0x17a168, "updateAmbientTrafficSound__19AmbientTrafficSound", calls,
         if (mode == 1)
         {
             const uint32_t frame = call.sp();
-            const uint32_t gameState = call.read<uint32_t>(sym::game) + 0x14c0d0;
+            const uint32_t gameState = sdata->game + 0x14c0d0;
             call.leave(v0, 0x14c0d0);
             call.write<uint32_t>(frame, 0);
             call.write<uint32_t>(frame + 4, 0);
@@ -5758,7 +5760,7 @@ TMB_ROUTINE(0x17a168, "updateAmbientTrafficSound__19AmbientTrafficSound", calls,
     if (handle == 0)
     {
         call.leave(v0, 0xffffffffu);
-        call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+        call.leave(a0, sdata->gLevelBank);
         call.write<int32_t>(call.reg(s0), -1);
         call.leave(t2, draj_kPlayDone);
         call.move(t3, s0);
@@ -5929,7 +5931,7 @@ TMB_ROUTINE(0x179fa0, "updateShellSound__10ShellSound", calls, none)
     if (step <= 2)
     {
         call.leave(v0, 0xffffffffu);
-        call.leave(a0, call.read<uint32_t>(sym::gShellMusicBank));
+        call.leave(a0, sdata->gShellMusicBank);
         draj_handle(call, call.reg(s0) + 0x10);
         call.leave(a1, 0);
         call.leave(a2, 0x333);
@@ -6029,7 +6031,7 @@ TMB_ROUTINE(0x17ccc0, "updateTankerTorchSound__13LauncherSoundP7Vehicle", calls,
     if (call.from == 0)
     {
         call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
-        const uint32_t shellState = call.read<uint32_t>(sym::shell) + 0x18000;
+        const uint32_t shellState = sdata->shell + 0x18000;
         call.leave(v1, shellState);
         call.move(s0, a0);
         const uint32_t level = call.read<uint32_t>(shellState + 0x2354);
@@ -6042,8 +6044,8 @@ TMB_ROUTINE(0x17ccc0, "updateTankerTorchSound__13LauncherSoundP7Vehicle", calls,
         if (level != 0x14)
             return call.close64(0x30, {{ra, 0x20}, {s0, 0x10}});
         call.leave(a0, call.reg(v1) + 0x1d0);
-        if (draj_mix(call, call.read<uint32_t>(sym::gInnerWeaponSoundRange),
-                     call.read<uint32_t>(sym::gMaxWeaponSoundRange), kMixed))
+        if (draj_mix(call, sdata->gInnerWeaponSoundRange,
+                     sdata->gMaxWeaponSoundRange, kMixed))
             return;
     }
     else if (call.from != kMixed)
@@ -6062,7 +6064,7 @@ TMB_ROUTINE(0x17ccc0, "updateTankerTorchSound__13LauncherSoundP7Vehicle", calls,
     {
         call.leave(t2, draj_kPlayDone);
         call.leave(a2, call.read<uint32_t>(frame));
-        call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+        call.leave(a0, sdata->gRoofBossBank);
         call.leave(t3, handleAt);
         call.write<int32_t>(handleAt, -1);
         call.leave(a1, 2);
@@ -6126,7 +6128,7 @@ TMB_ROUTINE(0x174c48, "startRollingBallLoop__14LoopLevelSoundP8_fvector", calls,
         call.leave(a3, call.read<uint32_t>(call.sp() + 4));
         call.leave(a2, call.read<uint32_t>(call.sp()));
         call.leave(t2, draj_kPlayDone);
-        call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+        call.leave(a0, sdata->gLevelBank);
         call.move(t3, s1);
         call.leave(a1, 0x24);
         call.write<int32_t>(call.reg(s1), -1);
@@ -6197,10 +6199,10 @@ TMB_ROUTINE(0x176c48, "initWindSound__9WindSound", calls, none)
         return;
     }
     uint32_t *f = call.ctx->fu;
-    f[3] = call.read<uint32_t>(sym::gLongTermLowestRate);
-    f[4] = call.read<uint32_t>(sym::gLongTermHighestRate);
-    f[5] = call.read<uint32_t>(sym::gShortTermLowestRate);
-    f[2] = call.read<uint32_t>(sym::gShortTermHighestRate);
+    f[3] = sdata->gLongTermLowestRate;
+    f[4] = sdata->gLongTermHighestRate;
+    f[5] = sdata->gShortTermLowestRate;
+    f[2] = sdata->gShortTermHighestRate;
     // The depths, in the registers the original loads them to.
     const int depthRegs[8] = {t2, a0, a1, a2, a3, t0, t1, v1};
     const uint32_t depths[8] = {sym::gLongTermPBLowestDepth,     sym::gLongTermPBHighestDepth,
@@ -6296,8 +6298,8 @@ TMB_ROUTINE(0x17c2d0, "updateHearseMachineGunSpecial__13LauncherSoundP7Vehicle",
         if (frame != 0x13b && frame != 0x1a9)
             break;
         call.leave(a0, call.reg(s0) + 0x1d0);
-        if (draj_mix(call, call.read<uint32_t>(sym::gInnerWeaponSoundRange),
-                     call.read<uint32_t>(sym::gMaxWeaponSoundRange), frame == 0x13b ? kMixed315 : kMixed425))
+        if (draj_mix(call, sdata->gInnerWeaponSoundRange,
+                     sdata->gMaxWeaponSoundRange, frame == 0x13b ? kMixed315 : kMixed425))
             return;
         sound = frame == 0x13b ? 0x10 : 0x11;
         break;
@@ -6640,7 +6642,7 @@ TMB_ROUTINE(0x173900, "triggerCloudEnvironmentWeaponSound__10CloudSound", calls,
             return false;
         call.leave(a3, call.read<uint32_t>(call.sp() + 4));
         call.leave(a1, sound);
-        call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+        call.leave(a0, sdata->gLevelBank);
         call.leave(t0, 0);
         call.leave(t1, 0);
         if (call.callGuest(8, draj_kPlayA, sound == 5 ? kPlayed5 : kPlayed))
@@ -6653,7 +6655,7 @@ TMB_ROUTINE(0x173900, "triggerCloudEnvironmentWeaponSound__10CloudSound", calls,
     case 0:
     {
         call.open64(0x40, {{s1, 0x20}, {ra, 0x30}, {s0, 0x10}});
-        const uint32_t shellState = call.read<uint32_t>(sym::shell) + 0x18000;
+        const uint32_t shellState = sdata->shell + 0x18000;
         call.leave(v1, 0x18000);
         call.move(s1, a0);
         call.leave(v0, shellState);
@@ -6742,7 +6744,7 @@ TMB_ROUTINE(0x17bba8, "updateAxleSpecial__13LauncherSoundP7Vehicle", calls, none
         if (special != 2)
             return draj_loopClose(call);
         call.leave(a0, vehicle + 0x1d0);
-        if (draj_mix(call, call.read<uint32_t>(sym::gInnerCarSoundRange), call.read<uint32_t>(sym::gMaxCarSoundRange),
+        if (draj_mix(call, sdata->gInnerCarSoundRange, sdata->gMaxCarSoundRange,
                      kMixed))
             return;
     }
@@ -6778,8 +6780,8 @@ TMB_ROUTINE(0x17e690, "playSUVMachineGunExplosion__14ExplosionSoundP8_fvectoriii
         call.move(s3, t0);
         call.move(s2, a0);
         call.move(s1, a3);
-        call.leave(a1, call.read<uint32_t>(sym::gInnerMachineGunExplosionSoundRange));
-        call.leave(a2, call.read<uint32_t>(sym::gMaxMachineGunExplosionRange));
+        call.leave(a1, sdata->gInnerMachineGunExplosionSoundRange);
+        call.leave(a2, sdata->gMaxMachineGunExplosionRange);
         call.move(a0, s0);
         call.move(a3, sp);
         call.write<uint32_t>(call.sp(), draj_kFullVolume);
@@ -6789,7 +6791,7 @@ TMB_ROUTINE(0x17e690, "playSUVMachineGunExplosion__14ExplosionSoundP8_fvectoriii
             return;
         [[fallthrough]];
     case kMixed:
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         call.move(a1, s1);
         call.leave64(a2, call.reg64(sp) | 8);
         if (call.callGuest(8, kIsInteractiveAVehicle, kAsked))
@@ -6865,7 +6867,7 @@ TMB_ROUTINE(0x16a9e8, "playFodderCarDiesScreamSound__12VehicleSoundP8_fvector", 
     }
     case kCounted:
     {
-        const uint32_t screams = call.read<uint32_t>(sym::game) + kScreams;
+        const uint32_t screams = sdata->game + kScreams;
         call.leave(v1, screams);
         const uint32_t last = call.read<uint32_t>(screams + 0x2a54);
         call.leave(a0, last);
@@ -6882,7 +6884,7 @@ TMB_ROUTINE(0x16a9e8, "playFodderCarDiesScreamSound__12VehicleSoundP8_fvector", 
     case kRolled:
     {
         call.move(a0, v0);
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(t1, game);
         const bool scream = call.reg64(a0) == 1;
         call.leave(v0, 1);
@@ -6919,7 +6921,7 @@ TMB_ROUTINE(0x16a9e8, "playFodderCarDiesScreamSound__12VehicleSoundP8_fvector", 
         [[fallthrough]];
     case kStamped:
     {
-        const uint32_t screams = call.read<uint32_t>(sym::game) + kScreams;
+        const uint32_t screams = sdata->game + kScreams;
         call.leave(a0, kScreams);
         call.leave(v1, screams);
         call.write<uint32_t>(screams + 0x2a54, call.reg(v0));
@@ -6976,7 +6978,7 @@ namespace
         if (handle == 0)
         {
             call.leave(a3, call.read<uint32_t>(frame + 0x14));
-            call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+            call.leave(a0, sdata->gLevelBank);
             call.leave(t2, draj_kPlayDone);
             call.write<int32_t>(handleAt, -1);
             call.leave(t3, handleAt);
@@ -7168,7 +7170,7 @@ TMB_ROUTINE(0x174a90, "updateAsylumLevelSound__16AsylumLevelSound", calls, none)
     {
         call.open64(0x40, {{s0, 0x20}, {ra, 0x30}});
         const uint32_t frame = call.sp();
-        const uint32_t shellState = call.read<uint32_t>(sym::shell) + 0x18000;
+        const uint32_t shellState = sdata->shell + 0x18000;
         call.leave(v1, shellState);
         uint32_t *f = call.ctx->fu;
         f[2] = kXMinus15;
@@ -7867,7 +7869,7 @@ TMB_ROUTINE(0x16de40, "updateFodderVehicleEngine__12VehicleSoundfif", calls, non
     if (bozo::fcond(ctx))
     {
         f[0] = bozo::fsub(ctx, f[20], f[1]);
-        f[2] = call.read<uint32_t>(sym::gRPMUpMaxDelta);
+        f[2] = sdata->gRPMUpMaxDelta;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
         if (bozo::fcond(ctx))
             f[20] = bozo::fadd(ctx, f[1], f[2]);
@@ -7877,7 +7879,7 @@ TMB_ROUTINE(0x16de40, "updateFodderVehicleEngine__12VehicleSoundfif", calls, non
     if (bozo::fcond(ctx))
     {
         f[0] = bozo::fsub(ctx, f[1], f[20]);
-        f[2] = call.read<uint32_t>(sym::gRPMDownMaxDelta);
+        f[2] = sdata->gRPMDownMaxDelta;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
         if (bozo::fcond(ctx))
             f[20] = bozo::fsub(ctx, f[1], f[2]);
@@ -8231,7 +8233,7 @@ TMB_ROUTINE(0x179148, "updateTransformerSound__16TransformerSound", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0x20}, {ra, 0x30}});
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(at, 0xc44e0000); // -824.0f
@@ -8270,7 +8272,7 @@ afterCalcDualMonoMixVolPan:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0), call.reg(v0));
     call.move(t3, s0);
@@ -8716,7 +8718,7 @@ sfxSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kSfxLoaded)) return;
 sfxLoaded:
-    call.write<uint32_t>(sym::gShellSFXBank, call.reg(v0));
+    sdata->gShellSFXBank = call.reg(v0);
     goto carsPrinted;
 carsNotFound:
     call.leave(a0, call.reg(s0) - 0x6998);
@@ -8736,7 +8738,7 @@ carsSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kCarsLoaded)) return;
 carsLoaded:
-    call.write<uint32_t>(sym::gShellCarsBank, call.reg(v0));
+    sdata->gShellCarsBank = call.reg(v0);
     goto musicPrinted;
 musicNotFound:
     call.leave(a0, call.reg(s0) - 0x6960);
@@ -8755,7 +8757,7 @@ musicSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kMusicLoaded)) return;
 musicLoaded:
-    call.write<uint32_t>(sym::gShellMusicBank, call.reg(v0));
+    sdata->gShellMusicBank = call.reg(v0);
     if (call.callGuest(8, kSndResolveBankXREFS, kResolved)) return;
 resolved:
     call.leave(v0, 1);
@@ -8877,7 +8879,7 @@ general:
 level4:
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(a1, 4);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
 play:
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -8888,7 +8890,7 @@ played:
 level3:
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(a1, 3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t0, 0);
     call.leave(t1, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kPlayed3)) return;
@@ -8974,7 +8976,7 @@ firstMixed:
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s0);
     call.write<uint32_t>(call.reg(s0), call.reg(v0));
     call.leave(a1, 0x1b);
@@ -9019,7 +9021,7 @@ secondMixed:
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t3, call.reg(s0) + 4);
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
     call.leave(a1, 0x1b);
@@ -9134,7 +9136,7 @@ ended6c:
         goto kind;
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x20b4));
     call.leave(v0, 0x1a0000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a1)));
     call.leave64(v0, call.reg64(v0) | 0xbe50ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -9153,7 +9155,7 @@ kindRead:
     f[1] = call.read<uint32_t>(call.reg(a0) + 0x3f4);
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     if (!bozo::fcond(ctx))
         goto restore;
     call.leave(v0, 0x1b0000);
@@ -9167,7 +9169,7 @@ kindRead:
     call.leave(a1, 0);
     if (call.callGuest(8, kSetState, kFirstStreamSet)) return;
 firstStreamSet:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x1b0000);
 secondStream:
     call.leave64(v0, call.reg64(v0) | 0x30e0ull);
@@ -9415,7 +9417,7 @@ mixed:
     if (call.reg64(a0) != 0)
         goto playing;
     call.write<uint32_t>(call.reg(s0), call.reg(s1));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t0, 0);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x44));
     call.leave(t1, 0);
@@ -9575,7 +9577,7 @@ levelSurface:
     call.leave(v0, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.move(a2, s2);
     call.move(a3, s3);
@@ -9838,7 +9840,7 @@ start:
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0), call.reg(v0));
     call.move(t3, s0);
@@ -9943,7 +9945,7 @@ TMB_ROUTINE(0x1728f8, "updateHouseSound__10HouseSound", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0x20}, {ra, 0x30}});
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.write<uint32_t>(call.sp() + 0x10, 0);
@@ -10004,7 +10006,7 @@ afterCalcDualMonoMixVolPan:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
     call.leave(t3, call.reg(s0) + 4);
@@ -10138,7 +10140,7 @@ afterCalcDualMonoMixVolPan:
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0), call.reg(v0));
     call.move(t3, s0);
@@ -10149,7 +10151,7 @@ frameZero:
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0), call.reg(v0));
     call.move(t3, s0);
@@ -10622,7 +10624,7 @@ TMB_ROUTINE(0x16ac80, "initCrossFadeLevels__12VehicleSound", calls, none)
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x100);
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
-    f[12] = call.read<uint32_t>(sym::gIdleVolCFVel);
+    f[12] = sdata->gIdleVolCFVel;
     f[12] = bozo::ps2f::fromInt(f[12]);
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
@@ -10642,7 +10644,7 @@ idleLevel:
     call.write<uint32_t>(call.reg(s0) + 0xa4, call.reg(v0));
     if (call.callGuest(8, kFptodp, kAfterFptodp3)) return;
 afterFptodp3:
-    f[12] = call.read<uint32_t>(sym::gMidrangeVolFirstCFVel);
+    f[12] = sdata->gMidrangeVolFirstCFVel;
     f[12] = bozo::ps2f::fromInt(f[12]);
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kAfterFptodp4)) return;
@@ -10662,7 +10664,7 @@ midFirstLevel:
     call.write<uint32_t>(call.reg(s0) + 0xa8, call.reg(v0));
     if (call.callGuest(8, kFptodp, kAfterFptodp5)) return;
 afterFptodp5:
-    f[12] = call.read<uint32_t>(sym::gMidrangeVolSecondCFVel);
+    f[12] = sdata->gMidrangeVolSecondCFVel;
     f[12] = bozo::ps2f::fromInt(f[12]);
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kAfterFptodp6)) return;
@@ -10682,7 +10684,7 @@ midSecondLevel:
     call.write<uint32_t>(call.reg(s0) + 0xac, call.reg(v0));
     if (call.callGuest(8, kFptodp, kAfterFptodp7)) return;
 afterFptodp7:
-    f[12] = call.read<uint32_t>(sym::gHighendVolFirstCFVel);
+    f[12] = sdata->gHighendVolFirstCFVel;
     f[12] = bozo::ps2f::fromInt(f[12]);
     call.move(s1, v0);
     if (call.callGuest(8, kFptodp, kAfterFptodp8)) return;
@@ -10698,9 +10700,9 @@ afterDpmul4:
     call.move(a0, v0);
     if (call.callGuest(8, kDptoli, kHighLevel)) return;
 highLevel:
-    call.leave(a1, call.read<uint32_t>(sym::gSpeedVariationRange));
+    call.leave(a1, sdata->gSpeedVariationRange);
     call.leave(a0, 1);
-    call.leave(v1, call.read<uint32_t>(sym::gSpeedVariationRate));
+    call.leave(v1, sdata->gSpeedVariationRate);
     call.write<uint32_t>(call.reg(s0) + 0xb4, call.reg(a1));
     call.write<uint32_t>(call.reg(s0) + 0xb0, call.reg(v0));
     call.move(a1, v1);
@@ -10770,8 +10772,8 @@ TMB_ROUTINE(0x17b968, "activateMachineGunSound__13LauncherSoundP7Vehiclei", call
     call.move(a3, sp);
     call.move(s1, a1);
     call.move(s0, a2);
-    call.leave(a1, call.read<uint32_t>(sym::gInnerWeaponSoundRange));
-    call.leave(a2, call.read<uint32_t>(sym::gMaxWeaponSoundRange));
+    call.leave(a1, sdata->gInnerWeaponSoundRange);
+    call.leave(a2, sdata->gMaxWeaponSoundRange);
     call.leave(a0, call.reg(s1) + 0x1d0);
     call.leave64(t0, call.reg64(sp) | 0x4ull);
     call.leave(t1, 0);
@@ -11265,7 +11267,7 @@ pickedRead:
     call.leave(v0, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     call.write<uint32_t>(call.reg(s2) + 0xc, call.reg(v0));
     call.move(a1, s1);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -11378,7 +11380,7 @@ limitUp:
     if (!bozo::fcond(ctx))
         goto limitDown;
     f[0] = bozo::fsub(ctx, f[20], f[1]);
-    f[2] = call.read<uint32_t>(sym::gRPMUpMaxDelta);
+    f[2] = sdata->gRPMUpMaxDelta;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (bozo::fcond(ctx))
     {
@@ -11393,7 +11395,7 @@ limitDown:
         goto pitch;
     }
     f[0] = bozo::fsub(ctx, f[1], f[20]);
-    f[2] = call.read<uint32_t>(sym::gRPMDownMaxDelta);
+    f[2] = sdata->gRPMDownMaxDelta;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (bozo::fcond(ctx))
     {
@@ -11510,7 +11512,7 @@ touched:
     call.write<uint32_t>(call.reg(s1) + 0xe8, call.reg(v0));
     if (call.reg64(a0) != 0)
         goto playing;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 3);
@@ -11532,7 +11534,7 @@ start:
     call.move(a3, s3);
     call.leave(t3, call.reg(s1) + 0x7c);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 8);
     call.leave(t0, 0);
@@ -11545,7 +11547,7 @@ level4:
     call.move(a3, s3);
     call.leave(t3, call.reg(s1) + 0x7c);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0xa);
     call.leave(t0, 0);
@@ -11652,8 +11654,8 @@ TMB_ROUTINE(0x17d988, "playClapperSound__Fv", calls, none)
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.move(fp, sp);
-    call.leave(t3, call.read<uint32_t>(sym::game));
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(t3, sdata->game);
+    call.leave(a0, sdata->shell);
     call.leave(v1, call.reg(t3) + call.reg(v1));
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x4b0));
     call.leave(a0, call.reg(a0) + call.reg(v0));
@@ -11780,7 +11782,7 @@ otherLevel:
 allMixed:
     call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
 play:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
         goto played;
     call.leave(a1, 0);
@@ -12040,7 +12042,7 @@ TMB_ROUTINE(0x178f40, "updateBlimpSound__10BlimpSoundP8_fvectori", calls, none)
     call.move(fp, sp);
     call.move(s0, a0);
     call.move(a0, a1);
-    call.leave(t4, call.read<uint32_t>(sym::game));
+    call.leave(t4, sdata->game);
     call.leave(t0, call.reg(t4) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(t0) + 0x4b0));
     call.leave(v0, call.reg(v1) << 5);
@@ -12123,7 +12125,7 @@ mixed:
         goto silent;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(s0)));
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (call.reg64(a0) != 0)
         goto playing;
     call.leave(v0, 0xffff0000);
@@ -12137,14 +12139,14 @@ mixed:
     if (call.reg64(v0) != call.reg64(a1))
         goto otherSound;
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 4));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.move(t3, s0);
     call.leave(a1, 0xa);
     goto start;
 otherSound:
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 4));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.move(t3, s0);
     call.leave(a1, 0);
@@ -13175,7 +13177,7 @@ notStopping:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kStartMixed)) return;
 startMixed:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x140000);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.move(a1, s0);
@@ -13223,7 +13225,7 @@ notStarting:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kPlayMixed)) return;
 playMixed:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x140000);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.move(a1, s0);
@@ -13542,7 +13544,7 @@ TMB_ROUTINE(0x17eb18, "initSound__12SoundManager", calls, none)
         return;
     }
     call.open64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -13593,7 +13595,7 @@ afterDpmul2:
     call.move(a0, v0);
     if (call.callGuest(8, kDptoli, kAfterDptoli2)) return;
 afterDptoli2:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.move(s0, v0);
@@ -13698,9 +13700,9 @@ clearGeneral:
         if (call.checkpoint(32, kClearGeneral)) return;
         goto clearGeneral;
     }
-    call.write<uint32_t>(sym::gLevelBank, 0);
-    call.write<uint32_t>(sym::gRoofBossBank, 0);
-    call.write<uint32_t>(sym::gPrisonLevel2Bank, 0);
+    sdata->gLevelBank = 0;
+    sdata->gRoofBossBank = 0;
+    sdata->gPrisonLevel2Bank = 0;
     return finish();
 }
 TMB_RESUMES(0x17eb18, 0x17eb50u, 0x17eb60u, 0x17eb6cu, 0x17eb78u, 0x17eb80u, 0x17eb94u, 0x17eb9cu, 0x17eba8u, 0x17ebb8u, 0x17ebc0u, 0x17ec00u, 0x17ec20u, 0x17ec30u, 0x17ec38u, 0x17ec44u, 0x17ec54u, 0x17ec64u, 0x17ec6cu, 0x17ec78u, 0x17ec88u, 0x17eca0u, 0x17ecd0u);
@@ -13755,7 +13757,7 @@ TMB_ROUTINE(0x17a298, "updateFanSound__8FanSound", calls, none)
     call.move(t3, a0);
     call.leave(a0, call.reg(v0) + 0x60);
     call.move(v1, fp);
-    call.leave(t0, call.read<uint32_t>(sym::game));
+    call.leave(t0, sdata->game);
 copyPositions:
     call.leave64(a1, call.read<uint64_t>(call.reg(v0)));
     call.leave64(a2, call.read<uint64_t>(call.reg(v0) + 8));
@@ -13871,7 +13873,7 @@ mixed:
     if (call.reg64(a0) != 0)
         goto playing;
     call.write<uint32_t>(call.reg(s0), call.reg(s1));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t0, 0);
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x64));
     call.leave(t1, 0);
@@ -14078,7 +14080,7 @@ ringMixed:
     call.leave(a1, 0x1a);
     call.write<uint32_t>(call.reg(s0), call.reg(s1));
     call.leave(t0, 0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t1, 0);
     call.leave(t2, call.reg(s7) + 0x69d0);
     call.move(t3, s0);
@@ -14145,7 +14147,7 @@ quietMixed:
 quietStopped:
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(a1, 0x1e);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t0, 0);
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(t1, 0);
@@ -14303,7 +14305,7 @@ onMixed:
     if (call.reg64(a0) != 0)
         goto playing;
     call.write<uint32_t>(call.reg(s0), call.reg(s2));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 8);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x84));
     call.leave(t0, 0);
@@ -14486,7 +14488,7 @@ TMB_ROUTINE(0x172a70, "updateTrainSound__10TrainSoundi", calls, none)
     call.move(fp, sp);
     call.move(s0, a0);
     call.leave(a0, 0);
-    call.leave(t3, call.read<uint32_t>(sym::game));
+    call.leave(t3, sdata->game);
     call.write<uint32_t>(call.reg(fp) + 0x10, 0);
     call.leave(v0, call.reg(t3) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4b0));
@@ -14533,7 +14535,7 @@ position:
     call.write<uint32_t>(call.reg(fp) + 8, f[1]);
     if (call.reg64(a1) != call.reg64(v0))
         goto stopped;
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 2);
@@ -14617,7 +14619,7 @@ mixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
     call.leave(t3, call.reg(s0) + 4);
@@ -14769,7 +14771,7 @@ firstMixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0), call.reg(v0));
     call.leave(a1, 0xa);
@@ -14862,7 +14864,7 @@ secondMixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
     call.leave(a1, 9);
@@ -15064,7 +15066,7 @@ firstAtBottom:
     call.move(a0, s1);
     if (call.callGuest(8, kTerminateLoop, kFirstEnded)) return;
 firstEnded:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 0x1c);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
@@ -15145,7 +15147,7 @@ secondAtBottom:
     call.leave(a0, call.reg(s1) + 4);
     if (call.callGuest(8, kTerminateLoop, kSecondEnded)) return;
 secondEnded:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 0x1c);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
@@ -15606,7 +15608,7 @@ afterDpmul1:
     if (call.callGuest(8, kDptoli, kStartVolume)) return;
 startVolume:
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x24));
     call.move(a2, v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -15700,7 +15702,7 @@ slam:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(s3) != call.reg64(v0))
         goto restore;
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 0x11);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x24));
     call.leave(t0, 0);
@@ -15771,13 +15773,13 @@ TMB_ROUTINE(0x179d08, "playCarsGetInfoSound__10ShellSoundi", calls, none)
         if (c)
             goto above40;
     }
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     if (call.reg64(a1) == call.reg64(v0))
         goto car20;
     return;
 above40:
     call.leave(v0, 0x60);
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     if (call.reg64(a1) == call.reg64(v0))
         goto car60;
     return;
@@ -15795,13 +15797,13 @@ above80:
         if (c)
             goto aboveC0;
     }
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     if (call.reg64(a1) == call.reg64(v0))
         goto carA0;
     return;
 aboveC0:
     call.leave(v0, 0xe0);
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     if (call.reg64(a1) == call.reg64(v0))
         goto carE0;
     return;
@@ -15831,13 +15833,13 @@ above100:
         if (c)
             goto above120;
     }
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     if (call.reg64(a1) == call.reg64(v0))
         goto car120;
     return;
 above120:
     call.leave(v0, 0x160);
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     if (call.reg64(a1) == call.reg64(v0))
         goto car160;
     return;
@@ -15855,13 +15857,13 @@ above180:
         if (c)
             goto above1c0;
     }
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     if (call.reg64(a1) == call.reg64(v0))
         goto car1a0;
     return;
 above1c0:
     call.leave(v0, 0x1e0);
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     if (call.reg64(a1) == call.reg64(v0))
         goto car1e0;
     return;
@@ -15890,7 +15892,7 @@ car120:
     call.jumpGuest(kSndPlaySoundVolPanPMPBA);
     return;
 car140:
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     call.leave(a1, 0xb);
     call.leave(a2, 0x400);
     call.leave(a3, 0);
@@ -15915,7 +15917,7 @@ car1a0:
     call.jumpGuest(kSndPlaySoundVolPanPMPBA);
     return;
 car80:
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     call.leave(a1, 0x11);
     call.leave(a2, 0x400);
     call.leave(a3, 0);
@@ -15932,7 +15934,7 @@ car60:
     call.jumpGuest(kSndPlaySoundVolPanPMPBA);
     return;
 carC0:
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     call.leave(a1, 0x15);
     call.leave(a2, 0x400);
     call.leave(a3, 0);
@@ -15941,7 +15943,7 @@ carC0:
     call.jumpGuest(kSndPlaySoundVolPanPMPBA);
     return;
 car40:
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     call.leave(a1, 0x19);
     call.leave(a2, 0x400);
     call.leave(a3, 0);
@@ -15950,7 +15952,7 @@ car40:
     call.jumpGuest(kSndPlaySoundVolPanPMPBA);
     return;
 car100:
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     call.leave(a1, 0x1b);
     call.leave(a2, 0x400);
     call.leave(a3, 0);
@@ -15959,7 +15961,7 @@ car100:
     call.jumpGuest(kSndPlaySoundVolPanPMPBA);
     return;
 car180:
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     call.leave(a1, 0x17);
     call.leave(a2, 0x400);
     call.leave(a3, 0);
@@ -15968,7 +15970,7 @@ car180:
     call.jumpGuest(kSndPlaySoundVolPanPMPBA);
     return;
 car1c0:
-    call.leave(a0, call.read<uint32_t>(sym::gShellCarsBank));
+    call.leave(a0, sdata->gShellCarsBank);
     call.leave(a1, 7);
     call.leave(a2, 0x400);
     call.leave(a3, 0);
@@ -16082,7 +16084,7 @@ target:
     }
 pitch:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(sym::gSpeedVariationOn));
+    call.leave(a0, sdata->gSpeedVariationOn);
     call.leave64(s1, ctx->lo);
     if (call.reg64(a0) != 0)
         goto compare;
@@ -16346,7 +16348,7 @@ firstMixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s1) + 0x20, call.reg(v0));
     call.leave(a1, 6);
@@ -16381,7 +16383,7 @@ firstLanding:
     call.leave(a0, call.reg(s1) + 0x20);
     if (call.callGuest(8, kSoundStopSound, kFirstEnded)) return;
 firstEnded:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 7);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
@@ -16430,7 +16432,7 @@ secondMixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s1) + 0x30, call.reg(v0));
     call.leave(a1, 6);
@@ -16466,7 +16468,7 @@ secondLanding:
     call.leave(a0, call.reg(s1) + 0x30);
     if (call.callGuest(8, kSoundStopSound, kSecondEnded)) return;
 secondEnded:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 7);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
@@ -16858,7 +16860,7 @@ throttleFudge:
         call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xf4));
         goto throttleEnd;
     }
-    f[0] = call.read<uint32_t>(sym::gRPMFudge);
+    f[0] = sdata->gRPMFudge;
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fadd(ctx, f[3], f[0]);
     call.write<uint32_t>(call.reg(a0) + 0x108, f[0]);
@@ -16933,7 +16935,7 @@ brakeFudge:
         f[0] = bozo::fadd(ctx, f[5], f[3]);
         goto capTop;
     }
-    f[0] = call.read<uint32_t>(sym::gRPMFudge);
+    f[0] = sdata->gRPMFudge;
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fadd(ctx, f[3], f[0]);
     goto setFudge;
@@ -16946,10 +16948,10 @@ coasting:
         goto positive;
     }
     f[1] = bozo::fadd(ctx, f[5], f[2]);
-    f[0] = call.read<uint32_t>(sym::gRPMFudgeDownCuttoffSpeed);
+    f[0] = sdata->gRPMFudgeDownCuttoffSpeed;
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    f[0] = call.read<uint32_t>(sym::gRPMFudgeDown);
+    f[0] = sdata->gRPMFudgeDown;
     if (!bozo::fcond(ctx))
         goto belowCutoff;
     call.leave(v1, 1);
@@ -17202,7 +17204,7 @@ firstRolled:
     if (call.reg64(v0) != 0)
         goto second;
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
@@ -17221,7 +17223,7 @@ secondRolled:
     if (call.reg64(v0) != 0)
         goto third;
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
@@ -17239,7 +17241,7 @@ thirdRolled:
     call.leave(t2, 0x180000);
     if (call.reg64(v0) != 0)
         goto thirdStarted;
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
@@ -17531,7 +17533,7 @@ firstCrumbleCheck:
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 0x1f);
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
     call.leave(t0, 0);
@@ -17659,7 +17661,7 @@ secondCrumbleCheck:
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t3, call.reg(s0) + 0xc);
     call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
     call.leave(a1, 0x1f);
@@ -17788,7 +17790,7 @@ firstStamped:
     call.leave(v1, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v1, call.reg64(v1) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gShellSFXBank));
+    call.leave(a0, sdata->gShellSFXBank);
     call.write<uint32_t>(call.reg(s0) + 0x14, call.reg(v0));
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0), call.reg(v1));
@@ -17809,7 +17811,7 @@ secondStamped:
     call.leave(v1, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v1, call.reg64(v1) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gShellSFXBank));
+    call.leave(a0, sdata->gShellSFXBank);
     call.write<uint32_t>(call.reg(s0) + 0x14, call.reg(v0));
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
@@ -17876,7 +17878,7 @@ thirdStamped:
     call.leave(t3, call.reg(s0) + 8);
     call.write<uint32_t>(call.reg(s0) + 8, call.reg(v1));
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gShellSFXBank));
+    call.leave(a0, sdata->gShellSFXBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 9);
     call.leave(a2, 0x400);
@@ -18172,7 +18174,7 @@ firstAtTop:
     call.move(a0, s1);
     if (call.callGuest(8, kTerminateLoop, kFirstEnded)) return;
 firstEnded:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 0x1c);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
@@ -18201,7 +18203,7 @@ firstTop:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kFirstTopMixed)) return;
 firstTopMixed:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 0x1d);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
@@ -18287,7 +18289,7 @@ secondAtTop:
     call.leave(a0, call.reg(s1) + 4);
     if (call.callGuest(8, kTerminateLoop, kSecondEnded)) return;
 secondEnded:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 0x1c);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
@@ -18315,7 +18317,7 @@ secondTop:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kSecondTopMixed)) return;
 secondTopMixed:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 0x1d);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
@@ -18983,7 +18985,7 @@ afterDptoli2:
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
 level4Play:
     call.leave(a1, 4);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
 play:
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -19022,7 +19024,7 @@ afterDptoli3:
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
 level3Play:
     call.leave(a1, 3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t0, 0);
     call.leave(t1, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kPlayed3)) return;
@@ -19153,7 +19155,7 @@ gate0Frame:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0) + 0x24, call.reg(v0));
     call.leave(a1, 0xb);
@@ -19186,7 +19188,7 @@ gate0Shut:
     call.leave(a1, 6);
     if (call.reg64(s1) != call.reg64(v0))
         goto gate1;
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
@@ -19245,7 +19247,7 @@ gate1Frame:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0) + 0x34, call.reg(v0));
     call.leave(a1, 0xc);
@@ -19275,7 +19277,7 @@ gate1Playing:
 gate1Updated:
     call.leave(v0, 0x127);
 gate1Shut:
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     if (call.reg64(s1) != call.reg64(v0))
         goto ship;
     call.leave(a1, 7);
@@ -19326,7 +19328,7 @@ shipMixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0) + 0x28, call.reg(v0));
     call.leave(a1, 0);
@@ -19361,10 +19363,10 @@ shipDocking:
         goto restore;
     call.leave(v0, 1);
     call.leave(a0, call.reg(s0) + 0x28);
-    call.write<uint32_t>(sym::gShipHasDocked, call.reg(v0));
+    sdata->gShipHasDocked = call.reg(v0);
     if (call.callGuest(8, kSoundStopSound, kShipStopped)) return;
 shipStopped:
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(a1, 1);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
@@ -19528,7 +19530,7 @@ TMB_ROUTINE(0x16d0d0, "playBlowHornSound__12VehicleSound", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0x10}, {ra, 0x30}, {s1, 0x20}});
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -19579,7 +19581,7 @@ mixed:
 level2Picked:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, call.reg(v0) + 5);
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -19603,7 +19605,7 @@ notLevel2:
 level6Picked:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, call.reg(v0) + 5);
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -19705,7 +19707,7 @@ frameRead:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0), call.reg(v0));
     call.move(t3, s0);
@@ -19743,7 +19745,7 @@ checkSlam:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
     if (call.reg64(s1) != call.reg64(v0))
         goto restore;
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 3);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x24));
     call.leave(t0, 0);
@@ -19800,7 +19802,7 @@ TMB_ROUTINE(0x186b10, "calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi", calls, none)
         return;
     }
     call.open64(0xd0, {{s6, 0x90}, {fp, 0xb0}, {s3, 0x60}, {ra, 0xc0}, {s7, 0xa0}, {s5, 0x80}, {s4, 0x70}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
-    call.leave(t3, call.read<uint32_t>(sym::shell));
+    call.leave(t3, sdata->shell);
     call.leave(v1, 3);
     call.move(s6, t0);
     call.move(fp, t1);
@@ -19809,7 +19811,7 @@ TMB_ROUTINE(0x186b10, "calcDualMonoMixVolPan__FP8_fvectoriiRiT3Pi", calls, none)
     call.leave(t0, 0);
     call.leave(a0, 0x7ffe);
     call.leave(v0, call.sp() + 0xc);
-    call.leave(t2, call.read<uint32_t>(sym::game));
+    call.leave(t2, sdata->game);
     call.write<uint32_t>(call.sp() + 0x14, call.reg(a1));
     call.write<uint32_t>(call.sp() + 0x18, call.reg(a2));
 fillQuiet:
@@ -19869,7 +19871,7 @@ rangedVolume:
 ranged:
     call.write<uint32_t>(call.reg(s0), call.reg(v0));
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 1);
-    call.leave(t2, call.read<uint32_t>(sym::game));
+    call.leave(t2, sdata->game);
     tmb::decomp::lifted::ld128(call, (call.sp() + 0x20), &BZ_Q(8));
     if (call.reg64(v1) == 0)
         call.leave64(t0, call.reg64(s7));
@@ -20119,9 +20121,9 @@ taxiFrame:
     if (!bozo::fcond(ctx))
         goto taxiPlayed;
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x4c));
-    call.leave(a1, call.read<uint32_t>(sym::gInnerWeaponSoundRange));
+    call.leave(a1, sdata->gInnerWeaponSoundRange);
     call.leave64(t0, call.reg64(sp) | 0x4ull);
-    call.leave(a2, call.read<uint32_t>(sym::gMaxWeaponSoundRange));
+    call.leave(a2, sdata->gMaxWeaponSoundRange);
     call.leave(a0, call.reg(a0) + 0x1d0);
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kTaxiMixed)) return;
@@ -20164,9 +20166,9 @@ motoFrame:
     if (!bozo::fcond(ctx))
         goto motoPlayed;
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x4c));
-    call.leave(a1, call.read<uint32_t>(sym::gInnerWeaponSoundRange));
+    call.leave(a1, sdata->gInnerWeaponSoundRange);
     call.leave64(t0, call.reg64(sp) | 0x4ull);
-    call.leave(a2, call.read<uint32_t>(sym::gMaxWeaponSoundRange));
+    call.leave(a2, sdata->gMaxWeaponSoundRange);
     call.leave(a0, call.reg(a0) + 0x1d0);
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMotoMixed)) return;
@@ -20528,7 +20530,7 @@ storeLong:
     call.write<uint32_t>(call.reg(s4) + 0x644, call.reg(a2));
     if (call.callGuest(8, kFileCdSearchFile, kShortSearched)) return;
 shortSearched:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     if (call.reg64(v0) != 0)
         goto storeShort;
     call.leave(a0, call.reg(s6) - 0x55b0);
@@ -20543,7 +20545,7 @@ shortEnded:
     call.leave(a0, 0xffffffff);
     if (call.callGuest(8, kExit, kShortExited)) return;
 shortExited:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
 storeShort:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -20606,7 +20608,7 @@ storeDie1:
     call.write<uint32_t>(call.reg(s4) + 0x504, call.reg(a2));
     if (call.callGuest(8, kFileCdSearchFile, kDie2Searched)) return;
 die2Searched:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     if (call.reg64(v0) != 0)
         goto storeDie2;
     call.leave(a0, call.reg(s6) - 0x55b0);
@@ -20621,7 +20623,7 @@ die2Ended:
     call.leave(a0, 0xffffffff);
     if (call.callGuest(8, kExit, kDie2Exited)) return;
 die2Exited:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
 storeDie2:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -20843,7 +20845,7 @@ TMB_ROUTINE(0x17e768, "playMachineGunExplosion__14ExplosionSoundP8_fvectoriii", 
     call.leave(v0, 0x400);
     call.move(s4, a2);
     call.move(s0, a1);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, a3);
     call.move(a2, sp);
     call.leave(s5, 0);
@@ -20856,7 +20858,7 @@ interactiveChecked:
     if (call.reg64(s6) == 0)
         goto mix;
     call.leave(v0, 0x2d00);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 0x1e0);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(a0, call.reg(a0) + call.reg(v1));
@@ -20894,9 +20896,9 @@ checkFlag484:
     if (call.reg64(v0) != 0)
         goto restoreS6;
 mix:
-    call.leave(a1, call.read<uint32_t>(sym::gInnerMachineGunExplosionSoundRange));
+    call.leave(a1, sdata->gInnerMachineGunExplosionSoundRange);
     call.move(a0, s0);
-    call.leave(a2, call.read<uint32_t>(sym::gMaxMachineGunExplosionRange));
+    call.leave(a2, sdata->gMaxMachineGunExplosionRange);
     call.leave64(a3, call.reg64(sp) | 0x4ull);
     call.leave64(t0, call.reg64(sp) | 0x8ull);
     call.leave(t1, 0);
@@ -21316,7 +21318,7 @@ fadeSet:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
     goto restore;
 notFading:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     if (call.reg64(v1) != call.reg64(a0))
         goto notStarting;
     call.leave(s0, call.reg(s1) + 0x30);
@@ -21328,7 +21330,7 @@ notFading:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kStartMixed)) return;
 startMixed:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x140000);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.move(a1, s0);
@@ -21398,7 +21400,7 @@ checkKind5:
         if (c)
             goto checkLevel3;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x160000);
     call.leave64(v1, call.reg64(v1) | 0x2ee0ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -21430,7 +21432,7 @@ checkLevel3:
     call.leave(s0, call.reg(s1) + 0x30);
     if (call.reg64(v1) != call.reg64(a0))
         goto mixInner;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x160000);
     call.leave64(v0, call.reg64(v0) | 0x2ee0ull);
     call.leave(at, 0x447f0000); // 1020.0f
@@ -21479,7 +21481,7 @@ mixOuter:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x140000);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.move(a1, s0);
@@ -21647,7 +21649,7 @@ firstMixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+    call.leave(a0, sdata->gRoofBossBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
     call.leave(a1, 6);
@@ -21797,7 +21799,7 @@ mainLowTimer:
 mainStopped:
     call.leave(v0, call.reg64(s0) < 0x2ull);
 checkFinal:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (call.reg64(v0) == 0)
         goto notFinal;
     call.leave(v0, 0x1a0000);
@@ -21826,7 +21828,7 @@ thirdMixed:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+    call.leave(a0, sdata->gRoofBossBank);
     call.leave(a1, 0xd);
     call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(v0));
     call.leave(t0, 0);
@@ -21878,7 +21880,7 @@ checkRoar:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v1) != call.reg64(v0))
         goto restoreS5;
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     f[1] = call.read<uint32_t>(0x4f8f68); // 650.0f
@@ -21896,7 +21898,7 @@ checkRoar:
     }
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+    call.leave(a0, sdata->gRoofBossBank);
     call.leave(a2, 0x400);
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -22371,7 +22373,7 @@ roofStamped:
     call.leave(v0, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+    call.leave(a0, sdata->gRoofBossBank);
     call.write<uint32_t>(call.reg(s0) + 0x38, call.reg(v0));
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 5);
@@ -22393,7 +22395,7 @@ checkSecondSurface:
     call.leave(a1, 0x19);
     if (call.reg64(v0) != call.reg64(a2))
         goto scanContacts;
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 0xe);
@@ -22404,7 +22406,7 @@ checkSecondSurface:
         call.leave(a1, 0x19);
         goto scanContacts;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a0, 4);
@@ -22426,7 +22428,7 @@ bossLevel:
     call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x17c8));
     call.leave(v1, call.read<uint32_t>(call.reg(a3) + 0x17c4));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) == 0)
         goto contacts;
     call.leave(a1, 0x1e0);
@@ -22463,7 +22465,7 @@ bossStamped:
     call.write<uint32_t>(call.reg(s0) + 0x34, call.reg(v0));
     call.leave(t3, call.reg(s0) + 0x34);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 2);
     call.leave(t0, 0);
@@ -22502,7 +22504,7 @@ scanContact:
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x33))));
         goto contactDone;
     }
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2354));
     call.move(a0, s0);
@@ -22817,7 +22819,7 @@ above1C0:
         if (c)
             goto minion;
     }
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     if (call.reg64(v1) == call.reg64(v0))
         goto id220;
     return;
@@ -23023,7 +23025,7 @@ id220:
     call.leave(a1, 0x14);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2354));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     if (call.reg64(v1) != call.reg64(a1))
     {
         if (call.checkpoint(32, kNothing)) return;
@@ -23052,7 +23054,7 @@ roofBoss:
     call.move(t1, t0);
     call.write<uint32_t>(call.reg(t3), call.reg(v0));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+    call.leave(a0, sdata->gRoofBossBank);
     call.leave(a1, 0x11);
     call.leave(t0, 0);
     call.jumpGuest(kSndPlaySoundVolPanPMPBCB);
@@ -23543,7 +23545,7 @@ TMB_ROUTINE(0x1739f0, "updateCraneSound__10CraneSound", calls, none)
         return;
     }
     call.open64(0x80, {{s1, 0x30}, {ra, 0x70}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}, {s4, 0x60}});
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -23631,14 +23633,14 @@ firstLoop:
     if (call.reg64(s4) != call.reg64(v1))
         goto firstLoopOtherLevel;
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
     goto firstLoopStart;
 firstLoopOtherLevel:
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 7);
@@ -23673,7 +23675,7 @@ firstLoopUpdated:
     }
 firstClankCheck:
     call.leave(v0, 2);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     if (call.reg64(s4) != call.reg64(v0))
         goto firstClankOtherLevel;
     call.leave(a1, 2);
@@ -23790,7 +23792,7 @@ secondLoop:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
     call.leave(a1, 7);
@@ -23820,7 +23822,7 @@ secondLoopUpdated:
     if (call.reg64(s0) != call.reg64(v0))
         goto restore;
 secondClankCheck:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 8);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
@@ -23942,7 +23944,7 @@ TMB_ROUTINE(0x17a6d0, "updateCarRevealSound__14CarRevealSound", calls, none)
     call.write<uint32_t>(call.sp() + 4, 0);
     if (call.reg64(v0) == 0)
         goto inactive;
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(s3, 0x1b0000);
     call.leave(v1, 2);
     call.leave(v0, call.reg(v0) + call.reg(s3));
@@ -23973,7 +23975,7 @@ craneMixed:
     }
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t0, 0);
     call.leave(a2, call.read<uint32_t>(call.sp()));
     goto cranePlayCue;
@@ -24044,7 +24046,7 @@ craneLoop:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.move(t3, s1);
@@ -24162,7 +24164,7 @@ revealFrame:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kRevealMixed)) return;
 revealMixed:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
     call.leave(v0, 0x118);
@@ -24365,7 +24367,7 @@ TMB_ROUTINE(0x1734c8, "updateCloudSound__10CloudSound", calls, none)
         return;
     }
     call.open64(0x50, {{s2, 0x30}, {ra, 0x40}, {s1, 0x20}, {s0, 0x10}});
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.move(s2, a0);
@@ -24410,7 +24412,7 @@ loopMixed:
 loopSound3:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 3);
     goto startLoop;
@@ -24423,17 +24425,17 @@ notLevel8:
     }
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 7);
     goto startLoop;
 notLevel9:
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v1, sdata->LightningStrikeTime);
     if (call.reg64(s0) != call.reg64(v0))
         goto lightning;
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 6);
 startLoop:
@@ -24442,12 +24444,12 @@ startLoop:
     call.leave(t3, call.reg(s2) + 4);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kLoopStarted)) return;
 loopStarted:
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v1, sdata->LightningStrikeTime);
     goto lightning;
 loopPlaying:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v1, sdata->LightningStrikeTime);
     if (call.reg64(a0) == call.reg64(v0))
         goto lightning;
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
@@ -24458,26 +24460,26 @@ loopPlaying:
     call.leave(t1, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kLoopUpdated)) return;
 loopUpdated:
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v1, sdata->LightningStrikeTime);
     goto lightning;
 silent:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+        call.leave(v1, sdata->LightningStrikeTime);
         goto lightning;
     }
     {
         const bool c = call.reg64(v1) == 0;
-        call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+        call.leave(v1, sdata->LightningStrikeTime);
         if (c)
             goto lightning;
     }
     call.leave(a0, call.reg(s2) + 4);
     if (call.callGuest(8, kSoundStopSound, kSilentStopped)) return;
 silentStopped:
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v1, sdata->LightningStrikeTime);
     goto lightning;
 off:
     call.leave(v0, 0xffff0000);
@@ -24485,21 +24487,21 @@ off:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+        call.leave(v1, sdata->LightningStrikeTime);
         goto lightning;
     }
     {
         const bool c = call.reg64(v1) == 0;
-        call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+        call.leave(v1, sdata->LightningStrikeTime);
         if (c)
             goto lightning;
     }
     call.leave(a0, call.reg(s2) + 4);
     if (call.callGuest(8, kSoundStopSound, kOffStopped)) return;
 offStopped:
-    call.leave(v1, call.read<uint32_t>(sym::LightningStrikeTime));
+    call.leave(v1, sdata->LightningStrikeTime);
 lightning:
-    call.leave(v0, call.read<uint32_t>(sym::LightningStrikeDuration));
+    call.leave(v0, sdata->LightningStrikeDuration);
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xc));
@@ -24543,7 +24545,7 @@ thunderMix:
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kThunderMixed)) return;
 thunderMixed:
     call.leave(a0, call.read<uint32_t>(call.sp()));
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto thunderPlayedB;
     call.leave(v0, 0x10000);
@@ -24570,7 +24572,7 @@ thunderNear:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kThunderPitchA)) return;
 thunderPitchA:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s1);
     call.move(a2, s0);
     call.move(t1, v0);
@@ -24591,7 +24593,7 @@ thunderFar:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kThunderPitchB)) return;
 thunderPitchB:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s1);
     call.move(a2, s0);
     call.move(t1, v0);
@@ -24649,7 +24651,7 @@ now:
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kEchoMixed)) return;
 echoMixed:
     call.leave(a0, call.read<uint32_t>(call.sp()));
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto echoPlayedB;
     call.leave(v0, 0x10000);
@@ -24676,7 +24678,7 @@ echoNear:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kEchoPitchA)) return;
 echoPitchA:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s1);
     call.move(a2, s0);
     call.move(t1, v0);
@@ -24697,7 +24699,7 @@ echoFar:
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kEchoPitchB)) return;
 echoPitchB:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s1);
     call.move(a2, s0);
     call.move(t1, v0);
@@ -24859,7 +24861,7 @@ TMB_ROUTINE(0x17b380, "updateLevelObjectSound__16LevelObjectSound", calls, none)
         return;
     }
     call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -24963,14 +24965,14 @@ level2:
     if (call.callGuest(8, kUpdateCraneSound, kL2Crane)) return;
 l2Crane:
     call.leave64(s0, call.reg64(s0) | 0x3070ull);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, call.reg(s1) + 0x3e0);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0xb4));
     call.leave(a1, call.reg64(a1) < 0x1ull);
     if (call.callGuest(8, kUpdateTrainSound, kL2Train1)) return;
 l2Train1:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, call.reg(s1) + 0x3e8);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x234));
@@ -24982,7 +24984,7 @@ l2Train2:
     call.jumpGuest(kUpdateCarRevealSound);
     return;
 level3:
-    call.leave(v1, call.read<uint32_t>(sym::gShipHasDocked));
+    call.leave(v1, sdata->gShipHasDocked);
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(v0))
     {
@@ -25035,7 +25037,7 @@ l4ACUnits:
     call.jumpGuest(kUpdateFanSound2);
     return;
 level20:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a0, 4);
@@ -25088,7 +25090,7 @@ l5Phone:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     goto restore;
 level6:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x160000);
     call.leave64(v1, call.reg64(v1) | 0x33e0ull);
     call.leave(a0, call.reg(s1) + 0x414);
@@ -25109,7 +25111,7 @@ l8Clouds:
     call.leave(a0, call.reg(s1) + 0xe0);
     if (call.callGuest(8, kUpdateHouseSound, kL8House)) return;
 l8House:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -25749,7 +25751,7 @@ door1Mixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s1) + 0x38, call.reg(v0));
     call.leave(a1, 0);
@@ -25779,7 +25781,7 @@ door1Playing:
 door1Updated:
     call.leave(v0, 0x12b);
 door1Close:
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     if (call.reg64(s2) != call.reg64(v0))
         goto door1Done;
     call.leave(a1, 1);
@@ -25831,7 +25833,7 @@ door2Mixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s1) + 0x44, call.reg(v0));
     call.leave(a1, 0);
@@ -25861,7 +25863,7 @@ door2Playing:
 door2Updated:
     call.leave(v0, 0x12b);
 door2Close:
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     if (call.reg64(s2) != call.reg64(v0))
         goto door2Done;
     call.leave(a1, 1);
@@ -25913,7 +25915,7 @@ door3Mixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s1) + 0x3c, call.reg(v0));
     call.leave(a1, 0);
@@ -25943,7 +25945,7 @@ door3Playing:
 door3Updated:
     call.leave(v0, 0x12b);
 door3Close:
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     if (call.reg64(s2) != call.reg64(v0))
         goto door3Done;
     call.leave(a1, 1);
@@ -25994,7 +25996,7 @@ door4Mixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s1) + 0x40, call.reg(v0));
     call.leave(t3, call.reg(s1) + 0x40);
@@ -26027,7 +26029,7 @@ door4Close:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(s2) != call.reg64(v0))
         goto restore;
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(a1, 1);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x10));
     call.leave(t0, 0);
@@ -26133,7 +26135,7 @@ TMB_ROUTINE(0x1850a0, "updateInteriorSFXStreamingSound__17SFXStreamingSound", ca
     call.leave(t4, 0);
     call.leave(t1, 0);
     call.leave(a0, 0);
-    call.leave(t2, call.read<uint32_t>(sym::game));
+    call.leave(t2, sdata->game);
     call.leave(a3, 0);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4b0));
@@ -26712,7 +26714,7 @@ stamped:
     call.write<uint32_t>(call.reg(s0) + 0x2958, call.reg(v0));
 mix:
     call.leave(v0, 6);
-    call.leave(a1, call.read<uint32_t>(sym::gInnerExplosionSoundRange));
+    call.leave(a1, sdata->gInnerExplosionSoundRange);
     if (call.reg64(s1) != call.reg64(v0))
         goto mixFar;
     call.move(a0, s2);
@@ -26727,7 +26729,7 @@ mixedNear:
     goto byWeapon;
 mixFar:
     call.move(a0, s2);
-    call.leave(a2, call.read<uint32_t>(sym::gMaxExplosionSoundRange));
+    call.leave(a2, sdata->gMaxExplosionSoundRange);
     call.move(a3, sp);
     call.leave64(t0, call.reg64(sp) | 0x4ull);
     call.leave(t1, 0);
@@ -27164,7 +27166,7 @@ TMB_ROUTINE(0x17d0b8, "activateWeaponSound__11WeaponSoundP7VehicleP8_fvectoriPUi
         return;
     }
     call.open64(0x70, {{s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x60}, {s4, 0x50}});
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -27184,8 +27186,8 @@ TMB_ROUTINE(0x17d0b8, "activateWeaponSound__11WeaponSoundP7VehicleP8_fvectoriPUi
     call.leave(a2, 0x3e8);
     goto levelRange;
 generalRange:
-    call.leave(a1, call.read<uint32_t>(sym::gInnerWeaponSoundRange));
-    call.leave(a2, call.read<uint32_t>(sym::gMaxWeaponSoundRange));
+    call.leave(a1, sdata->gInnerWeaponSoundRange);
+    call.leave(a2, sdata->gMaxWeaponSoundRange);
 levelRange:
     call.leave(v0, 1);
     {
@@ -27255,7 +27257,7 @@ mixed:
 weapon33:
     call.leave(t2, 0x180000);
     call.leave(a3, call.read<uint32_t>(call.sp() + 4));
-    call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+    call.leave(a0, sdata->gRoofBossBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.move(t3, s2);
     call.leave(a1, 0xa);
@@ -27685,8 +27687,8 @@ TMB_ROUTINE(0x1782f0, "updateJetSound__8JetSoundP8_fvector", calls, none)
     call.leave(s2, 0);
     call.write<uint32_t>(call.sp() + 0xb8, f[21]);
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
-    call.leave(t0, call.read<uint32_t>(sym::game));
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->game);
+    call.leave(v1, sdata->shell);
     call.leave(a2, call.reg(t0) + call.reg(a2));
     call.move(t3, t0);
     call.leave(a3, call.read<uint32_t>(call.reg(a2) + 0x4b0));
@@ -27793,7 +27795,7 @@ mixPlain:
 mixed:
     call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x10));
 mixDone:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto silent;
     call.leave(v0, 0x10000);
@@ -27823,7 +27825,7 @@ doppler:
 dopplerFound:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    f[1] = call.read<uint32_t>(sym::gDopplerMod);
+    f[1] = sdata->gDopplerMod;
     call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x18));
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 301);
@@ -27848,7 +27850,7 @@ engine:
     f[0] = bozo::ps2f::toInt(f[1]);
     call.leave(t0, f[0]);
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
     call.leave(a1, 5);
@@ -28128,7 +28130,7 @@ TMB_ROUTINE(0x16f8a8, "playFodderVehicleEngine__12VehicleSoundPUiiii", calls, no
     call.move(s2, a3);
     call.move(s1, a1);
     call.move(s0, a2);
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(t1, call.read<uint32_t>(call.reg(a0) + 0x12c));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, call.read<uint32_t>(call.reg(t1) + 0x20a8));
@@ -28255,7 +28257,7 @@ groupA:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0x1c);
     call.leave(t0, 0);
@@ -28278,7 +28280,7 @@ groupASound8:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 8);
     call.leave(t0, 0);
@@ -28304,7 +28306,7 @@ groupASound19:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0x19);
     call.leave(t0, 0);
@@ -28320,7 +28322,7 @@ groupALevel6:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
     call.leave(a1, 0x1c);
@@ -28343,7 +28345,7 @@ groupB:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0x1b);
     call.leave(t0, 0);
@@ -28366,7 +28368,7 @@ groupBSound7:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 7);
     call.leave(t0, 0);
@@ -28392,7 +28394,7 @@ groupBSound18:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0x18);
     call.leave(t0, 0);
@@ -28408,7 +28410,7 @@ groupBLevel6:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
     call.leave(a1, 0x1b);
@@ -28431,7 +28433,7 @@ groupC:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0x1a);
     call.leave(t0, 0);
@@ -28454,7 +28456,7 @@ groupCSound6:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 6);
     call.leave(t0, 0);
@@ -28480,7 +28482,7 @@ groupCSound17:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0x17);
     call.leave(t0, 0);
@@ -28496,7 +28498,7 @@ groupCLevel6:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
     call.leave(a1, 0x1a);
@@ -28520,7 +28522,7 @@ rand8f0:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, call.reg(v0) + 0x1d);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(t0, 0);
@@ -28540,7 +28542,7 @@ rand910:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, call.reg(v0) + 0x1f);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(t0, 0);
@@ -28560,7 +28562,7 @@ rand930:
     call.move(t1, s3);
     call.move(t3, s1);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, call.reg(v0) + 0x21);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(t0, 0);
@@ -29421,8 +29423,8 @@ TMB_ROUTINE(0x178848, "updateHelicopterSound__15HelicopterSoundP8_fvectorii", ca
     call.move(s1, a0);
     call.leave(a0, 0);
     call.leave(s3, 0);
-    call.leave(t2, call.read<uint32_t>(sym::game));
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(t2, sdata->game);
+    call.leave(a2, sdata->shell);
     call.leave(v1, call.reg(t2) + call.reg(v1));
     call.leave(t0, call.read<uint32_t>(call.reg(v1) + 0x4b0));
     call.leave(a2, call.reg(a2) + call.reg(v0));
@@ -29611,7 +29613,7 @@ mixPlain:
 mixed:
     call.leave(v0, call.read<uint32_t>(call.reg(fp)));
 mixDone:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto silent;
     call.leave(v0, 0x10000);
@@ -29641,7 +29643,7 @@ doppler:
 dopplerFound:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    f[1] = call.read<uint32_t>(sym::gDopplerMod);
+    f[1] = sdata->gDopplerMod;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(s3, f[1]);
@@ -29669,7 +29671,7 @@ level1Sound:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 4);
@@ -29687,7 +29689,7 @@ notLevel1:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 0x14);
@@ -29705,7 +29707,7 @@ notLevel3Sound:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 1);
@@ -29723,7 +29725,7 @@ notLevel16:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 1);
@@ -29748,7 +29750,7 @@ level5Sound:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 0);
@@ -29778,7 +29780,7 @@ level0Sound:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 0xd);
@@ -29796,7 +29798,7 @@ notLevel0Sound:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 0x23);
@@ -29814,7 +29816,7 @@ notLevel2:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 0x23);
@@ -29832,7 +29834,7 @@ notLevel6:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 4);
@@ -29850,7 +29852,7 @@ notLevel7:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 5);
@@ -29868,7 +29870,7 @@ notLevel8:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 4);
@@ -29886,7 +29888,7 @@ notLevel9:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 2);
@@ -29904,7 +29906,7 @@ notLevel10:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 1);
@@ -29922,7 +29924,7 @@ notLevel11:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 1);
@@ -29940,7 +29942,7 @@ notLevel12:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 0);
@@ -29956,7 +29958,7 @@ notLevel14:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+    call.leave(a0, sdata->gRoofBossBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 0);
@@ -29968,7 +29970,7 @@ sound9:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t3, s1);
     call.write<uint32_t>(call.reg(s1), call.reg(v0));
     call.leave(a1, 9);
@@ -30156,7 +30158,7 @@ speedCapped:
     if (!bozo::fcond(ctx))
         goto speedRose;
     f[0] = bozo::fsub(ctx, f[20], f[1]);
-    f[2] = call.read<uint32_t>(sym::gRPMUpMaxDelta);
+    f[2] = sdata->gRPMUpMaxDelta;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (bozo::fcond(ctx))
     {
@@ -30165,18 +30167,18 @@ speedCapped:
     }
 speedRose:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[3]));
-    call.leave(v0, call.read<uint32_t>(sym::gIdleOn));
+    call.leave(v0, sdata->gIdleOn);
     if (!bozo::fcond(ctx))
         goto idle;
     f[0] = bozo::fsub(ctx, f[1], f[20]);
-    f[2] = call.read<uint32_t>(sym::gRPMDownMaxDelta);
+    f[2] = sdata->gRPMDownMaxDelta;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (bozo::fcond(ctx))
     {
         f[20] = bozo::fsub(ctx, f[1], f[2]);
         goto idle;
     }
-    call.leave(v0, call.read<uint32_t>(sym::gIdleOn));
+    call.leave(v0, sdata->gIdleOn);
 idle:
     if (call.reg64(v0) == 0)
     {
@@ -30279,7 +30281,7 @@ idlePitch:
     call.leave(t0, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kIdlePitched)) return;
 idlePitched:
-    call.leave(v0, call.read<uint32_t>(sym::gMidOn));
+    call.leave(v0, sdata->gMidOn);
     goto mid;
 idleAtMax:
     call.leave(v0, 0x160);
@@ -30291,7 +30293,7 @@ idleAtMax:
     }
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::gMidOn));
+        call.leave(v0, sdata->gMidOn);
         if (c)
             goto mid;
     }
@@ -30300,7 +30302,7 @@ idleAtMax:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::gMidOn));
+        call.leave(v0, sdata->gMidOn);
         if (c)
             goto mid;
     }
@@ -30309,14 +30311,14 @@ idleAtMax:
     call.leave(a0, call.reg(s3) + 0x40);
     if (call.callGuest(8, kSoundStopSound, kIdleStoppedAtMax)) return;
 idleStoppedAtMax:
-    call.leave(v0, call.read<uint32_t>(sym::gMidOn));
+    call.leave(v0, sdata->gMidOn);
     goto mid;
 idleOff:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::gMidOn));
+        call.leave(v0, sdata->gMidOn);
         if (c)
             goto mid;
     }
@@ -30325,7 +30327,7 @@ idleOff:
     call.leave(a0, call.reg(s3) + 0x40);
     if (call.callGuest(8, kSoundStopSound, kIdleStopped)) return;
 idleStopped:
-    call.leave(v0, call.read<uint32_t>(sym::gMidOn));
+    call.leave(v0, sdata->gMidOn);
 mid:
     {
         const bool c = call.reg64(v0) == 0;
@@ -30474,14 +30476,14 @@ midVolumeSet:
     call.move(a0, s3);
     if (call.callGuest(8, kCalculateEnginePitchRandomness, kMidPitched)) return;
 midPitched:
-    call.leave(v0, call.read<uint32_t>(sym::gHighOn));
+    call.leave(v0, sdata->gHighOn);
     goto high;
 midStopForModel:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::gHighOn));
+        call.leave(v0, sdata->gHighOn);
         if (c)
             goto high;
     }
@@ -30490,7 +30492,7 @@ midStopForModel:
     call.leave(a0, call.reg(s3) + 0x44);
     if (call.callGuest(8, kSoundStopSound, kMidStoppedForModel)) return;
 midStoppedForModel:
-    call.leave(v0, call.read<uint32_t>(sym::gHighOn));
+    call.leave(v0, sdata->gHighOn);
     goto high;
 midOff:
     call.leave(v0, 0xffff0000);
@@ -30498,7 +30500,7 @@ midOff:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::gHighOn));
+        call.leave(v0, sdata->gHighOn);
         if (c)
             goto high;
     }
@@ -30507,7 +30509,7 @@ midOff:
     call.leave(a0, call.reg(s3) + 0x44);
     if (call.callGuest(8, kSoundStopSound, kMidStopped)) return;
 midStopped:
-    call.leave(v0, call.read<uint32_t>(sym::gHighOn));
+    call.leave(v0, sdata->gHighOn);
 high:
     call.leave(a0, 0x160);
     if (call.reg64(v0) == 0)
@@ -30577,7 +30579,7 @@ high160Pitch:
     call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x48));
     if (call.callGuest(8, kSndSetSoundParamsA, kHigh160Pitched)) return;
 high160Pitched:
-    call.leave(v0, call.read<uint32_t>(sym::gRevOn));
+    call.leave(v0, sdata->gRevOn);
     goto rev;
 highOther:
     f[0] = call.read<uint32_t>(call.reg(s3) + 0xb0);
@@ -30660,14 +30662,14 @@ highPitch:
     call.leave(t0, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kHighPitched)) return;
 highPitched:
-    call.leave(v0, call.read<uint32_t>(sym::gRevOn));
+    call.leave(v0, sdata->gRevOn);
     goto rev;
 highBelow:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::gRevOn));
+        call.leave(v0, sdata->gRevOn);
         if (c)
             goto rev;
     }
@@ -30676,7 +30678,7 @@ highBelow:
     call.leave(a0, call.reg(s3) + 0x48);
     if (call.callGuest(8, kSoundStopSound, kHighStoppedBelow)) return;
 highStoppedBelow:
-    call.leave(v0, call.read<uint32_t>(sym::gRevOn));
+    call.leave(v0, sdata->gRevOn);
     goto rev;
 highOff:
     call.leave(v0, 0xffff0000);
@@ -30684,7 +30686,7 @@ highOff:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::gRevOn));
+        call.leave(v0, sdata->gRevOn);
         if (c)
             goto rev;
     }
@@ -30693,11 +30695,11 @@ highOff:
     call.leave(a0, call.reg(s3) + 0x48);
     if (call.callGuest(8, kSoundStopSound, kHighStopped)) return;
 highStopped:
-    call.leave(v0, call.read<uint32_t>(sym::gRevOn));
+    call.leave(v0, sdata->gRevOn);
 rev:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::gPrintSpeedOn));
+        call.leave(v0, sdata->gPrintSpeedOn);
         if (c)
             goto storeSpeed;
     }
@@ -30712,7 +30714,7 @@ rev:
     call.leave(v0, 2);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::gPrintSpeedOn));
+        call.leave(v0, sdata->gPrintSpeedOn);
         if (c)
             goto storeSpeed;
     }
@@ -30739,7 +30741,7 @@ revFlags:
 revChecked:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[23]));
-    f[0] = call.read<uint32_t>(sym::gSingleShotCuttoffSpeed);
+    f[0] = sdata->gSingleShotCuttoffSpeed;
     if (!bozo::fcond(ctx))
         goto revStarted;
     f[1] = call.read<uint32_t>(call.reg(s3) + 0x100);
@@ -30835,7 +30837,7 @@ revVolumeSet:
     call.write<uint32_t>(call.reg(s3) + 0x11c, call.reg(s1));
 storeBoost:
     call.write<uint32_t>(call.reg(s3) + 0x10c, f[22]);
-    call.leave(v0, call.read<uint32_t>(sym::gPrintSpeedOn));
+    call.leave(v0, sdata->gPrintSpeedOn);
 storeSpeed:
     call.write<uint32_t>(call.reg(s3) + 0xfc, f[20]);
     if (call.reg64(v0) == 0)
@@ -31106,7 +31108,7 @@ TMB_ROUTINE(0x17aac8, "initLevelObjectSound__16LevelObjectSound", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.write<uint32_t>(call.sp() + 0x38, f[21]);
@@ -31484,7 +31486,7 @@ l4Fans:
     call.jumpGuest(kAnimationGetHandle);
     return;
 level20:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a0, 4);
@@ -31690,7 +31692,7 @@ l8Clouds:
     call.leave(a0, call.reg(s0) + 0xe0);
     if (call.callGuest(8, kInitHouseSound, kL8House)) return;
 l8House:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -32131,7 +32133,7 @@ mixTypeF:
         if (c)
             goto mixClose;
     }
-    call.leave(a1, call.read<uint32_t>(sym::gInnerProjectileSoundRange));
+    call.leave(a1, sdata->gInnerProjectileSoundRange);
     if (call.reg64(s4) != call.reg64(v0))
         goto mixDefault;
 mixClose:
@@ -32148,7 +32150,7 @@ nearMixed:
     goto heard;
 mixDefault:
     call.move(a0, s5);
-    call.leave(a2, call.read<uint32_t>(sym::gMaxProjectileSoundRange));
+    call.leave(a2, sdata->gMaxProjectileSoundRange);
     call.move(a3, sp);
     call.leave64(t0, call.reg64(sp) | 0x4ull);
     call.leave(t1, 0);
@@ -32162,7 +32164,7 @@ heard:
         if (c)
             goto checkLaunch;
     }
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
     call.leave(a0, call.reg(a0) + call.reg(v0));
@@ -32189,7 +32191,7 @@ doppler:
 pitchModded:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    f[1] = call.read<uint32_t>(sym::gDopplerMod);
+    f[1] = sdata->gDopplerMod;
     call.leave(v0, 0x17);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[1] = bozo::ps2f::toInt(f[0]);
@@ -32332,7 +32334,7 @@ type21:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+    call.leave(a0, sdata->gRoofBossBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s3) + 0x20, call.reg(v0));
     call.leave(a1, 9);
@@ -32604,7 +32606,7 @@ type4GapToDouble:
 type4GapCompared:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto type4Check;
     }
@@ -32644,7 +32646,7 @@ type4Checked:
     goto update;
 typeF:
     call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x20));
-    call.leave(v0, call.read<uint32_t>(sym::DROP_MINE_DAMAGE));
+    call.leave(v0, sdata->DROP_MINE_DAMAGE);
     if (call.reg64(a0) != 0)
         goto update;
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(s0)));
@@ -33098,7 +33100,7 @@ general5Unloaded:
     call.write<uint32_t>(call.reg(s0) + 0x14, 0);
     if (call.reg64(s6) != call.reg64(v0))
         goto unloadGeneral7;
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, 4);
@@ -33995,23 +33997,23 @@ byLevel:
         return;
     }
 levelPrison:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(s0, call.reg(s5) + 0x60d0);
     if (call.callGuest(8, kSndUnloadBank, kPrisonLevelBankUnloaded)) return;
 prisonLevelBankUnloaded:
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
-    call.write<uint32_t>(sym::gLevelBank, 0);
+    call.leave(a0, sdata->gPrisonLevel2Bank);
+    sdata->gLevelBank = 0;
     if (call.callGuest(8, kSndUnloadBank, kPrisonLevel2BankUnloaded)) return;
 prisonLevel2BankUnloaded:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x18));
-    call.write<uint32_t>(sym::gPrisonLevel2Bank, 0);
+    sdata->gPrisonLevel2Bank = 0;
     goto unloadGeneral6;
 level14:
     call.leave(s0, 0x480000);
     call.leave(v0, call.reg(s0) + 0x60f0);
     // gVehicleBanks;
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x38));
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     if (call.reg64(v1) == 0)
         goto minionSlotEmpty;
     call.leave(v0, 0x1a0000);
@@ -34040,13 +34042,13 @@ unloadMinion:
 level14MinionUnloaded:
     call.write<uint32_t>(call.reg(s0) + 0x38, 0);
 levelBankOnly:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     if (call.callGuest(8, kSndUnloadBank, kLevelBankUnloaded)) return;
 levelBankUnloaded:
-    call.write<uint32_t>(sym::gLevelBank, 0);
+    sdata->gLevelBank = 0;
     goto resolve;
 level20:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a0, 4);
@@ -34061,22 +34063,22 @@ level20:
         if (c)
             goto unloadRoofBoss;
     }
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     if (call.reg64(v1) != call.reg64(v0))
         goto unloadLevelBank;
 unloadRoofBoss:
-    call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+    call.leave(a0, sdata->gRoofBossBank);
     if (call.callGuest(8, kSndUnloadBank, kRoofBossBankUnloaded)) return;
 roofBossBankUnloaded:
-    call.write<uint32_t>(sym::gRoofBossBank, 0);
+    sdata->gRoofBossBank = 0;
 levelDefault:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
 unloadLevelBank:
     call.leave(s0, call.reg(s5) + 0x60d0);
     if (call.callGuest(8, kSndUnloadBank, kLevelBankUnloaded2)) return;
 levelBankUnloaded2:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x18));
-    call.write<uint32_t>(sym::gLevelBank, 0);
+    sdata->gLevelBank = 0;
 unloadGeneral6:
      if (call.callGuest(8, kSndUnloadBank, kGeneral6Unloaded)) return;
 general6Unloaded:
@@ -34263,7 +34265,7 @@ speedAdjusted:
     call.move(a0, s0);
     if (call.reg64(v0) != 0)
         goto player;
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, 4);
@@ -34288,7 +34290,7 @@ playerByKind:
     call.leave(v0, 0x150000);
     goto playerCount;
 player:
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(v0, 0x150000);
 playerCount:
     call.leave(v0, call.reg(a2) + call.reg(v0));
@@ -34297,9 +34299,9 @@ playerCount:
     call.leave(v0, 0x400);
     if (call.reg64(v1) != 0)
         goto single;
-    call.leave(a1, call.read<uint32_t>(sym::gInnerCarSoundRange));
+    call.leave(a1, sdata->gInnerCarSoundRange);
     call.leave(a0, call.reg(a0) + 0x1d0);
-    call.leave(a2, call.read<uint32_t>(sym::gMaxCarSoundRange));
+    call.leave(a2, sdata->gMaxCarSoundRange);
     call.move(a3, sp);
     call.leave64(t0, call.reg64(sp) | 0x4ull);
     call.leave(t1, 0);
@@ -34333,8 +34335,8 @@ notPlayer:
             goto fodder;
     }
     call.leave(s1, call.sp() + 4);
-    call.leave(a1, call.read<uint32_t>(sym::gInnerCarSoundRange));
-    call.leave(a2, call.read<uint32_t>(sym::gMaxCarSoundRange));
+    call.leave(a1, sdata->gInnerCarSoundRange);
+    call.leave(a2, sdata->gMaxCarSoundRange);
     call.leave(a0, call.reg(s0) + 0x1d0);
     call.move(a3, sp);
     call.move(t0, s1);
@@ -34359,7 +34361,7 @@ aIEngine:
     call.leave(a1, call.read<uint32_t>(call.sp()));
     if (call.callGuest(8, kUpdateGeneralVehicleSounds, kAIGeneral)) return;
 aIGeneral:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -34388,7 +34390,7 @@ aiDoppler:
 aIPitchModded:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    f[1] = call.read<uint32_t>(sym::gDopplerMod);
+    f[1] = sdata->gDopplerMod;
     call.leave(v0, 0xffff0000);
     call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x44));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
@@ -34421,7 +34423,7 @@ levelE:
     call.move(a2, s0);
     if (call.reg64(v0) != call.reg64(v1))
         goto levelEOff;
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 0xe);
@@ -34432,28 +34434,28 @@ levelE:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x3f8));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) > 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto levelEMode;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x3fc));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) > 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto levelEMode;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x400));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) > 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto levelEMode;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x404));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto levelEOff;
     }
@@ -34496,7 +34498,7 @@ levelEMixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(t2, 0x180000);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s3) + 0x30, call.reg(v0));
     call.leave(a1, 1);
@@ -34557,7 +34559,7 @@ roof:
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
 roofKind:
     call.leave(v0, 0x220);
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     if (call.reg64(v1) != call.reg64(v0))
         goto done;
     call.leave(v0, 0x10000);
@@ -34565,7 +34567,7 @@ roofKind:
     call.leave(a1, 0x14);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2354));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     if (call.reg64(v1) != call.reg64(a1))
         goto done;
     call.leave(v1, 0x1a0000);
@@ -34613,7 +34615,7 @@ roofMixed:
     call.leave(t2, 0x180000);
     call.leave(a2, call.read<uint32_t>(call.sp()));
     call.leave(t2, call.reg(t2) + 0x69d0);
-    call.leave(a0, call.read<uint32_t>(sym::gRoofBossBank));
+    call.leave(a0, sdata->gRoofBossBank);
     call.leave(t3, call.reg(s3) + 0x3c);
     call.write<uint32_t>(call.reg(s3) + 0x3c, call.reg(v0));
     call.leave(a1, 0x13);
@@ -34689,7 +34691,7 @@ fodderHeard:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1a58));
     {
         const bool c = call.reg64(v1) != call.reg64(a0);
-        call.leave(v1, call.read<uint32_t>(sym::game));
+        call.leave(v1, sdata->game);
         if (c)
             goto fodderVolume;
     }
@@ -34716,7 +34718,7 @@ bumpGapCompared:
     if (call.callGuest(8, kPlayCollisionSound, kBumped)) return;
 bumped:
     call.leave(a2, call.read<uint32_t>(call.sp()));
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
 fodderVolume:
     call.leave(v0, 0x1b0000);
     f[1] = call.reg(a2);
@@ -34765,7 +34767,7 @@ fodderRun:
     call.move(a0, s3);
     if (call.callGuest(8, kUpdateFodderVehicleEngine, kFodderEngine)) return;
 fodderEngine:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -34791,7 +34793,7 @@ fodderDoppler:
 fodderPitchModded:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    f[1] = call.read<uint32_t>(sym::gDopplerMod);
+    f[1] = sdata->gDopplerMod;
     call.leave(v0, 0xffff0000);
     call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x44));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
@@ -34887,13 +34889,13 @@ speedZToDouble:
 speedZCompared:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
-        call.leave(v0, call.read<uint32_t>(sym::numberFramesFodderStopped_954));
+        call.leave(v0, sdata->numberFramesFodderStopped_954);
         if (c)
             goto stillCount;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x64));
 moving:
-    call.write<uint32_t>(sym::numberFramesFodderStopped_954, 0);
+    sdata->numberFramesFodderStopped_954 = 0;
     if (call.reg64(v0) != 0)
         goto moveStarted;
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x94));
@@ -34932,14 +34934,14 @@ moveStarted:
     call.leave(s1, 0x1b0000);
     if (call.callGuest(8, kTimerGetFieldCount, kSlotNow)) return;
 slotNow:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x2a54));
     call.leave(s0, call.reg(v0) - call.reg(a0));
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 181);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::numberFramesFodderStopped_954));
+        call.leave(v0, sdata->numberFramesFodderStopped_954);
         if (c)
             goto stillLong;
     }
@@ -34949,7 +34951,7 @@ slotNow:
 slotRolled:
     call.move(a0, v0);
     call.leave(v0, 1);
-    call.leave(t2, call.read<uint32_t>(sym::game));
+    call.leave(t2, sdata->game);
     if (call.reg64(a0) != call.reg64(v0))
         goto slotStamp;
     call.leave(v1, call.reg(t2) + call.reg(s1));
@@ -34987,17 +34989,17 @@ slotSet:
 slotStamp:
      if (call.callGuest(8, kTimerGetFieldCount, kSlotStamped)) return;
 slotStamped:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0x2a54, call.reg(v0));
     goto stillCounted;
 stillCount:
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(sym::numberFramesFodderStopped_954, call.reg(v0));
+    sdata->numberFramesFodderStopped_954 = call.reg(v0);
     goto stillLong;
 stillCounted:
-    call.leave(v0, call.read<uint32_t>(sym::numberFramesFodderStopped_954));
+    call.leave(v0, sdata->numberFramesFodderStopped_954);
 stillLong:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 11);
     if (call.reg64(v0) != 0)
@@ -35042,7 +35044,7 @@ notStopped:
 stoppedOff:
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x24));
 slotFollow:
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     if (call.reg64(v0) == 0)
         goto done;
     call.leave(a2, 0x1b0000);
@@ -36349,7 +36351,7 @@ TMB_ROUTINE(0x173e10, "updateRainSound__9RainSoundi", calls, none)
     call.leave(a0, 0);
     call.leave(s6, 0);
     call.write<uint32_t>(call.sp() + 0xd0, f[20]);
-    call.leave(t0, call.read<uint32_t>(sym::game));
+    call.leave(t0, sdata->game);
     call.write<uint32_t>(call.reg(fp), call.reg(v1));
     call.leave(v0, call.reg(t0) + call.reg(v0));
     call.move(t1, t0);
@@ -36523,7 +36525,7 @@ light:
     call.leave(v0, 0x10000);
     if (call.reg64(v1) != 0)
         goto lightPlaying;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2354));
@@ -36540,7 +36542,7 @@ lightLevel1:
     call.leave(v0, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.write<uint32_t>(call.reg(s5), call.reg(v0));
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0xa);
@@ -36552,7 +36554,7 @@ lightStart:
     call.move(t3, s5);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kLightStarted)) return;
 lightStarted:
-    call.leave(t1, call.read<uint32_t>(sym::game));
+    call.leave(t1, sdata->game);
     goto heavy;
 lightLevel5:
     {
@@ -36571,7 +36573,7 @@ lightLevel5Start:
     call.leave(v0, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.write<uint32_t>(call.reg(s5), call.reg(v0));
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 1);
@@ -36644,13 +36646,13 @@ setLoop:
     call.leave(t0, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kLightSet)) return;
 lightSet:
-    call.leave(t1, call.read<uint32_t>(sym::game));
+    call.leave(t1, sdata->game);
     goto heavy;
 lightPair:
     call.leave(v0, 0x10000);
     if (call.reg64(v1) != 0)
         goto lightPairPlaying;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2354));
@@ -36670,7 +36672,7 @@ lightPairLevel1:
     call.leave(s1, call.reg(s1) + 0x69d0);
     call.write<uint32_t>(call.reg(s5) + 8, call.reg(s0));
     call.leave(a1, 0x16);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s6);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t0, 0);
@@ -36681,7 +36683,7 @@ lightPairLevel1:
 lightPairFirstStarted:
     call.write<uint32_t>(call.reg(s5) + 0xc, call.reg(s0));
     call.move(t2, s1);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 0x17);
 lightPairSecond:
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
@@ -36691,7 +36693,7 @@ lightPairSecond:
     call.leave(t3, call.reg(s5) + 0xc);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kLightPairSecondStarted)) return;
 lightPairSecondStarted:
-    call.leave(t1, call.read<uint32_t>(sym::game));
+    call.leave(t1, sdata->game);
     goto heavy;
 lightPairLevel5:
     {
@@ -36713,7 +36715,7 @@ lightPairLevel5Start:
     call.leave(s1, call.reg(s1) + 0x69d0);
     call.write<uint32_t>(call.reg(s5) + 8, call.reg(s0));
     call.leave(a1, 0x20);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s6);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t0, 0);
@@ -36724,7 +36726,7 @@ lightPairLevel5Start:
 lightPairOtherStarted:
     call.write<uint32_t>(call.reg(s5) + 0xc, call.reg(s0));
     call.move(t2, s1);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 0x21);
     if (call.checkpoint(32, kLightPairSecond)) return;
     goto lightPairSecond;
@@ -36867,7 +36869,7 @@ lightPairFirstStopped:
     call.leave(v0, 0xffff0000);
     call.leave(v1, call.read<uint32_t>(call.reg(s5) + 0xc));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(t1, call.read<uint32_t>(sym::game));
+    call.leave(t1, sdata->game);
     if (call.reg64(v1) == call.reg64(v0))
         goto heavy;
     call.leave(a0, call.reg(s5) + 0xc);
@@ -36876,7 +36878,7 @@ lightPairFirstStopped:
 notLightStop:
      if (call.callGuest(8, kSoundStopSound, kLightStopped)) return;
 lightStopped:
-    call.leave(t1, call.read<uint32_t>(sym::game));
+    call.leave(t1, sdata->game);
 heavy:
     call.leave(v1, call.read<uint32_t>(call.reg(fp) + 4));
 heavyCheck:
@@ -36897,7 +36899,7 @@ heavyCheck:
         goto heavyPlaying;
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.write<uint32_t>(call.reg(s5) + 4, call.reg(v0));
     call.move(a3, s6);
     call.leave(t2, call.reg(t2) + 0x69d0);
@@ -36947,7 +36949,7 @@ heavyPair:
     call.leave(s1, call.reg(s1) + 0x69d0);
     call.write<uint32_t>(call.reg(s5) + 0x10, call.reg(s0));
     call.leave(a1, 0x14);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s6);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t0, 0);
@@ -36958,7 +36960,7 @@ heavyPair:
 heavyPairFirstStarted:
     call.write<uint32_t>(call.reg(s5) + 0x14, call.reg(s0));
     call.move(a3, s6);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(t2, s1);
     call.leave(a2, call.read<uint32_t>(call.reg(fp)));
     call.leave(t3, call.reg(s5) + 0x14);
@@ -38557,7 +38559,7 @@ TMB_ROUTINE(0x1759b0, "updatePrisonLevelSound__16PrisonLevelSoundifiii", calls, 
     call.write<uint32_t>(call.sp() + 0xd0, f[20]);
     call.leave(at, 0x3f800000); // 1.0f
     f[22] = call.reg(at);
-    call.leave(t1, call.read<uint32_t>(sym::game));
+    call.leave(t1, sdata->game);
     call.leave(v0, call.reg(t1) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4b0));
     call.write<uint32_t>(call.reg(fp) + 0x10, 0);
@@ -38650,7 +38652,7 @@ requestHeard:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0) + 0x48, call.reg(v0));
     call.leave(a1, 9);
@@ -38811,7 +38813,7 @@ leftMixed:
     call.write<uint32_t>(call.reg(s0) + 0x10, call.reg(v0));
     call.leave(t2, 0x180000);
     f[0] = bozo::fmul(ctx, f[0], f[22]);
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 0xa);
     call.leave(t0, 0);
@@ -38914,7 +38916,7 @@ rightMixed:
     call.write<uint32_t>(call.reg(s0) + 0x14, call.reg(v0));
     call.leave(t2, 0x180000);
     f[0] = bozo::fmul(ctx, f[0], f[22]);
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 9);
     call.leave(t0, 0);
@@ -39060,7 +39062,7 @@ firstMixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0), call.reg(v0));
     call.leave(a1, 1);
@@ -39113,7 +39115,7 @@ firstEnd4:
     if (call.reg64(s1) != call.reg64(v0))
         goto firstDone;
 firstEndPlay:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 3);
     call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
     call.leave(t0, 0);
@@ -39177,7 +39179,7 @@ secondMixed:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a3, call.read<uint32_t>(call.reg(fp) + 0x14));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
     call.leave(a1, 0);
@@ -39233,7 +39235,7 @@ secondEnd4:
         goto door;
     }
 secondEndPlay:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 2);
     call.leave(a2, call.read<uint32_t>(call.reg(fp) + 0x10));
     call.leave(t0, 0);
@@ -39384,7 +39386,7 @@ noDoor:
     call.leave(a0, call.reg(s0) + 8);
     if (call.callGuest(8, kSoundStopSound, kDoorDone)) return;
 doorDone:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (call.reg64(s6) == 0)
         goto recordReset;
     call.leave(v0, 0x1b0000);
@@ -39412,7 +39414,7 @@ gate:
     }
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto done;
     }
@@ -39549,8 +39551,8 @@ TMB_ROUTINE(0x176d28, "updateWindSound__9WindSound", calls, none)
     call.leave(a0, 0);
     call.leave(s5, 0);
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
-    call.leave(a3, call.read<uint32_t>(sym::game));
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->game);
+    call.leave(v1, sdata->shell);
     call.leave(a2, call.reg(a3) + call.reg(a1));
     call.leave(a1, call.read<uint32_t>(call.reg(a2) + 0x4b0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -39633,7 +39635,7 @@ placeNone:
 placeZ:
     call.write<uint32_t>(call.reg(fp) + 8, 0);
 gusts:
-    call.leave(v0, call.read<uint32_t>(sym::gEnableWindProcessing));
+    call.leave(v0, sdata->gEnableWindProcessing);
     if (call.reg64(v0) == 0)
     {
         call.write<uint32_t>(call.reg(s2) + 0x5c, 0);
@@ -39820,7 +39822,7 @@ pitchLow:
         call.write<uint32_t>(call.reg(s2) + 0x5c, f[0]);
         goto marks;
     }
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     goto marksByLevel;
 calm:
     call.leave(at, 0x44800000); // 1024.0f
@@ -39828,7 +39830,7 @@ calm:
     call.write<uint32_t>(call.reg(s2) + 0x60, f[0]);
     goto marksByLevel;
 marks:
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
 marksByLevel:
     call.leave(v0, 3);
     call.leave(t0, 0);
@@ -40120,7 +40122,7 @@ loops:
     call.leave(v0, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.write<uint32_t>(call.reg(s2), call.reg(v0));
     call.move(a2, s3);
     call.move(a3, s5);
@@ -40135,7 +40137,7 @@ singleNot8:
         goto singleNot9;
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.write<uint32_t>(call.reg(s2), call.reg(v0));
     call.move(a2, s3);
     call.move(a3, s5);
@@ -40154,7 +40156,7 @@ single1:
     call.leave(v0, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.write<uint32_t>(call.reg(s2), call.reg(v0));
     call.move(a2, s3);
     call.move(a3, s5);
@@ -40177,7 +40179,7 @@ single0:
     call.leave(v0, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.write<uint32_t>(call.reg(s2), call.reg(v0));
     call.move(a2, s3);
     call.move(a3, s5);
@@ -40202,7 +40204,7 @@ single4:
     call.leave(v0, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.write<uint32_t>(call.reg(s2), call.reg(v0));
     call.move(a2, s3);
     call.move(a3, s5);
@@ -40221,7 +40223,7 @@ singleNot4:
     call.leave(v0, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.write<uint32_t>(call.reg(s2), call.reg(v0));
     call.move(a2, s3);
     call.move(a3, s5);
@@ -40240,7 +40242,7 @@ singleNot14:
     call.leave(v0, 0xffff0000);
     call.leave(t2, 0x180000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.write<uint32_t>(call.reg(s2), call.reg(v0));
     call.move(a2, s3);
     call.move(a3, s5);
@@ -40255,7 +40257,7 @@ singleNot3:
         goto done;
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.write<uint32_t>(call.reg(s2), call.reg(v0));
     call.move(a2, s3);
     call.move(a3, s5);
@@ -40305,7 +40307,7 @@ pair:
     call.leave(s1, call.reg(s1) + 0x69d0);
     call.write<uint32_t>(call.reg(s2) + 4, call.reg(s0));
     call.leave(a1, 3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a2, s3);
     call.move(a3, s5);
     call.leave(t0, 0);
@@ -40316,7 +40318,7 @@ pair:
 pair8Started:
     call.write<uint32_t>(call.reg(s2) + 8, call.reg(s0));
     call.move(a2, s3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s5);
     call.move(t1, s4);
     call.move(t2, s1);
@@ -40332,7 +40334,7 @@ pairNot8:
     call.leave(s1, call.reg(s1) + 0x69d0);
     call.write<uint32_t>(call.reg(s2) + 4, call.reg(s0));
     call.leave(a1, 2);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a2, s3);
     call.move(a3, s5);
     call.leave(t0, 0);
@@ -40343,7 +40345,7 @@ pairNot8:
 pair9Started:
     call.write<uint32_t>(call.reg(s2) + 8, call.reg(s0));
     call.move(a2, s3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s5);
     call.move(t1, s4);
     call.move(t2, s1);
@@ -40363,7 +40365,7 @@ pair1:
     call.leave(s1, call.reg(s1) + 0x69d0);
     call.write<uint32_t>(call.reg(s2) + 4, call.reg(s0));
     call.leave(a1, 0xe);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a2, s3);
     call.move(a3, s5);
     call.leave(t0, 0);
@@ -40374,7 +40376,7 @@ pair1:
 pair1Started:
     call.write<uint32_t>(call.reg(s2) + 8, call.reg(s0));
     call.move(a2, s3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s5);
     call.move(t1, s4);
     call.move(t2, s1);
@@ -40398,7 +40400,7 @@ pair0:
     call.leave(s1, call.reg(s1) + 0x69d0);
     call.write<uint32_t>(call.reg(s2) + 4, call.reg(s0));
     call.leave(a1, 0xb);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a2, s3);
     call.move(a3, s5);
     call.leave(t0, 0);
@@ -40409,7 +40411,7 @@ pair0:
 pair0Started:
     call.write<uint32_t>(call.reg(s2) + 8, call.reg(s0));
     call.move(a2, s3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s5);
     call.move(t1, s4);
     call.move(t2, s1);
@@ -40436,7 +40438,7 @@ pair4:
     call.leave(s1, call.reg(s1) + 0x69d0);
     call.write<uint32_t>(call.reg(s2) + 4, call.reg(s0));
     call.leave(a1, 3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a2, s3);
     call.move(a3, s5);
     call.leave(t0, 0);
@@ -40447,7 +40449,7 @@ pair4:
 pair4Started:
     call.write<uint32_t>(call.reg(s2) + 8, call.reg(s0));
     call.move(a2, s3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s5);
     call.move(t1, s4);
     call.move(t2, s1);
@@ -40467,7 +40469,7 @@ pairNot4:
     call.leave(s1, call.reg(s1) + 0x69d0);
     call.write<uint32_t>(call.reg(s2) + 4, call.reg(s0));
     call.leave(a1, 3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a2, s3);
     call.move(a3, s5);
     call.leave(t0, 0);
@@ -40478,7 +40480,7 @@ pairNot4:
 pair14Started:
     call.write<uint32_t>(call.reg(s2) + 8, call.reg(s0));
     call.move(a2, s3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s5);
     call.move(t1, s4);
     call.move(t2, s1);
@@ -40498,7 +40500,7 @@ pairNot14:
     call.leave(s1, call.reg(s1) + 0x69d0);
     call.write<uint32_t>(call.reg(s2) + 4, call.reg(s0));
     call.leave(a1, 0x12);
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.move(a2, s3);
     call.move(a3, s5);
     call.leave(t0, 0);
@@ -40509,7 +40511,7 @@ pairNot14:
 pair3Started:
     call.write<uint32_t>(call.reg(s2) + 8, call.reg(s0));
     call.move(a2, s3);
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.move(a3, s5);
     call.move(t1, s4);
     call.move(t2, s1);
@@ -40525,7 +40527,7 @@ pairNot3:
     call.leave(s1, call.reg(s1) + 0x69d0);
     call.write<uint32_t>(call.reg(s2) + 4, call.reg(s0));
     call.leave(a1, 9);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a2, s3);
     call.move(a3, s5);
     call.leave(t0, 0);
@@ -40536,7 +40538,7 @@ pairNot3:
 pair10Started:
     call.write<uint32_t>(call.reg(s2) + 8, call.reg(s0));
     call.move(a2, s3);
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.move(a3, s5);
     call.move(t1, s4);
     call.move(t2, s1);
@@ -40852,7 +40854,7 @@ errantLoopsUpdated:
     f[20] = 0;
     f[1] = call.read<uint32_t>(call.reg(s1) + 0x80c);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     if (!bozo::fcond(ctx))
         goto noReverbTarget;
     call.leave(a0, 0x150000);
@@ -40870,7 +40872,7 @@ errantLoopsUpdated:
     }
     f[1] = call.read<uint32_t>(0x4f917c); // 32767.0f
     call.leave(a0, 3);
-    f[0] = call.read<uint32_t>(sym::gReverb);
+    f[0] = sdata->gReverb;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(a1, f[1]);
@@ -40884,7 +40886,7 @@ reverbSet:
 noReverbTarget:
     f[2] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[2]));
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     if (!bozo::fcond(ctx))
         goto reverbDone;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x7fc);
@@ -40898,7 +40900,7 @@ noReverbTarget:
     call.leave(a2, 0);
     if (call.callGuest(8, kSndSetReverbDepth, kReverbCleared)) return;
 reverbCleared:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
 reverbDone:
     call.leave(v0, 0x10000);
 reverbDoneHi:
@@ -41207,7 +41209,7 @@ interiorD00Updated:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x98));
     goto sfxEvaluateLast;
 sfxLevel3:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -41288,12 +41290,12 @@ stream690Updated:
     call.move(a0, s1);
     if (call.callGuest(8, kEvaluateStreamState, kStream690Evaluated)) return;
 stream690Evaluated:
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     call.leave(v0, 0x150000);
     call.move(a0, a3);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4b0));
-    call.leave(v0, call.read<uint32_t>(sym::gPlayInteractiveMusic));
+    call.leave(v0, sdata->gPlayInteractiveMusic);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto music;
     call.leave(s3, 0x140000);
@@ -41313,7 +41315,7 @@ battleCars:
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(v0)));
     call.leave(a2, call.reg(v1) + call.reg(a3));
     call.leave(t0, call.read<uint32_t>(call.reg(a2) + 0x580));
-    call.leave(v0, call.read<uint32_t>(sym::gUseOnlyHunter));
+    call.leave(v0, sdata->gUseOnlyHunter);
     if (call.reg64(t0) == call.reg64(t1))
         goto carInBattle;
     call.leave(v1, call.reg(a3) + call.reg(s7));
@@ -41332,7 +41334,7 @@ battleCars:
     call.leave(a1, call.read<uint32_t>(call.reg(a2) + 0x20b4));
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x42c0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x20b4));
-    call.leave(v0, call.read<uint32_t>(sym::gUseOnlyHunter));
+    call.leave(v0, sdata->gUseOnlyHunter);
     if (call.reg64(v1) == call.reg64(a1))
         goto nextCarLoad;
 carInBattle:
@@ -41366,7 +41368,7 @@ hunterMeasured:
     f[1] = call.read<uint32_t>(call.reg(s1) + 0xc);
     f[1] = bozo::ps2f::fromInt(f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     if (!bozo::fcond(ctx))
         goto nextCarLoad;
      if (call.callGuest(8, kTimerGetFieldCount, kHunterBattleStamped)) return;
@@ -41386,7 +41388,7 @@ measured:
     f[1] = call.read<uint32_t>(call.reg(s1) + 0xc);
     f[1] = bozo::ps2f::fromInt(f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     if (!bozo::fcond(ctx))
         goto nextCarLoad;
      if (call.callGuest(8, kTimerGetFieldCount, kBattleStamped)) return;
@@ -41420,7 +41422,7 @@ nextPlayer:
     call.leave(v1, 0x150000);
     if (call.reg64(v0) != 0)
         goto battleChecked;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(s0, s4);
     call.leave(v1, call.reg(a0) + call.reg(v1));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x4b0));
@@ -41432,9 +41434,9 @@ nextPlayer:
         goto battlePlayers;
     }
 battleChecked:
-    call.leave(v0, call.read<uint32_t>(sym::gPlayInteractiveMusic));
+    call.leave(v0, sdata->gPlayInteractiveMusic);
 music:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     if (call.reg64(v0) == 0)
         goto noInteractiveMusic;
     call.leave(v0, 0x10000);
@@ -41453,7 +41455,7 @@ music:
     }
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto countCars;
     }
@@ -41765,7 +41767,7 @@ rhythmAmbientFade:
     call.leave(a1, 0);
     if (call.callGuest(8, kUpdateAmbientFadeoutState, kAmbientFadedOut)) return;
 ambientFadedOut:
-    call.leave(v0, call.read<uint32_t>(sym::gPrintSoundVolume));
+    call.leave(v0, sdata->gPrintSoundVolume);
     goto printVolumes;
 ambient:
     call.leave(a1, 0);
@@ -41830,7 +41832,7 @@ ambientLive:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::gPrintSoundVolume));
+        call.leave(v0, sdata->gPrintSoundVolume);
         if (c)
             goto printVolumes;
     }
@@ -41874,7 +41876,7 @@ ambientRestartStamped:
 ambientFade:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::gPrintSoundVolume));
+        call.leave(v0, sdata->gPrintSoundVolume);
         if (c)
             goto printVolumes;
     }
@@ -41917,7 +41919,7 @@ ambientSetVolume:
     call.leave(t1, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kAmbientVolumeSet)) return;
 ambientVolumeSet:
-    call.leave(v0, call.read<uint32_t>(sym::gPrintSoundVolume));
+    call.leave(v0, sdata->gPrintSoundVolume);
     goto printVolumes;
 level8:
     if (call.reg64(s5) != call.reg64(v0))
@@ -41941,7 +41943,7 @@ battleRhythmFaded:
     call.move(a0, s1);
     if (call.callGuest(8, kFadeBattleMusicIn, kBattleMusicFaded)) return;
 battleMusicFaded:
-    call.leave(v0, call.read<uint32_t>(sym::gPrintSoundVolume));
+    call.leave(v0, sdata->gPrintSoundVolume);
     goto printVolumes;
 level8Ambient:
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x7a0));
@@ -41986,7 +41988,7 @@ plainAmbientLive:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     {
         const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::gPrintSoundVolume));
+        call.leave(v0, sdata->gPrintSoundVolume);
         if (c)
             goto printVolumes;
     }
@@ -41997,7 +41999,7 @@ plainAmbientLive:
     call.leave(a1, call.reg(t1) + 0x69d0);
     if (call.callGuest(8, kSndSoundIsStillPlayingCB, kPlainAmbientChecked)) return;
 plainAmbientChecked:
-    call.leave(v0, call.read<uint32_t>(sym::gPrintSoundVolume));
+    call.leave(v0, sdata->gPrintSoundVolume);
     goto printVolumes;
 noInteractiveMusic:
     call.leave(v0, 0xffff0000);
@@ -42025,7 +42027,7 @@ ambientStopped:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::gPrintSoundVolume));
+        call.leave(v0, sdata->gPrintSoundVolume);
         if (c)
             goto printVolumes;
     }
@@ -42034,7 +42036,7 @@ ambientStopped:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x90));
     if (call.callGuest(8, kSoundStopSound, kTrack7a8Stopped)) return;
 track7a8Stopped:
-    call.leave(v0, call.read<uint32_t>(sym::gPrintSoundVolume));
+    call.leave(v0, sdata->gPrintSoundVolume);
 printVolumes:
     call.leave(a1, 0x4f0000);
     if (call.reg64(v0) == 0)
@@ -42527,7 +42529,7 @@ TMB_ROUTINE(0x17ed10, "loadRTSoundBanks__12SoundManager", calls, none)
         return;
     }
     call.open64(0xd0, {{s3, 0x60}, {s0, 0x30}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s2, 0x50}, {s1, 0x40}});
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -42609,12 +42611,12 @@ explosSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kExplosLoaded)) return;
 explosLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(s5) + 0x60d0, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kExplosCounted)) return;
 explosCounted:
     call.move(a0, sp);
@@ -42638,13 +42640,13 @@ genWeapnSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kGenWeapnLoaded)) return;
 genWeapnLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kGenWeapnCounted)) return;
 genWeapnCounted:
     call.move(a0, sp);
@@ -42668,13 +42670,13 @@ pickupsSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kPickupsLoaded)) return;
 pickupsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(a0) + 8, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kPickupsCounted)) return;
 pickupsCounted:
     call.move(a0, sp);
@@ -42698,13 +42700,13 @@ srvoclnkSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kSrvoclnkLoaded)) return;
 srvoclnkLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kSrvoclnkCounted)) return;
 srvoclnkCounted:
     call.move(a0, sp);
@@ -42728,13 +42730,13 @@ genVehicSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kGenVehicLoaded)) return;
 genVehicLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(a0) + 0x10, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kGenVehicCounted)) return;
 genVehicCounted:
     call.move(a0, sp);
@@ -42757,16 +42759,16 @@ energySearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kEnergyLoaded)) return;
 energyLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(a0) + 0x14, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kEnergyCounted)) return;
 energyCounted:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 0x14);
@@ -42777,7 +42779,7 @@ energyCounted:
         call.leave(s0, 0x4f0000);
         goto genEngsLooking;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a0, 4);
@@ -42818,16 +42820,16 @@ genEngsSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kGenEngsLoaded)) return;
 genEngsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(a0) + 0x1c, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kGenEngsCounted)) return;
 genEngsCounted:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
 vehicles:
     call.leave(v0, 0x10000);
 vehiclesShellOffset:
@@ -42855,11 +42857,11 @@ vehicleLoop:
 vehicleLoaded:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto vehicleCounted;
     }
-    call.leave(a0, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(a0, sdata->gWhichMicroSection);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -42870,10 +42872,10 @@ vehicleLoaded:
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 8));
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint32_t>(call.reg(s3) + 8, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(a0));
+    sdata->gWhichMicroSection = call.reg(a0);
     if (call.callGuest(8, kInformProgressBar, kVehicleCounted)) return;
 vehicleCounted:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(s4, call.reg(s4) + 1);
     call.leave(v1, call.reg(a1) + call.reg(s1));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2368));
@@ -42909,11 +42911,11 @@ vehicleMode7Loop:
 vehicleMode7Loaded:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto vehicleMode7Counted;
     }
-    call.leave(a0, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(a0, sdata->gWhichMicroSection);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -42924,10 +42926,10 @@ vehicleMode7Loaded:
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 8));
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint32_t>(call.reg(s3) + 8, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(a0));
+    sdata->gWhichMicroSection = call.reg(a0);
     if (call.callGuest(8, kInformProgressBar, kVehicleMode7Counted)) return;
 vehicleMode7Counted:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(s2, call.reg(s2) + 1);
     call.leave(v1, call.reg(a1) + call.reg(s1));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x238c));
@@ -42957,11 +42959,11 @@ vehicleOtherLoop:
 vehicleOtherLoaded:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto vehicleOtherCounted;
     }
-    call.leave(a0, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(a0, sdata->gWhichMicroSection);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -42972,10 +42974,10 @@ vehicleOtherLoaded:
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 8));
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint32_t>(call.reg(s3) + 8, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(a0));
+    sdata->gWhichMicroSection = call.reg(a0);
     if (call.callGuest(8, kInformProgressBar, kVehicleOtherCounted)) return;
 vehicleOtherCounted:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(s2, call.reg(s2) + 1);
     call.leave(v1, call.reg(a1) + call.reg(s1));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
@@ -43007,11 +43009,11 @@ aiWeaponLoop:
 aiWeaponLoaded:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto aiWeaponCounted;
     }
-    call.leave(a0, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(a0, sdata->gWhichMicroSection);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -43022,10 +43024,10 @@ aiWeaponLoaded:
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0xc));
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint32_t>(call.reg(s3) + 0xc, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(a0));
+    sdata->gWhichMicroSection = call.reg(a0);
     if (call.callGuest(8, kInformProgressBar, kAiWeaponCounted)) return;
 aiWeaponCounted:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(s2, call.reg(s2) + 1);
     call.move(a1, v0);
     call.leave(v1, call.reg(a1) + call.reg(s1));
@@ -43120,12 +43122,12 @@ suburbsSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kSuburbsLoaded)) return;
 suburbsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gLevelBank, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gLevelBank = call.reg(v0);
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kSuburbsCounted)) return;
 suburbsCounted:
     call.move(a0, sp);
@@ -43148,7 +43150,7 @@ suburbsPedsSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kSuburbsPedsLoaded)) return;
 suburbsPedsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -43178,12 +43180,12 @@ junkyardSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kJunkyardLoaded)) return;
 junkyardLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gLevelBank, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gLevelBank = call.reg(v0);
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kJunkyardCounted)) return;
 junkyardCounted:
     call.move(a0, sp);
@@ -43206,7 +43208,7 @@ junkyardPedsSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kJunkyardPedsLoaded)) return;
 junkyardPedsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -43236,12 +43238,12 @@ freewaySearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kFreewayLoaded)) return;
 freewayLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gLevelBank, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gLevelBank = call.reg(v0);
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kFreewayCounted)) return;
 freewayCounted:
     call.move(a0, sp);
@@ -43264,7 +43266,7 @@ freewayPedsSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kFreewayPedsLoaded)) return;
 freewayPedsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -43295,12 +43297,12 @@ prison1Searched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kPrison1Loaded)) return;
 prison1Loaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gLevelBank, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gLevelBank = call.reg(v0);
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kPrison1Counted)) return;
 prison1Counted:
     call.move(a0, sp);
@@ -43324,12 +43326,12 @@ prison2Searched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kPrison2Loaded)) return;
 prison2Loaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gPrisonLevel2Bank, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gPrisonLevel2Bank = call.reg(v0);
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kPrison2Counted)) return;
 prison2Counted:
     call.move(a0, sp);
@@ -43352,7 +43354,7 @@ prisonPedsSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kPrisonPedsLoaded)) return;
 prisonPedsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -43382,12 +43384,12 @@ miniIsleSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kMiniIsleLoaded)) return;
 miniIsleLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gLevelBank, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gLevelBank = call.reg(v0);
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kMiniIsleCounted)) return;
 miniIsleCounted:
     call.move(a0, sp);
@@ -43410,7 +43412,7 @@ miniIslePedsSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kMiniIslePedsLoaded)) return;
 miniIslePedsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -43440,12 +43442,12 @@ miniShipSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kMiniShipLoaded)) return;
 miniShipLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gLevelBank, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gLevelBank = call.reg(v0);
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kMiniShipCounted)) return;
 miniShipCounted:
     call.move(a0, sp);
@@ -43468,7 +43470,7 @@ miniShipPedsSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kMiniShipPedsLoaded)) return;
 miniShipPedsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -43517,12 +43519,12 @@ citySearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kCityLoaded)) return;
 cityLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gLevelBank, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gLevelBank = call.reg(v0);
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kCityCounted)) return;
 cityCounted:
     call.move(a0, sp);
@@ -43545,7 +43547,7 @@ cityPedsSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kCityPedsLoaded)) return;
 cityPedsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -43689,12 +43691,12 @@ death6Searched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kDeath6Loaded)) return;
 death6Loaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gLevelBank, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gLevelBank = call.reg(v0);
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kDeath6Counted)) return;
 death6Counted:
     call.move(a0, sp);
@@ -43717,7 +43719,7 @@ death6PedsSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kDeath6PedsLoaded)) return;
 death6PedsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -43732,7 +43734,7 @@ levelStadium:
     call.leave(s2, 0x4f0000);
     if (call.reg64(v1) != 0)
         goto stadium;
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a0, 4);
@@ -43766,13 +43768,13 @@ minionSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kMinionLoaded)) return;
 minionLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s1) + 0x60f0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(a0) + 0x38, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kMinionCounted)) return;
 minionCounted:
     call.leave(s0, 0x4f0000);
@@ -43798,18 +43800,18 @@ loadLevelBank:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kLevelBankLoaded)) return;
 levelBankLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gLevelBank, call.reg(v0));
+    sdata->gLevelBank = call.reg(v0);
 levelLoaded:
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kLevelBankCounted)) return;
 levelBankCounted:
      goto roofBossPedsCounted;
 levelRoofBoss:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a0, 4);
@@ -43850,12 +43852,12 @@ heliBossSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kHeliBossLoaded)) return;
 heliBossLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gRoofBossBank, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gRoofBossBank = call.reg(v0);
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kHeliBossCounted)) return;
 heliBossCounted:
     call.leave(s0, 0x4f0000);
@@ -43882,12 +43884,12 @@ roofBossSearched:
     call.leave(s0, 0x4f0000);
     if (call.callGuest(8, kSndBankLoadByLoc, kRoofBossLoaded)) return;
 roofBossLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::gLevelBank, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gLevelBank = call.reg(v0);
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kRoofBossCounted)) return;
 roofBossCounted:
     call.move(a0, sp);
@@ -43910,13 +43912,13 @@ roofBossPedsSearched:
     call.leave(a1, 0);
     if (call.callGuest(8, kSndBankLoadByLoc, kRoofBossPedsLoaded)) return;
 roofBossPedsLoaded:
-    call.leave(v1, call.read<uint32_t>(sym::gWhichMicroSection));
+    call.leave(v1, sdata->gWhichMicroSection);
     call.leave(a0, call.reg(s5) + 0x60d0);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(a0) + 0x18, call.reg(v0));
-    call.write<uint32_t>(sym::gWhichMicroSection, call.reg(v1));
+    sdata->gWhichMicroSection = call.reg(v1);
     if (call.callGuest(8, kInformProgressBar, kRoofBossPedsCounted)) return;
 roofBossPedsCounted:
      if (call.callGuest(8, kSndResolveBankXREFS, kResolved)) return;
@@ -44342,21 +44344,21 @@ TMB_ROUTINE(0x182f48, "initAmbientSound__19AmbientSoundManager", calls, none)
     call.write<uint32_t>(call.sp() + 0xd0, f[20]);
     if (call.callGuest(8, kSndGetMasterVolume, kSfxVolumeRead)) return;
 sfxVolumeRead:
-    call.write<uint32_t>(sym::gSFXVolume, call.reg(v0));
+    sdata->gSFXVolume = call.reg(v0);
     call.leave(a0, 1);
     if (call.callGuest(8, kSndGetMasterVolume, kMusicVolumeRead)) return;
 musicVolumeRead:
-    call.write<uint32_t>(sym::gMusicVolume, call.reg(v0));
+    sdata->gMusicVolume = call.reg(v0);
     call.leave(a0, 3);
     if (call.callGuest(8, kSndGetMasterVolume, kVehicleVolumeRead)) return;
 vehicleVolumeRead:
-    call.write<uint32_t>(sym::gVehicleVolume, call.reg(v0));
+    sdata->gVehicleVolume = call.reg(v0);
     call.leave(a0, 4);
     if (call.callGuest(8, kSndGetMasterVolume, kSfxStreamVolumeRead)) return;
 sfxStreamVolumeRead:
-    call.write<uint32_t>(sym::gSFXStreamVolume, call.reg(v0));
+    sdata->gSFXStreamVolume = call.reg(v0);
     call.leave(v1, call.reg(s2) + 0x7fc);
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(v0, call.reg(s2) + 0x80c);
     call.leave(a0, 3);
 clearReverb:
@@ -44985,7 +44987,7 @@ racetrkSet:
     call.leave(t2, 2);
     if (call.callGuest(8, kInitSFXStreamingSound, kHospitalSet)) return;
 hospitalSet:
-    f[4] = call.read<uint32_t>(sym::gAttritiontime);
+    f[4] = sdata->gAttritiontime;
     goto commonLoaded;
 level3:
     call.leave(a1, 0x4f0000);
@@ -45117,7 +45119,7 @@ foundPrisnbtr:
     call.write<uint32_t>(call.reg(s2) + 0x7c0, call.reg(v0));
     if (call.reg64(s0) != call.reg64(v1))
         goto notLevel3;
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -45183,7 +45185,7 @@ asylumpr:
     call.leave(t2, 1);
     if (call.callGuest(8, kInitSFXStreamingSound, kAsylumprSet)) return;
 asylumprSet:
-    f[4] = call.read<uint32_t>(sym::gAttritiontime);
+    f[4] = sdata->gAttritiontime;
     goto commonLoaded;
 level15:
     f[12] = 0;
@@ -45198,7 +45200,7 @@ level15:
     call.leave(t2, 6);
     if (call.callGuest(8, kInitSFXStreamingSound, kLevel15BoatSet)) return;
 level15BoatSet:
-    f[4] = call.read<uint32_t>(sym::gAttritiontime);
+    f[4] = sdata->gAttritiontime;
     goto commonLoaded;
 level4:
     call.leave(a1, 0x4f0000);
@@ -45680,18 +45682,18 @@ exitedAmbientRight:
 storeAmbientRight:
     call.write<uint32_t>(call.reg(s2) + 0x7b0, call.reg(v0));
 common:
-    f[4] = call.read<uint32_t>(sym::gAttritiontime);
+    f[4] = sdata->gAttritiontime;
 commonLoaded:
     call.leave(s0, 1);
-    f[3] = call.read<uint32_t>(sym::gRhythmFadeUpRate);
+    f[3] = sdata->gRhythmFadeUpRate;
     call.leave(a0, 1);
-    f[2] = call.read<uint32_t>(sym::gRhythmFadeDownRate);
+    f[2] = sdata->gRhythmFadeDownRate;
     call.leave(a1, 3);
-    f[1] = call.read<uint32_t>(sym::gAmbientFadeUpRate);
-    f[0] = call.read<uint32_t>(sym::gAmbientFadeDownRate);
-    call.leave(v0, call.read<uint32_t>(sym::gRhythmTriggerRange));
-    call.leave(a2, call.read<uint32_t>(sym::gRhythmMinVolume));
-    call.leave(v1, call.read<uint32_t>(sym::gAmbientMinVolume));
+    f[1] = sdata->gAmbientFadeUpRate;
+    f[0] = sdata->gAmbientFadeDownRate;
+    call.leave(v0, sdata->gRhythmTriggerRange);
+    call.leave(a2, sdata->gRhythmMinVolume);
+    call.leave(v1, sdata->gAmbientMinVolume);
     call.write<uint32_t>(call.reg(s2) + 0x7f8, call.reg(s0));
     call.write<uint32_t>(call.reg(s2) + 0xc, call.reg(v0));
     call.write<uint32_t>(call.reg(s2) + 0x28, f[4]);
@@ -46891,7 +46893,7 @@ idleRandomChance:
         call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
         goto skidCheck;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x150000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x4b0));
@@ -47060,7 +47062,7 @@ streamId:
     call.leave(s1, 0x1b0000);
     if (call.callGuest(8, kTimerGetFieldCount, kStreamNow)) return;
 streamNow:
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave64(s1, call.reg64(s1) | 0x30e0ull);
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 8));
     call.leave(s5, 2);
@@ -47074,7 +47076,7 @@ streamFirstStamped:
     call.write<uint32_t>(call.reg(s2) + 8, call.reg(v0));
     call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x12c));
 streamCopyFirst:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave64(a0, call.read<uint64_t>(call.reg(a1) + 0x1d0));
     call.leave(v0, call.reg(v0) + call.reg(s1));
 streamCopy:
@@ -47096,7 +47098,7 @@ streamSecond:
 streamSecondStamped:
     call.write<uint32_t>(call.reg(s2) + 8, call.reg(v0));
     call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x12c));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave64(a0, call.read<uint64_t>(call.reg(a1) + 0x1d0));
     call.leave(v0, call.reg(v0) + call.reg(s3));
     if (call.checkpoint(32, kStreamCopy)) return;
@@ -47123,20 +47125,20 @@ streamDelay:
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x12c));
     call.write<uint32_t>(call.reg(s2) + 0xc, call.reg(v0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x580));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) != call.reg64(s5))
         goto streamDefault;
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x10));
     call.leave(a1, 3);
     if (call.reg64(v0) != 0)
         goto streamUseSecond;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a0, call.reg(a0) + call.reg(s1));
     if (call.callGuest(8, kSetState, kStreamFirstStarted)) return;
 streamFirstStarted:
     call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x12c));
     call.leave(a2, 1);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave64(a0, call.read<uint64_t>(call.reg(a1) + 0x1d0));
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint64_t>(call.reg(v0) + 0x30, call.reg64(a0));
@@ -47149,7 +47151,7 @@ streamUseSecond:
     if (call.callGuest(8, kSetState, kStreamSecondStarted)) return;
 streamSecondStarted:
     call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x12c));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave64(a0, call.read<uint64_t>(call.reg(a1) + 0x1d0));
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.write<uint64_t>(call.reg(v0) + 0x30, call.reg64(a0));
@@ -47179,7 +47181,7 @@ state1cCheck:
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x84));
     {
         const bool c = call.reg64(v0) == call.reg64(v1);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto state1cDone;
     }
@@ -47194,7 +47196,7 @@ state1cCheck:
     call.leave(at, 0x42480000); // 50.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     if (!bozo::fcond(ctx))
         goto state1cPrisonMid;
     call.leave(a1, 0xe);
@@ -47222,7 +47224,7 @@ prisonMidPlayed:
     call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
     goto state1cDone;
 state1cPrisonHigh:
-    call.leave(a0, call.read<uint32_t>(sym::gPrisonLevel2Bank));
+    call.leave(a0, sdata->gPrisonLevel2Bank);
     call.leave(a1, 0x10);
     call.move(a2, s6);
     call.move(a3, s4);
@@ -47242,7 +47244,7 @@ state1cLevel16:
     call.leave(at, 0x42480000); // 50.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     if (!bozo::fcond(ctx))
         goto state1cLevel16Mid;
     call.leave(a1, 4);
@@ -47270,7 +47272,7 @@ level16MidPlayed:
     call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
     goto state1cDone;
 state1cLevel16High:
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     call.leave(a1, 6);
     call.move(a2, s6);
     call.move(a3, s4);
@@ -47296,7 +47298,7 @@ state1cLevel4Or13:
     call.leave(at, 0x42820000); // 65.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    call.leave(a0, call.read<uint32_t>(sym::gLevelBank));
+    call.leave(a0, sdata->gLevelBank);
     if (!bozo::fcond(ctx))
         goto state1cLevel4High;
     call.leave(a1, 6);
@@ -47605,7 +47607,7 @@ collisionRecent:
         call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
         goto axleId;
     }
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 0xe);
@@ -47616,7 +47618,7 @@ collisionRecent:
         call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
         goto axleId;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a0, 4);
@@ -47624,7 +47626,7 @@ collisionRecent:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
     if (call.reg64(v1) == call.reg64(a0))
     {
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         goto findMinion;
     }
     call.leave(v0, 2);
@@ -47636,7 +47638,7 @@ collisionRecent:
         goto axleId;
     }
 minionMode:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 findMinion:
     call.leave(a1, 0x1e0);
     call.leave(a2, 0);
@@ -47664,7 +47666,7 @@ minionStamped:
     call.write<uint32_t>(call.reg(s2) + 0x18, call.reg(v0));
     goto fenceIdle;
 fenceLevel:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(a0, 3);
@@ -47957,13 +47959,13 @@ moveZToDouble:
     call.move(a1, s1);
     if (call.callGuest(8, kDpcmp, kMoveZCompared)) return;
 moveZCompared:
-    call.leave(v1, call.read<uint32_t>(sym::numberFramesStopped_958));
+    call.leave(v1, sdata->numberFramesStopped_958);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto moveStill;
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x64));
 moving:
     call.leave(v1, 0);
-    call.write<uint32_t>(sym::numberFramesStopped_958, 0);
+    sdata->numberFramesStopped_958 = 0;
     if (call.reg64(v0) != 0)
         goto moveStopCount;
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x94));
@@ -47997,11 +47999,11 @@ moveParam:
     call.leave(t3, call.reg(s2) + 0x64);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kMoveStarted)) return;
 moveStarted:
-    call.leave(v1, call.read<uint32_t>(sym::numberFramesStopped_958));
+    call.leave(v1, sdata->numberFramesStopped_958);
     goto moveStopCount;
 moveStill:
     call.leave(v1, call.reg(v1) + 1);
-    call.write<uint32_t>(sym::numberFramesStopped_958, call.reg(v1));
+    sdata->numberFramesStopped_958 = call.reg(v1);
 moveStopCount:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 11);
     if (call.reg64(v0) != 0)

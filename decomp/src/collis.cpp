@@ -2,6 +2,8 @@
 // tools/tmb_decomp_simple.py from the lifted ones: reads and writes by name, the registers the original leaves at the
 // end) and the punt checks written by hand.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -417,7 +419,7 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
     {
     case 0:
         call.open64(kFrame, {{s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x50}});
-        call.leave(v1, call.read<uint32_t>(sym::game));
+        call.leave(v1, sdata->game);
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
         call.leave(s4, 0x1b0000);
@@ -473,7 +475,7 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
             }
         }
     set:
-        call.leave(v1, call.read<uint32_t>(sym::game));
+        call.leave(v1, sdata->game);
         call.leave(s0, call.reg(s0) + 0x40);
     counted:
         call.leave(s2, call.reg(s2) - 1);
@@ -896,7 +898,7 @@ TMB_ROUTINE(0x117c80, "collisResolveEnvironmentCollisions__7Vehicle", calls, non
     }
     if (!readWord(0x1a6c))
         return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.move(a1, s0);
     call.leave(a0, call.reg(v0) + 0x162e00);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
@@ -957,7 +959,7 @@ TMB_ROUTINE(0x119f88, "collisCheckSolidAICollision__7VehicleP8_fvector", calls, 
     {
         f[1] = 0;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-        call.leave(v1, call.read<uint32_t>(sym::game));
+        call.leave(v1, sdata->game);
         if (!bozo::fcond(ctx))
             return finish();
         call.leave(v0, 0x150560);
@@ -2191,11 +2193,11 @@ TMB_ROUTINE(0x11aa48, "collisCsToCsCollision__7VehicleP9_hdResult", calls, none)
     call.move(s1, a0);
     if (call.reg64(v0) == 0)
         goto L_11ab50;
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo))
         return;
 afterInitTakeHitInfo:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, sp);
     call.leave(a1, call.read<uint16_t>(call.reg(s2) + 0x2c));
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle))
@@ -2208,7 +2210,7 @@ afterIsInteractiveAVehicle:
             goto L_11ab30;
     }
     call.leave(a0, 0x2d00);
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(a3, 3);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
     call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x580));
@@ -2279,7 +2281,7 @@ L_11ab50:
     call.leave(v0, call.reg64(v0) < 0x5aull);
     {
         const bool taken = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (taken)
             goto L_11ab88;
     }
@@ -2329,7 +2331,7 @@ afterDpadd:
     if (call.callGuest(8, kDptofp, kAfterDptofp))
         return;
 afterDptofp:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[20] = f[0];
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo2))
         return;
@@ -2339,7 +2341,7 @@ afterInitTakeHitInfo2:
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20b0));
     call.leave(t0, call.read<uint16_t>(call.reg(s2) + 0x2c));
     call.leave(a1, call.reg(s1) + 0x1a0);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.write<uint32_t>(call.reg(v0) + 0x8, 0);
     call.write<uint32_t>(call.reg(v0), call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 0x4, call.reg(s2));
@@ -2428,7 +2430,7 @@ TMB_ROUTINE(0x11a058, "collisCheckSolidCollision__7VehicleP8_fvectorT1", calls, 
     call.leave(s4, call.read<uint32_t>(call.reg(v1) + 0xb8));
     goto L_11a0ac;
 L_11a09c:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x140000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(s4, call.read<uint32_t>(call.reg(v0) + 0x6788));
@@ -4527,7 +4529,7 @@ field:
         if (c)
             goto sparks;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kHitInfo)) return;
 hitInfo:
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x580));
@@ -4538,7 +4540,7 @@ hitInfo:
     if (call.reg64(a0) != call.reg64(v1))
         goto dispatchOther;
     call.leave(s0, call.reg(s1) + 0x1a0);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20b0));
     call.move(a1, s0);
     call.leave(t0, call.read<uint32_t>(call.reg(s2) + 0x20b0));
@@ -4549,7 +4551,7 @@ dispatchedState1:
     goto extraHit;
 dispatchOther:
     call.leave(s0, call.reg(s1) + 0x1a0);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20b0));
     call.move(a1, s0);
     call.leave(t0, call.read<uint32_t>(call.reg(s2) + 0x20b0));
@@ -4562,14 +4564,14 @@ extraHit:
     if (call.reg64(v0) == 0)
         goto dispatched1000;
     call.leave(t0, call.read<uint32_t>(call.reg(s2) + 0x20b0));
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a2, 0x3e8);
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20b0));
     if (call.callGuest(8, kDispatchHit, kDispatched1000)) return;
 dispatched1000:
     call.leave(v0, 0xffffffff);
     call.write<uint32_t>(call.reg(s1) + 0x2478, 0);
-    call.write<uint32_t>(sym::lastSparkField_978, call.reg(v0));
+    sdata->lastSparkField_978 = call.reg(v0);
     call.leave(s3, 0);
 oddField:
     call.leave64(v0, call.reg64(s3) & 0x1ull);
@@ -4626,7 +4628,7 @@ spark1c:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kSpark4f)) return;
 spark4f:
-    call.write<uint32_t>(sym::lastSparkField_978, call.reg(s3));
+    sdata->lastSparkField_978 = call.reg(s3);
 noSmash:
     call.move(v0, s7);
 restore:
@@ -4751,7 +4753,7 @@ test:
     call.move(a3, s4);
     if (call.callGuest(8, kHdCsTest, kSimpleTested)) return;
 simpleTested:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto gameMode;
 carTest:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1a64));
@@ -4861,7 +4863,7 @@ nextClear:
         if (call.checkpoint(32, kClearHit)) return;
         goto clearHit;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto gameMode;
 simpleTest:
     call.leave(s5, call.reg(s0) + 0x260);
@@ -4872,7 +4874,7 @@ simpleTest:
     call.move(a3, s4);
     if (call.callGuest(8, kHdCsTest, kTestsDone)) return;
 testsDone:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
 gameMode:
     call.leave(a0, 0x1b0000);
     call.leave(a1, 0x14);
@@ -4925,9 +4927,9 @@ ramHit:
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfSubVector, kHitOffset)) return;
 hitOffset:
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.move(a1, sp);
-    call.leave(a2, call.read<uint32_t>(sym::SEMI_TURBO_RAM_DAMAGE));
+    call.leave(a2, sdata->SEMI_TURBO_RAM_DAMAGE);
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x20b0));
     call.leave(t0, call.read<uint16_t>((call.reg(s1) + 0xb3c)));
     if (call.callGuest(8, kDispatchHit, kRamDispatched)) return;
@@ -5570,7 +5572,7 @@ record:
     call.write<uint32_t>(call.reg(s1) + 0x17d0, call.reg(v0));
     if (call.callGuest(8, kTransform, kVelocityTurned)) return;
 velocityTurned:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kHitInfo)) return;
 hitInfo:
     call.move(s4, v0);
@@ -5769,11 +5771,11 @@ ramDamage:
     call.leave(v0, 1);
     {
         const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::SEMI_RAM_DAMAGE));
+        call.leave(v0, sdata->SEMI_RAM_DAMAGE);
         if (c)
             goto halfRam;
     }
-    call.leave(s2, call.read<uint32_t>(sym::SEMI_RAM_DAMAGE));
+    call.leave(s2, sdata->SEMI_RAM_DAMAGE);
     goto turbo;
 halfRam:
     call.leave(v1, call.reg(v0) >> 31);
@@ -5797,11 +5799,11 @@ speedCompared:
     call.leave(v0, 1);
     {
         const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::SEMI_TURBO_RAM_DAMAGE));
+        call.leave(v0, sdata->SEMI_TURBO_RAM_DAMAGE);
         if (c)
             goto halfTurbo;
     }
-    call.leave(s2, call.read<uint32_t>(sym::SEMI_TURBO_RAM_DAMAGE));
+    call.leave(s2, sdata->SEMI_TURBO_RAM_DAMAGE);
     goto turboMessage;
 halfTurbo:
     call.leave(v1, call.reg(v0) >> 31);
@@ -5814,7 +5816,7 @@ turboMessage:
         call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s3) + 0x48d))));
         goto rammed;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 0xa2);
     call.leave(a3, call.read<uint32_t>(call.reg(s3) + 0x20c0));
     call.leave(a2, 1);
@@ -5833,7 +5835,7 @@ dispatch:
     call.move(a1, s7);
     call.leave(t0, call.read<uint32_t>(call.reg(s1) + 0x20b0));
     call.move(a2, s2);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     if (call.callGuest(8, kDispatchHit, kDispatched)) return;
 dispatched:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x17d4));
@@ -6079,7 +6081,7 @@ strengthSummed:
     call.move(a0, v0);
     if (call.callGuest(8, kDoubleToFloat, kStrengthFound)) return;
 strengthFound:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[20] = f[0];
     if (call.callGuest(8, kInitTakeHitInfo, kHitRecord)) return;
 hitRecord:
@@ -6160,7 +6162,7 @@ dispatchCode4000:
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20b0));
     call.write<uint32_t>(call.reg(s0), call.reg(s2));
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(s2));
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(t0, call.read<uint16_t>((call.reg(s2) + 0x2c)));
     if (call.callGuest(8, kDispatchHit, kResultDropped)) return;
 resultDropped:
@@ -6187,7 +6189,7 @@ code4800:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4804);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto elevator;
     }
@@ -6206,7 +6208,7 @@ code4800:
         call.write<uint8_t>(call.reg(s2) + 0x30, 0);
         goto restore;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
 elevator:
     call.leave(a0, 0x160000);
     call.leave64(a0, call.reg64(a0) | 0x2c00ull);
@@ -6220,7 +6222,7 @@ elevatorHit:
 code5090:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto code7000;
     }
@@ -6264,7 +6266,7 @@ dispatchCode7000:
     call.write<uint32_t>(call.reg(s0), call.reg(s2));
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(s2));
     call.write<uint32_t>(call.reg(s0) + 8, 0);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20b0));
     call.leave(t0, call.read<uint16_t>((call.reg(s2) + 0x2c)));
     if (call.callGuest(8, kDispatchHit, kInteractiveHit)) return;
@@ -6329,7 +6331,7 @@ code7200:
     call.leave(v0, call.reg64(v0) < 0x2ull);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto clapper;
     }
@@ -6347,7 +6349,7 @@ code7200:
             goto code10011;
     }
 clapperGame:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
 clapper:
     call.leave(a0, 0x160000);
     call.leave64(a0, call.reg64(a0) | 0x2e00ull);
@@ -6385,7 +6387,7 @@ code10011:
     }
     f[0] = call.read<uint32_t>(call.reg(s2) + 0x18);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     if (!bozo::fcond(ctx))
         goto notSmashed;
     call.leave(a0, 0x160000);
@@ -6486,7 +6488,7 @@ otherCode:
     call.write<uint32_t>(call.reg(s0), call.reg(s2));
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(s2));
     call.write<uint32_t>(call.reg(s0) + 8, 0);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20b0));
     call.leave(t0, call.read<uint16_t>((call.reg(s2) + 0x2c)));
     if (call.callGuest(8, kDispatchHit, kOtherHit)) return;
@@ -6860,12 +6862,12 @@ rolled:
         call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1ef4));
         goto tires;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kHitRecord)) return;
 hitRecord:
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20b0));
     call.leave(v1, call.reg(s1) + 0x1d0);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a1, call.reg(s1) + 0x1a0);
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     call.leave(a2, 0x3e8);

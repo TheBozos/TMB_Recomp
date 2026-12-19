@@ -1,6 +1,9 @@
 // TMB decompilation: texm, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -12,7 +15,7 @@ using tmb::decomp::Call;
 TMB_ROUTINE(0x1fa820, "texmRestoreCache__FP6QwData", leaf, v0)
 {
     const int32_t value = call.read<int32_t>(call.arg(0) + 0x44u);
-    call.write<int32_t>(sym::texLastUsedCnt, static_cast<int32_t>(value));
+    sdata->texLastUsedCnt = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value)));
     call.ret(value);
 }
 
@@ -32,8 +35,8 @@ TMB_ROUTINE(0x1f9090, "texmGetTextureDMATagAddress__FiPPUi", leaf, v0)
 // texmCacheForAsm(QwData *)
 TMB_ROUTINE(0x1fa7f0, "texmCacheForAsm__FP6QwData", leaf, v0)
 {
-    const int32_t texLastUsedCnt = call.read<int32_t>(sym::texLastUsedCnt);
-    const int32_t texBins = call.read<int32_t>(sym::texBins);
+    const int32_t texLastUsedCnt = std::bit_cast<int32_t>(sdata->texLastUsedCnt);
+    const int32_t texBins = std::bit_cast<int32_t>(sdata->texBins);
     call.write<int32_t>(call.arg(0) + 0x44u, static_cast<int32_t>(texLastUsedCnt));
     call.write<int32_t>(call.arg(0) + 0x40u, 5052720);
     call.write<int32_t>(call.arg(0) + 0x48u, 5068720);
@@ -54,7 +57,7 @@ TMB_ROUTINE(0x1f9898, "texmUpdateLastUsed__Fi", leaf, none)
     const uint32_t bin = (call.read<uint32_t>(info + 4) >> 20) & 0x1f;
     const uint32_t slot = call.read<uint32_t>(info + 8) << 3;
     const uint32_t binOffset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, bin, 0x960));
-    const uint32_t stamp = call.read<uint32_t>(sym::texLastUsedCnt);
+    const uint32_t stamp = sdata->texLastUsedCnt;
     const uint32_t at = slot + binOffset + sym::texBinE;
     call.write<uint32_t>(at, stamp);
     call.leave(2, binOffset);           // v0
@@ -68,7 +71,7 @@ TMB_ROUTINE(0x1f9898, "texmUpdateLastUsed__Fi", leaf, none)
 TMB_ROUTINE(0x1f91d0, "texmPrepTexInfoZero__FP11tGS_DISPFB2", leaf, v0)
 {
     const int32_t value = call.read<int32_t>(call.arg(0));
-    call.write<int32_t>(sym::displayBuffer, static_cast<int32_t>(((value & 0x1ffu) << 5)));
+    sdata->displayBuffer = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(((value & 0x1ffu) << 5))));
     call.ret(((value & 0x1ffu) << 5));
 }
 
@@ -291,7 +294,7 @@ TMB_ROUTINE(0x1f98e8, "texmFindVramSpace__Fi", calls, v0)
     call.move(t7, a0);
     call.leave(t5, 0x4d0000);
     call.leave(t6, call.reg(t7) << 4);
-    call.leave(a0, call.read<uint32_t>(sym::texBins));
+    call.leave(a0, sdata->texBins);
     {
         const uint32_t info = sym::texInfo + call.reg(t6);
         call.leave(v1, call.read<uint32_t>(info + 0x4));
@@ -304,7 +307,7 @@ TMB_ROUTINE(0x1f98e8, "texmFindVramSpace__Fi", calls, v0)
     call.leave(t1, 0);
     if (static_cast<int64_t>(call.reg64(t0)) <= 0)
     {
-        call.leave(a3, call.read<uint32_t>(sym::texLastUsedCnt));
+        call.leave(a3, sdata->texLastUsedCnt);
         call.leave(t3, 0x4d0000);
         goto chosen;
     }
@@ -314,7 +317,7 @@ TMB_ROUTINE(0x1f98e8, "texmFindVramSpace__Fi", calls, v0)
     call.leave(v1, sym::texBinE);
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + call.reg(v1)));
     call.move(t4, t3);
-    call.leave(a3, call.read<uint32_t>(sym::texLastUsedCnt));
+    call.leave(a3, sdata->texLastUsedCnt);
     if (call.reg64(v0) == 0)
         goto chosen;
     call.leave(v1, call.reg(a3) - call.reg(v0));
@@ -421,7 +424,7 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
     call.leave(v0, 0x4d0000);
     if (static_cast<int64_t>(call.reg64(a3)) <= 0)
     {
-        const uint32_t word = call.read<uint32_t>(sym::displayBuffer) | 0x28128000u;
+        const uint32_t word = sdata->displayBuffer | 0x28128000u;
         call.leave(a0, 2);
         call.write<uint32_t>(call.reg(s3) + 0x4, 2);
         call.leave(v0, 0);
@@ -432,13 +435,13 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
     {
         call.leave(a0, call.reg(a3) << 4);
         call.leave(v0, sym::texInfo);
-        const uint32_t used = call.read<uint32_t>(sym::texLastUsedCnt) + 1;
+        const uint32_t used = sdata->texLastUsedCnt + 1;
         call.leave(s0, call.reg(a0) + sym::texInfo);
         call.leave(a1, call.read<uint32_t>(call.reg(s0)));
         call.leave(v1, used);
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x4));
         call.leave(s1, call.reg(a1) + 0x20);
-        call.write<uint32_t>(sym::texLastUsedCnt, used);
+        sdata->texLastUsedCnt = used;
         const uint32_t base = call.read<uint32_t>(call.reg(s1) + 0x14) & 0x3fff;
         call.leave(v0, base);
         call.leave(a1, base);
@@ -461,7 +464,7 @@ found:
         const uint32_t slot = call.reg(v0);
         const uint64_t bits = (call.read<uint64_t>(call.reg(s1) + 0x10) & 0xffffc000ffffffffull) |
                               (static_cast<uint64_t>(slot & 0x3fff) << 32);
-        call.write<uint32_t>(sym::nextVramAddr, slot);
+        sdata->nextVramAddr = slot;
         call.write<uint64_t>(call.reg(s1) + 0x10, bits);
         const uint32_t low = call.read<uint16_t>(sym::nextVramAddr) & 0x3fffu;
         call.leave(a2, low);
@@ -553,7 +556,7 @@ TMB_ROUTINE(0x1f8ce0, "texmLoadTexture__FP6QwData", calls, none)
     if (call.callGuest(8, kAllocateBinSpace, kAllocated))
         return;
 allocated:
-    call.write<uint32_t>(sym::iBookmark, 0);
+    sdata->iBookmark = 0;
     call.leave(v0, sym::jBookmark + 0x3c);
 bookmark:
     // jBookmark's 16 words cleared from the last (v0), s1 counting down.
@@ -574,7 +577,7 @@ firstRecord:
     call.leave(v0, call.read<uint32_t>(call.reg(s6) + 0x4) << 4);
     call.leave(t1, call.reg(s0) + 0xffffedb0u); // texAllBins
     call.leave(fp, sym::texBinE);
-    call.write<uint32_t>(sym::texBins, call.reg(t1));
+    sdata->texBins = call.reg(t1);
     call.leave(v1, 0x750000);
     call.leave(s7, sym::jBookmark);
     call.leave(s4, call.reg(s2) + call.reg(v0));
@@ -597,7 +600,7 @@ record:
         call.write<uint32_t>(call.sp(), 0);
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
             goto laidOut;
-        call.leave(t1, call.read<uint32_t>(sym::texBins));
+        call.leave(t1, sdata->texBins);
         call.move(a2, t1);
     }
 bin:
@@ -615,7 +618,7 @@ bin:
     }
     call.leave(s2, call.reg(s1) << 2);
     call.leave(s5, call.reg(s1) + 1);
-    call.leave(a0, call.read<uint32_t>(sym::iBookmark));
+    call.leave(a0, sdata->iBookmark);
 slot:
     {
         // s0 the slot, a0 iBookmark, a2 texBins.
@@ -626,7 +629,7 @@ slot:
         call.leave(t0, call.reg(s3) + call.reg(a2));
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a1)));
         call.leave(v1, (call.reg(s0) + call.reg(v1)) << 3);
-        const uint32_t vram = call.read<uint32_t>(sym::nextVramAddr);
+        const uint32_t vram = sdata->nextVramAddr;
         call.leave(a2, vram);
         call.leave(v0, 0x4f0000);
         call.leave(a3, 0xffff0);
@@ -644,14 +647,14 @@ slot:
         call.move(a1, a2);
         const bool overflow = call.reg64(a3) < call.reg64(a2);
         call.leave(a3, overflow);
-        call.write<uint32_t>(sym::nextVramAddr, call.reg(a2));
+        sdata->nextVramAddr = call.reg(a2);
         if (!overflow)
             goto slotDone;
         if (call.callGuest(8, kPrintf, kOverflowed))
             return;
     }
 overflowed:
-    call.leave(t1, call.read<uint32_t>(sym::texBins));
+    call.leave(t1, sdata->texBins);
 slotDone:
     {
         call.move(a2, t1);
@@ -659,7 +662,7 @@ slotDone:
         call.leave(v0, call.read<uint32_t>(call.reg(v1)));
         const bool more = static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0));
         call.leave(v0, more);
-        call.leave(a0, call.read<uint32_t>(sym::iBookmark));
+        call.leave(a0, sdata->iBookmark);
         if (more)
         {
             if (call.checkpoint(32, kSlot))
@@ -684,15 +687,15 @@ binDone:
         }
     }
 laidOut:
-    call.write<uint32_t>(sym::iBookmark, call.reg(s1));
-    call.write<uint32_t>(sym::texmNumTextures, 0);
+    sdata->iBookmark = call.reg(s1);
+    sdata->texmNumTextures = 0;
 count:
     {
-        const uint32_t count = call.read<uint32_t>(sym::texmNumTextures) + 1;
+        const uint32_t count = sdata->texmNumTextures + 1;
         call.leave(v1, 1000);
         call.write<uint16_t>(call.reg(s4) + 0xa, 0);
         call.leave(v0, count);
-        call.write<uint32_t>(sym::texmNumTextures, count);
+        sdata->texmNumTextures = count;
         if (count != 1000)
             goto counted;
         call.leave(v0, 0x4f0000);
@@ -792,13 +795,13 @@ TMB_ROUTINE(0x1f90b0, "texmGetTextureAddrs__FiP6QwDataP9Vu1DmaPkt", calls, none)
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v1) == call.reg64(v0))
         goto restore;
-    call.leave(v0, call.read<uint32_t>(sym::displayBuffer));
+    call.leave(v0, sdata->displayBuffer);
     if (call.reg64(id) == 0)
         goto displayBuffer;
     call.move(a1, regs);
     if (call.callGuest(8, kTexmActivateTexture, kActivated)) return;
 activated:
-    call.leave(v0, call.read<uint32_t>(sym::texmAdjustId));
+    call.leave(v0, sdata->texmAdjustId);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x4d0000);
@@ -811,7 +814,7 @@ activated:
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 4));
     call.leave(v1, call.reg(v1) >> 25);
     call.leave64(v1, call.reg64(v1) & 0x7ull); // mipmap levels
-    call.leave(v0, call.read<uint32_t>(sym::texmL));
+    call.leave(v0, sdata->texmL);
     if (call.reg64(v1) == 0)
         goto done;
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1f9130))
@@ -837,12 +840,12 @@ setTex1:
     call.leave64(a2, call.reg64(a2) | 0xffffull);
     call.leave64(a2, call.reg64(a2) << 16);
     call.leave64(a2, call.reg64(a2) | 0xffffull); // ~(K: bits 32-43)
-    call.leave(v1, call.read<uint32_t>(sym::texmK));
+    call.leave(v1, sdata->texmK);
     call.leave64(v0, call.reg64(v0) & 0x3ull);
     call.leave64(a1, call.reg64(a1) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) << 19);
     call.leave64(a1, call.reg64(a1) | call.reg64(v0));
-    call.leave(a0, call.read<uint32_t>(sym::texmFilter));
+    call.leave(a0, sdata->texmFilter);
     call.leave64(v1, call.reg64(v1) & 0xfffull);
     call.leave64(a2, call.reg64(a1) & call.reg64(a2));
     call.leave64(v1, call.reg64(v1) << 32);
@@ -904,12 +907,12 @@ TMB_ROUTINE(0x1f9368, "texmActivateTexture__FiP6QwDataP9Vu1DmaPkt", calls, none)
     call.move(id, a0);
     call.leave(a0, call.reg(id) << 4);
     call.move(tex0, a1);
-    call.leave(v1, call.read<uint32_t>(sym::texLastUsedCnt));
+    call.leave(v1, sdata->texLastUsedCnt);
     call.leave(info, call.reg(a0) + call.reg(v0));
     call.move(pkt, a2);
     call.leave(v1, call.reg(v1) + 1);
     call.leave(v0, call.read<uint32_t>(call.reg(info) + 4));
-    call.write<uint32_t>(sym::texLastUsedCnt, call.reg(v1));
+    sdata->texLastUsedCnt = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
         goto notResident;
     call.move(a0, id);
@@ -952,7 +955,7 @@ found:
     call.leave64(a0, call.reg64(a0) | 0xffffull);
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(a1, call.reg64(a1) & call.reg64(a0));
-    call.write<uint32_t>(sym::nextVramAddr, call.reg(v0));
+    sdata->nextVramAddr = call.reg(v0);
     call.leave64(a1, call.reg64(a1) | call.reg64(v1));
     call.leave(a2, 0xffffc000);
     call.write<uint64_t>(call.reg(upload) + 0x10, call.reg64(a1));
@@ -1088,7 +1091,7 @@ found:
     call.leave64(v1, call.reg64(v1) | 0xffffull);
     call.leave64(a0, call.reg64(a0) << 32);
     call.leave64(a1, call.reg64(a1) & call.reg64(v1));
-    call.write<uint32_t>(sym::nextVramAddr, call.reg(v0));
+    sdata->nextVramAddr = call.reg(v0);
     call.leave64(a1, call.reg64(a1) | call.reg64(a0));
     call.leave(a2, 0xffffc000);
     call.write<uint64_t>(call.reg(upload) + 0x10, call.reg64(a1));
@@ -1281,9 +1284,9 @@ fillBins:
     if (call.callGuest(8, kGetTexAddr, kAfterGetTexAddr)) return;
 afterGetTexAddr:
     call.leave(v1, call.read<uint32_t>(call.reg(s4) + 4));
-    call.leave(a0, call.read<uint32_t>(sym::o__tmp_0_579));
+    call.leave(a0, sdata->o__tmp_0_579);
     call.leave(v1, call.reg(v1) << 4);
-    call.write<uint32_t>(sym::texFile01_576, call.reg(v0));
+    sdata->texFile01_576 = call.reg(v0);
     call.leave(s1, call.reg(s4) + call.reg(v1));
     if (call.reg64(a0) != 0)
         goto afterAtexit;
@@ -1323,11 +1326,11 @@ initMap:
 afterMapAllocator:
     call.leave(v0, 1);
     call.leave(a0, 0x200000);
-    call.write<uint32_t>(sym::o__tmp_0_579, call.reg(v0));
+    sdata->o__tmp_0_579 = call.reg(v0);
     call.leave(a0, call.reg(a0) - 0x60b0);
     if (call.callGuest(8, kAtexit, kAfterAtexit)) return;
 afterAtexit:
-    call.leave(v0, call.read<uint32_t>(sym::texFile01_576));
+    call.leave(v0, sdata->texFile01_576);
     if (call.reg64(s4) == call.reg64(v0))
         goto headers;
     call.leave(v0, call.read<uint32_t>(call.reg(s4)));
@@ -1338,7 +1341,7 @@ afterAtexit:
     call.leave(s5, call.reg(s4) + 8);
     call.leave(s2, call.reg(s3) << 3);
 nextBlock:
-    call.leave(a1, call.read<uint32_t>(sym::texFile01_576));
+    call.leave(a1, sdata->texFile01_576);
     call.leave(s0, call.reg(s6) + call.reg(s2));
     call.leave(a0, call.read<uint32_t>(call.reg(s0)));
     if (call.callGuest(8, kTexmMatchingBlkSizeInFirstFile, kAfterTexmMatchingBlkSizeInFirstFile)) return;
@@ -1351,7 +1354,7 @@ afterTexmMatchingBlkSizeInFirstFile:
         if (c)
             goto sharedBlock;
     }
-    call.leave(a0, call.read<uint32_t>(sym::texFile01_576));
+    call.leave(a0, sdata->texFile01_576);
     call.leave(a2, call.read<uint32_t>(call.reg(s0)));
     call.leave(a1, call.sp() + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(a0)));
@@ -1370,7 +1373,7 @@ afterTexmMatchingBlkSizeInFirstFile:
     call.leave(v0, call.reg(v0) + 1);
     goto storeBlock;
 sharedBlock:
-    call.leave(a0, call.read<uint32_t>(sym::texFile01_576));
+    call.leave(a0, sdata->texFile01_576);
     call.leave(v1, call.sp() + call.reg(v0));
     call.leave(a1, call.reg(a2) << 3);
     call.write<uint32_t>(call.reg(v1), call.reg(a2));
@@ -1396,7 +1399,7 @@ headers:
     if (call.callGuest(8, kGetIdxOfAddr, kAfterGetIdxOfAddr)) return;
 afterGetIdxOfAddr:
     call.move(s3, v0);
-    call.leave(v1, call.read<uint32_t>(sym::texHeaderLast_577));
+    call.leave(v1, sdata->texHeaderLast_577);
     if (call.reg64(s3) != 0)
         goto laterFile;
     call.leave(s0, call.reg(s7) - 0x7870);
@@ -1475,7 +1478,7 @@ afterSetMaxTexId1:
         if (call.checkpoint(32, kFirstHeader)) return;
         goto firstHeader;
     }
-    call.write<uint32_t>(sym::texHeaderLast_577, call.reg(s1));
+    sdata->texHeaderLast_577 = call.reg(s1);
     goto done;
 laterFile:
     call.leave(s0, call.reg(s3) - 0x1);
@@ -1558,7 +1561,7 @@ rebase:
         if (call.checkpoint(32, kLaterHeader)) return;
         goto laterHeader;
     }
-    call.write<uint32_t>(sym::texHeaderLast_577, call.reg(s1));
+    sdata->texHeaderLast_577 = call.reg(s1);
 done:
     call.leave(v0, 0);
     return finish();
@@ -1666,7 +1669,7 @@ TMB_ROUTINE(0x1fa388, "texmResRelocate__FPc10_vramAddrs", calls, none)
     if (call.callGuest(8, kGetIdxOfResAddr, kAfterGetIdxOfResAddr)) return;
 afterGetIdxOfResAddr:
     call.move(s1, v0);
-    call.leave(a1, call.read<uint32_t>(sym::texHeadLast_718));
+    call.leave(a1, sdata->texHeadLast_718);
     if (call.reg64(s1) != 0)
         goto laterFile;
     call.leave(a0, 0);
@@ -1738,12 +1741,12 @@ afterSetMaxResAddr2:
     if (call.reg64(a1) != 0)
         call.leave64(v1, call.reg64(v0));
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
-    call.write<uint16_t>(sym::sizeofLastRes_720, call.reg(v1));
+    sdata->sizeofLastRes_720 = call.reg(v1);
     if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr2)) return;
 afterGetMaxResAddr2:
-    call.leave(v1, call.read<uint16_t>(sym::sizeofLastRes_720));
+    call.leave(v1, sdata->sizeofLastRes_720);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::nextFileResVramAddr_722, call.reg(v1));
+    sdata->nextFileResVramAddr_722 = call.reg(v1);
     goto firstId;
 firstTexture:
     call.move(a0, s1);
@@ -1768,18 +1771,18 @@ afterSetMaxTexAddr2:
     call.leave(v1, call.reg(v1) << (call.reg(v0) & 31u));
     call.leave64(a0, call.reg64(v1) & 0xffffull);
     call.leave(a0, call.reg64(a0) < 0x40ull);
-    call.write<uint16_t>(sym::sizeofLastClut_719, call.reg(v1));
+    sdata->sizeofLastClut_719 = call.reg(v1);
     if (call.reg64(a0) == 0)
         goto firstClutSize;
-    call.write<uint16_t>(sym::sizeofLastClut_719, call.reg(s2));
+    sdata->sizeofLastClut_719 = call.reg(s2);
 firstClutSize:
     call.move(a0, s1);
     if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr2)) return;
 afterGetMaxTexAddr2:
-    call.leave(v1, call.read<uint16_t>(sym::sizeofLastClut_719));
+    call.leave(v1, sdata->sizeofLastClut_719);
     call.leave(v1, call.reg(v1) >> 6);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::nextFileVramAddr_721, call.reg(v1));
+    sdata->nextFileVramAddr_721 = call.reg(v1);
 firstId:
     call.move(a0, s1);
     if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId1)) return;
@@ -1805,7 +1808,7 @@ afterSetMaxTexId2:
     }
     call.leave(a1, call.read<uint16_t>(sym::nextFileVramAddr_721));
     call.move(a0, s1);
-    call.write<uint32_t>(sym::texHeadLast_718, call.reg(s0));
+    sdata->texHeadLast_718 = call.reg(s0);
     if (call.callGuest(8, kSetMaxTexAddr, kAfterSetMaxTexAddr3)) return;
 afterSetMaxTexAddr3:
     call.leave(a1, call.read<uint16_t>(sym::nextFileResVramAddr_722));
@@ -1883,13 +1886,13 @@ afterSetMaxResAddr4:
     if (call.reg64(a1) != 0)
         call.leave64(v1, call.reg64(v0));
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 6));
-    call.write<uint16_t>(sym::sizeofLastRes_720, call.reg(v1));
+    sdata->sizeofLastRes_720 = call.reg(v1);
     if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr5)) return;
 afterGetMaxResAddr5:
-    call.leave(v1, call.read<uint16_t>(sym::sizeofLastRes_720));
+    call.leave(v1, sdata->sizeofLastRes_720);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v0, call.reg64(s3) < call.reg64(v1));
-    call.write<uint32_t>(sym::nextFileResVramAddr_722, call.reg(v1));
+    sdata->nextFileResVramAddr_722 = call.reg(v1);
     if (call.reg64(v0) == 0)
         goto afterExit;
     call.leave(a0, 0x4f0000);
@@ -1948,18 +1951,18 @@ afterSetMaxTexAddr4:
     call.leave(v1, call.reg(v1) << (call.reg(v0) & 31u));
     call.leave64(a0, call.reg64(v1) & 0xffffull);
     call.leave(a0, call.reg64(a0) < 0x40ull);
-    call.write<uint16_t>(sym::sizeofLastClut_719, call.reg(v1));
+    sdata->sizeofLastClut_719 = call.reg(v1);
     if (call.reg64(a0) == 0)
         goto laterClutSize;
-    call.write<uint16_t>(sym::sizeofLastClut_719, call.reg(s5));
+    sdata->sizeofLastClut_719 = call.reg(s5);
 laterClutSize:
     call.move(a0, s1);
     if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr5)) return;
 afterGetMaxTexAddr5:
-    call.leave(v1, call.read<uint16_t>(sym::sizeofLastClut_719));
+    call.leave(v1, sdata->sizeofLastClut_719);
     call.leave(v1, call.reg(v1) >> 6);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::nextFileVramAddr_721, call.reg(v1));
+    sdata->nextFileVramAddr_721 = call.reg(v1);
 laterNext:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
 nextHeader:
@@ -1981,7 +1984,7 @@ afterGetMaxTexId4:
     call.leave(a1, call.read<uint16_t>(sym::nextFileResVramAddr_722));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.write<uint16_t>(call.reg(s0) + 8, call.reg(v1));
-    call.write<uint32_t>(sym::texHeadLast_718, call.reg(s0));
+    sdata->texHeadLast_718 = call.reg(s0);
     if (call.callGuest(8, kSetMaxResAddr, kAfterSetMaxResAddr5)) return;
 afterSetMaxResAddr5:
     call.leave(a1, call.read<uint16_t>(sym::nextFileVramAddr_721));
@@ -2147,8 +2150,8 @@ sumStart:
     call.leave(s1, 0);
     if (call.reg64(s7) == 0)
         goto noSizes;
-    call.leave(a2, call.read<uint32_t>(sym::loadingShellTex));
-    call.leave(a3, call.read<uint32_t>(sym::startVramAddr));
+    call.leave(a2, sdata->loadingShellTex);
+    call.leave(a3, sdata->startVramAddr);
 sumWanted:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x88));
     call.leave(v1, call.reg(s1) << 3);
@@ -2167,8 +2170,8 @@ sumWanted:
     }
      goto vramTop;
 noSizes:
-    call.leave(a2, call.read<uint32_t>(sym::loadingShellTex));
-    call.leave(a3, call.read<uint32_t>(sym::startVramAddr));
+    call.leave(a2, sdata->loadingShellTex);
+    call.leave(a3, sdata->startVramAddr);
 vramTop:
     call.leave(v0, 0xb0000);
     if (call.reg64(a2) == 0)
@@ -2446,10 +2449,10 @@ TMB_ROUTINE(0x1f8868, "texmInit__F10_vramAddrs", calls, none)
     if (call.reg64(s1) != call.reg64(v0))
         goto notShell;
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::loadingShellTex, call.reg(v0));
+    sdata->loadingShellTex = call.reg(v0);
     goto files;
 notShell:
-    call.write<uint32_t>(sym::loadingShellTex, 0);
+    sdata->loadingShellTex = 0;
 files:
     call.leave(s0, 0);
     goto relocated;
@@ -2483,7 +2486,7 @@ counted:
         call.leave64(a0, call.reg64(v1));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
-    call.write<uint32_t>(sym::texLastUsedCnt, 0);
+    sdata->texLastUsedCnt = 0;
     call.leave(sp, call.sp() + 0x30);
     call.jumpGuest(kTexmLoadTexture);
     return;
@@ -2564,9 +2567,9 @@ counted:
         if (call.checkpoint(32, kFile)) return;
         goto file;
     }
-    call.write<uint32_t>(sym::startVramAddr, call.reg(s1));
-    call.write<uint32_t>(sym::tempVramTexAddr, call.reg(s1));
-    call.write<uint32_t>(sym::nextVramAddr, call.reg(s1));
+    sdata->startVramAddr = call.reg(s1);
+    sdata->tempVramTexAddr = call.reg(s1);
+    sdata->nextVramAddr = call.reg(s1);
     if (call.reg64(s2) == 0)
         goto done;
     call.move(a0, s3);
@@ -2953,8 +2956,8 @@ size:
     call.move(t0, a0);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.write<uint32_t>(call.sp() + 0x70, call.reg(t0));
-    call.write<uint32_t>(sym::nextVramAddr, call.reg(v0));
-    call.write<uint32_t>(sym::startVramAddr, call.reg(v0));
+    sdata->nextVramAddr = call.reg(v0);
+    sdata->startVramAddr = call.reg(v0);
 nextRecord:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     call.move(v1, s0);
@@ -2968,7 +2971,7 @@ nextRecord:
         goto record;
     }
     call.leave(v0, call.reg(s5) >> 4);
-    call.leave(v1, call.read<uint32_t>(sym::startVramAddr));
+    call.leave(v1, sdata->startVramAddr);
     call.leave64(v0, call.reg64(v0) & 0x7ull);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x110));
     call.leave(v0, 0 - call.reg(v0));
@@ -2984,8 +2987,8 @@ nextRecord:
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0xa0));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x90));
     call.leave64(s0, call.read<uint64_t>(call.sp() + 0x80));
-    call.write<uint32_t>(sym::nextVramAddr, call.reg(v1));
-    call.write<uint32_t>(sym::startVramAddr, call.reg(v1));
+    sdata->nextVramAddr = call.reg(v1);
+    sdata->startVramAddr = call.reg(v1);
     call.leave(sp, call.sp() + 0x120);
     return;
 }
@@ -3039,12 +3042,12 @@ TMB_ROUTINE(0x1f9500, "texmActivateBitBlitTexture__FiP6QwData", calls, none)
     call.leave(v0, call.reg(v0) + 0x1930); // texInfo
     call.leave(v1, call.reg(a2) << 4);
     call.leave(info, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(sym::texLastUsedCnt));
+    call.leave(a0, sdata->texLastUsedCnt);
     call.leave(v0, call.read<uint32_t>(call.reg(info)));
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v1, call.read<uint32_t>(call.reg(info) + 4));
     call.leave(regs, call.reg(v0) + 0x20);
-    call.write<uint32_t>(sym::texLastUsedCnt, call.reg(a0));
+    sdata->texLastUsedCnt = call.reg(a0);
     call.leave64(v0, call.read<uint32_t>(call.reg(regs) + 0x14));
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
     call.leave64(a0, call.reg64(v0) << 32);
@@ -3067,7 +3070,7 @@ haveSpace:
     call.leave64(a1, call.reg64(v0) & 0x3fffull);
     call.leave(a2, 0x80000000);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
-    call.write<uint32_t>(sym::nextVramAddr, call.reg(v0));
+    sdata->nextVramAddr = call.reg(v0);
     call.leave64(v1, call.reg64(v1) | call.reg64(a1));
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
     call.leave64(v1, call.reg64(v1) | call.reg64(a2));
@@ -3126,7 +3129,7 @@ synced:
     call.leave(a1, 0);
     if (call.callGuest(8, kSceGsSyncPath, kUploaded)) return;
 uploaded:
-    call.leave(v0, call.read<uint32_t>(sym::nextVramAddr));
+    call.leave(v0, sdata->nextVramAddr);
 done:
     return finish();
 }

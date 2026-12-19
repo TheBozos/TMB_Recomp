@@ -1,6 +1,9 @@
 // TMB decompilation: freewaytrain, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -45,7 +48,7 @@ TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
             }
             else
             {
-                const int32_t game = call.read<int32_t>(sym::game);
+                const int32_t game = std::bit_cast<int32_t>(sdata->game);
                 call.write<int32_t>((game + 0x1b0000u) + 0x3ba8u, static_cast<int32_t>(call.arg(2)));
                 const int32_t value2 = call.read<int32_t>(call.arg(2));
                 const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value2) >> 7) & 0x7ffu), 0x60u));
@@ -73,7 +76,7 @@ TMB_ROUTINE(0x12e300, "addNode__12FreewayTrainiP9_hierhead", leaf, v0)
         }
         else
         {
-            const int32_t game = call.read<int32_t>(sym::game);
+            const int32_t game = std::bit_cast<int32_t>(sdata->game);
             call.write<int32_t>((game + 0x1b0000u) + 0x3ba0u, static_cast<int32_t>(call.arg(2)));
             const int32_t value2 = call.read<int32_t>(call.arg(2));
             const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, ((static_cast<uint32_t>(value2) >> 7) & 0x7ffu), 0x60u));
@@ -325,7 +328,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
     case 0:
     {
         call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
-        const uint32_t restart = call.read<uint32_t>(sym::g_restartTrains);
+        const uint32_t restart = sdata->g_restartTrains;
         call.leave(v0, restart);
         call.move(s1, a0);
         if (restart == 0)
@@ -333,7 +336,7 @@ TMB_ROUTINE(0x12e280, "update__12FreewayTrain", calls, none)
             part = 3;
             break;
         }
-        call.write<uint32_t>(sym::g_restartTrains, 0);
+        sdata->g_restartTrains = 0;
         call.move(s0, s1);
         call.leave(s2, call.reg(s1) + 0x180);
         part = 1;
@@ -620,7 +623,7 @@ afterParticleCreateFx:
     call.move(t0, s1);
     f[15] = call.read<uint32_t>(0x4f7ecc); // 0.02f
     f[13] = f[20];
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a2, s3);
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x14));
     call.leave(t1, 0x168);

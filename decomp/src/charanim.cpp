@@ -1,6 +1,9 @@
 // TMB decompilation: charanim, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -12,7 +15,7 @@ using tmb::decomp::Call;
 // skeletonPop(_skeletonStack **, _hierhead **)
 TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, v0)
 {
-    const int32_t curStackIndex = call.read<int32_t>(sym::curStackIndex);
+    const int32_t curStackIndex = std::bit_cast<int32_t>(sdata->curStackIndex);
     if (static_cast<int32_t>(curStackIndex) < 0)
     {
         call.ret(0u);
@@ -31,7 +34,7 @@ TMB_ROUTINE(0x201750, "skeletonPop__FPP14_skeletonStackPP9_hierhead", leaf, v0)
         const bool isLess = static_cast<int64_t>(static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(value4)))) < 2;
         if (static_cast<int32_t>(static_cast<uint32_t>(isLess)) != 0)
         {
-            call.write<int32_t>(sym::curStackIndex, static_cast<int32_t>(curStackIndex - 0x1u));
+            sdata->curStackIndex = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(curStackIndex - 0x1u)));
             call.ret(1u);
 
             // The registers the original leaves.
@@ -67,8 +70,8 @@ TMB_ROUTINE(0x201708, "skeletonPush__FPP9_hierheadsPA3_A3_f", calls, none)
         v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8
     };
     constexpr uint32_t kCopyMatrix = 0x1daff8;
-    const uint32_t index = call.read<uint32_t>(sym::curStackIndex) + 1;
-    call.write<uint32_t>(sym::curStackIndex, index);
+    const uint32_t index = sdata->curStackIndex + 1;
+    sdata->curStackIndex = index;
     const uint32_t entry = (index << 3) + sym::skelNodeStack;
     call.leave(t0, sym::animMatStack);
     call.leave(v1, entry);
@@ -167,7 +170,7 @@ TMB_ROUTINE(0x2017b8, "skeletonTraverse", calls, none)
     call.move(s0, a1);
     call.move(a0, sp);
     call.leave(s6, 0);
-    call.write<uint32_t>(sym::curStackIndex, call.reg(v0));
+    sdata->curStackIndex = call.reg(v0);
     call.leave(s3, call.reg(s4) + 4);
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix1)) return;
 afterMathfUnitMatrix1:

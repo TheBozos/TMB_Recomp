@@ -1,6 +1,9 @@
 // TMB decompilation: driver, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -82,7 +85,7 @@ TMB_ROUTINE(0x1289c0, "driverSetLineDriving__6Driverb", leaf, v0)
 TMB_ROUTINE(0x128a00, "driverMustSnipe__6Driver", leaf, v0)
 {
     const int32_t value = call.read<int32_t>(call.arg(0) + 0xb4u);
-    const int32_t game = call.read<int32_t>(sym::game);
+    const int32_t game = std::bit_cast<int32_t>(sdata->game);
     const int32_t value2 = call.read<int32_t>(value + 0x20b4u);
     const int32_t value3 = call.read<int32_t>(call.arg(0) + 0x214u);
     const int32_t value4 = call.read<int32_t>(call.arg(0) + 0xb8u);
@@ -1300,7 +1303,7 @@ TMB_ROUTINE(0x125bb8, "driverInit__6DriverP7VehicleP15AttractorPoints13AttractDr
         break;
     }
     call.open64(0x20, {{s0, 0x0}, {ra, 0x10}});
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.move(t0, a1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -1466,7 +1469,7 @@ L_128590:
 afterDriverGetNewPointInFrontOfVehicle:
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xb0));
     call.leave(v1, 0x1b0000);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 8);
     f[0] = call.read<uint32_t>(call.reg(a1) + 0x314);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -2225,7 +2228,7 @@ afterDriverGetPointInFrontOfVehicle:
     call.move(a1, v0);
     call.write<uint32_t>(call.reg(s0) + 0x208, call.reg(v0));
 L_126344:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.write<uint32_t>(call.reg(s0) + 0x200, call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -2725,7 +2728,7 @@ afterDriverUpdatePointInfo:
     }
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xb4));
     call.leave(v0, 0x1b0000);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, call.reg64(v0) | 0x3fe0ull);
     call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x20b4));
     call.leave(a0, call.reg(a0) + call.reg(v0));
@@ -2755,7 +2758,7 @@ L_1260e4:
         f[2] = call.read<uint32_t>(call.reg(s0) + 0x4c);
         goto L_126198;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(a0, 8);
     call.leave(v0, call.reg(v0) + call.reg(v1));

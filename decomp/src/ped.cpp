@@ -1,6 +1,8 @@
 // TMB decompilation: ped, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -711,7 +713,7 @@ TMB_ROUTINE(0x1533f0, "init__7PedPimp", calls, none)
                 return;
         }
         call.leave(v0, 0x250000);
-        call.write<uint8_t>(sym::PedPimp_s_numPeds, 0);
+        sdata->PedPimp_s_numPeds = 0;
         call.leave(v0, sym::PedPimp_s_ped);
         call.leave(v1, 0x5f);
         call.leave(v0, sym::PedPimp_s_ped + 0x33f8);
@@ -1030,7 +1032,7 @@ TMB_ROUTINE(0x1523c0, "init__10PedestrianP9_hierhead", calls, none)
         }
         const uint32_t cs = call.read<uint32_t>(call.reg(s1) + 0x4);
         call.move(a2, s1);
-        call.leave(a0, call.read<uint32_t>(sym::interactives));
+        call.leave(a0, sdata->interactives);
         call.leave(a1, 3);
         call.leave(a3, cs + 0x10);
         if (call.callGuest(8, kAddInteractive, kAdded))
@@ -1186,7 +1188,7 @@ TMB_ROUTINE(0x153470, "addPedEpNode__7PedPimpP9_hierhead", calls, none)
         if (call.reg64(v0) != 0)
         {
             // An attachment: to the last ped.
-            const uint32_t count = call.read<uint8_t>(sym::PedPimp_s_numPeds);
+            const uint32_t count = sdata->PedPimp_s_numPeds;
             call.leave(v0, 0x250000);
             call.leave(a1, 0xbc8);
             call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, count, kPedSize));
@@ -1212,7 +1214,7 @@ TMB_ROUTINE(0x153470, "addPedEpNode__7PedPimpP9_hierhead", calls, none)
             return;
         }
         // A new ped.
-        const uint32_t count = call.read<uint8_t>(sym::PedPimp_s_numPeds);
+        const uint32_t count = sdata->PedPimp_s_numPeds;
         call.leave(s1, kPedSize);
         call.leave(s0, 0x250000);
         call.move(a1, a2);
@@ -1225,7 +1227,7 @@ TMB_ROUTINE(0x153470, "addPedEpNode__7PedPimpP9_hierhead", calls, none)
     }
     case kInitialised:
     {
-        const uint32_t count = call.read<uint8_t>(sym::PedPimp_s_numPeds);
+        const uint32_t count = sdata->PedPimp_s_numPeds;
         call.leave(a0, count);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, count, call.reg(s1)));
         call.leave(a0, call.reg(v0) + call.reg(s0));
@@ -1235,9 +1237,9 @@ TMB_ROUTINE(0x153470, "addPedEpNode__7PedPimpP9_hierhead", calls, none)
     }
     case kFreed:
     {
-        const uint32_t count = call.read<uint8_t>(sym::PedPimp_s_numPeds) + 1;
+        const uint32_t count = sdata->PedPimp_s_numPeds + 1;
         call.leave(v0, count);
-        call.write<uint8_t>(sym::PedPimp_s_numPeds, static_cast<uint8_t>(count));
+        sdata->PedPimp_s_numPeds = static_cast<uint8_t>(count);
         finish();
         break;
     }
@@ -1465,7 +1467,7 @@ TMB_ROUTINE(0x152268, "loadAnimConfig__10Pedestrian", calls, none)
     default: return;
     }
     call.open64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.leave(a0, call.read<uint32_t>(sym::PED_ANIM_CONFIG_FILE));
+    call.leave(a0, sdata->PED_ANIM_CONFIG_FILE);
     call.leave(a1, kBuffer);
     if (call.callGuest(8, kReadFile, kRead))
         return;
@@ -1943,7 +1945,7 @@ matrixCopied:
     call.leave(s1, 0x1b0000);
     if (call.callGuest(8, kTimerGetFieldCount, kSoundClock)) return;
 soundClock:
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(v1, call.reg(a2) + call.reg(s1));
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x2a58));
     call.leave(v0, call.reg(v0) - call.reg(a0));
@@ -1981,7 +1983,7 @@ soundStarted:
     call.write<uint32_t>(call.reg(s0) + 0x4d8, call.reg(v0));
     if (call.callGuest(8, kTimerGetFieldCount, kSoundStamped)) return;
 soundStamped:
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(v1, call.reg(a2) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 0x2a58, call.reg(v0));
 soundOn:
@@ -2106,7 +2108,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
         return;
     }
     call.open64(0xc0, {{s2, 0x60}, {s0, 0x40}, {ra, 0xa0}, {s5, 0x90}, {s4, 0x80}, {s3, 0x70}, {s1, 0x50}});
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.leave(v0, 0x150000);
     call.move(s2, a0);
     call.leave64(v0, call.reg64(v0) | 0x560ull);
@@ -2130,7 +2132,7 @@ foundCar:
             goto noCar;
     }
     call.leave(v1, 0x2d00);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     f[0] = 0;
     call.leave(s1, call.reg(a0) + call.reg(v0));
@@ -2202,18 +2204,18 @@ raised:
         f[0] = call.read<uint32_t>(call.sp() + 8);
         goto raisePush;
     }
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
-    call.leave(v0, call.read<uint32_t>(sym::numMercyHits));
+    call.leave(v0, sdata->numMercyHits);
     if (call.reg64(v1) == 0)
         goto mercy;
     call.move(v1, v0);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
-    call.write<uint32_t>(sym::numMercyHits, call.reg(v0));
+    sdata->numMercyHits = call.reg(v0);
     if (call.reg64(v1) == 0)
         goto noMercy;
 mercy:

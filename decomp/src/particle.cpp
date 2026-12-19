@@ -2,6 +2,8 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end) and the packet builders
 // written by hand.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -213,7 +215,7 @@ TMB_ROUTINE(0x1e07e8, "loadColors__FPUiP13_ParticleTypePUsii", calls, none)
     {
         const uint32_t type = call.arg(1);
         call.move(t5, a1);
-        call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap));
+        call.leave(v0, sdata->colorSequenceMap);
         call.leave(v1, call.read<uint32_t>(type + 0x2e50));
         call.move(t1, a0);
         call.leave(t4, call.read<uint32_t>(type + 0x2e4c));
@@ -354,7 +356,7 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
         call.move(s0, a0);
         for (const auto &k : kFloats)
             call.write<uint32_t>(call.sp() + k.offset, f[k.reg]);
-        call.leave64(a0, call.read<uint64_t>(sym::seed));
+        call.leave64(a0, sdata->seed);
         call.leave(s1, kMantissa);
         f[20] = f[12];
         if (call.callGuest(8, kMuldi3, kFirst))
@@ -378,12 +380,12 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
         f[21] = bozo::fsqrt(ctx, f[12]);
         bozo::fcompare(ctx, bozo::ps2f::eq(f[21], f[21]));
         const bool number = bozo::fcond(ctx);
-        call.write<uint64_t>(sym::seed, seed);
+        sdata->seed = seed;
         if (!number)
         {
             if (call.callGuest(8, kSqrtf, kRooted))
                 return;
-            call.leave64(a0, call.read<uint64_t>(sym::seed));
+            call.leave64(a0, sdata->seed);
             f[21] = f[0];
         }
         call.leave(a1, kMultiplier);
@@ -392,7 +394,7 @@ TMB_ROUTINE(0x1df890, "utilGenerateRandomNormalizedVector__FP8_fvectorf", calls,
         goto second;
     }
     case kRooted:
-        call.leave64(a0, call.read<uint64_t>(sym::seed));
+        call.leave64(a0, sdata->seed);
         f[21] = f[0];
         call.leave(a1, kMultiplier);
         if (call.callGuest(8, kMuldi3, kSecond))
@@ -416,7 +418,7 @@ second:
         f[1] = 0x3fc00000;
         call.leave(v1, (static_cast<uint32_t>(seed >> 9) & kMantissa) | 0x3f800000u);
         f[0] = call.read<uint32_t>(kAngleScale);
-        call.write<uint64_t>(sym::seed, seed);
+        sdata->seed = seed;
         f[20] = call.reg(v1);
         f[20] = bozo::fsub(ctx, f[20], f[1]);
         f[20] = bozo::fmul(ctx, f[20], f[0]);
@@ -632,11 +634,11 @@ TMB_ROUTINE(0x1dfba0, "particleLensFlareAddToDeBounceList__FP9HierLight", leaf, 
         call.write<uint64_t>(light, word | kIndexBits);
         return;
     }
-    const uint32_t count = call.read<uint32_t>(sym::numLightDeBounce);
+    const uint32_t count = sdata->numLightDeBounce;
     const uint64_t index = (static_cast<uint64_t>(count) & 0x7ff) << 7;
     const uint64_t updated = (word & kKeep) | index;
     call.write<uint64_t>(light, updated);
-    call.write<uint32_t>(sym::numLightDeBounce, count + 1);
+    sdata->numLightDeBounce = count + 1;
 
     // The registers the original leaves.
     call.leave64(v0, index);
@@ -783,7 +785,7 @@ TMB_ROUTINE(0x1e85c0, "particleRainSetPrecipitation__Ff", calls, none)
             f[1] = bozo::fdiv(ctx, f[21], f[20]);
             f[0] = call.read<uint32_t>(kCapPlain);
             bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-            call.write<uint32_t>(sym::globalUnshelteredPrecip, bozo::fcond(ctx) ? f[1] : f[0]);
+            sdata->globalUnshelteredPrecip = bozo::fcond(ctx) ? f[1] : f[0];
             break;
         }
         if (call.callGuest(8, kOverloadScale, kScaleAgain))
@@ -799,7 +801,7 @@ TMB_ROUTINE(0x1e85c0, "particleRainSetPrecipitation__Ff", calls, none)
         f[1] = bozo::fmul(ctx, f[1], f[21]);
         f[1] = bozo::fdiv(ctx, f[1], f[20]);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
-        call.write<uint32_t>(sym::globalUnshelteredPrecip, bozo::fcond(ctx) ? f[1] : f[3]);
+        sdata->globalUnshelteredPrecip = bozo::fcond(ctx) ? f[1] : f[3];
         break;
     default:
         return;
@@ -825,7 +827,7 @@ TMB_ROUTINE(0x1e7e98, "particleElectricArcPairs__Fffi", leaf, v0)
     constexpr uint32_t kNone = 0xffffffffu, kEntry = 0xc, kFxSize = 0x2e80;
     auto *ctx = call.ctx;
     const auto mult = [&](uint32_t x, uint32_t y) { return bozo::mult(ctx->hi, ctx->lo, x, y); };
-    const uint32_t handle = call.read<uint32_t>(sym::fxInactiveTop);
+    const uint32_t handle = sdata->fxInactiveTop;
     call.leave(t0, handle);
     call.leave(a3, kNone);
     call.move(t5, a0);
@@ -839,7 +841,7 @@ TMB_ROUTINE(0x1e7e98, "particleElectricArcPairs__Fffi", leaf, v0)
     call.leave(t3, nextField);
     const uint32_t next = call.read<uint32_t>(nextField);
     call.leave(v0, next);
-    call.write<uint32_t>(sym::fxInactiveTop, next);
+    sdata->fxInactiveTop = next;
     call.leave(t2, previous);
     if (next != kNone)
     {
@@ -847,7 +849,7 @@ TMB_ROUTINE(0x1e7e98, "particleElectricArcPairs__Fffi", leaf, v0)
         call.leave(v0, call.reg(v0) + previous);
         call.write<uint32_t>(call.reg(v0), kNone);
     }
-    const uint32_t active = call.read<uint32_t>(sym::fxActiveTop);
+    const uint32_t active = sdata->fxActiveTop;
     call.leave(v0, active);
     call.leave(a1, active);
     if (active != kNone)
@@ -869,7 +871,7 @@ TMB_ROUTINE(0x1e7e98, "particleElectricArcPairs__Fffi", leaf, v0)
     call.write<uint32_t>(effect + 0x2e4c, 2);
     call.write<uint32_t>(effect + 0x2e58, 0x48);
     call.write<uint32_t>(effect + 0x2e5c, 0);
-    call.write<uint32_t>(sym::fxActiveTop, handle);
+    sdata->fxActiveTop = handle;
     call.write<uint16_t>(effect + 0x2e2a, static_cast<uint16_t>(call.reg(t5)));
     call.write<uint32_t>(effect + 0x2d98, ctx->fu[12]);
     call.write<uint32_t>(effect + 0x2d8c, ctx->fu[13]);
@@ -1122,7 +1124,7 @@ TMB_ROUTINE(0x1e8670, "particleUpdateRain__Fv", calls, none)
     {
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         f[0] = call.read<uint32_t>(sym::smokeWind);
-        const uint32_t velocity = call.read<uint32_t>(sym::rainVel);
+        const uint32_t velocity = sdata->rainVel;
         call.leave(v1, velocity);
         call.leave(v0, sym::smokeWind);
         call.leave(s1, 0x4d0000); // lui: modRainPos's upper half
@@ -1406,7 +1408,7 @@ TMB_ROUTINE(0x1e0680, "defaultContextInit__Fv", leaf, none)
     call.write<uint32_t>(list + 0x60, kCntTag);
     call.write<uint32_t>(list + 0x68, kOffset);
     call.write<uint32_t>(list + 0x78, kFlush);
-    call.write<uint32_t>(sym::displayListTop, list + 0x80);
+    sdata->displayListTop = list + 0x80;
     call.write<uint32_t>(list + 0x8, kFlush);
     call.write<uint32_t>(list + 0x64, 0);
     call.write<uint32_t>(list + 0x74, 0);
@@ -1460,8 +1462,8 @@ TMB_ROUTINE(0x1dfa68, "particleParseTexture__FiP9_hierhead", calls, none)
     const auto finish = [&] { call.close64(0x10, {{ra, 0}}); };
     if (call.from == kTagged)
     {
-        call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap) + 0x70);
-        call.write<uint32_t>(sym::colorSequenceMap, call.reg(v0));
+        call.leave(v0, sdata->colorSequenceMap + 0x70);
+        sdata->colorSequenceMap = call.reg(v0);
         return finish();
     }
     if (call.from != 0)
@@ -1484,11 +1486,11 @@ TMB_ROUTINE(0x1dfa68, "particleParseTexture__FiP9_hierhead", calls, none)
         call.leave(a0, call.read<uint16_t>(call.reg(t1) + 0x50));
         if (call.callGuest(8, kDmaTagAddress, kTagged))
             return;
-        call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap) + 0x70);
-        call.write<uint32_t>(sym::colorSequenceMap, call.reg(v0));
+        call.leave(v0, sdata->colorSequenceMap + 0x70);
+        sdata->colorSequenceMap = call.reg(v0);
         return finish();
     }
-    const uint32_t record = call.reg(t1), slot = call.read<uint32_t>(sym::texIndex);
+    const uint32_t record = call.reg(t1), slot = sdata->texIndex;
     call.leave(t4, slot);
     call.leave(a1, slot << 3);
     call.leave(t3, kTex0 + (slot << 3));
@@ -1522,7 +1524,7 @@ TMB_ROUTINE(0x1dfa68, "particleParseTexture__FiP9_hierhead", calls, none)
     }
     call.leave(v0, call.reg(t4) + 1);
     call.leave(v1, call.reg(t1) + kInfo);
-    call.write<uint32_t>(sym::texIndex, call.reg(v0));
+    sdata->texIndex = call.reg(v0);
     call.leave(v0, call.read<uint16_t>(call.reg(v1)) + 1);
     call.write<uint16_t>(call.reg(v1), static_cast<uint16_t>(call.reg(v0)));
     finish();
@@ -1547,7 +1549,7 @@ namespace
         call.leave(v1, kList);
         call.leave(t2, call.reg(a2) + kList + 8);
         call.leave(v0, call.read<uint32_t>(call.reg(t2)));
-        call.write<uint32_t>(sym::fxInactiveTop, call.reg(v0));
+        sdata->fxInactiveTop = call.reg(v0);
         if (call.reg(v0) != kNone)
         {
             call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t1)));
@@ -1557,7 +1559,7 @@ namespace
         }
         else
             call.leave(t0, kList + 4);
-        call.leave(a0, call.read<uint32_t>(sym::fxActiveTop));
+        call.leave(a0, sdata->fxActiveTop);
         call.leave64(t3, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(t1)));
         if (call.reg64(a0) != call.reg64(a3))
         {
@@ -1569,7 +1571,7 @@ namespace
         call.write<uint32_t>(call.reg(v0), kNone);
         call.leave(v1, call.reg(a2) + kList);
         call.leave(v0, 1);
-        call.write<uint32_t>(sym::fxActiveTop, call.reg(a1));
+        sdata->fxActiveTop = call.reg(a1);
         call.write<uint32_t>(call.reg(v1), 1);
     }
 }
@@ -1592,7 +1594,7 @@ TMB_ROUTINE(0x1e3780, "particleInitAfter__Fv", calls, none)
     if (call.from == 0)
     {
         call.open64(0x20, {{ra, 0x10}, {s0, 0}});
-        call.leave(a1, call.read<uint32_t>(sym::fxInactiveTop));
+        call.leave(a1, sdata->fxInactiveTop);
         call.leave(a3, kNone);
         if (call.reg64(a1) != call.reg64(a3))
         {
@@ -1615,7 +1617,7 @@ TMB_ROUTINE(0x1e3780, "particleInitAfter__Fv", calls, none)
     }
     else if (call.from != kFirstBuilt)
         return;
-    call.leave(a1, call.read<uint32_t>(sym::fxInactiveTop));
+    call.leave(a1, sdata->fxInactiveTop);
     call.leave(a3, kNone);
     call.leave(t1, 0xc);
     if (call.reg64(a1) != call.reg64(a3))
@@ -1664,7 +1666,7 @@ TMB_ROUTINE(0x1e7108, "particleKillAllFx__Fv", calls, none)
     }
     call.open64(0x40, {{s1, 0x10}, {ra, 0x30}, {s2, 0x20}, {s0, 0}});
     call.leave(v0, kNone);
-    call.leave(s1, call.read<uint32_t>(sym::fxActiveTop));
+    call.leave(s1, sdata->fxActiveTop);
     if (call.reg64(s1) == call.reg64(v0))
         goto done;
     call.leave(s2, 0x680000);
@@ -1718,7 +1720,7 @@ effect:
             else
             {
                 call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
-                call.write<uint32_t>(sym::fxActiveTop, call.reg(v1));
+                sdata->fxActiveTop = call.reg(v1);
             }
             // The one after points back past it; then it heads the inactive list.
             call.leave(t2, kEntry);
@@ -1738,7 +1740,7 @@ effect:
                 call.leave(v1, call.reg(v1) + call.reg(a3));
                 call.write<uint32_t>(call.reg(v1), call.reg(a0));
             }
-            call.leave(v0, call.read<uint32_t>(sym::fxInactiveTop));
+            call.leave(v0, sdata->fxInactiveTop);
             call.move(v1, v0);
             if (call.reg64(v0) != call.reg64(t3))
             {
@@ -1751,7 +1753,7 @@ effect:
             call.write<uint32_t>(call.reg(v0), kNone);
             call.leave(v1, call.reg(a1) + kList);
             call.write<uint32_t>(call.reg(v1), 0);
-            call.write<uint32_t>(sym::fxInactiveTop, slot);
+            sdata->fxInactiveTop = slot;
         }
     }
     {
@@ -1767,12 +1769,12 @@ effect:
     }
 done:
     call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.write<uint32_t>(sym::count_4fb9c8, 0);
-    call.write<uint32_t>(sym::RainHandle, call.reg(v0));
-    call.write<uint32_t>(sym::texIndex, 0);
+    sdata->count_4fb9c8 = 0;
+    sdata->RainHandle = call.reg(v0);
+    sdata->texIndex = 0;
     call.write<uint32_t>(sym::lensFlarePacket, 0);
     call.write<uint32_t>(sym::lensFlarePacket + 4, 0);
-    call.write<uint32_t>(sym::colorSequenceMap, 0);
+    sdata->colorSequenceMap = 0;
 }
 TMB_RESUMES(0x1e7108, 0x1e7130u, 0x1e7150u);
 
@@ -1918,15 +1920,15 @@ TMB_ROUTINE(0x1e9178, "particlePrepDraw__Fv", calls, none)
     if (call.callGuest(8, kFieldsLastFrame, kTimed))
         return;
 timed:
-    call.leave(v1, call.read<uint32_t>(sym::count_4fb9c8) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(sym::colorSequenceMap));
-    call.write<uint32_t>(sym::count_4fb9c8, call.reg(v1));
+    call.leave(v1, sdata->count_4fb9c8 + call.reg(v0));
+    call.leave(a0, sdata->colorSequenceMap);
+    sdata->count_4fb9c8 = call.reg(v1);
     if (call.reg64(a0) == 0)
         return finish();
     if (call.callGuest(8, kMove, kMoved))
         return;
 moved:
-    call.leave(s1, call.read<uint32_t>(sym::fxActiveTop));
+    call.leave(s1, sdata->fxActiveTop);
     call.leave(v0, kNone);
     call.leave(s2, 0x680000);
     if (call.reg(s1) == kNone)
@@ -2223,7 +2225,7 @@ TMB_ROUTINE(0x1e67d0, "particleCreateFx__FP8_fvectorPA3_fifT0T1bf", calls, none)
     }
     call.open64(0xb0, {{s7, 0x80}, {s6, 0x70}, {s5, 0x60}, {s4, 0x50}, {s2, 0x30}, {s1, 0x20}, {ra, 0x90},
                        {s3, 0x40}, {s0, 0x10}});
-    call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap));
+    call.leave(v0, sdata->colorSequenceMap);
     call.move(s7, a0);
     call.move(s6, t1);
     call.move(s5, a1);
@@ -2379,17 +2381,17 @@ TMB_ROUTINE(0x1e35a8, "particleInit__Fv", calls, none)
     {
         call.leave(v0, 1);
         call.leave(s0, sym::fxList);
-        call.write<uint32_t>(sym::numLightDeBounce, 1);
-        call.write<uint32_t>(sym::count_4fb9c8, 0);
+        sdata->numLightDeBounce = 1;
+        sdata->count_4fb9c8 = 0;
         call.move(a0, s0);
-        call.write<uint32_t>(sym::texIndex, 0);
+        sdata->texIndex = 0;
         call.leave(a1, 0x40);
-        call.write<uint32_t>(sym::RainHandle, call.reg(s1));
+        sdata->RainHandle = call.reg(s1);
         call.leave(a2, sym::fxInactiveTop);
         call.write<uint32_t>(sym::lensFlarePacket, 0);
         call.leave(a3, 0);
         call.write<uint32_t>(sym::lensFlarePacket + 4, 0);
-        call.write<uint32_t>(sym::colorSequenceMap, 0);
+        sdata->colorSequenceMap = 0;
         call.write<uint32_t>(sym::numEmitNodes, 0);
         if (call.callGuest(8, kListFill, kFilled))
             return;
@@ -2398,7 +2400,7 @@ TMB_ROUTINE(0x1e35a8, "particleInit__Fv", calls, none)
     if (from == kFilled)
     {
         call.write<uint32_t>(call.reg(s0) + 0x14, call.reg(s1));
-        call.write<uint32_t>(sym::fxActiveTop, call.reg(s1));
+        sdata->fxActiveTop = call.reg(s1);
         call.leave(v0, sym::TextureInfo + 0x3f8);
         call.leave(t1, 0x7f);
         from = kClearLoop;
@@ -2566,7 +2568,7 @@ TMB_ROUTINE(0x1e6610, "particleCreateFx__FP8_fvectorifPA3_ff", calls, v0)
     uint32_t from = call.from;
     if (from == 0)
     {
-        const uint32_t map = call.read<uint32_t>(sym::colorSequenceMap);
+        const uint32_t map = sdata->colorSequenceMap;
         call.open64(0x90, {{s5, 0x60}, {s4, 0x50}, {s3, 0x40}, {ra, 0x70}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
         call.move(s5, a0);
         call.move(s4, a2);
@@ -2771,7 +2773,7 @@ TMB_ROUTINE(0x1e92d8, "particleClearBuffers__Fv", calls, none)
     int term = 0;
     if (call.from == 0)
     {
-        call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+        call.leave(v0, sdata->count_4fb9c8);
         call.open64(0x50, {{s0, 0}, {s1, 0x10}, {ra, 0x30}, {s2, 0x20}});
         call.leave(s0, 0x4c0000);
         call.leave(s1, sym::smokeWind);
@@ -2788,18 +2790,18 @@ TMB_ROUTINE(0x1e92d8, "particleClearBuffers__Fv", calls, none)
         switch (term)
         {
         case 1: case 4:
-            call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+            call.leave(v0, sdata->count_4fb9c8);
             f[20] = f[0];
             break;
         case 2: case 5:
-            call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+            call.leave(v0, sdata->count_4fb9c8);
             f[20] = bozo::fmul(ctx, f[20], f[0]);
             break;
         case 3:
             f[0] = bozo::fmul(ctx, f[20], f[0]);
             f[1] = constant(3);
             f[2] = constant(4);
-            call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+            call.leave(v0, sdata->count_4fb9c8);
             f[0] = bozo::fmul(ctx, f[0], f[1]);
             f[0] = bozo::fadd(ctx, f[0], f[2]);
             call.write<uint32_t>(call.reg(s1), f[0]);
@@ -2820,18 +2822,18 @@ TMB_ROUTINE(0x1e92d8, "particleClearBuffers__Fv", calls, none)
         switch (term + 1)
         {
         case 1: case 4:
-            call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+            call.leave(v0, sdata->count_4fb9c8);
             f[20] = f[0];
             break;
         case 2: case 5:
-            call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+            call.leave(v0, sdata->count_4fb9c8);
             f[20] = bozo::fmul(ctx, f[20], f[0]);
             break;
         case 3:
             f[0] = bozo::fmul(ctx, f[20], f[0]);
             f[1] = constant(3);
             f[2] = constant(4);
-            call.leave(v0, call.read<uint32_t>(sym::count_4fb9c8));
+            call.leave(v0, sdata->count_4fb9c8);
             f[0] = bozo::fmul(ctx, f[0], f[1]);
             f[0] = bozo::fadd(ctx, f[0], f[2]);
             call.write<uint32_t>(call.reg(s1), f[0]);
@@ -2902,7 +2904,7 @@ TMB_ROUTINE(0x1e7278, "particleInitForReplay__Fv", calls, none)
     {
         call.leave(v0, 0xffffffff);
         call.open64(0x60, {{s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
-        call.leave(s1, call.read<uint32_t>(sym::fxActiveTop));
+        call.leave(s1, sdata->fxActiveTop);
         if (static_cast<int64_t>(call.reg64(s1)) == -1)
         {
             call.leave(s0, sym::fxList);
@@ -2957,7 +2959,7 @@ TMB_ROUTINE(0x1e7278, "particleInitForReplay__Fv", calls, none)
                 else
                 {
                     call.leave(v1, call.read<uint32_t>(entry + 8));
-                    call.write<uint32_t>(sym::fxActiveTop, call.reg(v1));
+                    sdata->fxActiveTop = call.reg(v1);
                 }
                 call.leave(t2, 12);
                 call.leave(t1, sym::fxList);
@@ -2976,7 +2978,7 @@ TMB_ROUTINE(0x1e7278, "particleInitForReplay__Fv", calls, none)
                     call.leave(v1, call.reg(v1) + sym::fxList + 4);
                     call.write<uint32_t>(call.reg(v1), call.reg(a0));
                 }
-                call.leave(v0, call.read<uint32_t>(sym::fxInactiveTop));
+                call.leave(v0, sdata->fxInactiveTop);
                 call.move(v1, v0);
                 if (static_cast<int64_t>(call.reg64(v0)) != -1)
                 {
@@ -2989,7 +2991,7 @@ TMB_ROUTINE(0x1e7278, "particleInitForReplay__Fv", calls, none)
                 call.write<uint32_t>(call.reg(v0), 0xffffffff);
                 call.leave(v1, call.reg(a1) + sym::fxList);
                 call.write<uint32_t>(call.reg(v1), 0);
-                call.write<uint32_t>(sym::fxInactiveTop, call.reg(a3));
+                sdata->fxInactiveTop = call.reg(a3);
             }
         }
         call.leave(v0, 0xffffffff);
@@ -3019,8 +3021,8 @@ TMB_ROUTINE(0x1e7278, "particleInitForReplay__Fv", calls, none)
     {
         call.leave(v0, 0xffffffff);
         call.write<uint32_t>(call.reg(s0) + 0x14, 0xffffffff);
-        call.write<uint32_t>(sym::RainHandle, 0xffffffff);
-        call.write<uint32_t>(sym::fxActiveTop, 0xffffffff);
+        sdata->RainHandle = 0xffffffff;
+        sdata->fxActiveTop = 0xffffffff;
         if (call.callGuest(8, kInitAfter, kAfter))
             return;
         from = kAfter;
@@ -3575,7 +3577,7 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
     call.move(s3, a0);
     call.leave(a3, 0xffffffff);
     call.write<uint32_t>(call.sp() + 0xf0, f[20]);
-    call.leave(t2, call.read<uint32_t>(sym::fxInactiveTop));
+    call.leave(t2, sdata->fxInactiveTop);
     call.leave(a2, call.reg(v0) - 0x4630);
     call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v1)));
     call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(v1)));
@@ -3591,7 +3593,7 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
     call.leave(v0, call.reg(a2) + 8);
     call.leave(t1, call.reg(a1) + call.reg(v0));
     call.leave(v0, call.read<uint32_t>(call.reg(t1)));
-    call.write<uint32_t>(sym::fxInactiveTop, call.reg(v0));
+    sdata->fxInactiveTop = call.reg(v0);
     if (call.reg64(v0) == call.reg64(a3))
         goto noNextInactive;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t3)));
@@ -3602,7 +3604,7 @@ TMB_ROUTINE(0x1e7c00, "particleFlatArcs__FP8_fvectorT0", calls, none)
 noNextInactive:
     call.leave(t0, call.reg(a2) + 4);
 pushActive:
-    call.leave(v0, call.read<uint32_t>(sym::fxActiveTop));
+    call.leave(v0, sdata->fxActiveTop);
     call.move(a0, v0);
     if (call.reg64(v0) == call.reg64(a3))
         goto noActive;
@@ -3640,7 +3642,7 @@ noActive:
     call.leave(s4, 9);
     call.write<uint32_t>(call.reg(s1) + 0x2e4c, call.reg(t0));
     call.write<uint32_t>(call.reg(s1) + 0x2e58, call.reg(t1));
-    call.write<uint32_t>(sym::fxActiveTop, call.reg(t2));
+    sdata->fxActiveTop = call.reg(t2);
     call.write<uint16_t>(call.reg(s1) + 0x2e2a, call.reg(a3));
     call.write<uint32_t>(call.reg(s1) + 0x2d98, f[1]);
     call.write<uint32_t>(call.reg(s1) + 0x2d8c, f[0]);
@@ -3673,7 +3675,7 @@ point:
     if (call.callGuest(8, kMathfCopyVector, kPointCopied)) return;
 pointCopied:
     call.leave(s2, call.reg(s2) + 0x20);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
     call.leave(s4, call.reg(s4) - 0x1);
@@ -3683,7 +3685,7 @@ firstRandom:
     call.leave(at, 0x3f000000); // 0.5f
     f[12] = call.reg(at);
     call.leave64(v1, call.reg64(v0) >> 9);
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) | call.reg64(s6));
     call.move(a0, sp);
     call.leave64(v1, call.reg64(v1) << 32);
@@ -3711,12 +3713,12 @@ vectorTurned:
 pointMoved:
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.callGuest(8, kMuldi3, kSecondRandom)) return;
 secondRandom:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
     call.leave64(v1, call.reg64(v0) >> 9);
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) | call.reg64(s6));
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
@@ -3809,7 +3811,7 @@ TMB_ROUTINE(0x1e6da8, "particleScrapeSparks__FP8_fvectorT0T0", calls, none)
         return;
     }
     call.open64(0xc0, {{s5, 0x90}, {s1, 0x50}, {s0, 0x40}, {ra, 0xa0}, {s4, 0x80}, {s3, 0x70}, {s2, 0x60}});
-    call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap));
+    call.leave(v0, sdata->colorSequenceMap);
     call.move(s5, a1);
     call.move(s1, a0);
     call.move(s0, a2);
@@ -4084,7 +4086,7 @@ TMB_ROUTINE(0x1e3960, "particleEmitFromBurningMan__FP13_ParticleTypeiiffP8_fvect
 particle:
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.callGuest(8, kMuldi3, kBoneRandom)) return;
 boneRandom:
     call.leave64(t1, call.reg64(v0) + 0x3039ull);
@@ -4094,7 +4096,7 @@ boneRandom:
     call.leave64(v0, call.reg64(v0) & 0xfull);
     call.leave64(s1, call.reg64(v0) << 32);
     call.leave64(s1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(s1)) >> 32));
-    call.write<uint64_t>(sym::seed, call.reg64(a0));
+    sdata->seed = call.reg64(a0);
     if (call.reg64(s1) == call.reg64(v1))
         goto bone12;
     call.leave(v0, 0xb);
@@ -4168,7 +4170,7 @@ alongRandom:
     f[5] = bozo::fsub(ctx, f[5], f[10]);
     call.write<uint32_t>(call.sp(), f[9]);
     f[1] = bozo::fsub(ctx, f[1], f[9]);
-    call.write<uint64_t>(sym::seed, call.reg64(t1));
+    sdata->seed = call.reg64(t1);
     f[4] = bozo::fmul(ctx, f[0], f[4]);
     call.leave(v0, call.reg(fp) + call.reg(v0));
     f[7] = bozo::fmul(ctx, f[0], f[7]);
@@ -4230,7 +4232,7 @@ alongRandom:
 byteRandom:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
     call.leave64(v1, call.reg64(v0) >> 16);
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) & 0x3ull);
     call.leave64(v1, call.reg64(v1) & 0xffull);
     call.write<uint8_t>(call.reg(s0), call.reg(v1));
@@ -4354,7 +4356,7 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
         return;
     }
     call.open64(0x170, {{s6, 0xf0}, {s4, 0xd0}, {s0, 0x90}, {ra, 0x120}, {fp, 0x110}, {s7, 0x100}, {s5, 0xe0}, {s3, 0xc0}, {s2, 0xb0}, {s1, 0xa0}});
-    call.leave(v0, call.read<uint32_t>(sym::fxInactiveTop));
+    call.leave(v0, sdata->fxInactiveTop);
     call.move(t6, a3);
     call.move(s6, a0);
     call.move(t5, a2);
@@ -4382,7 +4384,7 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
     call.leave(v0, call.reg(t0) + 8);
     call.leave(t3, call.reg(a2) + call.reg(v0));
     call.leave(v0, call.read<uint32_t>(call.reg(t3)));
-    call.write<uint32_t>(sym::fxInactiveTop, call.reg(v0));
+    sdata->fxInactiveTop = call.reg(v0);
     if (call.reg64(v0) == call.reg64(a3))
         goto noNextInactive;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t4)));
@@ -4393,7 +4395,7 @@ TMB_ROUTINE(0x1e74c0, "particleElectricArc__FP8_fvectorT0UiUiffffiUiUi", calls, 
 noNextInactive:
     call.leave(t1, call.reg(t0) + 4);
 pushActive:
-    call.leave(v0, call.read<uint32_t>(sym::fxActiveTop));
+    call.leave(v0, sdata->fxActiveTop);
     call.move(a1, v0);
     if (call.reg64(v0) == call.reg64(a3))
         goto noActive;
@@ -4432,7 +4434,7 @@ noActive:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x70));
     call.write<uint32_t>(call.sp() + 0x60, call.reg(t5));
     call.write<uint32_t>(call.sp() + 0x64, call.reg(t6));
-    call.write<uint32_t>(sym::fxActiveTop, call.reg(v1));
+    sdata->fxActiveTop = call.reg(v1);
     call.write<uint32_t>(call.reg(s3) + 0x2e70, call.reg(v0));
     call.write<uint32_t>(call.reg(s3) + 0x2e10, 0);
     call.write<uint32_t>(call.reg(s3) + 0x2e5c, 0);
@@ -5556,7 +5558,7 @@ TMB_ROUTINE(0x1e87a0, "particleUpdateRainViewport__FiP3_csb", calls, none)
         return;
     }
     call.open64(0x140, {{s3, 0x110}, {s1, 0xf0}, {ra, 0x120}, {s2, 0x100}, {s0, 0xe0}});
-    call.leave(v1, call.read<uint32_t>(sym::RainHandle));
+    call.leave(v1, sdata->RainHandle);
     call.leave(v0, 0xffffffff);
     call.move(s3, a1);
     call.move(s1, a0);
@@ -5698,18 +5700,18 @@ noUpdate:
 noFog:
     call.leave(v0, call.reg(s2) + 0x7780);
 precipitation:
-    f[1] = call.read<uint32_t>(sym::globalUnshelteredPrecip);
+    f[1] = sdata->globalUnshelteredPrecip;
     call.leave(v0, call.reg(s0) + call.reg(v0));
     call.leave(v1, 0x680000);
     f[0] = call.read<uint32_t>(call.reg(v0));
     call.leave(v1, call.reg(v1) + 0x7680);
     // viewMat;
     call.leave(s0, call.reg(s1) << 6);
-    call.leave(a3, call.read<uint32_t>(sym::precipitationPtr));
+    call.leave(a3, sdata->precipitationPtr);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     call.leave(s0, call.reg(s0) + call.reg(v1));
     call.leave(a2, 1);
-    call.leave(a0, call.read<uint32_t>(sym::oldRainView));
+    call.leave(a0, sdata->oldRainView);
     call.move(a1, s0);
     call.leave(s2, 0x2e80);
     f[1] = bozo::ps2f::toInt(f[0]);
@@ -5748,7 +5750,7 @@ viewTrans:
     call.move(a1, s0);
     if (call.callGuest(8, kMathfAddVector, kRainPoint)) return;
 rainPoint:
-    call.leave(a0, call.read<uint32_t>(sym::RainHandle));
+    call.leave(a0, sdata->RainHandle);
     call.leave(s1, 0x690000);
     call.leave(s1, call.reg(s1) - 0x5480);
     // fx+0x2c80;
@@ -5775,7 +5777,7 @@ rainPlaced:
     f[3] = call.read<uint32_t>(call.sp() + 0x28);
     f[5] = bozo::fsub(ctx, f[5], f[6]);
     f[2] = bozo::fsub(ctx, f[2], f[4]);
-    call.leave(v0, call.read<uint32_t>(sym::RainHandle));
+    call.leave(v0, sdata->RainHandle);
     f[0] = call.read<uint32_t>(0x4fa748); // 0.0125f
     f[3] = bozo::fsub(ctx, f[3], f[1]);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
@@ -5817,12 +5819,12 @@ cellZ:
     f[0] = bozo::ps2f::fromInt(f[0]);
     call.leave(at, 0x42a00000); // 80.0f
     f[3] = call.reg(at);
-    call.leave(a1, call.read<uint32_t>(sym::rainPos));
+    call.leave(a1, sdata->rainPos);
     f[2] = call.reg(v1);
     f[2] = bozo::ps2f::fromInt(f[2]);
     f[1] = bozo::ps2f::toInt(f[4]);
     call.leave(v0, f[1]);
-    call.leave(a3, call.read<uint32_t>(sym::count_4fb9c8));
+    call.leave(a3, sdata->count_4fb9c8);
     f[0] = bozo::fmul(ctx, f[0], f[3]);
     call.move(a2, a1);
     f[2] = bozo::fmul(ctx, f[2], f[3]);
@@ -5860,7 +5862,7 @@ thresholds:
     f[2] = call.read<uint32_t>(call.reg(a2));
     call.leave(at, 0x42200000); // 40.0f
     f[3] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(sym::rainThresholds));
+    call.leave(v0, sdata->rainThresholds);
     f[1] = bozo::fadd(ctx, f[1], f[20]);
     call.write<uint32_t>(call.reg(a2) + 0xc, f[1]);
     f[0] = call.read<uint32_t>(call.sp() + 0x20);
@@ -5879,7 +5881,7 @@ thresholds:
     call.write<uint32_t>(call.reg(v0) + 8, f[0]);
     if (call.reg64(s3) != 0)
         goto withCs;
-    call.leave(a0, call.read<uint32_t>(sym::rainCsMat));
+    call.leave(a0, sdata->rainCsMat);
     if (call.callGuest(8, kUnitMatrix, kUnitSet)) return;
 unitSet:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x120));
@@ -5922,17 +5924,17 @@ csOffset:
     call.write<uint32_t>(call.sp() + 0x7c, 0);
     if (call.callGuest(8, kMathfMulMatrix, kCsScaled)) return;
 csScaled:
-    call.leave(a0, call.read<uint32_t>(sym::rainCsMat));
+    call.leave(a0, sdata->rainCsMat);
     call.move(a1, s0);
     if (call.callGuest(8, kMathfTransposeMatrix, kCsTransposed)) return;
 csTransposed:
-    call.leave(a2, call.read<uint32_t>(sym::rainCsMat));
+    call.leave(a2, sdata->rainCsMat);
     call.move(a0, s0);
     call.move(a1, s1);
     call.leave(a2, call.reg(a2) + 0x30);
     if (call.callGuest(8, kApplyMatrix, kCsApplied)) return;
 csApplied:
-    call.leave(v0, call.read<uint32_t>(sym::rainCsMat));
+    call.leave(v0, sdata->rainCsMat);
     call.leave(at, 0x40000000); // 2.0f
     f[1] = call.reg(at);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x3c);
@@ -6031,14 +6033,14 @@ overloadChecked:
     call.leave(v0, call.reg(s1) + call.reg(s0));
     f[1] = call.read<uint32_t>(call.reg(v0) + 4);
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
-    call.leave(s1, call.read<uint32_t>(sym::fxInactiveTop));
+    call.leave(s1, sdata->fxInactiveTop);
     if (!bozo::fcond(ctx))
         goto takeSlot;
 noSlot:
     call.leave(v0, 0xffffffff);
     goto done;
 noOverloadCheck:
-    call.leave(s1, call.read<uint32_t>(sym::fxInactiveTop));
+    call.leave(s1, sdata->fxInactiveTop);
 takeSlot:
     call.leave(t1, 0xffffffff);
     call.leave(a0, 0xc);
@@ -6054,7 +6056,7 @@ takeSlot:
     call.leave(v0, call.reg(t2) + 8);
     call.leave(t4, call.reg(a3) + call.reg(v0));
     call.leave(v0, call.read<uint32_t>(call.reg(t4)));
-    call.write<uint32_t>(sym::fxInactiveTop, call.reg(v0));
+    sdata->fxInactiveTop = call.reg(v0);
     if (call.reg64(v0) == call.reg64(t1))
         goto noNextInactive;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a0)));
@@ -6065,7 +6067,7 @@ takeSlot:
 noNextInactive:
     call.leave(t3, call.reg(t2) + 4);
 pushActive:
-    call.leave(v0, call.read<uint32_t>(sym::fxActiveTop));
+    call.leave(v0, sdata->fxActiveTop);
     call.move(t0, v0);
     if (call.reg64(v0) == call.reg64(t1))
         goto noActive;
@@ -6096,7 +6098,7 @@ noActive:
     call.leave(v1, call.reg(s2) << 6);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(a2, call.reg(a2) + call.reg(a1));
-    call.write<uint32_t>(sym::fxActiveTop, call.reg(s1));
+    sdata->fxActiveTop = call.reg(s1);
     call.leave(a1, call.reg(a2) + 0x40);
     call.leave(a0, call.reg(s0) + 0x2dc0);
     call.leave(a3, call.reg(s2) << 5);
@@ -6869,7 +6871,7 @@ direction:
         goto lowSpeed;
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.callGuest(8, kMuldi3, kSpeedRandom)) return;
 speedRandom:
     call.leave64(s1, call.reg64(v0) + 0x3039ull);
@@ -6884,7 +6886,7 @@ speedRandom:
     f[1] = bozo::fsub(ctx, f[21], f[20]);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.write<uint64_t>(sym::seed, call.reg64(s1));
+    sdata->seed = call.reg64(s1);
     f[0] = call.reg(v0);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
@@ -6901,7 +6903,7 @@ spread:
         goto turn;
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.callGuest(8, kMuldi3, kSpreadRandom)) return;
 spreadRandom:
     call.leave64(s1, call.reg64(v0) + 0x3039ull);
@@ -6916,7 +6918,7 @@ spreadRandom:
     f[1] = bozo::fsub(ctx, f[21], f[20]);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.write<uint64_t>(sym::seed, call.reg64(s1));
+    sdata->seed = call.reg64(s1);
     f[0] = call.reg(v0);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
@@ -6973,7 +6975,7 @@ turned:
         goto notFlame;
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.callGuest(8, kMuldi3, kWFlameRandom)) return;
 wFlameRandom:
     call.leave64(s1, call.reg64(v0) + 0x3039ull);
@@ -6982,7 +6984,7 @@ wFlameRandom:
     call.leave64(v0, call.reg64(s1) >> 9);
     call.leave(a0, 0x3f800000);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
-    call.write<uint64_t>(sym::seed, call.reg64(s1));
+    sdata->seed = call.reg64(s1);
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
@@ -7000,7 +7002,7 @@ notFlame:
     }
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.callGuest(8, kMuldi3, kWRandom)) return;
 wRandom:
     call.leave64(s1, call.reg64(v0) + 0x3039ull);
@@ -7015,7 +7017,7 @@ wRandom:
     f[1] = bozo::fsub(ctx, f[21], f[20]);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
-    call.write<uint64_t>(sym::seed, call.reg64(s1));
+    sdata->seed = call.reg64(s1);
     f[0] = call.reg(v0);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
@@ -7023,7 +7025,7 @@ wRandom:
     call.write<uint32_t>(call.reg(s3) + 0xc, f[1]);
     goto bounds;
 keepSeed:
-    call.leave64(s1, call.read<uint64_t>(sym::seed));
+    call.leave64(s1, sdata->seed);
 bounds:
     if (call.reg64(s6) != 0)
     {
@@ -7152,7 +7154,7 @@ spinRandom:
     f[0] = call.reg(v1);
     call.leave(s0, call.reg(s6) << 1);
     call.leave(s0, call.reg(a2) + call.reg(s0));
-    call.write<uint64_t>(sym::seed, call.reg64(s1));
+    sdata->seed = call.reg64(s1);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     f[12] = f[1];
@@ -7177,7 +7179,7 @@ maskRandom:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x54));
     call.leave64(v1, call.reg64(v0) >> 16);
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x50));
     call.leave64(v1, call.reg64(v1) & 0xffull);
     call.leave(a0, call.reg(a2) + call.reg(s6));
@@ -7291,7 +7293,7 @@ TMB_ROUTINE(0x1e78e8, "particleElectricArcOnSphere__FP8_fvectorPA3_fT0fPUiiffiUi
         return;
     }
     call.open64(0x130, {{seed, 0xd0}, {s0, 0x80}, {ra, 0x110}, {fp, 0x100}, {round, 0xf0}, {s6, 0xe0}, {effect, 0xc0}, {s3, 0xb0}, {s2, 0xa0}, {point, 0x90}});
-    call.leave(v0, call.read<uint32_t>(sym::fxInactiveTop));
+    call.leave(v0, sdata->fxInactiveTop);
     call.move(t7, a0);
     call.move(t6, a1);
     call.move(t5, a2);
@@ -7311,7 +7313,7 @@ TMB_ROUTINE(0x1e78e8, "particleElectricArcOnSphere__FP8_fvectorPA3_fT0fPUiiffiUi
     call.leave(v0, call.reg(t2) + 8);
     call.leave(t1, call.reg(a3) + call.reg(v0));
     call.leave(v0, call.read<uint32_t>(call.reg(t1)));
-    call.write<uint32_t>(sym::fxInactiveTop, call.reg(v0));
+    sdata->fxInactiveTop = call.reg(v0);
     if (call.reg64(v0) == call.reg64(a0))
         goto inactiveEmpty;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t4)));
@@ -7322,7 +7324,7 @@ TMB_ROUTINE(0x1e78e8, "particleElectricArcOnSphere__FP8_fvectorPA3_fT0fPUiiffiUi
 inactiveEmpty:
     call.leave(a2, call.reg(t2) + 4);
 linkActive:
-    call.leave(v0, call.read<uint32_t>(sym::fxActiveTop));
+    call.leave(v0, sdata->fxActiveTop);
     call.move(v1, v0);
     if (call.reg64(v0) == call.reg64(a0))
         goto setUp;
@@ -7369,7 +7371,7 @@ setUp:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x68));
     call.write<uint32_t>(call.reg(effect) + 0x2e60, call.reg(a1));
     call.write<uint32_t>(call.reg(effect) + 0x2d68, call.reg(t5));
-    call.write<uint32_t>(sym::fxActiveTop, call.reg(v0));
+    sdata->fxActiveTop = call.reg(v0);
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x64));
     call.write<uint32_t>(call.reg(effect) + 0x2e10, 0);
     call.write<uint32_t>(call.reg(effect) + 0x2e70, call.reg(v1));
@@ -7748,7 +7750,7 @@ afterMathfNormalize:
 afterMathfMatrixFromNormal:
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.callGuest(8, kMuldi3, kAfterAngleSeed)) return;
 afterAngleSeed:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
@@ -7763,7 +7765,7 @@ afterAngleSeed:
     f[0] = call.read<uint32_t>(0x4fa6b0); // 6.28319f
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     f[20] = call.reg(v1);
     f[20] = bozo::fsub(ctx, f[20], f[1]);
     f[20] = bozo::fmul(ctx, f[20], f[0]);
@@ -7854,7 +7856,7 @@ copyPosition:
 ageZero:
     call.leave(a1, 0);
 setAge:
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     call.leave(v0, call.reg(s4) + call.reg(a2));
     call.write<uint16_t>(call.reg(v1), call.reg(a1));
     call.leave(s0, call.reg(to) + 0x2b40);
@@ -7867,7 +7869,7 @@ afterMaskSeed:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x54));
     call.leave64(v1, call.reg64(v0) >> 16);
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) & 0xffull);
     call.leave64(v1, call.reg64(a2) & call.reg64(v1));
     call.write<uint8_t>(call.reg(s0), call.reg(v1));
@@ -7881,7 +7883,7 @@ afterMaskSeed:
     }
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.callGuest(8, kMuldi3, kAfterSizeSeed)) return;
 afterSizeSeed:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
@@ -7890,7 +7892,7 @@ afterSizeSeed:
     call.leave64(v1, call.reg64(v0) >> 9);
     call.leave(a1, 0x3f800000);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) | call.reg64(a1));
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
@@ -7907,7 +7909,7 @@ sizeRange:
     }
     call.leave(a1, 0x41c60000);
     call.leave64(a1, call.reg64(a1) | 0x4e6dull);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.callGuest(8, kMuldi3, kAfterRangeSeed)) return;
 afterRangeSeed:
     call.leave64(v0, call.reg64(v0) + 0x3039ull);
@@ -7922,7 +7924,7 @@ afterRangeSeed:
     f[1] = bozo::fsub(ctx, f[21], f[20]);
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     f[0] = call.reg(v1);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
@@ -8639,7 +8641,7 @@ gotSize:
     call.move(s6, s0);
 flare:
     call.leave(a1, kRandomMultiplier);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.callGuest(8, kMuldi3, kFirstRandom)) return;
 firstRandom:
     call.leave64(v0, call.reg64(v0) + kRandomIncrement);
@@ -8647,7 +8649,7 @@ firstRandom:
     call.leave64(a2, call.reg64(a2) | 0xffffull);
     call.leave64(v1, call.reg64(v0) >> 9);
     call.move(a0, v0);
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) & call.reg64(a2));
     call.leave(v0, 0x3f800000);
     call.leave(a1, kRandomMultiplier);
@@ -8661,7 +8663,7 @@ secondRandom:
     call.leave(a2, 0x7f0000);
     call.leave64(a2, call.reg64(a2) | 0xffffull);
     call.leave64(v1, call.reg64(v0) >> 9);
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) & call.reg64(a2));
     call.leave(v0, 0x3f800000);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
@@ -8725,7 +8727,7 @@ depth:
     call.write<uint32_t>(call.reg(s2) + 0x14, f[0]);
 randomAgain:
     call.leave(a1, kRandomMultiplier);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.callGuest(8, kMuldi3, kThirdRandom)) return;
 thirdRandom:
     call.leave64(v0, call.reg64(v0) + kRandomIncrement);
@@ -8734,7 +8736,7 @@ thirdRandom:
     call.leave64(v1, call.reg64(v0) >> 9);
     call.leave(a0, 0x43800000);
     call.leave64(v1, call.reg64(v1) & call.reg64(a2));
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     call.leave64(v1, call.reg64(v1) | call.reg64(a0));
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
@@ -9194,7 +9196,7 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
     }
     call.open64(0x40, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
     call.leave(v0, 0xffffffff);
-    call.leave(s0, call.read<uint32_t>(sym::RainHandle));
+    call.leave(s0, sdata->RainHandle);
     call.move(s1, a0);
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
     if (call.reg64(s0) != call.reg64(v0))
@@ -9209,7 +9211,7 @@ TMB_ROUTINE(0x1e8238, "particlePrecipitationCreate__Fb", calls, none)
     if (call.callGuest(8, kParticleCreateFx, kCreated)) return;
 created:
     call.move(a0, v0);
-    call.write<uint32_t>(sym::RainHandle, call.reg(a0));
+    sdata->RainHandle = call.reg(a0);
     if (call.reg64(a0) == call.reg64(s0))
         goto done;
     call.leave(v1, 0x2e80);
@@ -9219,7 +9221,7 @@ created:
     call.leave(a1, 0xa);
     call.leave64(a0, call.reg64(a0) | 0xfff0ull);
                 call.leave(t7, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::PrecipitationIsRain, call.reg(s1));
+    sdata->PrecipitationIsRain = call.reg(s1);
     call.leave(v0, call.reg(t7) + 0xc);
     call.write<uint32_t>(call.reg(t7) + 0x2e70, call.reg(a1));
     call.leave64(s0, call.reg64(v0) & call.reg64(a0));
@@ -9273,7 +9275,7 @@ shelter:
     call.leave(t2, 5);
     call.leave(t1, 8);
     call.move(a1, v1);
-    call.write<uint32_t>(sym::globalUnshelteredPrecip, f[0]);
+    sdata->globalUnshelteredPrecip = f[0];
     call.leave(v1, call.reg(v1) << 3);
     call.move(a0, a1);
     call.leave(v1, call.reg(v1) + call.reg(a2));
@@ -9307,16 +9309,16 @@ shelter:
     call.write<uint32_t>(call.reg(t6) + 0x3c, call.reg(t0));
     call.leave(t6, call.reg(t6) + 0x40);
     f[1] = call.read<uint32_t>(0x4fa714); // -0.03f
-    call.write<uint32_t>(sym::oldRainView, call.reg(t6));
+    sdata->oldRainView = call.reg(t6);
     call.leave(t6, call.reg(t6) + 0x40);
     f[0] = call.read<uint32_t>(0x4fa718); // -0.02f
-    call.write<uint32_t>(sym::rainPos, call.reg(t6));
+    sdata->rainPos = call.reg(t6);
     call.leave(t6, call.reg(t6) + 0x10);
-    call.write<uint32_t>(sym::rainThresholds, call.reg(t6));
+    sdata->rainThresholds = call.reg(t6);
     call.leave(t6, call.reg(t6) + 0x10);
     call.write<uint32_t>(call.reg(t6), f[1]);
     call.write<uint32_t>(call.reg(t6) + 4, f[0]);
-    call.write<uint32_t>(sym::rainVel, call.reg(t6));
+    sdata->rainVel = call.reg(t6);
     if (call.reg64(s1) == 0)
         goto snowFall;
     f[0] = call.read<uint32_t>(0x4fa71c); // -1.3f
@@ -9338,10 +9340,10 @@ fallSet:
     call.write<uint32_t>(call.reg(t6) + 8, f[1]);
     call.write<uint32_t>(call.reg(t6) + 0xc, f[2]);
     call.leave(t6, call.reg(t6) + 0x10);
-    call.write<uint32_t>(sym::rainCsMat, call.reg(t6));
+    sdata->rainCsMat = call.reg(t6);
     call.leave(t6, call.reg(t6) + 0x40);
     call.leave(v0, call.reg(t6) + 0xc);
-    call.write<uint32_t>(sym::precipitationPtr, call.reg(v0));
+    sdata->precipitationPtr = call.reg(v0);
     if (call.reg64(s1) == 0)
         goto snowTag;
     call.leave(v0, 0x50000);
@@ -10040,7 +10042,7 @@ clearFlag:
     call.leave(s2, call.read<uint32_t>(call.reg(s3) + 0x2e10));
 frame:
     call.leave64(v0, call.reg64(s2) & 0x1ull);
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (call.reg64(v0) == 0)
         goto notRandom;
     call.leave(a1, kRandomMultiplier);
@@ -10048,7 +10050,7 @@ frame:
     if (call.callGuest(8, kMuldi3, kRandomFrame)) return;
 randomFrame:
     call.leave64(v0, call.reg64(v0) + kRandomIncrement);
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     call.leave64(v0, call.reg64(v0) >> 16);
     call.leave(v1, call.read<uint8_t>((call.reg(s3) + 0x2e44)));
     call.leave64(v0, call.reg64(v0) & 0xffull);
@@ -10545,7 +10547,7 @@ TMB_ROUTINE(0x1e09b8, "linePacketInit__FP13_ParticleType", calls, none)
     call.write<uint32_t>(call.reg(t0) + 0x24, 0);
     call.write<uint32_t>(call.reg(t0) + 0x2c, 0);
     call.leave(t0, call.reg(t0) + 0x30);
-    call.leave(a2, call.read<uint32_t>(sym::colorSequenceMap));
+    call.leave(a2, sdata->colorSequenceMap);
     call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e4c));
     call.write<uint32_t>(call.reg(type) + 0x2e68, 0);
     call.leave(colorCount, call.reg(v0) + 1);
@@ -11494,7 +11496,7 @@ TMB_ROUTINE(0x1e1d98, "stripePacketInit__FP13_ParticleType", calls, none)
     if (call.reg64(v0) == 0)
         goto defaultColor;
     call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e50));
-    call.leave(v1, call.read<uint32_t>(sym::colorSequenceMap));
+    call.leave(v1, sdata->colorSequenceMap);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -11517,7 +11519,7 @@ colorList:
     call.leave64(v0, call.reg64(v0) | 0x4000ull);
     call.leave(v1, call.reg(v1) << 16);
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
-    call.leave(a3, call.read<uint32_t>(sym::colorSequenceMap));
+    call.leave(a3, sdata->colorSequenceMap);
     call.leave64(v1, call.reg64(v1) | call.reg64(a0));
     call.write<uint32_t>(call.reg(cursor), call.reg(v1));
     call.leave(cursor, call.reg(cursor) + 4);
@@ -11791,7 +11793,7 @@ TMB_ROUTINE(0x1e27b0, "sprinePacketInit__FP13_ParticleType", calls, none)
     call.leave(cursor, call.reg(cursor) + 4);
     if (call.reg64(v0) == 0)
         goto colorList;
-    call.leave(v1, call.read<uint32_t>(sym::colorSequenceMap));
+    call.leave(v1, sdata->colorSequenceMap);
     if (call.reg64(a2) == 0)
         goto defaultColor;
     call.leave(v0, call.read<uint32_t>(call.reg(type) + 0x2e50));
@@ -11813,7 +11815,7 @@ oneColor:
 colorList:
     call.leave(a1, call.read<uint32_t>(call.reg(type) + 0x2e50));
     call.leave(a2, call.reg(a2) << 2);
-    call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap));
+    call.leave(v0, sdata->colorSequenceMap);
     call.move(a0, cursor);
     call.leave(a1, call.reg(a1) << 2);
     call.leave(a1, call.reg(a1) + call.reg(v0));
@@ -12660,7 +12662,7 @@ TMB_ROUTINE(0x1e9540, "particleDraw__Fi", calls, none)
         return;
     }
     call.open64(0x310, {{ra, 0x2d0}, {fp, 0x2c0}, {s7, 0x2b0}, {s6, 0x2a0}, {s5, 0x290}, {s4, 0x280}, {s3, 0x270}, {s2, 0x260}, {s1, 0x250}, {s0, 0x240}});
-    call.leave(v0, call.read<uint32_t>(sym::colorSequenceMap));
+    call.leave(v0, sdata->colorSequenceMap);
     call.write<uint32_t>(call.sp() + 0x300, f[24]);
     call.write<uint32_t>(call.sp() + 0x2f8, f[23]);
     call.write<uint32_t>(call.sp() + 0x2f0, f[22]);
@@ -12670,8 +12672,8 @@ TMB_ROUTINE(0x1e9540, "particleDraw__Fi", calls, none)
     if (call.reg64(v0) != 0)
         goto draw;
 waitHier:
-    call.leave(v0, call.read<uint32_t>(sym::objsInPacket));
-    call.leave(v1, call.read<uint32_t>(sym::objsInAlphaPacket));
+    call.leave(v0, sdata->objsInPacket);
+    call.leave(v1, sdata->objsInAlphaPacket);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     if (call.reg64(v0) != 0)
     {
@@ -12749,7 +12751,7 @@ slopeX:
     f[20] = bozo::fmul(ctx, f[0], f[20]);
 clearTables:
     call.leave(fp, call.sp() + 0x100);
-    call.leave(v0, call.read<uint32_t>(sym::fxActiveTop));
+    call.leave(v0, sdata->fxActiveTop);
     call.leave(v1, 0xffffffff);
     call.move(a0, sp);
     call.move(a1, fp);
@@ -12918,7 +12920,7 @@ nextEffect:
         goto effect;
     }
 build:
-    call.leave(s2, call.read<uint32_t>(sym::displayListTop));
+    call.leave(s2, sdata->displayListTop);
     call.leave(s3, 0);
     if (static_cast<int64_t>(call.reg64(s7)) <= 0)
         goto waitHier2;
@@ -13013,8 +13015,8 @@ callTagOut:
         goto queue;
     }
 waitHier2:
-    call.leave(v0, call.read<uint32_t>(sym::objsInPacket));
-    call.leave(v1, call.read<uint32_t>(sym::objsInAlphaPacket));
+    call.leave(v0, sdata->objsInPacket);
+    call.leave(v1, sdata->objsInAlphaPacket);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     if (call.reg64(v0) != 0)
     {
@@ -13297,7 +13299,7 @@ TMB_ROUTINE(0x1e5158, "particleMove__Fv", calls, none)
     default:
         return;
     }
-    call.leave(v0, call.read<uint32_t>(sym::fxActiveTop));
+    call.leave(v0, sdata->fxActiveTop);
     call.open64(0x140, {{ra, 0x100}, {fp, 0xf0}, {s7, 0xe0}, {s6, 0xd0}, {s5, 0xc0}, {s4, 0xb0}, {s3, 0xa0}, {s2, 0x90}, {s1, 0x80}, {s0, 0x70}});
     call.write<uint32_t>(call.sp() + 0x120, f[22]);
     call.write<uint32_t>(call.sp() + 0x130, f[24]);
@@ -13381,7 +13383,7 @@ byKind:
     goto freeCountdown;
 unlinkFirst:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
-    call.write<uint32_t>(sym::fxActiveTop, call.reg(v1));
+    sdata->fxActiveTop = call.reg(v1);
 freeCountdown:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x24));
     call.leave(t1, 0xc);
@@ -13617,7 +13619,7 @@ moveZ:
     f[1] = bozo::fmul(ctx, f[1], f[22]);
     f[0] = call.read<uint32_t>(0x4fa6e8); // -1e-05f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (!bozo::fcond(ctx))
         goto stop;
     call.leave(a1, 0x41c60000);
@@ -13649,7 +13651,7 @@ bounceRandom:
     f[6] = call.read<uint32_t>(call.reg(s2) + 4);
     call.leave64(v1, call.reg64(s6) & 0xcull);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     f[7] = bozo::fadd(ctx, f[7], f[0]);
     f[1] = bozo::fsub(ctx, f[23], f[7]);
     f[0] = bozo::fadd(ctx, f[7], f[23]);
@@ -13810,7 +13812,7 @@ sizeGrow:
 sizeRandom:
     f[20] = call.read<uint32_t>(call.reg(s1) + 0x2e1c);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[24], f[20]));
-    call.leave64(a0, call.read<uint64_t>(sym::seed));
+    call.leave64(a0, sdata->seed);
     if (!bozo::fcond(ctx))
         goto sizeKeep;
     call.leave(a1, 0x41c60000);
@@ -13833,7 +13835,7 @@ sizeRandomDrawn:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
     f[0] = bozo::fsub(ctx, f[20], f[2]);
     f[1] = call.reg(v1);
-    call.write<uint64_t>(sym::seed, call.reg64(v0));
+    sdata->seed = call.reg64(v0);
     f[1] = bozo::fsub(ctx, f[1], f[23]);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
@@ -14133,7 +14135,7 @@ free:
     goto freeLink;
 freeUnlinkFirst:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
-    call.write<uint32_t>(sym::fxActiveTop, call.reg(v1));
+    sdata->fxActiveTop = call.reg(v1);
 freeLink:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x24));
     call.leave(t1, 0xc);
@@ -14159,7 +14161,7 @@ linkNext:
 linkLast:
     call.leave(a3, call.reg(t0) + 4);
 pushInactive:
-    call.leave(v1, call.read<uint32_t>(sym::fxInactiveTop));
+    call.leave(v1, sdata->fxInactiveTop);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(t1)));
     if (call.reg64(v1) == call.reg64(t2))
         goto pushed;
@@ -14173,7 +14175,7 @@ pushed:
     call.leave(v1, call.reg(a1) + call.reg(t0));
     call.write<uint32_t>(call.reg(v1), 0);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x24));
-    call.write<uint32_t>(sym::fxInactiveTop, call.reg(v0));
+    sdata->fxInactiveTop = call.reg(v0);
 next:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x28));
 nextId:

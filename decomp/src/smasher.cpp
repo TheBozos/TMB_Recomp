@@ -1,5 +1,7 @@
 // TMB decompilation: smasher. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -246,10 +248,10 @@ afterMathfDist2:
     if (call.reg64(v0) != 0)
         goto carDone;
     call.write<uint8_t>(call.reg(s0) + 0x481, 0);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a1, call.reg(s0) + 0x1a0);
     call.leave(a3, call.read<uint32_t>(call.reg(s3) + 0x40));
     call.leave(a2, 2);
@@ -265,7 +267,7 @@ afterDispatchHit:
         goto carDone;
     }
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20c0));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kReattachCamera, kAfterReattachCamera)) return;
 afterReattachCamera:
     call.write<uint32_t>(call.reg(s1), 0);
@@ -379,12 +381,12 @@ takeSlot:
     call.write<uint32_t>(call.reg(s0), call.reg(s2));
     call.leave(v0, 1);
     call.write<uint8_t>(call.reg(s2) + 0x481, call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
     call.leave(a1, call.read<uint32_t>(call.reg(s0)));
     call.leave(a2, 0xf);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(v1, call.reg(a1) + 0x1d0);
     call.leave(t0, call.read<uint32_t>(call.reg(a1) + 0x20b0));
     call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x40));
@@ -453,7 +455,7 @@ checkCamera:
         call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
         goto exit;
     }
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x150000);
     call.leave64(v0, call.reg64(v0) | 0x370ull);
     call.leave(at, 0xc3480000); // -200.0f
@@ -479,7 +481,7 @@ afterTransform:
 afterMathfAddVector:
     call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x20c0));
     call.move(a2, s0);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(s1) + call.reg(v0));
     call.write<uint32_t>(call.reg(v0), call.reg(s2));
@@ -687,7 +689,7 @@ releaseCar:
         goto releaseNext;
     }
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x20c0));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.callGuest(8, kReattachCamera, kAfterReattachCamera)) return;
 afterReattachCamera:
     call.write<uint32_t>(call.reg(s0), 0);

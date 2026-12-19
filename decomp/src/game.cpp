@@ -1,6 +1,8 @@
 // TMB decompilation: game, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -404,15 +406,15 @@ TMB_ROUTINE(0x12ea70, "Init__7TheGame", calls, none)
     call.leave(v1, 5);
     call.leave(a2, call.arg(0) + 0x1b0000);
     call.leave(a1, 0x20);
-    call.write<uint32_t>(sym::smcColorB, 5);
+    sdata->smcColorB = 5;
     call.leave(a0, 0);
-    call.write<uint32_t>(sym::smcColorA, 0x20);
+    sdata->smcColorA = 0x20;
     call.write<uint32_t>(call.reg(a2) + 0x4038, 0);
-    call.write<uint32_t>(sym::smcColorR, 5);
-    call.write<uint32_t>(sym::smcColorG, 5);
-    call.write<uint32_t>(sym::smcPrevious, 0);
-    call.write<uint32_t>(sym::smcCurrent, 0);
-    call.write<uint32_t>(sym::smcEchoEnabled, 0);
+    sdata->smcColorR = 5;
+    sdata->smcColorG = 5;
+    sdata->smcPrevious = 0;
+    sdata->smcCurrent = 0;
+    sdata->smcEchoEnabled = 0;
     call.jumpGuest(kMathfRandInit);
 }
 TMB_WAITS(0x12ea70);
@@ -470,7 +472,7 @@ TMB_ROUTINE(0x133e68, "SetGravity__7TheGamef", calls, none)
         if (call.checkpoint(32, kNext))
             return;
     }
-    call.write<uint32_t>(sym::oldGravity, f[0]);
+    sdata->oldGravity = f[0];
 }
 TMB_RESUMES(0x133e68, 0x133e88u);
 
@@ -857,13 +859,13 @@ TMB_ROUTINE(0x131b30, "gameCameraOffsetCallback__FPv", calls, none)
     if (call.from != kSet)
     {
         call.open64(0x10, {{ra, 0}});
-        call.leave(a0, call.read<uint32_t>(sym::game));
-        call.leave(a1, call.read<uint32_t>(sym::cameraToTweak));
+        call.leave(a0, sdata->game);
+        call.leave(a1, sdata->cameraToTweak);
         if (call.callGuest(8, kSetCameraOffsets, kSet))
             return;
     }
-    call.leave(v0, call.read<uint32_t>(sym::cameraAddHeight));
-    call.write<uint32_t>(sym::oldCameraAddHeight, call.reg(v0));
+    call.leave(v0, sdata->cameraAddHeight);
+    sdata->oldCameraAddHeight = call.reg(v0);
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x131b30, 0x131b48u);
@@ -895,7 +897,7 @@ TMB_ROUTINE(0x131b60, "SetCameraOffsets__7TheGamei", calls, none)
     case kCollisionsChecked: goto collisionsChecked;
     default: break;
     }
-    f[16] = call.read<uint32_t>(sym::cameraPitch);
+    f[16] = sdata->cameraPitch;
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     f[0] = call.read<uint32_t>(kPi);
     call.leave(v0, kGameCamera);
@@ -904,29 +906,29 @@ TMB_ROUTINE(0x131b60, "SetCameraOffsets__7TheGamei", calls, none)
     f[16] = bozo::fmul(ctx, f[16], f[0]);
     call.leave(s1, call.arg(0) + kGameCamera);
     call.move(s0, a1);
-    f[12] = call.read<uint32_t>(sym::cameraMinYOffset);
+    f[12] = sdata->cameraMinYOffset;
     f[16] = bozo::fdiv(ctx, f[16], f[1]);
-    f[13] = call.read<uint32_t>(sym::cameraZOffset);
-    f[14] = call.read<uint32_t>(sym::cameraMaxHeadingDiff);
-    f[15] = call.read<uint32_t>(sym::cameraTransSmoother);
+    f[13] = sdata->cameraZOffset;
+    f[14] = sdata->cameraMaxHeadingDiff;
+    f[15] = sdata->cameraTransSmoother;
     f[17] = 0;
     call.move(a0, s1);
     if (call.callGuest(8, kCameraSetOffsets, kOffsetsSet))
         return;
 offsetsSet:
-    call.leave(a2, call.read<uint32_t>(sym::cameraCollisions));
+    call.leave(a2, sdata->cameraCollisions);
     call.move(a0, s1);
-    call.leave(a3, call.read<uint32_t>(sym::cameraHAT));
+    call.leave(a3, sdata->cameraHAT);
     call.move(a1, s0);
-    f[12] = call.read<uint32_t>(sym::cameraCollisionSmoother);
+    f[12] = sdata->cameraCollisionSmoother;
     call.leave(a2, call.reg64(a2) != 0);
     call.leave(a3, call.reg64(a3) != 0);
     if (call.callGuest(8, kCheckCameraCollisions, kCollisionsChecked))
         return;
 collisionsChecked:
-    call.leave(v0, call.read<uint32_t>(sym::cameraAddHeight));
+    call.leave(v0, sdata->cameraAddHeight);
     call.leave(s0, call.reg(s0) << 2);
-    call.leave(v1, call.read<uint32_t>(sym::cameraSlopeAdjust));
+    call.leave(v1, sdata->cameraSlopeAdjust);
     call.leave(a0, call.reg(s1) + call.reg(s0));
     call.leave(v0, call.reg64(v0) != 0);
     call.move(s1, a0);
@@ -1523,7 +1525,7 @@ TMB_ROUTINE(0x134448, "gameAttractModeInit__7TheGame", calls, none)
         call.leave(v0, call.read<uint32_t>(base + 0x28c0));
         call.write<uint32_t>(base + 0x3fd0, 0);
         call.write<uint32_t>(base + 0x3fd4, 0);
-        call.write<uint32_t>(sym::aiEnableDrivingMode, call.reg(a2));
+        sdata->aiEnableDrivingMode = call.reg(a2);
         call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x20b8));
         if (call.callGuest(8, kInitCamera, kCameraSet))
             return;
@@ -2368,7 +2370,7 @@ TMB_ROUTINE(0x130fc8, "FodderParse__7TheGameP9_hierhead", calls, none)
         if (from == kLoop)
         {
             call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 10);
-            call.leave(a0, call.read<uint32_t>(sym::game));
+            call.leave(a0, sdata->game);
             if (call.reg64(v0) == 0)
                 break;
             call.move(a1, s2);
@@ -2401,7 +2403,7 @@ TMB_ROUTINE(0x130fc8, "FodderParse__7TheGameP9_hierhead", calls, none)
         else
         {
             const bool under = call.reg64(v0) != 0;
-            call.leave(a0, call.read<uint32_t>(sym::game));
+            call.leave(a0, sdata->game);
             if (!under)
                 return restore();
             call.move(a1, s2);
@@ -2415,7 +2417,7 @@ TMB_ROUTINE(0x130fc8, "FodderParse__7TheGameP9_hierhead", calls, none)
     {
         call.move(a2, s2);
         call.leave(a3, call.reg(s5) + 1);
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         call.move(a1, v0);
         restore();
         call.jumpGuest(kAddFodder);
@@ -2457,7 +2459,7 @@ TMB_ROUTINE(0x131a10, "gameCheckNumFodder__7TheGame", calls, none)
     };
     if (from == kChanged)
     {
-        call.leave(v0, call.read<uint32_t>(sym::newNumFodder));
+        call.leave(v0, sdata->newNumFodder);
         return finish();
     }
     bool told = false; // the mode check reached
@@ -2467,7 +2469,7 @@ TMB_ROUTINE(0x131a10, "gameCheckNumFodder__7TheGame", calls, none)
         call.leave(v0, 0x1b0000);
         call.move(s3, a0);
         call.leave(a1, call.reg(s3) + call.reg(v0));
-        call.leave(a0, call.read<uint32_t>(sym::newNumFodder));
+        call.leave(a0, sdata->newNumFodder);
         call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x3dc8));
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a0)));
         call.move(s0, v1);
@@ -2505,7 +2507,7 @@ TMB_ROUTINE(0x131a10, "gameCheckNumFodder__7TheGame", calls, none)
             if (call.callGuest(8, kEnable, kEnabled))
                 return;
         }
-        call.leave(v0, call.read<uint32_t>(sym::newNumFodder));
+        call.leave(v0, sdata->newNumFodder);
         call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
         const bool more = call.reg64(v0) != 0;
         call.leave(s1, call.reg(s1) + 0x2d00);
@@ -2556,16 +2558,16 @@ TMB_ROUTINE(0x131a10, "gameCheckNumFodder__7TheGame", calls, none)
     call.leave(s0, call.reg(s3) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x3db0));
     const bool highway = call.reg64(v1) == call.reg64(a0);
-    call.leave(v0, call.read<uint32_t>(sym::newNumFodder));
+    call.leave(v0, sdata->newNumFodder);
     if (!highway)
         return finish();
     call.leave(a0, 0x154e30);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x28e8));
-    call.leave(a2, call.read<uint32_t>(sym::newNumFodder));
+    call.leave(a2, sdata->newNumFodder);
     call.leave(a0, call.reg(s3) + call.reg(a0));
     if (call.callGuest(8, kChangeFodder, kChanged))
         return;
-    call.leave(v0, call.read<uint32_t>(sym::newNumFodder));
+    call.leave(v0, sdata->newNumFodder);
     finish();
 }
 TMB_RESUMES(0x131a10, 0x131a58u, 0x131a6cu, 0x131aa0u, 0x131aacu, 0x131ac8u, 0x131b0cu);
@@ -2762,7 +2764,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
         if (from == kLoop)
         {
             call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 10);
-            call.leave(a0, call.read<uint32_t>(sym::game));
+            call.leave(a0, sdata->game);
             if (call.reg64(v0) == 0)
                 break;
             call.move(a1, s2);
@@ -2793,7 +2795,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
         else
         {
             const bool under = call.reg64(v0) != 0;
-            call.leave(a0, call.read<uint32_t>(sym::game));
+            call.leave(a0, sdata->game);
             from = kAttached;
             if (under)
             {
@@ -2811,7 +2813,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
         call.move(s6, v0);
         call.leave(v1, call.reg(s7) + call.reg(v1));
         call.leave(a3, call.reg(s4) + 1);
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         call.move(a2, s2);
         call.write<uint32_t>(call.reg(v1) + 0x3fd8, call.reg(a3));
         call.move(a1, s6);
@@ -2912,7 +2914,7 @@ TMB_ROUTINE(0x130d00, "AddVehicle__7TheGameP3_csii", calls, none)
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t0)));
         call.leave(s0, call.reg(a0) + call.reg(v1));
         call.write<uint32_t>(call.reg(s0) + 0x20a4, call.reg(a3));
-        call.leave(a0, call.read<uint32_t>(sym::interactives));
+        call.leave(a0, sdata->interactives);
         call.leave(a3, call.reg(s3) + 0x10);
         call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x3db4));
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(t0)));
@@ -2996,7 +2998,7 @@ TMB_ROUTINE(0x131100, "AddFodder__7TheGameP3_csii", calls, none)
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t0)));
         call.leave(s1, call.reg(a0) + call.reg(v1));
         call.write<uint32_t>(call.reg(s1) + 0x20a4, call.reg(a3));
-        call.leave(a0, call.read<uint32_t>(sym::interactives));
+        call.leave(a0, sdata->interactives);
         call.leave(a3, call.reg(s3) + 0x10);
         call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x3db4));
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(t0)));
@@ -3237,7 +3239,7 @@ vehicle:
     }
     call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x6650));
 otherMode:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     if (call.reg64(a1) != call.reg64(s5))
         goto cleanUpAlways;
     call.leave(v1, 0x10000);
@@ -3337,7 +3339,7 @@ TMB_ROUTINE(0x134a58, "gameOpenAsylum__7TheGamei", calls, none)
     default:
         return;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x150000);
     call.leave64(v0, call.reg64(v0) | 0xba50ull);
     call.leave(v1, 0x150000);
@@ -4495,7 +4497,7 @@ onePlayerFirstOther:
     call.jumpGuest(kViewCreate);
     return;
 splitScreen:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(s1, 0x1b0000);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
@@ -4617,7 +4619,7 @@ TMB_ROUTINE(0x131600, "InitializeFodderCars__7TheGame", calls, none)
         return;
     }
     call.open64(0x80, {{s3, 0x30}, {s2, 0x20}, {ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s1, 0x10}, {s0, 0}});
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(a1, 0x1b0000);
     call.leave(v1, call.reg(v1) + call.reg(a1));
     call.move(s2, a0);
@@ -4686,13 +4688,13 @@ fewPlayers:
         call.leave(s0, call.read<uint32_t>(call.reg(a0) + 0x3dc8));
         goto recheck;
     }
-    call.leave(s0, call.read<uint32_t>(sym::numHighwayFodder));
+    call.leave(s0, sdata->numHighwayFodder);
 recheck:
-    call.write<uint32_t>(sym::newNumFodder, 0);
+    sdata->newNumFodder = 0;
     call.move(a0, s2);
     if (call.callGuest(8, kGameCheckNumFodder, kFirstCheck)) return;
 firstCheck:
-    call.write<uint32_t>(sym::newNumFodder, call.reg(s0));
+    sdata->newNumFodder = call.reg(s0);
     call.move(a0, s2);
     if (call.callGuest(8, kGameCheckNumFodder, kSecondCheck)) return;
 secondCheck:
@@ -4701,7 +4703,7 @@ secondCheck:
 placeCars:
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x3db4));
     call.leave(s0, 0);
-    call.write<uint32_t>(sym::numHighwayFodder, 0);
+    sdata->numHighwayFodder = 0;
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto counted;
     call.move(s4, a0);
@@ -4743,7 +4745,7 @@ withinCount:
         if (c)
             goto next;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) == 0)
         goto placeOffHighway;
     call.move(a1, s3);
@@ -4751,9 +4753,9 @@ withinCount:
     call.leave(a3, 1);
     if (call.callGuest(8, kSetFodderCar, kHighwayPlaced)) return;
 highwayPlaced:
-    call.leave(v0, call.read<uint32_t>(sym::numHighwayFodder));
+    call.leave(v0, sdata->numHighwayFodder);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(sym::numHighwayFodder, call.reg(v0));
+    sdata->numHighwayFodder = call.reg(v0);
     goto placed;
 placeOffHighway:
     call.move(a1, s3);
@@ -4775,15 +4777,15 @@ nextCounted:
     }
 counted:
     call.leave(v0, 0x1b0000);
-    call.write<uint32_t>(sym::maxNumFodder, call.reg(s3));
+    sdata->maxNumFodder = call.reg(s3);
     call.leave(a2, call.reg(s2) + call.reg(v0));
-    call.write<uint32_t>(sym::newNumFodder, call.reg(s3));
+    sdata->newNumFodder = call.reg(s3);
     call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x3db0));
     call.leave(v0, 2);
     call.write<uint32_t>(call.reg(a2) + 0x3dc8, call.reg(s3));
     if (call.reg64(v1) != call.reg64(v0))
         goto directorReady;
-    call.leave(v0, call.read<uint32_t>(sym::numHighwayFodder));
+    call.leave(v0, sdata->numHighwayFodder);
     call.leave(a0, 0x150000);
     call.leave(a1, 0x150000);
     call.leave64(a0, call.reg64(a0) | 0x4e30ull);
@@ -4792,7 +4794,7 @@ counted:
     call.leave(a1, call.reg(s2) + call.reg(a1));
     call.leave(a0, call.reg(s2) + call.reg(a0));
     call.move(a3, v0);
-    call.write<uint32_t>(sym::newNumFodder, call.reg(v0));
+    sdata->newNumFodder = call.reg(v0);
     if (call.callGuest(8, kTrafficDirectorInit, kDirectorReady)) return;
 directorReady:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
@@ -5215,7 +5217,7 @@ lit:
     call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x28b0));
     if (call.callGuest(8, kDriverSetPlayerToHunt, kHunting)) return;
 hunting:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 3);
     call.write<uint32_t>(call.reg(s1) + 0x4034, call.reg(s6));
     call.leave(v0, call.reg(v0) + call.reg(s5));
@@ -6276,7 +6278,7 @@ TMB_ROUTINE(0x1346c0, "gameOpenCityCorridor__7TheGamei", calls, none)
     default:
         return;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x150000);
     call.leave64(v0, call.reg64(v0) | 0xba50ull);
     call.leave(v1, 0x150000);
@@ -6776,13 +6778,13 @@ pathPicked:
     call.move(a1, v0);
     goto checkRange;
 givenPath:
-    call.leave(v1, call.read<uint32_t>(sym::transitionPath));
+    call.leave(v1, sdata->transitionPath);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     call.move(a1, v1);
     if (call.reg64(v0) == 0)
         goto checkRange;
-    call.write<uint32_t>(sym::transitionPath, 0);
+    sdata->transitionPath = 0;
     call.leave(v1, 0);
     call.move(a1, v1);
 checkRange:
@@ -7185,7 +7187,7 @@ read:
     call.leave(a0, call.reg(s4) + call.reg(a0));
     if (call.callGuest(8, kInitAmbientSound, kAmbientReady)) return;
 ambientReady:
-    call.leave(v0, call.read<uint32_t>(sym::commandLineLevelSelected));
+    call.leave(v0, sdata->commandLineLevelSelected);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0x1b0000);
@@ -7571,7 +7573,7 @@ healthStandsReady:
     call.leave(a0, call.reg(s3) + call.reg(a0));
     if (call.callGuest(8, kResetAllPickups, kPickupsReset)) return;
 pickupsReset:
-    call.leave(a0, call.read<uint32_t>(sym::destructibles));
+    call.leave(a0, sdata->destructibles);
     if (call.callGuest(8, kResetDestructs, kDestructsReset)) return;
 destructsReset:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x3db8));
@@ -7659,7 +7661,7 @@ debris:
     call.write<uint32_t>(call.reg(s0) + 0x4034, call.reg(v0));
     if (call.callGuest(8, kDebrisInitForReplay, kDebrisReset)) return;
 debrisReset:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x190000);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
@@ -7784,7 +7786,7 @@ checkWord:
     call.leave64(a0, call.reg64(a0) | 0x8000ull);
     call.leave(v0, call.reg(s3) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3e40));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     if (call.reg64(v1) == 0)
         goto restoreCodes;
     call.leave(v1, 1);
@@ -7803,7 +7805,7 @@ checkShell:
     call.leave(v0, 0x1b0000);
     if (call.reg64(v1) != 0)
         goto checkMode3;
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
     call.leave(a0, 0);
@@ -7838,7 +7840,7 @@ checkMode3:
     call.leave(v0, 0x1b0000);
     if (call.reg64(v1) != call.reg64(a0))
         goto checkMode1;
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
     call.leave(a0, 0);
@@ -7870,7 +7872,7 @@ checkMode1:
     call.leave(a0, 1);
     call.leave(v0, call.reg(s3) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     if (call.reg64(v1) != call.reg64(a0))
         goto restoreCodes;
     call.leave(v0, 0x10000);
@@ -8448,7 +8450,7 @@ weightScaled:
 weightFloat:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     call.leave(a0, 0x1b0000);
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0x2a50ull);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a2, call.read<uint16_t>((call.reg(s0) + 4)));
@@ -8672,7 +8674,7 @@ TMB_ROUTINE(0x12f258, "InitAfterDbLoad__7TheGame", calls, none)
         return;
     }
     call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, call.reg(a1) + call.reg(v0));
@@ -8839,7 +8841,7 @@ copyAggressive:
     call.leave64(a0, call.reg64(a0) | 0x91b0ull);
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x3ff0));
     call.leave(a0, call.reg(s2) + call.reg(a0));
-    call.write<uint32_t>(sym::aiAggressiveTweak, call.reg(v0));
+    sdata->aiAggressiveTweak = call.reg(v0);
     if (call.callGuest(8, kFodderDriverInit, kFodderDriverReady)) return;
 fodderDriverReady:
     call.leave(a0, 0x190000);
@@ -8910,7 +8912,7 @@ waterTowerReady:
     call.leave(a0, call.reg(s2) + call.reg(a0));
     if (call.callGuest(8, kInitFerrisWheelAfter, kFerrisWheelReady)) return;
 ferrisWheelReady:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode1:
     call.leave(s0, 0x160000);
@@ -8941,7 +8943,7 @@ clapperHitsCleared:
     call.leave(a0, call.reg(s2) + call.reg(a0));
     if (call.callGuest(8, kSmashersInit, kSmashersReady)) return;
 smashersReady:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode2:
     call.leave(a0, 0x160000);
@@ -8949,7 +8951,7 @@ mode2:
     call.leave(a0, call.reg(s2) + call.reg(a0));
     if (call.callGuest(8, kFreewayInitAfter, kFreewayReady)) return;
 freewayReady:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode3:
     call.leave(a0, 0x160000);
@@ -8962,7 +8964,7 @@ prisonReady:
     call.leave(a0, call.reg(s2) + call.reg(a0));
     if (call.callGuest(8, kInitBlimpAfter, kBlimpReady)) return;
 blimpReady:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode5:
     call.leave(a0, 0x1a0000);
@@ -8993,7 +8995,7 @@ gasTank0Ready:
     call.leave(a0, call.reg(s2) + call.reg(a0));
     if (call.callGuest(8, kInitGasTankAfter, kGasTank1Ready)) return;
 gasTank1Ready:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode6:
     call.leave(a0, 0x160000);
@@ -9001,7 +9003,7 @@ mode6:
     call.leave(a0, call.reg(s2) + call.reg(a0));
     if (call.callGuest(8, kHighwayLoopInitAfter, kHighwayLoopReady)) return;
 highwayLoopReady:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode7:
     call.leave(s0, 0x160000);
@@ -9022,7 +9024,7 @@ clappers7Ready:
     call.move(a0, s0);
     if (call.callGuest(8, kClapperClearHits, kClappers7HitsCleared)) return;
 clappers7HitsCleared:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode10:
     call.leave(s0, 0x160000);
@@ -9034,12 +9036,12 @@ elevator10Ready:
     call.move(a0, s0);
     if (call.callGuest(8, kElevatorClearHits, kElevator10HitsCleared)) return;
 elevator10HitsCleared:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode11:
      if (call.callGuest(8, kFogClearSlavedToBg, kFogCleared)) return;
 fogCleared:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode12:
     call.leave(a0, 0x1a0000);
@@ -9047,17 +9049,17 @@ mode12:
     call.leave(a0, call.reg(s2) + call.reg(a0));
     if (call.callGuest(8, kInitDriveInAfter, kDriveInReady)) return;
 driveInReady:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode8:
      if (call.callGuest(8, kDeath2InitAfter, kDeath2Ready)) return;
 death2Ready:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode15:
      if (call.callGuest(8, kPrisonShipInitAfter, kPrisonShipReady)) return;
 prisonShipReady:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto lights;
 mode20:
     call.leave(v0, 0x1a0000);
@@ -9070,7 +9072,7 @@ mode20:
         goto boss;
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto lights;
     }
@@ -9080,7 +9082,7 @@ boss:
     call.leave(a0, call.reg(s2) + call.reg(a0));
     if (call.callGuest(8, kInitBossAfter, kModeDone)) return;
 modeDone:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
 lights:
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(a0));
@@ -9388,7 +9390,7 @@ cleared1466d0:
     call.leave(a2, call.reg(a0) + 0x3e60);
     call.write<uint32_t>(call.reg(s0) + 0x4030, call.reg(s3));
     call.write<uint32_t>(call.reg(s0) + 0x4034, call.reg(s3));
-    call.write<uint32_t>(sym::sweetToothSpecialActive, 0);
+    sdata->sweetToothSpecialActive = 0;
     if (call.callGuest(8, kAttractorPointsInitBeforeDbLoad, kAttractorsReady)) return;
 attractorsReady:
     call.leave(a0, 0x150000);
@@ -9414,10 +9416,10 @@ particlesReady:
 filesReady:
      if (call.callGuest(8, kAnimationInitGlobal, kAnimationReady)) return;
 animationReady:
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     if (call.callGuest(8, kInteractivesInit, kInteractivesReady)) return;
 interactivesReady:
-    call.leave(a0, call.read<uint32_t>(sym::destructibles));
+    call.leave(a0, sdata->destructibles);
     if (call.callGuest(8, kDestructiblesInit, kDestructiblesReady)) return;
 destructiblesReady:
     f[12] = f[20];
@@ -9460,7 +9462,7 @@ twoViews:
     call.leave(a0, 1);
     goto createSide;
 mode6Views:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(s0, 0x1b0000);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
@@ -9486,7 +9488,7 @@ view2:
     call.leave(a1, 3);
     if (call.callGuest(8, kViewCreate, kView3)) return;
 view3:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x140000);
     call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
     call.leave(v0, call.reg(v0) + call.reg(s0));
@@ -9585,12 +9587,12 @@ aiGlobals:
     call.leave(a0, call.reg(s1) + call.reg(a0));
     call.write<uint32_t>(call.reg(v0) + 0x3d7c, f[1]);
     call.leave(s2, 0);
-    call.write<uint32_t>(sym::aiEnableDrivingMode, call.reg(a1));
-    call.write<uint32_t>(sym::oldEnableAI, call.reg(v1));
-    call.write<uint32_t>(sym::transitionPath, 0);
-    call.write<uint32_t>(sym::aiDrivingMode, call.reg(a1));
-    call.write<uint32_t>(sym::enableAI, call.reg(v1));
-    call.write<uint32_t>(sym::fodderDrivingMode, call.reg(v1));
+    sdata->aiEnableDrivingMode = call.reg(a1);
+    sdata->oldEnableAI = call.reg(v1);
+    sdata->transitionPath = 0;
+    sdata->aiDrivingMode = call.reg(a1);
+    sdata->enableAI = call.reg(v1);
+    sdata->fodderDrivingMode = call.reg(v1);
     if (call.callGuest(8, kInitWeaponsBefore, kWeaponsReady)) return;
 weaponsReady:
     call.leave(a0, 0x190000);
@@ -10269,7 +10271,7 @@ checkReturn:
     call.leave(v1, 0x1b0000);
     if (call.reg64(a0) != 0)
         goto reorder;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -10357,7 +10359,7 @@ checkDrivingBase:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s4) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
-    call.leave(v0, call.read<uint32_t>(sym::aiEnableDrivingMode));
+    call.leave(v0, sdata->aiEnableDrivingMode);
     if (call.reg64(v1) != 0)
         goto driving;
 attract:
@@ -10442,7 +10444,7 @@ otherCar:
         call.leave(a1, call.read<uint32_t>(call.reg(s1)));
         goto clearFields;
     }
-    call.leave(a1, call.read<uint32_t>(sym::aiEnableDrivingMode));
+    call.leave(a1, sdata->aiEnableDrivingMode);
     if (call.callGuest(8, kDriverSetDrivingMode, kDrivingModeReset)) return;
 drivingModeReset:
     call.leave(v0, call.reg64(s3) < 0x2ull);
@@ -10471,7 +10473,7 @@ alternate:
     call.leave(a1, call.read<uint32_t>(call.reg(s1)));
 clearFields:
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x2004));
-    call.leave(v1, call.read<uint32_t>(sym::aiEnableDrivingMode));
+    call.leave(v1, sdata->aiEnableDrivingMode);
     if (call.reg64(a0) == 0)
         goto nextReset;
     call.leave(v0, 4);
@@ -10593,7 +10595,7 @@ calmCar:
         call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x3dc0));
         goto nextCalm;
     }
-    call.leave(a1, call.read<uint32_t>(sym::aiEnableDrivingMode));
+    call.leave(a1, sdata->aiEnableDrivingMode);
     if (call.callGuest(8, kDriverSetDrivingMode, kHuntEnded)) return;
 huntEnded:
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x3dc0));
@@ -11026,7 +11028,7 @@ TMB_ROUTINE(0x12fe28, "Update__7TheGame", calls, none)
     }
      if (call.callGuest(8, kGameInitFirstFrame, kFirstFrameDone)) return;
 firstFrameDone:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
@@ -11049,7 +11051,7 @@ startMessageCall:
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kStartMessage)) return;
 startMessage:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v1, 0x14);
     call.leave(a1, call.reg(a0) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x3db0));
@@ -11167,7 +11169,7 @@ burningManUpdated:
     call.move(a0, s2);
     if (call.callGuest(8, kGameCheckTriggerTree, kTriggersChecked)) return;
 triggersChecked:
-    call.leave(a0, call.read<uint32_t>(sym::destructibles));
+    call.leave(a0, sdata->destructibles);
     if (call.callGuest(8, kDestructiblesUpdate, kDestructiblesUpdated)) return;
 destructiblesUpdated:
     call.leave(v0, 0x1b0000);
@@ -11453,14 +11455,14 @@ stadium:
     }
     {
         const bool c = call.reg64(a1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::colGrid));
+        call.leave(v0, sdata->colGrid);
         if (c)
             goto cellCheck;
     }
 stadiumForceFieldCall:
      if (call.callGuest(8, kForceFieldUpdate, kStadiumForceField)) return;
 stadiumForceField:
-    call.leave(v0, call.read<uint32_t>(sym::colGrid));
+    call.leave(v0, sdata->colGrid);
 cellCheck:
     call.leave(a0, 0x1a0000);
     if (call.reg64(v0) == 0)
@@ -11593,7 +11595,7 @@ prisonShipUpdated:
     call.leave(a0, 0x1a0000);
     goto debris;
 boss:
-    call.leave(v0, call.read<uint32_t>(sym::enableAI));
+    call.leave(v0, sdata->enableAI);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x1a0000);

@@ -1,6 +1,8 @@
 // TMB decompilation: timberdebris, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -209,7 +211,7 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
         call.leave(t0, 0);
         f[14] = call.read<uint32_t>(kBlowSpeed);
         call.leave(a3, cs + 0x60);
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         call.leave(a2, cs + 0x10);
         f[13] = f[12];
         f[15] = f[14];

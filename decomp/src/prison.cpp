@@ -1,6 +1,8 @@
 // TMB decompilation: prison, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -481,7 +483,7 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     }
     case kPortCreated:
         call.move(a0, v0);
-        call.write<uint32_t>(sym::portHandle, call.reg(v0));
+        sdata->portHandle = call.reg(v0);
         if (call.callGuest(8, kParticleGetParticle, kPortGot))
             return;
         [[fallthrough]];
@@ -491,7 +493,7 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
         f[0] = call.read<uint32_t>(kStarbRow0);
         f[1] = call.read<uint32_t>(kStarbRow1);
         f[2] = call.read<uint32_t>(kStarbRow2);
-        call.write<uint32_t>(sym::portPartic_4fbdf4, call.reg(v0));
+        sdata->portPartic_4fbdf4 = call.reg(v0);
         call.write<uint32_t>(frame + 0x14, f[0]);
         call.write<uint32_t>(frame + 0x20, f[1]);
         call.write<uint32_t>(frame + 0x30, f[2]);
@@ -501,7 +503,7 @@ TMB_ROUTINE(0x157b00, "InitForReplay__6Prison", calls, none)
     }
     case kStarbCreated:
         call.move(a0, v0);
-        call.write<uint32_t>(sym::starbHandle, call.reg(v0));
+        sdata->starbHandle = call.reg(v0);
         if (call.callGuest(8, kParticleGetParticle, kStarbGot))
             return;
         break;
@@ -542,9 +544,9 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     };
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    const uint32_t handle = call.read<uint32_t>(sym::portHandle);
+    const uint32_t handle = sdata->portHandle;
     call.leave(v1, handle);
-    const uint32_t count = call.read<uint32_t>(sym::count_4fb9c8);
+    const uint32_t count = sdata->count_4fb9c8;
     if (handle == 0xffffffffu)
     {
         call.leave(v0, count);
@@ -578,7 +580,7 @@ TMB_ROUTINE(0x157fc0, "prisonUpdateBowWaves__Fv", leaf, none)
     call.write<uint32_t>(starb + 4, f[5]);
     call.write<uint32_t>(port + 4, f[5]);
     const uint32_t starbPartic = call.read<uint32_t>(sym::starbPartic_4fbdf8);
-    const uint32_t portPartic = call.read<uint32_t>(sym::portPartic_4fbdf4);
+    const uint32_t portPartic = sdata->portPartic_4fbdf4;
     uint32_t atValue = 0x442f0000u;
     f[0] = 0;
     if (!bozo::fcond(ctx))
@@ -634,7 +636,7 @@ TMB_ROUTINE(0x157e80, "prisonAddNode__6PrisoniP9_hierhead", calls, none)
     {
         if (id >= 10201)
         {
-            const uint32_t game = call.read<uint32_t>(sym::game);
+            const uint32_t game = sdata->game;
             call.leave(v0, game);
             call.leave(a2, node);
             call.leave(a0, game + kBlimp);
@@ -643,7 +645,7 @@ TMB_ROUTINE(0x157e80, "prisonAddNode__6PrisoniP9_hierhead", calls, none)
         }
         if (id == 10016 || (id < 10017 && id == 10014))
         {
-            const uint32_t game = call.read<uint32_t>(sym::game);
+            const uint32_t game = sdata->game;
             call.leave(v0, game);
             call.leave(a1, node);
             call.leave(a0, game + kHelicopters);
@@ -652,7 +654,7 @@ TMB_ROUTINE(0x157e80, "prisonAddNode__6PrisoniP9_hierhead", calls, none)
         }
         if (id < 10017)
         {
-            call.leave(v0, call.read<uint32_t>(sym::game));
+            call.leave(v0, sdata->game);
             return;
         }
         call.leave(v0, 10200);
@@ -761,7 +763,7 @@ waved:
         f[1] = 0x44fa0000u; // 2000
         f[0] = call.read<uint32_t>(island + 0x14);
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-        call.leave(a0, call.read<uint32_t>(sym::portHandle));
+        call.leave(a0, sdata->portHandle);
         if (!bozo::fcond(ctx))
             goto sink;
         call.leave(s1, 0xffffffffu);
@@ -770,11 +772,11 @@ waved:
             if (call.callGuest(8, kParticleKillFx, kKilledPort))
                 return;
         killedPort:
-            call.leave(a0, call.read<uint32_t>(sym::starbHandle));
+            call.leave(a0, sdata->starbHandle);
             if (call.callGuest(8, kParticleKillFx, kKilledStarb))
                 return;
         killedStarb:
-            call.write<uint32_t>(sym::portHandle, call.reg(s1));
+            sdata->portHandle = call.reg(s1);
             f[12] = call.read<uint32_t>(call.reg(s0) + 0xfc);
         }
         f[14] = call.read<uint32_t>(0x4f8d88); // 0.002
@@ -1022,7 +1024,7 @@ moved:
                 return;
         }
     startedGateRight:
-        call.leave(a0, call.read<uint32_t>(sym::game) + 0x1a8000);
+        call.leave(a0, sdata->game + 0x1a8000);
         call.leave(a1, 2);
         call.leave(v1, 1);
         call.write<uint32_t>(call.reg(a0) + 0x2b14, 1);
@@ -1306,10 +1308,10 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
     call.leave(s3, call.reg(s4) + 0x11c);
     call.leave(s5, call.reg(s4) + 0xd4);
     {
-        const uint32_t handle = call.read<uint32_t>(sym::portHandle);
+        const uint32_t handle = sdata->portHandle;
         const uint32_t island = call.read<uint32_t>(call.reg(s4));
         call.leave(v0, island);
-        call.leave(s2, call.read<uint32_t>(sym::portPartic_4fbdf4));
+        call.leave(s2, sdata->portPartic_4fbdf4);
         f[0] = call.read<uint32_t>(island + 0x14);
         f[1] = bozo::ps2f::toInt(f[0]);
         call.leave(s1, f[1]);
@@ -1381,7 +1383,7 @@ innerDoorsDone:
     goto stateDone;
 gatesUpDone:
     {
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(a2, game);
         const uint32_t base = game + 0x198000;
         call.leave(v0, base);
@@ -1670,7 +1672,7 @@ moved:
     f[1] = 0;
     f[0] = call.read<uint32_t>(island + 0x14);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (!bozo::fcond(ctx))
         goto switched8;
     call.leave(v0, 3);
@@ -1720,7 +1722,7 @@ switched4:
         return;
 transitioned:
     {
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(a1, game);
         call.leave(v0, game + 0x1a8000);
         call.leave(v1, call.read<uint32_t>(game + 0x1a8000 + 0x6650));
@@ -1756,7 +1758,7 @@ aiLoop:
         return;
 aiSet:
     {
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(a1, game);
         call.leave(v0, call.reg(s1) << 2);
         call.move(v1, v0);
@@ -1800,7 +1802,7 @@ enableLoop:
     if (call.callGuest(8, kVehicleEnable, kEnabled))
         return;
 enabled:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v1, call.reg(a1) + call.reg(s0));
 enableNext:
     call.leave(s1, call.reg(s1) + 1);
@@ -2074,7 +2076,7 @@ replayInit:
     call.move(a0, s5);
     if (call.callGuest(8, kElectrocutionPedsInitAfter, kPedsInit)) return;
 pedsInit:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x190000);
     call.leave64(a0, call.reg64(a0) | 0xbe40ull);
     call.leave(a1, 0);
@@ -2084,7 +2086,7 @@ pickupsHidden:
     call.move(a0, s6);
     if (call.callGuest(8, kInitPrisonLevelSound, kSoundInit)) return;
 soundInit:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x190000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 1);
@@ -2191,27 +2193,27 @@ button400:
     call.leave(a1, 1);
     if (call.callGuest(8, kInputGetInput, kButton800)) return;
 button800:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (call.reg64(v0) != 0)
         goto mode;
     call.leave(a0, 0x800);
     call.leave(a1, 1);
     if (call.callGuest(8, kInputGetInput, kButton200)) return;
 button200:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (call.reg64(v0) != 0)
         goto mode;
     call.leave(a0, 0x200);
     call.leave(a1, 1);
     if (call.callGuest(8, kInputGetInput, kCheatChecked)) return;
 cheatChecked:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     if (call.reg64(v0) != 0)
         goto mode;
     call.leave(v0, 0xe10);
     call.write<uint32_t>(call.reg(s2) + 0x100, call.reg(v0));
 readGame:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
 mode:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -2281,7 +2283,7 @@ doorStarted:
         if (call.checkpoint(32, kDoor)) return;
         goto door;
     }
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 1);
@@ -2301,7 +2303,7 @@ doorStarted:
     call.leave(a1, 2);
     if (call.callGuest(8, kSetAICar, kCar2Set)) return;
 car2Set:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v1, call.reg(a0) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x28cc));
     call.leave(a1, 3);
@@ -2311,7 +2313,7 @@ car2Set:
     call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x20a8));
     if (call.callGuest(8, kSetAICar, kCar3Set)) return;
 car3Set:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 4);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.write<uint32_t>(call.reg(v0) + 0x3dc0, call.reg(v1));
@@ -2377,7 +2379,7 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
         return;
     }
     call.open64(0x30, {{s2, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dc0));
@@ -2426,7 +2428,7 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
     call.leave(t8, call.reg(v0) + 0xe20);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(a0));
     call.write<uint16_t>(call.reg(t8) + 0x14, call.reg(t1));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(t0, call.reg(v0) + 0x4650);
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(a2));
@@ -2492,7 +2494,7 @@ notOne:
     call.leave(t8, call.reg(v0) + 0x2400);
     call.write<uint8_t>(call.reg(t8) + 0x1e, call.reg(t1));
     call.write<uint16_t>(call.reg(t8) + 0x16, call.reg(t4));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(t0));
     call.leave(t0, call.reg(v0) + 0x23f0);
     call.write<uint8_t>(call.reg(t0) + 0x18a, call.reg(s0));
@@ -2558,7 +2560,7 @@ open:
     call.leave(t1, 0x1c);
     call.write<uint16_t>(call.reg(t8) + 0x12, call.reg(a1));
     call.leave(t0, 0x23);
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a2, 0x20);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.reg(v0) + 0x3070);
@@ -2851,17 +2853,17 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
         return;
     }
     call.open64(0xe0, {{s2, 0x50}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s3, 0x60}, {s1, 0x40}, {s0, 0x30}});
-    call.leave(v0, call.read<uint32_t>(sym::s_restartShock));
+    call.leave(v0, sdata->s_restartShock);
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0xd8, f[21]);
     call.write<uint32_t>(call.sp() + 0xd0, f[20]);
     if (call.reg64(v0) == 0)
         goto timer;
     call.write<uint32_t>(call.reg(s2) + 0xc, 0);
-    call.write<uint32_t>(sym::s_restartShock, 0);
+    sdata->s_restartShock = 0;
     if (call.callGuest(8, kStartShocking, kRestarted)) return;
 restarted:
-    call.write<uint32_t>(sym::sparkLight_844, 0);
+    sdata->sparkLight_844 = 0;
 timer:
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xc));
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x14));
@@ -2962,7 +2964,7 @@ pedSpeedSet:
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x14));
 frame:
     call.leave(v0, call.reg(v1) - 0x1);
-    call.write<uint32_t>(sym::s_plightIntensity_843, 0);
+    sdata->s_plightIntensity_843 = 0;
     call.write<uint32_t>(call.reg(s2) + 0x14, call.reg(v0));
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
@@ -2983,7 +2985,7 @@ chair:
     f[13] = call.reg(at);
      if (call.callGuest(8, kMathfRandf, kBoltRoll)) return;
 boltRoll:
-    f[1] = call.read<uint32_t>(sym::s_boltPercent);
+    f[1] = sdata->s_boltPercent;
     f[1] = bozo::fdiv(ctx, f[1], f[21]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(a0, 0);
@@ -3068,11 +3070,11 @@ arcValue:
     call.leave(t2, 1);
     if (call.callGuest(8, kParticleElectricArc, kArcMade)) return;
 arcMade:
-    call.leave(v1, call.read<uint32_t>(sym::s_boltLight));
-    call.leave(v0, call.read<uint32_t>(sym::sparkLight_844));
+    call.leave(v1, sdata->s_boltLight);
+    call.leave(v0, sdata->sparkLight_844);
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(v1)));
     call.leave(v1, call.reg(v0) + call.reg(s0));
-    call.write<uint32_t>(sym::sparkLight_844, call.reg(v1));
+    sdata->sparkLight_844 = call.reg(v1);
     goto sparkChance;
 noBolt:
     call.leave(s1, call.reg(s3) << 2);
@@ -3082,7 +3084,7 @@ sparkChance:
     f[13] = call.reg(at);
      if (call.callGuest(8, kMathfRandf, kSparkRoll)) return;
 sparkRoll:
-    f[1] = call.read<uint32_t>(sym::s_sparkPercent);
+    f[1] = sdata->s_sparkPercent;
     f[1] = bozo::fdiv(ctx, f[1], f[21]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(a0, call.sp() + 0x10);
@@ -3094,10 +3096,10 @@ sparkRoll:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kSparkMade)) return;
 sparkMade:
-    call.leave(v1, call.read<uint32_t>(sym::sparkLight_844));
-    call.leave(v0, call.read<uint32_t>(sym::s_sparkLight));
+    call.leave(v1, sdata->sparkLight_844);
+    call.leave(v0, sdata->s_sparkLight);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::sparkLight_844, call.reg(v1));
+    sdata->sparkLight_844 = call.reg(v1);
 jolt:
     call.leave(v1, call.read<uint32_t>(call.reg(s5)));
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x14));
@@ -3137,20 +3139,20 @@ nextChair:
         if (call.checkpoint(32, kChair)) return;
         goto chair;
     }
-    call.leave(v1, call.read<uint32_t>(sym::sparkLight_844));
-    call.leave(v0, call.read<uint32_t>(sym::s_fadeSpeed));
+    call.leave(v1, sdata->sparkLight_844);
+    call.leave(v0, sdata->s_fadeSpeed);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto intensity;
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint32_t>(sym::sparkLight_844, call.reg(v1));
+    sdata->sparkLight_844 = call.reg(v1);
 intensity:
     f[1] = call.reg(v1);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(sym::s_plightIntensity_843);
+    f[0] = sdata->s_plightIntensity_843;
     f[12] = 0;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
-    call.write<uint32_t>(sym::s_plightIntensity_843, f[0]);
+    sdata->s_plightIntensity_843 = f[0];
     if (bozo::fcond(ctx))
         goto clampLow;
     call.leave(at, 0x447a0000); // 1000.0f
@@ -3171,7 +3173,7 @@ clamped:
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x10));
 setRange:
     f[12] = f[1];
-    call.write<uint32_t>(sym::s_plightIntensity_843, f[1]);
+    sdata->s_plightIntensity_843 = f[1];
     if (call.callGuest(8, kPlightSetRange, kRangeSet)) return;
 rangeSet:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
@@ -3190,13 +3192,13 @@ fading:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
     if (call.reg64(a0) != call.reg64(v0))
         goto restore;
-    f[0] = call.read<uint32_t>(sym::s_plightIntensity_843);
+    f[0] = sdata->s_plightIntensity_843;
     call.leave(at, 0x41100000); // 9.0f
     f[1] = call.reg(at);
     f[2] = 0;
     f[12] = bozo::fsub(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::le(f[12], f[2]));
-    call.write<uint32_t>(sym::s_plightIntensity_843, f[12]);
+    sdata->s_plightIntensity_843 = f[12];
     if (!bozo::fcond(ctx))
         goto dimmer;
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x10));

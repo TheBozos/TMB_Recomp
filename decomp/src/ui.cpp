@@ -1,6 +1,9 @@
 // TMB decompilation: ui, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -13,7 +16,7 @@ using tmb::decomp::Call;
 // offsetButtonLegend(float)
 TMB_ROUTINE(0x18f6a8, "offsetButtonLegend__Ff", leaf, v0)
 {
-    const int32_t shell = call.read<int32_t>(sym::shell);
+    const int32_t shell = std::bit_cast<int32_t>(sdata->shell);
     const int32_t value = call.read<int32_t>(shell + 0x3660u);
     const int32_t value2 = call.read<int32_t>(shell + 0x3690u);
     call.write<float>(value + 0x10u, call.farg(0));
@@ -44,7 +47,7 @@ TMB_ROUTINE(0x18ffe0, "uiFadeAmb__Fif", leaf, none)
 // unBlankSliders(int)
 TMB_ROUTINE(0x19deb0, "unBlankSliders__Fi", leaf, v0)
 {
-    const int32_t shell = call.read<int32_t>(sym::shell);
+    const int32_t shell = std::bit_cast<int32_t>(sdata->shell);
     const int32_t value = call.read<int32_t>(shell + 0x4650u);
     call.write<int32_t>(value + 0x10u, 0);
     if (call.arg64(0) != 0)
@@ -109,7 +112,7 @@ TMB_ROUTINE(0x19a9d8, "setAttractMode__Fv", leaf, none)
     {
         v0 = 2, v1 = 3
     };
-    const uint32_t base = call.read<uint32_t>(sym::shell) + 0x18000;
+    const uint32_t base = sdata->shell + 0x18000;
     call.write<uint32_t>(base + 0x235c, 0);
 
     call.leave(v0, 0x18000);
@@ -130,7 +133,7 @@ TMB_ROUTINE(0x19c210, "textTrans__Fiiff", leaf, none)
     auto *ctx = call.ctx;
     const uint32_t row = static_cast<uint32_t>(bozo::mult(ctx->hi, ctx->lo, call.arg(0), kRow));
     const uint32_t column = static_cast<uint32_t>(bozo::mult(ctx->hi1, ctx->lo1, call.arg(1), kColumn));
-    const uint32_t entry = call.read<uint32_t>(sym::shell) + (row + kEntries) + column;
+    const uint32_t entry = sdata->shell + (row + kEntries) + column;
     const uint32_t text = call.read<uint32_t>(entry + 0x20);
     call.write<uint32_t>(text + 0x18, call.fargBits(1));
     call.write<uint32_t>(text + 0x10, call.fargBits(0));
@@ -154,12 +157,12 @@ TMB_ROUTINE(0x19dde8, "setSliderPositions__Fv", leaf, none)
     constexpr uint32_t kSfxScale = 0x4f95c8, kMusicScale = 0x4f95cc, kAmbientScale = 0x4f95d0;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    f[1] = bozo::ps2f::fromInt(call.read<uint32_t>(sym::uiSFXVolume));
+    f[1] = bozo::ps2f::fromInt(sdata->uiSFXVolume);
     f[5] = call.read<uint32_t>(kSfxScale);
-    f[2] = bozo::ps2f::fromInt(call.read<uint32_t>(sym::uiMusicVolume));
-    const uint32_t shell = call.read<uint32_t>(sym::shell);
+    f[2] = bozo::ps2f::fromInt(sdata->uiMusicVolume);
+    const uint32_t shell = sdata->shell;
     f[4] = call.read<uint32_t>(kMusicScale);
-    f[0] = bozo::ps2f::fromInt(call.read<uint32_t>(sym::uiAmbient));
+    f[0] = bozo::ps2f::fromInt(sdata->uiAmbient);
     f[1] = bozo::fmul(ctx, f[1], f[5]);
     f[3] = call.read<uint32_t>(kAmbientScale);
     f[2] = bozo::fmul(ctx, f[2], f[4]);
@@ -189,7 +192,7 @@ TMB_ROUTINE(0x19dda0, "getCarSelNumFromID__Fi", calls, none)
     constexpr uint32_t kNext = 0x19ddc0, kIds = 0x1a2c8, kCount = 15;
     if (call.from != kNext)
     {
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(v1, shell);
         call.move(t0, a0);
         call.leave(a1, shell + kIds);
@@ -224,24 +227,24 @@ TMB_ROUTINE(0x19e298, "uiFlashSwap__Fv", calls, none)
     {
         v0 = 2, v1 = 3
     };
-    const int32_t counter = call.read<int32_t>(sym::flashRateCtr);
+    const int32_t counter = std::bit_cast<int32_t>(sdata->flashRateCtr);
     call.leave(v1, static_cast<uint32_t>(counter));
-    if (counter < call.read<int32_t>(sym::flashRate))
+    if (counter < std::bit_cast<int32_t>(sdata->flashRate))
     {
         call.leave(v0, static_cast<uint32_t>(counter + 1));
-        call.write<uint32_t>(sym::flashRateCtr, static_cast<uint32_t>(counter + 1));
+        sdata->flashRateCtr = static_cast<uint32_t>(counter + 1);
         return;
     }
-    const int32_t state = call.read<int32_t>(sym::flashState);
+    const int32_t state = std::bit_cast<int32_t>(sdata->flashState);
     call.leave(v0, static_cast<uint32_t>(state));
-    call.write<uint32_t>(sym::flashRateCtr, 0);
+    sdata->flashRateCtr = 0;
     if (state != 0)
     {
-        call.write<uint32_t>(sym::flashState, 0);
+        sdata->flashState = 0;
         return;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::flashState, 1);
+    sdata->flashState = 1;
 }
 
 // void uiblackScreen(void): blackScreenCount counts the calls; for the first two the camera goes to the 30th
@@ -257,11 +260,11 @@ TMB_ROUTINE(0x194458, "uiblackScreen__Fv", calls, none)
     uint32_t *f = call.ctx->fu;
     if (call.from != kPovSet)
     {
-        const int32_t count = call.read<int32_t>(sym::blackScreenCount) + 1;
+        const int32_t count = std::bit_cast<int32_t>(sdata->blackScreenCount) + 1;
         call.leave(v1, static_cast<uint32_t>(count));
         call.open64(0x10, {{ra, 0}});
         call.leave(v0, count < 3);
-        call.write<uint32_t>(sym::blackScreenCount, static_cast<uint32_t>(count));
+        sdata->blackScreenCount = static_cast<uint32_t>(count);
         if (count < 3)
         {
             call.leave(v0, 0x480000);
@@ -272,17 +275,17 @@ TMB_ROUTINE(0x194458, "uiblackScreen__Fv", calls, none)
             f[14] = call.read<uint32_t>(sym::pov_z + kPoint);
             if (call.callGuest(8, kSetPov, kPovSet))
                 return;
-            call.leave(v1, call.read<uint32_t>(sym::blackScreenCount));
+            call.leave(v1, sdata->blackScreenCount);
         }
     }
     else
     {
-        call.leave(v1, call.read<uint32_t>(sym::blackScreenCount));
+        call.leave(v1, sdata->blackScreenCount);
     }
     const int32_t count = static_cast<int32_t>(call.reg(v1));
     call.leave(v0, count < 12);
     if (count >= 12)
-        call.write<uint32_t>(sym::blackScreenCount, 0);
+        sdata->blackScreenCount = 0;
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x194458, 0x194490u);
@@ -301,29 +304,29 @@ TMB_ROUTINE(0x199ad0, "uiButtonTimeDelta__Fv", calls, none)
     uint32_t *f = ctx->fu;
     if (call.from != kCounted)
     {
-        call.leave(v0, call.read<uint32_t>(sym::curButtontime));
+        call.leave(v0, sdata->curButtontime);
         call.open64(0x10, {{ra, 0}});
-        call.write<uint32_t>(sym::prevButtonTime, call.reg(v0));
+        sdata->prevButtonTime = call.reg(v0);
         if (call.callGuest(8, kFieldCount, kCounted))
             return;
     }
     const uint32_t now = call.reg(v0);
-    const uint32_t delta = now - call.read<uint32_t>(sym::prevButtonTime);
+    const uint32_t delta = now - sdata->prevButtonTime;
     call.leave(at, k60);
     f[1] = k60;
     call.leave(v1, delta);
-    call.write<uint32_t>(sym::curButtontime, now);
+    sdata->curButtontime = now;
     f[0] = bozo::ps2f::fromInt(delta);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.write<uint32_t>(sym::deltaButtontime, delta);
+    sdata->deltaButtontime = delta;
     if (bozo::fcond(ctx))
     {
         call.leave(v0, 1);
-        call.write<uint32_t>(sym::shortMovies, 1);
+        sdata->shortMovies = 1;
     }
     else
     {
-        call.write<uint32_t>(sym::shortMovies, 0);
+        sdata->shortMovies = 0;
     }
     call.close64(0x10, {{ra, 0}});
 }
@@ -342,14 +345,14 @@ TMB_ROUTINE(0x199b30, "uiSetScreen__Fv", calls, none)
     auto *ctx = call.ctx;
     if (call.from != kSwitched)
     {
-        const int32_t next = call.read<int32_t>(sym::nextScreen);
+        const int32_t next = std::bit_cast<int32_t>(sdata->nextScreen);
         call.leave(a1, static_cast<uint32_t>(next));
         call.open64(0x10, {{ra, 0}});
         call.leave(v0, 40);
-        call.write<uint32_t>(sym::screen, static_cast<uint32_t>(next));
+        sdata->screen = static_cast<uint32_t>(next);
         if (next != 40)
         {
-            const uint32_t shell = call.read<uint32_t>(sym::shell);
+            const uint32_t shell = sdata->shell;
             const uint32_t slot = shell + kSubs + (static_cast<uint32_t>(next) << 2);
             call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(next), kScreenSize));
             const uint32_t sub = call.read<uint32_t>(slot);
@@ -363,7 +366,7 @@ TMB_ROUTINE(0x199b30, "uiSetScreen__Fv", calls, none)
                 return;
         }
     }
-    call.write<uint32_t>(sym::select, 0);
+    sdata->select = 0;
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x199b30, 0x199b84u);
@@ -411,7 +414,7 @@ TMB_ROUTINE(0x19de38, "blankSliders__Fi", calls, none)
     {
     case 0:
         call.open64(kFrame, {{s0, 0}, {ra, 0x10}});
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         call.leave(a1, 0);
         call.write<uint32_t>(call.sp() + kF20, f[20]);
         call.move(s0, a0);
@@ -422,7 +425,7 @@ TMB_ROUTINE(0x19de38, "blankSliders__Fi", calls, none)
             return;
         [[fallthrough]];
     case kFirst:
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         call.leave(a1, 0);
         call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
         if (call.callGuest(8, kSetSwitch, kSecond))
@@ -430,7 +433,7 @@ TMB_ROUTINE(0x19de38, "blankSliders__Fi", calls, none)
         [[fallthrough]];
     case kSecond:
     {
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(v1, shell);
         call.leave(v0, call.read<uint32_t>(shell + 0x4650));
         call.write<uint32_t>(call.reg(v0) + 0x10, f[20]);
@@ -444,7 +447,7 @@ TMB_ROUTINE(0x19de38, "blankSliders__Fi", calls, none)
     }
     case kThird:
     {
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(v0, shell);
         call.leave(v1, call.read<uint32_t>(shell + 0x4680));
         call.write<uint32_t>(call.reg(v1) + 0x10, f[20]);
@@ -472,8 +475,8 @@ TMB_ROUTINE(0x1936e0, "initUIOptionsVars__Fv", leaf, none)
     constexpr uint32_t k24 = 0x41c00000;
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
-    const uint32_t shell = call.read<uint32_t>(sym::shell) + 0x18000;
-    const uint32_t game = call.read<uint32_t>(sym::game) + 0x1a8000;
+    const uint32_t shell = sdata->shell + 0x18000;
+    const uint32_t game = sdata->game + 0x1a8000;
     const uint32_t vibrator0 = call.read<uint32_t>(shell + 0x2178);
     const uint32_t sfx = call.read<uint32_t>(shell + 0x216c);
     const uint32_t mono = call.read<uint32_t>(game + 0x6668);
@@ -496,19 +499,19 @@ TMB_ROUTINE(0x1936e0, "initUIOptionsVars__Fv", leaf, none)
     const uint32_t vibrator3 = call.read<uint32_t>(shell + 0x2184);
     const uint32_t difficulty = call.read<uint32_t>(game + 0x6654);
     f[2] = bozo::ps2f::toInt(f[0]);
-    call.write<uint32_t>(sym::uiAmbient, f[2]);
+    sdata->uiAmbient = f[2];
     const uint32_t controls3 = call.read<uint32_t>(game + 0x6664);
     call.write<uint32_t>(sym::uiVibrator + 12, vibrator3);
     call.write<uint32_t>(sym::uiControls + 12, controls3);
-    call.write<uint32_t>(sym::uiDifficulty, difficulty);
-    call.write<uint32_t>(sym::uiMono, mono);
-    call.write<uint32_t>(sym::oldUiSFXVolume, sfx);
-    call.write<uint32_t>(sym::oldUiMusicVolume, music);
-    call.write<uint32_t>(sym::uiSFXVolume, sfx);
-    call.write<uint32_t>(sym::uiMusicVolume, music);
-    call.write<uint32_t>(sym::uiBrightnessFactor, f[1]);
-    call.write<uint32_t>(sym::uiSaveSettings, 0);
-    call.write<uint32_t>(sym::uiLoadSettings, 0);
+    sdata->uiDifficulty = difficulty;
+    sdata->uiMono = mono;
+    sdata->oldUiSFXVolume = sfx;
+    sdata->oldUiMusicVolume = music;
+    sdata->uiSFXVolume = sfx;
+    sdata->uiMusicVolume = music;
+    sdata->uiBrightnessFactor = f[1];
+    sdata->uiSaveSettings = 0;
+    sdata->uiLoadSettings = 0;
 
     call.leave(v0, vibrator3);
     call.leave(v1, controls3);
@@ -545,7 +548,7 @@ TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
     {
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.write<uint32_t>(sym::uiCheckPads, 0);
+        sdata->uiCheckPads = 0;
         call.leave(s1, 1);
         call.leave(s0, 0x10000);
         if (call.callGuest(8, kGetInput, kInput))
@@ -563,7 +566,7 @@ TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
         [[fallthrough]];
     case kAccepted:
     {
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(v0, shell);
         call.leave(a1, 0x54);
         call.leave(v1, shell + call.reg(s0));
@@ -576,7 +579,7 @@ TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
     case kSaved:
     {
         const bool failed = call.reg64(v0) != 0;
-        const uint32_t base = call.read<uint32_t>(sym::shell) + call.reg(s0);
+        const uint32_t base = sdata->shell + call.reg(s0);
         call.leave(v0, base);
         const int32_t flag = call.read<int32_t>(base + 0x1fe0);
         call.leave(v1, static_cast<uint32_t>(flag));
@@ -585,8 +588,8 @@ TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
             call.leave(v0, 10);
             if (flag != 0)
             {
-                call.write<uint32_t>(sym::transitioning, call.reg(s1));
-                call.write<uint32_t>(sym::nextScreen, 10);
+                sdata->transitioning = call.reg(s1);
+                sdata->nextScreen = 10;
             }
         }
         else
@@ -594,9 +597,9 @@ TMB_ROUTINE(0x193850, "uiSavePrefs__Fv", calls, none)
             call.leave(v0, 0x73);
             if (flag != 0)
             {
-                call.write<uint32_t>(sym::transitioning, call.reg(s1));
-                call.write<uint32_t>(sym::nextMovie, 0x73);
-                call.write<uint32_t>(sym::nextScreen, 0);
+                sdata->transitioning = call.reg(s1);
+                sdata->nextMovie = 0x73;
+                sdata->nextScreen = 0;
             }
         }
         break;
@@ -635,10 +638,10 @@ TMB_ROUTINE(0x18f6e0, "delayButtonPress__Fv", leaf, none)
             return;
         }
     }
-    const int32_t down = call.read<int32_t>(sym::down_btn);
+    const int32_t down = std::bit_cast<int32_t>(sdata->down_btn);
     call.leave(v0, static_cast<uint32_t>(down));
     if (down != 0)
-        call.write<uint32_t>(sym::down_btn, 0);
+        sdata->down_btn = 0;
 }
 
 // void retrieveButtonPress(void): the reverse: the first save_ flag set (x, circle, triangle, square, left, right,
@@ -687,15 +690,15 @@ TMB_ROUTINE(0x1937a0, "uiLoadPrefs__Fv", calls, none)
     const auto applied = [&]
     {
         call.leave(v0, 0x73);
-        call.write<uint32_t>(sym::transitioning, call.reg(s1));
-        call.write<uint32_t>(sym::nextMovie, 0x73);
-        call.write<uint32_t>(sym::nextScreen, 0);
+        sdata->transitioning = call.reg(s1);
+        sdata->nextMovie = 0x73;
+        sdata->nextScreen = 0;
     };
     switch (call.from)
     {
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.write<uint32_t>(sym::uiCheckPads, 0);
+        sdata->uiCheckPads = 0;
         call.leave(s1, 1);
         call.leave(s0, 0x10000);
         if (call.callGuest(8, kGetInput, kInput))
@@ -709,7 +712,7 @@ TMB_ROUTINE(0x1937a0, "uiLoadPrefs__Fv", calls, none)
         [[fallthrough]];
     case kLegendSet:
     {
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(v0, shell);
         call.leave(a1, 0x54);
         call.leave(v1, shell + call.reg(s0));
@@ -722,7 +725,7 @@ TMB_ROUTINE(0x1937a0, "uiLoadPrefs__Fv", calls, none)
     case kLoaded:
     {
         const bool failed = call.reg64(v0) != 0;
-        const uint32_t base = call.read<uint32_t>(sym::shell) + call.reg(s0);
+        const uint32_t base = sdata->shell + call.reg(s0);
         call.leave(v0, base);
         const int32_t flag = call.read<int32_t>(base + 0x1fe0);
         call.leave(v1, static_cast<uint32_t>(flag));
@@ -731,8 +734,8 @@ TMB_ROUTINE(0x1937a0, "uiLoadPrefs__Fv", calls, none)
             call.leave(v0, 10);
             if (flag != 0)
             {
-                call.write<uint32_t>(sym::transitioning, call.reg(s1));
-                call.write<uint32_t>(sym::nextScreen, 10);
+                sdata->transitioning = call.reg(s1);
+                sdata->nextScreen = 10;
             }
             break;
         }
@@ -814,7 +817,7 @@ TMB_ROUTINE(0x19c140, "textShake__FiPi", calls, none)
     }
     if (step == 2)
     {
-        call.write<uint32_t>(sym::zWander, f[0]);
+        sdata->zWander = f[0];
         step = 3;
     }
     if (step == 3)
@@ -892,7 +895,7 @@ TMB_ROUTINE(0x1938f8, "playCharIntro__Fv", calls, none)
     {
     case 0:
     {
-        const uint32_t timer = call.read<uint32_t>(sym::movieTimer) + 1;
+        const uint32_t timer = sdata->movieTimer + 1;
         f[12] = call.read<uint32_t>(sym::pov_x + kPoint);
         call.leave(v1, 0x480000);
         call.leave(v0, 0x480000);
@@ -900,7 +903,7 @@ TMB_ROUTINE(0x1938f8, "playCharIntro__Fv", calls, none)
         call.leave(a0, timer);
         f[13] = call.read<uint32_t>(sym::pov_y + kPoint);
         f[14] = call.read<uint32_t>(sym::pov_z + kPoint);
-        call.write<uint32_t>(sym::movieTimer, timer);
+        sdata->movieTimer = timer;
         if (call.callGuest(8, kSetPov, kPovSet))
             return;
         [[fallthrough]];
@@ -911,32 +914,32 @@ TMB_ROUTINE(0x1938f8, "playCharIntro__Fv", calls, none)
         [[fallthrough]];
     case kCounted:
     {
-        const int32_t triggered = call.read<int32_t>(sym::charIntroMovieTriggered);
+        const int32_t triggered = std::bit_cast<int32_t>(sdata->charIntroMovieTriggered);
         call.leave(v1, static_cast<uint32_t>(triggered));
-        call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+        sdata->startTimeOut = call.reg(v0);
         if (triggered != 0)
         {
             call.leave(v0, 1);
             if (triggered != 1)
                 return finish();
-            const bool early = call.read<int32_t>(sym::movieTimer) < 11;
-            const int32_t playing = call.read<int32_t>(sym::movieIsPlaying);
+            const bool early = std::bit_cast<int32_t>(sdata->movieTimer) < 11;
+            const int32_t playing = std::bit_cast<int32_t>(sdata->movieIsPlaying);
             call.leave(v0, static_cast<uint32_t>(playing));
             if (early)
                 return finish();
             call.leave(v0, 0x5a);
             if (playing != 0)
                 return finish();
-            call.write<uint32_t>(sym::startNewStory, 0);
-            call.write<uint32_t>(sym::screen, 0x5a);
-            call.write<uint32_t>(sym::charIntroMovieTriggered, 0);
-            call.write<uint32_t>(sym::movieTimer, 0);
-            call.write<uint32_t>(sym::playLegalMovies, 0);
+            sdata->startNewStory = 0;
+            sdata->screen = 0x5a;
+            sdata->charIntroMovieTriggered = 0;
+            sdata->movieTimer = 0;
+            sdata->playLegalMovies = 0;
             return finish();
         }
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(a2, shell);
-        const uint32_t movieNum = call.read<uint32_t>(sym::characterMovieNum);
+        const uint32_t movieNum = sdata->characterMovieNum;
         const uint32_t base = shell + 0x18000;
         call.leave(a1, base);
         call.leave(a0, 2);
@@ -946,12 +949,12 @@ TMB_ROUTINE(0x1938f8, "playCharIntro__Fv", calls, none)
         {
             const int32_t mode = call.read<int32_t>(base + 0x235c);
             call.leave(v1, static_cast<uint32_t>(mode));
-            if (mode != 4 && call.read<int32_t>(sym::characterNum) < 14)
+            if (mode != 4 && std::bit_cast<int32_t>(sdata->characterNum) < 14)
                 movie = 0x83;
         }
         call.leave(v0, movie);
-        call.write<uint32_t>(sym::nextMovie, movie);
-        call.write<uint32_t>(sym::movieTimer, 0);
+        sdata->nextMovie = movie;
+        sdata->movieTimer = 0;
         call.leave(a0, shell + kShellSound);
         if (call.callGuest(8, kStopMusic, kStopped))
             return;
@@ -959,8 +962,8 @@ TMB_ROUTINE(0x1938f8, "playCharIntro__Fv", calls, none)
     }
     case kStopped:
         call.leave(v0, 1);
-        call.write<uint32_t>(sym::charIntroMovieTriggered, 1);
-        call.write<uint32_t>(sym::movieEnable, 1);
+        sdata->charIntroMovieTriggered = 1;
+        sdata->movieEnable = 1;
         return finish();
     default:
         return;
@@ -990,24 +993,24 @@ TMB_ROUTINE(0x18ffe8, "uiChangeScreen__Fii", calls, none)
     if (call.from != kSwitched)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-        const uint32_t count = call.read<uint32_t>(sym::changeScreenCnt) + 1;
+        const uint32_t count = sdata->changeScreenCnt + 1;
         call.move(s0, a1);
         call.leave(a1, count);
-        call.write<uint32_t>(sym::changeScreenCnt, count);
+        sdata->changeScreenCnt = count;
         if (count == 1)
         {
-            const uint32_t next = call.read<uint32_t>(sym::nextMovie);
+            const uint32_t next = sdata->nextMovie;
             call.leave(v0, kMinusTwo);
-            call.leave(v1, call.read<uint32_t>(sym::movieTriggered));
+            call.leave(v1, sdata->movieTriggered);
             if (next == kMinusTwo)
             {
-                call.write<uint32_t>(sym::changeMovieBuffered, count);
-                call.write<uint32_t>(sym::movieIsPlaying, 0);
-                call.leave(v1, call.read<uint32_t>(sym::movieTriggered));
+                sdata->changeMovieBuffered = count;
+                sdata->movieIsPlaying = 0;
+                call.leave(v1, sdata->movieTriggered);
             }
         }
         else
-            call.leave(v1, call.read<uint32_t>(sym::movieTriggered));
+            call.leave(v1, sdata->movieTriggered);
 
         const uint32_t triggered = call.reg(v1);
         call.leave(a0, triggered);
@@ -1015,21 +1018,21 @@ TMB_ROUTINE(0x18ffe8, "uiChangeScreen__Fii", calls, none)
         {
             call.leave(v0, 1);
             call.leave(v1, 1);
-            call.write<uint32_t>(sym::movieRequested, 1);
-            call.write<uint32_t>(sym::movieEnable, 1);
-            call.write<uint32_t>(sym::movieTriggered, 1);
+            sdata->movieRequested = 1;
+            sdata->movieEnable = 1;
+            sdata->movieTriggered = 1;
             call.close64(0x20, {{s0, 0}, {ra, 0x10}});
             return;
         }
         call.leave(v0, 1);
-        const uint32_t buffered = call.read<uint32_t>(sym::changeMovieBuffered);
+        const uint32_t buffered = sdata->changeMovieBuffered;
         call.leave(a0, buffered);
         if (triggered == 1 && buffered == 0)
         {
-            const uint32_t playing = call.read<uint32_t>(sym::movieIsPlaying);
+            const uint32_t playing = sdata->movieIsPlaying;
             if (playing == 1)
             {
-                call.write<uint32_t>(sym::changeMovieBuffered, triggered);
+                sdata->changeMovieBuffered = triggered;
                 call.close64(0x20, {{s0, 0}, {ra, 0x10}});
                 return;
             }
@@ -1039,7 +1042,7 @@ TMB_ROUTINE(0x18ffe8, "uiChangeScreen__Fii", calls, none)
             call.close64(0x20, {{s0, 0}, {ra, 0x10}});
             return;
         }
-        call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+        call.leave(v0, sdata->movieIsPlaying);
         if (call.reg(v0) != 0)
         {
             call.close64(0x20, {{s0, 0}, {ra, 0x10}});
@@ -1049,9 +1052,9 @@ TMB_ROUTINE(0x18ffe8, "uiChangeScreen__Fii", calls, none)
         call.leave(v0, 1);
         if (screen - 3 < 2 || screen == 0x1e || screen == 0x1f)
         {
-            const uint32_t shell = call.read<uint32_t>(sym::shell);
+            const uint32_t shell = sdata->shell;
             call.leave(v0, shell);
-            call.leave(a1, call.read<uint32_t>(sym::currentCar));
+            call.leave(a1, sdata->currentCar);
             call.leave(a0, call.read<uint32_t>(shell + 0xfc));
             if (call.callGuest(8, kHierSetSwitch, kSwitched))
                 return;
@@ -1060,12 +1063,12 @@ TMB_ROUTINE(0x18ffe8, "uiChangeScreen__Fii", calls, none)
     }
     else
         call.leave(v0, 1);
-    call.write<uint32_t>(sym::nextScreen, call.reg(s0));
-    call.write<uint32_t>(sym::select, call.reg(v0));
-    call.write<uint32_t>(sym::transitioning, 0);
-    call.write<uint32_t>(sym::movieTriggered, 0);
-    call.write<uint32_t>(sym::changeMovieBuffered, 0);
-    call.write<uint32_t>(sym::changeScreenCnt, 0);
+    sdata->nextScreen = call.reg(s0);
+    sdata->select = call.reg(v0);
+    sdata->transitioning = 0;
+    sdata->movieTriggered = 0;
+    sdata->changeMovieBuffered = 0;
+    sdata->changeScreenCnt = 0;
     call.close64(0x20, {{s0, 0}, {ra, 0x10}});
 }
 TMB_RESUMES(0x18ffe8, 0x1900c8u);
@@ -1096,7 +1099,7 @@ TMB_ROUTINE(0x19e118, "uiFlashButtonLegend__Fi", calls, none)
                                          {0x338, 1, 0x19e264}, {0x33c, 1, 0x19e274}};
     // hierSetSwitch(shell->[field], value) at its call site; true: the thread left.
     auto setSwitch = [&](const Switch &s) {
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(v0, shell);
         call.leave(a1, s.value);
         call.leave(a0, call.read<uint32_t>(shell + s.field));
@@ -1118,24 +1121,24 @@ TMB_ROUTINE(0x19e118, "uiFlashButtonLegend__Fi", calls, none)
         }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     {
-        const uint32_t timer = call.read<uint32_t>(sym::flashTimer);
-        const uint32_t duration = call.read<uint32_t>(sym::flashDuration);
+        const uint32_t timer = sdata->flashTimer;
+        const uint32_t duration = sdata->flashDuration;
         call.leave(a1, timer);
         call.move(s0, a0);
         if (static_cast<int32_t>(timer) < static_cast<int32_t>(duration))
         {
-            call.leave(v1, call.read<uint32_t>(sym::flashEnable));
+            call.leave(v1, sdata->flashEnable);
             if (call.reg(v1) == 1)
-                call.write<uint32_t>(sym::flashTimer, timer + 1);
+                sdata->flashTimer = timer + 1;
             goto tail;
         }
-        const uint32_t screen = call.read<uint32_t>(sym::nextScreen);
+        const uint32_t screen = sdata->nextScreen;
         call.leave(a0, screen);
-        call.leave(v1, call.read<uint32_t>(sym::flashRate));
-        call.write<uint32_t>(sym::flashEnable, 0);
-        call.write<uint32_t>(sym::flashRateCtr, call.reg(v1));
-        call.write<uint32_t>(sym::flashState, 0);
-        call.write<uint32_t>(sym::flashTimer, 0);
+        call.leave(v1, sdata->flashRate);
+        sdata->flashEnable = 0;
+        sdata->flashRateCtr = call.reg(v1);
+        sdata->flashState = 0;
+        sdata->flashTimer = 0;
         if (screen - 3 < 2 || screen == 0x1e || screen == 0x1f || screen == 7)
             goto legendCheck;
         call.write<uint32_t>(sym::currentBarCnt, 0);
@@ -1148,7 +1151,7 @@ bars:
     for (; i < 7; i++)
         if (setSwitch(kBars[i]))
             return;
-    call.leave(a0, call.read<uint32_t>(sym::nextScreen));
+    call.leave(a0, sdata->nextScreen);
 legendCheck:
     if (call.reg(a0) == 10)
         goto tail;
@@ -1159,8 +1162,8 @@ legend:
             return;
 tail:
     call.leave(v1, call.reg(s0) << 2);
-    call.leave(a1, call.read<uint32_t>(sym::flashState));
-    call.leave(v0, call.read<uint32_t>(sym::shell) + call.reg(v1));
+    call.leave(a1, sdata->flashState);
+    call.leave(v0, sdata->shell + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e0));
     call.close64(0x20, {{s0, 0}, {ra, 0x10}});
     call.jumpGuest(kHierSetSwitch);
@@ -1207,49 +1210,49 @@ namespace
         }
         if (from == kPovSet)
         {
-            call.leave(v0, call.read<uint32_t>(sym::movieTimer) + 1);
-            call.write<uint32_t>(sym::movieTimer, call.reg(v0));
+            call.leave(v0, sdata->movieTimer + 1);
+            sdata->movieTimer = call.reg(v0);
             if (call.callGuest(8, kFieldCount, kCounted))
                 return;
             from = kCounted;
         }
         if (from == kCounted)
         {
-            call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+            sdata->startTimeOut = call.reg(v0);
             if (call.callGuest(8, kFieldCount, kStarted))
                 return;
             from = kStarted;
         }
         if (from == kStarted)
         {
-            call.leave(v1, call.read<uint32_t>(sym::movieStartTime));
+            call.leave(v1, sdata->movieStartTime);
             const int32_t state = call.read<int32_t>(triggered);
             call.leave(a0, static_cast<uint32_t>(state));
             call.leave(s3, call.reg(v0) - call.reg(v1));
             if (state == 0)
             {
-                const uint32_t shell = call.read<uint32_t>(sym::shell);
+                const uint32_t shell = sdata->shell;
                 call.leave(a1, 4);
                 call.leave(a0, shell + 0x18000);
                 const int32_t kind = call.read<int32_t>(shell + 0x18000 + 0x235c);
                 call.leave(v1, static_cast<uint32_t>(kind));
-                call.write<uint32_t>(sym::nextMovie, kind != 4 ? movie : 0x88);
+                sdata->nextMovie = kind != 4 ? movie : 0x88;
                 call.leave(v0, 1);
-                call.write<uint32_t>(sym::movieTimer, 0);
+                sdata->movieTimer = 0;
                 call.write<uint32_t>(triggered, 1);
-                call.write<uint32_t>(sym::movieEnable, 1);
-                call.write<uint32_t>(sym::gAllowInteruption, 0);
+                sdata->movieEnable = 1;
+                sdata->gAllowInteruption = 0;
                 if (call.callGuest(8, kFieldCount, kQueued))
                     return;
                 from = kQueued;
             }
             else
             {
-                const int32_t timer = call.read<int32_t>(sym::movieTimer);
+                const int32_t timer = std::bit_cast<int32_t>(sdata->movieTimer);
                 call.leave(v0, static_cast<uint32_t>(timer));
                 if (state == 1)
                 {
-                    const int32_t playing = call.read<int32_t>(sym::movieIsPlaying);
+                    const int32_t playing = std::bit_cast<int32_t>(sdata->movieIsPlaying);
                     call.leave(v0, static_cast<uint32_t>(playing));
                     if (timer >= 11)
                         call.leave(v0, 0x5a);
@@ -1258,9 +1261,9 @@ namespace
                         f[12] = call.read<uint32_t>(call.reg(s1) + 0x168);
                         f[13] = call.read<uint32_t>(call.reg(s2) + 0x168);
                         f[14] = call.read<uint32_t>(call.reg(s0) + 0x168);
-                        call.write<uint32_t>(sym::screen, 0x5a);
+                        sdata->screen = 0x5a;
                         call.write<uint32_t>(triggered, 0);
-                        call.write<uint32_t>(sym::movieTimer, 0);
+                        sdata->movieTimer = 0;
                         if (call.callGuest(8, kSetPov, kPovReset))
                             return;
                     }
@@ -1270,7 +1273,7 @@ namespace
         }
         if (from == kQueued)
         {
-            call.write<uint32_t>(sym::movieStartTime, call.reg(v0));
+            sdata->movieStartTime = call.reg(v0);
             from = kPovReset;
         }
         // 300 fields (300.0f) past the start: interruptible.
@@ -1280,7 +1283,7 @@ namespace
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
         call.leave(v0, 1);
         if (bozo::fcond(ctx))
-            call.write<uint32_t>(sym::gAllowInteruption, 1);
+            sdata->gAllowInteruption = 1;
         call.close64(0x50, {{ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     }
 }
@@ -1324,13 +1327,13 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
     case 0:
         call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
         call.leave(v0, 4);
-        call.write<uint32_t>(sym::uiCheckPads, 4);
+        sdata->uiCheckPads = 4;
         if (call.callGuest(8, kGetInput, kInput))
             return;
         [[fallthrough]];
     case kInput:
     {
-        const uint32_t offset = call.read<uint32_t>(sym::screen) << 2;
+        const uint32_t offset = sdata->screen << 2;
         call.leave(s2, sym::pov_x);
         call.leave(s1, sym::pov_y);
         call.leave(s0, sym::pov_z);
@@ -1346,7 +1349,7 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
     }
     case kPovSet:
     {
-        const int32_t playing = call.read<int32_t>(sym::movieIsPlaying);
+        const int32_t playing = std::bit_cast<int32_t>(sdata->movieIsPlaying);
         call.leave(v0, static_cast<uint32_t>(playing));
         if (playing != 0)
             break;
@@ -1359,14 +1362,14 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
     }
     case kPovSet2:
     {
-        const int32_t finished = call.read<int32_t>(sym::finishedLoad_1074);
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const int32_t finished = std::bit_cast<int32_t>(sdata->finishedLoad_1074);
+        const uint32_t shell = sdata->shell;
         call.leave(v0, shell);
         if (finished != 0)
         {
             if (call.callGuest(8, kLoadingBar, kBarDrawn))
                 return;
-            call.write<uint32_t>(sym::finishedLoad_1074, 0);
+            sdata->finishedLoad_1074 = 0;
             break;
         }
         call.leave(a0, shell + 0x19ec0);
@@ -1375,7 +1378,7 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
         goto loaded;
     }
     case kBarDrawn:
-        call.write<uint32_t>(sym::finishedLoad_1074, 0);
+        sdata->finishedLoad_1074 = 0;
         break;
     case kLoaded:
     loaded:
@@ -1384,10 +1387,10 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
         call.leave(v0, 1);
         if (done)
         {
-            call.write<uint32_t>(sym::finishedLoad_1074, 1);
+            sdata->finishedLoad_1074 = 1;
             break;
         }
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(a1, shell);
         call.leave(v0, shell + 0x18000);
         const int32_t flag = call.read<int32_t>(shell + 0x18000 + 0x1fe0);
@@ -1398,11 +1401,11 @@ TMB_ROUTINE(0x194b50, "uiLoadGame__Fv", calls, none)
         call.leave(v1, 1);
         call.leave(v0, 0x71);
         call.leave(a0, shell + 0x1a144);
-        call.write<uint32_t>(sym::nextMovie, 0x71);
-        call.write<uint32_t>(sym::movieEnable, 1);
+        sdata->nextMovie = 0x71;
+        sdata->movieEnable = 1;
         call.leave(a1, 3);
-        call.write<uint32_t>(sym::nextScreen, 0);
-        call.write<uint32_t>(sym::transitioning, 1);
+        sdata->nextScreen = 0;
+        sdata->transitioning = 1;
         if (call.callGuest(8, kShellSound, kSounded))
             return;
         break;
@@ -1452,26 +1455,26 @@ TMB_ROUTINE(0x194338, "uiPlayCreditsMovieEtc__Fv", calls, none)
             return;
         [[fallthrough]];
     case kPovSet:
-        call.leave(v0, call.read<uint32_t>(sym::movieTimer) + 1);
-        call.write<uint32_t>(sym::movieTimer, call.reg(v0));
+        call.leave(v0, sdata->movieTimer + 1);
+        sdata->movieTimer = call.reg(v0);
         if (call.callGuest(8, kFieldCount, kCounted))
             return;
         [[fallthrough]];
     case kCounted:
     {
-        const int32_t state = call.read<int32_t>(sym::creditsMovieTriggered);
+        const int32_t state = std::bit_cast<int32_t>(sdata->creditsMovieTriggered);
         call.leave(s0, static_cast<uint32_t>(state));
-        call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+        sdata->startTimeOut = call.reg(v0);
         if (state == 0)
         {
-            const uint32_t base = call.read<uint32_t>(sym::shell) + 0x18000;
+            const uint32_t base = sdata->shell + 0x18000;
             call.leave(a1, 1);
             call.leave(a0, 0xc9);
             call.leave(v0, 0x18000);
-            call.write<uint32_t>(sym::nextMovie, 0xc9);
+            sdata->nextMovie = 0xc9;
             call.leave(v1, base);
-            call.write<uint32_t>(sym::creditsMovieTriggered, 1);
-            call.write<uint32_t>(sym::movieEnable, 1);
+            sdata->creditsMovieTriggered = 1;
+            sdata->movieEnable = 1;
             call.write<uint32_t>(base + 0x2308, 0);
             call.write<uint32_t>(base + 0x2364, 0);
             return finish();
@@ -1479,16 +1482,16 @@ TMB_ROUTINE(0x194338, "uiPlayCreditsMovieEtc__Fv", calls, none)
         call.leave(v0, 1);
         if (state != 1)
             return finish();
-        const int32_t timer = call.read<int32_t>(sym::movieTimer);
+        const int32_t timer = std::bit_cast<int32_t>(sdata->movieTimer);
         call.leave(v0, timer < 11);
         if (timer < 11)
             return finish();
-        const int32_t playing = call.read<int32_t>(sym::movieIsPlaying);
+        const int32_t playing = std::bit_cast<int32_t>(sdata->movieIsPlaying);
         call.leave(v0, static_cast<uint32_t>(playing));
         if (playing != 0)
             return finish();
-        call.write<uint32_t>(sym::creditsMovieTriggered, 0);
-        call.write<uint32_t>(sym::movieTimer, 0);
+        sdata->creditsMovieTriggered = 0;
+        sdata->movieTimer = 0;
         if (call.callGuest(8, kInitVars, kVarsSet))
             return;
         [[fallthrough]];
@@ -1507,10 +1510,10 @@ TMB_ROUTINE(0x194338, "uiPlayCreditsMovieEtc__Fv", calls, none)
         f[12] = call.read<uint32_t>(call.reg(s1) + 0x6238);
         f[13] = call.read<uint32_t>(call.reg(s2) + 0x63f0);
         f[14] = call.read<uint32_t>(call.reg(s3) + 0x65a8);
-        call.write<uint32_t>(sym::movieEnable, call.reg(s0));
+        sdata->movieEnable = call.reg(s0);
         finish();
-        call.write<uint32_t>(sym::screen, 0);
-        call.write<uint32_t>(sym::nextMovie, 0);
+        sdata->screen = 0;
+        sdata->nextMovie = 0;
         call.jumpGuest(kSetPov);
         return;
     default:
@@ -1554,7 +1557,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     const int64_t screen = static_cast<int64_t>(call.reg64(t2));
     if (screen == 4 || screen == 0x1e || screen == 0x1f)
         call.leave(a0, 3);
-    const uint32_t length = call.read<uint32_t>(sym::fadeLength);
+    const uint32_t length = sdata->fadeLength;
     call.leave(v0, length);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), 0x3c0));
     call.leave(a2, 2);
@@ -1565,7 +1568,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
         ctx->pc = kDivide;
         bozo_break(call.ram, ctx, call.rt, 0x7u);
     }
-    const uint32_t shell = call.read<uint32_t>(sym::shell);
+    const uint32_t shell = sdata->shell;
     call.leave(v1, call.reg(v1) + 0x1f90);
     call.leave(v0, shell + call.reg(v1));
     call.leave64(a1, ctx->lo);
@@ -1708,19 +1711,19 @@ TMB_ROUTINE(0x193300, "acceptOptionsSettings__Fv", calls, none)
     {
     case 0:
     {
-        const uint32_t game = call.read<uint32_t>(sym::game) + 0x1a8000;
-        const uint32_t mono = call.read<uint32_t>(sym::uiMono);
+        const uint32_t game = sdata->game + 0x1a8000;
+        const uint32_t mono = sdata->uiMono;
         call.leave(t4, mono);
         call.open64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x60}});
-        const uint32_t shell = call.read<uint32_t>(sym::shell) + 0x18000;
+        const uint32_t shell = sdata->shell + 0x18000;
         call.leave(a2, game);
         call.leave(a3, shell);
         call.leave(s3, 0x480000);
         call.leave(s2, 0x480000);
         call.leave(s1, sym::uiVibrator);
-        const uint32_t sfx = call.read<uint32_t>(sym::uiSFXVolume);
+        const uint32_t sfx = sdata->uiSFXVolume;
         call.leave(s0, sym::uiControls);
-        const uint32_t music = call.read<uint32_t>(sym::uiMusicVolume);
+        const uint32_t music = sdata->uiMusicVolume;
         call.leave(s5, call.reg64(t4) != 0);
         call.write<uint32_t>(game + 0x6668, mono);
         call.leave(a1, sfx);
@@ -1739,19 +1742,19 @@ TMB_ROUTINE(0x193300, "acceptOptionsSettings__Fv", calls, none)
         const uint32_t c2 = call.read<uint32_t>(controls + 8), v2Value = call.read<uint32_t>(vibrator + 8);
         call.write<uint32_t>(game + 0x6660, c2);
         call.write<uint32_t>(shell + 0x2180, v2Value);
-        const uint32_t difficulty = call.read<uint32_t>(sym::uiDifficulty);
+        const uint32_t difficulty = sdata->uiDifficulty;
         const uint32_t v3Value = call.read<uint32_t>(vibrator + 12), c3 = call.read<uint32_t>(controls + 12);
         call.write<uint32_t>(shell + 0x2184, v3Value);
         call.write<uint32_t>(game + 0x6654, difficulty);
-        f[0] = call.read<uint32_t>(sym::uiBrightnessFactor);
-        const uint32_t ambient = call.read<uint32_t>(sym::uiAmbient);
+        f[0] = sdata->uiBrightnessFactor;
+        const uint32_t ambient = sdata->uiAmbient;
         call.write<uint32_t>(game + 0x6664, c3);
-        call.write<uint32_t>(sym::uiMusicVolume_restore, music);
-        call.write<uint32_t>(sym::uiMono_restore, mono);
-        call.write<uint32_t>(sym::uiSFXVolume_restore, sfx);
-        call.write<uint32_t>(sym::uiDifficulty_restore, difficulty);
+        sdata->uiMusicVolume_restore = music;
+        sdata->uiMono_restore = mono;
+        sdata->uiSFXVolume_restore = sfx;
+        sdata->uiDifficulty_restore = difficulty;
         call.write<uint32_t>(shell + 0x2174, f[0]);
-        call.write<uint32_t>(sym::uiAmbient_restore, ambient);
+        sdata->uiAmbient_restore = ambient;
         // The _restore copies, from the current values read again.
         call.leave(t0, call.read<uint32_t>(controls));
         call.leave(a2, call.read<uint32_t>(vibrator));
@@ -1777,18 +1780,18 @@ TMB_ROUTINE(0x193300, "acceptOptionsSettings__Fv", calls, none)
         [[fallthrough]];
     }
     case kSfxSet:
-        call.leave(a1, call.read<uint32_t>(sym::uiMusicVolume));
+        call.leave(a1, sdata->uiMusicVolume);
         call.leave(a0, 1);
         if (call.callGuest(8, kMasterVolume, kMusicSet))
             return;
         [[fallthrough]];
     case kMusicSet:
-        call.leave(v1, call.read<uint32_t>(sym::uiSFXVolume));
+        call.leave(v1, sdata->uiSFXVolume);
         call.leave(a0, 0);
-        call.leave(v0, call.read<uint32_t>(sym::uiMusicVolume));
+        call.leave(v0, sdata->uiMusicVolume);
         call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x6b60));
-        call.write<uint32_t>(sym::oldUiSFXVolume, call.reg(v1));
-        call.write<uint32_t>(sym::oldUiMusicVolume, call.reg(v0));
+        sdata->oldUiSFXVolume = call.reg(v1);
+        sdata->oldUiMusicVolume = call.reg(v0);
         if (call.callGuest(8, drai_kAlternateButtons, kButtons0))
             return;
         [[fallthrough]];
@@ -1873,12 +1876,12 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
     {
         call.open64(0xa0, {{s6, 0x60}, {s5, 0x50}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x90},
                            {s7, 0x70}, {s4, 0x40}, {fp, 0x80}});
-        const uint32_t shell = call.read<uint32_t>(sym::shell) + 0x18000;
+        const uint32_t shell = sdata->shell + 0x18000;
         call.leave(a3, shell);
         call.leave(s2, 0x480000);
         call.leave(s1, sym::uiVibrator);
         call.leave(s0, sym::uiControls);
-        const uint32_t game = call.read<uint32_t>(sym::game) + 0x1a8000;
+        const uint32_t game = sdata->game + 0x1a8000;
         call.leave(s5, 0x480000);
         call.leave(s3, 0x480000);
         call.leave(fp, call.read<uint32_t>(shell + 0x2178));
@@ -1911,19 +1914,19 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
         call.leave(v0, call.read<uint32_t>(game + 0x6654));
         call.leave(t5, call.read<uint32_t>(shell + 0x2184));
         call.leave(t4, call.read<uint32_t>(game + 0x6664));
-        call.write<uint32_t>(sym::uiMusicVolume_restore, call.reg(t7));
-        call.write<uint32_t>(sym::uiDifficulty_restore, call.reg(v0));
-        call.write<uint32_t>(sym::uiDifficulty, call.reg(v0));
-        call.write<uint32_t>(sym::uiMono, call.reg(t2));
-        call.write<uint32_t>(sym::uiSFXVolume, call.reg(t1));
-        call.write<uint32_t>(sym::uiMusicVolume, call.reg(t7));
-        call.write<uint32_t>(sym::uiAmbient, call.reg(t3));
+        sdata->uiMusicVolume_restore = call.reg(t7);
+        sdata->uiDifficulty_restore = call.reg(v0);
+        sdata->uiDifficulty = call.reg(v0);
+        sdata->uiMono = call.reg(t2);
+        sdata->uiSFXVolume = call.reg(t1);
+        sdata->uiMusicVolume = call.reg(t7);
+        sdata->uiAmbient = call.reg(t3);
         call.write<uint32_t>(sym::uiVibrator + 12, call.reg(t5));
         call.write<uint32_t>(sym::uiControls + 12, call.reg(t4));
-        call.write<uint32_t>(sym::uiMono_restore, call.reg(t2));
-        call.write<uint32_t>(sym::uiSFXVolume_restore, call.reg(t1));
-        call.write<uint32_t>(sym::uiBrightnessFactor, f[1]);
-        call.write<uint32_t>(sym::uiAmbient_restore, call.reg(t3));
+        sdata->uiMono_restore = call.reg(t2);
+        sdata->uiSFXVolume_restore = call.reg(t1);
+        sdata->uiBrightnessFactor = f[1];
+        sdata->uiAmbient_restore = call.reg(t3);
         call.write<uint32_t>(sym::uiVibrator_restore, call.reg(fp));
         call.write<uint32_t>(sym::uiControls_restore, call.reg(t9));
         call.write<uint32_t>(shell + 0x2390, call.reg(s6));
@@ -1938,7 +1941,7 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
         [[fallthrough]];
     }
     case kSfxSet:
-        call.leave(a1, call.read<uint32_t>(sym::uiMusicVolume));
+        call.leave(a1, sdata->uiMusicVolume);
         call.leave(a0, 1);
         if (call.callGuest(8, kMasterVolume, kMusicSet))
             return;
@@ -1997,14 +2000,14 @@ TMB_ROUTINE(0x1934e0, "setLoadedOptionsSettings__Fv", calls, none)
             return;
         [[fallthrough]];
     case kVibrate3:
-        call.leave(v0, call.read<uint32_t>(sym::uiSFXVolume));
-        call.leave(v1, call.read<uint32_t>(sym::uiMusicVolume));
+        call.leave(v0, sdata->uiSFXVolume);
+        call.leave(v1, sdata->uiMusicVolume);
         call.close64(0xa0, {{ra, 0x90}, {fp, 0x80}, {s7, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30},
                             {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-        call.write<uint32_t>(sym::oldUiSFXVolume, call.reg(v0));
-        call.write<uint32_t>(sym::oldUiMusicVolume, call.reg(v1));
-        call.write<uint32_t>(sym::uiSaveSettings, 0);
-        call.write<uint32_t>(sym::uiLoadSettings, 0);
+        sdata->oldUiSFXVolume = call.reg(v0);
+        sdata->oldUiMusicVolume = call.reg(v1);
+        sdata->uiSaveSettings = 0;
+        sdata->uiLoadSettings = 0;
         return;
     default:
         return;
@@ -2039,7 +2042,7 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
     const auto finish = [&] { call.close64(0x20, {{ra, 0x10}, {s0, 0}}); };
     const auto elapsedOver = [&](uint32_t limitBits)
     {
-        f[1] = bozo::ps2f::fromInt(call.read<uint32_t>(sym::movieElapsedTime_1115));
+        f[1] = bozo::ps2f::fromInt(sdata->movieElapsedTime_1115);
         call.leave(at, limitBits);
         f[0] = limitBits;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
@@ -2049,7 +2052,7 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
     uint32_t from = call.from;
     if (from == 0)
     {
-        const int32_t check = call.read<int32_t>(sym::checkCard_1114);
+        const int32_t check = std::bit_cast<int32_t>(sdata->checkCard_1114);
         call.leave(v0, static_cast<uint32_t>(check));
         call.open64(0x20, {{ra, 0x10}, {s0, 0}});
         if (check != 0)
@@ -2063,7 +2066,7 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
     }
     if (from == kInput)
     {
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         call.leave(a0, call.reg(v0) + 0x19ec0);
         if (call.callGuest(8, kInitialStartup, kStarted))
             return;
@@ -2071,7 +2074,7 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
     }
     if (from == kStarted)
     {
-        const uint32_t base = call.read<uint32_t>(sym::shell) + 0x18000;
+        const uint32_t base = sdata->shell + 0x18000;
         call.leave(v1, 0x18000);
         call.leave(v0, base);
         call.leave(a0, call.read<uint32_t>(base + 0x1fe0));
@@ -2084,8 +2087,8 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
     }
     if (from == kApplied)
     {
-        call.leave(v0, call.read<uint32_t>(sym::shell));
-        call.write<uint32_t>(sym::memcardInitDone, call.reg(s0));
+        call.leave(v0, sdata->shell);
+        sdata->memcardInitDone = call.reg(s0);
         call.leave(a0, call.reg(v0) + 0x19ec0);
         call.leave(a1, 1);
         if (call.callGuest(8, kReset, kWasReset))
@@ -2094,9 +2097,9 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
     }
     if (from == kWasReset)
     {
-        call.write<uint32_t>(sym::okToPlayCopyright, call.reg(s0));
+        sdata->okToPlayCopyright = call.reg(s0);
         call.leave(a0, 0x1d);
-        call.write<uint32_t>(sym::checkCard_1114, 0);
+        sdata->checkCard_1114 = 0;
         call.leave(a1, 0);
         if (call.callGuest(8, kSetPov, kPovSet))
             return;
@@ -2104,9 +2107,9 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
     }
     if (from == kPovSet)
     {
-        const int32_t ok = call.read<int32_t>(sym::okToPlayCopyright);
+        const int32_t ok = std::bit_cast<int32_t>(sdata->okToPlayCopyright);
         call.leave(v0, static_cast<uint32_t>(ok));
-        call.leave(a1, call.read<uint32_t>(sym::copyrightTimer));
+        call.leave(a1, sdata->copyrightTimer);
         if (ok != 0)
         {
             if (call.callGuest(8, kFieldCount, kTimed))
@@ -2116,14 +2119,14 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
     }
     if (from == kTimed)
     {
-        call.leave(v1, call.read<uint32_t>(sym::movieStartTime));
-        call.leave(a1, call.read<uint32_t>(sym::copyrightTimer));
+        call.leave(v1, sdata->movieStartTime);
+        call.leave(a1, sdata->copyrightTimer);
         call.leave(v0, call.reg(v0) - call.reg(v1));
-        call.write<uint32_t>(sym::movieElapsedTime_1115, call.reg(v0));
+        sdata->movieElapsedTime_1115 = call.reg(v0);
         if (static_cast<int32_t>(call.reg(a1)) >= 0)
         {
             call.leave(a1, call.reg(a1) + 1);
-            call.write<uint32_t>(sym::copyrightTimer, call.reg(a1));
+            sdata->copyrightTimer = call.reg(a1);
         }
     }
     if (from == kPovSet || from == kTimed)
@@ -2133,7 +2136,7 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
         call.leave(v0, 0xffffffff);
         if (queue)
         {
-            call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+            call.leave(v0, sdata->movieIsPlaying);
             queue = call.reg64(v0) == 0;
             call.leave(v0, 0xffffffff);
         }
@@ -2149,35 +2152,35 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
         call.leave(a1, 0xffffffff);
         call.leave(v1, 0xffffffff);
         call.leave(a0, 1);
-        call.write<uint32_t>(sym::movieStartTime, call.reg(v0));
-        call.write<uint32_t>(sym::nextMovie, 0xffffffff);
-        call.write<uint32_t>(sym::movieEnable, 1);
-        call.write<uint32_t>(sym::copyrightTimer, 0xffffffff);
-        call.write<uint32_t>(sym::gAllowInteruption, 0);
+        sdata->movieStartTime = call.reg(v0);
+        sdata->nextMovie = 0xffffffff;
+        sdata->movieEnable = 1;
+        sdata->copyrightTimer = 0xffffffff;
+        sdata->gAllowInteruption = 0;
         call.leave(v0, 0xffffffff);
     }
     if (from == kPovSet || from == kTimed || from == kQueued)
     {
         // After the movie the incognito timer counts up; at 12 the title follows.
         const bool after = static_cast<int64_t>(call.reg64(a1)) == -1;
-        call.leave(v0, call.read<uint32_t>(sym::incogTimer));
+        call.leave(v0, sdata->incogTimer);
         if (after)
         {
-            call.write<uint32_t>(sym::incogTimer, call.reg(v0) + 1);
-            call.leave(v0, call.read<uint32_t>(sym::incogTimer));
+            sdata->incogTimer = call.reg(v0) + 1;
+            call.leave(v0, sdata->incogTimer);
         }
         bool leave = static_cast<int32_t>(call.reg(v0)) >= 12;
         call.leave(v0, static_cast<int32_t>(call.reg(a1)) < 13);
         if (leave)
         {
-            call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+            call.leave(v0, sdata->movieIsPlaying);
             leave = call.reg64(v0) == 0;
             call.leave(v0, static_cast<int32_t>(call.reg(a1)) < 13);
         }
         if (leave)
         {
-            call.write<uint32_t>(sym::screen, 0);
-            call.write<uint32_t>(sym::nextScreen, 0);
+            sdata->screen = 0;
+            sdata->nextScreen = 0;
             if (call.callGuest(8, kFieldCount, kLeft))
                 return;
             from = kLeft;
@@ -2186,12 +2189,12 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
     if (from == kLeft)
     {
         call.leave(v1, 1);
-        call.write<uint32_t>(sym::movieStartTime, call.reg(v0));
-        call.write<uint32_t>(sym::transitioning, 1);
-        call.write<uint32_t>(sym::gAllowInteruption, 0);
-        call.write<uint32_t>(sym::nextMovie, 0);
-        call.write<uint32_t>(sym::incogTimer, 0);
-        call.leave(a1, call.read<uint32_t>(sym::copyrightTimer));
+        sdata->movieStartTime = call.reg(v0);
+        sdata->transitioning = 1;
+        sdata->gAllowInteruption = 0;
+        sdata->nextMovie = 0;
+        sdata->incogTimer = 0;
+        call.leave(a1, sdata->copyrightTimer);
         call.leave(v0, static_cast<int32_t>(call.reg(a1)) < 13);
     }
     if (from != kPovSet && from != kTimed && from != kQueued && from != kLeft)
@@ -2214,7 +2217,7 @@ TMB_ROUTINE(0x199b98, "uiIncognito__Fv", calls, none)
     if (tryShort && static_cast<int64_t>(call.reg64(a1)) == -1)
         allow = elapsedOver(0x43960000);
     if (allow)
-        call.write<uint32_t>(sym::gAllowInteruption, call.reg(v0));
+        sdata->gAllowInteruption = call.reg(v0);
     finish();
 }
 TMB_RESUMES(0x199b98, 0x199bb4u, 0x199bc8u, 0x199becu, 0x199c08u, 0x199c1cu, 0x199c30u, 0x199c6cu, 0x199cc8u);
@@ -2327,7 +2330,7 @@ TMB_ROUTINE(0x19c940, "printGameDescription__Fi", calls, none)
     }
     if (from == kPrinted3)
     {
-        const uint32_t base = call.read<uint32_t>(sym::shell) + 0x18000;
+        const uint32_t base = sdata->shell + 0x18000;
         call.leave(v0, 0x18000);
         call.leave(v1, base);
         call.leave(a0, call.read<uint32_t>(base + 0x1e3c));
@@ -2368,7 +2371,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     uint32_t from = call.from;
     if (from == 0)
     {
-        const uint32_t offset = call.read<uint32_t>(sym::screen) << 2;
+        const uint32_t offset = sdata->screen << 2;
         call.open64(0x80, {{s5, 0x50}, {s3, 0x30}, {s4, 0x40}, {s6, 0x60}, {s1, 0x10}, {ra, 0x70}, {s2, 0x20},
                            {s0, 0}});
         call.leave(s5, 0x480000);
@@ -2387,60 +2390,60 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     }
     if (from == kPovSet)
     {
-        call.leave(v0, call.read<uint32_t>(sym::movieTimer) + 1);
-        call.write<uint32_t>(sym::movieTimer, call.reg(v0));
+        call.leave(v0, sdata->movieTimer + 1);
+        sdata->movieTimer = call.reg(v0);
         if (call.callGuest(8, kFieldCount, kCounted))
             return;
         from = kCounted;
     }
     if (from == kCounted)
     {
-        call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+        sdata->startTimeOut = call.reg(v0);
         if (call.callGuest(8, kFieldCount, kNow))
             return;
         from = kNow;
     }
     if (from == kNow)
     {
-        call.leave(v1, call.read<uint32_t>(sym::movieStartTime));
-        call.leave(s1, call.read<uint32_t>(sym::midGameMovieTriggered));
+        call.leave(v1, sdata->movieStartTime);
+        call.leave(s1, sdata->midGameMovieTriggered);
         call.leave(s6, call.reg(v0) - call.reg(v1));
         call.move(a1, s1);
         bool queue = false;
         if (call.reg64(s1) == 0)
         {
-            const uint32_t base = call.read<uint32_t>(sym::shell) + 0x18000;
+            const uint32_t base = sdata->shell + 0x18000;
             call.leave(a1, 4);
             call.leave(a0, base);
             const int32_t kind = call.read<int32_t>(base + 0x235c);
             call.leave(v1, static_cast<uint32_t>(kind));
-            call.write<uint32_t>(sym::nextMovie, kind != 4 ? 0x85 : 0x88);
+            sdata->nextMovie = kind != 4 ? 0x85 : 0x88;
             call.leave(v0, 1);
             call.leave(s1, 1);
-            call.write<uint32_t>(sym::movieEnable, 1);
-            call.write<uint32_t>(sym::midGameMovieTriggered, 1);
+            sdata->movieEnable = 1;
+            sdata->midGameMovieTriggered = 1;
             queue = true;
         }
         else
         {
-            call.leave(v1, call.read<uint32_t>(sym::midGameBlackMovieTriggered));
+            call.leave(v1, sdata->midGameBlackMovieTriggered);
             call.move(a0, v1);
             call.leave(v0, 1);
             if (call.reg64(v1) == 0 && static_cast<int64_t>(call.reg64(s1)) == 1)
             {
-                const int32_t timer = call.read<int32_t>(sym::movieTimer);
+                const int32_t timer = std::bit_cast<int32_t>(sdata->movieTimer);
                 call.leave(v0, 1);
                 if (timer >= 11)
                 {
-                    const int32_t playing = call.read<int32_t>(sym::movieIsPlaying);
+                    const int32_t playing = std::bit_cast<int32_t>(sdata->movieIsPlaying);
                     call.leave(v0, 1);
                     if (playing == 0)
                     {
                         call.leave(v0, 0x88);
                         call.leave(v1, 1);
-                        call.write<uint32_t>(sym::nextMovie, 0x88);
-                        call.write<uint32_t>(sym::movieEnable, call.reg(s1));
-                        call.write<uint32_t>(sym::midGameBlackMovieTriggered, 1);
+                        sdata->nextMovie = 0x88;
+                        sdata->movieEnable = call.reg(s1);
+                        sdata->midGameBlackMovieTriggered = 1;
                         queue = true;
                     }
                 }
@@ -2452,15 +2455,15 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
                 if (static_cast<int64_t>(call.reg64(a0)) == 1)
                 {
                     const bool both = call.reg64(a1) == call.reg64(v1);
-                    const int32_t timer = call.read<int32_t>(sym::movieTimer);
+                    const int32_t timer = std::bit_cast<int32_t>(sdata->movieTimer);
                     call.leave(v0, static_cast<uint32_t>(timer));
                     if (both)
                     {
-                        const int32_t playing = call.read<int32_t>(sym::movieIsPlaying);
+                        const int32_t playing = std::bit_cast<int32_t>(sdata->movieIsPlaying);
                         call.leave(v0, static_cast<uint32_t>(playing));
                         if (timer >= 11)
                         {
-                            const uint32_t shell = call.read<uint32_t>(sym::shell);
+                            const uint32_t shell = sdata->shell;
                             call.leave(v0, shell);
                             if (playing == 0)
                             {
@@ -2479,8 +2482,8 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
         }
         if (queue)
         {
-            call.write<uint32_t>(sym::movieTimer, 0);
-            call.write<uint32_t>(sym::gAllowInteruption, 0);
+            sdata->movieTimer = 0;
+            sdata->gAllowInteruption = 0;
             if (call.callGuest(8, kFieldCount, kQueued))
                 return;
             from = kQueued;
@@ -2488,12 +2491,12 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     }
     if (from == kQueued)
     {
-        call.write<uint32_t>(sym::movieStartTime, call.reg(v0));
+        sdata->movieStartTime = call.reg(v0);
         from = kPovReset;
     }
     if (from == kInput)
     {
-        call.leave(a0, call.read<uint32_t>(sym::shell) + call.reg(s2));
+        call.leave(a0, sdata->shell + call.reg(s2));
         call.leave(a1, 0x54);
         if (call.callGuest(8, kSaveGame, kSaved))
             return;
@@ -2502,7 +2505,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     if (from == kSaved)
     {
         const bool saved = call.reg64(v0) != 0;
-        const uint32_t shell = call.read<uint32_t>(sym::shell);
+        const uint32_t shell = sdata->shell;
         call.leave(a0, shell);
         const uint32_t base = shell + call.reg(s0);
         call.leave(v0, base);
@@ -2530,10 +2533,10 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
             call.leave(v0, 0x5a);
             f[13] = call.read<uint32_t>(call.reg(v1) + 0x168);
             f[14] = call.read<uint32_t>(call.reg(a0) + 0x168);
-            call.write<uint32_t>(sym::screen, 0x5a);
-            call.write<uint32_t>(sym::midGameMovieTriggered, 0);
-            call.write<uint32_t>(sym::midGameBlackMovieTriggered, 0);
-            call.write<uint32_t>(sym::movieTimer, 0);
+            sdata->screen = 0x5a;
+            sdata->midGameMovieTriggered = 0;
+            sdata->midGameBlackMovieTriggered = 0;
+            sdata->movieTimer = 0;
             if (call.callGuest(8, kSetPov, kPovReset))
                 return;
             from = kPovReset;
@@ -2541,7 +2544,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     }
     if (from == kWasReset)
     {
-        const uint32_t base = call.read<uint32_t>(sym::shell) + call.reg(s0);
+        const uint32_t base = sdata->shell + call.reg(s0);
         call.leave(v0, base);
         call.write<uint32_t>(base + 0x1fe4, call.reg(s1));
         call.write<uint32_t>(base + 0x1f88, call.reg(s1));
@@ -2555,7 +2558,7 @@ TMB_ROUTINE(0x193b28, "uiPlayMidgameMovie__Fv", calls, none)
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 1);
     if (bozo::fcond(ctx))
-        call.write<uint32_t>(sym::gAllowInteruption, 1);
+        sdata->gAllowInteruption = 1;
     finish();
 }
 TMB_RESUMES(0x193b28, 0x193b88u, 0x193b98u, 0x193ba0u, 0x193c44u, 0x193c90u, 0x193ca0u, 0x193cd8u, 0x193d1cu);
@@ -2584,15 +2587,15 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
         kOff2 = 0x195494, kOff3 = 0x1954a4, kSelected = 0x195578
     };
     const auto finish = [&] { call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}}); };
-    const auto shellBase = [&] { return call.read<uint32_t>(sym::shell); };
+    const auto shellBase = [&] { return sdata->shell; };
     uint32_t from = call.from;
     if (from == 0)
     {
-        call.leave(a0, call.read<uint32_t>(sym::whichModeDescription));
+        call.leave(a0, sdata->whichModeDescription);
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.leave(s1, 0xffffffff);
         call.leave(s0, 1);
-        call.write<uint32_t>(sym::uiCheckPads, 0);
+        sdata->uiCheckPads = 0;
         if (call.callGuest(8, kDescribe, kDescribed))
             return;
         from = kDescribed;
@@ -2608,7 +2611,7 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
         const uint32_t shell = shellBase();
         call.leave(v1, shell);
         call.leave(a1, 0);
-        call.leave(v0, call.read<uint32_t>(sym::up_btn));
+        call.leave(v0, sdata->up_btn);
         call.leave(a0, call.read<uint32_t>(shell + 0xa4));
         if (call.reg64(v0) == 0)
             call.move(s1, s0);
@@ -2618,13 +2621,13 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
     }
     if (from == kCursorOff)
     {
-        call.leave(a1, call.read<uint32_t>(sym::up_btn));
+        call.leave(a1, sdata->up_btn);
         const bool up = call.reg64(a1) != 0;
         call.leave(v0, shellBase());
         bool moved = up;
         if (!moved)
         {
-            moved = call.read<uint32_t>(sym::down_btn) != 0;
+            moved = sdata->down_btn != 0;
             call.leave(v0, shellBase());
         }
         if (moved)
@@ -2637,7 +2640,7 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
         else
         {
             // x selects, triangle backs out.
-            const bool x = call.read<uint32_t>(sym::x_btn) != 0;
+            const bool x = sdata->x_btn != 0;
             call.leave(v0, shellBase());
             if (x)
             {
@@ -2649,19 +2652,19 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
             }
             else
             {
-                call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+                call.leave(v0, sdata->triangle_btn);
                 if (call.reg64(v0) == 0)
                     return finish();
                 const uint32_t shell = shellBase();
                 call.leave(v0, shell);
-                call.write<uint32_t>(sym::transitioning, call.reg(s0));
+                sdata->transitioning = call.reg(s0);
                 call.leave(v1, 2);
-                call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+                sdata->flashEnable = call.reg(s0);
                 call.leave(a0, shell + 0x1a144);
                 call.leave(a1, 3);
-                call.write<uint32_t>(sym::nextMovie, 2);
-                call.write<uint32_t>(sym::buttonToFlash, 2);
-                call.write<uint32_t>(sym::nextScreen, 0);
+                sdata->nextMovie = 2;
+                sdata->buttonToFlash = 2;
+                sdata->nextScreen = 0;
                 finish();
                 call.jumpGuest(kShellSound);
                 return;
@@ -2699,22 +2702,22 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
         if (mode >= 5)
         {
             call.write<uint32_t>(base + 0x1bec, 2);
-            call.write<uint32_t>(sym::whichModeDescription, 6);
+            sdata->whichModeDescription = 6;
         }
         else if (mode < 2)
         {
             call.write<uint32_t>(base + 0x1bec, 4);
-            call.write<uint32_t>(sym::whichModeDescription, 7);
+            sdata->whichModeDescription = 7;
         }
         else
         {
             call.write<uint32_t>(base + 0x1bec, static_cast<uint32_t>(mode));
             if (mode == 2)
-                call.write<uint32_t>(sym::whichModeDescription, 6);
+                sdata->whichModeDescription = 6;
             else if (mode == 3)
-                call.write<uint32_t>(sym::whichModeDescription, 4);
+                sdata->whichModeDescription = 4;
             else if (mode == 4)
-                call.write<uint32_t>(sym::whichModeDescription, 7);
+                sdata->whichModeDescription = 7;
         }
         call.leave(v1, base);
         const uint32_t current = call.read<uint32_t>(base + 0x1bec);
@@ -2729,9 +2732,9 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
         return;
     const uint32_t base = shellBase() + 0x18000;
     call.leave(v1, base - 0x18000);
-    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    sdata->flashEnable = call.reg(s0);
     call.leave(a1, base);
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    sdata->buttonToFlash = call.reg(s0);
     call.leave(a0, call.read<uint32_t>(base + 0x1bec));
     call.leave(v0, 3);
     if (static_cast<int64_t>(call.reg64(a0)) == 3)
@@ -2740,9 +2743,9 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
         call.leave(v1, 4);
         call.write<uint32_t>(base + 0x2360, 2);
         call.write<uint32_t>(base + 0x235c, 4);
-        call.write<uint32_t>(sym::nextMovie, call.reg(a0));
-        call.write<uint32_t>(sym::nextScreen, call.reg(a0));
-        call.write<uint32_t>(sym::transitioning, call.reg(s0));
+        sdata->nextMovie = call.reg(a0);
+        sdata->nextScreen = call.reg(a0);
+        sdata->transitioning = call.reg(s0);
     }
     call.leave(v0, call.read<uint32_t>(base + 0x1bec));
     call.leave(a0, 2);
@@ -2751,8 +2754,8 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
         call.leave(v0, 6);
         call.leave(v1, 0x16);
         call.write<uint32_t>(base + 0x235c, 6);
-        call.write<uint32_t>(sym::nextScreen, 0x16);
-        call.write<uint32_t>(sym::transitioning, call.reg(s0));
+        sdata->nextScreen = 0x16;
+        sdata->transitioning = call.reg(s0);
     }
     call.leave(v1, call.read<uint32_t>(base + 0x1bec));
     call.leave(v0, 4);
@@ -2763,11 +2766,11 @@ TMB_ROUTINE(0x195408, "uiGameModes_MP__Fv", calls, none)
         call.leave(v1, 5);
         call.leave(a0, 0x45);
         call.write<uint32_t>(base + 0x235c, 7);
-        call.write<uint32_t>(sym::nextScreen, 5);
-        call.write<uint32_t>(sym::nextMovie, 0x45);
-        call.write<uint32_t>(sym::transitioning, call.reg(s0));
-        call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
-        call.write<uint32_t>(sym::currentLevel, 0);
+        sdata->nextScreen = 5;
+        sdata->nextMovie = 0x45;
+        sdata->transitioning = call.reg(s0);
+        sdata->firstLSMovieHasPlayed = 0;
+        sdata->currentLevel = 0;
     }
     finish();
 }
@@ -3046,30 +3049,30 @@ TMB_ROUTINE(0x195140, "uiGameModes_1P__Fv", calls, none)
         return;
     }
     call.open64(0x40, {{s2, 0x20}, {s0, 0}, {ra, 0x30}, {s1, 0x10}});
-    call.leave(a0, call.read<uint32_t>(sym::whichModeDescription));
+    call.leave(a0, sdata->whichModeDescription);
     call.leave(s2, 1);
     call.leave(s0, 0xffffffff);
-    call.write<uint32_t>(sym::uiCheckPads, 0);
+    sdata->uiCheckPads = 0;
     if (call.callGuest(8, kPrintGameDescription, kDescribed)) return;
 described:
      if (call.callGuest(8, kUiGetInput, kInputRead)) return;
 inputRead:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(a1, 0);
-    call.leave(v0, call.read<uint32_t>(sym::up_btn));
+    call.leave(v0, sdata->up_btn);
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x54));
     if (call.reg64(v0) == 0)
         call.leave64(s0, call.reg64(s2));
     if (call.callGuest(8, kHierSetSwitch, kUpShown)) return;
 upShown:
-    call.leave(a1, call.read<uint32_t>(sym::up_btn));
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->up_btn);
+    call.leave(v0, sdata->shell);
     if (call.reg64(a1) != 0)
         goto move;
-    call.leave(v0, call.read<uint32_t>(sym::down_btn));
+    call.leave(v0, sdata->down_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto notMove;
     }
@@ -3079,24 +3082,24 @@ move:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayUpOrDownSound, kMoveSounded)) return;
 moveSounded:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x58));
     if (call.callGuest(8, kHierSetSwitch, kDownCleared)) return;
 downCleared:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5c));
     if (call.callGuest(8, kHierSetSwitch, kLeftCleared)) return;
 leftCleared:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60));
     if (call.callGuest(8, kHierSetSwitch, kRightCleared)) return;
 rightCleared:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(v0, 0x10000);
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v1, sdata->screen);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.move(a2, a1);
     call.leave(a1, call.reg(a2) + call.reg(v0));
@@ -3112,7 +3115,7 @@ rightCleared:
     }
     call.leave(v0, 2);
     call.write<uint32_t>(call.reg(a1) + 0x1be8, call.reg(v0));
-    call.write<uint32_t>(sym::whichModeDescription, call.reg(s2));
+    sdata->whichModeDescription = call.reg(s2);
     goto showChoice;
 inRange:
     call.leave(a0, call.reg(v0) + call.reg(s0));
@@ -3128,7 +3131,7 @@ setChoice:
     call.write<uint32_t>(call.reg(a1) + 0x1be8, call.reg(a0));
     if (call.reg64(a0) != call.reg64(v0))
         goto notChoice2;
-    call.write<uint32_t>(sym::whichModeDescription, call.reg(s2));
+    sdata->whichModeDescription = call.reg(s2);
     goto showChoice;
 notChoice2:
     call.leave(v1, 3);
@@ -3137,19 +3140,19 @@ notChoice2:
         call.leave(v0, 4);
         goto notChoice3;
     }
-    call.write<uint32_t>(sym::whichModeDescription, call.reg(v0));
+    sdata->whichModeDescription = call.reg(v0);
     goto showChoice;
 notChoice3:
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
-        call.leave(a0, call.read<uint32_t>(sym::screen));
+        call.leave(a0, sdata->screen);
         if (c)
             goto choiceSwitch;
     }
 setDescription:
-    call.write<uint32_t>(sym::whichModeDescription, call.reg(v1));
+    sdata->whichModeDescription = call.reg(v1);
 showChoice:
-    call.leave(a0, call.read<uint32_t>(sym::screen));
+    call.leave(a0, sdata->screen);
 choiceSwitch:
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x9be4ull);
@@ -3168,10 +3171,10 @@ choiceSwitch:
     call.jumpGuest(kHierSetSwitch);
     return;
 notMove:
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    call.leave(v0, sdata->x_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto notX;
     }
@@ -3183,15 +3186,15 @@ notMove:
     if (call.callGuest(8, kPlayShellSFXSound, kSelectSounded)) return;
 selectSounded:
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(t0, 2);
-    call.leave(a0, call.read<uint32_t>(sym::screen));
+    call.leave(a0, sdata->screen);
     call.leave(a2, call.reg(a1) + call.reg(s0));
-    call.write<uint32_t>(sym::flashEnable, call.reg(s2));
+    sdata->flashEnable = call.reg(s2);
     call.leave(a3, call.reg(a2) + 0x1be4);
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s2));
+    sdata->buttonToFlash = call.reg(s2);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave(v0, call.reg(a0) << 2);
     if (call.reg64(v1) != call.reg64(t0))
@@ -3211,8 +3214,8 @@ notChoice2Picked:
     call.write<uint32_t>(call.reg(a2) + 0x2360, call.reg(s2));
     if (call.callGuest(8, kHierSetSwitch, kChoice3Switch)) return;
 choice3Switch:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
-    call.leave(a0, call.read<uint32_t>(sym::screen));
+    call.leave(a1, sdata->shell);
+    call.leave(a0, sdata->screen);
     call.leave(v0, call.reg(a0) << 2);
 checkChoice4:
     call.leave(a2, call.reg(a1) + call.reg(s0));
@@ -3221,7 +3224,7 @@ checkChoice4:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1be4));
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.write<uint32_t>(sym::nextMovie, call.reg(s1));
+        sdata->nextMovie = call.reg(s1);
         goto picked;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x234));
@@ -3230,35 +3233,35 @@ checkChoice4:
     call.write<uint32_t>(call.reg(a2) + 0x235c, call.reg(s1));
     if (call.callGuest(8, kHierSetSwitch, kChoice4Switch)) return;
 choice4Switch:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
     if (call.callGuest(8, kHierSetSwitch, kChoice4Movie)) return;
 choice4Movie:
-    call.write<uint32_t>(sym::nextMovie, call.reg(s1));
+    sdata->nextMovie = call.reg(s1);
 picked:
-    call.write<uint32_t>(sym::transitioning, call.reg(s2));
-    call.write<uint32_t>(sym::nextScreen, call.reg(s1));
+    sdata->transitioning = call.reg(s2);
+    sdata->nextScreen = call.reg(s1);
     goto done;
 notX:
-    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(v0, sdata->triangle_btn);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) == 0)
         goto restore;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
-    call.write<uint32_t>(sym::transitioning, call.reg(s2));
+    sdata->transitioning = call.reg(s2);
     call.leave(v1, 2);
-    call.write<uint32_t>(sym::flashEnable, call.reg(s2));
+    sdata->flashEnable = call.reg(s2);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     call.leave(a1, 3);
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v1));
-    call.write<uint32_t>(sym::nextScreen, 0);
+    sdata->nextMovie = call.reg(v1);
+    sdata->buttonToFlash = call.reg(v1);
+    sdata->nextScreen = 0;
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kPlayShellSFXSound);
     return;
@@ -3308,10 +3311,10 @@ TMB_ROUTINE(0x19a710, "uiFilmClutter__FP8_fvectorT0", calls, none)
     default:
         return;
     }
-    call.leave(v0, call.read<uint32_t>(sym::clutterDelayCnt));
+    call.leave(v0, sdata->clutterDelayCnt);
     call.leave(sp, call.sp() - 0x40);
-    call.leave(a0, call.read<uint32_t>(sym::shell));
-    call.leave(v1, call.read<uint32_t>(sym::clutterDelay));
+    call.leave(a0, sdata->shell);
+    call.leave(v1, sdata->clutterDelay);
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
     call.write<uint64_t>(call.sp(), call.reg64(s0));
@@ -3320,17 +3323,17 @@ TMB_ROUTINE(0x19a710, "uiFilmClutter__FP8_fvectorT0", calls, none)
     call.leave(s0, call.reg(a0) + 0x2110);
     call.write<uint64_t>(call.sp() + 0x20, call.reg64(s2));
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
-    call.write<uint32_t>(sym::clutterDelayCnt, call.reg(v0));
+    sdata->clutterDelayCnt = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto done;
     call.leave(s2, 2);
-    call.write<uint32_t>(sym::clutterDelayCnt, 0);
-    call.write<uint32_t>(sym::clutterDelay, call.reg(s2));
+    sdata->clutterDelayCnt = 0;
+    sdata->clutterDelay = call.reg(s2);
     call.leave(a0, 0);
     call.leave(a1, 0x27);
     if (call.callGuest(8, kMathfRand, kFramePicked)) return;
 framePicked:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.move(a1, v0);
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 4));
     if (call.callGuest(8, kHierSetSwitch, kFrameShown)) return;
@@ -3341,7 +3344,7 @@ frameShown:
     f[13] = call.reg(at);
      if (call.callGuest(8, kMathfRandf, kOffsetPicked)) return;
 offsetPicked:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -3349,8 +3352,8 @@ offsetPicked:
     f[4] = f[0];
     if (call.reg64(a0) == 0)
         goto loading;
-    call.leave(v0, call.read<uint32_t>(sym::LoadBarScreenCount));
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->LoadBarScreenCount);
+    call.leave(v1, sdata->screen);
     if (call.reg64(v0) == 0)
         goto byScreen;
 loading:
@@ -4109,7 +4112,7 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
         return;
     }
     call.open64(0x70, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {ra, 0x60}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
-    call.leave(t2, call.read<uint32_t>(sym::shell));
+    call.leave(t2, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x71a0ull);
     call.leave(v1, 0x10000);
@@ -4250,7 +4253,7 @@ slotOff:
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
     if (call.callGuest(8, kHierSetSwitch, kSwitchedOff)) return;
 switchedOff:
-    call.leave(t2, call.read<uint32_t>(sym::shell));
+    call.leave(t2, sdata->shell);
     call.leave(v1, call.reg(t2) + call.reg(s3));
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1a50));
@@ -4275,9 +4278,9 @@ nextScreen:
         goto screen;
     }
     call.leave(s0, 0x10000);
-    call.write<uint32_t>(sym::carInfo, 0);
+    sdata->carInfo = 0;
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
-    call.write<uint32_t>(sym::CItoCS, 0);
+    sdata->CItoCS = 0;
     call.leave(v1, call.reg(t2) + call.reg(s0));
     call.leave(a2, 2);
     call.leave(v0, 3);
@@ -4289,17 +4292,17 @@ nextScreen:
     call.write<uint32_t>(call.reg(v1) + 0x1be8, call.reg(a2));
     if (call.callGuest(8, kHierSetSwitch, kSwitch08Set)) return;
 switch08Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1c));
     if (call.callGuest(8, kHierSetSwitch, kSwitch1cSet)) return;
 switch1cSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x54));
     if (call.callGuest(8, kHierSetSwitch, kSwitch54Set)) return;
 switch54Set:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(a1, 1);
     call.leave(v1, call.reg(a2) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1be8));
@@ -4308,12 +4311,12 @@ switch54Set:
     call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x50));
     if (call.callGuest(8, kHierSetSwitch, kScreen1ChoiceSet)) return;
 screen1ChoiceSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xa4));
     if (call.callGuest(8, kHierSetSwitch, kSwitchA4Set)) return;
 switchA4Set:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(a1, 1);
     call.leave(v1, call.reg(a2) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1bec));
@@ -4322,7 +4325,7 @@ switchA4Set:
     call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0xa0));
     if (call.callGuest(8, kHierSetSwitch, kScreen2ChoiceSet)) return;
 screen2ChoiceSet:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(a1, 0);
     call.leave(v1, call.reg(a2) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1be8));
@@ -4331,73 +4334,73 @@ screen2ChoiceSet:
     call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x320));
     if (call.callGuest(8, kHierSetSwitch, kScreen10ChoiceSet)) return;
 screen10ChoiceSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x324));
     if (call.callGuest(8, kHierSetSwitch, kSwitch324Set)) return;
 switch324Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
     if (call.callGuest(8, kHierSetSwitch, kSwitch32cSet)) return;
 switch32cSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x330));
     if (call.callGuest(8, kHierSetSwitch, kSwitch330Set)) return;
 switch330Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x334));
     if (call.callGuest(8, kHierSetSwitch, kSwitch334Set)) return;
 switch334Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x338));
     if (call.callGuest(8, kHierSetSwitch, kSwitch338Set)) return;
 switch338Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x33c));
     if (call.callGuest(8, kHierSetSwitch, kSwitch33cSet)) return;
 switch33cSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6e4));
     if (call.callGuest(8, kHierSetSwitch, kSwitch6e4Set)) return;
 switch6e4Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6e8));
     if (call.callGuest(8, kHierSetSwitch, kSwitch6e8Set)) return;
 switch6e8Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 3);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6ec));
     if (call.callGuest(8, kHierSetSwitch, kSwitch6ecSet)) return;
 switch6ecSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 3);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f0));
     if (call.callGuest(8, kHierSetSwitch, kSwitch6f0Set)) return;
 switch6f0Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 3);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f4));
     if (call.callGuest(8, kHierSetSwitch, kSwitch6f4Set)) return;
 switch6f4Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 3);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f8));
     if (call.callGuest(8, kHierSetSwitch, kSwitch6f8Set)) return;
 switch6f8Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 3);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6fc));
     if (call.callGuest(8, kHierSetSwitch, kSwitch6fcSet)) return;
 switch6fcSet:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a2, sdata->shell);
+    call.leave(a1, sdata->currentCar);
     call.leave(v1, call.reg(a2) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1bf0));
     call.leave(v0, call.reg(v0) << 2);
@@ -4405,33 +4408,33 @@ switch6fcSet:
     call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0xf0));
     if (call.callGuest(8, kHierSetSwitch, kScreen3CarSet)) return;
 screen3CarSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10c));
     if (call.callGuest(8, kHierSetSwitch, kSwitch10cSet)) return;
 switch10cSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x10);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x108));
     if (call.callGuest(8, kHierSetSwitch, kSwitch108Set)) return;
 switch108Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
     if (call.callGuest(8, kHierSetSwitch, kSwitch100Set)) return;
 switch100Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x240));
     if (call.callGuest(8, kHierSetSwitch, kSwitch240Set)) return;
 switch240Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
     if (call.callGuest(8, kHierSetSwitch, kSwitch19cSet)) return;
 switch19cSet:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
-    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a1, sdata->shell);
+    call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x964));
     call.leave(v0, call.reg(v0) << 2);
@@ -4439,8 +4442,8 @@ switch19cSet:
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2220));
     if (call.callGuest(8, kHierSetSwitch, kPoster964Set)) return;
 poster964Set:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
-    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a1, sdata->shell);
+    call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x968));
     call.leave(v0, call.reg(v0) << 2);
@@ -4448,8 +4451,8 @@ poster964Set:
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2258));
     if (call.callGuest(8, kHierSetSwitch, kPoster968Set)) return;
 poster968Set:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
-    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a1, sdata->shell);
+    call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x96c));
     call.leave(v0, call.reg(v0) << 2);
@@ -4457,12 +4460,12 @@ poster968Set:
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2290));
     if (call.callGuest(8, kHierSetSwitch, kPoster96cSet)) return;
 poster96cSet:
-    call.leave(v1, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v1, sdata->currentPoster);
     call.leave(v0, call.reg(v1) - 0xa);
     call.leave(v0, call.reg64(v0) < 0x3ull);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto checkPoster968;
     }
@@ -4470,13 +4473,13 @@ poster96cSet:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x964));
     if (call.callGuest(8, kHierSetSwitch, kPoster964Forced)) return;
 poster964Forced:
-    call.leave(v1, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v1, sdata->currentPoster);
 checkPoster968:
     call.leave(v0, call.reg(v1) - 0x9);
     call.leave(v0, call.reg64(v0) < 0x4ull);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto poster968Forced;
     }
@@ -4484,37 +4487,37 @@ checkPoster968:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x968));
     if (call.callGuest(8, kHierSetSwitch, kPoster968Forced)) return;
 poster968Forced:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x144));
     if (call.callGuest(8, kHierSetSwitch, kSwitch144Set)) return;
 switch144Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x148));
     if (call.callGuest(8, kHierSetSwitch, kSwitch148Set)) return;
 switch148Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x14c));
     if (call.callGuest(8, kHierSetSwitch, kSwitch14cSet)) return;
 switch14cSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x150));
     if (call.callGuest(8, kHierSetSwitch, kSwitch150Set)) return;
 switch150Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x194));
     if (call.callGuest(8, kHierSetSwitch, kSwitch194Set)) return;
 switch194Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1a0));
     if (call.callGuest(8, kHierSetSwitch, kSwitch1a0Set)) return;
 switch1a0Set:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v1, call.reg(a0) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
@@ -4524,99 +4527,99 @@ switch1a0Set:
     call.leave(a1, 7);
     if (call.callGuest(8, kHierSetSwitch, kSwitch198Set7)) return;
 switch198Set7:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto set234;
 clear198:
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kSwitch198Cleared)) return;
 switch198Cleared:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
 set234:
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x234));
     if (call.callGuest(8, kHierSetSwitch, kSwitch234Set)) return;
 switch234Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
     if (call.callGuest(8, kHierSetSwitch, kSwitch248Set)) return;
 switch248Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x250));
     if (call.callGuest(8, kHierSetSwitch, kSwitch250Set)) return;
 switch250Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x254));
     if (call.callGuest(8, kHierSetSwitch, kSwitch254Set)) return;
 switch254Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x258));
     if (call.callGuest(8, kHierSetSwitch, kSwitch258Set)) return;
 switch258Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x25c));
     if (call.callGuest(8, kHierSetSwitch, kSwitch25cSet)) return;
 switch25cSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x260));
     if (call.callGuest(8, kHierSetSwitch, kSwitch260Set)) return;
 switch260Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x264));
     if (call.callGuest(8, kHierSetSwitch, kSwitch264Set)) return;
 switch264Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x268));
     if (call.callGuest(8, kHierSetSwitch, kSwitch268Set)) return;
 switch268Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x26c));
     if (call.callGuest(8, kHierSetSwitch, kSwitch26cSet)) return;
 switch26cSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x270));
     if (call.callGuest(8, kHierSetSwitch, kSwitch270Set)) return;
 switch270Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x274));
     if (call.callGuest(8, kHierSetSwitch, kSwitch274Set)) return;
 switch274Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e4));
     if (call.callGuest(8, kHierSetSwitch, kSwitch1e4Set)) return;
 switch1e4Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
     if (call.callGuest(8, kHierSetSwitch, kSwitch1e8Set)) return;
 switch1e8Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
     if (call.callGuest(8, kHierSetSwitch, kSwitch1ecSet)) return;
 switch1ecSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
     if (call.callGuest(8, kHierSetSwitch, kSwitch1f0Set)) return;
 switch1f0Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f4));
     if (call.callGuest(8, kHierSetSwitch, kSwitch1f4Set)) return;
 switch1f4Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
     if (call.callGuest(8, kHierSetSwitch, kSwitch1f8Set)) return;
@@ -6005,15 +6008,15 @@ TMB_ROUTINE(0x193ea8, "uiPlayEndMovie__Fv", calls, none)
     call.write<uint64_t>(call.sp(), call.reg64(s0));
     if (call.callGuest(8, kSetPov, kPovSet)) return;
 povSet:
-    call.leave(v0, call.read<uint32_t>(sym::movieTimer));
+    call.leave(v0, sdata->movieTimer);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(sym::movieTimer, call.reg(v0));
+    sdata->movieTimer = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kTimed)) return;
 timed:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(a0, call.read<uint32_t>(sym::movieStartTime));
+    call.leave(a0, sdata->movieStartTime);
     call.move(a3, a1);
     call.leave(a2, 1);
     call.leave(v1, call.reg(a3) + call.reg(v1));
@@ -6021,33 +6024,33 @@ timed:
     call.leave(s3, call.reg(v0) - call.reg(a0));
     if (call.reg64(v1) != call.reg64(a2))
         goto mode4;
-    call.leave(s0, call.read<uint32_t>(sym::endingMovieTriggered));
+    call.leave(s0, sdata->endingMovieTriggered);
     call.move(a1, s0);
     if (call.reg64(s0) != 0)
         goto endingStarted;
     call.leave(v0, 0x87);
 trigger:
     call.leave(s0, 1);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::movieEnable, call.reg(a2));
-    call.write<uint32_t>(sym::endingMovieTriggered, call.reg(s0));
-    call.write<uint32_t>(sym::movieTimer, 0);
-    call.write<uint32_t>(sym::overrideEndingLock, call.reg(a2));
+    sdata->nextMovie = call.reg(v0);
+    sdata->movieEnable = call.reg(a2);
+    sdata->endingMovieTriggered = call.reg(s0);
+    sdata->movieTimer = 0;
+    sdata->overrideEndingLock = call.reg(a2);
 start:
-    call.write<uint32_t>(sym::gAllowInteruption, 0);
+    sdata->gAllowInteruption = 0;
     if (call.callGuest(8, kTimerGetFieldCount, kStartTimed)) return;
 startTimed:
-    call.write<uint32_t>(sym::movieStartTime, call.reg(v0));
+    sdata->movieStartTime = call.reg(v0);
     goto elapsed;
 endingStarted:
-    call.leave(v1, call.read<uint32_t>(sym::endingBlackMovieTriggered));
+    call.leave(v1, sdata->endingBlackMovieTriggered);
     call.move(a0, v1);
     if (call.reg64(v1) != 0)
         goto blackStarted;
     call.leave(v0, 1);
     if (call.reg64(s0) != call.reg64(a2))
         goto checkMinion;
-    call.leave(v0, call.read<uint32_t>(sym::movieTimer));
+    call.leave(v0, sdata->movieTimer);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 61);
     {
         const bool c = call.reg64(v0) != 0;
@@ -6055,7 +6058,7 @@ endingStarted:
         if (c)
             goto checkMinion;
     }
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
@@ -6064,10 +6067,10 @@ endingStarted:
     }
     call.leave(v0, 0x88);
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::movieEnable, call.reg(s0));
-    call.write<uint32_t>(sym::endingBlackMovieTriggered, call.reg(v1));
-    call.write<uint32_t>(sym::movieTimer, 0);
+    sdata->nextMovie = call.reg(v0);
+    sdata->movieEnable = call.reg(s0);
+    sdata->endingBlackMovieTriggered = call.reg(v1);
+    sdata->movieTimer = 0;
     if (call.checkpoint(32, kStart)) return;
     goto start;
 blackStarted:
@@ -6075,16 +6078,16 @@ blackStarted:
 checkMinion:
     if (call.reg64(a0) != call.reg64(v0))
     {
-        call.leave(v1, call.read<uint32_t>(sym::minionUnlockMovieTriggered));
+        call.leave(v1, sdata->minionUnlockMovieTriggered);
         goto minionNotTriggered;
     }
     {
         const bool c = call.reg64(a1) != call.reg64(v1);
-        call.leave(v1, call.read<uint32_t>(sym::minionUnlockMovieTriggered));
+        call.leave(v1, sdata->minionUnlockMovieTriggered);
         if (c)
             goto minionNotTriggered;
     }
-    call.leave(v0, call.read<uint32_t>(sym::movieTimer));
+    call.leave(v0, sdata->movieTimer);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 11);
     {
         const bool c = call.reg64(v0) != 0;
@@ -6092,14 +6095,14 @@ checkMinion:
         if (c)
             goto checkDismiss;
     }
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
         if (c)
             goto checkDismiss;
     }
-    call.leave(v1, call.read<uint32_t>(sym::minionUnlockMovieTriggered));
+    call.leave(v1, sdata->minionUnlockMovieTriggered);
     call.leave(a0, 0xd);
     if (call.reg64(v1) != 0)
         goto checkDismiss;
@@ -6107,7 +6110,7 @@ checkMinion:
     call.leave(v0, 0x10000);
     f[1] = call.reg(s3);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(sym::minionUnlockMovieTriggered, call.reg(v1));
+    sdata->minionUnlockMovieTriggered = call.reg(v1);
     call.leave64(v0, call.reg64(v0) | 0xa290ull);
     call.leave(v1, call.reg(a3) + call.reg(v0));
 sumUnlocks:
@@ -6158,11 +6161,11 @@ findCharacter:
     }
     call.leave(v1, 1);
     call.write<uint32_t>(call.reg(a0) + 0x2188, call.reg(a2));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::minionUnlockMovieTriggered, call.reg(v1));
+    sdata->nextMovie = call.reg(v0);
+    sdata->minionUnlockMovieTriggered = call.reg(v1);
     call.write<uint32_t>(call.reg(a0) + 0x21c4, 0);
-    call.write<uint32_t>(sym::movieEnable, call.reg(a2));
-    call.write<uint32_t>(sym::movieTimer, 0);
+    sdata->movieEnable = call.reg(a2);
+    sdata->movieTimer = 0;
 clearMinionWord:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -6178,17 +6181,17 @@ clearMinionWord:
 minionNotTriggered:
     call.leave(v0, 1);
 checkDismiss:
-    call.leave(a0, call.read<uint32_t>(sym::minionUnlockMovieDismissed));
+    call.leave(a0, sdata->minionUnlockMovieDismissed);
     if (call.reg64(v1) != call.reg64(v0))
         goto notMinionShown;
     call.leave(s2, 1);
     if (call.reg64(a0) != 0)
         goto checkFinish;
-    call.leave(v0, call.read<uint32_t>(sym::movieTimer));
+    call.leave(v0, sdata->movieTimer);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 61);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+        call.leave(v0, sdata->movieIsPlaying);
         if (c)
             goto checkFinish;
     }
@@ -6202,7 +6205,7 @@ inputPolled:
         goto warn;
     f[1] = call.reg(s3);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(sym::minionUnlockMovieDismissed, call.reg(a0));
+    sdata->minionUnlockMovieDismissed = call.reg(a0);
     goto checkInterruption;
 warn:
     call.leave(a0, 0xa);
@@ -6226,14 +6229,14 @@ finish:
     call.write<uint32_t>(call.reg(v0) + 0x1fd4, 0);
     if (call.callGuest(8, kUiGetInput, kInputRead)) return;
 inputRead:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(a1, 0x54);
     call.leave(v0, call.reg(a0) + call.reg(s0));
     call.leave(a0, call.reg(a0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0) + 0x1fe4, call.reg(s2));
     if (call.callGuest(8, kSaveGame, kSaved)) return;
 saved:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     if (call.reg64(v0) != 0)
         goto saveFailed;
     call.leave(v0, call.reg(a1) + call.reg(s0));
@@ -6251,15 +6254,15 @@ cardReset:
     call.leave(v0, 0x6d);
     f[1] = call.reg(s3);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(sym::screen, call.reg(v0));
-    call.write<uint32_t>(sym::endingMovieTriggered, 0);
-    call.write<uint32_t>(sym::minionUnlockMovieTriggered, 0);
-    call.write<uint32_t>(sym::minionUnlockMovieDismissed, 0);
-    call.write<uint32_t>(sym::movieTimer, 0);
+    sdata->screen = call.reg(v0);
+    sdata->endingMovieTriggered = 0;
+    sdata->minionUnlockMovieTriggered = 0;
+    sdata->minionUnlockMovieDismissed = 0;
+    sdata->movieTimer = 0;
     goto checkInterruption;
 mode4:
     call.leave(v0, 4);
-    call.leave(s0, call.read<uint32_t>(sym::endingMovieTriggered));
+    call.leave(s0, sdata->endingMovieTriggered);
     if (call.reg64(v1) != call.reg64(v0))
         goto elapsed;
     call.move(a1, s0);
@@ -6269,14 +6272,14 @@ mode4:
     if (call.checkpoint(32, kTrigger)) return;
     goto trigger;
 mode4EndingStarted:
-    call.leave(v1, call.read<uint32_t>(sym::endingBlackMovieTriggered));
+    call.leave(v1, sdata->endingBlackMovieTriggered);
     call.move(a0, v1);
     if (call.reg64(v1) != 0)
         goto mode4BlackStarted;
     call.leave(v0, 1);
     if (call.reg64(s0) != call.reg64(a2))
         goto mode4CheckFinish;
-    call.leave(v0, call.read<uint32_t>(sym::movieTimer));
+    call.leave(v0, sdata->movieTimer);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 61);
     {
         const bool c = call.reg64(v0) != 0;
@@ -6284,7 +6287,7 @@ mode4EndingStarted:
         if (c)
             goto mode4CheckFinish;
     }
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
@@ -6293,10 +6296,10 @@ mode4EndingStarted:
     }
     call.leave(v0, 0x88);
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::movieEnable, call.reg(s0));
-    call.write<uint32_t>(sym::endingBlackMovieTriggered, call.reg(v1));
-    call.write<uint32_t>(sym::movieTimer, 0);
+    sdata->nextMovie = call.reg(v0);
+    sdata->movieEnable = call.reg(s0);
+    sdata->endingBlackMovieTriggered = call.reg(v1);
+    sdata->movieTimer = 0;
     if (call.checkpoint(32, kStart)) return;
     goto start;
 mode4BlackStarted:
@@ -6304,13 +6307,13 @@ mode4BlackStarted:
 mode4CheckFinish:
     if (call.reg64(a0) != call.reg64(v0))
         goto elapsed;
-    call.leave(v0, call.read<uint32_t>(sym::movieTimer));
+    call.leave(v0, sdata->movieTimer);
     if (call.reg64(a1) != call.reg64(v1))
         goto elapsed;
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 11);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+        call.leave(v0, sdata->movieIsPlaying);
         if (c)
             goto elapsed;
     }
@@ -6324,14 +6327,14 @@ mode4CheckFinish:
     call.write<uint32_t>(call.reg(v0) + 0x1fd4, 0);
     if (call.callGuest(8, kUiGetInput, kMode4InputRead)) return;
 mode4InputRead:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(a1, 0x54);
     call.leave(v0, call.reg(a0) + call.reg(s1));
     call.leave(a0, call.reg(a0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 0x1fe4, call.reg(s0));
     if (call.callGuest(8, kSaveGame, kMode4Saved)) return;
 mode4Saved:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     if (call.reg64(v0) != 0)
         goto mode4SaveFailed;
     call.leave(v0, call.reg(a1) + call.reg(s1));
@@ -6346,18 +6349,18 @@ mode4ResetCard:
     call.leave(a1, 1);
     if (call.callGuest(8, kReset, kMode4CardReset)) return;
 mode4CardReset:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(a1, 1);
-    call.write<uint32_t>(sym::endingMovieTriggered, 0);
+    sdata->endingMovieTriggered = 0;
     call.leave(a0, call.reg(a0) + call.reg(s2));
-    call.write<uint32_t>(sym::endingBlackMovieTriggered, 0);
-    call.write<uint32_t>(sym::movieTimer, 0);
+    sdata->endingBlackMovieTriggered = 0;
+    sdata->movieTimer = 0;
     if (call.callGuest(8, kReset, kMode4CardResetAgain)) return;
 mode4CardResetAgain:
     call.leave(v0, 0x6d);
     f[1] = call.reg(s3);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(sym::screen, call.reg(v0));
+    sdata->screen = call.reg(v0);
     goto checkInterruption;
 elapsed:
     f[1] = call.reg(s3);
@@ -6369,7 +6372,7 @@ checkInterruption:
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto restore;
-    call.write<uint32_t>(sym::gAllowInteruption, call.reg(v0));
+    sdata->gAllowInteruption = call.reg(v0);
 restore:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
@@ -6548,11 +6551,11 @@ TMB_ROUTINE(0x1944b0, "LoadingBarBackground__Fv", calls, none)
         return;
     }
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(sym::LoadBarScreenCount));
+    call.leave(a1, sdata->LoadBarScreenCount);
     call.leave(v1, 0x10000);
     call.leave(a0, 0x10000);
     call.leave(a1, call.reg(a1) + 1);
@@ -6562,21 +6565,21 @@ TMB_ROUTINE(0x1944b0, "LoadingBarBackground__Fv", calls, none)
     call.leave(s0, call.reg(a3) + 0x2110);
     call.leave(s1, call.reg(a3) + call.reg(v1));
     call.leave(s2, call.reg(a3) + call.reg(a0));
-    call.write<uint32_t>(sym::LoadBarScreenCount, call.reg(a1));
+    sdata->LoadBarScreenCount = call.reg(a1);
     if (call.reg64(a2) != 0)
         goto modeSet;
     call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x1c38));
     call.leave(a1, 2);
     if (call.callGuest(8, kHierSetSwitch, kLoadBarSet2)) return;
 loadBarSet2:
-    call.leave(v1, call.read<uint32_t>(sym::LoadBarScreenCount));
+    call.leave(v1, sdata->LoadBarScreenCount);
     goto byCount;
 modeSet:
     call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x1c38));
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kLoadBarSet1)) return;
 loadBarSet1:
-    call.leave(v1, call.read<uint32_t>(sym::LoadBarScreenCount));
+    call.leave(v1, sdata->LoadBarScreenCount);
 byCount:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 4);
     {
@@ -6585,7 +6588,7 @@ byCount:
         if (c)
             goto slide;
     }
-    call.leave(v1, call.read<uint32_t>(sym::oldScreen));
+    call.leave(v1, sdata->oldScreen);
     call.leave(v0, call.reg64(v1) < 0x20ull);
     {
         const bool c = call.reg64(v0) == 0;
@@ -6604,316 +6607,316 @@ byCount:
         return;
     }
 old0:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
     if (call.callGuest(8, kHierSetSwitch, kOld0Switch1)) return;
 old0Switch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
     if (call.callGuest(8, kHierSetSwitch, kOld0Switch2)) return;
 old0Switch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10));
     if (call.callGuest(8, kHierSetSwitch, kOld0Switch3)) return;
 old0Switch3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x14));
     if (call.callGuest(8, kHierSetSwitch, kOld0Switch4)) return;
 old0Switch4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x24));
     if (call.callGuest(8, kHierSetSwitch, kOld0Switch5)) return;
 old0Switch5:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto barSwitches;
 old10:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 3);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x324));
     if (call.callGuest(8, kHierSetSwitch, kOld10Switch1)) return;
 old10Switch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x328));
     if (call.callGuest(8, kHierSetSwitch, kOld10Switch2)) return;
 old10Switch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
     if (call.callGuest(8, kHierSetSwitch, kOld10Switch3)) return;
 old10Switch3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x330));
     if (call.callGuest(8, kHierSetSwitch, kOld10Switch4)) return;
 old10Switch4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x334));
     if (call.callGuest(8, kHierSetSwitch, kOld10Switch5)) return;
 old10Switch5:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x338));
     if (call.callGuest(8, kHierSetSwitch, kOld10Switch6)) return;
 old10Switch6:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x33c));
     if (call.callGuest(8, kHierSetSwitch, kOld10Switch7)) return;
 old10Switch7:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto barSwitches;
 old11:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x964));
     if (call.callGuest(8, kHierSetSwitch, kOld11Switch1)) return;
 old11Switch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x968));
     if (call.callGuest(8, kHierSetSwitch, kOld11Switch2)) return;
 old11Switch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x96c));
     if (call.callGuest(8, kHierSetSwitch, kOld11Switch3)) return;
 old11Switch3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x970));
     if (call.callGuest(8, kHierSetSwitch, kOld11Switch4)) return;
 old11Switch4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto barSwitches;
 old9:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1c));
     if (call.callGuest(8, kHierSetSwitch, kOld9Switch)) return;
 old9Switch:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto barSwitches;
 old1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x54));
     if (call.callGuest(8, kHierSetSwitch, kOld1Switch)) return;
 old1Switch:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto barSwitches;
 old2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xa4));
     if (call.callGuest(8, kHierSetSwitch, kOld2Switch)) return;
 old2Switch:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto barSwitches;
 old22:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6e4));
     if (call.callGuest(8, kHierSetSwitch, kOld22Switch1)) return;
 old22Switch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 6);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6e8));
     if (call.callGuest(8, kHierSetSwitch, kOld22Switch2)) return;
 old22Switch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6ec));
     if (call.callGuest(8, kHierSetSwitch, kOld22Switch3)) return;
 old22Switch3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x10);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f0));
     if (call.callGuest(8, kHierSetSwitch, kOld22Switch4)) return;
 old22Switch4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x10);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f4));
     if (call.callGuest(8, kHierSetSwitch, kOld22Switch5)) return;
 old22Switch5:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x10);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f8));
     if (call.callGuest(8, kHierSetSwitch, kOld22Switch6)) return;
 old22Switch6:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x10);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6fc));
     if (call.callGuest(8, kHierSetSwitch, kOld22Switch7)) return;
 old22Switch7:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto barSwitches;
 old18:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5a4));
     if (call.callGuest(8, kHierSetSwitch, kOld18Switch1)) return;
 old18Switch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5a8));
     if (call.callGuest(8, kHierSetSwitch, kOld18Switch2)) return;
 old18Switch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5ac));
     if (call.callGuest(8, kHierSetSwitch, kOld18Switch3)) return;
 old18Switch3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5b0));
     if (call.callGuest(8, kHierSetSwitch, kOld18Switch4)) return;
 old18Switch4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5b4));
     if (call.callGuest(8, kHierSetSwitch, kOld18Switch5)) return;
 old18Switch5:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5b8));
     if (call.callGuest(8, kHierSetSwitch, kOld18Switch6)) return;
 old18Switch6:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5bc));
     if (call.callGuest(8, kHierSetSwitch, kOld18Switch7)) return;
 old18Switch7:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5c0));
     if (call.callGuest(8, kHierSetSwitch, kOld18Switch8)) return;
 old18Switch8:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5c4));
     if (call.callGuest(8, kHierSetSwitch, kOld18Switch9)) return;
 old18Switch9:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto barSwitches;
 old7:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x234));
     if (call.callGuest(8, kHierSetSwitch, kOld7Switch1)) return;
 old7Switch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
     if (call.callGuest(8, kHierSetSwitch, kOld7Switch2)) return;
 old7Switch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x12);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x23c));
     if (call.callGuest(8, kHierSetSwitch, kOld7Switch3)) return;
 old7Switch3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 7);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x240));
     goto oldMenu;
 old3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 4);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
     if (call.callGuest(8, kHierSetSwitch, kOld3Switch1)) return;
 old3Switch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x10);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x108));
     if (call.callGuest(8, kHierSetSwitch, kOld3Switch2)) return;
 old3Switch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x12);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xfc));
     if (call.callGuest(8, kHierSetSwitch, kOld3Switch3)) return;
 old3Switch3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 7);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
 oldMenu:
      if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch1)) return;
 oldMenuSwitch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10c));
     if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch2)) return;
 oldMenuSwitch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x144));
     if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch3)) return;
 oldMenuSwitch3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x148));
     if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch4)) return;
 oldMenuSwitch4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x14c));
     if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch5)) return;
 oldMenuSwitch5:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x150));
     if (call.callGuest(8, kHierSetSwitch, kOldMenuSwitch6)) return;
 oldMenuSwitch6:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto barSwitches;
 old5:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x194));
     if (call.callGuest(8, kHierSetSwitch, kOld5Switch1)) return;
 old5Switch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x15);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x198));
     if (call.callGuest(8, kHierSetSwitch, kOld5Switch2)) return;
 old5Switch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 7);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
     if (call.callGuest(8, kHierSetSwitch, kOldScreenCleared)) return;
 oldScreenCleared:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
 barSwitches:
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e4));
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch1)) return;
 barSwitch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch2)) return;
 barSwitch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch3)) return;
 barSwitch3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch4)) return;
 barSwitch4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f4));
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch5)) return;
 barSwitch5:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
     if (call.callGuest(8, kHierSetSwitch, kBarSwitch6)) return;
@@ -6924,7 +6927,7 @@ barSwitch6:
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x20));
     call.write<uint32_t>(call.reg(v1) + 0x10, f[0]);
-    call.leave(a1, call.read<uint32_t>(sym::LoadBarScreenCount));
+    call.leave(a1, sdata->LoadBarScreenCount);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
     call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
@@ -6933,7 +6936,7 @@ barSwitch6:
     call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
     if (call.reg64(a1) != call.reg64(a2))
         goto done;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 0xd);
@@ -6959,7 +6962,7 @@ slide:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(sym::shell));
+        call.leave(v1, sdata->shell);
         goto slid;
     }
     call.leave(at, 0x41200000); // 10.0f
@@ -6991,7 +6994,7 @@ slideC:
         call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
         goto cSet;
     }
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     goto slideSwitches;
 slid:
     call.leave(at, 0x447a0000); // 1000.0f
@@ -7001,33 +7004,33 @@ slid:
     call.write<uint32_t>(call.reg(v0) + 0x10, 0);
     goto slideSwitches;
 cSet:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
 slideSwitches:
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x1e4));
     call.leave(a1, 2);
     if (call.callGuest(8, kHierSetSwitch, kSlideSwitch1)) return;
 slideSwitch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
     if (call.callGuest(8, kHierSetSwitch, kSlideSwitch2)) return;
 slideSwitch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
     if (call.callGuest(8, kHierSetSwitch, kSlideSwitch3)) return;
 slideSwitch3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
     if (call.callGuest(8, kHierSetSwitch, kSlideSwitch4)) return;
 slideSwitch4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f4));
     if (call.callGuest(8, kHierSetSwitch, kSlideSwitch5)) return;
 slideSwitch5:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
     finish();
@@ -7045,7 +7048,7 @@ finished:
     f[0] = bozo::fadd(ctx, f[0], f[2]);
     f[1] = call.read<uint32_t>(call.reg(v1) + 0x18);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     if (!bozo::fcond(ctx))
         goto restore;
     call.leave(s0, 1);
@@ -7054,14 +7057,14 @@ finished:
     call.leave(a0, 0);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1fe0));
     call.leave(a1, 0xc0);
-    call.write<uint32_t>(sym::LoadBarScreenCount, 0);
+    sdata->LoadBarScreenCount = 0;
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
     call.write<uint32_t>(call.reg(v0) + 0x10, 0);
-    call.write<uint32_t>(sym::fogBackgroundColorIsSlaved, call.reg(s0));
+    sdata->fogBackgroundColorIsSlaved = call.reg(s0);
     if (call.callGuest(8, kFontSetCharWidth, kCharWidthSet)) return;
 charWidthSet:
-    call.write<uint32_t>(sym::exitUi, call.reg(s0));
-    call.write<uint32_t>(sym::playLegalMovies, 0);
+    sdata->exitUi = call.reg(s0);
+    sdata->playLegalMovies = 0;
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
 restore:
@@ -7194,9 +7197,9 @@ TMB_ROUTINE(0x1900f8, "uiTitle_Main__Fv", calls, none)
     call.leave(s1, 1);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6760));
     // screenFading;
-    call.write<uint32_t>(sym::ambFadeRate, f[0]);
-    call.write<uint32_t>(sym::gPlaySFXSample, 0);
-    call.write<uint32_t>(sym::amb_level, call.reg(s1));
+    sdata->ambFadeRate = f[0];
+    sdata->gPlaySFXSample = 0;
+    sdata->amb_level = call.reg(s1);
     if (call.reg64(v1) != call.reg64(s1))
         goto faded;
     call.leave(a0, 0);
@@ -7206,7 +7209,7 @@ faded:
     f[12] = 0;
      if (call.callGuest(8, kOffsetButtonLegend, kLegendPlaced)) return;
 legendPlaced:
-    call.write<uint32_t>(sym::uiCheckPads, 0);
+    sdata->uiCheckPads = 0;
     if (call.callGuest(8, kUiGetInput, kInputRead)) return;
 inputRead:
     call.leave(a0, 0);
@@ -7216,31 +7219,31 @@ pad0:
     call.leave(a1, 1);
     if (call.callGuest(8, kInputIsCtlAvailable, kPad0Checked)) return;
 pad0Checked:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     if (call.reg64(v0) != 0)
         goto pad0Ok;
      if (call.callGuest(8, kTimerGetFieldCount, kPad0Timed)) return;
 pad0Timed:
     call.leave64(v0, call.reg64(v0) & 0x7full);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 96);
-    call.leave(v1, call.read<uint32_t>(sym::down_btn));
+    call.leave(v1, sdata->down_btn);
     if (call.reg64(v0) == 0)
         goto readMove;
     call.leave(a0, 4);
     if (call.callGuest(8, kDisplayWarning, kPad0Warned)) return;
 pad0Warned:
-    call.leave(v1, call.read<uint32_t>(sym::down_btn));
+    call.leave(v1, sdata->down_btn);
     goto readMove;
 pad0Ok:
     call.leave(v0, 0x10000);
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v1, sdata->screen);
     call.leave64(v0, call.reg64(v0) | 0x9be4ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(a1, 3);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
-    call.leave(v1, call.read<uint32_t>(sym::down_btn));
+    call.leave(v1, sdata->down_btn);
     if (call.reg64(v0) != call.reg64(a1))
         goto readMove;
     call.leave(a0, 1);
@@ -7250,23 +7253,23 @@ pad1:
     call.leave(a1, 1);
     if (call.callGuest(8, kInputIsCtlAvailable, kPad1Checked)) return;
 pad1Checked:
-    call.leave(v1, call.read<uint32_t>(sym::down_btn));
+    call.leave(v1, sdata->down_btn);
     if (call.reg64(v0) != 0)
         goto readMove;
      if (call.callGuest(8, kTimerGetFieldCount, kPad1Timed)) return;
 pad1Timed:
     call.leave64(v0, call.reg64(v0) & 0x7full);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 96);
-    call.leave(v1, call.read<uint32_t>(sym::down_btn));
+    call.leave(v1, sdata->down_btn);
     if (call.reg64(v0) == 0)
         goto readMove;
     call.leave(a0, 3);
     if (call.callGuest(8, kDisplayWarning, kPad1Warned)) return;
 pad1Warned:
-    call.leave(v1, call.read<uint32_t>(sym::down_btn));
+    call.leave(v1, sdata->down_btn);
 readMove:
     call.leave(s2, 1);
-    call.leave(a1, call.read<uint32_t>(sym::up_btn));
+    call.leave(a1, sdata->up_btn);
     call.leave(v0, 0xffffffff);
     if (call.reg64(v1) != 0)
         call.leave64(s1, call.reg64(s2));
@@ -7274,60 +7277,60 @@ readMove:
         call.leave64(s1, call.reg64(v0));
     if (call.reg64(v1) != 0)
         goto move;
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    call.leave(v0, sdata->x_btn);
     if (call.reg64(a1) == 0)
         goto notMove;
 move:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(s0, 0x50);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayUpOrDownSound, kMoveSounded)) return;
 moveSounded:
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v1, sdata->screen);
     call.leave(a1, 0);
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
     if (call.callGuest(8, kHierSetSwitch, kSwitchCleared1)) return;
 switchCleared1:
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v1, sdata->screen);
     call.leave(a1, 0);
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
     if (call.callGuest(8, kHierSetSwitch, kSwitchCleared2)) return;
 switchCleared2:
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v1, sdata->screen);
     call.leave(a1, 0);
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10));
     if (call.callGuest(8, kHierSetSwitch, kSwitchCleared3)) return;
 switchCleared3:
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v1, sdata->screen);
     call.leave(a1, 0);
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x14));
     if (call.callGuest(8, kHierSetSwitch, kSwitchCleared4)) return;
 switchCleared4:
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v1, sdata->screen);
     call.leave(a1, 0);
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0)));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x24));
     if (call.callGuest(8, kHierSetSwitch, kSwitchCleared5)) return;
 switchCleared5:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     call.leave(v0, 0x10000);
-    call.leave(a2, call.read<uint32_t>(sym::screen));
+    call.leave(a2, sdata->screen);
     call.leave64(v0, call.reg64(v0) | 0x9be4ull);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     call.leave(v1, call.reg(a2) << 2);
@@ -7396,7 +7399,7 @@ stepChoice:
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
 showChoice:
-    call.leave(a1, call.read<uint32_t>(sym::screen));
+    call.leave(a1, sdata->screen);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x9be4ull);
     call.leave(a0, 1);
@@ -7421,18 +7424,18 @@ showChoice:
     call.jumpGuest(kHierSetSwitch);
     return;
 notMove:
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     if (call.reg64(v0) == 0)
         goto noX;
     call.leave(s0, 0x10000);
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v1, sdata->screen);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(a2, call.reg(a3) + call.reg(s0));
-    call.write<uint32_t>(sym::flashEnable, call.reg(s2));
+    sdata->flashEnable = call.reg(s2);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(a2) + 0x1be4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s2));
+    sdata->buttonToFlash = call.reg(s2);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave(s1, 2);
     if (call.reg64(v1) != call.reg64(s1))
@@ -7442,8 +7445,8 @@ notMove:
     }
     call.write<uint32_t>(call.reg(a2) + 0x2360, call.reg(s2));
     call.leave(a1, 1);
-    call.write<uint32_t>(sym::nextScreen, call.reg(s2));
-    call.write<uint32_t>(sym::nextMovie, call.reg(s2));
+    sdata->nextScreen = call.reg(s2);
+    sdata->nextMovie = call.reg(s2);
     call.write<uint32_t>(call.reg(a2) + 0x1be8, call.reg(v1));
     call.leave(v0, call.read<uint32_t>(call.reg(v0)));
     call.leave(v0, call.reg(v0) << 2);
@@ -7451,21 +7454,21 @@ notMove:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x50));
     if (call.callGuest(8, kHierSetSwitch, kChoice2Switch)) return;
 choice2Switch:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5c));
     if (call.callGuest(8, kHierSetSwitch, kChoice2Cleared1)) return;
 choice2Cleared1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60));
     if (call.callGuest(8, kHierSetSwitch, kChoice2Cleared2)) return;
 choice2Cleared2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
-    call.write<uint32_t>(sym::transitioning, call.reg(s2));
+    sdata->transitioning = call.reg(s2);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.write<uint32_t>(sym::whichModeDescription, call.reg(s2));
+    sdata->whichModeDescription = call.reg(s2);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     call.leave(a1, 2);
     finish();
@@ -7487,19 +7490,19 @@ choice3Pad1:
 choice3Pad1Checked:
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         goto noPad1;
     }
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(a3, 4);
-    call.leave(a0, call.read<uint32_t>(sym::screen));
+    call.leave(a0, sdata->screen);
     call.leave(a1, 1);
     call.leave(v1, call.reg(a2) + call.reg(s0));
     call.write<uint32_t>(call.reg(v1) + 0x2360, call.reg(s1));
     call.leave(a0, call.reg(a0) << 2);
-    call.write<uint32_t>(sym::nextScreen, call.reg(s1));
+    sdata->nextScreen = call.reg(s1);
     call.leave(a0, call.reg(v1) + call.reg(a0));
-    call.write<uint32_t>(sym::nextMovie, call.reg(s2));
+    sdata->nextMovie = call.reg(s2);
     call.write<uint32_t>(call.reg(v1) + 0x1bec, call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 0x235c, call.reg(a3));
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x1be4));
@@ -7508,24 +7511,24 @@ choice3Pad1Checked:
     call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0xa0));
     if (call.callGuest(8, kHierSetSwitch, kChoice3Switch)) return;
 choice3Switch:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xac));
     if (call.callGuest(8, kHierSetSwitch, kChoice3Cleared1)) return;
 choice3Cleared1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xb0));
     if (call.callGuest(8, kHierSetSwitch, kChoice3Cleared2)) return;
 choice3Cleared2:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(a0, 0x10000);
-    call.write<uint32_t>(sym::transitioning, call.reg(s2));
+    sdata->transitioning = call.reg(s2);
     call.leave(v0, 6);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a0, call.reg(v1) + call.reg(a0));
     call.leave(a1, 2);
-    call.write<uint32_t>(sym::whichModeDescription, call.reg(v0));
+    sdata->whichModeDescription = call.reg(v0);
     finish();
     call.jumpGuest(kPlayShellSFXSound);
     return;
@@ -7544,20 +7547,20 @@ notChoice3:
         if (c)
             goto notChoice5;
     }
-    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v0, sdata->currentPoster);
     call.leave(a1, 0x74);
-    call.write<uint32_t>(sym::nextMovie, call.reg(a1));
+    sdata->nextMovie = call.reg(a1);
     call.leave(v1, 0xb);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x964));
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.write<uint32_t>(sym::nextScreen, call.reg(v1));
+    sdata->nextScreen = call.reg(v1);
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2220));
-    call.write<uint32_t>(sym::transitioning, call.reg(s2));
+    sdata->transitioning = call.reg(s2);
     if (call.callGuest(8, kHierSetSwitch, kPosterSwitch1)) return;
 posterSwitch1:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
-    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a1, sdata->shell);
+    call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x968));
     call.leave(v0, call.reg(v0) << 2);
@@ -7565,8 +7568,8 @@ posterSwitch1:
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2258));
     if (call.callGuest(8, kHierSetSwitch, kPosterSwitch2)) return;
 posterSwitch2:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
-    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a1, sdata->shell);
+    call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x96c));
     call.leave(v0, call.reg(v0) << 2);
@@ -7574,12 +7577,12 @@ posterSwitch2:
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2290));
     if (call.callGuest(8, kHierSetSwitch, kPosterSwitch3)) return;
 posterSwitch3:
-    call.leave(v1, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v1, sdata->currentPoster);
     call.leave(v0, call.reg(v1) - 0xa);
     call.leave(v0, call.reg64(v0) < 0x3ull);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto checkPoster9;
     }
@@ -7587,18 +7590,18 @@ posterSwitch3:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x964));
     if (call.callGuest(8, kHierSetSwitch, kPoster10Set)) return;
 poster10Set:
-    call.leave(v1, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v1, sdata->currentPoster);
 checkPoster9:
     call.leave(v0, call.reg(v1) - 0x9);
     call.leave(v0, call.reg64(v0) < 0x4ull);
     call.leave(a1, 2);
     if (call.reg64(v0) == 0)
         goto poster9Set;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x968));
     if (call.callGuest(8, kHierSetSwitch, kPoster9Set)) return;
 poster9Set:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 2);
@@ -7613,14 +7616,14 @@ notChoice5:
         if (c)
             goto notChoice9;
     }
-    call.write<uint32_t>(sym::transitioning, call.reg(s2));
+    sdata->transitioning = call.reg(s2);
     call.leave(a0, 0x10000);
     call.leave(v0, 0x70);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a0, call.reg(a3) + call.reg(a0));
     call.leave(a1, 2);
-    call.write<uint32_t>(sym::nextScreen, call.reg(v1));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    sdata->nextScreen = call.reg(v1);
+    sdata->nextMovie = call.reg(v0);
     finish();
     call.jumpGuest(kPlayShellSFXSound);
     return;
@@ -7636,9 +7639,9 @@ notChoice9:
 choice4Sounded:
     call.leave(v0, 0xa);
     call.leave(v1, 0x72);
-    call.write<uint32_t>(sym::transitioning, call.reg(s2));
-    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
+    sdata->transitioning = call.reg(s2);
+    sdata->nextScreen = call.reg(v0);
+    sdata->nextMovie = call.reg(v1);
     if (call.callGuest(8, kSetSliderPositions, kSlidersPlaced)) return;
 slidersPlaced:
     call.leave(a0, 0);
@@ -7648,13 +7651,13 @@ slidersBlanked:
     call.leave(v1, 0x480000);
     call.leave(a0, call.reg(a1) + 0x6b70);
     // uiVibrator;
-    call.leave(t7, call.read<uint32_t>(sym::uiMono));
-    call.leave(s0, call.read<uint32_t>(sym::uiSFXVolume));
+    call.leave(t7, sdata->uiMono);
+    call.leave(s0, sdata->uiSFXVolume);
     call.leave(v0, call.reg(v1) + 0x6b60);
     // uiControls;
-    call.leave(s1, call.read<uint32_t>(sym::uiMusicVolume));
+    call.leave(s1, sdata->uiMusicVolume);
     call.leave(a3, 0x480000);
-    call.leave(s2, call.read<uint32_t>(sym::uiAmbient));
+    call.leave(s2, sdata->uiAmbient);
     call.leave(t1, call.read<uint32_t>(call.reg(a0) + 4));
     call.leave(t2, call.read<uint32_t>(call.reg(a0) + 8));
     call.leave(t3, call.read<uint32_t>(call.reg(v1) + 0x6b60));
@@ -7664,21 +7667,21 @@ slidersBlanked:
     // uiControls_restore;
     call.leave(t5, call.read<uint32_t>(call.reg(v0) + 4));
     call.leave(t6, call.read<uint32_t>(call.reg(v0) + 8));
-    call.write<uint32_t>(sym::uiMono_restore, call.reg(t7));
-    call.write<uint32_t>(sym::uiSFXVolume_restore, call.reg(s0));
-    call.write<uint32_t>(sym::uiMusicVolume_restore, call.reg(s1));
-    call.write<uint32_t>(sym::uiAmbient_restore, call.reg(s2));
-    call.leave(t4, call.read<uint32_t>(sym::uiDifficulty));
+    sdata->uiMono_restore = call.reg(t7);
+    sdata->uiSFXVolume_restore = call.reg(s0);
+    sdata->uiMusicVolume_restore = call.reg(s1);
+    sdata->uiAmbient_restore = call.reg(s2);
+    call.leave(t4, sdata->uiDifficulty);
     call.write<uint32_t>(call.reg(a3) + 0x6b80, call.reg(t3));
     // uiControls_restore;
     call.write<uint32_t>(call.reg(a0) + 4, call.reg(t1));
     call.write<uint32_t>(call.reg(a0) + 8, call.reg(t2));
     call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(t0));
-    call.write<uint32_t>(sym::uiDifficulty_restore, call.reg(t4));
+    sdata->uiDifficulty_restore = call.reg(t4);
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t5));
     call.write<uint32_t>(call.reg(v1) + 8, call.reg(t6));
-    call.write<uint32_t>(sym::options_main_line, 0);
-    call.write<uint32_t>(sym::displayResetValues, 0);
+    sdata->options_main_line = 0;
+    sdata->displayResetValues = 0;
 noX:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
 restore:
@@ -7760,7 +7763,7 @@ TMB_ROUTINE(0x194c60, "uiLoadLevel__Fv", calls, none)
         return;
     }
     call.open64(0x80, {{s0, 0}, {s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}});
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave(s0, 0x10000);
     call.write<uint32_t>(call.sp() + 0x70, f[22]);
@@ -7778,9 +7781,9 @@ memCardReset:
      if (call.callGuest(8, kTimerGetFieldCount, kTimed)) return;
 timed:
     f[20] = call.read<uint32_t>(0x4f9534); // -3.92222f
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(a1, 0xffffffff);
-    call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+    sdata->startTimeOut = call.reg(v0);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     f[22] = call.read<uint32_t>(0x4f9538); // 5.33333f
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x1da4));
@@ -7790,20 +7793,20 @@ timed:
         call.leave64(v0, call.reg64(a0));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(sym::characterNum, call.reg(v0));
+    sdata->characterNum = call.reg(v0);
     if (call.callGuest(8, kGetCarSelNumFromID, kCarSelNumGot)) return;
 carSelNumGot:
-    call.leave(v1, call.read<uint32_t>(sym::levelLoadCounter));
+    call.leave(v1, sdata->levelLoadCounter);
     call.leave(v0, call.reg(v0) - 0x1);
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(a3, call.reg(v1) + 1);
-    call.leave(a1, call.read<uint32_t>(sym::characterNum));
+    call.leave(a1, sdata->characterNum);
     call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x1c30));
-    call.write<uint32_t>(sym::characterMovieNum, call.reg(v0));
-    call.write<uint32_t>(sym::levelLoadCounter, call.reg(a3));
+    sdata->characterMovieNum = call.reg(v0);
+    sdata->levelLoadCounter = call.reg(a3);
     if (call.callGuest(8, kHierSetSwitch, kCharacterShown)) return;
 characterShown:
-    call.write<uint32_t>(sym::uiCheckPads, 0);
+    sdata->uiCheckPads = 0;
     if (call.callGuest(8, kUiGetInput, kInputRead)) return;
 inputRead:
     call.leave(v0, 0x480000);
@@ -7814,7 +7817,7 @@ inputRead:
     f[14] = call.read<uint32_t>(call.reg(a0) + 0x6710); // pov_z[90]
     if (call.callGuest(8, kSetPov, kPovSet)) return;
 povSet:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x71a0ull);
     call.leave(v1, 0x10000);
@@ -7852,17 +7855,17 @@ cutOut:
     call.leave(a0, 0x10);
     if (call.callGuest(8, kFontSetCutOut, kCutOutSet)) return;
 cutOutSet:
-    call.leave(v0, call.read<uint32_t>(sym::triggeredLevelLoadMovie));
+    call.leave(v0, sdata->triggeredLevelLoadMovie);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto showMilepost;
     }
     call.leave(v0, 1);
     call.leave(v1, call.reg64(s2) < 0x15ull);
-    call.write<uint32_t>(sym::triggeredLevelLoadMovie, call.reg(v0));
-    call.write<uint32_t>(sym::movieEnable, call.reg(v0));
+    sdata->triggeredLevelLoadMovie = call.reg(v0);
+    sdata->movieEnable = call.reg(v0);
     if (call.reg64(v1) == 0)
         goto noMovie;
     call.leave(v0, 0x4f0000);
@@ -7878,8 +7881,8 @@ cutOutSet:
     }
 level1:
     call.leave(v0, 0x78);
-    call.write<uint32_t>(sym::milepostSwitch, 0);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    sdata->milepostSwitch = 0;
+    sdata->nextMovie = call.reg(v0);
     goto movieChosen;
 level0:
     call.leave(v0, 0x79);
@@ -7921,23 +7924,23 @@ level20:
     call.leave(v0, 0x82);
     call.leave(v1, 7);
 setMovie:
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::milepostSwitch, call.reg(v1));
+    sdata->nextMovie = call.reg(v0);
+    sdata->milepostSwitch = call.reg(v1);
     goto movieChosen;
 noMovie:
-    call.write<uint32_t>(sym::movieEnable, 0);
-    call.write<uint32_t>(sym::triggeredLevelLoadMovie, 0);
-    call.write<uint32_t>(sym::milepostSwitch, 0);
+    sdata->movieEnable = 0;
+    sdata->triggeredLevelLoadMovie = 0;
+    sdata->milepostSwitch = 0;
 movieChosen:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
 showMilepost:
-    call.leave(a1, call.read<uint32_t>(sym::milepostSwitch));
+    call.leave(a1, sdata->milepostSwitch);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1c2c));
     if (call.callGuest(8, kHierSetSwitch, kMilepostShown)) return;
 milepostShown:
     call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x20));
     call.leave(v0, 0x5a);
-    call.leave(a3, call.read<uint32_t>(sym::levelLoadCounter));
+    call.leave(a3, sdata->levelLoadCounter);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a3)));
     call.write<uint32_t>(call.reg(v1) + 0x18, 0);
     if (call.reg64(v0) == 0)
@@ -7948,7 +7951,7 @@ milepostShown:
     f[0] = bozo::fadd(ctx, f[21], f[0]);
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x10);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
-    f[14] = call.read<uint32_t>(sym::HDMP_easePercent);
+    f[14] = sdata->HDMP_easePercent;
     if (!bozo::fcond(ctx))
         goto easeIn;
     f[0] = bozo::fadd(ctx, f[12], f[20]);
@@ -7959,7 +7962,7 @@ milepostShown:
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
     f[0] = bozo::fsub(ctx, f[21], f[0]);
     f[0] = bozo::fdiv(ctx, f[20], f[0]);
-    call.write<uint32_t>(sym::HDMP_easePercent, f[0]);
+    sdata->HDMP_easePercent = f[0];
     goto blurb;
 easeIn:
     f[20] = call.read<uint32_t>(0x4f953c); // 0.01f
@@ -7973,14 +7976,14 @@ aEased:
     call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
     f[13] = call.read<uint32_t>(0x4f9544); // -706.0f
     f[12] = call.read<uint32_t>(call.reg(v1) + 0x10);
-    f[14] = call.read<uint32_t>(sym::HDMP_easePercent);
+    f[14] = sdata->HDMP_easePercent;
     if (call.callGuest(8, kSmoothEasyIn, kBEased)) return;
 bEased:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20));
-    call.leave(a3, call.read<uint32_t>(sym::levelLoadCounter));
+    call.leave(a3, sdata->levelLoadCounter);
     call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
 blurb:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 1);
@@ -7991,43 +7994,43 @@ blurb:
         goto slide;
     call.leave(v0, 0x96);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a3)));
-    f[12] = call.read<uint32_t>(sym::blurbX);
+    f[12] = sdata->blurbX;
     if (call.reg64(v0) == 0)
         goto blurbDone;
     call.leave(at, 0x43ab0000); // 342.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
-    call.leave(a1, call.read<uint32_t>(sym::characterNum));
+    call.leave(a1, sdata->characterNum);
     if (!bozo::fcond(ctx))
         goto blurbEase;
     f[0] = bozo::fsub(ctx, f[12], f[22]);
     call.move(a0, s2);
     f[12] = f[0];
-    call.write<uint32_t>(sym::blurbX, f[0]);
+    sdata->blurbX = f[0];
     if (call.callGuest(8, kLevelLoadCharBlurb, kBlurbSlid)) return;
 blurbSlid:
-    f[0] = call.read<uint32_t>(sym::blurbX);
+    f[0] = sdata->blurbX;
     call.leave(at, 0x43a00000); // 320.0f
     f[1] = call.reg(at);
-    call.leave(a3, call.read<uint32_t>(sym::levelLoadCounter));
+    call.leave(a3, sdata->levelLoadCounter);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     f[0] = bozo::fdiv(ctx, f[22], f[0]);
-    call.write<uint32_t>(sym::blurb_easePercent, f[0]);
+    sdata->blurb_easePercent = f[0];
     goto blurbDone;
 blurbEase:
     call.leave(at, 0x43a00000); // 320.0f
     f[13] = call.reg(at);
     f[15] = call.read<uint32_t>(0x4f9548); // 0.001f
-    f[14] = call.read<uint32_t>(sym::blurb_easePercent);
+    f[14] = sdata->blurb_easePercent;
     if (call.callGuest(8, kSmoothEasyIn, kBlurbEased)) return;
 blurbEased:
-    call.leave(a1, call.read<uint32_t>(sym::characterNum));
+    call.leave(a1, sdata->characterNum);
     call.move(a0, s2);
     f[12] = f[0];
-    call.write<uint32_t>(sym::blurbX, f[0]);
+    sdata->blurbX = f[0];
     if (call.callGuest(8, kLevelLoadCharBlurb, kBlurbDrawn)) return;
 blurbDrawn:
-    call.leave(a3, call.read<uint32_t>(sym::levelLoadCounter));
+    call.leave(a3, sdata->levelLoadCounter);
 blurbDone:
     call.leave(v0, 0x17c);
 slide:
@@ -8064,14 +8067,14 @@ slideD:
     f[0] = call.reg(at);
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x18);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     if (!bozo::fcond(ctx))
         goto slid;
     call.leave(at, 0x41a00000); // 20.0f
     f[0] = call.reg(at);
     f[0] = bozo::fsub(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(s0) + 0x18, f[0]);
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
 slid:
     call.leave(v1, 0x17d);
     call.leave(at, 0x447a0000); // 1000.0f
@@ -8111,7 +8114,7 @@ checkExit:
     if (!bozo::fcond(ctx))
         goto restore;
     call.leave(a0, 0);
-    call.write<uint32_t>(sym::exitUi, call.reg(v0));
+    sdata->exitUi = call.reg(v0);
     call.leave(a1, 0xc0);
     if (call.callGuest(8, kFontSetCharWidth, kWidthSet)) return;
 widthSet:
@@ -8243,140 +8246,140 @@ TMB_ROUTINE(0x195678, "uiMP_DeathMatch_Options__Fv", calls, none)
         return;
     }
     call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}});
-    call.write<uint32_t>(sym::uiCheckPads, 0);
+    sdata->uiCheckPads = 0;
     call.leave(s0, 1);
     call.write<uint64_t>(call.sp() + 0x10, call.reg64(s1));
     if (call.callGuest(8, kUiGetInput, kInputRead)) return;
 inputRead:
      if (call.callGuest(8, kInputIsMtapConnected, kMtapChecked)) return;
 mtapChecked:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     if (call.reg64(v0) != 0)
         goto showOptions;
     call.leave(a0, 5);
     if (call.callGuest(8, kDisplayWarning, kWarned)) return;
 warned:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
 showOptions:
     call.leave(a2, 0xffffffff);
-    call.leave(v0, call.read<uint32_t>(sym::up_btn));
+    call.leave(v0, sdata->up_btn);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6e4));
     if (call.reg64(v0) != 0)
         call.leave64(s0, call.reg64(a2));
     if (call.callGuest(8, kHierSetSwitch, kUpArrowShown)) return;
 upArrowShown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->whichDeathMatchmodeFocus);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6e8));
     if (call.callGuest(8, kHierSetSwitch, kFocusShown)) return;
 focusShown:
-    call.leave(v0, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v0, sdata->whichDeathMatchmodeFocus);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto bestOfPlain;
     }
-    call.leave(a1, call.read<uint32_t>(sym::twoP_BestOf_Number));
+    call.leave(a1, sdata->twoP_BestOf_Number);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6ec));
     call.leave(a1, call.reg(a1) + 8);
     if (call.callGuest(8, kHierSetSwitch, kBestOfFocusedShown)) return;
 bestOfFocusedShown:
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
     goto kills3P;
 bestOfPlain:
-    call.leave(a1, call.read<uint32_t>(sym::twoP_BestOf_Number));
+    call.leave(a1, sdata->twoP_BestOf_Number);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6ec));
     if (call.callGuest(8, kHierSetSwitch, kBestOfShown)) return;
 bestOfShown:
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
 kills3P:
     call.leave(v0, 2);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto kills3PPlain;
     }
-    call.leave(a1, call.read<uint32_t>(sym::killsToCompleteNum_3P));
+    call.leave(a1, sdata->killsToCompleteNum_3P);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f0));
     call.leave(a1, call.reg(a1) + 8);
     if (call.callGuest(8, kHierSetSwitch, kKills3PFocusedShown)) return;
 kills3PFocusedShown:
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
     goto lives3P;
 kills3PPlain:
-    call.leave(a1, call.read<uint32_t>(sym::killsToCompleteNum_3P));
+    call.leave(a1, sdata->killsToCompleteNum_3P);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f0));
     if (call.callGuest(8, kHierSetSwitch, kKills3PShown)) return;
 kills3PShown:
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
 lives3P:
     call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto lives3PPlain;
     }
-    call.leave(a1, call.read<uint32_t>(sym::livesPerTeamNum_3P));
+    call.leave(a1, sdata->livesPerTeamNum_3P);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f4));
     call.leave(a1, call.reg(a1) + 8);
     if (call.callGuest(8, kHierSetSwitch, kLives3PFocusedShown)) return;
 lives3PFocusedShown:
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
     goto kills4P;
 lives3PPlain:
-    call.leave(a1, call.read<uint32_t>(sym::livesPerTeamNum_3P));
+    call.leave(a1, sdata->livesPerTeamNum_3P);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f4));
     if (call.callGuest(8, kHierSetSwitch, kLives3PShown)) return;
 lives3PShown:
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
 kills4P:
     call.leave(v0, 4);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto kills4PPlain;
     }
-    call.leave(a1, call.read<uint32_t>(sym::killsToCompleteNum_4P));
+    call.leave(a1, sdata->killsToCompleteNum_4P);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f8));
     call.leave(a1, call.reg(a1) + 8);
     if (call.callGuest(8, kHierSetSwitch, kKills4PFocusedShown)) return;
 kills4PFocusedShown:
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
     goto lives4P;
 kills4PPlain:
-    call.leave(a1, call.read<uint32_t>(sym::killsToCompleteNum_4P));
+    call.leave(a1, sdata->killsToCompleteNum_4P);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f8));
     if (call.callGuest(8, kHierSetSwitch, kKills4PShown)) return;
 kills4PShown:
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
 lives4P:
     call.leave(v0, 5);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto lives4PPlain;
     }
-    call.leave(a1, call.read<uint32_t>(sym::livesPerTeamNum_4P));
+    call.leave(a1, sdata->livesPerTeamNum_4P);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6fc));
     call.leave(a1, call.reg(a1) + 8);
     if (call.callGuest(8, kHierSetSwitch, kLives4PFocusedShown)) return;
 lives4PFocusedShown:
-    call.leave(a1, call.read<uint32_t>(sym::up_btn));
+    call.leave(a1, sdata->up_btn);
     goto input;
 lives4PPlain:
-    call.leave(a1, call.read<uint32_t>(sym::livesPerTeamNum_4P));
+    call.leave(a1, sdata->livesPerTeamNum_4P);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6fc));
     if (call.callGuest(8, kHierSetSwitch, kLives4PShown)) return;
 lives4PShown:
-    call.leave(a1, call.read<uint32_t>(sym::up_btn));
+    call.leave(a1, sdata->up_btn);
 input:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     if (call.reg64(a1) == 0)
         goto notUp;
     call.leave(a0, 0x10000);
@@ -8386,10 +8389,10 @@ input:
     call.leave(s2, 1);
     if (call.callGuest(8, kPlayUpOrDownSound, kUpSounded)) return;
 upSounded:
-    call.leave(v0, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v0, sdata->whichDeathMatchmodeFocus);
     call.leave(a0, 2);
     call.leave(v1, call.reg(v0) + call.reg(s0));
-    call.write<uint32_t>(sym::whichDeathMatchmodeFocus, call.reg(v1));
+    sdata->whichDeathMatchmodeFocus = call.reg(v1);
     if (call.callGuest(8, kInputGetPlayerPad, kUpPad2Got)) return;
 upPad2Got:
     call.move(a0, v0);
@@ -8408,7 +8411,7 @@ upPad3Got:
 upPad3Checked:
     {
         const bool c = call.reg64(v0) == call.reg64(s0);
-        call.leave(v0, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+        call.leave(v0, sdata->whichDeathMatchmodeFocus);
         if (c)
             goto upWrap;
     }
@@ -8433,22 +8436,22 @@ upPad3GotAgain:
 upPad3CheckedAgain:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+        call.leave(v0, sdata->whichDeathMatchmodeFocus);
         if (c)
             goto upWrap;
     }
     call.leave(s1, 1);
 upLastKnown:
-    call.leave(v0, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v0, sdata->whichDeathMatchmodeFocus);
 upWrap:
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
     {
-        call.write<uint32_t>(sym::whichDeathMatchmodeFocus, call.reg(s1));
+        sdata->whichDeathMatchmodeFocus = call.reg(s1);
         goto upShow;
     }
 upShow:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->whichDeathMatchmodeFocus);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6e8));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
@@ -8458,7 +8461,7 @@ upShow:
     call.jumpGuest(kHierSetSwitch);
     return;
 notUp:
-    call.leave(a1, call.read<uint32_t>(sym::down_btn));
+    call.leave(a1, sdata->down_btn);
     call.leave(a0, 0x10000);
     if (call.reg64(a1) == 0)
         goto notDown;
@@ -8468,10 +8471,10 @@ notUp:
     call.leave(s2, 1);
     if (call.callGuest(8, kPlayUpOrDownSound, kDownSounded)) return;
 downSounded:
-    call.leave(v0, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v0, sdata->whichDeathMatchmodeFocus);
     call.leave(a0, 2);
     call.leave(v1, call.reg(v0) + call.reg(s0));
-    call.write<uint32_t>(sym::whichDeathMatchmodeFocus, call.reg(v1));
+    sdata->whichDeathMatchmodeFocus = call.reg(v1);
     if (call.callGuest(8, kInputGetPlayerPad, kDownPad2Got)) return;
 downPad2Got:
     call.move(a0, v0);
@@ -8490,7 +8493,7 @@ downPad3Got:
 downPad3Checked:
     {
         const bool c = call.reg64(v0) == call.reg64(s0);
-        call.leave(v0, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+        call.leave(v0, sdata->whichDeathMatchmodeFocus);
         if (c)
             goto downWrap;
     }
@@ -8515,23 +8518,23 @@ downPad3GotAgain:
 downPad3CheckedAgain:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+        call.leave(v0, sdata->whichDeathMatchmodeFocus);
         if (c)
             goto downWrap;
     }
     call.leave(s1, 1);
 downLastKnown:
-    call.leave(v0, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v0, sdata->whichDeathMatchmodeFocus);
 downWrap:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::whichDeathMatchmodeFocus, 0);
+        sdata->whichDeathMatchmodeFocus = 0;
         goto downShow;
     }
 downShow:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->whichDeathMatchmodeFocus);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6e8));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
@@ -8541,40 +8544,40 @@ downShow:
     call.jumpGuest(kHierSetSwitch);
     return;
 notDown:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     call.leave(s0, 0xffffffff);
     if (call.reg64(v0) != 0)
         goto side;
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     call.leave(s0, 1);
     if (call.reg64(v0) == 0)
         goto notSide;
 side:
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
     call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto stepValue;
     }
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a1, sdata->right_btn);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayLeftOrRightSound, kSideSounded)) return;
 sideSounded:
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
 stepValue:
     call.leave(v0, 2);
     if (call.reg64(v1) != 0)
         goto notBestOf;
-    call.leave(a0, call.read<uint32_t>(sym::right_btn));
-    call.leave(a1, call.read<uint32_t>(sym::left_btn));
+    call.leave(a0, sdata->right_btn);
+    call.leave(a1, sdata->left_btn);
     call.leave(v1, 0xfffffffe);
     if (call.reg64(a0) != 0)
         call.leave64(s0, call.reg64(v0));
-    call.leave(a0, call.read<uint32_t>(sym::twoP_BestOf_Number));
+    call.leave(a0, sdata->twoP_BestOf_Number);
     if (call.reg64(a1) != 0)
         call.leave64(s0, call.reg64(v1));
     call.leave(a1, call.reg(a0) + call.reg(s0));
@@ -8592,8 +8595,8 @@ bestOfLow:
         goto setBestOf;
     call.move(a0, a1);
 setBestOf:
-    call.write<uint32_t>(sym::twoP_BestOf_Number, call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    sdata->twoP_BestOf_Number = call.reg(a0);
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.reg(a0) + 8);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6ec));
@@ -8610,7 +8613,7 @@ notBestOf:
         if (c)
             goto notKills3P;
     }
-    call.leave(a1, call.read<uint32_t>(sym::killsToCompleteNum_3P));
+    call.leave(a1, sdata->killsToCompleteNum_3P);
     call.leave(a1, call.reg(a1) + call.reg(s0));
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 8);
     if (call.reg64(v0) != 0)
@@ -8624,8 +8627,8 @@ kills3PLow:
         goto setKills3P;
     }
 setKills3P:
-    call.write<uint32_t>(sym::killsToCompleteNum_3P, call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    sdata->killsToCompleteNum_3P = call.reg(a1);
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.reg(a1) + 8);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f0));
@@ -8642,7 +8645,7 @@ notKills3P:
         if (c)
             goto notLives3P;
     }
-    call.leave(a1, call.read<uint32_t>(sym::livesPerTeamNum_3P));
+    call.leave(a1, sdata->livesPerTeamNum_3P);
     call.leave(a1, call.reg(a1) + call.reg(s0));
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 8);
     if (call.reg64(v0) != 0)
@@ -8656,8 +8659,8 @@ lives3PLow:
         goto setLives3P;
     }
 setLives3P:
-    call.write<uint32_t>(sym::livesPerTeamNum_3P, call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    sdata->livesPerTeamNum_3P = call.reg(a1);
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.reg(a1) + 8);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f4));
@@ -8674,7 +8677,7 @@ notLives3P:
         if (c)
             goto notKills4P;
     }
-    call.leave(a1, call.read<uint32_t>(sym::killsToCompleteNum_4P));
+    call.leave(a1, sdata->killsToCompleteNum_4P);
     call.leave(a1, call.reg(a1) + call.reg(s0));
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 8);
     if (call.reg64(v0) != 0)
@@ -8688,8 +8691,8 @@ kills4PLow:
         goto setKills4P;
     }
 setKills4P:
-    call.write<uint32_t>(sym::killsToCompleteNum_4P, call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    sdata->killsToCompleteNum_4P = call.reg(a1);
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.reg(a1) + 8);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6f8));
@@ -8703,7 +8706,7 @@ notKills4P:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v1) != call.reg64(v0))
         goto restore;
-    call.leave(a1, call.read<uint32_t>(sym::livesPerTeamNum_4P));
+    call.leave(a1, sdata->livesPerTeamNum_4P);
     call.leave(a1, call.reg(a1) + call.reg(s0));
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 8);
     if (call.reg64(v0) != 0)
@@ -8717,8 +8720,8 @@ lives4PLow:
         goto setLives4P;
     }
 setLives4P:
-    call.write<uint32_t>(sym::livesPerTeamNum_4P, call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    sdata->livesPerTeamNum_4P = call.reg(a1);
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.reg(a1) + 8);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6fc));
@@ -8729,10 +8732,10 @@ setLives4P:
     call.jumpGuest(kHierSetSwitch);
     return;
 notSide:
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    call.leave(v0, sdata->x_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto notX;
     }
@@ -8743,29 +8746,29 @@ notSide:
     if (call.callGuest(8, kPlayShellSFXSound, kSelectSounded)) return;
 selectSounded:
     call.leave(a2, 1);
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
-    call.write<uint32_t>(sym::flashEnable, call.reg(a2));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(a2));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
+    sdata->flashEnable = call.reg(a2);
+    sdata->buttonToFlash = call.reg(a2);
     if (call.reg64(v1) != 0)
         goto xNotBestOf;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(sym::twoP_BestOf_Number));
+    call.leave(a1, sdata->twoP_BestOf_Number);
     call.write<uint32_t>(call.reg(v1) + 0x2360, call.reg(a0));
     call.leave(v0, 3);
     call.write<uint32_t>(call.reg(v1) + 0x2398, call.reg(a1));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::transitioning, call.reg(a2));
-    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    sdata->nextMovie = call.reg(v0);
+    sdata->transitioning = call.reg(a2);
+    sdata->nextScreen = call.reg(v0);
     goto restoreRa;
 xNotBestOf:
     call.leave(v0, 2);
     if (call.reg64(v1) != call.reg64(a2))
         goto xNotFocus1;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 2);
@@ -8778,26 +8781,26 @@ xNotFocus1:
     call.leave(a1, 3);
     if (call.reg64(v1) != call.reg64(v0))
         goto xNotKills3P;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
-    call.leave(a1, call.read<uint32_t>(sym::killsToCompleteNum_3P));
+    call.leave(a1, sdata->killsToCompleteNum_3P);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, 3);
     call.write<uint32_t>(call.reg(v1) + 0x2310, call.reg(a1));
     call.write<uint32_t>(call.reg(v1) + 0x2360, call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0x230c, 0);
-    call.write<uint32_t>(sym::nextMovie, call.reg(a0));
-    call.write<uint32_t>(sym::transitioning, call.reg(a2));
-    call.write<uint32_t>(sym::nextScreen, call.reg(a0));
+    sdata->nextMovie = call.reg(a0);
+    sdata->transitioning = call.reg(a2);
+    sdata->nextScreen = call.reg(a0);
     goto restoreRa;
 xNotKills3P:
     call.leave(a3, 4);
     if (call.reg64(v1) != call.reg64(a1))
         goto xNotLives3P;
-    call.leave(v0, call.read<uint32_t>(sym::livesPerTeamNum_3P));
+    call.leave(v0, sdata->livesPerTeamNum_3P);
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(a0, call.reg(a0) + call.reg(v1));
@@ -8808,9 +8811,9 @@ xNotLives3P:
     call.leave(v0, 5);
     if (call.reg64(v1) != call.reg64(a3))
         goto xNotKills4P;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(sym::killsToCompleteNum_4P));
+    call.leave(a0, sdata->killsToCompleteNum_4P);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.write<uint32_t>(call.reg(v0) + 0x2310, call.reg(a0));
@@ -8821,9 +8824,9 @@ xNotKills4P:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v1) != call.reg64(v0))
         goto restore;
-    call.leave(v0, call.read<uint32_t>(sym::livesPerTeamNum_4P));
+    call.leave(v0, sdata->livesPerTeamNum_4P);
     call.leave(v1, 0x10000);
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(a0, call.reg(a0) + call.reg(v1));
@@ -8832,16 +8835,16 @@ xNotKills4P:
 xLives:
     call.write<uint32_t>(call.reg(a0) + 0x230c, call.reg(a2));
 xNext:
-    call.write<uint32_t>(sym::nextMovie, call.reg(a1));
-    call.write<uint32_t>(sym::transitioning, call.reg(a2));
-    call.write<uint32_t>(sym::nextScreen, call.reg(a1));
+    sdata->nextMovie = call.reg(a1);
+    sdata->transitioning = call.reg(a2);
+    sdata->nextScreen = call.reg(a1);
     goto restoreRa;
 notX:
-    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(v0, sdata->triangle_btn);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) == 0)
         goto restore;
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(v0, 1);
@@ -8851,10 +8854,10 @@ notX:
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
-    call.write<uint32_t>(sym::nextScreen, call.reg(v1));
-    call.write<uint32_t>(sym::transitioning, call.reg(v0));
-    call.write<uint32_t>(sym::flashEnable, call.reg(v0));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v1));
+    sdata->nextScreen = call.reg(v1);
+    sdata->transitioning = call.reg(v0);
+    sdata->flashEnable = call.reg(v0);
+    sdata->buttonToFlash = call.reg(v1);
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kPlayShellSFXSound);
     return;
@@ -8993,7 +8996,7 @@ TMB_ROUTINE(0x195d58, "ui4P_DM_Choose_Teams__Fv", calls, none)
         return;
     }
     call.open64(0x80, {{s6, 0x60}, {s5, 0x50}, {s2, 0x20}, {ra, 0x70}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}});
-    call.leave(v0, call.read<uint32_t>(sym::warningMsgNum));
+    call.leave(v0, sdata->warningMsgNum);
     call.leave(s6, 0);
     call.leave(s5, 0);
     call.leave(s2, 0);
@@ -9002,25 +9005,25 @@ TMB_ROUTINE(0x195d58, "ui4P_DM_Choose_Teams__Fv", calls, none)
         goto noWarning;
      if (call.callGuest(8, kTimerGetFieldCount, kWarningTimed)) return;
 warningTimed:
-    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(v1, sdata->delayStartTime);
     call.leave(at, 0x43700000); // 240.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    sdata->delayElapsedTime = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto warningOver;
-    call.leave(a0, call.read<uint32_t>(sym::warningMsgNum));
+    call.leave(a0, sdata->warningMsgNum);
     if (call.callGuest(8, kDisplayWarning, kWarningShown)) return;
 warningShown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto cars;
 warningOver:
-    call.write<uint32_t>(sym::warningMsgNum, 0);
+    sdata->warningMsgNum = 0;
 noWarning:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
 cars:
     call.leave(s0, 0x10000);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
@@ -9029,18 +9032,18 @@ cars:
     if (call.callGuest(8, kGetCarSelNumFromID, kCar1Got)) return;
 car1Got:
     call.move(s4, v0);
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1da8));
     if (call.callGuest(8, kGetCarSelNumFromID, kCar2Got)) return;
 car2Got:
     call.move(s3, v0);
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1dac));
     if (call.callGuest(8, kGetCarSelNumFromID, kCar3Got)) return;
 car3Got:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.move(s1, v0);
     call.leave(v0, 4);
     call.leave(a0, call.reg(a1) + call.reg(s0));
@@ -9052,7 +9055,7 @@ car3Got:
     if (call.callGuest(8, kGetCarSelNumFromID, kCar4Got)) return;
 car4Got:
     call.move(s0, v0);
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
 threePlayers:
     call.leave(v0, 0x10000);
     call.leave(v1, 3);
@@ -9063,7 +9066,7 @@ threePlayers:
     if (call.reg64(a0) != call.reg64(v1))
         goto fourPlayerSwitch;
     call.leave(v0, 2);
-    call.write<uint32_t>(sym::teamName3, call.reg(v0));
+    sdata->teamName3 = call.reg(v0);
     call.leave(v0, 4);
 fourPlayerSwitch:
     {
@@ -9075,34 +9078,34 @@ fourPlayerSwitch:
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kFourPlayersShown)) return;
 fourPlayersShown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto showCars;
 notFourPlayers:
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kThreePlayersShown)) return;
 threePlayersShown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
 showCars:
     call.move(a1, s4);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5a8));
     if (call.callGuest(8, kHierSetSwitch, kCar1Shown)) return;
 car1Shown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.move(a1, s3);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5ac));
     if (call.callGuest(8, kHierSetSwitch, kCar2Shown)) return;
 car2Shown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.move(a1, s1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5b0));
     if (call.callGuest(8, kHierSetSwitch, kCar3Shown)) return;
 car3Shown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.move(a1, s0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5b4));
     if (call.callGuest(8, kHierSetSwitch, kCar4Shown)) return;
 car4Shown:
-    call.write<uint32_t>(sym::uiCheckPads, 0);
+    sdata->uiCheckPads = 0;
     if (call.callGuest(8, kUiGetInput, kPad0Read)) return;
 pad0Read:
     call.leave(a0, 0);
@@ -9114,7 +9117,7 @@ pad0Got:
 pad0Checked:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::left_btn));
+        call.leave(v0, sdata->left_btn);
         if (c)
             goto pad0Input;
     }
@@ -9125,51 +9128,51 @@ pad0Timed:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 96);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::left_btn));
+        call.leave(v0, sdata->left_btn);
         if (c)
             goto pad0Input;
     }
     call.leave(a0, 6);
     if (call.callGuest(8, kDisplayWarning, kPad0Warned)) return;
 pad0Warned:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
 pad0Input:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::teamName0));
+        call.leave(v0, sdata->teamName0);
         if (c)
             goto flipTeam0;
     }
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::teamName0));
+        call.leave(v0, sdata->teamName0);
         if (c)
             goto pad0Buttons;
     }
 flipTeam0:
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::teamName0, 0);
+        sdata->teamName0 = 0;
         goto team0Flipped;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::teamName0, call.reg(v0));
+    sdata->teamName0 = call.reg(v0);
 team0Flipped:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a1, sdata->right_btn);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayLeftOrRightSound, kTeam0Sounded)) return;
 team0Sounded:
     call.leave(v0, 1);
     goto pad1;
 pad0Buttons:
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    call.leave(v0, sdata->x_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+        call.leave(v0, sdata->triangle_btn);
         if (c)
             goto pad0NotX;
     }
@@ -9180,10 +9183,10 @@ pad0NotX:
 pad0Done:
     call.leave(v0, 1);
 pad1:
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+    sdata->uiCheckPads = call.reg(v0);
     if (call.callGuest(8, kUiGetInput, kPad1Read)) return;
 pad1Read:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     if (call.reg64(s5) != 0)
         goto pad1Input;
     call.leave(a0, 1);
@@ -9195,7 +9198,7 @@ pad1Got:
 pad1Checked:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::left_btn));
+        call.leave(v0, sdata->left_btn);
         if (c)
             goto pad1Input;
     }
@@ -9206,49 +9209,49 @@ pad1Timed:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 96);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::left_btn));
+        call.leave(v0, sdata->left_btn);
         if (c)
             goto pad1Input;
     }
     call.leave(a0, 7);
     if (call.callGuest(8, kDisplayWarning, kPad1Warned)) return;
 pad1Warned:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
 pad1Input:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::teamName1));
+        call.leave(v0, sdata->teamName1);
         if (c)
             goto flipTeam1;
     }
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::teamName1));
+        call.leave(v0, sdata->teamName1);
         if (c)
             goto pad1Buttons;
     }
 flipTeam1:
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::teamName1, 0);
+        sdata->teamName1 = 0;
         goto team1Flipped;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::teamName1, call.reg(v0));
+    sdata->teamName1 = call.reg(v0);
 team1Flipped:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a1, sdata->right_btn);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayLeftOrRightSound, kTeam1Sounded)) return;
 team1Sounded:
     call.leave(v0, 2);
     goto pad2;
 pad1Buttons:
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
-    call.leave(v1, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(v0, sdata->x_btn);
+    call.leave(v1, sdata->triangle_btn);
     if (call.reg64(v0) == 0)
         goto pad1NotX;
     call.leave(s6, 1);
@@ -9260,10 +9263,10 @@ pad1NotX:
 pad1Done:
     call.leave(v0, 2);
 pad2:
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+    sdata->uiCheckPads = call.reg(v0);
     if (call.callGuest(8, kUiGetInput, kPad2Read)) return;
 pad2Read:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     if (call.reg64(s5) != 0)
         goto pad2Input;
     call.leave(a0, 2);
@@ -9275,7 +9278,7 @@ pad2Got:
 pad2Checked:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::left_btn));
+        call.leave(v0, sdata->left_btn);
         if (c)
             goto pad2Input;
     }
@@ -9286,49 +9289,49 @@ pad2Timed:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 96);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::left_btn));
+        call.leave(v0, sdata->left_btn);
         if (c)
             goto pad2Input;
     }
     call.leave(a0, 8);
     if (call.callGuest(8, kDisplayWarning, kPad2Warned)) return;
 pad2Warned:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
 pad2Input:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::teamName2));
+        call.leave(v0, sdata->teamName2);
         if (c)
             goto flipTeam2;
     }
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::teamName2));
+        call.leave(v0, sdata->teamName2);
         if (c)
             goto pad2Buttons;
     }
 flipTeam2:
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::teamName2, 0);
+        sdata->teamName2 = 0;
         goto team2Flipped;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::teamName2, call.reg(v0));
+    sdata->teamName2 = call.reg(v0);
 team2Flipped:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a1, sdata->right_btn);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayLeftOrRightSound, kTeam2Sounded)) return;
 team2Sounded:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     goto pad3;
 pad2Buttons:
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
-    call.leave(v1, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(v0, sdata->x_btn);
+    call.leave(v1, sdata->triangle_btn);
     if (call.reg64(v0) == 0)
         goto pad2NotX;
     call.leave(s6, 1);
@@ -9338,7 +9341,7 @@ pad2NotX:
     if (call.reg64(v1) != 0)
         call.leave64(s2, call.reg64(v0));
 pad2Done:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
 pad3:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -9351,10 +9354,10 @@ pad3:
         goto showTeams;
     }
     call.leave(v0, 3);
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+    sdata->uiCheckPads = call.reg(v0);
     if (call.callGuest(8, kUiGetInput, kPad3Read)) return;
 pad3Read:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     if (call.reg64(s5) != 0)
         goto pad3Input;
     call.leave(a0, 3);
@@ -9366,7 +9369,7 @@ pad3Got:
 pad3Checked:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::left_btn));
+        call.leave(v0, sdata->left_btn);
         if (c)
             goto pad3Input;
     }
@@ -9376,81 +9379,81 @@ pad3Timed:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 96);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::left_btn));
+        call.leave(v0, sdata->left_btn);
         if (c)
             goto pad3Input;
     }
     call.leave(a0, 9);
     if (call.callGuest(8, kDisplayWarning, kPad3Warned)) return;
 pad3Warned:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
 pad3Input:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::teamName3));
+        call.leave(v0, sdata->teamName3);
         if (c)
             goto flipTeam3;
     }
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::teamName3));
+        call.leave(v0, sdata->teamName3);
         if (c)
             goto pad3Buttons;
     }
 flipTeam3:
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::teamName3, 0);
+        sdata->teamName3 = 0;
         goto team3Flipped;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::teamName3, call.reg(v0));
+    sdata->teamName3 = call.reg(v0);
 team3Flipped:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a1, sdata->right_btn);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayLeftOrRightSound, kTeam3Sounded)) return;
 team3Sounded:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     goto pad3Done;
 pad3Buttons:
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
-    call.leave(v1, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(v0, sdata->x_btn);
+    call.leave(v1, sdata->triangle_btn);
     if (call.reg64(v0) == 0)
         goto pad3NotX;
     call.leave(s6, 1);
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     goto pad3Done;
 pad3NotX:
     call.leave(v0, 1);
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     if (call.reg64(v1) != 0)
         call.leave64(s2, call.reg64(v0));
 pad3Done:
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x5b8));
 showTeams:
-    call.leave(a1, call.read<uint32_t>(sym::teamName0));
+    call.leave(a1, sdata->teamName0);
     if (call.callGuest(8, kHierSetSwitch, kTeam0Shown)) return;
 team0Shown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::teamName1));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->teamName1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5bc));
     if (call.callGuest(8, kHierSetSwitch, kTeam1Shown)) return;
 team1Shown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::teamName2));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->teamName2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5c0));
     if (call.callGuest(8, kHierSetSwitch, kTeam2Shown)) return;
 team2Shown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::teamName3));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->teamName3);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x5c4));
     if (call.callGuest(8, kHierSetSwitch, kTeam3Shown)) return;
 team3Shown:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 3);
@@ -9464,15 +9467,15 @@ team3Shown:
 notThreePlayers:
     call.leave(v0, 6);
 padsCounted:
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+    sdata->uiCheckPads = call.reg(v0);
     if (call.reg64(s6) == 0)
         goto notAccept;
     call.leave(v0, 0x10000);
     call.leave(v1, 1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v1));
+    sdata->buttonToFlash = call.reg(v1);
     call.leave(a0, call.reg(t0) + call.reg(v0));
-    call.write<uint32_t>(sym::flashEnable, call.reg(v1));
+    sdata->flashEnable = call.reg(v1);
     call.leave(a3, call.read<uint32_t>(call.reg(a0) + 0x2360));
     call.leave(v0, 3);
     {
@@ -9481,9 +9484,9 @@ padsCounted:
         if (c)
             goto fourTeams;
     }
-    call.leave(a1, call.read<uint32_t>(sym::teamName0));
-    call.leave(a2, call.read<uint32_t>(sym::teamName1));
-    call.leave(v1, call.read<uint32_t>(sym::teamName2));
+    call.leave(a1, sdata->teamName0);
+    call.leave(a2, sdata->teamName1);
+    call.leave(v1, sdata->teamName2);
     call.leave(v0, call.reg(a1) + call.reg(a2));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     if (call.reg64(v0) == 0)
@@ -9502,14 +9505,14 @@ padsCounted:
     call.write<uint32_t>(call.reg(a0) + 0x2324, call.reg(a2));
     if (call.callGuest(8, kLoadingBarBackground, kThreeTeamsAccepted)) return;
 threeTeamsAccepted:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     goto checkFour;
 refuseThree:
-    call.write<uint32_t>(sym::warningMsgNum, call.reg(v0));
+    sdata->warningMsgNum = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kThreeTeamsRefused)) return;
 threeTeamsRefused:
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    sdata->delayStartTime = call.reg(v0);
+    call.leave(a1, sdata->shell);
 checkFour:
     call.leave(v0, 0x10000);
 fourTeams:
@@ -9520,10 +9523,10 @@ fourTeams:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(a3) != call.reg64(v1))
         goto restore;
-    call.leave(t0, call.read<uint32_t>(sym::teamName0));
-    call.leave(a1, call.read<uint32_t>(sym::teamName3));
-    call.leave(t1, call.read<uint32_t>(sym::teamName2));
-    call.leave(a2, call.read<uint32_t>(sym::teamName1));
+    call.leave(t0, sdata->teamName0);
+    call.leave(a1, sdata->teamName3);
+    call.leave(t1, sdata->teamName2);
+    call.leave(a2, sdata->teamName1);
     call.leave(v1, call.reg(t0) + call.reg(a1));
     call.leave(v0, call.reg(t1) + call.reg(a2));
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -9547,10 +9550,10 @@ fourTeams:
     call.jumpGuest(kLoadingBarBackground);
     return;
 refuseFour:
-    call.write<uint32_t>(sym::warningMsgNum, call.reg(v0));
+    sdata->warningMsgNum = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kFourTeamsRefused)) return;
 fourTeamsRefused:
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    sdata->delayStartTime = call.reg(v0);
     goto restoreRa;
 notAccept:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
@@ -9571,12 +9574,12 @@ notAccept:
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v0));
-    call.write<uint32_t>(sym::nextScreen, call.reg(v1));
-    call.write<uint32_t>(sym::nextMovie, call.reg(a2));
-    call.write<uint32_t>(sym::transitioning, call.reg(a3));
-    call.write<uint32_t>(sym::flashEnable, call.reg(a3));
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    sdata->buttonToFlash = call.reg(v0);
+    sdata->nextScreen = call.reg(v1);
+    sdata->nextMovie = call.reg(a2);
+    sdata->transitioning = call.reg(a3);
+    sdata->flashEnable = call.reg(a3);
+    sdata->firstLSMovieHasPlayed = 0;
     call.leave(sp, call.sp() + 0x80);
     call.jumpGuest(kPlayShellSFXSound);
     return;
@@ -9665,26 +9668,26 @@ TMB_ROUTINE(0x1972d0, "uicarStatsUpdate__Fv", calls, none)
     call.write<uint64_t>(call.sp(), call.reg64(s0));
     if (call.callGuest(8, kTimerGetFieldCount, kFieldsCounted)) return;
 fieldsCounted:
-    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(v1, sdata->curButtontime);
     call.leave(at, 0x41f00000); // 30.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto done;
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v0) != 0)
         goto restore;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10c));
     if (call.callGuest(8, kHierSetSwitch, kStatsShown)) return;
 statsShown:
-    call.leave(v1, call.read<uint32_t>(sym::screen));
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->screen);
+    call.leave(t0, sdata->shell);
     call.leave(v0, call.reg(v1) - 0x3);
     call.move(a2, t0);
     call.leave(v0, call.reg64(v0) < 0x2ull);
@@ -9709,7 +9712,7 @@ statsDepth0:
     call.write<uint32_t>(call.reg(v0) + 0x18, 0);
     goto statsPlaced;
 statsNotFront:
-    call.leave(a1, call.read<uint32_t>(sym::carInfo));
+    call.leave(a1, sdata->carInfo);
     if (call.reg64(v1) != call.reg64(v0))
         goto checkCarInfo;
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x20));
@@ -9717,16 +9720,16 @@ statsNotFront:
     f[0] = call.reg(at);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
 statsPlaced:
-    call.leave(a1, call.read<uint32_t>(sym::carInfo));
+    call.leave(a1, sdata->carInfo);
 checkCarInfo:
     call.leave(v0, 1);
     if (call.reg64(a1) != 0)
         goto carInfoNot0;
-    call.leave(v0, call.read<uint32_t>(sym::flashEnable));
-    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, sdata->flashEnable);
+    call.leave(v1, sdata->currentCar);
     if (call.reg64(v0) != 0)
         goto bars;
-    call.leave(a0, call.read<uint32_t>(sym::currentCar));
+    call.leave(a0, sdata->currentCar);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(a1, 1);
@@ -9740,35 +9743,35 @@ checkCarInfo:
     call.leave(a1, 2);
     if (call.callGuest(8, kHierSetSwitch, kCar0FlagSwitch1F4)) return;
 car0FlagSwitch1F4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
     if (call.callGuest(8, kHierSetSwitch, kCar0FlagSwitch1F8)) return;
 car0FlagSwitch1F8:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto car0Switch;
 car0NotFlagged:
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kCar0Switch1F4)) return;
 car0Switch1F4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
     if (call.callGuest(8, kHierSetSwitch, kCar0Switch1F8)) return;
 car0Switch1F8:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
 car0Switch:
     call.leave(a1, 0x10);
     goto setCarSwitch;
 carInfoNot0:
-    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v1, sdata->currentCar);
     if (call.reg64(a1) != call.reg64(v0))
         goto bars;
-    call.leave(v0, call.read<uint32_t>(sym::flashEnable));
+    call.leave(v0, sdata->flashEnable);
     call.leave(a0, 0x4f0000);
     if (call.reg64(v0) != 0)
         goto barTables;
-    call.leave(v0, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, sdata->currentCar);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0xa18cull);
     call.leave(v1, call.reg(a2) + call.reg(v1));
@@ -9784,31 +9787,31 @@ carInfoNot0:
     call.leave(a1, 2);
     if (call.callGuest(8, kHierSetSwitch, kCar1FlagSwitch1F4)) return;
 car1FlagSwitch1F4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
     if (call.callGuest(8, kHierSetSwitch, kCar1FlagSwitch1F8)) return;
 car1FlagSwitch1F8:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x10);
     goto setCarSwitch;
 car1NotFlagged:
     call.leave(a1, 2);
     if (call.callGuest(8, kHierSetSwitch, kCar1Switch1F4)) return;
 car1Switch1F4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
     if (call.callGuest(8, kHierSetSwitch, kCar1Switch1F8)) return;
 car1Switch1F8:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->currentCar);
 setCarSwitch:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x108));
     if (call.callGuest(8, kHierSetSwitch, kCarSwitchSet)) return;
 carSwitchSet:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
-    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave(t0, sdata->shell);
+    call.leave(v1, sdata->currentCar);
 bars:
     call.leave(a0, 0x4f0000);
 barTables:
@@ -9943,25 +9946,25 @@ barTest:
     call.leave(s3, call.reg(t0) + 0x2ec0);
     if (call.callGuest(8, kHierSetSwitch, kBar0Shown)) return;
 bar0Shown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x148));
     call.leave(s2, call.reg(v0) + 0x2ef0);
     if (call.callGuest(8, kHierSetSwitch, kBar1Shown)) return;
 bar1Shown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x14c));
     call.leave(s1, call.reg(v0) + 0x2f20);
     if (call.callGuest(8, kHierSetSwitch, kBar2Shown)) return;
 bar2Shown:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x150));
     call.leave(s0, call.reg(v0) + 0x2f50);
     if (call.callGuest(8, kHierSetSwitch, kBar3Shown)) return;
 bar3Shown:
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v1, sdata->screen);
     call.leave(v0, call.reg(v1) - 0x3);
     call.leave(v0, call.reg64(v0) < 0x2ull);
     if (call.reg64(v0) != 0)
@@ -10430,7 +10433,7 @@ fadeLastThenMovies:
      if (call.callGuest(8, kUiFadeCSAlpha, kLastFaded)) return;
 lastFaded:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::movieEnable, call.reg(v0));
+    sdata->movieEnable = call.reg(v0);
     goto done;
 screen9:
     call.move(a2, s0);
@@ -10877,7 +10880,7 @@ TMB_ROUTINE(0x19c240, "initUINonPersistantGlobalVars__Fv", calls, none)
     call.leave(v1, 0x40);
     call.leave(a0, 0xffffffff);
     call.leave(a1, 8);
-    call.write<uint32_t>(sym::fog_r, call.reg(v0));
+    sdata->fog_r = call.reg(v0);
     call.leave(t0, 0xf);
     call.write<uint64_t>(call.sp() + 0x70, call.reg64(s7));
     call.leave(a3, 1);
@@ -10893,54 +10896,54 @@ TMB_ROUTINE(0x19c240, "initUINonPersistantGlobalVars__Fv", calls, none)
     call.leave(t3, 0x480000);
     call.write<uint64_t>(call.sp(), call.reg64(s0));
     call.leave(t4, 0x480000);
-    call.write<uint32_t>(sym::amb_b, f[0]);
+    sdata->amb_b = f[0];
     call.leave(s2, 0x480000);
-    call.write<uint32_t>(sym::fog_b, call.reg(v1));
+    sdata->fog_b = call.reg(v1);
     call.leave(s1, 0x480000);
-    call.write<uint32_t>(sym::ambFadeRate, f[1]);
+    sdata->ambFadeRate = f[1];
     call.leave(s3, 0x480000);
-    call.write<uint32_t>(sym::nextScreen, call.reg(a0));
+    sdata->nextScreen = call.reg(a0);
     call.leave(s7, 0x480000);
-    call.write<uint32_t>(sym::oldScreen, call.reg(a1));
+    sdata->oldScreen = call.reg(a1);
     call.leave(s4, 0x480000);
-    call.write<uint32_t>(sym::amb_level, 0);
+    sdata->amb_level = 0;
     call.leave(s6, 0x480000);
-    call.write<uint32_t>(sym::amb_r, f[0]);
+    sdata->amb_r = f[0];
     call.leave(t1, 0x6c);
-    call.write<uint32_t>(sym::amb_g, f[0]);
-    call.write<uint32_t>(sym::fog_g, 0);
-    call.write<uint32_t>(sym::nearfog, 0);
-    call.write<uint32_t>(sym::tweakWhichScreen, 0);
-    call.write<uint32_t>(sym::tweakWhichItem, call.reg(a2));
-    call.write<uint32_t>(sym::vertex_r, 0);
-    call.write<uint32_t>(sym::vertex_g, 0);
-    call.write<uint32_t>(sym::vertex_b, 0);
-    call.write<uint32_t>(sym::vertex_a, 0);
-    call.write<uint32_t>(sym::tweak_x, 0);
-    call.write<uint32_t>(sym::tweak_z, 0);
-    call.write<uint32_t>(sym::copyrightTimer, 0);
-    call.write<uint32_t>(sym::incogTimer, 0);
-    call.write<uint32_t>(sym::startNewStory, 0);
-    call.write<uint32_t>(sym::startNewCharacter, 0);
-    call.write<uint32_t>(sym::displayRandomChoices, 0);
+    sdata->amb_g = f[0];
+    sdata->fog_g = 0;
+    sdata->nearfog = 0;
+    sdata->tweakWhichScreen = 0;
+    sdata->tweakWhichItem = call.reg(a2);
+    sdata->vertex_r = 0;
+    sdata->vertex_g = 0;
+    sdata->vertex_b = 0;
+    sdata->vertex_a = 0;
+    sdata->tweak_x = 0;
+    sdata->tweak_z = 0;
+    sdata->copyrightTimer = 0;
+    sdata->incogTimer = 0;
+    sdata->startNewStory = 0;
+    sdata->startNewCharacter = 0;
+    sdata->displayRandomChoices = 0;
     call.write<uint64_t>(call.sp() + 0x80, call.reg64(ra));
     call.write<uint64_t>(call.sp() + 0x50, call.reg64(s5));
-    call.write<uint32_t>(sym::displayWhichAIName, 0);
-    call.write<uint32_t>(sym::warningMsgNum, 0);
-    call.write<uint32_t>(sym::blackScreenCount, 0);
-    call.write<uint32_t>(sym::LoadBarScreenCount, 0);
-    call.write<uint32_t>(sym::transitioning, 0);
-    call.write<uint32_t>(sym::changeScreenCnt, 0);
-    call.write<uint32_t>(sym::fadein_time, 0);
-    call.write<uint32_t>(sym::okayToFadeUp, 0);
-    call.write<uint32_t>(sym::movieTriggered, 0);
-    call.write<uint32_t>(sym::pageDelay, call.reg(a2));
-    call.leave(s0, call.read<uint32_t>(sym::shell));
-    call.write<uint32_t>(sym::fadeLength, call.reg(t0));
-    call.write<uint32_t>(sym::save_X_btnPress, call.reg(a3));
-    call.write<uint32_t>(sym::pageDelayCnt, 0);
-    call.write<uint32_t>(sym::fadeDelayCnt, 0);
-    call.write<uint32_t>(sym::changeMovieBuffered, 0);
+    sdata->displayWhichAIName = 0;
+    sdata->warningMsgNum = 0;
+    sdata->blackScreenCount = 0;
+    sdata->LoadBarScreenCount = 0;
+    sdata->transitioning = 0;
+    sdata->changeScreenCnt = 0;
+    sdata->fadein_time = 0;
+    sdata->okayToFadeUp = 0;
+    sdata->movieTriggered = 0;
+    sdata->pageDelay = call.reg(a2);
+    call.leave(s0, sdata->shell);
+    sdata->fadeLength = call.reg(t0);
+    sdata->save_X_btnPress = call.reg(a3);
+    sdata->pageDelayCnt = 0;
+    sdata->fadeDelayCnt = 0;
+    sdata->changeMovieBuffered = 0;
 clearFading:
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(t1, call.reg(t1) - 0x1);
@@ -10952,57 +10955,57 @@ clearFading:
     }
     call.leave(v1, 1);
     call.leave(v0, 0x61a8);
-    call.write<uint32_t>(sym::bytesPerMovieFrame, call.reg(v0));
+    sdata->bytesPerMovieFrame = call.reg(v0);
     call.leave(a0, 0xffffffff);
-    call.write<uint32_t>(sym::deltaButtontime, call.reg(v1));
+    sdata->deltaButtontime = call.reg(v1);
     call.leave(a1, 2);
-    call.write<uint32_t>(sym::bytesInMovie, 0);
+    sdata->bytesInMovie = 0;
     call.leave(v0, 0x480000);
-    call.write<uint32_t>(sym::approxMovieFrames, 0);
+    sdata->approxMovieFrames = 0;
     call.leave(v0, call.reg(v0) + 0x6918); // chosenCars
-    call.write<uint32_t>(sym::movieEnable, 0);
+    sdata->movieEnable = 0;
     call.leave(v0, call.reg(v0) + 0x44);
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     call.leave(t1, 0x11);
-    call.write<uint32_t>(sym::delayMovieCnt, 0);
-    call.write<uint32_t>(sym::CItoCS, 0);
-    call.write<uint32_t>(sym::carInfo, 0);
-    call.write<uint32_t>(sym::charIntroMovieTriggered, 0);
-    call.write<uint32_t>(sym::arenaMovieTriggered, 0);
-    call.write<uint32_t>(sym::midGameMovieTriggered, 0);
-    call.write<uint32_t>(sym::midGameBlackMovieTriggered, 0);
-    call.write<uint32_t>(sym::roofMovieTriggered, 0);
-    call.write<uint32_t>(sym::roofBossMovieTriggered, 0);
-    call.write<uint32_t>(sym::endingMovieTriggered, 0);
-    call.write<uint32_t>(sym::endingBlackMovieTriggered, 0);
-    call.write<uint32_t>(sym::minionUnlockMovieTriggered, 0);
-    call.write<uint32_t>(sym::minionUnlockMovieDismissed, 0);
-    call.write<uint32_t>(sym::overrideEndingLock, 0);
-    call.write<uint32_t>(sym::creditsMovieTriggered, 0);
-    call.write<uint32_t>(sym::movieTimer, 0);
-    call.write<uint32_t>(sym::xBtnInterruptedMovie, 0);
-    call.write<uint32_t>(sym::DPadLeftInterruptedMovie, 0);
-    call.write<uint32_t>(sym::DPadRightInterruptedMovie, 0);
-    call.write<uint32_t>(sym::keyPressDuringMovie, 0);
-    call.write<uint32_t>(sym::triggeredLevelLoadMovie, 0);
-    call.write<uint32_t>(sym::prevButtonTime, 0);
-    call.write<uint32_t>(sym::curButtontime, call.reg(v1));
-    call.write<uint32_t>(sym::shortMovies, 0);
-    call.write<uint32_t>(sym::currentPoster, 0);
-    call.write<uint32_t>(sym::introTriggered, 0);
-    call.write<uint32_t>(sym::middleTriggered, 0);
-    call.write<uint32_t>(sym::endingTriggered, 0);
-    call.write<uint32_t>(sym::clutterFrame, call.reg(a0));
-    call.write<uint32_t>(sym::clutterDelay, call.reg(a1));
-    call.write<uint32_t>(sym::storyTriggered, call.reg(a0));
-    call.write<uint32_t>(sym::storyElapsed, 0);
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
-    call.write<uint32_t>(sym::movieStartTime, 0);
-    call.write<uint32_t>(sym::forceBlink, 0);
-    call.write<uint32_t>(sym::clutterDelayCnt, 0);
-    call.write<uint32_t>(sym::jitterCnt, 0);
-    call.write<uint32_t>(sym::jitterLength, 0);
-    call.write<uint32_t>(sym::zWander, 0);
+    sdata->delayMovieCnt = 0;
+    sdata->CItoCS = 0;
+    sdata->carInfo = 0;
+    sdata->charIntroMovieTriggered = 0;
+    sdata->arenaMovieTriggered = 0;
+    sdata->midGameMovieTriggered = 0;
+    sdata->midGameBlackMovieTriggered = 0;
+    sdata->roofMovieTriggered = 0;
+    sdata->roofBossMovieTriggered = 0;
+    sdata->endingMovieTriggered = 0;
+    sdata->endingBlackMovieTriggered = 0;
+    sdata->minionUnlockMovieTriggered = 0;
+    sdata->minionUnlockMovieDismissed = 0;
+    sdata->overrideEndingLock = 0;
+    sdata->creditsMovieTriggered = 0;
+    sdata->movieTimer = 0;
+    sdata->xBtnInterruptedMovie = 0;
+    sdata->DPadLeftInterruptedMovie = 0;
+    sdata->DPadRightInterruptedMovie = 0;
+    sdata->keyPressDuringMovie = 0;
+    sdata->triggeredLevelLoadMovie = 0;
+    sdata->prevButtonTime = 0;
+    sdata->curButtontime = call.reg(v1);
+    sdata->shortMovies = 0;
+    sdata->currentPoster = 0;
+    sdata->introTriggered = 0;
+    sdata->middleTriggered = 0;
+    sdata->endingTriggered = 0;
+    sdata->clutterFrame = call.reg(a0);
+    sdata->clutterDelay = call.reg(a1);
+    sdata->storyTriggered = call.reg(a0);
+    sdata->storyElapsed = 0;
+    sdata->firstLSMovieHasPlayed = 0;
+    sdata->movieStartTime = 0;
+    sdata->forceBlink = 0;
+    sdata->clutterDelayCnt = 0;
+    sdata->jitterCnt = 0;
+    sdata->jitterLength = 0;
+    sdata->zWander = 0;
 clearChosenCars:
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(t1, call.reg(t1) - 0x1);
@@ -11026,9 +11029,9 @@ clearChosenAI:
         goto clearChosenAI;
     }
     call.leave(v0, 0x480000);
-    call.write<uint32_t>(sym::AItoChoose, 0);
+    sdata->AItoChoose = 0;
     call.leave(v0, call.reg(v0) + 0x6988); // playerCar
-    call.write<uint32_t>(sym::AI_dpadDirection, 0);
+    sdata->AI_dpadDirection = 0;
     call.leave(v0, call.reg(v0) + 0xc);
     call.leave(v1, 0xffffffff);
     call.leave(t1, 3);
@@ -11049,16 +11052,16 @@ clearPlayerCar:
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.write<uint32_t>(call.reg(v0) + 8, 0);
     call.leave(v1, call.reg(s0) + call.reg(v1));
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->currentCar = 0;
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::currentLevel, 0);
+        sdata->currentLevel = 0;
         goto levelChosen;
     }
     call.leave(v0, 7);
-    call.write<uint32_t>(sym::currentLevel, call.reg(v0));
+    sdata->currentLevel = call.reg(v0);
 levelChosen:
     call.leave(t7, 1);
     call.leave(v0, call.reg(t3) + 0x69a8);
@@ -11068,7 +11071,7 @@ levelChosen:
     call.leave(a0, call.reg(s2) + 0x6a58);
     call.write<uint32_t>(call.reg(t4) + 0x6a00, 0);
     call.leave(a1, call.reg(s1) + 0x6ab0);
-    call.write<uint32_t>(sym::levelLoadCounter, 0);
+    sdata->levelLoadCounter = 0;
     call.leave(a2, call.reg(s3) + 0x6b08);
     call.leave(at, 0x44700000); // 960.0f
     f[0] = call.reg(at);
@@ -11100,8 +11103,8 @@ levelChosen:
     call.write<uint32_t>(call.reg(v0) + 0x44, 0);
     call.write<uint32_t>(call.reg(v0) + 0x48, 0);
     call.write<uint32_t>(call.reg(v0) + 0x4c, 0);
-    call.write<uint32_t>(sym::blurbX, f[0]);
-    call.write<uint32_t>(sym::goLoadLevel, 0);
+    sdata->blurbX = f[0];
+    sdata->goLoadLevel = 0;
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t7));
     call.write<uint32_t>(call.reg(v1) + 8, call.reg(t7));
     call.write<uint32_t>(call.reg(v1) + 0xc, 0);
@@ -11175,23 +11178,23 @@ levelChosen:
     f[0] = call.reg(at);
     call.write<uint32_t>(call.reg(a2) + 4, call.reg(t7));
     call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2398));
-    call.write<uint32_t>(sym::blurb_easePercent, f[0]);
-    call.write<uint32_t>(sym::HDMP_easePercent, f[0]);
-    call.write<uint32_t>(sym::milepostSwitch, 0);
-    call.write<uint32_t>(sym::battleHowManyPlayers, 0);
+    sdata->blurb_easePercent = f[0];
+    sdata->HDMP_easePercent = f[0];
+    sdata->milepostSwitch = 0;
+    sdata->battleHowManyPlayers = 0;
     if (call.reg64(v0) != 0)
         goto bestOfSet;
-    call.write<uint32_t>(sym::twoP_BestOf_or_Continuous, call.reg(t7));
+    sdata->twoP_BestOf_or_Continuous = call.reg(t7);
     goto bestOfNumber;
 bestOfSet:
-    call.write<uint32_t>(sym::twoP_BestOf_or_Continuous, 0);
+    sdata->twoP_BestOf_or_Continuous = 0;
 bestOfNumber:
     call.leave(v0, 0x10000);
     call.leave(a0, 3);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(s0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2398));
-    call.write<uint32_t>(sym::twoP_BestOf_Number, call.reg(v1));
+    sdata->twoP_BestOf_Number = call.reg(v1);
     if (call.reg64(v1) == call.reg64(a0))
         goto deathMatchSettings;
     call.leave(v0, 5);
@@ -11203,7 +11206,7 @@ bestOfNumber:
     }
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.write<uint32_t>(sym::twoP_BestOf_Number, call.reg(a0));
+        sdata->twoP_BestOf_Number = call.reg(a0);
         goto deathMatchSettings;
     }
 deathMatchSettings:
@@ -11220,18 +11223,18 @@ deathMatchSettings:
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2328));
     call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x232c));
     call.leave(t2, call.read<uint32_t>(call.reg(v0) + 0x2360));
-    call.write<uint32_t>(sym::killsToCompleteNum_4P, call.reg(t0));
-    call.write<uint32_t>(sym::livesPerTeamNum_4P, call.reg(v1));
-    call.write<uint32_t>(sym::teamName0, call.reg(a3));
-    call.write<uint32_t>(sym::teamName1, call.reg(a0));
-    call.write<uint32_t>(sym::teamName2, call.reg(a1));
-    call.write<uint32_t>(sym::teamName3, call.reg(a2));
-    call.write<uint32_t>(sym::which4PDM_mode, call.reg(t3));
-    call.write<uint32_t>(sym::killsToCompleteNum_3P, call.reg(t0));
-    call.write<uint32_t>(sym::livesPerTeamNum_3P, call.reg(v1));
+    sdata->killsToCompleteNum_4P = call.reg(t0);
+    sdata->livesPerTeamNum_4P = call.reg(v1);
+    sdata->teamName0 = call.reg(a3);
+    sdata->teamName1 = call.reg(a0);
+    sdata->teamName2 = call.reg(a1);
+    sdata->teamName3 = call.reg(a2);
+    sdata->which4PDM_mode = call.reg(t3);
+    sdata->killsToCompleteNum_3P = call.reg(t0);
+    sdata->livesPerTeamNum_3P = call.reg(v1);
     if (call.reg64(t2) != call.reg64(t1))
         goto notMode2;
-    call.leave(v0, call.read<uint32_t>(sym::twoP_BestOf_or_Continuous));
+    call.leave(v0, sdata->twoP_BestOf_or_Continuous);
     goto setFocus;
 notMode2:
     call.leave(v0, 3);
@@ -11246,34 +11249,34 @@ notMode2:
 notMode3:
     if (call.reg64(t2) != call.reg64(v0))
     {
-        call.write<uint32_t>(sym::options_subScreen, 0);
+        sdata->options_subScreen = 0;
         goto clearOptions;
     }
     call.leave(v0, call.reg(t3) + 4);
 setFocus:
-    call.write<uint32_t>(sym::whichDeathMatchmodeFocus, call.reg(v0));
-    call.write<uint32_t>(sym::options_subScreen, 0);
+    sdata->whichDeathMatchmodeFocus = call.reg(v0);
+    sdata->options_subScreen = 0;
 clearOptions:
-    call.write<uint32_t>(sym::options_main_line, 0);
-    call.write<uint32_t>(sym::whichControlConfigLine, 0);
-    call.write<uint32_t>(sym::still_processing_triangle, 0);
-    call.write<uint32_t>(sym::still_processing_x, 0);
-    call.write<uint32_t>(sym::still_processing_x_main_options, 0);
-    call.write<uint32_t>(sym::still_processing_x_controls, 0);
-    call.write<uint32_t>(sym::still_processing_x_brightness, 0);
-    call.write<uint32_t>(sym::still_processing_x_movies, 0);
-    call.write<uint32_t>(sym::still_processing_tri_movies, 0);
-    call.write<uint32_t>(sym::uiSaveSettings, 0);
-    call.write<uint32_t>(sym::uiLoadSettings, 0);
+    sdata->options_main_line = 0;
+    sdata->whichControlConfigLine = 0;
+    sdata->still_processing_triangle = 0;
+    sdata->still_processing_x = 0;
+    sdata->still_processing_x_main_options = 0;
+    sdata->still_processing_x_controls = 0;
+    sdata->still_processing_x_brightness = 0;
+    sdata->still_processing_x_movies = 0;
+    sdata->still_processing_tri_movies = 0;
+    sdata->uiSaveSettings = 0;
+    sdata->uiLoadSettings = 0;
     if (call.callGuest(8, kInitUIOptionsVars, kOptionsInitialised)) return;
 optionsInitialised:
     call.leave(v1, call.reg(s6) + 0x6b70);
-    call.leave(t1, call.read<uint32_t>(sym::uiMono));
-    call.leave(t2, call.read<uint32_t>(sym::uiSFXVolume));
+    call.leave(t1, sdata->uiMono);
+    call.leave(t2, sdata->uiSFXVolume);
     call.leave(v0, call.reg(s4) + 0x6b60);
-    call.leave(t3, call.read<uint32_t>(sym::uiMusicVolume));
+    call.leave(t3, sdata->uiMusicVolume);
     call.leave(a2, call.reg(s7) + 0x6b80);
-    call.leave(t4, call.read<uint32_t>(sym::uiAmbient));
+    call.leave(t4, sdata->uiAmbient);
     call.leave(s3, 0xffffffff);
     call.leave(s2, call.read<uint32_t>(call.reg(v1) + 4));
     call.leave(s5, 2);
@@ -11285,54 +11288,54 @@ optionsInitialised:
     call.leave(s4, 4);
     call.leave(t7, call.read<uint32_t>(call.reg(v0) + 0xc));
     call.leave(t6, call.read<uint32_t>(call.reg(v0) + 8));
-    call.write<uint32_t>(sym::uiMono_restore, call.reg(t1));
-    call.write<uint32_t>(sym::uiSFXVolume_restore, call.reg(t2));
-    call.write<uint32_t>(sym::uiMusicVolume_restore, call.reg(t3));
-    call.write<uint32_t>(sym::uiAmbient_restore, call.reg(t4));
-    call.leave(t0, call.read<uint32_t>(sym::uiDifficulty));
+    sdata->uiMono_restore = call.reg(t1);
+    sdata->uiSFXVolume_restore = call.reg(t2);
+    sdata->uiMusicVolume_restore = call.reg(t3);
+    sdata->uiAmbient_restore = call.reg(t4);
+    call.leave(t0, sdata->uiDifficulty);
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 8, call.reg(s1));
     call.write<uint32_t>(call.reg(s7) + 0x6b80, call.reg(t5));
     call.write<uint32_t>(call.reg(a2) + 4, call.reg(s0));
-    call.write<uint32_t>(sym::uiWhichPad, call.reg(s3));
+    sdata->uiWhichPad = call.reg(s3);
     call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(t7));
-    call.write<uint32_t>(sym::uiDifficulty_restore, call.reg(t0));
+    sdata->uiDifficulty_restore = call.reg(t0);
     call.write<uint32_t>(call.reg(a2) + 8, call.reg(t6));
-    call.write<uint32_t>(sym::displayResetValues, 0);
-    call.write<uint32_t>(sym::uiCheckPads, 0);
-    call.write<uint32_t>(sym::left_btn, 0);
-    call.write<uint32_t>(sym::right_btn, 0);
-    call.write<uint32_t>(sym::up_btn, 0);
-    call.write<uint32_t>(sym::down_btn, 0);
-    call.write<uint32_t>(sym::square_btn, 0);
-    call.write<uint32_t>(sym::flashDuration, call.reg(s4));
-    call.write<uint32_t>(sym::flashRateCtr, call.reg(s5));
-    call.write<uint32_t>(sym::triangle_btn, 0);
-    call.write<uint32_t>(sym::circle_btn, 0);
-    call.write<uint32_t>(sym::flashRate, call.reg(s5));
-    call.write<uint32_t>(sym::x_btn, 0);
-    call.write<uint32_t>(sym::gotInput, 0);
-    call.write<uint32_t>(sym::save_x_btn, 0);
-    call.write<uint32_t>(sym::save_circle_btn, 0);
-    call.write<uint32_t>(sym::save_triangle_btn, 0);
-    call.write<uint32_t>(sym::save_square_btn, 0);
-    call.write<uint32_t>(sym::save_left_btn, 0);
-    call.write<uint32_t>(sym::save_right_btn, 0);
-    call.write<uint32_t>(sym::save_up_btn, 0);
-    call.write<uint32_t>(sym::save_down_btn, 0);
-    call.write<uint32_t>(sym::flashState, 0);
-    call.write<uint32_t>(sym::flashEnable, 0);
-    call.write<uint32_t>(sym::buttonToFlash, 0);
-    call.write<uint32_t>(sym::flashTimer, 0);
-    call.write<uint32_t>(sym::leftArrowFlashEnable, 0);
-    call.write<uint32_t>(sym::rightArrowFlashEnable, 0);
-    call.write<uint32_t>(sym::arrowFlashState, 0);
-    call.write<uint32_t>(sym::lastManStanding_whoseChoice, 0);
-    call.write<uint32_t>(sym::select, 0);
-    call.write<uint32_t>(sym::exitUi, 0);
+    sdata->displayResetValues = 0;
+    sdata->uiCheckPads = 0;
+    sdata->left_btn = 0;
+    sdata->right_btn = 0;
+    sdata->up_btn = 0;
+    sdata->down_btn = 0;
+    sdata->square_btn = 0;
+    sdata->flashDuration = call.reg(s4);
+    sdata->flashRateCtr = call.reg(s5);
+    sdata->triangle_btn = 0;
+    sdata->circle_btn = 0;
+    sdata->flashRate = call.reg(s5);
+    sdata->x_btn = 0;
+    sdata->gotInput = 0;
+    sdata->save_x_btn = 0;
+    sdata->save_circle_btn = 0;
+    sdata->save_triangle_btn = 0;
+    sdata->save_square_btn = 0;
+    sdata->save_left_btn = 0;
+    sdata->save_right_btn = 0;
+    sdata->save_up_btn = 0;
+    sdata->save_down_btn = 0;
+    sdata->flashState = 0;
+    sdata->flashEnable = 0;
+    sdata->buttonToFlash = 0;
+    sdata->flashTimer = 0;
+    sdata->leftArrowFlashEnable = 0;
+    sdata->rightArrowFlashEnable = 0;
+    sdata->arrowFlashState = 0;
+    sdata->lastManStanding_whoseChoice = 0;
+    sdata->select = 0;
+    sdata->exitUi = 0;
     if (call.callGuest(8, kFontSetCharWidth, kWidthSet)) return;
 widthSet:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0x9ec0ull);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
@@ -11346,10 +11349,10 @@ widthSet:
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
-    call.write<uint32_t>(sym::whichPlayerIsPicking, 0);
-    call.write<uint32_t>(sym::cruiseWithoutAI, 0);
-    call.write<uint32_t>(sym::l2_button, 0);
-    call.write<uint32_t>(sym::r2_button, 0);
+    sdata->whichPlayerIsPicking = 0;
+    sdata->cruiseWithoutAI = 0;
+    sdata->l2_button = 0;
+    sdata->r2_button = 0;
     call.leave(sp, call.sp() + 0x90);
     call.jumpGuest(kUiMemCardReset);
     return;
@@ -11534,38 +11537,38 @@ TMB_ROUTINE(0x19a9f0, "playMovie__Fv", calls, none)
         return;
     }
     call.open64(0x6c0, {{ra, 0x6b0}, {fp, 0x6a0}, {s7, 0x690}, {s6, 0x680}, {s5, 0x670}, {s4, 0x660}, {s3, 0x650}, {s2, 0x640}, {s1, 0x630}});
-    call.leave(v0, call.read<uint32_t>(sym::movieEnable));
+    call.leave(v0, sdata->movieEnable);
     call.leave(a0, 6);
     call.write<uint64_t>(call.sp() + 0x620, call.reg64(s0));
     if (call.reg64(v0) == 0)
         goto restoreRa;
-    call.leave(v0, call.read<uint32_t>(sym::movieIsCompletelyFinished));
+    call.leave(v0, sdata->movieIsCompletelyFinished);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::keyPressDuringMovie));
+        call.leave(v0, sdata->keyPressDuringMovie);
         if (c)
             goto restoreRa;
     }
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x6b0));
     if (call.reg64(v0) != 0)
         goto restore;
-    call.leave(v0, call.read<uint32_t>(sym::delayMovieFlag));
+    call.leave(v0, sdata->delayMovieFlag);
     call.leave(v1, 1);
     if (call.reg64(v0) != call.reg64(v1))
         goto notDelayed;
-    call.leave(v0, call.read<uint32_t>(sym::delayMovieCnt));
+    call.leave(v0, sdata->delayMovieCnt);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(sym::delayMovieCnt, call.reg(v0));
+    sdata->delayMovieCnt = call.reg(v0);
     if (call.reg64(v0) != call.reg64(a0))
         goto restore;
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
-    call.write<uint32_t>(sym::delayMovieCnt, 0);
+    sdata->delayMovieFlag = 0;
+    sdata->delayMovieCnt = 0;
     goto restore;
 notDelayed:
-    call.leave(a0, call.read<uint32_t>(sym::okToPlayCopyright));
+    call.leave(a0, sdata->okToPlayCopyright);
     if (call.reg64(v0) != 0)
         goto countFramesV0;
-    call.leave(v0, call.read<uint32_t>(sym::bytesPerMovieFrame));
+    call.leave(v0, sdata->bytesPerMovieFrame);
     if (call.reg64(a0) != call.reg64(v1))
         goto countFramesV1;
     call.leave(v1, 0x4f0000);
@@ -11578,7 +11581,7 @@ notDelayed:
     call.leave(a3, call.sp() + 0xe0);
     call.write<uint32_t>(call.sp() + 0x5f0, call.reg(a2));
     call.leave(a1, call.reg(v1) + 0x60);
-    call.leave(a0, call.read<uint32_t>(sym::nextMovie));
+    call.leave(a0, sdata->nextMovie);
     call.leave(v0, 0x4f0000);
     call.write<uint32_t>(call.sp() + 0x5f4, call.reg(a3));
     call.leave(a2, 0x4f0000);
@@ -11615,7 +11618,7 @@ copyXaUnaligned:
 xaAligned:
     call.leave(t7, call.sp() + 0x70);
     call.leave(s0, call.sp() + 0xe0);
-    call.leave(a0, call.read<uint32_t>(sym::nextMovie));
+    call.leave(a0, sdata->nextMovie);
     call.leave(a1, call.reg(v1) + 0x60);
     call.write<uint32_t>(call.sp() + 0x5f0, call.reg(t7));
     call.leave(v0, 0x4f0000);
@@ -11905,7 +11908,7 @@ checkCutscene:
     call.move(t0, s3);
     if (call.reg64(v0) == 0)
         goto csAligned;
-    call.leave(t1, call.read<uint32_t>(sym::shell));
+    call.leave(t1, sdata->shell);
     call.leave(v1, call.reg(a1) + 0x80);
     call.leave(v0, 0x4f0000);
     call.leave(t5, call.sp() + 0x300);
@@ -11943,7 +11946,7 @@ copyCsUnaligned:
     call.leave(a3, call.reg(v0) - 0x4608);
     goto copyCsdStart;
 csAligned:
-    call.leave(t1, call.read<uint32_t>(sym::shell));
+    call.leave(t1, sdata->shell);
     call.leave(v1, call.reg(a1) + 0x80);
     call.leave(v0, 0x4f0000);
     call.leave(t5, call.sp() + 0x300);
@@ -12206,7 +12209,7 @@ pickCutscene:
     call.leave(a2, call.reg(a0) - 0x4);
     if (call.reg64(v0) != call.reg64(v1))
         goto notFlagged;
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v1, sdata->screen);
     call.leave(v0, 7);
     call.leave(a2, call.reg(a2) << 3);
     if (call.reg64(v1) != call.reg64(v0))
@@ -12227,14 +12230,14 @@ cutsceneCsd:
     call.move(a0, s1);
     goto nameCutscene;
 notFlagged:
-    call.leave(v0, call.read<uint32_t>(sym::carInfo));
+    call.leave(v0, sdata->carInfo);
     if (call.reg64(v0) != call.reg64(v1))
         goto notCarInfo1;
     call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2360));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shortMovies));
+        call.leave(v0, sdata->shortMovies);
         if (c)
             goto cutsceneCi;
     }
@@ -12267,7 +12270,7 @@ notCarInfo1:
         if (c)
             goto playCutscene;
     }
-    call.leave(v0, call.read<uint32_t>(sym::CItoCS));
+    call.leave(v0, sdata->CItoCS);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
         call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x2360));
@@ -12275,10 +12278,10 @@ notCarInfo1:
             goto notCiToCs;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
-    call.write<uint32_t>(sym::CItoCS, 0);
+    sdata->CItoCS = 0;
     if (call.reg64(v0) == 0)
         goto cutsceneCs1;
-    call.leave(v0, call.read<uint32_t>(sym::shortMovies));
+    call.leave(v0, sdata->shortMovies);
     if (call.reg64(v0) != call.reg64(v1))
     {
         call.leave(a2, call.reg(a2) << 3);
@@ -12305,7 +12308,7 @@ notCiToCs:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shortMovies));
+        call.leave(v0, sdata->shortMovies);
         if (c)
             goto cutsceneCs2;
     }
@@ -12333,7 +12336,7 @@ cutsceneCiCs2:
 nameCutscene:
      if (call.callGuest(8, kFormatMovieFilename, kCutsceneNamed)) return;
 cutsceneNamed:
-    call.leave(t1, call.read<uint32_t>(sym::shell));
+    call.leave(t1, sdata->shell);
     call.leave(v0, 0x10000);
 playCutscene:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -12342,7 +12345,7 @@ playCutscene:
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 2);
     {
         const bool c = call.reg64(v1) == 0;
-        call.leave(v1, call.read<uint32_t>(sym::shortMovies));
+        call.leave(v1, sdata->shortMovies);
         if (c)
             goto cutsceneLong;
     }
@@ -12361,8 +12364,8 @@ cutsceneShort:
 cutscenePlay:
      if (call.callGuest(8, kPlayMpegMovieWithDB, kCutscenePlayed)) return;
 cutscenePlayed:
-    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(sym::nextMovie));
+    sdata->bytesInMovie = call.reg(v0);
+    call.leave(a0, sdata->nextMovie);
 checkLoadScreen:
     call.leave(v0, call.reg(a0) - 0x46);
     call.leave(v0, call.reg64(v0) < 0x15ull);
@@ -12619,7 +12622,7 @@ rollBlink:
     if (call.callGuest(8, kMathfRand, kBlinkRolled)) return;
 blinkRolled:
     call.move(a1, v0);
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave(a0, call.reg(s0) << 2);
     call.leave64(v0, call.reg64(v0) | 0xa1ccull);
@@ -12633,7 +12636,7 @@ blinkRolled:
     call.leave(v0, 7);
     {
         const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::forceBlink));
+        call.leave(v0, sdata->forceBlink);
         if (c)
             goto flaggedBlink;
     }
@@ -12660,7 +12663,7 @@ notFlaggedLoad:
     call.leave(v0, 7);
     {
         const bool c = call.reg64(a1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::forceBlink));
+        call.leave(v0, sdata->forceBlink);
         if (c)
             goto plainBlink;
     }
@@ -12676,10 +12679,10 @@ nameBlink:
     call.move(a0, s1);
     if (call.callGuest(8, kFormatMovieFilename, kLoadBlinkNamed)) return;
 loadBlinkNamed:
-    call.leave(v0, call.read<uint32_t>(sym::forceBlink));
+    call.leave(v0, sdata->forceBlink);
     if (call.reg64(v0) == call.reg64(s2))
     {
-        call.write<uint32_t>(sym::forceBlink, 0);
+        sdata->forceBlink = 0;
         goto loadPlainNamed;
     }
     call.move(a0, s1);
@@ -12697,8 +12700,8 @@ playLoad:
     call.leave(a2, 0);
     if (call.callGuest(8, kPlayMpegMovieWithDB, kLoadPlayed)) return;
 loadPlayed:
-    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(sym::nextMovie));
+    sdata->bytesInMovie = call.reg(v0);
+    call.leave(a0, sdata->nextMovie);
 checkLl:
     call.leave(v0, call.reg(a0) - 0x78);
     call.leave(v0, call.reg64(v0) < 0xbull);
@@ -12793,7 +12796,7 @@ playPlain:
 play:
      if (call.callGuest(8, kPlayMpegMovieWithDB, kPlayed)) return;
 played:
-    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
+    sdata->bytesInMovie = call.reg(v0);
     goto countFrames;
 byTable:
     call.leave(v1, call.reg(a0) + 1);
@@ -12828,8 +12831,8 @@ playNoInterrupt:
     call.leave(a2, 0);
     if (call.callGuest(8, kPlayMpegMovieWithDB, kNoInterruptPlayed)) return;
 noInterruptPlayed:
-    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
-    call.write<uint32_t>(sym::gAllowInteruption, 0);
+    sdata->bytesInMovie = call.reg(v0);
+    sdata->gAllowInteruption = 0;
     goto countFrames;
 movieCopyright:
     call.leave(a0, 0x4f0000);
@@ -12838,7 +12841,7 @@ movieCopyright:
     if (call.checkpoint(32, kPlayNoInterrupt)) return;
     goto playNoInterrupt;
 movieIntro:
-    call.leave(v1, call.read<uint32_t>(sym::booting));
+    call.leave(v1, sdata->booting);
     call.leave(v0, 1);
     call.leave(a0, 0x4f0000);
     if (call.reg64(v1) != call.reg64(v0))
@@ -12849,8 +12852,8 @@ movieIntro:
     call.leave(a2, 0);
     if (call.callGuest(8, kPlayMpegMovieWithDB, kIntroPlayed)) return;
 introPlayed:
-    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
-    call.write<uint32_t>(sym::booting, 0);
+    sdata->bytesInMovie = call.reg(v0);
+    sdata->booting = 0;
     goto introStarted;
 introTitle:
     call.leave(a1, 0);
@@ -12858,11 +12861,11 @@ introTitle:
     call.leave(a2, 0);
     if (call.callGuest(8, kPlayMpegMovieWithDB, kTitlePlayed)) return;
 titlePlayed:
-    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
+    sdata->bytesInMovie = call.reg(v0);
 introStarted:
     call.leave(v0, 1);
-    call.leave(a0, call.read<uint32_t>(sym::okToPlayCopyright));
-    call.write<uint32_t>(sym::startedIntroMovie, call.reg(v0));
+    call.leave(a0, sdata->okToPlayCopyright);
+    sdata->startedIntroMovie = call.reg(v0);
     goto countFramesV0;
 movieTitle:
     call.leave(a0, 0x4f0000);
@@ -13048,11 +13051,11 @@ movieMovTtl:
     if (call.checkpoint(32, kPlayPlain)) return;
     goto playPlain;
 characterA:
-    call.leave(v0, call.read<uint32_t>(sym::characterNum));
+    call.leave(v0, sdata->characterNum);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 14);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(sym::shell));
+        call.leave(a0, sdata->shell);
         goto characterAValid;
     }
     call.leave(a0, 0x4f0000);
@@ -13062,7 +13065,7 @@ characterA:
     goto playPlain;
 characterAValid:
     call.leave(v0, 0x10000);
-    call.leave(v1, call.read<uint32_t>(sym::characterMovieNum));
+    call.leave(v1, sdata->characterMovieNum);
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(a1, 1);
@@ -13071,12 +13074,12 @@ characterAValid:
     call.leave(a0, call.read<uint32_t>(call.reg(a0)));
     if (call.reg64(a0) == call.reg64(a1))
     {
-        call.leave(a0, call.read<uint32_t>(sym::okToPlayCopyright));
+        call.leave(a0, sdata->okToPlayCopyright);
         goto countFramesV0;
     }
     if (call.reg64(a0) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(sym::okToPlayCopyright));
+        call.leave(a0, sdata->okToPlayCopyright);
         goto countFramesV0;
     }
     call.leave(v0, 0x480000);
@@ -13087,7 +13090,7 @@ characterAValid:
     f[14] = call.read<uint32_t>(call.reg(a0) + 0x661c); // pov_z[29]
     if (call.callGuest(8, kSetPov, kPovSetA)) return;
 povSetA:
-    call.leave(a2, call.read<uint32_t>(sym::characterMovieNum));
+    call.leave(a2, sdata->characterMovieNum);
     call.leave(s0, call.sp() + 0x250);
     call.leave(a1, 0x500000);
     call.leave(a3, 0x500000);
@@ -13115,7 +13118,7 @@ namedAPlay:
     if (call.checkpoint(32, kPlay)) return;
     goto play;
 characterArena:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 0xffffffff);
@@ -13127,13 +13130,13 @@ characterArena:
         call.leave64(v0, call.reg64(a0));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(sym::characterNum, call.reg(v0));
+    sdata->characterNum = call.reg(v0);
     if (call.callGuest(8, kGetCarSelNumFromID, kCarSelArena)) return;
 carSelArena:
-    call.leave(v1, call.read<uint32_t>(sym::characterNum));
+    call.leave(v1, sdata->characterNum);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 14);
-    call.write<uint32_t>(sym::characterMovieNum, call.reg(v0));
+    sdata->characterMovieNum = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto characterArenaValid;
     call.leave(a0, 0x4f0000);
@@ -13150,7 +13153,7 @@ characterArenaValid:
     f[14] = call.read<uint32_t>(call.reg(a0) + 0x661c); // pov_z[29]
     if (call.callGuest(8, kSetPov, kPovSetArena)) return;
 povSetArena:
-    call.leave(a2, call.read<uint32_t>(sym::characterMovieNum));
+    call.leave(a2, sdata->characterMovieNum);
     call.leave(s0, call.sp() + 0x250);
     call.leave(a1, 0x500000);
     call.leave(a3, 0x500000);
@@ -13168,7 +13171,7 @@ namedArena:
     goto characterB;
     call.leave(a1, 1);
 characterB:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 0xffffffff);
@@ -13180,13 +13183,13 @@ characterB:
         call.leave64(v0, call.reg64(a0));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(sym::characterNum, call.reg(v0));
+    sdata->characterNum = call.reg(v0);
     if (call.callGuest(8, kGetCarSelNumFromID, kCarSelB)) return;
 carSelB:
-    call.leave(v1, call.read<uint32_t>(sym::characterNum));
+    call.leave(v1, sdata->characterNum);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 14);
-    call.write<uint32_t>(sym::characterMovieNum, call.reg(v0));
+    sdata->characterMovieNum = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto characterBValid;
     call.leave(a0, 0x4f0000);
@@ -13203,7 +13206,7 @@ characterBValid:
     f[14] = call.read<uint32_t>(call.reg(a0) + 0x661c); // pov_z[29]
     if (call.callGuest(8, kSetPov, kPovSetB)) return;
 povSetB:
-    call.leave(a2, call.read<uint32_t>(sym::characterMovieNum));
+    call.leave(a2, sdata->characterMovieNum);
     call.leave(s0, call.sp() + 0x250);
     call.leave(s2, call.read<uint32_t>(call.sp() + 0x5f0));
     call.leave(a1, 0x500000);
@@ -13232,7 +13235,7 @@ namedBPlay:
     if (call.checkpoint(32, kPlay)) return;
     goto play;
 characterRoof:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 0xffffffff);
@@ -13244,13 +13247,13 @@ characterRoof:
         call.leave64(v0, call.reg64(a0));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(sym::characterNum, call.reg(v0));
+    sdata->characterNum = call.reg(v0);
     if (call.callGuest(8, kGetCarSelNumFromID, kCarSelRoof)) return;
 carSelRoof:
-    call.leave(v1, call.read<uint32_t>(sym::characterNum));
+    call.leave(v1, sdata->characterNum);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 14);
-    call.write<uint32_t>(sym::characterMovieNum, call.reg(v0));
+    sdata->characterMovieNum = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto characterRoofValid;
     call.leave(a0, 0x4f0000);
@@ -13267,7 +13270,7 @@ characterRoofValid:
     f[14] = call.read<uint32_t>(call.reg(a0) + 0x661c); // pov_z[29]
     if (call.callGuest(8, kSetPov, kPovSetRoof)) return;
 povSetRoof:
-    call.leave(a2, call.read<uint32_t>(sym::characterMovieNum));
+    call.leave(a2, sdata->characterMovieNum);
     call.leave(s0, call.sp() + 0x250);
     call.leave(a1, 0x500000);
     call.leave(a3, 0x500000);
@@ -13283,7 +13286,7 @@ namedRoof:
     if (call.checkpoint(32, kPlayPlain)) return;
     goto playPlain;
 characterC:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 0xffffffff);
@@ -13295,13 +13298,13 @@ characterC:
         call.leave64(v0, call.reg64(a0));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(sym::characterNum, call.reg(v0));
+    sdata->characterNum = call.reg(v0);
     if (call.callGuest(8, kGetCarSelNumFromID, kCarSelC)) return;
 carSelC:
-    call.leave(v1, call.read<uint32_t>(sym::characterNum));
+    call.leave(v1, sdata->characterNum);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 14);
-    call.write<uint32_t>(sym::characterMovieNum, call.reg(v0));
+    sdata->characterMovieNum = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto characterCValid;
     call.leave(a0, 0x4f0000);
@@ -13318,7 +13321,7 @@ characterCValid:
     f[14] = call.read<uint32_t>(call.reg(a0) + 0x661c); // pov_z[29]
     if (call.callGuest(8, kSetPov, kPovSetC)) return;
 povSetC:
-    call.leave(a2, call.read<uint32_t>(sym::characterMovieNum));
+    call.leave(a2, sdata->characterMovieNum);
     call.leave(s0, call.sp() + 0x250);
     call.leave(s4, call.read<uint32_t>(call.sp() + 0x5f4));
     call.leave(a1, 0x500000);
@@ -13367,11 +13370,11 @@ movieCredits:
     if (call.checkpoint(32, kPlay)) return;
     goto play;
 countFrames:
-    call.leave(a0, call.read<uint32_t>(sym::okToPlayCopyright));
+    call.leave(a0, sdata->okToPlayCopyright);
 countFramesV0:
-    call.leave(v0, call.read<uint32_t>(sym::bytesPerMovieFrame));
+    call.leave(v0, sdata->bytesPerMovieFrame);
 countFramesV1:
-    call.leave(v1, call.read<uint32_t>(sym::bytesInMovie));
+    call.leave(v1, sdata->bytesInMovie);
     if (call.reg64(v0) == 0)
     {
         ctx->pc = 0x19c0cc;
@@ -13381,20 +13384,20 @@ countFramesV1:
 divide:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0));
     call.leave64(v1, ctx->lo);
-    call.write<uint32_t>(sym::approxMovieFrames, call.reg(v1));
+    sdata->approxMovieFrames = call.reg(v1);
     if (call.reg64(a0) == 0)
         goto restoreRa;
-    call.leave(v1, call.read<uint32_t>(sym::nextMovie));
+    call.leave(v1, sdata->nextMovie);
     call.leave(v0, 0xfffffffe);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::movieEnable));
+        call.leave(v0, sdata->movieEnable);
         if (c)
             goto restoreRa;
     }
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::delayMovieFlag));
+        call.leave(v0, sdata->delayMovieFlag);
         if (c)
             goto restoreRa;
     }
@@ -13402,8 +13405,8 @@ divide:
     if (call.reg64(v0) != 0)
         goto restore;
     call.leave(a0, 0xfffffffe);
-    call.write<uint32_t>(sym::movieEnable, 0);
-    call.write<uint32_t>(sym::nextMovie, call.reg(a0));
+    sdata->movieEnable = 0;
+    sdata->nextMovie = call.reg(a0);
 restoreRa:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x6b0));
 restore:
@@ -13516,37 +13519,37 @@ TMB_ROUTINE(0x199880, "uiGetInput__Fv", calls, none)
         return;
     }
     call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
-    call.leave(v1, call.read<uint32_t>(sym::uiCheckPads));
+    call.leave(v1, sdata->uiCheckPads);
     call.leave(a0, 0xffffffff);
     call.leave(s2, 0xffffffff);
     call.leave(v0, call.reg64(v1) < 0x4ull);
-    call.write<uint32_t>(sym::uiWhichPad, call.reg(s2));
-    call.write<uint32_t>(sym::gotInput, 0);
-    call.write<uint32_t>(sym::down_btn, 0);
-    call.write<uint32_t>(sym::up_btn, 0);
-    call.write<uint32_t>(sym::left_btn, 0);
-    call.write<uint32_t>(sym::right_btn, 0);
-    call.write<uint32_t>(sym::square_btn, 0);
-    call.write<uint32_t>(sym::triangle_btn, 0);
-    call.write<uint32_t>(sym::circle_btn, 0);
-    call.write<uint32_t>(sym::x_btn, 0);
+    sdata->uiWhichPad = call.reg(s2);
+    sdata->gotInput = 0;
+    sdata->down_btn = 0;
+    sdata->up_btn = 0;
+    sdata->left_btn = 0;
+    sdata->right_btn = 0;
+    sdata->square_btn = 0;
+    sdata->triangle_btn = 0;
+    sdata->circle_btn = 0;
+    sdata->x_btn = 0;
     if (call.reg64(v0) == 0)
         goto severalPads;
     call.move(s2, v1);
     call.move(a0, s2);
     goto firstPad;
 gotInput:
-    call.write<uint32_t>(sym::save_x_btn, 0);
-    call.write<uint32_t>(sym::save_circle_btn, 0);
-    call.write<uint32_t>(sym::save_triangle_btn, 0);
-    call.write<uint32_t>(sym::save_square_btn, 0);
-    call.write<uint32_t>(sym::save_left_btn, 0);
-    call.write<uint32_t>(sym::save_right_btn, 0);
-    call.write<uint32_t>(sym::save_up_btn, 0);
-    call.write<uint32_t>(sym::save_down_btn, 0);
+    sdata->save_x_btn = 0;
+    sdata->save_circle_btn = 0;
+    sdata->save_triangle_btn = 0;
+    sdata->save_square_btn = 0;
+    sdata->save_left_btn = 0;
+    sdata->save_right_btn = 0;
+    sdata->save_up_btn = 0;
+    sdata->save_down_btn = 0;
     if (call.callGuest(8, kTimerGetFieldCount, kTimed)) return;
 timed:
-    call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+    sdata->startTimeOut = call.reg(v0);
     goto done;
 severalPads:
     call.leave(v0, call.reg(v1) - 0x4);
@@ -13562,12 +13565,12 @@ severalPads:
 firstPad:
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(a0)));
 storePad:
-    call.write<uint32_t>(sym::uiWhichPad, call.reg(a0));
+    sdata->uiWhichPad = call.reg(a0);
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(s1, 1);
 pad:
-    call.leave(a0, call.read<uint32_t>(sym::uiWhichPad));
+    call.leave(a0, sdata->uiWhichPad);
     if (call.callGuest(8, kInputGetPlayerPad, kGotPad)) return;
 gotPad:
     call.move(s0, v0);
@@ -13578,8 +13581,8 @@ downChecked:
     call.leave(a0, kUpMask);
     if (call.reg64(v0) == 0)
         goto up;
-    call.write<uint32_t>(sym::down_btn, call.reg(s1));
-    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    sdata->down_btn = call.reg(s1);
+    sdata->gotInput = call.reg(s1);
     goto checkGot;
 up:
     call.move(a1, s0);
@@ -13588,8 +13591,8 @@ upChecked:
     call.leave(a0, kXMask);
     if (call.reg64(v0) == 0)
         goto x;
-    call.write<uint32_t>(sym::up_btn, call.reg(s1));
-    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    sdata->up_btn = call.reg(s1);
+    sdata->gotInput = call.reg(s1);
     goto checkGot;
 x:
     call.move(a1, s0);
@@ -13598,8 +13601,8 @@ xChecked:
     call.leave(a0, kLeftMask);
     if (call.reg64(v0) == 0)
         goto left;
-    call.write<uint32_t>(sym::x_btn, call.reg(s1));
-    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    sdata->x_btn = call.reg(s1);
+    sdata->gotInput = call.reg(s1);
     goto checkGot;
 left:
     call.move(a1, s0);
@@ -13608,8 +13611,8 @@ leftChecked:
     call.leave(a0, kRightMask);
     if (call.reg64(v0) == 0)
         goto right;
-    call.write<uint32_t>(sym::left_btn, call.reg(s1));
-    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    sdata->left_btn = call.reg(s1);
+    sdata->gotInput = call.reg(s1);
     goto checkGot;
 right:
     call.move(a1, s0);
@@ -13618,8 +13621,8 @@ rightChecked:
     call.leave(a0, kSquareMask);
     if (call.reg64(v0) == 0)
         goto square;
-    call.write<uint32_t>(sym::right_btn, call.reg(s1));
-    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    sdata->right_btn = call.reg(s1);
+    sdata->gotInput = call.reg(s1);
     goto checkGot;
 square:
     call.move(a1, s0);
@@ -13628,8 +13631,8 @@ squareChecked:
     call.leave(a0, kTriangleMask);
     if (call.reg64(v0) == 0)
         goto triangle;
-    call.write<uint32_t>(sym::square_btn, call.reg(s1));
-    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    sdata->square_btn = call.reg(s1);
+    sdata->gotInput = call.reg(s1);
     goto checkGot;
 triangle:
     call.move(a1, s0);
@@ -13638,8 +13641,8 @@ triangleChecked:
     call.leave(a0, kCircleMask);
     if (call.reg64(v0) == 0)
         goto circle;
-    call.write<uint32_t>(sym::triangle_btn, call.reg(s1));
-    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    sdata->triangle_btn = call.reg(s1);
+    sdata->gotInput = call.reg(s1);
     goto checkGot;
 circle:
     call.move(a1, s0);
@@ -13647,12 +13650,12 @@ circle:
 circleChecked:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::cruiseWithoutAI));
+        call.leave(v0, sdata->cruiseWithoutAI);
         if (c)
             goto cruise;
     }
-    call.write<uint32_t>(sym::circle_btn, call.reg(s1));
-    call.write<uint32_t>(sym::gotInput, call.reg(s1));
+    sdata->circle_btn = call.reg(s1);
+    sdata->gotInput = call.reg(s1);
     goto checkGot;
 cruise:
     call.leave(a0, kCruiseOff1Mask);
@@ -13663,7 +13666,7 @@ cruise:
 cruiseOff1Checked:
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::cruiseWithoutAI, 0);
+        sdata->cruiseWithoutAI = 0;
         goto clearShoulders;
     }
     call.move(a1, s0);
@@ -13672,14 +13675,14 @@ cruiseOff1Checked:
 cruiseOff2Checked:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::gotInput));
+        call.leave(v0, sdata->gotInput);
         if (c)
             goto nextPad;
     }
-    call.write<uint32_t>(sym::cruiseWithoutAI, 0);
+    sdata->cruiseWithoutAI = 0;
 clearShoulders:
-    call.write<uint32_t>(sym::l2_button, 0);
-    call.write<uint32_t>(sym::r2_button, 0);
+    sdata->l2_button = 0;
+    sdata->r2_button = 0;
     goto checkGot;
 l2:
     call.leave(a0, kL2Mask);
@@ -13688,7 +13691,7 @@ l2:
 l2Checked:
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::l2_button, call.reg(s1));
+        sdata->l2_button = call.reg(s1);
         goto r2;
     }
 r2:
@@ -13698,28 +13701,28 @@ r2:
 r2Checked:
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::r2_button, call.reg(s1));
+        sdata->r2_button = call.reg(s1);
         goto bothShoulders;
     }
 bothShoulders:
-    call.leave(v0, call.read<uint32_t>(sym::l2_button));
+    call.leave(v0, sdata->l2_button);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::r2_button));
+        call.leave(v0, sdata->r2_button);
         if (c)
             goto checkGot;
     }
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::cruiseWithoutAI, call.reg(s1));
+        sdata->cruiseWithoutAI = call.reg(s1);
         goto checkGot;
     }
 checkGot:
-    call.leave(v0, call.read<uint32_t>(sym::gotInput));
+    call.leave(v0, sdata->gotInput);
 nextPad:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::uiWhichPad));
+        call.leave(v0, sdata->uiWhichPad);
         if (c)
         {
             if (call.checkpoint(32, kGotInput)) return;
@@ -13728,7 +13731,7 @@ nextPad:
     }
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
-    call.write<uint32_t>(sym::uiWhichPad, call.reg(v0));
+    sdata->uiWhichPad = call.reg(v0);
     if (call.reg64(v1) == 0)
     {
         if (call.checkpoint(32, kPad)) return;
@@ -14187,21 +14190,21 @@ afterUiInitScreens:
     call.leave(a1, 0xc0);
     if (call.callGuest(8, kFontSetCharWidth, kAfterFontSetCharWidth1)) return;
 afterFontSetCharWidth1:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2364));
-    call.leave(v0, call.read<uint32_t>(sym::playLegalMovies));
+    call.leave(v0, sdata->playLegalMovies);
     if (call.reg64(v1) != call.reg64(s0))
         goto freshStart;
-    call.leave(v0, call.read<uint32_t>(sym::playerChosenGameMode));
+    call.leave(v0, sdata->playerChosenGameMode);
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2308));
     call.write<uint32_t>(call.reg(a0) + 0x235c, call.reg(v0));
     if (call.reg64(v1) != call.reg64(s0))
         goto returnArena;
     call.leave(v0, 0x6c);
-    call.write<uint32_t>(sym::screen, call.reg(v0));
+    sdata->screen = call.reg(v0);
     goto unitMatrix;
 returnArena:
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x2354));
@@ -14213,7 +14216,7 @@ returnArena:
             goto arena3;
     }
     call.leave(v0, 0x6a);
-    call.write<uint32_t>(sym::screen, call.reg(v0));
+    sdata->screen = call.reg(v0);
     goto unitMatrix;
 arena3:
     {
@@ -14223,7 +14226,7 @@ arena3:
             goto arena14;
     }
     call.leave(v0, 0x64);
-    call.write<uint32_t>(sym::screen, call.reg(v0));
+    sdata->screen = call.reg(v0);
     goto unitMatrix;
 arena14:
     {
@@ -14233,10 +14236,10 @@ arena14:
             goto arenaOther;
     }
     call.leave(v0, 0x6b);
-    call.write<uint32_t>(sym::screen, call.reg(v0));
+    sdata->screen = call.reg(v0);
     goto unitMatrix;
 arenaOther:
-    call.write<uint32_t>(sym::screen, call.reg(v0));
+    sdata->screen = call.reg(v0);
     goto unitMatrix;
 freshStart:
     {
@@ -14247,9 +14250,9 @@ freshStart:
     }
     call.leave(v0, 8);
     call.leave(v1, 0xc8);
-    call.write<uint32_t>(sym::screen, call.reg(v0));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
-    call.write<uint32_t>(sym::movieEnable, call.reg(s0));
+    sdata->screen = call.reg(v0);
+    sdata->nextMovie = call.reg(v1);
+    sdata->movieEnable = call.reg(s0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
 afterTimerGetFieldCount1:
     call.leave(v1, 0x480000);
@@ -14258,7 +14261,7 @@ afterTimerGetFieldCount1:
     f[12] = call.read<uint32_t>(call.reg(v1) + 0x62ac); // pov_x+0x74
     f[13] = call.read<uint32_t>(call.reg(a0) + 0x6464); // pov_y+0x74
     f[14] = call.read<uint32_t>(call.reg(a1) + 0x661c); // pov_z+0x74
-    call.write<uint32_t>(sym::movieStartTime, call.reg(v0));
+    sdata->movieStartTime = call.reg(v0);
     if (call.callGuest(8, kSetPov, kAfterSetPov1)) return;
 afterSetPov1:
     call.leave(a0, call.reg(s1) + 0x20);
@@ -14269,11 +14272,11 @@ noLegalMovies:
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x6238);
     f[13] = call.read<uint32_t>(call.reg(v1) + 0x63f0); // pov_y
     f[14] = call.read<uint32_t>(call.reg(a0) + 0x65a8); // pov_z
-    call.write<uint32_t>(sym::screen, 0);
-    call.write<uint32_t>(sym::nextMovie, 0);
+    sdata->screen = 0;
+    sdata->nextMovie = 0;
     if (call.callGuest(8, kSetPov, kAfterSetPov2)) return;
 afterSetPov2:
-    call.write<uint32_t>(sym::movieEnable, call.reg(s0));
+    sdata->movieEnable = call.reg(s0);
 unitMatrix:
     call.leave(a0, call.reg(s1) + 0x20);
 haveMatrixArg:
@@ -14290,19 +14293,19 @@ afterSceGsSyncV:
     call.leave(frames, 0);
     call.leave(v0, call.reg64(v0) < 0x1ull);
     call.leave(v1, 3);
-    f[12] = call.read<uint32_t>(sym::amb_r);
+    f[12] = sdata->amb_r;
     if (call.reg64(v0) == 0)
         call.leave64(parity, call.reg64(v1));
-    f[13] = call.read<uint32_t>(sym::amb_g);
-    f[14] = call.read<uint32_t>(sym::amb_b);
+    f[13] = sdata->amb_g;
+    f[14] = sdata->amb_b;
     call.write<uint32_t>(call.sp() + 8, call.reg(v0));
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient)) return;
 afterViewSetAmbient:
     call.leave(at, 0x3fc00000); // 1.5f
     f[0] = call.reg(at);
     call.leave(a0, 0);
-    call.write<uint32_t>(sym::amb_level, call.reg(s0));
-    call.write<uint32_t>(sym::ambFadeRate, f[0]);
+    sdata->amb_level = call.reg(s0);
+    sdata->ambFadeRate = f[0];
     if (call.callGuest(8, kViewGetDb, kAfterViewGetDb1)) return;
 afterViewGetDb1:
     call.move(s1, v0);
@@ -14343,28 +14346,28 @@ afterSceGsSyncPath2:
     call.write<uint8_t>(call.reg(v1) + 0x20, call.reg(parity));
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
 afterTimerGetFieldCount2:
-    call.leave(v1, call.read<uint32_t>(sym::exitUi));
-    call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
-    call.write<uint32_t>(sym::startedIntroMovie, 0);
+    call.leave(v1, sdata->exitUi);
+    sdata->startTimeOut = call.reg(v0);
+    sdata->startedIntroMovie = 0;
     if (call.reg64(v1) != 0)
         goto exit;
-    call.leave(v0, call.read<uint32_t>(sym::flashEnable));
+    call.leave(v0, sdata->flashEnable);
 frameLoop:
     if (call.reg64(v0) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(sym::amb_level));
+        call.leave(a0, sdata->amb_level);
         goto fadeAmbient;
     }
     if (call.callGuest(8, kUiFlashSwap, kAfterUiFlashSwap))
         return;
 afterUiFlashSwap:
-    call.leave(a0, call.read<uint32_t>(sym::buttonToFlash));
+    call.leave(a0, sdata->buttonToFlash);
     if (call.callGuest(8, kUiFlashButtonLegend, kAfterUiFlashButtonLegend)) return;
 afterUiFlashButtonLegend:
-    call.leave(a0, call.read<uint32_t>(sym::amb_level));
+    call.leave(a0, sdata->amb_level);
 fadeAmbient:
     call.leave(s0, 0x10000);
-    f[12] = call.read<uint32_t>(sym::ambFadeRate);
+    f[12] = sdata->ambFadeRate;
     call.leave64(s0, call.reg64(s0) | 0xa144ull);
     if (call.callGuest(8, kUiFadeAmb, kAfterUiFadeAmb)) return;
 afterUiFadeAmb:
@@ -14374,51 +14377,51 @@ afterInputUpdate:
     if (call.callGuest(8, kSoundUpdate, kAfterSoundUpdate))
         return;
 afterSoundUpdate:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kUpdateShellSound, kAfterUpdateShellSound)) return;
 afterUpdateShellSound:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::gPlaySFXSample));
+    call.leave(a0, sdata->shell);
+    call.leave(a1, sdata->gPlaySFXSample);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kUpdateShellSFXSoundSample, kAfterUpdateShellSFXSoundSample)) return;
 afterUpdateShellSFXSoundSample:
-    call.leave(v1, call.read<uint32_t>(sym::uiSFXVolume));
-    call.leave(v0, call.read<uint32_t>(sym::oldUiSFXVolume));
+    call.leave(v1, sdata->uiSFXVolume);
+    call.leave(v0, sdata->oldUiSFXVolume);
     call.move(a1, v1);
     if (call.reg64(v0) == call.reg64(v1))
         goto afterSndSetMasterVolume1;
-    call.write<uint32_t>(sym::oldUiSFXVolume, call.reg(v1));
+    sdata->oldUiSFXVolume = call.reg(v1);
     call.leave(a0, 0);
     if (call.callGuest(8, kSndSetMasterVolume, kAfterSndSetMasterVolume1)) return;
 afterSndSetMasterVolume1:
-    call.leave(v0, call.read<uint32_t>(sym::oldUiMusicVolume));
-    call.leave(v1, call.read<uint32_t>(sym::uiMusicVolume));
+    call.leave(v0, sdata->oldUiMusicVolume);
+    call.leave(v1, sdata->uiMusicVolume);
     call.move(a1, v1);
     if (call.reg64(v0) == call.reg64(v1))
         goto afterSndSetMasterVolume2;
-    call.write<uint32_t>(sym::oldUiMusicVolume, call.reg(v1));
+    sdata->oldUiMusicVolume = call.reg(v1);
     call.leave(a0, 1);
     if (call.callGuest(8, kSndSetMasterVolume, kAfterSndSetMasterVolume2)) return;
 afterSndSetMasterVolume2:
-    call.leave(v1, call.read<uint32_t>(sym::select));
+    call.leave(v1, sdata->select);
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(a0, call.read<uint32_t>(sym::shell));
+        call.leave(a0, sdata->shell);
         goto filmClutter;
     }
     if (call.callGuest(8, kUiSetScreen, kAfterUiSetScreen))
         return;
 afterUiSetScreen:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
 filmClutter:
     call.leave(a1, call.reg(a0) + 0x2120);
     call.leave(a0, call.reg(a0) + 0x1fd0);
     if (call.callGuest(8, kUiFilmClutter, kAfterUiFilmClutter)) return;
 afterUiFilmClutter:
-    call.leave(v0, call.read<uint32_t>(sym::movieRequested));
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->movieRequested);
+    call.leave(v1, sdata->screen);
     if (call.reg64(v0) == 0)
         goto pickScreen;
     call.leave(v0, call.reg(v1) - 0x3);
@@ -14457,19 +14460,19 @@ readX:
 afterInputGetInput1:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::save_X_btnPress));
+        call.leave(v0, sdata->save_X_btnPress);
         if (c)
             goto askLeft;
     }
-    call.leave(v1, call.read<uint32_t>(sym::keyPressDuringMovie));
+    call.leave(v1, sdata->keyPressDuringMovie);
     if (call.reg64(v0) != 0)
         goto keyChecked;
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::keyPressDuringMovie, call.reg(v0));
-    call.write<uint32_t>(sym::xBtnInterruptedMovie, call.reg(v0));
+    sdata->keyPressDuringMovie = call.reg(v0);
+    sdata->xBtnInterruptedMovie = call.reg(v0);
     if (call.callGuest(8, kUiButtonTimeDelta, kAfterUiButtonTimeDelta1)) return;
 afterUiButtonTimeDelta1:
-    call.leave(v1, call.read<uint32_t>(sym::keyPressDuringMovie));
+    call.leave(v1, sdata->keyPressDuringMovie);
     goto keyChecked;
 askLeft:
     call.leave(a0, 0x80);
@@ -14482,11 +14485,11 @@ afterInputGetInput2:
         if (c)
             goto askRight;
     }
-    call.write<uint32_t>(sym::keyPressDuringMovie, call.reg(v0));
-    call.write<uint32_t>(sym::DPadLeftInterruptedMovie, call.reg(v0));
+    sdata->keyPressDuringMovie = call.reg(v0);
+    sdata->DPadLeftInterruptedMovie = call.reg(v0);
     if (call.callGuest(8, kUiButtonTimeDelta, kAfterUiButtonTimeDelta2)) return;
 afterUiButtonTimeDelta2:
-    call.leave(v1, call.read<uint32_t>(sym::keyPressDuringMovie));
+    call.leave(v1, sdata->keyPressDuringMovie);
     goto keyChecked;
 askRight:
     call.leave(a0, 0x20);
@@ -14499,63 +14502,63 @@ afterInputGetInput3:
         if (c)
             goto askAnyKey;
     }
-    call.write<uint32_t>(sym::keyPressDuringMovie, call.reg(v0));
-    call.write<uint32_t>(sym::DPadRightInterruptedMovie, call.reg(v0));
+    sdata->keyPressDuringMovie = call.reg(v0);
+    sdata->DPadRightInterruptedMovie = call.reg(v0);
     if (call.callGuest(8, kUiButtonTimeDelta, kAfterUiButtonTimeDelta3)) return;
 afterUiButtonTimeDelta3:
-    call.leave(v1, call.read<uint32_t>(sym::keyPressDuringMovie));
+    call.leave(v1, sdata->keyPressDuringMovie);
     goto keyChecked;
 askAnyKey:
     call.leave(a0, 0);
     if (call.callGuest(8, kInputGetAnyInput, kAfterInputGetAnyInput)) return;
 afterInputGetAnyInput:
     call.leave(v0, 0 < call.reg64(v0));
-    call.write<uint32_t>(sym::keyPressDuringMovie, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(sym::keyPressDuringMovie));
+    sdata->keyPressDuringMovie = call.reg(v0);
+    call.leave(v1, sdata->keyPressDuringMovie);
 keyChecked:
     call.leave(v0, 1);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.write<uint32_t>(sym::approxMovieFrames, 0);
+        sdata->approxMovieFrames = 0;
         goto pickScreen;
     }
 pickScreen:
-    call.leave(v0, call.read<uint32_t>(sym::blackScreenCount));
+    call.leave(v0, sdata->blackScreenCount);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::LoadBarScreenCount));
+        call.leave(v0, sdata->LoadBarScreenCount);
         if (c)
             goto loadBar;
     }
     if (call.callGuest(8, kUiblackScreen, kAfterUiblackScreen))
         return;
 afterUiblackScreen:
-    call.leave(v0, call.read<uint32_t>(sym::exitUi));
+    call.leave(v0, sdata->exitUi);
     goto draw;
 loadBar:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::transitioning));
+        call.leave(v0, sdata->transitioning);
         if (c)
             goto transition;
     }
     if (call.callGuest(8, kLoadingBarBackground, kAfterLoadingBarBackground1))
         return;
 afterLoadingBarBackground1:
-    call.leave(v0, call.read<uint32_t>(sym::exitUi));
+    call.leave(v0, sdata->exitUi);
     goto draw;
 transition:
     call.leave(v1, 1);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v0, call.read<uint32_t>(sym::startNewStory));
+        call.leave(v0, sdata->startNewStory);
         if (c)
             goto charIntro;
     }
-    call.leave(v0, call.read<uint32_t>(sym::flashEnable));
+    call.leave(v0, sdata->flashEnable);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::exitUi));
+        call.leave(v0, sdata->exitUi);
         if (c)
             goto draw;
     }
@@ -14567,23 +14570,23 @@ transition:
     f[14] = call.read<uint32_t>(call.reg(a0) + 0x661c);
     if (call.callGuest(8, kSetPov, kAfterSetPov3)) return;
 afterSetPov3:
-    call.leave(a0, call.read<uint32_t>(sym::oldScreen));
-    call.leave(a1, call.read<uint32_t>(sym::nextScreen));
+    call.leave(a0, sdata->oldScreen);
+    call.leave(a1, sdata->nextScreen);
     if (call.callGuest(8, kUiChangeScreen, kAfterUiChangeScreen)) return;
 afterUiChangeScreen:
-    call.leave(v0, call.read<uint32_t>(sym::exitUi));
+    call.leave(v0, sdata->exitUi);
     goto draw;
 charIntro:
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v1, call.read<uint32_t>(sym::screen));
+        call.leave(v1, sdata->screen);
         if (c)
             goto screenHandler;
     }
     if (call.callGuest(8, kPlayCharIntro, kAfterPlayCharIntro))
         return;
 afterPlayCharIntro:
-    call.leave(v0, call.read<uint32_t>(sym::exitUi));
+    call.leave(v0, sdata->exitUi);
     goto draw;
 screenHandler:
     call.leave(v0, call.reg64(v1) < 0x6eull);
@@ -14604,34 +14607,34 @@ screenHandler:
         return;
     }
 incognito:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiIncognito, kAfterUiIncognito)) return;
 afterUiIncognito:
     call.leave(v0, 8);
     goto setOldScreen;
 title:
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::playLegalMovies, 0);
+        sdata->playLegalMovies = 0;
         goto checkExit;
     }
-    call.leave(v0, call.read<uint32_t>(sym::movieRequested));
+    call.leave(v0, sdata->movieRequested);
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::playLegalMovies, 0);
+        sdata->playLegalMovies = 0;
         goto checkExit;
     }
-    call.leave(v0, call.read<uint32_t>(sym::startedIntroMovie));
+    call.leave(v0, sdata->startedIntroMovie);
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(sym::playLegalMovies, 0);
+        sdata->playLegalMovies = 0;
         goto checkExit;
     }
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiTitleMain, kAfterUiTitleMain)) return;
 afterUiTitleMain:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6238); // pov_x
@@ -14647,20 +14650,20 @@ afterUiTitleMain:
     f[14] = call.read<uint32_t>(call.reg(a0));
     if (call.callGuest(8, kSetPov, kAfterSetPov4)) return;
 afterSetPov4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.write<uint32_t>(sym::oldScreen, 0);
+    sdata->oldScreen = 0;
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kStartShellMusic, kAfterStartShellMusic)) return;
 afterStartShellMusic:
-    call.write<uint32_t>(sym::playLegalMovies, 0);
+    sdata->playLegalMovies = 0;
     goto checkExit;
 gameModes1P:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiGameModes1P, kAfterUiGameModes1P)) return;
 afterUiGameModes1P:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6238); // pov_x
@@ -14679,10 +14682,10 @@ afterSetPov5:
     call.leave(v0, 1);
     goto setOldScreen;
 gameModesMP:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiGameModesMP, kAfterUiGameModesMP)) return;
 afterUiGameModesMP:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6238); // pov_x
@@ -14701,10 +14704,10 @@ afterSetPov6:
     call.leave(v0, 2);
     goto setOldScreen;
 deathMatchOptions:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiMPDeathMatchOptions, kAfterUiMPDeathMatchOptions)) return;
 afterUiMPDeathMatchOptions:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6238); // pov_x
@@ -14723,10 +14726,10 @@ afterSetPov7:
     call.leave(v0, 0x16);
     goto setOldScreen;
 chooseTeams:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUi4PDMChooseTeams, kAfterUi4PDMChooseTeams)) return;
 afterUi4PDMChooseTeams:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6238); // pov_x
@@ -14808,11 +14811,11 @@ afterUiLvlSel:
     goto setOldScreen;
 aiSel:
     call.leave(s0, 1);
-    call.write<uint32_t>(sym::carInfo, 0);
-    call.write<uint32_t>(sym::shortMovies, call.reg(s0));
+    sdata->carInfo = 0;
+    sdata->shortMovies = call.reg(s0);
     if (call.callGuest(8, kUiAiSel, kAfterUiAiSel)) return;
 afterUiAiSel:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6238); // pov_x
@@ -14829,24 +14832,24 @@ afterUiAiSel:
     if (call.callGuest(8, kSetPov, kAfterSetPov13)) return;
 afterSetPov13:
     call.leave(v0, 7);
-    call.leave(v1, call.read<uint32_t>(sym::save_X_btnPress));
-    call.write<uint32_t>(sym::oldScreen, call.reg(v0));
+    call.leave(v1, sdata->save_X_btnPress);
+    sdata->oldScreen = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto checkExit;
-    call.write<uint32_t>(sym::save_X_btnPress, call.reg(s0));
+    sdata->save_X_btnPress = call.reg(s0);
     goto checkExit;
 movies:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiMovies, kAfterUiMovies)) return;
 afterUiMovies:
-    call.leave(v1, call.read<uint32_t>(sym::storyTriggered));
+    call.leave(v1, sdata->storyTriggered);
     call.leave(v0, 0xffffffff);
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(v0, 0xb);
         goto setOldScreen;
     }
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(a1, 0x480000);
@@ -14865,10 +14868,10 @@ afterSetPov14:
     call.leave(v0, 0xb);
     goto setOldScreen;
 options:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiOptions, kAfterUiOptions)) return;
 afterUiOptions:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6238); // pov_x
@@ -14887,28 +14890,28 @@ afterSetPov15:
     call.leave(v0, 0xa);
     goto setOldScreen;
 loadPrefs:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiLoadPrefs, kAfterUiLoadPrefs)) return;
 afterUiLoadPrefs:
     call.leave(v0, 0x14);
     goto setOldScreen;
 savePrefs:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiSavePrefs, kAfterUiSavePrefs)) return;
 afterUiSavePrefs:
     call.leave(v0, 0x14);
     goto setOldScreen;
 loadGame:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiLoadGame, kAfterUiLoadGame)) return;
 afterUiLoadGame:
     call.leave(v0, 9);
     goto setOldScreen;
 loadLevel:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiLoadLevel, kAfterUiLoadLevel)) return;
 afterUiLoadLevel:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6238); // pov_x
@@ -14927,10 +14930,10 @@ afterSetPov16:
     call.leave(v0, 0x5a);
     goto setOldScreen;
 arenaMovie:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiPlayArenaMovie, kAfterUiPlayArenaMovie)) return;
 afterUiPlayArenaMovie:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6238); // pov_x
@@ -14949,16 +14952,16 @@ afterSetPov17:
     call.leave(v0, 0x6a);
     goto setOldScreen;
 midgameMovie:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiPlayMidgameMovie, kAfterUiPlayMidgameMovie)) return;
 afterUiPlayMidgameMovie:
     call.leave(v0, 0x64);
     goto setOldScreen;
 roofMovie:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiPlayRoofMovie, kAfterUiPlayRoofMovie)) return;
 afterUiPlayRoofMovie:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6238); // pov_x
@@ -14977,7 +14980,7 @@ afterSetPov18:
     call.leave(v0, 0x6b);
     goto setOldScreen;
 endMovie:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiPlayEndMovie, kAfterUiPlayEndMovie)) return;
 afterUiPlayEndMovie:
     call.leave(v0, 0x480000);
@@ -14991,7 +14994,7 @@ afterSetPov19:
     call.leave(v0, 0x6c);
     goto setOldScreen;
 creditsMovie:
-    call.write<uint32_t>(sym::delayMovieFlag, 0);
+    sdata->delayMovieFlag = 0;
     if (call.callGuest(8, kUiPlayCreditsMovieEtc, kAfterUiPlayCreditsMovieEtc)) return;
 afterUiPlayCreditsMovieEtc:
     call.leave(v0, 0x480000);
@@ -15004,9 +15007,9 @@ afterUiPlayCreditsMovieEtc:
 afterSetPov20:
     call.leave(v0, 0x6d);
 setOldScreen:
-    call.write<uint32_t>(sym::oldScreen, call.reg(v0));
+    sdata->oldScreen = call.reg(v0);
 checkExit:
-    call.leave(v0, call.read<uint32_t>(sym::exitUi));
+    call.leave(v0, sdata->exitUi);
 draw:
     call.leave(a0, 0);
     if (call.reg64(v0) != 0)
@@ -15051,26 +15054,26 @@ afterSceGsSyncPath4:
     if (call.callGuest(8, kPlayMovie, kAfterPlayMovie))
         return;
 afterPlayMovie:
-    call.leave(v0, call.read<uint32_t>(sym::movieRequested));
+    call.leave(v0, sdata->movieRequested);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+        call.leave(v0, sdata->movieIsPlaying);
         if (c)
             goto halfOffsets;
     }
     if (call.reg64(v0) == 0)
         goto decodeRequested;
-    call.leave(a0, call.read<uint32_t>(sym::keyPressDuringMovie));
+    call.leave(a0, sdata->keyPressDuringMovie);
     call.leave64(a0, call.reg64(a0) ^ 0x1ull);
     if (call.callGuest(8, kUpdateMpegMovieDecoding, kAfterUpdateMpegMovieDecoding1)) return;
 afterUpdateMpegMovieDecoding1:
-    call.write<uint32_t>(sym::keyPressDuringMovie, 0);
+    sdata->keyPressDuringMovie = 0;
     goto halfOffsets;
 decodeRequested:
     call.leave(a0, 1);
     if (call.callGuest(8, kUpdateMpegMovieDecoding, kAfterUpdateMpegMovieDecoding2)) return;
 afterUpdateMpegMovieDecoding2:
-    call.write<uint32_t>(sym::keyPressDuringMovie, 0);
+    sdata->keyPressDuringMovie = 0;
 halfOffsets:
     call.leave(a0, 0);
     call.leave64(s0, call.reg64(frames) & 0x1ull);
@@ -15114,7 +15117,7 @@ afterSceGsSetHalfOffset2:
     call.leave64(a0, call.reg64(sp) | 0x8ull);
     if (call.callGuest(8, kTimer1Handler, kAfterTimer1Handler)) return;
 afterTimer1Handler:
-    call.leave(v1, call.read<uint32_t>(sym::memcardInitDone));
+    call.leave(v1, sdata->memcardInitDone);
     call.leave(v0, call.reg(frames) + 1);
     if (call.reg64(v1) != 0)
         call.leave64(frames, call.reg64(v0));
@@ -15124,7 +15127,7 @@ afterTimer1Handler:
     call.leave(a0, 1);
     if (call.callGuest(8, kSetPMODE, kAfterSetPMODE1)) return;
 afterSetPMODE1:
-    call.leave(v1, call.read<uint32_t>(sym::memcardInitDone));
+    call.leave(v1, sdata->memcardInitDone);
 dispEnv:
     call.leave(v0, 1);
     if (call.reg64(v1) != 0)
@@ -15195,7 +15198,7 @@ afterInputAnyKey1:
 afterInputAnyKey2:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::screen));
+        call.leave(v0, sdata->screen);
         if (c)
             goto timeOut;
     }
@@ -15203,35 +15206,35 @@ restartTimeOut:
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3))
         return;
 afterTimerGetFieldCount3:
-    call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    sdata->startTimeOut = call.reg(v0);
+    call.leave(v0, sdata->screen);
 timeOut:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::exitUi));
+        call.leave(v0, sdata->exitUi);
         if (c)
             goto loopEnd;
     }
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4))
         return;
 afterTimerGetFieldCount4:
-    call.leave(v1, call.read<uint32_t>(sym::startTimeOut));
+    call.leave(v1, sdata->startTimeOut);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 9001);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::exitUi));
+        call.leave(v0, sdata->exitUi);
         if (c)
             goto loopEnd;
     }
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
-    call.leave(a0, call.read<uint32_t>(sym::attractModeLevel));
+    call.leave(v0, sdata->movieIsPlaying);
+    call.leave(a0, sdata->attractModeLevel);
     if (call.reg64(v0) == 0)
         goto attract;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5))
         return;
 afterTimerGetFieldCount5:
-    call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+    sdata->startTimeOut = call.reg(v0);
     goto afterLoadingBarBackground2;
 attract:
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 8);
@@ -15239,15 +15242,15 @@ attract:
     if (call.reg64(v0) != 0)
         goto attractNext;
     call.leave(a0, 0);
-    call.write<uint32_t>(sym::attractModeLevel, 0);
+    sdata->attractModeLevel = 0;
     goto attractStart;
 attractNext:
-    call.write<uint32_t>(sym::attractModeLevel, call.reg(a0));
+    sdata->attractModeLevel = call.reg(a0);
 attractStart:
     call.leave(v1, 0x480000);
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v1, call.reg(v1) + 0x6b08); // attract_Levels
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave(v0, 0x10000);
     call.leave(v1, call.read<uint32_t>(call.reg(a0)));
@@ -15260,14 +15263,14 @@ afterSetAttractMode:
         return;
 afterTimerGetFieldCount6:
     call.leave(v0, call.reg(v0) - 0x21fc);
-    call.write<uint32_t>(sym::startTimeOut, call.reg(v0));
+    sdata->startTimeOut = call.reg(v0);
     if (call.callGuest(8, kLoadingBarBackground, kAfterLoadingBarBackground2)) return;
 afterLoadingBarBackground2:
-    call.leave(v0, call.read<uint32_t>(sym::exitUi));
+    call.leave(v0, sdata->exitUi);
 loopEnd:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::flashEnable));
+        call.leave(v0, sdata->flashEnable);
         if (c) { if (call.checkpoint(32, kFrameLoop)) { return; } goto frameLoop; }
     }
 exit:
@@ -15275,7 +15278,7 @@ exit:
     call.leave(a1, 0xc0);
     if (call.callGuest(8, kFontSetCharWidth, kAfterFontSetCharWidth2)) return;
 afterFontSetCharWidth2:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 0x10000);
@@ -15283,7 +15286,7 @@ afterFontSetCharWidth2:
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.write<uint32_t>(sym::playerChosenGameMode, call.reg(v1));
+    sdata->playerChosenGameMode = call.reg(v1);
     if (call.callGuest(8, kCleanUpShellSound, kAfterCleanUpShellSound)) return;
 afterCleanUpShellSound:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
@@ -15521,7 +15524,7 @@ TMB_ROUTINE(0x190760, "uiMovies__Fv", calls, none)
     call.write<uint64_t>(call.sp() + 0x220, call.reg64(s0));
     if (call.reg64(v0) == 0)
         goto copyTableAligned;
-    call.leave(t0, call.read<uint32_t>(sym::still_processing_x_movies));
+    call.leave(t0, sdata->still_processing_x_movies);
     call.leave(a0, call.reg(v1) + 0x60);
     call.leave(v0, 0x4f0000);
     call.leave(s1, call.sp() + 0x80);
@@ -15556,7 +15559,7 @@ loopCopyTableUnaligned:
     call.leave(a2, call.reg(v0) - 0x4f40);
     goto copyStep;
 copyTableAligned:
-    call.leave(t0, call.read<uint32_t>(sym::still_processing_x_movies));
+    call.leave(t0, sdata->still_processing_x_movies);
     call.leave(a0, call.reg(v1) + 0x60);
     call.leave(v0, 0x4f0000);
     call.leave(s1, call.sp() + 0x80);
@@ -15783,31 +15786,31 @@ copyStep7:
     tmb::decomp::lifted::sdr(call, (call.reg(v1) + 0x10), call.reg64(v0));
     if (call.reg64(t0) != 0)
         goto delay;
-    call.leave(v0, call.read<uint32_t>(sym::still_processing_tri_movies));
+    call.leave(v0, sdata->still_processing_tri_movies);
     if (call.reg64(v0) == 0)
         goto delayReadStillProcessingTriMovies;
 delay:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
 afterTimerGetFieldCount1:
-    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(v1, sdata->delayStartTime);
     call.leave(at, 0x42700000); // 60.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    sdata->delayElapsedTime = call.reg(v0);
     if (bozo::fcond(ctx))
         goto afterPlayShellSFXSound3;
-    call.leave(t0, call.read<uint32_t>(sym::still_processing_x_movies));
+    call.leave(t0, sdata->still_processing_x_movies);
 delayReadStillProcessingTriMovies:
-    call.leave(v0, call.read<uint32_t>(sym::still_processing_tri_movies));
+    call.leave(v0, sdata->still_processing_tri_movies);
     if (call.reg64(t0) != 0)
         goto delayReadDelayElapsedTime;
     if (call.reg64(v0) == 0)
         goto delayReadStillProcessingTriMovies2;
 delayReadDelayElapsedTime:
-    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = sdata->delayElapsedTime;
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x42700000); // 60.0f
     f[0] = call.reg(at);
@@ -15816,15 +15819,15 @@ delayReadDelayElapsedTime:
         goto delayReadStillProcessingTriMovies2;
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
 afterTimerGetFieldCount2:
-    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
-    call.leave(t0, call.read<uint32_t>(sym::still_processing_x_movies));
+    call.leave(v1, sdata->delayStartTime);
+    call.leave(t0, sdata->still_processing_x_movies);
     call.leave(v0, call.reg(v0) - call.reg(v1));
-    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    sdata->delayElapsedTime = call.reg(v0);
 delayReadStillProcessingTriMovies2:
-    call.leave(v0, call.read<uint32_t>(sym::still_processing_tri_movies));
+    call.leave(v0, sdata->still_processing_tri_movies);
     if (call.reg64(t0) == 0)
         goto delayReadDelayElapsedTime2;
-    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = sdata->delayElapsedTime;
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x42700000); // 60.0f
     f[0] = call.reg(at);
@@ -15837,14 +15840,14 @@ delayReadStillProcessingTriMovies2:
     call.leave(s0, call.reg(s0) + 0x6238);
     call.leave(s1, call.reg(s1) + 0x63f0); // pov_y
     call.leave(s2, call.reg(s2) + 0x65a8); // pov_z
-    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v0, sdata->currentPoster);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x74);
     f[13] = call.read<uint32_t>(call.reg(s1) + 0x74);
     f[14] = call.read<uint32_t>(call.reg(s2) + 0x74);
-    call.write<uint32_t>(sym::storyTriggered, call.reg(v0));
+    sdata->storyTriggered = call.reg(v0);
     if (call.callGuest(8, kSetPov, kAfterSetPov1)) return;
 afterSetPov1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
@@ -15854,7 +15857,7 @@ afterStopShellMusic:
     f[13] = call.read<uint32_t>(call.reg(s1) + 0x74);
     f[14] = call.read<uint32_t>(call.reg(s2) + 0x74);
 delayWriteStillProcessingXMovies:
-    call.write<uint32_t>(sym::still_processing_x_movies, 0);
+    sdata->still_processing_x_movies = 0;
     if (call.callGuest(8, kSetPov, kAfterSetPov2)) return;
 afterSetPov2:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
@@ -15862,7 +15865,7 @@ afterSetPov2:
 delayReadDelayElapsedTime2:
     if (call.reg64(v0) == 0)
         goto input;
-    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = sdata->delayElapsedTime;
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x42700000); // 60.0f
     f[0] = call.reg(at);
@@ -15871,38 +15874,38 @@ delayReadDelayElapsedTime2:
     if (!bozo::fcond(ctx))
         goto input;
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::transitioning, call.reg(v1));
-    call.write<uint32_t>(sym::nextScreen, 0);
-    call.write<uint32_t>(sym::currentPoster, 0);
-    call.write<uint32_t>(sym::still_processing_tri_movies, 0);
+    sdata->nextMovie = call.reg(v0);
+    sdata->transitioning = call.reg(v1);
+    sdata->nextScreen = 0;
+    sdata->currentPoster = 0;
+    sdata->still_processing_tri_movies = 0;
     goto afterPlayShellSFXSound3;
 input:
-    call.write<uint32_t>(sym::uiCheckPads, 0);
+    sdata->uiCheckPads = 0;
     if (call.callGuest(8, kUiGetInput, kAfterUiGetInput)) return;
 afterUiGetInput:
-    call.leave(a2, call.read<uint32_t>(sym::storyTriggered));
+    call.leave(a2, sdata->storyTriggered);
     call.leave(a3, 0xffffffff);
-    call.leave(v0, call.read<uint32_t>(sym::storyElapsed));
+    call.leave(v0, sdata->storyElapsed);
     if (call.reg64(a2) == call.reg64(a3))
         goto select;
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 16);
-    call.write<uint32_t>(sym::storyElapsed, call.reg(v0));
+    sdata->storyElapsed = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto afterPlayShellSFXSound3;
-    call.leave(v0, call.read<uint32_t>(sym::movieRequested));
+    call.leave(v0, sdata->movieRequested);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
     if (call.reg64(v0) != 0)
         goto restoreRa;
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     if (call.reg64(v0) != 0)
     {
         call.leave64(s3, call.read<uint64_t>(call.sp() + 0x250));
         goto restoreS3;
     }
-    call.leave(a0, call.read<uint32_t>(sym::introTriggered));
-    call.leave(v1, call.read<uint32_t>(sym::middleTriggered));
+    call.leave(a0, sdata->introTriggered);
+    call.leave(v1, sdata->middleTriggered);
     if (call.reg64(a0) != 0)
         goto middle;
     call.leave(s0, call.sp() + 0x200);
@@ -15941,20 +15944,20 @@ inputToPlayMpegMovieWithDB2:
 inputToPlayMpegMovieWithDB3:
      if (call.callGuest(8, kPlayMpegMovieWithDB, kAfterPlayMpegMovieWithDB1)) return;
 afterPlayMpegMovieWithDB1:
-    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
+    sdata->bytesInMovie = call.reg(v0);
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::middleTriggered, 0);
-    call.write<uint32_t>(sym::introTriggered, call.reg(v0));
-    call.write<uint32_t>(sym::endingTriggered, 0);
-    call.write<uint32_t>(sym::storyElapsed, 0);
+    sdata->middleTriggered = 0;
+    sdata->introTriggered = call.reg(v0);
+    sdata->endingTriggered = 0;
+    sdata->storyElapsed = 0;
     goto afterPlayShellSFXSound3;
 middle:
-    call.leave(a1, call.read<uint32_t>(sym::endingTriggered));
+    call.leave(a1, sdata->endingTriggered);
     if (call.reg64(v1) != 0)
         goto ending;
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
-    call.leave(v1, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v1, sdata->currentPoster);
     call.leave64(v0, call.reg64(v0) | 0xa258ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.reg(v1) << 2);
@@ -16002,19 +16005,19 @@ middleToPlayMpegMovieWithDB2:
 middleToPlayMpegMovieWithDB3:
      if (call.callGuest(8, kPlayMpegMovieWithDB, kAfterPlayMpegMovieWithDB2)) return;
 afterPlayMpegMovieWithDB2:
-    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
+    sdata->bytesInMovie = call.reg(v0);
     call.leave(v0, 1);
 middleWriteStoryElapsed:
-    call.write<uint32_t>(sym::storyElapsed, 0);
-    call.write<uint32_t>(sym::middleTriggered, call.reg(v0));
+    sdata->storyElapsed = 0;
+    sdata->middleTriggered = call.reg(v0);
     goto afterPlayShellSFXSound3;
 ending:
     call.leave(v0, 1);
     if (call.reg64(a1) != 0)
         goto storyDone;
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 0x10000);
-    call.leave(v1, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v1, sdata->currentPoster);
     call.leave64(v0, call.reg64(v0) | 0xa290ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.reg(v1) << 2);
@@ -16062,11 +16065,11 @@ endingToPlayMpegMovieWithDB2:
 endingToPlayMpegMovieWithDB3:
      if (call.callGuest(8, kPlayMpegMovieWithDB, kAfterPlayMpegMovieWithDB3)) return;
 afterPlayMpegMovieWithDB3:
-    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
+    sdata->bytesInMovie = call.reg(v0);
     call.leave(v0, 1);
 endingWriteStoryElapsed:
-    call.write<uint32_t>(sym::storyElapsed, 0);
-    call.write<uint32_t>(sym::endingTriggered, call.reg(v0));
+    sdata->storyElapsed = 0;
+    sdata->endingTriggered = call.reg(v0);
     goto afterPlayShellSFXSound3;
 storyDone:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
@@ -16078,17 +16081,17 @@ storyDone:
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x240));
     if (call.reg64(a1) != call.reg64(v1))
         goto restore;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.write<uint32_t>(sym::storyTriggered, call.reg(a3));
+    sdata->storyTriggered = call.reg(a3);
     call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.write<uint32_t>(sym::introTriggered, 0);
-    call.write<uint32_t>(sym::middleTriggered, 0);
+    sdata->introTriggered = 0;
+    sdata->middleTriggered = 0;
     call.leave(s0, 0x10000);
-    call.write<uint32_t>(sym::endingTriggered, 0);
+    sdata->endingTriggered = 0;
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
-    call.write<uint32_t>(sym::storyElapsed, 0);
+    sdata->storyElapsed = 0;
     if (call.callGuest(8, kStartShellMusic, kAfterStartShellMusic)) return;
 afterStartShellMusic:
     call.leave(v0, 0x480000);
@@ -16099,7 +16102,7 @@ afterStartShellMusic:
     f[14] = call.read<uint32_t>(call.reg(a0) + 0x65d4);
     if (call.callGuest(8, kSetPov, kAfterSetPov3)) return;
 afterSetPov3:
-    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a2, sdata->currentPoster);
     call.leave(s1, call.sp() + 0x200);
     call.leave(a1, 0x500000);
     call.leave(a3, 0x500000);
@@ -16115,12 +16118,12 @@ afterFormatMovieFilename4:
     call.leave(a2, 0);
     goto posterToPlayMpegMovieWithDB;
 select:
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
-    call.leave(s0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v0, sdata->x_btn);
+    call.leave(s0, sdata->currentPoster);
     if (call.reg64(v0) == 0)
         goto scroll;
     call.leave(a0, 0x10000);
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(s0, call.reg(s0) - 0xa);
     call.leave(a1, 2);
@@ -16128,16 +16131,16 @@ select:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound1)) return;
 afterPlayShellSFXSound1:
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     if (call.reg64(s0) != 0)
         goto selectReadCurrentPoster;
     call.leave(v0, 0x10000);
-    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a2, sdata->currentPoster);
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     goto selectWriteButtonToFlash;
 selectReadCurrentPoster:
     call.leave(v0, 0x10000);
-    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a2, sdata->currentPoster);
     call.leave64(v0, call.reg64(v0) | 0xa290ull);
 selectWriteButtonToFlash:
     call.leave(v0, call.reg(a3) + call.reg(v0));
@@ -16152,13 +16155,13 @@ selectWriteButtonToFlash:
         goto selectToPlayShellSFXSound;
 selectWriteButtonToFlash2:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v0));
-    call.write<uint32_t>(sym::flashEnable, call.reg(v0));
+    sdata->buttonToFlash = call.reg(v0);
+    sdata->flashEnable = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3)) return;
 afterTimerGetFieldCount3:
     call.leave(t0, 1);
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
-    call.write<uint32_t>(sym::still_processing_x_movies, call.reg(t0));
+    sdata->delayStartTime = call.reg(v0);
+    sdata->still_processing_x_movies = call.reg(t0);
     goto afterPlayShellSFXSound3;
 selectToPlayShellSFXSound:
     call.leave(a1, 0xb);
@@ -16169,45 +16172,45 @@ afterPlayShellSFXSound2:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
     goto restoreRa;
 scroll:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto scrollReadRightBtn;
     }
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto back;
     }
 scrollReadRightBtn:
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a1, sdata->right_btn);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayLeftOrRightSound, kAfterPlayLeftOrRightSound)) return;
 afterPlayLeftOrRightSound:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0xffffffff);
         if (c)
             goto scrollReadCurrentPoster;
     }
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     call.leave(v0, 0 < call.reg64(v0));
 scrollReadCurrentPoster:
-    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a2, sdata->currentPoster);
     call.leave(a2, call.reg(a2) + call.reg(v0));
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 15);
-    call.write<uint32_t>(sym::currentPoster, call.reg(a2));
+    sdata->currentPoster = call.reg(a2);
     if (call.reg64(v0) != 0)
         goto scrollWriteCurrentPoster;
     call.leave(a2, 0);
-    call.write<uint32_t>(sym::currentPoster, 0);
+    sdata->currentPoster = 0;
     goto scrollToFormatMovieFilename;
 scrollWriteCurrentPoster:
     {
@@ -16217,7 +16220,7 @@ scrollWriteCurrentPoster:
             goto poster;
     }
     call.leave(a2, 0xe);
-    call.write<uint32_t>(sym::currentPoster, call.reg(a2));
+    sdata->currentPoster = call.reg(a2);
 scrollToFormatMovieFilename:
     call.leave(a2, call.reg(a2) << 3);
 poster:
@@ -16238,8 +16241,8 @@ afterFormatMovieFilename5:
 posterToPlayMpegMovieWithDB:
      if (call.callGuest(8, kPlayMpegMovieWithDB, kAfterPlayMpegMovieWithDB4)) return;
 afterPlayMpegMovieWithDB4:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
-    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a1, sdata->shell);
+    call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x964));
     call.leave(v0, call.reg(v0) << 2);
@@ -16247,8 +16250,8 @@ afterPlayMpegMovieWithDB4:
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2220));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
-    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a1, sdata->shell);
+    call.leave(v0, sdata->currentPoster);
     call.leave(v1, call.reg(a1) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x968));
     call.leave(v0, call.reg(v0) << 2);
@@ -16256,8 +16259,8 @@ afterHierSetSwitch1:
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2258));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
-    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v1, sdata->shell);
+    call.leave(v0, sdata->currentPoster);
     call.leave(s0, call.reg(v1) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x96c));
     call.leave(v0, call.reg(v0) << 2);
@@ -16265,12 +16268,12 @@ afterHierSetSwitch2:
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x2290));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
 afterHierSetSwitch3:
-    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a2, sdata->currentPoster);
     call.leave(v0, call.reg(a2) - 0xa);
     call.leave(v0, call.reg64(v0) < 0x3ull);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto posterToHierSetSwitch;
     }
@@ -16281,19 +16284,19 @@ afterHierSetSwitch3:
         if (c)
             goto posterReadShell;
     }
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
 posterToHierSetSwitch:
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x964));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
 afterHierSetSwitch4:
-    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a2, sdata->currentPoster);
     call.leave(v0, call.reg(a2) - 0x9);
 posterReadShell:
     call.leave(v0, call.reg64(v0) < 0x4ull);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto posterToHierSetSwitch2;
     }
@@ -16301,18 +16304,18 @@ posterReadShell:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
     if (call.reg64(a2) != call.reg64(v0))
         goto restoreRa;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
 posterToHierSetSwitch2:
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x968));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
 afterHierSetSwitch5:
-    call.leave(v1, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v1, sdata->currentPoster);
     call.leave(v0, 0xe);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
     if (call.reg64(v1) != call.reg64(v0))
         goto restoreRa;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x96c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
@@ -16320,21 +16323,21 @@ afterHierSetSwitch6:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
     goto restoreRa;
 back:
-    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(v0, sdata->triangle_btn);
     call.leave(s0, 1);
     if (call.reg64(v0) == 0)
         goto afterPlayShellSFXSound3;
     call.leave(v0, 2);
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v0));
-    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    sdata->buttonToFlash = call.reg(v0);
+    sdata->flashEnable = call.reg(s0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4)) return;
 afterTimerGetFieldCount4:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    sdata->delayStartTime = call.reg(v0);
     call.leave(a0, call.reg(v1) + call.reg(a0));
-    call.write<uint32_t>(sym::still_processing_tri_movies, call.reg(s0));
+    sdata->still_processing_tri_movies = call.reg(s0);
     call.leave(a1, 3);
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound3)) return;
 afterPlayShellSFXSound3:
@@ -16742,9 +16745,9 @@ TMB_ROUTINE(0x1963b0, "uiCarSel__Fv", calls, none)
         return;
     }
     call.open64(0x70, {{s0, 0x20}, {s3, 0x50}, {ra, 0x60}, {s2, 0x40}, {s1, 0x30}});
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(a0, 0x4f0000);
-    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v1, sdata->currentCar);
     call.leave(s0, 0x10000);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(v0, call.reg(a2) + call.reg(s0));
@@ -16778,7 +16781,7 @@ afterPlayShellCarsEngineSound:
     call.move(a1, sp);
     if (call.callGuest(8, kTextShake, kAfterTextShake)) return;
 afterTextShake:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(s0, call.reg(v1) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2360));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
@@ -16788,23 +16791,23 @@ afterTextShake:
     call.leave(a1, 7);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
-    call.leave(s0, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(s0, sdata->whichPlayerIsPicking);
     goto readShell;
 toHierSetSwitch:
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
-    call.leave(s0, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(s0, sdata->whichPlayerIsPicking);
 readShell:
     call.leave(v0, 1);
     if (call.reg64(s0) != 0)
         goto readShell2;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
 afterHierSetSwitch3:
-    call.write<uint32_t>(sym::uiCheckPads, 0);
+    sdata->uiCheckPads = 0;
     call.leave(a0, 0);
     if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad1)) return;
 afterInputGetPlayerPad1:
@@ -16831,12 +16834,12 @@ readShell2:
         if (c)
             goto readShell3;
     }
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
 afterHierSetSwitch4:
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(s0));
+    sdata->uiCheckPads = call.reg(s0);
     call.leave(a0, 1);
     if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad2)) return;
 afterInputGetPlayerPad2:
@@ -16863,7 +16866,7 @@ readShell3:
         if (c)
             goto readShell4;
     }
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
@@ -16881,10 +16884,10 @@ afterInputIsCtlAvailable3:
         if (c)
             goto writeUiCheckPads;
     }
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(s0));
+    sdata->uiCheckPads = call.reg(s0);
     goto toInputGetPlayerPad;
 writeUiCheckPads:
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+    sdata->uiCheckPads = call.reg(v0);
 toInputGetPlayerPad:
     call.leave(a0, 2);
     if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad4)) return;
@@ -16908,7 +16911,7 @@ afterDisplayWarning3:
 readShell4:
     {
         const bool c = call.reg64(s0) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto afterDisplayWarning4;
     }
@@ -16929,10 +16932,10 @@ afterInputIsCtlAvailable5:
         if (c)
             goto writeUiCheckPads2;
     }
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(s0));
+    sdata->uiCheckPads = call.reg(s0);
     goto toInputGetPlayerPad2;
 writeUiCheckPads2:
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+    sdata->uiCheckPads = call.reg(v0);
 toInputGetPlayerPad2:
     call.leave(a0, 3);
     if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad6)) return;
@@ -16954,27 +16957,27 @@ afterTimerGetFieldCount4:
 afterDisplayWarning4:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5)) return;
 afterTimerGetFieldCount5:
-    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(v1, sdata->curButtontime);
     call.leave(at, 0x41f00000); // 30.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto afterHierSetSwitch8;
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     if (call.reg64(v0) != 0)
         goto arrows;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->currentCar);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xfc));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
 afterHierSetSwitch7:
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     call.leave(v0, 0x10000);
-    call.leave(a0, call.read<uint32_t>(sym::currentCar));
+    call.leave(a0, sdata->currentCar);
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(a1, 1);
@@ -16990,72 +16993,72 @@ afterHierSetSwitch7:
     call.leave(a1, 0x10);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
 afterHierSetSwitch8:
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
 arrows:
     call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x114));
 arrowsToHierSetSwitch2:
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9)) return;
 afterHierSetSwitch9:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->arrowFlashState);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch10)) return;
 afterHierSetSwitch10:
-    call.leave(v0, call.read<uint32_t>(sym::rightArrowFlashEnable));
+    call.leave(v0, sdata->rightArrowFlashEnable);
     call.leave(v1, 1);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v0, call.read<uint32_t>(sym::leftArrowFlashEnable));
+        call.leave(v0, sdata->leftArrowFlashEnable);
         if (c)
             goto arrowsReadArrowFlashState;
     }
-    call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(v1, sdata->arrowFlashState);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto arrowsWriteArrowFlashState;
     }
     call.leave(a1, 0);
-    call.write<uint32_t>(sym::arrowFlashState, 0);
+    sdata->arrowFlashState = 0;
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
-    call.write<uint32_t>(sym::rightArrowFlashEnable, 0);
+    sdata->rightArrowFlashEnable = 0;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch11)) return;
 afterHierSetSwitch11:
      goto afterHierSetSwitch14;
 arrowsReadArrowFlashState:
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+        call.leave(v1, sdata->arrowFlashState);
         if (c)
             goto afterHierSetSwitch14;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 6);
     if (call.reg64(v1) != 0)
         goto arrowsReadShell;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 4);
-    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+    sdata->arrowFlashState = call.reg(v1);
     call.leave(a1, 4);
     goto arrowsToHierSetSwitch3;
 arrowsReadShell:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto arrowsWriteArrowFlashState2;
     }
 arrowsWriteArrowFlashState:
     call.leave(v1, call.reg(v1) + 1);
     call.move(a1, v1);
-    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+    sdata->arrowFlashState = call.reg(v1);
 arrowsToHierSetSwitch3:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch12)) return;
 afterHierSetSwitch12:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x12);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xfc));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13)) return;
@@ -17063,44 +17066,44 @@ afterHierSetSwitch13:
      goto afterHierSetSwitch14;
 arrowsWriteArrowFlashState2:
     call.leave(a1, 0);
-    call.write<uint32_t>(sym::arrowFlashState, 0);
+    sdata->arrowFlashState = 0;
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
-    call.write<uint32_t>(sym::leftArrowFlashEnable, 0);
+    sdata->leftArrowFlashEnable = 0;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch14)) return;
 afterHierSetSwitch14:
      if (call.callGuest(8, kUicarStatsUpdate, kAfterUicarStatsUpdate)) return;
 afterUicarStatsUpdate:
      if (call.callGuest(8, kUiGetInput, kAfterUiGetInput)) return;
 afterUiGetInput:
-    call.leave(v0, call.read<uint32_t>(sym::uiCheckPads));
+    call.leave(v0, sdata->uiCheckPads);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::left_btn));
+        call.leave(v0, sdata->left_btn);
         if (c)
             goto arrowsWriteLeftArrowFlashEnable;
     }
-    call.leave(v0, call.read<uint32_t>(sym::DPadLeftInterruptedMovie));
+    call.leave(v0, sdata->DPadLeftInterruptedMovie);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
         if (c)
             goto arrowsReadDPadRightInterruptedMovie;
     }
-    call.write<uint32_t>(sym::DPadLeftInterruptedMovie, 0);
-    call.write<uint32_t>(sym::left_btn, call.reg(v0));
+    sdata->DPadLeftInterruptedMovie = 0;
+    sdata->left_btn = call.reg(v0);
     goto arrowsReadLeftBtn;
 arrowsReadDPadRightInterruptedMovie:
-    call.leave(v0, call.read<uint32_t>(sym::DPadRightInterruptedMovie));
+    call.leave(v0, sdata->DPadRightInterruptedMovie);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
         if (c)
             goto arrowsReadLeftBtn;
     }
-    call.write<uint32_t>(sym::DPadRightInterruptedMovie, 0);
-    call.write<uint32_t>(sym::right_btn, call.reg(v0));
+    sdata->DPadRightInterruptedMovie = 0;
+    sdata->right_btn = call.reg(v0);
 arrowsReadLeftBtn:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
 arrowsWriteLeftArrowFlashEnable:
     {
         const bool c = call.reg64(v0) == 0;
@@ -17109,14 +17112,14 @@ arrowsWriteLeftArrowFlashEnable:
             goto arrowsReadRightBtn;
     }
     call.leave(s3, 0xffffffff);
-    call.write<uint32_t>(sym::leftArrowFlashEnable, call.reg(v0));
+    sdata->leftArrowFlashEnable = call.reg(v0);
 arrowsReadRightBtn:
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     call.leave(s2, 0);
     if (call.reg64(v0) == 0)
         goto repeatToInputGetPlayerPad;
     call.leave(s3, 1);
-    call.write<uint32_t>(sym::rightArrowFlashEnable, call.reg(s3));
+    sdata->rightArrowFlashEnable = call.reg(s3);
 repeatToInputGetPlayerPad:
     call.leave(s0, 0);
     call.leave(s1, 1);
@@ -17134,7 +17137,7 @@ afterInputGetInput:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+        call.leave(v0, sdata->triangle_btn);
         if (c)
         {
             if (call.checkpoint(32, kLoopRepeatToInputGetPlayerPad)) return;
@@ -17142,13 +17145,13 @@ afterInputGetInput:
         }
     }
     call.leave(v1, 0 < call.reg64(s2));
-    call.leave(a0, call.read<uint32_t>(sym::left_btn));
+    call.leave(a0, sdata->left_btn);
     call.leave(v0, 0 < call.reg64(v0));
     call.leave64(s2, call.reg64(v1) | call.reg64(v0));
     if (call.reg64(a0) != 0)
         goto repeatToUiButtonTimeDelta;
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
-    call.leave(a3, call.read<uint32_t>(sym::x_btn));
+    call.leave(v0, sdata->right_btn);
+    call.leave(a3, sdata->x_btn);
     if (call.reg64(v0) == 0)
         goto infoReadXBtnInterruptedMovie;
 repeatToUiButtonTimeDelta:
@@ -17158,7 +17161,7 @@ afterUiButtonTimeDelta1:
     call.leave(v0, 0xffffffff);
     if (call.reg64(s3) != call.reg64(v1))
         goto scrollReadCarInfo;
-    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+    call.leave(a2, sdata->currentCar);
     call.move(v1, a2);
     if (call.reg64(a2) != 0)
         goto repeatStep;
@@ -17282,7 +17285,7 @@ scroll:
         if (c)
             goto scrollReadShell2;
     }
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
@@ -17291,28 +17294,28 @@ scroll:
     call.leave(a2, call.reg(s3) + 0xd);
     if (call.reg64(v1) != 0)
         goto scrollWriteCurrentCar;
-    call.write<uint32_t>(sym::nextMovie, call.reg(a0));
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->nextMovie = call.reg(a0);
+    sdata->currentCar = 0;
     goto scrollToHierSetSwitch;
 scrollReadShell2:
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     if (call.reg64(a2) != call.reg64(v0))
         goto scrollToHierSetSwitch;
-    call.write<uint32_t>(sym::nextMovie, call.reg(a0));
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->nextMovie = call.reg(a0);
+    sdata->currentCar = 0;
     goto scrollReadShell5;
 scrollReadCarInfo:
     {
         const bool c = call.reg64(s3) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::carInfo));
+        call.leave(v0, sdata->carInfo);
         if (c)
             goto infoReadShell;
     }
-    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+    call.leave(a2, sdata->currentCar);
     call.move(a0, a2);
     if (call.reg64(a2) != 0)
         goto scrollWriteCurrentCar3;
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
@@ -17327,15 +17330,15 @@ scrollReadCarInfo:
 scrollWriteCurrentCar:
     call.leave(v0, 0x13);
 scrollWriteCurrentCar2:
-    call.write<uint32_t>(sym::currentCar, call.reg(a2));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    sdata->currentCar = call.reg(a2);
+    sdata->nextMovie = call.reg(v0);
     goto scrollToHierSetSwitch;
 scrollWriteCurrentCar3:
     call.leave(v0, 2);
     if (call.reg64(a2) != call.reg64(v1))
         goto scrollTest;
     call.leave(v0, 5);
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->currentCar = 0;
     goto scrollWriteNextMovie;
 scrollTest:
     {
@@ -17458,42 +17461,42 @@ scrollReadShell3:
     call.leave(v0, 0x11);
     goto scrollWriteCurrentCar5;
 scrollReadShell4:
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     if (call.reg64(a2) != call.reg64(v0))
         goto scrollToHierSetSwitch;
     call.leave(a2, call.reg(s3) + 0xe);
 scrollWriteCurrentCar4:
     call.leave(v0, 0x12);
 scrollWriteCurrentCar5:
-    call.write<uint32_t>(sym::currentCar, call.reg(a2));
+    sdata->currentCar = call.reg(a2);
 scrollWriteNextMovie:
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    sdata->nextMovie = call.reg(v0);
 scrollReadShell5:
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
 scrollToHierSetSwitch:
     call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x108));
     call.leave(a1, 0x10);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch15)) return;
 afterHierSetSwitch15:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::delayMovieFlag, call.reg(v0));
-    call.write<uint32_t>(sym::movieEnable, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(sym::carInfo));
+    sdata->delayMovieFlag = call.reg(v0);
+    sdata->movieEnable = call.reg(v0);
+    call.leave(v0, sdata->carInfo);
 infoReadShell:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     if (call.reg64(v0) != 0)
         goto infoReadCurrentCar;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a1, sdata->right_btn);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayLeftOrRightSound, kAfterPlayLeftOrRightSound)) return;
 afterPlayLeftOrRightSound:
      goto afterPlayCarsGetInfoSound1;
 infoReadCurrentCar:
     call.leave(v0, 0x10000);
-    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v1, sdata->currentCar);
     call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
     call.leave(a0, 0x10000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
@@ -17506,7 +17509,7 @@ infoReadCurrentCar:
 afterPlayCarsGetInfoSound1:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
 afterTimerGetFieldCount6:
-    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(v1, sdata->curButtontime);
     call.leave(at, 0x41f00000); // 30.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
@@ -17516,18 +17519,18 @@ afterTimerGetFieldCount6:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (!bozo::fcond(ctx))
         goto doneFinish2;
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
     if (call.reg64(v0) != 0)
         goto doneFinish3;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->currentCar);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xfc));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16)) return;
 afterHierSetSwitch16:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, 0x10000);
-    call.leave(a0, call.read<uint32_t>(sym::currentCar));
+    call.leave(a0, sdata->currentCar);
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(a1, 1);
@@ -17545,16 +17548,16 @@ afterHierSetSwitch17:
     goto doneFinish2;
 infoReadXBtnInterruptedMovie:
     call.leave(a1, 1);
-    call.leave(v0, call.read<uint32_t>(sym::xBtnInterruptedMovie));
+    call.leave(v0, sdata->xBtnInterruptedMovie);
     if (call.reg64(a3) == call.reg64(a1))
         goto infoReadShell2;
     call.leave(s3, 1);
     if (call.reg64(v0) != call.reg64(a1))
         goto infoReadXBtnInterruptedMovie2;
 infoReadShell2:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, 0x10000);
-    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v1, sdata->currentCar);
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v1, call.reg(v1) << 2);
@@ -17564,25 +17567,25 @@ infoReadShell2:
     if (call.reg64(a0) == call.reg64(a1))
         goto carInfoToPlayShellSFXSound;
 infoReadXBtnInterruptedMovie2:
-    call.leave(v0, call.read<uint32_t>(sym::xBtnInterruptedMovie));
+    call.leave(v0, sdata->xBtnInterruptedMovie);
     if (call.reg64(a3) == call.reg64(s3))
         goto pick;
     {
         const bool c = call.reg64(v0) != call.reg64(s3);
-        call.leave(v0, call.read<uint32_t>(sym::circle_btn));
+        call.leave(v0, sdata->circle_btn);
         if (c)
             goto carInfo;
     }
 pick:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(s1, 0x10000);
-    call.leave(v0, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, sdata->currentCar);
     call.leave64(s1, call.reg64(s1) | 0x8000ull);
     call.leave(v1, call.reg(a2) + call.reg(s1));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x218c));
-    call.leave(v0, call.read<uint32_t>(sym::circle_btn));
+    call.leave(v0, sdata->circle_btn);
     if (call.reg64(a0) != 0)
         goto carInfo;
     call.leave(s0, 0x10000);
@@ -17591,25 +17594,25 @@ pick:
     call.leave(a0, call.reg(a2) + call.reg(s0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound1)) return;
 afterPlayShellSFXSound1:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound1)) return;
 afterTerminateShellCarsEngineSound1:
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     call.leave(a1, 0x480000);
-    call.leave(t1, call.read<uint32_t>(sym::currentCar));
+    call.leave(t1, sdata->currentCar);
     call.leave(a1, call.reg(a1) + 0x6988); // playerCar
     call.move(t2, a3);
-    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v1, sdata->whichPlayerIsPicking);
     call.leave(t0, call.reg(t2) + call.reg(s1));
     call.leave(v0, call.reg(t1) << 2);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x22c8));
     call.leave(a0, call.reg(t0) + call.reg(v1));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s3));
+    sdata->buttonToFlash = call.reg(s3);
     call.leave(v1, call.reg(v1) + call.reg(a1));
-    call.write<uint32_t>(sym::flashEnable, call.reg(s3));
+    sdata->flashEnable = call.reg(s3);
     call.leave(v0, 2);
     call.write<uint32_t>(call.reg(a0) + 0x1da4, call.reg(a2));
     call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x235c));
@@ -17619,7 +17622,7 @@ afterTerminateShellCarsEngineSound1:
     call.leave(v0, 0xe);
     {
         const bool c = call.reg64(t1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::currentCar));
+        call.leave(v0, sdata->currentCar);
         if (c)
             goto pickWriteXBtnInterruptedMovie;
     }
@@ -17628,7 +17631,7 @@ afterTerminateShellCarsEngineSound1:
     if (call.reg64(v0) == 0)
         goto pickWriteXBtnInterruptedMovie2;
 pickReadCurrentCar:
-    call.leave(v0, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, sdata->currentCar);
 pickWriteXBtnInterruptedMovie:
     call.leave(v1, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6918); // chosenCars
@@ -17640,7 +17643,7 @@ pickWriteXBtnInterruptedMovie:
 pickWriteXBtnInterruptedMovie2:
     call.leave(v1, 0xffffffff);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
-    call.write<uint32_t>(sym::xBtnInterruptedMovie, 0);
+    sdata->xBtnInterruptedMovie = 0;
     call.leave(v0, call.reg(t2) + call.reg(s0));
     call.leave(s1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1da4));
@@ -17650,12 +17653,12 @@ pickWriteXBtnInterruptedMovie2:
         call.leave64(v0, call.reg64(a0));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(sym::characterNum, call.reg(v0));
+    sdata->characterNum = call.reg(v0);
     if (call.callGuest(8, kGetCarSelNumFromID, kAfterGetCarSelNumFromID)) return;
 afterGetCarSelNumFromID:
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(sym::characterMovieNum, call.reg(v0));
+    sdata->characterMovieNum = call.reg(v0);
     call.leave(v0, call.reg(a3) + call.reg(s0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
     call.move(t0, a3);
@@ -17668,7 +17671,7 @@ afterGetCarSelNumFromID:
         if (c)
             goto levelReadWhichPlayerIsPicking;
     }
-    call.leave(v0, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v0, sdata->whichPlayerIsPicking);
     {
         const bool c = call.reg64(v0) != call.reg64(s1);
         call.leave(v0, 0x10000);
@@ -17678,13 +17681,13 @@ afterGetCarSelNumFromID:
 story:
      if (call.callGuest(8, kUiblackScreen, kAfterUiblackScreen)) return;
 afterUiblackScreen:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x1d);
-    call.write<uint32_t>(sym::screen, call.reg(v0));
+    sdata->screen = call.reg(v0);
     call.leave(v1, call.reg(v1) + call.reg(s0));
-    call.write<uint32_t>(sym::startNewStory, call.reg(s1));
+    sdata->startNewStory = call.reg(s1);
     call.write<uint32_t>(call.reg(v1) + 0x2354, call.reg(s1));
-    call.write<uint32_t>(sym::fogBackgroundColorIsSlaved, call.reg(s1));
+    sdata->fogBackgroundColorIsSlaved = call.reg(s1);
     goto doneFinish;
 levelReadWhichPlayerIsPicking:
     call.leave(a0, 6);
@@ -17695,7 +17698,7 @@ levelReadWhichPlayerIsPicking:
     if (call.reg64(v1) != call.reg64(a0))
         goto levelStep;
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2360));
-    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v1, sdata->whichPlayerIsPicking);
     call.leave(v0, call.reg(a1) - 0x1);
     call.leave(s2, 2);
     if (call.reg64(v1) != call.reg64(v0))
@@ -17703,33 +17706,33 @@ levelReadWhichPlayerIsPicking:
     call.leave(v0, 5);
     call.leave(v1, 0x45);
     call.leave(a0, 1);
-    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
+    sdata->nextScreen = call.reg(v0);
+    sdata->nextMovie = call.reg(v1);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 3);
-    call.write<uint32_t>(sym::transitioning, call.reg(a0));
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
-    call.write<uint32_t>(sym::currentLevel, 0);
+    sdata->transitioning = call.reg(a0);
+    sdata->firstLSMovieHasPlayed = 0;
+    sdata->currentLevel = 0;
     if (call.reg64(v0) != 0)
         goto levelReadScreen;
     call.leave(v0, 0x480000);
     call.leave(v1, call.read<uint32_t>(sym::FourP_Levels));
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     if (call.reg64(v1) != 0)
         goto levelReadCurrentLevel;
     call.leave(v0, 7);
-    call.write<uint32_t>(sym::currentLevel, call.reg(v0));
+    sdata->currentLevel = call.reg(v0);
 levelReadScreen:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
 levelReadCurrentLevel:
     call.leave(v1, 0x50);
-    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(a1, sdata->currentLevel);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(v0, call.reg(a0) + call.reg(t0));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18)) return;
 afterHierSetSwitch18:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::delayMovieFlag, call.reg(v0));
+    sdata->delayMovieFlag = call.reg(v0);
     goto doneFinish;
 levelStep:
     call.leave(s2, 2);
@@ -17747,26 +17750,26 @@ levelStep2:
             goto playerReadWhichPlayerIsPicking;
     }
 levelReadScreen2:
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(s1, 0x50);
-    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(a1, sdata->currentLevel);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
     call.leave(v0, call.reg(v1) + call.reg(a3));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19)) return;
 afterHierSetSwitch19:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v1, 3);
     call.leave(v0, call.reg(a0) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x235c));
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v1, call.read<uint32_t>(sym::screen));
+        call.leave(v1, sdata->screen);
         if (c)
             goto levelReadScreen3;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::currentLevel, call.reg(v0));
+    sdata->currentLevel = call.reg(v0);
     call.leave(a1, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1)));
     call.leave(v1, call.reg(v0) + call.reg(a0));
@@ -17782,9 +17785,9 @@ levelReadScreen3:
         if (c)
             goto levelWriteNextScreen;
     }
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(a1, 0);
-    call.write<uint32_t>(sym::currentLevel, 0);
+    sdata->currentLevel = 0;
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
     call.leave(v0, call.reg(v1) + call.reg(a0));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
@@ -17794,10 +17797,10 @@ afterHierSetSwitch21:
 levelWriteNextScreen:
     call.leave(v1, 0x45);
     call.leave(a0, 1);
-    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
-    call.write<uint32_t>(sym::transitioning, call.reg(a0));
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    sdata->nextScreen = call.reg(v0);
+    sdata->nextMovie = call.reg(v1);
+    sdata->transitioning = call.reg(a0);
+    sdata->firstLSMovieHasPlayed = 0;
     goto doneFinish;
 playerReadWhichPlayerIsPicking:
     {
@@ -17806,7 +17809,7 @@ playerReadWhichPlayerIsPicking:
         if (c)
             goto playerReadWhichPlayerIsPicking2;
     }
-    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v1, sdata->whichPlayerIsPicking);
     if (call.reg64(v1) == 0)
     {
         call.leave(v1, call.reg(v1) + 1);
@@ -17817,7 +17820,7 @@ playerReadWhichPlayerIsPicking2:
     if (call.reg64(a0) != call.reg64(v0))
         goto doneFinish2;
     call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2360));
-    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v1, sdata->whichPlayerIsPicking);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
@@ -17826,7 +17829,7 @@ playerReadWhichPlayerIsPicking2:
     call.leave(v1, call.reg(v1) + 1);
 playerWriteWhichPlayerIsPicking:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::whichPlayerIsPicking, call.reg(v1));
+    sdata->whichPlayerIsPicking = call.reg(v1);
     if (call.reg64(v1) != call.reg64(v0))
         goto playerReadCurrentCar;
     call.leave(v0, 4);
@@ -17842,13 +17845,13 @@ playerReadCurrentCar:
     call.leave(v0, 0x1e);
     goto playerWriteNextScreen;
 playerReadCurrentCar2:
-    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+    call.leave(a2, sdata->currentCar);
     if (call.reg64(v1) != call.reg64(v0))
         goto playerWriteCurrentCar;
     call.leave(v0, 0x1f);
 playerWriteNextScreen:
-    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
-    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+    sdata->nextScreen = call.reg(v0);
+    call.leave(a2, sdata->currentCar);
 playerWriteCurrentCar:
     call.leave(v0, 0xe);
     {
@@ -17858,10 +17861,10 @@ playerWriteCurrentCar:
             goto playerWriteCurrentCar2;
     }
     call.leave(a2, 0);
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->currentCar = 0;
     goto playerStep;
 playerWriteCurrentCar2:
-    call.write<uint32_t>(sym::currentCar, call.reg(a2));
+    sdata->currentCar = call.reg(a2);
 playerStep:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -17878,20 +17881,20 @@ playerStep:
         if (c)
             goto playerWriteNextMovie;
     }
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->currentCar = 0;
     call.leave(a2, 0);
     call.leave(v0, call.reg(a2) + 5);
 playerWriteNextMovie:
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    sdata->nextMovie = call.reg(v0);
+    sdata->transitioning = call.reg(v1);
     goto doneFinish;
 carInfo:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     if (call.reg64(v0) == 0)
         goto carInfoReadShell3;
     call.leave(s0, 0x10000);
-    call.leave(v0, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, sdata->currentCar);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(v1, call.reg(a2) + call.reg(s0));
     call.leave(s1, 1);
@@ -17912,16 +17915,16 @@ afterPlayShellSFXSound2:
 carInfoToUiButtonTimeDelta:
      if (call.callGuest(8, kUiButtonTimeDelta, kAfterUiButtonTimeDelta2)) return;
 afterUiButtonTimeDelta2:
-    call.leave(v0, call.read<uint32_t>(sym::carInfo));
+    call.leave(v0, sdata->carInfo);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::currentCar));
+        call.leave(v0, sdata->currentCar);
         if (c)
             goto carInfoReadShell2;
     }
-    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v1, sdata->currentCar);
     call.leave(a0, 0x10000);
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(a3, 5);
     call.leave(a1, call.reg(v1) << 2);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
@@ -17930,30 +17933,30 @@ afterUiButtonTimeDelta2:
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(a0, call.reg(a2) + call.reg(a0));
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x22c8));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(a3));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
-    call.write<uint32_t>(sym::movieEnable, call.reg(s1));
-    call.write<uint32_t>(sym::flashEnable, call.reg(s1));
-    call.write<uint32_t>(sym::carInfo, call.reg(s1));
+    sdata->buttonToFlash = call.reg(a3);
+    sdata->nextMovie = call.reg(v1);
+    sdata->movieEnable = call.reg(s1);
+    sdata->flashEnable = call.reg(s1);
+    sdata->carInfo = call.reg(s1);
     if (call.callGuest(8, kPlayCarsGetInfoSound, kAfterPlayCarsGetInfoSound2)) return;
 afterPlayCarsGetInfoSound2:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     goto doneFinish2;
 carInfoReadShell2:
     call.leave(v1, 6);
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(a1, 0x10);
     call.leave(v0, call.reg(v0) + 5);
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v1));
+    sdata->buttonToFlash = call.reg(v1);
     call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x108));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::movieEnable, call.reg(s1));
-    call.write<uint32_t>(sym::flashEnable, call.reg(s1));
-    call.write<uint32_t>(sym::carInfo, 0);
-    call.write<uint32_t>(sym::CItoCS, call.reg(s1));
+    sdata->nextMovie = call.reg(v0);
+    sdata->movieEnable = call.reg(s1);
+    sdata->flashEnable = call.reg(s1);
+    sdata->carInfo = 0;
+    sdata->CItoCS = call.reg(s1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22)) return;
 afterHierSetSwitch22:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 4);
@@ -17966,21 +17969,21 @@ carInfoReadShell3:
     call.leave(s0, 1);
     if (call.reg64(s2) == 0)
         goto doneFinish;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(s1, 2);
-    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    sdata->flashEnable = call.reg(s0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f4));
     call.leave(a1, 0);
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s1));
-    call.write<uint32_t>(sym::carInfo, 0);
+    sdata->buttonToFlash = call.reg(s1);
+    sdata->carInfo = 0;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23)) return;
 afterHierSetSwitch23:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch24)) return;
 afterHierSetSwitch24:
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
@@ -18005,15 +18008,15 @@ backWriteNextMovie2:
     call.leave(v1, 1);
     call.leave64(s0, call.reg64(s0) | 0xa144ull);
     call.leave(v0, 0x77);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    sdata->nextMovie = call.reg(v0);
     call.leave(a0, call.reg(a3) + call.reg(s0));
-    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    sdata->transitioning = call.reg(v1);
     call.leave(a1, 3);
-    call.write<uint32_t>(sym::currentCar, 0);
-    call.write<uint32_t>(sym::nextScreen, call.reg(v1));
+    sdata->currentCar = 0;
+    sdata->nextScreen = call.reg(v1);
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound4)) return;
 afterPlayShellSFXSound4:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound2)) return;
 afterTerminateShellCarsEngineSound2:
@@ -18039,7 +18042,7 @@ backTest:
             goto done;
     }
 backReadWhichPlayerIsPicking:
-    call.leave(a1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(a1, sdata->whichPlayerIsPicking);
     call.leave(v0, 2);
     if (static_cast<int64_t>(call.reg64(a1)) <= 0)
         goto backStep;
@@ -18075,7 +18078,7 @@ backWriteNextScreen:
 backWriteNextScreen2:
     call.leave(v0, 4);
 backWriteNextScreen3:
-    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    sdata->nextScreen = call.reg(v0);
     call.leave(a1, call.reg(a1) - 0x1);
 backWriteTransitioning:
     call.leave(v0, 0x480000);
@@ -18084,11 +18087,11 @@ backWriteTransitioning:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a0, 1);
     call.leave(a2, call.read<uint32_t>(call.reg(v1)));
-    call.write<uint32_t>(sym::transitioning, call.reg(a0));
+    sdata->transitioning = call.reg(a0);
     call.leave(v0, call.reg(a2) + 5);
-    call.write<uint32_t>(sym::whichPlayerIsPicking, call.reg(a1));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::currentCar, call.reg(a2));
+    sdata->whichPlayerIsPicking = call.reg(a1);
+    sdata->nextMovie = call.reg(v0);
+    sdata->currentCar = call.reg(a2);
     goto backToPlayShellSFXSound;
 backStep:
     call.leave(s0, 0x10000);
@@ -18104,12 +18107,12 @@ backStep:
         goto backWriteNextScreen4;
     call.leave(v0, 0x16);
 backWriteNextScreen4:
-    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    sdata->nextScreen = call.reg(v0);
     call.leave(v0, 0x77);
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::transitioning, call.reg(v1));
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->nextMovie = call.reg(v0);
+    sdata->transitioning = call.reg(v1);
+    sdata->currentCar = 0;
 backToPlayShellSFXSound:
     call.leave(s0, 0x10000);
 backToPlayShellSFXSound2:
@@ -18118,7 +18121,7 @@ backToPlayShellSFXSound2:
     call.leave(a0, call.reg(a3) + call.reg(s0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound5)) return;
 afterPlayShellSFXSound5:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound3)) return;
 afterTerminateShellCarsEngineSound3:
@@ -18495,7 +18498,7 @@ TMB_ROUTINE(0x1976b0, "uiLvlSel__Fv", calls, none)
         return;
     }
     call.open64(0x70, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x60}});
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, 0x4f0000);
     call.leave(v1, 0x10000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
@@ -18566,7 +18569,7 @@ readFirstLSMovieHasPlayed2:
     call.leave(s3, 0x46);
     goto readFirstLSMovieHasPlayed4;
 readFirstLSMovieHasPlayed3:
-    call.leave(v1, call.read<uint32_t>(sym::firstLSMovieHasPlayed));
+    call.leave(v1, sdata->firstLSMovieHasPlayed);
     if (call.reg64(v0) != 0)
         goto introReadMovieIsPlaying;
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 5);
@@ -18577,31 +18580,31 @@ readFirstLSMovieHasPlayed3:
 readFirstLSMovieHasPlayed4:
     call.leave(s4, 0x5a);
 readFirstLSMovieHasPlayed5:
-    call.leave(v1, call.read<uint32_t>(sym::firstLSMovieHasPlayed));
+    call.leave(v1, sdata->firstLSMovieHasPlayed);
 introReadMovieIsPlaying:
     call.move(a0, v1);
     if (call.reg64(v1) != 0)
         goto introToTimerGetFieldCount;
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
         if (c)
             goto introToTimerGetFieldCount2;
     }
-    call.leave(v0, call.read<uint32_t>(sym::currentLevel));
+    call.leave(v0, sdata->currentLevel);
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::movieEnable, call.reg(v1));
+    sdata->movieEnable = call.reg(v1);
     call.leave(v0, call.reg(v0) + 0x46);
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, call.reg(v1));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::forceBlink, call.reg(v1));
+    sdata->firstLSMovieHasPlayed = call.reg(v1);
+    sdata->nextMovie = call.reg(v0);
+    sdata->forceBlink = call.reg(v1);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
 afterTimerGetFieldCount1:
-    call.write<uint32_t>(sym::lvlMovieGoTime, call.reg(v0));
+    sdata->lvlMovieGoTime = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
 afterTimerGetFieldCount2:
-    call.write<uint32_t>(sym::firstLevelMovieStartTime, call.reg(v0));
+    sdata->firstLevelMovieStartTime = call.reg(v0);
     goto afterSetPov;
 introToTimerGetFieldCount:
     call.leave(v0, 1);
@@ -18614,20 +18617,20 @@ introToTimerGetFieldCount2:
     }
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3)) return;
 afterTimerGetFieldCount3:
-    call.leave(v1, call.read<uint32_t>(sym::firstLevelMovieStartTime));
+    call.leave(v1, sdata->firstLevelMovieStartTime);
     call.leave(at, 0x40c00000); // 6.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto afterSetPov;
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     if (call.reg64(v0) != 0)
         goto inputWriteUiCheckPads;
-    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v0, sdata->screen);
     call.leave(v1, 0x480000);
     call.leave(a0, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6238); // pov_x
@@ -18643,7 +18646,7 @@ afterTimerGetFieldCount3:
     f[14] = call.read<uint32_t>(call.reg(a0));
     if (call.callGuest(8, kSetPov, kAfterSetPov)) return;
 afterSetPov:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
 inputWriteUiCheckPads:
     call.leave(v0, 0x10000);
 inputWriteUiCheckPads2:
@@ -18654,7 +18657,7 @@ inputWriteUiCheckPads2:
     call.leave(v0, 2);
     if (call.reg64(a0) != call.reg64(v1))
         goto inputTest;
-    call.write<uint32_t>(sym::uiCheckPads, 0);
+    sdata->uiCheckPads = 0;
     goto inputToUiGetInput;
 inputTest:
     {
@@ -18674,63 +18677,63 @@ inputWriteUiCheckPads3:
     }
     call.leave(v0, 5);
 inputWriteUiCheckPads4:
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+    sdata->uiCheckPads = call.reg(v0);
 inputToUiGetInput:
      if (call.callGuest(8, kUiGetInput, kAfterUiGetInput)) return;
 afterUiGetInput:
-    call.leave(v0, call.read<uint32_t>(sym::DPadLeftInterruptedMovie));
+    call.leave(v0, sdata->DPadLeftInterruptedMovie);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
         if (c)
             goto inputReadDPadRightInterruptedMovie;
     }
-    call.write<uint32_t>(sym::DPadLeftInterruptedMovie, 0);
-    call.write<uint32_t>(sym::left_btn, call.reg(v0));
+    sdata->DPadLeftInterruptedMovie = 0;
+    sdata->left_btn = call.reg(v0);
     goto inputReadScreen;
 inputReadDPadRightInterruptedMovie:
-    call.leave(v0, call.read<uint32_t>(sym::DPadRightInterruptedMovie));
+    call.leave(v0, sdata->DPadRightInterruptedMovie);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
         if (c)
             goto inputReadScreen;
     }
-    call.write<uint32_t>(sym::DPadRightInterruptedMovie, 0);
-    call.write<uint32_t>(sym::right_btn, call.reg(v0));
+    sdata->DPadRightInterruptedMovie = 0;
+    sdata->right_btn = call.reg(v0);
 inputReadScreen:
-    call.leave(a0, call.read<uint32_t>(sym::screen));
+    call.leave(a0, sdata->screen);
     call.move(a1, sp);
     if (call.callGuest(8, kTextShake, kAfterTextShake)) return;
 afterTextShake:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4)) return;
 afterTimerGetFieldCount4:
-    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(v1, sdata->curButtontime);
     call.leave(at, 0x41f00000); // 30.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto afterDisplayWarning;
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     if (call.reg64(v0) != 0)
         goto inputReadArrowFlashState;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->currentLevel);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x198));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1a0));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, 0x10000);
-    call.leave(a0, call.read<uint32_t>(sym::currentLevel));
+    call.leave(a0, sdata->currentLevel);
     call.leave64(v0, call.reg64(v0) | 0xa1ccull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(a1, 1);
@@ -18744,14 +18747,14 @@ afterHierSetSwitch2:
     }
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5)) return;
 afterTimerGetFieldCount5:
-    call.leave(v1, call.read<uint32_t>(sym::lvlMovieGoTime));
+    call.leave(v1, sdata->lvlMovieGoTime);
     call.leave(at, 0x42700000); // 60.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(v1, sdata->currentLevel);
     if (!bozo::fcond(ctx))
         goto afterDisplayWarning;
     call.leave(v0, 0xf);
@@ -18767,14 +18770,14 @@ afterTimerGetFieldCount5:
         if (c)
             goto inputReadShell;
     }
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     if (call.reg64(v1) == call.reg64(v0))
         goto inputToDisplayWarning;
     call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x19c));
     goto arrows;
 inputReadShell:
     call.leave(v0, 0x12);
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     if (call.reg64(v1) == call.reg64(v0))
         goto inputToDisplayWarning3;
     call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x19c));
@@ -18790,102 +18793,102 @@ inputToDisplayWarning3:
 inputToDisplayWarning4:
      if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning)) return;
 afterDisplayWarning:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
 inputReadArrowFlashState:
     call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x19c));
 arrows:
-    call.leave(a1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(a1, sdata->arrowFlashState);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
 afterHierSetSwitch3:
-    call.leave(v0, call.read<uint32_t>(sym::rightArrowFlashEnable));
+    call.leave(v0, sdata->rightArrowFlashEnable);
     call.leave(v1, 1);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v0, call.read<uint32_t>(sym::leftArrowFlashEnable));
+        call.leave(v0, sdata->leftArrowFlashEnable);
         if (c)
             goto arrowsReadLeftBtn;
     }
-    call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(v1, sdata->arrowFlashState);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto arrowsWriteArrowFlashState;
     }
     call.leave(a1, 0);
-    call.write<uint32_t>(sym::arrowFlashState, 0);
+    sdata->arrowFlashState = 0;
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
-    call.write<uint32_t>(sym::rightArrowFlashEnable, 0);
+    sdata->rightArrowFlashEnable = 0;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
 afterHierSetSwitch4:
-    call.leave(v1, call.read<uint32_t>(sym::left_btn));
+    call.leave(v1, sdata->left_btn);
     goto arrowsWriteLeftArrowFlashEnable;
 arrowsReadLeftBtn:
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v1, call.read<uint32_t>(sym::left_btn));
+        call.leave(v1, sdata->left_btn);
         if (c)
             goto arrowsWriteLeftArrowFlashEnable;
     }
-    call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(v1, sdata->arrowFlashState);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 6);
     if (call.reg64(v1) != 0)
         goto arrowsReadShell;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 4);
-    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+    sdata->arrowFlashState = call.reg(v1);
     call.leave(a1, 4);
     goto arrowsToHierSetSwitch;
 arrowsReadShell:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto arrowsWriteArrowFlashState2;
     }
 arrowsWriteArrowFlashState:
     call.leave(v1, call.reg(v1) + 1);
     call.move(a1, v1);
-    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+    sdata->arrowFlashState = call.reg(v1);
 arrowsToHierSetSwitch:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
 afterHierSetSwitch5:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x15);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x198));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
 afterHierSetSwitch6:
-    call.leave(v1, call.read<uint32_t>(sym::left_btn));
+    call.leave(v1, sdata->left_btn);
     goto arrowsWriteLeftArrowFlashEnable;
 arrowsWriteArrowFlashState2:
     call.leave(a1, 0);
-    call.write<uint32_t>(sym::arrowFlashState, 0);
+    sdata->arrowFlashState = 0;
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
-    call.write<uint32_t>(sym::leftArrowFlashEnable, 0);
+    sdata->leftArrowFlashEnable = 0;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
 afterHierSetSwitch7:
-    call.leave(v1, call.read<uint32_t>(sym::left_btn));
+    call.leave(v1, sdata->left_btn);
 arrowsWriteLeftArrowFlashEnable:
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
         goto arrowsReadRightBtn;
     call.leave(s0, 0xffffffff);
-    call.write<uint32_t>(sym::leftArrowFlashEnable, call.reg(v0));
+    sdata->leftArrowFlashEnable = call.reg(v0);
 arrowsReadRightBtn:
-    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a1, sdata->right_btn);
     if (call.reg64(a1) == 0)
         goto arrowsReadShell2;
     call.leave(s0, 1);
-    call.write<uint32_t>(sym::rightArrowFlashEnable, call.reg(s0));
+    sdata->rightArrowFlashEnable = call.reg(s0);
 arrowsReadShell2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     if (call.reg64(v1) != 0)
         goto stepLevel;
     if (call.reg64(a1) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(sym::x_btn));
+        call.leave(v0, sdata->x_btn);
         goto pick;
     }
 stepLevel:
@@ -18894,20 +18897,20 @@ stepLevel:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayLeftOrRightSound, kAfterPlayLeftOrRightSound)) return;
 afterPlayLeftOrRightSound:
-    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(a1, sdata->currentLevel);
     call.leave(a2, call.reg(a1) + call.reg(s0));
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a2)));
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     if (call.reg64(v0) == 0)
         goto stepWriteNextMovie;
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.move(a1, s2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::nextMovie, call.reg(s3));
+    sdata->nextMovie = call.reg(s3);
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
     call.leave(a2, 2);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     if (call.reg64(a0) != call.reg64(a2))
         goto stepStep;
     call.leave(v0, 0x480000);
@@ -18920,7 +18923,7 @@ afterPlayLeftOrRightSound:
 loopStepWriteCurrentLevel:
     call.leave(a1, call.reg(a1) + call.reg(s0));
     call.leave(v0, call.reg(a1) << 2);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) == 0)
@@ -18946,7 +18949,7 @@ stepStep:
 loopStepWriteCurrentLevel2:
     call.leave(a1, call.reg(a1) + call.reg(s0));
     call.leave(v0, call.reg(a1) << 2);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) == 0)
@@ -18986,7 +18989,7 @@ stepWriteCurrentLevel:
 loopStepWriteCurrentLevel3:
     call.leave(a1, call.reg(a0) + call.reg(s0));
     call.move(a0, a1);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -19018,7 +19021,7 @@ stepTest2:
 loopStepWriteCurrentLevel4:
     call.leave(a1, call.reg(a1) + call.reg(s0));
     call.leave(v0, call.reg(a1) << 2);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) == 0)
@@ -19038,10 +19041,10 @@ stepWriteNextMovie:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.move(a1, s1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::nextMovie, call.reg(s4));
+    sdata->nextMovie = call.reg(s4);
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
     call.leave(a2, 2);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     if (call.reg64(a0) != call.reg64(a2))
         goto stepStep3;
     call.leave(v0, 0x480000);
@@ -19054,7 +19057,7 @@ stepWriteNextMovie:
 loopStepWriteCurrentLevel5:
     call.leave(a1, call.reg(a1) + call.reg(s0));
     call.leave(v0, call.reg(a1) << 2);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) == 0)
@@ -19080,7 +19083,7 @@ stepStep3:
 loopStepWriteCurrentLevel6:
     call.leave(a1, call.reg(a1) + call.reg(s0));
     call.leave(v0, call.reg(a1) << 2);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) == 0)
@@ -19120,7 +19123,7 @@ stepWriteCurrentLevel2:
 loopStepWriteCurrentLevel7:
     call.leave(a1, call.reg(a0) + call.reg(s0));
     call.leave(v1, call.reg(a1) << 2);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v1, call.reg(v1) + call.reg(a2));
     call.move(a0, a1);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
@@ -19144,7 +19147,7 @@ stepWriteCurrentLevel4:
 loopStepWriteCurrentLevel8:
     call.leave(a1, call.reg(a0) + call.reg(s0));
     call.move(a0, a1);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -19176,7 +19179,7 @@ stepTest4:
 loopStepWriteCurrentLevel9:
     call.leave(a1, call.reg(a1) + call.reg(s0));
     call.leave(v0, call.reg(a1) << 2);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) == 0)
@@ -19188,10 +19191,10 @@ loopStepWriteCurrentLevel9:
 stepWriteCurrentLevel5:
     call.move(a1, a2);
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     if (call.reg64(s0) != call.reg64(v0))
         goto stepReadShell;
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a3, 2);
@@ -19217,12 +19220,12 @@ loopStepWriteNextMovie:
     call.move(a1, s2);
     if (call.reg64(v0) == 0)
         goto stepWriteCurrentLevel6;
-    call.write<uint32_t>(sym::nextMovie, call.reg(s3));
+    sdata->nextMovie = call.reg(s3);
     goto stepWriteCurrentLevel7;
 stepWriteCurrentLevel6:
     call.move(a1, v1);
 stepWriteCurrentLevel7:
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -19260,12 +19263,12 @@ loopStepWriteNextMovie2:
     call.move(a1, s2);
     if (call.reg64(v0) == 0)
         goto stepWriteCurrentLevel8;
-    call.write<uint32_t>(sym::nextMovie, call.reg(s3));
+    sdata->nextMovie = call.reg(s3);
     goto stepWriteCurrentLevel9;
 stepWriteCurrentLevel8:
     call.move(a1, v1);
 stepWriteCurrentLevel9:
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -19317,12 +19320,12 @@ loopStepWriteNextMovie3:
     call.move(a1, s2);
     if (call.reg64(v0) == 0)
         goto stepWriteCurrentLevel10;
-    call.write<uint32_t>(sym::nextMovie, call.reg(s3));
+    sdata->nextMovie = call.reg(s3);
     goto stepWriteCurrentLevel11;
 stepWriteCurrentLevel10:
     call.move(a1, v1);
 stepWriteCurrentLevel11:
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -19356,7 +19359,7 @@ stepTest7:
     call.leave(v0, call.reg(a1) + 0x46);
     if (call.reg64(v1) != 0)
         goto stepWriteNextMovie9;
-    call.leave(a2, call.read<uint32_t>(sym::nextMovie));
+    call.leave(a2, sdata->nextMovie);
     call.move(a3, a0);
 loopStepStep:
     call.leave(v1, call.reg(a1) + call.reg(s0));
@@ -19378,11 +19381,11 @@ stepWriteNextMovie3:
         if (call.checkpoint(32, kLoopStepStep)) return;
         goto loopStepStep;
     }
-    call.write<uint32_t>(sym::nextMovie, call.reg(a2));
+    sdata->nextMovie = call.reg(a2);
     goto stepWriteCurrentLevel16;
 stepReadShell:
     call.leave(v0, 0xffffffff);
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     if (call.reg64(s0) != call.reg64(v0))
         goto queueMovie;
     call.leave(v0, 0x10000);
@@ -19405,7 +19408,7 @@ stepReadShell:
         if (c)
             goto stepStep7;
     }
-    call.leave(a2, call.read<uint32_t>(sym::nextMovie));
+    call.leave(a2, sdata->nextMovie);
     call.move(a3, a0);
 loopStepStep2:
     call.leave(v1, call.reg(a1) + call.reg(s0));
@@ -19427,8 +19430,8 @@ stepWriteNextMovie5:
         if (call.checkpoint(32, kLoopStepStep2)) return;
         goto loopStepStep2;
     }
-    call.write<uint32_t>(sym::nextMovie, call.reg(a2));
-    call.write<uint32_t>(sym::currentLevel, call.reg(a0));
+    sdata->nextMovie = call.reg(a2);
+    sdata->currentLevel = call.reg(a0);
     call.leave(v0, 0x10000);
 stepStep7:
     call.leave(v1, 3);
@@ -19454,12 +19457,12 @@ loopStepWriteNextMovie4:
     call.move(a1, s1);
     if (call.reg64(v0) == 0)
         goto stepWriteCurrentLevel12;
-    call.write<uint32_t>(sym::nextMovie, call.reg(s4));
+    sdata->nextMovie = call.reg(s4);
     goto stepWriteCurrentLevel13;
 stepWriteCurrentLevel12:
     call.move(a1, v1);
 stepWriteCurrentLevel13:
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -19508,12 +19511,12 @@ loopStepWriteNextMovie5:
     call.move(a1, s1);
     if (call.reg64(v0) == 0)
         goto stepWriteCurrentLevel14;
-    call.write<uint32_t>(sym::nextMovie, call.reg(s4));
+    sdata->nextMovie = call.reg(s4);
     goto stepWriteCurrentLevel15;
 stepWriteCurrentLevel14:
     call.move(a1, v1);
 stepWriteCurrentLevel15:
-    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    sdata->currentLevel = call.reg(a1);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -19547,7 +19550,7 @@ stepTest9:
     call.move(a2, a1);
     if (call.reg64(v0) != 0)
         goto stepWriteNextMovie8;
-    call.leave(a3, call.read<uint32_t>(sym::nextMovie));
+    call.leave(a3, sdata->nextMovie);
     call.move(t0, a0);
 loopStepStep3:
     call.leave(v1, call.reg(a2) + call.reg(s0));
@@ -19570,48 +19573,48 @@ stepWriteNextMovie7:
         if (call.checkpoint(32, kLoopStepStep3)) return;
         goto loopStepStep3;
     }
-    call.write<uint32_t>(sym::nextMovie, call.reg(a3));
+    sdata->nextMovie = call.reg(a3);
 stepWriteCurrentLevel16:
-    call.write<uint32_t>(sym::currentLevel, call.reg(a0));
+    sdata->currentLevel = call.reg(a0);
 stepWriteNextMovie8:
     call.leave(v0, call.reg(a1) + 0x46);
 stepWriteNextMovie9:
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    sdata->nextMovie = call.reg(v0);
 queueMovie:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
 afterTimerGetFieldCount6:
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::lvlMovieGoTime, call.reg(v0));
-    call.write<uint32_t>(sym::delayMovieFlag, call.reg(v1));
-    call.write<uint32_t>(sym::movieEnable, call.reg(v1));
+    sdata->lvlMovieGoTime = call.reg(v0);
+    sdata->delayMovieFlag = call.reg(v1);
+    sdata->movieEnable = call.reg(v1);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount7)) return;
 afterTimerGetFieldCount7:
-    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(v1, sdata->curButtontime);
     call.leave(at, 0x41f00000); // 30.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto backFinish;
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v0) != 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->currentLevel);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x198));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
 afterHierSetSwitch8:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     goto done;
 pick:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     if (call.reg64(v0) == 0)
         goto back;
     call.leave(s0, 0x10000);
-    call.leave(v0, call.read<uint32_t>(sym::currentLevel));
+    call.leave(v0, sdata->currentLevel);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
     call.leave(v1, call.reg(a2) + call.reg(s0));
     call.leave(s1, 1);
@@ -19637,18 +19640,18 @@ pickToPlayShellSFXSound:
     call.leave(a0, call.reg(a2) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound2)) return;
 afterPlayShellSFXSound2:
-    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(a1, sdata->currentLevel);
     call.leave(v0, 0x13);
-    call.write<uint32_t>(sym::flashEnable, call.reg(s1));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s1));
+    sdata->flashEnable = call.reg(s1);
+    sdata->buttonToFlash = call.reg(s1);
     if (call.reg64(a1) == call.reg64(v0))
         goto pickReadShell2;
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, call.reg(a2) + call.reg(s0));
     call.write<uint32_t>(call.reg(v0) + 0x2354, call.reg(a1));
     goto pickStep;
 pickReadShell2:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
 pickStep:
     call.leave(a2, call.reg(a2) + call.reg(s0));
     call.leave(v1, 0x14);
@@ -19674,16 +19677,16 @@ pickStep:
     call.write<uint32_t>(call.reg(a2) + 0x1db4, call.reg(v1));
     call.leave(a1, 0xc0);
     call.write<uint32_t>(call.reg(a2) + 0x2368, call.reg(s1));
-    call.write<uint32_t>(sym::transitioning, call.reg(s1));
-    call.write<uint32_t>(sym::fogBackgroundColorIsSlaved, call.reg(s1));
+    sdata->transitioning = call.reg(s1);
+    sdata->fogBackgroundColorIsSlaved = call.reg(s1);
     if (call.callGuest(8, kFontSetCharWidth, kAfterFontSetCharWidth1)) return;
 afterFontSetCharWidth1:
-    call.write<uint32_t>(sym::exitUi, call.reg(s1));
-    call.write<uint32_t>(sym::playLegalMovies, 0);
-    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    sdata->exitUi = call.reg(s1);
+    sdata->playLegalMovies = 0;
+    call.leave(a1, sdata->currentLevel);
     call.leave(v0, call.reg64(a1) < 0x15ull);
 pickReadShell3:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     if (call.reg64(v0) == 0)
         goto backFinish;
     call.leave(v0, 0x10000);
@@ -19698,27 +19701,27 @@ pickReadShell3:
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9)) return;
 afterHierSetSwitch9:
-    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v1, sdata->whichPlayerIsPicking);
     call.leave(v0, 0x480000);
     call.leave(v0, call.reg(v0) + 0x6988); // playerCar
     call.leave(a0, 7);
     call.leave(v1, call.reg(v1) << 2);
-    call.write<uint32_t>(sym::nextScreen, call.reg(a0));
+    sdata->nextScreen = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    sdata->firstLSMovieHasPlayed = 0;
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->currentCar = 0;
     if (call.reg64(v0) != 0)
         goto pickReadCurrentCar;
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::currentCar, call.reg(v0));
+    sdata->currentCar = call.reg(v0);
 pickReadCurrentCar:
-    call.leave(v0, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, sdata->currentCar);
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    sdata->transitioning = call.reg(v1);
     call.leave(v0, call.reg(v0) + 5);
-    call.write<uint32_t>(sym::AI_dpadDirection, 0);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    sdata->AI_dpadDirection = 0;
+    sdata->nextMovie = call.reg(v0);
     goto pickWriteCarInfo;
 pickToHierSetSwitch:
     call.leave(v0, 7);
@@ -19728,30 +19731,30 @@ pickToHierSetSwitch:
     call.leave(a1, 2);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch10)) return;
 afterHierSetSwitch10:
-    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v1, sdata->whichPlayerIsPicking);
     call.leave(v0, 0x480000);
     call.leave(v0, call.reg(v0) + 0x6988); // playerCar
     call.leave(a0, 7);
     call.leave(v1, call.reg(v1) << 2);
-    call.write<uint32_t>(sym::nextScreen, call.reg(a0));
+    sdata->nextScreen = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    sdata->firstLSMovieHasPlayed = 0;
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->currentCar = 0;
     if (call.reg64(v0) != 0)
         goto pickReadCurrentCar2;
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::currentCar, call.reg(v0));
+    sdata->currentCar = call.reg(v0);
 pickReadCurrentCar2:
-    call.leave(v0, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, sdata->currentCar);
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    sdata->transitioning = call.reg(v1);
     call.leave(v0, call.reg(v0) + 5);
-    call.write<uint32_t>(sym::AI_dpadDirection, 0);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    sdata->AI_dpadDirection = 0;
+    sdata->nextMovie = call.reg(v0);
     goto pickWriteCarInfo;
 pickReadWhichDeathMatchmodeFocus:
-    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    call.leave(v1, sdata->whichDeathMatchmodeFocus);
     if (call.reg64(s0) != call.reg64(v0))
         goto pickWriteNextScreen;
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x234));
@@ -19760,16 +19763,16 @@ pickReadWhichDeathMatchmodeFocus:
 afterHierSetSwitch11:
     call.leave(v1, 1);
     call.leave(v0, 5);
-    call.write<uint32_t>(sym::nextScreen, call.reg(s0));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::transitioning, call.reg(v1));
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
-    call.write<uint32_t>(sym::currentCar, 0);
-    call.write<uint32_t>(sym::AI_dpadDirection, 0);
+    sdata->nextScreen = call.reg(s0);
+    sdata->nextMovie = call.reg(v0);
+    sdata->transitioning = call.reg(v1);
+    sdata->firstLSMovieHasPlayed = 0;
+    sdata->currentCar = 0;
+    sdata->AI_dpadDirection = 0;
 pickWriteCarInfo:
-    call.write<uint32_t>(sym::carInfo, 0);
-    call.write<uint32_t>(sym::shortMovies, call.reg(v1));
-    call.write<uint32_t>(sym::save_X_btnPress, 0);
+    sdata->carInfo = 0;
+    sdata->shortMovies = call.reg(v1);
+    sdata->save_X_btnPress = 0;
     goto backFinish;
 pickWriteNextScreen:
     call.leave(v0, 5);
@@ -19784,9 +19787,9 @@ pickWriteNextScreen:
 pickWriteNextScreen2:
     call.leave(v0, 0x12);
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
-    call.write<uint32_t>(sym::transitioning, call.reg(v1));
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    sdata->nextScreen = call.reg(v0);
+    sdata->transitioning = call.reg(v1);
+    sdata->firstLSMovieHasPlayed = 0;
     goto backFinish;
 pickToLoadingBarBackground:
     {
@@ -19805,19 +19808,19 @@ afterLoadingBarBackground:
     goto done;
 pickWriteExitUi:
     call.leave(a0, 0);
-    call.write<uint32_t>(sym::exitUi, call.reg(s0));
+    sdata->exitUi = call.reg(s0);
     call.leave(a1, 0xc0);
     if (call.callGuest(8, kFontSetCharWidth, kAfterFontSetCharWidth2)) return;
 afterFontSetCharWidth2:
-    call.write<uint32_t>(sym::fogBackgroundColorIsSlaved, call.reg(s0));
-    call.write<uint32_t>(sym::playLegalMovies, 0);
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    sdata->fogBackgroundColorIsSlaved = call.reg(s0);
+    sdata->playLegalMovies = 0;
+    sdata->firstLSMovieHasPlayed = 0;
     goto backFinish;
 back:
-    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(v0, sdata->triangle_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto backFinish;
     }
@@ -19830,10 +19833,10 @@ afterPlayShellSFXSound3:
     call.leave(v1, 1);
     call.leave(a0, 2);
     call.leave(v0, 0x480000);
-    call.write<uint32_t>(sym::flashEnable, call.reg(v1));
+    sdata->flashEnable = call.reg(v1);
     call.leave(v0, call.reg(v0) + 0x6918); // chosenCars
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(a0));
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    sdata->buttonToFlash = call.reg(a0);
+    call.leave(a2, sdata->shell);
     call.leave(v0, call.reg(v0) + 0x3c);
     call.leave(v1, 0xf);
 loopBackStore:
@@ -19861,7 +19864,7 @@ loopBackStore:
         goto backStep;
 backReadCurrentCar:
     call.leave(a0, 0x480000);
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, sdata->currentCar);
     call.leave(v1, call.read<uint32_t>(sym::playerCar));
     call.leave(v0, 0x480000);
     call.leave(v0, call.reg(v0) + 0x6960); // chosenAI
@@ -19869,11 +19872,11 @@ backReadCurrentCar:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, 3);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(sym::nextMovie, call.reg(a1));
-    call.write<uint32_t>(sym::nextScreen, call.reg(a0));
+    sdata->nextMovie = call.reg(a1);
+    sdata->nextScreen = call.reg(a0);
     call.leave(a2, 1);
     call.write<uint32_t>(call.reg(v1), 0);
-    call.write<uint32_t>(sym::transitioning, call.reg(a2));
+    sdata->transitioning = call.reg(a2);
     goto backWriteFirstLSMovieHasPlayed;
 backStep:
     call.leave(v0, 6);
@@ -19893,7 +19896,7 @@ backWriteNextScreen:
     call.leave(v1, 0x480000);
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x698c));
     call.leave(v1, call.reg(v1) + 0x6960); // chosenAI
-    call.write<uint32_t>(sym::nextScreen, call.reg(a1));
+    sdata->nextScreen = call.reg(a1);
     call.leave(v0, call.reg(v0) << 2);
     goto backReadCurrentCar4;
 backReadCurrentCar2:
@@ -19906,7 +19909,7 @@ backReadCurrentCar2:
     call.leave(a0, 0x1e);
     goto backWriteNextScreen2;
 backReadCurrentCar3:
-    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v1, sdata->currentCar);
     if (call.reg64(v0) != call.reg64(a1))
         goto backWriteTransitioning;
     call.leave(a0, 0x480000);
@@ -19916,32 +19919,32 @@ backReadCurrentCar3:
     call.leave(a0, 0x1f);
 backWriteNextScreen2:
     call.leave(v0, call.reg(v0) << 2);
-    call.write<uint32_t>(sym::nextScreen, call.reg(a0));
+    sdata->nextScreen = call.reg(a0);
 backReadCurrentCar4:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.write<uint32_t>(call.reg(v0), 0);
-    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v1, sdata->currentCar);
 backWriteTransitioning:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::transitioning, call.reg(v0));
+    sdata->transitioning = call.reg(v0);
     call.leave(v1, call.reg(v1) + 5);
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
+    sdata->firstLSMovieHasPlayed = 0;
+    sdata->nextMovie = call.reg(v1);
     goto backWriteCurrentLevel2;
 backWriteCurrentLevel:
     if (call.reg64(a0) != call.reg64(v0))
     {
-        call.write<uint32_t>(sym::currentLevel, call.reg(s2));
+        sdata->currentLevel = call.reg(s2);
         goto backFinish;
     }
     call.leave(v0, 0x77);
-    call.write<uint32_t>(sym::nextScreen, call.reg(a2));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::transitioning, call.reg(t0));
+    sdata->nextScreen = call.reg(a2);
+    sdata->nextMovie = call.reg(v0);
+    sdata->transitioning = call.reg(t0);
 backWriteFirstLSMovieHasPlayed:
-    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    sdata->firstLSMovieHasPlayed = 0;
 backWriteCurrentLevel2:
-    call.write<uint32_t>(sym::currentLevel, call.reg(s2));
+    sdata->currentLevel = call.reg(s2);
 backFinish:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
 done:
@@ -20361,7 +20364,7 @@ TMB_ROUTINE(0x1986a8, "uiAiSel__Fv", calls, none)
         return;
     }
     call.open64(0x80, {{s0, 0x10}, {s5, 0x60}, {s4, 0x50}, {s1, 0x20}, {ra, 0x70}, {s3, 0x40}, {s2, 0x30}});
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave(s0, 0x10000);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
@@ -20369,7 +20372,7 @@ TMB_ROUTINE(0x1986a8, "uiAiSel__Fv", calls, none)
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a3, 0x4f0000);
-    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+    call.leave(a2, sdata->currentCar);
     call.leave(s1, 1);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2354));
     call.leave(s4, 1);
@@ -20391,7 +20394,7 @@ TMB_ROUTINE(0x1986a8, "uiAiSel__Fv", calls, none)
     call.leave(a1, call.read<uint32_t>(call.reg(a2) + 0x22c8));
     if (call.callGuest(8, kPlayShellCarsEngineSound, kAfterPlayShellCarsEngineSound)) return;
 afterPlayShellCarsEngineSound:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(v0, 2);
     call.leave(s0, call.reg(a0) + call.reg(s0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x235c));
@@ -20405,17 +20408,17 @@ afterPlayShellCarsEngineSound:
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.move(a1, s3);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.move(a1, s3);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x24c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
 afterHierSetSwitch3:
-    call.write<uint32_t>(sym::uiCheckPads, 0);
+    sdata->uiCheckPads = 0;
     goto afterDisplayWarning2;
 padsWriteAItoChoose:
     {
@@ -20426,26 +20429,26 @@ padsWriteAItoChoose:
     }
     call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x234));
     call.leave(a1, 2);
-    call.write<uint32_t>(sym::AItoChoose, 0);
+    sdata->AItoChoose = 0;
     call.leave(s3, 8);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
 afterHierSetSwitch4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0xb);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
 afterHierSetSwitch5:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 8);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x24c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
 afterHierSetSwitch6:
-    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    call.leave(v0, sdata->goLoadLevel);
     goto load;
 padsReadGoLoadLevel:
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        call.leave(v0, sdata->goLoadLevel);
         if (c)
             goto load;
     }
@@ -20454,86 +20457,86 @@ padsReadGoLoadLevel:
     call.leave(s3, 4);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
 afterHierSetSwitch7:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 4);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
 afterHierSetSwitch8:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 4);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x24c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9)) return;
 afterHierSetSwitch9:
-    call.leave(v0, call.read<uint32_t>(sym::lastManStanding_whoseChoice));
+    call.leave(v0, sdata->lastManStanding_whoseChoice);
     if (call.reg64(v0) != 0)
         goto padsReadGoLoadLevel2;
-    call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+    call.leave(v0, sdata->displayRandomChoices);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        call.leave(v0, sdata->goLoadLevel);
         if (c)
             goto load;
     }
-    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(v0, sdata->AItoChoose);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 4);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        call.leave(v0, sdata->goLoadLevel);
         if (c)
             goto load;
     }
-    call.write<uint32_t>(sym::uiCheckPads, 0);
+    sdata->uiCheckPads = 0;
     call.leave(a0, 0x15);
     if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning1)) return;
 afterDisplayWarning1:
-    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    call.leave(v0, sdata->goLoadLevel);
     goto load;
 padsReadGoLoadLevel2:
     {
         const bool c = call.reg64(v0) != call.reg64(s4);
-        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        call.leave(v0, sdata->goLoadLevel);
         if (c)
             goto load;
     }
-    call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+    call.leave(v0, sdata->displayRandomChoices);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        call.leave(v0, sdata->goLoadLevel);
         if (c)
             goto load;
     }
-    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(v0, sdata->AItoChoose);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 4);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        call.leave(v0, sdata->goLoadLevel);
         if (c)
             goto load;
     }
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(s4));
+    sdata->uiCheckPads = call.reg(s4);
     call.leave(a0, 0x16);
     if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning2)) return;
 afterDisplayWarning2:
-    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    call.leave(v0, sdata->goLoadLevel);
 load:
     call.leave(s0, 1);
     {
         const bool c = call.reg64(v0) != call.reg64(s0);
-        call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+        call.leave(v0, sdata->displayRandomChoices);
         if (c)
             goto loadReadShell;
     }
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
 afterTimerGetFieldCount1:
-    call.leave(v1, call.read<uint32_t>(sym::goTime));
+    call.leave(v1, sdata->goTime);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 61);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v0) != 0)
         goto backFinish2;
-    call.write<uint32_t>(sym::warningMsgNum, 0);
+    sdata->warningMsgNum = 0;
     call.leave(s4, 0);
-    call.write<uint32_t>(sym::goLoadLevel, 0);
+    sdata->goLoadLevel = 0;
     call.leave(s5, 0);
     if (call.callGuest(8, kLoadingBarBackground, kAfterLoadingBarBackground)) return;
 afterLoadingBarBackground:
@@ -20542,7 +20545,7 @@ afterLoadingBarBackground:
 loadReadShell:
     {
         const bool c = call.reg64(v0) != call.reg64(s0);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto input;
     }
@@ -20550,56 +20553,56 @@ loadReadShell:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e4));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch10)) return;
 afterHierSetSwitch10:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch11)) return;
 afterHierSetSwitch11:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch12)) return;
 afterHierSetSwitch12:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13)) return;
 afterHierSetSwitch13:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
 afterTimerGetFieldCount2:
-    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(v1, sdata->delayStartTime);
     call.leave(at, 0x41f00000); // 30.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    sdata->delayElapsedTime = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto loadReadDisplayWhichAIName;
-    call.leave(a2, call.read<uint32_t>(sym::displayWhichAIName));
-    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(a2, sdata->displayWhichAIName);
+    call.leave(v0, sdata->AItoChoose);
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(v1, call.reg(a2) + 8);
     if (call.reg64(v0) != 0)
         goto loadReadShell2;
-    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    call.leave(v0, sdata->goLoadLevel);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, call.read<uint32_t>(sym::shell));
+        call.leave(a1, sdata->shell);
         goto loadToHierSetSwitch;
     }
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 0);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound1)) return;
 afterPlayShellSFXSound1:
-    call.leave(a2, call.read<uint32_t>(sym::displayWhichAIName));
+    call.leave(a2, sdata->displayWhichAIName);
     call.leave(v1, call.reg(a2) + 8);
 loadReadShell2:
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
 loadToHierSetSwitch:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, 0x480000);
@@ -20611,44 +20614,44 @@ loadToHierSetSwitch:
     call.leave(a1, call.read<uint32_t>(call.reg(a2)));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch14)) return;
 afterHierSetSwitch14:
-    call.leave(v0, call.read<uint32_t>(sym::displayWhichAIName));
+    call.leave(v0, sdata->displayWhichAIName);
     call.leave(a2, call.reg(v0) + 1);
-    call.write<uint32_t>(sym::displayWhichAIName, call.reg(a2));
+    sdata->displayWhichAIName = call.reg(a2);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3)) return;
 afterTimerGetFieldCount3:
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    sdata->delayStartTime = call.reg(v0);
 loadReadDisplayWhichAIName:
-    call.leave(v1, call.read<uint32_t>(sym::displayWhichAIName));
+    call.leave(v1, sdata->displayWhichAIName);
     call.leave(v0, call.reg(s3) - 0x1);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v0) == 0)
         goto backFinish2;
-    call.write<uint32_t>(sym::displayWhichAIName, 0);
+    sdata->displayWhichAIName = 0;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4)) return;
 afterTimerGetFieldCount4:
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::goTime, call.reg(v0));
-    call.write<uint32_t>(sym::goLoadLevel, call.reg(v1));
+    sdata->goTime = call.reg(v0);
+    sdata->goLoadLevel = call.reg(v1);
     goto backFinish;
 input:
      if (call.callGuest(8, kUiGetInput, kAfterUiGetInput)) return;
 afterUiGetInput:
-    call.leave(v0, call.read<uint32_t>(sym::DPadLeftInterruptedMovie));
+    call.leave(v0, sdata->DPadLeftInterruptedMovie);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::DPadRightInterruptedMovie));
+        call.leave(v0, sdata->DPadRightInterruptedMovie);
         if (c)
             goto inputWriteRightBtn;
     }
-    call.write<uint32_t>(sym::left_btn, call.reg(s0));
-    call.write<uint32_t>(sym::DPadLeftInterruptedMovie, 0);
+    sdata->left_btn = call.reg(s0);
+    sdata->DPadLeftInterruptedMovie = 0;
     goto inputToRetrieveButtonPress;
 inputWriteRightBtn:
     if (call.reg64(v0) == 0)
         goto inputToRetrieveButtonPress;
-    call.write<uint32_t>(sym::right_btn, call.reg(s0));
-    call.write<uint32_t>(sym::DPadRightInterruptedMovie, 0);
+    sdata->right_btn = call.reg(s0);
+    sdata->DPadRightInterruptedMovie = 0;
 inputToRetrieveButtonPress:
      if (call.callGuest(8, kRetrieveButtonPress, kAfterRetrieveButtonPress)) return;
 afterRetrieveButtonPress:
@@ -20657,47 +20660,47 @@ inputToTextShake:
     call.move(a1, sp);
     if (call.callGuest(8, kTextShake, kAfterTextShake)) return;
 afterTextShake:
-    call.leave(v0, call.read<uint32_t>(sym::warningMsgNum));
+    call.leave(v0, sdata->warningMsgNum);
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
-        call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+        call.leave(v0, sdata->displayRandomChoices);
         if (c)
             goto arrows;
     }
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5)) return;
 afterTimerGetFieldCount5:
-    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(v1, sdata->delayStartTime);
     call.leave(a1, 1);
-    call.leave(a0, call.read<uint32_t>(sym::gotInput));
+    call.leave(a0, sdata->gotInput);
     call.leave(v0, call.reg(v0) - call.reg(v1));
-    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    sdata->delayElapsedTime = call.reg(v0);
     if (call.reg64(a0) != call.reg64(a1))
         goto inputReadDelayElapsedTime;
-    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(v0, sdata->triangle_btn);
     if (call.reg64(v0) != 0)
         goto inputReadDelayElapsedTime;
-    call.write<uint32_t>(sym::warningMsgNum, 0);
+    sdata->warningMsgNum = 0;
     if (call.callGuest(8, kDelayButtonPress, kAfterDelayButtonPress)) return;
 afterDelayButtonPress:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     goto backFinish2;
 inputReadDelayElapsedTime:
-    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = sdata->delayElapsedTime;
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x43700000); // 240.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+    call.leave(v0, sdata->displayRandomChoices);
     if (!bozo::fcond(ctx))
         goto arrows;
-    call.leave(a0, call.read<uint32_t>(sym::warningMsgNum));
+    call.leave(a0, sdata->warningMsgNum);
     if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning3)) return;
 afterDisplayWarning3:
-    call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+    call.leave(v0, sdata->displayRandomChoices);
 arrows:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto afterHierSetSwitch24;
     }
@@ -20707,78 +20710,78 @@ arrows:
     call.leave(s0, call.reg(s0) + 0x6960);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch15)) return;
 afterHierSetSwitch15:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x254));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16)) return;
 afterHierSetSwitch16:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x258));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17)) return;
 afterHierSetSwitch17:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x25c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18)) return;
 afterHierSetSwitch18:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x260));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19)) return;
 afterHierSetSwitch19:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x14));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x264));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20)) return;
 afterHierSetSwitch20:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x18));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x268));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21)) return;
 afterHierSetSwitch21:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x1c));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x26c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22)) return;
 afterHierSetSwitch22:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x270));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23)) return;
 afterHierSetSwitch23:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x24));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x274));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch24)) return;
 afterHierSetSwitch24:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
 afterTimerGetFieldCount6:
-    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(v1, sdata->curButtontime);
     call.leave(at, 0x41f00000); // 30.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto afterHierSetSwitch26;
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     if (call.reg64(v0) != 0)
         goto arrowsReadArrowFlashState;
-    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(v1, sdata->screen);
     call.leave(a0, 0x50);
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, sdata->currentCar);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch25)) return;
 afterHierSetSwitch25:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     call.leave(v0, 0x10000);
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, sdata->currentCar);
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     call.leave(a3, 1);
@@ -20807,13 +20810,13 @@ arrowsReadDisplayRandomChoices:
         call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x23c));
         goto arrowsReadCurrentCar;
     }
-    call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+    call.leave(v0, sdata->displayRandomChoices);
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x23c));
         goto arrowsReadCurrentCar;
     }
-    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    call.leave(v0, sdata->goLoadLevel);
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x23c));
@@ -20823,71 +20826,71 @@ arrowsReadDisplayRandomChoices:
     call.leave(a1, 0x11);
     goto arrowsToHierSetSwitch;
 arrowsReadCurrentCar:
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, sdata->currentCar);
 arrowsToHierSetSwitch:
      if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch26)) return;
 afterHierSetSwitch26:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
 arrowsReadArrowFlashState:
     call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x240));
 arrowsReadArrowFlashState2:
-    call.leave(a1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(a1, sdata->arrowFlashState);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch27)) return;
 afterHierSetSwitch27:
-    call.leave(v0, call.read<uint32_t>(sym::rightArrowFlashEnable));
+    call.leave(v0, sdata->rightArrowFlashEnable);
     call.leave(v1, 1);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v0, call.read<uint32_t>(sym::leftArrowFlashEnable));
+        call.leave(v0, sdata->leftArrowFlashEnable);
         if (c)
             goto arrowsReadArrowFlashState3;
     }
-    call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(v1, sdata->arrowFlashState);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto arrowsWriteArrowFlashState;
     }
     call.leave(a1, 0);
-    call.write<uint32_t>(sym::arrowFlashState, 0);
+    sdata->arrowFlashState = 0;
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x240));
-    call.write<uint32_t>(sym::rightArrowFlashEnable, 0);
+    sdata->rightArrowFlashEnable = 0;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch28)) return;
 afterHierSetSwitch28:
      goto afterHierSetSwitch31;
 arrowsReadArrowFlashState3:
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+        call.leave(v1, sdata->arrowFlashState);
         if (c)
             goto afterHierSetSwitch31;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 6);
     if (call.reg64(v1) != 0)
         goto arrowsReadShell2;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(v1, 4);
-    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+    sdata->arrowFlashState = call.reg(v1);
     call.leave(a1, 4);
     goto arrowsToHierSetSwitch2;
 arrowsReadShell2:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto arrowsWriteArrowFlashState2;
     }
 arrowsWriteArrowFlashState:
     call.leave(v1, call.reg(v1) + 1);
     call.move(a1, v1);
-    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+    sdata->arrowFlashState = call.reg(v1);
 arrowsToHierSetSwitch2:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x240));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch29)) return;
 afterHierSetSwitch29:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0x12);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x23c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch30)) return;
@@ -20895,32 +20898,32 @@ afterHierSetSwitch30:
      goto afterHierSetSwitch31;
 arrowsWriteArrowFlashState2:
     call.leave(a1, 0);
-    call.write<uint32_t>(sym::arrowFlashState, 0);
+    sdata->arrowFlashState = 0;
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x240));
-    call.write<uint32_t>(sym::leftArrowFlashEnable, 0);
+    sdata->leftArrowFlashEnable = 0;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch31)) return;
 afterHierSetSwitch31:
      if (call.callGuest(8, kUicarStatsUpdate, kAfterUicarStatsUpdate)) return;
 afterUicarStatsUpdate:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     call.leave(t3, 1);
     if (call.reg64(v0) == 0)
         goto arrowsReadRightBtn;
     call.leave(s1, 0xffffffff);
-    call.write<uint32_t>(sym::leftArrowFlashEnable, call.reg(t3));
-    call.write<uint32_t>(sym::AI_dpadDirection, call.reg(t3));
+    sdata->leftArrowFlashEnable = call.reg(t3);
+    sdata->AI_dpadDirection = call.reg(t3);
 arrowsReadRightBtn:
-    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a1, sdata->right_btn);
     if (call.reg64(a1) == 0)
         goto arrowsReadShell3;
     call.leave(s1, 1);
-    call.write<uint32_t>(sym::AI_dpadDirection, 0);
-    call.write<uint32_t>(sym::rightArrowFlashEnable, call.reg(s1));
+    sdata->AI_dpadDirection = 0;
+    sdata->rightArrowFlashEnable = call.reg(s1);
 arrowsReadShell3:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     if (call.reg64(v0) != 0)
         goto stepCar;
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    call.leave(v0, sdata->x_btn);
     if (call.reg64(a1) == 0)
         goto stepReadXBtnInterruptedMovie;
 stepCar:
@@ -20948,16 +20951,16 @@ afterUiButtonTimeDelta:
         if (c)
             goto stepReadCurrentCar;
     }
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, sdata->currentCar);
     call.leave(a1, call.reg(a1) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 15);
-    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    sdata->currentCar = call.reg(a1);
     if (call.reg64(v0) != 0)
         goto stepReadShell;
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->currentCar = 0;
     call.leave(a1, 0);
 stepReadShell:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     call.leave(t1, 0x480000);
     goto stepStep2;
 loopStepWriteCurrentCar:
@@ -20973,10 +20976,10 @@ loopStepWriteCurrentCar2:
     call.leave(a1, call.reg(a1) + call.reg(s1));
 loopStepWriteCurrentCar3:
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 15);
-    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    sdata->currentCar = call.reg(a1);
     if (call.reg64(v0) != 0)
         goto stepStep2;
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->currentCar = 0;
     call.leave(a1, 0);
 stepStep2:
     call.leave(v1, call.reg(t1) + 0x6918);
@@ -21033,17 +21036,17 @@ stepStep3:
     call.leave(v0, call.reg(a1) + 5);
     goto stepWriteNextMovie2;
 stepReadCurrentCar:
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, sdata->currentCar);
     if (call.reg64(s1) != call.reg64(v0))
         goto stepToTimerGetFieldCount;
     call.leave(a1, call.reg(a1) - 0x1);
-    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    sdata->currentCar = call.reg(a1);
     if (static_cast<int64_t>(call.reg64(a1)) >= 0)
         goto stepReadShell2;
     call.leave(a1, 0xe);
-    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    sdata->currentCar = call.reg(a1);
 stepReadShell2:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     call.leave(t1, 0x480000);
     goto stepStep4;
 loopStepWriteCurrentCar4:
@@ -21058,11 +21061,11 @@ loopStepWriteCurrentCar4:
 loopStepWriteCurrentCar5:
     call.leave(a1, call.reg(a1) + call.reg(s1));
 loopStepWriteCurrentCar6:
-    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    sdata->currentCar = call.reg(a1);
     if (static_cast<int64_t>(call.reg64(a1)) >= 0)
         goto stepStep4;
     call.leave(a1, 0xe);
-    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    sdata->currentCar = call.reg(a1);
 stepStep4:
     call.leave(v1, call.reg(t1) + 0x6918);
     call.leave(a2, call.reg(a1) << 2);
@@ -21118,33 +21121,33 @@ stepStep5:
 stepWriteNextMovie:
     call.leave(v0, call.reg(a1) + 5);
 stepWriteNextMovie2:
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::delayMovieFlag, call.reg(v1));
-    call.write<uint32_t>(sym::movieEnable, call.reg(v1));
+    sdata->nextMovie = call.reg(v0);
+    sdata->delayMovieFlag = call.reg(v1);
+    sdata->movieEnable = call.reg(v1);
 stepToTimerGetFieldCount:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount7)) return;
 afterTimerGetFieldCount7:
-    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(v1, sdata->curButtontime);
     call.leave(at, 0x41f00000); // 30.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, sdata->movieIsPlaying);
     if (!bozo::fcond(ctx))
         goto backFinish;
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v0) != 0)
         goto backFinish2;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, sdata->shell);
+    call.leave(a1, sdata->currentCar);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x23c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch32)) return;
 afterHierSetSwitch32:
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, 0x10000);
-    call.leave(a0, call.read<uint32_t>(sym::currentCar));
+    call.leave(a0, sdata->currentCar);
     call.leave64(v0, call.reg64(v0) | 0xa18cull);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(a1, 1);
@@ -21161,21 +21164,21 @@ afterHierSetSwitch33:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     goto backFinish2;
 stepReadXBtn:
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    call.leave(v0, sdata->x_btn);
 stepReadXBtnInterruptedMovie:
     call.leave(s2, 1);
     {
         const bool c = call.reg64(v0) == call.reg64(s2);
-        call.leave(v0, call.read<uint32_t>(sym::xBtnInterruptedMovie));
+        call.leave(v0, sdata->xBtnInterruptedMovie);
         if (c)
             goto pick;
     }
-    call.leave(s1, call.read<uint32_t>(sym::circle_btn));
+    call.leave(s1, sdata->circle_btn);
     if (call.reg64(v0) != call.reg64(s2))
         goto waitReadSquareBtn;
 pick:
-    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
-    call.leave(s1, call.read<uint32_t>(sym::circle_btn));
+    call.leave(v0, sdata->goLoadLevel);
+    call.leave(s1, sdata->circle_btn);
     if (call.reg64(v0) != 0)
         goto waitReadSquareBtn;
     call.leave(s1, 0x10000);
@@ -21185,7 +21188,7 @@ pick:
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
     {
         const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+        call.leave(v0, sdata->AItoChoose);
         if (c)
             goto pickReadCircleBtn;
     }
@@ -21198,21 +21201,21 @@ pick:
     call.leave(a0, call.reg(t0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound2)) return;
 afterPlayShellSFXSound2:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
 pickWriteFlashEnable:
     call.leave(a0, 0x10000);
-    call.write<uint32_t>(sym::flashEnable, call.reg(s2));
+    sdata->flashEnable = call.reg(s2);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s2));
+    sdata->buttonToFlash = call.reg(s2);
     call.leave(a0, call.reg(t0) + call.reg(a0));
     if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound1)) return;
 afterTerminateShellCarsEngineSound1:
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, sdata->currentCar);
     call.leave(v1, 0x480000);
     call.leave(v1, call.reg(v1) + 0x6918); // chosenCars
-    call.write<uint32_t>(sym::xBtnInterruptedMovie, 0);
+    sdata->xBtnInterruptedMovie = 0;
     call.leave(a0, call.reg(a1) << 2);
-    call.write<uint32_t>(sym::warningMsgNum, 0);
+    sdata->warningMsgNum = 0;
     call.leave(a3, call.reg(a0) + call.reg(v1));
     call.leave(v0, call.read<uint32_t>(call.reg(a3)));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
@@ -21222,8 +21225,8 @@ afterTerminateShellCarsEngineSound1:
     call.leave(s0, 0x480000);
     if (call.reg64(a1) == call.reg64(v0))
         goto backFinish2;
-    call.leave(v1, call.read<uint32_t>(sym::AItoChoose));
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->AItoChoose);
+    call.leave(a2, sdata->shell);
     call.leave(a0, call.reg(s0) + 0x6960);
     call.leave(v0, call.reg(v1) + 8);
     call.leave(a1, call.reg(a1) + 1);
@@ -21236,25 +21239,25 @@ afterTerminateShellCarsEngineSound1:
     call.write<uint32_t>(call.reg(a3), call.reg(s2));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch34)) return;
 afterHierSetSwitch34:
-    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(v0, sdata->AItoChoose);
     call.leave(a0, 7);
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     call.leave(v0, call.reg(v0) + 1);
     call.move(t5, v0);
     call.leave(v1, call.reg(t0) + call.reg(s1));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x235c));
     call.move(t6, t0);
-    call.write<uint32_t>(sym::AItoChoose, call.reg(t5));
-    call.write<uint32_t>(sym::displayWhichAIName, call.reg(t5));
+    sdata->AItoChoose = call.reg(t5);
+    sdata->displayWhichAIName = call.reg(t5);
     if (call.reg64(v0) != call.reg64(a0))
         goto pickStep;
-    call.leave(v0, call.read<uint32_t>(sym::lastManStanding_whoseChoice));
+    call.leave(v0, sdata->lastManStanding_whoseChoice);
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(sym::lastManStanding_whoseChoice, 0);
+        sdata->lastManStanding_whoseChoice = 0;
         goto pickStep;
     }
-    call.write<uint32_t>(sym::lastManStanding_whoseChoice, call.reg(s2));
+    sdata->lastManStanding_whoseChoice = call.reg(s2);
 pickStep:
     call.leave(v0, 0x10000);
     call.leave(v1, 2);
@@ -21278,36 +21281,36 @@ pickReadAIDpadDirection:
         if (c)
             goto pickStep7;
     }
-    call.leave(t3, call.read<uint32_t>(sym::AI_dpadDirection));
+    call.leave(t3, sdata->AI_dpadDirection);
     call.move(v1, t3);
     if (call.reg64(t3) != 0)
         goto pickReadCurrentCar;
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, sdata->currentCar);
     call.leave(a1, call.reg(a1) + 1);
-    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    sdata->currentCar = call.reg(a1);
     goto pickWriteCurrentCar;
 pickReadCurrentCar:
     call.leave(v0, 1);
-    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, sdata->currentCar);
     if (call.reg64(t3) != call.reg64(v0))
         goto pickWriteCurrentCar;
     call.leave(a1, call.reg(a1) - 0x1);
-    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    sdata->currentCar = call.reg(a1);
 pickWriteCurrentCar:
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 15);
     if (call.reg64(v0) != 0)
         goto pickWriteCurrentCar2;
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->currentCar = 0;
     call.leave(a1, 0);
 pickWriteCurrentCar2:
     call.leave(v0, 0x480000);
     if (static_cast<int64_t>(call.reg64(a1)) >= 0)
         goto pickReadCurrentCar2;
     call.leave(a1, 0xe);
-    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    sdata->currentCar = call.reg(a1);
 pickReadCurrentCar2:
     call.leave(t1, 0x10000);
-    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+    call.leave(a2, sdata->currentCar);
     call.leave(s2, call.reg(v0) + 0x6918);
     call.move(t7, v1);
     call.leave(a3, 1);
@@ -21384,11 +21387,11 @@ pickWriteCurrentCar3:
     }
 pickWriteCurrentCar4:
     call.leave(v1, call.reg(a1) + 5);
-    call.write<uint32_t>(sym::currentCar, call.reg(a2));
-    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
-    call.write<uint32_t>(sym::delayMovieFlag, call.reg(v0));
-    call.write<uint32_t>(sym::shortMovies, call.reg(v0));
-    call.write<uint32_t>(sym::movieEnable, call.reg(v0));
+    sdata->currentCar = call.reg(a2);
+    sdata->nextMovie = call.reg(v1);
+    sdata->delayMovieFlag = call.reg(v0);
+    sdata->shortMovies = call.reg(v0);
+    sdata->movieEnable = call.reg(v0);
     call.leave(v0, 0x10000);
 pickStep7:
     call.leave(a0, 2);
@@ -21432,13 +21435,13 @@ loopPickStep2:
         goto loopPickStep2;
     }
 pickWriteMovieEnable:
-    call.write<uint32_t>(sym::movieEnable, 0);
+    sdata->movieEnable = 0;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount8)) return;
 afterTimerGetFieldCount8:
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::goTime, call.reg(v0));
-    call.write<uint32_t>(sym::goLoadLevel, call.reg(v1));
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    sdata->goTime = call.reg(v0);
+    sdata->goLoadLevel = call.reg(v1);
+    call.leave(t0, sdata->shell);
     call.leave(v0, 0x10000);
 pickReadAItoChoose:
     call.leave(a0, 7);
@@ -21448,7 +21451,7 @@ pickReadAItoChoose:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v1) != call.reg64(a0))
         goto backFinish2;
-    call.leave(v1, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(v1, sdata->AItoChoose);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s3)));
     call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v0) != 0)
@@ -21468,7 +21471,7 @@ afterPrintf:
     call.leave(a3, 0);
     if (static_cast<int64_t>(call.reg64(s4)) < 0)
         goto pickWriteMovieEnable2;
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
 loopPickStep3:
     call.leave(a1, call.reg(a3) << 2);
     call.leave(v0, call.reg(s0) + 0x6960); // chosenAI
@@ -21491,21 +21494,21 @@ loopPickStep3:
         goto loopPickStep3;
     }
 pickWriteMovieEnable2:
-    call.write<uint32_t>(sym::movieEnable, 0);
+    sdata->movieEnable = 0;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount9)) return;
 afterTimerGetFieldCount9:
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::goTime, call.reg(v0));
-    call.write<uint32_t>(sym::goLoadLevel, call.reg(v1));
-    call.write<uint32_t>(sym::lastManStanding_whoseChoice, 0);
+    sdata->goTime = call.reg(v0);
+    sdata->goLoadLevel = call.reg(v1);
+    sdata->lastManStanding_whoseChoice = 0;
     goto backFinish;
 pickReadCircleBtn:
-    call.leave(s1, call.read<uint32_t>(sym::circle_btn));
+    call.leave(s1, sdata->circle_btn);
 waitReadSquareBtn:
     call.leave(v0, 1);
     {
         const bool c = call.reg64(s1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::square_btn));
+        call.leave(v0, sdata->square_btn);
         if (c)
             goto waitReadTriangleBtn;
     }
@@ -21516,7 +21519,7 @@ waitReadSquareBtn:
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
     {
         const bool c = call.reg64(a0) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::square_btn));
+        call.leave(v0, sdata->square_btn);
         if (c)
             goto waitReadTriangleBtn;
     }
@@ -21528,24 +21531,24 @@ waitReadSquareBtn:
     call.leave(a0, call.reg(t0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound3)) return;
 afterPlayShellSFXSound3:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
 waitWriteButtonToFlash:
     call.leave(v0, call.reg(t0) + call.reg(s0));
     call.leave(v1, 4);
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x235c));
     call.leave(a0, 2);
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v1));
-    call.write<uint32_t>(sym::flashEnable, call.reg(s1));
+    sdata->buttonToFlash = call.reg(v1);
+    sdata->flashEnable = call.reg(s1);
     if (call.reg64(a1) == call.reg64(a0))
         goto waitReadAItoChoose;
     call.leave(v0, 7);
     if (call.reg64(a1) != call.reg64(v0))
         goto waitToTimerGetFieldCount;
 waitReadAItoChoose:
-    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(v0, sdata->AItoChoose);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::cruiseWithoutAI));
+        call.leave(v0, sdata->cruiseWithoutAI);
         if (c)
             goto waitToTimerGetFieldCount;
     }
@@ -21553,31 +21556,31 @@ waitReadAItoChoose:
         goto waitToTimerGetFieldCount;
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount10)) return;
 afterTimerGetFieldCount10:
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
-    call.write<uint32_t>(sym::warningMsgNum, call.reg(s1));
+    sdata->delayStartTime = call.reg(v0);
+    sdata->warningMsgNum = call.reg(s1);
     goto backFinish;
 waitToTimerGetFieldCount:
     call.leave(s0, 0x10000);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount11)) return;
 afterTimerGetFieldCount11:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave64(s0, call.reg64(s0) | 0x8000ull);
-    call.leave(a2, call.read<uint32_t>(sym::AItoChoose));
-    call.write<uint32_t>(sym::goTime, call.reg(v0));
+    call.leave(a2, sdata->AItoChoose);
+    sdata->goTime = call.reg(v0);
     call.leave(v0, call.reg(v1) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x24c));
     call.move(a1, a2);
     call.write<uint32_t>(call.reg(v0) + 0x238c, call.reg(a2));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch35)) return;
 afterHierSetSwitch35:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     call.leave(v1, 7);
     call.move(t1, t0);
     call.leave(a0, call.reg(t1) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x235c));
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+        call.leave(v0, sdata->AItoChoose);
         if (c)
             goto waitReadAItoChoose2;
     }
@@ -21586,7 +21589,7 @@ afterHierSetSwitch35:
 waitReadAItoChoose2:
     call.write<uint32_t>(call.reg(a0) + 0x2368, call.reg(v0));
 waitReadAItoChoose3:
-    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(v0, sdata->AItoChoose);
     call.leave(t0, call.reg(v0) - 0x1);
     call.leave(a3, 0);
     if (static_cast<int64_t>(call.reg64(t0)) < 0)
@@ -21615,8 +21618,8 @@ loopWaitStep:
     }
 waitWriteLastManStandingWhoseChoice:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::lastManStanding_whoseChoice, 0);
-    call.write<uint32_t>(sym::goLoadLevel, call.reg(v0));
+    sdata->lastManStanding_whoseChoice = 0;
+    sdata->goLoadLevel = call.reg(v0);
     goto backFinish;
 waitReadTriangleBtn:
     call.leave(s2, 1);
@@ -21629,7 +21632,7 @@ waitReadTriangleBtn:
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+        call.leave(v0, sdata->triangle_btn);
         if (c)
             goto back;
     }
@@ -21644,7 +21647,7 @@ circleToPlayShellSFXSound:
     call.leave(a0, call.reg(t0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound4)) return;
 afterPlayShellSFXSound4:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
 circleWriteFlashEnable:
     call.leave(v0, 0x10000);
 circleWriteFlashEnable2:
@@ -21652,9 +21655,9 @@ circleWriteFlashEnable2:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 3);
     call.leave(a1, call.reg(t0) + call.reg(v0));
-    call.write<uint32_t>(sym::flashEnable, call.reg(v1));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(a0));
-    call.write<uint32_t>(sym::warningMsgNum, 0);
+    sdata->flashEnable = call.reg(v1);
+    sdata->buttonToFlash = call.reg(a0);
+    sdata->warningMsgNum = 0;
     call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x235c));
     call.write<uint32_t>(call.reg(a1) + 0x238c, call.reg(s3));
     if (call.reg64(v0) != call.reg64(a0))
@@ -21690,11 +21693,11 @@ circleStep2:
     if (call.reg64(a0) != call.reg64(v0))
         goto backFinish2;
 random:
-    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    call.leave(v0, sdata->goLoadLevel);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v0) != 0)
         goto backFinish2;
-    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(v0, sdata->AItoChoose);
     call.leave(t1, call.reg(v0) - 0x1);
     call.leave(a3, 0);
     if (static_cast<int64_t>(call.reg64(t1)) < 0)
@@ -21722,21 +21725,21 @@ loopRandomStep:
         if (call.checkpoint(32, kLoopRandomStep)) return;
         goto loopRandomStep;
     }
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     goto randomReadAItoChoose;
 randomReadShell:
     call.leave(s4, call.reg(s3) - 0x1);
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
 randomReadAItoChoose:
     call.move(a2, s3);
-    call.leave(a1, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(a1, sdata->AItoChoose);
     call.leave(a3, 0);
     if (call.callGuest(8, kRandomlySelectAI, kAfterRandomlySelectAI)) return;
 afterRandomlySelectAI:
     call.leave(a3, 0);
     if (static_cast<int64_t>(call.reg64(s4)) < 0)
         goto randomReadShell2;
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     call.leave(v0, 0x480000);
 loopRandomStep2:
     call.leave(s2, call.reg(a3) << 2);
@@ -21762,7 +21765,7 @@ loopRandomToGetCarSelNumFromID:
     if (call.callGuest(8, kGetCarSelNumFromID, kAfterGetCarSelNumFromID)) return;
 afterGetCarSelNumFromID:
     call.write<uint32_t>(call.reg(s3), call.reg(v0));
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     call.leave(s1, call.reg(s1) + 1);
 randomStep:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 15);
@@ -21789,33 +21792,33 @@ randomStep:
     call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x1e4));
     goto randomToHierSetSwitch;
 randomReadShell2:
-    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t0, sdata->shell);
     call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x1e4));
 randomToHierSetSwitch:
     call.leave(a1, 2);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch36)) return;
 afterHierSetSwitch36:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch37)) return;
 afterHierSetSwitch37:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch38)) return;
 afterHierSetSwitch38:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch39)) return;
 afterHierSetSwitch39:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::displayRandomChoices, call.reg(v0));
+    sdata->displayRandomChoices = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount12)) return;
 afterTimerGetFieldCount12:
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
-    call.write<uint32_t>(sym::lastManStanding_whoseChoice, 0);
+    sdata->delayStartTime = call.reg(v0);
+    sdata->lastManStanding_whoseChoice = 0;
     goto backFinish;
 back:
     call.leave(s0, 0x10000);
@@ -21826,80 +21829,80 @@ back:
     call.leave(a0, call.reg(t0) + call.reg(s0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound5)) return;
 afterPlayShellSFXSound5:
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound2)) return;
 afterTerminateShellCarsEngineSound2:
-    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a3, sdata->shell);
     call.leave(a0, 2);
     call.leave(a1, 0x45);
     call.leave(a2, 5);
     call.leave(v0, call.reg(a3) + call.reg(s1));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(a0));
+    sdata->buttonToFlash = call.reg(a0);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
-    call.write<uint32_t>(sym::nextMovie, call.reg(a1));
-    call.write<uint32_t>(sym::transitioning, call.reg(s2));
+    sdata->nextMovie = call.reg(a1);
+    sdata->transitioning = call.reg(s2);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
-    call.write<uint32_t>(sym::nextScreen, call.reg(a2));
-    call.write<uint32_t>(sym::flashEnable, call.reg(s2));
-    call.write<uint32_t>(sym::carInfo, 0);
-    call.write<uint32_t>(sym::warningMsgNum, 0);
-    call.write<uint32_t>(sym::currentCar, 0);
+    sdata->nextScreen = call.reg(a2);
+    sdata->flashEnable = call.reg(s2);
+    sdata->carInfo = 0;
+    sdata->warningMsgNum = 0;
+    sdata->currentCar = 0;
     if (call.reg64(v1) != 0)
         goto backWriteCurrentLevel;
     call.leave(v0, 7);
-    call.write<uint32_t>(sym::currentLevel, call.reg(v0));
+    sdata->currentLevel = call.reg(v0);
     goto backWriteAItoChoose;
 backWriteCurrentLevel:
-    call.write<uint32_t>(sym::currentLevel, 0);
+    sdata->currentLevel = 0;
 backWriteAItoChoose:
     call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x250));
     call.leave(a1, 0);
-    call.write<uint32_t>(sym::AItoChoose, 0);
-    call.write<uint32_t>(sym::displayWhichAIName, 0);
+    sdata->AItoChoose = 0;
+    sdata->displayWhichAIName = 0;
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch40)) return;
 afterHierSetSwitch40:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x254));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch41)) return;
 afterHierSetSwitch41:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x258));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch42)) return;
 afterHierSetSwitch42:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x25c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch43)) return;
 afterHierSetSwitch43:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x260));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch44)) return;
 afterHierSetSwitch44:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x264));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch45)) return;
 afterHierSetSwitch45:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x268));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch46)) return;
 afterHierSetSwitch46:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x26c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch47)) return;
 afterHierSetSwitch47:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x270));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch48)) return;
 afterHierSetSwitch48:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x274));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch49)) return;
@@ -21958,8 +21961,8 @@ backWriteLastManStandingWhoseChoice2:
         goto loopBackTest;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::lastManStanding_whoseChoice, 0);
-    call.write<uint32_t>(sym::transitioning, call.reg(v0));
+    sdata->lastManStanding_whoseChoice = 0;
+    sdata->transitioning = call.reg(v0);
 backFinish:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
 backFinish2:
@@ -22682,7 +22685,7 @@ TMB_ROUTINE(0x1911f0, "uiOptions__Fv", calls, none)
         return;
     }
     call.open64(0x140, {{s7, 0xc0}, {s6, 0xb0}, {ra, 0xe0}, {fp, 0xd0}, {s5, 0xa0}, {s4, 0x90}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}});
-    call.leave(v1, call.read<uint32_t>(sym::options_subScreen));
+    call.leave(v1, sdata->options_subScreen);
     call.leave(v0, 1);
     call.leave(s7, 0x21);
     call.write<uint32_t>(call.sp() + 0x128, f[27]);
@@ -22702,45 +22705,45 @@ TMB_ROUTINE(0x1911f0, "uiOptions__Fv", calls, none)
     call.leave(at, 0x3fc00000); // 1.5f
     f[27] = call.reg(at);
     f[24] = call.read<uint32_t>(0x4f94e8); // 1.6f
-    call.write<uint32_t>(sym::gPlaySFXSample, 0);
+    sdata->gPlaySFXSample = 0;
     if (call.reg64(v1) != call.reg64(v0))
         goto noPads;
     call.leave(v0, 6);
-    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+    sdata->uiCheckPads = call.reg(v0);
     goto input;
 noPads:
-    call.write<uint32_t>(sym::uiCheckPads, 0);
+    sdata->uiCheckPads = 0;
 input:
      if (call.callGuest(8, kUiGetInput, kAfterUiGetInput)) return;
 afterUiGetInput:
-    call.leave(v1, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v1, sdata->movieIsPlaying);
     call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::still_processing_triangle));
+        call.leave(v0, sdata->still_processing_triangle);
         if (c)
             goto pendingReadStillProcessingXMainOptions;
     }
     call.leave(a0, 0);
     if (call.callGuest(8, kBlankSliders, kAfterBlankSliders1)) return;
 afterBlankSliders1:
-    call.leave(v0, call.read<uint32_t>(sym::still_processing_triangle));
+    call.leave(v0, sdata->still_processing_triangle);
 pendingReadStillProcessingXMainOptions:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::still_processing_x_main_options));
+        call.leave(v0, sdata->still_processing_x_main_options);
         if (c)
             goto wait;
     }
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::still_processing_x_controls));
+        call.leave(v0, sdata->still_processing_x_controls);
         if (c)
             goto wait;
     }
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::still_processing_x_brightness));
+        call.leave(v0, sdata->still_processing_x_brightness);
         if (c)
             goto wait;
     }
@@ -22750,16 +22753,16 @@ pendingReadStillProcessingXMainOptions:
 wait:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
 afterTimerGetFieldCount1:
-    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
-    call.leave(a0, call.read<uint32_t>(sym::still_processing_x_main_options));
+    call.leave(v1, sdata->delayStartTime);
+    call.leave(a0, sdata->still_processing_x_main_options);
     call.leave(v1, call.reg(v0) - call.reg(v1));
-    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v1));
+    sdata->delayElapsedTime = call.reg(v1);
     if (call.reg64(a0) != 0)
         goto pendingReadAmbR;
-    call.leave(v0, call.read<uint32_t>(sym::still_processing_triangle));
+    call.leave(v0, sdata->still_processing_triangle);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::still_processing_x_controls));
+        call.leave(v0, sdata->still_processing_x_controls);
         if (c)
             goto pendingReadStillProcessingXBrightness;
     }
@@ -22769,21 +22772,21 @@ pendingReadAmbR:
     call.leave(at, 0x42700000); // 60.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
-    f[12] = call.read<uint32_t>(sym::amb_r);
+    f[12] = sdata->amb_r;
     if (!bozo::fcond(ctx))
         goto pendingReadStillProcessingXControls;
     call.leave(v0, 0x73);
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
-    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    sdata->nextMovie = call.reg(v0);
+    sdata->transitioning = call.reg(v1);
     f[13] = f[12];
-    call.write<uint32_t>(sym::nextScreen, 0);
+    sdata->nextScreen = 0;
     f[14] = f[12];
-    call.write<uint32_t>(sym::options_subScreen, 0);
-    call.write<uint32_t>(sym::options_main_line, 0);
-    call.write<uint32_t>(sym::whichControlConfigLine, 0);
-    call.write<uint32_t>(sym::still_processing_triangle, 0);
-    call.write<uint32_t>(sym::still_processing_x_main_options, 0);
+    sdata->options_subScreen = 0;
+    sdata->options_main_line = 0;
+    sdata->whichControlConfigLine = 0;
+    sdata->still_processing_triangle = 0;
+    sdata->still_processing_x_main_options = 0;
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient1)) return;
 afterViewSetAmbient1:
     call.leave(a0, 0);
@@ -22800,46 +22803,46 @@ afterSetPov:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
     goto restore;
 pendingReadStillProcessingXControls:
-    call.leave(v0, call.read<uint32_t>(sym::still_processing_x_controls));
+    call.leave(v0, sdata->still_processing_x_controls);
 pendingReadStillProcessingXBrightness:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::still_processing_x_brightness));
+        call.leave(v0, sdata->still_processing_x_brightness);
         if (c)
             goto pendingWriteDownBtn;
     }
-    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = sdata->delayElapsedTime;
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x42700000); // 60.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     if (!bozo::fcond(ctx))
         goto pendingWriteDownBtn;
-    call.write<uint32_t>(sym::options_subScreen, 0);
+    sdata->options_subScreen = 0;
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x4560));
     call.write<uint32_t>(call.reg(v0) + 0x10, 0);
     if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions1)) return;
 afterSetSliderPositions1:
-    f[12] = call.read<uint32_t>(sym::amb_r);
+    f[12] = sdata->amb_r;
     f[13] = f[12];
     f[14] = f[12];
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient2)) return;
 afterViewSetAmbient2:
-    call.write<uint32_t>(sym::still_processing_x_controls, 0);
+    sdata->still_processing_x_controls = 0;
     goto restoreRa;
 pendingWriteDownBtn:
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(sym::down_btn, 0);
+        sdata->down_btn = 0;
         goto clearButtons;
     }
-    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = sdata->delayElapsedTime;
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x42700000); // 60.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     if (!bozo::fcond(ctx))
         goto clearDown;
     call.leave(a0, 0x10000);
@@ -22848,27 +22851,27 @@ pendingWriteDownBtn:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound1)) return;
 afterPlayShellSFXSound1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    f[12] = call.read<uint32_t>(sym::amb_r);
+    call.leave(v0, sdata->shell);
+    f[12] = sdata->amb_r;
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4620));
-    call.write<uint32_t>(sym::options_subScreen, 0);
+    sdata->options_subScreen = 0;
     f[13] = f[12];
     call.write<uint32_t>(call.reg(v1) + 0x10, 0);
     f[14] = f[12];
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient3)) return;
 afterViewSetAmbient3:
-    call.write<uint32_t>(sym::still_processing_x_brightness, 0);
+    sdata->still_processing_x_brightness = 0;
     goto restoreRa;
 clearDown:
-    call.write<uint32_t>(sym::down_btn, 0);
+    sdata->down_btn = 0;
 clearButtons:
-    call.write<uint32_t>(sym::up_btn, 0);
-    call.write<uint32_t>(sym::left_btn, 0);
-    call.write<uint32_t>(sym::right_btn, 0);
-    call.write<uint32_t>(sym::square_btn, 0);
-    call.write<uint32_t>(sym::triangle_btn, 0);
-    call.write<uint32_t>(sym::circle_btn, 0);
-    call.write<uint32_t>(sym::x_btn, 0);
+    sdata->up_btn = 0;
+    sdata->left_btn = 0;
+    sdata->right_btn = 0;
+    sdata->square_btn = 0;
+    sdata->triangle_btn = 0;
+    sdata->circle_btn = 0;
+    sdata->x_btn = 0;
     call.leave(a0, 0);
 text:
     call.leave(a1, 0x1e);
@@ -22907,21 +22910,21 @@ afterFontSetCharSizesInSubPixels1:
     call.leave(a2, 0x19b0);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel1)) return;
 afterFontSetCursorAtSubPixel1:
-    call.leave(v1, call.read<uint32_t>(sym::options_subScreen));
+    call.leave(v1, sdata->options_subScreen);
     call.leave(v0, 1);
     if (call.reg64(v1) != 0)
         goto textToOffsetButtonLegend2;
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x338));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
 afterHierSetSwitch1:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x33c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
 afterHierSetSwitch2:
-    call.leave(v0, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v0, sdata->options_main_line);
     call.leave(v0, call.reg(v0) - 0x6);
     call.leave(v0, call.reg64(v0) < 0x2ull);
     if (call.reg64(v0) == 0)
@@ -22965,14 +22968,14 @@ textToFontSetColor2:
     call.leave(a3, 0x1c);
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor2)) return;
 afterFontSetColor2:
-    call.leave(v1, call.read<uint32_t>(sym::options_subScreen));
+    call.leave(v1, sdata->options_subScreen);
     call.leave(v0, 1);
     if (call.reg64(v1) != 0)
         goto controls;
-    call.leave(v0, call.read<uint32_t>(sym::up_btn));
+    call.leave(v0, sdata->up_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::options_main_line));
+        call.leave(v0, sdata->options_main_line);
         if (c)
             goto textReadDownBtn;
     }
@@ -22981,19 +22984,19 @@ afterFontSetColor2:
         goto textWriteOptionsMainLine;
     call.leave(v1, call.reg(v0) - 0x1);
 textWriteOptionsMainLine:
-    call.write<uint32_t>(sym::options_main_line, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    sdata->options_main_line = call.reg(v1);
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 1);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound2)) return;
 afterPlayShellSFXSound2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     goto textToHierSetSwitch;
 textReadDownBtn:
-    call.leave(v0, call.read<uint32_t>(sym::down_btn));
-    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v0, sdata->down_btn);
+    call.leave(v1, sdata->options_main_line);
     if (call.reg64(v0) == 0)
         goto afterPlayShellSFXSound3;
     call.leave(v0, 7);
@@ -23003,35 +23006,35 @@ textReadDownBtn:
         if (c)
             goto textWriteOptionsMainLine2;
     }
-    call.write<uint32_t>(sym::options_main_line, 0);
+    sdata->options_main_line = 0;
     goto textReadShell;
 textWriteOptionsMainLine2:
-    call.write<uint32_t>(sym::options_main_line, call.reg(v1));
+    sdata->options_main_line = call.reg(v1);
 textReadShell:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 0);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound3)) return;
 afterPlayShellSFXSound3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
 textToHierSetSwitch:
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x328));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
 afterHierSetSwitch3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
 afterHierSetSwitch4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x330));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
 afterHierSetSwitch5:
-    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v1, sdata->options_main_line);
     call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -23039,7 +23042,7 @@ afterHierSetSwitch5:
         if (c)
             goto textReadShell2;
     }
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x328));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
@@ -23052,7 +23055,7 @@ textReadShell2:
         if (c)
             goto textReadShell3;
     }
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
@@ -23061,7 +23064,7 @@ afterHierSetSwitch7:
 textReadShell3:
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto afterHierSetSwitch8;
     }
@@ -23075,7 +23078,7 @@ afterHierSetSwitch8:
     if (call.callGuest(8, kUnBlankSliders, kAfterUnBlankSliders)) return;
 afterUnBlankSliders:
     call.leave(s1, call.reg(s6) << 4);
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(t0, 0x4f0000);
     call.leave(at, 0x447a0000); // 1000.0f
     f[0] = call.reg(at);
@@ -23152,7 +23155,7 @@ afterFontSpritePrintCentered1:
     call.move(s0, sp);
     call.write<uint32_t>(call.sp() + 0x40, call.reg(v0));
 loopMainLine:
-    call.leave(v0, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v0, sdata->options_main_line);
     call.leave(a0, 0);
     if (call.reg64(s4) != call.reg64(v0))
         goto mainLinesToFontSetColor;
@@ -23403,35 +23406,35 @@ afterFontSetCursorAtSubPixel13:
     call.leave(a0, 0);
     if (call.callGuest(8, kFontSpritePrint, kAfterFontSpritePrint4)) return;
 afterFontSpritePrint4:
-    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v1, sdata->options_main_line);
     if (call.reg64(v1) != 0)
     {
         call.leave(a0, 1);
         goto mainLinesReadRightBtn;
     }
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     call.leave(a0, 2);
     if (call.reg64(v0) == 0)
         goto mainLinesReadLeftBtn;
-    call.leave(v1, call.read<uint32_t>(sym::uiDifficulty));
+    call.leave(v1, sdata->uiDifficulty);
     if (call.reg64(v1) != call.reg64(a0))
         goto mainLinesWriteUiDifficulty;
-    call.write<uint32_t>(sym::uiDifficulty, 0);
+    sdata->uiDifficulty = 0;
     goto mainLinesReadShell;
 mainLinesWriteUiDifficulty:
     call.leave(v0, 1);
     if (call.reg64(v1) != 0)
         goto mainLinesWriteUiDifficulty2;
-    call.write<uint32_t>(sym::uiDifficulty, call.reg(v0));
+    sdata->uiDifficulty = call.reg(v0);
     goto mainLinesReadShell;
 mainLinesWriteUiDifficulty2:
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.write<uint32_t>(sym::uiDifficulty, call.reg(a0));
+        sdata->uiDifficulty = call.reg(a0);
         goto mainLinesReadShell;
     }
 mainLinesReadShell:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 5);
@@ -23439,39 +23442,39 @@ loopMainLinesToPlayShellSFXSound:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound4)) return;
 afterPlayShellSFXSound4:
-    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v1, sdata->options_main_line);
     goto volumeReadXBtn;
 mainLinesReadLeftBtn:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 6);
         if (c)
             goto volumeReadXBtn2;
     }
-    call.leave(v1, call.read<uint32_t>(sym::uiDifficulty));
+    call.leave(v1, sdata->uiDifficulty);
     if (call.reg64(v1) != 0)
     {
         call.leave(a0, 1);
         goto mainLinesWriteUiDifficulty3;
     }
     call.leave(v0, 2);
-    call.write<uint32_t>(sym::uiDifficulty, call.reg(v0));
+    sdata->uiDifficulty = call.reg(v0);
     goto mainLinesReadShell2;
 mainLinesWriteUiDifficulty3:
     call.leave(v0, 2);
     if (call.reg64(v1) != call.reg64(a0))
         goto mainLinesWriteUiDifficulty4;
-    call.write<uint32_t>(sym::uiDifficulty, 0);
+    sdata->uiDifficulty = 0;
     goto mainLinesReadShell2;
 mainLinesWriteUiDifficulty4:
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.write<uint32_t>(sym::uiDifficulty, call.reg(a0));
+        sdata->uiDifficulty = call.reg(a0);
         goto mainLinesReadShell2;
     }
 mainLinesReadShell2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 6);
@@ -23481,31 +23484,31 @@ mainLinesReadRightBtn:
     call.leave(a1, 2);
     if (call.reg64(v1) != call.reg64(a0))
         goto mainInputReadRightBtn;
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto mainInput;
     }
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto volumeReadXBtn;
     }
 mainInput:
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.write<uint32_t>(sym::options_subScreen, call.reg(v1));
+    sdata->options_subScreen = call.reg(v1);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     call.leave(a1, 3);
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound5)) return;
 afterPlayShellSFXSound5:
-    call.leave(v1, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(v1, sdata->whichControlConfigLine);
     call.leave(v0, 0x480000);
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(v0, call.reg(v0) + 0x6b60); // uiControls
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -23513,46 +23516,46 @@ afterPlayShellSFXSound5:
     call.leave(a1, call.read<uint32_t>(call.reg(v1)));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9)) return;
 afterHierSetSwitch9:
-    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v1, sdata->options_main_line);
     goto volumeReadXBtn;
 mainInputReadRightBtn:
     call.leave(v0, 3);
     if (call.reg64(v1) != call.reg64(a1))
         goto mainInputReadShell2;
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::uiMono));
+        call.leave(v0, sdata->uiMono);
         if (c)
             goto mainInputWriteUiMono;
     }
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::uiMono));
+        call.leave(v0, sdata->uiMono);
         if (c)
             goto volumeReadXBtn;
     }
 mainInputWriteUiMono:
     if (call.reg64(v0) != call.reg64(a0))
         goto mainInputWriteUiMono2;
-    call.write<uint32_t>(sym::uiMono, 0);
+    sdata->uiMono = 0;
     goto mainInputReadShell;
 mainInputWriteUiMono2:
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(sym::uiMono, call.reg(a0));
+        sdata->uiMono = call.reg(a0);
         goto mainInputReadShell;
     }
 mainInputReadShell:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a1, sdata->right_btn);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayLeftOrRightSound, kAfterPlayLeftOrRightSound)) return;
 afterPlayLeftOrRightSound:
-    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v1, sdata->options_main_line);
     goto volumeReadXBtn;
 mainInputReadShell2:
     {
@@ -23561,7 +23564,7 @@ mainInputReadShell2:
         if (c)
             goto mainInputReadShell3;
     }
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x328));
     call.leave(s0, call.reg(v0) + 0x4570);
@@ -23660,15 +23663,15 @@ mainInputReadUiSFXVolume:
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
 mainInputReadUiSFXVolume2:
     f[1] = call.read<uint32_t>(0x4f9504); // 3.0662f
-    call.leave(v0, call.read<uint32_t>(sym::uiSFXVolume));
+    call.leave(v0, sdata->uiSFXVolume);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(sym::oldUiSFXVolume, call.reg(v0));
+    sdata->oldUiSFXVolume = call.reg(v0);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(v0, f[1]);
-    call.write<uint32_t>(sym::uiSFXVolume, call.reg(v0));
+    sdata->uiSFXVolume = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
         goto mainInputWriteUiSFXVolume;
-    call.write<uint32_t>(sym::uiSFXVolume, 0);
+    sdata->uiSFXVolume = 0;
     goto mainInputReadOptionsMainLine;
 mainInputWriteUiSFXVolume:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 881);
@@ -23679,12 +23682,12 @@ mainInputWriteUiSFXVolume:
             goto mainInputReadOptionsMainLine2;
     }
     call.leave(v0, 0x370);
-    call.write<uint32_t>(sym::uiSFXVolume, call.reg(v0));
+    sdata->uiSFXVolume = call.reg(v0);
 mainInputReadOptionsMainLine:
     call.leave(v0, 1);
 mainInputReadOptionsMainLine2:
-    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
-    call.write<uint32_t>(sym::gPlaySFXSample, call.reg(v0));
+    call.leave(v1, sdata->options_main_line);
+    sdata->gPlaySFXSample = call.reg(v0);
     goto volumeReadXBtn;
 mainInputReadShell3:
     {
@@ -23693,7 +23696,7 @@ mainInputReadShell3:
         if (c)
             goto volumeReadRightBtn;
     }
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 2);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
     call.leave(s0, call.reg(v0) + 0x45a0);
@@ -23792,23 +23795,23 @@ mainInputReadUiMusicVolume:
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
 mainInputReadUiMusicVolume2:
     f[1] = call.read<uint32_t>(0x4f9510); // 3.56794f
-    call.leave(v0, call.read<uint32_t>(sym::uiMusicVolume));
+    call.leave(v0, sdata->uiMusicVolume);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(sym::oldUiMusicVolume, call.reg(v0));
+    sdata->oldUiMusicVolume = call.reg(v0);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(v0, f[1]);
-    call.write<uint32_t>(sym::uiMusicVolume, call.reg(v0));
+    sdata->uiMusicVolume = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
         goto volume;
-    call.write<uint32_t>(sym::uiMusicVolume, 0);
+    sdata->uiMusicVolume = 0;
     goto volumeReadOptionsMainLine2;
 volume:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 1025);
-    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v1, sdata->options_main_line);
     if (call.reg64(v0) != 0)
         goto volumeReadXBtn;
     call.leave(v0, 0x400);
-    call.write<uint32_t>(sym::uiMusicVolume, call.reg(v0));
+    sdata->uiMusicVolume = call.reg(v0);
     goto volumeReadXBtn;
 volumeReadRightBtn:
     {
@@ -23817,33 +23820,33 @@ volumeReadRightBtn:
         if (c)
             goto volumeReadXBtn2;
     }
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, sdata->right_btn);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto volumeWriteOptionsSubScreen;
     }
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto volumeReadXBtn;
     }
 volumeWriteOptionsSubScreen:
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.write<uint32_t>(sym::options_subScreen, call.reg(a1));
+    sdata->options_subScreen = call.reg(a1);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     call.leave(a1, 3);
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound6)) return;
 afterPlayShellSFXSound6:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
 afterTimerGetFieldCount2:
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    sdata->delayStartTime = call.reg(v0);
 volumeReadOptionsMainLine2:
-    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v1, sdata->options_main_line);
 volumeReadXBtn:
     call.leave(v0, 6);
 volumeReadXBtn2:
@@ -23853,10 +23856,10 @@ volumeReadXBtn2:
         if (c)
             goto volumeReadXBtn4;
     }
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    call.leave(v0, sdata->x_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto volumeReadXBtn3;
     }
@@ -23864,53 +23867,53 @@ volumeReadXBtn2:
     call.leave(s0, 1);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    sdata->flashEnable = call.reg(s0);
+    sdata->buttonToFlash = call.reg(s0);
     call.leave(a1, 2);
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound7)) return;
 afterPlayShellSFXSound7:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x13);
-    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    sdata->nextScreen = call.reg(v0);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x328));
-    call.write<uint32_t>(sym::transitioning, call.reg(s0));
-    call.write<uint32_t>(sym::uiLoadSettings, call.reg(s0));
+    sdata->transitioning = call.reg(s0);
+    sdata->uiLoadSettings = call.reg(s0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch12)) return;
 afterHierSetSwitch12:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13)) return;
 afterHierSetSwitch13:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x330));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch14)) return;
 afterHierSetSwitch14:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x338));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch15)) return;
 afterHierSetSwitch15:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x33c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16)) return;
 afterHierSetSwitch16:
-    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v1, sdata->options_main_line);
 volumeReadXBtn3:
     call.leave(v0, 7);
 volumeReadXBtn4:
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::x_btn));
+        call.leave(v0, sdata->x_btn);
         if (c)
             goto afterHierSetSwitch21;
     }
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto afterHierSetSwitch21;
     }
@@ -23918,36 +23921,36 @@ volumeReadXBtn4:
     call.leave(s0, 1);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
-    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    sdata->flashEnable = call.reg(s0);
+    sdata->buttonToFlash = call.reg(s0);
     call.leave(a1, 2);
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound8)) return;
 afterPlayShellSFXSound8:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x14);
-    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    sdata->nextScreen = call.reg(v0);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x328));
-    call.write<uint32_t>(sym::transitioning, call.reg(s0));
-    call.write<uint32_t>(sym::uiSaveSettings, call.reg(s0));
+    sdata->transitioning = call.reg(s0);
+    sdata->uiSaveSettings = call.reg(s0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17)) return;
 afterHierSetSwitch17:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18)) return;
 afterHierSetSwitch18:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x330));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19)) return;
 afterHierSetSwitch19:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x338));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20)) return;
 afterHierSetSwitch20:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a1, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x33c));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21)) return;
@@ -23957,7 +23960,7 @@ afterHierSetSwitch21:
     call.leave(s4, 0);
     call.leave(s0, call.read<uint32_t>(call.sp() + 0x40));
     call.leave(s1, 0x1320);
-    call.leave(v0, call.read<uint32_t>(sym::uiDifficulty));
+    call.leave(v0, sdata->uiDifficulty);
 loopVolumeToFontSetColor:
     call.leave(a0, 0);
     if (call.reg64(s4) != call.reg64(v0))
@@ -24033,7 +24036,7 @@ afterFontSpritePrintCentered4:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 3);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::uiDifficulty));
+        call.leave(v0, sdata->uiDifficulty);
         if (c)
         {
             if (call.checkpoint(32, kLoopVolumeToFontSetColor)) return;
@@ -24041,7 +24044,7 @@ afterFontSpritePrintCentered4:
         }
     }
     call.leave(v1, 0x4f0000);
-    call.leave(v0, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v0, sdata->options_main_line);
     call.leave(a0, 1);
     call.leave(s1, call.reg(v1) - 0x4cb0);
     if (call.reg64(v0) != call.reg64(a0))
@@ -24115,7 +24118,7 @@ afterFontSetCursorAtSubPixel15:
     if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered5)) return;
 afterFontSpritePrintCentered5:
     call.leave(s1, 0x1720);
-    call.leave(v0, call.read<uint32_t>(sym::uiMono));
+    call.leave(v0, sdata->uiMono);
 loopSettingsToFontSetColor:
     call.leave(a0, 0);
     if (call.reg64(s4) != call.reg64(v0))
@@ -24189,28 +24192,28 @@ afterFontSpritePrintCentered6:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 2);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::uiMono));
+        call.leave(v0, sdata->uiMono);
         if (c)
         {
             if (call.checkpoint(32, kLoopSettingsToFontSetColor)) return;
             goto loopSettingsToFontSetColor;
         }
     }
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
-    call.leave(v1, call.read<uint32_t>(sym::nextScreen));
+    call.leave(v0, sdata->x_btn);
+    call.leave(v1, sdata->nextScreen);
     if (call.reg64(v0) == 0)
         goto mainBack;
     call.leave(v0, 0x14);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::transitioning));
+        call.leave(v0, sdata->transitioning);
         if (c)
             goto mainBack;
     }
     call.leave(s0, 1);
     {
         const bool c = call.reg64(v0) == call.reg64(s0);
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto mainBack;
     }
@@ -24222,15 +24225,15 @@ afterFontSpritePrintCentered6:
 afterPlayShellSFXSound9:
      if (call.callGuest(8, kAcceptOptionsSettings, kAfterAcceptOptionsSettings)) return;
 afterAcceptOptionsSettings:
-    call.write<uint32_t>(sym::still_processing_x_main_options, call.reg(s0));
-    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    sdata->still_processing_x_main_options = call.reg(s0);
+    sdata->flashEnable = call.reg(s0);
+    sdata->buttonToFlash = call.reg(s0);
     goto mainBackToTimerGetFieldCount;
 mainBack:
-    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(v0, sdata->triangle_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto mainBackReadSquareBtn;
     }
@@ -24255,55 +24258,55 @@ afterPlayShellSFXSound10:
     call.leave(t7, call.read<uint32_t>(call.reg(a0) + 4));
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
     call.leave(s3, call.read<uint32_t>(call.reg(v0) + 0x6b80)); // uiControls_restore
-    call.leave(t1, call.read<uint32_t>(sym::uiMono_restore));
+    call.leave(t1, sdata->uiMono_restore);
     call.leave(v0, call.reg(a2) + 0x6b60); // uiControls
-    call.leave(t2, call.read<uint32_t>(sym::uiSFXVolume_restore));
-    call.leave(t3, call.read<uint32_t>(sym::uiMusicVolume_restore));
-    call.leave(t4, call.read<uint32_t>(sym::uiAmbient_restore));
+    call.leave(t2, sdata->uiSFXVolume_restore);
+    call.leave(t3, sdata->uiMusicVolume_restore);
+    call.leave(t4, sdata->uiAmbient_restore);
     call.write<uint32_t>(call.reg(a3) + 0x6b70, call.reg(s1)); // uiVibrator
     call.write<uint32_t>(call.reg(a1) + 0xc, call.reg(s0));
-    call.leave(t0, call.read<uint32_t>(sym::uiDifficulty_restore));
+    call.leave(t0, sdata->uiDifficulty_restore);
     call.write<uint32_t>(call.reg(a2) + 0x6b60, call.reg(s3)); // uiControls
-    call.write<uint32_t>(sym::uiMono, call.reg(t1));
-    call.write<uint32_t>(sym::uiSFXVolume, call.reg(t2));
-    call.write<uint32_t>(sym::uiMusicVolume, call.reg(t3));
-    call.write<uint32_t>(sym::uiAmbient, call.reg(t4));
+    sdata->uiMono = call.reg(t1);
+    sdata->uiSFXVolume = call.reg(t2);
+    sdata->uiMusicVolume = call.reg(t3);
+    sdata->uiAmbient = call.reg(t4);
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(s2));
-    call.write<uint32_t>(sym::uiDifficulty, call.reg(t0));
+    sdata->uiDifficulty = call.reg(t0);
     call.write<uint32_t>(call.reg(v0) + 4, call.reg(t5));
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t6));
     call.write<uint32_t>(call.reg(a1) + 4, call.reg(t7));
     call.write<uint32_t>(call.reg(a1) + 8, call.reg(v1));
     if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions2)) return;
 afterSetSliderPositions2:
-    f[12] = call.read<uint32_t>(sym::amb_r);
+    f[12] = sdata->amb_r;
     f[13] = f[12];
     f[14] = f[12];
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient4)) return;
 afterViewSetAmbient4:
     call.leave(v1, 1);
     call.leave(v0, 2);
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v0));
-    call.write<uint32_t>(sym::still_processing_triangle, call.reg(v1));
-    call.write<uint32_t>(sym::flashEnable, call.reg(v1));
+    sdata->buttonToFlash = call.reg(v0);
+    sdata->still_processing_triangle = call.reg(v1);
+    sdata->flashEnable = call.reg(v1);
 mainBackToTimerGetFieldCount:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3)) return;
 afterTimerGetFieldCount3:
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    sdata->delayStartTime = call.reg(v0);
     goto restoreRa;
 mainBackReadSquareBtn:
-    call.leave(v0, call.read<uint32_t>(sym::square_btn));
+    call.leave(v0, sdata->square_btn);
     call.leave(s0, 1);
     if (call.reg64(v0) == 0)
         goto restoreRa;
     call.leave(v0, 0x370);
     call.leave(v1, 0x400);
     call.leave(a0, 0x18);
-    call.write<uint32_t>(sym::uiSFXVolume, call.reg(v0));
-    call.write<uint32_t>(sym::uiMusicVolume, call.reg(v1));
-    call.write<uint32_t>(sym::uiAmbient, call.reg(a0));
-    call.write<uint32_t>(sym::uiDifficulty, call.reg(s0));
-    call.write<uint32_t>(sym::uiMono, 0);
+    sdata->uiSFXVolume = call.reg(v0);
+    sdata->uiMusicVolume = call.reg(v1);
+    sdata->uiAmbient = call.reg(a0);
+    sdata->uiDifficulty = call.reg(s0);
+    sdata->uiMono = 0;
     if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions3)) return;
 afterSetSliderPositions3:
     call.leave(v0, 3);
@@ -24315,7 +24318,7 @@ controls:
         if (c)
             goto brightnessReadUiAmbient;
     }
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(a1, 0x4f0000);
     call.leave(at, 0x447a0000); // 1000.0f
     f[0] = call.reg(at);
@@ -24350,7 +24353,7 @@ controls:
     call.leave(a0, 0);
     if (call.callGuest(8, kBlankSliders, kAfterBlankSliders3)) return;
 afterBlankSliders3:
-    call.leave(v0, call.read<uint32_t>(sym::displayResetValues));
+    call.leave(v0, sdata->displayResetValues);
     call.leave(a1, 0x29);
     if (call.reg64(v0) != 0)
         goto brightness;
@@ -24399,7 +24402,7 @@ afterFontSpritePrintCentered7:
     call.leave(s5, call.sp() + 0x10);
     call.leave(s0, call.sp() + 0x20);
 loopControlLine:
-    call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(v0, sdata->whichControlConfigLine);
     call.leave(a0, 0);
     if (call.reg64(s4) != call.reg64(v0))
         goto controlsToFontSetColor;
@@ -24473,7 +24476,7 @@ controlsStep:
     call.leave(s1, call.reg(v0) + 0x6b60); // uiControls
     call.leave(s4, 0);
     call.leave(s0, 0x3c0);
-    call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(v0, sdata->whichControlConfigLine);
 loopControlsToFontSetColor:
     call.leave(a0, 0);
     if (call.reg64(s4) != call.reg64(v0))
@@ -24527,48 +24530,48 @@ afterFontSpritePrintCentered10:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 4);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+        call.leave(v0, sdata->whichControlConfigLine);
         if (c)
         {
             if (call.checkpoint(32, kLoopControlsToFontSetColor)) return;
             goto loopControlsToFontSetColor;
         }
     }
-    call.leave(v0, call.read<uint32_t>(sym::down_btn));
+    call.leave(v0, sdata->down_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+        call.leave(v0, sdata->whichControlConfigLine);
         if (c)
             goto controlsReadUpBtn;
     }
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 4);
-    call.write<uint32_t>(sym::whichControlConfigLine, call.reg(v0));
+    sdata->whichControlConfigLine = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto controlsReadShell2;
-    call.write<uint32_t>(sym::whichControlConfigLine, 0);
+    sdata->whichControlConfigLine = 0;
 controlsReadShell2:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 5);
     goto controlsToPlayShellSFXSound;
 controlsReadUpBtn:
-    call.leave(v0, call.read<uint32_t>(sym::up_btn));
+    call.leave(v0, sdata->up_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+        call.leave(v0, sdata->whichControlConfigLine);
         if (c)
             goto controlsReadLeftBtn;
     }
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(sym::whichControlConfigLine, call.reg(v0));
+    sdata->whichControlConfigLine = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
         goto controlsReadShell3;
     call.leave(v0, 3);
-    call.write<uint32_t>(sym::whichControlConfigLine, call.reg(v0));
+    sdata->whichControlConfigLine = call.reg(v0);
 controlsReadShell3:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 6);
@@ -24576,9 +24579,9 @@ controlsToPlayShellSFXSound:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound11)) return;
 afterPlayShellSFXSound11:
-    call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(v0, sdata->whichControlConfigLine);
     call.leave(v1, call.reg(s3) + 0x6b60);
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x324));
@@ -24588,10 +24591,10 @@ afterHierSetSwitch22:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
     goto restore;
 controlsReadLeftBtn:
-    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, sdata->left_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+        call.leave(v0, sdata->whichControlConfigLine);
         if (c)
             goto controlsReadRightBtn;
     }
@@ -24611,8 +24614,8 @@ controlsReadLeftBtn:
     }
      goto controlsReadShell5;
 controlsReadRightBtn:
-    call.leave(v0, call.read<uint32_t>(sym::right_btn));
-    call.leave(a1, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(v0, sdata->right_btn);
+    call.leave(a1, sdata->whichControlConfigLine);
     if (call.reg64(v0) == 0)
         goto controlsReadCircleBtn;
     call.leave(v1, call.reg(s3) + 0x6b60);
@@ -24646,13 +24649,13 @@ controlsReadShell5:
 controlsReadShell6:
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v1, call.reg(s3) + 0x6b60);
-    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a2, sdata->shell);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.read<uint32_t>(call.reg(v0)));
     call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x324));
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23)) return;
 afterHierSetSwitch23:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 6);
@@ -24662,10 +24665,10 @@ afterPlayShellSFXSound12:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
     goto restore;
 controlsReadCircleBtn:
-    call.leave(v0, call.read<uint32_t>(sym::circle_btn));
+    call.leave(v0, sdata->circle_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+        call.leave(v0, sdata->whichControlConfigLine);
         if (c)
             goto controlsReadXBtn;
     }
@@ -24685,7 +24688,7 @@ controlsReadShell7:
         goto controlsReadShell8;
     }
 controlsReadShell8:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
     call.leave(a1, 6);
@@ -24696,10 +24699,10 @@ afterPlayShellSFXSound13:
     call.leave(v1, 4);
     goto brightnessWriteFlashEnable3;
 controlsReadXBtn:
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    call.leave(v0, sdata->x_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto controlsReadTriangleBtn;
     }
@@ -24710,8 +24713,8 @@ controlsReadXBtn:
     call.leave(s0, 1);
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound14)) return;
 afterPlayShellSFXSound14:
-    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    sdata->flashEnable = call.reg(s0);
+    sdata->buttonToFlash = call.reg(s0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4)) return;
 afterTimerGetFieldCount4:
     call.leave(v1, call.reg(s3) + 0x6b60);
@@ -24731,8 +24734,8 @@ afterTimerGetFieldCount4:
     call.write<uint32_t>(call.reg(t0) + 0x6b90, call.reg(t2)); // uiVibrator_restore
     call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(t1));
     call.write<uint32_t>(call.reg(a3) + 0x6b80, call.reg(t7)); // uiControls_restore
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
-    call.write<uint32_t>(sym::still_processing_x_controls, call.reg(s0));
+    sdata->delayStartTime = call.reg(v0);
+    sdata->still_processing_x_controls = call.reg(s0);
     call.write<uint32_t>(call.reg(a1) + 0xc, call.reg(t6));
     call.write<uint32_t>(call.reg(a1) + 4, call.reg(t3));
     call.write<uint32_t>(call.reg(a1) + 8, call.reg(t4));
@@ -24740,11 +24743,11 @@ afterTimerGetFieldCount4:
     call.write<uint32_t>(call.reg(a2) + 8, call.reg(v1));
     goto restoreRa;
 controlsReadTriangleBtn:
-    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(v0, sdata->triangle_btn);
     call.leave(v1, 0x480000);
     if (call.reg64(v0) == 0)
         goto controlsReadSquareBtn;
-    call.leave(a2, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(a2, sdata->whichControlConfigLine);
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x6b80));
     call.leave(v0, call.reg(v1) + 0x6b80);
     call.leave(a3, call.read<uint32_t>(call.reg(v0) + 0xc));
@@ -24757,7 +24760,7 @@ controlsReadTriangleBtn:
     call.leave(v0, call.reg(t1) + 0x6b90); // uiVibrator_restore
     call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(a3));
     call.leave(a2, call.reg(a2) + call.reg(s0));
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(s1, 1);
     call.leave(a3, call.read<uint32_t>(call.reg(t1) + 0x6b90)); // uiVibrator_restore
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
@@ -24804,7 +24807,7 @@ afterFontSetCharSizesInSubPixels17:
     call.leave(a2, 0xf0);
     if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel20)) return;
 afterFontSetCursorAtSubPixel20:
-    call.leave(v1, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(v1, sdata->whichControlConfigLine);
     call.leave(a0, 0);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(s0));
@@ -24816,22 +24819,22 @@ afterFontSetCursorAtSubPixel20:
 afterFontSpritePrintCentered11:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5)) return;
 afterTimerGetFieldCount5:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    sdata->delayStartTime = call.reg(v0);
     call.leave(a0, call.reg(v1) + call.reg(a0));
-    call.write<uint32_t>(sym::displayResetValues, call.reg(s1));
+    sdata->displayResetValues = call.reg(s1);
     call.leave(a1, 3);
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound15)) return;
 afterPlayShellSFXSound15:
     call.leave(v0, 2);
     goto controlsWriteFlashEnable;
 controlsReadSquareBtn:
-    call.leave(v0, call.read<uint32_t>(sym::square_btn));
+    call.leave(v0, sdata->square_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto restoreRa;
     }
@@ -24854,8 +24857,8 @@ afterPlayShellSFXSound16:
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(s1));
     if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions4)) return;
 afterSetSliderPositions4:
-    call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, sdata->whichControlConfigLine);
+    call.leave(v1, sdata->shell);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x324));
@@ -24864,8 +24867,8 @@ afterSetSliderPositions4:
 afterHierSetSwitch25:
     call.leave(v0, 3);
 controlsWriteFlashEnable:
-    call.write<uint32_t>(sym::flashEnable, call.reg(s1));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v0));
+    sdata->flashEnable = call.reg(s1);
+    sdata->buttonToFlash = call.reg(v0);
     goto restoreRa;
 brightness:
     call.leave(s6, 0x480000);
@@ -24873,13 +24876,13 @@ brightness:
 afterTimerGetFieldCount6:
     call.leave(at, 0x41800000); // 16.0f
     f[20] = call.reg(at);
-    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(v1, sdata->delayStartTime);
     call.leave(a0, 0);
     call.leave(a1, 0x60);
     call.leave(a2, 0x4c);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     call.leave(a3, 0x36);
-    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    sdata->delayElapsedTime = call.reg(v0);
     f[21] = f[20];
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor19)) return;
 afterFontSetColor19:
@@ -25045,7 +25048,7 @@ afterFontSpritePrintCentered15:
         if (call.checkpoint(32, kLoopBrightnessToFontSetColor2)) return;
         goto loopBrightnessToFontSetColor2;
     }
-    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = sdata->delayElapsedTime;
     f[1] = bozo::ps2f::fromInt(f[1]);
     call.leave(at, 0x42700000); // 60.0f
     f[0] = call.reg(at);
@@ -25061,11 +25064,11 @@ brightnessReadUiAmbient:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
     if (call.reg64(v1) != call.reg64(v0))
         goto restore;
-    f[0] = call.read<uint32_t>(sym::uiAmbient);
+    f[0] = sdata->uiAmbient;
     f[0] = bozo::ps2f::fromInt(f[0]);
     call.leave(at, 0x41c00000); // 24.0f
     f[2] = call.reg(at);
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(at, 0x41000000); // 8.0f
     f[1] = call.reg(at);
     f[0] = bozo::fdiv(ctx, f[0], f[2]);
@@ -25076,7 +25079,7 @@ brightnessReadUiAmbient:
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x334));
     call.write<uint32_t>(call.reg(v0) + 0x10, f[3]);
     f[1] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(sym::uiBrightnessFactor, f[0]);
+    sdata->uiBrightnessFactor = f[0];
     f[0] = bozo::ps2f::toInt(f[1]);
     call.leave(a1, f[0]);
     call.leave(s0, 0x4f0000);
@@ -25149,21 +25152,21 @@ afterFontSpritePrint5:
     call.leave(a0, 1);
     if (call.callGuest(8, kBlankSliders, kAfterBlankSliders4)) return;
 afterBlankSliders4:
-    call.leave(v0, call.read<uint32_t>(sym::shell));
-    call.leave(v1, call.read<uint32_t>(sym::displayResetValues));
+    call.leave(v0, sdata->shell);
+    call.leave(v1, sdata->displayResetValues);
     call.leave(s0, call.reg(v0) + 0x45d0);
     if (call.reg64(v1) != 0)
         goto brightnessToTimerGetFieldCount2;
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount7)) return;
 afterTimerGetFieldCount7:
-    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(v1, sdata->delayStartTime);
     call.leave(at, 0x42700000); // 60.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    sdata->delayElapsedTime = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto brightnessStep2;
     call.leave(a0, 0);
@@ -25269,71 +25272,71 @@ brightnessWriteUiAmbient2:
     call.leave(v0, f[0]);
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    call.write<uint32_t>(sym::uiAmbient, call.reg(v0));
+    sdata->uiAmbient = call.reg(v0);
     f[0] = bozo::fdiv(ctx, f[0], f[2]);
-    call.write<uint32_t>(sym::uiBrightnessFactor, f[0]);
+    sdata->uiBrightnessFactor = f[0];
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
         goto brightnessReadXBtn;
-    call.write<uint32_t>(sym::uiAmbient, 0);
+    sdata->uiAmbient = 0;
     goto brightnessReadXBtn2;
 brightnessReadXBtn:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 49);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::x_btn));
+        call.leave(v0, sdata->x_btn);
         if (c)
             goto brightnessWriteFlashEnable;
     }
     call.leave(v0, 0x30);
-    call.write<uint32_t>(sym::uiAmbient, call.reg(v0));
+    sdata->uiAmbient = call.reg(v0);
 brightnessReadXBtn2:
-    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    call.leave(v0, sdata->x_btn);
 brightnessWriteFlashEnable:
     call.leave(s0, 1);
     if (call.reg64(v0) == 0)
         goto brightnessReadTriangleBtn;
-    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    sdata->flashEnable = call.reg(s0);
+    sdata->buttonToFlash = call.reg(s0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount8)) return;
 afterTimerGetFieldCount8:
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
-    call.write<uint32_t>(sym::still_processing_x_brightness, call.reg(s0));
+    sdata->delayStartTime = call.reg(v0);
+    sdata->still_processing_x_brightness = call.reg(s0);
     goto restoreRa;
 brightnessReadTriangleBtn:
-    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
-    f[12] = call.read<uint32_t>(sym::amb_r);
+    call.leave(v0, sdata->triangle_btn);
+    f[12] = sdata->amb_r;
     if (call.reg64(v0) == 0)
         goto brightnessReadSquareBtn;
     call.leave(s0, 1);
-    call.leave(v0, call.read<uint32_t>(sym::uiAmbient_restore));
+    call.leave(v0, sdata->uiAmbient_restore);
     f[13] = f[12];
     f[14] = f[12];
-    call.write<uint32_t>(sym::uiAmbient, call.reg(v0));
+    sdata->uiAmbient = call.reg(v0);
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient5)) return;
 afterViewSetAmbient5:
      if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions6)) return;
 afterSetSliderPositions6:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount9)) return;
 afterTimerGetFieldCount9:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(a0, 0x10000);
     call.leave64(a0, call.reg64(a0) | 0xa144ull);
-    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    sdata->delayStartTime = call.reg(v0);
     call.leave(a0, call.reg(v1) + call.reg(a0));
-    call.write<uint32_t>(sym::displayResetValues, call.reg(s0));
+    sdata->displayResetValues = call.reg(s0);
     call.leave(a1, 3);
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound17)) return;
 afterPlayShellSFXSound17:
     call.leave(v0, 2);
 brightnessWriteFlashEnable2:
-    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v0));
+    sdata->flashEnable = call.reg(s0);
+    sdata->buttonToFlash = call.reg(v0);
     goto restoreRa;
 brightnessReadSquareBtn:
-    call.leave(v0, call.read<uint32_t>(sym::square_btn));
+    call.leave(v0, sdata->square_btn);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::shell));
+        call.leave(v0, sdata->shell);
         if (c)
             goto restoreRa;
     }
@@ -25344,12 +25347,12 @@ brightnessReadSquareBtn:
     if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound18)) return;
 afterPlayShellSFXSound18:
     call.leave(v0, 0x18);
-    call.write<uint32_t>(sym::uiAmbient, call.reg(v0));
+    sdata->uiAmbient = call.reg(v0);
     if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions7)) return;
 afterSetSliderPositions7:
-    call.leave(v1, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(v1, sdata->whichControlConfigLine);
     call.leave(v0, 0x480000);
-    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, sdata->shell);
     call.leave(v0, call.reg(v0) + 0x6b60); // uiControls
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -25360,27 +25363,27 @@ afterHierSetSwitch27:
     call.leave(v0, 1);
     call.leave(v1, 3);
 brightnessWriteFlashEnable3:
-    call.write<uint32_t>(sym::flashEnable, call.reg(v0));
-    call.write<uint32_t>(sym::buttonToFlash, call.reg(v1));
+    sdata->flashEnable = call.reg(v0);
+    sdata->buttonToFlash = call.reg(v1);
     goto restoreRa;
 brightnessToTimerGetFieldCount2:
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount10)) return;
 afterTimerGetFieldCount10:
-    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(v1, sdata->delayStartTime);
     call.leave(at, 0x42700000); // 60.0f
     f[1] = call.reg(at);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    sdata->delayElapsedTime = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto restoreRa;
     call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x20));
 brightnessWriteDisplayResetValues:
-    call.write<uint32_t>(sym::displayResetValues, 0);
+    sdata->displayResetValues = 0;
     call.write<uint32_t>(call.reg(v0) + 0x10, 0);
-    call.write<uint32_t>(sym::options_subScreen, 0);
+    sdata->options_subScreen = 0;
 restoreRa:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
 restore:

@@ -1,5 +1,7 @@
 // TMB decompilation: helicop, the helicopter. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -136,7 +138,7 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
         call.move(s0, a0);
         call.leave(a1, call.read<uint32_t>(sym::PICKUP_CYCLE));
         call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0xa8));
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(v1, game);
         call.write<uint32_t>(call.reg(s0) + 8, 0);
         call.leave(a2, call.reg(a2) + 0x10);
@@ -153,7 +155,7 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe4));
     call.write<uint32_t>(call.reg(s0) + 4, number);
     call.leave(v1, call.reg(v1) + kPickupRecords);
-    call.leave(a3, call.read<uint32_t>(sym::game) + call.reg(v1));
+    call.leave(a3, sdata->game + call.reg(v1));
     call.write<uint32_t>(call.reg(s0), call.reg(a3));
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(kSetSwitch);
@@ -282,7 +284,7 @@ TMB_ROUTINE(0x138eb8, "GetClosestPlayer__10Helicopter", calls, none)
     }
     {
         call.open64(0x60, {{s1, 0x10}, {ra, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(v1, game);
         call.leave(v0, game + kGamePage);
         call.move(s1, a0);
@@ -312,7 +314,7 @@ compare:
         call.leave(s4, kGamePage);
         if (!any)
             goto done;
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
     }
 next:
     call.leave(v1, call.reg(s2) << 2);
@@ -339,7 +341,7 @@ measured:
 stepped:
     {
         const bool again = more();
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (again)
         {
             if (call.checkpoint(32, kNext))
@@ -404,7 +406,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         if (type == 0x9c800000u)
         {
             call.leave(v1, word & 0x3f);
-            call.leave(a2, call.read<uint32_t>(sym::game));
+            call.leave(a2, sdata->game);
             if ((word & 0x3f) == 3)
             {
                 call.leave(v1, call.reg(a0) + 0x710);
@@ -424,7 +426,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
             return;
         }
         call.leave(v0, 0x9c7c0000u);
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(a3, game);
         if (type == 0x9c7c0000u)
         {
@@ -690,7 +692,7 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
         call.leave(t1, 8);
         bozo::div(ctx->hi, ctx->lo, cycle, 3); // a constant divisor: the original's division trap never fires
         call.write<uint32_t>(call.reg(s1) + 8, cycle);
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(a1, call.read<uint32_t>(call.reg(s1) + 4));
         call.leave(a3, game + 0x1b0000);
         call.leave(a0, game + 0x19be40);
@@ -976,7 +978,7 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
             return finish();
         const uint32_t object = call.read<uint32_t>(call.reg(s0) + 0xa8);
         f[12] = f[20];
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         f[13] = f[21];
         call.leave(a3, object + 0x60);
         call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xe0));
@@ -1080,7 +1082,7 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
         call.write<uint8_t>(self + 6, 0);
         call.leave(a0, -1);
         const uint32_t table = call.read<uint32_t>(self + 0xd4);
-        const uint32_t start = call.read<uint32_t>(sym::currentStartPt);
+        const uint32_t start = sdata->currentStartPt;
         call.write<uint32_t>(self + 8, 3);
         call.write<uint32_t>(self + 0xb0, 0xffffffffu);
         call.leave(v0, table + start);
@@ -1090,12 +1092,12 @@ TMB_ROUTINE(0x139390, "Regen__10Helicopter", calls, none)
         call.write<uint32_t>(self + 0x14, 0);
         call.leave(a2, call.read<uint8_t>(call.reg(v0)));
         call.write<uint32_t>(self + 0xac, call.reg(a2));
-        call.write<uint32_t>(sym::currentStartPt, start + 1);
+        sdata->currentStartPt = start + 1;
         call.leave(v0, static_cast<int8_t>(call.read<uint8_t>(self + 0xd0)));
         const bool inside = static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0));
         call.leave(v1, inside ? 1 : 0);
         if (!inside)
-            call.write<uint32_t>(sym::currentStartPt, 0);
+            sdata->currentStartPt = 0;
         call.leave(a1, 0x30);
         call.leave(a0, call.read<uint32_t>(self + 0xa8) + 0x10);
         call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), 0x30));
@@ -1253,13 +1255,13 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
         [[fallthrough]];
     case kSounded:
     {
-        const uint32_t hit = call.read<uint32_t>(sym::numHelisHit) + 1;
+        const uint32_t hit = sdata->numHelisHit + 1;
         call.leave(v0, hit);
         call.leave(v1, 10);
-        call.write<uint32_t>(sym::numHelisHit, hit);
+        sdata->numHelisHit = hit;
         if (hit != 10)
             return finish();
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         call.move(a1, s1);
         call.leave(a2, call.sp());
         if (call.callGuest(8, kIsInteractive, kChecked))
@@ -1269,7 +1271,7 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
     case kChecked:
     {
         const bool interactive = call.reg64(v0) != 0;
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(a1, game);
         if (!interactive)
             return finish();
@@ -1326,7 +1328,7 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
         call.leave(s1, call.reg(s1) - call.reg(v1));
         call.leave(a3, call.read<uint32_t>(vehicle + 0x20c0));
         call.leave(v0, 0x1e - call.reg(s1));
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         const bool small = static_cast<int64_t>(call.reg64(v0)) < 13;
         call.leave(v1, small ? 1 : 0);
         call.leave(a1, 0xa9);
@@ -1436,7 +1438,7 @@ nextHeli:
 zeroed:
     {
         f[2] = bozo::ps2f::fromInt(call.reg(s5));
-        const uint32_t game = call.read<uint32_t>(sym::game);
+        const uint32_t game = sdata->game;
         call.leave(v1, 0x1b0000);
         call.leave(a0, call.reg(s2) - 0x660);
         call.leave(v0, game + 0x1b0000);
@@ -1613,7 +1615,7 @@ listed:
         call.leave(v0, call.read<uint32_t>(heli + 0xa8));
         call.write<uint8_t>(call.reg(v0) + 0xd, static_cast<uint8_t>(call.reg(s5)));
         call.leave(a3, call.read<uint32_t>(heli + 0xa8) + 0x10);
-        call.leave(a0, call.read<uint32_t>(sym::interactives));
+        call.leave(a0, sdata->interactives);
         if (call.callGuest(8, kAddInteractive, kAdded))
             return;
     }
@@ -1624,7 +1626,7 @@ added:
         call.leave64(a1, 0xfffffffffffc007full);
         call.leave(v0, (call.reg(v0) & 0x7ff) << 7);
         call.leave(a2, call.read<uint32_t>(object));
-        call.leave(a0, call.read<uint32_t>(sym::game));
+        call.leave(a0, sdata->game);
         const uint32_t word = (call.read<uint32_t>(call.reg(a2)) & 0xfffc007fu) | call.reg(v0);
         call.leave(v1, word);
         call.write<uint32_t>(call.reg(a2), word);
@@ -2550,7 +2552,7 @@ rise:
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     call.write<uint32_t>(call.reg(s1) + 0x38, f[0]);
 climb:
-    call.leave(v0, call.read<uint32_t>(sym::o__tmp_0_817));
+    call.leave(v0, sdata->o__tmp_0_817);
     if (call.reg64(v0) != 0)
     {
         f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
@@ -2559,9 +2561,9 @@ climb:
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x98);
     call.leave(v0, 1);
     f[1] = call.read<uint32_t>(0x4f80c0); // 0.0244444f
-    call.write<uint32_t>(sym::o__tmp_0_817, call.reg(v0));
+    sdata->o__tmp_0_817 = call.reg(v0);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(sym::MAX_V_816, f[0]);
+    sdata->MAX_V_816 = f[0];
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
 move:
     call.move(a0, sp);
@@ -2609,7 +2611,7 @@ progress2:
     f[1] = bozo::fmul(ctx, f[6], f[1]);
     f[3] = call.read<uint32_t>(call.reg(s1) + 0x48);
     f[2] = bozo::fmul(ctx, f[6], f[2]);
-    call.leave(a0, call.read<uint32_t>(sym::locatorEnable));
+    call.leave(a0, sdata->locatorEnable);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     f[3] = bozo::fmul(ctx, f[6], f[3]);
     f[0] = call.read<uint32_t>(call.reg(v0));

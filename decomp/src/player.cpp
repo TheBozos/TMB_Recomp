@@ -1,6 +1,8 @@
 // TMB decompilation: player, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -181,7 +183,7 @@ padFound:
     call.write<uint32_t>(call.reg(v1) + 0x7b4, call.reg(v0));
     if (call.callGuest(8, kVehicleInit, kVehicleReady)) return;
 vehicleReady:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(v1) + call.reg(v0));
@@ -244,7 +246,7 @@ combo:
     call.write<uint32_t>(call.reg(s1) + 0x3f4, f[0]);
     if (call.callGuest(8, kComboInit, kComboReady)) return;
 comboReady:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.move(a1, s1);
     call.leave(a2, 0xffffffff);
     if (call.callGuest(8, kGameGetStartPoint, kPlaced)) return;
@@ -604,7 +606,7 @@ combo34Cleared:
     call.leave(v1, call.read<uint8_t>((call.reg(s0) + 0x591)));
     goto checkShoulders;
 combo5:
-    call.leave(v0, call.read<uint32_t>(sym::DROP_MINE_CHARGE_UP));
+    call.leave(v0, sdata->DROP_MINE_CHARGE_UP);
     call.leave(a1, 4);
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2000));
     call.leave(a0, 1);
@@ -682,7 +684,7 @@ checkJump:
         goto checkSteer;
     }
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2214));
-    call.leave(v0, call.read<uint32_t>(sym::JUMP_ENERGY));
+    call.leave(v0, sdata->JUMP_ENERGY);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     call.move(a0, s0);
     if (call.reg64(v0) == 0)
@@ -691,7 +693,7 @@ checkJump:
     if (call.callGuest(8, kVehicleInitJump, kJumped)) return;
 jumped:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2214));
-    call.leave(v1, call.read<uint32_t>(sym::JUMP_ENERGY));
+    call.leave(v1, sdata->JUMP_ENERGY);
     call.leave(v0, call.reg(v0) - call.reg(v1));
     call.write<uint32_t>(call.reg(s0) + 0x2214, call.reg(v0));
 noJump:
@@ -1577,7 +1579,7 @@ readRight:
     if (call.reg64(s1) == 0)
         goto view3;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x585))));
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) == 0)
         goto view3;
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20c0));
@@ -1596,7 +1598,7 @@ view1:
         call.leave(v1, call.read<uint8_t>((call.reg(s0) + 0x585)));
         goto view3;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
@@ -1610,7 +1612,7 @@ view1:
 view2:
     call.leave(v1, call.read<uint8_t>((call.reg(s0) + 0x585)));
 view3:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v1) == 0)
         goto view6;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x597))));
@@ -1624,7 +1626,7 @@ view3:
     call.move(a1, s2);
     if (call.callGuest(8, kInputGetInput, kReadSplit)) return;
 readSplit:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     if (call.reg64(v0) == 0)
         goto view4;
     call.leave(v0, 0x1a0000);
@@ -1645,7 +1647,7 @@ readSplit:
     call.leave(a1, 0);
     if (call.callGuest(8, kViewToggleSplitScreen, kSplitToggled)) return;
 splitToggled:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     goto view6;
 view4:
     call.leave(a0, 0x20);
@@ -1657,18 +1659,18 @@ readWeaponDisplay:
         goto view5;
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20c0));
     call.leave(v0, 0x1a0000);
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave64(v0, call.reg64(v0) | 0xbe50ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(a0, call.reg(a1) + call.reg(a0));
     if (call.callGuest(8, kToggleWeaponDisplay, kWeaponDisplayToggled)) return;
 weaponDisplayToggled:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     goto view6;
 view5:
     call.write<uint8_t>(call.reg(s0) + 0x585, 0);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
 view6:
     call.leave(v0, 0x1b0000);
 checkPause:

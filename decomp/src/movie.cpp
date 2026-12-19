@@ -1,6 +1,9 @@
 // TMB decompilation: movie, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -12,8 +15,8 @@ using tmb::decomp::Call;
 TMB_ROUTINE(0x1df878, "_GLOBAL_$I$movieRequested", leaf, v0)
 {
     const int32_t infile = call.read<int32_t>(sym::infile);
-    call.write<int32_t>(sym::writerest, static_cast<int32_t>(infile));
-    call.write<int32_t>(sym::readrest, static_cast<int32_t>(infile));
+    sdata->writerest = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(infile)));
+    sdata->readrest = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(infile)));
     call.ret(0x4c0000u);
 
     // The registers the original leaves.
@@ -108,7 +111,7 @@ TMB_ROUTINE(0x1df4c8, "isAudioOK__Fv", calls, none)
     {
     case 0:
         call.open64(0x10, {{ra, 0}});
-        call.leave(v0, call.read<uint32_t>(sym::isWithAudio));
+        call.leave(v0, sdata->isWithAudio);
         if (call.reg64(v0) == 0)
         {
             call.leave(v0, 1);
@@ -174,7 +177,7 @@ TMB_ROUTINE(0x1ded38, "playMpegMovie__FPc", calls, none)
             return;
         [[fallthrough]];
     case kInitialized:
-        call.leave(a1, call.read<uint32_t>(sym::readBuf));
+        call.leave(a1, sdata->readBuf);
         call.leave(a0, sym::videoDec);
         call.leave(a2, sym::infile);
         if (call.callGuest(8, kReadMpeg, kRead))
@@ -211,10 +214,10 @@ TMB_ROUTINE(0x1deda0, "playMpegMovieWithDB__FPcbi", calls, none)
     {
     case 0:
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
-        call.write<uint32_t>(sym::isWithAudio, call.arg(1));
+        sdata->isWithAudio = call.arg(1);
         call.move(s1, a0);
         call.leave(a0, sym::voBuf);
-        call.write<uint32_t>(sym::gAllowInteruption, call.arg(2));
+        sdata->gAllowInteruption = call.arg(2);
         if (call.callGuest(8, kVoBufReset, kReset))
             return;
         [[fallthrough]];
@@ -241,11 +244,11 @@ TMB_ROUTINE(0x1deda0, "playMpegMovieWithDB__FPcbi", calls, none)
         const uint32_t rest = call.read<uint32_t>(call.reg(s0) + 0x4b20); // infile
         call.leave(v0, rest);
         call.leave(a0, 1);
-        call.write<uint32_t>(sym::isStarted, 0);
-        call.write<uint32_t>(sym::readrest, rest);
-        call.write<uint32_t>(sym::isPaused, 0);
-        call.write<uint32_t>(sym::flushedBuffers, 0);
-        call.write<uint32_t>(sym::writerest, rest);
+        sdata->isStarted = 0;
+        sdata->readrest = rest;
+        sdata->isPaused = 0;
+        sdata->flushedBuffers = 0;
+        sdata->writerest = rest;
         if (call.callGuest(8, kUpdateDecoding, kUpdated))
             return;
     }
@@ -254,7 +257,7 @@ TMB_ROUTINE(0x1deda0, "playMpegMovieWithDB__FPcbi", calls, none)
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4b20));
         call.leave(v1, 1);
         call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
-        call.write<uint32_t>(sym::movieRequested, call.reg(v1));
+        sdata->movieRequested = call.reg(v1);
         return;
     default:
         return;
@@ -375,7 +378,7 @@ TMB_ROUTINE(0x1dee30, "updateMpegMovieDecoding__Fb", calls, none)
         return;
     }
     call.open64(0x70, {{s4, 0x50}, {s2, 0x30}, {s0, 0x10}, {s1, 0x20}});
-    call.leave(v0, call.read<uint32_t>(sym::gAllowInteruption));
+    call.leave(v0, sdata->gAllowInteruption);
     call.leave(s4, 1);
     call.leave(s2, 0x4c0000);
     call.move(s0, s4);
@@ -393,7 +396,7 @@ afterVideoDecGetState1:
         goto running;
      if (call.callGuest(8, kEndDisplay, kAfterEndDisplay1)) return;
 afterEndDisplay1:
-    call.leave(v0, call.read<uint32_t>(sym::isWithAudio));
+    call.leave(v0, sdata->isWithAudio);
     call.leave(a0, 0x4c0000);
     if (call.reg64(v0) == 0)
         goto afterEndDisplay2;
@@ -402,13 +405,13 @@ afterEndDisplay1:
 afterAudioDecReset1:
      goto afterEndDisplay2;
 running:
-    call.leave(v0, call.read<uint32_t>(sym::writerest));
+    call.leave(v0, sdata->writerest);
     if (call.reg64(s0) != 0)
         goto checkRest;
-    call.leave(v0, call.read<uint32_t>(sym::isStarted));
+    call.leave(v0, sdata->isStarted);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::isWithAudio));
+        call.leave(v0, sdata->isWithAudio);
         if (c)
             goto start;
     }
@@ -469,14 +472,14 @@ start:
     call.leave(a0, 1);
     if (call.callGuest(8, kStartDisplay, kAfterStartDisplay1)) return;
 afterStartDisplay1:
-    call.leave(v0, call.read<uint32_t>(sym::isWithAudio));
+    call.leave(v0, sdata->isWithAudio);
     call.leave(a0, 0x4c0000);
     if (call.reg64(v0) == 0)
         goto afterAudioDecStart1;
     call.leave(a0, call.reg(a0) + 0x4b48);
     if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart1)) return;
 afterAudioDecStart1:
-    call.write<uint32_t>(sym::isStarted, call.reg(s4));
+    sdata->isStarted = call.reg(s4);
     call.move(a0, s1);
     if (call.callGuest(8, kVideoDecIsFlushed, kAfterVideoDecIsFlushed2)) return;
 afterVideoDecIsFlushed2:
@@ -492,12 +495,12 @@ afterSwitchThread3:
     call.leave(a0, call.reg(s2) + 0x4a30);
     if (call.callGuest(8, kVideoDecAbort, kAfterVideoDecAbort2)) return;
 afterVideoDecAbort2:
-    call.leave(v0, call.read<uint32_t>(sym::writerest));
+    call.leave(v0, sdata->writerest);
 checkRest:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 5);
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::isStarted));
+        call.leave(v0, sdata->isStarted);
         if (c)
             goto checkStarted;
     }
@@ -505,14 +508,14 @@ checkRest:
     if (call.callGuest(8, kVideoDecGetState, kAfterVideoDecGetState4)) return;
 afterVideoDecGetState4:
     call.leave(v1, 3);
-    call.leave(a0, call.read<uint32_t>(sym::readBuf));
+    call.leave(a0, sdata->readBuf);
     if (call.reg64(v0) == call.reg64(v1))
         goto ended;
     call.move(a1, sp);
     if (call.callGuest(8, kReadBufBeginPut, kAfterReadBufBeginPut)) return;
 afterReadBufBeginPut:
     call.move(v1, v0);
-    call.leave(v0, call.read<uint32_t>(sym::readrest));
+    call.leave(v0, sdata->readrest);
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
         call.leave64(v0, 0 | 0xffffull);
@@ -528,24 +531,24 @@ afterReadBufBeginPut:
     call.leave(a2, 0x10000);
     if (call.callGuest(8, kStrFileRead, kAfterStrFileRead)) return;
 afterStrFileRead:
-    call.leave(a0, call.read<uint32_t>(sym::readBuf));
+    call.leave(a0, sdata->readBuf);
     call.move(a1, v0);
-    call.write<uint32_t>(sym::count2, call.reg(v0));
+    sdata->count2 = call.reg(v0);
     if (call.callGuest(8, kReadBufEndPut, kAfterReadBufEndPut)) return;
 afterReadBufEndPut:
-    call.leave(v1, call.read<uint32_t>(sym::readrest));
-    call.leave(v0, call.read<uint32_t>(sym::count2));
+    call.leave(v1, sdata->readrest);
+    call.leave(v0, sdata->count2);
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint32_t>(sym::readrest, call.reg(v1));
+    sdata->readrest = call.reg(v1);
 demux:
      if (call.callGuest(8, kSwitchThread, kAfterSwitchThread4)) return;
 afterSwitchThread4:
-    call.leave(a0, call.read<uint32_t>(sym::readBuf));
+    call.leave(a0, sdata->readBuf);
     call.leave64(a1, call.reg64(sp) | 0x4ull);
     if (call.callGuest(8, kReadBufBeginGet, kAfterReadBufBeginGet)) return;
 afterReadBufBeginGet:
     call.move(a2, v0);
-    call.leave(v0, call.read<uint32_t>(sym::readBuf));
+    call.leave(v0, sdata->readBuf);
     if (static_cast<int64_t>(call.reg64(a2)) <= 0)
         goto audio;
     call.leave(v1, 0x50000);
@@ -557,24 +560,24 @@ afterReadBufBeginGet:
     if (call.callGuest(8, kDemux207b68, kAfterDemux)) return;
 afterDemux:
     call.move(s0, v0);
-    call.leave(a0, call.read<uint32_t>(sym::readBuf));
+    call.leave(a0, sdata->readBuf);
     call.move(a1, s0);
     if (call.callGuest(8, kReadBufEndGet, kAfterReadBufEndGet)) return;
 afterReadBufEndGet:
-    call.leave(v1, call.read<uint32_t>(sym::writerest));
+    call.leave(v1, sdata->writerest);
     call.leave(v1, call.reg(v1) - call.reg(s0));
-    call.write<uint32_t>(sym::writerest, call.reg(v1));
+    sdata->writerest = call.reg(v1);
 audio:
-    call.leave(v0, call.read<uint32_t>(sym::isWithAudio));
+    call.leave(v0, sdata->isWithAudio);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::isStarted));
+        call.leave(v0, sdata->isStarted);
         if (c)
             goto checkStart;
     }
      if (call.callGuest(8, kProceedAudio, kAfterProceedAudio2)) return;
 afterProceedAudio2:
-    call.leave(v0, call.read<uint32_t>(sym::isStarted));
+    call.leave(v0, sdata->isStarted);
 checkStart:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v0) != 0)
@@ -594,7 +597,7 @@ afterIsAudioOK:
     call.leave(a0, 1);
     if (call.callGuest(8, kStartDisplay, kAfterStartDisplay2)) return;
 afterStartDisplay2:
-    call.leave(v0, call.read<uint32_t>(sym::isWithAudio));
+    call.leave(v0, sdata->isWithAudio);
     call.leave(a0, 0x4c0000);
     if (call.reg64(v0) == 0)
         goto afterAudioDecStart2;
@@ -602,21 +605,21 @@ afterStartDisplay2:
     if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart2)) return;
 afterAudioDecStart2:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::isStarted, call.reg(v0));
+    sdata->isStarted = call.reg(v0);
     goto afterSwitchThread6;
 ended:
-    call.leave(v0, call.read<uint32_t>(sym::isStarted));
+    call.leave(v0, sdata->isStarted);
 checkStarted:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::flushedBuffers));
+        call.leave(v0, sdata->flushedBuffers);
         if (c)
             goto checkFlushed;
     }
     call.leave(a0, 1);
     if (call.callGuest(8, kStartDisplay, kAfterStartDisplay3)) return;
 afterStartDisplay3:
-    call.leave(v0, call.read<uint32_t>(sym::isWithAudio));
+    call.leave(v0, sdata->isWithAudio);
     call.leave(a0, 0x4c0000);
     if (call.reg64(v0) == 0)
         goto afterAudioDecStart3;
@@ -624,7 +627,7 @@ afterStartDisplay3:
     if (call.callGuest(8, kAudioDecStart, kAfterAudioDecStart3)) return;
 afterAudioDecStart3:
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::isStarted, call.reg(v0));
+    sdata->isStarted = call.reg(v0);
     goto drain;
 checkFlushed:
     call.leave(s0, call.reg(s2) + 0x4a30);
@@ -634,7 +637,7 @@ checkFlushed:
     call.leave(v0, 0x4c0000);
     call.leave(s0, call.reg(v0) + 0x4a30);
     // videoDec;
-    call.write<uint32_t>(sym::flushedBuffers, call.reg(v1));
+    sdata->flushedBuffers = call.reg(v1);
     call.leave(s1, 2);
     goto afterSwitchThread5;
 flushEnd:
@@ -814,12 +817,12 @@ afterPad:
     call.leave(v0, call.reg(v0) << 8);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.leave64(v0, call.reg64(v0) ^ 0xffffull);
-    call.write<uint32_t>(sym::controller_val, call.reg(v0));
+    sdata->controller_val = call.reg(v0);
     goto checkButtons;
 noPad:
-    call.write<uint32_t>(sym::controller_val, 0);
+    sdata->controller_val = 0;
 checkButtons:
-    call.leave(v0, call.read<uint32_t>(sym::controller_val));
+    call.leave(v0, sdata->controller_val);
     call.leave64(v1, call.reg64(fp) ^ call.reg64(v0));
     call.leave64(a0, call.reg64(v1) & call.reg64(v0));
     call.leave64(v1, call.reg64(a0) & 0xe0ull);
@@ -836,7 +839,7 @@ checkButtons:
     call.leave64(v0, call.reg64(a0) & 0x80ull);
     if (call.reg64(v0) == 0)
         goto checkPaused;
-    call.leave(a0, call.read<uint32_t>(sym::bank));
+    call.leave(a0, sdata->bank);
     if (call.reg64(s3) == 0)
         goto pause;
     call.leave(a1, 0);
@@ -849,7 +852,7 @@ afterSndPlaySoundVolPanPMPBA1:
     call.leave(a0, 1);
     if (call.callGuest(8, kStartDisplay, kAfterStartDisplay1)) return;
 afterStartDisplay1:
-    call.leave(v0, call.read<uint32_t>(sym::isWithAudio));
+    call.leave(v0, sdata->isWithAudio);
     if (call.reg64(v0) == 0)
     {
         call.leave64(s3, call.reg64(s3) ^ 0x1ull);
@@ -870,7 +873,7 @@ pause:
 afterSndPlaySoundVolPanPMPBA2:
      if (call.callGuest(8, kEndDisplay, kAfterEndDisplay1)) return;
 afterEndDisplay1:
-    call.leave(v0, call.read<uint32_t>(sym::isWithAudio));
+    call.leave(v0, sdata->isWithAudio);
     if (call.reg64(v0) == 0)
     {
         call.leave64(s3, call.reg64(s3) ^ 0x1ull);
@@ -951,7 +954,7 @@ afterIsAudioOK:
     call.leave(a0, 1);
     if (call.callGuest(8, kStartDisplay, kAfterStartDisplay2)) return;
 afterStartDisplay2:
-    call.leave(v0, call.read<uint32_t>(sym::isWithAudio));
+    call.leave(v0, sdata->isWithAudio);
     call.leave(s7, 1);
     if (call.reg64(v0) == 0)
         goto checkLoop;
@@ -1015,7 +1018,7 @@ afterVideoDecGetState2:
 finish:
      if (call.callGuest(8, kEndDisplay, kAfterEndDisplay2)) return;
 afterEndDisplay2:
-    call.leave(v0, call.read<uint32_t>(sym::isWithAudio));
+    call.leave(v0, sdata->isWithAudio);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
     if (call.reg64(v0) == 0)
         goto done;
@@ -1108,23 +1111,23 @@ TMB_ROUTINE(0x1df738, "termAll__Fv", calls, none)
         return;
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
-    call.leave(a0, call.read<uint32_t>(sym::readBuf));
+    call.leave(a0, sdata->readBuf);
     call.leave(s0, 0x4c0000);
     if (call.callGuest(8, kReadBufDelete, kReadBufFreed)) return;
 readBufFreed:
     call.leave(a0, sym::voBuf);
     if (call.callGuest(8, kVoBufDelete, kVoBufFreed)) return;
 voBufFreed:
-    call.leave(a0, call.read<uint32_t>(sym::videoDecTh));
+    call.leave(a0, sdata->videoDecTh);
     if (call.callGuest(8, kTerminateThread, kAfterTerminateThread1)) return;
 afterTerminateThread1:
-    call.leave(a0, call.read<uint32_t>(sym::videoDecTh));
+    call.leave(a0, sdata->videoDecTh);
     if (call.callGuest(8, kDeleteThread, kAfterDeleteThread1)) return;
 afterDeleteThread1:
-    call.leave(a0, call.read<uint32_t>(sym::defaultTh));
+    call.leave(a0, sdata->defaultTh);
     if (call.callGuest(8, kTerminateThread, kAfterTerminateThread2)) return;
 afterTerminateThread2:
-    call.leave(a0, call.read<uint32_t>(sym::defaultTh));
+    call.leave(a0, sdata->defaultTh);
     if (call.callGuest(8, kDeleteThread, kAfterDeleteThread2)) return;
 afterDeleteThread2:
     call.leave(a0, 2);
@@ -1152,9 +1155,9 @@ audioDecFreed:
     if (call.callGuest(8, kStrFileClose, kFileClosed)) return;
 fileClosed:
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::movieIsPlaying, 0);
-    call.write<uint32_t>(sym::movieIsCompletelyFinished, call.reg(v1));
-    call.write<uint32_t>(sym::movieRequested, 0);
+    sdata->movieIsPlaying = 0;
+    sdata->movieIsCompletelyFinished = call.reg(v1);
+    sdata->movieRequested = 0;
     return finish();
 }
 TMB_RESUMES(0x1df738, 0x1df750u, 0x1df75cu, 0x1df764u, 0x1df76cu, 0x1df774u, 0x1df77cu, 0x1df784u, 0x1df794u, 0x1df79cu, 0x1df7a8u, 0x1df7b0u, 0x1df7bcu, 0x1df7c8u);
@@ -1224,14 +1227,14 @@ TMB_ROUTINE(0x1df500, "initAll__FPc", calls, none)
         return;
     }
     call.open64(0x50, {{file, 0x30}, {videoDecP, 0x20}, {ra, 0x40}, {priority, 0x10}, {gpValue, 0}});
-    call.write<uint32_t>(sym::movieIsCompletelyFinished, 0);
+    sdata->movieIsCompletelyFinished = 0;
     call.leave(a1, 0x10000000);
     call.leave64(a1, call.reg64(a1) | 0xe000ull);
     call.move(file, a0);
     call.leave(v1, 0x10000000);
     call.leave64(v1, call.reg64(v1) | 0xe010ull);
     call.leave(a2, 4);
-    call.leave(a0, call.read<uint32_t>(sym::readBuf));
+    call.leave(a0, sdata->readBuf);
     call.leave(v0, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(a1))); // D_CTRL
     call.leave64(v0, call.reg64(v0) | 0x3ull);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(a1), call.reg(v0)); // D_CTRL
@@ -1246,9 +1249,9 @@ mpegReady:
     call.leave(t0, 0x670000);
     call.leave(videoDecP, call.reg(v0) + 0x4a30); // videoDec
     call.leave(t2, 0x670000);
-    call.leave(a1, call.read<uint32_t>(sym::mpegWork));
+    call.leave(a1, sdata->mpegWork);
     call.leave(a2, 0x130000);
-    call.leave(a3, call.read<uint32_t>(sym::viBufData));
+    call.leave(a3, sdata->viBufData);
     call.leave(t1, 0x100);
     call.leave(t3, 0x200);
     call.leave(t2, call.reg(t2) + 0x2a40); // timeStamp_36
@@ -1266,31 +1269,31 @@ videoDecMade:
     if (call.callGuest(8, kAudioDecCreate, kAudioDecMade)) return;
 audioDecMade:
     call.leave(a3, 0x1f0000);
-    call.leave(t0, call.read<uint32_t>(sym::readBuf));
+    call.leave(t0, sdata->readBuf);
     call.leave(a3, call.reg(a3) - 0x3d38);
     call.move(a0, videoDecP);
     call.leave(a1, 0);
     call.leave(a2, 0);
     if (call.callGuest(8, kVideoDecSetStream, kVideoStreamSet)) return;
 videoStreamSet:
-    call.leave(v1, call.read<uint32_t>(sym::isWithAudio));
+    call.leave(v1, sdata->isWithAudio);
     call.leave(a3, 0x1f0000);
     if (call.reg64(v1) == 0)
         goto audioStreamSet;
-    call.leave(t0, call.read<uint32_t>(sym::readBuf));
+    call.leave(t0, sdata->readBuf);
     call.leave(a3, call.reg(a3) - 0x3c18);
     call.move(a0, videoDecP);
     call.leave(a1, 2);
     call.leave(a2, 0);
     if (call.callGuest(8, kVideoDecSetStream, kAudioStreamSet)) return;
 audioStreamSet:
-    call.leave(a1, call.read<uint32_t>(sym::voBufData));
+    call.leave(a1, sdata->voBufData);
     call.leave(v0, 0xfff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(v1, 0x20000000);
     call.leave64(a1, call.reg64(a1) & call.reg64(v0));
     call.leave(a0, 0x4c0000);
-    call.leave(a2, call.read<uint32_t>(sym::voBufTag));
+    call.leave(a2, sdata->voBufTag);
     call.leave64(a1, call.reg64(a1) | call.reg64(v1));
     call.leave(a0, call.reg(a0) + 0x4a18); // voBuf
     call.leave(a3, 5);
@@ -1317,7 +1320,7 @@ voBufMade:
 defaultThreadMade:
     call.leave(a1, 0);
     call.move(a0, v0);
-    call.write<uint32_t>(sym::defaultTh, call.reg(v0));
+    sdata->defaultTh = call.reg(v0);
     if (call.callGuest(8, kStartThread, kDefaultThreadStarted)) return;
 defaultThreadStarted:
     call.leave(v1, 0x4c0000);
@@ -1338,7 +1341,7 @@ defaultThreadStarted:
 decoderThreadMade:
     call.move(a1, videoDecP);
     call.move(a0, v0);
-    call.write<uint32_t>(sym::videoDecTh, call.reg(v0));
+    sdata->videoDecTh = call.reg(v0);
     if (call.callGuest(8, kStartThread, kDecoderThreadStarted)) return;
 decoderThreadStarted:
     call.leave(a0, 0x4c0000);

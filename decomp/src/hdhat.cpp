@@ -1,6 +1,9 @@
 // TMB decompilation: hdhat, the height-above-terrain queries against the world's hierarchy. Written by hand from the
 // lifted routines; the traversal (hdHatTraverse) stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -35,7 +38,7 @@ TMB_ROUTINE(0x1cf940, "hdPush__FPP9_hierheadP8_fvectorT1UiP17_animCharInstance",
     {
         call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         call.leave(v0, sym::hdStack_53a6b0);
-        const uint32_t entry = (call.read<uint32_t>(sym::hdStackIdx_4fbec0) << 6) + sym::hdStack_53a6b0;
+        const uint32_t entry = (sdata->hdStackIdx_4fbec0 << 6) + sym::hdStack_53a6b0;
         call.leave(s0, entry);
         call.move(s1, a2);
         call.write<uint32_t>(entry + 0x20, call.reg(a0));
@@ -55,11 +58,11 @@ TMB_ROUTINE(0x1cf940, "hdPush__FPP9_hierheadP8_fvectorT1UiP17_animCharInstance",
     default:
         break;
     }
-    const int32_t index = call.read<int32_t>(sym::hdStackIdx_4fbec0);
+    const int32_t index = std::bit_cast<int32_t>(sdata->hdStackIdx_4fbec0);
     call.leave(v1, static_cast<uint32_t>(index));
     call.leave(v0, static_cast<uint32_t>(index + 1));
     if (index < kStackSize)
-        call.write<int32_t>(sym::hdStackIdx_4fbec0, index + 1);
+        sdata->hdStackIdx_4fbec0 = std::bit_cast<uint32_t>(static_cast<int32_t>(index + 1));
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1cf940, 0x1cf97cu, 0x1cf988u);
@@ -82,7 +85,7 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
     {
     case 0:
     {
-        const uint32_t index = call.read<uint32_t>(sym::hdStackIdx_4fbec0);
+        const uint32_t index = sdata->hdStackIdx_4fbec0;
         call.leave(a2, index);
         call.open64(kFrame, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.leave(v0, sym::hdStack_53a6b0 - 0x40);
@@ -93,7 +96,7 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         if (static_cast<int32_t>(index) <= 0)
         {
             call.leave(a2, 0xffffffffu);
-            call.write<uint32_t>(sym::hdStackIdx_4fbec0, 0xffffffffu);
+            sdata->hdStackIdx_4fbec0 = 0xffffffffu;
             return finish(0xffffffffu);
         }
         const uint32_t entry = call.reg(s0);
@@ -121,13 +124,13 @@ TMB_ROUTINE(0x1cf9b0, "hdPop__FP8_hdstackPP9_hierhead", calls, v0)
         call.write<uint32_t>(entry + 0x24, left);
         if (left == 0)
         {
-            const uint32_t index = call.read<uint32_t>(sym::hdStackIdx_4fbec0) - 1;
+            const uint32_t index = sdata->hdStackIdx_4fbec0 - 1;
             call.leave(a2, index);
-            call.write<uint32_t>(sym::hdStackIdx_4fbec0, index);
+            sdata->hdStackIdx_4fbec0 = index;
             return finish(index);
         }
         call.leave(v0, call.read<uint32_t>(entry + 0x20) + 4);
-        const uint32_t index = call.read<uint32_t>(sym::hdStackIdx_4fbec0);
+        const uint32_t index = sdata->hdStackIdx_4fbec0;
         call.leave(a2, index);
         call.write<uint32_t>(entry + 0x20, call.reg(v0));
         return finish(index);
@@ -186,7 +189,7 @@ TMB_ROUTINE(0x1d0190, "hdBspNode__FP12_hierbspnode", calls, none)
         if (outside)
             break;
         const bool hit = call.reg64(v0) != 0;
-        call.leave(v1, call.read<uint32_t>(sym::hdResult_4fbebc));
+        call.leave(v1, sdata->hdResult_4fbebc);
         if (!hit)
             break;
         call.leave(v0, 1);
@@ -194,7 +197,7 @@ TMB_ROUTINE(0x1d0190, "hdBspNode__FP12_hierbspnode", calls, none)
         call.write<uint8_t>(call.reg(v1) + 0x30, 1);
         call.leave(s0, sym::hdMatStack_53cc70);
         call.leave(a0, matrix());
-        call.leave(a2, call.read<uint32_t>(sym::hdResult_4fbebc) + 0x10);
+        call.leave(a2, sdata->hdResult_4fbebc + 0x10);
         if (call.callGuest(8, kApply, kNormal))
             return;
         [[fallthrough]];
@@ -215,9 +218,9 @@ TMB_ROUTINE(0x1d0190, "hdBspNode__FP12_hierbspnode", calls, none)
             return;
         [[fallthrough]];
     case kTurned:
-        call.leave(a0, call.read<uint32_t>(sym::hdResult_4fbebc));
+        call.leave(a0, sdata->hdResult_4fbebc);
         call.move(a1, s1);
-        call.leave(a2, call.read<uint32_t>(sym::hdEndPt_4fbeb8));
+        call.leave(a2, sdata->hdEndPt_4fbeb8);
         if (call.callGuest(8, kAddVector, kDone))
             return;
         break;
@@ -231,7 +234,7 @@ TMB_RESUMES(0x1d0190, 0x1d01c0u, 0x1d01e0u, 0x1d0224u, 0x1d0234u, 0x1d0250u, 0x1
 // void hdSetDefaultHeight(float height): hdDefaultHeight = height.
 TMB_ROUTINE(0x1d0280, "hdSetDefaultHeight__Ff", leaf, none)
 {
-    call.write<uint32_t>(sym::hdDefaultHeight, call.fargBits(0));
+    sdata->hdDefaultHeight = call.fargBits(0);
 }
 TMB_WAITS(0x1d0280);
 
@@ -510,7 +513,7 @@ TMB_ROUTINE(0x1cec90, "hdHatTest__FP8_fvectorT0P14ColorUnionType", calls, none)
     call.write<uint32_t>(call.sp() + 0xd8, f[21]);
     call.move(a1, s2);
     call.write<uint32_t>(call.sp() + 0xd0, f[20]);
-    call.write<uint32_t>(sym::hdStartPt_4fbeb4, call.reg(s2));
+    sdata->hdStartPt_4fbeb4 = call.reg(s2);
     if (call.callGuest(8, kMathfCopyVector, kEndSet)) return;
 endSet:
     f[21] = call.read<uint32_t>(0x4fa618); // -10000.0f
@@ -519,10 +522,10 @@ endSet:
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = call.reg(at);
     call.move(a0, v0);
-    call.write<uint32_t>(sym::hdEndPt_4fbeb8, call.sp());
+    sdata->hdEndPt_4fbeb8 = call.sp();
     call.leave(a1, 0);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(sym::hdResult_4fbebc, call.reg(v0));
+    sdata->hdResult_4fbebc = call.reg(v0);
     call.leave(a2, 0x40);
     f[23] = 0;
     f[22] = f[21];
@@ -533,7 +536,7 @@ terrainResultCleared:
     call.leave(at, 0x40a00000); // 5.0f
     f[12] = call.reg(at);
     call.move(a2, s0);
-    call.leave(a1, call.read<uint32_t>(sym::hdResult_4fbebc));
+    call.leave(a1, sdata->hdResult_4fbebc);
     call.move(a0, s2);
     if (call.callGuest(8, kTerrainGetHAT, kTerrainTested)) return;
 terrainTested:
@@ -561,9 +564,9 @@ terrainNormal:
 noTerrain:
     call.leave(v0, call.sp() + 0x50);
 objects:
-    call.write<uint32_t>(sym::hdMatIdx_4fbec4, 0);
+    sdata->hdMatIdx_4fbec4 = 0;
     call.move(a0, v0);
-    call.write<uint32_t>(sym::hdResult_4fbebc, call.reg(v0));
+    sdata->hdResult_4fbebc = call.reg(v0);
     call.leave(a1, 0);
     call.leave(a2, 0x40);
     if (call.callGuest(8, kMemset, kResultCleared)) return;
@@ -625,7 +628,7 @@ objectNormal:
     f[0] = f[23];
     goto done;
 useDefault:
-    f[0] = call.read<uint32_t>(sym::hdDefaultHeight);
+    f[0] = sdata->hdDefaultHeight;
     f[20] = bozo::fsub(ctx, f[1], f[0]);
     if (call.reg64(s1) == 0)
         goto defaultNormal;
@@ -744,9 +747,9 @@ TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
     call.leave(a0, 0x540000);
     call.leave(v0, call.reg(a0) - 0x5990); // hdClosestResult
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
-    call.leave(v1, call.read<uint32_t>(sym::hdEndPt_4fbeb8));
+    call.leave(v1, sdata->hdEndPt_4fbeb8);
     call.write<uint8_t>(call.reg(v0) + 0x30, 0);
-    call.leave(v0, call.read<uint32_t>(sym::colGrid));
+    call.leave(v0, sdata->colGrid);
     f[1] = call.read<uint32_t>(call.reg(v1));
     f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -773,9 +776,9 @@ TMB_ROUTINE(0x1cee88, "hdColGrid__Fv", calls, none)
     f[12] = bozo::fdiv(ctx, f[0], f[12]);
     if (call.callGuest(8, kFloorf, kRowFound)) return;
 rowFound:
-    call.leave(v1, call.read<uint32_t>(sym::colGrid));
+    call.leave(v1, sdata->colGrid);
     f[20] = f[0];
-    call.leave(v0, call.read<uint32_t>(sym::hdEndPt_4fbeb8));
+    call.leave(v0, sdata->hdEndPt_4fbeb8);
     f[1] = call.read<uint32_t>(call.reg(v1) + 0xc);
     f[12] = call.read<uint32_t>(call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1) + 8);
@@ -783,7 +786,7 @@ rowFound:
     f[12] = bozo::fdiv(ctx, f[12], f[0]);
     if (call.callGuest(8, kFloorf, kColumnFound)) return;
 columnFound:
-    call.leave(v1, call.read<uint32_t>(sym::colGrid));
+    call.leave(v1, sdata->colGrid);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 4))));
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
@@ -810,9 +813,9 @@ item:
     call.leave64(a0, call.reg64(a0) << 17);
     call.leave(a1, 0xf8000000);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
-    call.write<uint32_t>(sym::hdMatIdx_4fbec4, 0);
+    sdata->hdMatIdx_4fbec4 = 0;
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
-    call.write<uint32_t>(sym::hdStackIdx_4fbec0, 0);
+    sdata->hdStackIdx_4fbec0 = 0;
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
     call.write<uint32_t>(call.reg(s0) + 0x30, 0);
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
@@ -823,17 +826,17 @@ item:
     call.leave(s2, 0);
     if (call.callGuest(8, kMathfUnitMatrix, kMatrixReset)) return;
 matrixReset:
-    call.leave(a1, call.read<uint32_t>(sym::hdStartPt_4fbeb4));
+    call.leave(a1, sdata->hdStartPt_4fbeb4);
     call.move(a0, s0);
     if (call.callGuest(8, kMathfCopyVector, kStartSet)) return;
 startSet:
-    call.leave(a1, call.read<uint32_t>(sym::hdEndPt_4fbeb8));
+    call.leave(a1, sdata->hdEndPt_4fbeb8);
     call.leave(a0, call.reg(s0) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kEndSet)) return;
 endSet:
     call.leave(t0, call.read<uint32_t>(call.reg(s5) + 4));
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::tracingGrid_4fbec8, call.reg(v0));
+    sdata->tracingGrid_4fbec8 = call.reg(v0);
     call.move(v1, t0);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
     call.leave(v0, call.reg(v0) - 0x1);
@@ -974,7 +977,7 @@ endCopied:
     call.move(a1, sp);
     if (call.callGuest(8, kMathfMulVec, kEndTurned)) return;
 endTurned:
-    call.leave(v1, call.read<uint32_t>(sym::hdMatIdx_4fbec4));
+    call.leave(v1, sdata->hdMatIdx_4fbec4);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 1200);
     call.leave(v1, call.reg(v1) + 1);
     if (call.reg64(v0) == 0)
@@ -985,7 +988,7 @@ endTurned:
     call.leave(a1, call.reg(v0) + call.reg(a1));
     call.leave(a0, call.reg(v0) + call.reg(a0));
     call.move(a2, s4);
-    call.write<uint32_t>(sym::hdMatIdx_4fbec4, call.reg(v1));
+    sdata->hdMatIdx_4fbec4 = call.reg(v1);
     if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked)) return;
 matrixStacked:
     call.leave(v0, call.read<uint16_t>((call.reg(s3) + 8)));
@@ -1111,7 +1114,7 @@ lastNode:
     call.leave64(a0, call.reg64(a0) | call.reg64(a2));
     call.write<uint64_t>(call.reg(a3) + 0x28, call.reg64(a0));
     call.leave(a2, call.reg(a1) + 0x10);
-    call.write<uint32_t>(sym::hdStackIdx_4fbec0, 0);
+    sdata->hdStackIdx_4fbec0 = 0;
     call.leave(a3, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(s5) + 4));
     call.leave(t0, call.read<uint32_t>(call.reg(a1) + 0x30));
@@ -1119,11 +1122,11 @@ lastNode:
     if (call.callGuest(8, kHdPush, kPushed)) return;
 pushed:
     call.leave(a0, call.read<uint32_t>(call.reg(s5) + 4));
-    call.write<uint32_t>(sym::tracingGrid_4fbec8, 0);
+    sdata->tracingGrid_4fbec8 = 0;
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kHdHatTraverse, kTraversed)) return;
 traversed:
-    call.leave(a0, call.read<uint32_t>(sym::hdResult_4fbebc));
+    call.leave(a0, sdata->hdResult_4fbebc);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x30))));
     call.leave(v1, 0x540000);
     if (call.reg64(v0) == 0)
@@ -1445,7 +1448,7 @@ endCopied:
     call.move(a2, s5);
     if (call.callGuest(8, kMathfMulVec, kEndTurned)) return;
 endTurned:
-    call.leave(v1, call.read<uint32_t>(sym::hdMatIdx_4fbec4));
+    call.leave(v1, sdata->hdMatIdx_4fbec4);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 1200);
     call.leave(v1, call.reg(v1) + 1);
     if (call.reg64(v0) == 0)
@@ -1457,7 +1460,7 @@ endTurned:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.move(a2, s3);
-    call.write<uint32_t>(sym::hdMatIdx_4fbec4, call.reg(v1));
+    sdata->hdMatIdx_4fbec4 = call.reg(v1);
     if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked)) return;
 matrixStacked:
     call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x50));
@@ -1760,7 +1763,7 @@ next:
         goto plane;
     }
 hit:
-    call.leave(v1, call.read<uint32_t>(sym::hdResult_4fbebc));
+    call.leave(v1, sdata->hdResult_4fbebc);
     call.leave(v0, 1);
     call.leave(s2, call.reg(s6) - 0x33d0);
     call.leave(s7, 0x540000);
@@ -1781,7 +1784,7 @@ hitDistance:
     call.leave(s1, call.reg(s3) + call.reg(s1));
     f[1] = call.read<uint32_t>(call.reg(s1) + 0x3c);
     call.leave(v0, call.reg(s7) - 0x3390);
-    call.leave(a2, call.read<uint32_t>(sym::hdResult_4fbebc));
+    call.leave(a2, sdata->hdResult_4fbebc);
     call.leave(a0, call.reg(a0) << 6);
     call.move(a1, s0);
     f[21] = bozo::fsub(ctx, f[0], f[1]);
@@ -1856,9 +1859,9 @@ offsetFound:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     if (call.callGuest(8, kMathfMulTransVec, kOffsetTurned)) return;
 offsetTurned:
-    call.leave(a0, call.read<uint32_t>(sym::hdResult_4fbebc));
+    call.leave(a0, sdata->hdResult_4fbebc);
     call.move(a2, s0);
-    call.leave(a1, call.read<uint32_t>(sym::hdStartPt_4fbeb4));
+    call.leave(a1, sdata->hdStartPt_4fbeb4);
     if (call.callGuest(8, kMathfAddVector, kHitPlaced)) return;
 hitPlaced:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
@@ -2164,7 +2167,7 @@ endCopied:
     call.move(a2, s4);
     if (call.callGuest(8, kMathfMulVec, kEndTurned)) return;
 endTurned:
-    call.leave(v1, call.read<uint32_t>(sym::hdMatIdx_4fbec4));
+    call.leave(v1, sdata->hdMatIdx_4fbec4);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 1200);
     call.leave(v1, call.reg(v1) + 1);
     if (call.reg64(v0) == 0)
@@ -2177,10 +2180,10 @@ endTurned:
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.move(a2, s3);
-    call.write<uint32_t>(sym::hdMatIdx_4fbec4, call.reg(v1));
+    sdata->hdMatIdx_4fbec4 = call.reg(v1);
     if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked)) return;
 matrixStacked:
-    call.leave(v0, call.read<uint32_t>(sym::tracingGrid_4fbec8));
+    call.leave(v0, sdata->tracingGrid_4fbec8);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.read<uint16_t>(sym::hdMatIdx_4fbec4));

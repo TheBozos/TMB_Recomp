@@ -1,5 +1,7 @@
 // TMB decompilation: freeway. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -330,21 +332,21 @@ afterTimerGetFieldCount:
         call.leave64(s0, call.read<uint64_t>(call.sp()));
         goto done;
     }
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 0xde);
     call.leave(a2, 1);
     call.leave(a3, 0);
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage1)) return;
 afterAddMessage1:
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a1, 0xcd);
     call.leave(a2, 1);
     call.leave(a3, 0);
     call.leave(t0, 1);
     if (call.callGuest(8, kAddMessage, kAfterAddMessage2)) return;
 afterAddMessage2:
-    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v1, sdata->shell);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0xa220ull);
     call.leave(a2, 0x160);
@@ -714,14 +716,14 @@ afterBridgeDust1:
     call.move(a2, s0);
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x14));
     call.leave(a3, call.reg(s3) + 0x40);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     f[15] = f[14];
     f[12] = 0;
     f[13] = call.read<uint32_t>(0x4f7ec0); // 0.1f
     call.leave(t0, 0);
     if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
 afterBlowDebris:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(v0, 0x160000);
     call.leave64(v0, call.reg64(v0) | 0x3070ull);
     call.leave(a1, 1);

@@ -1,5 +1,7 @@
 // TMB decompilation: pedptool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -103,7 +105,7 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
         return;
     }
     call.open64(0xc0, {{s1, 0x30}, {ra, 0xa0}, {s7, 0x90}, {s6, 0x80}, {version, 0x70}, {groupsLeft, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}});
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v1, 0x250000);

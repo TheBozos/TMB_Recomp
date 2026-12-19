@@ -1,6 +1,9 @@
 // TMB decompilation: junkyard, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -16,7 +19,7 @@ TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
     const int32_t value = call.read<int32_t>(call.arg(0));
     if (static_cast<int32_t>((value & 0x3fu)) != 1)
     {
-        const int32_t numSkyObjects = call.read<int32_t>(sym::NumSkyObjects);
+        const int32_t numSkyObjects = sdata->NumSkyObjects;
         if (static_cast<int32_t>((value & 0x3fu)) != 0)
         {
             call.ret(numSkyObjects);
@@ -29,7 +32,7 @@ TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
         else
         {
             call.write<int32_t>(((numSkyObjects << 2) + sym::skyObjects.address), static_cast<int32_t>(call.arg(0)));
-            call.write<int32_t>(sym::NumSkyObjects, static_cast<int32_t>(numSkyObjects + 0x1u));
+            sdata->NumSkyObjects = static_cast<int32_t>(numSkyObjects + 0x1u);
             call.ret(numSkyObjects + 0x1u);
 
             // The registers the original leaves.
@@ -42,7 +45,7 @@ TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
     {
         const int32_t value2 = call.read<int32_t>(call.arg(0) + 0x20u);
         const int32_t value3 = call.read<int32_t>(value2);
-        const int32_t numSkyObjects = call.read<int32_t>(sym::NumSkyObjects);
+        const int32_t numSkyObjects = sdata->NumSkyObjects;
         if (static_cast<int32_t>((value3 & 0x3fu)) != 0)
         {
             call.ret(numSkyObjects);
@@ -55,7 +58,7 @@ TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
         else
         {
             call.write<int32_t>(((numSkyObjects << 2) + sym::skyObjects.address), static_cast<int32_t>(value2));
-            call.write<int32_t>(sym::NumSkyObjects, static_cast<int32_t>(numSkyObjects + 0x1u));
+            sdata->NumSkyObjects = static_cast<int32_t>(numSkyObjects + 0x1u);
             call.ret(numSkyObjects + 0x1u);
 
             // The registers the original leaves.
@@ -139,7 +142,7 @@ TMB_ROUTINE(0x1442f8, "JunkyardInitAfter__Fv", calls, none)
     else if (call.from != kCreated)
         return;
     call.close64(0x10, {{ra, 0}});
-    call.write<uint32_t>(sym::rainfallTimer, 0);
+    sdata->rainfallTimer = 0;
 }
 TMB_RESUMES(0x1442f8, 0x144308u);
 TMB_WAITS(0x1442f8);
@@ -157,9 +160,9 @@ TMB_ROUTINE(0x1440e8, "JunkyardInitBefore__Fv", calls, none)
     uint32_t *f = call.ctx->fu;
     call.leave(v1, sym::tunnelDoor);
     call.leave(v0, 0x1a8000);
-    const uint32_t state = call.read<uint32_t>(sym::game) + 0x1a8000;
+    const uint32_t state = sdata->game + 0x1a8000;
     call.leave(a3, state);
-    call.write<uint32_t>(sym::NumSkyObjects, 0);
+    sdata->NumSkyObjects = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
     call.write<uint32_t>(sym::tunnelDoor + 0x18, 0);
     f[12] = call.read<uint32_t>(kUnlockAt);
     f[13] = call.read<uint32_t>(kUnlockAt + 4);
@@ -195,7 +198,7 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
     {
     case 0:
     {
-        call.leave(a1, call.read<uint32_t>(sym::game));
+        call.leave(a1, sdata->game);
         const uint32_t record = call.reg(a1) + 0x15ba50;
         call.leave(v0, record);
         const int32_t count = call.read<int32_t>(record + 0x71a0);
@@ -237,7 +240,7 @@ TMB_ROUTINE(0x144f30, "junkyardAddPointsAfterJetCrash__Fv", calls, none)
         call.leave(a0, call.reg(a0) + 2);
         if (!more)
         {
-            call.leave(a1, call.read<uint32_t>(sym::game));
+            call.leave(a1, sdata->game);
             break;
         }
         if (call.checkpoint(32, kLoop))
@@ -320,7 +323,7 @@ TMB_ROUTINE(0x144140, "JunkyardInit__FP9_hierheadP8_fvector", calls, none)
         return;
     }
 heliNode:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.move(a1, s1);
     call.leave(a0, 0x1a0000);
     call.leave64(a0, call.reg64(a0) | 0x9c20ull);
@@ -329,7 +332,7 @@ heliNode:
     call.jumpGuest(kAddHeliEpNode);
     return;
 epNode:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.move(a2, s1);
     call.leave(a0, 0x1a0000);
     call.leave64(a0, call.reg64(a0) | 0xa810ull);
@@ -349,7 +352,7 @@ flaggedNode:
         goto makeCs;
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto keepNode;
     }
@@ -359,13 +362,13 @@ makeCs:
     call.leave(s0, 0x1b0000);
     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.move(a0, v0);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     call.write<uint32_t>(call.reg(v1) + 0x2a3c, call.reg(v0));
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     f[12] = call.read<uint32_t>(0x4f82a0); // 53.2f
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[13] = call.read<uint32_t>(0x4f82a4); // 888.3f
@@ -375,13 +378,13 @@ afterHierCsAddToCsList:
     call.write<uint32_t>(call.reg(a0), call.reg(s1));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
     call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(s2));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     f[12] = call.read<uint32_t>(0x4f82a8); // -0.785398f
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[13] = 0;
@@ -390,7 +393,7 @@ afterMathfSetFVector1:
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
     call.leave(a1, call.reg(a0) + 0x60);
@@ -456,7 +459,7 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     default:
         return;
     }
-    call.leave(a0, call.read<uint32_t>(sym::rainfallTimer));
+    call.leave(a0, sdata->rainfallTimer);
     call.leave(sp, call.sp() - 0xb0);
     call.write<uint64_t>(call.sp() + 0x60, call.reg64(ra));
     call.leave(a0, call.reg(a0) + 1);
@@ -473,10 +476,10 @@ TMB_ROUTINE(0x144318, "JunkyardAnimateRainfall__Fi", calls, none)
     call.write<uint32_t>(call.sp() + 0x80, f[22]);
     call.write<uint32_t>(call.sp() + 0x78, f[21]);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
-    call.write<uint32_t>(sym::rainfallTimer, call.reg(a0));
+    sdata->rainfallTimer = call.reg(a0);
     if (call.reg64(v0) != 0)
         goto checkCycle;
-    call.write<uint32_t>(sym::rainfallTimer, 0);
+    sdata->rainfallTimer = 0;
     call.leave(a0, 0);
 checkCycle:
     call.leave(v0, call.reg64(a0) < 0x2700ull);
@@ -661,7 +664,7 @@ afterFogSetFogParms:
     if (call.callGuest(8, kParticleRainSetPrecipitation, kAfterParticleRainSetPrecipitation)) return;
 afterParticleRainSetPrecipitation:
     call.leave(v0, 0x240000);
-    call.leave(a1, call.read<uint32_t>(sym::NumSkyObjects));
+    call.leave(a1, std::bit_cast<uint32_t>(sdata->NumSkyObjects));
     call.leave(a2, call.reg(v0) - 0x3240);
     if (call.reg64(a1) == 0)
         goto noSkyObjects;
@@ -692,7 +695,7 @@ rainSound:
     call.leave(a0, call.reg(a3) - 0x3178);
     if (call.callGuest(8, kUpdateRainSound, kAfterUpdateRainSound)) return;
 afterUpdateRainSound:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -989,7 +992,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         return;
     }
     call.open64(0x90, {{s2, 0x40}, {ra, 0x60}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}});
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
     call.leave(s2, 0x1a0000);
     call.leave64(s2, call.reg64(s2) | 0x8000ull);
     call.leave(a0, call.reg(a1) + call.reg(s2));
@@ -1008,7 +1011,7 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
         goto checkFrame;
      if (call.callGuest(8, kPlayPizzaManHatSound, kAfterPlayPizzaManHatSound)) return;
 afterPlayPizzaManHatSound:
-    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(a1, sdata->game);
 checkFrame:
     call.leave(v0, call.reg(a1) + call.reg(s2));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2944));
@@ -1069,7 +1072,7 @@ afterMathfRandf1:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x37b0ull);
     call.move(a1, sp);
@@ -1128,7 +1131,7 @@ afterMathfRandf2:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v1, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x37b0ull);
     call.move(a1, sp);
@@ -1251,7 +1254,7 @@ afterMathfSetFVector2:
     call.move(t0, sp);
     f[15] = call.read<uint32_t>(0x4f82bc); // 0.02f
     call.leave(t1, 0x168);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(a3, call.reg(s3) + 0x30);
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x14));
     f[12] = f[20];
@@ -1261,7 +1264,7 @@ afterMathfSetFVector2:
     call.leave(a2, call.reg(s3) + 0x20);
     if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
 afterBlowDebris:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x37c0ull);
     call.leave(a0, call.reg(v0) + call.reg(a0));
@@ -1381,7 +1384,7 @@ afterParticleCreateFx11:
 afterParticleCreateFx12:
      if (call.callGuest(8, kCheckCarsInPizzaHat, kAfterCheckCarsInPizzaHat)) return;
 afterCheckCarsInPizzaHat:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 0x2944, 0);
     call.write<uint32_t>(call.reg(v0) + 0x2940, 0);
@@ -1443,7 +1446,7 @@ TMB_ROUTINE(0x144db0, "CheckCarsInPizzaHat__Fv", calls, none)
     call.leave(v1, 0x1b0000);
     call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x7040));
     call.leave64(a2, call.read<uint64_t>(call.reg(a0) + 8));
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     call.write<uint64_t>(call.sp(), call.reg64(a1));
     call.write<uint64_t>(call.sp() + 8, call.reg64(a2));
     call.leave(v1, call.reg(a3) + call.reg(v1));
@@ -1479,7 +1482,7 @@ afterMathfSubVector1:
     call.leave(a1, 4);
     if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump1)) return;
 afterVehicleInitJump1:
-    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(a3, sdata->game);
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v1, call.reg(a3) + call.reg(s3));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
@@ -1524,7 +1527,7 @@ afterMathfSubVector2:
     call.leave(a1, 4);
     if (call.callGuest(8, kVehicleInitJump, kAfterVehicleInitJump2)) return;
 afterVehicleInitJump2:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(s1, call.reg(s1) + 1);
     call.move(a3, v0);
     call.leave(v1, call.reg(a3) + call.reg(s3));

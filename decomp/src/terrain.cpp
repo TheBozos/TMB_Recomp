@@ -2,6 +2,9 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end) and the box tests written by
 // hand.
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -35,14 +38,14 @@ TMB_ROUTINE(0x1ef3a0, "SignOfFloat__Ff", leaf, v0)
 // terrainInitBeforeDbLoad()
 TMB_ROUTINE(0x1ef840, "terrainInitBeforeDbLoad__Fv", leaf, none)
 {
-    call.write<int32_t>(sym::numParsedNodes, 0);
+    sdata->numParsedNodes = std::bit_cast<uint32_t>(static_cast<int32_t>(0));
 }
 
 // terrainSetContext(_terrainnode *)
 TMB_ROUTINE(0x1efa28, "terrainSetContext__FP12_terrainnode", leaf, none)
 {
     const uint32_t arg0 = call.arg(0);
-    call.write<int32_t>(sym::currentContext, static_cast<int32_t>(call.arg(0) + 0x10u));
+    sdata->currentContext = static_cast<int32_t>(call.arg(0) + 0x10u);
 
     // The registers the original leaves.
     call.leave(4, arg0 + 0x10u); // a0
@@ -232,8 +235,8 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
     const auto toFloat = [](uint32_t i) { return bozo::ps2f::fromInt(i); };
     const auto u16 = [&](uint32_t address) { return static_cast<uint32_t>(call.read<uint16_t>(address)); };
     const auto slopes = [&](uint32_t x, uint32_t y) {
-        call.write<uint32_t>(sym::normDZx, x);
-        call.write<uint32_t>(sym::normDZy, y);
+        sdata->normDZx = x;
+        sdata->normDZy = y;
     };
     switch (call.from)
     {
@@ -246,8 +249,8 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
         break;
     }
 
-    call.leave(v0, call.read<uint32_t>(sym::noTerrain));
-    call.leave(t2, call.read<uint32_t>(sym::there));
+    call.leave(v0, sdata->noTerrain);
+    call.leave(t2, sdata->there);
     if (call.reg64(v0) != 0)
     {
         f[0] = 0;
@@ -262,9 +265,9 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
     {
         const uint32_t cell = call.reg(t2);
         call.leave(v0, u16(cell + 2) & 0x8000);
-        call.write<uint32_t>(sym::isChaikin, 0);
-        f[1] = call.read<uint32_t>(sym::xOffs);
-        f[7] = call.read<uint32_t>(sym::yOffs);
+        sdata->isChaikin = 0;
+        f[1] = sdata->xOffs;
+        f[7] = sdata->yOffs;
         if (call.reg64(v0) != 0)
         {
             // The diagonal from (0, 0) to (1, 1).
@@ -285,7 +288,7 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
                 call.leave(v0, u16(call.reg(v1) + 8));
                 f[3] = toFloat(call.reg(a0));
                 f[0] = toFloat(call.reg(a1));
-                call.leave(v1, call.read<uint32_t>(sym::collisionContext));
+                call.leave(v1, sdata->collisionContext);
                 call.leave(v0, call.reg(v0) - call.reg(a2));
                 f[2] = toFloat(call.reg(v0));
                 f[5] = call.read<uint32_t>(call.reg(v1) + 0x28);
@@ -300,7 +303,7 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
             call.leave(t0, 0x4d0000);
             call.leave(a3, u16(cell));
             call.leave(v0, call.reg(v0) << 3);
-            call.leave(a2, call.read<uint32_t>(sym::collisionContext));
+            call.leave(a2, sdata->collisionContext);
             call.leave(v0, call.reg(v0) + cell);
             call.leave(a1, u16(call.reg(v0)));
             f[0] = toFloat(call.reg(a3));
@@ -330,7 +333,7 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
             call.leave(t1, u16(cell + 8));
             f[3] = bozo::fsub(ctx, f[3], f[7]);
             call.leave(v0, call.reg(v0) << 3);
-            call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+            call.leave(a3, sdata->collisionContext);
             call.leave(v0, call.reg(v0) + cell);
             call.leave(t0, 0x4d0000);
             call.leave(v1, u16(call.reg(v0) + 8));
@@ -361,7 +364,7 @@ TMB_ROUTINE(0x1f08f0, "terrainGetHATflat__Fv", calls, f0)
         call.leave(a0, call.reg(a0) - call.reg(a1));
         call.leave(v0, u16(call.reg(v1)));
         f[3] = toFloat(call.reg(a0));
-        call.leave(v1, call.read<uint32_t>(sym::collisionContext));
+        call.leave(v1, sdata->collisionContext);
         call.leave(v0, call.reg(v0) - call.reg(a2));
         f[0] = toFloat(call.reg(a1));
         f[2] = toFloat(call.reg(v0));
@@ -409,7 +412,7 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
     case 0:
     {
         call.open64(kFrame, {{s0, 0x90}, {ra, 0xa0}});
-        call.leave(v0, call.read<uint32_t>(sym::noTerrain));
+        call.leave(v0, sdata->noTerrain);
         call.move(s0, a0);
         const uint32_t sp = call.sp();
         call.write<uint32_t>(sp + kF20, f[20]);
@@ -668,8 +671,8 @@ TMB_ROUTINE(0x1f0b50, "terrainGetHATsmoothBilinear__Fv", calls, none)
         f[0] = 0;
         return;
     }
-    call.leave(v0, call.read<uint32_t>(sym::noTerrain));
-    call.leave(t1, call.read<uint32_t>(sym::there));
+    call.leave(v0, sdata->noTerrain);
+    call.leave(t1, sdata->there);
     if (call.reg64(v0) != 0)
     {
         f[0] = 0;
@@ -689,7 +692,7 @@ TMB_ROUTINE(0x1f0b50, "terrainGetHATsmoothBilinear__Fv", calls, none)
     call.leave(v0, call.reg(v0) << 3);
     call.leave(v1, height(cell));                      // the corner's
     call.leave(v0, call.reg(v0) + cell);               // the next row
-    f[8] = call.read<uint32_t>(sym::xOffs);
+    f[8] = sdata->xOffs;
     call.leave(a3, height(call.reg(v0)));              // the next row's
     call.leave(a0, call.reg(a1) - call.reg(v1));
     call.leave(a2, height(call.reg(v0) + 8));          // the far corner's
@@ -701,23 +704,23 @@ TMB_ROUTINE(0x1f0b50, "terrainGetHATsmoothBilinear__Fv", calls, none)
     f[2] = bozo::ps2f::fromInt(call.reg(a1));          // along y on the next column
     call.leave(a2, call.reg(a2) - call.reg(a3));
     f[1] = bozo::ps2f::fromInt(call.reg(a2));          // along x on the next row
-    f[3] = call.read<uint32_t>(sym::yOffs);
+    f[3] = sdata->yOffs;
     f[5] = bozo::fmul(ctx, f[4], f[8]);
-    call.leave(v0, call.read<uint32_t>(sym::collisionContext));
+    call.leave(v0, sdata->collisionContext);
     f[2] = bozo::fsub(ctx, f[2], f[6]);
     f[9] = call.read<uint32_t>(sym::gridPos + 8);
     f[1] = bozo::fsub(ctx, f[1], f[4]);
     f[7] = call.read<uint32_t>(call.reg(v0) + 0x28);
     f[0] = bozo::ps2f::fromInt(call.reg(a0));
-    call.write<uint32_t>(sym::isChaikin, 0);
+    sdata->isChaikin = 0;
     f[2] = bozo::fmul(ctx, f[2], f[8]);
     f[1] = bozo::fmul(ctx, f[1], f[3]);
     f[0] = bozo::fadd(ctx, f[0], f[5]);
     f[2] = bozo::fadd(ctx, f[2], f[6]);
     f[1] = bozo::fadd(ctx, f[1], f[4]);
     f[3] = bozo::fmul(ctx, f[2], f[3]);
-    call.write<uint32_t>(sym::normDZy, f[2]);
-    call.write<uint32_t>(sym::normDZx, f[1]);
+    sdata->normDZy = f[2];
+    sdata->normDZx = f[1];
     f[0] = bozo::fadd(ctx, f[0], f[3]);
     f[0] = bozo::fmul(ctx, f[0], f[7]);
     f[0] = bozo::fsub(ctx, f[9], f[0]);
@@ -996,7 +999,7 @@ TMB_ROUTINE(0x1f5678, "terrainModify__FP8_fvector", calls, none)
     if (stage == 0)
     {
         call.open64(0x30, {{ra, 0x20}, {s0, 0x10}});
-        call.leave(v0, call.read<uint32_t>(sym::noTerrain));
+        call.leave(v0, sdata->noTerrain);
         if (call.reg64(v0) != 0)
             return finish();
         call.leave(v0, 0x4d0000);
@@ -1004,14 +1007,14 @@ TMB_ROUTINE(0x1f5678, "terrainModify__FP8_fvector", calls, none)
         call.leave(v1, call.read<uint32_t>(sym::limits + 0x78));
         call.move(a2, sp);
         call.leave(a0, call.reg(v1) + 0x40);
-        call.write<uint32_t>(sym::collisionContext, call.reg(v1));
+        sdata->collisionContext = call.reg(v1);
         if (call.callGuest(8, kMulVec, kPlaced))
             return;
     }
     if (stage <= 1)
     {
         const uint32_t sp0 = call.sp();
-        call.leave(v0, call.read<uint32_t>(sym::collisionContext));
+        call.leave(v0, sdata->collisionContext);
         const uint32_t context = call.reg(v0);
         f[1] = call.read<uint32_t>(sp0);
         f[0] = call.read<uint32_t>(context + 0x4c);
@@ -1597,9 +1600,9 @@ TMB_ROUTINE(0x1f03a8, "interpTerrainColor__Fv", leaf, none)
     auto *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     const auto fromInt = [](uint32_t i) { return bozo::ps2f::fromInt(i); };
-    const uint32_t there = call.read<uint32_t>(sym::there);
+    const uint32_t there = sdata->there;
     const uint32_t row = (call.read<uint32_t>(sym::dy) << 3) + there, rowNext = row + 8;
-    const uint32_t x = call.read<uint32_t>(sym::xOffs), y = call.read<uint32_t>(sym::yOffs);
+    const uint32_t x = sdata->xOffs, y = sdata->yOffs;
     const auto byte = [&](uint32_t address) { return static_cast<uint32_t>(call.read<uint8_t>(address)); };
     // Channel +4.
     f[2] = fromInt(byte(there + 4));
@@ -1832,7 +1835,7 @@ TMB_ROUTINE(0x1efa38, "terrainGetHAT__FP8_fvectorfP9_hdResultP14ColorUnionType",
         return;
     }
     call.open64(0xa0, {{s1, 0x60}, {s0, 0x50}, {ra, 0x80}, {s2, 0x70}});
-    call.leave(v0, call.read<uint32_t>(sym::noTerrain));
+    call.leave(v0, sdata->noTerrain);
     call.move(s1, a0);
     call.move(s0, a1);
     call.write<uint32_t>(call.sp() + 0x90, f[20]);
@@ -2424,7 +2427,7 @@ timed:
         call.move(s2, s0);
         call.leave(fp, call.reg(s3) + 0x64);
         call.leave(s7, 0x28);
-        call.leave(v0, call.read<uint32_t>(sym::terrainForceLineStartsEqual));
+        call.leave(v0, sdata->terrainForceLineStartsEqual);
     }
 column:
     call.leave(s3, call.read<uint32_t>(call.reg(s2) + 0x388));
@@ -2482,7 +2485,7 @@ nextColumn:
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x39c));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v1, less(s4, v1));
-    call.leave(v0, call.read<uint32_t>(sym::terrainForceLineStartsEqual));
+    call.leave(v0, sdata->terrainForceLineStartsEqual);
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kColumn))
@@ -2532,10 +2535,10 @@ TMB_ROUTINE(0x1ef848, "terrainInitialize__Fv", calls, none)
     default:
         return;
     }
-    call.leave(a0, call.read<uint32_t>(sym::numParsedNodes));
+    call.leave(a0, sdata->numParsedNodes);
     call.open64(0x10, {{s0, 0}});
     call.leave(v0, call.reg64(a0) < 1);
-    call.write<uint32_t>(sym::noTerrain, call.reg(v0));
+    sdata->noTerrain = call.reg(v0);
     if (call.reg64(v0) != 0)
         return finish();
     call.leave(a2, 0x4d0000);
@@ -2945,7 +2948,7 @@ timed:
         if (call.reg64(v0) == 0)
             goto done;
         call.move(s2, s0);
-        call.leave(v0, call.read<uint32_t>(sym::terrainForceLineStartsEqual));
+        call.leave(v0, sdata->terrainForceLineStartsEqual);
     }
 column:
     call.leave(s3, call.read<uint32_t>(call.reg(s2) + 0x388));
@@ -3005,7 +3008,7 @@ nextColumn:
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x39c));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v1, less(s4, v1));
-    call.leave(v0, call.read<uint32_t>(sym::terrainForceLineStartsEqual));
+    call.leave(v0, sdata->terrainForceLineStartsEqual);
     if (call.reg64(v1) != 0)
     {
         if (call.checkpoint(32, kColumn))
@@ -3179,14 +3182,14 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
     const auto toFloat = [&](uint32_t v) { return bozo::ps2f::fromInt(v); };
     if (call.from == 0)
     {
-        const int32_t none = call.read<int32_t>(sym::noTerrain);
+        const int32_t none = std::bit_cast<int32_t>(sdata->noTerrain);
         call.leave(v0, static_cast<uint32_t>(none));
         call.leave(sp, call.sp() - 0x10);
         bool flat = none != 0;
         if (!flat)
         {
-            call.leave(a1, call.read<uint32_t>(sym::there));
-            call.leave64(v0, call.read<uint64_t>(sym::dy));
+            call.leave(a1, sdata->there);
+            call.leave64(v0, sdata->dy);
             flat = call.reg64(a1) == 0;
         }
         if (flat)
@@ -3196,15 +3199,15 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
             return;
         }
         call.leave(a0, 1);
-        f[3] = call.read<uint32_t>(sym::xOffs);
+        f[3] = sdata->xOffs;
         call.leave(t4, 0x4d0000);
         call.leave64(v0, ~call.reg64(v0));
         call.leave(v1, call.read<uint32_t>(sym::dy));
         call.leave64(v0, bozo::sx32(call.reg(v0)));
-        call.write<uint32_t>(sym::isChaikin, 1);
+        sdata->isChaikin = 1;
         call.leave(v0, call.reg(v0) << 3);
-        f[10] = call.read<uint32_t>(sym::yOffs);
-        call.leave(t3, call.read<uint32_t>(sym::collisionContext));
+        f[10] = sdata->yOffs;
+        call.leave(t3, sdata->collisionContext);
         f[9] = f[3];
         f[4] = kHalf;
         call.leave(t2, call.reg(v1) << 3);
@@ -3302,7 +3305,7 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
         f[0] = bozo::fadd(ctx, f[0], f[5]);
         f[1] = bozo::fadd(ctx, f[1], f[5]);
         f[0] = bozo::fmul(ctx, f[10], f[0]);
-        call.write<uint32_t>(sym::normDZy, f[1]);
+        sdata->normDZy = f[1];
         f[0] = bozo::fadd(ctx, f[8], f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[4]);
         f[0] = bozo::fsub(ctx, f[3], f[0]);
@@ -3324,7 +3327,7 @@ TMB_ROUTINE(0x1f0c30, "terrainGetHATsmoothChaikin__Fv", calls, none)
         f[2] = bozo::fadd(ctx, f[2], f[7]);
         f[1] = bozo::fadd(ctx, f[1], f[7]);
         f[0] = bozo::fmul(ctx, f[0], f[2]);
-        call.write<uint32_t>(sym::normDZy, f[1]);
+        sdata->normDZy = f[1];
         f[0] = bozo::fsub(ctx, f[9], f[0]);
         f[0] = bozo::fmul(ctx, f[0], f[5]);
         f[0] = bozo::fsub(ctx, f[4], f[0]);
@@ -3360,31 +3363,31 @@ TMB_ROUTINE(0x1f0e60, "terrainGetNormal__FP8_fvector", calls, none)
     if (call.from == 0)
     {
         call.open64(0x20, {});
-        const int32_t none = call.read<int32_t>(sym::noTerrain);
+        const int32_t none = std::bit_cast<int32_t>(sdata->noTerrain);
         call.leave(v0, static_cast<uint32_t>(none));
         call.write<uint64_t>(call.sp() + 0x10, call.reg64(ra));
         call.move(t4, a0);
         if (none != 0)
             return finish();
-        call.leave(v1, call.read<uint32_t>(sym::there));
-        call.leave(v0, call.read<uint32_t>(sym::isChaikin));
+        call.leave(v1, sdata->there);
+        call.leave(v0, sdata->isChaikin);
         if (call.reg64(v1) == 0)
             return finish();
         const bool smooth = call.reg64(v0) != 0;
-        call.leave64(v0, call.read<uint64_t>(sym::dy));
+        call.leave64(v0, sdata->dy);
         if (!smooth)
         {
-            call.leave(t3, call.read<uint32_t>(sym::collisionContext));
-            f[0] = call.read<uint32_t>(sym::normDZx);
+            call.leave(t3, sdata->collisionContext);
+            f[0] = sdata->normDZx;
         }
         else
         {
             call.move(t1, v1);
-            f[5] = call.read<uint32_t>(sym::yOffs);
+            f[5] = sdata->yOffs;
             call.leave(t0, 0xffffffff);
-            f[8] = call.read<uint32_t>(sym::xOffs);
+            f[8] = sdata->xOffs;
             call.leave64(t5, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0) << 33) >> 32));
-            call.leave(t3, call.read<uint32_t>(sym::collisionContext));
+            call.leave(t3, sdata->collisionContext);
             f[10] = f[5];
             call.leave(t2, call.read<uint32_t>(sym::dy));
             f[7] = kHalf;
@@ -3506,12 +3509,12 @@ TMB_ROUTINE(0x1f0e60, "terrainGetNormal__FP8_fvector", calls, none)
             f[0] = bozo::fmul(ctx, f[0], f[1]);
             f[0] = bozo::fadd(ctx, f[0], f[3]);
         }
-        call.write<uint32_t>(sym::normDZx, f[0]);
+        sdata->normDZx = f[0];
     }
     const uint32_t context = call.reg(t3), normal = call.reg(t4);
     f[1] = call.read<uint32_t>(context + 0x28);
     call.move(a0, t4);
-    f[2] = call.read<uint32_t>(sym::normDZy);
+    f[2] = sdata->normDZy;
     call.move(a1, a0);
     f[1] ^= 0x80000000u;
     f[1] = bozo::fmul(ctx, f[1], f[0]);
@@ -3558,7 +3561,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
     uint32_t from = call.from;
     if (from == 0)
     {
-        const int32_t none = call.read<int32_t>(sym::noTerrain);
+        const int32_t none = std::bit_cast<int32_t>(sdata->noTerrain);
         call.leave(v0, static_cast<uint32_t>(none));
         call.open64(0xe0, {{fp, 0xc0}, {s7, 0xb0}, {s1, 0x50}, {ra, 0xd0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80},
                            {s3, 0x70}, {s2, 0x60}, {s0, 0x40}});
@@ -3570,7 +3573,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
             call.leave(v0, 0);
             return finish();
         }
-        call.leave(v1, call.read<uint32_t>(sym::numParsedNodes));
+        call.leave(v1, sdata->numParsedNodes);
         call.leave(s5, 1);
         if (static_cast<int64_t>(call.reg64(v1)) <= 0)
             from = kHitLoop - 1; // the nearest hit
@@ -3597,7 +3600,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
             call.leave(s6, call.reg(v0) + sym::limits + 0x20);
             call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x18));
             call.move(a0, s6);
-            call.write<uint32_t>(sym::collisionContext, call.reg(v1));
+            sdata->collisionContext = call.reg(v1);
             if (call.callGuest(8, kClear, kCleared))
                 return;
             from = kCleared;
@@ -3659,7 +3662,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         if (from == kToIn)
         {
             cast = call.reg64(v0) != 0;
-            call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+            call.leave(a3, sdata->collisionContext);
         }
         if (from == kFromIn || from == kToIn)
         {
@@ -3685,7 +3688,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
         }
         if (from != kClipped && from != kCast)
             return;
-        call.leave(v1, call.read<uint32_t>(sym::numParsedNodes));
+        call.leave(v1, sdata->numParsedNodes);
         call.leave(s5, call.reg(s5) + 1);
         call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s5)));
         if (call.reg64(v0) != 0)
@@ -3738,7 +3741,7 @@ TMB_ROUTINE(0x1f2140, "terrainCollision__FP8_fvectorT0P9_hdResult", calls, v0)
                     call.write<uint64_t>(result + o, call.reg64(r));
                 }
                 f[1] = call.read<uint32_t>(node + 0x44);
-                call.leave(v1, call.read<uint32_t>(sym::numParsedNodes));
+                call.leave(v1, sdata->numParsedNodes);
             }
         }
         call.leave(s5, call.reg(s5) + 1);
@@ -3789,7 +3792,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
     uint32_t from = call.from;
     if (from == 0)
     {
-        const int32_t none = call.read<int32_t>(sym::noTerrain);
+        const int32_t none = std::bit_cast<int32_t>(sdata->noTerrain);
         call.leave(v0, static_cast<uint32_t>(none));
         call.open64(0xd0, {{s2, 0x60}, {s0, 0x40}, {ra, 0xc0}, {s7, 0xb0}, {s6, 0xa0}, {s5, 0x90}, {s4, 0x80},
                            {s3, 0x70}, {s1, 0x50}});
@@ -3800,7 +3803,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             call.leave(v0, 0);
             return finish();
         }
-        call.leave(v0, call.read<uint32_t>(sym::numParsedNodes));
+        call.leave(v0, sdata->numParsedNodes);
         call.leave(s6, 0);
         call.leave(s1, 1);
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -3838,7 +3841,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
             call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x18));
             f[0] = call.read<uint32_t>(s + 8);
             call.leave(a0, call.reg(v0) + 0x40);
-            call.write<uint32_t>(sym::collisionContext, call.reg(v0));
+            sdata->collisionContext = call.reg(v0);
             f[0] = bozo::fsub(ctx, f[0], f[2]);
             call.write<uint32_t>(s + 0x18, f[1]);
             call.write<uint32_t>(s + 8, f[0]);
@@ -3848,7 +3851,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         }
         if (from == kLowered)
         {
-            const uint32_t context = call.read<uint32_t>(sym::collisionContext);
+            const uint32_t context = sdata->collisionContext;
             call.leave(v0, context);
             call.move(a1, sp);
             f[2] = call.read<uint32_t>(s + 0x20);
@@ -3871,7 +3874,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         }
         if (from == kRaised)
         {
-            const uint32_t context = call.read<uint32_t>(sym::collisionContext);
+            const uint32_t context = sdata->collisionContext;
             call.leave(v0, context);
             call.move(a0, s4);
             f[2] = call.read<uint32_t>(s + 0x30);
@@ -3914,7 +3917,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
         call.leave(v0, 1);
         call.write<uint8_t>(result + 0x30, bozo::fcond(ctx) ? 1 : 0);
-        call.leave(v0, call.read<uint32_t>(sym::numParsedNodes));
+        call.leave(v0, sdata->numParsedNodes);
         call.leave(s1, call.reg(s1) + 1);
         call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(s1)));
         if (call.reg64(v0) != 0)
@@ -3931,10 +3934,10 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
     if (from == kNodeLoop - 1)
     {
         const bool hit = call.reg64(s6) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawNormals));
+        call.leave(v0, sdata->terrainDrawNormals);
         if (!hit)
         {
-            call.leave(v0, call.read<uint32_t>(sym::terrainDrawLines));
+            call.leave(v0, sdata->terrainDrawLines);
             call.leave(a2, 0x4d0000);
             if (call.reg64(v0) != 0)
             {
@@ -3965,7 +3968,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
     }
     if (from == kNormalDrawn)
     {
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawCollisions));
+        call.leave(v0, sdata->terrainDrawCollisions);
         call.leave(a1, 0x4d0000);
         if (call.reg64(v0) != 0)
         {
@@ -3980,7 +3983,7 @@ TMB_ROUTINE(0x1efb98, "terrainGetHAT2__FP8_fvectorfP9_hdResultP14ColorUnionType"
     }
     if (from == kLinesDrawn)
     {
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawLines));
+        call.leave(v0, sdata->terrainDrawLines);
         call.leave(a2, 0x4d0000);
         if (call.reg64(v0) != 0)
         {
@@ -4652,7 +4655,7 @@ shockWave:
     call.leave(a1, 0xff);
     if (call.callGuest(8, kMathfRand, kColored)) return;
 colored:
-    call.write<uint32_t>(sym::colorVal, call.reg(v0));
+    sdata->colorVal = call.reg(v0);
     f[13] = f[21];
     f[12] = f[20];
     call.move(a0, s2);
@@ -4857,13 +4860,13 @@ TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUni
         return;
     }
     call.open64(0xe0, {{s7, 0xa0}, {s5, 0x80}, {s3, 0x60}, {ra, 0xc0}, {fp, 0xb0}, {s6, 0x90}, {s4, 0x70}, {s2, 0x50}, {s1, 0x40}, {s0, 0x30}});
-    call.leave(v0, call.read<uint32_t>(sym::noTerrain));
+    call.leave(v0, sdata->noTerrain);
     call.move(s7, a1);
     call.move(s5, a3);
     call.move(s3, a0);
     call.write<uint32_t>(call.sp() + 0xd0, f[20]);
     call.write<uint32_t>(call.sp() + 0x20, call.reg(a2));
-    call.write<uint32_t>(sym::there, 0);
+    sdata->there = 0;
     if (call.reg64(v0) != 0)
         goto none;
     call.leave(v0, 0x4d0000);
@@ -4949,11 +4952,11 @@ map:
     call.move(a2, s4);
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0x90)));
     call.leave(a0, call.reg(v0) + 0x40);
-    call.write<uint32_t>(sym::collisionContext, call.reg(v0));
-    call.write<uint64_t>(sym::dy, call.reg64(v1));
+    sdata->collisionContext = call.reg(v0);
+    sdata->dy = call.reg64(v1);
     if (call.callGuest(8, kMulVec, kTurned)) return;
 turned:
-    call.leave(s2, call.read<uint32_t>(sym::collisionContext));
+    call.leave(s2, sdata->collisionContext);
     f[0] = call.read<uint32_t>(call.reg(fp) - 0x5c70);
     f[1] = call.read<uint32_t>(call.reg(s2) + 0x4c);
     f[2] = call.read<uint32_t>(call.reg(s4) + 4);
@@ -4998,7 +5001,7 @@ turned:
     }
     f[0] = bozo::ps2f::toInt(f[2]);
     call.leave(s0, f[0]);
-    call.leave64(a1, call.read<uint64_t>(sym::dy));
+    call.leave64(a1, sdata->dy);
     f[0] = bozo::ps2f::toInt(f[20]);
     call.leave(s1, f[0]);
     call.move(a0, s0);
@@ -5018,10 +5021,10 @@ cellOffset:
     call.leave(a0, call.reg(v1) + call.reg(v0));
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     call.leave(v0, call.read<uint16_t>((call.reg(a0) + 6)));
-    call.write<uint32_t>(sym::there, call.reg(a0));
+    sdata->there = call.reg(a0);
     call.leave64(v0, call.reg64(v0) & 0x100ull);
-    call.write<uint32_t>(sym::xOffs, f[1]);
-    call.write<uint32_t>(sym::yOffs, f[0]);
+    sdata->xOffs = f[1];
+    sdata->yOffs = f[0];
     if (call.reg64(v0) == 0)
         goto heightCell;
     f[4] = call.read<uint32_t>(call.reg(s7) + 8);
@@ -5537,11 +5540,11 @@ TMB_ROUTINE(0x1efe10, "terrainGetQuickHAT2__FP8_fvector", calls, none)
         return;
     }
     call.open64(0xa0, {{s3, 0x50}, {ra, 0x80}, {s5, 0x70}, {s4, 0x60}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
-    call.leave(v0, call.read<uint32_t>(sym::noTerrain));
+    call.leave(v0, sdata->noTerrain);
     call.move(s3, a0);
     call.write<uint32_t>(call.sp() + 0x98, f[21]);
     call.write<uint32_t>(call.sp() + 0x90, f[20]);
-    call.write<uint32_t>(sym::there, 0);
+    sdata->there = 0;
     if (call.reg64(v0) == 0)
         goto nodes;
      goto none;
@@ -5550,7 +5553,7 @@ bspHit:
     f[0] = bozo::fsub(ctx, f[1], f[0]);
     goto done;
 nodes:
-    call.leave(a0, call.read<uint32_t>(sym::numParsedNodes));
+    call.leave(a0, sdata->numParsedNodes);
     call.leave(s2, 1);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto none;
@@ -5593,13 +5596,13 @@ node:
     call.move(a1, s3);
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0x90)));
     call.leave(a0, call.reg(v0) + 0x40);
-    call.write<uint32_t>(sym::collisionContext, call.reg(v0));
+    sdata->collisionContext = call.reg(v0);
     call.move(a2, s4);
-    call.write<uint64_t>(sym::dy, call.reg64(v1));
+    sdata->dy = call.reg64(v1);
     if (call.callGuest(8, kMulVec, kTurned)) return;
 turned:
     f[21] = 0;
-    call.leave(s1, call.read<uint32_t>(sym::collisionContext));
+    call.leave(s1, sdata->collisionContext);
     f[1] = call.read<uint32_t>(call.reg(s0) - 0x5c70);
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x4c);
     f[2] = call.read<uint32_t>(call.reg(s4) + 4);
@@ -5616,7 +5619,7 @@ turned:
     if (bozo::fcond(ctx))
         goto readCount;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[21]));
-    call.leave(a0, call.read<uint32_t>(sym::numParsedNodes));
+    call.leave(a0, sdata->numParsedNodes);
     if (bozo::fcond(ctx))
         goto nextNode;
     call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0x8c)));
@@ -5637,7 +5640,7 @@ turned:
         goto loopTest;
     f[0] = bozo::ps2f::toInt(f[2]);
     call.leave(s2, f[0]);
-    call.leave64(a1, call.read<uint64_t>(sym::dy));
+    call.leave64(a1, sdata->dy);
     f[0] = bozo::ps2f::toInt(f[20]);
     call.leave(s0, f[0]);
     call.move(a0, s2);
@@ -5651,7 +5654,7 @@ cellOffset:
     call.leave(t0, call.reg(v1) + call.reg(v0));
     call.leave(v1, call.read<uint16_t>((call.reg(t0) + 2)));
     call.leave64(v0, call.reg64(v1) & 0x3ffull);
-    call.write<uint32_t>(sym::there, call.reg(t0));
+    sdata->there = call.reg(t0);
     if (call.reg64(v0) == 0)
         goto none;
     f[0] = call.reg(s0);
@@ -5663,8 +5666,8 @@ cellOffset:
     f[7] = bozo::fsub(ctx, f[20], f[0]);
     call.leave64(v0, call.reg64(v0) & 0x100ull);
     f[8] = bozo::fsub(ctx, f[2], f[1]);
-    call.write<uint32_t>(sym::xOffs, f[7]);
-    call.write<uint32_t>(sym::yOffs, f[8]);
+    sdata->xOffs = f[7];
+    sdata->yOffs = f[8];
     if (call.reg64(v0) == 0)
         goto heightCell;
     f[0] = call.read<uint32_t>(call.reg(s3) + 8);
@@ -5758,9 +5761,9 @@ lowerTriangle:
     f[2] = call.reg(v1);
     f[2] = bozo::ps2f::fromInt(f[2]);
     f[4] = bozo::fmul(ctx, f[1], f[7]);
-    call.write<uint32_t>(sym::normDZx, f[1]);
+    sdata->normDZx = f[1];
     f[3] = bozo::fmul(ctx, f[2], f[8]);
-    call.write<uint32_t>(sym::normDZy, f[2]);
+    sdata->normDZy = f[2];
     f[0] = bozo::fadd(ctx, f[0], f[4]);
     f[0] = bozo::fadd(ctx, f[0], f[3]);
     goto fromFarCorner;
@@ -5797,9 +5800,9 @@ splitSum:
     f[0] = call.reg(a2);
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[4] = bozo::fmul(ctx, f[1], f[4]);
-    call.write<uint32_t>(sym::normDZx, f[1]);
+    sdata->normDZx = f[1];
     f[3] = bozo::fmul(ctx, f[2], f[3]);
-    call.write<uint32_t>(sym::normDZy, f[2]);
+    sdata->normDZy = f[2];
     f[0] = bozo::fsub(ctx, f[0], f[4]);
     f[0] = bozo::fsub(ctx, f[0], f[3]);
 fromFarCorner:
@@ -5829,20 +5832,20 @@ nearTriangle:
     call.leave(v1, call.reg(v1) - call.reg(a2));
     f[3] = bozo::fmul(ctx, f[0], f[7]);
 fromNearCorner:
-    call.write<uint32_t>(sym::normDZx, f[0]);
+    sdata->normDZx = f[0];
     f[2] = call.reg(v1);
     f[2] = bozo::ps2f::fromInt(f[2]);
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[1] = bozo::fmul(ctx, f[2], f[8]);
-    call.write<uint32_t>(sym::normDZy, f[2]);
+    sdata->normDZy = f[2];
     f[0] = bozo::fadd(ctx, f[0], f[3]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     f[0] = bozo::fmul(ctx, f[0], f[5]);
     f[0] = bozo::fsub(ctx, f[4], f[0]);
     goto done;
 readCount:
-    call.leave(a0, call.read<uint32_t>(sym::numParsedNodes));
+    call.leave(a0, sdata->numParsedNodes);
 nextNode:
     call.leave(s2, call.reg(s2) + 1);
 compareCount:
@@ -5936,7 +5939,7 @@ TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
         return;
     }
     call.open64(0x140, {{s6, 0xf0}, {s5, 0xe0}, {s4, 0xd0}, {s3, 0xc0}, {s2, 0xb0}, {s1, 0xa0}, {s0, 0x90}, {ra, 0x100}});
-    call.leave(v0, call.read<uint32_t>(sym::numParsedNodes));
+    call.leave(v0, sdata->numParsedNodes);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(s4, 0x4d0000);
     call.leave(s3, call.sp() + 0x20);
@@ -5951,7 +5954,7 @@ TMB_ROUTINE(0x1ef3c0, "terrainAddTerrainNode__FP12_terrainnode", calls, none)
     call.write<uint32_t>(call.sp() + 0x110, f[20]);
     call.move(a2, s1);
     call.write<uint32_t>(call.sp() + 0x130, f[24]);
-    call.write<uint32_t>(sym::numParsedNodes, call.reg(v0));
+    sdata->numParsedNodes = call.reg(v0);
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x1c);
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x2c);
     f[2] = call.read<uint32_t>(call.reg(s0) + 0x3c);
@@ -6175,7 +6178,7 @@ highestTurned:
     call.move(a2, sp);
     if (call.callGuest(8, kMathfAddVector, kHighest)) return;
 highest:
-    call.leave(a0, call.read<uint32_t>(sym::numParsedNodes));
+    call.leave(a0, sdata->numParsedNodes);
     call.leave(v0, 0x60);
     f[1] = call.read<uint32_t>(call.sp() + 0x68);
     call.leave(v1, call.reg(s4) - 0x1d70);
@@ -6439,7 +6442,7 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         return;
     }
     call.open64(0x230, {{s7, 0x1d0}, {s6, 0x1c0}, {s4, 0x1a0}, {ra, 0x1f0}, {fp, 0x1e0}, {s5, 0x1b0}, {s3, 0x190}, {s2, 0x180}, {s1, 0x170}, {s0, 0x160}});
-    call.leave(v0, call.read<uint32_t>(sym::noTerrain));
+    call.leave(v0, sdata->noTerrain);
     call.move(s7, a2);
     call.move(s6, a0);
     call.move(s4, a3);
@@ -6607,7 +6610,7 @@ normalScaled:
     call.move(a2, s2);
     if (call.callGuest(8, kMathfAddVector, kNormalEnd)) return;
 normalEnd:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawNormals));
+    call.leave(v0, sdata->terrainDrawNormals);
     call.move(a0, s1);
     if (call.reg64(v0) == 0)
         goto normalDrawn;
@@ -6616,7 +6619,7 @@ normalEnd:
     call.leave(a2, call.reg(a2) - 0x5c90);
     if (call.callGuest(8, kTerrainDrawLine, kNormalDrawn)) return;
 normalDrawn:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawCollisions));
+    call.leave(v0, sdata->terrainDrawCollisions);
     call.leave(a1, 0x4d0000);
     if (call.reg64(v0) == 0)
         goto missBoxDrawn;
@@ -6756,7 +6759,7 @@ ray:
 boxTested:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawBoxes));
+        call.leave(v0, sdata->terrainDrawBoxes);
         if (c)
             goto missed;
     }
@@ -6779,7 +6782,7 @@ boxDrawn:
     f[24] = f[22];
     if (call.reg64(v0) == 0)
         goto splitB;
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawTris));
+    call.leave(v0, sdata->terrainDrawTris);
     call.leave(s0, 0x4d0000);
     if (call.reg64(v0) == 0)
         goto noTrisA;
@@ -6947,7 +6950,7 @@ hitA2:
     call.write<uint32_t>(call.sp() + 0x14c, call.reg(v0));
     goto choose;
 splitB:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawTris));
+    call.leave(v0, sdata->terrainDrawTris);
     call.leave(s0, 0x4d0000);
     if (call.reg64(v0) == 0)
         goto noTrisB;
@@ -7309,7 +7312,7 @@ hitFilled:
     call.leave(v1, 1);
     call.write<uint8_t>(call.reg(s7) + 0x32, call.reg(v1));
     call.write<uint8_t>(call.reg(s7) + 0x30, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawNormals));
+    call.leave(v0, sdata->terrainDrawNormals);
     call.leave(a2, 0x4d0000);
     if (call.reg64(v0) == 0)
         goto hitNormalDrawn;
@@ -7320,7 +7323,7 @@ hitFilled:
     call.move(a0, s7);
     if (call.callGuest(8, kTerrainDrawNormal, kHitNormalDrawn)) return;
 hitNormalDrawn:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawCollisions));
+    call.leave(v0, sdata->terrainDrawCollisions);
     call.leave(a1, 0x4d0000);
     if (call.reg64(v0) == 0)
         goto missBoxDrawn;
@@ -7331,7 +7334,7 @@ drawCollision:
     call.leave(a2, call.reg(a2) - 0x5ce0);
     if (call.callGuest(8, kTerrainDrawCollisionLines, kCollisionDrawn)) return;
 collisionDrawn:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawIntersects));
+    call.leave(v0, sdata->terrainDrawIntersects);
     goto drawIntersects;
 missed:
     call.leave(a2, 0x4d0000);
@@ -7343,7 +7346,7 @@ missed:
     call.move(a3, s4);
     if (call.callGuest(8, kTerrainDrawGridSpaceBox, kMissBoxDrawn)) return;
 missBoxDrawn:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawIntersects));
+    call.leave(v0, sdata->terrainDrawIntersects);
 drawIntersects:
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x140));
     if (call.reg64(v0) == 0)
@@ -7509,7 +7512,7 @@ TMB_ROUTINE(0x1f30a0, "terrainRayTest__FP8_fvectorT0P9_hdResultP15_terraincontex
     call.write<uint32_t>(call.sp() + 0x54, call.reg(a1));
     if (call.callGuest(8, kTimerGetCurTics, kStarted)) return;
 started:
-    call.leave(v0, call.read<uint32_t>(sym::noTerrain));
+    call.leave(v0, sdata->noTerrain);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0);
@@ -7623,14 +7626,14 @@ startPoint:
         goto xPosYNeg;
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(s1)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -7721,7 +7724,7 @@ advanceA:
     call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(s1)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -7735,14 +7738,14 @@ advanceA:
 xPosYNeg:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s5)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -7832,7 +7835,7 @@ advanceB:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s5)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -7849,14 +7852,14 @@ xNeg:
         goto xNegYNeg;
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(s1)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -7943,7 +7946,7 @@ advanceC:
     call.leave(v0, static_cast<int64_t>(call.reg64(s5)) < static_cast<int64_t>(call.reg64(s1)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -7957,14 +7960,14 @@ advanceC:
 xNegYNeg:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s5)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -8050,7 +8053,7 @@ advanceD:
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(s5)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -8070,14 +8073,14 @@ yMajor:
         goto yPosXNeg;
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s2)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -8168,7 +8171,7 @@ advanceE:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s2)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -8182,14 +8185,14 @@ advanceE:
 yPosXNeg:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -8279,7 +8282,7 @@ advanceF:
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -8296,14 +8299,14 @@ yNeg:
         goto yNegXNeg;
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s2)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -8390,7 +8393,7 @@ advanceG:
     call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(s2)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -8404,14 +8407,14 @@ advanceG:
 yNegXNeg:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -8497,7 +8500,7 @@ advanceH:
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(s4)));
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+        call.leave(v0, sdata->terrainDrawEndLines);
         if (c)
             goto drawEnds;
     }
@@ -8507,7 +8510,7 @@ advanceH:
         goto stepYNegXNeg;
     }
 pastEnd:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+    call.leave(v0, sdata->terrainDrawEndLines);
 drawEnds:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x54));
     if (call.reg64(v0) == 0)
@@ -8538,7 +8541,7 @@ drawEnds:
     call.write<uint32_t>(call.sp() + 0x38, f[0]);
     if (call.callGuest(8, kTerrainDrawGSLine, kEndDrawn)) return;
 endDrawn:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawLines));
+    call.leave(v0, sdata->terrainDrawLines);
     if (call.reg64(v0) == 0)
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(fp) + 0x30))));
@@ -8789,7 +8792,7 @@ TMB_ROUTINE(0x1f10c0, "terrainGetLOS__FP8_fvectorT0P9_hdResult", calls, none)
     call.write<uint32_t>(call.sp() + 0x170, call.reg(a2));
     if (call.callGuest(8, kTimerGetCurTics, kStarted)) return;
 started:
-    call.leave(v0, call.read<uint32_t>(sym::noTerrain));
+    call.leave(v0, sdata->noTerrain);
     call.write<uint32_t>(call.sp() + 0x18c, 0);
     f[25] = f[22];
     call.write<uint32_t>(call.sp() + 0x188, 0);
@@ -8800,7 +8803,7 @@ started:
     call.leave(v0, 0);
     goto done;
 nodes:
-    call.leave(v0, call.read<uint32_t>(sym::numParsedNodes));
+    call.leave(v0, sdata->numParsedNodes);
     call.leave(s0, 1);
     call.write<uint32_t>(call.sp() + 0x180, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -8827,10 +8830,10 @@ node:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x168));
     call.leave(a3, call.read<uint32_t>(call.reg(v0) + 0x18));
     call.leave(a0, call.reg(a3) + 0x40);
-    call.write<uint32_t>(sym::collisionContext, call.reg(a3));
+    sdata->collisionContext = call.reg(a3);
     if (call.callGuest(8, kMulVec, kFromTurned)) return;
 fromTurned:
-    call.leave(v0, call.read<uint32_t>(sym::collisionContext));
+    call.leave(v0, sdata->collisionContext);
     f[2] = call.read<uint32_t>(call.sp());
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x4c);
     call.leave(a0, call.reg(v0) + 0x40);
@@ -8848,7 +8851,7 @@ fromTurned:
     call.write<uint32_t>(call.sp() + 8, f[3]);
     if (call.callGuest(8, kMulVec, kToTurned)) return;
 toTurned:
-    call.leave(v0, call.read<uint32_t>(sym::collisionContext));
+    call.leave(v0, sdata->collisionContext);
     call.move(a2, sp);
     f[2] = call.read<uint32_t>(call.sp() + 0x10);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x4c);
@@ -8896,7 +8899,7 @@ delta:
 cell:
     f[0] = call.read<uint32_t>(call.sp() + 0x178);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     f[5] = call.read<uint32_t>(call.sp() + 0x174);
     f[5] = bozo::ps2f::fromInt(f[5]);
     call.leave(v0, call.reg(v0) + 1);
@@ -9095,13 +9098,13 @@ bspFacing:
     f[1] = call.read<uint32_t>(call.sp() + 0x150);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x170));
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawBoxes));
+    call.leave(v0, sdata->terrainDrawBoxes);
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.reg(a2) + 0x24, f[0]);
     if (call.reg64(v0) == 0)
         goto bspBoxDrawn;
     call.leave(v0, 0x4d0000);
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.leave(a0, call.sp() + 0x70);
     call.leave(a1, call.sp() + 0x80);
     call.leave(a2, call.reg(v0) - 0x5ce0);
@@ -9118,7 +9121,7 @@ normalScaled:
     call.move(a2, s2);
     if (call.callGuest(8, kMathfAddVector, kNormalEnd)) return;
 normalEnd:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawNormals));
+    call.leave(v0, sdata->terrainDrawNormals);
     call.leave(v1, 0x4d0000);
     if (call.reg64(v0) == 0)
         goto normalDrawn;
@@ -9127,7 +9130,7 @@ normalEnd:
     call.leave(a2, call.reg(v1) - 0x5c90);
     if (call.callGuest(8, kTerrainDrawLine, kNormalDrawn)) return;
 normalDrawn:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawCollisions));
+    call.leave(v0, sdata->terrainDrawCollisions);
     call.leave(a1, 0x4d0000);
     if (call.reg64(v0) == 0)
         goto missBoxDrawn;
@@ -9136,11 +9139,11 @@ normalDrawn:
     call.leave(a1, call.reg(a1) - 0x5cd0);
     goto drawCollision;
 bspMiss:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawBoxes));
+    call.leave(v0, sdata->terrainDrawBoxes);
     call.leave(v1, 0x4d0000);
     if (call.reg64(v0) == 0)
         goto missBoxDrawn;
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.leave(a0, call.sp() + 0x70);
     call.leave(a1, call.sp() + 0x80);
     call.leave(a2, call.reg(v1) - 0x5cc0);
@@ -9159,7 +9162,7 @@ heightCell:
 boxTested:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawBoxes));
+        call.leave(v0, sdata->terrainDrawBoxes);
         if (c)
             goto boxMissed;
     }
@@ -9169,7 +9172,7 @@ boxTested:
         if (c)
             goto boxDrawn;
     }
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.move(a0, s0);
     call.move(a1, s1);
     call.leave(a2, call.reg(v0) - 0x5ce0);
@@ -9179,7 +9182,7 @@ boxDrawn:
     call.leave64(v0, call.reg64(v0) & 0x8000ull);
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::terrainDrawTris));
+        call.leave(v0, sdata->terrainDrawTris);
         if (c)
             goto splitB;
     }
@@ -9190,21 +9193,21 @@ boxDrawn:
     call.leave(a2, call.reg(a2) - 0x5cb0);
     // colorCYAN;
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x1a0));
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.move(a1, s0);
     call.move(s2, a0);
     if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA1)) return;
 triA1:
     call.leave(s3, call.read<uint32_t>(call.sp() + 0x1a8));
     call.move(a0, s0);
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.leave(a2, 0x4d0000);
     call.leave(a2, call.reg(a2) - 0x5cb0);
     // colorCYAN;
     call.move(a1, s3);
     if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA2)) return;
 triA2:
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.leave(a2, 0x4d0000);
     call.leave(a2, call.reg(a2) - 0x5cb0);
     // colorCYAN;
@@ -9213,7 +9216,7 @@ triA2:
     call.leave(s5, call.read<uint32_t>(call.sp() + 0x1ac));
     if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA3)) return;
 triA3:
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.leave(a2, 0x4d0000);
     call.leave(a2, call.reg(a2) - 0x5cb0);
     // colorCYAN;
@@ -9221,7 +9224,7 @@ triA3:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x1ac));
     if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriA4)) return;
 triA4:
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.move(a1, s0);
     call.leave(a2, 0x4d0000);
     call.leave(a2, call.reg(a2) - 0x5cb0);
@@ -9316,7 +9319,7 @@ secondA:
     call.write<uint32_t>(call.sp() + 0x184, call.reg(a2));
     goto storeSecondMaterial;
 splitB:
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     if (call.reg64(v0) == 0)
         goto noTrisB;
     call.leave(a2, 0x4d0000);
@@ -9326,7 +9329,7 @@ splitB:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x1ac));
     if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB1)) return;
 triB1:
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.leave(a2, 0x4d0000);
     call.leave(a2, call.reg(a2) - 0x5cb0);
     // colorCYAN;
@@ -9339,14 +9342,14 @@ triB2:
     call.leave(a2, 0x4d0000);
     call.leave(a2, call.reg(a2) - 0x5cb0);
     // colorCYAN;
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x1a8));
     call.move(a1, s2);
     if (call.callGuest(8, kTerrainDrawGridSpaceLine, kTriB3)) return;
 triB3:
     call.leave(s5, call.read<uint32_t>(call.sp() + 0x1ac));
     call.move(a1, s0);
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.leave(a2, 0x4d0000);
     call.leave(a2, call.reg(a2) - 0x5cb0);
     // colorCYAN;
@@ -9355,7 +9358,7 @@ triB3:
 triB4:
     call.leave(s3, call.read<uint32_t>(call.sp() + 0x1a8));
     call.move(a0, s0);
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.leave(a2, 0x4d0000);
     call.leave(a2, call.reg(a2) - 0x5cb0);
     // colorCYAN;
@@ -9543,11 +9546,11 @@ nearer:
     call.write<uint8_t>(call.reg(a0) + 0x33, call.reg(a1));
     call.move(a1, s7);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x1c0));
-    call.leave(a0, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a0, sdata->collisionContext);
     call.leave(s0, call.read<uint32_t>(call.sp() + 0x19c));
     if (call.callGuest(8, kMulVec, kFirstTurned)) return;
 firstTurned:
-    call.leave(v0, call.read<uint32_t>(sym::collisionContext));
+    call.leave(v0, sdata->collisionContext);
     f[1] = call.read<uint32_t>(call.sp() + 0x110);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
     f[2] = call.read<uint32_t>(call.sp() + 0x114);
@@ -9564,7 +9567,7 @@ firstTurned:
     call.write<uint32_t>(call.sp() + 0x118, f[3]);
     if (call.callGuest(8, kMathfCopyVector, kFirstPoint)) return;
 firstPoint:
-    call.leave(v0, call.read<uint32_t>(sym::collisionContext));
+    call.leave(v0, sdata->collisionContext);
     call.move(a0, fp);
     call.move(a1, fp);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x28);
@@ -9592,11 +9595,11 @@ useSecond:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x170));
     call.write<uint8_t>(call.reg(v0) + 0x33, call.reg(v1));
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x1c0));
-    call.leave(a0, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a0, sdata->collisionContext);
     call.leave(s0, call.read<uint32_t>(call.sp() + 0x19c));
     if (call.callGuest(8, kMulVec, kSecondTurned)) return;
 secondTurned:
-    call.leave(v0, call.read<uint32_t>(sym::collisionContext));
+    call.leave(v0, sdata->collisionContext);
     f[1] = call.read<uint32_t>(call.sp() + 0x110);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0xc);
     f[2] = call.read<uint32_t>(call.sp() + 0x114);
@@ -9613,7 +9616,7 @@ secondTurned:
     call.write<uint32_t>(call.sp() + 0x118, f[3]);
     if (call.callGuest(8, kMathfCopyVector, kSecondPoint)) return;
 secondPoint:
-    call.leave(v0, call.read<uint32_t>(sym::collisionContext));
+    call.leave(v0, sdata->collisionContext);
     call.move(a0, s6);
     call.move(a1, s6);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x28);
@@ -9635,7 +9638,7 @@ secondNormal:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x170));
     call.write<uint32_t>(call.reg(a0) + 0x24, f[20]);
 hitFilled:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawNormals));
+    call.leave(v0, sdata->terrainDrawNormals);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x4d0000);
@@ -9649,7 +9652,7 @@ hitFilled:
     call.leave(a2, call.reg(v0) - 0x5c90);
     if (call.callGuest(8, kTerrainDrawNormal, kHitNormalDrawn)) return;
 hitNormalDrawn:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawCollisions));
+    call.leave(v0, sdata->terrainDrawCollisions);
     call.leave(v1, 0x4d0000);
     if (call.reg64(v0) == 0)
         goto missBoxDrawn;
@@ -9666,7 +9669,7 @@ boxMissed:
     call.leave(v1, 0x4d0000);
     if (call.reg64(v0) == 0)
         goto missBoxDrawn;
-    call.leave(a3, call.read<uint32_t>(sym::collisionContext));
+    call.leave(a3, sdata->collisionContext);
     call.move(a0, s0);
     call.move(a1, s1);
     call.leave(a2, call.reg(v1) - 0x5cc0);
@@ -9692,7 +9695,7 @@ checkEnd:
     call.write<uint32_t>(call.sp() + 0x17c, call.reg(a1));
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x17c));
 step:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawLines));
+    call.leave(v0, sdata->terrainDrawLines);
     if (call.reg64(a2) != 0)
         goto drawRay;
     f[2] = call.read<uint32_t>(call.sp() + 0x24);
@@ -9919,7 +9922,7 @@ nextCell:
         if (call.checkpoint(32, kCell)) return;
         goto cell;
     }
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawLines));
+    call.leave(v0, sdata->terrainDrawLines);
 drawRay:
     {
         const bool c = call.reg64(v0) == 0;
@@ -9935,7 +9938,7 @@ drawRay:
     call.leave(a2, call.reg(a2) - 0x5ce0);
     if (call.callGuest(8, kTerrainDrawLine, kHitRayDrawn)) return;
 hitRayDrawn:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+    call.leave(v0, sdata->terrainDrawEndLines);
     goto drawEnd;
 missRay:
     call.leave(a2, 0x4d0000);
@@ -9943,7 +9946,7 @@ missRay:
     call.leave(a2, call.reg(a2) - 0x5cd0);
     if (call.callGuest(8, kTerrainDrawLine, kRayDrawn)) return;
 rayDrawn:
-    call.leave(v0, call.read<uint32_t>(sym::terrainDrawEndLines));
+    call.leave(v0, sdata->terrainDrawEndLines);
 drawEnd:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x16c));
     if (call.reg64(v0) == 0)
@@ -9971,7 +9974,7 @@ drawEnd:
     call.write<uint32_t>(call.sp() + 0x108, f[0]);
     if (call.callGuest(8, kTerrainDrawLine, kEndDrawn)) return;
 endDrawn:
-    call.leave(v0, call.read<uint32_t>(sym::numParsedNodes));
+    call.leave(v0, sdata->numParsedNodes);
     call.leave(s0, call.read<uint32_t>(call.sp() + 0x1c4));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(s0)));
     call.leave(a0, 0x4d0000);

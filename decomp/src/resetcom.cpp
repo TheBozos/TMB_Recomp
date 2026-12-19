@@ -1,5 +1,7 @@
 // TMB decompilation: resetcom. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -923,7 +925,7 @@ TMB_ROUTINE(0x1ecef0, "setReset__FP8resetcom", leaf, none)
     {
         a0 = 4
     };
-    call.write<uint32_t>(sym::resetPtr, call.reg(a0));
+    sdata->resetPtr = call.reg(a0);
     return;
 }
 TMB_WAITS(0x1ecef0);
@@ -935,7 +937,7 @@ TMB_ROUTINE(0x1ecef8, "getReset__Fv", leaf, none)
     {
         v0 = 2
     };
-    call.leave(v0, call.read<uint32_t>(sym::resetPtr));
+    call.leave(v0, sdata->resetPtr);
     return;
 }
 TMB_WAITS(0x1ecef8);
@@ -960,7 +962,7 @@ TMB_ROUTINE(0x1ecf00, "resetUpdate__Fv", calls, none)
     default:
         return;
     }
-    call.leave(a0, call.read<uint32_t>(sym::resetPtr));
+    call.leave(a0, sdata->resetPtr);
     if (call.reg64(a0) == 0)
         goto none;
      call.jumpGuest(kUpdate);

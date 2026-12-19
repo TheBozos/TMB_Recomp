@@ -1,6 +1,8 @@
 // TMB decompilation: attracti, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -714,7 +716,7 @@ TMB_ROUTINE(0x10aa90, "attractiInitLevelsFleeSpots__FP12_fleeSpotDat", calls, no
     const uint32_t spots = call.reg(a0);
     call.move(a1, a0);
     call.write<uint32_t>(spots + kFleeSpotsUsed, 0);
-    const uint32_t level = call.read<uint32_t>(call.read<uint32_t>(sym::game) + 0x1b3db0);
+    const uint32_t level = call.read<uint32_t>(sdata->game + 0x1b3db0);
     uint32_t routine = kDefault;
     if (level < kLevels)
     {
@@ -755,7 +757,7 @@ TMB_ROUTINE(0x10a028, "attractiInitLevelsGroups__FP8GroupDat", calls, v0)
     {
         call.open64(0x10, {{ra, 0}});
         call.move(a1, a0);
-        const uint32_t level = call.read<uint32_t>(call.read<uint32_t>(sym::game) + 0x1b3db0);
+        const uint32_t level = call.read<uint32_t>(sdata->game + 0x1b3db0);
         Level routine = kDefault;
         if (level < kLevels)
         {
@@ -841,7 +843,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     call.open64(0x90, {{s0, 0x20}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x80}});
     call.leave(v0, 0x1b0000);
     call.leave(v1, 0x150000);
-    call.leave(s0, call.read<uint32_t>(sym::game));
+    call.leave(s0, sdata->game);
     call.leave(a2, 0x15);
     call.leave(a0, 0x150000);
     call.leave(v0, call.reg(s0) + call.reg(v0));
@@ -1088,7 +1090,7 @@ TMB_ROUTINE(0x109e48, "attractiWritePointsToDisk__Fv", calls, none)
     call.open64(0x80, {{s0, 0x20}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {ra, 0x70}});
     call.leave(v0, 0x1b0000);
     call.leave(v1, 0x150000);
-    call.leave(s0, call.read<uint32_t>(sym::game));
+    call.leave(s0, sdata->game);
     call.leave(a2, 0x15);
     call.leave(a0, 0x150000);
     call.leave(v0, call.reg(s0) + call.reg(v0));
@@ -1191,7 +1193,7 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     };
     [[maybe_unused]] auto *ctx = call.ctx;
     [[maybe_unused]] uint32_t *f = ctx->fu;
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.move(a1, a0);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -1497,7 +1499,7 @@ TMB_ROUTINE(0x10a6e0, "attractiInitGroupIndirection__FPii", calls, none)
     call.leave(v1, 0x47);
     call.move(s0, a0);
     call.move(s1, a1);
-    call.leave(a0, call.read<uint32_t>(sym::game));
+    call.leave(a0, sdata->game);
     call.leave(v0, call.reg(s0) + 0x11c);
 setIndex:
     call.write<uint32_t>(call.reg(v0), call.reg(v1));

@@ -1,6 +1,8 @@
 // TMB decompilation: gastank, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -100,7 +102,7 @@ afterHierCsAddToCsList:
     call.leave(a1, 0xa);
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x88));
     call.move(a2, s0);
-    call.leave(a0, call.read<uint32_t>(sym::interactives));
+    call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(v0) + 0x10);
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
@@ -216,7 +218,7 @@ TMB_ROUTINE(0x135b88, "InitForReplay__7GasTanki", calls, none)
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0xabc0ull);
-    call.leave(a2, call.read<uint32_t>(sym::game));
+    call.leave(a2, sdata->game);
     call.write<uint64_t>(call.sp() + 0x10, call.reg64(s0));
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
@@ -488,7 +490,7 @@ afterAnimationGetHandle1:
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1)) return;
 afterAnimationStart1:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     goto animationStarted;
 secondAnimation:
     call.leave(a1, 0x28d8);
@@ -500,7 +502,7 @@ afterAnimationGetHandle2:
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2)) return;
 afterAnimationStart2:
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
 animationStarted:
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x3938ull);
@@ -763,7 +765,7 @@ afterAnimationGetCurrentPercent:
     call.leave(at, 0x3f400000); // 0.75f
     f[1] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.leave(v0, sdata->game);
     if (!bozo::fcond(ctx))
         goto checkDead;
     call.leave(a0, 0x1b0000);

@@ -1,5 +1,7 @@
 // TMB decompilation: heliptool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -55,7 +57,7 @@ TMB_ROUTINE(0x139580, "loadPoints__9HeliPTool", calls, none)
         return;
     }
     call.open64(0x90, {{s0, 0x20}, {ra, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}});
-    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, sdata->shell);
     call.leave(s0, 0x500000);
     call.leave(s0, call.reg(s0) - 0x55f8);
     call.write<uint64_t>(call.sp() + 0x30, call.reg64(s1));
@@ -75,7 +77,7 @@ afterRead:
     call.leave(v1, 0xfffffffe);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v0, call.read<uint32_t>(sym::game));
+        call.leave(v0, sdata->game);
         if (c)
             goto checkVersion;
     }

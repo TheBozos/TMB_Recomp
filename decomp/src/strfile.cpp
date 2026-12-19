@@ -43,6 +43,8 @@ TMB_ROUTINE(0x1eeafc, "sysZeroQBuf", calls, none)
 }
 // (drafts/ba) the symbols this block uses: the file did not include them yet.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 
 // int strFileOpen(StrFile *file, char *name): opens a movie stream on the disc. The name is made the disc's way into sp
@@ -179,7 +181,7 @@ terminate:
     call.move(a0, sp);
     if (call.callGuest(8, kSprintf, kAfterSprintf)) return;
 afterSprintf:
-    call.leave(v1, call.read<uint32_t>(sym::isStrFileInit));
+    call.leave(v1, sdata->isStrFileInit);
     call.leave(a0, 0x20000);
     if (call.reg64(v1) != 0)
         goto allocIopBuf;
@@ -195,7 +197,7 @@ afterSceSifInitIopHeap:
     if (call.callGuest(8, kSceCdDiskReady, kAfterSceCdDiskReady)) return;
 afterSceCdDiskReady:
     call.leave(v1, 1);
-    call.write<uint32_t>(sym::isStrFileInit, call.reg(v1));
+    sdata->isStrFileInit = call.reg(v1);
     call.leave(a0, 0x20000);
 allocIopBuf:
     call.leave64(a0, call.reg64(a0) | 0x8010ull);

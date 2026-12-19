@@ -1,6 +1,8 @@
 // TMB decompilation: memCard, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
@@ -3150,7 +3152,7 @@ sourceName:
     call.leave(a2, 2);
     if (call.callGuest(8, kStrncat, kSourceVersion)) return;
 sourceVersion:
-    call.leave(a1, call.read<uint32_t>(sym::memCardIconSpace));
+    call.leave(a1, sdata->memCardIconSpace);
     call.move(a0, sp);
     if (call.callGuest(8, kFileReadf, kIconRead)) return;
 iconRead:
@@ -3177,7 +3179,7 @@ iconPath:
     if (call.callGuest(8, kMcOpen, kIconOpened)) return;
 iconOpened:
     call.leave(v0, call.read<uint32_t>(call.reg(fp) + 8));
-    call.leave(a1, call.read<uint32_t>(sym::memCardIconSpace));
+    call.leave(a1, sdata->memCardIconSpace);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto failed;
     call.move(a2, s0);

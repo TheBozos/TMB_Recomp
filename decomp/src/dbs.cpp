@@ -1,5 +1,8 @@
 // TMB decompilation: dbs. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -24,7 +27,7 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
     uint32_t *f = ctx->fu;
     if (call.from != kCopied)
     {
-        const int32_t depth = call.read<int32_t>(sym::dbsStackIdx);
+        const int32_t depth = std::bit_cast<int32_t>(sdata->dbsStackIdx);
         call.leave(a2, static_cast<uint32_t>(depth));
         call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, static_cast<uint32_t>(depth), 0x60));
         call.leave(v0, sym::dbsStack - 0x60);
@@ -35,7 +38,7 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
         if (depth <= 0)
         {
             call.leave(a2, static_cast<uint32_t>(depth - 1));
-            call.write<uint32_t>(sym::dbsStackIdx, call.reg(a2));
+            sdata->dbsStackIdx = call.reg(a2);
             call.move(v0, a2);
             return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
         }
@@ -61,13 +64,13 @@ TMB_ROUTINE(0x1c0248, "dbsPop__FP9_dbsstackPP9_hierhead", calls, v0)
     call.write<uint32_t>(entry + 0x54, call.reg(v0));
     if (call.reg64(v0) == 0)
     {
-        call.leave(a2, call.read<uint32_t>(sym::dbsStackIdx) - 1);
-        call.write<uint32_t>(sym::dbsStackIdx, call.reg(a2));
+        call.leave(a2, sdata->dbsStackIdx - 1);
+        sdata->dbsStackIdx = call.reg(a2);
     }
     else
     {
         call.leave(v0, call.read<uint32_t>(entry + 0x50) + 4);
-        call.leave(a2, call.read<uint32_t>(sym::dbsStackIdx));
+        call.leave(a2, sdata->dbsStackIdx);
         call.write<uint32_t>(entry + 0x50, call.reg(v0));
     }
     call.move(v0, a2);
@@ -89,7 +92,7 @@ TMB_ROUTINE(0x1c01d0, "dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstan
     uint32_t *f = ctx->fu;
     if (call.from != kCopied)
     {
-        const uint32_t depth = call.read<uint32_t>(sym::dbsStackIdx);
+        const uint32_t depth = sdata->dbsStackIdx;
         call.leave(t1, 0x60);
         call.open64(0x10, {{ra, 0}});
         call.move(t2, a1);
@@ -111,11 +114,11 @@ TMB_ROUTINE(0x1c01d0, "dbsPush__FPP9_hierheadP8_fvectorUiPA3_fP17_animCharInstan
         if (call.callGuest(8, kCopyMatrix, kCopied))
             return;
     }
-    const int32_t depth = call.read<int32_t>(sym::dbsStackIdx);
+    const int32_t depth = std::bit_cast<int32_t>(sdata->dbsStackIdx);
     call.leave(v1, static_cast<uint32_t>(depth));
     call.leave(v0, static_cast<uint32_t>(depth + 1));
     if (depth < 150)
-        call.write<uint32_t>(sym::dbsStackIdx, call.reg(v0));
+        sdata->dbsStackIdx = call.reg(v0);
     call.close64(0x10, {{ra, 0}});
 }
 TMB_RESUMES(0x1c01d0, 0x1c0224u);
@@ -877,7 +880,7 @@ TMB_ROUTINE(0x1c0300, "dbsTraverse__FPP9_hierheadPFP9_hierheadP8_fvectorPA3_f_vP
         return;
     }
     call.open64(0x1e0, {{s2, 0x160}, {s0, 0x140}, {s5, 0x190}, {s1, 0x150}, {fp, 0x1c0}, {s7, 0x1b0}, {s6, 0x1a0}, {s4, 0x180}, {s3, 0x170}, {ra, 0x1d0}});
-    call.write<uint32_t>(sym::dbsStackIdx, 0);
+    sdata->dbsStackIdx = 0;
     call.move(s2, a0);
     call.leave(s0, call.sp() + 0x60);
     call.move(s5, a1);
@@ -1016,7 +1019,7 @@ storeFlags:
 afterPrintf1:
     call.leave64(a2, call.read<uint64_t>(call.reg(s2)));
     call.leave(v0, 0x4f0000);
-    call.leave(t0, call.read<uint32_t>(sym::dbsStackIdx));
+    call.leave(t0, sdata->dbsStackIdx);
     call.leave(a0, call.reg(v0) + 0x1f28);
     call.leave64(a3, call.reg64(a2) << 25);
     call.leave64(a3, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a3)) >> 32));
@@ -1046,7 +1049,7 @@ afterVisit1:
     goto pop;
 opcode1:
     call.leave(v1, call.read<uint16_t>((call.reg(s1) + 0xa)));
-    call.leave(v0, call.read<uint16_t>(sym::g_dbsDisableNodeMask));
+    call.leave(v0, sdata->g_dbsDisableNodeMask);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     call.leave(v1, 0xffffffc0);
     if (call.reg64(v0) == 0)

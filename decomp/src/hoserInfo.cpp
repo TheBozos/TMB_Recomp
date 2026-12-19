@@ -1,6 +1,9 @@
 // TMB decompilation: hoserInfo, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "smalldata.h"
+#include <bit>
+using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -29,10 +32,10 @@ TMB_ROUTINE(0x1d6070, "hoserNextBookmark__FP9HoserInfo", leaf, v0)
     const int32_t value = call.read<int32_t>(call.arg(0) + 0x4cu);
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, value, 0x60u));
     const int32_t value2 = call.read<int32_t>((product + call.arg(0)) + 0x84u);
-    call.write<int32_t>(sym::nextBookmark, static_cast<int32_t>(value2));
+    sdata->nextBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
     if (static_cast<int32_t>(value2) == -1)
     {
-        const int32_t nextBookmark = call.read<int32_t>(sym::nextBookmark);
+        const int32_t nextBookmark = std::bit_cast<int32_t>(sdata->nextBookmark);
         call.ret(nextBookmark);
 
         // The registers the original leaves.
@@ -44,7 +47,7 @@ TMB_ROUTINE(0x1d6070, "hoserNextBookmark__FP9HoserInfo", leaf, v0)
     else
     {
         call.write<int32_t>(call.arg(0) + 0x4cu, static_cast<int32_t>(value2));
-        const int32_t nextBookmark = call.read<int32_t>(sym::nextBookmark);
+        const int32_t nextBookmark = std::bit_cast<int32_t>(sdata->nextBookmark);
         call.ret(nextBookmark);
 
         // The registers the original leaves.
@@ -63,10 +66,10 @@ TMB_ROUTINE(0x1d60a0, "hoserPrevBookmark__FP9HoserInfo", leaf, v0)
     const int32_t value = call.read<int32_t>(call.arg(0) + 0x4cu);
     const uint32_t product = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, value, 0x60u));
     const int32_t value2 = call.read<int32_t>((product + call.arg(0)) + 0x88u);
-    call.write<int32_t>(sym::prevBookmark, static_cast<int32_t>(value2));
+    sdata->prevBookmark = std::bit_cast<uint32_t>(static_cast<int32_t>(static_cast<int32_t>(value2)));
     if (static_cast<int32_t>(value2) == -1)
     {
-        const int32_t prevBookmark = call.read<int32_t>(sym::prevBookmark);
+        const int32_t prevBookmark = std::bit_cast<int32_t>(sdata->prevBookmark);
         call.ret(prevBookmark);
 
         // The registers the original leaves.
@@ -78,7 +81,7 @@ TMB_ROUTINE(0x1d60a0, "hoserPrevBookmark__FP9HoserInfo", leaf, v0)
     else
     {
         call.write<int32_t>(call.arg(0) + 0x4cu, static_cast<int32_t>(value2));
-        const int32_t prevBookmark = call.read<int32_t>(sym::prevBookmark);
+        const int32_t prevBookmark = std::bit_cast<int32_t>(sdata->prevBookmark);
         call.ret(prevBookmark);
 
         // The registers the original leaves.
@@ -244,9 +247,9 @@ matrixCleared:
         if (call.checkpoint(32, kBookmark)) return;
         goto bookmark;
     }
-    call.write<uint32_t>(sym::nextBookmark, 0);
-    call.write<uint32_t>(sym::prevBookmark, 0);
-    call.write<uint32_t>(sym::lastBookmark, 0);
+    sdata->nextBookmark = 0;
+    sdata->prevBookmark = 0;
+    sdata->lastBookmark = 0;
     return finish();
 }
 TMB_RESUMES(0x1d5c08, 0x1d5c40u, 0x1d5d08u, 0x1d5d18u, 0x1d5d30u);
@@ -300,8 +303,8 @@ found:
     call.leave(v0, call.reg(v1) + call.reg(s1));
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x84));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x88));
-    call.write<uint32_t>(sym::nextBookmark, call.reg(a1));
-    call.write<uint32_t>(sym::prevBookmark, call.reg(v1));
+    sdata->nextBookmark = call.reg(a1);
+    sdata->prevBookmark = call.reg(v1);
     if (call.reg64(a1) == call.reg64(a0))
         goto link;
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(t0)));
@@ -310,7 +313,7 @@ found:
 link:
     call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x4c));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(t0)));
-    call.leave(a3, call.read<uint32_t>(sym::nextBookmark));
+    call.leave(a3, sdata->nextBookmark);
     call.move(a1, s0);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(t0)));
     call.leave(a2, 1);
@@ -378,22 +381,22 @@ TMB_ROUTINE(0x1d5ea0, "hoserDeleteBookmark__FP9HoserInfo", calls, none)
     call.leave(v0, call.reg(v1) + call.reg(s0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x88));
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x84));
-    call.write<uint32_t>(sym::prevBookmark, call.reg(v1));
-    call.write<uint32_t>(sym::nextBookmark, call.reg(v0));
+    sdata->prevBookmark = call.reg(v1);
+    sdata->nextBookmark = call.reg(v0);
     if (call.reg64(v0) == call.reg64(a1))
         goto linkNext;
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
     call.leave(v0, call.reg(a0) + call.reg(s0));
     call.write<uint32_t>(call.reg(v0) + 0x88, call.reg(v1));
 linkNext:
-    call.leave(v0, call.read<uint32_t>(sym::prevBookmark));
+    call.leave(v0, sdata->prevBookmark);
     if (call.reg64(v0) == call.reg64(a1))
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4c));
         goto clear;
     }
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
-    call.leave(v0, call.read<uint32_t>(sym::nextBookmark));
+    call.leave(v0, sdata->nextBookmark);
     call.leave(v1, call.reg(a0) + call.reg(s0));
     call.write<uint32_t>(call.reg(v1) + 0x84, call.reg(v0));
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4c));
@@ -421,7 +424,7 @@ cleared:
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1)));
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v1, call.reg(a0) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(sym::prevBookmark));
+    call.leave(a0, sdata->prevBookmark);
     call.write<uint32_t>(call.reg(s0) + 0x48, call.reg(v0));
     call.write<uint32_t>(call.reg(s0) + 0x4c, call.reg(a0));
     call.write<uint32_t>(call.reg(v1) + 0xd8, 0);
@@ -502,9 +505,9 @@ matrixCleared:
         goto bookmark;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(sym::nextBookmark, 0);
-    call.write<uint32_t>(sym::prevBookmark, 0);
-    call.write<uint32_t>(sym::lastBookmark, 0);
+    sdata->nextBookmark = 0;
+    sdata->prevBookmark = 0;
+    sdata->lastBookmark = 0;
     return finish();
 }
 TMB_RESUMES(0x1d5f98, 0x1d5ff8u, 0x1d6008u, 0x1d6020u);

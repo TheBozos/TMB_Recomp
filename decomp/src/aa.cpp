@@ -1,5 +1,7 @@
 // TMB decompilation: aa. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -312,7 +314,7 @@ TMB_ROUTINE(0x1bcec8, "init__12MotionBlurAAiff", calls, none)
     call.write<uint64_t>(call.sp() + 0x10, call.reg64(packet0));
     f[0] = bozo::ps2f::toInt(f[12]);
     call.leave(v1, f[0]);
-    call.write<uint32_t>(sym::gNumViews, call.reg(a0));
+    sdata->gNumViews = call.reg(a0);
     call.leave(v0, call.reg(v0) << 16);
     call.leave(v1, call.reg(v1) << 16);
     call.leave(s6, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 16));
@@ -483,7 +485,7 @@ haveDef:
     call.write<uint32_t>(call.reg(t0) + 4, call.reg(a1));
     call.write<uint32_t>(call.reg(s4) + 8, call.reg(a3));
     call.write<uint32_t>(call.reg(t0) + 8, call.reg(a3));
-    call.leave(a2, call.read<uint32_t>(sym::gNumViews));
+    call.leave(a2, sdata->gNumViews);
     call.leave(a0, call.read<uint16_t>((call.reg(v0) + 4)));
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0xc)));
     call.leave(a2, static_cast<int64_t>(call.reg64(view)) < static_cast<int64_t>(call.reg64(a2)));

@@ -2,6 +2,8 @@
 // the lifted ones: reads and writes by name, the registers the original leaves at the end) and the pad queries
 // written by hand.
 #include "symbols.h"
+#include "smalldata.h"
+using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -308,7 +310,7 @@ TMB_ROUTINE(0x1d8380, "inputAnyKey__Fi", calls, v0)
         call.leave(s1, 0);
         if (call.reg64(v0) == 0)
             return finish();
-        call.leave(v0, call.read<uint32_t>(sym::padInputMode));
+        call.leave(v0, sdata->padInputMode);
         if (call.reg64(v0) != 0)
             goto buttons;
         if (call.callGuest(8, kUsingUSB, kUSB))
@@ -708,7 +710,7 @@ TMB_ROUTINE(0x1d8548, "inputSetInputMode__Fi", calls, none)
     {
     case 0:
         call.open64(0x20, {{ra, 0x10}, {s0, 0}});
-        call.write<uint32_t>(sym::padInputMode, call.reg(a0));
+        sdata->padInputMode = call.reg(a0);
         if (call.reg64(a0) != 0)
             goto clearAll;
         call.leave(v1, sym::keyRepeatTime);
@@ -1059,7 +1061,7 @@ nextSlot:
     }
      if (call.callGuest(8, kUpdate1d78d0, kUpdated)) return;
 updated:
-    call.leave(v0, call.read<uint32_t>(sym::padInputMode));
+    call.leave(v0, sdata->padInputMode);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     if (call.reg64(v0) != 0)
         goto done;
@@ -1698,7 +1700,7 @@ past100000:
         goto past200000;
     }
 past200000:
-    call.leave(a3, call.read<uint32_t>(sym::padInputMode));
+    call.leave(a3, sdata->padInputMode);
     if (call.reg64(a3) != 0)
     {
         call.leave(v1, 0x18);
@@ -3510,7 +3512,7 @@ TMB_ROUTINE(0x1d8770, "inputGetInput__Fii", calls, none)
     call.leave(a0, 0);
     if (call.reg64(v1) == 0)
         goto returnA0;
-    call.leave(v0, call.read<uint32_t>(sym::padInputMode));
+    call.leave(v0, sdata->padInputMode);
     if (static_cast<int64_t>(call.reg64(pad)) >= 0)
         goto onePad;
     call.leave(s1, 0);
@@ -3741,7 +3743,7 @@ haveButtons:
     call.leave64(v0, call.reg64(v0) & call.reg64(key));
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(sym::padInputMode));
+        call.leave(v0, sdata->padInputMode);
         if (c)
             goto notPressed;
     }

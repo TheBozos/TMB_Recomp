@@ -610,7 +610,7 @@ record:
         call.leave64(v0, flagged);
         if (flagged != 0)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+            call.leave(v0, as<TexRecord>(call.reg(s4))->length);
             goto nextRecord;
         }
         call.leave(v0, call.read<uint32_t>(call.sp()));
@@ -1465,10 +1465,10 @@ afterDupMapErase:
     call.write<uint32_t>(call.reg(v1) + 4, 0);
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x18e0));
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<TexRecord>(call.reg(s1))->key);
 firstHeader:
     call.leave(a0, call.sp() + 0x40);
-    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(v0, as<TexRecord>(call.reg(s1))->id);
     call.leave(a1, call.reg(s7) - 0x7870);
     call.write<uint32_t>(call.sp() + 0x50, call.reg(v1));
     call.leave(a2, call.sp() + 0x50);
@@ -1480,7 +1480,7 @@ afterMapInsertUnique1:
     call.move(a0, s3);
     if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId1)) return;
 afterGetMaxTexId1:
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(v1, as<TexRecord>(call.reg(s1))->id);
     call.leave(v0, call.reg64(v0) < call.reg64(v1));
     call.move(a1, v1);
     if (call.reg64(v0) == 0)
@@ -1512,13 +1512,13 @@ laterHeader:
     call.move(a0, s0);
     if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId2)) return;
 afterGetMaxTexId2:
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(v1, as<TexRecord>(call.reg(s1))->id);
     call.move(a0, s3);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     as<TexRecord>(call.reg(s1))->id = call.reg(v1);
     if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId3)) return;
 afterGetMaxTexId3:
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(v1, as<TexRecord>(call.reg(s1))->id);
     call.leave(v0, call.reg64(v0) < call.reg64(v1));
     call.leave64(a1, call.reg64(v1) & 0xffffull);
     if (call.reg64(v0) == 0)
@@ -1526,7 +1526,7 @@ afterGetMaxTexId3:
     call.move(a0, s3);
     if (call.callGuest(8, kSetMaxTexId, kAfterSetMaxTexId2)) return;
 afterSetMaxTexId2:
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(v1, as<TexRecord>(call.reg(s1))->id);
 insertHeader:
     call.leave(v0, as<TexRecord>(call.reg(s1))->key);
     call.leave(a0, call.sp() + 0x40);
@@ -1544,7 +1544,7 @@ afterMapInsertUnique2:
         call.leave64(a0, as<TexRecord>(call.reg(s1))->format);
         goto rebase;
     }
-    call.leave(a3, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(a3, as<TexRecord>(call.reg(s1))->id);
     call.leave(a0, call.sp() + 0x50);
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x40));
     call.leave(a1, call.reg(s2) + 0x18e0);
@@ -1730,18 +1730,18 @@ firstHeader:
     call.leave64(v0, call.reg64(v0) << 22);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xa)));
+        call.leave(v0, as<TexRecord>(call.reg(s0))->base);
         goto firstTexture;
     }
 firstResident:
     call.move(a0, s1);
     if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr1)) return;
 afterGetMaxResAddr1:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.leave(v1, as<TexRecord>(call.reg(s0))->base);
     call.leave(v1, call.reg64(v1) < call.reg64(v0));
     if (call.reg64(v1) != 0)
         goto firstId;
-    call.leave(a1, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.leave(a1, as<TexRecord>(call.reg(s0))->base);
     call.move(a0, s1);
     if (call.callGuest(8, kSetMaxResAddr, kAfterSetMaxResAddr2)) return;
 afterSetMaxResAddr2:
@@ -1775,7 +1775,7 @@ firstTexture:
     as<TexRecord>(call.reg(s0))->base = call.reg(v0);
     if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr1)) return;
 afterGetMaxTexAddr1:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.leave(v1, as<TexRecord>(call.reg(s0))->base);
     call.leave(v0, call.reg64(v0) < call.reg64(v1));
     call.move(a1, v1);
     if (call.reg64(v0) == 0)
@@ -1808,7 +1808,7 @@ firstId:
     call.move(a0, s1);
     if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId1)) return;
 afterGetMaxTexId1:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v1, as<TexRecord>(call.reg(s0))->id);
     call.leave(v0, call.reg64(v0) < call.reg64(v1));
     call.move(a1, v1);
     if (call.reg64(v0) == 0)
@@ -1869,20 +1869,20 @@ laterHeader:
     call.leave64(v0, call.reg64(v0) << 22);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xa)));
+        call.leave(v0, as<TexRecord>(call.reg(s0))->base);
         goto laterTexture;
     }
 laterResident:
     call.move(a0, s2);
     if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr3)) return;
 afterGetMaxResAddr3:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.leave(v1, as<TexRecord>(call.reg(s0))->base);
     call.move(a0, s1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint16_t>(call.reg(s0) + 0xa, call.reg(v1));
+    as<TexRecord>(call.reg(s0))->base = call.reg(v1);
     if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr4)) return;
 afterGetMaxResAddr4:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.leave(v1, as<TexRecord>(call.reg(s0))->base);
     call.leave(v0, call.reg64(v0) < call.reg64(v1));
     call.move(a1, v1);
     if (call.reg64(v0) == 0)
@@ -1890,7 +1890,7 @@ afterGetMaxResAddr4:
     call.move(a0, s1);
     if (call.callGuest(8, kSetMaxResAddr, kAfterSetMaxResAddr4)) return;
 afterSetMaxResAddr4:
-    call.leave64(a1, call.read<uint64_t>(call.reg(s0) + 8));
+    call.leave64(a1, as<TexRecord>(call.reg(s0))->format);
     call.leave(v1, 0x3f);
     call.move(a0, s1);
     call.leave64(v0, call.reg64(a1) >> 40);
@@ -1926,13 +1926,13 @@ afterExit:
     call.move(a0, s2);
     if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId2)) return;
 afterGetMaxTexId2:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v1, as<TexRecord>(call.reg(s0))->id);
     call.move(a0, s1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint16_t>(call.reg(s0) + 8, call.reg(v1));
+    as<TexRecord>(call.reg(s0))->id = call.reg(v1);
     if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId3)) return;
 afterGetMaxTexId3:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v1, as<TexRecord>(call.reg(s0))->id);
     call.leave(v0, call.reg64(v0) < call.reg64(v1));
     call.move(a1, v1);
     if (call.reg64(v0) == 0)
@@ -1940,7 +1940,7 @@ afterGetMaxTexId3:
     call.move(a0, s1);
     if (call.callGuest(8, kSetMaxTexId, kAfterSetMaxTexId3)) return;
 afterSetMaxTexId3:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<TexRecord>(call.reg(s0))->length);
     goto nextHeader;
 laterTexture:
     call.move(a0, s2);
@@ -1948,14 +1948,14 @@ laterTexture:
     as<TexRecord>(call.reg(s0))->base = call.reg(v0);
     if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr3)) return;
 afterGetMaxTexAddr3:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.leave(v1, as<TexRecord>(call.reg(s0))->base);
     call.leave(v0, call.reg(v0) - call.reg(s4));
     call.move(a0, s1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     as<TexRecord>(call.reg(s0))->base = call.reg(v1);
     if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr4)) return;
 afterGetMaxTexAddr4:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.leave(v1, as<TexRecord>(call.reg(s0))->base);
     call.leave(v0, call.reg64(v0) < call.reg64(v1));
     call.move(a1, v1);
     if (call.reg64(v0) == 0)
@@ -2000,7 +2000,7 @@ nextHeader:
     call.move(a0, s2);
     if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId4)) return;
 afterGetMaxTexId4:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v1, as<TexRecord>(call.reg(s0))->id);
     call.move(a0, s1);
     call.leave(a1, call.read<uint16_t>(sym::nextFileResVramAddr_722));
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -2913,9 +2913,9 @@ copyImage:
         if (call.checkpoint(32, kCopyImage)) return;
         goto copyImage;
     }
-    call.leave(a1, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(a1, as<TexRecord>(call.reg(s0))->id);
     call.leave(v1, call.reg(v1) + 0x1930); // texInfo (v1 0x4d0000)
-    call.leave(a2, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.leave(a2, as<TexRecord>(call.reg(s0))->base);
     call.leave(t0, 0xffffc000);
     call.leave(a1, call.reg(a1) << 4);
     call.leave(v0, 0xfff00000);
@@ -2964,7 +2964,7 @@ size:
     call.leave(v0, 0x3f);
     call.leave(v1, 0x40);
     call.leave(v0, call.reg64(v0) < call.reg64(a1));
-    call.leave(a0, call.read<uint16_t>((call.reg(s0) + 0xa)));
+    call.leave(a0, as<TexRecord>(call.reg(s0))->base);
     if (call.reg64(v0) == 0)
         call.leave64(a1, call.reg64(v1));
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x70));

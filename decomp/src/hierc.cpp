@@ -30,11 +30,13 @@ using tmb::decomp::records::hierswitch;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierlod.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierlod;
 
 // hierSetKlod(float)
 TMB_ROUTINE(0x1d5058, "hierSetKlod__Ff", leaf, none)
@@ -244,7 +246,7 @@ TMB_ROUTINE(0x1d4118, "hierCharInstNode__FP17_animCharInstanceP10_hierstackPP9_h
         v0 = 2, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9
     };
     constexpr uint32_t kPush = 0x1d4858;
-    call.leave(a2, call.read<uint32_t>(call.reg(a0) + 0x28));
+    call.leave(a2, as<animCharInstance>(call.reg(a0))->childCount);
     call.move(v0, a1);
     if (call.reg64(a2) == 0)
         return;
@@ -772,7 +774,7 @@ TMB_ROUTINE(0x1d3878, "hierGroupNode__FP10_hiergroupP10_hierstackPP9_hierheadi",
     call.move(s2, a3);
     call.move(s0, a0);
     call.leave(a0, kTypeMask);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)) & kTypeMask);
+    call.leave(v1, as<hiergroup>(call.reg(s0))->word & kTypeMask);
     call.move(s1, a1);
     if (call.reg64(v1) != call.reg64(v0))
         goto group;
@@ -807,7 +809,7 @@ group:
     }
 tested:
     {
-        call.leave(v0, call.read<uint16_t>(call.reg(s0) + 0xa) & 4);
+        call.leave(v0, as<hiergroup>(call.reg(s0))->flags & 4);
         const bool always = call.reg64(v0) != 0;
         call.leave(v0, 1);
         if (always)
@@ -883,7 +885,7 @@ TMB_ROUTINE(0x1d4960, "hierLod__FP8_hierlodfPP9_hierheadP10_hierstackP14_hiersta
     call.move(t2, a2);
     f[3] = f[12];
     call.move(t3, a1);
-    call.leave(t1, call.read<uint16_t>(call.reg(a3) + 4));
+    call.leave(t1, as<hierlod>(call.reg(a3))->levelCount);
     call.leave(a2, 0);
     if (call.reg64(t1) == 0)
         goto none;
@@ -1120,8 +1122,8 @@ created:
     if (call.callGuest(8, kRegisterLocator, kRegistered))
         return;
 registered:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 0x58) | call.reg64(s4));
-    call.write<uint64_t>(call.reg(s1) + 0x58, call.reg64(v0));
+    call.leave64(v0, as<HierParticleEmitter>(call.reg(s1))->flags | call.reg64(s4));
+    as<HierParticleEmitter>(call.reg(s1))->flags = call.reg64(v0);
 done:
     call.close64(kFrame, {{ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
 }
@@ -3127,7 +3129,7 @@ scale:
     if (call.callGuest(8, kHierScaleNode, kScaled)) return;
 scaled:
     call.leave(v0, sdata->eoCnt);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<animtransform>(call.reg(s1))->childCount);
     call.leave(v0, call.reg(v0) + 1);
     sdata->eoCnt = call.reg(v0);
     call.leave(v1, call.read<uint16_t>(sym::eoCnt));
@@ -3207,7 +3209,7 @@ animRotated:
     call.move(a1, s1);
     if (call.callGuest(8, kAnimationClearDirty, kAnimClean)) return;
 animClean:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(v0, as<animtransform>(call.reg(s1))->boundsWord);
     if (call.reg64(v0) == 0)
         goto animChildren;
     call.leave(at, 0x70000000); // the scratchpad
@@ -3215,8 +3217,8 @@ animClean:
 animChildren:
     call.leave(v0, 0x70000000);
     call.leave(v0, call.read<uint16_t>((call.reg(v0) + 0x10)));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xcc));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<animtransform>(call.reg(s1))->firstChild);
+    call.leave(a0, as<animtransform>(call.reg(s1))->childCount);
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
     call.leave(s0, call.reg(a0) - 0x1);

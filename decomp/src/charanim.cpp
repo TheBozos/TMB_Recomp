@@ -249,7 +249,7 @@ afterAnimationCheckDirty:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->weightChannel))));
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s3)));
+        call.leave(v1, as<animationOutputBlock>(call.reg(s3))->values);
         goto weight;
     }
     call.leave(at, 0x3f800000); // 1.0f
@@ -489,10 +489,10 @@ afterMathfCopyMatrix3:
         if (c)
             goto afterMathfMulMatrix7;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x14));
+    call.leave(v0, as<animCharInstance>(call.reg(s4))->skins);
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xe4));
     call.move(a2, s2);
-    call.leave(a1, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(a1, as<Skeleton>(call.reg(fp))->bindMatrices);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(v0, call.read<uint32_t>(call.reg(v0)));
     call.leave(a1, call.reg(a1) + call.reg(a0));

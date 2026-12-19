@@ -21,11 +21,13 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 
 // CarUnlock::startUnlock()
 TMB_ROUTINE(0x1256d0, "startUnlock__9CarUnlock", leaf, v0)
@@ -678,7 +680,7 @@ stages:
     call.leave(s5, call.reg(v0) - call.reg(s1));
     call.leave(s0, 0);
 nextPart:
-    call.leave(a1, call.read<uint8_t>((call.reg(s2) + 8)));
+    call.leave(a1, as<DestructNode>(call.reg(s2))->stage);
 findStage:
     if (call.reg64(s4) != 0)
     {
@@ -775,7 +777,7 @@ effect:
     call.leave(v0, 0xffffffff);
     call.leave(s1, as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1281]);
     call.move(a0, s3);
-    call.leave(s0, call.read<uint8_t>((call.reg(s2) + 8)));
+    call.leave(s0, as<DestructNode>(call.reg(s2))->stage);
     call.leave(t2, call.read<uint32_t>(call.sp() + 0x28));
     as<GameData>(call.reg(s3) - 0x1f6e40)->shellDestructibles[1281] = call.reg(v0);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x18));
@@ -1081,7 +1083,7 @@ TMB_ROUTINE(0x1212d0, "AddDestruct__13DestructiblesiP9_hierheadP8_fvectorPA3_f",
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))
     {
-        call.leave(s0, call.read<uint16_t>((call.reg(s4) + 0xa)));
+        call.leave(s0, as<DestructNode>(call.reg(s4))->damagePerStage);
         goto checkIgnored;
     }
 checkIgnored:
@@ -1115,7 +1117,7 @@ afterInteractivesAdd:
     call.leave(a2, call.reg(a2) >> 7);
     call.leave(v1, as<GameData>(call.reg(s1) - 0x20da40)->shellDestructibles[28501]);
     call.leave64(a2, call.reg64(a2) & 0x7ffull);
-    f[1] = call.read<uint32_t>(call.reg(s2));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
     call.leave(v1, call.reg(v1) << 6);
     call.leave(v1, call.reg(s6) + call.reg(v1));
     as<GameData>(call.reg(v1) - 0x1f5a40)->shellDestructibles[6] = call.reg(a2);
@@ -1123,9 +1125,9 @@ afterInteractivesAdd:
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v0, call.reg(s6) + call.reg(v0));
     as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[8] = f[1];
-    f[0] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
     as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[9] = f[0];
-    f[1] = call.read<uint32_t>(call.reg(s2) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
     as<GameData>(call.reg(v0) - 0x1f5a40)->shellDestructibles[10] = f[1];
     if (call.callGuest(8, kMathfTransposeMatrix, kAfterMathfTransposeMatrix)) return;
 afterMathfTransposeMatrix:
@@ -1385,7 +1387,7 @@ ids1790:
     }
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+        call.leave(v0, as<DestructNode>(call.reg(s4))->word);
         goto slot2974;
     }
     call.leave(v0, 0x1791);
@@ -1799,7 +1801,7 @@ slot2974:
     call.write<uint32_t>(call.reg(a0) + 0x2974, call.reg(v0));
     goto setHealth;
 slot2978:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
     call.leave(v1, 0x1a0000);
     call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
@@ -1810,7 +1812,7 @@ slot2978:
     call.write<uint32_t>(call.reg(a0) + 0x2978, call.reg(v0));
     goto setHealth;
 slot297c:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
     call.leave(v1, 0x1a0000);
     call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
@@ -1821,7 +1823,7 @@ slot297c:
     call.write<uint32_t>(call.reg(a0) + 0x297c, call.reg(v0));
     goto setHealth;
 slot2980:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
     call.leave(v1, 0x1a0000);
     call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
@@ -1832,7 +1834,7 @@ slot2980:
     call.write<uint32_t>(call.reg(a0) + 0x2980, call.reg(v0));
     goto setHealth;
 slot2984:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
     call.leave(v1, 0x1a0000);
     call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
@@ -1846,7 +1848,7 @@ health25:
     call.leave(s1, 0x19);
     goto setHealth;
 slot2ac8:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
     call.leave(v1, 0x1a0000);
     call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
@@ -1857,7 +1859,7 @@ slot2ac8:
     call.write<uint32_t>(call.reg(a0) + 0x2ac8, call.reg(v0));
     goto setHealth;
 slot2acc:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
     call.leave(v1, 0x1a0000);
     call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
@@ -1868,7 +1870,7 @@ slot2acc:
     call.write<uint32_t>(call.reg(a0) + 0x2acc, call.reg(v0));
     goto setHealth;
 slot2ad0:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
     call.leave(v1, 0x1a0000);
     call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
@@ -1879,7 +1881,7 @@ slot2ad0:
     call.write<uint32_t>(call.reg(a0) + 0x2ad0, call.reg(v0));
     goto setHealth;
 slot2ad4:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<DestructNode>(call.reg(s4))->word);
     call.leave(v1, 0x1a0000);
     call.leave(a0, sdata->game);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
@@ -3238,7 +3240,7 @@ effectPart22:
     }
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+        call.leave(v0, as<hierhead>(call.reg(s4))->word);
         goto effectPart73;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -3971,10 +3973,10 @@ effectPart70:
 effectPart71:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto effectPart194;
 effectPart72:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<hierhead>(call.reg(s4))->word);
 effectPart73:
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
@@ -4007,7 +4009,7 @@ effectPart74:
     if (call.callGuest(8, kTimberBlowDebris, kAfterBlowDebris6)) return;
 afterBlowDebris6:
     call.write<uint32_t>(call.reg(s1) + 4, 0);
-    call.write<uint32_t>(call.reg(s7) + 0xc, 0);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(0));
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x9c));
     {
@@ -4436,7 +4438,7 @@ afterParticleCreateFx8:
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
     goto effectPart159;
 effectPart93:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<hierhead>(call.reg(s4))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) != call.reg64(v1))
@@ -4470,7 +4472,7 @@ effectPart94:
 afterBlowDebris14:
     f[0] = call.read<uint32_t>(0x4f7a80); // 0.15f
     call.write<uint32_t>(call.reg(s1) + 4, 0);
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x9c));
     call.leave(s2, call.reg(s1) + 0x20);
     if (call.reg64(v1) == 0)
@@ -4500,7 +4502,7 @@ afterPlayDestructibleSound37:
     if (call.checkpoint(32, kRepeat122ea0)) return;
     goto repeat122ea0;
 effectPart97:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v0, as<hierhead>(call.reg(s4))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) != call.reg64(v1))
@@ -4548,7 +4550,7 @@ afterParticleCreateFx10:
     call.move(a0, s2);
     call.write<uint32_t>(call.reg(s1) + 4, 0);
     call.leave(a1, 0);
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(a2, 0x47);
     call.leave(a3, 0x46);
     call.leave(t0, 0x2bc);
@@ -4619,7 +4621,7 @@ afterIsInteractiveAVehicle4:
         call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
         goto effectPart104;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s7) + 8));
+    call.leave(v0, std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z));
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -4644,7 +4646,7 @@ effectPart102:
     f[0] = call.reg(at);
     call.leave(v1, 0xa);
     call.write<uint32_t>(call.reg(s7) + 0x18, call.reg(v0));
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.write<uint32_t>(call.reg(s1) + 4, call.reg(v1));
 effectPart103:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -4752,7 +4754,7 @@ effectPart110:
 afterParticleCreateFx13:
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
 effectPart111:
-    call.write<uint32_t>(call.reg(s7) + 0xc, 0);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(0));
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xa4));
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xa0));
     if (call.reg64(v0) == 0)
@@ -4943,7 +4945,7 @@ effectPart118:
 afterActivateTimedFireSound2:
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
 effectPart119:
-    call.write<uint32_t>(call.reg(s7) + 0xc, 0);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(0));
     call.leave(a3, call.read<uint32_t>(call.sp() + 0xa4));
     call.leave(t1, call.read<uint32_t>(call.sp() + 0xa0));
     if (call.reg64(a3) == 0)
@@ -5039,7 +5041,7 @@ afterHandleDestruct:
 afterPlayDestructibleSound47:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto effectPart194;
 effectPart122:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -5410,7 +5412,7 @@ afterPlayDestructibleSound50:
     if (call.callGuest(8, kPlayLevelSpecificSound, kAfterPlayLevelSpecificSound1)) return;
 afterPlayLevelSpecificSound1:
     f[0] = call.read<uint32_t>(0x4f7b24); // 0.3f
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto effectPart194;
 effectPart136:
     call.leave(a0, sdata->game);
@@ -5700,7 +5702,7 @@ effectPart144:
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
 afterDispatchHit3:
     f[0] = call.read<uint32_t>(0x4f7b50); // 0.3f
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto effectPart194;
 effectPart145:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
@@ -5752,7 +5754,7 @@ afterAnimationStart1:
 afterPlayDestructibleSound54:
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
 effectPart146:
-    call.write<uint32_t>(call.reg(s7) + 0xc, 0);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(0));
     call.leave(a2, call.read<uint32_t>(call.sp() + 0xa4));
     call.leave(a3, call.read<uint32_t>(call.sp() + 0xa0));
     if (call.reg64(a2) == 0)
@@ -5765,7 +5767,7 @@ afterPlayVehicleHitPoofableCollisionSound4:
 effectPart147:
     call.leave(at, 0x3f000000); // 0.5f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto effectPart194;
 effectPart148:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -5800,7 +5802,7 @@ afterAnimationStart2:
     if (call.callGuest(8, kPlayRooftopSatSound, kAfterPlayRooftopSatSound1)) return;
 afterPlayRooftopSatSound1:
     f[0] = call.read<uint32_t>(0x4f7b58); // 0.2f
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto effectPart194;
 effectPart149:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -5835,7 +5837,7 @@ afterAnimationStart3:
     if (call.callGuest(8, kPlayRooftopSatSound, kAfterPlayRooftopSatSound2)) return;
 afterPlayRooftopSatSound2:
     f[0] = call.read<uint32_t>(0x4f7b5c); // 0.2f
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto effectPart194;
 effectPart150:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -5870,7 +5872,7 @@ afterAnimationStart4:
     if (call.callGuest(8, kPlayRooftopSatSound, kAfterPlayRooftopSatSound3)) return;
 afterPlayRooftopSatSound3:
     f[0] = call.read<uint32_t>(0x4f7b60); // 0.2f
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto effectPart194;
 effectPart151:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -5939,22 +5941,22 @@ afterParticleCreateFx23:
     f[12] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
 afterMathfRandf4:
-    f[1] = call.read<uint32_t>(call.reg(s0));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     call.leave(at, 0xc2480000); // -50.0f
     f[12] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x42480000); // 50.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0), f[1]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
 afterMathfRandf5:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     f[13] = f[21];
-    call.write<uint32_t>(call.reg(s0) + 8, f[22]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(at, 0x41700000); // 15.0f
     f[12] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
 afterMathfRandf6:
     call.move(a0, s0);
@@ -5980,7 +5982,7 @@ afterParticleCreateFx24:
 afterPlayDestructibleSound55:
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
 effectPart152:
-    call.write<uint32_t>(call.reg(s7) + 0xc, 0);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(0));
     call.leave(t1, call.read<uint32_t>(call.sp() + 0xa4));
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xa0));
     if (call.reg64(t1) == 0)
@@ -6137,7 +6139,7 @@ afterParticleCreateFx28:
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound56)) return;
 afterPlayDestructibleSound56:
     f[0] = call.read<uint32_t>(0x4f7b6c); // 0.2f
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto effectPart194;
 effectPart154:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -6289,7 +6291,7 @@ effectPart158:
 afterPlayDestructibleSound58:
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
 effectPart159:
-    call.write<uint32_t>(call.reg(s7) + 0xc, 0);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(0));
     goto effectPart194;
 effectPart160:
     call.leave(v0, sdata->game);
@@ -6526,7 +6528,7 @@ effectPart170:
 afterPlayDestructibleSound62:
      goto effectPart193;
 effectPart171:
-    call.leave(v1, call.read<uint32_t>(call.reg(s7) + 8));
+    call.leave(v1, std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z));
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(v0))
     {
@@ -6615,7 +6617,7 @@ afterIsInteractiveAVehicle8:
     call.move(a1, a2);
     if (call.reg64(a0) != call.reg64(s0))
         goto effectPart191;
-    call.leave(a0, call.read<uint32_t>(call.reg(s7) + 8));
+    call.leave(a0, std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z));
     if (call.reg64(a0) != call.reg64(s0))
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -6944,7 +6946,7 @@ afterIsInteractiveAVehicle9:
     goto effectPart193;
 effectPart191:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
-    call.leave(v1, call.read<uint32_t>(call.reg(s7) + 8));
+    call.leave(v1, std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z));
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
     if (call.reg64(v1) != 0)
@@ -6980,7 +6982,7 @@ afterIsInteractiveAVehicle10:
     goto effectPart193;
 effectPart192:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
-    call.leave(v1, call.read<uint32_t>(call.reg(s7) + 8));
+    call.leave(v1, std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z));
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
     if (call.reg64(v1) != 0)
@@ -7016,7 +7018,7 @@ effectPart193:
     f[0] = call.reg(at);
     call.leave(v0, 1);
     call.write<uint32_t>(call.reg(s7) + 0x18, call.reg(v0));
-    call.write<uint32_t>(call.reg(s7) + 0xc, f[0]);
+    as<FVector>(call.reg(s7))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 effectPart194:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x140));
 effectPart195:

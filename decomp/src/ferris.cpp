@@ -4,10 +4,13 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::FVector;
 
 // FerrisWheel::InitFerrisWheelBefore()
 TMB_ROUTINE(0x12a3b8, "InitFerrisWheelBefore__11FerrisWheel", leaf, none)
@@ -636,26 +639,26 @@ afterMathfAddVector1:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x90));
     call.leave(a1, 0);
     call.leave(a2, 0);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0) + 0x10)->z);
     call.leave(a0, call.reg(v0) + 0x10);
     f[0] = bozo::fadd(ctx, f[0], f[20]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    as<FVector>(call.reg(v0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x18);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0) + 0x10)->z);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 4);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(a0) + 0x18, f[1]);
+    as<FVector>(call.reg(a0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (call.reg64(v0) == 0)
         goto checkWayPoint;
-    f[2] = call.read<uint32_t>(call.reg(s0) + 0x48);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x40)->z);
     f[0] = bozo::fsub(ctx, f[2], f[20]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.reg(a0) + 0x18, f[2]);
+        as<FVector>(call.reg(a0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
         goto checkWayPoint;
     }
 checkWayPoint:

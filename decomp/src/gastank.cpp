@@ -4,10 +4,13 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::FVector;
 
 // GasTank::InitGasTankBefore()
 TMB_ROUTINE(0x1359e8, "InitGasTankBefore__7GasTank", leaf, none)
@@ -390,7 +393,7 @@ roll:
     f[0] = call.read<uint32_t>(0x4f7f68); // 0.025f
     f[2] = call.read<uint32_t>(0x4f7f6c); // 2.199f
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x20);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x20)->x);
     f[13] = call.read<uint32_t>(0x4f7f70); // -0.0349939f
     f[14] = call.read<uint32_t>(0x4f7f74); // 0.01f
     f[15] = call.read<uint32_t>(0x4f7f78); // 0.001f
@@ -399,7 +402,7 @@ roll:
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
     call.leave(s2, call.sp() + 0x10);
-    call.write<uint32_t>(call.reg(s0) + 0x20, f[0]);
+    as<FVector>(call.reg(s0) + 0x20)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(a0, call.reg(s0) + 0x40);
     call.leave(a1, call.reg(s0) + 0x30);
     call.move(a2, s2);
@@ -424,7 +427,7 @@ afterMathfAddVector2:
 afterMathfRotMatrixRPH:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
     f[1] = call.read<uint32_t>(0x4f7f7c); // 56.8395f
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0) + 0x10)->z);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
@@ -434,7 +437,7 @@ afterMathfRotMatrixRPH:
     call.leave(at, 0x3f400000); // 0.75f
     f[0] = call.reg(at);
     call.leave(a1, call.reg(a0) + 0x10);
-    call.write<uint32_t>(call.reg(a0) + 0x18, f[1]);
+    as<FVector>(call.reg(a0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     call.move(a0, s2);
     call.write<uint32_t>(call.reg(s0) + 0x38, f[0]);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;

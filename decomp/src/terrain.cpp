@@ -18,11 +18,13 @@ using tmb::decomp::records::terrainnode;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 
 // terrainTestCollision()
 TMB_ROUTINE(0x1ef3b8, "terrainTestCollision__Fv", leaf, none)
@@ -481,7 +483,7 @@ TMB_ROUTINE(0x1f02b8, "terrainGetQuickHAT__FP8_fvector", calls, f0)
         if (!hit)
             break;
         call.leave(a0, 2);
-        f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
         call.write<uint64_t>(sp + 0x58, call.reg64(v0));
         call.leave64(v1, call.read<uint64_t>(sp + 0x20));
         f[1] = call.read<uint32_t>(sp + 0x58);
@@ -1906,7 +1908,7 @@ material:
         call.write<uint64_t>(result + 0x10, call.reg64(a0));
         call.write<uint64_t>(result + 0x18, call.reg64(a1));
         f[1] = call.read<uint32_t>(result + 8);
-        f[0] = call.read<uint32_t>(call.reg(s1) + 8);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->z);
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         call.write<uint32_t>(result + 0x24, f[0]);
         goto normal;
@@ -4881,7 +4883,7 @@ TMB_ROUTINE(0x1f0550, "terrainGetMaterial__FP8_fvectorT0P10_bspresultP14ColorUni
     if (call.reg64(v0) != 0)
         goto none;
     call.leave(v0, 0x4d0000);
-    f[1] = call.read<uint32_t>(call.reg(s3));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
     f[2] = call.read<uint32_t>(call.reg(v0) - 0x1d70);
     // limits;
     call.leave(a0, call.reg(v0) - 0x1d70);
@@ -4928,7 +4930,7 @@ map:
         goto none;
     call.leave(v0, 0x60);
     call.leave(a0, call.reg(a0) - 0x1d70);
-    f[1] = call.read<uint32_t>(call.reg(s3));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
     ctx->lo = call.reg64(a0);
     call.leave64(v0, bozo::madd(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     f[0] = call.read<uint32_t>(call.reg(v0));
@@ -4945,7 +4947,7 @@ map:
         call.leave(s6, call.reg(s6) + 1);
         goto nextMap;
     }
-    f[1] = call.read<uint32_t>(call.reg(s3) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
     f[0] = call.read<uint32_t>(call.reg(v0) + 8);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     if (!bozo::fcond(ctx))
@@ -4978,7 +4980,7 @@ turned:
     f[0] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s2))->invTransY);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     call.write<uint32_t>(call.reg(s4) + 4, f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s3) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
     f[1] = std::bit_cast<uint32_t>(as<terraincontext>(call.reg(s2))->transZ);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.reg(s4) + 8, f[0]);
@@ -5038,13 +5040,13 @@ cellOffset:
     sdata->yOffs = f[0];
     if (call.reg64(v0) == 0)
         goto heightCell;
-    f[4] = call.read<uint32_t>(call.reg(s7) + 8);
+    f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->z);
     call.move(a1, sp);
-    f[5] = call.read<uint32_t>(call.reg(s3) + 8);
-    f[0] = call.read<uint32_t>(call.reg(s7));
-    f[1] = call.read<uint32_t>(call.reg(s7) + 4);
-    f[2] = call.read<uint32_t>(call.reg(s3));
-    f[3] = call.read<uint32_t>(call.reg(s3) + 4);
+    f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->x);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7))->y);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
     call.write<uint32_t>(call.sp(), f[0]);
     call.write<uint32_t>(call.sp() + 4, f[1]);
     call.write<uint32_t>(call.sp() + 8, f[4]);
@@ -5207,15 +5209,15 @@ clip:
     call.move(a2, s2);
     if (call.callGuest(8, kMathfSubVector, kDelta)) return;
 delta:
-    f[4] = call.read<uint32_t>(call.reg(s3));
+    f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
     call.leave(v0, 0);
-    f[7] = call.read<uint32_t>(call.reg(s0));
+    f[7] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     f[5] = 0;
     f[3] = bozo::fsub(ctx, f[7], f[4]);
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 4);
     f[6] = f[7];
-    f[8] = call.read<uint32_t>(call.reg(s2));
+    f[8] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
     f[2] = call.read<uint32_t>(call.sp() + 8);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[3]));
     f[11] = bozo::fdiv(ctx, f[0], f[1]);
@@ -5235,29 +5237,29 @@ loXBackward:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[5]));
     if (!bozo::fcond(ctx))
     {
-        f[5] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
         goto hiXReadHiY;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[1]));
     if (!bozo::fcond(ctx))
     {
-        f[5] = call.read<uint32_t>(call.reg(s0) + 4);
+        f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
         goto hiXReadHiY;
     }
     f[6] = bozo::fsub(ctx, f[4], f[6]);
 loXCross:
-    f[5] = call.read<uint32_t>(call.reg(s0) + 4);
-    f[1] = call.read<uint32_t>(call.reg(s3) + 4);
+    f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
     f[0] = bozo::fmul(ctx, f[10], f[6]);
     f[3] = bozo::fadd(ctx, f[5], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
-    f[4] = call.read<uint32_t>(call.reg(s1) + 4);
+    f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->y);
     if (!bozo::fcond(ctx))
         goto hiXReadHiX;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[4]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(s1));
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->x);
         goto hiX;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[7], f[9]));
@@ -5265,31 +5267,31 @@ loXCross:
     if (!bozo::fcond(ctx))
         goto loXMoveB;
     f[0] = bozo::fmul(ctx, f[2], f[6]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     f[5] = f[3];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s3));
-    call.write<uint32_t>(call.reg(s0) + 4, f[3]);
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[7] = f[0];
-    f[8] = call.read<uint32_t>(call.reg(s2));
+    f[8] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
     goto hiXReadHiY;
 loXMoveB:
     f[0] = bozo::fmul(ctx, f[2], f[6]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s2) + 8, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s3));
-    call.write<uint32_t>(call.reg(s2) + 4, f[3]);
-    call.write<uint32_t>(call.reg(s2), f[0]);
+    as<FVector>(call.reg(s2))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
+    as<FVector>(call.reg(s2))->y = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
+    as<FVector>(call.reg(s2))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[8] = f[0];
-    f[7] = call.read<uint32_t>(call.reg(s0));
-    f[5] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[7] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
+    f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
 hiXReadHiY:
-    f[4] = call.read<uint32_t>(call.reg(s1) + 4);
+    f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->y);
 hiXReadHiX:
-    f[0] = call.read<uint32_t>(call.reg(s1));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->x);
 hiX:
     f[6] = 0;
     f[3] = bozo::fsub(ctx, f[7], f[0]);
@@ -5318,7 +5320,7 @@ hiXBackward:
     }
     f[6] = bozo::fsub(ctx, f[0], f[7]);
 hiXCross:
-    f[1] = call.read<uint32_t>(call.reg(s3) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
     f[0] = bozo::fmul(ctx, f[10], f[6]);
     f[3] = bozo::fadd(ctx, f[5], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
@@ -5338,28 +5340,28 @@ hiXCross:
     if (!bozo::fcond(ctx))
         goto hiXMoveB;
     f[0] = bozo::fmul(ctx, f[2], f[6]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     f[5] = f[3];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 4, f[3]);
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->x);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto hiYReadHiY;
 hiXMoveB:
     f[0] = bozo::fmul(ctx, f[2], f[6]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s2) + 8, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s1));
-    call.write<uint32_t>(call.reg(s2) + 4, f[3]);
-    call.write<uint32_t>(call.reg(s2), f[0]);
-    f[5] = call.read<uint32_t>(call.reg(s0) + 4);
+    as<FVector>(call.reg(s2))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->x);
+    as<FVector>(call.reg(s2))->y = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
+    as<FVector>(call.reg(s2))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
 hiYReadHiY:
-    f[4] = call.read<uint32_t>(call.reg(s1) + 4);
+    f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->y);
     f[3] = bozo::fsub(ctx, f[5], f[4]);
 hiY:
-    f[6] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[6] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
     f[0] = 0;
     f[7] = f[6];
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
@@ -5376,32 +5378,32 @@ hiYBackward:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(s3) + 4);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
         goto loY;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(s3) + 4);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
         goto loY;
     }
     f[0] = bozo::fsub(ctx, f[4], f[5]);
 hiYCross:
-    f[1] = call.read<uint32_t>(call.reg(s3));
-    f[4] = call.read<uint32_t>(call.reg(s0));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
+    f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     f[0] = bozo::fmul(ctx, f[11], f[0]);
     f[3] = bozo::fadd(ctx, f[4], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[3]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(s3) + 4);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
         goto loY;
     }
-    f[0] = call.read<uint32_t>(call.reg(s1));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->x);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(s3) + 4);
+        f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
         goto loY;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[7], f[5]));
@@ -5409,29 +5411,29 @@ hiYCross:
     if (!bozo::fcond(ctx))
         goto hiYMoveB;
     f[0] = bozo::fsub(ctx, f[3], f[4]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-    call.write<uint32_t>(call.reg(s0), f[3]);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
     f[0] = bozo::fmul(ctx, f[2], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 4);
-    call.write<uint32_t>(call.reg(s0) + 4, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->y);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[5] = f[0];
-    f[6] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[6] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
     goto loYReadLoY;
 hiYMoveB:
     f[0] = bozo::fsub(ctx, f[3], f[4]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-    call.write<uint32_t>(call.reg(s2), f[3]);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+    as<FVector>(call.reg(s2))->x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
     f[0] = bozo::fmul(ctx, f[2], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s2) + 8, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 4);
-    call.write<uint32_t>(call.reg(s2) + 4, f[0]);
+    as<FVector>(call.reg(s2))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->y);
+    as<FVector>(call.reg(s2))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[6] = f[0];
-    f[5] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
 loYReadLoY:
-    f[0] = call.read<uint32_t>(call.reg(s3) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
 loY:
     f[4] = 0;
     f[3] = bozo::fsub(ctx, f[5], f[0]);
@@ -5458,7 +5460,7 @@ loYBackward:
     }
     f[0] = bozo::fsub(ctx, f[0], f[5]);
 loYCross:
-    f[4] = call.read<uint32_t>(call.reg(s0));
+    f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     f[1] = call.read<uint32_t>(call.reg(s3));
     f[0] = bozo::fmul(ctx, f[11], f[0]);
     f[3] = bozo::fadd(ctx, f[4], f[0]);
@@ -5466,7 +5468,7 @@ loYCross:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
     if (!bozo::fcond(ctx))
         goto restoreS3;
-    f[0] = call.read<uint32_t>(call.reg(s1));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->x);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -5478,23 +5480,23 @@ loYCross:
     if (!bozo::fcond(ctx))
         goto loYMoveB;
     f[0] = bozo::fsub(ctx, f[3], f[4]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-    call.write<uint32_t>(call.reg(s0), f[3]);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
     f[0] = bozo::fmul(ctx, f[2], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.reg(s3) + 4);
-    call.write<uint32_t>(call.reg(s0) + 4, f[0]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto restoreS3;
 loYMoveB:
     f[0] = bozo::fsub(ctx, f[3], f[4]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
-    call.write<uint32_t>(call.reg(s2), f[3]);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
+    as<FVector>(call.reg(s2))->x = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
     f[0] = bozo::fmul(ctx, f[2], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s2) + 8, f[1]);
+    as<FVector>(call.reg(s2))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.reg(s3) + 4);
-    call.write<uint32_t>(call.reg(s2) + 4, f[0]);
+    as<FVector>(call.reg(s2))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 restoreRa:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
 restoreS3:
@@ -5573,7 +5575,7 @@ nodes:
 node:
     call.leave(v1, call.reg(s5) - 0x1d70);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s2), call.reg(v0)));
-    f[1] = call.read<uint32_t>(call.reg(s3));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     f[0] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
@@ -5589,7 +5591,7 @@ node:
         call.leave(s2, call.reg(s2) + 1);
         goto compareCount;
     }
-    f[1] = call.read<uint32_t>(call.reg(s3) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
     f[0] = call.read<uint32_t>(call.reg(v0) + 8);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     if (!bozo::fcond(ctx))
@@ -5623,7 +5625,7 @@ turned:
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x5c);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     call.write<uint32_t>(call.reg(s4) + 4, f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s3) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
     f[1] = call.read<uint32_t>(call.reg(s1) + 0x2c);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.reg(s4) + 8, f[0]);
@@ -5681,15 +5683,15 @@ cellOffset:
     sdata->yOffs = f[8];
     if (call.reg64(v0) == 0)
         goto heightCell;
-    f[0] = call.read<uint32_t>(call.reg(s3) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
     call.leave(v0, 0x4d0000);
     f[20] = call.read<uint32_t>(0x4fa7ec); // 10000.0f
     call.leave(s0, call.reg(v0) - 0x5c60);
     // bspRes;
-    f[3] = call.read<uint32_t>(call.reg(s3));
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
     call.move(a1, sp);
     f[2] = bozo::fsub(ctx, f[0], f[20]);
-    f[1] = call.read<uint32_t>(call.reg(s3) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
     f[0] = bozo::fadd(ctx, f[0], f[20]);
     call.write<uint32_t>(call.sp() + 0x10, f[3]);
     call.write<uint32_t>(call.sp() + 0x14, f[1]);
@@ -5708,7 +5710,7 @@ bspTested:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 0x28))));
     if (call.reg64(v0) != 0)
     {
-        f[1] = call.read<uint32_t>(call.reg(s3) + 8);
+        f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
         if (call.checkpoint(32, kBspHit)) return;
         goto bspHit;
     }
@@ -6502,7 +6504,7 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         call.leave(v0, 0);
         goto restore;
     }
-    f[1] = call.read<uint32_t>(call.reg(s6));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s6))->x);
     call.write<uint32_t>(call.sp() + 0x150, 0);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x140));
     f[0] = call.read<uint32_t>(call.reg(a2));
@@ -6512,7 +6514,7 @@ TMB_ROUTINE(0x1f2370, "terrainTestCell__FP8_fvectorT0P9_hdResultP15_terrainconte
         call.leave(v0, call.read<uint16_t>((call.reg(s5) + 6)));
         goto bspOrHeight;
     }
-    f[1] = call.read<uint32_t>(call.reg(s6) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s6))->y);
     f[0] = call.read<uint32_t>(call.reg(a2) + 4);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     call.leave(v0, 1);
@@ -6840,8 +6842,8 @@ testA:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x140));
     if (call.reg64(v0) == 0)
         goto bothA;
-    f[0] = call.read<uint32_t>(call.reg(s6));
-    f[1] = call.read<uint32_t>(call.reg(s6) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s6))->x);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s6))->y);
     f[3] = bozo::fsub(ctx, f[0], f[20]);
     f[0] = bozo::fsub(ctx, f[1], f[21]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
@@ -7009,8 +7011,8 @@ testB:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x140));
     if (call.reg64(v0) == 0)
         goto bothB;
-    f[0] = call.read<uint32_t>(call.reg(s6));
-    f[1] = call.read<uint32_t>(call.reg(s6) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s6))->x);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s6))->y);
     f[3] = bozo::fsub(ctx, f[0], f[20]);
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
@@ -7657,9 +7659,9 @@ stepXPosYPos:
     if (call.reg64(s1) != call.reg64(s5))
         goto crossingA;
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
     goto storeZA;
 innerA:
@@ -7668,28 +7670,28 @@ crossingA:
     call.leave(v0, call.reg(s2) + call.reg(a0));
     f[2] = call.reg(v0);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    call.write<uint32_t>(call.reg(s0), f[2]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 4);
     f[0] = bozo::fsub(ctx, f[2], f[0]);
     f[0] = bozo::fmul(ctx, f[20], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[3] = call.read<uint32_t>(call.sp());
     f[0] = call.read<uint32_t>(call.sp() + 8);
     f[2] = bozo::fsub(ctx, f[2], f[3]);
     f[2] = bozo::fmul(ctx, f[21], f[2]);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
 storeZA:
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.reg(s3);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.move(t1, s1);
     if (!bozo::fcond(ctx))
         goto sameRowA;
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[1] = bozo::fdiv(ctx, f[1], f[20]);
     call.move(a0, s6);
     f[0] = call.read<uint32_t>(call.sp() + 4);
@@ -7702,13 +7704,13 @@ storeZA:
     call.move(s1, s3);
     f[1] = bozo::fadd(ctx, f[1], f[2]);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0), f[1]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[2] = call.read<uint32_t>(call.sp());
     f[0] = call.read<uint32_t>(call.sp() + 8);
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     f[1] = bozo::fmul(ctx, f[21], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kTerrainTestCell, kCrossA)) return;
 crossA:
     call.move(s3, v0);
@@ -7768,9 +7770,9 @@ stepXPosYNeg:
     if (call.reg64(s1) != call.reg64(s5))
         goto crossingB;
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
     goto storeZB;
 innerB:
@@ -7778,28 +7780,28 @@ innerB:
 crossingB:
     f[2] = call.reg(v0);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    call.write<uint32_t>(call.reg(s0), f[2]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 4);
     f[0] = bozo::fsub(ctx, f[2], f[0]);
     f[0] = bozo::fmul(ctx, f[20], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[3] = call.read<uint32_t>(call.sp());
     f[0] = call.read<uint32_t>(call.sp() + 8);
     f[2] = bozo::fsub(ctx, f[2], f[3]);
     f[2] = bozo::fmul(ctx, f[21], f[2]);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
 storeZB:
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.reg(s1);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.move(t1, s1);
     if (!bozo::fcond(ctx))
         goto sameRowB;
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[1] = bozo::fdiv(ctx, f[1], f[20]);
     call.move(a0, s6);
     f[0] = call.read<uint32_t>(call.sp() + 4);
@@ -7813,13 +7815,13 @@ storeZB:
     call.leave(s1, call.reg(s1) + call.reg(v0));
     f[1] = bozo::fadd(ctx, f[1], f[2]);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0), f[1]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[2] = call.read<uint32_t>(call.sp());
     f[0] = call.read<uint32_t>(call.sp() + 8);
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     f[1] = bozo::fmul(ctx, f[21], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kTerrainTestCell, kCrossB)) return;
 crossB:
     call.move(s3, v0);
@@ -7882,36 +7884,36 @@ stepXNegYPos:
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
     if (call.reg64(s1) != call.reg64(s5))
         goto innerC;
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
     goto storeZC;
 innerC:
     f[2] = call.reg(s2);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    call.write<uint32_t>(call.reg(s0), f[2]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 4);
     f[0] = bozo::fsub(ctx, f[2], f[0]);
     f[0] = bozo::fmul(ctx, f[20], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[3] = call.read<uint32_t>(call.sp());
     f[0] = call.read<uint32_t>(call.sp() + 8);
     f[2] = bozo::fsub(ctx, f[2], f[3]);
     f[2] = bozo::fmul(ctx, f[21], f[2]);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
 storeZC:
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.reg(s3);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.move(t1, s1);
     if (!bozo::fcond(ctx))
         goto sameRowC;
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[1] = bozo::fdiv(ctx, f[1], f[20]);
     call.move(a0, s6);
     f[0] = call.read<uint32_t>(call.sp() + 4);
@@ -7924,13 +7926,13 @@ storeZC:
     call.move(s1, s3);
     f[1] = bozo::fadd(ctx, f[1], f[2]);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0), f[1]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[2] = call.read<uint32_t>(call.sp());
     f[0] = call.read<uint32_t>(call.sp() + 8);
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     f[1] = bozo::fmul(ctx, f[21], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kTerrainTestCell, kCrossC)) return;
 crossC:
     call.move(s3, v0);
@@ -7988,36 +7990,36 @@ stepXNegYNeg:
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
     if (call.reg64(s1) != call.reg64(s5))
         goto innerD;
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
     goto storeZD;
 innerD:
     f[2] = call.reg(s2);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    call.write<uint32_t>(call.reg(s0), f[2]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 4);
     f[0] = bozo::fsub(ctx, f[2], f[0]);
     f[0] = bozo::fmul(ctx, f[20], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[3] = call.read<uint32_t>(call.sp());
     f[0] = call.read<uint32_t>(call.sp() + 8);
     f[2] = bozo::fsub(ctx, f[2], f[3]);
     f[2] = bozo::fmul(ctx, f[21], f[2]);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
 storeZD:
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.reg(s1);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.move(t1, s1);
     if (!bozo::fcond(ctx))
         goto sameRowD;
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[1] = bozo::fdiv(ctx, f[1], f[20]);
     call.move(a0, s6);
     f[0] = call.read<uint32_t>(call.sp() + 4);
@@ -8031,13 +8033,13 @@ storeZD:
     call.leave(s1, call.reg(s1) + call.reg(v0));
     f[1] = bozo::fadd(ctx, f[1], f[2]);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0), f[1]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[2] = call.read<uint32_t>(call.sp());
     f[0] = call.read<uint32_t>(call.sp() + 8);
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     f[1] = bozo::fmul(ctx, f[21], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kTerrainTestCell, kCrossD)) return;
 crossD:
     call.move(s3, v0);
@@ -8104,11 +8106,11 @@ stepYPosXPos:
     if (call.reg64(s1) != call.reg64(s5))
         goto crossingE;
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto storeZE;
 innerE:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x5c));
@@ -8116,28 +8118,28 @@ crossingE:
     call.leave(v0, call.reg(s1) + call.reg(v1));
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[2] = call.read<uint32_t>(call.sp() + 4);
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     f[1] = bozo::fmul(ctx, f[22], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[2] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 8);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
 storeZE:
     f[2] = call.reg(s3);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s0));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     call.move(t0, s2);
     if (!bozo::fcond(ctx))
         goto sameColumnE;
-    call.write<uint32_t>(call.reg(s0), f[2]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     call.move(a0, s6);
     call.move(a1, s0);
     f[0] = call.read<uint32_t>(call.sp());
@@ -8149,13 +8151,13 @@ storeZE:
     call.move(s2, s3);
     f[0] = bozo::fmul(ctx, f[20], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 8);
     f[0] = bozo::fsub(ctx, f[2], f[0]);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (call.callGuest(8, kTerrainTestCell, kCrossE)) return;
 crossE:
     call.move(s3, v0);
@@ -8215,39 +8217,39 @@ stepYPosXNeg:
     if (call.reg64(s1) != call.reg64(s5))
         goto crossingF;
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto storeZF;
 innerF:
     call.leave(v0, call.reg(s1) + call.reg(v1));
 crossingF:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[2] = call.read<uint32_t>(call.sp() + 4);
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     f[1] = bozo::fmul(ctx, f[22], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[2] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 8);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
 storeZF:
     f[2] = call.reg(s2);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s0));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     call.move(t0, s2);
     if (!bozo::fcond(ctx))
         goto sameColumnF;
-    call.write<uint32_t>(call.reg(s0), f[2]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     call.move(a0, s6);
     call.move(a1, s0);
     f[0] = call.read<uint32_t>(call.sp());
@@ -8260,13 +8262,13 @@ storeZF:
     call.leave(s2, call.reg(s2) + call.reg(v0));
     f[0] = bozo::fmul(ctx, f[20], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 8);
     f[0] = bozo::fsub(ctx, f[2], f[0]);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (call.callGuest(8, kTerrainTestCell, kCrossF)) return;
 crossF:
     call.move(s3, v0);
@@ -8329,37 +8331,37 @@ stepYNegXPos:
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
     if (call.reg64(s1) != call.reg64(s5))
         goto innerG;
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto storeZG;
 innerG:
     f[1] = call.reg(s1);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[2] = call.read<uint32_t>(call.sp() + 4);
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     f[1] = bozo::fmul(ctx, f[22], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[2] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 8);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
 storeZG:
     f[2] = call.reg(s3);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s0));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     call.move(t0, s2);
     if (!bozo::fcond(ctx))
         goto sameColumnG;
-    call.write<uint32_t>(call.reg(s0), f[2]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     call.move(a0, s6);
     call.move(a1, s0);
     f[0] = call.read<uint32_t>(call.sp());
@@ -8371,13 +8373,13 @@ storeZG:
     call.move(s2, s3);
     f[0] = bozo::fmul(ctx, f[20], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 8);
     f[0] = bozo::fsub(ctx, f[2], f[0]);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (call.callGuest(8, kTerrainTestCell, kCrossG)) return;
 crossG:
     call.move(s3, v0);
@@ -8435,37 +8437,37 @@ stepYNegXNeg:
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
     if (call.reg64(s1) != call.reg64(s5))
         goto innerH;
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto storeZH;
 innerH:
     f[1] = call.reg(s1);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[2] = call.read<uint32_t>(call.sp() + 4);
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     f[1] = bozo::fmul(ctx, f[22], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0), f[0]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[2] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 8);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
 storeZH:
     f[2] = call.reg(s2);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s0));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     call.move(t0, s2);
     if (!bozo::fcond(ctx))
         goto sameColumnH;
-    call.write<uint32_t>(call.reg(s0), f[2]);
+    as<FVector>(call.reg(s0))->x = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     call.move(a0, s6);
     call.move(a1, s0);
     f[0] = call.read<uint32_t>(call.sp());
@@ -8478,13 +8480,13 @@ storeZH:
     call.leave(s2, call.reg(s2) + call.reg(v0));
     f[0] = bozo::fmul(ctx, f[20], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[1]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.sp());
     f[1] = call.read<uint32_t>(call.sp() + 8);
     f[0] = bozo::fsub(ctx, f[2], f[0]);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (call.callGuest(8, kTerrainTestCell, kCrossH)) return;
 crossH:
     call.move(s3, v0);

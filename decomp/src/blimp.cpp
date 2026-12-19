@@ -5,11 +5,14 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::FVector;
 
 // AddEpNode__5BlimpiP9_hierhead
 TMB_ROUTINE(0x10f198, "AddEpNode__5BlimpiP9_hierhead", leaf, v0)
@@ -752,12 +755,12 @@ afterMathfRandf1:
     f[12] = call.reg(at);
     call.leave(at, 0x42480000); // 50.0f
     f[13] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 4, f[0]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
     call.move(a1, s0);
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform2)) return;

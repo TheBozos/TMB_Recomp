@@ -9,11 +9,17 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hierhead.h"
+#include "records/HierCsPool.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::HierCsPool;
+using tmb::decomp::records::FVector;
 
 // setFriction__11RigidDebrisff
 TMB_ROUTINE(0x15a188, "setFriction__11RigidDebrisff", leaf, none)
@@ -480,7 +486,7 @@ TMB_ROUTINE(0x159df8, "takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat", cal
         call.move(s1, a0);
         call.write<uint32_t>(call.sp() + 0x50, f[20]);
         f[20] = f[12];
-        const uint32_t node = call.read<uint32_t>(call.reg(s1));
+        const uint32_t node = as<HierCsPool>(call.reg(s1))->epNode;
         call.leave(v0, node);
         call.leave(a0, (call.read<uint32_t>(node) >> 7) & 0x7ff);
         if (call.callGuest(8, kGetExisting, kFound))
@@ -1072,7 +1078,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         [[fallthrough]];
     case kFound:
     {
-        const uint32_t hitter = call.read<uint32_t>(call.reg(s2) + 0x4);
+        const uint32_t hitter = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
         call.leave(v1, hitter);
         call.move(s0, v0);
         if (hitter == 0)
@@ -1105,7 +1111,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
             return;
         [[fallthrough]];
     case kHit:
-        call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+        call.leave(a1, std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x));
         call.move(a0, s0);
         call.move(a2, s1);
         close();
@@ -1174,13 +1180,13 @@ TMB_ROUTINE(0x15a0a0, "initFromCS__11RigidDebrisP3_cs", calls, none)
         call.leave(a2, call.reg(s0) + 0x10);
         call.write<uint32_t>(debris() + 0xc, 0);
         call.leave(a3, call.reg(s0) + 0x60);
-        call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+        call.leave(a1, as<HierCsPool>(call.reg(s0))->epNode);
         if (call.callGuest(8, kInitCS, kPlaced))
             return;
         [[fallthrough]];
     case kPlaced:
     {
-        const uint32_t node = call.read<uint32_t>(call.reg(s0));
+        const uint32_t node = as<HierCsPool>(call.reg(s0))->epNode;
         call.leave(v0, node);
         const uint32_t word = call.read<uint32_t>(node);
         call.leave(v1, word);
@@ -1585,20 +1591,20 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
     call.leave(t0, call.read<uint32_t>(call.reg(a3) + 0xc));
     call.leave(a2, call.reg(s0) + 0x20);
     call.leave(v0, call.read<uint32_t>(call.reg(a3)));
-    call.leave(v1, call.read<uint32_t>(call.reg(t0)));
+    call.leave(v1, as<hierhead>(call.reg(t0))->word);
     call.leave(v0, call.reg(v0) >> 18);
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
     call.leave(v0, call.reg(v0) << 18);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.move(a1, t0);
-    call.write<uint32_t>(call.reg(t0), call.reg(v1));
+    as<hierhead>(call.reg(t0))->word = call.reg(v1);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
     call.leave(v0, call.read<uint32_t>(call.reg(a3)));
     call.move(a0, s1);
     call.leave(a3, call.reg(s0) + 0x30);
     call.leave64(v0, call.reg64(v0) & call.reg64(t1));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    call.write<uint32_t>(call.reg(t0), call.reg(v1));
+    as<hierhead>(call.reg(t0))->word = call.reg(v1);
     if (call.callGuest(8, kInitCS, kAfterInitCS)) return;
 afterInitCS:
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));

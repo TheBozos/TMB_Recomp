@@ -27,11 +27,13 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierCsPool.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierCsPool;
 
 // GetCameraMaxHeight__7TheGameP8_fvector
 TMB_ROUTINE(0x131a00, "GetCameraMaxHeight__7TheGameP8_fvector", leaf, f0)
@@ -1505,7 +1507,7 @@ TMB_ROUTINE(0x131848, "SetFodderCar__7TheGameiib", calls, none)
                 return;
         }
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x201c));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->shadowCs);
     if (call.reg64(a0) == 0)
         return call.close64(0x20, {{ra, 0x10}, {s0, 0}});
     call.leave(a1, 1);
@@ -1797,7 +1799,7 @@ namespace
             }
             if (from == kShadowOff)
             {
-                call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+                call.leave(v0, as<Vehicle>(call.reg(s0))->vehicleKind);
                 from = kKindCheck;
             }
             if (from == kKindCheck)
@@ -2074,7 +2076,7 @@ TMB_ROUTINE(0x133240, "gameCheckNewAIToBaitPlayer__7TheGamei", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.leave(v0, call.reg(a0) + 0x1b0000);
         f[4] = call.read<uint32_t>(kPi);
-        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dc0));
+        call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->aiCarCount);
         const bool none = static_cast<int64_t>(call.reg64(v1)) <= 0;
         call.leave(s0, 0);
         if (!none)
@@ -2152,7 +2154,7 @@ TMB_ROUTINE(0x133240, "gameCheckNewAIToBaitPlayer__7TheGamei", calls, none)
     if (!bozo::fcond(ctx))
         return finish();
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2008));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x4));
+    call.leave(v0, as<Driver>(call.reg(a0))->drivingMode);
     if (call.reg64(v0) == call.reg64(v1))
         return finish();
     call.leave(a1, 2);
@@ -2374,7 +2376,7 @@ TMB_ROUTINE(0x130fc8, "FodderParse__7TheGameP9_hierhead", calls, none)
         call.leave(s5, -1);
         call.move(s4, a1);
         call.leave(s0, 0);
-        call.leave(v0, call.read<uint32_t>(call.reg(s4)));
+        call.leave(v0, as<hierhead>(call.reg(s4))->word);
         call.leave(s3, call.reg(v0) >> 18);
         call.leave(a0, call.reg(s3) - 2000);
         call.leave(v0, call.reg(s3) - 1969);
@@ -2846,7 +2848,7 @@ TMB_ROUTINE(0x130bc0, "VehicleParse__7TheGameP9_hierhead", calls, none)
     if (from == kAdded)
     {
         call.leave(v0, 1);
-        call.write<uint8_t>(call.reg(s6) + 0xd, 1);
+        as<HierCsPool>(call.reg(s6))->collideMe = 1;
     }
     if (from == kGotCar)
     {
@@ -3019,7 +3021,7 @@ TMB_ROUTINE(0x131100, "AddFodder__7TheGameP3_csii", calls, none)
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x3db4));
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(t0)));
         call.leave(s1, call.reg(a0) + call.reg(v1));
-        call.write<uint32_t>(call.reg(s1) + 0x20a4, call.reg(a3));
+        as<Vehicle>(call.reg(s1))->carId = call.reg(a3);
         call.leave(a0, sdata->interactives);
         call.leave(a3, call.reg(s3) + 0x10);
         call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x3db4));
@@ -3239,12 +3241,12 @@ vehicle:
     call.leave(v0, as<TheGame>(call.reg(s2) - 0x1a8000)->gameMode);
     if (call.reg64(v0) == call.reg64(fp))
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x475))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->dead)));
         goto ifBurning;
     }
     if (call.reg64(v0) == call.reg64(s7))
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x475))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->dead)));
         goto ifBurning;
     }
     if (call.reg64(v0) != call.reg64(s6))
@@ -3256,7 +3258,7 @@ vehicle:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) == 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x475))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->dead)));
         goto ifBurning;
     }
     call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x6650));
@@ -3277,7 +3279,7 @@ otherMode:
 shellCount:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto cleanUp;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x475))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->dead)));
 ifBurning:
     if (call.reg64(v0) == 0)
     {
@@ -5216,7 +5218,7 @@ afterAiInit:
     call.leave(a0, as<Vehicle>(call.reg(s0))->shadowCs);
     if (call.reg64(a0) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2018));
+        call.leave(a0, as<Vehicle>(call.reg(s0))->cs);
         goto light;
     }
     call.leave(a1, 1);
@@ -5722,7 +5724,7 @@ sniperPointPicked:
     as<Driver>(call.reg(a3))->goalGroup = call.reg(v1);
     goto zoneTaken;
 noSniperPoint:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x2004));
+    call.leave(a1, as<Vehicle>(call.reg(s3))->ai);
 readOwner:
     call.leave(v0, as<Driver>(call.reg(a3))->targetVehicle);
 pickZone:
@@ -6180,7 +6182,7 @@ chanceRolled:
     if (!bozo::fcond(ctx))
         goto changeHunter;
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2008));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(v0, as<Driver>(call.reg(a0))->drivingMode);
     if (call.reg64(v0) != call.reg64(v1))
     {
         call.leave(a1, 3);
@@ -6716,7 +6718,7 @@ TMB_ROUTINE(0x133ed8, "gameGetStartPoint__7TheGameP7Vehiclei", calls, none)
     call.leave(v0, 0xffffffff);
     if (call.reg64(s3) != call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(s0) + 0x2100, call.reg(s3));
+        as<Vehicle>(call.reg(s0))->startPoint = call.reg(s3);
         goto havePoint;
     }
     call.leave(v1, as<Vehicle>(call.reg(s0))->state);
@@ -6824,7 +6826,7 @@ checkRange:
             goto heading;
     }
 resetPoint:
-    call.write<uint32_t>(call.reg(s0) + 0x2100, 0);
+    as<Vehicle>(call.reg(s0))->startPoint = 0;
     call.leave(v1, call.reg(a1) << 1);
 heading:
     call.leave(v0, 0x150000);
@@ -6879,8 +6881,8 @@ noPoint:
     if (call.callGuest(8, kMathfSetFVector, kDefaultPosition)) return;
 defaultPosition:
     call.leave(v0, 0xffffffff);
-    call.write<uint32_t>(call.reg(s0) + 0x2100, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x2104, 0);
+    as<Vehicle>(call.reg(s0))->startPoint = call.reg(v0);
+    as<Vehicle>(call.reg(s0))->fieldsSinceSpawn = 0;
 initCollision:
     call.move(a0, s0);
     if (call.callGuest(8, kCollisInitFirstFrame, kCollisionReady)) return;
@@ -6966,14 +6968,14 @@ up280:
         call.leave(a0, as<Vehicle>(call.reg(s0))->cs);
         goto placeModel;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2008));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->driver);
     call.move(a1, s0);
     if (call.callGuest(8, kDriverGetNewPointInFrontOfVehicle, kPointAhead)) return;
 pointAhead:
     call.move(a0, s0);
     if (call.callGuest(8, kAiLoseBeads, kBeadsLost)) return;
 beadsLost:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2018));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->cs);
 placeModel:
     call.move(a1, s2);
     call.leave(a0, call.reg(a0) + 0x10);
@@ -8147,7 +8149,7 @@ above4806:
         call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 0x470));
         goto trigger4926;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->state);
     goto nodeFlags;
 below4904:
     {
@@ -8169,7 +8171,7 @@ checkElevator:
     call.leave(a0, call.reg(s6) + call.reg(a0));
     if (call.callGuest(8, kElevatorTriggerHit, kElevatorHit)) return;
 elevatorHit:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->state);
     goto nodeFlags;
 healthStand1:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x4c));
@@ -8178,7 +8180,7 @@ healthStand1:
     call.leave(a0, call.reg(s6) + call.reg(v0));
     if (call.callGuest(8, kHandleTrigger, kHealthStand1Done)) return;
 healthStand1Done:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->state);
     goto nodeFlags;
 healthStand0:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x4c));
@@ -8187,17 +8189,17 @@ healthStand0:
     call.leave(a0, call.reg(s6) + call.reg(v1));
     if (call.callGuest(8, kHandleTrigger, kHealthStand0Done)) return;
 healthStand0Done:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->state);
     goto nodeFlags;
 death:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20bc));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->hasCamera);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.read<uint32_t>(call.sp() + 0x40));
         if (c)
             goto deathNonPlayer;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(a1, as<Vehicle>(call.reg(s1))->viewIndex);
     call.leave(a2, call.reg(s6) + call.reg(v0));
     call.leave(v1, call.reg(a1) << 2);
     call.leave(v0, 6);
@@ -8207,10 +8209,10 @@ death:
     if (call.reg64(a0) == call.reg64(v0))
         goto deathKind;
     call.move(a0, a2);
-    call.write<uint8_t>(call.reg(s1) + 0x476, call.reg(v1));
+    as<Vehicle>(call.reg(s1))->blowUpPending = call.reg(v1);
     if (call.callGuest(8, kSetDeathPOV, kDeathView)) return;
 deathView:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x20a8));
+    call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
     goto checkKind220;
 deathNonPlayer:
     call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 0x470));
@@ -8219,22 +8221,22 @@ deathNonPlayer:
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x20a8));
+        call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
         goto checkKind220;
     }
     call.leave(v0, 1);
-    call.write<uint8_t>(call.reg(s1) + 0x476, call.reg(v0));
+    as<Vehicle>(call.reg(s1))->blowUpPending = call.reg(v0);
 deathKind:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x20a8));
+    call.leave(v1, as<Vehicle>(call.reg(s1))->vehicleKind);
 checkKind220:
     call.leave(v0, 0x220);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x580));
+        call.leave(v0, as<Vehicle>(call.reg(s1))->state);
         goto nodeFlags;
     }
     call.leave(v0, 0x1c20);
-    call.write<uint32_t>(call.reg(s1) + 0x440, call.reg(v0));
+    as<Vehicle>(call.reg(s1))->deathCounter = call.reg(v0);
     goto triggerDone;
 trigger4926:
     call.leave(v1, 0xff000000);
@@ -8243,18 +8245,18 @@ trigger4926:
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x580));
+        call.leave(v0, as<Vehicle>(call.reg(s1))->state);
         goto nodeFlags;
     }
     call.leave(v1, 1);
-    call.write<uint8_t>(call.reg(s1) + 0x476, call.reg(v1));
-    call.write<uint8_t>(call.reg(s1) + 0x477, call.reg(v1));
+    as<Vehicle>(call.reg(s1))->blowUpPending = call.reg(v1);
+    as<Vehicle>(call.reg(s1))->inWater = call.reg(v1);
     goto triggerDone;
 tunnelDoor1:
     call.leave(a0, 1);
     if (call.callGuest(8, kJunkyardTunnelDoorTrigger, kTunnelDoor1Done)) return;
 tunnelDoor1Done:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->state);
     goto nodeFlags;
 tunnelDoor0:
     call.leave(a0, 0);
@@ -8276,7 +8278,7 @@ nodeFlags:
         call.leave(v0, as<hiercollisiontrigger>(call.reg(a0))->flags);
         goto checkRain;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->viewIndex);
     call.leave(a1, 0);
     if (call.callGuest(8, kTodSetPlightsActive, kPlightsOff)) return;
 plightsOff:
@@ -8290,13 +8292,13 @@ checkRain:
         goto checkPlayerFlag;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(a0)));
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(a1, as<Vehicle>(call.reg(s1))->viewIndex);
     call.leave(a0, call.reg(a0) >> 7);
     call.leave64(a0, call.reg64(a0) & 0x7ffull);
     if (call.callGuest(8, kParticleRainShelter, kSheltered)) return;
 sheltered:
-    call.write<uint32_t>(call.reg(s1) + 0x2b20, call.reg(fp));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20bc));
+    as<Vehicle>(call.reg(s1))->rainSheltered = call.reg(fp);
+    call.leave(v0, as<Vehicle>(call.reg(s1))->hasCamera);
 checkPlayerFlag:
     {
         const bool c = call.reg64(v0) == 0;
@@ -8313,7 +8315,7 @@ checkPlayerFlag:
         if (c)
             goto volumes;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->viewIndex);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.write<uint32_t>(call.reg(v0), call.reg(fp));
@@ -8424,26 +8426,26 @@ volumeDone:
     call.write<uint32_t>(call.reg(v0) + 0x8c, f[21]);
     goto reverbSet;
 fog:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->state);
     if (call.reg64(v0) != call.reg64(fp))
     {
         call.move(a1, s4);
         goto nextVolume;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->viewIndex);
     call.move(a2, s5);
     if (call.callGuest(8, kDoFogVolume, kFogDone)) return;
 fogDone:
     call.move(a1, s4);
     goto nextVolume;
 ambient:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->state);
     if (call.reg64(v0) != call.reg64(fp))
     {
         call.move(a1, s4);
         goto nextVolume;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->viewIndex);
     call.move(a2, s5);
     if (call.callGuest(8, kDoAmbientVolume, kAmbientDone)) return;
 ambientDone:
@@ -8478,7 +8480,7 @@ weightFloat:
     call.leave(a2, call.read<uint16_t>((call.reg(s0) + 4)));
     call.leave(a3, call.read<uint32_t>(call.reg(v0) + 0x10));
     f[12] = f[0];
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(a1, as<Vehicle>(call.reg(s1))->viewIndex);
     call.leave(a0, call.reg(v1) + call.reg(a0));
     f[13] = call.read<uint32_t>(call.reg(a3) + 8);
     if (call.callGuest(8, kSetReverbDepth, kReverbSet)) return;
@@ -9565,7 +9567,7 @@ cameraTwo:
     call.leave(v0, 2);
     call.leave64(a0, call.reg64(a0) | 0xc0d0ull);
     call.leave(a0, call.reg(s1) + call.reg(a0));
-    call.write<uint32_t>(call.reg(a0) + 0x43e0, call.reg(v0));
+    as<Camera>(call.reg(a0))->viewCount = call.reg(v0);
     if (call.callGuest(8, kCameraInit, kCamera2Ready)) return;
 camera2Ready:
      goto aiGlobals;
@@ -10611,7 +10613,7 @@ calmCar:
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s1)));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2008));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(v1, as<Driver>(call.reg(a0))->drivingMode);
     if (call.reg64(v1) != call.reg64(s4))
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x3dc0));
@@ -11215,7 +11217,7 @@ placeVehicle:
     call.leave(v0, as<Vehicle>(call.reg(s0))->cheapDriving);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x580));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->state);
         goto vehicleSound;
     }
     call.move(a0, s0);

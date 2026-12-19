@@ -1843,7 +1843,7 @@ secondCs:
 checkThird:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+        call.leave(v1, as<hierhead>(call.reg(s1))->word);
         goto classify;
     }
      if (call.callGuest(8, kCsCreate, kThirdCs)) return;

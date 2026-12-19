@@ -263,7 +263,7 @@ TMB_ROUTINE(0x1fe710, "videoDecAbort__FP8VideoDec", leaf, none)
     };
     call.leave(v1, 1);
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(a0) + 0xa8, call.reg(v1));
+    as<VideoDec>(call.reg(a0))->state = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v1)));
     return;
 }
 TMB_PORT_ORIGINAL(0x1fe710);
@@ -292,7 +292,7 @@ TMB_ROUTINE(0x1fe738, "videoDecPutTs__FP8VideoDecllPUci", calls, none)
         return;
     }
     call.open64(0x30, {{ra, 0x20}});
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x48));
+    call.leave(v0, as<VideoDec>(call.reg(a0))->bufData);
     call.write<uint64_t>(call.sp(), call.reg64(a1));
     call.leave(a0, 0x4c0000);
     call.leave(a3, call.reg(a3) - call.reg(v0));

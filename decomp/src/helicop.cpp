@@ -959,7 +959,7 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
         [[fallthrough]];
     case kRotated:
         call.write<uint32_t>(call.reg(s0) + 0x30, 0);
-        f[12] = call.read<uint32_t>(call.reg(s0) + 0x34);
+        f[12] = as<Helicopter>(call.reg(s0))->speed;
         f[20] = call.read<uint32_t>(call.reg(s0) + 0x30);
         f[14] = k(kEaseRate);
         f[15] = k(kEaseMin);
@@ -968,16 +968,16 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
             return;
         [[fallthrough]];
     case kEased:
-        call.write<uint32_t>(call.reg(s0) + 0x38, f[20]);
+        as<Helicopter>(call.reg(s0))->climbRate = f[20];
         call.leave(a0, call.reg(s0) + 0x50);
-        call.write<uint32_t>(call.reg(s0) + 0x34, f[0]);
+        as<Helicopter>(call.reg(s0))->speed = f[0];
         call.leave(a1, call.reg(s0) + 0x30);
         call.leave(a2, call.sp());
         if (call.callGuest(8, kMulTransVec, kTransformed))
             return;
         [[fallthrough]];
     case kTransformed:
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xa8) + 0x10);
+        call.leave(a0, as<Helicopter>(call.reg(s0))->model + 0x10);
         call.leave(a2, call.sp());
         call.move(a1, a0);
         if (call.callGuest(8, kAddVector, kMoved))
@@ -985,17 +985,17 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
         [[fallthrough]];
     case kMoved:
     {
-        const uint32_t timer = call.read<uint32_t>(call.reg(s0) + 0xc);
+        const uint32_t timer = as<Helicopter>(call.reg(s0))->deathTimer;
         call.leave(v1, timer);
         call.leave(v0, 0x3c);
         if (timer != 60)
             return finish();
-        const uint32_t object = call.read<uint32_t>(call.reg(s0) + 0xa8);
+        const uint32_t object = as<Helicopter>(call.reg(s0))->model;
         f[12] = f[20];
         call.leave(a0, sdata->game);
         f[13] = f[21];
         call.leave(a3, object + 0x60);
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xe0));
+        call.leave(a1, as<Helicopter>(call.reg(s0))->debrisNode);
         f[14] = k(kDebrisA);
         call.leave(a2, object + 0x10);
         f[15] = k(kDebrisB);
@@ -1006,14 +1006,14 @@ TMB_ROUTINE(0x139250, "UpdateDeath__10Helicopter", calls, none)
     }
         [[fallthrough]];
     case kBlown:
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xa8));
+        call.leave(v0, as<Helicopter>(call.reg(s0))->model);
         call.leave(a0, call.reg(s0) + 0xf4);
         call.write<uint8_t>(call.reg(v0) + 0xc, 0);
         if (call.callGuest(8, kEndSound, kSilenced))
             return;
         [[fallthrough]];
     case kSilenced:
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xa8) + 0x10);
+        call.leave(a0, as<Helicopter>(call.reg(s0))->model + 0x10);
         call.leave(a1, 0);
         call.leave(a2, 0x41);
         call.leave(a3, 0xfa);
@@ -1252,7 +1252,7 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
     }
         [[fallthrough]];
     case kExploded:
-        call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0xa8) + 0x10);
+        call.leave(s0, as<Helicopter>(call.reg(s0))->model + 0x10);
         call.leave(a0, 0);
         call.leave(a1, 0x14);
         if (call.callGuest(8, kRand, kRolled))
@@ -1308,7 +1308,7 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
         // s1 = the sum of the vehicle's eight counts (+0x22c8).
         for (;;)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+            call.leave(v0, as<Vehicle>(call.reg(v1) - 0x22c8)->weaponAmmo[1]);
             call.leave(a2, call.reg(a2) - 1);
             call.leave(v1, call.reg(v1) + 4);
             call.leave(s1, call.reg(s1) + call.reg(v0));
@@ -1319,13 +1319,13 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
         }
         if (static_cast<int64_t>(call.reg64(s1)) > 0)
         {
-            call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x22c8));
+            call.leave(v1, as<Vehicle>(call.reg(s0))->weaponAmmo[1]);
             goto message;
         }
         call.leave(v0, 3);
         call.leave(at, 0x3f800000u); // 1.0
         f[12] = 0x3f800000u;
-        call.write<uint32_t>(call.reg(s0) + 0x2140, 3);
+        as<Vehicle>(call.reg(s0))->launcherWeapon = 3;
         call.leave(a0, call.reg(s0) + 0x2140);
         call.move(a1, s0);
         call.leave(a2, 3);
@@ -1333,7 +1333,7 @@ TMB_ROUTINE(0x1390c0, "TakeHit__10HelicopterP8_fvectorii", calls, none)
             return;
         [[fallthrough]];
     case kAnimated:
-        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x22c8));
+        call.leave(v1, as<Vehicle>(call.reg(s0))->weaponAmmo[1]);
     message:
     {
         const uint32_t vehicle = call.reg(s0);
@@ -1871,12 +1871,12 @@ stated:
         call.leave(a1, as<Helicopter>(call.reg(s0))->model);
         goto followPoints;
     }
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 5))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s0))->kind)));
     goto kindCheckLoaded;
 stateAbove1:
     if (call.reg64(a3) == call.reg64(v0))
         goto leave;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 5))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s0))->kind)));
     goto kindCheckLoaded;
 followPoints:
     call.move(a0, s0);
@@ -2119,7 +2119,7 @@ errorBounded:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xa8));
+        call.leave(v0, as<Helicopter>(call.reg(s0))->model);
         goto pitchOnly;
     }
 turn:
@@ -2155,13 +2155,13 @@ attackRotated:
      goto attackMatrix;
 pitchOnly:
     f[15] = call.read<uint32_t>(0x4f8038); // 0.0001f
-    call.write<uint32_t>(call.reg(s0) + 0x94, f[15]);
+    as<Helicopter>(call.reg(s0))->turnRate = f[15];
     f[13] = call.read<uint32_t>(0x4f803c); // 0.0872665f
     f[14] = call.read<uint32_t>(0x4f8040); // 0.01f
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
     if (call.callGuest(8, kSmoothEasyInAngleTC, kAttackPitchOnly)) return;
 attackPitchOnly:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xa8));
+    call.leave(a0, as<Helicopter>(call.reg(s0))->model);
     call.write<uint32_t>(call.reg(a0) + 0x60, f[0]);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
@@ -2661,21 +2661,21 @@ line:
     if (call.callGuest(8, kMathfRandf, kJitterX)) return;
 jitterX:
     call.leave(s0, call.reg(s0) - 0x1);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0xc0);
+    f[1] = as<Helicopter>(call.reg(s1))->pathPointX;
     f[12] = f[21];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x30, f[1]);
     if (call.callGuest(8, kMathfRandf, kJitterY)) return;
 jitterY:
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0xc4);
+    f[1] = as<Helicopter>(call.reg(s1))->pathPointY;
     f[12] = f[21];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x34, f[1]);
     if (call.callGuest(8, kMathfRandf, kJitterZ)) return;
 jitterZ:
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0xc8);
+    f[1] = as<Helicopter>(call.reg(s1))->pathPointZ;
     call.move(a0, s2);
     call.move(a1, s6);
     call.move(a2, s5);

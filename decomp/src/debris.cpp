@@ -19,12 +19,14 @@ using tmb::decomp::records::hiertranslate;
 using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 
 // DebrisStuff holds five Debris records of 0xb20 bytes from +0. A record has 64 pieces: a word each at +0x920 and
 // +0xa20, three words each at +0x120 and +0x520 (0x10 apart).
@@ -533,10 +535,10 @@ noGround:
 hatTest:
     call.move(a1, sp);
     call.leave(a2, 0);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v0) + 0x10)->z);
     call.leave(a0, call.reg(v0) + 0x10);
     f[0] = bozo::fadd(ctx, f[0], f[24]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
+    as<FVector>(call.reg(v0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
     call.leave(v0, call.read<uint32_t>(call.reg(s3)));

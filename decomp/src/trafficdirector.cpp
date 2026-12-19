@@ -5,11 +5,14 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 
 // setTrafficDensity__15HighwayDirectorf
 TMB_ROUTINE(0x18d768, "setTrafficDensity__15HighwayDirectorf", leaf, none)
@@ -149,7 +152,7 @@ TMB_ROUTINE(0x18e320, "disable__15HighwayDirectorP7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kDisabled:
-        call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x200c));
+        call.leave(a0, as<Vehicle>(call.reg(s1))->highwayDriver);
         if (call.callGuest(8, drr_kDriverDisable, kDriverDisabled))
             return;
         [[fallthrough]];
@@ -396,7 +399,7 @@ TMB_ROUTINE(0x18e768, "spawn__15HighwayDirectorPQ27Highway8Waypoint", calls, v0)
             return;
         [[fallthrough]];
     case kReset:
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x200c));
+        call.leave(a0, as<Vehicle>(call.reg(s0))->highwayDriver);
         call.move(a1, s1);
         if (call.callGuest(8, kDriverEnable, kDriving))
             return;
@@ -1558,7 +1561,7 @@ TMB_ROUTINE(0x18e1d0, "notifyOfOncoming__15HighwayDirectorP7Vehicle", calls, non
             call.leave(s1, call.reg(v1) + 0x10);
             if (call.reg64(s0) != 0)
             {
-                const uint32_t cs = call.read<uint32_t>(call.reg(s3) + 0x2018);
+                const uint32_t cs = as<Vehicle>(call.reg(s3))->cs;
                 call.leave(v0, cs);
                 f[1] = call.read<uint32_t>(call.reg(v1));
                 f[3] = call.read<uint32_t>(cs + 0x14);
@@ -1644,7 +1647,7 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
         call.write<uint32_t>(call.sp() + 0x70, f[20]);
         call.move(s0, a1);
         call.leave64(a0, call.reg64(29));
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x2018) + 0x10);
+        call.leave(a1, as<Vehicle>(call.reg(s0))->cs + 0x10);
         if (call.callGuest(8, kSubVector, kSubtracted))
             return;
         from = kSubtracted;
@@ -1660,7 +1663,7 @@ TMB_ROUTINE(0x18d770, "getVehicleSection__15HighwayDirectorP7Vehicle", calls, no
     if (from == kProjected)
     {
         f[1] = call.read<uint32_t>(call.reg(s3) + 0x1e0);
-        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2018));
+        call.leave(v1, as<Vehicle>(call.reg(s0))->cs);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
         const uint32_t highway = call.read<uint32_t>(call.reg(s3));
         call.leave(a1, highway);
@@ -1889,7 +1892,7 @@ firstDirected:
     call.move(a1, s1);
     if (call.callGuest(8, kDirectorUpdate, kSecondDirected)) return;
 secondDirected:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x2018));
+    call.leave(a1, as<Vehicle>(call.reg(s1))->cs);
     goto ranges;
 twoPlayers:
     call.leave(a2, sdata->game);
@@ -1913,7 +1916,7 @@ firstDirectedTwo:
     call.move(a2, s3);
     if (call.callGuest(8, kDirectorUpdateTwo, kSecondDirectedTwo)) return;
 secondDirectedTwo:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x2018));
+    call.leave(a1, as<Vehicle>(call.reg(s1))->cs);
 ranges:
     call.move(a0, s0);
     call.leave(a1, call.reg(a1) + 0x10);

@@ -6,12 +6,17 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
+#include "records/UiMemCard.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
+using tmb::decomp::records::UiMemCard;
 
 // shellSetPlayerThatPaused(int)
 TMB_ROUTINE(0x168148, "shellSetPlayerThatPaused__Fi", leaf, none)
@@ -740,7 +745,7 @@ TMB_ROUTINE(0x167278, "wonLevelOverlay__Fv", calls, none)
         {
             call.leave(a0, 1);
             call.leave(v0, call.reg(a2) + 0x18000);
-            call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x1f88));
+            call.leave(v1, as<UiMemCard>(call.reg(v0) + 0x1ec0)->result);
             const bool stay = call.reg64(v1) == call.reg64(a0);
             call.leave(v0, 0);
             if (stay)
@@ -1925,7 +1930,7 @@ vehicle:
     {
         // Each vehicle: an active one (+0x580 == 1) cleaned up.
         call.leave(a0, call.reg(a2) + call.reg(s0));
-        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x580));
+        call.leave(v0, as<Vehicle>(call.reg(a0))->state);
         call.leave(v1, call.reg(a2) + call.reg(s2));
         if (call.reg64(v0) == call.reg64(s3))
         {

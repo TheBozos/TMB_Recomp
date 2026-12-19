@@ -183,7 +183,7 @@ set:
 clear:
     for (;;)
     {
-        call.write<uint32_t>(call.reg(v0), 0);
+        as<Vehicle>(call.reg(v0) - 0x27f8)->weaponNode[34] = 0;
         call.leave(s1, call.reg(s1) - 1);
         call.leave(v0, call.reg(v0) - 4);
         if (static_cast<int64_t>(call.reg64(s1)) < 0)
@@ -238,9 +238,9 @@ TMB_ROUTINE(0x108808, "attachAddShadow__7VehicleP9_hierhead", calls, none)
     call.move(s0, a0);
     if (call.reg64(a1) == call.reg64(v0))
         goto shadowNode;
-    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(t0, as<Vehicle>(call.reg(s0))->carId);
     call.leave(a0, 0x4e0000);
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(a3, as<Vehicle>(call.reg(s0))->vehicleKind);
     call.leave(a0, call.reg(a0) + 0x49b0);
     call.leave(a2, 1);
     finish();
@@ -297,7 +297,7 @@ afterDbGetCSForModel:
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(call.reg(s0) + 0x2020, 0);
+        as<Vehicle>(call.reg(s0))->shadowNode = 0;
         goto hide;
     }
     as<Vehicle>(call.reg(s0))->shadowNode = call.reg(a0);
@@ -547,7 +547,7 @@ checkKind18:
         if (c)
             goto checkKind19;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 0x30000);
     call.leave64(v1, call.reg64(v1) | 0xffbfull);
     call.leave(a0, 0x1f);
@@ -559,7 +559,7 @@ checkKind18:
     call.move(a1, a2);
     if (call.callGuest(8, kAddVehicleDestruct, kAfterAddVehicleDestruct2)) return;
 afterAddVehicleDestruct2:
-    call.write<uint32_t>(call.reg(s0) + 0x206c, call.reg(v0));
+    as<Vehicle>(call.reg(s0))->destructible1 = call.reg(v0);
     goto done;
 checkKind19:
     {
@@ -568,12 +568,12 @@ checkKind19:
         if (c)
             goto checkKind20;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20a8));
+    call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
     call.leave(v0, 0x1e0);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))
@@ -595,7 +595,7 @@ checkKind20:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))
@@ -617,7 +617,7 @@ checkKind21:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))
@@ -639,7 +639,7 @@ checkKind24:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v1) != call.reg64(v0))
         goto skip;
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<hierhead>(call.reg(a2))->word);
     call.leave(v1, 6);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))

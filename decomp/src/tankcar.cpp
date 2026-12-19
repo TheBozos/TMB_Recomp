@@ -204,7 +204,7 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
         goto running;
      if (call.callGuest(8, kAnimationPause, kAfterAnimationPause)) return;
 afterAnimationPause:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->carId);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));

@@ -1,0 +1,445 @@
+#!/usr/bin/env python3
+"""Type the raw accesses the census never saw (code the test runs do not reach) from the typed ones around them.
+
+In a routine, between two writes of a register (or labels: other paths join there) (call.leave/move/..., a lifted load into it, a guest call for the
+caller-saved ones), the register holds one value: one typed access as<T>(reg - k) there says the register is k
+into a T, so every raw read/write at reg + imm in that stretch is T's field at k + imm. A rewrite is made only where
+T has a field (or view, or element) of the access's width at that offset: as<T>(reg - k)->field reads the same
+address and width as before, whatever the name, so behaviour is unchanged by construction.
+
+usage: tmb_decomp_propagate.py [--dry]
+"""
+import collections
+import glob
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_argv, sys.argv = sys.argv, ['x']
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tmb_decomp_records.py'), encoding='utf-8').read()
+     .split("if __name__")[0])
+sys.argv = _argv
+DRY = '--dry' in sys.argv
+REGS = ('zero at v0 v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 t6 t7 s0 s1 s2 s3 s4 s5 s6 s7 t8 t9 k0 k1 gp sp fp ra').split()
+CALLER_SAVED = set('at v0 v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 ra'.split())
+READERS = {'reg', 'reg64', 'read', 'write', 'checkpoint', 'callGuest', 'jumpGuest', 'tailGuest', 'sp', 'arg', 'arg64',
+           'farg', 'fargBits', 'gpRelative', 'readVf', 'ret', 'retFloat', 'retBits', 'returnTo', 'jumpOriginal'}
+WRITE = re.compile(r'\bcall\.(\w+)\((%s)\b' % '|'.join(REGS))
+WRITE2 = re.compile(r'(?:ctx->r\[|lifted::\w+\(call, )(%s)\b' % '|'.join(REGS))
+COPY = re.compile(r'call\.(move|leave)\((\w+), (?:call\.reg\()?(\w+)\)?(?:\s*([-+])\s*0x([0-9a-f]+))?\);')
+FACT = re.compile(r'as<(\w+)>\(call\.reg\((\w+)\)(?:\s*([-+])\s*0x([0-9a-f]+))?\)')
+ACCESS = re.compile(r'(?:call\.(read|write)|\b(ld|st))<(\w+)>\s*(?=\()')
+
+
+LABEL = re.compile(r'^\s*\w+:\s*$')
+
+
+GOTO = re.compile(r'\bgoto\s+(\w+)\s*;')
+TARGETS = set()
+
+
+OBJECTS = set()
+GAPS = collections.defaultdict(list)  # record (or ?class) -> accesses with no field: (offset, type, where)
+POINTEE = {}  # (record, field path) -> the record its pointer points at
+LOAD = re.compile(r'call\.leave\((\w+), as<(\w+)>\(call\.reg\(\w+\)(?:\s*[-+]\s*0x[0-9a-f]+)?\)->([\w\[\]\.]+)\);')
+ALIASES = {'_cs': 'HierCsPool', '_ParticleType': 'Fx'}
+INT_REGS = 'a0 a1 a2 a3 t0 t1 t2 t3'.split()  # EABI integer argument registers; floats go to f12..
+
+
+def record_of(cls):
+    if cls in ALIASES:
+        return ALIASES[cls]
+    key = cls.lstrip('_').lower()
+    return next((c for c in LAYOUTS if c.lower() == key), None)
+
+
+def signature(name):
+    """{reg: record} for a GCC 2 mangled routine name's pointer/reference arguments (and this) of record classes."""
+    if '__' not in name:
+        return {}
+    sig = name.split('__', 1)[1]
+    i = 0
+    types = []  # one entry per argument: ('ptr', class) / ('int',) / ('float',)
+
+    def number():
+        nonlocal i
+        m = re.match(r'\d+', sig[i:])
+        if not m:
+            raise ValueError
+        i += len(m[0])
+        return int(m[0])
+
+    def cname():
+        nonlocal i
+        if sig[i] == 'Q':
+            i += 1
+            n = int(sig[i]) if sig[i] != '_' else None
+            if n is None:
+                raise ValueError
+            i += 1
+            last = None
+            for _ in range(n):
+                L = number()
+                last = sig[i:i + L]
+                i += L
+            return last
+        L = number()
+        c = sig[i:i + L]
+        i += L
+        return c
+
+    def one():
+        nonlocal i
+        while sig[i] in 'CVUS':
+            i += 1
+        ch = sig[i]
+        if ch in 'PR':
+            i += 1
+            while sig[i] in 'CVUS':
+                i += 1
+            if sig[i].isdigit() or sig[i] == 'Q':
+                return ('ptr', cname())
+            if sig[i] in 'PR':
+                one()
+                return ('ptr', None)
+            if sig[i] in 'ilscbxwrdfv':
+                i += 1
+                return ('ptr', None)
+            raise ValueError
+        if ch == 'f':
+            i += 1
+            return ('float',)
+        if ch in 'ilscbxwd':
+            i += 1
+            return ('int',)
+        raise ValueError  # by-value classes, arrays, function and member pointers, templates: slots unknown
+    try:
+        if sig[i] == 'F':
+            i += 1
+        else:
+            if sig[i] == 'S':  # static member: no this
+                i += 1
+                cname()
+            else:
+                if sig[i] == 'C':
+                    i += 1
+                types.append(('ptr', cname()))
+        while i < len(sig) and sig[i] not in '_e':
+            if sig[i] == 'v' and i == len(sig) - 1:
+                break
+            if sig[i] == 'T':
+                i += 1
+                types.append(types[number() if sig[i].isdigit() else -1])
+            elif sig[i] == 'N':
+                i += 1
+                count, idx = int(sig[i]), int(sig[i + 1])
+                i += 2
+                types.extend([types[idx]] * count)
+            else:
+                types.append(one())
+    except (ValueError, IndexError):
+        pass  # keep the arguments decoded so far
+    out = {}
+    slot = 0
+    for t in types:
+        if t[0] == 'float':
+            continue
+        if slot >= len(INT_REGS):
+            break
+        if t[0] == 'ptr' and t[1]:
+            r = record_of(t[1])
+            if r:
+                out[INT_REGS[slot]] = r
+            elif t[1] not in ('', 'T') and len(t[1]) > 1:
+                out[INT_REGS[slot]] = '?' + t[1]  # a class with no record yet: reported, never rewritten
+        slot += 1
+    return out
+
+
+def outermost(facts):
+    """The fact whose record holds every other fact's object (a member inside it): one value, nested readings."""
+    if len(facts) == 1:
+        return next(iter(facts))
+    size = {t: LAYOUTS[t][0]['size'] if t in LAYOUTS else 1 << 30 for t, _ in facts}
+    for t, k in sorted(facts, key=lambda f: -size[f[0]]):
+        if all(0 <= k - k2 and k - k2 + size[t2] <= size[t] for t2, k2 in facts):
+            return t, k
+    return None
+
+
+def writes(line):
+    if re.search(r'\belse\b', line):  # paths part: no textual order between the two branches
+        return set(REGS)
+    out = {r for m, r in WRITE.findall(line) if m not in READERS}
+    out |= set(WRITE2.findall(line))
+    if 'callGuest(' in line or 'jumpGuest(' in line or 'tailGuest(' in line:
+        out |= CALLER_SAVED
+    return out
+
+
+def main():
+    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    for p in sorted(glob.glob(os.path.join('decomp', 'records', '*.txt'))):
+        c = os.path.basename(p)[:-4]
+        s = spec(p)
+        LAYOUTS[c] = (s, layout(c, s, {}, Source()))
+    total = collections.Counter()
+    skipped = collections.Counter()
+    # facts only from object records: a fixed-address record (statics, windows) says where one run's pointer was,
+    # not what the register holds (a cursor into a table types as whichever entry it was at)
+    OBJECTS.update(c for c, (sp, _) in LAYOUTS.items() if not sp.get('start') and 'starts' not in sp)
+    SIGS = {}
+    for path in glob.glob(os.path.join('decomp', 'src', '*.cpp')):
+        for m in re.finditer(r'^TMB_ROUTINE\((0x[0-9a-f]+), "([^"]+)"', open(path, encoding='utf-8').read(), re.M):
+            SIGS[int(m[1], 16)] = signature(m[2])
+    print('signatures with record arguments', sum(1 for v in SIGS.values() if v))
+    def run(CALLS=None, FIELDS=None):
+        for path in sorted(glob.glob(os.path.join('decomp', 'src', '*.cpp'))):
+            lines = open(path, encoding='utf-8', newline='').read().split('\n')
+            starts = [i for i, l in enumerate(lines) if l.startswith('TMB_ROUTINE(')] + [len(lines)]
+            consts = sorted((i, m[1], int(m[2], 16)) for i, l in enumerate(lines)
+                            for m in re.finditer(r'\b(k\w+) = (0x[0-9a-f]+)', l))
+
+            def call_target(tok, at_line):
+                if tok.startswith('0x'):
+                    return int(tok, 16)
+                best = None
+                for i, n, v in consts:
+                    if n == tok and (best is None or i <= at_line):
+                        best = v
+                return best
+            edits = {}
+            for a, b in zip(starts, starts[1:]):
+                # each register's segments: line ranges between its writes; a goto target starts a new segment for a
+                # register unless every goto to it brings the fall-through's value (iterated: the kills only grow)
+                body = range(a, b)
+                wr = {i: writes(lines[i]) for i in body}
+                gotos = collections.defaultdict(list)
+                labels = {}
+                dispatch = set()  # switch (call.from): a resume is the guest call's return, not a join
+                for i in body:
+                    if lines[i].strip() == 'switch (call.from)':
+                        j = i + 1
+                        while j < b and lines[j] != '    }':
+                            dispatch.add(j)
+                            j += 1
+                        break
+                for i in body:
+                    if i in dispatch:
+                        continue
+                    for t in GOTO.findall(lines[i]):
+                        gotos[t].append(i)
+                    m = LABEL.match(lines[i])
+                    if m:
+                        labels[i] = lines[i].strip()[:-1]
+                kill = {i: set() for i in labels}
+                while True:
+                    seg = {r: 0 for r in REGS}
+                    at = {}
+                    for i in body:
+                        if i in kill:
+                            for r in kill[i]:
+                                seg[r] += 1
+                        at[i] = dict(seg)
+                        for r in wr[i]:
+                            seg[r] += 1
+                    after = {}
+                    grew = False
+                    for i, name in labels.items():
+                        before = at[i - 1] if i - 1 in at else None
+                        for g in gotos.get(name, ()):
+                            for r in REGS:
+                                if r in kill[i]:
+                                    continue
+                                # the value the goto carries: its line's segment, after the line's own writes
+                                vg = at[g][r] + (1 if r in wr[g] else 0)
+                                if before is None or vg != (before[r] + (1 if r in wr[i - 1] else 0)):
+                                    kill[i].add(r)
+                                    grew = True
+                    if not grew:
+                        break
+                # copies: dst's new value is src's (+ delta): one value, so one set of facts (union-find with offsets)
+                parent = {}
+
+                def find(n):
+                    d = 0
+                    while n in parent:
+                        n, dd = parent[n]
+                        d += dd
+                    return n, d
+                for i in body:
+                    for m in COPY.finditer(lines[i]):
+                        dst, src = m[2], m[3]
+                        if dst not in at[i] or src not in at[i] or dst == 'zero':
+                            continue
+                        delta = int(m[5], 16) * (1 if m[4] == '+' else -1) if m[5] else 0
+                        nd = (dst, at[i][dst] + 1)
+                        ns, ds = find((src, at[i][src]))
+                        rd, dd = find(nd)
+                        if rd != ns:
+                            parent[rd] = (ns, ds + delta - dd)
+                facts = collections.defaultdict(set)
+                segof = {}
+                loads = []
+                m = re.match(r'TMB_ROUTINE\((0x[0-9a-f]+)', lines[a])
+                for r, t in SIGS.get(int(m[1], 16), {}).items():  # the arguments at entry
+                    facts[find((r, 0))[0]].add((t, -find((r, 0))[1]))
+                for i in body:
+                    l = lines[i]
+                    for m in re.finditer(r'call\.callGuest\(\d+, (\w+)', l):  # the arguments a call passes
+                        tgt = call_target(m[1], i)
+                        for r, t in SIGS.get(tgt, {}).items():
+                            root, d = find((r, at[i][r]))
+                            facts[root].add((t, -d))
+                    for m in FACT.finditer(l):
+                        t, r = m[1], m[2]
+                        k = int(m[4], 16) * (1 if m[3] == '-' else -1) if m[4] else 0
+                        if r in at[i] and t in OBJECTS:
+                            root, d = find((r, at[i][r]))
+                            facts[root].add((t, k - d))
+                    for m in LOAD.finditer(l):  # a pointer loaded from a field whose pointee is known (or learnt)
+                        dst, key = m[1], (m[2], re.sub(r'\[\d+\]', '[]', m[3]))
+                        if dst in at[i]:
+                            node = (dst, at[i][dst] + 1)
+                            loads.append((node, key))
+                            if key in POINTEE:
+                                root, d = find(node)
+                                facts[root].add((POINTEE[key], -d))
+                    for m in ACCESS.finditer(l):
+                        a2 = SITE.match(l[m.end():])
+                        if a2 and a2[1] in at[i]:
+                            segof[(i, m.start())] = find((a2[1], at[i][a2[1]]))
+                if CALLS is not None:  # what each call passes: the outermost object a register points at the start of
+                    for i in body:
+                        for m in re.finditer(r'call\.callGuest\(\d+, (\w+)', lines[i]):
+                            tgt = call_target(m[1], i)
+                            if tgt is None:
+                                continue
+                            for r in INT_REGS:
+                                root, d = find((r, at[i][r]))
+                                f = facts.get(root)
+                                best = outermost({(t, k + d) for t, k in f}) if f else None
+                                CALLS[tgt][r].append(best[0] if best and best[1] == 0 else None)
+                    for node, key in loads:
+                        root, d = find(node)
+                        f = facts.get(root)
+                        best = outermost({(t, k + d) for t, k in f}) if f else None
+                        FIELDS[key].append(best[0] if best and best[1] == 0 else None)
+                    continue
+                for (i, col), (root, d) in segof.items():
+                    f = facts.get(root)
+                    if not f:
+                        skipped['no fact'] += 1
+                        continue
+                    best = outermost(f)
+                    if not best:
+                        skipped['conflicting facts'] += 1
+                        continue
+                    cls, k = best
+                    k += d
+                    if cls.startswith('?'):
+                        m0 = ACCESS.match(lines[i], col)
+                        a0 = SITE.match(lines[i][m0.end():])
+                        GAPS[cls[1:]].append((k + (int(a0[2], 0) if a0[2] else 0), m0[3], '%s:%d' % (os.path.basename(path), i + 1)))
+                        skipped['no record'] += 1
+                        continue
+                    l = lines[i]
+                    m = ACCESS.match(l, col)
+                    ty = m[3]
+                    rest = l[m.end():]
+                    a2 = SITE.match(rest)
+                    if ty not in SIZES:
+                        skipped['type'] += 1
+                        continue
+                    imm = int(a2[2], 0) if a2[2] else 0
+                    r = resolve(cls, k + imm, SIZES[ty])
+                    if not r or SIZES.get(r[2]) != SIZES[ty]:
+                        GAPS[cls].append((k + imm, ty, '%s:%d' % (os.path.basename(path), i + 1)))
+                        skipped['no field there'] += 1
+                        continue
+                    name, _, ft = r
+                    open_ = m.end()
+                    close = end_of_call(l, open_)
+                    begin = m.start()
+                    while begin >= 2 and l[begin - 2:begin] == '::':
+                        q = re.search(r'[A-Za-z_]\w*$', l[:begin - 2])
+                        if not q:
+                            break
+                        begin = q.start()
+                    base = 'call.reg(%s)' % a2[1] + ('' if not k else ' %s 0x%x' % ('-' if k > 0 else '+', abs(k)))
+                    target = 'as<%s>(%s)->%s' % (cls, base, name)
+                    if (m[1] or m[2]) in ('read', 'ld'):
+                        new = target if ty == ft else 'std::bit_cast<%s>(%s)' % (ty, target)
+                    else:
+                        value = split_args(l[open_ + 1:close])[-1].strip()
+                        new = '%s = %s' % (target, value) if ty == ft else \
+                            '%s = std::bit_cast<%s>(static_cast<%s>(%s))' % (target, ft, ty, value)
+                    edits.setdefault(i, []).append((begin, close + 1, new, cls))
+            if not edits:
+                continue
+            used = set()
+            for i, es in edits.items():
+                es = [e for e in es if not any(o is not e and o[0] <= e[0] and e[1] <= o[1] for o in es)]  # outermost
+                es = [e for e in es if not any(o is not e and e[0] <= o[0] and o[1] <= e[1] for o in es)]  # then inner only
+                l = lines[i]
+                for a3, b3, new, cls in sorted(es, reverse=True):
+                    l = l[:a3] + new + l[b3:]
+                    total[cls] += 1
+                    used.add(cls)
+                lines[i] = l
+            text = '\n'.join(lines)
+            for cls in sorted(used):  # the record's header and name, where the file lacks them
+                if '#include "records/%s.h"' % cls not in text:
+                    text = text.replace('#include "tmb/decomp/routine.h"', '#include "tmb/decomp/routine.h"\n#include "records/%s.h"' % cls, 1)
+                if 'using tmb::decomp::records::%s;' % cls not in text:
+                    text = text.replace('using tmb::decomp::Call;', 'using tmb::decomp::Call;\nusing tmb::decomp::records::%s;' % cls, 1)
+            if 'using tmb::decomp::as;' not in text:
+                text = text.replace('using tmb::decomp::Call;', 'using tmb::decomp::Call;\nusing tmb::decomp::as;', 1)
+            if 'std::bit_cast' in text and '#include <bit>' not in text:
+                text = text.replace('#include <cstdint>', '#include <bit>\n#include <cstdint>', 1)
+            if not DRY:
+                open(path, 'w', encoding='utf-8', newline='').write(text)
+    # callers type their callees: an argument every caller passes as the same record, where no signature says
+    while True:
+        calls = collections.defaultdict(lambda: collections.defaultdict(list))
+        fields = collections.defaultdict(list)
+        run(calls, fields)
+        grew = 0
+        for key, seen in fields.items():
+            kinds = set(seen) - {None}
+            known = sum(1 for k in seen if k)
+            if key not in POINTEE and len(kinds) == 1 and 2 * known >= len(seen):
+                POINTEE[key] = kinds.pop()
+                grew += 1
+        for tgt, regs in calls.items():
+            if tgt not in SIGS:
+                continue
+            for r, seen in regs.items():
+                kinds = set(seen) - {None}
+                known = sum(1 for k in seen if k)
+                if r not in SIGS[tgt] and len(kinds) == 1 and 2 * known >= len(seen):
+                    SIGS[tgt][r] = kinds.pop()
+                    grew += 1
+        print('arguments and pointer fields typed', grew)
+        if not grew:
+            break
+    total.clear()
+    skipped.clear()
+    run()
+    print('typed', sum(total.values()), dict(total.most_common(20)))
+    print('left raw', dict(skipped))
+    if '--gaps' in sys.argv:  # the accesses no field takes, by record: what the next layouts must cover
+        out = sys.argv[sys.argv.index('--gaps') + 1]
+        with open(out, 'w', encoding='utf-8') as fh:
+            for cls, acc in sorted(GAPS.items(), key=lambda kv: -len(kv[1])):
+                fh.write('%s %d%s\n' % (cls, len(acc), '' if cls in LAYOUTS else ' (no record)'))
+                by = collections.defaultdict(list)
+                for off, ty, where in acc:
+                    by[(off, ty)].append(where)
+                for (off, ty), ws in sorted(by.items()):
+                    fh.write('  +0x%x %s %s\n' % (off, ty, ' '.join(ws[:6])))
+
+
+if __name__ == '__main__':
+    main()

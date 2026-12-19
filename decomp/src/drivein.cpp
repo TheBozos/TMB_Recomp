@@ -5,11 +5,14 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::FVector;
 
 // AddEpNode__7DriveIniP9_hierhead
 TMB_ROUTINE(0x125ba0, "AddEpNode__7DriveIniP9_hierhead", leaf, v0)
@@ -341,22 +344,22 @@ TMB_ROUTINE(0x125940, "UpdateFalling__7DriveIn", calls, none)
 afterClear:
     f[20] = call.read<uint32_t>(0x4f7bf4); // 0.01f
     f[21] = call.read<uint32_t>(0x4f7bf8); // 0.0001f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x30);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x30)->x);
     f[14] = f[20];
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x40);
     f[15] = f[21];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x34);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x30)->y);
     f[14] = f[20];
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x44);
     f[15] = f[21];
-    call.write<uint32_t>(call.reg(s0) + 0x30, f[0]);
+    as<FVector>(call.reg(s0) + 0x30)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x54));
     call.move(a2, s1);
-    call.write<uint32_t>(call.reg(s0) + 0x34, f[0]);
+    as<FVector>(call.reg(s0) + 0x30)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(a0, call.reg(a0) + 0x60);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;

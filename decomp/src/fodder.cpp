@@ -3,12 +3,15 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 
 namespace
 {
@@ -113,7 +116,7 @@ TMB_ROUTINE(0x12adf0, "highwayFodderInit__7Vehicle", calls, none)
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.leave(v0, 3);
         call.move(s0, a0);
-        call.write<uint32_t>(call.reg(s0) + 0x580, 3);
+        as<Vehicle>(call.reg(s0))->state = 3;
         if (call.callGuest(8, kVehicleInit, kInited))
             return;
         break;
@@ -122,7 +125,7 @@ TMB_ROUTINE(0x12adf0, "highwayFodderInit__7Vehicle", calls, none)
     default:
         return;
     }
-    call.write<uint32_t>(call.reg(s0) + 0x1a44, 0);
+    as<Vehicle>(call.reg(s0))->fullCollisionTest = 0;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x12adf0, 0x12ae0cu);
@@ -858,7 +861,7 @@ TMB_ROUTINE(0x12ba78, "fodderTakeHit__7VehicleP8_fvectorii", calls, none)
         {
             call.open64(0x30, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
             call.move(s0, a0);
-            const uint32_t fodder = call.read<uint32_t>(call.reg(s0) + 0x580);
+            const uint32_t fodder = as<Vehicle>(call.reg(s0))->state;
             call.leave(v0, fodder);
             if (fodder == 0)
                 return close();
@@ -1270,7 +1273,7 @@ TMB_ROUTINE(0x12b418, "fodderRespawn__7Vehicle", calls, none)
             return;
         [[fallthrough]];
     case kReset:
-        call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x2010));
+        call.leave(a0, as<Vehicle>(call.reg(s3))->fodderDriver);
         call.move(a1, s3);
         call.move(a2, s4);
         if (call.callGuest(8, kInitToPoint, kStarted))
@@ -1315,7 +1318,7 @@ TMB_ROUTINE(0x12b380, "fodderInit__7Vehicle", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.leave(v0, 3);
     call.move(s0, a0);
-    call.write<uint32_t>(call.reg(s0) + 0x580, call.reg(v0));
+    as<Vehicle>(call.reg(s0))->state = call.reg(v0);
     if (call.callGuest(8, kVehicleInit, kAfterVehicleInit)) return;
 afterVehicleInit:
     call.leave(a0, sdata->game);
@@ -1323,7 +1326,7 @@ afterVehicleInit:
     call.leave(v1, 0x1b0000);
     call.leave64(v0, call.reg64(v0) | 0x91b0ull);
     call.leave(v1, call.reg(a0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x1a44, 0);
+    as<Vehicle>(call.reg(s0))->fullCollisionTest = 0;
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.write<uint32_t>(call.reg(s0) + 0x2090, 0);
     call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x248));
@@ -1331,7 +1334,7 @@ afterVehicleInit:
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20b4));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->playerIndex);
         goto wrap;
     }
     bozo::div(ctx->hi, ctx->lo, call.reg(a1), call.reg(a0));
@@ -1342,7 +1345,7 @@ afterVehicleInit:
         goto spread;
     }
 spread:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20b4));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->playerIndex);
     call.leave64(v1, ctx->lo);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     goto place;
@@ -1357,7 +1360,7 @@ remainder:
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a1));
     call.leave64(v1, ctx->hi);
 place:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2010));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->fodderDriver);
     call.move(a1, s0);
     call.move(a2, v1);
     finish();
@@ -1538,7 +1541,7 @@ afterInputGetInput4:
     call.leave(a0, 0x4000);
     if (call.reg64(v0) == 0)
         goto checkLightsOff;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->headlightSwitch);
     if (call.reg64(a0) == 0)
     {
         call.leave64(a0, 0 | 0x8000ull);
@@ -1556,7 +1559,7 @@ afterInputGetInput5:
     call.leave64(a0, 0 | 0x8000ull);
     if (call.reg64(v0) == 0)
         goto checkCycle;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->headlightSwitch);
     if (call.reg64(a0) == 0)
     {
         call.leave64(a0, 0 | 0x8000ull);
@@ -1573,7 +1576,7 @@ afterInputGetInput6:
     call.leave64(a0, 0 | 0x8000ull);
     if (call.reg64(v0) == 0)
         goto rearm;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x479))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->flags478Byte1)));
     if (call.reg64(v0) == 0)
         goto rearm;
     call.leave(s1, 0);
@@ -1606,7 +1609,7 @@ afterTimerGetFieldCount2:
     goto showSwitch;
 stepHeadlights:
     call.leave(v0, sdata->whichChild_796);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->headlightSwitch);
     call.leave(v0, call.reg(v0) + 1);
     sdata->whichChild_796 = call.reg(v0);
     call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
@@ -1618,7 +1621,7 @@ stepHeadlights:
     sdata->whichSwitch_797 = call.reg(s1);
     goto showSwitch;
 stepLeft:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
     call.leave(v0, call.reg(v0) + 1);
     sdata->whichChild_796 = call.reg(v0);
     call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
@@ -1635,19 +1638,19 @@ showSwitch:
     call.leave(v0, sdata->whichChild_796);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+        call.leave(a0, as<Vehicle>(call.reg(s0))->headlightSwitch);
         goto showHeadlights;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
     if (call.reg64(a0) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+        call.leave(a0, as<Vehicle>(call.reg(s0))->headlightSwitch);
         goto showHeadlights;
     }
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
 afterHierSetSwitch3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->headlightSwitch);
 showHeadlights:
     if (call.reg64(a0) == 0)
     {
@@ -1657,10 +1660,10 @@ showHeadlights:
     call.leave(a1, sdata->whichChild_796);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
 afterHierSetSwitch4:
-    call.write<uint8_t>(call.reg(s0) + 0x479, 0);
+    as<Vehicle>(call.reg(s0))->flags478Byte1 = 0;
     if (call.reg64(s1) == 0)
         goto readBlinkers;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->headlightSwitch);
     call.leave(a0, 0x4e0000);
     call.leave(a1, sdata->whichChild_796);
     call.leave(a0, call.reg(a0) + 0x5150);
@@ -1678,7 +1681,7 @@ checkRightSwitch:
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
         goto showRight;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x202c));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->headlightSwitch);
     if (call.reg64(a0) == 0)
     {
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
@@ -1697,7 +1700,7 @@ showRight:
     call.leave(a1, sdata->whichChild_796);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
 afterHierSetSwitch6:
-    call.write<uint8_t>(call.reg(s0) + 0x479, 0);
+    as<Vehicle>(call.reg(s0))->flags478Byte1 = 0;
     if (call.reg64(s1) == 0)
         goto readBlinkers;
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2038));
@@ -1719,19 +1722,19 @@ checkLeftSwitch:
     call.leave(v0, sdata->whichChild_796);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+        call.leave(a0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
         goto showLeft;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
     if (call.reg64(a0) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+        call.leave(a0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
         goto showLeft;
     }
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
 afterHierSetSwitch7:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
 showLeft:
     if (call.reg64(a0) == 0)
     {
@@ -1741,10 +1744,10 @@ showLeft:
     call.leave(a1, sdata->whichChild_796);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
 afterHierSetSwitch8:
-    call.write<uint8_t>(call.reg(s0) + 0x479, 0);
+    as<Vehicle>(call.reg(s0))->flags478Byte1 = 0;
     if (call.reg64(s1) == 0)
         goto readBlinkers;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2034));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
     call.leave(a0, 0x4e0000);
     call.leave(a1, sdata->whichChild_796);
     call.leave(a0, call.reg(a0) + 0x51a8);
@@ -1773,7 +1776,7 @@ afterInputGetInput7:
         goto blinkers;
     }
     call.leave(v0, 1);
-    call.write<uint8_t>(call.reg(s0) + 0x479, call.reg(v0));
+    as<Vehicle>(call.reg(s0))->flags478Byte1 = call.reg(v0);
 readBlinkers:
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
 blinkers:
@@ -1793,44 +1796,44 @@ afterFodderUpdateBlinkers:
 brakes:
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1a3c));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->wallSpin);
         goto checkHold;
     }
     call.move(a0, s0);
     if (call.callGuest(8, kFodderUpdateBrakeLights, kAfterFodderUpdateBrakeLights)) return;
 afterFodderUpdateBrakeLights:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1a3c));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->wallSpin);
 checkHold:
     if (call.reg64(v0) == 0)
         goto steer;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x17c8));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->framesSinceCarHit);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 121);
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(s0) + 0x1a3c, 0);
+        as<Vehicle>(call.reg(s0))->wallSpin = 0;
         goto done;
     }
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     goto exit;
 steer:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x200c));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->highwayDriver);
     if (call.callGuest(8, kUpdateSteering, kAfterUpdateSteering)) return;
 afterUpdateSteering:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1790));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->contactMode);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v0) != 0)
         goto exit;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1ef8));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->airborne);
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v0) != 0)
         goto airborne;
     call.leave(v0, 1);
-    call.write<uint8_t>(call.reg(s0) + 0x58b, 0);
-    call.write<uint8_t>(call.reg(s0) + 0x58c, call.reg(v0));
-    call.write<uint8_t>(call.reg(s0) + 0x58e, 0);
-    call.write<uint8_t>(call.reg(s0) + 0x58d, 0);
-    call.write<uint8_t>(call.reg(s0) + 0x588, 0);
+    as<Vehicle>(call.reg(s0))->padDriveByte3 = 0;
+    as<Vehicle>(call.reg(s0))->padDriveByte4 = call.reg(v0);
+    as<Vehicle>(call.reg(s0))->padDriveByte6 = 0;
+    as<Vehicle>(call.reg(s0))->padDriveByte5 = 0;
+    as<Vehicle>(call.reg(s0))->padDriveByte = 0;
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
 exit:

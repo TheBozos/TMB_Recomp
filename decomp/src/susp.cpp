@@ -166,7 +166,7 @@ checkSetting:
     if (call.reg64(v0) != 0)
         goto pickSetting;
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 0x578, call.reg(v0));
+    as<Vehicle>(call.reg(s0))->suspensionSetting = call.reg(v0);
 pickSetting:
     call.leave(v0, as<Vehicle>(call.reg(s0))->suspensionSetting);
     call.leave(a0, call.reg(v0) - 0x1);
@@ -205,12 +205,12 @@ case187610:
     f[4] = call.read<uint32_t>(0x4f9200); // 0.8f
     call.leave(at, 0x3f800000); // 1.0f
     f[5] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 0x38c, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x388, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[6]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[3]);
-    call.write<uint32_t>(call.reg(s0) + 0x56c, f[4]);
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = f[0];
+    as<Vehicle>(call.reg(s0))->randomBumpSize = f[1];
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[2];
+    as<Vehicle>(call.reg(s0))->brakeScale = f[6];
+    as<Vehicle>(call.reg(s0))->steerScale = f[3];
+    as<Vehicle>(call.reg(s0))->accelScale = f[4];
     goto storeLast2;
 case187654:
     f[0] = call.read<uint32_t>(0x4f9204); // 0.9f
@@ -238,14 +238,14 @@ case187690:
     f[2] = call.read<uint32_t>(0x4f921c); // 0.85f
     call.leave(at, 0x3f800000); // 1.0f
     f[3] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 0x38c, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x388, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[3]);
-    call.write<uint32_t>(call.reg(s0) + 0x56c, f[5]);
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[4]);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[4]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[5]);
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = f[0];
+    as<Vehicle>(call.reg(s0))->randomBumpSize = f[1];
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[2];
+    as<Vehicle>(call.reg(s0))->brakeScale = f[3];
+    as<Vehicle>(call.reg(s0))->accelScale = f[5];
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[4];
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[4];
+    as<Vehicle>(call.reg(s0))->steerScale = f[5];
     goto checkPad;
 case1876d8:
     f[6] = call.read<uint32_t>(0x4f9220); // 0.8f
@@ -257,14 +257,14 @@ case1876d8:
     f[4] = call.read<uint32_t>(0x4f9230); // 0.85f
     call.leave(at, 0x3f800000); // 1.0f
     f[5] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 0x38c, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x388, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[3]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[4]);
-    call.write<uint32_t>(call.reg(s0) + 0x56c, f[6]);
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[5]);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[6]);
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = f[0];
+    as<Vehicle>(call.reg(s0))->randomBumpSize = f[1];
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[2];
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[3];
+    as<Vehicle>(call.reg(s0))->steerScale = f[4];
+    as<Vehicle>(call.reg(s0))->accelScale = f[6];
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[5];
+    as<Vehicle>(call.reg(s0))->brakeScale = f[6];
     goto checkPad;
 case187720:
     call.leave(at, 0x42960000); // 75.0f
@@ -308,14 +308,14 @@ case1877a4:
     call.leave(at, 0x3e800000); // 0.25f
     f[2] = call.reg(at);
     f[3] = call.read<uint32_t>(0x4f925c); // 0.85f
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x56c, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[3]);
-    call.write<uint32_t>(call.reg(s0) + 0x38c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x388, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[0]);
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[1];
+    as<Vehicle>(call.reg(s0))->steerScale = f[2];
+    as<Vehicle>(call.reg(s0))->accelScale = f[0];
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[3];
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = 0;
+    as<Vehicle>(call.reg(s0))->randomBumpSize = 0;
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[0];
+    as<Vehicle>(call.reg(s0))->brakeScale = f[0];
     goto checkPad;
 case1877e0:
     call.leave(at, 0x3f800000); // 1.0f
@@ -337,40 +337,40 @@ case18780c:
     f[2] = call.read<uint32_t>(0x4f9264); // 0.04f
     f[3] = call.read<uint32_t>(0x4f9268); // 1.7f
     f[4] = call.read<uint32_t>(0x4f926c); // 0.7f
-    call.write<uint32_t>(call.reg(s0) + 0x38c, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x388, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[3]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[4]);
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[0]);
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = f[1];
+    as<Vehicle>(call.reg(s0))->randomBumpSize = f[2];
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[3];
+    as<Vehicle>(call.reg(s0))->steerScale = f[4];
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[0];
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[0];
+    as<Vehicle>(call.reg(s0))->brakeScale = f[0];
     goto store56c;
 case187848:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     f[1] = call.read<uint32_t>(0x4f9270); // 0.9f
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x38c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x388, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x56c, f[1]);
+    as<Vehicle>(call.reg(s0))->steerScale = f[0];
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[1];
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = 0;
+    as<Vehicle>(call.reg(s0))->randomBumpSize = 0;
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[0];
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[0];
+    as<Vehicle>(call.reg(s0))->brakeScale = f[1];
+    as<Vehicle>(call.reg(s0))->accelScale = f[1];
     goto checkPad;
 case187878:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     f[1] = call.read<uint32_t>(0x4f9274); // 0.85f
     f[2] = call.read<uint32_t>(0x4f9278); // 0.9f
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x56c, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x38c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x388, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[0]);
+    as<Vehicle>(call.reg(s0))->brakeScale = f[1];
+    as<Vehicle>(call.reg(s0))->accelScale = f[2];
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[0];
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = 0;
+    as<Vehicle>(call.reg(s0))->randomBumpSize = 0;
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[0];
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[0];
+    as<Vehicle>(call.reg(s0))->steerScale = f[0];
     goto checkPad;
 case1878ac:
     call.leave(at, 0x3f800000); // 1.0f
@@ -378,13 +378,13 @@ case1878ac:
     f[2] = call.read<uint32_t>(0x4f927c); // 0.7f
     call.leave(at, 0x3f400000); // 0.75f
     f[1] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x38c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x388, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[2]);
+    as<Vehicle>(call.reg(s0))->brakeScale = f[2];
+    as<Vehicle>(call.reg(s0))->steerScale = f[1];
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[0];
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = 0;
+    as<Vehicle>(call.reg(s0))->randomBumpSize = 0;
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[0];
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[2];
     goto store56c;
 case1878e0:
     f[0] = call.read<uint32_t>(0x4f9280); // 0.9f
@@ -395,13 +395,13 @@ case1878e0:
     call.leave(at, 0x3e800000); // 0.25f
     f[2] = call.reg(at);
     f[3] = call.read<uint32_t>(0x4f9284); // 1.4f
-    call.write<uint32_t>(call.reg(s0) + 0x38c, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x388, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[3]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[4]);
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[4]);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[0]);
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = f[1];
+    as<Vehicle>(call.reg(s0))->randomBumpSize = f[2];
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[3];
+    as<Vehicle>(call.reg(s0))->steerScale = f[4];
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[0];
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[4];
+    as<Vehicle>(call.reg(s0))->brakeScale = f[0];
     goto store56c;
 case187920:
     f[0] = call.read<uint32_t>(0x4f9288); // 0.9f
@@ -411,13 +411,13 @@ case187920:
     f[1] = call.reg(at);
     f[2] = call.read<uint32_t>(0x4f928c); // 0.2f
     f[3] = call.read<uint32_t>(0x4f9290); // 1.4f
-    call.write<uint32_t>(call.reg(s0) + 0x38c, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x388, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[3]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[4]);
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[4]);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[0]);
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = f[1];
+    as<Vehicle>(call.reg(s0))->randomBumpSize = f[2];
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[3];
+    as<Vehicle>(call.reg(s0))->steerScale = f[4];
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[0];
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[4];
+    as<Vehicle>(call.reg(s0))->brakeScale = f[0];
     goto store56c;
 case18795c:
     f[6] = call.read<uint32_t>(0x4f9294); // 0.85f
@@ -430,12 +430,12 @@ case18795c:
     f[4] = call.read<uint32_t>(0x4f92a0); // 0.9f
     call.leave(at, 0x3f800000); // 1.0f
     f[5] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 0x38c, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x388, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[6]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[3]);
-    call.write<uint32_t>(call.reg(s0) + 0x56c, f[4]);
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = f[0];
+    as<Vehicle>(call.reg(s0))->randomBumpSize = f[1];
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[2];
+    as<Vehicle>(call.reg(s0))->brakeScale = f[6];
+    as<Vehicle>(call.reg(s0))->steerScale = f[3];
+    as<Vehicle>(call.reg(s0))->accelScale = f[4];
     goto storeLast2;
 case1879a0:
     f[4] = call.read<uint32_t>(0x4f92a4); // 0.85f
@@ -484,25 +484,25 @@ case187a30:
     f[3] = call.reg(at);
     call.leave(at, 0x3f800000); // 1.0f
     f[4] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 0x38c, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x388, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[3]);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[4]);
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[0]);
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = f[1];
+    as<Vehicle>(call.reg(s0))->randomBumpSize = f[2];
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[3];
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[4];
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[0];
     goto store564;
 case187a68:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     f[2] = call.read<uint32_t>(0x4f92cc); // 0.7f
     f[1] = call.read<uint32_t>(0x4f92d0); // 0.85f
-    call.write<uint32_t>(call.reg(s0) + 0x56c, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x38c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x388, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[2]);
+    as<Vehicle>(call.reg(s0))->accelScale = f[2];
+    as<Vehicle>(call.reg(s0))->steerScale = f[1];
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[0];
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = 0;
+    as<Vehicle>(call.reg(s0))->randomBumpSize = 0;
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[0];
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[0];
+    as<Vehicle>(call.reg(s0))->brakeScale = f[2];
     goto checkPad;
 case187a9c:
     call.leave(at, 0x3f400000); // 0.75f
@@ -514,15 +514,15 @@ case187a9c:
     f[3] = call.read<uint32_t>(0x4f92dc); // 0.8f
     f[4] = call.read<uint32_t>(0x4f92e0); // 0.55f
     f[5] = call.read<uint32_t>(0x4f92e4); // 0.9f
-    call.write<uint32_t>(call.reg(s0) + 0x38c, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x388, f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x390, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x564, f[3]);
-    call.write<uint32_t>(call.reg(s0) + 0x568, f[4]);
-    call.write<uint32_t>(call.reg(s0) + 0x56c, f[6]);
+    as<Vehicle>(call.reg(s0))->randomBumpInterval = f[0];
+    as<Vehicle>(call.reg(s0))->randomBumpSize = f[1];
+    as<Vehicle>(call.reg(s0))->bumpFrequencyScale = f[2];
+    as<Vehicle>(call.reg(s0))->brakeScale = f[3];
+    as<Vehicle>(call.reg(s0))->steerScale = f[4];
+    as<Vehicle>(call.reg(s0))->accelScale = f[6];
 storeLast2:
-    call.write<uint32_t>(call.reg(s0) + 0x570, f[5]);
-    call.write<uint32_t>(call.reg(s0) + 0x560, f[6]);
+    as<Vehicle>(call.reg(s0))->topSpeedScale = f[5];
+    as<Vehicle>(call.reg(s0))->speedCapScale = f[6];
     goto checkPad;
 case187ae4:
     call.leave(at, 0x3f800000); // 1.0f
@@ -618,7 +618,7 @@ tire:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[23], f[1]));
     if (!bozo::fcond(ctx))
         goto checkLanded;
-    f[20] = call.read<uint32_t>(call.reg(s1) + 0x2d4);
+    f[20] = as<Vehicle>(call.reg(s1))->absSpeed;
     goto slowDown;
 checkLanded:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[1]));
@@ -1245,7 +1245,7 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->drifting)));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x588)));
+        call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte);
         goto L1882d0;
     }
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->flags488Byte7)));
@@ -1253,7 +1253,7 @@ TMB_ROUTINE(0x188180, "suspCheckTireRotation__7Vehicle", calls, none)
     call.leave(s5, 0 < call.reg64(v0));
     if (call.reg64(v1) == 0)
         goto L1882bc;
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x588)));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte);
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, as<Vehicle>(call.reg(s1))->padDriveByte2);
@@ -1279,18 +1279,18 @@ L188214:
         goto L188250;
     }
     f[20] = call.read<uint32_t>(0x4f932c); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54c);
+    f[12] = as<Vehicle>(call.reg(s1))->wheelSteer;
     f[13] = 0;
     f[14] = call.read<uint32_t>(0x4f9330); // 0.01f
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyIn, kSteerEased2)) return;
 steerEased2:
-    f[13] = call.read<uint32_t>(call.reg(s1) + 0x3c8);
+    f[13] = as<Vehicle>(call.reg(s1))->invTireRadius;
     f[15] = f[20];
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x550);
+    f[12] = as<Vehicle>(call.reg(s1))->wheelSpin;
     f[13] = f[13] ^ 0x80000000;
     f[14] = call.read<uint32_t>(0x4f9334); // 0.09f
-    call.write<uint32_t>(call.reg(s1) + 0x54c, f[0]);
+    as<Vehicle>(call.reg(s1))->wheelSteer = f[0];
     goto L1883ac;
 L188250:
     f[12] = as<Vehicle>(call.reg(s1))->wheelSteer;
@@ -1446,7 +1446,7 @@ L188424:
     if (call.reg64(v0) != call.reg64(s7))
         goto L188460;
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x10);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x54c);
+    f[1] = as<Vehicle>(call.reg(s1))->wheelSteer;
     f[2] = call.read<uint32_t>(0x4f936c); // 0.541052f
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
@@ -1456,7 +1456,7 @@ L188460:
     call.leave(v0, 1);
     if (call.reg64(s4) != 0)
         goto L18847c;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x2dc);
+    f[0] = as<Vehicle>(call.reg(s1))->steerRatio;
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x10);
     f[0] = bozo::fmul(ctx, f[0], f[21]);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
@@ -1464,7 +1464,7 @@ L188460:
 L18847c:
     if (call.reg64(s4) != call.reg64(v0))
         goto L188498;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x2dc);
+    f[0] = as<Vehicle>(call.reg(s1))->steerRatio;
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x10);
     f[0] = bozo::fmul(ctx, f[0], f[21]);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
@@ -1524,7 +1524,7 @@ L188528:
     }
     f[0] = call.read<uint32_t>(0x4f937c); // 0.1f
     f[13] = bozo::fmul(ctx, f[13], f[0]);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x2c4);
+    f[0] = as<Vehicle>(call.reg(s1))->speed;
 L18853c:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
     if (bozo::fcond(ctx))
@@ -1933,7 +1933,7 @@ pickTire:
         if (c)
             goto oneTire;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, 3);
     call.leave(v0, call.reg(s1) + 0x1dd8);
 allTires:

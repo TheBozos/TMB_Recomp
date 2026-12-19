@@ -1890,7 +1890,7 @@ checkTransition:
         goto fillNode;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(a0) + 0x10, call.reg(s0));
+    as<animControlNode>(call.reg(a0))->outMatrices = call.reg(s0);
     call.write<uint16_t>(call.reg(a0) + 0x1e, call.reg(v0));
 loadOld:
     call.leave(v0, as<animCharInstance>(call.reg(a2))->activeTree);
@@ -2702,7 +2702,7 @@ beforeHold:
     goto evaluate;
 beforeLinear:
     call.leave(v0, 0x14);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(s0))->firstKeyValue);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     call.leave(s4, 0);
     call.leave(v0, call.reg(v1) + call.reg(s0));
@@ -2718,7 +2718,7 @@ beforeCycleCount:
     if (call.callGuest(8, kFloatdisf, kBeforeCycleFloat)) return;
 beforeCycleFloat:
     call.leave(v0, 0x14);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(s0))->firstKeyValue);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     f[2] = bozo::fmul(ctx, f[0], f[22]);
     f[21] = bozo::fadd(ctx, f[21], f[2]);
@@ -2876,7 +2876,7 @@ keyFound:
 evaluated:
     f[23] = bozo::fadd(ctx, f[0], f[24]);
 store:
-    call.leave(a1, call.read<uint16_t>((call.reg(s0) + 4)));
+    call.leave(a1, as<animchannel>(call.reg(s0))->outputIndex);
     call.leave(v0, as<animationOutputBlock>(call.reg(s5))->values);
     call.leave(v1, call.reg(a1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
@@ -2959,11 +2959,11 @@ TMB_ROUTINE(0x1beee0, "animationUpdateFromControlNode__FP16_animControlNodeP17_a
     call.open64(0x80, {{s2, 0x30}, {ra, 0x60}, {s4, 0x50}, {s3, 0x40}, {s1, 0x20}, {s0, 0x10}});
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
-    call.leave(v0, call.read<uint8_t>((call.reg(s2) + 0x28)));
+    call.leave(v0, as<animControlNode>(call.reg(s2))->running);
     call.leave(s3, as<animControlNode>(call.reg(s2))->animation);
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0x10)));
+    call.leave(v0, as<animation>(call.reg(s3))->index);
     call.move(a0, sp);
     call.write<uint32_t>(call.sp(), call.reg(a1));
     call.leave(s4, call.reg(s2) + 8);
@@ -2984,10 +2984,10 @@ timeRead:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(s3) + 4);
+        f[0] = std::bit_cast<uint32_t>(as<animation>(call.reg(s3))->startTime);
         goto checkStart;
     }
-    call.leave(v0, call.read<uint8_t>((call.reg(s2) + 0x29)));
+    call.leave(v0, as<animControlNode>(call.reg(s2))->loop);
     call.move(a0, sp);
     if (call.reg64(v0) != 0)
         goto rewind;
@@ -3000,7 +3000,7 @@ checkStart:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0xc)));
+        call.leave(v0, as<animation>(call.reg(s3))->channelCount);
         goto channelCount;
     }
     f[1] = std::bit_cast<uint32_t>(as<animControlNode>(call.reg(s2))->rate);
@@ -3008,10 +3008,10 @@ checkStart:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0xc)));
+        call.leave(v0, as<animation>(call.reg(s3))->channelCount);
         goto channelCount;
     }
-    call.leave(v0, call.read<uint8_t>((call.reg(s2) + 0x29)));
+    call.leave(v0, as<animControlNode>(call.reg(s2))->loop);
     call.move(a0, sp);
     if (call.reg64(v0) != 0)
         goto windToEnd;
@@ -3034,7 +3034,7 @@ woundToEnd:
 endTime:
     f[20] = f[0];
 channels:
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0xc)));
+    call.leave(v0, as<animation>(call.reg(s3))->channelCount);
 channelCount:
     call.leave(s0, 0);
     if (call.reg64(v0) == 0)
@@ -3052,7 +3052,7 @@ channel:
     if (call.callGuest(8, kAnimationChannelEvaluate, kChannelDone)) return;
 channelDone:
     call.leave(s0, call.reg(s0) + 1);
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0xc)));
+    call.leave(v0, as<animation>(call.reg(s3))->channelCount);
     call.leave(v0, call.reg64(s0) < call.reg64(v0));
     {
         const bool c = call.reg64(v0) != 0;
@@ -3120,64 +3120,64 @@ TMB_ROUTINE(0x1bf7f8, "animationDoBlend__FP17_animCharInstanceiif", calls, none)
     call.leave(s1, 1);
     call.move(s0, a2);
     f[20] = f[12];
-    call.leave(a0, call.read<uint32_t>(call.reg(s5) + 0x20));
+    call.leave(a0, as<animCharInstance>(call.reg(s5))->animTable);
     call.leave(a3, call.read<uint32_t>(call.reg(s3) + 4));
     call.leave(v1, call.read<uint16_t>((call.reg(a0) + 2)));
-    call.leave(a0, call.read<uint32_t>(call.reg(s5) + 0x10));
+    call.leave(a0, as<animCharInstance>(call.reg(s5))->controlNodes);
     call.move(v0, v1);
-    call.leave(t0, call.read<uint32_t>(call.reg(s5) + 0xc));
+    call.leave(t0, as<animCharInstance>(call.reg(s5))->matrices);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) >> 3);
     call.leave64(v1, call.reg64(v1) & 0xffffull);
     call.leave(s6, call.reg(a0) + call.reg(a1));
     call.leave(v1, call.reg(a3) + call.reg(v1));
-    call.write<uint32_t>(call.reg(s6) + 8, call.reg(a3));
+    as<animControlNode>(call.reg(s6))->outValues = call.reg(a3);
     call.leave(v1, call.reg(v1) + 3);
     call.move(a0, s6);
     call.leave64(v1, call.reg64(v1) & call.reg64(s2));
     call.move(a1, s5);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(s6) + 0x10, call.reg(t0));
+    as<animControlNode>(call.reg(s6))->outMatrices = call.reg(t0);
     call.leave(v0, call.reg(v0) + 4);
     call.leave64(v0, call.reg64(v0) & call.reg64(s2));
     call.write<uint32_t>(call.reg(s3) + 4, call.reg(v0));
-    call.write<uint8_t>(call.reg(s6) + 0x28, call.reg(s1));
-    call.write<uint8_t>(call.reg(s6) + 0x29, call.reg(s1));
-    call.write<uint32_t>(call.reg(s6) + 0xc, call.reg(v1));
+    as<animControlNode>(call.reg(s6))->running = call.reg(s1);
+    as<animControlNode>(call.reg(s6))->loop = call.reg(s1);
+    as<animControlNode>(call.reg(s6))->outDirty = call.reg(v1);
     if (call.callGuest(8, kAnimationUpdateFromControlNode, kFromEvaluated)) return;
 fromEvaluated:
-    call.write<uint8_t>(call.reg(s6) + 0x28, 0);
+    as<animControlNode>(call.reg(s6))->running = 0;
     call.leave64(s0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s4)));
     call.move(a1, s5);
-    call.leave(a0, call.read<uint32_t>(call.reg(s5) + 0x20));
+    call.leave(a0, as<animCharInstance>(call.reg(s5))->animTable);
     call.leave(a2, call.read<uint32_t>(call.reg(s3) + 4));
     call.leave(v0, call.read<uint16_t>((call.reg(a0) + 2)));
-    call.leave(a0, call.read<uint32_t>(call.reg(s5) + 0x10));
+    call.leave(a0, as<animCharInstance>(call.reg(s5))->controlNodes);
     call.move(v1, v0);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) >> 3);
     call.leave64(v0, call.reg64(v0) & 0xffffull);
     call.leave(s0, call.reg(a0) + call.reg(s0));
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s5) + 0xc));
+    call.leave(a0, as<animCharInstance>(call.reg(s5))->matrices);
     call.leave(v0, call.reg(v0) + 3);
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(a2));
+    as<animControlNode>(call.reg(s0))->outValues = call.reg(a2);
     call.leave64(v0, call.reg64(v0) & call.reg64(s2));
-    call.write<uint32_t>(call.reg(s0) + 0x10, call.reg(a0));
+    as<animControlNode>(call.reg(s0))->outMatrices = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.move(a0, s0);
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v1, call.reg64(v1) & call.reg64(s2));
     call.write<uint32_t>(call.reg(s3) + 4, call.reg(v1));
-    call.write<uint8_t>(call.reg(s0) + 0x29, call.reg(s1));
-    call.write<uint8_t>(call.reg(s0) + 0x28, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    as<animControlNode>(call.reg(s0))->loop = call.reg(s1);
+    as<animControlNode>(call.reg(s0))->running = call.reg(s1);
+    as<animControlNode>(call.reg(s0))->outDirty = call.reg(v0);
     if (call.callGuest(8, kAnimationUpdateFromControlNode, kToEvaluated)) return;
 toEvaluated:
     call.leave(at, 0x3f800000); // 1.0f
     f[1] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
-    call.write<uint8_t>(call.reg(s0) + 0x28, 0);
+    as<animControlNode>(call.reg(s0))->running = 0;
     if (!bozo::fcond(ctx))
         goto clampLow;
     f[20] = f[1];
@@ -3191,26 +3191,26 @@ clampLow:
     }
 blend:
     f[12] = bozo::fsub(ctx, f[1], f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x20));
+    call.leave(v0, as<animCharInstance>(call.reg(s5))->animTable);
     call.leave(a3, 0);
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 2)));
     f[2] = bozo::fsub(ctx, f[1], f[12]);
     if (call.reg64(v1) == 0)
         goto done;
     call.leave(t0, 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(s6) + 8));
+    call.leave(v1, as<animControlNode>(call.reg(s6))->outValues);
 channel:
     call.leave(a1, call.reg(a3) << 2);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v0, as<animControlNode>(call.reg(s0))->outValues);
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 3));
     call.leave(v1, call.reg(a1) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(s5) + 4));
+    call.leave(a0, as<animCharInstance>(call.reg(s5))->channelValues);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
     f[1] = call.read<uint32_t>(call.reg(v0));
     call.leave(a1, call.reg(a1) + call.reg(a0));
     f[0] = bozo::fmul(ctx, f[0], f[12]);
-    call.leave(a0, call.read<uint32_t>(call.reg(s5) + 8));
+    call.leave(a0, as<animCharInstance>(call.reg(s5))->dirtyBits);
     f[1] = bozo::fmul(ctx, f[1], f[2]);
     call.leave64(v1, call.reg64(a3) & 0x7ull);
     call.leave(a0, call.reg(a0) + call.reg(a2));
@@ -3221,12 +3221,12 @@ channel:
     call.leave(v0, call.read<uint8_t>(call.reg(a0)));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     call.write<uint8_t>(call.reg(a0), call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s5) + 0x20));
+    call.leave(v1, as<animCharInstance>(call.reg(s5))->animTable);
     call.leave(v0, call.read<uint16_t>((call.reg(v1) + 2)));
     call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s6) + 8));
+        call.leave(v1, as<animControlNode>(call.reg(s6))->outValues);
         if (call.checkpoint(32, kChannel)) return;
         goto channel;
     }
@@ -3287,11 +3287,11 @@ TMB_ROUTINE(0x1bfa18, "animationUpdate__FP10_animationP17_animCharInstance", cal
     call.leave(v1, 0x3c);
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0x60, f[20]);
-    call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0x10)));
+    call.leave(v0, as<animation>(call.reg(s2))->index);
     call.leave(a0, as<animCharInstance>(call.reg(a1))->controlNodes);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(s1, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint8_t>((call.reg(s1) + 0x28)));
+    call.leave(v1, as<animControlNode>(call.reg(s1))->running);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
     if (call.reg64(v1) == 0)
         goto done;
@@ -3307,7 +3307,7 @@ counted:
         if (c)
             goto elapsed;
     }
-    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(a0));
+    as<animControlNode>(call.reg(s1))->startField = call.reg(a0);
     call.move(v1, a0);
     call.leave(v0, call.reg(a0) - call.reg(v1));
 elapsed:
@@ -3324,7 +3324,7 @@ elapsedUnsigned:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fadd(ctx, f[0], f[0]);
-    f[2] = call.read<uint32_t>(call.reg(s1) + 0x1c);
+    f[2] = std::bit_cast<uint32_t>(as<animControlNode>(call.reg(s1))->rate);
 time:
     f[1] = std::bit_cast<uint32_t>(as<animControlNode>(call.reg(s1))->baseTime);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
@@ -3340,59 +3340,59 @@ time:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
     if (!bozo::fcond(ctx))
     {
-        f[1] = call.read<uint32_t>(call.reg(s2) + 4);
+        f[1] = std::bit_cast<uint32_t>(as<animation>(call.reg(s2))->startTime);
         goto checkStart;
     }
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x29)));
+    call.leave(v0, as<animControlNode>(call.reg(s1))->loop);
     if (call.reg64(v0) != 0)
     {
         f[1] = bozo::fsub(ctx, f[20], f[12]);
         goto loopFromStart;
     }
-    call.write<uint8_t>(call.reg(s1) + 0x28, 0);
-    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(a0));
-    f[0] = call.read<uint32_t>(call.reg(s2) + 8);
+    as<animControlNode>(call.reg(s1))->running = 0;
+    as<animControlNode>(call.reg(s1))->startField = call.reg(a0);
+    f[0] = std::bit_cast<uint32_t>(as<animation>(call.reg(s2))->endTime);
     goto storeEnd;
 loopFromStart:
-    f[0] = call.read<uint32_t>(call.reg(s2) + 4);
-    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(a0));
+    f[0] = std::bit_cast<uint32_t>(as<animation>(call.reg(s2))->startTime);
+    as<animControlNode>(call.reg(s1))->startField = call.reg(a0);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     goto storeStart;
 checkStart:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[1]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0xc)));
+        call.leave(v0, as<animation>(call.reg(s2))->channelCount);
         goto channelCount;
     }
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0xc)));
+        call.leave(v0, as<animation>(call.reg(s2))->channelCount);
         goto channelCount;
     }
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x29)));
+    call.leave(v0, as<animControlNode>(call.reg(s1))->loop);
     if (call.reg64(v0) != 0)
     {
         f[0] = bozo::fsub(ctx, f[20], f[1]);
         goto loopFromEnd;
     }
-    call.write<uint8_t>(call.reg(s1) + 0x28, 0);
-    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(a0));
-    f[0] = call.read<uint32_t>(call.reg(s2) + 4);
+    as<animControlNode>(call.reg(s1))->running = 0;
+    as<animControlNode>(call.reg(s1))->startField = call.reg(a0);
+    f[0] = std::bit_cast<uint32_t>(as<animation>(call.reg(s2))->startTime);
 storeStart:
-    call.write<uint32_t>(call.reg(s1) + 0x18, f[0]);
-    f[20] = call.read<uint32_t>(call.reg(s2) + 4);
+    as<animControlNode>(call.reg(s1))->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    f[20] = std::bit_cast<uint32_t>(as<animation>(call.reg(s2))->startTime);
     goto channels;
 loopFromEnd:
-    call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(a0));
+    as<animControlNode>(call.reg(s1))->startField = call.reg(a0);
     f[0] = bozo::fadd(ctx, f[12], f[0]);
 storeEnd:
-    call.write<uint32_t>(call.reg(s1) + 0x18, f[0]);
-    f[20] = call.read<uint32_t>(call.reg(s2) + 8);
+    as<animControlNode>(call.reg(s1))->baseTime = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    f[20] = std::bit_cast<uint32_t>(as<animation>(call.reg(s2))->endTime);
 channels:
-    call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0xc)));
+    call.leave(v0, as<animation>(call.reg(s2))->channelCount);
 channelCount:
     call.leave(s0, 0);
     if (call.reg64(v0) == 0)
@@ -3410,7 +3410,7 @@ channel:
     if (call.callGuest(8, kAnimationChannelEvaluate, kChannelDone)) return;
 channelDone:
     call.leave(s0, call.reg(s0) + 1);
-    call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0xc)));
+    call.leave(v0, as<animation>(call.reg(s2))->channelCount);
     call.leave(v0, call.reg64(s0) < call.reg64(v0));
     {
         const bool c = call.reg64(v0) != 0;
@@ -3884,11 +3884,11 @@ toNotControl:
     call.leave(s3, call.reg(s0) + 4);
     call.leave(a0, call.read<uint32_t>(call.reg(inst) + 0xc));
     call.move(v1, v0);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a1));
+    as<animControlNode>(call.reg(s0))->animation = call.reg(a1);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.reg(v1) >> 3);
     call.leave64(v0, call.reg64(v0) & 0xffffull);
-    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(a0));
+    as<animControlNode>(call.reg(s0))->outDirty = call.reg(a0);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(v0, call.reg(v0) + 3);
     call.leave64(v0, call.reg64(v0) & call.reg64(a2));
@@ -3896,7 +3896,7 @@ toNotControl:
     call.leave(v1, call.reg(v1) + 4);
     call.leave64(v1, call.reg64(v1) & call.reg64(a2));
     call.write<uint32_t>(call.reg(a3) + 4, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
+    as<animControlNode>(call.reg(s0))->outValues = call.reg(v0);
     call.leave(a0, call.read<uint32_t>(call.reg(node) + 0x14));
 recurse:
     call.move(a1, inst);

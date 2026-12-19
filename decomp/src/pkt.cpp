@@ -2,11 +2,14 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/hierobject.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::hierobject;
 
 // pktInitVu1Dma(P9Vu1DmaPktP6QwDataT1)
 TMB_ROUTINE(0x1e9ad8, "pktInitVu1Dma__FP9Vu1DmaPktP6QwDataT1", leaf, none)
@@ -357,14 +360,14 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(s6), &call.ctx->r[v0]);
     call.leave(v0, call.reg(a0) + 4);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x64));
+    call.leave(v1, as<hierobject>(call.reg(s1))->skeleton);
     if (call.reg64(a0) != 0)
         call.leave64(s3, call.reg64(v0));
     if (call.reg64(v1) == 0)
         goto objectAddress;
     call.leave(v1, 0x70000000);
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x20));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x68));
+    call.leave(v0, as<hierobject>(call.reg(s1))->skeletonSet);
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x18));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
@@ -374,7 +377,7 @@ TMB_ROUTINE(0x1e9bc0, "pktAddVu1Obj__FP9Vu1DmaPktP6QwDataP11_hierobjecti", calls
     goto callTag;
 objectAddress:
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<hierobject>(call.reg(s1))->vuData);
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
 callTag:
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
@@ -419,7 +422,7 @@ noMatrices:
 skipHeader:
     call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
 lights:
-    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0x5a)));
+    call.leave(v0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->lightCount));
     call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     if (call.reg64(v0) == 0)
         goto uvScroll;
@@ -429,7 +432,7 @@ lights:
     tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[v1]);
     call.leave64(a0, call.reg64(a0) | 0x96ull);
     call.leave(t0, 0);
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 0x5a)));
+    call.leave(v1, std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->lightCount));
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
     call.leave(v0, call.reg(v1) << 1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -437,7 +440,7 @@ lights:
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
     call.write<uint32_t>(call.reg(a1) + 0xc, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
-    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0x5a)));
+    call.leave(v0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->lightCount));
     call.leave(v1, call.reg(v1) + 0x10);
     call.move(s7, v1);
     call.write<uint32_t>(call.reg(s0) + 8, call.reg(v1));
@@ -468,7 +471,7 @@ light:
     tmb::decomp::lifted::ld128(call, call.reg(a0), &call.ctx->r[v0]);
     tmb::decomp::lifted::st128(call, (call.reg(a2) + 0x10), &call.ctx->r[v0]);
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
-    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0x5a)));
+    call.leave(v0, std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->lightCount));
     call.leave(v1, call.reg(v1) + 0x10);
     call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(v0)));
     call.write<uint32_t>(call.reg(s0) + 8, call.reg(v1));
@@ -478,7 +481,7 @@ light:
         goto light;
     }
 uvScroll:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v0, as<hierobject>(call.reg(s1))->flags);
     call.leave(v1, 0x8000);
     call.leave64(v1, call.reg64(v1) << 28);
     f[0] = 0;
@@ -492,7 +495,7 @@ uvScroll:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
         goto texture;
     }
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x30))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanOffsetX))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
@@ -504,7 +507,7 @@ uvScroll:
     f[0] = call.read<uint32_t>(call.reg(v1));
     call.write<uint32_t>(call.sp(), f[0]);
 uvScrollV:
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x32))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanOffsetY))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
@@ -543,7 +546,7 @@ texture:
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x2c);
     call.write<uint32_t>(call.reg(v1) + 8, f[0]);
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x28);
+    f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->shade);
     call.write<uint32_t>(call.reg(v0) + 0xc, f[0]);
     call.leave(at, 0x70000000); // 1.58456e+29f
     f[0] = call.read<uint32_t>(call.reg(at) + 0x1c);
@@ -555,21 +558,21 @@ texture:
         goto color;
     f[2] = f[0];
 color:
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x40);
+    f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->colorR);
     call.write<uint32_t>(call.reg(v1) + 0x10, f[0]);
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x44);
+    f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->colorG);
     call.write<uint32_t>(call.reg(v0) + 4, f[0]);
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x48);
+    f[1] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->colorB);
     call.write<uint32_t>(call.reg(v1) + 8, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x4c);
+    f[0] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s1))->colorScale);
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
     f[0] = bozo::fmul(ctx, f[2], f[0]);
     call.write<uint32_t>(call.reg(v0) + 0xc, f[0]);
     if (call.reg64(s3) == 0)
         goto tint;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x34))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanColorR))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
         call.leave(v0, call.reg(v0) << 2);
@@ -582,7 +585,7 @@ color:
     f[0] = call.read<uint32_t>(call.reg(v0));
     call.write<uint32_t>(call.reg(a0), f[0]);
 colorG:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x36))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanColorG))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
         call.leave(v0, call.reg(v0) << 2);
@@ -595,7 +598,7 @@ colorG:
     f[0] = call.read<uint32_t>(call.reg(v0));
     call.write<uint32_t>(call.reg(a0) + 4, f[0]);
 colorB:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x38))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanColorB))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
         call.leave(v0, call.reg(v0) << 2);
@@ -608,7 +611,7 @@ colorB:
     f[0] = call.read<uint32_t>(call.reg(v0));
     call.write<uint32_t>(call.reg(a0) + 8, f[0]);
 colorA:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x3a))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->chanColorA))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
         call.leave(v0, call.reg(v0) << 2);
@@ -634,7 +637,7 @@ gotEnabled:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
         goto ambient;
     }
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v0, as<hierobject>(call.reg(s1))->flags);
     call.leave(v1, 0x8000);
     call.leave64(v1, call.reg64(v1) << 21);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
@@ -687,7 +690,7 @@ gotTodActive:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 8));
     call.leave(v1, call.reg(a0) + 0x10);
     call.write<uint32_t>(call.reg(s0) + 8, call.reg(v1));
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v0, as<hierobject>(call.reg(s1))->flags);
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
     call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     if (call.reg64(v0) == 0)
@@ -803,7 +806,7 @@ fogColor:
     call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
     call.leave(s2, call.reg(s2) + 6);
 base:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v0, as<hierobject>(call.reg(s1))->flags);
     call.leave(v1, 0x8000);
     call.leave64(v1, call.reg64(v1) << 27);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
@@ -819,7 +822,7 @@ base:
     call.leave64(a0, call.reg64(a0) | 0x1full);
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
     call.write<uint32_t>(call.reg(v1), call.reg(a0));
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x3c))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s1))->matrixIndex))));
     call.leave(v1, call.read<uint32_t>(call.reg(s3)));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 8));
@@ -865,7 +868,7 @@ pointLights:
 gotPointLights:
     if (call.reg64(v0) == 0)
     {
-        call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 8));
+        call.leave64(v0, as<hierobject>(call.reg(s1))->flags);
         goto program;
     }
      if (call.callGuest(8, kPlightGetPktPtr, kGotPointLightPacket)) return;
@@ -899,7 +902,7 @@ pointLight:
     }
     call.move(s2, a3);
     call.leave(s3, 1);
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(v0, as<hierobject>(call.reg(s1))->flags);
 program:
     call.leave(v1, 0x8000);
     call.leave64(v1, call.reg64(v1) << 29);
@@ -928,7 +931,7 @@ objectProgram:
     call.write<uint32_t>(call.reg(s6), call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
     call.write<uint32_t>(call.reg(v1), 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x64));
+    call.leave(v0, as<hierobject>(call.reg(s1))->skeleton);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x3000000);
@@ -944,7 +947,7 @@ objectProgram:
     call.leave64(a0, call.reg64(a0) << 20);
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(v1));
-    call.leave64(a2, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(a2, as<hierobject>(call.reg(s1))->flags);
     call.leave64(a0, call.reg64(a2) & call.reg64(a0));
     call.leave(v0, 0);
     if (call.reg64(a0) == 0)
@@ -981,7 +984,7 @@ matrixedDefault:
     call.leave(v0, call.reg(v0) + 0x90);
     goto mscal;
 plainProgram:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v0, as<hierobject>(call.reg(s1))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) != 0)
     {
@@ -998,7 +1001,7 @@ plainProgram:
     call.leave64(a0, call.reg64(a0) << 20);
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(v1));
-    call.leave64(a2, call.read<uint64_t>(call.reg(s1) + 8));
+    call.leave64(a2, as<hierobject>(call.reg(s1))->flags);
     call.leave64(a0, call.reg64(a2) & call.reg64(a0));
     call.leave(v0, 0);
     if (call.reg64(a0) == 0)

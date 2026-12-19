@@ -17,11 +17,13 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 
 // driverSetPlayerToHunt__6DriverP7Vehicle
 TMB_ROUTINE(0x1282d0, "driverSetPlayerToHunt__6DriverP7Vehicle", leaf, v0)
@@ -686,11 +688,11 @@ TMB_ROUTINE(0x127d88, "driverGetNewPointThisSideOfPlane__6DriverP8_fvector", cal
         {
             if (closest(0xffffffffu, false, kAnyGroup))
                 return;
-            call.write<uint32_t>(call.reg(s0) + 0x208, call.reg(v0));
+            as<Driver>(call.reg(s0))->nextPoint = call.reg(v0);
         }
         break;
     case kAnyGroup:
-        call.write<uint32_t>(call.reg(s0) + 0x208, call.reg(v0));
+        as<Driver>(call.reg(s0))->nextPoint = call.reg(v0);
         break;
     case kUpdated:
         break;
@@ -947,9 +949,9 @@ afterDriverCalcNextPointTurn:
     call.leave(v0, 1);
     goto L_125fe4;
 L_125fd4:
-    call.write<uint32_t>(call.reg(s1) + 0x204, 0);
-    call.write<uint32_t>(call.reg(s1) + 0x200, 0);
-    call.write<uint32_t>(call.reg(s1) + 0x208, 0);
+    as<Driver>(call.reg(s1))->prevPoint = 0;
+    as<Driver>(call.reg(s1))->currentPoint = 0;
+    as<Driver>(call.reg(s1))->nextPoint = 0;
     call.leave(v0, 1);
 L_125fe4:
     as<Driver>(call.reg(s1))->turning = 0;
@@ -1117,7 +1119,7 @@ afterDriverGetNextClosestPointToLookAheadPos:
 afterMathfManhatDist:
     call.leave(s6, 5);
     f[20] = f[0];
-    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 0xb8));
+    call.leave(v1, as<Driver>(call.reg(s4))->attractorPoints);
 loop1:
     call.leave(a0, call.reg(s2) << 5);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
@@ -1148,7 +1150,7 @@ afterMathfManhatDist2:
 L_1275b0:
     if (call.reg64(s5) == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s4) + 0xb8));
+        call.leave(v1, as<Driver>(call.reg(s4))->attractorPoints);
         if (call.checkpoint(32, kLoop1))
             return;
         goto loop1;
@@ -1437,8 +1439,8 @@ TMB_ROUTINE(0x128520, "driverSetDrivingMode__6Driver12_drivingMode", calls, none
     }
     call.leave(v0, 5);
     call.leave(v1, 4);
-    call.write<uint32_t>(call.reg(s0) + 0x4, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x8, call.reg(v1));
+    as<Driver>(call.reg(s0))->drivingMode = call.reg(v0);
+    as<Driver>(call.reg(s0))->drivingState = call.reg(v1);
     goto L_12858c;
 L_128558:
     call.leave(v0, 5);
@@ -1517,8 +1519,8 @@ L_128604:
     call.leave(at, 0x3f000000); // 0.5f
     f[1] = call.reg(at);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x1a8, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x19c, f[0]);
+    as<Driver>(call.reg(s0))->desiredSpeed = f[0];
+    as<Driver>(call.reg(s0))->speedLimit = f[0];
 L_128620:
     call.leave(v0, 0x64);
 L_128624:
@@ -1594,13 +1596,13 @@ afterMathfManhatDist:
     f[12] = f[20];
     if (!bozo::fcond(ctx))
         goto L_1276c0;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xb0));
+    call.leave(v0, as<Driver>(call.reg(s1))->vehicle);
     call.leave(at, 0x3e800000); // 0.25f
     f[1] = call.reg(at);
     f[14] = f[12];
     f[13] = call.read<uint32_t>(call.reg(v0) + 0x2d4);
     call.move(a0, sp);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xb4));
+    call.leave(v0, as<Driver>(call.reg(s1))->targetVehicle);
     f[13] = bozo::fdiv(ctx, f[2], f[13]);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
     f[13] = bozo::fmul(ctx, f[13], f[1]);
@@ -1608,7 +1610,7 @@ afterMathfManhatDist:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector))
         return;
 afterMathfSetFVector:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xb4));
+    call.leave(a0, as<Driver>(call.reg(s1))->targetVehicle);
     call.leave(s0, call.sp() + 0x10);
     call.move(a1, sp);
     call.move(a2, s0);
@@ -1616,7 +1618,7 @@ afterMathfSetFVector:
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec))
         return;
 afterMulTransVec:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xb4));
+    call.leave(a1, as<Driver>(call.reg(s1))->targetVehicle);
     call.move(a0, s2);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x1d0);
@@ -1635,7 +1637,7 @@ afterMathfCopyVector:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
     goto L_1276ec;
 L_1276d8:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x170));
+    call.leave(a1, as<Driver>(call.reg(s1))->targetCs);
 L_1276dc:
     call.move(a0, s2);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -1851,7 +1853,7 @@ TMB_ROUTINE(0x1270a0, "driverGetNextClosestPointToLookAheadVector__6DriverP8_fve
     call.leave(s4, 0);
     call.leave(at, 0x40000000); // 2.0f
     f[20] = call.reg(at);
-    call.leave(v1, call.read<uint32_t>(call.reg(s5) + 0xb8));
+    call.leave(v1, as<Driver>(call.reg(s5))->attractorPoints);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     call.leave(s3, call.reg(v0) + call.reg(a2));
     call.leave(s6, call.read<int16_t>(call.reg(s3) + 0x10));
@@ -1871,7 +1873,7 @@ afterMathfNormalize:
     call.leave(s0, call.sp() + 0x10);
     call.leave(v0, call.reg(s4) << 1);
 loop1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0xb8));
+    call.leave(a1, as<Driver>(call.reg(s5))->attractorPoints);
     call.leave(v0, call.reg(s7) + call.reg(v0));
     call.move(a0, s0);
     call.leave(s1, call.read<int16_t>(call.reg(v0)));
@@ -1919,14 +1921,14 @@ L_1271a8:
         call.leave(v0, call.read<int8_t>(call.reg(s3) + 0x1e));
         goto L_1271e4;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x204));
+    call.leave(v0, as<Driver>(call.reg(s5))->prevPoint);
     if (call.reg64(s1) != call.reg64(v0))
     {
         call.move(s6, s1);
         goto L_1271dc;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x21c));
-    call.leave(v1, call.read<uint32_t>(call.reg(s5) + 0x220));
+    call.leave(v0, as<Driver>(call.reg(s5))->backtrackCount);
+    call.leave(v1, as<Driver>(call.reg(s5))->backtrackLimit);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) == 0)
     {
@@ -2230,14 +2232,14 @@ afterMathfCopyVector:
     as<Driver>(call.reg(s0))->currentGroup = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(a1)) >= 0)
         goto L_126344;
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xb0));
+    call.leave(a1, as<Driver>(call.reg(s0))->vehicle);
     call.move(a0, s0);
     if (call.callGuest(8, kDriverGetPointInFrontOfVehicle, kAfterDriverGetPointInFrontOfVehicle))
         return;
 afterDriverGetPointInFrontOfVehicle:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xb8));
+    call.leave(a0, as<Driver>(call.reg(s0))->attractorPoints);
     call.move(a1, v0);
-    call.write<uint32_t>(call.reg(s0) + 0x208, call.reg(v0));
+    as<Driver>(call.reg(s0))->nextPoint = call.reg(v0);
 L_126344:
     call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
@@ -2271,7 +2273,7 @@ L_126388:
 L_126394:
     call.leave(at, 0x41000000); // 8.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 0x1f8, f[0]);
+    as<Driver>(call.reg(s0))->roadWidth = f[0];
     goto L_1263c0;
 L_1263a4:
     call.leave(at, 0x41000000); // 8.0f
@@ -2320,7 +2322,7 @@ afterDriverUpdatePointInfo:
         if (taken)
             goto L_126430;
     }
-    call.write<uint32_t>(call.reg(s0) + 0x264, call.reg(v0));
+    as<Driver>(call.reg(s0))->pointJump = call.reg(v0);
     goto L_126458;
 L_126430:
     call.leave(v0, 3);
@@ -2331,7 +2333,7 @@ L_126430:
             goto L_126448;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 0x268, call.reg(v0));
+    as<Driver>(call.reg(s0))->pointType3 = call.reg(v0);
     goto L_126458;
 L_126448:
     if (call.reg64(v1) != call.reg64(v0))
@@ -2340,7 +2342,7 @@ L_126448:
         goto L_12645c;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 0x26c, call.reg(v0));
+    as<Driver>(call.reg(s0))->pointType4 = call.reg(v0);
 L_126458:
     call.leave(v0, call.read<int8_t>(call.reg(s1) + 0x1c));
 L_12645c:
@@ -2482,15 +2484,15 @@ loop1:
     call.leave(v0, call.reg(s1) << 1);
     call.leave(a0, as<Driver>(call.reg(s2))->attractorPoints);
     call.leave(v0, call.reg(s4) + call.reg(v0));
-    f[3] = call.read<uint32_t>(call.reg(s5));
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->x);
     call.leave(s0, call.read<int16_t>(call.reg(v0)));
     call.leave(v1, as<TheGame>(call.reg(a0) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(s0) << 5);
     f[5] = 0;
     call.leave(a1, call.reg(v1) + call.reg(v0));
-    f[2] = call.read<uint32_t>(call.reg(s5) + 0x4);
-    f[0] = call.read<uint32_t>(call.reg(a1));
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x4);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->y);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->x);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
     f[4] = bozo::fsub(ctx, f[3], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[4], f[5]));
     f[3] = bozo::fsub(ctx, f[2], f[1]);
@@ -2544,15 +2546,15 @@ L_127384:
 loop2:
     call.leave(a0, as<Driver>(call.reg(s2))->attractorPoints);
     call.leave(v0, call.reg(s4) + call.reg(v0));
-    f[2] = call.read<uint32_t>(call.reg(s5));
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->x);
     call.leave(s0, call.read<int16_t>(call.reg(v0)));
     call.leave(v1, as<TheGame>(call.reg(a0) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(s0) << 5);
-    f[3] = call.read<uint32_t>(call.reg(s5) + 0x4);
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s5))->y);
     call.leave(a1, call.reg(v1) + call.reg(v0));
     f[5] = 0;
-    f[0] = call.read<uint32_t>(call.reg(a1));
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->x);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
     f[4] = bozo::fsub(ctx, f[2], f[0]);
     f[3] = bozo::fsub(ctx, f[3], f[1]);
     f[2] = bozo::fmul(ctx, f[4], f[4]);
@@ -2734,7 +2736,7 @@ afterDriverUpdatePointInfo:
     call.leave(v0, as<Vehicle>(call.reg(a2))->state);
     if (call.reg64(v0) != call.reg64(v1))
     {
-        f[2] = call.read<uint32_t>(call.reg(s0) + 0x4c);
+        f[2] = as<Driver>(call.reg(s0))->distToTarget;
         goto L_126198;
     }
     call.leave(a1, as<Driver>(call.reg(s0))->targetVehicle);
@@ -2753,7 +2755,7 @@ afterDriverUpdatePointInfo:
     call.leave(v0, 5);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(s0) + 0x25c, 0);
+        as<Driver>(call.reg(s0))->sniping = 0;
         goto L_1260e4;
     }
     call.move(a0, s0);
@@ -2791,11 +2793,11 @@ L_126124:
     call.leave(v0, 0x14);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x214));
+        call.leave(a0, as<Driver>(call.reg(s0))->currentGroup);
         goto L_126160;
     }
 L_126130:
-    call.write<uint32_t>(call.reg(s0) + 0x270, 0);
+    as<Driver>(call.reg(s0))->targetGroupVisible = 0;
     if (call.reg64(a2) == 0)
         goto L_126194;
     f[1] = call.read<uint32_t>(call.reg(a2) + 0x408);
@@ -2805,7 +2807,7 @@ L_126130:
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto L_126194;
-    call.write<uint32_t>(call.reg(s0) + 0x27c, call.reg(v0));
+    as<Driver>(call.reg(s0))->speedCapped = call.reg(v0);
     goto L_126194;
 L_126160:
     if (call.reg64(a0) != call.reg64(s1))
@@ -2927,10 +2929,10 @@ L_12628c:
     if (call.callGuest(8, kAiLineDrive, kAfterAiLineDrive))
         return;
 afterAiLineDrive:
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xb0));
+    call.leave(a2, as<Driver>(call.reg(s0))->vehicle);
     goto L_1262a8;
 L_1262a4:
-    call.write<uint32_t>(call.reg(s0) + 0x250, call.reg(v0));
+    as<Driver>(call.reg(s0))->turning = call.reg(v0);
 L_1262a8:
     f[0] = as<Vehicle>(call.reg(a2))->angularStepWord8;
     f[1] = as<Driver>(call.reg(s0))->turnedAngle;
@@ -3050,7 +3052,7 @@ L_126e3c:
     call.leave(a2, call.reg(t3) << 24);
     if (call.reg64(v1) == 0)
         goto L_126e74;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xb8));
+    call.leave(a0, as<Driver>(call.reg(s1))->attractorPoints);
     call.move(a1, s5);
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 24));
     if (call.callGuest(8, kAttractGetRandomPositionInGroup, kAfterAttractGetRandomPositionInGroup))
@@ -3122,7 +3124,7 @@ L_126f1c:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[21]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0xb8));
+        call.leave(a3, as<Driver>(call.reg(s1))->attractorPoints);
         goto L_126f3c;
     }
     call.write<uint32_t>(call.sp(), call.reg(s3));
@@ -3186,7 +3188,7 @@ L_126f9c:
         call.leave(v0, as<TheGame>(call.reg(t0) - 0x155290)->attractPoints);
         goto L_126fd8;
     }
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x210));
+    call.leave(a2, as<Driver>(call.reg(s1))->goalGroup);
     goto L_126ff0;
 L_126fbc:
     call.leave(v0, 5);
@@ -3196,7 +3198,7 @@ L_126fbc:
     call.leave(v0, 0xffffffffu);
     if (call.reg64(a1) == call.reg64(v0))
     {
-        call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x210));
+        call.leave(a2, as<Driver>(call.reg(s1))->goalGroup);
         goto L_126ff0;
     }
     call.leave(v0, as<TheGame>(call.reg(t0) - 0x155290)->attractPoints);
@@ -3211,7 +3213,7 @@ afterMathfCopyVector2:
     goto L_127068;
 L_126ff0:
     call.move(a1, s5);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xb8));
+    call.leave(a0, as<Driver>(call.reg(s1))->attractorPoints);
     if (call.callGuest(8, kAttractGetCenterOfGroup, kAfterAttractGetCenterOfGroup))
         return;
 afterAttractGetCenterOfGroup:
@@ -3220,13 +3222,13 @@ afterAttractGetCenterOfGroup:
 L_127004:
     if (call.reg64(a0) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x170));
+        call.leave(v0, as<Driver>(call.reg(s1))->targetCs);
         goto L_127050;
     }
     call.leave(v0, as<Driver>(call.reg(s1))->drivingState);
     if (call.reg64(v0) != call.reg64(v1))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x170));
+        call.leave(v0, as<Driver>(call.reg(s1))->targetCs);
         goto L_127050;
     }
     call.leave(a0, as<Driver>(call.reg(s1))->attractorPoints);
@@ -3258,7 +3260,7 @@ L_127050:
         if (taken)
             goto L_127068;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x164));
+    call.leave(a1, as<Driver>(call.reg(s1))->targetPos);
     call.move(a0, s5);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector4))
         return;
@@ -3487,7 +3489,7 @@ L_1266a4:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[2], f[20]));
     if (bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(s1) + 0x40);
+        f[0] = as<Driver>(call.reg(s1))->laneOffset;
         goto L_126704;
     }
     call.leave(a0, as<Driver>(call.reg(s1))->attractorPoints);
@@ -3512,7 +3514,7 @@ L_126704:
     call.leave(s2, call.sp() + 0x40);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto L_1267f8;
-    f[14] = call.read<uint32_t>(call.reg(s1) + 0x58);
+    f[14] = as<Driver>(call.reg(s1))->legHeading;
     call.move(a0, s2);
     f[12] = f[20];
     f[13] = f[20];
@@ -3524,9 +3526,9 @@ afterMathfSetFVector2:
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH))
         return;
 afterMathfRotMatrixRPH:
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x5c);
+    f[0] = as<Driver>(call.reg(s1))->nextLegHeading;
     call.leave(s0, call.sp() + 0xf0);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x58);
+    f[1] = as<Driver>(call.reg(s1))->legHeading;
     call.move(a0, s0);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0xf0, f[0]);
@@ -3545,7 +3547,7 @@ afterBoundFAngle:
         return;
 afterBoundFAngle2:
     f[0] = call.read<uint32_t>(call.sp() + 0xf0);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x40);
+    f[1] = as<Driver>(call.reg(s1))->laneOffset;
     f[0] = f[0] & 0x7FFFFFFFu;
     f[2] = call.read<uint32_t>(0x4f7c44); // 1.570796f
     f[0] = bozo::fmul(ctx, f[1], f[0]);
@@ -3559,7 +3561,7 @@ L_12679c:
         return;
 afterBoundFAngle3:
     f[0] = call.read<uint32_t>(call.sp() + 0xf0);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x40);
+    f[1] = as<Driver>(call.reg(s1))->laneOffset;
     f[0] = f[0] & 0x7FFFFFFFu;
     f[1] = f[1] ^ 0x80000000;
     f[0] = bozo::fmul(ctx, f[1], f[0]);
@@ -3567,7 +3569,7 @@ afterBoundFAngle3:
 L_1267c4:
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(s1) + 0x44, f[1]);
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x40);
+    f[12] = as<Driver>(call.reg(s1))->laneOffset;
     call.move(a0, s2);
     f[14] = 0;
     f[13] = call.read<uint32_t>(call.reg(s1) + 0x44);
@@ -3915,7 +3917,7 @@ afterMulVec2:
     if (!bozo::fcond(ctx))
         goto afterMathfCopyVector2;
     call.leave(a0, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x298, call.reg(v0));
+    as<Driver>(call.reg(s0))->losBothSidesBlocked = call.reg(v0);
     call.leave(a1, 1);
     if (call.callGuest(8, kMathfRand, kAfterMathfRand))
         return;
@@ -3927,7 +3929,7 @@ L_128900:
     call.leave(v0, as<Driver>(call.reg(s0))->losBothSidesBlocked);
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(call.reg(s0) + 0x298, 0);
+        as<Driver>(call.reg(s0))->losBothSidesBlocked = 0;
         goto afterMathfCopyVector2;
     }
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
@@ -4108,7 +4110,7 @@ afterAttractGetClosestPointInGroup:
     call.leave(v0, 0xffffffffu);
     if (call.reg64(s2) == call.reg64(v0))
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0xb0));
+        call.leave(a0, as<Driver>(call.reg(s3))->vehicle);
         goto L_127f8c;
     }
     call.leave(a2, call.reg(s2) << 5);
@@ -4162,7 +4164,7 @@ afterMathfDist2:
         return;
 afterMathfHeadingFromPointToPoint:
     f[20] = f[0];
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0xb0));
+    call.leave(a0, as<Driver>(call.reg(s3))->vehicle);
     goto L_127ffc;
 L_127fe8:
     call.move(a0, sp);
@@ -4170,7 +4172,7 @@ L_127fe8:
     if (call.callGuest(8, kMathfHeadingFromPointToPoint, kAfterMathfHeadingFromPointToPoint2))
         return;
 afterMathfHeadingFromPointToPoint2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0xb0));
+    call.leave(a0, as<Driver>(call.reg(s3))->vehicle);
     f[20] = f[0];
 L_127ffc:
     call.leave(a0, call.reg(a0) + 0x1d0);
@@ -4461,13 +4463,13 @@ TMB_ROUTINE(0x127708, "driverCalcNextPointTurn__6Driver", calls, none)
     call.leave(v0, as<Driver>(call.reg(s0))->speedCapped);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x174));
+        call.leave(v0, as<Driver>(call.reg(s0))->vehicleCs);
         goto L_1277c8;
     }
     call.leave(v1, as<Driver>(call.reg(s0))->cornerBoostHigh);
     if (call.reg64(v1) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xb0));
+        call.leave(v0, as<Driver>(call.reg(s0))->vehicle);
         goto L_127748;
     }
     call.leave(v0, as<Driver>(call.reg(s0))->cornerBoostLow);
@@ -4511,11 +4513,11 @@ L_127798:
         call.leave(v0, as<Driver>(call.reg(s0))->vehicleCs);
         goto L_1277c8;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x19c);
+    f[0] = as<Driver>(call.reg(s0))->speedLimit;
     f[1] = call.read<uint32_t>(0x4f7c78); // 1.3f
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x19c, f[0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x174));
+    as<Driver>(call.reg(s0))->speedLimit = f[0];
+    call.leave(v0, as<Driver>(call.reg(s0))->vehicleCs);
 L_1277c8:
     call.move(a0, sp);
     f[0] = as<Driver>(call.reg(s0))->nextLegHeading;
@@ -4728,7 +4730,7 @@ L_127af0:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
     if (bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(s0) + 0x19c);
+        f[0] = as<Driver>(call.reg(s0))->speedLimit;
         goto L_127b10;
     }
     f[0] = bozo::fadd(ctx, f[7], f[7]);
@@ -4738,7 +4740,7 @@ L_127b10:
     call.leave(v0, as<Driver>(call.reg(s0))->speedCapped);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xb0));
+        call.leave(v0, as<Driver>(call.reg(s0))->vehicle);
         goto L_127b30;
     }
     call.leave(v0, as<Driver>(call.reg(s0))->pointSpeedCapped);
@@ -4764,7 +4766,7 @@ L_127b54:
         goto L_127b68;
     }
     f[1] = call.read<uint32_t>(0x4f7cb8); // 1.7f
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x1a8);
+    f[0] = as<Driver>(call.reg(s0))->desiredSpeed;
     goto L_127b78;
 L_127b68:
     if (call.reg64(v0) == 0)
@@ -4772,7 +4774,7 @@ L_127b68:
         f[1] = as<Driver>(call.reg(s0))->desiredSpeed;
         goto L_127b84;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x1a8);
+    f[0] = as<Driver>(call.reg(s0))->desiredSpeed;
     f[1] = call.read<uint32_t>(0x4f7cbc); // 1.3f
 L_127b78:
     f[0] = bozo::fmul(ctx, f[0], f[1]);

@@ -3,11 +3,14 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 
 // init__13HighwayDriverP7HighwayP7Vehicle
 TMB_ROUTINE(0x139908, "init__13HighwayDriverP7HighwayP7Vehicle", leaf, v0)
@@ -1557,9 +1560,9 @@ TMB_ROUTINE(0x13a380, "dodgeVehicle__13HighwayDriverP7Vehicle", calls, none)
     if (call.reg64(v0) == 0)
         goto honked;
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x2c4);
+    f[1] = as<Vehicle>(call.reg(s1))->speed;
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x2c4);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x2018));
+    call.leave(v1, as<Vehicle>(call.reg(s1))->cs);
     f[1] = bozo::fmul(ctx, f[1], f[1]);
     call.leave(a0, call.read<uint32_t>(call.reg(s0)));
     f[0] = bozo::fmul(ctx, f[0], f[0]);
@@ -1606,7 +1609,7 @@ unit:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (bozo::fcond(ctx))
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2018));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->cs);
     f[1] = call.read<uint32_t>(call.reg(a0) + 0x24);
     f[0] = call.read<uint32_t>(call.reg(a0) + 0x20);
     f[3] = call.read<uint32_t>(call.reg(v0) + 0x34);

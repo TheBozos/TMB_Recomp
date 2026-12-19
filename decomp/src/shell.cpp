@@ -16,11 +16,13 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vehicle;
 
 // Shell::GetLevelName()
 TMB_ROUTINE(0x162d68, "GetLevelName__5Shell", leaf, v0)
@@ -2110,7 +2112,7 @@ TMB_ROUTINE(0x15f860, "EvaluateEnduranceStatus__5Shelli", calls, none)
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2370));
     call.leave(a2, call.reg(a1) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a1, as<Camera>(call.reg(a2))->pov[0]);
     call.leave(v0, 6);
     call.leave(v1, call.reg(v1) - 0x1);
     call.write<uint32_t>(call.reg(a0) + 0x2370, call.reg(v1));
@@ -2725,7 +2727,7 @@ checkLoss:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(a1, 6);
     call.leave(v1, call.reg(v1) - 0x1);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<Camera>(call.reg(a0))->pov[0]);
     call.write<uint32_t>(call.reg(s0) + 0x2370, call.reg(v1));
     if (call.reg64(v0) != call.reg64(a1))
         goto lostCamera;
@@ -2773,7 +2775,7 @@ notLoss:
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.leave(a0, 6);
     call.leave(a1, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v1, as<Camera>(call.reg(a1))->pov[0]);
     call.leave(v0, 0x10000);
     if (call.reg64(v1) != call.reg64(a0))
         goto toWonDialog;
@@ -2986,7 +2988,7 @@ checkLoss:
     call.leave(a0, 6);
     call.leave(a2, call.reg(a1) + call.reg(v0));
     call.leave(v1, call.reg(v1) - 0x1);
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<Camera>(call.reg(a2))->pov[0]);
     call.write<uint32_t>(call.reg(s0) + 0x2378, call.reg(v1));
     if (call.reg64(v0) != call.reg64(a0))
         goto firstLives;
@@ -3022,10 +3024,10 @@ toFirstOver:
     call.leave(s2, 6);
     call.leave64(s0, call.reg64(s0) | 0xc0d0ull);
     call.leave(a0, call.reg(a1) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<Camera>(call.reg(a0))->pov[0]);
     if (call.reg64(v0) != call.reg64(s2))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+        call.leave(v0, as<Camera>(call.reg(a0))->pov[1]);
         goto firstOverSecondCamera;
     }
     call.leave(a1, 0);
@@ -3075,7 +3077,7 @@ second:
     call.leave(a2, call.reg(a1) + call.reg(v1));
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2378));
     call.leave(a0, 6);
-    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(v1, as<Camera>(call.reg(a2))->pov[1]);
     call.leave(v0, call.reg(v0) - 0x1);
     call.write<uint32_t>(call.reg(s0) + 0x2378, call.reg(v0));
     if (call.reg64(v1) != call.reg64(a0))
@@ -3111,10 +3113,10 @@ secondOver:
     call.leave(s2, 6);
     call.leave64(s0, call.reg64(s0) | 0xc0d0ull);
     call.leave(a0, call.reg(a1) + call.reg(s0));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<Camera>(call.reg(a0))->pov[0]);
     if (call.reg64(v0) != call.reg64(s2))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+        call.leave(v0, as<Camera>(call.reg(a0))->pov[1]);
         goto secondOverSecondCamera;
     }
     call.leave(a1, 0);
@@ -3823,7 +3825,7 @@ teammate:
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x3dd4));
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s6)));
     call.leave(a0, call.reg(v1) + call.reg(a2));
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x3f4);
+    f[0] = as<Vehicle>(call.reg(a0))->health;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.leave(v1, call.reg(t0) + call.reg(s4));
     if (!bozo::fcond(ctx))
@@ -3906,7 +3908,7 @@ restart:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dd4));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s7)));
     call.leave(a0, call.reg(v0) + call.reg(a0));
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x3f4);
+    f[0] = as<Vehicle>(call.reg(a0))->health;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
     call.leave(v1, call.reg(t0) + call.reg(s3));
     if (!bozo::fcond(ctx))
@@ -4020,7 +4022,7 @@ teamRestart:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dd4));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s7)));
     call.leave(a0, call.reg(v0) + call.reg(a0));
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x3f4);
+    f[0] = as<Vehicle>(call.reg(a0))->health;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
     call.leave(v1, call.reg(t0) + call.reg(s3));
     if (!bozo::fcond(ctx))

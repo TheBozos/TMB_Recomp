@@ -5,11 +5,16 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/hierswitch.h"
+#include "records/HierCsPool.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::hierswitch;
+using tmb::decomp::records::HierCsPool;
 
 // ElectrocutionPeds::startShocking()
 TMB_ROUTINE(0x1592c8, "startShocking__17ElectrocutionPeds", leaf, v0)
@@ -1198,7 +1203,7 @@ rolled:
         return;
 switched:
     {
-        const uint32_t node = call.read<uint32_t>(call.reg(s0) + 0x10);
+        const uint32_t node = as<hierswitch>(call.reg(s0))->child1;
         call.leave(v0, node);
         call.leave(a1, 1);
         const uint32_t entry = call.read<uint32_t>(call.reg(s1));
@@ -2925,10 +2930,10 @@ shocking:
     call.move(a0, s0);
     if (call.callGuest(8, kPlightCreateWeapLight, kLightMade)) return;
 lightMade:
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[14] = as<HierCsPool>(call.reg(s0))->positionZ;
     call.move(a0, v0);
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x10);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[12] = as<HierCsPool>(call.reg(s0))->positionX;
+    f[13] = as<HierCsPool>(call.reg(s0))->positionY;
     call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(v0));
     if (call.callGuest(8, kPlightSetPosition, kLightPlaced)) return;
 lightPlaced:

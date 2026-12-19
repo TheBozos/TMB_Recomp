@@ -151,7 +151,7 @@ displayBuffer:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave64(v0, call.reg64(v0) | call.reg64(t2));
     call.leave(t1, 2);
-    call.write<uint32_t>(call.reg(a1), call.reg(v0));
+    as<Tex0Qword>(call.reg(a1))->tex0 = call.reg(v0);
     {
         const uint32_t target = call.reg(ra);
         call.write<uint32_t>(call.reg(a1) + 4, call.reg(t1));

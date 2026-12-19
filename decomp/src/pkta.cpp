@@ -292,9 +292,9 @@ base:
     call.leave(t3, 0x60010000);
     if (call.reg64(t0) == 0)
         goto offsets;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s5) + 0x3c))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->matrixIndex))));
     call.leave(a2, call.reg(a2) + 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(t0)));
+    call.leave(v1, as<animCharInstance>(call.reg(t0) - 0x4)->channelValues);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.reg(a1) + 0x10);

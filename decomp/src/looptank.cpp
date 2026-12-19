@@ -3,12 +3,16 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
+#include <bit>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::FVector;
 
 // void LoopTank::InitLoopTankBefore(): clears +0x10, +0x80 and +0x84.
 TMB_ROUTINE(0x1515d8, "InitLoopTankBefore__8LoopTank", leaf, none)
@@ -491,7 +495,7 @@ afterResolveCollision:
     call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x80));
     call.leave(at, 0x43010000); // 129.0f
     f[1] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(a1) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1) + 0x10)->z);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, sdata->game);
     if (!bozo::fcond(ctx))

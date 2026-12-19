@@ -14,11 +14,15 @@ using tmb::decomp::records::Camera;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vehicle;
+using tmb::decomp::records::FVector;
 
 // init__Q212HealthStands5Stand
 TMB_ROUTINE(0x1371e0, "init__Q212HealthStands5Stand", leaf, v0)
@@ -503,7 +507,7 @@ TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", call
     call.leave(v1, 1);
     call.move(s0, a0);
     call.leave(v0, call.read<uint16_t>((call.reg(a1) + 6)));
-    call.leave(a1, call.read<uint32_t>(call.reg(t0) + 0x580));
+    call.leave(a1, as<Vehicle>(call.reg(t0))->state);
     call.leave(v0, call.reg(v0) << 7);
     call.leave(v0, call.reg(v0) + 0x10);
     call.leave(s1, call.reg(s0) + call.reg(v0));
@@ -534,8 +538,8 @@ checkArmed:
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v0) == 0)
         goto noCharges;
-    f[1] = call.read<uint32_t>(call.reg(t0) + 0x3f4);
-    f[0] = call.read<uint32_t>(call.reg(t0) + 0x3f0);
+    f[1] = as<Vehicle>(call.reg(t0))->health;
+    f[0] = as<Vehicle>(call.reg(t0))->maxHealth;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     call.leave(a0, 0x3c);
     if (bozo::fcond(ctx))
@@ -545,7 +549,7 @@ checkArmed:
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(t0) + 0x2018));
+    call.leave(a1, as<Vehicle>(call.reg(t0))->cs);
     call.leave(v0, 2);
     call.write<uint32_t>(call.reg(s1) + 0x74, 0);
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
@@ -1528,7 +1532,7 @@ holdCar:
     call.leave(s6, call.reg(s1) + 0x50);
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x1d0);
     call.leave(s4, call.reg(s1) + 0x60);
-    f[13] = call.read<uint32_t>(call.reg(s1) + 0x50);
+    f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1) + 0x50)->x);
     call.leave(s2, call.reg(s1) + 0x80);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
@@ -1537,7 +1541,7 @@ afterSmoothEasyIn1:
     f[15] = f[21];
     call.write<uint32_t>(call.reg(v0) + 0x1d0, f[0]);
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
-    f[13] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1) + 0x50)->y);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xc));

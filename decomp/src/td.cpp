@@ -17,10 +17,14 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierlod.h"
+#include "records/animtransform.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hierlod;
+using tmb::decomp::records::animtransform;
 
 // tdInit()
 TMB_ROUTINE(0x1eeb20, "tdInit__Fv", leaf, none)
@@ -294,7 +298,7 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     f[1] = bozo::fsub(ctx, f[1], f[3]);
     f[0] = call.read<uint32_t>(call.reg(v1) + 8);
     f[2] = bozo::fsub(ctx, f[2], f[4]);
-    call.leave(t0, call.read<uint16_t>((call.reg(a3) + 4)));
+    call.leave(t0, as<hierlod>(call.reg(a3))->levelCount);
     f[4] = call.read<uint32_t>(call.reg(a3) + 0x18);
     f[5] = bozo::fmul(ctx, f[1], f[1]);
     call.write<uint32_t>(call.sp() + 4, f[1]);
@@ -408,7 +412,7 @@ TMB_ROUTINE(0x1ef090, "tdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
         call.leave64(s0, call.reg64(v1));
     if (call.callGuest(8, kAnimationCheckDirty, kAfterAnimationCheckDirty)) return;
 afterAnimationCheckDirty:
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x10))));
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->weightChannel))));
     call.leave(v0, 0xffffffff);
     if (call.reg64(a0) != call.reg64(v0))
     {
@@ -431,7 +435,7 @@ checkWeight:
     call.leave(v0, call.reg(s3) - 0x7b40);
     if (call.reg64(s0) == 0)
         goto noValues;
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xc4));
+    call.leave(v1, as<animtransform>(call.reg(s1))->matrixIndex);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x20));
     call.leave(v1, call.reg(v1) << 6);
     call.leave(a1, call.read<uint16_t>((call.reg(s1) + 0xc0)));
@@ -439,7 +443,7 @@ checkWeight:
     call.leave(s2, call.reg(v0) + call.reg(v1));
     if (call.reg64(a1) == 0)
         goto afterMathfAddVector;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x12))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel0))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
@@ -449,10 +453,10 @@ checkWeight:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x20, f[0]);
+    as<animtransform>(call.reg(s1))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 angleY:
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x20);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x14))));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle0);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel1))));
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.sp() + 0x10, f[0]);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -461,10 +465,10 @@ angleY:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x24, f[0]);
+    as<animtransform>(call.reg(s1))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 angleZ:
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x24);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x16))));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle1);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->angleChannel2))));
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.sp() + 0x14, f[0]);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -473,10 +477,10 @@ angleZ:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x28, f[0]);
+    as<animtransform>(call.reg(s1))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 offsetX:
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x28);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x18))));
+    f[0] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s1))->angle2);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel0))));
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.sp() + 0x18, f[0]);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
@@ -485,9 +489,9 @@ offsetX:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x30, f[0]);
+    as<animtransform>(call.reg(s1))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 offsetY:
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x1a))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel1))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
@@ -497,9 +501,9 @@ offsetY:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x34, f[0]);
+    as<animtransform>(call.reg(s1))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 offsetZ:
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 0x1c))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->moveChannel2))));
     {
         const bool c = static_cast<int64_t>(call.reg64(v1)) < 0;
         call.leave(v1, call.reg(v1) << 2);
@@ -509,13 +513,13 @@ offsetZ:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     call.leave(v1, call.reg(v1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x38, f[0]);
+    as<animtransform>(call.reg(s1))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 buildMatrix:
     call.move(a0, s2);
     call.leave(a1, call.sp() + 0x10);
     if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH)) return;
 afterMathfRotMatrixPRH:
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 0xc0));
+    call.leave64(v1, as<animtransform>(call.reg(s1))->flags);
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     {
@@ -581,16 +585,16 @@ afterAnimationClearDirty:
     call.move(a0, sp);
     f[1] = call.read<uint32_t>(call.reg(s3) - 0x7b40);
     call.move(a1, s0);
-    f[2] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    f[3] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     call.write<uint32_t>(call.reg(s3) - 0x7b40, f[1]);
     f[0] = call.read<uint32_t>(call.reg(s2) + 0x34);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[2]);
+    as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     f[0] = call.read<uint32_t>(call.reg(s2) + 0x38);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, f[3]);
+    as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
     call.move(a0, s2);
@@ -598,26 +602,26 @@ afterMathfCopyVector:
     call.move(a2, s0);
     if (call.callGuest(8, kInverseTransform1da1e8, kAfterInverseTransform)) return;
 afterInverseTransform:
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v1, as<animtransform>(call.reg(s1))->headWords);
     call.leave64(v0, 0 | 0xfffcull);
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xcc));
+        call.leave(v0, as<animtransform>(call.reg(s1))->firstChild);
         goto pushChildren;
     }
     call.leave64(v0, call.reg64(v1) << 14);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
     call.write<uint16_t>(call.reg(s0) + 0x1a, call.reg(v0));
-    call.leave64(v1, call.read<uint64_t>(call.reg(s1)));
+    call.leave64(v1, as<animtransform>(call.reg(s1))->headWords);
     call.leave64(v1, call.reg64(v1) << 25);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
     call.write<uint8_t>(call.reg(s0) + 0x1e, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xcc));
+    call.leave(v0, as<animtransform>(call.reg(s1))->firstChild);
 pushChildren:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<animtransform>(call.reg(s1))->childCount);
     call.leave(a2, call.reg(v1) - 0x1);
     call.write<uint32_t>(call.reg(s4), call.reg(v0));
     if (call.reg64(a2) == 0)
@@ -755,7 +759,7 @@ afterTdSphereTest:
     call.leave(v0, call.reg(v0) >> 7);
     as<TdCurStack>(call.reg(s1))->triggerKind = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
 sphereChildren:
-    call.leave(v1, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v1, as<hiergroup>(call.reg(s0))->childCount);
     call.leave(v0, as<hiergroup>(call.reg(s0))->firstChild);
     call.leave(a2, call.reg(v1) - 0x1);
     call.write<uint32_t>(call.sp(), call.reg(v0));
@@ -793,16 +797,16 @@ translateGroup:
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x10);
     f[1] = call.read<uint32_t>(call.reg(s2) - 0x7b40);
     call.leave(v0, 0xfffc0000);
-    f[2] = call.read<uint32_t>(call.reg(a1) + 4);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->y);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    f[3] = call.read<uint32_t>(call.reg(a1) + 8);
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1))->z);
     call.write<uint32_t>(call.reg(s2) - 0x7b40, f[1]);
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x14);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(a1) + 4, f[2]);
+    as<FVector>(call.reg(a1))->y = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x18);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
-    call.write<uint32_t>(call.reg(a1) + 8, f[3]);
+    as<FVector>(call.reg(a1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
     call.leave(v1, call.read<uint32_t>(call.reg(s0)));
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     call.leave(v1, call.reg(v1) >> 18);

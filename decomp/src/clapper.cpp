@@ -7,12 +7,14 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vehicle;
 
 // void Clappers::InitBefore(): clears +0x40, +0x4c and +0x58, then the four words +0x2c down to +0x20, then +0x3c
 // down to +0x30. v0 / a0 the word, v1 the count down (3 to -1), a1 this + 0x30.
@@ -915,7 +917,7 @@ checkSlot:
 takeSlot:
     call.write<uint32_t>(call.reg(a1), call.reg(s1));
     call.leave(v0, 1);
-    call.write<uint8_t>(call.reg(s1) + 0x480, call.reg(v0));
+    as<Vehicle>(call.reg(s1))->caughtInTrapByte = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v0)));
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
@@ -923,12 +925,12 @@ afterInitTakeHitInfo:
     call.move(a1, s3);
     call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x70));
     call.leave(a2, 0xf);
-    call.leave(t0, call.read<uint32_t>(call.reg(s1) + 0x20b0));
+    call.leave(t0, as<Vehicle>(call.reg(s1))->ownerId);
     call.write<uint32_t>(call.reg(v0), call.reg(s4));
     call.write<uint32_t>(call.reg(v0) + 8, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20bc));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->hasCamera);
     goto camera;
 findSlot:
     call.leave(s2, call.reg(s0) + 0x30);
@@ -954,7 +956,7 @@ nextSlot:
 placed:
     if (call.reg64(a1) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20bc));
+        call.leave(v0, as<Vehicle>(call.reg(s1))->hasCamera);
         goto camera;
     }
     call.leave(a2, 0);
@@ -976,14 +978,14 @@ freeSlot:
         if (call.checkpoint(32, kFreeSlot)) return;
         goto freeSlot;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20bc));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->hasCamera);
 camera:
     if (call.reg64(v0) == 0)
     {
         call.move(s0, s2);
         goto stun;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(a1, as<Vehicle>(call.reg(s1))->viewIndex);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(s5) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -992,7 +994,7 @@ camera:
         call.move(s0, s2);
         goto stun;
     }
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0xe0);
+    f[1] = as<Vehicle>(call.reg(s1))->orientationForwardWord;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.write<uint32_t>(call.reg(v0), call.reg(s1));

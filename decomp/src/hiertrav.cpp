@@ -488,7 +488,7 @@ objectDraw:
     call.leave(t7, call.reg(s5) + 0x50);
     call.leave(t2, call.read<uint32_t>(call.reg(s0) + 0x2b0));
     call.leave(t5, call.reg(t5) + call.reg(t4));
-    call.leave(t6, call.read<uint16_t>((call.reg(s5) + 0x5a)));
+    call.leave(t6, std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->lightCount));
     call.leave(a1, call.reg(s5) + 0x70);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(t7) - 0x50)->textureIds))));
     call.leave(a2, call.reg(gp) + 0);

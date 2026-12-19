@@ -33,11 +33,15 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/StreamingSound.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::StreamingSound;
+using tmb::decomp::records::FVector;
 
 // init__14CorpseStrategyP10Pedestrian
 TMB_ROUTINE(0x152ec8, "init__14CorpseStrategyP10Pedestrian", leaf, v0)
@@ -1864,9 +1868,9 @@ noHits:
     call.leave(fp, call.reg(s3) + 0x20);
     f[0] = call.read<uint32_t>(call.reg(s0) + 0xc0);
 spin:
-    f[2] = call.read<uint32_t>(call.reg(s4) + 4);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
     f[0] = bozo::fmul(ctx, f[0], f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s4) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->z);
     f[2] = bozo::fmul(ctx, f[2], f[2]);
     call.leave(at, 0x42800000); // 64.0f
     f[3] = call.reg(at);
@@ -1983,7 +1987,7 @@ soundClock:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4d8));
         goto soundFollow;
     }
-    f[1] = call.read<uint32_t>(call.reg(s3) + 0x18);
+    f[1] = as<HierCsPool>(call.reg(s3))->positionZ;
     call.leave(at, 0x43000000); // 128.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -1997,14 +2001,14 @@ soundClock:
     call.leave(v0, 0x1b0000);
     if (!bozo::fcond(ctx))
         goto soundOn;
-    call.leave64(v1, call.read<uint64_t>(call.reg(s3) + 0x10));
+    call.leave64(v1, as<HierCsPool>(call.reg(s3))->positionXY);
     call.leave64(v0, call.reg64(v0) | 0x2ff0ull);
     call.leave(a1, 3);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.write<uint64_t>(call.reg(v0) + 0x30, call.reg64(v1));
+    as<StreamingSound>(call.reg(v0))->positionXY = call.reg64(v1);
     call.move(a0, v0);
-    call.leave64(v1, call.read<uint64_t>(call.reg(s5) + 8));
-    call.write<uint64_t>(call.reg(v0) + 0x38, call.reg64(v1));
+    call.leave64(v1, as<HierCsPool>(call.reg(s5) - 0x10)->positionZW);
+    as<StreamingSound>(call.reg(v0))->positionZW = call.reg64(v1);
     if (call.callGuest(8, kSetState, kSoundStarted)) return;
 soundStarted:
     call.leave(v0, 1);
@@ -2023,13 +2027,13 @@ soundFollow:
         if (c)
             goto reparent;
     }
-    call.leave64(v1, call.read<uint64_t>(call.reg(s3) + 0x10));
+    call.leave64(v1, as<HierCsPool>(call.reg(s3))->positionXY);
     call.leave64(v0, call.reg64(v0) | 0x2ff0ull);
     call.leave(a1, 4);
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.write<uint64_t>(call.reg(v0) + 0x30, call.reg64(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x40));
-    call.leave64(v1, call.read<uint64_t>(call.reg(s5) + 8));
+    call.leave64(v1, as<HierCsPool>(call.reg(s5) - 0x10)->positionZW);
     call.write<uint64_t>(call.reg(v0) + 0x38, call.reg64(v1));
     if (call.reg64(a0) != call.reg64(a1))
         goto reparent;
@@ -2220,7 +2224,7 @@ raised:
         f[0] = call.read<uint32_t>(call.sp() + 8);
         goto raisePush;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x475))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->dead)));
     if (call.reg64(v0) != 0)
     {
         f[0] = call.read<uint32_t>(call.sp() + 8);

@@ -374,7 +374,7 @@ afterAnimationGetCurrentFrame:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+        call.leave(a0, as<Vehicle>(call.reg(s0))->carId);
         goto notPastFrame;
     }
     call.move(a0, s0);
@@ -383,7 +383,7 @@ afterGrimPauseAll1:
     call.move(a0, s0);
     if (call.callGuest(8, kGrimSetLandingSpeed, kAfterGrimSetLandingSpeed1)) return;
 afterGrimSetLandingSpeed1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->carId);
     call.leave(a0, 0x500000);
     call.leave(a0, call.reg(a0) - 0x3ad0);
     // grimLanding;
@@ -392,7 +392,7 @@ afterGrimSetLandingSpeed1:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1)) return;
 afterAnimationStart1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->carId);
     goto setLanding;
 notPastFrame:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
@@ -402,12 +402,12 @@ afterAnimationGetDirection:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
         goto afterAnimationStart2;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->carId);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
     call.leave(a0, call.reg(v0) + call.reg(s2));
     if (call.callGuest(8, kAnimationStartReverse, kAfterAnimationStartReverse)) return;
 afterAnimationStartReverse:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->carId);
     goto setLanding;
 notAirborne:
     call.leave(v0, 0x500000);
@@ -419,7 +419,7 @@ notAirborne:
 afterAnimationIsRunning2:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->carId);
         goto setLanding;
     }
     call.move(a0, s0);
@@ -706,7 +706,7 @@ afterAnimationIsRunning1:
 afterAnimationIsRunning2:
     if (call.reg64(v0) != 0)
     {
-        call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+        call.leave(a2, as<Vehicle>(call.reg(s1))->carId);
         goto resetHeading;
     }
     f[13] = as<Vehicle>(call.reg(s1))->steerRatio;
@@ -819,7 +819,7 @@ checkStart:
     call.move(a0, s1);
     if (call.callGuest(8, kGrimCheckAirborneStart, kAfterGrimCheckAirborneStart)) return;
 afterGrimCheckAirborneStart:
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a2, as<Vehicle>(call.reg(s1))->carId);
 airborneSet:
     call.leave(v0, 0x500000);
 fallTime:

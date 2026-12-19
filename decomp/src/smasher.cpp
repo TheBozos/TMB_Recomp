@@ -7,6 +7,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
@@ -14,6 +15,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Vehicle;
 
 // void Smashers::InitBefore(): clears +0x38, then the four words +0xc down to +0, then +0x1c down to +0x10. a0 the
 // word, v0 the count down (3 to -1), v1 this + 0x10.
@@ -384,7 +386,7 @@ findCar:
 takeSlot:
     call.write<uint32_t>(call.reg(s0), call.reg(s2));
     call.leave(v0, 1);
-    call.write<uint8_t>(call.reg(s2) + 0x481, call.reg(v0));
+    as<Vehicle>(call.reg(s2))->caughtInTrapByte1 = call.reg(v0);
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
@@ -399,7 +401,7 @@ afterInitTakeHitInfo:
     call.write<uint32_t>(call.reg(v0) + 8, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x20bc));
+    call.leave(v0, as<Vehicle>(call.reg(s2))->hasCamera);
     goto checkCamera;
 nextSlot:
     call.leave(a0, call.reg(a0) + 1);
@@ -423,7 +425,7 @@ checkSlot:
 found:
     if (call.reg64(a1) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x20bc));
+        call.leave(v0, as<Vehicle>(call.reg(s2))->hasCamera);
         goto checkCamera;
     }
     call.leave(s0, call.reg(s1) + 0x10);
@@ -445,12 +447,12 @@ findFree:
         if (call.checkpoint(32, kFindFree)) return;
         goto findFree;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x20bc));
+    call.leave(v0, as<Vehicle>(call.reg(s2))->hasCamera);
 checkCamera:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x20c0));
+    call.leave(v0, as<Vehicle>(call.reg(s2))->viewIndex);
     call.leave(a0, call.reg(v0) << 2);
     call.leave(v1, call.reg(s1) + call.reg(a0));
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));

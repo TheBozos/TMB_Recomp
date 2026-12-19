@@ -838,7 +838,7 @@ checkButtons:
     call.move(fp, v0);
     if (call.reg64(v1) == 0)
         goto afterVideoDecAbort;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(v0, as<VideoDec>(call.reg(s1))->frameCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 11);
     if (call.reg64(v0) != 0)
     {

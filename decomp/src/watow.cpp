@@ -4,10 +4,13 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::FVector;
 
 // WaterTower::InitWaterTowerBefore()
 TMB_ROUTINE(0x1b08e0, "InitWaterTowerBefore__10WaterTower", leaf, none)
@@ -360,22 +363,22 @@ TMB_ROUTINE(0x1b0b40, "UpdateFalling__10WaterTower", calls, none)
 afterClear:
     f[20] = call.read<uint32_t>(0x4fa2d8); // 0.01f
     f[21] = call.read<uint32_t>(0x4fa2dc); // 0.0001f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x40);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x40)->x);
     f[14] = f[20];
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x50);
     f[15] = f[21];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x44);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x40)->y);
     f[14] = f[20];
     f[13] = call.read<uint32_t>(call.reg(s0) + 0x54);
     f[15] = f[21];
-    call.write<uint32_t>(call.reg(s0) + 0x40, f[0]);
+    as<FVector>(call.reg(s0) + 0x40)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
     call.move(a2, s1);
-    call.write<uint32_t>(call.reg(s0) + 0x44, f[0]);
+    as<FVector>(call.reg(s0) + 0x40)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(a0, call.reg(a0) + 0x60);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;

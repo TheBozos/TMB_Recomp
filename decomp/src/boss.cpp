@@ -3,12 +3,18 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Vehicle.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
+#include <bit>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
+using tmb::decomp::records::FVector;
 
 // FinalBoss, the fields these routines use: +0x4 1 once (re)started, +0x8, +0x10 the state, +0x1c the health,
 // +0x20 and +0x24 (a dying flag and its timer), +0x3c the shield hits, +0x40 and +0x50 two vectors, +0x90, +0x94,
@@ -3556,7 +3562,7 @@ afterAiSetAggressiveness1:
     call.leave(a1, 2);
     if (call.callGuest(8, kVehicleEnable, kAfterVehicleEnable1)) return;
 afterVehicleEnable1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2008));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->driver);
     call.leave(a1, 5);
     if (call.callGuest(8, kDriverSetDrivingMode, kAfterDriverSetDrivingMode1)) return;
 afterDriverSetDrivingMode1:
@@ -3958,7 +3964,7 @@ afterUpdateTrans6:
     call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
     call.leave(at, 0x43700000); // 240.0f
     f[1] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1) + 0x10)->z);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
@@ -3966,7 +3972,7 @@ afterUpdateTrans6:
         goto state6Part5;
     }
     call.write<uint32_t>(call.reg(s1) + 0x58, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x18, f[1]);
+    as<FVector>(call.reg(v1) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x28));
 state6Part5:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
@@ -4623,13 +4629,13 @@ afterUpdateRot8:
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans7)) return;
 afterUpdateTrans7:
     call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1) + 0x10)->z);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
     f[1] = call.read<uint32_t>(call.sp() + 0x30);
     if (!bozo::fcond(ctx))
         goto state7Part12;
     call.write<uint32_t>(call.reg(s1) + 0x58, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x18, f[20]);
+    as<FVector>(call.reg(v1) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
     f[1] = call.read<uint32_t>(call.sp() + 0x30);
 state7Part12:
     f[0] = call.read<uint32_t>(0x4f7588); // 1.5708f
@@ -4779,7 +4785,7 @@ afterAddRadarSignal:
     call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
 commonPart1:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20));
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1) + 0x10)->z);
     if (call.reg64(v0) != 0)
         goto commonPart2;
     call.leave(a1, call.reg(v1) + 0x10);
@@ -4808,7 +4814,7 @@ afterGetVehicleFromName2:
     call.move(s0, v0);
     call.leave(at, 0x42c80000); // 100.0f
     f[1] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2018));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->cs);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 3);
@@ -4827,7 +4833,7 @@ afterGetVehicleFromName2:
 afterParticleCreateFx:
     f[0] = call.read<uint32_t>(0x4f7598); // -14.418f
     call.move(a0, s0);
-    call.write<uint32_t>(call.reg(s0) + 0x394, f[0]);
+    as<Vehicle>(call.reg(s0))->bottomZ = f[0];
     if (call.callGuest(8, kAiInit, kAfterAiInit2)) return;
 afterAiInit2:
     call.move(a0, s0);
@@ -4838,7 +4844,7 @@ afterAiSetAggressiveness2:
     call.leave(a1, 2);
     if (call.callGuest(8, kVehicleEnable, kAfterVehicleEnable2)) return;
 afterVehicleEnable2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2008));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->driver);
     call.leave(a1, 5);
     if (call.callGuest(8, kDriverSetDrivingMode, kAfterDriverSetDrivingMode2)) return;
 afterDriverSetDrivingMode2:

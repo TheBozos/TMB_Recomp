@@ -5,11 +5,14 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierCsPool.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::HierCsPool;
 
 // AddEpNode__7EnvHeliP9_hierhead
 TMB_ROUTINE(0x12a368, "AddEpNode__7EnvHeliP9_hierhead", leaf, v0)
@@ -243,7 +246,7 @@ TMB_ROUTINE(0x129e38, "UpdateTrans__7EnvHeli", calls, none)
         [[fallthrough]];
     case kEased:
         call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
-        call.write<uint32_t>(call.reg(a0) + 0x18, f[0]);
+        as<HierCsPool>(call.reg(a0))->positionZ = f[0];
         if (call.callGuest(8, kReparentCsGrid, kReparented))
             return;
         [[fallthrough]];

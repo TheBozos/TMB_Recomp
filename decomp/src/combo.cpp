@@ -613,16 +613,16 @@ TMB_ROUTINE(0x11dfa8, "CheckDropMineCombo__5Combo", calls, none)
     call.leave(s0, as<Combo>(call.reg(s2))->historyFrame);
     if (call.reg64(v0) == 0)
         goto noDown;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(v0, as<Combo>(call.reg(s2))->combosActive);
     call.leave(t1, sdata->leftButtonPressed);
     if (call.reg64(v0) == 0)
         goto checkLeft;
     call.leave(s1, 1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame1)) return;
 afterTimerGetFieldsLastFrame1:
-    call.leave(a3, call.read<uint32_t>(call.reg(s2) + 0x1c));
+    call.leave(a3, as<Combo>(call.reg(s2))->historyFrame);
     call.leave(v1, 0xffffffff);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x20));
+    call.leave(a0, as<Combo>(call.reg(s2))->dropMineCharge);
     call.leave(t0, call.reg(s2) + 0x214);
     call.leave(a2, call.reg(a3) - 0x1);
     call.leave(a1, call.reg(a3) + 0x3b);
@@ -630,7 +630,7 @@ afterTimerGetFieldsLastFrame1:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     if (call.reg64(v1) == 0)
         call.leave64(a2, call.reg64(a1));
-    call.write<uint32_t>(call.reg(s2) + 0x20, call.reg(a0));
+    as<Combo>(call.reg(s2))->dropMineCharge = call.reg(a0);
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(t0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -714,7 +714,7 @@ downFound:
         if (c)
             goto checkLeft;
     }
-    call.write<uint32_t>(call.reg(s2) + 0x2c, call.reg(v0));
+    as<Combo>(call.reg(s2))->dropMineArmed = call.reg(v0);
     goto checkLeft;
 noDown:
     call.leave(t1, sdata->leftButtonPressed);
@@ -724,18 +724,18 @@ checkLeft:
         call.leave(v0, as<Combo>(call.reg(s2))->dropMineArmed);
         goto armed;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(v0, as<Combo>(call.reg(s2))->combosActive);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x2c));
+        call.leave(v0, as<Combo>(call.reg(s2))->dropMineArmed);
         goto armed;
     }
     call.leave(s1, call.reg(s1) + 1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame2)) return;
 afterTimerGetFieldsLastFrame2:
-    call.leave(a3, call.read<uint32_t>(call.reg(s2) + 0x1c));
+    call.leave(a3, as<Combo>(call.reg(s2))->historyFrame);
     call.leave(v1, 0xffffffff);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x20));
+    call.leave(a0, as<Combo>(call.reg(s2))->dropMineCharge);
     call.leave(t0, call.reg(s2) + 0x4e4);
     call.leave(a2, call.reg(a3) - 0x1);
     call.leave(a1, call.reg(a3) + 0x3b);
@@ -743,7 +743,7 @@ afterTimerGetFieldsLastFrame2:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     if (call.reg64(v1) == 0)
         call.leave64(a2, call.reg64(a1));
-    call.write<uint32_t>(call.reg(s2) + 0x20, call.reg(a0));
+    as<Combo>(call.reg(s2))->dropMineCharge = call.reg(a0);
     call.leave(v0, call.reg(a2) << 2);
     call.leave(a0, 1);
     goto testLeft1;
@@ -859,9 +859,9 @@ leftFound:
         if (c)
             goto checkArmed;
     }
-    call.write<uint32_t>(call.reg(s2) + 0x2c, call.reg(v0));
+    as<Combo>(call.reg(s2))->dropMineArmed = call.reg(v0);
 checkArmed:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x2c));
+    call.leave(v0, as<Combo>(call.reg(s2))->dropMineArmed);
 armed:
     {
         const bool c = call.reg64(v0) == 0;
@@ -878,7 +878,7 @@ armed:
         goto leftHeld;
     call.leave(v0, 4);
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    as<Combo>(call.reg(s2))->comboCode = call.reg(v0);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
@@ -942,10 +942,10 @@ TMB_ROUTINE(0x11e2f8, "CheckGasCanCombo__5Combo", calls, none)
     call.leave(s3, 0);
     call.move(s2, a0);
     call.leave(s1, 0);
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x1c));
+    call.leave(s0, as<Combo>(call.reg(s2))->historyFrame);
     if (call.reg64(v0) == 0)
         goto afterClearCombo;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(v0, as<Combo>(call.reg(s2))->combosActive);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, sdata->leftButtonPressed);
@@ -955,9 +955,9 @@ TMB_ROUTINE(0x11e2f8, "CheckGasCanCombo__5Combo", calls, none)
     call.leave(s1, 1);
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame)) return;
 afterTimerGetFieldsLastFrame:
-    call.leave(a3, call.read<uint32_t>(call.reg(s2) + 0x1c));
+    call.leave(a3, as<Combo>(call.reg(s2))->historyFrame);
     call.leave(v1, 0xffffffff);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x20));
+    call.leave(a0, as<Combo>(call.reg(s2))->dropMineCharge);
     call.leave(t0, call.reg(s2) + 0x34);
     call.leave(a2, call.reg(a3) - 0x1);
     call.leave(a1, call.reg(a3) + 0x3b);
@@ -965,7 +965,7 @@ afterTimerGetFieldsLastFrame:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     if (call.reg64(v1) == 0)
         call.leave64(a2, call.reg64(a1));
-    call.write<uint32_t>(call.reg(s2) + 0x20, call.reg(a0));
+    as<Combo>(call.reg(s2))->dropMineCharge = call.reg(a0);
     call.leave(v0, call.reg(a2) << 2);
     call.leave(a1, 1);
     goto testDown1;
@@ -1042,7 +1042,7 @@ downFound:
             goto afterClearCombo;
     }
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    as<Combo>(call.reg(s2))->comboCode = call.reg(v0);
     if (call.callGuest(8, kClearCombo, kAfterClearCombo)) return;
 afterClearCombo:
     call.leave(v0, sdata->leftButtonPressed);
@@ -1050,11 +1050,11 @@ checkLeft:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(v0, as<Combo>(call.reg(s2))->combosActive);
     call.leave(v1, 0xffffffff);
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(a3, call.read<uint32_t>(call.reg(s2) + 0x1c));
+    call.leave(a3, as<Combo>(call.reg(s2))->historyFrame);
     call.leave(t0, call.reg(s2) + 0x4e4);
     call.leave(a1, 1);
     call.leave(a2, call.reg(a3) - 0x1);
@@ -1173,7 +1173,7 @@ leftFound:
         goto done;
     call.leave(v0, 6);
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    as<Combo>(call.reg(s2))->comboCode = call.reg(v0);
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
@@ -1441,7 +1441,7 @@ afterInputFixAnalogValue2:
     sdata->joyStick = call.reg(v1);
     if (call.reg64(v0) == 0)
         goto checkDown;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    call.leave(v0, as<Combo>(call.reg(s0))->historyFrame);
     call.leave(v1, 1);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s0) + call.reg(v0));
@@ -1477,14 +1477,14 @@ secretCode:
     call.leave(v1, 1);
     if (call.reg64(v0) == 0)
         goto checkDownDigit;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<Combo>(call.reg(s0))->secretCodeDigits);
     goto storeDigit;
 checkDownDigit:
     call.leave(v0, sdata->downPressed);
     call.leave(v1, 2);
     if (call.reg64(v0) == 0)
         goto checkLeftDigit;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<Combo>(call.reg(s0))->secretCodeDigits);
     goto storeDigit;
 checkLeftDigit:
     call.leave(v0, sdata->leftPressed);
@@ -1529,7 +1529,7 @@ checkShoulders:
         if (c)
             goto checkCircle;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<Combo>(call.reg(s0))->secretCodeDigits);
     call.leave(v1, 5);
     goto storeDigit;
 checkCircle:
@@ -1539,7 +1539,7 @@ checkCircle:
         if (c)
             goto checkX;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<Combo>(call.reg(s0))->secretCodeDigits);
     call.leave(v1, 6);
     goto storeDigit;
 checkX:
@@ -1549,20 +1549,20 @@ checkX:
         if (c)
             goto checkSquare;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<Combo>(call.reg(s0))->secretCodeDigits);
     call.leave(v1, 7);
     goto storeDigit;
 checkSquare:
     if (call.reg64(v0) == 0)
         goto checkCode;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<Combo>(call.reg(s0))->secretCodeDigits);
     call.leave(v1, 8);
     goto storeDigit;
 checkSelect:
     call.leave(v0, sdata->selectPressed);
     if (call.reg64(v0) == 0)
         goto checkCode;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<Combo>(call.reg(s0))->secretCodeDigits);
     call.leave(v1, 0xd);
 storeDigit:
     call.leave(v0, call.reg(s0) + call.reg(v0));
@@ -1595,9 +1595,9 @@ checkCode:
         if (c)
             goto codeTime;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x18));
+    call.leave(v1, std::bit_cast<uint32_t>(as<Combo>(call.reg(s0))->secretCode));
     call.leave64(v0, call.reg64(v0) | 0x808ull);
-    call.write<uint32_t>(call.reg(s0) + 0x30, 0);
+    as<Combo>(call.reg(s0))->combosActive = 0;
     if (call.reg64(v1) == call.reg64(v0))
         goto codeFound;
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
@@ -1632,7 +1632,7 @@ checkCode:
     call.leave64(v0, call.reg64(v0) | 0x707ull);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(s0), call.reg(v1));
+        as<Combo>(call.reg(s0))->comboCode = call.reg(v1);
         goto clearCode;
     }
      goto codeTime;
@@ -1647,7 +1647,7 @@ codesLow:
     call.leave64(v0, call.reg64(v0) | 0x304ull);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(s0), call.reg(v1));
+        as<Combo>(call.reg(s0))->comboCode = call.reg(v1);
         goto clearCode;
     }
      goto codeTime;
@@ -1676,7 +1676,7 @@ codesHigh:
     call.leave64(v0, call.reg64(v0) | 0x603ull);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(s0), call.reg(v1));
+        as<Combo>(call.reg(s0))->comboCode = call.reg(v1);
         goto clearCode;
     }
      goto codeTime;
@@ -1692,7 +1692,7 @@ codesTop:
     if (call.reg64(v1) != call.reg64(v0))
         goto codeTime;
 codeFound:
-    call.write<uint32_t>(call.reg(s0), call.reg(v1));
+    as<Combo>(call.reg(s0))->comboCode = call.reg(v1);
 clearCode:
     call.move(a0, s0);
     if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode1)) return;
@@ -1799,7 +1799,7 @@ afterClearSecretCode2:
     call.move(a0, s0);
     if (call.callGuest(8, kClearSecretCode, kAfterClearSecretCode3)) return;
 afterClearSecretCode3:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(v0, as<Combo>(call.reg(s0))->combosActive);
 combos:
     {
         const bool c = call.reg64(v0) == 0;
@@ -1833,7 +1833,7 @@ afterCheckDropMineCombo:
     call.move(a0, s0);
     if (call.callGuest(8, kCheckGasCanCombo, kAfterCheckGasCanCombo)) return;
 afterCheckGasCanCombo:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x2140));
+    call.leave(v1, as<Vehicle>(call.reg(s1))->launcherWeapon);
     call.leave(v0, 1);
 checkSpecial:
     if (call.reg64(v1) != call.reg64(v0))
@@ -1870,19 +1870,19 @@ checkIdle:
     call.leave(v0, sdata->upPressed);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x28));
+        call.leave(v0, as<Combo>(call.reg(s0))->framesSinceInit);
         goto countFrames;
     }
     call.leave(v0, sdata->downPressed);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x28));
+        call.leave(v0, as<Combo>(call.reg(s0))->framesSinceInit);
         goto countFrames;
     }
     call.leave(v0, sdata->selectPressed);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x28));
+        call.leave(v0, as<Combo>(call.reg(s0))->framesSinceInit);
         goto countFrames;
     }
     call.leave(v0, as<Combo>(call.reg(s0))->historyFrame);
@@ -1891,14 +1891,14 @@ checkIdle:
     call.leave(v0, as<Combo>(call.reg(v1) - 0x4)->stickUpHistory[1]);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x28));
+        call.leave(v0, as<Combo>(call.reg(s0))->framesSinceInit);
         goto countFrames;
     }
     call.move(v0, v1);
     call.leave(v1, as<Combo>(call.reg(v0) - 0x4)->stickDownHistory[1]);
     if (call.reg64(v1) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x28));
+        call.leave(v0, as<Combo>(call.reg(s0))->framesSinceInit);
         goto countFrames;
     }
     call.leave(v1, as<Combo>(call.reg(v0) - 0x4)->stickLeftHistory[1]);
@@ -1910,7 +1910,7 @@ checkIdle:
     call.leave(v1, as<Combo>(call.reg(v0) - 0x4)->stickRightHistory[1]);
     if (call.reg64(v1) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x28));
+        call.leave(v0, as<Combo>(call.reg(s0))->framesSinceInit);
         goto countFrames;
     }
     call.leave(v0, 1);

@@ -303,7 +303,7 @@ afterRead:
     call.leave(a0, call.reg(a0) + 0x2090);
     if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
 afterReport:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, as<PtrFile>(call.reg(s2))->count);
 relocate:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s2) + call.reg(v0));
@@ -680,7 +680,7 @@ textureWord:
         goto next;
     if (call.reg64(s0) == 0)
     {
-        call.leave64(v0, call.read<uint64_t>(call.reg(s0)));
+        call.leave64(v0, as<GsTexWord>(call.reg(s0))->word);
         goto checkResource;
     }
     call.leave(a0, call.reg(s6) - 0x1);
@@ -725,7 +725,7 @@ resource:
     call.leave(a0, call.reg(s6) - 0x1);
     if (call.callGuest(8, kGetMaxResAddr, kAfterGetMaxResAddr)) return;
 afterGetMaxResAddr:
-    call.leave64(a0, call.read<uint64_t>(call.reg(s0)));
+    call.leave64(a0, as<GsTexWord>(call.reg(s0))->word);
     call.leave64(v0, call.reg64(v0) & 0xffffull);
     call.leave(a1, 0xffffc000);
     call.leave64(v1, call.reg64(a0) & 0x3fffull);
@@ -733,7 +733,7 @@ afterGetMaxResAddr:
     call.leave64(a0, call.reg64(a0) & call.reg64(a1));
     call.leave64(v1, call.reg64(v1) & 0x3fffull);
     call.leave64(a0, call.reg64(a0) | call.reg64(v1));
-    call.write<uint64_t>(call.reg(s0), call.reg64(a0));
+    as<GsTexWord>(call.reg(s0))->word = call.reg64(a0);
 next:
     call.leave(s4, call.reg(s4) + 1);
 checkEnd:
@@ -1066,7 +1066,7 @@ storeFlags:
     call.leave(a0, call.reg(v0) + 0x1ef0);
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintf1)) return;
 afterPrintf1:
-    call.leave64(a2, call.read<uint64_t>(call.reg(s2)));
+    call.leave64(a2, as<animtransform>(call.reg(s2))->headWords);
     call.leave(v0, 0x4f0000);
     call.leave(t0, sdata->dbsStackIdx);
     call.leave(a0, call.reg(v0) + 0x1f28);
@@ -1079,7 +1079,7 @@ afterPrintf1:
     call.leave64(a2, call.reg64(a2) & 0x3fffull);
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintf2)) return;
 afterPrintf2:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s2)));
+    call.leave64(v0, as<animtransform>(call.reg(s2))->headWords);
 visitCharacter:
     call.leave64(v1, 0 | 0xfffcull);
     call.leave64(v1, call.reg64(v1) << 16);
@@ -1139,7 +1139,7 @@ afterVisit2:
     call.leave(a0, call.reg(s2) + 0x24);
     goto push;
 opcode2:
-    call.leave(s3, call.read<uint16_t>((call.reg(s1) + 4)));
+    call.leave(s3, std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->childCountLow));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x138));
     if (call.reg64(s3) == 0)
         goto pop;

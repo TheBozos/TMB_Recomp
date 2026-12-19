@@ -3,13 +3,17 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
+#include <bit>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::FVector;
 
 // void Freeway::cleanupOnShutdown(void): the freeway's point light (+0x360), when there is one, destroyed
 // (plightDestroy, jumped to).
@@ -451,11 +455,11 @@ afterPlightCreateWeapLight:
     f[0] = call.reg(at);
     call.leave(s0, call.reg(v1) + 0x52a0);
     // s_craneDustPos;
-    f[12] = call.read<uint32_t>(call.reg(v1) + 0x52a0);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1) + 0x52a0)->x);
     // s_craneDustPos;
-    f[14] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[14] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     call.move(a0, v0);
-    f[13] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     f[14] = bozo::fadd(ctx, f[14], f[0]);
     call.write<uint32_t>(call.reg(s1) + 0x360, call.reg(v0));
     if (call.callGuest(8, kPlightSetPosition, kAfterPlightSetPosition)) return;

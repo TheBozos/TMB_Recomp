@@ -6,11 +6,14 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::FVector;
 
 // FodderDriver::forceFullCollis()
 TMB_ROUTINE(0x12ccf8, "forceFullCollis__12FodderDriver", leaf, v0)
@@ -446,7 +449,7 @@ TMB_ROUTINE(0x12cb70, "isIntersectionClear__12FodderDriverP12AttractPoint", call
     {
         call.leave(at, kFive);
         f[1] = kFive;
-        const uint32_t occupant = call.read<uint32_t>(call.reg(s1) + 0xc);
+        const uint32_t occupant = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->w);
         call.leave(s0, occupant);
         f[0] = bozo::fmul(ctx, f[0], f[1]);
         f[20] = bozo::fmul(ctx, f[20], f[1]);
@@ -1366,7 +1369,7 @@ measured:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(a1, call.reg(v0) + 0x10);
     f[1] = bozo::fsub(ctx, f[1], f[3]);
-    call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
+    as<FVector>(call.reg(v0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     if (call.callGuest(8, kMathfCopyVector, kCopied)) return;
 copied:
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));

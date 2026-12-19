@@ -19,12 +19,14 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 
 // AddPickupEpNode__7PickupsiP9_hierhead
 TMB_ROUTINE(0x1556a0, "AddPickupEpNode__7PickupsiP9_hierhead", leaf, v0)
@@ -2917,12 +2919,12 @@ place:
     call.leave(a1, as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount);
     if (call.callGuest(8, kAddPickupsByTypeEntry, kAdded)) return;
 added:
-    f[0] = call.read<uint32_t>(call.reg(s2));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->x);
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
     as<HierCsPool>(call.reg(v0) - 0x8)->positionZ = f[0];
-    f[1] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->y);
     call.write<uint32_t>(call.reg(v0) + 0x14, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s2) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s2))->z);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
     if (call.callGuest(8, kRand, kRandomised)) return;
 randomised:
@@ -3280,16 +3282,16 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     call.move(s0, a0);
     if (call.reg64(v0) == 0)
         goto sounded;
-    call.leave(v0, call.read<uint8_t>((call.reg(fp) + 0xc)));
+    call.leave(v0, as<HierCsPool>(call.reg(fp))->drawMe);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(fp)));
+        call.leave(a0, as<HierCsPool>(call.reg(fp))->epNode);
         goto take;
     }
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     if (call.reg64(a3) == 0)
         goto done;
-    call.leave(a0, call.read<uint32_t>(call.reg(fp)));
+    call.leave(a0, as<HierCsPool>(call.reg(fp))->epNode);
 take:
     call.leave(v1, 0x250000);
     call.leave(v1, call.reg(v1) - 0x38a8);
@@ -3351,7 +3353,7 @@ kindSlot0:
     if (call.reg64(v0) != 0)
         goto taken;
     call.leave(v0, 0x3c);
-    call.write<uint32_t>(call.reg(s1) + 0x22c4, call.reg(v0));
+    as<Vehicle>(call.reg(s1))->weaponAmmo[0] = call.reg(v0);
     goto taken;
 kindWeapon:
     call.leave(s0, 0);
@@ -3373,7 +3375,7 @@ weaponTotal:
     call.leave(v0, call.reg(s5) - 0x38f0);
     if (static_cast<int64_t>(call.reg64(s0)) > 0)
         goto addWeapon;
-    call.write<uint32_t>(call.reg(s1) + 0x2140, call.reg(s3));
+    as<Vehicle>(call.reg(s1))->launcherWeapon = call.reg(s3);
     call.move(a2, s3);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -3392,7 +3394,7 @@ addWeapon:
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(s0)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x580));
+        call.leave(v1, as<Vehicle>(call.reg(s1))->state);
         goto weaponFull;
     }
     call.move(s0, a1);
@@ -3407,7 +3409,7 @@ weaponFull:
     }
     call.leave(a0, sdata->game);
     call.leave(a1, 0xa6);
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(a3, as<Vehicle>(call.reg(s1))->viewIndex);
     call.leave(a2, 1);
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kFullMessage)) return;
@@ -3466,7 +3468,7 @@ specialTotal:
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(s0)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x580));
+        call.leave(v1, as<Vehicle>(call.reg(s1))->state);
         goto specialFull;
     }
     call.move(s0, a0);
@@ -3477,7 +3479,7 @@ specialFull:
     if (call.reg64(v1) != call.reg64(v0))
         goto specialFullMessage;
     call.leave(a1, 0xa6);
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(a3, as<Vehicle>(call.reg(s1))->viewIndex);
     call.leave(a2, 1);
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kSpecialFullMessage)) return;
@@ -3536,11 +3538,11 @@ specialPicked:
         if (c)
             goto countSpecial;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x224c));
+    call.leave(a1, as<Vehicle>(call.reg(s1))->weaponVariant[5]);
     call.leave(a2, 0);
     call.leave(a0, sdata->game);
     call.leave(t0, 0);
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(a3, as<Vehicle>(call.reg(s1))->viewIndex);
     call.leave(a1, call.reg(a1) + 0xb1);
     if (call.callGuest(8, kAddMessage, kSpecialMessage)) return;
 specialMessage:
@@ -3562,7 +3564,7 @@ specialCount:
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(s0) != call.reg64(v0))
         goto sound;
-    call.write<uint32_t>(call.reg(s1) + 0x2140, call.reg(s3));
+    as<Vehicle>(call.reg(s1))->launcherWeapon = call.reg(s3);
     call.move(a2, s3);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -3576,7 +3578,7 @@ notTaken:
     call.write<uint32_t>(call.sp(), 0);
     goto taken;
 kindHealth:
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x410);
+    f[1] = as<Vehicle>(call.reg(s1))->turbo;
     call.leave(at, 0x42c80000); // 100.0f
     f[2] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
@@ -3591,10 +3593,10 @@ kindHealth:
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fadd(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
-    call.write<uint32_t>(call.reg(s1) + 0x410, f[0]);
+    as<Vehicle>(call.reg(s1))->turbo = f[0];
     if (!bozo::fcond(ctx))
         goto taken;
-    call.write<uint32_t>(call.reg(s1) + 0x410, f[2]);
+    as<Vehicle>(call.reg(s1))->turbo = f[2];
     goto taken;
 kindRepair:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->dead)));
@@ -3609,7 +3611,7 @@ kindRepair:
         if (c)
             goto repair;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(v1, as<Vehicle>(call.reg(s1))->state);
     call.leave(v0, 2);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -3648,7 +3650,7 @@ kindUnlock10:
             goto sound;
     }
 unlock10:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
@@ -3676,7 +3678,7 @@ kindUnlock11:
             goto sound;
     }
 unlock11:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
@@ -3705,7 +3707,7 @@ kindUnlock12:
             goto sound;
     }
 unlock12:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
@@ -3733,7 +3735,7 @@ kindUnlock13:
             goto sound;
     }
 unlock13:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
@@ -3761,7 +3763,7 @@ kindUnlock14:
             goto sound;
     }
 unlock14:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
@@ -3789,7 +3791,7 @@ kindUnlock15:
             goto sound;
     }
 unlock15:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
@@ -3817,7 +3819,7 @@ kindUnlock16:
             goto sound;
     }
 unlock16:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(a0) != call.reg64(a1))
         goto sound;
@@ -3833,7 +3835,7 @@ sound:
     call.move(a0, s1);
     if (call.reg64(v1) == 0)
         goto sounded;
-    call.write<uint8_t>(call.reg(fp) + 0xc, 0);
+    as<HierCsPool>(call.reg(fp))->drawMe = 0;
     call.move(a1, s7);
     if (call.callGuest(8, kSoundPlayPickupSound, kSounded)) return;
 sounded:

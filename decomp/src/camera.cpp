@@ -19,12 +19,14 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 
 // SetDeathPOV__6Camerai
 TMB_ROUTINE(0x114ab8, "SetDeathPOV__6Camerai", leaf, v0)
@@ -2137,9 +2139,9 @@ afterHdHatTest1:
     if (!bozo::fcond(ctx))
         goto orbitMode;
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    f[0] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s7) + 0x18, f[0]);
+    as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 orbitMode:
     call.leave(a0, 6);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -2152,25 +2154,25 @@ orbitMode:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xd4));
     f[20] = call.read<uint32_t>(0x4f769c); // 0.1f
     f[21] = call.read<uint32_t>(0x4f76a0); // 0.01f
-    f[12] = call.read<uint32_t>(call.reg(s7) + 0x10);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->x);
     f[14] = f[20];
     f[13] = call.read<uint32_t>(call.reg(a1) + 0x1d0);
     f[15] = f[21];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
-    call.write<uint32_t>(call.reg(s7) + 0x10, f[0]);
+    as<FVector>(call.reg(s7) + 0x10)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[14] = f[20];
-    f[12] = call.read<uint32_t>(call.reg(s7) + 0x14);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->y);
     f[15] = f[21];
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
     f[13] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
-    f[1] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
     f[2] = call.read<uint32_t>(0x4f76a4); // 0.15f
-    call.write<uint32_t>(call.reg(s7) + 0x14, f[0]);
+    as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = bozo::fadd(ctx, f[1], f[2]);
-    call.write<uint32_t>(call.reg(s7) + 0x18, f[1]);
+    as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     goto viewDone;
 orbitLos:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x480))));
@@ -2210,20 +2212,20 @@ afterMathfCopyVector2:
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x10);
     call.leave(at, 0x41c80000); // 25.0f
     f[4] = call.reg(at);
-    f[1] = call.read<uint32_t>(call.reg(s7) + 0x10);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->x);
     f[0] = bozo::fmul(ctx, f[0], f[4]);
-    f[2] = call.read<uint32_t>(call.reg(s7) + 0x14);
-    f[3] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->y);
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s7) + 0x10, f[1]);
+    as<FVector>(call.reg(s7) + 0x10)->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x14);
     f[0] = bozo::fmul(ctx, f[0], f[4]);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(s7) + 0x14, f[2]);
+    as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x18);
     f[0] = bozo::fmul(ctx, f[0], f[4]);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
-    call.write<uint32_t>(call.reg(s7) + 0x18, f[3]);
+    as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[3]));
     goto viewDone;
 notOrbit:
     call.leave(v0, call.reg(self) + 0x4404);
@@ -2455,27 +2457,27 @@ afterF1da2985:
     call.move(a2, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5)) return;
 afterMathfAddVector5:
-    f[12] = call.read<uint32_t>(call.reg(s7) + 0x10);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->x);
     f[14] = f[21];
     f[13] = call.read<uint32_t>(call.sp() + 0x50);
     f[15] = f[22];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn3)) return;
 afterSmoothEasyIn3:
-    call.write<uint32_t>(call.reg(s7) + 0x10, f[0]);
+    as<FVector>(call.reg(s7) + 0x10)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[15] = f[22];
-    f[12] = call.read<uint32_t>(call.reg(s7) + 0x14);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->y);
     f[14] = f[21];
     f[13] = call.read<uint32_t>(call.sp() + 0x54);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn4)) return;
 afterSmoothEasyIn4:
-    call.write<uint32_t>(call.reg(s7) + 0x14, f[0]);
+    as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[14] = f[21];
-    f[12] = call.read<uint32_t>(call.reg(s7) + 0x18);
+    f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
     f[15] = call.read<uint32_t>(0x4f76c0); // 0.01f
     f[13] = call.read<uint32_t>(call.sp() + 0x58);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn5)) return;
 afterSmoothEasyIn5:
-    call.write<uint32_t>(call.reg(s7) + 0x18, f[0]);
+    as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(s0, call.reg(s3) + 0x4160);
     call.leave(s0, call.reg(self) + call.reg(s0));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x104));

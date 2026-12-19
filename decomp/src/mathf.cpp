@@ -12,12 +12,14 @@ using tmb::decomp::as;
 using tmb::decomp::records::Matrix4;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 
 namespace
 {
@@ -1372,21 +1374,21 @@ TMB_ROUTINE(0x1dbd98, "mathfRotationFromVector__FP8_fvectorT0", calls, none)
         [[fallthrough]];
     }
     case kRooted:
-        f[12] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
         f[13] = f[0];
         if (call.callGuest(8, kAtan2f, kPitch))
             return;
         [[fallthrough]];
     case kPitch:
-        call.write<uint32_t>(call.reg(s1), f[0]);
-        call.write<uint32_t>(call.reg(s1) + 4, 0);
-        f[13] = call.read<uint32_t>(call.reg(s0) + 4);
-        f[12] = call.read<uint32_t>(call.reg(s0));
+        as<FVector>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+        as<FVector>(call.reg(s1))->y = std::bit_cast<float>(static_cast<uint32_t>(0));
+        f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
         if (call.callGuest(8, kAtan2f, kHeading))
             return;
         [[fallthrough]];
     case kHeading:
-        call.write<uint32_t>(call.reg(s1) + 8, f[0]);
+        as<FVector>(call.reg(s1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         break;
     default:
         break;
@@ -1612,8 +1614,8 @@ TMB_ROUTINE(0x1dbe58, "mathfHeadingFromVector__FP8_fvector", calls, f0)
     if (call.from != kTurned)
     {
         call.open64(0x10, {{ra, 0}});
-        f[12] = call.read<uint32_t>(call.reg(a0));
-        f[13] = call.read<uint32_t>(call.reg(a0) + 4);
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->x);
+        f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0))->y);
         if (call.callGuest(8, kAtan2f, kTurned))
             return;
     }
@@ -1692,7 +1694,7 @@ TMB_ROUTINE(0x1dbea0, "mathfPitchFromVector__FP8_fvector", calls, f0)
     case kMeasured:
         f[1] = 0;
         bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
-        f[12] = call.read<uint32_t>(call.reg(s0) + 8);
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
         if (bozo::fcond(ctx))
             f[0] = call.read<uint32_t>(kTiny);
         f[13] = f[0];
@@ -2766,7 +2768,7 @@ TMB_ROUTINE(0x1dc6c0, "mathfNormalizeQuaternion__FP8_fvectorT0", calls, none)
         {
             if (call.callGuest(8, kSqrtf, kRooted))
                 return;
-            f[5] = call.read<uint32_t>(call.reg(s0));
+            f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
         }
     }
     else if (call.from == kRooted)
@@ -2864,19 +2866,19 @@ TMB_ROUTINE(0x1dc798, "mathfNormalizeQuaternionFromW__FP8_fvectorT0", calls, non
         [[fallthrough]];
     }
     case kScaleRooted:
-        f[4] = call.read<uint32_t>(call.reg(s0));
+        f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
         f[3] = f[0];
         f[1] = bozo::fmul(ctx, f[4], f[3]);
         scaled();
         break;
     case kZRooted:
-        call.write<uint32_t>(call.reg(s1) + 8, f[0]);
+        as<FVector>(call.reg(s1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
         break;
     default:
         return;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xc);
-    call.write<uint32_t>(call.reg(s1) + 0xc, f[0]);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->w);
+    as<FVector>(call.reg(s1))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x1dc798, 0x1dc818u, 0x1dc858u);
@@ -2960,14 +2962,14 @@ angle:
         return;
 sined:
     f[0] = bozo::fmul(ctx, f[0], f[21]);
-    call.write<uint32_t>(call.reg(s1) + 4, f[22]);
+    as<FVector>(call.reg(s1))->y = std::bit_cast<float>(static_cast<uint32_t>(f[22]));
     f[12] = f[20];
-    call.write<uint32_t>(call.reg(s1), f[0]);
+    as<FVector>(call.reg(s1))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kCosf, kCosined))
         return;
 cosined:
     f[0] = bozo::fmul(ctx, f[0], f[21]);
-    call.write<uint32_t>(call.reg(s1) + 8, f[0]);
+    as<FVector>(call.reg(s1))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     for (const auto &k : kFloats)
         f[k.reg] = call.read<uint32_t>(call.sp() + k.offset);
     call.close64(0x50, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
@@ -3319,10 +3321,10 @@ checkSmall:
         goto rotate;
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.reg(s4) + 0xc, 0);
-    call.write<uint32_t>(call.reg(s4) + 8, f[0]);
-    call.write<uint32_t>(call.reg(s4), 0);
-    call.write<uint32_t>(call.reg(s4) + 4, 0);
+    as<FVector>(call.reg(s4))->w = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<FVector>(call.reg(s4))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(call.reg(s4))->x = std::bit_cast<float>(static_cast<uint32_t>(0));
+    as<FVector>(call.reg(s4))->y = std::bit_cast<float>(static_cast<uint32_t>(0));
     goto done;
 rotate:
     call.leave(a2, call.reg(a2) << 4);
@@ -3390,7 +3392,7 @@ fromMidpoint2:
     if (!bozo::fcond(ctx))
         goto notHalfTurn;
     f[0] = call.read<uint32_t>(0x4fa658); // 3.14159f
-    call.write<uint32_t>(call.reg(s4) + 0xc, f[0]);
+    as<FVector>(call.reg(s4))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto done;
 notHalfTurn:
     call.leave(s0, call.sp() + 0x90);
@@ -3417,15 +3419,15 @@ sideAdded:
     f[12] = bozo::fdiv(ctx, f[21], f[20]);
     if (!bozo::fcond(ctx))
         goto angle;
-    f[0] = call.read<uint32_t>(call.reg(s4));
-    f[1] = call.read<uint32_t>(call.reg(s4) + 4);
-    f[2] = call.read<uint32_t>(call.reg(s4) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->x);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->z);
     f[0] = f[0] ^ 0x80000000;
     f[1] = f[1] ^ 0x80000000;
     f[2] = f[2] ^ 0x80000000;
-    call.write<uint32_t>(call.reg(s4), f[0]);
-    call.write<uint32_t>(call.reg(s4) + 4, f[1]);
-    call.write<uint32_t>(call.reg(s4) + 8, f[2]);
+    as<FVector>(call.reg(s4))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<FVector>(call.reg(s4))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    as<FVector>(call.reg(s4))->z = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
 angle:
     f[0] = bozo::fsqrt(ctx, f[12]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
@@ -3437,7 +3439,7 @@ rooted:
     if (call.callGuest(8, kAtanf, kAngleDone)) return;
 angleDone:
     f[0] = bozo::fadd(ctx, f[0], f[0]);
-    call.write<uint32_t>(call.reg(s4) + 0xc, f[0]);
+    as<FVector>(call.reg(s4))->w = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x100));
     call.leave64(s5, call.read<uint64_t>(call.sp() + 0xf0));

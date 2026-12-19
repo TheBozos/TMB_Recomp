@@ -12,10 +12,12 @@ using tmb::decomp::records::GameData;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 
 // thunderstormInit()
 TMB_ROUTINE(0x189040, "thunderstormInit__Fv", leaf, v0)
@@ -360,7 +362,7 @@ nextTarget:
     call.leave(v0, 0x41c60000);
     f[5] = call.read<uint32_t>(0x4f93cc); // 0.2f
     call.leave64(v0, call.reg64(v0) | 0x4e6dull);
-    f[0] = call.read<uint32_t>(call.reg(t0));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(t0))->x);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s1), call.reg(v0)));
     f[2] = call.read<uint32_t>(call.sp() + 0x14);
     call.move(a2, t0);
@@ -377,7 +379,7 @@ nextTarget:
     call.leave(s0, call.reg(s0) + 1);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
     call.write<uint32_t>(call.sp() + 0x20, f[3]);
-    f[0] = call.read<uint32_t>(call.reg(t0) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(t0))->y);
     call.write<uint32_t>(call.sp() + 0x28, f[1]);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[0] = bozo::fmul(ctx, f[0], f[5]);
@@ -401,7 +403,7 @@ sendPairs:
     if (call.callGuest(8, kParticleGetParticle, kAfterParticleGetParticle2)) return;
 afterParticleGetParticle2:
     call.move(a0, v0);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2e70));
+    call.leave(v0, as<Fx>(call.reg(a0))->count);
     call.leave(a1, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto noPairCount;

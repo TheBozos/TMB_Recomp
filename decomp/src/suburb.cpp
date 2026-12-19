@@ -3,13 +3,19 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hierhead.h"
+#include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
+#include <bit>
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::hierhead;
+using tmb::decomp::records::FVector;
 
 // void SuburbUnlockCar(): s_subCarUnlock.startUnlock() (a tail jump, a0 the object).
 TMB_ROUTINE(0x187500, "SuburbUnlockCar__Fv", calls, none)
@@ -112,7 +118,7 @@ TMB_ROUTINE(0x1870a0, "SuburbInit__FP9_hierheadP8_fvector", calls, none)
     f[13] = call.read<uint32_t>(0x4f91dc); // -296.824f
     call.leave(a0, call.reg(a0) - 0x1d20);
     // s_subCarUnlock;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<hierhead>(call.reg(s1))->word);
     call.leave(a2, 0x136);
     f[14] = call.read<uint32_t>(0x4f91e0); // 97.091f
     call.leave(s0, call.reg(v0) >> 18);
@@ -330,16 +336,16 @@ afterMathfRandInit:
     call.move(a0, s1);
     call.leave(s0, call.reg(s0) + call.reg(v0));
     call.leave(a1, 0);
-    f[0] = call.read<uint32_t>(call.reg(s0));
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     call.leave(a2, 0x41);
     call.leave(a3, 0x15e);
     call.leave(t0, 0x3e8);
     call.write<uint32_t>(call.sp() + 0x10, f[0]);
     call.leave(at, 0x41f00000); // 30.0f
     f[20] = call.reg(at);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     call.write<uint32_t>(call.sp() + 0x14, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     call.write<uint32_t>(call.sp() + 0x18, f[1]);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound)) return;
 afterPlayDestructibleSound:
@@ -358,19 +364,19 @@ afterParticleCreateFx1:
     f[13] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    f[1] = call.read<uint32_t>(call.reg(s0));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     f[12] = f[22];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x10, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     f[12] = f[24];
     f[13] = f[23];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x14, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     call.write<uint32_t>(call.sp() + 0x18, f[0]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
 afterMathfRandf4:
@@ -385,19 +391,19 @@ afterParticleCreateFx2:
     f[13] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
 afterMathfRandf5:
-    f[1] = call.read<uint32_t>(call.reg(s0));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     f[12] = f[22];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x10, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
 afterMathfRandf6:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     f[12] = f[24];
     f[13] = f[23];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x14, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     call.write<uint32_t>(call.sp() + 0x18, f[0]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
 afterMathfRandf7:
@@ -412,19 +418,19 @@ afterParticleCreateFx3:
     f[13] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
 afterMathfRandf8:
-    f[1] = call.read<uint32_t>(call.reg(s0));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->x);
     f[12] = f[22];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x10, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
 afterMathfRandf9:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     f[12] = f[24];
     f[13] = f[23];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.sp() + 0x14, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     call.write<uint32_t>(call.sp() + 0x18, f[0]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf10)) return;
 afterMathfRandf10:

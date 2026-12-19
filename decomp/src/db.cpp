@@ -393,7 +393,7 @@ findCar180:
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, as<hierhead>(call.reg(s0))->word);
         goto keepNode;
     }
     call.leave(v0, 3);
@@ -431,7 +431,7 @@ findCar1c0:
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, as<hierhead>(call.reg(s0))->word);
         goto keepNode;
     }
     call.leave(v0, 1);
@@ -467,7 +467,7 @@ findCar40:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v1) != 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<hierhead>(call.reg(s0))->word);
 keepNode:
     call.leave(v1, 0xffffffc0);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));

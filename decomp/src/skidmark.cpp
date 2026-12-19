@@ -688,7 +688,7 @@ mud1:
         goto addMarks;
     if (call.reg64(v0) != 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x468));
+        call.leave(v1, as<Vehicle>(call.reg(s1))->skidTireMode);
         goto addMarksLoaded;
     }
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
@@ -793,9 +793,9 @@ checkKind160:
         if (c)
             goto splashStartLoaded;
     }
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x3a4);
+    f[1] = as<Vehicle>(call.reg(s1))->tireOffsetX;
     call.leave(s3, 2);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x3ac);
+    f[0] = as<Vehicle>(call.reg(s1))->rearAxleY;
     call.write<uint32_t>(call.sp() + 0x10, f[1]);
     call.write<uint32_t>(call.sp() + 0x14, f[0]);
 splashStart:
@@ -860,7 +860,7 @@ trySplash4:
         as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].wasInAir = 0;
         goto splashDone;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2018));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->cs);
     call.leave(a2, 0x55);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -1158,7 +1158,7 @@ checkStretched:
     call.leave(a3, 0);
     if (call.reg64(s1) == call.reg64(v1))
         goto noneUsed;
-    f[1] = call.read<uint32_t>(call.reg(s3) + 0x3c0);
+    f[1] = as<Vehicle>(call.reg(s3))->tireWidth;
     call.leave(a2, call.reg(s3) + 0x190);
     call.leave(s2, call.sp() + 0x10);
     call.leave(s5, call.reg(s6) + 0x40);
@@ -1195,7 +1195,7 @@ nextOldest:
     call.move(s1, t0);
     goto makeQuad;
 noneUsed:
-    f[1] = call.read<uint32_t>(call.reg(s3) + 0x3c0);
+    f[1] = as<Vehicle>(call.reg(s3))->tireWidth;
     call.leave(a2, call.reg(s3) + 0x190);
     call.leave(s2, call.sp() + 0x10);
     call.leave(s5, call.reg(s6) + 0x40);
@@ -1625,7 +1625,7 @@ stoppedMeasured:
     call.leave(s3, call.sp() + 0x20);
     if (!bozo::fcond(ctx))
         goto checkStretch;
-    call.leave(a0, call.read<uint32_t>(call.reg(s4) + 0x2018));
+    call.leave(a0, as<Vehicle>(call.reg(s4))->cs);
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     call.move(a1, sp);
@@ -1658,7 +1658,7 @@ stretchBack:
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xa4));
     call.leave64(v0, call.reg64(v0) | 0x3918ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    f[1] = call.read<uint32_t>(call.reg(s4) + 0x530);
+    f[1] = as<Vehicle>(call.reg(s4))->peelSway;
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     f[0] = call.read<uint32_t>(call.reg(v0));
@@ -1694,7 +1694,7 @@ stretchFrontLoaded:
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xa4));
     call.leave64(v0, call.reg64(v0) | 0x3918ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    f[1] = call.read<uint32_t>(call.reg(s4) + 0x530);
+    f[1] = as<Vehicle>(call.reg(s4))->peelSway;
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     f[0] = call.read<uint32_t>(call.reg(v0));
@@ -1724,7 +1724,7 @@ raise:
 raised:
     call.leave(a3, sdata->game);
     call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xa4));
-    f[1] = call.read<uint32_t>(call.reg(s4) + 0x530);
+    f[1] = as<Vehicle>(call.reg(s4))->peelSway;
     goto storeHeight;
 frontDone:
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0xd4));
@@ -1824,7 +1824,7 @@ backLeft:
     call.leave(a0, call.reg(a0) + 0x30);
     if (call.callGuest(8, kMathfAddVector, kBackRight)) return;
 backRight:
-    call.leave(a2, call.read<uint32_t>(call.reg(s4) + 0x2018));
+    call.leave(a2, as<Vehicle>(call.reg(s4))->cs);
 storeAngles:
     call.leave(a1, 0x180000);
     call.leave(v1, as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].skidMark);

@@ -3,12 +3,15 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Fx.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::Fx;
 
 // void RoofTopInitForReplay(void): puts the three rooftop animations 0x2910, 0x2911, 0x2912 (frame 1; handle in sp)
 // back to frame 0 and clears their state words at the game's +0x1a8000 + 0x29d4..0x29dc, 0x29e0..0x29e8 and
@@ -1919,7 +1922,7 @@ afterParticleElectricArcAddPair:
 afterParticleGetParticle:
     call.leave(v1, 8);
     call.leave(a3, call.reg(s2) + call.reg(s7));
-    call.write<uint32_t>(call.reg(v0) + 0x2e4c, call.reg(v1));
+    as<Fx>(call.reg(v0))->colorCount = call.reg(v1);
     call.move(a0, v0);
     call.leave(a1, 0);
     call.leave64(a2, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3)))));

@@ -19,11 +19,13 @@ using tmb::decomp::records::TheGame;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 
 // JunkyardAddToSkyList(_hierhead *)
 TMB_ROUTINE(0x144098, "JunkyardAddToSkyList__FP9_hierhead", leaf, v0)
@@ -1213,7 +1215,7 @@ afterMathfRand9:
 afterMathfRand10:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 4);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->y);
     call.leave(a0, 0xffffffce);
     call.leave(a1, 0x32);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
@@ -1222,7 +1224,7 @@ afterMathfRand10:
 afterMathfRand11:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1))->z);
     f[12] = f[22];
     f[13] = f[21];
     f[0] = bozo::fadd(ctx, f[0], f[1]);
@@ -1322,8 +1324,8 @@ afterMathfRand12:
 afterMathfRand13:
     f[2] = call.reg(v0);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     call.move(a0, sp);
     call.leave(a1, 0x3f);
     f[12] = f[21];
@@ -1349,8 +1351,8 @@ afterMathfRand14:
 afterMathfRand15:
     f[2] = call.reg(v0);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     call.move(a0, sp);
     call.leave(a1, 0x3f);
     f[12] = f[21];
@@ -1376,8 +1378,8 @@ afterMathfRand16:
 afterMathfRand17:
     f[2] = call.reg(v0);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->z);
     call.move(a0, sp);
     call.leave(a1, 0x3f);
     f[12] = f[21];

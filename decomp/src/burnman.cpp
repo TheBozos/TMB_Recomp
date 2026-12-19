@@ -13,12 +13,14 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 
 // void BurnMan::CheckCollisions(void): does nothing.
 TMB_ROUTINE(0x112cb0, "CheckCollisions__7BurnMan", leaf, none)
@@ -426,7 +428,7 @@ corpseReady:
     if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
 afterHierSetCsDrawMe:
     f[20] = 0;
-    call.write<uint8_t>(call.reg(s3) + 0xd, call.reg(s1));
+    as<HierCsPool>(call.reg(s3))->collideMe = call.reg(s1);
     call.move(a0, sp);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
@@ -436,11 +438,11 @@ afterHierSetCsDrawMe:
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
 afterParticleCreateFx:
     call.leave(s1, call.reg(s2) + 0x20);
-    call.write<uint32_t>(call.reg(s3) + 0x60, f[20]);
+    as<HierCsPool>(call.reg(s3))->pitch = f[20];
     call.leave(a0, call.reg(s3) + 0x20);
-    call.write<uint32_t>(call.reg(s3) + 0x64, f[20]);
+    as<HierCsPool>(call.reg(s3))->roll = f[20];
     call.leave(a1, call.reg(s3) + 0x60);
-    call.write<uint32_t>(call.reg(s3) + 0x68, f[20]);
+    as<HierCsPool>(call.reg(s3))->yaw = f[20];
     call.write<uint32_t>(call.reg(s2) + 0x1c, call.reg(v0));
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
@@ -467,7 +469,7 @@ afterMathfRotationFromPointToPoint:
     f[0] = call.read<uint32_t>(call.sp() + 8);
     f[12] = call.read<uint32_t>(0x4f7648); // 0.00523599f
     f[13] = call.read<uint32_t>(0x4f764c); // 0.0122173f
-    call.write<uint32_t>(call.reg(s3) + 0x68, f[0]);
+    as<HierCsPool>(call.reg(s3))->yaw = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
 afterMathfRandf:
     call.write<uint32_t>(call.reg(s2) + 0x3c, f[0]);
@@ -759,7 +761,7 @@ frames3:
     call.leave(at, 0x45610000); // 3600.0f
     f[7] = call.reg(at);
     f[1] = bozo::fadd(ctx, f[2], f[1]);
-    f[5] = call.read<uint32_t>(call.reg(s3) + 0x18);
+    f[5] = as<HierCsPool>(call.reg(s3))->positionZ;
     f[3] = bozo::fadd(ctx, f[2], f[3]);
     f[4] = bozo::fmul(ctx, f[0], f[6]);
     f[1] = bozo::fadd(ctx, f[1], f[1]);
@@ -779,7 +781,7 @@ frames3:
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[5] = bozo::fadd(ctx, f[5], f[0]);
-    call.write<uint32_t>(call.reg(s3) + 0x18, f[5]);
+    as<HierCsPool>(call.reg(s3))->positionZ = f[5];
 checkSpeed:
     call.leave(v0, as<TheGame>(call.reg(s2) - 0x1aace0)->burnMan0Fields);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 601);
@@ -1156,9 +1158,9 @@ lift:
     if (call.callGuest(8, kSinf, kSine)) return;
 sine:
     f[0] = f[0] & 0x7FFFFFFFu;
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0x18);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s1) + 0x10)->z);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s1) + 0x18, f[1]);
+    as<FVector>(call.reg(s1) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
 done:
     return finish();
 }

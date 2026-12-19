@@ -10,10 +10,12 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::FVector;
 
 // addOccupant__12AttractPointP7Vehicle
 TMB_ROUTINE(0x108af8, "addOccupant__12AttractPointP7Vehicle", leaf, v0)
@@ -896,7 +898,7 @@ TMB_ROUTINE(0x108c60, "attractGetGroupTestPointIsIn__15AttractorPointsP8_fvector
     call.leave(s7, call.reg(s2) + 8);
     call.leave(v0, call.reg(s5) << 2);
 group:
-    f[1] = call.read<uint32_t>(call.reg(s3) + 8);
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
     call.leave(v0, call.reg(fp) + call.reg(v0));
     call.leave(s4, call.read<uint32_t>(call.reg(v0)));
     call.leave(v1, call.reg(s4) << 2);
@@ -932,13 +934,13 @@ angleSet:
 rotated:
     call.leave(v0, call.read<uint32_t>(call.reg(s1)));
     call.move(a1, s0);
-    f[1] = call.read<uint32_t>(call.reg(s3));
+    f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
     call.move(a0, sp);
     f[0] = call.read<uint32_t>(call.reg(v0));
     call.leave(a2, call.sp() + 0x50);
-    f[2] = call.read<uint32_t>(call.reg(s3) + 4);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    f[3] = call.read<uint32_t>(call.reg(s3) + 8);
+    f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
     call.write<uint32_t>(call.sp() + 0x40, f[1]);
     f[0] = call.read<uint32_t>(call.reg(v0) + 4);
     call.write<uint32_t>(call.sp() + 0x48, f[3]);
@@ -976,7 +978,7 @@ local:
     goto done;
 unrotated:
     f[1] = call.read<uint32_t>(call.reg(v1));
-    f[2] = call.read<uint32_t>(call.reg(s3));
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->x);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
     if (!bozo::fcond(ctx))
     {
@@ -990,7 +992,7 @@ unrotated:
     if (!bozo::fcond(ctx))
         goto checkCount;
     f[1] = call.read<uint32_t>(call.reg(v1) + 4);
-    f[2] = call.read<uint32_t>(call.reg(s3) + 4);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->y);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
     if (!bozo::fcond(ctx))
         goto checkCount;
@@ -1889,22 +1891,22 @@ turned:
     f[1] = as<TheGame>(call.reg(s1) - 0x15d670)->attractGroups[18].x;
     f[2] = call.read<uint32_t>(call.sp() + 0x54);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s2), f[1]);
+    as<FVector>(call.reg(s2))->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = as<TheGame>(call.reg(s1) - 0x15d670)->attractGroups[18].y;
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    call.write<uint32_t>(call.reg(s2) + 4, f[0]);
+    as<FVector>(call.reg(s2))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = as<TheGame>(call.reg(s1) - 0x15d670)->attractGroups[18].z;
-    call.write<uint32_t>(call.reg(s2) + 8, f[1]);
+    as<FVector>(call.reg(s2))->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     goto done;
 unrotated:
     f[0] = call.read<uint32_t>(call.reg(s1));
     f[0] = bozo::fadd(ctx, f[0], f[21]);
-    call.write<uint32_t>(call.reg(s2), f[0]);
+    as<FVector>(call.reg(s2))->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     f[1] = call.read<uint32_t>(call.reg(s1) + 4);
     f[1] = bozo::fadd(ctx, f[1], f[22]);
-    call.write<uint32_t>(call.reg(s2) + 4, f[1]);
+    as<FVector>(call.reg(s2))->y = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     f[0] = call.read<uint32_t>(call.reg(s1) + 8);
-    call.write<uint32_t>(call.reg(s2) + 8, f[0]);
+    as<FVector>(call.reg(s2))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x80));

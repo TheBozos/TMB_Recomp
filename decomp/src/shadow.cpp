@@ -188,7 +188,7 @@ afterReport:
     call.leave64(ra, call.read<uint64_t>(call.sp()));
     goto done;
 markRecord:
-    call.leave(v0, call.read<uint16_t>((call.reg(a1) + 0xa)));
+    call.leave(v0, as<hiergroup>(call.reg(a1))->flags);
     call.leave64(v0, call.reg64(v0) | 0x4ull);
     as<hiergroup>(call.reg(a1))->flags = call.reg(v0);
     call.leave64(ra, call.read<uint64_t>(call.sp()));
@@ -298,7 +298,7 @@ afterHierSetCsDrawMe:
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfUnitMatrix, kAfterMathfUnitMatrix)) return;
 afterMathfUnitMatrix:
-    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0xa)));
+    call.leave(v0, as<hiergroup>(call.reg(s1))->flags);
     call.leave64(v0, call.reg64(v0) | 0x4ull);
     as<hiergroup>(call.reg(s1))->flags = call.reg(v0);
 done:
@@ -340,7 +340,7 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
     call.open64(0x40, {{s2, 0x20}, {s1, 0x10}, {ra, 0x30}, {s0, 0}});
     call.leave(v1, 1);
     call.move(s1, a1);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<hierhead>(call.reg(s1))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.move(s2, a0);
     if (call.reg64(v0) != call.reg64(v1))
@@ -348,7 +348,7 @@ TMB_ROUTINE(0x15e490, "shadowMinion2nd__7VehicleP9_hierhead", calls, none)
     call.move(a0, s1);
     if (call.callGuest(8, kDbGetCSForModel, kAfterDbGetCSForModel)) return;
 afterDbGetCSForModel:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x20a4));
+    call.leave(a1, as<Vehicle>(call.reg(s2))->carId);
     call.leave(s0, 0x250000);
     call.leave(v1, call.reg(s0) + 0x7b28);
     // shadowMinion;
@@ -387,7 +387,7 @@ nextQuad:
         if (call.checkpoint(32, kNextQuad)) return;
         goto nextQuad;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x20a4));
+    call.leave(a1, as<Vehicle>(call.reg(s2))->carId);
     call.leave(s0, call.reg(s0) + 0x7b28);
 show:
     call.leave(v0, call.reg(a1) << 2);
@@ -396,7 +396,7 @@ show:
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
     if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
 afterHierSetCsDrawMe:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s2))->carId);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
@@ -497,10 +497,10 @@ TMB_ROUTINE(0x15df38, "shadowUpdate__7Vehiclei", calls, none)
 checkMinion:
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20b4));
+        call.leave(v1, as<Vehicle>(call.reg(s0))->playerIndex);
         goto copyMatrix;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->carId);
     call.leave(a3, 0x140);
     call.leave(a0, 0x250000);
     call.leave(a1, 0x250000);
@@ -512,7 +512,7 @@ checkMinion:
     // shadowMinionObj;
     call.leave(a0, call.reg(v0) + call.reg(a0));
     call.leave(v1, 0x250000);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x1ec8));
+    call.leave(a2, as<Vehicle>(call.reg(s0))->turretNode_1ec8);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v1, call.reg(v1) + 0x6e30);
     // shadow2ndMinionCopy;

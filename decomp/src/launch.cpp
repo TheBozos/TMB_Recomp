@@ -8142,7 +8142,7 @@ checkFireLock:
     call.leave(v0, call.read<uint8_t>((call.reg(s6) + 0xf)));
 takeFire:
     call.write<uint32_t>(call.sp() + 0x20, call.reg(v0));
-    call.leave(v1, call.read<uint8_t>((call.reg(s0) + 0xf)));
+    call.leave(v1, as<Vehicle>(call.reg(s0) - 0x596)->prevMask100);
     call.write<uint32_t>(call.sp() + 0x24, call.reg(v1));
 checkHearse:
     call.leave(v1, as<Vehicle>(call.reg(s3))->vehicleKind);
@@ -9213,7 +9213,7 @@ kindE0Mapped:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a1, 1);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
     if (call.callGuest(8, kHierSetSwitch, kKindE0Check60)) return;
 kindE0Check60:
     call.leave(v0, as<Launcher>(call.reg(s1))->specialActive);
@@ -9836,7 +9836,7 @@ checkBack:
         call.leave(v0, call.read<uint8_t>((call.reg(s7) + 0xe)));
         goto checkForwardButton;
     }
-    call.leave(v0, call.read<uint8_t>((call.reg(fp) + 0xd)));
+    call.leave(v0, as<Vehicle>(call.reg(fp) - 0x596)->prevMask400);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x20);
@@ -10191,7 +10191,7 @@ checkForwardButton:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     if (call.reg64(v0) != 0)
         goto restoreFp;
-    call.leave(v0, call.read<uint8_t>((call.reg(fp) + 0xe)));
+    call.leave(v0, as<Vehicle>(call.reg(fp) - 0x596)->prevMask800);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x20);
@@ -11126,7 +11126,7 @@ kindE0StartedFa:
     }
     call.leave(v0, call.reg(s1) << 2);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
     call.leave(a0, call.read<uint8_t>((call.reg(v1) + 8)));
     call.leave(v0, 5);
     if (call.reg64(a0) != 0)
@@ -11338,7 +11338,7 @@ kind100Switched:
 kind100Other:
     call.leave(a1, 1);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
     if (call.callGuest(8, kHierSetSwitch, kKind100OtherShown)) return;
 kind100OtherShown:
     call.leave(v0, 1);
@@ -11440,7 +11440,7 @@ kind180Started:
     call.leave(v0, call.reg(s1) << 2);
     call.leave(a1, 1);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0xc)->weaponNode3);
     if (call.callGuest(8, kHierSetSwitch, kKind180Shown)) return;
 kind180Shown:
     call.leave(v0, call.reg(s4) - 0x2);
@@ -12009,7 +12009,7 @@ kind60Reversed:
     call.leave(v0, call.reg(s4) << 2);
     call.leave(a1, 0);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x1c)->weaponNode7);
     if (call.callGuest(8, kHierSetSwitch, kKind60SkillHidden)) return;
 kind60SkillHidden:
     call.leave(v0, 1);
@@ -12380,7 +12380,7 @@ kind140SkillHidden:
 kind140Hide:
     call.leave(a1, 0);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
     if (call.callGuest(8, kHierSetSwitch, kKind140Hidden)) return;
 kind140Hidden:
     call.leave(v0, 2);
@@ -12599,7 +12599,7 @@ kind180SkillHidden:
 kind180Hide:
     call.leave(a1, 0);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
     if (call.callGuest(8, kHierSetSwitch, kKind180Hidden)) return;
 kind180Hidden:
     call.leave(v0, 2);
@@ -16570,7 +16570,7 @@ halGetWeaponMapping:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a1, 0);
     call.leave(v0, call.reg(s4) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
     if (call.callGuest(8, kHierSetSwitch, kHalHierSetSwitch)) return;
 halHierSetSwitch:
     call.leave(s0, call.sp() + 0x20);

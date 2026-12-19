@@ -1,0 +1,52 @@
+# AmbientSoundManager: the music, ambience and streamed voices (sound.cpp: its constructor, init and update), in TheGame (+0x1b2a50).
+instances 40a5a0 d60 1
+window
+member 50 StreamingSound 15 carScreams
+member 500 StreamingSound 2 famDie
+member 5a0 StreamingSound 1 scream
+member 5f0 StreamingSound 1 nowArriving
+member 640 StreamingSound 1 sweetToothLong
+member 690 StreamingSound 1 sweetToothShort
+0 uint32_t ambientStreamPick AmbientSoundManager (at +0x1b2a50) +0: which stream at +0x500 + n * 0x50 plays
+4 uint32_t u_4 
+8 uint32_t u_8 
+c uint32_t rhythmTriggerRange AmbientSoundManager +0xc: gRhythmTriggerRange
+10 uint32_t rhythmMinVolume AmbientSoundManager +0x10: gRhythmMinVolume, the rhythm fade target
+14 uint32_t ambientMinVolume AmbientSoundManager +0x14: gAmbientMinVolume, the ambient fade target
+18 uint32_t ambientVolume AmbientSoundManager +0x18: ambient stream volume
+1c uint32_t rhythmVolume AmbientSoundManager +0x1c: rhythm stream volume
+20 uint32_t ambientPaused AmbientSoundManager +0x20: ambient stream paused
+24 uint32_t rhythmPaused AmbientSoundManager +0x24: rhythm stream paused
+28 uint32_t attritionTime (float) AmbientSoundManager +0x28: gAttritiontime
+2c uint32_t rhythmFadeUpRate (float) AmbientSoundManager +0x2c: gRhythmFadeUpRate
+30 uint32_t rhythmFadeDownRate (float) AmbientSoundManager +0x30: gRhythmFadeDownRate (rhythm fade seconds)
+34 uint32_t ambientFadeUpRate (float) AmbientSoundManager +0x34: gAmbientFadeUpRate
+38 uint32_t ambientFadeDownRate (float) AmbientSoundManager +0x38: gAmbientFadeDownRate (ambient fade seconds)
+3c uint32_t streamSlot0Free AmbientSoundManager(+0x1b2a50)+0x3c: stream voice slot 0 free (1); slots {free, stream} 8 bytes x2; updateStream frees, initAmbientSound sets 1
+40 uint32_t streamSlot0Stream slot 0's StreamingSound* (updateStream, set when a waiting stream starts); indexed slots[i] via reg-0x1b2a8c
+44 uint32_t streamSlot1Free voice slot 1 free (1); initAmbientSound sets 1
+7a0 uint32_t ambientTrackHandle AmbientSoundManager +0x7a0 ambient music track handle (0 none, -1 starting); updateAmbientFadeoutState
+7a4 uint32_t rhythmTrackHandle +0x7a4 rhythm (..EX) track handle; updateAmbientSound/updateRhythmFadeoutState
+7a8 uint32_t battleTrackHandle +0x7a8 battle (..BT) track handle; fadeBattleMusicIn
+7ac uint32_t ambientTrackSectorL +0x7ac ambient (..AM) track left VAG sector
+7b0 uint32_t ambientTrackSectorR +0x7b0 ambient track right VAG sector
+7b4 uint32_t rhythmTrackSectorL +0x7b4 rhythm track left VAG sector
+7b8 uint32_t rhythmTrackSectorR +0x7b8 rhythm track right VAG sector
+7bc uint32_t battleTrackSectorL +0x7bc battle track left VAG sector
+7c0 uint32_t battleTrackSectorR +0x7c0 battle track right VAG sector
+7c4 uint32_t streamSectorsLocated +0x7c4 set once initStreamingSoundSectorLocations ran; ctor clears
+7c8 uint32_t asylumSfxPick +0x7c8 which interior SFX of +0x880/+0x8e0/+0x940 (ASYLUM1-3) plays, mathfRand(1,3)
+7cc uint32_t hoodSfxPick +0x7cc which SFX of +0xa00/+0xa60/+0xac0 plays, mathfRand(1,3)
+7d8 uint32_t lastBattleField +0x7d8 field count of the last battle seen (updateAmbientSound battle check)
+7dc uint32_t ambientFadeOutStart +0x7dc ambient track fade-out start field
+7e0 uint32_t ambientFadeInStart +0x7e0 ambient track fade-in start field
+7e4 uint32_t rhythmFadeOutStart +0x7e4 rhythm track fade-out start field
+7e8 uint32_t rhythmFadeInStart +0x7e8 rhythm track fade-in start field
+7ec uint32_t rhythmFadingOut +0x7ec rhythm track fade-out in progress
+7f0 uint32_t ambientFadingOut +0x7f0 ambient track fade-out in progress; updateAmbientFadeoutState
+7f4 uint32_t rhythmFadingIn +0x7f4 rhythm track fade-in in progress; updateAmbientSound
+7f8 uint32_t ambientFadingIn +0x7f8 ambient track fade-in in progress
+7fc uint32_t reverbDepth (float) +0x7fc reverb depth currently applied (updateAmbientSound, snd_SetReverbDepth)
+80c uint32_t reverbTarget (float) +0x80c requested reverb depth, applied then cleared by updateAmbientSound
+4 uint32_t lastFodderScreamField field count of the last fodder car-dies scream (famDie +0x500 slots), at most one per 181 fields; initAmbientSound stamps it (VehicleSound::playFodderCarDiesScreamSound)
+8 uint32_t lastCorpseScreamField field count when a corpse last started the scream stream (+0x5a0), 360-field gap (Corpse::update); initAmbientSound stamps it

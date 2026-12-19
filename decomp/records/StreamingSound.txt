@@ -1,0 +1,14 @@
+# StreamingSound: a streamed voice or effect (0x50 bytes), the AmbientSoundManager's (sound.cpp).
+instances 40a5f0 50 20
+0 uint32_t handle carScreams[0] (StreamingSound array at +0x1b2aa0, stride 0x50, 15; DEA_AI_F/M) +0x0 stream handle; initAmbientSound clears
+4 uint32_t sector carScreams[7] +0x4 VAG disc sector (initStreamingSoundSectorLocations), passed to snd_PlayVAGStreamByLocCB
+8 uint32_t waitStart carScreams[7] +0x8 field count stamped by setState(3, waiting); updateStream times out against maxWaitSeconds
+10 uint32_t priority famDieStreams[0] +0x10 priority (slot stealing compare in updateStream)
+14 uint32_t voiceSlot carScreams[7] +0x14 voice slot index (0/1, -1 none); updateStream
+1c uint32_t mixInner carScreams[7] +0x1c inner range for calcDualMonoMixVolPan (100)
+20 uint32_t mixOuter carScreams[7] +0x20 outer range for calcDualMonoMixVolPan (350)
+24 uint32_t fadeSeconds (float) famDieStreams[0] +0x24 fade-out seconds (1.0)
+28 uint32_t maxWaitSeconds (float) carScreams[7] +0x28 seconds a waiting stream may wait for a slot (3.0); updateStream
+30 uint64_t positionXY carScreams[7] +0x30 position (_fvector, first doubleword); requestScream/updateScream copy it
+38 uint64_t positionZW carScreams[7] +0x38 position second doubleword
+40 uint32_t state carScreams[7] +0x40 _ambientSoundState (0 stopping, 1 starting, 2 playing, 3 waiting, 4 done); setState/updateStream/updateStreamingSound

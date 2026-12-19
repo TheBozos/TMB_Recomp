@@ -1,6 +1,8 @@
 // TMB decompilation: vehicle, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Launcher.h"
+using tmb::decomp::records::Launcher;
 #include "records/AiRecord.h"
 using tmb::decomp::records::AiRecord;
 #include "records/TheGame.h"
@@ -12452,7 +12454,7 @@ checkWeaponCount:
     call.leave(a0, as<Vehicle>(call.reg(s1))->launcherFireTimer);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2148));
+    call.leave(v1, as<Launcher>(call.reg(v0) + 0x213c)->delaySpecial);
     call.leave(a0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
     if (call.reg64(a0) != 0)

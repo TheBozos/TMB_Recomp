@@ -5286,7 +5286,7 @@ TMB_ROUTINE(0x1b72f0, "CreateWeapon__7WeaponsiP7VehicleT2P8_fvector", calls, non
 slot:
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(v0)));
     call.leave(v1, call.reg(a0) + call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xa0));
+    call.leave(v0, as<Weapon>(call.reg(v1) + 0xa0)->inUse);
     if (call.reg64(v0) != 0)
     {
         call.leave(s3, call.reg(s3) + 1);

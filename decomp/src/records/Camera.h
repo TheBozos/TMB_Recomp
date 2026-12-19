@@ -4,6 +4,9 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "CameraLos.h"
+#include "CameraView.h"
+#include "FVector.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -13,56 +16,83 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct Camera
     {
-        uint32_t view0Pov;                       // +0x0 Camera (game+0x14c0d0) +0: view 0 point of view (SetCameraPOV)
-        uint8_t pad0[0xe5c];
-        uint64_t view0LosResult00;               // +0xe60 Camera +0xe60: view 0 LOS result buffer start (hdResult +0); no direct use seen
-        uint64_t view0LosResult08;               // +0xe68 Camera +0xe68: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x8 (hdLosTest copies, hdTraverse)
-        uint64_t view0LosResult10;               // +0xe70 Camera +0xe70: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x10 (hdLosTest copies, hdTraverse)
-        uint64_t view0LosResult18;               // +0xe78 Camera +0xe78: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x18 (hdLosTest copies, hdTraverse)
-        uint64_t view0LosResult20;               // +0xe80 Camera +0xe80: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x20 (hdLosTest copies, hdTraverse)
-        uint64_t view0LosResult28;               // +0xe88 Camera +0xe88: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x28 (hdLosTest copies, hdTraverse)
-        uint64_t view0LosResult30;               // +0xe90 Camera +0xe90: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x30 (hdLosTest copies, hdTraverse)
-        uint64_t view0LosResult38;               // +0xe98 Camera +0xe98: view 0 LOS result buffer (+0xe60), hdResult doubleword +0x38 (hdLosTest copies, hdTraverse)
-        uint8_t pad1[0x33c4];
-        float view0BlurVecY;                     // +0x4264 Camera +0x4264: y of view 0 vector +0x4260 (motion blur offset; added to camera point in Update)
-        float view0BlurVecZ;                     // +0x4268 Camera +0x4268: z of view 0 vector +0x4260
-        uint8_t pad2[0x34];
-        uint32_t view0Cs;                        // +0x42a0 Camera +0x42a0[0]: view 0 camera cs (position +0x10); list counted by +0x43e0 (regenPed, gameUpdateAIFlags)
-        uint8_t pad3[0x1c];
-        uint32_t view0Vehicle;                   // +0x42c0 Camera +0x42c0[0]: vehicle view 0 follows (position +0x1d0; sound distance)
-        uint8_t pad4[0x1c];
-        uint32_t view0ChaseRange;                // +0x42e0 Camera +0x42e0[0]: sqrt(height^2 + distance^2) of the POV (SetCameraPOV)
-        uint8_t pad5[0xc];
-        uint32_t u_42f0;                         // +0x42f0
-        uint8_t pad6[0x8c];
-        uint32_t view0CollisionArg;              // +0x4380 Camera +0x4380[0]: float x of CheckCameraCollisions (init 0.018); Update tests it against 0
-        uint8_t pad7[0x5c];
+        uint32_t pov[4];                         // +0x0
+        uint32_t savedPov[4];                    // +0x10
+        CameraView views[4];                     // +0x20
+        CameraLos los[4];                        // +0xe60
+        uint8_t pad0[0x100];
+        FVector eyeTarget[4];                    // +0x4160
+        FVector eye[4];                          // +0x41a0
+        uint8_t pad1[0x80];
+        FVector blur[4];                         // +0x4260
+        uint32_t cs[4];                          // +0x42a0
+        uint32_t csFollowed[4];                  // +0x42b0
+        uint32_t vehicle[4];                     // +0x42c0
+        uint32_t wantedOffsetY[4];               // +0x42d0
+        uint32_t chaseRange[4];                  // +0x42e0
+        uint32_t clippedChaseRange[4];           // +0x42f0
+        uint32_t wantedOffsetZ[4];               // +0x4300
+        uint32_t transSmoother[4];               // +0x4310
+        uint32_t lookEaseRate[4];                // +0x4320
+        uint32_t pitch[4];                       // +0x4330
+        uint32_t groundLift[4];                  // +0x4340
+        uint32_t u_4350[4];                      // +0x4350
+        uint8_t pad2[0x20];
+        uint32_t collisionX[4];                  // +0x4380
+        uint32_t blurAlpha[4];                   // +0x4390
+        uint32_t blurEnlarge[4];                 // +0x43a0
+        uint32_t pitchZoom[4];                   // +0x43b0
+        uint32_t offsetY[4];                     // +0x43c0
+        uint32_t offsetZ[4];                     // +0x43d0
         uint32_t viewCount;                      // +0x43e0 Camera +0x43e0: number of player views (Camera::Update, rt, sound, vehicle loops)
-        uint8_t pad8[0x20];
-        uint32_t view0Reset;                     // +0x4404 Camera +0x4404[0]: reset flag (SetCameraToFollowVehicle sets, Update clears)
-        uint8_t pad9[0x3c];
-        uint32_t view0LosClear;                  // +0x4444 Camera +0x4444[0]: line of sight to the vehicle clear (Update)
-        uint8_t pad10[0x48];
+        uint32_t collisionA[4];                  // +0x43e4
+        uint32_t collisionB[4];                  // +0x43f4
+        uint32_t reset[4];                       // +0x4404
+        uint32_t forceRequest[4];                // +0x4414
+        uint32_t forcedPov[4];                   // +0x4424
+        uint32_t allowPov4[4];                   // +0x4434
+        uint32_t losClear[4];                    // +0x4444
+        uint32_t addHeight[4];                   // +0x4454
+        uint32_t slopeAdjust[4];                 // +0x4464
+        uint32_t groundBump[4];                  // +0x4474
+        uint8_t pad3[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(Camera) == 0x4490);
-    static_assert(offsetof(Camera, view0Pov) == 0x0);
-    static_assert(offsetof(Camera, view0LosResult00) == 0xe60);
-    static_assert(offsetof(Camera, view0LosResult08) == 0xe68);
-    static_assert(offsetof(Camera, view0LosResult10) == 0xe70);
-    static_assert(offsetof(Camera, view0LosResult18) == 0xe78);
-    static_assert(offsetof(Camera, view0LosResult20) == 0xe80);
-    static_assert(offsetof(Camera, view0LosResult28) == 0xe88);
-    static_assert(offsetof(Camera, view0LosResult30) == 0xe90);
-    static_assert(offsetof(Camera, view0LosResult38) == 0xe98);
-    static_assert(offsetof(Camera, view0BlurVecY) == 0x4264);
-    static_assert(offsetof(Camera, view0BlurVecZ) == 0x4268);
-    static_assert(offsetof(Camera, view0Cs) == 0x42a0);
-    static_assert(offsetof(Camera, view0Vehicle) == 0x42c0);
-    static_assert(offsetof(Camera, view0ChaseRange) == 0x42e0);
-    static_assert(offsetof(Camera, u_42f0) == 0x42f0);
-    static_assert(offsetof(Camera, view0CollisionArg) == 0x4380);
+    static_assert(offsetof(Camera, pov) == 0x0);
+    static_assert(offsetof(Camera, savedPov) == 0x10);
+    static_assert(offsetof(Camera, views) == 0x20);
+    static_assert(offsetof(Camera, los) == 0xe60);
+    static_assert(offsetof(Camera, eyeTarget) == 0x4160);
+    static_assert(offsetof(Camera, eye) == 0x41a0);
+    static_assert(offsetof(Camera, blur) == 0x4260);
+    static_assert(offsetof(Camera, cs) == 0x42a0);
+    static_assert(offsetof(Camera, csFollowed) == 0x42b0);
+    static_assert(offsetof(Camera, vehicle) == 0x42c0);
+    static_assert(offsetof(Camera, wantedOffsetY) == 0x42d0);
+    static_assert(offsetof(Camera, chaseRange) == 0x42e0);
+    static_assert(offsetof(Camera, clippedChaseRange) == 0x42f0);
+    static_assert(offsetof(Camera, wantedOffsetZ) == 0x4300);
+    static_assert(offsetof(Camera, transSmoother) == 0x4310);
+    static_assert(offsetof(Camera, lookEaseRate) == 0x4320);
+    static_assert(offsetof(Camera, pitch) == 0x4330);
+    static_assert(offsetof(Camera, groundLift) == 0x4340);
+    static_assert(offsetof(Camera, u_4350) == 0x4350);
+    static_assert(offsetof(Camera, collisionX) == 0x4380);
+    static_assert(offsetof(Camera, blurAlpha) == 0x4390);
+    static_assert(offsetof(Camera, blurEnlarge) == 0x43a0);
+    static_assert(offsetof(Camera, pitchZoom) == 0x43b0);
+    static_assert(offsetof(Camera, offsetY) == 0x43c0);
+    static_assert(offsetof(Camera, offsetZ) == 0x43d0);
     static_assert(offsetof(Camera, viewCount) == 0x43e0);
-    static_assert(offsetof(Camera, view0Reset) == 0x4404);
-    static_assert(offsetof(Camera, view0LosClear) == 0x4444);
+    static_assert(offsetof(Camera, collisionA) == 0x43e4);
+    static_assert(offsetof(Camera, collisionB) == 0x43f4);
+    static_assert(offsetof(Camera, reset) == 0x4404);
+    static_assert(offsetof(Camera, forceRequest) == 0x4414);
+    static_assert(offsetof(Camera, forcedPov) == 0x4424);
+    static_assert(offsetof(Camera, allowPov4) == 0x4434);
+    static_assert(offsetof(Camera, losClear) == 0x4444);
+    static_assert(offsetof(Camera, addHeight) == 0x4454);
+    static_assert(offsetof(Camera, slopeAdjust) == 0x4464);
+    static_assert(offsetof(Camera, groundBump) == 0x4474);
 }

@@ -4505,7 +4505,7 @@ element1f52:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4728, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->overheatElement = call.reg(s1);
     goto done;
 element1f4b:
     call.leave(a0, 0xa00);
@@ -4525,7 +4525,7 @@ element1f51:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x472c, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->u_8dc = call.reg(s1);
     goto done;
 element1f53:
     call.leave(a0, 0xa00);
@@ -4535,7 +4535,7 @@ element1f53:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46cc, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->livesDial = call.reg(s1);
     goto done;
 element1f56:
     call.leave(a0, 0xa00);
@@ -4545,7 +4545,7 @@ element1f56:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46d0, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->enemiesDialTens = call.reg(s1);
     goto done;
 element1f57:
     call.leave(a0, 0xa00);
@@ -4555,7 +4555,7 @@ element1f57:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46d4, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->enemiesDialOnes = call.reg(s1);
     goto done;
 element1f59:
     call.leave(a0, 0xa00);
@@ -4565,7 +4565,7 @@ element1f59:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46e0, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->enemiesCounterA = call.reg(s1);
     goto done;
 element1f58:
     call.leave(a0, 0xa00);
@@ -4575,7 +4575,7 @@ element1f58:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46d8, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->enemiesDial4to7 = call.reg(s1);
     goto done;
 element1f5a:
     call.leave(a0, 0xa00);
@@ -4585,7 +4585,7 @@ element1f5a:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46e4, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->enemiesCounter4to7 = call.reg(s1);
     goto done;
 element1f5c:
     call.leave(a0, 0xa00);
@@ -4595,7 +4595,7 @@ element1f5c:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46dc, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->enemiesDial8to9 = call.reg(s1);
     goto done;
 element1f5b:
     call.leave(a0, 0xa00);
@@ -4605,7 +4605,7 @@ element1f5b:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46e8, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->enemiesCounter8to9 = call.reg(s1);
     goto done;
 element1fa4:
     call.leave(a0, 0xa00);
@@ -4615,7 +4615,7 @@ element1fa4:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4730, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponDisplay = call.reg(s1);
     goto done;
 element1fa5:
     call.leave(a0, 0xa00);
@@ -4625,7 +4625,7 @@ element1fa5:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4734, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow0Name = call.reg(s1);
     goto done;
 element1fa6:
     call.leave(a0, 0xa00);
@@ -4635,7 +4635,7 @@ element1fa6:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4738, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow0Ones = call.reg(s1);
     goto done;
 element1fa7:
     call.leave(a0, 0xa00);
@@ -4645,7 +4645,7 @@ element1fa7:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x473c, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow0Tens = call.reg(s1);
     goto done;
 element1fa8:
     call.leave(a0, 0xa00);
@@ -4655,7 +4655,7 @@ element1fa8:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4740, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow1Name = call.reg(s1);
     goto done;
 element1fa9:
     call.leave(a0, 0xa00);
@@ -4665,7 +4665,7 @@ element1fa9:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4744, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow1Ones = call.reg(s1);
     goto done;
 element1faa:
     call.leave(a0, 0xa00);
@@ -4675,7 +4675,7 @@ element1faa:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4748, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow1Tens = call.reg(s1);
     goto done;
 element1fab:
     call.leave(a0, 0xa00);
@@ -4685,7 +4685,7 @@ element1fab:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x474c, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow2Name = call.reg(s1);
     goto done;
 element1fac:
     call.leave(a0, 0xa00);
@@ -4695,7 +4695,7 @@ element1fac:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4750, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow2Ones = call.reg(s1);
     goto done;
 element1fad:
     call.leave(a0, 0xa00);
@@ -4705,7 +4705,7 @@ element1fad:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4754, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow2Tens = call.reg(s1);
     goto done;
 element1fb1:
     call.leave(a0, 0xa00);
@@ -4715,7 +4715,7 @@ element1fb1:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4758, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow3Name = call.reg(s1);
     goto done;
 element1fb2:
     call.leave(a0, 0xa00);
@@ -4725,7 +4725,7 @@ element1fb2:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x475c, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow3Ones = call.reg(s1);
     goto done;
 element1fb3:
     call.leave(a0, 0xa00);
@@ -4735,7 +4735,7 @@ element1fb3:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4760, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow3Tens = call.reg(s1);
     goto done;
 element1fba:
     call.leave(a0, 0xa00);
@@ -4745,7 +4745,7 @@ element1fba:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4764, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow4Name = call.reg(s1);
     goto done;
 element1faf:
     call.leave(a0, 0xa00);
@@ -4755,7 +4755,7 @@ element1faf:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4768, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow4Ones = call.reg(s1);
     goto done;
 element1fb0:
     call.leave(a0, 0xa00);
@@ -4765,7 +4765,7 @@ element1fb0:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x476c, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow4Tens = call.reg(s1);
     goto done;
 element1fae:
     call.leave(a0, 0xa00);
@@ -4775,7 +4775,7 @@ element1fae:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4770, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow5Name = call.reg(s1);
     goto done;
 element1fbd:
     call.leave(a0, 0xa00);
@@ -4785,7 +4785,7 @@ element1fbd:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4774, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow5Ones = call.reg(s1);
     goto done;
 element1fbe:
     call.leave(a0, 0xa00);
@@ -4795,7 +4795,7 @@ element1fbe:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4778, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow5Tens = call.reg(s1);
     goto done;
 element1fb4:
     call.leave(a0, 0xa00);
@@ -4805,7 +4805,7 @@ element1fb4:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x477c, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow6Name = call.reg(s1);
     goto done;
 element1fb5:
     call.leave(a0, 0xa00);
@@ -4815,7 +4815,7 @@ element1fb5:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4780, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow6Ones = call.reg(s1);
     goto done;
 element1fb6:
     call.leave(a0, 0xa00);
@@ -4825,7 +4825,7 @@ element1fb6:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4784, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow6Tens = call.reg(s1);
     goto done;
 element1fb7:
     call.leave(a0, 0xa00);
@@ -4835,7 +4835,7 @@ element1fb7:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4788, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow7Name = call.reg(s1);
     goto done;
 element1fb8:
     call.leave(a0, 0xa00);
@@ -4845,7 +4845,7 @@ element1fb8:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x478c, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow7Ones = call.reg(s1);
     goto done;
 element1fb9:
     call.leave(a0, 0xa00);
@@ -4855,7 +4855,7 @@ element1fb9:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4790, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow7Tens = call.reg(s1);
     goto done;
 element1fbb:
     call.leave(a0, 0xa00);
@@ -4865,7 +4865,7 @@ element1fbb:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x4794, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow8Name = call.reg(s1);
     goto done;
 element1fbc:
     call.leave(a0, 0xa00);
@@ -4875,7 +4875,7 @@ element1fbc:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47a0, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow9Name = call.reg(s1);
     goto done;
 element1fc9:
     call.leave(a0, 0xa00);
@@ -4885,7 +4885,7 @@ element1fc9:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47d8, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIconOnes = call.reg(s1);
     goto done;
 element1fca:
     call.leave(a0, 0xa00);
@@ -4895,7 +4895,7 @@ element1fca:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47d4, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIconTens = call.reg(s1);
     goto done;
 element1fcb:
     call.leave(a0, 0xa00);
@@ -4905,7 +4905,7 @@ element1fcb:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47ec, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->radarArrowAhead = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(s1)));
     goto done;
 element1fcc:
     call.leave(a0, 0xa00);
@@ -4915,7 +4915,7 @@ element1fcc:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47f0, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->radarArrowBehind = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(s1)));
     goto done;
 element1fce:
     call.leave(a0, 0xa00);
@@ -4925,7 +4925,7 @@ element1fce:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47f4, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->radarArrowRight = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(s1)));
     goto done;
 element1fcd:
     call.leave(a0, 0xa00);
@@ -4935,7 +4935,7 @@ element1fcd:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47f8, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->radarArrowLeft = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(s1)));
     goto done;
 element1fbf:
     call.leave(a0, 0xa00);
@@ -4945,7 +4945,7 @@ element1fbf:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47ac, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIcon0 = call.reg(s1);
     goto done;
 element1fc0:
     call.leave(a0, 0xa00);
@@ -4955,7 +4955,7 @@ element1fc0:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47b0, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIcon1 = call.reg(s1);
     goto done;
 element1fc1:
     call.leave(a0, 0xa00);
@@ -4965,7 +4965,7 @@ element1fc1:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47b4, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIcon2 = call.reg(s1);
     goto done;
 element1fc3:
     call.leave(a0, 0xa00);
@@ -4975,7 +4975,7 @@ element1fc3:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47b8, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIcon3 = call.reg(s1);
     goto done;
 element1fc6:
     call.leave(a0, 0xa00);
@@ -4985,7 +4985,7 @@ element1fc6:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47bc, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIcon4 = call.reg(s1);
     goto done;
 element1fc2:
     call.leave(a0, 0xa00);
@@ -4995,7 +4995,7 @@ element1fc2:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47c0, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIcon5 = call.reg(s1);
     goto done;
 element1fc4:
     call.leave(a0, 0xa00);
@@ -5005,7 +5005,7 @@ element1fc4:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47c4, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIcon6 = call.reg(s1);
     goto done;
 element1fc5:
     call.leave(a0, 0xa00);
@@ -5015,7 +5015,7 @@ element1fc5:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47c8, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIcon7 = call.reg(s1);
     goto done;
 element1fc7:
     call.leave(a0, 0xa00);
@@ -5025,7 +5025,7 @@ element1fc7:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47cc, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIcon8 = call.reg(s1);
     goto done;
 element1fc8:
     call.leave(a0, 0xa00);
@@ -5035,7 +5035,7 @@ element1fc8:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x47d0, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponIcon9 = call.reg(s1);
     goto done;
 element2018:
     call.leave(a0, 0xa00);
@@ -5060,7 +5060,7 @@ healthBar:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46b8, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->healthBarSwitch = call.reg(s1);
     goto done;
 healthNotKind6:
     call.leave(a0, 0x4e0000);
@@ -5075,12 +5075,12 @@ healthNotKind6:
     call.leave(a0, call.reg(a0) + 0x20);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x46a8, call.reg(s1));
+    as<Hud>(call.reg(v0) + 0x3e50)->healthBar = call.reg(s1);
     f[0] = call.read<uint32_t>(call.reg(a0) + 8);
-    call.write<uint32_t>(call.reg(v0) + 0x46ec, f[0]);
+    as<Hud>(call.reg(v0) + 0x3e50)->healthBarPos = f[0];
     f[1] = call.read<uint32_t>(call.reg(a0) + 0x14);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x46f0, f[0]);
+    as<Hud>(call.reg(v0) + 0x3e50)->healthBarLength = f[0];
     goto done;
 healthWrong:
     call.leave(a0, call.reg(a0) + 0x69a0);
@@ -5100,7 +5100,7 @@ turboBar:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46bc, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->turboBarSwitch = call.reg(s1);
     goto done;
 turboNotKind6:
     call.leave(a0, 0x4e0000);
@@ -5115,12 +5115,12 @@ turboNotKind6:
     call.leave(a0, call.reg(a0) + 0x20);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x46ac, call.reg(s1));
+    as<Hud>(call.reg(v0) + 0x3e50)->turboBar = call.reg(s1);
     f[0] = call.read<uint32_t>(call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x46f4, f[0]);
+    as<Hud>(call.reg(v0) + 0x3e50)->turboBarRight = f[0];
     f[1] = call.read<uint32_t>(call.reg(a0) + 0xc);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x46f8, f[0]);
+    as<Hud>(call.reg(v0) + 0x3e50)->turboBarWidth = f[0];
     goto done;
 turboWrong:
     call.leave(a0, call.reg(a0) + 0x69c0);
@@ -5140,7 +5140,7 @@ energyBar:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46c0, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->energyBarSwitch = call.reg(s1);
     goto done;
 energyNotKind6:
     call.leave(a0, 0x4e0000);
@@ -5155,12 +5155,12 @@ energyNotKind6:
     call.leave(a0, call.reg(a0) + 0x20);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x46b0, call.reg(s1));
+    as<Hud>(call.reg(v0) + 0x3e50)->energyBar = call.reg(s1);
     f[0] = call.read<uint32_t>(call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x46fc, f[0]);
+    as<Hud>(call.reg(v0) + 0x3e50)->energyBarRight = f[0];
     f[1] = call.read<uint32_t>(call.reg(a0) + 0xc);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x4700, f[0]);
+    as<Hud>(call.reg(v0) + 0x3e50)->energyBarWidth = f[0];
     goto done;
 energyWrong:
     call.leave(a0, call.reg(a0) + 0x69e0);
@@ -5180,7 +5180,7 @@ enemyHealthBar:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x46c4, call.reg(s1));
+    as<Hud>(call.reg(v1) + 0x3e50)->enemyHealthBarSwitch = call.reg(s1);
     goto done;
 enemyNotKind6:
     call.leave(a0, 0x4e0000);
@@ -5195,12 +5195,12 @@ enemyNotKind6:
     call.leave(a0, call.reg(a0) + 0x20);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x46b4, call.reg(s1));
+    as<Hud>(call.reg(v0) + 0x3e50)->enemyHealthBar = call.reg(s1);
     f[0] = call.read<uint32_t>(call.reg(a0));
-    call.write<uint32_t>(call.reg(v0) + 0x4704, f[0]);
+    as<Hud>(call.reg(v0) + 0x3e50)->enemyHealthBarPos = f[0];
     f[1] = call.read<uint32_t>(call.reg(a0) + 0xc);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x4708, f[0]);
+    as<Hud>(call.reg(v0) + 0x3e50)->enemyHealthBarLength = f[0];
     goto done;
 enemyWrong:
     call.leave(a0, call.reg(a0) + 0x6a00);
@@ -8262,18 +8262,18 @@ hideRearObjects:
     call.leave(a2, call.reg(a2) - 0x1);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4424));
+    call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->specialAimCs);
     call.write<uint8_t>(call.reg(v1) + 0xc, 0);
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4428));
+    call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->specialMarkerCs);
     call.write<uint8_t>(call.reg(v1) + 0xc, 0);
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(a1, call.reg(a1) + 0xa00);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x442c));
+    call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->spectreLockOnCs);
     call.write<uint8_t>(call.reg(v1) + 0xc, 0);
     if (call.reg64(a2) != 0)
     {
@@ -8536,17 +8536,17 @@ hidePlayer:
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v0, call.reg(v0) + call.reg(a3));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4424));
+    call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->specialAimCs);
     call.write<uint8_t>(call.reg(v1) + 0xc, 0);
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v0, call.reg(v0) + call.reg(a3));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4428));
+    call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->specialMarkerCs);
     call.write<uint8_t>(call.reg(v1) + 0xc, 0);
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v0, call.reg(v0) + call.reg(a3));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x442c));
+    call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->spectreLockOnCs);
     call.write<uint8_t>(call.reg(v1) + 0xc, 0);
     if (call.reg64(a1) != 0)
     {
@@ -10478,8 +10478,8 @@ markerDiamond:
     as<Hud>(call.reg(s1))->qwCount = call.reg(v1);
     call.leave(a0, call.reg(a0) + call.reg(s2));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
-    call.leave(v1, call.read<uint32_t>(call.reg(t1) + 0x20));
-    call.leave(a1, call.read<uint32_t>(call.reg(t3) + 0x1b0));
+    call.leave(v1, as<Hud>(call.reg(t1) - 0x1c)->blipX7);
+    call.leave(a1, as<Hud>(call.reg(t3) - 0x1c)->blipY7);
     tmb::decomp::lifted::st128(call, call.reg(a0), &call.ctx->r[v0]);
     call.leave(s5, call.reg(t2) + call.reg(v1));
     call.leave(v1, call.reg(s5) - 0x48);

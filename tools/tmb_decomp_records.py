@@ -56,7 +56,7 @@ class Source:
 
 
 def spec(path):
-    s = {'fields': {}, 'members': [], 'window': False}
+    s = {'fields': {}, 'members': [], 'arrays': [], 'window': False}
     for line in open(path, encoding='utf-8'):
         line = line.split('#')[0].rstrip()
         if not line.strip():
@@ -69,6 +69,9 @@ def spec(path):
         elif w[0] == 'member':  # member <offset> <Class> <count> <name>: other records inside this one
             o, c, rest = w[1], w[2], w[3].split()
             s['members'].append((int(o, 16), c, int(rest[0], 0), rest[1]))
+        elif w[0] == 'array':  # array <offset> <type> <name> <count>: a table of one type, indexed
+            o, t, rest = w[1], w[2], w[3].split()
+            s['arrays'].append((int(o, 16), t, rest[0], int(rest[1], 0)))
         elif w[0] == 'window':  # its fields are reached from any register into it (not only from its start)
             s['window'] = True
         else:  # <offset> <type> <name> [comment]
@@ -126,7 +129,29 @@ def size_of(t):
 
 
 def members(s):
-    return [(o, o + count * spec(os.path.join('decomp', 'records', c + '.txt'))['size']) for o, c, count, _ in s['members']]
+    return [(o, o + count * spec(os.path.join('decomp', 'records', c + '.txt'))['size']) for o, c, count, _ in s['members']] + \
+        [(o, o + count * SIZES[t]) for o, t, _, count in s['arrays']]
+
+
+LAYOUTS = {}  # class -> (spec, fields), for the paths into members
+
+
+def resolve(cls, rel):
+    """The access path to the byte offset rel in cls (`grip`, `pov[2]`, `vehicles[3].grip`), its template (indexes
+    blanked: the same for every element) and its leaf type; None where no field starts there."""
+    s, fields = LAYOUTS[cls]
+    for o, t, name, count in s['arrays']:
+        n = SIZES[t]
+        if o <= rel < o + count * n:
+            return ('%s[%d]' % (name, (rel - o) // n), name + '[]', t) if (rel - o) % n == 0 else None
+    for o, c, count, name in s['members']:
+        n = LAYOUTS[c][0]['size']
+        if o <= rel < o + count * n:
+            sub = resolve(c, (rel - o) % n)
+            return sub and ('%s[%d].%s' % (name, (rel - o) // n, sub[0]), '%s[].%s' % (name, sub[1]), sub[2])
+    if rel in fields and not fields[rel][0].startswith('uint8_t['):
+        return fields[rel][1], fields[rel][1], fields[rel][0]
+    return None
 
 
 def layout(cls, s, sites, src):
@@ -186,6 +211,7 @@ def header(cls, s, fields):
     at, pad = 0, 0
     items = [(off, (t, name, note)) for off, (t, name, note) in fields.items()]
     items += [(o, ('member', name, '%s[%d]' % (c, count))) for o, c, count, name in s['members']]
+    items += [(o, ('member', name, '%s[%d]' % (t, count))) for o, t, name, count in s['arrays']]
     for off, (t, name, note) in sorted(items):
         if off > at:
             out.append('        uint8_t pad%d[0x%x];' % (pad, off - at))
@@ -193,7 +219,7 @@ def header(cls, s, fields):
         if t == 'member':
             c, count = note[:-1].split('[')
             out.append('        %-40s // +0x%x' % ('%s %s[%s];' % (c, name, count), off))
-            at = off + int(count) * spec(os.path.join('decomp', 'records', c + '.txt'))['size']
+            at = off + int(count) * (SIZES[c] if c in SIZES else spec(os.path.join('decomp', 'records', c + '.txt'))['size'])
             continue
         m = re.match(r'uint8_t\[(\d+)\]', t)
         decl = ('uint8_t %s[%s];' % (name, m[1])) if m else '%s %s;' % (t, name)
@@ -202,7 +228,8 @@ def header(cls, s, fields):
     if s['size'] > at:
         out.append('        uint8_t pad%d[0x%x];' % (pad, s['size'] - at))
     out += ['    };', '#pragma pack(pop)', '    static_assert(sizeof(%s) == 0x%x);' % (cls, s['size'])]
-    for off, name in sorted([(o, n) for o, (t, n, _) in fields.items()] + [(o, n) for o, _, _, n in s['members']]):
+    for off, name in sorted([(o, n) for o, (t, n, _) in fields.items()] + [(o, n) for o, _, _, n in s['members']] +
+                            [(o, n) for o, _, n, _ in s['arrays']]):
         out.append('    static_assert(offsetof(%s, %s) == 0x%x);' % (cls, name, off))
     out += ['}', '']
     return '\n'.join(out)
@@ -235,16 +262,23 @@ def rewrites(cls, s, fields, sites, src):
         ty, off = m[3], int(a[2], 0)
         bases = {x - off for x in site['addresses']}
         shift = 0
-        if s['window']:  # one base, anywhere: as<Class>(reg - (base - start)) takes the same address
+        path = indexed(cls, s, site, off)
+        if path:  # a table's element (or one field across instances): the first one's path, from its base
+            name, ft, shift = path
+            off = None
+        elif s['window']:  # one base, anywhere: as<Class>(reg - (base - start)) takes the same address
             if len(bases) != 1 or not all(instance(s, x) for x in site['addresses']):
                 continue
             shift = bases.pop() - s['start']
             off += shift
         elif not all(instance(s, b) and instance(s, b)[1] == 0 for b in bases):
             continue
-        if off not in fields or SIZES.get(ty) != site['size']:
+        if off is not None:
+            if off not in fields or SIZES.get(ty) != site['size']:
+                continue
+            ft, name, _ = fields[off]
+        elif SIZES.get(ty) != site['size']:
             continue
-        ft, name, _ = fields[off]
         if ft.startswith('uint8_t[') or SIZES.get(ft) != SIZES[ty]:
             continue
         lifted = m[2] is not None
@@ -276,6 +310,25 @@ def rewrites(cls, s, fields, sites, src):
     return out
 
 
+def indexed(cls, s, site, off):
+    """A site whose addresses are all one field of the class's tables (or members): (path, type, shift), the path of
+    the lowest address and the shift from the register to that address's instance (reg - shift + path = reg + off)."""
+    where = [instance(s, a) for a in site['addresses']]
+    if None in where:
+        return None
+    rs = [resolve(cls, r) for _, r in where]
+    if None in rs or len({r[1] for r in rs}) != 1:
+        return None
+    shifts = {(a - off) - (s['start'] + k * s['stride']) for a, (k, _) in zip(site['addresses'], where)}
+    if len(shifts) != 1 and '[' not in rs[0][1]:
+        return None  # one field from registers at different places in its instances
+    lo = min(site['addresses'])
+    k, rel = instance(s, lo)
+    path, _, t = resolve(cls, rel)
+    inst = s['start'] + k * s['stride']
+    return path, t, (lo - off) - inst
+
+
 def split_args(args):
     parts, depth, cur = [], 0, ''
     for c in args:
@@ -301,12 +354,22 @@ def apply(paths):
         cls = os.path.splitext(os.path.basename(spec_path))[0]
         s = spec(spec_path)
         fields = layout(cls, s, sites, src)
+        LAYOUTS[cls] = (s, fields)
         os.makedirs(os.path.join('decomp', 'src', 'records'), exist_ok=True)
         open(os.path.join('decomp', 'src', 'records', cls + '.h'), 'w', encoding='utf-8', newline='\n').write(
             header(cls, s, fields))
+    for cls in sorted(LAYOUTS, key=lambda c: LAYOUTS[c][0]['size']):  # the innermost record takes a site
+        s, fields = LAYOUTS[cls]
         for (f, line, col), e in rewrites(cls, s, fields, sites, src).items():
+            if (line, col) in edits[f]:
+                continue
             edits[f][(line, col)] = (cls, e)
             total[cls] += 1
+    for f, es in edits.items():  # a site inside another's call (two records'): the inner one only
+        for (line, col), (cls, (a, b, _)) in list(es.items()):
+            if any(l2 == line and a <= a2 and b2 <= b and (a2, b2) != (a, b) for (l2, _), (_, (a2, b2, _)) in es.items()):
+                del es[(line, col)]
+                total[cls] -= 1
     for f, es in edits.items():
         raw = open(f, encoding='utf-8', newline='').read()
         lines = raw.split('\n')  # each keeps its own '\r', if any: the file's line endings stay as they are
@@ -354,7 +417,7 @@ def rename(cls, names, paths):
     renames = {}
     with open(spec_path, 'a', encoding='utf-8') as out:
         for off, (t, name, note) in sorted(new.items()):
-            if off in s['fields'] or off not in current:
+            if (off in s['fields'] and not s['fields'][off][1].startswith('u_')) or off not in current:
                 continue
             old_t, old_name, _ = current[off]
             # The type stays the header's: the rewritten accesses move the field's bits as that type (a word the code

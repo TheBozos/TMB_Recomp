@@ -4763,7 +4763,7 @@ havePoint:
 vehicle:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.move(a1, s3);
-    call.leave(s0, as<Camera>(call.reg(v1))->view0Cs);
+    call.leave(s0, as<Camera>(call.reg(v1))->cs[0]);
     call.leave(a0, call.reg(s0) + 0x10);
     if (call.callGuest(8, kMathfDist2Squared, kMeasured)) return;
 measured:

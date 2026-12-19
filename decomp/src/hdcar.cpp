@@ -1,5 +1,9 @@
 // TMB decompilation: hdcar. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/Vehicle.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -4805,7 +4809,7 @@ afterCheckFixedPoint:
     call.move(point, fp);
     call.leave(v1, sdata->hdCsTestPts_4fbe78);
     call.leave(a0, static_cast<int64_t>(call.reg64(point)) < static_cast<int64_t>(call.reg64(v0)));
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    as<Vehicle>(call.reg(v1) - 0x780)->testPointCount = call.reg(v0);
     if (call.reg64(a0) == 0)
         goto restore;
     call.move(a0, point);
@@ -5810,7 +5814,7 @@ fixedPointChecked:
     call.leave(v1, sdata->hdCsTestPts_4fbe78);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x114));
     call.leave(a0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0)));
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    as<Vehicle>(call.reg(v1) - 0x780)->testPointCount = call.reg(v0);
     if (call.reg64(a0) == 0)
         goto restore;
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x114));
@@ -9223,7 +9227,7 @@ afterFixedPoint:
     call.move(k, s5);
     call.leave(v1, sdata->hdCsTestPts_4fbe78);
     call.leave(a0, static_cast<int64_t>(call.reg64(k)) < static_cast<int64_t>(call.reg64(v0)));
-    call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
+    as<Vehicle>(call.reg(v1) - 0x780)->testPointCount = call.reg(v0);
     if (call.reg64(a0) == 0)
         goto restore;
 nextAddedPoint:

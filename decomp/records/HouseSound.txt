@@ -1,0 +1,4 @@
+# HouseSound: the house loop (sound.cpp), in TheGame (+0x1b38a0).
+instances 40b3f0 8 1
+0 uint32_t active HouseSound (+0x1b38a0) +0x0 loop on (initHouseSound 1); no matched access
+4 uint32_t handle HouseSound +0x4 loop handle

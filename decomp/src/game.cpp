@@ -5046,22 +5046,22 @@ checkCopy:
         call.leave(v0, as<TheGame>(call.reg(s7) - 0x1b0000)->vehicleCount);
         goto nextTires;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x510));
+    call.leave(a1, as<Vehicle>(call.reg(s2) - 0x270)->testModel);
     call.move(a0, s2);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x6f0));
+    call.leave(a1, as<Vehicle>(call.reg(s3) - 0x90)->testModel);
     call.move(a0, s3);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1)) return;
 afterMathfCopyMatrix1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s4) + 0x1db8));
+    call.leave(a1, as<Vehicle>(call.reg(s4) - 0x260)->cs);
     call.move(a0, s4);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 0x1fc8));
+    call.leave(a1, as<Vehicle>(call.reg(s5) - 0x50)->cs);
     call.move(a0, s5);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2)) return;
@@ -10011,7 +10011,7 @@ TMB_ROUTINE(0x132498, "gameUpdateAIFlags__7TheGame", calls, none)
     as<TheGame>(call.reg(a1) - 0x1b0000)->aiRoundRobinIndex = call.reg(v0);
     call.leave(v1, call.reg(a2) + call.reg(s4));
     call.leave(v1, call.reg(v1) + call.reg(t0));
-    call.write<uint32_t>(call.reg(v1) + 0x2f8c, 0);
+    as<AiRecord>(call.reg(v1) + 0x2990)->losCheckThisFrame = 0;
     if (call.reg64(a0) != 0)
         goto nextCar;
     as<TheGame>(call.reg(a1) - 0x1b0000)->aiRoundRobinIndex = 0;
@@ -10030,7 +10030,7 @@ nextCar:
     call.leave(v1, as<Camera>(call.reg(a2) - 0x3f30)->viewCount);
     call.leave(v0, call.reg(v0) + call.reg(t0));
     as<Vehicle>(call.reg(s1))->nearestPlayerDist = f[0];
-    call.write<uint32_t>(call.reg(v0) + 0x2f8c, call.reg(a0));
+    as<AiRecord>(call.reg(v0) + 0x2990)->losCheckThisFrame = call.reg(a0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto judge;
     call.leave(v0, 0x1b0000);

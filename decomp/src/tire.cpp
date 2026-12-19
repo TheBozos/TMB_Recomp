@@ -2176,7 +2176,7 @@ L18a010:
         call.leave(v1, 1);
         goto L18a05c;
     }
-    call.write<uint32_t>(call.reg(s0) + 0x38, f[4]);
+    as<Vehicle>(call.reg(s0) - 0x1a90)->tire0PositionZ = f[4];
     goto L18a05c;
 L18a058:
     call.leave(v1, 1);
@@ -2217,7 +2217,7 @@ L18a0a0:
     if (!bozo::fcond(ctx))
         goto L18a0e8;
     call.leave(v0, call.read<uint16_t>((call.reg(s4) + 0x1e)));
-    call.write<uint32_t>(call.reg(s0) + 0xc8, call.reg(s7));
+    as<Vehicle>(call.reg(s0) - 0x1c70)->u_1d38 = call.reg(s7);
     call.leave(v0, call.reg(v0) - 0x12c9);
     call.leave(v0, call.reg64(v0) < 0x2ull);
     as<Vehicle>(call.reg(s3))->tireTestOnly = call.reg(s7);
@@ -2297,7 +2297,7 @@ L18a1ac:
 L18a1b0:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xb8));
+        call.leave(v0, as<Vehicle>(call.reg(s0) - 0x1c70)->tire2InAir);
         goto L18a2e0;
     }
     call.leave(v0, call.read<uint16_t>((call.reg(s4) + 0x1e)));
@@ -2413,7 +2413,7 @@ L18a2e0:
         f[2] = call.read<uint32_t>(call.reg(s3) + 0x2cc);
         goto L18a334;
     }
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x60);
+    f[1] = as<Vehicle>(call.reg(s0) - 0x1b80)->tire1FallTime;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[1]));
     if (!bozo::fcond(ctx))
     {
@@ -2423,22 +2423,22 @@ L18a2e0:
     f[0] = as<Vehicle>(call.reg(s3))->frameTime;
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x60, f[0]);
+    as<Vehicle>(call.reg(s0) - 0x1b80)->tire1FallTime = f[0];
     f[2] = as<Vehicle>(call.reg(s3))->speedRatio;
 L18a334:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[26], f[2]));
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x64);
+    f[0] = as<Vehicle>(call.reg(s0) - 0x1b80)->tire1FallDrop;
     if (!bozo::fcond(ctx))
         goto L18a34c;
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
 L18a34c:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x68);
+    f[1] = as<Vehicle>(call.reg(s0) - 0x1b80)->tire1DeltaZ;
     f[0] = bozo::fmul(ctx, f[0], f[2]);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xc4));
+    call.leave(v1, as<Vehicle>(call.reg(s0) - 0x1b80)->tire1Jumping);
     f[1] = bozo::fmul(ctx, f[1], f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x64, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x68, f[1]);
+    as<Vehicle>(call.reg(s0) - 0x1b80)->tire1FallDrop = f[0];
+    as<Vehicle>(call.reg(s0) - 0x1b80)->tire1DeltaZ = f[1];
     goto L18a42c;
 L18a368:
     f[6] = call.read<uint32_t>(call.reg(s0) + 0x68);

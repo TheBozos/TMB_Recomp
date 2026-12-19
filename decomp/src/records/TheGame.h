@@ -5,14 +5,20 @@
 
 #include "tmb/decomp/guest.h"
 #include "AiRecord.h"
+#include "AmbientSoundManager.h"
 #include "AttractPed.h"
 #include "Camera.h"
+#include "CarRevealSound.h"
+#include "CloudSound.h"
 #include "Combo.h"
 #include "Driver.h"
 #include "Helicopter.h"
+#include "HouseSound.h"
 #include "Hud.h"
+#include "PizzaManSound.h"
 #include "Vehicle.h"
 #include "Weapon.h"
+#include "WindSound.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -285,244 +291,52 @@ namespace tmb::decomp::records
         uint32_t junkyardCs;                     // +0x1b2a3c junkyard: cs made for node 0x2717 sub 0 (JunkyardInit)
         uint32_t junkyardNode2;                  // +0x1b2a40 junkyard: node 0x2717 sub 2 (JunkyardInit)
         uint8_t pad76[0xc];
-        uint32_t ambientStreamPick;              // +0x1b2a50 AmbientSoundManager (at +0x1b2a50) +0: which stream at +0x500 + n * 0x50 plays
-        uint32_t u_1b2a54;                       // +0x1b2a54
-        uint32_t u_1b2a58;                       // +0x1b2a58
-        uint32_t rhythmTriggerRange;             // +0x1b2a5c AmbientSoundManager +0xc: gRhythmTriggerRange
-        uint32_t rhythmMinVolume;                // +0x1b2a60 AmbientSoundManager +0x10: gRhythmMinVolume, the rhythm fade target
-        uint32_t ambientMinVolume;               // +0x1b2a64 AmbientSoundManager +0x14: gAmbientMinVolume, the ambient fade target
-        uint32_t ambientVolume;                  // +0x1b2a68 AmbientSoundManager +0x18: ambient stream volume
-        uint32_t rhythmVolume;                   // +0x1b2a6c AmbientSoundManager +0x1c: rhythm stream volume
-        uint32_t ambientPaused;                  // +0x1b2a70 AmbientSoundManager +0x20: ambient stream paused
-        uint32_t rhythmPaused;                   // +0x1b2a74 AmbientSoundManager +0x24: rhythm stream paused
-        uint32_t attritionTime;                  // +0x1b2a78 (float) AmbientSoundManager +0x28: gAttritiontime
-        uint32_t rhythmFadeUpRate;               // +0x1b2a7c (float) AmbientSoundManager +0x2c: gRhythmFadeUpRate
-        uint32_t rhythmFadeDownRate;             // +0x1b2a80 (float) AmbientSoundManager +0x30: gRhythmFadeDownRate (rhythm fade seconds)
-        uint32_t ambientFadeUpRate;              // +0x1b2a84 (float) AmbientSoundManager +0x34: gAmbientFadeUpRate
-        uint32_t ambientFadeDownRate;            // +0x1b2a88 (float) AmbientSoundManager +0x38: gAmbientFadeDownRate (ambient fade seconds)
-        uint32_t streamSlot0Free;                // +0x1b2a8c AmbientSoundManager(+0x1b2a50)+0x3c: stream voice slot 0 free (1); slots {free, stream} 8 bytes x2; updateStream frees, initAmbientSound sets 1
-        uint32_t streamSlot0Stream;              // +0x1b2a90 slot 0's StreamingSound* (updateStream, set when a waiting stream starts); indexed slots[i] via reg-0x1b2a8c
-        uint32_t streamSlot1Free;                // +0x1b2a94 voice slot 1 free (1); initAmbientSound sets 1
-        uint8_t pad77[0x8];
-        uint32_t carScream0Handle;               // +0x1b2aa0 carScreams[0] (StreamingSound array at +0x1b2aa0, stride 0x50, 15; DEA_AI_F/M) +0x0 stream handle; initAmbientSound clears
-        uint8_t pad78[0x22c];
-        uint32_t carScream7Handle;               // +0x1b2cd0 carScreams[7] +0x0 sound handle (0 none, -1 starting); no matched access
-        uint32_t carScream7Sector;               // +0x1b2cd4 carScreams[7] +0x4 VAG disc sector (initStreamingSoundSectorLocations), passed to snd_PlayVAGStreamByLocCB
-        uint32_t carScream7WaitStart;            // +0x1b2cd8 carScreams[7] +0x8 field count stamped by setState(3, waiting); updateStream times out against maxWaitSeconds
+        AmbientSoundManager ambientSound[1];     // +0x1b2a50
+        uint8_t pad77[0x10];
+        PizzaManSound pizzaManSound[1];          // +0x1b37c0
+        uint8_t pad78[0x24];
+        CloudSound cloudSound[1];                // +0x1b3804
+        WindSound windSound[1];                  // +0x1b381c
         uint8_t pad79[0x8];
-        uint32_t carScream7VoiceSlot;            // +0x1b2ce4 carScreams[7] +0x14 voice slot index (0/1, -1 none); updateStream
-        uint8_t pad80[0x4];
-        uint32_t carScream7MixInner;             // +0x1b2cec carScreams[7] +0x1c inner range for calcDualMonoMixVolPan (100)
-        uint32_t carScream7MixOuter;             // +0x1b2cf0 carScreams[7] +0x20 outer range for calcDualMonoMixVolPan (350)
-        uint8_t pad81[0x4];
-        uint32_t carScream7MaxWaitSeconds;       // +0x1b2cf8 (float) carScreams[7] +0x28 seconds a waiting stream may wait for a slot (3.0); updateStream
-        uint8_t pad82[0x4];
-        uint64_t carScream7PositionXY;           // +0x1b2d00 carScreams[7] +0x30 position (_fvector, first doubleword); requestScream/updateScream copy it
-        uint64_t carScream7PositionZW;           // +0x1b2d08 carScreams[7] +0x38 position second doubleword
-        uint32_t carScream7State;                // +0x1b2d10 carScreams[7] +0x40 _ambientSoundState (0 stopping, 1 starting, 2 playing, 3 waiting, 4 done); setState/updateStream/updateStreamingSound
-        uint8_t pad83[0x23c];
-        uint32_t famDie1Handle;                  // +0x1b2f50 famDieStreams[0] (StreamingSound at +0x1b2f50, FAMSDIE1; array of 2, stride 0x50) +0x0 handle; initAmbientSound clears
-        uint32_t famDie1Sector;                  // +0x1b2f54 famDieStreams[0] +0x4 FAMSDIE1.VAG sector (initStreamingSoundSectorLocations)
-        uint8_t pad84[0x8];
-        uint32_t famDie1Priority;                // +0x1b2f60 famDieStreams[0] +0x10 priority (slot stealing compare in updateStream)
-        uint32_t famDie1VoiceSlot;               // +0x1b2f64 famDieStreams[0] +0x14 voice slot (-1 none)
-        uint8_t pad85[0x4];
-        uint32_t famDie1MixInner;                // +0x1b2f6c famDieStreams[0] +0x1c mix inner range
-        uint32_t famDie1MixOuter;                // +0x1b2f70 famDieStreams[0] +0x20 mix outer range
-        uint32_t famDie1FadeSeconds;             // +0x1b2f74 (float) famDieStreams[0] +0x24 fade-out seconds (1.0)
-        uint32_t famDie1MaxWaitSeconds;          // +0x1b2f78 (float) famDieStreams[0] +0x28 max wait seconds (3.0)
-        uint8_t pad86[0x4];
-        uint64_t famDie1PositionXY;              // +0x1b2f80 famDieStreams[0] +0x30 position first doubleword (playFodderCarDiesScreamSound)
-        uint64_t famDie1PositionZW;              // +0x1b2f88 famDieStreams[0] +0x38 position second doubleword
-        uint32_t famDie1State;                   // +0x1b2f90 famDieStreams[0] +0x40 state (init 4 done)
-        uint8_t pad87[0xc];
-        uint32_t famDie2Handle;                  // +0x1b2fa0 famDieStreams[1] (+0x1b2fa0, FAMSDIE2) +0x0 handle
-        uint32_t famDie2Sector;                  // +0x1b2fa4 famDieStreams[1] +0x4 FAMSDIE2.VAG sector
-        uint8_t pad88[0x8];
-        uint32_t famDie2Priority;                // +0x1b2fb0 famDieStreams[1] +0x10 priority
-        uint32_t famDie2VoiceSlot;               // +0x1b2fb4 famDieStreams[1] +0x14 voice slot (-1 none)
-        uint8_t pad89[0x4];
-        uint32_t famDie2MixInner;                // +0x1b2fbc famDieStreams[1] +0x1c mix inner range
-        uint32_t famDie2MixOuter;                // +0x1b2fc0 famDieStreams[1] +0x20 mix outer range
-        uint32_t famDie2FadeSeconds;             // +0x1b2fc4 (float) famDieStreams[1] +0x24 fade-out seconds (1.0)
-        uint32_t famDie2MaxWaitSeconds;          // +0x1b2fc8 (float) famDieStreams[1] +0x28 max wait seconds (3.0)
-        uint8_t pad90[0x4];
-        uint64_t famDie2PositionXY;              // +0x1b2fd0 famDieStreams[1] +0x30 position first doubleword
-        uint64_t famDie2PositionZW;              // +0x1b2fd8 famDieStreams[1] +0x38 position second doubleword
-        uint32_t famDie2State;                   // +0x1b2fe0 famDieStreams[1] +0x40 state
-        uint8_t pad91[0xc];
-        uint32_t screamHandle;                   // +0x1b2ff0 StreamingSound at +0x1b2ff0 (SCREAM.VAG, level 20) +0x0 handle
-        uint8_t pad92[0xc];
-        uint32_t screamPriority;                 // +0x1b3000 scream stream +0x10 priority
-        uint32_t screamVoiceSlot;                // +0x1b3004 scream stream +0x14 voice slot (-1 none)
-        uint8_t pad93[0x4];
-        uint32_t screamMixInner;                 // +0x1b300c scream stream +0x1c mix inner range (100)
-        uint32_t screamMixOuter;                 // +0x1b3010 scream stream +0x20 mix outer range (350)
-        uint32_t screamFadeSeconds;              // +0x1b3014 (float) scream stream +0x24 fade-out seconds
-        uint32_t screamMaxWaitSeconds;           // +0x1b3018 (float) scream stream +0x28 max wait seconds
-        uint8_t pad94[0x4];
-        uint64_t screamPositionXY;               // +0x1b3020 scream stream +0x30 position first doubleword
-        uint64_t screamPositionZW;               // +0x1b3028 scream stream +0x38 position second doubleword
-        uint32_t screamState;                    // +0x1b3030 scream stream +0x40 state
-        uint8_t pad95[0xc];
-        uint32_t nowArrivHandle;                 // +0x1b3040 StreamingSound at +0x1b3040 (NOWARRIV.VAG, level 3) +0x0 handle
-        uint8_t pad96[0xc];
-        uint32_t nowArrivPriority;               // +0x1b3050 nowArriv stream +0x10 priority (20)
-        uint32_t nowArrivVoiceSlot;              // +0x1b3054 nowArriv stream +0x14 voice slot (-1 none)
-        uint8_t pad97[0x4];
-        uint32_t nowArrivMixInner;               // +0x1b305c nowArriv stream +0x1c mix inner range (3000)
-        uint32_t nowArrivMixOuter;               // +0x1b3060 nowArriv stream +0x20 mix outer range (3100)
-        uint32_t nowArrivFadeSeconds;            // +0x1b3064 (float) nowArriv stream +0x24 fade-out seconds
-        uint32_t nowArrivMaxWaitSeconds;         // +0x1b3068 (float) nowArriv stream +0x28 max wait seconds
-        uint8_t pad98[0x4];
-        uint64_t nowArrivPositionXY;             // +0x1b3070 nowArriv stream +0x30 position first doubleword
-        uint64_t nowArrivPositionZW;             // +0x1b3078 nowArriv stream +0x38 position second doubleword
-        uint32_t nowArrivState;                  // +0x1b3080 nowArriv stream +0x40 state
-        uint8_t pad99[0xc];
-        uint32_t sweetToothLongHandle;           // +0x1b3090 StreamingSound at +0x1b3090 (STOOTH_L.VAG) +0x0 handle; stopVehicleSounds stops it
-        uint32_t sweetToothLongSector;           // +0x1b3094 STOOTH_L.VAG sector (initStreamingSoundSectorLocations)
-        uint8_t pad100[0x8];
-        uint32_t sweetToothLongPriority;         // +0x1b30a0 STOOTH_L stream +0x10 priority (60)
-        uint32_t sweetToothLongVoiceSlot;        // +0x1b30a4 STOOTH_L stream +0x14 voice slot (-1 none)
-        uint8_t pad101[0x4];
-        uint32_t sweetToothLongMixInner;         // +0x1b30ac STOOTH_L stream +0x1c mix inner range (60)
-        uint32_t sweetToothLongMixOuter;         // +0x1b30b0 STOOTH_L stream +0x20 mix outer range (1000)
-        uint32_t sweetToothLongFadeSeconds;      // +0x1b30b4 (float) STOOTH_L stream +0x24 fade-out seconds (0.3)
-        uint32_t sweetToothLongMaxWaitSeconds;   // +0x1b30b8 (float) STOOTH_L stream +0x28 max wait seconds (4.0)
-        uint8_t pad102[0x14];
-        uint32_t sweetToothLongState;            // +0x1b30d0 STOOTH_L stream +0x40 state
-        uint8_t pad103[0xc];
-        uint32_t sweetToothShortHandle;          // +0x1b30e0 StreamingSound at +0x1b30e0 (STOOTH_S.VAG) +0x0 handle; stopVehicleSounds stops it
-        uint32_t sweetToothShortSector;          // +0x1b30e4 STOOTH_S.VAG sector
-        uint8_t pad104[0x8];
-        uint32_t sweetToothShortPriority;        // +0x1b30f0 STOOTH_S stream +0x10 priority (60)
-        uint32_t sweetToothShortVoiceSlot;       // +0x1b30f4 STOOTH_S stream +0x14 voice slot (-1 none)
-        uint8_t pad105[0x4];
-        uint32_t sweetToothShortMixInner;        // +0x1b30fc STOOTH_S stream +0x1c mix inner range (60)
-        uint32_t sweetToothShortMixOuter;        // +0x1b3100 STOOTH_S stream +0x20 mix outer range (1000)
-        uint32_t sweetToothShortFadeSeconds;     // +0x1b3104 (float) STOOTH_S stream +0x24 fade-out seconds (0.3)
-        uint32_t sweetToothShortMaxWaitSeconds;  // +0x1b3108 (float) STOOTH_S stream +0x28 max wait seconds (4.0)
-        uint8_t pad106[0x14];
-        uint32_t sweetToothShortState;           // +0x1b3120 STOOTH_S stream +0x40 state
-        uint8_t pad107[0xcc];
-        uint32_t ambientTrackHandle;             // +0x1b31f0 AmbientSoundManager +0x7a0 ambient music track handle (0 none, -1 starting); updateAmbientFadeoutState
-        uint32_t rhythmTrackHandle;              // +0x1b31f4 +0x7a4 rhythm (..EX) track handle; updateAmbientSound/updateRhythmFadeoutState
-        uint32_t battleTrackHandle;              // +0x1b31f8 +0x7a8 battle (..BT) track handle; fadeBattleMusicIn
-        uint32_t ambientTrackSectorL;            // +0x1b31fc +0x7ac ambient (..AM) track left VAG sector
-        uint32_t ambientTrackSectorR;            // +0x1b3200 +0x7b0 ambient track right VAG sector
-        uint32_t rhythmTrackSectorL;             // +0x1b3204 +0x7b4 rhythm track left VAG sector
-        uint32_t rhythmTrackSectorR;             // +0x1b3208 +0x7b8 rhythm track right VAG sector
-        uint32_t battleTrackSectorL;             // +0x1b320c +0x7bc battle track left VAG sector
-        uint32_t battleTrackSectorR;             // +0x1b3210 +0x7c0 battle track right VAG sector
-        uint32_t streamSectorsLocated;           // +0x1b3214 +0x7c4 set once initStreamingSoundSectorLocations ran; ctor clears
-        uint32_t asylumSfxPick;                  // +0x1b3218 +0x7c8 which interior SFX of +0x880/+0x8e0/+0x940 (ASYLUM1-3) plays, mathfRand(1,3)
-        uint32_t hoodSfxPick;                    // +0x1b321c +0x7cc which SFX of +0xa00/+0xa60/+0xac0 plays, mathfRand(1,3)
-        uint8_t pad108[0x8];
-        uint32_t lastBattleField;                // +0x1b3228 +0x7d8 field count of the last battle seen (updateAmbientSound battle check)
-        uint32_t ambientFadeOutStart;            // +0x1b322c +0x7dc ambient track fade-out start field
-        uint32_t ambientFadeInStart;             // +0x1b3230 +0x7e0 ambient track fade-in start field
-        uint32_t rhythmFadeOutStart;             // +0x1b3234 +0x7e4 rhythm track fade-out start field
-        uint32_t rhythmFadeInStart;              // +0x1b3238 +0x7e8 rhythm track fade-in start field
-        uint32_t rhythmFadingOut;                // +0x1b323c +0x7ec rhythm track fade-out in progress
-        uint32_t ambientFadingOut;               // +0x1b3240 +0x7f0 ambient track fade-out in progress; updateAmbientFadeoutState
-        uint32_t rhythmFadingIn;                 // +0x1b3244 +0x7f4 rhythm track fade-in in progress; updateAmbientSound
-        uint32_t ambientFadingIn;                // +0x1b3248 +0x7f8 ambient track fade-in in progress
-        uint32_t reverbDepth;                    // +0x1b324c (float) +0x7fc reverb depth currently applied (updateAmbientSound, snd_SetReverbDepth)
-        uint8_t pad109[0xc];
-        uint32_t reverbTarget;                   // +0x1b325c (float) +0x80c requested reverb depth, applied then cleared by updateAmbientSound
-        uint8_t pad110[0x560];
-        uint32_t pizzaManHandle0;                // +0x1b37c0 PizzaManSound (+0x1b37c0) +0x0 gLevelBank sound 6 handle; no matched access
-        uint32_t pizzaManHandle1;                // +0x1b37c4 PizzaManSound +0x4 sound 7 handle
-        uint32_t pizzaManHandle2;                // +0x1b37c8 PizzaManSound +0x8 sound 8 handle
-        uint32_t pizzaManLastCallField;          // +0x1b37cc PizzaManSound +0xc field of the last call
-        uint32_t pizzaManIntervalSeconds;        // +0x1b37d0 PizzaManSound +0x10 seconds to the next call (mathfRand 5..10 / 3..6)
-        uint32_t pizzaManDead;                   // +0x1b37d4 PizzaManSound +0x14 set by setPizzaManDead
-        uint32_t pizzaManDeathField;             // +0x1b37d8 PizzaManSound +0x18 field count at death
-        uint32_t pizzaManDeathSoundPending;      // +0x1b37dc PizzaManSound +0x1c death sound (gGeneralBank 0x41) still to play
-        uint8_t pad111[0x24];
-        uint32_t cloudSoundActive;               // +0x1b3804 CloudSound (+0x1b3804) +0x0 rumble on; no matched access
-        uint32_t cloudLoopHandle;                // +0x1b3808 CloudSound +0x4 rumble loop handle
-        uint32_t cloudEchoStartField;            // +0x1b380c CloudSound +0x8 field the thunder echo was armed
-        uint32_t cloudEchoArmed;                 // +0x1b3810 CloudSound +0xc rolling thunder echo pending
-        uint32_t cloudThunderScale;              // +0x1b3814 (float) CloudSound +0x10 near thunder volume scale (1.0, 0.25, 0.5)
-        uint32_t cloudEchoDelaySeconds;          // +0x1b3818 (float) CloudSound +0x14 echo delay seconds (mathfRandf 0.2..0.3)
-        uint32_t windHandle;                     // +0x1b381c WindSound (+0x1b381c) +0x0 one-player wind loop handle; no matched access
-        uint32_t windHandleLeft;                 // +0x1b3820 WindSound +0x4 multi-player loop handle (first of pair)
-        uint32_t windHandleRight;                // +0x1b3824 WindSound +0x8 multi-player loop handle (second of pair)
-        uint32_t windLongDirection;              // +0x1b3828 WindSound +0xc long-term gust direction (toggles)
-        uint32_t windShortDirection;             // +0x1b382c WindSound +0x10 short-term gust direction (toggles)
-        uint32_t windLongGustStart;              // +0x1b3830 WindSound +0x14 long-term gust start field
-        uint32_t windShortGustStart;             // +0x1b3834 WindSound +0x18 short-term gust start field
-        uint32_t windLongPitchLowest;            // +0x1b3838 WindSound +0x1c long-term pitch-bend depth lowest
-        uint32_t windLongPitchHighest;           // +0x1b383c WindSound +0x20 long-term pitch-bend depth highest
-        uint32_t windLongVolumeLowest;           // +0x1b3840 WindSound +0x24 long-term volume depth lowest
-        uint32_t windLongVolumeHighest;          // +0x1b3844 WindSound +0x28 long-term volume depth highest
-        uint32_t windShortPitchLowest;           // +0x1b3848 WindSound +0x2c short-term pitch-bend depth lowest
-        uint32_t windShortPitchHighest;          // +0x1b384c WindSound +0x30 short-term pitch-bend depth highest
-        uint32_t windShortVolumeLowest;          // +0x1b3850 WindSound +0x34 short-term volume depth lowest
-        uint32_t windShortVolumeHighest;         // +0x1b3854 WindSound +0x38 short-term volume depth highest
-        uint32_t windShortVolumeDelta;           // +0x1b3858 WindSound +0x3c short-term volume change (mathfRand of +0x34/+0x38, negated by direction)
-        uint32_t windLongVolumeDelta;            // +0x1b385c WindSound +0x40 long-term volume change
-        uint32_t windShortPitchDelta;            // +0x1b3860 WindSound +0x44 short-term pitch change
-        uint32_t windLongPitchDelta;             // +0x1b3864 WindSound +0x48 long-term pitch change
-        uint32_t windLongPitchStep;              // +0x1b3868 (float) WindSound +0x4c pitch step per field (long)
-        uint32_t windShortPitchStep;             // +0x1b386c (float) WindSound +0x50 pitch step per field (short)
-        uint32_t windLongVolumeStep;             // +0x1b3870 (float) WindSound +0x54 volume step per field (long)
-        uint32_t windShortVolumeStep;            // +0x1b3874 (float) WindSound +0x58 volume step per field (short)
-        uint32_t windPitch;                      // +0x1b3878 (float) WindSound +0x5c current pitch (0..32767)
-        uint32_t windVolume;                     // +0x1b387c (float) WindSound +0x60 current volume (400..1024)
-        uint32_t windLongRateLowest;             // +0x1b3880 (float) WindSound +0x64 gLongTermLowestRate (gust seconds)
-        uint32_t windLongRateHighest;            // +0x1b3884 (float) WindSound +0x68 gLongTermHighestRate
-        uint32_t windShortRateLowest;            // +0x1b3888 (float) WindSound +0x6c gShortTermLowestRate
-        uint32_t windShortRateHighest;           // +0x1b388c (float) WindSound +0x70 gShortTermHighestRate
-        uint32_t windShortGustSeconds;           // +0x1b3890 (float) WindSound +0x74 current short-term gust length (seconds)
-        uint32_t windLongGustSeconds;            // +0x1b3894 (float) WindSound +0x78 current long-term gust length (seconds)
-        uint8_t pad112[0x8];
-        uint32_t houseSoundActive;               // +0x1b38a0 HouseSound (+0x1b38a0) +0x0 loop on (initHouseSound 1); no matched access
-        uint32_t houseSoundHandle;               // +0x1b38a4 HouseSound +0x4 loop handle
-        uint8_t pad113[0x278];
+        HouseSound houseSound[1];                // +0x1b38a0
+        uint8_t pad80[0x278];
         uint32_t u_1b3b20;                       // +0x1b3b20
         uint32_t u_1b3b24;                       // +0x1b3b24
-        uint8_t pad114[0x88];
-        uint32_t carRevealHandle;                // +0x1b3bb0 CarRevealSound (+0x1b3bb0) +0x0 loop handle; no matched access
-        uint32_t carRevealActive;                // +0x1b3bb4 CarRevealSound +0x4 reveal running; updateCarRevealSound
-        uint8_t pad115[0x8];
-        uint32_t carRevealPositionX;             // +0x1b3bc0 CarRevealSound +0x10 position x (a float, initCarRevealSound); no matched access
-        uint32_t carRevealPositionY;             // +0x1b3bc4 CarRevealSound +0x14 position y (float)
-        uint32_t carRevealPositionZ;             // +0x1b3bc8 CarRevealSound +0x18 position z (float)
-        uint8_t pad116[0x20];
+        uint8_t pad81[0x88];
+        CarRevealSound carRevealSound[1];        // +0x1b3bb0
+        uint8_t pad82[0xc];
         uint32_t lockOnPoint3;                   // +0x1b3bec element of lockOnPoints[] (_fvector*, array at +0x1b3be0, stride 4, count lockOnPointCount, up to 100); GetLockOn reaches it as reg-0x1b000c
-        uint8_t pad117[0x180];
+        uint8_t pad83[0x180];
         uint32_t lockOnPointCount;               // +0x1b3d70 (int32_t) count of lockOnPoints (+0x1b3be0[]); GetLockOn; InitBeforeDbLoad clears
-        uint8_t pad118[0x4];
+        uint8_t pad84[0x4];
         uint32_t defaultGroundHeight;            // +0x1b3d78 (float) SetDefaultGroundHeight; -1024 at init; collisCheckDefaultHeight, tireUpdateTires
         uint32_t gravity;                        // +0x1b3d7c (float) SetGravity; 1.0 at init
         uint32_t aiHealthRatio;                  // +0x1b3d80 (float) AI cars' summed health / summed max health (gameUpdateAIFlags); scales AI fire delay
         uint32_t lowestPlayerHealthRatio;        // +0x1b3d84 (float) lowest player health / max health, at most 1 (gameCheckPlayerHealth)
-        uint8_t pad119[0x28];
+        uint8_t pad85[0x28];
         uint32_t level;                          // +0x1b3db0 (int32_t) the level / arena number (game mode in some comments: 2 freeway, 14 boss1, 20 boss2)
         uint32_t vehicleCount;                   // +0x1b3db4 (int32_t) vehicles in vehicles[] (AddVehicle increments)
         uint32_t playerCount;                    // +0x1b3db8 (int32_t) number of human players (Shell::InitPlayers)
-        uint8_t pad120[0x4];
+        uint8_t pad86[0x4];
         uint32_t aiCarCount;                     // +0x1b3dc0 (int32_t) AI cars in the +0x1b28c0 list in state 2 or kind 0x220 (SetAICar)
         uint32_t aiListCount;                    // +0x1b3dc4 (int32_t) entries in the +0x1b28c0 vehicle list (up to 10); SetAICar
         uint32_t fodderCount;                    // +0x1b3dc8 (int32_t) fodder car count / period (InitializeFodderCars, gameCheckNumFodder, gameUpdateFodderFlags)
         uint32_t activeAiCount;                  // +0x1b3dcc (int32_t) AI cars alive and active (gameUpdateAIFlags); "cars hunting" in ai routines
         uint32_t aliveAiCount;                   // +0x1b3dd0 (int32_t) AI cars with health above 0 (gameUpdateAIFlags); hud counters
         uint32_t viewVehicle0;                   // +0x1b3dd4 (int32_t) vehicle index of view/player 0 (gameInitCamera; array of words per view, +0x1b3dd8 player 1)
-        uint8_t pad121[0x10];
+        uint8_t pad87[0x10];
         uint32_t vehicleInteractiveId0;          // +0x1b3de8 interactive id of vehicle 0 (array at +0x1b3de8, stride 4, vehicleCount; AddVehicle, IsInteractiveAVehicle)
-        uint8_t pad122[0x1c4];
+        uint8_t pad88[0x1c4];
         uint32_t aiRoundRobinIndex;              // +0x1b3fb0 (int32_t) AI car updated this frame (gameUpdateAIFlags)
         uint32_t player0HunterSlot;              // +0x1b3fb4 (int32_t) AI slot (+0x20b4) hunting player 0 (gameInitAIToCruiseZones, gameUpdateAIFlags)
         uint32_t player1HunterSlot;              // +0x1b3fb8 (int32_t) AI slot hunting player 1 (-1 with 2+ players)
-        uint8_t pad123[0xc];
+        uint8_t pad89[0xc];
         uint32_t fodderFrameCounter;             // +0x1b3fc8 counts up to fodderCount (gameUpdateFodderFlags); InitBeforeDbLoad clears
-        uint8_t pad124[0xc];
+        uint8_t pad90[0xc];
         uint32_t vehicleAnimInstance;            // +0x1b3fd8 (int32_t) vehicle parse count, used as animationSetInstance (VehicleParse, dbInitDb)
-        uint8_t pad125[0x4];
+        uint8_t pad91[0x4];
         uint32_t playerCruiseGroup0;             // +0x1b3fe0 (int32_t) player 0's attractor group (array +0x1b3fe0[player], stride 4); gamePickCruiseZone
-        uint8_t pad126[0xc];
+        uint8_t pad92[0xc];
         uint32_t aiAggressiveness;               // +0x1b3ff0 (int32_t) AI aggressiveness by level (InitAfterDbLoad, table 0x4e5370); aiPickWeapon, vehicleTakeHit
         uint32_t levelLoading;                   // +0x1b3ff4 1 from InitBeforeDbLoad until shell main clears it after initAfterDbLoad; InitLauncher
         uint32_t sniperPoint0;                   // +0x1b3ff8 (int32_t) sniper point table (+0x1b3ff8[i], stride 4, up to 9); gameSniperPointsInit
@@ -533,19 +347,19 @@ namespace tmb::decomp::records
         uint32_t sniperPoint5;                   // +0x1b400c (int32_t) sniper point table [5]
         uint32_t sniperPoint6;                   // +0x1b4010 (int32_t) sniper point table [6]
         uint32_t sniperPoint7;                   // +0x1b4014 (int32_t) sniper point table [7]
-        uint8_t pad127[0x8];
+        uint8_t pad93[0x8];
         uint32_t sniperPointCount;               // +0x1b4020 (int32_t) sniper points in the table (gameSniperPointsInit, gameGetNewSniperPoint)
         uint32_t sniperPointIndex;               // +0x1b4024 (int32_t) current sniper point (gameGetNewSniperPoint)
         uint32_t returningToShell;               // +0x1b4028 set with rtReturnToShell (gameCheckPlayerHealth, gameUpdateAIFlags); Update skips play
-        uint8_t pad128[0x4];
+        uint8_t pad94[0x4];
         uint32_t u_1b4030;                       // +0x1b4030
         uint32_t resetAiDriving;                 // +0x1b4034 set to make gameUpdateAIFlags reset every AI car's driving mode, then cleared
         uint32_t debugPrintDamage;               // +0x1b4038 vehicleTakeHit prints damage clamps when set; Init clears
         uint32_t aiHealthRatioValid;             // +0x1b403c aiHealthRatio in use (gameUpdateAIFlags); aiCheckMachineGuns
-        uint8_t pad129[0x120];
+        uint8_t pad95[0x120];
         uint32_t vehicleLightsOn;                // +0x1b4160 headlights/brake lights on (night TOD, rain, stadium); vehicleUpdateBrakeLight
         uint32_t firstFramePending;              // +0x1b4164 InitAfterDbLoad sets 1; Update runs gameInitFirstFrame, which clears it
-        uint8_t pad130[0x8];
+        uint8_t pad96[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(TheGame) == 0x1b4170);
@@ -735,172 +549,14 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, savedPlayer0MegaGuns) == 0x1b28f2);
     static_assert(offsetof(TheGame, junkyardCs) == 0x1b2a3c);
     static_assert(offsetof(TheGame, junkyardNode2) == 0x1b2a40);
-    static_assert(offsetof(TheGame, ambientStreamPick) == 0x1b2a50);
-    static_assert(offsetof(TheGame, u_1b2a54) == 0x1b2a54);
-    static_assert(offsetof(TheGame, u_1b2a58) == 0x1b2a58);
-    static_assert(offsetof(TheGame, rhythmTriggerRange) == 0x1b2a5c);
-    static_assert(offsetof(TheGame, rhythmMinVolume) == 0x1b2a60);
-    static_assert(offsetof(TheGame, ambientMinVolume) == 0x1b2a64);
-    static_assert(offsetof(TheGame, ambientVolume) == 0x1b2a68);
-    static_assert(offsetof(TheGame, rhythmVolume) == 0x1b2a6c);
-    static_assert(offsetof(TheGame, ambientPaused) == 0x1b2a70);
-    static_assert(offsetof(TheGame, rhythmPaused) == 0x1b2a74);
-    static_assert(offsetof(TheGame, attritionTime) == 0x1b2a78);
-    static_assert(offsetof(TheGame, rhythmFadeUpRate) == 0x1b2a7c);
-    static_assert(offsetof(TheGame, rhythmFadeDownRate) == 0x1b2a80);
-    static_assert(offsetof(TheGame, ambientFadeUpRate) == 0x1b2a84);
-    static_assert(offsetof(TheGame, ambientFadeDownRate) == 0x1b2a88);
-    static_assert(offsetof(TheGame, streamSlot0Free) == 0x1b2a8c);
-    static_assert(offsetof(TheGame, streamSlot0Stream) == 0x1b2a90);
-    static_assert(offsetof(TheGame, streamSlot1Free) == 0x1b2a94);
-    static_assert(offsetof(TheGame, carScream0Handle) == 0x1b2aa0);
-    static_assert(offsetof(TheGame, carScream7Handle) == 0x1b2cd0);
-    static_assert(offsetof(TheGame, carScream7Sector) == 0x1b2cd4);
-    static_assert(offsetof(TheGame, carScream7WaitStart) == 0x1b2cd8);
-    static_assert(offsetof(TheGame, carScream7VoiceSlot) == 0x1b2ce4);
-    static_assert(offsetof(TheGame, carScream7MixInner) == 0x1b2cec);
-    static_assert(offsetof(TheGame, carScream7MixOuter) == 0x1b2cf0);
-    static_assert(offsetof(TheGame, carScream7MaxWaitSeconds) == 0x1b2cf8);
-    static_assert(offsetof(TheGame, carScream7PositionXY) == 0x1b2d00);
-    static_assert(offsetof(TheGame, carScream7PositionZW) == 0x1b2d08);
-    static_assert(offsetof(TheGame, carScream7State) == 0x1b2d10);
-    static_assert(offsetof(TheGame, famDie1Handle) == 0x1b2f50);
-    static_assert(offsetof(TheGame, famDie1Sector) == 0x1b2f54);
-    static_assert(offsetof(TheGame, famDie1Priority) == 0x1b2f60);
-    static_assert(offsetof(TheGame, famDie1VoiceSlot) == 0x1b2f64);
-    static_assert(offsetof(TheGame, famDie1MixInner) == 0x1b2f6c);
-    static_assert(offsetof(TheGame, famDie1MixOuter) == 0x1b2f70);
-    static_assert(offsetof(TheGame, famDie1FadeSeconds) == 0x1b2f74);
-    static_assert(offsetof(TheGame, famDie1MaxWaitSeconds) == 0x1b2f78);
-    static_assert(offsetof(TheGame, famDie1PositionXY) == 0x1b2f80);
-    static_assert(offsetof(TheGame, famDie1PositionZW) == 0x1b2f88);
-    static_assert(offsetof(TheGame, famDie1State) == 0x1b2f90);
-    static_assert(offsetof(TheGame, famDie2Handle) == 0x1b2fa0);
-    static_assert(offsetof(TheGame, famDie2Sector) == 0x1b2fa4);
-    static_assert(offsetof(TheGame, famDie2Priority) == 0x1b2fb0);
-    static_assert(offsetof(TheGame, famDie2VoiceSlot) == 0x1b2fb4);
-    static_assert(offsetof(TheGame, famDie2MixInner) == 0x1b2fbc);
-    static_assert(offsetof(TheGame, famDie2MixOuter) == 0x1b2fc0);
-    static_assert(offsetof(TheGame, famDie2FadeSeconds) == 0x1b2fc4);
-    static_assert(offsetof(TheGame, famDie2MaxWaitSeconds) == 0x1b2fc8);
-    static_assert(offsetof(TheGame, famDie2PositionXY) == 0x1b2fd0);
-    static_assert(offsetof(TheGame, famDie2PositionZW) == 0x1b2fd8);
-    static_assert(offsetof(TheGame, famDie2State) == 0x1b2fe0);
-    static_assert(offsetof(TheGame, screamHandle) == 0x1b2ff0);
-    static_assert(offsetof(TheGame, screamPriority) == 0x1b3000);
-    static_assert(offsetof(TheGame, screamVoiceSlot) == 0x1b3004);
-    static_assert(offsetof(TheGame, screamMixInner) == 0x1b300c);
-    static_assert(offsetof(TheGame, screamMixOuter) == 0x1b3010);
-    static_assert(offsetof(TheGame, screamFadeSeconds) == 0x1b3014);
-    static_assert(offsetof(TheGame, screamMaxWaitSeconds) == 0x1b3018);
-    static_assert(offsetof(TheGame, screamPositionXY) == 0x1b3020);
-    static_assert(offsetof(TheGame, screamPositionZW) == 0x1b3028);
-    static_assert(offsetof(TheGame, screamState) == 0x1b3030);
-    static_assert(offsetof(TheGame, nowArrivHandle) == 0x1b3040);
-    static_assert(offsetof(TheGame, nowArrivPriority) == 0x1b3050);
-    static_assert(offsetof(TheGame, nowArrivVoiceSlot) == 0x1b3054);
-    static_assert(offsetof(TheGame, nowArrivMixInner) == 0x1b305c);
-    static_assert(offsetof(TheGame, nowArrivMixOuter) == 0x1b3060);
-    static_assert(offsetof(TheGame, nowArrivFadeSeconds) == 0x1b3064);
-    static_assert(offsetof(TheGame, nowArrivMaxWaitSeconds) == 0x1b3068);
-    static_assert(offsetof(TheGame, nowArrivPositionXY) == 0x1b3070);
-    static_assert(offsetof(TheGame, nowArrivPositionZW) == 0x1b3078);
-    static_assert(offsetof(TheGame, nowArrivState) == 0x1b3080);
-    static_assert(offsetof(TheGame, sweetToothLongHandle) == 0x1b3090);
-    static_assert(offsetof(TheGame, sweetToothLongSector) == 0x1b3094);
-    static_assert(offsetof(TheGame, sweetToothLongPriority) == 0x1b30a0);
-    static_assert(offsetof(TheGame, sweetToothLongVoiceSlot) == 0x1b30a4);
-    static_assert(offsetof(TheGame, sweetToothLongMixInner) == 0x1b30ac);
-    static_assert(offsetof(TheGame, sweetToothLongMixOuter) == 0x1b30b0);
-    static_assert(offsetof(TheGame, sweetToothLongFadeSeconds) == 0x1b30b4);
-    static_assert(offsetof(TheGame, sweetToothLongMaxWaitSeconds) == 0x1b30b8);
-    static_assert(offsetof(TheGame, sweetToothLongState) == 0x1b30d0);
-    static_assert(offsetof(TheGame, sweetToothShortHandle) == 0x1b30e0);
-    static_assert(offsetof(TheGame, sweetToothShortSector) == 0x1b30e4);
-    static_assert(offsetof(TheGame, sweetToothShortPriority) == 0x1b30f0);
-    static_assert(offsetof(TheGame, sweetToothShortVoiceSlot) == 0x1b30f4);
-    static_assert(offsetof(TheGame, sweetToothShortMixInner) == 0x1b30fc);
-    static_assert(offsetof(TheGame, sweetToothShortMixOuter) == 0x1b3100);
-    static_assert(offsetof(TheGame, sweetToothShortFadeSeconds) == 0x1b3104);
-    static_assert(offsetof(TheGame, sweetToothShortMaxWaitSeconds) == 0x1b3108);
-    static_assert(offsetof(TheGame, sweetToothShortState) == 0x1b3120);
-    static_assert(offsetof(TheGame, ambientTrackHandle) == 0x1b31f0);
-    static_assert(offsetof(TheGame, rhythmTrackHandle) == 0x1b31f4);
-    static_assert(offsetof(TheGame, battleTrackHandle) == 0x1b31f8);
-    static_assert(offsetof(TheGame, ambientTrackSectorL) == 0x1b31fc);
-    static_assert(offsetof(TheGame, ambientTrackSectorR) == 0x1b3200);
-    static_assert(offsetof(TheGame, rhythmTrackSectorL) == 0x1b3204);
-    static_assert(offsetof(TheGame, rhythmTrackSectorR) == 0x1b3208);
-    static_assert(offsetof(TheGame, battleTrackSectorL) == 0x1b320c);
-    static_assert(offsetof(TheGame, battleTrackSectorR) == 0x1b3210);
-    static_assert(offsetof(TheGame, streamSectorsLocated) == 0x1b3214);
-    static_assert(offsetof(TheGame, asylumSfxPick) == 0x1b3218);
-    static_assert(offsetof(TheGame, hoodSfxPick) == 0x1b321c);
-    static_assert(offsetof(TheGame, lastBattleField) == 0x1b3228);
-    static_assert(offsetof(TheGame, ambientFadeOutStart) == 0x1b322c);
-    static_assert(offsetof(TheGame, ambientFadeInStart) == 0x1b3230);
-    static_assert(offsetof(TheGame, rhythmFadeOutStart) == 0x1b3234);
-    static_assert(offsetof(TheGame, rhythmFadeInStart) == 0x1b3238);
-    static_assert(offsetof(TheGame, rhythmFadingOut) == 0x1b323c);
-    static_assert(offsetof(TheGame, ambientFadingOut) == 0x1b3240);
-    static_assert(offsetof(TheGame, rhythmFadingIn) == 0x1b3244);
-    static_assert(offsetof(TheGame, ambientFadingIn) == 0x1b3248);
-    static_assert(offsetof(TheGame, reverbDepth) == 0x1b324c);
-    static_assert(offsetof(TheGame, reverbTarget) == 0x1b325c);
-    static_assert(offsetof(TheGame, pizzaManHandle0) == 0x1b37c0);
-    static_assert(offsetof(TheGame, pizzaManHandle1) == 0x1b37c4);
-    static_assert(offsetof(TheGame, pizzaManHandle2) == 0x1b37c8);
-    static_assert(offsetof(TheGame, pizzaManLastCallField) == 0x1b37cc);
-    static_assert(offsetof(TheGame, pizzaManIntervalSeconds) == 0x1b37d0);
-    static_assert(offsetof(TheGame, pizzaManDead) == 0x1b37d4);
-    static_assert(offsetof(TheGame, pizzaManDeathField) == 0x1b37d8);
-    static_assert(offsetof(TheGame, pizzaManDeathSoundPending) == 0x1b37dc);
-    static_assert(offsetof(TheGame, cloudSoundActive) == 0x1b3804);
-    static_assert(offsetof(TheGame, cloudLoopHandle) == 0x1b3808);
-    static_assert(offsetof(TheGame, cloudEchoStartField) == 0x1b380c);
-    static_assert(offsetof(TheGame, cloudEchoArmed) == 0x1b3810);
-    static_assert(offsetof(TheGame, cloudThunderScale) == 0x1b3814);
-    static_assert(offsetof(TheGame, cloudEchoDelaySeconds) == 0x1b3818);
-    static_assert(offsetof(TheGame, windHandle) == 0x1b381c);
-    static_assert(offsetof(TheGame, windHandleLeft) == 0x1b3820);
-    static_assert(offsetof(TheGame, windHandleRight) == 0x1b3824);
-    static_assert(offsetof(TheGame, windLongDirection) == 0x1b3828);
-    static_assert(offsetof(TheGame, windShortDirection) == 0x1b382c);
-    static_assert(offsetof(TheGame, windLongGustStart) == 0x1b3830);
-    static_assert(offsetof(TheGame, windShortGustStart) == 0x1b3834);
-    static_assert(offsetof(TheGame, windLongPitchLowest) == 0x1b3838);
-    static_assert(offsetof(TheGame, windLongPitchHighest) == 0x1b383c);
-    static_assert(offsetof(TheGame, windLongVolumeLowest) == 0x1b3840);
-    static_assert(offsetof(TheGame, windLongVolumeHighest) == 0x1b3844);
-    static_assert(offsetof(TheGame, windShortPitchLowest) == 0x1b3848);
-    static_assert(offsetof(TheGame, windShortPitchHighest) == 0x1b384c);
-    static_assert(offsetof(TheGame, windShortVolumeLowest) == 0x1b3850);
-    static_assert(offsetof(TheGame, windShortVolumeHighest) == 0x1b3854);
-    static_assert(offsetof(TheGame, windShortVolumeDelta) == 0x1b3858);
-    static_assert(offsetof(TheGame, windLongVolumeDelta) == 0x1b385c);
-    static_assert(offsetof(TheGame, windShortPitchDelta) == 0x1b3860);
-    static_assert(offsetof(TheGame, windLongPitchDelta) == 0x1b3864);
-    static_assert(offsetof(TheGame, windLongPitchStep) == 0x1b3868);
-    static_assert(offsetof(TheGame, windShortPitchStep) == 0x1b386c);
-    static_assert(offsetof(TheGame, windLongVolumeStep) == 0x1b3870);
-    static_assert(offsetof(TheGame, windShortVolumeStep) == 0x1b3874);
-    static_assert(offsetof(TheGame, windPitch) == 0x1b3878);
-    static_assert(offsetof(TheGame, windVolume) == 0x1b387c);
-    static_assert(offsetof(TheGame, windLongRateLowest) == 0x1b3880);
-    static_assert(offsetof(TheGame, windLongRateHighest) == 0x1b3884);
-    static_assert(offsetof(TheGame, windShortRateLowest) == 0x1b3888);
-    static_assert(offsetof(TheGame, windShortRateHighest) == 0x1b388c);
-    static_assert(offsetof(TheGame, windShortGustSeconds) == 0x1b3890);
-    static_assert(offsetof(TheGame, windLongGustSeconds) == 0x1b3894);
-    static_assert(offsetof(TheGame, houseSoundActive) == 0x1b38a0);
-    static_assert(offsetof(TheGame, houseSoundHandle) == 0x1b38a4);
+    static_assert(offsetof(TheGame, ambientSound) == 0x1b2a50);
+    static_assert(offsetof(TheGame, pizzaManSound) == 0x1b37c0);
+    static_assert(offsetof(TheGame, cloudSound) == 0x1b3804);
+    static_assert(offsetof(TheGame, windSound) == 0x1b381c);
+    static_assert(offsetof(TheGame, houseSound) == 0x1b38a0);
     static_assert(offsetof(TheGame, u_1b3b20) == 0x1b3b20);
     static_assert(offsetof(TheGame, u_1b3b24) == 0x1b3b24);
-    static_assert(offsetof(TheGame, carRevealHandle) == 0x1b3bb0);
-    static_assert(offsetof(TheGame, carRevealActive) == 0x1b3bb4);
-    static_assert(offsetof(TheGame, carRevealPositionX) == 0x1b3bc0);
-    static_assert(offsetof(TheGame, carRevealPositionY) == 0x1b3bc4);
-    static_assert(offsetof(TheGame, carRevealPositionZ) == 0x1b3bc8);
+    static_assert(offsetof(TheGame, carRevealSound) == 0x1b3bb0);
     static_assert(offsetof(TheGame, lockOnPoint3) == 0x1b3bec);
     static_assert(offsetof(TheGame, lockOnPointCount) == 0x1b3d70);
     static_assert(offsetof(TheGame, defaultGroundHeight) == 0x1b3d78);

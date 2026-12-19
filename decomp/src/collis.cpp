@@ -8427,8 +8427,8 @@ lowerTires:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(v1)));
     call.leave(v0, call.reg(v0) + 0x1a90);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x60);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x74);
+    f[1] = as<Vehicle>(call.reg(v0) - 0x1b80)->tire1FallTime;
+    f[0] = as<Vehicle>(call.reg(v0) - 0x1b80)->tire1LastFallTime;
     f[3] = bozo::fsub(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[3]));
     f[3] = call.read<uint32_t>(0x4f7840); // 0.2f
@@ -8440,7 +8440,7 @@ lowerTires:
     f[3] = 0;
     f[0] = bozo::fsub(ctx, f[1], f[3]);
 secondTire:
-    call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
+    as<Vehicle>(call.reg(v0) - 0x1b80)->tire1FallTime = f[0];
     if (static_cast<int64_t>(call.reg64(s4)) < 0)
         goto checkSettled;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(v1)));

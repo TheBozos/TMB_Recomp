@@ -1,0 +1,6 @@
+# FVector: the game's _fvector (x, y, z, w), inside other records.
+instances 0 10 0
+0 float x
+4 float y
+8 float z
+c float w

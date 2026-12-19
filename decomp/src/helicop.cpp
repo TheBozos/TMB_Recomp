@@ -146,7 +146,7 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
         call.leave(a2, as<Helicopter>(call.reg(s1))->model);
         const uint32_t game = sdata->game;
         call.leave(v1, game);
-        call.write<uint32_t>(call.reg(s0) + 8, 0);
+        as<Helicopter>(call.reg(s0) - 0xe8)->cableCycleIndex = 0;
         call.leave(a2, call.reg(a2) + 0x10);
         call.leave(a0, game + kPickups);
         if (call.callGuest(8, kCreatePickup, kCreated))
@@ -159,7 +159,7 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
     call.leave64(v1, bozo::mult(call.ctx->hi, call.ctx->lo, number, 0xc));
     call.leave(a1, 1);
     call.leave(a0, as<Helicopter>(call.reg(s1))->cableSwitchNode);
-    call.write<uint32_t>(call.reg(s0) + 4, number);
+    as<Helicopter>(call.reg(s0) - 0xe8)->cablePickupNumber = number;
     call.leave(v1, call.reg(v1) + kPickupRecords);
     call.leave(a3, sdata->game + call.reg(v1));
     call.write<uint32_t>(call.reg(s0), call.reg(a3));
@@ -428,7 +428,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         {
             const uint32_t self = call.reg(a0);
             call.leave(v0, self + ((call.read<uint32_t>(self + 0x930) - 1) << 8));
-            call.write<uint32_t>(call.reg(v0) + 0x714, call.reg(a1));
+            as<Helicopter>(call.reg(v0) + 0x630)->cableSwitchNode = call.reg(a1);
             return;
         }
         call.leave(v0, 0x9c7c0000u);
@@ -693,13 +693,13 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
         call.leave(a3, 0x1b0000);
         call.leave(a2, 0x19be40);
         call.leave(t0, sym::PICKUP_CYCLE);
-        const uint32_t cycle = call.read<uint32_t>(call.reg(s1) + 8) + 1;
+        const uint32_t cycle = as<Helicopter>(call.reg(s1) - 0xe8)->cableCycleIndex + 1;
         call.leave(v0, cycle);
         call.leave(t1, 8);
         bozo::div(ctx->hi, ctx->lo, cycle, 3); // a constant divisor: the original's division trap never fires
-        call.write<uint32_t>(call.reg(s1) + 8, cycle);
+        as<Helicopter>(call.reg(s1) - 0xe8)->cableCycleIndex = cycle;
         const uint32_t game = sdata->game;
-        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 4));
+        call.leave(a1, as<Helicopter>(call.reg(s1) - 0xe8)->cablePickupNumber);
         call.leave(a3, game + 0x1b0000);
         call.leave(a0, game + 0x19be40);
         call.leave(v0, call.read<uint32_t>(game + 0x1b3db0) ^ 0x14);

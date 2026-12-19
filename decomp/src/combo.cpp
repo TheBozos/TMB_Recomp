@@ -1907,7 +1907,7 @@ checkIdle:
         call.leave(v0, as<Combo>(call.reg(s0))->framesSinceInit);
         goto countFrames;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6c4));
+    call.leave(v1, as<Combo>(call.reg(v0) - 0x4)->stickRightHistory1);
     if (call.reg64(v1) != 0)
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x28));

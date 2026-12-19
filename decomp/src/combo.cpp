@@ -1820,7 +1820,7 @@ afterCheckRearFireCombo:
     call.move(a0, s0);
     if (call.callGuest(8, kCheckDropMineCombo, kAfterCheckDropMineCombo)) return;
 afterCheckDropMineCombo:
-    call.leave(v1, as<Vehicle>(call.reg(s1))->u_2140);
+    call.leave(v1, as<Vehicle>(call.reg(s1))->launcherWeapon);
     call.leave(v0, 4);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);

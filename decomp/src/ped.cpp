@@ -2140,7 +2140,7 @@ foundCar:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     f[0] = 0;
     call.leave(s1, call.reg(a0) + call.reg(v0));
-    f[20] = as<Vehicle>(call.reg(s1))->u_2c4;
+    f[20] = as<Vehicle>(call.reg(s1))->speed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.move(a1, s0);
     if (!bozo::fcond(ctx))
@@ -2189,7 +2189,7 @@ raised:
         f[0] = call.read<uint32_t>(call.sp() + 8);
         goto raisePush;
     }
-    call.leave(a1, as<Vehicle>(call.reg(s1))->u_580);
+    call.leave(a1, as<Vehicle>(call.reg(s1))->state);
     call.leave(v0, 1);
     if (call.reg64(a1) != call.reg64(v0))
     {

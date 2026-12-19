@@ -277,7 +277,7 @@ afterIsInteractiveAVehicle2:
     call.leave(a1, 1);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, as<Vehicle>(call.reg(v0))->u_580);
+    call.leave(v1, as<Vehicle>(call.reg(v0))->state);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v1) != call.reg64(a1))
         goto done;

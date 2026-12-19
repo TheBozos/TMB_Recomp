@@ -13,2664 +13,2664 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct Vehicle
     {
-        int32_t u_0;                             // +0x0
+        int32_t interactivePos;                  // +0x0 (uint32_t) DbInteractive base +0: position pointer, SetInteractive writes this + 0x1d0
         uint8_t pad0[0xc];
-        uint32_t u_10;                           // +0x10
-        uint32_t u_14;                           // +0x14
-        uint32_t u_18;                           // +0x18
+        uint32_t prevOrientationR0X;             // +0x10 (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+        uint32_t prevOrientationR0Y;             // +0x14 (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+        uint32_t prevOrientationR0Z;             // +0x18 (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
         uint8_t pad1[0x4];
-        uint32_t u_20;                           // +0x20
-        uint32_t u_24;                           // +0x24
-        uint32_t u_28;                           // +0x28
+        uint32_t prevOrientationR1X;             // +0x20 (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+        uint32_t prevOrientationR1Y;             // +0x24 (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+        uint32_t prevOrientationR1Z;             // +0x28 (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
         uint8_t pad2[0x4];
-        uint32_t u_30;                           // +0x30
-        uint32_t u_34;                           // +0x34
-        uint32_t u_38;                           // +0x38
+        uint32_t prevOrientationR2X;             // +0x30 (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+        uint32_t prevOrientationR2Y;             // +0x34 (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
+        uint32_t prevOrientationR2Z;             // +0x38 (float) last frame orientation matrix at +0x10 (tireUpdateCarRotation copies +0xd0 here; tireCalcLastRotChange)
         uint8_t pad3[0x94];
-        uint8_t u_d0[16];                        // +0xd0
-        uint8_t u_e0[16];                        // +0xe0
-        uint8_t u_f0[16];                        // +0xf0
-        uint8_t u_100[16];                       // +0x100
+        uint8_t orientationRight[16];            // +0xd0 orientation matrix +0xd0 row 0 (vehicleUpdatePosition, mathfMulVec)
+        uint8_t orientationForward[16];          // +0xe0 orientation row 1, the facing (collisComputeReflection, vehicleInitRollOver)
+        uint8_t orientationUp[16];               // +0xf0 orientation row 2, up (+0xf8 < 0 upside down in vehicleUpdateRoll)
+        uint8_t orientationRow3[16];             // +0x100 orientation row 3 (vehicleUpdatePosition stores 4 quads)
         uint8_t pad4[0x80];
-        uint8_t u_190[16];                       // +0x190
-        uint8_t u_1a0[16];                       // +0x1a0
-        uint8_t u_1b0[16];                       // +0x1b0
-        uint8_t u_1c0[16];                       // +0x1c0
-        uint8_t u_1d0[16];                       // +0x1d0
-        uint32_t u_1e0;                          // +0x1e0
-        uint32_t u_1e4;                          // +0x1e4
-        uint32_t u_1e8;                          // +0x1e8
+        uint8_t driveRight[16];                  // +0x190 drive matrix +0x190 row 0 (vehicleUpdatePosition, drift)
+        uint8_t driveForward[16];                // +0x1a0 drive matrix row 1, direction of travel (mathfRotationFromVector -> +0x220, DispatchHit dir)
+        uint8_t driveUp[16];                     // +0x1b0 drive matrix row 2
+        uint8_t driveRow3[16];                   // +0x1c0 drive matrix row 3
+        uint8_t position[16];                    // +0x1d0 world position (x +0x1d0, y +0x1d4, z +0x1d8)
+        uint32_t velocityX;                      // +0x1e0 (float) travel this frame = position - last position (vehicleUpdatePosition)
+        uint32_t velocityY;                      // +0x1e4 (float) travel y
+        uint32_t velocityZ;                      // +0x1e8 (float) travel z (tireUpdateCarHeight eases +0x1ed0 toward it)
         uint8_t pad5[0x4];
-        uint8_t u_1f0[16];                       // +0x1f0
+        uint8_t angularStep[16];                 // +0x1f0 per-frame rotation: x pitch rate, +0x1f4 roll rate, +0x1f8 yaw rate (vehicleUpdateTurn/Pitch)
         uint8_t pad6[0x10];
-        uint32_t u_210;                          // +0x210
-        uint32_t u_214;                          // +0x214
-        uint32_t u_218;                          // +0x218
+        uint32_t rollRateX;                      // +0x210 (float) roll-over spin rate x, copied from +0x1f0 in vehicleInitRollOver (vehicleUpdateRollingCar)
+        uint32_t rollRateY;                      // +0x214 (float) roll-over spin rate y
+        uint32_t rollRateZ;                      // +0x218 (float) roll-over spin rate z
         uint8_t pad7[0x4];
-        uint8_t u_220[16];                       // +0x220
-        uint8_t u_230[16];                       // +0x230
+        uint8_t driveAngles[16];                 // +0x220 drive angles (RPH) for the drive matrix +0x190
+        uint8_t turnStepAngles[16];              // +0x230 summed angular step of the frame (vehicleUpdatePosition, drift turn)
         uint8_t pad8[0x10];
-        uint8_t u_250[16];                       // +0x250
-        uint32_t u_260;                          // +0x260
-        uint32_t u_264;                          // +0x264
-        uint32_t u_268;                          // +0x268
+        uint8_t lastPosition[16];                // +0x250 position before the move (vehicleUpdatePosition)
+        uint32_t testPositionX;                  // +0x260 (float) collision test position (hdCsTest), copied from +0x1d0
+        uint32_t testPositionY;                  // +0x264 (float) collision test position y
+        uint32_t testPositionZ;                  // +0x268 (float) collision test position z (gameGetStartPoint)
         uint8_t pad9[0x14];
-        uint32_t u_280;                          // +0x280
-        uint32_t u_284;                          // +0x284
+        uint32_t driftVectorX;                   // +0x280 (float) drift vector x, local travel direction (vehicleUpdateDrift; (0,1,0) when straight)
+        uint32_t driftVectorY;                   // +0x284 (float) drift vector y; below cos(+0x424) is a full drift (vehicleFullDrift)
         uint8_t pad10[0x18];
-        int32_t u_2a0;                           // +0x2a0
-        float u_2a4;                             // +0x2a4
+        int32_t smoothValuePtr;                  // +0x2a0 _smoothDat at +0x2a0 +0: value pointer (smoothInit gets this + 0xe8)
+        float smoothParam0;                      // +0x2a4 _smoothDat +4, smoothInit float arg 0 (0)
         uint8_t pad11[0x4];
-        float u_2ac;                             // +0x2ac
-        float u_2b0;                             // +0x2b0
-        float u_2b4;                             // +0x2b4
+        float smoothParam1;                      // +0x2ac _smoothDat +0xc, smoothInit float arg 1 (0.0005)
+        float smoothParam2;                      // +0x2b0 _smoothDat +0x10, smoothInit float arg 2 (0.003)
+        float smoothParam3;                      // +0x2b4 _smoothDat +0x14, smoothInit float arg 3 (0.01)
         uint8_t pad12[0x4];
-        int32_t u_2bc;                           // +0x2bc
-        int32_t u_2c0;                           // +0x2c0
-        uint32_t u_2c4;                          // +0x2c4
-        uint32_t u_2c8;                          // +0x2c8
-        uint32_t u_2cc;                          // +0x2cc
-        uint32_t u_2d0;                          // +0x2d0
-        uint32_t u_2d4;                          // +0x2d4
+        int32_t smoothRatePtr;                   // +0x2bc _smoothDat +0x1c: second pointer (smoothInit gets this + 0x1f0)
+        int32_t smoothFlag;                      // +0x2c0 _smoothDat +0x20: smoothInit bool arg (0)
+        uint32_t speed;                          // +0x2c4 (float) signed speed along the drive matrix (vehicleUpdateSpeed)
+        uint32_t lastSpeed;                      // +0x2c8 (float) previous frame speed (vehicleUpdateSpeed, car-to-car hits)
+        uint32_t speedRatio;                     // +0x2cc (float) |speed| / turboTopSpeed (+0x320), at most 1
+        uint32_t targetSpeed;                    // +0x2d0 (float) speed aimed at this frame: +0x320 or +0x314 scaled (vehicleUpdateSpeed)
+        uint32_t absSpeed;                       // +0x2d4 (float) |speed| (vehicleSlowDown, vehicleUpdateSpeed)
         uint8_t pad13[0x4];
-        uint32_t u_2dc;                          // +0x2dc
-        uint32_t u_2e0;                          // +0x2e0
-        uint32_t u_2e4;                          // +0x2e4
-        uint32_t u_2e8;                          // +0x2e8
-        uint32_t u_2ec;                          // +0x2ec
-        uint32_t u_2f0;                          // +0x2f0
-        uint32_t u_2f4;                          // +0x2f4
+        uint32_t steerRatio;                     // +0x2dc (float) yaw rate +0x1f8 / +0x33c (vehicleUpdateTurn); body roll, animations
+        uint32_t tractionSlip;                   // +0x2e0 (float) slip amount (vehicleCheckTraction)
+        uint32_t prevPitch;                      // +0x2e4 (float) cs +0x60 angle before the frame (vehicleUpdatePosition; comment there says heading)
+        uint32_t pitchDelta;                     // +0x2e8 (float) change of +0x2e4 this frame (vehicleUpdatePosition, read in vehicleUpdateSpeed)
+        uint32_t orientationOrthoTimer;          // +0x2ec mathfOrthonormalizeOverTime timer for +0xd0
+        uint32_t driveOrthoTimer;                // +0x2f0 mathfOrthonormalizeOverTime timer for +0x190 while drifting
+        uint32_t driveMatrixReset;               // +0x2f4 set to 1 when the drive matrix is rebuilt (vehicleUpdatePosition, vehicleInitJump; tireUpdateTires)
         uint8_t pad14[0x8];
-        uint32_t u_300;                          // +0x300
-        uint32_t u_304;                          // +0x304
-        uint32_t u_308;                          // +0x308
-        uint32_t u_30c;                          // +0x30c
-        uint32_t u_310;                          // +0x310
-        uint32_t u_314;                          // +0x314
-        uint32_t u_318;                          // +0x318
+        uint32_t accelBase;                      // +0x300 (float) acceleration per second by model (vehicleInitDynamics), +0x304 from it
+        uint32_t accel;                          // +0x304 (float) acceleration per frame (vehicleRecomputeDeltas)
+        uint32_t accelTimes4;                    // +0x308 (float) +0x304 * 4 * +0x3e8 (vehicleRecomputeDeltas), push when accelerating
+        uint32_t accelTimes8;                    // +0x30c (float) twice +0x308 (vehicleRecomputeDeltas, vehicleUpdateSpeed)
+        uint32_t topSpeedBase;                   // +0x310 (float) top speed by model (vehicleInitDynamics); +0x314 = it * 0.02444
+        uint32_t topSpeed;                       // +0x314 (float) top speed per frame (vehicleRecomputeDeltas)
+        uint32_t peelOutSpeed;                   // +0x318 (float) +0x314 * 1.05; peeling out only below it (vehicleUpdatePeelingOut)
         uint8_t pad15[0x4];
-        uint32_t u_320;                          // +0x320
+        uint32_t turboTopSpeed;                  // +0x320 (float) +0x314 * 1.25; turbo target, speedRatio denominator
         uint8_t pad16[0x4];
-        uint32_t u_328;                          // +0x328
-        uint32_t u_32c;                          // +0x32c
-        uint32_t u_330;                          // +0x330
-        uint32_t u_334;                          // +0x334
-        uint32_t u_338;                          // +0x338
-        uint32_t u_33c;                          // +0x33c
-        uint32_t u_340;                          // +0x340
-        uint32_t u_344;                          // +0x344
-        uint32_t u_348;                          // +0x348
-        uint32_t u_34c;                          // +0x34c
-        uint32_t u_350;                          // +0x350
-        uint32_t u_354;                          // +0x354
-        uint32_t u_358;                          // +0x358
-        uint32_t u_35c;                          // +0x35c
-        uint32_t u_360;                          // +0x360
-        uint32_t u_364;                          // +0x364
-        uint32_t u_368;                          // +0x368
-        uint32_t u_36c;                          // +0x36c
-        uint32_t u_370;                          // +0x370
-        uint32_t u_374;                          // +0x374
-        uint32_t u_378;                          // +0x378
-        uint32_t u_37c;                          // +0x37c
-        uint32_t u_380;                          // +0x380
-        uint32_t u_384;                          // +0x384
-        uint32_t u_388;                          // +0x388
-        uint32_t u_38c;                          // +0x38c
-        uint32_t u_390;                          // +0x390
-        uint32_t u_394;                          // +0x394
-        uint32_t u_398;                          // +0x398
-        uint32_t u_39c;                          // +0x39c
-        uint32_t u_3a0;                          // +0x3a0
-        uint32_t u_3a4;                          // +0x3a4
-        uint32_t u_3a8;                          // +0x3a8
-        uint32_t u_3ac;                          // +0x3ac
-        uint32_t u_3b0;                          // +0x3b0
-        uint32_t u_3b4;                          // +0x3b4
-        uint32_t u_3b8;                          // +0x3b8
-        uint32_t u_3bc;                          // +0x3bc
-        uint32_t u_3c0;                          // +0x3c0
-        uint32_t u_3c4;                          // +0x3c4
-        uint32_t u_3c8;                          // +0x3c8
-        uint32_t u_3cc;                          // +0x3cc
-        uint32_t u_3d0;                          // +0x3d0
-        uint32_t u_3d4;                          // +0x3d4
+        uint32_t brakeBase;                      // +0x328 (float) braking by model (vehicleInitDynamics)
+        uint32_t brakeDecel;                     // +0x32c (float) +0x328 * +0x564 (vehicleCheckSMC), slow-down step
+        uint32_t yawDeadZoneBase;                // +0x330 (float) by model; +0x334 = it (vehicleRecomputeDeltas)
+        uint32_t yawDeadZoneStep;                // +0x334 (float) +0x330 scaled by rate (vehicleRecomputeDeltas)
+        uint32_t yawDeadZone;                    // +0x338 (float) +0x334 * 4 * +0x3e8; yaw rate inside it snaps to 0 (vehicleUpdateTurn)
+        uint32_t yawRate;                        // +0x33c (float) max yaw rate per frame, from +0x340 (vehicleUpdateTurn)
+        uint32_t yawRateBase;                    // +0x340 (float) yaw rate by model (vehicleInitDynamics), +0x33c from it
+        uint32_t pitchDeadZoneBase;              // +0x344 (float) written by vehicleInitDynamics (0.0005); vehicleRecomputeDeltas reads +0x348 instead
+        uint32_t pitchDeadZoneStep;              // +0x348 (float) read by vehicleRecomputeDeltas (+0x34c = it * 4 * +0x3e8), never written in the census
+        uint32_t pitchDeadZone;                  // +0x34c (float) pitch rate inside it snaps to 0 (vehicleUpdatePitch)
+        uint32_t pitchRate;                      // +0x350 (float) pitch rate per frame, from +0x354 (vehicleUpdatePitch)
+        uint32_t pitchRateBase;                  // +0x354 (float) pitch rate by model (vehicleInitDynamics)
+        uint32_t speedCapBase;                   // +0x358 (float) by model; +0x35c = it * const * +0x560 (vehicleCheckSMC); drift turn ratio
+        uint32_t speedCap;                       // +0x35c (float) the frame speed cap (vehicleCheckSMC), AI speed limit
+        uint32_t driftAngle;                     // +0x360 (float) accumulated slip angle (+= +0x1f8, vehicleUpdateTurn); over +0x424 drifts
+        uint32_t peelSwingMax;                   // +0x364 (float) peel-out swing amplitude limit (vehicleUpdatePeelingOut)
+        uint32_t pitchTarget;                    // +0x368 (float) body pitch target, +0x36c * accel change / +0x30c (vehicleUpdateSpeed -> suspCheckPitchAndRoll)
+        uint32_t maxAccelPitch;                  // +0x36c (float) atan2f(+0x370, +0x3bc) (vehicleRecomputeDeltas)
+        uint32_t accelPitchRise;                 // +0x370 (float) by model; atan2f numerator for +0x36c
+        uint32_t maxBodyRoll;                    // +0x374 (float) roll target -steerRatio * it, limited to +-it (suspCheckPitchAndRoll)
+        uint32_t suspTravelMax;                  // +0x378 (float) suspension travel / bounce limit (suspCheckTireHeight, suspSetBump)
+        uint32_t bumpScale;                      // +0x37c (float) bounce = sin(phase) * amplitude * it (suspCheckTireHeight)
+        uint32_t bumpDecay;                      // +0x380 (float) tire +0x8c -= it (suspCheckTireHeight)
+        uint32_t bumpFrequency;                  // +0x384 (float) phase step, times +0x390 (suspCheckTireHeight)
+        uint32_t randomBumpSize;                 // +0x388 (float) suspension setting; random bump size (suspCheckRandomBump)
+        uint32_t randomBumpInterval;             // +0x38c (float) suspension setting; random bump timer restart (suspCheckRandomBump)
+        uint32_t bumpFrequencyScale;             // +0x390 (float) suspension setting; phase step scale (suspCheckTireHeight)
+        uint32_t bottomZ;                        // +0x394 (float) z of the car bottom from its origin (negative); corner points z, height over ground (vehicleSetToPosition)
+        uint32_t topHeightFront;                 // +0x398 (float) top collision points front height (collisInitPoints)
+        uint32_t topHeightMid;                   // +0x39c (float) top collision points middle height (collisInitPoints, collisAxleSmash)
+        uint32_t topHeightRear;                  // +0x3a0 (float) top collision points rear height (collisInitPoints)
+        uint32_t tireOffsetX;                    // +0x3a4 (float) tire x offset, half track (corner and spray offsets)
+        uint32_t frontAxleY;                     // +0x3a8 (float) front tire y (corner +0x3d0 midpoint, body point +0x880)
+        uint32_t rearAxleY;                      // +0x3ac (float) rear tire y, negative (spray offset, body point +0x870)
+        uint32_t bodyFrontY;                     // +0x3b0 (float) body front extent (collision points, collisCar2CarMorph)
+        uint32_t bodyRearY;                      // +0x3b4 (float) body rear extent, negative (collision points)
+        uint32_t bodyWidth;                      // +0x3b8 (float) body width (side points at +-half; suspCreateSuspensionMat)
+        uint32_t cornerLength;                   // +0x3bc (float) +0x3d0 - +0x3d4 (vehicleInitDynamics); suspension pitch base, axle smash radius
+        uint32_t tireWidth;                      // +0x3c0 (float) skid mark width (skidmarkAddSkidMark: half of it)
+        uint32_t tireRadius;                     // +0x3c4 (float) by model; +0x3c8 = 1 / it
+        uint32_t invTireRadius;                  // +0x3c8 (float) 1 / +0x3c4, tire spin from speed (suspCheckTireRotation)
+        uint32_t cornerX;                        // +0x3cc (float) corner collision points half width, between +0x3a4 and half +0x3b8
+        uint32_t cornerFrontY;                   // +0x3d0 (float) corner points front y, between +0x3a8 and +0x3b0
+        uint32_t cornerRearY;                    // +0x3d4 (float) corner points rear y, between +0x3ac and +0x3b4
         uint32_t u_3d8;                          // +0x3d8
-        uint32_t u_3dc;                          // +0x3dc
-        uint32_t u_3e0;                          // +0x3e0
-        uint32_t u_3e4;                          // +0x3e4
-        uint32_t u_3e8;                          // +0x3e8
+        uint32_t bodyHeight;                     // +0x3dc (float) body points z = +0x394 + it (collisSetupHitPoints)
+        uint32_t grip;                           // +0x3e0 (float) grip scale, 0 means none (vehicleFullDrift, vehicleUpdateSpeed, collisCheapTires)
+        uint32_t jumpLift;                       // +0x3e4 (float) jump tire lift * 0.9 (vehicleInitJump)
+        uint32_t deltaScale;                     // +0x3e8 (float) 1.0; scales the per-frame values (vehicleRecomputeDeltas)
         uint8_t pad17[0x4];
-        uint32_t u_3f0;                          // +0x3f0
-        uint32_t u_3f4;                          // +0x3f4
+        uint32_t maxHealth;                      // +0x3f0 (float) most health (vehicleRestoreHealth, health bar)
+        uint32_t health;                         // +0x3f4 (float) health (vehicleTakeHit, vehicleRestoreHealth)
         uint8_t pad18[0x10];
-        float u_408;                             // +0x408
-        uint32_t u_40c;                          // +0x40c
-        uint32_t u_410;                          // +0x410
-        uint32_t u_414;                          // +0x414
-        uint32_t u_418;                          // +0x418
+        float mass;                              // +0x408 = +0x40c at init; collisGetRelativeMass; tanker hit sets 0.001
+        uint32_t baseMass;                       // +0x40c (float) by model (vehicleInitDynamics); car-to-car hit strength
+        uint32_t turbo;                          // +0x410 (float) turbo left, 100 full (vehicleDecrementTurbo, vehicleUpdateTurbos)
+        uint32_t steerEase;                      // +0x414 (float) yaw rate easing, times +0x568 (vehicleUpdateTurn)
+        uint32_t pitchEase;                      // +0x418 (float) pitch rate easing (vehicleUpdatePitch)
         uint8_t pad19[0x4];
-        uint32_t u_420;                          // +0x420
-        uint32_t u_424;                          // +0x424
-        uint32_t u_428;                          // +0x428
-        uint32_t u_42c;                          // +0x42c
-        uint32_t u_430;                          // +0x430
-        uint32_t u_434;                          // +0x434
-        uint32_t u_438;                          // +0x438
-        uint32_t u_43c;                          // +0x43c
-        uint32_t u_440;                          // +0x440
-        uint32_t u_444;                          // +0x444
+        uint32_t driftSteerScale;                // +0x420 (float) yaw rate scale with the drift button +0x586 (vehicleUpdateTurn)
+        uint32_t driftSlipLimit;                 // +0x424 (float) slip angle limit 2.00713 (vehicleFullDrift, vehicleUpdateTurn)
+        uint32_t driftTurnScale;                 // +0x428 (float) drift yaw from +0x33c * it (vehicleUpdateDrift)
+        uint32_t recentDamage;                   // +0x42c (float) damage taken lately, down 0.05 a frame (vehicleUpdate, vehicleTakeHit clamp)
+        uint32_t lastUpdateRate;                 // +0x430 update rate kept by vehicleRecomputeDeltas
+        uint32_t rollOverTime;                   // +0x434 roll-over timer, counts by +0x20c8 (vehicleUpdateRollingCar)
+        uint32_t rollCounter;                    // +0x438 counts while rolling with steering (vehicleUpdateRollingCar, tireUpdateCarRotation)
+        uint32_t driftTime;                      // +0x43c drift timer (vehicleUpdateDrift)
+        uint32_t deathCounter;                   // +0x440 death sequence frame counter (vehicleUpdateDeathSequence)
+        uint32_t framesSinceHit_444;             // +0x444 counts each frame, 0 on a hit of 3+ (vehicleUpdate, vehicleTakeHit)
         uint8_t pad20[0x10];
-        uint32_t u_458;                          // +0x458
-        uint32_t u_45c;                          // +0x45c
+        uint32_t cloakTime;                      // +0x458 cloak timer, ends past 420 (vehicleUpdateCloaking)
+        uint32_t uncloakCountdown;               // +0x45c uncloak flicker countdown (vehicleUpdateCloaking)
         uint8_t pad21[0x4];
-        uint32_t u_464;                          // +0x464
-        uint32_t u_468;                          // +0x468
-        uint32_t u_46c;                          // +0x46c
-        uint32_t u_470;                          // +0x470
-        uint8_t u_474;                           // +0x474
-        uint8_t u_475;                           // +0x475
-        uint8_t u_476;                           // +0x476
-        uint8_t u_477;                           // +0x477
-        uint64_t u_478;                          // +0x478
-        uint16_t u_480;                          // +0x480
-        uint8_t u_482;                           // +0x482
-        uint8_t u_483;                           // +0x483
-        int8_t u_484;                            // +0x484
-        int8_t u_485;                            // +0x485
+        uint32_t stunTime;                       // +0x464 stun time (vehicleStunCar, vehicleCheckStun)
+        uint32_t skidTireMode;                   // +0x468 2 by default; 1 marks only tires 2 and 3 (skidmarkUpdateVehicleSkidmarks)
+        uint32_t rumbleTimer;                    // +0x46c pad rumble while under 60 (playerUpdateInputs)
+        uint32_t framesSinceDamage;              // +0x470 counts +0x20c8, cleared by damage of 3+ when vulnerable (vehicleUpdate, vehicleTakeHit)
+        uint8_t drifting;                        // +0x474 drift flag (vehicleUpdateDrift, vehicleShouldBeDrifting)
+        uint8_t dead;                            // +0x475 dead (vehicleBlowUpCar, vehicleResetStrength)
+        uint8_t blowUpPending;                   // +0x476 pending blow-up (vehicleUpdate)
+        uint8_t inWater;                         // +0x477 died in water: splash (vehicleUpdateDeathSequence)
+        uint64_t flags478;                       // +0x478 bytes: +0x478 death done, +0x479 POV toggle, +0x47a stick steer, +0x47b brake double tap, +0x47c reversing, +0x47d drift starting, +0x47e jumping, +0x47f can jump
+        uint16_t caughtInTrap;                   // +0x480 held by a clapper (Clappers::ClapperUpdate); blocks combos and collision reaction
+        uint8_t skidMarkLaid;                    // +0x482 a skid mark laid last frame (skidmarkUpdateVehicleSkidmarks)
+        uint8_t frozen;                          // +0x483 frozen (vehicleUpdateAnimations, vehicleUpdateFrozenPlayer)
+        int8_t shieldUp;                         // +0x484 shield up (vehicleUpdateShields)
+        int8_t onFire;                           // +0x485 burning (SetCarOnFire, vehicleUpdateFires)
         uint8_t pad22[0x1];
-        uint8_t u_487;                           // +0x487
-        uint64_t u_488;                          // +0x488
-        uint8_t u_490;                           // +0x490
-        uint8_t u_491;                           // +0x491
-        uint8_t u_492;                           // +0x492
-        uint8_t u_493;                           // +0x493
+        uint8_t cloaked;                         // +0x487 cloaked (vehicleUpdateCloaking)
+        uint64_t flags488;                       // +0x488 bytes: +0x489/+0x48a/+0x48c/+0x48d/+0x48e cheat toggles (combos; 0x489 god mode), +0x48b vulnerable, +0x48f peeling out
+        uint8_t rolledOver;                      // +0x490 rolling over (vehicleInitRollOver, vehicleUpdateRoll)
+        uint8_t steering;                        // +0x491 a steering byte set (vehicleUpdateTurn)
+        uint8_t counterSteer;                    // +0x492 steering against the drift vector (vehicleUpdateTurn)
+        uint8_t fullSteer;                       // +0x493 full steer with the drift (vehicleUpdateTurn); no drift turn (vehicleUpdateDrift)
         uint8_t u_494;                           // +0x494
-        uint8_t u_495;                           // +0x495
-        uint8_t u_496;                           // +0x496
+        uint8_t lostTraction;                    // +0x495 traction lost, copied to +0x589 (vehicleCheckTraction)
+        uint8_t burningManSpawned;               // +0x496 burning man / scream done once (vehicleUpdateDeathSequence)
         uint8_t pad23[0x99];
-        uint32_t u_530;                          // +0x530
-        uint32_t u_534;                          // +0x534
-        uint32_t u_538;                          // +0x538
-        uint32_t u_53c;                          // +0x53c
-        uint32_t u_540;                          // +0x540
-        uint32_t u_544;                          // +0x544
-        uint32_t u_548;                          // +0x548
-        uint32_t u_54c;                          // +0x54c
-        uint32_t u_550;                          // +0x550
-        uint32_t u_554;                          // +0x554
-        uint32_t u_558;                          // +0x558
-        uint32_t u_55c;                          // +0x55c
-        uint32_t u_560;                          // +0x560
-        uint32_t u_564;                          // +0x564
-        uint32_t u_568;                          // +0x568
-        uint32_t u_56c;                          // +0x56c
-        uint32_t u_570;                          // +0x570
-        uint32_t u_574;                          // +0x574
-        uint32_t u_578;                          // +0x578
+        uint32_t peelSway;                       // +0x530 (float) sinf(+0x534) * +0x540, body sideways offset (vehicleUpdatePeelingOut, skidmarks)
+        uint32_t peelSwing;                      // +0x534 (float) peel-out swing angle (vehicleUpdatePeelingOut)
+        uint32_t peelSwingRate;                  // +0x538 (float) swing rate, eased to +0x53c (vehicleUpdatePeelingOut)
+        uint32_t peelSwingTarget;                // +0x53c (float) +-10 degrees by field parity (vehicleUpdatePeelingOut)
+        uint32_t peelSwingAmplitude;             // +0x540 (float) swing amplitude, up to +0x364 (vehicleUpdatePeelingOut)
+        uint32_t bodyPitch;                      // +0x544 (float) body pitch, eased to +0x368 (suspCheckPitchAndRoll)
+        uint32_t bodyRoll;                       // +0x548 (float) body roll (suspCheckPitchAndRoll, vehicleUpdateRoll)
+        uint32_t wheelSteer;                     // +0x54c (float) front tire steering angle (suspCheckTireRotation)
+        uint32_t wheelSpin;                      // +0x550 (float) tire spin (suspCheckTireRotation)
+        uint32_t suspPitch;                      // +0x554 (float) pitch from the tire heights (suspCreateSuspensionMat)
+        uint32_t suspRoll;                       // +0x558 (float) roll from the tire heights (suspCreateSuspensionMat)
+        uint32_t suspHeight;                     // +0x55c (float) body height offset from the tires (suspCreateSuspensionMat, vehicleSetCsMat)
+        uint32_t speedCapScale;                  // +0x560 (float) suspension-setting scale, 1.0 (vehicleCheckSMC speed cap, drift slow-down)
+        uint32_t brakeScale;                     // +0x564 (float) scale, 1.0; +0x32c = +0x328 * it
+        uint32_t steerScale;                     // +0x568 (float) scale, 1.0; yaw rate and ease (vehicleUpdateTurn)
+        uint32_t accelScale;                     // +0x56c (float) scale, 1.0 (vehicleUpdateSpeed push/pull)
+        uint32_t topSpeedScale;                  // +0x570 (float) scale, 1.0 (vehicleUpdateSpeed top speed)
+        uint32_t peelFrames;                     // +0x574 frames of peel-out (vehicleUpdatePeelingOut, vehicleUpdateSpeed /15)
+        uint32_t suspensionSetting;              // +0x578 current suspension setting (suspCheckSMC, from +0x1ee8)
         uint8_t pad24[0x4];
-        uint32_t u_580;                          // +0x580
-        uint8_t u_584;                           // +0x584
-        uint8_t u_585;                           // +0x585
-        uint8_t u_586;                           // +0x586
-        uint8_t u_587;                           // +0x587
-        uint64_t u_588;                          // +0x588
-        uint64_t u_590;                          // +0x590
-        uint8_t u_598;                           // +0x598
-        uint8_t u_599;                           // +0x599
-        uint8_t u_59a;                           // +0x59a
-        uint8_t u_59b;                           // +0x59b
-        uint8_t u_59c;                           // +0x59c
-        uint8_t u_59d;                           // +0x59d
-        uint8_t u_59e;                           // +0x59e
-        uint8_t u_59f;                           // +0x59f
-        uint8_t u_5a0;                           // +0x5a0
-        uint8_t u_5a1;                           // +0x5a1
-        uint8_t u_5a2;                           // +0x5a2
-        uint8_t u_5a3;                           // +0x5a3
-        uint8_t u_5a4;                           // +0x5a4
-        uint8_t u_5a5;                           // +0x5a5
-        uint8_t u_5a6;                           // +0x5a6
-        uint8_t u_5a7;                           // +0x5a7
+        uint32_t state;                          // +0x580 0 unused, 1 player, 2 AI, 3 fodder (vehicleEnable)
+        uint8_t padMask8;                        // +0x584 pad flag: button 0x8 (playerUpdateInputs); 18 pad bytes from here
+        uint8_t padMask1;                        // +0x585 pad flag: button 0x1; set means no steering input (playerUpdateInputs)
+        uint8_t driftButton;                     // +0x586 drift / powerslide (button 0x4000 or USB; vehicleUpdateTurn)
+        uint8_t pitchBoost;                      // +0x587 full pitch input, doubles the pitch rate (vehicleUpdatePitch)
+        uint64_t padDrive;                       // +0x588 bytes: +0x588 accelerate, +0x589 peel/traction, +0x58a reverse, +0x58b turbo, +0x58c brake, +0x58d steer left, +0x58e steer right, +0x58f pitch up
+        uint64_t padButtons;                     // +0x590 bytes: +0x590 pitch down, +0x591 button 0x400, +0x592 0x800, +0x593 0x100, +0x594 0x200, +0x595 0x1000, +0x596/+0x597 last frame +0x584/+0x585
+        uint8_t prevDriftButton;                 // +0x598 last frame +0x586 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevPitchBoost;                  // +0x599 last frame +0x587 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevAccelerate;                  // +0x59a last frame +0x588 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevPeelOut;                     // +0x59b last frame +0x589 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevReverse;                     // +0x59c last frame +0x58a (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevTurbo;                       // +0x59d last frame +0x58b (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevBrake;                       // +0x59e last frame +0x58c (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevSteerLeft;                   // +0x59f last frame +0x58d (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevSteerRight;                  // +0x5a0 last frame +0x58e (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevPitchUp;                     // +0x5a1 last frame +0x58f (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevPitchDown;                   // +0x5a2 last frame +0x590 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevMask400;                     // +0x5a3 last frame +0x591 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevMask800;                     // +0x5a4 last frame +0x592 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevMask100;                     // +0x5a5 last frame +0x593 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevMask200;                     // +0x5a6 last frame +0x594 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596)
+        uint8_t prevMask1000;                    // +0x5a7 last frame +0x595 (vehicleSaveAndClearPadFlags copies +0x584.. to +0x596); split-screen toggle latch
         uint8_t pad25[0x8];
-        uint32_t u_5b0;                          // +0x5b0
-        uint32_t u_5b4;                          // +0x5b4
+        uint32_t slideDirX;                      // +0x5b0 (float) slide direction x (collisSlideVehicle, collisUpdateCollisionEffects)
+        uint32_t slideDirY;                      // +0x5b4 (float) slide direction y
         uint8_t pad26[0x8];
-        uint32_t u_5c0;                          // +0x5c0
+        uint32_t cornerPoint0X;                  // +0x5c0 (float) collision test point 0 (+0x5c0) corner (collisInitPoints: +-cornerX, cornerFront/RearY, bottomZ)
         uint8_t pad27[0xc];
-        uint32_t u_5d0;                          // +0x5d0
+        uint32_t cornerPoint1X;                  // +0x5d0 (float) collision test point 1 (+0x5d0) corner (collisInitPoints: +-cornerX, cornerFront/RearY, bottomZ)
         uint8_t pad28[0xc];
-        uint32_t u_5e0;                          // +0x5e0
+        uint32_t cornerPoint2X;                  // +0x5e0 (float) collision test point 2 (+0x5e0) corner (collisInitPoints: +-cornerX, cornerFront/RearY, bottomZ)
         uint8_t pad29[0xc];
-        uint32_t u_5f0;                          // +0x5f0
+        uint32_t cornerPoint3X;                  // +0x5f0 (float) collision test point 3 (+0x5f0) corner (collisInitPoints: +-cornerX, cornerFront/RearY, bottomZ)
         uint8_t pad30[0xc];
-        uint32_t u_600;                          // +0x600
-        uint32_t u_604;                          // +0x604
+        uint32_t sidePoint0X;                    // +0x600 (float) collision test point 4 (+0x600) side (bodyWidth, bodyFront/RearY)
+        uint32_t sidePoint0Y;                    // +0x604 (float) collision test point 4 (+0x600) side (bodyWidth, bodyFront/RearY)
         uint8_t pad31[0x8];
-        uint32_t u_610;                          // +0x610
+        uint32_t sidePoint1X;                    // +0x610 (float) collision test point 5 (+0x610) side (bodyWidth, bodyFront/RearY)
         uint8_t pad32[0xc];
-        uint32_t u_620;                          // +0x620
+        uint32_t sidePoint2X;                    // +0x620 (float) collision test point 6 (+0x620) side (bodyWidth, bodyFront/RearY)
         uint8_t pad33[0xc];
-        uint32_t u_630;                          // +0x630
-        uint32_t u_634;                          // +0x634
+        uint32_t sidePoint3X;                    // +0x630 (float) collision test point 7 (+0x630) side (bodyWidth, bodyFront/RearY)
+        uint32_t sidePoint3Y;                    // +0x634 (float) collision test point 7 (+0x630) side (bodyWidth, bodyFront/RearY)
         uint8_t pad34[0x8];
-        uint32_t u_640;                          // +0x640
+        uint32_t sidePoint4X;                    // +0x640 (float) collision test point 8 (+0x640) side (bodyWidth, bodyFront/RearY)
         uint8_t pad35[0xc];
-        uint32_t u_650;                          // +0x650
+        uint32_t sidePoint5X;                    // +0x650 (float) collision test point 9 (+0x650) side (bodyWidth, bodyFront/RearY)
         uint8_t pad36[0xc];
-        uint32_t u_660;                          // +0x660
-        uint32_t u_664;                          // +0x664
+        uint32_t sidePoint6X;                    // +0x660 (float) collision test point 10 (+0x660) side (bodyWidth, bodyFront/RearY)
+        uint32_t sidePoint6Y;                    // +0x664 (float) collision test point 10 (+0x660) side (bodyWidth, bodyFront/RearY)
         uint8_t pad37[0x8];
-        uint32_t u_670;                          // +0x670
+        uint32_t sidePoint7X;                    // +0x670 (float) collision test point 11 (+0x670) side (bodyWidth, bodyFront/RearY)
         uint8_t pad38[0xc];
-        uint32_t u_680;                          // +0x680
+        uint32_t sidePoint8X;                    // +0x680 (float) collision test point 12 (+0x680) side (bodyWidth, bodyFront/RearY)
         uint8_t pad39[0xc];
-        uint32_t u_690;                          // +0x690
-        uint32_t u_694;                          // +0x694
+        uint32_t sidePoint9X;                    // +0x690 (float) collision test point 13 (+0x690) side (bodyWidth, bodyFront/RearY)
+        uint32_t sidePoint9Y;                    // +0x694 (float) collision test point 13 (+0x690) side (bodyWidth, bodyFront/RearY)
         uint8_t pad40[0x8];
-        uint32_t u_6a0;                          // +0x6a0
+        uint32_t sidePoint10X;                   // +0x6a0 (float) collision test point 14 (+0x6a0) side (bodyWidth, bodyFront/RearY)
         uint8_t pad41[0xc];
-        uint32_t u_6b0;                          // +0x6b0
+        uint32_t sidePoint11X;                   // +0x6b0 (float) collision test point 15 (+0x6b0) side (bodyWidth, bodyFront/RearY)
         uint8_t pad42[0xc];
-        uint32_t u_6c0;                          // +0x6c0
+        uint32_t topPoint0X;                     // +0x6c0 (float) collision test point 16 (+0x6c0) top (cornerX, cornerFront/RearY, topHeight)
         uint8_t pad43[0xc];
-        uint32_t u_6d0;                          // +0x6d0
+        uint32_t topPoint1X;                     // +0x6d0 (float) collision test point 17 (+0x6d0) top (cornerX, cornerFront/RearY, topHeight)
         uint8_t pad44[0xc];
-        uint32_t u_6e0;                          // +0x6e0
+        uint32_t topPoint2X;                     // +0x6e0 (float) collision test point 18 (+0x6e0) top (cornerX, cornerFront/RearY, topHeight)
         uint8_t pad45[0xc];
-        uint32_t u_6f0;                          // +0x6f0
+        uint32_t topPoint3X;                     // +0x6f0 (float) collision test point 19 (+0x6f0) top (cornerX, cornerFront/RearY, topHeight)
         uint8_t pad46[0xc];
-        uint32_t u_700;                          // +0x700
+        uint32_t topPoint4X;                     // +0x700 (float) collision test point 20 (+0x700) top (cornerX, cornerFront/RearY, topHeight)
         uint8_t pad47[0xc];
-        uint32_t u_710;                          // +0x710
+        uint32_t topPoint5X;                     // +0x710 (float) collision test point 21 (+0x710) top (cornerX, cornerFront/RearY, topHeight)
         uint8_t pad48[0x4c];
-        uint32_t u_760;                          // +0x760
-        uint32_t u_764;                          // +0x764
-        uint32_t u_768;                          // +0x768
+        uint32_t hitNormalX;                     // +0x760 (float) average collision normal (collisAverageEnvironmentCollisions)
+        uint32_t hitNormalY;                     // +0x764 (float) average collision normal y (collisReflectOffCollision sign test)
+        uint32_t hitNormalZ;                     // +0x768 (float) average collision normal z
         uint8_t pad49[0x4];
-        uint32_t u_770;                          // +0x770
+        uint32_t hitCarModel;                    // +0x770 the other car model in the last car-to-car hit (collisSetCar2CarFlags)
         uint8_t pad50[0xc];
-        uint32_t u_780;                          // +0x780
-        uint32_t u_784;                          // +0x784
-        uint8_t u_788;                           // +0x788
-        uint8_t u_789;                           // +0x789
-        uint8_t u_78a;                           // +0x78a
-        uint8_t u_78b;                           // +0x78b
-        uint8_t u_78c;                           // +0x78c
-        uint8_t u_78d;                           // +0x78d
-        uint8_t u_78e;                           // +0x78e
-        uint8_t u_78f;                           // +0x78f
-        uint8_t u_790;                           // +0x790
-        uint8_t u_791;                           // +0x791
+        uint32_t testModel;                      // +0x780 model (cs) for hdCsTest, = +0x2018 (collisInitPoints)
+        uint32_t testPointCount;                 // +0x784 collision points tested / result count (collisCheckTires)
+        uint8_t pointActive0;                    // +0x788 collision point 0 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive1;                    // +0x789 collision point 1 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive2;                    // +0x78a collision point 2 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive3;                    // +0x78b collision point 3 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive4;                    // +0x78c collision point 4 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive5;                    // +0x78d collision point 5 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive6;                    // +0x78e collision point 6 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive7;                    // +0x78f collision point 7 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive8;                    // +0x790 collision point 8 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive9;                    // +0x791 collision point 9 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
         uint8_t pad51[0x5];
-        uint8_t u_797;                           // +0x797
-        uint8_t u_798;                           // +0x798
-        uint8_t u_799;                           // +0x799
-        uint8_t u_79a;                           // +0x79a
-        uint8_t u_79b;                           // +0x79b
-        uint8_t u_79c;                           // +0x79c
-        uint8_t u_79d;                           // +0x79d
-        uint8_t u_79e;                           // +0x79e
-        uint8_t u_79f;                           // +0x79f
-        uint8_t u_7a0;                           // +0x7a0
-        uint8_t u_7a1;                           // +0x7a1
-        uint8_t u_7a2;                           // +0x7a2
-        uint8_t u_7a3;                           // +0x7a3
-        uint8_t u_7a4;                           // +0x7a4
-        uint8_t u_7a5;                           // +0x7a5
-        uint8_t u_7a6;                           // +0x7a6
-        uint8_t u_7a7;                           // +0x7a7
-        uint8_t u_7a8;                           // +0x7a8
-        uint8_t u_7a9;                           // +0x7a9
-        uint8_t u_7aa;                           // +0x7aa
-        uint8_t u_7ab;                           // +0x7ab
-        uint8_t u_7ac;                           // +0x7ac
-        uint8_t u_7ad;                           // +0x7ad
-        uint8_t u_7ae;                           // +0x7ae
-        uint8_t u_7af;                           // +0x7af
-        uint8_t u_7b0;                           // +0x7b0
-        uint8_t u_7b1;                           // +0x7b1
-        uint8_t u_7b2;                           // +0x7b2
-        uint8_t u_7b3;                           // +0x7b3
-        uint8_t u_7b4;                           // +0x7b4
-        uint8_t u_7b5;                           // +0x7b5
-        uint8_t u_7b6;                           // +0x7b6
-        uint8_t u_7b7;                           // +0x7b7
-        uint8_t u_7b8;                           // +0x7b8
-        uint8_t u_7b9;                           // +0x7b9
-        uint8_t u_7ba;                           // +0x7ba
-        uint8_t u_7bb;                           // +0x7bb
-        uint8_t u_7bc;                           // +0x7bc
-        uint8_t u_7bd;                           // +0x7bd
+        uint8_t pointActive15;                   // +0x797 collision point 15 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive16;                   // +0x798 collision point 16 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive17;                   // +0x799 collision point 17 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive18;                   // +0x79a collision point 18 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive19;                   // +0x79b collision point 19 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive20;                   // +0x79c collision point 20 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive21;                   // +0x79d collision point 21 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive22;                   // +0x79e collision point 22 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive23;                   // +0x79f collision point 23 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive24;                   // +0x7a0 collision point 24 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive25;                   // +0x7a1 collision point 25 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive26;                   // +0x7a2 collision point 26 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive27;                   // +0x7a3 collision point 27 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive28;                   // +0x7a4 collision point 28 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive29;                   // +0x7a5 collision point 29 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive30;                   // +0x7a6 collision point 30 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive31;                   // +0x7a7 collision point 31 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive32;                   // +0x7a8 collision point 32 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive33;                   // +0x7a9 collision point 33 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive34;                   // +0x7aa collision point 34 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive35;                   // +0x7ab collision point 35 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive36;                   // +0x7ac collision point 36 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive37;                   // +0x7ad collision point 37 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive38;                   // +0x7ae collision point 38 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive39;                   // +0x7af collision point 39 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive40;                   // +0x7b0 collision point 40 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive41;                   // +0x7b1 collision point 41 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive42;                   // +0x7b2 collision point 42 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive43;                   // +0x7b3 collision point 43 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive44;                   // +0x7b4 collision point 44 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive45;                   // +0x7b5 collision point 45 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive46;                   // +0x7b6 collision point 46 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive47;                   // +0x7b7 collision point 47 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive48;                   // +0x7b8 collision point 48 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointActive49;                   // +0x7b9 collision point 49 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+        uint8_t pointSkidPlate0;                 // +0x7ba point 0 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate1;                 // +0x7bb point 1 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate2;                 // +0x7bc point 2 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate3;                 // +0x7bd point 3 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
         uint8_t pad52[0x4];
-        uint8_t u_7c2;                           // +0x7c2
-        uint8_t u_7c3;                           // +0x7c3
+        uint8_t pointSkidPlate8;                 // +0x7c2 point 8 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate9;                 // +0x7c3 point 9 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
         uint8_t pad53[0x5];
-        uint8_t u_7c9;                           // +0x7c9
-        uint8_t u_7ca;                           // +0x7ca
-        uint8_t u_7cb;                           // +0x7cb
+        uint8_t pointSkidPlate15;                // +0x7c9 point 15 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate16;                // +0x7ca point 16 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate17;                // +0x7cb point 17 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
         uint8_t pad54[0x7];
-        uint8_t u_7d3;                           // +0x7d3
-        uint8_t u_7d4;                           // +0x7d4
-        uint8_t u_7d5;                           // +0x7d5
-        uint8_t u_7d6;                           // +0x7d6
-        uint8_t u_7d7;                           // +0x7d7
-        uint8_t u_7d8;                           // +0x7d8
-        uint8_t u_7d9;                           // +0x7d9
-        uint8_t u_7da;                           // +0x7da
-        uint8_t u_7db;                           // +0x7db
-        uint8_t u_7dc;                           // +0x7dc
-        uint8_t u_7dd;                           // +0x7dd
-        uint8_t u_7de;                           // +0x7de
-        uint8_t u_7df;                           // +0x7df
-        uint8_t u_7e0;                           // +0x7e0
-        uint8_t u_7e1;                           // +0x7e1
-        uint8_t u_7e2;                           // +0x7e2
-        uint8_t u_7e3;                           // +0x7e3
-        uint8_t u_7e4;                           // +0x7e4
-        uint8_t u_7e5;                           // +0x7e5
-        uint8_t u_7e6;                           // +0x7e6
-        uint8_t u_7e7;                           // +0x7e7
-        uint8_t u_7e8;                           // +0x7e8
-        uint8_t u_7e9;                           // +0x7e9
-        uint8_t u_7ea;                           // +0x7ea
-        uint8_t u_7eb;                           // +0x7eb
+        uint8_t pointSkidPlate25;                // +0x7d3 point 25 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate26;                // +0x7d4 point 26 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate27;                // +0x7d5 point 27 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate28;                // +0x7d6 point 28 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate29;                // +0x7d7 point 29 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate30;                // +0x7d8 point 30 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate31;                // +0x7d9 point 31 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate32;                // +0x7da point 32 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate33;                // +0x7db point 33 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate34;                // +0x7dc point 34 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate35;                // +0x7dd point 35 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate36;                // +0x7de point 36 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate37;                // +0x7df point 37 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate38;                // +0x7e0 point 38 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate39;                // +0x7e1 point 39 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate40;                // +0x7e2 point 40 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate41;                // +0x7e3 point 41 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate42;                // +0x7e4 point 42 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate43;                // +0x7e5 point 43 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate44;                // +0x7e6 point 44 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate45;                // +0x7e7 point 45 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate46;                // +0x7e8 point 46 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate47;                // +0x7e9 point 47 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+        uint8_t pointSkidPlate48;                // +0x7ea hdCsTestPts +0x3a byte of point 48 (0x7ba[50]): skid-plate point, start raised; collisCheckHdResults
+        uint8_t pointSkidPlate49;                // +0x7eb same array, point 49
         uint8_t pad55[0x44];
-        uint8_t u_830[16];                       // +0x830
-        uint8_t u_840[16];                       // +0x840
-        uint8_t u_850[16];                       // +0x850
-        uint8_t u_860[16];                       // +0x860
-        uint8_t u_870[16];                       // +0x870
-        uint8_t u_880[16];                       // +0x880
+        uint8_t testPoint04[16];                 // +0x830 collision test point 4 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
+        uint8_t testPoint05[16];                 // +0x840 collision test point 5 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
+        uint8_t testPoint06[16];                 // +0x850 collision test point 6 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
+        uint8_t testPoint07[16];                 // +0x860 collision test point 7 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
+        uint8_t testPoint08[16];                 // +0x870 collision test point 8 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
+        uint8_t testPoint09[16];                 // +0x880 collision test point 9 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
         uint8_t pad56[0x50];
-        uint32_t u_8e0;                          // +0x8e0
-        uint32_t u_8e4;                          // +0x8e4
-        uint32_t u_8e8;                          // +0x8e8
+        uint32_t testPoint15X;                   // +0x8e0 (float) test point 15 x (collisSetupHitPoints; read by hdBspNodeCheckPt)
+        uint32_t testPoint15Y;                   // +0x8e4 (float) test point 15 y (collisSetupHitPoints; read by hdBspNodeCheckPt)
+        uint32_t testPoint15Z;                   // +0x8e8 (float) test point 15 z (collisSetupHitPoints; read by hdBspNodeCheckPt)
         uint8_t pad57[0x4];
-        uint32_t u_8f0;                          // +0x8f0
-        uint32_t u_8f4;                          // +0x8f4
-        uint32_t u_8f8;                          // +0x8f8
+        uint32_t testPoint16X;                   // +0x8f0 (float) test point 16 x (collisSetupHitPoints; read by hdBspNodeCheckPt)
+        uint32_t testPoint16Y;                   // +0x8f4 (float) test point 16 y (collisSetupHitPoints; read by hdBspNodeCheckPt)
+        uint32_t testPoint16Z;                   // +0x8f8 (float) test point 16 z (collisSetupHitPoints; read by hdBspNodeCheckPt)
         uint8_t pad58[0x4];
-        uint32_t u_900;                          // +0x900
-        uint32_t u_904;                          // +0x904
-        uint32_t u_908;                          // +0x908
+        uint32_t testPoint17X;                   // +0x900 (float) test point 17 x (collisSetupHitPoints; read by hdBspNodeCheckPt)
+        uint32_t testPoint17Y;                   // +0x904 (float) test point 17 y (collisSetupHitPoints; read by hdBspNodeCheckPt)
+        uint32_t testPoint17Z;                   // +0x908 (float) test point 17 z (collisSetupHitPoints; read by hdBspNodeCheckPt)
         uint8_t pad59[0x74];
-        uint32_t u_980;                          // +0x980
-        uint32_t u_984;                          // +0x984
-        uint32_t u_988;                          // +0x988
+        uint32_t testPoint25X;                   // +0x980 (float) test point 25 x (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
+        uint32_t testPoint25Y;                   // +0x984 (float) test point 25 y (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
+        uint32_t testPoint25Z;                   // +0x988 (float) test point 25 z (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
         uint8_t pad60[0x4];
-        uint32_t u_990;                          // +0x990
-        uint32_t u_994;                          // +0x994
-        uint32_t u_998;                          // +0x998
+        uint32_t testPoint26X;                   // +0x990 (float) test point 26 x (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
+        uint32_t testPoint26Y;                   // +0x994 (float) test point 26 y (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
+        uint32_t testPoint26Z;                   // +0x998 (float) test point 26 z (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
         uint8_t pad61[0x14];
-        uint32_t u_9b0;                          // +0x9b0
-        uint32_t u_9b4;                          // +0x9b4
-        uint32_t u_9b8;                          // +0x9b8
+        uint32_t testPoint28X;                   // +0x9b0 (float) test point 28 x (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
+        uint32_t testPoint28Y;                   // +0x9b4 (float) test point 28 y (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
+        uint32_t testPoint28Z;                   // +0x9b8 (float) test point 28 z (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
         uint8_t pad62[0x154];
-        uint64_t u_b10;                          // +0xb10
-        uint64_t u_b18;                          // +0xb18
-        uint64_t u_b20;                          // +0xb20
-        uint64_t u_b28;                          // +0xb28
-        uint64_t u_b30;                          // +0xb30
-        uint64_t u_b38;                          // +0xb38
-        uint64_t u_b40;                          // +0xb40
-        uint64_t u_b48;                          // +0xb48
-        uint64_t u_b50;                          // +0xb50
-        uint64_t u_b58;                          // +0xb58
-        uint64_t u_b60;                          // +0xb60
-        uint64_t u_b68;                          // +0xb68
-        uint64_t u_b70;                          // +0xb70
-        uint64_t u_b78;                          // +0xb78
-        uint64_t u_b80;                          // +0xb80
-        uint64_t u_b88;                          // +0xb88
-        uint64_t u_b90;                          // +0xb90
-        uint64_t u_b98;                          // +0xb98
-        uint64_t u_ba0;                          // +0xba0
-        uint64_t u_ba8;                          // +0xba8
-        uint64_t u_bb0;                          // +0xbb0
-        uint64_t u_bb8;                          // +0xbb8
-        uint64_t u_bc0;                          // +0xbc0
-        uint64_t u_bc8;                          // +0xbc8
-        uint64_t u_bd0;                          // +0xbd0
-        uint64_t u_bd8;                          // +0xbd8
-        uint64_t u_be0;                          // +0xbe0
-        uint64_t u_be8;                          // +0xbe8
-        uint64_t u_bf0;                          // +0xbf0
-        uint64_t u_bf8;                          // +0xbf8
-        uint64_t u_c00;                          // +0xc00
-        uint64_t u_c08;                          // +0xc08
-        uint64_t u_c10;                          // +0xc10
-        uint64_t u_c18;                          // +0xc18
-        uint64_t u_c20;                          // +0xc20
-        uint64_t u_c28;                          // +0xc28
-        uint64_t u_c30;                          // +0xc30
-        uint64_t u_c38;                          // +0xc38
-        uint64_t u_c40;                          // +0xc40
-        uint64_t u_c48;                          // +0xc48
-        uint64_t u_c50;                          // +0xc50
-        uint64_t u_c58;                          // +0xc58
-        uint64_t u_c60;                          // +0xc60
-        uint64_t u_c68;                          // +0xc68
-        uint64_t u_c70;                          // +0xc70
-        uint64_t u_c78;                          // +0xc78
-        uint64_t u_c80;                          // +0xc80
-        uint64_t u_c88;                          // +0xc88
-        uint64_t u_c90;                          // +0xc90
-        uint64_t u_c98;                          // +0xc98
-        uint64_t u_ca0;                          // +0xca0
-        uint64_t u_ca8;                          // +0xca8
-        uint64_t u_cb0;                          // +0xcb0
-        uint64_t u_cb8;                          // +0xcb8
-        uint64_t u_cc0;                          // +0xcc0
-        uint64_t u_cc8;                          // +0xcc8
-        uint64_t u_cd0;                          // +0xcd0
-        uint64_t u_cd8;                          // +0xcd8
-        uint64_t u_ce0;                          // +0xce0
-        uint64_t u_ce8;                          // +0xce8
-        uint64_t u_cf0;                          // +0xcf0
-        uint64_t u_cf8;                          // +0xcf8
-        uint64_t u_d00;                          // +0xd00
-        uint64_t u_d08;                          // +0xd08
-        uint64_t u_d10;                          // +0xd10
-        uint64_t u_d18;                          // +0xd18
-        uint64_t u_d20;                          // +0xd20
-        uint64_t u_d28;                          // +0xd28
-        uint64_t u_d30;                          // +0xd30
-        uint64_t u_d38;                          // +0xd38
-        uint64_t u_d40;                          // +0xd40
-        uint64_t u_d48;                          // +0xd48
+        uint64_t hitResult00PointXY;             // +0xb10 hdResult 0 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult00PointZW;             // +0xb18 hdResult 0 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult00NormalXY;            // +0xb20 hdResult 0 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult00NormalZW;            // +0xb28 hdResult 0 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult00OtherCsDepth;        // +0xb30 hdResult 0 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult00HandleSurface;       // +0xb38 hdResult 0 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult00Flags;               // +0xb40 hdResult 0 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult00Tail38;              // +0xb48 hdResult 0 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult01PointXY;             // +0xb50 hdResult 1 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult01PointZW;             // +0xb58 hdResult 1 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult01NormalXY;            // +0xb60 hdResult 1 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult01NormalZW;            // +0xb68 hdResult 1 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult01OtherCsDepth;        // +0xb70 hdResult 1 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult01HandleSurface;       // +0xb78 hdResult 1 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult01Flags;               // +0xb80 hdResult 1 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult01Tail38;              // +0xb88 hdResult 1 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult02PointXY;             // +0xb90 hdResult 2 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult02PointZW;             // +0xb98 hdResult 2 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult02NormalXY;            // +0xba0 hdResult 2 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult02NormalZW;            // +0xba8 hdResult 2 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult02OtherCsDepth;        // +0xbb0 hdResult 2 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult02HandleSurface;       // +0xbb8 hdResult 2 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult02Flags;               // +0xbc0 hdResult 2 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult02Tail38;              // +0xbc8 hdResult 2 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult03PointXY;             // +0xbd0 hdResult 3 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult03PointZW;             // +0xbd8 hdResult 3 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult03NormalXY;            // +0xbe0 hdResult 3 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult03NormalZW;            // +0xbe8 hdResult 3 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult03OtherCsDepth;        // +0xbf0 hdResult 3 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult03HandleSurface;       // +0xbf8 hdResult 3 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult03Flags;               // +0xc00 hdResult 3 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult03Tail38;              // +0xc08 hdResult 3 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult04PointXY;             // +0xc10 hdResult 4 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult04PointZW;             // +0xc18 hdResult 4 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult04NormalXY;            // +0xc20 hdResult 4 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult04NormalZW;            // +0xc28 hdResult 4 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult04OtherCsDepth;        // +0xc30 hdResult 4 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult04HandleSurface;       // +0xc38 hdResult 4 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult04Flags;               // +0xc40 hdResult 4 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult04Tail38;              // +0xc48 hdResult 4 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult05PointXY;             // +0xc50 hdResult 5 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult05PointZW;             // +0xc58 hdResult 5 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult05NormalXY;            // +0xc60 hdResult 5 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult05NormalZW;            // +0xc68 hdResult 5 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult05OtherCsDepth;        // +0xc70 hdResult 5 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult05HandleSurface;       // +0xc78 hdResult 5 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult05Flags;               // +0xc80 hdResult 5 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult05Tail38;              // +0xc88 hdResult 5 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult06PointXY;             // +0xc90 hdResult 6 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult06PointZW;             // +0xc98 hdResult 6 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult06NormalXY;            // +0xca0 hdResult 6 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult06NormalZW;            // +0xca8 hdResult 6 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult06OtherCsDepth;        // +0xcb0 hdResult 6 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult06HandleSurface;       // +0xcb8 hdResult 6 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult06Flags;               // +0xcc0 hdResult 6 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult06Tail38;              // +0xcc8 hdResult 6 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult07PointXY;             // +0xcd0 hdResult 7 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult07PointZW;             // +0xcd8 hdResult 7 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult07NormalXY;            // +0xce0 hdResult 7 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult07NormalZW;            // +0xce8 hdResult 7 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult07OtherCsDepth;        // +0xcf0 hdResult 7 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult07HandleSurface;       // +0xcf8 hdResult 7 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult07Flags;               // +0xd00 hdResult 7 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult07Tail38;              // +0xd08 hdResult 7 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult08PointXY;             // +0xd10 hdResult 8 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult08PointZW;             // +0xd18 hdResult 8 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult08NormalXY;            // +0xd20 hdResult 8 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult08NormalZW;            // +0xd28 hdResult 8 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult08OtherCsDepth;        // +0xd30 hdResult 8 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult08HandleSurface;       // +0xd38 hdResult 8 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult08Flags;               // +0xd40 hdResult 8 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult08Tail38;              // +0xd48 hdResult 8 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
         uint8_t pad63[0x30];
-        uint8_t u_d80;                           // +0xd80
+        uint8_t hitResult09Hit;                  // +0xd80 hdResult 9 +0x30: result live/hit byte
         uint8_t pad64[0xf];
-        uint64_t u_d90;                          // +0xd90
-        uint64_t u_d98;                          // +0xd98
-        uint64_t u_da0;                          // +0xda0
-        uint64_t u_da8;                          // +0xda8
-        uint64_t u_db0;                          // +0xdb0
-        uint64_t u_db8;                          // +0xdb8
-        uint64_t u_dc0;                          // +0xdc0
-        uint64_t u_dc8;                          // +0xdc8
-        uint64_t u_dd0;                          // +0xdd0
-        uint64_t u_dd8;                          // +0xdd8
-        uint64_t u_de0;                          // +0xde0
-        uint64_t u_de8;                          // +0xde8
-        uint64_t u_df0;                          // +0xdf0
-        uint64_t u_df8;                          // +0xdf8
-        uint64_t u_e00;                          // +0xe00
-        uint64_t u_e08;                          // +0xe08
-        uint64_t u_e10;                          // +0xe10
-        uint64_t u_e18;                          // +0xe18
-        uint64_t u_e20;                          // +0xe20
-        uint64_t u_e28;                          // +0xe28
-        uint64_t u_e30;                          // +0xe30
-        uint64_t u_e38;                          // +0xe38
-        uint64_t u_e40;                          // +0xe40
-        uint64_t u_e48;                          // +0xe48
-        uint64_t u_e50;                          // +0xe50
-        uint64_t u_e58;                          // +0xe58
-        uint64_t u_e60;                          // +0xe60
-        uint64_t u_e68;                          // +0xe68
-        uint64_t u_e70;                          // +0xe70
-        uint64_t u_e78;                          // +0xe78
-        uint64_t u_e80;                          // +0xe80
-        uint64_t u_e88;                          // +0xe88
-        uint64_t u_e90;                          // +0xe90
-        uint64_t u_e98;                          // +0xe98
-        uint64_t u_ea0;                          // +0xea0
-        uint64_t u_ea8;                          // +0xea8
-        uint64_t u_eb0;                          // +0xeb0
-        uint64_t u_eb8;                          // +0xeb8
-        uint64_t u_ec0;                          // +0xec0
-        uint64_t u_ec8;                          // +0xec8
+        uint64_t hitResult10PointXY;             // +0xd90 hdResult 10 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult10PointZW;             // +0xd98 hdResult 10 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult10NormalXY;            // +0xda0 hdResult 10 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult10NormalZW;            // +0xda8 hdResult 10 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult10OtherCsDepth;        // +0xdb0 hdResult 10 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult10HandleSurface;       // +0xdb8 hdResult 10 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult10Flags;               // +0xdc0 hdResult 10 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult10Tail38;              // +0xdc8 hdResult 10 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult11PointXY;             // +0xdd0 hdResult 11 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult11PointZW;             // +0xdd8 hdResult 11 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult11NormalXY;            // +0xde0 hdResult 11 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult11NormalZW;            // +0xde8 hdResult 11 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult11OtherCsDepth;        // +0xdf0 hdResult 11 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult11HandleSurface;       // +0xdf8 hdResult 11 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult11Flags;               // +0xe00 hdResult 11 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult11Tail38;              // +0xe08 hdResult 11 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult12PointXY;             // +0xe10 hdResult 12 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult12PointZW;             // +0xe18 hdResult 12 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult12NormalXY;            // +0xe20 hdResult 12 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult12NormalZW;            // +0xe28 hdResult 12 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult12OtherCsDepth;        // +0xe30 hdResult 12 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult12HandleSurface;       // +0xe38 hdResult 12 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult12Flags;               // +0xe40 hdResult 12 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult12Tail38;              // +0xe48 hdResult 12 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult13PointXY;             // +0xe50 hdResult 13 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult13PointZW;             // +0xe58 hdResult 13 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult13NormalXY;            // +0xe60 hdResult 13 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult13NormalZW;            // +0xe68 hdResult 13 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult13OtherCsDepth;        // +0xe70 hdResult 13 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult13HandleSurface;       // +0xe78 hdResult 13 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult13Flags;               // +0xe80 hdResult 13 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult13Tail38;              // +0xe88 hdResult 13 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult14PointXY;             // +0xe90 hdResult 14 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult14PointZW;             // +0xe98 hdResult 14 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult14NormalXY;            // +0xea0 hdResult 14 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult14NormalZW;            // +0xea8 hdResult 14 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult14OtherCsDepth;        // +0xeb0 hdResult 14 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult14HandleSurface;       // +0xeb8 hdResult 14 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult14Flags;               // +0xec0 hdResult 14 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult14Tail38;              // +0xec8 hdResult 14 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
         uint8_t pad65[0x20];
-        uint32_t u_ef0;                          // +0xef0
-        uint32_t u_ef4;                          // +0xef4
+        uint32_t hitResult15OtherCs;             // +0xef0 hdResult 15 +0x20: hdCsBeingTested when a cs-to-cs hit (hdPunt/hdRayTest); takeHit arg
+        uint32_t hitResult15Depth;               // +0xef4 (float) hdResult 15 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad66[0x4];
-        uint16_t u_efc;                          // +0xefc
-        uint16_t u_efe;                          // +0xefe
-        uint8_t u_f00;                           // +0xf00
-        uint8_t u_f01;                           // +0xf01
+        uint16_t hitResult15Handle;              // +0xefc hdResult 15 +0x2c: interactive handle, volume word bits 7..17
+        uint16_t hitResult15Surface;             // +0xefe hdResult 15 +0x2e: surface/material code, volume word bits 18..31 (or other car id)
+        uint8_t hitResult15Hit;                  // +0xf00 hdResult 15 +0x30: result live/hit byte
+        uint8_t hitResult15CsHit;                // +0xf01 hdResult 15 +0x31: set with csTraverse (collisResolveCsToCsCollisions)
         uint8_t pad67[0x1];
-        uint8_t u_f03;                           // +0xf03
-        int8_t u_f04;                            // +0xf04
+        uint8_t hitResult15VolumeKind;           // +0xf03 hdResult 15 +0x33: hit volume's kind low byte
+        int8_t hitResult15TestPass;              // +0xf04 hdResult 15 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
         uint8_t pad68[0x2f];
-        uint32_t u_f34;                          // +0xf34
+        uint32_t hitResult16Depth;               // +0xf34 (float) hdResult 16 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad69[0x8];
-        uint8_t u_f40;                           // +0xf40
+        uint8_t hitResult16Hit;                  // +0xf40 hdResult 16 +0x30: result live/hit byte
         uint8_t pad70[0x3];
-        int8_t u_f44;                            // +0xf44
+        int8_t hitResult16TestPass;              // +0xf44 hdResult 16 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
         uint8_t pad71[0x2f];
-        uint32_t u_f74;                          // +0xf74
+        uint32_t hitResult17Depth;               // +0xf74 (float) hdResult 17 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad72[0x8];
-        uint8_t u_f80;                           // +0xf80
+        uint8_t hitResult17Hit;                  // +0xf80 hdResult 17 +0x30: result live/hit byte
         uint8_t pad73[0x3];
-        int8_t u_f84;                            // +0xf84
+        int8_t hitResult17TestPass;              // +0xf84 hdResult 17 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
         uint8_t pad74[0x2f];
-        uint32_t u_fb4;                          // +0xfb4
+        uint32_t hitResult18Depth;               // +0xfb4 (float) hdResult 18 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad75[0x8];
-        uint8_t u_fc0;                           // +0xfc0
+        uint8_t hitResult18Hit;                  // +0xfc0 hdResult 18 +0x30: result live/hit byte
         uint8_t pad76[0x3];
-        int8_t u_fc4;                            // +0xfc4
+        int8_t hitResult18TestPass;              // +0xfc4 hdResult 18 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
         uint8_t pad77[0x2f];
-        uint32_t u_ff4;                          // +0xff4
+        uint32_t hitResult19Depth;               // +0xff4 (float) hdResult 19 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad78[0x8];
-        uint8_t u_1000;                          // +0x1000
+        uint8_t hitResult19Hit;                  // +0x1000 hdResult 19 +0x30: result live/hit byte
         uint8_t pad79[0x3];
-        int8_t u_1004;                           // +0x1004
+        int8_t hitResult19TestPass;              // +0x1004 hdResult 19 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
         uint8_t pad80[0x2f];
-        uint32_t u_1034;                         // +0x1034
+        uint32_t hitResult20Depth;               // +0x1034 (float) hdResult 20 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad81[0x8];
-        uint8_t u_1040;                          // +0x1040
+        uint8_t hitResult20Hit;                  // +0x1040 hdResult 20 +0x30: result live/hit byte
         uint8_t pad82[0x3];
-        int8_t u_1044;                           // +0x1044
+        int8_t hitResult20TestPass;              // +0x1044 hdResult 20 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
         uint8_t pad83[0x2f];
-        uint32_t u_1074;                         // +0x1074
+        uint32_t hitResult21Depth;               // +0x1074 (float) hdResult 21 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad84[0x8];
-        uint8_t u_1080;                          // +0x1080
+        uint8_t hitResult21Hit;                  // +0x1080 hdResult 21 +0x30: result live/hit byte
         uint8_t pad85[0x3];
-        int8_t u_1084;                           // +0x1084
+        int8_t hitResult21TestPass;              // +0x1084 hdResult 21 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
         uint8_t pad86[0x2f];
-        uint32_t u_10b4;                         // +0x10b4
+        uint32_t hitResult22Depth;               // +0x10b4 (float) hdResult 22 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad87[0x8];
-        uint8_t u_10c0;                          // +0x10c0
+        uint8_t hitResult22Hit;                  // +0x10c0 hdResult 22 +0x30: result live/hit byte
         uint8_t pad88[0x3];
-        int8_t u_10c4;                           // +0x10c4
+        int8_t hitResult22TestPass;              // +0x10c4 hdResult 22 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
         uint8_t pad89[0x2f];
-        uint32_t u_10f4;                         // +0x10f4
+        uint32_t hitResult23Depth;               // +0x10f4 (float) hdResult 23 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad90[0x8];
-        uint8_t u_1100;                          // +0x1100
+        uint8_t hitResult23Hit;                  // +0x1100 hdResult 23 +0x30: result live/hit byte
         uint8_t pad91[0x3];
-        int8_t u_1104;                           // +0x1104
+        int8_t hitResult23TestPass;              // +0x1104 hdResult 23 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
         uint8_t pad92[0x2f];
-        uint32_t u_1134;                         // +0x1134
+        uint32_t hitResult24Depth;               // +0x1134 (float) hdResult 24 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad93[0x8];
-        uint8_t u_1140;                          // +0x1140
+        uint8_t hitResult24Hit;                  // +0x1140 hdResult 24 +0x30: result live/hit byte
         uint8_t pad94[0x3];
-        int8_t u_1144;                           // +0x1144
+        int8_t hitResult24TestPass;              // +0x1144 hdResult 24 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
         uint8_t pad95[0xb];
-        uint64_t u_1150;                         // +0x1150
-        uint64_t u_1158;                         // +0x1158
-        uint64_t u_1160;                         // +0x1160
-        uint64_t u_1168;                         // +0x1168
-        uint64_t u_1170;                         // +0x1170
-        uint64_t u_1178;                         // +0x1178
-        uint64_t u_1180;                         // +0x1180
-        uint64_t u_1188;                         // +0x1188
-        uint64_t u_1190;                         // +0x1190
-        uint64_t u_1198;                         // +0x1198
-        uint64_t u_11a0;                         // +0x11a0
-        uint64_t u_11a8;                         // +0x11a8
-        uint64_t u_11b0;                         // +0x11b0
-        uint64_t u_11b8;                         // +0x11b8
-        uint64_t u_11c0;                         // +0x11c0
-        uint64_t u_11c8;                         // +0x11c8
-        uint64_t u_11d0;                         // +0x11d0
-        uint64_t u_11d8;                         // +0x11d8
-        uint32_t u_11e0;                         // +0x11e0
-        uint32_t u_11e4;                         // +0x11e4
-        uint32_t u_11e8;                         // +0x11e8
+        uint64_t hitResult25PointXY;             // +0x1150 hdResult 25 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult25PointZW;             // +0x1158 hdResult 25 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult25NormalXY;            // +0x1160 hdResult 25 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult25NormalZW;            // +0x1168 hdResult 25 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult25OtherCsDepth;        // +0x1170 hdResult 25 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult25HandleSurface;       // +0x1178 hdResult 25 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult25Flags;               // +0x1180 hdResult 25 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult25Tail38;              // +0x1188 hdResult 25 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult26PointXY;             // +0x1190 hdResult 26 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult26PointZW;             // +0x1198 hdResult 26 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult26NormalXY;            // +0x11a0 hdResult 26 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult26NormalZW;            // +0x11a8 hdResult 26 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult26OtherCsDepth;        // +0x11b0 hdResult 26 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult26HandleSurface;       // +0x11b8 hdResult 26 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult26Flags;               // +0x11c0 hdResult 26 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult26Tail38;              // +0x11c8 hdResult 26 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult27PointXY;             // +0x11d0 hdResult 27 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint64_t hitResult27PointZW;             // +0x11d8 hdResult 27 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
+        uint32_t hitResult27NormalX;             // +0x11e0 (float) hdResult 27 +0x10: hit plane normal x (hdBspNodeCheckPt/hdPunt, terrainGetNormal)
+        uint32_t hitResult27NormalY;             // +0x11e4 (float) hdResult 27 +0x14: normal y
+        uint32_t hitResult27NormalZ;             // +0x11e8 (float) hdResult 27 +0x18: normal z
         uint8_t pad96[0x4];
-        uint32_t u_11f0;                         // +0x11f0
-        uint32_t u_11f4;                         // +0x11f4
+        uint32_t hitResult27OtherCs;             // +0x11f0 hdResult 27 +0x20: hdCsBeingTested when a cs-to-cs hit (hdPunt/hdRayTest); takeHit arg
+        uint32_t hitResult27Depth;               // +0x11f4 (float) hdResult 27 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad97[0x4];
-        uint16_t u_11fc;                         // +0x11fc
-        uint16_t u_11fe;                         // +0x11fe
-        uint8_t u_1200;                          // +0x1200
-        uint8_t u_1201;                          // +0x1201
-        uint8_t u_1202;                          // +0x1202
-        uint8_t u_1203;                          // +0x1203
+        uint16_t hitResult27Handle;              // +0x11fc hdResult 27 +0x2c: interactive handle, volume word bits 7..17
+        uint16_t hitResult27Surface;             // +0x11fe hdResult 27 +0x2e: surface/material code, volume word bits 18..31 (or other car id)
+        uint8_t hitResult27Hit;                  // +0x1200 hdResult 27 +0x30: result live/hit byte
+        uint8_t hitResult27CsHit;                // +0x1201 hdResult 27 +0x31: set with csTraverse (collisResolveCsToCsCollisions)
+        uint8_t hitResult27TerrainHit;           // +0x1202 hdResult 27 +0x32: set by terrainGetHAT
+        uint8_t hitResult27VolumeKind;           // +0x1203 hdResult 27 +0x33: hit volume's kind low byte
         uint8_t pad98[0x1c];
-        uint32_t u_1220;                         // +0x1220
-        uint32_t u_1224;                         // +0x1224
-        uint32_t u_1228;                         // +0x1228
+        uint32_t hitResult28NormalX;             // +0x1220 (float) hdResult 28 +0x10: hit plane normal x (hdBspNodeCheckPt/hdPunt, terrainGetNormal)
+        uint32_t hitResult28NormalY;             // +0x1224 (float) hdResult 28 +0x14: normal y
+        uint32_t hitResult28NormalZ;             // +0x1228 (float) hdResult 28 +0x18: normal z
         uint8_t pad99[0x4];
-        uint32_t u_1230;                         // +0x1230
-        uint32_t u_1234;                         // +0x1234
+        uint32_t hitResult28OtherCs;             // +0x1230 hdResult 28 +0x20: hdCsBeingTested when a cs-to-cs hit (hdPunt/hdRayTest); takeHit arg
+        uint32_t hitResult28Depth;               // +0x1234 (float) hdResult 28 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad100[0x4];
-        uint16_t u_123c;                         // +0x123c
-        uint16_t u_123e;                         // +0x123e
-        uint8_t u_1240;                          // +0x1240
-        uint8_t u_1241;                          // +0x1241
+        uint16_t hitResult28Handle;              // +0x123c hdResult 28 +0x2c: interactive handle, volume word bits 7..17
+        uint16_t hitResult28Surface;             // +0x123e hdResult 28 +0x2e: surface/material code, volume word bits 18..31 (or other car id)
+        uint8_t hitResult28Hit;                  // +0x1240 hdResult 28 +0x30: result live/hit byte
+        uint8_t hitResult28CsHit;                // +0x1241 hdResult 28 +0x31: set with csTraverse (collisResolveCsToCsCollisions)
         uint8_t pad101[0x1];
-        uint8_t u_1243;                          // +0x1243
-        uint8_t u_1244;                          // +0x1244
+        uint8_t hitResult28VolumeKind;           // +0x1243 hdResult 28 +0x33: hit volume's kind low byte
+        uint8_t hitResult28TestPass;             // +0x1244 hdResult 28 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
         uint8_t pad102[0x2b];
-        uint32_t u_1270;                         // +0x1270
-        uint32_t u_1274;                         // +0x1274
+        uint32_t hitResult29OtherCs;             // +0x1270 hdResult 29 +0x20: hdCsBeingTested when a cs-to-cs hit (hdPunt/hdRayTest); takeHit arg
+        uint32_t hitResult29Depth;               // +0x1274 (float) hdResult 29 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad103[0x4];
-        uint16_t u_127c;                         // +0x127c
-        uint16_t u_127e;                         // +0x127e
-        uint8_t u_1280;                          // +0x1280
-        uint8_t u_1281;                          // +0x1281
+        uint16_t hitResult29Handle;              // +0x127c hdResult 29 +0x2c: interactive handle, volume word bits 7..17
+        uint16_t hitResult29Surface;             // +0x127e hdResult 29 +0x2e: surface/material code, volume word bits 18..31 (or other car id)
+        uint8_t hitResult29Hit;                  // +0x1280 hdResult 29 +0x30: result live/hit byte
+        uint8_t hitResult29CsHit;                // +0x1281 hdResult 29 +0x31: set with csTraverse (collisResolveCsToCsCollisions)
         uint8_t pad104[0x1];
-        uint8_t u_1283;                          // +0x1283
+        uint8_t hitResult29VolumeKind;           // +0x1283 hdResult 29 +0x33: hit volume's kind low byte
         uint8_t pad105[0x2c];
-        uint32_t u_12b0;                         // +0x12b0
-        uint32_t u_12b4;                         // +0x12b4
+        uint32_t hitResult30OtherCs;             // +0x12b0 hdResult 30 +0x20: hdCsBeingTested when a cs-to-cs hit (hdPunt/hdRayTest); takeHit arg
+        uint32_t hitResult30Depth;               // +0x12b4 (float) hdResult 30 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
         uint8_t pad106[0x4];
-        uint16_t u_12bc;                         // +0x12bc
-        uint16_t u_12be;                         // +0x12be
-        uint8_t u_12c0;                          // +0x12c0
-        uint8_t u_12c1;                          // +0x12c1
+        uint16_t hitResult30Handle;              // +0x12bc hdResult 30 +0x2c: interactive handle, volume word bits 7..17
+        uint16_t hitResult30Surface;             // +0x12be hdResult 30 +0x2e: surface/material code, volume word bits 18..31 (or other car id)
+        uint8_t hitResult30Hit;                  // +0x12c0 hdResult 30 +0x30: result live/hit byte
+        uint8_t hitResult30CsHit;                // +0x12c1 hdResult 30 +0x31: set with csTraverse (collisResolveCsToCsCollisions)
         uint8_t pad107[0x1];
-        uint8_t u_12c3;                          // +0x12c3
+        uint8_t hitResult30VolumeKind;           // +0x12c3 hdResult 30 +0x33: hit volume's kind low byte
         uint8_t pad108[0x4cc];
-        uint32_t u_1790;                         // +0x1790
-        uint32_t u_1794;                         // +0x1794
-        uint32_t u_1798;                         // +0x1798
-        uint32_t u_179c;                         // +0x179c
-        uint32_t u_17a0;                         // +0x17a0
-        uint32_t u_17a4;                         // +0x17a4
+        uint32_t contactMode;                    // +0x1790 how the car lies: 1 reset, 2 on tires, 4/5 on top, 3/6 side, 7/8 nose up/down (collisSetupHitPoints)
+        uint32_t lowerPointsMode;                // +0x1794 lower body points sub-mode by speed/lean (collisSetupHitPoints)
+        uint32_t prevContactMode;                // +0x1798 contactMode of the last frame (collisTestForCollisions)
+        uint32_t hitLocation;                    // +0x179c body zone hit 1..8 (collisCalcHitLocation)
+        uint32_t hitZone;                        // +0x17a0 zone by direction of travel, 2/7 head on (collisCalcHitLocation, collisReflectOffCollision)
+        uint32_t slideAmount;                    // +0x17a4 (float) slide left to apply (collisSlideVehicle, collisUpdateCollisionEffects)
         uint8_t pad109[0x4];
-        uint32_t u_17ac;                         // +0x17ac
-        uint32_t u_17b0;                         // +0x17b0
-        uint32_t u_17b4;                         // +0x17b4
-        uint32_t u_17b8;                         // +0x17b8
-        uint32_t u_17bc;                         // +0x17bc
-        uint32_t u_17c0;                         // +0x17c0
-        uint32_t u_17c4;                         // +0x17c4
-        uint32_t u_17c8;                         // +0x17c8
-        uint32_t u_17cc;                         // +0x17cc
-        uint32_t u_17d0;                         // +0x17d0
-        uint32_t u_17d4;                         // +0x17d4
-        uint32_t u_17d8;                         // +0x17d8
+        uint32_t reflectDot;                     // +0x17ac (float) travel direction . wall normal (collisComputeReflection)
+        uint32_t slideRate;                      // +0x17b0 (float) slide step factor (collisSlideVehicle)
+        uint32_t spinFactor;                     // +0x17b4 (float) yaw-rate multiplier after a crash (collisCheckCar2CarSpinout, collisUpdateCollisionEffects)
+        uint32_t carPushReceived;                // +0x17b8 (float) other car's push on this car (collisCalcCar2CarForces)
+        uint32_t carPushGiven;                   // +0x17bc (float) this car's push on the other (collisCalcCar2CarForces)
+        uint32_t framesSinceHit_17c0;            // +0x17c0 counts on per frame, cleared on any hit, 601 cap (collisTestForCollisions)
+        uint32_t framesSinceWallReact;           // +0x17c4 counts on, cleared on collisReactToCollision (collisResolveEnvironmentCollisions)
+        uint32_t framesSinceCarHit;              // +0x17c8 counts on, cleared on car-to-car hit (collisSetCar2CarFlags)
+        uint32_t lastHitCarKind;                 // +0x17cc kind (+0x20a8) of the last car hit (collisSetCar2CarFlags)
+        uint32_t lastHitCarIndex;                // +0x17d0 index (+0x20a4) of the last car hit (collisSetCar2CarFlags)
+        uint32_t recentHitCount;                 // +0x17d4 hits counted until both timers reach 601; aiOkToHuntUsingLOS needs it under 16
+        uint32_t envHitCount;                    // +0x17d8 results summed into the average normal (collisCheckBodyResult, collisAverageEnvironmentCollisions)
         uint8_t pad110[0x3c];
-        uint32_t u_1818;                         // +0x1818
+        uint32_t pointSurface15;                 // +0x1818 +0x17dc[15]: surface code (< 3000) of point 15's object hit (collisCheckBodyResult)
         uint8_t pad111[0x24];
-        uint32_t u_1840;                         // +0x1840
-        uint32_t u_1844;                         // +0x1844
-        uint32_t u_1848;                         // +0x1848
-        uint32_t u_184c;                         // +0x184c
-        uint32_t u_1850;                         // +0x1850
-        uint32_t u_1854;                         // +0x1854
+        uint32_t pointSurface25;                 // +0x1840 +0x17dc[25]: surface code (< 3000) of point 25's object hit (collisCheckBodyResult)
+        uint32_t pointSurface26;                 // +0x1844 +0x17dc[26]: surface code (< 3000) of point 26's object hit (collisCheckBodyResult)
+        uint32_t pointSurface27;                 // +0x1848 +0x17dc[27]: surface code (< 3000) of point 27's object hit (collisCheckBodyResult)
+        uint32_t pointSurface28;                 // +0x184c +0x17dc[28]: surface code (< 3000) of point 28's object hit (collisCheckBodyResult)
+        uint32_t pointSurface29;                 // +0x1850 +0x17dc[29]: surface code (< 3000) of point 29's object hit (collisCheckBodyResult)
+        uint32_t pointSurface30;                 // +0x1854 +0x17dc[30]: surface code (< 3000) of point 30's object hit (collisCheckBodyResult)
         uint8_t pad112[0x4c];
-        uint32_t u_18a4;                         // +0x18a4
-        uint32_t u_18a8;                         // +0x18a8
+        uint32_t extraPointCount;                // +0x18a4 extra test points from 15 (collisSetupHitPoints, collisCheckExtraPoints)
+        uint32_t recentCarHitFrames;             // +0x18a8 counts on while framesSinceCarHit under 601, else 0; read by aiUpdateAttack
         uint8_t pad113[0x3c];
-        uint32_t u_18e8;                         // +0x18e8
+        uint32_t pointDrivableSlope15;           // +0x18e8 +0x18ac[15]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
         uint8_t pad114[0x24];
-        uint32_t u_1910;                         // +0x1910
-        uint32_t u_1914;                         // +0x1914
-        uint32_t u_1918;                         // +0x1918
-        uint32_t u_191c;                         // +0x191c
-        uint32_t u_1920;                         // +0x1920
+        uint32_t pointDrivableSlope25;           // +0x1910 +0x18ac[25]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
+        uint32_t pointDrivableSlope26;           // +0x1914 +0x18ac[26]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
+        uint32_t pointDrivableSlope27;           // +0x1918 +0x18ac[27]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
+        uint32_t pointDrivableSlope28;           // +0x191c +0x18ac[28]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
+        uint32_t pointDrivableSlope29;           // +0x1920 +0x18ac[29]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
         uint8_t pad115[0x8c];
-        uint32_t u_19b0;                         // +0x19b0
-        uint32_t u_19b4;                         // +0x19b4
-        uint32_t u_19b8;                         // +0x19b8
-        uint32_t u_19bc;                         // +0x19bc
-        uint32_t u_19c0;                         // +0x19c0
-        uint32_t u_19c4;                         // +0x19c4
-        uint32_t u_19c8;                         // +0x19c8
-        uint32_t u_19cc;                         // +0x19cc
-        uint32_t u_19d0;                         // +0x19d0
-        uint32_t u_19d4;                         // +0x19d4
-        uint32_t u_19d8;                         // +0x19d8
-        uint32_t u_19dc;                         // +0x19dc
-        uint32_t u_19e0;                         // +0x19e0
-        uint32_t u_19e4;                         // +0x19e4
-        uint32_t u_19e8;                         // +0x19e8
-        uint32_t u_19ec;                         // +0x19ec
+        uint32_t pointCounted15;                 // +0x19b0 +0x1974[15]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted16;                 // +0x19b4 +0x1974[16]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted17;                 // +0x19b8 +0x1974[17]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted18;                 // +0x19bc +0x1974[18]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted19;                 // +0x19c0 +0x1974[19]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted20;                 // +0x19c4 +0x1974[20]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted21;                 // +0x19c8 +0x1974[21]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted22;                 // +0x19cc +0x1974[22]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted23;                 // +0x19d0 +0x1974[23]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted24;                 // +0x19d4 +0x1974[24]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted25;                 // +0x19d8 +0x1974[25]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted26;                 // +0x19dc +0x1974[26]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted27;                 // +0x19e0 +0x1974[27]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted28;                 // +0x19e4 +0x1974[28]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted29;                 // +0x19e8 +0x1974[29]: result counted in the average normal (collisCheckBodyResult)
+        uint32_t pointCounted30;                 // +0x19ec +0x1974[30]: result counted in the average normal (collisCheckBodyResult)
         uint8_t pad116[0x4c];
-        uint32_t u_1a3c;                         // +0x1a3c
-        uint32_t u_1a40;                         // +0x1a40
-        uint32_t u_1a44;                         // +0x1a44
-        uint32_t u_1a48;                         // +0x1a48
-        uint32_t u_1a4c;                         // +0x1a4c
-        uint32_t u_1a50;                         // +0x1a50
-        uint32_t u_1a54;                         // +0x1a54
-        uint32_t u_1a58;                         // +0x1a58
-        uint32_t u_1a5c;                         // +0x1a5c
-        uint32_t u_1a60;                         // +0x1a60
-        uint32_t u_1a64;                         // +0x1a64
-        uint32_t u_1a68;                         // +0x1a68
-        uint32_t u_1a6c;                         // +0x1a6c
-        uint32_t u_1a70;                         // +0x1a70
-        uint32_t u_1a74;                         // +0x1a74
-        uint32_t u_1a78;                         // +0x1a78
-        uint32_t u_1a7c;                         // +0x1a7c
-        uint32_t u_1a80;                         // +0x1a80
+        uint32_t wallSpin;                       // +0x1a3c spinning off a wall (collisReflectOffCollision, collisUpdateCollisionEffects)
+        uint32_t carSpin;                        // +0x1a40 spinning from a car crash (collisCheckCar2CarSpinout, collisUpdateCollisionEffects)
+        uint32_t fullCollisionTest;              // +0x1a44 full (not cheap) point test this frame (collisTestForCollisions, collisSetupHitPoints)
+        uint32_t envHit;                         // +0x1a48 world hit this frame, non-drivable ground (collisCheckBodyResult)
+        uint32_t objectHit;                      // +0x1a4c object (code < 3000) or car hit this frame; gates collisResolveCsToCsCollisions
+        uint32_t reflectHit;                     // +0x1a50 hit needing a reflection (collisReactToCollision)
+        uint32_t recentHit;                      // +0x1a54 set on a hit, cleared with recentHitCount (collisCheckHdResults, collisSetCar2CarFlags)
+        uint32_t hitThisFrame;                   // +0x1a58 any collision this frame (collisCheckHdResults, collisSetCar2CarFlags)
+        uint32_t carHitStruck;                   // +0x1a5c struck argument of the last collisSetCar2CarFlags
+        uint32_t wallReflected;                  // +0x1a60 1 in collisReflectOffCollision, 0 on car hit; vehicleUpdateDrift
+        uint32_t carCollisionTest;               // +0x1a64 hdCarTest instead of hdCsTest, results from 15 (collisCheckTires, collisInitPoints)
+        uint32_t tireTestOnly;                   // +0x1a68 next test 4 tire points, simple test (collisCheckTires, gameResolveCollisions)
+        uint32_t clapperHit;                     // +0x1a6c hit a Clapper/Smasher; ClapperUpdate (collisCheckBodyResult)
+        uint32_t headOnHit;                      // +0x1a70 head-on wall hit (collisReflectOffCollision)
+        uint32_t wallFacingHit;                  // +0x1a74 a result facing the average normal (collisAverageEnvironmentCollisions)
+        uint32_t strongPushHit;                  // +0x1a78 code 10500 hit: push out 4.5/8.5 (collisReactToCollision)
+        uint32_t weakPushHit;                    // +0x1a7c code 10401/5090.. hit: push out 3 (collisReactToCollision)
+        uint32_t reactedToCollision;             // +0x1a80 set after collisReactToCollision; aiMoveBetweenPoints
         uint8_t pad117[0xc];
-        uint32_t u_1a90;                         // +0x1a90
+        uint32_t tire0Node;                      // +0x1a90 tire 0 record (0xf0 x4 from here): its hierarchy node (attachAddTire)
         uint8_t pad118[0xc];
-        uint32_t u_1aa0;                         // +0x1aa0
+        uint32_t tire0SpinAngle;                 // +0x1aa0 (float) tire 0 +0x10 turn/spin angle (suspCheckTireRotation)
         uint8_t pad119[0x4];
-        uint32_t u_1aa8;                         // +0x1aa8
+        uint32_t tire0SteerAngle;                // +0x1aa8 (float) tire 0 +0x18 eased to steering (suspCheckTireRotation)
         uint8_t pad120[0x4];
-        uint32_t u_1ab0;                         // +0x1ab0
-        uint32_t u_1ab4;                         // +0x1ab4
-        uint32_t u_1ab8;                         // +0x1ab8
+        uint32_t tire0OffsetX;                   // +0x1ab0 (float) tire 0 +0x20 point on the body (tireUpdateCarHeight)
+        uint32_t tire0OffsetY;                   // +0x1ab4 (float) tire 0 +0x20 y
+        uint32_t tire0OffsetZ;                   // +0x1ab8 (float) tire 0 +0x20 z
         uint8_t pad121[0x4];
-        uint32_t u_1ac0;                         // +0x1ac0
-        uint32_t u_1ac4;                         // +0x1ac4
-        uint32_t u_1ac8;                         // +0x1ac8
+        uint32_t tire0PositionX;                 // +0x1ac0 (float) tire 0 +0x30 world point (collisSetupHitPoints, collisCheckDefaultHeight)
+        uint32_t tire0PositionY;                 // +0x1ac4 (float) tire 0 +0x30 y
+        uint32_t tire0PositionZ;                 // +0x1ac8 (float) tire 0 +0x30 z
         uint8_t pad122[0x14];
-        uint32_t u_1ae0;                         // +0x1ae0
-        uint32_t u_1ae4;                         // +0x1ae4
-        uint32_t u_1ae8;                         // +0x1ae8
+        uint32_t tire0NormalX;                   // +0x1ae0 (float) tire 0 +0x50 ground normal x (collisInitPoints, tire landing)
+        uint32_t tire0NormalY;                   // +0x1ae4 (float) tire 0 +0x54: ground contact normal
+        uint32_t tire0NormalZ;                   // +0x1ae8 (float) tire 0 +0x58: ground contact normal
         uint8_t pad123[0x4];
-        uint32_t u_1af0;                         // +0x1af0
-        uint32_t u_1af4;                         // +0x1af4
-        uint32_t u_1af8;                         // +0x1af8
+        uint32_t tire0FallTime;                  // +0x1af0 (float) tire 0 +0x60: fall time, grows by frame time; reset by tireInitializeFreeFall; tireCheckFallTimeAndDeltaZ
+        uint32_t tire0FallDrop;                  // +0x1af4 (float) tire 0 +0x64: fall drop (gravity -16.1/3600); tireInitJump sets the jump height here
+        uint32_t tire0DeltaZ;                    // +0x1af8 (float) tire 0 +0x68: vertical speed/delta z; clamped by tireCheckInitialDeltaZ, set by tireInitJump
         uint32_t u_1afc;                         // +0x1afc
         uint32_t u_1b00;                         // +0x1b00
-        uint32_t u_1b04;                         // +0x1b04
-        uint32_t u_1b08;                         // +0x1b08
-        uint32_t u_1b0c;                         // +0x1b0c
-        uint32_t u_1b10;                         // +0x1b10
-        uint32_t u_1b14;                         // +0x1b14
-        uint32_t u_1b18;                         // +0x1b18
-        uint32_t u_1b1c;                         // +0x1b1c
+        uint32_t tire0LastFallTime;              // +0x1b04 (float) tire 0 +0x74: previous FallTime, landing check in suspCheckLanding
+        uint32_t tire0BumpAmplitude;             // +0x1b08 (float) tire 0 +0x78: suspension bump amplitude, suspSetBump
+        uint32_t tire0Bounce;                    // +0x1b0c (float) tire 0 +0x7c: suspension bounce offset (sinf(phase)*amp), feeds suspCreateSuspensionMat
+        uint32_t tire0NodeBaseZ;                 // +0x1b10 (float) tire 0 +0x80: tire node float +0x48 taken at attachAddTire
+        uint32_t tire0SuspTravel;                // +0x1b14 (float) tire 0 +0x84: suspension travel, eased to +0x90 - PosZ in suspCheckTireHeight
+        uint32_t tire0BumpPhase;                 // +0x1b18 (float) tire 0 +0x88: bump phase angle, suspCheckTireHeight
+        uint32_t tire0BumpDecay;                 // +0x1b1c (float) tire 0 +0x8c: bump decay factor, 1.0 at suspSetBump
         uint32_t u_1b20;                         // +0x1b20
-        uint32_t u_1b24;                         // +0x1b24
-        uint32_t u_1b28;                         // +0x1b28
+        uint32_t tire0RandomBump;                // +0x1b24 (float) tire 0 +0x94: random bump amount, suspCheckRandomBump
+        uint32_t tire0RandomBumpTimer;           // +0x1b28 (float) tire 0 +0x98: random bump timer, runs down by speed, suspCheckRandomBump
         uint32_t u_1b2c;                         // +0x1b2c
-        uint16_t u_1b30;                         // +0x1b30
+        uint16_t tire0Material;                  // +0x1b30 (int16_t) tire 0 +0xa0: ground material under the tire (skid/spray material)
         uint8_t pad124[0x2];
-        uint32_t u_1b34;                         // +0x1b34
-        uint32_t u_1b38;                         // +0x1b38
+        uint32_t tire0SkidMark;                  // +0x1b34 (int32_t) tire 0 +0xa4: current skid mark index, -1 none (skidmarkAddSkidMark)
+        uint32_t tire0SprayFx;                   // +0x1b38 tire 0 +0xa8: particle fx handle of the tire spray/dust, -1 none
         uint8_t pad125[0x4];
-        uint32_t u_1b40;                         // +0x1b40
+        uint32_t tire0SteepContact;              // +0x1b40 tire 0 +0xb0: touched non-drivable ground this frame (with car +0x1efc)
         uint8_t pad126[0x4];
-        uint32_t u_1b48;                         // +0x1b48
-        uint32_t u_1b4c;                         // +0x1b4c
+        uint32_t tire0InAir;                     // +0x1b48 tire 0 +0xb8: 1 while falling, set by tireInitializeFreeFall
+        uint32_t tire0WasInAir;                  // +0x1b4c tire 0 +0xbc: previous InAir, kept by tireInitializeFreeFall
         uint8_t pad127[0x4];
-        uint32_t u_1b54;                         // +0x1b54
+        uint32_t tire0Jumping;                   // +0x1b54 tire 0 +0xc4: set to 1 by tireInitJump
         uint32_t u_1b58;                         // +0x1b58
         uint32_t u_1b5c;                         // +0x1b5c
         uint8_t pad128[0x4];
-        uint32_t u_1b64;                         // +0x1b64
-        uint32_t u_1b68;                         // +0x1b68
+        uint32_t tire0SkidFrontStuck;            // +0x1b64 tire 0 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
+        uint32_t tire0SkidBackStuck;             // +0x1b68 tire 0 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
         uint8_t pad129[0x14];
-        uint32_t u_1b80;                         // +0x1b80
+        uint32_t tire1Node;                      // +0x1b80 tire 1 +0x0: hierarchy node (_hierhead*) of the tire, attachAddTire
         uint8_t pad130[0xc];
-        uint32_t u_1b90;                         // +0x1b90
+        uint32_t tire1SpinAngle;                 // +0x1b90 (float) tire 1 +0x10: node roll angle (RPH +0x10), turned by spin/steering in suspCheckTireRotation
         uint8_t pad131[0x4];
-        uint32_t u_1b98;                         // +0x1b98
+        uint32_t tire1SteerAngle;                // +0x1b98 (float) tire 1 +0x18: node heading (RPH +0x18), eased toward steering in suspCheckTireRotation
         uint8_t pad132[0x4];
-        uint32_t u_1ba0;                         // +0x1ba0
-        uint32_t u_1ba4;                         // +0x1ba4
-        uint32_t u_1ba8;                         // +0x1ba8
+        uint32_t tire1LocalX;                    // +0x1ba0 (float) tire 1 +0x20: tire point in car space (+0x20), from the corner table +0x720
+        uint32_t tire1LocalY;                    // +0x1ba4 (float) tire 1 +0x24: tire point in car space
+        uint32_t tire1LocalZ;                    // +0x1ba8 (float) tire 1 +0x28: tire point in car space
         uint8_t pad133[0x4];
-        uint32_t u_1bb0;                         // +0x1bb0
-        uint32_t u_1bb4;                         // +0x1bb4
-        uint32_t u_1bb8;                         // +0x1bb8
+        uint32_t tire1PosX;                      // +0x1bb0 (float) tire 1 +0x30: world position = car +0x1d0 + local point turned by +0xd0
+        uint32_t tire1PosY;                      // +0x1bb4 (float) tire 1 +0x34: world position
+        uint32_t tire1PosZ;                      // +0x1bb8 (float) tire 1 +0x38: world height of the tire, settled against the ground in tireUpdateTires
         uint8_t pad134[0x14];
-        uint32_t u_1bd0;                         // +0x1bd0
-        uint32_t u_1bd4;                         // +0x1bd4
-        uint32_t u_1bd8;                         // +0x1bd8
+        uint32_t tire1NormalX;                   // +0x1bd0 (float) tire 1 +0x50: ground contact normal (averaged in vehicleUpdate*, collisCheapTires)
+        uint32_t tire1NormalY;                   // +0x1bd4 (float) tire 1 +0x54: ground contact normal
+        uint32_t tire1NormalZ;                   // +0x1bd8 (float) tire 1 +0x58: ground contact normal
         uint8_t pad135[0x4];
-        uint32_t u_1be0;                         // +0x1be0
-        uint32_t u_1be4;                         // +0x1be4
-        uint32_t u_1be8;                         // +0x1be8
+        uint32_t tire1FallTime;                  // +0x1be0 (float) tire 1 +0x60: fall time, grows by frame time; reset by tireInitializeFreeFall; tireCheckFallTimeAndDeltaZ
+        uint32_t tire1FallDrop;                  // +0x1be4 (float) tire 1 +0x64: fall drop (gravity -16.1/3600); tireInitJump sets the jump height here
+        uint32_t tire1DeltaZ;                    // +0x1be8 (float) tire 1 +0x68: vertical speed/delta z; clamped by tireCheckInitialDeltaZ, set by tireInitJump
         uint32_t u_1bec;                         // +0x1bec
         uint32_t u_1bf0;                         // +0x1bf0
-        uint32_t u_1bf4;                         // +0x1bf4
-        uint32_t u_1bf8;                         // +0x1bf8
-        uint32_t u_1bfc;                         // +0x1bfc
-        uint32_t u_1c00;                         // +0x1c00
-        uint32_t u_1c04;                         // +0x1c04
-        uint32_t u_1c08;                         // +0x1c08
-        uint32_t u_1c0c;                         // +0x1c0c
+        uint32_t tire1LastFallTime;              // +0x1bf4 (float) tire 1 +0x74: previous FallTime, landing check in suspCheckLanding
+        uint32_t tire1BumpAmplitude;             // +0x1bf8 (float) tire 1 +0x78: suspension bump amplitude, suspSetBump
+        uint32_t tire1Bounce;                    // +0x1bfc (float) tire 1 +0x7c: suspension bounce offset (sinf(phase)*amp), feeds suspCreateSuspensionMat
+        uint32_t tire1NodeBaseZ;                 // +0x1c00 (float) tire 1 +0x80: tire node float +0x48 taken at attachAddTire
+        uint32_t tire1SuspTravel;                // +0x1c04 (float) tire 1 +0x84: suspension travel, eased to +0x90 - PosZ in suspCheckTireHeight
+        uint32_t tire1BumpPhase;                 // +0x1c08 (float) tire 1 +0x88: bump phase angle, suspCheckTireHeight
+        uint32_t tire1BumpDecay;                 // +0x1c0c (float) tire 1 +0x8c: bump decay factor, 1.0 at suspSetBump
         uint32_t u_1c10;                         // +0x1c10
-        uint32_t u_1c14;                         // +0x1c14
-        uint32_t u_1c18;                         // +0x1c18
+        uint32_t tire1RandomBump;                // +0x1c14 (float) tire 1 +0x94: random bump amount, suspCheckRandomBump
+        uint32_t tire1RandomBumpTimer;           // +0x1c18 (float) tire 1 +0x98: random bump timer, runs down by speed, suspCheckRandomBump
         uint32_t u_1c1c;                         // +0x1c1c
-        uint16_t u_1c20;                         // +0x1c20
+        uint16_t tire1Material;                  // +0x1c20 (int16_t) tire 1 +0xa0: ground material under the tire (skid/spray material)
         uint8_t pad136[0x2];
-        uint32_t u_1c24;                         // +0x1c24
-        uint32_t u_1c28;                         // +0x1c28
+        uint32_t tire1SkidMark;                  // +0x1c24 (int32_t) tire 1 +0xa4: current skid mark index, -1 none (skidmarkAddSkidMark)
+        uint32_t tire1SprayFx;                   // +0x1c28 tire 1 +0xa8: particle fx handle of the tire spray/dust, -1 none
         uint8_t pad137[0x4];
-        uint32_t u_1c30;                         // +0x1c30
+        uint32_t tire1SteepContact;              // +0x1c30 tire 1 +0xb0: touched non-drivable ground this frame (with car +0x1efc)
         uint8_t pad138[0x4];
-        uint32_t u_1c38;                         // +0x1c38
-        uint32_t u_1c3c;                         // +0x1c3c
+        uint32_t tire1InAir;                     // +0x1c38 tire 1 +0xb8: 1 while falling, set by tireInitializeFreeFall
+        uint32_t tire1WasInAir;                  // +0x1c3c tire 1 +0xbc: previous InAir, kept by tireInitializeFreeFall
         uint8_t pad139[0x4];
-        uint32_t u_1c44;                         // +0x1c44
+        uint32_t tire1Jumping;                   // +0x1c44 tire 1 +0xc4: set to 1 by tireInitJump
         uint32_t u_1c48;                         // +0x1c48
         uint32_t u_1c4c;                         // +0x1c4c
         uint8_t pad140[0x4];
-        uint32_t u_1c54;                         // +0x1c54
-        uint32_t u_1c58;                         // +0x1c58
+        uint32_t tire1SkidFrontStuck;            // +0x1c54 tire 1 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
+        uint32_t tire1SkidBackStuck;             // +0x1c58 tire 1 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
         uint8_t pad141[0x14];
-        uint32_t u_1c70;                         // +0x1c70
+        uint32_t tire2Node;                      // +0x1c70 tire 2 +0x0: hierarchy node (_hierhead*) of the tire, attachAddTire
         uint8_t pad142[0xc];
-        uint32_t u_1c80;                         // +0x1c80
+        uint32_t tire2SpinAngle;                 // +0x1c80 (float) tire 2 +0x10: node roll angle (RPH +0x10), turned by spin/steering in suspCheckTireRotation
         uint8_t pad143[0xc];
-        uint32_t u_1c90;                         // +0x1c90
-        uint32_t u_1c94;                         // +0x1c94
-        uint32_t u_1c98;                         // +0x1c98
+        uint32_t tire2LocalX;                    // +0x1c90 (float) tire 2 +0x20: tire point in car space (+0x20), from the corner table +0x720
+        uint32_t tire2LocalY;                    // +0x1c94 (float) tire 2 +0x24: tire point in car space
+        uint32_t tire2LocalZ;                    // +0x1c98 (float) tire 2 +0x28: tire point in car space
         uint8_t pad144[0x4];
-        uint32_t u_1ca0;                         // +0x1ca0
-        uint32_t u_1ca4;                         // +0x1ca4
-        uint32_t u_1ca8;                         // +0x1ca8
+        uint32_t tire2PosX;                      // +0x1ca0 (float) tire 2 +0x30: world position = car +0x1d0 + local point turned by +0xd0
+        uint32_t tire2PosY;                      // +0x1ca4 (float) tire 2 +0x34: world position
+        uint32_t tire2PosZ;                      // +0x1ca8 (float) tire 2 +0x38: world height of the tire, settled against the ground in tireUpdateTires
         uint8_t pad145[0x14];
-        uint32_t u_1cc0;                         // +0x1cc0
-        uint32_t u_1cc4;                         // +0x1cc4
-        uint32_t u_1cc8;                         // +0x1cc8
+        uint32_t tire2NormalX;                   // +0x1cc0 (float) tire 2 +0x50: ground contact normal (averaged in vehicleUpdate*, collisCheapTires)
+        uint32_t tire2NormalY;                   // +0x1cc4 (float) tire 2 +0x54: ground contact normal
+        uint32_t tire2NormalZ;                   // +0x1cc8 (float) tire 2 +0x58: ground contact normal
         uint8_t pad146[0x4];
-        uint32_t u_1cd0;                         // +0x1cd0
-        uint32_t u_1cd4;                         // +0x1cd4
-        uint32_t u_1cd8;                         // +0x1cd8
+        uint32_t tire2FallTime;                  // +0x1cd0 (float) tire 2 +0x60: fall time, grows by frame time; reset by tireInitializeFreeFall; tireCheckFallTimeAndDeltaZ
+        uint32_t tire2FallDrop;                  // +0x1cd4 (float) tire 2 +0x64: fall drop (gravity -16.1/3600); tireInitJump sets the jump height here
+        uint32_t tire2DeltaZ;                    // +0x1cd8 (float) tire 2 +0x68: vertical speed/delta z; clamped by tireCheckInitialDeltaZ, set by tireInitJump
         uint32_t u_1cdc;                         // +0x1cdc
         uint32_t u_1ce0;                         // +0x1ce0
-        uint32_t u_1ce4;                         // +0x1ce4
-        uint32_t u_1ce8;                         // +0x1ce8
-        uint32_t u_1cec;                         // +0x1cec
-        uint32_t u_1cf0;                         // +0x1cf0
-        uint32_t u_1cf4;                         // +0x1cf4
-        uint32_t u_1cf8;                         // +0x1cf8
-        uint32_t u_1cfc;                         // +0x1cfc
+        uint32_t tire2LastFallTime;              // +0x1ce4 (float) tire 2 +0x74: previous FallTime, landing check in suspCheckLanding
+        uint32_t tire2BumpAmplitude;             // +0x1ce8 (float) tire 2 +0x78: suspension bump amplitude, suspSetBump
+        uint32_t tire2Bounce;                    // +0x1cec (float) tire 2 +0x7c: suspension bounce offset (sinf(phase)*amp), feeds suspCreateSuspensionMat
+        uint32_t tire2NodeBaseZ;                 // +0x1cf0 (float) tire 2 +0x80: tire node float +0x48 taken at attachAddTire
+        uint32_t tire2SuspTravel;                // +0x1cf4 (float) tire 2 +0x84: suspension travel, eased to +0x90 - PosZ in suspCheckTireHeight
+        uint32_t tire2BumpPhase;                 // +0x1cf8 (float) tire 2 +0x88: bump phase angle, suspCheckTireHeight
+        uint32_t tire2BumpDecay;                 // +0x1cfc (float) tire 2 +0x8c: bump decay factor, 1.0 at suspSetBump
         uint32_t u_1d00;                         // +0x1d00
-        uint32_t u_1d04;                         // +0x1d04
-        uint32_t u_1d08;                         // +0x1d08
+        uint32_t tire2RandomBump;                // +0x1d04 (float) tire 2 +0x94: random bump amount, suspCheckRandomBump
+        uint32_t tire2RandomBumpTimer;           // +0x1d08 (float) tire 2 +0x98: random bump timer, runs down by speed, suspCheckRandomBump
         uint32_t u_1d0c;                         // +0x1d0c
-        uint16_t u_1d10;                         // +0x1d10
-        uint16_t u_1d12;                         // +0x1d12
-        uint32_t u_1d14;                         // +0x1d14
-        uint32_t u_1d18;                         // +0x1d18
+        uint16_t tire2Material;                  // +0x1d10 (int16_t) tire 2 +0xa0: ground material under the tire (skid/spray material)
+        uint16_t tire2SprayMaterial;             // +0x1d12 (int16_t) tire 2 +0xa2: material of the current spray fx; fx killed when it differs from Material
+        uint32_t tire2SkidMark;                  // +0x1d14 (int32_t) tire 2 +0xa4: current skid mark index, -1 none (skidmarkAddSkidMark)
+        uint32_t tire2SprayFx;                   // +0x1d18 tire 2 +0xa8: particle fx handle of the tire spray/dust, -1 none
         uint8_t pad147[0x4];
-        uint32_t u_1d20;                         // +0x1d20
+        uint32_t tire2SteepContact;              // +0x1d20 tire 2 +0xb0: touched non-drivable ground this frame (with car +0x1efc)
         uint8_t pad148[0x4];
-        uint32_t u_1d28;                         // +0x1d28
-        uint32_t u_1d2c;                         // +0x1d2c
+        uint32_t tire2InAir;                     // +0x1d28 tire 2 +0xb8: 1 while falling, set by tireInitializeFreeFall
+        uint32_t tire2WasInAir;                  // +0x1d2c tire 2 +0xbc: previous InAir, kept by tireInitializeFreeFall
         uint8_t pad149[0x4];
-        uint32_t u_1d34;                         // +0x1d34
+        uint32_t tire2Jumping;                   // +0x1d34 tire 2 +0xc4: set to 1 by tireInitJump
         uint32_t u_1d38;                         // +0x1d38
         uint32_t u_1d3c;                         // +0x1d3c
         uint8_t pad150[0x4];
-        uint32_t u_1d44;                         // +0x1d44
-        uint32_t u_1d48;                         // +0x1d48
+        uint32_t tire2SkidFrontStuck;            // +0x1d44 tire 2 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
+        uint32_t tire2SkidBackStuck;             // +0x1d48 tire 2 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
         uint8_t pad151[0x14];
-        uint32_t u_1d60;                         // +0x1d60
+        uint32_t tire3Node;                      // +0x1d60 tire 3 +0x0: hierarchy node (_hierhead*) of the tire, attachAddTire
         uint8_t pad152[0xc];
-        uint32_t u_1d70;                         // +0x1d70
+        uint32_t tire3SpinAngle;                 // +0x1d70 (float) tire 3 +0x10: node roll angle (RPH +0x10), turned by spin/steering in suspCheckTireRotation
         uint8_t pad153[0xc];
-        uint32_t u_1d80;                         // +0x1d80
-        uint32_t u_1d84;                         // +0x1d84
-        uint32_t u_1d88;                         // +0x1d88
+        uint32_t tire3LocalX;                    // +0x1d80 (float) tire 3 +0x20: tire point in car space (+0x20), from the corner table +0x720
+        uint32_t tire3LocalY;                    // +0x1d84 (float) tire 3 +0x24: tire point in car space
+        uint32_t tire3LocalZ;                    // +0x1d88 (float) tire 3 +0x28: tire point in car space
         uint8_t pad154[0x4];
-        uint32_t u_1d90;                         // +0x1d90
-        uint32_t u_1d94;                         // +0x1d94
-        uint32_t u_1d98;                         // +0x1d98
+        uint32_t tire3PosX;                      // +0x1d90 (float) tire 3 +0x30: world position = car +0x1d0 + local point turned by +0xd0
+        uint32_t tire3PosY;                      // +0x1d94 (float) tire 3 +0x34: world position
+        uint32_t tire3PosZ;                      // +0x1d98 (float) tire 3 +0x38: world height of the tire, settled against the ground in tireUpdateTires
         uint8_t pad155[0x14];
-        uint32_t u_1db0;                         // +0x1db0
-        uint32_t u_1db4;                         // +0x1db4
-        uint32_t u_1db8;                         // +0x1db8
+        uint32_t tire3NormalX;                   // +0x1db0 (float) tire 3 +0x50: ground contact normal (averaged in vehicleUpdate*, collisCheapTires)
+        uint32_t tire3NormalY;                   // +0x1db4 (float) tire 3 +0x54: ground contact normal
+        uint32_t tire3NormalZ;                   // +0x1db8 (float) tire 3 +0x58: ground contact normal
         uint8_t pad156[0x4];
-        uint32_t u_1dc0;                         // +0x1dc0
-        uint32_t u_1dc4;                         // +0x1dc4
-        uint32_t u_1dc8;                         // +0x1dc8
+        uint32_t tire3FallTime;                  // +0x1dc0 (float) tire 3 +0x60: fall time, grows by frame time; reset by tireInitializeFreeFall; tireCheckFallTimeAndDeltaZ
+        uint32_t tire3FallDrop;                  // +0x1dc4 (float) tire 3 +0x64: fall drop (gravity -16.1/3600); tireInitJump sets the jump height here
+        uint32_t tire3DeltaZ;                    // +0x1dc8 (float) tire 3 +0x68: vertical speed/delta z; clamped by tireCheckInitialDeltaZ, set by tireInitJump
         uint32_t u_1dcc;                         // +0x1dcc
         uint32_t u_1dd0;                         // +0x1dd0
-        uint32_t u_1dd4;                         // +0x1dd4
-        uint32_t u_1dd8;                         // +0x1dd8
-        uint32_t u_1ddc;                         // +0x1ddc
-        uint32_t u_1de0;                         // +0x1de0
-        uint32_t u_1de4;                         // +0x1de4
-        uint32_t u_1de8;                         // +0x1de8
-        uint32_t u_1dec;                         // +0x1dec
+        uint32_t tire3LastFallTime;              // +0x1dd4 (float) tire 3 +0x74: previous FallTime, landing check in suspCheckLanding
+        uint32_t tire3BumpAmplitude;             // +0x1dd8 (float) tire 3 +0x78: suspension bump amplitude, suspSetBump
+        uint32_t tire3Bounce;                    // +0x1ddc (float) tire 3 +0x7c: suspension bounce offset (sinf(phase)*amp), feeds suspCreateSuspensionMat
+        uint32_t tire3NodeBaseZ;                 // +0x1de0 (float) tire 3 +0x80: tire node float +0x48 taken at attachAddTire
+        uint32_t tire3SuspTravel;                // +0x1de4 (float) tire 3 +0x84: suspension travel, eased to +0x90 - PosZ in suspCheckTireHeight
+        uint32_t tire3BumpPhase;                 // +0x1de8 (float) tire 3 +0x88: bump phase angle, suspCheckTireHeight
+        uint32_t tire3BumpDecay;                 // +0x1dec (float) tire 3 +0x8c: bump decay factor, 1.0 at suspSetBump
         uint32_t u_1df0;                         // +0x1df0
-        uint32_t u_1df4;                         // +0x1df4
-        uint32_t u_1df8;                         // +0x1df8
+        uint32_t tire3RandomBump;                // +0x1df4 (float) tire 3 +0x94: random bump amount, suspCheckRandomBump
+        uint32_t tire3RandomBumpTimer;           // +0x1df8 (float) tire 3 +0x98: random bump timer, runs down by speed, suspCheckRandomBump
         uint32_t u_1dfc;                         // +0x1dfc
-        uint16_t u_1e00;                         // +0x1e00
-        uint16_t u_1e02;                         // +0x1e02
-        uint32_t u_1e04;                         // +0x1e04
-        uint32_t u_1e08;                         // +0x1e08
+        uint16_t tire3Material;                  // +0x1e00 (int16_t) tire 3 +0xa0: ground material under the tire (skid/spray material)
+        uint16_t tire3SprayMaterial;             // +0x1e02 (int16_t) tire 3 +0xa2: material of the current spray fx; fx killed when it differs from Material
+        uint32_t tire3SkidMark;                  // +0x1e04 (int32_t) tire 3 +0xa4: current skid mark index, -1 none (skidmarkAddSkidMark)
+        uint32_t tire3SprayFx;                   // +0x1e08 tire 3 +0xa8: particle fx handle of the tire spray/dust, -1 none
         uint8_t pad157[0x4];
-        uint32_t u_1e10;                         // +0x1e10
+        uint32_t tire3SteepContact;              // +0x1e10 tire 3 +0xb0: touched non-drivable ground this frame (with car +0x1efc)
         uint8_t pad158[0x4];
-        uint32_t u_1e18;                         // +0x1e18
-        uint32_t u_1e1c;                         // +0x1e1c
+        uint32_t tire3InAir;                     // +0x1e18 tire 3 +0xb8: 1 while falling, set by tireInitializeFreeFall
+        uint32_t tire3WasInAir;                  // +0x1e1c tire 3 +0xbc: previous InAir, kept by tireInitializeFreeFall
         uint8_t pad159[0x4];
-        uint32_t u_1e24;                         // +0x1e24
+        uint32_t tire3Jumping;                   // +0x1e24 tire 3 +0xc4: set to 1 by tireInitJump
         uint32_t u_1e28;                         // +0x1e28
         uint32_t u_1e2c;                         // +0x1e2c
         uint8_t pad160[0x4];
-        uint32_t u_1e34;                         // +0x1e34
-        uint32_t u_1e38;                         // +0x1e38
+        uint32_t tire3SkidFrontStuck;            // +0x1e34 tire 3 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
+        uint32_t tire3SkidBackStuck;             // +0x1e38 tire 3 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
         uint8_t pad161[0x1c];
-        uint32_t u_1e58;                         // +0x1e58
+        uint32_t tireDiagonal03Z;                // +0x1e58 (float) z of tire 0 - tire 3 local diagonal (+0x1e50 vector), tireUpdateCarRotation
         uint8_t pad162[0xc];
-        uint32_t u_1e68;                         // +0x1e68
+        uint32_t tireDiagonal12Z;                // +0x1e68 (float) z of tire 1 - tire 2 local diagonal (+0x1e60 vector), tireUpdateCarRotation
         uint8_t pad163[0x14];
-        uint64_t u_1e80;                         // +0x1e80
-        uint64_t u_1e88;                         // +0x1e88
-        uint64_t u_1e90;                         // +0x1e90
-        uint64_t u_1e98;                         // +0x1e98
-        uint64_t u_1ea0;                         // +0x1ea0
-        uint64_t u_1ea8;                         // +0x1ea8
-        uint64_t u_1eb0;                         // +0x1eb0
-        uint64_t u_1eb8;                         // +0x1eb8
-        uint32_t u_1ec0;                         // +0x1ec0
-        uint32_t u_1ec4;                         // +0x1ec4
-        uint32_t u_1ec8;                         // +0x1ec8
-        uint32_t u_1ecc;                         // +0x1ecc
-        uint32_t u_1ed0;                         // +0x1ed0
-        uint32_t u_1ed4;                         // +0x1ed4
+        uint64_t steepHitResultQ0;               // +0x1e80 0x40-byte hit result copied from tire ground info on non-drivable ground (tireUpdateTires); +0x10 normal, +0x24 depth, +0x2e code
+        uint64_t steepHitResultQ1;               // +0x1e88 steepHitResult (0x1e80..0x1ebf)
+        uint64_t steepHitResultQ2;               // +0x1e90 steepHitResult (0x1e80..0x1ebf)
+        uint64_t steepHitResultQ3;               // +0x1e98 steepHitResult (0x1e80..0x1ebf)
+        uint64_t steepHitResultQ4;               // +0x1ea0 steepHitResult (0x1e80..0x1ebf)
+        uint64_t steepHitResultQ5;               // +0x1ea8 steepHitResult (0x1e80..0x1ebf)
+        uint64_t steepHitResultQ6;               // +0x1eb0 steepHitResult (0x1e80..0x1ebf)
+        uint64_t steepHitResultQ7;               // +0x1eb8 steepHitResult (0x1e80..0x1ebf)
+        uint32_t tire2ExtraNode;                 // +0x1ec0 tire 2 node kept here when its flag bits 0x3ff80 are set (attachAddTire)
+        uint32_t tire3ExtraNode;                 // +0x1ec4 tire 3 node kept here (attachAddTire)
+        uint32_t turretNode_1ec8;                // +0x1ec8 turret hierarchy node (attach kind 30); launcher reads its matrix
+        uint32_t turretAngle;                    // +0x1ecc (float) turret angle eased in suspCheckTireRotation, added to aim heading
+        uint32_t smoothVelZ;                     // +0x1ed0 (float) eases toward the vertical velocity +0x1e8 (tireUpdateCarHeight); jump lift floor
+        uint32_t envPushEase;                    // +0x1ed4 (float) eased push-out amount, collisAverage/ResolveEnvironmentCollisions
         uint32_t u_1ed8;                         // +0x1ed8
-        uint32_t u_1edc;                         // +0x1edc
+        uint32_t tiresInAir;                     // +0x1edc count of tires with InAir set (tireUpdateTires); 4 when falling
         uint32_t u_1ee0;                         // +0x1ee0
-        uint32_t u_1ee4;                         // +0x1ee4
-        uint32_t u_1ee8;                         // +0x1ee8
-        uint32_t u_1eec;                         // +0x1eec
-        uint32_t u_1ef0;                         // +0x1ef0
-        uint32_t u_1ef4;                         // +0x1ef4
-        uint32_t u_1ef8;                         // +0x1ef8
-        uint32_t u_1efc;                         // +0x1efc
+        uint32_t pivotTire;                      // +0x1ee4 (int32_t) tire the car pivots on, -1 none (tireGetPivotPointTire)
+        uint32_t suspSmcSetting;                 // +0x1ee8 (int32_t) suspension setting index for suspCheckSMC; -1 set in tireUpdateTires
+        uint32_t highestTire;                    // +0x1eec index of the highest tire (tireUpdateTires)
+        uint32_t lowestTire;                     // +0x1ef0 index of the lowest tire (tireUpdateTires)
+        uint32_t falling;                        // +0x1ef4 set when a tire/car starts falling; 0 when standing (collisCheapTires, tireUpdateTires)
+        uint32_t airborne;                       // +0x1ef8 car off the ground (1 at tireUpdateTires start, 0 on landing)
+        uint32_t steepContact;                   // +0x1efc touching non-drivable ground; steepHitResult valid
         uint32_t u_1f00;                         // +0x1f00
-        uint32_t u_1f04;                         // +0x1f04
-        uint32_t u_1f08;                         // +0x1f08
+        uint32_t skidPlateContact;               // +0x1f04 set by collisCheckSkidPlateResult, cleared by collisCheckHdResults
+        uint32_t simpleTireTest;                 // +0x1f08 simple tire test forced (collisCheckTires sets it)
         uint32_t u_1f0c;                         // +0x1f0c
-        uint32_t u_1f10;                         // +0x1f10
-        uint32_t u_1f14;                         // +0x1f14
-        uint32_t u_1f18;                         // +0x1f18
+        uint32_t onDefaultHeight;                // +0x1f10 a tire hit the game default ground height (tireUpdateTires)
+        uint32_t fixedRotation;                  // +0x1f14 fixed RPH rotation applied this frame (tireUpdateCarRotation)
+        uint32_t rotationSettle;                 // +0x1f18 flag set past a turn rate in tireUpdateCarRotation; tires averaged then cleared
         uint8_t pad164[0x14];
         uint32_t u_1f30;                         // +0x1f30
         uint32_t u_1f34;                         // +0x1f34
         uint32_t u_1f38;                         // +0x1f38
         uint32_t u_1f3c;                         // +0x1f3c
-        uint32_t u_1f40;                         // +0x1f40
-        uint32_t u_1f44;                         // +0x1f44
-        uint32_t u_1f48;                         // +0x1f48
-        uint32_t u_1f4c;                         // +0x1f4c
-        uint32_t u_1f50;                         // +0x1f50
-        uint32_t u_1f54;                         // +0x1f54
-        uint32_t u_1f58;                         // +0x1f58
-        uint32_t u_1f5c;                         // +0x1f5c
-        uint32_t u_1f60;                         // +0x1f60
-        uint32_t u_1f64;                         // +0x1f64
-        uint32_t u_1f68;                         // +0x1f68
-        uint32_t u_1f6c;                         // +0x1f6c
-        uint32_t u_1f70;                         // +0x1f70
-        uint32_t u_1f74;                         // +0x1f74
-        uint32_t u_1f78;                         // +0x1f78
-        uint32_t u_1f7c;                         // +0x1f7c
-        uint32_t u_1f80;                         // +0x1f80
-        uint32_t u_1f84;                         // +0x1f84
-        uint32_t u_1f88;                         // +0x1f88
-        uint32_t u_1f8c;                         // +0x1f8c
-        uint32_t u_1f90;                         // +0x1f90
-        uint32_t u_1f94;                         // +0x1f94
-        uint32_t u_1f98;                         // +0x1f98
-        uint32_t u_1f9c;                         // +0x1f9c
-        uint32_t u_1fa0;                         // +0x1fa0
-        uint32_t u_1fa4;                         // +0x1fa4
-        uint32_t u_1fa8;                         // +0x1fa8
-        uint32_t u_1fac;                         // +0x1fac
-        uint32_t u_1fb0;                         // +0x1fb0
-        uint32_t u_1fb4;                         // +0x1fb4
-        uint32_t u_1fb8;                         // +0x1fb8
-        uint32_t u_1fbc;                         // +0x1fbc
-        uint32_t u_1fc0;                         // +0x1fc0
-        uint32_t u_1fc4;                         // +0x1fc4
-        uint32_t u_1fc8;                         // +0x1fc8
-        uint32_t u_1fcc;                         // +0x1fcc
-        uint32_t u_1fd0;                         // +0x1fd0
-        uint32_t u_1fd4;                         // +0x1fd4
-        uint32_t u_1fd8;                         // +0x1fd8
-        uint32_t u_1fdc;                         // +0x1fdc
-        uint32_t u_1fe0;                         // +0x1fe0
-        uint32_t u_1fe4;                         // +0x1fe4
-        uint32_t u_1fe8;                         // +0x1fe8
-        uint32_t u_1fec;                         // +0x1fec
-        uint32_t u_1ff0;                         // +0x1ff0
-        uint32_t u_1ff4;                         // +0x1ff4
-        uint32_t u_1ff8;                         // +0x1ff8
-        uint32_t u_1ffc;                         // +0x1ffc
-        uint32_t u_2000;                         // +0x2000
-        uint32_t u_2004;                         // +0x2004
-        uint32_t u_2008;                         // +0x2008
-        uint32_t u_200c;                         // +0x200c
-        uint32_t u_2010;                         // +0x2010
-        uint32_t u_2014;                         // +0x2014
-        uint32_t u_2018;                         // +0x2018
-        uint32_t u_201c;                         // +0x201c
-        uint32_t u_2020;                         // +0x2020
-        uint32_t u_2024;                         // +0x2024
+        uint32_t camFull3pPov1Dist;              // +0x1f40 (float) full-screen camera, 3+ players, Pov1: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camFull3pPov1Height;            // +0x1f44 (float) full-screen camera, 3+ players, Pov1: height (to Camera +0x4300)
+        uint32_t camFull3pPov1Angle;             // +0x1f48 (float) full-screen camera, 3+ players, Pov1: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camFull3pPov2Dist;              // +0x1f4c (float) full-screen camera, 3+ players, Pov2: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camFull3pPov2Height;            // +0x1f50 (float) full-screen camera, 3+ players, Pov2: height (to Camera +0x4300)
+        uint32_t camFull3pPov2Angle;             // +0x1f54 (float) full-screen camera, 3+ players, Pov2: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camFull3pPov3Dist;              // +0x1f58 (float) full-screen camera, 3+ players, Pov3: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camFull3pPov3Height;            // +0x1f5c (float) full-screen camera, 3+ players, Pov3: height (to Camera +0x4300)
+        uint32_t camFull3pPov3Angle;             // +0x1f60 (float) full-screen camera, 3+ players, Pov3: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camFull3pPovOtherDist;          // +0x1f64 (float) full-screen camera, 3+ players, PovOther: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camFull3pPovOtherHeight;        // +0x1f68 (float) full-screen camera, 3+ players, PovOther: height (to Camera +0x4300)
+        uint32_t camFull3pPovOtherAngle;         // +0x1f6c (float) full-screen camera, 3+ players, PovOther: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camLayout2Pov1Dist;             // +0x1f70 (float) camera for screen layout 2, Pov1: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camLayout2Pov1Height;           // +0x1f74 (float) camera for screen layout 2, Pov1: height (to Camera +0x4300)
+        uint32_t camLayout2Pov1Angle;            // +0x1f78 (float) camera for screen layout 2, Pov1: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camLayout2Pov2Dist;             // +0x1f7c (float) camera for screen layout 2, Pov2: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camLayout2Pov2Height;           // +0x1f80 (float) camera for screen layout 2, Pov2: height (to Camera +0x4300)
+        uint32_t camLayout2Pov2Angle;            // +0x1f84 (float) camera for screen layout 2, Pov2: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camLayout2Pov3Dist;             // +0x1f88 (float) camera for screen layout 2, Pov3: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camLayout2Pov3Height;           // +0x1f8c (float) camera for screen layout 2, Pov3: height (to Camera +0x4300)
+        uint32_t camLayout2Pov3Angle;            // +0x1f90 (float) camera for screen layout 2, Pov3: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camLayout2PovOtherDist;         // +0x1f94 (float) camera for screen layout 2, PovOther: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camLayout2PovOtherHeight;       // +0x1f98 (float) camera for screen layout 2, PovOther: height (to Camera +0x4300)
+        uint32_t camLayout2PovOtherAngle;        // +0x1f9c (float) camera for screen layout 2, PovOther: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camLayout1Pov1Dist;             // +0x1fa0 (float) camera for screen layout 1, Pov1: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camLayout1Pov1Height;           // +0x1fa4 (float) camera for screen layout 1, Pov1: height (to Camera +0x4300)
+        uint32_t camLayout1Pov1Angle;            // +0x1fa8 (float) camera for screen layout 1, Pov1: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camLayout1Pov2Dist;             // +0x1fac (float) camera for screen layout 1, Pov2: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camLayout1Pov2Height;           // +0x1fb0 (float) camera for screen layout 1, Pov2: height (to Camera +0x4300)
+        uint32_t camLayout1Pov2Angle;            // +0x1fb4 (float) camera for screen layout 1, Pov2: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camLayout1Pov3Dist;             // +0x1fb8 (float) camera for screen layout 1, Pov3: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camLayout1Pov3Height;           // +0x1fbc (float) camera for screen layout 1, Pov3: height (to Camera +0x4300)
+        uint32_t camLayout1Pov3Angle;            // +0x1fc0 (float) camera for screen layout 1, Pov3: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camLayout1PovOtherDist;         // +0x1fc4 (float) camera for screen layout 1, PovOther: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camLayout1PovOtherHeight;       // +0x1fc8 (float) camera for screen layout 1, PovOther: height (to Camera +0x4300)
+        uint32_t camLayout1PovOtherAngle;        // +0x1fcc (float) camera for screen layout 1, PovOther: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camFullPov1Dist;                // +0x1fd0 (float) full-screen camera, under 3 players, Pov1: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camFullPov1Height;              // +0x1fd4 (float) full-screen camera, under 3 players, Pov1: height (to Camera +0x4300)
+        uint32_t camFullPov1Angle;               // +0x1fd8 (float) full-screen camera, under 3 players, Pov1: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camFullPov2Dist;                // +0x1fdc (float) full-screen camera, under 3 players, Pov2: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camFullPov2Height;              // +0x1fe0 (float) full-screen camera, under 3 players, Pov2: height (to Camera +0x4300)
+        uint32_t camFullPov2Angle;               // +0x1fe4 (float) full-screen camera, under 3 players, Pov2: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camFullPov3Dist;                // +0x1fe8 (float) full-screen camera, under 3 players, Pov3: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camFullPov3Height;              // +0x1fec (float) full-screen camera, under 3 players, Pov3: height (to Camera +0x4300)
+        uint32_t camFullPov3Angle;               // +0x1ff0 (float) full-screen camera, under 3 players, Pov3: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t camFullPovOtherDist;            // +0x1ff4 (float) full-screen camera, under 3 players, PovOther: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
+        uint32_t camFullPovOtherHeight;          // +0x1ff8 (float) full-screen camera, under 3 players, PovOther: height (to Camera +0x4300)
+        uint32_t camFullPovOtherAngle;           // +0x1ffc (float) full-screen camera, under 3 players, PovOther: third float, small angle (rad), not read by SetCameraPOV
+        uint32_t controller;                     // +0x2000 player/controller record (pad at +0x7b4)
+        uint32_t ai;                             // +0x2004 AI record (game + 0x142990 + player*0x620)
+        uint32_t driver;                         // +0x2008 driver / driving-mode record
+        uint32_t highwayDriver;                  // +0x200c highway fodder driver (TrafficDirector)
+        uint32_t fodderDriver;                   // +0x2010 fodder record (game + 0x149510 + model*0x70)
+        uint32_t nextAtPoint;                    // +0x2014 next vehicle in an AttractPoint occupant list
+        uint32_t cs;                             // +0x2018 model _cs / hierarchy (position at +0x10, matrix at +0x20)
+        uint32_t shadowCs;                       // +0x201c shadow / second body cs (attachAddShadow, shadowInit)
+        uint32_t shadowNode;                     // +0x2020 shadow node (attachAddShadow), shadowRestoreVp
+        uint32_t carLight;                       // +0x2024 point light (plightCreatePlayerLight/CarLight)
         uint8_t pad165[0x4];
-        uint32_t u_202c;                         // +0x202c
-        uint32_t u_2030;                         // +0x2030
-        uint32_t u_2034;                         // +0x2034
+        uint32_t headlightSwitch;                // +0x202c headlight hier switch
+        uint32_t headlightSwitch2;               // +0x2030 second headlight switch (node bits 0x80)
+        uint32_t leftSignalSwitch;               // +0x2034 left blinker / brake light switch
         uint8_t pad166[0x4];
-        uint32_t u_203c;                         // +0x203c
-        uint32_t u_2040;                         // +0x2040
-        uint32_t u_2044;                         // +0x2044
-        uint32_t u_2048;                         // +0x2048
-        uint32_t u_204c;                         // +0x204c
-        uint32_t u_2050;                         // +0x2050
-        uint32_t u_2054;                         // +0x2054
+        uint32_t turboSwitch0;                   // +0x203c turbo flame switch slot 0 (attachAddTurbo)
+        uint32_t turboSwitch1;                   // +0x2040 turbo flame switch slot 1 (attachAddTurbo)
+        uint32_t freezeSwitch;                   // +0x2044 freeze body switch (attach kind 15)
+        uint32_t freezeSwitch2;                  // +0x2048 second freeze switch (attach kind 15, bits 0x80)
+        uint32_t shieldSwitch;                   // +0x204c shield switch (attach kind 25), vehicleUpdateShields
+        uint32_t shieldSwitch2;                  // +0x2050 second shield switch (attach kind 25, bits 0x80)
+        uint32_t debrisId;                       // +0x2054 debris id (attach kind 31) for BlowDebris on death
         uint8_t pad167[0x10];
-        uint32_t u_2068;                         // +0x2068
-        uint32_t u_206c;                         // +0x206c
+        uint32_t destructible0;                  // +0x2068 vehicle Destructible (AddVehicleDestruct), takes hits
+        uint32_t destructible1;                  // +0x206c second vehicle Destructible
         uint8_t pad168[0x4];
-        uint32_t u_2074;                         // +0x2074
+        uint32_t huntDistance;                   // +0x2074 (float) hunter distance to its player (gameCheckNewAIToHuntPlayer)
         uint8_t pad169[0x14];
-        uint32_t u_208c;                         // +0x208c
+        uint32_t nearestPlayerDist;              // +0x208c (float) nearest player distance, 20000 start (gameUpdateFodderFlags)
         uint8_t pad170[0x4];
-        uint32_t u_2094;                         // +0x2094
+        uint32_t lockOnIndex;                    // +0x2094 (int32_t) lock-on index, -1 none (Launcher::GetLockOn)
         uint32_t u_2098;                         // +0x2098
         uint8_t pad171[0x8];
-        uint32_t u_20a4;                         // +0x20a4
-        uint32_t u_20a8;                         // +0x20a8
-        uint32_t u_20ac;                         // +0x20ac
-        uint32_t u_20b0;                         // +0x20b0
-        uint32_t u_20b4;                         // +0x20b4
-        uint32_t u_20b8;                         // +0x20b8
-        uint32_t u_20bc;                         // +0x20bc
-        uint32_t u_20c0;                         // +0x20c0
+        uint32_t carId;                          // +0x20a4 car id ("car %d"), animation model handle, grim index (AddVehicle)
+        uint32_t vehicleKind;                    // +0x20a8 vehicle kind/model (0x20..0x220, 0x930, 0x950; 0x140 Grim, 0x160 Axel)
+        uint32_t character;                      // +0x20ac character index (aiInitDynamics, aiInitWeaponPreferences)
+        uint32_t ownerId;                        // +0x20b0 owner id passed to DispatchHit / weapons
+        uint32_t playerIndex;                    // +0x20b4 player index (player records, shadow slot, sound pan)
+        uint32_t carSlot;                        // +0x20b8 slot in the game vehicle list (SetAICar, gameInitCamera)
+        uint32_t hasCamera;                      // +0x20bc a view follows this car (sounds heard, camera)
+        uint32_t viewIndex;                      // +0x20c0 view/player slot for messages, TogglePOV, fog
         uint8_t pad172[0x4];
-        uint32_t u_20c8;                         // +0x20c8
-        uint32_t u_20cc;                         // +0x20cc
-        uint32_t u_20d0;                         // +0x20d0
+        uint32_t frameTime;                      // +0x20c8 fields this frame (timerGetFieldsLastFrame), timers step by it
+        uint32_t prevFrameTime;                  // +0x20cc previous frameTime (vehicleUpdate)
+        uint32_t idleTime;                       // +0x20d0 idle time, counts by frameTime (AI hunt checks)
         uint32_t u_20d4;                         // +0x20d4
-        uint32_t u_20d8;                         // +0x20d8
+        uint32_t jumpTireSkip;                   // +0x20d8 jump mode: 3 skips tires 0..1, 4 skips 1..2 (vehicleInitJump)
         uint32_t u_20dc;                         // +0x20dc
-        uint32_t u_20e0;                         // +0x20e0
-        uint32_t u_20e4;                         // +0x20e4
-        uint32_t u_20e8;                         // +0x20e8
+        uint32_t noComboTime;                    // +0x20e0 counts up by frameTime while no combo (vehicleCheckForCombos)
+        uint32_t uprightTimer;                   // +0x20e4 30 when state +0x1790 >= 7; while running the angles are brought back (vehicleUpdateRollingCar)
+        uint32_t unseenTime;                     // +0x20e8 clock reset while nearPlayer set (vehicleUpdate)
         uint8_t pad173[0xc];
-        uint32_t u_20f8;                         // +0x20f8
-        uint32_t u_20fc;                         // +0x20fc
-        uint32_t u_2100;                         // +0x2100
-        uint32_t u_2104;                         // +0x2104
-        uint8_t u_2108;                          // +0x2108
-        uint8_t u_2109;                          // +0x2109
-        uint16_t u_210a;                         // +0x210a
-        uint32_t u_210c;                         // +0x210c
-        uint32_t u_2110;                         // +0x2110
-        uint32_t u_2114;                         // +0x2114
-        uint32_t u_2118;                         // +0x2118
-        uint32_t u_211c;                         // +0x211c
-        uint32_t u_2120;                         // +0x2120
-        uint32_t u_2124;                         // +0x2124
+        uint32_t stickTapThreshold;              // +0x20f8 stick threshold for double taps, 0x69 (playerCheckFor*DoubleTap)
+        uint32_t freeHealthTimer;                // +0x20fc free-health wait, 0x708 (vehicleCheckFreeHealth)
+        uint32_t startPoint;                     // +0x2100 (int32_t) spawn/start point index, -1 none (gameGetStartPoint)
+        uint32_t fieldsSinceSpawn;               // +0x2104 fields since spawn (vehicleUpdate, vehicleCheckSpawnedCar under 15)
+        uint8_t kills;                           // +0x2108 kills (hud, vehicleTakeHit)
+        uint8_t deaths;                          // +0x2109 deaths (vehicleTakeHit)
+        uint16_t damageDealt;                    // +0x210a hit points / damage dealt (hud scores)
+        uint32_t cheapDriving;                   // +0x210c cheap (fodder) driving / out of play (gameResolveCollisions skips)
+        uint32_t nearPlayer;                     // +0x2110 near a player and visible (gameUpdateFodderFlags); enables skid marks
+        uint32_t firedThisFrame;                 // +0x2114 set by Launcher::UpdateLauncher on a shot, cleared each update
+        uint32_t reverseAnalogScale;             // +0x2118 analog scaling for reverse/steering (playerUpdateInputs)
+        uint32_t brakeAnalogScale;               // +0x211c analog scaling for the brake (playerUpdateInputs)
+        uint32_t throttleAnalogScale;            // +0x2120 analog scaling for accelerate (playerUpdateInputs)
+        uint32_t turboAnalogScale;               // +0x2124 scaling with the turbo input (playerUpdateInputs)
         uint8_t pad174[0xc];
-        uint32_t u_2134;                         // +0x2134
+        uint32_t swapSteering;                   // +0x2134 steering bytes swap when set (playerUpdateInputs); 0 in aiInit/playerInit
         uint8_t pad175[0x8];
-        uint32_t u_2140;                         // +0x2140
-        uint32_t u_2144;                         // +0x2144
-        uint32_t u_2148;                         // +0x2148
-        uint32_t u_214c;                         // +0x214c
-        uint32_t u_2150;                         // +0x2150
-        uint32_t u_2154;                         // +0x2154
-        uint32_t u_2158;                         // +0x2158
-        uint32_t u_215c;                         // +0x215c
-        uint32_t u_2160;                         // +0x2160
-        uint32_t u_2164;                         // +0x2164
-        uint32_t u_2168;                         // +0x2168
+        uint32_t launcherWeapon;                 // +0x2140 embedded Launcher +0: selected weapon
+        uint32_t launcherFireBackward;           // +0x2144 Launcher +4: fire rearward (combo 3), cleared after +0xa8 counts to 21
+        uint32_t launcherDelayMachineGun;        // +0x2148 Launcher +0x8: MachineGun launch delay (InitLauncher), indexed by weapon
+        uint32_t launcherDelaySpecial;           // +0x214c Launcher +0xc: Special launch delay (InitLauncher), indexed by weapon
+        uint32_t launcherDelayFireMissile;       // +0x2150 Launcher +0x10: FireMissile launch delay (InitLauncher), indexed by weapon
+        uint32_t launcherDelayHomingMissile;     // +0x2154 Launcher +0x14: HomingMissile launch delay (InitLauncher), indexed by weapon
+        uint32_t launcherDelayGasCan;            // +0x2158 Launcher +0x18: GasCan launch delay (InitLauncher), indexed by weapon
+        uint32_t launcherDelaySkillAttack;       // +0x215c Launcher +0x1c: SkillAttack launch delay (InitLauncher), indexed by weapon
+        uint32_t launcherDelayPowerMissile;      // +0x2160 Launcher +0x20: PowerMissile launch delay (InitLauncher), indexed by weapon
+        uint32_t launcherDelayRicochet;          // +0x2164 Launcher +0x24: Ricochet launch delay (InitLauncher), indexed by weapon
+        uint32_t launcherDelayEnvAttack;         // +0x2168 Launcher +0x28: EnvAttack launch delay (InitLauncher), indexed by weapon
         uint8_t pad176[0x68];
-        uint32_t u_21d4;                         // +0x21d4
+        uint32_t launcherFireTimer;              // +0x21d4 Launcher +0x94: fire timer vs the weapon delay
         uint32_t u_21d8;                         // +0x21d8
         uint8_t pad177[0x4];
-        uint32_t u_21e0;                         // +0x21e0
+        uint32_t launcherToggleWait;             // +0x21e0 Launcher +0xa0: frames before a weapon toggle (UpdateWeaponToggle)
         uint32_t u_21e4;                         // +0x21e4
-        uint32_t u_21e8;                         // +0x21e8
+        uint32_t launcherBackwardTimer;          // +0x21e8 Launcher +0xa8: counts to 21 then clears launcherFireBackward
         uint32_t u_21ec;                         // +0x21ec
-        uint32_t u_21f0;                         // +0x21f0
-        uint32_t u_21f4;                         // +0x21f4
-        int32_t u_21f8;                          // +0x21f8
-        uint32_t u_21fc;                         // +0x21fc
-        uint32_t u_2200;                         // +0x2200
-        uint32_t u_2204;                         // +0x2204
-        uint32_t u_2208;                         // +0x2208
-        uint32_t u_220c;                         // +0x220c
-        uint32_t u_2210;                         // +0x2210
-        uint32_t u_2214;                         // +0x2214
-        uint32_t u_2218;                         // +0x2218
-        uint32_t u_221c;                         // +0x221c
-        uint32_t u_2220;                         // +0x2220
-        uint32_t u_2224;                         // +0x2224
-        uint32_t u_2228;                         // +0x2228
-        uint32_t u_222c;                         // +0x222c
-        uint32_t u_2230;                         // +0x2230
-        uint32_t u_2234;                         // +0x2234
-        uint32_t u_2238;                         // +0x2238
+        uint32_t animRequestPending;             // +0x21f0 launcher +0xb0; set by RequestAnimation, UpdateLauncher counts down then StartAnimation
+        uint32_t animRequestDelay;               // +0x21f4 launcher +0xb4; RequestAnimation delay, counted down by UpdateLauncher
+        int32_t animRequestWeapon;               // +0x21f8 launcher +0xb8; weapon/animation RequestAnimation asked for
+        uint32_t specialReadyFrames;             // +0x21fc launcher +0xbc; +1 per frame (UpdateLauncher), derby fires past 60, hal reset to 0
+        uint32_t specialRecover;                 // +0x2200 launcher +0xc0; set after grim/axle specials, blocks grimUpdate/axleUpdate until timer ends
+        uint32_t specialRecoverTimer;            // +0x2204 launcher +0xc4; counts down (60/180) and clears specialRecover
+        uint32_t chargerCharging;                // +0x2208 launcher +0xc8; charger special charging (UpdateLauncher)
+        uint32_t chargerCharge;                  // +0x220c launcher +0xcc; charge-up frames (HUD BuildChargeUpBar, FireSpecial missile count)
+        uint32_t chargerChargeMax;               // +0x2210 launcher +0xd0; charge maximum (SKILL_CHARGE_MAX_CHARGE_UP*60 / CHARGER times)
+        uint32_t energy;                         // +0x2214 launcher +0xd4; jumps/freeze/shields energy (ENERGY_MAX), HUD energy bar, combos spend it
+        uint32_t energyMax;                      // +0x2218 launcher +0xd8; ENERGY_MAX, HUD energy bar divisor
+        uint32_t machineGunShotTimer;            // +0x221c launcher +0xdc; FireMachineGun shot timer
+        uint32_t machineGunHeat;                 // +0x2220 launcher +0xe0; FireMachineGun heat, HUD overheat bar
+        uint32_t machineGunHeatMax;              // +0x2224 launcher +0xe4; MACHINE_GUN_OVERHEAT*60, HUD overheat bar divisor
+        uint32_t machineGunOverheated;           // +0x2228 launcher +0xe8; 1 while overheated (FireMachineGun, Hud::updateMachineGunOverheat)
+        uint32_t machineGunBarrelPaused;         // +0x222c launcher +0xec; barrel animation paused once (FireMachineGun)
+        uint32_t muzzleToggle;                   // +0x2230 launcher +0xf0; alternates left/right muzzle (InitWeapon, UpdateEnvWeapon turret)
+        uint32_t megaGunsCheat;                  // +0x2234 launcher +0xf4; cheat code word (Save/RestorePlayerCodes, combos): MG damage doubled, homing
+        uint32_t weaponVariant0;                 // +0x2238 launcher +0xf8; variant of weapon kind 0 copied to Weapon +0x18 by CreateWeapon; machine gun (tank car fire shot 1)
         uint8_t pad178[0x4];
-        uint32_t u_2240;                         // +0x2240
-        uint32_t u_2244;                         // +0x2244
-        uint32_t u_2248;                         // +0x2248
-        uint32_t u_224c;                         // +0x224c
-        uint32_t u_2250;                         // +0x2250
-        uint32_t u_2254;                         // +0x2254
-        uint32_t u_2258;                         // +0x2258
-        uint32_t u_225c;                         // +0x225c
-        uint32_t u_2260;                         // +0x2260
-        uint32_t u_2264;                         // +0x2264
-        uint32_t u_2268;                         // +0x2268
-        uint32_t u_226c;                         // +0x226c
-        uint32_t u_2270;                         // +0x2270
-        uint32_t u_2274;                         // +0x2274
-        uint32_t u_2278;                         // +0x2278
-        uint32_t u_227c;                         // +0x227c
-        uint32_t u_2280;                         // +0x2280
-        uint32_t u_2284;                         // +0x2284
-        uint32_t u_2288;                         // +0x2288
-        uint32_t u_228c;                         // +0x228c
-        uint32_t u_2290;                         // +0x2290
-        uint32_t u_2294;                         // +0x2294
-        uint32_t u_2298;                         // +0x2298
-        uint32_t u_229c;                         // +0x229c
-        uint32_t u_22a0;                         // +0x22a0
-        uint32_t u_22a4;                         // +0x22a4
-        uint32_t u_22a8;                         // +0x22a8
-        uint32_t u_22ac;                         // +0x22ac
-        uint32_t u_22b0;                         // +0x22b0
-        uint32_t u_22b4;                         // +0x22b4
-        uint32_t u_22b8;                         // +0x22b8
-        uint32_t u_22bc;                         // +0x22bc
-        uint32_t u_22c0;                         // +0x22c0
-        uint32_t u_22c4;                         // +0x22c4
-        uint32_t u_22c8;                         // +0x22c8
-        uint32_t u_22cc;                         // +0x22cc
-        uint32_t u_22d0;                         // +0x22d0
-        uint32_t u_22d4;                         // +0x22d4
-        uint32_t u_22d8;                         // +0x22d8
-        uint32_t u_22dc;                         // +0x22dc
-        uint32_t u_22e0;                         // +0x22e0
-        uint32_t u_22e4;                         // +0x22e4
+        uint32_t weaponVariant2;                 // +0x2240 launcher +0x100; variant of weapon kind 2 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant3;                 // +0x2244 launcher +0x104; variant of weapon kind 3 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant4;                 // +0x2248 launcher +0x108; variant of weapon kind 4 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant5;                 // +0x224c launcher +0x10c; variant of weapon kind 5 copied to Weapon +0x18 by CreateWeapon; skill weapon: 11 skill shot, 12 satellite, 13 zoomies
+        uint32_t weaponVariant6;                 // +0x2250 launcher +0x110; variant of weapon kind 6 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant7;                 // +0x2254 launcher +0x114; variant of weapon kind 7 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant8;                 // +0x2258 launcher +0x118; variant of weapon kind 8 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant9;                 // +0x225c launcher +0x11c; variant of weapon kind 9 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant10;                // +0x2260 launcher +0x120; variant of weapon kind 10 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant11;                // +0x2264 launcher +0x124; variant of weapon kind 11 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant12;                // +0x2268 launcher +0x128; variant of weapon kind 12 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant13;                // +0x226c launcher +0x12c; variant of weapon kind 13 copied to Weapon +0x18 by CreateWeapon; zoomie: 1 sweet tooth, 2 env turret
+        uint32_t weaponVariant14;                // +0x2270 launcher +0x130; variant of weapon kind 14 copied to Weapon +0x18 by CreateWeapon; freeze missile (minion combo 1)
+        uint32_t weaponVariant15;                // +0x2274 launcher +0x134; variant of weapon kind 15 copied to Weapon +0x18 by CreateWeapon; mine (combo 1 = double)
+        uint32_t weaponVariant16;                // +0x2278 launcher +0x138; variant of weapon kind 16 copied to Weapon +0x18 by CreateWeapon; touched by FireCurrentWeapon
+        uint32_t weaponVariant17;                // +0x227c launcher +0x13c; variant of weapon kind 17 copied to Weapon +0x18 by CreateWeapon; charger missile (1 = fully charged)
+        uint32_t weaponVariant18;                // +0x2280 launcher +0x140; variant of weapon kind 18 copied to Weapon +0x18 by CreateWeapon; spike: 0 SPIKE, 1 SPIKE_RAM, else SPIKE_TURBO (taxi)
+        uint32_t weaponVariant19;                // +0x2284 launcher +0x144; variant of weapon kind 19 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant20;                // +0x2288 launcher +0x148; variant of weapon kind 20 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant21;                // +0x228c launcher +0x14c; variant of weapon kind 21 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant22;                // +0x2290 launcher +0x150; variant of weapon kind 22 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant23;                // +0x2294 launcher +0x154; variant of weapon kind 23 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant24;                // +0x2298 launcher +0x158; variant of weapon kind 24 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant25;                // +0x229c launcher +0x15c; variant of weapon kind 25 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant26;                // +0x22a0 launcher +0x160; variant of weapon kind 26 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant27;                // +0x22a4 launcher +0x164; variant of weapon kind 27 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant28;                // +0x22a8 launcher +0x168; variant of weapon kind 28 copied to Weapon +0x18 by CreateWeapon; rock index (dump special)
+        uint32_t weaponVariant29;                // +0x22ac launcher +0x16c; variant of weapon kind 29 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant30;                // +0x22b0 launcher +0x170; variant of weapon kind 30 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant31;                // +0x22b4 launcher +0x174; variant of weapon kind 31 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant32;                // +0x22b8 launcher +0x178; variant of weapon kind 32 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant33;                // +0x22bc launcher +0x17c; variant of weapon kind 33 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponVariant34;                // +0x22c0 launcher +0x180; variant of weapon kind 34 copied to Weapon +0x18 by CreateWeapon
+        uint32_t weaponAmmo0;                    // +0x22c4 launcher +0x184; ammo of weapon 0: machine gun boost rounds (pickup 0, 30 refill, halves MG delay)
+        uint32_t weaponAmmo1;                    // +0x22c8 launcher +0x188; ammo of weapon 1: special
+        uint32_t weaponAmmo2;                    // +0x22cc launcher +0x18c; ammo of weapon 2: fire missiles
+        uint32_t weaponAmmo3;                    // +0x22d0 launcher +0x190; ammo of weapon 3: homing missiles
+        uint32_t weaponAmmo4;                    // +0x22d4 launcher +0x194; ammo of weapon 4: gas cans
+        uint32_t weaponAmmo5;                    // +0x22d8 launcher +0x198; ammo of weapon 5: skill weapon (+0x224c type)
+        uint32_t weaponAmmo6;                    // +0x22dc launcher +0x19c; ammo of weapon 6: power missiles
+        uint32_t weaponAmmo7;                    // +0x22e0 launcher +0x1a0; ammo of weapon 7: ricochet bombs
+        uint32_t weaponAmmo8;                    // +0x22e4 launcher +0x1a4; ammo of weapon 8: environment attack
         uint8_t pad179[0x68];
-        uint32_t u_2350;                         // +0x2350
-        uint32_t u_2354;                         // +0x2354
-        uint32_t u_2358;                         // +0x2358
-        uint32_t u_235c;                         // +0x235c
-        uint32_t u_2360;                         // +0x2360
-        uint32_t u_2364;                         // +0x2364
+        uint32_t launcherDisabled;               // +0x2350 launcher +0x210; set: fire input, StartAnimation, reticles skipped; cleared by InitLauncher
+        uint32_t skillShotCharging;              // +0x2354 launcher +0x214; skill shot reticle up (first press), FireCurrentWeapon
+        uint32_t skillReticleTimer;              // +0x2358 launcher +0x218; SKILL_RETICLE_TIME*60, counted down by UpdateLauncher
+        uint32_t skillTargetInReticle;           // +0x235c launcher +0x21c; target inside the skill reticle (HUD BuildReticleStuff)
+        uint32_t skillInsideTime;                // +0x2360 launcher +0x220; time inside reticle; shots = this*10/skillInsideTimeMax
+        uint32_t skillInsideTimeMax;             // +0x2364 launcher +0x224; SKILL_INSIDE_RETICLE_TIME*60
         uint8_t pad180[0x18];
-        uint32_t u_2380;                         // +0x2380
-        uint32_t u_2384;                         // +0x2384
+        uint32_t satellitesOut;                  // +0x2380 launcher +0x240; the three satellites launched (FireCurrentWeapon)
+        uint32_t satelliteIndex;                 // +0x2384 launcher +0x244; 0..2 while CreateWeapon makes each satellite
         uint8_t pad181[0xc];
-        uint32_t u_2394;                         // +0x2394
-        uint32_t u_2398;                         // +0x2398
-        uint32_t u_239c;                         // +0x239c
-        uint32_t u_23a0;                         // +0x23a0
-        uint32_t u_23a4;                         // +0x23a4
-        uint32_t u_23a8;                         // +0x23a8
-        uint32_t u_23ac;                         // +0x23ac
-        uint32_t u_23b0;                         // +0x23b0
-        uint32_t u_23b4;                         // +0x23b4
-        uint32_t u_23b8;                         // +0x23b8
-        uint32_t u_23bc;                         // +0x23bc
-        uint32_t u_23c0;                         // +0x23c0
+        uint32_t weaponReticle;                  // +0x2394 launcher +0x254; satellite/wrecking-ball reticle object (GetSatelliteReticle)
+        uint32_t zoomiesActive;                  // +0x2398 launcher +0x258; zoomie salvo running (UpdateZoomies)
+        uint32_t zoomieFrames;                   // +0x239c launcher +0x25c; zoomie salvo frame count
+        uint32_t envAttackRunning;               // +0x23a0 launcher +0x260; environment weapon running (UpdateEnvWeapon)
+        uint32_t envAttackTimer;                 // +0x23a4 launcher +0x264; env attack countdown (180/120), forced to 1 to end it
+        uint32_t gasCanOut;                      // +0x23a8 launcher +0x268; a gas can is out (HUD blinks weapon 4)
+        uint32_t gasCan;                         // +0x23ac launcher +0x26c; the gas can Weapon out (KillWeapon clears)
+        uint32_t gasCanDrop;                     // +0x23b0 launcher +0x270; next/current can is dropped, not thrown (combo, DetonateWeapon)
+        uint32_t specialRechargeTimer;           // +0x23b4 launcher +0x274; counts to specialRechargeMax, then special ammo +1
+        uint32_t specialRechargeMax;             // +0x23b8 launcher +0x278; SLOW/MEDIUM/FAST_RECHARGE_MAX by car kind
+        uint32_t specialActive;                  // +0x23bc launcher +0x27c; special running after firing (UpdateSpecial)
+        uint32_t specialTimer;                   // +0x23c0 launcher +0x280; special duration countdown, clears specialActive at 0
         uint8_t pad182[0xc];
-        uint32_t u_23d0;                         // +0x23d0
-        uint32_t u_23d4;                         // +0x23d4
-        uint32_t u_23d8;                         // +0x23d8
+        uint32_t turretAngleX;                   // +0x23d0 launcher +0x290; turret/gun pitch (float), eased by Update{Hearse,Tanker,CopSUV,...}
+        uint32_t turretAngleY;                   // +0x23d4 launcher +0x294; turret middle angle (float, mostly 0)
+        uint32_t turretAngleZ;                   // +0x23d8 launcher +0x298; turret heading (float)
         uint8_t pad183[0x4];
-        uint32_t u_23e0;                         // +0x23e0
-        uint32_t u_23e4;                         // +0x23e4
+        uint32_t turretNode_23e0;                // +0x23e0 launcher +0x2a0; turret/arm model node (matrix at +0x10), attachAdd kinds 30/32
+        uint32_t towCableNode;                   // +0x23e4 launcher +0x2a4; tow truck cable node (attachAdd kind 32), UpdateTowTruck
         uint8_t pad184[0x48];
-        uint32_t u_2430;                         // +0x2430
-        uint32_t u_2434;                         // +0x2434
-        uint32_t u_2438;                         // +0x2438
-        uint32_t u_243c;                         // +0x243c
-        uint32_t u_2440;                         // +0x2440
+        uint32_t specialSwitchNode;              // +0x2430 launcher +0x2f0; hier switch node (attachAdd kind 26, hearse/sweet tooth)
+        uint32_t specialTarget;                  // +0x2434 launcher +0x2f4; Vehicle* aimed/struck by the special (GetClosestCar, HUD reticle)
+        uint32_t specialAimCs;                   // +0x2438 launcher +0x2f8; cs aimed at (target model or arena point)
+        uint32_t sweetToothArmed;                // +0x243c launcher +0x2fc; sweet tooth head out (camera, collision, AI check it)
+        uint32_t sweetToothFolding;              // +0x2440 launcher +0x300; head folding back in (UpdateSweetTooth)
         uint8_t pad185[0x4];
-        uint32_t u_2448;                         // +0x2448
+        uint32_t specialPartDelay;               // +0x2448 launcher +0x308; kind 0xe0 countdown before animation part 4 (UpdateLauncher)
         uint8_t pad186[0x30];
-        uint32_t u_247c;                         // +0x247c
-        uint32_t u_2480;                         // +0x2480
-        uint32_t u_2484;                         // +0x2484
-        uint32_t u_2488;                         // +0x2488
-        uint32_t u_248c;                         // +0x248c
-        uint32_t u_2490;                         // +0x2490
-        uint32_t u_2494;                         // +0x2494
-        uint32_t u_2498;                         // +0x2498
+        uint32_t derbyArcSide;                   // +0x247c launcher +0x33c; derby arc state/edge 1-4 (front/side damage)
+        uint32_t derbyArcTimer;                  // +0x2480 launcher +0x340; derby arc countdown (UpdateDerby)
+        uint32_t derbyIdleArcAngle;              // +0x2484 launcher +0x344; float angle of the idle arc around the car
+        uint32_t towHookReady;                   // +0x2488 launcher +0x348; set to 1 when the tow hook is made (InitLauncher)
+        uint32_t towHook;                        // +0x248c launcher +0x34c; tow truck hook cs (csCreate)
+        uint32_t towCableEndX;                   // +0x2490 launcher +0x350; cable end (float), eased (UpdateTowTruck)
+        uint32_t towCableEndY;                   // +0x2494 launcher +0x354; cable end (float)
+        uint32_t towCableEndZ;                   // +0x2498 launcher +0x358; cable end (float)
         uint8_t pad187[0x14];
-        uint32_t u_24b0;                         // +0x24b0
-        uint32_t u_24b4;                         // +0x24b4
-        uint32_t u_24b8;                         // +0x24b8
-        uint32_t u_24bc;                         // +0x24bc
-        uint32_t u_24c0;                         // +0x24c0
-        uint32_t u_24c4;                         // +0x24c4
+        uint32_t wreckingBallOut;                // +0x24b0 launcher +0x370; tow truck ball out (FireSpecial)
+        uint32_t copLaserOnTarget;               // +0x24b4 launcher +0x374; cop SUV gun within 15 degrees of target (HUD)
+        uint32_t lockedOn;                       // +0x24b8 launcher +0x378; set on a TARGET car: locked on (Spectre/skill, HUD reticle)
+        uint32_t targeted;                       // +0x24bc launcher +0x37c; set on a TARGET car by laser/arc specials, cleared when dropped
+        uint32_t taxiForceFire;                  // +0x24c0 launcher +0x380; forces the taxi special to fire (UpdateLauncher)
+        uint32_t hearseGunPopup;                 // +0x24c4 launcher +0x384; hearse level car: fire forced (combo sets, UpdateLauncher clears)
         uint8_t pad188[0x4];
-        uint32_t u_24cc;                         // +0x24cc
-        uint32_t u_24d0;                         // +0x24d0
+        uint32_t shadowOut;                      // +0x24cc launcher +0x38c; hearse shadow out (FireSpecial, aiCheckShadowDetonation)
+        uint32_t shadowWeapon;                   // +0x24d0 launcher +0x390; the shadow Weapon (InitWeapon sets, KillWeapon clears)
         uint8_t pad189[0x30];
-        uint32_t u_2504;                         // +0x2504
-        uint32_t u_2508;                         // +0x2508
+        uint32_t salvoStamp;                     // +0x2504 launcher +0x3c4; timerGetCurTics of the last salvo, matched to Weapon +0x20 by RockHD/SkillHD
+        uint32_t salvoHits;                      // +0x2508 launcher +0x3c8; hits of that salvo (SkillHD/RockHD count up)
         uint8_t pad190[0x264];
-        uint32_t u_2770;                         // +0x2770
-        uint32_t u_2774;                         // +0x2774
-        uint32_t u_2778;                         // +0x2778
-        uint32_t u_277c;                         // +0x277c
-        uint32_t u_2780;                         // +0x2780
-        uint32_t u_2784;                         // +0x2784
-        uint32_t u_2788;                         // +0x2788
-        uint32_t u_278c;                         // +0x278c
-        uint32_t u_2790;                         // +0x2790
-        uint32_t u_2794;                         // +0x2794
-        uint32_t u_2798;                         // +0x2798
-        uint32_t u_279c;                         // +0x279c
-        uint32_t u_27a0;                         // +0x27a0
-        uint32_t u_27a4;                         // +0x27a4
-        uint32_t u_27a8;                         // +0x27a8
-        uint32_t u_27ac;                         // +0x27ac
-        uint32_t u_27b0;                         // +0x27b0
-        uint32_t u_27b4;                         // +0x27b4
-        uint32_t u_27b8;                         // +0x27b8
-        uint32_t u_27bc;                         // +0x27bc
-        uint32_t u_27c0;                         // +0x27c0
-        uint32_t u_27c4;                         // +0x27c4
-        uint32_t u_27c8;                         // +0x27c8
-        uint32_t u_27cc;                         // +0x27cc
-        uint32_t u_27d0;                         // +0x27d0
-        uint32_t u_27d4;                         // +0x27d4
-        uint32_t u_27d8;                         // +0x27d8
-        uint32_t u_27dc;                         // +0x27dc
-        uint32_t u_27e0;                         // +0x27e0
-        uint32_t u_27e4;                         // +0x27e4
-        uint32_t u_27e8;                         // +0x27e8
-        uint32_t u_27ec;                         // +0x27ec
-        uint32_t u_27f0;                         // +0x27f0
-        uint32_t u_27f4;                         // +0x27f4
-        uint32_t u_27f8;                         // +0x27f8
-        uint32_t u_27fc;                         // +0x27fc
-        uint32_t u_2800;                         // +0x2800
-        uint32_t u_2804;                         // +0x2804
+        uint32_t weaponNode0;                    // +0x2770 launcher +0x630; model node of weapon mapping 0 (attachAdd kind 7 table)
+        uint32_t weaponNode1;                    // +0x2774 launcher +0x634; model node of weapon mapping 1 (attachAdd kind 7 table)
+        uint32_t weaponNode2;                    // +0x2778 launcher +0x638; model node of weapon mapping 2 (attachAdd kind 7 table)
+        uint32_t weaponNode3;                    // +0x277c launcher +0x63c; model node of weapon mapping 3 (attachAdd kind 7 table)
+        uint32_t weaponNode4;                    // +0x2780 launcher +0x640; model node of weapon mapping 4 (attachAdd kind 7 table)
+        uint32_t weaponNode5;                    // +0x2784 launcher +0x644; model node of weapon mapping 5 (attachAdd kind 7 table)
+        uint32_t weaponNode6;                    // +0x2788 launcher +0x648; model node of weapon mapping 6 (attachAdd kind 7 table)
+        uint32_t weaponNode7;                    // +0x278c launcher +0x64c; model node of weapon mapping 7 (attachAdd kind 7 table)
+        uint32_t weaponNode8;                    // +0x2790 launcher +0x650; model node of weapon mapping 8 (attachAdd kind 7 table)
+        uint32_t weaponNode9;                    // +0x2794 launcher +0x654; model node of weapon mapping 9 (attachAdd kind 7 table)
+        uint32_t weaponNode10;                   // +0x2798 launcher +0x658; model node of weapon mapping 10 (attachAdd kind 7 table)
+        uint32_t weaponNode11;                   // +0x279c launcher +0x65c; model node of weapon mapping 11 (attachAdd kind 7 table)
+        uint32_t weaponNode12;                   // +0x27a0 launcher +0x660; model node of weapon mapping 12 (attachAdd kind 7 table)
+        uint32_t weaponNode13;                   // +0x27a4 launcher +0x664; model node of weapon mapping 13 (attachAdd kind 7 table); shown for skill 13 (StartAnimation)
+        uint32_t weaponNode14;                   // +0x27a8 launcher +0x668; model node of weapon mapping 14 (attachAdd kind 7 table)
+        uint32_t weaponNode15;                   // +0x27ac launcher +0x66c; model node of weapon mapping 15 (attachAdd kind 7 table)
+        uint32_t weaponNode16;                   // +0x27b0 launcher +0x670; model node of weapon mapping 16 (attachAdd kind 7 table)
+        uint32_t weaponNode17;                   // +0x27b4 launcher +0x674; model node of weapon mapping 17 (attachAdd kind 7 table)
+        uint32_t weaponNode18;                   // +0x27b8 launcher +0x678; model node of weapon mapping 18 (attachAdd kind 7 table)
+        uint32_t weaponNode19;                   // +0x27bc launcher +0x67c; model node of weapon mapping 19 (attachAdd kind 7 table)
+        uint32_t weaponNode20;                   // +0x27c0 launcher +0x680; model node of weapon mapping 20 (attachAdd kind 7 table)
+        uint32_t weaponNode21;                   // +0x27c4 launcher +0x684; model node of weapon mapping 21 (attachAdd kind 7 table)
+        uint32_t weaponNode22;                   // +0x27c8 launcher +0x688; model node of weapon mapping 22 (attachAdd kind 7 table)
+        uint32_t weaponNode23;                   // +0x27cc launcher +0x68c; model node of weapon mapping 23 (attachAdd kind 7 table)
+        uint32_t weaponNode24;                   // +0x27d0 launcher +0x690; model node of weapon mapping 24 (attachAdd kind 7 table)
+        uint32_t weaponNode25;                   // +0x27d4 launcher +0x694; model node of weapon mapping 25 (attachAdd kind 7 table)
+        uint32_t weaponNode26;                   // +0x27d8 launcher +0x698; model node of weapon mapping 26 (attachAdd kind 7 table)
+        uint32_t weaponNode27;                   // +0x27dc launcher +0x69c; model node of weapon mapping 27 (attachAdd kind 7 table)
+        uint32_t weaponNode28;                   // +0x27e0 launcher +0x6a0; model node of weapon mapping 28 (attachAdd kind 7 table)
+        uint32_t weaponNode29;                   // +0x27e4 launcher +0x6a4; model node of weapon mapping 29 (attachAdd kind 7 table)
+        uint32_t weaponNode30;                   // +0x27e8 launcher +0x6a8; model node of weapon mapping 30 (attachAdd kind 7 table)
+        uint32_t weaponNode31;                   // +0x27ec launcher +0x6ac; model node of weapon mapping 31 (attachAdd kind 7 table)
+        uint32_t weaponNode32;                   // +0x27f0 launcher +0x6b0; model node of weapon mapping 32 (attachAdd kind 7 table)
+        uint32_t weaponNode33;                   // +0x27f4 launcher +0x6b4; model node of weapon mapping 33 (attachAdd kind 7 table)
+        uint32_t weaponNode34;                   // +0x27f8 launcher +0x6b8; model node of weapon mapping 34 (attachAdd kind 7 table)
+        uint32_t specialFx;                      // +0x27fc launcher +0x6bc; particle fx (flame), -1 none, killed by UpdateSpecial/freeze
+        uint32_t specialHitFx;                   // +0x2800 launcher +0x6c0; particle fx at the flame hit, -1 none
+        uint32_t warningShots;                   // +0x2804 launcher +0x6c4; set: GetLockOn makes warning shots; copied to Weapon +0x34 (aiSetAggressiveness)
         uint8_t pad191[0x18];
-        uint32_t u_2820;                         // +0x2820
-        uint32_t u_2824;                         // +0x2824
-        uint32_t u_2828;                         // +0x2828
+        uint32_t launcherSoundSkillStamp;        // +0x2820 launcher +0x6e0, LauncherSound +0x0; field count of last skill weapon sound (activateWeaponSound 11/12)
+        uint32_t launcherSoundChargerStamp;      // +0x2824 launcher +0x6e4, LauncherSound +0x4; field count of last weapon 17 sound
+        uint32_t launcherSoundRockStamp;         // +0x2828 launcher +0x6e8, LauncherSound +0x8; field count of last playRockSound
         uint32_t u_282c;                         // +0x282c
         uint32_t u_2830;                         // +0x2830
-        uint32_t u_2834;                         // +0x2834
-        uint32_t u_2838;                         // +0x2838
-        uint32_t u_283c;                         // +0x283c
-        uint32_t u_2840;                         // +0x2840
-        uint32_t u_2844;                         // +0x2844
+        uint32_t launcherSoundReticleLoop;       // +0x2834 launcher +0x6f4, LauncherSound +0x14; skill reticle loop handle
+        uint32_t launcherSoundInsideLoop;        // +0x2838 launcher +0x6f8, LauncherSound +0x18; inside-reticle loop handle
+        uint32_t launcherSoundIncomingLoop;      // +0x283c launcher +0x6fc, LauncherSound +0x1c; skill incoming loop handle
+        uint32_t launcherSoundChargeUpLoop;      // +0x2840 launcher +0x700, LauncherSound +0x20; charger charge-up loop handle
+        uint32_t launcherSoundOverchargeLoop;    // +0x2844 launcher +0x704, LauncherSound +0x24; charger overcharge loop handle
         uint8_t pad192[0x4];
-        uint32_t u_284c;                         // +0x284c
-        uint32_t u_2850;                         // +0x2850
-        uint32_t u_2854;                         // +0x2854
-        uint32_t u_2858;                         // +0x2858
-        uint32_t u_285c;                         // +0x285c
-        uint32_t u_2860;                         // +0x2860
-        uint32_t u_2864;                         // +0x2864
-        uint32_t u_2868;                         // +0x2868
-        uint32_t u_286c;                         // +0x286c
-        uint32_t u_2870;                         // +0x2870
-        uint32_t u_2874;                         // +0x2874
+        uint32_t launcherSoundTankCarTorchLoop;  // +0x284c launcher +0x70c, LauncherSound +0x2c; tank car torch loop handle
+        uint32_t launcherSoundFoldOutLoop;       // +0x2850 launcher +0x710, LauncherSound +0x30; sweet tooth folding out handle
+        uint32_t launcherSoundFoldInLoop;        // +0x2854 launcher +0x714, LauncherSound +0x34; sweet tooth folding in handle
+        uint32_t launcherSoundFoldInEmptyLoop;   // +0x2858 launcher +0x718, LauncherSound +0x38; sweet tooth folding in outta ammo handle
+        uint32_t launcherSoundMinionTorchLoop;   // +0x285c launcher +0x71c, LauncherSound +0x3c; minion torch loop handle
+        uint32_t launcherSoundTankerTorchLoop;   // +0x2860 launcher +0x720, LauncherSound +0x40; tanker torch loop handle
+        uint32_t launcherSoundAxleLoop;          // +0x2864 launcher +0x724, LauncherSound +0x44; axle special loop handle
+        uint32_t launcherSoundShockwaveA0;       // +0x2868 launcher +0x728, LauncherSound +0x48; axle shock wave pair A handle 0
+        uint32_t launcherSoundShockwaveA1;       // +0x286c launcher +0x72c, LauncherSound +0x4c; axle shock wave pair A handle 1
+        uint32_t launcherSoundShockwaveB0;       // +0x2870 launcher +0x730, LauncherSound +0x50; axle shock wave pair B handle 0
+        uint32_t launcherSoundShockwaveB1;       // +0x2874 launcher +0x734, LauncherSound +0x54; axle shock wave pair B handle 1
         uint8_t pad193[0x4];
-        uint32_t u_287c;                         // +0x287c
-        uint32_t u_2880;                         // +0x2880
-        uint32_t u_2884;                         // +0x2884
-        uint32_t u_2888;                         // +0x2888
-        uint32_t u_288c;                         // +0x288c
-        uint32_t u_2890;                         // +0x2890
-        uint32_t u_2894;                         // +0x2894
+        uint32_t launcherSoundSweetSpecialLoop;  // +0x287c launcher +0x73c, LauncherSound +0x5c; sweet tooth special loop (pitch by fields since +0x88)
+        uint32_t launcherSoundLaserLoop;         // +0x2880 launcher +0x740, LauncherSound +0x60; laser loop handle (start/stopLaserSound)
+        uint32_t launcherSoundGunLoop;           // +0x2884 launcher +0x744, LauncherSound +0x64; kind 0xe0 special gun loop handle
+        uint32_t launcherSoundDerbyLoop;         // +0x2888 launcher +0x748, LauncherSound +0x68; derby loop sound 4 handle
+        uint32_t launcherSoundDerbyArcLoop;      // +0x288c launcher +0x74c, LauncherSound +0x6c; derby loop sound 7 handle (derbyArcSide set)
+        uint32_t launcherSoundDerbySpecialLoop;  // +0x2890 launcher +0x750, LauncherSound +0x70; derby special loop sound 5 handle
+        uint32_t launcherSoundDerbySpecialArcLoop; // +0x2894 launcher +0x754, LauncherSound +0x74; derby special loop sound 8 handle
         uint8_t pad194[0x4];
-        uint32_t u_289c;                         // +0x289c
-        uint32_t u_28a0;                         // +0x28a0
+        uint32_t launcherSoundShockwaveAStamp;   // +0x289c launcher +0x75c, LauncherSound +0x7c; start field of shock wave pair A
+        uint32_t launcherSoundShockwaveBStamp;   // +0x28a0 launcher +0x760, LauncherSound +0x80; start field of shock wave pair B
         uint32_t u_28a4;                         // +0x28a4
-        uint32_t u_28a8;                         // +0x28a8
-        uint32_t u_28ac;                         // +0x28ac
-        uint32_t u_28b0;                         // +0x28b0
-        uint32_t u_28b4;                         // +0x28b4
-        uint32_t u_28b8;                         // +0x28b8
+        uint32_t launcherSoundSweetStamp;        // +0x28a8 launcher +0x768, LauncherSound +0x88; field count stamp (sweet tooth special pitch)
+        uint32_t launcherSoundLauncher;          // +0x28ac launcher +0x76c, LauncherSound +0x8c; Launcher* (initLauncherSound)
+        uint32_t animSoundHandle;                // +0x28b0 launcher +0x770, AnimationSound +0x0; play handle (terminateLoop(this))
+        uint32_t animSoundFrame;                 // +0x28b4 launcher +0x774, AnimationSound +0x4; last frame handled (-2 at start)
+        uint32_t animSoundKind;                  // +0x28b8 launcher +0x778, AnimationSound +0x8; sound kind (startAnimationSound)
         uint8_t pad195[0x4];
-        uint32_t u_28c0;                         // +0x28c0
+        uint32_t animSoundActive;                // +0x28c0 launcher +0x780, AnimationSound +0x10; 1 while following an animation
         uint8_t pad196[0x28];
-        uint32_t u_28ec;                         // +0x28ec
+        uint32_t animSoundAnim0;                 // +0x28ec launcher +0x7ac, AnimationSound +0x3c; animation handle word 0 (copy, +0x3c..+0x47)
         uint8_t pad197[0x4];
-        uint32_t u_28f4;                         // +0x28f4
-        uint32_t u_28f8;                         // +0x28f8
-        uint32_t u_28fc;                         // +0x28fc
-        uint32_t u_2900;                         // +0x2900
+        uint32_t animSoundAnim2;                 // +0x28f4 launcher +0x7b4, AnimationSound +0x44; animation handle word 2
+        uint32_t animSoundFramePtr;              // +0x28f8 launcher +0x7b8, AnimationSound +0x48; pointer to the animation frame float
+        uint32_t animSoundVehicle;               // +0x28fc launcher +0x7bc, AnimationSound +0x4c; Vehicle* (initAnimationSound)
+        uint32_t animSoundArticTable;            // +0x2900 launcher +0x7c0, AnimationSound +0x50; car kind articulation table (gChargerWeapArtic...)
         uint8_t pad198[0x54];
-        uint32_t u_2958;                         // +0x2958
-        uint32_t u_295c;                         // +0x295c
+        uint32_t lastExplosionField;             // +0x2958 launcher +0x818; timerGetFieldCount at init; playWeaponExplosion last field
+        uint32_t lastExplosionWeapon;            // +0x295c launcher +0x81c; selected weapon at init; playWeaponExplosion last weapon
         uint8_t pad199[0x14];
-        uint32_t u_2974;                         // +0x2974
+        uint32_t weaponAnim1Word2;               // +0x2974 launcher +0x834; word 2 of weapon animation slot 1 (12-byte _animHandle slots from +0x2960)
         uint8_t pad200[0x8];
-        uint32_t u_2980;                         // +0x2980
+        uint32_t weaponAnim2Word2;               // +0x2980 launcher +0x840; word 2 of weapon animation slot 2 (12-byte _animHandle slots from +0x2960)
         uint8_t pad201[0x8];
-        uint32_t u_298c;                         // +0x298c
+        uint32_t weaponAnim3Word2;               // +0x298c launcher +0x84c; word 2 of weapon animation slot 3 (12-byte _animHandle slots from +0x2960)
         uint8_t pad202[0x8];
-        uint32_t u_2998;                         // +0x2998
+        uint32_t weaponAnim4Word2;               // +0x2998 launcher +0x858; word 2 of weapon animation slot 4 (12-byte _animHandle slots from +0x2960)
         uint8_t pad203[0x8];
-        uint32_t u_29a4;                         // +0x29a4
+        uint32_t weaponAnim5Word2;               // +0x29a4 launcher +0x864; word 2 of weapon animation slot 5 (12-byte _animHandle slots from +0x2960)
         uint8_t pad204[0x14];
-        uint32_t u_29bc;                         // +0x29bc
+        uint32_t weaponAnim7Word2;               // +0x29bc launcher +0x87c; word 2 of weapon animation slot 7 (12-byte _animHandle slots from +0x2960)
         uint8_t pad205[0x20];
-        uint32_t u_29e0;                         // +0x29e0
+        uint32_t weaponAnim10Word2;              // +0x29e0 launcher +0x8a0; word 2 of weapon animation slot 10 (12-byte _animHandle slots from +0x2960)
         uint8_t pad206[0x12c];
-        uint32_t u_2b10;                         // +0x2b10
+        uint32_t cloakFx;                        // +0x2b10 particle fx of the cloak/2nd shadow, -1 none (vehicleCleanUp, UpdateLauncher)
         uint8_t pad207[0x8];
-        uint32_t u_2b1c;                         // +0x2b1c
-        uint32_t u_2b20;                         // +0x2b20
-        uint32_t u_2b24;                         // +0x2b24
+        uint32_t shieldSound;                    // +0x2b1c ShieldSound object (one loop handle), initShieldSound/terminateShieldSound
+        uint32_t rainSheltered;                  // +0x2b20 VehicleSound +0x0; 1 under a rain shelter (gameCheckTriggerTree, RainSound); first word of VehicleSound
+        uint32_t soundHornStamp;                 // +0x2b24 VehicleSound +0x4; field count of last horn (playBlowHornSound)
         uint32_t u_2b28;                         // +0x2b28
         uint32_t u_2b2c;                         // +0x2b2c
         uint32_t u_2b30;                         // +0x2b30
-        uint32_t u_2b34;                         // +0x2b34
-        uint32_t u_2b38;                         // +0x2b38
-        uint32_t u_2b3c;                         // +0x2b3c
-        uint32_t u_2b40;                         // +0x2b40
+        uint32_t soundThrottle;                  // +0x2b34 VehicleSound +0x14; throttle last seen (calculateSpeedAdjustment)
+        uint32_t soundContactStamp;              // +0x2b38 VehicleSound +0x18; stamp for the +0x34 contact loop (playVehicleCollision)
+        uint32_t soundExplosionStamp;            // +0x2b3c VehicleSound +0x1c; last explosion field (playVehicleExplosion)
+        uint32_t soundEngineCheckCountdown;      // +0x2b40 VehicleSound +0x20; countdown to check the engine loop (60 / 20)
         uint32_t u_2b44;                         // +0x2b44
-        uint32_t u_2b48;                         // +0x2b48
+        uint32_t soundOutOfTurboState;           // +0x2b48 VehicleSound +0x28; last updateOutOfTurboSound state
         uint8_t pad208[0x4];
-        uint32_t u_2b50;                         // +0x2b50
-        uint32_t u_2b54;                         // +0x2b54
-        uint32_t u_2b58;                         // +0x2b58
-        uint32_t u_2b5c;                         // +0x2b5c
-        uint32_t u_2b60;                         // +0x2b60
-        uint32_t u_2b64;                         // +0x2b64
-        uint32_t u_2b68;                         // +0x2b68
-        uint32_t u_2b6c;                         // +0x2b6c
-        uint32_t u_2b70;                         // +0x2b70
-        uint32_t u_2b74;                         // +0x2b74
-        uint32_t u_2b78;                         // +0x2b78
-        uint32_t u_2b7c;                         // +0x2b7c
-        uint32_t u_2b80;                         // +0x2b80
+        uint32_t soundMinionLevelLoop;           // +0x2b50 VehicleSound +0x30; gLevelBank sound 1 loop (minion, level 0xe)
+        uint32_t soundContactLoop;               // +0x2b54 VehicleSound +0x34; contact loop handle (minion/roof)
+        uint32_t soundRoofLoop;                  // +0x2b58 VehicleSound +0x38; roof surface loop handle (gRoofBossBank 5)
+        uint32_t soundRoofBossLoop;              // +0x2b5c VehicleSound +0x3c; roof boss loop handle (gRoofBossBank 0x13)
+        uint32_t soundIdleLoop;                  // +0x2b60 VehicleSound +0x40; engine idle loop handle
+        uint32_t soundEngineLoop;                // +0x2b64 VehicleSound +0x44; engine mid loop handle (AI/fodder engine)
+        uint32_t soundHighLoop;                  // +0x2b68 VehicleSound +0x48; engine high loop handle
+        uint32_t soundRevLoop;                   // +0x2b6c VehicleSound +0x4c; rev handle (playVehicleRev)
+        uint32_t soundTurboLoop0;                // +0x2b70 VehicleSound +0x50; turbo loop (gGeneralBank+0x10 sound 0)
+        uint32_t soundTurboLoop1;                // +0x2b74 VehicleSound +0x54; turbo loop (sound 0x16)
+        uint32_t soundTurboLoop2;                // +0x2b78 VehicleSound +0x58; turbo loop (sound 0x15), faded on release
+        uint32_t soundHornLoop;                  // +0x2b7c VehicleSound +0x5c; horn handle
+        uint32_t soundSkidLoop;                  // +0x2b80 VehicleSound +0x60; skid loop handle
         uint32_t u_2b84;                         // +0x2b84
         uint32_t u_2b88;                         // +0x2b88
         uint32_t u_2b8c;                         // +0x2b8c
         uint8_t pad209[0x4];
-        uint32_t u_2b94;                         // +0x2b94
-        uint32_t u_2b98;                         // +0x2b98
-        uint32_t u_2b9c;                         // +0x2b9c
-        uint32_t u_2ba0;                         // +0x2ba0
-        uint32_t u_2ba4;                         // +0x2ba4
-        uint32_t u_2ba8;                         // +0x2ba8
-        uint32_t u_2bac;                         // +0x2bac
-        uint32_t u_2bb0;                         // +0x2bb0
+        uint32_t soundCloakLoop;                 // +0x2b94 VehicleSound +0x74; cloak loop handle
+        uint32_t soundAxleSmashLoop;             // +0x2b98 VehicleSound +0x78; axle smash loop handle
+        uint32_t soundFenceLoop;                 // +0x2b9c VehicleSound +0x7c; prison fence loop handle
+        uint32_t soundLandingPending;            // +0x2ba0 VehicleSound +0x80; set falling in the air, cleared with landing sound 0xd
+        uint32_t soundPrevState;                 // +0x2ba4 VehicleSound +0x84; previous vehicle state (+0x578)
+        uint32_t soundTurboStartStamp;           // +0x2ba8 VehicleSound +0x88; turbo loops start field
+        uint32_t soundTurboStopStamp;            // +0x2bac VehicleSound +0x8c; turbo loops stop field
+        uint32_t soundSkidSurface;               // +0x2bb0 VehicleSound +0x90; surface the skid started on (+0x578)
         uint32_t u_2bb4;                         // +0x2bb4
-        uint32_t u_2bb8;                         // +0x2bb8
-        uint32_t u_2bbc;                         // +0x2bbc
-        uint32_t u_2bc0;                         // +0x2bc0
-        uint32_t u_2bc4;                         // +0x2bc4
-        uint32_t u_2bc8;                         // +0x2bc8
-        uint32_t u_2bcc;                         // +0x2bcc
-        uint32_t u_2bd0;                         // +0x2bd0
-        uint32_t u_2bd4;                         // +0x2bd4
-        uint32_t u_2bd8;                         // +0x2bd8
-        uint32_t u_2bdc;                         // +0x2bdc
-        uint32_t u_2be0;                         // +0x2be0
-        uint32_t u_2be4;                         // +0x2be4
-        uint32_t u_2be8;                         // +0x2be8
-        uint32_t u_2bec;                         // +0x2bec
-        uint32_t u_2bf0;                         // +0x2bf0
-        uint32_t u_2bf4;                         // +0x2bf4
-        uint32_t u_2bf8;                         // +0x2bf8
+        uint32_t soundCollisionStamp;            // +0x2bb8 VehicleSound +0x98; last collision sound field
+        uint32_t soundPitchWobbling;             // +0x2bbc VehicleSound +0x9c; engine pitch wobble running
+        uint32_t soundPitch;                     // +0x2bc0 VehicleSound +0xa0; engine pitch
+        uint32_t soundIdleCFVel;                 // +0x2bc4 VehicleSound +0xa4; gIdleVolCFVel cross-fade speed
+        uint32_t soundMidFirstCFVel;             // +0x2bc8 VehicleSound +0xa8; gMidrangeVolFirstCFVel cross-fade speed
+        uint32_t soundMidSecondCFVel;            // +0x2bcc VehicleSound +0xac; gMidrangeVolSecondCFVel cross-fade speed
+        uint32_t soundHighFirstCFVel;            // +0x2bd0 VehicleSound +0xb0; gHighendVolFirstCFVel cross-fade speed
+        uint32_t soundSpeedVarRange;             // +0x2bd4 VehicleSound +0xb4; gSpeedVariationRange
+        uint32_t soundSpeedVarRate;              // +0x2bd8 VehicleSound +0xb8; gSpeedVariationRate
+        uint32_t soundWobbleAim;                 // +0x2bdc VehicleSound +0xbc; pitch wobble target
+        uint32_t soundWobbleStep;                // +0x2be0 VehicleSound +0xc0; pitch wobble step
+        uint32_t soundAirborne;                  // +0x2be4 VehicleSound +0xc4; 1 once airborne (+0x1ef8)
+        uint32_t soundAirStamp;                  // +0x2be8 VehicleSound +0xc8; field count on take-off
+        uint32_t soundIdleAnimStamp;             // +0x2bec VehicleSound +0xcc; kind 0xe0 idle animation sound stamp
+        uint32_t soundIdleAnimInterval;          // +0x2bf0 VehicleSound +0xd0; mathfRand(30, 60) seconds
+        uint32_t soundSemiHitStamp;              // +0x2bf4 VehicleSound +0xd4; semi special collision sound stamp (60 fields)
+        uint32_t soundIdleAnimArmed;             // +0x2bf8 VehicleSound +0xd8; kind 0xe0 idle animation sound armed
         uint32_t u_2bfc;                         // +0x2bfc
         uint8_t pad210[0x4];
-        uint32_t u_2c04;                         // +0x2c04
-        uint32_t u_2c08;                         // +0x2c08
-        uint32_t u_2c0c;                         // +0x2c0c
-        uint32_t u_2c10;                         // +0x2c10
-        uint32_t u_2c14;                         // +0x2c14
+        uint32_t soundAxleSmashStamp;            // +0x2c04 VehicleSound +0xe4; last axle smash field
+        uint32_t soundFenceStamp;                // +0x2c08 VehicleSound +0xe8; last fence touch field
+        uint32_t soundCloakStamp;                // +0x2c0c VehicleSound +0xec; cloak start field
+        uint32_t soundCloaking;                  // +0x2c10 VehicleSound +0xf0; 1 cloaking, 0 uncloaking
+        uint32_t soundFudgeEasing;               // +0x2c14 VehicleSound +0xf4; rpm fudge easing out (calculateSpeedAdjustment)
         uint8_t pad211[0x4];
-        uint32_t u_2c1c;                         // +0x2c1c
-        uint32_t u_2c20;                         // +0x2c20
-        uint32_t u_2c24;                         // +0x2c24
-        uint32_t u_2c28;                         // +0x2c28
-        uint32_t u_2c2c;                         // +0x2c2c
+        uint32_t soundRpm;                       // +0x2c1c VehicleSound +0xfc; last engine rpm (float)
+        uint32_t soundTopSpeed;                  // +0x2c20 VehicleSound +0x100; top speed (float, car +0x310)
+        uint32_t soundAirFudge;                  // +0x2c24 VehicleSound +0x104; rpm fudge added in the air
+        uint32_t soundRpmFudge;                  // +0x2c28 VehicleSound +0x108; engine rpm fudge
+        uint32_t soundBoost;                     // +0x2c2c VehicleSound +0x10c; engine boost (float)
         uint8_t pad212[0x4];
-        uint32_t u_2c34;                         // +0x2c34
-        uint32_t u_2c38;                         // +0x2c38
-        uint32_t u_2c3c;                         // +0x2c3c
+        uint32_t soundEaseSpeed;                 // +0x2c34 VehicleSound +0x114; speed kept for the fudge ease-out
+        uint32_t soundEaseFudge;                 // +0x2c38 VehicleSound +0x118; fudge kept for the ease-out
+        uint32_t soundRevPlayed;                 // +0x2c3c VehicleSound +0x11c; rev trigger state
         uint8_t pad213[0xc];
-        uint32_t u_2c4c;                         // +0x2c4c
-        uint32_t u_2c50;                         // +0x2c50
-        uint32_t u_2c54;                         // +0x2c54
-        uint32_t u_2c58;                         // +0x2c58
-        uint32_t u_2c5c;                         // +0x2c5c
-        uint32_t u_2c60;                         // +0x2c60
-        uint32_t u_2c64;                         // +0x2c64
-        uint32_t u_2c68;                         // +0x2c68
-        uint32_t u_2c6c;                         // +0x2c6c
-        uint32_t u_2c70;                         // +0x2c70
-        uint32_t u_2c74;                         // +0x2c74
-        uint32_t u_2c78;                         // +0x2c78
-        uint32_t u_2c7c;                         // +0x2c7c
-        uint32_t u_2c80;                         // +0x2c80
-        uint32_t u_2c84;                         // +0x2c84
-        uint32_t u_2c88;                         // +0x2c88
-        uint32_t u_2c8c;                         // +0x2c8c
-        uint32_t u_2c90;                         // +0x2c90
-        uint32_t u_2c94;                         // +0x2c94
-        uint32_t u_2c98;                         // +0x2c98
-        uint32_t u_2c9c;                         // +0x2c9c
-        uint32_t u_2ca0;                         // +0x2ca0
-        uint32_t u_2ca4;                         // +0x2ca4
-        uint32_t u_2ca8;                         // +0x2ca8
-        uint32_t u_2cac;                         // +0x2cac
-        uint32_t u_2cb0;                         // +0x2cb0
-        uint32_t u_2cb4;                         // +0x2cb4
-        uint32_t u_2cb8;                         // +0x2cb8
-        uint32_t u_2cbc;                         // +0x2cbc
-        uint32_t u_2cc0;                         // +0x2cc0
-        uint32_t u_2cc4;                         // +0x2cc4
-        uint32_t u_2cc8;                         // +0x2cc8
-        uint32_t u_2ccc;                         // +0x2ccc
-        uint8_t u_2cd0[16];                      // +0x2cd0
-        uint8_t u_2ce0[16];                      // +0x2ce0
-        uint32_t u_2cf0;                         // +0x2cf0
-        uint32_t u_2cf4;                         // +0x2cf4
+        uint32_t soundVehicle;                   // +0x2c4c VehicleSound +0x12c; Vehicle* (initVehicleSound)
+        uint32_t turbo0Matrix0;                  // +0x2c50 turbo flame 0 matrix element 0 (row 0 col 0), attachAddTurbo
+        uint32_t turbo0Matrix1;                  // +0x2c54 turbo flame 0 matrix element 1 (row 0 col 1), attachAddTurbo
+        uint32_t turbo0Matrix2;                  // +0x2c58 turbo flame 0 matrix element 2 (row 0 col 2), attachAddTurbo
+        uint32_t turbo0Matrix3;                  // +0x2c5c turbo flame 0 matrix element 3 (row 0 col 3), attachAddTurbo
+        uint32_t turbo0Matrix4;                  // +0x2c60 turbo flame 0 matrix element 4 (row 1 col 0), attachAddTurbo
+        uint32_t turbo0Matrix5;                  // +0x2c64 turbo flame 0 matrix element 5 (row 1 col 1), attachAddTurbo
+        uint32_t turbo0Matrix6;                  // +0x2c68 turbo flame 0 matrix element 6 (row 1 col 2), attachAddTurbo
+        uint32_t turbo0Matrix7;                  // +0x2c6c turbo flame 0 matrix element 7 (row 1 col 3), attachAddTurbo
+        uint32_t turbo0Matrix8;                  // +0x2c70 turbo flame 0 matrix element 8 (row 2 col 0), attachAddTurbo
+        uint32_t turbo0Matrix9;                  // +0x2c74 turbo flame 0 matrix element 9 (row 2 col 1), attachAddTurbo
+        uint32_t turbo0Matrix10;                 // +0x2c78 turbo flame 0 matrix element 10 (row 2 col 2), attachAddTurbo
+        uint32_t turbo0Matrix11;                 // +0x2c7c turbo flame 0 matrix element 11 (row 2 col 3), attachAddTurbo
+        uint32_t turbo0Matrix12;                 // +0x2c80 turbo flame 0 matrix element 12 (row 3 col 0), attachAddTurbo
+        uint32_t turbo0Matrix13;                 // +0x2c84 turbo flame 0 matrix element 13 (row 3 col 1), attachAddTurbo
+        uint32_t turbo0Matrix14;                 // +0x2c88 turbo flame 0 matrix element 14 (row 3 col 2), attachAddTurbo
+        uint32_t turbo0Matrix15;                 // +0x2c8c turbo flame 0 matrix element 15 (row 3 col 3), attachAddTurbo
+        uint32_t turbo1Matrix0;                  // +0x2c90 turbo flame 1 matrix element 0 (row 0 col 0), attachAddTurbo
+        uint32_t turbo1Matrix1;                  // +0x2c94 turbo flame 1 matrix element 1 (row 0 col 1), attachAddTurbo
+        uint32_t turbo1Matrix2;                  // +0x2c98 turbo flame 1 matrix element 2 (row 0 col 2), attachAddTurbo
+        uint32_t turbo1Matrix3;                  // +0x2c9c turbo flame 1 matrix element 3 (row 0 col 3), attachAddTurbo
+        uint32_t turbo1Matrix4;                  // +0x2ca0 turbo flame 1 matrix element 4 (row 1 col 0), attachAddTurbo
+        uint32_t turbo1Matrix5;                  // +0x2ca4 turbo flame 1 matrix element 5 (row 1 col 1), attachAddTurbo
+        uint32_t turbo1Matrix6;                  // +0x2ca8 turbo flame 1 matrix element 6 (row 1 col 2), attachAddTurbo
+        uint32_t turbo1Matrix7;                  // +0x2cac turbo flame 1 matrix element 7 (row 1 col 3), attachAddTurbo
+        uint32_t turbo1Matrix8;                  // +0x2cb0 turbo flame 1 matrix element 8 (row 2 col 0), attachAddTurbo
+        uint32_t turbo1Matrix9;                  // +0x2cb4 turbo flame 1 matrix element 9 (row 2 col 1), attachAddTurbo
+        uint32_t turbo1Matrix10;                 // +0x2cb8 turbo flame 1 matrix element 10 (row 2 col 2), attachAddTurbo
+        uint32_t turbo1Matrix11;                 // +0x2cbc turbo flame 1 matrix element 11 (row 2 col 3), attachAddTurbo
+        uint32_t turbo1Matrix12;                 // +0x2cc0 turbo flame 1 matrix element 12 (row 3 col 0), attachAddTurbo
+        uint32_t turbo1Matrix13;                 // +0x2cc4 turbo flame 1 matrix element 13 (row 3 col 1), attachAddTurbo
+        uint32_t turbo1Matrix14;                 // +0x2cc8 turbo flame 1 matrix element 14 (row 3 col 2), attachAddTurbo
+        uint32_t turbo1Matrix15;                 // +0x2ccc turbo flame 1 matrix element 15 (row 3 col 3), attachAddTurbo
+        uint8_t turbo0Offset[16];                // +0x2cd0 turbo flame 0 offset vector (attachAddTurbo, vehicleUpdateTurbos)
+        uint8_t turbo1Offset[16];                // +0x2ce0 turbo flame 1 offset vector
+        uint32_t turbo0Fx;                       // +0x2cf0 turbo flame 0 particle fx, -1 none (vehicleUpdateTurbos)
+        uint32_t turbo1Fx;                       // +0x2cf4 turbo flame 1 particle fx, -1 none
         uint8_t pad214[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(Vehicle) == 0x2d00);
-    static_assert(offsetof(Vehicle, u_0) == 0x0);
-    static_assert(offsetof(Vehicle, u_10) == 0x10);
-    static_assert(offsetof(Vehicle, u_14) == 0x14);
-    static_assert(offsetof(Vehicle, u_18) == 0x18);
-    static_assert(offsetof(Vehicle, u_20) == 0x20);
-    static_assert(offsetof(Vehicle, u_24) == 0x24);
-    static_assert(offsetof(Vehicle, u_28) == 0x28);
-    static_assert(offsetof(Vehicle, u_30) == 0x30);
-    static_assert(offsetof(Vehicle, u_34) == 0x34);
-    static_assert(offsetof(Vehicle, u_38) == 0x38);
-    static_assert(offsetof(Vehicle, u_d0) == 0xd0);
-    static_assert(offsetof(Vehicle, u_e0) == 0xe0);
-    static_assert(offsetof(Vehicle, u_f0) == 0xf0);
-    static_assert(offsetof(Vehicle, u_100) == 0x100);
-    static_assert(offsetof(Vehicle, u_190) == 0x190);
-    static_assert(offsetof(Vehicle, u_1a0) == 0x1a0);
-    static_assert(offsetof(Vehicle, u_1b0) == 0x1b0);
-    static_assert(offsetof(Vehicle, u_1c0) == 0x1c0);
-    static_assert(offsetof(Vehicle, u_1d0) == 0x1d0);
-    static_assert(offsetof(Vehicle, u_1e0) == 0x1e0);
-    static_assert(offsetof(Vehicle, u_1e4) == 0x1e4);
-    static_assert(offsetof(Vehicle, u_1e8) == 0x1e8);
-    static_assert(offsetof(Vehicle, u_1f0) == 0x1f0);
-    static_assert(offsetof(Vehicle, u_210) == 0x210);
-    static_assert(offsetof(Vehicle, u_214) == 0x214);
-    static_assert(offsetof(Vehicle, u_218) == 0x218);
-    static_assert(offsetof(Vehicle, u_220) == 0x220);
-    static_assert(offsetof(Vehicle, u_230) == 0x230);
-    static_assert(offsetof(Vehicle, u_250) == 0x250);
-    static_assert(offsetof(Vehicle, u_260) == 0x260);
-    static_assert(offsetof(Vehicle, u_264) == 0x264);
-    static_assert(offsetof(Vehicle, u_268) == 0x268);
-    static_assert(offsetof(Vehicle, u_280) == 0x280);
-    static_assert(offsetof(Vehicle, u_284) == 0x284);
-    static_assert(offsetof(Vehicle, u_2a0) == 0x2a0);
-    static_assert(offsetof(Vehicle, u_2a4) == 0x2a4);
-    static_assert(offsetof(Vehicle, u_2ac) == 0x2ac);
-    static_assert(offsetof(Vehicle, u_2b0) == 0x2b0);
-    static_assert(offsetof(Vehicle, u_2b4) == 0x2b4);
-    static_assert(offsetof(Vehicle, u_2bc) == 0x2bc);
-    static_assert(offsetof(Vehicle, u_2c0) == 0x2c0);
-    static_assert(offsetof(Vehicle, u_2c4) == 0x2c4);
-    static_assert(offsetof(Vehicle, u_2c8) == 0x2c8);
-    static_assert(offsetof(Vehicle, u_2cc) == 0x2cc);
-    static_assert(offsetof(Vehicle, u_2d0) == 0x2d0);
-    static_assert(offsetof(Vehicle, u_2d4) == 0x2d4);
-    static_assert(offsetof(Vehicle, u_2dc) == 0x2dc);
-    static_assert(offsetof(Vehicle, u_2e0) == 0x2e0);
-    static_assert(offsetof(Vehicle, u_2e4) == 0x2e4);
-    static_assert(offsetof(Vehicle, u_2e8) == 0x2e8);
-    static_assert(offsetof(Vehicle, u_2ec) == 0x2ec);
-    static_assert(offsetof(Vehicle, u_2f0) == 0x2f0);
-    static_assert(offsetof(Vehicle, u_2f4) == 0x2f4);
-    static_assert(offsetof(Vehicle, u_300) == 0x300);
-    static_assert(offsetof(Vehicle, u_304) == 0x304);
-    static_assert(offsetof(Vehicle, u_308) == 0x308);
-    static_assert(offsetof(Vehicle, u_30c) == 0x30c);
-    static_assert(offsetof(Vehicle, u_310) == 0x310);
-    static_assert(offsetof(Vehicle, u_314) == 0x314);
-    static_assert(offsetof(Vehicle, u_318) == 0x318);
-    static_assert(offsetof(Vehicle, u_320) == 0x320);
-    static_assert(offsetof(Vehicle, u_328) == 0x328);
-    static_assert(offsetof(Vehicle, u_32c) == 0x32c);
-    static_assert(offsetof(Vehicle, u_330) == 0x330);
-    static_assert(offsetof(Vehicle, u_334) == 0x334);
-    static_assert(offsetof(Vehicle, u_338) == 0x338);
-    static_assert(offsetof(Vehicle, u_33c) == 0x33c);
-    static_assert(offsetof(Vehicle, u_340) == 0x340);
-    static_assert(offsetof(Vehicle, u_344) == 0x344);
-    static_assert(offsetof(Vehicle, u_348) == 0x348);
-    static_assert(offsetof(Vehicle, u_34c) == 0x34c);
-    static_assert(offsetof(Vehicle, u_350) == 0x350);
-    static_assert(offsetof(Vehicle, u_354) == 0x354);
-    static_assert(offsetof(Vehicle, u_358) == 0x358);
-    static_assert(offsetof(Vehicle, u_35c) == 0x35c);
-    static_assert(offsetof(Vehicle, u_360) == 0x360);
-    static_assert(offsetof(Vehicle, u_364) == 0x364);
-    static_assert(offsetof(Vehicle, u_368) == 0x368);
-    static_assert(offsetof(Vehicle, u_36c) == 0x36c);
-    static_assert(offsetof(Vehicle, u_370) == 0x370);
-    static_assert(offsetof(Vehicle, u_374) == 0x374);
-    static_assert(offsetof(Vehicle, u_378) == 0x378);
-    static_assert(offsetof(Vehicle, u_37c) == 0x37c);
-    static_assert(offsetof(Vehicle, u_380) == 0x380);
-    static_assert(offsetof(Vehicle, u_384) == 0x384);
-    static_assert(offsetof(Vehicle, u_388) == 0x388);
-    static_assert(offsetof(Vehicle, u_38c) == 0x38c);
-    static_assert(offsetof(Vehicle, u_390) == 0x390);
-    static_assert(offsetof(Vehicle, u_394) == 0x394);
-    static_assert(offsetof(Vehicle, u_398) == 0x398);
-    static_assert(offsetof(Vehicle, u_39c) == 0x39c);
-    static_assert(offsetof(Vehicle, u_3a0) == 0x3a0);
-    static_assert(offsetof(Vehicle, u_3a4) == 0x3a4);
-    static_assert(offsetof(Vehicle, u_3a8) == 0x3a8);
-    static_assert(offsetof(Vehicle, u_3ac) == 0x3ac);
-    static_assert(offsetof(Vehicle, u_3b0) == 0x3b0);
-    static_assert(offsetof(Vehicle, u_3b4) == 0x3b4);
-    static_assert(offsetof(Vehicle, u_3b8) == 0x3b8);
-    static_assert(offsetof(Vehicle, u_3bc) == 0x3bc);
-    static_assert(offsetof(Vehicle, u_3c0) == 0x3c0);
-    static_assert(offsetof(Vehicle, u_3c4) == 0x3c4);
-    static_assert(offsetof(Vehicle, u_3c8) == 0x3c8);
-    static_assert(offsetof(Vehicle, u_3cc) == 0x3cc);
-    static_assert(offsetof(Vehicle, u_3d0) == 0x3d0);
-    static_assert(offsetof(Vehicle, u_3d4) == 0x3d4);
+    static_assert(offsetof(Vehicle, interactivePos) == 0x0);
+    static_assert(offsetof(Vehicle, prevOrientationR0X) == 0x10);
+    static_assert(offsetof(Vehicle, prevOrientationR0Y) == 0x14);
+    static_assert(offsetof(Vehicle, prevOrientationR0Z) == 0x18);
+    static_assert(offsetof(Vehicle, prevOrientationR1X) == 0x20);
+    static_assert(offsetof(Vehicle, prevOrientationR1Y) == 0x24);
+    static_assert(offsetof(Vehicle, prevOrientationR1Z) == 0x28);
+    static_assert(offsetof(Vehicle, prevOrientationR2X) == 0x30);
+    static_assert(offsetof(Vehicle, prevOrientationR2Y) == 0x34);
+    static_assert(offsetof(Vehicle, prevOrientationR2Z) == 0x38);
+    static_assert(offsetof(Vehicle, orientationRight) == 0xd0);
+    static_assert(offsetof(Vehicle, orientationForward) == 0xe0);
+    static_assert(offsetof(Vehicle, orientationUp) == 0xf0);
+    static_assert(offsetof(Vehicle, orientationRow3) == 0x100);
+    static_assert(offsetof(Vehicle, driveRight) == 0x190);
+    static_assert(offsetof(Vehicle, driveForward) == 0x1a0);
+    static_assert(offsetof(Vehicle, driveUp) == 0x1b0);
+    static_assert(offsetof(Vehicle, driveRow3) == 0x1c0);
+    static_assert(offsetof(Vehicle, position) == 0x1d0);
+    static_assert(offsetof(Vehicle, velocityX) == 0x1e0);
+    static_assert(offsetof(Vehicle, velocityY) == 0x1e4);
+    static_assert(offsetof(Vehicle, velocityZ) == 0x1e8);
+    static_assert(offsetof(Vehicle, angularStep) == 0x1f0);
+    static_assert(offsetof(Vehicle, rollRateX) == 0x210);
+    static_assert(offsetof(Vehicle, rollRateY) == 0x214);
+    static_assert(offsetof(Vehicle, rollRateZ) == 0x218);
+    static_assert(offsetof(Vehicle, driveAngles) == 0x220);
+    static_assert(offsetof(Vehicle, turnStepAngles) == 0x230);
+    static_assert(offsetof(Vehicle, lastPosition) == 0x250);
+    static_assert(offsetof(Vehicle, testPositionX) == 0x260);
+    static_assert(offsetof(Vehicle, testPositionY) == 0x264);
+    static_assert(offsetof(Vehicle, testPositionZ) == 0x268);
+    static_assert(offsetof(Vehicle, driftVectorX) == 0x280);
+    static_assert(offsetof(Vehicle, driftVectorY) == 0x284);
+    static_assert(offsetof(Vehicle, smoothValuePtr) == 0x2a0);
+    static_assert(offsetof(Vehicle, smoothParam0) == 0x2a4);
+    static_assert(offsetof(Vehicle, smoothParam1) == 0x2ac);
+    static_assert(offsetof(Vehicle, smoothParam2) == 0x2b0);
+    static_assert(offsetof(Vehicle, smoothParam3) == 0x2b4);
+    static_assert(offsetof(Vehicle, smoothRatePtr) == 0x2bc);
+    static_assert(offsetof(Vehicle, smoothFlag) == 0x2c0);
+    static_assert(offsetof(Vehicle, speed) == 0x2c4);
+    static_assert(offsetof(Vehicle, lastSpeed) == 0x2c8);
+    static_assert(offsetof(Vehicle, speedRatio) == 0x2cc);
+    static_assert(offsetof(Vehicle, targetSpeed) == 0x2d0);
+    static_assert(offsetof(Vehicle, absSpeed) == 0x2d4);
+    static_assert(offsetof(Vehicle, steerRatio) == 0x2dc);
+    static_assert(offsetof(Vehicle, tractionSlip) == 0x2e0);
+    static_assert(offsetof(Vehicle, prevPitch) == 0x2e4);
+    static_assert(offsetof(Vehicle, pitchDelta) == 0x2e8);
+    static_assert(offsetof(Vehicle, orientationOrthoTimer) == 0x2ec);
+    static_assert(offsetof(Vehicle, driveOrthoTimer) == 0x2f0);
+    static_assert(offsetof(Vehicle, driveMatrixReset) == 0x2f4);
+    static_assert(offsetof(Vehicle, accelBase) == 0x300);
+    static_assert(offsetof(Vehicle, accel) == 0x304);
+    static_assert(offsetof(Vehicle, accelTimes4) == 0x308);
+    static_assert(offsetof(Vehicle, accelTimes8) == 0x30c);
+    static_assert(offsetof(Vehicle, topSpeedBase) == 0x310);
+    static_assert(offsetof(Vehicle, topSpeed) == 0x314);
+    static_assert(offsetof(Vehicle, peelOutSpeed) == 0x318);
+    static_assert(offsetof(Vehicle, turboTopSpeed) == 0x320);
+    static_assert(offsetof(Vehicle, brakeBase) == 0x328);
+    static_assert(offsetof(Vehicle, brakeDecel) == 0x32c);
+    static_assert(offsetof(Vehicle, yawDeadZoneBase) == 0x330);
+    static_assert(offsetof(Vehicle, yawDeadZoneStep) == 0x334);
+    static_assert(offsetof(Vehicle, yawDeadZone) == 0x338);
+    static_assert(offsetof(Vehicle, yawRate) == 0x33c);
+    static_assert(offsetof(Vehicle, yawRateBase) == 0x340);
+    static_assert(offsetof(Vehicle, pitchDeadZoneBase) == 0x344);
+    static_assert(offsetof(Vehicle, pitchDeadZoneStep) == 0x348);
+    static_assert(offsetof(Vehicle, pitchDeadZone) == 0x34c);
+    static_assert(offsetof(Vehicle, pitchRate) == 0x350);
+    static_assert(offsetof(Vehicle, pitchRateBase) == 0x354);
+    static_assert(offsetof(Vehicle, speedCapBase) == 0x358);
+    static_assert(offsetof(Vehicle, speedCap) == 0x35c);
+    static_assert(offsetof(Vehicle, driftAngle) == 0x360);
+    static_assert(offsetof(Vehicle, peelSwingMax) == 0x364);
+    static_assert(offsetof(Vehicle, pitchTarget) == 0x368);
+    static_assert(offsetof(Vehicle, maxAccelPitch) == 0x36c);
+    static_assert(offsetof(Vehicle, accelPitchRise) == 0x370);
+    static_assert(offsetof(Vehicle, maxBodyRoll) == 0x374);
+    static_assert(offsetof(Vehicle, suspTravelMax) == 0x378);
+    static_assert(offsetof(Vehicle, bumpScale) == 0x37c);
+    static_assert(offsetof(Vehicle, bumpDecay) == 0x380);
+    static_assert(offsetof(Vehicle, bumpFrequency) == 0x384);
+    static_assert(offsetof(Vehicle, randomBumpSize) == 0x388);
+    static_assert(offsetof(Vehicle, randomBumpInterval) == 0x38c);
+    static_assert(offsetof(Vehicle, bumpFrequencyScale) == 0x390);
+    static_assert(offsetof(Vehicle, bottomZ) == 0x394);
+    static_assert(offsetof(Vehicle, topHeightFront) == 0x398);
+    static_assert(offsetof(Vehicle, topHeightMid) == 0x39c);
+    static_assert(offsetof(Vehicle, topHeightRear) == 0x3a0);
+    static_assert(offsetof(Vehicle, tireOffsetX) == 0x3a4);
+    static_assert(offsetof(Vehicle, frontAxleY) == 0x3a8);
+    static_assert(offsetof(Vehicle, rearAxleY) == 0x3ac);
+    static_assert(offsetof(Vehicle, bodyFrontY) == 0x3b0);
+    static_assert(offsetof(Vehicle, bodyRearY) == 0x3b4);
+    static_assert(offsetof(Vehicle, bodyWidth) == 0x3b8);
+    static_assert(offsetof(Vehicle, cornerLength) == 0x3bc);
+    static_assert(offsetof(Vehicle, tireWidth) == 0x3c0);
+    static_assert(offsetof(Vehicle, tireRadius) == 0x3c4);
+    static_assert(offsetof(Vehicle, invTireRadius) == 0x3c8);
+    static_assert(offsetof(Vehicle, cornerX) == 0x3cc);
+    static_assert(offsetof(Vehicle, cornerFrontY) == 0x3d0);
+    static_assert(offsetof(Vehicle, cornerRearY) == 0x3d4);
     static_assert(offsetof(Vehicle, u_3d8) == 0x3d8);
-    static_assert(offsetof(Vehicle, u_3dc) == 0x3dc);
-    static_assert(offsetof(Vehicle, u_3e0) == 0x3e0);
-    static_assert(offsetof(Vehicle, u_3e4) == 0x3e4);
-    static_assert(offsetof(Vehicle, u_3e8) == 0x3e8);
-    static_assert(offsetof(Vehicle, u_3f0) == 0x3f0);
-    static_assert(offsetof(Vehicle, u_3f4) == 0x3f4);
-    static_assert(offsetof(Vehicle, u_408) == 0x408);
-    static_assert(offsetof(Vehicle, u_40c) == 0x40c);
-    static_assert(offsetof(Vehicle, u_410) == 0x410);
-    static_assert(offsetof(Vehicle, u_414) == 0x414);
-    static_assert(offsetof(Vehicle, u_418) == 0x418);
-    static_assert(offsetof(Vehicle, u_420) == 0x420);
-    static_assert(offsetof(Vehicle, u_424) == 0x424);
-    static_assert(offsetof(Vehicle, u_428) == 0x428);
-    static_assert(offsetof(Vehicle, u_42c) == 0x42c);
-    static_assert(offsetof(Vehicle, u_430) == 0x430);
-    static_assert(offsetof(Vehicle, u_434) == 0x434);
-    static_assert(offsetof(Vehicle, u_438) == 0x438);
-    static_assert(offsetof(Vehicle, u_43c) == 0x43c);
-    static_assert(offsetof(Vehicle, u_440) == 0x440);
-    static_assert(offsetof(Vehicle, u_444) == 0x444);
-    static_assert(offsetof(Vehicle, u_458) == 0x458);
-    static_assert(offsetof(Vehicle, u_45c) == 0x45c);
-    static_assert(offsetof(Vehicle, u_464) == 0x464);
-    static_assert(offsetof(Vehicle, u_468) == 0x468);
-    static_assert(offsetof(Vehicle, u_46c) == 0x46c);
-    static_assert(offsetof(Vehicle, u_470) == 0x470);
-    static_assert(offsetof(Vehicle, u_474) == 0x474);
-    static_assert(offsetof(Vehicle, u_475) == 0x475);
-    static_assert(offsetof(Vehicle, u_476) == 0x476);
-    static_assert(offsetof(Vehicle, u_477) == 0x477);
-    static_assert(offsetof(Vehicle, u_478) == 0x478);
-    static_assert(offsetof(Vehicle, u_480) == 0x480);
-    static_assert(offsetof(Vehicle, u_482) == 0x482);
-    static_assert(offsetof(Vehicle, u_483) == 0x483);
-    static_assert(offsetof(Vehicle, u_484) == 0x484);
-    static_assert(offsetof(Vehicle, u_485) == 0x485);
-    static_assert(offsetof(Vehicle, u_487) == 0x487);
-    static_assert(offsetof(Vehicle, u_488) == 0x488);
-    static_assert(offsetof(Vehicle, u_490) == 0x490);
-    static_assert(offsetof(Vehicle, u_491) == 0x491);
-    static_assert(offsetof(Vehicle, u_492) == 0x492);
-    static_assert(offsetof(Vehicle, u_493) == 0x493);
+    static_assert(offsetof(Vehicle, bodyHeight) == 0x3dc);
+    static_assert(offsetof(Vehicle, grip) == 0x3e0);
+    static_assert(offsetof(Vehicle, jumpLift) == 0x3e4);
+    static_assert(offsetof(Vehicle, deltaScale) == 0x3e8);
+    static_assert(offsetof(Vehicle, maxHealth) == 0x3f0);
+    static_assert(offsetof(Vehicle, health) == 0x3f4);
+    static_assert(offsetof(Vehicle, mass) == 0x408);
+    static_assert(offsetof(Vehicle, baseMass) == 0x40c);
+    static_assert(offsetof(Vehicle, turbo) == 0x410);
+    static_assert(offsetof(Vehicle, steerEase) == 0x414);
+    static_assert(offsetof(Vehicle, pitchEase) == 0x418);
+    static_assert(offsetof(Vehicle, driftSteerScale) == 0x420);
+    static_assert(offsetof(Vehicle, driftSlipLimit) == 0x424);
+    static_assert(offsetof(Vehicle, driftTurnScale) == 0x428);
+    static_assert(offsetof(Vehicle, recentDamage) == 0x42c);
+    static_assert(offsetof(Vehicle, lastUpdateRate) == 0x430);
+    static_assert(offsetof(Vehicle, rollOverTime) == 0x434);
+    static_assert(offsetof(Vehicle, rollCounter) == 0x438);
+    static_assert(offsetof(Vehicle, driftTime) == 0x43c);
+    static_assert(offsetof(Vehicle, deathCounter) == 0x440);
+    static_assert(offsetof(Vehicle, framesSinceHit_444) == 0x444);
+    static_assert(offsetof(Vehicle, cloakTime) == 0x458);
+    static_assert(offsetof(Vehicle, uncloakCountdown) == 0x45c);
+    static_assert(offsetof(Vehicle, stunTime) == 0x464);
+    static_assert(offsetof(Vehicle, skidTireMode) == 0x468);
+    static_assert(offsetof(Vehicle, rumbleTimer) == 0x46c);
+    static_assert(offsetof(Vehicle, framesSinceDamage) == 0x470);
+    static_assert(offsetof(Vehicle, drifting) == 0x474);
+    static_assert(offsetof(Vehicle, dead) == 0x475);
+    static_assert(offsetof(Vehicle, blowUpPending) == 0x476);
+    static_assert(offsetof(Vehicle, inWater) == 0x477);
+    static_assert(offsetof(Vehicle, flags478) == 0x478);
+    static_assert(offsetof(Vehicle, caughtInTrap) == 0x480);
+    static_assert(offsetof(Vehicle, skidMarkLaid) == 0x482);
+    static_assert(offsetof(Vehicle, frozen) == 0x483);
+    static_assert(offsetof(Vehicle, shieldUp) == 0x484);
+    static_assert(offsetof(Vehicle, onFire) == 0x485);
+    static_assert(offsetof(Vehicle, cloaked) == 0x487);
+    static_assert(offsetof(Vehicle, flags488) == 0x488);
+    static_assert(offsetof(Vehicle, rolledOver) == 0x490);
+    static_assert(offsetof(Vehicle, steering) == 0x491);
+    static_assert(offsetof(Vehicle, counterSteer) == 0x492);
+    static_assert(offsetof(Vehicle, fullSteer) == 0x493);
     static_assert(offsetof(Vehicle, u_494) == 0x494);
-    static_assert(offsetof(Vehicle, u_495) == 0x495);
-    static_assert(offsetof(Vehicle, u_496) == 0x496);
-    static_assert(offsetof(Vehicle, u_530) == 0x530);
-    static_assert(offsetof(Vehicle, u_534) == 0x534);
-    static_assert(offsetof(Vehicle, u_538) == 0x538);
-    static_assert(offsetof(Vehicle, u_53c) == 0x53c);
-    static_assert(offsetof(Vehicle, u_540) == 0x540);
-    static_assert(offsetof(Vehicle, u_544) == 0x544);
-    static_assert(offsetof(Vehicle, u_548) == 0x548);
-    static_assert(offsetof(Vehicle, u_54c) == 0x54c);
-    static_assert(offsetof(Vehicle, u_550) == 0x550);
-    static_assert(offsetof(Vehicle, u_554) == 0x554);
-    static_assert(offsetof(Vehicle, u_558) == 0x558);
-    static_assert(offsetof(Vehicle, u_55c) == 0x55c);
-    static_assert(offsetof(Vehicle, u_560) == 0x560);
-    static_assert(offsetof(Vehicle, u_564) == 0x564);
-    static_assert(offsetof(Vehicle, u_568) == 0x568);
-    static_assert(offsetof(Vehicle, u_56c) == 0x56c);
-    static_assert(offsetof(Vehicle, u_570) == 0x570);
-    static_assert(offsetof(Vehicle, u_574) == 0x574);
-    static_assert(offsetof(Vehicle, u_578) == 0x578);
-    static_assert(offsetof(Vehicle, u_580) == 0x580);
-    static_assert(offsetof(Vehicle, u_584) == 0x584);
-    static_assert(offsetof(Vehicle, u_585) == 0x585);
-    static_assert(offsetof(Vehicle, u_586) == 0x586);
-    static_assert(offsetof(Vehicle, u_587) == 0x587);
-    static_assert(offsetof(Vehicle, u_588) == 0x588);
-    static_assert(offsetof(Vehicle, u_590) == 0x590);
-    static_assert(offsetof(Vehicle, u_598) == 0x598);
-    static_assert(offsetof(Vehicle, u_599) == 0x599);
-    static_assert(offsetof(Vehicle, u_59a) == 0x59a);
-    static_assert(offsetof(Vehicle, u_59b) == 0x59b);
-    static_assert(offsetof(Vehicle, u_59c) == 0x59c);
-    static_assert(offsetof(Vehicle, u_59d) == 0x59d);
-    static_assert(offsetof(Vehicle, u_59e) == 0x59e);
-    static_assert(offsetof(Vehicle, u_59f) == 0x59f);
-    static_assert(offsetof(Vehicle, u_5a0) == 0x5a0);
-    static_assert(offsetof(Vehicle, u_5a1) == 0x5a1);
-    static_assert(offsetof(Vehicle, u_5a2) == 0x5a2);
-    static_assert(offsetof(Vehicle, u_5a3) == 0x5a3);
-    static_assert(offsetof(Vehicle, u_5a4) == 0x5a4);
-    static_assert(offsetof(Vehicle, u_5a5) == 0x5a5);
-    static_assert(offsetof(Vehicle, u_5a6) == 0x5a6);
-    static_assert(offsetof(Vehicle, u_5a7) == 0x5a7);
-    static_assert(offsetof(Vehicle, u_5b0) == 0x5b0);
-    static_assert(offsetof(Vehicle, u_5b4) == 0x5b4);
-    static_assert(offsetof(Vehicle, u_5c0) == 0x5c0);
-    static_assert(offsetof(Vehicle, u_5d0) == 0x5d0);
-    static_assert(offsetof(Vehicle, u_5e0) == 0x5e0);
-    static_assert(offsetof(Vehicle, u_5f0) == 0x5f0);
-    static_assert(offsetof(Vehicle, u_600) == 0x600);
-    static_assert(offsetof(Vehicle, u_604) == 0x604);
-    static_assert(offsetof(Vehicle, u_610) == 0x610);
-    static_assert(offsetof(Vehicle, u_620) == 0x620);
-    static_assert(offsetof(Vehicle, u_630) == 0x630);
-    static_assert(offsetof(Vehicle, u_634) == 0x634);
-    static_assert(offsetof(Vehicle, u_640) == 0x640);
-    static_assert(offsetof(Vehicle, u_650) == 0x650);
-    static_assert(offsetof(Vehicle, u_660) == 0x660);
-    static_assert(offsetof(Vehicle, u_664) == 0x664);
-    static_assert(offsetof(Vehicle, u_670) == 0x670);
-    static_assert(offsetof(Vehicle, u_680) == 0x680);
-    static_assert(offsetof(Vehicle, u_690) == 0x690);
-    static_assert(offsetof(Vehicle, u_694) == 0x694);
-    static_assert(offsetof(Vehicle, u_6a0) == 0x6a0);
-    static_assert(offsetof(Vehicle, u_6b0) == 0x6b0);
-    static_assert(offsetof(Vehicle, u_6c0) == 0x6c0);
-    static_assert(offsetof(Vehicle, u_6d0) == 0x6d0);
-    static_assert(offsetof(Vehicle, u_6e0) == 0x6e0);
-    static_assert(offsetof(Vehicle, u_6f0) == 0x6f0);
-    static_assert(offsetof(Vehicle, u_700) == 0x700);
-    static_assert(offsetof(Vehicle, u_710) == 0x710);
-    static_assert(offsetof(Vehicle, u_760) == 0x760);
-    static_assert(offsetof(Vehicle, u_764) == 0x764);
-    static_assert(offsetof(Vehicle, u_768) == 0x768);
-    static_assert(offsetof(Vehicle, u_770) == 0x770);
-    static_assert(offsetof(Vehicle, u_780) == 0x780);
-    static_assert(offsetof(Vehicle, u_784) == 0x784);
-    static_assert(offsetof(Vehicle, u_788) == 0x788);
-    static_assert(offsetof(Vehicle, u_789) == 0x789);
-    static_assert(offsetof(Vehicle, u_78a) == 0x78a);
-    static_assert(offsetof(Vehicle, u_78b) == 0x78b);
-    static_assert(offsetof(Vehicle, u_78c) == 0x78c);
-    static_assert(offsetof(Vehicle, u_78d) == 0x78d);
-    static_assert(offsetof(Vehicle, u_78e) == 0x78e);
-    static_assert(offsetof(Vehicle, u_78f) == 0x78f);
-    static_assert(offsetof(Vehicle, u_790) == 0x790);
-    static_assert(offsetof(Vehicle, u_791) == 0x791);
-    static_assert(offsetof(Vehicle, u_797) == 0x797);
-    static_assert(offsetof(Vehicle, u_798) == 0x798);
-    static_assert(offsetof(Vehicle, u_799) == 0x799);
-    static_assert(offsetof(Vehicle, u_79a) == 0x79a);
-    static_assert(offsetof(Vehicle, u_79b) == 0x79b);
-    static_assert(offsetof(Vehicle, u_79c) == 0x79c);
-    static_assert(offsetof(Vehicle, u_79d) == 0x79d);
-    static_assert(offsetof(Vehicle, u_79e) == 0x79e);
-    static_assert(offsetof(Vehicle, u_79f) == 0x79f);
-    static_assert(offsetof(Vehicle, u_7a0) == 0x7a0);
-    static_assert(offsetof(Vehicle, u_7a1) == 0x7a1);
-    static_assert(offsetof(Vehicle, u_7a2) == 0x7a2);
-    static_assert(offsetof(Vehicle, u_7a3) == 0x7a3);
-    static_assert(offsetof(Vehicle, u_7a4) == 0x7a4);
-    static_assert(offsetof(Vehicle, u_7a5) == 0x7a5);
-    static_assert(offsetof(Vehicle, u_7a6) == 0x7a6);
-    static_assert(offsetof(Vehicle, u_7a7) == 0x7a7);
-    static_assert(offsetof(Vehicle, u_7a8) == 0x7a8);
-    static_assert(offsetof(Vehicle, u_7a9) == 0x7a9);
-    static_assert(offsetof(Vehicle, u_7aa) == 0x7aa);
-    static_assert(offsetof(Vehicle, u_7ab) == 0x7ab);
-    static_assert(offsetof(Vehicle, u_7ac) == 0x7ac);
-    static_assert(offsetof(Vehicle, u_7ad) == 0x7ad);
-    static_assert(offsetof(Vehicle, u_7ae) == 0x7ae);
-    static_assert(offsetof(Vehicle, u_7af) == 0x7af);
-    static_assert(offsetof(Vehicle, u_7b0) == 0x7b0);
-    static_assert(offsetof(Vehicle, u_7b1) == 0x7b1);
-    static_assert(offsetof(Vehicle, u_7b2) == 0x7b2);
-    static_assert(offsetof(Vehicle, u_7b3) == 0x7b3);
-    static_assert(offsetof(Vehicle, u_7b4) == 0x7b4);
-    static_assert(offsetof(Vehicle, u_7b5) == 0x7b5);
-    static_assert(offsetof(Vehicle, u_7b6) == 0x7b6);
-    static_assert(offsetof(Vehicle, u_7b7) == 0x7b7);
-    static_assert(offsetof(Vehicle, u_7b8) == 0x7b8);
-    static_assert(offsetof(Vehicle, u_7b9) == 0x7b9);
-    static_assert(offsetof(Vehicle, u_7ba) == 0x7ba);
-    static_assert(offsetof(Vehicle, u_7bb) == 0x7bb);
-    static_assert(offsetof(Vehicle, u_7bc) == 0x7bc);
-    static_assert(offsetof(Vehicle, u_7bd) == 0x7bd);
-    static_assert(offsetof(Vehicle, u_7c2) == 0x7c2);
-    static_assert(offsetof(Vehicle, u_7c3) == 0x7c3);
-    static_assert(offsetof(Vehicle, u_7c9) == 0x7c9);
-    static_assert(offsetof(Vehicle, u_7ca) == 0x7ca);
-    static_assert(offsetof(Vehicle, u_7cb) == 0x7cb);
-    static_assert(offsetof(Vehicle, u_7d3) == 0x7d3);
-    static_assert(offsetof(Vehicle, u_7d4) == 0x7d4);
-    static_assert(offsetof(Vehicle, u_7d5) == 0x7d5);
-    static_assert(offsetof(Vehicle, u_7d6) == 0x7d6);
-    static_assert(offsetof(Vehicle, u_7d7) == 0x7d7);
-    static_assert(offsetof(Vehicle, u_7d8) == 0x7d8);
-    static_assert(offsetof(Vehicle, u_7d9) == 0x7d9);
-    static_assert(offsetof(Vehicle, u_7da) == 0x7da);
-    static_assert(offsetof(Vehicle, u_7db) == 0x7db);
-    static_assert(offsetof(Vehicle, u_7dc) == 0x7dc);
-    static_assert(offsetof(Vehicle, u_7dd) == 0x7dd);
-    static_assert(offsetof(Vehicle, u_7de) == 0x7de);
-    static_assert(offsetof(Vehicle, u_7df) == 0x7df);
-    static_assert(offsetof(Vehicle, u_7e0) == 0x7e0);
-    static_assert(offsetof(Vehicle, u_7e1) == 0x7e1);
-    static_assert(offsetof(Vehicle, u_7e2) == 0x7e2);
-    static_assert(offsetof(Vehicle, u_7e3) == 0x7e3);
-    static_assert(offsetof(Vehicle, u_7e4) == 0x7e4);
-    static_assert(offsetof(Vehicle, u_7e5) == 0x7e5);
-    static_assert(offsetof(Vehicle, u_7e6) == 0x7e6);
-    static_assert(offsetof(Vehicle, u_7e7) == 0x7e7);
-    static_assert(offsetof(Vehicle, u_7e8) == 0x7e8);
-    static_assert(offsetof(Vehicle, u_7e9) == 0x7e9);
-    static_assert(offsetof(Vehicle, u_7ea) == 0x7ea);
-    static_assert(offsetof(Vehicle, u_7eb) == 0x7eb);
-    static_assert(offsetof(Vehicle, u_830) == 0x830);
-    static_assert(offsetof(Vehicle, u_840) == 0x840);
-    static_assert(offsetof(Vehicle, u_850) == 0x850);
-    static_assert(offsetof(Vehicle, u_860) == 0x860);
-    static_assert(offsetof(Vehicle, u_870) == 0x870);
-    static_assert(offsetof(Vehicle, u_880) == 0x880);
-    static_assert(offsetof(Vehicle, u_8e0) == 0x8e0);
-    static_assert(offsetof(Vehicle, u_8e4) == 0x8e4);
-    static_assert(offsetof(Vehicle, u_8e8) == 0x8e8);
-    static_assert(offsetof(Vehicle, u_8f0) == 0x8f0);
-    static_assert(offsetof(Vehicle, u_8f4) == 0x8f4);
-    static_assert(offsetof(Vehicle, u_8f8) == 0x8f8);
-    static_assert(offsetof(Vehicle, u_900) == 0x900);
-    static_assert(offsetof(Vehicle, u_904) == 0x904);
-    static_assert(offsetof(Vehicle, u_908) == 0x908);
-    static_assert(offsetof(Vehicle, u_980) == 0x980);
-    static_assert(offsetof(Vehicle, u_984) == 0x984);
-    static_assert(offsetof(Vehicle, u_988) == 0x988);
-    static_assert(offsetof(Vehicle, u_990) == 0x990);
-    static_assert(offsetof(Vehicle, u_994) == 0x994);
-    static_assert(offsetof(Vehicle, u_998) == 0x998);
-    static_assert(offsetof(Vehicle, u_9b0) == 0x9b0);
-    static_assert(offsetof(Vehicle, u_9b4) == 0x9b4);
-    static_assert(offsetof(Vehicle, u_9b8) == 0x9b8);
-    static_assert(offsetof(Vehicle, u_b10) == 0xb10);
-    static_assert(offsetof(Vehicle, u_b18) == 0xb18);
-    static_assert(offsetof(Vehicle, u_b20) == 0xb20);
-    static_assert(offsetof(Vehicle, u_b28) == 0xb28);
-    static_assert(offsetof(Vehicle, u_b30) == 0xb30);
-    static_assert(offsetof(Vehicle, u_b38) == 0xb38);
-    static_assert(offsetof(Vehicle, u_b40) == 0xb40);
-    static_assert(offsetof(Vehicle, u_b48) == 0xb48);
-    static_assert(offsetof(Vehicle, u_b50) == 0xb50);
-    static_assert(offsetof(Vehicle, u_b58) == 0xb58);
-    static_assert(offsetof(Vehicle, u_b60) == 0xb60);
-    static_assert(offsetof(Vehicle, u_b68) == 0xb68);
-    static_assert(offsetof(Vehicle, u_b70) == 0xb70);
-    static_assert(offsetof(Vehicle, u_b78) == 0xb78);
-    static_assert(offsetof(Vehicle, u_b80) == 0xb80);
-    static_assert(offsetof(Vehicle, u_b88) == 0xb88);
-    static_assert(offsetof(Vehicle, u_b90) == 0xb90);
-    static_assert(offsetof(Vehicle, u_b98) == 0xb98);
-    static_assert(offsetof(Vehicle, u_ba0) == 0xba0);
-    static_assert(offsetof(Vehicle, u_ba8) == 0xba8);
-    static_assert(offsetof(Vehicle, u_bb0) == 0xbb0);
-    static_assert(offsetof(Vehicle, u_bb8) == 0xbb8);
-    static_assert(offsetof(Vehicle, u_bc0) == 0xbc0);
-    static_assert(offsetof(Vehicle, u_bc8) == 0xbc8);
-    static_assert(offsetof(Vehicle, u_bd0) == 0xbd0);
-    static_assert(offsetof(Vehicle, u_bd8) == 0xbd8);
-    static_assert(offsetof(Vehicle, u_be0) == 0xbe0);
-    static_assert(offsetof(Vehicle, u_be8) == 0xbe8);
-    static_assert(offsetof(Vehicle, u_bf0) == 0xbf0);
-    static_assert(offsetof(Vehicle, u_bf8) == 0xbf8);
-    static_assert(offsetof(Vehicle, u_c00) == 0xc00);
-    static_assert(offsetof(Vehicle, u_c08) == 0xc08);
-    static_assert(offsetof(Vehicle, u_c10) == 0xc10);
-    static_assert(offsetof(Vehicle, u_c18) == 0xc18);
-    static_assert(offsetof(Vehicle, u_c20) == 0xc20);
-    static_assert(offsetof(Vehicle, u_c28) == 0xc28);
-    static_assert(offsetof(Vehicle, u_c30) == 0xc30);
-    static_assert(offsetof(Vehicle, u_c38) == 0xc38);
-    static_assert(offsetof(Vehicle, u_c40) == 0xc40);
-    static_assert(offsetof(Vehicle, u_c48) == 0xc48);
-    static_assert(offsetof(Vehicle, u_c50) == 0xc50);
-    static_assert(offsetof(Vehicle, u_c58) == 0xc58);
-    static_assert(offsetof(Vehicle, u_c60) == 0xc60);
-    static_assert(offsetof(Vehicle, u_c68) == 0xc68);
-    static_assert(offsetof(Vehicle, u_c70) == 0xc70);
-    static_assert(offsetof(Vehicle, u_c78) == 0xc78);
-    static_assert(offsetof(Vehicle, u_c80) == 0xc80);
-    static_assert(offsetof(Vehicle, u_c88) == 0xc88);
-    static_assert(offsetof(Vehicle, u_c90) == 0xc90);
-    static_assert(offsetof(Vehicle, u_c98) == 0xc98);
-    static_assert(offsetof(Vehicle, u_ca0) == 0xca0);
-    static_assert(offsetof(Vehicle, u_ca8) == 0xca8);
-    static_assert(offsetof(Vehicle, u_cb0) == 0xcb0);
-    static_assert(offsetof(Vehicle, u_cb8) == 0xcb8);
-    static_assert(offsetof(Vehicle, u_cc0) == 0xcc0);
-    static_assert(offsetof(Vehicle, u_cc8) == 0xcc8);
-    static_assert(offsetof(Vehicle, u_cd0) == 0xcd0);
-    static_assert(offsetof(Vehicle, u_cd8) == 0xcd8);
-    static_assert(offsetof(Vehicle, u_ce0) == 0xce0);
-    static_assert(offsetof(Vehicle, u_ce8) == 0xce8);
-    static_assert(offsetof(Vehicle, u_cf0) == 0xcf0);
-    static_assert(offsetof(Vehicle, u_cf8) == 0xcf8);
-    static_assert(offsetof(Vehicle, u_d00) == 0xd00);
-    static_assert(offsetof(Vehicle, u_d08) == 0xd08);
-    static_assert(offsetof(Vehicle, u_d10) == 0xd10);
-    static_assert(offsetof(Vehicle, u_d18) == 0xd18);
-    static_assert(offsetof(Vehicle, u_d20) == 0xd20);
-    static_assert(offsetof(Vehicle, u_d28) == 0xd28);
-    static_assert(offsetof(Vehicle, u_d30) == 0xd30);
-    static_assert(offsetof(Vehicle, u_d38) == 0xd38);
-    static_assert(offsetof(Vehicle, u_d40) == 0xd40);
-    static_assert(offsetof(Vehicle, u_d48) == 0xd48);
-    static_assert(offsetof(Vehicle, u_d80) == 0xd80);
-    static_assert(offsetof(Vehicle, u_d90) == 0xd90);
-    static_assert(offsetof(Vehicle, u_d98) == 0xd98);
-    static_assert(offsetof(Vehicle, u_da0) == 0xda0);
-    static_assert(offsetof(Vehicle, u_da8) == 0xda8);
-    static_assert(offsetof(Vehicle, u_db0) == 0xdb0);
-    static_assert(offsetof(Vehicle, u_db8) == 0xdb8);
-    static_assert(offsetof(Vehicle, u_dc0) == 0xdc0);
-    static_assert(offsetof(Vehicle, u_dc8) == 0xdc8);
-    static_assert(offsetof(Vehicle, u_dd0) == 0xdd0);
-    static_assert(offsetof(Vehicle, u_dd8) == 0xdd8);
-    static_assert(offsetof(Vehicle, u_de0) == 0xde0);
-    static_assert(offsetof(Vehicle, u_de8) == 0xde8);
-    static_assert(offsetof(Vehicle, u_df0) == 0xdf0);
-    static_assert(offsetof(Vehicle, u_df8) == 0xdf8);
-    static_assert(offsetof(Vehicle, u_e00) == 0xe00);
-    static_assert(offsetof(Vehicle, u_e08) == 0xe08);
-    static_assert(offsetof(Vehicle, u_e10) == 0xe10);
-    static_assert(offsetof(Vehicle, u_e18) == 0xe18);
-    static_assert(offsetof(Vehicle, u_e20) == 0xe20);
-    static_assert(offsetof(Vehicle, u_e28) == 0xe28);
-    static_assert(offsetof(Vehicle, u_e30) == 0xe30);
-    static_assert(offsetof(Vehicle, u_e38) == 0xe38);
-    static_assert(offsetof(Vehicle, u_e40) == 0xe40);
-    static_assert(offsetof(Vehicle, u_e48) == 0xe48);
-    static_assert(offsetof(Vehicle, u_e50) == 0xe50);
-    static_assert(offsetof(Vehicle, u_e58) == 0xe58);
-    static_assert(offsetof(Vehicle, u_e60) == 0xe60);
-    static_assert(offsetof(Vehicle, u_e68) == 0xe68);
-    static_assert(offsetof(Vehicle, u_e70) == 0xe70);
-    static_assert(offsetof(Vehicle, u_e78) == 0xe78);
-    static_assert(offsetof(Vehicle, u_e80) == 0xe80);
-    static_assert(offsetof(Vehicle, u_e88) == 0xe88);
-    static_assert(offsetof(Vehicle, u_e90) == 0xe90);
-    static_assert(offsetof(Vehicle, u_e98) == 0xe98);
-    static_assert(offsetof(Vehicle, u_ea0) == 0xea0);
-    static_assert(offsetof(Vehicle, u_ea8) == 0xea8);
-    static_assert(offsetof(Vehicle, u_eb0) == 0xeb0);
-    static_assert(offsetof(Vehicle, u_eb8) == 0xeb8);
-    static_assert(offsetof(Vehicle, u_ec0) == 0xec0);
-    static_assert(offsetof(Vehicle, u_ec8) == 0xec8);
-    static_assert(offsetof(Vehicle, u_ef0) == 0xef0);
-    static_assert(offsetof(Vehicle, u_ef4) == 0xef4);
-    static_assert(offsetof(Vehicle, u_efc) == 0xefc);
-    static_assert(offsetof(Vehicle, u_efe) == 0xefe);
-    static_assert(offsetof(Vehicle, u_f00) == 0xf00);
-    static_assert(offsetof(Vehicle, u_f01) == 0xf01);
-    static_assert(offsetof(Vehicle, u_f03) == 0xf03);
-    static_assert(offsetof(Vehicle, u_f04) == 0xf04);
-    static_assert(offsetof(Vehicle, u_f34) == 0xf34);
-    static_assert(offsetof(Vehicle, u_f40) == 0xf40);
-    static_assert(offsetof(Vehicle, u_f44) == 0xf44);
-    static_assert(offsetof(Vehicle, u_f74) == 0xf74);
-    static_assert(offsetof(Vehicle, u_f80) == 0xf80);
-    static_assert(offsetof(Vehicle, u_f84) == 0xf84);
-    static_assert(offsetof(Vehicle, u_fb4) == 0xfb4);
-    static_assert(offsetof(Vehicle, u_fc0) == 0xfc0);
-    static_assert(offsetof(Vehicle, u_fc4) == 0xfc4);
-    static_assert(offsetof(Vehicle, u_ff4) == 0xff4);
-    static_assert(offsetof(Vehicle, u_1000) == 0x1000);
-    static_assert(offsetof(Vehicle, u_1004) == 0x1004);
-    static_assert(offsetof(Vehicle, u_1034) == 0x1034);
-    static_assert(offsetof(Vehicle, u_1040) == 0x1040);
-    static_assert(offsetof(Vehicle, u_1044) == 0x1044);
-    static_assert(offsetof(Vehicle, u_1074) == 0x1074);
-    static_assert(offsetof(Vehicle, u_1080) == 0x1080);
-    static_assert(offsetof(Vehicle, u_1084) == 0x1084);
-    static_assert(offsetof(Vehicle, u_10b4) == 0x10b4);
-    static_assert(offsetof(Vehicle, u_10c0) == 0x10c0);
-    static_assert(offsetof(Vehicle, u_10c4) == 0x10c4);
-    static_assert(offsetof(Vehicle, u_10f4) == 0x10f4);
-    static_assert(offsetof(Vehicle, u_1100) == 0x1100);
-    static_assert(offsetof(Vehicle, u_1104) == 0x1104);
-    static_assert(offsetof(Vehicle, u_1134) == 0x1134);
-    static_assert(offsetof(Vehicle, u_1140) == 0x1140);
-    static_assert(offsetof(Vehicle, u_1144) == 0x1144);
-    static_assert(offsetof(Vehicle, u_1150) == 0x1150);
-    static_assert(offsetof(Vehicle, u_1158) == 0x1158);
-    static_assert(offsetof(Vehicle, u_1160) == 0x1160);
-    static_assert(offsetof(Vehicle, u_1168) == 0x1168);
-    static_assert(offsetof(Vehicle, u_1170) == 0x1170);
-    static_assert(offsetof(Vehicle, u_1178) == 0x1178);
-    static_assert(offsetof(Vehicle, u_1180) == 0x1180);
-    static_assert(offsetof(Vehicle, u_1188) == 0x1188);
-    static_assert(offsetof(Vehicle, u_1190) == 0x1190);
-    static_assert(offsetof(Vehicle, u_1198) == 0x1198);
-    static_assert(offsetof(Vehicle, u_11a0) == 0x11a0);
-    static_assert(offsetof(Vehicle, u_11a8) == 0x11a8);
-    static_assert(offsetof(Vehicle, u_11b0) == 0x11b0);
-    static_assert(offsetof(Vehicle, u_11b8) == 0x11b8);
-    static_assert(offsetof(Vehicle, u_11c0) == 0x11c0);
-    static_assert(offsetof(Vehicle, u_11c8) == 0x11c8);
-    static_assert(offsetof(Vehicle, u_11d0) == 0x11d0);
-    static_assert(offsetof(Vehicle, u_11d8) == 0x11d8);
-    static_assert(offsetof(Vehicle, u_11e0) == 0x11e0);
-    static_assert(offsetof(Vehicle, u_11e4) == 0x11e4);
-    static_assert(offsetof(Vehicle, u_11e8) == 0x11e8);
-    static_assert(offsetof(Vehicle, u_11f0) == 0x11f0);
-    static_assert(offsetof(Vehicle, u_11f4) == 0x11f4);
-    static_assert(offsetof(Vehicle, u_11fc) == 0x11fc);
-    static_assert(offsetof(Vehicle, u_11fe) == 0x11fe);
-    static_assert(offsetof(Vehicle, u_1200) == 0x1200);
-    static_assert(offsetof(Vehicle, u_1201) == 0x1201);
-    static_assert(offsetof(Vehicle, u_1202) == 0x1202);
-    static_assert(offsetof(Vehicle, u_1203) == 0x1203);
-    static_assert(offsetof(Vehicle, u_1220) == 0x1220);
-    static_assert(offsetof(Vehicle, u_1224) == 0x1224);
-    static_assert(offsetof(Vehicle, u_1228) == 0x1228);
-    static_assert(offsetof(Vehicle, u_1230) == 0x1230);
-    static_assert(offsetof(Vehicle, u_1234) == 0x1234);
-    static_assert(offsetof(Vehicle, u_123c) == 0x123c);
-    static_assert(offsetof(Vehicle, u_123e) == 0x123e);
-    static_assert(offsetof(Vehicle, u_1240) == 0x1240);
-    static_assert(offsetof(Vehicle, u_1241) == 0x1241);
-    static_assert(offsetof(Vehicle, u_1243) == 0x1243);
-    static_assert(offsetof(Vehicle, u_1244) == 0x1244);
-    static_assert(offsetof(Vehicle, u_1270) == 0x1270);
-    static_assert(offsetof(Vehicle, u_1274) == 0x1274);
-    static_assert(offsetof(Vehicle, u_127c) == 0x127c);
-    static_assert(offsetof(Vehicle, u_127e) == 0x127e);
-    static_assert(offsetof(Vehicle, u_1280) == 0x1280);
-    static_assert(offsetof(Vehicle, u_1281) == 0x1281);
-    static_assert(offsetof(Vehicle, u_1283) == 0x1283);
-    static_assert(offsetof(Vehicle, u_12b0) == 0x12b0);
-    static_assert(offsetof(Vehicle, u_12b4) == 0x12b4);
-    static_assert(offsetof(Vehicle, u_12bc) == 0x12bc);
-    static_assert(offsetof(Vehicle, u_12be) == 0x12be);
-    static_assert(offsetof(Vehicle, u_12c0) == 0x12c0);
-    static_assert(offsetof(Vehicle, u_12c1) == 0x12c1);
-    static_assert(offsetof(Vehicle, u_12c3) == 0x12c3);
-    static_assert(offsetof(Vehicle, u_1790) == 0x1790);
-    static_assert(offsetof(Vehicle, u_1794) == 0x1794);
-    static_assert(offsetof(Vehicle, u_1798) == 0x1798);
-    static_assert(offsetof(Vehicle, u_179c) == 0x179c);
-    static_assert(offsetof(Vehicle, u_17a0) == 0x17a0);
-    static_assert(offsetof(Vehicle, u_17a4) == 0x17a4);
-    static_assert(offsetof(Vehicle, u_17ac) == 0x17ac);
-    static_assert(offsetof(Vehicle, u_17b0) == 0x17b0);
-    static_assert(offsetof(Vehicle, u_17b4) == 0x17b4);
-    static_assert(offsetof(Vehicle, u_17b8) == 0x17b8);
-    static_assert(offsetof(Vehicle, u_17bc) == 0x17bc);
-    static_assert(offsetof(Vehicle, u_17c0) == 0x17c0);
-    static_assert(offsetof(Vehicle, u_17c4) == 0x17c4);
-    static_assert(offsetof(Vehicle, u_17c8) == 0x17c8);
-    static_assert(offsetof(Vehicle, u_17cc) == 0x17cc);
-    static_assert(offsetof(Vehicle, u_17d0) == 0x17d0);
-    static_assert(offsetof(Vehicle, u_17d4) == 0x17d4);
-    static_assert(offsetof(Vehicle, u_17d8) == 0x17d8);
-    static_assert(offsetof(Vehicle, u_1818) == 0x1818);
-    static_assert(offsetof(Vehicle, u_1840) == 0x1840);
-    static_assert(offsetof(Vehicle, u_1844) == 0x1844);
-    static_assert(offsetof(Vehicle, u_1848) == 0x1848);
-    static_assert(offsetof(Vehicle, u_184c) == 0x184c);
-    static_assert(offsetof(Vehicle, u_1850) == 0x1850);
-    static_assert(offsetof(Vehicle, u_1854) == 0x1854);
-    static_assert(offsetof(Vehicle, u_18a4) == 0x18a4);
-    static_assert(offsetof(Vehicle, u_18a8) == 0x18a8);
-    static_assert(offsetof(Vehicle, u_18e8) == 0x18e8);
-    static_assert(offsetof(Vehicle, u_1910) == 0x1910);
-    static_assert(offsetof(Vehicle, u_1914) == 0x1914);
-    static_assert(offsetof(Vehicle, u_1918) == 0x1918);
-    static_assert(offsetof(Vehicle, u_191c) == 0x191c);
-    static_assert(offsetof(Vehicle, u_1920) == 0x1920);
-    static_assert(offsetof(Vehicle, u_19b0) == 0x19b0);
-    static_assert(offsetof(Vehicle, u_19b4) == 0x19b4);
-    static_assert(offsetof(Vehicle, u_19b8) == 0x19b8);
-    static_assert(offsetof(Vehicle, u_19bc) == 0x19bc);
-    static_assert(offsetof(Vehicle, u_19c0) == 0x19c0);
-    static_assert(offsetof(Vehicle, u_19c4) == 0x19c4);
-    static_assert(offsetof(Vehicle, u_19c8) == 0x19c8);
-    static_assert(offsetof(Vehicle, u_19cc) == 0x19cc);
-    static_assert(offsetof(Vehicle, u_19d0) == 0x19d0);
-    static_assert(offsetof(Vehicle, u_19d4) == 0x19d4);
-    static_assert(offsetof(Vehicle, u_19d8) == 0x19d8);
-    static_assert(offsetof(Vehicle, u_19dc) == 0x19dc);
-    static_assert(offsetof(Vehicle, u_19e0) == 0x19e0);
-    static_assert(offsetof(Vehicle, u_19e4) == 0x19e4);
-    static_assert(offsetof(Vehicle, u_19e8) == 0x19e8);
-    static_assert(offsetof(Vehicle, u_19ec) == 0x19ec);
-    static_assert(offsetof(Vehicle, u_1a3c) == 0x1a3c);
-    static_assert(offsetof(Vehicle, u_1a40) == 0x1a40);
-    static_assert(offsetof(Vehicle, u_1a44) == 0x1a44);
-    static_assert(offsetof(Vehicle, u_1a48) == 0x1a48);
-    static_assert(offsetof(Vehicle, u_1a4c) == 0x1a4c);
-    static_assert(offsetof(Vehicle, u_1a50) == 0x1a50);
-    static_assert(offsetof(Vehicle, u_1a54) == 0x1a54);
-    static_assert(offsetof(Vehicle, u_1a58) == 0x1a58);
-    static_assert(offsetof(Vehicle, u_1a5c) == 0x1a5c);
-    static_assert(offsetof(Vehicle, u_1a60) == 0x1a60);
-    static_assert(offsetof(Vehicle, u_1a64) == 0x1a64);
-    static_assert(offsetof(Vehicle, u_1a68) == 0x1a68);
-    static_assert(offsetof(Vehicle, u_1a6c) == 0x1a6c);
-    static_assert(offsetof(Vehicle, u_1a70) == 0x1a70);
-    static_assert(offsetof(Vehicle, u_1a74) == 0x1a74);
-    static_assert(offsetof(Vehicle, u_1a78) == 0x1a78);
-    static_assert(offsetof(Vehicle, u_1a7c) == 0x1a7c);
-    static_assert(offsetof(Vehicle, u_1a80) == 0x1a80);
-    static_assert(offsetof(Vehicle, u_1a90) == 0x1a90);
-    static_assert(offsetof(Vehicle, u_1aa0) == 0x1aa0);
-    static_assert(offsetof(Vehicle, u_1aa8) == 0x1aa8);
-    static_assert(offsetof(Vehicle, u_1ab0) == 0x1ab0);
-    static_assert(offsetof(Vehicle, u_1ab4) == 0x1ab4);
-    static_assert(offsetof(Vehicle, u_1ab8) == 0x1ab8);
-    static_assert(offsetof(Vehicle, u_1ac0) == 0x1ac0);
-    static_assert(offsetof(Vehicle, u_1ac4) == 0x1ac4);
-    static_assert(offsetof(Vehicle, u_1ac8) == 0x1ac8);
-    static_assert(offsetof(Vehicle, u_1ae0) == 0x1ae0);
-    static_assert(offsetof(Vehicle, u_1ae4) == 0x1ae4);
-    static_assert(offsetof(Vehicle, u_1ae8) == 0x1ae8);
-    static_assert(offsetof(Vehicle, u_1af0) == 0x1af0);
-    static_assert(offsetof(Vehicle, u_1af4) == 0x1af4);
-    static_assert(offsetof(Vehicle, u_1af8) == 0x1af8);
+    static_assert(offsetof(Vehicle, lostTraction) == 0x495);
+    static_assert(offsetof(Vehicle, burningManSpawned) == 0x496);
+    static_assert(offsetof(Vehicle, peelSway) == 0x530);
+    static_assert(offsetof(Vehicle, peelSwing) == 0x534);
+    static_assert(offsetof(Vehicle, peelSwingRate) == 0x538);
+    static_assert(offsetof(Vehicle, peelSwingTarget) == 0x53c);
+    static_assert(offsetof(Vehicle, peelSwingAmplitude) == 0x540);
+    static_assert(offsetof(Vehicle, bodyPitch) == 0x544);
+    static_assert(offsetof(Vehicle, bodyRoll) == 0x548);
+    static_assert(offsetof(Vehicle, wheelSteer) == 0x54c);
+    static_assert(offsetof(Vehicle, wheelSpin) == 0x550);
+    static_assert(offsetof(Vehicle, suspPitch) == 0x554);
+    static_assert(offsetof(Vehicle, suspRoll) == 0x558);
+    static_assert(offsetof(Vehicle, suspHeight) == 0x55c);
+    static_assert(offsetof(Vehicle, speedCapScale) == 0x560);
+    static_assert(offsetof(Vehicle, brakeScale) == 0x564);
+    static_assert(offsetof(Vehicle, steerScale) == 0x568);
+    static_assert(offsetof(Vehicle, accelScale) == 0x56c);
+    static_assert(offsetof(Vehicle, topSpeedScale) == 0x570);
+    static_assert(offsetof(Vehicle, peelFrames) == 0x574);
+    static_assert(offsetof(Vehicle, suspensionSetting) == 0x578);
+    static_assert(offsetof(Vehicle, state) == 0x580);
+    static_assert(offsetof(Vehicle, padMask8) == 0x584);
+    static_assert(offsetof(Vehicle, padMask1) == 0x585);
+    static_assert(offsetof(Vehicle, driftButton) == 0x586);
+    static_assert(offsetof(Vehicle, pitchBoost) == 0x587);
+    static_assert(offsetof(Vehicle, padDrive) == 0x588);
+    static_assert(offsetof(Vehicle, padButtons) == 0x590);
+    static_assert(offsetof(Vehicle, prevDriftButton) == 0x598);
+    static_assert(offsetof(Vehicle, prevPitchBoost) == 0x599);
+    static_assert(offsetof(Vehicle, prevAccelerate) == 0x59a);
+    static_assert(offsetof(Vehicle, prevPeelOut) == 0x59b);
+    static_assert(offsetof(Vehicle, prevReverse) == 0x59c);
+    static_assert(offsetof(Vehicle, prevTurbo) == 0x59d);
+    static_assert(offsetof(Vehicle, prevBrake) == 0x59e);
+    static_assert(offsetof(Vehicle, prevSteerLeft) == 0x59f);
+    static_assert(offsetof(Vehicle, prevSteerRight) == 0x5a0);
+    static_assert(offsetof(Vehicle, prevPitchUp) == 0x5a1);
+    static_assert(offsetof(Vehicle, prevPitchDown) == 0x5a2);
+    static_assert(offsetof(Vehicle, prevMask400) == 0x5a3);
+    static_assert(offsetof(Vehicle, prevMask800) == 0x5a4);
+    static_assert(offsetof(Vehicle, prevMask100) == 0x5a5);
+    static_assert(offsetof(Vehicle, prevMask200) == 0x5a6);
+    static_assert(offsetof(Vehicle, prevMask1000) == 0x5a7);
+    static_assert(offsetof(Vehicle, slideDirX) == 0x5b0);
+    static_assert(offsetof(Vehicle, slideDirY) == 0x5b4);
+    static_assert(offsetof(Vehicle, cornerPoint0X) == 0x5c0);
+    static_assert(offsetof(Vehicle, cornerPoint1X) == 0x5d0);
+    static_assert(offsetof(Vehicle, cornerPoint2X) == 0x5e0);
+    static_assert(offsetof(Vehicle, cornerPoint3X) == 0x5f0);
+    static_assert(offsetof(Vehicle, sidePoint0X) == 0x600);
+    static_assert(offsetof(Vehicle, sidePoint0Y) == 0x604);
+    static_assert(offsetof(Vehicle, sidePoint1X) == 0x610);
+    static_assert(offsetof(Vehicle, sidePoint2X) == 0x620);
+    static_assert(offsetof(Vehicle, sidePoint3X) == 0x630);
+    static_assert(offsetof(Vehicle, sidePoint3Y) == 0x634);
+    static_assert(offsetof(Vehicle, sidePoint4X) == 0x640);
+    static_assert(offsetof(Vehicle, sidePoint5X) == 0x650);
+    static_assert(offsetof(Vehicle, sidePoint6X) == 0x660);
+    static_assert(offsetof(Vehicle, sidePoint6Y) == 0x664);
+    static_assert(offsetof(Vehicle, sidePoint7X) == 0x670);
+    static_assert(offsetof(Vehicle, sidePoint8X) == 0x680);
+    static_assert(offsetof(Vehicle, sidePoint9X) == 0x690);
+    static_assert(offsetof(Vehicle, sidePoint9Y) == 0x694);
+    static_assert(offsetof(Vehicle, sidePoint10X) == 0x6a0);
+    static_assert(offsetof(Vehicle, sidePoint11X) == 0x6b0);
+    static_assert(offsetof(Vehicle, topPoint0X) == 0x6c0);
+    static_assert(offsetof(Vehicle, topPoint1X) == 0x6d0);
+    static_assert(offsetof(Vehicle, topPoint2X) == 0x6e0);
+    static_assert(offsetof(Vehicle, topPoint3X) == 0x6f0);
+    static_assert(offsetof(Vehicle, topPoint4X) == 0x700);
+    static_assert(offsetof(Vehicle, topPoint5X) == 0x710);
+    static_assert(offsetof(Vehicle, hitNormalX) == 0x760);
+    static_assert(offsetof(Vehicle, hitNormalY) == 0x764);
+    static_assert(offsetof(Vehicle, hitNormalZ) == 0x768);
+    static_assert(offsetof(Vehicle, hitCarModel) == 0x770);
+    static_assert(offsetof(Vehicle, testModel) == 0x780);
+    static_assert(offsetof(Vehicle, testPointCount) == 0x784);
+    static_assert(offsetof(Vehicle, pointActive0) == 0x788);
+    static_assert(offsetof(Vehicle, pointActive1) == 0x789);
+    static_assert(offsetof(Vehicle, pointActive2) == 0x78a);
+    static_assert(offsetof(Vehicle, pointActive3) == 0x78b);
+    static_assert(offsetof(Vehicle, pointActive4) == 0x78c);
+    static_assert(offsetof(Vehicle, pointActive5) == 0x78d);
+    static_assert(offsetof(Vehicle, pointActive6) == 0x78e);
+    static_assert(offsetof(Vehicle, pointActive7) == 0x78f);
+    static_assert(offsetof(Vehicle, pointActive8) == 0x790);
+    static_assert(offsetof(Vehicle, pointActive9) == 0x791);
+    static_assert(offsetof(Vehicle, pointActive15) == 0x797);
+    static_assert(offsetof(Vehicle, pointActive16) == 0x798);
+    static_assert(offsetof(Vehicle, pointActive17) == 0x799);
+    static_assert(offsetof(Vehicle, pointActive18) == 0x79a);
+    static_assert(offsetof(Vehicle, pointActive19) == 0x79b);
+    static_assert(offsetof(Vehicle, pointActive20) == 0x79c);
+    static_assert(offsetof(Vehicle, pointActive21) == 0x79d);
+    static_assert(offsetof(Vehicle, pointActive22) == 0x79e);
+    static_assert(offsetof(Vehicle, pointActive23) == 0x79f);
+    static_assert(offsetof(Vehicle, pointActive24) == 0x7a0);
+    static_assert(offsetof(Vehicle, pointActive25) == 0x7a1);
+    static_assert(offsetof(Vehicle, pointActive26) == 0x7a2);
+    static_assert(offsetof(Vehicle, pointActive27) == 0x7a3);
+    static_assert(offsetof(Vehicle, pointActive28) == 0x7a4);
+    static_assert(offsetof(Vehicle, pointActive29) == 0x7a5);
+    static_assert(offsetof(Vehicle, pointActive30) == 0x7a6);
+    static_assert(offsetof(Vehicle, pointActive31) == 0x7a7);
+    static_assert(offsetof(Vehicle, pointActive32) == 0x7a8);
+    static_assert(offsetof(Vehicle, pointActive33) == 0x7a9);
+    static_assert(offsetof(Vehicle, pointActive34) == 0x7aa);
+    static_assert(offsetof(Vehicle, pointActive35) == 0x7ab);
+    static_assert(offsetof(Vehicle, pointActive36) == 0x7ac);
+    static_assert(offsetof(Vehicle, pointActive37) == 0x7ad);
+    static_assert(offsetof(Vehicle, pointActive38) == 0x7ae);
+    static_assert(offsetof(Vehicle, pointActive39) == 0x7af);
+    static_assert(offsetof(Vehicle, pointActive40) == 0x7b0);
+    static_assert(offsetof(Vehicle, pointActive41) == 0x7b1);
+    static_assert(offsetof(Vehicle, pointActive42) == 0x7b2);
+    static_assert(offsetof(Vehicle, pointActive43) == 0x7b3);
+    static_assert(offsetof(Vehicle, pointActive44) == 0x7b4);
+    static_assert(offsetof(Vehicle, pointActive45) == 0x7b5);
+    static_assert(offsetof(Vehicle, pointActive46) == 0x7b6);
+    static_assert(offsetof(Vehicle, pointActive47) == 0x7b7);
+    static_assert(offsetof(Vehicle, pointActive48) == 0x7b8);
+    static_assert(offsetof(Vehicle, pointActive49) == 0x7b9);
+    static_assert(offsetof(Vehicle, pointSkidPlate0) == 0x7ba);
+    static_assert(offsetof(Vehicle, pointSkidPlate1) == 0x7bb);
+    static_assert(offsetof(Vehicle, pointSkidPlate2) == 0x7bc);
+    static_assert(offsetof(Vehicle, pointSkidPlate3) == 0x7bd);
+    static_assert(offsetof(Vehicle, pointSkidPlate8) == 0x7c2);
+    static_assert(offsetof(Vehicle, pointSkidPlate9) == 0x7c3);
+    static_assert(offsetof(Vehicle, pointSkidPlate15) == 0x7c9);
+    static_assert(offsetof(Vehicle, pointSkidPlate16) == 0x7ca);
+    static_assert(offsetof(Vehicle, pointSkidPlate17) == 0x7cb);
+    static_assert(offsetof(Vehicle, pointSkidPlate25) == 0x7d3);
+    static_assert(offsetof(Vehicle, pointSkidPlate26) == 0x7d4);
+    static_assert(offsetof(Vehicle, pointSkidPlate27) == 0x7d5);
+    static_assert(offsetof(Vehicle, pointSkidPlate28) == 0x7d6);
+    static_assert(offsetof(Vehicle, pointSkidPlate29) == 0x7d7);
+    static_assert(offsetof(Vehicle, pointSkidPlate30) == 0x7d8);
+    static_assert(offsetof(Vehicle, pointSkidPlate31) == 0x7d9);
+    static_assert(offsetof(Vehicle, pointSkidPlate32) == 0x7da);
+    static_assert(offsetof(Vehicle, pointSkidPlate33) == 0x7db);
+    static_assert(offsetof(Vehicle, pointSkidPlate34) == 0x7dc);
+    static_assert(offsetof(Vehicle, pointSkidPlate35) == 0x7dd);
+    static_assert(offsetof(Vehicle, pointSkidPlate36) == 0x7de);
+    static_assert(offsetof(Vehicle, pointSkidPlate37) == 0x7df);
+    static_assert(offsetof(Vehicle, pointSkidPlate38) == 0x7e0);
+    static_assert(offsetof(Vehicle, pointSkidPlate39) == 0x7e1);
+    static_assert(offsetof(Vehicle, pointSkidPlate40) == 0x7e2);
+    static_assert(offsetof(Vehicle, pointSkidPlate41) == 0x7e3);
+    static_assert(offsetof(Vehicle, pointSkidPlate42) == 0x7e4);
+    static_assert(offsetof(Vehicle, pointSkidPlate43) == 0x7e5);
+    static_assert(offsetof(Vehicle, pointSkidPlate44) == 0x7e6);
+    static_assert(offsetof(Vehicle, pointSkidPlate45) == 0x7e7);
+    static_assert(offsetof(Vehicle, pointSkidPlate46) == 0x7e8);
+    static_assert(offsetof(Vehicle, pointSkidPlate47) == 0x7e9);
+    static_assert(offsetof(Vehicle, pointSkidPlate48) == 0x7ea);
+    static_assert(offsetof(Vehicle, pointSkidPlate49) == 0x7eb);
+    static_assert(offsetof(Vehicle, testPoint04) == 0x830);
+    static_assert(offsetof(Vehicle, testPoint05) == 0x840);
+    static_assert(offsetof(Vehicle, testPoint06) == 0x850);
+    static_assert(offsetof(Vehicle, testPoint07) == 0x860);
+    static_assert(offsetof(Vehicle, testPoint08) == 0x870);
+    static_assert(offsetof(Vehicle, testPoint09) == 0x880);
+    static_assert(offsetof(Vehicle, testPoint15X) == 0x8e0);
+    static_assert(offsetof(Vehicle, testPoint15Y) == 0x8e4);
+    static_assert(offsetof(Vehicle, testPoint15Z) == 0x8e8);
+    static_assert(offsetof(Vehicle, testPoint16X) == 0x8f0);
+    static_assert(offsetof(Vehicle, testPoint16Y) == 0x8f4);
+    static_assert(offsetof(Vehicle, testPoint16Z) == 0x8f8);
+    static_assert(offsetof(Vehicle, testPoint17X) == 0x900);
+    static_assert(offsetof(Vehicle, testPoint17Y) == 0x904);
+    static_assert(offsetof(Vehicle, testPoint17Z) == 0x908);
+    static_assert(offsetof(Vehicle, testPoint25X) == 0x980);
+    static_assert(offsetof(Vehicle, testPoint25Y) == 0x984);
+    static_assert(offsetof(Vehicle, testPoint25Z) == 0x988);
+    static_assert(offsetof(Vehicle, testPoint26X) == 0x990);
+    static_assert(offsetof(Vehicle, testPoint26Y) == 0x994);
+    static_assert(offsetof(Vehicle, testPoint26Z) == 0x998);
+    static_assert(offsetof(Vehicle, testPoint28X) == 0x9b0);
+    static_assert(offsetof(Vehicle, testPoint28Y) == 0x9b4);
+    static_assert(offsetof(Vehicle, testPoint28Z) == 0x9b8);
+    static_assert(offsetof(Vehicle, hitResult00PointXY) == 0xb10);
+    static_assert(offsetof(Vehicle, hitResult00PointZW) == 0xb18);
+    static_assert(offsetof(Vehicle, hitResult00NormalXY) == 0xb20);
+    static_assert(offsetof(Vehicle, hitResult00NormalZW) == 0xb28);
+    static_assert(offsetof(Vehicle, hitResult00OtherCsDepth) == 0xb30);
+    static_assert(offsetof(Vehicle, hitResult00HandleSurface) == 0xb38);
+    static_assert(offsetof(Vehicle, hitResult00Flags) == 0xb40);
+    static_assert(offsetof(Vehicle, hitResult00Tail38) == 0xb48);
+    static_assert(offsetof(Vehicle, hitResult01PointXY) == 0xb50);
+    static_assert(offsetof(Vehicle, hitResult01PointZW) == 0xb58);
+    static_assert(offsetof(Vehicle, hitResult01NormalXY) == 0xb60);
+    static_assert(offsetof(Vehicle, hitResult01NormalZW) == 0xb68);
+    static_assert(offsetof(Vehicle, hitResult01OtherCsDepth) == 0xb70);
+    static_assert(offsetof(Vehicle, hitResult01HandleSurface) == 0xb78);
+    static_assert(offsetof(Vehicle, hitResult01Flags) == 0xb80);
+    static_assert(offsetof(Vehicle, hitResult01Tail38) == 0xb88);
+    static_assert(offsetof(Vehicle, hitResult02PointXY) == 0xb90);
+    static_assert(offsetof(Vehicle, hitResult02PointZW) == 0xb98);
+    static_assert(offsetof(Vehicle, hitResult02NormalXY) == 0xba0);
+    static_assert(offsetof(Vehicle, hitResult02NormalZW) == 0xba8);
+    static_assert(offsetof(Vehicle, hitResult02OtherCsDepth) == 0xbb0);
+    static_assert(offsetof(Vehicle, hitResult02HandleSurface) == 0xbb8);
+    static_assert(offsetof(Vehicle, hitResult02Flags) == 0xbc0);
+    static_assert(offsetof(Vehicle, hitResult02Tail38) == 0xbc8);
+    static_assert(offsetof(Vehicle, hitResult03PointXY) == 0xbd0);
+    static_assert(offsetof(Vehicle, hitResult03PointZW) == 0xbd8);
+    static_assert(offsetof(Vehicle, hitResult03NormalXY) == 0xbe0);
+    static_assert(offsetof(Vehicle, hitResult03NormalZW) == 0xbe8);
+    static_assert(offsetof(Vehicle, hitResult03OtherCsDepth) == 0xbf0);
+    static_assert(offsetof(Vehicle, hitResult03HandleSurface) == 0xbf8);
+    static_assert(offsetof(Vehicle, hitResult03Flags) == 0xc00);
+    static_assert(offsetof(Vehicle, hitResult03Tail38) == 0xc08);
+    static_assert(offsetof(Vehicle, hitResult04PointXY) == 0xc10);
+    static_assert(offsetof(Vehicle, hitResult04PointZW) == 0xc18);
+    static_assert(offsetof(Vehicle, hitResult04NormalXY) == 0xc20);
+    static_assert(offsetof(Vehicle, hitResult04NormalZW) == 0xc28);
+    static_assert(offsetof(Vehicle, hitResult04OtherCsDepth) == 0xc30);
+    static_assert(offsetof(Vehicle, hitResult04HandleSurface) == 0xc38);
+    static_assert(offsetof(Vehicle, hitResult04Flags) == 0xc40);
+    static_assert(offsetof(Vehicle, hitResult04Tail38) == 0xc48);
+    static_assert(offsetof(Vehicle, hitResult05PointXY) == 0xc50);
+    static_assert(offsetof(Vehicle, hitResult05PointZW) == 0xc58);
+    static_assert(offsetof(Vehicle, hitResult05NormalXY) == 0xc60);
+    static_assert(offsetof(Vehicle, hitResult05NormalZW) == 0xc68);
+    static_assert(offsetof(Vehicle, hitResult05OtherCsDepth) == 0xc70);
+    static_assert(offsetof(Vehicle, hitResult05HandleSurface) == 0xc78);
+    static_assert(offsetof(Vehicle, hitResult05Flags) == 0xc80);
+    static_assert(offsetof(Vehicle, hitResult05Tail38) == 0xc88);
+    static_assert(offsetof(Vehicle, hitResult06PointXY) == 0xc90);
+    static_assert(offsetof(Vehicle, hitResult06PointZW) == 0xc98);
+    static_assert(offsetof(Vehicle, hitResult06NormalXY) == 0xca0);
+    static_assert(offsetof(Vehicle, hitResult06NormalZW) == 0xca8);
+    static_assert(offsetof(Vehicle, hitResult06OtherCsDepth) == 0xcb0);
+    static_assert(offsetof(Vehicle, hitResult06HandleSurface) == 0xcb8);
+    static_assert(offsetof(Vehicle, hitResult06Flags) == 0xcc0);
+    static_assert(offsetof(Vehicle, hitResult06Tail38) == 0xcc8);
+    static_assert(offsetof(Vehicle, hitResult07PointXY) == 0xcd0);
+    static_assert(offsetof(Vehicle, hitResult07PointZW) == 0xcd8);
+    static_assert(offsetof(Vehicle, hitResult07NormalXY) == 0xce0);
+    static_assert(offsetof(Vehicle, hitResult07NormalZW) == 0xce8);
+    static_assert(offsetof(Vehicle, hitResult07OtherCsDepth) == 0xcf0);
+    static_assert(offsetof(Vehicle, hitResult07HandleSurface) == 0xcf8);
+    static_assert(offsetof(Vehicle, hitResult07Flags) == 0xd00);
+    static_assert(offsetof(Vehicle, hitResult07Tail38) == 0xd08);
+    static_assert(offsetof(Vehicle, hitResult08PointXY) == 0xd10);
+    static_assert(offsetof(Vehicle, hitResult08PointZW) == 0xd18);
+    static_assert(offsetof(Vehicle, hitResult08NormalXY) == 0xd20);
+    static_assert(offsetof(Vehicle, hitResult08NormalZW) == 0xd28);
+    static_assert(offsetof(Vehicle, hitResult08OtherCsDepth) == 0xd30);
+    static_assert(offsetof(Vehicle, hitResult08HandleSurface) == 0xd38);
+    static_assert(offsetof(Vehicle, hitResult08Flags) == 0xd40);
+    static_assert(offsetof(Vehicle, hitResult08Tail38) == 0xd48);
+    static_assert(offsetof(Vehicle, hitResult09Hit) == 0xd80);
+    static_assert(offsetof(Vehicle, hitResult10PointXY) == 0xd90);
+    static_assert(offsetof(Vehicle, hitResult10PointZW) == 0xd98);
+    static_assert(offsetof(Vehicle, hitResult10NormalXY) == 0xda0);
+    static_assert(offsetof(Vehicle, hitResult10NormalZW) == 0xda8);
+    static_assert(offsetof(Vehicle, hitResult10OtherCsDepth) == 0xdb0);
+    static_assert(offsetof(Vehicle, hitResult10HandleSurface) == 0xdb8);
+    static_assert(offsetof(Vehicle, hitResult10Flags) == 0xdc0);
+    static_assert(offsetof(Vehicle, hitResult10Tail38) == 0xdc8);
+    static_assert(offsetof(Vehicle, hitResult11PointXY) == 0xdd0);
+    static_assert(offsetof(Vehicle, hitResult11PointZW) == 0xdd8);
+    static_assert(offsetof(Vehicle, hitResult11NormalXY) == 0xde0);
+    static_assert(offsetof(Vehicle, hitResult11NormalZW) == 0xde8);
+    static_assert(offsetof(Vehicle, hitResult11OtherCsDepth) == 0xdf0);
+    static_assert(offsetof(Vehicle, hitResult11HandleSurface) == 0xdf8);
+    static_assert(offsetof(Vehicle, hitResult11Flags) == 0xe00);
+    static_assert(offsetof(Vehicle, hitResult11Tail38) == 0xe08);
+    static_assert(offsetof(Vehicle, hitResult12PointXY) == 0xe10);
+    static_assert(offsetof(Vehicle, hitResult12PointZW) == 0xe18);
+    static_assert(offsetof(Vehicle, hitResult12NormalXY) == 0xe20);
+    static_assert(offsetof(Vehicle, hitResult12NormalZW) == 0xe28);
+    static_assert(offsetof(Vehicle, hitResult12OtherCsDepth) == 0xe30);
+    static_assert(offsetof(Vehicle, hitResult12HandleSurface) == 0xe38);
+    static_assert(offsetof(Vehicle, hitResult12Flags) == 0xe40);
+    static_assert(offsetof(Vehicle, hitResult12Tail38) == 0xe48);
+    static_assert(offsetof(Vehicle, hitResult13PointXY) == 0xe50);
+    static_assert(offsetof(Vehicle, hitResult13PointZW) == 0xe58);
+    static_assert(offsetof(Vehicle, hitResult13NormalXY) == 0xe60);
+    static_assert(offsetof(Vehicle, hitResult13NormalZW) == 0xe68);
+    static_assert(offsetof(Vehicle, hitResult13OtherCsDepth) == 0xe70);
+    static_assert(offsetof(Vehicle, hitResult13HandleSurface) == 0xe78);
+    static_assert(offsetof(Vehicle, hitResult13Flags) == 0xe80);
+    static_assert(offsetof(Vehicle, hitResult13Tail38) == 0xe88);
+    static_assert(offsetof(Vehicle, hitResult14PointXY) == 0xe90);
+    static_assert(offsetof(Vehicle, hitResult14PointZW) == 0xe98);
+    static_assert(offsetof(Vehicle, hitResult14NormalXY) == 0xea0);
+    static_assert(offsetof(Vehicle, hitResult14NormalZW) == 0xea8);
+    static_assert(offsetof(Vehicle, hitResult14OtherCsDepth) == 0xeb0);
+    static_assert(offsetof(Vehicle, hitResult14HandleSurface) == 0xeb8);
+    static_assert(offsetof(Vehicle, hitResult14Flags) == 0xec0);
+    static_assert(offsetof(Vehicle, hitResult14Tail38) == 0xec8);
+    static_assert(offsetof(Vehicle, hitResult15OtherCs) == 0xef0);
+    static_assert(offsetof(Vehicle, hitResult15Depth) == 0xef4);
+    static_assert(offsetof(Vehicle, hitResult15Handle) == 0xefc);
+    static_assert(offsetof(Vehicle, hitResult15Surface) == 0xefe);
+    static_assert(offsetof(Vehicle, hitResult15Hit) == 0xf00);
+    static_assert(offsetof(Vehicle, hitResult15CsHit) == 0xf01);
+    static_assert(offsetof(Vehicle, hitResult15VolumeKind) == 0xf03);
+    static_assert(offsetof(Vehicle, hitResult15TestPass) == 0xf04);
+    static_assert(offsetof(Vehicle, hitResult16Depth) == 0xf34);
+    static_assert(offsetof(Vehicle, hitResult16Hit) == 0xf40);
+    static_assert(offsetof(Vehicle, hitResult16TestPass) == 0xf44);
+    static_assert(offsetof(Vehicle, hitResult17Depth) == 0xf74);
+    static_assert(offsetof(Vehicle, hitResult17Hit) == 0xf80);
+    static_assert(offsetof(Vehicle, hitResult17TestPass) == 0xf84);
+    static_assert(offsetof(Vehicle, hitResult18Depth) == 0xfb4);
+    static_assert(offsetof(Vehicle, hitResult18Hit) == 0xfc0);
+    static_assert(offsetof(Vehicle, hitResult18TestPass) == 0xfc4);
+    static_assert(offsetof(Vehicle, hitResult19Depth) == 0xff4);
+    static_assert(offsetof(Vehicle, hitResult19Hit) == 0x1000);
+    static_assert(offsetof(Vehicle, hitResult19TestPass) == 0x1004);
+    static_assert(offsetof(Vehicle, hitResult20Depth) == 0x1034);
+    static_assert(offsetof(Vehicle, hitResult20Hit) == 0x1040);
+    static_assert(offsetof(Vehicle, hitResult20TestPass) == 0x1044);
+    static_assert(offsetof(Vehicle, hitResult21Depth) == 0x1074);
+    static_assert(offsetof(Vehicle, hitResult21Hit) == 0x1080);
+    static_assert(offsetof(Vehicle, hitResult21TestPass) == 0x1084);
+    static_assert(offsetof(Vehicle, hitResult22Depth) == 0x10b4);
+    static_assert(offsetof(Vehicle, hitResult22Hit) == 0x10c0);
+    static_assert(offsetof(Vehicle, hitResult22TestPass) == 0x10c4);
+    static_assert(offsetof(Vehicle, hitResult23Depth) == 0x10f4);
+    static_assert(offsetof(Vehicle, hitResult23Hit) == 0x1100);
+    static_assert(offsetof(Vehicle, hitResult23TestPass) == 0x1104);
+    static_assert(offsetof(Vehicle, hitResult24Depth) == 0x1134);
+    static_assert(offsetof(Vehicle, hitResult24Hit) == 0x1140);
+    static_assert(offsetof(Vehicle, hitResult24TestPass) == 0x1144);
+    static_assert(offsetof(Vehicle, hitResult25PointXY) == 0x1150);
+    static_assert(offsetof(Vehicle, hitResult25PointZW) == 0x1158);
+    static_assert(offsetof(Vehicle, hitResult25NormalXY) == 0x1160);
+    static_assert(offsetof(Vehicle, hitResult25NormalZW) == 0x1168);
+    static_assert(offsetof(Vehicle, hitResult25OtherCsDepth) == 0x1170);
+    static_assert(offsetof(Vehicle, hitResult25HandleSurface) == 0x1178);
+    static_assert(offsetof(Vehicle, hitResult25Flags) == 0x1180);
+    static_assert(offsetof(Vehicle, hitResult25Tail38) == 0x1188);
+    static_assert(offsetof(Vehicle, hitResult26PointXY) == 0x1190);
+    static_assert(offsetof(Vehicle, hitResult26PointZW) == 0x1198);
+    static_assert(offsetof(Vehicle, hitResult26NormalXY) == 0x11a0);
+    static_assert(offsetof(Vehicle, hitResult26NormalZW) == 0x11a8);
+    static_assert(offsetof(Vehicle, hitResult26OtherCsDepth) == 0x11b0);
+    static_assert(offsetof(Vehicle, hitResult26HandleSurface) == 0x11b8);
+    static_assert(offsetof(Vehicle, hitResult26Flags) == 0x11c0);
+    static_assert(offsetof(Vehicle, hitResult26Tail38) == 0x11c8);
+    static_assert(offsetof(Vehicle, hitResult27PointXY) == 0x11d0);
+    static_assert(offsetof(Vehicle, hitResult27PointZW) == 0x11d8);
+    static_assert(offsetof(Vehicle, hitResult27NormalX) == 0x11e0);
+    static_assert(offsetof(Vehicle, hitResult27NormalY) == 0x11e4);
+    static_assert(offsetof(Vehicle, hitResult27NormalZ) == 0x11e8);
+    static_assert(offsetof(Vehicle, hitResult27OtherCs) == 0x11f0);
+    static_assert(offsetof(Vehicle, hitResult27Depth) == 0x11f4);
+    static_assert(offsetof(Vehicle, hitResult27Handle) == 0x11fc);
+    static_assert(offsetof(Vehicle, hitResult27Surface) == 0x11fe);
+    static_assert(offsetof(Vehicle, hitResult27Hit) == 0x1200);
+    static_assert(offsetof(Vehicle, hitResult27CsHit) == 0x1201);
+    static_assert(offsetof(Vehicle, hitResult27TerrainHit) == 0x1202);
+    static_assert(offsetof(Vehicle, hitResult27VolumeKind) == 0x1203);
+    static_assert(offsetof(Vehicle, hitResult28NormalX) == 0x1220);
+    static_assert(offsetof(Vehicle, hitResult28NormalY) == 0x1224);
+    static_assert(offsetof(Vehicle, hitResult28NormalZ) == 0x1228);
+    static_assert(offsetof(Vehicle, hitResult28OtherCs) == 0x1230);
+    static_assert(offsetof(Vehicle, hitResult28Depth) == 0x1234);
+    static_assert(offsetof(Vehicle, hitResult28Handle) == 0x123c);
+    static_assert(offsetof(Vehicle, hitResult28Surface) == 0x123e);
+    static_assert(offsetof(Vehicle, hitResult28Hit) == 0x1240);
+    static_assert(offsetof(Vehicle, hitResult28CsHit) == 0x1241);
+    static_assert(offsetof(Vehicle, hitResult28VolumeKind) == 0x1243);
+    static_assert(offsetof(Vehicle, hitResult28TestPass) == 0x1244);
+    static_assert(offsetof(Vehicle, hitResult29OtherCs) == 0x1270);
+    static_assert(offsetof(Vehicle, hitResult29Depth) == 0x1274);
+    static_assert(offsetof(Vehicle, hitResult29Handle) == 0x127c);
+    static_assert(offsetof(Vehicle, hitResult29Surface) == 0x127e);
+    static_assert(offsetof(Vehicle, hitResult29Hit) == 0x1280);
+    static_assert(offsetof(Vehicle, hitResult29CsHit) == 0x1281);
+    static_assert(offsetof(Vehicle, hitResult29VolumeKind) == 0x1283);
+    static_assert(offsetof(Vehicle, hitResult30OtherCs) == 0x12b0);
+    static_assert(offsetof(Vehicle, hitResult30Depth) == 0x12b4);
+    static_assert(offsetof(Vehicle, hitResult30Handle) == 0x12bc);
+    static_assert(offsetof(Vehicle, hitResult30Surface) == 0x12be);
+    static_assert(offsetof(Vehicle, hitResult30Hit) == 0x12c0);
+    static_assert(offsetof(Vehicle, hitResult30CsHit) == 0x12c1);
+    static_assert(offsetof(Vehicle, hitResult30VolumeKind) == 0x12c3);
+    static_assert(offsetof(Vehicle, contactMode) == 0x1790);
+    static_assert(offsetof(Vehicle, lowerPointsMode) == 0x1794);
+    static_assert(offsetof(Vehicle, prevContactMode) == 0x1798);
+    static_assert(offsetof(Vehicle, hitLocation) == 0x179c);
+    static_assert(offsetof(Vehicle, hitZone) == 0x17a0);
+    static_assert(offsetof(Vehicle, slideAmount) == 0x17a4);
+    static_assert(offsetof(Vehicle, reflectDot) == 0x17ac);
+    static_assert(offsetof(Vehicle, slideRate) == 0x17b0);
+    static_assert(offsetof(Vehicle, spinFactor) == 0x17b4);
+    static_assert(offsetof(Vehicle, carPushReceived) == 0x17b8);
+    static_assert(offsetof(Vehicle, carPushGiven) == 0x17bc);
+    static_assert(offsetof(Vehicle, framesSinceHit_17c0) == 0x17c0);
+    static_assert(offsetof(Vehicle, framesSinceWallReact) == 0x17c4);
+    static_assert(offsetof(Vehicle, framesSinceCarHit) == 0x17c8);
+    static_assert(offsetof(Vehicle, lastHitCarKind) == 0x17cc);
+    static_assert(offsetof(Vehicle, lastHitCarIndex) == 0x17d0);
+    static_assert(offsetof(Vehicle, recentHitCount) == 0x17d4);
+    static_assert(offsetof(Vehicle, envHitCount) == 0x17d8);
+    static_assert(offsetof(Vehicle, pointSurface15) == 0x1818);
+    static_assert(offsetof(Vehicle, pointSurface25) == 0x1840);
+    static_assert(offsetof(Vehicle, pointSurface26) == 0x1844);
+    static_assert(offsetof(Vehicle, pointSurface27) == 0x1848);
+    static_assert(offsetof(Vehicle, pointSurface28) == 0x184c);
+    static_assert(offsetof(Vehicle, pointSurface29) == 0x1850);
+    static_assert(offsetof(Vehicle, pointSurface30) == 0x1854);
+    static_assert(offsetof(Vehicle, extraPointCount) == 0x18a4);
+    static_assert(offsetof(Vehicle, recentCarHitFrames) == 0x18a8);
+    static_assert(offsetof(Vehicle, pointDrivableSlope15) == 0x18e8);
+    static_assert(offsetof(Vehicle, pointDrivableSlope25) == 0x1910);
+    static_assert(offsetof(Vehicle, pointDrivableSlope26) == 0x1914);
+    static_assert(offsetof(Vehicle, pointDrivableSlope27) == 0x1918);
+    static_assert(offsetof(Vehicle, pointDrivableSlope28) == 0x191c);
+    static_assert(offsetof(Vehicle, pointDrivableSlope29) == 0x1920);
+    static_assert(offsetof(Vehicle, pointCounted15) == 0x19b0);
+    static_assert(offsetof(Vehicle, pointCounted16) == 0x19b4);
+    static_assert(offsetof(Vehicle, pointCounted17) == 0x19b8);
+    static_assert(offsetof(Vehicle, pointCounted18) == 0x19bc);
+    static_assert(offsetof(Vehicle, pointCounted19) == 0x19c0);
+    static_assert(offsetof(Vehicle, pointCounted20) == 0x19c4);
+    static_assert(offsetof(Vehicle, pointCounted21) == 0x19c8);
+    static_assert(offsetof(Vehicle, pointCounted22) == 0x19cc);
+    static_assert(offsetof(Vehicle, pointCounted23) == 0x19d0);
+    static_assert(offsetof(Vehicle, pointCounted24) == 0x19d4);
+    static_assert(offsetof(Vehicle, pointCounted25) == 0x19d8);
+    static_assert(offsetof(Vehicle, pointCounted26) == 0x19dc);
+    static_assert(offsetof(Vehicle, pointCounted27) == 0x19e0);
+    static_assert(offsetof(Vehicle, pointCounted28) == 0x19e4);
+    static_assert(offsetof(Vehicle, pointCounted29) == 0x19e8);
+    static_assert(offsetof(Vehicle, pointCounted30) == 0x19ec);
+    static_assert(offsetof(Vehicle, wallSpin) == 0x1a3c);
+    static_assert(offsetof(Vehicle, carSpin) == 0x1a40);
+    static_assert(offsetof(Vehicle, fullCollisionTest) == 0x1a44);
+    static_assert(offsetof(Vehicle, envHit) == 0x1a48);
+    static_assert(offsetof(Vehicle, objectHit) == 0x1a4c);
+    static_assert(offsetof(Vehicle, reflectHit) == 0x1a50);
+    static_assert(offsetof(Vehicle, recentHit) == 0x1a54);
+    static_assert(offsetof(Vehicle, hitThisFrame) == 0x1a58);
+    static_assert(offsetof(Vehicle, carHitStruck) == 0x1a5c);
+    static_assert(offsetof(Vehicle, wallReflected) == 0x1a60);
+    static_assert(offsetof(Vehicle, carCollisionTest) == 0x1a64);
+    static_assert(offsetof(Vehicle, tireTestOnly) == 0x1a68);
+    static_assert(offsetof(Vehicle, clapperHit) == 0x1a6c);
+    static_assert(offsetof(Vehicle, headOnHit) == 0x1a70);
+    static_assert(offsetof(Vehicle, wallFacingHit) == 0x1a74);
+    static_assert(offsetof(Vehicle, strongPushHit) == 0x1a78);
+    static_assert(offsetof(Vehicle, weakPushHit) == 0x1a7c);
+    static_assert(offsetof(Vehicle, reactedToCollision) == 0x1a80);
+    static_assert(offsetof(Vehicle, tire0Node) == 0x1a90);
+    static_assert(offsetof(Vehicle, tire0SpinAngle) == 0x1aa0);
+    static_assert(offsetof(Vehicle, tire0SteerAngle) == 0x1aa8);
+    static_assert(offsetof(Vehicle, tire0OffsetX) == 0x1ab0);
+    static_assert(offsetof(Vehicle, tire0OffsetY) == 0x1ab4);
+    static_assert(offsetof(Vehicle, tire0OffsetZ) == 0x1ab8);
+    static_assert(offsetof(Vehicle, tire0PositionX) == 0x1ac0);
+    static_assert(offsetof(Vehicle, tire0PositionY) == 0x1ac4);
+    static_assert(offsetof(Vehicle, tire0PositionZ) == 0x1ac8);
+    static_assert(offsetof(Vehicle, tire0NormalX) == 0x1ae0);
+    static_assert(offsetof(Vehicle, tire0NormalY) == 0x1ae4);
+    static_assert(offsetof(Vehicle, tire0NormalZ) == 0x1ae8);
+    static_assert(offsetof(Vehicle, tire0FallTime) == 0x1af0);
+    static_assert(offsetof(Vehicle, tire0FallDrop) == 0x1af4);
+    static_assert(offsetof(Vehicle, tire0DeltaZ) == 0x1af8);
     static_assert(offsetof(Vehicle, u_1afc) == 0x1afc);
     static_assert(offsetof(Vehicle, u_1b00) == 0x1b00);
-    static_assert(offsetof(Vehicle, u_1b04) == 0x1b04);
-    static_assert(offsetof(Vehicle, u_1b08) == 0x1b08);
-    static_assert(offsetof(Vehicle, u_1b0c) == 0x1b0c);
-    static_assert(offsetof(Vehicle, u_1b10) == 0x1b10);
-    static_assert(offsetof(Vehicle, u_1b14) == 0x1b14);
-    static_assert(offsetof(Vehicle, u_1b18) == 0x1b18);
-    static_assert(offsetof(Vehicle, u_1b1c) == 0x1b1c);
+    static_assert(offsetof(Vehicle, tire0LastFallTime) == 0x1b04);
+    static_assert(offsetof(Vehicle, tire0BumpAmplitude) == 0x1b08);
+    static_assert(offsetof(Vehicle, tire0Bounce) == 0x1b0c);
+    static_assert(offsetof(Vehicle, tire0NodeBaseZ) == 0x1b10);
+    static_assert(offsetof(Vehicle, tire0SuspTravel) == 0x1b14);
+    static_assert(offsetof(Vehicle, tire0BumpPhase) == 0x1b18);
+    static_assert(offsetof(Vehicle, tire0BumpDecay) == 0x1b1c);
     static_assert(offsetof(Vehicle, u_1b20) == 0x1b20);
-    static_assert(offsetof(Vehicle, u_1b24) == 0x1b24);
-    static_assert(offsetof(Vehicle, u_1b28) == 0x1b28);
+    static_assert(offsetof(Vehicle, tire0RandomBump) == 0x1b24);
+    static_assert(offsetof(Vehicle, tire0RandomBumpTimer) == 0x1b28);
     static_assert(offsetof(Vehicle, u_1b2c) == 0x1b2c);
-    static_assert(offsetof(Vehicle, u_1b30) == 0x1b30);
-    static_assert(offsetof(Vehicle, u_1b34) == 0x1b34);
-    static_assert(offsetof(Vehicle, u_1b38) == 0x1b38);
-    static_assert(offsetof(Vehicle, u_1b40) == 0x1b40);
-    static_assert(offsetof(Vehicle, u_1b48) == 0x1b48);
-    static_assert(offsetof(Vehicle, u_1b4c) == 0x1b4c);
-    static_assert(offsetof(Vehicle, u_1b54) == 0x1b54);
+    static_assert(offsetof(Vehicle, tire0Material) == 0x1b30);
+    static_assert(offsetof(Vehicle, tire0SkidMark) == 0x1b34);
+    static_assert(offsetof(Vehicle, tire0SprayFx) == 0x1b38);
+    static_assert(offsetof(Vehicle, tire0SteepContact) == 0x1b40);
+    static_assert(offsetof(Vehicle, tire0InAir) == 0x1b48);
+    static_assert(offsetof(Vehicle, tire0WasInAir) == 0x1b4c);
+    static_assert(offsetof(Vehicle, tire0Jumping) == 0x1b54);
     static_assert(offsetof(Vehicle, u_1b58) == 0x1b58);
     static_assert(offsetof(Vehicle, u_1b5c) == 0x1b5c);
-    static_assert(offsetof(Vehicle, u_1b64) == 0x1b64);
-    static_assert(offsetof(Vehicle, u_1b68) == 0x1b68);
-    static_assert(offsetof(Vehicle, u_1b80) == 0x1b80);
-    static_assert(offsetof(Vehicle, u_1b90) == 0x1b90);
-    static_assert(offsetof(Vehicle, u_1b98) == 0x1b98);
-    static_assert(offsetof(Vehicle, u_1ba0) == 0x1ba0);
-    static_assert(offsetof(Vehicle, u_1ba4) == 0x1ba4);
-    static_assert(offsetof(Vehicle, u_1ba8) == 0x1ba8);
-    static_assert(offsetof(Vehicle, u_1bb0) == 0x1bb0);
-    static_assert(offsetof(Vehicle, u_1bb4) == 0x1bb4);
-    static_assert(offsetof(Vehicle, u_1bb8) == 0x1bb8);
-    static_assert(offsetof(Vehicle, u_1bd0) == 0x1bd0);
-    static_assert(offsetof(Vehicle, u_1bd4) == 0x1bd4);
-    static_assert(offsetof(Vehicle, u_1bd8) == 0x1bd8);
-    static_assert(offsetof(Vehicle, u_1be0) == 0x1be0);
-    static_assert(offsetof(Vehicle, u_1be4) == 0x1be4);
-    static_assert(offsetof(Vehicle, u_1be8) == 0x1be8);
+    static_assert(offsetof(Vehicle, tire0SkidFrontStuck) == 0x1b64);
+    static_assert(offsetof(Vehicle, tire0SkidBackStuck) == 0x1b68);
+    static_assert(offsetof(Vehicle, tire1Node) == 0x1b80);
+    static_assert(offsetof(Vehicle, tire1SpinAngle) == 0x1b90);
+    static_assert(offsetof(Vehicle, tire1SteerAngle) == 0x1b98);
+    static_assert(offsetof(Vehicle, tire1LocalX) == 0x1ba0);
+    static_assert(offsetof(Vehicle, tire1LocalY) == 0x1ba4);
+    static_assert(offsetof(Vehicle, tire1LocalZ) == 0x1ba8);
+    static_assert(offsetof(Vehicle, tire1PosX) == 0x1bb0);
+    static_assert(offsetof(Vehicle, tire1PosY) == 0x1bb4);
+    static_assert(offsetof(Vehicle, tire1PosZ) == 0x1bb8);
+    static_assert(offsetof(Vehicle, tire1NormalX) == 0x1bd0);
+    static_assert(offsetof(Vehicle, tire1NormalY) == 0x1bd4);
+    static_assert(offsetof(Vehicle, tire1NormalZ) == 0x1bd8);
+    static_assert(offsetof(Vehicle, tire1FallTime) == 0x1be0);
+    static_assert(offsetof(Vehicle, tire1FallDrop) == 0x1be4);
+    static_assert(offsetof(Vehicle, tire1DeltaZ) == 0x1be8);
     static_assert(offsetof(Vehicle, u_1bec) == 0x1bec);
     static_assert(offsetof(Vehicle, u_1bf0) == 0x1bf0);
-    static_assert(offsetof(Vehicle, u_1bf4) == 0x1bf4);
-    static_assert(offsetof(Vehicle, u_1bf8) == 0x1bf8);
-    static_assert(offsetof(Vehicle, u_1bfc) == 0x1bfc);
-    static_assert(offsetof(Vehicle, u_1c00) == 0x1c00);
-    static_assert(offsetof(Vehicle, u_1c04) == 0x1c04);
-    static_assert(offsetof(Vehicle, u_1c08) == 0x1c08);
-    static_assert(offsetof(Vehicle, u_1c0c) == 0x1c0c);
+    static_assert(offsetof(Vehicle, tire1LastFallTime) == 0x1bf4);
+    static_assert(offsetof(Vehicle, tire1BumpAmplitude) == 0x1bf8);
+    static_assert(offsetof(Vehicle, tire1Bounce) == 0x1bfc);
+    static_assert(offsetof(Vehicle, tire1NodeBaseZ) == 0x1c00);
+    static_assert(offsetof(Vehicle, tire1SuspTravel) == 0x1c04);
+    static_assert(offsetof(Vehicle, tire1BumpPhase) == 0x1c08);
+    static_assert(offsetof(Vehicle, tire1BumpDecay) == 0x1c0c);
     static_assert(offsetof(Vehicle, u_1c10) == 0x1c10);
-    static_assert(offsetof(Vehicle, u_1c14) == 0x1c14);
-    static_assert(offsetof(Vehicle, u_1c18) == 0x1c18);
+    static_assert(offsetof(Vehicle, tire1RandomBump) == 0x1c14);
+    static_assert(offsetof(Vehicle, tire1RandomBumpTimer) == 0x1c18);
     static_assert(offsetof(Vehicle, u_1c1c) == 0x1c1c);
-    static_assert(offsetof(Vehicle, u_1c20) == 0x1c20);
-    static_assert(offsetof(Vehicle, u_1c24) == 0x1c24);
-    static_assert(offsetof(Vehicle, u_1c28) == 0x1c28);
-    static_assert(offsetof(Vehicle, u_1c30) == 0x1c30);
-    static_assert(offsetof(Vehicle, u_1c38) == 0x1c38);
-    static_assert(offsetof(Vehicle, u_1c3c) == 0x1c3c);
-    static_assert(offsetof(Vehicle, u_1c44) == 0x1c44);
+    static_assert(offsetof(Vehicle, tire1Material) == 0x1c20);
+    static_assert(offsetof(Vehicle, tire1SkidMark) == 0x1c24);
+    static_assert(offsetof(Vehicle, tire1SprayFx) == 0x1c28);
+    static_assert(offsetof(Vehicle, tire1SteepContact) == 0x1c30);
+    static_assert(offsetof(Vehicle, tire1InAir) == 0x1c38);
+    static_assert(offsetof(Vehicle, tire1WasInAir) == 0x1c3c);
+    static_assert(offsetof(Vehicle, tire1Jumping) == 0x1c44);
     static_assert(offsetof(Vehicle, u_1c48) == 0x1c48);
     static_assert(offsetof(Vehicle, u_1c4c) == 0x1c4c);
-    static_assert(offsetof(Vehicle, u_1c54) == 0x1c54);
-    static_assert(offsetof(Vehicle, u_1c58) == 0x1c58);
-    static_assert(offsetof(Vehicle, u_1c70) == 0x1c70);
-    static_assert(offsetof(Vehicle, u_1c80) == 0x1c80);
-    static_assert(offsetof(Vehicle, u_1c90) == 0x1c90);
-    static_assert(offsetof(Vehicle, u_1c94) == 0x1c94);
-    static_assert(offsetof(Vehicle, u_1c98) == 0x1c98);
-    static_assert(offsetof(Vehicle, u_1ca0) == 0x1ca0);
-    static_assert(offsetof(Vehicle, u_1ca4) == 0x1ca4);
-    static_assert(offsetof(Vehicle, u_1ca8) == 0x1ca8);
-    static_assert(offsetof(Vehicle, u_1cc0) == 0x1cc0);
-    static_assert(offsetof(Vehicle, u_1cc4) == 0x1cc4);
-    static_assert(offsetof(Vehicle, u_1cc8) == 0x1cc8);
-    static_assert(offsetof(Vehicle, u_1cd0) == 0x1cd0);
-    static_assert(offsetof(Vehicle, u_1cd4) == 0x1cd4);
-    static_assert(offsetof(Vehicle, u_1cd8) == 0x1cd8);
+    static_assert(offsetof(Vehicle, tire1SkidFrontStuck) == 0x1c54);
+    static_assert(offsetof(Vehicle, tire1SkidBackStuck) == 0x1c58);
+    static_assert(offsetof(Vehicle, tire2Node) == 0x1c70);
+    static_assert(offsetof(Vehicle, tire2SpinAngle) == 0x1c80);
+    static_assert(offsetof(Vehicle, tire2LocalX) == 0x1c90);
+    static_assert(offsetof(Vehicle, tire2LocalY) == 0x1c94);
+    static_assert(offsetof(Vehicle, tire2LocalZ) == 0x1c98);
+    static_assert(offsetof(Vehicle, tire2PosX) == 0x1ca0);
+    static_assert(offsetof(Vehicle, tire2PosY) == 0x1ca4);
+    static_assert(offsetof(Vehicle, tire2PosZ) == 0x1ca8);
+    static_assert(offsetof(Vehicle, tire2NormalX) == 0x1cc0);
+    static_assert(offsetof(Vehicle, tire2NormalY) == 0x1cc4);
+    static_assert(offsetof(Vehicle, tire2NormalZ) == 0x1cc8);
+    static_assert(offsetof(Vehicle, tire2FallTime) == 0x1cd0);
+    static_assert(offsetof(Vehicle, tire2FallDrop) == 0x1cd4);
+    static_assert(offsetof(Vehicle, tire2DeltaZ) == 0x1cd8);
     static_assert(offsetof(Vehicle, u_1cdc) == 0x1cdc);
     static_assert(offsetof(Vehicle, u_1ce0) == 0x1ce0);
-    static_assert(offsetof(Vehicle, u_1ce4) == 0x1ce4);
-    static_assert(offsetof(Vehicle, u_1ce8) == 0x1ce8);
-    static_assert(offsetof(Vehicle, u_1cec) == 0x1cec);
-    static_assert(offsetof(Vehicle, u_1cf0) == 0x1cf0);
-    static_assert(offsetof(Vehicle, u_1cf4) == 0x1cf4);
-    static_assert(offsetof(Vehicle, u_1cf8) == 0x1cf8);
-    static_assert(offsetof(Vehicle, u_1cfc) == 0x1cfc);
+    static_assert(offsetof(Vehicle, tire2LastFallTime) == 0x1ce4);
+    static_assert(offsetof(Vehicle, tire2BumpAmplitude) == 0x1ce8);
+    static_assert(offsetof(Vehicle, tire2Bounce) == 0x1cec);
+    static_assert(offsetof(Vehicle, tire2NodeBaseZ) == 0x1cf0);
+    static_assert(offsetof(Vehicle, tire2SuspTravel) == 0x1cf4);
+    static_assert(offsetof(Vehicle, tire2BumpPhase) == 0x1cf8);
+    static_assert(offsetof(Vehicle, tire2BumpDecay) == 0x1cfc);
     static_assert(offsetof(Vehicle, u_1d00) == 0x1d00);
-    static_assert(offsetof(Vehicle, u_1d04) == 0x1d04);
-    static_assert(offsetof(Vehicle, u_1d08) == 0x1d08);
+    static_assert(offsetof(Vehicle, tire2RandomBump) == 0x1d04);
+    static_assert(offsetof(Vehicle, tire2RandomBumpTimer) == 0x1d08);
     static_assert(offsetof(Vehicle, u_1d0c) == 0x1d0c);
-    static_assert(offsetof(Vehicle, u_1d10) == 0x1d10);
-    static_assert(offsetof(Vehicle, u_1d12) == 0x1d12);
-    static_assert(offsetof(Vehicle, u_1d14) == 0x1d14);
-    static_assert(offsetof(Vehicle, u_1d18) == 0x1d18);
-    static_assert(offsetof(Vehicle, u_1d20) == 0x1d20);
-    static_assert(offsetof(Vehicle, u_1d28) == 0x1d28);
-    static_assert(offsetof(Vehicle, u_1d2c) == 0x1d2c);
-    static_assert(offsetof(Vehicle, u_1d34) == 0x1d34);
+    static_assert(offsetof(Vehicle, tire2Material) == 0x1d10);
+    static_assert(offsetof(Vehicle, tire2SprayMaterial) == 0x1d12);
+    static_assert(offsetof(Vehicle, tire2SkidMark) == 0x1d14);
+    static_assert(offsetof(Vehicle, tire2SprayFx) == 0x1d18);
+    static_assert(offsetof(Vehicle, tire2SteepContact) == 0x1d20);
+    static_assert(offsetof(Vehicle, tire2InAir) == 0x1d28);
+    static_assert(offsetof(Vehicle, tire2WasInAir) == 0x1d2c);
+    static_assert(offsetof(Vehicle, tire2Jumping) == 0x1d34);
     static_assert(offsetof(Vehicle, u_1d38) == 0x1d38);
     static_assert(offsetof(Vehicle, u_1d3c) == 0x1d3c);
-    static_assert(offsetof(Vehicle, u_1d44) == 0x1d44);
-    static_assert(offsetof(Vehicle, u_1d48) == 0x1d48);
-    static_assert(offsetof(Vehicle, u_1d60) == 0x1d60);
-    static_assert(offsetof(Vehicle, u_1d70) == 0x1d70);
-    static_assert(offsetof(Vehicle, u_1d80) == 0x1d80);
-    static_assert(offsetof(Vehicle, u_1d84) == 0x1d84);
-    static_assert(offsetof(Vehicle, u_1d88) == 0x1d88);
-    static_assert(offsetof(Vehicle, u_1d90) == 0x1d90);
-    static_assert(offsetof(Vehicle, u_1d94) == 0x1d94);
-    static_assert(offsetof(Vehicle, u_1d98) == 0x1d98);
-    static_assert(offsetof(Vehicle, u_1db0) == 0x1db0);
-    static_assert(offsetof(Vehicle, u_1db4) == 0x1db4);
-    static_assert(offsetof(Vehicle, u_1db8) == 0x1db8);
-    static_assert(offsetof(Vehicle, u_1dc0) == 0x1dc0);
-    static_assert(offsetof(Vehicle, u_1dc4) == 0x1dc4);
-    static_assert(offsetof(Vehicle, u_1dc8) == 0x1dc8);
+    static_assert(offsetof(Vehicle, tire2SkidFrontStuck) == 0x1d44);
+    static_assert(offsetof(Vehicle, tire2SkidBackStuck) == 0x1d48);
+    static_assert(offsetof(Vehicle, tire3Node) == 0x1d60);
+    static_assert(offsetof(Vehicle, tire3SpinAngle) == 0x1d70);
+    static_assert(offsetof(Vehicle, tire3LocalX) == 0x1d80);
+    static_assert(offsetof(Vehicle, tire3LocalY) == 0x1d84);
+    static_assert(offsetof(Vehicle, tire3LocalZ) == 0x1d88);
+    static_assert(offsetof(Vehicle, tire3PosX) == 0x1d90);
+    static_assert(offsetof(Vehicle, tire3PosY) == 0x1d94);
+    static_assert(offsetof(Vehicle, tire3PosZ) == 0x1d98);
+    static_assert(offsetof(Vehicle, tire3NormalX) == 0x1db0);
+    static_assert(offsetof(Vehicle, tire3NormalY) == 0x1db4);
+    static_assert(offsetof(Vehicle, tire3NormalZ) == 0x1db8);
+    static_assert(offsetof(Vehicle, tire3FallTime) == 0x1dc0);
+    static_assert(offsetof(Vehicle, tire3FallDrop) == 0x1dc4);
+    static_assert(offsetof(Vehicle, tire3DeltaZ) == 0x1dc8);
     static_assert(offsetof(Vehicle, u_1dcc) == 0x1dcc);
     static_assert(offsetof(Vehicle, u_1dd0) == 0x1dd0);
-    static_assert(offsetof(Vehicle, u_1dd4) == 0x1dd4);
-    static_assert(offsetof(Vehicle, u_1dd8) == 0x1dd8);
-    static_assert(offsetof(Vehicle, u_1ddc) == 0x1ddc);
-    static_assert(offsetof(Vehicle, u_1de0) == 0x1de0);
-    static_assert(offsetof(Vehicle, u_1de4) == 0x1de4);
-    static_assert(offsetof(Vehicle, u_1de8) == 0x1de8);
-    static_assert(offsetof(Vehicle, u_1dec) == 0x1dec);
+    static_assert(offsetof(Vehicle, tire3LastFallTime) == 0x1dd4);
+    static_assert(offsetof(Vehicle, tire3BumpAmplitude) == 0x1dd8);
+    static_assert(offsetof(Vehicle, tire3Bounce) == 0x1ddc);
+    static_assert(offsetof(Vehicle, tire3NodeBaseZ) == 0x1de0);
+    static_assert(offsetof(Vehicle, tire3SuspTravel) == 0x1de4);
+    static_assert(offsetof(Vehicle, tire3BumpPhase) == 0x1de8);
+    static_assert(offsetof(Vehicle, tire3BumpDecay) == 0x1dec);
     static_assert(offsetof(Vehicle, u_1df0) == 0x1df0);
-    static_assert(offsetof(Vehicle, u_1df4) == 0x1df4);
-    static_assert(offsetof(Vehicle, u_1df8) == 0x1df8);
+    static_assert(offsetof(Vehicle, tire3RandomBump) == 0x1df4);
+    static_assert(offsetof(Vehicle, tire3RandomBumpTimer) == 0x1df8);
     static_assert(offsetof(Vehicle, u_1dfc) == 0x1dfc);
-    static_assert(offsetof(Vehicle, u_1e00) == 0x1e00);
-    static_assert(offsetof(Vehicle, u_1e02) == 0x1e02);
-    static_assert(offsetof(Vehicle, u_1e04) == 0x1e04);
-    static_assert(offsetof(Vehicle, u_1e08) == 0x1e08);
-    static_assert(offsetof(Vehicle, u_1e10) == 0x1e10);
-    static_assert(offsetof(Vehicle, u_1e18) == 0x1e18);
-    static_assert(offsetof(Vehicle, u_1e1c) == 0x1e1c);
-    static_assert(offsetof(Vehicle, u_1e24) == 0x1e24);
+    static_assert(offsetof(Vehicle, tire3Material) == 0x1e00);
+    static_assert(offsetof(Vehicle, tire3SprayMaterial) == 0x1e02);
+    static_assert(offsetof(Vehicle, tire3SkidMark) == 0x1e04);
+    static_assert(offsetof(Vehicle, tire3SprayFx) == 0x1e08);
+    static_assert(offsetof(Vehicle, tire3SteepContact) == 0x1e10);
+    static_assert(offsetof(Vehicle, tire3InAir) == 0x1e18);
+    static_assert(offsetof(Vehicle, tire3WasInAir) == 0x1e1c);
+    static_assert(offsetof(Vehicle, tire3Jumping) == 0x1e24);
     static_assert(offsetof(Vehicle, u_1e28) == 0x1e28);
     static_assert(offsetof(Vehicle, u_1e2c) == 0x1e2c);
-    static_assert(offsetof(Vehicle, u_1e34) == 0x1e34);
-    static_assert(offsetof(Vehicle, u_1e38) == 0x1e38);
-    static_assert(offsetof(Vehicle, u_1e58) == 0x1e58);
-    static_assert(offsetof(Vehicle, u_1e68) == 0x1e68);
-    static_assert(offsetof(Vehicle, u_1e80) == 0x1e80);
-    static_assert(offsetof(Vehicle, u_1e88) == 0x1e88);
-    static_assert(offsetof(Vehicle, u_1e90) == 0x1e90);
-    static_assert(offsetof(Vehicle, u_1e98) == 0x1e98);
-    static_assert(offsetof(Vehicle, u_1ea0) == 0x1ea0);
-    static_assert(offsetof(Vehicle, u_1ea8) == 0x1ea8);
-    static_assert(offsetof(Vehicle, u_1eb0) == 0x1eb0);
-    static_assert(offsetof(Vehicle, u_1eb8) == 0x1eb8);
-    static_assert(offsetof(Vehicle, u_1ec0) == 0x1ec0);
-    static_assert(offsetof(Vehicle, u_1ec4) == 0x1ec4);
-    static_assert(offsetof(Vehicle, u_1ec8) == 0x1ec8);
-    static_assert(offsetof(Vehicle, u_1ecc) == 0x1ecc);
-    static_assert(offsetof(Vehicle, u_1ed0) == 0x1ed0);
-    static_assert(offsetof(Vehicle, u_1ed4) == 0x1ed4);
+    static_assert(offsetof(Vehicle, tire3SkidFrontStuck) == 0x1e34);
+    static_assert(offsetof(Vehicle, tire3SkidBackStuck) == 0x1e38);
+    static_assert(offsetof(Vehicle, tireDiagonal03Z) == 0x1e58);
+    static_assert(offsetof(Vehicle, tireDiagonal12Z) == 0x1e68);
+    static_assert(offsetof(Vehicle, steepHitResultQ0) == 0x1e80);
+    static_assert(offsetof(Vehicle, steepHitResultQ1) == 0x1e88);
+    static_assert(offsetof(Vehicle, steepHitResultQ2) == 0x1e90);
+    static_assert(offsetof(Vehicle, steepHitResultQ3) == 0x1e98);
+    static_assert(offsetof(Vehicle, steepHitResultQ4) == 0x1ea0);
+    static_assert(offsetof(Vehicle, steepHitResultQ5) == 0x1ea8);
+    static_assert(offsetof(Vehicle, steepHitResultQ6) == 0x1eb0);
+    static_assert(offsetof(Vehicle, steepHitResultQ7) == 0x1eb8);
+    static_assert(offsetof(Vehicle, tire2ExtraNode) == 0x1ec0);
+    static_assert(offsetof(Vehicle, tire3ExtraNode) == 0x1ec4);
+    static_assert(offsetof(Vehicle, turretNode_1ec8) == 0x1ec8);
+    static_assert(offsetof(Vehicle, turretAngle) == 0x1ecc);
+    static_assert(offsetof(Vehicle, smoothVelZ) == 0x1ed0);
+    static_assert(offsetof(Vehicle, envPushEase) == 0x1ed4);
     static_assert(offsetof(Vehicle, u_1ed8) == 0x1ed8);
-    static_assert(offsetof(Vehicle, u_1edc) == 0x1edc);
+    static_assert(offsetof(Vehicle, tiresInAir) == 0x1edc);
     static_assert(offsetof(Vehicle, u_1ee0) == 0x1ee0);
-    static_assert(offsetof(Vehicle, u_1ee4) == 0x1ee4);
-    static_assert(offsetof(Vehicle, u_1ee8) == 0x1ee8);
-    static_assert(offsetof(Vehicle, u_1eec) == 0x1eec);
-    static_assert(offsetof(Vehicle, u_1ef0) == 0x1ef0);
-    static_assert(offsetof(Vehicle, u_1ef4) == 0x1ef4);
-    static_assert(offsetof(Vehicle, u_1ef8) == 0x1ef8);
-    static_assert(offsetof(Vehicle, u_1efc) == 0x1efc);
+    static_assert(offsetof(Vehicle, pivotTire) == 0x1ee4);
+    static_assert(offsetof(Vehicle, suspSmcSetting) == 0x1ee8);
+    static_assert(offsetof(Vehicle, highestTire) == 0x1eec);
+    static_assert(offsetof(Vehicle, lowestTire) == 0x1ef0);
+    static_assert(offsetof(Vehicle, falling) == 0x1ef4);
+    static_assert(offsetof(Vehicle, airborne) == 0x1ef8);
+    static_assert(offsetof(Vehicle, steepContact) == 0x1efc);
     static_assert(offsetof(Vehicle, u_1f00) == 0x1f00);
-    static_assert(offsetof(Vehicle, u_1f04) == 0x1f04);
-    static_assert(offsetof(Vehicle, u_1f08) == 0x1f08);
+    static_assert(offsetof(Vehicle, skidPlateContact) == 0x1f04);
+    static_assert(offsetof(Vehicle, simpleTireTest) == 0x1f08);
     static_assert(offsetof(Vehicle, u_1f0c) == 0x1f0c);
-    static_assert(offsetof(Vehicle, u_1f10) == 0x1f10);
-    static_assert(offsetof(Vehicle, u_1f14) == 0x1f14);
-    static_assert(offsetof(Vehicle, u_1f18) == 0x1f18);
+    static_assert(offsetof(Vehicle, onDefaultHeight) == 0x1f10);
+    static_assert(offsetof(Vehicle, fixedRotation) == 0x1f14);
+    static_assert(offsetof(Vehicle, rotationSettle) == 0x1f18);
     static_assert(offsetof(Vehicle, u_1f30) == 0x1f30);
     static_assert(offsetof(Vehicle, u_1f34) == 0x1f34);
     static_assert(offsetof(Vehicle, u_1f38) == 0x1f38);
     static_assert(offsetof(Vehicle, u_1f3c) == 0x1f3c);
-    static_assert(offsetof(Vehicle, u_1f40) == 0x1f40);
-    static_assert(offsetof(Vehicle, u_1f44) == 0x1f44);
-    static_assert(offsetof(Vehicle, u_1f48) == 0x1f48);
-    static_assert(offsetof(Vehicle, u_1f4c) == 0x1f4c);
-    static_assert(offsetof(Vehicle, u_1f50) == 0x1f50);
-    static_assert(offsetof(Vehicle, u_1f54) == 0x1f54);
-    static_assert(offsetof(Vehicle, u_1f58) == 0x1f58);
-    static_assert(offsetof(Vehicle, u_1f5c) == 0x1f5c);
-    static_assert(offsetof(Vehicle, u_1f60) == 0x1f60);
-    static_assert(offsetof(Vehicle, u_1f64) == 0x1f64);
-    static_assert(offsetof(Vehicle, u_1f68) == 0x1f68);
-    static_assert(offsetof(Vehicle, u_1f6c) == 0x1f6c);
-    static_assert(offsetof(Vehicle, u_1f70) == 0x1f70);
-    static_assert(offsetof(Vehicle, u_1f74) == 0x1f74);
-    static_assert(offsetof(Vehicle, u_1f78) == 0x1f78);
-    static_assert(offsetof(Vehicle, u_1f7c) == 0x1f7c);
-    static_assert(offsetof(Vehicle, u_1f80) == 0x1f80);
-    static_assert(offsetof(Vehicle, u_1f84) == 0x1f84);
-    static_assert(offsetof(Vehicle, u_1f88) == 0x1f88);
-    static_assert(offsetof(Vehicle, u_1f8c) == 0x1f8c);
-    static_assert(offsetof(Vehicle, u_1f90) == 0x1f90);
-    static_assert(offsetof(Vehicle, u_1f94) == 0x1f94);
-    static_assert(offsetof(Vehicle, u_1f98) == 0x1f98);
-    static_assert(offsetof(Vehicle, u_1f9c) == 0x1f9c);
-    static_assert(offsetof(Vehicle, u_1fa0) == 0x1fa0);
-    static_assert(offsetof(Vehicle, u_1fa4) == 0x1fa4);
-    static_assert(offsetof(Vehicle, u_1fa8) == 0x1fa8);
-    static_assert(offsetof(Vehicle, u_1fac) == 0x1fac);
-    static_assert(offsetof(Vehicle, u_1fb0) == 0x1fb0);
-    static_assert(offsetof(Vehicle, u_1fb4) == 0x1fb4);
-    static_assert(offsetof(Vehicle, u_1fb8) == 0x1fb8);
-    static_assert(offsetof(Vehicle, u_1fbc) == 0x1fbc);
-    static_assert(offsetof(Vehicle, u_1fc0) == 0x1fc0);
-    static_assert(offsetof(Vehicle, u_1fc4) == 0x1fc4);
-    static_assert(offsetof(Vehicle, u_1fc8) == 0x1fc8);
-    static_assert(offsetof(Vehicle, u_1fcc) == 0x1fcc);
-    static_assert(offsetof(Vehicle, u_1fd0) == 0x1fd0);
-    static_assert(offsetof(Vehicle, u_1fd4) == 0x1fd4);
-    static_assert(offsetof(Vehicle, u_1fd8) == 0x1fd8);
-    static_assert(offsetof(Vehicle, u_1fdc) == 0x1fdc);
-    static_assert(offsetof(Vehicle, u_1fe0) == 0x1fe0);
-    static_assert(offsetof(Vehicle, u_1fe4) == 0x1fe4);
-    static_assert(offsetof(Vehicle, u_1fe8) == 0x1fe8);
-    static_assert(offsetof(Vehicle, u_1fec) == 0x1fec);
-    static_assert(offsetof(Vehicle, u_1ff0) == 0x1ff0);
-    static_assert(offsetof(Vehicle, u_1ff4) == 0x1ff4);
-    static_assert(offsetof(Vehicle, u_1ff8) == 0x1ff8);
-    static_assert(offsetof(Vehicle, u_1ffc) == 0x1ffc);
-    static_assert(offsetof(Vehicle, u_2000) == 0x2000);
-    static_assert(offsetof(Vehicle, u_2004) == 0x2004);
-    static_assert(offsetof(Vehicle, u_2008) == 0x2008);
-    static_assert(offsetof(Vehicle, u_200c) == 0x200c);
-    static_assert(offsetof(Vehicle, u_2010) == 0x2010);
-    static_assert(offsetof(Vehicle, u_2014) == 0x2014);
-    static_assert(offsetof(Vehicle, u_2018) == 0x2018);
-    static_assert(offsetof(Vehicle, u_201c) == 0x201c);
-    static_assert(offsetof(Vehicle, u_2020) == 0x2020);
-    static_assert(offsetof(Vehicle, u_2024) == 0x2024);
-    static_assert(offsetof(Vehicle, u_202c) == 0x202c);
-    static_assert(offsetof(Vehicle, u_2030) == 0x2030);
-    static_assert(offsetof(Vehicle, u_2034) == 0x2034);
-    static_assert(offsetof(Vehicle, u_203c) == 0x203c);
-    static_assert(offsetof(Vehicle, u_2040) == 0x2040);
-    static_assert(offsetof(Vehicle, u_2044) == 0x2044);
-    static_assert(offsetof(Vehicle, u_2048) == 0x2048);
-    static_assert(offsetof(Vehicle, u_204c) == 0x204c);
-    static_assert(offsetof(Vehicle, u_2050) == 0x2050);
-    static_assert(offsetof(Vehicle, u_2054) == 0x2054);
-    static_assert(offsetof(Vehicle, u_2068) == 0x2068);
-    static_assert(offsetof(Vehicle, u_206c) == 0x206c);
-    static_assert(offsetof(Vehicle, u_2074) == 0x2074);
-    static_assert(offsetof(Vehicle, u_208c) == 0x208c);
-    static_assert(offsetof(Vehicle, u_2094) == 0x2094);
+    static_assert(offsetof(Vehicle, camFull3pPov1Dist) == 0x1f40);
+    static_assert(offsetof(Vehicle, camFull3pPov1Height) == 0x1f44);
+    static_assert(offsetof(Vehicle, camFull3pPov1Angle) == 0x1f48);
+    static_assert(offsetof(Vehicle, camFull3pPov2Dist) == 0x1f4c);
+    static_assert(offsetof(Vehicle, camFull3pPov2Height) == 0x1f50);
+    static_assert(offsetof(Vehicle, camFull3pPov2Angle) == 0x1f54);
+    static_assert(offsetof(Vehicle, camFull3pPov3Dist) == 0x1f58);
+    static_assert(offsetof(Vehicle, camFull3pPov3Height) == 0x1f5c);
+    static_assert(offsetof(Vehicle, camFull3pPov3Angle) == 0x1f60);
+    static_assert(offsetof(Vehicle, camFull3pPovOtherDist) == 0x1f64);
+    static_assert(offsetof(Vehicle, camFull3pPovOtherHeight) == 0x1f68);
+    static_assert(offsetof(Vehicle, camFull3pPovOtherAngle) == 0x1f6c);
+    static_assert(offsetof(Vehicle, camLayout2Pov1Dist) == 0x1f70);
+    static_assert(offsetof(Vehicle, camLayout2Pov1Height) == 0x1f74);
+    static_assert(offsetof(Vehicle, camLayout2Pov1Angle) == 0x1f78);
+    static_assert(offsetof(Vehicle, camLayout2Pov2Dist) == 0x1f7c);
+    static_assert(offsetof(Vehicle, camLayout2Pov2Height) == 0x1f80);
+    static_assert(offsetof(Vehicle, camLayout2Pov2Angle) == 0x1f84);
+    static_assert(offsetof(Vehicle, camLayout2Pov3Dist) == 0x1f88);
+    static_assert(offsetof(Vehicle, camLayout2Pov3Height) == 0x1f8c);
+    static_assert(offsetof(Vehicle, camLayout2Pov3Angle) == 0x1f90);
+    static_assert(offsetof(Vehicle, camLayout2PovOtherDist) == 0x1f94);
+    static_assert(offsetof(Vehicle, camLayout2PovOtherHeight) == 0x1f98);
+    static_assert(offsetof(Vehicle, camLayout2PovOtherAngle) == 0x1f9c);
+    static_assert(offsetof(Vehicle, camLayout1Pov1Dist) == 0x1fa0);
+    static_assert(offsetof(Vehicle, camLayout1Pov1Height) == 0x1fa4);
+    static_assert(offsetof(Vehicle, camLayout1Pov1Angle) == 0x1fa8);
+    static_assert(offsetof(Vehicle, camLayout1Pov2Dist) == 0x1fac);
+    static_assert(offsetof(Vehicle, camLayout1Pov2Height) == 0x1fb0);
+    static_assert(offsetof(Vehicle, camLayout1Pov2Angle) == 0x1fb4);
+    static_assert(offsetof(Vehicle, camLayout1Pov3Dist) == 0x1fb8);
+    static_assert(offsetof(Vehicle, camLayout1Pov3Height) == 0x1fbc);
+    static_assert(offsetof(Vehicle, camLayout1Pov3Angle) == 0x1fc0);
+    static_assert(offsetof(Vehicle, camLayout1PovOtherDist) == 0x1fc4);
+    static_assert(offsetof(Vehicle, camLayout1PovOtherHeight) == 0x1fc8);
+    static_assert(offsetof(Vehicle, camLayout1PovOtherAngle) == 0x1fcc);
+    static_assert(offsetof(Vehicle, camFullPov1Dist) == 0x1fd0);
+    static_assert(offsetof(Vehicle, camFullPov1Height) == 0x1fd4);
+    static_assert(offsetof(Vehicle, camFullPov1Angle) == 0x1fd8);
+    static_assert(offsetof(Vehicle, camFullPov2Dist) == 0x1fdc);
+    static_assert(offsetof(Vehicle, camFullPov2Height) == 0x1fe0);
+    static_assert(offsetof(Vehicle, camFullPov2Angle) == 0x1fe4);
+    static_assert(offsetof(Vehicle, camFullPov3Dist) == 0x1fe8);
+    static_assert(offsetof(Vehicle, camFullPov3Height) == 0x1fec);
+    static_assert(offsetof(Vehicle, camFullPov3Angle) == 0x1ff0);
+    static_assert(offsetof(Vehicle, camFullPovOtherDist) == 0x1ff4);
+    static_assert(offsetof(Vehicle, camFullPovOtherHeight) == 0x1ff8);
+    static_assert(offsetof(Vehicle, camFullPovOtherAngle) == 0x1ffc);
+    static_assert(offsetof(Vehicle, controller) == 0x2000);
+    static_assert(offsetof(Vehicle, ai) == 0x2004);
+    static_assert(offsetof(Vehicle, driver) == 0x2008);
+    static_assert(offsetof(Vehicle, highwayDriver) == 0x200c);
+    static_assert(offsetof(Vehicle, fodderDriver) == 0x2010);
+    static_assert(offsetof(Vehicle, nextAtPoint) == 0x2014);
+    static_assert(offsetof(Vehicle, cs) == 0x2018);
+    static_assert(offsetof(Vehicle, shadowCs) == 0x201c);
+    static_assert(offsetof(Vehicle, shadowNode) == 0x2020);
+    static_assert(offsetof(Vehicle, carLight) == 0x2024);
+    static_assert(offsetof(Vehicle, headlightSwitch) == 0x202c);
+    static_assert(offsetof(Vehicle, headlightSwitch2) == 0x2030);
+    static_assert(offsetof(Vehicle, leftSignalSwitch) == 0x2034);
+    static_assert(offsetof(Vehicle, turboSwitch0) == 0x203c);
+    static_assert(offsetof(Vehicle, turboSwitch1) == 0x2040);
+    static_assert(offsetof(Vehicle, freezeSwitch) == 0x2044);
+    static_assert(offsetof(Vehicle, freezeSwitch2) == 0x2048);
+    static_assert(offsetof(Vehicle, shieldSwitch) == 0x204c);
+    static_assert(offsetof(Vehicle, shieldSwitch2) == 0x2050);
+    static_assert(offsetof(Vehicle, debrisId) == 0x2054);
+    static_assert(offsetof(Vehicle, destructible0) == 0x2068);
+    static_assert(offsetof(Vehicle, destructible1) == 0x206c);
+    static_assert(offsetof(Vehicle, huntDistance) == 0x2074);
+    static_assert(offsetof(Vehicle, nearestPlayerDist) == 0x208c);
+    static_assert(offsetof(Vehicle, lockOnIndex) == 0x2094);
     static_assert(offsetof(Vehicle, u_2098) == 0x2098);
-    static_assert(offsetof(Vehicle, u_20a4) == 0x20a4);
-    static_assert(offsetof(Vehicle, u_20a8) == 0x20a8);
-    static_assert(offsetof(Vehicle, u_20ac) == 0x20ac);
-    static_assert(offsetof(Vehicle, u_20b0) == 0x20b0);
-    static_assert(offsetof(Vehicle, u_20b4) == 0x20b4);
-    static_assert(offsetof(Vehicle, u_20b8) == 0x20b8);
-    static_assert(offsetof(Vehicle, u_20bc) == 0x20bc);
-    static_assert(offsetof(Vehicle, u_20c0) == 0x20c0);
-    static_assert(offsetof(Vehicle, u_20c8) == 0x20c8);
-    static_assert(offsetof(Vehicle, u_20cc) == 0x20cc);
-    static_assert(offsetof(Vehicle, u_20d0) == 0x20d0);
+    static_assert(offsetof(Vehicle, carId) == 0x20a4);
+    static_assert(offsetof(Vehicle, vehicleKind) == 0x20a8);
+    static_assert(offsetof(Vehicle, character) == 0x20ac);
+    static_assert(offsetof(Vehicle, ownerId) == 0x20b0);
+    static_assert(offsetof(Vehicle, playerIndex) == 0x20b4);
+    static_assert(offsetof(Vehicle, carSlot) == 0x20b8);
+    static_assert(offsetof(Vehicle, hasCamera) == 0x20bc);
+    static_assert(offsetof(Vehicle, viewIndex) == 0x20c0);
+    static_assert(offsetof(Vehicle, frameTime) == 0x20c8);
+    static_assert(offsetof(Vehicle, prevFrameTime) == 0x20cc);
+    static_assert(offsetof(Vehicle, idleTime) == 0x20d0);
     static_assert(offsetof(Vehicle, u_20d4) == 0x20d4);
-    static_assert(offsetof(Vehicle, u_20d8) == 0x20d8);
+    static_assert(offsetof(Vehicle, jumpTireSkip) == 0x20d8);
     static_assert(offsetof(Vehicle, u_20dc) == 0x20dc);
-    static_assert(offsetof(Vehicle, u_20e0) == 0x20e0);
-    static_assert(offsetof(Vehicle, u_20e4) == 0x20e4);
-    static_assert(offsetof(Vehicle, u_20e8) == 0x20e8);
-    static_assert(offsetof(Vehicle, u_20f8) == 0x20f8);
-    static_assert(offsetof(Vehicle, u_20fc) == 0x20fc);
-    static_assert(offsetof(Vehicle, u_2100) == 0x2100);
-    static_assert(offsetof(Vehicle, u_2104) == 0x2104);
-    static_assert(offsetof(Vehicle, u_2108) == 0x2108);
-    static_assert(offsetof(Vehicle, u_2109) == 0x2109);
-    static_assert(offsetof(Vehicle, u_210a) == 0x210a);
-    static_assert(offsetof(Vehicle, u_210c) == 0x210c);
-    static_assert(offsetof(Vehicle, u_2110) == 0x2110);
-    static_assert(offsetof(Vehicle, u_2114) == 0x2114);
-    static_assert(offsetof(Vehicle, u_2118) == 0x2118);
-    static_assert(offsetof(Vehicle, u_211c) == 0x211c);
-    static_assert(offsetof(Vehicle, u_2120) == 0x2120);
-    static_assert(offsetof(Vehicle, u_2124) == 0x2124);
-    static_assert(offsetof(Vehicle, u_2134) == 0x2134);
-    static_assert(offsetof(Vehicle, u_2140) == 0x2140);
-    static_assert(offsetof(Vehicle, u_2144) == 0x2144);
-    static_assert(offsetof(Vehicle, u_2148) == 0x2148);
-    static_assert(offsetof(Vehicle, u_214c) == 0x214c);
-    static_assert(offsetof(Vehicle, u_2150) == 0x2150);
-    static_assert(offsetof(Vehicle, u_2154) == 0x2154);
-    static_assert(offsetof(Vehicle, u_2158) == 0x2158);
-    static_assert(offsetof(Vehicle, u_215c) == 0x215c);
-    static_assert(offsetof(Vehicle, u_2160) == 0x2160);
-    static_assert(offsetof(Vehicle, u_2164) == 0x2164);
-    static_assert(offsetof(Vehicle, u_2168) == 0x2168);
-    static_assert(offsetof(Vehicle, u_21d4) == 0x21d4);
+    static_assert(offsetof(Vehicle, noComboTime) == 0x20e0);
+    static_assert(offsetof(Vehicle, uprightTimer) == 0x20e4);
+    static_assert(offsetof(Vehicle, unseenTime) == 0x20e8);
+    static_assert(offsetof(Vehicle, stickTapThreshold) == 0x20f8);
+    static_assert(offsetof(Vehicle, freeHealthTimer) == 0x20fc);
+    static_assert(offsetof(Vehicle, startPoint) == 0x2100);
+    static_assert(offsetof(Vehicle, fieldsSinceSpawn) == 0x2104);
+    static_assert(offsetof(Vehicle, kills) == 0x2108);
+    static_assert(offsetof(Vehicle, deaths) == 0x2109);
+    static_assert(offsetof(Vehicle, damageDealt) == 0x210a);
+    static_assert(offsetof(Vehicle, cheapDriving) == 0x210c);
+    static_assert(offsetof(Vehicle, nearPlayer) == 0x2110);
+    static_assert(offsetof(Vehicle, firedThisFrame) == 0x2114);
+    static_assert(offsetof(Vehicle, reverseAnalogScale) == 0x2118);
+    static_assert(offsetof(Vehicle, brakeAnalogScale) == 0x211c);
+    static_assert(offsetof(Vehicle, throttleAnalogScale) == 0x2120);
+    static_assert(offsetof(Vehicle, turboAnalogScale) == 0x2124);
+    static_assert(offsetof(Vehicle, swapSteering) == 0x2134);
+    static_assert(offsetof(Vehicle, launcherWeapon) == 0x2140);
+    static_assert(offsetof(Vehicle, launcherFireBackward) == 0x2144);
+    static_assert(offsetof(Vehicle, launcherDelayMachineGun) == 0x2148);
+    static_assert(offsetof(Vehicle, launcherDelaySpecial) == 0x214c);
+    static_assert(offsetof(Vehicle, launcherDelayFireMissile) == 0x2150);
+    static_assert(offsetof(Vehicle, launcherDelayHomingMissile) == 0x2154);
+    static_assert(offsetof(Vehicle, launcherDelayGasCan) == 0x2158);
+    static_assert(offsetof(Vehicle, launcherDelaySkillAttack) == 0x215c);
+    static_assert(offsetof(Vehicle, launcherDelayPowerMissile) == 0x2160);
+    static_assert(offsetof(Vehicle, launcherDelayRicochet) == 0x2164);
+    static_assert(offsetof(Vehicle, launcherDelayEnvAttack) == 0x2168);
+    static_assert(offsetof(Vehicle, launcherFireTimer) == 0x21d4);
     static_assert(offsetof(Vehicle, u_21d8) == 0x21d8);
-    static_assert(offsetof(Vehicle, u_21e0) == 0x21e0);
+    static_assert(offsetof(Vehicle, launcherToggleWait) == 0x21e0);
     static_assert(offsetof(Vehicle, u_21e4) == 0x21e4);
-    static_assert(offsetof(Vehicle, u_21e8) == 0x21e8);
+    static_assert(offsetof(Vehicle, launcherBackwardTimer) == 0x21e8);
     static_assert(offsetof(Vehicle, u_21ec) == 0x21ec);
-    static_assert(offsetof(Vehicle, u_21f0) == 0x21f0);
-    static_assert(offsetof(Vehicle, u_21f4) == 0x21f4);
-    static_assert(offsetof(Vehicle, u_21f8) == 0x21f8);
-    static_assert(offsetof(Vehicle, u_21fc) == 0x21fc);
-    static_assert(offsetof(Vehicle, u_2200) == 0x2200);
-    static_assert(offsetof(Vehicle, u_2204) == 0x2204);
-    static_assert(offsetof(Vehicle, u_2208) == 0x2208);
-    static_assert(offsetof(Vehicle, u_220c) == 0x220c);
-    static_assert(offsetof(Vehicle, u_2210) == 0x2210);
-    static_assert(offsetof(Vehicle, u_2214) == 0x2214);
-    static_assert(offsetof(Vehicle, u_2218) == 0x2218);
-    static_assert(offsetof(Vehicle, u_221c) == 0x221c);
-    static_assert(offsetof(Vehicle, u_2220) == 0x2220);
-    static_assert(offsetof(Vehicle, u_2224) == 0x2224);
-    static_assert(offsetof(Vehicle, u_2228) == 0x2228);
-    static_assert(offsetof(Vehicle, u_222c) == 0x222c);
-    static_assert(offsetof(Vehicle, u_2230) == 0x2230);
-    static_assert(offsetof(Vehicle, u_2234) == 0x2234);
-    static_assert(offsetof(Vehicle, u_2238) == 0x2238);
-    static_assert(offsetof(Vehicle, u_2240) == 0x2240);
-    static_assert(offsetof(Vehicle, u_2244) == 0x2244);
-    static_assert(offsetof(Vehicle, u_2248) == 0x2248);
-    static_assert(offsetof(Vehicle, u_224c) == 0x224c);
-    static_assert(offsetof(Vehicle, u_2250) == 0x2250);
-    static_assert(offsetof(Vehicle, u_2254) == 0x2254);
-    static_assert(offsetof(Vehicle, u_2258) == 0x2258);
-    static_assert(offsetof(Vehicle, u_225c) == 0x225c);
-    static_assert(offsetof(Vehicle, u_2260) == 0x2260);
-    static_assert(offsetof(Vehicle, u_2264) == 0x2264);
-    static_assert(offsetof(Vehicle, u_2268) == 0x2268);
-    static_assert(offsetof(Vehicle, u_226c) == 0x226c);
-    static_assert(offsetof(Vehicle, u_2270) == 0x2270);
-    static_assert(offsetof(Vehicle, u_2274) == 0x2274);
-    static_assert(offsetof(Vehicle, u_2278) == 0x2278);
-    static_assert(offsetof(Vehicle, u_227c) == 0x227c);
-    static_assert(offsetof(Vehicle, u_2280) == 0x2280);
-    static_assert(offsetof(Vehicle, u_2284) == 0x2284);
-    static_assert(offsetof(Vehicle, u_2288) == 0x2288);
-    static_assert(offsetof(Vehicle, u_228c) == 0x228c);
-    static_assert(offsetof(Vehicle, u_2290) == 0x2290);
-    static_assert(offsetof(Vehicle, u_2294) == 0x2294);
-    static_assert(offsetof(Vehicle, u_2298) == 0x2298);
-    static_assert(offsetof(Vehicle, u_229c) == 0x229c);
-    static_assert(offsetof(Vehicle, u_22a0) == 0x22a0);
-    static_assert(offsetof(Vehicle, u_22a4) == 0x22a4);
-    static_assert(offsetof(Vehicle, u_22a8) == 0x22a8);
-    static_assert(offsetof(Vehicle, u_22ac) == 0x22ac);
-    static_assert(offsetof(Vehicle, u_22b0) == 0x22b0);
-    static_assert(offsetof(Vehicle, u_22b4) == 0x22b4);
-    static_assert(offsetof(Vehicle, u_22b8) == 0x22b8);
-    static_assert(offsetof(Vehicle, u_22bc) == 0x22bc);
-    static_assert(offsetof(Vehicle, u_22c0) == 0x22c0);
-    static_assert(offsetof(Vehicle, u_22c4) == 0x22c4);
-    static_assert(offsetof(Vehicle, u_22c8) == 0x22c8);
-    static_assert(offsetof(Vehicle, u_22cc) == 0x22cc);
-    static_assert(offsetof(Vehicle, u_22d0) == 0x22d0);
-    static_assert(offsetof(Vehicle, u_22d4) == 0x22d4);
-    static_assert(offsetof(Vehicle, u_22d8) == 0x22d8);
-    static_assert(offsetof(Vehicle, u_22dc) == 0x22dc);
-    static_assert(offsetof(Vehicle, u_22e0) == 0x22e0);
-    static_assert(offsetof(Vehicle, u_22e4) == 0x22e4);
-    static_assert(offsetof(Vehicle, u_2350) == 0x2350);
-    static_assert(offsetof(Vehicle, u_2354) == 0x2354);
-    static_assert(offsetof(Vehicle, u_2358) == 0x2358);
-    static_assert(offsetof(Vehicle, u_235c) == 0x235c);
-    static_assert(offsetof(Vehicle, u_2360) == 0x2360);
-    static_assert(offsetof(Vehicle, u_2364) == 0x2364);
-    static_assert(offsetof(Vehicle, u_2380) == 0x2380);
-    static_assert(offsetof(Vehicle, u_2384) == 0x2384);
-    static_assert(offsetof(Vehicle, u_2394) == 0x2394);
-    static_assert(offsetof(Vehicle, u_2398) == 0x2398);
-    static_assert(offsetof(Vehicle, u_239c) == 0x239c);
-    static_assert(offsetof(Vehicle, u_23a0) == 0x23a0);
-    static_assert(offsetof(Vehicle, u_23a4) == 0x23a4);
-    static_assert(offsetof(Vehicle, u_23a8) == 0x23a8);
-    static_assert(offsetof(Vehicle, u_23ac) == 0x23ac);
-    static_assert(offsetof(Vehicle, u_23b0) == 0x23b0);
-    static_assert(offsetof(Vehicle, u_23b4) == 0x23b4);
-    static_assert(offsetof(Vehicle, u_23b8) == 0x23b8);
-    static_assert(offsetof(Vehicle, u_23bc) == 0x23bc);
-    static_assert(offsetof(Vehicle, u_23c0) == 0x23c0);
-    static_assert(offsetof(Vehicle, u_23d0) == 0x23d0);
-    static_assert(offsetof(Vehicle, u_23d4) == 0x23d4);
-    static_assert(offsetof(Vehicle, u_23d8) == 0x23d8);
-    static_assert(offsetof(Vehicle, u_23e0) == 0x23e0);
-    static_assert(offsetof(Vehicle, u_23e4) == 0x23e4);
-    static_assert(offsetof(Vehicle, u_2430) == 0x2430);
-    static_assert(offsetof(Vehicle, u_2434) == 0x2434);
-    static_assert(offsetof(Vehicle, u_2438) == 0x2438);
-    static_assert(offsetof(Vehicle, u_243c) == 0x243c);
-    static_assert(offsetof(Vehicle, u_2440) == 0x2440);
-    static_assert(offsetof(Vehicle, u_2448) == 0x2448);
-    static_assert(offsetof(Vehicle, u_247c) == 0x247c);
-    static_assert(offsetof(Vehicle, u_2480) == 0x2480);
-    static_assert(offsetof(Vehicle, u_2484) == 0x2484);
-    static_assert(offsetof(Vehicle, u_2488) == 0x2488);
-    static_assert(offsetof(Vehicle, u_248c) == 0x248c);
-    static_assert(offsetof(Vehicle, u_2490) == 0x2490);
-    static_assert(offsetof(Vehicle, u_2494) == 0x2494);
-    static_assert(offsetof(Vehicle, u_2498) == 0x2498);
-    static_assert(offsetof(Vehicle, u_24b0) == 0x24b0);
-    static_assert(offsetof(Vehicle, u_24b4) == 0x24b4);
-    static_assert(offsetof(Vehicle, u_24b8) == 0x24b8);
-    static_assert(offsetof(Vehicle, u_24bc) == 0x24bc);
-    static_assert(offsetof(Vehicle, u_24c0) == 0x24c0);
-    static_assert(offsetof(Vehicle, u_24c4) == 0x24c4);
-    static_assert(offsetof(Vehicle, u_24cc) == 0x24cc);
-    static_assert(offsetof(Vehicle, u_24d0) == 0x24d0);
-    static_assert(offsetof(Vehicle, u_2504) == 0x2504);
-    static_assert(offsetof(Vehicle, u_2508) == 0x2508);
-    static_assert(offsetof(Vehicle, u_2770) == 0x2770);
-    static_assert(offsetof(Vehicle, u_2774) == 0x2774);
-    static_assert(offsetof(Vehicle, u_2778) == 0x2778);
-    static_assert(offsetof(Vehicle, u_277c) == 0x277c);
-    static_assert(offsetof(Vehicle, u_2780) == 0x2780);
-    static_assert(offsetof(Vehicle, u_2784) == 0x2784);
-    static_assert(offsetof(Vehicle, u_2788) == 0x2788);
-    static_assert(offsetof(Vehicle, u_278c) == 0x278c);
-    static_assert(offsetof(Vehicle, u_2790) == 0x2790);
-    static_assert(offsetof(Vehicle, u_2794) == 0x2794);
-    static_assert(offsetof(Vehicle, u_2798) == 0x2798);
-    static_assert(offsetof(Vehicle, u_279c) == 0x279c);
-    static_assert(offsetof(Vehicle, u_27a0) == 0x27a0);
-    static_assert(offsetof(Vehicle, u_27a4) == 0x27a4);
-    static_assert(offsetof(Vehicle, u_27a8) == 0x27a8);
-    static_assert(offsetof(Vehicle, u_27ac) == 0x27ac);
-    static_assert(offsetof(Vehicle, u_27b0) == 0x27b0);
-    static_assert(offsetof(Vehicle, u_27b4) == 0x27b4);
-    static_assert(offsetof(Vehicle, u_27b8) == 0x27b8);
-    static_assert(offsetof(Vehicle, u_27bc) == 0x27bc);
-    static_assert(offsetof(Vehicle, u_27c0) == 0x27c0);
-    static_assert(offsetof(Vehicle, u_27c4) == 0x27c4);
-    static_assert(offsetof(Vehicle, u_27c8) == 0x27c8);
-    static_assert(offsetof(Vehicle, u_27cc) == 0x27cc);
-    static_assert(offsetof(Vehicle, u_27d0) == 0x27d0);
-    static_assert(offsetof(Vehicle, u_27d4) == 0x27d4);
-    static_assert(offsetof(Vehicle, u_27d8) == 0x27d8);
-    static_assert(offsetof(Vehicle, u_27dc) == 0x27dc);
-    static_assert(offsetof(Vehicle, u_27e0) == 0x27e0);
-    static_assert(offsetof(Vehicle, u_27e4) == 0x27e4);
-    static_assert(offsetof(Vehicle, u_27e8) == 0x27e8);
-    static_assert(offsetof(Vehicle, u_27ec) == 0x27ec);
-    static_assert(offsetof(Vehicle, u_27f0) == 0x27f0);
-    static_assert(offsetof(Vehicle, u_27f4) == 0x27f4);
-    static_assert(offsetof(Vehicle, u_27f8) == 0x27f8);
-    static_assert(offsetof(Vehicle, u_27fc) == 0x27fc);
-    static_assert(offsetof(Vehicle, u_2800) == 0x2800);
-    static_assert(offsetof(Vehicle, u_2804) == 0x2804);
-    static_assert(offsetof(Vehicle, u_2820) == 0x2820);
-    static_assert(offsetof(Vehicle, u_2824) == 0x2824);
-    static_assert(offsetof(Vehicle, u_2828) == 0x2828);
+    static_assert(offsetof(Vehicle, animRequestPending) == 0x21f0);
+    static_assert(offsetof(Vehicle, animRequestDelay) == 0x21f4);
+    static_assert(offsetof(Vehicle, animRequestWeapon) == 0x21f8);
+    static_assert(offsetof(Vehicle, specialReadyFrames) == 0x21fc);
+    static_assert(offsetof(Vehicle, specialRecover) == 0x2200);
+    static_assert(offsetof(Vehicle, specialRecoverTimer) == 0x2204);
+    static_assert(offsetof(Vehicle, chargerCharging) == 0x2208);
+    static_assert(offsetof(Vehicle, chargerCharge) == 0x220c);
+    static_assert(offsetof(Vehicle, chargerChargeMax) == 0x2210);
+    static_assert(offsetof(Vehicle, energy) == 0x2214);
+    static_assert(offsetof(Vehicle, energyMax) == 0x2218);
+    static_assert(offsetof(Vehicle, machineGunShotTimer) == 0x221c);
+    static_assert(offsetof(Vehicle, machineGunHeat) == 0x2220);
+    static_assert(offsetof(Vehicle, machineGunHeatMax) == 0x2224);
+    static_assert(offsetof(Vehicle, machineGunOverheated) == 0x2228);
+    static_assert(offsetof(Vehicle, machineGunBarrelPaused) == 0x222c);
+    static_assert(offsetof(Vehicle, muzzleToggle) == 0x2230);
+    static_assert(offsetof(Vehicle, megaGunsCheat) == 0x2234);
+    static_assert(offsetof(Vehicle, weaponVariant0) == 0x2238);
+    static_assert(offsetof(Vehicle, weaponVariant2) == 0x2240);
+    static_assert(offsetof(Vehicle, weaponVariant3) == 0x2244);
+    static_assert(offsetof(Vehicle, weaponVariant4) == 0x2248);
+    static_assert(offsetof(Vehicle, weaponVariant5) == 0x224c);
+    static_assert(offsetof(Vehicle, weaponVariant6) == 0x2250);
+    static_assert(offsetof(Vehicle, weaponVariant7) == 0x2254);
+    static_assert(offsetof(Vehicle, weaponVariant8) == 0x2258);
+    static_assert(offsetof(Vehicle, weaponVariant9) == 0x225c);
+    static_assert(offsetof(Vehicle, weaponVariant10) == 0x2260);
+    static_assert(offsetof(Vehicle, weaponVariant11) == 0x2264);
+    static_assert(offsetof(Vehicle, weaponVariant12) == 0x2268);
+    static_assert(offsetof(Vehicle, weaponVariant13) == 0x226c);
+    static_assert(offsetof(Vehicle, weaponVariant14) == 0x2270);
+    static_assert(offsetof(Vehicle, weaponVariant15) == 0x2274);
+    static_assert(offsetof(Vehicle, weaponVariant16) == 0x2278);
+    static_assert(offsetof(Vehicle, weaponVariant17) == 0x227c);
+    static_assert(offsetof(Vehicle, weaponVariant18) == 0x2280);
+    static_assert(offsetof(Vehicle, weaponVariant19) == 0x2284);
+    static_assert(offsetof(Vehicle, weaponVariant20) == 0x2288);
+    static_assert(offsetof(Vehicle, weaponVariant21) == 0x228c);
+    static_assert(offsetof(Vehicle, weaponVariant22) == 0x2290);
+    static_assert(offsetof(Vehicle, weaponVariant23) == 0x2294);
+    static_assert(offsetof(Vehicle, weaponVariant24) == 0x2298);
+    static_assert(offsetof(Vehicle, weaponVariant25) == 0x229c);
+    static_assert(offsetof(Vehicle, weaponVariant26) == 0x22a0);
+    static_assert(offsetof(Vehicle, weaponVariant27) == 0x22a4);
+    static_assert(offsetof(Vehicle, weaponVariant28) == 0x22a8);
+    static_assert(offsetof(Vehicle, weaponVariant29) == 0x22ac);
+    static_assert(offsetof(Vehicle, weaponVariant30) == 0x22b0);
+    static_assert(offsetof(Vehicle, weaponVariant31) == 0x22b4);
+    static_assert(offsetof(Vehicle, weaponVariant32) == 0x22b8);
+    static_assert(offsetof(Vehicle, weaponVariant33) == 0x22bc);
+    static_assert(offsetof(Vehicle, weaponVariant34) == 0x22c0);
+    static_assert(offsetof(Vehicle, weaponAmmo0) == 0x22c4);
+    static_assert(offsetof(Vehicle, weaponAmmo1) == 0x22c8);
+    static_assert(offsetof(Vehicle, weaponAmmo2) == 0x22cc);
+    static_assert(offsetof(Vehicle, weaponAmmo3) == 0x22d0);
+    static_assert(offsetof(Vehicle, weaponAmmo4) == 0x22d4);
+    static_assert(offsetof(Vehicle, weaponAmmo5) == 0x22d8);
+    static_assert(offsetof(Vehicle, weaponAmmo6) == 0x22dc);
+    static_assert(offsetof(Vehicle, weaponAmmo7) == 0x22e0);
+    static_assert(offsetof(Vehicle, weaponAmmo8) == 0x22e4);
+    static_assert(offsetof(Vehicle, launcherDisabled) == 0x2350);
+    static_assert(offsetof(Vehicle, skillShotCharging) == 0x2354);
+    static_assert(offsetof(Vehicle, skillReticleTimer) == 0x2358);
+    static_assert(offsetof(Vehicle, skillTargetInReticle) == 0x235c);
+    static_assert(offsetof(Vehicle, skillInsideTime) == 0x2360);
+    static_assert(offsetof(Vehicle, skillInsideTimeMax) == 0x2364);
+    static_assert(offsetof(Vehicle, satellitesOut) == 0x2380);
+    static_assert(offsetof(Vehicle, satelliteIndex) == 0x2384);
+    static_assert(offsetof(Vehicle, weaponReticle) == 0x2394);
+    static_assert(offsetof(Vehicle, zoomiesActive) == 0x2398);
+    static_assert(offsetof(Vehicle, zoomieFrames) == 0x239c);
+    static_assert(offsetof(Vehicle, envAttackRunning) == 0x23a0);
+    static_assert(offsetof(Vehicle, envAttackTimer) == 0x23a4);
+    static_assert(offsetof(Vehicle, gasCanOut) == 0x23a8);
+    static_assert(offsetof(Vehicle, gasCan) == 0x23ac);
+    static_assert(offsetof(Vehicle, gasCanDrop) == 0x23b0);
+    static_assert(offsetof(Vehicle, specialRechargeTimer) == 0x23b4);
+    static_assert(offsetof(Vehicle, specialRechargeMax) == 0x23b8);
+    static_assert(offsetof(Vehicle, specialActive) == 0x23bc);
+    static_assert(offsetof(Vehicle, specialTimer) == 0x23c0);
+    static_assert(offsetof(Vehicle, turretAngleX) == 0x23d0);
+    static_assert(offsetof(Vehicle, turretAngleY) == 0x23d4);
+    static_assert(offsetof(Vehicle, turretAngleZ) == 0x23d8);
+    static_assert(offsetof(Vehicle, turretNode_23e0) == 0x23e0);
+    static_assert(offsetof(Vehicle, towCableNode) == 0x23e4);
+    static_assert(offsetof(Vehicle, specialSwitchNode) == 0x2430);
+    static_assert(offsetof(Vehicle, specialTarget) == 0x2434);
+    static_assert(offsetof(Vehicle, specialAimCs) == 0x2438);
+    static_assert(offsetof(Vehicle, sweetToothArmed) == 0x243c);
+    static_assert(offsetof(Vehicle, sweetToothFolding) == 0x2440);
+    static_assert(offsetof(Vehicle, specialPartDelay) == 0x2448);
+    static_assert(offsetof(Vehicle, derbyArcSide) == 0x247c);
+    static_assert(offsetof(Vehicle, derbyArcTimer) == 0x2480);
+    static_assert(offsetof(Vehicle, derbyIdleArcAngle) == 0x2484);
+    static_assert(offsetof(Vehicle, towHookReady) == 0x2488);
+    static_assert(offsetof(Vehicle, towHook) == 0x248c);
+    static_assert(offsetof(Vehicle, towCableEndX) == 0x2490);
+    static_assert(offsetof(Vehicle, towCableEndY) == 0x2494);
+    static_assert(offsetof(Vehicle, towCableEndZ) == 0x2498);
+    static_assert(offsetof(Vehicle, wreckingBallOut) == 0x24b0);
+    static_assert(offsetof(Vehicle, copLaserOnTarget) == 0x24b4);
+    static_assert(offsetof(Vehicle, lockedOn) == 0x24b8);
+    static_assert(offsetof(Vehicle, targeted) == 0x24bc);
+    static_assert(offsetof(Vehicle, taxiForceFire) == 0x24c0);
+    static_assert(offsetof(Vehicle, hearseGunPopup) == 0x24c4);
+    static_assert(offsetof(Vehicle, shadowOut) == 0x24cc);
+    static_assert(offsetof(Vehicle, shadowWeapon) == 0x24d0);
+    static_assert(offsetof(Vehicle, salvoStamp) == 0x2504);
+    static_assert(offsetof(Vehicle, salvoHits) == 0x2508);
+    static_assert(offsetof(Vehicle, weaponNode0) == 0x2770);
+    static_assert(offsetof(Vehicle, weaponNode1) == 0x2774);
+    static_assert(offsetof(Vehicle, weaponNode2) == 0x2778);
+    static_assert(offsetof(Vehicle, weaponNode3) == 0x277c);
+    static_assert(offsetof(Vehicle, weaponNode4) == 0x2780);
+    static_assert(offsetof(Vehicle, weaponNode5) == 0x2784);
+    static_assert(offsetof(Vehicle, weaponNode6) == 0x2788);
+    static_assert(offsetof(Vehicle, weaponNode7) == 0x278c);
+    static_assert(offsetof(Vehicle, weaponNode8) == 0x2790);
+    static_assert(offsetof(Vehicle, weaponNode9) == 0x2794);
+    static_assert(offsetof(Vehicle, weaponNode10) == 0x2798);
+    static_assert(offsetof(Vehicle, weaponNode11) == 0x279c);
+    static_assert(offsetof(Vehicle, weaponNode12) == 0x27a0);
+    static_assert(offsetof(Vehicle, weaponNode13) == 0x27a4);
+    static_assert(offsetof(Vehicle, weaponNode14) == 0x27a8);
+    static_assert(offsetof(Vehicle, weaponNode15) == 0x27ac);
+    static_assert(offsetof(Vehicle, weaponNode16) == 0x27b0);
+    static_assert(offsetof(Vehicle, weaponNode17) == 0x27b4);
+    static_assert(offsetof(Vehicle, weaponNode18) == 0x27b8);
+    static_assert(offsetof(Vehicle, weaponNode19) == 0x27bc);
+    static_assert(offsetof(Vehicle, weaponNode20) == 0x27c0);
+    static_assert(offsetof(Vehicle, weaponNode21) == 0x27c4);
+    static_assert(offsetof(Vehicle, weaponNode22) == 0x27c8);
+    static_assert(offsetof(Vehicle, weaponNode23) == 0x27cc);
+    static_assert(offsetof(Vehicle, weaponNode24) == 0x27d0);
+    static_assert(offsetof(Vehicle, weaponNode25) == 0x27d4);
+    static_assert(offsetof(Vehicle, weaponNode26) == 0x27d8);
+    static_assert(offsetof(Vehicle, weaponNode27) == 0x27dc);
+    static_assert(offsetof(Vehicle, weaponNode28) == 0x27e0);
+    static_assert(offsetof(Vehicle, weaponNode29) == 0x27e4);
+    static_assert(offsetof(Vehicle, weaponNode30) == 0x27e8);
+    static_assert(offsetof(Vehicle, weaponNode31) == 0x27ec);
+    static_assert(offsetof(Vehicle, weaponNode32) == 0x27f0);
+    static_assert(offsetof(Vehicle, weaponNode33) == 0x27f4);
+    static_assert(offsetof(Vehicle, weaponNode34) == 0x27f8);
+    static_assert(offsetof(Vehicle, specialFx) == 0x27fc);
+    static_assert(offsetof(Vehicle, specialHitFx) == 0x2800);
+    static_assert(offsetof(Vehicle, warningShots) == 0x2804);
+    static_assert(offsetof(Vehicle, launcherSoundSkillStamp) == 0x2820);
+    static_assert(offsetof(Vehicle, launcherSoundChargerStamp) == 0x2824);
+    static_assert(offsetof(Vehicle, launcherSoundRockStamp) == 0x2828);
     static_assert(offsetof(Vehicle, u_282c) == 0x282c);
     static_assert(offsetof(Vehicle, u_2830) == 0x2830);
-    static_assert(offsetof(Vehicle, u_2834) == 0x2834);
-    static_assert(offsetof(Vehicle, u_2838) == 0x2838);
-    static_assert(offsetof(Vehicle, u_283c) == 0x283c);
-    static_assert(offsetof(Vehicle, u_2840) == 0x2840);
-    static_assert(offsetof(Vehicle, u_2844) == 0x2844);
-    static_assert(offsetof(Vehicle, u_284c) == 0x284c);
-    static_assert(offsetof(Vehicle, u_2850) == 0x2850);
-    static_assert(offsetof(Vehicle, u_2854) == 0x2854);
-    static_assert(offsetof(Vehicle, u_2858) == 0x2858);
-    static_assert(offsetof(Vehicle, u_285c) == 0x285c);
-    static_assert(offsetof(Vehicle, u_2860) == 0x2860);
-    static_assert(offsetof(Vehicle, u_2864) == 0x2864);
-    static_assert(offsetof(Vehicle, u_2868) == 0x2868);
-    static_assert(offsetof(Vehicle, u_286c) == 0x286c);
-    static_assert(offsetof(Vehicle, u_2870) == 0x2870);
-    static_assert(offsetof(Vehicle, u_2874) == 0x2874);
-    static_assert(offsetof(Vehicle, u_287c) == 0x287c);
-    static_assert(offsetof(Vehicle, u_2880) == 0x2880);
-    static_assert(offsetof(Vehicle, u_2884) == 0x2884);
-    static_assert(offsetof(Vehicle, u_2888) == 0x2888);
-    static_assert(offsetof(Vehicle, u_288c) == 0x288c);
-    static_assert(offsetof(Vehicle, u_2890) == 0x2890);
-    static_assert(offsetof(Vehicle, u_2894) == 0x2894);
-    static_assert(offsetof(Vehicle, u_289c) == 0x289c);
-    static_assert(offsetof(Vehicle, u_28a0) == 0x28a0);
+    static_assert(offsetof(Vehicle, launcherSoundReticleLoop) == 0x2834);
+    static_assert(offsetof(Vehicle, launcherSoundInsideLoop) == 0x2838);
+    static_assert(offsetof(Vehicle, launcherSoundIncomingLoop) == 0x283c);
+    static_assert(offsetof(Vehicle, launcherSoundChargeUpLoop) == 0x2840);
+    static_assert(offsetof(Vehicle, launcherSoundOverchargeLoop) == 0x2844);
+    static_assert(offsetof(Vehicle, launcherSoundTankCarTorchLoop) == 0x284c);
+    static_assert(offsetof(Vehicle, launcherSoundFoldOutLoop) == 0x2850);
+    static_assert(offsetof(Vehicle, launcherSoundFoldInLoop) == 0x2854);
+    static_assert(offsetof(Vehicle, launcherSoundFoldInEmptyLoop) == 0x2858);
+    static_assert(offsetof(Vehicle, launcherSoundMinionTorchLoop) == 0x285c);
+    static_assert(offsetof(Vehicle, launcherSoundTankerTorchLoop) == 0x2860);
+    static_assert(offsetof(Vehicle, launcherSoundAxleLoop) == 0x2864);
+    static_assert(offsetof(Vehicle, launcherSoundShockwaveA0) == 0x2868);
+    static_assert(offsetof(Vehicle, launcherSoundShockwaveA1) == 0x286c);
+    static_assert(offsetof(Vehicle, launcherSoundShockwaveB0) == 0x2870);
+    static_assert(offsetof(Vehicle, launcherSoundShockwaveB1) == 0x2874);
+    static_assert(offsetof(Vehicle, launcherSoundSweetSpecialLoop) == 0x287c);
+    static_assert(offsetof(Vehicle, launcherSoundLaserLoop) == 0x2880);
+    static_assert(offsetof(Vehicle, launcherSoundGunLoop) == 0x2884);
+    static_assert(offsetof(Vehicle, launcherSoundDerbyLoop) == 0x2888);
+    static_assert(offsetof(Vehicle, launcherSoundDerbyArcLoop) == 0x288c);
+    static_assert(offsetof(Vehicle, launcherSoundDerbySpecialLoop) == 0x2890);
+    static_assert(offsetof(Vehicle, launcherSoundDerbySpecialArcLoop) == 0x2894);
+    static_assert(offsetof(Vehicle, launcherSoundShockwaveAStamp) == 0x289c);
+    static_assert(offsetof(Vehicle, launcherSoundShockwaveBStamp) == 0x28a0);
     static_assert(offsetof(Vehicle, u_28a4) == 0x28a4);
-    static_assert(offsetof(Vehicle, u_28a8) == 0x28a8);
-    static_assert(offsetof(Vehicle, u_28ac) == 0x28ac);
-    static_assert(offsetof(Vehicle, u_28b0) == 0x28b0);
-    static_assert(offsetof(Vehicle, u_28b4) == 0x28b4);
-    static_assert(offsetof(Vehicle, u_28b8) == 0x28b8);
-    static_assert(offsetof(Vehicle, u_28c0) == 0x28c0);
-    static_assert(offsetof(Vehicle, u_28ec) == 0x28ec);
-    static_assert(offsetof(Vehicle, u_28f4) == 0x28f4);
-    static_assert(offsetof(Vehicle, u_28f8) == 0x28f8);
-    static_assert(offsetof(Vehicle, u_28fc) == 0x28fc);
-    static_assert(offsetof(Vehicle, u_2900) == 0x2900);
-    static_assert(offsetof(Vehicle, u_2958) == 0x2958);
-    static_assert(offsetof(Vehicle, u_295c) == 0x295c);
-    static_assert(offsetof(Vehicle, u_2974) == 0x2974);
-    static_assert(offsetof(Vehicle, u_2980) == 0x2980);
-    static_assert(offsetof(Vehicle, u_298c) == 0x298c);
-    static_assert(offsetof(Vehicle, u_2998) == 0x2998);
-    static_assert(offsetof(Vehicle, u_29a4) == 0x29a4);
-    static_assert(offsetof(Vehicle, u_29bc) == 0x29bc);
-    static_assert(offsetof(Vehicle, u_29e0) == 0x29e0);
-    static_assert(offsetof(Vehicle, u_2b10) == 0x2b10);
-    static_assert(offsetof(Vehicle, u_2b1c) == 0x2b1c);
-    static_assert(offsetof(Vehicle, u_2b20) == 0x2b20);
-    static_assert(offsetof(Vehicle, u_2b24) == 0x2b24);
+    static_assert(offsetof(Vehicle, launcherSoundSweetStamp) == 0x28a8);
+    static_assert(offsetof(Vehicle, launcherSoundLauncher) == 0x28ac);
+    static_assert(offsetof(Vehicle, animSoundHandle) == 0x28b0);
+    static_assert(offsetof(Vehicle, animSoundFrame) == 0x28b4);
+    static_assert(offsetof(Vehicle, animSoundKind) == 0x28b8);
+    static_assert(offsetof(Vehicle, animSoundActive) == 0x28c0);
+    static_assert(offsetof(Vehicle, animSoundAnim0) == 0x28ec);
+    static_assert(offsetof(Vehicle, animSoundAnim2) == 0x28f4);
+    static_assert(offsetof(Vehicle, animSoundFramePtr) == 0x28f8);
+    static_assert(offsetof(Vehicle, animSoundVehicle) == 0x28fc);
+    static_assert(offsetof(Vehicle, animSoundArticTable) == 0x2900);
+    static_assert(offsetof(Vehicle, lastExplosionField) == 0x2958);
+    static_assert(offsetof(Vehicle, lastExplosionWeapon) == 0x295c);
+    static_assert(offsetof(Vehicle, weaponAnim1Word2) == 0x2974);
+    static_assert(offsetof(Vehicle, weaponAnim2Word2) == 0x2980);
+    static_assert(offsetof(Vehicle, weaponAnim3Word2) == 0x298c);
+    static_assert(offsetof(Vehicle, weaponAnim4Word2) == 0x2998);
+    static_assert(offsetof(Vehicle, weaponAnim5Word2) == 0x29a4);
+    static_assert(offsetof(Vehicle, weaponAnim7Word2) == 0x29bc);
+    static_assert(offsetof(Vehicle, weaponAnim10Word2) == 0x29e0);
+    static_assert(offsetof(Vehicle, cloakFx) == 0x2b10);
+    static_assert(offsetof(Vehicle, shieldSound) == 0x2b1c);
+    static_assert(offsetof(Vehicle, rainSheltered) == 0x2b20);
+    static_assert(offsetof(Vehicle, soundHornStamp) == 0x2b24);
     static_assert(offsetof(Vehicle, u_2b28) == 0x2b28);
     static_assert(offsetof(Vehicle, u_2b2c) == 0x2b2c);
     static_assert(offsetof(Vehicle, u_2b30) == 0x2b30);
-    static_assert(offsetof(Vehicle, u_2b34) == 0x2b34);
-    static_assert(offsetof(Vehicle, u_2b38) == 0x2b38);
-    static_assert(offsetof(Vehicle, u_2b3c) == 0x2b3c);
-    static_assert(offsetof(Vehicle, u_2b40) == 0x2b40);
+    static_assert(offsetof(Vehicle, soundThrottle) == 0x2b34);
+    static_assert(offsetof(Vehicle, soundContactStamp) == 0x2b38);
+    static_assert(offsetof(Vehicle, soundExplosionStamp) == 0x2b3c);
+    static_assert(offsetof(Vehicle, soundEngineCheckCountdown) == 0x2b40);
     static_assert(offsetof(Vehicle, u_2b44) == 0x2b44);
-    static_assert(offsetof(Vehicle, u_2b48) == 0x2b48);
-    static_assert(offsetof(Vehicle, u_2b50) == 0x2b50);
-    static_assert(offsetof(Vehicle, u_2b54) == 0x2b54);
-    static_assert(offsetof(Vehicle, u_2b58) == 0x2b58);
-    static_assert(offsetof(Vehicle, u_2b5c) == 0x2b5c);
-    static_assert(offsetof(Vehicle, u_2b60) == 0x2b60);
-    static_assert(offsetof(Vehicle, u_2b64) == 0x2b64);
-    static_assert(offsetof(Vehicle, u_2b68) == 0x2b68);
-    static_assert(offsetof(Vehicle, u_2b6c) == 0x2b6c);
-    static_assert(offsetof(Vehicle, u_2b70) == 0x2b70);
-    static_assert(offsetof(Vehicle, u_2b74) == 0x2b74);
-    static_assert(offsetof(Vehicle, u_2b78) == 0x2b78);
-    static_assert(offsetof(Vehicle, u_2b7c) == 0x2b7c);
-    static_assert(offsetof(Vehicle, u_2b80) == 0x2b80);
+    static_assert(offsetof(Vehicle, soundOutOfTurboState) == 0x2b48);
+    static_assert(offsetof(Vehicle, soundMinionLevelLoop) == 0x2b50);
+    static_assert(offsetof(Vehicle, soundContactLoop) == 0x2b54);
+    static_assert(offsetof(Vehicle, soundRoofLoop) == 0x2b58);
+    static_assert(offsetof(Vehicle, soundRoofBossLoop) == 0x2b5c);
+    static_assert(offsetof(Vehicle, soundIdleLoop) == 0x2b60);
+    static_assert(offsetof(Vehicle, soundEngineLoop) == 0x2b64);
+    static_assert(offsetof(Vehicle, soundHighLoop) == 0x2b68);
+    static_assert(offsetof(Vehicle, soundRevLoop) == 0x2b6c);
+    static_assert(offsetof(Vehicle, soundTurboLoop0) == 0x2b70);
+    static_assert(offsetof(Vehicle, soundTurboLoop1) == 0x2b74);
+    static_assert(offsetof(Vehicle, soundTurboLoop2) == 0x2b78);
+    static_assert(offsetof(Vehicle, soundHornLoop) == 0x2b7c);
+    static_assert(offsetof(Vehicle, soundSkidLoop) == 0x2b80);
     static_assert(offsetof(Vehicle, u_2b84) == 0x2b84);
     static_assert(offsetof(Vehicle, u_2b88) == 0x2b88);
     static_assert(offsetof(Vehicle, u_2b8c) == 0x2b8c);
-    static_assert(offsetof(Vehicle, u_2b94) == 0x2b94);
-    static_assert(offsetof(Vehicle, u_2b98) == 0x2b98);
-    static_assert(offsetof(Vehicle, u_2b9c) == 0x2b9c);
-    static_assert(offsetof(Vehicle, u_2ba0) == 0x2ba0);
-    static_assert(offsetof(Vehicle, u_2ba4) == 0x2ba4);
-    static_assert(offsetof(Vehicle, u_2ba8) == 0x2ba8);
-    static_assert(offsetof(Vehicle, u_2bac) == 0x2bac);
-    static_assert(offsetof(Vehicle, u_2bb0) == 0x2bb0);
+    static_assert(offsetof(Vehicle, soundCloakLoop) == 0x2b94);
+    static_assert(offsetof(Vehicle, soundAxleSmashLoop) == 0x2b98);
+    static_assert(offsetof(Vehicle, soundFenceLoop) == 0x2b9c);
+    static_assert(offsetof(Vehicle, soundLandingPending) == 0x2ba0);
+    static_assert(offsetof(Vehicle, soundPrevState) == 0x2ba4);
+    static_assert(offsetof(Vehicle, soundTurboStartStamp) == 0x2ba8);
+    static_assert(offsetof(Vehicle, soundTurboStopStamp) == 0x2bac);
+    static_assert(offsetof(Vehicle, soundSkidSurface) == 0x2bb0);
     static_assert(offsetof(Vehicle, u_2bb4) == 0x2bb4);
-    static_assert(offsetof(Vehicle, u_2bb8) == 0x2bb8);
-    static_assert(offsetof(Vehicle, u_2bbc) == 0x2bbc);
-    static_assert(offsetof(Vehicle, u_2bc0) == 0x2bc0);
-    static_assert(offsetof(Vehicle, u_2bc4) == 0x2bc4);
-    static_assert(offsetof(Vehicle, u_2bc8) == 0x2bc8);
-    static_assert(offsetof(Vehicle, u_2bcc) == 0x2bcc);
-    static_assert(offsetof(Vehicle, u_2bd0) == 0x2bd0);
-    static_assert(offsetof(Vehicle, u_2bd4) == 0x2bd4);
-    static_assert(offsetof(Vehicle, u_2bd8) == 0x2bd8);
-    static_assert(offsetof(Vehicle, u_2bdc) == 0x2bdc);
-    static_assert(offsetof(Vehicle, u_2be0) == 0x2be0);
-    static_assert(offsetof(Vehicle, u_2be4) == 0x2be4);
-    static_assert(offsetof(Vehicle, u_2be8) == 0x2be8);
-    static_assert(offsetof(Vehicle, u_2bec) == 0x2bec);
-    static_assert(offsetof(Vehicle, u_2bf0) == 0x2bf0);
-    static_assert(offsetof(Vehicle, u_2bf4) == 0x2bf4);
-    static_assert(offsetof(Vehicle, u_2bf8) == 0x2bf8);
+    static_assert(offsetof(Vehicle, soundCollisionStamp) == 0x2bb8);
+    static_assert(offsetof(Vehicle, soundPitchWobbling) == 0x2bbc);
+    static_assert(offsetof(Vehicle, soundPitch) == 0x2bc0);
+    static_assert(offsetof(Vehicle, soundIdleCFVel) == 0x2bc4);
+    static_assert(offsetof(Vehicle, soundMidFirstCFVel) == 0x2bc8);
+    static_assert(offsetof(Vehicle, soundMidSecondCFVel) == 0x2bcc);
+    static_assert(offsetof(Vehicle, soundHighFirstCFVel) == 0x2bd0);
+    static_assert(offsetof(Vehicle, soundSpeedVarRange) == 0x2bd4);
+    static_assert(offsetof(Vehicle, soundSpeedVarRate) == 0x2bd8);
+    static_assert(offsetof(Vehicle, soundWobbleAim) == 0x2bdc);
+    static_assert(offsetof(Vehicle, soundWobbleStep) == 0x2be0);
+    static_assert(offsetof(Vehicle, soundAirborne) == 0x2be4);
+    static_assert(offsetof(Vehicle, soundAirStamp) == 0x2be8);
+    static_assert(offsetof(Vehicle, soundIdleAnimStamp) == 0x2bec);
+    static_assert(offsetof(Vehicle, soundIdleAnimInterval) == 0x2bf0);
+    static_assert(offsetof(Vehicle, soundSemiHitStamp) == 0x2bf4);
+    static_assert(offsetof(Vehicle, soundIdleAnimArmed) == 0x2bf8);
     static_assert(offsetof(Vehicle, u_2bfc) == 0x2bfc);
-    static_assert(offsetof(Vehicle, u_2c04) == 0x2c04);
-    static_assert(offsetof(Vehicle, u_2c08) == 0x2c08);
-    static_assert(offsetof(Vehicle, u_2c0c) == 0x2c0c);
-    static_assert(offsetof(Vehicle, u_2c10) == 0x2c10);
-    static_assert(offsetof(Vehicle, u_2c14) == 0x2c14);
-    static_assert(offsetof(Vehicle, u_2c1c) == 0x2c1c);
-    static_assert(offsetof(Vehicle, u_2c20) == 0x2c20);
-    static_assert(offsetof(Vehicle, u_2c24) == 0x2c24);
-    static_assert(offsetof(Vehicle, u_2c28) == 0x2c28);
-    static_assert(offsetof(Vehicle, u_2c2c) == 0x2c2c);
-    static_assert(offsetof(Vehicle, u_2c34) == 0x2c34);
-    static_assert(offsetof(Vehicle, u_2c38) == 0x2c38);
-    static_assert(offsetof(Vehicle, u_2c3c) == 0x2c3c);
-    static_assert(offsetof(Vehicle, u_2c4c) == 0x2c4c);
-    static_assert(offsetof(Vehicle, u_2c50) == 0x2c50);
-    static_assert(offsetof(Vehicle, u_2c54) == 0x2c54);
-    static_assert(offsetof(Vehicle, u_2c58) == 0x2c58);
-    static_assert(offsetof(Vehicle, u_2c5c) == 0x2c5c);
-    static_assert(offsetof(Vehicle, u_2c60) == 0x2c60);
-    static_assert(offsetof(Vehicle, u_2c64) == 0x2c64);
-    static_assert(offsetof(Vehicle, u_2c68) == 0x2c68);
-    static_assert(offsetof(Vehicle, u_2c6c) == 0x2c6c);
-    static_assert(offsetof(Vehicle, u_2c70) == 0x2c70);
-    static_assert(offsetof(Vehicle, u_2c74) == 0x2c74);
-    static_assert(offsetof(Vehicle, u_2c78) == 0x2c78);
-    static_assert(offsetof(Vehicle, u_2c7c) == 0x2c7c);
-    static_assert(offsetof(Vehicle, u_2c80) == 0x2c80);
-    static_assert(offsetof(Vehicle, u_2c84) == 0x2c84);
-    static_assert(offsetof(Vehicle, u_2c88) == 0x2c88);
-    static_assert(offsetof(Vehicle, u_2c8c) == 0x2c8c);
-    static_assert(offsetof(Vehicle, u_2c90) == 0x2c90);
-    static_assert(offsetof(Vehicle, u_2c94) == 0x2c94);
-    static_assert(offsetof(Vehicle, u_2c98) == 0x2c98);
-    static_assert(offsetof(Vehicle, u_2c9c) == 0x2c9c);
-    static_assert(offsetof(Vehicle, u_2ca0) == 0x2ca0);
-    static_assert(offsetof(Vehicle, u_2ca4) == 0x2ca4);
-    static_assert(offsetof(Vehicle, u_2ca8) == 0x2ca8);
-    static_assert(offsetof(Vehicle, u_2cac) == 0x2cac);
-    static_assert(offsetof(Vehicle, u_2cb0) == 0x2cb0);
-    static_assert(offsetof(Vehicle, u_2cb4) == 0x2cb4);
-    static_assert(offsetof(Vehicle, u_2cb8) == 0x2cb8);
-    static_assert(offsetof(Vehicle, u_2cbc) == 0x2cbc);
-    static_assert(offsetof(Vehicle, u_2cc0) == 0x2cc0);
-    static_assert(offsetof(Vehicle, u_2cc4) == 0x2cc4);
-    static_assert(offsetof(Vehicle, u_2cc8) == 0x2cc8);
-    static_assert(offsetof(Vehicle, u_2ccc) == 0x2ccc);
-    static_assert(offsetof(Vehicle, u_2cd0) == 0x2cd0);
-    static_assert(offsetof(Vehicle, u_2ce0) == 0x2ce0);
-    static_assert(offsetof(Vehicle, u_2cf0) == 0x2cf0);
-    static_assert(offsetof(Vehicle, u_2cf4) == 0x2cf4);
+    static_assert(offsetof(Vehicle, soundAxleSmashStamp) == 0x2c04);
+    static_assert(offsetof(Vehicle, soundFenceStamp) == 0x2c08);
+    static_assert(offsetof(Vehicle, soundCloakStamp) == 0x2c0c);
+    static_assert(offsetof(Vehicle, soundCloaking) == 0x2c10);
+    static_assert(offsetof(Vehicle, soundFudgeEasing) == 0x2c14);
+    static_assert(offsetof(Vehicle, soundRpm) == 0x2c1c);
+    static_assert(offsetof(Vehicle, soundTopSpeed) == 0x2c20);
+    static_assert(offsetof(Vehicle, soundAirFudge) == 0x2c24);
+    static_assert(offsetof(Vehicle, soundRpmFudge) == 0x2c28);
+    static_assert(offsetof(Vehicle, soundBoost) == 0x2c2c);
+    static_assert(offsetof(Vehicle, soundEaseSpeed) == 0x2c34);
+    static_assert(offsetof(Vehicle, soundEaseFudge) == 0x2c38);
+    static_assert(offsetof(Vehicle, soundRevPlayed) == 0x2c3c);
+    static_assert(offsetof(Vehicle, soundVehicle) == 0x2c4c);
+    static_assert(offsetof(Vehicle, turbo0Matrix0) == 0x2c50);
+    static_assert(offsetof(Vehicle, turbo0Matrix1) == 0x2c54);
+    static_assert(offsetof(Vehicle, turbo0Matrix2) == 0x2c58);
+    static_assert(offsetof(Vehicle, turbo0Matrix3) == 0x2c5c);
+    static_assert(offsetof(Vehicle, turbo0Matrix4) == 0x2c60);
+    static_assert(offsetof(Vehicle, turbo0Matrix5) == 0x2c64);
+    static_assert(offsetof(Vehicle, turbo0Matrix6) == 0x2c68);
+    static_assert(offsetof(Vehicle, turbo0Matrix7) == 0x2c6c);
+    static_assert(offsetof(Vehicle, turbo0Matrix8) == 0x2c70);
+    static_assert(offsetof(Vehicle, turbo0Matrix9) == 0x2c74);
+    static_assert(offsetof(Vehicle, turbo0Matrix10) == 0x2c78);
+    static_assert(offsetof(Vehicle, turbo0Matrix11) == 0x2c7c);
+    static_assert(offsetof(Vehicle, turbo0Matrix12) == 0x2c80);
+    static_assert(offsetof(Vehicle, turbo0Matrix13) == 0x2c84);
+    static_assert(offsetof(Vehicle, turbo0Matrix14) == 0x2c88);
+    static_assert(offsetof(Vehicle, turbo0Matrix15) == 0x2c8c);
+    static_assert(offsetof(Vehicle, turbo1Matrix0) == 0x2c90);
+    static_assert(offsetof(Vehicle, turbo1Matrix1) == 0x2c94);
+    static_assert(offsetof(Vehicle, turbo1Matrix2) == 0x2c98);
+    static_assert(offsetof(Vehicle, turbo1Matrix3) == 0x2c9c);
+    static_assert(offsetof(Vehicle, turbo1Matrix4) == 0x2ca0);
+    static_assert(offsetof(Vehicle, turbo1Matrix5) == 0x2ca4);
+    static_assert(offsetof(Vehicle, turbo1Matrix6) == 0x2ca8);
+    static_assert(offsetof(Vehicle, turbo1Matrix7) == 0x2cac);
+    static_assert(offsetof(Vehicle, turbo1Matrix8) == 0x2cb0);
+    static_assert(offsetof(Vehicle, turbo1Matrix9) == 0x2cb4);
+    static_assert(offsetof(Vehicle, turbo1Matrix10) == 0x2cb8);
+    static_assert(offsetof(Vehicle, turbo1Matrix11) == 0x2cbc);
+    static_assert(offsetof(Vehicle, turbo1Matrix12) == 0x2cc0);
+    static_assert(offsetof(Vehicle, turbo1Matrix13) == 0x2cc4);
+    static_assert(offsetof(Vehicle, turbo1Matrix14) == 0x2cc8);
+    static_assert(offsetof(Vehicle, turbo1Matrix15) == 0x2ccc);
+    static_assert(offsetof(Vehicle, turbo0Offset) == 0x2cd0);
+    static_assert(offsetof(Vehicle, turbo1Offset) == 0x2ce0);
+    static_assert(offsetof(Vehicle, turbo0Fx) == 0x2cf0);
+    static_assert(offsetof(Vehicle, turbo1Fx) == 0x2cf4);
 }

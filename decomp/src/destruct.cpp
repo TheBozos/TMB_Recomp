@@ -2602,7 +2602,7 @@ afterIsInteractiveAVehicle1:
     f[0] = 0;
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.write<uint32_t>(call.sp() + 0xa0, call.reg(a0));
-    f[21] = as<Vehicle>(call.reg(a0))->u_2c4;
+    f[21] = as<Vehicle>(call.reg(a0))->speed;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[21]));
     call.leave(a2, call.read<uint32_t>(call.sp() + 0xa0));
     if (!bozo::fcond(ctx))

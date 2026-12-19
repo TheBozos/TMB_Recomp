@@ -176,13 +176,13 @@ TMB_ROUTINE(0x1566f8, "playerInit__7Vehicle", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     call.move(s1, a0);
     call.leave(s0, 1);
-    as<Vehicle>(call.reg(s1))->u_580 = call.reg(s0);
-    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20b4);
+    as<Vehicle>(call.reg(s1))->state = call.reg(s0);
+    call.leave(a0, as<Vehicle>(call.reg(s1))->playerIndex);
     if (call.callGuest(8, kInputGetPlayerPad, kPadFound)) return;
 padFound:
-    call.leave(v1, as<Vehicle>(call.reg(s1))->u_2000);
+    call.leave(v1, as<Vehicle>(call.reg(s1))->controller);
     call.move(a0, s1);
-    as<Vehicle>(call.reg(s1))->u_2134 = 0;
+    as<Vehicle>(call.reg(s1))->swapSteering = 0;
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
     call.write<uint32_t>(call.reg(v1) + 0x7b4, call.reg(v0));
     if (call.callGuest(8, kVehicleInit, kVehicleReady)) return;
@@ -194,7 +194,7 @@ vehicleReady:
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
     if (call.reg64(a0) != call.reg64(s0))
     {
-        call.leave(a0, as<Vehicle>(call.reg(s1))->u_2000);
+        call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
         goto combo;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x6654));
@@ -245,9 +245,9 @@ scale:
 noScale:
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2000));
 combo:
-    f[0] = as<Vehicle>(call.reg(s1))->u_3f0;
+    f[0] = as<Vehicle>(call.reg(s1))->maxHealth;
     call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x7b4));
-    as<Vehicle>(call.reg(s1))->u_3f4 = f[0];
+    as<Vehicle>(call.reg(s1))->health = f[0];
     if (call.callGuest(8, kComboInit, kComboReady)) return;
 comboReady:
     call.leave(a0, sdata->game);
@@ -465,10 +465,10 @@ TMB_ROUTINE(0x156810, "playerUpdateInputs__7Vehicle", calls, none)
     call.leave(s4, 0);
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x60, f[20]);
-    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20b4);
+    call.leave(a0, as<Vehicle>(call.reg(s0))->playerIndex);
     if (call.callGuest(8, kInputGetPlayerPad, kPadFound)) return;
 padFound:
-    call.leave(v1, as<Vehicle>(call.reg(s0))->u_2000);
+    call.leave(v1, as<Vehicle>(call.reg(s0))->controller);
     call.move(a0, v0);
     call.leave(a1, 0);
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(v0));
@@ -492,12 +492,12 @@ pauseSet:
     call.move(a0, s0);
     if (call.callGuest(8, kVehicleSaveAndClearPadFlags, kFlagsSaved)) return;
 flagsSaved:
-    call.leave(a0, as<Vehicle>(call.reg(s0))->u_2000);
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_480);
+    call.leave(a0, as<Vehicle>(call.reg(s0))->controller);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->caughtInTrap);
     call.leave(s2, call.read<uint32_t>(call.reg(a0) + 0x7b4));
     if (call.reg64(v0) != 0)
         goto comboInit;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_464);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->stunTime);
     if (call.reg64(v0) != 0)
         goto comboInit;
     call.move(a1, s0);
@@ -514,12 +514,12 @@ readButtons:
     call.move(a1, s2);
     if (call.callGuest(8, kInputGetInput, kRead584)) return;
 read584:
-    as<Vehicle>(call.reg(s0))->u_584 = call.reg(v0);
+    as<Vehicle>(call.reg(s0))->padMask8 = call.reg(v0);
     call.leave(a0, 1);
     call.move(a1, s2);
     if (call.callGuest(8, kInputGetInput, kRead585)) return;
 read585:
-    as<Vehicle>(call.reg(s0))->u_585 = call.reg(v0);
+    as<Vehicle>(call.reg(s0))->padMask1 = call.reg(v0);
     call.leave(a0, 0x400);
     call.move(a1, s2);
     if (call.callGuest(8, kInputGetInput, kRead591)) return;
@@ -660,34 +660,34 @@ checkJump:
     }
     if (call.reg64(v0) == 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->u_585)));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->padMask1)));
         goto checkSteer;
     }
     call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0x592)));
     if (call.reg64(v0) == 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->u_585)));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->padMask1)));
         goto checkSteer;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_1ef4);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->falling);
     if (call.reg64(v0) != 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->u_585)));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->padMask1)));
         goto checkSteer;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->u_490)));
-    if (call.reg64(v0) != 0)
-    {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x585))));
-        goto checkSteer;
-    }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_480);
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver)));
     if (call.reg64(v0) != 0)
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x585))));
         goto checkSteer;
     }
-    call.leave(v1, as<Vehicle>(call.reg(s0))->u_2214);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->caughtInTrap);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x585))));
+        goto checkSteer;
+    }
+    call.leave(v1, as<Vehicle>(call.reg(s0))->energy);
     call.leave(v0, sdata->JUMP_ENERGY);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     call.move(a0, s0);
@@ -696,12 +696,12 @@ checkJump:
     call.leave(a1, 1);
     if (call.callGuest(8, kVehicleInitJump, kJumped)) return;
 jumped:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_2214);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->energy);
     call.leave(v1, sdata->JUMP_ENERGY);
     call.leave(v0, call.reg(v0) - call.reg(v1));
-    as<Vehicle>(call.reg(s0))->u_2214 = call.reg(v0);
+    as<Vehicle>(call.reg(s0))->energy = call.reg(v0);
 noJump:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->u_585)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->padMask1)));
 checkSteer:
     call.leave(a0, 0x2000);
     if (call.reg64(v0) != 0)
@@ -718,7 +718,7 @@ read58d:
     call.write<uint8_t>(call.reg(s0) + 0x58d, call.reg(v0));
     call.leave64(v1, 0 | 0xffffull);
     call.leave64(v1, call.reg64(v1) << 40);
-    call.leave64(v0, as<Vehicle>(call.reg(s0))->u_588);
+    call.leave64(v0, as<Vehicle>(call.reg(s0))->padDrive);
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     if (call.reg64(v0) != 0)
     {
@@ -859,11 +859,11 @@ usbDrift:
         if (c)
             goto steer13;
     }
-    f[0] = as<Vehicle>(call.reg(s0))->u_2dc;
-    f[1] = as<Vehicle>(call.reg(s0))->u_358;
+    f[0] = as<Vehicle>(call.reg(s0))->steerRatio;
+    f[1] = as<Vehicle>(call.reg(s0))->speedCapBase;
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    as<Vehicle>(call.reg(s0))->u_586 = call.reg(v0);
+    as<Vehicle>(call.reg(s0))->driftButton = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto checkAim;
     call.write<uint8_t>(call.reg(s0) + 0x47a, call.reg(v0));
@@ -874,7 +874,7 @@ steer13:
     if (call.callGuest(8, kInputGetInput, kRead586)) return;
 read586:
     call.leave(v1, call.reg(v0) << 24);
-    as<Vehicle>(call.reg(s0))->u_586 = call.reg(v0);
+    as<Vehicle>(call.reg(s0))->driftButton = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto checkAim;
     call.leave(a0, 2);
@@ -886,7 +886,7 @@ steerScale:
         call.leave(a0, call.read<uint8_t>((call.reg(s0) + 0x58d)));
         goto steerScale3;
     }
-    call.leave(a1, as<Vehicle>(call.reg(s0))->u_2118);
+    call.leave(a1, as<Vehicle>(call.reg(s0))->reverseAnalogScale);
     call.leave(v0, 1);
     if (call.reg64(a1) == 0)
         goto steerScale2;
@@ -919,7 +919,7 @@ steerScale2:
     goto steerScale7;
 steerScale3:
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
-    call.leave(a1, as<Vehicle>(call.reg(s0))->u_2118);
+    call.leave(a1, as<Vehicle>(call.reg(s0))->reverseAnalogScale);
     if (call.reg64(v0) != 0)
         goto steerScale7;
     call.leave(v0, 1);
@@ -965,9 +965,9 @@ steerScale8:
     call.move(a1, s2);
     if (call.callGuest(8, kInputGetInput, kRead586b)) return;
 read586b:
-    as<Vehicle>(call.reg(s0))->u_586 = call.reg(v0);
+    as<Vehicle>(call.reg(s0))->driftButton = call.reg(v0);
 checkAim:
-    f[1] = as<Vehicle>(call.reg(s0))->u_3e0;
+    f[1] = as<Vehicle>(call.reg(s0))->grip;
 aim1:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
@@ -1035,7 +1035,7 @@ brakeTapped:
     call.write<uint8_t>(call.reg(s0) + 0x58a, 0);
     if (call.reg64(v0) != 0)
         goto checkRumble;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_211c);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->brakeAnalogScale);
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
         goto brake1;
@@ -1064,7 +1064,7 @@ checkTurbo:
     call.write<uint8_t>(call.reg(s0) + 0x58c, 0);
     goto checkRumble;
 turbo1:
-    f[1] = as<Vehicle>(call.reg(s0))->u_410;
+    f[1] = as<Vehicle>(call.reg(s0))->turbo;
     f[0] = call.read<uint32_t>(0x4f8d3c); // 0.133f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
@@ -1106,7 +1106,7 @@ stick1Turbo:
     call.write<uint8_t>(call.reg(s0) + 0x58c, 0);
     goto turboSounded;
 turbo2:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_2124);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->turboAnalogScale);
     call.leave(a0, 0x8000);
     if (call.reg64(v0) == 0)
         goto turboSounded;
@@ -1157,7 +1157,7 @@ turboSounded:
     call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0x58b)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0))->u_59d);
+        call.leave(v0, as<Vehicle>(call.reg(s0))->prevTurbo);
         goto turbo10;
     }
 turbo7:
@@ -1215,7 +1215,7 @@ checkAccel:
         call.leave64(a0, call.read<uint64_t>(call.reg(s0) + 0x588));
         goto accel21;
     }
-    f[0] = as<Vehicle>(call.reg(s0))->u_3e0;
+    f[0] = as<Vehicle>(call.reg(s0))->grip;
     f[20] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[20]));
     if (bozo::fcond(ctx))
@@ -1223,7 +1223,7 @@ checkAccel:
         call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0x588)));
         goto accel2;
     }
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->u_585)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->padMask1)));
     if (call.reg64(v0) != 0)
     {
         call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0x588)));
@@ -1259,13 +1259,13 @@ read588:
     call.write<uint8_t>(call.reg(s0) + 0x588, call.reg(v0));
     if (call.reg64(v1) != 0)
         goto accel3;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->u_585)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->padMask1)));
     if (call.reg64(v0) != 0)
     {
         call.leave(a0, call.read<uint8_t>((call.reg(s0) + 0x588)));
         goto accel4;
     }
-    f[1] = as<Vehicle>(call.reg(s0))->u_3e0;
+    f[1] = as<Vehicle>(call.reg(s0))->grip;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (bozo::fcond(ctx))
@@ -1287,7 +1287,7 @@ accel4:
         call.leave(a0, call.read<uint8_t>((call.reg(s0) + 0x58a)));
         goto accel7;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_2120);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->throttleAnalogScale);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
@@ -1347,18 +1347,18 @@ accel11:
 accel12:
     if (call.reg64(v0) == 0)
     {
-        call.leave64(a0, as<Vehicle>(call.reg(s0))->u_588);
+        call.leave64(a0, as<Vehicle>(call.reg(s0))->padDrive);
         goto accel14;
     }
-    f[1] = as<Vehicle>(call.reg(s0))->u_2c4;
+    f[1] = as<Vehicle>(call.reg(s0))->speed;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto accel13;
-    as<Vehicle>(call.reg(s0))->u_586 = call.reg(v0);
+    as<Vehicle>(call.reg(s0))->driftButton = call.reg(v0);
 accel13:
-    call.leave64(a0, as<Vehicle>(call.reg(s0))->u_588);
+    call.leave64(a0, as<Vehicle>(call.reg(s0))->padDrive);
 accel14:
     call.leave(v0, 0xff0000);
     call.leave64(v0, call.reg64(v0) | 0xffull);
@@ -1418,7 +1418,7 @@ accel17:
     call.leave64(a0, call.read<uint64_t>(call.reg(s0) + 0x588));
     goto accel20;
 accel18:
-    call.leave64(a0, as<Vehicle>(call.reg(s0))->u_588);
+    call.leave64(a0, as<Vehicle>(call.reg(s0))->padDrive);
     call.leave(a1, 0);
     goto accel20;
 accel19:
@@ -1477,7 +1477,7 @@ accel24:
 accel25:
     call.write<uint8_t>(call.reg(s0) + 0x58b, call.reg(v0));
 checkRumble:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_46c);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->rumbleTimer);
     if (call.reg64(s4) == 0)
         goto rumble1;
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20c8));
@@ -1501,7 +1501,7 @@ rumble1:
         goto rumble2;
     }
 rumble2:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_2134);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->swapSteering);
 checkSwap:
     call.leave(a0, 0x40);
     if (call.reg64(v0) == 0)
@@ -1579,7 +1579,7 @@ readRight:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x479))));
     if (call.reg64(v0) == 0)
         goto view1;
-    call.leave(v1, as<Vehicle>(call.reg(s0))->u_585);
+    call.leave(v1, as<Vehicle>(call.reg(s0))->padMask1);
     if (call.reg64(s1) == 0)
         goto view3;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x585))));
@@ -1599,7 +1599,7 @@ view1:
     }
     if (call.reg64(v1) != 0)
     {
-        call.leave(v1, as<Vehicle>(call.reg(s0))->u_585);
+        call.leave(v1, as<Vehicle>(call.reg(s0))->padMask1);
         goto view3;
     }
     call.leave(a0, sdata->game);
@@ -1610,11 +1610,11 @@ view1:
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
         goto view2;
-    call.leave(v1, as<Vehicle>(call.reg(s0))->u_585);
+    call.leave(v1, as<Vehicle>(call.reg(s0))->padMask1);
     call.write<uint8_t>(call.reg(s0) + 0x479, call.reg(v0));
     goto view3;
 view2:
-    call.leave(v1, as<Vehicle>(call.reg(s0))->u_585);
+    call.leave(v1, as<Vehicle>(call.reg(s0))->padMask1);
 view3:
     call.leave(a0, sdata->game);
     if (call.reg64(v1) == 0)
@@ -1709,7 +1709,7 @@ readR2:
     if (call.reg64(v0) != 0)
         goto done;
 checkMenu:
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_480);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->caughtInTrap);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
     if (call.reg64(v0) != 0)
         goto done;
@@ -1721,7 +1721,7 @@ read595:
     call.write<uint8_t>(call.reg(s0) + 0x595, call.reg(v0));
     if (call.reg64(v1) == 0)
         goto splitToggled2;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_5a7);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->prevMask1000);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
     if (call.reg64(v0) != 0)
         goto done;
@@ -1785,17 +1785,17 @@ TMB_ROUTINE(0x1575b8, "playerCheckForBrakeDoubleTap__7Vehicle", calls, none)
     call.leave(s2, 0);
     call.move(s0, a0);
     call.leave(a0, 0x2000);
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_2000);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
     if (call.callGuest(8, kInputGetAnalogButton, kAnalogRead)) return;
 analogRead:
     call.move(s1, v0);
     if (call.reg64(s1) == 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0))->u_2000);
+        call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
         goto digital;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_20f8);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->stickTapThreshold);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
         call.leave64(s1, 0);
@@ -1810,7 +1810,7 @@ checkPressed:
     call.write<uint8_t>(call.reg(s0) + 0x47b, 0);
     if (call.reg64(s1) != 0)
         goto pressed;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_2000);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
     call.leave(a0, 1);
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
     if (call.callGuest(8, kInputFixAnalogValue, kStickRead)) return;
@@ -1826,11 +1826,11 @@ stickRead:
 pressedOrNot:
     if (call.reg64(s1) == 0)
     {
-        call.leave(a3, as<Vehicle>(call.reg(s0))->u_2000);
+        call.leave(a3, as<Vehicle>(call.reg(s0))->controller);
         goto released;
     }
 pressed:
-    call.leave(a3, as<Vehicle>(call.reg(s0))->u_2000);
+    call.leave(a3, as<Vehicle>(call.reg(s0))->controller);
     call.move(a0, s0);
     call.leave(t0, call.reg(a3) + 0x7dc);
     call.leave(a1, call.reg(a3) + 0x7c0);
@@ -1838,7 +1838,7 @@ pressed:
     call.leave(a3, call.reg(a3) + 0x7db);
     if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed)) return;
 pressTimed:
-    call.leave(a0, as<Vehicle>(call.reg(s0))->u_2000);
+    call.leave(a0, as<Vehicle>(call.reg(s0))->controller);
     goto checkDoubleTap;
 released:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3) + 0x7dd))));
@@ -1858,12 +1858,12 @@ timeRelease:
     call.leave(a3, call.reg(a3) + 0x7db);
     if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed)) return;
 releaseTimed:
-    call.leave(a0, as<Vehicle>(call.reg(s0))->u_2000);
+    call.leave(a0, as<Vehicle>(call.reg(s0))->controller);
 checkDoubleTap:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x7dc))));
     if (call.reg64(v0) == 0)
     {
-        f[1] = as<Vehicle>(call.reg(s0))->u_2c4;
+        f[1] = as<Vehicle>(call.reg(s0))->speed;
         goto bySpeed;
     }
     if (call.reg64(s1) == 0)
@@ -1920,7 +1920,7 @@ bySpeed:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
         goto checkBackward;
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_59c);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->prevReverse);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
@@ -1935,7 +1935,7 @@ checkBackward:
         call.write<uint8_t>(call.reg(s0) + 0x47c, 0);
         goto checkSlowing;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s0))->u_59a);
+    call.leave(v0, as<Vehicle>(call.reg(s0))->prevAccelerate);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
@@ -1953,8 +1953,8 @@ checkSlowingRead:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) == 0)
         goto done;
-    f[1] = as<Vehicle>(call.reg(s0))->u_2d4;
-    f[0] = as<Vehicle>(call.reg(s0))->u_308;
+    f[1] = as<Vehicle>(call.reg(s0))->absSpeed;
+    f[0] = as<Vehicle>(call.reg(s0))->accelTimes4;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
@@ -2006,17 +2006,17 @@ TMB_ROUTINE(0x157878, "playerCheckForTurboDoubleTap__7Vehicle", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     call.move(s1, a0);
     call.leave(a0, 0x8000);
-    call.leave(v0, as<Vehicle>(call.reg(s1))->u_2000);
+    call.leave(v0, as<Vehicle>(call.reg(s1))->controller);
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
     if (call.callGuest(8, kInputGetAnalogButton, kAnalogRead)) return;
 analogRead:
     call.move(s0, v0);
     if (call.reg64(s0) == 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(s1))->u_2000);
+        call.leave(v0, as<Vehicle>(call.reg(s1))->controller);
         goto digital;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s1))->u_20f8);
+    call.leave(v0, as<Vehicle>(call.reg(s1))->stickTapThreshold);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
         call.leave64(s0, 0);
@@ -2030,10 +2030,10 @@ digitalRead:
 checkPressed:
     if (call.reg64(s0) != 0)
     {
-        call.leave(a3, as<Vehicle>(call.reg(s1))->u_2000);
+        call.leave(a3, as<Vehicle>(call.reg(s1))->controller);
         goto pressed;
     }
-    call.leave(v0, as<Vehicle>(call.reg(s1))->u_2000);
+    call.leave(v0, as<Vehicle>(call.reg(s1))->controller);
     call.leave(a0, 1);
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x7b4));
     if (call.callGuest(8, kInputFixAnalogValue, kStickRead)) return;
@@ -2041,7 +2041,7 @@ stickRead:
     call.leave(v0, 0 - call.reg(v0));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 106);
     call.leave64(s0, call.reg64(v0) ^ 0x1ull);
-    call.leave(a3, as<Vehicle>(call.reg(s1))->u_2000);
+    call.leave(a3, as<Vehicle>(call.reg(s1))->controller);
     if (call.reg64(s0) == 0)
         goto released;
 pressed:
@@ -2052,7 +2052,7 @@ pressed:
     call.leave(a3, call.reg(a3) + 0x7d8);
     if (call.callGuest(8, kPlayerTimeButtonPressed, kPressTimed)) return;
 pressTimed:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->u_2000);
+    call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
     goto result;
 released:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a3) + 0x7da))));
@@ -2071,7 +2071,7 @@ timeRelease:
     call.leave(a3, call.reg(a3) + 0x7d8);
     if (call.callGuest(8, kPlayerTimeButtonReleased, kReleaseTimed)) return;
 releaseTimed:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->u_2000);
+    call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
 result:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x7d9))));
     call.leave(v1, 0 < call.reg64(s0));

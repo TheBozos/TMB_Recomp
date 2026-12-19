@@ -3537,7 +3537,7 @@ afterBlowDebris2:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x9c));
     if (call.reg64(v0) == 0)
     {
-        as<TheGame>(call.reg(s7) - 0x150560)->u_150578 = 0;
+        as<TheGame>(call.reg(s7) - 0x150560)->hitInfoFlag18 = 0;
         goto effectPart134;
     }
     call.leave(v0, 0x17da);
@@ -5328,7 +5328,7 @@ effectPart132:
 effectPart133:
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
 effectPart134:
-    as<TheGame>(call.reg(s7) - 0x150560)->u_15056c = 0;
+    as<TheGame>(call.reg(s7) - 0x150560)->hitInfoWordC = 0;
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xa4));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xa0));
     if (call.reg64(v1) == 0)

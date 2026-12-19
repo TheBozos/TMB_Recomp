@@ -16,28 +16,33 @@ namespace tmb::decomp::records
         uint32_t result;                         // +0x0 sceMcSync result; no uses seen
         uint32_t fileOpen;                       // +0x4 a file is open; no uses seen
         uint32_t fd;                             // +0x8 open file descriptor; no uses seen
-        uint8_t pad0[0x30];
+        uint8_t listIconName[15];                // +0xc
+        uint8_t copyIconName[15];                // +0x1b
+        uint8_t delIconName[15];                 // +0x2a
+        uint8_t pad0[0x3];
         uint32_t sizeAdjust;                     // +0x3c added to the size read back; no uses seen
         uint32_t changed;                        // +0x40 set by setSlot / getCardInfo on -1/-2 (card changed); UiMemCard::loop clears
         uint32_t port;                           // +0x44 port (setSlot); no uses seen
         uint32_t slot;                           // +0x48 slot (setSlot); no uses seen
-        uint8_t dirName;                         // +0x4c first byte of the directory name; no uses seen
-        uint8_t pad1[0x1f];
+        uint8_t dirName[32];                     // +0x4c
         int32_t initWanted;                      // +0x6c initialize wanted (ctor 1, prep clears); no uses seen
-        uint32_t u_70;                           // +0x70
-        uint32_t u_74;                           // +0x74
+        uint32_t clearedWord70;                  // +0x70 cleared by the constructor (__17TwistedMemoryCard); no other use seen
+        uint32_t clearedWord74;                  // +0x74 cleared by the constructor (__17TwistedMemoryCard); no other use seen
     };
 #pragma pack(pop)
     static_assert(sizeof(TwistedMemoryCard) == 0x78);
     static_assert(offsetof(TwistedMemoryCard, result) == 0x0);
     static_assert(offsetof(TwistedMemoryCard, fileOpen) == 0x4);
     static_assert(offsetof(TwistedMemoryCard, fd) == 0x8);
+    static_assert(offsetof(TwistedMemoryCard, listIconName) == 0xc);
+    static_assert(offsetof(TwistedMemoryCard, copyIconName) == 0x1b);
+    static_assert(offsetof(TwistedMemoryCard, delIconName) == 0x2a);
     static_assert(offsetof(TwistedMemoryCard, sizeAdjust) == 0x3c);
     static_assert(offsetof(TwistedMemoryCard, changed) == 0x40);
     static_assert(offsetof(TwistedMemoryCard, port) == 0x44);
     static_assert(offsetof(TwistedMemoryCard, slot) == 0x48);
     static_assert(offsetof(TwistedMemoryCard, dirName) == 0x4c);
     static_assert(offsetof(TwistedMemoryCard, initWanted) == 0x6c);
-    static_assert(offsetof(TwistedMemoryCard, u_70) == 0x70);
-    static_assert(offsetof(TwistedMemoryCard, u_74) == 0x74);
+    static_assert(offsetof(TwistedMemoryCard, clearedWord70) == 0x70);
+    static_assert(offsetof(TwistedMemoryCard, clearedWord74) == 0x74);
 }

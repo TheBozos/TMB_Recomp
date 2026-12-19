@@ -81,10 +81,10 @@ TMB_ROUTINE(0x1ec748, "__8resetcom11CREATOR_KEY", calls, none)
     call.leave(v0, call.reg(v0) + 0x33a0); // o_vt_8resetcom
     call.move(s0, a0);
     call.move(s1, a1);
-    as<ResetObj>(call.reg(s0))->u_4094 = call.reg(v0);
+    as<ResetObj>(call.reg(s0))->vtable = call.reg(v0);
     if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
 afterSetReset:
-    as<ResetObj>(call.reg(s0))->u_4090 = call.reg(s1);
+    as<ResetObj>(call.reg(s0))->creator = call.reg(s1);
     call.move(v0, s0);
     return finish();
 }
@@ -382,30 +382,30 @@ TMB_ROUTINE(0x1ec9e0, "readKey__8resetcomPc", calls, none)
         return;
     }
 bgColor:
-    call.leave(a3, as<ResetObj>(call.reg(s0) - 0xc)->u_20);
-    call.leave(a0, as<ResetObj>(call.reg(s0) - 0xc)->u_14);
-    call.leave(a1, as<ResetObj>(call.reg(s0) - 0xc)->u_18);
-    call.leave(a2, as<ResetObj>(call.reg(s0) - 0xc)->u_1c);
+    call.leave(a3, as<ResetObj>(call.reg(s0) - 0xc)->bgAlpha);
+    call.leave(a0, as<ResetObj>(call.reg(s0) - 0xc)->bgRed);
+    call.leave(a1, as<ResetObj>(call.reg(s0) - 0xc)->bgGreen);
+    call.leave(a2, as<ResetObj>(call.reg(s0) - 0xc)->bgBlue);
     if (call.callGuest(8, kViewSetBgColor, kAfterViewSetBgColor)) return;
 afterViewSetBgColor:
     call.leave(a1, 0x18);
     goto finish;
 ambient:
-    f[14] = as<ResetObj>(call.reg(s0) - 0x24)->u_34;
-    f[12] = as<ResetObj>(call.reg(s0) - 0x24)->u_2c;
-    f[13] = as<ResetObj>(call.reg(s0) - 0x24)->u_30;
+    f[14] = as<ResetObj>(call.reg(s0) - 0x24)->ambientBlue;
+    f[12] = as<ResetObj>(call.reg(s0) - 0x24)->ambientRed;
+    f[13] = as<ResetObj>(call.reg(s0) - 0x24)->ambientGreen;
     if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient)) return;
 afterViewSetAmbient:
     call.leave(a1, 0x18);
     goto finish;
 fog:
-    call.leave(a2, as<ResetObj>(call.reg(s0) - 0x3c)->u_5c);
-    f[12] = as<ResetObj>(call.reg(s0) - 0x3c)->u_44;
-    f[13] = as<ResetObj>(call.reg(s0) - 0x3c)->u_48;
-    f[14] = as<ResetObj>(call.reg(s0) - 0x3c)->u_4c;
-    f[15] = as<ResetObj>(call.reg(s0) - 0x3c)->u_50;
-    call.leave(a0, as<ResetObj>(call.reg(s0) - 0x3c)->u_54);
-    call.leave(a1, as<ResetObj>(call.reg(s0) - 0x3c)->u_58);
+    call.leave(a2, as<ResetObj>(call.reg(s0) - 0x3c)->fogBlue);
+    f[12] = as<ResetObj>(call.reg(s0) - 0x3c)->fogMin;
+    f[13] = as<ResetObj>(call.reg(s0) - 0x3c)->fogMax;
+    f[14] = as<ResetObj>(call.reg(s0) - 0x3c)->fogMost;
+    f[15] = as<ResetObj>(call.reg(s0) - 0x3c)->fogFarClip;
+    call.leave(a0, as<ResetObj>(call.reg(s0) - 0x3c)->fogRed);
+    call.leave(a1, as<ResetObj>(call.reg(s0) - 0x3c)->fogGreen);
     if (call.callGuest(8, kFogSetFogParms, kAfterFogSetFogParms)) return;
 afterFogSetFogParms:
     call.leave(a1, 0x40);
@@ -417,7 +417,7 @@ paraLights:
     call.leave(s1, call.reg(s0) + 0x20);
     call.leave(s4, 0);
     call.leave(s0, call.reg(s0) + 0x14);
-    f[12] = as<ResetObj>(call.reg(s5) - 0x84)->u_84;
+    f[12] = as<ResetObj>(call.reg(s5) - 0x84)->paraLightRed[0];
 nextLight:
     call.move(a0, s4);
     f[13] = call.read<uint32_t>(call.reg(s0));
@@ -444,10 +444,10 @@ afterPlightUpdateParaLights:
     call.leave(a1, 0x84);
     goto finish;
 timeOfDay:
-    f[13] = as<ResetObj>(call.reg(s0) - 0x100)->u_108;
+    f[13] = as<ResetObj>(call.reg(s0) - 0x100)->todVersion;
     call.leave(a1, call.reg(s0) + 0x14);
-    call.leave(a0, as<ResetObj>(call.reg(s0) - 0x100)->u_10c);
-    f[12] = as<ResetObj>(call.reg(s0) - 0x100)->u_110;
+    call.leave(a0, as<ResetObj>(call.reg(s0) - 0x100)->todSet);
+    f[12] = as<ResetObj>(call.reg(s0) - 0x100)->todMinutesPerSecond;
     if (call.callGuest(8, kViewSetTOD, kAfterViewSetTOD)) return;
 afterViewSetTOD:
     call.leave(a1, 0xa14);
@@ -554,12 +554,12 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     call.leave(s4, 0);
     call.leave(s3, 0xc);
     call.move(s2, a1);
-    f[0] = as<ResetObj>(call.reg(s2))->u_0;
+    f[0] = as<ResetObj>(call.reg(s2))->magic;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     call.move(s1, a0);
     if (!bozo::fcond(ctx))
         goto notResetFile;
-    f[12] = as<ResetObj>(call.reg(s2))->u_4;
+    f[12] = as<ResetObj>(call.reg(s2))->fileVersion;
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[12]));
@@ -591,16 +591,16 @@ isVersion2:
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto illegalVersion;
-    call.leave(v1, as<ResetObj>(call.reg(s2))->u_c);
+    call.leave(v1, as<ResetObj>(call.reg(s2))->bgKeyType);
     call.leave(s0, call.reg(s2) + 0xc);
     if (call.reg64(v1) == call.reg64(v0))
         goto noKeys;
     call.move(a1, s0);
     call.leave(s6, 0x4f0000);
 nextKey:
-    call.leave(v1, as<ResetObj>(call.reg(s1))->u_4094);
-    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(call.reg(v1))->u_10)));
-    call.leave(v0, as<Vt_reset>(call.reg(v1))->u_14);
+    call.leave(v1, as<ResetObj>(call.reg(s1))->vtable);
+    call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Vt_reset>(call.reg(v1))->readKeyDelta)));
+    call.leave(v0, as<Vt_reset>(call.reg(v1))->readKeyFn);
     {
         const uint32_t target = call.reg(v0);
         call.leave(a0, call.reg(s1) + call.reg(a0));
@@ -625,12 +625,12 @@ counted:
         if (call.checkpoint(32, kNextKey)) return;
         goto nextKey;
     }
-    f[12] = as<ResetObj>(call.reg(s2))->u_4;
+    f[12] = as<ResetObj>(call.reg(s2))->fileVersion;
     goto endKey;
 noKeys:
     call.leave(s6, 0x4f0000);
 endKey:
-    call.leave(v0, as<ResetObj>(call.reg(s0) - 0x10f8)->u_10fc);
+    call.leave(v0, as<ResetObj>(call.reg(s0) - 0x10f8)->endKeySize);
     call.leave(s3, call.reg(s3) + call.reg(v0));
     goto report;
 illegalVersion:
@@ -645,13 +645,13 @@ notResetFile:
 complain:
      if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
 afterPrintf:
-    f[12] = as<ResetObj>(call.reg(s2) - 0x4)->u_8;
+    f[12] = as<ResetObj>(call.reg(s2) - 0x4)->fileCreator;
 report:
-    as<ResetObj>(call.reg(s1))->u_408c = f[12];
+    as<ResetObj>(call.reg(s1))->version = f[12];
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
     call.leave(s1, call.reg(s6) + 0x32c8);
-    f[12] = as<ResetObj>(call.reg(s2))->u_8;
+    f[12] = as<ResetObj>(call.reg(s2))->fileCreator;
     call.move(s0, v0);
     if (call.callGuest(8, kFptodp, kAfterFptodp2)) return;
 afterFptodp2:
@@ -751,8 +751,8 @@ TMB_ROUTINE(0x1ecd70, "update__8resetcom", calls, none)
     call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
     call.leave(v0, 2);
     call.move(s0, a0);
-    as<ResetObj>(call.reg(s0))->u_4080 = call.reg(s0);
-    call.leave(v1, as<ResetObj>(call.reg(s0))->u_4090);
+    as<ResetObj>(call.reg(s0))->buffer = call.reg(s0);
+    call.leave(v1, as<ResetObj>(call.reg(s0))->creator);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
         call.leave(v0, 3);
@@ -788,7 +788,7 @@ makePath:
     call.move(a2, s1);
     if (call.callGuest(8, kSprintf, kAfterSprintf1)) return;
 afterSprintf1:
-    call.leave(v0, as<ResetObj>(call.reg(s0))->u_4084);
+    call.leave(v0, as<ResetObj>(call.reg(s0))->readPending);
     goto pathMade;
 defaultRst:
     call.leave(a1, 0x4f0000);
@@ -806,28 +806,28 @@ pathMade:
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4088));
         goto checkWrite;
     }
-    call.leave(a1, as<ResetObj>(call.reg(s0))->u_4080);
+    call.leave(a1, as<ResetObj>(call.reg(s0))->buffer);
     call.move(a0, s2);
     if (call.callGuest(8, kFileReadf, kAfterFileReadf)) return;
 afterFileReadf:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
-        call.leave(a1, as<ResetObj>(call.reg(s0))->u_4080);
+        call.leave(a1, as<ResetObj>(call.reg(s0))->buffer);
         goto readIt;
     }
     call.leave(a0, 0x4f0000);
     call.leave(a0, call.reg(a0) + 0x3358);
     if (call.callGuest(8, kPrintf, kAfterPrintf1)) return;
 afterPrintf1:
-    call.leave(v0, as<ResetObj>(call.reg(s0))->u_4088);
+    call.leave(v0, as<ResetObj>(call.reg(s0))->writePending);
     goto readDone;
 readIt:
     call.move(a0, s0);
     if (call.callGuest(8, kRead, kAfterRead)) return;
 afterRead:
-    call.leave(v0, as<ResetObj>(call.reg(s0))->u_4088);
+    call.leave(v0, as<ResetObj>(call.reg(s0))->writePending);
 readDone:
-    as<ResetObj>(call.reg(s0))->u_4084 = 0;
+    as<ResetObj>(call.reg(s0))->readPending = 0;
     if (call.reg64(v0) == 0)
         goto finish;
     call.write<uint32_t>(call.reg(s0) + 0x4088, 0);
@@ -873,8 +873,8 @@ TMB_ROUTINE(0x1eceb0, "forceRead__8resetcom", calls, none)
     };
     call.move(v0, a0);
     call.leave(v1, 1);
-    as<ResetObj>(call.reg(v0))->u_4084 = call.reg(v1);
-    as<ResetObj>(call.reg(v0))->u_4088 = 0;
+    as<ResetObj>(call.reg(v0))->readPending = call.reg(v1);
+    as<ResetObj>(call.reg(v0))->writePending = 0;
     call.jumpGuest(kUpdate);
     return;
 }

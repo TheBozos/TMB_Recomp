@@ -4760,7 +4760,7 @@ afterShellSound:
     as<ShellInfo>(call.reg(s0) - 0x18000)->aiCountByLevel[17] = call.reg(a1);
     as<ShellInfo>(call.reg(s0) - 0x18000)->gameRunning = call.reg(s1);
     as<ShellInfo>(call.reg(s0) - 0x18000)->stayInGame = call.reg(s1);
-    as<ShellInfo>(call.reg(s0) - 0x18000)->u_1a388 = call.reg(s1);
+    as<ShellInfo>(call.reg(s0) - 0x18000)->bootFlag = call.reg(s1);
     as<ShellInfo>(call.reg(s0) - 0x18000)->numPlayers = 0;
     as<ShellInfo>(call.reg(s0) - 0x18000)->nextChooserRule = 0;
     as<ShellInfo>(call.reg(s0) - 0x18000)->roundWinner = 0;
@@ -4809,7 +4809,7 @@ ambient:
     call.leave(t1, 0x160);
     as<ShellInfo>(call.reg(s0) - 0x18000)->levelLocked[13] = call.reg(s1);
     call.leave(t0, 0x180);
-    as<ShellInfo>(call.reg(s0) - 0x18000)->u_1a394 = 0;
+    as<ShellInfo>(call.reg(s0) - 0x18000)->bootCleared = 0;
     call.leave(a3, 0x1c0);
     as<ShellInfo>(call.reg(s0) - 0x18000)->storyBeaten = 0;
     call.leave(a2, 0xc0);
@@ -7148,7 +7148,7 @@ initialised:
     as<ShellInfo>(call.reg(v0) - 0x18000)->aiCar[4] = call.reg(t0);
     as<ShellInfo>(call.reg(v0) - 0x18000)->numAiCars = call.reg(t1);
     as<TheGame>(call.reg(v1) - 0x1a8000)->mono = 0;
-    as<ShellInfo>(call.reg(v0) - 0x18000)->u_1a31c = call.reg(t6);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->timeLimitA = call.reg(t6);
     sdata->destructibles = call.reg(a1);
     call.leave(a0, call.read<uint32_t>(call.sp()));
     sdata->game = call.reg(t8);
@@ -7170,7 +7170,7 @@ initialised:
     as<ShellInfo>(call.reg(v0) - 0x18000)->vibration[3] = call.reg(fp);
     as<ShellInfo>(call.reg(v0) - 0x18000)->fourPlayerDmMode = 0;
     as<ShellInfo>(call.reg(v0) - 0x18000)->killsToWin = call.reg(t5);
-    as<ShellInfo>(call.reg(v0) - 0x18000)->u_1a318 = call.reg(t6);
+    as<ShellInfo>(call.reg(v0) - 0x18000)->timeLimitB = call.reg(t6);
     as<ShellInfo>(call.reg(v0) - 0x18000)->playerTeam[0] = 0;
     as<ShellInfo>(call.reg(v0) - 0x18000)->playerTeam[1] = 0;
     as<ShellInfo>(call.reg(v0) - 0x18000)->playerTeam[2] = call.reg(fp);

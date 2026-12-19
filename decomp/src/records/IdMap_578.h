@@ -13,14 +13,14 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct IdMap_578
     {
-        uint32_t u_0;                            // +0x0
-        uint32_t u_4;                            // +0x4
-        uint8_t u_8;                             // +0x8
+        uint32_t header;                         // +0x0 the tree's header node (RbTreeNode, from the allocator's free list +8 or a refill of 0x18 bytes; its left / right point at itself when empty)
+        uint32_t nodeCount;                      // +0x4 the number of textures mapped (texmRelocate clears the map when nonzero for the first file)
+        uint8_t keyCompare;                      // +0x8 the less<unsigned int> comparator (an empty object's byte, copied on construction)
         uint8_t pad0[0x7];
     };
 #pragma pack(pop)
     static_assert(sizeof(IdMap_578) == 0x10);
-    static_assert(offsetof(IdMap_578, u_0) == 0x0);
-    static_assert(offsetof(IdMap_578, u_4) == 0x4);
-    static_assert(offsetof(IdMap_578, u_8) == 0x8);
+    static_assert(offsetof(IdMap_578, header) == 0x0);
+    static_assert(offsetof(IdMap_578, nodeCount) == 0x4);
+    static_assert(offsetof(IdMap_578, keyCompare) == 0x8);
 }

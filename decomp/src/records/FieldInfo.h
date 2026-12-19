@@ -13,21 +13,21 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct FieldInfo
     {
-        uint64_t u_0;                            // +0x0
+        uint64_t copyLow;                        // +0x0 first doubleword copied (to the fx +0x2e00..; particle.cpp fieldCopy)
         union
         {
-            uint64_t u_8;                        // +0x8
+            uint64_t copyHigh;                   // +0x8 second doubleword copied
             struct
             {
-                uint32_t u_8Word;                // +0x8 its bytes +0..+3 read alone
-                uint32_t u_8Word4;               // +0xc its bytes +4..+7 read alone
+                uint32_t copyHighLow;            // +0x8 copyHigh's low word, read alone
+                uint32_t copyHighHigh;           // +0xc copyHigh's high word, read alone
             };
         };
     };
 #pragma pack(pop)
     static_assert(sizeof(FieldInfo) == 0x10);
-    static_assert(offsetof(FieldInfo, u_0) == 0x0);
-    static_assert(offsetof(FieldInfo, u_8) == 0x8);
-    static_assert(offsetof(FieldInfo, u_8Word) == 0x8);
-    static_assert(offsetof(FieldInfo, u_8Word4) == 0xc);
+    static_assert(offsetof(FieldInfo, copyLow) == 0x0);
+    static_assert(offsetof(FieldInfo, copyHigh) == 0x8);
+    static_assert(offsetof(FieldInfo, copyHighLow) == 0x8);
+    static_assert(offsetof(FieldInfo, copyHighHigh) == 0xc);
 }

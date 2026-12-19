@@ -97,7 +97,7 @@ TMB_ROUTINE(0x15e598, "shadow2ndOnOff__7Vehiclei", leaf, none)
         call.leave(v1, table);
         call.leave(v0, (call.read<uint32_t>(self + 0x20a4) << 2) + table);
         call.leave(a0, as<GameData>(call.reg(v0) - 0x22dd8)->shadowRocky[0]);
-        as<HierCsPool>(call.reg(a0))->u_c = static_cast<uint8_t>(call.reg(a1));
+        as<HierCsPool>(call.reg(a0))->drawMe = static_cast<uint8_t>(call.reg(a1));
     };
     call.leave(v1, call.read<uint32_t>(self + 0x20a8));
     if (call.reg(v1) == kRocky)
@@ -173,7 +173,7 @@ nextQuad:
     }
     call.leave(v0, as<Vehicle>(call.reg(a2))->shadowCs);
     call.leave(a0, 1);
-    call.leave(a1, as<HierCsPool>(call.reg(v0))->u_0);
+    call.leave(a1, as<HierCsPool>(call.reg(v0))->epNode);
     call.leave(v1, as<hierhead>(call.reg(a1))->word);
     call.leave64(v1, call.reg64(v1) & 0x3full);
     {
@@ -573,13 +573,13 @@ place:
     if (call.reg64(s1) == 0)
         goto noCs;
     call.leave(a1, as<Vehicle>(call.reg(s0))->cs);
-    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_e);
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->viewBits);
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, as<Vehicle>(call.reg(s0))->state);
         goto checkPlayer;
     }
-    call.leave(v0, as<HierCsPool>(call.reg(s1))->u_e);
+    call.leave(v0, as<HierCsPool>(call.reg(s1))->viewBits);
     if (call.reg64(v0) == 0)
     {
         call.leave64(fp, call.read<uint64_t>(call.sp() + 0x100));
@@ -744,10 +744,10 @@ afterMathfCopyMatrix:
 afterHdHatTest3:
     call.leave(at, 0x3f000000); // 0.5f
     f[2] = call.reg(at);
-    f[1] = as<HierCsPool>(call.reg(s1))->u_10Word8;
+    f[1] = as<HierCsPool>(call.reg(s1))->positionZ;
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(s1))->u_10Word8 = f[1];
+    as<HierCsPool>(call.reg(s1))->positionZ = f[1];
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x110));
 noCs:

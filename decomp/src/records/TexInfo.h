@@ -13,24 +13,24 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct TexInfo
     {
-        uint32_t u_0;                            // +0x0
+        uint32_t uploadPacket;                   // +0x0 the texture's upload chain/packet (BITBLTBUF at +0x30; pktAddVu1Tex(packet + 0x10))
         union
         {
-            uint32_t u_4;                        // +0x4
+            uint32_t vramWord;                   // +0x4 bits 0-13 VRAM block, 14-19 buffer width, 20-24 VRAM bank, 25-27 mip levels, 31 resident (texmActivateTexture, texmSetMipMapTbl)
             struct
             {
-                uint16_t u_4Half;                // +0x4 its bytes +0..+1 read alone
-                uint16_t u_4Half2;               // +0x6 its bytes +2..+3 read alone
+                uint16_t vramBase;               // +0x4 vramWord's low half: the VRAM block (bits 0-13) and width's low bits, read alone
+                uint16_t vramFlags;              // +0x6 vramWord's high half: bit 15 resident (cleared on eviction, & 0x7fff), mip count; texmActivateTextureAsm
             };
         };
-        uint32_t u_8;                            // +0x8
+        uint32_t slot;                           // +0x8 the VRAM slot the texture holds (texmActivateTextureAsm)
         uint8_t pad0[0x4];
     };
 #pragma pack(pop)
     static_assert(sizeof(TexInfo) == 0x10);
-    static_assert(offsetof(TexInfo, u_0) == 0x0);
-    static_assert(offsetof(TexInfo, u_4) == 0x4);
-    static_assert(offsetof(TexInfo, u_4Half) == 0x4);
-    static_assert(offsetof(TexInfo, u_4Half2) == 0x6);
-    static_assert(offsetof(TexInfo, u_8) == 0x8);
+    static_assert(offsetof(TexInfo, uploadPacket) == 0x0);
+    static_assert(offsetof(TexInfo, vramBase) == 0x4);
+    static_assert(offsetof(TexInfo, vramWord) == 0x4);
+    static_assert(offsetof(TexInfo, vramFlags) == 0x6);
+    static_assert(offsetof(TexInfo, slot) == 0x8);
 }

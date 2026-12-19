@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "UiMemCardStep.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -14,62 +15,37 @@ namespace tmb::decomp::records
     struct UiMemCard
     {
         uint32_t state;                          // +0x0 the screen's state (1..4 error screens); no u_ uses seen
-        uint8_t pad0[0x6];
-        uint16_t step0Index;                     // +0xa program entry 0's member-function-pointer index (-1 plain function); loadGlobalData
-        uint32_t step0Func;                      // +0xc program entry 0's function (selectPort check); loadGlobalData
-        uint8_t pad1[0x2];
-        uint16_t step1Index;                     // +0x12 program entry 1's index; loadGlobalData
-        uint32_t step1Func;                      // +0x14 program entry 1's function; loadGlobalData
-        uint8_t pad2[0x2];
-        uint16_t u_1a;                           // +0x1a
-        uint8_t pad3[0x3c];
-        uint32_t u_58;                           // +0x58
-        uint32_t u_5c;                           // +0x5c
-        uint32_t u_60;                           // +0x60
-        uint32_t u_64;                           // +0x64
-        uint32_t u_68;                           // +0x68
-        uint32_t u_6c;                           // +0x6c
-        uint32_t u_70;                           // +0x70
-        uint32_t u_74;                           // +0x74
-        uint32_t u_78;                           // +0x78
-        uint32_t u_7c;                           // +0x7c
-        uint32_t u_80;                           // +0x80
-        uint32_t u_84;                           // +0x84
-        uint32_t u_88;                           // +0x88
-        uint32_t u_8c;                           // +0x8c
-        uint32_t u_90;                           // +0x90
-        uint32_t u_94;                           // +0x94
-        uint32_t u_98;                           // +0x98
-        uint32_t u_9c;                           // +0x9c
-        uint32_t u_a0;                           // +0xa0
-        uint32_t u_a4;                           // +0xa4
+        uint32_t saveKind;                       // +0x4 the program kind: 0 loadPrefs, 1 savePrefs, 2 loadGame, 3 / 4 saveGame (by the shell game type), 5 saveEndurance
+        UiMemCardStep steps[10];                 // +0x8
+        uint32_t stepBackStop[10];               // +0x58
+        uint32_t stepSelection[10];              // +0x80
         uint32_t selection;                      // +0xa8 the selection / current program step; loop
         uint32_t flags;                          // +0xac flags (|= 3, |= 0xf); loop
         uint32_t saveSize;                       // +0xb0 the save's size (-1 unknown); calcCurSaveSize, checkSizeOnAllCards
         uint32_t cardRoom;                       // +0xb4 the card's room; checkSizeOnAllCards
-        uint8_t pad4[0x4];
+        uint32_t selectionCount;                 // +0xb8 the last selection (setMaxSelect); up/down wrap at it (handleInput)
         uint32_t selectionValue;                 // +0xbc the selection's current value (from +0x80 + 4*selection); loop
         uint32_t stepCounter;                    // +0xc0 handler answer kept / -1; loadGlobalData counts it up as a wait
-        uint8_t pad5[0x4];
+        uint8_t pad0[0x4];
         uint32_t result;                         // +0xc8 set on success; loop returns +0xc8 > 0
-        uint32_t u_cc;                           // +0xcc
-        uint32_t u_d0;                           // +0xd0
-        uint32_t u_d4;                           // +0xd4
-        uint32_t u_d8;                           // +0xd8
-        uint32_t u_dc;                           // +0xdc
-        uint32_t u_e0;                           // +0xe0
-        uint32_t u_e4;                           // +0xe4
+        uint32_t skipSelectRestore;              // +0xcc reset sets -1; while nonzero chooseSpOrCoop does not restore the selection from +0xd8 (uncertain)
+        uint32_t cardsListed;                    // +0xd0 the ports' cards were scanned for the select-a-slot screen (selectPort sets 1); many screens clear it to rescan
+        uint32_t formatAsked;                    // +0xd4 the format question is up (handleFormat sets 1, clears it on other statuses)
+        uint32_t portSelection;                  // +0xd8 the selection on the port screen (selectPort), -1 none (reset); backing out returns the selection to it
+        uint32_t roomSelection;                  // +0xdc the selection kept when the card has no room (checkSizeRemaining), -1 none (reset); restored when room is found
+        uint32_t formatSelection;                // +0xe0 the selection kept by the format question (handleFormat), -1 none (reset)
+        uint32_t settingsOverwrite;              // +0xe4 askOverwrite asks UPDATE SAVED SETTINGS? (OVERWRITE_OPT_PROMPT) and NO resets the screen
         uint32_t delay;                          // +0xe8 delay before the next step's handler (set 2); loop
-        uint32_t u_ec;                           // +0xec
+        uint32_t enduranceLevel;                 // +0xec saveEndurance's level (the kills askToSaveEndurance shows; the save's bits 2-17 the larger of it and the shell's)
         uint32_t askedOnce;                      // +0xf0 question asked once / selection restore flag; prep, checkSizeOnAllCards clear
         uint32_t firstLoadDone;                  // +0xf4 loadGlobalData's first-time flag
-        uint32_t u_f8;                           // +0xf8
-        uint32_t u_fc;                           // +0xfc
+        uint32_t saveSlot;                       // +0xf8 the chosen save slot (selectSaveSlot from +0xbc; spSaveGame / coopSaveGame)
+        uint32_t nothingToOverwrite;             // +0xfc set when the chosen slot / the card's global data is new: askOverwrite answers yes without asking
         uint32_t loadingGame;                    // +0x100 set by loadGame (loading game data vs settings); loadGlobalData title
         uint32_t started;                        // +0x104 set by initialStartup / loadGame
-        uint32_t u_108;                          // +0x108
+        uint32_t saveKindsChecked;               // +0x108 doesTwistedSaveExist / doesCoopSaveExist read into spExists_1013 / coopExists_1014 (chooseSpOrCoop)
         uint32_t needsPrep;                      // +0x10c set when idle; cleared as a screen program starts (initialStartup etc.)
-        uint32_t u_110;                          // +0x110
+        uint32_t coopSave;                       // +0x110 the save is the coop one (1) or single player (0): chooseSpOrCoop, selectSaveSlot (shell mode 4); picks coopSaveArr / spSaveArr
         uint32_t interruptState;                 // +0x114 interrupt state; textSize scales the layout by it
         uint32_t cardsScanned;                   // +0x118 cards already scanned / room read; checkSizeOnAllCards
         uint32_t lineHeight;                     // +0x11c text line height (textSize: 0x1b - n*13.5, less 8/(n+1) with lines)
@@ -78,74 +54,54 @@ namespace tmb::decomp::records
         uint32_t textX;                          // +0x128 text x (textSize: 0x140)
         uint32_t textY;                          // +0x12c text y (textSize: 0xaa - n*85)
         uint32_t inputBlocked;                   // +0x130 handleInput does nothing while set; cleared by loop
-        uint32_t u_134;                          // +0x134
+        uint32_t sureNotToSave;                  // +0x134 chooseToSave's second row (DUMBASS_PROMPT_1031: are you sure not to save) is up
         int32_t heldUp;                          // +0x138 acts as up_btn in handleInput
         int32_t heldDown;                        // +0x13c acts as down_btn in handleInput
         int32_t backPressed;                     // +0x140 triangle/back (handleInput); cleared by prep, cardPulledOutScreen
         uint32_t selectPressed;                  // +0x144 X pressed / answer given (handleInput sets, question screens read)
-        uint8_t pad6[0x20];
+        uint8_t slotName[32];                    // +0x148
         uint8_t promptText;                      // +0x168 first byte of the button prompt text (char[0x80], setButtonPrompt strcpy; 0 = empty)
-        uint8_t pad7[0x1f];
+        uint8_t pad1[0x1f];
         uint32_t promptText20;                   // +0x188 bytes 0x20..0x23 of the prompt text (loop copies 0x26 bytes of 0x4f0ce8)
         uint8_t promptText24;                    // +0x18c byte 0x24 of the prompt text (loop copy)
         uint8_t promptText25;                    // +0x18d byte 0x25 of the prompt text (loop copy, the terminator)
-        uint8_t pad8[0x5a];
+        uint8_t pad2[0x5a];
         uint32_t promptWithBack;                 // +0x1e8 prompt has the BACK button (set by loop, cleared by setButtonPrompt; showButtonPrompt pov 0x50)
-        uint32_t u_1ec;                          // +0x1ec
+        uint32_t vsyncCallbackInstalled;         // +0x1ec set once the vsync callback iFlipBufferCB is installed (loop)
     };
 #pragma pack(pop)
     static_assert(sizeof(UiMemCard) == 0x1f0);
     static_assert(offsetof(UiMemCard, state) == 0x0);
-    static_assert(offsetof(UiMemCard, step0Index) == 0xa);
-    static_assert(offsetof(UiMemCard, step0Func) == 0xc);
-    static_assert(offsetof(UiMemCard, step1Index) == 0x12);
-    static_assert(offsetof(UiMemCard, step1Func) == 0x14);
-    static_assert(offsetof(UiMemCard, u_1a) == 0x1a);
-    static_assert(offsetof(UiMemCard, u_58) == 0x58);
-    static_assert(offsetof(UiMemCard, u_5c) == 0x5c);
-    static_assert(offsetof(UiMemCard, u_60) == 0x60);
-    static_assert(offsetof(UiMemCard, u_64) == 0x64);
-    static_assert(offsetof(UiMemCard, u_68) == 0x68);
-    static_assert(offsetof(UiMemCard, u_6c) == 0x6c);
-    static_assert(offsetof(UiMemCard, u_70) == 0x70);
-    static_assert(offsetof(UiMemCard, u_74) == 0x74);
-    static_assert(offsetof(UiMemCard, u_78) == 0x78);
-    static_assert(offsetof(UiMemCard, u_7c) == 0x7c);
-    static_assert(offsetof(UiMemCard, u_80) == 0x80);
-    static_assert(offsetof(UiMemCard, u_84) == 0x84);
-    static_assert(offsetof(UiMemCard, u_88) == 0x88);
-    static_assert(offsetof(UiMemCard, u_8c) == 0x8c);
-    static_assert(offsetof(UiMemCard, u_90) == 0x90);
-    static_assert(offsetof(UiMemCard, u_94) == 0x94);
-    static_assert(offsetof(UiMemCard, u_98) == 0x98);
-    static_assert(offsetof(UiMemCard, u_9c) == 0x9c);
-    static_assert(offsetof(UiMemCard, u_a0) == 0xa0);
-    static_assert(offsetof(UiMemCard, u_a4) == 0xa4);
+    static_assert(offsetof(UiMemCard, saveKind) == 0x4);
+    static_assert(offsetof(UiMemCard, steps) == 0x8);
+    static_assert(offsetof(UiMemCard, stepBackStop) == 0x58);
+    static_assert(offsetof(UiMemCard, stepSelection) == 0x80);
     static_assert(offsetof(UiMemCard, selection) == 0xa8);
     static_assert(offsetof(UiMemCard, flags) == 0xac);
     static_assert(offsetof(UiMemCard, saveSize) == 0xb0);
     static_assert(offsetof(UiMemCard, cardRoom) == 0xb4);
+    static_assert(offsetof(UiMemCard, selectionCount) == 0xb8);
     static_assert(offsetof(UiMemCard, selectionValue) == 0xbc);
     static_assert(offsetof(UiMemCard, stepCounter) == 0xc0);
     static_assert(offsetof(UiMemCard, result) == 0xc8);
-    static_assert(offsetof(UiMemCard, u_cc) == 0xcc);
-    static_assert(offsetof(UiMemCard, u_d0) == 0xd0);
-    static_assert(offsetof(UiMemCard, u_d4) == 0xd4);
-    static_assert(offsetof(UiMemCard, u_d8) == 0xd8);
-    static_assert(offsetof(UiMemCard, u_dc) == 0xdc);
-    static_assert(offsetof(UiMemCard, u_e0) == 0xe0);
-    static_assert(offsetof(UiMemCard, u_e4) == 0xe4);
+    static_assert(offsetof(UiMemCard, skipSelectRestore) == 0xcc);
+    static_assert(offsetof(UiMemCard, cardsListed) == 0xd0);
+    static_assert(offsetof(UiMemCard, formatAsked) == 0xd4);
+    static_assert(offsetof(UiMemCard, portSelection) == 0xd8);
+    static_assert(offsetof(UiMemCard, roomSelection) == 0xdc);
+    static_assert(offsetof(UiMemCard, formatSelection) == 0xe0);
+    static_assert(offsetof(UiMemCard, settingsOverwrite) == 0xe4);
     static_assert(offsetof(UiMemCard, delay) == 0xe8);
-    static_assert(offsetof(UiMemCard, u_ec) == 0xec);
+    static_assert(offsetof(UiMemCard, enduranceLevel) == 0xec);
     static_assert(offsetof(UiMemCard, askedOnce) == 0xf0);
     static_assert(offsetof(UiMemCard, firstLoadDone) == 0xf4);
-    static_assert(offsetof(UiMemCard, u_f8) == 0xf8);
-    static_assert(offsetof(UiMemCard, u_fc) == 0xfc);
+    static_assert(offsetof(UiMemCard, saveSlot) == 0xf8);
+    static_assert(offsetof(UiMemCard, nothingToOverwrite) == 0xfc);
     static_assert(offsetof(UiMemCard, loadingGame) == 0x100);
     static_assert(offsetof(UiMemCard, started) == 0x104);
-    static_assert(offsetof(UiMemCard, u_108) == 0x108);
+    static_assert(offsetof(UiMemCard, saveKindsChecked) == 0x108);
     static_assert(offsetof(UiMemCard, needsPrep) == 0x10c);
-    static_assert(offsetof(UiMemCard, u_110) == 0x110);
+    static_assert(offsetof(UiMemCard, coopSave) == 0x110);
     static_assert(offsetof(UiMemCard, interruptState) == 0x114);
     static_assert(offsetof(UiMemCard, cardsScanned) == 0x118);
     static_assert(offsetof(UiMemCard, lineHeight) == 0x11c);
@@ -154,15 +110,16 @@ namespace tmb::decomp::records
     static_assert(offsetof(UiMemCard, textX) == 0x128);
     static_assert(offsetof(UiMemCard, textY) == 0x12c);
     static_assert(offsetof(UiMemCard, inputBlocked) == 0x130);
-    static_assert(offsetof(UiMemCard, u_134) == 0x134);
+    static_assert(offsetof(UiMemCard, sureNotToSave) == 0x134);
     static_assert(offsetof(UiMemCard, heldUp) == 0x138);
     static_assert(offsetof(UiMemCard, heldDown) == 0x13c);
     static_assert(offsetof(UiMemCard, backPressed) == 0x140);
     static_assert(offsetof(UiMemCard, selectPressed) == 0x144);
+    static_assert(offsetof(UiMemCard, slotName) == 0x148);
     static_assert(offsetof(UiMemCard, promptText) == 0x168);
     static_assert(offsetof(UiMemCard, promptText20) == 0x188);
     static_assert(offsetof(UiMemCard, promptText24) == 0x18c);
     static_assert(offsetof(UiMemCard, promptText25) == 0x18d);
     static_assert(offsetof(UiMemCard, promptWithBack) == 0x1e8);
-    static_assert(offsetof(UiMemCard, u_1ec) == 0x1ec);
+    static_assert(offsetof(UiMemCard, vsyncCallbackInstalled) == 0x1ec);
 }

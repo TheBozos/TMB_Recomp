@@ -13,63 +13,19 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct Infile
     {
-        uint32_t u_0;                            // +0x0
-        uint32_t u_4;                            // +0x4
-        uint32_t u_8;                            // +0x8
-        uint8_t u_c;                             // +0xc
-        uint8_t u_d;                             // +0xd
-        uint8_t u_e;                             // +0xe
-        uint8_t u_f;                             // +0xf
-        uint8_t u_10;                            // +0x10
-        uint8_t u_11;                            // +0x11
-        uint8_t u_12;                            // +0x12
-        uint8_t u_13;                            // +0x13
-        uint8_t u_14;                            // +0x14
-        uint8_t u_15;                            // +0x15
-        uint8_t u_16;                            // +0x16
-        uint8_t u_17;                            // +0x17
-        uint8_t u_18;                            // +0x18
-        uint8_t u_19;                            // +0x19
-        uint8_t u_1a;                            // +0x1a
-        uint8_t u_1b;                            // +0x1b
-        uint8_t u_1c;                            // +0x1c
-        uint8_t u_1d;                            // +0x1d
-        uint8_t u_1e;                            // +0x1e
-        uint8_t u_1f;                            // +0x1f
-        uint8_t u_20;                            // +0x20
-        uint8_t u_21;                            // +0x21
-        uint8_t u_22;                            // +0x22
-        uint8_t u_23;                            // +0x23
-        uint32_t u_24;                           // +0x24
+        uint32_t size;                           // +0x0 the stream's size in bytes = fp.size (strFileOpen); movie start: readrest / writerest from it
+        uint32_t lsn;                            // +0x4 fp.lsn, the start sector (sceCdlFILE +0: fileCdSearchFile writes it from the TOC entry's extent); sceCdStStart(lsn) in strFileOpen
+        uint32_t fileSize;                       // +0x8 fp.size, the size in bytes (sceCdlFILE +4: fileCdSearchFile writes it from the TOC entry's size)
+        uint8_t name[16];                        // +0xc
+        uint8_t date[8];                         // +0x1c
+        uint32_t iopBuf;                         // +0x24 the IOP stream buffer: sceSifAllocIopHeap(0x28010) in strFileOpen, sceCdStInit's buffer (rounded up to 16), freed by strFileClose
     };
 #pragma pack(pop)
     static_assert(sizeof(Infile) == 0x28);
-    static_assert(offsetof(Infile, u_0) == 0x0);
-    static_assert(offsetof(Infile, u_4) == 0x4);
-    static_assert(offsetof(Infile, u_8) == 0x8);
-    static_assert(offsetof(Infile, u_c) == 0xc);
-    static_assert(offsetof(Infile, u_d) == 0xd);
-    static_assert(offsetof(Infile, u_e) == 0xe);
-    static_assert(offsetof(Infile, u_f) == 0xf);
-    static_assert(offsetof(Infile, u_10) == 0x10);
-    static_assert(offsetof(Infile, u_11) == 0x11);
-    static_assert(offsetof(Infile, u_12) == 0x12);
-    static_assert(offsetof(Infile, u_13) == 0x13);
-    static_assert(offsetof(Infile, u_14) == 0x14);
-    static_assert(offsetof(Infile, u_15) == 0x15);
-    static_assert(offsetof(Infile, u_16) == 0x16);
-    static_assert(offsetof(Infile, u_17) == 0x17);
-    static_assert(offsetof(Infile, u_18) == 0x18);
-    static_assert(offsetof(Infile, u_19) == 0x19);
-    static_assert(offsetof(Infile, u_1a) == 0x1a);
-    static_assert(offsetof(Infile, u_1b) == 0x1b);
-    static_assert(offsetof(Infile, u_1c) == 0x1c);
-    static_assert(offsetof(Infile, u_1d) == 0x1d);
-    static_assert(offsetof(Infile, u_1e) == 0x1e);
-    static_assert(offsetof(Infile, u_1f) == 0x1f);
-    static_assert(offsetof(Infile, u_20) == 0x20);
-    static_assert(offsetof(Infile, u_21) == 0x21);
-    static_assert(offsetof(Infile, u_22) == 0x22);
-    static_assert(offsetof(Infile, u_23) == 0x23);
-    static_assert(offsetof(Infile, u_24) == 0x24);
+    static_assert(offsetof(Infile, size) == 0x0);
+    static_assert(offsetof(Infile, lsn) == 0x4);
+    static_assert(offsetof(Infile, fileSize) == 0x8);
+    static_assert(offsetof(Infile, name) == 0xc);
+    static_assert(offsetof(Infile, date) == 0x1c);
+    static_assert(offsetof(Infile, iopBuf) == 0x24);
 }

@@ -6119,9 +6119,9 @@ checkCloser:
     call.leave64(v0, call.reg64(v0) | 0x5298ull);
     call.leave(a2, call.reg(s3) + call.reg(v0));
     call.leave(v1, call.reg(a2) + call.reg(v1));
-    call.leave(v1, as<TheGame>(call.reg(v1) - 0x155318)->u_155318);
+    call.leave(v1, as<TheGame>(call.reg(v1) - 0x155318)->groupRouteRows[32]);
     call.leave(a0, call.reg(v1) + call.reg(a1));
-    call.leave(v0, as<TheGame>(call.reg(a0) - 0x15ec6e)->u_15edae);
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x15ec6e)->groupRouteUnusable);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     if (call.reg64(v0) != 0)
     {
@@ -9355,7 +9355,7 @@ TMB_ROUTINE(0x12eaa8, "InitBeforeDbLoad__7TheGame", calls, none)
     call.leave(s3, 1);
     as<TheGame>(call.reg(s0) - 0x1b0000)->returningToShell = 0;
     call.leave(v0, as<TheGame>(call.reg(s2) - 0x1a8000)->difficulty);
-    as<TheGame>(call.reg(s2) - 0x1a8000)->u_1abe40 = 0;
+    as<TheGame>(call.reg(s2) - 0x1a8000)->carUnlockNode = 0;
     call.leave(v0, call.reg64(v0) < 0x3ull);
     as<TheGame>(call.reg(s0) - 0x1b0000)->levelLoading = call.reg(s3);
     if (call.reg64(v0) != 0)
@@ -9410,7 +9410,7 @@ cleared1466d0:
     call.leave(a1, call.reg(a0) + 0x260);
     as<TheGame>(call.reg(s0) - 0x1b0000)->player0HunterSlot = 0;
     call.leave(a2, call.reg(a0) + 0x3e60);
-    as<TheGame>(call.reg(s0) - 0x1b0000)->u_1b4030 = call.reg(s3);
+    as<TheGame>(call.reg(s0) - 0x1b0000)->aiLosCheckValue = call.reg(s3);
     as<TheGame>(call.reg(s0) - 0x1b0000)->resetAiDriving = call.reg(s3);
     sdata->sweetToothSpecialActive = 0;
     if (call.callGuest(8, kAttractorPointsInitBeforeDbLoad, kAttractorsReady)) return;
@@ -10028,7 +10028,7 @@ nextCar:
     call.leave(v1, as<TheGame>(call.reg(a1) - 0x1b0000)->aiRoundRobinIndex);
     call.leave(v0, 0x150000);
     call.leave(a2, call.reg(s4) + call.reg(v0));
-    call.leave(a0, as<TheGame>(call.reg(a1) - 0x1b0000)->u_1b4030);
+    call.leave(a0, as<TheGame>(call.reg(a1) - 0x1b0000)->aiLosCheckValue);
     call.leave64(t1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
     f[0] = call.read<uint32_t>(0x4f7f0c); // 20000.0f
     call.leave(v1, call.reg(v1) << 2);

@@ -1318,26 +1318,26 @@ storeBackground:
     call.write<uint64_t>(call.reg(s4) + 0x1b0, call.reg64(v1));
     call.write<uint64_t>(call.reg(s4) + 0x320, call.reg64(v0));
 rectangles:
-    call.leave(v0, as<ViewDefRec>(call.reg(s3) + 0x4)->u_0Half2);
+    call.leave(v0, as<ViewDefRec>(call.reg(s3) + 0x4)->highHalf);
     call.move(a0, s2);
     call.leave(v1, call.read<uint16_t>((call.reg(s3) + 4)));
-    call.leave(t3, as<ViewDefRec>(call.reg(s3) + 0xc)->u_0Half2);
+    call.leave(t3, as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf);
     call.move(t4, v0);
     call.leave(t2, call.read<uint16_t>((call.reg(s3) + 0xc)));
     call.move(t0, v1);
-    call.leave(t1, as<ViewDefRec>(call.reg(s3) + 0xc)->u_0Half2);
+    call.leave(t1, as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf);
     call.leave(t3, call.reg(t3) + call.reg(v0));
     call.leave(a3, call.read<uint16_t>((call.reg(s3) + 0xc)));
     call.leave(t2, call.reg(t2) + call.reg(v1));
-    call.leave(a2, as<ViewDefRec>(call.reg(s3) + 0xc)->u_0Half2);
+    call.leave(a2, as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf);
     call.leave(t1, call.reg(t1) + call.reg(v0));
     call.leave(a3, call.reg(a3) + call.reg(v1));
-    call.leave(s2, as<ViewDefRec>(call.reg(s3) + 0xc)->u_0Half2);
+    call.leave(s2, as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf);
     call.leave(a2, call.reg(a2) + call.reg(v0));
     call.leave(s1, call.read<uint16_t>((call.reg(s3) + 0xc)));
     call.leave(a1, call.read<uint16_t>((call.reg(s3) + 0xc)));
     call.move(t6, s2);
-    call.leave(v1, as<ViewDefRec>(call.reg(s3) + 0xc)->u_0Half2);
+    call.leave(v1, as<ViewDefRec>(call.reg(s3) + 0xc)->highHalf);
     call.move(s0, s1);
     call.leave(v0, call.read<uint16_t>((call.reg(s3) + 0xc)));
     call.leave(a1, call.reg(a1) + call.reg(t0));
@@ -1381,8 +1381,8 @@ rectangles:
     call.leave64(t0, call.reg64(t0) | call.reg64(t4));
     call.write<uint64_t>(call.reg(s4) + 0xc0, call.reg64(s1));
     call.write<uint64_t>(call.reg(s4) + 0x230, call.reg64(s0));
-    f[13] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s3) + 0x20)->u_0);
-    f[12] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s3))->u_0);
+    f[13] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s3) + 0x20)->word);
+    f[12] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s3))->word);
     call.write<uint64_t>(call.reg(s4) + 0x2b0, call.reg64(t0));
     call.write<uint64_t>(call.reg(s4) + 0x140, call.reg64(t5));
     finish();
@@ -1481,7 +1481,7 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     f[1] = call.read<uint32_t>(call.reg(v0) - 0x2e0);
     // rearViewRot;
     call.leave(s2, call.reg(s0) + 0x20);
-    as<HierCsPool>(call.reg(s0))->u_60Word4 = 0;
+    as<HierCsPool>(call.reg(s0))->roll = 0;
     call.leave(v0, call.reg(v0) - 0x2e0);
     // rearViewRot;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
@@ -1489,10 +1489,10 @@ TMB_ROUTINE(0x1fccb8, "viewUpdate__Fi", calls, none)
     call.move(a0, s2);
     call.leave(a1, call.reg(s0) + 0x60);
     f[1] = f[1] ^ 0x80000000;
-    as<HierCsPool>(call.reg(s0))->u_60Word = f[1];
+    as<HierCsPool>(call.reg(s0))->pitch = f[1];
     f[0] = as<GameData>(call.reg(v0) - 0x2ab020)->rearViewRot[2];
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    as<HierCsPool>(call.reg(s0))->u_60Word8 = f[0];
+    as<HierCsPool>(call.reg(s0))->yaw = f[0];
     if (call.callGuest(8, kMathfRotMatrixRPH, kRearRotated)) return;
 rearRotated:
     call.leave(v0, 0x4e0000);
@@ -1504,12 +1504,12 @@ rearRotated:
     call.leave(v0, call.reg(v0) - 0x2f0);
     // rearViewPos;
     call.leave(a0, as<GameData>(call.reg(s7) - 0x2aafe0)->viewInfo[6]);
-    as<HierCsPool>(call.reg(s0))->u_10Word = f[0];
+    as<HierCsPool>(call.reg(s0))->positionX = f[0];
     f[1] = as<GameData>(call.reg(v0) - 0x2ab010)->rearViewPos[1];
-    as<HierCsPool>(call.reg(s0))->u_10Word4 = f[1];
+    as<HierCsPool>(call.reg(s0))->positionY = f[1];
     f[0] = as<GameData>(call.reg(v0) - 0x2ab010)->rearViewPos[2];
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    as<HierCsPool>(call.reg(s0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(s0))->positionZ = f[0];
     if (call.reg64(a0) != call.reg64(v1))
         goto placeRear;
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x20);
@@ -1538,7 +1538,7 @@ swap:
     if (call.callGuest(8, kViewApplySwap, kSwapped)) return;
 swapped:
     call.leave(s5, 0x230000);
-    f[1] = as<HierCsPool>(call.reg(s0))->u_10Word;
+    f[1] = as<HierCsPool>(call.reg(s0))->positionX;
     call.leave(a0, call.reg(s1) + 0x70);
     call.leave(a1, as<GameData>(call.reg(s7) - 0x2aafd0)->viewInfo[1]);
     call.move(a2, s2);
@@ -1546,10 +1546,10 @@ swapped:
     call.leave(s6, call.reg(s5) + 0x10);
     call.leave(a1, call.reg(a1) + 0x30);
     as<GameData>(call.reg(s1) - 0x26c520)->worldCtx[8] = f[1];
-    f[0] = as<HierCsPool>(call.reg(s0))->u_10Word4;
+    f[0] = as<HierCsPool>(call.reg(s0))->positionY;
     f[0] = f[0] ^ 0x80000000;
     as<GameData>(call.reg(s1) - 0x26c520)->worldCtx[9] = f[0];
-    f[1] = as<HierCsPool>(call.reg(s0))->u_10Word8;
+    f[1] = as<HierCsPool>(call.reg(s0))->positionZ;
     f[1] = f[1] ^ 0x80000000;
     as<GameData>(call.reg(s1) - 0x26c520)->worldCtx[10] = f[1];
     if (call.callGuest(8, kVu0MulMatrixTP3x3, kCtxMatrix1)) return;
@@ -1603,15 +1603,15 @@ transposed:
     call.move(a0, fp);
     if (call.callGuest(8, kViewGetTrans, kHaveTrans)) return;
 haveTrans:
-    f[1] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word;
+    f[1] = as<HierCsPool>(call.reg(v0) - 0x10)->positionX;
     call.move(a0, s0);
-    f[2] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word4;
+    f[2] = as<HierCsPool>(call.reg(v0) - 0x10)->positionY;
     call.move(a1, s2);
     f[0] = call.read<uint32_t>(call.reg(s5) + 0x10);
     call.move(a2, s1);
     f[3] = call.read<uint32_t>(call.reg(s6) + 0x10);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    f[4] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word8;
+    f[4] = as<HierCsPool>(call.reg(v0) - 0x10)->positionZ;
     f[3] = bozo::fmul(ctx, f[3], f[2]);
     f[1] = call.read<uint32_t>(call.reg(s6) + 0x20);
     f[5] = call.read<uint32_t>(call.reg(s6) + 0x30);
@@ -1623,7 +1623,7 @@ haveTrans:
     f[8] = call.read<uint32_t>(call.reg(s6) + 0x34);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     f[3] = call.read<uint32_t>(call.reg(s6) + 8);
-    f[9] = as<HierCsPool>(call.reg(s6) + 0x8)->u_10Word;
+    f[9] = as<HierCsPool>(call.reg(s6) + 0x8)->positionX;
     f[10] = call.read<uint32_t>(call.reg(s6) + 0x28);
     f[5] = bozo::fsub(ctx, f[5], f[0]);
     f[11] = call.read<uint32_t>(call.reg(s6) + 0x38);
@@ -1631,10 +1631,10 @@ haveTrans:
     f[14] = call.read<uint32_t>(call.reg(s6) + 0x1c);
     call.write<uint32_t>(call.reg(s6) + 0x30, f[5]);
     f[13] = call.read<uint32_t>(call.reg(s6) + 0x2c);
-    f[0] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word;
-    f[1] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word4;
+    f[0] = as<HierCsPool>(call.reg(v0) - 0x10)->positionX;
+    f[1] = as<HierCsPool>(call.reg(v0) - 0x10)->positionY;
     f[2] = bozo::fmul(ctx, f[2], f[0]);
-    f[5] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word8;
+    f[5] = as<HierCsPool>(call.reg(v0) - 0x10)->positionZ;
     f[6] = bozo::fmul(ctx, f[6], f[1]);
     f[12] = call.read<uint32_t>(call.reg(s6) + 0x3c);
     f[7] = bozo::fmul(ctx, f[7], f[5]);
@@ -1642,20 +1642,20 @@ haveTrans:
     f[2] = bozo::fadd(ctx, f[2], f[7]);
     f[8] = bozo::fsub(ctx, f[8], f[2]);
     call.write<uint32_t>(call.reg(s6) + 0x34, f[8]);
-    f[0] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word;
-    f[2] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word4;
+    f[0] = as<HierCsPool>(call.reg(v0) - 0x10)->positionX;
+    f[2] = as<HierCsPool>(call.reg(v0) - 0x10)->positionY;
     f[3] = bozo::fmul(ctx, f[3], f[0]);
-    f[1] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word8;
+    f[1] = as<HierCsPool>(call.reg(v0) - 0x10)->positionZ;
     f[9] = bozo::fmul(ctx, f[9], f[2]);
     f[10] = bozo::fmul(ctx, f[10], f[1]);
     f[3] = bozo::fadd(ctx, f[3], f[9]);
     f[3] = bozo::fadd(ctx, f[3], f[10]);
     f[11] = bozo::fsub(ctx, f[11], f[3]);
     call.write<uint32_t>(call.reg(s6) + 0x38, f[11]);
-    f[0] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word;
-    f[2] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word4;
+    f[0] = as<HierCsPool>(call.reg(v0) - 0x10)->positionX;
+    f[2] = as<HierCsPool>(call.reg(v0) - 0x10)->positionY;
     f[4] = bozo::fmul(ctx, f[4], f[0]);
-    f[1] = as<HierCsPool>(call.reg(v0) - 0x10)->u_10Word8;
+    f[1] = as<HierCsPool>(call.reg(v0) - 0x10)->positionZ;
     f[14] = bozo::fmul(ctx, f[14], f[2]);
     f[13] = bozo::fmul(ctx, f[13], f[1]);
     f[4] = bozo::fadd(ctx, f[4], f[14]);
@@ -1859,8 +1859,8 @@ classify:
         goto checkSpecial;
     call.leave(v0, as<GameData>(call.reg(s0) - 0x26c520)->worldCtx[1]);
     call.leave(v1, as<GameData>(call.reg(s0) - 0x26c520)->worldCtx[2]);
-    as<HierCsPool>(call.reg(v0))->u_0 = call.reg(s1);
-    as<HierCsPool>(call.reg(v1))->u_0 = 0;
+    as<HierCsPool>(call.reg(v0))->epNode = call.reg(s1);
+    as<HierCsPool>(call.reg(v1))->epNode = 0;
     call.leave(v1, as<hierhead>(call.reg(s1))->word);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
 checkSpecial:
@@ -1930,12 +1930,12 @@ TMB_ROUTINE(0x1fd428, "viewSetSkyTrans__FP8_fvectori", calls, none)
     call.move(s0, a0);
     if (call.reg64(v0) == 0)
         goto second;
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word;
-    as<HierCsPool>(call.reg(v0))->u_10Word = f[0];
-    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word4;
-    as<HierCsPool>(call.reg(v0))->u_10Word4 = f[1];
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word8;
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
+    as<HierCsPool>(call.reg(v0))->positionX = f[0];
+    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+    as<HierCsPool>(call.reg(v0))->positionY = f[1];
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     if (call.callGuest(8, kViewGameIsInRearViewMode, kRear1)) return;
 rear1:
     {
@@ -1949,13 +1949,13 @@ rear1:
         call.leave(s2, call.reg(s3) + 0x1220);
         goto secondBase;
     }
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word;
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
     call.leave(v0, as<GameData>(call.reg(s2) - 0x26c520)->worldCtx[61]);
-    as<HierCsPool>(call.reg(v0))->u_10Word = f[0];
-    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word4;
-    as<HierCsPool>(call.reg(v0))->u_10Word4 = f[1];
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word8;
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->positionX = f[0];
+    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+    as<HierCsPool>(call.reg(v0))->positionY = f[1];
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
 second:
     call.leave(v0, 0xf0);
 secondLoaded:
@@ -1969,12 +1969,12 @@ secondBase:
         call.leave(v0, 0xf0);
         goto third;
     }
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word;
-    as<HierCsPool>(call.reg(v0))->u_10Word = f[0];
-    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word4;
-    as<HierCsPool>(call.reg(v0))->u_10Word4 = f[1];
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word8;
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
+    as<HierCsPool>(call.reg(v0))->positionX = f[0];
+    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+    as<HierCsPool>(call.reg(v0))->positionY = f[1];
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     if (call.callGuest(8, kViewGameIsInRearViewMode, kRear2)) return;
 rear2:
     {
@@ -1988,13 +1988,13 @@ rear2:
         call.leave(s2, call.reg(s3) + 0x1220);
         goto thirdBase;
     }
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word;
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
     call.leave(v0, as<GameData>(call.reg(s2) - 0x26c520)->worldCtx[62]);
-    as<HierCsPool>(call.reg(v0))->u_10Word = f[0];
-    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word4;
-    as<HierCsPool>(call.reg(v0))->u_10Word4 = f[1];
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word8;
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->positionX = f[0];
+    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+    as<HierCsPool>(call.reg(v0))->positionY = f[1];
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     call.leave(v0, 0xf0);
 third:
     call.leave(s2, call.reg(s3) + 0x1220);
@@ -2005,12 +2005,12 @@ thirdBase:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v0) == 0)
         goto noThird;
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word;
-    as<HierCsPool>(call.reg(v0))->u_10Word = f[0];
-    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word4;
-    as<HierCsPool>(call.reg(v0))->u_10Word4 = f[1];
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word8;
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
+    as<HierCsPool>(call.reg(v0))->positionX = f[0];
+    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+    as<HierCsPool>(call.reg(v0))->positionY = f[1];
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     if (call.callGuest(8, kViewGameIsInRearViewMode, kRear3)) return;
 rear3:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
@@ -2019,13 +2019,13 @@ rear3:
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(s1) != 0)
         goto done;
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word;
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionX;
     call.leave(v0, as<GameData>(call.reg(s2) - 0x26c520)->worldCtx[63]);
-    as<HierCsPool>(call.reg(v0))->u_10Word = f[0];
-    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word4;
-    as<HierCsPool>(call.reg(v0))->u_10Word4 = f[1];
-    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->u_10Word8;
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->positionX = f[0];
+    f[1] = as<HierCsPool>(call.reg(s0) - 0x10)->positionY;
+    as<HierCsPool>(call.reg(v0))->positionY = f[1];
+    f[0] = as<HierCsPool>(call.reg(s0) - 0x10)->positionZ;
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
 noThird:
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
@@ -2102,9 +2102,9 @@ cleared:
 configNormal:
     call.write<uint32_t>(call.sp() + 4, f[0]);
 rotate:
-    f[0] = as<HierCsPool>(call.reg(s1))->u_60Word;
+    f[0] = as<HierCsPool>(call.reg(s1))->pitch;
     call.leave(s0, call.sp() + 0x30);
-    f[1] = as<HierCsPool>(call.reg(s1))->u_60Word8;
+    f[1] = as<HierCsPool>(call.reg(s1))->yaw;
     call.move(a0, s0);
     call.write<uint32_t>(call.sp() + 0x20, f[0]);
     call.leave(a1, call.sp() + 0x20);
@@ -2117,7 +2117,7 @@ rotated:
     call.leave(a2, call.sp() + 0x10);
     if (call.callGuest(8, kMathfMulTransVec, kTurned)) return;
 turned:
-    f[1] = as<HierCsPool>(call.reg(s1))->u_10Word;
+    f[1] = as<HierCsPool>(call.reg(s1))->positionX;
     call.leave(v0, 0x4e0000);
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
     call.leave(v1, call.reg(v0) - 0x2f0);
@@ -2130,18 +2130,18 @@ turned:
     // rearViewRot;
     call.write<uint32_t>(call.reg(v0) - 0x2f0, f[1]);
     // rearViewPos;
-    f[0] = as<HierCsPool>(call.reg(s1))->u_10Word4;
+    f[0] = as<HierCsPool>(call.reg(s1))->positionY;
     f[0] = bozo::fadd(ctx, f[0], f[2]);
     as<GameData>(call.reg(v1) - 0x2ab010)->rearViewPos[1] = f[0];
-    f[1] = as<HierCsPool>(call.reg(s1))->u_10Word8;
+    f[1] = as<HierCsPool>(call.reg(s1))->positionZ;
     f[1] = bozo::fadd(ctx, f[1], f[3]);
     as<GameData>(call.reg(v1) - 0x2ab010)->rearViewPos[2] = f[1];
-    f[0] = as<HierCsPool>(call.reg(s1))->u_60Word;
+    f[0] = as<HierCsPool>(call.reg(s1))->pitch;
     call.write<uint32_t>(call.reg(a0) - 0x2e0, f[0]);
     // rearViewRot;
-    f[1] = as<HierCsPool>(call.reg(s1))->u_60Word4;
+    f[1] = as<HierCsPool>(call.reg(s1))->roll;
     as<GameData>(call.reg(a1) - 0x2ab020)->rearViewRot[1] = f[1];
-    f[0] = as<HierCsPool>(call.reg(s1))->u_60Word8;
+    f[0] = as<HierCsPool>(call.reg(s1))->yaw;
     as<GameData>(call.reg(a1) - 0x2ab020)->rearViewRot[2] = f[0];
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
 done:
@@ -2220,8 +2220,8 @@ cleared:
     call.leave(v0, 0x4f0000);
     call.leave(v1, 0x4e0000);
     call.leave(a0, call.reg(v0) + 0x35b0);
-    call.leave64(a1, as<GameConst>(call.reg(v0) - 0xb880)->u_ee30);
-    call.leave64(a2, as<GameConst>(call.reg(a0) - 0xee30)->u_ee38);
+    call.leave64(a1, as<GameConst>(call.reg(v0) - 0xb880)->rearViewPointXY);
+    call.leave64(a2, as<GameConst>(call.reg(a0) - 0xee30)->rearViewPointZW);
     call.leave(v1, call.reg(v1) - 0x330);
     // viewInfo;
     call.write<uint64_t>(call.sp() + 0x30, call.reg64(a1));
@@ -2236,16 +2236,16 @@ cleared:
     call.leave(a1, call.sp() + 0x20);
     call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
     call.leave(a0, call.reg(s0) + 0x40);
-    as<ViewDefRec>(call.reg(s0))->u_0 = std::bit_cast<int32_t>(static_cast<uint32_t>(f[20]));
+    as<ViewDefRec>(call.reg(s0))->word = std::bit_cast<int32_t>(static_cast<uint32_t>(f[20]));
     call.leave(s4, call.reg(s0) + 0x70);
     call.leave(v0, call.reg(v0) >> 1);
-    as<ViewDefRec>(call.reg(s0) + 0x34)->u_0 = std::bit_cast<int32_t>(static_cast<uint32_t>(f[21]));
+    as<ViewDefRec>(call.reg(s0) + 0x34)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(f[21]));
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
-    as<ViewDefRec>(call.reg(s0) + 0x30)->u_0 = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
-    as<ViewDefRec>(call.reg(s0) + 0x38)->u_0 = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+    as<ViewDefRec>(call.reg(s0) + 0x30)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+    as<ViewDefRec>(call.reg(s0) + 0x38)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
     call.leave(s5, call.reg(s0) + 0x30);
-    as<ViewDefRec>(call.reg(s0) + 0x3c)->u_0 = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+    as<ViewDefRec>(call.reg(s0) + 0x3c)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
     call.write<uint32_t>(call.sp() + 0x44, f[20]);
     call.write<uint32_t>(call.sp() + 0x40, f[0]);
     call.write<uint32_t>(call.sp() + 0x48, 0);
@@ -2267,7 +2267,7 @@ rightPlane:
 leftPlane:
     call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
     call.move(a0, s4);
-    call.leave(v1, as<ViewDefRec>(call.reg(s0) + 0x4)->u_0Half2);
+    call.leave(v1, as<ViewDefRec>(call.reg(s0) + 0x4)->highHalf);
     call.move(a2, s2);
     call.leave(v0, call.reg(v0) >> 1);
     call.move(a3, s1);
@@ -2287,7 +2287,7 @@ leftPlane:
 topPlane:
     call.leave(v0, call.read<uint16_t>((call.reg(s0) + 4)));
     call.move(a2, s1);
-    call.leave(v1, as<ViewDefRec>(call.reg(s0) + 0x4)->u_0Half2);
+    call.leave(v1, as<ViewDefRec>(call.reg(s0) + 0x4)->highHalf);
     call.move(a3, s2);
     call.leave(v0, call.reg(v0) >> 1);
     call.write<uint32_t>(call.sp() + 0x44, f[20]);
@@ -2310,12 +2310,12 @@ bottomPlane:
     call.leave(at, 0xbf800000); // -1.0f
     f[0] = call.reg(at);
     call.leave(v0, call.reg(v0) >> 1);
-    as<ViewDefRec>(call.reg(s0) + 0x90)->u_0 = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+    as<ViewDefRec>(call.reg(s0) + 0x90)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
     f[12] = call.reg(v0);
     f[12] = bozo::ps2f::fromInt(f[12]);
-    as<ViewDefRec>(call.reg(s0) + 0x98)->u_0 = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
-    as<ViewDefRec>(call.reg(s0) + 0x9c)->u_0 = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
-    as<ViewDefRec>(call.reg(s0) + 0x94)->u_0 = std::bit_cast<int32_t>(static_cast<uint32_t>(f[0]));
+    as<ViewDefRec>(call.reg(s0) + 0x98)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+    as<ViewDefRec>(call.reg(s0) + 0x9c)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
+    as<ViewDefRec>(call.reg(s0) + 0x94)->word = std::bit_cast<int32_t>(static_cast<uint32_t>(f[0]));
     f[12] = bozo::fdiv(ctx, f[12], f[20]);
     if (call.callGuest(8, kAtanf, kHalfAngle)) return;
 halfAngle:
@@ -2349,7 +2349,7 @@ halfAngle:
     call.leave(a2, call.reg(s3) + call.reg(a2));
     sdata->viewFovH = f[20];
     call.leave(a0, call.reg(s3) + call.reg(a0));
-    call.leave(v0, as<ViewDefRec>(call.reg(s0) + 0x4)->u_0Half2);
+    call.leave(v0, as<ViewDefRec>(call.reg(s0) + 0x4)->highHalf);
     f[0] = bozo::fadd(ctx, f[0], f[0]);
     call.leave(a1, call.reg(s3) + call.reg(a1));
     f[19] = f[13];
@@ -2358,9 +2358,9 @@ halfAngle:
     f[1] = bozo::ps2f::fromInt(f[1]);
     sdata->viewDegrees = f[0];
     call.write<uint32_t>(call.sp() + 0x10, f[1]);
-    f[15] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s0) + 0x10)->u_0);
-    f[16] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s0) + 0x14)->u_0);
-    f[12] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s0))->u_0);
+    f[15] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s0) + 0x10)->word);
+    f[16] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s0) + 0x14)->word);
+    f[12] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s0))->word);
     if (call.callGuest(8, kMathfViewScreenMatrix, kScreenMatrix)) return;
 screenMatrix:
     call.leave(s0, call.sp() + 0x50);

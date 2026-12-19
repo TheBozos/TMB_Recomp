@@ -527,7 +527,7 @@ afterAnimationGetHandle1:
     call.leave(a2, as<Vehicle>(call.reg(s0))->carId);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s1));
-    call.leave(v0, as<GrimHandlebar>(call.reg(a0))->u_0);
+    call.leave(v0, as<GrimHandlebar>(call.reg(a0))->animSet);
     if (call.reg64(v0) == 0)
     {
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
@@ -561,7 +561,7 @@ afterAnimationGetHandle2:
     call.leave(a2, as<Vehicle>(call.reg(s0))->carId);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s1));
-    call.leave(v0, as<GrimAirborne>(call.reg(a0))->u_0);
+    call.leave(v0, as<GrimAirborne>(call.reg(a0))->animSet);
     if (call.reg64(v0) == 0)
     {
         call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
@@ -590,7 +590,7 @@ afterAnimationGetHandle3:
     call.leave(v0, as<Vehicle>(call.reg(s0))->carId);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
     call.leave(a0, call.reg(v1) + call.reg(s1));
-    call.leave(v1, as<GrimLanding>(call.reg(a0))->u_0);
+    call.leave(v1, as<GrimLanding>(call.reg(a0))->animSet);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v1) == 0)
         goto noLanding;
@@ -679,7 +679,7 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     call.leave(v0, call.reg(s2) - 0x3bc0);
     // grimHandlebar;
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, as<GrimHandlebar>(call.reg(v0))->u_0);
+    call.leave(v1, as<GrimHandlebar>(call.reg(v0))->animSet);
     call.leave(s3, 0x500000);
     if (call.reg64(v1) == 0)
         goto checkJump;
@@ -782,13 +782,13 @@ checkJump:
     call.leave(v0, call.reg(s3) - 0x3b48);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v1)));
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, as<GrimAirborne>(call.reg(v0))->u_0);
+    call.leave(v1, as<GrimAirborne>(call.reg(v0))->animSet);
     call.leave(v0, 0x500000);
     if (call.reg64(v1) == 0)
         goto afterGrimForceLanding;
     call.leave(v0, call.reg(v0) - 0x3ad0);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, as<GrimLanding>(call.reg(v0))->u_0);
+    call.leave(v1, as<GrimLanding>(call.reg(v0))->animSet);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v1) == 0)
         goto done;

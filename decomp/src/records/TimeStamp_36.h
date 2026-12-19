@@ -13,15 +13,15 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct TimeStamp_36
     {
-        uint64_t u_0;                            // +0x0
-        uint64_t u_8;                            // +0x8
-        uint32_t u_10;                           // +0x10
-        uint32_t u_14;                           // +0x14
+        uint64_t pts;                            // +0x0 the presentation time stamp, -1 none (viBufReset; viBufPutTs stores, viBufGetTs hands out and clears)
+        uint64_t dts;                            // +0x8 the decoding time stamp, -1 none
+        uint32_t pos;                            // +0x10 the stamp's data position in the IPU input ring (bytes; viBufModifyPts cuts it at a newer stamp)
+        uint32_t len;                            // +0x14 the stamp's data length in bytes (0 none; viBufModifyPts shrinks it)
     };
 #pragma pack(pop)
     static_assert(sizeof(TimeStamp_36) == 0x18);
-    static_assert(offsetof(TimeStamp_36, u_0) == 0x0);
-    static_assert(offsetof(TimeStamp_36, u_8) == 0x8);
-    static_assert(offsetof(TimeStamp_36, u_10) == 0x10);
-    static_assert(offsetof(TimeStamp_36, u_14) == 0x14);
+    static_assert(offsetof(TimeStamp_36, pts) == 0x0);
+    static_assert(offsetof(TimeStamp_36, dts) == 0x8);
+    static_assert(offsetof(TimeStamp_36, pos) == 0x10);
+    static_assert(offsetof(TimeStamp_36, len) == 0x14);
 }

@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "SndReturnDef.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -13,8 +14,9 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct GSndCommandReturnDef1
     {
-        uint8_t pad0[0x800];
+        SndReturnDef entries[128];               // +0x0
     };
 #pragma pack(pop)
     static_assert(sizeof(GSndCommandReturnDef1) == 0x800);
+    static_assert(offsetof(GSndCommandReturnDef1, entries) == 0x0);
 }

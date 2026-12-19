@@ -14,29 +14,29 @@ namespace tmb::decomp::records
     struct HdStack
     {
         uint8_t pad0[0x10];
-        uint8_t u_10[16];                        // +0x10
-        uint32_t u_20;                           // +0x20
-        uint32_t u_24;                           // +0x24
+        uint8_t point[16];                       // +0x10 +0x10: the 16-byte point pushed (hdPush), restored into hdCurStack by hdPop
+        uint32_t nodes;                          // +0x20 +0x20: hierhead ** list of the nodes still to walk; hdPop moves it to the next pointer
+        uint32_t nodeCount;                      // +0x24 +0x24: nodes left in the list; hdPop counts it down, the entry dropped at 0
         union
         {
-            uint64_t u_28;                       // +0x28
+            uint64_t nodeFields;                 // +0x28 +0x28: hdCurStack's node word fields (bits 32..45 and 16..26) with the matrix index in u16 +0x28 (hdPush)
             struct
             {
-                uint16_t u_28Half;               // +0x28 its bytes +0..+1 read alone
+                uint16_t matrixIndex;            // +0x28 u16 +0x28: matrix stack index pushed (hdPush), given back by hdPop
                 uint8_t vpad0[0x2];
-                uint32_t u_28Word4;              // +0x2c its bytes +4..+7 read alone
+                uint32_t nodeId;                 // +0x2c +0x2c: bits 32..45 of nodeFields (hdPop)
             };
         };
-        uint32_t u_30;                           // +0x30
+        uint32_t animInst;                       // +0x30 +0x30: _animCharInstance * pushed (hdPush), given back by hdPop
         uint8_t pad1[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(HdStack) == 0x40);
-    static_assert(offsetof(HdStack, u_10) == 0x10);
-    static_assert(offsetof(HdStack, u_20) == 0x20);
-    static_assert(offsetof(HdStack, u_24) == 0x24);
-    static_assert(offsetof(HdStack, u_28) == 0x28);
-    static_assert(offsetof(HdStack, u_28Half) == 0x28);
-    static_assert(offsetof(HdStack, u_28Word4) == 0x2c);
-    static_assert(offsetof(HdStack, u_30) == 0x30);
+    static_assert(offsetof(HdStack, point) == 0x10);
+    static_assert(offsetof(HdStack, nodes) == 0x20);
+    static_assert(offsetof(HdStack, nodeCount) == 0x24);
+    static_assert(offsetof(HdStack, matrixIndex) == 0x28);
+    static_assert(offsetof(HdStack, nodeFields) == 0x28);
+    static_assert(offsetof(HdStack, nodeId) == 0x2c);
+    static_assert(offsetof(HdStack, animInst) == 0x30);
 }

@@ -250,7 +250,7 @@ afterTimerGetFieldsLastFrame:
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto afterTerminateCloudSound;
     call.leave(s0, 0x500000);
-    call.leave(a1, as<Fx>(call.reg(s5))->u_2d60);
+    call.leave(a1, as<Fx>(call.reg(s5))->attachAt);
     call.leave(s0, call.reg(s0) - 0x1bc0);
     // lightningEnd_806;
     call.move(a0, s0);
@@ -474,10 +474,10 @@ afterRandFlicker:
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 3));
     call.leave64(v1, call.reg64(v1) & 0x60ull);
     call.leave(v1, call.reg(v1) + 0x80);
-    as<Fx>(call.reg(s5))->u_2e50 = call.reg(v1);
+    as<Fx>(call.reg(s5))->colorSequence = call.reg(v1);
     goto bob;
 setGlow:
-    as<Fx>(call.reg(s5))->u_2e50 = call.reg(v0);
+    as<Fx>(call.reg(s5))->colorSequence = call.reg(v0);
 bob:
     call.leave(a0, sdata->shapeCount);
     call.leave64(v0, call.reg64(a0) & 0x600ull);

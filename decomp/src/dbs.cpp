@@ -235,8 +235,8 @@ afterGetNextNgpLoadAddr1:
     call.leave(v0, 0x4f0000);
     call.leave(a1, 0);
     call.leave(t1, call.reg(v0) + 0x2060);
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<GameConst>(call.reg(t1) - 0xd8e0)->u_d8e0)));
-    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(as<GameConst>(call.reg(t1) - 0xd8e0)->u_d8e1)));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<GameConst>(call.reg(t1) - 0xd8e0)->ptrNameInit0)));
+    call.leave64(a3, static_cast<uint64_t>(static_cast<int8_t>(as<GameConst>(call.reg(t1) - 0xd8e0)->ptrNameInit1)));
     call.write<uint8_t>(call.sp(), call.reg(v1));
     call.write<uint8_t>(call.sp() + 1, call.reg(a3));
     call.leave(a2, 0x16);

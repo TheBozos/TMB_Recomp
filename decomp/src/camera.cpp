@@ -418,7 +418,7 @@ TMB_ROUTINE(0x113050, "SetCameraToFollowVehicle__6CameraiP7VehicleP3_cs", calls,
         call.leave(s1, self + call.reg(s1));
         call.leave(v0, 3);
         call.leave(a2, as<Camera>(call.reg(v1))->pov[0]);
-        as<CameraView>(call.reg(s1) + 0x20)->u_4 = 3;
+        as<CameraView>(call.reg(s1) + 0x20)->followMode = 3;
         call.move(a1, s4);
         call.move(a0, s3);
         if (call.callGuest(8, kSetCameraPOV, kPointed))
@@ -568,7 +568,7 @@ vectorCleared:
     call.leave(v1, call.reg(a0) + call.reg(s0));
     as<Camera>(call.reg(v1) - 0x43b0)->pitchZoom[0] = f[20];
     call.leave(a0, call.reg(fp) + call.reg(s0));
-    as<Camera>(call.reg(a0) - 0x4350)->u_4350[0] = f[20];
+    as<Camera>(call.reg(a0) - 0x4350)->spareOffset[0] = f[20];
     call.leave(v1, call.reg(s5) + call.reg(s0));
     call.leave(v0, call.reg(s7) + call.reg(s0));
     call.leave(a0, call.reg(s4) + call.reg(s0));
@@ -898,7 +898,7 @@ rooted:
     call.leave(v1, call.reg(s4) + call.reg(s7));
     as<Camera>(call.reg(s0) - 0x42e0)->chaseRange[0] = f[0];
     call.leave(v0, as<Camera>(call.reg(v1))->cs[0]);
-    as<HierCsPool>(call.reg(v0))->u_60Word4 = f[20];
+    as<HierCsPool>(call.reg(v0))->roll = f[20];
 copyOffsets:
     call.leave(v0, call.reg(s2) - 0x1);
     call.leave(v0, call.reg64(v0) < 0x4ull);
@@ -2290,7 +2290,7 @@ chaseModes:
     call.move(a0, s0);
     f[12] = f[20];
     f[13] = f[20];
-    f[14] = as<HierCsPool>(call.reg(v0))->u_60Word8;
+    f[14] = as<HierCsPool>(call.reg(v0))->yaw;
     call.leave(s7, call.reg(s7) + 0x10);
     call.write<uint32_t>(call.sp() + 0x108, call.reg(a1));
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
@@ -2499,7 +2499,7 @@ chase:
     f[13] = f[23];
     call.leave(v0, as<Vehicle>(call.reg(v1))->cs);
     call.write<uint32_t>(call.sp() + 0xe4, call.reg(a0));
-    f[14] = as<HierCsPool>(call.reg(v0))->u_60Word8;
+    f[14] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
     call.leave(v0, call.reg(self) + call.reg(fp));
@@ -3172,7 +3172,7 @@ lift:
     f[0] = bozo::fmul(ctx, f[3], f[0]);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
     f[1] = bozo::fadd(ctx, f[1], f[3]);
-    as<HierCsPool>(call.reg(s7))->u_10Word8 = f[1];
+    as<HierCsPool>(call.reg(s7))->positionZ = f[1];
     goto ground;
 noLosTests:
     call.leave(v0, call.reg(s7) + 0x10);
@@ -3297,7 +3297,7 @@ lookVector:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xf0));
     call.leave(a2, call.reg(v0) + 0x41a0);
     call.leave(a2, call.reg(self) + call.reg(a2));
-    as<HierCsPool>(call.reg(s7))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(s7))->positionZ = f[0];
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector5)) return;
 afterMathfSubVector5:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xd4));
@@ -3324,7 +3324,7 @@ afterMathfSubVector5:
     call.leave(v0, as<Vehicle>(call.reg(a0))->cs);
     f[12] = as<Camera>(call.reg(s0) - 0x4330)->pitch[0];
     f[15] = call.read<uint32_t>(0x4f772c); // 0.001f
-    f[13] = as<HierCsPool>(call.reg(v0))->u_60Word;
+    f[13] = as<HierCsPool>(call.reg(v0))->pitch;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn15)) return;
 afterSmoothEasyIn15:
     f[1] = f[0];
@@ -3391,9 +3391,9 @@ afterMathfRotationFromVector:
     f[1] = call.read<uint32_t>(call.sp() + 0x58);
     call.leave(a1, call.reg(s7) + 0x60);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x108));
-    as<HierCsPool>(call.reg(s7))->u_60Word8 = f[1];
+    as<HierCsPool>(call.reg(s7))->yaw = f[1];
     f[0] = call.read<uint32_t>(call.sp() + 0x50);
-    as<HierCsPool>(call.reg(s7))->u_60Word = f[0];
+    as<HierCsPool>(call.reg(s7))->pitch = f[0];
     if (call.callGuest(8, kMathfRotMatrixRPH, kCopyViewMatrix)) return;
 copyViewMatrix:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));

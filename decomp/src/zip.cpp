@@ -273,7 +273,7 @@ TMB_ROUTINE(0x1ff1b0, "zipCheckHeader__FPUi", calls, none)
 afterHierGetBigBufAddr:
     call.move(t0, v0);
     call.leave(v0, 0x4030000);
-    call.leave(a1, as<HierObjPkt>(call.reg(t0))->u_0);
+    call.leave(a1, as<HierObjPkt>(call.reg(t0))->head);
     call.leave64(v0, call.reg64(v0) | 0x4549ull);
     sdata->zipFileBuf = call.reg(t0);
     if (call.reg64(a1) == call.reg64(v0))
@@ -288,13 +288,13 @@ signatureOk:
     call.leave(v1, call.reg(t0) + 0x12);
     call.leave(a3, call.reg(t0) + 0x16);
     sdata->zipFileBuf = call.reg(v1);
-    call.leave(a2, as<HierObjPkt>(call.reg(t0))->u_10Half10);
-    call.leave(a1, as<HierObjPkt>(call.reg(v1) - 0x12)->u_10Byte3);
-    call.leave(a0, as<HierObjPkt>(call.reg(v1) - 0x12)->u_10Byte5);
+    call.leave(a2, as<HierObjPkt>(call.reg(t0))->zipNameLength);
+    call.leave(a1, as<HierObjPkt>(call.reg(v1) - 0x12)->zipCompressedSize1);
+    call.leave(a0, as<HierObjPkt>(call.reg(v1) - 0x12)->zipCompressedSize3);
     call.leave(a2, call.reg(t0) + call.reg(a2));
-    call.leave(v0, as<HierObjPkt>(call.reg(v1) - 0x12)->u_10Byte4);
+    call.leave(v0, as<HierObjPkt>(call.reg(v1) - 0x12)->zipCompressedSize2);
     call.leave(a1, call.reg(a1) << 8);
-    call.leave(v1, as<HierObjPkt>(call.reg(t0))->u_10Byte2);
+    call.leave(v1, as<HierObjPkt>(call.reg(t0))->zipCompressedSize0);
     call.leave(a0, call.reg(a0) << 24);
     call.leave(v0, call.reg(v0) << 16);
     sdata->zipFileBuf = call.reg(a3);
@@ -303,11 +303,11 @@ signatureOk:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a2, call.reg(a2) + 0x1e);
     call.write<uint32_t>(call.reg(s0), call.reg(v1));
-    call.leave(a1, as<HierObjPkt>(call.reg(a3) - 0x16)->u_10Byte7);
-    call.leave(a0, as<HierObjPkt>(call.reg(a3) - 0x16)->u_10Byte9);
-    call.leave(v0, as<HierObjPkt>(call.reg(a3) - 0x16)->u_10Byte8);
+    call.leave(a1, as<HierObjPkt>(call.reg(a3) - 0x16)->zipSize1);
+    call.leave(a0, as<HierObjPkt>(call.reg(a3) - 0x16)->zipSize3);
+    call.leave(v0, as<HierObjPkt>(call.reg(a3) - 0x16)->zipSize2);
     call.leave(a1, call.reg(a1) << 8);
-    call.leave(v1, as<HierObjPkt>(call.reg(t0))->u_10Byte6);
+    call.leave(v1, as<HierObjPkt>(call.reg(t0))->zipSize0);
     call.leave(a0, call.reg(a0) << 24);
     call.leave(v0, call.reg(v0) << 16);
     sdata->zipFileBuf = call.reg(a2);

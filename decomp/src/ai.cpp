@@ -2191,7 +2191,7 @@ TMB_ROUTINE(0x100268, "aiSetToStartPoint__7Vehicleb", calls, none)
     }
     call.leave(v1, call.read<uint32_t>(self + 0x2004));
     call.leave(v0, 600);
-    as<AiRecord>(call.reg(v1))->u_420 = call.reg(v0);
+    as<AiRecord>(call.reg(v1))->turnClock = call.reg(v0);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x100268, 0x10029cu, 0x1002e8u, 0x100300u, 0x100318u, 0x10032cu, 0x10033cu, 0x10034cu);
@@ -3948,13 +3948,13 @@ stay:
         goto clear;
     as<Driver>(call.reg(a0))->drivingState = call.reg(t1);
     as<AiRecord>(call.reg(a3))->snipeTime = 0;
-    as<AiRecord>(call.reg(a3))->u_5e8 = 0;
+    as<AiRecord>(call.reg(a3))->modeFlag5e8 = 0;
 restore:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
 restoreS0:
     call.leave64(s0, call.read<uint64_t>(call.sp()));
 clear:
-    as<AiRecord>(call.reg(a1))->u_494 = 0;
+    as<AiRecord>(call.reg(a1))->attackClock494 = 0;
     as<AiRecord>(call.reg(a1))->aimedFireClock = 0;
     call.leave(sp, call.sp() + 0x20);
     return;
@@ -4326,7 +4326,7 @@ TMB_ROUTINE(0x1066d8, "aiCheckMachineGuns__7Vehicle", leaf, none)
     f[3] = f[1] & 0x7FFFFFFFu;
     if (!bozo::fcond(ctx))
         goto facing;
-    f[0] = as<AiRecord>(call.reg(a1))->u_1c;
+    f[0] = as<AiRecord>(call.reg(a1))->machineGunAimLimit;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     if (!bozo::fcond(ctx))
         goto done;
@@ -4350,7 +4350,7 @@ facing:
     call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiHealthRatioValid);
     if (call.reg64(a0) == 0)
         goto done;
-    f[0] = as<AiRecord>(call.reg(a1))->u_1c;
+    f[0] = as<AiRecord>(call.reg(a1))->machineGunAimLimit;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     f[2] = as<AiRecord>(call.reg(a1))->targetDistance;
     if (!bozo::fcond(ctx))
@@ -4378,7 +4378,7 @@ widen:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[5]));
     if (!bozo::fcond(ctx))
     {
-        f[1] = as<AiRecord>(call.reg(a3))->u_1c;
+        f[1] = as<AiRecord>(call.reg(a3))->machineGunAimLimit;
         goto reachRead;
     }
     call.leave(at, 0x43160000); // 150.0f
@@ -4407,7 +4407,7 @@ widenFar:
     f[0] = bozo::fdiv(ctx, f[0], f[5]);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
 reach:
-    f[1] = as<AiRecord>(call.reg(a3))->u_1c;
+    f[1] = as<AiRecord>(call.reg(a3))->machineGunAimLimit;
 reachRead:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[1]));
     if (!bozo::fcond(ctx))
@@ -6865,11 +6865,11 @@ noGroup:
 readMode:
     call.leave(v0, as<Driver>(call.reg(a0))->drivingMode);
 resetRecord:
-    as<AiRecord>(call.reg(a1))->u_5d4 = 0;
+    as<AiRecord>(call.reg(a1))->modeFlag5d4 = 0;
     as<AiRecord>(call.reg(a1))->lastDrivingMode = call.reg(v0);
     as<AiRecord>(call.reg(a1))->modeClock = 0;
     as<AiRecord>(call.reg(a1))->baitClock = 0;
-    as<AiRecord>(call.reg(a1))->u_468 = 0;
+    as<AiRecord>(call.reg(a1))->modeClock468 = 0;
     as<AiRecord>(call.reg(a1))->sniperModeTime = 0;
     as<AiRecord>(call.reg(a1))->sniping = 0;
 checkSlowFlag:
@@ -7421,7 +7421,7 @@ notWanted:
         goto restore;
     as<Driver>(call.reg(a1))->drivingState = call.reg(a3);
     as<AiRecord>(call.reg(t0))->snipeTime = 0;
-    as<AiRecord>(call.reg(t0))->u_5e8 = 0;
+    as<AiRecord>(call.reg(t0))->modeFlag5e8 = 0;
 restoreRa:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
 restoreS2:
@@ -7429,7 +7429,7 @@ restoreS2:
 restore:
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
-    as<AiRecord>(call.reg(a0))->u_494 = 0;
+    as<AiRecord>(call.reg(a0))->attackClock494 = 0;
     as<AiRecord>(call.reg(a0))->aimedFireClock = 0;
     call.leave(sp, call.sp() + 0x40);
     return;
@@ -7519,7 +7519,7 @@ setBrakeSpeed:
     if (call.reg64(a1) == 0)
         goto notTimid;
     call.leave(a1, as<AiRecord>(call.reg(t2))->aimedFireDelay);
-    call.leave(a2, as<AiRecord>(call.reg(t2))->u_498);
+    call.leave(a2, as<AiRecord>(call.reg(t2))->fireDelay498);
     call.leave(a3, as<AiRecord>(call.reg(t2))->rearFireDelay);
     call.leave(v1, call.reg(a1) << 1);
     call.leave(a0, call.reg(a2) << 1);
@@ -7528,7 +7528,7 @@ setBrakeSpeed:
     call.leave(a0, call.reg(a0) + call.reg(a2));
     call.leave(v0, call.reg(v0) + call.reg(a3));
     as<AiRecord>(call.reg(t2))->aimedFireDelay = call.reg(v1);
-    as<AiRecord>(call.reg(t2))->u_498 = call.reg(a0);
+    as<AiRecord>(call.reg(t2))->fireDelay498 = call.reg(a0);
     as<AiRecord>(call.reg(t2))->rearFireDelay = call.reg(v0);
     goto scale588;
 notTimid:
@@ -7560,10 +7560,10 @@ bold:
     call.write<uint32_t>(call.reg(t2) + 0x4a0, call.reg(v1));
     call.write<uint32_t>(call.reg(t2) + 0x498, call.reg(a0));
 scale588:
-    call.leave(v1, as<AiRecord>(call.reg(t0))->u_588);
+    call.leave(v1, as<AiRecord>(call.reg(t0))->turnShootSeedRange);
     call.leave(v0, 0x64);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
-    as<AiRecord>(call.reg(t0))->u_588 = call.reg(v1);
+    as<AiRecord>(call.reg(t0))->turnShootSeedRange = call.reg(v1);
     if (call.reg64(s0) == 0)
         goto scale3f0;
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(s0));
@@ -7576,7 +7576,7 @@ scale588:
 afterDivideLevel:
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 61);
     call.leave64(a1, ctx->lo);
-    as<AiRecord>(call.reg(t2))->u_588 = call.reg(a1);
+    as<AiRecord>(call.reg(t2))->turnShootSeedRange = call.reg(a1);
     if (call.reg64(v0) != 0)
         goto scale3f0;
     call.leave(a0, 0);
@@ -9154,7 +9154,7 @@ checkDone:
 resetTurn:
     call.leave(v0, 0x258);
     as<Driver>(call.reg(a0))->turnedAngle = 0;
-    as<AiRecord>(call.reg(v1))->u_420 = call.reg(v0);
+    as<AiRecord>(call.reg(v1))->turnClock = call.reg(v0);
     goto done;
 stillTurning:
     f[0] = call.read<uint32_t>(0x4f70a8); // 12.5664f
@@ -9785,7 +9785,7 @@ checkKindC0:
     call.leave(v0, 0xc0);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(v0, as<Vehicle>(call.reg(s0))->u_20dc);
+        call.leave(v0, as<Vehicle>(call.reg(s0))->timeSinceFired);
         goto checkShot;
     }
     call.leave(v0, 1);
@@ -9937,7 +9937,7 @@ TMB_ROUTINE(0x104818, "aiUpdateAttack__7Vehicle", calls, none)
     call.leave(a2, as<Vehicle>(call.reg(s0))->ai);
     call.leave(a1, as<Vehicle>(call.reg(s0))->frameTime);
     call.leave(v0, as<AiRecord>(call.reg(a2))->attackStateTime);
-    call.leave(v1, as<AiRecord>(call.reg(a2))->u_494);
+    call.leave(v1, as<AiRecord>(call.reg(a2))->attackClock494);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(a0, as<AiRecord>(call.reg(a2))->aimedFireClock);
     as<AiRecord>(call.reg(a2))->attackStateTime = call.reg(v0);
@@ -9945,7 +9945,7 @@ TMB_ROUTINE(0x104818, "aiUpdateAttack__7Vehicle", calls, none)
     call.leave(v0, as<Vehicle>(call.reg(s0))->frameTime);
     call.leave(a3, as<Vehicle>(call.reg(s0))->driver);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<AiRecord>(call.reg(a2))->u_494 = call.reg(v1);
+    as<AiRecord>(call.reg(a2))->attackClock494 = call.reg(v1);
     call.move(t0, a3);
     call.leave(v1, as<Driver>(call.reg(a3))->drivingMode);
     call.leave(v0, as<Vehicle>(call.reg(s0))->frameTime);
@@ -10123,7 +10123,7 @@ checkTargetFlag483:
         call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0xb4));
         goto checkMode5;
     }
-    call.leave(v0, as<AiRecord>(call.reg(t0))->u_490);
+    call.leave(v0, as<AiRecord>(call.reg(t0))->ramHitFramesLimit);
     call.leave(v1, as<Vehicle>(call.reg(s0))->recentCarHitFrames);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v0) == 0)
@@ -10639,32 +10639,32 @@ TMB_ROUTINE(0x100370, "aiInitDynamics__7Vehicle", calls, none)
     f[2] = call.read<uint32_t>(0x4f6e8c); // 0.0872665f
     call.leave(at, 0x44e10000); // 1800.0f
     f[3] = call.reg(at);
-    as<AiRecord>(call.reg(t1))->u_50 = f[1];
-    as<AiRecord>(call.reg(t1))->u_1c = f[2];
+    as<AiRecord>(call.reg(t1))->tuning50 = f[1];
+    as<AiRecord>(call.reg(t1))->machineGunAimLimit = f[2];
     as<AiRecord>(call.reg(t1))->pickupMinWorth = f[5];
     as<AiRecord>(call.reg(t1))->cruisePointTime = f[3];
     as<AiRecord>(call.reg(t1))->damageToleranceFraction = f[0];
     as<AiRecord>(call.reg(t1))->ramMassLimit = f[7];
     as<AiRecord>(call.reg(t1))->pickupMinHealth = f[5];
-    as<AiRecord>(call.reg(t1))->u_3c = f[4];
+    as<AiRecord>(call.reg(t1))->recentDamageLimitScale = f[4];
     as<AiRecord>(call.reg(t1))->huntChance = f[4];
     as<AiRecord>(call.reg(t1))->confidence = f[6];
     call.leave(t2, as<Vehicle>(call.reg(s0))->driver);
     f[0] = as<Vehicle>(call.reg(s0))->health;
-    as<AiRecord>(call.reg(t1))->u_5c8 = 0;
+    as<AiRecord>(call.reg(t1))->characterFlag5c8 = 0;
     f[0] = bozo::fmul(ctx, f[0], f[4]);
-    as<AiRecord>(call.reg(t1))->u_5e0 = call.reg(a2);
-    as<AiRecord>(call.reg(t1))->u_5ec = 0;
-    as<AiRecord>(call.reg(t1))->u_5d8 = 0;
-    as<AiRecord>(call.reg(t1))->u_5dc = 0;
-    as<AiRecord>(call.reg(t1))->u_4ac = call.reg(v1);
-    as<AiRecord>(call.reg(t1))->u_588 = call.reg(v0);
-    as<AiRecord>(call.reg(t1))->u_498 = call.reg(v0);
+    as<AiRecord>(call.reg(t1))->characterFlag5e0 = call.reg(a2);
+    as<AiRecord>(call.reg(t1))->characterFlag5ec = 0;
+    as<AiRecord>(call.reg(t1))->characterFlag5d8 = 0;
+    as<AiRecord>(call.reg(t1))->characterFlag5dc = 0;
+    as<AiRecord>(call.reg(t1))->delay4ac = call.reg(v1);
+    as<AiRecord>(call.reg(t1))->turnShootSeedRange = call.reg(v0);
+    as<AiRecord>(call.reg(t1))->fireDelay498 = call.reg(v0);
     as<AiRecord>(call.reg(t1))->aimedFireDelay = call.reg(v0);
     as<AiRecord>(call.reg(t1))->rearFireDelay = call.reg(v0);
     as<AiRecord>(call.reg(t1))->reactionDelay = call.reg(t0);
     as<AiRecord>(call.reg(t1))->afterFireDelay = call.reg(a3);
-    as<AiRecord>(call.reg(t1))->u_490 = call.reg(a1);
+    as<AiRecord>(call.reg(t1))->ramHitFramesLimit = call.reg(a1);
     as<AiRecord>(call.reg(t1))->huntPriority = f[0];
     as<AiRecord>(call.reg(t1))->frozenJumpInterval = call.reg(a0);
     as<AiRecord>(call.reg(t1))->ramChance = f[7];
@@ -10673,7 +10673,7 @@ TMB_ROUTINE(0x100370, "aiInitDynamics__7Vehicle", calls, none)
     as<AiRecord>(call.reg(t1))->sniperChance = 0;
     call.leave(at, 0x40a00000); // 5.0f
     f[1] = call.reg(at);
-    as<AiRecord>(call.reg(t1))->u_58c = 0;
+    as<AiRecord>(call.reg(t1))->characterFlag58c = 0;
     as<AiRecord>(call.reg(t1))->maxSideOffset = f[1];
     call.leave(v1, as<Vehicle>(call.reg(s0))->character);
     call.leave(v1, call.reg(v1) - 0x1);
@@ -10731,19 +10731,19 @@ character2:
     f[2] = call.read<uint32_t>(0x4f6ea0); // 0.05f
     f[3] = call.read<uint32_t>(0x4f6ea4); // 0.15f
     as<AiRecord>(call.reg(t1))->ramMassLimit = f[7];
-    as<AiRecord>(call.reg(t1))->u_1c = f[6];
-    as<AiRecord>(call.reg(t1))->u_3c = f[5];
-    as<AiRecord>(call.reg(t1))->u_50 = f[4];
+    as<AiRecord>(call.reg(t1))->machineGunAimLimit = f[6];
+    as<AiRecord>(call.reg(t1))->recentDamageLimitScale = f[5];
+    as<AiRecord>(call.reg(t1))->tuning50 = f[4];
     as<AiRecord>(call.reg(t1))->minSideOffset = f[0];
     as<AiRecord>(call.reg(t1))->ramChance = f[1];
     as<AiRecord>(call.reg(t1))->sniperChance = f[2];
     as<AiRecord>(call.reg(t1))->huntChance = f[3];
     as<AiRecord>(call.reg(t1))->frozenJumpInterval = call.reg(a1);
-    as<AiRecord>(call.reg(t1))->u_588 = call.reg(v1);
-    as<AiRecord>(call.reg(t1))->u_5dc = call.reg(v0);
+    as<AiRecord>(call.reg(t1))->turnShootSeedRange = call.reg(v1);
+    as<AiRecord>(call.reg(t1))->characterFlag5dc = call.reg(v0);
     as<AiRecord>(call.reg(t1))->rearFireDelay = call.reg(a0);
-    as<AiRecord>(call.reg(t1))->u_5e0 = call.reg(v0);
-    as<AiRecord>(call.reg(t1))->u_5ec = call.reg(v0);
+    as<AiRecord>(call.reg(t1))->characterFlag5e0 = call.reg(v0);
+    as<AiRecord>(call.reg(t1))->characterFlag5ec = call.reg(v0);
     as<AiRecord>(call.reg(t1))->rearWeapon1Ok = call.reg(v0);
     goto randomize;
 character3:
@@ -10760,12 +10760,12 @@ character3:
     call.leave(at, 0x3f400000); // 0.75f
     f[0] = call.reg(at);
     call.leave(a2, 0x2d);
-    as<AiRecord>(call.reg(t1))->u_5d8 = call.reg(v0);
+    as<AiRecord>(call.reg(t1))->characterFlag5d8 = call.reg(v0);
     call.leave(a1, 0x12fc);
     as<AiRecord>(call.reg(t1))->rearWeapon1Ok = call.reg(v0);
     as<AiRecord>(call.reg(t1))->ramMassLimit = f[1];
-    as<AiRecord>(call.reg(t1))->u_4ac = call.reg(a0);
-    as<AiRecord>(call.reg(t1))->u_490 = call.reg(v1);
+    as<AiRecord>(call.reg(t1))->delay4ac = call.reg(a0);
+    as<AiRecord>(call.reg(t1))->ramHitFramesLimit = call.reg(v1);
     as<AiRecord>(call.reg(t1))->damageToleranceFraction = f[4];
     as<AiRecord>(call.reg(t1))->maxSideOffset = f[3];
     as<AiRecord>(call.reg(t1))->ramChance = f[2];
@@ -10831,16 +10831,16 @@ character6:
     call.leave(a1, 0xff0);
     call.leave(at, 0x44160000); // 600.0f
     f[0] = call.reg(at);
-    as<AiRecord>(call.reg(t1))->u_5d8 = call.reg(v0);
+    as<AiRecord>(call.reg(t1))->characterFlag5d8 = call.reg(v0);
     as<AiRecord>(call.reg(t1))->ramMassLimit = f[3];
     as<AiRecord>(call.reg(t1))->ramChance = f[1];
-    as<AiRecord>(call.reg(t1))->u_4ac = call.reg(a0);
-    as<AiRecord>(call.reg(t1))->u_490 = call.reg(v1);
+    as<AiRecord>(call.reg(t1))->delay4ac = call.reg(a0);
+    as<AiRecord>(call.reg(t1))->ramHitFramesLimit = call.reg(v1);
     as<AiRecord>(call.reg(t1))->damageToleranceFraction = f[4];
     as<AiRecord>(call.reg(t1))->huntChance = f[2];
     as<AiRecord>(call.reg(t1))->cruisePointTime = f[0];
 setCounter588:
-    as<AiRecord>(call.reg(t1))->u_588 = call.reg(a1);
+    as<AiRecord>(call.reg(t1))->turnShootSeedRange = call.reg(a1);
     as<Driver>(call.reg(t2))->huntLeadPos = 0;
     goto randomize;
 character7:
@@ -10852,11 +10852,11 @@ character7:
     call.leave(a1, 1);
     call.leave(a2, 0xa8c);
     as<AiRecord>(call.reg(t1))->huntChance = f[0];
-    as<AiRecord>(call.reg(t1))->u_498 = call.reg(a0);
+    as<AiRecord>(call.reg(t1))->fireDelay498 = call.reg(a0);
     as<AiRecord>(call.reg(t1))->frozenJumpInterval = call.reg(v0);
-    as<AiRecord>(call.reg(t1))->u_588 = call.reg(v1);
+    as<AiRecord>(call.reg(t1))->turnShootSeedRange = call.reg(v1);
     as<AiRecord>(call.reg(t1))->sniperChance = f[1];
-    as<AiRecord>(call.reg(t1))->u_5dc = call.reg(a1);
+    as<AiRecord>(call.reg(t1))->characterFlag5dc = call.reg(a1);
     as<AiRecord>(call.reg(t1))->rearFireDelay = call.reg(a2);
     goto randomize;
 character8:
@@ -10907,18 +10907,18 @@ character10:
     call.leave(a0, 0x14);
     call.leave(a1, 0x618);
     call.leave(t0, 7);
-    as<AiRecord>(call.reg(t1))->u_4ac = call.reg(v0);
+    as<AiRecord>(call.reg(t1))->delay4ac = call.reg(v0);
     as<AiRecord>(call.reg(t1))->ramChance = f[2];
     as<AiRecord>(call.reg(t1))->huntChance = f[0];
     as<AiRecord>(call.reg(t1))->aimedFireDelay = call.reg(a2);
-    as<AiRecord>(call.reg(t1))->u_498 = call.reg(v1);
+    as<AiRecord>(call.reg(t1))->fireDelay498 = call.reg(v1);
     as<AiRecord>(call.reg(t1))->cruisePointTime = f[3];
     as<AiRecord>(call.reg(t1))->damageToleranceFraction = f[1];
     as<AiRecord>(call.reg(t1))->rearWeapon1Ok = call.reg(a3);
     as<AiRecord>(call.reg(t1))->frozenJumpInterval = call.reg(a0);
-    as<AiRecord>(call.reg(t1))->u_588 = call.reg(a1);
+    as<AiRecord>(call.reg(t1))->turnShootSeedRange = call.reg(a1);
     as<AiRecord>(call.reg(t1))->sniperChance = f[4];
-    as<AiRecord>(call.reg(t1))->u_58c = call.reg(t0);
+    as<AiRecord>(call.reg(t1))->characterFlag58c = call.reg(t0);
     goto randomize;
 character11:
     call.leave(v0, 1);
@@ -10953,14 +10953,14 @@ character12:
     call.leave(a1, 1);
     as<AiRecord>(call.reg(t1))->ramMassLimit = f[2];
     as<AiRecord>(call.reg(t1))->ramChance = f[0];
-    as<AiRecord>(call.reg(t1))->u_4ac = call.reg(a2);
-    as<AiRecord>(call.reg(t1))->u_490 = call.reg(v0);
+    as<AiRecord>(call.reg(t1))->delay4ac = call.reg(a2);
+    as<AiRecord>(call.reg(t1))->ramHitFramesLimit = call.reg(v0);
     as<AiRecord>(call.reg(t1))->huntChance = f[3];
     as<AiRecord>(call.reg(t1))->cruisePointTime = f[1];
-    as<AiRecord>(call.reg(t1))->u_498 = call.reg(a3);
-    as<AiRecord>(call.reg(t1))->u_588 = call.reg(v1);
+    as<AiRecord>(call.reg(t1))->fireDelay498 = call.reg(a3);
+    as<AiRecord>(call.reg(t1))->turnShootSeedRange = call.reg(v1);
     as<AiRecord>(call.reg(t1))->rearFireDelay = call.reg(a0);
-    as<AiRecord>(call.reg(t1))->u_5d8 = call.reg(a1);
+    as<AiRecord>(call.reg(t1))->characterFlag5d8 = call.reg(a1);
     goto randomize;
 character13:
     call.leave(at, 0x3fc00000); // 1.5f
@@ -10999,17 +10999,17 @@ character14:
     call.leave(at, 0x44610000); // 900.0f
     f[0] = call.reg(at);
     call.leave(v1, 0x10e0);
-    as<AiRecord>(call.reg(t1))->u_5d8 = call.reg(v0);
+    as<AiRecord>(call.reg(t1))->characterFlag5d8 = call.reg(v0);
     as<AiRecord>(call.reg(t1))->rearWeapon1Ok = call.reg(v0);
     as<AiRecord>(call.reg(t1))->ramMassLimit = f[1];
     as<AiRecord>(call.reg(t1))->ramChance = f[2];
-    as<AiRecord>(call.reg(t1))->u_490 = call.reg(a0);
+    as<AiRecord>(call.reg(t1))->ramHitFramesLimit = call.reg(a0);
     as<AiRecord>(call.reg(t1))->huntChance = f[3];
     as<AiRecord>(call.reg(t1))->cruisePointTime = f[0];
     as<AiRecord>(call.reg(t1))->aimedFireDelay = call.reg(a1);
-    as<AiRecord>(call.reg(t1))->u_588 = call.reg(v1);
+    as<AiRecord>(call.reg(t1))->turnShootSeedRange = call.reg(v1);
     as<Driver>(call.reg(t2))->huntLeadPos = 0;
-    as<AiRecord>(call.reg(t1))->u_4ac = call.reg(a0);
+    as<AiRecord>(call.reg(t1))->delay4ac = call.reg(a0);
     goto randomize;
 character15:
     call.leave(at, 0x3fc00000); // 1.5f
@@ -11042,7 +11042,7 @@ paceRolled:
     f[1] = as<Vehicle>(call.reg(s0))->health;
     call.leave(v0, as<Vehicle>(call.reg(s0))->ai);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
-    f[2] = as<AiRecord>(call.reg(v0))->u_3c;
+    f[2] = as<AiRecord>(call.reg(v0))->recentDamageLimitScale;
     f[13] = as<AiRecord>(call.reg(v0))->maxSideOffset;
     as<AiRecord>(call.reg(v0))->damageTolerance = f[1];
     f[12] = f[13] ^ 0x80000000;
@@ -12045,7 +12045,7 @@ readAiRecord:
     call.leave(v1, as<Vehicle>(call.reg(s2))->ai);
 setTurnClock:
     call.leave(v0, 0x12c);
-    as<AiRecord>(call.reg(v1))->u_420 = call.reg(v0);
+    as<AiRecord>(call.reg(v1))->turnClock = call.reg(v0);
 checkKeepLeg:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xd0));
     if (call.reg64(fp) != 0)

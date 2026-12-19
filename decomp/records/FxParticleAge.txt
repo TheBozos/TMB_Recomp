@@ -1,0 +1,5 @@
+# FxParticleAge: one particle's age in fields (Fx +0x2940, 256 of them, 2 bytes each)
+instances 0 2 0
+0 uint16_t ticks the age in fields: set at birth, += dt by particleMove, dead at the lifetime (Fx +0x2e2a)
+view 0 uint8_t lowByte its low byte (read alone where spritePacketBuild's backward byte reads overrun the random bits)
+view 1 uint8_t highByte its high byte (likewise)

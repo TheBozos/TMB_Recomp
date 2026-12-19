@@ -24,20 +24,13 @@ c uint32_t secretCodeReleased set once every button is released; the next press 
 7db int8_t brakeTapped a short brake press seen, awaiting release
 7dc int8_t brakeDoubleTap brake tapped and released quickly: double tap (reverse)
 7dd uint8_t brakeDoubleTapUsed set when the brake double tap is acted on; a pending one clears brakeDoubleTap on release
-# dpadUpHistory[33] at +0x34: d-pad up (inputGetInput 0x10) history frame 0 (1 pressed, 0 not); array +0x34, stride 4, 60 frames, indexed by historyFrame
-# dpadDownHistory[33] at +0x124: d-pad down (0x40) history frame 0 (1 pressed, 0 not); array +0x124, stride 4, 60 frames, indexed by historyFrame
-# dpadLeftHistory[60] at +0x214: d-pad left (0x80) history frame 0 (1 pressed, 0 not); array +0x214, stride 4, 60 frames, indexed by historyFrame
-# dpadRightHistory[49] at +0x304: d-pad right (0x20) history frame 0 (1 pressed, 0 not); array +0x304, stride 4, 60 frames, indexed by historyFrame
-# stickUpHistory[33] at +0x3f4: left stick Y (inputFixAnalogValue 3) below -126 history frame 0 (1 pressed, 0 not); array +0x3f4, stride 4, 60 frames, indexed by historyFrame
-# stickDownHistory[33] at +0x4e4: left stick Y above 126 history frame 0 (1 pressed, 0 not); array +0x4e4, stride 4, 60 frames, indexed by historyFrame
-# stickLeftHistory[39] at +0x5d4: left stick X (inputFixAnalogValue 2) below -126 history frame 0 (1 pressed, 0 not); array +0x5d4, stride 4, 60 frames, indexed by historyFrame
-# stickRightHistory[60] at +0x6c4: left stick X above 126 history frame 0 (1 pressed, 0 not); array +0x6c4, stride 4, 60 frames, indexed by historyFrame
-array 34 uint32_t dpadUpHistory 33
-array 124 uint32_t dpadDownHistory 33
-array 214 uint32_t dpadLeftHistory 60
-array 304 uint32_t dpadRightHistory 49
-array 3f4 uint32_t stickUpHistory 33
-array 4e4 uint32_t stickDownHistory 33
-array 5d4 uint32_t stickLeftHistory 39
-array 6c4 uint32_t stickRightHistory 60
 view 18 uint8_t secretCodeByte its bytes +0..+0 read alone
+# The eight input histories: 60 frames each (0xf0 bytes), 1 pressed / 0 not, indexed by historyFrame.
+array 34 uint32_t dpadUpHistory 60
+array 124 uint32_t dpadDownHistory 60
+array 214 uint32_t dpadLeftHistory 60
+array 304 uint32_t dpadRightHistory 60
+array 3f4 uint32_t stickUpHistory 60
+array 4e4 uint32_t stickDownHistory 60
+array 5d4 uint32_t stickLeftHistory 60
+array 6c4 uint32_t stickRightHistory 60

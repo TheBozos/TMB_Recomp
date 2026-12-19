@@ -1579,14 +1579,14 @@ fromStack:
     call.leave(a1, call.reg(a1) + 0x7a00);
     // hdCurStack_527a00;
     call.leave(a2, sdata->hdResult_4fbe88);
-    call.leave64(v1, as<HdCurStack>(call.reg(a1))->u_28Word4);
+    call.leave64(v1, as<HdCurStack>(call.reg(a1))->nodeId);
     call.leave(a0, call.reg(a3) << 6);
     call.leave(a0, call.reg(a0) + call.reg(a2));
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
     call.leave64(v1, call.reg64(v1) & 0x3fffull);
     as<Vehicle>(call.reg(a0) - 0xb10)->hitResults[0].surface = call.reg(v1);
-    call.leave64(v0, as<HdCurStack>(call.reg(a1))->u_28);
+    call.leave64(v0, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
@@ -2222,7 +2222,7 @@ TMB_ROUTINE(0x1cd180, "hdAnimTransNode__FP14_animtransformPP9_hierhead", calls, 
     call.move(s5, a1);
     call.leave(s0, 0);
     call.move(a1, s1);
-    call.leave(v0, as<HdCurStack>(call.reg(v1))->u_30);
+    call.leave(v0, as<HdCurStack>(call.reg(v1))->animInst);
     call.leave(v1, call.reg(v0) + 4);
     call.move(a0, v0);
     if (call.reg64(v0) != 0)
@@ -2253,7 +2253,7 @@ weighed:
     if (call.reg64(s0) == 0)
         goto none;
     call.leave(v1, as<animtransform>(call.reg(s1))->matrixIndex);
-    call.leave(a0, as<HdCurStack>(call.reg(v0))->u_30);
+    call.leave(a0, as<HdCurStack>(call.reg(v0))->animInst);
     call.leave(v1, call.reg(v1) << 6);
     call.leave(a1, call.read<uint16_t>((call.reg(s1) + 0xc0)));
     call.leave(v0, as<animCharInstance>(call.reg(a0))->matrices);
@@ -2401,7 +2401,7 @@ fixed:
     call.leave(s3, call.reg(s3) + 0x7a00);
 clearDirty:
     call.move(a1, s1);
-    call.leave(a0, as<HdCurStack>(call.reg(s3))->u_30);
+    call.leave(a0, as<HdCurStack>(call.reg(s3))->animInst);
     call.leave(s4, call.reg(s3) + 0x10);
     if (call.callGuest(8, kAnimationClearDirty, kCleared)) return;
 cleared:
@@ -2490,7 +2490,7 @@ push:
     call.leave(a0, call.reg(s1) + 0xd0);
     if (call.reg64(a3) == 0)
         goto pushed;
-    call.leave(t0, as<HdCurStack>(call.reg(s3))->u_30);
+    call.leave(t0, as<HdCurStack>(call.reg(s3))->animInst);
     call.leave(a1, sdata->hdMatIdx);
     call.move(a2, s4);
     if (call.callGuest(8, kHdPush, kPushed)) return;
@@ -2722,7 +2722,7 @@ grid:
     call.leave(v1, sdata->hdCsTestPts_4fbe78);
     call.leave(a0, 2);
     call.leave(v0, as<Vehicle>(call.reg(v1) - 0x780)->testModel);
-    call.leave(v0, as<HierCsPool>(call.reg(v0))->u_0);
+    call.leave(v0, as<HierCsPool>(call.reg(v0))->epNode);
     call.leave(v1, as<hierhead>(call.reg(v0))->word);
     call.leave64(v1, call.reg64(v1) & 0x3full);
     if (call.reg64(v1) == call.reg64(a0))
@@ -2784,19 +2784,19 @@ cellList:
     call.leave(s0, call.reg(s0) + 1);
 cellCs:
     call.leave(a1, sdata->hdCsBeingTested_4fbe8c);
-    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_c);
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->drawMe);
     if (call.reg64(v0) == 0)
     {
         call.leave(s1, as<GameBss>(call.reg(s1) - 0x24c9d0)->g_csListNodeArr[12]);
         goto cellAdvance;
     }
-    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_d);
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->collideMe);
     if (call.reg64(v0) == 0)
     {
         call.leave(s1, as<GameBss>(call.reg(s1) - 0x24cc38)->g_csListNodeArr[166]);
         goto cellAdvance;
     }
-    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_0);
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->epNode);
     call.leave(v1, sdata->hdIgnoreInteractive_4fbe90);
     if (call.reg64(v0) == 0)
         goto cellNext;
@@ -2809,11 +2809,11 @@ cellCs:
         if (c)
             goto cellNext;
     }
-    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_98);
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->hdTraceId);
     call.leave(a0, call.reg(s5) + 0x7a40);
     if (call.reg64(v0) == call.reg64(v1))
         goto cellNext;
-    as<HierCsPool>(call.reg(a1))->u_98 = call.reg(v1);
+    as<HierCsPool>(call.reg(a1))->hdTraceId = call.reg(v1);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfCopyMatrix, kCellMatrix)) return;
 cellMatrix:
@@ -3399,13 +3399,13 @@ hitPlaced:
     call.leave(v1, call.reg(v1) >> 7);
     goto lowBits;
 fromStack:
-    call.leave64(v0, as<HdCurStack>(call.reg(s1))->u_28Word4);
+    call.leave64(v0, as<HdCurStack>(call.reg(s1))->nodeId);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave(a0, call.reg(fp) + call.reg(a2));
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
     as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].surface = call.reg(v0);
-    call.leave64(v1, as<HdCurStack>(call.reg(s1))->u_28);
+    call.leave64(v1, as<HdCurStack>(call.reg(s1))->nodeFields);
     call.leave64(v1, call.reg64(v1) << 16);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
 lowBits:
@@ -4241,12 +4241,12 @@ transform:
 stackIds:
     call.leave(v0, 0x520000);
     call.leave(v0, call.reg(v0) + 0x7a00); // hdCurStack_527a00
-    call.leave64(v1, as<HdCurStack>(call.reg(v0))->u_28Word4);
+    call.leave64(v1, as<HdCurStack>(call.reg(v0))->nodeId);
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
     call.leave64(v1, call.reg64(v1) & 0x3fffull);
     as<Vehicle>(call.reg(a1) - 0x1150)->hitResults[25].surface = call.reg(v1);
-    call.leave64(a0, as<HdCurStack>(call.reg(v0))->u_28);
+    call.leave64(a0, as<HdCurStack>(call.reg(v0))->nodeFields);
     call.leave64(a0, call.reg64(a0) << 16);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a0)) >> 32));
     call.leave64(a0, call.reg64(a0) & 0x7ffull);
@@ -5395,13 +5395,13 @@ tireHitPoint:
     call.leave(v1, call.reg(v1) >> 7);
     goto material;
 codeFromStack:
-    call.leave64(v0, as<HdCurStack>(call.reg(s1))->u_28Word4);
+    call.leave64(v0, as<HdCurStack>(call.reg(s1))->nodeId);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave(a0, call.reg(s2) + call.reg(a2));
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
     as<Vehicle>(call.reg(a0) - 0xb10)->hitResults[0].surface = call.reg(v0);
-    call.leave64(v1, as<HdCurStack>(call.reg(s1))->u_28);
+    call.leave64(v1, as<HdCurStack>(call.reg(s1))->nodeFields);
     call.leave64(v1, call.reg64(v1) << 16);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
 material:
@@ -6098,7 +6098,7 @@ boundsTested:
         goto groupMaterial;
     call.leave(a1, call.reg(s5) + 0x7a00);
     call.leave(v1, call.reg(a2) >> 18);
-    call.leave64(v0, as<HdCurStack>(call.reg(a1))->u_28);
+    call.leave64(v0, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave(a0, 0xffffc000);
     call.leave64(a0, call.reg64(a0) << 16);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
@@ -6107,7 +6107,7 @@ boundsTested:
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    as<HdCurStack>(call.reg(a1))->u_28 = call.reg64(v0);
+    as<HdCurStack>(call.reg(a1))->nodeFields = call.reg64(v0);
     call.leave(a2, as<hiergroup>(call.reg(s1))->word);
 groupMaterial:
     call.leave(v0, 0x30000);
@@ -6117,14 +6117,14 @@ groupMaterial:
     if (call.reg64(v0) == 0)
         goto groupChildren;
     call.leave(v0, call.reg(a2) >> 7);
-    call.leave64(v1, as<HdCurStack>(call.reg(a1))->u_28);
+    call.leave64(v1, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(a0, 0xf8000000);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    as<HdCurStack>(call.reg(a1))->u_28 = call.reg64(v1);
+    as<HdCurStack>(call.reg(a1))->nodeFields = call.reg64(v1);
 groupChildren:
     call.leave(a2, call.reg(s5) + 0x7a00);
     if (call.reg64(a3) == 0)
@@ -6133,7 +6133,7 @@ groupChildren:
         goto nextNode;
     }
     call.leave(a0, call.reg(s1) + 0x24);
-    call.leave(t0, as<HdCurStack>(call.reg(a2))->u_30);
+    call.leave(t0, as<HdCurStack>(call.reg(a2))->animInst);
     call.leave(a1, call.read<uint16_t>((call.reg(a2) + 0x28)));
     goto pushChildren;
 kind2Lod:
@@ -6205,7 +6205,7 @@ translationChildren:
         goto nextNode;
     }
     call.leave(a0, call.reg(s1) + 0x20);
-    call.leave(t0, as<HdCurStack>(call.reg(v0))->u_30);
+    call.leave(t0, as<HdCurStack>(call.reg(v0))->animInst);
     call.move(a2, s0);
     call.leave(a1, call.read<uint16_t>((call.reg(v0) + 0x28)));
     if (call.callGuest(8, kHdPush, kTranslationPushed)) return;
@@ -6216,21 +6216,21 @@ translationPushed:
 kind4Transform:
     call.leave(s2, call.reg(s5) + 0x7a00);
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationX);
-    f[1] = as<HdCurStack>(call.reg(s2))->u_10Word;
+    f[1] = as<HdCurStack>(call.reg(s2))->pointX;
     call.leave(s4, call.reg(s2) + 0x10);
-    f[2] = as<HdCurStack>(call.reg(s2))->u_10Word4;
+    f[2] = as<HdCurStack>(call.reg(s2))->pointY;
     call.move(a0, sp);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    f[3] = as<HdCurStack>(call.reg(s2))->u_10Word8;
+    f[3] = as<HdCurStack>(call.reg(s2))->pointZ;
     call.move(a1, s4);
     call.leave(s3, call.reg(s0) + 0x10);
-    as<HdCurStack>(call.reg(s2))->u_10Word = f[1];
+    as<HdCurStack>(call.reg(s2))->pointX = f[1];
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationY);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
-    as<HdCurStack>(call.reg(s2))->u_10Word4 = f[2];
+    as<HdCurStack>(call.reg(s2))->pointY = f[2];
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s0))->translationZ);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
-    as<HdCurStack>(call.reg(s2))->u_10Word8 = f[3];
+    as<HdCurStack>(call.reg(s2))->pointZ = f[3];
     if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
 positionCopied:
     call.move(a0, s3);
@@ -6302,7 +6302,7 @@ transformChildren:
         if (call.checkpoint(32, kNextNode)) return;
         goto nextNode;
     }
-    call.leave(t0, as<HdCurStack>(call.reg(s2))->u_30);
+    call.leave(t0, as<HdCurStack>(call.reg(s2))->animInst);
     call.leave(a1, sdata->hdMatIdx);
 pushChildren:
     call.leave(a2, 0x520000);
@@ -6321,7 +6321,7 @@ kind6Select:
     if (call.reg64(v0) == 0)
         goto kind6Material;
     call.leave(v1, call.reg(v1) >> 18);
-    call.leave64(v0, as<HdCurStack>(call.reg(a1))->u_28);
+    call.leave64(v0, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave(a0, 0xffffc000);
     call.leave64(a0, call.reg64(a0) << 16);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
@@ -6330,7 +6330,7 @@ kind6Select:
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    as<HdCurStack>(call.reg(a1))->u_28 = call.reg64(v0);
+    as<HdCurStack>(call.reg(a1))->nodeFields = call.reg64(v0);
     call.leave(v1, as<hierswitch>(call.reg(s1))->word);
 kind6Material:
     call.leave(v0, 0x30000);
@@ -6710,7 +6710,7 @@ TMB_ROUTINE(0x1c9bf8, "hdColGrid__Fv", calls, none)
     call.leave(v1, sdata->hdTraceId_4fb86c);
     call.leave(v0, as<Vehicle>(call.reg(a0) - 0x780)->testModel);
     call.leave(v1, call.reg(v1) + 1);
-    call.leave(a0, as<HierCsPool>(call.reg(v0))->u_0);
+    call.leave(a0, as<HierCsPool>(call.reg(v0))->epNode);
     sdata->hdTraceId_4fb86c = call.reg(v1);
     call.leave(v0, as<hierhead>(call.reg(a0))->word);
     call.leave64(v1, call.reg64(v0) & 0x3full);
@@ -7025,7 +7025,7 @@ entry:
     call.leave64(v1, call.reg64(v1) | 0xffffull);
     call.leave64(v1, call.reg64(v1) << 16);
     call.leave64(v1, call.reg64(v1) | 0xffffull);
-    call.leave64(v0, as<HdCurStack>(call.reg(s0))->u_28);
+    call.leave64(v0, as<HdCurStack>(call.reg(s0))->nodeFields);
     call.leave64(a1, 0 | 0x8000ull);
     call.leave64(a1, call.reg64(a1) << 17);
     call.leave(a2, 0xf8000000);
@@ -7036,8 +7036,8 @@ entry:
     call.leave64(v0, call.reg64(v0) | call.reg64(a1));
     call.leave(v1, 0x520000);
     call.leave64(v0, call.reg64(v0) & call.reg64(a2));
-    as<HdCurStack>(call.reg(s0))->u_30 = 0;
-    as<HdCurStack>(call.reg(s0))->u_28 = call.reg64(v0);
+    as<HdCurStack>(call.reg(s0))->animInst = 0;
+    as<HdCurStack>(call.reg(s0))->nodeFields = call.reg64(v0);
     call.leave(a0, call.reg(v1) + 0x7a40);
     // hdMatStack_527a40;
     call.write<uint16_t>(call.reg(s0) + 0x28, 0);
@@ -7120,7 +7120,7 @@ boundsTested:
     if (call.reg64(v0) == 0)
         goto groupMaterial;
     call.leave(v1, call.reg(v1) >> 18);
-    call.leave64(v0, as<HdCurStack>(call.reg(a1))->u_28);
+    call.leave64(v0, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave(a0, 0xffffc000);
     call.leave64(a0, call.reg64(a0) << 16);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
@@ -7129,7 +7129,7 @@ boundsTested:
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    as<HdCurStack>(call.reg(a1))->u_28 = call.reg64(v0);
+    as<HdCurStack>(call.reg(a1))->nodeFields = call.reg64(v0);
     call.leave(v1, as<hiergroup>(call.reg(s0))->word);
 groupMaterial:
     call.leave(v0, 0x30000);
@@ -7219,22 +7219,22 @@ kind4Transform:
     call.leave(s4, call.reg(s7) + 0x7a00);
     call.leave(s2, as<HierNodeList>(call.reg(v0))->nodes);
     call.leave(s1, call.sp() + 0x20);
-    f[3] = as<HdCurStack>(call.reg(s4))->u_10Word;
+    f[3] = as<HdCurStack>(call.reg(s4))->pointX;
     call.leave(s0, call.reg(s4) + 0x10);
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s2))->translationX);
     call.move(a0, s1);
-    f[1] = as<HdCurStack>(call.reg(s4))->u_10Word4;
+    f[1] = as<HdCurStack>(call.reg(s4))->pointY;
     call.move(a1, s0);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
-    f[2] = as<HdCurStack>(call.reg(s4))->u_10Word8;
+    f[2] = as<HdCurStack>(call.reg(s4))->pointZ;
     call.leave(s5, call.reg(s2) + 0x10);
-    as<HdCurStack>(call.reg(s4))->u_10Word = f[3];
+    as<HdCurStack>(call.reg(s4))->pointX = f[3];
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s2))->translationY);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    as<HdCurStack>(call.reg(s4))->u_10Word4 = f[1];
+    as<HdCurStack>(call.reg(s4))->pointY = f[1];
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s2))->translationZ);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
-    as<HdCurStack>(call.reg(s4))->u_10Word8 = f[2];
+    as<HdCurStack>(call.reg(s4))->pointZ = f[2];
     if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
 positionCopied:
     call.move(a1, s1);
@@ -7315,7 +7315,7 @@ kind6Select:
     if (call.reg64(v0) == 0)
         goto kind6Material;
     call.leave(v1, call.reg(v1) >> 18);
-    call.leave64(v0, as<HdCurStack>(call.reg(a1))->u_28);
+    call.leave64(v0, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave(a0, 0xffffc000);
     call.leave64(a0, call.reg64(a0) << 16);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
@@ -7324,7 +7324,7 @@ kind6Select:
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    as<HdCurStack>(call.reg(a1))->u_28 = call.reg64(v0);
+    as<HdCurStack>(call.reg(a1))->nodeFields = call.reg64(v0);
     call.leave(v1, as<hierswitch>(call.reg(a3))->word);
 kind6Material:
     call.leave(v0, 0x30000);
@@ -7334,14 +7334,14 @@ kind6Material:
     if (call.reg64(v0) == 0)
         goto kind6Child;
     call.leave(v0, call.reg(v1) >> 7);
-    call.leave64(v1, as<HdCurStack>(call.reg(a1))->u_28);
+    call.leave64(v1, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(a0, 0xf8000000);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    as<HdCurStack>(call.reg(a1))->u_28 = call.reg64(v1);
+    as<HdCurStack>(call.reg(a1))->nodeFields = call.reg64(v1);
 kind6Child:
     call.leave(v1, call.read<uint8_t>((call.reg(a3) + 8)));
     call.leave(s0, call.reg(s3) + 1);
@@ -7370,7 +7370,7 @@ kind31Select:
     if (call.reg64(v0) == 0)
         goto kind31Material;
     call.leave(v1, call.reg(v1) >> 18);
-    call.leave64(v0, as<HdCurStack>(call.reg(a1))->u_28);
+    call.leave64(v0, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave(a0, 0xffffc000);
     call.leave64(a0, call.reg64(a0) << 16);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
@@ -7379,7 +7379,7 @@ kind31Select:
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    as<HdCurStack>(call.reg(a1))->u_28 = call.reg64(v0);
+    as<HdCurStack>(call.reg(a1))->nodeFields = call.reg64(v0);
     call.leave(v1, as<HierTableSwitch>(call.reg(a3))->word);
 kind31Material:
     call.leave(v0, 0x30000);
@@ -7389,14 +7389,14 @@ kind31Material:
     if (call.reg64(v0) == 0)
         goto kind31Child;
     call.leave(v0, call.reg(v1) >> 7);
-    call.leave64(v1, as<HdCurStack>(call.reg(a1))->u_28);
+    call.leave64(v1, as<HdCurStack>(call.reg(a1))->nodeFields);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave(a0, 0xf8000000);
     call.leave64(a0, call.reg64(a0) | 0xffffull);
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
-    as<HdCurStack>(call.reg(a1))->u_28 = call.reg64(v1);
+    as<HdCurStack>(call.reg(a1))->nodeFields = call.reg64(v1);
 kind31Child:
     call.leave(a1, call.read<uint8_t>((call.reg(a3) + 8)));
     call.leave(v1, 0x14);
@@ -7434,7 +7434,7 @@ kind25List:
     call.leave(a0, call.reg(s7) + 0x7a00);
     call.leave(v1, as<HierNodeList>(call.reg(v0))->nodes);
     call.leave(s0, call.reg(s3) + 1);
-    as<HdCurStack>(call.reg(a0))->u_30 = call.reg(v1);
+    as<HdCurStack>(call.reg(a0))->animInst = call.reg(v1);
     goto nextNodeCount;
 kind9Stop:
     call.leave(s3, as<HierNodeList>(call.reg(a2))->count);
@@ -7465,7 +7465,7 @@ traverse:
     }
     call.leave(a2, call.reg(s7) + 0x7a00);
     call.leave(a1, 0x520000);
-    call.leave64(a0, as<HdCurStack>(call.reg(a2))->u_28);
+    call.leave64(a0, as<HdCurStack>(call.reg(a2))->nodeFields);
     call.leave(a1, call.reg(a1) + 0x5480);
     // hdStack_525480;
     call.leave64(v1, as<GameBss>(call.reg(a1) - 0x29480)->hdStack_525480[5]);
@@ -7486,7 +7486,7 @@ traverse:
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.leave64(a0, call.reg64(a0) << 16);
     call.leave64(v1, call.reg64(v1) & call.reg64(t1));
-    call.leave(t0, as<HdCurStack>(call.reg(a2))->u_30);
+    call.leave(t0, as<HdCurStack>(call.reg(a2))->animInst);
     call.leave64(v1, call.reg64(v1) | call.reg64(a0));
     as<GameBss>(call.reg(a1) - 0x29480)->hdStack_525480[5] = call.reg64(v1);
     call.leave(s0, call.reg(s3) << 2);
@@ -7780,7 +7780,7 @@ TMB_ROUTINE(0x1c8db0, "hdCarTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult"
     call.write<uint32_t>(call.sp() + 0x120, f[20]);
     call.write<uint32_t>(call.sp() + 0x40, call.reg(a0));
     call.leave(t0, as<Vehicle>(call.reg(a0) - 0x780)->testModel);
-    call.leave(v0, as<HierCsPool>(call.reg(t0))->u_0);
+    call.leave(v0, as<HierCsPool>(call.reg(t0))->epNode);
     call.move(t2, a3);
     if (call.reg64(v0) != 0)
         goto rootSet;
@@ -7791,7 +7791,7 @@ TMB_ROUTINE(0x1c8db0, "hdCarTest__FP12_hdCsTestPtsP8_fvectorPA3_A3_fP9_hdResult"
     sdata->csEpNodeNull_4fb874 = call.reg(v1);
     call.write<uint32_t>(call.reg(t0), call.reg(v0));
 rootSet:
-    call.leave(a0, as<HierCsPool>(call.reg(t0))->u_0);
+    call.leave(a0, as<HierCsPool>(call.reg(t0))->epNode);
     call.leave(v1, 2);
     call.leave(v0, as<hierhead>(call.reg(a0))->word);
     call.leave64(a1, call.reg64(v0) & 0x3full);
@@ -7811,7 +7811,7 @@ defaultRadius:
 radius:
     sdata->csRadiusAdj = f[0];
     call.leave(v1, 0x520000);
-    call.leave(a1, as<HierCsPool>(call.reg(t0))->u_0);
+    call.leave(a1, as<HierCsPool>(call.reg(t0))->epNode);
     call.leave(v0, call.reg(v1) + 0x5470);
     // hdCornerAdded;
     as<GameBss>(call.reg(v1) - 0x24000)->hdCornerAdded[0] = 0;
@@ -8539,7 +8539,7 @@ noWireFrame:
     call.leave(a0, 0xfffc0000);
     call.leave(a1, 0x800000);
     call.leave(a2, as<Vehicle>(call.reg(v0) - 0x780)->testModel);
-    call.leave(v1, as<HierCsPool>(call.reg(a2))->u_0);
+    call.leave(v1, as<HierCsPool>(call.reg(a2))->epNode);
     call.leave(v0, as<hierhead>(call.reg(v1))->word);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
     call.leave(v1, sdata->csEpNodeNull_4fb874);

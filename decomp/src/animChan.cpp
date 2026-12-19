@@ -2689,7 +2689,7 @@ checkBefore:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x1e80);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<GameConst>(call.reg(v1) - 0xd700)->u_d700);
+    call.leave(a0, as<GameConst>(call.reg(v1) - 0xd700)->jtAnimChannelMode);
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1bec44: goto beforeHold; case 0x1bec50: goto beforeLinear; case 0x1beca4: goto beforeRepeat; case 0x1bec74: goto beforeCycle; case 0x1becb4: goto beforePingPong; default: break; }

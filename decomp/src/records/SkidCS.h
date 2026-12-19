@@ -13,10 +13,10 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct SkidCS
     {
-        uint32_t u_0;                            // +0x0
+        uint32_t epNode;                         // +0x0 the cs's first word: skidBuffer (0x446810), set by skidmarkInit after hierInitCs
         uint8_t pad0[0x9c];
     };
 #pragma pack(pop)
     static_assert(sizeof(SkidCS) == 0xa0);
-    static_assert(offsetof(SkidCS, u_0) == 0x0);
+    static_assert(offsetof(SkidCS, epNode) == 0x0);
 }

@@ -1,14 +1,11 @@
 # AiRecord: an AI car's brain (Vehicle +0x2004 ai), 10 in TheGame from +0x142990 (SetAICar, InitTypeOfVehicles).
 instances 39a4e0 620 10
-1c uint32_t u_1c 
 20 uint32_t targetDistance AI record 4 (+0x20): Manhattan distance to the target (aiUpdateCarToPlayerInfo); hunter choice in gameCheckNewAIToHuntPlayer
 24 uint32_t targetYaw AI record 4 (+0x24): yaw to the target less own heading, boundFAngle (aiUpdateCarToPlayerInfo)
 28 uint32_t targetYawFromTarget AI record 2 (+0x28): reverse yaw: target heading to this car (aiUpdateCarToPlayerInfo); |x| < pi/3 to take a hunt
 2c uint32_t targetPitch AI record 4 (+0x2c): pitch to the target less own pitch (aiUpdateCarToPlayerInfo); vs pitch limit table +0xf0
-3c uint32_t u_3c 
 48 uint32_t huntDamageTaken AI record 1 (+0x48): damage taken while hunting (takeHit, mode 5); hunt ends when +0x54 < it; zeroed on new hunt
 4c uint32_t otherDamageTaken AI record 1 (+0x4c): damage taken outside hunt mode (takeHit); cruise ends when +0x54 < it; zeroed on mode change
-50 uint32_t u_50 
 54 uint32_t damageTolerance AI record 1 (+0x54): health * mathfRandf(0.3 * +0x5c, +0x5c) (aiInitDynamics, gameUpdateAIFlags, gameCheckNewAIToHuntPlayer)
 5c uint32_t damageToleranceFraction AI record 1 (+0x5c): default 0.33, per character; scales +0x54 from health
 60 uint32_t cruisePointTime AI record 3 (+0x60): default 1800 frames; cruise clock +0x45c past it wants a new point / may start hunting
@@ -27,22 +24,12 @@ instances 39a4e0 620 10
 448 uint32_t shotsLeft AI record 2 (+0x448): turn-and-shoot shot count (aiTurnAndShoot; zeroed after a turn)
 45c uint32_t modeClock AI record 1 (+0x45c): time in the driving mode, reset on mode change; vs +0x60 (aiUpdateCruiseMode, gameCheckNewAIToHuntPlayer)
 47c uint32_t chosenWeapon AI record 1 (+0x47c): forward weapon the AI fires next (aiPickBestWeaponToFireNow, aiCheckForGoodShot, aiUpdateAttack)
-490 uint32_t u_490 
-498 uint32_t u_498 
 4a0 uint32_t aimedFireDelay AI record 1 (+0x4a0): default 0x1518, per character; clock +0x49c past it with aim < 10 deg sets +0x418 = 1 (aiUpdateAttack)
 4a4 uint32_t rearFireClock AI record 3 (+0x4a4): clock advanced in aiUpdateAttack; rear weapon 11 fires once +0x4a8 is under it, then cleared (aiFireRearWeapon)
 4a8 uint32_t rearFireDelay AI record 0 (+0x4a8): default 0x1518, per character; delay for rear weapon 11 (aiFireRearWeapon)
-4ac uint32_t u_4ac 
 580 uint32_t frozenJumpInterval AI record 0 (+0x580): default 600; frozen car presses jump after this (aiUpdateFrozenInput)
-588 uint32_t u_588 
-58c uint32_t u_58c 
 5a4 uint32_t targetSeenAhead AI record 4 (+0x5a4): target in sight within 35 deg of heading (aiToPlayerLOSCheck); gates gun use (aiPickBestWeaponToFireNow, aiCheckMachineGuns)
 5cc uint32_t turningToShoot AI record 0 (+0x5cc): turn-and-shoot in progress (aiInitTurnAndShoot; cleared when done in aiTurnAndShoot; aiCheckForGoodShot)
-5d8 uint32_t u_5d8 
-5dc uint32_t u_5dc 
-5e0 uint32_t u_5e0 
-5e8 uint32_t u_5e8 
-5ec uint32_t u_5ec 
 5f4 uint32_t lookingForPickups AI record 1 (+0x5f4): pickup hunting (aiCheckForPickup, aiUpdateDrivingMode runs aiUpdatePickupGameMode); zeroed on new hunt
 604 uint32_t specialAttackActive AI record 2 (+0x604): two-stage special attack in progress (aiMoveBetweenPoints, aiCheckSpecialWeaponFiring clears)
 60c uint32_t mayRam AI record 2 (+0x60c): may ram the target (aiUpdateAttack sets/clears; aiCheckForGoodShot)
@@ -162,17 +149,41 @@ instances 39a4e0 620 10
 608 uint32_t fireRearNow good rear shot lined up (aiLineUpShot); aiFireWeapon fires the rear weapon
 614 uint32_t firedSinceNear fired while the target was near (+0x594) (aiFireWeapon); cleared as +0x594 turns on; blocks shots (aiCheckForGoodShot, aiLineUpShot)
 618 uint32_t sniping at a sniper point (gamePickCruiseZone sets); aiUpdateDrivingMode runs aiUpdateSnipeMode; cleared on giving up
-# weaponYawLimit[32] at +0x64: yaw tolerance for weapon 0 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-# weaponPitchLimit[32] at +0xf0: pitch tolerance for weapon 0 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-# weaponWorth[32] at +0x294: worth of weapon 0 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-# fwdWeaponWeight[32] at +0x320: forward weapon preference weight +0x320[0]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
+# weaponYawLimit[35] at +0x64: yaw tolerance for weapon 0 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
+# weaponPitchLimit[35] at +0xf0: pitch tolerance for weapon 0 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
+# weaponWorth[35] at +0x294: worth of weapon 0 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
+# fwdWeaponWeight[35] at +0x320: forward weapon preference weight +0x320[0]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
 # rearWeaponWeight[12] at +0x3ac: rear weapon preference weight +0x3ac[0]; table stride 4, 12 entries (aiInitWeaponPreferences, aiPickRearWeapon)
 # fwdShotCount[9] at +0x4bc: shots with forward weapon 1 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
 # rearShotCount[12] at +0x54c: shots with rear weapon 1 (aiFireRearWeapon +1); table +0x54c[w], stride 4, w 1..11
-array 64 uint32_t weaponYawLimit 32
-array f0 uint32_t weaponPitchLimit 32
-array 294 uint32_t weaponWorth 32
-array 320 uint32_t fwdWeaponWeight 32
+array 64 uint32_t weaponYawLimit 35
+array f0 uint32_t weaponPitchLimit 35
+array 294 uint32_t weaponWorth 35
+array 320 uint32_t fwdWeaponWeight 35
 array 3ac uint32_t rearWeaponWeight 12
 array 4bc uint32_t fwdShotCount 9
 array 54c uint32_t rearShotCount 12
+1c uint32_t machineGunAimLimit (float) default 0.0872665 (5 degrees): machine gun aim tolerance for |+0x24| (aiCheckMachineGuns; aiInitDynamics)
+3c uint32_t recentDamageLimitScale (float) default 0.5, per character: recentDamageLimit (+0x38) = health * it (aiInitDynamics, takeHit)
+50 uint32_t tuning50 default 3, per character (aiInitDynamics); no reader seen
+1fc uint32_t weapon32MaxRange max range for weapon 32 (table +0x17c[w], 35 entries; aiInWeaponRange)
+200 uint32_t weapon33MaxRange max range for weapon 33 (table +0x17c[w])
+204 uint32_t weapon34MaxRange max range for weapon 34 (table +0x17c[w])
+288 uint32_t weapon32MinRange min range for weapon 32 (table +0x208[w], 35 entries; aiFireWeapon)
+28c uint32_t weapon33MinRange min range for weapon 33 (table +0x208[w])
+290 uint32_t weapon34MinRange min range for weapon 34 (table +0x208[w])
+420 uint32_t turnClock 600 at a start point and when a corner turn ends (aiSetToStartPoint, aiTurnCorner), 300 in aiMoveBetweenPoints; no reader seen
+468 uint32_t modeClock468 cleared with the mode clocks (+0x45c, +0x464, +0x46c) on a driving mode change (aiUpdateDrivingMode); no reader seen
+490 uint32_t ramHitFramesLimit default 120, per character: may-ram (+0x60c) holds while the target's recentCarHitFrames is under it (aiUpdateAttack)
+494 uint32_t attackClock494 advanced by frame time in aiUpdateAttack with +0x488, +0x49c, +0x4a4; cleared by aiUpdateSnipeMode / aiUpdateCruiseMode
+498 uint32_t fireDelay498 default 0x1518, per character; tripled below level 30, halved from 60 and again from 86 like +0x4a0 / +0x4a8 (aiSetAggressiveness); no reader seen
+4ac uint32_t delay4ac default 0x2a30, per character (aiInitDynamics); no reader seen
+588 uint32_t turnShootSeedRange default 0x1518, * 100 / level: turnShootClock (+0x458) seeded with mathfRand(0, it) from level 61 (aiSetAggressiveness)
+58c uint32_t characterFlag58c 0 by default, set for some characters (aiInitDynamics); no reader seen
+5c8 uint32_t characterFlag5c8 0 by default (aiInitDynamics); no reader seen
+5d4 uint32_t modeFlag5d4 cleared on a driving mode change (aiUpdateDrivingMode); no reader seen
+5d8 uint32_t characterFlag5d8 0 by default, set for some characters (aiInitDynamics); no reader seen
+5dc uint32_t characterFlag5dc 0 by default, set for some characters (aiInitDynamics); no reader seen
+5e0 uint32_t characterFlag5e0 1 by default, cleared for some characters (aiInitDynamics); no reader seen
+5e8 uint32_t modeFlag5e8 cleared entering snipe / cruise updates (aiUpdateSnipeMode, aiUpdateCruiseMode); no reader seen
+5ec uint32_t characterFlag5ec 0 by default, set for some characters (aiInitDynamics); no reader seen

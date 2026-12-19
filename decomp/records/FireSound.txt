@@ -1,0 +1,9 @@
+# FireSound: the game's FireSound (0x20 bytes, 4 at TheGame +0x1b3b20): a fire's looping sound; initFireSound(x, y, z, inner, outer), updateFireSound.
+instances 0 20 0
+0 uint32_t active +0: 1 at initFireSound; the loop (gGeneralBank[0] sound 0x48) plays only while it is 1 (updateFireSound)
+4 uint32_t loopHandle +4: loop sound handle, 0 at init (updateFireSound's loop update)
+8 int32_t innerRange +8: inner range of the position mix (initFireSound's first int)
+c int32_t outerRange +0xc: outer range of the position mix (initFireSound's second int)
+10 float x +0x10: sound position x (initFireSound), mixed by updateFireSound
+14 float y +0x14: position y
+18 float z +0x18: position z

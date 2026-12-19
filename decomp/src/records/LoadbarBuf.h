@@ -13,45 +13,45 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct LoadbarBuf
     {
-        uint64_t u_0;                            // +0x0
+        uint64_t gifTag;                         // +0x0 the GIF tag low doubleword: EOP, NLOOP 1 (2 with the frame), 0xc00d << 46 (a sprite, 3 registers) (buildProgressBar)
         union
         {
-            uint64_t u_8;                        // +0x8
+            uint64_t gifRegs;                    // +0x8 the GIF tag high doubleword: 0x551 (RGBAQ, XYZ2, XYZ2); its high word holds the quadword count
             struct
             {
                 uint8_t vpad0[0x4];
-                uint32_t u_8Word4;               // +0xc its bytes +4..+7 read alone
+                uint32_t qwordCount;             // +0xc the packet's quadword count (stashed in the tag's unused high word): D2_QWC for buildProgressBar and updateBarVSyncCallback
             };
         };
-        uint32_t u_10;                           // +0x10
-        uint32_t u_14;                           // +0x14
-        uint32_t u_18;                           // +0x18
-        uint32_t u_1c;                           // +0x1c
-        uint32_t u_20;                           // +0x20
-        uint32_t u_24;                           // +0x24
-        uint32_t u_28;                           // +0x28
-        uint32_t u_2c;                           // +0x2c
-        uint32_t u_30;                           // +0x30
-        uint32_t u_34;                           // +0x34
-        uint32_t u_38;                           // +0x38
-        uint32_t u_3c;                           // +0x3c
+        uint32_t colorR;                         // +0x10 first sprite's RGBAQ r: the bar 0x4c (the frame 0x13 with the callback)
+        uint32_t colorG;                         // +0x14 RGBAQ g: 0x1a (frame 6)
+        uint32_t colorB;                         // +0x18 RGBAQ b: 0xd (frame 0x10)
+        uint32_t colorA;                         // +0x1c RGBAQ a: 0x80
+        uint32_t corner0X;                       // +0x20 first corner x: x0 << 4 (x0 = centre x - w / 2)
+        uint32_t corner0Y;                       // +0x24 first corner y: y0 << 4
+        uint32_t corner0Z;                       // +0x28 first corner z: 0xffffff
+        uint32_t barWidth;                       // +0x2c the bar's full width w, kept in the XYZ2 quadword's unused word: updateBarVSyncCallback reads it with corner0X (0 in the frame sprite)
+        uint32_t corner1X;                       // +0x30 far corner x: (x0 + (percent * w >> 10)) << 4
+        uint32_t corner1Y;                       // +0x34 far corner y: (y0 + h / 2) << 4, or y0 + h with the callback
+        uint32_t corner1Z;                       // +0x38 far corner z: 0xffffff
+        uint32_t corner1W;                       // +0x3c the far corner's unused word: 0
         uint8_t pad0[0x100];
     };
 #pragma pack(pop)
     static_assert(sizeof(LoadbarBuf) == 0x140);
-    static_assert(offsetof(LoadbarBuf, u_0) == 0x0);
-    static_assert(offsetof(LoadbarBuf, u_8) == 0x8);
-    static_assert(offsetof(LoadbarBuf, u_8Word4) == 0xc);
-    static_assert(offsetof(LoadbarBuf, u_10) == 0x10);
-    static_assert(offsetof(LoadbarBuf, u_14) == 0x14);
-    static_assert(offsetof(LoadbarBuf, u_18) == 0x18);
-    static_assert(offsetof(LoadbarBuf, u_1c) == 0x1c);
-    static_assert(offsetof(LoadbarBuf, u_20) == 0x20);
-    static_assert(offsetof(LoadbarBuf, u_24) == 0x24);
-    static_assert(offsetof(LoadbarBuf, u_28) == 0x28);
-    static_assert(offsetof(LoadbarBuf, u_2c) == 0x2c);
-    static_assert(offsetof(LoadbarBuf, u_30) == 0x30);
-    static_assert(offsetof(LoadbarBuf, u_34) == 0x34);
-    static_assert(offsetof(LoadbarBuf, u_38) == 0x38);
-    static_assert(offsetof(LoadbarBuf, u_3c) == 0x3c);
+    static_assert(offsetof(LoadbarBuf, gifTag) == 0x0);
+    static_assert(offsetof(LoadbarBuf, gifRegs) == 0x8);
+    static_assert(offsetof(LoadbarBuf, qwordCount) == 0xc);
+    static_assert(offsetof(LoadbarBuf, colorR) == 0x10);
+    static_assert(offsetof(LoadbarBuf, colorG) == 0x14);
+    static_assert(offsetof(LoadbarBuf, colorB) == 0x18);
+    static_assert(offsetof(LoadbarBuf, colorA) == 0x1c);
+    static_assert(offsetof(LoadbarBuf, corner0X) == 0x20);
+    static_assert(offsetof(LoadbarBuf, corner0Y) == 0x24);
+    static_assert(offsetof(LoadbarBuf, corner0Z) == 0x28);
+    static_assert(offsetof(LoadbarBuf, barWidth) == 0x2c);
+    static_assert(offsetof(LoadbarBuf, corner1X) == 0x30);
+    static_assert(offsetof(LoadbarBuf, corner1Y) == 0x34);
+    static_assert(offsetof(LoadbarBuf, corner1Z) == 0x38);
+    static_assert(offsetof(LoadbarBuf, corner1W) == 0x3c);
 }

@@ -1,0 +1,5 @@
+# UiMemCardStep: one step of the memory card screen's program (8 bytes, a GCC pointer to member function: UiMemCard +0x8, ten of them): the step's handler.
+instances 0 8 0
+0 uint16_t delta the this adjustment (0: the steps are UiMemCard's own)
+2 uint16_t index the member-function-pointer index, -1 (0xffff) a plain function (loadGlobalData)
+4 uint32_t func the step's function (selectPort, handleFormat, checkSizeRemaining, askOverwrite, saveGlobalData...)

@@ -1,0 +1,5 @@
+# CorpseAccessorySlot: one accessory of CorpseStrategy's accessory pool (CorpseStrategy::Accessory, 0x100 bytes): its cs, then its RigidBody at +0x10.
+instances 0 100 0
+0 uint32_t cs the accessory's cs (csCreate when missing, Accessory::init); its bytes +0xc/+0xd set
+10 uint32_t bodyInvMass (float) RigidBody at +0x10: 1 / mass (initEllipsoid)
+40 uint32_t bodyFrame RigidBody frame (+0x30 of the body): the cs

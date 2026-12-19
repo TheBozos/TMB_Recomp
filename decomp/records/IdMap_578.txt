@@ -1,3 +1,6 @@
-# IdMap_578: the game's idMap.578 (0x10 bytes each); its fields from the census.
+# IdMap_578: texm's texture id map (the game's idMap.578, a static map<unsigned int, unsigned short> of the SGI STL, 0x10 bytes): its red-black tree's header node, node count and comparator; texmRelocate fills it, __tcf_0 destroys it at exit.
 size 10
 starts 748790
+0 uint32_t header the tree's header node (RbTreeNode, from the allocator's free list +8 or a refill of 0x18 bytes; its left / right point at itself when empty)
+4 uint32_t nodeCount the number of textures mapped (texmRelocate clears the map when nonzero for the first file)
+8 uint8_t keyCompare the less<unsigned int> comparator (an empty object's byte, copied on construction)

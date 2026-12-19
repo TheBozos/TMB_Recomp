@@ -1,3 +1,11 @@
 # HealthStand: the game's healthStand (0x10 bytes each); its fields from the census.
 size 10
 starts 2394c0 2394d0 2394e0 2394f0 239500 239510 239520 239530 239540 239550 239560 239570 239580 239590 2395a0 2395b0 2395c0 2395d0 2395e0 2395f0 239600 239610 239620 239630 239640 239650 239660 239670
+# One 16-byte slot of a health stand record (healthStand, 0x70 bytes each, numHealthStands): +0..+0x3f the four
+# corners (x, y, z floats), +0x40 the four arc seeds, +0x50 at / mat, +0x60 the arc state (this slot at +0x60:
+# +0 arc length 7, +4 countdown, +8 state, +0xc/+0xe the two corners). The slot is reached at all of these.
+0 uint32_t x (float) a corner's x (particle electric arc midpoint); at stand +0x60 the arc length (7) the countdown is compared with; at +0x40 the arc seed (healthStandsUpdate)
+4 uint32_t y (float) a corner's y; at stand +0x60 (+0x64) the countdown, restarted at 17..80 (healthStandsUpdate, healthStandSetFiring)
+8 uint32_t z (float) a corner's z; at stand +0x60 (+0x68) the state: 0 primed, 1 sparking, 2 fading
+c uint16_t cornerA at stand +0x6c the arc's first corner (0..3; the sparky sound plays there)
+e uint16_t cornerB at stand +0x6e the arc's other corner (0..3, different from cornerA)

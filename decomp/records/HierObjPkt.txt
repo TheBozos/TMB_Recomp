@@ -1,77 +1,87 @@
-# HierObjPkt: the game's hierObjPkt (0x88000 bytes each); its fields from the census.
+# HierObjPkt: hierObjPkt, the hierarchy's opaque-object VU1 DMA packets, two frames of 0x44000 (pktInitVu1Dma(spr +0x300, hierObjPkt, hierObjPkt + 0x44000) in hier/hier2p; built by cursor, texture upload tags first: texmActivateTextureAsm, pktAttachAlphaOT). Between frames the same memory is the 512 KB load buffer hierGetBigBufAddr() that zip archives are read into: zipCheckHeader reads the local header at +0, zipGetChar streams the bytes. Only the start of each frame is typed.
 size 88000
 starts 564a80
-view 0 uint8_t u_0Byte its bytes +0..+0 read alone
-view 12 uint8_t u_10Byte2 its bytes +2..+2 read alone
-view 13 uint8_t u_10Byte3 its bytes +3..+3 read alone
-view 14 uint8_t u_10Byte4 its bytes +4..+4 read alone
-view 14 uint32_t u_10Word4 its bytes +4..+7 read alone
-view 15 uint8_t u_10Byte5 its bytes +5..+5 read alone
-view 16 uint8_t u_10Byte6 its bytes +6..+6 read alone
-view 17 uint8_t u_10Byte7 its bytes +7..+7 read alone
-view 18 uint8_t u_10Byte8 its bytes +8..+8 read alone
-view 19 uint8_t u_10Byte9 its bytes +9..+9 read alone
-view 1a uint16_t u_10Half10 its bytes +10..+11 read alone
-view 24 uint32_t u_20Word4 its bytes +4..+7 read alone
-view 28 uint8_t u_20Byte8 its bytes +8..+8 read alone
-view 29 uint8_t u_20Byte9 its bytes +9..+9 read alone
-view 2a uint8_t u_20Byte10 its bytes +10..+10 read alone
-view 2b uint8_t u_20Byte11 its bytes +11..+11 read alone
-view 2c uint8_t u_20Byte12 its bytes +12..+12 read alone
-view 2d uint8_t u_20Byte13 its bytes +13..+13 read alone
-view 2e uint8_t u_20Byte14 its bytes +14..+14 read alone
-view 2f uint8_t u_20Byte15 its bytes +15..+15 read alone
-view 30 uint8_t u_30Byte its bytes +0..+0 read alone
-view 31 uint8_t u_30Byte1 its bytes +1..+1 read alone
-view 32 uint8_t u_30Byte2 its bytes +2..+2 read alone
-view 33 uint8_t u_30Byte3 its bytes +3..+3 read alone
-view 34 uint8_t u_30Byte4 its bytes +4..+4 read alone
-view 34 uint32_t u_30Word4 its bytes +4..+7 read alone
-view 35 uint8_t u_30Byte5 its bytes +5..+5 read alone
-view 36 uint8_t u_30Byte6 its bytes +6..+6 read alone
-view 37 uint8_t u_30Byte7 its bytes +7..+7 read alone
-view 38 uint8_t u_30Byte8 its bytes +8..+8 read alone
-view 39 uint8_t u_30Byte9 its bytes +9..+9 read alone
-view 3a uint8_t u_30Byte10 its bytes +10..+10 read alone
-view 3b uint8_t u_30Byte11 its bytes +11..+11 read alone
-view 3c uint8_t u_30Byte12 its bytes +12..+12 read alone
-view 3d uint8_t u_30Byte13 its bytes +13..+13 read alone
-view 3e uint8_t u_30Byte14 its bytes +14..+14 read alone
-view 3f uint8_t u_30Byte15 its bytes +15..+15 read alone
-view 40 uint8_t u_40Byte its bytes +0..+0 read alone
-view 41 uint8_t u_40Byte1 its bytes +1..+1 read alone
-view 42 uint8_t u_40Byte2 its bytes +2..+2 read alone
-view 43 uint8_t u_40Byte3 its bytes +3..+3 read alone
-view 44 uint8_t u_40Byte4 its bytes +4..+4 read alone
-view 44 uint32_t u_40Word4 its bytes +4..+7 read alone
-view 45 uint8_t u_40Byte5 its bytes +5..+5 read alone
-view 46 uint8_t u_40Byte6 its bytes +6..+6 read alone
-view 47 uint8_t u_40Byte7 its bytes +7..+7 read alone
-view 48 uint8_t u_40Byte8 its bytes +8..+8 read alone
-view 49 uint8_t u_40Byte9 its bytes +9..+9 read alone
-view 4a uint8_t u_40Byte10 its bytes +10..+10 read alone
-view 4b uint8_t u_40Byte11 its bytes +11..+11 read alone
-view 4c uint8_t u_40Byte12 its bytes +12..+12 read alone
-view 4d uint8_t u_40Byte13 its bytes +13..+13 read alone
-view 4e uint8_t u_40Byte14 its bytes +14..+14 read alone
-view 4f uint8_t u_40Byte15 its bytes +15..+15 read alone
-view 50 uint8_t u_50Byte its bytes +0..+0 read alone
-view 51 uint8_t u_50Byte1 its bytes +1..+1 read alone
-view 52 uint8_t u_50Byte2 its bytes +2..+2 read alone
-view 53 uint8_t u_50Byte3 its bytes +3..+3 read alone
-view 54 uint8_t u_50Byte4 its bytes +4..+4 read alone
-view 54 uint32_t u_50Word4 its bytes +4..+7 read alone
-view 55 uint8_t u_50Byte5 its bytes +5..+5 read alone
-view 56 uint8_t u_50Byte6 its bytes +6..+6 read alone
-view 57 uint8_t u_50Byte7 its bytes +7..+7 read alone
-view 58 uint8_t u_50Byte8 its bytes +8..+8 read alone
-view 59 uint8_t u_50Byte9 its bytes +9..+9 read alone
-view 5a uint8_t u_50Byte10 its bytes +10..+10 read alone
-view 5b uint8_t u_50Byte11 its bytes +11..+11 read alone
-view 5c uint8_t u_50Byte12 its bytes +12..+12 read alone
-view 5d uint8_t u_50Byte13 its bytes +13..+13 read alone
-view 5e uint8_t u_50Byte14 its bytes +14..+14 read alone
-view 5f uint8_t u_50Byte15 its bytes +15..+15 read alone
-view 44014 uint32_t u_44010Word4 its bytes +4..+7 read alone
-view 44024 uint32_t u_44020Word4 its bytes +4..+7 read alone
-view 44034 uint32_t u_44030Word4 its bytes +4..+7 read alone
+0 uint32_t head frame 0's first word: the packet's DMA tag word (16-byte writes by pktAttachAlphaOT / texmActivateTextureAsm) / the zip signature "IE\3\4" 0x04034549 (zipCheckHeader)
+view 0 uint8_t headByte its first byte read alone (zipGetChar's first archive byte)
+10 uint8_t[16] qword1 frame 0's quadword 1: a texture upload DMA tag (texmActivateTextureAsm: the template from the scratchpad +0xf0, its word 1 the chain + 0x10) / zip local header bytes 0x10..0x1f
+view 12 uint8_t zipCompressedSize0 zip local header +0x12: compressed size, byte 0 (little-endian, zipCheckHeader assembles it)
+view 13 uint8_t zipCompressedSize1 compressed size byte 1
+view 14 uint8_t zipCompressedSize2 compressed size byte 2
+view 15 uint8_t zipCompressedSize3 compressed size byte 3
+view 16 uint8_t zipSize0 zip local header +0x16: uncompressed size byte 0 (zipCheckHeader's result)
+view 17 uint8_t zipSize1 uncompressed size byte 1
+view 18 uint8_t zipSize2 uncompressed size byte 2
+view 19 uint8_t zipSize3 uncompressed size byte 3
+view 1a uint16_t zipNameLength zip local header +0x1a: the file name's length; the data starts at +0x1e + it (zipFileBuf)
+view 14 uint32_t qword1Address the DMA tag's address word (texmActivateTextureAsm: the upload chain + 0x10)
+20 uint8_t[16] qword2 frame 0's quadword 2: a texture upload DMA tag / archive bytes
+view 24 uint32_t qword2Address the DMA tag's address word (texmActivateTextureAsm)
+30 uint8_t[16] qword3 frame 0's quadword 3: a texture upload DMA tag / archive bytes
+view 34 uint32_t qword3Address the DMA tag's address word (texmActivateTextureAsm)
+40 uint8_t[16] qword4 frame 0's quadword 4: a texture upload DMA tag / archive bytes
+view 44 uint32_t qword4Address the DMA tag's address word (texmActivateTextureAsm)
+50 uint8_t[16] qword5 frame 0's quadword 5: a texture upload DMA tag / archive bytes
+view 54 uint32_t qword5Address the DMA tag's address word (texmActivateTextureAsm)
+array 60 uint8_t zipData 208  # archive bytes 0x60..0x12f as zipGetChar streams them (*zipFileBuf++); frame 0's packet quadwords 6..0x12 otherwise
+44010 uint8_t[16] frame1Qword1 frame 1's (hierObjPkt + 0x44000) quadword 1: a texture upload DMA tag (texmActivateTextureAsm)
+view 44014 uint32_t frame1Qword1Address the DMA tag's address word
+44020 uint8_t[16] frame1Qword2 frame 1's quadword 2: a texture upload DMA tag
+view 44024 uint32_t frame1Qword2Address the DMA tag's address word
+44030 uint8_t[16] frame1Qword3 frame 1's quadword 3: a texture upload DMA tag
+view 44034 uint32_t frame1Qword3Address the DMA tag's address word
+view 28 uint8_t zipByte28 archive byte 0x28 read alone (zipGetChar)
+view 29 uint8_t zipByte29 archive byte 0x29 read alone (zipGetChar)
+view 2a uint8_t zipByte2a archive byte 0x2a read alone (zipGetChar)
+view 2b uint8_t zipByte2b archive byte 0x2b read alone (zipGetChar)
+view 2c uint8_t zipByte2c archive byte 0x2c read alone (zipGetChar)
+view 2d uint8_t zipByte2d archive byte 0x2d read alone (zipGetChar)
+view 2e uint8_t zipByte2e archive byte 0x2e read alone (zipGetChar)
+view 2f uint8_t zipByte2f archive byte 0x2f read alone (zipGetChar)
+view 30 uint8_t zipByte30 archive byte 0x30 read alone (zipGetChar)
+view 31 uint8_t zipByte31 archive byte 0x31 read alone (zipGetChar)
+view 32 uint8_t zipByte32 archive byte 0x32 read alone (zipGetChar)
+view 33 uint8_t zipByte33 archive byte 0x33 read alone (zipGetChar)
+view 34 uint8_t zipByte34 archive byte 0x34 read alone (zipGetChar)
+view 35 uint8_t zipByte35 archive byte 0x35 read alone (zipGetChar)
+view 36 uint8_t zipByte36 archive byte 0x36 read alone (zipGetChar)
+view 37 uint8_t zipByte37 archive byte 0x37 read alone (zipGetChar)
+view 38 uint8_t zipByte38 archive byte 0x38 read alone (zipGetChar)
+view 39 uint8_t zipByte39 archive byte 0x39 read alone (zipGetChar)
+view 3a uint8_t zipByte3a archive byte 0x3a read alone (zipGetChar)
+view 3b uint8_t zipByte3b archive byte 0x3b read alone (zipGetChar)
+view 3c uint8_t zipByte3c archive byte 0x3c read alone (zipGetChar)
+view 3d uint8_t zipByte3d archive byte 0x3d read alone (zipGetChar)
+view 3e uint8_t zipByte3e archive byte 0x3e read alone (zipGetChar)
+view 3f uint8_t zipByte3f archive byte 0x3f read alone (zipGetChar)
+view 40 uint8_t zipByte40 archive byte 0x40 read alone (zipGetChar)
+view 41 uint8_t zipByte41 archive byte 0x41 read alone (zipGetChar)
+view 42 uint8_t zipByte42 archive byte 0x42 read alone (zipGetChar)
+view 43 uint8_t zipByte43 archive byte 0x43 read alone (zipGetChar)
+view 44 uint8_t zipByte44 archive byte 0x44 read alone (zipGetChar)
+view 45 uint8_t zipByte45 archive byte 0x45 read alone (zipGetChar)
+view 46 uint8_t zipByte46 archive byte 0x46 read alone (zipGetChar)
+view 47 uint8_t zipByte47 archive byte 0x47 read alone (zipGetChar)
+view 48 uint8_t zipByte48 archive byte 0x48 read alone (zipGetChar)
+view 49 uint8_t zipByte49 archive byte 0x49 read alone (zipGetChar)
+view 4a uint8_t zipByte4a archive byte 0x4a read alone (zipGetChar)
+view 4b uint8_t zipByte4b archive byte 0x4b read alone (zipGetChar)
+view 4c uint8_t zipByte4c archive byte 0x4c read alone (zipGetChar)
+view 4d uint8_t zipByte4d archive byte 0x4d read alone (zipGetChar)
+view 4e uint8_t zipByte4e archive byte 0x4e read alone (zipGetChar)
+view 4f uint8_t zipByte4f archive byte 0x4f read alone (zipGetChar)
+view 50 uint8_t zipByte50 archive byte 0x50 read alone (zipGetChar)
+view 51 uint8_t zipByte51 archive byte 0x51 read alone (zipGetChar)
+view 52 uint8_t zipByte52 archive byte 0x52 read alone (zipGetChar)
+view 53 uint8_t zipByte53 archive byte 0x53 read alone (zipGetChar)
+view 54 uint8_t zipByte54 archive byte 0x54 read alone (zipGetChar)
+view 55 uint8_t zipByte55 archive byte 0x55 read alone (zipGetChar)
+view 56 uint8_t zipByte56 archive byte 0x56 read alone (zipGetChar)
+view 57 uint8_t zipByte57 archive byte 0x57 read alone (zipGetChar)
+view 58 uint8_t zipByte58 archive byte 0x58 read alone (zipGetChar)
+view 59 uint8_t zipByte59 archive byte 0x59 read alone (zipGetChar)
+view 5a uint8_t zipByte5a archive byte 0x5a read alone (zipGetChar)
+view 5b uint8_t zipByte5b archive byte 0x5b read alone (zipGetChar)
+view 5c uint8_t zipByte5c archive byte 0x5c read alone (zipGetChar)
+view 5d uint8_t zipByte5d archive byte 0x5d read alone (zipGetChar)
+view 5e uint8_t zipByte5e archive byte 0x5e read alone (zipGetChar)
+view 5f uint8_t zipByte5f archive byte 0x5f read alone (zipGetChar)

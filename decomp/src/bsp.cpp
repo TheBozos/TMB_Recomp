@@ -344,14 +344,14 @@ wholeTraced:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     goto epilogue;
 crossing:
-    f[5] = as<HdCurStack>(call.reg(s2))->u_0;
-    f[4] = as<HdCurStack>(call.reg(s2))->u_8;
-    f[2] = as<HdCurStack>(call.reg(to) - 0x10)->u_10Word;
+    f[5] = as<HdCurStack>(call.reg(s2))->fromX;
+    f[4] = as<HdCurStack>(call.reg(s2))->fromZ;
+    f[2] = as<HdCurStack>(call.reg(to) - 0x10)->pointX;
     f[0] = bozo::fdiv(ctx, f[3], f[0]);
-    f[1] = as<HdCurStack>(call.reg(to) - 0x10)->u_10Word8;
-    f[6] = as<HdCurStack>(call.reg(s2))->u_4;
+    f[1] = as<HdCurStack>(call.reg(to) - 0x10)->pointZ;
+    f[6] = as<HdCurStack>(call.reg(s2))->fromY;
     f[2] = bozo::fsub(ctx, f[2], f[5]);
-    f[3] = as<HdCurStack>(call.reg(to) - 0x10)->u_10Word4;
+    f[3] = as<HdCurStack>(call.reg(to) - 0x10)->pointY;
     f[1] = bozo::fsub(ctx, f[1], f[4]);
     f[3] = bozo::fsub(ctx, f[3], f[6]);
     f[2] = bozo::fmul(ctx, f[0], f[2]);

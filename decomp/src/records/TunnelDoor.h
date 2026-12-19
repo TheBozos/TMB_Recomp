@@ -15,17 +15,17 @@ namespace tmb::decomp::records
     {
         union
         {
-            uint32_t u_0;                        // +0x0
+            uint32_t state;                      // +0x0 at tunnelDoor +0x18 the door state 0..4 (JunkyardTunnelDoorUpdate); at +0x1c read as a word: any request
             struct
             {
-                uint16_t u_0Half;                // +0x0 its bytes +0..+1 read alone
-                uint16_t u_0Half2;               // +0x2 its bytes +2..+3 read alone
+                uint16_t openRequest;            // +0x0 at tunnelDoor +0x1c: open request (JunkyardTunnelDoorTrigger(nonzero)), cleared each update
+                uint16_t closeRequest;           // +0x2 at tunnelDoor +0x1e: close request (JunkyardTunnelDoorTrigger(0)), cleared each update
             };
         };
     };
 #pragma pack(pop)
     static_assert(sizeof(TunnelDoor) == 0x4);
-    static_assert(offsetof(TunnelDoor, u_0) == 0x0);
-    static_assert(offsetof(TunnelDoor, u_0Half) == 0x0);
-    static_assert(offsetof(TunnelDoor, u_0Half2) == 0x2);
+    static_assert(offsetof(TunnelDoor, openRequest) == 0x0);
+    static_assert(offsetof(TunnelDoor, state) == 0x0);
+    static_assert(offsetof(TunnelDoor, closeRequest) == 0x2);
 }

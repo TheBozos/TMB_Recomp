@@ -1,7 +1,24 @@
 # SkidBuffer: the game's skidBuffer (0x3e800 bytes each); its fields from the census.
 size 3e800
 starts 446810
-view 0 uint32_t u_0Word its bytes +0..+3 read alone
-view 4 uint32_t u_0Word4 its bytes +4..+7 read alone
-view 80 uint64_t u_80Dword its bytes +0..+7 read alone
-view 88 uint64_t u_80Dword8 its bytes +8..+15 read alone
+# The skid marks' draw packet (SkidMarks::draw, built each frame; the cs at 0x446770 has it as its ep node):
+# +0..+0x8f nine quadwords copied from skidMarksNode, then (0x44, 0x42) at +0x80, +0 = 0, +4 = skidBuffer + 0x90;
+# +0x90 the DMA ret tag, then from +0x98 a variable VIF word stream (batches of up to 47 marks: UNPACK headers, 4
+# corners of 3 floats per mark, MSCAL, per-mark GIF tag / index / colour / texcoord UNPACKs), padded to a quadword.
+# No fixed entry: the stream's words are one table.
+0 uint8_t[16] nodeQ0 quadword 0 copied from skidMarksNode (draw); its words +0/+4 then overwritten
+10 uint8_t[16] nodeQ1 quadword 1 copied from skidMarksNode
+20 uint8_t[16] nodeQ2 quadword 2 copied from skidMarksNode
+30 uint8_t[16] nodeQ3 quadword 3 copied from skidMarksNode
+40 uint8_t[16] nodeQ4 quadword 4 copied from skidMarksNode
+50 uint8_t[16] nodeQ5 quadword 5 copied from skidMarksNode
+60 uint8_t[16] nodeQ6 quadword 6 copied from skidMarksNode
+70 uint8_t[16] nodeQ7 quadword 7 copied from skidMarksNode
+80 uint8_t[16] nodeQ8 quadword 8 copied from skidMarksNode, then its doublewords set to 0x44 / 0x42
+view 0 uint32_t headerWord set to 0 by draw after the copy
+view 4 uint32_t packetAddress set by draw to skidBuffer + 0x90 (the DMA packet's start)
+view 80 uint64_t headerTag0 set to 0x44 by draw
+view 88 uint64_t headerTag1 set to 0x42 by draw
+90 uint32_t dmaRetTag DMA ret tag: 0x60000000 | the packet's quadword count - 1 (draw, at the end; 0 at the start)
+94 uint32_t dmaRetTagWord1 the ret tag's second word, 0 (draw)
+array 98 uint32_t vifWords 63962

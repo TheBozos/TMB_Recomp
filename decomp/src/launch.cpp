@@ -1378,7 +1378,7 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
         call.write<uint32_t>(arm, 0);
         f[2] = f[1] & 0x7fffffffu;
         call.write<uint32_t>(arm + 4, f[1]);
-        f[0] = as<HierCsPool>(call.reg(v0))->u_60Word8;
+        f[0] = as<HierCsPool>(call.reg(v0))->yaw;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
         call.write<uint32_t>(arm + 8, f[0]);
         if (bozo::fcond(ctx))
@@ -1394,7 +1394,7 @@ TMB_ROUTINE(0x150b60, "UpdateTowTruck__8LauncherP7Vehicle", calls, none)
             }
         }
         // The cable hangs down, or along z when the vehicle is upside down.
-        f[0] = as<HierCsPool>(call.reg(v0))->u_60Word4;
+        f[0] = as<HierCsPool>(call.reg(v0))->roll;
         f[1] = lit(kFlip);
         f[0] &= 0x7fffffffu;
         bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -2705,12 +2705,12 @@ notMate:
         goto nextVehicle;
     call.leave(v0, as<Vehicle>(call.reg(s2))->cs);
     f[3] = as<Vehicle>(call.reg(s0))->positionWord;
-    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word;
+    f[0] = as<HierCsPool>(call.reg(v0))->positionX;
     call.leave(a0, call.reg(v0) + 0x10);
-    f[4] = as<HierCsPool>(call.reg(v0))->u_10Word4;
+    f[4] = as<HierCsPool>(call.reg(v0))->positionY;
     f[22] = bozo::fsub(ctx, f[0], f[3]);
     f[2] = as<Vehicle>(call.reg(s0))->positionWord4;
-    f[1] = as<HierCsPool>(call.reg(v0))->u_10Word8;
+    f[1] = as<HierCsPool>(call.reg(v0))->positionZ;
     f[0] = as<Vehicle>(call.reg(s0))->positionWord8;
     f[20] = bozo::fsub(ctx, f[4], f[2]);
     f[23] = bozo::fsub(ctx, f[1], f[0]);
@@ -2743,7 +2743,7 @@ carHeading:
     goto relative;
 forward:
     call.leave(v0, as<Vehicle>(call.reg(s0))->cs);
-    f[1] = as<HierCsPool>(call.reg(v0))->u_60Word8;
+    f[1] = as<HierCsPool>(call.reg(v0))->yaw;
 relative:
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp(), f[0]);
@@ -2757,7 +2757,7 @@ carPitch:
     call.leave(v0, as<Vehicle>(call.reg(s0))->cs);
     call.leave64(a0, call.reg64(sp) | 0x4ull);
     call.write<uint32_t>(call.sp() + 4, f[0]);
-    f[1] = as<HierCsPool>(call.reg(v0))->u_60Word;
+    f[1] = as<HierCsPool>(call.reg(v0))->pitch;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 4, f[0]);
     if (call.callGuest(8, kBoundFAngle, kCarPitchBound)) return;
@@ -2846,10 +2846,10 @@ point:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3be0));
     call.move(a1, s4);
     f[3] = as<Vehicle>(call.reg(s0))->positionWord8;
-    f[2] = as<HierCsPool>(call.reg(v1) - 0x10)->u_10Word;
+    f[2] = as<HierCsPool>(call.reg(v1) - 0x10)->positionX;
     call.move(a0, v1);
-    f[0] = as<HierCsPool>(call.reg(v1) - 0x10)->u_10Word4;
-    f[1] = as<HierCsPool>(call.reg(v1) - 0x10)->u_10Word8;
+    f[0] = as<HierCsPool>(call.reg(v1) - 0x10)->positionY;
+    f[1] = as<HierCsPool>(call.reg(v1) - 0x10)->positionZ;
     f[22] = bozo::fsub(ctx, f[2], f[5]);
     f[20] = bozo::fsub(ctx, f[0], f[4]);
     f[23] = bozo::fsub(ctx, f[1], f[3]);
@@ -2874,7 +2874,7 @@ pointHeading:
     call.leave(v0, as<Vehicle>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.write<uint32_t>(call.sp(), f[0]);
-    f[1] = as<HierCsPool>(call.reg(v0))->u_60Word8;
+    f[1] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp(), f[0]);
     if (call.callGuest(8, kBoundFAngle, kPointHeadingBound)) return;
@@ -2886,7 +2886,7 @@ pointPitch:
     call.leave(v0, as<Vehicle>(call.reg(s0))->cs);
     call.move(a0, s3);
     call.write<uint32_t>(call.sp() + 4, f[0]);
-    f[1] = as<HierCsPool>(call.reg(v0))->u_60Word;
+    f[1] = as<HierCsPool>(call.reg(v0))->pitch;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 4, f[0]);
     if (call.callGuest(8, kBoundFAngle, kPointPitchBound)) return;
@@ -3345,7 +3345,7 @@ aimed2:
     call.leave(v0, as<Vehicle>(call.reg(s2))->cs);
     call.leave(a0, call.sp() + 0x20);
     f[0] = call.read<uint32_t>(call.sp());
-    f[1] = as<HierCsPool>(call.reg(v0))->u_60Word;
+    f[1] = as<HierCsPool>(call.reg(v0))->pitch;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0x20, f[0]);
     if (call.callGuest(8, kBoundFAngle, kPitchBound2)) return;
@@ -3371,7 +3371,7 @@ notHigh2:
     if (!bozo::fcond(ctx))
         goto heading2;
     f[1] = call.read<uint32_t>(0x4f8c20); // 0.174533f
-    f[0] = as<HierCsPool>(call.reg(v0))->u_60Word;
+    f[0] = as<HierCsPool>(call.reg(v0))->pitch;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp(), f[0]);
     if (call.callGuest(8, kBoundFAngle, kPitchLow2)) return;
@@ -3380,7 +3380,7 @@ pitchLow2:
 heading2:
     call.leave(a0, call.sp() + 0x24);
     f[0] = call.read<uint32_t>(call.sp() + 8);
-    f[1] = as<HierCsPool>(call.reg(v0))->u_60Word8;
+    f[1] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0x24, f[0]);
     if (call.callGuest(8, kBoundFAngle, kHeadingBound2)) return;
@@ -3407,17 +3407,17 @@ laserOff2:
 ease2:
     call.move(a0, sp);
     f[1] = call.read<uint32_t>(call.sp());
-    f[0] = as<HierCsPool>(call.reg(v0))->u_60Word;
+    f[0] = as<HierCsPool>(call.reg(v0))->pitch;
     f[2] = call.read<uint32_t>(call.sp() + 4);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     f[3] = call.read<uint32_t>(call.sp() + 8);
     f[20] = call.read<uint32_t>(0x4f8c28); // 0.1f
     f[21] = call.read<uint32_t>(0x4f8c2c); // 0.0001f
     call.write<uint32_t>(call.sp(), f[1]);
-    f[0] = as<HierCsPool>(call.reg(v0))->u_60Word4;
+    f[0] = as<HierCsPool>(call.reg(v0))->roll;
     f[2] = bozo::fsub(ctx, f[2], f[0]);
     call.write<uint32_t>(call.sp() + 4, f[2]);
-    f[0] = as<HierCsPool>(call.reg(v0))->u_60Word8;
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[3] = bozo::fsub(ctx, f[3], f[0]);
     call.write<uint32_t>(call.sp() + 8, f[3]);
     if (call.callGuest(8, kBoundFAngle, kRelPitch2)) return;
@@ -5334,7 +5334,7 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
     as<Launcher>(call.reg(s2))->energy = call.reg(a2);
     as<Launcher>(call.reg(s2))->fireLock = 0;
     as<Launcher>(call.reg(s2))->fireBackwardTimer = 0;
-    as<Launcher>(call.reg(s2))->u_ac = 0;
+    as<Launcher>(call.reg(s2))->initClearedAc = 0;
     as<Launcher>(call.reg(s2))->animRequestPending = 0;
     as<Launcher>(call.reg(s2))->animRequestDelay = 0;
     as<Launcher>(call.reg(s2))->animRequestWeapon = std::bit_cast<int32_t>(static_cast<uint32_t>(0));
@@ -6524,11 +6524,11 @@ hookListed:
     call.leave(a2, as<Launcher>(call.reg(s2))->towHook);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave(v1, as<TheGame>(call.reg(a0) - 0x190c20)->towHookNode);
-    as<HierCsPool>(call.reg(a2))->u_0 = call.reg(v1);
+    as<HierCsPool>(call.reg(a2))->epNode = call.reg(v1);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x24));
 hookSet:
     call.leave(v0, 1);
-    as<HierCsPool>(call.reg(a2))->u_c = call.reg(v0);
+    as<HierCsPool>(call.reg(a2))->drawMe = call.reg(v0);
     f[0] = sdata->TOW_TRUCK_NORMAL_PITCH;
     call.leave(a0, as<Launcher>(call.reg(s2))->turretNode_23e0);
     as<Launcher>(call.reg(s2))->turretAngleY = 0;
@@ -9792,11 +9792,11 @@ checkHeldCount:
     as<Launcher>(call.reg(s2))->toggleWait = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto done;
-    call.leave(v1, as<Vehicle>(call.reg(s4))->u_2098);
+    call.leave(v1, as<Vehicle>(call.reg(s4))->weaponToggleBlock);
     goto checkState;
 notHeld:
     as<Launcher>(call.reg(s2))->toggleWait = 0;
-    call.leave(v1, as<Vehicle>(call.reg(s4))->u_2098);
+    call.leave(v1, as<Vehicle>(call.reg(s4))->weaponToggleBlock);
 checkState:
     call.leave(v0, 2);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -18337,15 +18337,15 @@ copSuvMathfAddVector1:
     call.leave(s4, call.sp() + 0x30);
     f[1] = as<Launcher>(call.reg(s2))->turretAngleX;
     call.move(a0, s4);
-    f[0] = as<HierCsPool>(call.reg(v0))->u_60Word;
+    f[0] = as<HierCsPool>(call.reg(v0))->pitch;
     f[2] = as<Launcher>(call.reg(s2))->turretAngleY;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     f[3] = as<Launcher>(call.reg(s2))->turretAngleZ;
     call.write<uint32_t>(call.sp() + 0x30, f[1]);
-    f[0] = as<HierCsPool>(call.reg(v0))->u_60Word4;
+    f[0] = as<HierCsPool>(call.reg(v0))->roll;
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     call.write<uint32_t>(call.sp() + 0x34, f[2]);
-    f[0] = as<HierCsPool>(call.reg(v0))->u_60Word8;
+    f[0] = as<HierCsPool>(call.reg(v0))->yaw;
     f[3] = bozo::fadd(ctx, f[3], f[0]);
     call.write<uint32_t>(call.sp() + 0x38, f[3]);
     if (call.callGuest(8, kBoundFAngle, kCopSuvBoundFAngle1)) return;

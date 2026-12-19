@@ -917,7 +917,7 @@ checkGrounded:
         goto airborne;
     }
     f[0] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].positionZ;
-    f[1] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].u_90;
+    f[1] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].groundZ;
     f[2] = as<Vehicle>(call.reg(s1))->suspTravelMax;
     f[13] = bozo::fsub(ctx, f[1], f[0]);
     f[0] = f[2] ^ 0x80000000;
@@ -952,7 +952,7 @@ bounceEased:
     as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce = f[0];
     goto nextTire;
 airborne:
-    f[0] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].u_70;
+    f[0] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].placedZ;
     f[13] = bozo::fsub(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[13], f[21]));
     if (!bozo::fcond(ctx))
@@ -1474,7 +1474,7 @@ L188498:
     call.leave(s3, call.reg(s0) + 0x10);
     if (call.reg64(s5) == 0)
         goto L1884d4;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->u_494)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->turnSelectedTiresOnly)));
     if (call.reg64(v0) == 0)
         goto L1884bc;
     if (call.reg64(s2) == 0)

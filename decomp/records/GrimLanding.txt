@@ -1,3 +1,4 @@
 # GrimLanding: the game's grimLanding (0x4 bytes each); its fields from the census.
 size 4
 starts 4fc530 4fc534 4fc538 4fc53c 4fc540 4fc544 4fc548 4fc54c 4fc550 4fc554 4fc558 4fc55c 4fc560 4fc564 4fc568 4fc56c 4fc570 4fc574 4fc578 4fc57c 4fc580 4fc584 4fc588 4fc58c 4fc590 4fc594 4fc598 4fc59c 4fc5a0 4fc5a4
+0 uint32_t animSet _animHandle +0: the animation set animationGetHandle found (0 none); one 12-byte handle per car (carId * 12)

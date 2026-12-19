@@ -93,3 +93,7 @@ b8 uint32_t attractorPoints AttractorPoints * (word +0 the 0x20-byte point list)
 # losProbeOffset[4] at +0x178: (float) side offset of LOS probe 0 from body width: -0.5w - 3 (driverInit; indexed by losProbeIndex in driverCheckDrivingLOS)
 array 178 uint32_t losProbeOffset 4
 view 2a4 uint8_t turnRightByte its bytes +0..+0 read alone
+24c uint32_t pointFlag24c cleared by driverUpdateNextPoint with nextPointChosen and turnCalculated; no reader seen
+268 uint32_t pointType3 current point's type byte (+0x1f) is 3 (driverUpdateNextPoint sets 1, clears it first)
+26c uint32_t pointType4 current point's type byte (+0x1f) is 4 (driverUpdateNextPoint sets 1, clears it first)
+28c uint32_t initCleared28c cleared by driverInitToPoint with speedCapped (+0x27c); no reader seen

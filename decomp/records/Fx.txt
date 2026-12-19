@@ -1,499 +1,124 @@
-# Fx: the game's fx (0x2e80 bytes each); its fields from the census.
+# Fx: a particle effect (the game's _ParticleType, 64 of 0x2e80 bytes from fx, fxList's 12-byte entries link them): its VIF/DMA packet buffer (+0, built by the kind's PacketInit/PacketBuild routines; the position and velocity lists live in it), per-particle tables (ages +0x2940, random bits +0x2b40), the frame texture ids, then the emitter, the copies of EmitterInfo (+0x2d70), FieldInfo (+0x2dc0), ParticleInfo (+0x2e10) and VisualInfo (+0x2e40) for its type, and the list pointers and counts (particleInitFx).
 size 2e80
 starts 687f00 68ad80 68dc00 690a80 693900 696780 699600 69c480 69f300 6a2180 6a5000 6a7e80 6aad00 6adb80 6b0a00 6b3880 6b6700 6b9580 6bc400 6bf280 6c2100 6c4f80 6c7e00 6cac80 6cdb00 6d0980 6d3800 6d6680 6d9500 6dc380 6df200 6e2080 6e4f00 6e7d80 6eac00 6eda80 6f0900 6f3780 6f6600 6f9480 6fc300 6ff180 702000 704e80 707d00 70ab80 70da00 710880 713700 716580 719400 71c280 71f100 721f80 724e00 727c80 72ab00 72d980 730800 733680 736500 739380 73c200 73f080
-view b4 uint8_t u_b4Byte its bytes +0..+0 read alone
-view b5 uint8_t u_b4Byte1 its bytes +1..+1 read alone
-view b6 uint8_t u_b4Byte2 its bytes +2..+2 read alone
-view b7 uint8_t u_b4Byte3 its bytes +3..+3 read alone
-view c4 uint8_t u_c4Byte its bytes +0..+0 read alone
-view c5 uint8_t u_c4Byte1 its bytes +1..+1 read alone
-view c6 uint8_t u_c4Byte2 its bytes +2..+2 read alone
-view c7 uint8_t u_c4Byte3 its bytes +3..+3 read alone
-view c8 uint8_t u_c8Byte its bytes +0..+0 read alone
-view c9 uint8_t u_c8Byte1 its bytes +1..+1 read alone
-view ca uint8_t u_c8Byte2 its bytes +2..+2 read alone
-view cb uint8_t u_c8Byte3 its bytes +3..+3 read alone
-view d4 uint8_t u_d4Byte its bytes +0..+0 read alone
-view d5 uint8_t u_d4Byte1 its bytes +1..+1 read alone
-view d6 uint8_t u_d4Byte2 its bytes +2..+2 read alone
-view d7 uint8_t u_d4Byte3 its bytes +3..+3 read alone
-view d8 uint8_t u_d8Byte its bytes +0..+0 read alone
-view d9 uint8_t u_d8Byte1 its bytes +1..+1 read alone
-view da uint8_t u_d8Byte2 its bytes +2..+2 read alone
-view db uint8_t u_d8Byte3 its bytes +3..+3 read alone
-view dc uint8_t u_dcByte its bytes +0..+0 read alone
-view dd uint8_t u_dcByte1 its bytes +1..+1 read alone
-view de uint8_t u_dcByte2 its bytes +2..+2 read alone
-view df uint8_t u_dcByte3 its bytes +3..+3 read alone
-view e4 uint8_t u_e4Byte its bytes +0..+0 read alone
-view e5 uint8_t u_e4Byte1 its bytes +1..+1 read alone
-view e6 uint8_t u_e4Byte2 its bytes +2..+2 read alone
-view e7 uint8_t u_e4Byte3 its bytes +3..+3 read alone
-view e8 uint8_t u_e8Byte its bytes +0..+0 read alone
-view e9 uint8_t u_e8Byte1 its bytes +1..+1 read alone
-view ea uint8_t u_e8Byte2 its bytes +2..+2 read alone
-view eb uint8_t u_e8Byte3 its bytes +3..+3 read alone
-view ec uint8_t u_ecByte its bytes +0..+0 read alone
-view ed uint8_t u_ecByte1 its bytes +1..+1 read alone
-view ee uint8_t u_ecByte2 its bytes +2..+2 read alone
-view ef uint8_t u_ecByte3 its bytes +3..+3 read alone
-view f0 uint8_t u_f0Byte its bytes +0..+0 read alone
-view f1 uint8_t u_f0Byte1 its bytes +1..+1 read alone
-view f2 uint8_t u_f0Byte2 its bytes +2..+2 read alone
-view f3 uint8_t u_f0Byte3 its bytes +3..+3 read alone
-view f4 uint8_t u_f4Byte its bytes +0..+0 read alone
-view f5 uint8_t u_f4Byte1 its bytes +1..+1 read alone
-view f6 uint8_t u_f4Byte2 its bytes +2..+2 read alone
-view f7 uint8_t u_f4Byte3 its bytes +3..+3 read alone
-view f8 uint8_t u_f8Byte its bytes +0..+0 read alone
-view f9 uint8_t u_f8Byte1 its bytes +1..+1 read alone
-view fa uint8_t u_f8Byte2 its bytes +2..+2 read alone
-view fb uint8_t u_f8Byte3 its bytes +3..+3 read alone
-view fc uint8_t u_fcByte its bytes +0..+0 read alone
-view fd uint8_t u_fcByte1 its bytes +1..+1 read alone
-view fe uint8_t u_fcByte2 its bytes +2..+2 read alone
-view ff uint8_t u_fcByte3 its bytes +3..+3 read alone
-view 100 uint8_t u_100Byte its bytes +0..+0 read alone
-view 101 uint8_t u_100Byte1 its bytes +1..+1 read alone
-view 102 uint8_t u_100Byte2 its bytes +2..+2 read alone
-view 103 uint8_t u_100Byte3 its bytes +3..+3 read alone
-view 104 uint8_t u_104Byte its bytes +0..+0 read alone
-view 105 uint8_t u_104Byte1 its bytes +1..+1 read alone
-view 106 uint8_t u_104Byte2 its bytes +2..+2 read alone
-view 107 uint8_t u_104Byte3 its bytes +3..+3 read alone
-view 108 uint8_t u_108Byte its bytes +0..+0 read alone
-view 109 uint8_t u_108Byte1 its bytes +1..+1 read alone
-view 10a uint8_t u_108Byte2 its bytes +2..+2 read alone
-view 10b uint8_t u_108Byte3 its bytes +3..+3 read alone
-view 10c uint8_t u_10cByte its bytes +0..+0 read alone
-view 10d uint8_t u_10cByte1 its bytes +1..+1 read alone
-view 10e uint8_t u_10cByte2 its bytes +2..+2 read alone
-view 10f uint8_t u_10cByte3 its bytes +3..+3 read alone
-view 110 uint8_t u_110Byte its bytes +0..+0 read alone
-view 111 uint8_t u_110Byte1 its bytes +1..+1 read alone
-view 112 uint8_t u_110Byte2 its bytes +2..+2 read alone
-view 113 uint8_t u_110Byte3 its bytes +3..+3 read alone
-view 114 uint8_t u_114Byte its bytes +0..+0 read alone
-view 115 uint8_t u_114Byte1 its bytes +1..+1 read alone
-view 116 uint8_t u_114Byte2 its bytes +2..+2 read alone
-view 117 uint8_t u_114Byte3 its bytes +3..+3 read alone
-view 118 uint8_t u_118Byte its bytes +0..+0 read alone
-view 119 uint8_t u_118Byte1 its bytes +1..+1 read alone
-view 11a uint8_t u_118Byte2 its bytes +2..+2 read alone
-view 11b uint8_t u_118Byte3 its bytes +3..+3 read alone
-view 11c uint8_t u_11cByte its bytes +0..+0 read alone
-view 11d uint8_t u_11cByte1 its bytes +1..+1 read alone
-view 11e uint8_t u_11cByte2 its bytes +2..+2 read alone
-view 11f uint8_t u_11cByte3 its bytes +3..+3 read alone
-view 120 uint8_t u_120Byte its bytes +0..+0 read alone
-view 121 uint8_t u_120Byte1 its bytes +1..+1 read alone
-view 122 uint8_t u_120Byte2 its bytes +2..+2 read alone
-view 123 uint8_t u_120Byte3 its bytes +3..+3 read alone
-view 124 uint8_t u_124Byte its bytes +0..+0 read alone
-view 125 uint8_t u_124Byte1 its bytes +1..+1 read alone
-view 126 uint8_t u_124Byte2 its bytes +2..+2 read alone
-view 127 uint8_t u_124Byte3 its bytes +3..+3 read alone
-view 128 uint8_t u_128Byte its bytes +0..+0 read alone
-view 129 uint8_t u_128Byte1 its bytes +1..+1 read alone
-view 12a uint8_t u_128Byte2 its bytes +2..+2 read alone
-view 12b uint8_t u_128Byte3 its bytes +3..+3 read alone
-view 12c uint8_t u_12cByte its bytes +0..+0 read alone
-view 12d uint8_t u_12cByte1 its bytes +1..+1 read alone
-view 12e uint8_t u_12cByte2 its bytes +2..+2 read alone
-view 12f uint8_t u_12cByte3 its bytes +3..+3 read alone
-view 130 uint8_t u_130Byte its bytes +0..+0 read alone
-view 131 uint8_t u_130Byte1 its bytes +1..+1 read alone
-view 132 uint8_t u_130Byte2 its bytes +2..+2 read alone
-view 133 uint8_t u_130Byte3 its bytes +3..+3 read alone
-view 134 uint8_t u_134Byte its bytes +0..+0 read alone
-view 135 uint8_t u_134Byte1 its bytes +1..+1 read alone
-view 136 uint8_t u_134Byte2 its bytes +2..+2 read alone
-view 137 uint8_t u_134Byte3 its bytes +3..+3 read alone
-view 138 uint8_t u_138Byte its bytes +0..+0 read alone
-view 139 uint8_t u_138Byte1 its bytes +1..+1 read alone
-view 13a uint8_t u_138Byte2 its bytes +2..+2 read alone
-view 13b uint8_t u_138Byte3 its bytes +3..+3 read alone
-view 13c uint8_t u_13cByte its bytes +0..+0 read alone
-view 13d uint8_t u_13cByte1 its bytes +1..+1 read alone
-view 13e uint8_t u_13cByte2 its bytes +2..+2 read alone
-view 13f uint8_t u_13cByte3 its bytes +3..+3 read alone
-view 140 uint8_t u_140Byte its bytes +0..+0 read alone
-view 141 uint8_t u_140Byte1 its bytes +1..+1 read alone
-view 142 uint8_t u_140Byte2 its bytes +2..+2 read alone
-view 143 uint8_t u_140Byte3 its bytes +3..+3 read alone
-view 144 uint8_t u_144Byte its bytes +0..+0 read alone
-view 145 uint8_t u_144Byte1 its bytes +1..+1 read alone
-view 146 uint8_t u_144Byte2 its bytes +2..+2 read alone
-view 147 uint8_t u_144Byte3 its bytes +3..+3 read alone
-view 148 uint8_t u_148Byte its bytes +0..+0 read alone
-view 149 uint8_t u_148Byte1 its bytes +1..+1 read alone
-view 14a uint8_t u_148Byte2 its bytes +2..+2 read alone
-view 14b uint8_t u_148Byte3 its bytes +3..+3 read alone
-view 14c uint8_t u_14cByte its bytes +0..+0 read alone
-view 14d uint8_t u_14cByte1 its bytes +1..+1 read alone
-view 14e uint8_t u_14cByte2 its bytes +2..+2 read alone
-view 14f uint8_t u_14cByte3 its bytes +3..+3 read alone
-view 150 uint8_t u_150Byte its bytes +0..+0 read alone
-view 151 uint8_t u_150Byte1 its bytes +1..+1 read alone
-view 152 uint8_t u_150Byte2 its bytes +2..+2 read alone
-view 153 uint8_t u_150Byte3 its bytes +3..+3 read alone
-view 154 uint8_t u_154Byte its bytes +0..+0 read alone
-view 155 uint8_t u_154Byte1 its bytes +1..+1 read alone
-view 156 uint8_t u_154Byte2 its bytes +2..+2 read alone
-view 157 uint8_t u_154Byte3 its bytes +3..+3 read alone
-view 158 uint8_t u_158Byte its bytes +0..+0 read alone
-view 159 uint8_t u_158Byte1 its bytes +1..+1 read alone
-view 15a uint8_t u_158Byte2 its bytes +2..+2 read alone
-view 15b uint8_t u_158Byte3 its bytes +3..+3 read alone
-view 15c uint8_t u_15cByte its bytes +0..+0 read alone
-view 15d uint8_t u_15cByte1 its bytes +1..+1 read alone
-view 15e uint8_t u_15cByte2 its bytes +2..+2 read alone
-view 15f uint8_t u_15cByte3 its bytes +3..+3 read alone
-view 160 uint8_t u_160Byte its bytes +0..+0 read alone
-view 161 uint8_t u_160Byte1 its bytes +1..+1 read alone
-view 162 uint8_t u_160Byte2 its bytes +2..+2 read alone
-view 163 uint8_t u_160Byte3 its bytes +3..+3 read alone
-view 164 uint8_t u_164Byte its bytes +0..+0 read alone
-view 165 uint8_t u_164Byte1 its bytes +1..+1 read alone
-view 166 uint8_t u_164Byte2 its bytes +2..+2 read alone
-view 167 uint8_t u_164Byte3 its bytes +3..+3 read alone
-view 168 uint8_t u_168Byte its bytes +0..+0 read alone
-view 169 uint8_t u_168Byte1 its bytes +1..+1 read alone
-view 16a uint8_t u_168Byte2 its bytes +2..+2 read alone
-view 16b uint8_t u_168Byte3 its bytes +3..+3 read alone
-view 16c uint8_t u_16cByte its bytes +0..+0 read alone
-view 16d uint8_t u_16cByte1 its bytes +1..+1 read alone
-view 16e uint8_t u_16cByte2 its bytes +2..+2 read alone
-view 16f uint8_t u_16cByte3 its bytes +3..+3 read alone
-view 170 uint8_t u_170Byte its bytes +0..+0 read alone
-view 171 uint8_t u_170Byte1 its bytes +1..+1 read alone
-view 172 uint8_t u_170Byte2 its bytes +2..+2 read alone
-view 173 uint8_t u_170Byte3 its bytes +3..+3 read alone
-view 174 uint8_t u_174Byte its bytes +0..+0 read alone
-view 175 uint8_t u_174Byte1 its bytes +1..+1 read alone
-view 176 uint8_t u_174Byte2 its bytes +2..+2 read alone
-view 177 uint8_t u_174Byte3 its bytes +3..+3 read alone
-view 178 uint8_t u_178Byte its bytes +0..+0 read alone
-view 179 uint8_t u_178Byte1 its bytes +1..+1 read alone
-view 17a uint8_t u_178Byte2 its bytes +2..+2 read alone
-view 17b uint8_t u_178Byte3 its bytes +3..+3 read alone
-view 17c uint8_t u_17cByte its bytes +0..+0 read alone
-view 17d uint8_t u_17cByte1 its bytes +1..+1 read alone
-view 17e uint8_t u_17cByte2 its bytes +2..+2 read alone
-view 17f uint8_t u_17cByte3 its bytes +3..+3 read alone
-view 180 uint8_t u_180Byte its bytes +0..+0 read alone
-view 181 uint8_t u_180Byte1 its bytes +1..+1 read alone
-view 182 uint8_t u_180Byte2 its bytes +2..+2 read alone
-view 183 uint8_t u_180Byte3 its bytes +3..+3 read alone
-view 184 uint8_t u_184Byte its bytes +0..+0 read alone
-view 185 uint8_t u_184Byte1 its bytes +1..+1 read alone
-view 186 uint8_t u_184Byte2 its bytes +2..+2 read alone
-view 187 uint8_t u_184Byte3 its bytes +3..+3 read alone
-view 188 uint8_t u_188Byte its bytes +0..+0 read alone
-view 189 uint8_t u_188Byte1 its bytes +1..+1 read alone
-view 18a uint8_t u_188Byte2 its bytes +2..+2 read alone
-view 18b uint8_t u_188Byte3 its bytes +3..+3 read alone
-view 18c uint8_t u_18cByte its bytes +0..+0 read alone
-view 18d uint8_t u_18cByte1 its bytes +1..+1 read alone
-view 18e uint8_t u_18cByte2 its bytes +2..+2 read alone
-view 18f uint8_t u_18cByte3 its bytes +3..+3 read alone
-view 190 uint8_t u_190Byte its bytes +0..+0 read alone
-view 191 uint8_t u_190Byte1 its bytes +1..+1 read alone
-view 192 uint8_t u_190Byte2 its bytes +2..+2 read alone
-view 193 uint8_t u_190Byte3 its bytes +3..+3 read alone
-view 194 uint8_t u_194Byte its bytes +0..+0 read alone
-view 195 uint8_t u_194Byte1 its bytes +1..+1 read alone
-view 196 uint8_t u_194Byte2 its bytes +2..+2 read alone
-view 197 uint8_t u_194Byte3 its bytes +3..+3 read alone
-view 198 uint8_t u_198Byte its bytes +0..+0 read alone
-view 199 uint8_t u_198Byte1 its bytes +1..+1 read alone
-view 19a uint8_t u_198Byte2 its bytes +2..+2 read alone
-view 19b uint8_t u_198Byte3 its bytes +3..+3 read alone
-view 19c uint8_t u_19cByte its bytes +0..+0 read alone
-view 19d uint8_t u_19cByte1 its bytes +1..+1 read alone
-view 19e uint8_t u_19cByte2 its bytes +2..+2 read alone
-view 19f uint8_t u_19cByte3 its bytes +3..+3 read alone
-view 1a0 uint8_t u_1a0Byte its bytes +0..+0 read alone
-view 1a1 uint8_t u_1a0Byte1 its bytes +1..+1 read alone
-view 1a2 uint8_t u_1a0Byte2 its bytes +2..+2 read alone
-view 1a3 uint8_t u_1a0Byte3 its bytes +3..+3 read alone
-view 1a4 uint8_t u_1a4Byte its bytes +0..+0 read alone
-view 1a5 uint8_t u_1a4Byte1 its bytes +1..+1 read alone
-view 1a6 uint8_t u_1a4Byte2 its bytes +2..+2 read alone
-view 1a7 uint8_t u_1a4Byte3 its bytes +3..+3 read alone
-view 1a8 uint8_t u_1a8Byte its bytes +0..+0 read alone
-view 1a9 uint8_t u_1a8Byte1 its bytes +1..+1 read alone
-view 1aa uint8_t u_1a8Byte2 its bytes +2..+2 read alone
-view 1ab uint8_t u_1a8Byte3 its bytes +3..+3 read alone
-view 1ac uint8_t u_1acByte its bytes +0..+0 read alone
-view 1ad uint8_t u_1acByte1 its bytes +1..+1 read alone
-view 1ae uint8_t u_1acByte2 its bytes +2..+2 read alone
-view 1af uint8_t u_1acByte3 its bytes +3..+3 read alone
-view 1b0 uint8_t u_1b0Byte its bytes +0..+0 read alone
-view 1b1 uint8_t u_1b0Byte1 its bytes +1..+1 read alone
-view 1b2 uint8_t u_1b0Byte2 its bytes +2..+2 read alone
-view 1b3 uint8_t u_1b0Byte3 its bytes +3..+3 read alone
-view 1b4 uint8_t u_1b4Byte its bytes +0..+0 read alone
-view 1b5 uint8_t u_1b4Byte1 its bytes +1..+1 read alone
-view 1b6 uint8_t u_1b4Byte2 its bytes +2..+2 read alone
-view 1b7 uint8_t u_1b4Byte3 its bytes +3..+3 read alone
-view 1b8 uint8_t u_1b8Byte its bytes +0..+0 read alone
-view 1b9 uint8_t u_1b8Byte1 its bytes +1..+1 read alone
-view 1ba uint8_t u_1b8Byte2 its bytes +2..+2 read alone
-view 1bb uint8_t u_1b8Byte3 its bytes +3..+3 read alone
-view 1bc uint8_t u_1bcByte its bytes +0..+0 read alone
-view 1bd uint8_t u_1bcByte1 its bytes +1..+1 read alone
-view 1be uint8_t u_1bcByte2 its bytes +2..+2 read alone
-view 1bf uint8_t u_1bcByte3 its bytes +3..+3 read alone
-view 1c0 uint8_t u_1c0Byte its bytes +0..+0 read alone
-view 1c1 uint8_t u_1c0Byte1 its bytes +1..+1 read alone
-view 1c2 uint8_t u_1c0Byte2 its bytes +2..+2 read alone
-view 1c3 uint8_t u_1c0Byte3 its bytes +3..+3 read alone
-view 1c4 uint8_t u_1c4Byte its bytes +0..+0 read alone
-view 1c5 uint8_t u_1c4Byte1 its bytes +1..+1 read alone
-view 1c6 uint8_t u_1c4Byte2 its bytes +2..+2 read alone
-view 1c7 uint8_t u_1c4Byte3 its bytes +3..+3 read alone
-view 1c8 uint8_t u_1c8Byte its bytes +0..+0 read alone
-view 1c9 uint8_t u_1c8Byte1 its bytes +1..+1 read alone
-view 1ca uint8_t u_1c8Byte2 its bytes +2..+2 read alone
-view 1cb uint8_t u_1c8Byte3 its bytes +3..+3 read alone
-view 300 uint8_t u_300Byte its bytes +0..+0 read alone
-view 330 uint8_t u_330Byte its bytes +0..+0 read alone
-view 360 uint8_t u_360Byte its bytes +0..+0 read alone
-view 390 uint8_t u_390Byte its bytes +0..+0 read alone
-view 3c0 uint8_t u_3c0Byte its bytes +0..+0 read alone
-view 3f0 uint8_t u_3f0Byte its bytes +0..+0 read alone
-view 420 uint8_t u_420Byte its bytes +0..+0 read alone
-view 450 uint8_t u_450Byte its bytes +0..+0 read alone
-view 480 uint8_t u_480Byte its bytes +0..+0 read alone
-view 4b0 uint8_t u_4b0Byte its bytes +0..+0 read alone
-view 4e0 uint8_t u_4e0Byte its bytes +0..+0 read alone
-view 510 uint8_t u_510Byte its bytes +0..+0 read alone
-view 540 uint8_t u_540Byte its bytes +0..+0 read alone
-view 570 uint8_t u_570Byte its bytes +0..+0 read alone
-view 5a0 uint8_t u_5a0Byte its bytes +0..+0 read alone
-view 5d0 uint8_t u_5d0Byte its bytes +0..+0 read alone
-view 600 uint8_t u_600Byte its bytes +0..+0 read alone
-view 630 uint8_t u_630Byte its bytes +0..+0 read alone
-view 660 uint8_t u_660Byte its bytes +0..+0 read alone
-view 690 uint8_t u_690Byte its bytes +0..+0 read alone
-view 6c0 uint8_t u_6c0Byte its bytes +0..+0 read alone
-view 1040 uint32_t u_1040Word its bytes +0..+3 read alone
-view 1044 uint32_t u_1040Word4 its bytes +4..+7 read alone
-view 2a7d uint8_t u_2a7cByte1 its bytes +1..+1 read alone
-view 2a7e uint8_t u_2a7eByte its bytes +0..+0 read alone
-view 2a7f uint8_t u_2a7eByte1 its bytes +1..+1 read alone
-view 2a80 uint8_t u_2a80Byte its bytes +0..+0 read alone
-view 2a81 uint8_t u_2a80Byte1 its bytes +1..+1 read alone
-view 2a82 uint8_t u_2a82Byte its bytes +0..+0 read alone
-view 2a83 uint8_t u_2a82Byte1 its bytes +1..+1 read alone
-view 2a84 uint8_t u_2a84Byte its bytes +0..+0 read alone
-view 2a85 uint8_t u_2a84Byte1 its bytes +1..+1 read alone
-view 2a86 uint8_t u_2a86Byte its bytes +0..+0 read alone
-view 2a87 uint8_t u_2a86Byte1 its bytes +1..+1 read alone
-view 2a88 uint8_t u_2a88Byte its bytes +0..+0 read alone
-view 2a89 uint8_t u_2a88Byte1 its bytes +1..+1 read alone
-view 2a8a uint8_t u_2a8aByte its bytes +0..+0 read alone
-view 2a8b uint8_t u_2a8aByte1 its bytes +1..+1 read alone
-view 2a8c uint8_t u_2a8cByte its bytes +0..+0 read alone
-view 2a8d uint8_t u_2a8cByte1 its bytes +1..+1 read alone
-view 2a8e uint8_t u_2a8eByte its bytes +0..+0 read alone
-view 2a8f uint8_t u_2a8eByte1 its bytes +1..+1 read alone
-view 2a90 uint8_t u_2a90Byte its bytes +0..+0 read alone
-view 2a91 uint8_t u_2a90Byte1 its bytes +1..+1 read alone
-view 2a92 uint8_t u_2a92Byte its bytes +0..+0 read alone
-view 2a93 uint8_t u_2a92Byte1 its bytes +1..+1 read alone
-view 2a94 uint8_t u_2a94Byte its bytes +0..+0 read alone
-view 2a95 uint8_t u_2a94Byte1 its bytes +1..+1 read alone
-view 2a96 uint8_t u_2a96Byte its bytes +0..+0 read alone
-view 2a97 uint8_t u_2a96Byte1 its bytes +1..+1 read alone
-view 2a98 uint8_t u_2a98Byte its bytes +0..+0 read alone
-view 2a99 uint8_t u_2a98Byte1 its bytes +1..+1 read alone
-view 2a9a uint8_t u_2a9aByte its bytes +0..+0 read alone
-view 2a9b uint8_t u_2a9aByte1 its bytes +1..+1 read alone
-view 2a9c uint8_t u_2a9cByte its bytes +0..+0 read alone
-view 2a9d uint8_t u_2a9cByte1 its bytes +1..+1 read alone
-view 2a9e uint8_t u_2a9eByte its bytes +0..+0 read alone
-view 2a9f uint8_t u_2a9eByte1 its bytes +1..+1 read alone
-view 2aa0 uint8_t u_2aa0Byte its bytes +0..+0 read alone
-view 2aa1 uint8_t u_2aa0Byte1 its bytes +1..+1 read alone
-view 2aa2 uint8_t u_2aa2Byte its bytes +0..+0 read alone
-view 2aa3 uint8_t u_2aa2Byte1 its bytes +1..+1 read alone
-view 2aa4 uint8_t u_2aa4Byte its bytes +0..+0 read alone
-view 2aa5 uint8_t u_2aa4Byte1 its bytes +1..+1 read alone
-view 2aa6 uint8_t u_2aa6Byte its bytes +0..+0 read alone
-view 2aa7 uint8_t u_2aa6Byte1 its bytes +1..+1 read alone
-view 2aa8 uint8_t u_2aa8Byte its bytes +0..+0 read alone
-view 2aa9 uint8_t u_2aa8Byte1 its bytes +1..+1 read alone
-view 2aaa uint8_t u_2aaaByte its bytes +0..+0 read alone
-view 2aab uint8_t u_2aaaByte1 its bytes +1..+1 read alone
-view 2aac uint8_t u_2aacByte its bytes +0..+0 read alone
-view 2aad uint8_t u_2aacByte1 its bytes +1..+1 read alone
-view 2aae uint8_t u_2aaeByte its bytes +0..+0 read alone
-view 2aaf uint8_t u_2aaeByte1 its bytes +1..+1 read alone
-view 2ab0 uint8_t u_2ab0Byte its bytes +0..+0 read alone
-view 2ab1 uint8_t u_2ab0Byte1 its bytes +1..+1 read alone
-view 2ab2 uint8_t u_2ab2Byte its bytes +0..+0 read alone
-view 2ab3 uint8_t u_2ab2Byte1 its bytes +1..+1 read alone
-view 2ab4 uint8_t u_2ab4Byte its bytes +0..+0 read alone
-view 2ab5 uint8_t u_2ab4Byte1 its bytes +1..+1 read alone
-view 2ab6 uint8_t u_2ab6Byte its bytes +0..+0 read alone
-view 2ab7 uint8_t u_2ab6Byte1 its bytes +1..+1 read alone
-view 2ab8 uint8_t u_2ab8Byte its bytes +0..+0 read alone
-view 2ab9 uint8_t u_2ab8Byte1 its bytes +1..+1 read alone
-view 2aba uint8_t u_2abaByte its bytes +0..+0 read alone
-view 2abb uint8_t u_2abaByte1 its bytes +1..+1 read alone
-view 2abc uint8_t u_2abcByte its bytes +0..+0 read alone
-view 2abd uint8_t u_2abcByte1 its bytes +1..+1 read alone
-view 2abe uint8_t u_2abeByte its bytes +0..+0 read alone
-view 2abf uint8_t u_2abeByte1 its bytes +1..+1 read alone
-view 2ac0 uint8_t u_2ac0Byte its bytes +0..+0 read alone
-view 2ac1 uint8_t u_2ac0Byte1 its bytes +1..+1 read alone
-view 2ac2 uint8_t u_2ac2Byte its bytes +0..+0 read alone
-view 2ac3 uint8_t u_2ac2Byte1 its bytes +1..+1 read alone
-view 2ac4 uint8_t u_2ac4Byte its bytes +0..+0 read alone
-view 2ac5 uint8_t u_2ac4Byte1 its bytes +1..+1 read alone
-view 2ac6 uint8_t u_2ac6Byte its bytes +0..+0 read alone
-view 2ac7 uint8_t u_2ac6Byte1 its bytes +1..+1 read alone
-view 2ac8 uint8_t u_2ac8Byte its bytes +0..+0 read alone
-view 2ac9 uint8_t u_2ac8Byte1 its bytes +1..+1 read alone
-view 2aca uint8_t u_2acaByte its bytes +0..+0 read alone
-view 2acb uint8_t u_2acaByte1 its bytes +1..+1 read alone
-view 2acc uint8_t u_2accByte its bytes +0..+0 read alone
-view 2acd uint8_t u_2accByte1 its bytes +1..+1 read alone
-view 2ace uint8_t u_2aceByte its bytes +0..+0 read alone
-view 2acf uint8_t u_2aceByte1 its bytes +1..+1 read alone
-view 2ad0 uint8_t u_2ad0Byte its bytes +0..+0 read alone
-view 2ad1 uint8_t u_2ad0Byte1 its bytes +1..+1 read alone
-view 2ad2 uint8_t u_2ad2Byte its bytes +0..+0 read alone
-view 2ad3 uint8_t u_2ad2Byte1 its bytes +1..+1 read alone
-view 2ad4 uint8_t u_2ad4Byte its bytes +0..+0 read alone
-view 2ad5 uint8_t u_2ad4Byte1 its bytes +1..+1 read alone
-view 2ad6 uint8_t u_2ad6Byte its bytes +0..+0 read alone
-view 2ad7 uint8_t u_2ad6Byte1 its bytes +1..+1 read alone
-view 2ad8 uint8_t u_2ad8Byte its bytes +0..+0 read alone
-view 2ad9 uint8_t u_2ad8Byte1 its bytes +1..+1 read alone
-view 2ada uint8_t u_2adaByte its bytes +0..+0 read alone
-view 2adb uint8_t u_2adaByte1 its bytes +1..+1 read alone
-view 2adc uint8_t u_2adcByte its bytes +0..+0 read alone
-view 2add uint8_t u_2adcByte1 its bytes +1..+1 read alone
-view 2ade uint8_t u_2adeByte its bytes +0..+0 read alone
-view 2adf uint8_t u_2adeByte1 its bytes +1..+1 read alone
-view 2ae0 uint8_t u_2ae0Byte its bytes +0..+0 read alone
-view 2ae1 uint8_t u_2ae0Byte1 its bytes +1..+1 read alone
-view 2ae2 uint8_t u_2ae2Byte its bytes +0..+0 read alone
-view 2ae3 uint8_t u_2ae2Byte1 its bytes +1..+1 read alone
-view 2ae4 uint8_t u_2ae4Byte its bytes +0..+0 read alone
-view 2ae5 uint8_t u_2ae4Byte1 its bytes +1..+1 read alone
-view 2ae6 uint8_t u_2ae6Byte its bytes +0..+0 read alone
-view 2ae7 uint8_t u_2ae6Byte1 its bytes +1..+1 read alone
-view 2ae8 uint8_t u_2ae8Byte its bytes +0..+0 read alone
-view 2ae9 uint8_t u_2ae8Byte1 its bytes +1..+1 read alone
-view 2aea uint8_t u_2aeaByte its bytes +0..+0 read alone
-view 2aeb uint8_t u_2aeaByte1 its bytes +1..+1 read alone
-view 2aec uint8_t u_2aecByte its bytes +0..+0 read alone
-view 2aed uint8_t u_2aecByte1 its bytes +1..+1 read alone
-view 2aee uint8_t u_2aeeByte its bytes +0..+0 read alone
-view 2aef uint8_t u_2aeeByte1 its bytes +1..+1 read alone
-view 2af0 uint8_t u_2af0Byte its bytes +0..+0 read alone
-view 2af1 uint8_t u_2af0Byte1 its bytes +1..+1 read alone
-view 2af2 uint8_t u_2af2Byte its bytes +0..+0 read alone
-view 2af3 uint8_t u_2af2Byte1 its bytes +1..+1 read alone
-view 2af4 uint8_t u_2af4Byte its bytes +0..+0 read alone
-view 2af5 uint8_t u_2af4Byte1 its bytes +1..+1 read alone
-view 2af6 uint8_t u_2af6Byte its bytes +0..+0 read alone
-view 2af7 uint8_t u_2af6Byte1 its bytes +1..+1 read alone
-view 2af8 uint8_t u_2af8Byte its bytes +0..+0 read alone
-view 2af9 uint8_t u_2af8Byte1 its bytes +1..+1 read alone
-view 2afa uint8_t u_2afaByte its bytes +0..+0 read alone
-view 2afb uint8_t u_2afaByte1 its bytes +1..+1 read alone
-view 2afc uint8_t u_2afcByte its bytes +0..+0 read alone
-view 2afd uint8_t u_2afcByte1 its bytes +1..+1 read alone
-view 2afe uint8_t u_2afeByte its bytes +0..+0 read alone
-view 2aff uint8_t u_2afeByte1 its bytes +1..+1 read alone
-view 2b00 uint8_t u_2b00Byte its bytes +0..+0 read alone
-view 2b01 uint8_t u_2b00Byte1 its bytes +1..+1 read alone
-view 2b02 uint8_t u_2b02Byte its bytes +0..+0 read alone
-view 2b03 uint8_t u_2b02Byte1 its bytes +1..+1 read alone
-view 2b04 uint8_t u_2b04Byte its bytes +0..+0 read alone
-view 2b05 uint8_t u_2b04Byte1 its bytes +1..+1 read alone
-view 2b06 uint8_t u_2b06Byte its bytes +0..+0 read alone
-view 2b07 uint8_t u_2b06Byte1 its bytes +1..+1 read alone
-view 2b08 uint8_t u_2b08Byte its bytes +0..+0 read alone
-view 2b09 uint8_t u_2b08Byte1 its bytes +1..+1 read alone
-view 2b0a uint8_t u_2b0aByte its bytes +0..+0 read alone
-view 2b0b uint8_t u_2b0aByte1 its bytes +1..+1 read alone
-view 2b0c uint8_t u_2b0cByte its bytes +0..+0 read alone
-view 2b0d uint8_t u_2b0cByte1 its bytes +1..+1 read alone
-view 2b0e uint8_t u_2b0eByte its bytes +0..+0 read alone
-view 2b0f uint8_t u_2b0eByte1 its bytes +1..+1 read alone
-view 2b10 uint8_t u_2b10Byte its bytes +0..+0 read alone
-view 2b11 uint8_t u_2b10Byte1 its bytes +1..+1 read alone
-view 2b12 uint8_t u_2b12Byte its bytes +0..+0 read alone
-view 2b13 uint8_t u_2b12Byte1 its bytes +1..+1 read alone
-view 2b14 uint8_t u_2b14Byte its bytes +0..+0 read alone
-view 2b15 uint8_t u_2b14Byte1 its bytes +1..+1 read alone
-view 2b16 uint8_t u_2b16Byte its bytes +0..+0 read alone
-view 2b17 uint8_t u_2b16Byte1 its bytes +1..+1 read alone
-view 2b18 uint8_t u_2b18Byte its bytes +0..+0 read alone
-view 2b19 uint8_t u_2b18Byte1 its bytes +1..+1 read alone
-view 2b1a uint8_t u_2b1aByte its bytes +0..+0 read alone
-view 2b1b uint8_t u_2b1aByte1 its bytes +1..+1 read alone
-view 2b1c uint8_t u_2b1cByte its bytes +0..+0 read alone
-view 2b1d uint8_t u_2b1cByte1 its bytes +1..+1 read alone
-view 2b1e uint8_t u_2b1eByte its bytes +0..+0 read alone
-view 2b1f uint8_t u_2b1eByte1 its bytes +1..+1 read alone
-view 2b20 uint8_t u_2b20Byte its bytes +0..+0 read alone
-view 2b21 uint8_t u_2b20Byte1 its bytes +1..+1 read alone
-view 2b22 uint8_t u_2b22Byte its bytes +0..+0 read alone
-view 2b23 uint8_t u_2b22Byte1 its bytes +1..+1 read alone
-view 2b24 uint8_t u_2b24Byte its bytes +0..+0 read alone
-view 2b25 uint8_t u_2b24Byte1 its bytes +1..+1 read alone
-view 2b26 uint8_t u_2b26Byte its bytes +0..+0 read alone
-view 2b27 uint8_t u_2b26Byte1 its bytes +1..+1 read alone
-view 2b28 uint8_t u_2b28Byte its bytes +0..+0 read alone
-view 2b29 uint8_t u_2b28Byte1 its bytes +1..+1 read alone
-view 2b2a uint8_t u_2b2aByte its bytes +0..+0 read alone
-view 2b2b uint8_t u_2b2aByte1 its bytes +1..+1 read alone
-view 2b2c uint8_t u_2b2cByte its bytes +0..+0 read alone
-view 2b2d uint8_t u_2b2cByte1 its bytes +1..+1 read alone
-view 2b2e uint8_t u_2b2eByte its bytes +0..+0 read alone
-view 2b2f uint8_t u_2b2eByte1 its bytes +1..+1 read alone
-view 2b30 uint8_t u_2b30Byte its bytes +0..+0 read alone
-view 2b31 uint8_t u_2b30Byte1 its bytes +1..+1 read alone
-view 2b32 uint8_t u_2b32Byte its bytes +0..+0 read alone
-view 2b33 uint8_t u_2b32Byte1 its bytes +1..+1 read alone
-view 2b34 uint8_t u_2b34Byte its bytes +0..+0 read alone
-view 2b35 uint8_t u_2b34Byte1 its bytes +1..+1 read alone
-view 2b36 uint8_t u_2b36Byte its bytes +0..+0 read alone
-view 2b37 uint8_t u_2b36Byte1 its bytes +1..+1 read alone
-view 2b38 uint8_t u_2b38Byte its bytes +0..+0 read alone
-view 2b39 uint8_t u_2b38Byte1 its bytes +1..+1 read alone
-view 2b3a uint8_t u_2b3aByte its bytes +0..+0 read alone
-view 2b3b uint8_t u_2b3aByte1 its bytes +1..+1 read alone
-view 2b3c uint8_t u_2b3cByte its bytes +0..+0 read alone
-view 2b3d uint8_t u_2b3cByte1 its bytes +1..+1 read alone
-view 2b3e uint8_t u_2b3eByte its bytes +0..+0 read alone
-view 2b3f uint8_t u_2b3eByte1 its bytes +1..+1 read alone
-view 2d70 uint32_t u_2d70Word its bytes +0..+3 read alone
-view 2d74 uint16_t u_2d70Half4 its bytes +4..+5 read alone
-view 2d76 uint16_t u_2d70Half6 its bytes +6..+7 read alone
-view 2dc0 uint32_t u_2dc0Word its bytes +0..+3 read alone
-view 2dc4 uint32_t u_2dc0Word4 its bytes +4..+7 read alone
-view 2dcc uint32_t u_2dc8Word4 its bytes +4..+7 read alone
-view 2dd0 float u_2dd0Word its bytes +0..+3 read alone
-view 2dd4 float u_2dd0Word4 its bytes +4..+7 read alone
-view 2dd8 float u_2dd8Word its bytes +0..+3 read alone
-view 2de0 uint32_t u_2de0Word its bytes +0..+3 read alone
-view 2de8 uint32_t u_2de8Word its bytes +0..+3 read alone
-view 2dec uint32_t u_2de8Word4 its bytes +4..+7 read alone
-view 2df0 uint32_t u_2df0Word its bytes +0..+3 read alone
-view 2df4 uint32_t u_2df0Word4 its bytes +4..+7 read alone
-view 2df8 uint32_t u_2df8Word its bytes +0..+3 read alone
-view 2dfc uint32_t u_2df8Word4 its bytes +4..+7 read alone
-view 2e00 uint32_t u_2e00Word its bytes +0..+3 read alone
-view 2e04 uint32_t u_2e00Word4 its bytes +4..+7 read alone
-view 2e08 uint32_t u_2e08Word its bytes +0..+3 read alone
-view 2e44 uint8_t u_2e44Byte its bytes +0..+0 read alone
-view 2e70 uint8_t u_2e70Byte its bytes +0..+0 read alone
-view 2e74 uint8_t u_2e74Byte its bytes +0..+0 read alone
+member 0 FxQuadword 660 packet  # the effect's packet buffer, 16 bytes a quadword: p = (fx + 0xc) and ~0xf = fx for these 16-aligned instances. Layout by kind (+0x2e40): qword 0 the DMA tag (its word 0 written last: RET/NEXT tag with the quadword count) and VIF codes (+0xc UNPACK); then the kind's constants, the particle data (positions list +0x2e60, velocities list +0x2e64, 16 bytes a particle: xyz and w = size / age), colours, TEX0 list (+0x2e68), FLUSH/MSCAL tail (line/sprite/texSprite/stripe/sprine/kite/electricArc/lensFlare PacketInit/Build, particleEmit, particleMove, particleEmitFromBurningMan)
+member 2940 FxParticleAge 256 ages  # per particle age in fields (u16), index i at +0x2940 + 2i: 0 or a random part of the lifetime at birth (particleEmit, particleSpawnFrom, particleEmitFromBurningMan), += dt and the particle dies at the lifetime +0x2e2a (particleMove); drives colour (loadColors) and frame (texSpritePacketBuild). spritePacketBuild reads the random-bits bytes from +0x2b3f + count backwards four at a time, so the last ages' bytes are read alone too
+array 2b40 uint8_t randomBits 256  # per particle random byte, mask and seed >> 16 at birth (mask 3, or +0x2e44 << 2 or 3 with ParticleInfo flag 4, bit 0 cleared by flag 8): bits 0..1 a colour variant (sprite/texSprite packs them masked 0x03030303), bits 2.. the frame with ParticleInfo flag 4 (texSpritePacketBuild); compacted with the particles (particleMove)
+array 2c40 uint16_t frameTexIds 32  # per animation frame: a used-frame flag rebuilt each packet, then that frame's texId (texSpritePacketBuild); [0] = texId of the kind's texture slot (sprite/stripe/sprine/kite/electricArc PacketInit, particlePrecipitationCreate), 18 lens flare textures (lensFlarePacketInit); cleared by particleInitFx
+2c80 uint32_t centerX (float) bounding sphere centre x: the live particles' box middle (particleMove), the point light position (particlePrepDraw), electric arc midpoint (particleElectricArc), rain position (particleUpdateRainViewport)
+2c84 uint32_t centerY (float) bounding sphere centre y
+2c88 uint32_t centerZ (float) bounding sphere centre z
+2c8c uint32_t radius (float) bounding sphere radius: half the box diagonal + 0.75 * the largest size (particleMove), half the arc length (particleElectricArc), 140 for rain
+2c90 uint32_t emitterX (float) the emitter (e = fx + 0x2c90, emitterMove/utilUpdateEmitterMatrices) position x; particleTruncateFlameThrower measures from here
+2c94 uint32_t emitterY (float) emitter position y
+2c98 uint32_t emitterZ (float) emitter position z
+2cc0 uint32_t emitDirX (float) emitter matrix (+0x2ca0, 3 rows) row 2 x: the emit direction; sprinePacketBuild copies the vector to its header +0x44
+2cc4 uint32_t emitDirY (float) emitter matrix row 2 y
+2cc8 uint32_t emitDirZ (float) emitter matrix row 2 z
+2ce0 uint32_t lastEmitX (float) where the last particles were emitted from (= +0x2c90 after particleEmit); with flag 0x40 particleEmit spreads the new ones along +0x2c90 - this; positions start here + r * spread
+2ce4 uint32_t lastEmitY (float) last emit point y
+2ce8 uint32_t lastEmitZ (float) last emit point z
+2cf0 uint32_t offsetX (float) emitter offset/position (e+0x60): at + EmitterInfo +0x10 (particleCreateFx), moved by the velocity +0x2d00 and the ground (emitterMove); +0x2d80 points here unless attached
+2cf4 uint32_t offsetY (float) emitter offset y
+2cf8 uint32_t offsetZ (float) emitter offset z (emitterMove drops it onto the ground)
+2d00 uint32_t velocityX (float) emitter velocity (e+0x70): random direction * scale / 4 with EmitterInfo flag 0x200, zeroed by 0x100 (particleCreateFx); damped, gravity, bounce (emitterMove)
+2d04 uint32_t velocityY (float) emitter velocity y
+2d08 uint32_t velocityZ (float) emitter velocity z (gets -0.00889 a field with flag 0x400)
+2d0c uint32_t speedSquared (float) emitter |velocity|^2 kept by emitterMove's damping (e+0x7c)
+2d10 uint32_t orientRow0X (float) orientation matrix (3 rows of 16 bytes, +0x2d84 points here unless attached) row 0 x: copied or random (flag 0x4000, utilGenerateMatrixFromZvector) by particleCreateFx
+2d14 uint32_t orientRow0Y (float) orientation row 0 y
+2d20 uint32_t orientRow1X (float) orientation row 1 x
+2d24 uint32_t orientRow1Y (float) orientation row 1 y
+2d28 uint32_t orientRow1Z (float) orientation row 1 z (MachineGunHD writes it)
+2d30 uint32_t orientRow2X (float) orientation row 2 x
+2d34 uint32_t orientRow2Y (float) orientation row 2 y
+2d38 uint32_t orientRow2Z (float) orientation row 2 z
+2d60 uint32_t attachAt the followed position pointer (particleCreateFx `at`, particleScrapeSparks, thunderstormUpdate reads it); NoOffset when unset; cleared by particleInitFx
+2d64 uint32_t attachMatrix the followed matrix pointer (particleCreateFx `matrix`, Up by default); cleared by particleInitFx
+2d68 uint32_t drawPosition pointer to the draw position (loadMatrixIfNecessary sends it with w 1 after the matrix rows); electric arc direction; cleared by particleInitFx
+2d6c uint32_t drawMatrix pointer to the draw matrix, 0 none: loadMatrixIfNecessary sends its rows; bit 15 of the packet count when set (line/sprine/electricArc packets)
+2d70 uint64_t emitterInfo0 EmitterInfo[type] +0 (copied in 8-byte pieces by particleInitFx): flags word, start delay and life halfwords
+view 2d70 uint32_t flags EmitterInfo flags (e+0xe0): 4 has a life, 8 emitter (emits each frame), 0x20 orientation set, 0x40 attached/moving emit point, 0x100 runs emitterMove / zero velocity, 0x200 random velocity, 0x400 falls, 0x800 damped, 0x1000 sticks / 0x2000 bounces on ground, 0x4000 random orientation, 0x8000 burning man, 0x10000 spawns from itself, 0x20000 children inherit age, 0x40000 parent gets the offset
+view 2d74 uint16_t startDelay (int16) start delay in fields (e+0xe4): counted down by particleMove while 2 or more; emitterMove does nothing meanwhile; cleared by particleEmit
+view 2d76 uint16_t life (int16) the emitter's life in fields (e+0xe6): counts down; scaled by k at init (at least 2), cleared when the parent dies (emitterMove)
+2d78 uint32_t speedMin (float) particle speed range low (e+0xe8): particleEmit picks in [speedMin, speedMax)
+2d7c uint32_t speedMax (float) particle speed range high
+2d80 uint32_t offset pointer to the emitter offset vector (+0x2cf0 or the caller's when attached)
+2d84 uint32_t orientation pointer to the orientation matrix (+0x2d10 or the caller's when attached)
+2d88 uint32_t emitRate (float) particles per field (e+0xf8): particleEmit's acc = +0x2db8 + rate * n; lowered under overload; also the line/sprine width
+2d8c uint32_t zScale (float) emit direction z stretch (r.z *= it, particleEmit); line/arc thickness b
+2d90 uint32_t spreadMin (float) emit distance from the point, range low (particleEmit)
+2d94 uint32_t spreadMax (float) emit distance range high
+2d98 uint32_t sizeMin (float) new particle size (position w) range low; arc size a
+2d9c uint32_t sizeMax (float) new particle size range high
+2da0 uint32_t directionLength (float) length of the random emit direction (utilGenerateRandomNormalizedVector, particleEmit)
+2da4 uint32_t ageSpread (float) new particles get a random age up to lifetime * this (particleEmit, not kind 7)
+2da8 uint16_t companionType the companion effect type id made with this one (particlePostInitFx), 1 on the companion itself, 0 none
+2daa uint16_t spawnRate chance per parent particle out of 0x8000 (particleSpawnFrom)
+2dac uint16_t spawnAgeMin a parent particle spawns while its age is in [min, max) (particleSpawnFrom); scaled by the lifetime with flag 0x10000
+2dae uint16_t spawnAgeMax spawn age range high
+2db0 uint32_t fade (float) the effect's age 0..1: += fadeStep * dt (particleMove); flame scale sqrt(1 - fade) (emitterMove); cleared at init
+2db4 uint32_t fadeStep (float) 1 / (life + lifetime / 2) with a life, else 1.0 (particleInitFx)
+2db8 uint32_t emitCarry (float) the fraction of a particle left over by particleEmit; cleared at init
+2dbc uint32_t type the effect type index (particleInitFx); 0x15 flame, 0x20 smoke, 0x48 flamethrower (e+0x12c)
+2dc0 uint64_t motion0 FieldInfo[type] +0 (0x50 bytes copied by particleInitFx): the motion block particleMove reads (s7)
+view 2dc0 uint32_t motionFlags motion flags: 0xf floor kinds, 4 bounce, 0xc slow x/z, 0x30 drag by |v| not squared
+view 2dc4 uint32_t gravity (float) added to v.y each field (particleMove); set from e+0x40 * -0.00889
+2dc8 uint64_t motion8 FieldInfo +8
+view 2dc8 uint32_t floor (float) the floor height under the particles
+view 2dcc uint32_t drag (float) drag: v *= 1 / (1 + |v| drag dt), at least 0.5 (particleMove)
+2dd0 uint64_t windXY FieldInfo +0x10: the effect's own wind vector (smokeWind for kind 0x20, emitterMove)
+view 2dd0 float windX the own wind x
+view 2dd4 float windY the own wind y
+2dd8 uint64_t windZW FieldInfo +0x18
+view 2dd8 float windZ the own wind z (FieldInfo+0xa18 scaled for smoke)
+view 2ddc uint32_t windW the own wind w
+2de0 uint64_t motion20 FieldInfo +0x20
+view 2de0 uint32_t wind pointer to the wind vector added to the velocity (fx + 0x2dd0 when 0, particleInitFx; particleSpawnFrom mixes parents')
+view 2de4 uint32_t bounceMin (float) restitution range low (particleMove)
+2de8 uint64_t motion28 FieldInfo +0x28
+view 2de8 uint32_t bounceMax (float) restitution range high; the flame scale for kind 0x15 (emitterMove, particleInitFx)
+view 2dec uint32_t dragRampAge (float) drag ramps in before this age; scaled by k (particleInitFx)
+2df0 uint64_t light0 FieldInfo +0x30: point light intensity range
+view 2df0 uint32_t lightMin (float) light intensity low (flicker range, particleMove)
+view 2df4 uint32_t lightMax (float) light intensity high; scaled by sqrt(scale)
+2df8 uint64_t light8 FieldInfo +0x38
+view 2df8 uint32_t lightTurnAge (float) the light fades in until this age, then out; flicker stops after it
+view 2dfc uint32_t lightFadeOut (float) fade-out time: lightFallRate = -lightMax / it
+2e00 uint64_t lightRates FieldInfo +0x40
+view 2e00 uint32_t lightRiseRate (float) fade-in / flicker step: (lightMax - lightMin) / 8 (flicker) or / lightTurnAge
+view 2e04 uint32_t lightFallRate (float) fade-out step: -lightMax / lightFadeOut
+2e08 uint64_t motion48 FieldInfo +0x48
+view 2e08 uint32_t dragRampInverse (float) 1 / dragRampAge when above 0 (particleInitFx)
+2e10 uint32_t particleFlags ParticleInfo[type] +0 (0x30 bytes copied by particleInitFx): 1 random frame, 2 frame clamped by age, 4 frame from the random bits, 8 no colour bit 0, 0x10 ignores overload; kind 7 clears it
+2e14 uint32_t overloadLimit (float) above this timerGetOverloadScale the emit and spawn rates are cut (particleEmit, particleSpawnFrom, particleInitFx)
+2e18 uint32_t randomSizeMin (float) particles' random size range low (particleMove, when randomSizeMax > 0)
+2e1c uint32_t randomSizeMax (float) random size range high
+2e20 uint32_t growBase (float) the size grown from (particleMove)
+2e24 uint32_t growRate (float) size growth rate, 0 none (particleMove, not kind 7); max w bound
+2e28 uint16_t growAge grows until this age, in proportion (particleMove)
+2e2a uint16_t lifetime particle lifetime in fields: dies at this age (particleMove); kind 6 counts it down instead; scaled by k
+2e2c uint32_t drawSize (float) a size given at creation (particleCreateFx size / f13); texSprite sprite size, lens flare size
+2e30 uint32_t spawnOffset (float) radius of the random offset of a self-spawned particle (particleSpawnFrom)
+2e34 uint32_t frameStep frame = age * this >> 12 (texSpritePacketBuild); from the frame count (+0x2e44)
+2e38 uint32_t colorStep colour index = age * this in 12-bit fixed point ((colours - 1) << 12) / lifetime (loadColors)
+2e3c uint32_t lightRange (float) point light range / intensity (plightSetRange in particlePrepDraw; flickers in particleMove); scaled by sqrt(scale)
+2e40 uint32_t kind VisualInfo[type] +0 (32 bytes copied): the packet kind, 1 line, 2 sprite, 3 texSprite, 4 stripe, 6 electric arc, 7 sprine, 8 kite, 9 rain, 10 lens flare (particlePrepDraw jump table 0x4f31b0)
+view 2e44 uint8_t frameMaskByte the frame mask's low byte (shifted << 2 into the random-bits mask)
+2e44 uint32_t frameMask last frame / frame mask (31 for 32 frames) (texSpritePacketBuild)
+2e48 uint32_t texture TextureInfo index of the texture set (sprite/texSprite/electricArc packets)
+2e4c uint32_t colorCount number of colours of the colour sequence (fewer than 2: one colour for all)
+2e50 uint32_t colorSequence colorSequenceMap index (1-based) of the colours; electricArcPacketBuild stores the colours' address here
+2e54 uint32_t depthBias (int) subtracted from z for the draw sort (lens flare)
+2e58 uint32_t alpha the GS ALPHA_1 register value of the packet (0x48, 0x44 additive)
+2e5c uint32_t lightFlags point light: 0x3000000 has one, 0x2000000 made at init, 0x4000000 flickers; the low three bytes its r, g, b
+2e60 uint32_t positions the particle positions list (16 bytes a particle, w the size) in the packet buffer
+2e64 uint32_t velocities the particle velocities list (16 bytes a particle, w the age as a float) in the packet buffer
+2e68 uint32_t texList the TEX0 list / tail in the packet (after the GIF tag), 0 at init
+2e6c uint32_t light the point light handle (plightCreateExplodeLight), 0 none
+2e70 uint32_t count the live particle count (also the arc's point count)
+view 2e70 uint8_t countByte the count's low byte (tested alone)
+2e74 int32_t capacity the most particles (stripe budget: maxParticles +0x10)
+view 2e74 uint8_t capacityByte the capacity's low byte
+2e78 uint32_t parent the effect this one spawns from / follows (particleSpawnFrom, emitterMove)
+2e7c uint32_t companion the companion effect made with this one (particlePostInitFx); loses flag 8 when this one is freed

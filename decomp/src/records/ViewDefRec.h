@@ -15,17 +15,17 @@ namespace tmb::decomp::records
     {
         union
         {
-            uint32_t u_0;                        // +0x0
+            uint32_t word;                       // +0x0 the word at the pointer (floats and ints of _viewDef: +0, +0x10, +0x14, +0x18, +0x1c, +0x20, +0x30..+0x3c, +0x90..+0x9c; view.cpp, aa.cpp)
             struct
             {
-                uint16_t u_0Half;                // +0x0 its bytes +0..+1 read alone
-                uint16_t u_0Half2;               // +0x2 its bytes +2..+3 read alone
+                uint16_t lowHalf;                // +0x0 the word's low halfword, read alone
+                uint16_t highHalf;               // +0x2 the word's high halfword, read alone (pointer + 2: _viewDef's 16-bit fields +4, +6, +8, +0xa, +0xc, +0xe; aa.cpp, ieGs.cpp, view.cpp)
             };
         };
     };
 #pragma pack(pop)
     static_assert(sizeof(ViewDefRec) == 0x4);
-    static_assert(offsetof(ViewDefRec, u_0) == 0x0);
-    static_assert(offsetof(ViewDefRec, u_0Half) == 0x0);
-    static_assert(offsetof(ViewDefRec, u_0Half2) == 0x2);
+    static_assert(offsetof(ViewDefRec, lowHalf) == 0x0);
+    static_assert(offsetof(ViewDefRec, word) == 0x0);
+    static_assert(offsetof(ViewDefRec, highHalf) == 0x2);
 }

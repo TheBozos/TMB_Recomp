@@ -15,29 +15,29 @@ namespace tmb::decomp::records
     {
         union
         {
-            uint8_t u_0[16];                     // +0x0
+            uint8_t point[16];                   // +0x0 +0x0: the current point (tdPush stores x, y, z)
             struct
             {
-                float u_0Word;                   // +0x0 its bytes +0..+3 read alone
-                float u_0Word4;                  // +0x4 its bytes +4..+7 read alone
-                float u_0Word8;                  // +0x8 its bytes +8..+11 read alone
+                float pointX;                    // +0x0 point x
+                float pointY;                    // +0x4 point y
+                float pointZ;                    // +0x8 point z
             };
         };
         uint8_t pad0[0xa];
-        int16_t u_1a;                            // +0x1a
+        int16_t triggerId;                       // +0x1a +0x1a: id of the trigger group (its word's bits 18 up), taken by tdColTriggerNode when the trigger has none; copied by tdPush
         uint8_t pad1[0x2];
-        int8_t u_1e;                             // +0x1e
+        int8_t triggerKind;                      // +0x1e +0x1e: kind (the word's bits 7..17, low byte), as triggerId
         uint8_t pad2[0x1];
-        int32_t u_20;                            // +0x20
+        int32_t animInst;                        // +0x20 +0x20: _animCharInstance * passed on to tdPush (tdTraverse)
         uint8_t pad3[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(TdCurStack) == 0x30);
-    static_assert(offsetof(TdCurStack, u_0) == 0x0);
-    static_assert(offsetof(TdCurStack, u_0Word) == 0x0);
-    static_assert(offsetof(TdCurStack, u_0Word4) == 0x4);
-    static_assert(offsetof(TdCurStack, u_0Word8) == 0x8);
-    static_assert(offsetof(TdCurStack, u_1a) == 0x1a);
-    static_assert(offsetof(TdCurStack, u_1e) == 0x1e);
-    static_assert(offsetof(TdCurStack, u_20) == 0x20);
+    static_assert(offsetof(TdCurStack, point) == 0x0);
+    static_assert(offsetof(TdCurStack, pointX) == 0x0);
+    static_assert(offsetof(TdCurStack, pointY) == 0x4);
+    static_assert(offsetof(TdCurStack, pointZ) == 0x8);
+    static_assert(offsetof(TdCurStack, triggerId) == 0x1a);
+    static_assert(offsetof(TdCurStack, triggerKind) == 0x1e);
+    static_assert(offsetof(TdCurStack, animInst) == 0x20);
 }

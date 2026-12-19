@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "RadarBlink.h"
 #include "WeaponRow.h"
 
 #include <cstddef>
@@ -22,495 +23,18 @@ namespace tmb::decomp::records
         uint32_t radarWidth;                     // +0x14 radar size in pixels (0x68/0x5a/0x1c by player count; InitAfterDbLoad), scales blips in AddRadarSignal
         uint32_t radarHeight;                    // +0x18 radar height in pixels (0x2f/0x38/0x26 ...; InitAfterDbLoad)
         uint32_t blipCount;                      // +0x1c radar blips added this frame (AddRadarSignal n, max 100); Update clears it
-        uint32_t blipX[32];                      // +0x20
-        uint32_t u_a0;                           // +0xa0
-        uint32_t u_a4;                           // +0xa4
-        uint32_t u_a8;                           // +0xa8
-        uint32_t u_ac;                           // +0xac
-        uint32_t u_b0;                           // +0xb0
-        uint32_t u_b4;                           // +0xb4
-        uint32_t u_b8;                           // +0xb8
-        uint32_t u_bc;                           // +0xbc
-        uint32_t u_c0;                           // +0xc0
-        uint32_t u_c4;                           // +0xc4
-        uint32_t u_c8;                           // +0xc8
-        uint32_t u_cc;                           // +0xcc
-        uint32_t u_d0;                           // +0xd0
-        uint32_t u_d4;                           // +0xd4
-        uint32_t u_d8;                           // +0xd8
-        uint32_t u_dc;                           // +0xdc
-        uint32_t u_e0;                           // +0xe0
-        uint32_t u_e4;                           // +0xe4
-        uint32_t u_e8;                           // +0xe8
-        uint32_t u_ec;                           // +0xec
-        uint32_t u_f0;                           // +0xf0
-        uint32_t u_f4;                           // +0xf4
-        uint32_t u_f8;                           // +0xf8
-        uint32_t u_fc;                           // +0xfc
-        uint32_t u_100;                          // +0x100
-        uint32_t u_104;                          // +0x104
-        uint32_t u_108;                          // +0x108
-        uint32_t u_10c;                          // +0x10c
-        uint32_t u_110;                          // +0x110
-        uint32_t u_114;                          // +0x114
-        uint32_t u_118;                          // +0x118
-        uint32_t u_11c;                          // +0x11c
-        uint32_t u_120;                          // +0x120
-        uint32_t u_124;                          // +0x124
-        uint32_t u_128;                          // +0x128
-        uint32_t u_12c;                          // +0x12c
-        uint32_t u_130;                          // +0x130
-        uint32_t u_134;                          // +0x134
-        uint32_t u_138;                          // +0x138
-        uint32_t u_13c;                          // +0x13c
-        uint32_t u_140;                          // +0x140
-        uint32_t u_144;                          // +0x144
-        uint32_t u_148;                          // +0x148
-        uint32_t u_14c;                          // +0x14c
-        uint32_t u_150;                          // +0x150
-        uint32_t u_154;                          // +0x154
-        uint32_t u_158;                          // +0x158
-        uint32_t u_15c;                          // +0x15c
-        uint32_t u_160;                          // +0x160
-        uint32_t u_164;                          // +0x164
-        uint32_t u_168;                          // +0x168
-        uint32_t u_16c;                          // +0x16c
-        uint32_t u_170;                          // +0x170
-        uint32_t u_174;                          // +0x174
-        uint32_t u_178;                          // +0x178
-        uint32_t u_17c;                          // +0x17c
-        uint32_t u_180;                          // +0x180
-        uint32_t u_184;                          // +0x184
-        uint32_t u_188;                          // +0x188
-        uint32_t u_18c;                          // +0x18c
-        uint32_t u_190;                          // +0x190
-        uint32_t u_194;                          // +0x194
-        uint32_t u_198;                          // +0x198
-        uint32_t u_19c;                          // +0x19c
-        uint32_t u_1a0;                          // +0x1a0
-        uint32_t u_1a4;                          // +0x1a4
-        uint32_t u_1a8;                          // +0x1a8
-        uint32_t u_1ac;                          // +0x1ac
-        uint32_t blipY[32];                      // +0x1b0
-        uint32_t u_230;                          // +0x230
-        uint32_t u_234;                          // +0x234
-        uint32_t u_238;                          // +0x238
-        uint32_t u_23c;                          // +0x23c
-        uint32_t u_240;                          // +0x240
-        uint32_t u_244;                          // +0x244
-        uint32_t u_248;                          // +0x248
-        uint32_t u_24c;                          // +0x24c
-        uint32_t u_250;                          // +0x250
-        uint32_t u_254;                          // +0x254
-        uint32_t u_258;                          // +0x258
-        uint32_t u_25c;                          // +0x25c
-        uint32_t u_260;                          // +0x260
-        uint32_t u_264;                          // +0x264
-        uint32_t u_268;                          // +0x268
-        uint32_t u_26c;                          // +0x26c
-        uint32_t u_270;                          // +0x270
-        uint32_t u_274;                          // +0x274
-        uint32_t u_278;                          // +0x278
-        uint32_t u_27c;                          // +0x27c
-        uint32_t u_280;                          // +0x280
-        uint32_t u_284;                          // +0x284
-        uint32_t u_288;                          // +0x288
-        uint32_t u_28c;                          // +0x28c
-        uint32_t u_290;                          // +0x290
-        uint32_t u_294;                          // +0x294
-        uint32_t u_298;                          // +0x298
-        uint32_t u_29c;                          // +0x29c
-        uint32_t u_2a0;                          // +0x2a0
-        uint32_t u_2a4;                          // +0x2a4
-        uint32_t u_2a8;                          // +0x2a8
-        uint32_t u_2ac;                          // +0x2ac
-        uint32_t u_2b0;                          // +0x2b0
-        uint32_t u_2b4;                          // +0x2b4
-        uint32_t u_2b8;                          // +0x2b8
-        uint32_t u_2bc;                          // +0x2bc
-        uint32_t u_2c0;                          // +0x2c0
-        uint32_t u_2c4;                          // +0x2c4
-        uint32_t u_2c8;                          // +0x2c8
-        uint32_t u_2cc;                          // +0x2cc
-        uint32_t u_2d0;                          // +0x2d0
-        uint32_t u_2d4;                          // +0x2d4
-        uint32_t u_2d8;                          // +0x2d8
-        uint32_t u_2dc;                          // +0x2dc
-        uint32_t u_2e0;                          // +0x2e0
-        uint32_t u_2e4;                          // +0x2e4
-        uint32_t u_2e8;                          // +0x2e8
-        uint32_t u_2ec;                          // +0x2ec
-        uint32_t u_2f0;                          // +0x2f0
-        uint32_t u_2f4;                          // +0x2f4
-        uint32_t u_2f8;                          // +0x2f8
-        uint32_t u_2fc;                          // +0x2fc
-        uint32_t u_300;                          // +0x300
-        uint32_t u_304;                          // +0x304
-        uint32_t u_308;                          // +0x308
-        uint32_t u_30c;                          // +0x30c
-        uint32_t u_310;                          // +0x310
-        uint32_t u_314;                          // +0x314
-        uint32_t u_318;                          // +0x318
-        uint32_t u_31c;                          // +0x31c
-        uint32_t u_320;                          // +0x320
-        uint32_t u_324;                          // +0x324
-        uint32_t u_328;                          // +0x328
-        uint32_t u_32c;                          // +0x32c
-        uint32_t u_330;                          // +0x330
-        uint32_t u_334;                          // +0x334
-        uint32_t u_338;                          // +0x338
-        uint32_t u_33c;                          // +0x33c
-        uint8_t blipRed[32];                     // +0x340
-        uint8_t u_360;                           // +0x360
-        uint8_t u_361;                           // +0x361
-        uint8_t u_362;                           // +0x362
-        uint8_t u_363;                           // +0x363
-        uint8_t u_364;                           // +0x364
-        uint8_t u_365;                           // +0x365
-        uint8_t u_366;                           // +0x366
-        uint8_t u_367;                           // +0x367
-        uint8_t u_368;                           // +0x368
-        uint8_t u_369;                           // +0x369
-        uint8_t u_36a;                           // +0x36a
-        uint8_t u_36b;                           // +0x36b
-        uint8_t u_36c;                           // +0x36c
-        uint8_t u_36d;                           // +0x36d
-        uint8_t u_36e;                           // +0x36e
-        uint8_t u_36f;                           // +0x36f
-        uint8_t u_370;                           // +0x370
-        uint8_t u_371;                           // +0x371
-        uint8_t u_372;                           // +0x372
-        uint8_t u_373;                           // +0x373
-        uint8_t u_374;                           // +0x374
-        uint8_t u_375;                           // +0x375
-        uint8_t u_376;                           // +0x376
-        uint8_t u_377;                           // +0x377
-        uint8_t u_378;                           // +0x378
-        uint8_t u_379;                           // +0x379
-        uint8_t u_37a;                           // +0x37a
-        uint8_t u_37b;                           // +0x37b
-        uint8_t u_37c;                           // +0x37c
-        uint8_t u_37d;                           // +0x37d
-        uint8_t u_37e;                           // +0x37e
-        uint8_t u_37f;                           // +0x37f
-        uint8_t u_380;                           // +0x380
-        uint8_t u_381;                           // +0x381
-        uint8_t u_382;                           // +0x382
-        uint8_t u_383;                           // +0x383
-        uint8_t u_384;                           // +0x384
-        uint8_t u_385;                           // +0x385
-        uint8_t u_386;                           // +0x386
-        uint8_t u_387;                           // +0x387
-        uint8_t u_388;                           // +0x388
-        uint8_t u_389;                           // +0x389
-        uint8_t u_38a;                           // +0x38a
-        uint8_t u_38b;                           // +0x38b
-        uint8_t u_38c;                           // +0x38c
-        uint8_t u_38d;                           // +0x38d
-        uint8_t u_38e;                           // +0x38e
-        uint8_t u_38f;                           // +0x38f
-        uint8_t u_390;                           // +0x390
-        uint8_t u_391;                           // +0x391
-        uint8_t u_392;                           // +0x392
-        uint8_t u_393;                           // +0x393
-        uint8_t u_394;                           // +0x394
-        uint8_t u_395;                           // +0x395
-        uint8_t u_396;                           // +0x396
-        uint8_t u_397;                           // +0x397
-        uint8_t u_398;                           // +0x398
-        uint8_t u_399;                           // +0x399
-        uint8_t u_39a;                           // +0x39a
-        uint8_t u_39b;                           // +0x39b
-        uint8_t u_39c;                           // +0x39c
-        uint8_t u_39d;                           // +0x39d
-        uint8_t u_39e;                           // +0x39e
-        uint8_t u_39f;                           // +0x39f
-        uint8_t u_3a0;                           // +0x3a0
-        uint8_t u_3a1;                           // +0x3a1
-        uint8_t u_3a2;                           // +0x3a2
-        uint8_t u_3a3;                           // +0x3a3
-        uint8_t blipGreen[32];                   // +0x3a4
-        uint8_t u_3c4;                           // +0x3c4
-        uint8_t u_3c5;                           // +0x3c5
-        uint8_t u_3c6;                           // +0x3c6
-        uint8_t u_3c7;                           // +0x3c7
-        uint8_t u_3c8;                           // +0x3c8
-        uint8_t u_3c9;                           // +0x3c9
-        uint8_t u_3ca;                           // +0x3ca
-        uint8_t u_3cb;                           // +0x3cb
-        uint8_t u_3cc;                           // +0x3cc
-        uint8_t u_3cd;                           // +0x3cd
-        uint8_t u_3ce;                           // +0x3ce
-        uint8_t u_3cf;                           // +0x3cf
-        uint8_t u_3d0;                           // +0x3d0
-        uint8_t u_3d1;                           // +0x3d1
-        uint8_t u_3d2;                           // +0x3d2
-        uint8_t u_3d3;                           // +0x3d3
-        uint8_t u_3d4;                           // +0x3d4
-        uint8_t u_3d5;                           // +0x3d5
-        uint8_t u_3d6;                           // +0x3d6
-        uint8_t u_3d7;                           // +0x3d7
-        uint8_t u_3d8;                           // +0x3d8
-        uint8_t u_3d9;                           // +0x3d9
-        uint8_t u_3da;                           // +0x3da
-        uint8_t u_3db;                           // +0x3db
-        uint8_t u_3dc;                           // +0x3dc
-        uint8_t u_3dd;                           // +0x3dd
-        uint8_t u_3de;                           // +0x3de
-        uint8_t u_3df;                           // +0x3df
-        uint8_t u_3e0;                           // +0x3e0
-        uint8_t u_3e1;                           // +0x3e1
-        uint8_t u_3e2;                           // +0x3e2
-        uint8_t u_3e3;                           // +0x3e3
-        uint8_t u_3e4;                           // +0x3e4
-        uint8_t u_3e5;                           // +0x3e5
-        uint8_t u_3e6;                           // +0x3e6
-        uint8_t u_3e7;                           // +0x3e7
-        uint8_t u_3e8;                           // +0x3e8
-        uint8_t u_3e9;                           // +0x3e9
-        uint8_t u_3ea;                           // +0x3ea
-        uint8_t u_3eb;                           // +0x3eb
-        uint8_t u_3ec;                           // +0x3ec
-        uint8_t u_3ed;                           // +0x3ed
-        uint8_t u_3ee;                           // +0x3ee
-        uint8_t u_3ef;                           // +0x3ef
-        uint8_t u_3f0;                           // +0x3f0
-        uint8_t u_3f1;                           // +0x3f1
-        uint8_t u_3f2;                           // +0x3f2
-        uint8_t u_3f3;                           // +0x3f3
-        uint8_t u_3f4;                           // +0x3f4
-        uint8_t u_3f5;                           // +0x3f5
-        uint8_t u_3f6;                           // +0x3f6
-        uint8_t u_3f7;                           // +0x3f7
-        uint8_t u_3f8;                           // +0x3f8
-        uint8_t u_3f9;                           // +0x3f9
-        uint8_t u_3fa;                           // +0x3fa
-        uint8_t u_3fb;                           // +0x3fb
-        uint8_t u_3fc;                           // +0x3fc
-        uint8_t u_3fd;                           // +0x3fd
-        uint8_t u_3fe;                           // +0x3fe
-        uint8_t u_3ff;                           // +0x3ff
-        uint8_t u_400;                           // +0x400
-        uint8_t u_401;                           // +0x401
-        uint8_t u_402;                           // +0x402
-        uint8_t u_403;                           // +0x403
-        uint8_t u_404;                           // +0x404
-        uint8_t u_405;                           // +0x405
-        uint8_t u_406;                           // +0x406
-        uint8_t u_407;                           // +0x407
-        uint8_t blipBlue[32];                    // +0x408
-        uint8_t u_428;                           // +0x428
-        uint8_t u_429;                           // +0x429
-        uint8_t u_42a;                           // +0x42a
-        uint8_t u_42b;                           // +0x42b
-        uint8_t u_42c;                           // +0x42c
-        uint8_t u_42d;                           // +0x42d
-        uint8_t u_42e;                           // +0x42e
-        uint8_t u_42f;                           // +0x42f
-        uint8_t u_430;                           // +0x430
-        uint8_t u_431;                           // +0x431
-        uint8_t u_432;                           // +0x432
-        uint8_t u_433;                           // +0x433
-        uint8_t u_434;                           // +0x434
-        uint8_t u_435;                           // +0x435
-        uint8_t u_436;                           // +0x436
-        uint8_t u_437;                           // +0x437
-        uint8_t u_438;                           // +0x438
-        uint8_t u_439;                           // +0x439
-        uint8_t u_43a;                           // +0x43a
-        uint8_t u_43b;                           // +0x43b
-        uint8_t u_43c;                           // +0x43c
-        uint8_t u_43d;                           // +0x43d
-        uint8_t u_43e;                           // +0x43e
-        uint8_t u_43f;                           // +0x43f
-        uint8_t u_440;                           // +0x440
-        uint8_t u_441;                           // +0x441
-        uint8_t u_442;                           // +0x442
-        uint8_t u_443;                           // +0x443
-        uint8_t u_444;                           // +0x444
-        uint8_t u_445;                           // +0x445
-        uint8_t u_446;                           // +0x446
-        uint8_t u_447;                           // +0x447
-        uint8_t u_448;                           // +0x448
-        uint8_t u_449;                           // +0x449
-        uint8_t u_44a;                           // +0x44a
-        uint8_t u_44b;                           // +0x44b
-        uint8_t u_44c;                           // +0x44c
-        uint8_t u_44d;                           // +0x44d
-        uint8_t u_44e;                           // +0x44e
-        uint8_t u_44f;                           // +0x44f
-        uint8_t u_450;                           // +0x450
-        uint8_t u_451;                           // +0x451
-        uint8_t u_452;                           // +0x452
-        uint8_t u_453;                           // +0x453
-        uint8_t u_454;                           // +0x454
-        uint8_t u_455;                           // +0x455
-        uint8_t u_456;                           // +0x456
-        uint8_t u_457;                           // +0x457
-        uint8_t u_458;                           // +0x458
-        uint8_t u_459;                           // +0x459
-        uint8_t u_45a;                           // +0x45a
-        uint8_t u_45b;                           // +0x45b
-        uint8_t u_45c;                           // +0x45c
-        uint8_t u_45d;                           // +0x45d
-        uint8_t u_45e;                           // +0x45e
-        uint8_t u_45f;                           // +0x45f
-        uint8_t u_460;                           // +0x460
-        uint8_t u_461;                           // +0x461
-        uint8_t u_462;                           // +0x462
-        uint8_t u_463;                           // +0x463
-        uint8_t u_464;                           // +0x464
-        uint8_t u_465;                           // +0x465
-        uint8_t u_466;                           // +0x466
-        uint8_t u_467;                           // +0x467
-        uint8_t u_468;                           // +0x468
-        uint8_t u_469;                           // +0x469
-        uint8_t u_46a;                           // +0x46a
-        uint8_t u_46b;                           // +0x46b
-        uint8_t blipBlinkOn[32];                 // +0x46c
-        uint8_t u_48c;                           // +0x48c
-        uint8_t u_48d;                           // +0x48d
-        uint8_t u_48e;                           // +0x48e
-        uint8_t u_48f;                           // +0x48f
-        uint8_t u_490;                           // +0x490
-        uint8_t u_491;                           // +0x491
-        uint8_t u_492;                           // +0x492
-        uint8_t u_493;                           // +0x493
-        uint8_t u_494;                           // +0x494
-        uint8_t u_495;                           // +0x495
-        uint8_t u_496;                           // +0x496
-        uint8_t u_497;                           // +0x497
-        uint8_t u_498;                           // +0x498
-        uint8_t u_499;                           // +0x499
-        uint8_t u_49a;                           // +0x49a
-        uint8_t u_49b;                           // +0x49b
-        uint8_t u_49c;                           // +0x49c
-        uint8_t u_49d;                           // +0x49d
-        uint8_t u_49e;                           // +0x49e
-        uint8_t u_49f;                           // +0x49f
-        uint8_t u_4a0;                           // +0x4a0
-        uint8_t u_4a1;                           // +0x4a1
-        uint8_t u_4a2;                           // +0x4a2
-        uint8_t u_4a3;                           // +0x4a3
-        uint8_t u_4a4;                           // +0x4a4
-        uint8_t u_4a5;                           // +0x4a5
-        uint8_t u_4a6;                           // +0x4a6
-        uint8_t u_4a7;                           // +0x4a7
-        uint8_t u_4a8;                           // +0x4a8
-        uint8_t u_4a9;                           // +0x4a9
-        uint8_t u_4aa;                           // +0x4aa
-        uint8_t u_4ab;                           // +0x4ab
-        uint8_t u_4ac;                           // +0x4ac
-        uint8_t u_4ad;                           // +0x4ad
-        uint8_t u_4ae;                           // +0x4ae
-        uint8_t u_4af;                           // +0x4af
-        uint8_t u_4b0;                           // +0x4b0
-        uint8_t u_4b1;                           // +0x4b1
-        uint8_t u_4b2;                           // +0x4b2
-        uint8_t u_4b3;                           // +0x4b3
-        uint8_t u_4b4;                           // +0x4b4
-        uint8_t u_4b5;                           // +0x4b5
-        uint8_t u_4b6;                           // +0x4b6
-        uint8_t u_4b7;                           // +0x4b7
-        uint8_t u_4b8;                           // +0x4b8
-        uint8_t u_4b9;                           // +0x4b9
-        uint8_t u_4ba;                           // +0x4ba
-        uint8_t u_4bb;                           // +0x4bb
-        uint8_t u_4bc;                           // +0x4bc
-        uint8_t u_4bd;                           // +0x4bd
-        uint8_t u_4be;                           // +0x4be
-        uint8_t u_4bf;                           // +0x4bf
-        uint8_t u_4c0;                           // +0x4c0
-        uint8_t u_4c1;                           // +0x4c1
-        uint8_t u_4c2;                           // +0x4c2
-        uint8_t u_4c3;                           // +0x4c3
-        uint8_t u_4c4;                           // +0x4c4
-        uint8_t u_4c5;                           // +0x4c5
-        uint8_t u_4c6;                           // +0x4c6
-        uint8_t u_4c7;                           // +0x4c7
-        uint8_t u_4c8;                           // +0x4c8
-        uint8_t u_4c9;                           // +0x4c9
-        uint8_t u_4ca;                           // +0x4ca
-        uint8_t u_4cb;                           // +0x4cb
-        uint8_t u_4cc;                           // +0x4cc
-        uint8_t u_4cd;                           // +0x4cd
-        uint8_t u_4ce;                           // +0x4ce
-        uint8_t u_4cf;                           // +0x4cf
-        uint8_t blipBlinkCounter[32];            // +0x4d0
-        uint8_t u_4f0;                           // +0x4f0
-        uint8_t u_4f1;                           // +0x4f1
-        uint8_t u_4f2;                           // +0x4f2
-        uint8_t u_4f3;                           // +0x4f3
-        uint8_t u_4f4;                           // +0x4f4
-        uint8_t u_4f5;                           // +0x4f5
-        uint8_t u_4f6;                           // +0x4f6
-        uint8_t u_4f7;                           // +0x4f7
-        uint8_t u_4f8;                           // +0x4f8
-        uint8_t u_4f9;                           // +0x4f9
-        uint8_t u_4fa;                           // +0x4fa
-        uint8_t u_4fb;                           // +0x4fb
-        uint8_t u_4fc;                           // +0x4fc
-        uint8_t u_4fd;                           // +0x4fd
-        uint8_t u_4fe;                           // +0x4fe
-        uint8_t u_4ff;                           // +0x4ff
-        uint8_t u_500;                           // +0x500
-        uint8_t u_501;                           // +0x501
-        uint8_t u_502;                           // +0x502
-        uint8_t u_503;                           // +0x503
-        uint8_t u_504;                           // +0x504
-        uint8_t u_505;                           // +0x505
-        uint8_t u_506;                           // +0x506
-        uint8_t u_507;                           // +0x507
-        uint8_t u_508;                           // +0x508
-        uint8_t u_509;                           // +0x509
-        uint8_t u_50a;                           // +0x50a
-        uint8_t u_50b;                           // +0x50b
-        uint8_t u_50c;                           // +0x50c
-        uint8_t u_50d;                           // +0x50d
-        uint8_t u_50e;                           // +0x50e
-        uint8_t u_50f;                           // +0x50f
-        uint8_t u_510;                           // +0x510
-        uint8_t u_511;                           // +0x511
-        uint8_t u_512;                           // +0x512
-        uint8_t u_513;                           // +0x513
-        uint8_t u_514;                           // +0x514
-        uint8_t u_515;                           // +0x515
-        uint8_t u_516;                           // +0x516
-        uint8_t u_517;                           // +0x517
-        uint8_t u_518;                           // +0x518
-        uint8_t u_519;                           // +0x519
-        uint8_t u_51a;                           // +0x51a
-        uint8_t u_51b;                           // +0x51b
-        uint8_t u_51c;                           // +0x51c
-        uint8_t u_51d;                           // +0x51d
-        uint8_t u_51e;                           // +0x51e
-        uint8_t u_51f;                           // +0x51f
-        uint8_t u_520;                           // +0x520
-        uint8_t u_521;                           // +0x521
-        uint8_t u_522;                           // +0x522
-        uint8_t u_523;                           // +0x523
-        uint8_t u_524;                           // +0x524
-        uint8_t u_525;                           // +0x525
-        uint8_t u_526;                           // +0x526
-        uint8_t u_527;                           // +0x527
-        uint8_t u_528;                           // +0x528
-        uint8_t u_529;                           // +0x529
-        uint8_t u_52a;                           // +0x52a
-        uint8_t u_52b;                           // +0x52b
-        uint8_t u_52c;                           // +0x52c
-        uint8_t u_52d;                           // +0x52d
-        uint8_t u_52e;                           // +0x52e
-        uint8_t u_52f;                           // +0x52f
-        uint8_t u_530;                           // +0x530
-        uint8_t u_531;                           // +0x531
-        uint8_t u_532;                           // +0x532
-        uint8_t u_533;                           // +0x533
-        uint8_t blipShown[8];                    // +0x534
-        uint8_t pad0[0x5c];
-        uint8_t u_598;                           // +0x598
-        uint8_t u_599;                           // +0x599
-        uint8_t u_59a;                           // +0x59a
-        uint8_t u_59b;                           // +0x59b
+        uint32_t blipX[100];                     // +0x20
+        uint32_t blipY[100];                     // +0x1b0
+        uint8_t blipRed[100];                    // +0x340
+        uint8_t blipGreen[100];                  // +0x3a4
+        uint8_t blipBlue[100];                   // +0x408
+        uint8_t blipBlinkOn[100];                // +0x46c
+        uint8_t blipBlinkCounter[100];           // +0x4d0
+        uint8_t blipShown[100];                  // +0x534
+        uint8_t frameClear0;                     // +0x598 cleared with blipCount at the start of each Update (and InitBeforeDbLoad); next to the car blip bytes; no reader seen
+        uint8_t frameClear1;                     // +0x599 cleared with blipCount each Update (and InitBeforeDbLoad); no reader seen
+        uint8_t frameClear2;                     // +0x59a cleared with blipCount each Update (and InitBeforeDbLoad); no reader seen
+        uint8_t frameClear3;                     // +0x59b cleared with blipCount each Update (and InitBeforeDbLoad); no reader seen
         uint8_t carBlipShown;                    // +0x59c current car blip/health bar on screen (BuildRadarStuff, 0 when off-screen)
         uint8_t carBlipRed;                      // +0x59d current car blip red (GetIdColor target in BuildRadarStuff)
         uint8_t carBlipGreen;                    // +0x59e current car blip green (BuildRadarStuff)
@@ -527,66 +51,38 @@ namespace tmb::decomp::records
         uint32_t healthBarGreen;                 // +0x5c4 health bar green (BuildHealthBar, build4PHealthBar)
         uint32_t healthBarBlue;                  // +0x5c8 health bar blue (build4PHealthBar)
         uint32_t healthBarBlack;                 // +0x5cc set: health bar drawn black (BuildHealthBar, build4PHealthBar)
-        uint32_t u_5d0;                          // +0x5d0
+        uint32_t barFlagsEnd;                    // +0x5d0 last word of the bar colour/flag block +0x5a0..+0x5d0, cleared by InitBeforeDbLoad; no other access seen
         uint32_t specialAimCs;                   // +0x5d4 collision set (csCreate) on game hier +0x2fc8[player]; placed at camera + (0,10,0) when special weapon 11 aims (updateHUDPosition)
         uint32_t specialMarkerCs;                // +0x5d8 collision set on game hier +0x2fd8; placed at camera + (0,h,0) for special weapon 11 (updateHUDPosition)
         uint32_t spectreLockOnCs;                // +0x5dc collision set on game hier +0x3030; the spectre lock-on marker at camera + (0,7.5,0) (updateHUDPosition)
         uint32_t vehicle;                        // +0x5e0 the player's Vehicle (guest pointer; InitAfterDbLoad)
-        uint32_t blipType[8];                    // +0x5e4
-        uint8_t pad1[0x170];
-        uint32_t radarBlink0State;               // +0x774 radar blink slot 0 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad2[0x4];
-        uint32_t radarBlink1State;               // +0x77c radar blink slot 1 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad3[0x4];
-        uint32_t radarBlink2State;               // +0x784 radar blink slot 2 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad4[0x4];
-        uint32_t radarBlink3State;               // +0x78c radar blink slot 3 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad5[0x4];
-        uint32_t radarBlink4State;               // +0x794 radar blink slot 4 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad6[0x4];
-        uint32_t radarBlink5State;               // +0x79c radar blink slot 5 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint32_t radarBlink5Start;               // +0x7a0 radar blink slot 5 start field count (timerGetFieldCount)
-        uint32_t radarBlink6State;               // +0x7a4 radar blink slot 6 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad7[0x4];
-        uint32_t radarBlink7State;               // +0x7ac radar blink slot 7 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad8[0x4];
-        uint32_t radarBlink8State;               // +0x7b4 radar blink slot 8 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint32_t radarBlink8Start;               // +0x7b8 radar blink slot 8 start field count (timerGetFieldCount)
-        uint32_t radarBlink9State;               // +0x7bc radar blink slot 9 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad9[0x4];
-        uint32_t radarBlink10State;              // +0x7c4 radar blink slot 10 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad10[0x4];
-        uint32_t radarBlink11State;              // +0x7cc radar blink slot 11 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad11[0x4];
-        uint32_t radarBlink12State;              // +0x7d4 radar blink slot 12 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad12[0x4];
-        uint32_t radarBlink13State;              // +0x7dc radar blink slot 13 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-        uint8_t pad13[0x4];
+        uint32_t blipType[100];                  // +0x5e4
+        RadarBlink radarBlinks[14];              // +0x774
         uint32_t hudSoundWarningHandle;          // +0x7e4 HudSound at +0x7e4: +0, spectre locked-on warning loop handle (activate/terminateSpectreLockedOnWarning)
-        uint8_t pad14[0x4];
+        uint8_t pad0[0x4];
         uint32_t hudSoundSkillCycleHandle;       // +0x7ec HudSound +8: skill-cycle sound handle (soundPlaySkillCycleSound)
-        uint8_t pad15[0x4];
+        uint8_t pad1[0x4];
         uint32_t hudSoundStartField;             // +0x7f4 HudSound +0x10: timerGetFieldCount at initHudSound
-        uint8_t pad16[0x4];
+        uint8_t pad2[0x4];
         union
         {
             uint32_t weaponListMode;             // +0x7fc 1 = weapon list, else icons; toggled by toggleWeaponDisplay, frame of element +0x8e0
             struct
             {
-                uint8_t weaponListModeByte;      // +0x7fc its bytes +0..+0 read alone
+                uint8_t weaponListModeByte;      // +0x7fc weaponListMode's low byte, read alone
             };
         };
         uint32_t radarScreenX;                   // +0x800 radar origin on screen x (updateHUDPosition projection), used by BuildRadarStuff
         uint32_t radarScreenY;                   // +0x804 radar origin on screen y
-        uint8_t pad17[0x8];
+        uint8_t pad3[0x8];
         uint32_t radarOffsetX;                   // +0x810 (float) radar CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
         uint32_t radarOffsetY;                   // +0x814 (float) radar CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
         uint32_t radarOffsetZ;                   // +0x818 (float) radar CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
-        uint8_t pad18[0x4];
+        uint8_t pad4[0x4];
         uint32_t weaponOffsetX;                  // +0x820 (float) weapon CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
         uint32_t weaponOffsetY;                  // +0x824 (float) weapon CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
         uint32_t weaponOffsetZ;                  // +0x828 (float) weapon CS offset from the camera (InitAfterDbLoad; updateHUDPosition)
-        uint8_t pad19[0x2c];
+        uint8_t pad5[0x2c];
         uint32_t healthBar;                      // +0x858 health bar hierarchy, kind 0 (HUD id 0x1fd6; ParseHudElements; updateHealthBar)
         uint32_t turboBar;                       // +0x85c turbo bar hierarchy, kind 0 (id 0x1ff6), moved by vehicle +0x410 (updateEnergyAndTurbo)
         uint32_t energyBar;                      // +0x860 energy bar hierarchy, kind 0 (id 0x1fe6), vehicle +0x2214/+0x2218 (updateEnergyAndTurbo)
@@ -595,7 +91,7 @@ namespace tmb::decomp::records
         uint32_t turboBarSwitch;                 // +0x86c turbo bar switch hierarchy, kind 6 (id 0x1ff6)
         uint32_t energyBarSwitch;                // +0x870 energy bar switch hierarchy, kind 6 (id 0x1fe6)
         uint32_t enemyHealthBarSwitch;           // +0x874 enemy health bar switch hierarchy, kind 6 (id 0x1fd7; updateHealthBar)
-        uint8_t pad20[0x4];
+        uint8_t pad6[0x4];
         uint32_t livesDial;                      // +0x87c lives number dial hierarchy (id 0x1f53), turned by livesDialAngle (updateCounters)
         uint32_t enemiesDialTens;                // +0x880 enemies-left dial (id 0x1f56), fixed -1.25664 at 10+, steps for 8..9 (updateCounters)
         uint32_t enemiesDialOnes;                // +0x884 enemies-left dial (id 0x1f57), used at 10+ and under 4 (updateCounters)
@@ -620,21 +116,21 @@ namespace tmb::decomp::records
         uint32_t enemiesTensDialAngle;           // +0x8d0 (float) second angle of dial +0x880, steps from -1.25664 up (updateCounters)
         uint32_t closestEnemy;                   // +0x8d4 car index (game + i*0x2d00) of the closest enemy within 500, -1 none (BuildRadarStuff; updateHealthBar, updateClosestEnemyInfo)
         uint32_t overheatElement;                // +0x8d8 machine-gun overheat element (id 0x1f52), byte +8 frame (updateMachineGunOverheat)
-        uint32_t u_8dc;                          // +0x8dc
+        uint32_t element1f51;                    // +0x8dc HUD hierarchy id 0x1f51 (ParseHudElements files it here, next to the overheat element 0x1f52); no reader seen
         uint32_t weaponDisplay;                  // +0x8e0 weapon display element (id 0x1fa4), byte +8 = weaponListMode (updateWeaponDisplay)
         WeaponRow weaponRows[10];                // +0x8e4
         uint32_t weaponIcon[10];                 // +0x95c
         uint32_t weaponIconTens;                 // +0x984 selected weapon count tens digit element, icon mode (id 0x1fca)
         uint32_t weaponIconOnes;                 // +0x988 selected weapon count ones digit element, icon mode (id 0x1fc9)
-        uint8_t pad21[0x10];
+        uint8_t pad7[0x10];
         int32_t radarArrowAhead;                 // +0x99c (uint32_t) radar edge arrow element (id 0x1fcb), angle <= 0.785 or > 5.495 (AddRadarSignal; byte +8)
         int32_t radarArrowBehind;                // +0x9a0 (uint32_t) radar edge arrow (id 0x1fcc), angle 2.355..3.925
         int32_t radarArrowRight;                 // +0x9a4 (uint32_t) radar edge arrow (id 0x1fce), angle 0.785..2.355 (+x side; right if radar x is right)
         int32_t radarArrowLeft;                  // +0x9a8 (uint32_t) radar edge arrow (id 0x1fcd), angle 3.925..5.495 (-x side)
-        uint8_t pad22[0x10];
+        uint8_t pad8[0x10];
         uint32_t lastLives;                      // +0x9bc last lives count shown on livesDial (updateCounters; shell +0x2370[player])
         uint32_t lastEnemiesLeft;                // +0x9c0 last enemies-left count shown (updateCounters)
-        uint8_t pad23[0x8];
+        uint8_t pad9[0x8];
         uint32_t message;                        // +0x9cc shown HUD message id (AddMessage/UpdateMessage), 0 none
         uint32_t messageArg;                     // +0x9d0 shown message arg (1 when AddMessage arg set; dequeued arg copied)
         uint32_t messageTime;                    // +0x9d4 frames left for the shown message (90 for 0xa4/0xa5, else 180)
@@ -642,9 +138,9 @@ namespace tmb::decomp::records
         uint32_t queuedMessage;                  // +0x9dc queued message id (higher priority than shown; UpdateMessage)
         uint32_t queuedMessageArg;               // +0x9e0 queued message arg
         uint32_t queuedMessagePriority;          // +0x9e4 queued message priority (10 when idle)
-        uint8_t pad24[0x8];
+        uint8_t pad10[0x8];
         uint32_t closestEnemyDist;               // +0x9f0 distance (int) to the nearest car seen in the health-bar pass (BuildRadarStuff)
-        uint8_t pad25[0xc];
+        uint8_t pad11[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(Hud) == 0xa00);
@@ -657,493 +153,17 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, radarHeight) == 0x18);
     static_assert(offsetof(Hud, blipCount) == 0x1c);
     static_assert(offsetof(Hud, blipX) == 0x20);
-    static_assert(offsetof(Hud, u_a0) == 0xa0);
-    static_assert(offsetof(Hud, u_a4) == 0xa4);
-    static_assert(offsetof(Hud, u_a8) == 0xa8);
-    static_assert(offsetof(Hud, u_ac) == 0xac);
-    static_assert(offsetof(Hud, u_b0) == 0xb0);
-    static_assert(offsetof(Hud, u_b4) == 0xb4);
-    static_assert(offsetof(Hud, u_b8) == 0xb8);
-    static_assert(offsetof(Hud, u_bc) == 0xbc);
-    static_assert(offsetof(Hud, u_c0) == 0xc0);
-    static_assert(offsetof(Hud, u_c4) == 0xc4);
-    static_assert(offsetof(Hud, u_c8) == 0xc8);
-    static_assert(offsetof(Hud, u_cc) == 0xcc);
-    static_assert(offsetof(Hud, u_d0) == 0xd0);
-    static_assert(offsetof(Hud, u_d4) == 0xd4);
-    static_assert(offsetof(Hud, u_d8) == 0xd8);
-    static_assert(offsetof(Hud, u_dc) == 0xdc);
-    static_assert(offsetof(Hud, u_e0) == 0xe0);
-    static_assert(offsetof(Hud, u_e4) == 0xe4);
-    static_assert(offsetof(Hud, u_e8) == 0xe8);
-    static_assert(offsetof(Hud, u_ec) == 0xec);
-    static_assert(offsetof(Hud, u_f0) == 0xf0);
-    static_assert(offsetof(Hud, u_f4) == 0xf4);
-    static_assert(offsetof(Hud, u_f8) == 0xf8);
-    static_assert(offsetof(Hud, u_fc) == 0xfc);
-    static_assert(offsetof(Hud, u_100) == 0x100);
-    static_assert(offsetof(Hud, u_104) == 0x104);
-    static_assert(offsetof(Hud, u_108) == 0x108);
-    static_assert(offsetof(Hud, u_10c) == 0x10c);
-    static_assert(offsetof(Hud, u_110) == 0x110);
-    static_assert(offsetof(Hud, u_114) == 0x114);
-    static_assert(offsetof(Hud, u_118) == 0x118);
-    static_assert(offsetof(Hud, u_11c) == 0x11c);
-    static_assert(offsetof(Hud, u_120) == 0x120);
-    static_assert(offsetof(Hud, u_124) == 0x124);
-    static_assert(offsetof(Hud, u_128) == 0x128);
-    static_assert(offsetof(Hud, u_12c) == 0x12c);
-    static_assert(offsetof(Hud, u_130) == 0x130);
-    static_assert(offsetof(Hud, u_134) == 0x134);
-    static_assert(offsetof(Hud, u_138) == 0x138);
-    static_assert(offsetof(Hud, u_13c) == 0x13c);
-    static_assert(offsetof(Hud, u_140) == 0x140);
-    static_assert(offsetof(Hud, u_144) == 0x144);
-    static_assert(offsetof(Hud, u_148) == 0x148);
-    static_assert(offsetof(Hud, u_14c) == 0x14c);
-    static_assert(offsetof(Hud, u_150) == 0x150);
-    static_assert(offsetof(Hud, u_154) == 0x154);
-    static_assert(offsetof(Hud, u_158) == 0x158);
-    static_assert(offsetof(Hud, u_15c) == 0x15c);
-    static_assert(offsetof(Hud, u_160) == 0x160);
-    static_assert(offsetof(Hud, u_164) == 0x164);
-    static_assert(offsetof(Hud, u_168) == 0x168);
-    static_assert(offsetof(Hud, u_16c) == 0x16c);
-    static_assert(offsetof(Hud, u_170) == 0x170);
-    static_assert(offsetof(Hud, u_174) == 0x174);
-    static_assert(offsetof(Hud, u_178) == 0x178);
-    static_assert(offsetof(Hud, u_17c) == 0x17c);
-    static_assert(offsetof(Hud, u_180) == 0x180);
-    static_assert(offsetof(Hud, u_184) == 0x184);
-    static_assert(offsetof(Hud, u_188) == 0x188);
-    static_assert(offsetof(Hud, u_18c) == 0x18c);
-    static_assert(offsetof(Hud, u_190) == 0x190);
-    static_assert(offsetof(Hud, u_194) == 0x194);
-    static_assert(offsetof(Hud, u_198) == 0x198);
-    static_assert(offsetof(Hud, u_19c) == 0x19c);
-    static_assert(offsetof(Hud, u_1a0) == 0x1a0);
-    static_assert(offsetof(Hud, u_1a4) == 0x1a4);
-    static_assert(offsetof(Hud, u_1a8) == 0x1a8);
-    static_assert(offsetof(Hud, u_1ac) == 0x1ac);
     static_assert(offsetof(Hud, blipY) == 0x1b0);
-    static_assert(offsetof(Hud, u_230) == 0x230);
-    static_assert(offsetof(Hud, u_234) == 0x234);
-    static_assert(offsetof(Hud, u_238) == 0x238);
-    static_assert(offsetof(Hud, u_23c) == 0x23c);
-    static_assert(offsetof(Hud, u_240) == 0x240);
-    static_assert(offsetof(Hud, u_244) == 0x244);
-    static_assert(offsetof(Hud, u_248) == 0x248);
-    static_assert(offsetof(Hud, u_24c) == 0x24c);
-    static_assert(offsetof(Hud, u_250) == 0x250);
-    static_assert(offsetof(Hud, u_254) == 0x254);
-    static_assert(offsetof(Hud, u_258) == 0x258);
-    static_assert(offsetof(Hud, u_25c) == 0x25c);
-    static_assert(offsetof(Hud, u_260) == 0x260);
-    static_assert(offsetof(Hud, u_264) == 0x264);
-    static_assert(offsetof(Hud, u_268) == 0x268);
-    static_assert(offsetof(Hud, u_26c) == 0x26c);
-    static_assert(offsetof(Hud, u_270) == 0x270);
-    static_assert(offsetof(Hud, u_274) == 0x274);
-    static_assert(offsetof(Hud, u_278) == 0x278);
-    static_assert(offsetof(Hud, u_27c) == 0x27c);
-    static_assert(offsetof(Hud, u_280) == 0x280);
-    static_assert(offsetof(Hud, u_284) == 0x284);
-    static_assert(offsetof(Hud, u_288) == 0x288);
-    static_assert(offsetof(Hud, u_28c) == 0x28c);
-    static_assert(offsetof(Hud, u_290) == 0x290);
-    static_assert(offsetof(Hud, u_294) == 0x294);
-    static_assert(offsetof(Hud, u_298) == 0x298);
-    static_assert(offsetof(Hud, u_29c) == 0x29c);
-    static_assert(offsetof(Hud, u_2a0) == 0x2a0);
-    static_assert(offsetof(Hud, u_2a4) == 0x2a4);
-    static_assert(offsetof(Hud, u_2a8) == 0x2a8);
-    static_assert(offsetof(Hud, u_2ac) == 0x2ac);
-    static_assert(offsetof(Hud, u_2b0) == 0x2b0);
-    static_assert(offsetof(Hud, u_2b4) == 0x2b4);
-    static_assert(offsetof(Hud, u_2b8) == 0x2b8);
-    static_assert(offsetof(Hud, u_2bc) == 0x2bc);
-    static_assert(offsetof(Hud, u_2c0) == 0x2c0);
-    static_assert(offsetof(Hud, u_2c4) == 0x2c4);
-    static_assert(offsetof(Hud, u_2c8) == 0x2c8);
-    static_assert(offsetof(Hud, u_2cc) == 0x2cc);
-    static_assert(offsetof(Hud, u_2d0) == 0x2d0);
-    static_assert(offsetof(Hud, u_2d4) == 0x2d4);
-    static_assert(offsetof(Hud, u_2d8) == 0x2d8);
-    static_assert(offsetof(Hud, u_2dc) == 0x2dc);
-    static_assert(offsetof(Hud, u_2e0) == 0x2e0);
-    static_assert(offsetof(Hud, u_2e4) == 0x2e4);
-    static_assert(offsetof(Hud, u_2e8) == 0x2e8);
-    static_assert(offsetof(Hud, u_2ec) == 0x2ec);
-    static_assert(offsetof(Hud, u_2f0) == 0x2f0);
-    static_assert(offsetof(Hud, u_2f4) == 0x2f4);
-    static_assert(offsetof(Hud, u_2f8) == 0x2f8);
-    static_assert(offsetof(Hud, u_2fc) == 0x2fc);
-    static_assert(offsetof(Hud, u_300) == 0x300);
-    static_assert(offsetof(Hud, u_304) == 0x304);
-    static_assert(offsetof(Hud, u_308) == 0x308);
-    static_assert(offsetof(Hud, u_30c) == 0x30c);
-    static_assert(offsetof(Hud, u_310) == 0x310);
-    static_assert(offsetof(Hud, u_314) == 0x314);
-    static_assert(offsetof(Hud, u_318) == 0x318);
-    static_assert(offsetof(Hud, u_31c) == 0x31c);
-    static_assert(offsetof(Hud, u_320) == 0x320);
-    static_assert(offsetof(Hud, u_324) == 0x324);
-    static_assert(offsetof(Hud, u_328) == 0x328);
-    static_assert(offsetof(Hud, u_32c) == 0x32c);
-    static_assert(offsetof(Hud, u_330) == 0x330);
-    static_assert(offsetof(Hud, u_334) == 0x334);
-    static_assert(offsetof(Hud, u_338) == 0x338);
-    static_assert(offsetof(Hud, u_33c) == 0x33c);
     static_assert(offsetof(Hud, blipRed) == 0x340);
-    static_assert(offsetof(Hud, u_360) == 0x360);
-    static_assert(offsetof(Hud, u_361) == 0x361);
-    static_assert(offsetof(Hud, u_362) == 0x362);
-    static_assert(offsetof(Hud, u_363) == 0x363);
-    static_assert(offsetof(Hud, u_364) == 0x364);
-    static_assert(offsetof(Hud, u_365) == 0x365);
-    static_assert(offsetof(Hud, u_366) == 0x366);
-    static_assert(offsetof(Hud, u_367) == 0x367);
-    static_assert(offsetof(Hud, u_368) == 0x368);
-    static_assert(offsetof(Hud, u_369) == 0x369);
-    static_assert(offsetof(Hud, u_36a) == 0x36a);
-    static_assert(offsetof(Hud, u_36b) == 0x36b);
-    static_assert(offsetof(Hud, u_36c) == 0x36c);
-    static_assert(offsetof(Hud, u_36d) == 0x36d);
-    static_assert(offsetof(Hud, u_36e) == 0x36e);
-    static_assert(offsetof(Hud, u_36f) == 0x36f);
-    static_assert(offsetof(Hud, u_370) == 0x370);
-    static_assert(offsetof(Hud, u_371) == 0x371);
-    static_assert(offsetof(Hud, u_372) == 0x372);
-    static_assert(offsetof(Hud, u_373) == 0x373);
-    static_assert(offsetof(Hud, u_374) == 0x374);
-    static_assert(offsetof(Hud, u_375) == 0x375);
-    static_assert(offsetof(Hud, u_376) == 0x376);
-    static_assert(offsetof(Hud, u_377) == 0x377);
-    static_assert(offsetof(Hud, u_378) == 0x378);
-    static_assert(offsetof(Hud, u_379) == 0x379);
-    static_assert(offsetof(Hud, u_37a) == 0x37a);
-    static_assert(offsetof(Hud, u_37b) == 0x37b);
-    static_assert(offsetof(Hud, u_37c) == 0x37c);
-    static_assert(offsetof(Hud, u_37d) == 0x37d);
-    static_assert(offsetof(Hud, u_37e) == 0x37e);
-    static_assert(offsetof(Hud, u_37f) == 0x37f);
-    static_assert(offsetof(Hud, u_380) == 0x380);
-    static_assert(offsetof(Hud, u_381) == 0x381);
-    static_assert(offsetof(Hud, u_382) == 0x382);
-    static_assert(offsetof(Hud, u_383) == 0x383);
-    static_assert(offsetof(Hud, u_384) == 0x384);
-    static_assert(offsetof(Hud, u_385) == 0x385);
-    static_assert(offsetof(Hud, u_386) == 0x386);
-    static_assert(offsetof(Hud, u_387) == 0x387);
-    static_assert(offsetof(Hud, u_388) == 0x388);
-    static_assert(offsetof(Hud, u_389) == 0x389);
-    static_assert(offsetof(Hud, u_38a) == 0x38a);
-    static_assert(offsetof(Hud, u_38b) == 0x38b);
-    static_assert(offsetof(Hud, u_38c) == 0x38c);
-    static_assert(offsetof(Hud, u_38d) == 0x38d);
-    static_assert(offsetof(Hud, u_38e) == 0x38e);
-    static_assert(offsetof(Hud, u_38f) == 0x38f);
-    static_assert(offsetof(Hud, u_390) == 0x390);
-    static_assert(offsetof(Hud, u_391) == 0x391);
-    static_assert(offsetof(Hud, u_392) == 0x392);
-    static_assert(offsetof(Hud, u_393) == 0x393);
-    static_assert(offsetof(Hud, u_394) == 0x394);
-    static_assert(offsetof(Hud, u_395) == 0x395);
-    static_assert(offsetof(Hud, u_396) == 0x396);
-    static_assert(offsetof(Hud, u_397) == 0x397);
-    static_assert(offsetof(Hud, u_398) == 0x398);
-    static_assert(offsetof(Hud, u_399) == 0x399);
-    static_assert(offsetof(Hud, u_39a) == 0x39a);
-    static_assert(offsetof(Hud, u_39b) == 0x39b);
-    static_assert(offsetof(Hud, u_39c) == 0x39c);
-    static_assert(offsetof(Hud, u_39d) == 0x39d);
-    static_assert(offsetof(Hud, u_39e) == 0x39e);
-    static_assert(offsetof(Hud, u_39f) == 0x39f);
-    static_assert(offsetof(Hud, u_3a0) == 0x3a0);
-    static_assert(offsetof(Hud, u_3a1) == 0x3a1);
-    static_assert(offsetof(Hud, u_3a2) == 0x3a2);
-    static_assert(offsetof(Hud, u_3a3) == 0x3a3);
     static_assert(offsetof(Hud, blipGreen) == 0x3a4);
-    static_assert(offsetof(Hud, u_3c4) == 0x3c4);
-    static_assert(offsetof(Hud, u_3c5) == 0x3c5);
-    static_assert(offsetof(Hud, u_3c6) == 0x3c6);
-    static_assert(offsetof(Hud, u_3c7) == 0x3c7);
-    static_assert(offsetof(Hud, u_3c8) == 0x3c8);
-    static_assert(offsetof(Hud, u_3c9) == 0x3c9);
-    static_assert(offsetof(Hud, u_3ca) == 0x3ca);
-    static_assert(offsetof(Hud, u_3cb) == 0x3cb);
-    static_assert(offsetof(Hud, u_3cc) == 0x3cc);
-    static_assert(offsetof(Hud, u_3cd) == 0x3cd);
-    static_assert(offsetof(Hud, u_3ce) == 0x3ce);
-    static_assert(offsetof(Hud, u_3cf) == 0x3cf);
-    static_assert(offsetof(Hud, u_3d0) == 0x3d0);
-    static_assert(offsetof(Hud, u_3d1) == 0x3d1);
-    static_assert(offsetof(Hud, u_3d2) == 0x3d2);
-    static_assert(offsetof(Hud, u_3d3) == 0x3d3);
-    static_assert(offsetof(Hud, u_3d4) == 0x3d4);
-    static_assert(offsetof(Hud, u_3d5) == 0x3d5);
-    static_assert(offsetof(Hud, u_3d6) == 0x3d6);
-    static_assert(offsetof(Hud, u_3d7) == 0x3d7);
-    static_assert(offsetof(Hud, u_3d8) == 0x3d8);
-    static_assert(offsetof(Hud, u_3d9) == 0x3d9);
-    static_assert(offsetof(Hud, u_3da) == 0x3da);
-    static_assert(offsetof(Hud, u_3db) == 0x3db);
-    static_assert(offsetof(Hud, u_3dc) == 0x3dc);
-    static_assert(offsetof(Hud, u_3dd) == 0x3dd);
-    static_assert(offsetof(Hud, u_3de) == 0x3de);
-    static_assert(offsetof(Hud, u_3df) == 0x3df);
-    static_assert(offsetof(Hud, u_3e0) == 0x3e0);
-    static_assert(offsetof(Hud, u_3e1) == 0x3e1);
-    static_assert(offsetof(Hud, u_3e2) == 0x3e2);
-    static_assert(offsetof(Hud, u_3e3) == 0x3e3);
-    static_assert(offsetof(Hud, u_3e4) == 0x3e4);
-    static_assert(offsetof(Hud, u_3e5) == 0x3e5);
-    static_assert(offsetof(Hud, u_3e6) == 0x3e6);
-    static_assert(offsetof(Hud, u_3e7) == 0x3e7);
-    static_assert(offsetof(Hud, u_3e8) == 0x3e8);
-    static_assert(offsetof(Hud, u_3e9) == 0x3e9);
-    static_assert(offsetof(Hud, u_3ea) == 0x3ea);
-    static_assert(offsetof(Hud, u_3eb) == 0x3eb);
-    static_assert(offsetof(Hud, u_3ec) == 0x3ec);
-    static_assert(offsetof(Hud, u_3ed) == 0x3ed);
-    static_assert(offsetof(Hud, u_3ee) == 0x3ee);
-    static_assert(offsetof(Hud, u_3ef) == 0x3ef);
-    static_assert(offsetof(Hud, u_3f0) == 0x3f0);
-    static_assert(offsetof(Hud, u_3f1) == 0x3f1);
-    static_assert(offsetof(Hud, u_3f2) == 0x3f2);
-    static_assert(offsetof(Hud, u_3f3) == 0x3f3);
-    static_assert(offsetof(Hud, u_3f4) == 0x3f4);
-    static_assert(offsetof(Hud, u_3f5) == 0x3f5);
-    static_assert(offsetof(Hud, u_3f6) == 0x3f6);
-    static_assert(offsetof(Hud, u_3f7) == 0x3f7);
-    static_assert(offsetof(Hud, u_3f8) == 0x3f8);
-    static_assert(offsetof(Hud, u_3f9) == 0x3f9);
-    static_assert(offsetof(Hud, u_3fa) == 0x3fa);
-    static_assert(offsetof(Hud, u_3fb) == 0x3fb);
-    static_assert(offsetof(Hud, u_3fc) == 0x3fc);
-    static_assert(offsetof(Hud, u_3fd) == 0x3fd);
-    static_assert(offsetof(Hud, u_3fe) == 0x3fe);
-    static_assert(offsetof(Hud, u_3ff) == 0x3ff);
-    static_assert(offsetof(Hud, u_400) == 0x400);
-    static_assert(offsetof(Hud, u_401) == 0x401);
-    static_assert(offsetof(Hud, u_402) == 0x402);
-    static_assert(offsetof(Hud, u_403) == 0x403);
-    static_assert(offsetof(Hud, u_404) == 0x404);
-    static_assert(offsetof(Hud, u_405) == 0x405);
-    static_assert(offsetof(Hud, u_406) == 0x406);
-    static_assert(offsetof(Hud, u_407) == 0x407);
     static_assert(offsetof(Hud, blipBlue) == 0x408);
-    static_assert(offsetof(Hud, u_428) == 0x428);
-    static_assert(offsetof(Hud, u_429) == 0x429);
-    static_assert(offsetof(Hud, u_42a) == 0x42a);
-    static_assert(offsetof(Hud, u_42b) == 0x42b);
-    static_assert(offsetof(Hud, u_42c) == 0x42c);
-    static_assert(offsetof(Hud, u_42d) == 0x42d);
-    static_assert(offsetof(Hud, u_42e) == 0x42e);
-    static_assert(offsetof(Hud, u_42f) == 0x42f);
-    static_assert(offsetof(Hud, u_430) == 0x430);
-    static_assert(offsetof(Hud, u_431) == 0x431);
-    static_assert(offsetof(Hud, u_432) == 0x432);
-    static_assert(offsetof(Hud, u_433) == 0x433);
-    static_assert(offsetof(Hud, u_434) == 0x434);
-    static_assert(offsetof(Hud, u_435) == 0x435);
-    static_assert(offsetof(Hud, u_436) == 0x436);
-    static_assert(offsetof(Hud, u_437) == 0x437);
-    static_assert(offsetof(Hud, u_438) == 0x438);
-    static_assert(offsetof(Hud, u_439) == 0x439);
-    static_assert(offsetof(Hud, u_43a) == 0x43a);
-    static_assert(offsetof(Hud, u_43b) == 0x43b);
-    static_assert(offsetof(Hud, u_43c) == 0x43c);
-    static_assert(offsetof(Hud, u_43d) == 0x43d);
-    static_assert(offsetof(Hud, u_43e) == 0x43e);
-    static_assert(offsetof(Hud, u_43f) == 0x43f);
-    static_assert(offsetof(Hud, u_440) == 0x440);
-    static_assert(offsetof(Hud, u_441) == 0x441);
-    static_assert(offsetof(Hud, u_442) == 0x442);
-    static_assert(offsetof(Hud, u_443) == 0x443);
-    static_assert(offsetof(Hud, u_444) == 0x444);
-    static_assert(offsetof(Hud, u_445) == 0x445);
-    static_assert(offsetof(Hud, u_446) == 0x446);
-    static_assert(offsetof(Hud, u_447) == 0x447);
-    static_assert(offsetof(Hud, u_448) == 0x448);
-    static_assert(offsetof(Hud, u_449) == 0x449);
-    static_assert(offsetof(Hud, u_44a) == 0x44a);
-    static_assert(offsetof(Hud, u_44b) == 0x44b);
-    static_assert(offsetof(Hud, u_44c) == 0x44c);
-    static_assert(offsetof(Hud, u_44d) == 0x44d);
-    static_assert(offsetof(Hud, u_44e) == 0x44e);
-    static_assert(offsetof(Hud, u_44f) == 0x44f);
-    static_assert(offsetof(Hud, u_450) == 0x450);
-    static_assert(offsetof(Hud, u_451) == 0x451);
-    static_assert(offsetof(Hud, u_452) == 0x452);
-    static_assert(offsetof(Hud, u_453) == 0x453);
-    static_assert(offsetof(Hud, u_454) == 0x454);
-    static_assert(offsetof(Hud, u_455) == 0x455);
-    static_assert(offsetof(Hud, u_456) == 0x456);
-    static_assert(offsetof(Hud, u_457) == 0x457);
-    static_assert(offsetof(Hud, u_458) == 0x458);
-    static_assert(offsetof(Hud, u_459) == 0x459);
-    static_assert(offsetof(Hud, u_45a) == 0x45a);
-    static_assert(offsetof(Hud, u_45b) == 0x45b);
-    static_assert(offsetof(Hud, u_45c) == 0x45c);
-    static_assert(offsetof(Hud, u_45d) == 0x45d);
-    static_assert(offsetof(Hud, u_45e) == 0x45e);
-    static_assert(offsetof(Hud, u_45f) == 0x45f);
-    static_assert(offsetof(Hud, u_460) == 0x460);
-    static_assert(offsetof(Hud, u_461) == 0x461);
-    static_assert(offsetof(Hud, u_462) == 0x462);
-    static_assert(offsetof(Hud, u_463) == 0x463);
-    static_assert(offsetof(Hud, u_464) == 0x464);
-    static_assert(offsetof(Hud, u_465) == 0x465);
-    static_assert(offsetof(Hud, u_466) == 0x466);
-    static_assert(offsetof(Hud, u_467) == 0x467);
-    static_assert(offsetof(Hud, u_468) == 0x468);
-    static_assert(offsetof(Hud, u_469) == 0x469);
-    static_assert(offsetof(Hud, u_46a) == 0x46a);
-    static_assert(offsetof(Hud, u_46b) == 0x46b);
     static_assert(offsetof(Hud, blipBlinkOn) == 0x46c);
-    static_assert(offsetof(Hud, u_48c) == 0x48c);
-    static_assert(offsetof(Hud, u_48d) == 0x48d);
-    static_assert(offsetof(Hud, u_48e) == 0x48e);
-    static_assert(offsetof(Hud, u_48f) == 0x48f);
-    static_assert(offsetof(Hud, u_490) == 0x490);
-    static_assert(offsetof(Hud, u_491) == 0x491);
-    static_assert(offsetof(Hud, u_492) == 0x492);
-    static_assert(offsetof(Hud, u_493) == 0x493);
-    static_assert(offsetof(Hud, u_494) == 0x494);
-    static_assert(offsetof(Hud, u_495) == 0x495);
-    static_assert(offsetof(Hud, u_496) == 0x496);
-    static_assert(offsetof(Hud, u_497) == 0x497);
-    static_assert(offsetof(Hud, u_498) == 0x498);
-    static_assert(offsetof(Hud, u_499) == 0x499);
-    static_assert(offsetof(Hud, u_49a) == 0x49a);
-    static_assert(offsetof(Hud, u_49b) == 0x49b);
-    static_assert(offsetof(Hud, u_49c) == 0x49c);
-    static_assert(offsetof(Hud, u_49d) == 0x49d);
-    static_assert(offsetof(Hud, u_49e) == 0x49e);
-    static_assert(offsetof(Hud, u_49f) == 0x49f);
-    static_assert(offsetof(Hud, u_4a0) == 0x4a0);
-    static_assert(offsetof(Hud, u_4a1) == 0x4a1);
-    static_assert(offsetof(Hud, u_4a2) == 0x4a2);
-    static_assert(offsetof(Hud, u_4a3) == 0x4a3);
-    static_assert(offsetof(Hud, u_4a4) == 0x4a4);
-    static_assert(offsetof(Hud, u_4a5) == 0x4a5);
-    static_assert(offsetof(Hud, u_4a6) == 0x4a6);
-    static_assert(offsetof(Hud, u_4a7) == 0x4a7);
-    static_assert(offsetof(Hud, u_4a8) == 0x4a8);
-    static_assert(offsetof(Hud, u_4a9) == 0x4a9);
-    static_assert(offsetof(Hud, u_4aa) == 0x4aa);
-    static_assert(offsetof(Hud, u_4ab) == 0x4ab);
-    static_assert(offsetof(Hud, u_4ac) == 0x4ac);
-    static_assert(offsetof(Hud, u_4ad) == 0x4ad);
-    static_assert(offsetof(Hud, u_4ae) == 0x4ae);
-    static_assert(offsetof(Hud, u_4af) == 0x4af);
-    static_assert(offsetof(Hud, u_4b0) == 0x4b0);
-    static_assert(offsetof(Hud, u_4b1) == 0x4b1);
-    static_assert(offsetof(Hud, u_4b2) == 0x4b2);
-    static_assert(offsetof(Hud, u_4b3) == 0x4b3);
-    static_assert(offsetof(Hud, u_4b4) == 0x4b4);
-    static_assert(offsetof(Hud, u_4b5) == 0x4b5);
-    static_assert(offsetof(Hud, u_4b6) == 0x4b6);
-    static_assert(offsetof(Hud, u_4b7) == 0x4b7);
-    static_assert(offsetof(Hud, u_4b8) == 0x4b8);
-    static_assert(offsetof(Hud, u_4b9) == 0x4b9);
-    static_assert(offsetof(Hud, u_4ba) == 0x4ba);
-    static_assert(offsetof(Hud, u_4bb) == 0x4bb);
-    static_assert(offsetof(Hud, u_4bc) == 0x4bc);
-    static_assert(offsetof(Hud, u_4bd) == 0x4bd);
-    static_assert(offsetof(Hud, u_4be) == 0x4be);
-    static_assert(offsetof(Hud, u_4bf) == 0x4bf);
-    static_assert(offsetof(Hud, u_4c0) == 0x4c0);
-    static_assert(offsetof(Hud, u_4c1) == 0x4c1);
-    static_assert(offsetof(Hud, u_4c2) == 0x4c2);
-    static_assert(offsetof(Hud, u_4c3) == 0x4c3);
-    static_assert(offsetof(Hud, u_4c4) == 0x4c4);
-    static_assert(offsetof(Hud, u_4c5) == 0x4c5);
-    static_assert(offsetof(Hud, u_4c6) == 0x4c6);
-    static_assert(offsetof(Hud, u_4c7) == 0x4c7);
-    static_assert(offsetof(Hud, u_4c8) == 0x4c8);
-    static_assert(offsetof(Hud, u_4c9) == 0x4c9);
-    static_assert(offsetof(Hud, u_4ca) == 0x4ca);
-    static_assert(offsetof(Hud, u_4cb) == 0x4cb);
-    static_assert(offsetof(Hud, u_4cc) == 0x4cc);
-    static_assert(offsetof(Hud, u_4cd) == 0x4cd);
-    static_assert(offsetof(Hud, u_4ce) == 0x4ce);
-    static_assert(offsetof(Hud, u_4cf) == 0x4cf);
     static_assert(offsetof(Hud, blipBlinkCounter) == 0x4d0);
-    static_assert(offsetof(Hud, u_4f0) == 0x4f0);
-    static_assert(offsetof(Hud, u_4f1) == 0x4f1);
-    static_assert(offsetof(Hud, u_4f2) == 0x4f2);
-    static_assert(offsetof(Hud, u_4f3) == 0x4f3);
-    static_assert(offsetof(Hud, u_4f4) == 0x4f4);
-    static_assert(offsetof(Hud, u_4f5) == 0x4f5);
-    static_assert(offsetof(Hud, u_4f6) == 0x4f6);
-    static_assert(offsetof(Hud, u_4f7) == 0x4f7);
-    static_assert(offsetof(Hud, u_4f8) == 0x4f8);
-    static_assert(offsetof(Hud, u_4f9) == 0x4f9);
-    static_assert(offsetof(Hud, u_4fa) == 0x4fa);
-    static_assert(offsetof(Hud, u_4fb) == 0x4fb);
-    static_assert(offsetof(Hud, u_4fc) == 0x4fc);
-    static_assert(offsetof(Hud, u_4fd) == 0x4fd);
-    static_assert(offsetof(Hud, u_4fe) == 0x4fe);
-    static_assert(offsetof(Hud, u_4ff) == 0x4ff);
-    static_assert(offsetof(Hud, u_500) == 0x500);
-    static_assert(offsetof(Hud, u_501) == 0x501);
-    static_assert(offsetof(Hud, u_502) == 0x502);
-    static_assert(offsetof(Hud, u_503) == 0x503);
-    static_assert(offsetof(Hud, u_504) == 0x504);
-    static_assert(offsetof(Hud, u_505) == 0x505);
-    static_assert(offsetof(Hud, u_506) == 0x506);
-    static_assert(offsetof(Hud, u_507) == 0x507);
-    static_assert(offsetof(Hud, u_508) == 0x508);
-    static_assert(offsetof(Hud, u_509) == 0x509);
-    static_assert(offsetof(Hud, u_50a) == 0x50a);
-    static_assert(offsetof(Hud, u_50b) == 0x50b);
-    static_assert(offsetof(Hud, u_50c) == 0x50c);
-    static_assert(offsetof(Hud, u_50d) == 0x50d);
-    static_assert(offsetof(Hud, u_50e) == 0x50e);
-    static_assert(offsetof(Hud, u_50f) == 0x50f);
-    static_assert(offsetof(Hud, u_510) == 0x510);
-    static_assert(offsetof(Hud, u_511) == 0x511);
-    static_assert(offsetof(Hud, u_512) == 0x512);
-    static_assert(offsetof(Hud, u_513) == 0x513);
-    static_assert(offsetof(Hud, u_514) == 0x514);
-    static_assert(offsetof(Hud, u_515) == 0x515);
-    static_assert(offsetof(Hud, u_516) == 0x516);
-    static_assert(offsetof(Hud, u_517) == 0x517);
-    static_assert(offsetof(Hud, u_518) == 0x518);
-    static_assert(offsetof(Hud, u_519) == 0x519);
-    static_assert(offsetof(Hud, u_51a) == 0x51a);
-    static_assert(offsetof(Hud, u_51b) == 0x51b);
-    static_assert(offsetof(Hud, u_51c) == 0x51c);
-    static_assert(offsetof(Hud, u_51d) == 0x51d);
-    static_assert(offsetof(Hud, u_51e) == 0x51e);
-    static_assert(offsetof(Hud, u_51f) == 0x51f);
-    static_assert(offsetof(Hud, u_520) == 0x520);
-    static_assert(offsetof(Hud, u_521) == 0x521);
-    static_assert(offsetof(Hud, u_522) == 0x522);
-    static_assert(offsetof(Hud, u_523) == 0x523);
-    static_assert(offsetof(Hud, u_524) == 0x524);
-    static_assert(offsetof(Hud, u_525) == 0x525);
-    static_assert(offsetof(Hud, u_526) == 0x526);
-    static_assert(offsetof(Hud, u_527) == 0x527);
-    static_assert(offsetof(Hud, u_528) == 0x528);
-    static_assert(offsetof(Hud, u_529) == 0x529);
-    static_assert(offsetof(Hud, u_52a) == 0x52a);
-    static_assert(offsetof(Hud, u_52b) == 0x52b);
-    static_assert(offsetof(Hud, u_52c) == 0x52c);
-    static_assert(offsetof(Hud, u_52d) == 0x52d);
-    static_assert(offsetof(Hud, u_52e) == 0x52e);
-    static_assert(offsetof(Hud, u_52f) == 0x52f);
-    static_assert(offsetof(Hud, u_530) == 0x530);
-    static_assert(offsetof(Hud, u_531) == 0x531);
-    static_assert(offsetof(Hud, u_532) == 0x532);
-    static_assert(offsetof(Hud, u_533) == 0x533);
     static_assert(offsetof(Hud, blipShown) == 0x534);
-    static_assert(offsetof(Hud, u_598) == 0x598);
-    static_assert(offsetof(Hud, u_599) == 0x599);
-    static_assert(offsetof(Hud, u_59a) == 0x59a);
-    static_assert(offsetof(Hud, u_59b) == 0x59b);
+    static_assert(offsetof(Hud, frameClear0) == 0x598);
+    static_assert(offsetof(Hud, frameClear1) == 0x599);
+    static_assert(offsetof(Hud, frameClear2) == 0x59a);
+    static_assert(offsetof(Hud, frameClear3) == 0x59b);
     static_assert(offsetof(Hud, carBlipShown) == 0x59c);
     static_assert(offsetof(Hud, carBlipRed) == 0x59d);
     static_assert(offsetof(Hud, carBlipGreen) == 0x59e);
@@ -1160,28 +180,13 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, healthBarGreen) == 0x5c4);
     static_assert(offsetof(Hud, healthBarBlue) == 0x5c8);
     static_assert(offsetof(Hud, healthBarBlack) == 0x5cc);
-    static_assert(offsetof(Hud, u_5d0) == 0x5d0);
+    static_assert(offsetof(Hud, barFlagsEnd) == 0x5d0);
     static_assert(offsetof(Hud, specialAimCs) == 0x5d4);
     static_assert(offsetof(Hud, specialMarkerCs) == 0x5d8);
     static_assert(offsetof(Hud, spectreLockOnCs) == 0x5dc);
     static_assert(offsetof(Hud, vehicle) == 0x5e0);
     static_assert(offsetof(Hud, blipType) == 0x5e4);
-    static_assert(offsetof(Hud, radarBlink0State) == 0x774);
-    static_assert(offsetof(Hud, radarBlink1State) == 0x77c);
-    static_assert(offsetof(Hud, radarBlink2State) == 0x784);
-    static_assert(offsetof(Hud, radarBlink3State) == 0x78c);
-    static_assert(offsetof(Hud, radarBlink4State) == 0x794);
-    static_assert(offsetof(Hud, radarBlink5State) == 0x79c);
-    static_assert(offsetof(Hud, radarBlink5Start) == 0x7a0);
-    static_assert(offsetof(Hud, radarBlink6State) == 0x7a4);
-    static_assert(offsetof(Hud, radarBlink7State) == 0x7ac);
-    static_assert(offsetof(Hud, radarBlink8State) == 0x7b4);
-    static_assert(offsetof(Hud, radarBlink8Start) == 0x7b8);
-    static_assert(offsetof(Hud, radarBlink9State) == 0x7bc);
-    static_assert(offsetof(Hud, radarBlink10State) == 0x7c4);
-    static_assert(offsetof(Hud, radarBlink11State) == 0x7cc);
-    static_assert(offsetof(Hud, radarBlink12State) == 0x7d4);
-    static_assert(offsetof(Hud, radarBlink13State) == 0x7dc);
+    static_assert(offsetof(Hud, radarBlinks) == 0x774);
     static_assert(offsetof(Hud, hudSoundWarningHandle) == 0x7e4);
     static_assert(offsetof(Hud, hudSoundSkillCycleHandle) == 0x7ec);
     static_assert(offsetof(Hud, hudSoundStartField) == 0x7f4);
@@ -1227,7 +232,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, enemiesTensDialAngle) == 0x8d0);
     static_assert(offsetof(Hud, closestEnemy) == 0x8d4);
     static_assert(offsetof(Hud, overheatElement) == 0x8d8);
-    static_assert(offsetof(Hud, u_8dc) == 0x8dc);
+    static_assert(offsetof(Hud, element1f51) == 0x8dc);
     static_assert(offsetof(Hud, weaponDisplay) == 0x8e0);
     static_assert(offsetof(Hud, weaponRows) == 0x8e4);
     static_assert(offsetof(Hud, weaponIcon) == 0x95c);

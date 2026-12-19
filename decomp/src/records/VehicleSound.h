@@ -22,8 +22,8 @@ namespace tmb::decomp::records
         uint32_t soundContactStamp;              // +0x18 VehicleSound +0x18; stamp for the +0x34 contact loop (playVehicleCollision)
         uint32_t soundExplosionStamp;            // +0x1c VehicleSound +0x1c; last explosion field (playVehicleExplosion)
         uint32_t soundEngineCheckCountdown;      // +0x20 VehicleSound +0x20; countdown to check the engine loop (60 / 20)
-        uint32_t u_24;                           // +0x24
-        uint32_t u_28;                           // +0x28
+        uint32_t soundInitZero24;                // +0x24 VehicleSound +0x24: cleared by initVehicleSound; no reader seen
+        uint32_t soundOutOfTurboState;           // +0x28 VehicleSound +0x28; last updateOutOfTurboSound state (cleared by initVehicleSound)
         uint8_t pad1[0x4];
         uint32_t soundMinionLevelLoop;           // +0x30 VehicleSound +0x30; gLevelBank sound 1 loop (minion, level 0xe)
         uint32_t soundContactLoop;               // +0x34 VehicleSound +0x34; contact loop handle (minion/roof)
@@ -66,7 +66,7 @@ namespace tmb::decomp::records
         uint32_t soundIdleAnimInterval;          // +0xd0 VehicleSound +0xd0; mathfRand(30, 60) seconds
         uint32_t soundSemiHitStamp;              // +0xd4 VehicleSound +0xd4; semi special collision sound stamp (60 fields)
         uint32_t soundIdleAnimArmed;             // +0xd8 VehicleSound +0xd8; kind 0xe0 idle animation sound armed
-        uint32_t u_dc;                           // +0xdc
+        uint32_t soundInitZeroDc;                // +0xdc VehicleSound +0xdc: cleared by initVehicleSound; no reader seen
         uint8_t pad3[0x4];
         uint32_t soundAxleSmashStamp;            // +0xe4 VehicleSound +0xe4; last axle smash field
         uint32_t soundFenceStamp;                // +0xe8 VehicleSound +0xe8; last fence touch field
@@ -96,8 +96,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(VehicleSound, soundContactStamp) == 0x18);
     static_assert(offsetof(VehicleSound, soundExplosionStamp) == 0x1c);
     static_assert(offsetof(VehicleSound, soundEngineCheckCountdown) == 0x20);
-    static_assert(offsetof(VehicleSound, u_24) == 0x24);
-    static_assert(offsetof(VehicleSound, u_28) == 0x28);
+    static_assert(offsetof(VehicleSound, soundInitZero24) == 0x24);
+    static_assert(offsetof(VehicleSound, soundOutOfTurboState) == 0x28);
     static_assert(offsetof(VehicleSound, soundMinionLevelLoop) == 0x30);
     static_assert(offsetof(VehicleSound, soundContactLoop) == 0x34);
     static_assert(offsetof(VehicleSound, soundRoofLoop) == 0x38);
@@ -138,7 +138,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(VehicleSound, soundIdleAnimInterval) == 0xd0);
     static_assert(offsetof(VehicleSound, soundSemiHitStamp) == 0xd4);
     static_assert(offsetof(VehicleSound, soundIdleAnimArmed) == 0xd8);
-    static_assert(offsetof(VehicleSound, u_dc) == 0xdc);
+    static_assert(offsetof(VehicleSound, soundInitZeroDc) == 0xdc);
     static_assert(offsetof(VehicleSound, soundAxleSmashStamp) == 0xe4);
     static_assert(offsetof(VehicleSound, soundFenceStamp) == 0xe8);
     static_assert(offsetof(VehicleSound, soundCloakStamp) == 0xec);

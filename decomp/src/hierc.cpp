@@ -2239,7 +2239,7 @@ afterPlightIsActive2:
         call.leave(v1, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[62]);
         goto tree2;
     }
-    call.leave(v0, as<HierCsPool>(call.reg(v1))->u_0);
+    call.leave(v0, as<HierCsPool>(call.reg(v1))->epNode);
     if (call.reg64(v0) == 0)
     {
         call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
@@ -2263,7 +2263,7 @@ tree2:
         call.leave(v1, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[63]);
         goto tree3;
     }
-    call.leave(v0, as<HierCsPool>(call.reg(v1))->u_0);
+    call.leave(v0, as<HierCsPool>(call.reg(v1))->epNode);
     if (call.reg64(v0) == 0)
     {
         call.leave(v1, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[63]);
@@ -2287,7 +2287,7 @@ tree3:
         call.leave(v0, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[60]);
         goto root;
     }
-    call.leave(v0, as<HierCsPool>(call.reg(v1))->u_0);
+    call.leave(v0, as<HierCsPool>(call.reg(v1))->epNode);
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, as<GameData>(call.reg(a0) - 0x26c610)->worldCtx[60]);
@@ -2328,7 +2328,7 @@ afterHierCsGetList:
     f[20] = call.reg(at);
     call.leave(v0, call.reg(v0) << (call.reg(view) & 31u));
     call.leave64(s2, ~(0 | call.reg64(v0)));
-    call.leave(v0, as<HierCsPool>(call.reg(s0))->u_c);
+    call.leave(v0, as<HierCsPool>(call.reg(s0))->drawMe);
 nextCsObject:
     if (call.reg64(v0) == 0)
     {
@@ -2401,7 +2401,7 @@ nextAlphaEntry:
     call.leave(v0, call.reg(t0) + 0xa78);
     call.move(s3, a2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, as<HierAlpList>(call.reg(v0))->u_0);
+    call.leave(v1, as<HierAlpList>(call.reg(v0))->object);
     call.leave(a0, call.read<uint16_t>((call.reg(v1) + 0x5a)));
     call.leave(s0, 0);
     if (call.reg64(a0) == 0)
@@ -2412,7 +2412,7 @@ nextTexture:
     call.leave(a1, call.reg(s0) << 4);
     call.leave(v0, call.reg(t0) + call.reg(a2));
     call.leave(a3, call.reg(a2) + call.reg(t0));
-    call.leave(v1, as<HierAlpList>(call.reg(v0))->u_8);
+    call.leave(v1, as<HierAlpList>(call.reg(v0))->packetSlots);
     call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
     call.leave(v1, call.reg(v1) + call.reg(a1));
     call.write<uint32_t>(call.sp() + 8, call.reg(v1));
@@ -2430,11 +2430,11 @@ afterOverrideTexture:
     goto textureDone;
 objectTexture:
     call.leave(a1, 0x30);
-    call.leave(a3, as<HierAlpList>(call.reg(a3))->u_0);
+    call.leave(a3, as<HierAlpList>(call.reg(a3))->object);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
     call.leave(v0, call.reg(t0) + call.reg(a2));
     call.leave(v1, call.reg(s0) << 1);
-    call.leave(t0, as<HierAlpList>(call.reg(v0))->u_4);
+    call.leave(t0, as<HierAlpList>(call.reg(v0))->textureRecords);
     call.leave(a3, call.reg(a3) + call.reg(v1));
     call.move(a2, sp);
     call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0x50)));
@@ -2447,7 +2447,7 @@ textureDone:
     call.leave(v0, call.reg(t0) + 0xa78);
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(a0, as<HierAlpList>(call.reg(v0))->u_0);
+    call.leave(a0, as<HierAlpList>(call.reg(v0))->object);
     call.leave(v1, call.read<uint16_t>((call.reg(a0) + 0x5a)));
     call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(t0, call.reg(t0) + 0xa78);
@@ -4172,7 +4172,7 @@ lightFlag:
         call.leave(a1, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[2]);
         goto tree2;
     }
-    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_0);
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->epNode);
     if (call.reg64(v0) == 0)
     {
         call.leave(a1, call.read<uint32_t>(call.reg(a0) + 8));
@@ -4196,7 +4196,7 @@ tree2:
         call.leave(a1, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[3]);
         goto tree3;
     }
-    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_0);
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->epNode);
     if (call.reg64(v0) == 0)
     {
         call.leave(a1, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[3]);
@@ -4220,7 +4220,7 @@ tree3:
         call.leave(v0, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[0]);
         goto root;
     }
-    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_0);
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->epNode);
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, as<GameData>(call.reg(a0) - 0x26c520)->worldCtx[0]);
@@ -4261,17 +4261,17 @@ gotList:
     f[20] = call.reg(at);
     call.leave(v0, call.reg(v0) << (call.reg(s4) & 31u));
     call.leave64(s1, ~(0 | call.reg64(v0)));
-    call.leave(v0, as<HierCsPool>(call.reg(s0))->u_c);
+    call.leave(v0, as<HierCsPool>(call.reg(s0))->drawMe);
 node:
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, as<HierCsPool>(call.reg(s0))->u_90);
+        call.leave(s0, as<HierCsPool>(call.reg(s0))->next);
         goto nextNode;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     if (call.reg64(v0) == 0)
     {
-        call.leave(s0, as<HierCsPool>(call.reg(s0))->u_90);
+        call.leave(s0, as<HierCsPool>(call.reg(s0))->next);
         goto nextNode;
     }
     call.move(a0, s0);
@@ -4334,7 +4334,7 @@ bin:
     call.leave(v0, call.reg(a3) + 0xa78);
     call.move(s2, a2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, as<HierAlpList>(call.reg(v0))->u_0);
+    call.leave(v1, as<HierAlpList>(call.reg(v0))->object);
     call.leave(a0, call.read<uint16_t>((call.reg(v1) + 0x5a)));
     call.leave(s0, 0);
     if (call.reg64(a0) == 0)
@@ -4345,7 +4345,7 @@ texture:
     call.leave(a1, call.reg(s0) << 4);
     call.leave(v0, call.reg(t0) + call.reg(a2));
     call.leave(a3, call.reg(a2) + call.reg(t0));
-    call.leave(v1, as<HierAlpList>(call.reg(v0))->u_8);
+    call.leave(v1, as<HierAlpList>(call.reg(v0))->packetSlots);
     call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
     call.leave(v1, call.reg(v1) + call.reg(a1));
     call.write<uint32_t>(call.sp() + 8, call.reg(v1));
@@ -4363,11 +4363,11 @@ gotTexture:
     goto nextTexture;
 textureById:
     call.leave(a1, 0x30);
-    call.leave(a3, as<HierAlpList>(call.reg(a3))->u_0);
+    call.leave(a3, as<HierAlpList>(call.reg(a3))->object);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
     call.leave(v0, call.reg(t0) + call.reg(a2));
     call.leave(v1, call.reg(s0) << 1);
-    call.leave(t0, as<HierAlpList>(call.reg(v0))->u_4);
+    call.leave(t0, as<HierAlpList>(call.reg(v0))->textureRecords);
     call.leave(a3, call.reg(a3) + call.reg(v1));
     call.move(a2, sp);
     call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0x50)));
@@ -4380,7 +4380,7 @@ nextTexture:
     call.leave(v0, call.reg(a3) + 0xa78);
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(a0, as<HierAlpList>(call.reg(v0))->u_0);
+    call.leave(a0, as<HierAlpList>(call.reg(v0))->object);
     call.leave(v1, call.read<uint16_t>((call.reg(a0) + 0x5a)));
     call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(t0, call.reg(a3) + 0xa78);

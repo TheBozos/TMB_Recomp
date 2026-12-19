@@ -15,42 +15,42 @@ namespace tmb::decomp::records
     {
         union
         {
-            uint8_t u_0[16];                     // +0x0
+            uint8_t dmaTag[16];                  // +0x0 quadword 0: the DMA tag (cleared, then word 0 = 0x70000002: END, 2 quadwords)
             struct
             {
-                uint32_t u_0Word;                // +0x0 its bytes +0..+3 read alone
+                uint32_t dmaTagWord;             // +0x0 the tag's low word (0x70000002)
             };
         };
         union
         {
-            uint8_t u_10[16];                    // +0x10
+            uint8_t gifTag[16];                  // +0x10 quadword 1: the GIF tag
             struct
             {
-                uint32_t u_10Word;               // +0x10 its bytes +0..+3 read alone
-                uint32_t u_10Word4;              // +0x14 its bytes +4..+7 read alone
-                uint64_t u_10Dword8;             // +0x18 its bytes +8..+15 read alone
+                uint32_t gifTagLow;              // +0x10 its word 0: NLOOP 1 | EOP (0x8001)
+                uint32_t gifTagHigh;             // +0x14 its word 1: NREG 1 (0x10000000)
+                uint64_t gifTagRegs;             // +0x18 its doubleword 1: REGS = 0xe (A+D)
             };
         };
         union
         {
-            uint8_t u_20[16];                    // +0x20
+            uint8_t scanMskPair[16];             // +0x20 quadword 2: the A+D pair
             struct
             {
-                uint8_t u_20Byte;                // +0x20 its bytes +0..+0 read alone
+                uint8_t scanMskValue;            // +0x20 the data's low byte: SCANMSK = the field parity (2 or 3), rewritten each frame by uiMain
                 uint8_t vpad0[0x7];
-                uint64_t u_20Dword8;             // +0x28 its bytes +8..+15 read alone
+                uint64_t scanMskAddr;            // +0x28 the register address: 0x22 (SCANMSK)
             };
         };
     };
 #pragma pack(pop)
     static_assert(sizeof(DmaScanMsk_999) == 0x30);
-    static_assert(offsetof(DmaScanMsk_999, u_0) == 0x0);
-    static_assert(offsetof(DmaScanMsk_999, u_0Word) == 0x0);
-    static_assert(offsetof(DmaScanMsk_999, u_10) == 0x10);
-    static_assert(offsetof(DmaScanMsk_999, u_10Word) == 0x10);
-    static_assert(offsetof(DmaScanMsk_999, u_10Word4) == 0x14);
-    static_assert(offsetof(DmaScanMsk_999, u_10Dword8) == 0x18);
-    static_assert(offsetof(DmaScanMsk_999, u_20) == 0x20);
-    static_assert(offsetof(DmaScanMsk_999, u_20Byte) == 0x20);
-    static_assert(offsetof(DmaScanMsk_999, u_20Dword8) == 0x28);
+    static_assert(offsetof(DmaScanMsk_999, dmaTag) == 0x0);
+    static_assert(offsetof(DmaScanMsk_999, dmaTagWord) == 0x0);
+    static_assert(offsetof(DmaScanMsk_999, gifTag) == 0x10);
+    static_assert(offsetof(DmaScanMsk_999, gifTagLow) == 0x10);
+    static_assert(offsetof(DmaScanMsk_999, gifTagHigh) == 0x14);
+    static_assert(offsetof(DmaScanMsk_999, gifTagRegs) == 0x18);
+    static_assert(offsetof(DmaScanMsk_999, scanMskPair) == 0x20);
+    static_assert(offsetof(DmaScanMsk_999, scanMskValue) == 0x20);
+    static_assert(offsetof(DmaScanMsk_999, scanMskAddr) == 0x28);
 }

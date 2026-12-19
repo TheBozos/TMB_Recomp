@@ -1,0 +1,21 @@
+# CorpseSlot: one corpse of CorpseStrategy's corpse pool (CorpseStrategy::Corpse, 0x4e0 bytes): a RigidBody at +0, the hd test points at +0x140, the rest timer.
+instances 0 4e0 0
+0 uint32_t invMass (float) RigidBody: 1 / mass (initCylindrical)
+20 uint32_t invInertiaX (float) RigidBody: inverse inertia tensor diagonal x (setTensor)
+24 uint32_t invInertiaY (float) inverse inertia y
+28 uint32_t invInertiaZ (float) inverse inertia z
+30 uint32_t frame RigidBody frame: the ped's cs (Corpse::init), its +0x10 position, +0x20 matrix
+b0 uint32_t velocityX (float) RigidBody velocity; squared speed over 24 plays playPedImpactSound (Corpse::update)
+b4 uint32_t velocityY (float) velocity y
+b8 uint32_t velocityZ (float) velocity z
+c0 float spinX RigidBody angular velocity; squared over 64 scaled by 0.85 (Corpse::update)
+c4 float spinY angular velocity y
+c8 float spinZ angular velocity z
+140 uint32_t testModel cs for hdCsTest of the test points (Corpse::init: the ped's cs)
+144 uint32_t testPointCount test points (6 at Corpse::init) and hit results
+array 148 uint8_t pointActive 50  # per test point: hit flag (cleared at Corpse::init; as Vehicle +0x788)
+array 17a uint8_t pointSkidPlate 50  # per test point: second flag (cleared at Corpse::init; as Vehicle +0x7ba)
+member 1b0 TestPoint 50 testPoints  # test points (6 set by Corpse::init from +0x1b0; hd reads them via hdCsTestPts)
+4d0 int32_t restTicks updates lying still: counted up under speed squared 1.7, down otherwise; resting above 20 (isResting)
+4d4 uint32_t lastImpactField timerGetFieldCount at the last impact sound (takeHit, Corpse::update: 36 fields apart)
+4d8 uint32_t screaming set while the ambient scream follows this corpse (Corpse::update)

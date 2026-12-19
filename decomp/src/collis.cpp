@@ -636,7 +636,7 @@ TMB_ROUTINE(0x11b4f0, "collisCheckCar2CarRollover__7VehiclefP7Vehicle", calls, n
         call.leave(v0, as<Vehicle>(call.reg(s0))->cs);
         call.leave(a0, sp);
         f[0] = as<Vehicle>(call.reg(s1))->driveAnglesWord8;
-        f[1] = as<HierCsPool>(call.reg(v0))->u_60Word8;
+        f[1] = as<HierCsPool>(call.reg(v0))->yaw;
         f[0] = bozo::fsub(ctx, f[0], f[1]);
         call.write<uint32_t>(sp, f[0]);
         if (call.callGuest(8, kBoundFAngle, kBounded))
@@ -975,7 +975,7 @@ TMB_ROUTINE(0x119f88, "collisCheckSolidAICollision__7VehicleP8_fvector", calls, 
             return finish();
         call.leave(v0, 0x150560);
         call.leave(v1, call.reg(v1) + call.reg(v0));
-        const int32_t count = as<TheGame>(call.reg(v1) - 0x150560)->u_150574;
+        const int32_t count = as<TheGame>(call.reg(v1) - 0x150560)->hitInfoCount14;
         call.leave(v0, count < 16);
         if (count != 0 && call.reg64(v0) != 0)
         {
@@ -3415,19 +3415,19 @@ L_11b694:
         return;
 afterFptodp4:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->u_6c0);
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblSpinout009);
     call.move(a0, v0);
     if (call.callGuest(8, kDpmul, kAfterDpmul4))
         return;
 afterDpmul4:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->u_6c8);
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblSpinoutQuarterPi);
     call.move(a0, v0);
     if (call.callGuest(8, kDpdiv, kAfterDpdiv2))
         return;
 afterDpdiv2:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->u_6d0);
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblSpinout090);
     call.move(a0, v0);
     if (call.callGuest(8, kDpadd, kAfterDpadd2))
         return;
@@ -3458,7 +3458,7 @@ afterFptodp5:
         return;
 afterFptodp6:
     call.leave(at, 0x4e0000);
-    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->u_6d8);
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblSpinout020);
     call.move(a0, v0);
     if (call.callGuest(8, kDpmul, kAfterDpmul5))
         return;
@@ -3501,7 +3501,7 @@ L_11b774:
         goto L_11b7b4;
     call.leave(v0, as<Vehicle>(call.reg(s2))->cs);
     f[2] = as<Vehicle>(call.reg(s2))->yawRateBase;
-    f[0] = as<HierCsPool>(call.reg(v0))->u_40Word8;
+    f[0] = as<HierCsPool>(call.reg(v0))->m22;
     f[1] = 0;
     f[0] = bozo::fmul(ctx, f[2], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[1]));
@@ -4730,7 +4730,7 @@ TMB_ROUTINE(0x1177a0, "collisCheckTires__7Vehicle", calls, none)
     call.move(s0, a0);
     call.leave(a0, as<Vehicle>(call.reg(s0))->cs);
     call.leave(v0, as<Vehicle>(call.reg(s0))->tireTestOnly);
-    call.leave(v1, as<HierCsPool>(call.reg(a0))->u_c);
+    call.leave(v1, as<HierCsPool>(call.reg(a0))->drawMe);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v1));
     if (call.reg64(v0) == 0)
         goto tenPoints;
@@ -6172,7 +6172,7 @@ dispatchCode4000:
     as<TheGame>(call.reg(s0) - 0x150560)->hitInfoByWeapon = 0;
     call.leave(a3, as<Vehicle>(call.reg(s1))->ownerId);
     as<TheGame>(call.reg(s0) - 0x150560)->hitInfoFrom = call.reg(s2);
-    as<TheGame>(call.reg(s0) - 0x150560)->u_150564 = call.reg(s2);
+    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoSource = call.reg(s2);
     call.leave(a0, sdata->interactives);
     call.leave(t0, as<Vehicle>(call.reg(s2) - 0x1150)->hitResults[25].handle);
     if (call.callGuest(8, kDispatchHit, kResultDropped)) return;
@@ -7428,7 +7428,7 @@ spinScale:
     if (call.callGuest(8, kFloatToDouble, kSpinDouble)) return;
 spinDouble:
     call.leave(at, 0x4e0000); // 7.16317e-39f
-    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->u_610);
+    call.leave64(a1, as<GameConst>(call.reg(at) + 0x4780)->dblBodyResult015);
     call.move(a0, v0);
     if (call.callGuest(8, kDoubleMul, kSpinScaled)) return;
 spinScaled:
@@ -8388,7 +8388,7 @@ hitLocated:
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + 0x4d70);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<GameConst>(call.reg(v1) - 0x5f8)->u_5f8);
+    call.leave(a0, as<GameConst>(call.reg(v1) - 0x5f8)->jtCollisAverageEnv);
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x1190e8: goto location1; case 0x1190f0: goto location2; case 0x1190fc: goto location3; case 0x119104: goto location4; case 0x119110: goto location5; case 0x11911c: goto location6; case 0x119124: goto location7; case 0x119130: goto location8; default: break; }
@@ -10453,7 +10453,7 @@ tireTurned:
 tirePlaced:
     f[2] = as<Vehicle>(call.reg(s1) - 0x1a90)->tires[0].positionZ;
     call.leave(v0, as<Vehicle>(call.reg(s1) - 0x1a90)->tires[0].inAir);
-    as<Vehicle>(call.reg(s1) - 0x1a90)->tires[0].u_70 = f[2];
+    as<Vehicle>(call.reg(s1) - 0x1a90)->tires[0].placedZ = f[2];
     if (call.reg64(v0) == 0)
         goto tireDown;
     f[1] = as<Vehicle>(call.reg(s1) - 0x1a90)->tires[0].fallDrop;
@@ -10462,10 +10462,10 @@ tirePlaced:
     f[2] = bozo::fadd(ctx, f[2], f[1]);
     call.leave(v0, as<Vehicle>(call.reg(s0))->cs);
     f[1] = bozo::fmul(ctx, f[1], f[0]);
-    as<Vehicle>(call.reg(s1) - 0x1a90)->tires[0].u_70 = f[2];
-    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word8;
+    as<Vehicle>(call.reg(s1) - 0x1a90)->tires[0].placedZ = f[2];
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
 tireDown:
     f[0] = call.read<uint32_t>(0x4f77cc); // -1.1f
     call.move(a2, fp);

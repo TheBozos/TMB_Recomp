@@ -13,45 +13,45 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct HdCurStack
     {
-        uint32_t u_0;                            // +0x0
-        uint32_t u_4;                            // +0x4
-        uint32_t u_8;                            // +0x8
+        uint32_t fromX;                          // +0x0 (float) +0x0: first float of the entry's leading vector, read with +0x4/+0x8 by bspVecTestIn; no writer seen
+        uint32_t fromY;                          // +0x4 (float) +0x4 (bspVecTestIn)
+        uint32_t fromZ;                          // +0x8 (float) +0x8 (bspVecTestIn)
         uint8_t pad0[0x4];
         union
         {
-            uint8_t u_10[16];                    // +0x10
+            uint8_t point[16];                   // +0x10 +0x10: the current test point (16 bytes, lq/sq; = hdTestPt on reset, offset by point nodes; hdPush/hdPop copy it)
             struct
             {
-                uint32_t u_10Word;               // +0x10 its bytes +0..+3 read alone
-                uint32_t u_10Word4;              // +0x14 its bytes +4..+7 read alone
-                uint32_t u_10Word8;              // +0x18 its bytes +8..+11 read alone
+                uint32_t pointX;                 // +0x10 (float) point x (hdHier point offsets, bspVecTestIn)
+                uint32_t pointY;                 // +0x14 (float) point y
+                uint32_t pointZ;                 // +0x18 (float) point z
             };
         };
         uint8_t pad1[0x8];
         union
         {
-            uint64_t u_28;                       // +0x28
+            uint64_t nodeFields;                 // +0x28 +0x28: the kept node's word fields (bits 18..31 to bits 32..45, bits 7..17 to bits 16..26), u16 +0x28 the matrix index; reset with 0x10000 (hdHier, hdPush, hdPop)
             struct
             {
-                uint16_t u_28Half;               // +0x28 its bytes +0..+1 read alone
+                uint16_t matrixIndex;            // +0x28 u16 +0x28: matrix stack index (grid walk; hdPush/hdPop)
                 uint8_t vpad0[0x2];
-                uint32_t u_28Word4;              // +0x2c its bytes +4..+7 read alone
+                uint32_t nodeId;                 // +0x2c +0x2c: bits 32..45 of nodeFields, the node word's id (bits 18..31); surface code of a hit
             };
         };
-        uint32_t u_30;                           // +0x30
+        uint32_t animInst;                       // +0x30 +0x30: _animCharInstance * of the walk (type 25 nodes set it; hdPush/hdPop copy it)
         uint8_t pad2[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(HdCurStack) == 0x40);
-    static_assert(offsetof(HdCurStack, u_0) == 0x0);
-    static_assert(offsetof(HdCurStack, u_4) == 0x4);
-    static_assert(offsetof(HdCurStack, u_8) == 0x8);
-    static_assert(offsetof(HdCurStack, u_10) == 0x10);
-    static_assert(offsetof(HdCurStack, u_10Word) == 0x10);
-    static_assert(offsetof(HdCurStack, u_10Word4) == 0x14);
-    static_assert(offsetof(HdCurStack, u_10Word8) == 0x18);
-    static_assert(offsetof(HdCurStack, u_28) == 0x28);
-    static_assert(offsetof(HdCurStack, u_28Half) == 0x28);
-    static_assert(offsetof(HdCurStack, u_28Word4) == 0x2c);
-    static_assert(offsetof(HdCurStack, u_30) == 0x30);
+    static_assert(offsetof(HdCurStack, fromX) == 0x0);
+    static_assert(offsetof(HdCurStack, fromY) == 0x4);
+    static_assert(offsetof(HdCurStack, fromZ) == 0x8);
+    static_assert(offsetof(HdCurStack, point) == 0x10);
+    static_assert(offsetof(HdCurStack, pointX) == 0x10);
+    static_assert(offsetof(HdCurStack, pointY) == 0x14);
+    static_assert(offsetof(HdCurStack, pointZ) == 0x18);
+    static_assert(offsetof(HdCurStack, matrixIndex) == 0x28);
+    static_assert(offsetof(HdCurStack, nodeFields) == 0x28);
+    static_assert(offsetof(HdCurStack, nodeId) == 0x2c);
+    static_assert(offsetof(HdCurStack, animInst) == 0x30);
 }

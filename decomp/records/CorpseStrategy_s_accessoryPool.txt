@@ -1,3 +1,6 @@
-# CorpseStrategy_s_accessoryPool: the game's _14CorpseStrategy$s_accessoryPool (0x1e20 bytes each); its fields from the census.
+# CorpseStrategy_s_accessoryPool: the game's _14CorpseStrategy$s_accessoryPool: 30 accessories (CorpseStrategy::Accessory, 0x100 each: a cs, its RigidBody at +0x10), then the slot list and the in-use count (grabAccessory/freeAccessory).
 size 1e20
 starts 247090
+member 0 CorpseAccessorySlot 30 accessories  # the accessories (RigidBody at +0x10 of each)
+array 1e00 uint8_t slotList 30  # accessory slot indices (0..29 at init); [usedCount] the next free one
+1e1e uint8_t usedCount accessories in use (grabAccessory takes slotList[usedCount] under 30, freeAccessory puts back); 0 at CorpseStrategy::init

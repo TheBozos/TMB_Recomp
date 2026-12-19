@@ -28,22 +28,6 @@ c uint32_t weapon4BlinkOn weapon-4 icon blink phase, toggled every 16 frames whi
 5d8 uint32_t specialMarkerCs collision set on game hier +0x2fd8; placed at camera + (0,h,0) for special weapon 11 (updateHUDPosition)
 5dc uint32_t spectreLockOnCs collision set on game hier +0x3030; the spectre lock-on marker at camera + (0,7.5,0) (updateHUDPosition)
 5e0 uint32_t vehicle the player's Vehicle (guest pointer; InitAfterDbLoad)
-774 uint32_t radarBlink0State radar blink slot 0 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-77c uint32_t radarBlink1State radar blink slot 1 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-784 uint32_t radarBlink2State radar blink slot 2 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-78c uint32_t radarBlink3State radar blink slot 3 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-794 uint32_t radarBlink4State radar blink slot 4 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-79c uint32_t radarBlink5State radar blink slot 5 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-7a0 uint32_t radarBlink5Start radar blink slot 5 start field count (timerGetFieldCount)
-7a4 uint32_t radarBlink6State radar blink slot 6 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-7ac uint32_t radarBlink7State radar blink slot 7 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-7b4 uint32_t radarBlink8State radar blink slot 8 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-7b8 uint32_t radarBlink8Start radar blink slot 8 start field count (timerGetFieldCount)
-7bc uint32_t radarBlink9State radar blink slot 9 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-7c4 uint32_t radarBlink10State radar blink slot 10 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-7cc uint32_t radarBlink11State radar blink slot 11 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-7d4 uint32_t radarBlink12State radar blink slot 12 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
-7dc uint32_t radarBlink13State radar blink slot 13 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
 7e4 uint32_t hudSoundWarningHandle HudSound at +0x7e4: +0, spectre locked-on warning loop handle (activate/terminateSpectreLockedOnWarning)
 7ec uint32_t hudSoundSkillCycleHandle HudSound +8: skill-cycle sound handle (soundPlaySkillCycleSound)
 7f4 uint32_t hudSoundStartField HudSound +0x10: timerGetFieldCount at initHudSound
@@ -105,25 +89,23 @@ c uint32_t weapon4BlinkOn weapon-4 icon blink phase, toggled every 16 frames whi
 9e0 uint32_t queuedMessageArg queued message arg
 9e4 uint32_t queuedMessagePriority queued message priority (10 when idle)
 9f0 uint32_t closestEnemyDist distance (int) to the nearest car seen in the health-bar pass (BuildRadarStuff)
-# blipX[32] at +0x20: blip [0] radar x (int, scaled *15); array blipX[100] at +0x20
-# blipY[32] at +0x1b0: blip [0] radar y (int, scaled *15); array blipY[100] at +0x1b0
-# blipRed[32] at +0x340: blip [0] red byte (GetBlipColor); array of 100 bytes at +0x340
-# blipGreen[32] at +0x3a4: blip [0] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-# blipBlue[32] at +0x408: blip [0] blue byte (GetBlipColor); array of 100 bytes at +0x408
-# blipBlinkOn[32] at +0x46c: blip [0] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-# blipBlinkCounter[32] at +0x4d0: blip [0] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-# blipShown[8] at +0x534: blip [0] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-# blipType[8] at +0x5e4: blip [0] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-# weaponIcon[10] at +0x95c: weapon icon 0 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-array 20 uint32_t blipX 32
-array 1b0 uint32_t blipY 32
-array 340 uint8_t blipRed 32
-array 3a4 uint8_t blipGreen 32
-array 408 uint8_t blipBlue 32
-array 46c uint8_t blipBlinkOn 32
-array 4d0 uint8_t blipBlinkCounter 32
-array 534 uint8_t blipShown 8
-array 5e4 uint32_t blipType 8
-array 95c uint32_t weaponIcon 10
+598 uint8_t frameClear0 cleared with blipCount at the start of each Update (and InitBeforeDbLoad); next to the car blip bytes; no reader seen
+599 uint8_t frameClear1 cleared with blipCount each Update (and InitBeforeDbLoad); no reader seen
+59a uint8_t frameClear2 cleared with blipCount each Update (and InitBeforeDbLoad); no reader seen
+59b uint8_t frameClear3 cleared with blipCount each Update (and InitBeforeDbLoad); no reader seen
+5d0 uint32_t barFlagsEnd last word of the bar colour/flag block +0x5a0..+0x5d0, cleared by InitBeforeDbLoad; no other access seen
+8dc uint32_t element1f51 HUD hierarchy id 0x1f51 (ParseHudElements files it here, next to the overheat element 0x1f52); no reader seen
+# Radar blips: 100 slots (AddRadarSignal adds up to 100, InitBeforeDbLoad clears 100), parallel arrays.
+array 20 uint32_t blipX 100  # blip radar x (int, scaled *15; AddRadarSignal), drawn by BuildRadarStuff
+array 1b0 uint32_t blipY 100  # blip radar y (int, scaled *15; AddRadarSignal)
+array 340 uint8_t blipRed 100  # blip red (GetBlipColor)
+array 3a4 uint8_t blipGreen 100  # blip green (GetBlipColor)
+array 408 uint8_t blipBlue 100  # blip blue (GetBlipColor)
+array 46c uint8_t blipBlinkOn 100  # blip blink phase; hidden while 0 (AddRadarSignal)
+array 4d0 uint8_t blipBlinkCounter 100  # counts to 16 then toggles blipBlinkOn (AddRadarSignal)
+array 534 uint8_t blipShown 100  # 1 = drawn by BuildRadarStuff
+array 5e4 uint32_t blipType 100  # _bliptype: 0 square, else cross (AddRadarSignal)
+member 774 RadarBlink 14 radarBlinks
+array 95c uint32_t weaponIcon 10  # weapon icon elements, icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next (updateWeaponDisplay)
 member 8e4 WeaponRow 10 weaponRows
-view 7fc uint8_t weaponListModeByte its bytes +0..+0 read alone
+view 7fc uint8_t weaponListModeByte weaponListMode's low byte, read alone

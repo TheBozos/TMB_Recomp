@@ -1091,7 +1091,7 @@ tag:
     call.leave(v1, kSpriteRegs);
     call.write<uint64_t>(call.reg(s4) - 0x11d0, call.reg64(v0)); // loadbarBuf
     call.leave(t8, call.reg(a2) - call.reg(a0));
-    as<LoadbarBuf>(call.reg(t4))->u_8 = call.reg64(v1);
+    as<LoadbarBuf>(call.reg(t4))->gifRegs = call.reg64(v1);
     call.leave(s0, 1);
     if (call.reg64(t9) == 0)
         goto noFrame;
@@ -1141,21 +1141,21 @@ bar:
     call.leave(a1, 0xff0000);
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, call.reg(v0) >> 10);
-    as<LoadbarBuf>(call.reg(v1) - 0x10)->u_1c = call.reg(a2);
-    as<LoadbarBuf>(call.reg(v1) - 0x10)->u_10 = call.reg(a3);
+    as<LoadbarBuf>(call.reg(v1) - 0x10)->colorA = call.reg(a2);
+    as<LoadbarBuf>(call.reg(v1) - 0x10)->colorR = call.reg(a3);
     call.leave(a0, call.reg(a0) + call.reg(t4));
-    as<LoadbarBuf>(call.reg(v1) - 0x10)->u_14 = call.reg(t0);
+    as<LoadbarBuf>(call.reg(v1) - 0x10)->colorG = call.reg(t0);
     call.leave(t3, call.reg(s0) << 4);
-    as<LoadbarBuf>(call.reg(v1) - 0x10)->u_18 = call.reg(t1);
+    as<LoadbarBuf>(call.reg(v1) - 0x10)->colorB = call.reg(t1);
     call.leave(v0, call.reg(t7) + call.reg(v0));
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(t2, call.reg(t3) + call.reg(t4));
-    as<LoadbarBuf>(call.reg(a0) - 0x20)->u_2c = call.reg(s2);
+    as<LoadbarBuf>(call.reg(a0) - 0x20)->barWidth = call.reg(s2);
     call.leave(v0, call.reg(v0) << 4);
-    as<LoadbarBuf>(call.reg(a0) - 0x20)->u_20 = call.reg(t6);
-    as<LoadbarBuf>(call.reg(a0) - 0x20)->u_24 = call.reg(t5);
-    as<LoadbarBuf>(call.reg(a0) - 0x20)->u_28 = call.reg(a1);
-    as<LoadbarBuf>(call.reg(t2) - 0x30)->u_30 = call.reg(v0);
+    as<LoadbarBuf>(call.reg(a0) - 0x20)->corner0X = call.reg(t6);
+    as<LoadbarBuf>(call.reg(a0) - 0x20)->corner0Y = call.reg(t5);
+    as<LoadbarBuf>(call.reg(a0) - 0x20)->corner0Z = call.reg(a1);
+    as<LoadbarBuf>(call.reg(t2) - 0x30)->corner1X = call.reg(v0);
     if (call.reg64(t9) == 0)
         goto halfHeight;
     call.leave(v0, call.reg(t8) + call.reg(s1));
@@ -1167,13 +1167,13 @@ barEnd:
     call.leave(a0, call.reg(v0) << 4);
     call.leave(s1, call.reg(s4) - 0x11d0); // loadbarBuf
     call.leave(v0, 0xff0000);
-    as<LoadbarBuf>(call.reg(t2) - 0x30)->u_34 = call.reg(a0);
+    as<LoadbarBuf>(call.reg(t2) - 0x30)->corner1Y = call.reg(a0);
     call.leave(v1, call.reg(t3) + call.reg(s1));
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    as<LoadbarBuf>(call.reg(v1) - 0x30)->u_3c = 0;
-    as<LoadbarBuf>(call.reg(v1) - 0x30)->u_38 = call.reg(v0);
+    as<LoadbarBuf>(call.reg(v1) - 0x30)->corner1W = 0;
+    as<LoadbarBuf>(call.reg(v1) - 0x30)->corner1Z = call.reg(v0);
     call.leave(s0, call.reg(s0) + 1);
-    as<LoadbarBuf>(call.reg(s1))->u_8Word4 = call.reg(s0);
+    as<LoadbarBuf>(call.reg(s1))->qwordCount = call.reg(s0);
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:

@@ -15,649 +15,251 @@ namespace tmb::decomp::records
     {
         union
         {
-            uint32_t u_0;                        // +0x0
+            uint32_t head;                       // +0x0 frame 0's first word: the packet's DMA tag word (16-byte writes by pktAttachAlphaOT / texmActivateTextureAsm) / the zip signature "IE\3\4" 0x04034549 (zipCheckHeader)
             struct
             {
-                uint8_t u_0Byte;                 // +0x0 its bytes +0..+0 read alone
+                uint8_t headByte;                // +0x0 its first byte read alone (zipGetChar's first archive byte)
             };
         };
         uint8_t pad0[0xc];
         union
         {
-            uint8_t u_10[16];                    // +0x10
+            uint8_t qword1[16];                  // +0x10 frame 0's quadword 1: a texture upload DMA tag (texmActivateTextureAsm: the template from the scratchpad +0xf0, its word 1 the chain + 0x10) / zip local header bytes 0x10..0x1f
             struct
             {
                 uint8_t vpad0[0x2];
-                uint8_t u_10Byte2;               // +0x12 its bytes +2..+2 read alone
-                uint8_t u_10Byte3;               // +0x13 its bytes +3..+3 read alone
-                uint32_t u_10Word4;              // +0x14 its bytes +4..+7 read alone
-                uint8_t u_10Byte8;               // +0x18 its bytes +8..+8 read alone
-                uint8_t u_10Byte9;               // +0x19 its bytes +9..+9 read alone
-                uint16_t u_10Half10;             // +0x1a its bytes +10..+11 read alone
+                uint8_t zipCompressedSize0;      // +0x12 zip local header +0x12: compressed size, byte 0 (little-endian, zipCheckHeader assembles it)
+                uint8_t zipCompressedSize1;      // +0x13 compressed size byte 1
+                uint32_t qword1Address;          // +0x14 the DMA tag's address word (texmActivateTextureAsm: the upload chain + 0x10)
+                uint8_t zipSize2;                // +0x18 uncompressed size byte 2
+                uint8_t zipSize3;                // +0x19 uncompressed size byte 3
+                uint16_t zipNameLength;          // +0x1a zip local header +0x1a: the file name's length; the data starts at +0x1e + it (zipFileBuf)
             };
             struct
             {
                 uint8_t vpad1[0x4];
-                uint8_t u_10Byte4;               // +0x14 its bytes +4..+4 read alone
-                uint8_t u_10Byte5;               // +0x15 its bytes +5..+5 read alone
-                uint8_t u_10Byte6;               // +0x16 its bytes +6..+6 read alone
-                uint8_t u_10Byte7;               // +0x17 its bytes +7..+7 read alone
+                uint8_t zipCompressedSize2;      // +0x14 compressed size byte 2
+                uint8_t zipCompressedSize3;      // +0x15 compressed size byte 3
+                uint8_t zipSize0;                // +0x16 zip local header +0x16: uncompressed size byte 0 (zipCheckHeader's result)
+                uint8_t zipSize1;                // +0x17 uncompressed size byte 1
             };
         };
         union
         {
-            uint8_t u_20[16];                    // +0x20
+            uint8_t qword2[16];                  // +0x20 frame 0's quadword 2: a texture upload DMA tag / archive bytes
             struct
             {
                 uint8_t vpad2[0x4];
-                uint32_t u_20Word4;              // +0x24 its bytes +4..+7 read alone
-                uint8_t u_20Byte8;               // +0x28 its bytes +8..+8 read alone
-                uint8_t u_20Byte9;               // +0x29 its bytes +9..+9 read alone
-                uint8_t u_20Byte10;              // +0x2a its bytes +10..+10 read alone
-                uint8_t u_20Byte11;              // +0x2b its bytes +11..+11 read alone
-                uint8_t u_20Byte12;              // +0x2c its bytes +12..+12 read alone
-                uint8_t u_20Byte13;              // +0x2d its bytes +13..+13 read alone
-                uint8_t u_20Byte14;              // +0x2e its bytes +14..+14 read alone
-                uint8_t u_20Byte15;              // +0x2f its bytes +15..+15 read alone
+                uint32_t qword2Address;          // +0x24 the DMA tag's address word (texmActivateTextureAsm)
+                uint8_t zipByte28;               // +0x28 archive byte 0x28 read alone (zipGetChar)
+                uint8_t zipByte29;               // +0x29 archive byte 0x29 read alone (zipGetChar)
+                uint8_t zipByte2a;               // +0x2a archive byte 0x2a read alone (zipGetChar)
+                uint8_t zipByte2b;               // +0x2b archive byte 0x2b read alone (zipGetChar)
+                uint8_t zipByte2c;               // +0x2c archive byte 0x2c read alone (zipGetChar)
+                uint8_t zipByte2d;               // +0x2d archive byte 0x2d read alone (zipGetChar)
+                uint8_t zipByte2e;               // +0x2e archive byte 0x2e read alone (zipGetChar)
+                uint8_t zipByte2f;               // +0x2f archive byte 0x2f read alone (zipGetChar)
             };
         };
         union
         {
-            uint8_t u_30[16];                    // +0x30
+            uint8_t qword3[16];                  // +0x30 frame 0's quadword 3: a texture upload DMA tag / archive bytes
             struct
             {
-                uint8_t u_30Byte;                // +0x30 its bytes +0..+0 read alone
-                uint8_t u_30Byte1;               // +0x31 its bytes +1..+1 read alone
-                uint8_t u_30Byte2;               // +0x32 its bytes +2..+2 read alone
-                uint8_t u_30Byte3;               // +0x33 its bytes +3..+3 read alone
-                uint32_t u_30Word4;              // +0x34 its bytes +4..+7 read alone
-                uint8_t u_30Byte8;               // +0x38 its bytes +8..+8 read alone
-                uint8_t u_30Byte9;               // +0x39 its bytes +9..+9 read alone
-                uint8_t u_30Byte10;              // +0x3a its bytes +10..+10 read alone
-                uint8_t u_30Byte11;              // +0x3b its bytes +11..+11 read alone
-                uint8_t u_30Byte12;              // +0x3c its bytes +12..+12 read alone
-                uint8_t u_30Byte13;              // +0x3d its bytes +13..+13 read alone
-                uint8_t u_30Byte14;              // +0x3e its bytes +14..+14 read alone
-                uint8_t u_30Byte15;              // +0x3f its bytes +15..+15 read alone
+                uint8_t zipByte30;               // +0x30 archive byte 0x30 read alone (zipGetChar)
+                uint8_t zipByte31;               // +0x31 archive byte 0x31 read alone (zipGetChar)
+                uint8_t zipByte32;               // +0x32 archive byte 0x32 read alone (zipGetChar)
+                uint8_t zipByte33;               // +0x33 archive byte 0x33 read alone (zipGetChar)
+                uint32_t qword3Address;          // +0x34 the DMA tag's address word (texmActivateTextureAsm)
+                uint8_t zipByte38;               // +0x38 archive byte 0x38 read alone (zipGetChar)
+                uint8_t zipByte39;               // +0x39 archive byte 0x39 read alone (zipGetChar)
+                uint8_t zipByte3a;               // +0x3a archive byte 0x3a read alone (zipGetChar)
+                uint8_t zipByte3b;               // +0x3b archive byte 0x3b read alone (zipGetChar)
+                uint8_t zipByte3c;               // +0x3c archive byte 0x3c read alone (zipGetChar)
+                uint8_t zipByte3d;               // +0x3d archive byte 0x3d read alone (zipGetChar)
+                uint8_t zipByte3e;               // +0x3e archive byte 0x3e read alone (zipGetChar)
+                uint8_t zipByte3f;               // +0x3f archive byte 0x3f read alone (zipGetChar)
             };
             struct
             {
                 uint8_t vpad3[0x4];
-                uint8_t u_30Byte4;               // +0x34 its bytes +4..+4 read alone
-                uint8_t u_30Byte5;               // +0x35 its bytes +5..+5 read alone
-                uint8_t u_30Byte6;               // +0x36 its bytes +6..+6 read alone
-                uint8_t u_30Byte7;               // +0x37 its bytes +7..+7 read alone
+                uint8_t zipByte34;               // +0x34 archive byte 0x34 read alone (zipGetChar)
+                uint8_t zipByte35;               // +0x35 archive byte 0x35 read alone (zipGetChar)
+                uint8_t zipByte36;               // +0x36 archive byte 0x36 read alone (zipGetChar)
+                uint8_t zipByte37;               // +0x37 archive byte 0x37 read alone (zipGetChar)
             };
         };
         union
         {
-            uint8_t u_40[16];                    // +0x40
+            uint8_t qword4[16];                  // +0x40 frame 0's quadword 4: a texture upload DMA tag / archive bytes
             struct
             {
-                uint8_t u_40Byte;                // +0x40 its bytes +0..+0 read alone
-                uint8_t u_40Byte1;               // +0x41 its bytes +1..+1 read alone
-                uint8_t u_40Byte2;               // +0x42 its bytes +2..+2 read alone
-                uint8_t u_40Byte3;               // +0x43 its bytes +3..+3 read alone
-                uint32_t u_40Word4;              // +0x44 its bytes +4..+7 read alone
-                uint8_t u_40Byte8;               // +0x48 its bytes +8..+8 read alone
-                uint8_t u_40Byte9;               // +0x49 its bytes +9..+9 read alone
-                uint8_t u_40Byte10;              // +0x4a its bytes +10..+10 read alone
-                uint8_t u_40Byte11;              // +0x4b its bytes +11..+11 read alone
-                uint8_t u_40Byte12;              // +0x4c its bytes +12..+12 read alone
-                uint8_t u_40Byte13;              // +0x4d its bytes +13..+13 read alone
-                uint8_t u_40Byte14;              // +0x4e its bytes +14..+14 read alone
-                uint8_t u_40Byte15;              // +0x4f its bytes +15..+15 read alone
+                uint8_t zipByte40;               // +0x40 archive byte 0x40 read alone (zipGetChar)
+                uint8_t zipByte41;               // +0x41 archive byte 0x41 read alone (zipGetChar)
+                uint8_t zipByte42;               // +0x42 archive byte 0x42 read alone (zipGetChar)
+                uint8_t zipByte43;               // +0x43 archive byte 0x43 read alone (zipGetChar)
+                uint32_t qword4Address;          // +0x44 the DMA tag's address word (texmActivateTextureAsm)
+                uint8_t zipByte48;               // +0x48 archive byte 0x48 read alone (zipGetChar)
+                uint8_t zipByte49;               // +0x49 archive byte 0x49 read alone (zipGetChar)
+                uint8_t zipByte4a;               // +0x4a archive byte 0x4a read alone (zipGetChar)
+                uint8_t zipByte4b;               // +0x4b archive byte 0x4b read alone (zipGetChar)
+                uint8_t zipByte4c;               // +0x4c archive byte 0x4c read alone (zipGetChar)
+                uint8_t zipByte4d;               // +0x4d archive byte 0x4d read alone (zipGetChar)
+                uint8_t zipByte4e;               // +0x4e archive byte 0x4e read alone (zipGetChar)
+                uint8_t zipByte4f;               // +0x4f archive byte 0x4f read alone (zipGetChar)
             };
             struct
             {
                 uint8_t vpad4[0x4];
-                uint8_t u_40Byte4;               // +0x44 its bytes +4..+4 read alone
-                uint8_t u_40Byte5;               // +0x45 its bytes +5..+5 read alone
-                uint8_t u_40Byte6;               // +0x46 its bytes +6..+6 read alone
-                uint8_t u_40Byte7;               // +0x47 its bytes +7..+7 read alone
+                uint8_t zipByte44;               // +0x44 archive byte 0x44 read alone (zipGetChar)
+                uint8_t zipByte45;               // +0x45 archive byte 0x45 read alone (zipGetChar)
+                uint8_t zipByte46;               // +0x46 archive byte 0x46 read alone (zipGetChar)
+                uint8_t zipByte47;               // +0x47 archive byte 0x47 read alone (zipGetChar)
             };
         };
         union
         {
-            uint8_t u_50[16];                    // +0x50
+            uint8_t qword5[16];                  // +0x50 frame 0's quadword 5: a texture upload DMA tag / archive bytes
             struct
             {
-                uint8_t u_50Byte;                // +0x50 its bytes +0..+0 read alone
-                uint8_t u_50Byte1;               // +0x51 its bytes +1..+1 read alone
-                uint8_t u_50Byte2;               // +0x52 its bytes +2..+2 read alone
-                uint8_t u_50Byte3;               // +0x53 its bytes +3..+3 read alone
-                uint32_t u_50Word4;              // +0x54 its bytes +4..+7 read alone
-                uint8_t u_50Byte8;               // +0x58 its bytes +8..+8 read alone
-                uint8_t u_50Byte9;               // +0x59 its bytes +9..+9 read alone
-                uint8_t u_50Byte10;              // +0x5a its bytes +10..+10 read alone
-                uint8_t u_50Byte11;              // +0x5b its bytes +11..+11 read alone
-                uint8_t u_50Byte12;              // +0x5c its bytes +12..+12 read alone
-                uint8_t u_50Byte13;              // +0x5d its bytes +13..+13 read alone
-                uint8_t u_50Byte14;              // +0x5e its bytes +14..+14 read alone
-                uint8_t u_50Byte15;              // +0x5f its bytes +15..+15 read alone
+                uint8_t zipByte50;               // +0x50 archive byte 0x50 read alone (zipGetChar)
+                uint8_t zipByte51;               // +0x51 archive byte 0x51 read alone (zipGetChar)
+                uint8_t zipByte52;               // +0x52 archive byte 0x52 read alone (zipGetChar)
+                uint8_t zipByte53;               // +0x53 archive byte 0x53 read alone (zipGetChar)
+                uint32_t qword5Address;          // +0x54 the DMA tag's address word (texmActivateTextureAsm)
+                uint8_t zipByte58;               // +0x58 archive byte 0x58 read alone (zipGetChar)
+                uint8_t zipByte59;               // +0x59 archive byte 0x59 read alone (zipGetChar)
+                uint8_t zipByte5a;               // +0x5a archive byte 0x5a read alone (zipGetChar)
+                uint8_t zipByte5b;               // +0x5b archive byte 0x5b read alone (zipGetChar)
+                uint8_t zipByte5c;               // +0x5c archive byte 0x5c read alone (zipGetChar)
+                uint8_t zipByte5d;               // +0x5d archive byte 0x5d read alone (zipGetChar)
+                uint8_t zipByte5e;               // +0x5e archive byte 0x5e read alone (zipGetChar)
+                uint8_t zipByte5f;               // +0x5f archive byte 0x5f read alone (zipGetChar)
             };
             struct
             {
                 uint8_t vpad5[0x4];
-                uint8_t u_50Byte4;               // +0x54 its bytes +4..+4 read alone
-                uint8_t u_50Byte5;               // +0x55 its bytes +5..+5 read alone
-                uint8_t u_50Byte6;               // +0x56 its bytes +6..+6 read alone
-                uint8_t u_50Byte7;               // +0x57 its bytes +7..+7 read alone
+                uint8_t zipByte54;               // +0x54 archive byte 0x54 read alone (zipGetChar)
+                uint8_t zipByte55;               // +0x55 archive byte 0x55 read alone (zipGetChar)
+                uint8_t zipByte56;               // +0x56 archive byte 0x56 read alone (zipGetChar)
+                uint8_t zipByte57;               // +0x57 archive byte 0x57 read alone (zipGetChar)
             };
         };
-        uint8_t u_60;                            // +0x60
-        uint8_t u_61;                            // +0x61
-        uint8_t u_62;                            // +0x62
-        uint8_t u_63;                            // +0x63
-        uint8_t u_64;                            // +0x64
-        uint8_t u_65;                            // +0x65
-        uint8_t u_66;                            // +0x66
-        uint8_t u_67;                            // +0x67
-        uint8_t u_68;                            // +0x68
-        uint8_t u_69;                            // +0x69
-        uint8_t u_6a;                            // +0x6a
-        uint8_t u_6b;                            // +0x6b
-        uint8_t u_6c;                            // +0x6c
-        uint8_t u_6d;                            // +0x6d
-        uint8_t u_6e;                            // +0x6e
-        uint8_t u_6f;                            // +0x6f
-        uint8_t u_70;                            // +0x70
-        uint8_t u_71;                            // +0x71
-        uint8_t u_72;                            // +0x72
-        uint8_t u_73;                            // +0x73
-        uint8_t u_74;                            // +0x74
-        uint8_t u_75;                            // +0x75
-        uint8_t u_76;                            // +0x76
-        uint8_t u_77;                            // +0x77
-        uint8_t u_78;                            // +0x78
-        uint8_t u_79;                            // +0x79
-        uint8_t u_7a;                            // +0x7a
-        uint8_t u_7b;                            // +0x7b
-        uint8_t u_7c;                            // +0x7c
-        uint8_t u_7d;                            // +0x7d
-        uint8_t u_7e;                            // +0x7e
-        uint8_t u_7f;                            // +0x7f
-        uint8_t u_80;                            // +0x80
-        uint8_t u_81;                            // +0x81
-        uint8_t u_82;                            // +0x82
-        uint8_t u_83;                            // +0x83
-        uint8_t u_84;                            // +0x84
-        uint8_t u_85;                            // +0x85
-        uint8_t u_86;                            // +0x86
-        uint8_t u_87;                            // +0x87
-        uint8_t u_88;                            // +0x88
-        uint8_t u_89;                            // +0x89
-        uint8_t u_8a;                            // +0x8a
-        uint8_t u_8b;                            // +0x8b
-        uint8_t u_8c;                            // +0x8c
-        uint8_t u_8d;                            // +0x8d
-        uint8_t u_8e;                            // +0x8e
-        uint8_t u_8f;                            // +0x8f
-        uint8_t u_90;                            // +0x90
-        uint8_t u_91;                            // +0x91
-        uint8_t u_92;                            // +0x92
-        uint8_t u_93;                            // +0x93
-        uint8_t u_94;                            // +0x94
-        uint8_t u_95;                            // +0x95
-        uint8_t u_96;                            // +0x96
-        uint8_t u_97;                            // +0x97
-        uint8_t u_98;                            // +0x98
-        uint8_t u_99;                            // +0x99
-        uint8_t u_9a;                            // +0x9a
-        uint8_t u_9b;                            // +0x9b
-        uint8_t u_9c;                            // +0x9c
-        uint8_t u_9d;                            // +0x9d
-        uint8_t u_9e;                            // +0x9e
-        uint8_t u_9f;                            // +0x9f
-        uint8_t u_a0;                            // +0xa0
-        uint8_t u_a1;                            // +0xa1
-        uint8_t u_a2;                            // +0xa2
-        uint8_t u_a3;                            // +0xa3
-        uint8_t u_a4;                            // +0xa4
-        uint8_t u_a5;                            // +0xa5
-        uint8_t u_a6;                            // +0xa6
-        uint8_t u_a7;                            // +0xa7
-        uint8_t u_a8;                            // +0xa8
-        uint8_t u_a9;                            // +0xa9
-        uint8_t u_aa;                            // +0xaa
-        uint8_t u_ab;                            // +0xab
-        uint8_t u_ac;                            // +0xac
-        uint8_t u_ad;                            // +0xad
-        uint8_t u_ae;                            // +0xae
-        uint8_t u_af;                            // +0xaf
-        uint8_t u_b0;                            // +0xb0
-        uint8_t u_b1;                            // +0xb1
-        uint8_t u_b2;                            // +0xb2
-        uint8_t u_b3;                            // +0xb3
-        uint8_t u_b4;                            // +0xb4
-        uint8_t u_b5;                            // +0xb5
-        uint8_t u_b6;                            // +0xb6
-        uint8_t u_b7;                            // +0xb7
-        uint8_t u_b8;                            // +0xb8
-        uint8_t u_b9;                            // +0xb9
-        uint8_t u_ba;                            // +0xba
-        uint8_t u_bb;                            // +0xbb
-        uint8_t u_bc;                            // +0xbc
-        uint8_t u_bd;                            // +0xbd
-        uint8_t u_be;                            // +0xbe
-        uint8_t u_bf;                            // +0xbf
-        uint8_t u_c0;                            // +0xc0
-        uint8_t u_c1;                            // +0xc1
-        uint8_t u_c2;                            // +0xc2
-        uint8_t u_c3;                            // +0xc3
-        uint8_t u_c4;                            // +0xc4
-        uint8_t u_c5;                            // +0xc5
-        uint8_t u_c6;                            // +0xc6
-        uint8_t u_c7;                            // +0xc7
-        uint8_t u_c8;                            // +0xc8
-        uint8_t u_c9;                            // +0xc9
-        uint8_t u_ca;                            // +0xca
-        uint8_t u_cb;                            // +0xcb
-        uint8_t u_cc;                            // +0xcc
-        uint8_t u_cd;                            // +0xcd
-        uint8_t u_ce;                            // +0xce
-        uint8_t u_cf;                            // +0xcf
-        uint8_t u_d0;                            // +0xd0
-        uint8_t u_d1;                            // +0xd1
-        uint8_t u_d2;                            // +0xd2
-        uint8_t u_d3;                            // +0xd3
-        uint8_t u_d4;                            // +0xd4
-        uint8_t u_d5;                            // +0xd5
-        uint8_t u_d6;                            // +0xd6
-        uint8_t u_d7;                            // +0xd7
-        uint8_t u_d8;                            // +0xd8
-        uint8_t u_d9;                            // +0xd9
-        uint8_t u_da;                            // +0xda
-        uint8_t u_db;                            // +0xdb
-        uint8_t u_dc;                            // +0xdc
-        uint8_t u_dd;                            // +0xdd
-        uint8_t u_de;                            // +0xde
-        uint8_t u_df;                            // +0xdf
-        uint8_t u_e0;                            // +0xe0
-        uint8_t u_e1;                            // +0xe1
-        uint8_t u_e2;                            // +0xe2
-        uint8_t u_e3;                            // +0xe3
-        uint8_t u_e4;                            // +0xe4
-        uint8_t u_e5;                            // +0xe5
-        uint8_t u_e6;                            // +0xe6
-        uint8_t u_e7;                            // +0xe7
-        uint8_t u_e8;                            // +0xe8
-        uint8_t u_e9;                            // +0xe9
-        uint8_t u_ea;                            // +0xea
-        uint8_t u_eb;                            // +0xeb
-        uint8_t u_ec;                            // +0xec
-        uint8_t u_ed;                            // +0xed
-        uint8_t u_ee;                            // +0xee
-        uint8_t u_ef;                            // +0xef
-        uint8_t u_f0;                            // +0xf0
-        uint8_t u_f1;                            // +0xf1
-        uint8_t u_f2;                            // +0xf2
-        uint8_t u_f3;                            // +0xf3
-        uint8_t u_f4;                            // +0xf4
-        uint8_t u_f5;                            // +0xf5
-        uint8_t u_f6;                            // +0xf6
-        uint8_t u_f7;                            // +0xf7
-        uint8_t u_f8;                            // +0xf8
-        uint8_t u_f9;                            // +0xf9
-        uint8_t u_fa;                            // +0xfa
-        uint8_t u_fb;                            // +0xfb
-        uint8_t u_fc;                            // +0xfc
-        uint8_t u_fd;                            // +0xfd
-        uint8_t u_fe;                            // +0xfe
-        uint8_t u_ff;                            // +0xff
-        uint8_t u_100;                           // +0x100
-        uint8_t u_101;                           // +0x101
-        uint8_t u_102;                           // +0x102
-        uint8_t u_103;                           // +0x103
-        uint8_t u_104;                           // +0x104
-        uint8_t u_105;                           // +0x105
-        uint8_t u_106;                           // +0x106
-        uint8_t u_107;                           // +0x107
-        uint8_t u_108;                           // +0x108
-        uint8_t u_109;                           // +0x109
-        uint8_t u_10a;                           // +0x10a
-        uint8_t u_10b;                           // +0x10b
-        uint8_t u_10c;                           // +0x10c
-        uint8_t u_10d;                           // +0x10d
-        uint8_t u_10e;                           // +0x10e
-        uint8_t u_10f;                           // +0x10f
-        uint8_t u_110;                           // +0x110
-        uint8_t u_111;                           // +0x111
-        uint8_t u_112;                           // +0x112
-        uint8_t u_113;                           // +0x113
-        uint8_t u_114;                           // +0x114
-        uint8_t u_115;                           // +0x115
-        uint8_t u_116;                           // +0x116
-        uint8_t u_117;                           // +0x117
-        uint8_t u_118;                           // +0x118
-        uint8_t u_119;                           // +0x119
-        uint8_t u_11a;                           // +0x11a
-        uint8_t u_11b;                           // +0x11b
-        uint8_t u_11c;                           // +0x11c
-        uint8_t u_11d;                           // +0x11d
-        uint8_t u_11e;                           // +0x11e
-        uint8_t u_11f;                           // +0x11f
-        uint8_t u_120;                           // +0x120
-        uint8_t u_121;                           // +0x121
-        uint8_t u_122;                           // +0x122
-        uint8_t u_123;                           // +0x123
-        uint8_t u_124;                           // +0x124
-        uint8_t u_125;                           // +0x125
-        uint8_t u_126;                           // +0x126
-        uint8_t u_127;                           // +0x127
-        uint8_t pad1[0x43ee8];
+        uint8_t zipData[208];                    // +0x60
+        uint8_t pad1[0x43ee0];
         union
         {
-            uint8_t u_44010[16];                 // +0x44010
+            uint8_t frame1Qword1[16];            // +0x44010 frame 1's (hierObjPkt + 0x44000) quadword 1: a texture upload DMA tag (texmActivateTextureAsm)
             struct
             {
                 uint8_t vpad6[0x4];
-                uint32_t u_44010Word4;           // +0x44014 its bytes +4..+7 read alone
+                uint32_t frame1Qword1Address;    // +0x44014 the DMA tag's address word
             };
         };
         union
         {
-            uint8_t u_44020[16];                 // +0x44020
+            uint8_t frame1Qword2[16];            // +0x44020 frame 1's quadword 2: a texture upload DMA tag
             struct
             {
                 uint8_t vpad7[0x4];
-                uint32_t u_44020Word4;           // +0x44024 its bytes +4..+7 read alone
+                uint32_t frame1Qword2Address;    // +0x44024 the DMA tag's address word
             };
         };
         union
         {
-            uint8_t u_44030[16];                 // +0x44030
+            uint8_t frame1Qword3[16];            // +0x44030 frame 1's quadword 3: a texture upload DMA tag
             struct
             {
                 uint8_t vpad8[0x4];
-                uint32_t u_44030Word4;           // +0x44034 its bytes +4..+7 read alone
+                uint32_t frame1Qword3Address;    // +0x44034 the DMA tag's address word
             };
         };
         uint8_t pad2[0x43fc0];
     };
 #pragma pack(pop)
     static_assert(sizeof(HierObjPkt) == 0x88000);
-    static_assert(offsetof(HierObjPkt, u_0) == 0x0);
-    static_assert(offsetof(HierObjPkt, u_0Byte) == 0x0);
-    static_assert(offsetof(HierObjPkt, u_10) == 0x10);
-    static_assert(offsetof(HierObjPkt, u_10Byte2) == 0x12);
-    static_assert(offsetof(HierObjPkt, u_10Byte3) == 0x13);
-    static_assert(offsetof(HierObjPkt, u_10Byte4) == 0x14);
-    static_assert(offsetof(HierObjPkt, u_10Word4) == 0x14);
-    static_assert(offsetof(HierObjPkt, u_10Byte5) == 0x15);
-    static_assert(offsetof(HierObjPkt, u_10Byte6) == 0x16);
-    static_assert(offsetof(HierObjPkt, u_10Byte7) == 0x17);
-    static_assert(offsetof(HierObjPkt, u_10Byte8) == 0x18);
-    static_assert(offsetof(HierObjPkt, u_10Byte9) == 0x19);
-    static_assert(offsetof(HierObjPkt, u_10Half10) == 0x1a);
-    static_assert(offsetof(HierObjPkt, u_20) == 0x20);
-    static_assert(offsetof(HierObjPkt, u_20Word4) == 0x24);
-    static_assert(offsetof(HierObjPkt, u_20Byte8) == 0x28);
-    static_assert(offsetof(HierObjPkt, u_20Byte9) == 0x29);
-    static_assert(offsetof(HierObjPkt, u_20Byte10) == 0x2a);
-    static_assert(offsetof(HierObjPkt, u_20Byte11) == 0x2b);
-    static_assert(offsetof(HierObjPkt, u_20Byte12) == 0x2c);
-    static_assert(offsetof(HierObjPkt, u_20Byte13) == 0x2d);
-    static_assert(offsetof(HierObjPkt, u_20Byte14) == 0x2e);
-    static_assert(offsetof(HierObjPkt, u_20Byte15) == 0x2f);
-    static_assert(offsetof(HierObjPkt, u_30) == 0x30);
-    static_assert(offsetof(HierObjPkt, u_30Byte) == 0x30);
-    static_assert(offsetof(HierObjPkt, u_30Byte1) == 0x31);
-    static_assert(offsetof(HierObjPkt, u_30Byte2) == 0x32);
-    static_assert(offsetof(HierObjPkt, u_30Byte3) == 0x33);
-    static_assert(offsetof(HierObjPkt, u_30Byte4) == 0x34);
-    static_assert(offsetof(HierObjPkt, u_30Word4) == 0x34);
-    static_assert(offsetof(HierObjPkt, u_30Byte5) == 0x35);
-    static_assert(offsetof(HierObjPkt, u_30Byte6) == 0x36);
-    static_assert(offsetof(HierObjPkt, u_30Byte7) == 0x37);
-    static_assert(offsetof(HierObjPkt, u_30Byte8) == 0x38);
-    static_assert(offsetof(HierObjPkt, u_30Byte9) == 0x39);
-    static_assert(offsetof(HierObjPkt, u_30Byte10) == 0x3a);
-    static_assert(offsetof(HierObjPkt, u_30Byte11) == 0x3b);
-    static_assert(offsetof(HierObjPkt, u_30Byte12) == 0x3c);
-    static_assert(offsetof(HierObjPkt, u_30Byte13) == 0x3d);
-    static_assert(offsetof(HierObjPkt, u_30Byte14) == 0x3e);
-    static_assert(offsetof(HierObjPkt, u_30Byte15) == 0x3f);
-    static_assert(offsetof(HierObjPkt, u_40) == 0x40);
-    static_assert(offsetof(HierObjPkt, u_40Byte) == 0x40);
-    static_assert(offsetof(HierObjPkt, u_40Byte1) == 0x41);
-    static_assert(offsetof(HierObjPkt, u_40Byte2) == 0x42);
-    static_assert(offsetof(HierObjPkt, u_40Byte3) == 0x43);
-    static_assert(offsetof(HierObjPkt, u_40Byte4) == 0x44);
-    static_assert(offsetof(HierObjPkt, u_40Word4) == 0x44);
-    static_assert(offsetof(HierObjPkt, u_40Byte5) == 0x45);
-    static_assert(offsetof(HierObjPkt, u_40Byte6) == 0x46);
-    static_assert(offsetof(HierObjPkt, u_40Byte7) == 0x47);
-    static_assert(offsetof(HierObjPkt, u_40Byte8) == 0x48);
-    static_assert(offsetof(HierObjPkt, u_40Byte9) == 0x49);
-    static_assert(offsetof(HierObjPkt, u_40Byte10) == 0x4a);
-    static_assert(offsetof(HierObjPkt, u_40Byte11) == 0x4b);
-    static_assert(offsetof(HierObjPkt, u_40Byte12) == 0x4c);
-    static_assert(offsetof(HierObjPkt, u_40Byte13) == 0x4d);
-    static_assert(offsetof(HierObjPkt, u_40Byte14) == 0x4e);
-    static_assert(offsetof(HierObjPkt, u_40Byte15) == 0x4f);
-    static_assert(offsetof(HierObjPkt, u_50) == 0x50);
-    static_assert(offsetof(HierObjPkt, u_50Byte) == 0x50);
-    static_assert(offsetof(HierObjPkt, u_50Byte1) == 0x51);
-    static_assert(offsetof(HierObjPkt, u_50Byte2) == 0x52);
-    static_assert(offsetof(HierObjPkt, u_50Byte3) == 0x53);
-    static_assert(offsetof(HierObjPkt, u_50Byte4) == 0x54);
-    static_assert(offsetof(HierObjPkt, u_50Word4) == 0x54);
-    static_assert(offsetof(HierObjPkt, u_50Byte5) == 0x55);
-    static_assert(offsetof(HierObjPkt, u_50Byte6) == 0x56);
-    static_assert(offsetof(HierObjPkt, u_50Byte7) == 0x57);
-    static_assert(offsetof(HierObjPkt, u_50Byte8) == 0x58);
-    static_assert(offsetof(HierObjPkt, u_50Byte9) == 0x59);
-    static_assert(offsetof(HierObjPkt, u_50Byte10) == 0x5a);
-    static_assert(offsetof(HierObjPkt, u_50Byte11) == 0x5b);
-    static_assert(offsetof(HierObjPkt, u_50Byte12) == 0x5c);
-    static_assert(offsetof(HierObjPkt, u_50Byte13) == 0x5d);
-    static_assert(offsetof(HierObjPkt, u_50Byte14) == 0x5e);
-    static_assert(offsetof(HierObjPkt, u_50Byte15) == 0x5f);
-    static_assert(offsetof(HierObjPkt, u_60) == 0x60);
-    static_assert(offsetof(HierObjPkt, u_61) == 0x61);
-    static_assert(offsetof(HierObjPkt, u_62) == 0x62);
-    static_assert(offsetof(HierObjPkt, u_63) == 0x63);
-    static_assert(offsetof(HierObjPkt, u_64) == 0x64);
-    static_assert(offsetof(HierObjPkt, u_65) == 0x65);
-    static_assert(offsetof(HierObjPkt, u_66) == 0x66);
-    static_assert(offsetof(HierObjPkt, u_67) == 0x67);
-    static_assert(offsetof(HierObjPkt, u_68) == 0x68);
-    static_assert(offsetof(HierObjPkt, u_69) == 0x69);
-    static_assert(offsetof(HierObjPkt, u_6a) == 0x6a);
-    static_assert(offsetof(HierObjPkt, u_6b) == 0x6b);
-    static_assert(offsetof(HierObjPkt, u_6c) == 0x6c);
-    static_assert(offsetof(HierObjPkt, u_6d) == 0x6d);
-    static_assert(offsetof(HierObjPkt, u_6e) == 0x6e);
-    static_assert(offsetof(HierObjPkt, u_6f) == 0x6f);
-    static_assert(offsetof(HierObjPkt, u_70) == 0x70);
-    static_assert(offsetof(HierObjPkt, u_71) == 0x71);
-    static_assert(offsetof(HierObjPkt, u_72) == 0x72);
-    static_assert(offsetof(HierObjPkt, u_73) == 0x73);
-    static_assert(offsetof(HierObjPkt, u_74) == 0x74);
-    static_assert(offsetof(HierObjPkt, u_75) == 0x75);
-    static_assert(offsetof(HierObjPkt, u_76) == 0x76);
-    static_assert(offsetof(HierObjPkt, u_77) == 0x77);
-    static_assert(offsetof(HierObjPkt, u_78) == 0x78);
-    static_assert(offsetof(HierObjPkt, u_79) == 0x79);
-    static_assert(offsetof(HierObjPkt, u_7a) == 0x7a);
-    static_assert(offsetof(HierObjPkt, u_7b) == 0x7b);
-    static_assert(offsetof(HierObjPkt, u_7c) == 0x7c);
-    static_assert(offsetof(HierObjPkt, u_7d) == 0x7d);
-    static_assert(offsetof(HierObjPkt, u_7e) == 0x7e);
-    static_assert(offsetof(HierObjPkt, u_7f) == 0x7f);
-    static_assert(offsetof(HierObjPkt, u_80) == 0x80);
-    static_assert(offsetof(HierObjPkt, u_81) == 0x81);
-    static_assert(offsetof(HierObjPkt, u_82) == 0x82);
-    static_assert(offsetof(HierObjPkt, u_83) == 0x83);
-    static_assert(offsetof(HierObjPkt, u_84) == 0x84);
-    static_assert(offsetof(HierObjPkt, u_85) == 0x85);
-    static_assert(offsetof(HierObjPkt, u_86) == 0x86);
-    static_assert(offsetof(HierObjPkt, u_87) == 0x87);
-    static_assert(offsetof(HierObjPkt, u_88) == 0x88);
-    static_assert(offsetof(HierObjPkt, u_89) == 0x89);
-    static_assert(offsetof(HierObjPkt, u_8a) == 0x8a);
-    static_assert(offsetof(HierObjPkt, u_8b) == 0x8b);
-    static_assert(offsetof(HierObjPkt, u_8c) == 0x8c);
-    static_assert(offsetof(HierObjPkt, u_8d) == 0x8d);
-    static_assert(offsetof(HierObjPkt, u_8e) == 0x8e);
-    static_assert(offsetof(HierObjPkt, u_8f) == 0x8f);
-    static_assert(offsetof(HierObjPkt, u_90) == 0x90);
-    static_assert(offsetof(HierObjPkt, u_91) == 0x91);
-    static_assert(offsetof(HierObjPkt, u_92) == 0x92);
-    static_assert(offsetof(HierObjPkt, u_93) == 0x93);
-    static_assert(offsetof(HierObjPkt, u_94) == 0x94);
-    static_assert(offsetof(HierObjPkt, u_95) == 0x95);
-    static_assert(offsetof(HierObjPkt, u_96) == 0x96);
-    static_assert(offsetof(HierObjPkt, u_97) == 0x97);
-    static_assert(offsetof(HierObjPkt, u_98) == 0x98);
-    static_assert(offsetof(HierObjPkt, u_99) == 0x99);
-    static_assert(offsetof(HierObjPkt, u_9a) == 0x9a);
-    static_assert(offsetof(HierObjPkt, u_9b) == 0x9b);
-    static_assert(offsetof(HierObjPkt, u_9c) == 0x9c);
-    static_assert(offsetof(HierObjPkt, u_9d) == 0x9d);
-    static_assert(offsetof(HierObjPkt, u_9e) == 0x9e);
-    static_assert(offsetof(HierObjPkt, u_9f) == 0x9f);
-    static_assert(offsetof(HierObjPkt, u_a0) == 0xa0);
-    static_assert(offsetof(HierObjPkt, u_a1) == 0xa1);
-    static_assert(offsetof(HierObjPkt, u_a2) == 0xa2);
-    static_assert(offsetof(HierObjPkt, u_a3) == 0xa3);
-    static_assert(offsetof(HierObjPkt, u_a4) == 0xa4);
-    static_assert(offsetof(HierObjPkt, u_a5) == 0xa5);
-    static_assert(offsetof(HierObjPkt, u_a6) == 0xa6);
-    static_assert(offsetof(HierObjPkt, u_a7) == 0xa7);
-    static_assert(offsetof(HierObjPkt, u_a8) == 0xa8);
-    static_assert(offsetof(HierObjPkt, u_a9) == 0xa9);
-    static_assert(offsetof(HierObjPkt, u_aa) == 0xaa);
-    static_assert(offsetof(HierObjPkt, u_ab) == 0xab);
-    static_assert(offsetof(HierObjPkt, u_ac) == 0xac);
-    static_assert(offsetof(HierObjPkt, u_ad) == 0xad);
-    static_assert(offsetof(HierObjPkt, u_ae) == 0xae);
-    static_assert(offsetof(HierObjPkt, u_af) == 0xaf);
-    static_assert(offsetof(HierObjPkt, u_b0) == 0xb0);
-    static_assert(offsetof(HierObjPkt, u_b1) == 0xb1);
-    static_assert(offsetof(HierObjPkt, u_b2) == 0xb2);
-    static_assert(offsetof(HierObjPkt, u_b3) == 0xb3);
-    static_assert(offsetof(HierObjPkt, u_b4) == 0xb4);
-    static_assert(offsetof(HierObjPkt, u_b5) == 0xb5);
-    static_assert(offsetof(HierObjPkt, u_b6) == 0xb6);
-    static_assert(offsetof(HierObjPkt, u_b7) == 0xb7);
-    static_assert(offsetof(HierObjPkt, u_b8) == 0xb8);
-    static_assert(offsetof(HierObjPkt, u_b9) == 0xb9);
-    static_assert(offsetof(HierObjPkt, u_ba) == 0xba);
-    static_assert(offsetof(HierObjPkt, u_bb) == 0xbb);
-    static_assert(offsetof(HierObjPkt, u_bc) == 0xbc);
-    static_assert(offsetof(HierObjPkt, u_bd) == 0xbd);
-    static_assert(offsetof(HierObjPkt, u_be) == 0xbe);
-    static_assert(offsetof(HierObjPkt, u_bf) == 0xbf);
-    static_assert(offsetof(HierObjPkt, u_c0) == 0xc0);
-    static_assert(offsetof(HierObjPkt, u_c1) == 0xc1);
-    static_assert(offsetof(HierObjPkt, u_c2) == 0xc2);
-    static_assert(offsetof(HierObjPkt, u_c3) == 0xc3);
-    static_assert(offsetof(HierObjPkt, u_c4) == 0xc4);
-    static_assert(offsetof(HierObjPkt, u_c5) == 0xc5);
-    static_assert(offsetof(HierObjPkt, u_c6) == 0xc6);
-    static_assert(offsetof(HierObjPkt, u_c7) == 0xc7);
-    static_assert(offsetof(HierObjPkt, u_c8) == 0xc8);
-    static_assert(offsetof(HierObjPkt, u_c9) == 0xc9);
-    static_assert(offsetof(HierObjPkt, u_ca) == 0xca);
-    static_assert(offsetof(HierObjPkt, u_cb) == 0xcb);
-    static_assert(offsetof(HierObjPkt, u_cc) == 0xcc);
-    static_assert(offsetof(HierObjPkt, u_cd) == 0xcd);
-    static_assert(offsetof(HierObjPkt, u_ce) == 0xce);
-    static_assert(offsetof(HierObjPkt, u_cf) == 0xcf);
-    static_assert(offsetof(HierObjPkt, u_d0) == 0xd0);
-    static_assert(offsetof(HierObjPkt, u_d1) == 0xd1);
-    static_assert(offsetof(HierObjPkt, u_d2) == 0xd2);
-    static_assert(offsetof(HierObjPkt, u_d3) == 0xd3);
-    static_assert(offsetof(HierObjPkt, u_d4) == 0xd4);
-    static_assert(offsetof(HierObjPkt, u_d5) == 0xd5);
-    static_assert(offsetof(HierObjPkt, u_d6) == 0xd6);
-    static_assert(offsetof(HierObjPkt, u_d7) == 0xd7);
-    static_assert(offsetof(HierObjPkt, u_d8) == 0xd8);
-    static_assert(offsetof(HierObjPkt, u_d9) == 0xd9);
-    static_assert(offsetof(HierObjPkt, u_da) == 0xda);
-    static_assert(offsetof(HierObjPkt, u_db) == 0xdb);
-    static_assert(offsetof(HierObjPkt, u_dc) == 0xdc);
-    static_assert(offsetof(HierObjPkt, u_dd) == 0xdd);
-    static_assert(offsetof(HierObjPkt, u_de) == 0xde);
-    static_assert(offsetof(HierObjPkt, u_df) == 0xdf);
-    static_assert(offsetof(HierObjPkt, u_e0) == 0xe0);
-    static_assert(offsetof(HierObjPkt, u_e1) == 0xe1);
-    static_assert(offsetof(HierObjPkt, u_e2) == 0xe2);
-    static_assert(offsetof(HierObjPkt, u_e3) == 0xe3);
-    static_assert(offsetof(HierObjPkt, u_e4) == 0xe4);
-    static_assert(offsetof(HierObjPkt, u_e5) == 0xe5);
-    static_assert(offsetof(HierObjPkt, u_e6) == 0xe6);
-    static_assert(offsetof(HierObjPkt, u_e7) == 0xe7);
-    static_assert(offsetof(HierObjPkt, u_e8) == 0xe8);
-    static_assert(offsetof(HierObjPkt, u_e9) == 0xe9);
-    static_assert(offsetof(HierObjPkt, u_ea) == 0xea);
-    static_assert(offsetof(HierObjPkt, u_eb) == 0xeb);
-    static_assert(offsetof(HierObjPkt, u_ec) == 0xec);
-    static_assert(offsetof(HierObjPkt, u_ed) == 0xed);
-    static_assert(offsetof(HierObjPkt, u_ee) == 0xee);
-    static_assert(offsetof(HierObjPkt, u_ef) == 0xef);
-    static_assert(offsetof(HierObjPkt, u_f0) == 0xf0);
-    static_assert(offsetof(HierObjPkt, u_f1) == 0xf1);
-    static_assert(offsetof(HierObjPkt, u_f2) == 0xf2);
-    static_assert(offsetof(HierObjPkt, u_f3) == 0xf3);
-    static_assert(offsetof(HierObjPkt, u_f4) == 0xf4);
-    static_assert(offsetof(HierObjPkt, u_f5) == 0xf5);
-    static_assert(offsetof(HierObjPkt, u_f6) == 0xf6);
-    static_assert(offsetof(HierObjPkt, u_f7) == 0xf7);
-    static_assert(offsetof(HierObjPkt, u_f8) == 0xf8);
-    static_assert(offsetof(HierObjPkt, u_f9) == 0xf9);
-    static_assert(offsetof(HierObjPkt, u_fa) == 0xfa);
-    static_assert(offsetof(HierObjPkt, u_fb) == 0xfb);
-    static_assert(offsetof(HierObjPkt, u_fc) == 0xfc);
-    static_assert(offsetof(HierObjPkt, u_fd) == 0xfd);
-    static_assert(offsetof(HierObjPkt, u_fe) == 0xfe);
-    static_assert(offsetof(HierObjPkt, u_ff) == 0xff);
-    static_assert(offsetof(HierObjPkt, u_100) == 0x100);
-    static_assert(offsetof(HierObjPkt, u_101) == 0x101);
-    static_assert(offsetof(HierObjPkt, u_102) == 0x102);
-    static_assert(offsetof(HierObjPkt, u_103) == 0x103);
-    static_assert(offsetof(HierObjPkt, u_104) == 0x104);
-    static_assert(offsetof(HierObjPkt, u_105) == 0x105);
-    static_assert(offsetof(HierObjPkt, u_106) == 0x106);
-    static_assert(offsetof(HierObjPkt, u_107) == 0x107);
-    static_assert(offsetof(HierObjPkt, u_108) == 0x108);
-    static_assert(offsetof(HierObjPkt, u_109) == 0x109);
-    static_assert(offsetof(HierObjPkt, u_10a) == 0x10a);
-    static_assert(offsetof(HierObjPkt, u_10b) == 0x10b);
-    static_assert(offsetof(HierObjPkt, u_10c) == 0x10c);
-    static_assert(offsetof(HierObjPkt, u_10d) == 0x10d);
-    static_assert(offsetof(HierObjPkt, u_10e) == 0x10e);
-    static_assert(offsetof(HierObjPkt, u_10f) == 0x10f);
-    static_assert(offsetof(HierObjPkt, u_110) == 0x110);
-    static_assert(offsetof(HierObjPkt, u_111) == 0x111);
-    static_assert(offsetof(HierObjPkt, u_112) == 0x112);
-    static_assert(offsetof(HierObjPkt, u_113) == 0x113);
-    static_assert(offsetof(HierObjPkt, u_114) == 0x114);
-    static_assert(offsetof(HierObjPkt, u_115) == 0x115);
-    static_assert(offsetof(HierObjPkt, u_116) == 0x116);
-    static_assert(offsetof(HierObjPkt, u_117) == 0x117);
-    static_assert(offsetof(HierObjPkt, u_118) == 0x118);
-    static_assert(offsetof(HierObjPkt, u_119) == 0x119);
-    static_assert(offsetof(HierObjPkt, u_11a) == 0x11a);
-    static_assert(offsetof(HierObjPkt, u_11b) == 0x11b);
-    static_assert(offsetof(HierObjPkt, u_11c) == 0x11c);
-    static_assert(offsetof(HierObjPkt, u_11d) == 0x11d);
-    static_assert(offsetof(HierObjPkt, u_11e) == 0x11e);
-    static_assert(offsetof(HierObjPkt, u_11f) == 0x11f);
-    static_assert(offsetof(HierObjPkt, u_120) == 0x120);
-    static_assert(offsetof(HierObjPkt, u_121) == 0x121);
-    static_assert(offsetof(HierObjPkt, u_122) == 0x122);
-    static_assert(offsetof(HierObjPkt, u_123) == 0x123);
-    static_assert(offsetof(HierObjPkt, u_124) == 0x124);
-    static_assert(offsetof(HierObjPkt, u_125) == 0x125);
-    static_assert(offsetof(HierObjPkt, u_126) == 0x126);
-    static_assert(offsetof(HierObjPkt, u_127) == 0x127);
-    static_assert(offsetof(HierObjPkt, u_44010) == 0x44010);
-    static_assert(offsetof(HierObjPkt, u_44010Word4) == 0x44014);
-    static_assert(offsetof(HierObjPkt, u_44020) == 0x44020);
-    static_assert(offsetof(HierObjPkt, u_44020Word4) == 0x44024);
-    static_assert(offsetof(HierObjPkt, u_44030) == 0x44030);
-    static_assert(offsetof(HierObjPkt, u_44030Word4) == 0x44034);
+    static_assert(offsetof(HierObjPkt, head) == 0x0);
+    static_assert(offsetof(HierObjPkt, headByte) == 0x0);
+    static_assert(offsetof(HierObjPkt, qword1) == 0x10);
+    static_assert(offsetof(HierObjPkt, zipCompressedSize0) == 0x12);
+    static_assert(offsetof(HierObjPkt, zipCompressedSize1) == 0x13);
+    static_assert(offsetof(HierObjPkt, qword1Address) == 0x14);
+    static_assert(offsetof(HierObjPkt, zipCompressedSize2) == 0x14);
+    static_assert(offsetof(HierObjPkt, zipCompressedSize3) == 0x15);
+    static_assert(offsetof(HierObjPkt, zipSize0) == 0x16);
+    static_assert(offsetof(HierObjPkt, zipSize1) == 0x17);
+    static_assert(offsetof(HierObjPkt, zipSize2) == 0x18);
+    static_assert(offsetof(HierObjPkt, zipSize3) == 0x19);
+    static_assert(offsetof(HierObjPkt, zipNameLength) == 0x1a);
+    static_assert(offsetof(HierObjPkt, qword2) == 0x20);
+    static_assert(offsetof(HierObjPkt, qword2Address) == 0x24);
+    static_assert(offsetof(HierObjPkt, zipByte28) == 0x28);
+    static_assert(offsetof(HierObjPkt, zipByte29) == 0x29);
+    static_assert(offsetof(HierObjPkt, zipByte2a) == 0x2a);
+    static_assert(offsetof(HierObjPkt, zipByte2b) == 0x2b);
+    static_assert(offsetof(HierObjPkt, zipByte2c) == 0x2c);
+    static_assert(offsetof(HierObjPkt, zipByte2d) == 0x2d);
+    static_assert(offsetof(HierObjPkt, zipByte2e) == 0x2e);
+    static_assert(offsetof(HierObjPkt, zipByte2f) == 0x2f);
+    static_assert(offsetof(HierObjPkt, qword3) == 0x30);
+    static_assert(offsetof(HierObjPkt, zipByte30) == 0x30);
+    static_assert(offsetof(HierObjPkt, zipByte31) == 0x31);
+    static_assert(offsetof(HierObjPkt, zipByte32) == 0x32);
+    static_assert(offsetof(HierObjPkt, zipByte33) == 0x33);
+    static_assert(offsetof(HierObjPkt, qword3Address) == 0x34);
+    static_assert(offsetof(HierObjPkt, zipByte34) == 0x34);
+    static_assert(offsetof(HierObjPkt, zipByte35) == 0x35);
+    static_assert(offsetof(HierObjPkt, zipByte36) == 0x36);
+    static_assert(offsetof(HierObjPkt, zipByte37) == 0x37);
+    static_assert(offsetof(HierObjPkt, zipByte38) == 0x38);
+    static_assert(offsetof(HierObjPkt, zipByte39) == 0x39);
+    static_assert(offsetof(HierObjPkt, zipByte3a) == 0x3a);
+    static_assert(offsetof(HierObjPkt, zipByte3b) == 0x3b);
+    static_assert(offsetof(HierObjPkt, zipByte3c) == 0x3c);
+    static_assert(offsetof(HierObjPkt, zipByte3d) == 0x3d);
+    static_assert(offsetof(HierObjPkt, zipByte3e) == 0x3e);
+    static_assert(offsetof(HierObjPkt, zipByte3f) == 0x3f);
+    static_assert(offsetof(HierObjPkt, qword4) == 0x40);
+    static_assert(offsetof(HierObjPkt, zipByte40) == 0x40);
+    static_assert(offsetof(HierObjPkt, zipByte41) == 0x41);
+    static_assert(offsetof(HierObjPkt, zipByte42) == 0x42);
+    static_assert(offsetof(HierObjPkt, zipByte43) == 0x43);
+    static_assert(offsetof(HierObjPkt, qword4Address) == 0x44);
+    static_assert(offsetof(HierObjPkt, zipByte44) == 0x44);
+    static_assert(offsetof(HierObjPkt, zipByte45) == 0x45);
+    static_assert(offsetof(HierObjPkt, zipByte46) == 0x46);
+    static_assert(offsetof(HierObjPkt, zipByte47) == 0x47);
+    static_assert(offsetof(HierObjPkt, zipByte48) == 0x48);
+    static_assert(offsetof(HierObjPkt, zipByte49) == 0x49);
+    static_assert(offsetof(HierObjPkt, zipByte4a) == 0x4a);
+    static_assert(offsetof(HierObjPkt, zipByte4b) == 0x4b);
+    static_assert(offsetof(HierObjPkt, zipByte4c) == 0x4c);
+    static_assert(offsetof(HierObjPkt, zipByte4d) == 0x4d);
+    static_assert(offsetof(HierObjPkt, zipByte4e) == 0x4e);
+    static_assert(offsetof(HierObjPkt, zipByte4f) == 0x4f);
+    static_assert(offsetof(HierObjPkt, qword5) == 0x50);
+    static_assert(offsetof(HierObjPkt, zipByte50) == 0x50);
+    static_assert(offsetof(HierObjPkt, zipByte51) == 0x51);
+    static_assert(offsetof(HierObjPkt, zipByte52) == 0x52);
+    static_assert(offsetof(HierObjPkt, zipByte53) == 0x53);
+    static_assert(offsetof(HierObjPkt, qword5Address) == 0x54);
+    static_assert(offsetof(HierObjPkt, zipByte54) == 0x54);
+    static_assert(offsetof(HierObjPkt, zipByte55) == 0x55);
+    static_assert(offsetof(HierObjPkt, zipByte56) == 0x56);
+    static_assert(offsetof(HierObjPkt, zipByte57) == 0x57);
+    static_assert(offsetof(HierObjPkt, zipByte58) == 0x58);
+    static_assert(offsetof(HierObjPkt, zipByte59) == 0x59);
+    static_assert(offsetof(HierObjPkt, zipByte5a) == 0x5a);
+    static_assert(offsetof(HierObjPkt, zipByte5b) == 0x5b);
+    static_assert(offsetof(HierObjPkt, zipByte5c) == 0x5c);
+    static_assert(offsetof(HierObjPkt, zipByte5d) == 0x5d);
+    static_assert(offsetof(HierObjPkt, zipByte5e) == 0x5e);
+    static_assert(offsetof(HierObjPkt, zipByte5f) == 0x5f);
+    static_assert(offsetof(HierObjPkt, zipData) == 0x60);
+    static_assert(offsetof(HierObjPkt, frame1Qword1) == 0x44010);
+    static_assert(offsetof(HierObjPkt, frame1Qword1Address) == 0x44014);
+    static_assert(offsetof(HierObjPkt, frame1Qword2) == 0x44020);
+    static_assert(offsetof(HierObjPkt, frame1Qword2Address) == 0x44024);
+    static_assert(offsetof(HierObjPkt, frame1Qword3) == 0x44030);
+    static_assert(offsetof(HierObjPkt, frame1Qword3Address) == 0x44034);
 }

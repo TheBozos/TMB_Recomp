@@ -250,7 +250,7 @@ TMB_ROUTINE(0x1deda0, "playMpegMovieWithDB__FPcbi", calls, none)
         [[fallthrough]];
     case kInitialized:
     {
-        const uint32_t rest = as<Infile>(call.reg(s0) + 0x4b20)->u_0; // infile
+        const uint32_t rest = as<Infile>(call.reg(s0) + 0x4b20)->size; // infile
         call.leave(v0, rest);
         call.leave(a0, 1);
         sdata->isStarted = 0;
@@ -263,7 +263,7 @@ TMB_ROUTINE(0x1deda0, "playMpegMovieWithDB__FPcbi", calls, none)
     }
         [[fallthrough]];
     case kUpdated:
-        call.leave(v0, as<Infile>(call.reg(s0) + 0x4b20)->u_0);
+        call.leave(v0, as<Infile>(call.reg(s0) + 0x4b20)->size);
         call.leave(v1, 1);
         call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
         sdata->movieRequested = call.reg(v1);
@@ -1144,13 +1144,13 @@ afterDeleteThread2:
 afterDisableDmac:
     call.leave(a0, 2);
     call.leave(s0, call.reg(s0) + 0x4a30); // &videoDec
-    call.leave(a1, as<VideoDec>(call.reg(s0))->u_b0);
+    call.leave(a1, as<VideoDec>(call.reg(s0))->dmacHandlerId);
     if (call.callGuest(8, kRemoveDmacHandler, kAfterRemoveDmacHandler)) return;
 afterRemoveDmacHandler:
     call.leave(a0, 2);
     if (call.callGuest(8, kDisableIntc, kAfterDisableIntc)) return;
 afterDisableIntc:
-    call.leave(a1, as<VideoDec>(call.reg(s0))->u_b4);
+    call.leave(a1, as<VideoDec>(call.reg(s0))->vblankHandlerId);
     call.leave(a0, 2);
     if (call.callGuest(8, kRemoveIntcHandler, kAfterRemoveIntcHandler)) return;
 afterRemoveIntcHandler:
@@ -1371,7 +1371,7 @@ handlers:
     call.leave(a2, 0);
     if (call.callGuest(8, kAddIntcHandler, kVblankHandlerAdded)) return;
 vblankHandlerAdded:
-    as<VideoDec>(call.reg(videoDecP))->u_b4 = call.reg(v0);
+    as<VideoDec>(call.reg(videoDecP))->vblankHandlerId = call.reg(v0);
     call.leave(a0, 2);
     if (call.callGuest(8, kEnableIntc, kVblankEnabled)) return;
 vblankEnabled:
@@ -1381,7 +1381,7 @@ vblankEnabled:
     call.leave(a2, 0);
     if (call.callGuest(8, kAddDmacHandler, kDmacHandlerAdded)) return;
 dmacHandlerAdded:
-    as<VideoDec>(call.reg(videoDecP))->u_b0 = call.reg(v0);
+    as<VideoDec>(call.reg(videoDecP))->dmacHandlerId = call.reg(v0);
     call.leave(a0, 2);
     finish();
     call.tailGuest(0x224160); // EnableDmac(2)

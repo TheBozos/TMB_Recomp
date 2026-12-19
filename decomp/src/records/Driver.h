@@ -92,15 +92,15 @@ namespace tmb::decomp::records
         uint32_t losProbeResult;                 // +0x240 last LOS probe's hdLosTest result > 0 (driverCheckDrivingLOS)
         uint32_t repathTimer;                    // +0x244 frame time since the last new point; at 121 a new point in front (driverUpdate, driverGetNewPointInFrontOfVehicle)
         uint32_t nextPointChosen;                // +0x248 set by driverGetNextPoint, cleared by driverUpdateNextPoint; read by aiMoveBetweenPoints, aiLineDrive
-        uint32_t u_24c;                          // +0x24c
+        uint32_t pointFlag24c;                   // +0x24c cleared by driverUpdateNextPoint with nextPointChosen and turnCalculated; no reader seen
         uint32_t turning;                        // +0x250 driving state flag: aiTurn runs (driverUpdate, driverSetLineDriving)
         uint32_t movingBetweenPoints;            // +0x254 driving state flag: aiMoveBetweenPoints runs (driverUpdate, driverInitToPoint)
         uint32_t performing;                     // +0x258 driving state flag: aiPerform runs (driverUpdate, aiTurnAndShoot, aiSeekPointAndStop)
         uint32_t sniping;                        // +0x25c driver must snipe (driverMustSnipe in driverUpdate; aiPerform)
         uint32_t sharpTurn;                      // +0x260 next leg more than 3 pi / 4 off the vehicle's heading (driverGetNextPoint; aiTurnCorner)
         uint32_t pointJump;                      // +0x264 current point is a jump point (point byte +0x1f == 1) (driverUpdateNextPoint, aiMoveBetweenPoints)
-        uint32_t u_268;                          // +0x268
-        uint32_t u_26c;                          // +0x26c
+        uint32_t pointType3;                     // +0x268 current point's type byte (+0x1f) is 3 (driverUpdateNextPoint sets 1, clears it first)
+        uint32_t pointType4;                     // +0x26c current point's type byte (+0x1f) is 4 (driverUpdateNextPoint sets 1, clears it first)
         uint32_t targetGroupVisible;             // +0x270 target's group seen from currentGroup (group table +0x140 bit) (driverUpdate; aiUpdateHuntMode, aiCheckForGoodShot)
         uint32_t passedPoint;                    // +0x274 distToTarget grew 5 past closestDistToPoint while moving (driverUpdate; aiMoveBetweenPoints)
         uint32_t pointSpeedCapped;               // +0x278 point width byte +0x1c under 2: speed held under the vehicle's speed cap (driverUpdateNextPoint, driverCalcNextPointTurn, aiCheckSpeed)
@@ -108,7 +108,7 @@ namespace tmb::decomp::records
         uint32_t cornerBoostLow;                 // +0x280 speed limit from turbo top speed and desiredSpeed * 1.3 (driverCalcNextPointTurn); cleared in driverInitToPoint
         uint32_t cornerBoostHigh;                // +0x284 speed limit from turbo top speed and desiredSpeed * 1.7; drift at corners (driverCalcNextPointTurn, aiTurnCorner)
         uint32_t turnInitPending;                // +0x288 driverInitTurn due at the next aiTurnCorner (aiSeekPointAndStop, aiMoveBetweenPoints)
-        uint32_t u_28c;                          // +0x28c
+        uint32_t initCleared28c;                 // +0x28c cleared by driverInitToPoint with speedCapped (+0x27c); no reader seen
         uint32_t turnCalculated;                 // +0x290 set by driverCalcNextPointTurn, cleared by driverUpdateNextPoint
         uint32_t holdFire;                       // +0x294 "hold fire" by vehicle kind / game balance (aiUpdateAttack); also gates shortcuts (aiMoveBetweenPoints, driverGetPointInFrontOfVehicle)
         uint32_t losBothSidesBlocked;            // +0x298 side probes point opposite ways; a random side picked into +0x29c (driverCheckDrivingLOS, aiHuntUsingLOS)
@@ -199,15 +199,15 @@ namespace tmb::decomp::records
     static_assert(offsetof(Driver, losProbeResult) == 0x240);
     static_assert(offsetof(Driver, repathTimer) == 0x244);
     static_assert(offsetof(Driver, nextPointChosen) == 0x248);
-    static_assert(offsetof(Driver, u_24c) == 0x24c);
+    static_assert(offsetof(Driver, pointFlag24c) == 0x24c);
     static_assert(offsetof(Driver, turning) == 0x250);
     static_assert(offsetof(Driver, movingBetweenPoints) == 0x254);
     static_assert(offsetof(Driver, performing) == 0x258);
     static_assert(offsetof(Driver, sniping) == 0x25c);
     static_assert(offsetof(Driver, sharpTurn) == 0x260);
     static_assert(offsetof(Driver, pointJump) == 0x264);
-    static_assert(offsetof(Driver, u_268) == 0x268);
-    static_assert(offsetof(Driver, u_26c) == 0x26c);
+    static_assert(offsetof(Driver, pointType3) == 0x268);
+    static_assert(offsetof(Driver, pointType4) == 0x26c);
     static_assert(offsetof(Driver, targetGroupVisible) == 0x270);
     static_assert(offsetof(Driver, passedPoint) == 0x274);
     static_assert(offsetof(Driver, pointSpeedCapped) == 0x278);
@@ -215,7 +215,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Driver, cornerBoostLow) == 0x280);
     static_assert(offsetof(Driver, cornerBoostHigh) == 0x284);
     static_assert(offsetof(Driver, turnInitPending) == 0x288);
-    static_assert(offsetof(Driver, u_28c) == 0x28c);
+    static_assert(offsetof(Driver, initCleared28c) == 0x28c);
     static_assert(offsetof(Driver, turnCalculated) == 0x290);
     static_assert(offsetof(Driver, holdFire) == 0x294);
     static_assert(offsetof(Driver, losBothSidesBlocked) == 0x298);

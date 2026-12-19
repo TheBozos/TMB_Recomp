@@ -141,3 +141,7 @@ array f8 uint32_t weaponVariant 35
 array 184 uint32_t weaponAmmo 9
 array 630 uint32_t weaponNode 35
 view f4 uint8_t megaGunsCheatByte its bytes +0..+0 read alone
+ac uint32_t initClearedAc cleared by InitLauncher (between fireBackwardTimer +0xa8 and animRequestDelay +0xb4); no reader seen
+6ec uint32_t soundLoopC LauncherSound +0xc: cleared by initLauncherSound (between the stamps and the loop handles); no reader seen
+6f0 uint32_t soundLoop10 LauncherSound +0x10: cleared by initLauncherSound; no reader seen
+764 uint32_t soundStamp84 LauncherSound +0x84: field count stamped by initLauncherSound (after the shock wave stamps +0x7c/+0x80); no reader seen

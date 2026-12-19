@@ -34,9 +34,9 @@ bc uint32_t wasInAir tire 0 +0xbc: previous InAir, kept by tireInitializeFreeFal
 c4 uint32_t jumping tire 0 +0xc4: set to 1 by tireInitJump
 d4 uint32_t skidFrontStuck tire 0 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
 d8 uint32_t skidBackStuck tire 0 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
-6c uint32_t u_6c 
-70 uint32_t u_70 
-90 uint32_t u_90 
-9c uint32_t u_9c 
-c8 uint32_t u_c8 
-cc uint32_t u_cc 
+6c uint32_t groundedTime (float) tire 0 +0x6c: time on the ground, grows by frame time while not in air, 0 in the air (tireUpdateTires)
+70 uint32_t placedZ (float) tire 0 +0x70: the tire's placed z (positionZ after collisSetupHitPoints, plus fallDrop in the air); raised with positionZ on a step; read for the airborne suspension (suspCheckTireHeight, tireUpdateTires)
+90 uint32_t groundZ (float) tire 0 +0x90: ground hit z under the tire (hit result point z, tireUpdateTires); suspension travel eases to it - positionZ (suspCheckTireHeight)
+9c uint32_t planePitch (float) tire 0 +0x9c: first angle of the rotation fitted to the ground plane (tireUpdateRotationFromPlane, mathfRotationFromVector); summed over grounded tires (tireUpdateTires)
+c8 uint32_t testOnly tire 0 +0xc8: ground update skipped this frame (set with the car's tireTestOnly; tireUpdateTires clears it each frame)
+cc uint32_t wasTestOnly tire 0 +0xcc: previous frame's testOnly (tireUpdateTires)

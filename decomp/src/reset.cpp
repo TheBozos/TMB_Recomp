@@ -46,7 +46,7 @@ after8resetcom11CREATORKEY:
     call.leave(v1, 0x4e0000);
     call.move(v0, s0);
     call.leave(v1, call.reg(v1) + 0x78d8); // o_vt_5reset
-    as<ResetObj>(call.reg(s0))->u_4094 = call.reg(v1);
+    as<ResetObj>(call.reg(s0))->vtable = call.reg(v1);
     return finish();
 }
 TMB_RESUMES(0x15bd90, 0x15bda4u);
@@ -300,7 +300,7 @@ above2001:
     }
     if (call.reg64(v0) != 0)
     {
-        f[12] = as<ResetObj>(call.reg(s1) - 0x10d0)->u_10d8;
+        f[12] = as<ResetObj>(call.reg(s1) - 0x10d0)->gravity;
         goto gravity;
     }
     call.leave(v0, 0x7d4);
@@ -361,7 +361,7 @@ afterSetGravity:
     call.move(v0, s0);
     goto finish;
 groundHeight:
-    f[12] = as<ResetObj>(call.reg(s1) - 0x10dc)->u_10e4;
+    f[12] = as<ResetObj>(call.reg(s1) - 0x10dc)->groundHeight;
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kSetDefaultGroundHeight, kAfterSetDefaultGroundHeight)) return;
 afterSetDefaultGroundHeight:
@@ -370,14 +370,14 @@ afterSetDefaultGroundHeight:
 traffic:
     call.leave(a0, 0x150000);
     call.leave64(a0, call.reg64(a0) | 0x4e30ull);
-    f[12] = as<ResetObj>(call.reg(s1) - 0x10e8)->u_10f0;
+    f[12] = as<ResetObj>(call.reg(s1) - 0x10e8)->trafficDensity0;
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity1)) return;
 afterSetTrafficDensity1:
     call.leave(v0, sdata->game);
     call.leave(a0, 0x150000);
     call.leave64(a0, call.reg64(a0) | 0x5060ull);
-    f[12] = as<ResetObj>(call.reg(s1) - 0x10e8)->u_10f4;
+    f[12] = as<ResetObj>(call.reg(s1) - 0x10e8)->trafficDensity1;
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kSetTrafficDensity, kAfterSetTrafficDensity2)) return;
 afterSetTrafficDensity2:

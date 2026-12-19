@@ -140,3 +140,82 @@ array 124b0 uint8_t clz_tab_4f6c30 256
 array 12600 uint8_t EXCEPTION_TABLE 92
 array 1265c uint8_t EXCEPTION_TABLE_4f6ddc 56
 array 12694 uint32_t EXCEPTION_TABLE_4f6e14 3745
+394 uint32_t jtAttractGroupIndirection a switch jump table entry: code 0x10a8b8 in attractiInitGroupIndirection
+5f8 uint32_t jtCollisAverageEnv a switch jump table entry: code 0x1190fc in collisAverageEnvironmentCollisions
+610 uint64_t dblBodyResult015 the double 0.15 (collisCheckBodyResult: +0x1f8 * 0.15 + ...; collisReflectOffCollision)
+6c0 uint64_t dblSpinout009 the double 0.09 (collisCheckCar2CarSpinout, collisCar2CarCollision's constants 0x4e4e28..0x4e4e58)
+6c8 uint64_t dblSpinoutQuarterPi the double 0.785398 (pi/4 as a float) (collisCheckCar2CarSpinout)
+6d0 uint64_t dblSpinout090 the double 0.9 (as a float) (collisCheckCar2CarSpinout)
+6d8 uint64_t dblSpinout020 the double 0.2 (collisCheckCar2CarSpinout)
+eb8 uint64_t dblGrimLandingFactor the double 0.03: grimFallTime times it (grimSetLandingSpeed)
+f40 uint64_t cableOffsetXY the helicopter cable's offset (16 bytes at 0x4e56c0: 0, -17, -35, 0), x and y (Cable::Update copies it)
+f48 uint64_t cableOffsetZW cable offset z and w
+2610 uint64_t dblDialStepA the double 1.25663706 (2pi/5): reticle dial angle step (BuildReticleStuff, doubles at 0x4e6d90..)
+2618 uint64_t dblDialStepB the double 1.25663706 (2pi/5) (Hud::updateCounters)
+2620 uint64_t dblCounter001 the double 0.01 (Hud::updateCounters)
+2680 uint64_t dblDialStepC the double 1.25663706 (2pi/5) (Hud::updateCounters)
+26f0 uint64_t dblRadar2000 the double 2000.0 (Hud::Update's radar range from the doubles at 0x4e6e70..)
+26f8 uint64_t dblRadar1400 the double 1400.0 (BuildRadarStuff)
+2700 uint64_t dblRadar198 the double 198.0 (BuildRadarStuff)
+2738 uint64_t dblAngleBound314 the double 3.14: angle bound (UpdateMessage, AddRadarSignal; 3.14, 2.355, 3.925, 5.495)
+2740 uint64_t dblAngleBound2355 the double 2.355 (AddRadarSignal)
+2748 uint64_t dblAngleBound2355b the double 2.355
+2750 uint64_t dblAngleBound3925 the double 3.925
+2758 uint64_t dblAngleBound3925b the double 3.925
+2760 uint64_t dblAngleBound5495 the double 5.495
+2770 uint64_t laserOffsetAXY BuildLaserStuff's offset a (16 bytes at 0x4e6ef0: 0.006, -7.05, 4.08, 0), x and y
+2778 uint64_t laserOffsetAZW offset a z and w
+2780 uint64_t laserOffsetBXY BuildLaserStuff's offset b (16 bytes at 0x4e6f00: 0.016, 9.204, 1.649, 0), x and y
+2788 uint64_t laserOffsetBZW offset b z and w
+2c70 uint64_t corpseForceXY the corpse force (16 bytes at 0x4e73f0: 0, 0, -611.23, 0) applied by CorpseStrategy::Corpse::update, x and y
+2c78 uint64_t corpseForceZW corpse force z and w
+2ec0 uint64_t pickupAnglesXY the pickup angle template (16 bytes at 0x4e7640: 0, 0, 0.1, 0) (InitPickupsAfter, CreatePickup), x and y
+2ec8 uint64_t pickupAnglesZW pickup angle template z and w
+array 3360 uint32_t aiCarIds 15 the 15 AI car ids (0x20 .. 0x1e0, 0x3c bytes at 0x4e7ae0) copied by Shell::RandomlySelectAI
+array 33a0 uint32_t jtEvaluateGameStatus 8 Shell::EvaluateGameStatus's jump table (0x4e7b20, play kinds 0..7)
+array 3950 uint8_t movieFilenameFormat 9 "%s/%s.%s" (0x4e80d0) copied by Shell::formatMovieFilename
+42f0 uint64_t dblAmbient90 the double 90.0 (AmbientSoundManager::updateStream)
+4310 uint64_t dblVolume32767 the double 32767.0 (VehicleSound::updateGeneralVehicleSounds)
+4328 uint64_t dblGeneral01 the double 0.1 (VehicleSound::updateGeneralVehicleSounds)
+4330 uint64_t dblCloak90 the double 90.0 (updateCloakingSound, TimedFireSound)
+4388 uint64_t dblCollision75 the double 75.0 (VehicleSound::playCollisionSound)
+4390 uint64_t dblCollision205 the double 205.0 (playCollisionSound)
+4398 uint64_t dblCollision819 the double 819.0 (playCollisionSound)
+4420 uint64_t dblProjectile90 the double 90.0 (ProjectileSound::updateProjectileSound)
+4428 uint64_t dblRain24001 the double 24001.0 (RainSound::updateRainSound)
+4430 uint64_t dblRain32767 the double 32767.0 (updateRainSound)
+4508 uint64_t dblSmasher06 the double 0.6 (smasher animation sound, doubles at 0x4e8c88..0x4e8cb0; startAnimationSound, playSmasherClosing)
+4510 uint64_t dblSmasher107 the double 107.0 (playSmasherClosing)
+4518 uint64_t dblSmasher04 the double 0.4 (playSmasherClosing)
+4520 uint64_t dblSmasher06b the double 0.6 (playSmasherClosing)
+4528 uint64_t dblSmasher143 the double 143.0 (playSmasherClosing)
+4530 uint64_t dblSmasher32767 the double 32767.0 (startAnimationSound)
+4698 uint64_t dblCrossFade015 the double 0.15 (VehicleSound::initCrossFadeLevels)
+4800 uint64_t dblEffectsScale0886 the double 0.886363: effects volume scale (AmbientSoundManager, SoundManager::initSound; doubles 0x4e8f80..0x4e8fa0)
+4808 uint64_t dblEffectsScale0932 the double 0.93182 (SoundManager::initSound)
+4820 uint64_t dblEffectsScale07 the double 0.7 (AmbientSoundManager)
+6360 uint64_t deaAiMNameHead first 8 bytes of "\VAG\DEA_AI_M.VAG;1" (0x4eaae0, 20 bytes) copied by AnimationSound::updateAnimationSound
+6378 uint64_t deaAiFNameHead first 8 bytes of "\VAG\DEA_AI_F.VAG;1" (0x4eaaf8, 20 bytes) copied by updateAnimationSound
+6648 uint64_t dblSteepestSlope the double 0.707: steepest drivable normal (tireFixDrivableSlope, tireInitJump)
+array 7ee0 uint32_t highScoreDigits 11 printHighScore's digit strings (0x4ec660): "0" .. "9", then " "
+array c568 uint8_t selectBackPrompt 38 "X BUTTON - SELECT     ' BUTTON - BACK" (0x4f0ce8) copied by UiMemCard::loop
+c638 uint64_t dblTextSize170 the double 170.0 (UiMemCard::textSize)
+array c8c0 uint32_t noCardLines 5 UiMemCard::loadGlobalData's message lines (0x4f1040: ... "TURN OFF, OR RESET ...")
+array c950 uint32_t noSettingsLines 5 UiMemCard::loadGlobalData's message lines (0x4f10d0: "TWISTED METAL GAME SETTINGS DO NOT EXIST" ...)
+array d1b0 uint32_t jtVehicleInitJump 5 vehicleInitJump's jump table (0x4f1930, types 0..4)
+d320 uint64_t trailColourLo colour pair copied from 0x4f1aa0 (-2.74, 0) for the gas can / detonation trail fx (GasCanHD, DetonateWeapon, DetonateAtReticle)
+d328 uint64_t trailColourHi colour pair second half (0, 1.0)
+d700 uint32_t jtAnimChannelMode animationChannelEvaluate's out-of-range mode jump table (0x4f1e80), entry 0
+d8e0 uint8_t ptrNameInit0 first byte of the empty initializer at 0x4f2060 for the pointer file name buffer (dbsRelocateFileZero; the rest memset)
+d8e1 uint8_t ptrNameInit1 second byte of that initializer
+e0d0 uint64_t dblHatMinDenom the double 0.001 (as a float): smallest ray denominator (hdHatTraverse, hdColNode)
+array e870 uint8_t lensFlareColours 54 lens flare colours, r g b per flare, 18 flares (0x4f2ff0; lensFlarePacketInit copies them)
+array e8a8 uint8_t lensFlareTextures 18 lens flare texture indices, one per flare (0x4f3028; lensFlarePacketInit)
+array e998 uint8_t lensFlareFlags 18 lens flare flag bytes, one per flare (0x4f3118; lensFlarePacketInit)
+e9b0 uint64_t dblEmitterSink the double -0.00889 (particleCreateModeledFx, emitterMove)
+e9f0 uint32_t jtParticleArcType jump table entry at 0x4f3170: code 0x1e6ffc in particleScrapeSparks (particleFlatArcs's table)
+ea18 uint64_t dblArcSpread0067 the double 0.067 (particleEmitFromBurningMan, particleElectricArc)
+ea20 uint64_t rainViewPointXY the point (0, 40, 0, 1) at 0x4f31a0 (emitterMove, particleUpdateRainViewport), x and y
+ea28 uint64_t rainViewPointZW that point's z and w
+ee30 uint64_t rearViewPointXY the 16-byte constant (0, 0, 200.0, 0) at 0x4f35b0 (viewSetRearViewPos, viewSetFov), x and y
+ee38 uint64_t rearViewPointZW its z and w

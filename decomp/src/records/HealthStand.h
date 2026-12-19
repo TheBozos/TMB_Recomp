@@ -13,17 +13,17 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct HealthStand
     {
-        uint32_t u_0;                            // +0x0
-        uint32_t u_4;                            // +0x4
-        uint32_t u_8;                            // +0x8
-        uint16_t u_c;                            // +0xc
-        uint16_t u_e;                            // +0xe
+        uint32_t x;                              // +0x0 (float) a corner's x (particle electric arc midpoint); at stand +0x60 the arc length (7) the countdown is compared with; at +0x40 the arc seed (healthStandsUpdate)
+        uint32_t y;                              // +0x4 (float) a corner's y; at stand +0x60 (+0x64) the countdown, restarted at 17..80 (healthStandsUpdate, healthStandSetFiring)
+        uint32_t z;                              // +0x8 (float) a corner's z; at stand +0x60 (+0x68) the state: 0 primed, 1 sparking, 2 fading
+        uint16_t cornerA;                        // +0xc at stand +0x6c the arc's first corner (0..3; the sparky sound plays there)
+        uint16_t cornerB;                        // +0xe at stand +0x6e the arc's other corner (0..3, different from cornerA)
     };
 #pragma pack(pop)
     static_assert(sizeof(HealthStand) == 0x10);
-    static_assert(offsetof(HealthStand, u_0) == 0x0);
-    static_assert(offsetof(HealthStand, u_4) == 0x4);
-    static_assert(offsetof(HealthStand, u_8) == 0x8);
-    static_assert(offsetof(HealthStand, u_c) == 0xc);
-    static_assert(offsetof(HealthStand, u_e) == 0xe);
+    static_assert(offsetof(HealthStand, x) == 0x0);
+    static_assert(offsetof(HealthStand, y) == 0x4);
+    static_assert(offsetof(HealthStand, z) == 0x8);
+    static_assert(offsetof(HealthStand, cornerA) == 0xc);
+    static_assert(offsetof(HealthStand, cornerB) == 0xe);
 }

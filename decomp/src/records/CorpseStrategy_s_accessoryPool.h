@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "CorpseAccessorySlot.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -13,71 +14,14 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct CorpseStrategy_s_accessoryPool
     {
-        uint8_t pad0[0x1e00];
-        uint8_t u_1e00;                          // +0x1e00
-        uint8_t u_1e01;                          // +0x1e01
-        uint8_t u_1e02;                          // +0x1e02
-        uint8_t u_1e03;                          // +0x1e03
-        uint8_t u_1e04;                          // +0x1e04
-        uint8_t u_1e05;                          // +0x1e05
-        uint8_t u_1e06;                          // +0x1e06
-        uint8_t u_1e07;                          // +0x1e07
-        uint8_t u_1e08;                          // +0x1e08
-        uint8_t u_1e09;                          // +0x1e09
-        uint8_t u_1e0a;                          // +0x1e0a
-        uint8_t u_1e0b;                          // +0x1e0b
-        uint8_t u_1e0c;                          // +0x1e0c
-        uint8_t u_1e0d;                          // +0x1e0d
-        uint8_t u_1e0e;                          // +0x1e0e
-        uint8_t u_1e0f;                          // +0x1e0f
-        uint8_t u_1e10;                          // +0x1e10
-        uint8_t u_1e11;                          // +0x1e11
-        uint8_t u_1e12;                          // +0x1e12
-        uint8_t u_1e13;                          // +0x1e13
-        uint8_t u_1e14;                          // +0x1e14
-        uint8_t u_1e15;                          // +0x1e15
-        uint8_t u_1e16;                          // +0x1e16
-        uint8_t u_1e17;                          // +0x1e17
-        uint8_t u_1e18;                          // +0x1e18
-        uint8_t u_1e19;                          // +0x1e19
-        uint8_t u_1e1a;                          // +0x1e1a
-        uint8_t u_1e1b;                          // +0x1e1b
-        uint8_t u_1e1c;                          // +0x1e1c
-        uint8_t u_1e1d;                          // +0x1e1d
-        uint8_t u_1e1e;                          // +0x1e1e
-        uint8_t pad1[0x1];
+        CorpseAccessorySlot accessories[30];     // +0x0
+        uint8_t slotList[30];                    // +0x1e00
+        uint8_t usedCount;                       // +0x1e1e accessories in use (grabAccessory takes slotList[usedCount] under 30, freeAccessory puts back); 0 at CorpseStrategy::init
+        uint8_t pad0[0x1];
     };
 #pragma pack(pop)
     static_assert(sizeof(CorpseStrategy_s_accessoryPool) == 0x1e20);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e00) == 0x1e00);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e01) == 0x1e01);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e02) == 0x1e02);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e03) == 0x1e03);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e04) == 0x1e04);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e05) == 0x1e05);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e06) == 0x1e06);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e07) == 0x1e07);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e08) == 0x1e08);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e09) == 0x1e09);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e0a) == 0x1e0a);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e0b) == 0x1e0b);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e0c) == 0x1e0c);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e0d) == 0x1e0d);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e0e) == 0x1e0e);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e0f) == 0x1e0f);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e10) == 0x1e10);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e11) == 0x1e11);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e12) == 0x1e12);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e13) == 0x1e13);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e14) == 0x1e14);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e15) == 0x1e15);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e16) == 0x1e16);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e17) == 0x1e17);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e18) == 0x1e18);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e19) == 0x1e19);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e1a) == 0x1e1a);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e1b) == 0x1e1b);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e1c) == 0x1e1c);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e1d) == 0x1e1d);
-    static_assert(offsetof(CorpseStrategy_s_accessoryPool, u_1e1e) == 0x1e1e);
+    static_assert(offsetof(CorpseStrategy_s_accessoryPool, accessories) == 0x0);
+    static_assert(offsetof(CorpseStrategy_s_accessoryPool, slotList) == 0x1e00);
+    static_assert(offsetof(CorpseStrategy_s_accessoryPool, usedCount) == 0x1e1e);
 }

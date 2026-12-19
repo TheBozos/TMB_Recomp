@@ -14,11 +14,11 @@ namespace tmb::decomp::records
     struct CameraView
     {
         uint32_t cs;                             // +0x0 the view's collision space (viewGetViewCs(i)), also stored in Camera +0x42a0[i] (Camera::Init)
-        uint32_t u_4;                            // +0x4
+        uint32_t followMode;                     // +0x4 set 3 by SetCameraToFollowVehicle (with the block's vectors +0x70, +0x80, +0x90); no reader seen
         uint8_t pad0[0x388];
     };
 #pragma pack(pop)
     static_assert(sizeof(CameraView) == 0x390);
     static_assert(offsetof(CameraView, cs) == 0x0);
-    static_assert(offsetof(CameraView, u_4) == 0x4);
+    static_assert(offsetof(CameraView, followMode) == 0x4);
 }

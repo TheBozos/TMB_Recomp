@@ -1,10 +1,10 @@
-# ViewDb: the game's viewDb (0x10 bytes each); its fields from the census.
+# ViewDb: a 16-byte window (one GS register quadword: two doublewords) into viewDb, the ieGsDBuffDc double-buffer display/draw envs (ieGsSetDefDBuffDc, ieGsSetHalfOffsetDc in ieGs.cpp); one name here is a register of whichever quadword the pointer is at.
 size 10
-starts 4e0340 4e0350 4e0360 4e0370 4e0380 4e0390 4e03a0 4e03b0 4e03c0 4e03d0 4e03e0 4e03f0 4e0400 4e0410 4e0420 4e0430 4e0440 4e0450 4e0460 4e0470 4e0480 4e0490 4e04a0 4e04b0 4e04c0 4e04d0 4e04e0 4e04f0 4e0500 4e0510 4e0520 4e0530 4e0540 4e0550 4e0560 4e0570 4e0580 4e0590 4e05a0 4e05b0 4e05c0 4e05d0 4e05e0 4e05f0 4e0600 4e0610 4e0620 4e0630 4e0640 4e0650 4e0660 4e0670 4e0680 4e0690 4e06a0 4e06b0 4e06c0 4e06d0 4e06e0 4e06f0 4e0700 4e0710 4e0720 4e0730 4e0740 4e0750 4e0760 4e0770 4e0780 4e0790 4e07a0 4e07b0 4e07c0 4e07d0 4e07e0 4e07f0 4e0800 4e0810 4e0820 4e0830 4e0840 4e0850 4e0860 4e0870 4e0880 4e0890 4e08a0 4e08b0 4e08c0 4e08d0 4e08e0 4e08f0 4e0900 4e0910 4e0920 4e0930 4e0940 4e0950 4e0960 4e0970 4e0980 4e0990 4e09a0 4e09b0 4e09c0 4e09d0 4e09e0 4e09f0 4e0a00 4e0a10 4e0a20 4e0a30 4e0a40 4e0a50 4e0a60 4e0a70 4e0a80 4e0a90 4e0aa0 4e0ab0 4e0ac0 4e0ad0 4e0ae0 4e0af0 4e0b00 4e0b10 4e0b20 4e0b30 4e0b40 4e0b50 4e0b60 4e0b70 4e0b80 4e0b90 4e0ba0 4e0bb0 4e0bc0 4e0bd0 4e0be0 4e0bf0 4e0c00 4e0c10 4e0c20 4e0c30 4e0c40 4e0c50 4e0c60 4e0c70 4e0c80 4e0c90 4e0ca0 4e0cb0 4e0cc0 4e0cd0 4e0ce0 4e0cf0 4e0d00 4e0d10 4e0d20 4e0d30 4e0d40 4e0d50 4e0d60 4e0d70 4e0d80 4e0d90 4e0da0 4e0db0 4e0dc0 4e0dd0 4e0de0 4e0df0 4e0e00 4e0e10 4e0e20 4e0e30 4e0e40 4e0e50 4e0e60 4e0e70 4e0e80 4e0e90 4e0ea0 4e0eb0 4e0ec0 4e0ed0 4e0ee0 4e0ef0 4e0f00 4e0f10 4e0f20 4e0f30 4e0f40 4e0f50 4e0f60 4e0f70 4e0f80 4e0f90 4e0fa0 4e0fb0 4e0fc0 4e0fd0 4e0fe0 4e0ff0 4e1000 4e1010 4e1020 4e1030 4e1040 4e1050 4e1060 4e1070 4e1080 4e1090 4e10a0 4e10b0
-view 0 uint16_t u_0Half its bytes +0..+1 read alone
-view 0 uint32_t u_0Word its bytes +0..+3 read alone
-view 0 uint64_t u_0Dword its bytes +0..+7 read alone
-view 1 uint8_t u_0Byte1 its bytes +1..+1 read alone
-view 4 uint16_t u_0Half4 its bytes +4..+5 read alone
-view 8 uint32_t u_0Word8 its bytes +8..+11 read alone
-view 8 uint64_t u_0Dword8 its bytes +8..+15 read alone
+starts 4e0340 4e0350 4e0360 4e0370 4e0380 4e0390 4e03a0 4e03b0 4e03c0 4e03d0 4e03e0 4e03f0 4e0400 4e0410 4e0420 4e0430 4e0440 4e0450 4e0460 4e0470 4e0480 4e0490 4e04a0 4e04b0 4e04c0 4e04d0 4e04e0 4e04f0 4e0500 4e0510 4e0520 4e0530 4e0540 4e0550 4e0560 4e0570 4e0580 4e0590 4e05a0 4e05b0 4e05c0 4e05d0
+0 uint64_t lowDword the first register doubleword
+8 uint64_t highDword the second register doubleword
+view 0 uint32_t lowWord the first doubleword's low word
+view 8 uint32_t highWord the second doubleword's low word (DISPLAY's low word at db + 0x18 / + 0x58; ieGsSetDefDBuffDc)
+view 0 uint16_t lowHalf low halfword (XYOFFSET x, 12.4, at draw env + 0x20; ieGsSetHalfOffsetDc)
+view 4 uint16_t half4 halfword +4 (XYOFFSET y, 12.4, at draw env + 0x24; ieGsSetHalfOffsetDc)
+view 1 uint8_t byte1 byte +1 (PMODE ALP, set 0x80 at db + 0 / + 0x40; ieGsSetDefDBuffDc)

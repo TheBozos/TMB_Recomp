@@ -23,7 +23,7 @@ namespace tmb::decomp::records
         uint32_t dropped;                        // +0x1c dropped rather than launched: drop mine, dropped gas can, rear rock; no owner speed added (InitWeapon, CreateWeapon, UpdateRockTrans)
         uint32_t kindState;                      // +0x20 per kind: skill-shot id (owner +0x2504), ricochet bounced, rock stopped (InitWeapon, RicoHD, UpdateRockTrans, SkillHD)
         uint32_t ricoClock;                      // +0x24 ricochet state clock in fields, past 60 -> state 2 (UpdateRicoTrans, RicoHD)
-        uint32_t u_28;                           // +0x28
+        uint32_t createCleared28;                // +0x28 cleared by CreateWeapon with the header (between ricoClock and erraticFrame); no reader seen
         uint32_t erraticFrame;                   // +0x2c frames since the last erratic pick, wraps at erraticInterval (UpdateErraticity)
         uint32_t erraticInterval;                // +0x30 frames between erratic picks, 15 or mathfRand(2, 15) (CreateWeapon, InitWeapon, UpdateErraticity)
         uint32_t warningShot;                    // +0x34 owner's warning-shot flag (+0x2804): aim at target + aimOffset (+0x120) (CreateWeapon; UpdateLockOnVehicle)
@@ -32,7 +32,7 @@ namespace tmb::decomp::records
         uint32_t turnCapped;                     // +0x40 homing turn capped at maxHomingChange (InitWeapon, UpdateLockOn*)
         uint32_t ownerId;                        // +0x44 owner's interactive id (+0x20b0), ignored by the hit test (CreateWeapon; *HD hdPntSphereTest)
         uint8_t pad0[0x4];
-        uint32_t u_4c;                           // +0x4c
+        uint32_t createHandle4c;                 // +0x4c set to -1 by CreateWeapon right after InitWeapon (a none handle, like trailFx); no reader seen
         uint32_t transFactor;                    // +0x50 (float) TRANS_FACTOR: ease rate of the speed toward mph (InitWeapon; Update*Trans)
         uint32_t erraticity;                     // +0x54 (float) ERRATICITY in degrees; 0 for a dumb weapon (InitWeapon, UpdateErraticity, UpdateLockOn*)
         uint32_t erraticPitch;                   // +0x58 (float) random pitch wander picked within erraticity (UpdateErraticity)
@@ -67,7 +67,7 @@ namespace tmb::decomp::records
         uint8_t pad7[0x4];
         uint32_t sndShotPlayed;                  // +0x140 WeaponSound (+0x13c) +0x4: kind 17 shot sound played (activateWeaponSound, terminateProjectileSound)
         uint32_t sndLaunchFlag;                  // +0x144 WeaponSound +0x8: read by updateProjectileSound; set by HalHD at age 1
-        uint32_t u_148;                          // +0x148
+        uint32_t sndCleared0c;                   // +0x148 WeaponSound +0xc: cleared by initProjectileSound; no reader seen
         uint32_t sndStamp;                       // +0x14c WeaponSound +0x10: field-count stamp (initProjectileSound, activateWeaponSound)
         uint32_t sndGrimLoop;                    // +0x150 WeaponSound +0x14: scythe loop sound handle (updateGrimSpecialSound, terminateProjectileSound)
         uint32_t sndLoop2;                       // +0x154 WeaponSound +0x18: second loop handle, stopped for kind 0xc (terminateProjectileSound)
@@ -76,12 +76,12 @@ namespace tmb::decomp::records
         uint32_t sndBounceStamp;                 // +0x160 WeaponSound +0x24: field count at the last bounce (updateRichochetBounce)
         uint32_t sndBounced;                     // +0x164 WeaponSound +0x28: bounce sound fading (updateRichochetBounce, updateProjectileSound)
         uint32_t sndStartStamp;                  // +0x168 WeaponSound +0x2c: field count at init; grim loop stops 181 fields after (updateGrimSpecialSound)
-        uint32_t u_16c;                          // +0x16c
+        uint32_t sndLevel;                       // +0x16c WeaponSound +0x30: 0x3fff (the sound library's full level) at initProjectileSound; no reader seen
         uint32_t sndLaunchStamp;                 // +0x170 WeaponSound +0x34: field count of the launch sound (updateProjectileSound)
         uint32_t sndLaunched;                    // +0x174 WeaponSound +0x38: launch sound started; cleared for kind 0x17 (updateProjectileSound, terminateProjectileSound)
         uint32_t sndSecondLaunchPending;         // +0x178 WeaponSound +0x3c: second launch sound due (updateProjectileSound)
         uint8_t pad8[0x4];
-        uint32_t u_180;                          // +0x180
+        uint32_t sndSkillShotState;              // +0x180 WeaponSound +0x44: cleared by initWeaponSound with sndSkillShotPlaying (+0x48); no reader seen
         uint32_t sndSkillShotPlaying;            // +0x184 WeaponSound +0x48: set when the kind 11 sound plays (activateWeaponSound, initWeaponSound)
         uint32_t sndVolume;                      // +0x188 WeaponSound +0x4c: volume copied for kind 11 (activateWeaponSound)
         uint32_t sndPan;                         // +0x18c WeaponSound +0x50: pan copied for kind 11 (activateWeaponSound)
@@ -101,7 +101,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Weapon, dropped) == 0x1c);
     static_assert(offsetof(Weapon, kindState) == 0x20);
     static_assert(offsetof(Weapon, ricoClock) == 0x24);
-    static_assert(offsetof(Weapon, u_28) == 0x28);
+    static_assert(offsetof(Weapon, createCleared28) == 0x28);
     static_assert(offsetof(Weapon, erraticFrame) == 0x2c);
     static_assert(offsetof(Weapon, erraticInterval) == 0x30);
     static_assert(offsetof(Weapon, warningShot) == 0x34);
@@ -109,7 +109,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Weapon, ownAngles) == 0x3c);
     static_assert(offsetof(Weapon, turnCapped) == 0x40);
     static_assert(offsetof(Weapon, ownerId) == 0x44);
-    static_assert(offsetof(Weapon, u_4c) == 0x4c);
+    static_assert(offsetof(Weapon, createHandle4c) == 0x4c);
     static_assert(offsetof(Weapon, transFactor) == 0x50);
     static_assert(offsetof(Weapon, erraticity) == 0x54);
     static_assert(offsetof(Weapon, erraticPitch) == 0x58);
@@ -137,7 +137,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Weapon, trailFx2) == 0x138);
     static_assert(offsetof(Weapon, sndShotPlayed) == 0x140);
     static_assert(offsetof(Weapon, sndLaunchFlag) == 0x144);
-    static_assert(offsetof(Weapon, u_148) == 0x148);
+    static_assert(offsetof(Weapon, sndCleared0c) == 0x148);
     static_assert(offsetof(Weapon, sndStamp) == 0x14c);
     static_assert(offsetof(Weapon, sndGrimLoop) == 0x150);
     static_assert(offsetof(Weapon, sndLoop2) == 0x154);
@@ -146,11 +146,11 @@ namespace tmb::decomp::records
     static_assert(offsetof(Weapon, sndBounceStamp) == 0x160);
     static_assert(offsetof(Weapon, sndBounced) == 0x164);
     static_assert(offsetof(Weapon, sndStartStamp) == 0x168);
-    static_assert(offsetof(Weapon, u_16c) == 0x16c);
+    static_assert(offsetof(Weapon, sndLevel) == 0x16c);
     static_assert(offsetof(Weapon, sndLaunchStamp) == 0x170);
     static_assert(offsetof(Weapon, sndLaunched) == 0x174);
     static_assert(offsetof(Weapon, sndSecondLaunchPending) == 0x178);
-    static_assert(offsetof(Weapon, u_180) == 0x180);
+    static_assert(offsetof(Weapon, sndSkillShotState) == 0x180);
     static_assert(offsetof(Weapon, sndSkillShotPlaying) == 0x184);
     static_assert(offsetof(Weapon, sndVolume) == 0x188);
     static_assert(offsetof(Weapon, sndPan) == 0x18c);

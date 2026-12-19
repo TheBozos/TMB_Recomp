@@ -965,7 +965,7 @@ local:
         call.leave(a0, as<TheGame>(call.reg(s2) - 0x155290)->attractNumGroups);
         goto nextGroup;
     }
-    f[0] = as<AttractGroup>(call.reg(v0))->u_14;
+    f[0] = as<AttractGroup>(call.reg(v0))->depth;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {

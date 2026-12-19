@@ -15,28 +15,28 @@ namespace tmb::decomp::records
     {
         union
         {
-            uint32_t u_0;                        // +0x0
+            uint32_t offset;                     // +0x0 the word: a list entry, a file's start offset or the list's end (fileAddTexFile / fileAddNgpFile / fileAddResFile and their "only" forms write entry[count - 1], entry[count])
             struct
             {
-                int8_t u_0Byte;                  // +0x0 its bytes +0..+0 read alone
-                uint8_t u_0Byte1;                // +0x1 its bytes +1..+1 read alone
-                uint16_t u_0Half2;               // +0x2 its bytes +2..+3 read alone
+                int8_t lowByte;                  // +0x0 its byte 0 read alone (a list's signed count byte: +0x38, +0x74, +0xb0)
+                uint8_t byte1;                   // +0x1 its byte 1 read alone
+                uint16_t highHalf;               // +0x2 its bytes 2..3 read alone (a halfword table entry, +0x130..)
             };
             struct
             {
-                uint16_t u_0Half;                // +0x0 its bytes +0..+1 read alone
-                uint8_t u_0Byte2;                // +0x2 its bytes +2..+2 read alone
-                uint8_t u_0Byte3;                // +0x3 its bytes +3..+3 read alone
+                uint16_t lowHalf;                // +0x0 its bytes 0..1 read alone (a halfword table entry, +0x130..)
+                uint8_t byte2;                   // +0x2 its byte 2 read alone
+                uint8_t byte3;                   // +0x3 its byte 3 read alone
             };
         };
     };
 #pragma pack(pop)
     static_assert(sizeof(FileStatus) == 0x4);
-    static_assert(offsetof(FileStatus, u_0) == 0x0);
-    static_assert(offsetof(FileStatus, u_0Byte) == 0x0);
-    static_assert(offsetof(FileStatus, u_0Half) == 0x0);
-    static_assert(offsetof(FileStatus, u_0Byte1) == 0x1);
-    static_assert(offsetof(FileStatus, u_0Byte2) == 0x2);
-    static_assert(offsetof(FileStatus, u_0Half2) == 0x2);
-    static_assert(offsetof(FileStatus, u_0Byte3) == 0x3);
+    static_assert(offsetof(FileStatus, lowByte) == 0x0);
+    static_assert(offsetof(FileStatus, lowHalf) == 0x0);
+    static_assert(offsetof(FileStatus, offset) == 0x0);
+    static_assert(offsetof(FileStatus, byte1) == 0x1);
+    static_assert(offsetof(FileStatus, byte2) == 0x2);
+    static_assert(offsetof(FileStatus, highHalf) == 0x2);
+    static_assert(offsetof(FileStatus, byte3) == 0x3);
 }

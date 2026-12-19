@@ -17,56 +17,56 @@ namespace tmb::decomp::records
     struct GameConst
     {
         uint8_t pad0[0x394];
-        uint32_t u_394;                          // +0x394
+        uint32_t jtAttractGroupIndirection;      // +0x394 a switch jump table entry: code 0x10a8b8 in attractiInitGroupIndirection
         uint8_t pad1[0xa0];
         Vt_AttractPed vt_AttractPed[1];          // +0x438
         uint8_t pad2[0x1a8];
-        uint32_t u_5f8;                          // +0x5f8
+        uint32_t jtCollisAverageEnv;             // +0x5f8 a switch jump table entry: code 0x1190fc in collisAverageEnvironmentCollisions
         uint8_t pad3[0x14];
-        uint64_t u_610;                          // +0x610
+        uint64_t dblBodyResult015;               // +0x610 the double 0.15 (collisCheckBodyResult: +0x1f8 * 0.15 + ...; collisReflectOffCollision)
         uint8_t pad4[0xa8];
-        uint64_t u_6c0;                          // +0x6c0
-        uint64_t u_6c8;                          // +0x6c8
-        uint64_t u_6d0;                          // +0x6d0
-        uint64_t u_6d8;                          // +0x6d8
+        uint64_t dblSpinout009;                  // +0x6c0 the double 0.09 (collisCheckCar2CarSpinout, collisCar2CarCollision's constants 0x4e4e28..0x4e4e58)
+        uint64_t dblSpinoutQuarterPi;            // +0x6c8 the double 0.785398 (pi/4 as a float) (collisCheckCar2CarSpinout)
+        uint64_t dblSpinout090;                  // +0x6d0 the double 0.9 (as a float) (collisCheckCar2CarSpinout)
+        uint64_t dblSpinout020;                  // +0x6d8 the double 0.2 (collisCheckCar2CarSpinout)
         uint8_t pad5[0x438];
         uint8_t s_trainsStartEnd[16];            // +0xb18
         uint8_t s_bridgeChunkTimes[24];          // +0xb28
         uint8_t pad6[0x378];
-        uint64_t u_eb8;                          // +0xeb8
+        uint64_t dblGrimLandingFactor;           // +0xeb8 the double 0.03: grimFallTime times it (grimSetLandingSpeed)
         uint8_t pad7[0x80];
-        uint64_t u_f40;                          // +0xf40
-        uint64_t u_f48;                          // +0xf48
+        uint64_t cableOffsetXY;                  // +0xf40 the helicopter cable's offset (16 bytes at 0x4e56c0: 0, -17, -35, 0), x and y (Cable::Update copies it)
+        uint64_t cableOffsetZW;                  // +0xf48 cable offset z and w
         uint8_t pad8[0x16c0];
-        uint64_t u_2610;                         // +0x2610
-        uint64_t u_2618;                         // +0x2618
-        uint64_t u_2620;                         // +0x2620
+        uint64_t dblDialStepA;                   // +0x2610 the double 1.25663706 (2pi/5): reticle dial angle step (BuildReticleStuff, doubles at 0x4e6d90..)
+        uint64_t dblDialStepB;                   // +0x2618 the double 1.25663706 (2pi/5) (Hud::updateCounters)
+        uint64_t dblCounter001;                  // +0x2620 the double 0.01 (Hud::updateCounters)
         uint8_t pad9[0x58];
-        uint64_t u_2680;                         // +0x2680
+        uint64_t dblDialStepC;                   // +0x2680 the double 1.25663706 (2pi/5) (Hud::updateCounters)
         uint8_t pad10[0x68];
-        uint64_t u_26f0;                         // +0x26f0
-        uint64_t u_26f8;                         // +0x26f8
-        uint64_t u_2700;                         // +0x2700
+        uint64_t dblRadar2000;                   // +0x26f0 the double 2000.0 (Hud::Update's radar range from the doubles at 0x4e6e70..)
+        uint64_t dblRadar1400;                   // +0x26f8 the double 1400.0 (BuildRadarStuff)
+        uint64_t dblRadar198;                    // +0x2700 the double 198.0 (BuildRadarStuff)
         uint8_t pad11[0x30];
-        uint64_t u_2738;                         // +0x2738
-        uint64_t u_2740;                         // +0x2740
-        uint64_t u_2748;                         // +0x2748
-        uint64_t u_2750;                         // +0x2750
-        uint64_t u_2758;                         // +0x2758
-        uint64_t u_2760;                         // +0x2760
+        uint64_t dblAngleBound314;               // +0x2738 the double 3.14: angle bound (UpdateMessage, AddRadarSignal; 3.14, 2.355, 3.925, 5.495)
+        uint64_t dblAngleBound2355;              // +0x2740 the double 2.355 (AddRadarSignal)
+        uint64_t dblAngleBound2355b;             // +0x2748 the double 2.355
+        uint64_t dblAngleBound3925;              // +0x2750 the double 3.925
+        uint64_t dblAngleBound3925b;             // +0x2758 the double 3.925
+        uint64_t dblAngleBound5495;              // +0x2760 the double 5.495
         uint8_t pad12[0x8];
-        uint64_t u_2770;                         // +0x2770
-        uint64_t u_2778;                         // +0x2778
-        uint64_t u_2780;                         // +0x2780
-        uint64_t u_2788;                         // +0x2788
+        uint64_t laserOffsetAXY;                 // +0x2770 BuildLaserStuff's offset a (16 bytes at 0x4e6ef0: 0.006, -7.05, 4.08, 0), x and y
+        uint64_t laserOffsetAZW;                 // +0x2778 offset a z and w
+        uint64_t laserOffsetBXY;                 // +0x2780 BuildLaserStuff's offset b (16 bytes at 0x4e6f00: 0.016, 9.204, 1.649, 0), x and y
+        uint64_t laserOffsetBZW;                 // +0x2788 offset b z and w
         uint8_t pad13[0x4e0];
-        uint64_t u_2c70;                         // +0x2c70
-        uint64_t u_2c78;                         // +0x2c78
+        uint64_t corpseForceXY;                  // +0x2c70 the corpse force (16 bytes at 0x4e73f0: 0, 0, -611.23, 0) applied by CorpseStrategy::Corpse::update, x and y
+        uint64_t corpseForceZW;                  // +0x2c78 corpse force z and w
         uint8_t pad14[0x10];
         Vt_CorpseStrategy vt_CorpseStrategy[1];  // +0x2c90
         uint8_t pad15[0x218];
-        uint64_t u_2ec0;                         // +0x2ec0
-        uint64_t u_2ec8;                         // +0x2ec8
+        uint64_t pickupAnglesXY;                 // +0x2ec0 the pickup angle template (16 bytes at 0x4e7640: 0, 0, 0.1, 0) (InitPickupsAfter, CreatePickup), x and y
+        uint64_t pickupAnglesZW;                 // +0x2ec8 pickup angle template z and w
         uint8_t pad16[0x60];
         uint8_t s_unlockLevelMap[56];            // +0x2f30
         uint8_t pad17[0xf8];
@@ -75,97 +75,93 @@ namespace tmb::decomp::records
         uint8_t rigidDebris_COLLIS_FUNK[48];     // +0x30b0
         uint8_t pad19[0x78];
         Vt_reset vt_reset[1];                    // +0x3158
-        uint8_t pad20[0x220];
-        uint32_t u_3398;                         // +0x3398
-        uint8_t pad21[0xc];
-        uint32_t u_33a8;                         // +0x33a8
-        uint8_t pad22[0x5ac];
-        uint8_t u_3958;                          // +0x3958
+        uint8_t pad20[0x1e8];
+        uint32_t aiCarIds[15];                   // +0x3360
+        uint8_t pad21[0x4];
+        uint32_t jtEvaluateGameStatus[8];        // +0x33a0
+        uint8_t pad22[0x590];
+        uint8_t movieFilenameFormat[9];          // +0x3950
         uint8_t pad23[0x997];
-        uint64_t u_42f0;                         // +0x42f0
+        uint64_t dblAmbient90;                   // +0x42f0 the double 90.0 (AmbientSoundManager::updateStream)
         uint8_t pad24[0x18];
-        uint64_t u_4310;                         // +0x4310
+        uint64_t dblVolume32767;                 // +0x4310 the double 32767.0 (VehicleSound::updateGeneralVehicleSounds)
         uint8_t pad25[0x10];
-        uint64_t u_4328;                         // +0x4328
-        uint64_t u_4330;                         // +0x4330
+        uint64_t dblGeneral01;                   // +0x4328 the double 0.1 (VehicleSound::updateGeneralVehicleSounds)
+        uint64_t dblCloak90;                     // +0x4330 the double 90.0 (updateCloakingSound, TimedFireSound)
         uint8_t pad26[0x50];
-        uint64_t u_4388;                         // +0x4388
-        uint64_t u_4390;                         // +0x4390
-        uint64_t u_4398;                         // +0x4398
+        uint64_t dblCollision75;                 // +0x4388 the double 75.0 (VehicleSound::playCollisionSound)
+        uint64_t dblCollision205;                // +0x4390 the double 205.0 (playCollisionSound)
+        uint64_t dblCollision819;                // +0x4398 the double 819.0 (playCollisionSound)
         uint8_t pad27[0x80];
-        uint64_t u_4420;                         // +0x4420
-        uint64_t u_4428;                         // +0x4428
-        uint64_t u_4430;                         // +0x4430
+        uint64_t dblProjectile90;                // +0x4420 the double 90.0 (ProjectileSound::updateProjectileSound)
+        uint64_t dblRain24001;                   // +0x4428 the double 24001.0 (RainSound::updateRainSound)
+        uint64_t dblRain32767;                   // +0x4430 the double 32767.0 (updateRainSound)
         uint8_t pad28[0xd0];
-        uint64_t u_4508;                         // +0x4508
-        uint64_t u_4510;                         // +0x4510
-        uint64_t u_4518;                         // +0x4518
-        uint64_t u_4520;                         // +0x4520
-        uint64_t u_4528;                         // +0x4528
-        uint64_t u_4530;                         // +0x4530
+        uint64_t dblSmasher06;                   // +0x4508 the double 0.6 (smasher animation sound, doubles at 0x4e8c88..0x4e8cb0; startAnimationSound, playSmasherClosing)
+        uint64_t dblSmasher107;                  // +0x4510 the double 107.0 (playSmasherClosing)
+        uint64_t dblSmasher04;                   // +0x4518 the double 0.4 (playSmasherClosing)
+        uint64_t dblSmasher06b;                  // +0x4520 the double 0.6 (playSmasherClosing)
+        uint64_t dblSmasher143;                  // +0x4528 the double 143.0 (playSmasherClosing)
+        uint64_t dblSmasher32767;                // +0x4530 the double 32767.0 (startAnimationSound)
         uint8_t pad29[0x160];
-        uint64_t u_4698;                         // +0x4698
+        uint64_t dblCrossFade015;                // +0x4698 the double 0.15 (VehicleSound::initCrossFadeLevels)
         uint8_t pad30[0x160];
-        uint64_t u_4800;                         // +0x4800
-        uint64_t u_4808;                         // +0x4808
+        uint64_t dblEffectsScale0886;            // +0x4800 the double 0.886363: effects volume scale (AmbientSoundManager, SoundManager::initSound; doubles 0x4e8f80..0x4e8fa0)
+        uint64_t dblEffectsScale0932;            // +0x4808 the double 0.93182 (SoundManager::initSound)
         uint8_t pad31[0x10];
-        uint64_t u_4820;                         // +0x4820
+        uint64_t dblEffectsScale07;              // +0x4820 the double 0.7 (AmbientSoundManager)
         uint8_t pad32[0x1b38];
-        uint64_t u_6360;                         // +0x6360
+        uint64_t deaAiMNameHead;                 // +0x6360 first 8 bytes of "\VAG\DEA_AI_M.VAG;1" (0x4eaae0, 20 bytes) copied by AnimationSound::updateAnimationSound
         uint8_t pad33[0x10];
-        uint64_t u_6378;                         // +0x6378
+        uint64_t deaAiFNameHead;                 // +0x6378 first 8 bytes of "\VAG\DEA_AI_F.VAG;1" (0x4eaaf8, 20 bytes) copied by updateAnimationSound
         uint8_t pad34[0x2c8];
-        uint64_t u_6648;                         // +0x6648
-        uint8_t pad35[0x18b8];
-        uint32_t u_7f08;                         // +0x7f08
+        uint64_t dblSteepestSlope;               // +0x6648 the double 0.707: steepest drivable normal (tireFixDrivableSlope, tireInitJump)
+        uint8_t pad35[0x1890];
+        uint32_t highScoreDigits[11];            // +0x7ee0
         uint8_t pad36[0x4544];
         uint32_t controlVal[16];                 // +0xc450
         uint32_t speedVal[16];                   // +0xc490
         uint32_t armorVal[16];                   // +0xc4d0
         uint32_t specialVal[16];                 // +0xc510
-        uint8_t pad37[0x3c];
-        uint8_t u_c58c;                          // +0xc58c
-        uint8_t u_c58d;                          // +0xc58d
+        uint8_t pad37[0x18];
+        uint8_t selectBackPrompt[38];            // +0xc568
         uint8_t pad38[0xaa];
-        uint64_t u_c638;                         // +0xc638
-        uint8_t pad39[0x290];
-        uint32_t u_c8d0;                         // +0xc8d0
-        uint8_t pad40[0x8c];
-        uint32_t u_c960;                         // +0xc960
-        uint8_t pad41[0x850];
-        uint32_t u_d1b4;                         // +0xd1b4
-        uint8_t pad42[0x168];
-        uint64_t u_d320;                         // +0xd320
-        uint64_t u_d328;                         // +0xd328
+        uint64_t dblTextSize170;                 // +0xc638 the double 170.0 (UiMemCard::textSize)
+        uint8_t pad39[0x280];
+        uint32_t noCardLines[5];                 // +0xc8c0
+        uint8_t pad40[0x7c];
+        uint32_t noSettingsLines[5];             // +0xc950
+        uint8_t pad41[0x84c];
+        uint32_t jtVehicleInitJump[5];           // +0xd1b0
+        uint8_t pad42[0x15c];
+        uint64_t trailColourLo;                  // +0xd320 colour pair copied from 0x4f1aa0 (-2.74, 0) for the gas can / detonation trail fx (GasCanHD, DetonateWeapon, DetonateAtReticle)
+        uint64_t trailColourHi;                  // +0xd328 colour pair second half (0, 1.0)
         uint8_t pad43[0x3d0];
-        uint32_t u_d700;                         // +0xd700
+        uint32_t jtAnimChannelMode;              // +0xd700 animationChannelEvaluate's out-of-range mode jump table (0x4f1e80), entry 0
         uint8_t pad44[0x1dc];
-        uint8_t u_d8e0;                          // +0xd8e0
-        uint8_t u_d8e1;                          // +0xd8e1
+        uint8_t ptrNameInit0;                    // +0xd8e0 first byte of the empty initializer at 0x4f2060 for the pointer file name buffer (dbsRelocateFileZero; the rest memset)
+        uint8_t ptrNameInit1;                    // +0xd8e1 second byte of that initializer
         uint8_t pad45[0x7ee];
-        uint64_t u_e0d0;                         // +0xe0d0
-        uint8_t pad46[0x7cc];
-        uint8_t u_e8a4;                          // +0xe8a4
-        uint8_t u_e8a5;                          // +0xe8a5
-        uint8_t pad47[0x12];
-        uint8_t u_e8b8;                          // +0xe8b8
-        uint8_t u_e8b9;                          // +0xe8b9
-        uint8_t pad48[0xee];
-        uint8_t u_e9a8;                          // +0xe9a8
-        uint8_t u_e9a9;                          // +0xe9a9
+        uint64_t dblHatMinDenom;                 // +0xe0d0 the double 0.001 (as a float): smallest ray denominator (hdHatTraverse, hdColNode)
+        uint8_t pad46[0x798];
+        uint8_t lensFlareColours[54];            // +0xe870
+        uint8_t pad47[0x2];
+        uint8_t lensFlareTextures[18];           // +0xe8a8
+        uint8_t pad48[0xde];
+        uint8_t lensFlareFlags[18];              // +0xe998
         uint8_t pad49[0x6];
-        uint64_t u_e9b0;                         // +0xe9b0
+        uint64_t dblEmitterSink;                 // +0xe9b0 the double -0.00889 (particleCreateModeledFx, emitterMove)
         uint8_t pad50[0x38];
-        uint32_t u_e9f0;                         // +0xe9f0
+        uint32_t jtParticleArcType;              // +0xe9f0 jump table entry at 0x4f3170: code 0x1e6ffc in particleScrapeSparks (particleFlatArcs's table)
         uint8_t pad51[0x24];
-        uint64_t u_ea18;                         // +0xea18
-        uint64_t u_ea20;                         // +0xea20
-        uint64_t u_ea28;                         // +0xea28
+        uint64_t dblArcSpread0067;               // +0xea18 the double 0.067 (particleEmitFromBurningMan, particleElectricArc)
+        uint64_t rainViewPointXY;                // +0xea20 the point (0, 40, 0, 1) at 0x4f31a0 (emitterMove, particleUpdateRainViewport), x and y
+        uint64_t rainViewPointZW;                // +0xea28 that point's z and w
         uint8_t pad52[0x1f0];
         uint8_t vt_resetcom[32];                 // +0xec20
         uint8_t pad53[0x1f0];
-        uint64_t u_ee30;                         // +0xee30
-        uint64_t u_ee38;                         // +0xee38
+        uint64_t rearViewPointXY;                // +0xee30 the 16-byte constant (0, 0, 200.0, 0) at 0x4f35b0 (viewSetRearViewPos, viewSetFov), x and y
+        uint64_t rearViewPointZW;                // +0xee38 its z and w
         uint8_t pad54[0x260];
         uint16_t mask_bits[17];                  // +0xf0a0
         uint8_t pad55[0x6];
@@ -320,102 +316,98 @@ namespace tmb::decomp::records
     };
 #pragma pack(pop)
     static_assert(sizeof(GameConst) == 0x16118);
-    static_assert(offsetof(GameConst, u_394) == 0x394);
+    static_assert(offsetof(GameConst, jtAttractGroupIndirection) == 0x394);
     static_assert(offsetof(GameConst, vt_AttractPed) == 0x438);
-    static_assert(offsetof(GameConst, u_5f8) == 0x5f8);
-    static_assert(offsetof(GameConst, u_610) == 0x610);
-    static_assert(offsetof(GameConst, u_6c0) == 0x6c0);
-    static_assert(offsetof(GameConst, u_6c8) == 0x6c8);
-    static_assert(offsetof(GameConst, u_6d0) == 0x6d0);
-    static_assert(offsetof(GameConst, u_6d8) == 0x6d8);
+    static_assert(offsetof(GameConst, jtCollisAverageEnv) == 0x5f8);
+    static_assert(offsetof(GameConst, dblBodyResult015) == 0x610);
+    static_assert(offsetof(GameConst, dblSpinout009) == 0x6c0);
+    static_assert(offsetof(GameConst, dblSpinoutQuarterPi) == 0x6c8);
+    static_assert(offsetof(GameConst, dblSpinout090) == 0x6d0);
+    static_assert(offsetof(GameConst, dblSpinout020) == 0x6d8);
     static_assert(offsetof(GameConst, s_trainsStartEnd) == 0xb18);
     static_assert(offsetof(GameConst, s_bridgeChunkTimes) == 0xb28);
-    static_assert(offsetof(GameConst, u_eb8) == 0xeb8);
-    static_assert(offsetof(GameConst, u_f40) == 0xf40);
-    static_assert(offsetof(GameConst, u_f48) == 0xf48);
-    static_assert(offsetof(GameConst, u_2610) == 0x2610);
-    static_assert(offsetof(GameConst, u_2618) == 0x2618);
-    static_assert(offsetof(GameConst, u_2620) == 0x2620);
-    static_assert(offsetof(GameConst, u_2680) == 0x2680);
-    static_assert(offsetof(GameConst, u_26f0) == 0x26f0);
-    static_assert(offsetof(GameConst, u_26f8) == 0x26f8);
-    static_assert(offsetof(GameConst, u_2700) == 0x2700);
-    static_assert(offsetof(GameConst, u_2738) == 0x2738);
-    static_assert(offsetof(GameConst, u_2740) == 0x2740);
-    static_assert(offsetof(GameConst, u_2748) == 0x2748);
-    static_assert(offsetof(GameConst, u_2750) == 0x2750);
-    static_assert(offsetof(GameConst, u_2758) == 0x2758);
-    static_assert(offsetof(GameConst, u_2760) == 0x2760);
-    static_assert(offsetof(GameConst, u_2770) == 0x2770);
-    static_assert(offsetof(GameConst, u_2778) == 0x2778);
-    static_assert(offsetof(GameConst, u_2780) == 0x2780);
-    static_assert(offsetof(GameConst, u_2788) == 0x2788);
-    static_assert(offsetof(GameConst, u_2c70) == 0x2c70);
-    static_assert(offsetof(GameConst, u_2c78) == 0x2c78);
+    static_assert(offsetof(GameConst, dblGrimLandingFactor) == 0xeb8);
+    static_assert(offsetof(GameConst, cableOffsetXY) == 0xf40);
+    static_assert(offsetof(GameConst, cableOffsetZW) == 0xf48);
+    static_assert(offsetof(GameConst, dblDialStepA) == 0x2610);
+    static_assert(offsetof(GameConst, dblDialStepB) == 0x2618);
+    static_assert(offsetof(GameConst, dblCounter001) == 0x2620);
+    static_assert(offsetof(GameConst, dblDialStepC) == 0x2680);
+    static_assert(offsetof(GameConst, dblRadar2000) == 0x26f0);
+    static_assert(offsetof(GameConst, dblRadar1400) == 0x26f8);
+    static_assert(offsetof(GameConst, dblRadar198) == 0x2700);
+    static_assert(offsetof(GameConst, dblAngleBound314) == 0x2738);
+    static_assert(offsetof(GameConst, dblAngleBound2355) == 0x2740);
+    static_assert(offsetof(GameConst, dblAngleBound2355b) == 0x2748);
+    static_assert(offsetof(GameConst, dblAngleBound3925) == 0x2750);
+    static_assert(offsetof(GameConst, dblAngleBound3925b) == 0x2758);
+    static_assert(offsetof(GameConst, dblAngleBound5495) == 0x2760);
+    static_assert(offsetof(GameConst, laserOffsetAXY) == 0x2770);
+    static_assert(offsetof(GameConst, laserOffsetAZW) == 0x2778);
+    static_assert(offsetof(GameConst, laserOffsetBXY) == 0x2780);
+    static_assert(offsetof(GameConst, laserOffsetBZW) == 0x2788);
+    static_assert(offsetof(GameConst, corpseForceXY) == 0x2c70);
+    static_assert(offsetof(GameConst, corpseForceZW) == 0x2c78);
     static_assert(offsetof(GameConst, vt_CorpseStrategy) == 0x2c90);
-    static_assert(offsetof(GameConst, u_2ec0) == 0x2ec0);
-    static_assert(offsetof(GameConst, u_2ec8) == 0x2ec8);
+    static_assert(offsetof(GameConst, pickupAnglesXY) == 0x2ec0);
+    static_assert(offsetof(GameConst, pickupAnglesZW) == 0x2ec8);
     static_assert(offsetof(GameConst, s_unlockLevelMap) == 0x2f30);
     static_assert(offsetof(GameConst, s_electricCharX) == 0x3060);
     static_assert(offsetof(GameConst, rigidDebris_COLLIS_FUNK) == 0x30b0);
     static_assert(offsetof(GameConst, vt_reset) == 0x3158);
-    static_assert(offsetof(GameConst, u_3398) == 0x3398);
-    static_assert(offsetof(GameConst, u_33a8) == 0x33a8);
-    static_assert(offsetof(GameConst, u_3958) == 0x3958);
-    static_assert(offsetof(GameConst, u_42f0) == 0x42f0);
-    static_assert(offsetof(GameConst, u_4310) == 0x4310);
-    static_assert(offsetof(GameConst, u_4328) == 0x4328);
-    static_assert(offsetof(GameConst, u_4330) == 0x4330);
-    static_assert(offsetof(GameConst, u_4388) == 0x4388);
-    static_assert(offsetof(GameConst, u_4390) == 0x4390);
-    static_assert(offsetof(GameConst, u_4398) == 0x4398);
-    static_assert(offsetof(GameConst, u_4420) == 0x4420);
-    static_assert(offsetof(GameConst, u_4428) == 0x4428);
-    static_assert(offsetof(GameConst, u_4430) == 0x4430);
-    static_assert(offsetof(GameConst, u_4508) == 0x4508);
-    static_assert(offsetof(GameConst, u_4510) == 0x4510);
-    static_assert(offsetof(GameConst, u_4518) == 0x4518);
-    static_assert(offsetof(GameConst, u_4520) == 0x4520);
-    static_assert(offsetof(GameConst, u_4528) == 0x4528);
-    static_assert(offsetof(GameConst, u_4530) == 0x4530);
-    static_assert(offsetof(GameConst, u_4698) == 0x4698);
-    static_assert(offsetof(GameConst, u_4800) == 0x4800);
-    static_assert(offsetof(GameConst, u_4808) == 0x4808);
-    static_assert(offsetof(GameConst, u_4820) == 0x4820);
-    static_assert(offsetof(GameConst, u_6360) == 0x6360);
-    static_assert(offsetof(GameConst, u_6378) == 0x6378);
-    static_assert(offsetof(GameConst, u_6648) == 0x6648);
-    static_assert(offsetof(GameConst, u_7f08) == 0x7f08);
+    static_assert(offsetof(GameConst, aiCarIds) == 0x3360);
+    static_assert(offsetof(GameConst, jtEvaluateGameStatus) == 0x33a0);
+    static_assert(offsetof(GameConst, movieFilenameFormat) == 0x3950);
+    static_assert(offsetof(GameConst, dblAmbient90) == 0x42f0);
+    static_assert(offsetof(GameConst, dblVolume32767) == 0x4310);
+    static_assert(offsetof(GameConst, dblGeneral01) == 0x4328);
+    static_assert(offsetof(GameConst, dblCloak90) == 0x4330);
+    static_assert(offsetof(GameConst, dblCollision75) == 0x4388);
+    static_assert(offsetof(GameConst, dblCollision205) == 0x4390);
+    static_assert(offsetof(GameConst, dblCollision819) == 0x4398);
+    static_assert(offsetof(GameConst, dblProjectile90) == 0x4420);
+    static_assert(offsetof(GameConst, dblRain24001) == 0x4428);
+    static_assert(offsetof(GameConst, dblRain32767) == 0x4430);
+    static_assert(offsetof(GameConst, dblSmasher06) == 0x4508);
+    static_assert(offsetof(GameConst, dblSmasher107) == 0x4510);
+    static_assert(offsetof(GameConst, dblSmasher04) == 0x4518);
+    static_assert(offsetof(GameConst, dblSmasher06b) == 0x4520);
+    static_assert(offsetof(GameConst, dblSmasher143) == 0x4528);
+    static_assert(offsetof(GameConst, dblSmasher32767) == 0x4530);
+    static_assert(offsetof(GameConst, dblCrossFade015) == 0x4698);
+    static_assert(offsetof(GameConst, dblEffectsScale0886) == 0x4800);
+    static_assert(offsetof(GameConst, dblEffectsScale0932) == 0x4808);
+    static_assert(offsetof(GameConst, dblEffectsScale07) == 0x4820);
+    static_assert(offsetof(GameConst, deaAiMNameHead) == 0x6360);
+    static_assert(offsetof(GameConst, deaAiFNameHead) == 0x6378);
+    static_assert(offsetof(GameConst, dblSteepestSlope) == 0x6648);
+    static_assert(offsetof(GameConst, highScoreDigits) == 0x7ee0);
     static_assert(offsetof(GameConst, controlVal) == 0xc450);
     static_assert(offsetof(GameConst, speedVal) == 0xc490);
     static_assert(offsetof(GameConst, armorVal) == 0xc4d0);
     static_assert(offsetof(GameConst, specialVal) == 0xc510);
-    static_assert(offsetof(GameConst, u_c58c) == 0xc58c);
-    static_assert(offsetof(GameConst, u_c58d) == 0xc58d);
-    static_assert(offsetof(GameConst, u_c638) == 0xc638);
-    static_assert(offsetof(GameConst, u_c8d0) == 0xc8d0);
-    static_assert(offsetof(GameConst, u_c960) == 0xc960);
-    static_assert(offsetof(GameConst, u_d1b4) == 0xd1b4);
-    static_assert(offsetof(GameConst, u_d320) == 0xd320);
-    static_assert(offsetof(GameConst, u_d328) == 0xd328);
-    static_assert(offsetof(GameConst, u_d700) == 0xd700);
-    static_assert(offsetof(GameConst, u_d8e0) == 0xd8e0);
-    static_assert(offsetof(GameConst, u_d8e1) == 0xd8e1);
-    static_assert(offsetof(GameConst, u_e0d0) == 0xe0d0);
-    static_assert(offsetof(GameConst, u_e8a4) == 0xe8a4);
-    static_assert(offsetof(GameConst, u_e8a5) == 0xe8a5);
-    static_assert(offsetof(GameConst, u_e8b8) == 0xe8b8);
-    static_assert(offsetof(GameConst, u_e8b9) == 0xe8b9);
-    static_assert(offsetof(GameConst, u_e9a8) == 0xe9a8);
-    static_assert(offsetof(GameConst, u_e9a9) == 0xe9a9);
-    static_assert(offsetof(GameConst, u_e9b0) == 0xe9b0);
-    static_assert(offsetof(GameConst, u_e9f0) == 0xe9f0);
-    static_assert(offsetof(GameConst, u_ea18) == 0xea18);
-    static_assert(offsetof(GameConst, u_ea20) == 0xea20);
-    static_assert(offsetof(GameConst, u_ea28) == 0xea28);
+    static_assert(offsetof(GameConst, selectBackPrompt) == 0xc568);
+    static_assert(offsetof(GameConst, dblTextSize170) == 0xc638);
+    static_assert(offsetof(GameConst, noCardLines) == 0xc8c0);
+    static_assert(offsetof(GameConst, noSettingsLines) == 0xc950);
+    static_assert(offsetof(GameConst, jtVehicleInitJump) == 0xd1b0);
+    static_assert(offsetof(GameConst, trailColourLo) == 0xd320);
+    static_assert(offsetof(GameConst, trailColourHi) == 0xd328);
+    static_assert(offsetof(GameConst, jtAnimChannelMode) == 0xd700);
+    static_assert(offsetof(GameConst, ptrNameInit0) == 0xd8e0);
+    static_assert(offsetof(GameConst, ptrNameInit1) == 0xd8e1);
+    static_assert(offsetof(GameConst, dblHatMinDenom) == 0xe0d0);
+    static_assert(offsetof(GameConst, lensFlareColours) == 0xe870);
+    static_assert(offsetof(GameConst, lensFlareTextures) == 0xe8a8);
+    static_assert(offsetof(GameConst, lensFlareFlags) == 0xe998);
+    static_assert(offsetof(GameConst, dblEmitterSink) == 0xe9b0);
+    static_assert(offsetof(GameConst, jtParticleArcType) == 0xe9f0);
+    static_assert(offsetof(GameConst, dblArcSpread0067) == 0xea18);
+    static_assert(offsetof(GameConst, rainViewPointXY) == 0xea20);
+    static_assert(offsetof(GameConst, rainViewPointZW) == 0xea28);
     static_assert(offsetof(GameConst, vt_resetcom) == 0xec20);
-    static_assert(offsetof(GameConst, u_ee30) == 0xee30);
-    static_assert(offsetof(GameConst, u_ee38) == 0xee38);
+    static_assert(offsetof(GameConst, rearViewPointXY) == 0xee30);
+    static_assert(offsetof(GameConst, rearViewPointZW) == 0xee38);
     static_assert(offsetof(GameConst, mask_bits) == 0xf0a0);
     static_assert(offsetof(GameConst, c_border) == 0xf0c8);
     static_assert(offsetof(GameConst, c_plens) == 0xf118);

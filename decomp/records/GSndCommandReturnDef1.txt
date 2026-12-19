@@ -1,3 +1,4 @@
-# GSndCommandReturnDef1: the game's gSndCommandReturnDef1 (0x800 bytes each); its fields from the census.
+# GSndCommandReturnDef1: the 989snd sound library's return definitions of command buffer 1 (gSndCommandReturnDef1, 0x800 bytes; gSndCommandReturnDefPtr[0] points here, snd_StartSoundSystem): one 16-byte entry per command queued in gSndCommandBuffer1, the callback and user data of a command sent with a callback.
 size 800
 starts 489208
+member 0 SndReturnDef 128 entries  # entry i: command i of the buffer (index << 4)

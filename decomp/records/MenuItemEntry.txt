@@ -1,3 +1,7 @@
-# MenuItemEntry: a menu item's entry (0x30 bytes): its node's cs at +0x20.
+# MenuItemEntry: a menu item's text entry (0x30 bytes; shellInfo.entries[menu].item[i], shell + 0x1f90 + menu * 0x3c0 + i * 0x30): its end-point node id, position and cs.
 instances 40dc50 30 2020
+0 uint32_t epNodeId the id n AddEpNode filed (group n / 10, slot n % 10); cleared by InitMenuItemsBefore
+10 uint32_t positionX (float) item position x, passed to CreateMenuItem as its _fvector (entry + 0x10); cleared by InitMenuItemsBefore
+14 uint32_t positionY (float) item position y; cleared by InitMenuItemsBefore
+18 uint32_t positionZ (float) item position z; cleared by InitMenuItemsBefore
 20 uint32_t cs the item node's cs (its z set by the screens)

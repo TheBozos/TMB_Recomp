@@ -14,13 +14,13 @@ namespace tmb::decomp::records
     struct Vt_AttractPed
     {
         uint8_t pad0[0x8];
-        int16_t u_8;                             // +0x8
+        int16_t updateDelta;                     // +0x8 update entry: this delta (PedWorldManager::update calls the strategy's +8 entry)
         uint8_t pad1[0x2];
-        uint32_t u_c;                            // +0xc
+        uint32_t updateFn;                       // +0xc update entry: AttractPed::update
         uint8_t pad2[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(Vt_AttractPed) == 0x18);
-    static_assert(offsetof(Vt_AttractPed, u_8) == 0x8);
-    static_assert(offsetof(Vt_AttractPed, u_c) == 0xc);
+    static_assert(offsetof(Vt_AttractPed, updateDelta) == 0x8);
+    static_assert(offsetof(Vt_AttractPed, updateFn) == 0xc);
 }

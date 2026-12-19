@@ -366,7 +366,7 @@ slot:
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a1), call.reg(v0)));
         call.leave(a0, call.reg(t4) + 0x57b0); // texBinE
         call.leave(v1, call.reg(v1) + call.reg(v0) + call.reg(a0));
-        call.leave(v0, as<TexBinE>(call.reg(v1))->u_0);
+        call.leave(v0, as<TexBinE>(call.reg(v1))->lastUse);
         const bool used = call.reg64(v0) != 0;
         call.leave(v1, call.reg(a3) - call.reg(v0));
         if (used)
@@ -932,7 +932,7 @@ TMB_ROUTINE(0x1f9368, "texmActivateTexture__FiP6QwDataP9Vu1DmaPkt", calls, none)
     call.leave(info, call.reg(a0) + call.reg(v0));
     call.move(pkt, a2);
     call.leave(v1, call.reg(v1) + 1);
-    call.leave(v0, as<TexInfo>(call.reg(info))->u_4);
+    call.leave(v0, as<TexInfo>(call.reg(info))->vramWord);
     sdata->texLastUsedCnt = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
         goto notResident;
@@ -949,7 +949,7 @@ updated:
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1f93d4))
         call.write<uint16_t>(call.reg(tex0), call.reg(v0));
-    call.leave(v1, as<TexInfo>(call.reg(info))->u_4);
+    call.leave(v1, as<TexInfo>(call.reg(info))->vramWord);
     call.leave(v1, call.reg(v1) >> 25);
     call.leave64(v1, call.reg64(v1) & 0x7ull);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
@@ -962,7 +962,7 @@ updated:
     call.jumpGuest(kTexmSetMipMapTbl);
     return;
 notResident:
-    call.leave(upload, as<TexInfo>(call.reg(info))->u_0);
+    call.leave(upload, as<TexInfo>(call.reg(info))->uploadPacket);
     call.move(a0, id);
     call.leave(upload, call.reg(upload) + 0x20);
     if (call.callGuest(8, kTexmFindVramSpace, kFound)) return;
@@ -982,19 +982,19 @@ found:
     as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf = call.reg64(a1);
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
     call.move(a0, pkt);
-    call.leave(v1, as<TexInfo>(call.reg(info))->u_4);
-    call.leave(a1, as<TexInfo>(call.reg(info))->u_0);
+    call.leave(v1, as<TexInfo>(call.reg(info))->vramWord);
+    call.leave(a1, as<TexInfo>(call.reg(info))->uploadPacket);
     call.leave64(v1, call.reg64(v1) & call.reg64(a2));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.leave(a1, call.reg(a1) + 0x10);
-    as<TexInfo>(call.reg(info))->u_4 = call.reg(v1);
+    as<TexInfo>(call.reg(info))->vramWord = call.reg(v1);
     if (call.callGuest(8, kPktAddVu1Tex, kQueued)) return;
 queued:
-    call.leave(v0, as<TexInfo>(call.reg(info))->u_4);
+    call.leave(v0, as<TexInfo>(call.reg(info))->vramWord);
     call.leave(a0, 0x80000000);
     call.leave(v1, call.read<uint16_t>(sym::nextVramAddr));
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
-    as<TexInfo>(call.reg(info))->u_4 = call.reg(v0);
+    as<TexInfo>(call.reg(info))->vramWord = call.reg(v0);
     call.leave64(v1, call.reg64(v1) & 0x3fffull);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1f9494))
         call.leave(v0, call.read<uint16_t>(call.reg(tex0)));
@@ -1002,7 +1002,7 @@ queued:
     call.leave64(v1, call.reg64(v0) | call.reg64(v1));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1f94a0))
         call.write<uint16_t>(call.reg(tex0), call.reg(v1));
-    call.leave(v0, as<TexInfo>(call.reg(info))->u_4);
+    call.leave(v0, as<TexInfo>(call.reg(info))->vramWord);
     call.leave(v0, call.reg(v0) >> 25);
     call.leave64(v0, call.reg64(v0) & 0x7ull);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));
@@ -1080,7 +1080,7 @@ TMB_ROUTINE(0x1f9688, "texmSetMipMapTbl__FiP6QwDataP9Vu1DmaPkt", calls, none)
     call.leave(done, 0);
     call.write<uint32_t>(call.sp(), call.reg(a1));
     call.write<uint32_t>(call.sp() + 4, call.reg(a2));
-    call.leave(v0, as<TexInfo>(call.reg(v1))->u_4);
+    call.leave(v0, as<TexInfo>(call.reg(v1))->vramWord);
     call.leave(levels, call.reg(v0) >> 25);
     call.leave64(levels, call.reg64(levels) & 0x7ull);
     call.leave(level, call.read<uint32_t>(call.sp() + 8));
@@ -1092,14 +1092,14 @@ nextLevel:
     call.leave(v0, call.reg(fp) + 0x1930); // texInfo
     call.leave(v1, call.reg(level) << 4);
     call.leave(info, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<TexInfo>(call.reg(info))->u_4);
+    call.leave(a0, as<TexInfo>(call.reg(info))->vramWord);
     {
         const bool c = static_cast<int64_t>(call.reg64(a0)) < 0;
         call.move(a0, level);
         if (c)
             goto resident;
     }
-    call.leave(upload, as<TexInfo>(call.reg(info))->u_0);
+    call.leave(upload, as<TexInfo>(call.reg(info))->uploadPacket);
     call.leave(upload, call.reg(upload) + 0x20);
     if (call.callGuest(8, kTexmFindVramSpace, kFound)) return;
 found:
@@ -1118,14 +1118,14 @@ found:
     as<TexRecord>(call.reg(upload) - 0x20)->bitbltbuf = call.reg64(a1);
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
     call.leave(a3, 0x80000000);
-    call.leave(v1, as<TexInfo>(call.reg(info))->u_4);
-    call.leave(a1, as<TexInfo>(call.reg(info))->u_0);
+    call.leave(v1, as<TexInfo>(call.reg(info))->vramWord);
+    call.leave(a1, as<TexInfo>(call.reg(info))->uploadPacket);
     call.leave64(v1, call.reg64(v1) & call.reg64(a2));
     call.leave(a0, call.read<uint32_t>(call.sp() + 4));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.leave(a1, call.reg(a1) + 0x10);
     call.leave64(v1, call.reg64(v1) | call.reg64(a3));
-    as<TexInfo>(call.reg(info))->u_4 = call.reg(v1);
+    as<TexInfo>(call.reg(info))->vramWord = call.reg(v1);
     if (call.callGuest(8, kPktAddVu1Tex, kQueued)) return;
 queued:
     call.leave(done, call.reg(done) + 1);
@@ -1153,7 +1153,7 @@ buildTable:
     call.leave(a1, call.reg(fp) + 0x1930);
     call.leave(v0, call.reg(v1) << 4);
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    call.leave(a0, as<TexInfo>(call.reg(v0))->u_4);
+    call.leave(a0, as<TexInfo>(call.reg(v0))->vramWord);
     call.leave(v1, call.reg(a0) >> 14);
     call.leave64(v1, call.reg64(v1) & 0x3full);
     call.leave64(a0, call.reg64(a0) & 0x3fffull);
@@ -1164,7 +1164,7 @@ buildTable:
     call.leave(v0, call.reg(id) + 2);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    call.leave(v1, as<TexInfo>(call.reg(v0))->u_4);
+    call.leave(v1, as<TexInfo>(call.reg(v0))->vramWord);
     call.leave64(v1, call.reg64(v1) & 0x3fffull);
     call.leave64(v1, call.reg64(v1) << 20);
     call.leave64(a0, call.reg64(a0) | call.reg64(v1));
@@ -1174,7 +1174,7 @@ level2Width:
         goto level3Base;
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(a1));
-    call.leave(v0, as<TexInfo>(call.reg(v1))->u_4);
+    call.leave(v0, as<TexInfo>(call.reg(v1))->vramWord);
     call.leave(v0, call.reg(v0) >> 14);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave64(v0, call.reg64(v0) << 34);
@@ -1185,7 +1185,7 @@ level3Base:
         goto level3Width;
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    call.leave(v1, as<TexInfo>(call.reg(v0))->u_4);
+    call.leave(v1, as<TexInfo>(call.reg(v0))->vramWord);
     call.leave64(v1, call.reg64(v1) & 0x3fffull);
     call.leave64(v1, call.reg64(v1) << 40);
     call.leave64(a0, call.reg64(a0) | call.reg64(v1));
@@ -1196,7 +1196,7 @@ level3Width:
     call.leave(v1, call.reg(id) + 3);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(a1));
-    call.leave(v0, as<TexInfo>(call.reg(v1))->u_4);
+    call.leave(v0, as<TexInfo>(call.reg(v1))->vramWord);
     call.leave(v0, call.reg(v0) >> 14);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave64(v0, call.reg64(v0) << 54);
@@ -1333,15 +1333,15 @@ freeNode:
 initMap:
     call.leave(v0, call.read<uint8_t>(call.reg(s2)));
     call.leave(a0, call.sp() + 0x40);
-    as<IdMap_578>(call.reg(s0))->u_0 = call.reg(a2);
+    as<IdMap_578>(call.reg(s0))->header = call.reg(a2);
     call.leave(a1, 2);
-    as<IdMap_578>(call.reg(s0))->u_8 = call.reg(v0);
+    as<IdMap_578>(call.reg(s0))->keyCompare = call.reg(v0);
     as<RbTreeNode>(call.reg(a2))->parent = 0;
-    as<IdMap_578>(call.reg(s0))->u_4 = 0;
-    call.leave(v1, as<IdMap_578>(call.reg(s0))->u_0);
+    as<IdMap_578>(call.reg(s0))->nodeCount = 0;
+    call.leave(v1, as<IdMap_578>(call.reg(s0))->header);
     as<RbTreeNode>(call.reg(a2))->color = 0;
     as<RbTreeNode>(call.reg(v1))->left = call.reg(v1);
-    call.leave(v0, as<IdMap_578>(call.reg(s0))->u_0);
+    call.leave(v0, as<IdMap_578>(call.reg(s0))->header);
     as<RbTreeNode>(call.reg(v0))->right = call.reg(v0);
     if (call.callGuest(8, kMapAllocator, kAfterMapAllocator)) return;
 afterMapAllocator:
@@ -1424,7 +1424,7 @@ afterGetIdxOfAddr:
     if (call.reg64(s3) != 0)
         goto laterFile;
     call.leave(s0, call.reg(s7) - 0x7870);
-    call.leave(v0, as<IdMap_578>(call.reg(s0))->u_4);
+    call.leave(v0, as<IdMap_578>(call.reg(s0))->nodeCount);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.read<uint32_t>(call.reg(s7) - 0x7870));
@@ -1436,7 +1436,7 @@ afterGetIdxOfAddr:
     if (call.callGuest(8, kMapErase, kAfterMapErase)) return;
 afterMapErase:
     call.leave(v0, call.read<uint32_t>(call.reg(s7) - 0x7870));
-    as<IdMap_578>(call.reg(s0))->u_4 = 0;
+    as<IdMap_578>(call.reg(s0))->nodeCount = 0;
     as<RbTreeNode>(call.reg(v0))->left = call.reg(v0);
     call.leave(v1, call.read<uint32_t>(call.reg(s7) - 0x7870));
     as<RbTreeNode>(call.reg(v1))->parent = 0;
@@ -2921,10 +2921,10 @@ copyImage:
     call.leave(v0, 0xfff00000);
     call.leave(a1, call.reg(a1) + call.reg(v1));
     call.leave64(a2, call.reg64(a2) & 0x3fffull);
-    call.leave(v1, as<TexInfo>(call.reg(a1))->u_4);
+    call.leave(v1, as<TexInfo>(call.reg(a1))->vramWord);
     call.leave64(v0, call.reg64(v0) | 0x3fffull);
     call.leave(a3, call.reg(a3) << 14);
-    as<TexInfo>(call.reg(a1))->u_0 = call.reg(s0);
+    as<TexInfo>(call.reg(a1))->uploadPacket = call.reg(s0);
     call.leave64(v1, call.reg64(v1) & call.reg64(t0));
     call.leave(a0, 0xf1ff0000);
     call.leave64(v1, call.reg64(v1) | call.reg64(a2));
@@ -2932,7 +2932,7 @@ copyImage:
     call.leave64(v1, call.reg64(v1) & call.reg64(v0));
     call.leave(a2, 0x80000000);
     call.leave64(v1, call.reg64(v1) | call.reg64(a3));
-    as<TexInfo>(call.reg(a1))->u_4 = call.reg(v1);
+    as<TexInfo>(call.reg(a1))->vramWord = call.reg(v1);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
     call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xe)));
     call.leave64(v0, call.reg64(v0) << 32);
@@ -2941,7 +2941,7 @@ copyImage:
     call.leave(v0, call.reg(v0) << 25);
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.leave64(v1, call.reg64(v1) | call.reg64(a2));
-    as<TexInfo>(call.reg(a1))->u_4 = call.reg(v1);
+    as<TexInfo>(call.reg(a1))->vramWord = call.reg(v1);
     goto nextRecord;
 count:
     call.leave64(v0, call.reg64(v1) >> 40);

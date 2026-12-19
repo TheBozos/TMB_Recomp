@@ -15,40 +15,39 @@ namespace tmb::decomp::records
     {
         union
         {
-            uint8_t u_0[16];                     // +0x0
+            uint64_t lowDword;                   // +0x0 the first register doubleword
             struct
             {
-                uint16_t u_0Half;                // +0x0 its bytes +0..+1 read alone
+                uint16_t lowHalf;                // +0x0 low halfword (XYOFFSET x, 12.4, at draw env + 0x20; ieGsSetHalfOffsetDc)
                 uint8_t vpad0[0x2];
-                uint16_t u_0Half4;               // +0x4 its bytes +4..+5 read alone
-                uint8_t vpad1[0x2];
-                uint32_t u_0Word8;               // +0x8 its bytes +8..+11 read alone
+                uint16_t half4;                  // +0x4 halfword +4 (XYOFFSET y, 12.4, at draw env + 0x24; ieGsSetHalfOffsetDc)
             };
             struct
             {
-                uint32_t u_0Word;                // +0x0 its bytes +0..+3 read alone
-                uint8_t vpad2[0x4];
-                uint64_t u_0Dword8;              // +0x8 its bytes +8..+15 read alone
+                uint32_t lowWord;                // +0x0 the first doubleword's low word
             };
             struct
             {
-                uint64_t u_0Dword;               // +0x0 its bytes +0..+7 read alone
+                uint8_t vpad1[0x1];
+                uint8_t byte1;                   // +0x1 byte +1 (PMODE ALP, set 0x80 at db + 0 / + 0x40; ieGsSetDefDBuffDc)
             };
+        };
+        union
+        {
+            uint64_t highDword;                  // +0x8 the second register doubleword
             struct
             {
-                uint8_t vpad3[0x1];
-                uint8_t u_0Byte1;                // +0x1 its bytes +1..+1 read alone
+                uint32_t highWord;               // +0x8 the second doubleword's low word (DISPLAY's low word at db + 0x18 / + 0x58; ieGsSetDefDBuffDc)
             };
         };
     };
 #pragma pack(pop)
     static_assert(sizeof(ViewDb) == 0x10);
-    static_assert(offsetof(ViewDb, u_0) == 0x0);
-    static_assert(offsetof(ViewDb, u_0Dword) == 0x0);
-    static_assert(offsetof(ViewDb, u_0Half) == 0x0);
-    static_assert(offsetof(ViewDb, u_0Word) == 0x0);
-    static_assert(offsetof(ViewDb, u_0Byte1) == 0x1);
-    static_assert(offsetof(ViewDb, u_0Half4) == 0x4);
-    static_assert(offsetof(ViewDb, u_0Dword8) == 0x8);
-    static_assert(offsetof(ViewDb, u_0Word8) == 0x8);
+    static_assert(offsetof(ViewDb, lowDword) == 0x0);
+    static_assert(offsetof(ViewDb, lowHalf) == 0x0);
+    static_assert(offsetof(ViewDb, lowWord) == 0x0);
+    static_assert(offsetof(ViewDb, byte1) == 0x1);
+    static_assert(offsetof(ViewDb, half4) == 0x4);
+    static_assert(offsetof(ViewDb, highDword) == 0x8);
+    static_assert(offsetof(ViewDb, highWord) == 0x8);
 }

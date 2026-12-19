@@ -424,7 +424,7 @@ nextPiece:
     call.leave(v1, call.read<uint32_t>(call.reg(s3)));
     call.leave(v0, call.reg(s4) + 0xa20);
     call.leave(s0, call.reg(v0) + call.reg(fp));
-    as<HierCsPool>(call.reg(v1))->u_c = 0;
+    as<HierCsPool>(call.reg(v1))->drawMe = 0;
     call.leave(s2, 0xffffffff);
     call.leave(a0, call.read<uint32_t>(call.reg(s0)));
     call.move(s5, fp);
@@ -438,7 +438,7 @@ pieceIndex:
     call.leave(s5, call.reg(s6) << 2);
 move:
     call.leave(v1, call.read<uint32_t>(call.reg(s3)));
-    call.leave(v0, as<HierCsPool>(call.reg(v1))->u_c);
+    call.leave(v0, as<HierCsPool>(call.reg(v1))->drawMe);
     if (call.reg64(v0) == 0)
     {
         call.leave(s6, call.reg(s6) + 1);
@@ -446,33 +446,33 @@ move:
     }
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x120);
     call.leave(a0, call.reg(v1) + 0x60);
-    f[1] = as<HierCsPool>(call.reg(v1))->u_10Word;
-    f[2] = as<HierCsPool>(call.reg(v1))->u_10Word4;
+    f[1] = as<HierCsPool>(call.reg(v1))->positionX;
+    f[2] = as<HierCsPool>(call.reg(v1))->positionY;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    f[3] = as<HierCsPool>(call.reg(v1))->u_10Word8;
-    as<HierCsPool>(call.reg(v1))->u_10Word = f[1];
+    f[3] = as<HierCsPool>(call.reg(v1))->positionZ;
+    as<HierCsPool>(call.reg(v1))->positionX = f[1];
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x124);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
-    as<HierCsPool>(call.reg(v1))->u_10Word4 = f[2];
+    as<HierCsPool>(call.reg(v1))->positionY = f[2];
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x128);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
-    as<HierCsPool>(call.reg(v1))->u_10Word8 = f[3];
-    f[1] = as<HierCsPool>(call.reg(s4) + 0xac)->u_60Word4;
+    as<HierCsPool>(call.reg(v1))->positionZ = f[3];
+    f[1] = as<HierCsPool>(call.reg(s4) + 0xac)->roll;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x128);
-    f[4] = as<HierCsPool>(call.reg(s1) + 0x4b8)->u_60Word8;
+    f[4] = as<HierCsPool>(call.reg(s1) + 0x4b8)->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.reg(s1) + 0x128, f[0]);
-    f[1] = as<HierCsPool>(call.reg(v1))->u_60Word;
-    f[2] = as<HierCsPool>(call.reg(v1))->u_60Word4;
+    f[1] = as<HierCsPool>(call.reg(v1))->pitch;
+    f[2] = as<HierCsPool>(call.reg(v1))->roll;
     f[1] = bozo::fadd(ctx, f[1], f[4]);
-    f[3] = as<HierCsPool>(call.reg(v1))->u_60Word8;
-    as<HierCsPool>(call.reg(v1))->u_60Word = f[1];
+    f[3] = as<HierCsPool>(call.reg(v1))->yaw;
+    as<HierCsPool>(call.reg(v1))->pitch = f[1];
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x524);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
-    as<HierCsPool>(call.reg(v1))->u_60Word4 = f[2];
+    as<HierCsPool>(call.reg(v1))->roll = f[2];
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x528);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
-    as<HierCsPool>(call.reg(v1))->u_60Word8 = f[3];
+    as<HierCsPool>(call.reg(v1))->yaw = f[3];
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     call.leave(a0, call.read<uint32_t>(call.reg(s3)));
@@ -581,9 +581,9 @@ checkGround:
     f[1] = bozo::fmul(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(a1), call.reg(v1));
     call.write<uint32_t>(call.reg(s1) + 0x128, f[1]);
-    f[0] = as<HierCsPool>(call.reg(a0))->u_10Word8;
+    f[0] = as<HierCsPool>(call.reg(a0))->positionZ;
     f[0] = bozo::fsub(ctx, f[0], f[3]);
-    as<HierCsPool>(call.reg(a0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(a0))->positionZ = f[0];
 halveSpin:
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x520);
     f[1] = call.read<uint32_t>(call.reg(s1) + 0x524);
@@ -607,20 +607,20 @@ settle:
     call.write<uint32_t>(call.reg(s1) + 0x128, f[20]);
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     f[14] = call.read<uint32_t>(0x4f79a0); // 0.04f
-    f[12] = as<HierCsPool>(call.reg(v0))->u_10Word8;
+    f[12] = as<HierCsPool>(call.reg(v0))->positionZ;
     f[15] = call.read<uint32_t>(0x4f79a4); // 0.001f
     f[13] = bozo::fsub(ctx, f[12], f[3]);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
 stopSpin:
     call.leave(s0, call.reg(s7) + call.reg(s5));
     call.write<uint32_t>(call.reg(s1) + 0x520, f[20]);
     call.write<uint32_t>(call.reg(s1) + 0x524, f[20]);
     call.write<uint32_t>(call.reg(s1) + 0x528, f[20]);
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
-    f[12] = as<HierCsPool>(call.reg(v0))->u_60Word;
+    f[12] = as<HierCsPool>(call.reg(v0))->pitch;
     f[0] = f[12] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
     f[13] = f[20];
@@ -636,9 +636,9 @@ easeRoll:
      if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
 afterSmoothEasyInAngle1:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
-    as<HierCsPool>(call.reg(v0))->u_60Word = f[0];
+    as<HierCsPool>(call.reg(v0))->pitch = f[0];
     call.leave(v0, call.read<uint32_t>(call.reg(s3)));
-    f[12] = as<HierCsPool>(call.reg(v0))->u_60Word4;
+    f[12] = as<HierCsPool>(call.reg(v0))->roll;
     f[0] = f[12] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[22], f[0]));
     f[13] = 0;
@@ -651,7 +651,7 @@ easePitch:
      if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
 afterSmoothEasyInAngle2:
     call.leave(v0, call.read<uint32_t>(call.reg(s3)));
-    as<HierCsPool>(call.reg(v0))->u_60Word4 = f[0];
+    as<HierCsPool>(call.reg(v0))->roll = f[0];
     call.leave(a0, call.read<uint32_t>(call.reg(s3)));
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
@@ -679,10 +679,10 @@ expire:
     call.leave(s6, 0x3f);
 clearPiece:
     call.leave(v0, call.read<uint32_t>(call.reg(s1)));
-    as<HierCsPool>(call.reg(v0))->u_c = 0;
+    as<HierCsPool>(call.reg(v0))->drawMe = 0;
     call.leave(v0, call.read<uint32_t>(call.reg(s1)));
     call.leave(a0, call.read<uint32_t>(call.reg(s0)));
-    as<HierCsPool>(call.reg(v0))->u_0 = 0;
+    as<HierCsPool>(call.reg(v0))->epNode = 0;
     if (call.reg64(a0) == call.reg64(s2))
         goto clearNext;
      if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx2)) return;
@@ -1052,7 +1052,7 @@ afterHierSetCsEpNode1:
     call.leave(v1, call.read<uint32_t>(call.reg(s0)));
     call.leave(v0, 1);
     call.leave(s6, call.sp() + 0x30);
-    as<HierCsPool>(call.reg(v1))->u_c = call.reg(v0);
+    as<HierCsPool>(call.reg(v1))->drawMe = call.reg(v0);
     call.move(a0, s6);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xb8));
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
@@ -1070,16 +1070,16 @@ afterTransform1:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     call.move(a1, s5);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(v0))->u_10Word = f[1];
+    as<HierCsPool>(call.reg(v0))->positionX = f[1];
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xb4));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
     f[0] = as<GameData>(call.reg(v1) - 0x1f6e60)->shellDestructibles[1289];
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<HierCsPool>(call.reg(v0))->u_10Word4 = f[0];
+    as<HierCsPool>(call.reg(v0))->positionY = f[0];
     f[1] = as<GameData>(call.reg(v1) - 0x1f6e60)->shellDestructibles[1290];
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[1];
+    as<HierCsPool>(call.reg(v0))->positionZ = f[1];
     if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector1)) return;
 afterMathfRotationFromVector1:
     call.move(a0, s6);
@@ -1143,7 +1143,7 @@ afterHierSetCsEpNode2:
     call.leave(v0, 1);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xb8));
     call.leave(s6, call.sp() + 0x30);
-    as<HierCsPool>(call.reg(v1))->u_c = call.reg(v0);
+    as<HierCsPool>(call.reg(v1))->drawMe = call.reg(v0);
     call.move(a0, s6);
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s4))->translationX);
     call.write<uint32_t>(call.sp() + 0x10, f[0]);
@@ -1166,16 +1166,16 @@ afterTransform3:
     call.leave(v0, call.read<uint32_t>(call.reg(s1)));
     call.move(a0, sp);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(v0))->u_10Word = f[1];
+    as<HierCsPool>(call.reg(v0))->positionX = f[1];
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xb4));
     f[1] = call.read<uint32_t>(call.sp() + 0x14);
     f[0] = call.read<uint32_t>(call.reg(v1) + 4);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    as<HierCsPool>(call.reg(v0))->u_10Word4 = f[0];
+    as<HierCsPool>(call.reg(v0))->positionY = f[0];
     f[1] = call.read<uint32_t>(call.reg(v1) + 8);
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[1];
+    as<HierCsPool>(call.reg(v0))->positionZ = f[1];
     if (call.callGuest(8, kMathfRotationFromVector, kAfterMathfRotationFromVector2)) return;
 afterMathfRotationFromVector2:
     call.leave(s0, call.sp() + 0x70);
@@ -1372,11 +1372,11 @@ afterParticleGetParticle:
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     call.leave(v0, call.reg(a1) - 0x1);
-    as<Fx>(call.reg(v1))->u_2d70Half6 = call.reg(a1);
+    as<Fx>(call.reg(v1))->life = call.reg(a1);
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
     f[0] = bozo::fdiv(ctx, f[0], f[1]);
-    as<Fx>(call.reg(v1))->u_2db4 = f[0];
+    as<Fx>(call.reg(v1))->fadeStep = f[0];
 rise:
     call.leave(v0, call.reg(fp) + call.reg(s1));
     call.leave(at, 0x3f000000); // 0.5f

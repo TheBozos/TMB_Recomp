@@ -250,7 +250,7 @@ afterFodderTakeHit:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     goto done;
 virtualHit:
-    call.leave(t0, as<PedPimp_s_ped>(call.reg(s1) + 0x88)->u_0);
+    call.leave(t0, as<PedPimp_s_ped>(call.reg(s1) + 0x88)->word);
     call.move(a1, s3);
     if (call.reg64(t0) == 0)
         goto afterFinalBossTakeHit;

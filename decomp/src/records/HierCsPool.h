@@ -13,155 +13,137 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct HierCsPool
     {
-        uint32_t u_0;                            // +0x0
+        uint32_t epNode;                         // +0x0 the hierarchy node drawn (_hierhead *; hierSetCsEpNode); 0 none (hier2p draws a cs only with it set)
         uint8_t pad0[0x4];
-        uint8_t u_8;                             // +0x8
-        uint8_t u_9;                             // +0x9
-        uint8_t u_a;                             // +0xa
-        uint8_t u_b;                             // +0xb
-        uint8_t u_c;                             // +0xc
-        uint8_t u_d;                             // +0xd
-        uint8_t u_e;                             // +0xe
-        int8_t u_f;                              // +0xf
+        uint8_t colorR;                          // +0x8 light colour red (0x80 at hierInitCs; LightVolume setColor)
+        uint8_t colorG;                          // +0x9 light colour green
+        uint8_t colorB;                          // +0xa light colour blue
+        uint8_t colorA;                          // +0xb light colour alpha / fade (ui fades it)
+        uint8_t drawMe;                          // +0xc drawn (hierSetCsDrawMe); hier2p draws a listed cs with this and epNode set
+        uint8_t collideMe;                       // +0xd collision on: hd skips a cs with it clear (freePed clears +0xc and +0xd)
+        uint8_t viewBits;                        // +0xe view bits: set when visible in a view, hier2p clears the view's bit (shadow, skidmark test it as drawn)
+        int8_t ptLightMe;                        // +0xf point lights on (hierCsPtLightMe)
         union
         {
-            uint8_t u_10[16];                    // +0x10
+            uint8_t position[16];                // +0x10 position quad (x, y, z, w; hierCsUpdateAsm loads it to vf19)
             struct
             {
-                uint32_t u_10Word;               // +0x10 its bytes +0..+3 read alone
-                uint32_t u_10Word4;              // +0x14 its bytes +4..+7 read alone
-                uint32_t u_10Word8;              // +0x18 its bytes +8..+11 read alone
+                uint32_t positionX;              // +0x10 (float) position x
+                uint32_t positionY;              // +0x14 (float) position y
+                uint32_t positionZ;              // +0x18 (float) position z (height)
             };
             struct
             {
-                uint64_t u_10Dword;              // +0x10 its bytes +0..+7 read alone
-                uint64_t u_10Dword8;             // +0x18 its bytes +8..+15 read alone
+                uint64_t positionXY;             // +0x10 position x, y as one doubleword
+                uint64_t positionZW;             // +0x18 position z, w as one doubleword
             };
         };
         union
         {
-            uint8_t u_20[16];                    // +0x20
+            uint8_t matrixRow0[16];              // +0x20 matrix (+0x20..+0x5c, mathfUnitMatrix at hierInitCs) row 0
             struct
             {
-                uint32_t u_20Word;               // +0x20 its bytes +0..+3 read alone
-                uint32_t u_20Word4;              // +0x24 its bytes +4..+7 read alone
-                uint32_t u_20Word8;              // +0x28 its bytes +8..+11 read alone
-                uint32_t u_20Word12;             // +0x2c its bytes +12..+15 read alone
+                uint32_t m00;                    // +0x20 (float) matrix row 0 x
+                uint32_t m01;                    // +0x24 (float) matrix row 0 y
+                uint32_t m02;                    // +0x28 (float) matrix row 0 z
+                uint32_t m03;                    // +0x2c (float) matrix row 0 w (particle clears it)
             };
         };
         union
         {
-            uint8_t u_30[16];                    // +0x30
+            uint8_t matrixRow1[16];              // +0x30 matrix row 1
             struct
             {
-                uint32_t u_30Word;               // +0x30 its bytes +0..+3 read alone
-                uint32_t u_30Word4;              // +0x34 its bytes +4..+7 read alone
-                uint32_t u_30Word8;              // +0x38 its bytes +8..+11 read alone
-                uint32_t u_30Word12;             // +0x3c its bytes +12..+15 read alone
+                uint32_t m10;                    // +0x30 (float) matrix row 1 x
+                uint32_t m11;                    // +0x34 (float) matrix row 1 y
+                uint32_t m12;                    // +0x38 (float) matrix row 1 z
+                uint32_t m13;                    // +0x3c (float) matrix row 1 w
             };
         };
         union
         {
-            uint8_t u_40[16];                    // +0x40
+            uint8_t matrixRow2[16];              // +0x40 matrix row 2
             struct
             {
-                uint32_t u_40Word;               // +0x40 its bytes +0..+3 read alone
-                uint32_t u_40Word4;              // +0x44 its bytes +4..+7 read alone
-                uint32_t u_40Word8;              // +0x48 its bytes +8..+11 read alone
-                uint32_t u_40Word12;             // +0x4c its bytes +12..+15 read alone
+                uint32_t m20;                    // +0x40 (float) matrix row 2 x
+                uint32_t m21;                    // +0x44 (float) matrix row 2 y
+                uint32_t m22;                    // +0x48 (float) matrix row 2 z (collis reads it)
+                uint32_t m23;                    // +0x4c (float) matrix row 2 w
             };
         };
         union
         {
-            uint8_t u_50[16];                    // +0x50
+            uint8_t matrixRow3[16];              // +0x50 matrix row 3
             struct
             {
-                uint32_t u_50Word;               // +0x50 its bytes +0..+3 read alone
-                uint32_t u_50Word4;              // +0x54 its bytes +4..+7 read alone
-                uint32_t u_50Word8;              // +0x58 its bytes +8..+11 read alone
-                uint32_t u_50Word12;             // +0x5c its bytes +12..+15 read alone
+                uint32_t m30;                    // +0x50 (float) matrix row 3 x
+                uint32_t m31;                    // +0x54 (float) matrix row 3 y
+                uint32_t m32;                    // +0x58 (float) matrix row 3 z
+                uint32_t m33;                    // +0x5c (float) matrix row 3 w
             };
         };
         union
         {
-            uint8_t u_60[16];                    // +0x60
+            uint8_t rotation[16];                // +0x60 rotation (pitch, roll, yaw; mathfRotMatrixRPH into +0x20)
             struct
             {
-                uint32_t u_60Word;               // +0x60 its bytes +0..+3 read alone
-                uint32_t u_60Word4;              // +0x64 its bytes +4..+7 read alone
-                uint32_t u_60Word8;              // +0x68 its bytes +8..+11 read alone
+                uint32_t pitch;                  // +0x60 (float) rotation pitch (eased by the heli/jet/ped updates)
+                uint32_t roll;                   // +0x64 (float) rotation roll
+                uint32_t yaw;                    // +0x68 (float) rotation yaw: the heading (mathfRotMatrixH)
             };
         };
-        uint32_t u_70;                           // +0x70
-        uint32_t u_74;                           // +0x74
-        uint32_t u_78;                           // +0x78
-        uint32_t u_7c;                           // +0x7c
-        uint32_t u_80;                           // +0x80
-        uint32_t u_84;                           // +0x84
-        uint32_t u_88;                           // +0x88
-        uint32_t u_8c;                           // +0x8c
-        uint32_t u_90;                           // +0x90
-        uint32_t u_94;                           // +0x94
-        uint32_t u_98;                           // +0x98
-        uint8_t u_9c;                            // +0x9c
-        uint8_t u_9d;                            // +0x9d
-        uint8_t u_9e;                            // +0x9e
-        uint8_t u_9f;                            // +0x9f
+        uint32_t viewWord[4];                    // +0x70
+        uint32_t viewScale[4];                   // +0x80
+        uint32_t next;                           // +0x90 next cs in the cs list (csListHead; hierCsAddToCsList)
+        uint32_t otherViewScale;                 // +0x94 (float) 1.0 at hierInitCs; hier2p's spr +0x64 when ownerView[view] is not the view
+        uint32_t hdTraceId;                      // +0x98 hdTraceId when the cs was last tested (hdcar: tested once per trace)
+        uint8_t ownerView[4];                    // +0x9c
     };
 #pragma pack(pop)
     static_assert(sizeof(HierCsPool) == 0xa0);
-    static_assert(offsetof(HierCsPool, u_0) == 0x0);
-    static_assert(offsetof(HierCsPool, u_8) == 0x8);
-    static_assert(offsetof(HierCsPool, u_9) == 0x9);
-    static_assert(offsetof(HierCsPool, u_a) == 0xa);
-    static_assert(offsetof(HierCsPool, u_b) == 0xb);
-    static_assert(offsetof(HierCsPool, u_c) == 0xc);
-    static_assert(offsetof(HierCsPool, u_d) == 0xd);
-    static_assert(offsetof(HierCsPool, u_e) == 0xe);
-    static_assert(offsetof(HierCsPool, u_f) == 0xf);
-    static_assert(offsetof(HierCsPool, u_10) == 0x10);
-    static_assert(offsetof(HierCsPool, u_10Dword) == 0x10);
-    static_assert(offsetof(HierCsPool, u_10Word) == 0x10);
-    static_assert(offsetof(HierCsPool, u_10Word4) == 0x14);
-    static_assert(offsetof(HierCsPool, u_10Dword8) == 0x18);
-    static_assert(offsetof(HierCsPool, u_10Word8) == 0x18);
-    static_assert(offsetof(HierCsPool, u_20) == 0x20);
-    static_assert(offsetof(HierCsPool, u_20Word) == 0x20);
-    static_assert(offsetof(HierCsPool, u_20Word4) == 0x24);
-    static_assert(offsetof(HierCsPool, u_20Word8) == 0x28);
-    static_assert(offsetof(HierCsPool, u_20Word12) == 0x2c);
-    static_assert(offsetof(HierCsPool, u_30) == 0x30);
-    static_assert(offsetof(HierCsPool, u_30Word) == 0x30);
-    static_assert(offsetof(HierCsPool, u_30Word4) == 0x34);
-    static_assert(offsetof(HierCsPool, u_30Word8) == 0x38);
-    static_assert(offsetof(HierCsPool, u_30Word12) == 0x3c);
-    static_assert(offsetof(HierCsPool, u_40) == 0x40);
-    static_assert(offsetof(HierCsPool, u_40Word) == 0x40);
-    static_assert(offsetof(HierCsPool, u_40Word4) == 0x44);
-    static_assert(offsetof(HierCsPool, u_40Word8) == 0x48);
-    static_assert(offsetof(HierCsPool, u_40Word12) == 0x4c);
-    static_assert(offsetof(HierCsPool, u_50) == 0x50);
-    static_assert(offsetof(HierCsPool, u_50Word) == 0x50);
-    static_assert(offsetof(HierCsPool, u_50Word4) == 0x54);
-    static_assert(offsetof(HierCsPool, u_50Word8) == 0x58);
-    static_assert(offsetof(HierCsPool, u_50Word12) == 0x5c);
-    static_assert(offsetof(HierCsPool, u_60) == 0x60);
-    static_assert(offsetof(HierCsPool, u_60Word) == 0x60);
-    static_assert(offsetof(HierCsPool, u_60Word4) == 0x64);
-    static_assert(offsetof(HierCsPool, u_60Word8) == 0x68);
-    static_assert(offsetof(HierCsPool, u_70) == 0x70);
-    static_assert(offsetof(HierCsPool, u_74) == 0x74);
-    static_assert(offsetof(HierCsPool, u_78) == 0x78);
-    static_assert(offsetof(HierCsPool, u_7c) == 0x7c);
-    static_assert(offsetof(HierCsPool, u_80) == 0x80);
-    static_assert(offsetof(HierCsPool, u_84) == 0x84);
-    static_assert(offsetof(HierCsPool, u_88) == 0x88);
-    static_assert(offsetof(HierCsPool, u_8c) == 0x8c);
-    static_assert(offsetof(HierCsPool, u_90) == 0x90);
-    static_assert(offsetof(HierCsPool, u_94) == 0x94);
-    static_assert(offsetof(HierCsPool, u_98) == 0x98);
-    static_assert(offsetof(HierCsPool, u_9c) == 0x9c);
-    static_assert(offsetof(HierCsPool, u_9d) == 0x9d);
-    static_assert(offsetof(HierCsPool, u_9e) == 0x9e);
-    static_assert(offsetof(HierCsPool, u_9f) == 0x9f);
+    static_assert(offsetof(HierCsPool, epNode) == 0x0);
+    static_assert(offsetof(HierCsPool, colorR) == 0x8);
+    static_assert(offsetof(HierCsPool, colorG) == 0x9);
+    static_assert(offsetof(HierCsPool, colorB) == 0xa);
+    static_assert(offsetof(HierCsPool, colorA) == 0xb);
+    static_assert(offsetof(HierCsPool, drawMe) == 0xc);
+    static_assert(offsetof(HierCsPool, collideMe) == 0xd);
+    static_assert(offsetof(HierCsPool, viewBits) == 0xe);
+    static_assert(offsetof(HierCsPool, ptLightMe) == 0xf);
+    static_assert(offsetof(HierCsPool, position) == 0x10);
+    static_assert(offsetof(HierCsPool, positionX) == 0x10);
+    static_assert(offsetof(HierCsPool, positionXY) == 0x10);
+    static_assert(offsetof(HierCsPool, positionY) == 0x14);
+    static_assert(offsetof(HierCsPool, positionZ) == 0x18);
+    static_assert(offsetof(HierCsPool, positionZW) == 0x18);
+    static_assert(offsetof(HierCsPool, m00) == 0x20);
+    static_assert(offsetof(HierCsPool, matrixRow0) == 0x20);
+    static_assert(offsetof(HierCsPool, m01) == 0x24);
+    static_assert(offsetof(HierCsPool, m02) == 0x28);
+    static_assert(offsetof(HierCsPool, m03) == 0x2c);
+    static_assert(offsetof(HierCsPool, m10) == 0x30);
+    static_assert(offsetof(HierCsPool, matrixRow1) == 0x30);
+    static_assert(offsetof(HierCsPool, m11) == 0x34);
+    static_assert(offsetof(HierCsPool, m12) == 0x38);
+    static_assert(offsetof(HierCsPool, m13) == 0x3c);
+    static_assert(offsetof(HierCsPool, m20) == 0x40);
+    static_assert(offsetof(HierCsPool, matrixRow2) == 0x40);
+    static_assert(offsetof(HierCsPool, m21) == 0x44);
+    static_assert(offsetof(HierCsPool, m22) == 0x48);
+    static_assert(offsetof(HierCsPool, m23) == 0x4c);
+    static_assert(offsetof(HierCsPool, m30) == 0x50);
+    static_assert(offsetof(HierCsPool, matrixRow3) == 0x50);
+    static_assert(offsetof(HierCsPool, m31) == 0x54);
+    static_assert(offsetof(HierCsPool, m32) == 0x58);
+    static_assert(offsetof(HierCsPool, m33) == 0x5c);
+    static_assert(offsetof(HierCsPool, pitch) == 0x60);
+    static_assert(offsetof(HierCsPool, rotation) == 0x60);
+    static_assert(offsetof(HierCsPool, roll) == 0x64);
+    static_assert(offsetof(HierCsPool, yaw) == 0x68);
+    static_assert(offsetof(HierCsPool, viewWord) == 0x70);
+    static_assert(offsetof(HierCsPool, viewScale) == 0x80);
+    static_assert(offsetof(HierCsPool, next) == 0x90);
+    static_assert(offsetof(HierCsPool, otherViewScale) == 0x94);
+    static_assert(offsetof(HierCsPool, hdTraceId) == 0x98);
+    static_assert(offsetof(HierCsPool, ownerView) == 0x9c);
 }

@@ -335,7 +335,7 @@ nextGroup:
     call.leave(a0, call.reg(v0) + 0x78);
     call.leave(v1, 9);
 nextTriple:
-    as<Pedestrian_s_animConfig>(call.reg(v0) - 0x4)->u_0Word4 = f[1];
+    as<Pedestrian_s_animConfig>(call.reg(v0) - 0x4)->turnScale = f[1];
     call.leave(v1, call.reg(v1) - 0x1);
     call.write<uint32_t>(call.reg(v0) + 4, f[0]);
     call.write<uint32_t>(call.reg(v0) + 8, f[0]);

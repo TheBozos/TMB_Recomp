@@ -13,14 +13,23 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct Vt_reset
     {
-        uint8_t pad0[0x10];
-        uint16_t u_10;                           // +0x10
+        uint8_t pad0[0x8];
+        uint16_t writeKeysDelta;                 // +0x8 writeKeys entry: this delta (resetcom::write)
         uint8_t pad1[0x2];
-        uint32_t u_14;                           // +0x14
-        uint8_t pad2[0x8];
+        uint32_t writeKeysFn;                    // +0xc writeKeys entry: reset::writeKeys
+        uint16_t readKeyDelta;                   // +0x10 readKey entry: this delta (int16; resetcom::read per key)
+        uint8_t pad2[0x2];
+        uint32_t readKeyFn;                      // +0x14 readKey entry: reset::readKey
+        uint16_t oldStyleReadDelta;              // +0x18 oldStyleRead entry: this delta (resetcom::read, versions 1.0..1.4)
+        uint8_t pad3[0x2];
+        uint32_t oldStyleReadFn;                 // +0x1c oldStyleRead entry: reset::oldStyleRead
     };
 #pragma pack(pop)
     static_assert(sizeof(Vt_reset) == 0x20);
-    static_assert(offsetof(Vt_reset, u_10) == 0x10);
-    static_assert(offsetof(Vt_reset, u_14) == 0x14);
+    static_assert(offsetof(Vt_reset, writeKeysDelta) == 0x8);
+    static_assert(offsetof(Vt_reset, writeKeysFn) == 0xc);
+    static_assert(offsetof(Vt_reset, readKeyDelta) == 0x10);
+    static_assert(offsetof(Vt_reset, readKeyFn) == 0x14);
+    static_assert(offsetof(Vt_reset, oldStyleReadDelta) == 0x18);
+    static_assert(offsetof(Vt_reset, oldStyleReadFn) == 0x1c);
 }

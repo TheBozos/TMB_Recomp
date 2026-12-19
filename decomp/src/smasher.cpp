@@ -748,14 +748,14 @@ soundState:
     call.move(a0, s4);
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(s1) + 0x33), call.reg64(v0)));
     call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(s1) + 0x2c), call.reg64(v0)));
-    call.leave(v1, as<TheGame>(call.reg(s1) - 0x162e90)->u_162ec4);
+    call.leave(v1, as<TheGame>(call.reg(s1) - 0x162e90)->smasherAnim2Word2);
     tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v0));
     call.write<uint32_t>(call.sp() + 8, call.reg(v1));
     call.move(a3, s3);
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(s1) + 0x27), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(s1) + 0x20), call.reg64(t0)));
-    call.leave(t1, as<TheGame>(call.reg(s1) - 0x162e90)->u_162eb8);
+    call.leave(t1, as<TheGame>(call.reg(s1) - 0x162e90)->smasherAnim1Word2);
     tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t0));
     tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t0));
     call.write<uint32_t>(call.sp() + 0x18, call.reg(t1));

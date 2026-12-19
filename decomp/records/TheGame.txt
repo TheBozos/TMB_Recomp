@@ -192,3 +192,25 @@ array 19bbfc uint32_t reticleSlotNode 4
 array 1ae658 uint32_t controls 4
 array 1b3ff8 uint32_t sniperPoint 8
 member 15ba50 AttractGroup 19 attractGroups
+150564 uint32_t hitInfoSource hit info +4: the hitting object (the colliding vehicle, set with hitInfoFrom by collisCheckBodyResult)
+15056c uint32_t hitInfoWordC hit info +0xc: cleared by Destructible::DoEffect; no reader seen
+150574 int32_t hitInfoCount14 hit info +0x14: a count; collisCheckSolidAICollision acts only when it is 1..15
+150578 uint32_t hitInfoFlag18 hit info +0x18: 1 from vehicleTakeHit (not for the tanker without an attacker); a spike hit (kind 0x12) with it reacts as a heavy weapon (vehicleReactToWeaponDamage 50); DoEffect clears it
+array 155298 uint32_t groupRouteRows 72 AttractorPoints +8: per attractor group, the start of its route row (bytes: +0x140 + group bit 0 unusable, +0xb0 + group next group); gameCheckNewAIToHuntPlayer, driver, ai
+15edae uint8_t groupRouteUnusable a route row byte (row + group + 0x140; this instance one row's): bit 0 the group cannot be reached (gameCheckNewAIToHuntPlayer)
+array 162ad0 uint32_t groupIndirection 72 AttractPointGroups +0x7080: the group order list, 72 ints (attractiInsertIndirection moves entries, attractiInitGroupIndirection)
+162eb8 uint32_t smasherAnim1Word2 Smashers +0x28: first animation handle's third word (copied with it to updateSmasherSound)
+162ec4 uint32_t smasherAnim2Word2 Smashers +0x34: second animation handle's third word (copied with it to updateSmasherSound)
+190c48 uint32_t kind10Node Weapons +0x28: node of weapon kind 0xa (ep id 0xfb9; AddWeaponEpNode)
+array 19bbe8 uint32_t specialAimNode 4 Weapons +0xafc8: per player, the node of the HUD's special aim cs (ep ids 0xfce..0xfd1; AddWeaponEpNode; Hud::InitAfterDbLoad +0x2fc8[player])
+array 19df9c uint32_t pickupRegenTimer 10 Pickups +0x215c: regen timer counters, one per pickup type (UpdatePickups counts them up, past +0x2228 regenerate; TakeHit clears the health one, [8])
+19e0b0 uint32_t pickupsWord2270 Pickups +0x2270: cleared by InitPickupsBefore with pickupCount; no reader seen
+19e0c8 uint32_t healthStandsActive HealthStands +8: 1 outside game mode 3 (InitAfterDbLoad)
+19e500 uint64_t pedPointFlags a ped point's doubleword +0x10 (group 0's point here): masked with 0x8000007c0 equal to 0x80 is a turning point, bits 32..34 its direction (AttractPed::runnerUpdate)
+19e926 uint8_t pedSpawnPedType a spawn's ped type byte (spawns 3 bytes each from group +0x630: point, ped type, behaviour; this one group 0 spawn 7) (PedWorldManager::activateGroup)
+1aa824 uint32_t jetHalf14 (float) JunkJet +0x14: 0.5 at InitJetAfter; no reader seen
+1aa92c uint32_t jetSound48Enabled JetSound +0x18: plays and updates gGeneralBank[0] sound 0x48 at +0x4 (updateJetSound)
+member 1aadd0 FleeSpot 50 fleeSpots
+1abe40 uint32_t carUnlockNode ep id 13 node (dbProcInteractive): kept hidden (opcode 9) in modes 1 and 4 unless a player has chosen car 0x180 / 0x1c0 / 0x40; InitForReplay, InitBeforeDbLoad clears it
+member 1b3b20 FireSound 4 fireSounds
+1b4030 uint32_t aiLosCheckValue given to the round-robin AI car's losCheckThisFrame (gameUpdateAIFlags); set at InitBeforeDbLoad

@@ -60,3 +60,8 @@ c8 uint32_t heading (float) weapon's own heading, copied to the model's +0x68 on
 18c uint32_t sndPan WeaponSound +0x50: pan copied for kind 11 (activateWeaponSound)
 190 uint32_t sndSkillShotCount WeaponSound +0x54: kind 11 shots sooner than 60 fields apart (activateWeaponSound)
 194 uint32_t light plight handle following the model (InitWeapon, UpdateWeapons, KillWeapon)
+28 uint32_t createCleared28 cleared by CreateWeapon with the header (between ricoClock and erraticFrame); no reader seen
+4c uint32_t createHandle4c set to -1 by CreateWeapon right after InitWeapon (a none handle, like trailFx); no reader seen
+148 uint32_t sndCleared0c WeaponSound +0xc: cleared by initProjectileSound; no reader seen
+16c uint32_t sndLevel WeaponSound +0x30: 0x3fff (the sound library's full level) at initProjectileSound; no reader seen
+180 uint32_t sndSkillShotState WeaponSound +0x44: cleared by initWeaponSound with sndSkillShotPlaying (+0x48); no reader seen

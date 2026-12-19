@@ -1,4 +1,37 @@
-# Fb1Packet: the game's fb1Packet (0x140 bytes each); its fields from the census.
+# Fb1Packet: one view's second motion blur GS packet (fb1Packet + view * 0x140, 4 views): a DMA END tag then an A+D GIF tag setting TEX0/TEX1/TEST/ALPHA/TEXA/PABE/FBA and a textured sprite drawing the frame buffer back over itself shifted and blended (MotionBlurAA::init, setAlpha, setEnlarge); the same layout as fb0Packet's (MotionBlurPacket)
 size 140
 starts 4feea0 4fefe0 4ff120 4ff260
-view 0 uint32_t u_0Word its bytes +0..+3 read alone
+0 uint8_t[16] dmaTag the DMA tag quadword (por-cleared, word 0 = 0x7000000e: END, 14 quadwords) (MotionBlurAA::init); sent by MotionBlurAA's draw over GIF DMA (D2_TADR)
+view 0 uint32_t dmaTagWord the tag's word 0: 0x7000000e
+10 uint64_t gifTag the A+D GIF tag low doubleword: 0x1000000000000007 (NLOOP 7, EOP clear)
+18 uint64_t gifRegs the GIF tag high doubleword: 0xe (A+D)
+20 uint64_t tex0 TEX0_1 data: w*h/32 (fb0) or w*h/64 (fb1) | (w >> 6 and 0x3f) << 14 | 0xea81 << 20: the frame buffer as a texture
+28 uint64_t tex0Reg 6 (TEX0_1)
+30 uint64_t tex1 TEX1_1 data: 0x60
+38 uint64_t tex1Reg 0x14 (TEX1_1)
+40 uint64_t test TEST_1 data: 0
+48 uint64_t testReg 0x47 (TEST_1)
+50 uint64_t alpha ALPHA_1 data: FIX (alpha * 128 / 100, int16) << 32 | 0x64 (MotionBlurAA::init, setAlpha)
+58 uint64_t alphaReg 0x42 (ALPHA_1)
+60 uint64_t texa TEXA data: 0x8000000080
+68 uint64_t texaReg 0x3b (TEXA)
+70 uint64_t pabe PABE data: 0
+78 uint64_t pabeReg 0x49 (PABE)
+80 uint64_t fba FBA_1 data: 0
+88 uint64_t fbaReg 0x4a (FBA_1)
+90 uint64_t spriteTag the sprite's GIF tag low doubleword: 0x50ab400000008001 (sprite, 5 registers, EOP)
+98 uint64_t spriteRegs the sprite's register list: 0x53531 (RGBAQ, UV, XYZ2, UV, XYZ2)
+a0 uint32_t colorR RGBAQ r: 0x80
+a4 uint32_t colorG RGBAQ g: 0x80
+a8 uint32_t colorB RGBAQ b: 0x80
+ac uint32_t colorA RGBAQ a: 0x80
+b0 uint32_t uv0U first corner's texel u: (view +0xc << 4) + shift + 8 + the enlargement (MotionBlurAA::init, setEnlarge)
+b4 uint32_t uv0V first corner's texel v: (view +0xe << 4) + shift, + 8 in one of the two packets (the comments in aa.cpp disagree which), + the enlargement
+c0 uint32_t xyz0X first corner's x: (view +0x18 << 4) - (view +4 << 3)
+c4 uint32_t xyz0Y first corner's y
+c8 uint32_t xyz0Z first corner's z: 10000
+d0 uint32_t uv1U far corner's texel u: 16 * (size +4 + offset) + 8 - shift - the enlargement (setEnlarge)
+d4 uint32_t uv1V far corner's texel v: 16 * (size +6 + offset) + 8 - shift - the enlargement
+e0 uint32_t xyz1X far corner's x
+e4 uint32_t xyz1Y far corner's y
+e8 uint32_t xyz1Z far corner's z: 10000

@@ -175,7 +175,7 @@ csReady:
     call.leave(v0, call.reg(v0) + 0x6810);
     // skidBuffer;
     call.move(a0, s1);
-    as<SkidCS>(call.reg(s5) + 0x6770)->u_0 = call.reg(v0);
+    as<SkidCS>(call.reg(s5) + 0x6770)->epNode = call.reg(v0);
     finish();
     call.jumpGuest(kHierCsAddToCsList);
     return;
@@ -395,7 +395,7 @@ cleared:
         goto out;
     }
     call.leave(v0, as<Vehicle>(call.reg(s1))->cs);
-    call.leave(v1, as<HierCsPool>(call.reg(v0))->u_e);
+    call.leave(v1, as<HierCsPool>(call.reg(v0))->viewBits);
     call.leave(s0, call.reg(s1) + 0x1c70);
     if (call.reg64(v1) == 0)
         goto notDrawn;
@@ -548,7 +548,7 @@ haveParticle:
     f[0] = call.read<uint32_t>(0x4f8edc); // 0.1f
 sizeX:
     f[0] = bozo::fmul(ctx, f[1], f[0]);
-    as<Fx>(call.reg(a0))->u_2d78 = f[0];
+    as<Fx>(call.reg(a0))->speedMin = f[0];
     call.leave(v0, call.reg(v1) << 16);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 16));
     f[0] = call.read<uint32_t>(0x4f8ee0); // 0.3f
@@ -558,7 +558,7 @@ sizeX:
     f[0] = call.read<uint32_t>(0x4f8ee4); // 0.4f
 sizeY:
     f[0] = bozo::fmul(ctx, f[1], f[0]);
-    as<Fx>(call.reg(a0))->u_2d7c = f[0];
+    as<Fx>(call.reg(a0))->speedMax = f[0];
     call.leave(s3, call.reg(s3) + 1);
 nextSprayTire:
     call.leave(s4, call.reg(s4) + 4);
@@ -1325,7 +1325,7 @@ fillMark:
     call.leave(a0, 0x180000);
     call.leave(a0, call.reg(a1) + call.reg(a0));
     call.leave(a2, 0x180000);
-    f[0] = as<HierCsPool>(call.reg(v1))->u_60Word8;
+    f[0] = as<HierCsPool>(call.reg(v1))->yaw;
     call.leave(v0, call.reg(a0) + call.reg(s4));
     call.move(a0, v0);
     call.leave64(a2, call.reg64(a2) | 0x8000ull);
@@ -1533,10 +1533,10 @@ measured:
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v1, call.reg(a1) + 0x5088);
     call.leave(v0, call.reg(a1) + call.reg(a0));
-    f[0] = as<HierCsPool>(call.reg(a2))->u_60Word8;
+    f[0] = as<HierCsPool>(call.reg(a2))->yaw;
     f[2] = call.read<uint32_t>(call.reg(v0) + 0x3918);
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    f[1] = as<HierCsPool>(call.reg(v1) - 0x60)->u_60Word;
+    f[1] = as<HierCsPool>(call.reg(v1) - 0x60)->pitch;
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     f[3] = call.read<uint32_t>(0x4f8ef4); // 0.10472f
     f[0] = f[0] & 0x7FFFFFFFu;
@@ -1546,7 +1546,7 @@ measured:
     if (!bozo::fcond(ctx))
         goto checkStretch;
     call.move(v1, v0);
-    f[1] = as<HierCsPool>(call.reg(a2))->u_60Word;
+    f[1] = as<HierCsPool>(call.reg(a2))->pitch;
     f[2] = call.read<uint32_t>(call.reg(v1) + 0x67f8);
     call.leave(v0, call.reg(a1) + 0x7f68);
     call.leave(v0, call.reg(v0) + call.reg(a0));
@@ -1830,12 +1830,12 @@ storeAngles:
     call.leave(v1, as<Vehicle>(call.reg(s2) - 0x1a90)->tires[0].skidMark);
     call.leave(v0, sdata->game);
     call.leave(v1, call.reg(v1) << 2);
-    f[1] = as<HierCsPool>(call.reg(a2))->u_60Word8;
+    f[1] = as<HierCsPool>(call.reg(a2))->yaw;
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(a0, call.reg(v0) + call.reg(v1));
     call.write<uint32_t>(call.reg(a0) + 0x3918, f[1]);
     call.move(v0, a0);
-    f[0] = as<HierCsPool>(call.reg(a2))->u_60Word;
+    f[0] = as<HierCsPool>(call.reg(a2))->pitch;
     call.write<uint32_t>(call.reg(v0) + 0x67f8, f[0]);
     call.move(v0, s5);
 done:
@@ -1985,18 +1985,18 @@ matrixRow:
     call.leave(a1, call.reg(v1) + 0x6810); // skidBuffer
     call.leave(t3, 2);
     call.leave(v1, 0x42);
-    as<SkidBuffer>(call.reg(a1))->u_80Dword = call.reg64(v0);
-    as<SkidBuffer>(call.reg(a1))->u_80Dword8 = call.reg64(v1);
+    as<SkidBuffer>(call.reg(a1))->headerTag0 = call.reg64(v0);
+    as<SkidBuffer>(call.reg(a1))->headerTag1 = call.reg64(v1);
     call.leave(s5, call.reg(a1) + 0x90);
     call.leave(v1, 0x440000);
     call.move(a0, s5);
-    as<SkidBuffer>(call.reg(v1) + 0x6810)->u_0Word = 0; // skidBuffer
+    as<SkidBuffer>(call.reg(v1) + 0x6810)->headerWord = 0; // skidBuffer
     call.leave(v0, 0x20000);
-    as<SkidBuffer>(call.reg(a1))->u_0Word4 = call.reg(s5);
+    as<SkidBuffer>(call.reg(a1))->packetAddress = call.reg(s5);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    as<SkidBuffer>(call.reg(a0) - 0x90)->u_94 = 0;
+    as<SkidBuffer>(call.reg(a0) - 0x90)->dmaRetTagWord1 = 0;
     call.leave(v0, call.reg(s6) + call.reg(v0));
-    as<SkidBuffer>(call.reg(a0) - 0x90)->u_90 = 0;
+    as<SkidBuffer>(call.reg(a0) - 0x90)->dmaRetTag = 0;
     call.leave(s4, as<TheGame>(call.reg(v0) - 0x18b570)->skidMarksUsedHead);
     call.move(t9, s4);
     if (static_cast<int64_t>(call.reg64(s2)) <= 0)
@@ -2286,7 +2286,7 @@ ret:
     call.leave(a1, 0x440000);
     call.leave(v1, call.reg(a1) + 0x6810); // skidBuffer
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
-    as<SkidBuffer>(call.reg(v1))->u_90 = call.reg(v0);
+    as<SkidBuffer>(call.reg(v1))->dmaRetTag = call.reg(v0);
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
 restore:

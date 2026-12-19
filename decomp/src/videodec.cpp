@@ -454,7 +454,7 @@ afterVideoDecEndPut:
     call.leave(a0, call.reg(s0) + 0x48);
     if (call.callGuest(8, kViBufFlush, kAfterViBufFlush)) return;
 afterViBufFlush:
-    call.leave(v0, std::bit_cast<uint32_t>(as<VideoDec>(call.reg(s0))->u_a8));
+    call.leave(v0, std::bit_cast<uint32_t>(as<VideoDec>(call.reg(s0))->state));
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 1);
@@ -462,7 +462,7 @@ afterViBufFlush:
             goto finish;
     }
     call.leave(v0, 2);
-    as<VideoDec>(call.reg(s0))->u_a8 = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
+    as<VideoDec>(call.reg(s0))->state = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     call.leave(v0, 1);
 finish:
     return finish();
@@ -670,16 +670,16 @@ afterSceMpegGetPicture:
 afterErrMessage:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x10));
 gotPicture:
-    call.leave(v0, as<VideoDec>(call.reg(v1))->u_8);
+    call.leave(v0, as<VideoDec>(call.reg(v1))->frameCount);
     {
         const bool c = call.reg64(v0) != 0;
         call.leave(v0, 0x4c0000);
         if (c)
             goto pictureDone;
     }
-    call.leave(s2, as<VideoDec>(call.reg(v1))->u_4);
+    call.leave(s2, as<VideoDec>(call.reg(v1))->height);
     call.leave(a1, 0x4c0000);
-    call.leave(s0, as<VideoDec>(call.reg(v1))->u_0);
+    call.leave(s0, as<VideoDec>(call.reg(v1))->width);
     call.leave(v0, 0x280);
     call.leave(v1, 0x1c0);
     call.leave(a1, call.reg(a1) + 0x4a18); // voBuf

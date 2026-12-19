@@ -6910,7 +6910,7 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
     call.leave(v0, 0x4f0000);
     call.leave(v1, 0x4f0000);
     call.move(s2, a0);
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].step1Index)));
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].steps[1].index)));
     call.leave(t0, call.reg(v0) + 0x1040);
     call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(a0)));
     call.leave64(a0, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(a0)));
@@ -6944,16 +6944,16 @@ TMB_ROUTINE(0x1a0bd8, "loadGlobalData__9UiMemCard", calls, none)
     if (call.reg64(a1) != call.reg64(v0))
         goto notSettingsFirst;
     call.leave(v0, 0x1a0000);
-    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].step1Func);
+    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].steps[1].func);
     call.leave(v0, call.reg(v0) + 0xbd8);
     call.leave(s0, 0x500000);
     if (call.reg64(v1) != call.reg64(v0))
         goto notSettingsFirst2;
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].step0Index)));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].steps[0].index)));
     call.leave(s1, call.reg(s2) + 0x148);
     if (call.reg64(v0) != call.reg64(a1))
         goto nameLines;
-    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].step0Func);
+    call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x19ec0)->memCardUi[0].steps[0].func);
     call.leave(v0, 0x1a0000);
     call.leave(v0, call.reg(v0) + 0x19f0);
     call.leave64(v1, call.reg64(v1) ^ call.reg64(v0));

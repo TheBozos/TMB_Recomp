@@ -1,3 +1,4 @@
 # SkidCS: the game's skidCS (0xa0 bytes each); its fields from the census.
 size a0
 starts 446770
+0 uint32_t epNode the cs's first word: skidBuffer (0x446810), set by skidmarkInit after hierInitCs

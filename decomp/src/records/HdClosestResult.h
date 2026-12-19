@@ -13,39 +13,39 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct HdClosestResult
     {
-        uint64_t u_0;                            // +0x0
+        uint64_t pointXY;                        // +0x0 hdResult +0x0: hit point x, y; 64-bit copies (hdhat, hdlos)
         union
         {
-            uint64_t u_8;                        // +0x8
+            uint64_t pointZW;                    // +0x8 hdResult +0x8: hit point z, w; 64-bit copies
             struct
             {
-                uint32_t u_8Word;                // +0x8 its bytes +0..+3 read alone
+                uint32_t pointZ;                 // +0x8 (float) hit point z: an object hit's height (hdColGrid compares it, hdHatTraverse f21)
             };
         };
-        uint64_t u_10;                           // +0x10
-        uint64_t u_18;                           // +0x18
-        uint64_t u_20;                           // +0x20
-        uint64_t u_28;                           // +0x28
+        uint64_t normalXY;                       // +0x10 hdResult +0x10: hit plane normal x, y; 64-bit copies
+        uint64_t normalZW;                       // +0x18 hdResult +0x18: normal z, w; 64-bit copies
+        uint64_t otherCsDepth;                   // +0x20 hdResult +0x20: collision set hit, +0x24 depth/distance (10000.0f when cleared by hdLosTest); 64-bit copies
+        uint64_t handleSurface;                  // +0x28 hdResult +0x28: +0x2c handle, +0x2e surface code; 64-bit copies
         union
         {
-            uint64_t u_30;                       // +0x30
+            uint64_t flags;                      // +0x30 hdResult +0x30: +0x30 hit byte, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies
             struct
             {
-                uint8_t u_30Byte;                // +0x30 its bytes +0..+0 read alone
+                uint8_t hit;                     // +0x30 hit byte: an object was hit (hdColGrid, hdHatTraverse)
             };
         };
-        uint64_t u_38;                           // +0x38
+        uint64_t tail38;                         // +0x38 hdResult +0x38: last 8 bytes; 64-bit copies
     };
 #pragma pack(pop)
     static_assert(sizeof(HdClosestResult) == 0x40);
-    static_assert(offsetof(HdClosestResult, u_0) == 0x0);
-    static_assert(offsetof(HdClosestResult, u_8) == 0x8);
-    static_assert(offsetof(HdClosestResult, u_8Word) == 0x8);
-    static_assert(offsetof(HdClosestResult, u_10) == 0x10);
-    static_assert(offsetof(HdClosestResult, u_18) == 0x18);
-    static_assert(offsetof(HdClosestResult, u_20) == 0x20);
-    static_assert(offsetof(HdClosestResult, u_28) == 0x28);
-    static_assert(offsetof(HdClosestResult, u_30) == 0x30);
-    static_assert(offsetof(HdClosestResult, u_30Byte) == 0x30);
-    static_assert(offsetof(HdClosestResult, u_38) == 0x38);
+    static_assert(offsetof(HdClosestResult, pointXY) == 0x0);
+    static_assert(offsetof(HdClosestResult, pointZ) == 0x8);
+    static_assert(offsetof(HdClosestResult, pointZW) == 0x8);
+    static_assert(offsetof(HdClosestResult, normalXY) == 0x10);
+    static_assert(offsetof(HdClosestResult, normalZW) == 0x18);
+    static_assert(offsetof(HdClosestResult, otherCsDepth) == 0x20);
+    static_assert(offsetof(HdClosestResult, handleSurface) == 0x28);
+    static_assert(offsetof(HdClosestResult, flags) == 0x30);
+    static_assert(offsetof(HdClosestResult, hit) == 0x30);
+    static_assert(offsetof(HdClosestResult, tail38) == 0x38);
 }

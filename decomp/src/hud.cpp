@@ -4543,7 +4543,7 @@ element1f51:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->u_8dc = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->element1f51 = call.reg(s1);
     goto done;
 element1f53:
     call.leave(a0, 0xa00);
@@ -6184,8 +6184,8 @@ gotView:
     call.leave(v0, 0x4e0000);
     call.leave(a1, call.reg(a0) + 0x6f00); // kOffsetB
     call.leave(v1, call.reg(v0) + 0x6ef0); // kOffsetA
-    call.leave64(a2, as<GameConst>(call.reg(v0) + 0x4770)->u_2780);
-    call.leave64(a3, as<GameConst>(call.reg(v1) - 0x2780)->u_2788);
+    call.leave64(a2, as<GameConst>(call.reg(v0) + 0x4770)->laserOffsetBXY);
+    call.leave64(a3, as<GameConst>(call.reg(v1) - 0x2780)->laserOffsetBZW);
     call.leave64(v0, call.read<uint64_t>(call.reg(a0) + 0x6f00));
     call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 8));
     call.leave(t0, as<Hud>(call.reg(s4))->vehicle);
@@ -6215,7 +6215,7 @@ startSet:
     call.move(a0, s3);
     call.leave(v1, as<Vehicle>(call.reg(v0))->cs);
     f[0] = as<Vehicle>(call.reg(v0))->turretAngleX;
-    f[1] = as<HierCsPool>(call.reg(v1) - 0x8)->u_60Word8;
+    f[1] = as<HierCsPool>(call.reg(v1) - 0x8)->yaw;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0x20, f[0]);
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x64);
@@ -8266,7 +8266,7 @@ afterViewIsRearView:
         goto place;
     call.leave(a1, 0x240000);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) - 0x3aa8));
-    as<HierCsPool>(call.reg(v0))->u_c = 0;
+    as<HierCsPool>(call.reg(v0))->drawMe = 0;
     call.leave(v1, call.read<uint32_t>(call.reg(a1) - 0x3ab8)); // hudRadarCS
     call.write<uint8_t>(call.reg(v1) + 0xc, 0);
     if (static_cast<int64_t>(call.reg64(players)) <= 0)
@@ -9766,10 +9766,10 @@ smallRearKnown3:
     if (call.reg64(v0) != 0)
         goto messagesDone;
     as<Hud>(call.reg(self))->blipCount = 0;
-    as<Hud>(call.reg(self))->u_59a = 0;
-    as<Hud>(call.reg(self))->u_59b = 0;
-    as<Hud>(call.reg(self))->u_598 = 0;
-    as<Hud>(call.reg(self))->u_599 = 0;
+    as<Hud>(call.reg(self))->frameClear2 = 0;
+    as<Hud>(call.reg(self))->frameClear3 = 0;
+    as<Hud>(call.reg(self))->frameClear0 = 0;
+    as<Hud>(call.reg(self))->frameClear1 = 0;
     if (call.callGuest(8, kUpdateMessage, kMessageUpdated)) return;
 messageUpdated:
     call.leave(a0, sdata->game);

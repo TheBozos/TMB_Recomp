@@ -690,3 +690,31 @@ view 596 uint8_t padButtonsByte6 its bytes +6..+6 read alone
 view 597 uint8_t padButtonsByte7 its bytes +7..+7 read alone
 view 20c0 uint8_t viewIndexByte its bytes +0..+0 read alone
 view 2234 uint8_t megaGunsCheatByte its bytes +0..+0 read alone
+3d8 uint32_t groundStepTolerance (float) 2.3 by default, per model (vehicleInitDynamics); a tire under its ground by more than speed + it is not snapped up (tireUpdateTires)
+494 uint8_t turnSelectedTiresOnly byte, 0 at vehicleInitDynamics; with +0x48f set only the tires picked by suspCheckTireRotation's s2 get the turn (uncertain)
+1ed8 uint32_t maxTireFallTime (float) highest tire fallTime this frame (tireUpdateTires; the old value, over 60, is checked next frame)
+1ee0 uint32_t tiresTouching tires at or below their ground + 0.01 this frame (tireUpdateTires counts, clears each frame)
+1f00 uint32_t groundedLatch 1 once the car is down (contact mode under 7, under 2 tires in the air), 0 with 3 or more in the air (tireUpdateTires); collisCheckSkidPlateResult checks it
+1f0c uint32_t tireFrameFlag cleared each frame by tireUpdateTires; no reader seen
+1f30 uint32_t camModelValue30 (float) per-model camera value set with the POV tables (vehicleInitDynamics), always equal to +0x1f34; no reader seen
+1f34 uint32_t camModelValue34 (float) per-model camera value (-13 for the first model) set with the POV tables (vehicleInitDynamics); no reader seen
+1f38 uint32_t camModelValue38 (float) per-model camera value (2.0 for the first model) set with the POV tables (vehicleInitDynamics); no reader seen
+1f3c uint32_t hoodCamOffsetY (float) hood camera offset y: Camera mode 0 places the cs at the offset 0x4e4ca0 with y = this (Camera Update); per model (vehicleInitDynamics)
+2098 uint32_t weaponToggleBlock 2 skips the weapon toggle (Launcher::UpdateWeaponToggle, UpdateLauncher's fire checks)
+20d4 uint32_t parkedTime frame time without pad drive or speed over 0.855556 (vehicleUpdatePosition); 420 at vehicleInit
+20dc uint32_t timeSinceFired counts up by frameTime, 0 while firedThisFrame (vehicleUpdateAfterNewPos); bait mode under 10 (aiUpdateBaitMode), aiTurnAndShoot
+21d8 uint32_t launcherSpecialShotDelay Launcher +0x98: countdown between a special's shots
+21e4 uint32_t launcherFireLock Launcher +0xa4: set while L1+L2+R1+R2 are held; blocks fire and toggles
+21ec uint32_t launcherInitClearedAc Launcher +0xac: cleared by InitLauncher; no reader seen
+282c uint32_t launcherSoundLoopC launcher +0x6ec, LauncherSound +0xc; cleared by initLauncherSound; no reader seen
+2830 uint32_t launcherSoundLoop10 launcher +0x6f0, LauncherSound +0x10; cleared by initLauncherSound; no reader seen
+28a4 uint32_t launcherSoundStamp84 launcher +0x764, LauncherSound +0x84; field count stamped by initLauncherSound; no reader seen
+2b28 uint32_t soundStreamStamp VehicleSound +0x8; field count while kind 0xc0's stream plays (updateGeneralVehicleSounds)
+2b2c uint32_t soundStreamInterval VehicleSound +0xc; seconds before the next kind 0xc0 stream (mathfRand(120, 240))
+2b30 uint32_t soundStreamToggle VehicleSound +0x10; which of the two kind 0xc0 streams plays next
+2b44 uint32_t soundInitZero24 VehicleSound +0x24; cleared by initVehicleSound; no reader seen
+2b84 uint32_t soundRollOverHandle VehicleSound +0x64; rolling-over sound handle
+2b88 uint32_t soundSurfaceLoop4 VehicleSound +0x68; loop (sound 4) on suspension settings 8/4, pitched by speed
+2b8c uint32_t soundSurfaceLoop9 VehicleSound +0x6c; loop (sound 9) on suspension settings 1/3/0x13..0x15
+2bb4 uint32_t soundRollOverSound VehicleSound +0x94; next rolling-over sound id, 0x12/0x13 alternating
+2bfc uint32_t soundInitZeroDc VehicleSound +0xdc; cleared by initVehicleSound; no reader seen

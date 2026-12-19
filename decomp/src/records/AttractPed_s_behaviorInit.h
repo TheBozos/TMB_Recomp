@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "GccMemberFnPtr.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -13,15 +14,9 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct AttractPed_s_behaviorInit
     {
-        uint8_t pad0[0x8];
-        int16_t u_8;                             // +0x8
-        int16_t u_a;                             // +0xa
-        uint32_t u_c;                            // +0xc
-        uint8_t pad1[0x18];
+        GccMemberFnPtr behaviors[5];             // +0x0
     };
 #pragma pack(pop)
     static_assert(sizeof(AttractPed_s_behaviorInit) == 0x28);
-    static_assert(offsetof(AttractPed_s_behaviorInit, u_8) == 0x8);
-    static_assert(offsetof(AttractPed_s_behaviorInit, u_a) == 0xa);
-    static_assert(offsetof(AttractPed_s_behaviorInit, u_c) == 0xc);
+    static_assert(offsetof(AttractPed_s_behaviorInit, behaviors) == 0x0);
 }

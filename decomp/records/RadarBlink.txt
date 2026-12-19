@@ -1,0 +1,4 @@
+# RadarBlink: one of Hud's 14 radar blink slots (Hud +0x774, 8 bytes each; BuildRadarStuff walks state +0x774 and start +0x778 by 8).
+instances 0 8 0
+0 uint32_t state 1 = blinking; BuildRadarStuff clears it 120 fields after startField
+4 uint32_t startField timerGetFieldCount when the blink started

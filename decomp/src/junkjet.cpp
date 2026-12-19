@@ -130,7 +130,7 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
     as<TheGame>(call.reg(s0) - 0x1aa810)->jetWaypoint = call.reg(s1);
     f[14] = f[21];
     f[13] = call.read<uint32_t>(0x4f8208); // 4.4f
-    as<TheGame>(call.reg(s0) - 0x1aa810)->u_1aa824 = f[0];
+    as<TheGame>(call.reg(s0) - 0x1aa810)->jetHalf14 = f[0];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(at, 0x43480000); // 200.0f
@@ -216,10 +216,10 @@ afterMathfRotMatrixRPH:
     call.move(a2, s0);
     call.leave(a0, std::bit_cast<uint32_t>(as<TheGame>(call.reg(s0) - 0x1aa810)->jetNode));
     call.leave(a1, 6);
-    as<HierCsPool>(call.reg(v1))->u_c = call.reg(s1);
-    as<HierCsPool>(call.reg(v1))->u_0 = call.reg(a0);
+    as<HierCsPool>(call.reg(v1))->drawMe = call.reg(s1);
+    as<HierCsPool>(call.reg(v1))->epNode = call.reg(a0);
     call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
-    as<HierCsPool>(call.reg(v0))->u_d = call.reg(s1);
+    as<HierCsPool>(call.reg(v0))->collideMe = call.reg(s1);
     call.leave(a3, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(a3) + 0x10);
@@ -229,7 +229,7 @@ afterAdd:
     call.leave(a1, 0xfffc0000);
     call.leave64(a1, call.reg64(a1) | 0x7full);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.leave(a2, as<HierCsPool>(call.reg(v1))->u_0);
+    call.leave(a2, as<HierCsPool>(call.reg(v1))->epNode);
     call.leave(v0, call.reg(v0) << 7);
     call.leave(a0, sdata->game);
     call.leave(v1, as<hierhead>(call.reg(a2))->word);
@@ -336,7 +336,7 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(a1, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
-    call.leave(v0, as<HierCsPool>(call.reg(a1))->u_0);
+    call.leave(v0, as<HierCsPool>(call.reg(a1))->epNode);
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) == 0)
         goto doneNoCs;
@@ -355,11 +355,11 @@ afterUpdateJetSound1:
 afterUpdateDeath:
      goto afterUpdateJetSound2;
 fly:
-    f[3] = as<HierCsPool>(call.reg(a1))->u_10Word4;
+    f[3] = as<HierCsPool>(call.reg(a1))->positionY;
     call.leave(v0, call.reg(v0) << 4);
     f[20] = 0;
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    f[2] = as<HierCsPool>(call.reg(a1))->u_10Word;
+    f[2] = as<HierCsPool>(call.reg(a1))->positionX;
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x84);
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x80);
     f[13] = bozo::fsub(ctx, f[0], f[3]);
@@ -378,7 +378,7 @@ afterBoundFAngle1:
     call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a0, call.sp() + 0x14);
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
-    f[1] = as<HierCsPool>(call.reg(v0))->u_60Word8;
+    f[1] = as<HierCsPool>(call.reg(v0))->yaw;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.sp() + 0x14, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
@@ -387,15 +387,15 @@ afterBoundFAngle2:
     f[13] = call.read<uint32_t>(call.sp() + 0x10);
     f[14] = call.read<uint32_t>(0x4f823c); // 0.005f
     f[15] = call.read<uint32_t>(0x4f8240); // 0.001f
-    f[12] = as<HierCsPool>(call.reg(v0))->u_60Word8;
+    f[12] = as<HierCsPool>(call.reg(v0))->yaw;
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
 afterSmoothEasyInAngle:
     call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     f[1] = call.read<uint32_t>(0x4f8244); // 0.174533f
-    as<HierCsPool>(call.reg(v0))->u_60Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->yaw = f[0];
     f[0] = call.read<uint32_t>(call.sp() + 0x14);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    f[12] = as<HierCsPool>(call.reg(v0))->u_60Word4;
+    f[12] = as<HierCsPool>(call.reg(v0))->roll;
     if (!bozo::fcond(ctx))
         goto levelOut;
     f[13] = call.read<uint32_t>(0x4f8248); // 0.523599f
@@ -408,7 +408,7 @@ roll:
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
     call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
-    as<HierCsPool>(call.reg(a0))->u_60Word4 = f[0];
+    as<HierCsPool>(call.reg(a0))->roll = f[0];
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;

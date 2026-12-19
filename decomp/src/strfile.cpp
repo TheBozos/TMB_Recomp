@@ -212,7 +212,7 @@ afterSceSifAllocIopHeap:
     call.leave(a2, call.reg(v0) + 0xf);
     call.leave(a0, 0x50);
     call.leave(a2, call.reg(a2) >> 4);
-    as<Infile>(call.reg(s1))->u_24 = call.reg(v0);
+    as<Infile>(call.reg(s1))->iopBuf = call.reg(v0);
     call.leave(a1, 5);
     call.leave(a2, call.reg(a2) << 4);
     if (call.callGuest(8, kSceCdStInit, kAfterSceCdStInit)) return;
@@ -223,7 +223,7 @@ afterSceCdStInit:
 afterFileCdSearchFile:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, as<Infile>(call.reg(s1))->u_8);
+        call.leave(v0, as<Infile>(call.reg(s1))->fileSize);
         goto found;
     }
     call.leave(a0, 0x4f0000);
@@ -235,8 +235,8 @@ afterPrintf:
     goto finish;
 found:
     call.leave(a1, call.sp() + 0x240);
-    call.leave(a0, as<Infile>(call.reg(s1))->u_4);
-    as<Infile>(call.reg(s1))->u_0 = call.reg(v0);
+    call.leave(a0, as<Infile>(call.reg(s1))->lsn);
+    as<Infile>(call.reg(s1))->size = call.reg(v0);
     call.write<uint8_t>(call.sp() + 0x240, 0);
     call.write<uint8_t>(call.sp() + 0x241, 0);
     call.write<uint8_t>(call.sp() + 0x242, 0);
@@ -276,7 +276,7 @@ TMB_ROUTINE(0x1eea80, "strFileClose__FP7StrFile", calls, none)
     call.move(s0, a0);
     if (call.callGuest(8, kSceCdStStop, kAfterSceCdStStop)) return;
 afterSceCdStStop:
-    call.leave(a0, as<Infile>(call.reg(s0))->u_24);
+    call.leave(a0, as<Infile>(call.reg(s0))->iopBuf);
     if (call.callGuest(8, kSceSifFreeIopHeap, kAfterSceSifFreeIopHeap)) return;
 afterSceSifFreeIopHeap:
     call.leave(v0, 1);

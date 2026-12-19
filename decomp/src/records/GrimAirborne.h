@@ -13,9 +13,9 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct GrimAirborne
     {
-        uint32_t u_0;                            // +0x0
+        uint32_t animSet;                        // +0x0 _animHandle +0: the animation set animationGetHandle found (0 none); one 12-byte handle per car (carId * 12)
     };
 #pragma pack(pop)
     static_assert(sizeof(GrimAirborne) == 0x4);
-    static_assert(offsetof(GrimAirborne, u_0) == 0x0);
+    static_assert(offsetof(GrimAirborne, animSet) == 0x0);
 }

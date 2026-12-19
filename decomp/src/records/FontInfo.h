@@ -13,41 +13,41 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct FontInfo
     {
-        uint16_t u_0;                            // +0x0
-        uint16_t u_2;                            // +0x2
-        uint16_t u_4;                            // +0x4
-        uint16_t u_6;                            // +0x6
-        uint16_t u_8;                            // +0x8
-        uint16_t u_a;                            // +0xa
-        int16_t u_c;                             // +0xc
-        int16_t u_e;                             // +0xe
-        uint16_t u_10;                           // +0x10
-        uint16_t u_12;                           // +0x12
-        uint16_t u_14;                           // +0x14
-        uint16_t u_16;                           // +0x16
-        uint8_t u_18;                            // +0x18
-        uint8_t u_19;                            // +0x19
-        uint8_t u_1a;                            // +0x1a
-        uint8_t u_1b;                            // +0x1b
-        uint32_t u_1c;                           // +0x1c
+        uint16_t cellStepU;                      // +0x0 glyph cell width in the font texture: u = (glyph & 7) * this + 8 (fontBuildPrim); fontInit 0x100
+        uint16_t cellStepV;                      // +0x2 glyph cell height in the texture: v = (glyph >> 3) * this + 8 (fontBuildPrim); fontInit 0x100
+        uint16_t glyphSizeU;                     // +0x4 sprite width in texels, second UV = u + this (fontBuildPrim); fontInit 0xc0, fontSetCharWidth
+        uint16_t glyphSizeV;                     // +0x6 sprite height in texels, second UV = v + this (fontBuildPrim); fontInit 0xf0
+        uint16_t charWidth;                      // +0x8 on-screen character width (sub-pixels): XYZ2 x = pen x + this (fontBuildPrim); fontSetCharSizes*
+        uint16_t charHeight;                     // +0xa on-screen character height (sub-pixels): XYZ2 y = pen y + this (fontBuildPrim); fontSetCharSizes*
+        int16_t lineHeight;                      // +0xc line height: '\n'/'\v' move the pen down by it (fontSpritePrint), row * this (fontSetCursorAtColumnRow)
+        int16_t advance;                         // +0xe character advance: the pen x moves on by it per glyph (fontBuildPrim); charWidth + spacing << 4 (fontSetSpacing)
+        uint16_t penX;                           // +0x10 pen x (fontSpritePrintXY x * 16; moved by fontBuildPrim/fontSpritePrint)
+        uint16_t penY;                           // +0x12 pen y (fontSpritePrintXY y * 16; moved down a line by '\n')
+        uint16_t lineStartX;                     // +0x14 the line's start x, the margin '\r' and '\n' return to (fontSpritePrintXY, fontSetCursorAtColumnRow)
+        uint16_t initLimit;                      // +0x16 set 0x1400 (320 in 12.4) by fontInit; no reader seen (a right edge, by its value)
+        uint8_t red;                             // +0x18 colour red (fontSetColor; RGBAQ in fontSetColorGifTag)
+        uint8_t green;                           // +0x19 colour green (fontSetColor)
+        uint8_t blue;                            // +0x1a colour blue (fontSetColor)
+        uint8_t alpha;                           // +0x1b colour alpha, 0x80 (fontSetColor)
+        uint32_t centred;                        // +0x1c 1 = centre the text on lineStartX (fontSpritePrintCentered*); fontSpritePrint clears it at the end
     };
 #pragma pack(pop)
     static_assert(sizeof(FontInfo) == 0x20);
-    static_assert(offsetof(FontInfo, u_0) == 0x0);
-    static_assert(offsetof(FontInfo, u_2) == 0x2);
-    static_assert(offsetof(FontInfo, u_4) == 0x4);
-    static_assert(offsetof(FontInfo, u_6) == 0x6);
-    static_assert(offsetof(FontInfo, u_8) == 0x8);
-    static_assert(offsetof(FontInfo, u_a) == 0xa);
-    static_assert(offsetof(FontInfo, u_c) == 0xc);
-    static_assert(offsetof(FontInfo, u_e) == 0xe);
-    static_assert(offsetof(FontInfo, u_10) == 0x10);
-    static_assert(offsetof(FontInfo, u_12) == 0x12);
-    static_assert(offsetof(FontInfo, u_14) == 0x14);
-    static_assert(offsetof(FontInfo, u_16) == 0x16);
-    static_assert(offsetof(FontInfo, u_18) == 0x18);
-    static_assert(offsetof(FontInfo, u_19) == 0x19);
-    static_assert(offsetof(FontInfo, u_1a) == 0x1a);
-    static_assert(offsetof(FontInfo, u_1b) == 0x1b);
-    static_assert(offsetof(FontInfo, u_1c) == 0x1c);
+    static_assert(offsetof(FontInfo, cellStepU) == 0x0);
+    static_assert(offsetof(FontInfo, cellStepV) == 0x2);
+    static_assert(offsetof(FontInfo, glyphSizeU) == 0x4);
+    static_assert(offsetof(FontInfo, glyphSizeV) == 0x6);
+    static_assert(offsetof(FontInfo, charWidth) == 0x8);
+    static_assert(offsetof(FontInfo, charHeight) == 0xa);
+    static_assert(offsetof(FontInfo, lineHeight) == 0xc);
+    static_assert(offsetof(FontInfo, advance) == 0xe);
+    static_assert(offsetof(FontInfo, penX) == 0x10);
+    static_assert(offsetof(FontInfo, penY) == 0x12);
+    static_assert(offsetof(FontInfo, lineStartX) == 0x14);
+    static_assert(offsetof(FontInfo, initLimit) == 0x16);
+    static_assert(offsetof(FontInfo, red) == 0x18);
+    static_assert(offsetof(FontInfo, green) == 0x19);
+    static_assert(offsetof(FontInfo, blue) == 0x1a);
+    static_assert(offsetof(FontInfo, alpha) == 0x1b);
+    static_assert(offsetof(FontInfo, centred) == 0x1c);
 }

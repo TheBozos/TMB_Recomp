@@ -209,23 +209,23 @@ TMB_ROUTINE(0x202580, "viBufCreate__FP5ViBufPUI80T1iP9TimeStampi", calls, none)
     call.write<uint64_t>(call.sp() + 0x30, call.reg64(ra));
     call.leave64(a2, call.reg64(a2) | call.reg64(v1));
     call.leave(v0, call.reg(a3) << 11);
-    as<VideoDec>(call.reg(s0) - 0x48)->u_48 = call.reg(a1);
+    as<VideoDec>(call.reg(s0) - 0x48)->bufData = call.reg(a1);
     call.leave(v1, 1);
-    as<VideoDec>(call.reg(s0) - 0x48)->u_4c = call.reg(a2);
+    as<VideoDec>(call.reg(s0) - 0x48)->bufTag = call.reg(a2);
     call.move(a0, sp);
-    as<VideoDec>(call.reg(s0) - 0x48)->u_60 = call.reg(v0);
-    as<VideoDec>(call.reg(s0) - 0x48)->u_98 = call.reg(t0);
-    as<VideoDec>(call.reg(s0) - 0x48)->u_9c = call.reg(t1);
+    as<VideoDec>(call.reg(s0) - 0x48)->buffSize = call.reg(v0);
+    as<VideoDec>(call.reg(s0) - 0x48)->ts = call.reg(t0);
+    as<VideoDec>(call.reg(s0) - 0x48)->tsCount = call.reg(t1);
     call.write<uint32_t>(call.sp() + 4, call.reg(v1));
-    as<VideoDec>(call.reg(s0) - 0x48)->u_50 = call.reg(a3);
+    as<VideoDec>(call.reg(s0) - 0x48)->bufBlocks = call.reg(a3);
     call.write<uint32_t>(call.sp() + 8, call.reg(v1));
     if (call.callGuest(8, kCreateSema, kAfterCreateSema)) return;
 afterCreateSema:
-    as<VideoDec>(call.reg(s0) - 0x48)->u_88 = call.reg(v0);
+    as<VideoDec>(call.reg(s0) - 0x48)->sema = call.reg(v0);
     call.move(a0, s0);
     if (call.callGuest(8, kViBufReset, kAfterViBufReset)) return;
 afterViBufReset:
-    as<VideoDec>(call.reg(s0) - 0x48)->u_90 = 0;
+    as<VideoDec>(call.reg(s0) - 0x48)->totalBytes = 0;
     call.leave(v0, 1);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
@@ -278,17 +278,17 @@ TMB_ROUTINE(0x2025f8, "viBufReset__FP5ViBuf", calls, none)
     call.leave(v0, 1);
     call.move(s2, a0);
     call.leave(s1, 0);
-    as<VideoDec>(call.reg(s2) - 0x48)->u_8c = call.reg(v0);
-    call.leave(v1, as<VideoDec>(call.reg(s2) - 0x48)->u_9c);
-    as<VideoDec>(call.reg(s2) - 0x48)->u_54 = 0;
-    as<VideoDec>(call.reg(s2) - 0x48)->u_58 = 0;
-    as<VideoDec>(call.reg(s2) - 0x48)->u_5c = 0;
-    as<VideoDec>(call.reg(s2) - 0x48)->u_a0 = 0;
-    as<VideoDec>(call.reg(s2) - 0x48)->u_a4 = 0;
+    as<VideoDec>(call.reg(s2) - 0x48)->isActive = call.reg(v0);
+    call.leave(v1, as<VideoDec>(call.reg(s2) - 0x48)->tsCount);
+    as<VideoDec>(call.reg(s2) - 0x48)->dmaStart = 0;
+    as<VideoDec>(call.reg(s2) - 0x48)->dmaN = 0;
+    as<VideoDec>(call.reg(s2) - 0x48)->readBytes = 0;
+    as<VideoDec>(call.reg(s2) - 0x48)->tsQueued = 0;
+    as<VideoDec>(call.reg(s2) - 0x48)->tsWrite = 0;
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noTs;
-    call.leave(a1, as<VideoDec>(call.reg(s2) - 0x48)->u_98);
-    call.leave(a3, as<VideoDec>(call.reg(s2) - 0x48)->u_4c);
+    call.leave(a1, as<VideoDec>(call.reg(s2) - 0x48)->ts);
+    call.leave(a3, as<VideoDec>(call.reg(s2) - 0x48)->bufTag);
 clearTs:
     call.leave(v0, 0x18);
     call.leave(a0, 0xffffffff);
@@ -298,7 +298,7 @@ clearTs:
     call.write<uint32_t>(call.reg(v0) + 0x14, 0);
     call.write<uint32_t>(call.reg(v0) + 0x10, 0);
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a0));
-    call.leave(v1, as<VideoDec>(call.reg(s2) - 0x48)->u_9c);
+    call.leave(v1, as<VideoDec>(call.reg(s2) - 0x48)->tsCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v1)));
     call.write<uint64_t>(call.reg(v0), call.reg64(a0));
     if (call.reg64(v1) != 0)
@@ -306,7 +306,7 @@ clearTs:
         if (call.checkpoint(32, kClearTs)) return;
         goto clearTs;
     }
-    call.leave(v0, as<VideoDec>(call.reg(s2) - 0x48)->u_50);
+    call.leave(v0, as<VideoDec>(call.reg(s2) - 0x48)->bufBlocks);
     goto tags;
 noTs:
     call.leave(a3, call.read<uint32_t>(call.reg(s2) + 4));
@@ -318,7 +318,7 @@ tags:
     call.leave(s0, 0xfff0000);
     call.leave64(s0, call.reg64(s0) | 0xffffull);
 nextTag:
-    call.leave(v0, as<VideoDec>(call.reg(s2) - 0x48)->u_48);
+    call.leave(v0, as<VideoDec>(call.reg(s2) - 0x48)->bufData);
     call.leave(a1, call.reg(s1) << 11);
     call.leave(a0, call.reg(s1) << 4);
     call.leave(a2, 3);
@@ -329,9 +329,9 @@ nextTag:
     if (call.callGuest(8, kScTag2, kAfterRefTag)) return;
 afterRefTag:
     call.leave(s1, call.reg(s1) + 1);
-    call.leave(v0, as<VideoDec>(call.reg(s2) - 0x48)->u_50);
+    call.leave(v0, as<VideoDec>(call.reg(s2) - 0x48)->bufBlocks);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
-    call.leave(a3, as<VideoDec>(call.reg(s2) - 0x48)->u_4c);
+    call.leave(a3, as<VideoDec>(call.reg(s2) - 0x48)->bufTag);
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kNextTag)) return;
@@ -348,9 +348,9 @@ lastTag:
     if (call.callGuest(8, kScTag2, kAfterNextTag)) return;
 afterNextTag:
     call.leave(v0, 0x10000000);
-    call.leave(a0, as<VideoDec>(call.reg(s2) - 0x48)->u_48);
+    call.leave(a0, as<VideoDec>(call.reg(s2) - 0x48)->bufData);
     call.leave64(v0, call.reg64(v0) | 0xb420ull);
-    call.leave(a1, as<VideoDec>(call.reg(s2) - 0x48)->u_4c);
+    call.leave(a1, as<VideoDec>(call.reg(s2) - 0x48)->bufTag);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0);
     call.leave(v1, 0x10000000);
     call.leave64(a0, call.reg64(a0) & call.reg64(s0));
@@ -408,17 +408,17 @@ TMB_ROUTINE(0x202740, "viBufBeginPut__FP5ViBufPPUcPiT1T2", calls, none)
     call.move(s2, t0);
     call.move(s1, a2);
     call.move(s0, a0);
-    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->u_88);
+    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
-    call.leave(v1, as<VideoDec>(call.reg(s0) - 0x48)->u_58);
-    call.leave(v0, as<VideoDec>(call.reg(s0) - 0x48)->u_54);
-    call.leave(a1, as<VideoDec>(call.reg(s0) - 0x48)->u_5c);
+    call.leave(v1, as<VideoDec>(call.reg(s0) - 0x48)->dmaN);
+    call.leave(v0, as<VideoDec>(call.reg(s0) - 0x48)->dmaStart);
+    call.leave(a1, as<VideoDec>(call.reg(s0) - 0x48)->readBytes);
     call.leave(a2, call.reg(v1) + 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->u_60);
+    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->buffSize);
     call.leave(v0, call.reg(v0) << 11);
-    call.leave(v1, as<VideoDec>(call.reg(s0) - 0x48)->u_50);
+    call.leave(v1, as<VideoDec>(call.reg(s0) - 0x48)->bufBlocks);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     if (call.reg64(a0) == 0)
     {
@@ -447,8 +447,8 @@ divided:
     call.write<uint32_t>(call.reg(s4), 0);
     goto release;
 wraps:
-    call.leave(v0, as<VideoDec>(call.reg(s0) - 0x48)->u_48);
-    call.leave(v1, as<VideoDec>(call.reg(s0) - 0x48)->u_60);
+    call.leave(v0, as<VideoDec>(call.reg(s0) - 0x48)->bufData);
+    call.leave(v1, as<VideoDec>(call.reg(s0) - 0x48)->buffSize);
     call.leave(a0, call.reg(v0) + call.reg(a3));
     call.leave(v1, call.reg(v1) - call.reg(a3));
     call.write<uint32_t>(call.reg(s3), call.reg(a0));
@@ -456,7 +456,7 @@ wraps:
     call.write<uint32_t>(call.reg(s4), call.reg(v0));
     call.write<uint32_t>(call.reg(s2), call.reg(v1));
 release:
-    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->u_88);
+    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);
     finish();
     call.tailGuest(0x2235c0);
     return;
@@ -489,16 +489,16 @@ TMB_ROUTINE(0x202828, "viBufEndPut__FP5ViBufi", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     call.move(s1, a1);
     call.move(s0, a0);
-    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->u_88);
+    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
-    call.leave(v1, as<VideoDec>(call.reg(s0) - 0x48)->u_5c);
-    call.leave64(v0, as<VideoDec>(call.reg(s0) - 0x48)->u_90);
+    call.leave(v1, as<VideoDec>(call.reg(s0) - 0x48)->readBytes);
+    call.leave64(v0, as<VideoDec>(call.reg(s0) - 0x48)->totalBytes);
     call.leave(v1, call.reg(v1) + call.reg(s1));
-    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->u_88);
+    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);
     call.leave64(v0, call.reg64(s1) + call.reg64(v0));
-    as<VideoDec>(call.reg(s0) - 0x48)->u_5c = call.reg(v1);
-    as<VideoDec>(call.reg(s0) - 0x48)->u_90 = call.reg64(v0);
+    as<VideoDec>(call.reg(s0) - 0x48)->readBytes = call.reg(v1);
+    as<VideoDec>(call.reg(s0) - 0x48)->totalBytes = call.reg64(v0);
     finish();
     call.tailGuest(0x2235c0);
     return;
@@ -569,10 +569,10 @@ TMB_ROUTINE(0x202878, "viBufAddDMA__FP5ViBuf", calls, none)
     call.open64(0x80, {{s6, 0x60}, {s2, 0x20}, {ra, 0x70}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s1, 0x10}, {s0, 0}});
     call.leave(s6, 0);
     call.move(s2, a0);
-    call.leave(a0, as<VideoDec>(call.reg(s2) - 0x48)->u_88);
+    call.leave(a0, as<VideoDec>(call.reg(s2) - 0x48)->sema);
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
-    call.leave(v1, as<VideoDec>(call.reg(s2) - 0x48)->u_8c);
+    call.leave(v1, as<VideoDec>(call.reg(s2) - 0x48)->isActive);
     call.leave(a0, 0x4f0000);
     if (call.reg64(v1) != 0)
         goto active;
@@ -594,9 +594,9 @@ afterStop:
     call.leave(a1, tmb::decomp::lifted::ld<uint32_t>(call, call.reg(v1)));
      if (call.callGuest(8, kGetFIFOindex, kAfterGetFIFOindex)) return;
 afterGetFIFOindex:
-    call.leave(a3, as<VideoDec>(call.reg(s2) - 0x48)->u_50);
+    call.leave(a3, as<VideoDec>(call.reg(s2) - 0x48)->bufBlocks);
     call.leave(a2, 0xffffffff);
-    call.leave(v1, as<VideoDec>(call.reg(s2) - 0x48)->u_54);
+    call.leave(v1, as<VideoDec>(call.reg(s2) - 0x48)->dmaStart);
     call.leave(v0, call.reg(v0) + call.reg(a3));
     if (call.reg64(a3) == 0)
     {
@@ -607,17 +607,17 @@ afterGetFIFOindex:
 retire:
     call.leave(v0, call.reg(v0) - call.reg(v1));
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(a3));
-    call.leave(v0, as<VideoDec>(call.reg(s2) - 0x48)->u_58);
+    call.leave(v0, as<VideoDec>(call.reg(s2) - 0x48)->dmaN);
     call.leave64(a0, ctx->hi);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v0, call.reg(v0) - call.reg(a0));
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3));
-    as<VideoDec>(call.reg(s2) - 0x48)->u_58 = call.reg(v0);
+    as<VideoDec>(call.reg(s2) - 0x48)->dmaN = call.reg(v0);
     call.leave64(a1, ctx->hi);
     call.leave(t0, call.reg(a1) + call.reg(v0));
-    as<VideoDec>(call.reg(s2) - 0x48)->u_54 = call.reg(a1);
+    as<VideoDec>(call.reg(s2) - 0x48)->dmaStart = call.reg(a1);
     bozo::div(ctx->hi, ctx->lo, call.reg(t0), call.reg(a3));
-    call.leave(v1, as<VideoDec>(call.reg(s2) - 0x48)->u_5c);
+    call.leave(v1, as<VideoDec>(call.reg(s2) - 0x48)->readBytes);
     call.leave(a2, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave(v0, call.reg(v1) + 0x7ff);
     if (call.reg64(a2) != 0)
@@ -626,7 +626,7 @@ retire:
     call.leave(a0, call.reg(s3) << 11);
     call.leave(v1, call.reg(v1) - call.reg(a0));
     call.leave64(s0, ctx->hi);
-    as<VideoDec>(call.reg(s2) - 0x48)->u_5c = call.reg(v1);
+    as<VideoDec>(call.reg(s2) - 0x48)->readBytes = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(s3)) <= 0)
         goto afterPrevTag;
     call.leave(v0, call.reg(a3) - 0x1);
@@ -689,9 +689,9 @@ blockTagged:
         goto nextBlock;
     }
 blocksAdded:
-    call.leave(v0, as<VideoDec>(call.reg(s2) - 0x48)->u_58);
+    call.leave(v0, as<VideoDec>(call.reg(s2) - 0x48)->dmaN);
     call.leave(v0, call.reg(v0) + call.reg(s3));
-    as<VideoDec>(call.reg(s2) - 0x48)->u_58 = call.reg(v0);
+    as<VideoDec>(call.reg(s2) - 0x48)->dmaN = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto afterStart;
     call.leave(v0, 0xfff0000);
@@ -705,7 +705,7 @@ start:
     call.leave64(a0, call.reg64(s5) | 0x100ull);
     if (call.callGuest(8, kSetD4CHCR, kAfterStart)) return;
 afterStart:
-    call.leave(a0, as<VideoDec>(call.reg(s2) - 0x48)->u_88);
+    call.leave(a0, as<VideoDec>(call.reg(s2) - 0x48)->sema);
     if (call.callGuest(8, kSignalSema, kAfterSignalSema)) return;
 afterSignalSema:
     call.leave(v0, 1);
@@ -1171,7 +1171,7 @@ afterSetD4CHCR:
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(a0), 0);
     call.leave64(v0, call.reg64(v0) | 0xb430ull);
     tmb::decomp::lifted::st<uint32_t>(call, call.reg(v0), 0);
-    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->u_88);
+    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);
     if (call.callGuest(8, kDeleteSema, kAfterDeleteSema)) return;
 afterDeleteSema:
     call.leave(v0, 1);
@@ -1243,13 +1243,13 @@ TMB_ROUTINE(0x202f20, "viBufCount__FP5ViBuf", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     call.move(s0, a0);
-    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->u_88);
+    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
-    call.leave(s1, as<VideoDec>(call.reg(s0) - 0x48)->u_58);
-    call.leave(v0, as<VideoDec>(call.reg(s0) - 0x48)->u_5c);
+    call.leave(s1, as<VideoDec>(call.reg(s0) - 0x48)->dmaN);
+    call.leave(v0, as<VideoDec>(call.reg(s0) - 0x48)->readBytes);
     call.leave(s1, call.reg(s1) << 11);
-    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->u_88);
+    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);
     call.leave(s1, call.reg(s1) + call.reg(v0));
     if (call.callGuest(8, kSignalSema, kAfterSignalSema)) return;
 afterSignalSema:
@@ -1282,12 +1282,12 @@ TMB_ROUTINE(0x202f70, "viBufFlush__FP5ViBuf", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
-    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->u_88);
+    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);
     if (call.callGuest(8, kWaitSema, kAfterWaitSema)) return;
 afterWaitSema:
-    call.leave(v1, as<VideoDec>(call.reg(s0) - 0x48)->u_5c);
+    call.leave(v1, as<VideoDec>(call.reg(s0) - 0x48)->readBytes);
     call.leave(v0, 0xffffffff);
-    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->u_88);
+    call.leave(a0, as<VideoDec>(call.reg(s0) - 0x48)->sema);
     call.leave(a1, call.reg(v1) + 0x7ff);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a1)));
@@ -1296,7 +1296,7 @@ afterWaitSema:
         call.leave64(v1, call.reg64(a1));
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 11));
     call.leave(v1, call.reg(v1) << 11);
-    as<VideoDec>(call.reg(s0) - 0x48)->u_5c = call.reg(v1);
+    as<VideoDec>(call.reg(s0) - 0x48)->readBytes = call.reg(v1);
     call.close64(0x20, {{s0, 0}});
     call.tailGuest(0x2235c0);
     return;

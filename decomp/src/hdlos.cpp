@@ -1261,7 +1261,7 @@ case1d0d4c:
     f[3] = call.read<uint32_t>(call.reg(s7) + 0x1e40);
     call.leave(s2, as<HierNodeList>(call.reg(v0))->nodes);
     call.leave(s3, call.reg(s7) + 0x1e40);
-    f[4] = as<HdCurStack>(call.reg(s3) - 0x10)->u_10Word4;
+    f[4] = as<HdCurStack>(call.reg(s3) - 0x10)->pointY;
     call.leave(s0, call.sp() + 0x50);
     f[0] = std::bit_cast<uint32_t>(as<hierrotate>(call.reg(s2))->translationX);
     call.move(a0, s0);
@@ -1269,7 +1269,7 @@ case1d0d4c:
     call.move(a1, s3);
     f[3] = bozo::fsub(ctx, f[3], f[0]);
     f[2] = call.read<uint32_t>(call.reg(s3) + 0x10);
-    f[5] = as<HdCurStack>(call.reg(s3) - 0x4)->u_10Word8;
+    f[5] = as<HdCurStack>(call.reg(s3) - 0x4)->pointZ;
     call.leave(s5, call.reg(s2) + 0x10);
     f[6] = call.read<uint32_t>(call.reg(s3) + 0x18);
     call.leave(s1, call.reg(s3) + 0x10);
@@ -3455,9 +3455,9 @@ slope:
     call.leave(s1, call.sp() + 0x10);
     f[5] = call.read<uint32_t>(call.reg(s4) - 0x790);
     call.move(a0, s1);
-    f[1] = as<HdCurStack>(call.reg(s6) - 0x4)->u_8;
+    f[1] = as<HdCurStack>(call.reg(s6) - 0x4)->fromZ;
     call.move(a1, sp);
-    f[0] = as<HdCurStack>(call.reg(s6) + 0x8)->u_0;
+    f[0] = as<HdCurStack>(call.reg(s6) + 0x8)->fromX;
     call.move(a2, s6);
     f[4] = call.read<uint32_t>(call.reg(s5) + 0x1e40);
     f[20] = f[20] ^ 0x80000000;

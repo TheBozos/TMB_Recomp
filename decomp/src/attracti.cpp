@@ -396,7 +396,7 @@ TMB_ROUTINE(0x10aa10, "attractiInsertIndirection__FPiiii", calls, none)
             return;
     }
     call.leave(v0, call.reg(a3) + list);
-    as<TheGame>(call.reg(v0) - 0x162b48)->u_162b48 = static_cast<uint32_t>(value);
+    as<TheGame>(call.reg(v0) - 0x162b48)->groupIndirection[30] = static_cast<uint32_t>(value);
 }
 TMB_RESUMES(0x10aa10, 0x10aa20u, 0x10aa60u);
 
@@ -1526,7 +1526,7 @@ setIndex:
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + 0x4b10);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(a0, as<GameConst>(call.reg(v1) - 0x394)->u_394);
+    call.leave(a0, as<GameConst>(call.reg(v1) - 0x394)->jtAttractGroupIndirection);
     {
         const uint32_t target = call.reg(a0);
         switch (target) { case 0x10a754: goto level0; case 0x10a8b8: goto level1; case 0x10a9fc: goto done; case 0x10a8dc: goto level3; case 0x10a928: goto level5; case 0x10a9d8: goto level6; default: break; }

@@ -15,19 +15,19 @@ namespace tmb::decomp::records
     {
         union
         {
-            uint64_t u_0;                        // +0x0
+            uint64_t speeds;                     // +0x0 moveSpeed and turnScale as one doubleword (loadAnimConfig copies the entry 8 bytes then 4)
             struct
             {
-                uint32_t u_0Word;                // +0x0 its bytes +0..+3 read alone
-                uint32_t u_0Word4;               // +0x4 its bytes +4..+7 read alone
+                uint32_t moveSpeed;              // +0x0 (float) base move speed (AnimConfig::set a; 0.1): the behaviours ease the ped's speed toward it times +4 or +8
+                uint32_t turnScale;              // +0x4 (float) speed scale off course / turning (AnimConfig::set b; 1.0), velocity scale in regenPed
             };
         };
-        uint32_t u_8;                            // +0x8
+        uint32_t animSpeed;                      // +0x8 (float) animation speed (animationSetSpeed: standerUpdate, CorpseStrategy::takeHit); also the on-course speed scale
     };
 #pragma pack(pop)
     static_assert(sizeof(Pedestrian_s_animConfig) == 0xc);
-    static_assert(offsetof(Pedestrian_s_animConfig, u_0) == 0x0);
-    static_assert(offsetof(Pedestrian_s_animConfig, u_0Word) == 0x0);
-    static_assert(offsetof(Pedestrian_s_animConfig, u_0Word4) == 0x4);
-    static_assert(offsetof(Pedestrian_s_animConfig, u_8) == 0x8);
+    static_assert(offsetof(Pedestrian_s_animConfig, moveSpeed) == 0x0);
+    static_assert(offsetof(Pedestrian_s_animConfig, speeds) == 0x0);
+    static_assert(offsetof(Pedestrian_s_animConfig, turnScale) == 0x4);
+    static_assert(offsetof(Pedestrian_s_animConfig, animSpeed) == 0x8);
 }

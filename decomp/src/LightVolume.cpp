@@ -214,7 +214,7 @@ TMB_ROUTINE(0x1d9c30, "setColor__FP16_hierlightvolumeP8_fvectorP14ColorUnionType
     call.leave(v0, as<hierlightvolume>(call.reg(s2))->texture);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a3, as<TexInfo>(call.reg(v0))->u_0);
+    call.leave(a3, as<TexInfo>(call.reg(v0))->uploadPacket);
     call.leave64(v0, as<TexRecord>(call.reg(a3))->format);
     call.leave(s4, call.reg(a3) + 0x80);
     call.leave64(v1, call.reg64(v0) >> 44);
@@ -511,10 +511,10 @@ nextBlend:
     call.leave64(s4, call.read<uint64_t>(call.sp() + 0x80));
     f[0] = bozo::ps2f::toInt(f[4]);
     call.leave(a1, f[0]);
-    as<HierCsPool>(call.reg(s3) - 0x8)->u_8 = call.reg(v0);
-    as<HierCsPool>(call.reg(s3) - 0x8)->u_9 = call.reg(v1);
-    as<HierCsPool>(call.reg(s3) - 0x8)->u_a = call.reg(a0);
-    as<HierCsPool>(call.reg(s3) - 0x8)->u_b = call.reg(a1);
+    as<HierCsPool>(call.reg(s3) - 0x8)->colorR = call.reg(v0);
+    as<HierCsPool>(call.reg(s3) - 0x8)->colorG = call.reg(v1);
+    as<HierCsPool>(call.reg(s3) - 0x8)->colorB = call.reg(a0);
+    as<HierCsPool>(call.reg(s3) - 0x8)->colorA = call.reg(a1);
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x70));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x60));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x50));

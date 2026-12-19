@@ -163,6 +163,8 @@ def resolve(cls, rel, size=None):
     for o, t, name, count in s['arrays']:
         n = SIZES[t]
         if o <= rel < o + count * n:
+            if size is not None and n != size:
+                continue  # another width: a view, if any, reads it
             return ('%s[%d]' % (name, (rel - o) // n), name + '[]', t) if (rel - o) % n == 0 else None
     for o, c, count, name in s['members']:
         n = LAYOUTS[c][0]['size']

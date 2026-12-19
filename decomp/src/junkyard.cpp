@@ -388,9 +388,9 @@ afterHierCsAddToCsList:
     call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
     call.leave(at, 0x42800000); // 64.0f
     f[14] = call.reg(at);
-    as<HierCsPool>(call.reg(a0))->u_0 = call.reg(s1);
+    as<HierCsPool>(call.reg(a0))->epNode = call.reg(s1);
     call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
-    as<HierCsPool>(call.reg(v1))->u_c = call.reg(s2);
+    as<HierCsPool>(call.reg(v1))->drawMe = call.reg(s2);
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
@@ -787,7 +787,7 @@ TMB_ROUTINE(0x1446d0, "JunkyardTunnelDoorUpdate__Fv", calls, none)
     call.leave(s1, 0x240000);
     call.leave(v0, call.reg(s1) - 0x3160);
     // tunnelDoor;
-    call.leave(a0, as<TunnelDoor>(call.reg(v0) + 0x18)->u_0);
+    call.leave(a0, as<TunnelDoor>(call.reg(v0) + 0x18)->state);
     call.leave(v1, call.reg64(a0) < 0x5ull);
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)
@@ -817,7 +817,7 @@ afterAnimationGetHandle1:
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
     call.leave(v0, 1);
-    as<TunnelDoor>(call.reg(s0) + 0x18)->u_0 = call.reg(v0);
+    as<TunnelDoor>(call.reg(s0) + 0x18)->state = call.reg(v0);
     goto afterPlayTunnelDoorCloseSound;
 closed:
     call.leave(s0, call.reg(s1) - 0x3160);
@@ -883,7 +883,7 @@ afterAnimationIsRunning2:
 afterPlayTunnelDoorCloseSound:
     call.leave(v0, call.reg(s1) - 0x3160);
 clearRequests:
-    as<TunnelDoor>(call.reg(v0) + 0x1c)->u_0Half2 = 0;
+    as<TunnelDoor>(call.reg(v0) + 0x1c)->closeRequest = 0;
     call.write<uint16_t>(call.reg(v0) + 0x1c, 0);
     return finish();
 }

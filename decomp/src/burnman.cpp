@@ -55,7 +55,7 @@ TMB_ROUTINE(0x112dd8, "Terminate__7BurnMan", calls, none)
         }
         else
         {
-            call.leave(a0, as<PedPimp_s_ped>(call.reg(a0) + 0x4)->u_0);
+            call.leave(a0, as<PedPimp_s_ped>(call.reg(a0) + 0x4)->word);
             if (call.reg64(a0) == 0)
             {
                 call.leave(a0, call.read<uint32_t>(self + 0x1c));
@@ -214,8 +214,8 @@ afterAllocPedDbId:
     if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady)) return;
 corpseReady:
     call.leave(v0, as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0Ped);
-    call.leave(s6, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->u_0);
-    as<PedPimp_s_ped>(call.reg(v0) + 0x88)->u_0 = call.reg(s0);
+    call.leave(s6, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->word);
+    as<PedPimp_s_ped>(call.reg(v0) + 0x88)->word = call.reg(s0);
     if (call.reg64(s6) == 0)
         goto afterRequestScream;
     call.move(a0, s6);
@@ -223,7 +223,7 @@ corpseReady:
     if (call.callGuest(8, kHierSetCsDrawMe, kAfterHierSetCsDrawMe)) return;
 afterHierSetCsDrawMe:
     f[20] = 0;
-    as<HierCsPool>(call.reg(s6))->u_d = call.reg(s1);
+    as<HierCsPool>(call.reg(s6))->collideMe = call.reg(s1);
     call.leave(a1, 0x46);
     call.leave(s1, call.sp() + 0x10);
     call.leave(at, 0x3f800000); // 1.0f
@@ -237,14 +237,14 @@ afterParticleCreateFx:
     call.leave(s3, call.reg(s5) + 0x20);
     call.leave(v1, as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0Vehicle);
     call.move(a0, s4);
-    as<HierCsPool>(call.reg(s6))->u_60Word = f[20];
+    as<HierCsPool>(call.reg(s6))->pitch = f[20];
     call.leave(a1, call.reg(s6) + 0x60);
     call.leave(a2, as<Vehicle>(call.reg(v1))->cs);
     call.leave(s2, call.reg(s6) + 0x10);
-    as<HierCsPool>(call.reg(s6))->u_60Word4 = f[20];
+    as<HierCsPool>(call.reg(s6))->roll = f[20];
     as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0Fx = call.reg(v0);
-    f[0] = as<HierCsPool>(call.reg(a2))->u_60Word8;
-    as<HierCsPool>(call.reg(s6))->u_60Word8 = f[0];
+    f[0] = as<HierCsPool>(call.reg(a2))->yaw;
+    as<HierCsPool>(call.reg(s6))->yaw = f[0];
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     call.leave(s0, sdata->game);
@@ -272,7 +272,7 @@ afterMathfRotationFromPointToPoint:
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
     f[12] = call.read<uint32_t>(0x4f763c); // 0.00523599f
     f[13] = call.read<uint32_t>(0x4f7640); // 0.0122173f
-    as<HierCsPool>(call.reg(s6))->u_60Word8 = f[0];
+    as<HierCsPool>(call.reg(s6))->yaw = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
 afterMathfRandf:
     as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0TurnRate = f[0];
@@ -300,14 +300,14 @@ afterMathfAddVector:
     call.move(a0, s6);
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
-    f[0] = as<HierCsPool>(call.reg(s6))->u_10Word8;
+    f[0] = as<HierCsPool>(call.reg(s6))->positionZ;
     call.leave(a0, as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0Ped);
     f[0] = bozo::fsub(ctx, f[0], f[21]);
     f[1] = call.read<uint32_t>(0x4f7644); // 0.4f
     call.leave(at, 0x3fc00000); // 1.5f
     f[12] = call.reg(at);
     call.leave(a0, call.reg(a0) + 0x34);
-    as<HierCsPool>(call.reg(s6))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(s6))->positionZ = f[0];
     as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0FallTime = f[20];
     as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0Speed = f[1];
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed)) return;
@@ -580,7 +580,7 @@ scream:
     call.leave(a0, 0x1b0000);
     call.leave(a3, as<TheGame>(call.reg(s0) - 0x1aace0)->burnMan0Vehicle);
     call.leave64(a0, call.reg64(a0) | 0x2a50ull);
-    call.leave(a2, as<PedPimp_s_ped>(call.reg(v1) + 0x4)->u_0);
+    call.leave(a2, as<PedPimp_s_ped>(call.reg(v1) + 0x4)->word);
     call.leave(v0, sdata->game);
     call.leave(a1, as<Vehicle>(call.reg(a3))->vehicleKind);
     call.leave(a2, call.reg(a2) + 0x10);
@@ -703,7 +703,7 @@ TMB_ROUTINE(0x112870, "Move__7BurnMan", calls, none)
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0x90, f[20]);
     call.leave(v0, as<TheGame>(call.reg(s2) - 0x1aace0)->burnMan0Ped);
-    call.leave(s3, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->u_0);
+    call.leave(s3, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->word);
     call.leave(s5, call.reg(s3) + 0x10);
     if (call.reg64(s3) == 0)
         goto done;
@@ -731,7 +731,7 @@ afterHdHatTest:
     if (!bozo::fcond(ctx))
         goto falling;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    as<HierCsPool>(call.reg(s3))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(s3))->positionZ = f[0];
     goto checkSpeed;
 falling:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kFallCounted)) return;
@@ -922,7 +922,7 @@ TMB_ROUTINE(0x112ad8, "UpdateHeading__7BurnMan", calls, none)
     call.open64(0x80, {{s2, 0x40}, {ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s1, 0x30}, {s0, 0x20}});
     call.move(s2, a0);
     call.leave(v0, as<TheGame>(call.reg(s2) - 0x1aace0)->burnMan0Ped);
-    call.leave(s0, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->u_0);
+    call.leave(s0, as<PedPimp_s_ped>(call.reg(v0) + 0x4)->word);
     call.leave(v0, sdata->game);
     if (call.reg64(s0) == 0)
         goto done;
@@ -965,7 +965,7 @@ targetCopied:
     call.leave(a1, call.reg(a1) + 0x1d0);
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kNewDirection)) return;
 newDirection:
-    f[0] = as<HierCsPool>(call.reg(s0))->u_60Word8;
+    f[0] = as<HierCsPool>(call.reg(s0))->yaw;
     call.leave(a0, call.sp() + 0x10);
     f[1] = call.read<uint32_t>(call.sp() + 8);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
@@ -980,7 +980,7 @@ newAngleBounded:
         goto pickRate;
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    f[0] = as<HierCsPool>(call.reg(s0))->u_60Word8;
+    f[0] = as<HierCsPool>(call.reg(s0))->yaw;
     if (!bozo::fcond(ctx))
         goto turnLeft;
     f[0] = bozo::fsub(ctx, f[0], f[2]);
@@ -988,7 +988,7 @@ newAngleBounded:
 turnLeft:
     f[0] = bozo::fadd(ctx, f[0], f[2]);
 storeHeading:
-    as<HierCsPool>(call.reg(s0))->u_60Word8 = f[0];
+    as<HierCsPool>(call.reg(s0))->yaw = f[0];
 pickRate:
     f[12] = call.read<uint32_t>(0x4f7668); // 0.00523599f
     f[13] = call.read<uint32_t>(0x4f766c); // 0.0122173f
@@ -1005,7 +1005,7 @@ steer:
     call.move(a0, sp);
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kDirection)) return;
 direction:
-    f[0] = as<HierCsPool>(call.reg(s0))->u_60Word8;
+    f[0] = as<HierCsPool>(call.reg(s0))->yaw;
     call.leave(a0, call.sp() + 0x10);
     f[1] = call.read<uint32_t>(call.sp() + 8);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
@@ -1025,19 +1025,19 @@ angleBounded:
 checkSign:
     if (!bozo::fcond(ctx))
     {
-        f[0] = as<HierCsPool>(call.reg(s0))->u_60Word8;
+        f[0] = as<HierCsPool>(call.reg(s0))->yaw;
         goto applyLoaded;
     }
     f[0] = f[2] ^ 0x80000000;
     as<TheGame>(call.reg(s2) - 0x1aace0)->burnMan0TurnRate = f[0];
     f[2] = f[0];
 apply:
-    f[0] = as<HierCsPool>(call.reg(s0))->u_60Word8;
+    f[0] = as<HierCsPool>(call.reg(s0))->yaw;
 applyLoaded:
     call.leave(a1, call.reg(s0) + 0x60);
     call.leave(a0, call.reg(s0) + 0x20);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    as<HierCsPool>(call.reg(s0))->u_60Word8 = f[0];
+    as<HierCsPool>(call.reg(s0))->yaw = f[0];
     if (call.callGuest(8, kMathfRotMatrixRPH, kDone)) return;
 done:
     return finish();

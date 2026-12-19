@@ -5559,7 +5559,7 @@ TMB_ROUTINE(0x17b748, "initLauncherSound__13LauncherSoundP8Launcher", calls, non
             return;
         [[fallthrough]];
     case k6:
-        as<Launcher>(call.reg(s0) - 0x6e0)->u_764 = call.reg(v0);
+        as<Launcher>(call.reg(s0) - 0x6e0)->soundStamp84 = call.reg(v0);
         break;
     default:
         return;
@@ -11016,8 +11016,8 @@ afterInitCrossFadeLevels:
 handled:
     as<VehicleSound>(call.reg(s0))->soundFudgeEasing = 0;
     call.leave(v0, 0x3c);
-    as<VehicleSound>(call.reg(s0))->u_28 = 0;
-    as<VehicleSound>(call.reg(s0))->u_24 = 0;
+    as<VehicleSound>(call.reg(s0))->soundOutOfTurboState = 0;
+    as<VehicleSound>(call.reg(s0))->soundInitZero24 = 0;
     as<VehicleSound>(call.reg(s0))->soundTurboLoop[0] = 0;
     as<VehicleSound>(call.reg(s0))->soundTurboLoop[1] = 0;
     as<VehicleSound>(call.reg(s0))->soundTurboLoop[2] = 0;
@@ -11086,7 +11086,7 @@ afterTimerGetFieldCount11:
     if (call.callGuest(8, kMathfRand, kSecondRolled)) return;
 secondRolled:
     as<VehicleSound>(call.reg(s0))->soundIdleAnimArmed = 0;
-    as<VehicleSound>(call.reg(s0))->u_dc = 0;
+    as<VehicleSound>(call.reg(s0))->soundInitZeroDc = 0;
     as<VehicleSound>(call.reg(s0))->soundIdleAnimInterval = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount12)) return;
 afterTimerGetFieldCount12:
@@ -27953,7 +27953,7 @@ engineUpdated:
 whine:
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa914)->u_1aa92c);
+        call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa914)->jetSound48Enabled);
         goto roar;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xc));

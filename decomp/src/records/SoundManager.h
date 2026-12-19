@@ -17,19 +17,8 @@ namespace tmb::decomp::records
         uint32_t gameBanksLoaded;                // +0x4 game (RT) banks loaded (loadRTSoundBanks 1, unloadRTSoundBanks 0)
         uint32_t vehicleBankCount;               // +0x8 count of vehicle ids listed at +0x10 (loaded vehicle banks)
         uint32_t aiWeaponBankCount;              // +0xc count of AI weapon ids listed at +0x50
-        uint32_t u_10;                           // +0x10
-        uint32_t u_14;                           // +0x14
-        uint32_t u_18;                           // +0x18
-        uint32_t u_1c;                           // +0x1c
-        uint8_t pad0[0x30];
-        uint32_t u_50;                           // +0x50
-        uint32_t u_54;                           // +0x54
-        uint32_t u_58;                           // +0x58
-        uint32_t u_5c;                           // +0x5c
-        uint32_t u_60;                           // +0x60
-        uint32_t u_64;                           // +0x64
-        uint32_t u_68;                           // +0x68
-        uint8_t pad1[0x24];
+        uint32_t vehicleBankIds[16];             // +0x10
+        uint32_t aiWeaponBankIds[16];            // +0x50
         uint32_t vagStreamingOpen;               // +0x90 VAG streaming initialised (snd_InitVAGStreamingEx / snd_CloseVAGStreaming)
     };
 #pragma pack(pop)
@@ -38,16 +27,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(SoundManager, gameBanksLoaded) == 0x4);
     static_assert(offsetof(SoundManager, vehicleBankCount) == 0x8);
     static_assert(offsetof(SoundManager, aiWeaponBankCount) == 0xc);
-    static_assert(offsetof(SoundManager, u_10) == 0x10);
-    static_assert(offsetof(SoundManager, u_14) == 0x14);
-    static_assert(offsetof(SoundManager, u_18) == 0x18);
-    static_assert(offsetof(SoundManager, u_1c) == 0x1c);
-    static_assert(offsetof(SoundManager, u_50) == 0x50);
-    static_assert(offsetof(SoundManager, u_54) == 0x54);
-    static_assert(offsetof(SoundManager, u_58) == 0x58);
-    static_assert(offsetof(SoundManager, u_5c) == 0x5c);
-    static_assert(offsetof(SoundManager, u_60) == 0x60);
-    static_assert(offsetof(SoundManager, u_64) == 0x64);
-    static_assert(offsetof(SoundManager, u_68) == 0x68);
+    static_assert(offsetof(SoundManager, vehicleBankIds) == 0x10);
+    static_assert(offsetof(SoundManager, aiWeaponBankIds) == 0x50);
     static_assert(offsetof(SoundManager, vagStreamingOpen) == 0x90);
 }

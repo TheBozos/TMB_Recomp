@@ -3412,18 +3412,18 @@ afterMathfNormalize:
     if (call.callGuest(8, kMathfMatrixFromNormal, kAfterMathfMatrixFromNormal))
         return;
 afterMathfMatrixFromNormal:
-    f[3] = as<Fx>(call.reg(s5) - 0x10)->u_2d30;
+    f[3] = as<Fx>(call.reg(s5) - 0x10)->orientRow2X;
     call.move(a1, s7);
     f[2] = call.read<uint32_t>(call.reg(s5) + 0x2d30);
     call.move(a0, s3);
-    as<Fx>(call.reg(s5) + 0x8)->u_2d28 = f[3];
+    as<Fx>(call.reg(s5) + 0x8)->orientRow1Z = f[3];
     f[3] = call.read<uint32_t>(call.reg(s5) + 0x2d24);
-    f[1] = as<Fx>(call.reg(s5) + 0xc)->u_2d28;
+    f[1] = as<Fx>(call.reg(s5) + 0xc)->orientRow1Z;
     call.write<uint32_t>(call.reg(s5) + 0x2d34, f[3]);
     f[3] = call.read<uint32_t>(call.reg(s5) + 0x2d28);
     f[0] = call.read<uint32_t>(call.reg(s5) + 0x2d38);
-    as<Fx>(call.reg(s5) - 0x8)->u_2d28 = f[2];
-    as<Fx>(call.reg(s5) - 0x14)->u_2d38 = f[1];
+    as<Fx>(call.reg(s5) - 0x8)->orientRow1Z = f[2];
+    as<Fx>(call.reg(s5) - 0x14)->orientRow2Z = f[1];
     call.write<uint32_t>(call.reg(s5) + 0x2d28, f[0]);
     call.write<uint32_t>(call.reg(s5) + 0x2d38, f[3]);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector))
@@ -4620,7 +4620,7 @@ at58:
     as<TheGame>(call.reg(a3) - 0x190c20)->kind16Node = call.reg(a2);
     return;
 at28:
-    as<TheGame>(call.reg(a3) - 0x190c20)->u_190c48 = call.reg(a2);
+    as<TheGame>(call.reg(a3) - 0x190c20)->kind10Node = call.reg(a2);
     return;
 at2fa0:
     call.leave(v0, 0x8000);
@@ -4665,22 +4665,22 @@ at2fe8:
 at2fc8:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->u_19bbe8 = call.reg(a2);
+    as<TheGame>(call.reg(v0) - 0x198c20)->specialAimNode[0] = call.reg(a2);
     return;
 at2fcc:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->u_19bbec = call.reg(a2);
+    as<TheGame>(call.reg(v0) - 0x198c20)->specialAimNode[1] = call.reg(a2);
     return;
 at2fd0:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->u_19bbf0 = call.reg(a2);
+    as<TheGame>(call.reg(v0) - 0x198c20)->specialAimNode[2] = call.reg(a2);
     return;
 at2fd4:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->u_19bbf4 = call.reg(a2);
+    as<TheGame>(call.reg(v0) - 0x198c20)->specialAimNode[3] = call.reg(a2);
     return;
 at300c:
     call.leave(v0, 0x8000);
@@ -5340,7 +5340,7 @@ header:
     as<Weapon>(call.reg(s0))->turnCapped = 0;
     as<Weapon>(call.reg(s0))->maxHomingChange = 0;
     call.leave(v0, as<Vehicle>(call.reg(s1))->ownerId);
-    as<Weapon>(call.reg(s0))->u_28 = 0;
+    as<Weapon>(call.reg(s0))->createCleared28 = 0;
     as<Weapon>(call.reg(s0))->ownerId = call.reg(v0);
     as<Weapon>(call.reg(s0))->maxHomingChangeInner = 0;
     call.leave(v0, as<Vehicle>(call.reg(s1))->warningShots);
@@ -5437,7 +5437,7 @@ initialised:
     call.leave(v0, 0xffffffff);
     f[0] = as<Weapon>(call.reg(s0))->homingFactor;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[2]));
-    as<Weapon>(call.reg(s0))->u_4c = call.reg(v0);
+    as<Weapon>(call.reg(s0))->createHandle4c = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto owner;
     as<Weapon>(call.reg(s0))->homingMode = 0;
@@ -6780,7 +6780,7 @@ hitTested:
         goto age;
     }
     call.leave(v0, as<Weapon>(call.reg(s1))->model);
-    f[14] = as<HierCsPool>(call.reg(v0) + 0x4)->u_10Word4;
+    f[14] = as<HierCsPool>(call.reg(v0) + 0x4)->positionY;
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x10);
     f[13] = call.read<uint32_t>(call.reg(v0) + 0x14);
     if (call.callGuest(8, kPlightSetPosition, kLit)) return;
@@ -9707,9 +9707,9 @@ noTarget:
         goto restore;
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x130));
 spinModel:
-    f[1] = as<HierCsPool>(call.reg(v0) - 0x4)->u_60Word4;
+    f[1] = as<HierCsPool>(call.reg(v0) - 0x4)->roll;
     call.leave(a0, call.reg(v0) + 0x60);
-    f[2] = as<HierCsPool>(call.reg(v0) - 0x4)->u_60Word8;
+    f[2] = as<HierCsPool>(call.reg(v0) - 0x4)->yaw;
     f[1] = bozo::fadd(ctx, f[1], f[3]);
     f[3] = call.read<uint32_t>(call.reg(v0) + 0x68);
     call.write<uint32_t>(call.reg(v0) + 0x60, f[1]);
@@ -12741,9 +12741,9 @@ bounce:
     f[1] = call.read<uint32_t>(call.sp() + 0x20);
     call.leave(v0, as<Weapon>(call.reg(s1))->model);
     f[2] = call.read<uint32_t>(0x4fa4ec); // 0.707f
-    as<HierCsPool>(call.reg(v0) - 0x4)->u_10Word4 = f[1];
+    as<HierCsPool>(call.reg(v0) - 0x4)->positionY = f[1];
     f[0] = call.read<uint32_t>(call.sp() + 0x24);
-    as<HierCsPool>(call.reg(v0) - 0x4)->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0) - 0x4)->positionZ = f[0];
     f[1] = call.read<uint32_t>(call.sp() + 0x28);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
     f[0] = call.read<uint32_t>(call.sp() + 0x38);

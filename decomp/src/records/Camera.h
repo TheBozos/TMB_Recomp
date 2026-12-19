@@ -38,7 +38,7 @@ namespace tmb::decomp::records
         uint32_t lookEaseRate[4];                // +0x4320
         uint32_t pitch[4];                       // +0x4330
         uint32_t groundLift[4];                  // +0x4340
-        uint32_t u_4350[4];                      // +0x4350
+        uint32_t spareOffset[4];                 // +0x4350
         uint8_t pad1[0x20];
         uint32_t collisionX[4];                  // +0x4380
         uint32_t blurAlpha[4];                   // +0x4390
@@ -81,7 +81,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Camera, lookEaseRate) == 0x4320);
     static_assert(offsetof(Camera, pitch) == 0x4330);
     static_assert(offsetof(Camera, groundLift) == 0x4340);
-    static_assert(offsetof(Camera, u_4350) == 0x4350);
+    static_assert(offsetof(Camera, spareOffset) == 0x4350);
     static_assert(offsetof(Camera, collisionX) == 0x4380);
     static_assert(offsetof(Camera, blurAlpha) == 0x4390);
     static_assert(offsetof(Camera, blurEnlarge) == 0x43a0);

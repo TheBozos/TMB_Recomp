@@ -223,7 +223,7 @@ namespace tmb::decomp::records
         uint32_t cornerX;                        // +0x3cc (float) corner collision points half width, between +0x3a4 and half +0x3b8
         uint32_t cornerFrontY;                   // +0x3d0 (float) corner points front y, between +0x3a8 and +0x3b0
         uint32_t cornerRearY;                    // +0x3d4 (float) corner points rear y, between +0x3ac and +0x3b4
-        uint32_t u_3d8;                          // +0x3d8
+        uint32_t groundStepTolerance;            // +0x3d8 (float) 2.3 by default, per model (vehicleInitDynamics); a tire under its ground by more than speed + it is not snapped up (tireUpdateTires)
         uint32_t bodyHeight;                     // +0x3dc (float) body points z = +0x394 + it (collisSetupHitPoints)
         uint32_t grip;                           // +0x3e0 (float) grip scale, 0 means none (vehicleFullDrift, vehicleUpdateSpeed, collisCheapTires)
         uint32_t jumpLift;                       // +0x3e4 (float) jump tire lift * 0.9 (vehicleInitJump)
@@ -309,7 +309,7 @@ namespace tmb::decomp::records
         uint8_t steering;                        // +0x491 a steering byte set (vehicleUpdateTurn)
         uint8_t counterSteer;                    // +0x492 steering against the drift vector (vehicleUpdateTurn)
         uint8_t fullSteer;                       // +0x493 full steer with the drift (vehicleUpdateTurn); no drift turn (vehicleUpdateDrift)
-        uint8_t u_494;                           // +0x494
+        uint8_t turnSelectedTiresOnly;           // +0x494 byte, 0 at vehicleInitDynamics; with +0x48f set only the tires picked by suspCheckTireRotation's s2 get the turn (uncertain)
         uint8_t lostTraction;                    // +0x495 traction lost, copied to +0x589 (vehicleCheckTraction)
         uint8_t burningManSpawned;               // +0x496 burning man / scream done once (vehicleUpdateDeathSequence)
         uint8_t pad23[0x99];
@@ -510,9 +510,9 @@ namespace tmb::decomp::records
         uint32_t turretAngle;                    // +0x1ecc (float) turret angle eased in suspCheckTireRotation, added to aim heading
         uint32_t smoothVelZ;                     // +0x1ed0 (float) eases toward the vertical velocity +0x1e8 (tireUpdateCarHeight); jump lift floor
         uint32_t envPushEase;                    // +0x1ed4 (float) eased push-out amount, collisAverage/ResolveEnvironmentCollisions
-        uint32_t u_1ed8;                         // +0x1ed8
+        uint32_t maxTireFallTime;                // +0x1ed8 (float) highest tire fallTime this frame (tireUpdateTires; the old value, over 60, is checked next frame)
         uint32_t tiresInAir;                     // +0x1edc count of tires with InAir set (tireUpdateTires); 4 when falling
-        uint32_t u_1ee0;                         // +0x1ee0
+        uint32_t tiresTouching;                  // +0x1ee0 tires at or below their ground + 0.01 this frame (tireUpdateTires counts, clears each frame)
         uint32_t pivotTire;                      // +0x1ee4 (int32_t) tire the car pivots on, -1 none (tireGetPivotPointTire)
         uint32_t suspSmcSetting;                 // +0x1ee8 (int32_t) suspension setting index for suspCheckSMC; -1 set in tireUpdateTires
         uint32_t highestTire;                    // +0x1eec index of the highest tire (tireUpdateTires)
@@ -520,18 +520,18 @@ namespace tmb::decomp::records
         uint32_t falling;                        // +0x1ef4 set when a tire/car starts falling; 0 when standing (collisCheapTires, tireUpdateTires)
         uint32_t airborne;                       // +0x1ef8 car off the ground (1 at tireUpdateTires start, 0 on landing)
         uint32_t steepContact;                   // +0x1efc touching non-drivable ground; steepHitResult valid
-        uint32_t u_1f00;                         // +0x1f00
+        uint32_t groundedLatch;                  // +0x1f00 1 once the car is down (contact mode under 7, under 2 tires in the air), 0 with 3 or more in the air (tireUpdateTires); collisCheckSkidPlateResult checks it
         uint32_t skidPlateContact;               // +0x1f04 set by collisCheckSkidPlateResult, cleared by collisCheckHdResults
         uint32_t simpleTireTest;                 // +0x1f08 simple tire test forced (collisCheckTires sets it)
-        uint32_t u_1f0c;                         // +0x1f0c
+        uint32_t tireFrameFlag;                  // +0x1f0c cleared each frame by tireUpdateTires; no reader seen
         uint32_t onDefaultHeight;                // +0x1f10 a tire hit the game default ground height (tireUpdateTires)
         uint32_t fixedRotation;                  // +0x1f14 fixed RPH rotation applied this frame (tireUpdateCarRotation)
         uint32_t rotationSettle;                 // +0x1f18 flag set past a turn rate in tireUpdateCarRotation; tires averaged then cleared
         uint8_t pad62[0x14];
-        uint32_t u_1f30;                         // +0x1f30
-        uint32_t u_1f34;                         // +0x1f34
-        uint32_t u_1f38;                         // +0x1f38
-        uint32_t u_1f3c;                         // +0x1f3c
+        uint32_t camModelValue30;                // +0x1f30 (float) per-model camera value set with the POV tables (vehicleInitDynamics), always equal to +0x1f34; no reader seen
+        uint32_t camModelValue34;                // +0x1f34 (float) per-model camera value (-13 for the first model) set with the POV tables (vehicleInitDynamics); no reader seen
+        uint32_t camModelValue38;                // +0x1f38 (float) per-model camera value (2.0 for the first model) set with the POV tables (vehicleInitDynamics); no reader seen
+        uint32_t hoodCamOffsetY;                 // +0x1f3c (float) hood camera offset y: Camera mode 0 places the cs at the offset 0x4e4ca0 with y = this (Camera Update); per model (vehicleInitDynamics)
         uint32_t camFull3pPov1Dist;              // +0x1f40 (float) full-screen camera, 3+ players, Pov1: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
         uint32_t camFull3pPov1Height;            // +0x1f44 (float) full-screen camera, 3+ players, Pov1: height (to Camera +0x4300)
         uint32_t camFull3pPov1Angle;             // +0x1f48 (float) full-screen camera, 3+ players, Pov1: third float, small angle (rad), not read by SetCameraPOV
@@ -600,7 +600,7 @@ namespace tmb::decomp::records
         uint32_t nearestPlayerDist;              // +0x208c (float) nearest player distance, 20000 start (gameUpdateFodderFlags)
         uint8_t pad68[0x4];
         uint32_t lockOnIndex;                    // +0x2094 (int32_t) lock-on index, -1 none (Launcher::GetLockOn)
-        uint32_t u_2098;                         // +0x2098
+        uint32_t weaponToggleBlock;              // +0x2098 2 skips the weapon toggle (Launcher::UpdateWeaponToggle, UpdateLauncher's fire checks)
         uint8_t pad69[0x8];
         uint32_t carId;                          // +0x20a4 car id ("car %d"), animation model handle, grim index (AddVehicle)
         uint32_t vehicleKind;                    // +0x20a8 vehicle kind/model (0x20..0x220, 0x930, 0x950; 0x140 Grim, 0x160 Axel)
@@ -621,9 +621,9 @@ namespace tmb::decomp::records
         uint32_t frameTime;                      // +0x20c8 fields this frame (timerGetFieldsLastFrame), timers step by it
         uint32_t prevFrameTime;                  // +0x20cc previous frameTime (vehicleUpdate)
         uint32_t idleTime;                       // +0x20d0 idle time, counts by frameTime (AI hunt checks)
-        uint32_t u_20d4;                         // +0x20d4
+        uint32_t parkedTime;                     // +0x20d4 frame time without pad drive or speed over 0.855556 (vehicleUpdatePosition); 420 at vehicleInit
         uint32_t jumpTireSkip;                   // +0x20d8 jump mode: 3 skips tires 0..1, 4 skips 1..2 (vehicleInitJump)
-        uint32_t u_20dc;                         // +0x20dc
+        uint32_t timeSinceFired;                 // +0x20dc counts up by frameTime, 0 while firedThisFrame (vehicleUpdateAfterNewPos); bait mode under 10 (aiUpdateBaitMode), aiTurnAndShoot
         uint32_t noComboTime;                    // +0x20e0 counts up by frameTime while no combo (vehicleCheckForCombos)
         uint32_t uprightTimer;                   // +0x20e4 30 when state +0x1790 >= 7; while running the angles are brought back (vehicleUpdateRollingCar)
         uint32_t unseenTime;                     // +0x20e8 clock reset while nearPlayer set (vehicleUpdate)
@@ -658,12 +658,12 @@ namespace tmb::decomp::records
         uint32_t launcherDelayEnvAttack;         // +0x2168 Launcher +0x28: EnvAttack launch delay (InitLauncher), indexed by weapon
         uint8_t pad74[0x68];
         uint32_t launcherFireTimer;              // +0x21d4 Launcher +0x94: fire timer vs the weapon delay
-        uint32_t u_21d8;                         // +0x21d8
+        uint32_t launcherSpecialShotDelay;       // +0x21d8 Launcher +0x98: countdown between a special's shots
         uint8_t pad75[0x4];
         uint32_t launcherToggleWait;             // +0x21e0 Launcher +0xa0: frames before a weapon toggle (UpdateWeaponToggle)
-        uint32_t u_21e4;                         // +0x21e4
+        uint32_t launcherFireLock;               // +0x21e4 Launcher +0xa4: set while L1+L2+R1+R2 are held; blocks fire and toggles
         uint32_t launcherBackwardTimer;          // +0x21e8 Launcher +0xa8: counts to 21 then clears launcherFireBackward
-        uint32_t u_21ec;                         // +0x21ec
+        uint32_t launcherInitClearedAc;          // +0x21ec Launcher +0xac: cleared by InitLauncher; no reader seen
         uint32_t animRequestPending;             // +0x21f0 launcher +0xb0; set by RequestAnimation, UpdateLauncher counts down then StartAnimation
         uint32_t animRequestDelay;               // +0x21f4 launcher +0xb4; RequestAnimation delay, counted down by UpdateLauncher
         int32_t animRequestWeapon;               // +0x21f8 launcher +0xb8; weapon/animation RequestAnimation asked for
@@ -760,8 +760,8 @@ namespace tmb::decomp::records
         uint32_t launcherSoundSkillStamp;        // +0x2820 launcher +0x6e0, LauncherSound +0x0; field count of last skill weapon sound (activateWeaponSound 11/12)
         uint32_t launcherSoundChargerStamp;      // +0x2824 launcher +0x6e4, LauncherSound +0x4; field count of last weapon 17 sound
         uint32_t launcherSoundRockStamp;         // +0x2828 launcher +0x6e8, LauncherSound +0x8; field count of last playRockSound
-        uint32_t u_282c;                         // +0x282c
-        uint32_t u_2830;                         // +0x2830
+        uint32_t launcherSoundLoopC;             // +0x282c launcher +0x6ec, LauncherSound +0xc; cleared by initLauncherSound; no reader seen
+        uint32_t launcherSoundLoop10;            // +0x2830 launcher +0x6f0, LauncherSound +0x10; cleared by initLauncherSound; no reader seen
         uint32_t launcherSoundReticleLoop;       // +0x2834 launcher +0x6f4, LauncherSound +0x14; skill reticle loop handle
         uint32_t launcherSoundInsideLoop;        // +0x2838 launcher +0x6f8, LauncherSound +0x18; inside-reticle loop handle
         uint32_t launcherSoundIncomingLoop;      // +0x283c launcher +0x6fc, LauncherSound +0x1c; skill incoming loop handle
@@ -790,7 +790,7 @@ namespace tmb::decomp::records
         uint8_t pad91[0x4];
         uint32_t launcherSoundShockwaveAStamp;   // +0x289c launcher +0x75c, LauncherSound +0x7c; start field of shock wave pair A
         uint32_t launcherSoundShockwaveBStamp;   // +0x28a0 launcher +0x760, LauncherSound +0x80; start field of shock wave pair B
-        uint32_t u_28a4;                         // +0x28a4
+        uint32_t launcherSoundStamp84;           // +0x28a4 launcher +0x764, LauncherSound +0x84; field count stamped by initLauncherSound; no reader seen
         uint32_t launcherSoundSweetStamp;        // +0x28a8 launcher +0x768, LauncherSound +0x88; field count stamp (sweet tooth special pitch)
         uint32_t launcherSoundLauncher;          // +0x28ac launcher +0x76c, LauncherSound +0x8c; Launcher* (initLauncherSound)
         uint32_t animSoundHandle;                // +0x28b0 launcher +0x770, AnimationSound +0x0; play handle (terminateLoop(this))
@@ -828,14 +828,14 @@ namespace tmb::decomp::records
         uint32_t shieldSound;                    // +0x2b1c ShieldSound object (one loop handle), initShieldSound/terminateShieldSound
         uint32_t rainSheltered;                  // +0x2b20 VehicleSound +0x0; 1 under a rain shelter (gameCheckTriggerTree, RainSound); first word of VehicleSound
         uint32_t soundHornStamp;                 // +0x2b24 VehicleSound +0x4; field count of last horn (playBlowHornSound)
-        uint32_t u_2b28;                         // +0x2b28
-        uint32_t u_2b2c;                         // +0x2b2c
-        uint32_t u_2b30;                         // +0x2b30
+        uint32_t soundStreamStamp;               // +0x2b28 VehicleSound +0x8; field count while kind 0xc0's stream plays (updateGeneralVehicleSounds)
+        uint32_t soundStreamInterval;            // +0x2b2c VehicleSound +0xc; seconds before the next kind 0xc0 stream (mathfRand(120, 240))
+        uint32_t soundStreamToggle;              // +0x2b30 VehicleSound +0x10; which of the two kind 0xc0 streams plays next
         uint32_t soundThrottle;                  // +0x2b34 VehicleSound +0x14; throttle last seen (calculateSpeedAdjustment)
         uint32_t soundContactStamp;              // +0x2b38 VehicleSound +0x18; stamp for the +0x34 contact loop (playVehicleCollision)
         uint32_t soundExplosionStamp;            // +0x2b3c VehicleSound +0x1c; last explosion field (playVehicleExplosion)
         uint32_t soundEngineCheckCountdown;      // +0x2b40 VehicleSound +0x20; countdown to check the engine loop (60 / 20)
-        uint32_t u_2b44;                         // +0x2b44
+        uint32_t soundInitZero24;                // +0x2b44 VehicleSound +0x24; cleared by initVehicleSound; no reader seen
         uint32_t soundOutOfTurboState;           // +0x2b48 VehicleSound +0x28; last updateOutOfTurboSound state
         uint8_t pad105[0x4];
         uint32_t soundMinionLevelLoop;           // +0x2b50 VehicleSound +0x30; gLevelBank sound 1 loop (minion, level 0xe)
@@ -849,9 +849,9 @@ namespace tmb::decomp::records
         uint32_t soundTurboLoop[3];              // +0x2b70
         uint32_t soundHornLoop;                  // +0x2b7c VehicleSound +0x5c; horn handle
         uint32_t soundSkidLoop;                  // +0x2b80 VehicleSound +0x60; skid loop handle
-        uint32_t u_2b84;                         // +0x2b84
-        uint32_t u_2b88;                         // +0x2b88
-        uint32_t u_2b8c;                         // +0x2b8c
+        uint32_t soundRollOverHandle;            // +0x2b84 VehicleSound +0x64; rolling-over sound handle
+        uint32_t soundSurfaceLoop4;              // +0x2b88 VehicleSound +0x68; loop (sound 4) on suspension settings 8/4, pitched by speed
+        uint32_t soundSurfaceLoop9;              // +0x2b8c VehicleSound +0x6c; loop (sound 9) on suspension settings 1/3/0x13..0x15
         uint8_t pad106[0x4];
         uint32_t soundCloakLoop;                 // +0x2b94 VehicleSound +0x74; cloak loop handle
         uint32_t soundAxleSmashLoop;             // +0x2b98 VehicleSound +0x78; axle smash loop handle
@@ -861,7 +861,7 @@ namespace tmb::decomp::records
         uint32_t soundTurboStartStamp;           // +0x2ba8 VehicleSound +0x88; turbo loops start field
         uint32_t soundTurboStopStamp;            // +0x2bac VehicleSound +0x8c; turbo loops stop field
         uint32_t soundSkidSurface;               // +0x2bb0 VehicleSound +0x90; surface the skid started on (+0x578)
-        uint32_t u_2bb4;                         // +0x2bb4
+        uint32_t soundRollOverSound;             // +0x2bb4 VehicleSound +0x94; next rolling-over sound id, 0x12/0x13 alternating
         uint32_t soundCollisionStamp;            // +0x2bb8 VehicleSound +0x98; last collision sound field
         uint32_t soundPitchWobbling;             // +0x2bbc VehicleSound +0x9c; engine pitch wobble running
         uint32_t soundPitch;                     // +0x2bc0 VehicleSound +0xa0; engine pitch
@@ -879,7 +879,7 @@ namespace tmb::decomp::records
         uint32_t soundIdleAnimInterval;          // +0x2bf0 VehicleSound +0xd0; mathfRand(30, 60) seconds
         uint32_t soundSemiHitStamp;              // +0x2bf4 VehicleSound +0xd4; semi special collision sound stamp (60 fields)
         uint32_t soundIdleAnimArmed;             // +0x2bf8 VehicleSound +0xd8; kind 0xe0 idle animation sound armed
-        uint32_t u_2bfc;                         // +0x2bfc
+        uint32_t soundInitZeroDc;                // +0x2bfc VehicleSound +0xdc; cleared by initVehicleSound; no reader seen
         uint8_t pad107[0x4];
         uint32_t soundAxleSmashStamp;            // +0x2c04 VehicleSound +0xe4; last axle smash field
         uint32_t soundFenceStamp;                // +0x2c08 VehicleSound +0xe8; last fence touch field
@@ -1072,7 +1072,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, cornerX) == 0x3cc);
     static_assert(offsetof(Vehicle, cornerFrontY) == 0x3d0);
     static_assert(offsetof(Vehicle, cornerRearY) == 0x3d4);
-    static_assert(offsetof(Vehicle, u_3d8) == 0x3d8);
+    static_assert(offsetof(Vehicle, groundStepTolerance) == 0x3d8);
     static_assert(offsetof(Vehicle, bodyHeight) == 0x3dc);
     static_assert(offsetof(Vehicle, grip) == 0x3e0);
     static_assert(offsetof(Vehicle, jumpLift) == 0x3e4);
@@ -1133,7 +1133,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, steering) == 0x491);
     static_assert(offsetof(Vehicle, counterSteer) == 0x492);
     static_assert(offsetof(Vehicle, fullSteer) == 0x493);
-    static_assert(offsetof(Vehicle, u_494) == 0x494);
+    static_assert(offsetof(Vehicle, turnSelectedTiresOnly) == 0x494);
     static_assert(offsetof(Vehicle, lostTraction) == 0x495);
     static_assert(offsetof(Vehicle, burningManSpawned) == 0x496);
     static_assert(offsetof(Vehicle, peelSway) == 0x530);
@@ -1283,9 +1283,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, turretAngle) == 0x1ecc);
     static_assert(offsetof(Vehicle, smoothVelZ) == 0x1ed0);
     static_assert(offsetof(Vehicle, envPushEase) == 0x1ed4);
-    static_assert(offsetof(Vehicle, u_1ed8) == 0x1ed8);
+    static_assert(offsetof(Vehicle, maxTireFallTime) == 0x1ed8);
     static_assert(offsetof(Vehicle, tiresInAir) == 0x1edc);
-    static_assert(offsetof(Vehicle, u_1ee0) == 0x1ee0);
+    static_assert(offsetof(Vehicle, tiresTouching) == 0x1ee0);
     static_assert(offsetof(Vehicle, pivotTire) == 0x1ee4);
     static_assert(offsetof(Vehicle, suspSmcSetting) == 0x1ee8);
     static_assert(offsetof(Vehicle, highestTire) == 0x1eec);
@@ -1293,17 +1293,17 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, falling) == 0x1ef4);
     static_assert(offsetof(Vehicle, airborne) == 0x1ef8);
     static_assert(offsetof(Vehicle, steepContact) == 0x1efc);
-    static_assert(offsetof(Vehicle, u_1f00) == 0x1f00);
+    static_assert(offsetof(Vehicle, groundedLatch) == 0x1f00);
     static_assert(offsetof(Vehicle, skidPlateContact) == 0x1f04);
     static_assert(offsetof(Vehicle, simpleTireTest) == 0x1f08);
-    static_assert(offsetof(Vehicle, u_1f0c) == 0x1f0c);
+    static_assert(offsetof(Vehicle, tireFrameFlag) == 0x1f0c);
     static_assert(offsetof(Vehicle, onDefaultHeight) == 0x1f10);
     static_assert(offsetof(Vehicle, fixedRotation) == 0x1f14);
     static_assert(offsetof(Vehicle, rotationSettle) == 0x1f18);
-    static_assert(offsetof(Vehicle, u_1f30) == 0x1f30);
-    static_assert(offsetof(Vehicle, u_1f34) == 0x1f34);
-    static_assert(offsetof(Vehicle, u_1f38) == 0x1f38);
-    static_assert(offsetof(Vehicle, u_1f3c) == 0x1f3c);
+    static_assert(offsetof(Vehicle, camModelValue30) == 0x1f30);
+    static_assert(offsetof(Vehicle, camModelValue34) == 0x1f34);
+    static_assert(offsetof(Vehicle, camModelValue38) == 0x1f38);
+    static_assert(offsetof(Vehicle, hoodCamOffsetY) == 0x1f3c);
     static_assert(offsetof(Vehicle, camFull3pPov1Dist) == 0x1f40);
     static_assert(offsetof(Vehicle, camFull3pPov1Height) == 0x1f44);
     static_assert(offsetof(Vehicle, camFull3pPov1Angle) == 0x1f48);
@@ -1366,7 +1366,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, huntDistance) == 0x2074);
     static_assert(offsetof(Vehicle, nearestPlayerDist) == 0x208c);
     static_assert(offsetof(Vehicle, lockOnIndex) == 0x2094);
-    static_assert(offsetof(Vehicle, u_2098) == 0x2098);
+    static_assert(offsetof(Vehicle, weaponToggleBlock) == 0x2098);
     static_assert(offsetof(Vehicle, carId) == 0x20a4);
     static_assert(offsetof(Vehicle, vehicleKind) == 0x20a8);
     static_assert(offsetof(Vehicle, character) == 0x20ac);
@@ -1379,9 +1379,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, frameTime) == 0x20c8);
     static_assert(offsetof(Vehicle, prevFrameTime) == 0x20cc);
     static_assert(offsetof(Vehicle, idleTime) == 0x20d0);
-    static_assert(offsetof(Vehicle, u_20d4) == 0x20d4);
+    static_assert(offsetof(Vehicle, parkedTime) == 0x20d4);
     static_assert(offsetof(Vehicle, jumpTireSkip) == 0x20d8);
-    static_assert(offsetof(Vehicle, u_20dc) == 0x20dc);
+    static_assert(offsetof(Vehicle, timeSinceFired) == 0x20dc);
     static_assert(offsetof(Vehicle, noComboTime) == 0x20e0);
     static_assert(offsetof(Vehicle, uprightTimer) == 0x20e4);
     static_assert(offsetof(Vehicle, unseenTime) == 0x20e8);
@@ -1412,11 +1412,11 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, launcherDelayRicochet) == 0x2164);
     static_assert(offsetof(Vehicle, launcherDelayEnvAttack) == 0x2168);
     static_assert(offsetof(Vehicle, launcherFireTimer) == 0x21d4);
-    static_assert(offsetof(Vehicle, u_21d8) == 0x21d8);
+    static_assert(offsetof(Vehicle, launcherSpecialShotDelay) == 0x21d8);
     static_assert(offsetof(Vehicle, launcherToggleWait) == 0x21e0);
-    static_assert(offsetof(Vehicle, u_21e4) == 0x21e4);
+    static_assert(offsetof(Vehicle, launcherFireLock) == 0x21e4);
     static_assert(offsetof(Vehicle, launcherBackwardTimer) == 0x21e8);
-    static_assert(offsetof(Vehicle, u_21ec) == 0x21ec);
+    static_assert(offsetof(Vehicle, launcherInitClearedAc) == 0x21ec);
     static_assert(offsetof(Vehicle, animRequestPending) == 0x21f0);
     static_assert(offsetof(Vehicle, animRequestDelay) == 0x21f4);
     static_assert(offsetof(Vehicle, animRequestWeapon) == 0x21f8);
@@ -1494,8 +1494,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, launcherSoundSkillStamp) == 0x2820);
     static_assert(offsetof(Vehicle, launcherSoundChargerStamp) == 0x2824);
     static_assert(offsetof(Vehicle, launcherSoundRockStamp) == 0x2828);
-    static_assert(offsetof(Vehicle, u_282c) == 0x282c);
-    static_assert(offsetof(Vehicle, u_2830) == 0x2830);
+    static_assert(offsetof(Vehicle, launcherSoundLoopC) == 0x282c);
+    static_assert(offsetof(Vehicle, launcherSoundLoop10) == 0x2830);
     static_assert(offsetof(Vehicle, launcherSoundReticleLoop) == 0x2834);
     static_assert(offsetof(Vehicle, launcherSoundInsideLoop) == 0x2838);
     static_assert(offsetof(Vehicle, launcherSoundIncomingLoop) == 0x283c);
@@ -1521,7 +1521,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, launcherSoundDerbySpecialArcLoop) == 0x2894);
     static_assert(offsetof(Vehicle, launcherSoundShockwaveAStamp) == 0x289c);
     static_assert(offsetof(Vehicle, launcherSoundShockwaveBStamp) == 0x28a0);
-    static_assert(offsetof(Vehicle, u_28a4) == 0x28a4);
+    static_assert(offsetof(Vehicle, launcherSoundStamp84) == 0x28a4);
     static_assert(offsetof(Vehicle, launcherSoundSweetStamp) == 0x28a8);
     static_assert(offsetof(Vehicle, launcherSoundLauncher) == 0x28ac);
     static_assert(offsetof(Vehicle, animSoundHandle) == 0x28b0);
@@ -1546,14 +1546,14 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, shieldSound) == 0x2b1c);
     static_assert(offsetof(Vehicle, rainSheltered) == 0x2b20);
     static_assert(offsetof(Vehicle, soundHornStamp) == 0x2b24);
-    static_assert(offsetof(Vehicle, u_2b28) == 0x2b28);
-    static_assert(offsetof(Vehicle, u_2b2c) == 0x2b2c);
-    static_assert(offsetof(Vehicle, u_2b30) == 0x2b30);
+    static_assert(offsetof(Vehicle, soundStreamStamp) == 0x2b28);
+    static_assert(offsetof(Vehicle, soundStreamInterval) == 0x2b2c);
+    static_assert(offsetof(Vehicle, soundStreamToggle) == 0x2b30);
     static_assert(offsetof(Vehicle, soundThrottle) == 0x2b34);
     static_assert(offsetof(Vehicle, soundContactStamp) == 0x2b38);
     static_assert(offsetof(Vehicle, soundExplosionStamp) == 0x2b3c);
     static_assert(offsetof(Vehicle, soundEngineCheckCountdown) == 0x2b40);
-    static_assert(offsetof(Vehicle, u_2b44) == 0x2b44);
+    static_assert(offsetof(Vehicle, soundInitZero24) == 0x2b44);
     static_assert(offsetof(Vehicle, soundOutOfTurboState) == 0x2b48);
     static_assert(offsetof(Vehicle, soundMinionLevelLoop) == 0x2b50);
     static_assert(offsetof(Vehicle, soundContactLoop) == 0x2b54);
@@ -1566,9 +1566,9 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, soundTurboLoop) == 0x2b70);
     static_assert(offsetof(Vehicle, soundHornLoop) == 0x2b7c);
     static_assert(offsetof(Vehicle, soundSkidLoop) == 0x2b80);
-    static_assert(offsetof(Vehicle, u_2b84) == 0x2b84);
-    static_assert(offsetof(Vehicle, u_2b88) == 0x2b88);
-    static_assert(offsetof(Vehicle, u_2b8c) == 0x2b8c);
+    static_assert(offsetof(Vehicle, soundRollOverHandle) == 0x2b84);
+    static_assert(offsetof(Vehicle, soundSurfaceLoop4) == 0x2b88);
+    static_assert(offsetof(Vehicle, soundSurfaceLoop9) == 0x2b8c);
     static_assert(offsetof(Vehicle, soundCloakLoop) == 0x2b94);
     static_assert(offsetof(Vehicle, soundAxleSmashLoop) == 0x2b98);
     static_assert(offsetof(Vehicle, soundFenceLoop) == 0x2b9c);
@@ -1577,7 +1577,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, soundTurboStartStamp) == 0x2ba8);
     static_assert(offsetof(Vehicle, soundTurboStopStamp) == 0x2bac);
     static_assert(offsetof(Vehicle, soundSkidSurface) == 0x2bb0);
-    static_assert(offsetof(Vehicle, u_2bb4) == 0x2bb4);
+    static_assert(offsetof(Vehicle, soundRollOverSound) == 0x2bb4);
     static_assert(offsetof(Vehicle, soundCollisionStamp) == 0x2bb8);
     static_assert(offsetof(Vehicle, soundPitchWobbling) == 0x2bbc);
     static_assert(offsetof(Vehicle, soundPitch) == 0x2bc0);
@@ -1595,7 +1595,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, soundIdleAnimInterval) == 0x2bf0);
     static_assert(offsetof(Vehicle, soundSemiHitStamp) == 0x2bf4);
     static_assert(offsetof(Vehicle, soundIdleAnimArmed) == 0x2bf8);
-    static_assert(offsetof(Vehicle, u_2bfc) == 0x2bfc);
+    static_assert(offsetof(Vehicle, soundInitZeroDc) == 0x2bfc);
     static_assert(offsetof(Vehicle, soundAxleSmashStamp) == 0x2c04);
     static_assert(offsetof(Vehicle, soundFenceStamp) == 0x2c08);
     static_assert(offsetof(Vehicle, soundCloakStamp) == 0x2c0c);

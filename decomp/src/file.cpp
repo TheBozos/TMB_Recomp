@@ -1318,8 +1318,8 @@ missPrinted:
     goto entryMade;
 dotEntry:
     call.leave(s0, 1);
-    as<CdFileSystemToc>(call.reg(s3))->u_0 = call.reg(v0);
-    as<CdFileSystemToc>(call.reg(s3))->u_1 = 0;
+    as<CdFileSystemToc>(call.reg(s3))->root[0].name[0] = call.reg(v0);
+    as<CdFileSystemToc>(call.reg(s3))->root[0].name[1] = 0;
     goto entryMade;
 childEntry:
     call.leave(v1, call.read<uint16_t>((call.reg(s5) + 0x16)));
@@ -1578,7 +1578,7 @@ componentDone:
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     call.leave(v1, call.reg(v1) + 1);
     call.leave64(v0, call.reg64(v0) ^ 0x5cull);
-    call.leave(a0, as<CdFileSystemToc>(call.reg(s6))->u_16);
+    call.leave(a0, as<CdFileSystemToc>(call.reg(s6))->root[0].childCount);
     if (call.reg64(v0) == 0)
         call.leave64(fp, call.reg64(v1));
     call.move(s4, sp);
@@ -1598,7 +1598,7 @@ componentCompared:
         call.leave(a0, call.read<uint16_t>((call.reg(s6) + 0x16)));
         goto nextChild;
     }
-    call.leave(v0, as<CdFileSystemToc>(call.reg(s6))->u_14);
+    call.leave(v0, as<CdFileSystemToc>(call.reg(s6))->root[0].flags);
     call.leave64(v0, call.reg64(v0) & 0x2ull);
     if (call.reg64(v0) != 0)
     {
@@ -1679,9 +1679,9 @@ restCompared:
     call.leave(a3, call.reg(s3) + 8);
     call.leave(a1, 7);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
-    as<Infile>(call.reg(s3) - 0x4)->u_4 = call.reg(v1);
+    as<Infile>(call.reg(s3) - 0x4)->lsn = call.reg(v1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x18));
-    as<Infile>(call.reg(s3) - 0x4)->u_8 = call.reg(a0);
+    as<Infile>(call.reg(s3) - 0x4)->fileSize = call.reg(a0);
 clearName2:
     call.write<uint8_t>(call.reg(a2), 0);
     call.leave(a1, call.reg(a1) - 0x1);
@@ -1866,20 +1866,20 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 22));
     call.write<uint8_t>(call.reg(a2) + 0x74, call.reg(v0));
     call.leave(v1, call.reg(v1) + call.reg(a3));
-    as<FileStatus>(call.reg(v1))->u_0 = call.reg(a0);
+    as<FileStatus>(call.reg(v1))->offset = call.reg(a0);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x74))));
     call.leave(v1, call.reg(a0) - 0x1);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a3));
     call.leave(a0, call.reg(a0) + call.reg(a3));
-    call.leave(v0, as<FileStatus>(call.reg(v1))->u_0);
+    call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    as<FileStatus>(call.reg(a0))->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(a0))->offset = call.reg(v0);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x74))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a3));
-    call.leave(a1, as<FileStatus>(call.reg(v1))->u_0);
+    call.leave(a1, as<FileStatus>(call.reg(v1))->offset);
     call.leave64(a0, call.reg64(a1) & 0x7full);
     call.leave(v0, 0x80);
     if (call.reg64(a0) == 0)
@@ -1888,13 +1888,13 @@ TMB_ROUTINE(0x1c28a0, "fileAddNgpFile__FPci", leaf, none)
     call.leave(v0, call.reg(v0) << 24);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    as<FileStatus>(call.reg(v1))->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(v1))->offset = call.reg(v0);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x74))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a3));
-    call.leave(v0, as<FileStatus>(call.reg(v1))->u_0);
+    call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
     call.leave(v0, call.reg(v0) + 0x80);
-    as<FileStatus>(call.reg(v1))->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(v1))->offset = call.reg(v0);
 done:
     return;
 }
@@ -1928,9 +1928,9 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
     call.leave(a2, call.reg(v0) - 0xbf0); // fileStatus
     call.leave64(a1, call.reg64(v1) & 0x7full);
     call.leave(v0, 1);
-    as<FileStatus>(call.reg(a2) + 0x3c)->u_0 = call.reg(a0);
+    as<FileStatus>(call.reg(a2) + 0x3c)->offset = call.reg(a0);
     call.write<uint8_t>(call.reg(a2) + 0x74, call.reg(v0));
-    as<FileStatus>(call.reg(a2) + 0x40)->u_0 = call.reg(v1);
+    as<FileStatus>(call.reg(a2) + 0x40)->offset = call.reg(v1);
     if (call.reg64(a1) == 0)
         goto done;
     call.leave(v0, 0x80);
@@ -1939,7 +1939,7 @@ TMB_ROUTINE(0x1c2b18, "fileOnlyNgpFile__FPci", leaf, none)
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(v0, call.reg(v0) + 0x80);
-    as<FileStatus>(call.reg(a2) + 0x40)->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(a2) + 0x40)->offset = call.reg(v0);
 done:
     return;
 }
@@ -1977,20 +1977,20 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 22));
     call.write<uint8_t>(call.reg(a2) + 0x38, call.reg(v0));
     call.leave(v1, call.reg(v1) + call.reg(a2));
-    as<FileStatus>(call.reg(v1))->u_0 = call.reg(a0);
+    as<FileStatus>(call.reg(v1))->offset = call.reg(a0);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x38))));
     call.leave(v1, call.reg(a0) - 0x1);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a2));
     call.leave(a0, call.reg(a0) + call.reg(a2));
-    call.leave(v0, as<FileStatus>(call.reg(v1))->u_0);
+    call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    as<FileStatus>(call.reg(a0))->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(a0))->offset = call.reg(v0);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x38))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a2));
-    call.leave(a1, as<FileStatus>(call.reg(v1))->u_0);
+    call.leave(a1, as<FileStatus>(call.reg(v1))->offset);
     call.leave64(a0, call.reg64(a1) & 0x7full);
     call.leave(v0, 0x80);
     if (call.reg64(a0) == 0)
@@ -1999,13 +1999,13 @@ TMB_ROUTINE(0x1c2940, "fileAddTexFile__FPci", leaf, none)
     call.leave(v0, call.reg(v0) << 24);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    as<FileStatus>(call.reg(v1))->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(v1))->offset = call.reg(v0);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0x38))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a2));
-    call.leave(v0, as<FileStatus>(call.reg(v1))->u_0);
+    call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
     call.leave(v0, call.reg(v0) + 0x70);
-    as<FileStatus>(call.reg(v1))->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(v1))->offset = call.reg(v0);
 done:
     return;
 }
@@ -2041,7 +2041,7 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
     call.leave(v0, 1);
     call.leave64(a2, call.reg64(a1) & 0x7full);
     call.write<uint8_t>(call.reg(a3) + 0x38, call.reg(v0));
-    as<FileStatus>(call.reg(a3) + 0x4)->u_0 = call.reg(a1);
+    as<FileStatus>(call.reg(a3) + 0x4)->offset = call.reg(a1);
     if (call.reg64(a2) == 0)
         goto done;
     call.leave(v0, 0x80);
@@ -2050,7 +2050,7 @@ TMB_ROUTINE(0x1c2b60, "fileOnlyTexFile__FPci", leaf, none)
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(v0, call.reg(v0) + 0x70);
-    as<FileStatus>(call.reg(a3) + 0x4)->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(a3) + 0x4)->offset = call.reg(v0);
 done:
     return;
 }
@@ -2089,20 +2089,20 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v1)) >> 22));
     call.write<uint8_t>(call.reg(a2) + 0xb0, call.reg(v0));
     call.leave(v1, call.reg(v1) + call.reg(a3));
-    as<FileStatus>(call.reg(v1))->u_0 = call.reg(a0);
+    as<FileStatus>(call.reg(v1))->offset = call.reg(a0);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0xb0))));
     call.leave(v1, call.reg(a0) - 0x1);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a3));
     call.leave(a0, call.reg(a0) + call.reg(a3));
-    call.leave(v0, as<FileStatus>(call.reg(v1))->u_0);
+    call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
     call.leave(v0, call.reg(v0) + call.reg(a1));
-    as<FileStatus>(call.reg(a0))->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(a0))->offset = call.reg(v0);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0xb0))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a3));
-    call.leave(a1, as<FileStatus>(call.reg(v1))->u_0);
+    call.leave(a1, as<FileStatus>(call.reg(v1))->offset);
     call.leave64(a0, call.reg64(a1) & 0x7full);
     call.leave(v0, 0x80);
     if (call.reg64(a0) == 0)
@@ -2111,13 +2111,13 @@ TMB_ROUTINE(0x1c29d8, "fileAddResFile__FPci", leaf, none)
     call.leave(v0, call.reg(v0) << 24);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    as<FileStatus>(call.reg(v1))->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(v1))->offset = call.reg(v0);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a2) + 0xb0))));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a3));
-    call.leave(v0, as<FileStatus>(call.reg(v1))->u_0);
+    call.leave(v0, as<FileStatus>(call.reg(v1))->offset);
     call.leave(v0, call.reg(v0) + 0x70);
-    as<FileStatus>(call.reg(v1))->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(v1))->offset = call.reg(v0);
 done:
     return;
 }
@@ -2151,9 +2151,9 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
     call.leave(a2, call.reg(v0) - 0xbf0); // fileStatus
     call.leave64(a1, call.reg64(v1) & 0x7full);
     call.leave(v0, 1);
-    as<FileStatus>(call.reg(a2) + 0x78)->u_0 = call.reg(a0);
+    as<FileStatus>(call.reg(a2) + 0x78)->offset = call.reg(a0);
     call.write<uint8_t>(call.reg(a2) + 0xb0, call.reg(v0));
-    as<FileStatus>(call.reg(a2) + 0x7c)->u_0 = call.reg(v1);
+    as<FileStatus>(call.reg(a2) + 0x7c)->offset = call.reg(v1);
     if (call.reg64(a1) == 0)
         goto done;
     call.leave(v0, 0x80);
@@ -2162,7 +2162,7 @@ TMB_ROUTINE(0x1c2ba8, "fileOnlyResFile__FPci", leaf, none)
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 24));
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(v0, call.reg(v0) + 0x70);
-    as<FileStatus>(call.reg(a2) + 0x7c)->u_0 = call.reg(v0);
+    as<FileStatus>(call.reg(a2) + 0x7c)->offset = call.reg(v0);
 done:
     return;
 }

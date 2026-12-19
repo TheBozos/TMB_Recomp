@@ -34,8 +34,8 @@ namespace tmb::decomp::records
         uint32_t fallTime;                       // +0x60 (float) tire 0 +0x60: fall time, grows by frame time; reset by tireInitializeFreeFall; tireCheckFallTimeAndDeltaZ
         uint32_t fallDrop;                       // +0x64 (float) tire 0 +0x64: fall drop (gravity -16.1/3600); tireInitJump sets the jump height here
         uint32_t deltaZ;                         // +0x68 (float) tire 0 +0x68: vertical speed/delta z; clamped by tireCheckInitialDeltaZ, set by tireInitJump
-        uint32_t u_6c;                           // +0x6c
-        uint32_t u_70;                           // +0x70
+        uint32_t groundedTime;                   // +0x6c (float) tire 0 +0x6c: time on the ground, grows by frame time while not in air, 0 in the air (tireUpdateTires)
+        uint32_t placedZ;                        // +0x70 (float) tire 0 +0x70: the tire's placed z (positionZ after collisSetupHitPoints, plus fallDrop in the air); raised with positionZ on a step; read for the airborne suspension (suspCheckTireHeight, tireUpdateTires)
         uint32_t lastFallTime;                   // +0x74 (float) tire 0 +0x74: previous FallTime, landing check in suspCheckLanding
         uint32_t bumpAmplitude;                  // +0x78 (float) tire 0 +0x78: suspension bump amplitude, suspSetBump
         uint32_t bounce;                         // +0x7c (float) tire 0 +0x7c: suspension bounce offset (sinf(phase)*amp), feeds suspCreateSuspensionMat
@@ -43,10 +43,10 @@ namespace tmb::decomp::records
         uint32_t suspTravel;                     // +0x84 (float) tire 0 +0x84: suspension travel, eased to +0x90 - PosZ in suspCheckTireHeight
         uint32_t bumpPhase;                      // +0x88 (float) tire 0 +0x88: bump phase angle, suspCheckTireHeight
         uint32_t bumpDecay;                      // +0x8c (float) tire 0 +0x8c: bump decay factor, 1.0 at suspSetBump
-        uint32_t u_90;                           // +0x90
+        uint32_t groundZ;                        // +0x90 (float) tire 0 +0x90: ground hit z under the tire (hit result point z, tireUpdateTires); suspension travel eases to it - positionZ (suspCheckTireHeight)
         uint32_t randomBump;                     // +0x94 (float) tire 0 +0x94: random bump amount, suspCheckRandomBump
         uint32_t randomBumpTimer;                // +0x98 (float) tire 0 +0x98: random bump timer, runs down by speed, suspCheckRandomBump
-        uint32_t u_9c;                           // +0x9c
+        uint32_t planePitch;                     // +0x9c (float) tire 0 +0x9c: first angle of the rotation fitted to the ground plane (tireUpdateRotationFromPlane, mathfRotationFromVector); summed over grounded tires (tireUpdateTires)
         uint16_t material;                       // +0xa0 (int16_t) tire 0 +0xa0: ground material under the tire (skid/spray material)
         uint16_t sprayMaterial;                  // +0xa2 (int16_t) tire 2 +0xa2: material of the current spray fx; fx killed when it differs from Material
         uint32_t skidMark;                       // +0xa4 (int32_t) tire 0 +0xa4: current skid mark index, -1 none (skidmarkAddSkidMark)
@@ -58,8 +58,8 @@ namespace tmb::decomp::records
         uint32_t wasInAir;                       // +0xbc tire 0 +0xbc: previous InAir, kept by tireInitializeFreeFall
         uint8_t pad8[0x4];
         uint32_t jumping;                        // +0xc4 tire 0 +0xc4: set to 1 by tireInitJump
-        uint32_t u_c8;                           // +0xc8
-        uint32_t u_cc;                           // +0xcc
+        uint32_t testOnly;                       // +0xc8 tire 0 +0xc8: ground update skipped this frame (set with the car's tireTestOnly; tireUpdateTires clears it each frame)
+        uint32_t wasTestOnly;                    // +0xcc tire 0 +0xcc: previous frame's testOnly (tireUpdateTires)
         uint8_t pad9[0x4];
         uint32_t skidFrontStuck;                 // +0xd4 tire 0 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
         uint32_t skidBackStuck;                  // +0xd8 tire 0 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
@@ -82,8 +82,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(Tire, fallTime) == 0x60);
     static_assert(offsetof(Tire, fallDrop) == 0x64);
     static_assert(offsetof(Tire, deltaZ) == 0x68);
-    static_assert(offsetof(Tire, u_6c) == 0x6c);
-    static_assert(offsetof(Tire, u_70) == 0x70);
+    static_assert(offsetof(Tire, groundedTime) == 0x6c);
+    static_assert(offsetof(Tire, placedZ) == 0x70);
     static_assert(offsetof(Tire, lastFallTime) == 0x74);
     static_assert(offsetof(Tire, bumpAmplitude) == 0x78);
     static_assert(offsetof(Tire, bounce) == 0x7c);
@@ -91,10 +91,10 @@ namespace tmb::decomp::records
     static_assert(offsetof(Tire, suspTravel) == 0x84);
     static_assert(offsetof(Tire, bumpPhase) == 0x88);
     static_assert(offsetof(Tire, bumpDecay) == 0x8c);
-    static_assert(offsetof(Tire, u_90) == 0x90);
+    static_assert(offsetof(Tire, groundZ) == 0x90);
     static_assert(offsetof(Tire, randomBump) == 0x94);
     static_assert(offsetof(Tire, randomBumpTimer) == 0x98);
-    static_assert(offsetof(Tire, u_9c) == 0x9c);
+    static_assert(offsetof(Tire, planePitch) == 0x9c);
     static_assert(offsetof(Tire, material) == 0xa0);
     static_assert(offsetof(Tire, sprayMaterial) == 0xa2);
     static_assert(offsetof(Tire, skidMark) == 0xa4);
@@ -103,8 +103,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(Tire, inAir) == 0xb8);
     static_assert(offsetof(Tire, wasInAir) == 0xbc);
     static_assert(offsetof(Tire, jumping) == 0xc4);
-    static_assert(offsetof(Tire, u_c8) == 0xc8);
-    static_assert(offsetof(Tire, u_cc) == 0xcc);
+    static_assert(offsetof(Tire, testOnly) == 0xc8);
+    static_assert(offsetof(Tire, wasTestOnly) == 0xcc);
     static_assert(offsetof(Tire, skidFrontStuck) == 0xd4);
     static_assert(offsetof(Tire, skidBackStuck) == 0xd8);
 }

@@ -1596,7 +1596,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     if (mode == 2)
     {
         call.leave(v0, call.read<uint32_t>(item + 0x20));
-        as<HierCsPool>(call.reg(v0))->u_b = 0;
+        as<HierCsPool>(call.reg(v0))->colorA = 0;
     }
     else if (mode == 3)
     {
@@ -1624,15 +1624,15 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     else if (mode == 1)
     {
         call.leave(v0, call.read<uint32_t>(item + 0x20));
-        call.leave(v1, as<HierCsPool>(call.reg(v0))->u_b + call.reg(a1));
-        as<HierCsPool>(call.reg(v0))->u_b = static_cast<uint8_t>(call.reg(v1));
+        call.leave(v1, as<HierCsPool>(call.reg(v0))->colorA + call.reg(a1));
+        as<HierCsPool>(call.reg(v0))->colorA = static_cast<uint8_t>(call.reg(v1));
         call.leave(a0, call.read<uint32_t>(item + 0x20));
-        call.leave(v1, as<HierCsPool>(call.reg(a0))->u_b);
+        call.leave(v1, as<HierCsPool>(call.reg(a0))->colorA);
         call.leave(v0, 0x80 - call.reg(v1));
         const bool under = static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(v0));
         call.leave(v0, 0x80 < static_cast<int64_t>(call.reg64(v1)));
         if (!under || call.reg64(v0) != 0)
-            as<HierCsPool>(call.reg(a0))->u_b = 0x80;
+            as<HierCsPool>(call.reg(a0))->colorA = 0x80;
         else
         {
             call.leave(v0, 1);
@@ -1652,7 +1652,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     if (mode == 2)
     {
         call.leave(v0, call.read<uint32_t>(item + 0x20));
-        call.leave(v1, as<HierCsPool>(call.reg(v0))->u_b);
+        call.leave(v1, as<HierCsPool>(call.reg(v0))->colorA);
         if (call.reg64(v1) == call.reg64(t4))
             return clearFading();
     }
@@ -1673,7 +1673,7 @@ TMB_ROUTINE(0x199d58, "uiFadeCSAlpha__Fiiii", calls, none)
     if (mode == 1)
     {
         call.leave(v0, call.read<uint32_t>(item + 0x20));
-        call.leave(v1, as<HierCsPool>(call.reg(v0))->u_b);
+        call.leave(v1, as<HierCsPool>(call.reg(v0))->colorA);
         call.leave(v0, 0x480000);
         if (call.reg64(v1) == call.reg64(t3))
         {
@@ -3376,8 +3376,8 @@ loading:
     f[0] = bozo::fadd(ctx, f[4], f[0]);
     call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x1fc0)->entries[0].item[1].cs);
     f[1] = bozo::fadd(ctx, f[4], f[1]);
-    as<HierCsPool>(call.reg(v0))->u_10Word = f[0];
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[1];
+    as<HierCsPool>(call.reg(v0))->positionX = f[0];
+    as<HierCsPool>(call.reg(v0))->positionZ = f[1];
     goto done;
 byScreen:
     call.move(a0, v1);
@@ -3385,12 +3385,12 @@ byScreen:
         goto notScreen0;
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2110)->entries[0].item[8].cs);
     call.leave(v1, as<ShellInfo>(call.reg(s1) - 0x1fc0)->entries[0].item[1].cs);
-    as<HierCsPool>(call.reg(v0))->u_10Word = 0;
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = 0;
-    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word;
+    as<HierCsPool>(call.reg(v0))->positionX = 0;
+    as<HierCsPool>(call.reg(v0))->positionZ = 0;
+    f[0] = as<HierCsPool>(call.reg(v0))->positionX;
     f[0] = bozo::fadd(ctx, f[4], f[0]);
-    as<HierCsPool>(call.reg(v1))->u_10Word8 = f[0];
-    as<HierCsPool>(call.reg(v1))->u_10Word = f[0];
+    as<HierCsPool>(call.reg(v1))->positionZ = f[0];
+    as<HierCsPool>(call.reg(v1))->positionX = f[0];
     goto done;
 notScreen0:
     call.leave(v0, 1);
@@ -3507,10 +3507,10 @@ corner:
     f[3] = bozo::fadd(ctx, f[4], f[2]);
     f[1] = bozo::fadd(ctx, f[4], f[0]);
     call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x1fc0)->entries[0].item[1].cs);
-    as<HierCsPool>(call.reg(v1))->u_10Word8 = f[0];
-    as<HierCsPool>(call.reg(v1))->u_10Word = f[2];
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[1];
-    as<HierCsPool>(call.reg(v0))->u_10Word = f[3];
+    as<HierCsPool>(call.reg(v1))->positionZ = f[0];
+    as<HierCsPool>(call.reg(v1))->positionX = f[2];
+    as<HierCsPool>(call.reg(v0))->positionZ = f[1];
+    as<HierCsPool>(call.reg(v0))->positionX = f[3];
     goto done;
 notScreen7:
     {
@@ -3555,10 +3555,10 @@ side:
     f[2] = bozo::fadd(ctx, f[4], f[1]);
     f[0] = bozo::fadd(ctx, f[4], f[0]);
     call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x1fc0)->entries[0].item[1].cs);
-    as<HierCsPool>(call.reg(v1))->u_10Word8 = 0;
-    as<HierCsPool>(call.reg(v1))->u_10Word = f[1];
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
-    as<HierCsPool>(call.reg(v0))->u_10Word = f[2];
+    as<HierCsPool>(call.reg(v1))->positionZ = 0;
+    as<HierCsPool>(call.reg(v1))->positionX = f[1];
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+    as<HierCsPool>(call.reg(v0))->positionX = f[2];
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
 restore:
@@ -3730,7 +3730,7 @@ print:
     call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x18), call.reg64(v0)));
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x27), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x20), call.reg64(t0)));
-    call.leave(t1, as<GameConst>(call.reg(t2) - 0x7ee0)->u_7f08);
+    call.leave(t1, as<GameConst>(call.reg(t2) - 0x7ee0)->highScoreDigits[10]);
     tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(v0));
     tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(t0));
@@ -4139,21 +4139,21 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
     call.leave(a1, call.reg(t2) + call.reg(a1));
     call.leave(a3, as<ShellInfo>(call.reg(v1) - 0x17140)->entries[90].item[1].cs);
     call.leave(v0, 0x10000);
-    as<HierCsPool>(call.reg(a2))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(a2))->positionZ = f[0];
     call.leave64(v0, call.reg64(v0) | 0x7170ull);
     call.leave(v1, 0x10000);
     call.leave(a2, as<ShellInfo>(call.reg(a1) - 0x17200)->entries[90].item[5].cs);
     call.leave(v0, call.reg(t2) + call.reg(v0));
     call.leave64(v1, call.reg64(v1) | 0x7230ull);
-    as<HierCsPool>(call.reg(a3))->u_10Word8 = 0;
+    as<HierCsPool>(call.reg(a3))->positionZ = 0;
     call.leave(v1, call.reg(t2) + call.reg(v1));
     call.leave(a1, as<ShellInfo>(call.reg(v0) - 0x17170)->entries[90].item[2].cs);
     call.leave(t0, 0x480000);
-    as<HierCsPool>(call.reg(a2))->u_10Word8 = 0;
+    as<HierCsPool>(call.reg(a2))->positionZ = 0;
     call.leave(a3, 0x480000);
     call.leave(t1, as<ShellInfo>(call.reg(v1) - 0x17230)->entries[90].item[6].cs);
     call.leave(a2, 0x480000);
-    as<HierCsPool>(call.reg(a1))->u_10Word8 = 0;
+    as<HierCsPool>(call.reg(a1))->positionZ = 0;
     call.leave(v1, call.reg(t0) + 0x6238); // pov_x
     f[0] = call.read<uint32_t>(0x4f94c8); // -509.0f
     call.leave(a1, call.reg(a3) + 0x63f0); // pov_y
@@ -4162,7 +4162,7 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
     call.leave(v0, call.reg(a2) + 0x65a8); // pov_z
     f[8] = call.read<uint32_t>(0x4f94cc); // 321.0f
     call.leave(s3, 0x10000);
-    as<HierCsPool>(call.reg(t1))->u_10Word8 = 0;
+    as<HierCsPool>(call.reg(t1))->positionZ = 0;
     call.leave(s4, 0);
     f[3] = call.read<uint32_t>(0x4f94d0); // 1321.0f
     call.leave64(s3, call.reg64(s3) | 0x8000ull);
@@ -4243,9 +4243,9 @@ TMB_ROUTINE(0x18f868, "uiInitScreens__FP3_cs", calls, none)
     as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[80] = f[0];
     as<GameData>(call.reg(a1) - 0x2516f0)->pov_y[81] = f[0];
     as<GameData>(call.reg(v0) - 0x2518a8)->pov_z[91] = f[11];
-    as<HierCsPool>(call.reg(a0))->u_60Word8 = 0;
-    as<HierCsPool>(call.reg(a0))->u_60Word = 0;
-    as<HierCsPool>(call.reg(a0))->u_60Word4 = 0;
+    as<HierCsPool>(call.reg(a0))->yaw = 0;
+    as<HierCsPool>(call.reg(a0))->pitch = 0;
+    as<HierCsPool>(call.reg(a0))->roll = 0;
     call.leave(s2, call.reg(s4) << 2);
 screen:
     call.leave(v0, call.reg(t2) + call.reg(s3));
@@ -6937,16 +6937,16 @@ barSwitch6:
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2110)->entries[0].item[8].cs);
     call.leave(a2, 3);
     call.leave(v1, as<ShellInfo>(call.reg(s1) - 0x17230)->entries[90].item[6].cs);
-    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word;
+    f[0] = as<HierCsPool>(call.reg(v0))->positionX;
     call.leave(a0, as<ShellInfo>(call.reg(s2) - 0x17170)->entries[90].item[2].cs);
-    as<HierCsPool>(call.reg(v1))->u_10Word = f[0];
+    as<HierCsPool>(call.reg(v1))->positionX = f[0];
     call.leave(a1, sdata->LoadBarScreenCount);
-    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word8;
-    as<HierCsPool>(call.reg(v1))->u_10Word8 = f[0];
-    f[1] = as<HierCsPool>(call.reg(v0))->u_10Word;
-    as<HierCsPool>(call.reg(a0))->u_10Word = f[1];
-    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word8;
-    as<HierCsPool>(call.reg(a0))->u_10Word8 = f[0];
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
+    as<HierCsPool>(call.reg(v1))->positionZ = f[0];
+    f[1] = as<HierCsPool>(call.reg(v0))->positionX;
+    as<HierCsPool>(call.reg(a0))->positionX = f[1];
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
+    as<HierCsPool>(call.reg(a0))->positionZ = f[0];
     if (call.reg64(a1) != call.reg64(a2))
         goto done;
     call.leave(v0, sdata->shell);
@@ -6968,10 +6968,10 @@ slide:
     call.leave(v1, as<ShellInfo>(call.reg(s0) - 0x2110)->entries[0].item[8].cs);
     call.leave(at, 0x43480000); // 200.0f
     f[2] = call.reg(at);
-    f[0] = as<HierCsPool>(call.reg(v1))->u_10Word8;
+    f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
     call.leave(v0, as<ShellInfo>(call.reg(s1) - 0x17230)->entries[90].item[6].cs);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[1] = as<HierCsPool>(call.reg(v0))->u_10Word8;
+    f[1] = as<HierCsPool>(call.reg(v0))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -6981,8 +6981,8 @@ slide:
     call.leave(at, 0x41200000); // 10.0f
     f[0] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
-    f[1] = as<HierCsPool>(call.reg(v1))->u_10Word8;
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+    f[1] = as<HierCsPool>(call.reg(v1))->positionZ;
     f[1] = bozo::fadd(ctx, f[1], f[2]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
@@ -6994,12 +6994,12 @@ slideC:
     call.leave(v0, as<ShellInfo>(call.reg(s2) - 0x17170)->entries[90].item[2].cs);
     call.leave(at, 0x41a00000); // 20.0f
     f[0] = call.reg(at);
-    f[1] = as<HierCsPool>(call.reg(v0))->u_10Word8;
+    f[1] = as<HierCsPool>(call.reg(v0))->positionZ;
     call.leave(at, 0x43c80000); // 400.0f
     f[2] = call.reg(at);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[1];
-    f[0] = as<HierCsPool>(call.reg(v1))->u_10Word8;
+    as<HierCsPool>(call.reg(v0))->positionZ = f[1];
+    f[0] = as<HierCsPool>(call.reg(v1))->positionZ;
     f[0] = bozo::fsub(ctx, f[0], f[2]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
@@ -7013,8 +7013,8 @@ slid:
     call.leave(at, 0x447a0000); // 1000.0f
     f[0] = call.reg(at);
     call.leave(v0, as<ShellInfo>(call.reg(v1))->entries[0].item[1].cs);
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
-    as<HierCsPool>(call.reg(v0))->u_10Word = 0;
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+    as<HierCsPool>(call.reg(v0))->positionX = 0;
     goto slideSwitches;
 cSet:
     call.leave(v1, sdata->shell);
@@ -7056,10 +7056,10 @@ finished:
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2110)->entries[0].item[8].cs);
     call.leave(at, 0x43480000); // 200.0f
     f[2] = call.reg(at);
-    f[0] = as<HierCsPool>(call.reg(v0))->u_10Word8;
+    f[0] = as<HierCsPool>(call.reg(v0))->positionZ;
     call.leave(v1, as<ShellInfo>(call.reg(s1) - 0x17230)->entries[90].item[6].cs);
     f[0] = bozo::fadd(ctx, f[0], f[2]);
-    f[1] = as<HierCsPool>(call.reg(v1))->u_10Word8;
+    f[1] = as<HierCsPool>(call.reg(v1))->positionZ;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     call.leave(v1, sdata->shell);
     if (!bozo::fcond(ctx))
@@ -7071,8 +7071,8 @@ finished:
     call.leave(v0, as<ShellInfo>(call.reg(v1))->entries[0].item[1].cs);
     call.leave(a1, 0xc0);
     sdata->LoadBarScreenCount = 0;
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
-    as<HierCsPool>(call.reg(v0))->u_10Word = 0;
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
+    as<HierCsPool>(call.reg(v0))->positionX = 0;
     sdata->fogBackgroundColorIsSlaved = call.reg(s0);
     if (call.callGuest(8, kFontSetCharWidth, kCharWidthSet)) return;
 charWidthSet:
@@ -9722,7 +9722,7 @@ statsShown:
     }
 statsDepth0:
     call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x2c20)->entries[3].item[7].cs);
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = 0;
+    as<HierCsPool>(call.reg(v0))->positionZ = 0;
     goto statsPlaced;
 statsNotFront:
     call.leave(a1, sdata->carInfo);
@@ -9731,7 +9731,7 @@ statsNotFront:
     call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x2c20)->entries[3].item[7].cs);
     call.leave(at, 0xc47a0000); // -1000.0f
     f[0] = call.reg(at);
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
 statsPlaced:
     call.leave(a1, sdata->carInfo);
 checkCarInfo:
@@ -10002,12 +10002,12 @@ barsDepth0:
     call.leave(v0, as<ShellInfo>(call.reg(s3) - 0x2ec0)->entries[4].item[1].cs);
 barsSetDepth0:
     call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x2ef0)->entries[4].item[2].cs);
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = 0;
+    as<HierCsPool>(call.reg(v0))->positionZ = 0;
     call.leave(a0, as<ShellInfo>(call.reg(s1) - 0x2f20)->entries[4].item[3].cs);
-    as<HierCsPool>(call.reg(v1))->u_10Word8 = 0;
+    as<HierCsPool>(call.reg(v1))->positionZ = 0;
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2f50)->entries[4].item[4].cs);
-    as<HierCsPool>(call.reg(a0))->u_10Word8 = 0;
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = 0;
+    as<HierCsPool>(call.reg(a0))->positionZ = 0;
+    as<HierCsPool>(call.reg(v0))->positionZ = 0;
     goto done;
 barsNotFront:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
@@ -10017,12 +10017,12 @@ barsNotFront:
     f[0] = call.reg(at);
     call.leave(v0, as<ShellInfo>(call.reg(s3) - 0x2ec0)->entries[4].item[1].cs);
     call.leave(v1, as<ShellInfo>(call.reg(s2) - 0x2ef0)->entries[4].item[2].cs);
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
     call.leave(a0, as<ShellInfo>(call.reg(s1) - 0x2f20)->entries[4].item[3].cs);
-    as<HierCsPool>(call.reg(v1))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(v1))->positionZ = f[0];
     call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x2f50)->entries[4].item[4].cs);
-    as<HierCsPool>(call.reg(a0))->u_10Word8 = f[0];
-    as<HierCsPool>(call.reg(v0))->u_10Word8 = f[0];
+    as<HierCsPool>(call.reg(a0))->positionZ = f[0];
+    as<HierCsPool>(call.reg(v0))->positionZ = f[0];
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
 restore:
@@ -14352,11 +14352,11 @@ afterSceGsSyncPath2:
     call.leave(a2, 0x10000000);
     call.leave(a3, 0x8001);
     call.leave(t0, 0x22);
-    as<DmaScanMsk_999>(call.reg(v1))->u_10Dword8 = call.reg64(a1);
-    as<DmaScanMsk_999>(call.reg(v1))->u_10Word4 = call.reg(a2);
-    as<DmaScanMsk_999>(call.reg(v1))->u_10Word = call.reg(a3);
-    as<DmaScanMsk_999>(call.reg(v1))->u_20Dword8 = call.reg64(t0);
-    as<DmaScanMsk_999>(call.reg(v1))->u_20Byte = call.reg(parity);
+    as<DmaScanMsk_999>(call.reg(v1))->gifTagRegs = call.reg64(a1);
+    as<DmaScanMsk_999>(call.reg(v1))->gifTagHigh = call.reg(a2);
+    as<DmaScanMsk_999>(call.reg(v1))->gifTagLow = call.reg(a3);
+    as<DmaScanMsk_999>(call.reg(v1))->scanMskAddr = call.reg64(t0);
+    as<DmaScanMsk_999>(call.reg(v1))->scanMskValue = call.reg(parity);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
 afterTimerGetFieldCount2:
     call.leave(v1, sdata->exitUi);
@@ -15030,7 +15030,7 @@ draw:
     call.leave(s0, call.reg(packetPage) - 0x1bb0);
     if (call.callGuest(8, kViewGetDb, kAfterViewGetDb2)) return;
 afterViewGetDb2:
-    as<DmaScanMsk_999>(call.reg(s0))->u_20Byte = call.reg(parity);
+    as<DmaScanMsk_999>(call.reg(s0))->scanMskValue = call.reg(parity);
     call.move(s1, v0);
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kAfterFlushCache2)) return;

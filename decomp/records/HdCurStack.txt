@@ -1,8 +1,14 @@
-# HdCurStack: the game's hdCurStack (0x40 bytes each); its fields from the census.
+# HdCurStack: the game's hdCurStack (0x40 bytes each), the hd traversal's current stack entry (hdstack: hdPush copies its fields into hdStack, hdPop restores them); the other starts are hdstack copies used the same way (bsp tests).
 size 40
 starts 512730 527a00 53cc30 551e40
-view 10 uint32_t u_10Word its bytes +0..+3 read alone
-view 14 uint32_t u_10Word4 its bytes +4..+7 read alone
-view 18 uint32_t u_10Word8 its bytes +8..+11 read alone
-view 28 uint16_t u_28Half its bytes +0..+1 read alone
-view 2c uint32_t u_28Word4 its bytes +4..+7 read alone
+0 uint32_t fromX (float) +0x0: first float of the entry's leading vector, read with +0x4/+0x8 by bspVecTestIn; no writer seen
+4 uint32_t fromY (float) +0x4 (bspVecTestIn)
+8 uint32_t fromZ (float) +0x8 (bspVecTestIn)
+10 uint8_t[16] point +0x10: the current test point (16 bytes, lq/sq; = hdTestPt on reset, offset by point nodes; hdPush/hdPop copy it)
+view 10 uint32_t pointX (float) point x (hdHier point offsets, bspVecTestIn)
+view 14 uint32_t pointY (float) point y
+view 18 uint32_t pointZ (float) point z
+28 uint64_t nodeFields +0x28: the kept node's word fields (bits 18..31 to bits 32..45, bits 7..17 to bits 16..26), u16 +0x28 the matrix index; reset with 0x10000 (hdHier, hdPush, hdPop)
+view 28 uint16_t matrixIndex u16 +0x28: matrix stack index (grid walk; hdPush/hdPop)
+view 2c uint32_t nodeId +0x2c: bits 32..45 of nodeFields, the node word's id (bits 18..31); surface code of a hit
+30 uint32_t animInst +0x30: _animCharInstance * of the walk (type 25 nodes set it; hdPush/hdPop copy it)

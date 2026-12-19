@@ -49,7 +49,7 @@ TMB_ROUTINE(0x11ffb8, "dbGetCSForModel__FP9_hierhead", calls, none)
         if (call.reg64(s0) == 0)
             break;
         call.move(a1, s1);
-        as<HierCsPool>(call.reg(s0))->u_c = 1;
+        as<HierCsPool>(call.reg(s0))->drawMe = 1;
         call.move(a0, s0);
         if (call.callGuest(8, kHierSetCsEpNode, kNodeSet))
             return;
@@ -353,7 +353,7 @@ checkId13:
     call.leave(a1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.leave(a0, 1);
     call.leave(a3, as<TheGame>(call.reg(v1) - 0x1b0000)->level);
-    as<TheGame>(call.reg(v0) - 0x1a8000)->u_1abe40 = call.reg(s0);
+    as<TheGame>(call.reg(v0) - 0x1a8000)->carUnlockNode = call.reg(s0);
     if (call.reg64(a1) == call.reg64(a0))
         goto playerCar;
     call.leave(v0, 4);

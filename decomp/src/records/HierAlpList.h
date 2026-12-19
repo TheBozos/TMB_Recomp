@@ -13,23 +13,23 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct HierAlpList
     {
-        uint32_t u_0;                            // +0x0
-        uint32_t u_4;                            // +0x4
-        uint32_t u_8;                            // +0x8
+        uint32_t object;                         // +0x0 the alpha object (_hierobject *) (hierTraverseAsm writes it; hier/hier2p read its +0x5a texture count and +0x50 texture ids)
+        uint32_t textureRecords;                 // +0x4 its texture records, 0x30 bytes each (object + 0x70): texmGetTextureAddrs' second argument (+4 + 0x30k)
+        uint32_t packetSlots;                    // +0x8 its 16-byte placeholder slots in the alpha packet (the scratchpad's +0x298 at queue time, hierObjectNode): slot k at +8 + 16k
         union
         {
-            uint32_t u_c;                        // +0xc
+            uint32_t textureOverride;            // +0xc a texture to use for all of the object's textures, 0 none (hierTraverseAsm clears it)
             struct
             {
-                uint16_t u_cHalf;                // +0xc its bytes +0..+1 read alone
+                uint16_t textureOverrideId;      // +0xc the override read as a halfword texture id (hier/hier2p: the override, else the object's halfword +0x50 + 2k)
             };
         };
     };
 #pragma pack(pop)
     static_assert(sizeof(HierAlpList) == 0x10);
-    static_assert(offsetof(HierAlpList, u_0) == 0x0);
-    static_assert(offsetof(HierAlpList, u_4) == 0x4);
-    static_assert(offsetof(HierAlpList, u_8) == 0x8);
-    static_assert(offsetof(HierAlpList, u_c) == 0xc);
-    static_assert(offsetof(HierAlpList, u_cHalf) == 0xc);
+    static_assert(offsetof(HierAlpList, object) == 0x0);
+    static_assert(offsetof(HierAlpList, textureRecords) == 0x4);
+    static_assert(offsetof(HierAlpList, packetSlots) == 0x8);
+    static_assert(offsetof(HierAlpList, textureOverride) == 0xc);
+    static_assert(offsetof(HierAlpList, textureOverrideId) == 0xc);
 }

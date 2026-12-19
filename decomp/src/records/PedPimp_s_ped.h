@@ -13,9 +13,9 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct PedPimp_s_ped
     {
-        uint32_t u_0;                            // +0x0
+        uint32_t word;                           // +0x0 a Pedestrian's word: reached as ped +4 (its cs), +8 (its model switch), +0xc, +0x88 (its strategy: AttractPed or BurnMan), +0x24 (cleared by PedPimp::init)
     };
 #pragma pack(pop)
     static_assert(sizeof(PedPimp_s_ped) == 0x4);
-    static_assert(offsetof(PedPimp_s_ped, u_0) == 0x0);
+    static_assert(offsetof(PedPimp_s_ped, word) == 0x0);
 }

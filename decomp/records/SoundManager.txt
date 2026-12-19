@@ -4,4 +4,6 @@ instances 425d70 94 1
 4 uint32_t gameBanksLoaded game (RT) banks loaded (loadRTSoundBanks 1, unloadRTSoundBanks 0)
 8 uint32_t vehicleBankCount count of vehicle ids listed at +0x10 (loaded vehicle banks)
 c uint32_t aiWeaponBankCount count of AI weapon ids listed at +0x50
+array 10 uint32_t vehicleBankIds 16  # the vehicle ids whose banks are loaded (loadVehicleAndSpWeaponSoundBank in loadRTSoundBanks; count +0x8); room to +0x50
+array 50 uint32_t aiWeaponBankIds 16  # the AI special weapon ids whose banks are loaded (loadAISpWeaponSoundBank in loadRTSoundBanks; count +0xc); room to +0x90
 90 uint32_t vagStreamingOpen VAG streaming initialised (snd_InitVAGStreamingEx / snd_CloseVAGStreaming)

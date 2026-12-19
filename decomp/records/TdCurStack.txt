@@ -1,6 +1,10 @@
-# TdCurStack: the game's tdCurStack (0x30 bytes each); its fields from the census.
+# TdCurStack: the game's tdCurStack (0x30 bytes each), the trigger traversal's current stack entry (tdPush copies it into tdStack, 0x30 bytes each).
 size 30
 starts 7484c0
-view 0 float u_0Word its bytes +0..+3 read alone
-view 4 float u_0Word4 its bytes +4..+7 read alone
-view 8 float u_0Word8 its bytes +8..+11 read alone
+0 uint8_t[16] point +0x0: the current point (tdPush stores x, y, z)
+view 0 float pointX point x
+view 4 float pointY point y
+view 8 float pointZ point z
+1a int16_t triggerId +0x1a: id of the trigger group (its word's bits 18 up), taken by tdColTriggerNode when the trigger has none; copied by tdPush
+1e int8_t triggerKind +0x1e: kind (the word's bits 7..17, low byte), as triggerId
+20 int32_t animInst +0x20: _animCharInstance * passed on to tdPush (tdTraverse)

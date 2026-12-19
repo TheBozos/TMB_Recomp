@@ -13,13 +13,13 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct TexBinE
     {
-        uint32_t u_0;                            // +0x0
-        uint16_t u_4;                            // +0x4
-        uint16_t u_6;                            // +0x6
+        uint32_t lastUse;                        // +0x0 the use counter when the slot was last used, 0 free (the least recent is evicted; texmFindVramSpace)
+        uint16_t textureId;                      // +0x4 (int16_t) the texture holding the slot; its texInfo resident bit cleared on eviction
+        uint16_t vramBase;                       // +0x6 (int16_t) the slot's VRAM base, given to the texture's vramWord
     };
 #pragma pack(pop)
     static_assert(sizeof(TexBinE) == 0x8);
-    static_assert(offsetof(TexBinE, u_0) == 0x0);
-    static_assert(offsetof(TexBinE, u_4) == 0x4);
-    static_assert(offsetof(TexBinE, u_6) == 0x6);
+    static_assert(offsetof(TexBinE, lastUse) == 0x0);
+    static_assert(offsetof(TexBinE, textureId) == 0x4);
+    static_assert(offsetof(TexBinE, vramBase) == 0x6);
 }

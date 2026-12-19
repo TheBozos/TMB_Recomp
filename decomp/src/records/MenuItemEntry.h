@@ -13,20 +13,20 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct MenuItemEntry
     {
-        uint32_t u_0;                            // +0x0
+        uint32_t epNodeId;                       // +0x0 the id n AddEpNode filed (group n / 10, slot n % 10); cleared by InitMenuItemsBefore
         uint8_t pad0[0xc];
-        uint32_t u_10;                           // +0x10
-        uint32_t u_14;                           // +0x14
-        uint32_t u_18;                           // +0x18
+        uint32_t positionX;                      // +0x10 (float) item position x, passed to CreateMenuItem as its _fvector (entry + 0x10); cleared by InitMenuItemsBefore
+        uint32_t positionY;                      // +0x14 (float) item position y; cleared by InitMenuItemsBefore
+        uint32_t positionZ;                      // +0x18 (float) item position z; cleared by InitMenuItemsBefore
         uint8_t pad1[0x4];
         uint32_t cs;                             // +0x20 the item node's cs (its z set by the screens)
         uint8_t pad2[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(MenuItemEntry) == 0x30);
-    static_assert(offsetof(MenuItemEntry, u_0) == 0x0);
-    static_assert(offsetof(MenuItemEntry, u_10) == 0x10);
-    static_assert(offsetof(MenuItemEntry, u_14) == 0x14);
-    static_assert(offsetof(MenuItemEntry, u_18) == 0x18);
+    static_assert(offsetof(MenuItemEntry, epNodeId) == 0x0);
+    static_assert(offsetof(MenuItemEntry, positionX) == 0x10);
+    static_assert(offsetof(MenuItemEntry, positionY) == 0x14);
+    static_assert(offsetof(MenuItemEntry, positionZ) == 0x18);
     static_assert(offsetof(MenuItemEntry, cs) == 0x20);
 }

@@ -31,7 +31,7 @@ namespace tmb::decomp::records
         uint32_t toggleWait;                     // +0xa0 Launcher +0xa0: frames before a weapon toggle (UpdateWeaponToggle)
         uint32_t fireLock;                       // +0xa4 set when L1+L2+R1+R2 are all held in state 1 (UpdateLauncher); blocks fire/toggles until released
         uint32_t fireBackwardTimer;              // +0xa8 counts frames to 21 then clears fireBackward (+4) (UpdateLauncher)
-        uint32_t u_ac;                           // +0xac
+        uint32_t initClearedAc;                  // +0xac cleared by InitLauncher (between fireBackwardTimer +0xa8 and animRequestDelay +0xb4); no reader seen
         uint32_t animRequestPending;             // +0xb0 set by RequestAnimation; UpdateLauncher counts +0xb4 down and starts +0xb8, then clears
         uint32_t animRequestDelay;               // +0xb4 launcher +0xb4; RequestAnimation delay, counted down by UpdateLauncher
         int32_t animRequestWeapon;               // +0xb8 launcher +0xb8; weapon/animation RequestAnimation asked for
@@ -127,8 +127,8 @@ namespace tmb::decomp::records
         uint32_t soundSkillStamp;                // +0x6e0 launcher +0x6e0, LauncherSound +0x0; field count of last skill weapon sound (activateWeaponSound 11/12)
         uint32_t soundChargerStamp;              // +0x6e4 launcher +0x6e4, LauncherSound +0x4; field count of last weapon 17 sound
         uint32_t soundRockStamp;                 // +0x6e8 launcher +0x6e8, LauncherSound +0x8; field count of last playRockSound
-        uint32_t u_6ec;                          // +0x6ec
-        uint32_t u_6f0;                          // +0x6f0
+        uint32_t soundLoopC;                     // +0x6ec LauncherSound +0xc: cleared by initLauncherSound (between the stamps and the loop handles); no reader seen
+        uint32_t soundLoop10;                    // +0x6f0 LauncherSound +0x10: cleared by initLauncherSound; no reader seen
         uint32_t soundReticleLoop;               // +0x6f4 launcher +0x6f4, LauncherSound +0x14; skill reticle loop handle
         uint32_t soundInsideLoop;                // +0x6f8 launcher +0x6f8, LauncherSound +0x18; inside-reticle loop handle
         uint32_t soundIncomingLoop;              // +0x6fc launcher +0x6fc, LauncherSound +0x1c; skill incoming loop handle
@@ -157,7 +157,7 @@ namespace tmb::decomp::records
         uint8_t pad17[0x4];
         uint32_t soundShockwaveAStamp;           // +0x75c launcher +0x75c, LauncherSound +0x7c; start field of shock wave pair A
         uint32_t soundShockwaveBStamp;           // +0x760 launcher +0x760, LauncherSound +0x80; start field of shock wave pair B
-        uint32_t u_764;                          // +0x764
+        uint32_t soundStamp84;                   // +0x764 LauncherSound +0x84: field count stamped by initLauncherSound (after the shock wave stamps +0x7c/+0x80); no reader seen
         uint32_t soundSweetSpecialStamp;         // +0x768 LauncherSound +0x88: field count of the last sweet tooth special fire (triggerSweetSpecialFireSound); pitch of +0x73c from it
         uint32_t soundLauncher;                  // +0x76c launcher +0x76c, LauncherSound +0x8c; Launcher* (initLauncherSound)
         uint32_t animSoundHandle;                // +0x770 launcher +0x770, AnimationSound +0x0; play handle (terminateLoop(this))
@@ -209,7 +209,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Launcher, toggleWait) == 0xa0);
     static_assert(offsetof(Launcher, fireLock) == 0xa4);
     static_assert(offsetof(Launcher, fireBackwardTimer) == 0xa8);
-    static_assert(offsetof(Launcher, u_ac) == 0xac);
+    static_assert(offsetof(Launcher, initClearedAc) == 0xac);
     static_assert(offsetof(Launcher, animRequestPending) == 0xb0);
     static_assert(offsetof(Launcher, animRequestDelay) == 0xb4);
     static_assert(offsetof(Launcher, animRequestWeapon) == 0xb8);
@@ -286,8 +286,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(Launcher, soundSkillStamp) == 0x6e0);
     static_assert(offsetof(Launcher, soundChargerStamp) == 0x6e4);
     static_assert(offsetof(Launcher, soundRockStamp) == 0x6e8);
-    static_assert(offsetof(Launcher, u_6ec) == 0x6ec);
-    static_assert(offsetof(Launcher, u_6f0) == 0x6f0);
+    static_assert(offsetof(Launcher, soundLoopC) == 0x6ec);
+    static_assert(offsetof(Launcher, soundLoop10) == 0x6f0);
     static_assert(offsetof(Launcher, soundReticleLoop) == 0x6f4);
     static_assert(offsetof(Launcher, soundInsideLoop) == 0x6f8);
     static_assert(offsetof(Launcher, soundIncomingLoop) == 0x6fc);
@@ -313,7 +313,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Launcher, soundDerbySpecialArcLoop) == 0x754);
     static_assert(offsetof(Launcher, soundShockwaveAStamp) == 0x75c);
     static_assert(offsetof(Launcher, soundShockwaveBStamp) == 0x760);
-    static_assert(offsetof(Launcher, u_764) == 0x764);
+    static_assert(offsetof(Launcher, soundStamp84) == 0x764);
     static_assert(offsetof(Launcher, soundSweetSpecialStamp) == 0x768);
     static_assert(offsetof(Launcher, soundLauncher) == 0x76c);
     static_assert(offsetof(Launcher, animSoundHandle) == 0x770);

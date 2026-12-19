@@ -1,6 +1,8 @@
 // TMB decompilation: combo, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Combo.h"
+using tmb::decomp::records::Combo;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -1856,13 +1858,13 @@ afterCheckSpecRightCombo:
 checkIdle:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x28));
+        call.leave(v0, as<Combo>(call.reg(s0))->framesSinceInit);
         goto countFrames;
     }
     call.leave(v0, sdata->rightPressed);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x28));
+        call.leave(v0, as<Combo>(call.reg(s0))->framesSinceInit);
         goto countFrames;
     }
     call.leave(v0, sdata->upPressed);
@@ -1902,7 +1904,7 @@ checkIdle:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x5d4));
     if (call.reg64(v1) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x28));
+        call.leave(v0, as<Combo>(call.reg(s0))->framesSinceInit);
         goto countFrames;
     }
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6c4));

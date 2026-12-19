@@ -1,5 +1,9 @@
 // TMB decompilation: heliptool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/Helicopter.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Helicopter;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -143,7 +147,7 @@ afterCopyGrid:
     if (call.reg64(s0) == 0)
         goto done;
 nextHeli:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s3) + 5))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Helicopter>(call.reg(s3))->kind)));
     call.move(a0, s3);
     call.leave(s0, call.reg(s0) - 0x1);
     call.leave(v1, call.reg(v0) << 2);
@@ -151,8 +155,8 @@ nextHeli:
     call.leave(v1, call.reg(v1) + 7);
     call.leave(a1, call.read<uint8_t>(call.reg(v0)));
     call.leave(v1, call.reg(s4) + call.reg(v1));
-    call.write<uint32_t>(call.reg(s3) + 0xd4, call.reg(v1));
-    call.write<uint8_t>(call.reg(s3) + 0xd0, call.reg(a1));
+    as<Helicopter>(call.reg(s3))->startPoints = call.reg(v1);
+    as<Helicopter>(call.reg(s3))->lives = call.reg(a1);
     if (call.callGuest(8, kRegen, kAfterRegen)) return;
 afterRegen:
     call.leave(s3, call.reg(s3) + 0x100);

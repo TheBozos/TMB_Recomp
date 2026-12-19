@@ -1,6 +1,8 @@
 // TMB decompilation: game, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Driver.h"
+using tmb::decomp::records::Driver;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -2275,7 +2277,7 @@ TMB_ROUTINE(0x132170, "gameTakeCruiseZone__7TheGameP7Vehiclei", calls, none)
         call.leave(v0, call.reg(s3) + 0x1b4040);
         call.leave(v1, zone << 2);
         call.leave(v0, call.reg(v0) + call.reg(v1));
-        call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0xb8));
+        call.leave(a0, as<Driver>(call.reg(a1))->attractorPoints);
         call.leave(v1, 1);
         call.write<uint32_t>(call.reg(a2) + 0x41c, zone);
         call.write<uint32_t>(call.reg(v0), call.reg(v1));
@@ -2290,8 +2292,8 @@ TMB_ROUTINE(0x132170, "gameTakeCruiseZone__7TheGameP7Vehiclei", calls, none)
         call.leave(v1, call.read<uint32_t>(car + 0x2008));
         call.move(a1, s0);
         call.leave(a3, call.read<uint32_t>(car + 0x2004));
-        call.write<uint32_t>(call.reg(v1) + 0x20c, call.reg(v0));
-        call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0xb8));
+        as<Driver>(call.reg(v1))->goalPoint = call.reg(v0);
+        call.leave(a0, as<Driver>(call.reg(v1))->attractorPoints);
         call.leave(a2, call.read<uint32_t>(call.reg(a3) + 0x41c));
         if (call.callGuest(8, kClosestPoint, kSecondPoint))
             return;
@@ -2668,7 +2670,7 @@ TMB_ROUTINE(0x132d00, "gameGetAiToHuntPlayer__7TheGamei", calls, none)
             return finish();
         const uint32_t car = call.reg(s0);
         call.leave(a0, call.read<uint32_t>(car + 0x2008));
-        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x4));
+        call.leave(v0, as<Driver>(call.reg(a0))->drivingMode);
         const bool mode3 = call.reg64(v0) == call.reg64(v1);
         call.leave(v0, 0x1b0000);
         if (mode3)
@@ -3976,9 +3978,9 @@ car:
     call.leave(a3, as<Vehicle>(call.reg(s0))->driver);
     call.move(a1, s0);
     call.leave(v1, as<Vehicle>(call.reg(s0))->ai);
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 4));
+    call.leave(v0, as<Driver>(call.reg(a3))->drivingMode);
     call.write<uint32_t>(call.reg(v1) + 0x40c, call.reg(v0));
-    call.write<uint32_t>(call.reg(a3) + 4, call.reg(s7));
+    as<Driver>(call.reg(a3))->drivingMode = call.reg(s7);
     if (call.callGuest(8, kGamePickCruiseZone, kPicked)) return;
 picked:
     call.move(a0, s0);
@@ -3994,7 +3996,7 @@ placed:
     }
     call.leave(v0, as<Vehicle>(call.reg(s0))->driver);
     call.write<uint32_t>(call.reg(v1) + 0x41c, call.reg(s5));
-    call.write<uint32_t>(call.reg(v0) + 4, call.reg(a0));
+    as<Driver>(call.reg(v0))->drivingMode = call.reg(a0);
     call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x3dc0));
 nextCar:
     call.leave(s1, call.reg(s1) + 1);
@@ -4342,7 +4344,7 @@ car:
     call.leave(v0, call.reg(s0) + call.reg(v0));
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x28c0));
     call.leave(v1, as<Vehicle>(call.reg(a1))->driver);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(v0, as<Driver>(call.reg(v1))->drivingMode);
     {
         const bool c = call.reg64(v0) == call.reg64(a0);
         call.move(a0, s5);
@@ -5641,7 +5643,7 @@ TMB_ROUTINE(0x131db8, "gamePickCruiseZone__7TheGameP7Vehiclei", calls, none)
         call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
         goto noRecord;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x164));
+    call.leave(v0, as<Driver>(call.reg(a3))->targetPos);
     if (call.reg64(v0) == 0)
     {
         call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
@@ -5659,14 +5661,14 @@ TMB_ROUTINE(0x131db8, "gamePickCruiseZone__7TheGameP7Vehiclei", calls, none)
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[12]));
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0xb4));
+        call.leave(v0, as<Driver>(call.reg(a3))->targetVehicle);
         goto pickZone;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 4));
+    call.leave(v1, as<Driver>(call.reg(a3))->drivingMode);
     call.leave(v0, 4);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0xb4));
+        call.leave(v0, as<Driver>(call.reg(a3))->targetVehicle);
         goto pickZone;
     }
     call.leave(at, 0x3f800000); // 1.0f
@@ -5686,7 +5688,7 @@ chanceRolled:
 sniperPointPicked:
     call.leave(a3, as<Vehicle>(call.reg(s3))->driver);
     call.leave(v1, 0xffffffff);
-    call.write<uint32_t>(call.reg(a3) + 0x20c, call.reg(v0));
+    as<Driver>(call.reg(a3))->goalPoint = call.reg(v0);
     if (call.reg64(v0) == call.reg64(v1))
         goto noSniperPoint;
     call.leave(a2, as<Vehicle>(call.reg(s3))->ai);
@@ -5696,20 +5698,20 @@ sniperPointPicked:
     call.write<uint32_t>(call.reg(a2) + 0x46c, 0);
     call.leave(v1, call.reg(s4) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(v1)));
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x20c));
+    call.leave(v0, as<Driver>(call.reg(a3))->goalPoint);
     call.write<uint32_t>(call.reg(a2) + 0x618, call.reg(a1));
     call.leave(v0, call.reg(v0) << 5);
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(a0) + 0x1d))));
-    call.write<uint32_t>(call.reg(a3) + 0x210, call.reg(v1));
+    as<Driver>(call.reg(a3))->goalGroup = call.reg(v1);
     goto zoneTaken;
 noSniperPoint:
     call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x2004));
 readOwner:
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0xb4));
+    call.leave(v0, as<Driver>(call.reg(a3))->targetVehicle);
 pickZone:
     call.leave(s5, 0xffffffff);
-    call.leave(a0, call.read<uint32_t>(call.reg(a3) + 4));
+    call.leave(a0, as<Driver>(call.reg(a3))->drivingMode);
     call.leave(v1, 3);
     f[20] = call.read<uint32_t>(0x4f7f08); // 10000.0f
     call.leave(s7, as<Vehicle>(call.reg(v0))->playerIndex);
@@ -5784,7 +5786,7 @@ centreFound:
 measured:
     call.leave(v1, as<Vehicle>(call.reg(s3))->driver);
     call.leave(a0, 3);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(v0, as<Driver>(call.reg(v1))->drivingMode);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
     if (call.reg64(v0) != call.reg64(a0))
         goto compared;
@@ -5964,13 +5966,13 @@ listEntry:
         goto next;
     }
     call.leave(a0, as<Vehicle>(call.reg(a1))->driver);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(v0, as<Driver>(call.reg(a0))->drivingMode);
     if (call.reg64(v0) != call.reg64(t1))
     {
         call.leave(v1, as<Vehicle>(call.reg(a1))->ai);
         goto candidate;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xb4));
+    call.leave(v0, as<Driver>(call.reg(a0))->targetVehicle);
     call.leave(v1, as<Vehicle>(call.reg(v0))->playerIndex);
     if (call.reg64(v1) != call.reg64(s4))
     {
@@ -5996,7 +5998,7 @@ candidate:
         call.leave(a2, call.reg(a2) - 0x1);
         goto next;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(v0, as<Driver>(call.reg(a0))->drivingMode);
     if (call.reg64(v0) != call.reg64(t0))
         goto judgeCandidate;
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x45c);
@@ -6091,7 +6093,7 @@ checkCloser:
     call.leave64(v0, call.reg64(v0) | 0x3fe0ull);
     call.leave(v1, call.reg(s4) << 2);
     call.leave(v0, call.reg(s3) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x214));
+    call.leave(a0, as<Driver>(call.reg(a0))->currentGroup);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a1, call.read<uint32_t>(call.reg(v0)));
     call.leave(v0, 0x150000);
@@ -10519,7 +10521,7 @@ zonesChecked:
     call.leave(v0, call.reg(s0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave(a0, as<Vehicle>(call.reg(v1))->driver);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(v0, as<Driver>(call.reg(a0))->drivingMode);
     call.move(a0, s4);
     if (call.reg64(v0) == call.reg64(s2))
         goto hunter0;

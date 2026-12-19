@@ -1,6 +1,10 @@
 // TMB decompilation: sound, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Launcher.h"
+#include "records/VehicleSound.h"
+using tmb::decomp::records::Launcher;
+using tmb::decomp::records::VehicleSound;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -6580,9 +6584,9 @@ TMB_ROUTINE(0x170138, "updateVehicleSkid__12VehicleSoundPUiii", calls, none)
         call.move(s3, a3);
         call.move(s2, a2);
         call.move(s1, a0);
-        const uint32_t vehicle = call.read<uint32_t>(call.reg(s1) + 0x12c);
+        const uint32_t vehicle = as<VehicleSound>(call.reg(s1))->soundVehicle;
         call.leave(a0, vehicle);
-        const uint32_t mine = call.read<uint32_t>(call.reg(s1) + 0x90);
+        const uint32_t mine = as<VehicleSound>(call.reg(s1))->soundSkidSurface;
         call.leave(v1, mine);
         const uint32_t current = call.read<uint32_t>(vehicle + 0x578);
         call.move(s0, a1);
@@ -7265,7 +7269,7 @@ TMB_ROUTINE(0x172408, "updateAxleSmashing__12VehicleSoundiii", calls, none)
             return;
         [[fallthrough]];
     case kCounted:
-        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xe4));
+        call.leave(v1, as<VehicleSound>(call.reg(s0))->soundAxleSmashStamp);
         call.leave(a0, call.reg(v0) - call.reg(v1));
         if (call.reg64(s2) != 0)
             break;
@@ -7290,7 +7294,7 @@ TMB_ROUTINE(0x172408, "updateAxleSmashing__12VehicleSoundiii", calls, none)
         return;
     }
     call.leave(v0, 0xffffffffu);
-    const uint32_t loop = call.read<uint32_t>(call.reg(s0) + 0x78);
+    const uint32_t loop = as<VehicleSound>(call.reg(s0))->soundAxleSmashLoop;
     call.leave(a0, loop);
     if (loop == 0xffffffffu || loop == 0)
         return close();
@@ -7681,9 +7685,9 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
         [[fallthrough]];
     case kCounted:
     {
-        const uint32_t vehicle = call.read<uint32_t>(call.reg(s1) + 0x12c);
+        const uint32_t vehicle = as<VehicleSound>(call.reg(s1))->soundVehicle;
         call.leave(a1, vehicle);
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xec));
+        call.leave(v1, as<VehicleSound>(call.reg(s1))->soundCloakStamp);
         const uint32_t local = call.read<uint32_t>(vehicle + 0x20bc);
         call.leave(a0, local);
         call.leave(s0, call.reg(v0) - call.reg(v1));
@@ -7719,10 +7723,10 @@ TMB_ROUTINE(0x16cd78, "updateCloakingSound__12VehicleSound", calls, none)
         call.jumpGuest(draj_kTerminateLoop);
         return;
     }
-    const uint32_t cloaking = call.read<uint32_t>(call.reg(s1) + 0xf0);
+    const uint32_t cloaking = as<VehicleSound>(call.reg(s1))->soundCloaking;
     call.leave(v1, cloaking);
     call.leave(v0, 1);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x74));
+    call.leave(a0, as<VehicleSound>(call.reg(s1))->soundCloakLoop);
     R5900Context *ctx = call.ctx;
     uint32_t *f = ctx->fu;
     if (cloaking == 1)
@@ -9122,7 +9126,7 @@ ended5c:
     call.leave(a0, call.reg(s0) + 0x6c);
     if (call.callGuest(8, kTerminateLoop, kEnded6c)) return;
 ended6c:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x12c));
+    call.leave(a0, as<VehicleSound>(call.reg(s0))->soundVehicle);
     call.leave(v0, 1);
     if (call.reg64(a0) == 0)
         goto kind;
@@ -9148,7 +9152,7 @@ ended6c:
     call.leave(a0, call.reg(a0) + 0x7e4);
     if (call.callGuest(8, kTerminateHudSounds, kHudEnded)) return;
 hudEnded:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x12c));
+    call.leave(a0, as<VehicleSound>(call.reg(s0))->soundVehicle);
 kind:
     call.leave(v1, as<Vehicle>(call.reg(a0))->vehicleKind);
 kindRead:
@@ -9508,9 +9512,9 @@ TMB_ROUTINE(0x16ffd8, "playVehicleSkid__12VehicleSoundPUiii", calls, none)
     call.move(s3, a3);
     call.move(s1, a1);
     call.leave(a1, 0x160);
-    call.leave(t0, call.read<uint32_t>(call.reg(a0) + 0x12c));
+    call.leave(t0, as<VehicleSound>(call.reg(a0))->soundVehicle);
     call.leave(v0, as<Vehicle>(call.reg(t0))->suspensionSetting);
-    call.write<uint32_t>(call.reg(a0) + 0x90, call.reg(v0));
+    as<VehicleSound>(call.reg(a0))->soundSkidSurface = call.reg(v0);
     call.leave(v1, as<Vehicle>(call.reg(t0))->vehicleKind);
     call.move(s2, a2);
     if (call.reg64(v1) != call.reg64(a1))
@@ -10625,7 +10629,7 @@ TMB_ROUTINE(0x16ac80, "initCrossFadeLevels__12VehicleSound", calls, none)
     call.move(s0, a0);
     call.leave(at, 0x4f0000);
     call.leave64(s2, call.read<uint64_t>(call.reg(at) - 0x7590));
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x100);
+    f[12] = as<VehicleSound>(call.reg(s0))->soundTopSpeed;
     if (call.callGuest(8, kFptodp, kAfterFptodp1)) return;
 afterFptodp1:
     f[12] = sdata->gIdleVolCFVel;
@@ -10644,8 +10648,8 @@ afterDpmul1:
     call.move(a0, v0);
     if (call.callGuest(8, kDptoli, kIdleLevel)) return;
 idleLevel:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x100);
-    call.write<uint32_t>(call.reg(s0) + 0xa4, call.reg(v0));
+    f[12] = as<VehicleSound>(call.reg(s0))->soundTopSpeed;
+    as<VehicleSound>(call.reg(s0))->soundIdleCFVel = call.reg(v0);
     if (call.callGuest(8, kFptodp, kAfterFptodp3)) return;
 afterFptodp3:
     f[12] = sdata->gMidrangeVolFirstCFVel;
@@ -10664,8 +10668,8 @@ afterDpmul2:
     call.move(a0, v0);
     if (call.callGuest(8, kDptoli, kMidFirstLevel)) return;
 midFirstLevel:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x100);
-    call.write<uint32_t>(call.reg(s0) + 0xa8, call.reg(v0));
+    f[12] = as<VehicleSound>(call.reg(s0))->soundTopSpeed;
+    as<VehicleSound>(call.reg(s0))->soundMidFirstCFVel = call.reg(v0);
     if (call.callGuest(8, kFptodp, kAfterFptodp5)) return;
 afterFptodp5:
     f[12] = sdata->gMidrangeVolSecondCFVel;
@@ -10684,8 +10688,8 @@ afterDpmul3:
     call.move(a0, v0);
     if (call.callGuest(8, kDptoli, kMidSecondLevel)) return;
 midSecondLevel:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x100);
-    call.write<uint32_t>(call.reg(s0) + 0xac, call.reg(v0));
+    f[12] = as<VehicleSound>(call.reg(s0))->soundTopSpeed;
+    as<VehicleSound>(call.reg(s0))->soundMidSecondCFVel = call.reg(v0);
     if (call.callGuest(8, kFptodp, kAfterFptodp7)) return;
 afterFptodp7:
     f[12] = sdata->gHighendVolFirstCFVel;
@@ -10707,18 +10711,18 @@ highLevel:
     call.leave(a1, sdata->gSpeedVariationRange);
     call.leave(a0, 1);
     call.leave(v1, sdata->gSpeedVariationRate);
-    call.write<uint32_t>(call.reg(s0) + 0xb4, call.reg(a1));
-    call.write<uint32_t>(call.reg(s0) + 0xb0, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundSpeedVarRange = call.reg(a1);
+    as<VehicleSound>(call.reg(s0))->soundHighFirstCFVel = call.reg(v0);
     call.move(a1, v1);
-    call.write<uint32_t>(call.reg(s0) + 0xb8, call.reg(v1));
+    as<VehicleSound>(call.reg(s0))->soundSpeedVarRate = call.reg(v1);
     if (call.callGuest(8, kMathfRand, kRateRolled)) return;
 rateRolled:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xb4));
+    call.leave(a1, as<VehicleSound>(call.reg(s0))->soundSpeedVarRange);
     call.leave(a0, 1);
-    call.write<uint32_t>(call.reg(s0) + 0xc0, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundWobbleStep = call.reg(v0);
     if (call.callGuest(8, kMathfRand, kRangeRolled)) return;
 rangeRolled:
-    call.write<uint32_t>(call.reg(s0) + 0xbc, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundWobbleAim = call.reg(v0);
     return finish();
 }
 TMB_RESUMES(0x16ac80, 0x16aca8u, 0x16acb8u, 0x16acc4u, 0x16acd0u, 0x16acd8u, 0x16ace4u, 0x16acf4u, 0x16ad00u, 0x16ad0cu, 0x16ad14u, 0x16ad20u, 0x16ad30u, 0x16ad3cu, 0x16ad48u, 0x16ad50u, 0x16ad5cu, 0x16ad6cu, 0x16ad78u, 0x16ad84u, 0x16ad8cu, 0x16adacu, 0x16adbcu);
@@ -10950,19 +10954,19 @@ TMB_ROUTINE(0x16a868, "initVehicleSound__12VehicleSoundP7Vehicle", calls, none)
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     call.move(s1, a1);
     call.move(s0, a0);
-    call.write<uint32_t>(call.reg(s0) + 0x12c, call.reg(s1));
+    as<VehicleSound>(call.reg(s0))->soundVehicle = call.reg(s1);
     f[0] = as<Vehicle>(call.reg(s1))->topSpeedBase;
-    call.write<uint32_t>(call.reg(s0) + 0x100, f[0]);
+    as<VehicleSound>(call.reg(s0))->soundTopSpeed = f[0];
     if (call.callGuest(8, kInitCrossFadeLevels, kAfterInitCrossFadeLevels)) return;
 afterInitCrossFadeLevels:
-    call.write<uint32_t>(call.reg(s0) + 0x14, 0);
+    as<VehicleSound>(call.reg(s0))->soundPrevThrottle = 0;
     call.leave(v1, 0xe0);
-    call.write<uint32_t>(call.reg(s0) + 0x9c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0xa0, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x104, 0);
+    as<VehicleSound>(call.reg(s0))->soundPitchWobbling = 0;
+    as<VehicleSound>(call.reg(s0))->soundPitch = 0;
+    as<VehicleSound>(call.reg(s0))->soundAirFudge = 0;
     call.leave(v0, as<Vehicle>(call.reg(s1))->vehicleKind);
-    call.write<uint32_t>(call.reg(s0) + 0x10c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x108, 0);
+    as<VehicleSound>(call.reg(s0))->soundBoost = 0;
+    as<VehicleSound>(call.reg(s0))->soundRpmFudge = 0;
     if (call.reg64(v0) != call.reg64(v1))
         goto handled;
     call.leave(a2, as<Vehicle>(call.reg(s1))->carId);
@@ -10971,87 +10975,87 @@ afterInitCrossFadeLevels:
     call.leave(a3, 0);
     if (call.callGuest(8, kAnimationGetHandle, kHandled)) return;
 handled:
-    call.write<uint32_t>(call.reg(s0) + 0xf4, 0);
+    as<VehicleSound>(call.reg(s0))->soundFudgeEasing = 0;
     call.leave(v0, 0x3c);
-    call.write<uint32_t>(call.reg(s0) + 0x28, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x24, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x50, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x54, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x58, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x20, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->u_28 = 0;
+    as<VehicleSound>(call.reg(s0))->u_24 = 0;
+    as<VehicleSound>(call.reg(s0))->soundTurboLoop0 = 0;
+    as<VehicleSound>(call.reg(s0))->soundTurboLoop1 = 0;
+    as<VehicleSound>(call.reg(s0))->soundTurboLoop2 = 0;
+    as<VehicleSound>(call.reg(s0))->soundEngineCheckCountdown = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
 afterTimerGetFieldCount1:
-    call.write<uint32_t>(call.reg(s0) + 0x88, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundTurboStartStamp = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
 afterTimerGetFieldCount2:
-    call.write<uint32_t>(call.reg(s0) + 0x40, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x44, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x48, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x4c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x30, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x34, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x8c, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundIdleLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundEngineLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundHighLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundRevLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundMinionLevelLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundContactLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundTurboStopStamp = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3)) return;
 afterTimerGetFieldCount3:
-    call.write<uint32_t>(call.reg(s0) + 0x3c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x5c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x64, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x7c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x78, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x74, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x38, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x18, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundRoofBossLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundHornLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundRollOverHandle = 0;
+    as<VehicleSound>(call.reg(s0))->soundFenceLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundAxleSmashLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundCloakLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundRoofLoop = 0;
+    as<VehicleSound>(call.reg(s0))->soundContactStamp = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4)) return;
 afterTimerGetFieldCount4:
-    call.write<uint32_t>(call.reg(s0) + 0xec, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundCloakStamp = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5)) return;
 afterTimerGetFieldCount5:
-    call.write<uint32_t>(call.reg(s0) + 0x11c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x98, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundRevPlayed = 0;
+    as<VehicleSound>(call.reg(s0))->soundCollisionStamp = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
 afterTimerGetFieldCount6:
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundStreamStamp = call.reg(v0);
     call.leave(a0, 0x78);
     call.leave(a1, 0xf0);
     if (call.callGuest(8, kMathfRand, kFirstRolled)) return;
 firstRolled:
-    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
+    as<VehicleSound>(call.reg(s0))->soundStreamToggle = 0;
     call.leave(v1, 1);
-    call.write<uint32_t>(call.reg(s0) + 0xc4, 0);
-    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x84, call.reg(v1));
+    as<VehicleSound>(call.reg(s0))->soundAirborne = 0;
+    as<VehicleSound>(call.reg(s0))->soundStreamInterval = call.reg(v0);
+    as<VehicleSound>(call.reg(s0))->soundPrevState = call.reg(v1);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount7)) return;
 afterTimerGetFieldCount7:
-    call.write<uint32_t>(call.reg(s0) + 0xfc, 0);
+    as<VehicleSound>(call.reg(s0))->soundRpm = 0;
     call.leave(v1, 0x12);
-    call.write<uint32_t>(call.reg(s0) + 0xc8, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x94, call.reg(v1));
+    as<VehicleSound>(call.reg(s0))->soundAirStamp = call.reg(v0);
+    as<VehicleSound>(call.reg(s0))->soundRollOverSound = call.reg(v1);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount8)) return;
 afterTimerGetFieldCount8:
-    call.write<uint32_t>(call.reg(s0) + 0xe4, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundAxleSmashStamp = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount9)) return;
 afterTimerGetFieldCount9:
-    call.write<uint32_t>(call.reg(s0) + 0xe8, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundFenceStamp = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount10)) return;
 afterTimerGetFieldCount10:
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundHornStamp = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount11)) return;
 afterTimerGetFieldCount11:
-    call.write<uint32_t>(call.reg(s0) + 0xcc, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundIdleAnimStamp = call.reg(v0);
     call.leave(a0, 8);
     call.leave(a1, 0x19);
     if (call.callGuest(8, kMathfRand, kSecondRolled)) return;
 secondRolled:
-    call.write<uint32_t>(call.reg(s0) + 0xd8, 0);
-    call.write<uint32_t>(call.reg(s0) + 0xdc, 0);
-    call.write<uint32_t>(call.reg(s0) + 0xd0, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundIdleAnimArmed = 0;
+    as<VehicleSound>(call.reg(s0))->u_dc = 0;
+    as<VehicleSound>(call.reg(s0))->soundIdleAnimInterval = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount12)) return;
 afterTimerGetFieldCount12:
-    call.write<uint32_t>(call.reg(s0) + 0xd4, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundSemiHitStamp = call.reg(v0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount13)) return;
 afterTimerGetFieldCount13:
-    call.write<uint32_t>(call.reg(s0) + 0x1c, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x80, 0);
+    as<VehicleSound>(call.reg(s0))->soundExplosionStamp = call.reg(v0);
+    as<VehicleSound>(call.reg(s0))->soundLandingPending = 0;
     return finish();
 }
 TMB_RESUMES(0x16a868, 0x16a890u, 0x16a8c8u, 0x16a8ecu, 0x16a8f4u, 0x16a914u, 0x16a938u, 0x16a940u, 0x16a94cu, 0x16a95cu, 0x16a974u, 0x16a988u, 0x16a990u, 0x16a998u, 0x16a9a0u, 0x16a9b0u, 0x16a9c0u, 0x16a9c8u);
@@ -11335,21 +11339,21 @@ TMB_ROUTINE(0x16dc88, "updateAIVehicleEngine__12VehicleSoundfif", calls, none)
     f[22] = f[12];
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
     f[21] = f[13];
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x12c));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(a2, as<VehicleSound>(call.reg(s0))->soundVehicle);
+    call.leave(v0, as<VehicleSound>(call.reg(s0))->soundEngineCheckCountdown);
     f[0] = as<Vehicle>(call.reg(a2))->speed;
     call.leave(v0, call.reg(v0) - 0x1);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x20, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundEngineCheckCountdown = call.reg(v0);
     f[0] = f[0] & 0x7FFFFFFFu;
     f[20] = bozo::fadd(ctx, f[0], f[21]);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto handle;
     call.leave(v1, 0x3c);
     call.leave(v0, 0xffff0000);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x44));
+    call.leave(a0, as<VehicleSound>(call.reg(s0))->soundEngineLoop);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(s0) + 0x20, call.reg(v1));
+    as<VehicleSound>(call.reg(s0))->soundEngineCheckCountdown = call.reg(v1);
     if (call.reg64(a0) == call.reg64(v0))
         goto cap;
     if (call.reg64(a0) == 0)
@@ -11362,9 +11366,9 @@ TMB_ROUTINE(0x16dc88, "updateAIVehicleEngine__12VehicleSoundfif", calls, none)
     call.leave(a1, call.reg(a1) + 0x69d0);
     if (call.callGuest(8, kSndSoundIsStillPlayingCB, kChecked)) return;
 checked:
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x12c));
+    call.leave(a2, as<VehicleSound>(call.reg(s0))->soundVehicle);
 handle:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x44));
+    call.leave(a0, as<VehicleSound>(call.reg(s0))->soundEngineLoop);
 cap:
     f[0] = as<Vehicle>(call.reg(a2))->turboTopSpeed;
 capRead:
@@ -11378,7 +11382,7 @@ capRead:
         goto limitUp;
     }
 limitUp:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0xfc);
+    f[1] = as<VehicleSound>(call.reg(s0))->soundRpm;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
     f[3] = f[1];
     if (!bozo::fcond(ctx))
@@ -11395,7 +11399,7 @@ limitDown:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[3]));
     if (!bozo::fcond(ctx))
     {
-        f[0] = call.read<uint32_t>(call.reg(s0) + 0x100);
+        f[0] = as<VehicleSound>(call.reg(s0))->soundTopSpeed;
         goto pitch;
     }
     f[0] = bozo::fsub(ctx, f[1], f[20]);
@@ -11407,7 +11411,7 @@ limitDown:
         goto limited;
     }
 limited:
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x100);
+    f[0] = as<VehicleSound>(call.reg(s0))->soundTopSpeed;
 pitch:
     call.leave(v1, 0x7fff);
     f[1] = call.read<uint32_t>(0x4f8f44); // 32767.0f
@@ -11430,7 +11434,7 @@ pitch:
     call.leave(a1, call.reg(s0) + 0x44);
     if (call.callGuest(8, kPlayAIVehicleEngine, kStarted)) return;
 started:
-    call.write<uint32_t>(call.reg(s0) + 0xfc, f[20]);
+    as<VehicleSound>(call.reg(s0))->soundRpm = f[20];
     goto restore;
 playing:
     call.leave(v0, 0xffff0000);
@@ -11453,7 +11457,7 @@ playing:
     call.leave(t0, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kUpdated)) return;
 updated:
-    call.write<uint32_t>(call.reg(s0) + 0xfc, f[20]);
+    as<VehicleSound>(call.reg(s0))->soundRpm = f[20];
 restore:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
@@ -11506,7 +11510,7 @@ TMB_ROUTINE(0x172518, "updatePrisonFence__12VehicleSoundiii", calls, none)
     call.move(s0, a1);
     if (call.callGuest(8, kTimerGetFieldCount, kNow)) return;
 now:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(v1, as<VehicleSound>(call.reg(s1))->soundFenceStamp);
     call.leave(a0, call.reg(v0) - call.reg(v1));
     if (call.reg64(s0) == 0)
         goto notTouching;
@@ -11580,7 +11584,7 @@ playing:
     return;
 notTouching:
     call.leave(v0, 0xffff0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x7c));
+    call.leave(v1, as<VehicleSound>(call.reg(s1))->soundFenceLoop);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v1) == call.reg64(v0))
@@ -16048,7 +16052,7 @@ TMB_ROUTINE(0x16e2f8, "calculateEnginePitchRandomness__12VehicleSoundi", calls, 
     f[0] = bozo::ps2f::fromInt(f[0]);
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x12c));
+    call.leave(v0, as<VehicleSound>(call.reg(s0))->soundVehicle);
     f[5] = as<Vehicle>(call.reg(v0))->topSpeedBase;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[5], f[0]));
     if (!bozo::fcond(ctx))
@@ -16098,50 +16102,50 @@ pitch:
 compare:
     f[20] = call.reg(a1);
     f[20] = bozo::ps2f::fromInt(f[20]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xfc);
+    f[0] = as<VehicleSound>(call.reg(s0))->soundRpm;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
     call.leave(a1, 0x10);
     if (bozo::fcond(ctx))
         goto unchanged;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x44));
+    call.leave(a0, as<VehicleSound>(call.reg(s0))->soundEngineLoop);
     call.leave(a2, 0);
     call.leave(a3, 0);
     call.leave(t0, 0);
     call.move(t1, s1);
     if (call.callGuest(8, kSndSetSoundParamsA, kChangedSet)) return;
 changedSet:
-    call.write<uint32_t>(call.reg(s0) + 0xa0, call.reg(s1));
-    call.write<uint32_t>(call.reg(s0) + 0x9c, 0);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xfc);
+    as<VehicleSound>(call.reg(s0))->soundPitch = call.reg(s1);
+    as<VehicleSound>(call.reg(s0))->soundPitchWobbling = 0;
+    f[0] = as<VehicleSound>(call.reg(s0))->soundRpm;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[20], f[0]));
 unchanged:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (!bozo::fcond(ctx))
         goto restore;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x9c));
+    call.leave(v0, as<VehicleSound>(call.reg(s0))->soundPitchWobbling);
     if (call.reg64(v0) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x44));
+        call.leave(a0, as<VehicleSound>(call.reg(s0))->soundEngineLoop);
         goto newWobble;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xa0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xc0));
+    call.leave(v0, as<VehicleSound>(call.reg(s0))->soundPitch);
+    call.leave(v1, as<VehicleSound>(call.reg(s0))->soundWobbleStep);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0xa0, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundPitch = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto clampDown;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xbc));
+    call.leave(a0, as<VehicleSound>(call.reg(s0))->soundWobbleAim);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a0)));
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(s0) + 0xa0, call.reg(a0));
+        as<VehicleSound>(call.reg(s0))->soundPitch = call.reg(a0);
         goto clampDown;
     }
 clampDown:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xa0));
+    call.leave(a0, as<VehicleSound>(call.reg(s0))->soundPitch);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
         goto clampTop;
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xbc));
+    call.leave(v1, as<VehicleSound>(call.reg(s0))->soundWobbleAim);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a0)));
     if (call.reg64(v0) != 0)
     {
@@ -16149,7 +16153,7 @@ clampDown:
         goto clampTopRead;
     }
     call.move(a0, v1);
-    call.write<uint32_t>(call.reg(s0) + 0xa0, call.reg(v1));
+    as<VehicleSound>(call.reg(s0))->soundPitch = call.reg(v1);
 clampTop:
     call.leave(v1, 0x7fff);
 clampTopRead:
@@ -16160,19 +16164,19 @@ clampTopRead:
         goto setWobble;
     }
 setWobble:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x44));
+    call.leave(a0, as<VehicleSound>(call.reg(s0))->soundEngineLoop);
     call.leave(a1, 0x10);
-    call.leave(t1, call.read<uint32_t>(call.reg(s0) + 0xa0));
+    call.leave(t1, as<VehicleSound>(call.reg(s0))->soundPitch);
     call.leave(a2, 0);
     call.leave(a3, 0);
     call.leave(t0, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kWobbleSet)) return;
 wobbleSet:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xa0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xbc));
+    call.leave(v1, as<VehicleSound>(call.reg(s0))->soundPitch);
+    call.leave(v0, as<VehicleSound>(call.reg(s0))->soundWobbleAim);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(s0) + 0x9c, 0);
+        as<VehicleSound>(call.reg(s0))->soundPitchWobbling = 0;
         goto restoreAll;
     }
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
@@ -16187,7 +16191,7 @@ newWobble:
 pitchSet:
      if (call.callGuest(8, kRandom, kStepRolled)) return;
 stepRolled:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xb8));
+    call.leave(v1, as<VehicleSound>(call.reg(s0))->soundSpeedVarRate);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
     if (call.reg64(v1) == 0)
     {
@@ -16196,16 +16200,16 @@ stepRolled:
         goto stepDivided;
     }
 stepDivided:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xa0));
+    call.leave(v0, as<VehicleSound>(call.reg(s0))->soundPitch);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(s1)));
     call.leave64(a0, ctx->hi);
     call.leave(a0, call.reg(a0) + 6);
-    call.write<uint32_t>(call.reg(s0) + 0xc0, call.reg(a0));
+    as<VehicleSound>(call.reg(s0))->soundWobbleStep = call.reg(a0);
     if (call.reg64(v0) == 0)
         goto down;
      if (call.callGuest(8, kRandom, kAimUpRolled)) return;
 aimUpRolled:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xb4));
+    call.leave(v1, as<VehicleSound>(call.reg(s0))->soundSpeedVarRange);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
     if (call.reg64(v1) == 0)
     {
@@ -16220,7 +16224,7 @@ aimUp:
 down:
      if (call.callGuest(8, kRandom, kAimDownRolled)) return;
 aimDownRolled:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xb4));
+    call.leave(v1, as<VehicleSound>(call.reg(s0))->soundSpeedVarRange);
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
     if (call.reg64(v1) == 0)
     {
@@ -16229,15 +16233,15 @@ aimDownRolled:
         goto aimDown;
     }
 aimDown:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc0));
+    call.leave(v0, as<VehicleSound>(call.reg(s0))->soundWobbleStep);
     call.leave(v0, 0 - call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0xc0, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundWobbleStep = call.reg(v0);
     call.leave64(a0, ctx->hi);
     call.leave(a0, call.reg(s1) - call.reg(a0));
 setAim:
-    call.write<uint32_t>(call.reg(s0) + 0xbc, call.reg(a0));
+    as<VehicleSound>(call.reg(s0))->soundWobbleAim = call.reg(a0);
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 0x9c, call.reg(v0));
+    as<VehicleSound>(call.reg(s0))->soundPitchWobbling = call.reg(v0);
 restoreAll:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
 restore:
@@ -16807,7 +16811,7 @@ TMB_ROUTINE(0x16df90, "calculateSpeedAdjustment__12VehicleSound", calls, none)
     default:
         return;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x12c));
+    call.leave(a1, as<VehicleSound>(call.reg(a0))->soundVehicle);
     f[2] = call.read<uint32_t>(0x4f8f50); // 40.9091f
     f[3] = as<Vehicle>(call.reg(a1))->speed;
     call.move(a2, a1);
@@ -16822,28 +16826,28 @@ TMB_ROUTINE(0x16df90, "calculateSpeedAdjustment__12VehicleSound", calls, none)
     bozo::fcompare(ctx, bozo::ps2f::eq(f[5], f[0]));
     if (!bozo::fcond(ctx))
     {
-        f[3] = call.read<uint32_t>(call.reg(a0) + 0x108);
+        f[3] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
         goto throttleNegative;
     }
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a1))->lostTraction)));
     if (call.reg64(v0) != 0)
     {
-        f[3] = call.read<uint32_t>(call.reg(a0) + 0x108);
+        f[3] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
         goto throttleNegative;
     }
     call.leave(v1, call.read<uint8_t>((call.reg(a1) + 0x588)));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x14));
+    call.leave(v0, as<VehicleSound>(call.reg(a0))->soundPrevThrottle);
     if (call.reg64(v0) == call.reg64(v1))
     {
-        f[3] = call.read<uint32_t>(call.reg(a0) + 0x108);
+        f[3] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
         goto throttleNegative;
     }
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x108);
+    f[0] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
     call.leave(at, 0x3f800000); // 1.0f
     f[1] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(a0) + 0x108, f[0]);
-    f[3] = call.read<uint32_t>(call.reg(a0) + 0x108);
+    as<VehicleSound>(call.reg(a0))->soundRpmFudge = f[0];
+    f[3] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
 throttleNegative:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
@@ -16855,26 +16859,26 @@ throttleNegative:
     call.leave(at, 0x40400000); // 3.0f
     f[0] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[3], f[0]);
-    call.write<uint32_t>(call.reg(a0) + 0x108, f[0]);
+    as<VehicleSound>(call.reg(a0))->soundRpmFudge = f[0];
     f[3] = f[0];
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(a2))->lostTraction)));
 throttleFudge:
     if (call.reg64(v0) == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xf4));
+        call.leave(v1, as<VehicleSound>(call.reg(a0))->soundFudgeEasing);
         goto throttleEnd;
     }
     f[0] = sdata->gRPMFudge;
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[0] = bozo::fadd(ctx, f[3], f[0]);
-    call.write<uint32_t>(call.reg(a0) + 0x108, f[0]);
+    as<VehicleSound>(call.reg(a0))->soundRpmFudge = f[0];
     f[3] = f[0];
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xf4));
+    call.leave(v1, as<VehicleSound>(call.reg(a0))->soundFudgeEasing);
 throttleEnd:
     call.leave(v0, 1);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(a0) + 0xf4, 0);
+        as<VehicleSound>(call.reg(a0))->soundFudgeEasing = 0;
         goto sum;
     }
     f[0] = bozo::fadd(ctx, f[5], f[3]);
@@ -16883,7 +16887,7 @@ noThrottle:
     call.leave(v0, call.read<uint8_t>((call.reg(a1) + 0x58a)));
     if (call.reg64(v0) == 0)
     {
-        f[2] = call.read<uint32_t>(call.reg(a0) + 0x108);
+        f[2] = as<VehicleSound>(call.reg(a0))->soundRpmFudge;
         goto coasting;
     }
     bozo::fcompare(ctx, bozo::ps2f::le(f[5], f[0]));
@@ -16959,36 +16963,36 @@ coasting:
     if (!bozo::fcond(ctx))
         goto belowCutoff;
     call.leave(v1, 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xf4));
+    call.leave(v0, as<VehicleSound>(call.reg(a0))->soundFudgeEasing);
     f[0] = bozo::fsub(ctx, f[2], f[0]);
-    call.write<uint32_t>(call.reg(a0) + 0x108, f[0]);
+    as<VehicleSound>(call.reg(a0))->soundRpmFudge = f[0];
     if (call.reg64(v0) != call.reg64(v1))
         goto keepFudge;
     f[3] = f[0];
-    call.write<uint32_t>(call.reg(a0) + 0xf4, 0);
+    as<VehicleSound>(call.reg(a0))->soundFudgeEasing = 0;
     goto sum;
 belowCutoff:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xf4));
+    call.leave(v0, as<VehicleSound>(call.reg(a0))->soundFudgeEasing);
     if (call.reg64(v0) != 0)
     {
-        f[3] = call.read<uint32_t>(call.reg(a0) + 0x114);
+        f[3] = as<VehicleSound>(call.reg(a0))->soundEaseSpeed;
         goto easeOut;
     }
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(a0) + 0x118, f[2]);
-    call.write<uint32_t>(call.reg(a0) + 0xf4, call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 0x114, f[5]);
-    f[3] = call.read<uint32_t>(call.reg(a0) + 0x114);
+    as<VehicleSound>(call.reg(a0))->soundEaseFudge = f[2];
+    as<VehicleSound>(call.reg(a0))->soundFudgeEasing = call.reg(v0);
+    as<VehicleSound>(call.reg(a0))->soundEaseSpeed = f[5];
+    f[3] = as<VehicleSound>(call.reg(a0))->soundEaseSpeed;
 easeOut:
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
     f[0] = bozo::fsub(ctx, f[3], f[5]);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x118);
+    f[1] = as<VehicleSound>(call.reg(a0))->soundEaseFudge;
     f[0] = bozo::fdiv(ctx, f[0], f[3]);
     f[2] = bozo::fsub(ctx, f[2], f[0]);
     f[1] = bozo::fmul(ctx, f[1], f[2]);
     f[3] = f[1];
-    call.write<uint32_t>(call.reg(a0) + 0x108, f[1]);
+    as<VehicleSound>(call.reg(a0))->soundRpmFudge = f[1];
     goto sum;
 positive:
     call.leave(at, 0x42c80000); // 100.0f
@@ -17016,14 +17020,14 @@ positive:
     f[0] = bozo::fsub(ctx, f[2], f[0]);
 setFudge:
     f[3] = f[0];
-    call.write<uint32_t>(call.reg(a0) + 0x108, f[0]);
+    as<VehicleSound>(call.reg(a0))->soundRpmFudge = f[0];
     goto sum;
 keepFudge:
     f[3] = f[0];
 sum:
     f[0] = bozo::fadd(ctx, f[5], f[3]);
 capTop:
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x100);
+    f[1] = as<VehicleSound>(call.reg(a0))->soundTopSpeed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -17031,7 +17035,7 @@ capTop:
         goto capZero;
     }
     f[0] = bozo::fsub(ctx, f[1], f[5]);
-    call.write<uint32_t>(call.reg(a0) + 0x108, f[0]);
+    as<VehicleSound>(call.reg(a0))->soundRpmFudge = f[0];
     f[3] = f[0];
     f[0] = bozo::fadd(ctx, f[5], f[3]);
 capZero:
@@ -17043,13 +17047,13 @@ capZero:
         goto air;
     }
     f[0] = f[5] ^ 0x80000000;
-    call.write<uint32_t>(call.reg(a0) + 0x108, f[0]);
+    as<VehicleSound>(call.reg(a0))->soundRpmFudge = f[0];
     f[3] = f[0];
     call.leave(v0, as<Vehicle>(call.reg(a2))->airborne);
 air:
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(a0) + 0x104, f[1]);
+        as<VehicleSound>(call.reg(a0))->soundAirFudge = f[1];
         goto airDone;
     }
     call.leave64(v0, as<Vehicle>(call.reg(a1))->padDrive);
@@ -17061,16 +17065,16 @@ air:
         f[0] = bozo::fadd(ctx, f[5], f[3]);
         goto total;
     }
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x104);
+    f[0] = as<VehicleSound>(call.reg(a0))->soundAirFudge;
     call.leave(at, 0x40000000); // 2.0f
     f[1] = call.reg(at);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(a0) + 0x104, f[0]);
+    as<VehicleSound>(call.reg(a0))->soundAirFudge = f[0];
 airDone:
     f[0] = bozo::fadd(ctx, f[5], f[3]);
 total:
     f[2] = as<Vehicle>(call.reg(a2))->turboTopSpeed;
-    f[4] = call.read<uint32_t>(call.reg(a0) + 0x104);
+    f[4] = as<VehicleSound>(call.reg(a0))->soundAirFudge;
     f[1] = call.read<uint32_t>(0x4f8f54); // 40.9091f
     f[0] = bozo::fadd(ctx, f[0], f[4]);
     f[2] = bozo::fmul(ctx, f[2], f[1]);
@@ -17091,7 +17095,7 @@ underTop:
     }
     call.leave(v0, call.read<uint8_t>((call.reg(a1) + 0x588)));
     f[0] = bozo::fadd(ctx, f[3], f[4]);
-    call.write<uint32_t>(call.reg(a0) + 0x14, call.reg(v0));
+    as<VehicleSound>(call.reg(a0))->soundPrevThrottle = call.reg(v0);
     return;
 }
 TMB_RESUMES(0x16df90, 0x16e2d4u);
@@ -22013,7 +22017,7 @@ TMB_ROUTINE(0x170670, "playCollisionSound__12VehicleSoundii", calls, none)
     call.leave(a0, 1);
     call.move(s1, a1);
     f[1] = call.read<uint32_t>(0x4f8f5c); // 40.9091f
-    call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x12c));
+    call.leave(a3, as<VehicleSound>(call.reg(t0))->soundVehicle);
     f[0] = as<Vehicle>(call.reg(a3))->lastSpeed;
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(std::bit_cast<uint8_t>(as<Vehicle>(call.reg(a3))->shieldUp))));
     f[0] = bozo::fmul(ctx, f[0], f[1]);
@@ -22095,7 +22099,7 @@ notFlag58b:
     call.leave(v0, call.reg64(v0) < 0x2ull);
     if (call.reg64(v0) == 0)
     {
-        f[2] = call.read<uint32_t>(call.reg(t0) + 0x100);
+        f[2] = as<VehicleSound>(call.reg(t0))->soundTopSpeed;
         goto compareThreshold;
     }
     call.leave(s0, 0x480000);
@@ -22340,7 +22344,7 @@ TMB_ROUTINE(0x170288, "playVehicleCollision__12VehicleSoundii", calls, none)
     call.move(s2, a2);
     call.move(s1, a1);
     call.move(s0, a0);
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x12c));
+    call.leave(a3, as<VehicleSound>(call.reg(s0))->soundVehicle);
     call.leave(v0, as<Vehicle>(call.reg(a3))->framesSinceCarHit);
     call.leave(v1, as<Vehicle>(call.reg(a3))->framesSinceWallReact);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
@@ -22668,7 +22672,7 @@ TMB_ROUTINE(0x16f460, "playAIVehicleEngine__12VehicleSoundPUiiii", calls, none)
     default:
         return;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x12c));
+    call.leave(v0, as<VehicleSound>(call.reg(a0))->soundVehicle);
     call.leave(v1, as<Vehicle>(call.reg(v0))->vehicleKind);
     call.leave(v0, 0x100);
     call.move(t3, a1);
@@ -23085,7 +23089,7 @@ TMB_ROUTINE(0x16e568, "playVehicleRev__12VehicleSoundPUi", calls, none)
     {
         kSndPlaySoundVolPanPMPBCB = 0x1bb918
     };
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x12c));
+    call.leave(v1, as<VehicleSound>(call.reg(a0))->soundVehicle);
     call.leave(v0, 0x100);
     call.leave(v1, as<Vehicle>(call.reg(v1))->vehicleKind);
     {
@@ -25452,7 +25456,7 @@ chargeCheck:
         goto restore;
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x8c));
 charge:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x21c));
+    call.leave(v0, as<Launcher>(call.reg(a0))->skillTargetInReticle);
     if (call.reg64(v0) == 0)
     {
         call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x14));
@@ -30137,8 +30141,8 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
     f[22] = f[13];
     call.write<uint32_t>(call.sp() + 0x50, f[20]);
     f[21] = f[12];
-    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x12c));
-    f[4] = call.read<uint32_t>(call.reg(s3) + 0x10c);
+    call.leave(v1, as<VehicleSound>(call.reg(s3))->soundVehicle);
+    f[4] = as<VehicleSound>(call.reg(s3))->soundBoost;
     f[0] = as<Vehicle>(call.reg(v1))->speed;
     call.move(a0, v1);
     f[1] = as<Vehicle>(call.reg(v1))->lastSpeed;
@@ -30156,7 +30160,7 @@ TMB_ROUTINE(0x16d338, "updateVehicleEngine__12VehicleSoundfif", calls, none)
         goto speedCapped;
     f[20] = f[2];
 speedCapped:
-    f[1] = call.read<uint32_t>(call.reg(s3) + 0xfc);
+    f[1] = as<VehicleSound>(call.reg(s3))->soundRpm;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[20]));
     f[3] = f[1];
     if (!bozo::fcond(ctx))
@@ -30189,14 +30193,14 @@ idle:
         call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x40));
         goto idleOff;
     }
-    f[0] = call.read<uint32_t>(call.reg(s3) + 0x100);
+    f[0] = as<VehicleSound>(call.reg(s3))->soundTopSpeed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     if (!bozo::fcond(ctx))
     {
         call.leave(v1, as<Vehicle>(call.reg(a0))->vehicleKind);
         goto idleAtMax;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x40));
+    call.leave(v0, as<VehicleSound>(call.reg(s3))->soundIdleLoop);
     if (call.reg64(v0) != 0)
     {
         call.leave(v1, as<Vehicle>(call.reg(v1))->vehicleKind);
@@ -30207,7 +30211,7 @@ idle:
     call.leave(a2, 0);
     if (call.callGuest(8, kPlayVehicleEngine, kIdleStarted)) return;
 idleStarted:
-    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(v1, as<VehicleSound>(call.reg(s3))->soundVehicle);
     call.leave(v1, as<Vehicle>(call.reg(v1))->vehicleKind);
 idleVolume:
     call.leave(v0, 0x180);
@@ -30216,7 +30220,7 @@ idleVolume:
         f[0] = call.read<uint32_t>(call.reg(s3) + 0x100);
         goto idleModel180;
     }
-    f[0] = call.read<uint32_t>(call.reg(s3) + 0xa4);
+    f[0] = as<VehicleSound>(call.reg(s3))->soundIdleCFVel;
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.leave(a1, 5);
@@ -30226,7 +30230,7 @@ idleVolume:
     f[2] = call.read<uint32_t>(0x4f8f1c); // 819.0f
     call.leave(at, 0x44800000); // 1024.0f
     f[1] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x40));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundIdleLoop);
     call.move(a3, s0);
     call.leave(t0, 0);
     f[0] = bozo::fmul(ctx, f[0], f[2]);
@@ -30237,12 +30241,12 @@ idleVolume:
     call.leave(t1, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kIdleVolumeLow)) return;
 idleVolumeLow:
-    f[0] = call.read<uint32_t>(call.reg(s3) + 0x100);
+    f[0] = as<VehicleSound>(call.reg(s3))->soundTopSpeed;
     goto idlePitch;
 idleAboveA4:
     call.leave(at, 0x434d0000); // 205.0f
     f[0] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x40));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundIdleLoop);
     call.move(a3, s0);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     call.leave(t0, 0);
@@ -30251,7 +30255,7 @@ idleAboveA4:
     call.leave(t1, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kIdleVolumeHigh)) return;
 idleVolumeHigh:
-    f[0] = call.read<uint32_t>(call.reg(s3) + 0x100);
+    f[0] = as<VehicleSound>(call.reg(s3))->soundTopSpeed;
     goto idlePitch;
 idleModel180:
     call.leave(a1, 5);
@@ -30277,7 +30281,7 @@ idlePitch:
     f[1] = call.read<uint32_t>(0x4f8f20); // 32767.0f
     call.leave(a2, 0);
     f[0] = bozo::fdiv(ctx, f[20], f[0]);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x40));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundIdleLoop);
     call.leave(a3, 0);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[1] = bozo::ps2f::toInt(f[0]);
@@ -30302,7 +30306,7 @@ idleAtMax:
             goto mid;
     }
     call.leave(v0, 0xffff0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x40));
+    call.leave(v1, as<VehicleSound>(call.reg(s3))->soundIdleLoop);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
@@ -30339,7 +30343,7 @@ mid:
         if (c)
             goto midOff;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundVehicle);
     call.leave(v1, as<Vehicle>(call.reg(a0))->vehicleKind);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
@@ -30349,7 +30353,7 @@ mid:
     }
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x20));
+        call.leave(v0, as<VehicleSound>(call.reg(s3))->soundEngineCheckCountdown);
         goto midCountdown;
     }
 midModel:
@@ -30362,14 +30366,14 @@ midModel:
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x20));
 midCountdown:
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(call.reg(s3) + 0x20, call.reg(v0));
+    as<VehicleSound>(call.reg(s3))->soundEngineCheckCountdown = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto midChecked;
     call.leave(v1, 0x14);
     call.leave(v0, 0xffff0000);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x44));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundEngineLoop);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.write<uint32_t>(call.reg(s3) + 0x20, call.reg(v1));
+    as<VehicleSound>(call.reg(s3))->soundEngineCheckCountdown = call.reg(v1);
     if (call.reg64(a0) == call.reg64(v0))
         goto midCheckFree;
     call.leave(a1, 0x180000);
@@ -30379,7 +30383,7 @@ midCountdown:
     call.leave(a1, call.reg(a1) + 0x69d0);
     if (call.callGuest(8, kSndSoundIsStillPlayingCB, kMidChecked)) return;
 midChecked:
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x44));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundEngineLoop);
 midCheckFree:
     if (call.reg64(a0) != 0)
         goto midStarted;
@@ -30389,7 +30393,7 @@ midStart:
     call.leave(a2, 1);
     if (call.callGuest(8, kPlayVehicleEngine, kMidStarted)) return;
 midStarted:
-    f[0] = call.read<uint32_t>(call.reg(s3) + 0xa8);
+    f[0] = as<VehicleSound>(call.reg(s3))->soundMidFirstCFVel;
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.leave(a1, 5);
@@ -30400,7 +30404,7 @@ midStarted:
     f[1] = call.reg(at);
     call.leave(at, 0x42e00000); // 112.0f
     f[2] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x44));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundEngineLoop);
     call.move(a3, s0);
     call.leave(t0, 0);
     call.leave(t1, 0);
@@ -30410,7 +30414,7 @@ midStarted:
     goto midSetVolume;
 midNotRising:
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0xac));
+    call.leave(v0, as<VehicleSound>(call.reg(s3))->soundMidSecondCFVel);
     if (!bozo::fcond(ctx))
         goto midAboveFull;
     f[0] = call.reg(v0);
@@ -30421,7 +30425,7 @@ midNotRising:
         goto midFalling;
     call.leave(at, 0x44800000); // 1024.0f
     f[0] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x44));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundEngineLoop);
     call.move(a3, s0);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     call.leave(t0, 0);
@@ -30439,7 +30443,7 @@ midFalling:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
     if (!bozo::fcond(ctx))
         goto midOverMax;
-    f[2] = call.read<uint32_t>(call.reg(s3) + 0x100);
+    f[2] = as<VehicleSound>(call.reg(s3))->soundTopSpeed;
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[2]));
     call.leave(a1, 5);
     if (!bozo::fcond(ctx))
@@ -30450,7 +30454,7 @@ midFalling:
     f[0] = bozo::fsub(ctx, f[20], f[0]);
     call.leave(at, 0x44800000); // 1024.0f
     f[1] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x44));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundEngineLoop);
     call.move(a3, s0);
     call.leave(t0, 0);
     f[0] = bozo::fdiv(ctx, f[0], f[2]);
@@ -30466,7 +30470,7 @@ midVolumeFalling:
 midOverMax:
     f[0] = call.read<uint32_t>(0x4f8f24); // 819.0f
     call.leave(a1, 5);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x44));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundEngineLoop);
     call.move(a3, s0);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     call.leave(t0, 0);
@@ -30518,7 +30522,7 @@ high:
     call.leave(a0, 0x160);
     if (call.reg64(v0) == 0)
         goto highOff;
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(v0, as<VehicleSound>(call.reg(s3))->soundVehicle);
     call.leave(v1, as<Vehicle>(call.reg(v0))->vehicleKind);
     if (call.reg64(v1) != call.reg64(a0))
         goto highOther;
@@ -30586,18 +30590,18 @@ high160Pitched:
     call.leave(v0, sdata->gRevOn);
     goto rev;
 highOther:
-    f[0] = call.read<uint32_t>(call.reg(s3) + 0xb0);
+    f[0] = as<VehicleSound>(call.reg(s3))->soundHighFirstCFVel;
     f[0] = bozo::ps2f::fromInt(f[0]);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x48));
+        call.leave(v1, as<VehicleSound>(call.reg(s3))->soundHighLoop);
         goto highBelow;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x48));
+    call.leave(v0, as<VehicleSound>(call.reg(s3))->soundHighLoop);
     if (call.reg64(v0) != 0)
     {
-        f[1] = call.read<uint32_t>(call.reg(s3) + 0x100);
+        f[1] = as<VehicleSound>(call.reg(s3))->soundTopSpeed;
         goto highVolume;
     }
     call.move(a0, s3);
@@ -30605,19 +30609,19 @@ highOther:
     call.leave(a2, 2);
     if (call.callGuest(8, kPlayVehicleEngine, kHighStarted)) return;
 highStarted:
-    f[1] = call.read<uint32_t>(call.reg(s3) + 0x100);
+    f[1] = as<VehicleSound>(call.reg(s3))->soundTopSpeed;
 highVolume:
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[1]));
     call.leave(a1, 5);
     if (!bozo::fcond(ctx))
         goto highFull;
-    f[0] = call.read<uint32_t>(call.reg(s3) + 0xb0);
+    f[0] = as<VehicleSound>(call.reg(s3))->soundHighFirstCFVel;
     f[0] = bozo::ps2f::fromInt(f[0]);
     call.leave(at, 0x44640000); // 912.0f
     f[2] = call.reg(at);
     call.leave(at, 0x42e00000); // 112.0f
     f[3] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x48));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundHighLoop);
     call.move(a3, s0);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     call.leave(t0, 0);
@@ -30631,12 +30635,12 @@ highVolume:
     call.leave(t1, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kHighVolumeScaled)) return;
 highVolumeScaled:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(v0, as<VehicleSound>(call.reg(s3))->soundVehicle);
     goto highPitch;
 highFull:
     call.leave(at, 0x44800000); // 1024.0f
     f[0] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x48));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundHighLoop);
     call.move(a3, s0);
     f[0] = bozo::fmul(ctx, f[21], f[0]);
     call.leave(t0, 0);
@@ -30645,9 +30649,9 @@ highFull:
     call.leave(t1, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kHighVolumeFull)) return;
 highVolumeFull:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(v0, as<VehicleSound>(call.reg(s3))->soundVehicle);
 highPitch:
-    f[4] = call.read<uint32_t>(call.reg(s3) + 0xb0);
+    f[4] = as<VehicleSound>(call.reg(s3))->soundHighFirstCFVel;
     f[4] = bozo::ps2f::fromInt(f[4]);
     f[2] = call.read<uint32_t>(0x4f8f30); // 40.9091f
     call.leave(a1, 0x10);
@@ -30656,7 +30660,7 @@ highPitch:
     f[1] = bozo::fsub(ctx, f[20], f[4]);
     f[3] = call.read<uint32_t>(0x4f8f34); // 32767.0f
     f[0] = bozo::fmul(ctx, f[0], f[2]);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x48));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundHighLoop);
     call.leave(a3, 0);
     f[0] = bozo::fsub(ctx, f[0], f[4]);
     f[1] = bozo::fdiv(ctx, f[1], f[0]);
@@ -30707,7 +30711,7 @@ rev:
         if (c)
             goto storeSpeed;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundVehicle);
     call.leave(v0, as<Vehicle>(call.reg(a0))->hasCamera);
     if (call.reg64(v0) != 0)
     {
@@ -30729,7 +30733,7 @@ revFlags:
     call.leave64(a0, call.reg64(a0) | 0xffull);
     call.leave(v1, 0xffff0000);
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));
-    call.leave(a2, call.read<uint32_t>(call.reg(s3) + 0x4c));
+    call.leave(a2, as<VehicleSound>(call.reg(s3))->soundRevLoop);
     call.leave64(v1, call.reg64(v1) | 0xffffull);
     if (call.reg64(v0) == 0)
         call.leave64(s1, 0);
@@ -30748,26 +30752,26 @@ revChecked:
     f[0] = sdata->gSingleShotCuttoffSpeed;
     if (!bozo::fcond(ctx))
         goto revStarted;
-    f[1] = call.read<uint32_t>(call.reg(s3) + 0x100);
+    f[1] = as<VehicleSound>(call.reg(s3))->soundTopSpeed;
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(a2, call.read<uint32_t>(call.reg(s3) + 0x4c));
+        call.leave(a2, as<VehicleSound>(call.reg(s3))->soundRevLoop);
         goto revVolume;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x11c));
+    call.leave(v0, as<VehicleSound>(call.reg(s3))->soundRevPlayed);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a2, call.read<uint32_t>(call.reg(s3) + 0x4c));
+        call.leave(a2, as<VehicleSound>(call.reg(s3))->soundRevLoop);
         goto revVolume;
     }
     if (call.reg64(s1) == 0)
     {
-        call.leave(a2, call.read<uint32_t>(call.reg(s3) + 0x4c));
+        call.leave(a2, as<VehicleSound>(call.reg(s3))->soundRevLoop);
         goto revVolume;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(v1, as<VehicleSound>(call.reg(s3))->soundVehicle);
     call.leave(v0, as<Vehicle>(call.reg(v1))->hasCamera);
     {
         const bool c = call.reg64(v0) != 0;
@@ -30792,21 +30796,21 @@ revRand:
     }
 revStopOld:
     call.leave(v0, 0xffff0000);
-    call.leave(a2, call.read<uint32_t>(call.reg(s3) + 0x4c));
+    call.leave(a2, as<VehicleSound>(call.reg(s3))->soundRevLoop);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(a2) == call.reg64(v0))
         goto revCheckFree;
     call.leave(a0, 2);
     if (call.reg64(a2) == 0)
         goto revStart;
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(v0, as<VehicleSound>(call.reg(s3))->soundVehicle);
     call.leave(v1, as<Vehicle>(call.reg(v0))->state);
     if (call.reg64(v1) == call.reg64(a0))
         goto revCheckFree;
     call.leave(a0, call.reg(s3) + 0x4c);
     if (call.callGuest(8, kSoundStopSound, kRevStopped)) return;
 revStopped:
-    call.leave(a2, call.read<uint32_t>(call.reg(s3) + 0x4c));
+    call.leave(a2, as<VehicleSound>(call.reg(s3))->soundRevLoop);
 revCheckFree:
     if (call.reg64(a2) != 0)
         goto revVolume;
@@ -30815,13 +30819,13 @@ revStart:
     call.leave(a1, call.reg(s3) + 0x4c);
     if (call.callGuest(8, kPlayVehicleRev, kRevStarted)) return;
 revStarted:
-    call.leave(a2, call.read<uint32_t>(call.reg(s3) + 0x4c));
+    call.leave(a2, as<VehicleSound>(call.reg(s3))->soundRevLoop);
 revVolume:
     call.leave(v0, 0xffff0000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(a2) == call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(s3) + 0x11c, call.reg(s1));
+        as<VehicleSound>(call.reg(s3))->soundRevPlayed = call.reg(s1);
         goto storeBoost;
     }
     call.move(a0, a2);
@@ -30838,12 +30842,12 @@ revVolume:
     call.leave(t1, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kRevVolumeSet)) return;
 revVolumeSet:
-    call.write<uint32_t>(call.reg(s3) + 0x11c, call.reg(s1));
+    as<VehicleSound>(call.reg(s3))->soundRevPlayed = call.reg(s1);
 storeBoost:
-    call.write<uint32_t>(call.reg(s3) + 0x10c, f[22]);
+    as<VehicleSound>(call.reg(s3))->soundBoost = f[22];
     call.leave(v0, sdata->gPrintSpeedOn);
 storeSpeed:
-    call.write<uint32_t>(call.reg(s3) + 0xfc, f[20]);
+    as<VehicleSound>(call.reg(s3))->soundRpm = f[20];
     if (call.reg64(v0) == 0)
         goto restore;
     call.leave(s1, call.read<uint32_t>(call.reg(s3) + 0x12c));
@@ -34256,14 +34260,14 @@ TMB_ROUTINE(0x16add8, "updateVehicleSound__12VehicleSound", calls, none)
     call.write<uint32_t>(call.sp() + 0x60, f[20]);
     call.write<uint32_t>(call.sp(), 0);
     call.write<uint32_t>(call.sp() + 4, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(v0, as<VehicleSound>(call.reg(s3))->soundVehicle);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0))->dead)));
     call.leave(s2, 0);
     if (call.reg64(v1) != 0)
         goto done;
      if (call.callGuest(8, kCalculateSpeedAdjustment, kSpeedAdjusted)) return;
 speedAdjusted:
-    call.leave(s0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s3))->soundVehicle);
     f[21] = f[0];
     call.leave(v0, as<Vehicle>(call.reg(s0))->hasCamera);
     call.move(a0, s0);
@@ -34376,13 +34380,13 @@ aIGeneral:
         call.leave(s0, call.read<uint32_t>(call.reg(s3) + 0x12c));
         goto levelE;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundVehicle);
     call.leave64(a1, call.reg64(sp) | 0x8ull);
     call.leave(a2, call.reg(s3) + 0xf8);
     call.leave(a0, call.reg(a0) + 0x1d0);
     if (call.callGuest(8, kFindApproachingSpeed, kAIApproach)) return;
 aIApproach:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x44));
+    call.leave(v0, as<VehicleSound>(call.reg(s3))->soundEngineLoop);
     if (call.reg64(v0) == 0)
     {
         call.write<uint32_t>(call.sp() + 8, 0);
@@ -34396,14 +34400,14 @@ aIPitchModded:
     f[0] = bozo::ps2f::fromInt(f[0]);
     f[1] = sdata->gDopplerMod;
     call.leave(v0, 0xffff0000);
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x44));
+    call.leave(a0, as<VehicleSound>(call.reg(s3))->soundEngineLoop);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(s2, f[1]);
     if (call.reg64(a0) == call.reg64(v0))
     {
-        call.leave(s0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+        call.leave(s0, as<VehicleSound>(call.reg(s3))->soundVehicle);
         goto levelE;
     }
     if (call.reg64(a0) == 0)
@@ -34414,13 +34418,13 @@ aIPitchModded:
     call.move(a1, s2);
     if (call.callGuest(8, kSndSetSoundPitchModifier, kAIPitchSet)) return;
 aIPitchSet:
-    call.leave(s0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s3))->soundVehicle);
     goto levelE;
 aiSilent:
     call.move(a0, s3);
     if (call.callGuest(8, kStopVehicleSounds, kAIStopped)) return;
 aIStopped:
-    call.leave(s0, call.read<uint32_t>(call.reg(s3) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s3))->soundVehicle);
 levelE:
     call.leave(v1, 0x1e0);
     call.leave(v0, as<Vehicle>(call.reg(s0))->vehicleKind);
@@ -34545,7 +34549,7 @@ levelESilent:
      goto levelEStop;
 levelEOff:
     call.leave(v0, 0xffff0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0x30));
+    call.leave(v1, as<VehicleSound>(call.reg(s3))->soundMinionLevelLoop);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
     {
@@ -35128,7 +35132,7 @@ TMB_ROUTINE(0x16e9a8, "playVehicleEngine__12VehicleSoundPUi12_engineRange", call
     default:
         return;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x12c));
+    call.leave(v1, as<VehicleSound>(call.reg(a0))->soundVehicle);
     call.leave(v0, 0x100);
     call.leave(v1, as<Vehicle>(call.reg(v1))->vehicleKind);
     {
@@ -46238,8 +46242,8 @@ TMB_ROUTINE(0x16b7d8, "updateGeneralVehicleSounds__12VehicleSoundii", calls, non
     call.write<uint32_t>(call.sp() + 0x90, f[20]);
     call.move(s2, a0);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x12c));
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x38));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundVehicle);
+    call.leave(a0, as<VehicleSound>(call.reg(s2))->soundRoofLoop);
     f[0] = as<Vehicle>(call.reg(v1))->speed;
     call.leave(s7, as<Vehicle>(call.reg(v1))->testPointCount);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
@@ -46275,7 +46279,7 @@ stopSound38:
     if (call.callGuest(8, kSoundStopSound, kSound38Stopped)) return;
 sound38Stopped:
     call.leave(v0, 0xffff0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x34));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundContactLoop);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
     {
@@ -46284,7 +46288,7 @@ sound38Stopped:
     }
     if (call.reg64(v1) == 0)
     {
-        call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+        call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
         goto animationSound;
     }
      if (call.callGuest(8, kTimerGetFieldCount, kNow34)) return;
@@ -46342,21 +46346,21 @@ animationSound:
 frame:
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(s1, f[1]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xd8));
+    call.leave(v0, as<VehicleSound>(call.reg(s2))->soundIdleAnimArmed);
     if (call.reg64(v0) != 0)
         goto preacherTimed;
      if (call.callGuest(8, kTimerGetFieldCount, kPreacherNow)) return;
 preacherNow:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0xd0));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundIdleAnimInterval);
     call.leave(a0, 0x3c);
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0xcc));
+    call.leave(a1, as<VehicleSound>(call.reg(s2))->soundIdleAnimStamp);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(s0, call.reg(v0) - call.reg(a1));
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s0)));
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
         goto preacherPlayed;
-    call.write<uint32_t>(call.reg(s2) + 0xd8, call.reg(v0));
+    as<VehicleSound>(call.reg(s2))->soundIdleAnimArmed = call.reg(v0);
     goto preacherPlayed;
 preacherTimed:
     call.leave(v0, 0x2bc);
@@ -46365,16 +46369,16 @@ preacherTimed:
     if (call.reg64(s1) != call.reg64(v0))
         goto preacherPlayed;
 preacherRestart:
-    call.write<uint32_t>(call.reg(s2) + 0xd8, 0);
+    as<VehicleSound>(call.reg(s2))->soundIdleAnimArmed = 0;
     if (call.callGuest(8, kTimerGetFieldCount, kPreacherStamped)) return;
 preacherStamped:
-    call.write<uint32_t>(call.reg(s2) + 0xcc, call.reg(v0));
+    as<VehicleSound>(call.reg(s2))->soundIdleAnimStamp = call.reg(v0);
     call.leave(a0, 0x1e);
     call.leave(a1, 0x3c);
     if (call.callGuest(8, kMathfRand, kPreacherDelay)) return;
 preacherDelay:
     call.leave(s0, 0x480000);
-    call.write<uint32_t>(call.reg(s2) + 0xd0, call.reg(v0));
+    as<VehicleSound>(call.reg(s2))->soundIdleAnimInterval = call.reg(v0);
     call.leave(s0, call.reg(s0) + 0x6130);
     // gSpWeaponBanks;
     call.leave(a0, 0);
@@ -46394,7 +46398,7 @@ preacherPlayed:
         goto preacherFrameSound;
     if (call.reg64(s1) != call.reg64(v0))
     {
-        call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+        call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
         goto loopsFlag;
     }
 preacherFrameSound:
@@ -46418,13 +46422,13 @@ frameParamPicked:
     call.leave(t0, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kFramePlayed)) return;
 framePlayed:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
 loopsFlag:
     call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0x58b)));
 loopsCheck:
     if (call.reg64(v0) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x50));
+        call.leave(a0, as<VehicleSound>(call.reg(s2))->soundTurboLoop0);
         goto loopsOff;
     }
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x410);
@@ -46597,7 +46601,7 @@ loopsOff:
     if (call.reg64(a0) != 0)
         goto stopLoops;
 loopsOff54:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x54));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundTurboLoop1);
     if (call.reg64(v1) == call.reg64(v0))
     {
         call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x58));
@@ -46605,7 +46609,7 @@ loopsOff54:
     }
     if (call.reg64(v1) != 0)
         goto stopLoops;
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x58));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundTurboLoop2);
 loopsOff58:
     if (call.reg64(v1) == call.reg64(v0))
     {
@@ -46728,7 +46732,7 @@ idleStateCheck:
         goto idleStill;
     }
 idleRange:
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x100);
+    f[0] = as<VehicleSound>(call.reg(s2))->soundTopSpeed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -46773,7 +46777,7 @@ idleLoop:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     if (!bozo::fcond(ctx))
     {
-        f[12] = call.read<uint32_t>(call.reg(s2) + 0x100);
+        f[12] = as<VehicleSound>(call.reg(s2))->soundTopSpeed;
         goto idleLoopHigh;
     }
     f[12] = f[20];
@@ -46799,7 +46803,7 @@ idleLoopHigh:
     f[12] = bozo::fsub(ctx, f[12], f[20]);
     if (call.callGuest(8, kFptodp, kIdleGapToDouble)) return;
 idleGapToDouble:
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x100);
+    f[12] = as<VehicleSound>(call.reg(s2))->soundTopSpeed;
     call.move(s0, v0);
     if (call.callGuest(8, kFptodp, kIdleTopToDouble)) return;
 idleTopToDouble:
@@ -46826,7 +46830,7 @@ idleVolumeToInt:
     call.move(s0, v0);
     call.leave(t1, 0x7fff);
 idleLoopPlay:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x6c));
+    call.leave(a0, as<VehicleSound>(call.reg(s2))->soundSurfaceLoop9);
     call.leave(v1, 0x480000);
     if (call.reg64(a0) != 0)
         goto idleLoopPlaying;
@@ -46835,7 +46839,7 @@ idleLoopPlay:
     call.leave(t2, 0x180000);
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60e0));
     call.move(a2, s0);
-    call.write<uint32_t>(call.reg(s2) + 0x6c, call.reg(v0));
+    as<VehicleSound>(call.reg(s2))->soundSurfaceLoop9 = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 9);
     call.move(a3, s4);
@@ -46874,7 +46878,7 @@ idleRandomStill:
     call.leave(v1, 1);
     if (!bozo::fcond(ctx))
         goto idleLoopStopped;
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
     call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0x58d)));
     call.leave(a0, 0);
     if (call.reg64(v0) == call.reg64(v1))
@@ -46894,7 +46898,7 @@ idleRandomChance:
     call.leave(v0, 1);
     if (call.reg64(a1) != call.reg64(v0))
     {
-        call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+        call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
         goto skidCheck;
     }
     call.leave(v0, sdata->game);
@@ -46935,11 +46939,11 @@ idleRandomParamPicked:
     call.leave(t0, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kIdleRandomPlayed)) return;
 idleRandomPlayed:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
     goto skidCheck;
 idleLoopStop:
     call.leave(v0, 0xffff0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x6c));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundSurfaceLoop9);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
     {
@@ -46954,7 +46958,7 @@ idleLoopStop:
     call.leave(a0, call.reg(s2) + 0x6c);
     if (call.callGuest(8, kSoundStopSound, kIdleLoopStopped)) return;
 idleLoopStopped:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
 skidCheck:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->drifting)));
 skidFlags:
@@ -46990,7 +46994,7 @@ skidFlags:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x60));
+        call.leave(v0, as<VehicleSound>(call.reg(s2))->soundSkidLoop);
         goto skid;
     }
     call.leave(v0, as<Vehicle>(call.reg(s0))->airborne);
@@ -47004,7 +47008,7 @@ skidOtherFlags:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->lostTraction)));
     if (call.reg64(v0) == call.reg64(v1))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x60));
+        call.leave(v0, as<VehicleSound>(call.reg(s2))->soundSkidLoop);
         goto skid;
     }
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x48f))));
@@ -47026,7 +47030,7 @@ skid:
     call.move(a3, s4);
     if (call.callGuest(8, kPlayVehicleSkid, kSkidStarted)) return;
 skidStarted:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
     goto streamCheck;
 skidPlaying:
     call.leave(a1, call.reg(s2) + 0x60);
@@ -47034,11 +47038,11 @@ skidPlaying:
     call.move(a3, s4);
     if (call.callGuest(8, kUpdateVehicleSkid, kSkidUpdated)) return;
 skidUpdated:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
     goto streamCheck;
 skidOff:
     call.leave(v0, 0xffff0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x60));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundSkidLoop);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
     {
@@ -47053,7 +47057,7 @@ skidOff:
     call.leave(a0, call.reg(s2) + 0x60);
     if (call.callGuest(8, kTerminateLoop, kSkidStopped)) return;
 skidStopped:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
 streamCheck:
     call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
 streamId:
@@ -47351,7 +47355,7 @@ stateEntry:
         goto loop68Check;
     }
 stateEntryPrevious:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x84));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundPrevState);
     call.leave(v0, 3);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
@@ -47385,7 +47389,7 @@ stateEntryPrevious:
     call.leave(t1, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kStateEntryPlayed)) return;
 stateEntryPlayed:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
 stateEntryDone:
     call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
 loop68Check:
@@ -47460,7 +47464,7 @@ loop68Scaled:
 loop68ToInt:
     call.move(t1, v0);
 loop68Play:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x68));
+    call.leave(a0, as<VehicleSound>(call.reg(s2))->soundSurfaceLoop4);
     call.leave(v1, 0x480000);
     if (call.reg64(a0) != 0)
         goto loop68Playing;
@@ -47468,7 +47472,7 @@ loop68Play:
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x60e0));
     call.leave(t2, 0x180000);
-    call.write<uint32_t>(call.reg(s2) + 0x68, call.reg(v0));
+    as<VehicleSound>(call.reg(s2))->soundSurfaceLoop4 = call.reg(v0);
     call.leave(t2, call.reg(t2) + 0x69d0);
     call.leave(a1, 4);
     call.leave(a2, 0x400);
@@ -47477,7 +47481,7 @@ loop68Play:
     call.leave(t3, call.reg(s2) + 0x68);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBCB, kLoop68Started)) return;
 loop68Started:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
     goto loop68Done;
 loop68Playing:
     call.leave(v0, 0xffff0000);
@@ -47495,11 +47499,11 @@ loop68Playing:
     call.leave(t0, 0);
     if (call.callGuest(8, kSndSetSoundParamsA, kLoop68Set)) return;
 loop68Set:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
     goto loop68Done;
 loop68Stop:
     call.leave(v0, 0xffff0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x68));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundSurfaceLoop4);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
     {
@@ -47514,7 +47518,7 @@ loop68Stop:
     call.leave(a0, call.reg(s2) + 0x68);
     if (call.callGuest(8, kSoundStopSound, kLoop68Stopped)) return;
 loop68Stopped:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
 loop68Done:
     call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
 state8Or4:
@@ -47528,7 +47532,7 @@ state8Or4:
         goto collisionCheck;
     }
 state8Or4Entry:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x84));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundPrevState);
     call.leave(v0, 4);
     if (call.reg64(v1) == call.reg64(a0))
         goto state8Or4Previous;
@@ -47546,7 +47550,7 @@ state8Or4Previous:
         call.leave(s1, call.read<uint32_t>(call.reg(s0) + 0x1a58));
         goto collisionCheck;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xc4));
+    call.leave(v0, as<VehicleSound>(call.reg(s2))->soundAirborne);
     if (call.reg64(v0) != call.reg64(v1))
     {
         call.leave(s1, as<Vehicle>(call.reg(s0))->hitThisFrame);
@@ -47562,7 +47566,7 @@ state8Or4Play:
     call.leave(t1, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kState8Or4Played)) return;
 state8Or4Played:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
     call.leave(s1, as<Vehicle>(call.reg(s0))->hitThisFrame);
 collisionCheck:
     call.leave(v0, 1);
@@ -47571,11 +47575,11 @@ collisionCheck:
         goto noCollision;
      if (call.callGuest(8, kTimerGetFieldCount, kCollisionNow)) return;
 collisionNow:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x98));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundCollisionStamp);
     call.leave(s0, call.reg(v0) - call.reg(v1));
     if (call.callGuest(8, kTimerGetFieldCount, kCollisionStamped)) return;
 collisionStamped:
-    call.write<uint32_t>(call.reg(s2) + 0x98, call.reg(v0));
+    as<VehicleSound>(call.reg(s2))->soundCollisionStamp = call.reg(v0);
     call.move(a0, s0);
     if (call.callGuest(8, kLitodp, kCollisionGapToDouble)) return;
 collisionGapToDouble:
@@ -47591,10 +47595,10 @@ collisionGapCompared:
     call.move(a2, s4);
     if (call.callGuest(8, kPlayVehicleCollision, kCollisionPlayed)) return;
 collisionPlayed:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
     goto axleCheck;
 collisionRecent:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
     call.leave(v0, as<Vehicle>(call.reg(s0))->hitCarModel);
     call.move(a3, s0);
     if (call.reg64(v0) == 0)
@@ -47730,7 +47734,7 @@ axleUpdated:
     call.move(a3, s4);
     if (call.callGuest(8, kUpdatePrisonFence, kFenceIdle)) return;
 fenceIdle:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
 axleCheck:
     call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
 axleId:
@@ -47777,19 +47781,19 @@ airCheck:
     call.leave(v0, 1);
     if (call.reg64(s1) == call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xc4));
+        call.leave(v0, as<VehicleSound>(call.reg(s2))->soundAirborne);
         goto airborne;
     }
-    call.leave(s3, call.read<uint32_t>(call.reg(s2) + 0xc4));
+    call.leave(s3, as<VehicleSound>(call.reg(s2))->soundAirborne);
     if (call.reg64(s3) != call.reg64(v0))
     {
         call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver)));
         goto flag490Check;
     }
-    call.write<uint32_t>(call.reg(s2) + 0xc4, 0);
+    as<VehicleSound>(call.reg(s2))->soundAirborne = 0;
     if (call.callGuest(8, kTimerGetFieldCount, kLandNow)) return;
 landNow:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xc8));
+    call.leave(a0, as<VehicleSound>(call.reg(s2))->soundAirStamp);
     call.leave(a0, call.reg(v0) - call.reg(a0));
     if (call.callGuest(8, kLitodp, kAirTimeToDouble)) return;
 airTimeToDouble:
@@ -47798,7 +47802,7 @@ airTimeToDouble:
     call.move(a0, v0);
     if (call.callGuest(8, kDpcmp, kAirTimeCompared)) return;
 airTimeCompared:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto flag490;
     call.leave(v0, as<Vehicle>(call.reg(s0))->tiresInAir);
@@ -47819,7 +47823,7 @@ landParam:
     call.leave(t0, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kLandPlayed)) return;
 landPlayed:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
     call.leave(v0, as<Vehicle>(call.reg(s0))->hasCamera);
     call.move(a0, s0);
     if (call.reg64(v0) == 0)
@@ -47832,7 +47836,7 @@ landPlayed:
     call.leave(v1, as<Vehicle>(call.reg(s0))->suspensionSetting);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        f[0] = call.read<uint32_t>(call.reg(s2) + 0x100);
+        f[0] = as<VehicleSound>(call.reg(s2))->soundTopSpeed;
         goto landSpeed;
     }
     call.leave(v0, 0x15);
@@ -47844,12 +47848,12 @@ landPlayed:
         goto landFlag80;
     }
 landState:
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x100);
+    f[0] = as<VehicleSound>(call.reg(s2))->soundTopSpeed;
 landSpeed:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x80));
+        call.leave(v0, as<VehicleSound>(call.reg(s2))->soundLandingPending);
         goto landFlag80;
     }
     call.leave(at, 0x40a00000); // 5.0f
@@ -47873,7 +47877,7 @@ landSpeed:
     call.leave(t1, 0);
     if (call.callGuest(8, kSndPlaySoundVolPanPMPBA, kLandStatePlayed)) return;
 landStatePlayed:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(v0, as<VehicleSound>(call.reg(s2))->soundLandingPending);
 landFlag80:
     call.leave(a0, 0);
     if (call.reg64(v0) == 0)
@@ -47901,10 +47905,10 @@ airborne:
     }
      if (call.callGuest(8, kTimerGetFieldCount, kAirStamped)) return;
 airStamped:
-    call.write<uint32_t>(call.reg(s2) + 0xc8, call.reg(v0));
-    call.write<uint32_t>(call.reg(s2) + 0xc4, call.reg(s1));
+    as<VehicleSound>(call.reg(s2))->soundAirStamp = call.reg(v0);
+    as<VehicleSound>(call.reg(s2))->soundAirborne = call.reg(s1);
 landDone:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
 flag490:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver)));
 flag490One:
@@ -47917,7 +47921,7 @@ flag490Check:
     if (call.reg64(v0) == 0)
         goto moveOff;
     call.leave(v0, 0xffff0000);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x64));
+    call.leave(a0, as<VehicleSound>(call.reg(s2))->soundRollOverHandle);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(a0) == call.reg64(v0))
         goto moveCheck;
@@ -47928,7 +47932,7 @@ flag490Check:
     call.leave(a1, call.reg(a1) + 0x69d0);
     if (call.callGuest(8, kSndSoundIsStillPlayingCB, kMovePolled)) return;
 movePolled:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
 moveCheck:
     call.leave(at, 0x4f0000);
     call.leave64(s1, call.read<uint64_t>(call.reg(at) - 0x7558));
@@ -47953,7 +47957,7 @@ moveYToDouble:
 moveYCompared:
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x64));
+        call.leave(v0, as<VehicleSound>(call.reg(s2))->soundRollOverHandle);
         goto moving;
     }
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x1e8);
@@ -47972,7 +47976,7 @@ moving:
     sdata->numberFramesStopped_958 = 0;
     if (call.reg64(v0) != 0)
         goto moveStopCount;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x94));
+    call.leave(v0, as<VehicleSound>(call.reg(s2))->soundRollOverSound);
     call.leave(v1, 0x12);
     if (call.reg64(v0) != call.reg64(v1))
     {
@@ -47980,21 +47984,21 @@ moving:
         goto movePlay;
     }
     call.leave(v0, 0x13);
-    call.write<uint32_t>(call.reg(s2) + 0x94, call.reg(v0));
+    as<VehicleSound>(call.reg(s2))->soundRollOverSound = call.reg(v0);
 movePlay:
     call.leave(v0, 0xffff0000);
     call.leave(s0, 0x480000);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     call.leave(s0, call.reg(s0) + 0x60d0);
     // gGeneralBank;
-    call.write<uint32_t>(call.reg(s2) + 0x64, call.reg(v0));
+    as<VehicleSound>(call.reg(s2))->soundRollOverHandle = call.reg(v0);
     call.leave(a0, 0);
     call.leave(a1, 0x7fff);
     if (call.callGuest(8, kMathfRand, kMoveParam)) return;
 moveParam:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
     call.leave(t2, 0x180000);
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x94));
+    call.leave(a1, as<VehicleSound>(call.reg(s2))->soundRollOverSound);
     call.move(a2, s6);
     call.move(a3, s4);
     call.move(t1, v0);
@@ -48012,7 +48016,7 @@ moveStopCount:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 11);
     if (call.reg64(v0) != 0)
     {
-        call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+        call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
         goto moveDone;
     }
     call.leave(v0, 0xffff0000);
@@ -48029,7 +48033,7 @@ moveStopCount:
      goto moveStop;
 moveOff:
     call.leave(v0, 0xffff0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x64));
+    call.leave(v1, as<VehicleSound>(call.reg(s2))->soundRollOverHandle);
     call.leave64(v0, call.reg64(v0) | 0xffffull);
     if (call.reg64(v1) == call.reg64(v0))
     {
@@ -48042,12 +48046,12 @@ moveOff:
 moveStop:
      if (call.callGuest(8, kSoundStopSound, kMoveStopped)) return;
 moveStopped:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 0x12c));
+    call.leave(s0, as<VehicleSound>(call.reg(s2))->soundVehicle);
 moveDone:
     call.leave(v0, as<Vehicle>(call.reg(s0))->suspensionSetting);
 saveState:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
-    call.write<uint32_t>(call.reg(s2) + 0x84, call.reg(v0));
+    as<VehicleSound>(call.reg(s2))->soundPrevState = call.reg(v0);
     call.leave64(s7, call.read<uint64_t>(call.sp() + 0x70));
     call.leave64(s6, call.read<uint64_t>(call.sp() + 0x60));
     call.leave64(s5, call.read<uint64_t>(call.sp() + 0x50));

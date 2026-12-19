@@ -1,0 +1,27 @@
+# AttractPed: the attract-mode pedestrians (shellGame +0x1a63a0).
+instances 3fdef0 90 9
+0 uint32_t vtable AttractPed's vtable (__10AttractPed writes o_vt_10AttractPed; PedWorldManager::update calls its +8 entry)
+4 uint32_t pedestrian the Pedestrian (CorpseStrategy::init(ped)); its +4 the node (cs), its +0x10 animation handles
+8 uint32_t corpse the corpse object (CorpseStrategy; updateDeath kills the ped when 0, isResting; killPed deactivates)
+20 uint32_t down hit/out of play: set by takeHit, killPed, init; cleared by regenPed; with +0x24 > 0 dying, <= 0 dead
+24 int32_t deathTimer dying frames left (300 from takeHit); cleared by killPed/init/regenPed (isDying, isDead)
+28 uint32_t state behaviour state (setState/getState; 0 stand/walk, per-behaviour 1..5)
+2c uint32_t stateFrames frames in state 1 at a turning point (runner/guard, up to 360); cleared on regen
+44 uint32_t speed (float) forward speed (velocity +0x40 = (0, speed, 0)), eased by the behaviour updates; animation speed in updateTrans
+48 uint32_t fallSpeed (float) vertical speed while above the ground (updateTrans: -0.015 per frame, 0 on the ground)
+50 float pathDirX direction from the next point to the current one, normalised (changePts); (0, 1, 0) at regen
+54 float pathDirY path direction y
+58 float pathDirZ path direction z
+5c uint32_t pathLength length of that direction before normalising (changePts), float
+60 uint32_t groundTracked set after an update that followed the ground (node byte +0xe set), cleared otherwise (updateTrans)
+6c uint32_t group the PedAttractGroup (init); its points 0x20 bytes from +0x30 (getPt, getNeighbor, getRandNeighbor)
+70 uint32_t homePoint the ped's own point (group + 0x30 + point * 0x20; init), regenPed's spawn point
+74 uint32_t currentPoint the PedAttractPoint walked to (changePts, regenPed); its ped count stepped
+78 uint32_t nextPoint the point after it (changePts), skipped by getRandNeighbor
+7c uint32_t pointDistSq squared distance to the current point (float; behaviour updates, under 49 picks a neighbour)
+80 uint8_t stateAnim0 animation of state 0 (behaviour inits; setState, getAnimForState index this + 0x80 + state)
+81 uint8_t stateAnim1 animation of state 1
+82 uint8_t stateAnim2 animation of state 2
+83 uint8_t stateAnim3 animation of state 3
+84 uint8_t stateAnim4 animation of state 4 (guard also sets +0x85, state 5)
+88 uint64_t behaviorUpdate GCC 2 pointer to member: delta +0x88, virtual index +0x8a, function/vtable offset +0x8c (behaviorUpdate)

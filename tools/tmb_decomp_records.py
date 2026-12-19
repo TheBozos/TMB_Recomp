@@ -140,6 +140,12 @@ def layout(cls, s, sites, src):
         for m in re.finditer(r'^        (\w+) \w+;\s+// \+0x([0-9a-f]+)', open(h, encoding='utf-8').read(), re.M):
             declared[int(m[2], 16)] = m[1]
     fields = {}
+    # Every field the header declares stays (its accesses, rewritten, no longer reach the census).
+    if os.path.exists(h):
+        for m in re.finditer(r'^        (\w+) (\w+)(\[\d+\])?;\s+// \+0x([0-9a-f]+)', open(h, encoding='utf-8').read(), re.M):
+            if not m[2].startswith('pad'):
+                t = 'uint8_t%s' % m[3] if m[3] else m[1]
+                fields[int(m[4], 16)] = (t, m[2], '')
     for off, (t, name, note) in s['fields'].items():
         fields[off] = (t, name, note)
     taken = []

@@ -1,0 +1,67 @@
+# VehicleSound: each vehicle's sounds (Vehicle +0x2b20; initVehicleSound(this + 0x2b20, this)).
+instances 25a670 2d00 8
+size 130
+4 uint32_t soundHornStamp VehicleSound +0x4; field count of last horn (playBlowHornSound)
+18 uint32_t soundContactStamp VehicleSound +0x18; stamp for the +0x34 contact loop (playVehicleCollision)
+1c uint32_t soundExplosionStamp VehicleSound +0x1c; last explosion field (playVehicleExplosion)
+20 uint32_t soundEngineCheckCountdown VehicleSound +0x20; countdown to check the engine loop (60 / 20)
+30 uint32_t soundMinionLevelLoop VehicleSound +0x30; gLevelBank sound 1 loop (minion, level 0xe)
+34 uint32_t soundContactLoop VehicleSound +0x34; contact loop handle (minion/roof)
+38 uint32_t soundRoofLoop VehicleSound +0x38; roof surface loop handle (gRoofBossBank 5)
+3c uint32_t soundRoofBossLoop VehicleSound +0x3c; roof boss loop handle (gRoofBossBank 0x13)
+40 uint32_t soundIdleLoop VehicleSound +0x40; engine idle loop handle
+44 uint32_t soundEngineLoop VehicleSound +0x44; engine mid loop handle (AI/fodder engine)
+48 uint32_t soundHighLoop VehicleSound +0x48; engine high loop handle
+4c uint32_t soundRevLoop VehicleSound +0x4c; rev handle (playVehicleRev)
+50 uint32_t soundTurboLoop0 VehicleSound +0x50; turbo loop (gGeneralBank+0x10 sound 0)
+54 uint32_t soundTurboLoop1 VehicleSound +0x54; turbo loop (sound 0x16)
+58 uint32_t soundTurboLoop2 VehicleSound +0x58; turbo loop (sound 0x15), faded on release
+5c uint32_t soundHornLoop VehicleSound +0x5c; horn handle
+60 uint32_t soundSkidLoop VehicleSound +0x60; skid loop handle
+74 uint32_t soundCloakLoop VehicleSound +0x74; cloak loop handle
+78 uint32_t soundAxleSmashLoop VehicleSound +0x78; axle smash loop handle
+7c uint32_t soundFenceLoop VehicleSound +0x7c; prison fence loop handle
+80 uint32_t soundLandingPending VehicleSound +0x80; set falling in the air, cleared with landing sound 0xd
+84 uint32_t soundPrevState VehicleSound +0x84; previous vehicle state (+0x578)
+88 uint32_t soundTurboStartStamp VehicleSound +0x88; turbo loops start field
+8c uint32_t soundTurboStopStamp VehicleSound +0x8c; turbo loops stop field
+90 uint32_t soundSkidSurface VehicleSound +0x90; surface the skid started on (+0x578)
+9c uint32_t soundPitchWobbling VehicleSound +0x9c; engine pitch wobble running
+a0 uint32_t soundPitch VehicleSound +0xa0; engine pitch
+a4 uint32_t soundIdleCFVel VehicleSound +0xa4; gIdleVolCFVel cross-fade speed
+a8 uint32_t soundMidFirstCFVel VehicleSound +0xa8; gMidrangeVolFirstCFVel cross-fade speed
+ac uint32_t soundMidSecondCFVel VehicleSound +0xac; gMidrangeVolSecondCFVel cross-fade speed
+b0 uint32_t soundHighFirstCFVel VehicleSound +0xb0; gHighendVolFirstCFVel cross-fade speed
+b4 uint32_t soundSpeedVarRange VehicleSound +0xb4; gSpeedVariationRange
+b8 uint32_t soundSpeedVarRate VehicleSound +0xb8; gSpeedVariationRate
+bc uint32_t soundWobbleAim VehicleSound +0xbc; pitch wobble target
+c0 uint32_t soundWobbleStep VehicleSound +0xc0; pitch wobble step
+c4 uint32_t soundAirborne VehicleSound +0xc4; 1 once airborne (+0x1ef8)
+c8 uint32_t soundAirStamp VehicleSound +0xc8; field count on take-off
+cc uint32_t soundIdleAnimStamp VehicleSound +0xcc; kind 0xe0 idle animation sound stamp
+d0 uint32_t soundIdleAnimInterval VehicleSound +0xd0; mathfRand(30, 60) seconds
+d4 uint32_t soundSemiHitStamp VehicleSound +0xd4; semi special collision sound stamp (60 fields)
+d8 uint32_t soundIdleAnimArmed VehicleSound +0xd8; kind 0xe0 idle animation sound armed
+e4 uint32_t soundAxleSmashStamp VehicleSound +0xe4; last axle smash field
+e8 uint32_t soundFenceStamp VehicleSound +0xe8; last fence touch field
+ec uint32_t soundCloakStamp VehicleSound +0xec; cloak start field
+f0 uint32_t soundCloaking VehicleSound +0xf0; 1 cloaking, 0 uncloaking
+f4 uint32_t soundFudgeEasing VehicleSound +0xf4; rpm fudge easing out (calculateSpeedAdjustment)
+fc uint32_t soundRpm VehicleSound +0xfc; last engine rpm (float)
+100 uint32_t soundTopSpeed VehicleSound +0x100; top speed (float, car +0x310)
+104 uint32_t soundAirFudge VehicleSound +0x104; rpm fudge added in the air
+108 uint32_t soundRpmFudge VehicleSound +0x108; engine rpm fudge
+10c uint32_t soundBoost VehicleSound +0x10c; engine boost (float)
+114 uint32_t soundEaseSpeed VehicleSound +0x114; speed kept for the fudge ease-out
+118 uint32_t soundEaseFudge VehicleSound +0x118; fudge kept for the ease-out
+11c uint32_t soundRevPlayed VehicleSound +0x11c; rev trigger state
+12c uint32_t soundVehicle VehicleSound +0x12c; Vehicle* (initVehicleSound)
+8 uint32_t soundStreamStamp field count while kind 0xc0's stream plays (updateGeneralVehicleSounds); stamped by initVehicleSound
+c uint32_t soundStreamInterval seconds before the next kind 0xc0 stream (mathfRand(120, 240))
+10 uint32_t soundStreamToggle picks which of the two kind 0xc0 streams plays next (alternates)
+14 uint32_t soundPrevThrottle last frame's throttle byte (calculateSpeedAdjustment)
+64 uint32_t soundRollOverHandle rolling-over sound handle (car +0x490 with tires down, sound +0x94); polled/stopped
+68 uint32_t soundSurfaceLoop4 loop (sound 4, volume 0x400) on suspension settings 8/4 (car +0x578), pitched by speed
+6c uint32_t soundSurfaceLoop9 loop (sound 9) on suspension settings 1/3/0x13..0x15 (car +0x578), by speed
+94 uint32_t soundRollOverSound next rolling-over sound id, alternating 0x12/0x13 (18 at init)
+98 uint32_t soundCollisionStamp field count of the last playVehicleCollision (6 fields apart)

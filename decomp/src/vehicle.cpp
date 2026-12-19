@@ -1,6 +1,10 @@
 // TMB decompilation: vehicle, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Combo.h"
+#include "records/Driver.h"
+using tmb::decomp::records::Combo;
+using tmb::decomp::records::Driver;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -6696,7 +6700,7 @@ notRight:
     if (call.reg64(v1) != call.reg64(v0))
         goto leftNegate;
     call.leave(v0, as<Vehicle>(call.reg(s0))->controller);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a0, as<Combo>(call.reg(v0))->padPort);
     if (call.callGuest(8, kInputUsingUSB, kLeftUsb)) return;
 leftUsb:
     f[13] = f[20] ^ 0x80000000;
@@ -10638,7 +10642,7 @@ aiTarget:
         call.leave(a0, sdata->game);
         goto findAttacker;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(v1, as<Driver>(call.reg(v0))->drivingMode);
     call.leave(v0, 5);
     if (call.reg64(v1) != call.reg64(v0))
     {

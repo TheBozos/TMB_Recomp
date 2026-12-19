@@ -1,0 +1,4 @@
+# Combo: the combo records (shellGame +0x1411e4).
+instances 398d34 7e4 3
+28 uint32_t framesSinceInit counts every Update (cleared only by Init); past 1200 it clears +0x24 each frame
+7b4 uint32_t padPort the controller port (inputGetInput / inputUsingUSB / inputSetActuator; Vehicle +0x2000 -> +0x7b4, negative none)

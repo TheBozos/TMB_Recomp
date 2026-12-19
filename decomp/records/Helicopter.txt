@@ -1,0 +1,40 @@
+# Helicopter: TheGame's helicopters (shellGame +0x1aa250).
+instances 401da0 100 3
+4 int8_t active alive/in play (InitHelisAfter, Regen sets 1; Regen out of lives 0); UpdateHelis skips when clear
+5 uint8_t kind route/kind (signed): 2 = carries a cable pickup (node type 0x271f), 0 otherwise; picks start points and heights
+6 uint8_t state 0 following points, 1 attacking, 2 leaving (FigureOutState, Update; Cable::Update sets 2)
+7 int8_t dying set by TakeHit at 0 health; UpdateHelis runs UpdateDeath while set; Regen clears
+8 uint32_t health 3 at Regen/InitHelisBefore, TakeHit subtracts damage
+c uint32_t deathTimer UpdateDeath counts up: 60 debris + sound, 120 Regen; zeroed by TakeHit/Regen
+10 uint32_t attackCooldown set to 1 after an attack run (Update), FigureOutState counts it to 1800 then 0; blocks attacking
+14 uint32_t attackTimer frames attacking (Update, wraps past 300); Cable::Update cycles the pickup when it wraps; FigureOutState
+18 uint32_t tooLow set by UpdateTrans when far below the least height (slows, climbs), read by Update to pitch back
+34 uint32_t speed forward speed (float), eased in Update/UpdateTrans, scaled by UpdateRot for roll
+38 uint32_t climbRate vertical speed (float) added to the model's z (UpdateTrans)
+40 uint32_t segmentDirX normalized direction previous point -> next point (GetNextAttractPt), float
+44 uint32_t segmentDirY segment direction y
+48 uint32_t segmentDirZ segment direction z
+4c uint32_t segmentLength length of the current point-to-point segment (GetNextAttractPt), float
+90 uint32_t groundHeight hdHatTest ground under the point ahead (UpdateTrans), float
+94 uint32_t turnRate yaw easing rate (float): eased to 0.03, reset to 0.0001 (Update)
+98 uint32_t topSpeed top speed (float): 60 in modes 11/15/16, else 15i+120 (InitHelisBefore); UpdateTrans MAX_V
+9c uint32_t minAltitude least height over ground (float, 40; InitHelisBefore), kind-2 height (UpdateTrans)
+a0 uint32_t cruiseAltitude height over ground while following points (float, 15i+50; InitHelisBefore)
+a4 uint32_t attackAltitude height over ground/target while attacking (float, 15i+20; InitHelisBefore)
+a8 uint32_t model the helicopter's cs (position +0x10, matrix +0x20, rotation +0x60, heading +0x68) made by InitHelisAfter
+ac uint32_t currentPoint index of the attract point being flown to (GetNextAttractPt, Regen)
+b0 uint32_t previousPoint index of the point left (-1 at Regen)
+b4 uint32_t points the helicopter points (0x30 bytes each; Helicopters +0x20) loaded by HeliPTool::loadPoints
+c0 uint32_t pathPointX point on the path segment nearest the progress (UpdateTrans), float; Update eases x toward it
+c4 uint32_t pathPointY path point y
+c8 uint32_t pathPointZ path point z
+d0 uint8_t lives respawns left (signed; Regen with <= 0 deactivates); from the route's first byte (loadPoints)
+d4 uint32_t startPoints the route's start point byte row (loadPoints, InitHelisAfter), indexed by currentStartPt in Regen
+d8 uint32_t closestPlayerDist Manhattan distance to the closest player (GetClosestPlayer, float); FigureOutState attacks under 300
+dc uint32_t targetPlayer closest player vehicle (GetClosestPlayer); attack target (+0x1d0 position)
+e0 uint32_t debrisNode effect-point node filed by AddHeliEpNode (type 0x9c80); TheGame::BlowDebris in UpdateDeath
+e4 uint32_t cableSwitchNode hier node filed by AddHeliEpNode (type 0x9c84); hierSetSwitch(.., 1) in Cable::Init
+e8 uint32_t cablePickupRecord embedded Cable +0: the pickup's record (game +0x19be84 + n*0xc; its +8 the cs) (Cable::Init)
+ec uint32_t cablePickupNumber embedded Cable +4: the pickup's number (CreatePickup / ChangePickupType)
+f0 uint32_t cableCycleIndex embedded Cable +8: index into PICKUP_CYCLE, stepped by Cable::Update
+f4 uint32_t sound HelicopterSound (initHelicopterSound, updateHelicopterSound, ended in UpdateDeath)

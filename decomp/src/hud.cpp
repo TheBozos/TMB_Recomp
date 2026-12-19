@@ -1,6 +1,8 @@
 // TMB decompilation: hud, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Hud.h"
+using tmb::decomp::records::Hud;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -372,7 +374,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
         call.leave(v1, 250);
         call.leave(s2, 1);
         call.move(s1, a0);
-        call.leave(s0, call.read<uint32_t>(call.reg(s1) + 0x5e0));
+        call.leave(s0, as<Hud>(call.reg(s1))->vehicle);
         sdata->mOverheatFlashDelay = 250;
         const uint32_t state = as<Vehicle>(call.reg(s0))->machineGunOverheated;
         call.leave(v0, state);
@@ -408,7 +410,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
     case kCompared:
         if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x8d8));
+            call.leave(v0, as<Hud>(call.reg(s1))->overheatElement);
             call.write<uint8_t>(call.reg(v0) + 8, 0);
             return finish();
         }
@@ -943,37 +945,37 @@ L_13d744:
     f[2] = call.read<uint32_t>(0x4f81d8); // 5.989817f
     f[3] = call.read<uint32_t>(0x4f81dc); // -0.54f
 L_13d760:
-    call.write<uint32_t>(call.reg(s2) + 0x810, f[5]);
-    call.write<uint32_t>(call.reg(s2) + 0x814, f[4]);
-    call.write<uint32_t>(call.reg(s2) + 0x818, f[0]);
-    call.write<uint32_t>(call.reg(s2) + 0x820, f[1]);
-    call.write<uint32_t>(call.reg(s2) + 0x824, f[2]);
-    call.write<uint32_t>(call.reg(s2) + 0x828, f[3]);
+    as<Hud>(call.reg(s2))->radarOffsetX = f[5];
+    as<Hud>(call.reg(s2))->radarOffsetY = f[4];
+    as<Hud>(call.reg(s2))->radarOffsetZ = f[0];
+    as<Hud>(call.reg(s2))->weaponOffsetX = f[1];
+    as<Hud>(call.reg(s2))->weaponOffsetY = f[2];
+    as<Hud>(call.reg(s2))->weaponOffsetZ = f[3];
 L_13d778:
-    call.write<uint32_t>(call.reg(s2) + 0x14, call.reg(v1));
-    call.write<uint32_t>(call.reg(s2) + 0x18, call.reg(v0));
+    as<Hud>(call.reg(s2))->radarWidth = call.reg(v1);
+    as<Hud>(call.reg(s2))->radarHeight = call.reg(v0);
     call.leave(a1, sdata->game);
     call.leave(v0, 0x1b0000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x8));
+    call.leave(v1, as<Hud>(call.reg(s2))->playerIndex);
     call.leave64(v0, call.reg64(v0) | 0x3dd4ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(a0, 0x2d00);
     call.leave(v1, call.reg(v1) << 2);
-    call.write<uint32_t>(call.reg(s2) + 0x8bc, 0);
+    as<Hud>(call.reg(s2))->livesDialTarget = 0;
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(s2) + 0x8c0, 0);
+    as<Hud>(call.reg(s2))->livesDialAngle = 0;
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave(a3, call.reg(s2) + 0x7e4);
-    call.write<uint32_t>(call.reg(s2) + 0x9bc, 0);
+    as<Hud>(call.reg(s2))->lastLives = 0;
     call.leave(a2, 0xd);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
-    call.write<uint32_t>(call.reg(s2) + 0x9c0, 0);
-    call.write<uint32_t>(call.reg(s2) + 0x8c4, 0);
-    call.write<uint32_t>(call.reg(s2) + 0x8c8, 0);
-    call.write<uint32_t>(call.reg(s2) + 0x8cc, 0);
+    as<Hud>(call.reg(s2))->lastEnemiesLeft = 0;
+    as<Hud>(call.reg(s2))->enemiesDialTarget = 0;
+    as<Hud>(call.reg(s2))->enemiesDialAngle = 0;
+    as<Hud>(call.reg(s2))->enemiesTensDialTarget = 0;
     call.leave(v1, call.reg(v0) + call.reg(a1));
-    call.write<uint32_t>(call.reg(s2) + 0x8d0, 0);
-    call.write<uint32_t>(call.reg(s2) + 0x5e0, call.reg(v1));
+    as<Hud>(call.reg(s2))->enemiesTensDialAngle = 0;
+    as<Hud>(call.reg(s2))->vehicle = call.reg(v1);
     call.leave(v0, call.reg(s2) + 0x7dc);
 loop1:
     call.write<uint32_t>(call.reg(v0), 0);
@@ -995,16 +997,16 @@ afterInitHudSound:
         return;
 afterCsCreate:
     call.leave64(s1, 0x8000ull);
-    call.write<uint32_t>(call.reg(s2) + 0x5d4, call.reg(v0));
+    as<Hud>(call.reg(s2))->specialAimCs = call.reg(v0);
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x5d4));
+    call.leave(a0, as<Hud>(call.reg(s2))->specialAimCs);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList))
         return;
 afterHierCsAddToCsList:
     call.leave(v0, sdata->game);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x8));
+    call.leave(v1, as<Hud>(call.reg(s2))->playerIndex);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x5d4));
+    call.leave(a0, as<Hud>(call.reg(s2))->specialAimCs);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -1015,14 +1017,14 @@ afterHierSetCsEpNode:
     if (call.callGuest(8, kCsCreate, kAfterCsCreate2))
         return;
 afterCsCreate2:
-    call.write<uint32_t>(call.reg(s2) + 0x5d8, call.reg(v0));
+    as<Hud>(call.reg(s2))->specialMarkerCs = call.reg(v0);
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x5d8));
+    call.leave(a0, as<Hud>(call.reg(s2))->specialMarkerCs);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList2))
         return;
 afterHierCsAddToCsList2:
     call.leave(v0, sdata->game);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x5d8));
+    call.leave(a0, as<Hud>(call.reg(s2))->specialMarkerCs);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2fd8));
@@ -1048,14 +1050,14 @@ afterAnimationSetToFrame:
     if (call.callGuest(8, kCsCreate, kAfterCsCreate3))
         return;
 afterCsCreate3:
-    call.write<uint32_t>(call.reg(s2) + 0x5dc, call.reg(v0));
+    as<Hud>(call.reg(s2))->spectreLockOnCs = call.reg(v0);
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x5dc));
+    call.leave(a0, as<Hud>(call.reg(s2))->spectreLockOnCs);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList3))
         return;
 afterHierCsAddToCsList3:
     call.leave(v0, sdata->game);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x5dc));
+    call.leave(a0, as<Hud>(call.reg(s2))->spectreLockOnCs);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3030));
@@ -1109,24 +1111,24 @@ TMB_ROUTINE(0x13c1a8, "updateHealthBar__3Hud", calls, none)
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x28, f[21]);
     call.write<uint32_t>(call.sp() + 0x20, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x858));
+    call.leave(v0, as<Hud>(call.reg(s0))->healthBar);
     if (call.reg64(v0) == 0)
     {
         call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x864));
         goto L_13c318;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(s0))->vehicle);
     f[21] = 0;
     f[0] = as<Vehicle>(call.reg(v0))->health;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[21], f[0]));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x868));
+    call.leave(a0, as<Hud>(call.reg(s0))->healthBarSwitch);
     if (!bozo::fcond(ctx))
         goto L_13c30c;
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch))
         return;
 afterHierSetSwitch:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(s0))->vehicle);
     f[1] = as<Vehicle>(call.reg(v0))->maxHealth;
     f[0] = as<Vehicle>(call.reg(v0))->health;
     f[20] = bozo::fdiv(ctx, f[0], f[1]);
@@ -1138,11 +1140,11 @@ afterHierSetSwitch:
     }
     f[0] = call.read<uint32_t>(0x4f8144); // 0.01f
     f[20] = bozo::fadd(ctx, f[20], f[0]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x8a0);
+    f[0] = as<Hud>(call.reg(s0))->healthBarLength;
 L_13c21c:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x89c);
+    f[1] = as<Hud>(call.reg(s0))->healthBarPos;
     f[3] = bozo::fmul(ctx, f[20], f[0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x858));
+    call.leave(v0, as<Hud>(call.reg(s0))->healthBar);
     call.leave(at, 0x3f000000); // 0.5f
     f[2] = call.reg(at);
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x4));
@@ -1154,7 +1156,7 @@ L_13c21c:
     call.write<uint32_t>(call.reg(v0) + 0x8, f[1]);
     if (!bozo::fcond(ctx))
         goto L_13c268;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x858));
+    call.leave(v0, as<Hud>(call.reg(s0))->healthBar);
     f[0] = call.read<uint32_t>(0x4f8148); // 0.7f
     call.write<uint32_t>(call.reg(v0) + 0x48, f[21]);
     call.write<uint32_t>(call.reg(v0) + 0x44, f[0]);
@@ -1164,7 +1166,7 @@ L_13c268:
     call.leave(at, 0x3e800000); // 0.25f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x858));
+    call.leave(v0, as<Hud>(call.reg(s0))->healthBar);
     if (!bozo::fcond(ctx))
         goto L_13c298;
     f[0] = call.read<uint32_t>(0x4f814c); // 0.7f
@@ -1188,12 +1190,12 @@ afterTimerGetFieldCount:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 32);
     if (call.reg64(v0) == 0)
         goto L_13c2e0;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x868));
+    call.leave(a0, as<Hud>(call.reg(s0))->healthBarSwitch);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2))
         return;
 afterHierSetSwitch2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x864));
+    call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
     goto L_13c318;
 L_13c2e0:
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2))
@@ -1203,27 +1205,27 @@ afterTimerGetFieldCount2:
     call.leave(v1, 0x20);
     if (call.reg64(v0) != call.reg64(v1))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x864));
+        call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
         goto L_13c318;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    call.leave(a1, as<Hud>(call.reg(s0))->vehicle);
     call.leave(a0, call.reg(s0) + 0x7e4);
     if (call.callGuest(8, kPlayLowHealthBeepSound, kAfterPlayLowHealthBeepSound))
         return;
 afterPlayLowHealthBeepSound:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x864));
+    call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
     goto L_13c318;
 L_13c30c:
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3))
         return;
 afterHierSetSwitch3:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x864));
+    call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
 L_13c318:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v0) == 0)
         goto L_13c4b8;
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x8d4));
+    call.leave(v1, as<Hud>(call.reg(s0))->closestEnemy);
     call.leave(v0, 0x2d00);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto L_13c494;
@@ -1273,7 +1275,7 @@ L_13c3ac:
 L_13c3b0:
     f[20] = bozo::fdiv(ctx, f[3], f[0]);
 L_13c3b4:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x874));
+    call.leave(a0, as<Hud>(call.reg(s0))->enemyHealthBarSwitch);
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4))
         return;
@@ -1287,11 +1289,11 @@ afterHierSetSwitch4:
     }
     f[0] = call.read<uint32_t>(0x4f8158); // 0.01f
     f[20] = bozo::fadd(ctx, f[20], f[0]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x8b8);
+    f[0] = as<Hud>(call.reg(s0))->enemyHealthBarLength;
 L_13c3e4:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x8b4);
+    f[1] = as<Hud>(call.reg(s0))->enemyHealthBarPos;
     f[3] = bozo::fmul(ctx, f[20], f[0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x864));
+    call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
     call.leave(at, 0x3f000000); // 0.5f
     f[2] = call.reg(at);
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x4));
@@ -1303,7 +1305,7 @@ L_13c3e4:
     call.write<uint32_t>(call.reg(v0), f[1]);
     if (!bozo::fcond(ctx))
         goto L_13c430;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x864));
+    call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
     f[0] = call.read<uint32_t>(0x4f815c); // 0.7f
     call.write<uint32_t>(call.reg(v0) + 0x48, f[4]);
     call.write<uint32_t>(call.reg(v0) + 0x44, f[0]);
@@ -1339,7 +1341,7 @@ L_13c478:
     call.jumpGuest(kHierSetSwitch);
     return;
 L_13c494:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x874));
+    call.leave(a0, as<Hud>(call.reg(s0))->enemyHealthBarSwitch);
     call.leave(a1, 1);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
@@ -1429,20 +1431,20 @@ TMB_ROUTINE(0x142918, "UpdateMessage__3Hud", calls, none)
     }
     call.open64(0x30, {{s0, 0x10}, {ra, 0x20}});
     call.move(s0, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x9d4));
+    call.leave(v0, as<Hud>(call.reg(s0))->messageTime);
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(call.reg(s0) + 0x9d4, call.reg(v0));
+    as<Hud>(call.reg(s0))->messageTime = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto L_142984;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x9dc));
-    call.write<uint32_t>(call.reg(s0) + 0x9d4, 0);
+    call.leave(a0, as<Hud>(call.reg(s0))->queuedMessage);
+    as<Hud>(call.reg(s0))->messageTime = 0;
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto L_142984;
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x9e0));
+    call.leave(v1, as<Hud>(call.reg(s0))->queuedMessageArg);
     call.leave(v0, call.reg(a0) - 0xa4);
     call.leave(v0, call.reg64(v0) < 0x2ull);
-    call.write<uint32_t>(call.reg(s0) + 0x9cc, call.reg(a0));
-    call.write<uint32_t>(call.reg(s0) + 0x9d0, call.reg(v1));
+    as<Hud>(call.reg(s0))->message = call.reg(a0);
+    as<Hud>(call.reg(s0))->messageArg = call.reg(v1);
     if (call.reg64(v0) == 0)
         goto L_142964;
     call.leave(v0, 0x5a);
@@ -1450,18 +1452,18 @@ TMB_ROUTINE(0x142918, "UpdateMessage__3Hud", calls, none)
 L_142964:
     call.leave(v0, 0xb4);
 L_142968:
-    call.write<uint32_t>(call.reg(s0) + 0x9d4, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x9e4));
+    as<Hud>(call.reg(s0))->messageTime = call.reg(v0);
+    call.leave(v1, as<Hud>(call.reg(s0))->queuedMessagePriority);
     call.leave(v0, 0xa);
-    call.write<uint32_t>(call.reg(s0) + 0x9e4, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x9d8, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x9dc, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x9e0, 0);
+    as<Hud>(call.reg(s0))->queuedMessagePriority = call.reg(v0);
+    as<Hud>(call.reg(s0))->messagePriority = call.reg(v1);
+    as<Hud>(call.reg(s0))->queuedMessage = 0;
+    as<Hud>(call.reg(s0))->queuedMessageArg = 0;
 L_142984:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x9d0));
+    call.leave(v0, as<Hud>(call.reg(s0))->messageArg);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x9d4));
+        call.leave(v0, as<Hud>(call.reg(s0))->messageTime);
         goto L_1429c4;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x9ec));
@@ -1541,7 +1543,7 @@ L_142a64:
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor2))
         return;
 afterFontSetColor2:
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x9cc));
+    call.leave(a2, as<Hud>(call.reg(s0))->message);
     call.leave(v1, 0x240000);
     call.leave(a1, call.read<uint32_t>(call.sp()));
     call.leave(v1, call.reg(v1) - 0x3ec0);
@@ -1564,7 +1566,7 @@ afterFontSetDefaultColor:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     goto L_142bf8;
 L_142abc:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x9cc));
+    call.leave(v1, as<Hud>(call.reg(s0))->message);
     call.leave(v0, call.reg(v1) - 0xcc);
     call.leave(v0, call.reg64(v0) < 0x11ull);
     call.leave(a0, 0);
@@ -1666,7 +1668,7 @@ L_142bac:
     if (call.callGuest(8, kFontSetColor, kAfterFontSetColor5))
         return;
 afterFontSetColor5:
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x9cc));
+    call.leave(a2, as<Hud>(call.reg(s0))->message);
     call.leave(v1, 0x240000);
     call.leave(a1, call.read<uint32_t>(call.sp()));
     call.leave(v1, call.reg(v1) - 0x3ec0);
@@ -1782,14 +1784,14 @@ TMB_ROUTINE(0x1402a0, "AddRadarSignal__3HudiP8_fvector9_bliptypef", calls, none)
     call.write<uint32_t>(call.sp() + 0x98, f[21]);
     call.write<uint32_t>(call.sp() + 0x90, f[20]);
     call.leave(v0, call.read<uint32_t>(call.reg(s1)));
-    f[21] = call.read<uint32_t>(call.reg(s1) + 0x14);
+    f[21] = as<Hud>(call.reg(s1))->radarWidth;
     f[21] = bozo::ps2f::fromInt(f[21]);
-    f[22] = call.read<uint32_t>(call.reg(s1) + 0x18);
+    f[22] = as<Hud>(call.reg(s1))->radarHeight;
     f[22] = bozo::ps2f::fromInt(f[22]);
     f[23] = f[12];
     if (call.reg64(v0) == 0)
         goto printed;
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x5e0));
+    call.leave(v1, as<Hud>(call.reg(s1))->vehicle);
     call.leave(v0, as<Vehicle>(call.reg(v1))->vehicleKind);
     f[4] = call.read<uint32_t>(call.reg(s2));
     if (call.reg64(s5) != call.reg64(v0))
@@ -1830,12 +1832,12 @@ transformed:
     call.leave(v1, 1);
     f[0] = call.read<uint32_t>(call.sp() + 0x14);
     f[1] = bozo::fmul(ctx, f[1], f[1]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(v0, as<Hud>(call.reg(s1))->blipCount);
     f[0] = bozo::fmul(ctx, f[0], f[0]);
     call.leave(v0, call.reg(s3) + call.reg(v0));
     call.write<uint8_t>(call.reg(v0), call.reg(v1));
     f[12] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
     f[20] = bozo::fsqrt(ctx, f[12]);
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(s1) + call.reg(v0));
@@ -1916,7 +1918,7 @@ angleToDouble1:
 comparedUpTo2355:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto notArrow9a4;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x9a4));
+    call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(call.reg(s1))->radarArrowRight));
     goto showArrow;
 notArrow9a4:
     f[12] = f[21];
@@ -1939,7 +1941,7 @@ angleToDouble3:
 comparedUpTo3925:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto notArrow9a0;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x9a0));
+    call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(call.reg(s1))->radarArrowBehind));
     goto showArrow;
 notArrow9a0:
     f[12] = f[21];
@@ -1952,7 +1954,7 @@ angleToDouble4:
 comparedOver3925:
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x99c));
+        call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(call.reg(s1))->radarArrowAhead));
         goto showArrow;
     }
     f[12] = f[21];
@@ -1965,13 +1967,13 @@ angleToDouble5:
 comparedUpTo5495:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x99c));
+        call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(call.reg(s1))->radarArrowAhead));
         goto showArrow;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x9a8));
+    call.leave(v0, std::bit_cast<uint32_t>(as<Hud>(call.reg(s1))->radarArrowLeft));
 showArrow:
     call.write<uint8_t>(call.reg(v0) + 8, 0);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
 placed:
     call.leave(v0, 2);
 checkRim:
@@ -2002,7 +2004,7 @@ rimCos:
     f[0] = bozo::fmul(ctx, f[0], f[22]);
     call.leave(at, 0x3f000000); // 0.5f
     f[1] = call.reg(at);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
     f[20] = bozo::fmul(ctx, f[20], f[1]);
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.sp() + 0x14, f[20]);
@@ -2014,7 +2016,7 @@ readX:
     f[1] = call.read<uint32_t>(call.sp() + 0x10);
 store:
     call.leave(v0, call.reg(a2) << 2);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x5e0));
+    call.leave(v1, as<Hud>(call.reg(s1))->vehicle);
     call.leave(v0, call.reg(s1) + call.reg(v0));
     call.leave(at, 0x41700000); // 15.0f
     f[5] = call.reg(at);
@@ -2029,7 +2031,7 @@ store:
     call.write<uint32_t>(call.reg(v0) + 0x20, f[3]);
     f[2] = bozo::fmul(ctx, f[2], f[5]);
     f[0] = f[0] & 0x7FFFFFFFu;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(v0, as<Hud>(call.reg(s1))->blipCount);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[4]));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s1) + call.reg(v0));
@@ -2037,10 +2039,10 @@ store:
     call.write<uint32_t>(call.reg(v0) + 0x1b0, f[0]);
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x1c));
+        call.leave(v1, as<Hud>(call.reg(s1))->blipCount);
         goto blink;
     }
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
     goto colour;
 blink:
     call.leave(a3, call.reg(s1) + 0x4d0);
@@ -2048,7 +2050,7 @@ blink:
     call.leave(v0, call.read<uint8_t>(call.reg(v1)));
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint8_t>(call.reg(v1), call.reg(v0));
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
     call.leave(v1, call.reg(a3) + call.reg(a2));
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1)))));
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 16);
@@ -2059,10 +2061,10 @@ blink:
     call.leave(v1, call.read<uint8_t>(call.reg(v0)));
     call.leave64(v1, call.reg64(v1) ^ 0x1ull);
     call.write<uint8_t>(call.reg(v0), call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(a0, as<Hud>(call.reg(s1))->blipCount);
     call.leave(a0, call.reg(a3) + call.reg(a0));
     call.write<uint8_t>(call.reg(a0), 0);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
 checkBlinkOn:
     call.leave(v0, call.reg(a1) + call.reg(a2));
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
@@ -2081,18 +2083,18 @@ coloured:
     goto checkFade;
 hide:
     call.write<uint8_t>(call.reg(v1), 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(v0, as<Hud>(call.reg(s1))->blipCount);
     call.leave(v0, call.reg(s1) + call.reg(v0));
     call.write<uint8_t>(call.reg(v0) + 0x340, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(v1, as<Hud>(call.reg(s1))->blipCount);
     call.leave(v1, call.reg(s1) + call.reg(v1));
     call.write<uint8_t>(call.reg(v1) + 0x3a4, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(v0, as<Hud>(call.reg(s1))->blipCount);
     call.leave(v0, call.reg(s1) + call.reg(v0));
     call.write<uint8_t>(call.reg(v0) + 0x408, 0);
     call.leave(v0, 2);
 checkFade:
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(a2, as<Hud>(call.reg(s1))->blipCount);
     if (call.reg64(s4) != call.reg64(v0))
         goto next;
     call.leave(v0, call.reg(s3) + call.reg(a2));
@@ -2139,7 +2141,7 @@ next:
     call.leave(v0, call.reg(a2) + 1);
 storeCount:
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 100);
-    call.write<uint32_t>(call.reg(s1) + 0x1c, call.reg(v0));
+    as<Hud>(call.reg(s1))->blipCount = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto printed;
     call.leave(v0, 0x63);
@@ -2215,15 +2217,15 @@ TMB_ROUTINE(0x13c5f0, "updateWeaponDisplay__3Hud", calls, none)
     call.open64(0x60, {{s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     call.move(t3, a0);
     call.leave(a1, 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(t3) + 0x5e0));
-    call.leave(a0, call.read<uint32_t>(call.reg(t3) + 0x8e0));
+    call.leave(v1, as<Hud>(call.reg(t3))->vehicle);
+    call.leave(a0, as<Hud>(call.reg(t3))->weaponDisplay);
     call.leave(v0, call.read<uint8_t>((call.reg(t3) + 0x7fc)));
     call.leave(t4, as<Vehicle>(call.reg(v1))->launcherWeapon);
     call.write<uint8_t>(call.reg(a0) + 8, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(t3) + 0x7fc));
+    call.leave(v1, as<Hud>(call.reg(t3))->weaponListMode);
     if (call.reg64(v1) != call.reg64(a1))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(t3) + 0x5e0));
+        call.leave(v0, as<Hud>(call.reg(t3))->vehicle);
         goto icons;
     }
     call.leave(s2, call.reg(t3) + 0x8e8);
@@ -2507,23 +2509,23 @@ hideIcon:
         if (call.checkpoint(32, kHideIcon)) return;
         goto hideIcon;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(t3) + 0x984));
+    call.leave(v0, as<Hud>(call.reg(t3))->weaponIconTens);
     call.write<uint8_t>(call.reg(v0) + 8, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(t3) + 0x988));
+    call.leave(v1, as<Hud>(call.reg(t3))->weaponIconOnes);
     call.write<uint8_t>(call.reg(v1) + 8, 0);
     if (call.reg64(t4) == 0)
         goto findNext;
     call.move(a0, a1);
     if (call.reg64(a3) == 0)
         goto wrapNext;
-    call.leave(v0, call.read<uint32_t>(call.reg(t3) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(t3))->vehicle);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x48c))));
     call.leave(v0, 4);
     if (call.reg64(v1) != 0)
         goto checkWeapon5;
-    call.leave(v0, call.read<uint32_t>(call.reg(t3) + 0x984));
+    call.leave(v0, as<Hud>(call.reg(t3))->weaponIconTens);
     call.write<uint8_t>(call.reg(v0) + 8, call.reg(t2));
-    call.leave(v1, call.read<uint32_t>(call.reg(t3) + 0x988));
+    call.leave(v1, as<Hud>(call.reg(t3))->weaponIconOnes);
     call.write<uint8_t>(call.reg(v1) + 8, call.reg(a2));
     call.leave(v0, 4);
 checkWeapon5:
@@ -2609,7 +2611,7 @@ wrapNext:
     call.leave(v0, call.reg(a0) << 2);
     if (call.reg64(t4) == call.reg64(a0))
         goto nextIsSelected;
-    call.leave(a2, call.read<uint32_t>(call.reg(t3) + 0x5e0));
+    call.leave(a2, as<Hud>(call.reg(t3))->vehicle);
     call.leave(a1, call.reg(a2) + 0x22c4);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -2726,7 +2728,7 @@ showPreviousPlain:
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.write<uint8_t>(call.reg(v1) + 8, call.reg(a0));
 previousShown:
-    call.leave(a2, call.read<uint32_t>(call.reg(t3) + 0x5e0));
+    call.leave(a2, as<Hud>(call.reg(t3))->vehicle);
 nextCount:
     call.leave(v0, call.reg(a2) + call.reg(a3));
 nextCountCap:
@@ -3613,7 +3615,7 @@ TMB_ROUTINE(0x13b880, "updateCounters__3Hud", calls, none)
     call.leave(a0, call.reg(t0) + call.reg(v0));
     call.leave(s2, 0);
     call.leave(v0, 4);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    call.leave(a2, as<Hud>(call.reg(s0))->vehicle);
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x235c));
     call.leave(a1, as<Vehicle>(call.reg(a2))->playerIndex);
     if (call.reg64(v1) != call.reg64(v0))
@@ -3625,7 +3627,7 @@ nByVehicle:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x2370));
 compareN:
-    call.leave(t1, call.read<uint32_t>(call.reg(s0) + 0x9bc));
+    call.leave(t1, as<Hud>(call.reg(s0))->lastLives);
     call.leave(v0, static_cast<int64_t>(call.reg64(t1)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) == 0;
@@ -3659,17 +3661,17 @@ nUpScaled:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kNUpAngle)) return;
 nUpAngle:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x87c));
+    call.leave(a0, as<Hud>(call.reg(s0))->livesDial);
     call.move(a1, sp);
     call.write<uint32_t>(call.sp(), f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x8c0, f[0]);
+    as<Hud>(call.reg(s0))->livesDialAngle = f[0];
     call.leave(a0, call.reg(a0) + 0x10);
-    call.write<uint32_t>(call.reg(s0) + 0x8bc, f[0]);
+    as<Hud>(call.reg(s0))->livesDialTarget = f[0];
     call.write<uint32_t>(call.sp() + 4, 0);
     call.write<uint32_t>(call.sp() + 8, 0);
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kNDialJumped)) return;
 nDialJumped:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x8c0);
+    f[12] = as<Hud>(call.reg(s0))->livesDialAngle;
     goto stepN;
 checkNDown:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
@@ -3719,11 +3721,11 @@ nDownScaled:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kNDownAngle)) return;
 nDownAngle:
-    call.write<uint32_t>(call.reg(s0) + 0x8bc, f[0]);
+    as<Hud>(call.reg(s0))->livesDialTarget = f[0];
 readNCurrent:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x8c0);
+    f[12] = as<Hud>(call.reg(s0))->livesDialAngle;
 stepN:
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x8bc);
+    f[0] = as<Hud>(call.reg(s0))->livesDialTarget;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     call.leave(a2, sdata->shell);
     if (!bozo::fcond(ctx))
@@ -3738,10 +3740,10 @@ nStepAdded:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kNStepAngle)) return;
 nStepAngle:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x87c));
+    call.leave(a0, as<Hud>(call.reg(s0))->livesDial);
     call.move(a1, sp);
     call.write<uint32_t>(call.sp(), f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x8c0, f[0]);
+    as<Hud>(call.reg(s0))->livesDialAngle = f[0];
     call.leave(a0, call.reg(a0) + 0x10);
     call.write<uint32_t>(call.sp() + 4, 0);
     call.write<uint32_t>(call.sp() + 8, 0);
@@ -3751,7 +3753,7 @@ nDialStepped:
 keepN:
     call.leave(v0, 0x10000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    call.leave(v1, as<Hud>(call.reg(s0))->vehicle);
     call.leave(a1, call.reg(a2) + call.reg(v0));
     call.leave(a0, 4);
     call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x235c));
@@ -3766,7 +3768,7 @@ keepNByVehicle:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2370));
 storeN:
     call.leave(v0, 0x10000);
-    call.write<uint32_t>(call.reg(s0) + 0x9bc, call.reg(v1));
+    as<Hud>(call.reg(s0))->lastLives = call.reg(v1);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, 6);
     call.leave(v0, call.reg(a2) + call.reg(v0));
@@ -4074,16 +4076,16 @@ eightsSecondAngle:
 notEights:
     {
         const bool c = call.reg64(v0) != 0;
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x890));
+        call.leave(v0, as<Hud>(call.reg(s0))->enemiesCounterA);
         if (c)
             goto ones;
     }
     call.write<uint8_t>(call.reg(v0) + 8, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x894));
+    call.leave(v1, as<Hud>(call.reg(s0))->enemiesCounter4to7);
     call.write<uint8_t>(call.reg(v1) + 8, call.reg(s1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x898));
+    call.leave(v0, as<Hud>(call.reg(s0))->enemiesCounter8to9);
     call.write<uint8_t>(call.reg(v0) + 8, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x9c0));
+    call.leave(a0, as<Hud>(call.reg(s0))->lastEnemiesLeft);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 8);
     {
         const bool c = call.reg64(v0) != 0;
@@ -4126,22 +4128,22 @@ foursUpScaled:
     call.move(a0, v0);
     if (call.callGuest(8, kDptofp, kFoursUpAngle)) return;
 foursUpAngle:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x888));
+    call.leave(a0, as<Hud>(call.reg(s0))->enemiesDial4to7);
     call.move(a1, sp);
     call.write<uint32_t>(call.sp(), f[0]);
-    call.write<uint32_t>(call.reg(s0) + 0x8c8, f[0]);
+    as<Hud>(call.reg(s0))->enemiesDialAngle = f[0];
     call.leave(a0, call.reg(a0) + 0x10);
-    call.write<uint32_t>(call.reg(s0) + 0x8c4, f[0]);
+    as<Hud>(call.reg(s0))->enemiesDialTarget = f[0];
     call.write<uint32_t>(call.sp() + 4, 0);
     call.write<uint32_t>(call.sp() + 8, 0);
     if (call.callGuest(8, kMathfRotMatrixRPHNoTrans, kFoursJumped)) return;
 foursJumped:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x8c8);
+    f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
     goto stepFours;
 checkFoursDown:
     if (call.reg64(v0) == 0)
     {
-        f[12] = call.read<uint32_t>(call.reg(s0) + 0x8c8);
+        f[12] = as<Hud>(call.reg(s0))->enemiesDialAngle;
         goto stepFours;
     }
     call.leave(a0, 4);
@@ -4159,11 +4161,11 @@ foursDownAngle:
     call.write<uint32_t>(call.reg(s0) + 0x8c4, f[0]);
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x8c8);
 stepFours:
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x8c4);
+    f[0] = as<Hud>(call.reg(s0))->enemiesDialTarget;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.reg(s0) + 0x9c0, call.reg(s2));
+        as<Hud>(call.reg(s0))->lastEnemiesLeft = call.reg(s2);
         goto done;
     }
      if (call.callGuest(8, kFptodp, kFoursStepDouble)) return;
@@ -5261,7 +5263,7 @@ TMB_ROUTINE(0x1418a8, "build4PEnergyBar__3HudP6QwDataiiii", calls, none)
     call.leave(t0, call.reg(s3) - 0x4);
     call.move(s2, a1);
     call.move(s0, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(s0))->vehicle);
     call.leave(a0, as<Vehicle>(call.reg(v0))->energy);
     call.leave(v1, as<Vehicle>(call.reg(v0))->energyMax);
     call.leave64(s1, bozo::mult(ctx->hi, ctx->lo, call.reg(t0), call.reg(a0)));
@@ -5273,10 +5275,10 @@ TMB_ROUTINE(0x1418a8, "build4PEnergyBar__3HudP6QwDataiiii", calls, none)
     }
 divide:
     call.leave(a0, static_cast<int64_t>(call.reg64(t2)) < static_cast<int64_t>(call.reg64(a0)));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     bozo::div(ctx->hi, ctx->lo, call.reg(s1), call.reg(v1));
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(v0);
     call.leave64(s1, ctx->lo);
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(s1)));
@@ -5299,7 +5301,7 @@ gotViewAgain:
     call.leave64(a2, call.reg64(sp) | 0xcull);
     if (call.callGuest(8, kViewGetWH, kGotSize)) return;
 gotSize:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, 0x30030000);
     call.leave64(v1, call.reg64(v1) | 0x4000ull);
     call.leave64(v1, call.reg64(v1) << 32);
@@ -5313,7 +5315,7 @@ gotSize:
     call.write<uint64_t>(call.reg(v0), call.reg64(v1));
     call.leave(s4, call.reg(s4) + call.reg(s3));
     call.leave(t0, 0xff0000);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave64(t0, call.reg64(t0) | 0xff28ull);
     call.leave(a1, call.read<uint32_t>(call.sp() + 8));
     call.leave(v1, call.reg(a0) << 4);
@@ -5323,14 +5325,14 @@ gotSize:
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t1));
     call.leave(v0, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 1));
     call.write<uint32_t>(call.reg(v0), call.reg(t2));
     call.leave(a2, call.reg(a2) - call.reg(a1));
     call.leave(a2, call.reg(a2) - 0x2);
     call.leave(a3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(a2, call.reg(a2) + call.reg(s4));
     call.leave(a1, call.read<uint32_t>(call.sp() + 4));
     call.leave(t1, call.reg(a2) << 4);
@@ -5342,7 +5344,7 @@ gotSize:
     call.leave(a1, call.reg(a1) + 1);
     call.leave(a1, call.reg(a1) - call.reg(s5));
     call.leave(a2, call.reg(a2) << 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(a3, call.reg(a1) << 4);
     call.leave(a1, call.reg(a1) - 0x2);
     call.leave(v0, call.reg(v0) << 4);
@@ -5350,43 +5352,43 @@ gotSize:
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a1, call.reg(a1) << 4);
     call.write<uint32_t>(call.reg(v0) + 8, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t4));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0), call.reg(t1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a3));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0), call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
@@ -5444,7 +5446,7 @@ TMB_ROUTINE(0x141338, "build4PTurboBar__3HudP6QwDataiiii", calls, none)
     call.leave(at, 0x3f800000); // 1.0f
     f[3] = call.reg(at);
     call.move(s1, a1);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(s0))->vehicle);
     f[1] = 0;
     f[2] = as<Vehicle>(call.reg(v0))->turbo;
     f[0] = bozo::fmul(ctx, f[0], f[2]);
@@ -5460,9 +5462,9 @@ TMB_ROUTINE(0x141338, "build4PTurboBar__3HudP6QwDataiiii", calls, none)
         goto empty;
     call.leave(s2, 0);
 empty:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(v0);
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
     call.move(a0, v0);
@@ -5477,7 +5479,7 @@ gotViewAgain:
     call.leave64(a2, call.reg64(sp) | 0xcull);
     if (call.callGuest(8, kViewGetWH, kGotSize)) return;
 gotSize:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, 0x30030000);
     call.leave64(v1, call.reg64(v1) | 0x4000ull);
     call.leave64(v1, call.reg64(v1) << 32);
@@ -5492,7 +5494,7 @@ gotSize:
     call.leave(t5, kAlpha);
     call.leave(t0, call.reg(s3) - call.reg(s2));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(t0, call.reg(s4) + call.reg(t0));
     call.leave(a1, call.read<uint32_t>(call.sp() + 8));
     call.leave(v1, call.reg(a0) << 4);
@@ -5502,14 +5504,14 @@ gotSize:
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t1));
     call.leave(v0, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 1));
     call.write<uint32_t>(call.reg(v0), call.reg(t2));
     call.leave(a2, call.reg(a2) - call.reg(a1));
     call.leave(a2, call.reg(a2) - 0x2);
     call.leave(a3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a3)) >> 1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(a2, call.reg(a2) + call.reg(t0));
     call.leave(a1, call.read<uint32_t>(call.sp() + 4));
     call.leave(t1, call.reg(a2) << 4);
@@ -5521,7 +5523,7 @@ gotSize:
     call.leave(a1, call.reg(a1) + 1);
     call.leave(a1, call.reg(a1) - call.reg(s5));
     call.leave(a3, 0xff0000);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(t0, call.reg(a1) << 4);
     call.leave64(a3, call.reg64(a3) | 0xff28ull);
     call.leave(a2, call.reg(a2) << 4);
@@ -5532,7 +5534,7 @@ gotSize:
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t4));
     call.leave(a1, call.reg(a1) << 4);
     call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
     call.leave(v0, call.reg(a0) << 4);
     call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
@@ -5540,39 +5542,39 @@ gotSize:
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t5));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0), call.reg(t1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0), call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
@@ -5653,7 +5655,7 @@ TMB_ROUTINE(0x1415a0, "build4PHealthBar__3HudP6QwDataiiii", calls, none)
     call.move(s0, a0);
     call.leave(at, 0x3f800000); // 1.0f
     f[1] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(s0))->vehicle);
     f[20] = 0;
     f[2] = as<Vehicle>(call.reg(v0))->health;
     f[3] = as<Vehicle>(call.reg(v0))->maxHealth;
@@ -5711,12 +5713,12 @@ aboveHalf:
     call.leave(v1, 0xbe);
     call.leave(a0, 0x47);
 storeColor:
-    call.write<uint32_t>(call.reg(s0) + 0x5c0, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x5c4, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x5c8, call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    as<Hud>(call.reg(s0))->healthBarRed = call.reg(v0);
+    as<Hud>(call.reg(s0))->healthBarGreen = call.reg(v1);
+    as<Hud>(call.reg(s0))->healthBarBlue = call.reg(a0);
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(v0);
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
     call.move(a0, v0);
@@ -5731,7 +5733,7 @@ gotViewAgain:
     call.leave64(a2, call.reg64(sp) | 0xcull);
     if (call.callGuest(8, kViewGetWH, kGotSize)) return;
 gotSize:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, 0x30230000);
     call.leave64(v1, call.reg64(v1) | 0x4000ull);
     call.leave64(v1, call.reg64(v1) << 32);
@@ -5740,13 +5742,13 @@ gotSize:
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint64_t>(call.reg(v0), call.reg64(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v1) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a0));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5cc));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(v1);
+    call.leave(v0, as<Hud>(call.reg(s0))->healthBarBlack);
     call.leave(a1, 0x3f);
     if (call.reg64(v0) == 0)
         goto colored;
@@ -5763,29 +5765,29 @@ gotSize:
     call.write<uint32_t>(call.reg(v1) + 8, 0);
     goto alpha;
 colored:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x5c0));
+    call.leave(a0, as<Hud>(call.reg(s0))->healthBarRed);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.leave(a1, 0x40);
     call.write<uint32_t>(call.reg(v1), call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x5c4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
+    call.leave(a0, as<Hud>(call.reg(s0))->healthBarGreen);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0) + 4, call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x5c8));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
+    call.leave(v0, as<Hud>(call.reg(s0))->healthBarBlue);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 8, call.reg(v0));
 alpha:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a1));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave(v1, call.read<uint32_t>(call.sp() + 8));
     call.leave(t0, call.reg(s3) + call.reg(s2));
@@ -5797,7 +5799,7 @@ alpha:
     call.leave(a2, call.reg(a2) - call.reg(v1));
     call.leave(a2, call.reg(a2) + call.reg(s4));
     call.leave(a3, 0xff0000);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(a0, call.reg(a2) << 4);
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xc));
     call.leave64(a3, call.reg64(a3) | 0xff28ull);
@@ -5809,7 +5811,7 @@ alpha:
     call.leave(a1, call.reg(a1) + call.reg(v1));
     call.leave(a1, call.reg(a1) - call.reg(t0));
     call.leave(a2, call.reg(a2) + call.reg(s5));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(a1) << 4);
     call.leave(a2, call.reg(a2) << 4);
     call.leave(a1, call.reg(a1) + call.reg(s2));
@@ -5819,7 +5821,7 @@ alpha:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     call.write<uint32_t>(call.reg(v0) + 4, call.reg(v1));
     call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
     call.leave(v0, call.reg(a0) << 4);
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x40));
@@ -5827,21 +5829,21 @@ alpha:
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
     f[20] = call.read<uint32_t>(call.sp() + 0x80);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0), call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
@@ -5928,7 +5930,7 @@ gotFirstView:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v0) != 0)
         goto done;
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(a0, 0x30030000);
     call.leave64(a0, call.reg64(a0) | 0x4000ull);
     call.leave64(a0, call.reg64(a0) << 32);
@@ -5936,15 +5938,15 @@ gotFirstView:
     call.leave(a1, kTagRegs);
     call.leave(v1, call.reg(v1) + 1);
     call.leave(v0, call.reg(v1) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(v1);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint64_t>(call.reg(v0), call.reg64(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v1) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(v1);
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
     call.move(a0, v0);
@@ -5959,25 +5961,25 @@ gotViewAgain:
     call.leave64(a2, call.reg64(sp) | 0xcull);
     if (call.callGuest(8, kViewGetWH, kGotSize)) return;
 gotSize:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(a1, kAlpha);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1), 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0) + 4, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 8, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a1));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     if (call.reg64(s3) != call.reg64(s5))
         goto notDisplay2;
     call.leave(v0, call.read<uint32_t>(call.sp() + 8));
@@ -6025,7 +6027,7 @@ notDisplay2:
 otherDisplay:
     call.leave(a3, call.read<uint32_t>(call.sp()));
 firstCorner:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t0)) >> 1));
     call.ctx->r[t0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave(a0, call.reg(s4) << 4);
@@ -6036,20 +6038,20 @@ firstCorner:
     tmb::decomp::lifted::st128(call, call.reg(v0), &call.ctx->r[t0]);
     call.leave(a1, 0xff0000);
     call.leave64(a1, call.reg64(a1) | 0xff28ull);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0), call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a2));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a1));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     if (call.callGuest(8, kViewIsRearLargeActive, kRearCheckedAgain)) return;
 rearCheckedAgain:
     {
@@ -6068,7 +6070,7 @@ bottom:
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
     call.leave(s2, call.reg(v1) + call.reg(v0));
 secondCorner:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave(a1, call.reg(s4) << 4);
     call.leave(a2, call.reg(s2) << 4);
@@ -6077,15 +6079,15 @@ secondCorner:
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.leave64(a0, call.reg64(a0) | 0xff28ull);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0), call.reg(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a2));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a0));
@@ -6166,7 +6168,7 @@ gotView:
     call.leave64(a3, call.read<uint64_t>(call.reg(v1) + 8));
     call.leave64(v0, call.read<uint64_t>(call.reg(a0) + 0x6f00));
     call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 8));
-    call.leave(t0, call.read<uint32_t>(call.reg(s4) + 0x5e0));
+    call.leave(t0, as<Hud>(call.reg(s4))->vehicle);
     call.write<uint64_t>(call.sp() + 0x70, call.reg64(a2));
     call.write<uint64_t>(call.sp() + 0x78, call.reg64(a3));
     call.write<uint64_t>(call.sp() + 0x80, call.reg64(v0));
@@ -6181,14 +6183,14 @@ gotView:
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfMulTransVec, kOffsetTurned)) return;
 offsetTurned:
-    call.leave(a1, call.read<uint32_t>(call.reg(s4) + 0x5e0));
+    call.leave(a1, as<Hud>(call.reg(s4))->vehicle);
     call.leave(s1, call.sp() + 0x90);
     call.move(a0, s1);
     call.move(a2, s2);
     call.leave(a1, call.reg(a1) + 0x1d0);
     if (call.callGuest(8, kMathfAddVector, kStartSet)) return;
 startSet:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(s4))->vehicle);
     call.leave(s3, call.sp() + 0x20);
     call.move(a0, s3);
     call.leave(v1, as<Vehicle>(call.reg(v0))->cs);
@@ -6232,7 +6234,7 @@ muzzleAdded:
     call.move(a2, sp);
     if (call.callGuest(8, kMathfTransform3dTo2d, kStartProjected)) return;
 startProjected:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(s4))->vehicle);
     call.move(a0, s6);
     f[1] = call.read<uint32_t>(call.sp());
     call.move(a2, sp);
@@ -6245,7 +6247,7 @@ startProjected:
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfTransform3dTo2d, kTargetProjected)) return;
 targetProjected:
-    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v1, as<Hud>(call.reg(s4))->qwCount);
     call.leave(a0, 0x30200000);
     call.leave64(a0, call.reg64(a0) | 0xc000ull);
     call.leave64(a0, call.reg64(a0) << 32);
@@ -6255,14 +6257,14 @@ targetProjected:
     call.leave(v1, call.reg(v1) + 1);
     call.leave(t0, kGreenBlue);
     call.leave(v0, call.reg(v1) << 4);
-    call.write<uint32_t>(call.reg(s4) + 4, call.reg(v1));
+    as<Hud>(call.reg(s4))->qwCount = call.reg(v1);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(t1, kAlpha);
     call.write<uint64_t>(call.reg(v0), call.reg64(a0));
     call.leave(s0, call.reg(s0) << 4);
     call.leave(s1, call.reg(s1) << 4);
     call.leave(a3, 0xff0000);
-    call.leave(a0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(a0, as<Hud>(call.reg(s4))->qwCount);
     call.leave64(a3, call.reg64(a3) | 0xff28ull);
     f[1] = call.read<uint32_t>(call.sp());
     call.leave(v1, call.reg(a0) << 4);
@@ -6271,12 +6273,12 @@ targetProjected:
     call.leave(v1, call.reg(v1) + call.reg(s5));
     call.write<uint64_t>(call.reg(v1) + 8, call.reg64(a1));
     call.leave(v0, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s4) + 4, call.reg(a0));
+    as<Hud>(call.reg(s4))->qwCount = call.reg(a0);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.write<uint32_t>(call.reg(v0), call.reg(a2));
     f[2] = bozo::ps2f::toInt(f[1]);
     call.leave(a1, f[2]);
-    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v1, as<Hud>(call.reg(s4))->qwCount);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(a2, f[1]);
     call.leave(v1, call.reg(v1) << 4);
@@ -6284,47 +6286,47 @@ targetProjected:
     call.leave(v1, call.reg(v1) + call.reg(s5));
     call.leave(a2, call.reg(a2) << 4);
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, as<Hud>(call.reg(s4))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(a0, as<Hud>(call.reg(s4))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t1));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s4) + 4, call.reg(a0));
+    as<Hud>(call.reg(s4))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s5));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, as<Hud>(call.reg(s4))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.write<uint32_t>(call.reg(v0), call.reg(s0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v1, as<Hud>(call.reg(s4))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s5));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(s1));
-    call.leave(a0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(a0, as<Hud>(call.reg(s4))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s4) + 4, call.reg(a0));
+    as<Hud>(call.reg(s4))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s5));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, as<Hud>(call.reg(s4))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.write<uint32_t>(call.reg(v0), call.reg(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v1, as<Hud>(call.reg(s4))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s5));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a2));
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, as<Hud>(call.reg(s4))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
@@ -6380,7 +6382,7 @@ TMB_ROUTINE(0x13e838, "Build4pSeparater__3HudP6QwDatai", calls, none)
     call.write<uint64_t>(call.sp() + 0x40, call.reg64(s3));
     if (call.reg64(s2) == call.reg64(v0))
         goto done;
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(s3, 2);
     call.leave(v1, 1);
     call.move(v0, s3);
@@ -6391,20 +6393,20 @@ TMB_ROUTINE(0x13e838, "Build4pSeparater__3HudP6QwDatai", calls, none)
     call.leave(a2, 0xc00d);
     call.leave64(a2, call.reg64(a2) << 46);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a1));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a1);
     call.leave64(v0, call.reg64(v0) | call.reg64(a2));
     call.leave(a0, call.reg(a0) + call.reg(s1));
     call.write<uint64_t>(call.reg(a0), call.reg64(v0));
     call.leave(a3, kTagRegs);
     call.move(a0, s2);
     call.move(a1, sp);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave64(a2, call.reg64(sp) | 0x4ull);
     call.leave(v0, call.reg(v1) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a3));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(v1);
     if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
 gotCenter:
     call.move(a0, s2);
@@ -6426,7 +6428,7 @@ gotSize:
     if (call.reg64(s2) != call.reg64(s3))
         goto bottomEdge;
 rightEdge:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(t1, kAlpha);
     call.leave(a1, call.reg(t4) + call.reg(t3));
     call.leave(t2, call.reg(t5) << 4);
@@ -6438,7 +6440,7 @@ rightEdge:
     call.leave(t0, 0xff0000);
     call.leave64(t0, call.reg64(t0) | 0xff28ull);
     call.leave(a2, call.reg(t4) + call.reg(t3));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(a2, call.reg(a2) + 1);
     call.leave(a2, call.reg(a2) << 4);
     call.leave(a3, call.reg(t5) + call.reg(t6));
@@ -6446,63 +6448,63 @@ rightEdge:
     call.leave(a3, call.reg(a3) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 4, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0) + 8, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t1));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0), call.reg(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t2));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0), call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a3));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v1) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(v1);
     if (call.reg64(s2) != call.reg64(s3))
         goto checkBottom;
     call.leave(v0, call.reg(v1) - 0x1);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(v0);
 checkBottom:
     call.leave(v0, call.reg64(s2) < 0x2ull);
 bottomEdge:
     call.leave(t1, kAlpha);
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(a2, call.reg(t4) + call.reg(t3));
     call.leave(a3, call.reg(t5) + call.reg(t6));
     call.leave(v0, call.reg(v0) << 4);
@@ -6513,7 +6515,7 @@ bottomEdge:
     call.leave(t0, 0xff0000);
     call.leave64(t0, call.reg64(t0) | 0xff28ull);
     call.leave(t2, call.reg(t4) << 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xc));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
@@ -6521,47 +6523,47 @@ bottomEdge:
     call.write<uint32_t>(call.reg(v0) + 4, 0);
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(a1, call.reg(a1) << 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0) + 8, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t1));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0), call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a3));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(a0));
+    as<Hud>(call.reg(s0))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0), call.reg(t2));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s1));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Hud>(call.reg(s0))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
@@ -7366,10 +7368,10 @@ halfCompared:
     call.write<uint32_t>(call.reg(s2) + 0x5c0, call.reg(v0));
     goto draw;
 aboveHalf:
-    call.write<uint32_t>(call.reg(s2) + 0x5c0, 0);
-    call.write<uint32_t>(call.reg(s2) + 0x5c4, call.reg(v0));
+    as<Hud>(call.reg(s2))->healthBarRed = 0;
+    as<Hud>(call.reg(s2))->healthBarGreen = call.reg(v0);
 draw:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<Hud>(call.reg(s2))->qwCount);
     call.leave(s0, 0x30230000);
     call.leave64(s0, call.reg64(s0) | 0x4000ull);
     call.leave64(s0, call.reg64(s0) << 32);
@@ -7377,15 +7379,15 @@ draw:
     call.leave(s1, kTagRegs);
     call.leave(v1, call.reg(v1) + 1);
     call.leave(v0, call.reg(v1) << 4);
-    call.write<uint32_t>(call.reg(s2) + 4, call.reg(v1));
+    as<Hud>(call.reg(s2))->qwCount = call.reg(v1);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.write<uint64_t>(call.reg(v0), call.reg64(s0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v0, call.reg(v1) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(s1));
-    call.write<uint32_t>(call.reg(s2) + 4, call.reg(v1));
+    as<Hud>(call.reg(s2))->qwCount = call.reg(v1);
     if (call.callGuest(8, kViewGetCurView, kGotView)) return;
 gotView:
     call.move(a0, v0);
@@ -7400,7 +7402,7 @@ gotViewAgain:
     call.leave64(a2, call.reg64(sp) | 0xcull);
     if (call.callGuest(8, kViewGetWH, kGotSize)) return;
 gotSize:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<Hud>(call.reg(s2))->qwCount);
     call.leave(t2, kAlpha);
     call.leave(t3, call.read<uint32_t>(call.sp() + 8));
     call.leave(a3, 0xff0000);
@@ -7414,7 +7416,7 @@ gotSize:
     call.leave(v0, call.reg(t4) - call.reg(v0));
     call.leave(a1, call.reg(v0) + call.reg(s6));
     call.leave64(a3, call.reg64(a3) | 0xff28ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t5)) >> 1));
     call.leave(v0, call.reg(t6) + call.reg(v0));
     call.leave(t1, call.reg(a1) << 4);
@@ -7426,63 +7428,63 @@ gotSize:
     call.leave(a2, call.reg(a0) + call.reg(fp));
     call.leave(a1, call.reg(a1) + call.reg(s5));
     call.leave(a2, call.reg(a2) << 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<Hud>(call.reg(s2))->qwCount);
     call.leave(a1, call.reg(a1) << 4);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.write<uint32_t>(call.reg(v0) + 8, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(a0, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t2));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s2) + 4, call.reg(a0));
+    as<Hud>(call.reg(s2))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s3));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.write<uint32_t>(call.reg(v0), call.reg(t1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s3));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(a0, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s2) + 4, call.reg(a0));
+    as<Hud>(call.reg(s2))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s3));
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[a0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.write<uint32_t>(call.reg(v0), call.reg(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s3));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a2));
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(a0, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s2) + 4, call.reg(a0));
+    as<Hud>(call.reg(s2))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s3));
     call.write<uint64_t>(call.reg(v1), call.reg64(s0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v0, call.reg(v1) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(s1));
-    call.write<uint32_t>(call.reg(s2) + 4, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x5cc));
+    as<Hud>(call.reg(s2))->qwCount = call.reg(v1);
+    call.leave(v0, as<Hud>(call.reg(s2))->healthBarBlack);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(v1) << 4);
@@ -7497,26 +7499,26 @@ gotSize:
     call.write<uint32_t>(call.reg(v1) + 4, 0);
     goto barCorners;
 barColor:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x5c0));
+    call.leave(a0, as<Hud>(call.reg(s2))->healthBarRed);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.write<uint32_t>(call.reg(v0), call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x5c4));
+    call.leave(v1, as<Hud>(call.reg(s2))->qwCount);
+    call.leave(a0, as<Hud>(call.reg(s2))->healthBarGreen);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s3));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a0));
 barCorners:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.write<uint32_t>(call.reg(v0) + 8, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v0, call.reg(v1) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s3));
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t2));
-    call.write<uint32_t>(call.reg(s2) + 4, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    as<Hud>(call.reg(s2))->qwCount = call.reg(v1);
+    call.leave(v0, as<Hud>(call.reg(s2))->qwCount);
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave(v1, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t3)) >> 1));
     call.leave(a1, call.reg(s5) - call.reg(s4));
@@ -7528,7 +7530,7 @@ barCorners:
     call.leave(v1, call.reg(v1) - 0x2);
     call.leave(a1, call.reg(v1) + call.reg(a1));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t5)) >> 1));
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(a0, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v1, call.reg(a1) << 4);
     call.leave(v0, call.reg(t6) + call.reg(v0));
     call.leave(a2, call.reg(a1) + call.reg(s4));
@@ -7540,7 +7542,7 @@ barCorners:
     call.leave64(a3, call.reg64(a3) | 0xff28ull);
     call.leave(a0, call.reg(v0) - call.reg(s7));
     call.leave(a2, call.reg(a2) << 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v1, call.reg(a0) << 4);
     call.leave(a1, call.reg(a0) - 0x2);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -7550,7 +7552,7 @@ barCorners:
     call.leave(a1, call.reg(a1) << 4);
     call.write<uint32_t>(call.reg(v0) + 4, call.reg(v1));
     call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(a0, as<Hud>(call.reg(s2))->qwCount);
     call.leave64(s7, call.read<uint64_t>(call.sp() + 0x80));
     call.leave(v0, call.reg(a0) << 4);
     call.leave64(s6, call.read<uint64_t>(call.sp() + 0x70));
@@ -7558,24 +7560,24 @@ barCorners:
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s2) + 4, call.reg(a0));
+    as<Hud>(call.reg(s2))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s3));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
     call.leave64(s4, call.read<uint64_t>(call.sp() + 0x50));
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<Hud>(call.reg(s2))->qwCount);
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
     call.leave(v0, call.reg(v0) << 4);
     call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
     call.leave(v0, call.reg(v0) + call.reg(s3));
     f[20] = call.read<uint32_t>(call.sp() + 0xb0);
     call.write<uint32_t>(call.reg(v0), call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<Hud>(call.reg(s2))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s3));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<Hud>(call.reg(s2))->qwCount);
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s3));
@@ -8318,14 +8320,14 @@ radarOffset:
 afterRadarRearLarge:
     if (call.reg64(v0) == 0)
     {
-        f[0] = call.read<uint32_t>(call.reg(self) + 0x810);
+        f[0] = as<Hud>(call.reg(self))->radarOffsetX;
         goto radarDefault;
     }
-    f[1] = call.read<uint32_t>(call.reg(self) + 0x810);
+    f[1] = as<Hud>(call.reg(self))->radarOffsetX;
     f[3] = call.read<uint32_t>(0x4f8168); // 0.15f
-    f[2] = call.read<uint32_t>(call.reg(self) + 0x814);
+    f[2] = as<Hud>(call.reg(self))->radarOffsetY;
     f[1] = bozo::fsub(ctx, f[1], f[3]);
-    f[0] = call.read<uint32_t>(call.reg(self) + 0x818);
+    f[0] = as<Hud>(call.reg(self))->radarOffsetZ;
     call.leave(at, 0x3e800000); // 0.25f
     f[4] = call.reg(at);
     f[3] = call.read<uint32_t>(0x4f816c); // 0.4f
@@ -8336,8 +8338,8 @@ afterRadarRearLarge:
     call.write<uint32_t>(call.sp() + 8, f[0]);
     goto placeRadar;
 radarDefault:
-    f[1] = call.read<uint32_t>(call.reg(self) + 0x814);
-    f[2] = call.read<uint32_t>(call.reg(self) + 0x818);
+    f[1] = as<Hud>(call.reg(self))->radarOffsetY;
+    f[2] = as<Hud>(call.reg(self))->radarOffsetZ;
 radarOffsetSet:
     call.write<uint32_t>(call.sp(), f[0]);
     call.write<uint32_t>(call.sp() + 4, f[1]);
@@ -8416,7 +8418,7 @@ roundXDown:
 roundY:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.write<uint32_t>(call.reg(self) + 0x800, call.reg(v0));
+    as<Hud>(call.reg(self))->radarScreenX = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto roundYDown;
     call.leave(at, 0x3f000000); // 0.5f
@@ -8430,7 +8432,7 @@ roundYDown:
 storeY:
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(v0, f[1]);
-    call.write<uint32_t>(call.reg(self) + 0x804, call.reg(v0));
+    as<Hud>(call.reg(self))->radarScreenY = call.reg(v0);
     call.leave(s1, call.reg(s4) + 0x20);
     tmb::decomp::lifted::ld128(call, call.reg(fp), &call.ctx->r[v0]);
     tmb::decomp::lifted::ld128(call, (call.reg(fp) + 0x10), &call.ctx->r[v1]);
@@ -8462,14 +8464,14 @@ weaponOffset:
 afterWeaponRearLarge:
     if (call.reg64(v0) == 0)
     {
-        f[0] = call.read<uint32_t>(call.reg(self) + 0x820);
+        f[0] = as<Hud>(call.reg(self))->weaponOffsetX;
         goto weaponDefault;
     }
-    f[1] = call.read<uint32_t>(call.reg(self) + 0x820);
+    f[1] = as<Hud>(call.reg(self))->weaponOffsetX;
     f[3] = call.read<uint32_t>(0x4f817c); // 0.3f
-    f[2] = call.read<uint32_t>(call.reg(self) + 0x824);
+    f[2] = as<Hud>(call.reg(self))->weaponOffsetY;
     f[1] = bozo::fadd(ctx, f[1], f[3]);
-    f[0] = call.read<uint32_t>(call.reg(self) + 0x828);
+    f[0] = as<Hud>(call.reg(self))->weaponOffsetZ;
     f[4] = call.read<uint32_t>(0x4f8180); // 0.6f
     f[3] = call.read<uint32_t>(0x4f8184); // 0.45f
     f[2] = bozo::fadd(ctx, f[2], f[4]);
@@ -8479,8 +8481,8 @@ afterWeaponRearLarge:
     call.write<uint32_t>(call.sp() + 8, f[0]);
     goto placeWeapon;
 weaponDefault:
-    f[1] = call.read<uint32_t>(call.reg(self) + 0x824);
-    f[2] = call.read<uint32_t>(call.reg(self) + 0x828);
+    f[1] = as<Hud>(call.reg(self))->weaponOffsetY;
+    f[2] = as<Hud>(call.reg(self))->weaponOffsetZ;
 weaponOffsetSet:
     call.write<uint32_t>(call.sp(), f[0]);
     call.write<uint32_t>(call.sp() + 4, f[1]);
@@ -8561,7 +8563,7 @@ show:
         goto bars;
     call.write<uint8_t>(call.reg(radarCs) + 0xc, call.reg(a0));
     call.write<uint8_t>(call.reg(s4) + 0xc, call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(self))->vehicle);
     call.leave(v1, as<Vehicle>(call.reg(v0))->skillTargetInReticle);
     if (call.reg64(v1) == 0)
         goto bars;
@@ -8585,7 +8587,7 @@ weaponDisplay:
     call.move(a0, self);
     if (call.callGuest(8, kUpdateWeaponDisplay, kAfterUpdateWeaponDisplay)) return;
 afterUpdateWeaponDisplay:
-    call.leave(a2, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(a2, as<Hud>(call.reg(self))->vehicle);
     call.leave(v1, 5);
     call.leave(v0, as<Vehicle>(call.reg(a2))->launcherWeapon);
     if (call.reg64(v0) != call.reg64(v1))
@@ -9243,7 +9245,7 @@ rearKnown:
     if (call.reg64(v1) != 0)
         goto fewPlayers;
     call.move(a0, self);
-    call.write<uint32_t>(call.reg(self) + 4, call.reg(v0));
+    as<Hud>(call.reg(self))->qwCount = call.reg(v0);
     call.move(a1, s0);
     call.move(a2, view);
     if (call.callGuest(8, kBuildRadarStuff, kRadar4p)) return;
@@ -9277,7 +9279,7 @@ health4p:
     call.move(a2, view);
     if (call.callGuest(8, kBuild4pSeparater, kSeparator4p)) return;
 separator4p:
-    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(self))->vehicle);
     call.leave(v1, as<Vehicle>(call.reg(v0))->weaponAmmo0);
     call.leave(a0, 1);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
@@ -9371,7 +9373,7 @@ scoreSized:
     call.leave(a3, 2);
     if (call.callGuest(8, kFontSetColor, kScoreColoured)) return;
 scoreColoured:
-    call.leave(v0, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(self))->vehicle);
     call.leave(s0, call.sp() + 0x10);
     call.leave(a1, 0x500000);
     call.move(a0, s0);
@@ -9385,7 +9387,7 @@ scoreFormatted:
     call.leave(a2, 7);
     if (call.callGuest(8, kFontSpritePrintXY, kScorePrinted)) return;
 scorePrinted:
-    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(a1, as<Hud>(call.reg(self))->vehicle);
 reticle4p:
     call.leave(v1, 5);
     call.leave(v0, as<Vehicle>(call.reg(a1))->launcherWeapon);
@@ -9425,7 +9427,7 @@ resetReticle4p:
     call.leave(a3, 0);
     f[20] = 0;
     call.leave(a2, 0);
-    call.leave(a1, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(a1, as<Hud>(call.reg(self))->playerIndex);
     call.leave(a1, call.reg(a1) + 0xfce);
     if (call.callGuest(8, kAnimationGetHandle, kReticleHandle1)) return;
 reticleHandle1:
@@ -9433,7 +9435,7 @@ reticleHandle1:
     f[12] = f[20];
     if (call.callGuest(8, kAnimationSetToFrame, kReticleReset1)) return;
 reticleReset1:
-    call.leave(a1, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(a1, as<Hud>(call.reg(self))->playerIndex);
     call.move(a0, sp);
     call.leave(a2, 0);
     call.leave(a3, 1);
@@ -9444,12 +9446,12 @@ reticleHandle2:
     call.move(a0, sp);
     if (call.callGuest(8, kAnimationSetToFrame, kReticleReset2)) return;
 reticleReset2:
-    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(v1, as<Hud>(call.reg(self))->vehicle);
 laser4p:
     call.leave(v0, as<Vehicle>(call.reg(v1))->copLaserOnTarget);
     if (call.reg64(v0) == 0)
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(self) + 4));
+        call.leave(a1, as<Hud>(call.reg(self))->qwCount);
         goto endTag;
     }
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v1))->dead)));
@@ -9462,16 +9464,16 @@ laser4p:
     call.leave(a1, call.reg(bufPage) - 0x39d0);
     if (call.callGuest(8, kBuildLaserStuff, kLaserBuilt4p)) return;
 laserBuilt4p:
-    call.leave(a1, call.read<uint32_t>(call.reg(self) + 4));
+    call.leave(a1, as<Hud>(call.reg(self))->qwCount);
     goto endTag;
 fewPlayers:
     call.move(a1, s0);
-    call.write<uint32_t>(call.reg(self) + 4, call.reg(v0));
+    as<Hud>(call.reg(self))->qwCount = call.reg(v0);
     call.move(a0, self);
     call.move(a2, view);
     if (call.callGuest(8, kBuildRadarStuff, kRadarBuilt)) return;
 radarBuilt:
-    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(a1, as<Hud>(call.reg(self))->vehicle);
     call.leave(v0, as<Vehicle>(call.reg(a1))->weaponAmmo0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
     {
@@ -9649,7 +9651,7 @@ resetReticle:
     call.leave(a2, 0);
     f[20] = 0;
     call.leave(a3, 0);
-    call.leave(a1, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(a1, as<Hud>(call.reg(self))->playerIndex);
     call.leave(a1, call.reg(a1) + 0xfce);
     if (call.callGuest(8, kAnimationGetHandle, kReticleHandle3)) return;
 reticleHandle3:
@@ -9657,7 +9659,7 @@ reticleHandle3:
     f[12] = f[20];
     if (call.callGuest(8, kAnimationSetToFrame, kReticleReset3)) return;
 reticleReset3:
-    call.leave(a1, call.read<uint32_t>(call.reg(self) + 8));
+    call.leave(a1, as<Hud>(call.reg(self))->playerIndex);
     call.move(a0, sp);
     call.leave(a2, 0);
     call.leave(a3, 1);
@@ -9668,7 +9670,7 @@ reticleHandle4:
     call.move(a0, sp);
     if (call.callGuest(8, kAnimationSetToFrame, kReticleReset4)) return;
 reticleReset4:
-    call.leave(v1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(v1, as<Hud>(call.reg(self))->vehicle);
 laser:
     call.leave(v0, as<Vehicle>(call.reg(v1))->copLaserOnTarget);
     call.move(a0, self);
@@ -9685,7 +9687,7 @@ separator:
     call.leave(a1, call.reg(bufPage) - 0x39d0);
     if (call.callGuest(8, kBuildSeparator, kSeparatorBuilt)) return;
 separatorBuilt:
-    call.leave(a1, call.read<uint32_t>(call.reg(self) + 4));
+    call.leave(a1, as<Hud>(call.reg(self))->qwCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 400);
     {
         const bool c = call.reg64(v0) != 0;
@@ -9711,7 +9713,7 @@ synced:
     call.leave(a0, 0);
     if (call.callGuest(8, kFlushCache, kFlushed)) return;
 flushed:
-    call.leave(v0, call.read<uint32_t>(call.reg(self) + 4));
+    call.leave(v0, as<Hud>(call.reg(self))->qwCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 2);
     {
         const bool c = call.reg64(v0) != 0;
@@ -9743,11 +9745,11 @@ smallRearKnown3:
     call.move(a0, self);
     if (call.reg64(v0) != 0)
         goto messagesDone;
-    call.write<uint32_t>(call.reg(self) + 0x1c, 0);
-    call.write<uint8_t>(call.reg(self) + 0x59a, 0);
-    call.write<uint8_t>(call.reg(self) + 0x59b, 0);
-    call.write<uint8_t>(call.reg(self) + 0x598, 0);
-    call.write<uint8_t>(call.reg(self) + 0x599, 0);
+    as<Hud>(call.reg(self))->blipCount = 0;
+    as<Hud>(call.reg(self))->u_59a = 0;
+    as<Hud>(call.reg(self))->u_59b = 0;
+    as<Hud>(call.reg(self))->u_598 = 0;
+    as<Hud>(call.reg(self))->u_599 = 0;
     if (call.callGuest(8, kUpdateMessage, kMessageUpdated)) return;
 messageUpdated:
     call.leave(a0, sdata->game);
@@ -9792,7 +9794,7 @@ rearKnown2:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
     if (call.reg64(v0) != 0)
         goto epilogue;
-    call.leave(a1, call.read<uint32_t>(call.reg(self) + 0x5e0));
+    call.leave(a1, as<Hud>(call.reg(self))->vehicle);
     call.leave(a0, call.reg(self) + 0x7e4);
     if (call.callGuest(8, kUpdateHudSound, kSoundUpdated)) return;
 soundUpdated:
@@ -10094,7 +10096,7 @@ TMB_ROUTINE(0x13eb40, "BuildRadarStuff__3HudP6QwDatai", calls, none)
     call.write<uint32_t>(call.sp() + 0x100, f[20]);
     call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x3db4));
     call.write<uint32_t>(call.sp() + 0x48, call.reg(v1));
-    call.write<uint32_t>(call.reg(s1) + 0x8d4, call.reg(v0));
+    as<Hud>(call.reg(s1))->closestEnemy = call.reg(v0);
     if (call.callGuest(8, kViewGetCenter, kAfterViewGetCenter)) return;
 afterViewGetCenter:
     call.leave(v0, 0x7fff);
@@ -10104,11 +10106,11 @@ afterViewGetCenter:
     call.leave(a2, call.sp() + 0x3c);
     if (call.callGuest(8, kViewGetWH, kAfterViewGetWH)) return;
 afterViewGetWH:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x800));
+    call.leave(v1, as<Hud>(call.reg(s1))->radarScreenX);
     call.write<uint32_t>(call.sp() + 0x40, call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x804));
+    call.leave(a0, as<Hud>(call.reg(s1))->radarScreenY);
     call.write<uint32_t>(call.sp() + 0x44, call.reg(a0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(a0, as<Hud>(call.reg(s1))->blipCount);
     call.leave(a1, call.reg(s1) + 0x534);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto noMarkers;
@@ -10127,7 +10129,7 @@ marker:
     call.leave(v0, 1);
     if (call.reg64(v1) != 0)
         goto markerCross;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v1, 0x30230000);
     call.leave64(v1, call.reg64(v1) | 0x4000ull);
     call.leave64(v1, call.reg64(v1) << 32);
@@ -10142,7 +10144,7 @@ marker:
     call.move(t1, a2);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x44));
     call.leave(t2, 0xff);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.move(t3, t5);
     call.leave(t6, call.reg(v0) << 4);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x40));
@@ -10152,7 +10154,7 @@ marker:
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
     call.leave(t4, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(v1));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(v1);
     call.leave(a0, call.reg(v1) << 4);
     call.leave(a0, call.reg(a0) + call.reg(s2));
     call.ctx->r[a1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
@@ -10160,23 +10162,23 @@ marker:
     call.leave64(a3, call.reg64(a3) | 0xff28ull);
     call.leave(fp, call.reg(s3) + 1);
     call.write<uint32_t>(call.reg(a0), call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(a0, call.read<uint8_t>((call.reg(t0) + 0x3a4)));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 4, call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.read<uint8_t>((call.reg(t1) + 0x408)));
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 8, call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t2));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.leave(v0, call.read<uint32_t>(call.reg(t3) + 0x20));
     call.leave(a0, call.read<uint32_t>(call.reg(t5) + 0x1b0));
@@ -10184,42 +10186,42 @@ marker:
     call.leave(s5, call.reg(t4) + call.reg(v0));
     call.leave(a1, call.reg(s5) - 0xf);
     call.leave(s4, call.reg(t6) - call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(a2, call.reg(s4) + 0xf);
     call.leave(t0, call.reg(s5) + 0xf);
     call.leave(t1, call.reg(s4) - 0xf);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1), call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 4, call.reg(a2));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0), call.reg(t0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t1));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a3));
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
+    call.leave(a0, as<Hud>(call.reg(s1))->blipCount);
     goto nextMarker;
 markerCross:
     {
@@ -10409,7 +10411,7 @@ markerDiamond:
     call.leave(fp, call.reg(s3) + 1);
     if (call.reg64(v1) != call.reg64(v0))
         goto nextMarker;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v1, 0x30000000);
     call.leave64(v1, call.reg64(v1) | 0xc000ull);
     call.leave64(v1, call.reg64(v1) << 32);
@@ -10424,7 +10426,7 @@ markerDiamond:
     call.leave(t3, call.reg(s1) + call.reg(t4));
     call.leave(a2, call.reg(s1) + 0x3a4);
     call.leave(a3, call.reg(s1) + 0x408);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(a2, call.reg(a2) + call.reg(s3));
     call.leave(a3, call.reg(a3) + call.reg(s3));
     call.leave(t5, 0xff);
@@ -10434,7 +10436,7 @@ markerDiamond:
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(t0));
     call.leave(a0, call.reg(v1) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(v1));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(v1);
     call.leave(a0, call.reg(a0) + call.reg(s2));
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x44));
     call.leave(t0, 0xff0000);
@@ -10445,7 +10447,7 @@ markerDiamond:
     call.write<uint32_t>(call.reg(a0), call.reg(v0));
     call.leave(t7, 0xff0000);
     call.leave(t2, call.reg(a1) << 4);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.move(s6, a2);
     call.leave(v1, call.read<uint8_t>(call.reg(a2)));
     call.move(t6, a3);
@@ -10460,18 +10462,18 @@ markerDiamond:
     call.leave(t8, kGifRegsRgbaXyz);
     call.leave(s3, 0xff);
     call.leave64(t7, call.reg64(t7) | 0xff28ull);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(a0, call.read<uint8_t>(call.reg(a3)));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(v1) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(v1, call.reg(v1) + 1);
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t5));
     call.leave(a0, call.reg(v1) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(v1));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(v1);
     call.leave(a0, call.reg(a0) + call.reg(s2));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     call.leave(v1, call.read<uint32_t>(call.reg(t1) + 0x20));
@@ -10480,7 +10482,7 @@ markerDiamond:
     call.leave(s5, call.reg(t2) + call.reg(v1));
     call.leave(v1, call.reg(s5) - 0x48);
     call.leave(s4, call.reg(t4) - call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(a1, call.reg(s5) + 0x48);
     call.leave(t2, call.reg(s5) + 8);
     call.leave(t4, call.reg(s4) - 0x24);
@@ -10489,36 +10491,36 @@ markerDiamond:
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(t1, call.reg(s5) - 0x8);
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 4, call.reg(s4));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[a0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0), call.reg(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(s4));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t0));
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
 markerDiamondHalf:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.move(a1, t2);
     if (call.reg64(s0) == 0)
         call.leave64(a1, call.reg64(t1));
@@ -10531,74 +10533,74 @@ markerDiamondHalf:
     call.write<uint64_t>(call.reg(v0), call.reg64(t9));
     call.leave(s0, call.reg(s0) + 1);
     call.leave(a3, static_cast<int64_t>(call.reg64(s0)) < 2);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v1, call.reg(v0) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t8));
     call.leave(a0, call.reg(v0) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(v0);
     call.leave(a0, call.reg(a0) + call.reg(s2));
     call.leave(v1, call.read<uint8_t>(call.reg(s7)));
     call.write<uint32_t>(call.reg(a0), call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(a0, call.read<uint8_t>(call.reg(s6)));
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 4, call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.read<uint8_t>(call.reg(t6)));
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 8, call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(s3));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0), call.reg(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t3));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t7));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[a0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0), call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t4));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(t7));
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
     if (call.reg64(a3) != 0)
     {
         if (call.checkpoint(32, kMarkerDiamondHalf)) return;
         goto markerDiamondHalf;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x1c));
+    call.leave(a0, as<Hud>(call.reg(s1))->blipCount);
     goto nextMarker;
 markerNone:
     call.leave(fp, call.reg(s3) + 1);
@@ -10629,7 +10631,7 @@ blips:
     call.write<uint32_t>(call.sp() + 0x50, call.reg(v1));
     call.leave(v1, kCarSize);
 blip:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(s1))->vehicle);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(v1)));
     call.leave(a1, sdata->game);
     call.leave(a0, as<Vehicle>(call.reg(v0))->ownerId);
@@ -10681,7 +10683,7 @@ blip:
     call.leave(v0, 1);
 blipColour:
     call.move(a0, s1);
-    call.write<uint8_t>(call.reg(s1) + 0x59c, call.reg(v0));
+    as<Hud>(call.reg(s1))->carBlipShown = call.reg(v0);
     call.leave(a2, call.reg(s1) + 0x59d);
     call.leave(a3, call.reg(s1) + 0x59e);
     call.leave(t0, call.reg(s1) + 0x59f);
@@ -10813,7 +10815,7 @@ blipPickupCount:
         if (call.checkpoint(32, kBlipPickup)) return;
         goto blipPickup;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x5e0));
+    call.leave(a0, as<Hud>(call.reg(s1))->vehicle);
     call.leave(v1, 0x120);
     call.leave(v0, as<Vehicle>(call.reg(a0))->vehicleKind);
     if (call.reg64(v0) != call.reg64(v1))
@@ -10843,9 +10845,9 @@ blipFlaggedTest:
     call.leave(v1, 0xff);
     if (call.reg64(v0) == 0)
         goto blipPosition;
-    call.write<uint8_t>(call.reg(s1) + 0x59e, 0);
-    call.write<uint8_t>(call.reg(s1) + 0x59d, call.reg(v1));
-    call.write<uint8_t>(call.reg(s1) + 0x59f, 0);
+    as<Hud>(call.reg(s1))->carBlipGreen = 0;
+    as<Hud>(call.reg(s1))->carBlipRed = call.reg(v1);
+    as<Hud>(call.reg(s1))->carBlipBlue = 0;
     as<Vehicle>(call.reg(s0))->targeted = 0;
 blipPosition:
     call.leave(v0, as<Vehicle>(call.reg(s0))->vehicleKind);
@@ -10937,7 +10939,7 @@ blipDepth:
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint8_t>(call.reg(s1) + 0x59c, 0);
+        as<Hud>(call.reg(s1))->carBlipShown = 0;
         goto blipClip;
     }
 blipClip:
@@ -10952,14 +10954,14 @@ blipClip:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[7], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint8_t>(call.reg(s1) + 0x59c, 0);
+        as<Hud>(call.reg(s1))->carBlipShown = 0;
         goto blipOffscreen;
     }
     f[0] = bozo::fadd(ctx, f[2], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[4]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint8_t>(call.reg(s1) + 0x59c, 0);
+        as<Hud>(call.reg(s1))->carBlipShown = 0;
         goto blipOffscreen;
     }
     f[1] = call.read<uint32_t>(call.sp() + 0x3c);
@@ -10971,7 +10973,7 @@ blipClip:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[6], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint8_t>(call.reg(s1) + 0x59c, 0);
+        as<Hud>(call.reg(s1))->carBlipShown = 0;
         goto blipOffscreen;
     }
     f[0] = bozo::fadd(ctx, f[2], f[1]);
@@ -10991,11 +10993,11 @@ blipOffscreenTest:
         goto blipVisible;
     }
 blipVisible:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x59c))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Hud>(call.reg(s1))->carBlipShown)));
     call.leave(v1, 0x200);
     if (call.reg64(v0) == 0)
         goto nextBlip;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x5e0));
+    call.leave(a0, as<Hud>(call.reg(s1))->vehicle);
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
     f[0] = call.read<uint32_t>(call.reg(a0) + 0x1d0);
     call.leave(v0, as<Vehicle>(call.reg(s0))->vehicleKind);
@@ -11051,7 +11053,7 @@ blipAlpha:
     bozo::fcompare(ctx, bozo::ps2f::le(f[12], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+        call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
         goto blipDraw;
     }
     call.leave(at, 0x44fa0000); // 2000.0f
@@ -11082,7 +11084,7 @@ afterDpmul:
 afterDptoli:
     call.leave(t5, call.reg(v0) + 0x1e);
 blipAlphaDone:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
 blipDraw:
     call.leave(v1, 0x40210000);
     call.leave64(v1, call.reg64(v1) | 0xc000ull);
@@ -11098,7 +11100,7 @@ blipDraw:
     call.leave(t0, call.reg(t0) << 4);
     call.leave(t2, call.reg(s5) << 4);
     call.leave(t3, call.reg(s4) << 4);
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(t1, call.reg(s5) + 0xc);
     call.leave(t1, call.reg(t1) << 4);
     call.leave(v0, call.reg(a1) << 4);
@@ -11106,81 +11108,81 @@ blipDraw:
     call.leave(a1, call.reg(a1) + 1);
     call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a3));
     call.leave(a0, call.reg(a1) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a1));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a1);
     call.leave(a0, call.reg(a0) + call.reg(s2));
-    call.leave(v1, call.read<uint8_t>((call.reg(s1) + 0x59d)));
+    call.leave(v1, as<Hud>(call.reg(s1))->carBlipRed);
     call.write<uint32_t>(call.reg(a0), call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
-    call.leave(a0, call.read<uint8_t>((call.reg(s1) + 0x59e)));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
+    call.leave(a0, as<Hud>(call.reg(s1))->carBlipGreen);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 4, call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
-    call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x59f)));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
+    call.leave(v0, as<Hud>(call.reg(s1))->carBlipBlue);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 8, call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(t5));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[a0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0), call.reg(a2));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x50));
     call.leave(v0, call.reg(a0) << 4);
     call.leave(a0, call.reg(a0) + 1);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a1));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[v0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0), call.reg(t2));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t3));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a1));
     call.leave(v1, call.reg(a0) << 4);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.ctx->r[a0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
     tmb::decomp::lifted::st128(call, call.reg(v1), &call.ctx->r[a0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(v0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.write<uint32_t>(call.reg(v0), call.reg(t1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v1, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(v1, call.reg(v1) + call.reg(s2));
     call.write<uint32_t>(call.reg(v1) + 4, call.reg(t0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(v0, call.reg(a0) << 4);
     call.leave(v0, call.reg(v0) + call.reg(s2));
     call.leave(a0, call.reg(a0) + 1);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(a1));
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(a0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(a0);
 nextBlip:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x48));
     call.move(s3, fp);
@@ -11192,13 +11194,13 @@ nextBlip:
         goto blip;
     }
 blinks:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<Hud>(call.reg(s1))->qwCount);
     call.leave(s4, 1);
     call.leave(s0, call.read<uint32_t>(call.sp() + 0x58));
     call.leave(s2, call.reg(s1) + 0x778);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(s3, 0xd);
-    call.write<uint32_t>(call.reg(s1) + 4, call.reg(v0));
+    as<Hud>(call.reg(s1))->qwCount = call.reg(v0);
 blink:
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
     if (call.reg64(v0) != call.reg64(s4))
@@ -11241,7 +11243,7 @@ blinkCount:
     call.leave(fp, 1);
     call.leave(v1, kCarSize);
 bar:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x5e0));
+    call.leave(v0, as<Hud>(call.reg(s1))->vehicle);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s3), call.reg(v1)));
     call.leave(a1, sdata->game);
     call.leave(a0, as<Vehicle>(call.reg(v0))->ownerId);
@@ -11290,7 +11292,7 @@ bar:
     call.leave(v0, 1);
 barColour:
     call.move(a0, s1);
-    call.write<uint8_t>(call.reg(s1) + 0x59c, call.reg(v0));
+    as<Hud>(call.reg(s1))->carBlipShown = call.reg(v0);
     call.leave(a2, call.reg(s1) + 0x59d);
     call.leave(a3, call.reg(s1) + 0x59e);
     call.leave(t0, call.reg(s1) + 0x59f);
@@ -11386,7 +11388,7 @@ barDepth:
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint8_t>(call.reg(s1) + 0x59c, 0);
+        as<Hud>(call.reg(s1))->carBlipShown = 0;
         goto barClip;
     }
 barClip:
@@ -11401,14 +11403,14 @@ barClip:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[7], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint8_t>(call.reg(s1) + 0x59c, 0);
+        as<Hud>(call.reg(s1))->carBlipShown = 0;
         goto barOffscreen;
     }
     f[0] = bozo::fadd(ctx, f[2], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[4]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint8_t>(call.reg(s1) + 0x59c, 0);
+        as<Hud>(call.reg(s1))->carBlipShown = 0;
         goto barOffscreen;
     }
     f[1] = call.read<uint32_t>(call.sp() + 0x3c);
@@ -11420,19 +11422,19 @@ barClip:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[6], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint8_t>(call.reg(s1) + 0x59c, 0);
+        as<Hud>(call.reg(s1))->carBlipShown = 0;
         goto barOffscreen;
     }
     f[0] = bozo::fadd(ctx, f[2], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[3]));
     if (!bozo::fcond(ctx))
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x59c))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Hud>(call.reg(s1))->carBlipShown)));
         goto barOffscreenTest;
     }
     call.write<uint8_t>(call.reg(s1) + 0x59c, 0);
 barOffscreen:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x59c))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Hud>(call.reg(s1))->carBlipShown)));
 barOffscreenTest:
     {
         const bool c = call.reg64(v0) == 0;
@@ -11440,7 +11442,7 @@ barOffscreenTest:
         if (c)
             goto barHidden;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x5e0));
+    call.leave(a1, as<Hud>(call.reg(s1))->vehicle);
     f[1] = call.read<uint32_t>(call.reg(s0) + 0x1d0);
     f[0] = call.read<uint32_t>(call.reg(a1) + 0x1d0);
     call.leave(a2, as<Vehicle>(call.reg(s0))->vehicleKind);
@@ -11569,10 +11571,10 @@ barRange:
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x4c));
-    call.write<uint32_t>(call.reg(s1) + 0x9f0, call.reg(v0));
+    as<Hud>(call.reg(s1))->closestEnemyDist = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto barShown;
-    call.write<uint32_t>(call.reg(s1) + 0x8d4, call.reg(s3));
+    as<Hud>(call.reg(s1))->closestEnemy = call.reg(s3);
 barShown:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s0) + 0x480))));
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x48));
@@ -11709,7 +11711,7 @@ closest:
         if (c)
             goto afterUpdateClosestEnemyInfo;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x8d4));
+    call.leave(a1, as<Hud>(call.reg(a0))->closestEnemy);
     if (call.callGuest(8, kUpdateClosestEnemyInfo, kAfterUpdateClosestEnemyInfo)) return;
 afterUpdateClosestEnemyInfo:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));

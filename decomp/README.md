@@ -275,9 +275,24 @@ take the block out). 7,727 reads and writes became field accesses (`sdata->lastF
 alias or an overlap (one object in the small data) stays by address. The RAM and the record are unchanged by
 construction, and the three modes and the 4P route check it.
 
-Next: the big `.data` objects the same way (`shellGame`, 1.7 MB; `shellInfo`, `hudInfo`, the view and world contexts),
-then the heap's records by their classes (`Vehicle`, `Hud`, the pickups, the particles), each a struct with named
-fields over its native bytes, the routines rewritten to them.
+**The records** (classes) come from a field census: a build with `-DTMB_DECOMP_CENSUS=ON` (`core/census.cpp`) records
+each `call.read`/`write` and lifted load or store with its source line and the address it reached, over the 1P and
+4P routes. `tools/tmb_decomp_records.py` takes a class's instances (`records/<Class>.txt`: start, stride, count;
+then its named fields, `<offset> <type> <name> <comment>`), finds its fields as offsets from each instance's start,
+writes the packed struct (`src/records/<Class>.h`, every offset static_asserted) and rewrites each access whose base
+register held an instance's start: `call.read<uint32_t>(call.reg(s0) + 0x3e0)` becomes
+`as<Vehicle>(call.reg(s0))->grip`. `as<T>` takes the same address the original computes, so the rewrite is exact on
+any path, also one the census did not see: only the names come from the runs. A field still `u_<offset>` is reached
+but not named yet. Field types stay those of the census (a word the code moves as `uint32_t` stays one; its comment
+says `(float)` when it is one).
+
+`shellGame` (TheGame, 1.7 MB) holds most of the game: the 8 vehicles (0x2d00 bytes each, from its start), each with
+its Launcher (+0x2140) and VehicleSound (+0x2b20); the 8 drivers (+0x1466d0, 0x2c0); the weapon pool (+0x190cc0,
+0x1c0); the attract pedestrians, helicopters; the 4 HUDs (+0x1abe50, 0xa00). Typed: Vehicle (1,221 fields, 1,169
+named), Launcher, VehicleSound, Driver, Weapon, Hud, Helicopter, AttractPed, Combo.
+
+Next: TheGame's own fields (the rest of shellGame), shellInfo, then the heap's classes (a census of the heap range,
+instances found from their allocations).
 
 ## Without the recompiled code
 

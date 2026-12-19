@@ -80,6 +80,10 @@ set(native_original_dir "${CMAKE_BINARY_DIR}/native_original")
 set(overrides_list "${gen_dir}/tmb_overrides.txt")
 set(externals "${gen_dir}/tmb_externals.txt")
 file(GLOB TMB_RUNTIME_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/runtime/*.cpp")
+option(TMB_DECOMP_CENSUS "The decompiled routines' field census (tools/tmb_decomp_census.py): a slow build for the typing" OFF)
+if(TMB_DECOMP_CENSUS)
+    add_compile_definitions(TMB_DECOMP_CENSUS)
+endif()
 # The decompiled routines (decomp/README.md): the harness (decomp/core) and the game's routines (decomp/src).
 file(GLOB_RECURSE TMB_DECOMP_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/decomp/core/*.cpp" "${CMAKE_SOURCE_DIR}/decomp/src/*.cpp")
 

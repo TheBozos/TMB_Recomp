@@ -15,6 +15,22 @@
 #include <cstring>
 #include <initializer_list>
 
+// The field census (tools/tmb_decomp_census.py; a build with -DTMB_DECOMP_CENSUS=ON): every read and write a decompiled
+// routine makes records its source line and the address it reached, so the typed records' fields can be found and
+// the routines' accesses rewritten to them. Off in every other build: the accesses take no extra argument.
+#ifdef TMB_DECOMP_CENSUS
+#include <source_location>
+namespace tmb::decomp::census
+{
+    void note(uint32_t address, uint32_t size, bool write, const std::source_location &where);
+}
+#define TMB_CENSUS_WHERE , const std::source_location &where = std::source_location::current()
+#define TMB_CENSUS_NOTE(address, size, write) ::tmb::decomp::census::note(address, size, write, where)
+#else
+#define TMB_CENSUS_WHERE
+#define TMB_CENSUS_NOTE(address, size, write) ((void)0)
+#endif
+
 namespace tmb::decomp
 {
     // The guest's flat memory: RAM at 0, its uncached and kernel mirrors folded onto it, the scratchpad after it.
@@ -39,6 +55,21 @@ namespace tmb::decomp
     // The memory the running decompiled routine works on (its Call's ram; install.cpp sets it around each one): what
     // the typed state's accessors (smalldata.h's sdata) reach, through at() at each access.
     inline uint8_t *g_ram = nullptr;
+
+    // A record at a guest address, typed (decomp/src/records/*.h): as<Vehicle>(call.reg(s0))->speed reaches the field
+    // where its block lives now (at(), at each access), at exactly the address the original computes.
+    template <typename T>
+    struct As
+    {
+        uint32_t address;
+        T *operator->() const
+        {
+            const uint32_t room = bozo::kRamSize - (address & 0x01FFFFFFu);
+            return reinterpret_cast<T *>(at(g_ram, address, sizeof(T) <= room ? sizeof(T) : 1));
+        }
+    };
+    template <typename T>
+    inline As<T> as(uint32_t address) { return As<T>{address}; }
 
     // lq and sq: the 16 bytes at the address with its low 4 bits cleared, wherever they live (guest RAM or the
     // scratchpad).
@@ -110,9 +141,17 @@ namespace tmb::decomp
 
         // A value at a guest address (a global, a field of a record): read, written.
         template <typename T>
-        T read(uint32_t address) const { return load<T>(ram, address); }
+        T read(uint32_t address TMB_CENSUS_WHERE) const
+        {
+            TMB_CENSUS_NOTE(address, sizeof(T), false);
+            return load<T>(ram, address);
+        }
         template <typename T>
-        void write(uint32_t address, T v) const { store<T>(ram, address, v); }
+        void write(uint32_t address, T v TMB_CENSUS_WHERE) const
+        {
+            TMB_CENSUS_NOTE(address, sizeof(T), true);
+            store<T>(ram, address, v);
+        }
 
         // Results: written as the original's instructions write them (addiu/lw sign-extend into the 64-bit register).
         void ret(uint32_t v) const { ctx->r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }

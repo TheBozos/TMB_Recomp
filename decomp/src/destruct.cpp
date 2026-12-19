@@ -1,6 +1,10 @@
 // TMB decompilation: destruct, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Vehicle.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
@@ -2598,7 +2602,7 @@ afterIsInteractiveAVehicle1:
     f[0] = 0;
     call.leave(a0, call.reg(a0) + call.reg(v0));
     call.write<uint32_t>(call.sp() + 0xa0, call.reg(a0));
-    f[21] = call.read<uint32_t>(call.reg(a0) + 0x2c4);
+    f[21] = as<Vehicle>(call.reg(a0))->u_2c4;
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[21]));
     call.leave(a2, call.read<uint32_t>(call.sp() + 0xa0));
     if (!bozo::fcond(ctx))

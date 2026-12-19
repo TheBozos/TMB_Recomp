@@ -1,0 +1,2 @@
+# Vehicle: TheGame (shellGame) starts with the 8 vehicles, one per player and AI slot.
+instances 257b50 2d00 8

@@ -1,5 +1,9 @@
 // TMB decompilation: tankcar. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/Vehicle.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -49,12 +53,12 @@ TMB_ROUTINE(0x188bb0, "tankCarInit__7Vehicle", calls, none)
     // leftTrackHandle;
     call.move(s0, a0);
     call.leave(a3, 0x1a);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a2, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
     call.leave(a0, call.reg(a0) + call.reg(s1));
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(v1, call.reg(v0) + call.reg(s1));
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
@@ -67,13 +71,13 @@ afterAnimationGetHandle1:
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationLoop, kAfterAnimationLoop1)) return;
 afterAnimationLoop1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave(a1, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s1));
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
 afterAnimationStart:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
 rightTrack:
     call.leave(v0, 0x500000);
@@ -85,7 +89,7 @@ rightTrack:
     call.leave(a0, call.reg(a0) + call.reg(s1));
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
     call.leave(a0, call.reg(v1) + call.reg(s1));
     call.leave(v1, call.read<uint32_t>(call.reg(a0)));
@@ -95,7 +99,7 @@ afterAnimationGetHandle2:
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationLoop, kAfterAnimationLoop2)) return;
 afterAnimationLoop2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave(a1, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s1));
@@ -176,7 +180,7 @@ TMB_ROUTINE(0x188ca8, "tankCarUpdateTrack__7Vehicle", calls, none)
     call.move(s1, a0);
     call.write<uint32_t>(call.sp() + 0x78, f[21]);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
     call.leave(a0, call.reg(v1) + call.reg(s3));
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
@@ -212,7 +216,7 @@ afterAnimationPause:
 running:
      if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
 afterAnimationIsRunning1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     if (call.reg64(v0) != 0)
         goto checkRight;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
@@ -227,7 +231,7 @@ checkRight:
 afterAnimationIsRunning2:
     if (call.reg64(v0) != 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x490))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->u_490)));
         goto checkAir;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
@@ -239,15 +243,15 @@ afterAnimationResume2:
 checkAir:
     if (call.reg64(v0) == 0)
     {
-        f[3] = call.read<uint32_t>(call.reg(s1) + 0x2c4);
+        f[3] = as<Vehicle>(call.reg(s1))->u_2c4;
         goto ground;
     }
     call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x588)));
     call.leave(s2, 0x500000);
     if (call.reg64(v0) == 0)
         goto checkBrake;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
-    f[13] = call.read<uint32_t>(call.reg(s1) + 0x314);
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_20a4);
+    f[13] = as<Vehicle>(call.reg(s1))->u_314;
     call.leave(s0, call.reg(s2) - 0x1c00);
     call.leave(v0, call.reg(v0) << 2);
     f[14] = call.read<uint32_t>(0x4f93ac); // 0.04f
@@ -275,14 +279,14 @@ checkStop:
     call.leave(s2, 0x500000);
     if (call.reg64(v0) == 0)
         goto coast;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave(s0, call.reg(s2) - 0x1c00);
     f[13] = 0;
     f[14] = call.read<uint32_t>(0x4f93bc); // 0.15f
     call.leave(v0, call.reg(v0) << 2);
     goto easeZero;
 coast:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave(s0, call.reg(s2) - 0x1c00);
     f[13] = 0;
     call.leave(v0, call.reg(v0) << 2);
@@ -294,7 +298,7 @@ easeZero:
 ease:
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.write<uint32_t>(call.reg(v0), f[0]);
@@ -307,19 +311,19 @@ afterSmoothEasyIn:
 ground:
     call.leave(at, 0x40e00000); // 7.0f
     f[1] = call.reg(at);
-    f[2] = call.read<uint32_t>(call.reg(s1) + 0x2d4);
+    f[2] = as<Vehicle>(call.reg(s1))->u_2d4;
     f[0] = call.read<uint32_t>(0x4f93c8); // 0.244444f
     f[20] = bozo::fmul(ctx, f[3], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     f[21] = f[20];
     if (!bozo::fcond(ctx))
         goto storeSpeed;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x2dc);
+    f[0] = as<Vehicle>(call.reg(s1))->u_2dc;
     f[0] = bozo::fadd(ctx, f[0], f[0]);
     f[21] = bozo::fadd(ctx, f[20], f[0]);
     f[20] = bozo::fsub(ctx, f[20], f[0]);
 storeSpeed:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave(v1, 0x500000);
     call.leave(v1, call.reg(v1) - 0x1c00);
     // trackSpeed;
@@ -340,7 +344,7 @@ afterAnimationGetDirection1:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
         goto afterAnimationSetDirection2;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s0));
     if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection1)) return;
@@ -355,7 +359,7 @@ afterAnimationGetDirection2:
     call.leave(a1, 1);
     if (call.reg64(v0) != 0)
         goto afterAnimationSetDirection2;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s0));
     if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection2)) return;
@@ -365,7 +369,7 @@ afterAnimationSetDirection2:
     call.leave(s2, 0xc);
     if (!bozo::fcond(ctx))
         goto rightForward;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave(s0, call.reg(s5) - 0x1c78);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(a0) + call.reg(s0));
@@ -374,21 +378,21 @@ afterAnimationGetDirection3:
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
         goto afterAnimationSetDirection4;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s0));
     if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection3)) return;
 afterAnimationSetDirection3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     goto setSpeeds;
 rightForward:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave(s0, call.reg(s5) - 0x1c78);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(a0) + call.reg(s0));
     if (call.callGuest(8, kAnimationGetDirection, kAfterAnimationGetDirection4)) return;
 afterAnimationGetDirection4:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     if (call.reg64(v0) != 0)
         goto setSpeeds;
     call.leave(a1, 1);
@@ -396,7 +400,7 @@ afterAnimationGetDirection4:
     call.leave(a0, call.reg(v0) + call.reg(s0));
     if (call.callGuest(8, kAnimationSetDirection, kAfterAnimationSetDirection4)) return;
 afterAnimationSetDirection4:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
 setSpeeds:
     call.leave(s0, 0xc);
     f[12] = f[21] & 0x7FFFFFFFu;
@@ -405,7 +409,7 @@ setSpeeds:
     call.leave(a0, call.reg(a0) + call.reg(v0));
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed)) return;
 afterAnimationSetSpeed:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave(v0, call.reg(s5) - 0x1c78);
     f[12] = f[20] & 0x7FFFFFFFu;
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));

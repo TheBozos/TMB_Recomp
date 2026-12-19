@@ -1,6 +1,10 @@
 // TMB decompilation: rt, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Vehicle.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
@@ -671,7 +675,7 @@ viewParticles:
     call.leave(a2, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
     call.leave(v1, call.reg(v0) + call.reg(a1));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2018));
+    call.leave(a1, as<Vehicle>(call.reg(v1))->u_2018);
     if (call.callGuest(8, kParticleUpdateRainViewport, kAfterParticleUpdateRainViewport)) return;
 afterParticleUpdateRainViewport:
     call.move(a0, s0);

@@ -1,6 +1,10 @@
 // TMB decompilation: camera, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Vehicle.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
@@ -832,7 +836,7 @@ applyPair:
 checkLowered:
     if (call.reg64(s0) == 0)
         goto clearVector;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x243c));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->u_243c);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(s4) + 0x42d0);
@@ -1387,7 +1391,7 @@ TMB_ROUTINE(0x114de0, "UpdateMotionBlur__6Camerai", calls, none)
     call.write<uint32_t>(call.sp() + 0x58, f[21]);
     call.write<uint32_t>(call.sp() + 0x50, f[20]);
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x42c0));
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x20a8));
+    call.leave(a0, as<Vehicle>(call.reg(a1))->u_20a8);
     if (call.reg64(a0) != call.reg64(v0))
     {
         call.move(a1, s2);
@@ -2272,7 +2276,7 @@ chaseModes:
     call.leave(s0, call.sp() + 0x40);
     f[20] = 0;
     call.leave(a1, call.reg(s7) + 0x20);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
+    call.leave(v0, as<Vehicle>(call.reg(v1))->u_2018);
     call.move(a0, s0);
     f[12] = f[20];
     f[13] = f[20];
@@ -2304,7 +2308,7 @@ afterMathfSetFVector2:
     call.leave(s1, call.sp() + 0x50);
     f[0] = call.read<uint32_t>(call.sp() + 0x48);
     call.move(a1, s0);
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x39c);
+    f[1] = as<Vehicle>(call.reg(a0))->u_39c;
     call.move(a2, s1);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x108));
     f[0] = bozo::fadd(ctx, f[0], f[1]);
@@ -2343,7 +2347,7 @@ afterMathfCopyVector4:
 noReset:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
     f[23] = 0;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3e0);
+    f[0] = as<Vehicle>(call.reg(v0))->u_3e0;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[23]));
     call.leave(s1, call.sp() + 0x50);
     if (!bozo::fcond(ctx))
@@ -2483,7 +2487,7 @@ chase:
     call.leave(a0, call.sp() + 0x40);
     f[12] = f[23];
     f[13] = f[23];
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2018));
+    call.leave(v0, as<Vehicle>(call.reg(v1))->u_2018);
     call.write<uint32_t>(call.sp() + 0xe4, call.reg(a0));
     f[14] = call.read<uint32_t>(call.reg(v0) + 0x68);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
@@ -2667,7 +2671,7 @@ afterMathfAddVector6:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
     call.write<uint32_t>(call.sp() + 0xf8, call.reg(v1));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xf4));
-    f[0] = call.read<uint32_t>(call.reg(a0) + 0x39c);
+    f[0] = as<Vehicle>(call.reg(a0))->u_39c;
     f[1] = call.read<uint32_t>(call.reg(s1) + 0x4168);
     call.leave(v0, call.reg(a1) + call.reg(fp));
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xec));
@@ -2695,7 +2699,7 @@ afterMathfAddVector7:
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector8)) return;
 afterMathfCopyVector8:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xd4));
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v1) + 0x491))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v1))->u_491)));
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(self) + call.reg(s5));
@@ -2705,7 +2709,7 @@ afterMathfCopyVector8:
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x1f8);
     f[2] = call.read<uint32_t>(call.reg(v0) + 0x4310);
     f[0] = f[0] & 0x7FFFFFFFu;
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x33c);
+    f[1] = as<Vehicle>(call.reg(v1))->u_33c;
     f[0] = bozo::fmul(ctx, f[2], f[0]);
     f[0] = bozo::fdiv(ctx, f[0], f[1]);
     f[13] = bozo::fadd(ctx, f[2], f[0]);
@@ -2828,7 +2832,7 @@ afterMathfCopyVector9:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v0)));
     f[1] = call.read<uint32_t>(call.sp() + 0x68);
     call.move(a0, s2);
-    f[0] = call.read<uint32_t>(call.reg(a1) + 0x39c);
+    f[0] = as<Vehicle>(call.reg(a1))->u_39c;
     call.leave(a1, call.reg(s4) + 0x41a0);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(v0, call.reg(v0) + 0xe60);
@@ -2920,11 +2924,11 @@ leftProbeDone:
 rightProbe:
     call.leave(at, 0x3f000000); // 0.5f
     f[0] = call.reg(at);
-    f[12] = call.read<uint32_t>(call.reg(a0) + 0x3b8);
+    f[12] = as<Vehicle>(call.reg(a0))->u_3b8;
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xd4));
     f[12] = f[12] ^ 0x80000000;
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xe4));
-    f[13] = call.read<uint32_t>(call.reg(a1) + 0x3b4);
+    f[13] = as<Vehicle>(call.reg(a1))->u_3b4;
     call.leave(s4, call.reg(a1) + 0xd0);
     f[14] = 0;
     f[12] = bozo::fmul(ctx, f[12], f[0]);
@@ -2982,12 +2986,12 @@ rightProbeDone:
 thirdProbe:
     call.leave(at, 0x3f000000); // 0.5f
     f[0] = call.reg(at);
-    f[12] = call.read<uint32_t>(call.reg(a0) + 0x3b8);
+    f[12] = as<Vehicle>(call.reg(a0))->u_3b8;
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xd4));
     f[12] = bozo::fmul(ctx, f[12], f[0]);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xe4));
     f[14] = 0;
-    f[13] = call.read<uint32_t>(call.reg(a1) + 0x3b4);
+    f[13] = as<Vehicle>(call.reg(a1))->u_3b4;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
     call.leave(s0, call.sp() + 0xc0);
@@ -3129,10 +3133,10 @@ afterMathfScaleVector:
 afterMathfAddVector10:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
     call.leave(v1, 0x60);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x3b4);
+    f[1] = as<Vehicle>(call.reg(v0))->u_3b4;
     f[0] = call.read<uint32_t>(call.reg(v0) + 0xe8);
     f[3] = f[1] & 0x7FFFFFFFu;
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x20a8));
+    call.leave(v0, as<Vehicle>(call.reg(v0))->u_20a8);
     f[0] = f[0] & 0x7FFFFFFFu;
     f[3] = bozo::fmul(ctx, f[3], f[0]);
     if (call.reg64(v0) != call.reg64(v1))
@@ -3216,7 +3220,7 @@ afterTireIsDrivableSlope:
     call.leave(v0, call.reg(a0) + call.reg(s5));
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x118));
     f[0] = call.read<uint32_t>(call.reg(v0));
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x3b4);
+    f[1] = as<Vehicle>(call.reg(a1))->u_3b4;
     call.leave(v0, call.reg(v1) + call.reg(s5));
     f[2] = call.read<uint32_t>(call.reg(v0));
     f[0] = bozo::fadd(ctx, f[0], f[1]);
@@ -3289,7 +3293,7 @@ afterMathfSubVector5:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xd4));
     call.leave(at, 0x3f800000); // 1.0f
     f[2] = call.reg(at);
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x39c);
+    f[1] = as<Vehicle>(call.reg(v1))->u_39c;
     f[0] = call.read<uint32_t>(call.sp() + 0x48);
     call.leave(v1, call.reg(s2) + call.reg(fp));
     f[1] = bozo::fadd(ctx, f[1], f[2]);
@@ -3307,7 +3311,7 @@ afterMathfSubVector5:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xd4));
     call.leave(s0, call.reg(s0) + call.reg(s5));
     f[14] = call.read<uint32_t>(0x4f7728); // 0.07f
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2018));
+    call.leave(v0, as<Vehicle>(call.reg(a0))->u_2018);
     f[12] = call.read<uint32_t>(call.reg(s0));
     f[15] = call.read<uint32_t>(0x4f772c); // 0.001f
     f[13] = call.read<uint32_t>(call.reg(v0) + 0x60);
@@ -3392,8 +3396,8 @@ viewDone:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xd4));
 rearView:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x3b4);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2018));
+    f[12] = as<Vehicle>(call.reg(v0))->u_3b4;
+    call.leave(a0, as<Vehicle>(call.reg(v0))->u_2018);
     if (call.callGuest(8, kViewSetRearViewPos, kAfterViewSetRearViewPos)) return;
 afterViewSetRearViewPos:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x104));

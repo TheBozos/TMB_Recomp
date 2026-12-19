@@ -26,30 +26,34 @@ namespace tmb::decomp::lifted
     // mirrors of RAM (0x20000000, 0x30000000: the game's packets are written there) are RAM.
     inline uint32_t ram(uint32_t address) { return (address >> 29) == 1u ? address & 0x0FFFFFFFu : address; }
     template <typename T>
-    inline T ld(const Call &call, uint32_t address)
+    inline T ld(const Call &call, uint32_t address TMB_CENSUS_WHERE)
     {
+        TMB_CENSUS_NOTE(address, sizeof(T), false);
         if (const uint32_t a = ram(address); BOZO_UNLIKELY(a - g_blocksLo < g_blocksSpan))
             if (const uint8_t *p = nativeAt(a, sizeof(T)))
                 return bozo::loadRaw<T>(p);
         return bozo::load<T>(call.ram, call.ctx, call.rt, address);
     }
     template <typename T>
-    inline void st(const Call &call, uint32_t address, T v)
+    inline void st(const Call &call, uint32_t address, T v TMB_CENSUS_WHERE)
     {
+        TMB_CENSUS_NOTE(address, sizeof(T), true);
         if (const uint32_t a = ram(address); BOZO_UNLIKELY(a - g_blocksLo < g_blocksSpan))
             if (uint8_t *p = nativeAt(a, sizeof(T)))
                 return bozo::storeRaw<T>(p, v);
         bozo::store<T>(call.ram, call.ctx, call.rt, address, v);
     }
-    inline void ld128(const Call &call, uint32_t address, void *out)
+    inline void ld128(const Call &call, uint32_t address, void *out TMB_CENSUS_WHERE)
     {
+        TMB_CENSUS_NOTE(address & ~15u, 16, false);
         if (const uint32_t a = ram(address) & ~15u; BOZO_UNLIKELY(a - g_blocksLo < g_blocksSpan))
             if (const uint8_t *p = nativeAt(a, 16))
                 return void(std::memcpy(out, p, 16));
         bozo::load128(call.ram, call.ctx, call.rt, address, out);
     }
-    inline void st128(const Call &call, uint32_t address, const void *in)
+    inline void st128(const Call &call, uint32_t address, const void *in TMB_CENSUS_WHERE)
     {
+        TMB_CENSUS_NOTE(address & ~15u, 16, true);
         if (const uint32_t a = ram(address) & ~15u; BOZO_UNLIKELY(a - g_blocksLo < g_blocksSpan))
             if (uint8_t *p = nativeAt(a, 16))
                 return void(std::memcpy(p, in, 16));

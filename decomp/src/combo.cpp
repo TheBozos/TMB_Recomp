@@ -1,6 +1,10 @@
 // TMB decompilation: combo, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Vehicle.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
@@ -1816,7 +1820,7 @@ afterCheckRearFireCombo:
     call.move(a0, s0);
     if (call.callGuest(8, kCheckDropMineCombo, kAfterCheckDropMineCombo)) return;
 afterCheckDropMineCombo:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x2140));
+    call.leave(v1, as<Vehicle>(call.reg(s1))->u_2140);
     call.leave(v0, 4);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);

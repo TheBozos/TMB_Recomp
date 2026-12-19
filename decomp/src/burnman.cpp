@@ -1,5 +1,9 @@
 // TMB decompilation: burnman. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/Vehicle.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -178,7 +182,7 @@ TMB_ROUTINE(0x112378, "Spawn__7BurnManP7Vehicle", calls, none)
     call.leave(a2, 0);
     call.write<uint32_t>(call.sp() + 0xa0, f[20]);
     call.write<uint32_t>(call.reg(s5) + 0x48, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2018));
+    call.leave(a0, as<Vehicle>(call.reg(v0))->u_2018);
     call.write<uint32_t>(call.reg(s5), call.reg(s1));
     call.write<uint32_t>(call.reg(s5) + 0x40, 0);
     call.leave(a0, call.reg(a0) + 0x10);
@@ -229,7 +233,7 @@ afterParticleCreateFx:
     call.move(a0, s4);
     call.write<uint32_t>(call.reg(s6) + 0x60, f[20]);
     call.leave(a1, call.reg(s6) + 0x60);
-    call.leave(a2, call.read<uint32_t>(call.reg(v1) + 0x2018));
+    call.leave(a2, as<Vehicle>(call.reg(v1))->u_2018);
     call.leave(s2, call.reg(s6) + 0x10);
     call.write<uint32_t>(call.reg(s6) + 0x64, f[20]);
     call.write<uint32_t>(call.reg(s5) + 0x1c, call.reg(v0));
@@ -272,7 +276,7 @@ afterMathfRandf:
     call.leave(at, 0x3f000000); // 0.5f
     f[1] = call.reg(at);
     call.move(a2, s2);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3b8);
+    f[0] = as<Vehicle>(call.reg(v0))->u_3b8;
     call.write<uint32_t>(call.sp() + 0x14, f[20]);
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.sp() + 0x18, f[20]);
@@ -283,7 +287,7 @@ offsetRotated:
     call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x34));
     call.move(a0, s2);
     call.move(a1, s2);
-    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x2018));
+    call.leave(a2, as<Vehicle>(call.reg(v0))->u_2018);
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
@@ -311,7 +315,7 @@ afterAnimationStart:
     call.leave(a0, 0x1b0000);
     call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0x2a50ull);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x20a8));
+    call.leave(a1, as<Vehicle>(call.reg(v0))->u_20a8);
     call.move(a2, s2);
     call.leave(a0, call.reg(v1) + call.reg(a0));
     if (call.callGuest(8, kRequestScream, kAfterRequestScream)) return;
@@ -572,7 +576,7 @@ scream:
     call.leave64(a0, call.reg64(a0) | 0x2a50ull);
     call.leave(a2, call.read<uint32_t>(call.reg(v1) + 4));
     call.leave(v0, sdata->game);
-    call.leave(a1, call.read<uint32_t>(call.reg(a3) + 0x20a8));
+    call.leave(a1, as<Vehicle>(call.reg(a3))->u_20a8);
     call.leave(a2, call.reg(a2) + 0x10);
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kUpdateScream, kScreamUpdated)) return;

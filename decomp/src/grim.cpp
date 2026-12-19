@@ -1,5 +1,9 @@
 // TMB decompilation: grim. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/Vehicle.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -22,7 +26,7 @@ TMB_ROUTINE(0x136878, "grimPauseAll__7Vehicle", calls, none)
     };
     // a0 = the vehicle's handle in `handles`: v0 = its index * 12 (mult, s1 = 12).
     const auto handle = [&](uint32_t handles) {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->u_20a4);
         call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(v0), call.reg(s1)));
         call.leave(a0, call.reg(v0) + handles);
     };
@@ -137,7 +141,7 @@ TMB_ROUTINE(0x1368e8, "grimForceAirborne__7Vehicle", calls, none)
     };
     auto *ctx = call.ctx;
     const auto finish = [&] { call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}}); };
-    const auto index = [&] { return call.read<uint32_t>(call.reg(s0) + 0x20a4); };
+    const auto index = [&] { return as<Vehicle>(call.reg(s0))->u_20a4; };
     switch (call.from)
     {
     case 0:
@@ -345,12 +349,12 @@ TMB_ROUTINE(0x136a90, "grimForceLanding__7Vehicle", calls, none)
     // grimAirborne;
     call.leave(s1, 0xc);
     call.move(s0, a0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
     call.leave(a0, call.reg(a0) + call.reg(s2));
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning1)) return;
 afterAnimationIsRunning1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20a4);
     if (call.reg64(v0) == 0)
         goto notAirborne;
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
@@ -416,13 +420,13 @@ afterGrimPauseAll2:
     call.move(a0, s0);
     if (call.callGuest(8, kGrimSetLandingSpeed, kAfterGrimSetLandingSpeed2)) return;
 afterGrimSetLandingSpeed2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave(a1, 1);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s1)));
     call.leave(a0, call.reg(v0) + call.reg(s2));
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart2)) return;
 afterAnimationStart2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->u_20a4);
 setLanding:
     call.leave(v1, 0x500000);
     call.leave(v1, call.reg(v1) - 0x3a08);
@@ -491,7 +495,7 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
     // grimHeading;
     call.leave(at, 0x3f000000); // 0.5f
     f[20] = call.reg(at);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(v1, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave(a3, call.reg(a3) - 0x3a30);
     // grimFallTime;
     call.leave(a1, 0x146);
@@ -501,7 +505,7 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v0, 0x500000);
     call.write<uint32_t>(call.reg(v1), f[20]);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a2, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave(s1, call.reg(v0) - 0x3bc0);
     // grimHandlebar;
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
@@ -512,7 +516,7 @@ TMB_ROUTINE(0x136468, "grimInit__7Vehicle", calls, none)
     call.leave(a0, call.reg(a0) + call.reg(s1));
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle1)) return;
 afterAnimationGetHandle1:
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a2, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s1));
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
@@ -524,18 +528,18 @@ afterAnimationGetHandle1:
     f[12] = call.read<uint32_t>(0x4f7f8c); // 0.1f
      if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed1)) return;
 afterAnimationSetSpeed1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20a4);
     f[12] = f[20];
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s1));
     if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent)) return;
 afterAnimationSetToPercent:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s1));
     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause1)) return;
 afterAnimationPause1:
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a2, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
 airborne:
     call.leave(v0, 0x500000);
@@ -546,7 +550,7 @@ airborne:
     call.leave(a0, call.reg(a0) + call.reg(s1));
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a2, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s1));
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
@@ -559,12 +563,12 @@ afterAnimationGetHandle2:
     f[12] = call.reg(at);
      if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed2)) return;
 afterAnimationSetSpeed2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave(a0, call.reg(v0) + call.reg(s1));
     if (call.callGuest(8, kAnimationPause, kAfterAnimationPause2)) return;
 afterAnimationPause2:
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a2, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s2)));
 landing:
     call.leave(v0, 0x500000);
@@ -575,7 +579,7 @@ landing:
     call.leave(a0, call.reg(a0) + call.reg(s1));
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle3)) return;
 afterAnimationGetHandle3:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
     call.leave(a0, call.reg(v1) + call.reg(s1));
     call.leave(v1, call.read<uint32_t>(call.reg(a0)));
@@ -586,7 +590,7 @@ afterAnimationGetHandle3:
     f[12] = call.reg(at);
      if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed3)) return;
 afterAnimationSetSpeed3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->u_20a4);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(s2)));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
@@ -652,15 +656,15 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     call.open64(0x50, {{s1, 0x10}, {ra, 0x40}, {s3, 0x30}, {s2, 0x20}, {s0, 0}});
     call.leave(v1, 1);
     call.move(s1, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2140));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_2140);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v0) == call.reg64(v1))
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2200));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_2200);
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) != 0)
         goto exit;
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a2, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave(s0, 0xc);
     call.leave(s2, 0x500000);
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(s0)));
@@ -671,7 +675,7 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
     call.leave(s3, 0x500000);
     if (call.reg64(v1) == 0)
         goto checkJump;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1ef8));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_1ef8);
     call.leave(a0, 0x500000);
     if (call.reg64(v0) != 0)
         goto resetHeading;
@@ -681,10 +685,10 @@ TMB_ROUTINE(0x136618, "grimUpdate__7Vehicle", calls, none)
 afterAnimationIsRunning1:
     if (call.reg64(v0) != 0)
     {
-        call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+        call.leave(a2, as<Vehicle>(call.reg(s1))->u_20a4);
         goto resetHeadingS3;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave(s3, 0x500000);
     call.leave(v0, call.reg(s3) - 0x3b48);
     // grimAirborne;
@@ -697,7 +701,7 @@ afterAnimationIsRunning2:
         call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20a4));
         goto resetHeading;
     }
-    f[13] = call.read<uint32_t>(call.reg(s1) + 0x2dc);
+    f[13] = as<Vehicle>(call.reg(s1))->u_2dc;
     call.leave(at, 0x3f800000); // 1.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[13]));
@@ -730,7 +734,7 @@ steerClamped:
         goto easeHeading;
     }
 easeHeading:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave(s0, 0x500000);
     call.leave(s0, call.reg(s0) - 0x3a58);
     // grimHeading;
@@ -741,7 +745,7 @@ easeHeading:
     f[12] = call.read<uint32_t>(call.reg(v0));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_20a4);
     call.leave(a0, 0xc);
     call.leave(v1, call.reg(s2) - 0x3bc0);
     f[12] = f[0];
@@ -752,7 +756,7 @@ afterSmoothEasyIn:
     call.leave(a0, call.reg(a0) + call.reg(v1));
     if (call.callGuest(8, kAnimationSetToPercent, kAfterAnimationSetToPercent)) return;
 afterAnimationSetToPercent:
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a2, as<Vehicle>(call.reg(s1))->u_20a4);
     goto checkJump;
 resetHeadingS3:
     call.leave(s3, 0x500000);
@@ -780,7 +784,7 @@ checkJump:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v1) == 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1ef8));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_1ef8);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x500000);
@@ -801,7 +805,7 @@ checkJump:
     call.move(a0, s1);
     if (call.callGuest(8, kGrimForceAirborne, kAfterGrimForceAirborne)) return;
 afterGrimForceAirborne:
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x20a4));
+    call.leave(a2, as<Vehicle>(call.reg(s1))->u_20a4);
     goto airborneSet;
 checkStart:
     call.move(a0, s1);
@@ -813,7 +817,7 @@ airborneSet:
 fallTime:
     call.leave(v1, call.reg(a2) << 2);
     call.leave(v0, call.reg(v0) - 0x3a30);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 0x1be0);
+    f[0] = as<Vehicle>(call.reg(s1))->u_1be0;
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.write<uint32_t>(call.reg(v1), f[0]);
     goto afterGrimForceLanding;

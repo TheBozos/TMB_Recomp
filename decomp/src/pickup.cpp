@@ -1,6 +1,10 @@
 // TMB decompilation: pickup, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Vehicle.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
@@ -3259,7 +3263,7 @@ TMB_ROUTINE(0x155c10, "TakeHit__7PickupsP7VehicleP3_csb", calls, none)
     call.leave(v0, 1);
     call.move(fp, a2);
     call.move(s1, a1);
-    call.leave(t0, call.read<uint32_t>(call.reg(s1) + 0x580));
+    call.leave(t0, as<Vehicle>(call.reg(s1))->u_580);
     call.write<uint32_t>(call.sp(), call.reg(v0));
     call.leave(v0, call.reg(t0) - 0x1);
     call.leave(v0, call.reg64(v0) < 0x2ull);
@@ -3297,7 +3301,7 @@ take:
     }
     call.leave(a0, sdata->game);
     call.leave(a1, call.reg(v0) - 0x12dd);
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x20c0));
+    call.leave(a3, as<Vehicle>(call.reg(s1))->u_20c0);
     call.leave(a2, 1);
     call.leave(t0, 0);
     if (call.callGuest(8, kAddMessage, kPickupMessage)) return;
@@ -3320,7 +3324,7 @@ byKind:
         return;
     }
 kindSlot0:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x22c4));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_22c4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 60);
     {
         const bool c = call.reg64(v0) == 0;
@@ -3333,7 +3337,7 @@ kindSlot0:
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave(v1, call.reg(a0) + call.reg(v1));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 61);
-    call.write<uint32_t>(call.reg(s1) + 0x22c4, call.reg(v1));
+    as<Vehicle>(call.reg(s1))->u_22c4 = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto taken;
     call.leave(v0, 0x3c);
@@ -3369,7 +3373,7 @@ weaponTotal:
 weaponAnimated:
     call.leave(v0, call.reg(s5) - 0x38f0);
 addWeapon:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x22c8));
+    call.leave(a0, as<Vehicle>(call.reg(s1))->u_22c8);
     call.leave(v0, call.reg(s2) + call.reg(v0));
     call.leave(v1, 0x1e);
     call.leave(a1, call.read<uint32_t>(call.reg(v0)));
@@ -3409,25 +3413,25 @@ storeWeapon:
     call.write<uint32_t>(call.reg(v1), call.reg(v0));
     goto taken;
 kindSpecial:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2354));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_2354);
     if (call.reg64(v0) != 0)
     {
         call.write<uint32_t>(call.sp(), 0);
         goto taken;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2380));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_2380);
     if (call.reg64(v0) != 0)
     {
         call.write<uint32_t>(call.sp(), 0);
         goto taken;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2398));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->u_2398);
     if (call.reg64(v0) != 0)
     {
         call.write<uint32_t>(call.sp(), 0);
         goto taken;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x22c8));
+    call.leave(a1, as<Vehicle>(call.reg(s1))->u_22c8);
     call.leave(s0, 0);
     call.leave(s5, 0x250000);
     call.leave(s4, call.reg(s1) + 0x22c4);
@@ -3513,8 +3517,8 @@ randomSpecial:
     if (call.callGuest(8, kMathfRand, kSpecialPicked)) return;
 specialPicked:
     call.leave(v0, call.reg(v0) + 0xb);
-    call.write<uint32_t>(call.reg(s1) + 0x224c, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x580));
+    as<Vehicle>(call.reg(s1))->u_224c = call.reg(v0);
+    call.leave(v1, as<Vehicle>(call.reg(s1))->u_580);
     call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -3583,11 +3587,11 @@ kindHealth:
     call.write<uint32_t>(call.reg(s1) + 0x410, f[2]);
     goto taken;
 kindRepair:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x475))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s1))->u_475)));
     call.leave(v1, call.read<uint32_t>(call.sp()));
     if (call.reg64(v0) != 0)
         goto sound;
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x20a8));
+    call.leave(v1, as<Vehicle>(call.reg(s1))->u_20a8);
     call.leave(v0, 0x1e0);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);

@@ -1,6 +1,10 @@
 // TMB decompilation: attractped, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Vehicle.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -205,7 +209,7 @@ TMB_ROUTINE(0x10cde8, "getClosestVehicle__10AttractPedPf", calls, v0)
     }
 next:
     call.leave(a2, call.read<uint32_t>(call.reg(s0)));
-    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x580));
+    call.leave(v0, as<Vehicle>(call.reg(a2))->u_580);
     call.leave(a2, call.reg(a2) + 0x1d0);
     if (call.reg64(v0) == 0)
         goto counted;
@@ -1681,7 +1685,7 @@ player:
         call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dd4));
         call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(v1), call.reg(fp)));
         call.leave(v1, call.reg(v0) + call.reg(a1));
-        call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2018) + 0x10);
+        call.leave(a1, as<Vehicle>(call.reg(v1))->u_2018 + 0x10);
         if (call.callGuest(8, kIsIn, kChecked))
             return;
     }
@@ -2857,7 +2861,7 @@ notNear:
     f[2] = call.read<uint32_t>(call.sp());
     if (call.reg64(s2) == 0)
         goto noVehicle;
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x2c4);
+    f[0] = as<Vehicle>(call.reg(s2))->u_2c4;
     call.leave(at, 0x45c80000); // 6400.0f
     f[1] = call.reg(at);
     f[3] = call.read<uint32_t>(0x4f731c); // 1225.0f

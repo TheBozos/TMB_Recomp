@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""The game's records (classes) as typed structs, from the field census (decomp/core/census.cpp).
+
+    tools/tmb_decomp_records.py fields <Class> <census.txt>... > table.json    # the class's fields, for naming
+    tools/tmb_decomp_records.py apply decomp/src <census.txt>...                # structs from decomp/records/*.txt,
+                                                                                #   accesses rewritten to them
+
+A class is a list of instances (decomp/records/<Class>.txt's `instances` line: start, stride, count), so its fields
+are where the census saw its instances read and written, as offsets from each instance's start. decomp/README.md,
+"Typed state".
+"""
+import collections
+import glob
+import json
+import os
+import re
+import sys
+
+SITE = re.compile(r'\((?:call,\s*)?\(?call\.reg\((\w+)\)\s*\+\s*(0x[0-9a-f]+|\d+)u?\)?\s*[,)]')
+TYPED = re.compile(r'(?:call\.(read|write)|(ld|st))<(\w+)>\s*$')
+
+
+def census(paths):
+    sites = {}
+    for p in paths:
+        for line in open(p):
+            f = line.split()
+            key = (f[0].replace('\\', '/'), int(f[1]), int(f[2]), f[3])
+            s = sites.setdefault(key, {'size': int(f[4]), 'hits': 0, 'many': False, 'addresses': collections.Counter()})
+            s['hits'] += int(f[5])
+            s['many'] |= f[6] == 'many'
+            for x in f[7:]:
+                a, n = x.split(':')
+                s['addresses'][int(a, 16)] += int(n)
+    return sites
+
+
+class Source:
+    def __init__(self):
+        self.lines, self.routines = {}, {}
+
+    def text(self, f):
+        if f not in self.lines:
+            self.lines[f] = open(f, encoding='utf-8', newline='').read().replace('\r\n', '\n').split('\n')
+            self.routines[f] = [(i, m[1], m[2]) for i, t in enumerate(self.lines[f], 1)
+                                for m in [re.match(r'TMB_ROUTINE\((0x[0-9a-f]+), "([^"]+)"', t)] if m]
+        return self.lines[f]
+
+    def routine(self, f, line):
+        self.text(f)
+        r = None
+        for i, a, n in self.routines[f]:
+            if i <= line:
+                r = (a, n)
+        return r
+
+
+def spec(path):
+    s = {'fields': {}}
+    for line in open(path, encoding='utf-8'):
+        line = line.split('#')[0].rstrip()
+        if not line.strip():
+            continue
+        w = line.split(None, 3)
+        if w[0] == 'instances':
+            s['start'], s['stride'], s['count'] = int(w[1], 16), int(w[2], 16), int(w[3], 0)
+        elif w[0] == 'size':
+            s['size'] = int(w[1], 16)
+        else:  # <offset> <type> <name> [comment]
+            s['fields'][int(w[0], 16)] = (w[1], w[2], w[3] if len(w) > 3 else '')
+    s.setdefault('size', s['stride'])
+    return s
+
+
+def instance(s, a):
+    o = a - s['start']
+    if 0 <= o < s['stride'] * s['count'] and o % s['stride'] < s['size']:
+        return o // s['stride'], o % s['stride']
+    return None
+
+
+def fields(cls, paths):
+    s = spec(os.path.join('decomp', 'records', cls + '.txt'))
+    src = Source()
+    table = collections.defaultdict(lambda: {'sizes': collections.Counter(), 'types': collections.Counter(),
+                                             'routines': collections.Counter(), 'sites': 0, 'writes': 0})
+    for (f, line, col, rw), site in census(paths).items():
+        where = [instance(s, a) for a in site['addresses']]
+        if not where or None in where:
+            continue
+        text = src.text(f)[line - 1]
+        m = TYPED.search(text[:col - 1])
+        r = src.routine(f, line)
+        for k, off in set(where):
+            e = table[off]
+            e['sizes'][site['size']] += 1
+            if m:
+                e['types'][m[3]] += 1
+            if r:
+                e['routines'][r[1]] += 1
+            e['sites'] += 1
+            e['writes'] += rw == 'w'
+    out = []
+    for off in sorted(table):
+        e = table[off]
+        out.append({'offset': '0x%x' % off, 'sizes': dict(e['sizes']), 'types': dict(e['types']),
+                    'sites': e['sites'], 'writes': e['writes'], 'routines': [n for n, _ in e['routines'].most_common(8)]})
+    json.dump(out, sys.stdout, indent=1)
+
+
+
+
+SIZES = {'uint8_t': 1, 'int8_t': 1, 'uint16_t': 2, 'int16_t': 2, 'uint32_t': 4, 'int32_t': 4, 'float': 4,
+         'uint64_t': 8, 'int64_t': 8, 'uint8_t[16]': 16}
+UNSIGNED = {1: 'uint8_t', 2: 'uint16_t', 4: 'uint32_t', 8: 'uint64_t', 16: 'uint8_t[16]'}
+
+
+def size_of(t):
+    m = re.match(r'uint8_t\[(\d+)\]', t)
+    return int(m[1]) if m else SIZES[t]
+
+
+def layout(cls, s, sites, src):
+    """The class's fields: the spec's, then each offset the census saw accessed with one size (a name from its offset
+    until one is given), the largest first where they overlap."""
+    seen = collections.defaultdict(collections.Counter)
+    types = collections.defaultdict(collections.Counter)
+    for (f, line, col, rw), site in sites.items():
+        where = [instance(s, a) for a in site['addresses']]
+        if not where or None in where:
+            continue
+        m = TYPED.search(src.text(f)[line - 1][:col - 1])
+        for k, off in set(where):
+            seen[off][site['size']] += site['hits']
+            if m and SIZES.get(m[3]) == site['size']:
+                types[(off, site['size'])][m[3]] += site['hits']
+    declared = {}
+    h = os.path.join('decomp', 'src', 'records', cls + '.h')
+    if os.path.exists(h):
+        for m in re.finditer(r'^        (\w+) \w+;\s+// \+0x([0-9a-f]+)', open(h, encoding='utf-8').read(), re.M):
+            declared[int(m[2], 16)] = m[1]
+    fields = {}
+    for off, (t, name, note) in s['fields'].items():
+        fields[off] = (t, name, note)
+    taken = []
+    for off, (t, name, note) in fields.items():
+        taken.append((off, off + size_of(t)))
+    for off in sorted(seen, key=lambda o: (-max(seen[o]), o)):
+        n = max(seen[off])
+        if any(a < off + n and off < b for a, b in taken) or off + n > s['size'] or n not in UNSIGNED:
+            continue
+        ty = types[(off, n)].most_common(1)[0][0] if types[(off, n)] else UNSIGNED[n]
+        if SIZES.get(declared.get(off)) == n:  # the header's type stands (its accesses no longer say it)
+            ty = declared[off]
+        fields[off] = (ty, 'u_%x' % off, '')
+        taken.append((off, off + n))
+    return dict(sorted(fields.items()))
+
+
+def header(cls, s, fields):
+    out = ['// %s: the game\'s record, laid out as the game has it (offsets from an instance\'s start).' % cls,
+           '// Generated by tools/tmb_decomp_records.py from decomp/records/%s.txt: do not edit.' % cls,
+           '// u_<offset>: a field the routines reach whose meaning is not named yet.',
+           '#pragma once', '', '#include "tmb/decomp/guest.h"', '', '#include <cstddef>', '#include <cstdint>', '',
+           'namespace tmb::decomp::records', '{', '#pragma pack(push, 1)', '    struct %s' % cls, '    {']
+    at, pad = 0, 0
+    for off, (t, name, note) in fields.items():
+        if off > at:
+            out.append('        uint8_t pad%d[0x%x];' % (pad, off - at))
+            pad += 1
+        m = re.match(r'uint8_t\[(\d+)\]', t)
+        decl = ('uint8_t %s[%s];' % (name, m[1])) if m else '%s %s;' % (t, name)
+        out.append('        %-40s // +0x%x%s' % (decl, off, (' ' + note) if note else ''))
+        at = off + (int(m[1]) if m else SIZES[t])
+    if s['size'] > at:
+        out.append('        uint8_t pad%d[0x%x];' % (pad, s['size'] - at))
+    out += ['    };', '#pragma pack(pop)', '    static_assert(sizeof(%s) == 0x%x);' % (cls, s['size'])]
+    for off, (t, name, note) in fields.items():
+        out.append('    static_assert(offsetof(%s, %s) == 0x%x);' % (cls, name, off))
+    out += ['}', '']
+    return '\n'.join(out)
+
+
+def end_of_call(text, i):
+    depth = 0
+    while True:
+        c = text[i]
+        if c in '([{':
+            depth += 1
+        elif c in ')]}':
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+
+
+def rewrites(cls, s, fields, sites, src):
+    """(file, line, col) -> (start, end, new text) for every access the class's fields take."""
+    out = {}
+    for (f, line, col, rw), site in sites.items():
+        if site['many']:
+            continue
+        text = src.text(f)[line - 1]
+        m = TYPED.search(text[:col - 1])
+        a = SITE.match(text[col - 1:])
+        if not m or not a:
+            continue
+        ty, off = m[3], int(a[2], 0)
+        bases = {x - off for x in site['addresses']}
+        if not all(instance(s, b) and instance(s, b)[1] == 0 for b in bases):
+            continue
+        if off not in fields or SIZES.get(ty) != site['size']:
+            continue
+        ft, name, _ = fields[off]
+        if ft.startswith('uint8_t[') or SIZES.get(ft) != SIZES[ty]:
+            continue
+        lifted = m[2] is not None
+        start = m.start()
+        close = end_of_call(text, col - 1)
+        args = text[col:close]
+        target = 'as<%s>(call.reg(%s))->%s' % (cls, a[1], name)
+        read = (m[1] or m[2]) in ('read', 'ld')
+        if read:
+            new = target if ty == ft else 'std::bit_cast<%s>(%s)' % (ty, target)
+        else:
+            parts = split_args(args)
+            value = parts[-1].strip()
+            new = '%s = %s' % (target, value) if ty == ft else \
+                '%s = std::bit_cast<%s>(static_cast<%s>(%s))' % (target, ft, ty, value)
+        out[(f, line, col)] = (start, close + 1, new)
+    # A site inside another's call (a write's value read from the same record): the inner one only.
+    spans = collections.defaultdict(list)
+    for (f, line, col), (a, b, _) in out.items():
+        spans[(f, line)].append((a, b, col))
+    for (f, line), ss in spans.items():
+        for a, b, col in ss:
+            if any(a2 <= a and b <= b2 and (a2, b2) != (a, b) for a2, b2, _ in ss):
+                continue
+            if any(a <= a2 and b2 <= b and (a2, b2) != (a, b) for a2, b2, _ in ss):
+                del out[(f, line, col)]
+    return out
+
+
+def split_args(args):
+    parts, depth, cur = [], 0, ''
+    for c in args:
+        if c in '([{':
+            depth += 1
+        elif c in ')]}':
+            depth -= 1
+        if c == ',' and depth == 0:
+            parts.append(cur)
+            cur = ''
+        else:
+            cur += c
+    parts.append(cur)
+    return parts
+
+
+def apply(paths):
+    sites = census(paths)
+    src = Source()
+    total = collections.Counter()
+    edits = collections.defaultdict(dict)
+    for spec_path in sorted(glob.glob(os.path.join('decomp', 'records', '*.txt'))):
+        cls = os.path.splitext(os.path.basename(spec_path))[0]
+        s = spec(spec_path)
+        fields = layout(cls, s, sites, src)
+        os.makedirs(os.path.join('decomp', 'src', 'records'), exist_ok=True)
+        open(os.path.join('decomp', 'src', 'records', cls + '.h'), 'w', encoding='utf-8', newline='\n').write(
+            header(cls, s, fields))
+        for (f, line, col), e in rewrites(cls, s, fields, sites, src).items():
+            edits[f][(line, col)] = (cls, e)
+            total[cls] += 1
+    for f, es in edits.items():
+        raw = open(f, encoding='utf-8', newline='').read()
+        lines = raw.split('\n')  # each keeps its own '\r', if any: the file's line endings stay as they are
+        classes = set()
+        for (line, col), (cls, (start, end, new)) in sorted(es.items(), reverse=True):
+            t = lines[line - 1]
+            lines[line - 1] = t[:start] + new + t[end:]
+            classes.add(cls)
+        text = '\n'.join(lines)
+        for i, t in enumerate(lines):
+            if t.rstrip('\r') == '#include "symbols.h"':
+                cr = '\r' if t.endswith('\r') else ''
+                add = ['#include "records/%s.h"' % c for c in sorted(classes) if '"records/%s.h"' % c not in text]
+                add += [c for c in ['#include <bit>', 'using tmb::decomp::as;'] if c not in text]
+                add += ['using tmb::decomp::records::%s;' % c for c in sorted(classes)
+                        if 'using tmb::decomp::records::%s;' % c not in text]
+                lines[i + 1:i + 1] = [a + cr for a in add]
+                break
+        open(f, 'w', encoding='utf-8', newline='').write('\n'.join(lines))
+    print(dict(total))
+
+
+def rename(cls, names, paths):
+    """Names (lines `<offset> <type> <name> <comment>`) into decomp/records/<cls>.txt, the routines' `as<cls>(...)->u_<offset>`
+    renamed to them, the header regenerated."""
+    spec_path = os.path.join('decomp', 'records', cls + '.txt')
+    s = spec(spec_path)
+    new = {}
+    for p in names:
+        for line in open(p, encoding='utf-8'):
+            w = line.strip().split(None, 3)
+            if len(w) < 3 or not re.fullmatch(r'[0-9a-fA-F]+', w[0]):
+                continue
+            off, t, name = int(w[0], 16), w[1], w[2]
+            if name == 'u_%x' % off or not re.fullmatch(r'[A-Za-z_]\w*', name):
+                continue
+            new[off] = (t, name, w[3] if len(w) > 3 else '')
+    used = collections.Counter(n for _, n, _ in list(s['fields'].values()) + list(new.values()))
+    for off, (t, name, note) in list(new.items()):
+        if used[name] > 1:
+            new[off] = (t, '%s_%x' % (name, off), note)
+    sites = census(paths)
+    src = Source()
+    current = layout(cls, s, sites, src)
+    renames = {}
+    with open(spec_path, 'a', encoding='utf-8') as out:
+        for off, (t, name, note) in sorted(new.items()):
+            if off in s['fields'] or off not in current:
+                continue
+            old_t, old_name, _ = current[off]
+            # The type stays the header's: the rewritten accesses move the field's bits as that type (a word the code
+            # copies as uint32_t, named a float, would be converted by value).
+            if t != old_t:
+                note = ('(%s) ' % t) + note if note else '(%s)' % t
+                t = old_t
+            out.write('%x %s %s %s\n' % (off, t, name, note))
+            renames[old_name] = name
+    s = spec(spec_path)
+    fields = layout(cls, s, sites, src)
+    open(os.path.join('decomp', 'src', 'records', cls + '.h'), 'w', encoding='utf-8', newline='\n').write(
+        header(cls, s, fields))
+    pattern = re.compile(r'(as<%s>\(call\.reg\(\w+\)\)->)(u_[0-9a-f]+)\b' % cls)
+    n = 0
+    for f in sorted(glob.glob(os.path.join('decomp', 'src', '*.cpp'))):
+        raw = open(f, encoding='utf-8', newline='').read()
+        out, k = pattern.subn(lambda m: m[1] + renames.get(m[2], m[2]), raw)
+        if out != raw:
+            open(f, 'w', encoding='utf-8', newline='').write(out)
+            n += sum(1 for m in pattern.finditer(raw) if m[2] in renames)
+    print('%s: %d fields named, %d accesses renamed' % (cls, len(renames), n))
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'fields':
+        fields(sys.argv[2], sys.argv[3:])
+    elif sys.argv[1] == 'apply':
+        apply(sys.argv[2:])
+    elif sys.argv[1] == 'rename':  # rename <Class> <names.txt>,... <census.txt>...
+        rename(sys.argv[2], sys.argv[3].split(','), sys.argv[4:])

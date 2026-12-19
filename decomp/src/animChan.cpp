@@ -2755,7 +2755,7 @@ checkAfter:
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[21]));
     if (!bozo::fcond(ctx))
         goto evaluate;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, std::bit_cast<uint32_t>(as<animchannel>(call.reg(s0))->value));
     call.leave(v0, call.reg(v0) >> 20);
     call.leave64(a0, call.reg64(v0) & 0xfull);
     call.leave(v1, call.reg64(a0) < 0x5ull);

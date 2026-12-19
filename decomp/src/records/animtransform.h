@@ -13,7 +13,20 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct animtransform
     {
-        uint64_t headWords;                      // +0x0 node word (+0) and +4 as one doubleword for the id fields (type 17)
+        union
+        {
+            uint64_t headWords;                  // +0x0 node word (+0) and +4 as one doubleword for the id fields (type 17)
+            struct
+            {
+                uint8_t vpad0[0x4];
+                int16_t childCountLow;           // +0x4 childCount as skeletonTraverse reads it (a halfword)
+            };
+            struct
+            {
+                uint8_t vpad1[0x4];
+                uint32_t childCount;             // +0x4 children count (pushed from +0xd0, count - 1)
+            };
+        };
         uint32_t boundsWord;                     // +0x8 non-zero replaces the traversal's bounds word
         uint8_t pad0[0x4];
         int16_t weightChannel;                   // +0x10 channel holding the weight; -1 = weight 1.0
@@ -32,13 +45,23 @@ namespace tmb::decomp::records
         float translationY;                      // +0x34 translation y
         float translationZ;                      // +0x38 translation z
         uint8_t pad3[0x84];
-        uint64_t flags;                          // +0xc0 u16 +0xc0 animated flag; doubleword bits 16/17 select pre (+0x40) / post (+0x80) matrices
+        union
+        {
+            uint64_t flags;                      // +0xc0 u16 +0xc0 animated flag; doubleword bits 16/17 select pre (+0x40) / post (+0x80) matrices
+            struct
+            {
+                uint8_t vpad2[0x4];
+                uint32_t matrixIndex;            // +0xc4 index of its 0x40-byte matrix in the instance's matrices (animCharInstance +0xc)
+            };
+        };
         uint8_t pad4[0x4];
         uint32_t firstChild;                     // +0xcc first child hierhead*, stored to *next
     };
 #pragma pack(pop)
     static_assert(sizeof(animtransform) == 0xd0);
     static_assert(offsetof(animtransform, headWords) == 0x0);
+    static_assert(offsetof(animtransform, childCount) == 0x4);
+    static_assert(offsetof(animtransform, childCountLow) == 0x4);
     static_assert(offsetof(animtransform, boundsWord) == 0x8);
     static_assert(offsetof(animtransform, weightChannel) == 0x10);
     static_assert(offsetof(animtransform, angleChannel0) == 0x12);
@@ -54,5 +77,6 @@ namespace tmb::decomp::records
     static_assert(offsetof(animtransform, translationY) == 0x34);
     static_assert(offsetof(animtransform, translationZ) == 0x38);
     static_assert(offsetof(animtransform, flags) == 0xc0);
+    static_assert(offsetof(animtransform, matrixIndex) == 0xc4);
     static_assert(offsetof(animtransform, firstChild) == 0xcc);
 }

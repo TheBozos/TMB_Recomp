@@ -13,12 +13,20 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct Tex0Qword
     {
-        uint32_t tex0;                           // +0x0 TEX0 low word in the VU1 packet; halfword 0 its base pointer; invented name
+        union
+        {
+            uint32_t tex0;                       // +0x0 TEX0 low word in the VU1 packet; halfword 0 its base pointer; invented name
+            struct
+            {
+                uint16_t basePointer;            // +0x0 TEX0's base pointer, its low halfword
+            };
+        };
         uint8_t pad0[0x1c];
         uint64_t mipTbp;                         // +0x20 MIPTBP1 doubleword of mip bases
     };
 #pragma pack(pop)
     static_assert(sizeof(Tex0Qword) == 0x28);
+    static_assert(offsetof(Tex0Qword, basePointer) == 0x0);
     static_assert(offsetof(Tex0Qword, tex0) == 0x0);
     static_assert(offsetof(Tex0Qword, mipTbp) == 0x20);
 }

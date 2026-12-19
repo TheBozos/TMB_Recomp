@@ -13,7 +13,15 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct hierscale
     {
-        uint64_t word;                           // +0x0 node word doubleword (opcode 30); invented name (hierScaleNode)
+        union
+        {
+            uint64_t word;                       // +0x0 node word doubleword (opcode 30); invented name (hierScaleNode)
+            struct
+            {
+                uint8_t vpad0[0x4];
+                uint32_t boundsWord;             // +0x4 non-zero replaces the traversal's bounds word
+            };
+        };
         int16_t childCount;                      // +0x8 child count ("has scale": 0 skips the node)
         uint8_t pad0[0x2];
         uint32_t keepViews;                      // +0xc non-zero copies the view matrices unscaled
@@ -29,6 +37,7 @@ namespace tmb::decomp::records
 #pragma pack(pop)
     static_assert(sizeof(hierscale) == 0x30);
     static_assert(offsetof(hierscale, word) == 0x0);
+    static_assert(offsetof(hierscale, boundsWord) == 0x4);
     static_assert(offsetof(hierscale, childCount) == 0x8);
     static_assert(offsetof(hierscale, keepViews) == 0xc);
     static_assert(offsetof(hierscale, offsetX) == 0x10);

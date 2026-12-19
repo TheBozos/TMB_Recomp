@@ -2246,7 +2246,7 @@ weighed:
     call.leave(v0, call.reg(s3) + 0x7a00);
     if (call.reg64(s0) == 0)
         goto none;
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xc4));
+    call.leave(v1, as<animtransform>(call.reg(s1))->matrixIndex);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x30));
     call.leave(v1, call.reg(v1) << 6);
     call.leave(a1, call.read<uint16_t>((call.reg(s1) + 0xc0)));
@@ -2441,7 +2441,7 @@ output:
     call.leave(v0, as<animtransform>(call.reg(s1))->firstChild);
     call.leave64(v1, 0 | 0xfffcull);
     call.leave64(v1, call.reg64(v1) << 16);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<animtransform>(call.reg(s1))->childCount);
     call.write<uint32_t>(call.reg(s5), call.reg(v0));
     call.leave(a3, call.reg(a0) - 0x1);
     call.leave(v0, call.read<uint16_t>(sym::hdMatIdx));

@@ -22,3 +22,11 @@ instances 0 78 0
 68 uint32_t skeletonSet the skin set index passed to skeletonTraverse
 70 uint32_t tex0Lo first texture's TEX0 low word (texture regs at +0x70 + 0x30 i); particleParseTexture copies it
 74 uint32_t tex0Hi first texture's TEX0 high word (particleParseTexture)
+view 4 uint32_t vuData object's VU1 DMA data (ObjVuData*): DMA call address in pktAddVu1ObjAsm, vertex record in shadow code
+view c int16_t drawFlags hierTraverseAsm object: bits 0xc000 alpha (negative = alpha list), bit 0 draw without the cull test
+view e int16_t vu1Size hierTraverseAsm object: added to the scratchpad +0x2b8 running size
+view 28 float shade per-object value sent to VU1 by pktAddVu1Obj (UNPACK after the UV scroll); JunkyardAnimateRainfall writes the burn sky value
+view 40 float colorR colour multiplier r (pktAddVu1Obj obj +0x40..+0x4c); updateHealthBar sets it by health
+view 44 float colorG colour multiplier g (updateHealthBar)
+view 48 float colorB colour multiplier b (updateHealthBar)
+view 4c float colorScale colour w scale, times f20/f22 (pktAddVu1ObjAsm)

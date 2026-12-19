@@ -687,7 +687,7 @@ skyObject:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v1, call.sp() + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
-    call.write<uint32_t>(call.reg(a0) + 0x28, f[0]);
+    as<hierobject>(call.reg(a0))->shade = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.reg64(a1) != 0)
     {
         if (call.checkpoint(32, kSkyObject)) return;

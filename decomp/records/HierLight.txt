@@ -6,3 +6,4 @@ instances 0 40 0
 34 float colorG copied to the flare's +0x24
 38 float colorB copied to the flare's +0x28
 3c float facingBias the flare's +0x1c with a facing test
+view 4 uint8_t flareByte copied to the flare's +0x10

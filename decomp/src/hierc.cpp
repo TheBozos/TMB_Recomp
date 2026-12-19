@@ -1254,7 +1254,7 @@ TMB_ROUTINE(0x1d4210, "hierLightNode", calls, none)
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(flags << 25) >> 32) & 0x7ff);
     call.write<uint32_t>(flare + 0x2c, f[0]);
     call.write<uint32_t>(flare + 0xc, call.reg(v0));
-    call.leave(v1, call.read<uint8_t>(node + 4));
+    call.leave(v1, as<HierLight>(node)->flareByte);
     call.write<uint8_t>(flare + 0x10, static_cast<uint8_t>(call.reg(v1)));
     call.leave(a0, sdata->lensFlareListPtr + kFlareSize);
     call.leave(v0, sdata->lensFlareListIndex + 1);
@@ -1333,7 +1333,7 @@ TMB_ROUTINE(0x1d3ec8, "hierAnimTransNode", calls, v0)
             call.leave(v0, 0);
             return close();
         }
-        call.leave(v0, call.read<uint32_t>(node + 0xc4) << 6);
+        call.leave(v0, as<animtransform>(node)->matrixIndex << 6);
         call.leave(a0, as<animCharInstance>(call.reg(s2))->matrices);
         call.leave(v1, call.read<uint16_t>(node + 0xc0));
         call.leave(s2, call.reg(a0) + call.reg(v0));

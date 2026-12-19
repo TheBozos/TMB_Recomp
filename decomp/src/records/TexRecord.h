@@ -15,14 +15,33 @@ namespace tmb::decomp::records
     {
         uint32_t length;                         // +0x0 record length in bytes/4 (next = +(this>>2)*16); 0 ends the list
         uint32_t key;                            // +0x4 texture map key
-        uint64_t format;                         // +0x8 doubleword: id bits 0..15, base 16..31, psm 32..37, log2 w/h 40/44, flags 38/39; also read as u16 id
+        union
+        {
+            uint64_t format;                     // +0x8 doubleword: id bits 0..15, base 16..31, psm 32..37, log2 w/h 40/44, flags 38/39; also read as u16 id
+            struct
+            {
+                uint16_t id;                     // +0x8 texture id, the format doubleword's bits 0..15
+                uint16_t base;                   // +0xa vram base (u16 view of the format doubleword bits 16..31)
+            };
+        };
         uint8_t pad0[0x20];
-        uint64_t bitbltbuf;                      // +0x30 upload's BITBLTBUF (DBP bits 32..45); upload block = record + 0x20
+        union
+        {
+            uint64_t bitbltbuf;                  // +0x30 upload's BITBLTBUF (DBP bits 32..45); upload block = record + 0x20
+            struct
+            {
+                uint8_t vpad0[0x4];
+                uint16_t bitbltDbp;              // +0x34 DBP halfword of BITBLTBUF (texmActivateTextureAsm, via record + 0x10)
+            };
+        };
     };
 #pragma pack(pop)
     static_assert(sizeof(TexRecord) == 0x38);
     static_assert(offsetof(TexRecord, length) == 0x0);
     static_assert(offsetof(TexRecord, key) == 0x4);
     static_assert(offsetof(TexRecord, format) == 0x8);
+    static_assert(offsetof(TexRecord, id) == 0x8);
+    static_assert(offsetof(TexRecord, base) == 0xa);
     static_assert(offsetof(TexRecord, bitbltbuf) == 0x30);
+    static_assert(offsetof(TexRecord, bitbltDbp) == 0x34);
 }

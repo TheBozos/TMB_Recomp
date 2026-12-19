@@ -17,3 +17,6 @@ instances 0 d0 0
 38 float translationZ translation z
 c0 uint64_t flags u16 +0xc0 animated flag; doubleword bits 16/17 select pre (+0x40) / post (+0x80) matrices
 cc uint32_t firstChild first child hierhead*, stored to *next
+view 4 int16_t childCountLow childCount as skeletonTraverse reads it (a halfword)
+view 4 uint32_t childCount children count (pushed from +0xd0, count - 1)
+view c4 uint32_t matrixIndex index of its 0x40-byte matrix in the instance's matrices (animCharInstance +0xc)

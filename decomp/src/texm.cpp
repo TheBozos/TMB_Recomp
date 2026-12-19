@@ -704,7 +704,7 @@ count:
     {
         const uint32_t count = sdata->texmNumTextures + 1;
         call.leave(v1, 1000);
-        call.write<uint16_t>(call.reg(s4) + 0xa, 0);
+        as<TexRecord>(call.reg(s4))->base = 0;
         call.leave(v0, count);
         sdata->texmNumTextures = count;
         if (count != 1000)
@@ -719,7 +719,7 @@ counted:
     {
         const uint64_t d = as<TexRecord>(call.reg(s4))->format;
         call.leave(v0, 1);
-        call.leave(a0, call.read<uint16_t>(call.reg(s4) + 0x8));
+        call.leave(a0, as<TexRecord>(call.reg(s4))->id);
         call.move(t1, s4);
         call.leave(a1, 1u << ((d >> 40) & 0xf));
         call.leave(a2, 1u << ((d >> 44) & 0xf));
@@ -1505,7 +1505,7 @@ afterGetMaxTexId2:
     call.leave(v1, call.read<uint16_t>((call.reg(s1) + 8)));
     call.move(a0, s3);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint16_t>(call.reg(s1) + 8, call.reg(v1));
+    as<TexRecord>(call.reg(s1))->id = call.reg(v1);
     if (call.callGuest(8, kGetMaxTexId, kAfterGetMaxTexId3)) return;
 afterGetMaxTexId3:
     call.leave(v1, call.read<uint16_t>((call.reg(s1) + 8)));
@@ -1548,7 +1548,7 @@ afterMapInsertUnique2:
 afterDupMapInsertUnique:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x40));
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 0x14)));
-    call.write<uint16_t>(call.reg(s1) + 8, call.reg(v1));
+    as<TexRecord>(call.reg(s1))->id = call.reg(v1);
     call.leave64(a0, as<TexRecord>(call.reg(s1))->format);
 rebase:
     call.leave(v1, 0xffffffff);
@@ -1762,7 +1762,7 @@ afterGetMaxResAddr2:
 firstTexture:
     call.move(a0, s1);
     call.leave(v0, call.reg(v0) + call.reg(s3));
-    call.write<uint16_t>(call.reg(s0) + 0xa, call.reg(v0));
+    as<TexRecord>(call.reg(s0))->base = call.reg(v0);
     if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr1)) return;
 afterGetMaxTexAddr1:
     call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
@@ -1935,14 +1935,14 @@ afterSetMaxTexId3:
 laterTexture:
     call.move(a0, s2);
     call.leave(v0, call.reg(v0) + call.reg(s4));
-    call.write<uint16_t>(call.reg(s0) + 0xa, call.reg(v0));
+    as<TexRecord>(call.reg(s0))->base = call.reg(v0);
     if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr3)) return;
 afterGetMaxTexAddr3:
     call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
     call.leave(v0, call.reg(v0) - call.reg(s4));
     call.move(a0, s1);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint16_t>(call.reg(s0) + 0xa, call.reg(v1));
+    as<TexRecord>(call.reg(s0))->base = call.reg(v1);
     if (call.callGuest(8, kGetMaxTexAddr, kAfterGetMaxTexAddr4)) return;
 afterGetMaxTexAddr4:
     call.leave(v1, call.read<uint16_t>((call.reg(s0) + 0xa)));
@@ -1994,7 +1994,7 @@ afterGetMaxTexId4:
     call.move(a0, s1);
     call.leave(a1, call.read<uint16_t>(sym::nextFileResVramAddr_722));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint16_t>(call.reg(s0) + 8, call.reg(v1));
+    as<TexRecord>(call.reg(s0))->id = call.reg(v1);
     sdata->texHeadLast_718 = call.reg(s0);
     if (call.callGuest(8, kSetMaxResAddr, kAfterSetMaxResAddr5)) return;
 afterSetMaxResAddr5:
@@ -2826,7 +2826,7 @@ image:
     call.leave(t2, call.reg(t2) << 16);
     call.leave(t3, call.reg(t3) << 16);
     call.leave(a2, call.reg(s2) << 16);
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 0xa))));
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(as<TexRecord>(call.reg(s0))->base)));
     call.leave(t2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t2)) >> 16));
     call.leave(t3, static_cast<uint32_t>(static_cast<int32_t>(call.reg(t3)) >> 16));
     call.leave64(a3, call.reg64(a3) & 0x3full);

@@ -4,3 +4,6 @@ instances 0 38 0
 4 uint32_t key texture map key
 8 uint64_t format doubleword: id bits 0..15, base 16..31, psm 32..37, log2 w/h 40/44, flags 38/39; also read as u16 id
 30 uint64_t bitbltbuf upload's BITBLTBUF (DBP bits 32..45); upload block = record + 0x20
+view 8 uint16_t id texture id, the format doubleword's bits 0..15
+view a uint16_t base vram base (u16 view of the format doubleword bits 16..31)
+view 34 uint16_t bitbltDbp DBP halfword of BITBLTBUF (texmActivateTextureAsm, via record + 0x10)

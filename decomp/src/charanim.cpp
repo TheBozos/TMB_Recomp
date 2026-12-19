@@ -263,7 +263,7 @@ checkWeight:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0xe8));
     if (bozo::fcond(ctx))
         goto popNext;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xc4));
+    call.leave(v0, as<animtransform>(call.reg(s1))->matrixIndex);
     call.leave(a0, as<animCharInstance>(call.reg(s4))->matrices);
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v1, call.read<uint16_t>((call.reg(s1) + 0xc0)));
@@ -461,11 +461,11 @@ afterMathfMulMatrix6:
     call.move(a1, s1);
     if (call.callGuest(8, kAnimationClearDirty, kAfterAnimationClearDirty)) return;
 afterAnimationClearDirty:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(v0, as<animtransform>(call.reg(s1))->childCount);
     call.leave(a0, call.reg(s1) + 0xcc);
     if (call.reg64(v0) == 0)
         goto afterSkeletonPush2;
-    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s1) + 4))));
+    call.leave64(a1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s1))->childCountLow))));
     goto push;
 copyParent:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0xd0));

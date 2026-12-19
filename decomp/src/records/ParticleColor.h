@@ -13,9 +13,17 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct ParticleColor
     {
-        uint32_t rgba;                           // +0x0 colour sequence map entry (colorSequenceMap + 4 * index), RGBA bytes; loadColors reads the word
+        union
+        {
+            uint32_t rgba;                       // +0x0 colour sequence map entry (colorSequenceMap + 4 * index), RGBA bytes; loadColors reads the word
+            struct
+            {
+                uint8_t red;                     // +0x0 red byte read alone by linePacketInit (+3 alpha as well)
+            };
+        };
     };
 #pragma pack(pop)
     static_assert(sizeof(ParticleColor) == 0x4);
+    static_assert(offsetof(ParticleColor, red) == 0x0);
     static_assert(offsetof(ParticleColor, rgba) == 0x0);
 }

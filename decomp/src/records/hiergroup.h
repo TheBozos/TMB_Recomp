@@ -15,7 +15,15 @@ namespace tmb::decomp::records
     {
         uint32_t word;                           // +0x0 node word (type 1); top bits 0x2c0000 (0x380000 in hdcar) mean pass without a sphere test
         uint32_t boundsWord;                     // +0x4 non-zero replaces the traversal's bounds word (s4)
-        uint32_t childInfo;                      // +0x8 low 16 bits the child count, bit 16 the cull test, bit 18 always visible
+        union
+        {
+            uint32_t childInfo;                  // +0x8 low 16 bits the child count, bit 16 the cull test, bit 18 always visible
+            struct
+            {
+                uint16_t childCount;             // +0x8 children (td, tod, dbs)
+                uint16_t flags;                  // +0xa flags: masked with g_dbsDisableNodeMask; shadow code sets bit 2 (|4)
+            };
+        };
         float radiusSq;                          // +0xc second sphere value passed to hdSphereTest / hdHatSphereTestAsm (dummyGroup gets 100 = 10^2)
         uint8_t pad0[0xc];
         float radius;                            // +0x1c bounding sphere radius (centre +0x10); also the cs root's radius for the grid corners
@@ -25,7 +33,9 @@ namespace tmb::decomp::records
     static_assert(sizeof(hiergroup) == 0x24);
     static_assert(offsetof(hiergroup, word) == 0x0);
     static_assert(offsetof(hiergroup, boundsWord) == 0x4);
+    static_assert(offsetof(hiergroup, childCount) == 0x8);
     static_assert(offsetof(hiergroup, childInfo) == 0x8);
+    static_assert(offsetof(hiergroup, flags) == 0xa);
     static_assert(offsetof(hiergroup, radiusSq) == 0xc);
     static_assert(offsetof(hiergroup, radius) == 0x1c);
     static_assert(offsetof(hiergroup, firstChild) == 0x20);

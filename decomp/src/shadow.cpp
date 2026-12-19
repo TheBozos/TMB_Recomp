@@ -48,7 +48,7 @@ TMB_ROUTINE(0x15e320, "shadowRestoreVp__7Vehicle", calls, none)
         if (call.reg64(a1) == 0)
             return;
         const uint32_t slot = as<Vehicle>(call.reg(a2))->playerIndex;
-        call.leave(a1, call.read<uint32_t>(call.reg(a1) + 4));
+        call.leave(a1, as<hierobject>(call.reg(a1))->vuData);
         const uint32_t offset = static_cast<uint32_t>(bozo::mult(call.ctx->hi, call.ctx->lo, slot, kSlotSize));
         call.leave(v0, sym::shadowVpCopy);
         call.leave(a0, 0x13);
@@ -150,7 +150,7 @@ TMB_ROUTINE(0x15de98, "shadowInit__7Vehicle", calls, none)
         goto done;
     call.leave(v1, as<Vehicle>(call.reg(a2))->playerIndex);
     call.leave(v0, 0x250000);
-    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 4));
+    call.leave(a1, as<hierobject>(call.reg(a1))->vuData);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
     call.leave(v0, call.reg(v0) + 0x5cb0);
     // shadowVpCopy;
@@ -186,7 +186,7 @@ afterReport:
 markRecord:
     call.leave(v0, call.read<uint16_t>((call.reg(a1) + 0xa)));
     call.leave64(v0, call.reg64(v0) | 0x4ull);
-    call.write<uint16_t>(call.reg(a1) + 0xa, call.reg(v0));
+    as<hiergroup>(call.reg(a1))->flags = call.reg(v0);
     call.leave64(ra, call.read<uint64_t>(call.sp()));
 done:
     call.leave(sp, call.sp() + 0x10);
@@ -264,7 +264,7 @@ afterDbGetCSForModel:
     call.leave(v1, call.reg(v1) + 0x61b0);
     // shadow2ndCopy;
     call.write<uint32_t>(call.reg(v0), call.reg(a2));
-    call.leave(a1, call.read<uint32_t>(call.reg(a2) + 4));
+    call.leave(a1, as<hierobject>(call.reg(a2))->vuData);
     call.leave(a2, 0x13);
     call.leave(a0, call.reg(a0) + call.reg(v1));
 nextQuad:
@@ -296,7 +296,7 @@ afterHierSetCsDrawMe:
 afterMathfUnitMatrix:
     call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0xa)));
     call.leave64(v0, call.reg64(v0) | 0x4ull);
-    call.write<uint16_t>(call.reg(s1) + 0xa, call.reg(v0));
+    as<hiergroup>(call.reg(s1))->flags = call.reg(v0);
 done:
     return finish();
 }
@@ -611,7 +611,7 @@ checkPlayer:
     call.leave(s2, call.reg(s2) + 0x14);
     if (call.reg64(s6) == 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s6) + 4));
+    call.leave(v0, as<hierobject>(call.reg(s6))->vuData);
     call.leave(a0, 1);
     call.leave(v1, as<Vehicle>(call.reg(s0))->steepContact);
     call.write<uint32_t>(call.sp() + 0x70, call.reg(a0));

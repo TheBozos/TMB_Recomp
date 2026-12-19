@@ -10594,7 +10594,7 @@ colorLoop:
     f[0] = bozo::ps2f::fromInt(f[0]);
     call.write<uint32_t>(call.reg(a3) + 0xc, f[0]);
 colorRgb:
-    call.leave(v0, call.read<uint8_t>(call.reg(a2)));
+    call.leave(v0, as<ParticleColor>(call.reg(a2))->red);
     call.leave(t2, call.reg(t2) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(t2)) < static_cast<int64_t>(call.reg64(colorCount)));
     f[0] = call.reg(v0);

@@ -13,7 +13,15 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct HierLight
     {
-        uint64_t flags;                          // +0x0 doubleword: bits 32+33 add a lens flare, 35 facing test, 39 no facing, bits 7..17 to the flare +0xc
+        union
+        {
+            uint64_t flags;                      // +0x0 doubleword: bits 32+33 add a lens flare, 35 facing test, 39 no facing, bits 7..17 to the flare +0xc
+            struct
+            {
+                uint8_t vpad0[0x4];
+                uint8_t flareByte;               // +0x4 copied to the flare's +0x10
+            };
+        };
         float flareSize;                         // +0x8 copied to the flare's +0x2c
         uint8_t pad0[0x24];
         float colorR;                            // +0x30 copied to the flare's +0x20
@@ -24,6 +32,7 @@ namespace tmb::decomp::records
 #pragma pack(pop)
     static_assert(sizeof(HierLight) == 0x40);
     static_assert(offsetof(HierLight, flags) == 0x0);
+    static_assert(offsetof(HierLight, flareByte) == 0x4);
     static_assert(offsetof(HierLight, flareSize) == 0x8);
     static_assert(offsetof(HierLight, colorR) == 0x30);
     static_assert(offsetof(HierLight, colorG) == 0x34);

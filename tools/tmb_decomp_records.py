@@ -57,7 +57,7 @@ class Source:
 
 
 def spec(path):
-    s = {'fields': {}, 'members': [], 'arrays': [], 'window': False}
+    s = {'fields': {}, 'members': [], 'arrays': [], 'window': False, 'views': []}
     for line in open(path, encoding='utf-8'):
         line = line.split('#')[0].rstrip()
         if not line.strip():
@@ -76,6 +76,9 @@ def spec(path):
         elif w[0] == 'array':  # array <offset> <type> <name> <count>: a table of one type, indexed
             o, t, rest = w[1], w[2], w[3].split()
             s['arrays'].append((int(o, 16), t, rest[0], int(rest[1], 0)))
+        elif w[0] == 'view':  # view <offset> <type> <name> [comment]: other bytes' reading inside a wider field
+            rest = w[3].split(None, 1)
+            s['views'].append((int(w[1], 16), w[2], rest[0], rest[1] if len(rest) > 1 else ''))
         elif w[0] == 'window':  # its fields are reached from any register into it (not only from its start)
             s['window'] = True
         else:  # <offset> <type> <name> [comment]
@@ -153,7 +156,7 @@ def members(s):
 LAYOUTS = {}  # class -> (spec, fields), for the paths into members
 
 
-def resolve(cls, rel):
+def resolve(cls, rel, size=None):
     """The access path to the byte offset rel in cls (`grip`, `pov[2]`, `vehicles[3].grip`), its template (indexes
     blanked: the same for every element) and its leaf type; None where no field starts there."""
     s, fields = LAYOUTS[cls]
@@ -164,10 +167,13 @@ def resolve(cls, rel):
     for o, c, count, name in s['members']:
         n = LAYOUTS[c][0]['size']
         if o <= rel < o + count * n:
-            sub = resolve(c, (rel - o) % n)
+            sub = resolve(c, (rel - o) % n, size)
             return sub and ('%s[%d].%s' % (name, (rel - o) // n, sub[0]), '%s[].%s' % (name, sub[1]), sub[2])
-    if rel in fields and not fields[rel][0].startswith('uint8_t['):
+    if rel in fields and not fields[rel][0].startswith('uint8_t[') and (size is None or SIZES[fields[rel][0]] == size):
         return fields[rel][1], fields[rel][1], fields[rel][0]
+    for o, t, name, _ in s.get('views', []):  # a narrower (or wider) reading of the same bytes
+        if o == rel and (size is None or SIZES[t] == size):
+            return name, name, t
     return None
 
 
@@ -225,7 +231,7 @@ def header(cls, s, fields):
            'namespace tmb::decomp::records', '{', '#pragma pack(push, 1)', '    struct %s' % cls, '    {']
     for c in sorted({c for _, c, _, _ in s['members']}):
         out.insert(out.index('#include <cstddef>') - 1, '#include "%s.h"' % c)
-    at, pad = 0, 0
+    at, pad, vpad = 0, 0, 0
     items = [(off, (t, name, note)) for off, (t, name, note) in fields.items()]
     items += [(o, ('member', name, '%s[%d]' % (c, count))) for o, c, count, name in s['members']]
     items += [(o, ('member', name, '%s[%d]' % (t, count))) for o, t, name, count in s['arrays']]
@@ -240,13 +246,37 @@ def header(cls, s, fields):
             continue
         m = re.match(r'uint8_t\[(\d+)\]', t)
         decl = ('uint8_t %s[%s];' % (name, m[1])) if m else '%s %s;' % (t, name)
-        out.append('        %-40s // +0x%x%s' % (decl, off, (' ' + note) if note else ''))
-        at = off + (int(m[1]) if m else SIZES[t])
+        width = int(m[1]) if m else SIZES[t]
+        inside = [v for v in s.get('views', []) if off <= v[0] and v[0] + SIZES[v[1]] <= off + width]
+        if not inside:
+            out.append('        %-40s // +0x%x%s' % (decl, off, (' ' + note) if note else ''))
+        else:  # the field, and other readings of its bytes (a word's halves, a doubleword's words)
+            out += ['        union', '        {', '            %-36s // +0x%x%s' % (decl, off, (' ' + note) if note else '')]
+            groups = []
+            for v in sorted(inside):
+                for g in groups:
+                    if all(v[0] >= x[0] + SIZES[x[1]] for x in g):
+                        g.append(v)
+                        break
+                else:
+                    groups.append([v])
+            for g in groups:
+                out += ['            struct', '            {']
+                vat = off
+                for o, vt, vname, vnote in g:
+                    if o > vat:
+                        out.append('                uint8_t vpad%d[0x%x];' % (vpad, o - vat))
+                        vpad += 1
+                    out.append('                %-32s // +0x%x%s' % ('%s %s;' % (vt, vname), o, (' ' + vnote) if vnote else ''))
+                    vat = o + SIZES[vt]
+                out.append('            };')
+            out.append('        };')
+        at = off + width
     if s['size'] > at:
         out.append('        uint8_t pad%d[0x%x];' % (pad, s['size'] - at))
     out += ['    };', '#pragma pack(pop)', '    static_assert(sizeof(%s) == 0x%x);' % (cls, s['size'])]
     for off, name in sorted([(o, n) for o, (t, n, _) in fields.items()] + [(o, n) for o, _, _, n in s['members']] +
-                            [(o, n) for o, _, n, _ in s['arrays']]):
+                            [(o, n) for o, _, n, _ in s['arrays']] + [(o, n) for o, _, n, _ in s.get('views', [])]):
         out.append('    static_assert(offsetof(%s, %s) == 0x%x);' % (cls, name, off))
     out += ['}', '']
     return '\n'.join(out)
@@ -489,18 +519,30 @@ def typed(types_paths, fields_paths, paths):
             if len(w) < 4 or w[0].startswith('#') or not re.fullmatch(r'(0x)?[0-9a-fA-F]+', w[1]) or w[2] not in SIZES:
                 continue
             off = int(w[1], 16)
-            if off not in declared[w[0]] and re.fullmatch(r'[A-Za-z_]\w*', w[3]):
-                declared[w[0]][off] = (w[2], w[3], w[4].strip() if len(w) > 4 else '')
+            if re.fullmatch(r'[A-Za-z_]\w*', w[3]) and not any(t == w[2] for t, _, _ in declared[w[0]].get(off, [])):
+                declared[w[0]].setdefault(off, []).append((w[2], w[3], w[4].strip() if len(w) > 4 else ''))
     existing = {os.path.splitext(os.path.basename(x))[0] for x in glob.glob(os.path.join('decomp', 'records', '*.txt'))}
     for cls, fs in declared.items():
         if cls in existing and 'heap record' not in open(os.path.join('decomp', 'records', cls + '.txt'), encoding='utf-8').read():
             continue  # a record of its own already: its fields stand
-        taken, keep = [], {}
-        for off, (t, name, note) in sorted(fs.items(), key=lambda kv: (-SIZES[kv[1][0]], kv[0])):
-            if any(a < off + SIZES[t] and off < b for a, b in taken) or name in {v[1] for v in keep.values()}:
+        taken, keep, views = [], {}, []
+        every = sorted(((off, e) for off, es in fs.items() for e in es), key=lambda x: (-SIZES[x[1][0]], x[0]))
+        names = set()
+        for off, (t, name, note) in every:
+            if any(a < off + SIZES[t] and off < b for a, b in taken) or name in names:
                 continue
             keep[off] = (t, name, note)
+            names.add(name)
             taken.append((off, off + SIZES[t]))
+        for off, (t, name, note) in every:  # the others, inside one kept field: its other readings
+            if off in keep and SIZES[keep[off][0]] == SIZES[t]:
+                continue  # the same bytes at the same width: the kept field (a bit_cast where the type differs)
+            if name in names:
+                name = name + {1: 'Byte', 2: 'Half', 4: 'Word', 8: 'Dword'}[SIZES[t]]
+            if name in names or not any(a <= off and off + SIZES[t] <= b for a, b in taken):
+                continue
+            views.append((off, t, name, note))
+            names.add(name)
         size = max(o + SIZES[t] for o, (t, _, _) in keep.items())
         size = (size + 3) & ~3
         with open(os.path.join('decomp', 'records', cls + '.txt'), 'w', encoding='utf-8') as out:
@@ -509,6 +551,8 @@ def typed(types_paths, fields_paths, paths):
             out.write('instances 0 %x 0\n' % size)
             for off, (t, name, note) in sorted(keep.items()):
                 out.write('%x %s %s %s\n' % (off, t, name, note))
+            for off, t, name, note in sorted(views):
+                out.write('view %x %s %s %s\n' % (off, t, name, note))
     for spec_path in sorted(glob.glob(os.path.join('decomp', 'records', '*.txt'))):
         cls = os.path.splitext(os.path.basename(spec_path))[0]
         sp = spec(spec_path)
@@ -540,7 +584,7 @@ def typed(types_paths, fields_paths, paths):
             continue
         ty = m[3]
         off = (int(a[2], 0) if a[2] else 0) + k
-        r = resolve(cls, off)
+        r = resolve(cls, off, site['size'])
         if not r or SIZES.get(ty) != site['size'] or SIZES.get(r[2]) != SIZES.get(ty):
             skipped['field'] += 1
             continue

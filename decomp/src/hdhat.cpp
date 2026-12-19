@@ -2017,7 +2017,7 @@ checkWeight:
     call.leave(v0, call.reg(s2) - 0x33d0);
     if (call.reg64(s0) == 0)
         goto noValues;
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xc4));
+    call.leave(v1, as<animtransform>(call.reg(s1))->matrixIndex);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x30));
     call.leave(v1, call.reg(v1) << 6);
     call.leave(a1, call.read<uint16_t>((call.reg(s1) + 0xc0)));

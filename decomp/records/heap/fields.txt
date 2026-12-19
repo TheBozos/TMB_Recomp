@@ -451,3 +451,7 @@ PickupPointFile 0x0 uint32_t version pickup point file (.pkp, read to 0x900000) 
 PickupPointFile 0x4 uint32_t count number of 20-byte records from +8
 SkidMarksMatrix 0x0 uint64_t row skid marks node (game skidMarksNode, id 0x1edd): 9 quadwords read with ld128 (128-bit) and copied to skidBuffer
 ReadBuf 0x50008 uint32_t size ring buffer header (after 0x50000 data bytes) +8 the data size; updateMpegMovieDecoding passes it to the demuxer
+animchannel 0x0 uint32_t modeWord the key count (low halfword) with the before-start/after-end modes (bits 16..23), read whole
+Tex0Qword 0x0 uint16_t basePointer TEX0's base pointer, its low halfword
+TexRecord 0x8 uint16_t id texture id, the format doubleword's bits 0..15
+animtransform 0x4 int16_t childCountLow childCount as skeletonTraverse reads it (a halfword)

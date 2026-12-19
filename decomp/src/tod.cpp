@@ -2,9 +2,11 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "records/HierHeadRef.h"
+#include "records/hiergroup.h"
 #include "records/hierhead.h"
 using tmb::decomp::as;
 using tmb::decomp::records::HierHeadRef;
+using tmb::decomp::records::hiergroup;
 using tmb::decomp::records::hierhead;
 #include "smalldata.h"
 #include <bit>
@@ -596,7 +598,7 @@ TMB_ROUTINE(0x1f8468, "todSetSkyEntry__FP9_hierhead", calls, none)
         call.leave(a3, (call.reg(a1) >> 7) & 0x7ff);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(a3), drw_kTodSkySize));
         call.leave(v1, call.reg(t4) + 0x1480);
-        call.leave(a1, call.read<uint16_t>(sky + 8));
+        call.leave(a1, as<hiergroup>(sky)->childCount);
         call.move(t3, t4);
         call.leave(a2, 0);
         call.leave(v0, call.reg(v0) + call.reg(v1));

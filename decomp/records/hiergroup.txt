@@ -6,3 +6,5 @@ instances 0 24 0
 c float radiusSq second sphere value passed to hdSphereTest / hdHatSphereTestAsm (dummyGroup gets 100 = 10^2)
 1c float radius bounding sphere radius (centre +0x10); also the cs root's radius for the grid corners
 20 uint32_t firstChild first child hierhead*; the rest pushed from +0x24, count u16 +8
+view 8 uint16_t childCount children (td, tod, dbs)
+view a uint16_t flags flags: masked with g_dbsDisableNodeMask; shadow code sets bit 2 (|4)

@@ -13,14 +13,38 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct hierobject
     {
-        uint64_t word;                           // +0x0 node word read as a doubleword (id bits 18..31 tested via mask 0xfffc0000, printed bits); dbsTraverse opcode 0
-        uint64_t flags;                          // +0x8 flags doubleword: dbsTraverse sets bit 43 (0x8000<<28) or clears bit 43 by the +0x30.. slots
+        union
+        {
+            uint64_t word;                       // +0x0 node word read as a doubleword (id bits 18..31 tested via mask 0xfffc0000, printed bits); dbsTraverse opcode 0
+            struct
+            {
+                uint8_t vpad0[0x4];
+                uint32_t vuData;                 // +0x4 object's VU1 DMA data (ObjVuData*): DMA call address in pktAddVu1ObjAsm, vertex record in shadow code
+            };
+        };
+        union
+        {
+            uint64_t flags;                      // +0x8 flags doubleword: dbsTraverse sets bit 43 (0x8000<<28) or clears bit 43 by the +0x30.. slots
+            struct
+            {
+                uint8_t vpad1[0x4];
+                int16_t drawFlags;               // +0xc hierTraverseAsm object: bits 0xc000 alpha (negative = alpha list), bit 0 draw without the cull test
+                int16_t vu1Size;                 // +0xe hierTraverseAsm object: added to the scratchpad +0x2b8 running size
+            };
+        };
         float posX;                              // +0x10 position x (shadowUpdate writes the car position; shadowRestoreVp clears)
         float posY;                              // +0x14 position y
         float posZ;                              // +0x18 position z
         float radius;                            // +0x1c bound sphere radius (sphere +0x10); under 2000.0 selects the VU0 0x808 micro call
         uint64_t vuOffsets;                      // +0x20 doubleword copied into the VU1 header (pktAddVu1ObjAsm)
-        uint64_t vuWords;                        // +0x28 doubleword copied with its halves swapped into the VU1 header
+        union
+        {
+            uint64_t vuWords;                    // +0x28 doubleword copied with its halves swapped into the VU1 header
+            struct
+            {
+                float shade;                     // +0x28 per-object value sent to VU1 by pktAddVu1Obj (UNPACK after the UV scroll); JunkyardAnimateRainfall writes the burn sky value
+            };
+        };
         int16_t chanOffsetX;                     // +0x30 animation channel index (negative = none); dbsTraverse slot 0, pkta offset x
         int16_t chanOffsetY;                     // +0x32 animation channel index; dbsTraverse slot 1, pkta offset y
         int16_t chanColorR;                      // +0x34 channel index for colour x/r (pkta); dbsTraverse slot 2
@@ -29,7 +53,17 @@ namespace tmb::decomp::records
         int16_t chanColorA;                      // +0x3a channel index for colour w/a (scaled); dbsTraverse slot 5
         int16_t matrixIndex;                     // +0x3c index into the char instance's matrix list (pkta, fp bit 10); dbsTraverse slot 6
         uint8_t pad0[0x2];
-        uint8_t color[16];                       // +0x40 colour quadword copied into the VU1 header (ld128)
+        union
+        {
+            uint8_t color[16];                   // +0x40 colour quadword copied into the VU1 header (ld128)
+            struct
+            {
+                float colorR;                    // +0x40 colour multiplier r (pktAddVu1Obj obj +0x40..+0x4c); updateHealthBar sets it by health
+                float colorG;                    // +0x44 colour multiplier g (updateHealthBar)
+                float colorB;                    // +0x48 colour multiplier b (updateHealthBar)
+                float colorScale;                // +0x4c colour w scale, times f20/f22 (pktAddVu1ObjAsm)
+            };
+        };
         int16_t textureIds;                      // +0x50 texture index array (u16 each, count at +0x5a) walked by the texmActivateTextureAsm loop and the mip tag loop
         uint8_t pad1[0x8];
         int16_t lightCount;                      // +0x5a number of 48-byte lights from +0x70
@@ -43,12 +77,16 @@ namespace tmb::decomp::records
 #pragma pack(pop)
     static_assert(sizeof(hierobject) == 0x78);
     static_assert(offsetof(hierobject, word) == 0x0);
+    static_assert(offsetof(hierobject, vuData) == 0x4);
     static_assert(offsetof(hierobject, flags) == 0x8);
+    static_assert(offsetof(hierobject, drawFlags) == 0xc);
+    static_assert(offsetof(hierobject, vu1Size) == 0xe);
     static_assert(offsetof(hierobject, posX) == 0x10);
     static_assert(offsetof(hierobject, posY) == 0x14);
     static_assert(offsetof(hierobject, posZ) == 0x18);
     static_assert(offsetof(hierobject, radius) == 0x1c);
     static_assert(offsetof(hierobject, vuOffsets) == 0x20);
+    static_assert(offsetof(hierobject, shade) == 0x28);
     static_assert(offsetof(hierobject, vuWords) == 0x28);
     static_assert(offsetof(hierobject, chanOffsetX) == 0x30);
     static_assert(offsetof(hierobject, chanOffsetY) == 0x32);
@@ -58,6 +96,10 @@ namespace tmb::decomp::records
     static_assert(offsetof(hierobject, chanColorA) == 0x3a);
     static_assert(offsetof(hierobject, matrixIndex) == 0x3c);
     static_assert(offsetof(hierobject, color) == 0x40);
+    static_assert(offsetof(hierobject, colorR) == 0x40);
+    static_assert(offsetof(hierobject, colorG) == 0x44);
+    static_assert(offsetof(hierobject, colorB) == 0x48);
+    static_assert(offsetof(hierobject, colorScale) == 0x4c);
     static_assert(offsetof(hierobject, textureIds) == 0x50);
     static_assert(offsetof(hierobject, lightCount) == 0x5a);
     static_assert(offsetof(hierobject, skeleton) == 0x64);

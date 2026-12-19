@@ -1,9 +1,11 @@
 // TMB decompilation: texa. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "records/Tex0Qword.h"
+#include "records/TexRecord.h"
 #include <bit>
 using tmb::decomp::as;
 using tmb::decomp::records::Tex0Qword;
+using tmb::decomp::records::TexRecord;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
@@ -192,7 +194,7 @@ activate:
     bozo::innerCall(call.ram, call.ctx, call.rt, 8, 0x1fba84);
     goto markUsed;
 residentMarked:
-    call.write<uint16_t>(call.reg(a1), call.reg(v1));
+    as<Tex0Qword>(call.reg(a1))->basePointer = call.reg(v1);
     if (call.reg64(t4) != 0)
         goto mipsResident;
     {
@@ -236,7 +238,7 @@ mipSlotTaken:
     tmb::decomp::lifted::st128(call, call.reg(a3), &call.ctx->r[t9]);
     call.leave64(t6, call.reg64(t6) | call.reg64(v1));
     call.write<uint32_t>(call.reg(a3) + 4, call.reg(t3));
-    call.write<uint16_t>(call.reg(t3) + 0x24, call.reg(t6));
+    as<TexRecord>(call.reg(t3) - 0x10)->bitbltDbp = call.reg(t6);
     call.leave(a3, call.reg(a3) + 0x10);
     call.write<uint32_t>(call.reg(a2) + 8, call.reg(a3));
 mipNext:
@@ -348,7 +350,7 @@ slotTaken:
     call.leave(t3, call.reg(t3) + 0x10);
     tmb::decomp::lifted::ld128(call, (call.reg(s0) + 0xf0), &call.ctx->r[t8]);
     tmb::decomp::lifted::st128(call, call.reg(t2), &call.ctx->r[t8]);
-    call.write<uint16_t>(call.reg(t3) + 0x24, call.reg(t6));
+    as<TexRecord>(call.reg(t3) - 0x10)->bitbltDbp = call.reg(t6);
     call.leave64(t4, call.reg64(t4) & 0x7ull);
     call.write<uint32_t>(call.reg(t2) + 4, call.reg(t3));
     call.leave(t2, call.reg(t2) + 0x10);

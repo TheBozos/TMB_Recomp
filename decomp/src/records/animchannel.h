@@ -13,17 +13,24 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct animchannel
     {
-        int16_t keyCount;                        // +0x0 key count (low halfword); read as a word for the after-end mode in bits 20..23 (+2 bits 0..3 the before-start mode)
-        uint8_t pad0[0x2];
+        union
+        {
+            float value;                         // +0x0 one animation channel value (element of animCharInstance +4 array); invented name
+            struct
+            {
+                int16_t keyCount;                // +0x0 key count (low halfword); read as a word for the after-end mode in bits 20..23 (+2 bits 0..3 the before-start mode)
+            };
+        };
         uint16_t outputIndex;                    // +0x4 index into the output block's values
-        uint8_t pad1[0x2];
+        uint8_t pad0[0x2];
         float firstKeyTime;                      // +0x8 keys from +8, animkey 0x14 bytes each
-        uint8_t pad2[0xc];
+        uint8_t pad1[0xc];
         float firstKeyValue;                     // +0x18 key 0's value (+8 + 0x10); read at +0x18 + 0x14 * n for key n
     };
 #pragma pack(pop)
     static_assert(sizeof(animchannel) == 0x1c);
     static_assert(offsetof(animchannel, keyCount) == 0x0);
+    static_assert(offsetof(animchannel, value) == 0x0);
     static_assert(offsetof(animchannel, outputIndex) == 0x4);
     static_assert(offsetof(animchannel, firstKeyTime) == 0x8);
     static_assert(offsetof(animchannel, firstKeyValue) == 0x18);

@@ -3,9 +3,11 @@
 #include "symbols.h"
 #include "records/Vu1ObjData.h"
 #include "records/hierhead.h"
+#include "records/hierobject.h"
 #include "records/hierswitch.h"
 using tmb::decomp::records::Vu1ObjData;
 using tmb::decomp::records::hierhead;
+using tmb::decomp::records::hierobject;
 using tmb::decomp::records::hierswitch;
 #include "records/ShellInfo.h"
 using tmb::decomp::records::ShellInfo;
@@ -1157,7 +1159,7 @@ L_13c21c:
     call.leave(v0, as<Hud>(call.reg(s0))->healthBar);
     call.leave(at, 0x3f000000); // 0.5f
     f[2] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x4));
+    call.leave(v0, as<hierobject>(call.reg(v0))->vuData);
     f[0] = bozo::fsub(ctx, f[0], f[3]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[20]));
     call.leave(v0, call.reg(v0) + 0x20);
@@ -1168,9 +1170,9 @@ L_13c21c:
         goto L_13c268;
     call.leave(v0, as<Hud>(call.reg(s0))->healthBar);
     f[0] = call.read<uint32_t>(0x4f8148); // 0.7f
-    call.write<uint32_t>(call.reg(v0) + 0x48, f[21]);
-    call.write<uint32_t>(call.reg(v0) + 0x44, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x40, f[21]);
+    as<hierobject>(call.reg(v0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
+    as<hierobject>(call.reg(v0))->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<hierobject>(call.reg(v0))->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
     goto afterHierSetSwitch3;
 L_13c268:
     call.leave(at, 0x3e800000); // 0.25f
@@ -1180,17 +1182,17 @@ L_13c268:
     if (!bozo::fcond(ctx))
         goto L_13c298;
     f[0] = call.read<uint32_t>(0x4f814c); // 0.7f
-    call.write<uint32_t>(call.reg(v0) + 0x48, f[21]);
-    call.write<uint32_t>(call.reg(v0) + 0x44, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x40, f[0]);
+    as<hierobject>(call.reg(v0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
+    as<hierobject>(call.reg(v0))->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<hierobject>(call.reg(v0))->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     goto afterHierSetSwitch3;
 L_13c298:
     f[0] = call.read<uint32_t>(0x4f8150); // 0.11f
     f[1] = call.read<uint32_t>(0x4f8154); // 0.7f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    call.write<uint32_t>(call.reg(v0) + 0x48, f[21]);
-    call.write<uint32_t>(call.reg(v0) + 0x40, f[1]);
-    call.write<uint32_t>(call.reg(v0) + 0x44, f[21]);
+    as<hierobject>(call.reg(v0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
+    as<hierobject>(call.reg(v0))->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
+    as<hierobject>(call.reg(v0))->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[21]));
     if (!bozo::fcond(ctx))
         goto afterHierSetSwitch3;
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount))
@@ -1306,7 +1308,7 @@ L_13c3e4:
     call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
     call.leave(at, 0x3f000000); // 0.5f
     f[2] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x4));
+    call.leave(v0, as<hierobject>(call.reg(v0))->vuData);
     f[0] = bozo::fsub(ctx, f[0], f[3]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[20]));
     call.leave(v0, call.reg(v0) + 0x20);
@@ -1317,9 +1319,9 @@ L_13c3e4:
         goto L_13c430;
     call.leave(v0, as<Hud>(call.reg(s0))->enemyHealthBar);
     f[0] = call.read<uint32_t>(0x4f815c); // 0.7f
-    call.write<uint32_t>(call.reg(v0) + 0x48, f[4]);
-    call.write<uint32_t>(call.reg(v0) + 0x44, f[0]);
-    call.write<uint32_t>(call.reg(v0) + 0x40, f[4]);
+    as<hierobject>(call.reg(v0))->colorB = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
+    as<hierobject>(call.reg(v0))->colorG = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
+    as<hierobject>(call.reg(v0))->colorR = std::bit_cast<float>(static_cast<uint32_t>(f[4]));
     goto L_13c4b4;
 L_13c430:
     call.leave(at, 0x3e800000); // 0.25f
@@ -5079,7 +5081,7 @@ healthNotKind6:
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<hierobject>(call.reg(s1))->vuData);
     call.leave(a0, call.reg(a0) + 0x20);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -5119,7 +5121,7 @@ turboNotKind6:
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<hierobject>(call.reg(s1))->vuData);
     call.leave(a0, call.reg(a0) + 0x20);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -5159,7 +5161,7 @@ energyNotKind6:
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<hierobject>(call.reg(s1))->vuData);
     call.leave(a0, call.reg(a0) + 0x20);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));
@@ -5199,7 +5201,7 @@ enemyNotKind6:
     call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
     call.leave(v1, 0x1a0000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<hierobject>(call.reg(s1))->vuData);
     call.leave(a0, call.reg(a0) + 0x20);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(v1));

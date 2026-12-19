@@ -11,6 +11,7 @@
 #include "records/PtrFilePair.h"
 #include "records/PtrFileTail.h"
 #include "records/animCharInstance.h"
+#include "records/animchannel.h"
 #include "records/animtransform.h"
 #include "records/hiergroup.h"
 #include "records/hierhead.h"
@@ -33,6 +34,7 @@ using tmb::decomp::records::PtrFile;
 using tmb::decomp::records::PtrFilePair;
 using tmb::decomp::records::PtrFileTail;
 using tmb::decomp::records::animCharInstance;
+using tmb::decomp::records::animchannel;
 using tmb::decomp::records::animtransform;
 using tmb::decomp::records::hiergroup;
 using tmb::decomp::records::hierhead;
@@ -1273,7 +1275,7 @@ afterVisit5:
     goto push;
 opcode17:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x58));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xc4));
+    call.leave(v1, as<animtransform>(call.reg(s1))->matrixIndex);
     call.leave(a1, as<animCharInstance>(call.reg(v0))->matrices);
     call.leave(a0, call.reg(v0) + 4);
     call.leave(v1, call.reg(v1) << 6);
@@ -1286,7 +1288,7 @@ opcode17:
     call.leave(v0, as<animCharInstance>(call.reg(a0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(v1))->value);
     as<animtransform>(call.reg(s2))->angle0 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel1:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->angleChannel1))));
@@ -1298,7 +1300,7 @@ channel1:
     }
     call.leave(v0, as<animCharInstance>(call.reg(a0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(v1))->value);
     as<animtransform>(call.reg(s2))->angle1 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel2:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->angleChannel2))));
@@ -1310,7 +1312,7 @@ channel2:
     }
     call.leave(v0, as<animCharInstance>(call.reg(a0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(v1))->value);
     as<animtransform>(call.reg(s2))->angle2 = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel3:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->moveChannel0))));
@@ -1322,7 +1324,7 @@ channel3:
     }
     call.leave(v0, as<animCharInstance>(call.reg(a0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(v1))->value);
     as<animtransform>(call.reg(s2))->translationX = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel4:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->moveChannel1))));
@@ -1334,7 +1336,7 @@ channel4:
     }
     call.leave(v0, as<animCharInstance>(call.reg(a0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(v1))->value);
     as<animtransform>(call.reg(s2))->translationY = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 channel5:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<animtransform>(call.reg(s2))->moveChannel2))));
@@ -1346,7 +1348,7 @@ channel5:
     }
     call.leave(v0, as<animCharInstance>(call.reg(a0) - 0x4)->channelValues);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v1));
+    f[0] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(v1))->value);
     as<animtransform>(call.reg(s2))->translationZ = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
 animMatrix:
     f[1] = std::bit_cast<uint32_t>(as<animtransform>(call.reg(s2))->angle0);
@@ -1445,7 +1447,7 @@ afterMathfMulMatrixTP3x32:
         if (call.callGuest(8, target, kAfterVisit6)) return;
     }
 afterVisit6:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<animtransform>(call.reg(s2))->childCount);
     call.leave(v0, as<animtransform>(call.reg(s2))->firstChild);
     call.leave(a2, call.reg(v1) - 0x1);
     call.write<uint32_t>(call.sp() + 0x130, call.reg(v0));

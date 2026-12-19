@@ -1,10 +1,12 @@
 // TMB decompilation: pkta. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "records/animCharInstance.h"
+#include "records/animchannel.h"
 #include "records/hierobject.h"
 #include <bit>
 using tmb::decomp::as;
 using tmb::decomp::records::animCharInstance;
+using tmb::decomp::records::animchannel;
 using tmb::decomp::records::hierobject;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
@@ -208,7 +210,7 @@ TMB_ROUTINE(0x1eaae8, "pktAddVu1ObjAsm", calls, none)
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     goto callTag;
 objectAddress:
-    call.leave(v0, call.read<uint32_t>(call.reg(s5) + 4));
+    call.leave(v0, as<hierobject>(call.reg(s5))->vuData);
     call.leave(t6, 0x6c030000);
 callTag:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eab44))
@@ -325,7 +327,7 @@ offsets:
     call.leave(v1, as<animCharInstance>(call.reg(t0) - 0x4)->channelValues);
     call.leave(t4, call.reg(t4) << 2);
     call.leave(t4, call.reg(v1) + call.reg(t4));
-    f[1] = call.read<uint32_t>(call.reg(t4));
+    f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(t4))->value);
 offsetY:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eac80))
         call.write<uint32_t>(call.reg(a1) + 0x10, f[1]);
@@ -335,7 +337,7 @@ offsetY:
         goto storeOffsetY;
     call.leave(v1, as<animCharInstance>(call.reg(t0) - 0x4)->channelValues);
     call.leave(t4, call.reg(v1) + call.reg(t4));
-    f[1] = call.read<uint32_t>(call.reg(t4));
+    f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(t4))->value);
 storeOffsetY:
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1eaca4))
         call.write<uint32_t>(call.reg(a1) + 0x14, f[1]);
@@ -352,7 +354,7 @@ color:
         goto scale;
     f[3] = f[20];
 scale:
-    f[4] = call.read<uint32_t>(call.reg(s5) + 0x4c);
+    f[4] = std::bit_cast<uint32_t>(as<hierobject>(call.reg(s5))->colorScale);
     tmb::decomp::lifted::ld128(call, (call.reg(s5) + 0x40), &call.ctx->r[t2]);
     f[5] = bozo::fmul(ctx, f[4], f[3]);
     call.leave(a2, call.reg(a2) + 3);
@@ -369,7 +371,7 @@ scale:
     call.leave(t5, call.reg(v0) + call.reg(t5));
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto colorG;
-    f[1] = call.read<uint32_t>(call.reg(t5));
+    f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(t5))->value);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead0c))
         call.write<uint32_t>(call.reg(a1) + 0x20, f[1]);
 colorG:
@@ -378,7 +380,7 @@ colorG:
     call.leave(t5, call.reg(v0) + call.reg(t5));
     if (static_cast<int64_t>(call.reg64(t2)) < 0)
         goto colorB;
-    f[1] = call.read<uint32_t>(call.reg(t5));
+    f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(t5))->value);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead24))
         call.write<uint32_t>(call.reg(a1) + 0x24, f[1]);
 colorB:
@@ -387,7 +389,7 @@ colorB:
     call.leave(t5, call.reg(v0) + call.reg(t5));
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto colorA;
-    f[1] = call.read<uint32_t>(call.reg(t5));
+    f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(t5))->value);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead3c))
         call.write<uint32_t>(call.reg(a1) + 0x28, f[1]);
 colorA:
@@ -395,7 +397,7 @@ colorA:
     if (static_cast<int64_t>(call.reg64(t2)) < 0)
         goto tint;
     call.leave(t5, call.reg(v0) + call.reg(t5));
-    f[1] = call.read<uint32_t>(call.reg(t5));
+    f[1] = std::bit_cast<uint32_t>(as<animchannel>(call.reg(t5))->value);
     f[4] = bozo::fmul(ctx, f[1], f[3]);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ead54))
         call.write<uint32_t>(call.reg(a1) + 0x2c, f[4]);

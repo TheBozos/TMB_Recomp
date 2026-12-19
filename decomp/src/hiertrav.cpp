@@ -447,7 +447,7 @@ afterSkeletonTraverse:
         ctx->pc = 0x1d5448;
         bozo_vu0_callms(call.ram, call.ctx, call.rt, 0x278);
     }
-    call.leave64(fp, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s5) + 0xc))));
+    call.leave64(fp, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->drawFlags))));
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5450))
         call.leave(sp, 0 + 0);
     call.write<uint64_t>(call.reg(s0) + 0x268, call.reg64(gp));
@@ -474,7 +474,7 @@ objectFlags:
     call.leave(t1, 1);
     call.leave(t3, call.read<uint32_t>(call.reg(s0) + 0x38));
     call.leave(t1, call.reg(t1) << (call.reg(v0) & 31u));
-    call.leave64(t4, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s5) + 0xe))));
+    call.leave64(t4, static_cast<uint64_t>(static_cast<int16_t>(std::bit_cast<uint16_t>(as<hierobject>(call.reg(s5))->vu1Size))));
     if (call.reg64(t3) == 0)
         goto objectDraw;
     call.leave(v0, call.read<uint8_t>((call.reg(t3) + 0xe)));
@@ -964,7 +964,7 @@ afterHierAnimTransNode:
     call.leave64(t3, call.reg64(s3) & 0xffffull);
     call.leave(t6, 0xc);
     if (call.reg64(t0) == 0) { if (call.checkpoint(32, kPopStack)) { return; } goto popStack; }
-    call.leave(a1, call.read<uint32_t>(call.reg(s5) + 4));
+    call.leave(a1, as<animtransform>(call.reg(s5))->childCount);
     call.leave64(t7, bozo::mult(ctx->hi, ctx->lo, call.reg(t6), call.reg(t3)));
     call.leave(t4, call.reg(s5) + 0xd0);
     if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5aa0))
@@ -1111,7 +1111,7 @@ afterHierScaleNode:
     call.leave64(t3, call.reg64(s3) & 0xffffull);
     call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x50));
     call.leave(t4, call.reg(s5) + 0x30);
-    call.leave(t1, call.read<uint32_t>(call.reg(s5) + 4));
+    call.leave(t1, as<hierscale>(call.reg(s5))->boundsWord);
     call.leave(t0, call.reg(t0) + 1);
     call.leave(a1, call.reg(a1) - 0x1);
     call.leave(t3, call.reg(t3) + 1);

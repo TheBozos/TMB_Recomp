@@ -154,7 +154,7 @@ int main(int argc, char **argv)
     d.setFunctions(tmb_function_table, tmb_function_count, tmb_resume_table, tmb_resume_count);
     // The decompiled routines (decomp/README.md) over the recompiled ones they replace, once the generated tables are
     // known; each is an external of the generated code like the port's overrides.
-    tmb::decomp::install(d.runtime(), registry);
+    tmb::decomp::install(d.runtime(), registry, opt.elf);
     // The port's native scene records, which the game's calls change outside RAM: the check rolls them back.
     tmb::decomp::addNativeState({[rt = &d.runtime()] { return std::shared_ptr<void>(std::make_shared<tmb::scene::Scene>(tmb::scene::get(rt))); },
                                  [rt = &d.runtime()](const std::shared_ptr<void> &s) { tmb::scene::get(rt) = *static_cast<tmb::scene::Scene *>(s.get()); }});

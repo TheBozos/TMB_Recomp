@@ -225,7 +225,10 @@ endif()
 # float unit must not fuse or reorder anything there.
 add_library(tmb_decomp OBJECT ${TMB_DECOMP_SOURCES})
 target_include_directories(tmb_decomp PUBLIC "${CMAKE_SOURCE_DIR}/decomp/include" "${CMAKE_SOURCE_DIR}/runtime")
-target_link_libraries(tmb_decomp PUBLIC bozo_port bozo_libs bozo_runtime_core)
+# BozoEngine's shared library decomps (its docs/specs/shared-decomp.md): the binder (bozo_decomp) and the routines,
+# an OBJECT library (bozo_decomp_lib) whose static registrations must be linked into each program itself (an object
+# library's objects reach only the targets linking it directly).
+target_link_libraries(tmb_decomp PUBLIC bozo_port bozo_libs bozo_runtime_core bozo_decomp)
 target_compile_options(tmb_decomp PRIVATE -Wall -ffp-contract=off -frounding-math)
 add_dependencies(tmb_decomp tmb_generated)
 # The lifted routines (decomp/src/lifted, tools/tmb_decomp_lift.py) are the generated code's statements: built as it is.
@@ -249,7 +252,7 @@ endif()
 
 add_executable(tmb-headless bozo/tmb_headless.cpp)
 tmb_native_manifest(tmb-headless)
-target_link_libraries(tmb-headless PRIVATE tmb_runtime tmb_decomp tmb_generated bozo_host bozo_netplay)
+target_link_libraries(tmb-headless PRIVATE tmb_runtime tmb_decomp tmb_generated bozo_host bozo_netplay bozo_decomp_lib)
 bozo_add_invites(tmb-headless) # online play's invite codes: wyrmyon's bridge beside the program
 target_compile_definitions(tmb-headless PRIVATE TMB_PORT_VERSION="${tmb_port_version}")
 if(NOT TMB_SAME_BUILD)
@@ -350,7 +353,7 @@ endif()
 if(TMB_WINDOW)
     add_executable(tmb bozo/tmb_window.cpp)
     tmb_native_manifest(tmb)
-    target_link_libraries(tmb PRIVATE tmb_runtime tmb_decomp tmb_generated bozo_host bozo_app bozo_netplay_ui)
+    target_link_libraries(tmb PRIVATE tmb_runtime tmb_decomp tmb_generated bozo_host bozo_app bozo_netplay_ui bozo_decomp_lib)
     bozo_add_invites(tmb)
     target_compile_definitions(tmb PRIVATE TMB_PORT_VERSION="${tmb_port_version}")
     if(NOT TMB_SAME_BUILD)

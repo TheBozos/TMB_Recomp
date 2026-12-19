@@ -18,6 +18,14 @@ A function the lifter cannot write that way (a jump through a register that is n
 recompiler, a syscall, a delay slot that touches ra...) is left recompiled and listed with the reason.
 --only <list>: a file of addresses (one per line, 0x...), the functions to lift; --leaves: only those with no call,
 no jump and no checkpoint.
+
+A function one of BozoEngine's shared library routines binds (its masked signature, BozoEngine's
+docs/specs/shared-decomp.md: the same scan as bozo::decomp::bindShared, through the engine's tools/decomp_sig.py, over
+the routines of its runtime/decomp/lib/) is not lifted: it is listed in <decomp dir>/src/lifted/shared.cpp
+(TMB_SHARED, its resume labels, TMB_SHARED_WAITS), with the generated code's bozo_tail_call sites and native patch
+sites, and decomp/core/install.cpp binds the engine's routine there (bindShared on the ELF's own bytes, which must
+give exactly this list). --engine <dir>: BozoEngine's tree (default: the pinned release, BozoEngine/ in the
+repository); --no-shared: lift them all, as before.
 """
 import argparse
 import re
@@ -267,6 +275,61 @@ CALLEE = re.compile(r'_0x([0-9a-f]+)\(rdram|(?:bozo_call_indirect|bozo_tail_call
                     r'|checkpoint\(rdram, ctx, rt, 8, 0x([0-9a-f]+)u')
 
 
+# ---- BozoEngine's shared library routines (docs/specs/shared-decomp.md) ---------------------------------------------
+SHARED_ROUTINE = re.compile(r'SHARED_ROUTINE\(\s*(\w+)\s*,\s*SHARED_SIG\(\s*0x([0-9a-fA-F]+)ull\s*,\s*0x([0-9a-fA-F]+)\s*\)\s*,'
+                            r'\s*(\w+)\s*,\s*(\w+)\s*,\s*(?:"(\w*)"|nullptr)\s*\)')
+SHARED_RESUMES = re.compile(r'SHARED_RESUMES\(\s*(\w+)\s*,([^;]*)\);')
+SHARED_NATIVE = re.compile(r'SHARED_NATIVE\(\s*(\w+)\s*,([^;]*)\);')
+SHARED_WAITS = re.compile(r'SHARED_WAITS\(\s*(\w+)\s*\)')
+REF_LETTER = {'global': 'g', 'hi': 'h', 'gp': 'p', 'callee': 'c', 'tail': 't', 'label': 'l'}
+
+
+class SharedLibrary:
+    """The engine's shared routines (runtime/decomp/lib/*.cpp, read as the registry has them: SHARED_ROUTINE's name,
+    signature and reference kinds, SHARED_RESUMES, SHARED_NATIVE, SHARED_WAITS), and the binder's rules
+    (runtime/decomp/bind.cpp's bindShared) over the ELF's original image."""
+
+    def __init__(self, engine, elf):
+        sys.path.insert(0, str(engine / 'tools'))
+        import decomp_sig
+        self.sig = decomp_sig
+        self.image, _ = decomp_sig.load_elf(str(elf))
+        self.by_sig = defaultdict(list)
+        for f in sorted((engine / 'runtime' / 'decomp' / 'lib').glob('*.cpp')):
+            text = f.read_text(encoding='utf-8')
+            routines = {}
+            for m in SHARED_ROUTINE.finditer(text):
+                r = {'name': m.group(1), 'kinds': m.group(6), 'resumes': [], 'native': [], 'waits': False}
+                routines[m.group(1)] = r
+                self.by_sig[(int(m.group(2), 16), int(m.group(3), 16))].append(r)
+            for m in SHARED_RESUMES.finditer(text):
+                routines[m.group(1)]['resumes'] = [int(x, 16) for x in re.findall(r'0x([0-9a-fA-F]+)', m.group(2))]
+            for m in SHARED_NATIVE.finditer(text):
+                routines[m.group(1)]['native'] = [int(x, 16) for x in re.findall(r'0x([0-9a-fA-F]+)', m.group(2))]
+            for m in SHARED_WAITS.finditer(text):
+                routines[m.group(1)]['waits'] = True
+        if not self.by_sig:
+            raise SystemExit(f'no shared routines in {engine / "runtime" / "decomp" / "lib"}')
+
+    def bind(self, start, size, patched):
+        """The shared routine that binds the function at [start, start + size), or None (bindShared's rules)."""
+        try:
+            s = self.sig.scan(self.image, start, size)
+        except ValueError:
+            return None
+        found = self.by_sig.get((s.hash, s.length))
+        if not found or len(found) > 1 or not s.complete:  # two routines with one signature: neither binds
+            return None
+        r = found[0]
+        if not self.image.gp and any(kind == 'gp' for kind, _, _ in s.refs):
+            return None
+        if r['kinds'] is not None and ''.join(REF_LETTER[kind] for kind, _, _ in s.refs) != r['kinds']:
+            return None
+        if any(start <= p < start + s.length and p - start not in r['native'] for p in patched):
+            return None
+        return r
+
+
 def waiting(bodies, primitives):
     """The functions whose calls can reach a primitive (the generated code's direct calls and tail jumps; calls through a
     register are not seen: tools/tmb_decomp_waits.txt names those found by a check's fault)."""
@@ -291,6 +354,8 @@ def main():
     ap.add_argument('decomp', type=Path)
     ap.add_argument('--only', type=Path)
     ap.add_argument('--leaves', action='store_true')
+    ap.add_argument('--engine', type=Path, default=Path(__file__).resolve().parent.parent / 'BozoEngine')
+    ap.add_argument('--no-shared', action='store_true')
     a = ap.parse_args()
 
     # What the generated code does not run as the game's code: BozoEngine's stubs (its libraries, the kernel) and the
@@ -343,6 +408,15 @@ def main():
     # (A stub's own body is the game's original, which BozoEngine's library replaces: malloc's WaitSema is not made.)
     waits = waiting({start: body for _, start, _, body in functions if start not in stubs}, primitives) | primitives
 
+    # The generated code's native patch sites (bozo_native_instruction) and bozo_tail_call sites (the function's entry,
+    # the target): BindOptions::patched and tailCallSites.
+    patched, tail_sites = set(), set()
+    for _, start, _, body in functions:
+        patched |= {int(x, 16) for x in re.findall(r'bozo_native_instruction\(rdram, ctx, rt, 0x([0-9a-f]+)u', body)}
+        tail_sites |= {(start, int(x, 16)) for x in re.findall(r'bozo_tail_call\(rdram, ctx, rt, 0x([0-9a-f]+)u', body)}
+    library = None if a.no_shared else SharedLibrary(a.engine, a.elf)
+    shared = []
+
     groups, skipped, counts = defaultdict(list), [], defaultdict(int)
     if True:
         for symbol, start, end, body in functions:
@@ -356,6 +430,13 @@ def main():
                 skipped.append((start, symbol, 'excluded (tools/tmb_decomp_exclude.txt)'))
                 continue
             text, kind = lift(symbol, start, body)
+            bound = library.bind(start, end - start, patched) if library and not replaced and only is None else None
+            if bound is not None:
+                # BozoEngine's routine binds here (install.cpp): not lifted. Its kind and its waits are the generated
+                # code's, as a lifted routine's would be (the check runs it the same way).
+                waits_here = start in waits or bound['waits'] or (text is not None and ('innerCall' in text or 'bozo_jump' in text))
+                shared.append((start, end - start, symbol, kind if text is not None else 'calls', bound, waits_here))
+                continue
             if text is not None and replaced:
                 # Its entry is the port's; its labels are bound (a stop inside runs on in the lifted routine).
                 text += f'\nTMB_PORT_ORIGINAL(0x{start:x});'
@@ -384,10 +465,41 @@ def main():
             body.append(text)
         body.append('}')
         (lifted_dir / f'{name}.cpp').write_text('\n'.join(body) + '\n', encoding='utf-8', newline='\n')
+    write_shared(lifted_dir / 'shared.cpp', shared, tail_sites, patched)
     (lifted_dir / 'NOT_LIFTED.txt').write_text(
         ''.join(f'0x{s:06x} {sym}: {why}\n' for s, sym, why in sorted(skipped)), encoding='utf-8', newline='\n')
     print(f'lifted {counts["leaf"] + counts["calls"]} routines ({counts["leaf"]} leaves, {counts["calls"]} with calls, '
-          f'{counts["waits"]} of them TMB_WAITS) into {len(groups)} files; {len(skipped)} left recompiled ({lifted_dir / "NOT_LIFTED.txt"})')
+          f'{counts["waits"]} of them TMB_WAITS) into {len(groups)} files; {len(shared)} bound to BozoEngine\'s shared routines '
+          f'({lifted_dir / "shared.cpp"}); {len(skipped)} left recompiled ({lifted_dir / "NOT_LIFTED.txt"})')
+
+
+def write_shared(path, shared, tail_sites, patched):
+    """src/lifted/shared.cpp: what install.cpp's bindShared must find (TMB_SHARED: the entry, the extent, the symbol, the
+    generated code's kind; TMB_SHARED_RESUMES: the routine's labels as game addresses, which tools/tmb_overrides_list.py
+    makes externals like TMB_RESUMES), the bozo_tail_call sites in those functions and the native patch sites."""
+    lines = ['// TMB decompilation: the functions BozoEngine\'s shared library routines bind (tools/tmb_decomp_lift.py;',
+             '// decomp/README.md, "Shared library routines"). Generated: install.cpp binds them (bindShared on the ELF), and',
+             '// stops if its bindings are not exactly these.',
+             '#include "tmb/decomp/routine.h"', '', 'namespace', '{']
+    for start, size, symbol, kind, r, waits in sorted(shared):
+        lines.append(f'TMB_SHARED(0x{start:x}, 0x{size:x}, "{symbol}", {kind}, "{r["name"]}");')
+        if r['resumes']:
+            lines.append(f'TMB_SHARED_RESUMES(0x{start:x}, ' + ', '.join(f'0x{start + o:x}u' for o in r['resumes']) + ');')
+        if waits:
+            lines.append(f'TMB_SHARED_WAITS(0x{start:x});')
+    lines.append('}')
+    spans = [(start, start + size) for start, size, *_ in shared]
+    inside = lambda pc: any(s <= pc < e for s, e in spans)  # noqa: E731
+    tails = sorted(t for t in tail_sites if any(s == t[0] for s, _ in spans))
+    sites = sorted(p for p in patched if inside(p))
+    lines += ['', 'namespace tmb::decomp', '{',
+              '    // The bozo_tail_call sites of those functions (the function\'s entry, the target): BindOptions::tailCallSites.',
+              '    const SharedSite kSharedTailCalls[] = {' + ', '.join(f'{{0x{s:x}, 0x{t:x}}}' for s, t in tails) + ('' if tails else '{0, 0}') + '};',
+              f'    const size_t kSharedTailCallCount = {len(tails)};',
+              '    // The native patch sites inside them (bozo_native_instruction): BindOptions::patched.',
+              '    const uint32_t kSharedPatched[] = {' + ', '.join(f'0x{p:x}' for p in sites) + ('' if sites else '0') + '};',
+              f'    const size_t kSharedPatchedCount = {len(sites)};', '}']
+    path.write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':

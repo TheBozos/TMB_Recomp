@@ -72,14 +72,4 @@ TMB_ROUTINE(0x1000b0, "_exit", calls, none)
 }
 
 TMB_WAITS(0x1000b0);
-// _root
-TMB_ROUTINE(0x1000b8, "_root", calls, none)
-{
-    TMB_LIFTED;
-    BZ_D(3) = bozo::sx32(BZ_W(0) + 0x23u);
-    ctx->pc = 0x1000bcu; bozo_syscall(rdram, ctx, rt, 0x0u);
-    call.jumpGuest(0x1000c0u); return; // falls through
-}
-
-TMB_WAITS(0x1000b8);
 }

@@ -3,6 +3,7 @@
 #include "tmb/decomp/blocks.h"
 #include "tmb_original.h"
 
+#include "bozo/decomp/shared.h"
 #include "bozo/ee/dispatcher.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/port.h"
@@ -17,6 +18,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -33,6 +36,9 @@ extern const size_t tmb_external_count;
 // The main image's generated functions (the recompiler's tmb_table.cpp).
 extern const BozoFunctionEntry tmb_function_table[];
 extern const size_t tmb_function_count;
+// Every generated function's range (the recompiler's tmb_table.cpp): the candidates BozoEngine's shared routines bind at.
+extern const BozoResumeEntry tmb_resume_table[];
+extern const size_t tmb_resume_count;
 
 namespace tmb::decomp
 {
@@ -80,6 +86,74 @@ namespace tmb::decomp
         void finish(const Call &call)
         {
             call.ctx->pc = call.ctx->r[31].uw[0];
+        }
+
+        // ---- BozoEngine's shared library routines (its docs/specs/shared-decomp.md) ---------------------------------
+        // Bound like any routine (TMB_SHARED, install below); each runs through bozo::decomp::Call, whose port hooks are
+        // TMB's own Call machinery: the same checkpoints, guest calls (on the check's copies too), jumps and tail calls
+        // as a lifted routine makes.
+        SharedExpect *g_sharedExpect = nullptr;
+        std::vector<bozo::decomp::Binding> g_sharedBindings; // never resized once routines point into it
+        std::vector<std::unique_ptr<Routine>> g_sharedRoutines;
+        std::vector<std::vector<uint32_t>> g_sharedResumes;
+        std::set<uint32_t> g_portOverrides; // direct tail calls' callees the port overrides: their original runs
+
+        class TmbPort final : public bozo::decomp::Port
+        {
+            static Call tmb(const bozo::decomp::Call &c) { return Call{c.ram, c.ctx, c.rt, c.from}; }
+            static bool carry(const bozo::decomp::Call &c, const Call &t, bool result)
+            {
+                if (t.jumped)
+                    c.jumped = true;
+                return result;
+            }
+
+        public:
+            bool checkpoint(const bozo::decomp::Call &c, uint32_t cycles, uint32_t pc) override
+            {
+                return bozo::checkpoint(c.ram, c.ctx, c.rt, cycles, pc);
+            }
+            bool callGuest(const bozo::decomp::Call &c, uint32_t cycles, uint32_t callee, uint32_t site) override
+            {
+                const Call t = tmb(c);
+                return carry(c, t, t.callGuest(cycles, callee, site));
+            }
+            // As the lifter writes the generated code's tail calls: bozo_tail_call is Call::tailGuest; a direct call of the
+            // callee's generated function is jumpGuest, or jumpOriginal past an override of the port's there.
+            bool tailCall(const bozo::decomp::Call &c, uint32_t callee, bozo::decomp::TailForm form) override
+            {
+                const Call t = tmb(c);
+                if (form == bozo::decomp::TailForm::dispatcher)
+                    return carry(c, t, t.tailGuest(callee));
+                return carry(c, t, g_portOverrides.count(callee) ? t.jumpOriginal(callee) : t.jumpGuest(callee));
+            }
+            bool jumpGuest(const bozo::decomp::Call &c, uint32_t callee) override
+            {
+                const Call t = tmb(c);
+                return carry(c, t, t.jumpGuest(callee));
+            }
+            // The lifted code keeps the generated code's bozo_jump and bozo_native_instruction as they are.
+            bool jump(const bozo::decomp::Call &c, uint32_t target) override { return bozo_jump(c.ram, c.ctx, c.rt, target); }
+            bool native(const bozo::decomp::Call &c, uint32_t pc) override
+            {
+                return bozo_native_instruction(c.ram, c.ctx, c.rt, pc);
+            }
+            // wrote: nothing (TMB's native blocks are reached through g_nativeAt, not copied); syscall, COP0, interrupts,
+            // I/O and VU0 control: the engine's defaults, as the generated code calls them.
+        };
+        TmbPort g_port;
+
+        // A routine's body: TMB's C++, or the shared routine bound there.
+        void invoke(const Routine &r, const Call &call)
+        {
+            if (!r.shared)
+                return r.body(call);
+            bozo::decomp::Call c; // (not an aggregate: its write batch is private)
+            c.ram = call.ram, c.ctx = call.ctx, c.rt = call.rt, c.port = &g_port, c.binding = r.shared, c.from = call.from;
+            r.shared->routine->body(c);
+            c.flushWrites();
+            if (c.jumped)
+                call.jumped = true;
         }
 
         // A call of `callee` as the dispatcher finds it (the engine's services reach the native blocks through the
@@ -287,7 +361,7 @@ namespace tmb::decomp
             ctx->cycleLimit = ~0ull;
             g_noStops = true;
             const Call decompiledCall{ram, ctx, rt, from};
-            b.routine->body(decompiledCall);
+            invoke(*b.routine, decompiledCall);
             g_noStops = false;
             ctx->cycleLimit = limit;
             const uint64_t randDecompiled = libraries.rand.state;
@@ -460,7 +534,7 @@ namespace tmb::decomp
                 // Bound as generated code (install): a stop inside jumps straight back to the dispatcher, past this
                 // frame, so nothing here may need undoing after the body.
                 const Call call{ram, ctx, rt, from};
-                b->routine->body(call);
+                invoke(*b->routine, call);
                 if (!ctx->leaving && !call.jumped)
                     finish(call);
                 return;
@@ -484,7 +558,7 @@ namespace tmb::decomp
             else
             {
                 const Call call{ram, ctx, rt, from};
-                b->routine->body(call);
+                invoke(*b->routine, call);
                 if (!ctx->leaving && !call.jumped) // left: ctx->pc is where the thread goes on, in the original
                     finish(call);
             }
@@ -545,7 +619,7 @@ namespace tmb::decomp
             }
             blocks::reclaim();
             const Call call{ram, ctx, rt, 0};
-            it->second.routine->body(call);
+            invoke(*it->second.routine, call);
             if (!ctx->leaving && !call.jumped)
                 finish(call);
             return true;
@@ -719,6 +793,11 @@ namespace tmb::decomp
         routine.next = g_routines;
         g_routines = &routine;
     }
+    AddSharedExpect::AddSharedExpect(SharedExpect &expect)
+    {
+        expect.next = g_sharedExpect;
+        g_sharedExpect = &expect;
+    }
 
     // Whether BozoEngine answers the main image's function at that address itself, in place of the game's code there:
     // as FreeHost::setUp, at an address of the external table (the recompiler's), a kernel call by name, else one of its libraries' functions.
@@ -742,7 +821,220 @@ namespace tmb::decomp
         return bozo::ee::kernelCallByName(symbol) != bozo::ee::KernelCall::None || libraries.count(symbol) != 0;
     }
 
-    void install(Runtime &rt, bozo::port::Registry &registry)
+    namespace
+    {
+        // The ELF's original image (its loaded segments and gp), as BozoEngine's tools/decomp_sig.py reads it.
+        struct Elf
+        {
+            std::vector<uint8_t> data;
+            bozo::decomp::Image image;
+        };
+        template <typename T>
+        T elfRead(const std::vector<uint8_t> &d, size_t o)
+        {
+            T v{};
+            if (o + sizeof(T) <= d.size())
+                std::memcpy(&v, d.data() + o, sizeof(T));
+            return v;
+        }
+        bool loadElf(const std::string &path, Elf &e)
+        {
+            std::ifstream f(path, std::ios::binary);
+            if (!f)
+                return false;
+            e.data.assign(std::istreambuf_iterator<char>(f), {});
+            const auto &d = e.data;
+            if (d.size() < 0x34 || std::memcmp(d.data(), "\x7f" "ELF\x01\x01", 6) != 0)
+                return false;
+            const uint32_t entry = elfRead<uint32_t>(d, 0x18), phoff = elfRead<uint32_t>(d, 0x1C),
+                           shoff = elfRead<uint32_t>(d, 0x20);
+            const uint16_t phentsize = elfRead<uint16_t>(d, 0x2A), phnum = elfRead<uint16_t>(d, 0x2C),
+                           shentsize = elfRead<uint16_t>(d, 0x2E), shnum = elfRead<uint16_t>(d, 0x30);
+            for (uint32_t k = 0; k < phnum; ++k)
+            {
+                const size_t ph = phoff + k * phentsize;
+                const uint32_t type = elfRead<uint32_t>(d, ph), off = elfRead<uint32_t>(d, ph + 4),
+                               vaddr = elfRead<uint32_t>(d, ph + 8), filesz = elfRead<uint32_t>(d, ph + 16);
+                if (type == 1 && filesz && off + filesz <= d.size())
+                    e.image.segments.push_back({vaddr, d.data() + off, filesz});
+            }
+            for (uint32_t k = 0; k < shnum && !e.image.gp; ++k)
+            {
+                const size_t sh = shoff + k * shentsize;
+                if (elfRead<uint32_t>(d, sh + 4) != 2) // SHT_SYMTAB
+                    continue;
+                const uint32_t off = elfRead<uint32_t>(d, sh + 16), size = elfRead<uint32_t>(d, sh + 20),
+                               link = elfRead<uint32_t>(d, sh + 24);
+                const uint32_t strOff = elfRead<uint32_t>(d, shoff + link * shentsize + 16);
+                for (uint32_t m = 0; m < size / 16; ++m)
+                {
+                    const uint32_t name = elfRead<uint32_t>(d, off + 16 * m);
+                    if (strOff + name + 4 <= d.size() && std::strcmp(reinterpret_cast<const char *>(d.data() + strOff + name), "_gp") == 0)
+                        e.image.gp = elfRead<uint32_t>(d, off + 16 * m + 4);
+                }
+            }
+            // No _gp: the entry's lui gp, hi; addiu (or ori) gp, gp, lo.
+            for (uint32_t i = 0, hi = 0, w = 0, seen = 0; !e.image.gp && i < 64 && e.image.word(entry + 4 * i, w); ++i)
+                if (w >> 16 == 0x3C1C)
+                    hi = (w & 0xFFFF) << 16, seen = 1;
+                else if (seen && (w >> 16 == 0x279C || w >> 16 == 0x379C))
+                    e.image.gp = w >> 16 == 0x379C ? (hi | (w & 0xFFFF)) : hi + static_cast<uint32_t>(static_cast<int16_t>(w & 0xFFFF));
+            return true;
+        }
+
+        // Binds BozoEngine's shared routines (TMB_DECOMP_SHARED=0: none) at the generated functions the lifter left to
+        // them (TMB_SHARED): each becomes a Routine of g_routines, installed below like TMB's own. bindShared must find
+        // exactly the lifter's list, else the build's lifted sources are stale (two bindings at an address, or none).
+        // TMB_DECOMP_SHARED_SKIP=a,b,...: those (symbols containing one, or 0x addresses) are not bound, their generated
+        // code runs (a bisection's switch).
+        void bindSharedRoutines(Runtime &rt, bozo::port::Registry &registry, const std::string &elf)
+        {
+            if (const char *e = std::getenv("TMB_DECOMP_SHARED"); e && e[0] == '0')
+            {
+                std::fprintf(stderr, "[tmb:decomp] shared routines: off (TMB_DECOMP_SHARED=0)\n");
+                return;
+            }
+            bool mistakes = false;
+            for (const std::string &error : bozo::decomp::sharedRegistryErrors())
+            {
+                std::fprintf(stderr, "[tmb:decomp] shared registry: %s\n", error.c_str());
+                mistakes = true;
+            }
+            if (mistakes)
+                std::abort();
+            static Elf image; // the bindings keep no pointer into it, but it is read once
+            if (!loadElf(elf, image))
+            {
+                std::fprintf(stderr, "[tmb:decomp] shared routines: cannot read the ELF %s\n", elf.c_str());
+                std::abort();
+            }
+            const char *skipList = std::getenv("TMB_DECOMP_SHARED_SKIP");
+            auto listed = [&](uint32_t address, const char *symbol) {
+                const std::string list = skipList ? skipList : "";
+                for (size_t at = 0; at <= list.size();)
+                {
+                    const size_t end = std::min(list.find(',', at), list.size());
+                    const std::string item = list.substr(at, end - at);
+                    if (!item.empty() && (std::strstr(symbol, item.c_str()) ||
+                                          (item.rfind("0x", 0) == 0 && std::strtoul(item.c_str(), nullptr, 16) == address)))
+                        return true;
+                    at = end + 1;
+                }
+                return false;
+            };
+            std::map<uint32_t, SharedExpect *> expected;
+            for (SharedExpect *e = g_sharedExpect; e; e = e->next)
+                if (!listed(e->address, e->symbol))
+                    expected.emplace(e->address, e);
+            // The candidates: every generated function (the lifter's list, with their extents). Skipped: every one the
+            // lifter did not leave to the engine. The port's own wins: every TMB routine (hand-written, lifted,
+            // TMB_REPLACED, TMB_PORT_ORIGINAL), every override of the port's and stub of the engine's; and a function
+            // that is no external of the generated code (no symbol: the lifter takes none) cannot be bound, its callers
+            // reach it directly.
+            std::set<uint32_t> own;
+            for (const Routine *r = g_routines; r; r = r->next)
+                own.insert(r->address);
+            bozo::decomp::BindOptions options;
+            std::vector<bozo::decomp::Candidate> candidates;
+            for (size_t i = 0; i < tmb_resume_count; ++i)
+            {
+                const uint32_t a = tmb_resume_table[i].start;
+                candidates.push_back({a, tmb_resume_table[i].end - a});
+                if (!expected.count(a))
+                    options.skip.push_back(a);
+                else if (own.count(a) || registry.find(a))
+                {
+                    std::fprintf(stderr, "[tmb:decomp] 0x%06x: src/lifted/shared.cpp binds %s at TMB's own routine or an "
+                                         "override (run tools/tmb_decomp_lift.py)\n", a, expected[a]->routine);
+                    options.skip.push_back(a), mistakes = true;
+                }
+            }
+            options.patched.assign(kSharedPatched, kSharedPatched + kSharedPatchedCount);
+            for (size_t i = 0; i < kSharedTailCallCount; ++i)
+                options.tailCallSites.push_back({kSharedTailCalls[i].at, kSharedTailCalls[i].target});
+            std::vector<std::string> notes;
+            options.notes = &notes;
+            g_sharedBindings = bozo::decomp::bindShared(image.image, candidates, options);
+            auto notesAt = [&](uint32_t address) {
+                char prefix[16];
+                std::snprintf(prefix, sizeof prefix, "0x%08x", address);
+                for (const std::string &n : notes)
+                    if (n.rfind(prefix, 0) == 0)
+                        std::fprintf(stderr, "[tmb:decomp]   %s\n", n.c_str());
+            };
+            std::set<uint32_t> bound;
+            for (const bozo::decomp::Binding &b : g_sharedBindings)
+            {
+                bound.insert(b.address);
+                const auto it = expected.find(b.address);
+                if (it == expected.end() || it->second->size != b.size || std::strcmp(it->second->routine, b.routine->name) != 0)
+                {
+                    std::fprintf(stderr, "[tmb:decomp] shared %s binds at 0x%06x, which src/lifted/shared.cpp %s (run tools/tmb_decomp_lift.py)\n",
+                                 b.routine->name, b.address, it == expected.end() ? "does not list" : "gives another routine");
+                    mistakes = true;
+                    continue;
+                }
+                const SharedExpect &e = *it->second;
+                bool same = e.resumeCount == b.routine->resumeCount;
+                for (uint32_t k = 0; same && k < e.resumeCount; ++k)
+                    same = e.resumes[k] == b.address + b.routine->resumes[k];
+                if (!same)
+                {
+                    std::fprintf(stderr, "[tmb:decomp] shared %s @0x%06x: its labels are not src/lifted/shared.cpp's (run tools/tmb_decomp_lift.py)\n",
+                                 b.routine->name, b.address);
+                    mistakes = true;
+                }
+            }
+            for (const auto &[address, e] : expected)
+                if (!bound.count(address))
+                {
+                    std::fprintf(stderr, "[tmb:decomp] %s @0x%06x: src/lifted/shared.cpp binds %s there, BozoEngine does not "
+                                         "(run tools/tmb_decomp_lift.py on this engine)\n", e->symbol, address, e->routine);
+                    notesAt(address);
+                    mistakes = true;
+                }
+            if (mistakes)
+                std::abort();
+            // Every binding a Routine of TMB's, installed with the rest.
+            g_sharedRoutines.reserve(g_sharedBindings.size());
+            g_sharedResumes.reserve(g_sharedBindings.size());
+            size_t dispatcherTails = 0;
+            for (const bozo::decomp::Binding &b : g_sharedBindings)
+            {
+                const SharedExpect &e = *expected.at(b.address);
+                auto r = std::make_unique<Routine>(Routine{b.address, e.symbol, e.kind,
+                                                           b.routine->result == bozo::decomp::Result::f0   ? Result::f0
+                                                           : b.routine->result == bozo::decomp::Result::none ? Result::none
+                                                                                                              : Result::v0,
+                                                           nullptr, nullptr});
+                g_sharedResumes.emplace_back(e.resumes, e.resumes + e.resumeCount);
+                r->resumes = g_sharedResumes.back().data();
+                r->resumeCount = e.resumeCount;
+                r->waits = e.waits || b.routine->waits;
+                r->shared = &b;
+                for (const bozo::decomp::Reference &ref : b.refs)
+                    if (ref.kind == bozo::decomp::RefKind::tail)
+                    {
+                        if (ref.form == bozo::decomp::TailForm::dispatcher)
+                            ++dispatcherTails;
+                        else if (registry.find(ref.value))
+                            g_portOverrides.insert(ref.value);
+                    }
+                r->next = g_routines;
+                g_routines = r.get();
+                g_sharedRoutines.push_back(std::move(r));
+            }
+            std::set<const bozo::decomp::SharedRoutine *> routines;
+            for (const bozo::decomp::Binding &b : g_sharedBindings)
+                routines.insert(b.routine);
+            std::fprintf(stderr, "[tmb:decomp] shared routines: %zu bindings of %zu BozoEngine routines (%zu tail calls through the "
+                                 "dispatcher)%s\n", g_sharedBindings.size(), routines.size(), dispatcherTails,
+                         skipList ? ", TMB_DECOMP_SHARED_SKIP set" : "");
+            (void)rt;
+        }
+    }
+
+    void install(Runtime &rt, bozo::port::Registry &registry, const std::string &elf)
     {
         bool none = false;
         if (const char *env = std::getenv("TMB_DECOMP"))
@@ -756,6 +1048,9 @@ namespace tmb::decomp
         // in the game). The plain recompiled game, the references' baseline.
         if (none)
             return;
+        // BozoEngine's shared routines read the game's moved blocks where they live, as TMB's own (blocks.h).
+        bozo::decomp::g_nativeAt = [](uint32_t address, uint32_t size) { return nativeAt(address, size); };
+        bindSharedRoutines(rt, registry, elf);
         bool mistakes = false;
         std::set<uint32_t> written;
         for (Routine *r = g_routines; r; r = r->next)

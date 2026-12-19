@@ -18,11 +18,16 @@
 #include <functional>
 #include <memory>
 #include <cstdint>
+#include <string>
 
 struct Runtime;
 namespace bozo::port
 {
     class Registry;
+}
+namespace bozo::decomp
+{
+    struct Binding;
 }
 
 namespace tmb::decomp
@@ -63,7 +68,53 @@ namespace tmb::decomp
         // own calls run (tmb::original) while the port answers it, else bound as any routine (an override the port
         // registers only in some builds or settings).
         bool portOriginal = false;
+        // One of BozoEngine's shared library routines bound here (TMB_SHARED, install.cpp): it runs in place of `body`.
+        const bozo::decomp::Binding *shared = nullptr;
     };
+
+    // A function one of BozoEngine's shared library routines binds (docs/specs/shared-decomp.md in BozoEngine):
+    // tools/tmb_decomp_lift.py lists them in src/lifted/shared.cpp instead of lifting them, and install.cpp binds the
+    // engine's routine there (bindShared on the ELF's original image), which must find exactly these.
+    struct SharedExpect
+    {
+        uint32_t address;
+        uint32_t size;
+        const char *symbol;
+        Kind kind;           // the generated code's, as the lifter would have written it (the check runs it so)
+        const char *routine; // the shared routine's name (SHARED_ROUTINE)
+        const uint32_t *resumes = nullptr; // its labels, game addresses (SHARED_RESUMES: entry + offset)
+        uint32_t resumeCount = 0;
+        bool waits = false; // TMB_WAITS's equivalent: its calls can wait (the lifter's analysis), or SHARED_WAITS
+        SharedExpect *next = nullptr;
+    };
+    struct AddSharedExpect
+    {
+        explicit AddSharedExpect(SharedExpect &expect);
+    };
+    struct MarkSharedWaits
+    {
+        explicit MarkSharedWaits(SharedExpect &expect) { expect.waits = true; }
+    };
+    struct AddSharedExpectResumes
+    {
+        template <size_t N>
+        AddSharedExpectResumes(SharedExpect &expect, const uint32_t (&labels)[N])
+        {
+            expect.resumes = labels;
+            expect.resumeCount = static_cast<uint32_t>(N);
+        }
+    };
+    // The generated code's bozo_tail_call sites in those functions (the function's entry, the target) and its native
+    // patch sites there (src/lifted/shared.cpp).
+    struct SharedSite
+    {
+        uint32_t at;
+        uint32_t target;
+    };
+    extern const SharedSite kSharedTailCalls[];
+    extern const size_t kSharedTailCallCount;
+    extern const uint32_t kSharedPatched[];
+    extern const size_t kSharedPatchedCount;
 
     // Every TMB_ROUTINE adds itself here before main().
     struct Add
@@ -96,7 +147,8 @@ namespace tmb::decomp
     // the generated tables, before the host's set-up). TMB_DECOMP=off leaves the recompiled routines in place (the
     // externals stay: a check that the binding itself changes nothing); TMB_DECOMP=check runs both on the same state at
     // sampled calls and compares; TMB_DECOMP=none binds nothing (the baseline).
-    void install(Runtime &rt, bozo::port::Registry &registry);
+    // `elf`: the game's executable, whose original bytes BozoEngine's shared routines are bound from.
+    void install(Runtime &rt, bozo::port::Registry &registry, const std::string &elf);
     // TMB_DECOMP=on or check: the decompiled routines run.
     bool running();
     // Native state outside guest RAM that the game's calls change (the port's renderer records): the check keeps it
@@ -150,3 +202,17 @@ namespace tmb::decomp
     static ::tmb::decomp::Routine TMB_DECOMP_CAT(tmb_routine_entry_, address){                                         \
         address, symbol, ::tmb::decomp::Kind::probe, ::tmb::decomp::Result::none, nullptr, nullptr};                   \
     static ::tmb::decomp::Add TMB_DECOMP_CAT(tmb_routine_add_, address){TMB_DECOMP_CAT(tmb_routine_entry_, address)}
+
+// A function BozoEngine's shared routine `routine` binds (src/lifted/shared.cpp, written by tools/tmb_decomp_lift.py):
+// the entry, the extent, the symbol and the generated code's kind. tools/tmb_overrides_list.py reads the address.
+#define TMB_SHARED(address, size, symbol, kind, routine)                                                               \
+    static ::tmb::decomp::SharedExpect TMB_DECOMP_CAT(tmb_shared_, address){                                           \
+        address, size, symbol, ::tmb::decomp::Kind::kind, routine};                                                    \
+    static ::tmb::decomp::AddSharedExpect TMB_DECOMP_CAT(tmb_shared_add_, address){TMB_DECOMP_CAT(tmb_shared_, address)}
+// Its labels (the shared routine's SHARED_RESUMES, as game addresses): externals like TMB_RESUMES'.
+#define TMB_SHARED_RESUMES(address, ...)                                                                               \
+    static const uint32_t TMB_DECOMP_CAT(tmb_shared_resumes_, address)[] = {__VA_ARGS__};                              \
+    static ::tmb::decomp::AddSharedExpectResumes TMB_DECOMP_CAT(tmb_shared_resumes_add_, address){                    \
+        TMB_DECOMP_CAT(tmb_shared_, address), TMB_DECOMP_CAT(tmb_shared_resumes_, address)}
+#define TMB_SHARED_WAITS(address)                                                                                      \
+    static ::tmb::decomp::MarkSharedWaits TMB_DECOMP_CAT(tmb_shared_waits_, address){TMB_DECOMP_CAT(tmb_shared_, address)}

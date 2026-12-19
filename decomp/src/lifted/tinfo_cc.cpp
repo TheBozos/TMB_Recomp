@@ -313,25 +313,6 @@ L_21b1cc:;
 TMB_RESUMES(0x21b190, 0x21b1b4u, 0x21b1ccu);
 
 TMB_WAITS(0x21b190);
-// _$_17__class_type_info
-TMB_ROUTINE(0x21b1e0, "_$_17__class_type_info", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x21b1f0u: goto L_21b1f0;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(31));
-     if (call.callGuest(8, 0x21adf8u, 0x21b1f0u)) return; // ___9type_info
-L_21b1f0:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
-}
-TMB_RESUMES(0x21b1e0, 0x21b1f0u);
-
-TMB_WAITS(0x21b1e0);
 // __tf14__si_type_info
 TMB_ROUTINE(0x21b220, "__tf14__si_type_info", calls, none)
 {
@@ -364,25 +345,6 @@ L_21b25c:;
 TMB_RESUMES(0x21b220, 0x21b244u, 0x21b25cu);
 
 TMB_WAITS(0x21b220);
-// _$_14__si_type_info
-TMB_ROUTINE(0x21b270, "_$_14__si_type_info", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x21b280u: goto L_21b280;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(31));
-     if (call.callGuest(8, 0x21adf8u, 0x21b280u)) return; // ___9type_info
-L_21b280:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
-}
-TMB_RESUMES(0x21b270, 0x21b280u);
-
-TMB_WAITS(0x21b270);
 // __16__user_type_infoPCc
 TMB_ROUTINE(0x21b290, "__16__user_type_infoPCc", leaf, none)
 {
@@ -427,25 +389,6 @@ L_21b2e4:;
 TMB_RESUMES(0x21b2a8, 0x21b2ccu, 0x21b2e4u);
 
 TMB_WAITS(0x21b2a8);
-// _$_16__user_type_info
-TMB_ROUTINE(0x21b2f8, "_$_16__user_type_info", calls, none)
-{
-    TMB_LIFTED;
-    switch (call.from)
-    {
-    case 0x21b308u: goto L_21b308;
-    default: break;
-    }
-    BZ_D(29) = bozo::sx32(BZ_W(29) + 0xfffffff0u);
-    st<uint64_t>(call, BZ_W(29), BZ_D(31));
-     if (call.callGuest(8, 0x21adf8u, 0x21b308u)) return; // ___9type_info
-L_21b308:;
-    BZ_D(31) = ld<uint64_t>(call, BZ_W(29));
-    { BZ_D(29) = bozo::sx32(BZ_W(29) + 0x10u); return; }
-}
-TMB_RESUMES(0x21b2f8, 0x21b308u);
-
-TMB_WAITS(0x21b2f8);
 // _$_10bad_typeid
 TMB_ROUTINE(0x21b318, "_$_10bad_typeid", calls, none)
 {

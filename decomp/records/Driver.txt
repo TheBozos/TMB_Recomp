@@ -97,3 +97,6 @@ view 2a4 uint8_t turnRightByte its bytes +0..+0 read alone
 268 uint32_t pointType3 current point's type byte (+0x1f) is 3 (driverUpdateNextPoint sets 1, clears it first)
 26c uint32_t pointType4 current point's type byte (+0x1f) is 4 (driverUpdateNextPoint sets 1, clears it first)
 28c uint32_t initCleared28c cleared by driverInitToPoint with speedCapped (+0x27c); no reader seen
+44 uint32_t laneOffsetAlong (float) y of the lane offset vector (laneOffset, this, 0): laneOffset less |leg angle| * laneOffset / (pi/2), the sign by the side (driverGetOffsetFromPoint)
+29c uint32_t losRandomSide side picked at random (mathfRand(0, 1) > 0) when both side probes point opposite ways (losBothSidesBlocked) (driverCheckDrivingLOS)
+2a0 uint32_t lineDriving line driving on: aiLineDrive runs (driverSetLineDriving sets it; clearing it restores turning; driverUpdate)

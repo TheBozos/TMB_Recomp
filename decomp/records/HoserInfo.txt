@@ -1,0 +1,10 @@
+# HoserInfo: the hoser (the debug camera's) settings and its 50 camera bookmarks (the game's struct HoserInfo; hoserInfoInit prints its size, 0x1340).
+instances 0 1340 0
+array 0 uint32_t settings 18  # the hoser's settings, defaults from hoserInfoInit: 0, 3, 1, 20, 5, 200.0f, 10.0f, 0, 1, 1, 1, 0, 0, 0, 0, 10.0f, 5.0f, 10; resetcom re-inits when +4 is 0 after a reset file's copy
+48 uint32_t bookmarkCount bookmarks in use (1 at init; hoserAddBookmark/hoserDeleteBookmark)
+4c uint32_t currentBookmark index of the current bookmark (hoserAddBookmark, hoserDeleteBookmark, hoserClosestBookmark)
+50 uint32_t vectorX (float) a vector zeroed at init and by hoserDeleteBookmark/hoserDeleteAllBookmarks
+54 uint32_t vectorY (float) its y
+58 uint32_t vectorZ (float) its z
+array 5c uint32_t clearedWords 8  # +0x5c..+0x78, zeroed by hoserInfoInit (no other reader seen)
+member 80 HoserBookmark 50 bookmarks  # the camera bookmarks, a doubly linked list (hoserAddBookmark)

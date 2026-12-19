@@ -14,11 +14,13 @@ using tmb::decomp::records::ReadBuf;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/StrFile.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::StrFile;
 
 // _GLOBAL_$I$movieRequested
 TMB_ROUTINE(0x1df878, "_GLOBAL_$I$movieRequested", leaf, v0)
@@ -799,7 +801,7 @@ TMB_ROUTINE(0x1df1a0, "readMpeg__FP8VideoDecP7ReadBufP7StrFile", calls, none)
     call.leave(s3, 0);
     call.move(s0, a1);
     call.leave(s6, 0x4c0000);
-    call.leave(s2, call.read<uint32_t>(call.reg(s5)));
+    call.leave(s2, as<StrFile>(call.reg(s5))->size);
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintf1)) return;
 afterPrintf1:
     call.leave(v0, 0x50000);

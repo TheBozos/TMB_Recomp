@@ -1,0 +1,19 @@
+# FreewayTrainCar: one of a FreewayTrain's four cars (the game's class FreewayTrainCar), 0x60 bytes each from the train (FreewayTrain::initBefore, getCarPos).
+instances 0 60 0
+0 uint32_t hier the car's hier record (csCreate in initAfter): +0 the node, byte +0xc set while blown off (blowUpCar, finishExplosion)
+4 uint32_t cs the car's cs record: the node's +0xcc (initAfter); byte +8 set by blowUpCar, +0x14 the debris node (finishExplosion)
+10 uint32_t velocityX (float) blown-off velocity: -1 * the node's +0x20 (blowUpCar); mathfRandf(0.1, 1) at the explode frame (update)
+14 uint32_t velocityY (float) see velocityX
+18 uint32_t velocityZ (float) see velocityX; falls by 0.08 plus g_zAccel[carIndex] a frame, g_zVel added at the explode frame (update)
+20 uint32_t positionX (float) the car's offset / position: from the node's +0x30 (initAfter, update); the hier matrix is built at it
+24 uint32_t positionY (float) see positionX
+28 uint32_t positionZ (float) see positionX
+30 uint32_t rotX (float) blown-off rotation, plus spinX a frame (update; mathfRotMatrixPRH)
+34 uint32_t rotY (float) blown-off rotation, middle angle
+38 uint32_t rotZ (float) blown-off rotation, plus spinZ a frame (update)
+40 uint32_t spinX (float) rotation rate: g_carDestRotates[carIndex] copied at the explode frame (update)
+44 uint32_t spinZ (float) rotation rate added to rotZ (update)
+50 uint32_t carIndex car index 0..3 given to blowUpCar: indexes g_zAccel, g_explodeWait, g_endWait, g_zVel, g_carDestRotates (update)
+54 uint32_t state 0 riding the train, 1 blown off, 2 done (blowUpCar, finishExplosion, update)
+58 uint32_t frames frames since blown off (update); cleared by blowUpCar on a state-2 car
+5c uint32_t node the car's _hierhead (FreewayTrain::addNode, car from the node id bits 7..17): +0x30 its position, +0x20 velocity, +0xcc the cs, +0x40 / +0x80 matrices

@@ -1,0 +1,7 @@
+# HierStack: the hierarchy draw walk's current stack entry (the game's class _hierstack), passed to the hier*Node handlers (hierRotateNode, hierGroupNode, hierCharInstNode, hierTerrainNode) and to hierPushAsm. Size 0x24: the end of the last field seen (+0x20), no constructor or stride found.
+instances 0 24 0
+10 uint16_t matDepth matrix stack depth: vu0HierRotateAsm / hierGetMatStackAsm / hierFovTest2Asm use it, counted up by a rotate, pushed with the children (hierPushAsm)
+12 uint16_t eoIndex low half of eoCnt when a node adds an eo (hierRotateNode); pushed with the children
+18 uint32_t eo the current eo (a node's +4 when it has one); pushed with the children
+1c uint32_t fade (float) pushed with the children (hierPushAsm's float argument)
+20 uint32_t context pushed with the children (hierPushAsm's last argument)

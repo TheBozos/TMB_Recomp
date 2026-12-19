@@ -2,3 +2,4 @@
 instances 0 8 0
 0 uint8_t e extra bits / operation (inflate.c)
 4 uint32_t v v.n / v.t: base value or next table (link of malloc'd blocks)
+1 uint8_t b number of bits in this code or subcode (inflate.c huft.b; inflate_codes / inflate_fixed read it)

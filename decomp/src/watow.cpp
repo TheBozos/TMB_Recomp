@@ -4,11 +4,13 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/WaterTower.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::WaterTower;
 using tmb::decomp::as;
 using tmb::decomp::records::FVector;
 
@@ -75,17 +77,17 @@ TMB_ROUTINE(0x1b08f0, "InitWaterTowerAfter__10WaterTower", calls, none)
     call.move(s0, a0);
     call.leave(a0, call.reg(s0) + 0x40);
     f[20] = 0;
-    call.write<uint32_t>(call.reg(s0) + 4, 0);
-    call.write<uint32_t>(call.reg(s0) + 8, 0);
+    as<WaterTower>(call.reg(s0))->falling = 0;
+    as<WaterTower>(call.reg(s0))->fallen = 0;
     f[12] = f[20];
-    call.write<uint32_t>(call.reg(s0) + 0x14, 0);
+    as<WaterTower>(call.reg(s0))->legHit0 = 0;
     f[13] = f[20];
-    call.write<uint32_t>(call.reg(s0) + 0x18, 0);
+    as<WaterTower>(call.reg(s0))->legHit1 = 0;
     f[14] = f[20];
-    call.write<uint32_t>(call.reg(s0) + 0x1c, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x20, 0);
-    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
+    as<WaterTower>(call.reg(s0))->legHit2 = 0;
+    as<WaterTower>(call.reg(s0))->legHit3 = 0;
+    as<WaterTower>(call.reg(s0))->tipSide = 0;
+    as<WaterTower>(call.reg(s0))->tipCorner = 0;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(a0, call.reg(s0) + 0x50);
@@ -94,18 +96,18 @@ afterMathfSetFVector1:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
     if (call.reg64(a0) != 0)
         goto haveCs;
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    call.write<uint32_t>(call.reg(s0) + 0x60, call.reg(v0));
+    as<WaterTower>(call.reg(s0))->cs = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noCs;
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
 haveCs:
     call.leave(at, 0xc5160000); // -2400.0f
     f[12] = call.reg(at);
@@ -115,28 +117,28 @@ haveCs:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
     f[12] = f[20];
     f[13] = f[12];
     f[14] = f[12];
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
     call.leave(a1, 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x64));
+    call.leave(v1, as<WaterTower>(call.reg(s0))->hier);
     call.write<uint8_t>(call.reg(a0) + 0xc, call.reg(a1));
     call.write<uint32_t>(call.reg(a0), call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(v0, as<WaterTower>(call.reg(s0))->cs);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(a1));
     f[20] = call.read<uint32_t>(call.sp() + 0x20);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     call.leave(sp, call.sp() + 0x30);
     call.jumpGuest(kHdReparentCsGrid);
@@ -178,24 +180,24 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
         return;
     }
     call.open64(0x10, {{ra, 0}});
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 8));
+    call.leave(v0, as<WaterTower>(call.reg(a0))->fallen);
     call.leave64(ra, call.read<uint64_t>(call.sp()));
     if (call.reg64(v0) != 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x60));
+    call.leave(v0, as<WaterTower>(call.reg(a0))->cs);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     if (call.reg64(v1) == 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(v0, as<WaterTower>(call.reg(a0))->falling);
     if (call.reg64(v0) != 0)
         goto falling;
-    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x14));
+    call.leave(a1, as<WaterTower>(call.reg(a0))->legHit0);
     if (call.reg64(a1) == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x18));
+        call.leave(v1, as<WaterTower>(call.reg(a0))->legHit1);
         goto leg1;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x1c));
+    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
@@ -203,14 +205,14 @@ TMB_ROUTINE(0x1b0a08, "UpdateWaterTower__10WaterTower", calls, none)
             goto checkLeg1;
     }
     f[0] = call.read<uint32_t>(0x4fa2bc); // 0.0174533f
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
     goto spinZ;
 checkLeg1:
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x18));
+    call.leave(v1, as<WaterTower>(call.reg(a0))->legHit1);
 leg1:
     if (call.reg64(v1) == 0)
         goto checkLegs03;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x20));
+    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit3);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
@@ -218,14 +220,14 @@ leg1:
             goto checkLegs03;
     }
     f[0] = call.read<uint32_t>(0x4fa2c0); // -0.0174533f
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
 spinZ:
-    call.write<uint32_t>(call.reg(a0) + 0x54, f[0]);
+    as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
     goto afterUpdateFalling;
 checkLegs03:
     if (call.reg64(a1) == 0)
         goto checkLegs12;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x20));
+    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit3);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
@@ -234,15 +236,15 @@ checkLegs03:
     }
     f[1] = call.read<uint32_t>(0x4fa2c4); // -0.0174533f
     f[0] = call.read<uint32_t>(0x4fa2c8); // 0.0174533f
-    call.write<uint32_t>(call.reg(a0) + 0x10, call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 0x50, f[1]);
-    call.write<uint32_t>(call.reg(a0) + 0x54, f[0]);
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
+    as<WaterTower>(call.reg(a0))->targetSpinX = f[1];
+    as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
+    as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
     goto afterUpdateFalling;
 checkLegs12:
     if (call.reg64(v1) == 0)
         goto checkLegs01;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x1c));
+    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
@@ -250,30 +252,30 @@ checkLegs12:
             goto checkLegs01;
     }
     f[0] = call.read<uint32_t>(0x4fa2cc); // -0.0174533f
-    call.write<uint32_t>(call.reg(a0) + 0x10, call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 0x54, f[0]);
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
-    call.write<uint32_t>(call.reg(a0) + 0x50, f[0]);
+    as<WaterTower>(call.reg(a0))->tipCorner = call.reg(v0);
+    as<WaterTower>(call.reg(a0))->targetSpinY = f[0];
+    as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
+    as<WaterTower>(call.reg(a0))->targetSpinX = f[0];
     goto afterUpdateFalling;
 checkLegs01:
     if (call.reg64(a1) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x1c));
+        call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
         goto checkLegs23;
     }
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
         goto readLeg2;
     f[0] = call.read<uint32_t>(0x4fa2d0); // -0.0174533f
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(v0));
+    as<WaterTower>(call.reg(a0))->tipSide = call.reg(v0);
     goto spinX;
 readLeg2:
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x1c));
+    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit2);
 checkLegs23:
     call.leave64(ra, call.read<uint64_t>(call.sp()));
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x20));
+    call.leave(v0, as<WaterTower>(call.reg(a0))->legHit3);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 1);
@@ -281,10 +283,10 @@ checkLegs23:
             goto done;
     }
     f[0] = call.read<uint32_t>(0x4fa2d4); // 0.0174533f
-    call.write<uint32_t>(call.reg(a0) + 0xc, call.reg(v0));
+    as<WaterTower>(call.reg(a0))->tipSide = call.reg(v0);
 spinX:
-    call.write<uint32_t>(call.reg(a0) + 0x50, f[0]);
-    call.write<uint32_t>(call.reg(a0) + 4, call.reg(v0));
+    as<WaterTower>(call.reg(a0))->targetSpinX = f[0];
+    as<WaterTower>(call.reg(a0))->falling = call.reg(v0);
     goto afterUpdateFalling;
 falling:
      if (call.callGuest(8, kUpdateFalling, kAfterUpdateFalling)) return;
@@ -365,46 +367,46 @@ afterClear:
     f[21] = call.read<uint32_t>(0x4fa2dc); // 0.0001f
     f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x40)->x);
     f[14] = f[20];
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x50);
+    f[13] = as<WaterTower>(call.reg(s0))->targetSpinX;
     f[15] = f[21];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
     f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x40)->y);
     f[14] = f[20];
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0x54);
+    f[13] = as<WaterTower>(call.reg(s0))->targetSpinY;
     f[15] = f[21];
     as<FVector>(call.reg(s0) + 0x40)->x = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
     call.move(a2, s1);
     as<FVector>(call.reg(s0) + 0x40)->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.leave(a0, call.reg(a0) + 0x60);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
     call.leave(a0, call.reg(a0) + 0x64);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
     call.leave(a0, call.reg(a0) + 0x68);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle3)) return;
 afterBoundFAngle3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(a0, as<WaterTower>(call.reg(s0))->cs);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(v1, as<WaterTower>(call.reg(s0))->cs);
     f[1] = call.read<uint32_t>(0x4fa2e0); // 0.15f
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
     call.move(a0, v1);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<WaterTower>(call.reg(s0))->tipSide);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
     if (call.reg64(v0) == 0)
@@ -413,7 +415,7 @@ afterMathfRotMatrixRPH:
     f[0] = call.read<uint32_t>(call.reg(a0) + 0x60);
     goto checkLimit;
 sideLimit:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<WaterTower>(call.reg(s0))->tipCorner);
     f[1] = call.read<uint32_t>(0x4fa2e8); // 1.39626f
     f[0] = call.read<uint32_t>(call.reg(a0) + 0x60);
     if (call.reg64(v0) == 0)
@@ -437,54 +439,54 @@ down:
     f[14] = f[12];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x14));
+    call.leave(v0, as<WaterTower>(call.reg(s0))->legHit0);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x18));
+        call.leave(v0, as<WaterTower>(call.reg(s0))->legHit1);
         goto checkLeg1;
     }
     call.leave(a0, sdata->interactives);
     call.move(a1, sp);
-    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x24));
+    call.leave(t0, as<WaterTower>(call.reg(s0))->legId0);
     call.leave(a2, 0x64);
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
 afterDispatchHit1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x18));
+    call.leave(v0, as<WaterTower>(call.reg(s0))->legHit1);
 checkLeg1:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+        call.leave(v0, as<WaterTower>(call.reg(s0))->legHit2);
         goto checkLeg2;
     }
     call.leave(a0, sdata->interactives);
     call.move(a1, sp);
-    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x28));
+    call.leave(t0, as<WaterTower>(call.reg(s0))->legId1);
     call.leave(a2, 0x64);
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2)) return;
 afterDispatchHit2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    call.leave(v0, as<WaterTower>(call.reg(s0))->legHit2);
 checkLeg2:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+        call.leave(v0, as<WaterTower>(call.reg(s0))->legHit3);
         goto checkLeg3;
     }
     call.leave(a0, sdata->interactives);
     call.move(a1, sp);
-    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x2c));
+    call.leave(t0, as<WaterTower>(call.reg(s0))->legId2);
     call.leave(a2, 0x64);
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3)) return;
 afterDispatchHit3:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v0, as<WaterTower>(call.reg(s0))->legHit3);
 checkLeg3:
     call.leave(a0, sdata->interactives);
     if (call.reg64(v0) != 0)
         goto base;
     call.move(a1, sp);
-    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(t0, as<WaterTower>(call.reg(s0))->legId3);
     call.leave(a2, 0x64);
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4)) return;
@@ -492,16 +494,16 @@ afterDispatchHit4:
     call.leave(a0, sdata->interactives);
 base:
     call.move(a1, sp);
-    call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x34));
+    call.leave(t0, as<WaterTower>(call.reg(s0))->baseId);
     call.leave(a2, 0x64);
     call.leave(a3, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit5)) return;
 afterDispatchHit5:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x60));
+    call.leave(v0, as<WaterTower>(call.reg(s0))->cs);
     call.leave(v1, 1);
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 4, 0);
+    as<WaterTower>(call.reg(s0))->fallen = call.reg(v1);
+    as<WaterTower>(call.reg(s0))->falling = 0;
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
 done:
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));

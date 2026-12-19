@@ -21,12 +21,14 @@ namespace tmb::decomp::records
                 uint16_t basePointer;            // +0x0 TEX0's base pointer, its low halfword
             };
         };
-        uint8_t pad0[0x1c];
+        uint32_t tex0High;                       // +0x4 TEX0's high word (TH's top bits, TCC, TFX, the CLUT fields); texmActivateTextureAsm writes 2 with the display-buffer TEX0 (0x28128000 | displayBuffer) (texa.cpp)
+        uint8_t pad0[0x18];
         uint64_t mipTbp;                         // +0x20 MIPTBP1 doubleword of mip bases
     };
 #pragma pack(pop)
     static_assert(sizeof(Tex0Qword) == 0x28);
     static_assert(offsetof(Tex0Qword, basePointer) == 0x0);
     static_assert(offsetof(Tex0Qword, tex0) == 0x0);
+    static_assert(offsetof(Tex0Qword, tex0High) == 0x4);
     static_assert(offsetof(Tex0Qword, mipTbp) == 0x20);
 }

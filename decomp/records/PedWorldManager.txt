@@ -1,0 +1,10 @@
+# PedWorldManager: the level's pedestrian groups and their AttractPeds (the game's class PedWorldManager, at game + 0x19e2d0, also the PedWorld PedPTool::readPointsFromDisk fills). Size 0xb948: the end of its last field (+0xb944); the next object (Hud, game + 0x1abe50) is further on.
+instances 0 b948 0
+0 uint8_t groupCount number of ped groups (PedPTool::readPointsFromDisk, at most 20; managePedGroups); 20 groups of 0x670 bytes from +0x10, 96 AttractPeds of 0x90 from +0x80d0
+array b6d0 uint8_t freeAttractPeds 96  # free list of AttractPed indexes (init numbers them; activateGroup takes, deactivateGroup gives back)
+b730 uint8_t freeAttractPedCount free AttractPed count (init clears it; activateGroup takes while under 0x60)
+array b740 uint8_t groupPedCount 20  # per group: its spawned ped count (init clears; activateGroup, deactivateGroup)
+array b754 uint8_t groupPedIds 480  # per group 0x18 bytes: its peds' PedPimp indexes (activateGroup, deactivateGroup)
+b934 uint32_t activeGroupCount number of active groups (init clears; activateGroup, deactivateGroup, deactivateAllGroups, update)
+array b938 uint8_t activeGroups 12  # active group indexes, activeGroupCount of them (activateGroup appends, deactivateGroup removes)
+b944 uint32_t on the manager runs: init sets 1, update checks it

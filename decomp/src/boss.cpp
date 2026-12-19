@@ -3,6 +3,8 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HdResult.h"
+#include "records/FinalBoss.h"
 #include "records/Vehicle.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
@@ -12,6 +14,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HdResult;
+using tmb::decomp::records::FinalBoss;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::FVector;
@@ -183,7 +187,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
         call.leave(s2, 0);
         f[0] = call.read<uint32_t>(kFar);
         call.leave(s3, call.read<uint32_t>(call.reg(v0) + 0x3db8));
-        call.write<uint32_t>(call.reg(s1) + 0xe4, f[0]);
+        as<FinalBoss>(call.reg(s1))->closestPlayerDistance = f[0];
         if (static_cast<int32_t>(call.reg(s3)) <= 0)
             return finish();
         call.leave(s4, 0x1b0000);
@@ -196,7 +200,7 @@ TMB_ROUTINE(0x1117c0, "GetClosestPlayer__9FinalBoss", calls, none)
             call.leave(v1, call.reg(v1) + call.reg(s4));
             call.leave(v0, call.reg(s2) << 2);
             call.leave(v1, call.reg(v1) + call.reg(v0));
-            call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+            call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
             call.leave(s0, call.read<uint32_t>(call.reg(v1) + 0x28b0));
             call.leave(a0, call.reg(a0) + 0x10);
             call.leave(a1, call.reg(s0) + 0x1d0);
@@ -1040,7 +1044,7 @@ TMB_ROUTINE(0x111340, "UpdateRot__9FinalBossf", calls, none)
     case kBounded:
     {
         // The roll: f12 the body's, f13 the target (0 unless the turn is past a mark), f14 the rate.
-        f[1] = call.read<uint32_t>(call.reg(s0) + 0x54);
+        f[1] = as<FinalBoss>(call.reg(s0))->speed;
         f[0] = call.read<uint32_t>(kFlying);
         const bool hovering = less(f[1], f[0]);
         f[1] = call.read<uint32_t>(call.sp()); // the turn
@@ -1239,25 +1243,25 @@ TMB_ROUTINE(0x111550, "UpdateTrans__9FinalBoss", calls, none)
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x38, f[21]);
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v1, as<FinalBoss>(call.reg(s0))->state);
     call.leave(v0, 5);
     if (call.reg64(v1) != 0)
         goto checkState5;
     call.leave(at, 0xc2c80000); // -100.0f
     f[13] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
     goto easeHeight;
 checkState5:
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+        call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
         goto rise350;
     }
     call.leave(a0, 8);
     call.leave(v0, 3);
     if (call.reg64(v1) != call.reg64(a0))
         goto checkState3;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
 rise350:
     call.leave(at, 0x43af0000); // 350.0f
     f[13] = call.reg(at);
@@ -1273,7 +1277,7 @@ checkState3:
     }
     call.leave(at, 0x43960000); // 300.0f
     f[13] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
     goto easeHeight;
 checkState4:
     {
@@ -1282,7 +1286,7 @@ checkState4:
         if (c)
             goto checkState6;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
     call.leave(at, 0x437a0000); // 250.0f
     f[1] = call.reg(at);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
@@ -1290,14 +1294,14 @@ checkState4:
     f[13] = sdata->deltaVertical;
     if (!bozo::fcond(ctx))
         goto hold4;
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x58);
+    f[12] = as<FinalBoss>(call.reg(s0))->climbSpeed;
     f[14] = call.read<uint32_t>(0x4f75ec); // 0.01f
     f[13] = f[13] ^ 0x80000000;
     goto easeClimb;
 hold4:
     f[13] = 0;
     f[14] = call.read<uint32_t>(0x4f75f0); // 0.04f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x58);
+    f[12] = as<FinalBoss>(call.reg(s0))->climbSpeed;
     goto easeClimb;
 checkState6:
     {
@@ -1306,21 +1310,21 @@ checkState6:
         if (c)
             goto checkState7;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->flightMode);
     f[13] = sdata->deltaVertical;
     if (call.reg64(v0) == 0)
         goto move;
     f[21] = call.read<uint32_t>(0x4f75f4); // 0.02f
     f[13] = f[13] ^ 0x80000000;
     f[20] = call.read<uint32_t>(0x4f75f8); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x58);
+    f[12] = as<FinalBoss>(call.reg(s0))->climbSpeed;
     f[14] = f[21];
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
     f[12] = f[0];
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe0));
-    call.write<uint32_t>(call.reg(s0) + 0x58, f[12]);
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
+    as<FinalBoss>(call.reg(s0))->climbSpeed = f[12];
     f[1] = call.read<uint32_t>(0x4f75fc); // 265.0f
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -1339,21 +1343,21 @@ hold6:
 checkState7:
     if (call.reg64(v1) != call.reg64(v0))
         goto checkState8;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->flightMode);
     f[13] = sdata->deltaVertical;
     if (call.reg64(v0) == 0)
         goto move;
     f[21] = call.read<uint32_t>(0x4f7604); // 0.02f
     f[13] = f[13] ^ 0x80000000;
     f[20] = call.read<uint32_t>(0x4f7608); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x58);
+    f[12] = as<FinalBoss>(call.reg(s0))->climbSpeed;
     f[14] = f[21];
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
     f[12] = f[0];
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe0));
-    call.write<uint32_t>(call.reg(s0) + 0x58, f[12]);
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
+    as<FinalBoss>(call.reg(s0))->climbSpeed = f[12];
     call.leave(at, 0x43610000); // 225.0f
     f[1] = call.reg(at);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
@@ -1374,8 +1378,8 @@ checkState8:
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(a0))
         goto checkState1;
-    call.write<uint32_t>(call.reg(s0) + 0x58, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    as<FinalBoss>(call.reg(s0))->climbSpeed = 0;
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
     f[13] = call.read<uint32_t>(0x4f7610); // 275.0f
     f[14] = call.read<uint32_t>(0x4f7614); // 0.03f
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x18);
@@ -1387,7 +1391,7 @@ checkState1:
         if (c)
             goto checkState2;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
     call.leave(at, 0x43c80000); // 400.0f
     f[13] = call.reg(at);
 easeHeight:
@@ -1397,7 +1401,7 @@ easeHeightRate:
     f[15] = call.read<uint32_t>(0x4f761c); // 0.001f
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn3)) return;
 afterSmoothEasyIn3:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->cs);
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
     goto move;
 checkState2:
@@ -1407,7 +1411,7 @@ checkState2:
         goto transform;
     }
     f[13] = sdata->deltaVertical;
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x58);
+    f[12] = as<FinalBoss>(call.reg(s0))->climbSpeed;
     f[13] = f[13] ^ 0x80000000;
     f[14] = call.read<uint32_t>(0x4f7620); // 0.02f
 easeClimb:
@@ -1415,7 +1419,7 @@ easeClimb:
 easeClimbRate:
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn4)) return;
 afterSmoothEasyIn4:
-    call.write<uint32_t>(call.reg(s0) + 0x58, f[0]);
+    as<FinalBoss>(call.reg(s0))->climbSpeed = f[0];
 move:
     call.leave(a0, call.reg(s0) + 0xa0);
 transform:
@@ -1423,13 +1427,13 @@ transform:
     call.move(a2, sp);
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s0))->cs);
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x10);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s0))->cs);
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
@@ -1547,19 +1551,19 @@ TMB_ROUTINE(0x111f80, "CheckCollision__9FinalBoss", calls, none)
     f[23] = call.reg(at);
     f[22] = 0;
 nextPoint:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s0))->cs);
     call.move(a1, s3);
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform)) return;
 afterTransform:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.move(a2, sp);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.move(a1, s5);
     call.move(a2, s1);
@@ -1569,12 +1573,12 @@ afterMathfAddVector:
     call.leave64(a3, call.reg64(a3) & 0x7ffull);
     if (call.callGuest(8, kHdPntSphereTest, kAfterHdPntSphereTest)) return;
 afterHdPntSphereTest:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s1) + 0x30))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(call.reg(s1))->hit)));
     call.leave(a0, sdata->game);
     if (call.reg64(v0) == 0)
         goto afterParticleCreateFx4;
     call.move(a2, s7);
-    call.leave(a1, call.read<uint16_t>((call.reg(s1) + 0x2c)));
+    call.leave(a1, as<HdResult>(call.reg(s1))->handle);
     if (call.callGuest(8, kIsInteractiveAVehicle, kAfterIsInteractiveAVehicle)) return;
 afterIsInteractiveAVehicle:
     {
@@ -1589,25 +1593,25 @@ afterIsInteractiveAVehicle:
         if (c)
             goto afterParticleCreateFx4;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v1, as<FinalBoss>(call.reg(s0))->state);
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(s2, call.reg(s2) + 1);
         goto next;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x38));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->rammed);
     if (call.reg64(v0) != 0)
     {
         call.leave(s2, call.reg(s2) + 1);
         goto next;
     }
     call.leave(v0, 8);
-    call.write<uint32_t>(call.reg(s0) + 0x38, call.reg(s6));
+    as<FinalBoss>(call.reg(s0))->rammed = call.reg(s6);
     call.leave(a0, sdata->game);
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
+    as<FinalBoss>(call.reg(s0))->state = call.reg(v0);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo1)) return;
 afterInitTakeHitInfo1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.write<uint32_t>(call.reg(v0) + 8, 0);
     call.move(a2, s5);
@@ -1615,25 +1619,25 @@ afterInitTakeHitInfo1:
     call.write<uint32_t>(call.reg(v0), call.reg(s1));
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s0))->cs);
     call.move(a1, sp);
     call.leave(a0, sdata->interactives);
     call.leave(a2, 1);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
-    call.leave(t0, call.read<uint16_t>((call.reg(s1) + 0x2c)));
+    call.leave(t0, as<HdResult>(call.reg(s1))->handle);
     call.leave(a3, call.read<uint32_t>(call.reg(v0)));
     call.leave(a3, call.reg(a3) >> 7);
     call.leave64(a3, call.reg64(a3) & 0x7ffull);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit1)) return;
 afterDispatchHit1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xe8));
+    call.leave(a1, as<FinalBoss>(call.reg(s0))->closestPlayer);
     call.move(a0, s4);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(a2, as<FinalBoss>(call.reg(s0))->cs);
     call.leave(a1, call.reg(a1) + 0x1d0);
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector2)) return;
 afterMathfSubVector2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s0))->cs);
     call.move(a1, s4);
     call.move(a2, s4);
     call.leave(a0, call.reg(a0) + 0x20);
@@ -1643,7 +1647,7 @@ afterInverseTransform:
     f[13] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
     f[12] = f[21];
     f[13] = f[20];
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d0);
@@ -1651,7 +1655,7 @@ afterMathfRandf1:
     call.write<uint32_t>(call.sp(), f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
     f[12] = f[21];
     f[13] = f[20];
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
@@ -1659,7 +1663,7 @@ afterMathfRandf2:
     call.write<uint32_t>(call.sp() + 4, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
     call.move(a0, sp);
     call.leave(a1, 0x1a);
     f[12] = f[23];
@@ -1674,7 +1678,7 @@ afterParticleCreateFx1:
     f[13] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf4)) return;
 afterMathfRandf4:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
     f[12] = f[21];
     f[13] = f[20];
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d0);
@@ -1682,7 +1686,7 @@ afterMathfRandf4:
     call.write<uint32_t>(call.sp(), f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf5)) return;
 afterMathfRandf5:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
     f[12] = f[21];
     f[13] = f[20];
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
@@ -1690,7 +1694,7 @@ afterMathfRandf5:
     call.write<uint32_t>(call.sp() + 4, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
 afterMathfRandf6:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
     call.move(a0, sp);
     call.leave(a1, 0x1a);
     f[12] = f[23];
@@ -1705,7 +1709,7 @@ afterParticleCreateFx2:
     f[13] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf7)) return;
 afterMathfRandf7:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
     f[12] = f[21];
     f[13] = f[20];
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d0);
@@ -1713,7 +1717,7 @@ afterMathfRandf7:
     call.write<uint32_t>(call.sp(), f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf8)) return;
 afterMathfRandf8:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
     f[12] = f[21];
     f[13] = f[20];
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x1d4);
@@ -1721,7 +1725,7 @@ afterMathfRandf8:
     call.write<uint32_t>(call.sp() + 4, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf9)) return;
 afterMathfRandf9:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s0))->closestPlayer);
     call.move(a0, sp);
     call.leave(a1, 0x1a);
     f[12] = f[23];
@@ -1732,7 +1736,7 @@ afterMathfRandf9:
     call.write<uint32_t>(call.sp() + 8, f[1]);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xe8));
+    call.leave(a1, as<FinalBoss>(call.reg(s0))->closestPlayer);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x14));
     call.leave(a1, call.reg(a1) + 0x1d0);
     if (call.callGuest(8, kPlayRammerImpactSound, kAfterPlayRammerImpactSound)) return;
@@ -1740,13 +1744,13 @@ afterPlayRammerImpactSound:
     call.leave(s2, call.reg(s2) + 1);
     goto next;
 hitOther:
-    call.leave(v0, call.read<uint16_t>((call.reg(s1) + 0x2c)));
+    call.leave(v0, as<HdResult>(call.reg(s1))->handle);
     if (call.reg64(v0) == 0)
         goto afterDispatchHit2;
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo2)) return;
 afterInitTakeHitInfo2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.write<uint32_t>(call.reg(v0) + 8, call.reg(s6));
     call.move(a2, s5);
@@ -1754,12 +1758,12 @@ afterInitTakeHitInfo2:
     call.write<uint32_t>(call.reg(v0), call.reg(s1));
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector3)) return;
 afterMathfSubVector3:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s0))->cs);
     call.move(a1, sp);
     call.leave(a0, sdata->interactives);
     call.leave(a2, 0x64);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
-    call.leave(t0, call.read<uint16_t>((call.reg(s1) + 0x2c)));
+    call.leave(t0, as<HdResult>(call.reg(s1))->handle);
     call.leave(a3, call.read<uint32_t>(call.reg(v0)));
     call.leave(a3, call.reg(a3) >> 7);
     call.leave64(a3, call.reg64(a3) & 0x7ffull);
@@ -2030,7 +2034,7 @@ afterMathfSetFVector9:
     call.write<uint32_t>(call.reg(s3) + 0xec, call.reg(v0));
     if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    call.write<uint32_t>(call.reg(s3) + 0xe0, call.reg(v0));
+    as<FinalBoss>(call.reg(s3))->cs = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noCs;
     f[20] = 0;
@@ -2039,25 +2043,25 @@ afterCsCreate:
 afterHierCsAddToCsList:
     call.leave(at, 0xc2480000); // -50.0f
     f[27] = call.reg(at);
-    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s3))->cs);
     call.leave(a3, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0x9c));
     call.leave(a1, 0xc);
     call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(a3));
     call.move(a2, s3);
     call.write<uint32_t>(call.reg(v1), call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s3))->cs);
     f[24] = call.read<uint32_t>(0x4f7444); // 120.134f
     call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(a3));
     f[23] = call.read<uint32_t>(0x4f7448); // -22.534f
-    call.leave(a3, call.read<uint32_t>(call.reg(s3) + 0xe0));
+    call.leave(a3, as<FinalBoss>(call.reg(s3))->cs);
     call.leave(a0, sdata->interactives);
     f[22] = call.read<uint32_t>(0x4f744c); // 18.165f
     call.leave(a3, call.reg(a3) + 0x10);
     if (call.callGuest(8, kInteractivesAdd, kAfterInteractivesAdd)) return;
 afterInteractivesAdd:
     f[21] = call.read<uint32_t>(0x4f7450); // -13.358f
-    call.leave(v1, call.read<uint32_t>(call.reg(s3) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s3))->cs);
     call.leave(a0, 0xfffc0000);
     call.leave64(a0, call.reg64(a0) | 0x7full);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
@@ -2070,11 +2074,11 @@ afterInteractivesAdd:
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint32_t>(call.reg(a2), call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s3))->cs);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s3))->cs);
     if (call.callGuest(8, kPlightCreateBossLight, kAfterPlightCreateBossLight)) return;
 afterPlightCreateBossLight:
     call.leave(at, 0xbf800000); // -1.0f
@@ -2085,7 +2089,7 @@ afterPlightCreateBossLight:
     f[13] = f[20];
     if (call.callGuest(8, kPlightSetDirection, kAfterPlightSetDirection)) return;
 afterPlightSetDirection:
-    call.leave(a0, call.read<uint32_t>(call.reg(s3) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s3))->cs);
     call.leave(v1, 1);
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x9e0));
     call.leave(a2, 0);
@@ -2160,7 +2164,7 @@ afterMathfSetFVector17:
     call.leave(a0, call.reg(s3) + 0x790);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector18)) return;
 afterMathfSetFVector18:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s3))->cs);
     call.leave(a0, sdata->game);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock)) return;
@@ -2710,7 +2714,7 @@ TMB_ROUTINE(0x10f7c0, "UpdateBoss__9FinalBoss", calls, none)
     call.write<uint32_t>(call.sp() + 0xc0, f[22]);
     call.write<uint32_t>(call.sp() + 0xb8, f[21]);
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
@@ -2729,7 +2733,7 @@ alive:
 afterGetClosestPlayer:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xf0));
     call.leave(v1, 0x30);
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->state);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.leave(a0, call.reg64(a1) < 0x9ull);
     call.leave(v0, call.reg(v0) + 0x100);
@@ -2748,14 +2752,14 @@ afterGetClosestPlayer:
         return;
     }
 state0:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s1);
     call.move(a2, s0);
     f[22] = call.read<uint32_t>(0x4f747c); // 0.0001f
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kGetHeading, kAfterGetHeading1)) return;
 afterGetHeading1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[21] = f[0];
     call.leave(a0, call.sp() + 0x30);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
@@ -2772,7 +2776,7 @@ afterBoundFAngle1:
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[14] = f[0];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[13] = f[21];
@@ -2780,7 +2784,7 @@ afterSmoothEasyIn1:
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
 afterSmoothEasyInAngle1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a1, s0);
     call.write<uint32_t>(call.reg(a0) + 0x68, f[0]);
     call.leave(a0, call.reg(a0) + 0x10);
@@ -2805,13 +2809,13 @@ state0Part1:
     if (!bozo::fcond(ctx))
         goto state0Part2;
     f[13] = call.read<uint32_t>(0x4f7488); // 0.488889f
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     goto state0Part3;
 state0Part2:
     f[1] = call.read<uint32_t>(call.sp() + 0x30);
     f[0] = call.read<uint32_t>(0x4f748c); // 0.523599f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     if (!bozo::fcond(ctx))
         goto state0Part4;
     f[13] = call.read<uint32_t>(0x4f7490); // 0.195556f
@@ -2819,8 +2823,8 @@ state0Part3:
     f[14] = call.read<uint32_t>(0x4f7494); // 0.01f
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
-    call.write<uint32_t>(call.reg(s1) + 0xc, 0);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
+    as<FinalBoss>(call.reg(s1))->flightMode = 0;
     goto state0Part7;
 state0Part4:
     f[15] = f[22];
@@ -2832,7 +2836,7 @@ afterSmoothEasyIn3:
     f[2] = call.read<uint32_t>(0x4f749c); // 2.44444f
     f[1] = bozo::fsub(ctx, f[1], f[2]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     if (!bozo::fcond(ctx))
         goto state0Part5;
     call.leave(v0, 1);
@@ -2840,7 +2844,7 @@ afterSmoothEasyIn3:
 state0Part5:
     call.leave(v0, 2);
 state0Part6:
-    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->flightMode = call.reg(v0);
 state0Part7:
     f[12] = f[21];
     call.move(a0, s1);
@@ -2849,16 +2853,16 @@ afterUpdateRot1:
     call.leave(s2, call.reg(s1) + 0x9e4);
     goto afterUpdateRot4;
 state1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(v0, 3);
-    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->flightMode = call.reg(v0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
     call.move(a0, s1);
     if (call.callGuest(8, kGetHeading, kAfterGetHeading2)) return;
 afterGetHeading2:
     f[20] = call.read<uint32_t>(0x4f74a0); // 0.0001f
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[21] = f[0];
     call.leave(a0, call.sp() + 0x30);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
@@ -2875,7 +2879,7 @@ afterBoundFAngle2:
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn4)) return;
 afterSmoothEasyIn4:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[14] = f[0];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[13] = f[21];
@@ -2883,34 +2887,34 @@ afterSmoothEasyIn4:
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
 afterSmoothEasyInAngle2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[12] = f[21];
     call.move(a0, s1);
     call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot2)) return;
 afterUpdateRot2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(at, 0x43960000); // 300.0f
     f[1] = call.reg(at);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
     bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.reg(s1) + 0x54, 0);
+        as<FinalBoss>(call.reg(s1))->speed = 0;
         goto state1Part1;
     }
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     f[13] = call.read<uint32_t>(0x4f74ac); // 0.733333f
     f[14] = call.read<uint32_t>(0x4f74b0); // 0.005f
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn5)) return;
 afterSmoothEasyIn5:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
 state1Part1:
     call.move(a0, s1);
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans1)) return;
 afterUpdateTrans1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(at, 0x43af0000); // 350.0f
     f[1] = call.reg(at);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
@@ -2926,7 +2930,7 @@ afterUpdateTrans1:
     call.leave(v1, 3);
     call.write<uint32_t>(call.reg(s1) + 0xf0, call.reg(v0));
     call.leave(s2, call.reg(s1) + 0x9e4);
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v1));
+    as<FinalBoss>(call.reg(s1))->state = call.reg(v1);
     goto state8Part3;
 state1Part2:
     call.leave(a0, 0);
@@ -2971,19 +2975,19 @@ state1Part7:
     call.write<uint32_t>(call.reg(s1) + 0xf0, call.reg(v0));
     call.leave(s2, call.reg(s1) + 0x9e4);
     call.write<uint32_t>(call.reg(s1) + 0x94, f[20]);
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v1));
+    as<FinalBoss>(call.reg(s1))->state = call.reg(v1);
     goto state8Part3;
 state2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a2, s0);
-    call.write<uint32_t>(call.reg(s1) + 0xc, 0);
+    as<FinalBoss>(call.reg(s1))->flightMode = 0;
     call.move(a0, s1);
     f[20] = call.read<uint32_t>(0x4f74b8); // 0.0001f
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kGetHeading, kAfterGetHeading3)) return;
 afterGetHeading3:
     f[22] = 0;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[21] = f[0];
     call.leave(a0, call.sp() + 0x30);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
@@ -3000,7 +3004,7 @@ afterBoundFAngle3:
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn6)) return;
 afterSmoothEasyIn6:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[14] = f[0];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[13] = f[21];
@@ -3008,23 +3012,23 @@ afterSmoothEasyIn6:
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle3)) return;
 afterSmoothEasyInAngle3:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[12] = f[21];
     call.move(a0, s1);
     call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot3)) return;
 afterUpdateRot3:
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     f[13] = f[22];
     f[14] = call.read<uint32_t>(0x4f74c4); // 0.01f
     f[15] = f[20];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn7)) return;
 afterSmoothEasyIn7:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     call.move(a0, s1);
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans2)) return;
 afterUpdateTrans2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(at, 0xc3480000); // -200.0f
     f[1] = call.reg(at);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
@@ -3032,20 +3036,20 @@ afterUpdateTrans2:
     call.leave(s2, call.reg(s1) + 0x9e4);
     if (!bozo::fcond(ctx))
         goto collide;
-    call.write<uint32_t>(call.reg(s1) + 0x58, f[22]);
+    as<FinalBoss>(call.reg(s1))->climbSpeed = f[22];
     call.write<uint32_t>(call.reg(v0) + 0x18, f[1]);
     call.write<uint32_t>(call.reg(s1) + 0x94, f[20]);
-    call.write<uint32_t>(call.reg(s1) + 8, 0);
+    as<FinalBoss>(call.reg(s1))->state = 0;
     goto state8Part3;
 state3:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s1);
     call.move(a2, s0);
     f[20] = call.read<uint32_t>(0x4f74c8); // 0.0001f
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kGetHeading, kAfterGetHeading4)) return;
 afterGetHeading4:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[21] = f[0];
     call.leave(a0, call.sp() + 0x30);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
@@ -3062,7 +3066,7 @@ afterBoundFAngle4:
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn8)) return;
 afterSmoothEasyIn8:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[15] = f[20];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[14] = f[0];
@@ -3071,7 +3075,7 @@ afterSmoothEasyIn8:
     f[12] = f[20];
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle4)) return;
 afterSmoothEasyInAngle4:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[1] = bozo::fsub(ctx, f[0], f[20]);
     call.leave(a0, call.sp() + 0x34);
     call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
@@ -3084,7 +3088,7 @@ afterBoundFAngle5:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+        call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
         goto state3Part2;
     }
     f[0] = 0;
@@ -3096,7 +3100,7 @@ afterBoundFAngle5:
     }
     f[0] = bozo::fsub(ctx, f[20], f[12]);
 state3Part1:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
     call.write<uint32_t>(call.reg(v1) + 0x68, f[0]);
 state3Part2:
     call.leave(a0, call.reg(v1) + 0x10);
@@ -3111,19 +3115,19 @@ afterMathfManhatDist2D2:
     if (!bozo::fcond(ctx))
         goto state3Part3;
     f[0] = call.read<uint32_t>(0x4f74d4); // 0.0001f
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->state = call.reg(v0);
     call.leave(a0, call.reg(s1) + 0xa08);
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart1)) return;
 afterAnimationStart1:
     call.leave(s2, call.reg(s1) + 0x9e4);
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s2);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kPlayRicoOpenSound, kAfterPlayRicoOpenSound)) return;
 afterPlayRicoOpenSound:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s2);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kPlayRicoReloadSound, kAfterPlayRicoReloadSound)) return;
@@ -3137,14 +3141,14 @@ state3Part3:
     f[1] = call.read<uint32_t>(call.sp() + 0x30);
     if (!bozo::fcond(ctx))
         goto state3Part4;
-    call.write<uint32_t>(call.reg(s1) + 0xc, 0);
+    as<FinalBoss>(call.reg(s1))->flightMode = 0;
     f[13] = call.read<uint32_t>(0x4f74d8); // 0.733333f
     f[14] = call.read<uint32_t>(0x4f74dc); // 0.04f
     f[15] = call.read<uint32_t>(0x4f74e0); // 0.0001f
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn9)) return;
 afterSmoothEasyIn9:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     call.leave(a0, call.reg(s1) + 0xa08);
     if (call.callGuest(8, kAnimationIsRunning, kAfterAnimationIsRunning)) return;
 afterAnimationIsRunning:
@@ -3169,26 +3173,26 @@ state3Part4:
     call.leave(s2, call.reg(s1) + 0x9e4);
     if (!bozo::fcond(ctx))
         goto state3Part5;
-    call.write<uint32_t>(call.reg(s1) + 0xc, 0);
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    as<FinalBoss>(call.reg(s1))->flightMode = 0;
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     f[14] = call.read<uint32_t>(0x4f74e8); // 0.005f
     f[15] = call.read<uint32_t>(0x4f74ec); // 0.0001f
     f[13] = sdata->bankingSpeed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn10)) return;
 afterSmoothEasyIn10:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     goto state3Part9;
 state3Part5:
     call.leave(v0, 2);
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     f[13] = sdata->maxSpeed;
     f[14] = call.read<uint32_t>(0x4f74f0); // 0.01f
     f[15] = call.read<uint32_t>(0x4f74f4); // 0.0001f
-    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->flightMode = call.reg(v0);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn11)) return;
 afterSmoothEasyIn11:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x28));
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto state3Part8;
     call.leave(v0, call.read<uint32_t>(sym::o_fbss));
@@ -3219,7 +3223,7 @@ afterMathfRand3:
     f[13] = call.read<uint32_t>(call.reg(v1) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state3Part7;
 state3Part6:
     call.leave(s0, call.sp() + 0x10);
@@ -3231,22 +3235,22 @@ state3Part6:
     f[13] = call.read<uint32_t>(call.reg(v0) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
 state3Part7:
     call.move(a1, s0);
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform1)) return;
 afterTransform1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, sp);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a2, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(a1, call.reg(a1) + 0x10);
     call.leave(a2, call.reg(a2) + 0x1d0);
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint1)) return;
@@ -3255,13 +3259,13 @@ afterMathfRotationFromPointToPoint1:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto state3Part8;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(t2, call.read<uint32_t>(call.reg(v1)));
     call.leave(a1, 2);
     call.leave(a2, 0);
@@ -3286,9 +3290,9 @@ afterUpdateRot4:
 afterUpdateTrans3:
      goto state8Part3;
 state4:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, sp);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a2, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(a1, call.reg(a1) + 0x10);
     call.leave(a2, call.reg(a2) + 0x1d0);
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint2)) return;
@@ -3302,7 +3306,7 @@ afterMathfRotationFromPointToPoint2:
         goto state4Part1;
     }
 state4Part1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a0, call.sp() + 0x30);
     f[1] = call.read<uint32_t>(call.sp() + 8);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
@@ -3323,13 +3327,13 @@ afterBoundFAngle6:
 afterSmoothEasyIn12:
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[14] = f[0];
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[15] = f[20];
     f[13] = call.read<uint32_t>(call.sp() + 8);
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle5)) return;
 afterSmoothEasyInAngle5:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[15] = f[20];
     f[14] = call.read<uint32_t>(0x4f7508); // 0.01f
     call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
@@ -3337,24 +3341,24 @@ afterSmoothEasyInAngle5:
     f[13] = call.read<uint32_t>(call.sp());
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle6)) return;
 afterSmoothEasyInAngle6:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s1);
     call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
     f[12] = call.read<uint32_t>(call.sp() + 8);
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot5)) return;
 afterUpdateRot5:
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     f[15] = f[20];
     f[14] = call.read<uint32_t>(0x4f750c); // 0.03f
     f[13] = f[21];
     call.write<uint32_t>(call.sp(), f[22]);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn13)) return;
 afterSmoothEasyIn13:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     call.move(a0, s1);
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans4)) return;
 afterUpdateTrans4:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(at, 0x43610000); // 225.0f
     f[13] = call.reg(at);
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
@@ -3364,13 +3368,13 @@ afterUpdateTrans4:
         call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x28));
         goto state4Part2;
     }
-    call.write<uint32_t>(call.reg(s1) + 0x58, f[21]);
+    as<FinalBoss>(call.reg(s1))->climbSpeed = f[21];
     f[14] = call.read<uint32_t>(0x4f7510); // 0.08f
     f[15] = call.read<uint32_t>(0x4f7514); // 0.001f
     f[12] = call.read<uint32_t>(call.reg(v1) + 0x18);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn14)) return;
 afterSmoothEasyIn14:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
     call.write<uint32_t>(call.reg(v1) + 0x18, f[0]);
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x28));
 state4Part2:
@@ -3420,7 +3424,7 @@ state4Part3:
     call.leave(v0, call.read<uint32_t>(sym::o_fbss));
     if (call.reg64(v1) != 0)
         goto state4Part4;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(s0, call.sp() + 0x10);
     call.leave(a1, 0x230000);
     call.move(a2, s0);
@@ -3428,7 +3432,7 @@ state4Part3:
     call.leave(a1, call.reg(a1) + 0x5070);
     if (call.callGuest(8, kTransform1da298, kAfterFrontGun1)) return;
 afterFrontGun1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -3438,13 +3442,13 @@ afterMathfAddVector2:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon2;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a2, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave(a1, 0xd);
     call.leave(a0, call.reg(a2) + call.reg(a0));
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(t2, call.read<uint32_t>(call.reg(v1)));
     call.leave(a2, 0);
     call.move(t0, s0);
@@ -3469,7 +3473,7 @@ afterMathfRand4:
         call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2c));
         goto state4Part7;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(s0, call.sp() + 0x10);
     call.leave(a1, 0x230000);
     call.move(a2, s0);
@@ -3477,7 +3481,7 @@ afterMathfRand4:
     call.leave(a1, call.reg(a1) + 0x5090);
     if (call.callGuest(8, kTransform1da298, kAfterRicoLauncher1)) return;
 afterRicoLauncher1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -3487,7 +3491,7 @@ afterMathfAddVector3:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto afterAnimationSetToBeginning2;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(a2, call.read<uint32_t>(call.reg(v0)));
@@ -3530,7 +3534,7 @@ state4Part7:
     call.leave(a1, 1);
     call.write<uint32_t>(call.reg(s1) + 0x34, 0);
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->state = call.reg(v0);
     if (call.callGuest(8, kAnimationSetToBeginning, kAfterAnimationSetToBeginning3)) return;
 afterAnimationSetToBeginning3:
     call.leave(a0, call.reg(s1) + 0x9fc);
@@ -3572,7 +3576,7 @@ afterDriverSetDrivingMode1:
 afterPlayTankerHornSound:
      goto state8Part3;
 state5:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a1, s0);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D3)) return;
@@ -3586,19 +3590,19 @@ afterMathfManhatDist2D3:
         goto state5Part1;
     call.leave(v0, 2);
 state5Part1:
-    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    as<FinalBoss>(call.reg(s1))->flightMode = call.reg(v0);
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s1);
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot6)) return;
 afterUpdateRot6:
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     f[14] = call.read<uint32_t>(0x4f7520); // 0.01f
     f[15] = call.read<uint32_t>(0x4f7524); // 0.0001f
     f[13] = sdata->maxSpeed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn15)) return;
 afterSmoothEasyIn15:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     call.move(a0, s1);
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans5)) return;
 afterUpdateTrans5:
@@ -3642,7 +3646,7 @@ afterMathfRand6:
     f[13] = call.read<uint32_t>(call.reg(v1) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state5Part3;
 state5Part2:
     call.leave(s0, call.sp() + 0x10);
@@ -3654,22 +3658,22 @@ state5Part2:
     f[13] = call.read<uint32_t>(call.reg(v0) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
 state5Part3:
     call.move(a1, s0);
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform2)) return;
 afterTransform2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector4)) return;
 afterMathfAddVector4:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(s2, call.sp() + 0x20);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a2, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.move(a0, s2);
     call.leave(a1, call.reg(a1) + 0x10);
     call.leave(a2, call.reg(a2) + 0x1d0);
@@ -3679,13 +3683,13 @@ afterMathfRotationFromPointToPoint3:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon5;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(t2, call.read<uint32_t>(call.reg(v1)));
     call.move(t1, s2);
     call.leave(a1, 3);
@@ -3722,7 +3726,7 @@ afterMathfRand8:
     f[13] = call.read<uint32_t>(call.reg(v1) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state5Part6;
 state5Part5:
     call.leave(s0, call.sp() + 0x10);
@@ -3734,22 +3738,22 @@ state5Part5:
     f[13] = call.read<uint32_t>(call.reg(v0) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
 state5Part6:
     call.move(a1, s0);
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform3)) return;
 afterTransform3:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector5)) return;
 afterMathfAddVector5:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(s2, call.sp() + 0x20);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a2, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.move(a0, s2);
     call.leave(a1, call.reg(a1) + 0x10);
     call.leave(a2, call.reg(a2) + 0x1d0);
@@ -3759,13 +3763,13 @@ afterMathfRotationFromPointToPoint4:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon5;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(t2, call.read<uint32_t>(call.reg(v1)));
     call.move(t1, s2);
     call.leave(a1, 2);
@@ -3780,7 +3784,7 @@ afterCreateStaticWeapon5:
     call.leave(s2, call.reg(s1) + 0x9e4);
     if (!bozo::fcond(ctx))
         goto collide;
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s2);
     call.leave(s3, 1);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -3848,18 +3852,18 @@ state5Part14:
     call.leave(v1, 7);
 state5Part15:
     call.write<uint32_t>(call.reg(s1) + 0xf0, call.reg(v0));
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v1));
+    as<FinalBoss>(call.reg(s1))->state = call.reg(v1);
     goto state8Part3;
 state6:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, sp);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a2, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(a1, call.reg(a1) + 0x10);
     f[20] = call.read<uint32_t>(0x4f752c); // 0.0001f
     call.leave(a2, call.reg(a2) + 0x1d0);
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint5)) return;
 afterMathfRotationFromPointToPoint5:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a0, call.sp() + 0x30);
     f[21] = call.read<uint32_t>(call.sp() + 8);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
@@ -3876,7 +3880,7 @@ afterBoundFAngle7:
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn16)) return;
 afterSmoothEasyIn16:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[15] = f[20];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[14] = f[0];
@@ -3885,7 +3889,7 @@ afterSmoothEasyIn16:
     f[12] = f[20];
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle7)) return;
 afterSmoothEasyInAngle7:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[1] = bozo::fsub(ctx, f[0], f[20]);
     call.leave(a0, call.sp() + 0x34);
     call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
@@ -3910,7 +3914,7 @@ afterBoundFAngle8:
     }
     f[0] = bozo::fsub(ctx, f[20], f[12]);
 state6Part1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
     f[1] = call.read<uint32_t>(call.sp() + 0x30);
 state6Part2:
@@ -3920,39 +3924,39 @@ state6Part2:
     if (!bozo::fcond(ctx))
         goto state6Part3;
     f[20] = call.read<uint32_t>(0x4f753c); // 0.0001f
-    call.write<uint32_t>(call.reg(s1) + 0xc, 0);
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    as<FinalBoss>(call.reg(s1))->flightMode = 0;
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     f[15] = f[20];
     f[14] = call.read<uint32_t>(0x4f7540); // 0.005f
     f[13] = sdata->bankingSpeed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn17)) return;
 afterSmoothEasyIn17:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     f[15] = f[20];
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[13] = sdata->pitchWhenHover;
     f[14] = call.read<uint32_t>(0x4f7544); // 0.04f
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
     goto state6Part4;
 state6Part3:
     f[20] = call.read<uint32_t>(0x4f7548); // 0.0001f
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     f[13] = sdata->strafingSpeed;
     f[15] = f[20];
     f[14] = call.read<uint32_t>(0x4f754c); // 0.01f
-    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->flightMode = call.reg(v0);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn18)) return;
 afterSmoothEasyIn18:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     f[15] = f[20];
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[13] = call.read<uint32_t>(call.sp());
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
     f[14] = call.read<uint32_t>(0x4f7550); // 0.06f
 state6Part4:
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn19)) return;
 afterSmoothEasyIn19:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
     f[12] = f[21];
     call.move(a0, s1);
@@ -3961,7 +3965,7 @@ afterUpdateRot7:
     call.move(a0, s1);
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans6)) return;
 afterUpdateTrans6:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(at, 0x43700000); // 240.0f
     f[1] = call.reg(at);
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1) + 0x10)->z);
@@ -3971,7 +3975,7 @@ afterUpdateTrans6:
         call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x28));
         goto state6Part5;
     }
-    call.write<uint32_t>(call.reg(s1) + 0x58, 0);
+    as<FinalBoss>(call.reg(s1))->climbSpeed = 0;
     as<FVector>(call.reg(v1) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x28));
 state6Part5:
@@ -3987,7 +3991,7 @@ state6Part5:
     if (!bozo::fcond(ctx))
         goto state6Part16;
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2c));
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a2, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.move(a0, sp);
     call.leave(v0, call.reg(v0) + 1);
     call.write<uint32_t>(call.reg(s1) + 0x2c, call.reg(v0));
@@ -4021,7 +4025,7 @@ state6Part7:
     call.leave(v0, call.read<uint32_t>(sym::o_fbss));
     if (call.reg64(v1) != 0)
         goto state6Part8;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(s0, call.sp() + 0x10);
     call.leave(a1, 0x230000);
     call.move(a2, s0);
@@ -4029,7 +4033,7 @@ state6Part7:
     call.leave(a1, call.reg(a1) + 0x5070);
     if (call.callGuest(8, kTransform1da298, kAfterFrontGun2)) return;
 afterFrontGun2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -4039,7 +4043,7 @@ afterMathfAddVector6:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon6;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(a3, call.read<uint32_t>(call.reg(v0)));
@@ -4070,7 +4074,7 @@ afterMathfRand11:
         call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
         goto state6Part9;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(s0, call.sp() + 0x10);
     call.leave(a1, 0x230000);
     call.move(a2, s0);
@@ -4078,7 +4082,7 @@ afterMathfRand11:
     call.leave(a1, call.reg(a1) + 0x5090);
     if (call.callGuest(8, kTransform1da298, kAfterRicoLauncher2)) return;
 afterRicoLauncher2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -4088,7 +4092,7 @@ afterMathfAddVector7:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon7;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(a2, call.read<uint32_t>(call.reg(v0)));
@@ -4141,7 +4145,7 @@ afterMathfRand13:
     f[13] = call.read<uint32_t>(call.reg(v1) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state6Part11;
 state6Part10:
     call.leave(s0, call.sp() + 0x10);
@@ -4153,14 +4157,14 @@ state6Part10:
     f[13] = call.read<uint32_t>(call.reg(v0) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
 state6Part11:
     call.move(a1, s0);
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform4)) return;
 afterTransform4:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -4170,13 +4174,13 @@ afterMathfAddVector8:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto afterAnimationSetToBeginning4;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(t2, call.read<uint32_t>(call.reg(v1)));
     call.leave(a1, 3);
     goto state6Part15;
@@ -4210,7 +4214,7 @@ afterMathfRand15:
     f[13] = call.read<uint32_t>(call.reg(v1) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
 afterMathfSetFVector9:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state6Part14;
 state6Part13:
     call.leave(s0, call.sp() + 0x10);
@@ -4222,14 +4226,14 @@ state6Part13:
     f[13] = call.read<uint32_t>(call.reg(v0) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10)) return;
 afterMathfSetFVector10:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
 state6Part14:
     call.move(a1, s0);
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform5)) return;
 afterTransform5:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -4239,13 +4243,13 @@ afterMathfAddVector9:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto afterAnimationSetToBeginning4;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(t2, call.read<uint32_t>(call.reg(v1)));
     call.leave(a1, 2);
 state6Part15:
@@ -4268,8 +4272,8 @@ state6Part17:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 601);
     if (call.reg64(v0) == 0)
         goto state6Part18;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(a0, call.reg(a0) + 0x10);
     call.leave(a1, call.reg(a1) + 0x1d0);
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D4)) return;
@@ -4285,19 +4289,19 @@ state6Part18:
     call.leave(v0, 5);
     call.write<uint32_t>(call.reg(s1) + 0x2c, 0);
     call.leave(a0, call.reg(s1) + 0xa14);
-    call.write<uint32_t>(call.reg(s1) + 0x58, 0);
+    as<FinalBoss>(call.reg(s1))->climbSpeed = 0;
     call.leave(a1, 1);
     call.write<uint32_t>(call.reg(s1) + 0x30, 0);
     call.leave(s2, call.reg(s1) + 0x9e4);
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->state = call.reg(v0);
     if (call.callGuest(8, kAnimationSetToBeginning, kAfterAnimationSetToBeginning5)) return;
 afterAnimationSetToBeginning5:
      goto state8Part3;
 state7:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, sp);
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a2, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(a1, call.reg(a1) + 0x10);
     call.leave(a2, call.reg(a2) + 0x1d0);
     if (call.callGuest(8, kMathfRotationFromPointToPoint, kAfterMathfRotationFromPointToPoint7)) return;
@@ -4311,7 +4315,7 @@ afterMathfRotationFromPointToPoint7:
         goto state7Part1;
     }
 state7Part1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a0, call.sp() + 0x30);
     f[21] = call.read<uint32_t>(call.sp() + 8);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x68);
@@ -4329,7 +4333,7 @@ afterBoundFAngle9:
     call.write<uint32_t>(call.sp() + 0x30, f[0]);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn20)) return;
 afterSmoothEasyIn20:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[15] = f[20];
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     f[14] = f[0];
@@ -4338,7 +4342,7 @@ afterSmoothEasyIn20:
     f[12] = f[20];
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle8)) return;
 afterSmoothEasyInAngle8:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[1] = bozo::fsub(ctx, f[0], f[20]);
     call.leave(a0, call.sp() + 0x34);
     call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
@@ -4363,7 +4367,7 @@ afterBoundFAngle10:
     }
     f[0] = bozo::fsub(ctx, f[20], f[12]);
 state7Part2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
     f[1] = call.read<uint32_t>(call.sp() + 0x30);
 state7Part3:
@@ -4373,47 +4377,47 @@ state7Part3:
     if (!bozo::fcond(ctx))
         goto state7Part4;
     f[20] = call.read<uint32_t>(0x4f7570); // 0.0001f
-    call.write<uint32_t>(call.reg(s1) + 0xc, 0);
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    as<FinalBoss>(call.reg(s1))->flightMode = 0;
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     f[15] = f[20];
     f[14] = call.read<uint32_t>(0x4f7574); // 0.005f
     f[13] = sdata->bankingSpeed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn21)) return;
 afterSmoothEasyIn21:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     f[15] = f[20];
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[13] = sdata->pitchWhenHover;
     f[14] = call.read<uint32_t>(0x4f7578); // 0.04f
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn22)) return;
 afterSmoothEasyIn22:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
     goto afterCreateStaticWeapon11;
 state7Part4:
     f[20] = call.read<uint32_t>(0x4f757c); // 0.0001f
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     f[13] = sdata->rammingSpeed;
     f[15] = f[20];
     f[14] = call.read<uint32_t>(0x4f7580); // 0.01f
-    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->flightMode = call.reg(v0);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn23)) return;
 afterSmoothEasyIn23:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     f[15] = f[20];
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     f[13] = call.read<uint32_t>(call.sp());
     f[14] = call.read<uint32_t>(0x4f7584); // 0.06f
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn24)) return;
 afterSmoothEasyIn24:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x28));
     call.write<uint32_t>(call.reg(a1) + 0x60, f[0]);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto afterCreateStaticWeapon11;
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a2, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(a1, call.reg(a1) + 0x10);
     call.move(a0, sp);
     call.leave(a2, call.reg(a2) + 0x1d0);
@@ -4431,7 +4435,7 @@ afterMathfRand16:
         call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
         goto state7Part5;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(s0, call.sp() + 0x10);
     call.leave(a1, 0x230000);
     call.move(a2, s0);
@@ -4439,7 +4443,7 @@ afterMathfRand16:
     call.leave(a1, call.reg(a1) + 0x5090);
     if (call.callGuest(8, kTransform1da298, kAfterRicoLauncher3)) return;
 afterRicoLauncher3:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -4449,7 +4453,7 @@ afterMathfAddVector10:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon9;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(a2, call.read<uint32_t>(call.reg(v0)));
@@ -4500,7 +4504,7 @@ afterMathfRand18:
     f[13] = call.read<uint32_t>(call.reg(v1) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector11)) return;
 afterMathfSetFVector11:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state7Part7;
 state7Part6:
     call.leave(s0, call.sp() + 0x10);
@@ -4512,14 +4516,14 @@ state7Part6:
     f[13] = call.read<uint32_t>(call.reg(v0) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector12)) return;
 afterMathfSetFVector12:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
 state7Part7:
     call.move(a1, s0);
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform6)) return;
 afterTransform6:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -4529,13 +4533,13 @@ afterMathfAddVector11:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon11;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(t2, call.read<uint32_t>(call.reg(v1)));
     call.leave(a1, 3);
     call.leave(a2, 0);
@@ -4574,7 +4578,7 @@ afterMathfRand20:
     f[13] = call.read<uint32_t>(call.reg(v1) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector13)) return;
 afterMathfSetFVector13:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     goto state7Part10;
 state7Part9:
     call.leave(s0, call.sp() + 0x10);
@@ -4586,14 +4590,14 @@ state7Part9:
     f[13] = call.read<uint32_t>(call.reg(v0) + 4);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector14)) return;
 afterMathfSetFVector14:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
 state7Part10:
     call.move(a1, s0);
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform7)) return;
 afterTransform7:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -4603,13 +4607,13 @@ afterMathfAddVector12:
     call.leave(a0, 0x190000);
     if (call.reg64(v0) == 0)
         goto afterCreateStaticWeapon11;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.move(t0, s0);
     call.leave(a0, call.reg(a1) + call.reg(a0));
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a3, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(t2, call.read<uint32_t>(call.reg(v1)));
     call.leave(a1, 2);
     call.leave(a2, 0);
@@ -4628,13 +4632,13 @@ afterUpdateRot8:
     call.move(a0, s1);
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans7)) return;
 afterUpdateTrans7:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1) + 0x10)->z);
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[20]));
     f[1] = call.read<uint32_t>(call.sp() + 0x30);
     if (!bozo::fcond(ctx))
         goto state7Part12;
-    call.write<uint32_t>(call.reg(s1) + 0x58, 0);
+    as<FinalBoss>(call.reg(s1))->climbSpeed = 0;
     as<FVector>(call.reg(v1) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[20]));
     f[1] = call.read<uint32_t>(call.sp() + 0x30);
 state7Part12:
@@ -4643,7 +4647,7 @@ state7Part12:
     call.leave(a0, call.reg(v1) + 0x10);
     if (!bozo::fcond(ctx))
         goto collide;
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(a1, call.reg(a1) + 0x1d0);
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D5)) return;
 afterMathfManhatDist2D5:
@@ -4652,14 +4656,14 @@ afterMathfManhatDist2D5:
     if (!bozo::fcond(ctx))
         goto collide;
     f[0] = call.read<uint32_t>(0x4f758c); // 0.0001f
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));
+    as<FinalBoss>(call.reg(s1))->state = call.reg(v0);
     call.leave(s2, call.reg(s1) + 0x9e4);
     call.write<uint32_t>(call.reg(s1) + 0x94, f[0]);
     call.write<uint32_t>(call.reg(s1) + 0x2c, 0);
-    call.write<uint32_t>(call.reg(s1) + 0x58, 0);
+    as<FinalBoss>(call.reg(s1))->climbSpeed = 0;
     goto state8Part3;
 state8:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a1, s0);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfManhatDist2D, kAfterMathfManhatDist2D6)) return;
@@ -4673,20 +4677,20 @@ afterMathfManhatDist2D6:
         goto state8Part1;
     call.leave(v0, 2);
 state8Part1:
-    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    as<FinalBoss>(call.reg(s1))->flightMode = call.reg(v0);
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s1);
     f[21] = call.read<uint32_t>(0x4f7590); // 0.0001f
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
     if (call.callGuest(8, kUpdateRot, kAfterUpdateRot9)) return;
 afterUpdateRot9:
-    f[12] = call.read<uint32_t>(call.reg(s1) + 0x54);
+    f[12] = as<FinalBoss>(call.reg(s1))->speed;
     f[15] = f[21];
     f[14] = call.read<uint32_t>(0x4f7594); // 0.01f
     f[13] = sdata->strafingSpeed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn25)) return;
 afterSmoothEasyIn25:
-    call.write<uint32_t>(call.reg(s1) + 0x54, f[0]);
+    as<FinalBoss>(call.reg(s1))->speed = f[0];
     call.move(a0, s1);
     if (call.callGuest(8, kUpdateTrans, kAfterUpdateTrans8)) return;
 afterUpdateTrans8:
@@ -4696,10 +4700,10 @@ afterUpdateTrans8:
     call.leave(v1, 1);
     if (!bozo::fcond(ctx))
         goto state8Part2;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
-    call.write<uint32_t>(call.reg(s1) + 0x38, 0);
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
+    as<FinalBoss>(call.reg(s1))->rammed = 0;
     call.write<uint8_t>(call.reg(a0) + 0xd, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2b14));
     if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx)) return;
 afterParticleKillFx:
@@ -4707,41 +4711,41 @@ afterParticleKillFx:
     call.leave(v1, 3);
     call.write<uint32_t>(call.reg(s1) + 0xf0, call.reg(v0));
     call.write<uint32_t>(call.reg(s1) + 0x94, f[21]);
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v1));
+    as<FinalBoss>(call.reg(s1))->state = call.reg(v1);
 state8Part2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x38));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->rammed);
     call.leave(s0, call.sp() + 0x10);
     if (call.reg64(v0) == 0)
         goto collide;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a1, call.reg(s1) + 0x70);
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform8)) return;
 afterTransform8:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a1, as<FinalBoss>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a2, a0);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector13)) return;
 afterMathfAddVector13:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave64(a1, 0 | 0xffffull);
     call.leave64(a1, call.reg64(a1) << 40);
     f[1] = call.read<uint32_t>(call.sp() + 0x10);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(a0, as<FinalBoss>(call.reg(s1))->cs);
     call.write<uint32_t>(call.reg(v0) + 0x1d0, f[1]);
     f[0] = call.read<uint32_t>(call.sp() + 0x14);
     call.write<uint32_t>(call.reg(v0) + 0x1d4, f[0]);
     f[1] = call.read<uint32_t>(call.sp() + 0x18);
     call.write<uint32_t>(call.reg(v0) + 0x1d8, f[1]);
     call.write<uint8_t>(call.reg(a0) + 0xd, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave64(v0, call.read<uint64_t>(call.reg(v1) + 0x588));
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
     if (call.reg64(v0) != 0)
     {
-        call.write<uint32_t>(call.reg(s1) + 0x38, 0);
+        as<FinalBoss>(call.reg(s1))->rammed = 0;
         goto collide;
     }
 collide:
@@ -4753,7 +4757,7 @@ afterCheckCollision:
     call.leave(a0, sdata->game);
 common:
     call.leave(v0, 0x150000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(s3, 0);
     call.leave(a1, call.reg(a0) + call.reg(v0));
     call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x4b0));
@@ -4782,7 +4786,7 @@ afterAddRadarSignal:
         if (call.checkpoint(32, kRepeat1111c0)) return;
         goto repeat1111c0;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
 commonPart1:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x20));
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(v1) + 0x10)->z);
@@ -4795,7 +4799,7 @@ commonPart1:
     call.leave(a3, 1);
     if (call.callGuest(8, kUpdateHelicopterSound, kAfterUpdateHelicopterSound)) return;
 afterUpdateHelicopterSound:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v1, as<FinalBoss>(call.reg(s1))->cs);
     f[0] = call.read<uint32_t>(call.reg(v1) + 0x18);
 commonPart2:
     call.move(a0, s2);
@@ -4803,7 +4807,7 @@ commonPart2:
     call.leave(a1, call.reg(v1) + 0x10);
     f[1] = bozo::ps2f::toInt(f[0]);
     call.leave(t0, f[1]);
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(a3, as<FinalBoss>(call.reg(s1))->state);
     if (call.callGuest(8, kUpdateBossSound, kAfterUpdateBossSound)) return;
 afterUpdateBossSound:
     call.leave(a0, sdata->game);
@@ -4848,7 +4852,7 @@ afterVehicleEnable2:
     call.leave(a1, 5);
     if (call.callGuest(8, kDriverSetDrivingMode, kAfterDriverSetDrivingMode2)) return;
 afterDriverSetDrivingMode2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe0));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->cs);
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x9e0));
     f[14] = call.read<uint32_t>(call.reg(v0) + 0x18);
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x10);
@@ -4864,7 +4868,7 @@ afterPlightSetPosition:
     }
     call.write<uint32_t>(call.reg(s1) + 0x28, call.reg(v0));
 commonPart3:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0xe8));
+    call.leave(v0, as<FinalBoss>(call.reg(s1))->closestPlayer);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x475))));
     {
         const bool c = call.reg64(v1) == 0;

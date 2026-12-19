@@ -17,3 +17,7 @@ c float speed when > 0: fx +0x2d78 = it * 0.0244 / 2, +0x2d7c = it * 0.0244
 50 float fxE24 fx +0x2e24 when not 0
 54 uint32_t fxE28 halfword to fx +0x2e28 when set
 58 uint64_t flags bit 32 follow the matrix, bit 36 fx made, bit 47/48 modeled fx made / registered (dbsTraverse)
+30 uint16_t fxD76 halfword to the particle's +0x2d76 (particleCreateModeledFx)
+view 34 uint16_t count16Half count16 read as the halfword particleCreateModeledFx copies to +0x2d74 when set
+view 3c uint16_t colorCycleHalf colorCycle read as a halfword (particleCreateModeledFx: +0x2e2a and the colour step divisor)
+view 54 uint16_t fxE28Half fxE28 read as the halfword copied to +0x2e28 when set (particleCreateModeledFx)

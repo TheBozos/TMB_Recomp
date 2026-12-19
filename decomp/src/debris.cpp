@@ -19,6 +19,7 @@ using tmb::decomp::records::hiertranslate;
 using tmb::decomp::as;
 using tmb::decomp::records::TheGame;
 #include "tmb/decomp/routine.h"
+#include "records/Debris.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
@@ -26,6 +27,7 @@ using tmb::decomp::records::TheGame;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Debris;
 using tmb::decomp::records::FVector;
 
 // DebrisStuff holds five Debris records of 0xb20 bytes from +0. A record has 64 pieces: a word each at +0x920 and
@@ -395,11 +397,11 @@ TMB_ROUTINE(0x120e20, "Update__6Debris", calls, none)
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
     if (call.callGuest(8, kTimerGetFrameTime, kAfterTimerGetFrameTime)) return;
 afterTimerGetFrameTime:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, as<Debris>(call.reg(s4))->frame);
     f[25] = f[0];
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 360);
-    call.write<uint32_t>(call.reg(s4) + 4, call.reg(v0));
+    as<Debris>(call.reg(s4))->frame = call.reg(v0);
     if (call.reg64(v1) == 0)
         goto expire;
     call.leave(s7, call.reg(s4) + 0x920);
@@ -490,7 +492,7 @@ afterBoundFAngle3:
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
 afterMathfRotMatrixRPH1:
-    call.leave(v1, call.read<uint32_t>(call.reg(s4) + 8));
+    call.leave(v1, as<Debris>(call.reg(s4))->groundMode);
     call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
@@ -524,7 +526,7 @@ afterTerrainGetQuickHAT:
     goto checkGround;
 floor:
     call.leave(v0, call.read<uint32_t>(call.reg(s3)));
-    f[1] = call.read<uint32_t>(call.reg(s4) + 0x10c);
+    f[1] = as<Debris>(call.reg(s4))->floorZ;
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x18);
     f[3] = bozo::fsub(ctx, f[0], f[1]);
     goto checkGround;
@@ -553,7 +555,7 @@ checkGround:
     call.leave(v1, 2);
     if (!bozo::fcond(ctx))
         goto afterMathfRotMatrixRPH2;
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 8));
+    call.leave(v0, as<Debris>(call.reg(s4))->groundMode);
     {
         const bool c = call.reg64(v0) == call.reg64(v1);
         call.leave(v0, call.reg(s4) + 0xc);
@@ -673,9 +675,9 @@ pieceDone:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     goto done;
 expire:
-    call.write<uint32_t>(call.reg(s4), 0);
+    as<Debris>(call.reg(s4))->inUse = 0;
     call.leave(s1, call.reg(s4) + 0x920);
-    call.write<uint32_t>(call.reg(s4) + 4, 0);
+    as<Debris>(call.reg(s4))->frame = 0;
     call.leave(s2, 0xffffffff);
     call.leave(s0, call.reg(s4) + 0xa20);
     call.leave(s6, 0x3f);

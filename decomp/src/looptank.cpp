@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/LoopTank.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
@@ -11,6 +12,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::LoopTank;
 using tmb::decomp::as;
 using tmb::decomp::records::FVector;
 
@@ -83,29 +85,29 @@ TMB_ROUTINE(0x1515e8, "InitLoopTankAfter__8LoopTank", calls, none)
     call.leave(v0, 0xa);
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0x40, f[20]);
-    call.write<uint32_t>(call.reg(s2) + 0xc, call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x80));
-    call.write<uint32_t>(call.reg(s2) + 4, 0);
-    call.write<uint32_t>(call.reg(s2) + 8, 0);
-    call.write<uint32_t>(call.reg(s2) + 0x10, 0);
+    as<LoopTank>(call.reg(s2))->hitPoints = call.reg(v0);
+    call.leave(v1, as<LoopTank>(call.reg(s2))->cs);
+    as<LoopTank>(call.reg(s2))->rolling = 0;
+    as<LoopTank>(call.reg(s2))->dead = 0;
+    as<LoopTank>(call.reg(s2))->waypoint = 0;
     if (call.reg64(v1) != 0)
         goto setWaypoints;
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
     call.move(a0, v0);
-    call.write<uint32_t>(call.reg(s2) + 0x80, call.reg(v0));
+    as<LoopTank>(call.reg(s2))->cs = call.reg(v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
     call.leave(a1, 0xb);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x84));
+    call.leave(v1, as<LoopTank>(call.reg(s2))->hier);
     call.move(a2, s2);
     call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(v0) + 0x10);
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(v1, as<LoopTank>(call.reg(s2))->cs);
     call.leave(a0, 0xfffc0000);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     call.leave64(a0, call.reg64(a0) | 0x7full);
@@ -149,7 +151,7 @@ afterMathfSetFVector4:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s2))->cs);
     call.move(a1, s0);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
@@ -158,19 +160,19 @@ afterMathfCopyVector1:
     call.leave(a0, call.reg(s2) + 0x70);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s2))->cs);
     f[12] = f[20];
     f[13] = f[12];
     f[14] = f[12];
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s2))->cs);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
     call.leave(v1, 1);
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);
@@ -178,22 +180,22 @@ afterMathfRotMatrixRPH:
     call.write<uint8_t>(call.reg(v0) + 0xc, call.reg(v1));
     call.leave(at, 0x3f800000); // 1.0f
     f[13] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
     call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(a1, as<LoopTank>(call.reg(s2))->cs);
     call.leave(v1, call.read<uint32_t>(call.reg(a1)));
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
-    call.write<uint32_t>(call.reg(s1) + 0x30, call.reg(a1));
+    as<LoopTank>(call.reg(s1) - 0x90)->body[0].frame = call.reg(a1);
     call.leave(v0, call.reg(v0) >> 7);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.write<uint32_t>(call.reg(s2) + 0x180, call.reg(v0));
+    as<LoopTank>(call.reg(s2))->bodyInteractive = call.reg(v0);
     if (call.callGuest(8, kInitSphere, kAfterInitSphere)) return;
 afterInitSphere:
     call.move(a0, s1);
     if (call.callGuest(8, kReset, kAfterReset)) return;
 afterReset:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x80));
-    call.write<uint32_t>(call.reg(s2) + 0x14, 0);
+    call.leave(a0, as<LoopTank>(call.reg(s2))->cs);
+    as<LoopTank>(call.reg(s2))->lightStep = 0;
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
@@ -334,16 +336,16 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0x258, f[21]);
     call.write<uint32_t>(call.sp() + 0x250, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 8));
+    call.leave(v0, as<LoopTank>(call.reg(s2))->dead);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x240));
     if (call.reg64(v0) != 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(v0, as<LoopTank>(call.reg(s2))->cs);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave64(fp, call.read<uint64_t>(call.sp() + 0x230));
     if (call.reg64(v1) == 0)
         goto doneNoCs;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<LoopTank>(call.reg(s2))->rolling);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x4e0000);
@@ -363,7 +365,7 @@ TMB_ROUTINE(0x1517a8, "update__8LoopTank", calls, none)
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
     call.leave(s0, call.reg(s2) + 0x140);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[0] = as<LoopTank>(call.reg(s0) - 0x140)->body[0].velocityZ;
     call.leave(fp, call.reg(s2) + 0x90);
     call.move(a0, fp);
     call.move(a1, s7);
@@ -390,16 +392,16 @@ afterResolveForces:
     call.leave(v0, call.sp() + 0x30);
     call.write<uint32_t>(call.sp() + 0x1a4, call.reg(v0));
     call.move(a0, v0);
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(a1, as<LoopTank>(call.reg(s2))->cs);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x184));
+    call.leave(v0, as<LoopTank>(call.reg(s2))->airFrames);
     call.move(a1, sp);
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x1a4));
     call.leave(a2, 0);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(s2) + 0x184, call.reg(v0));
+    as<LoopTank>(call.reg(s2))->airFrames = call.reg(v0);
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
     f[20] = f[0];
@@ -423,13 +425,13 @@ afterDeltaTrans:
     call.move(a2, s7);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector1)) return;
 afterMathfSubVector1:
-    f[20] = call.read<uint32_t>(call.reg(s0) + 8);
+    f[20] = as<LoopTank>(call.reg(s0) - 0x140)->body[0].velocityZ;
     call.leave(at, 0xc1700000); // -15.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x184));
+        call.leave(v1, as<LoopTank>(call.reg(s2))->airFrames);
         goto checkAirborne;
     }
     call.leave(at, 0x40a00000); // 5.0f
@@ -461,7 +463,7 @@ afterMathfRand:
     call.leave(v1, 5);
     if (call.reg64(v0) == call.reg64(v1))
         goto spark;
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x184));
+    call.leave(v1, as<LoopTank>(call.reg(s2))->airFrames);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 11);
 checkFall:
     if (call.reg64(v0) != 0)
@@ -480,7 +482,7 @@ spark:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.write<uint32_t>(call.reg(s2) + 0x184, 0);
+    as<LoopTank>(call.reg(s2))->airFrames = 0;
 collide:
     f[12] = call.read<uint32_t>(0x4f8cdc); // 0.1f
     call.move(a0, fp);
@@ -492,7 +494,7 @@ collide:
     call.move(a2, sp);
     if (call.callGuest(8, kResolveCollision, kAfterResolveCollision)) return;
 afterResolveCollision:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(a1, as<LoopTank>(call.reg(s2))->cs);
     call.leave(at, 0x43010000); // 129.0f
     f[1] = call.reg(at);
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a1) + 0x10)->z);
@@ -506,7 +508,7 @@ afterResolveCollision:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kStartRollingBallLoop, kAfterStartRollingBallLoop)) return;
 afterStartRollingBallLoop:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x10));
+    call.leave(a1, as<LoopTank>(call.reg(s2))->waypoint);
     call.move(a0, s7);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x1a4));
     call.leave(a1, call.reg(a1) << 4);
@@ -533,21 +535,21 @@ checkWaypoint:
     call.leave(v1, 5);
     if (!bozo::fcond(ctx))
         goto afterGiveImpulse;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x10));
+    call.leave(v0, as<LoopTank>(call.reg(s2))->waypoint);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(v0));
+    as<LoopTank>(call.reg(s2))->waypoint = call.reg(v0);
     if (call.reg64(v0) != call.reg64(v1))
         goto nextImpulse;
     call.move(a0, s2);
     if (call.callGuest(8, kKillBall, kAfterKillBall)) return;
 afterKillBall:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(a1, as<LoopTank>(call.reg(s2))->cs);
     goto lights;
 nextImpulse:
     call.move(a0, s2);
     if (call.callGuest(8, kGiveImpulse, kAfterGiveImpulse)) return;
 afterGiveImpulse:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(a1, as<LoopTank>(call.reg(s2))->cs);
 lights:
     call.leave(s1, call.sp() + 0x50);
     call.leave(at, 0x3f800000); // 1.0f
@@ -647,20 +649,20 @@ afterMulTransVec1:
     call.move(a2, s1);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2)) return;
 afterMulTransVec2:
-    call.leave(a2, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(a2, as<LoopTank>(call.reg(s2))->cs);
     call.move(a0, s0);
     call.move(a1, s0);
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(a2, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(a2, as<LoopTank>(call.reg(s2))->cs);
     call.move(a0, s1);
     call.move(a1, s1);
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
     call.leave(v0, call.reg(s3) >> 31);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x14));
+    call.leave(v1, as<LoopTank>(call.reg(s2))->lightStep);
     call.leave(v0, call.reg(s3) + call.reg(v0));
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
     call.move(a0, s6);
@@ -694,9 +696,9 @@ nextSegment:
         if (call.checkpoint(32, kSegment)) return;
         goto segment;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(v1, as<LoopTank>(call.reg(s2))->cs);
     call.leave(t0, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x14));
+    call.leave(a0, as<LoopTank>(call.reg(s2))->lightStep);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     call.leave(a0, call.reg(a0) << 4);
     call.leave(a2, call.read<uint32_t>(call.sp() + 0x1ac));
@@ -715,7 +717,7 @@ afterHdLosCsTest:
     call.leave(s0, 0);
     if (call.reg64(v0) == 0)
         goto afterDispatchHit;
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x14));
+    call.leave(a1, as<LoopTank>(call.reg(s2))->lightStep);
     call.move(a0, s7);
     call.leave(a1, call.reg(a1) << 4);
     call.leave(a2, call.reg(a1) + 0x10);
@@ -757,19 +759,19 @@ hit:
     call.leave(a0, sdata->game);
     if (call.callGuest(8, kInitTakeHitInfo, kAfterInitTakeHitInfo)) return;
 afterInitTakeHitInfo:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x14));
+    call.leave(v1, as<LoopTank>(call.reg(s2))->lightStep);
     call.move(a1, s7);
     call.leave(t0, call.read<uint16_t>((call.sp() + 0x17c)));
     call.move(a2, s0);
     call.leave(v1, call.reg(v1) << 4);
     call.leave(a0, sdata->interactives);
     call.leave(v1, call.reg(s4) + call.reg(v1));
-    call.leave(a3, call.read<uint32_t>(call.reg(s2) + 0x180));
+    call.leave(a3, as<LoopTank>(call.reg(s2))->bodyInteractive);
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     call.write<uint32_t>(call.reg(v0) + 8, 0);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit)) return;
 afterDispatchHit:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x14));
+    call.leave(v1, as<LoopTank>(call.reg(s2))->lightStep);
     call.leave(a2, 0xc);
     if (call.reg64(a2) == 0)
     {
@@ -783,10 +785,10 @@ nextLight:
     bozo::div(ctx->hi, ctx->lo, call.reg(v1), call.reg(a2));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x1a4));
     call.leave64(v0, ctx->hi);
-    call.write<uint32_t>(call.reg(s2) + 0x14, call.reg(v0));
+    as<LoopTank>(call.reg(s2))->lightStep = call.reg(v0);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3)) return;
 afterMathfCopyVector3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s2))->cs);
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x240));
@@ -850,9 +852,9 @@ TMB_ROUTINE(0x151e18, "giveImpulse__8LoopTank", calls, none)
     call.leave(s2, call.reg(s0) + 0x90);
     call.leave(s1, call.reg(s0) + 0x140);
     call.move(a0, s2);
-    f[2] = call.read<uint32_t>(call.reg(s0) + 0x140);
-    f[0] = call.read<uint32_t>(call.reg(s1) + 4);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 8);
+    f[2] = as<LoopTank>(call.reg(s0))->body[0].velocityX;
+    f[0] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityY;
+    f[1] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityZ;
     f[2] = f[2] ^ 0x80000000;
     f[0] = f[0] ^ 0x80000000;
     f[1] = f[1] ^ 0x80000000;
@@ -861,7 +863,7 @@ TMB_ROUTINE(0x151e18, "giveImpulse__8LoopTank", calls, none)
     call.write<uint32_t>(call.sp() + 8, f[1]);
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse1)) return;
 afterApplyWorldImpulse1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a1, as<LoopTank>(call.reg(s0))->waypoint);
     call.move(a0, sp);
     call.leave(a1, call.reg(a1) << 4);
     call.leave(a2, call.reg(a1) + 0x10);
@@ -875,7 +877,7 @@ afterMathfSubVector:
     call.move(a1, sp);
     if (call.callGuest(8, kMathfNormalize, kAfterMathfNormalize)) return;
 afterMathfNormalize:
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a2, as<LoopTank>(call.reg(s0))->waypoint);
     call.leave(v1, 5);
     call.move(a0, sp);
     call.leave(v1, call.reg(v1) - call.reg(a2));
@@ -887,7 +889,7 @@ afterMathfNormalize:
     call.move(a1, sp);
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
 afterMathfScaleVector:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v1, as<LoopTank>(call.reg(s0))->waypoint);
     call.leave(v0, 2);
     call.move(a0, s2);
     if (call.reg64(v1) != call.reg64(v0))
@@ -899,15 +901,15 @@ push:
     call.move(a1, sp);
     if (call.callGuest(8, kApplyWorldImpulse, kAfterApplyWorldImpulse2)) return;
 afterApplyWorldImpulse2:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x140);
+    f[1] = as<LoopTank>(call.reg(s0))->body[0].velocityX;
     call.leave(v0, 0x240000);
     call.leave(v1, call.reg(v0) - 0x2da0);
     // m_forcedVel;
     call.write<uint32_t>(call.reg(v0) - 0x2da0, f[1]);
     // m_forcedVel;
-    f[0] = call.read<uint32_t>(call.reg(s1) + 4);
+    f[0] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityY;
     call.write<uint32_t>(call.reg(v1) + 4, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 8);
+    f[1] = as<LoopTank>(call.reg(s1) - 0x140)->body[0].velocityZ;
     call.write<uint32_t>(call.reg(v1) + 8, f[1]);
     return finish();
 }
@@ -957,18 +959,18 @@ TMB_ROUTINE(0x151f28, "killBall__8LoopTank", calls, none)
     call.write<uint32_t>(call.sp() + 0x38, f[21]);
     call.leave(a2, 0);
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
-    call.write<uint32_t>(call.reg(s1) + 4, 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x80));
+    as<LoopTank>(call.reg(s1))->rolling = 0;
+    call.leave(v0, as<LoopTank>(call.reg(s1))->cs);
     f[20] = 0;
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
     f[13] = f[20];
     call.leave(at, 0x40a00000); // 5.0f
     f[21] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s1))->cs);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s1))->cs);
     f[13] = f[20];
     call.leave(at, 0x41000000); // 8.0f
     f[12] = call.reg(at);
@@ -977,7 +979,7 @@ afterParticleCreateFx1:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s1))->cs);
     f[12] = f[21];
     f[13] = f[20];
     call.leave(a1, 8);
@@ -985,7 +987,7 @@ afterParticleCreateFx2:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s1))->cs);
     f[12] = f[21];
     f[13] = f[20];
     call.leave(a1, 0x35);
@@ -993,7 +995,7 @@ afterParticleCreateFx3:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x80));
+    call.leave(a1, as<LoopTank>(call.reg(s1))->cs);
     call.leave(a0, 0x190000);
     call.leave(v1, sdata->game);
     call.leave64(a0, call.reg64(a0) | 0xc20ull);
@@ -1003,13 +1005,13 @@ afterParticleCreateFx4:
     call.leave(at, 0x40800000); // 4.0f
     f[13] = call.reg(at);
     call.leave(a0, call.reg(v1) + call.reg(a0));
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));
+    as<LoopTank>(call.reg(s1))->dead = call.reg(v0);
     call.leave(a1, call.reg(a1) + 0x10);
     call.leave(a2, 0);
     call.leave(a3, 0);
     if (call.callGuest(8, kCreateFire, kAfterCreateFire)) return;
 afterCreateFire:
-    call.leave(s0, call.read<uint32_t>(call.reg(s1) + 0x80));
+    call.leave(s0, as<LoopTank>(call.reg(s1))->cs);
     call.leave(a0, 0);
     call.leave(a1, 0x14);
     call.leave(s0, call.reg(s0) + 0x10);
@@ -1086,16 +1088,16 @@ TMB_ROUTINE(0x152058, "TakeHit__8LoopTankP8_fvectorii", calls, none)
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x78, f[21]);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<LoopTank>(call.reg(s0))->hitPoints);
     call.leave(v0, call.reg(v0) - call.reg(a2));
-    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    as<LoopTank>(call.reg(s0))->hitPoints = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto afterDispatchHit;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v0, as<LoopTank>(call.reg(s0))->dead);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     if (call.reg64(v0) != 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<LoopTank>(call.reg(s0))->rolling);
     call.leave(a0, sdata->game);
     if (call.reg64(v0) != 0)
         goto rolling;
@@ -1120,14 +1122,14 @@ afterIsInteractiveAVehicle1:
     call.leave(a1, 0x17);
     f[20] = 0;
     call.leave(a2, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s0))->cs);
     f[12] = f[21];
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    as<LoopTank>(call.reg(s0))->rolling = call.reg(v0);
     f[13] = f[20];
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s0))->cs);
     call.leave(a1, 3);
     f[12] = f[21];
     call.leave(a2, 0);
@@ -1135,7 +1137,7 @@ afterParticleCreateFx1:
     f[13] = f[20];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s0))->cs);
     call.leave(a1, 8);
     f[12] = f[21];
     call.leave(a2, 0);
@@ -1143,7 +1145,7 @@ afterParticleCreateFx2:
     f[13] = f[20];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x80));
+    call.leave(a0, as<LoopTank>(call.reg(s0))->cs);
     f[12] = f[21];
     f[13] = f[20];
     call.leave(a1, 0x35);
@@ -1199,7 +1201,7 @@ afterIsInteractiveAVehicle2:
     call.leave(a0, sdata->interactives);
     if (call.reg64(v1) == 0)
         goto dispatch;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<LoopTank>(call.reg(s0))->waypoint);
     call.move(a0, s0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto afterKillBall;

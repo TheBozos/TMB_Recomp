@@ -3,3 +3,4 @@ instances 0 28 0
 0 uint32_t tex0 TEX0 low word in the VU1 packet; halfword 0 its base pointer; invented name
 20 uint64_t mipTbp MIPTBP1 doubleword of mip bases
 view 0 uint16_t basePointer TEX0's base pointer, its low halfword
+4 uint32_t tex0High TEX0's high word (TH's top bits, TCC, TFX, the CLUT fields); texmActivateTextureAsm writes 2 with the display-buffer TEX0 (0x28128000 | displayBuffer) (texa.cpp)

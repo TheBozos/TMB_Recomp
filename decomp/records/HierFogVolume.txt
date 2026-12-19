@@ -1,0 +1,11 @@
+# HierFogVolume: a fog volume node (the game's class _hierfogvolume): doFogVolume calls fogSetVolumeParms(which, weight of +0x14 / 255, +0xc, +8, +0x10, bytes +4, +5, +6). Size 0x18: the end of the last field (+0x14), no constructor or stride found.
+instances 0 18 0
+0 uint32_t word node word
+4 uint32_t color colour: bytes +4 red, +5 green, +6 blue (fogSetVolumeParms a1..a3)
+8 uint32_t maxRange (float) fog max range (fogSetVolumeParms f14 -> s_fogVolMaxRange)
+c uint32_t minRange (float) fog min range (f13 -> s_fogVolMinRange)
+10 uint32_t farClip (float) far clip (f15 -> s_fogVolFarClip)
+14 uint32_t lightVolume _hierlightvolume * weighed at the point (getLightVolWeight / 255 -> s_fogVolBlend)
+view 4 uint8_t red colour red
+view 5 uint8_t green colour green
+view 6 uint8_t blue colour blue

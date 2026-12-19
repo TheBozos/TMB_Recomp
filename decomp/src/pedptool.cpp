@@ -11,6 +11,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/PedWorldManager.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
@@ -18,6 +19,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::PedWorldManager;
 
 // void PedPTool::readPointsFromDisk(PedWorld *world): reads the level's pedestrian points. The file name
 // (dbFilenames_24c450[game +0x1b3db0], 32 bytes each) is copied to sp (strcpy) and the file read to 0x900000
@@ -137,7 +139,7 @@ read:
         if (c)
             goto checkVersion;
     }
-    call.write<uint8_t>(call.reg(s1), 0);
+    as<PedWorldManager>(call.reg(s1))->groupCount = 0;
     call.leave(s0, call.reg(s1) + 0x10);
     f[20] = 0;
     call.leave(s1, call.reg(s1) + 0x20);

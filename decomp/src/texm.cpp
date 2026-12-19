@@ -26,11 +26,13 @@ using tmb::decomp::records::texfile;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/QwData.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::QwData;
 
 // texmRestoreCache(QwData *)
 TMB_ROUTINE(0x1fa820, "texmRestoreCache__FP6QwData", leaf, v0)
@@ -447,10 +449,10 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
     {
         const uint32_t word = sdata->displayBuffer | 0x28128000u;
         call.leave(a0, 2);
-        call.write<uint32_t>(call.reg(s3) + 0x4, 2);
+        as<QwData>(call.reg(s3))->word1 = 2;
         call.leave(v0, 0);
         call.leave(v1, word);
-        call.write<uint32_t>(call.reg(s3), word);
+        as<QwData>(call.reg(s3))->word0 = word;
         return finish();
     }
     {
@@ -470,9 +472,9 @@ TMB_ROUTINE(0x1f91e8, "texmParticleTexture__FiP6QwDataT1", calls, v0)
         call.leave(v0, 0);
         if (!absent)
         {
-            const uint32_t half = (call.read<uint16_t>(call.reg(s3)) & 0xc000u) | base;
+            const uint32_t half = (as<QwData>(call.reg(s3))->half0 & 0xc000u) | base;
             call.leave(v1, half);
-            call.write<uint16_t>(call.reg(s3), static_cast<uint16_t>(half));
+            as<QwData>(call.reg(s3))->half0 = static_cast<uint16_t>(half);
             return finish();
         }
         call.move(a0, a3);
@@ -492,16 +494,16 @@ found:
         const uint32_t marked = (call.read<uint32_t>(call.reg(s0) + 0x4) & 0xffffc000u) | (slot & 0x3fff);
         call.write<uint32_t>(call.reg(s0) + 0x4, marked);
         call.leave(v0, 1);
-        call.write<uint32_t>(call.reg(s2), 0x50000000u);
+        as<QwData>(call.reg(s2))->word0 = 0x50000000u;
         const uint32_t header = call.read<uint32_t>(call.reg(s0));
-        call.write<uint32_t>(call.reg(s2) + 0xc, 0x11000000u);
-        call.write<uint32_t>(call.reg(s2) + 0x8, 0);
+        as<QwData>(call.reg(s2))->word3 = 0x11000000u;
+        as<QwData>(call.reg(s2))->word2 = 0;
         const uint32_t address = (header + 0x10) & 0x0fffffffu;
-        call.write<uint32_t>(call.reg(s2) + 0x4, address);
+        as<QwData>(call.reg(s2))->word1 = address;
         const uint32_t resident = call.read<uint32_t>(call.reg(s0) + 0x4) | 0x80000000u;
         call.write<uint32_t>(call.reg(s0) + 0x4, resident);
-        const uint32_t half = (call.read<uint16_t>(call.reg(s3)) & 0xc000u) | low;
-        call.write<uint16_t>(call.reg(s3), static_cast<uint16_t>(half));
+        const uint32_t half = (as<QwData>(call.reg(s3))->half0 & 0xc000u) | low;
+        as<QwData>(call.reg(s3))->half0 = static_cast<uint16_t>(half);
 
         // The registers the original leaves.
         call.leave(a1, 0x0fffffff);
@@ -2934,7 +2936,7 @@ copyImage:
     call.leave64(v1, call.reg64(v1) | call.reg64(a3));
     as<TexInfo>(call.reg(a1))->vramWord = call.reg(v1);
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0xe)));
+    call.leave(v0, as<TexRecord>(call.reg(s0))->mipCount);
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave64(v0, call.reg64(v0) & 0x7ull);

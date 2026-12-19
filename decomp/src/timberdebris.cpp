@@ -9,11 +9,19 @@ using tmb::decomp::records::TheGame;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/TimberDebrisPool.h"
+#include "records/TimberDebris.h"
+#include "records/TakeHitDat.h"
+#include "records/Destructible.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::TimberDebrisPool;
+using tmb::decomp::records::TimberDebris;
+using tmb::decomp::records::TakeHitDat;
+using tmb::decomp::records::Destructible;
 
 // skipInstanceProxy(_hierhead *)
 TMB_ROUTINE(0x189788, "skipInstanceProxy__FP9_hierhead", leaf, v0)
@@ -202,14 +210,14 @@ TMB_ROUTINE(0x189c08, "Deactivate__12TimberDebris", calls, none)
     }
         [[fallthrough]];
     case kAngled:
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4));
+        call.leave(v0, as<TimberDebris>(call.reg(s0))->hier);
         call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x10));
         if (call.callGuest(8, kSkipInstanceProxy, kSkipped))
             return;
         [[fallthrough]];
     case kSkipped:
     {
-        const uint32_t cs = call.read<uint32_t>(call.reg(s0) + 0x8);
+        const uint32_t cs = as<TimberDebris>(call.reg(s0))->cs;
         call.move(a1, v0);
         f[12] = call.read<uint32_t>(kBlowSize);
         call.leave(t0, 0);
@@ -329,7 +337,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         call.move(s1, a1);
         call.move(s0, a0);
         call.leave(s3, call.reg(s0) + 0x10);
-        call.leave(s2, call.read<uint32_t>(call.reg(s1) + 0x10));
+        call.leave(s2, as<Destructible>(call.reg(s1))->node);
         call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x14));
         if (call.callGuest(8, kSkipInstanceProxy, kSkipped))
             return;
@@ -338,7 +346,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
     {
         const uint32_t self = call.reg(s0);
         call.write<uint32_t>(self + 0x4, call.reg(v0));
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+        call.leave(v1, as<Destructible>(call.reg(s1))->node);
         call.leave(v0, call.read<uint32_t>(call.reg(v1)) >> 18);
         call.write<uint32_t>(self + 0x100, call.reg(v0));
         call.write<uint8_t>(call.reg(s2) + 0x8, static_cast<uint8_t>(call.reg(s4)));
@@ -374,7 +382,7 @@ TMB_ROUTINE(0x1897b8, "Init__12TimberDebrisP12Destructible", calls, none)
         f[13] = 0x41c80000; // 25
         call.leave(at, 0x42480000);
         f[14] = 0x42480000; // 50
-        call.write<uint32_t>(call.reg(s3) + 0x30, call.reg(v0));
+        as<TimberDebris>(call.reg(s3) - 0x10)->body[0].frame = call.reg(v0);
         if (call.callGuest(8, kInitCylindrical, kShaped))
             return;
         [[fallthrough]];
@@ -452,7 +460,7 @@ TMB_ROUTINE(0x189650, "BlowDebris__16TimberDebrisPoolP12DestructiblefP8_fvectorP
     f[20] = call.read<uint32_t>(0x4f93e0); // 0.1f
 findFree:
     call.move(s0, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<TimberDebrisPool>(call.reg(s0))->pieces[0].state);
     call.leave(v1, 0xa);
     if (call.reg64(v0) == 0)
         goto checkFree;
@@ -479,11 +487,11 @@ afterDeactivate:
     call.leave(v0, 1);
 take:
     call.move(a1, s2);
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    as<TimberDebris>(call.reg(s0))->state = call.reg(v0);
     call.move(a0, s0);
     if (call.callGuest(8, kInit, kAfterInit)) return;
 afterInit:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 4));
+    call.leave(v0, as<TakeHitDat>(call.reg(s3))->contact);
     call.move(a0, s1);
     if (call.reg64(v0) != 0)
         goto hitForce;
@@ -517,7 +525,7 @@ kick:
     f[12] = bozo::fmul(ctx, f[20], f[12]);
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
 afterMathfScaleVector:
-    call.leave(a2, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a2, as<TakeHitDat>(call.reg(s3))->point);
     call.leave(a0, call.reg(s0) + 0x10);
     f[12] = 0;
     call.move(a3, s1);
@@ -605,7 +613,7 @@ TMB_ROUTINE(0x189948, "Update__12TimberDebris", calls, none)
     call.move(s1, a0);
     call.write<uint32_t>(call.sp() + 0xb8, f[21]);
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<TimberDebris>(call.reg(s1))->state);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 20);
     {
         const bool c = call.reg64(v0) == 0;
@@ -638,14 +646,14 @@ afterResolveForces:
     call.move(a0, s4);
     if (call.callGuest(8, kClearForces, kAfterClearForces)) return;
 afterClearForces:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(a0, as<TimberDebris>(call.reg(s1))->cs);
     call.move(a1, s3);
     call.leave(a0, call.reg(a0) + 0x40);
     if (call.callGuest(8, kMathfDotProduct, kAfterMathfDotProduct)) return;
 afterMathfDotProduct:
     f[12] = call.read<uint32_t>(0x4f93ec); // 0.02f
     call.leave(s0, call.sp() + 0x10);
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(a1, as<TimberDebris>(call.reg(s1))->cs);
     call.move(a0, s0);
     f[12] = bozo::fmul(ctx, f[0], f[12]);
     call.leave(a1, call.reg(a1) + 0x40);
@@ -656,7 +664,7 @@ afterMathfScaleVector1:
     call.move(a1, s3);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector)) return;
 afterMathfSubVector:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(a1, as<TimberDebris>(call.reg(s1))->cs);
     call.leave(s2, call.sp() + 0x20);
     call.move(a0, s1);
     call.move(a2, s2);
@@ -668,7 +676,7 @@ afterTestHAT1:
     call.move(a0, s4);
     if (!bozo::fcond(ctx))
         goto afterResolveCollision1;
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(a1, as<TimberDebris>(call.reg(s1))->cs);
     f[13] = call.read<uint32_t>(0x4f93f0); // 0.7f
     call.move(a2, s2);
     f[14] = call.read<uint32_t>(0x4f93f4); // 0.65f
@@ -676,7 +684,7 @@ afterTestHAT1:
     f[12] = f[21];
     if (call.callGuest(8, kResolveCollision, kAfterResolveCollision1)) return;
 afterResolveCollision1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(a1, as<TimberDebris>(call.reg(s1))->cs);
     call.leave(s0, call.sp() + 0x30);
     call.leave(at, 0x41c80000); // 25.0f
     f[12] = call.reg(at);
@@ -684,7 +692,7 @@ afterResolveCollision1:
     call.leave(a1, call.reg(a1) + 0x40);
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector2)) return;
 afterMathfScaleVector2:
-    call.leave(a2, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(a2, as<TimberDebris>(call.reg(s1))->cs);
     call.move(a0, s0);
     call.move(a1, s0);
     call.leave(a2, call.reg(a2) + 0x10);
@@ -698,7 +706,7 @@ afterTestHAT2:
     bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[21]));
     if (!bozo::fcond(ctx))
         goto afterPlayLightPoleBounceSound;
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<TimberDebris>(call.reg(s1))->hier);
     call.leave(a1, 9);
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x10));
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
@@ -733,10 +741,10 @@ afterResolveCollision2:
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector3)) return;
 afterMathfScaleVector3:
     call.leave(v0, call.reg(s1) + 0xc0);
-    f[1] = call.read<uint32_t>(call.reg(s1) + 0xc0);
-    f[2] = call.read<uint32_t>(call.reg(v0) + 4);
+    f[1] = as<TimberDebris>(call.reg(s1))->body[0].velocityX;
+    f[2] = as<TimberDebris>(call.reg(v0) - 0xc0)->body[0].velocityY;
     f[1] = bozo::fmul(ctx, f[1], f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 8);
+    f[0] = as<TimberDebris>(call.reg(v0) - 0xc0)->body[0].velocityZ;
     f[2] = bozo::fmul(ctx, f[2], f[2]);
     f[3] = call.read<uint32_t>(0x4f9404); // 0.8f
     f[0] = bozo::fmul(ctx, f[0], f[0]);
@@ -745,13 +753,13 @@ afterMathfScaleVector3:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[12], f[3]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x100));
+        call.leave(v1, as<TimberDebris>(call.reg(s1))->sourceType);
         goto checkPole;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<TimberDebris>(call.reg(s1))->state);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(s1), call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x100));
+    as<TimberDebris>(call.reg(s1))->state = call.reg(v0);
+    call.leave(v1, as<TimberDebris>(call.reg(s1))->sourceType);
 checkPole:
     call.leave(v0, 0x1775);
     call.leave(a0, call.reg(s1) + 0x104);
@@ -777,17 +785,17 @@ afterDeltaTrans:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     goto done;
 resting:
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(a0, as<TimberDebris>(call.reg(s1))->cs);
     call.leave(v0, call.read<uint8_t>((call.reg(a0) + 0xe)));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     if (call.reg64(v0) != 0)
         goto done;
     call.leave(v0, call.reg(v1) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 81);
-    call.write<uint32_t>(call.reg(s1), call.reg(v0));
+    as<TimberDebris>(call.reg(s1))->state = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto done;
-    call.write<uint32_t>(call.reg(s1), 0);
+    as<TimberDebris>(call.reg(s1))->state = 0;
     call.write<uint8_t>(call.reg(a0) + 0xc, 0);
 aboveGround:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));

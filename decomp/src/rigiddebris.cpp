@@ -9,6 +9,9 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/TakeHitDat.h"
+#include "records/RigidDebris.h"
+#include "records/Destructible.h"
 #include "records/hierhead.h"
 #include "records/HierCsPool.h"
 #include "records/FVector.h"
@@ -17,6 +20,9 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::TakeHitDat;
+using tmb::decomp::records::RigidDebris;
+using tmb::decomp::records::Destructible;
 using tmb::decomp::records::hierhead;
 using tmb::decomp::records::HierCsPool;
 using tmb::decomp::records::FVector;
@@ -549,9 +555,9 @@ TMB_ROUTINE(0x15ad58, "configPointCloud__11RigidDebrisiffff", calls, none)
         call.leave(s0, call.reg(s1) + 0x20);
         call.move(s2, a1);
         f[14] = f[12];
-        call.write<uint32_t>(call.reg(s1) + 0x4, 5);
+        as<RigidDebris>(call.reg(s1))->kind = 5;
         call.move(a0, s0);
-        call.write<uint32_t>(call.reg(s1) + 0x708, f[0]);
+        as<RigidDebris>(call.reg(s1))->gravity = f[0];
         if (call.callGuest(8, drr_kInitBlock, kBlocked))
             return;
         [[fallthrough]];
@@ -999,7 +1005,7 @@ TMB_ROUTINE(0x15adf8, "takeHit__11RigidDebrisfP8_fvectorP10TakeHitDat", calls, n
         return;
 impulse:
 {
-    const uint32_t hitter = call.read<uint32_t>(call.reg(s2));
+    const uint32_t hitter = as<TakeHitDat>(call.reg(s2))->point;
     call.leave(v0, hitter);
     call.move(a0, 29);
     call.leave(at, kOneAndHalf);
@@ -1017,7 +1023,7 @@ impulse:
 normalised:
     f[12] = 0;
     call.move(a0, s1);
-    call.leave(a2, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a2, as<TakeHitDat>(call.reg(s2))->point);
     call.move(a1, s0);
     call.move(a3, 29);
     f[13] = f[12];
@@ -1030,7 +1036,7 @@ resolved:
     f[0] = call.read<uint32_t>(debris + 0x70c);
     call.leave(v0, 1);
     call.write<uint32_t>(debris + 0x8, 1);
-    call.write<uint32_t>(call.reg(s2) + 0xc, f[0]);
+    as<TakeHitDat>(call.reg(s2))->bounce = f[0];
     call.write<uint32_t>(debris + 0x10, 0);
     f[20] = call.read<uint32_t>(call.sp() + 0x80);
     call.close64(0x90, {{ra, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
@@ -1069,7 +1075,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         call.move(s1, a0);
         call.write<uint32_t>(call.sp() + 0x50, f[20]);
         f[20] = f[12];
-        const uint32_t node = call.read<uint32_t>(call.reg(s1) + 0x10);
+        const uint32_t node = as<Destructible>(call.reg(s1))->node;
         call.leave(v0, node);
         call.leave(a0, (call.read<uint32_t>(node) >> 7) & 0x7ff);
         if (call.callGuest(8, kGetExisting, kFound))
@@ -1083,7 +1089,7 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         call.move(s0, v0);
         if (hitter == 0)
             goto restore;
-        const int32_t health = call.read<int32_t>(call.reg(s1) + 0x4);
+        const int32_t health = std::bit_cast<int32_t>(as<Destructible>(call.reg(s1))->health);
         call.leave(v0, static_cast<uint32_t>(health));
         if (health <= 0)
             goto restore;
@@ -1118,17 +1124,17 @@ TMB_ROUTINE(0x159ce0, "takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHi
         call.jumpGuest(kPlaySound);
         return;
     restore:
-        call.write<uint32_t>(call.reg(s1) + 0x4, 0);
+        as<Destructible>(call.reg(s1))->health = 0;
         if (call.reg64(s0) == 0)
             break;
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x110));
+        call.leave(a1, as<RigidDebris>(call.reg(s0))->cs);
         call.leave(a0, call.reg(s1) + 0x20);
         call.leave(a1, call.reg(a1) + 0x10);
         if (call.callGuest(8, drr_kCopyVector, kPlaced))
             return;
         [[fallthrough]];
     case kPlaced:
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x110));
+        call.leave(a0, as<RigidDebris>(call.reg(s0))->cs);
         call.leave(a1, call.reg(s1) + 0x30);
         call.leave(a0, call.reg(a0) + 0x20);
         if (call.callGuest(8, kRPHFromMatrix, kTurned))
@@ -1580,9 +1586,9 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
     call.leave(t1, 0x30000);
     call.move(s1, a0);
     call.move(s0, a1);
-    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(s0));
+    as<RigidDebris>(call.reg(s1))->destructible = call.reg(s0);
     call.leave(a1, 0x30000);
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a3, as<Destructible>(call.reg(s0))->node);
     call.leave64(a1, call.reg64(a1) | 0xffffull);
     call.leave(a0, 0xfffc0000);
     call.leave64(t1, call.reg64(t1) | 0xff80ull);
@@ -1607,7 +1613,7 @@ TMB_ROUTINE(0x159e90, "initFromDestructible__11RigidDebrisP12Destructible", call
     as<hierhead>(call.reg(t0))->word = call.reg(v1);
     if (call.callGuest(8, kInitCS, kAfterInitCS)) return;
 afterInitCS:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a1, as<Destructible>(call.reg(s0))->node);
     call.leave(v1, 0x1a91);
     call.leave(v0, call.read<uint32_t>(call.reg(a1)));
     call.leave(a0, call.reg(v0) >> 18);
@@ -1699,7 +1705,7 @@ centerOfMass:
     if (call.callGuest(8, kSetCenterOfMass, kAfterSetCenterOfMass)) return;
 afterSetCenterOfMass:
     f[0] = call.read<uint32_t>(0x4f8e44); // 0.1f
-    call.write<uint32_t>(call.reg(s1) + 0x70c, f[0]);
+    as<RigidDebris>(call.reg(s1))->hitBounce = f[0];
     goto afterReport;
 pyramid:
     call.leave(at, 0x40400000); // 3.0f
@@ -1717,7 +1723,7 @@ afterConfigPyramid:
     if (call.callGuest(8, kSetFriction, kAfterSetFriction3)) return;
 afterSetFriction3:
     f[0] = call.read<uint32_t>(0x4f8e50); // 0.03f
-    call.write<uint32_t>(call.reg(s1) + 0x70c, f[0]);
+    as<RigidDebris>(call.reg(s1))->hitBounce = f[0];
     goto afterReport;
 unknown:
     call.leave(a0, 0x4e0000);
@@ -1726,7 +1732,7 @@ unknown:
     if (call.callGuest(8, kPrintf21d1c8, kAfterReport)) return;
 afterReport:
     call.leave(v0, 2);
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));
+    as<RigidDebris>(call.reg(s1))->state = call.reg(v0);
     return finish();
 }
 TMB_RESUMES(0x159e90, 0x159f18u, 0x159f94u, 0x159fa4u, 0x15a000u, 0x15a010u, 0x15a028u, 0x15a050u, 0x15a064u, 0x15a080u);
@@ -1813,9 +1819,9 @@ TMB_ROUTINE(0x15ab30, "configCylinder__11RigidDebrisfffP8_fvector", calls, none)
     call.leave(a1, 2);
     call.write<uint64_t>(call.sp() + 0x40, call.reg64(ra));
     call.leave(s1, call.reg(s2) + 0x1e0);
-    call.write<uint32_t>(call.reg(s2) + 4, call.reg(v0));
+    as<RigidDebris>(call.reg(s2))->kind = call.reg(v0);
     f[26] = f[25] ^ 0x80000000;
-    call.write<uint32_t>(call.reg(s2) + 0x708, f[0]);
+    as<RigidDebris>(call.reg(s2))->gravity = f[0];
     if (call.callGuest(8, kRigidBodyInitCylindrical, kAfterRigidBodyInitCylindrical)) return;
 afterRigidBodyInitCylindrical:
     f[24] = 0;
@@ -2044,7 +2050,7 @@ TMB_ROUTINE(0x15afe8, "update__11RigidDebris", calls, none)
     call.leave(s1, call.reg(s2) + 0x500);
     call.move(fp, s1);
     f[20] = 0;
-    f[14] = call.read<uint32_t>(call.reg(s2) + 0x708);
+    f[14] = as<RigidDebris>(call.reg(s2))->gravity;
     f[12] = f[20];
     f[13] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
@@ -2063,7 +2069,7 @@ afterTimerGetUpdateRate:
     f[12] = bozo::fdiv(ctx, f[12], f[0]);
     if (call.callGuest(8, kResolveForces, kAfterResolveForces)) return;
 afterResolveForces:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<RigidDebris>(call.reg(s2))->kind);
     call.leave(v0, 0x4e0000);
     call.leave(v0, call.reg(v0) + 0x7830);
     // RigidDebris_COLLIS_FUNK;
@@ -2167,7 +2173,7 @@ noContacts:
 checkPushed:
     if (call.reg64(s3) == 0)
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x110));
+        call.leave(a1, as<RigidDebris>(call.reg(s2))->cs);
         goto notPushed;
     }
     call.move(a1, s7);
@@ -2175,13 +2181,13 @@ checkPushed:
     if (call.callGuest(8, kDeltaTrans, kAfterDeltaTrans)) return;
 afterDeltaTrans:
     call.move(s1, fp);
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x110));
+    call.leave(a1, as<RigidDebris>(call.reg(s2))->cs);
     call.move(a0, s0);
     call.leave(s4, 0);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x110));
+    call.leave(a1, as<RigidDebris>(call.reg(s2))->cs);
     call.move(a0, s5);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix1)) return;
@@ -2244,7 +2250,7 @@ afterResolveCollisionBodies:
     call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
     goto afterResolveCollisionWorld;
 bounce:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x10));
+    call.leave(v0, as<RigidDebris>(call.reg(s2))->restCount);
     if (call.reg64(v0) != 0)
     {
         f[13] = call.read<uint32_t>(call.reg(s2) + 0x700);
@@ -2274,19 +2280,19 @@ contactDone:
         if (call.checkpoint(32, kNextContact)) return;
         goto nextContact;
     }
-    f[20] = call.read<uint32_t>(call.reg(s2) + 0xd0);
+    f[20] = as<RigidDebris>(call.reg(s2))->body[0].velocityX;
     goto bounceSound;
 noHits:
-    f[20] = call.read<uint32_t>(call.reg(s2) + 0xd0);
+    f[20] = as<RigidDebris>(call.reg(s2))->body[0].velocityX;
 bounceSound:
     call.move(a0, s2);
-    f[0] = call.read<uint32_t>(call.reg(s5) + 4);
+    f[0] = as<RigidDebris>(call.reg(s5) - 0xd0)->body[0].velocityY;
     f[20] = bozo::fmul(ctx, f[20], f[20]);
-    f[1] = call.read<uint32_t>(call.reg(s5) + 8);
+    f[1] = as<RigidDebris>(call.reg(s5) - 0xd0)->body[0].velocityZ;
     f[0] = bozo::fmul(ctx, f[0], f[0]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xc));
+    call.leave(v0, as<RigidDebris>(call.reg(s2))->destructible);
     f[1] = bozo::fmul(ctx, f[1], f[1]);
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x110));
+    call.leave(a1, as<RigidDebris>(call.reg(s2))->cs);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
     f[20] = bozo::fadd(ctx, f[20], f[0]);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -2298,7 +2304,7 @@ bounceSound:
 afterPlayRigidDebrisSoundBounce:
     f[0] = call.read<uint32_t>(0x4f8ebc); // 1.64f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x10));
+    call.leave(v1, as<RigidDebris>(call.reg(s2))->restCount);
     if (!bozo::fcond(ctx))
         goto awake;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 20);
@@ -2309,10 +2315,10 @@ afterPlayRigidDebrisSoundBounce:
             goto setRest;
     }
     call.leave(v0, 2);
-    call.write<uint32_t>(call.reg(s2) + 8, call.reg(v0));
+    as<RigidDebris>(call.reg(s2))->state = call.reg(v0);
     call.leave(v0, call.reg(v1) + 1);
 setRest:
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(v0));
+    as<RigidDebris>(call.reg(s2))->restCount = call.reg(v0);
     goto afterMathfCopyMatrix2;
 awake:
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -2323,22 +2329,22 @@ awake:
             goto setAwake;
     }
     call.leave(v0, call.reg(v1) - 0x1);
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(v0));
+    as<RigidDebris>(call.reg(s2))->restCount = call.reg(v0);
     goto afterMathfCopyMatrix2;
 setAwake:
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(v0));
+    as<RigidDebris>(call.reg(s2))->restCount = call.reg(v0);
     goto afterMathfCopyMatrix2;
 notPushed:
     call.move(a0, s0);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x110));
+    call.leave(a1, as<RigidDebris>(call.reg(s2))->cs);
     call.move(a0, s5);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfCopyMatrix, kAfterMathfCopyMatrix2)) return;
 afterMathfCopyMatrix2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x110));
+    call.leave(a0, as<RigidDebris>(call.reg(s2))->cs);
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
     call.move(a0, s6);

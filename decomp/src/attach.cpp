@@ -578,7 +578,7 @@ checkKind19:
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))
     {
-        call.write<uint32_t>(call.reg(s0) + 0x2058, call.reg(a2));
+        as<Vehicle>(call.reg(s0))->minionShieldSwitch[0] = call.reg(a2);
         goto skip;
     }
     call.leave64(s0, call.read<uint64_t>(call.sp()));

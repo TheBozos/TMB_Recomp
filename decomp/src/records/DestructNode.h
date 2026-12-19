@@ -16,7 +16,7 @@ namespace tmb::decomp::records
         uint32_t word;                           // +0x0 destructible node (kind 31) header word: kind, interactive index, id
         uint32_t nextPart;                       // +0x4 next part of the chain (GenericTakeHit)
         uint8_t stage;                           // +0x8 current stage (GenericTakeHit writes it; count at +9, 20-byte stages from +0xc)
-        uint8_t pad0[0x1];
+        uint8_t stageCount;                      // +0x9 number of stages (20 bytes each from +0xc; GenericTakeHit)
         uint16_t damagePerStage;                 // +0xa id on disk, then health per stage (AddDestruct, vehicleInitDynamics write it)
     };
 #pragma pack(pop)
@@ -24,5 +24,6 @@ namespace tmb::decomp::records
     static_assert(offsetof(DestructNode, word) == 0x0);
     static_assert(offsetof(DestructNode, nextPart) == 0x4);
     static_assert(offsetof(DestructNode, stage) == 0x8);
+    static_assert(offsetof(DestructNode, stageCount) == 0x9);
     static_assert(offsetof(DestructNode, damagePerStage) == 0xa);
 }

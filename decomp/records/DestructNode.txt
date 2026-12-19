@@ -4,3 +4,4 @@ instances 0 c 0
 4 uint32_t nextPart next part of the chain (GenericTakeHit)
 8 uint8_t stage current stage (GenericTakeHit writes it; count at +9, 20-byte stages from +0xc)
 a uint16_t damagePerStage id on disk, then health per stage (AddDestruct, vehicleInitDynamics write it)
+9 uint8_t stageCount number of stages (20 bytes each from +0xc; GenericTakeHit)

@@ -4,11 +4,13 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/GasTank.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::GasTank;
 using tmb::decomp::as;
 using tmb::decomp::records::FVector;
 
@@ -76,14 +78,14 @@ TMB_ROUTINE(0x135a00, "InitGasTankAfter__7GasTanki", calls, none)
     call.move(s0, a0);
     call.leave(a0, call.reg(s0) + 0x20);
     f[20] = 0;
-    call.write<uint32_t>(call.reg(s0) + 4, 0);
-    call.write<uint32_t>(call.reg(s0) + 8, 0);
+    as<GasTank>(call.reg(s0))->falling = 0;
+    as<GasTank>(call.reg(s0))->dead = 0;
     f[12] = f[20];
-    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+    as<GasTank>(call.reg(s0))->landed = 0;
     f[13] = f[20];
-    call.write<uint32_t>(call.reg(s0) + 0x10, call.reg(s1));
+    as<GasTank>(call.reg(s0))->which = call.reg(s1);
     f[14] = f[20];
-    call.write<uint32_t>(call.reg(s0) + 0x14, call.reg(v0));
+    as<GasTank>(call.reg(s0))->hitPoints = call.reg(v0);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(a0, call.reg(s0) + 0x30);
@@ -92,25 +94,25 @@ afterMathfSetFVector1:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     if (call.reg64(a0) != 0)
         goto placeAtStart;
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
     call.move(a0, v0);
-    call.write<uint32_t>(call.reg(s0) + 0x84, call.reg(v0));
+    as<GasTank>(call.reg(s0))->cs = call.reg(v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(v0, as<GasTank>(call.reg(s0))->cs);
     call.leave(a1, 0xa);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x88));
+    call.leave(v1, as<GasTank>(call.reg(s0))->hier);
     call.move(a2, s0);
     call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(v0) + 0x10);
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(v1, as<GasTank>(call.reg(s0))->cs);
     call.leave(a0, 0xfffc0000);
     call.leave64(a0, call.reg64(a0) | 0x7full);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
@@ -120,7 +122,7 @@ afterAdd:
     call.leave64(v1, call.reg64(v1) & call.reg64(a0));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint32_t>(call.reg(a1), call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
 placeAtStart:
     if (call.reg64(s1) != 0)
         goto secondTank;
@@ -130,14 +132,14 @@ placeAtStart:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     f[12] = f[20];
     f[14] = call.read<uint32_t>(0x4f7f54); // 2.35619f
     f[13] = f[12];
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector4)) return;
 afterMathfSetFVector4:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(v1, as<GasTank>(call.reg(s0))->cs);
     goto placed;
 secondTank:
     f[12] = call.read<uint32_t>(0x4f7f58); // -1499.15f
@@ -146,30 +148,30 @@ secondTank:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector5)) return;
 afterMathfSetFVector5:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     f[12] = f[20];
     f[14] = call.read<uint32_t>(0x4f7f64); // 2.32129f
     f[13] = f[12];
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector6)) return;
 afterMathfSetFVector6:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(v1, as<GasTank>(call.reg(s0))->cs);
 placed:
     call.leave(a0, 1);
     call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(v0, as<GasTank>(call.reg(s0))->cs);
     call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(a0));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH1)) return;
 afterMathfRotMatrixRPH1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a1, as<GasTank>(call.reg(s0))->cs);
     call.leave(a0, call.reg(s0) + 0x40);
     call.leave(a1, call.reg(a1) + 0x60);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
 afterMathfRotMatrixRPH2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
     call.leave64(s0, call.read<uint64_t>(call.sp()));
@@ -241,7 +243,7 @@ afterAnimationGetHandle1:
     call.move(a0, sp);
     if (call.callGuest(8, kAnimationSetToFrame, kAfterAnimationSetToFrame1)) return;
 afterAnimationSetToFrame1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x80));
+    call.leave(a0, as<GasTank>(call.reg(s0))->switchNode);
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
 afterHierSetSwitch:
@@ -362,26 +364,26 @@ TMB_ROUTINE(0x135c20, "UpdateGasTank__7GasTank", calls, none)
     call.leave64(a3, call.read<uint64_t>(call.reg(v0) + 0x18));
     call.leave64(v1, call.read<uint64_t>(call.reg(v0) + 8));
     call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x10));
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(a2, as<GasTank>(call.reg(s0))->dead);
     call.write<uint64_t>(call.sp() + 0x20, call.reg64(a1));
     call.write<uint64_t>(call.sp() + 0x28, call.reg64(v1));
     call.write<uint64_t>(call.sp() + 0x30, call.reg64(a0));
     call.write<uint64_t>(call.sp() + 0x38, call.reg64(a3));
     if (call.reg64(a2) != 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(v0, as<GasTank>(call.reg(s0))->cs);
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
     if (call.reg64(v1) == 0)
         goto restoreS3;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<GasTank>(call.reg(s0))->falling);
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v0) == 0)
         goto restoreS2;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<GasTank>(call.reg(s0))->landed);
     if (call.reg64(v0) == 0)
     {
-        f[1] = call.read<uint32_t>(call.reg(s0) + 0x38);
+        f[1] = as<GasTank>(call.reg(s0))->verticalSpeed;
         goto roll;
     }
     call.move(a0, s0);
@@ -397,8 +399,8 @@ roll:
     f[13] = call.read<uint32_t>(0x4f7f70); // -0.0349939f
     f[14] = call.read<uint32_t>(0x4f7f74); // 0.01f
     f[15] = call.read<uint32_t>(0x4f7f78); // 0.001f
-    call.write<uint32_t>(call.reg(s0) + 0x34, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x38, f[1]);
+    as<GasTank>(call.reg(s0))->forwardSpeed = f[2];
+    as<GasTank>(call.reg(s0))->verticalSpeed = f[1];
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
     call.leave(s2, call.sp() + 0x10);
@@ -408,30 +410,30 @@ afterSmoothEasyIn:
     call.move(a2, s2);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec)) return;
 afterMulTransVec:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     call.move(a2, s2);
     call.leave(a0, call.reg(a0) + 0x10);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     call.leave(a2, call.reg(s0) + 0x20);
     call.leave(a0, call.reg(a0) + 0x60);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     f[1] = call.read<uint32_t>(0x4f7f7c); // 56.8395f
     f[0] = std::bit_cast<uint32_t>(as<FVector>(call.reg(a0) + 0x10)->z);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
+        call.leave(a1, as<GasTank>(call.reg(s0))->which);
         goto checkLanding;
     }
     call.leave(at, 0x3f400000); // 0.75f
@@ -439,7 +441,7 @@ afterMathfRotMatrixRPH:
     call.leave(a1, call.reg(a0) + 0x10);
     as<FVector>(call.reg(a0) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
     call.move(a0, s2);
-    call.write<uint32_t>(call.reg(s0) + 0x38, f[0]);
+    as<GasTank>(call.reg(s0))->verticalSpeed = f[0];
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
     f[0] = call.read<uint32_t>(call.sp() + 0x18);
@@ -458,8 +460,8 @@ afterParticleCreateFx1:
     call.move(a0, s2);
     if (call.callGuest(8, kPlayCityGasBallBounceSound, kAfterPlayCityGasBallBounceSound)) return;
 afterPlayCityGasBallBounceSound:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
+    call.leave(a1, as<GasTank>(call.reg(s0))->which);
 checkLanding:
     call.leave(s1, call.sp() + 0x20);
     call.leave(a0, call.reg(a0) + 0x10);
@@ -473,14 +475,14 @@ afterMathfManhatDist2D:
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto done;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x80));
-    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    call.leave(a0, as<GasTank>(call.reg(s0))->switchNode);
+    as<GasTank>(call.reg(s0))->landed = call.reg(v0);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
 afterHierSetSwitch:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(v0, as<GasTank>(call.reg(s0))->cs);
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v1, as<GasTank>(call.reg(s0))->which);
     call.move(a0, sp);
     if (call.reg64(v1) != 0)
         goto secondAnimation;
@@ -509,7 +511,7 @@ afterAnimationStart2:
 animationStarted:
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x3938ull);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a1, as<GasTank>(call.reg(s0))->which);
     f[20] = 0;
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kStartBuildingFallingSound, kAfterStartBuildingFallingSound)) return;
@@ -523,7 +525,7 @@ afterStartBuildingFallingSound:
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
     f[24] = f[20];
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     call.leave(a1, 0x17);
     f[12] = f[21];
     call.leave(a2, 0);
@@ -533,7 +535,7 @@ afterMathfSetFVector:
 afterParticleCreateFx2:
     call.leave(at, 0xc3160000); // -150.0f
     f[23] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     call.leave(a1, 3);
     f[12] = f[21];
     call.leave(a2, 0);
@@ -543,7 +545,7 @@ afterParticleCreateFx2:
 afterParticleCreateFx3:
     call.leave(at, 0x43160000); // 150.0f
     f[22] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     call.leave(a1, 8);
     f[12] = f[21];
     call.leave(a2, 0);
@@ -552,7 +554,7 @@ afterParticleCreateFx3:
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
     call.leave(s3, 4);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     f[12] = f[21];
     call.leave(a1, 0x35);
     call.leave(a2, 0);
@@ -566,7 +568,7 @@ debrisFx:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
     call.leave(s3, call.reg(s3) - 0x1);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<GasTank>(call.reg(s0))->which);
     f[12] = f[23];
     f[13] = f[22];
     call.leave(v0, call.reg(v0) << 4);
@@ -576,7 +578,7 @@ afterMathfRandf1:
     call.write<uint32_t>(call.sp() + 0x10, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<GasTank>(call.reg(s0))->which);
     f[12] = f[24];
     call.leave(at, 0x42480000); // 50.0f
     f[13] = call.reg(at);
@@ -587,7 +589,7 @@ afterMathfRandf2:
     call.write<uint32_t>(call.sp() + 0x14, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v0, as<GasTank>(call.reg(s0))->which);
     call.leave(at, 0x41700000); // 15.0f
     f[12] = call.reg(at);
     call.leave(v0, call.reg(v0) << 4);
@@ -744,7 +746,7 @@ TMB_ROUTINE(0x135fd8, "UpdateFalling__7GasTank", calls, none)
     call.write<uint64_t>(call.sp() + 0x18, call.reg64(t0));
     if (call.callGuest(8, kMemset, kAfterMemset)) return;
 afterMemset:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v1, as<GasTank>(call.reg(s1))->which);
     call.leave(s0, call.sp() + 0x30);
     if (call.reg64(v1) != 0)
         goto secondAnimation;
@@ -773,7 +775,7 @@ afterAnimationGetCurrentPercent:
         goto checkDead;
     call.leave(a0, 0x1b0000);
     call.leave64(a0, call.reg64(a0) | 0x3938ull);
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(a1, as<GasTank>(call.reg(s1))->which);
     call.leave(at, 0xc3020000); // -130.0f
     f[21] = call.reg(at);
     call.leave(a0, call.reg(v0) + call.reg(a0));
@@ -782,10 +784,10 @@ afterTerminateBuildingFallingSound:
     call.leave(at, 0x43020000); // 130.0f
     f[20] = call.reg(at);
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s1) + 4, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x80));
+    as<GasTank>(call.reg(s1))->falling = 0;
+    call.leave(a0, as<GasTank>(call.reg(s1))->switchNode);
     call.leave(a1, 2);
-    call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));
+    as<GasTank>(call.reg(s1))->dead = call.reg(v0);
     call.leave(s0, 4);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
 afterHierSetSwitch:
@@ -795,7 +797,7 @@ debrisFx:
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf1)) return;
 afterMathfRandf1:
     call.leave(s0, call.reg(s0) - 0x1);
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v1, as<GasTank>(call.reg(s1))->which);
     f[12] = f[21];
     f[13] = f[20];
     call.leave(v1, call.reg(v1) << 4);
@@ -805,7 +807,7 @@ afterMathfRandf1:
     call.write<uint32_t>(call.sp() + 0x20, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v1, as<GasTank>(call.reg(s1))->which);
     call.leave(at, 0xc1200000); // -10.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) << 4);
@@ -817,7 +819,7 @@ afterMathfRandf2:
     call.write<uint32_t>(call.sp() + 0x24, f[1]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v1, as<GasTank>(call.reg(s1))->which);
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);
     call.leave(v1, call.reg(v1) << 4);
@@ -843,7 +845,7 @@ afterParticleCreateFx1:
         goto debrisFx;
     }
 checkDead:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(v0, as<GasTank>(call.reg(s1))->dead);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xb0));
     if (call.reg64(v0) != 0)
         goto done;
@@ -880,7 +882,7 @@ afterMathfSetFVector1:
     call.move(a2, s2);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec1)) return;
 afterMulTransVec1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(a1, as<GasTank>(call.reg(s1))->which);
     call.move(a0, s2);
     call.move(a2, s2);
     call.leave(a1, call.reg(a1) << 4);
@@ -892,7 +894,7 @@ afterMathfAddVector1:
     f[12] = f[20];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf6)) return;
 afterMathfRandf6:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v0, as<GasTank>(call.reg(s1))->which);
     f[12] = f[22];
     f[13] = f[21];
     call.leave(v0, call.reg(v0) << 4);
@@ -952,7 +954,7 @@ afterMathfSetFVector2:
     call.move(a2, s2);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2)) return;
 afterMulTransVec2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(a1, as<GasTank>(call.reg(s1))->which);
     call.move(a0, s2);
     call.move(a2, s2);
     call.leave(a1, call.reg(a1) << 4);
@@ -964,7 +966,7 @@ afterMathfAddVector2:
     f[13] = f[21];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf10)) return;
 afterMathfRandf10:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v0, as<GasTank>(call.reg(s1))->which);
     f[13] = f[21];
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);
@@ -1029,14 +1031,14 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x28, f[21]);
     call.write<uint32_t>(call.sp() + 0x20, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x14));
+    call.leave(v0, as<GasTank>(call.reg(s0))->hitPoints);
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
         call.leave(v0, call.reg(v0) - call.reg(a2));
         if (c)
             goto done;
     }
-    call.write<uint32_t>(call.reg(s0) + 0x14, call.reg(v0));
+    as<GasTank>(call.reg(s0))->hitPoints = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto done;
     call.leave(at, 0x41200000); // 10.0f
@@ -1044,19 +1046,19 @@ TMB_ROUTINE(0x136378, "TakeHit__7GasTankP8_fvectorii", calls, none)
     call.leave(v0, 1);
     f[20] = 0;
     call.leave(a1, 0x17);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     f[12] = f[21];
     call.leave(at, 0x3fc00000); // 1.5f
     f[0] = call.reg(at);
     f[13] = f[20];
-    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+    as<GasTank>(call.reg(s0))->landed = 0;
     call.leave(a2, 0);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    as<GasTank>(call.reg(s0))->falling = call.reg(v0);
     call.leave(a0, call.reg(a0) + 0x10);
-    call.write<uint32_t>(call.reg(s0) + 0x38, f[0]);
+    as<GasTank>(call.reg(s0))->verticalSpeed = f[0];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     f[12] = f[21];
     f[13] = f[20];
     call.leave(a1, 3);
@@ -1064,7 +1066,7 @@ afterParticleCreateFx1:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     f[12] = f[21];
     f[13] = f[20];
     call.leave(a1, 8);
@@ -1072,7 +1074,7 @@ afterParticleCreateFx2:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x84));
+    call.leave(a0, as<GasTank>(call.reg(s0))->cs);
     f[12] = f[21];
     f[13] = f[20];
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));

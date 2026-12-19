@@ -2472,7 +2472,7 @@ hookTurned:
     as<Launcher>(call.reg(s0))->towHookReady = call.reg(s1);
     goto kindDone;
 kind160:
-    call.write<uint32_t>(call.reg(s0) + 0x330, 0);
+    as<Launcher>(call.reg(s0))->axleSpecialState = 0;
     goto kindDone;
 kind1e0:
     call.leave(v0, as<Vehicle>(call.reg(s3))->state);
@@ -6758,7 +6758,7 @@ kind160Vec310:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x2c));
     if (call.callGuest(8, kMathfSetFVector, kKind160Vec320)) return;
 kind160Vec320:
-    call.write<uint32_t>(call.reg(s2) + 0x330, 0);
+    as<Launcher>(call.reg(s2))->axleSpecialState = 0;
     goto kindOtherVec320;
 kind1a0:
     call.move(a0, s3);
@@ -9045,7 +9045,7 @@ fired:
     as<Vehicle>(call.reg(s3))->cloaked = 0;
     call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(s0));
     call.leave(v0, as<Vehicle>(call.reg(s3))->shadowCs);
-    call.write<uint8_t>(call.reg(v0) + 0xc, call.reg(s0));
+    as<HierCsPool>(call.reg(v0))->drawMe = call.reg(s0);
     if (call.callGuest(8, kShadow2ndOnOff, kShadowOff)) return;
 shadowOff:
     call.leave(a0, as<Vehicle>(call.reg(s3))->cloakFx);
@@ -12444,7 +12444,7 @@ kind160:
     call.leave(s0, 0xc);
     if (call.reg64(s3) != call.reg64(v0))
         goto kind160Slot;
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x330));
+    call.leave(v1, as<Launcher>(call.reg(s1))->axleSpecialState);
     call.leave(v0, 2);
     f[12] = f[20];
     if (call.reg64(v1) != call.reg64(v0))
@@ -12453,7 +12453,7 @@ kind160:
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationStartReverse, kKind160HookReversed)) return;
 kind160HookReversed:
-    call.write<uint32_t>(call.reg(s1) + 0x330, 0);
+    as<Launcher>(call.reg(s1))->axleSpecialState = 0;
     goto kind160Node;
 kind160Slot:
     f[12] = f[20];
@@ -16617,7 +16617,7 @@ axle:
     as<Launcher>(call.reg(s4))->specialTimer = call.reg(a1);
     as<Launcher>(call.reg(s4))->specialActive = call.reg(v0);
     call.leave(a0, call.reg(s4) + 0x91c);
-    call.write<uint32_t>(call.reg(s4) + 0x330, call.reg(v1));
+    as<Launcher>(call.reg(s4))->axleSpecialState = call.reg(v1);
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationStart, kAxleAnimationStart)) return;
 axleAnimationStart:
@@ -19341,11 +19341,11 @@ axleUpdateAxleSpecial:
         as<Launcher>(call.reg(s2))->fireTimer = 0;
         goto exitRestoreRa;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x330));
+    call.leave(v1, as<Launcher>(call.reg(s2))->axleSpecialState);
     call.leave(v0, 2);
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.write<uint32_t>(call.reg(s2) + 0x330, 0);
+        as<Launcher>(call.reg(s2))->axleSpecialState = 0;
         goto axleTerminate;
     }
     call.leave(a0, call.reg(s2) + 0x91c);
@@ -19356,7 +19356,7 @@ axleAnimationStartReverse:
     call.leave(v1, 0xb4);
     as<Launcher>(call.reg(s2))->specialRecover = call.reg(v0);
     as<Launcher>(call.reg(s2))->specialRecoverTimer = call.reg(v1);
-    call.write<uint32_t>(call.reg(s2) + 0x330, 0);
+    as<Launcher>(call.reg(s2))->axleSpecialState = 0;
 axleTerminate:
     call.move(a1, s3);
     call.write<uint32_t>(call.reg(s2) + 0x338, 0);

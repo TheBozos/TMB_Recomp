@@ -1,0 +1,3 @@
+# StartPoint: an AttractorPoints' start point table (the game's class StartPoint; the StartPoint * AttractorPoints +4 keeps, at the point set + 0x3e60), 48 entries of 4 bytes (attractiReadPointsFromDisk copies 0xc0 bytes); routines reach the entries from the table's start.
+instances 0 c0 0
+member 0 StartPointEntry 48 entries  # entry 47 (+0xbc) takes the -1 left last when a duplicate is shifted out (attractiReadPointsFromDisk)

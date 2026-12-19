@@ -3078,12 +3078,12 @@ TMB_ROUTINE(0x1daa30, "mathfRotAxisToMatrix__FPA3_fP8_fvector", calls, none)
         call.write<uint32_t>(call.sp() + 0x30, f[20]);
         call.move(s1, a0);
         call.move(s0, a1);
-        f[12] = call.read<uint32_t>(call.reg(s0) + 0xc);
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->w);
         if (call.callGuest(8, kSinf, kSined))
             return;
         [[fallthrough]];
     case kSined:
-        f[12] = call.read<uint32_t>(call.reg(s0) + 0xc);
+        f[12] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->w);
         f[20] = f[0];
         if (call.callGuest(8, kCosf, kCosined))
             return;

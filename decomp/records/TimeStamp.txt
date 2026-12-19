@@ -1,0 +1,6 @@
+# TimeStamp: a movie time stamp (Sony's ezmpeg TimeStamp, 0x18 bytes: the same struct as the record TimeStamp_36, the game's timeStamp.36 ring): a picture's pts/dts and where its data sits in the IPU input ring (viBufPutTs/GetTs/ModifyPts).
+instances 0 18 0
+0 uint64_t pts the presentation time stamp, -1 none (viBufReset; viBufPutTs stores, viBufGetTs hands out and clears)
+8 uint64_t dts the decoding time stamp, -1 none
+10 uint32_t pos the stamp's data position in the IPU input ring (bytes; viBufModifyPts cuts it at a newer stamp)
+14 uint32_t len the stamp's data length in bytes (0 none; viBufModifyPts shrinks it)

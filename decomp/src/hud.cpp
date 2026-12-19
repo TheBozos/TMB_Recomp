@@ -403,7 +403,7 @@ TMB_ROUTINE(0x13c4d0, "updateMachineGunOverheat__3Hud", calls, none)
         if (call.reg64(v0) == call.reg64(s2))
         {
             call.leave(v0, as<Hud>(call.reg(s1))->overheatElement);
-            call.write<uint8_t>(call.reg(v0) + 8, 1);
+            as<hierswitch>(call.reg(v0))->selected = 1;
             return finish();
         }
         call.leave(a0, as<Vehicle>(call.reg(s0))->machineGunHeat);
@@ -1488,18 +1488,18 @@ L_142984:
         call.leave(v0, as<Hud>(call.reg(s0))->messageTime);
         goto L_1429c4;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x9ec));
+    call.leave(v0, as<Hud>(call.reg(s0))->messageBlinkCounter);
     call.leave(v0, call.reg(v0) + 0x1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 16);
-    call.write<uint32_t>(call.reg(s0) + 0x9ec, call.reg(v0));
+    as<Hud>(call.reg(s0))->messageBlinkCounter = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto L_1429b4;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x9e8));
-    call.write<uint32_t>(call.reg(s0) + 0x9ec, 0);
+    call.leave(v0, as<Hud>(call.reg(s0))->messageBlinkOn);
+    as<Hud>(call.reg(s0))->messageBlinkCounter = 0;
     call.leave64(v0, call.reg64(v0) ^ 0x1ull);
-    call.write<uint32_t>(call.reg(s0) + 0x9e8, call.reg(v0));
+    as<Hud>(call.reg(s0))->messageBlinkOn = call.reg(v0);
 L_1429b4:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x9e8));
+    call.leave(v0, as<Hud>(call.reg(s0))->messageBlinkOn);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v0) != 0)
         goto L_142bf8;
@@ -8283,18 +8283,18 @@ hideRearObjects:
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->specialAimCs);
-    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    as<HierCsPool>(call.reg(v1))->drawMe = 0;
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->specialMarkerCs);
-    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    as<HierCsPool>(call.reg(v1))->drawMe = 0;
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(a1, call.reg(a1) + 0xa00);
     call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->spectreLockOnCs);
-    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    as<HierCsPool>(call.reg(v1))->drawMe = 0;
     if (call.reg64(a2) != 0)
     {
         if (call.checkpoint(32, kHideRearObjects)) return;
@@ -8557,17 +8557,17 @@ hidePlayer:
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v0, call.reg(v0) + call.reg(a3));
     call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->specialAimCs);
-    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    as<HierCsPool>(call.reg(v1))->drawMe = 0;
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v0, call.reg(v0) + call.reg(a3));
     call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->specialMarkerCs);
-    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    as<HierCsPool>(call.reg(v1))->drawMe = 0;
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     call.leave(v0, call.reg(v0) + call.reg(a3));
     call.leave(v1, as<Hud>(call.reg(v0) + 0x3e50)->spectreLockOnCs);
-    call.write<uint8_t>(call.reg(v1) + 0xc, 0);
+    as<HierCsPool>(call.reg(v1))->drawMe = 0;
     if (call.reg64(a1) != 0)
     {
         if (call.checkpoint(32, kHidePlayer)) return;

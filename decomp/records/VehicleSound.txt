@@ -67,3 +67,4 @@ array 50 uint32_t soundTurboLoop 3
 24 uint32_t soundInitZero24 VehicleSound +0x24: cleared by initVehicleSound; no reader seen
 28 uint32_t soundOutOfTurboState VehicleSound +0x28; last updateOutOfTurboSound state (cleared by initVehicleSound)
 dc uint32_t soundInitZeroDc VehicleSound +0xdc: cleared by initVehicleSound; no reader seen
+2c uint32_t soundRoofStamp VehicleSound +0x2c; field count of the last roof surface (kind 0x8800000) contact, with the +0x38 roof loop (playVehicleCollision)

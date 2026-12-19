@@ -1,0 +1,8 @@
+# StrFile: the movie player's stream file (Sony's ezmpeg StrFile, 0x28 bytes: the same struct as the record Infile, the game's infile): the size, the disc location (an sceCdlFILE) and the IOP stream buffer.
+instances 0 28 0
+0 uint32_t size the stream's size in bytes = fp.size (strFileOpen); the movie loop reads it (movie.cpp)
+4 uint32_t lsn fp.lsn, the start sector (sceCdlFILE +0); sceCdStStart(lsn)
+8 uint32_t fileSize fp.size, the size in bytes (sceCdlFILE +4)
+array c uint8_t name 16  # fp.name (sceCdlFILE +8, char[16])
+array 1c uint8_t date 8  # fp.date (sceCdlFILE +0x18, u_char[8])
+24 uint32_t iopBuf the IOP stream buffer (sceSifAllocIopHeap(0x28010) in strFileOpen, freed by strFileClose)

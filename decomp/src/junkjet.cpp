@@ -12,12 +12,14 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/JunkJet.h"
 #include "records/Vehicle.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::JunkJet;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::FVector;
 
@@ -463,21 +465,21 @@ afterMathfManhatDist:
         if (c)
             goto restartLoop;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     call.write<uint32_t>(call.reg(s0) + 0x74, call.reg(v0));
     call.leave(a1, call.reg(s0) + 0xd0);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
 afterMathfCopyVector1:
     f[12] = 0;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     f[14] = call.read<uint32_t>(0x4f8260); // 1.5708f
     f[13] = f[12];
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    as<JunkJet>(call.reg(s0))->crashing = call.reg(v0);
     call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(v0));
     goto afterMathfSetFVector2;
 restartLoop:
@@ -566,11 +568,11 @@ TMB_ROUTINE(0x143588, "TakeHit__7JunkJetP8_fvectorii", calls, none)
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x38, f[21]);
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<JunkJet>(call.reg(s0))->crashing);
     call.move(a1, a3);
     if (call.reg64(v0) != 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v0, as<JunkJet>(call.reg(s0))->shotDown);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v0) != 0)
         goto doneNotHit;
@@ -591,12 +593,12 @@ afterIsInteractiveAVehicle:
     if (call.reg64(v1) != call.reg64(a1))
         goto doneNotHit;
 aim:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
-    f[2] = call.read<uint32_t>(call.reg(s0) + 0xe4);
+    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
+    f[2] = as<JunkJet>(call.reg(s0))->crashPointY;
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x14);
     f[3] = 0;
     f[13] = bozo::fsub(ctx, f[2], f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0xe0);
+    f[1] = as<JunkJet>(call.reg(s0))->crashPointX;
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[3]));
     f[12] = bozo::fsub(ctx, f[1], f[0]);
@@ -610,7 +612,7 @@ afterAtan2f:
     call.leave64(a0, call.reg64(sp) | 0x4ull);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
     call.leave64(a0, call.reg64(sp) | 0x8ull);
     f[0] = call.read<uint32_t>(call.sp() + 4);
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
@@ -625,14 +627,14 @@ afterBoundFAngle2:
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto crashLater;
-    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    as<JunkJet>(call.reg(s0))->dead = 0;
+    as<JunkJet>(call.reg(s0))->crashing = call.reg(v0);
     goto smoke;
 crashLater:
-    call.write<uint32_t>(call.reg(s0) + 0x11c, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
+    as<JunkJet>(call.reg(s0))->soundShotDown = call.reg(v0);
+    as<JunkJet>(call.reg(s0))->shotDown = call.reg(v0);
 smoke:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     call.leave(a2, 0x16);
     f[20] = 0;
     call.leave(a3, 0);
@@ -647,7 +649,7 @@ smoke:
 afterParticleCreateFx1:
     call.leave(at, 0x3f800000); // 1.0f
     f[21] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     call.leave(a2, 0x36);
     f[12] = f[21];
     call.leave(a3, 0);
@@ -658,9 +660,9 @@ afterParticleCreateFx1:
     f[13] = f[20];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     f[12] = f[21];
-    call.write<uint32_t>(call.reg(s0) + 0xfc, call.reg(v0));
+    as<JunkJet>(call.reg(s0))->smokeFx0 = call.reg(v0);
     f[13] = f[20];
     call.leave(a1, call.reg(a0) + 0x20);
     call.leave(a2, 0x37);
@@ -670,7 +672,7 @@ afterParticleCreateFx2:
     call.leave(t1, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx3)) return;
 afterParticleCreateFx3:
-    call.write<uint32_t>(call.reg(s0) + 0x100, call.reg(v0));
+    as<JunkJet>(call.reg(s0))->smokeFx1 = call.reg(v0);
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
 doneNotHit:
@@ -802,10 +804,10 @@ TMB_ROUTINE(0x143728, "UpdateDeath__7JunkJet", calls, none)
     call.write<uint32_t>(call.sp() + 0x60, f[22]);
     call.write<uint32_t>(call.sp() + 0x50, f[20]);
     f[21] = 0;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
-    f[2] = call.read<uint32_t>(call.reg(s0) + 0xe4);
+    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
+    f[2] = as<JunkJet>(call.reg(s0))->crashPointY;
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x14);
-    f[3] = call.read<uint32_t>(call.reg(s0) + 0xe0);
+    f[3] = as<JunkJet>(call.reg(s0))->crashPointX;
     f[13] = bozo::fsub(ctx, f[2], f[1]);
     f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[13], f[21]));
@@ -822,14 +824,14 @@ afterAtan2f1:
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
     f[22] = call.read<uint32_t>(0x4f8278); // 0.001f
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
     f[14] = f[23];
     f[13] = call.read<uint32_t>(call.sp() + 0x10);
     f[15] = f[22];
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle1)) return;
 afterSmoothEasyInAngle1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
     call.leave(a0, call.reg(s0) + 0xe0);
     call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
     call.leave(a1, call.reg(v0) + 0x10);
@@ -852,14 +854,14 @@ afterAtan2f2:
     call.leave(a0, call.sp() + 0x14);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
     f[14] = f[23];
     f[13] = call.read<uint32_t>(call.sp() + 0x14);
     f[15] = f[22];
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x60);
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle2)) return;
 afterSmoothEasyInAngle2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
     f[14] = f[23];
     f[13] = call.read<uint32_t>(0x4f8280); // 0.0261799f
     f[15] = f[22];
@@ -867,7 +869,7 @@ afterSmoothEasyInAngle2:
     f[12] = call.read<uint32_t>(call.reg(s0) + 0x10);
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
     call.write<uint32_t>(call.reg(s0) + 0x10, f[0]);
     call.leave(a1, call.reg(v0) + 0x60);
     call.leave(a0, call.reg(v0) + 0x20);
@@ -876,19 +878,19 @@ afterSmoothEasyIn1:
     call.write<uint32_t>(call.reg(v0) + 0x64, f[1]);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     call.move(a1, s1);
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec1)) return;
 afterMulTransVec1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x10);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     call.leave(at, 0x42480000); // 50.0f
     f[0] = call.reg(at);
     f[1] = call.read<uint32_t>(call.reg(a0) + 0x18);
@@ -938,14 +940,14 @@ afterMathfRandf1:
     call.write<uint32_t>(call.sp() + 4, f[0]);
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     call.move(a1, sp);
     call.write<uint32_t>(call.sp() + 8, f[0]);
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec2)) return;
 afterMulTransVec2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.move(a2, sp);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -980,7 +982,7 @@ checkGround:
 afterMulTransVec3:
     call.leave(at, 0x41400000); // 12.0f
     f[20] = call.reg(at);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.move(a2, sp);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -993,7 +995,7 @@ afterMathfAddVector3:
     f[13] = f[21];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx1)) return;
 afterParticleCreateFx1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     call.move(a1, sp);
     call.leave(at, 0x43160000); // 150.0f
     f[0] = call.reg(at);
@@ -1004,7 +1006,7 @@ afterParticleCreateFx1:
     call.write<uint32_t>(call.sp() + 8, f[21]);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec4)) return;
 afterMulTransVec4:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.move(a2, sp);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -1017,7 +1019,7 @@ afterMathfAddVector4:
     f[13] = f[21];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     f[12] = f[20];
     f[13] = f[21];
     call.leave(a1, 0x17);
@@ -1041,11 +1043,11 @@ afterBlowCarsInJetCrash:
 afterMathfSetFVector:
     call.leave(v0, 1);
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xf4));
-    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    as<JunkJet>(call.reg(s0))->dead = call.reg(v0);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch)) return;
 afterHierSetSwitch:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v0, as<JunkJet>(call.reg(s0))->cs);
     call.leave(t0, 0);
     call.leave(at, 0x3f800000); // 1.0f
     f[13] = call.reg(at);
@@ -1053,7 +1055,7 @@ afterHierSetSwitch:
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
     f[12] = f[21];
     f[14] = call.read<uint32_t>(0x4f8284); // 0.05f
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a2, as<JunkJet>(call.reg(s0))->cs);
     call.leave(a0, sdata->game);
     call.leave(a3, call.reg(a2) + 0x60);
     call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xf8));
@@ -1061,7 +1063,7 @@ afterHierSetSwitch:
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kBlowDebris, kAfterBlowDebris)) return;
 afterBlowDebris:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     call.move(a1, sp);
     call.leave(at, 0x43480000); // 200.0f
     f[1] = call.reg(at);
@@ -1074,7 +1076,7 @@ afterBlowDebris:
     call.write<uint32_t>(call.sp(), f[21]);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec5)) return;
 afterMulTransVec5:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.move(a2, sp);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -1087,7 +1089,7 @@ afterMathfAddVector5:
     f[13] = f[21];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx4)) return;
 afterParticleCreateFx4:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     call.move(a1, sp);
     call.leave(at, 0x42c80000); // 100.0f
     f[0] = call.reg(at);
@@ -1098,7 +1100,7 @@ afterParticleCreateFx4:
     call.write<uint32_t>(call.sp() + 8, f[21]);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec6)) return;
 afterMulTransVec6:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
     call.move(a0, sp);
     call.move(a2, sp);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -1111,7 +1113,7 @@ afterMathfAddVector6:
     f[13] = f[21];
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx5)) return;
 afterParticleCreateFx5:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->cs);
     f[12] = f[20];
     f[13] = f[21];
     call.leave(a1, 0x17);
@@ -1119,20 +1121,20 @@ afterParticleCreateFx5:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx6)) return;
 afterParticleCreateFx6:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a1, as<JunkJet>(call.reg(s0))->cs);
     call.leave(a0, call.reg(s0) + 0x104);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kTerminateJetSound, kAfterTerminateJetSound)) return;
 afterTerminateJetSound:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xfc));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->smokeFx0);
     if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx1)) return;
 afterParticleKillFx1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x100));
+    call.leave(a0, as<JunkJet>(call.reg(s0))->smokeFx1);
     if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx2)) return;
 afterParticleKillFx2:
     call.leave(v0, 0xffffffff);
-    call.write<uint32_t>(call.reg(s0) + 0x100, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0xfc, call.reg(v0));
+    as<JunkJet>(call.reg(s0))->smokeFx1 = call.reg(v0);
+    as<JunkJet>(call.reg(s0))->smokeFx0 = call.reg(v0);
     if (call.callGuest(8, kJunkyardAddPointsAfterJetCrash, kAfterJunkyardAddPointsAfterJetCrash)) return;
 afterJunkyardAddPointsAfterJetCrash:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));

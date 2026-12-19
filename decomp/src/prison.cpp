@@ -5,6 +5,8 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Prison.h"
+#include "records/ElectrocutionPeds.h"
 #include "records/hierswitch.h"
 #include "records/HierCsPool.h"
 #include "bozo/recomp.h"
@@ -12,6 +14,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Prison;
+using tmb::decomp::records::ElectrocutionPeds;
 using tmb::decomp::as;
 using tmb::decomp::records::hierswitch;
 using tmb::decomp::records::HierCsPool;
@@ -128,7 +132,7 @@ TMB_ROUTINE(0x159910, "unlockCar__6Prison", calls, none)
 TMB_ROUTINE(0x1598f0, "cleanup__17ElectrocutionPeds", calls, none)
 {
     using namespace drs_prison;
-    const uint32_t light = call.read<uint32_t>(call.reg(a0) + 0x10);
+    const uint32_t light = as<ElectrocutionPeds>(call.reg(a0))->light;
     call.leave(a0, light);
     if (light != 0)
         call.jumpGuest(kPlightDestroy);
@@ -745,7 +749,7 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
     call.open64(0x40, {{s0, 0}, {ra, 0x20}, {s1, 0x10}});
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
-    island = call.read<uint32_t>(call.reg(s0));
+    island = as<Prison>(call.reg(s0))->islandNode;
     call.leave(v0, island);
     if (island == 0)
         goto done;
@@ -758,9 +762,9 @@ TMB_ROUTINE(0x158578, "prisonUpdateIslandTrans__6Prison", calls, none)
         return;
 waved:
     f[20] = call.read<uint32_t>(0x4f8d84); // 2/3
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0xfc);
+    f[12] = as<Prison>(call.reg(s0))->islandSpeed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[12]));
-    island = call.read<uint32_t>(call.reg(s0));
+    island = as<Prison>(call.reg(s0))->islandNode;
     call.leave(v0, island);
     if (bozo::fcond(ctx))
     {
@@ -782,7 +786,7 @@ waved:
                 return;
         killedStarb:
             sdata->portHandle = call.reg(s1);
-            f[12] = call.read<uint32_t>(call.reg(s0) + 0xfc);
+            f[12] = as<Prison>(call.reg(s0))->islandSpeed;
         }
         f[14] = call.read<uint32_t>(0x4f8d88); // 0.002
         f[13] = f[20];
@@ -863,14 +867,14 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
     call.move(s1, a1);
     call.move(s0, a0);
     f[3] = 0xc3600000u; // -224
-    flags = call.read<uint32_t>(call.reg(s0) + 0x104);
+    flags = as<Prison>(call.reg(s0))->craneFlags;
     call.leave(a0, flags);
     f[2] = call.read<uint32_t>(0x4f8d98); // 2477
     f[1] = 0x43600000u;                   // 224
     call.leave(at, 0x43600000u);
     f[0] = call.read<uint32_t>(0x4f8d9c); // 2474
     {
-        const bool early = static_cast<int32_t>(call.read<uint32_t>(call.reg(s0) + 0x108)) < 320;
+        const bool early = static_cast<int32_t>(as<Prison>(call.reg(s0))->craneRightCounter) < 320;
         call.leave(v1, (flags & 1u) & (early ? 1u : 0u));
     }
     {
@@ -889,19 +893,19 @@ TMB_ROUTINE(0x159010, "prisonTriggerCraneDestruct__6Prisonb", calls, v0)
     }
     if (flags != 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x118));
+        call.leave(a0, as<Prison>(call.reg(s0))->craneSwitch);
         call.leave(a1, 1);
         if (call.callGuest(8, kHierSetSwitch, kSwitched))
             return;
     switched:
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x104));
+        call.leave(a0, as<Prison>(call.reg(s0))->craneFlags);
     }
     if (call.reg(s1) == 0)
     {
         call.leave(v0, call.reg(a0) | 1u);
         call.leave(a1, 10209);
         call.leave(a0, call.sp());
-        call.write<uint32_t>(call.reg(s0) + 0x104, call.reg(v0));
+        as<Prison>(call.reg(s0))->craneFlags = call.reg(v0);
         call.leave(a2, 0);
         call.leave(a3, 2);
         if (call.callGuest(8, kAnimationGetHandle, kGotFirst))
@@ -996,7 +1000,7 @@ TMB_ROUTINE(0x158438, "prisonUpdateDrawBridgeClosed__6Prison", calls, none)
     if (call.callGuest(8, kUpdateIslandTrans, kMoved))
         return;
 moved:
-    island = call.read<uint32_t>(call.reg(s0));
+    island = as<Prison>(call.reg(s0))->islandNode;
     call.leave(v0, island);
     if (island == 0)
         goto done;
@@ -1033,7 +1037,7 @@ moved:
         call.leave(a1, 2);
         call.leave(v1, 1);
         call.write<uint32_t>(call.reg(a0) + 0x2b14, 1);
-        call.write<uint32_t>(call.reg(s0) + 0xf8, 2);
+        as<Prison>(call.reg(s0))->state = 2;
     }
     // The first switch (+0xc).
     sw = call.read<uint32_t>(call.reg(s0) + 0xc);
@@ -1046,7 +1050,7 @@ moved:
     if (call.read<uint32_t>(call.reg(s0) + 0x14) == 0)
         goto second;
     call.leave(v0, 2);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xf8));
+    call.leave(v1, as<Prison>(call.reg(s0))->state);
     if (call.reg(v1) != 2)
     {
         call.leave(a0, call.reg(s0) + 0x14);
@@ -1076,7 +1080,7 @@ second:
         goto done;
     }
     call.leave(v0, 2);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0xf8));
+    call.leave(v1, as<Prison>(call.reg(s0))->state);
     if (call.reg(v1) != 2)
     {
         call.leave(a0, call.reg(s0) + 0x14);
@@ -1151,27 +1155,27 @@ TMB_ROUTINE(0x1597b8, "initAfter__17ElectrocutionPeds", calls, none)
     call.write<uint32_t>(call.sp() + 0x78, f[21]);
     call.leave(s2, call.reg(s1) + 0x18);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
-    call.write<uint32_t>(call.reg(s0) + 0x14, 0);
-    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+    as<ElectrocutionPeds>(call.reg(s0))->timer = 0;
+    as<ElectrocutionPeds>(call.reg(s0))->state = 0;
     f[22] = call.read<uint32_t>(0x4f8dbc); // 1380
-    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
+    as<ElectrocutionPeds>(call.reg(s0))->light = 0;
     if (call.callGuest(8, kAllocPedDbId, kAllocated0))
         return;
 allocated0:
     f[21] = call.read<uint32_t>(0x4f8dc0); // -31.7
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    as<ElectrocutionPeds>(call.reg(s0))->peds[0] = call.reg(v0);
     call.leave(a0, 0xc08);
     if (call.callGuest(8, kAllocPedDbId, kAllocated1))
         return;
 allocated1:
     call.leave(at, 0x3fc00000u);
     f[20] = 0x3fc00000u; // 1.5
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    as<ElectrocutionPeds>(call.reg(s0))->peds[1] = call.reg(v0);
     call.leave(a0, 0xc08);
     if (call.callGuest(8, kAllocPedDbId, kAllocated2))
         return;
 allocated2:
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
+    as<ElectrocutionPeds>(call.reg(s0))->peds[2] = call.reg(v0);
     call.leave(v0, 0x4e0000);
     call.leave(s3, sym::s_electricCharX);
     call.leave(a0, 0);
@@ -1314,7 +1318,7 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
     call.leave(s5, call.reg(s4) + 0xd4);
     {
         const uint32_t handle = sdata->portHandle;
-        const uint32_t island = call.read<uint32_t>(call.reg(s4));
+        const uint32_t island = as<Prison>(call.reg(s4))->islandNode;
         call.leave(v0, island);
         call.leave(s2, sdata->portPartic_4fbdf4);
         f[0] = call.read<uint32_t>(island + 0x14);
@@ -1327,7 +1331,7 @@ TMB_ROUTINE(0x1580b8, "prisonUpdate__6Prison", calls, none)
 checked:
     f[12] = call.read<uint32_t>(call.reg(s2) + 0x2d88);
     call.move(a2, s0);
-    call.leave(a1, call.read<uint32_t>(call.reg(s4) + 0xf8));
+    call.leave(a1, as<Prison>(call.reg(s4))->state);
     call.move(a3, s1);
     call.move(t0, v0);
     call.move(a0, s3);
@@ -1340,7 +1344,7 @@ sounded:
         return;
 electrocutionSounded:
     {
-        const uint32_t state = call.read<uint32_t>(call.reg(s4) + 0xf8);
+        const uint32_t state = as<Prison>(call.reg(s4))->state;
         call.leave(v1, state);
         call.leave(v0, 0x4e0000);
         if (state >= 6)
@@ -1672,7 +1676,7 @@ TMB_ROUTINE(0x158688, "prisonUpdateDrawBridgeOpen__6Prison", calls, none)
     if (call.callGuest(8, kUpdateIslandTrans, kMoved))
         return;
 moved:
-    island = call.read<uint32_t>(call.reg(s2));
+    island = as<Prison>(call.reg(s2))->islandNode;
     call.leave(a1, island);
     f[1] = 0;
     f[0] = call.read<uint32_t>(island + 0x14);
@@ -1683,7 +1687,7 @@ moved:
     call.leave(v0, 3);
     call.write<uint32_t>(island + 0x14, f[1]);
     call.leave(a0, call.reg(v1) + 0x19e0c0);
-    call.write<uint32_t>(call.reg(s2) + 0xf8, 3);
+    as<Prison>(call.reg(s2))->state = 3;
     if (call.callGuest(8, kShipHasDocked, kDocked))
         return;
 docked:
@@ -1949,8 +1953,8 @@ TMB_ROUTINE(0x157c58, "prisonInitAfter__6Prison", calls, none)
     call.leave(a0, call.reg(s1) + 0x14);
     call.leave(a3, 1);
     call.leave(s0, call.reg(s1) + 0x68);
-    call.write<uint32_t>(call.reg(s1) + 0x104, 0);
-    call.write<uint32_t>(call.reg(s1) + 0x108, 0);
+    as<Prison>(call.reg(s1))->craneFlags = 0;
+    as<Prison>(call.reg(s1))->craneRightCounter = 0;
     call.write<uint32_t>(call.reg(s1) + 0x10c, 0);
     if (call.callGuest(8, kAnimationGetHandle, kHandle1)) return;
 handle1:
@@ -2293,7 +2297,7 @@ doorStarted:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 1);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(s2) + 0xf8, call.reg(a0));
+    as<Prison>(call.reg(s2))->state = call.reg(a0);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
     call.leave(s0, 0x1b0000);
     if (call.reg64(v1) == 0)
@@ -2391,7 +2395,7 @@ TMB_ROUTINE(0x158a00, "prisonUpdateTransitionPoints__6Prison", calls, none)
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
         goto done;
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0xf8));
+    call.leave(a0, as<Prison>(call.reg(a0))->state);
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
         call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 5);
@@ -2864,14 +2868,14 @@ TMB_ROUTINE(0x1592f0, "update__17ElectrocutionPeds", calls, none)
     call.write<uint32_t>(call.sp() + 0xd0, f[20]);
     if (call.reg64(v0) == 0)
         goto timer;
-    call.write<uint32_t>(call.reg(s2) + 0xc, 0);
+    as<ElectrocutionPeds>(call.reg(s2))->state = 0;
     sdata->s_restartShock = 0;
     if (call.callGuest(8, kStartShocking, kRestarted)) return;
 restarted:
     sdata->sparkLight_844 = 0;
 timer:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xc));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x14));
+    call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->state);
+    call.leave(v1, as<ElectrocutionPeds>(call.reg(s2))->timer);
     if (call.reg64(a0) != 0)
         goto running;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 601);
@@ -2890,8 +2894,8 @@ warmupCheck:
     f[1] = call.read<uint32_t>(0x4f8da0); // 2.37f
     call.leave(v1, call.reg(v1) - 0x1);
     f[0] = call.read<uint32_t>(0x4f8da4); // 1427.6f
-    call.write<uint32_t>(call.reg(s2) + 0xc, call.reg(v0));
-    call.write<uint32_t>(call.reg(s2) + 0x14, call.reg(v1));
+    as<ElectrocutionPeds>(call.reg(s2))->state = call.reg(v0);
+    as<ElectrocutionPeds>(call.reg(s2))->timer = call.reg(v1);
     call.leave(at, 0xc0000000); // -2.0f
     f[12] = call.reg(at);
     call.leave(at, 0x40000000); // 2.0f
@@ -2919,7 +2923,7 @@ shocking:
     call.leave(s5, call.reg(s2) + 0x18);
     if (call.reg64(a0) == call.reg64(s4))
         goto frame;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, as<ElectrocutionPeds>(call.reg(s2))->peds[0]);
     call.leave(at, 0x43480000); // 200.0f
     f[12] = call.reg(at);
     call.move(s1, s2);
@@ -2934,11 +2938,11 @@ lightMade:
     call.move(a0, v0);
     f[12] = as<HierCsPool>(call.reg(s0))->positionX;
     f[13] = as<HierCsPool>(call.reg(s0))->positionY;
-    call.write<uint32_t>(call.reg(s2) + 0x10, call.reg(v0));
+    as<ElectrocutionPeds>(call.reg(s2))->light = call.reg(v0);
     if (call.callGuest(8, kPlightSetPosition, kLightPlaced)) return;
 lightPlaced:
-    call.write<uint32_t>(call.reg(s2) + 0xc, call.reg(s4));
-    call.leave(s0, call.read<uint32_t>(call.reg(s1)));
+    as<ElectrocutionPeds>(call.reg(s2))->state = call.reg(s4);
+    call.leave(s0, as<ElectrocutionPeds>(call.reg(s1))->peds[0]);
 ped:
     call.leave(a1, 1);
     call.leave(s1, call.reg(s1) + 4);
@@ -2966,11 +2970,11 @@ pedSpeedSet:
         if (call.checkpoint(32, kPed)) return;
         goto ped;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x14));
+    call.leave(v1, as<ElectrocutionPeds>(call.reg(s2))->timer);
 frame:
     call.leave(v0, call.reg(v1) - 0x1);
     sdata->s_plightIntensity_843 = 0;
-    call.write<uint32_t>(call.reg(s2) + 0x14, call.reg(v0));
+    as<ElectrocutionPeds>(call.reg(s2))->timer = call.reg(v0);
     call.leave(v1, 0x250000);
     call.leave(v0, 0x250000);
     call.leave(at, 0x40400000); // 3.0f
@@ -3107,7 +3111,7 @@ sparkMade:
     sdata->sparkLight_844 = call.reg(v1);
 jolt:
     call.leave(v1, call.read<uint32_t>(call.reg(s5)));
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x14));
+    call.leave(v0, as<ElectrocutionPeds>(call.reg(s2))->timer);
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -3165,7 +3169,7 @@ intensity:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x10));
+        call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->light);
         goto setRange;
     }
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[12]));
@@ -3175,7 +3179,7 @@ clampLow:
         goto clamped;
     f[1] = f[0];
 clamped:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x10));
+    call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->light);
 setRange:
     f[12] = f[1];
     sdata->s_plightIntensity_843 = f[1];
@@ -3191,7 +3195,7 @@ ended:
         if (c)
             goto fading;
     }
-    call.write<uint32_t>(call.reg(s2) + 0xc, call.reg(v0));
+    as<ElectrocutionPeds>(call.reg(s2))->state = call.reg(v0);
     goto done;
 fading:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
@@ -3206,13 +3210,13 @@ fading:
     sdata->s_plightIntensity_843 = f[12];
     if (!bozo::fcond(ctx))
         goto dimmer;
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x10));
+    call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->light);
     if (call.callGuest(8, kPlightDestroy, kLightDestroyed)) return;
 lightDestroyed:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));
     goto restore;
 dimmer:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x10));
+    call.leave(a0, as<ElectrocutionPeds>(call.reg(s2))->light);
     if (call.callGuest(8, kPlightSetRange, kDone)) return;
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xc0));

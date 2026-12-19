@@ -25,10 +25,16 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Pedestrian.h"
+#include "records/PedWorldManager.h"
+#include "records/PedAttractPoint.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Pedestrian;
+using tmb::decomp::records::PedWorldManager;
+using tmb::decomp::records::PedAttractPoint;
 
 // getPt__10AttractPedi
 TMB_ROUTINE(0x10de68, "getPt__10AttractPedi", leaf, v0)
@@ -653,20 +659,20 @@ TMB_ROUTINE(0x10dce0, "deactivateAllGroups__15PedWorldManager", calls, none)
     call.open64(kFrame, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
     call.move(s1, a0);
     call.leave(v0, call.reg(s1) + 0x8000);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3934));
+    call.leave(v1, as<PedWorldManager>(call.reg(v0) - 0x8000)->activeGroupCount);
     call.move(s0, v0);
     if (call.reg64(v1) == 0)
         goto done;
-    call.leave(a1, call.read<uint8_t>(call.reg(s0) + 0x3938));
+    call.leave(a1, as<PedWorldManager>(call.reg(s0) - 0x8000)->activeGroups[0]);
 next:
     call.move(a0, s1);
     if (call.callGuest(8, kDeactivateGroup, kDeactivated))
         return;
 deactivated:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x3934));
+    call.leave(v0, as<PedWorldManager>(call.reg(s0) - 0x8000)->activeGroupCount);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, call.read<uint8_t>(call.reg(s0) + 0x3938));
+        call.leave(a1, as<PedWorldManager>(call.reg(s0) - 0x8000)->activeGroups[0]);
         if (call.checkpoint(32, kNext))
             return;
         goto next;
@@ -1318,7 +1324,7 @@ group:
     if (call.reg64(s0) == 0)
     {
         call.leave(s2, call.reg(a1) + 1);
-        call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x3934));
+        call.leave(v0, as<PedWorldManager>(call.reg(s3) - 0x8000)->activeGroupCount);
         goto nextGroup;
     }
     call.leave(s2, call.reg(a1) + 1);
@@ -2178,14 +2184,14 @@ identified:
         call.leave64(v0, call.read<uint8_t>(call.reg(s5)));
         goto nextPed;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, as<Pedestrian>(call.reg(s4))->cs);
     call.leave64(v1, call.read<uint8_t>(call.reg(v0) + 0xe));
     if (call.reg64(v1) != 0)
     {
         call.leave64(v0, call.read<uint8_t>(call.reg(s5)));
         goto nextPed;
     }
-    call.leave(s0, call.read<uint32_t>(call.reg(s4) + 0x88));
+    call.leave(s0, as<Pedestrian>(call.reg(s4))->strategy);
     call.move(a0, s0);
     if (call.callGuest(8, kShutdown, kShut))
         return;
@@ -3019,12 +3025,12 @@ kindOne:
     call.leave64(v0, call.reg64(a0) & call.reg64(v0));
     if (call.reg64(v0) == 0)
         goto maybeRandom;
-    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 0x14)));
+    call.leave(v0, as<PedAttractPoint>(call.reg(a2))->forcedNext);
     call.leave(a0, as<AttractPed>(call.reg(s0))->group);
     call.leave(v0, call.reg(v0) << 5);
     call.leave(v0, call.reg(v0) + 0x30);
     call.leave(a1, call.reg(a0) + call.reg(v0));
-    call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x10));
+    call.leave64(v1, as<PedAttractPoint>(call.reg(a1))->bits);
     call.leave64(v1, call.reg64(v1) & 0x7ull);
     if (call.reg64(v1) != 0)
         goto randomNeighbour;
@@ -3663,12 +3669,12 @@ kindOne:
     call.leave64(v0, call.reg64(a0) & call.reg64(v0));
     if (call.reg64(v0) == 0)
         goto maybeRandom;
-    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 0x14)));
+    call.leave(v0, as<PedAttractPoint>(call.reg(a2))->forcedNext);
     call.leave(a0, as<AttractPed>(call.reg(s0))->group);
     call.leave(v0, call.reg(v0) << 5);
     call.leave(v0, call.reg(v0) + 0x30);
     call.leave(a1, call.reg(a0) + call.reg(v0));
-    call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x10));
+    call.leave64(v1, as<PedAttractPoint>(call.reg(a1))->bits);
     call.leave64(v1, call.reg64(v1) & 0x7ull);
     if (call.reg64(v1) != 0)
         goto randomNeighbour;
@@ -3963,7 +3969,7 @@ TMB_ROUTINE(0x10c660, "skaterUpdateState__10AttractPed", calls, none)
     call.leave(a0, as<AttractPed>(call.reg(s1))->pedestrian);
     call.leave(v0, call.reg(s1) + call.reg(v0));
     call.leave(s0, call.read<uint8_t>((call.reg(v0) + 0x80)));
-    call.leave(s2, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(s2, as<Pedestrian>(call.reg(a0))->cs);
     if (call.callGuest(8, kGetDbId, kGotId)) return;
 gotId:
     call.leave(v0, call.reg(v0) - 0xbb8);

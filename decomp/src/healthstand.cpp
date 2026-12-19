@@ -14,6 +14,8 @@ using tmb::decomp::records::Camera;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/TdResult.h"
+#include "records/HealthStands.h"
 #include "records/Vehicle.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
@@ -21,6 +23,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::TdResult;
+using tmb::decomp::records::HealthStands;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::FVector;
 
@@ -142,7 +146,7 @@ TMB_ROUTINE(0x137270, "CheckTweakers__12HealthStands", calls, none)
     if (call.from == 0)
     {
         call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
-        const uint32_t on = call.read<uint32_t>(call.reg(a0) + 0xc);
+        const uint32_t on = as<HealthStands>(call.reg(a0))->charges;
         call.leave(v0, on);
         call.leave(s0, call.reg(a0) + 0x10);
         if (on != 0)
@@ -300,7 +304,7 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
             }
         }
         if (part == 1)
-            call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+            call.leave(a0, as<HealthStands>(call.reg(s1))->inertSeconds);
         const bool more = call.reg64(s2) != 0;
         call.leave(s0, call.reg(s0) + 0x80);
         if (!more)
@@ -506,7 +510,7 @@ TMB_ROUTINE(0x1379f8, "handleTrigger__12HealthStandsP9_tdResultP7Vehicleb", call
     call.move(t0, a2);
     call.leave(v1, 1);
     call.move(s0, a0);
-    call.leave(v0, call.read<uint16_t>((call.reg(a1) + 6)));
+    call.leave(v0, as<TdResult>(call.reg(a1))->kind);
     call.leave(a1, as<Vehicle>(call.reg(t0))->state);
     call.leave(v0, call.reg(v0) << 7);
     call.leave(v0, call.reg(v0) + 0x10);
@@ -534,7 +538,7 @@ checkArmed:
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) != 0)
         goto busy;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<HealthStands>(call.reg(s0))->charges);
     call.leave64(s2, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v0) == 0)
         goto noCharges;
@@ -544,11 +548,11 @@ checkArmed:
     call.leave(a0, 0x3c);
     if (bozo::fcond(ctx))
         goto disarm;
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v1, as<HealthStands>(call.reg(s0))->fireSeconds);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
-    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v0));
+    as<HealthStands>(call.reg(s0))->charges = call.reg(v0);
     call.leave(a1, as<Vehicle>(call.reg(t0))->cs);
     call.leave(v0, 2);
     call.write<uint32_t>(call.reg(s1) + 0x74, 0);
@@ -564,7 +568,7 @@ checkArmed:
     call.write<uint32_t>(call.reg(s1) + 0x70, f[0]);
     if (call.callGuest(8, kHealthStandSetFiring, kAfterHealthStandSetFiring)) return;
 afterHealthStandSetFiring:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<HealthStands>(call.reg(s0))->charges);
 disarm:
     call.write<uint32_t>(call.reg(s1) + 0x6c, 0);
     if (call.reg64(v0) != 0)
@@ -655,7 +659,7 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
     sdata->normalLevelOrPrisonShipDocked = call.reg(v1);
     if (call.reg64(a0) != call.reg64(v0))
         goto byMode;
-    call.write<uint32_t>(call.reg(a2) + 0xc, 0);
+    as<HealthStands>(call.reg(a2))->charges = 0;
     call.leave(s1, 4);
     call.leave(s2, 0xffffffff);
 inertStand:
@@ -1371,7 +1375,7 @@ inert:
     call.leave(s5, call.reg(s4) - 0x1);
     if (call.reg64(v1) == call.reg64(v0))
         goto inertNoCharges;
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0xc));
+    call.leave(v0, as<HealthStands>(call.reg(fp))->charges);
     call.leave(s6, call.reg(s1) + 0x50);
     if (call.reg64(v0) == 0)
         goto inertNoCharges;
@@ -1380,7 +1384,7 @@ inert:
     call.leave(s3, 0);
     if (call.callGuest(8, kFptodp, kAfterFptodp)) return;
 afterFptodp:
-    call.leave(a0, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(a0, as<HealthStands>(call.reg(fp))->inertSeconds);
     call.leave(v1, 0x3c);
     call.move(s0, v0);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1)));
@@ -1453,7 +1457,7 @@ checkCountdown:
         call.leave(a2, call.read<uint32_t>(call.reg(s1)));
         goto sound;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0xc));
+    call.leave(v0, as<HealthStands>(call.reg(fp))->charges);
     call.write<uint32_t>(call.reg(s1), 0);
     if (call.reg64(v0) == 0)
         goto readState;
@@ -1513,7 +1517,7 @@ afterVehicleTakeHit:
     if (call.callGuest(8, kVehicleRestoreHealth, kAfterVehicleRestoreHealth)) return;
 afterVehicleRestoreHealth:
     call.leave(v1, 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 4));
+    call.leave(v0, as<HealthStands>(call.reg(fp))->inertSeconds);
     call.write<uint32_t>(call.reg(s1), call.reg(v1));
     call.leave(v1, 0x3c);
     call.write<uint32_t>(call.reg(s1) + 0xc, 0);

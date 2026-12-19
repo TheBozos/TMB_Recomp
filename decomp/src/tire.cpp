@@ -13,12 +13,14 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/TireDat.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::TireDat;
 using tmb::decomp::records::FVector;
 
 // tireInitializeFreeFall__7VehicleP8_tireDat
@@ -2110,7 +2112,7 @@ L189f74:
     call.leave(v0, call.reg64(v0) < 0x2ull);
     if (call.reg64(v0) != 0)
     {
-        f[5] = call.read<uint32_t>(call.reg(s0) + 0x60);
+        f[5] = as<TireDat>(call.reg(s0))->fallTime;
         goto L189fd4;
     }
     as<Vehicle>(call.reg(s3))->steepContact = call.reg(s7);
@@ -2225,7 +2227,7 @@ L18a0a0:
     as<Vehicle>(call.reg(s3))->tireTestOnly = call.reg(s7);
     if (call.reg64(v0) == 0)
         goto L18a1ac;
-    call.write<uint32_t>(call.reg(s0) + 0x38, f[2]);
+    as<TireDat>(call.reg(s0))->positionZ = f[2];
     goto L18a1ac;
 L18a0e8:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[27], f[5]));
@@ -2271,7 +2273,7 @@ L18a144:
     as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpAmplitude = f[1];
     if (!bozo::fcond(ctx))
         goto L18a170;
-    call.write<uint32_t>(call.reg(s0) + 0x78, f[2]);
+    as<TireDat>(call.reg(s0))->bumpAmplitude = f[2];
     goto L18a184;
 L18a170:
     f[0] = call.read<uint32_t>(0x4f941c); // 0.1f
@@ -2389,11 +2391,11 @@ L18a270:
     as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].groundZ = f[0];
     goto L18a2dc;
 L18a2c4:
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x38);
+    f[0] = as<TireDat>(call.reg(s0))->positionZ;
     call.leave(at, 0x41200000); // 10.0f
     f[1] = call.reg(at);
     f[0] = bozo::fsub(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s0) + 0x90, f[0]);
+    as<TireDat>(call.reg(s0))->groundZ = f[0];
 L18a2dc:
     call.leave(v0, as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].inAir);
 L18a2e0:

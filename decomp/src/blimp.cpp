@@ -5,12 +5,14 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Blimp.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Blimp;
 using tmb::decomp::as;
 using tmb::decomp::records::FVector;
 
@@ -96,18 +98,18 @@ afterIsInteractiveAVehicle:
     if (call.reg64(v1) != call.reg64(a1))
         goto done;
 counted:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v0, as<Blimp>(call.reg(s0))->dying);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v0) != 0)
         goto done;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s0))->cs);
     call.leave(v0, 1);
     call.leave(at, 0x41200000); // 10.0f
     f[21] = call.reg(at);
     call.leave(a2, 0x17);
     f[20] = 0;
     call.leave(a1, call.reg(a0) + 0x20);
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(v0));
+    as<Blimp>(call.reg(s0))->dying = call.reg(v0);
     call.leave(a0, call.reg(a0) + 0x10);
     f[12] = f[21];
     call.leave(a3, 0);
@@ -116,7 +118,7 @@ counted:
     f[13] = f[20];
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterFlame1)) return;
 afterFlame1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s0))->cs);
     f[12] = f[21];
     f[13] = f[20];
     call.leave(a2, 0x1f);
@@ -127,7 +129,7 @@ afterFlame1:
     call.leave(t1, 0);
     if (call.callGuest(8, kParticleCreateFxMatrix, kAfterFlame2)) return;
 afterFlame2:
-    call.write<uint32_t>(call.reg(s0) + 0x98, call.reg(v0));
+    as<Blimp>(call.reg(s0))->flameFx = call.reg(v0);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
 done:
     call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
@@ -202,15 +204,15 @@ TMB_ROUTINE(0x10e8e0, "InitBlimpAfter__5Blimp", calls, none)
     call.write<uint32_t>(call.sp() + 0x38, f[21]);
     call.write<uint32_t>(call.sp() + 0x30, f[20]);
     f[22] = 0;
-    call.write<uint32_t>(call.reg(s0) + 4, 0);
+    as<Blimp>(call.reg(s0))->active = 0;
     f[12] = f[22];
-    call.write<uint32_t>(call.reg(s0) + 8, 0);
+    as<Blimp>(call.reg(s0))->dying = 0;
     f[13] = f[22];
-    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+    as<Blimp>(call.reg(s0))->deathFrames = 0;
     f[14] = f[22];
     call.leave(at, 0x43af0000); // 350.0f
     f[23] = call.reg(at);
-    call.write<uint32_t>(call.reg(s0) + 0x34, call.reg(s1));
+    as<Blimp>(call.reg(s0))->pathPoint = call.reg(s1);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     f[24] = call.read<uint32_t>(0x4f73dc); // -5166.0f
@@ -254,19 +256,19 @@ afterMathfSetFVector6:
     f[14] = f[23];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector7)) return;
 afterMathfSetFVector7:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s0))->cs);
     f[12] = f[24];
     if (call.reg64(a0) != 0)
         goto haveCs;
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    call.write<uint32_t>(call.reg(s0) + 0x30, call.reg(v0));
+    as<Blimp>(call.reg(s0))->cs = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noCs;
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s0))->cs);
     f[12] = f[24];
 haveCs:
     f[14] = f[23];
@@ -274,32 +276,32 @@ haveCs:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector8)) return;
 afterMathfSetFVector8:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s0))->cs);
     f[12] = f[22];
     f[13] = f[12];
     f[14] = f[12];
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
 afterMathfSetFVector9:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s0))->cs);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(v1, as<Blimp>(call.reg(s0))->cs);
     call.move(a2, s0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x90));
+    call.leave(a0, as<Blimp>(call.reg(s0))->hier);
     call.leave(a1, 7);
     call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(s1));
     call.write<uint32_t>(call.reg(v1), call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(v0, as<Blimp>(call.reg(s0))->cs);
     call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(s1));
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a3, as<Blimp>(call.reg(s0))->cs);
     call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(a3) + 0x10);
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(v1, as<Blimp>(call.reg(s0))->cs);
     call.leave(a1, 0xfffc0000);
     call.leave64(a1, call.reg64(a1) | 0x7full);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
@@ -310,7 +312,7 @@ afterAdd:
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint32_t>(call.reg(a2), call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(a1, as<Blimp>(call.reg(s0))->cs);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock)) return;
 afterRegisterFodderLock:
@@ -406,12 +408,12 @@ TMB_ROUTINE(0x10eae8, "UpdateBlimp__5Blimp", calls, none)
     call.open64(0x50, {{s0, 0x20}, {ra, 0x30}});
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x40, f[20]);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x30));
+    call.leave(v1, as<Blimp>(call.reg(s0))->cs);
     call.leave(v0, call.read<uint32_t>(call.reg(v1)));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<Blimp>(call.reg(s0))->active);
     if (call.reg64(v0) == 0)
     {
         call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
@@ -667,10 +669,10 @@ TMB_ROUTINE(0x10ee18, "UpdateDeath__5Blimp", calls, none)
     call.leave(a2, 0);
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0x60, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xc));
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(v0, as<Blimp>(call.reg(s2))->deathFrames);
+    call.leave(a0, as<Blimp>(call.reg(s2))->cs);
     call.leave(v0, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(s2) + 0xc, call.reg(v0));
+    as<Blimp>(call.reg(s2))->deathFrames = call.reg(v0);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kHdHatTest, kAfterHdHatTest)) return;
 afterHdHatTest:
@@ -683,11 +685,11 @@ afterHdHatTest:
     f[13] = call.read<uint32_t>(0x4f741c); // 0.1f
     f[14] = call.read<uint32_t>(0x4f7420); // 0.03f
     f[15] = call.read<uint32_t>(0x4f7424); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x24);
+    f[12] = as<Blimp>(call.reg(s2))->speed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn)) return;
 afterSmoothEasyIn:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
-    call.write<uint32_t>(call.reg(s2) + 0x24, f[0]);
+    call.leave(a0, as<Blimp>(call.reg(s2))->cs);
+    as<Blimp>(call.reg(s2))->speed = f[0];
     f[1] = call.read<uint32_t>(0x4f7428); // 0.002f
     f[0] = call.read<uint32_t>(call.reg(a0) + 0x60);
     f[2] = call.read<uint32_t>(0x4f742c); // 0.349066f
@@ -704,19 +706,19 @@ pitched:
     call.leave(s0, call.reg(s1) - 0x3e00);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s2))->cs);
     call.leave(a1, call.reg(s2) + 0x20);
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform1)) return;
 afterTransform1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s2))->cs);
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x10);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(v0, as<Blimp>(call.reg(s2))->cs);
     call.leave(a0, 0);
     call.leave(at, 0x3f000000); // 0.5f
     f[1] = call.reg(at);
@@ -758,14 +760,14 @@ afterMathfRandf1:
     as<FVector>(call.reg(s0))->y = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s2))->cs);
     call.move(a1, s0);
     as<FVector>(call.reg(s0))->z = std::bit_cast<float>(static_cast<uint32_t>(f[0]));
     call.move(a2, s0);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kTransform1da298, kAfterTransform2)) return;
 afterTransform2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a1, as<Blimp>(call.reg(s2))->cs);
     call.move(a0, s0);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -804,7 +806,7 @@ burnCars:
     call.leave(s4, 0x1b0000);
 nextCar:
     call.leave(v0, call.reg(v1) + call.reg(s4));
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s2))->cs);
     call.leave(v1, call.reg(s1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.reg(a0) + 0x10);
@@ -842,7 +844,7 @@ burnCars2:
     call.leave(s4, 0x1b0000);
 nextCar2:
     call.leave(v0, call.reg(v1) + call.reg(s4));
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s2))->cs);
     call.leave(v1, call.reg(s1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.reg(a0) + 0x10);
@@ -872,7 +874,7 @@ car2Done:
     goto exit;
 landed:
     f[20] = 0;
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s2))->cs);
     call.leave(a2, 0);
     call.leave(at, 0x41f00000); // 30.0f
     f[12] = call.reg(at);
@@ -881,16 +883,16 @@ landed:
     call.leave(s0, 1);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx2)) return;
 afterParticleCreateFx2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x98));
+    call.leave(a0, as<Blimp>(call.reg(s2))->flameFx);
     if (call.callGuest(8, kParticleKillFx, kAfterParticleKillFx)) return;
 afterParticleKillFx:
     call.leave(v0, 0xffffffff);
-    call.write<uint32_t>(call.reg(s2) + 8, 0);
-    call.write<uint32_t>(call.reg(s2) + 0xc, 0);
+    as<Blimp>(call.reg(s2))->dying = 0;
+    as<Blimp>(call.reg(s2))->deathFrames = 0;
     call.leave(a0, call.reg(s2) + 0x10);
-    call.write<uint32_t>(call.reg(s2) + 0x34, call.reg(s0));
+    as<Blimp>(call.reg(s2))->pathPoint = call.reg(s0);
     f[12] = f[20];
-    call.write<uint32_t>(call.reg(s2) + 0x98, call.reg(v0));
+    as<Blimp>(call.reg(s2))->flameFx = call.reg(v0);
     f[13] = f[20];
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
@@ -902,19 +904,19 @@ afterMathfSetFVector1:
     f[14] = f[20];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s2))->cs);
     f[12] = f[20];
     f[13] = f[12];
     f[14] = f[12];
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3)) return;
 afterMathfSetFVector3:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<Blimp>(call.reg(s2))->cs);
     call.leave(a1, call.reg(s2) + 0x40);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(v0, as<Blimp>(call.reg(s2))->cs);
     call.write<uint8_t>(call.reg(v0) + 0xc, call.reg(s0));
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x50));

@@ -1,0 +1,5 @@
+# AnimHandle: an animation handle (the game's class _animHandle), 12 bytes: the character instance, the animation (control node) it plays, its index in the instance's animation table. Filled by animationGetHandle ({set, set +0x10 + j * 0x3c, j}; cleared to 0, 0, -1); passed by reference to every animation* routine. Size 0xc: the 12-byte slots of the handle tables (GrimAirborne / GrimLanding / AxleShockWaveAnimHandle are 4-byte windows onto such 12-byte entries, carId * 12; axle, elevator +0x50 + 12 i, launch +0x9b8 down 12 apart).
+instances 0 c 0
+0 uint32_t charInstance the _animCharInstance * (animationGetHandle's set; 0 none: every animation* routine returns early); its animTable is indexed by +8
+4 uint32_t animation the animControlNode * it plays (set +0x10 + index * 0x3c): running +0x28, startField +0x14, rate +0x1c (animationGetCurrentTime, animationPause/Resume)
+8 uint16_t index (int16_t) the animation's index j in the set's table (-1 when cleared); read sign-extended, * 4 into the instance's animTable (animationSetToPercent, animationGetCurrentPercent)

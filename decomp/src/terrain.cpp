@@ -18,12 +18,18 @@ using tmb::decomp::records::terrainnode;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HdResult.h"
+#include "records/ColorUnionType.h"
+#include "records/BspResult.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HdResult;
+using tmb::decomp::records::ColorUnionType;
+using tmb::decomp::records::BspResult;
 using tmb::decomp::records::FVector;
 
 // terrainTestCollision()
@@ -5068,7 +5074,7 @@ bspTested:
     }
      if (call.callGuest(8, kInterpTerrainColor, kBspColored)) return;
 bspColored:
-    call.write<uint32_t>(call.reg(s5), call.reg(v0));
+    as<ColorUnionType>(call.reg(s5))->rgba = call.reg(v0);
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x20));
 bspResult:
     call.leave64(v1, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v0) + 0x28))));
@@ -5113,7 +5119,7 @@ haveMaterial:
     }
      if (call.callGuest(8, kInterpTerrainColor, kColored)) return;
 colored:
-    call.write<uint32_t>(call.reg(s5), call.reg(v0));
+    as<ColorUnionType>(call.reg(s5))->rgba = call.reg(v0);
     call.move(v0, s0);
     goto done;
 outsideMap:
@@ -5707,7 +5713,7 @@ cellOffset:
     call.leave(a0, call.read<uint32_t>(call.reg(v0)));
     if (call.callGuest(8, kBspVecTest, kBspTested)) return;
 bspTested:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(s0) + 0x28))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int16_t>(as<BspResult>(call.reg(s0))->hit)));
     if (call.reg64(v0) != 0)
     {
         f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s3))->z);
@@ -5984,7 +5990,7 @@ corner0Turned:
     call.move(a2, sp);
     if (call.callGuest(8, kMathfAddVector, kCorner0)) return;
 corner0:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x9c)));
+    call.leave(v0, as<terrainnode>(call.reg(s0))->gridWidth);
     call.move(a0, s2);
     call.move(a1, s3);
     call.move(a2, s1);
@@ -5999,7 +6005,7 @@ corner1Turned:
     call.move(a2, sp);
     if (call.callGuest(8, kMathfAddVector, kCorner1)) return;
 corner1:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x9e)));
+    call.leave(v0, as<terrainnode>(call.reg(s0))->gridHeight);
     call.move(a0, s2);
     call.write<uint32_t>(call.sp() + 0x20, 0);
     call.move(a1, s3);
@@ -6016,7 +6022,7 @@ corner2Turned:
     call.move(a2, sp);
     if (call.callGuest(8, kMathfAddVector, kCorner2)) return;
 corner2:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 0x9c)));
+    call.leave(v0, as<terrainnode>(call.reg(s0))->gridWidth);
     call.move(a0, s2);
     call.move(a1, s3);
     call.move(a2, s1);
@@ -6036,7 +6042,7 @@ corner3:
     call.leave(v0, call.sp() + 0x40);
     f[22] = call.read<uint32_t>(call.sp() + 0x34);
     call.leave(a3, 2);
-    call.leave(t4, call.read<uint16_t>((call.reg(s0) + 0x9e)));
+    call.leave(t4, as<terrainnode>(call.reg(s0))->gridHeight);
     f[21] = f[20];
     f[23] = f[22];
 corner:
@@ -6088,13 +6094,13 @@ nextCorner:
     call.write<uint32_t>(call.sp() + 0x80, 0);
     if (call.reg64(t4) == 0)
         goto noRows;
-    call.leave(t3, call.read<uint16_t>((call.reg(s0) + 0xa0)));
+    call.leave(t3, as<terrainnode>(call.reg(s0))->rowStride);
     call.leave(t2, 0x561f);
 row:
     call.leave(a1, 0);
     if (call.reg64(t3) == 0)
         goto emptyRow;
-    call.leave(t1, call.read<uint16_t>((call.reg(s0) + 0x9c)));
+    call.leave(t1, as<terrainnode>(call.reg(s0))->gridWidth);
     call.leave(t0, call.reg(a2) + 1);
 cell:
     call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < static_cast<int64_t>(call.reg64(t1)));
@@ -6600,10 +6606,10 @@ bspNormal:
     call.leave(v0, 2);
     call.leave(v1, call.read<uint8_t>((call.sp() + 0x13e)));
     call.move(a1, s3);
-    call.write<uint8_t>(call.reg(s7) + 0x30, call.reg(a0));
+    as<HdResult>(call.reg(s7))->hit = call.reg(a0);
     as<Limits>(call.reg(s7) - 0x81)->nodes[1].result[0].volumeKind = call.reg(v0);
     call.move(a0, s7);
-    call.write<uint8_t>(call.reg(s7) + 0x33, call.reg(v1));
+    as<HdResult>(call.reg(s7))->volumeKind = call.reg(v1);
     if (call.callGuest(8, kMathfCopyVector, kResPoint)) return;
 resPoint:
     call.move(a1, s0);
@@ -6615,7 +6621,7 @@ resNormal:
     call.leave(at, 0x41200000); // 10.0f
     f[12] = call.reg(at);
     call.move(a1, s1);
-    call.write<uint32_t>(call.reg(s7) + 0x24, f[0]);
+    as<HdResult>(call.reg(s7))->depth = f[0];
     if (call.callGuest(8, kMathfScaleVector, kNormalScaled)) return;
 normalScaled:
     call.move(a0, s1);
@@ -7226,7 +7232,7 @@ nearer:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x148));
     if (!bozo::fcond(ctx))
         goto useSecond;
-    call.write<uint8_t>(call.reg(s7) + 0x33, call.reg(v1));
+    as<HdResult>(call.reg(s7))->volumeKind = call.reg(v1);
     if (call.reg64(v1) == 0)
         goto noHit;
     call.leave(s0, call.sp() + 0xd0);
@@ -7269,11 +7275,11 @@ firstNormalized:
     call.move(a0, s1);
     if (call.callGuest(8, kMathfCopyVector, kFirstNormal)) return;
 firstNormal:
-    call.write<uint32_t>(call.reg(s7) + 0x24, f[21]);
+    as<HdResult>(call.reg(s7))->depth = f[21];
     goto hitFilled;
 useSecond:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x14c));
-    call.write<uint8_t>(call.reg(s7) + 0x33, call.reg(a0));
+    as<HdResult>(call.reg(s7))->volumeKind = call.reg(a0);
     if (call.reg64(a0) != 0)
         goto secondHit;
 noHit:
@@ -7320,11 +7326,11 @@ secondNormalized:
     call.move(a0, s1);
     if (call.callGuest(8, kMathfCopyVector, kSecondNormal)) return;
 secondNormal:
-    call.write<uint32_t>(call.reg(s7) + 0x24, f[20]);
+    as<HdResult>(call.reg(s7))->depth = f[20];
 hitFilled:
     call.leave(v1, 1);
-    call.write<uint8_t>(call.reg(s7) + 0x32, call.reg(v1));
-    call.write<uint8_t>(call.reg(s7) + 0x30, call.reg(v1));
+    as<HdResult>(call.reg(s7))->terrainHit = call.reg(v1);
+    as<HdResult>(call.reg(s7))->hit = call.reg(v1);
     call.leave(v0, sdata->terrainDrawNormals);
     call.leave(a2, 0x4d0000);
     if (call.reg64(v0) == 0)
@@ -8557,7 +8563,7 @@ endDrawn:
     call.leave(v0, sdata->terrainDrawLines);
     if (call.reg64(v0) == 0)
     {
-        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(fp) + 0x30))));
+        call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(call.reg(fp))->hit)));
         goto checkHit;
     }
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x50));
@@ -8568,7 +8574,7 @@ endDrawn:
     call.leave(a2, call.reg(a2) - 0x5ce0);
     if (call.callGuest(8, kTerrainDrawLine, kHitLineDrawn)) return;
 hitLineDrawn:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(fp) + 0x30))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(call.reg(fp))->hit)));
     goto checkHit;
 missLine:
     call.leave(a2, 0x4d0000);
@@ -8576,7 +8582,7 @@ missLine:
     call.leave(a2, call.reg(a2) - 0x5cd0);
     if (call.callGuest(8, kTerrainDrawLine, kMissLineDrawn)) return;
 missLineDrawn:
-    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(fp) + 0x30))));
+    call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<HdResult>(call.reg(fp))->hit)));
 checkHit:
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x60));
     if (call.reg64(v0) == 0)
@@ -8597,12 +8603,12 @@ hitDelta:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.reg(fp) + 0x24, f[0]);
+        as<HdResult>(call.reg(fp))->depth = f[0];
         goto finish;
     }
      if (call.callGuest(8, kSqrtf, kHitLength)) return;
 hitLength:
-    call.write<uint32_t>(call.reg(fp) + 0x24, f[0]);
+    as<HdResult>(call.reg(fp))->depth = f[0];
 finish:
      if (call.callGuest(8, kTimerGetCurTics, kFinished)) return;
 finished:

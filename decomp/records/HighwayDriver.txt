@@ -1,0 +1,14 @@
+# HighwayDriver: a highway fodder car's driver (the game's class HighwayDriver; Vehicle +0x200c = game + 0x148250 + model * 0x30, SetFodderCar), size 0x30 from that stride.
+instances 0 30 0
+0 uint32_t cs the vehicle's cs (Vehicle +0x2018; init): +0x10 the position, +0x20/+0x30 the axes, +0x68 the yaw (updatePosition, updateSteering)
+4 uint32_t state steering state: 1 after init and disable, 2 after enable; 0 roadblock check, 3/4 lane change by speed, 5 settling, 6 dodge (dodgeVehicle), 7 blocked (updateSteering)
+8 uint32_t roadblockRow row of the highway's roadblock list (+0x244c) met 1 row before it, passed to Highway::isRoadblockSet (updateSteering)
+c uint32_t dodgeSide side to dodge to: 1, -1 or 0 by the other car's axis (dodgeVehicle); the lane change direction in state 6 (updateSteering)
+10 uint32_t vehicle the Vehicle driven (init): controls at +0x584, speed +0x2c4, frame count +0x17c8
+14 uint32_t highway the Highway driven on (init): lanes +0x2440, waypoint count +0x2444
+18 uint32_t waypoint the Highway::Waypoint occupied (changeWaypoints, disable; removeOccupant with the vehicle)
+1c uint32_t targetWaypoint the Highway::Waypoint headed for: a row (lanes waypoints) on from the occupied one (teleport, updateCurrentWaypointInLane)
+20 uint32_t toTargetX (float) unit vector to targetWaypoint (setupCheapDriving: waypoint less the cs position, mathfNormalize)
+24 uint32_t toTargetY (float) see toTargetX
+28 uint32_t toTargetZ (float) see toTargetX; less the vehicle's float +0x394 before the normalize (setupCheapDriving)
+2c uint32_t toTargetLength (float) length of the vector to targetWaypoint before the normalize (setupCheapDriving, updateCheapDriving)

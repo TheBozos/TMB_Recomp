@@ -14,11 +14,14 @@ namespace tmb::decomp::records
     struct HierTableSwitch
     {
         uint32_t word;                           // +0x0 node word of a type 31 node (invented name: a switch whose choices are 0x14-byte records; +8 u8 the choice)
-        uint8_t pad0[0x8];
+        uint8_t pad0[0x4];
+        uint8_t choice;                          // +0x8 the chosen record (child at +0xc + 0x14 * choice; hdColGrid, hdlos)
+        uint8_t pad1[0x3];
         uint32_t child;                          // +0xc the chosen record's child hierhead* (base is node + 0x14 * choice)
     };
 #pragma pack(pop)
     static_assert(sizeof(HierTableSwitch) == 0x10);
     static_assert(offsetof(HierTableSwitch, word) == 0x0);
+    static_assert(offsetof(HierTableSwitch, choice) == 0x8);
     static_assert(offsetof(HierTableSwitch, child) == 0xc);
 }

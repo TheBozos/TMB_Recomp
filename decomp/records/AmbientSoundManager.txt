@@ -50,3 +50,6 @@ c uint32_t rhythmTriggerRange AmbientSoundManager +0xc: gRhythmTriggerRange
 80c uint32_t reverbTarget (float) +0x80c requested reverb depth, applied then cleared by updateAmbientSound
 4 uint32_t lastFodderScreamField field count of the last fodder car-dies scream (famDie +0x500 slots), at most one per 181 fields; initAmbientSound stamps it (VehicleSound::playFodderCarDiesScreamSound)
 8 uint32_t lastCorpseScreamField field count when a corpse last started the scream stream (+0x5a0), 360-field gap (Corpse::update); initAmbientSound stamps it
+48 uint32_t streamSlot1Stream slot 1's StreamingSound/SFXStreamingSound* (evaluateSFXState sets it when it takes slot 1)
+7d0 uint32_t battleFadingIn +0x7d0 battle (..BT) track fade-in in progress; set when the stream starts, cleared after 120 fields (fadeBattleMusicIn)
+7d4 uint32_t battleFadeInStart +0x7d4 battle track fade-in start field (fadeBattleMusicIn)

@@ -19,6 +19,8 @@ namespace tmb::decomp::records
             struct
             {
                 uint8_t red;                     // +0x0 red byte read alone by linePacketInit (+3 alpha as well)
+                uint8_t green;                   // +0x1 green byte read alone (linePacketInit)
+                uint8_t blue;                    // +0x2 blue byte read alone (linePacketInit)
             };
         };
     };
@@ -26,4 +28,6 @@ namespace tmb::decomp::records
     static_assert(sizeof(ParticleColor) == 0x4);
     static_assert(offsetof(ParticleColor, red) == 0x0);
     static_assert(offsetof(ParticleColor, rgba) == 0x0);
+    static_assert(offsetof(ParticleColor, green) == 0x1);
+    static_assert(offsetof(ParticleColor, blue) == 0x2);
 }

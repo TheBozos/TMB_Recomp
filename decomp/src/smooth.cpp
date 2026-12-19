@@ -2,10 +2,13 @@
 // tools/tmb_decomp_simple.py), smoothEasyIn and the reach tests written by hand from the lifted routines.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/SmoothDat.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::SmoothDat;
 
 namespace
 {
@@ -336,32 +339,32 @@ TMB_ROUTINE(0x1ee460, "smoothEasyOutEasyIn__FP10_smoothDat", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     f[2] = 0;
     call.move(s0, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    call.leave(v0, as<SmoothDat>(call.reg(s0))->value);
+    f[1] = as<SmoothDat>(call.reg(s0))->target;
     f[0] = call.read<uint32_t>(call.reg(v0));
     f[14] = bozo::fsub(ctx, f[1], f[0]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[14], f[2]));
-    call.write<uint32_t>(call.reg(s0) + 0x18, f[14]);
+    as<SmoothDat>(call.reg(s0))->gap = f[14];
     if (!bozo::fcond(ctx))
         goto moving;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
-    call.write<uint32_t>(call.reg(s0) + 8, f[1]);
+    call.leave(v0, as<SmoothDat>(call.reg(s0))->speed);
+    as<SmoothDat>(call.reg(s0))->result = f[1];
     call.write<uint32_t>(call.reg(v0), f[2]);
     goto same;
 moving:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v0, as<SmoothDat>(call.reg(s0))->isAngle);
     if (call.reg64(v0) == 0)
         goto direction;
     call.leave(a0, call.reg(s0) + 0x18);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle)) return;
 afterBoundFAngle:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<SmoothDat>(call.reg(s0))->value);
     f[3] = call.read<uint32_t>(0x4fa7d4); // 1.5708f
     f[2] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[2]));
     if (!bozo::fcond(ctx))
         goto checkNegative;
-    f[1] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[1] = as<SmoothDat>(call.reg(s0))->target;
     f[0] = call.read<uint32_t>(0x4fa7d8); // -1.5708f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
@@ -374,103 +377,103 @@ checkNegative:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
     if (!bozo::fcond(ctx))
     {
-        f[14] = call.read<uint32_t>(call.reg(s0) + 0x18);
+        f[14] = as<SmoothDat>(call.reg(s0))->gap;
         goto direction;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[0] = as<SmoothDat>(call.reg(s0))->target;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[3], f[0]));
     if (!bozo::fcond(ctx))
     {
-        f[14] = call.read<uint32_t>(call.reg(s0) + 0x18);
+        f[14] = as<SmoothDat>(call.reg(s0))->gap;
         goto direction;
     }
     f[0] = call.read<uint32_t>(call.reg(v0));
 unwrap:
-    f[14] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[14] = as<SmoothDat>(call.reg(s0))->gap;
     f[0] = bozo::fadd(ctx, f[0], f[14]);
-    call.write<uint32_t>(call.reg(s0) + 4, f[0]);
+    as<SmoothDat>(call.reg(s0))->target = f[0];
 direction:
     f[0] = 0;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[14]));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    call.leave(v0, as<SmoothDat>(call.reg(s0))->speed);
     if (!bozo::fcond(ctx))
         goto negative;
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[13] = as<SmoothDat>(call.reg(s0))->accel;
     f[12] = call.read<uint32_t>(call.reg(v0));
     if (call.callGuest(8, kSmoothCanIncreaseToMax, kAfterSmoothCanIncreaseToMax)) return;
 afterSmoothCanIncreaseToMax:
     {
         const bool c = call.reg64(v0) == 0;
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+        call.leave(v0, as<SmoothDat>(call.reg(s0))->speed);
         if (c)
             goto cannotIncrease;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[0] = as<SmoothDat>(call.reg(s0))->maxSpeed;
     f[1] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto slowUp;
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    f[0] = as<SmoothDat>(call.reg(s0))->decel;
     f[0] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(v0), f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[1] = as<SmoothDat>(call.reg(s0))->maxSpeed;
     goto capHigh;
 slowUp:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v1, as<SmoothDat>(call.reg(s0))->value);
         goto step;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[0] = as<SmoothDat>(call.reg(s0))->accel;
     f[0] = bozo::fsub(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(v0), f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[1] = as<SmoothDat>(call.reg(s0))->maxSpeed;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
      goto checkCap;
 cannotIncrease:
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[1] = as<SmoothDat>(call.reg(s0))->accel;
     f[0] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto speedUp;
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     call.write<uint32_t>(call.reg(v0), f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[1] = as<SmoothDat>(call.reg(s0))->accel;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
      goto checkCap;
 speedUp:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v1, as<SmoothDat>(call.reg(s0))->value);
         goto step;
     }
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     call.write<uint32_t>(call.reg(v0), f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[1] = as<SmoothDat>(call.reg(s0))->accel;
     goto capHigh;
 negative:
-    f[13] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[13] = as<SmoothDat>(call.reg(s0))->accel;
     f[12] = call.read<uint32_t>(call.reg(v0));
     if (call.callGuest(8, kSmoothCanDecreaseToMinusMax, kAfterSmoothCanDecreaseToMinusMax)) return;
 afterSmoothCanDecreaseToMinusMax:
     if (call.reg64(v0) == 0)
     {
-        f[0] = call.read<uint32_t>(call.reg(s0) + 0xc);
+        f[0] = as<SmoothDat>(call.reg(s0))->accel;
         goto cannotDecrease;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x14);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    f[0] = as<SmoothDat>(call.reg(s0))->maxSpeed;
+    call.leave(v0, as<SmoothDat>(call.reg(s0))->speed);
     f[0] = f[0] ^ 0x80000000;
     f[1] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     if (!bozo::fcond(ctx))
         goto slowDown;
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    f[0] = as<SmoothDat>(call.reg(s0))->decel;
     f[0] = bozo::fsub(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(v0), f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[1] = as<SmoothDat>(call.reg(s0))->maxSpeed;
     f[1] = f[1] ^ 0x80000000;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
      goto checkCap;
@@ -478,13 +481,13 @@ slowDown:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v1, as<SmoothDat>(call.reg(s0))->value);
         goto step;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[0] = as<SmoothDat>(call.reg(s0))->accel;
     f[0] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(v0), f[0]);
-    f[1] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[1] = as<SmoothDat>(call.reg(s0))->maxSpeed;
     f[1] = f[1] ^ 0x80000000;
 capHigh:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -494,10 +497,10 @@ checkCap:
         call.write<uint32_t>(call.reg(v0), f[1]);
         goto capped;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<SmoothDat>(call.reg(s0))->value);
     goto step;
 cannotDecrease:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    call.leave(v0, as<SmoothDat>(call.reg(s0))->speed);
     f[2] = f[0] ^ 0x80000000;
     f[1] = call.read<uint32_t>(call.reg(v0));
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[2]));
@@ -505,7 +508,7 @@ cannotDecrease:
         goto speedDown;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(v0), f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[0] = as<SmoothDat>(call.reg(s0))->accel;
     f[0] = f[0] ^ 0x80000000;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
      goto checkCapLow;
@@ -513,12 +516,12 @@ speedDown:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[1]));
     if (!bozo::fcond(ctx))
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v1, as<SmoothDat>(call.reg(s0))->value);
         goto step;
     }
     f[1] = bozo::fsub(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(v0), f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0xc);
+    f[0] = as<SmoothDat>(call.reg(s0))->accel;
     f[0] = f[0] ^ 0x80000000;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
 checkCapLow:
@@ -528,14 +531,14 @@ checkCapLow:
         goto capped;
     }
 capped:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<SmoothDat>(call.reg(s0))->value);
 step:
     f[1] = call.read<uint32_t>(call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(v1));
-    f[2] = call.read<uint32_t>(call.reg(s0) + 4);
+    f[2] = as<SmoothDat>(call.reg(s0))->target;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[2]));
-    call.write<uint32_t>(call.reg(s0) + 8, f[0]);
+    as<SmoothDat>(call.reg(s0))->result = f[0];
     if (bozo::fcond(ctx))
         goto arrived;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[2], f[0]));
@@ -549,13 +552,13 @@ checkBelow:
 checkPassed:
     if (!bozo::fcond(ctx))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+        call.leave(v0, as<SmoothDat>(call.reg(s0))->isAngle);
         goto bound;
     }
-    call.write<uint32_t>(call.reg(s0) + 8, f[2]);
+    as<SmoothDat>(call.reg(s0))->result = f[2];
 arrived:
     call.write<uint32_t>(call.reg(v0), 0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v0, as<SmoothDat>(call.reg(s0))->isAngle);
 bound:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v0) == 0)

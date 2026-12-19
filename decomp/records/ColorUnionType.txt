@@ -1,0 +1,7 @@
+# ColorUnionType: a packed RGBA colour (the game's ColorUnionType, a 4-byte union of a word and its bytes): the terrain colour under a point (terrainGetHAT, hdHatTest), a light volume sample (setColor).
+instances 0 4 0
+0 uint32_t rgba the colour word: interpTerrainColor's answer stored by terrainGetHAT (terrain.cpp)
+view 0 uint8_t r red byte (setColor stores the bytes one by one)
+view 1 uint8_t g green byte
+view 2 uint8_t b blue byte
+view 3 uint8_t a alpha byte

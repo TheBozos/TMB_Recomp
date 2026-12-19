@@ -17,6 +17,7 @@ using tmb::decomp::records::hierhead;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/IncognitoEntertainmentGs.h"
 #include "bozo/recomp.h"
 
 #include <cstddef>
@@ -25,6 +26,7 @@ namespace g = tmb::decomp::globals;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::IncognitoEntertainmentGs;
 
 namespace
 {
@@ -1272,8 +1274,8 @@ dbSet:
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave64(v0, call.reg64(v0) << 16);
-    call.write<uint64_t>(call.reg(s4) + 0x320, call.reg64(v0));
-    call.write<uint64_t>(call.reg(s4) + 0x1b0, call.reg64(v0));
+    as<IncognitoEntertainmentGs>(call.reg(s4))->clear1Rgbaq = call.reg64(v0);
+    as<IncognitoEntertainmentGs>(call.reg(s4))->clear0Rgbaq = call.reg64(v0);
     goto rectangles;
 background:
      if (call.callGuest(8, kTodActive, kTodChecked)) return;
@@ -1315,8 +1317,8 @@ storeBackground:
     call.leave64(a0, call.reg64(a0) << 24);
     call.leave64(v1, call.reg64(v1) | call.reg64(t0));
     call.leave64(v0, call.reg64(v0) | call.reg64(a0));
-    call.write<uint64_t>(call.reg(s4) + 0x1b0, call.reg64(v1));
-    call.write<uint64_t>(call.reg(s4) + 0x320, call.reg64(v0));
+    as<IncognitoEntertainmentGs>(call.reg(s4))->clear0Rgbaq = call.reg64(v1);
+    as<IncognitoEntertainmentGs>(call.reg(s4))->clear1Rgbaq = call.reg64(v0);
 rectangles:
     call.leave(v0, as<ViewDefRec>(call.reg(s3) + 0x4)->highHalf);
     call.move(a0, s2);
@@ -1379,12 +1381,12 @@ rectangles:
     call.leave64(s0, call.reg64(s0) | call.reg64(t6));
     call.leave64(t5, call.reg64(t5) | call.reg64(t7));
     call.leave64(t0, call.reg64(t0) | call.reg64(t4));
-    call.write<uint64_t>(call.reg(s4) + 0xc0, call.reg64(s1));
-    call.write<uint64_t>(call.reg(s4) + 0x230, call.reg64(s0));
+    as<IncognitoEntertainmentGs>(call.reg(s4))->draw01Scissor = call.reg64(s1);
+    as<IncognitoEntertainmentGs>(call.reg(s4))->draw11Scissor = call.reg64(s0);
     f[13] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s3) + 0x20)->word);
     f[12] = std::bit_cast<uint32_t>(as<ViewDefRec>(call.reg(s3))->word);
-    call.write<uint64_t>(call.reg(s4) + 0x2b0, call.reg64(t0));
-    call.write<uint64_t>(call.reg(s4) + 0x140, call.reg64(t5));
+    as<IncognitoEntertainmentGs>(call.reg(s4))->draw12Scissor = call.reg64(t0);
+    as<IncognitoEntertainmentGs>(call.reg(s4))->draw02Scissor = call.reg64(t5);
     finish();
     call.jumpGuest(kViewSetFov);
     return;

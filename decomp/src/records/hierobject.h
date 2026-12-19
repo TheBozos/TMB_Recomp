@@ -43,6 +43,7 @@ namespace tmb::decomp::records
             struct
             {
                 float shade;                     // +0x28 per-object value sent to VU1 by pktAddVu1Obj (UNPACK after the UV scroll); JunkyardAnimateRainfall writes the burn sky value
+                uint32_t vu1Param;               // +0x2c (float) sent to VU1 by pktAddVu1Obj after the UV scroll, before the shade (+0x28)
             };
         };
         int16_t chanOffsetX;                     // +0x30 animation channel index (negative = none); dbsTraverse slot 0, pkta offset x
@@ -88,6 +89,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(hierobject, vuOffsets) == 0x20);
     static_assert(offsetof(hierobject, shade) == 0x28);
     static_assert(offsetof(hierobject, vuWords) == 0x28);
+    static_assert(offsetof(hierobject, vu1Param) == 0x2c);
     static_assert(offsetof(hierobject, chanOffsetX) == 0x30);
     static_assert(offsetof(hierobject, chanOffsetY) == 0x32);
     static_assert(offsetof(hierobject, chanColorR) == 0x34);

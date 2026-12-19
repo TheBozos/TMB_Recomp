@@ -13,3 +13,4 @@ c uint32_t outDirty output block dirty bits
 28 uint8_t running non-zero while playing
 29 uint8_t loop loops at the ends (animationLoop)
 30 uint32_t keyCursors uint16_t* current keyframe per channel
+view 1e uint16_t transitionFlag rate's high halfword: a type 0x22 transition node gets +0x1e = 1 (animationTransitionInto)

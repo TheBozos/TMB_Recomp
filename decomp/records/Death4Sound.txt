@@ -1,0 +1,3 @@
+# Death4Sound: the elevator of Death 4 (the game's class Death4Sound, at LevelObjectSound +0x174; initDeath4Sound, updateDeath4Elevator). Size 4: building falling follows at LevelObjectSound +0x178.
+instances 0 4 0
+0 uint32_t loopHandle +0x0: gLevelBank sound 0 / 1 by the elevator's frame (updateDeath4Elevator)

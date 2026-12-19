@@ -14,12 +14,14 @@ using tmb::decomp::records::GifTag;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/VoBuf.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::VoBuf;
 
 namespace
 {
@@ -683,8 +685,8 @@ TMB_ROUTINE(0x1c1a58, "blitLastMovieFrame__Fv", calls, none)
     call.leave64(v0, call.reg64(v0) << 32);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     sdata->isUp = call.reg(v0);
-    call.write<uint32_t>(call.reg(s0) + 8, call.reg(a2));
-    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(v1));
+    as<VoBuf>(call.reg(s0))->write = call.reg(a2);
+    as<VoBuf>(call.reg(s0))->count = call.reg(v1);
     if (call.callGuest(8, kVideoDecSetState, kStateSet))
         return;
 stateSet:
@@ -824,8 +826,8 @@ gotTag:
     call.leave(v0, 0);
     goto done;
 haveTag:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v0, as<VoBuf>(call.reg(s1))->write);
+    call.leave(v1, as<VoBuf>(call.reg(s1))->size);
     call.leave(v0, call.reg(v0) - 0x1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     if (call.reg64(v1) == 0)

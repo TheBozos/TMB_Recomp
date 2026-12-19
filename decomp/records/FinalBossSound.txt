@@ -1,0 +1,8 @@
+# FinalBossSound: the final boss's sounds (the game's class FinalBossSound; initFinalBossSound, updateBossSound, play*Sound). Size 0x18: the end of the last field initFinalBossSound sets (+0x14), no constructor or new seen.
+instances 0 18 0
+0 uint32_t reloadHandle +0x0: rico reload sound, gRoofBossBank 4 (playRicoReloadSound); updateBossSound keeps it by the timer
+4 uint32_t engineLoop +0x4: the boss's loop, gRoofBossBank sound 6, unless mode 3 (updateBossSound)
+8 uint32_t damagedShieldHandle +0x8: damaged shield sound, gRoofBossBank 7 (playDamagedShieldSound); stopped 181 fields after +0x10
+c uint32_t phaseLoop +0xc: phase 6/7 loop, gRoofBossBank sound 0xd, while game +0x1a3504 is under 800 (updateBossSound)
+10 uint32_t damagedShieldStamp +0x10: field count the damaged shield sound started (playDamagedShieldSound)
+14 uint32_t roarArmed +0x14: 1 at init and in phases other than 6/7; gRoofBossBank sound 0xb once in phase 7, then cleared (updateBossSound)

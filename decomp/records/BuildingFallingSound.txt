@@ -1,0 +1,8 @@
+# BuildingFallingSound: the two falling buildings (the game's class BuildingFallingSound, at LevelObjectSound +0x178; start/update/terminateBuildingFallingSound). Size 0x18: initBuildingFallingSound clears +0x0..+0x14 and the phones follow at LevelObjectSound +0x190.
+instances 0 18 0
+0 uint32_t building0LoopA +0x0: building 0's first loop, gGeneralBank[0] sound 0x4a (updateBuildingFallingSound)
+4 uint32_t building0LoopB +0x4: building 0's second loop, gLevelBank sound 0x1f
+8 uint32_t building1LoopA +0x8: building 1's first loop, gGeneralBank[0] sound 0x4a
+c uint32_t building1LoopB +0xc: building 1's second loop, gLevelBank sound 0x1f
+10 uint32_t building0Falling +0x10: building 0 falling (startBuildingFallingSound(0); terminate clears)
+14 uint32_t building1Falling +0x14: building 1 falling (startBuildingFallingSound(nonzero); terminate clears)

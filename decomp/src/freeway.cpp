@@ -3,6 +3,7 @@
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Freeway.h"
 #include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -12,6 +13,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Freeway;
 using tmb::decomp::as;
 using tmb::decomp::records::FVector;
 
@@ -324,13 +326,13 @@ TMB_ROUTINE(0x12e008, "triggerCarUnlock__7Freeway", calls, none)
     call.move(s0, a0);
     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount)) return;
 afterTimerGetFieldCount:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v1, as<Freeway>(call.reg(s0))->startFieldCount);
     call.leave(v0, call.reg(v0) - 0x190);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     if (call.reg64(v0) != 0)
         goto tooEarly;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v0, as<Freeway>(call.reg(s0))->carUnlockGiven);
     if (call.reg64(v0) != 0)
     {
         call.leave64(s0, call.read<uint64_t>(call.sp()));
@@ -428,14 +430,14 @@ TMB_ROUTINE(0x12d950, "updateCraneAnim__7Freeway", calls, none)
     }
     call.open64(0x30, {{s1, 0x10}, {ra, 0x20}, {s0, 0}});
     call.move(s1, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<Freeway>(call.reg(s1))->craneRunning);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v0) == 0)
         goto done;
      if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount)) return;
 afterTimerGetFieldCount:
     call.move(v1, v0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+    call.leave(a0, as<Freeway>(call.reg(s1))->startFieldCount);
     call.leave(v0, call.reg(v1) - 0x316);
     {
         const bool c = call.reg64(a0) != call.reg64(v0);
@@ -461,12 +463,12 @@ afterPlightCreateWeapLight:
     call.move(a0, v0);
     f[13] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0))->y);
     f[14] = bozo::fadd(ctx, f[14], f[0]);
-    call.write<uint32_t>(call.reg(s1) + 0x360, call.reg(v0));
+    as<Freeway>(call.reg(s1))->craneLight = call.reg(v0);
     if (call.callGuest(8, kPlightSetPosition, kAfterPlightSetPosition)) return;
 afterPlightSetPosition:
     call.leave(at, 0x43af0000); // 350.0f
     f[12] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x360));
+    call.leave(a0, as<Freeway>(call.reg(s1))->craneLight);
     if (call.callGuest(8, kPlightSetRange, kAfterPlightSetRange1)) return;
 afterPlightSetRange1:
     call.leave(at, 0x40c00000); // 6.0f
@@ -478,14 +480,14 @@ afterPlightSetRange1:
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
 afterParticleCreateFx:
     call.leave(v1, 1);
-    call.write<uint32_t>(call.reg(s1) + 0xc, call.reg(v1));
+    as<Freeway>(call.reg(s1))->craneDustDone = call.reg(v1);
     goto afterPlightSetRange2;
 checkWiden:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(a0) != call.reg64(v0))
         goto done;
     f[12] = call.read<uint32_t>(0x4f7eb8); // 550.0f
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x360));
+    call.leave(a0, as<Freeway>(call.reg(s1))->craneLight);
     if (call.callGuest(8, kPlightSetRange, kAfterPlightSetRange2)) return;
 afterPlightSetRange2:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));

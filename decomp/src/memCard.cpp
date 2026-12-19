@@ -5,11 +5,14 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/MemoryCard.h"
 #include "tmb/decomp/lifted.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::MemoryCard;
 
 // setSlot__10MemoryCardii
 TMB_ROUTINE(0x1de350, "setSlot__10MemoryCardii", leaf, v0)
@@ -3036,7 +3039,7 @@ iconSysPath:
     call.leave(a3, 1);
     if (call.callGuest(8, kMcOpen, kIconSysOpened)) return;
 iconSysOpened:
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 8));
+    call.leave(v0, as<MemoryCard>(call.reg(fp))->fd);
     call.leave(s0, call.sp() + 0x4e0);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto failed;
@@ -3127,14 +3130,14 @@ deleteIcon:
     call.leave(a2, 0x3c4);
     if (call.callGuest(8, kMcWrite, kIconSysWritten)) return;
 iconSysWritten:
-    call.leave(v1, call.read<uint32_t>(call.reg(fp)));
+    call.leave(v1, as<MemoryCard>(call.reg(fp))->result);
     call.leave(v0, 0);
     if (static_cast<int64_t>(call.reg64(v1)) < 0)
         goto done;
     call.move(a0, fp);
     if (call.callGuest(8, kMcClose, kIconSysClosed)) return;
 iconSysClosed:
-    call.leave(v0, call.read<uint32_t>(call.reg(fp)));
+    call.leave(v0, as<MemoryCard>(call.reg(fp))->result);
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x504));
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto failed;
@@ -3178,7 +3181,7 @@ iconPath:
     call.leave(a3, 1);
     if (call.callGuest(8, kMcOpen, kIconOpened)) return;
 iconOpened:
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 8));
+    call.leave(v0, as<MemoryCard>(call.reg(fp))->fd);
     call.leave(a1, sdata->memCardIconSpace);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto failed;
@@ -3186,7 +3189,7 @@ iconOpened:
     call.move(a0, fp);
     if (call.callGuest(8, kMcWrite, kIconWritten)) return;
 iconWritten:
-    call.leave(v1, call.read<uint32_t>(call.reg(fp)));
+    call.leave(v1, as<MemoryCard>(call.reg(fp))->result);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
         goto closeIcon;
 failed:
@@ -3196,7 +3199,7 @@ closeIcon:
     call.move(a0, fp);
     if (call.callGuest(8, kMcClose, kIconClosed)) return;
 iconClosed:
-    call.leave(v1, call.read<uint32_t>(call.reg(fp)));
+    call.leave(v1, as<MemoryCard>(call.reg(fp))->result);
     call.leave(v0, 0xffffffff);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
 done:

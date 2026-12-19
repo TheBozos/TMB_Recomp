@@ -1,0 +1,13 @@
+# BurnMan: a burning pedestrian running from a vehicle (the game's class BurnMan; three at TheGame +0x1aace0, 0x50 apart).
+instances 0 50 0
+0 uint32_t active 1 while in use (Spawn, SpawnLoc); Update clears it past 1200 fields or at rest
+member 4 CorpseStrategy 1 strategy  # its corpse strategy (corpseStrategyInit(this + 4, ped); ped +0x88 points here)
+1c uint32_t fireFx the fire particle fx handle (particleCreateFx 0x46, Spawn/SpawnLoc)
+30 uint32_t ped the burning pedestrian (PedPimp::allocPedDbId, kind 0xbc8); its cs +4
+34 uint32_t vehicle the vehicle it came from (Spawn/SpawnLoc); its kind +0x20a8 for the scream
+38 uint32_t fallTime (float) fields falling, 0 on the ground (Move)
+3c uint32_t turnRate (float) heading change a step, mathfRandf(0.00523599, 0.0122173) signed (UpdateHeading)
+40 uint32_t tipSpeed (float) the tipping-over pitch step, down by 0.00174533 (UpdateTippingOver)
+44 uint32_t speed (float) run speed, 0.4 at spawn, eased to 0 past field 600 (Move)
+48 uint32_t fields fields since spawn (Update; done past 1200, UpdateTippingOver raises it to 1180)
+4c uint32_t attractPoint index of the target attractor point (game + 0x155290; the target vector at +0x20)

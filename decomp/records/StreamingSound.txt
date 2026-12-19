@@ -12,3 +12,4 @@ instances 40a5f0 50 20
 30 uint64_t positionXY carScreams[7] +0x30 position (_fvector, first doubleword); requestScream/updateScream copy it
 38 uint64_t positionZW carScreams[7] +0x38 position second doubleword
 40 uint32_t state carScreams[7] +0x40 _ambientSoundState (0 stopping, 1 starting, 2 playing, 3 waiting, 4 done); setState/updateStream/updateStreamingSound
+c uint32_t stopStart +0xc field count stamped by setState(0, stopping); updateStreamingSound fades out over fadeSeconds from it

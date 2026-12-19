@@ -11,12 +11,16 @@ using tmb::decomp::as;
 using tmb::decomp::records::TexRecord;
 using tmb::decomp::records::hierlightvolume;
 #include "tmb/decomp/routine.h"
+#include "records/HierFogVolume.h"
+#include "records/HierAmbientVolume.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierFogVolume;
+using tmb::decomp::records::HierAmbientVolume;
 
 namespace
 {
@@ -82,7 +86,7 @@ TMB_ROUTINE(0x1da110, "doFogVolume__FiP14_hierfogvolumeP8_fvector", calls, none)
         call.move(s1, a0);
         call.move(s0, a1);
         call.move(a1, a2);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x14));
+        call.leave(a0, as<HierFogVolume>(call.reg(s0))->lightVolume);
         if (call.callGuest(8, kGetLightVolWeight, kWeighed))
             return;
     }
@@ -122,7 +126,7 @@ TMB_ROUTINE(0x1da170, "doAmbientVolume__FiP18_hierambientvolumeP8_fvector", call
         call.move(s1, a0);
         call.move(s0, a1);
         call.move(a1, a2);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 8));
+        call.leave(a0, as<HierAmbientVolume>(call.reg(s0))->lightVolume);
         if (call.callGuest(8, kGetLightVolWeight, kWeighed))
             return;
     }

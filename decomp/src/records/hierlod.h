@@ -16,8 +16,19 @@ namespace tmb::decomp::records
         uint32_t word;                           // +0x0 node word (opcode 2)
         uint16_t levelCount;                     // +0x4 number of detail levels (hdcar reads it unsigned)
         uint8_t pad0[0x2];
-        uint32_t boundsWord;                     // +0x8 non-zero replaces the traversal's bounds word
-        uint8_t pad1[0x10];
+        union
+        {
+            uint32_t boundsWord;                 // +0x8 non-zero replaces the traversal's bounds word
+            struct
+            {
+                uint16_t boundsHalf;             // +0x8 boundsWord read as a halfword by hdTraverse / hdcar (a group's child count +8, 0 skips)
+                uint16_t testFlags;              // +0xa bit 1 clear skips the node, bit 2 set passes without a test (hdTraverse, hdcar, hdhat)
+            };
+        };
+        uint8_t pad1[0x4];
+        float centerX;                           // +0x10 the lod's centre x (tdLodNode: squared distance to the td stack point; hierLodEC(node + 0x10))
+        float centerY;                           // +0x14 centre y
+        float centerZ;                           // +0x18 centre z
         float radius;                            // +0x1c bounding radius of a cs root of type 2 (grid corners, hdReparentCsGrid, hdSphereTest)
         float range0Near;                        // +0x20 LOD entry 0 (0x10 bytes each from +0x20: near, far, child)
         float levelRangeSq;                      // +0x24 level i's squared range at +0x24 + 16 i (base is node + 0x24 + 16 i)
@@ -31,7 +42,12 @@ namespace tmb::decomp::records
     static_assert(sizeof(hierlod) == 0x3c);
     static_assert(offsetof(hierlod, word) == 0x0);
     static_assert(offsetof(hierlod, levelCount) == 0x4);
+    static_assert(offsetof(hierlod, boundsHalf) == 0x8);
     static_assert(offsetof(hierlod, boundsWord) == 0x8);
+    static_assert(offsetof(hierlod, testFlags) == 0xa);
+    static_assert(offsetof(hierlod, centerX) == 0x10);
+    static_assert(offsetof(hierlod, centerY) == 0x14);
+    static_assert(offsetof(hierlod, centerZ) == 0x18);
     static_assert(offsetof(hierlod, radius) == 0x1c);
     static_assert(offsetof(hierlod, range0Near) == 0x20);
     static_assert(offsetof(hierlod, levelRangeSq) == 0x24);

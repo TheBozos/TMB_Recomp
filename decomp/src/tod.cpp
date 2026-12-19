@@ -16,10 +16,12 @@ using tmb::decomp::records::hierhead;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/CTODLinkList.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::CTODLinkList;
 
 // todDisable()
 TMB_ROUTINE(0x1f8438, "todDisable__Fv", leaf, none)
@@ -257,7 +259,7 @@ TMB_ROUTINE(0x1f8748, "AddEntry__12CTODLinkList", calls, v0)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const bool room = call.read<int32_t>(call.reg(s0)) < drw_kTodNodes;
+        const bool room = as<CTODLinkList>(call.reg(s0))->count < drw_kTodNodes;
         call.leave(v0, room);
         if (!room)
             return finish();

@@ -1,0 +1,16 @@
+# DriveIn: the drive-in level's movie screen that tips over (the game's class DriveIn, TheGame +0x1aaab0); size up to the next TheGame member (the Blimp at +0x1aab10).
+instances 0 60 0
+4 uint32_t falling set once hit legs start the fall (UpdateDriveIn); cleared when it lands
+8 uint32_t fallen set when the screen is down (UpdateFalling); nothing updates then
+c uint32_t legHit0 leg 0 hit (with 1 or 2 it starts the fall; UpdateDriveIn)
+10 uint32_t legHit1 leg 1 hit
+14 uint32_t legHit2 leg 2 hit
+18 uint32_t legId0 leg 0's interactive id: DispatchHit(100) when it lands with the leg unhit (UpdateFalling)
+1c uint32_t legId1 leg 1's interactive id
+20 uint32_t legId2 leg 2's interactive id
+24 uint32_t baseId the interactive id always hit when it lands (UpdateFalling)
+40 uint32_t targetSpinX (float) the spin the fall eases toward (+0x40 vector; the spin itself at +0x30)
+44 uint32_t targetSpinY (float) its y
+50 uint32_t switchNode the hierarchy switch: 0 at init, 1 once falling (hierSetSwitch)
+54 uint32_t cs its cs record (InitDriveInAfter); angles +0x60, z +0x18
+58 uint32_t hier its hierarchy; the cs's first word (InitDriveInAfter)

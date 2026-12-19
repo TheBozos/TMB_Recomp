@@ -1,0 +1,13 @@
+# MemoryCard: the game's wrapper over Sony's libmc (memCard.cpp: mcOpen/Read/Write/Close, getCardInfo, the save names), the base of TwistedMemoryCard (ShellInfo +0x19e48, whose record has the same words to +0x6c); 0x6c bytes: TwistedMemoryCard's own fields start at +0x6c (its constructor).
+instances 0 6c 0
+0 uint32_t result the result sceMcSync writes for most requests (mcRead / mcWrite / mcClose answer it; createIconFiles tests it)
+4 uint32_t fileOpen a file is open (1) or not (mcClose clears it; the constructor 0)
+8 uint32_t fd the open file's descriptor, -1 closed (constructor; createIconFiles tests it after mcOpen)
+array c uint8_t listIconName 15  # initialize's first string ("LISTICON.ICO"), at most 14 characters
+array 1b uint8_t copyIconName 15  # the second ("COPYICON.ICO")
+array 2a uint8_t delIconName 15  # the third ("DELICON.ICO")
+3c uint32_t sizeAdjust added to the size read back by returnUserDirectoryMemoryConsumption; constructor 0
+40 uint32_t changed set by setSlot / getCardInfo on -1/-2 (card changed); constructor 0
+44 uint32_t port the port (setSlot)
+48 uint32_t slot the slot (setSlot)
+array 4c uint8_t dirName 32  # the directory name getDirNameFromUserName found (char[], to +0x6c; the constructor clears byte 0)

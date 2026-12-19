@@ -2909,7 +2909,7 @@ L_126264:
 L_126274:
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2a0));
+        call.leave(v0, as<Driver>(call.reg(s0))->lineDriving);
         goto L_12628c;
     }
     call.move(a0, a2);
@@ -3568,11 +3568,11 @@ afterBoundFAngle3:
     f[0] = bozo::fdiv(ctx, f[0], f[20]);
 L_1267c4:
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s1) + 0x44, f[1]);
+    as<Driver>(call.reg(s1))->laneOffsetAlong = f[1];
     f[12] = as<Driver>(call.reg(s1))->laneOffset;
     call.move(a0, s2);
     f[14] = 0;
-    f[13] = call.read<uint32_t>(call.reg(s1) + 0x44);
+    f[13] = as<Driver>(call.reg(s1))->laneOffsetAlong;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector3))
         return;
 afterMathfSetFVector3:
@@ -3923,7 +3923,7 @@ afterMulVec2:
         return;
 afterMathfRand:
     call.leave(v0, 0 < call.reg64(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x29c, call.reg(v0));
+    as<Driver>(call.reg(s0))->losRandomSide = call.reg(v0);
     goto afterMathfCopyVector2;
 L_128900:
     call.leave(v0, as<Driver>(call.reg(s0))->losBothSidesBlocked);

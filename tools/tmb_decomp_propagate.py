@@ -40,10 +40,25 @@ TARGETS = set()
 
 
 OBJECTS = set()
+FIXED = []  # (start, end, record, element size) of the fixed-address records
+STATIC = {  # static members whose comments do not say so
+    'takeHit__11RigidDebrisP12DestructiblefP8_fvectorP10TakeHitDat',
+    'takeHit__11RigidDebrisP3_csfP8_fvectorP10TakeHitDat',
+    'debrisDestructible__11RigidDebrisP12DestructiblefP8_fvector',
+    'destroyInstance__11RigidDebrisP11RigidDebris',
+    'readPointsFromDisk__8PedPToolP8PedWorld',
+    'readPointsFromDisk__11PickupPToolP7Pickups',
+}
 GAPS = collections.defaultdict(list)  # record (or ?class) -> accesses with no field: (offset, type, where)
-POINTEE = {}  # (record, field path) -> the record its pointer points at
+POINTEE = {  # (record, field path) -> the record its pointer points at; ('sdata', name): a global pointer
+    ('sdata', 'game'): 'TheGame', ('sdata', 'shell'): 'ShellInfo', ('sdata', 'currentCar'): 'Vehicle',
+    ('sdata', 'hdResult_4fbe88'): 'HdResult', ('sdata', 'hdResult_4fbe58'): 'HdResult',
+    ('sdata', 'hdCsTestPts_4fbe78'): 'HdCsTestPts',
+}
+CONSTLOAD = re.compile(r'call\.leave\((\w+), (0x[0-9a-f]+)u?\);')
+SDLOAD = re.compile(r'call\.leave\((\w+), sdata->(\w+)\);')
 LOAD = re.compile(r'call\.leave\((\w+), as<(\w+)>\(call\.reg\(\w+\)(?:\s*[-+]\s*0x[0-9a-f]+)?\)->([\w\[\]\.]+)\);')
-ALIASES = {'_cs': 'HierCsPool', '_ParticleType': 'Fx'}
+ALIASES = {'_cs': 'HierCsPool', '_ParticleType': 'Fx', 'PedWorld': 'PedWorldManager'}
 INT_REGS = 'a0 a1 a2 a3 t0 t1 t2 t3'.split()  # EABI integer argument registers; floats go to f12..
 
 
@@ -189,10 +204,22 @@ def main():
     # facts only from object records: a fixed-address record (statics, windows) says where one run's pointer was,
     # not what the register holds (a cursor into a table types as whichever entry it was at)
     OBJECTS.update(c for c, (sp, _) in LAYOUTS.items() if not sp.get('start') and 'starts' not in sp)
+    FIXED[:] = sorted(((sp['start'], sp['start'] + max(sp['count'], 1) * sp['size'], c, sp['size'])
+                       for c, (sp, _) in LAYOUTS.items() if sp.get('start') and 'starts' not in sp),
+                      key=lambda r: r[1] - r[0])  # innermost first
     SIGS = {}
     for path in glob.glob(os.path.join('decomp', 'src', '*.cpp')):
-        for m in re.finditer(r'^TMB_ROUTINE\((0x[0-9a-f]+), "([^"]+)"', open(path, encoding='utf-8').read(), re.M):
-            SIGS[int(m[1], 16)] = signature(m[2])
+        text = open(path, encoding='utf-8').read()
+        for m in re.finditer(r'^TMB_ROUTINE\((0x[0-9a-f]+), "([^"]+)"', text, re.M):
+            name = m[2]
+            # GCC 2 does not mangle static members apart: the routine's comment ("static T Class::name(") or the
+            # list says when a0 is not this
+            comment = '\n'.join(l for l in text[:m.start()].split('\n')[-12:] if l.startswith('//'))
+            method = name.split('__', 1)[0]
+            static = name in STATIC or (method and re.search(r'\bstatic\b[^\n(]*::%s\(' % re.escape(method), comment))
+            if static and '__' in name and not name.split('__', 1)[1].startswith(('F', 'S')):
+                name = name.replace('__', '__S', 1)
+            SIGS[int(m[1], 16)] = signature(name)
     print('signatures with record arguments', sum(1 for v in SIGS.values() if v))
     def run(CALLS=None, FIELDS=None):
         for path in sorted(glob.glob(os.path.join('decomp', 'src', '*.cpp'))):
@@ -282,6 +309,7 @@ def main():
                 facts = collections.defaultdict(set)
                 segof = {}
                 loads = []
+                constv = {}
                 m = re.match(r'TMB_ROUTINE\((0x[0-9a-f]+)', lines[a])
                 for r, t in SIGS.get(int(m[1], 16), {}).items():  # the arguments at entry
                     facts[find((r, 0))[0]].add((t, -find((r, 0))[1]))
@@ -298,8 +326,13 @@ def main():
                         if r in at[i] and t in OBJECTS:
                             root, d = find((r, at[i][r]))
                             facts[root].add((t, k - d))
-                    for m in LOAD.finditer(l):  # a pointer loaded from a field whose pointee is known (or learnt)
-                        dst, key = m[1], (m[2], re.sub(r'\[\d+\]', '[]', m[3]))
+                    for m in CONSTLOAD.finditer(l):  # a known address: the record that holds it, exactly
+                        if m[1] in at[i] and m[1] != 'zero':
+                            root, d = find((m[1], at[i][m[1]] + 1))
+                            constv[root] = int(m[2], 16) - d
+                    for m in [*LOAD.finditer(l), *SDLOAD.finditer(l)]:  # a pointer loaded from a field (or global)
+                        dst = m[1]
+                        key = (m[2], re.sub(r'\[\d+\]', '[]', m[3])) if m.re is LOAD else ('sdata', m[2])
                         if dst in at[i]:
                             node = (dst, at[i][dst] + 1)
                             loads.append((node, key))
@@ -329,6 +362,14 @@ def main():
                     continue
                 for (i, col), (root, d) in segof.items():
                     f = facts.get(root)
+                    if not f and root in constv:
+                        m0 = ACCESS.match(lines[i], col)
+                        a0 = SITE.match(lines[i][m0.end():])
+                        value = constv[root] + d
+                        addr = value + (int(a0[2], 0) if a0[2] else 0)
+                        hold = next(((c0, lo + (addr - lo) // sz * sz) for lo, hi, c0, sz in FIXED if lo <= addr < hi), None)
+                        if hold:
+                            f = {(hold[0], value - hold[1] - d)}
                     if not f:
                         skipped['no fact'] += 1
                         continue

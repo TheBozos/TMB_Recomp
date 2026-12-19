@@ -33,6 +33,8 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/RigidBody.h"
+#include "records/CorpseStrategy.h"
 #include "records/StreamingSound.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
@@ -40,6 +42,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::RigidBody;
+using tmb::decomp::records::CorpseStrategy;
 using tmb::decomp::records::StreamingSound;
 using tmb::decomp::records::FVector;
 
@@ -581,7 +585,7 @@ TMB_ROUTINE(0x1532b8, "update__14CorpseStrategy", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t corpse = call.read<uint32_t>(call.reg(s0) + 0x8);
+        const uint32_t corpse = as<CorpseStrategy>(call.reg(s0))->corpse;
         call.leave(a0, corpse);
         call.leave(v0, 0);
         if (corpse == 0)
@@ -594,13 +598,13 @@ TMB_ROUTINE(0x1532b8, "update__14CorpseStrategy", calls, none)
         call.leave(v0, call.reg64(v0) < 1 ? 1 : 0);
         if (call.reg64(v0) == 0)
             return finish();
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x8));
+        call.leave(a0, as<CorpseStrategy>(call.reg(s0))->corpse);
         if (call.callGuest(8, kCorpseUpdate, kCorpseUpdated))
             return;
         [[fallthrough]];
     case kCorpseUpdated:
     {
-        const uint32_t accessory = call.read<uint32_t>(call.reg(s0) + 0xc);
+        const uint32_t accessory = as<CorpseStrategy>(call.reg(s0))->accessory;
         call.leave(a0, accessory);
         finish();
         if (accessory != 0)
@@ -636,14 +640,14 @@ TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
     {
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        const uint32_t corpse = call.read<uint32_t>(call.reg(s0) + 0x8);
+        const uint32_t corpse = as<CorpseStrategy>(call.reg(s0))->corpse;
         call.leave(v0, corpse);
         if (corpse == 0)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+            call.leave(v0, as<CorpseStrategy>(call.reg(s0))->accessory);
             break;
         }
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+        call.leave(a0, as<CorpseStrategy>(call.reg(s0))->fx);
         if (call.callGuest(8, kKillFx, kCorpseFxKilled))
             return;
         [[fallthrough]];
@@ -679,7 +683,7 @@ TMB_ROUTINE(0x153318, "deactivate__14CorpseStrategy", calls, none)
     {
         if (call.reg64(v0) == 0)
             return finish();
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x10));
+        call.leave(a0, as<CorpseStrategy>(call.reg(s0))->fx);
         if (call.callGuest(8, kKillFx, kAccessoryFxKilled))
             return;
     }
@@ -857,7 +861,7 @@ TMB_ROUTINE(0x153908, "isDead__14CorpseStrategy", calls, v0)
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        const uint32_t corpse = call.read<uint32_t>(call.reg(a0) + 0x8);
+        const uint32_t corpse = as<CorpseStrategy>(call.reg(a0))->corpse;
         call.leave(a0, corpse);
         call.leave(v0, 0);
         if (corpse != 0)
@@ -887,7 +891,7 @@ TMB_ROUTINE(0x153938, "isDying__14CorpseStrategy", calls, v0)
     if (call.from == 0)
     {
         call.open64(0x10, {{ra, 0}});
-        const uint32_t corpse = call.read<uint32_t>(call.reg(a0) + 0x8);
+        const uint32_t corpse = as<CorpseStrategy>(call.reg(a0))->corpse;
         call.leave(a0, corpse);
         call.leave(v0, 0);
         if (corpse != 0)
@@ -1354,7 +1358,7 @@ TMB_ROUTINE(0x152538, "init__Q214CorpseStrategy6CorpseP3_csff", calls, none)
         [[fallthrough]];
     case kTurned:
         f[25] = call.read<uint32_t>(kLow);
-        call.write<uint32_t>(call.reg(s1) + 0x30, call.reg(s0));
+        as<RigidBody>(call.reg(s1))->frame = call.reg(s0);
         f[12] = f[20];
         call.leave(at, kTen);
         f[14] = kTen;
@@ -2148,7 +2152,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     call.move(s0, a1);
     call.move(a1, a3);
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v1, as<CorpseStrategy>(call.reg(s2))->ped);
     call.leave(a0, as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon);
     call.leave(s5, as<PedPimp_s_ped>(call.reg(v1) + 0x4)->word);
     if (call.reg64(a0) != 0)
@@ -2230,7 +2234,7 @@ raised:
         f[0] = call.read<uint32_t>(call.sp() + 8);
         goto raisePush;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x14));
+    call.leave(v0, as<CorpseStrategy>(call.reg(s2))->mercyState);
     if (call.reg64(v0) != 0)
     {
         f[0] = call.read<uint32_t>(call.sp() + 8);
@@ -2253,7 +2257,7 @@ raised:
 mercy:
     f[12] = call.read<uint32_t>(0x4f8d18); // 0.1f
     call.move(a0, s1);
-    call.write<uint32_t>(call.reg(s2) + 0x14, call.reg(a1));
+    as<CorpseStrategy>(call.reg(s2))->mercyState = call.reg(a1);
     if (call.callGuest(8, kVehicleRestoreHealth, kMercyHealed)) return;
 mercyHealed:
     call.move(a0, s1);
@@ -2293,12 +2297,12 @@ raisePush:
     if (call.callGuest(8, kMathfNormalize, kPushNormalized)) return;
 pushNormalized:
     as<HierCsPool>(call.reg(s5))->collideMe = 0;
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(a0, as<CorpseStrategy>(call.reg(s2))->ped);
     call.leave(v0, as<PedPimp_s_ped>(call.reg(a0) + 0x8)->word);
     if (call.reg64(v0) == 0)
         goto animate;
     as<hierswitch>(call.reg(v0))->selected = 0;
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(a0, as<CorpseStrategy>(call.reg(s2))->ped);
 animate:
     call.leave(at, 0x43000000); // 128.0f
     f[12] = call.reg(at);
@@ -2306,7 +2310,7 @@ animate:
     call.leave(a1, 1);
     if (call.callGuest(8, kAnimationTransitionInto, kAnimated)) return;
 animated:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(s0, as<CorpseStrategy>(call.reg(s2))->ped);
     call.move(a0, s0);
     call.leave(s0, call.reg(s0) + 0x4c);
     if (call.callGuest(8, kGetDbId, kDbId)) return;
@@ -2347,7 +2351,7 @@ speedSet:
 noCorpse:
     call.leave(a0, 0);
 corpseTaken:
-    call.write<uint32_t>(call.reg(s2) + 8, call.reg(a0));
+    as<CorpseStrategy>(call.reg(s2))->corpse = call.reg(a0);
     if (call.reg64(a0) == 0)
         goto done;
     call.leave(at, 0x40e00000); // 7.0f
@@ -2357,13 +2361,13 @@ corpseTaken:
     call.move(a1, s5);
     if (call.callGuest(8, kCorpseInitFn, kCorpseInit)) return;
 corpseInit:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 8));
+    call.leave(a0, as<CorpseStrategy>(call.reg(s2))->corpse);
     call.move(a1, s3);
     call.move(a2, sp);
     f[12] = f[20];
     if (call.callGuest(8, kCorpseTakeHit, kCorpseHit)) return;
 corpseHit:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<CorpseStrategy>(call.reg(s2))->ped);
     call.leave(v0, as<PedPimp_s_ped>(call.reg(v0) + 0xc)->word);
     call.leave(a1, 0);
     if (call.reg64(v0) == 0)
@@ -2401,7 +2405,7 @@ noAccessory:
 accessoryTaken:
     call.move(a0, v0);
     call.leave(a3, call.reg(s5) + 0x20);
-    call.write<uint32_t>(call.reg(s2) + 0xc, call.reg(v0));
+    as<CorpseStrategy>(call.reg(s2))->accessory = call.reg(v0);
     call.move(a2, s4);
     if (call.callGuest(8, kAccessoryInitFn, kAccessoryInit)) return;
 accessoryInit:
@@ -2421,14 +2425,14 @@ accessoryPoint:
     if (call.callGuest(8, kMathfRandf, kAccessoryStrength)) return;
 accessoryStrength:
     f[12] = bozo::fmul(ctx, f[20], f[0]);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xc));
+    call.leave(a0, as<CorpseStrategy>(call.reg(s2))->accessory);
     call.move(a1, s0);
     call.move(a2, sp);
     if (call.callGuest(8, kAccessoryTakeHit, kAccessoryHit)) return;
 accessoryHit:
      if (call.callGuest(8, kTimerGetFieldCount, kStamped)) return;
 stamped:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 8));
+    call.leave(v1, as<CorpseStrategy>(call.reg(s2))->corpse);
     call.move(a0, s4);
     call.write<uint32_t>(call.reg(v1) + 0x4d4, call.reg(v0));
     if (call.callGuest(8, kPlayPedImpactSound, kDone)) return;

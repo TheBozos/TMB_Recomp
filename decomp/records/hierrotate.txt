@@ -18,3 +18,4 @@ instances 0 54 0
 44 float translationY translation y
 48 float translationZ translation z
 50 uint32_t firstChild first child hierhead*; others pushed from +0x54
+view 8 uint16_t childCountHalf childCount read as a halfword (hdTraverse, hdcar, hierRotateNode: +8 u16)

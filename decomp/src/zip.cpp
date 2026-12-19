@@ -480,7 +480,7 @@ resume1ff328:
     call.leave(v0, call.reg64(s0) < 0x11ull);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint8_t>((call.reg(s4) + 1)));
+        call.leave(v0, as<huft>(call.reg(s4))->b);
         goto resume1ff3e4;
     }
     call.leave(a0, 0x4f0000);
@@ -493,7 +493,7 @@ loop1ff360:
         if (c)
             goto resume1ff510;
     }
-    call.leave(v1, call.read<uint8_t>((call.reg(s4) + 1)));
+    call.leave(v1, as<huft>(call.reg(s4))->b);
     call.leave(s2, call.reg(s2) - call.reg(v1));
     call.leave(v0, call.reg64(s2) < call.reg64(s0));
     call.leave64(s3, call.reg64(s3) >> (call.reg(v1) & 63u));
@@ -533,7 +533,7 @@ resume1ff3b4:
         if (call.checkpoint(32, kLoop1ff360)) return;
         goto loop1ff360;
     }
-    call.leave(v0, call.read<uint8_t>((call.reg(s4) + 1)));
+    call.leave(v0, as<huft>(call.reg(s4))->b);
 resume1ff3e4:
     call.leave(v1, 0x10);
     call.leave(s2, call.reg(s2) - call.reg(v0));
@@ -629,7 +629,7 @@ resume1ff4d0:
     call.leave(v0, call.reg64(s0) < 0x11ull);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v1, call.read<uint8_t>((call.reg(s4) + 1)));
+        call.leave(v1, as<huft>(call.reg(s4))->b);
         goto resume1ff594;
     }
     call.leave(a3, 0x4f0000);
@@ -685,7 +685,7 @@ resume1ff564:
         if (call.checkpoint(32, kLoop1ff508)) return;
         goto loop1ff508;
     }
-    call.leave(v1, call.read<uint8_t>((call.reg(s4) + 1)));
+    call.leave(v1, as<huft>(call.reg(s4))->b);
 resume1ff594:
     call.leave(s2, call.reg(s2) - call.reg(v1));
     call.leave(v0, call.reg64(s2) < call.reg64(s0));

@@ -23,7 +23,11 @@ namespace tmb::decomp::records
         float transZ;                            // +0x3c translation z
         uint8_t pad4[0x50];
         uint32_t cells;                          // +0x90 height cells (TerrainCell, 8 bytes each) = terraincontext +0x80
-        uint8_t pad5[0x28];
+        uint8_t pad5[0x8];
+        uint16_t gridWidth;                      // +0x9c cells used per row: corners at (+0x9c - 1, ...) (terrainAddTerrainNode); = terraincontext +0x8c
+        uint16_t gridHeight;                     // +0x9e rows of height cells (terrainAddTerrainNode); = terraincontext +0x8e
+        uint16_t rowStride;                      // +0xa0 cells per row in memory (+0xa0 a row, terrainAddTerrainNode); = terraincontext +0x90
+        uint8_t pad6[0x1a];
         uint32_t firstChild;                     // +0xbc first child pointer (array from +0xbc, cursor +0xc0; count +4)
     };
 #pragma pack(pop)
@@ -33,5 +37,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(terrainnode, transY) == 0x2c);
     static_assert(offsetof(terrainnode, transZ) == 0x3c);
     static_assert(offsetof(terrainnode, cells) == 0x90);
+    static_assert(offsetof(terrainnode, gridWidth) == 0x9c);
+    static_assert(offsetof(terrainnode, gridHeight) == 0x9e);
+    static_assert(offsetof(terrainnode, rowStride) == 0xa0);
     static_assert(offsetof(terrainnode, firstChild) == 0xbc);
 }

@@ -1,0 +1,8 @@
+# PhoneSound: ten phones ringing together (the game's class PhoneSound, at LevelObjectSound +0x190; initPhoneSound, updatePhoneSound, setPhoneDestroyed). Size 0x100: positions +0x60 + 16 * 10, and the timed fires follow at LevelObjectSound +0x290.
+instances 0 100 0
+array 0 uint32_t ringLoop 10
+array 28 uint32_t phoneOn 10
+50 uint32_t quietStart +0x50: field count the quiet started; 144 fields of quiet ring again (updatePhoneSound)
+54 uint32_t ringStart +0x54: field count the ringing started; it stops 108 fields after (updatePhoneSound)
+58 uint32_t ringing +0x58: the phones are ringing (updatePhoneSound); initPhoneSound clears
+array 60 float position 40

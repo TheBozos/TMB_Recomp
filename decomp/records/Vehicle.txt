@@ -718,3 +718,28 @@ view 2234 uint8_t megaGunsCheatByte its bytes +0..+0 read alone
 2b8c uint32_t soundSurfaceLoop9 VehicleSound +0x6c; loop (sound 9) on suspension settings 1/3/0x13..0x15
 2bb4 uint32_t soundRollOverSound VehicleSound +0x94; next rolling-over sound id, 0x12/0x13 alternating
 2bfc uint32_t soundInitZeroDc VehicleSound +0xdc; cleared by initVehicleSound; no reader seen
+view 190 uint32_t driveRightX (float) drive matrix row 0 x (vehicleUpdateDrift)
+view 194 uint32_t driveRightY (float) drive matrix row 0 y (vehicleUpdateDrift)
+view 198 uint32_t driveRightZ (float) drive matrix row 0 z (vehicleUpdateDrift)
+view 1b0 uint32_t driveUpX (float) drive matrix row 2 x (vehicleUpdateDrift)
+view 1b4 uint32_t driveUpY (float) drive matrix row 2 y (vehicleUpdateDrift)
+array 3f8 uint32_t minionShieldStrength 4  # Minion (kind 0x1e0): each of the four shields' strength (vehicleResetStrength: 100 / 75 in game mode 4, else 35, 5, 25, 25; minionTakeHit takes damage from it, 1000 zeroes all; 0 or below switches +0x2058 + 4 i on)
+448 uint32_t frozenTime frames frozen: up by 13 per ice chop (vehicleUpdateFrozenPlayer, aiUpdateFrozen); over 60 a player gets the thawed message and sound (vehicleUpdateAnimations); 0 at the thaw
+44c uint32_t freezeFrame freeze frame count, counted up while frozen (+0x483): from 171 the thaw animation, from 241 the freeze ends; up by 13 per ice chop; vehicleTakeHit sets 240 after 10 hits
+450 uint32_t frozenHits hits taken while frozen (vehicleTakeHit); past 10 freezeFrame = 240
+460 uint32_t fireTime burning time, counts up by +0x20c8; past 300 (or with the shield up) the fire goes out (vehicleUpdateFires); 0 by SetCarOnFire on a car already burning, vehicleResetStrength
+486 uint8_t iceChopArmed (int8_t) frozen player / AI: set once no chop button is held, cleared by the chop that breaks ice (vehicleUpdateFrozenPlayer, aiUpdateFrozen)
+2028 uint32_t damageSwitch traffic car damage light switch (attachAddFodderParts part 8; turned off by vehicleResetStrength in state 3)
+2038 uint32_t rightSignalSwitch right blinker / brake light switch (attachAddFodderParts part 0xb; fodderRightTurnSignal, fodderUpdateBrakeLights, highwayFodderUpdateInputs)
+array 2058 uint32_t minionShieldSwitch 4  # Minion (kind 0x1e0): its four shield body switches (attachAdd parts 19, 20, 21, 24, opcode-6 nodes); on when the shield is down (minionTakeHit), off at vehicleResetStrength / vehicleInitDynamics
+2090 uint32_t lightState traffic car light state 0 / 1: picks the blinker on / off and braking children (fodderGetBlinkerOnState / OffState); 0 at fodderInit and vehicleResetStrength
+20ec uint32_t leftBlinkTimer left blinker count down, loses +0x20c8 a frame (fodderUpdateBlinkers, fodderLeftTurnSignal)
+20f0 uint32_t rightBlinkTimer right blinker count down (fodderUpdateBlinkers, fodderRightTurnSignal)
+20f4 uint32_t brakeLightTimer brake light count down: 30 on fodderBrakeLights(1), runs down while not braking (fodderUpdateBrakeLights)
+2128 uint32_t blinking the blinkers blink (fodderUpdateBlinkers clears it when neither count down runs; highwayFodderUpdateInputs)
+212c uint32_t braking traffic car braking: fodderBrakeLights(on) sets it; the braking off state of the blinker switches (fodderGetBlinkerOffState)
+2130 uint32_t keepTilt with hasCamera (+0x20bc) set: the pitch (+0xe8) and roll (+0x548) are not eased back to level (vehicleUpdatePitch, vehicleUpdateRoll)
+2138 uint32_t steerForward 1 driving forward (speed +0x2c4 >= 0 with throttle or reverse input), 0 backward, kept without input; swapSteering only swaps the steering bytes when 0 (playerUpdateInputs)
+2470 uint32_t axleStance Axel (kind 0x160): its stance, 2 = wheels out (collisAxleSmash runs over smaller cars; collisSetupHitPoints; width +0x3b8 9.13 when over 0, else 14.13; suspCheckTireRotation, sounds)
+2478 uint32_t axleSmashArmed Axel (kind 0x160): set by its combo (vehicleCheckForCombos); the next axle smash dispatches a hit (DispatchHit 0x23 / 0x11) and clears it (collisAxleSmash)
+2b14 uint32_t fireFx the burning effect (particleCreateFx 0x3c, SetCarOnFire), -1 none; killed when the fire ends (vehicleUpdateFires, vehicleResetStrength)

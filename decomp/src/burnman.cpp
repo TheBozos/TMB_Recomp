@@ -13,6 +13,8 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/BurnMan.h"
+#include "records/AttractorPoints.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
@@ -20,6 +22,8 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::BurnMan;
+using tmb::decomp::records::AttractorPoints;
 using tmb::decomp::records::FVector;
 
 // void BurnMan::CheckCollisions(void): does nothing.
@@ -404,13 +408,13 @@ TMB_ROUTINE(0x1125d0, "SpawnLoc__7BurnManP7VehicleP8_fvector", calls, none)
     call.move(s4, a2);
     call.leave(a0, 0xbc8);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
-    call.write<uint32_t>(call.reg(s2) + 0x48, 0);
-    call.write<uint32_t>(call.reg(s2), call.reg(s1));
-    call.write<uint32_t>(call.reg(s2) + 0x40, 0);
-    call.write<uint32_t>(call.reg(s2) + 0x34, call.reg(a1));
+    as<BurnMan>(call.reg(s2))->fields = 0;
+    as<BurnMan>(call.reg(s2))->active = call.reg(s1);
+    as<BurnMan>(call.reg(s2))->tipSpeed = 0;
+    as<BurnMan>(call.reg(s2))->vehicle = call.reg(a1);
     if (call.callGuest(8, kAllocPedDbId, kAfterAllocPedDbId)) return;
 afterAllocPedDbId:
-    call.write<uint32_t>(call.reg(s2) + 0x30, call.reg(v0));
+    as<BurnMan>(call.reg(s2))->ped = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto afterAnimationStart;
     call.leave(s0, call.reg(s2) + 4);
@@ -418,7 +422,7 @@ afterAllocPedDbId:
     call.move(a0, s0);
     if (call.callGuest(8, kCorpseStrategyInit, kCorpseReady)) return;
 corpseReady:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(v0, as<BurnMan>(call.reg(s2))->ped);
     call.leave(s3, call.read<uint32_t>(call.reg(v0) + 4));
     call.write<uint32_t>(call.reg(v0) + 0x88, call.reg(s0));
     if (call.reg64(s3) == 0)
@@ -443,7 +447,7 @@ afterParticleCreateFx:
     as<HierCsPool>(call.reg(s3))->roll = f[20];
     call.leave(a1, call.reg(s3) + 0x60);
     as<HierCsPool>(call.reg(s3))->yaw = f[20];
-    call.write<uint32_t>(call.reg(s2) + 0x1c, call.reg(v0));
+    as<BurnMan>(call.reg(s2))->fireFx = call.reg(v0);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
     call.leave(s0, sdata->game);
@@ -454,9 +458,9 @@ afterMathfRotMatrixRPH:
     call.move(a0, s0);
     if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint)) return;
 afterAttractGetClosestPoint:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<AttractorPoints>(call.reg(s0))->points);
     call.leave(a1, call.reg(v0) << 5);
-    call.write<uint32_t>(call.reg(s2) + 0x4c, call.reg(v0));
+    as<BurnMan>(call.reg(s2))->attractPoint = call.reg(v0);
     call.move(a0, s1);
     call.leave(a1, call.reg(v1) + call.reg(a1));
     if (call.callGuest(8, kMathfCopyVector, kTargetCopied)) return;
@@ -472,7 +476,7 @@ afterMathfRotationFromPointToPoint:
     as<HierCsPool>(call.reg(s3))->yaw = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf)) return;
 afterMathfRandf:
-    call.write<uint32_t>(call.reg(s2) + 0x3c, f[0]);
+    as<BurnMan>(call.reg(s2))->turnRate = f[0];
     call.move(a1, s4);
     call.leave(a0, call.reg(s3) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kPositionCopied)) return;
@@ -480,16 +484,16 @@ positionCopied:
     call.move(a0, s3);
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<BurnMan>(call.reg(s2))->ped);
     f[0] = call.read<uint32_t>(0x4f7650); // 0.4f
-    call.write<uint32_t>(call.reg(s2) + 0x38, f[20]);
+    as<BurnMan>(call.reg(s2))->fallTime = f[20];
     call.leave(a0, call.reg(a0) + 0x34);
     call.leave(at, 0x3fc00000); // 1.5f
     f[12] = call.reg(at);
-    call.write<uint32_t>(call.reg(s2) + 0x44, f[0]);
+    as<BurnMan>(call.reg(s2))->speed = f[0];
     if (call.callGuest(8, kAnimationSetSpeed, kAfterAnimationSetSpeed)) return;
 afterAnimationSetSpeed:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<BurnMan>(call.reg(s2))->ped);
     call.leave(a1, 1);
     call.leave(a0, call.reg(a0) + 0x34);
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart)) return;
@@ -599,24 +603,24 @@ noPed:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.reg(s0), 0);
+        as<BurnMan>(call.reg(s0))->active = 0;
         goto checkActive;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x34));
+    call.leave(a1, as<BurnMan>(call.reg(s0))->vehicle);
     if (call.reg64(a1) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, as<BurnMan>(call.reg(s0))->active);
         goto checkDone;
     }
     call.move(a0, s0);
     if (call.callGuest(8, kSpawn, kSpawned)) return;
 spawned:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<BurnMan>(call.reg(s0))->active);
     goto checkDone;
 expired:
-    call.write<uint32_t>(call.reg(s0), 0);
+    as<BurnMan>(call.reg(s0))->active = 0;
 checkActive:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<BurnMan>(call.reg(s0))->active);
 checkDone:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v0) != 0)
@@ -740,9 +744,9 @@ falling:
 fallCounted:
     f[1] = call.reg(v0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x38);
+    f[0] = as<BurnMan>(call.reg(s2))->fallTime;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s2) + 0x38, f[0]);
+    as<BurnMan>(call.reg(s2))->fallTime = f[0];
     if (call.callGuest(8, kTimerGetFieldsLastFrame, kFrames1)) return;
 frames1:
     call.move(s1, v0);
@@ -753,7 +757,7 @@ frames2:
 frames3:
     f[1] = call.reg(s0);
     f[1] = bozo::ps2f::fromInt(f[1]);
-    f[2] = call.read<uint32_t>(call.reg(s2) + 0x38);
+    f[2] = as<BurnMan>(call.reg(s2))->fallTime;
     f[3] = call.reg(v0);
     f[3] = bozo::ps2f::fromInt(f[3]);
     f[6] = call.read<uint32_t>(0x4f7654); // -16.1f
@@ -797,49 +801,49 @@ slowed:
     f[1] = f[0];
     f[0] = call.read<uint32_t>(0x4f7660); // 0.15f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
-    call.write<uint32_t>(call.reg(s2) + 0x44, f[1]);
+    as<BurnMan>(call.reg(s2))->speed = f[1];
     if (!bozo::fcond(ctx))
         goto running;
-    call.write<uint32_t>(call.reg(s2) + 0x44, f[20]);
+    as<BurnMan>(call.reg(s2))->speed = f[20];
     call.move(a1, s4);
     call.move(a0, s2);
     if (call.callGuest(8, kUpdateTippingOver, kTipped)) return;
 tipped:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<BurnMan>(call.reg(s2))->ped);
     call.leave(a0, call.reg(a0) + 0x4c);
     if (call.callGuest(8, kAnimationIsRunning, kTipChecked)) return;
 tipChecked:
     if (call.reg64(v0) != 0)
     {
-        f[12] = call.read<uint32_t>(call.reg(s2) + 0x44);
+        f[12] = as<BurnMan>(call.reg(s2))->speed;
         goto step;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<BurnMan>(call.reg(s2))->ped);
     call.leave(a0, call.reg(a0) + 0x34);
     if (call.callGuest(8, kAnimationPause, kRunPaused)) return;
 runPaused:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<BurnMan>(call.reg(s2))->ped);
     call.leave(a1, 1);
     call.leave(a0, call.reg(a0) + 0x4c);
     if (call.callGuest(8, kAnimationStart, kTipStarted)) return;
 tipStarted:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<BurnMan>(call.reg(s2))->ped);
     call.leave(at, 0x3f800000); // 1.0f
     f[12] = call.reg(at);
     call.leave(a0, call.reg(a0) + 0x4c);
     if (call.callGuest(8, kAnimationSetSpeed, kTipSpeedSet)) return;
 tipSpeedSet:
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x44);
+    f[12] = as<BurnMan>(call.reg(s2))->speed;
     goto step;
 running:
     call.leave(at, 0x40a00000); // 5.0f
     f[12] = call.reg(at);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(a0, as<BurnMan>(call.reg(s2))->ped);
     f[12] = bozo::fmul(ctx, f[1], f[12]);
     call.leave(a0, call.reg(a0) + 0x34);
     if (call.callGuest(8, kAnimationSetSpeed, kRunSpeedSet)) return;
 runSpeedSet:
-    f[12] = call.read<uint32_t>(call.reg(s2) + 0x44);
+    f[12] = as<BurnMan>(call.reg(s2))->speed;
 step:
     call.move(a0, sp);
     call.leave(a1, call.reg(s3) + 0x30);
@@ -1091,7 +1095,7 @@ TMB_ROUTINE(0x112cb8, "UpdateTippingOver__7BurnManP8_fvector", calls, none)
     }
     call.open64(0xb0, {{s3, 0x80}, {s2, 0x70}, {ra, 0xa0}, {s4, 0x90}, {s1, 0x60}, {s0, 0x50}});
     call.move(s2, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x30));
+    call.leave(v0, as<BurnMan>(call.reg(s2))->ped);
     call.leave(s1, call.read<uint32_t>(call.reg(v0) + 4));
     call.move(s3, a1);
     if (call.reg64(s1) == 0)
@@ -1128,11 +1132,11 @@ groundBounded:
     call.leave(s0, call.reg(s1) + 0x60);
     if (!bozo::fcond(ctx))
         goto landed;
-    f[1] = call.read<uint32_t>(call.reg(s2) + 0x40);
+    f[1] = as<BurnMan>(call.reg(s2))->tipSpeed;
     f[0] = call.read<uint32_t>(0x4f7678); // 0.00174533f
     call.move(a0, s0);
     f[1] = bozo::fsub(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s2) + 0x40, f[1]);
+    as<BurnMan>(call.reg(s2))->tipSpeed = f[1];
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x60);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     call.write<uint32_t>(call.reg(s1) + 0x60, f[0]);
@@ -1144,7 +1148,7 @@ pitchBounded:
 rotated:
      goto lift;
 landed:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x48));
+    call.leave(v0, as<BurnMan>(call.reg(s2))->fields);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 1180);
     {
         const bool c = call.reg64(v0) == 0;
@@ -1152,7 +1156,7 @@ landed:
         if (c)
             goto lift;
     }
-    call.write<uint32_t>(call.reg(s2) + 0x48, call.reg(v0));
+    as<BurnMan>(call.reg(s2))->fields = call.reg(v0);
 lift:
     f[12] = call.read<uint32_t>(call.reg(s1) + 0x60);
     if (call.callGuest(8, kSinf, kSine)) return;

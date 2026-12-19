@@ -1,0 +1,4 @@
+# CraneSound: the cranes of levels 2 and 9 (the game's class CraneSound, at LevelObjectSound +0x3c; initCraneSound, updateCraneSound). Size 8: initCraneSound clears +0x0 and +0x4; the clouds follow at LevelObjectSound +0x44.
+instances 0 8 0
+0 uint32_t crane0Loop +0x0: the first crane's loop (FreewayCraneHandle_0), gLevelBank sound 1 or 7
+4 uint32_t crane1Loop +0x4: level 9's second crane's loop (Death3CraneHandle), gLevelBank sound 7

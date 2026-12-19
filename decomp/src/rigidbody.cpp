@@ -7,11 +7,13 @@ using tmb::decomp::as;
 using tmb::decomp::records::CorpseStrategy_s_corpsePool;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/RigidBody.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::RigidBody;
 
 // createSkewSymmetric__9RigidBodyPA3_fR8_fvector
 TMB_ROUTINE(0x1ee150, "createSkewSymmetric__9RigidBodyPA3_fR8_fvector", leaf, f0)
@@ -310,10 +312,10 @@ TMB_ROUTINE(0x1ecf60, "__9RigidBody", calls, none)
         call.open64(0x30, {{s0, 0}, {s1, 0x10}, {ra, 0x20}});
         call.move(s0, a0);
         call.leave(s1, call.reg(s0) + 0x10);
-        call.write<uint32_t>(call.reg(s0), 0);
+        as<RigidBody>(call.reg(s0))->invMass = 0;
         call.move(a0, s1);
-        call.write<uint32_t>(call.reg(s0) + 0x30, 0);
-        f[12] = call.read<uint32_t>(call.reg(s0));
+        as<RigidBody>(call.reg(s0))->frame = 0;
+        f[12] = as<RigidBody>(call.reg(s0))->invMass;
         f[13] = f[12];
         f[14] = f[12];
         if (call.callGuest(8, kRigidbodySetFVector, kSet))
@@ -354,18 +356,18 @@ TMB_ROUTINE(0x1ed018, "setTrans__9RigidBodyR8_fvector", calls, none)
         call.leave(s1, call.reg(s0) + 0x40);
         call.leave(a0, call.sp());
         call.move(a1, s1);
-        call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x30) + 0x10);
+        call.leave(a2, as<RigidBody>(call.reg(s0))->frame + 0x10);
         if (call.callGuest(8, kRigidbodySubVector, kOffset))
             return;
         [[fallthrough]];
     case kOffset:
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x30) + 0x10);
+        call.leave(a0, as<RigidBody>(call.reg(s0))->frame + 0x10);
         call.move(a1, s2);
         if (call.callGuest(8, kRigidbodyCopyVector, kMoved))
             return;
         [[fallthrough]];
     case kMoved:
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x30) + 0x10);
+        call.leave(a1, as<RigidBody>(call.reg(s0))->frame + 0x10);
         call.move(a0, s1);
         call.leave(a2, call.sp());
         if (call.callGuest(8, kRigidbodyAddVector, kPlaced))
@@ -1031,7 +1033,7 @@ TMB_ROUTINE(0x1ee100, "setLinearVelocity__9RigidBodyR8_fvector", calls, none)
         if (call.callGuest(8, kRigidbodyCopyVector, kCopied))
             return;
     }
-    f[0] = call.read<uint32_t>(call.reg(s0));
+    f[0] = as<RigidBody>(call.reg(s0))->invMass;
     call.leave(a0, call.reg(s0) + 0x50);
     call.leave(at, 0x3f800000u);
     f[12] = 0x3f800000u;
@@ -1763,10 +1765,10 @@ afterMathfDotProduct1:
     call.leave(at, 0x3f800000); // 1.0f
     f[21] = call.reg(at);
     call.move(a0, s2);
-    f[20] = call.read<uint32_t>(call.reg(s5));
+    f[20] = as<RigidBody>(call.reg(s5))->invMass;
     call.move(a1, sp);
     f[21] = bozo::fadd(ctx, f[22], f[21]);
-    f[0] = call.read<uint32_t>(call.reg(s6));
+    f[0] = as<RigidBody>(call.reg(s6))->invMass;
     call.move(a2, s3);
     f[20] = bozo::fadd(ctx, f[20], f[0]);
     f[21] = f[21] ^ 0x80000000;

@@ -1,0 +1,12 @@
+# Debris: one burst of up to 64 debris pieces (the game's class Debris; DebrisStuff holds five of 0xb20 bytes from +0, TheGame +0x1ae670).
+instances 0 b20 0
+0 uint32_t inUse set by DebrisStuff::BlowDebris; cleared after 360 frames (Update)
+4 uint32_t frame frames since the burst, up to 360 (Update)
+8 uint32_t groundMode 0 terrainGetQuickHAT, 1 the floor +0x10c, 2 none, else hdHatTest (BlowDebris; DebrisStuff::Update sets 2 on slow frames)
+array c uint32_t bounces 64  # per piece: bounce count (BlowDebris clears; Update)
+10c uint32_t floorZ (float) the fixed floor of ground mode 1: the burst's z (BlowDebris)
+110 uint32_t gravity (float) the burst's gravity (BlowDebris; Update)
+array 120 uint32_t velocities 256  # per piece 16 bytes: velocity x, y, z (Update, BlowDebris)
+array 520 uint32_t spins 256  # per piece 16 bytes: spin x, y, z (Update, BlowDebris)
+array 920 uint32_t pieces 64  # per piece: its cs/hier (csCreate at DebrisStuff::InitAfter)
+array a20 uint32_t fx 64  # per piece: particle fx handle, -1 none

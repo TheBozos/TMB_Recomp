@@ -12,11 +12,13 @@ using tmb::decomp::records::ViewDefRec;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/IncognitoEntertainmentGs.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::IncognitoEntertainmentGs;
 
 // tweakSetGsStuff__24IncognitoEntertainmentGSv
 TMB_ROUTINE(0x1d6a60, "tweakSetGsStuff__24IncognitoEntertainmentGSv", leaf, none)
@@ -558,9 +560,9 @@ TMB_ROUTINE(0x1d67a8, "ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     };
     call.move(t1, a0);
     call.leave(v0, 0x16);
-    call.leave64(a3, call.read<uint64_t>(call.reg(t1) + 0x1f0));
+    call.leave64(a3, as<IncognitoEntertainmentGs>(call.reg(t1))->giftag1Lo);
     call.leave(a0, 0xffff8000);
-    call.leave64(t0, call.read<uint64_t>(call.reg(t1) + 0x80));
+    call.leave64(t0, as<IncognitoEntertainmentGs>(call.reg(t1))->giftag0Lo);
     call.leave(v1, 0x10);
     if (call.reg64(a2) != 0)
         call.leave64(v1, call.reg64(v0));
@@ -570,10 +572,10 @@ TMB_ROUTINE(0x1d67a8, "ieGsPutDrawEnv__24IncognitoEntertainmentGSPQ224IncognitoE
     call.leave64(t0, call.reg64(t0) | call.reg64(v1));
     call.leave64(a3, call.reg64(a3) | call.reg64(v1));
     call.leave(a0, call.reg(t1) + 0x1f0);
-    call.write<uint64_t>(call.reg(t1) + 0x1f0, call.reg64(a3));
+    as<IncognitoEntertainmentGs>(call.reg(t1))->giftag1Lo = call.reg64(a3);
     if (call.reg64(a1) == 0)
         call.leave64(a0, call.reg64(v0));
-    call.write<uint64_t>(call.reg(t1) + 0x80, call.reg64(t0));
+    as<IncognitoEntertainmentGs>(call.reg(t1))->giftag0Lo = call.reg64(t0);
     call.tailGuest(0x203a98);
     return;
 }

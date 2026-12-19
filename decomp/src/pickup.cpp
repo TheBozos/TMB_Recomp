@@ -19,6 +19,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Pickups.h"
 #include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -26,6 +27,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Pickups;
 using tmb::decomp::records::FVector;
 
 // AddPickupEpNode__7PickupsiP9_hierhead
@@ -3019,7 +3021,7 @@ removed:
     call.leave(s0, call.reg(s2) + call.reg(s0));
     call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x2158));
+    call.leave(v1, as<Pickups>(call.reg(s2))->slotCount);
     call.leave(s4, call.read<uint32_t>(call.reg(s0) + 8));
     call.leave(v0, call.reg(v1) - 0x1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
@@ -3044,7 +3046,7 @@ changed:
     tmb::decomp::lifted::sdl(call, (call.reg(v0) + 0x4b), call.reg64(a0));
     tmb::decomp::lifted::sdr(call, (call.reg(v0) + 0x44), call.reg64(a0));
     call.write<uint32_t>(call.reg(v0) + 0x4c, call.reg(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x2158));
+    call.leave(v1, as<Pickups>(call.reg(s2))->slotCount);
     call.leave(v0, call.reg(v1) - 0x1);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s0, call.reg(s1) + 1);
@@ -3061,7 +3063,7 @@ lastSlot:
 storeCs:
     call.leave(v0, 0xc);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
-    call.write<uint32_t>(call.reg(s2) + 0x2158, call.reg(v1));
+    as<Pickups>(call.reg(s2))->slotCount = call.reg(v1);
     call.leave(v0, call.reg(a0) + call.reg(s3));
     call.write<uint32_t>(call.reg(v0), call.reg(s4));
     return finish();

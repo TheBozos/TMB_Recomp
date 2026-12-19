@@ -30,3 +30,4 @@ view 40 float colorR colour multiplier r (pktAddVu1Obj obj +0x40..+0x4c); update
 view 44 float colorG colour multiplier g (updateHealthBar)
 view 48 float colorB colour multiplier b (updateHealthBar)
 view 4c float colorScale colour w scale, times f20/f22 (pktAddVu1ObjAsm)
+view 2c uint32_t vu1Param (float) sent to VU1 by pktAddVu1Obj after the UV scroll, before the shade (+0x28)

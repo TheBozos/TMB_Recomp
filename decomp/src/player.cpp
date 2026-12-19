@@ -1521,7 +1521,7 @@ checkSwap:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
     {
-        call.write<uint32_t>(call.reg(s0) + 0x2138, 0);
+        as<Vehicle>(call.reg(s0))->steerForward = 0;
         goto swap4;
     }
     call.leave(v0, as<Vehicle>(call.reg(s0))->padDriveByte);
@@ -1544,7 +1544,7 @@ swap2:
     call.leave64(v0, call.reg64(v0) & call.reg64(v1));
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2138));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->steerForward);
         goto swap5;
     }
     f[1] = as<Vehicle>(call.reg(s0))->speed;
@@ -1553,12 +1553,12 @@ swap2:
     call.leave(v0, 1);
     if (!bozo::fcond(ctx))
         goto swap3;
-    call.write<uint32_t>(call.reg(s0) + 0x2138, 0);
+    as<Vehicle>(call.reg(s0))->steerForward = 0;
     goto swap4;
 swap3:
-    call.write<uint32_t>(call.reg(s0) + 0x2138, call.reg(v0));
+    as<Vehicle>(call.reg(s0))->steerForward = call.reg(v0);
 swap4:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2138));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->steerForward);
 swap5:
     call.leave(a0, 0x40);
     if (call.reg64(v0) != 0)

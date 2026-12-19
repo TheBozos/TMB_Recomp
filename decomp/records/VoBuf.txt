@@ -1,0 +1,7 @@
+# VoBuf: the movie's decoded-picture ring (Sony's ezmpeg VoBuf, 0x14 bytes: voBufCreate's five words); its tags are 0x85740-byte VoTags.
+instances 0 14 0
+0 uint32_t data the picture blocks (VoData *, 0x118000 bytes each; voBufGetData)
+4 uint32_t tag the VoTags (status at +0 of each, 0x85740 bytes apart; voBufCreate clears them, voBufGetTag)
+8 uint32_t write the write index: the next picture's slot (voBufIncCount moves it on modulo size; disp.cpp)
+c uint32_t count pictures held (voBufIncCount + 1, voBufDecCount - 1; voBufGetTag, disp.cpp)
+10 uint32_t size the ring's size in pictures (voBufCreate; voBufIsFull compares count with it)

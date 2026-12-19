@@ -1,0 +1,10 @@
+# RigidDebris: one rigid-body debris record (the game's class RigidDebris; a pool of 20 records of 0x710 bytes at RigidDebris_rigidDebris).
+instances 0 710 0
+4 uint32_t kind the shape kind: 2 pole, 3 pyramid, 4 cylinder, 5 point cloud (config*; picks RigidDebris_COLLIS_FUNK)
+8 uint32_t state 0 free, 1 hit, 2 ready (createInstance, initFromDestructible, takeHit, update)
+c uint32_t destructible the Destructible it came from (initFromDestructible)
+10 uint32_t restCount rest steps: counted while slow, settled from 20 (update); 0 when hit (takeHit)
+member 20 RigidBody 1 body  # its rigid body
+110 uint32_t cs its cs (_cs: +0xc/+0xd bytes, +0x10 position, +0x20 matrix); cleared at RigidDebris::init
+708 uint32_t gravity (float) the mass term, gravity z (config*: mass * constants; update applies (0, 0, this))
+70c uint32_t hitBounce (float) 0.1, 0.03 or 0.2 by type (initFromDestructible); takeHit gives it to the hit info's +0xc

@@ -2,3 +2,7 @@
 instances 0 14 0
 8 uint32_t flags stage flags: bit 1 starts an animation (handle from u16 +0xa/+0xc/+0xe)
 10 uint32_t node the stage's effect node (hierhead; its +0x20 for 0x68280000 nodes)
+6 uint16_t effectId the stage's effect id, passed to DoEffect (GenericTakeHit)
+view a uint16_t animKind animationGetHandle kind of the stage's animation (flag bit 1; GenericTakeHit)
+c uint16_t animSub animationGetHandle sub
+e uint16_t animId animationGetHandle id

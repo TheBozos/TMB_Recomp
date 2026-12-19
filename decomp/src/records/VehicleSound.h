@@ -24,7 +24,7 @@ namespace tmb::decomp::records
         uint32_t soundEngineCheckCountdown;      // +0x20 VehicleSound +0x20; countdown to check the engine loop (60 / 20)
         uint32_t soundInitZero24;                // +0x24 VehicleSound +0x24: cleared by initVehicleSound; no reader seen
         uint32_t soundOutOfTurboState;           // +0x28 VehicleSound +0x28; last updateOutOfTurboSound state (cleared by initVehicleSound)
-        uint8_t pad1[0x4];
+        uint32_t soundRoofStamp;                 // +0x2c VehicleSound +0x2c; field count of the last roof surface (kind 0x8800000) contact, with the +0x38 roof loop (playVehicleCollision)
         uint32_t soundMinionLevelLoop;           // +0x30 VehicleSound +0x30; gLevelBank sound 1 loop (minion, level 0xe)
         uint32_t soundContactLoop;               // +0x34 VehicleSound +0x34; contact loop handle (minion/roof)
         uint32_t soundRoofLoop;                  // +0x38 VehicleSound +0x38; roof surface loop handle (gRoofBossBank 5)
@@ -39,7 +39,7 @@ namespace tmb::decomp::records
         uint32_t soundRollOverHandle;            // +0x64 rolling-over sound handle (car +0x490 with tires down, sound +0x94); polled/stopped
         uint32_t soundSurfaceLoop4;              // +0x68 loop (sound 4, volume 0x400) on suspension settings 8/4 (car +0x578), pitched by speed
         uint32_t soundSurfaceLoop9;              // +0x6c loop (sound 9) on suspension settings 1/3/0x13..0x15 (car +0x578), by speed
-        uint8_t pad2[0x4];
+        uint8_t pad1[0x4];
         uint32_t soundCloakLoop;                 // +0x74 VehicleSound +0x74; cloak loop handle
         uint32_t soundAxleSmashLoop;             // +0x78 VehicleSound +0x78; axle smash loop handle
         uint32_t soundFenceLoop;                 // +0x7c VehicleSound +0x7c; prison fence loop handle
@@ -67,23 +67,23 @@ namespace tmb::decomp::records
         uint32_t soundSemiHitStamp;              // +0xd4 VehicleSound +0xd4; semi special collision sound stamp (60 fields)
         uint32_t soundIdleAnimArmed;             // +0xd8 VehicleSound +0xd8; kind 0xe0 idle animation sound armed
         uint32_t soundInitZeroDc;                // +0xdc VehicleSound +0xdc: cleared by initVehicleSound; no reader seen
-        uint8_t pad3[0x4];
+        uint8_t pad2[0x4];
         uint32_t soundAxleSmashStamp;            // +0xe4 VehicleSound +0xe4; last axle smash field
         uint32_t soundFenceStamp;                // +0xe8 VehicleSound +0xe8; last fence touch field
         uint32_t soundCloakStamp;                // +0xec VehicleSound +0xec; cloak start field
         uint32_t soundCloaking;                  // +0xf0 VehicleSound +0xf0; 1 cloaking, 0 uncloaking
         uint32_t soundFudgeEasing;               // +0xf4 VehicleSound +0xf4; rpm fudge easing out (calculateSpeedAdjustment)
-        uint8_t pad4[0x4];
+        uint8_t pad3[0x4];
         uint32_t soundRpm;                       // +0xfc VehicleSound +0xfc; last engine rpm (float)
         uint32_t soundTopSpeed;                  // +0x100 VehicleSound +0x100; top speed (float, car +0x310)
         uint32_t soundAirFudge;                  // +0x104 VehicleSound +0x104; rpm fudge added in the air
         uint32_t soundRpmFudge;                  // +0x108 VehicleSound +0x108; engine rpm fudge
         uint32_t soundBoost;                     // +0x10c VehicleSound +0x10c; engine boost (float)
-        uint8_t pad5[0x4];
+        uint8_t pad4[0x4];
         uint32_t soundEaseSpeed;                 // +0x114 VehicleSound +0x114; speed kept for the fudge ease-out
         uint32_t soundEaseFudge;                 // +0x118 VehicleSound +0x118; fudge kept for the ease-out
         uint32_t soundRevPlayed;                 // +0x11c VehicleSound +0x11c; rev trigger state
-        uint8_t pad6[0xc];
+        uint8_t pad5[0xc];
         uint32_t soundVehicle;                   // +0x12c VehicleSound +0x12c; Vehicle* (initVehicleSound)
     };
 #pragma pack(pop)
@@ -98,6 +98,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(VehicleSound, soundEngineCheckCountdown) == 0x20);
     static_assert(offsetof(VehicleSound, soundInitZero24) == 0x24);
     static_assert(offsetof(VehicleSound, soundOutOfTurboState) == 0x28);
+    static_assert(offsetof(VehicleSound, soundRoofStamp) == 0x2c);
     static_assert(offsetof(VehicleSound, soundMinionLevelLoop) == 0x30);
     static_assert(offsetof(VehicleSound, soundContactLoop) == 0x34);
     static_assert(offsetof(VehicleSound, soundRoofLoop) == 0x38);

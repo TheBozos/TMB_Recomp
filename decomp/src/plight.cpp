@@ -9,12 +9,16 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/PointLight.h"
+#include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::PointLight;
+using tmb::decomp::records::FVector;
 
 // plightParaActivate()
 TMB_ROUTINE(0x1eb140, "plightParaActivate__Fv", leaf, v0)
@@ -700,20 +704,20 @@ TMB_ROUTINE(0x1eb288, "plightSetIntensity__FP11_pointlightf", calls, none)
         if (call.reg64(s0) == 0)
             break;
         f[0] = sdata->ptBlowUp;
-        call.write<uint32_t>(call.reg(s0) + 0x2c, f[12]);
+        as<PointLight>(call.reg(s0))->intensity = f[12];
         f[12] = bozo::fmul(ctx, f[12], f[0]);
         f[0] = bozo::fsqrt(ctx, f[12]);
         bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[0]));
         if (bozo::fcond(ctx))
         {
-            call.write<uint32_t>(call.reg(s0) + 0xc, f[0]);
+            as<PointLight>(call.reg(s0))->range = f[0];
             break;
         }
         if (call.callGuest(8, drw_kSqrtf, kSqrt))
             return;
         [[fallthrough]];
     case kSqrt:
-        call.write<uint32_t>(call.reg(s0) + 0xc, f[0]);
+        as<PointLight>(call.reg(s0))->range = f[0];
         break;
     default:
         return;
@@ -1056,7 +1060,7 @@ afterMathfDotProduct:
     call.leave(v0, 0x4d0000);
     if (!bozo::fcond(ctx))
         goto kept;
-    f[2] = call.read<uint32_t>(call.reg(s0) + 0x1c);
+    f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s0) + 0x10)->w);
     f[4] = call.read<uint32_t>(call.sp() + 0x30);
     call.leave(v0, call.reg(v0) - 0x5d90);
     f[0] = bozo::fsub(ctx, f[22], f[2]);

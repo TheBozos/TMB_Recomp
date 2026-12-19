@@ -1,0 +1,8 @@
+# Prison: the prison level's script object: the island boat, the doors' state, the cranes (the game's class Prison, TheGame +0x162ee0); size up to the next TheGame member (the freeway at +0x163070); its PrisonLevelSound at +0x11c.
+instances 0 190 0
+0 uint32_t islandNode the island's node (id 10200, prisonAddNode); its float +0x14 the island height (prisonUpdateIslandTrans)
+f8 uint32_t state the level's state 0..5: doors / drawbridge / gates (prisonUpdate's table at 0x4e77b0; prisonUpdateTransitionPoints)
+fc uint32_t islandSpeed (float) the island's sinking speed, 4/3 at prisonInitBefore, eased (prisonUpdateIslandTrans)
+104 uint32_t craneFlags cranes destroyed: bit 0 the right one, bit 1 the left (prisonTriggerCraneDestruct, prisonUpdateCraneDestruct)
+108 uint32_t craneRightCounter frames since the right crane fell; its dust puffs by time, switch on past 320 (prisonUpdateCraneDestruct)
+118 uint32_t craneSwitch the crane switch turned on once any crane fell (prisonTriggerCraneDestruct)

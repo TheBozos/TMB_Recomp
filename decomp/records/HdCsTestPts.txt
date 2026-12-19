@@ -1,0 +1,6 @@
+# HdCsTestPts: a cs's collision test points (the game's class _hdCsTestPts), 0x390 bytes: Vehicle has one at +0x780 (testModel +0x780, pointActive +0x788, pointSkidPlate +0x7ba, testPoints +0x7f0, right before hitResults +0xb10); passed to hdCsTest / hdCsSphereTest / hdCsToCsTest and kept in hdCsTestPts. Size 0x390: 50 points of 0x10 from +0x70 (hdAddPt; 50 flag bytes at +8 and +0x3a), = Vehicle +0xb10 - +0x780.
+instances 0 390 0
+0 uint32_t cs the _cs * tested (hdCsTest: its node at cs +0, the point cs +0x10; "Bad CS" when 0); Vehicle +0x780 = the model +0x2018 (collisInitPoints)
+4 uint32_t pointCount points tested / result count (hdPtIndex; Vehicle testPointCount)
+array 8 uint8_t pointActive 50  # per point: set when the point is tested (hdAddPt; Vehicle +0x788)
+array 3a uint8_t pointFlagged 50  # per point: hdAddPt's flag (Vehicle pointSkidPlate +0x7ba)

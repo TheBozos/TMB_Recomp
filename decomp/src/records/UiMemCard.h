@@ -26,7 +26,7 @@ namespace tmb::decomp::records
         uint32_t selectionCount;                 // +0xb8 the last selection (setMaxSelect); up/down wrap at it (handleInput)
         uint32_t selectionValue;                 // +0xbc the selection's current value (from +0x80 + 4*selection); loop
         uint32_t stepCounter;                    // +0xc0 handler answer kept / -1; loadGlobalData counts it up as a wait
-        uint8_t pad0[0x4];
+        uint32_t gameLoaded;                     // +0xc4 set 1 when selectGame loaded the chosen save into the shell and game (sp and coop); cleared by doStandardAccessChecks' selection restores and the port screen (selectPort); no reader seen
         uint32_t result;                         // +0xc8 set on success; loop returns +0xc8 > 0
         uint32_t skipSelectRestore;              // +0xcc reset sets -1; while nonzero chooseSpOrCoop does not restore the selection from +0xd8 (uncertain)
         uint32_t cardsListed;                    // +0xd0 the ports' cards were scanned for the select-a-slot screen (selectPort sets 1); many screens clear it to rescan
@@ -61,11 +61,11 @@ namespace tmb::decomp::records
         uint32_t selectPressed;                  // +0x144 X pressed / answer given (handleInput sets, question screens read)
         uint8_t slotName[32];                    // +0x148
         uint8_t promptText;                      // +0x168 first byte of the button prompt text (char[0x80], setButtonPrompt strcpy; 0 = empty)
-        uint8_t pad1[0x1f];
+        uint8_t pad0[0x1f];
         uint32_t promptText20;                   // +0x188 bytes 0x20..0x23 of the prompt text (loop copies 0x26 bytes of 0x4f0ce8)
         uint8_t promptText24;                    // +0x18c byte 0x24 of the prompt text (loop copy)
         uint8_t promptText25;                    // +0x18d byte 0x25 of the prompt text (loop copy, the terminator)
-        uint8_t pad2[0x5a];
+        uint8_t pad1[0x5a];
         uint32_t promptWithBack;                 // +0x1e8 prompt has the BACK button (set by loop, cleared by setButtonPrompt; showButtonPrompt pov 0x50)
         uint32_t vsyncCallbackInstalled;         // +0x1ec set once the vsync callback iFlipBufferCB is installed (loop)
     };
@@ -83,6 +83,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(UiMemCard, selectionCount) == 0xb8);
     static_assert(offsetof(UiMemCard, selectionValue) == 0xbc);
     static_assert(offsetof(UiMemCard, stepCounter) == 0xc0);
+    static_assert(offsetof(UiMemCard, gameLoaded) == 0xc4);
     static_assert(offsetof(UiMemCard, result) == 0xc8);
     static_assert(offsetof(UiMemCard, skipSelectRestore) == 0xcc);
     static_assert(offsetof(UiMemCard, cardsListed) == 0xd0);

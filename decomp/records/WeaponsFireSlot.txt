@@ -1,0 +1,8 @@
+# WeaponsFireSlot: one of Weapons' ten flame slots (Weapons +0xb040, 0x30 bytes each; CreateFire).
+instances 0 30 0
+4 uint32_t inUse set by CreateFire (the first free slot, else slot 0)
+c uint32_t kind the fire's kind (CreateFire)
+10 uint32_t time (float) the fire's time (CreateFire)
+20 uint32_t positionX (float) the fire's position (+0x20 vector; CreateFire)
+24 uint32_t positionY (float) y
+28 uint32_t positionZ (float) z

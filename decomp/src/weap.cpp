@@ -23,6 +23,8 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Weapons.h"
+#include "records/HdResult.h"
 #include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -30,6 +32,8 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::Weapons;
+using tmb::decomp::records::HdResult;
 using tmb::decomp::records::FVector;
 
 // ClearGasCanReticle__7WeaponsP6Weapon
@@ -615,7 +619,7 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
             call.move(s0, a1);
             call.move(s1, a3);
             f[20] = f[13];
-            call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3044));
+            call.leave(v1, as<Weapons>(call.reg(v0) - 0x8000)->fires[0].inUse);
             call.leave64(a2, 0);
             if (call.reg64(v1) != 0)
             {
@@ -632,7 +636,7 @@ TMB_ROUTINE(0x1ba6c8, "CreateFire__7WeaponsP8_fvectorfiT1f", calls, none)
                 call.leave(v1, call.reg(v1) + 0x30);
                 if (call.reg64(v0) == 0)
                     break;
-                call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+                call.leave(v0, as<Weapons>(call.reg(v1) - 0xb074)->fires[1].inUse);
                 if (call.reg64(v0) == 0)
                     break;
                 call.leave(a2, call.reg(a2) + 1);
@@ -2032,17 +2036,17 @@ TMB_ROUTINE(0x1b6fe0, "CheckIgnoreHit__6WeaponP9_hdResult", calls, none)
     }
     call.open64(0x50, {{s2, 0x30}, {s0, 0x10}, {ra, 0x40}, {s1, 0x20}});
     call.move(s2, a1);
-    call.leave(v0, call.read<int8_t>(call.reg(s2) + 0x30));
+    call.leave(v0, std::bit_cast<int8_t>(as<HdResult>(call.reg(s2))->hit));
     call.move(s0, a0);
     if (call.reg64(v0) == 0)
         goto L_1b71e4;
-    call.leave(a0, call.read<uint16_t>(call.reg(s2) + 0x2e));
+    call.leave(a0, as<HdResult>(call.reg(s2))->surface);
     call.leave(v0, call.reg(a0) - 0x1388);
     call.leave(v0, call.reg64(v0) < 0x5aull);
     call.move(a1, a0);
     if (call.reg64(v0) == 0)
         goto L_1b701c;
-    call.write<uint8_t>(call.reg(s2) + 0x30, 0);
+    as<HdResult>(call.reg(s2))->hit = 0;
 L_1b701c:
     call.leave64(v1, call.reg64(a0) & 0xffffull);
     call.leave(v0, 0xb);
@@ -2059,7 +2063,7 @@ L_1b701c:
             goto L_1b703c;
     }
 L_1b7034:
-    call.write<uint8_t>(call.reg(s2) + 0x30, 0);
+    as<HdResult>(call.reg(s2))->hit = 0;
     call.leave(v0, call.reg(a1) - 0xbb8);
 L_1b703c:
     call.leave(v0, call.reg64(v0) < 0x3e8ull);
@@ -2194,23 +2198,23 @@ afterMathfSubVector:
     call.leave(a3, call.read<uint32_t>(call.reg(v0) + 0x20b0));
     call.leave(a0, sdata->interactives);
     call.leave(a2, as<Weapon>(call.reg(s0))->damage);
-    call.leave(t0, call.read<uint16_t>(call.reg(s2) + 0x2c));
+    call.leave(t0, as<HdResult>(call.reg(s2))->handle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit))
         return;
 afterDispatchHit:
-    call.write<uint8_t>(call.reg(s2) + 0x30, 0);
+    as<HdResult>(call.reg(s2))->hit = 0;
     goto L_1b7148;
 L_1b7130:
     call.leave(a0, sdata->interactives);
     call.leave(a2, as<Weapon>(call.reg(s0))->damage);
     call.leave(a3, 0);
-    call.leave(t0, call.read<uint16_t>(call.reg(s2) + 0x2c));
+    call.leave(t0, as<HdResult>(call.reg(s2))->handle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit2))
         return;
 afterDispatchHit2:
-    call.write<uint8_t>(call.reg(s2) + 0x30, 0);
+    as<HdResult>(call.reg(s2))->hit = 0;
 L_1b7148:
-    call.leave(a0, call.read<uint16_t>(call.reg(s2) + 0x2e));
+    call.leave(a0, as<HdResult>(call.reg(s2))->surface);
     call.leave(v0, 0x1964);
 L_1b7150:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
@@ -2241,7 +2245,7 @@ afterMathfSubVector2:
     call.leave(a3, call.read<uint32_t>(call.reg(v0) + 0x20b0));
     call.leave(a0, sdata->interactives);
     call.leave(a2, as<Weapon>(call.reg(s0))->damage);
-    call.leave(t0, call.read<uint16_t>(call.reg(s2) + 0x2c));
+    call.leave(t0, as<HdResult>(call.reg(s2))->handle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit3))
         return;
 afterDispatchHit3:
@@ -2251,7 +2255,7 @@ L_1b71b8:
     call.leave(a0, sdata->interactives);
     call.leave(a2, as<Weapon>(call.reg(s0))->damage);
     call.leave(a3, 0);
-    call.leave(t0, call.read<uint16_t>(call.reg(s2) + 0x2c));
+    call.leave(t0, as<HdResult>(call.reg(s2))->handle);
     if (call.callGuest(8, kDispatchHit, kAfterDispatchHit4))
         return;
 afterDispatchHit4:
@@ -2263,7 +2267,7 @@ L_1b71d0:
     call.leave(v0, as<Weapon>(call.reg(s0))->dropped);
     if (call.reg64(v0) == 0)
     {
-        call.write<uint8_t>(call.reg(s2) + 0x30, 0);
+        as<HdResult>(call.reg(s2))->hit = 0;
         goto L_1b71e8;
     }
 L_1b71e4:
@@ -4866,7 +4870,7 @@ shadow:
         call.leave(v0, as<Weapon>(call.reg(s0))->age);
         goto checkCharge;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x48));
+    call.leave(v0, as<Weapon>(call.reg(s0))->shadowSlot);
     call.leave(a2, 0);
     if (static_cast<int64_t>(call.reg64(v0)) < 0)
         goto charged;
@@ -4891,7 +4895,7 @@ ground:
 groundFound:
     call.leave(a0, as<Weapon>(call.reg(s0))->model);
 placeShadow:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x48));
+    call.leave(v1, as<Weapon>(call.reg(s0))->shadowSlot);
     call.leave64(v0, 0 | 0xafa8ull);
     call.leave(v0, call.reg(s1) + call.reg(v0));
     f[0] = call.read<uint32_t>(call.reg(a0) + 0x10);
@@ -8594,7 +8598,7 @@ TMB_ROUTINE(0x1b9798, "DetonateAtReticle__7WeaponsP6Weaponf", calls, none)
         if (c)
             goto satellite;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x48));
+    call.leave(v0, as<Weapon>(call.reg(s1))->shadowSlot);
     call.leave64(v1, 0 | 0xafa8ull);
     goto shadowCentre;
 satellite:
@@ -8643,7 +8647,7 @@ kind18:
         call.leave(v0, as<Weapon>(call.reg(s1))->model);
         goto modelCentre;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x48));
+    call.leave(v0, as<Weapon>(call.reg(s1))->shadowSlot);
     call.leave64(v1, 0 | 0xb010ull);
 shadowCentre:
     call.leave(v1, call.reg(a0) + call.reg(v1));
@@ -11115,7 +11119,7 @@ shockWaveShadow:
     }
     f[0] = as<Weapon>(call.reg(s0))->velocityZ;
     f[1] = call.read<uint32_t>(0x4fa394); // 0.01f
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x48));
+    call.leave(v0, as<Weapon>(call.reg(s0))->shadowSlot);
 dropZ:
     f[0] = bozo::fsub(ctx, f[0], f[1]);
     as<Weapon>(call.reg(s0))->velocityZ = f[0];
@@ -11146,7 +11150,7 @@ shadowHeightKnown:
     call.leave64(a0, 0 | 0xb010ull);
     if (!bozo::fcond(ctx))
         goto shadowHidden;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x48));
+    call.leave(v0, as<Weapon>(call.reg(s0))->shadowSlot);
     call.leave(a0, call.reg(s1) + call.reg(a0));
     call.leave(a1, 1);
     call.leave(v0, call.reg(v0) << 2);
@@ -11155,7 +11159,7 @@ shadowHeightKnown:
     call.leave(v0, call.reg(a0) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(a1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x48));
+    call.leave(v0, as<Weapon>(call.reg(s0))->shadowSlot);
     call.leave(v1, as<Weapon>(call.reg(s0))->model);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v0));
@@ -11170,7 +11174,7 @@ shadowHeightKnown:
     call.write<uint32_t>(call.reg(v0) + 0x18, f[0]);
     goto shadowDone;
 shadowHidden:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x48));
+    call.leave(v0, as<Weapon>(call.reg(s0))->shadowSlot);
     call.leave64(v1, 0 | 0xb010ull);
     call.leave(v1, call.reg(s1) + call.reg(v1));
     call.leave(v0, call.reg(v0) << 2);
@@ -14487,7 +14491,7 @@ gunNode:
     call.leave(v0, as<Vehicle>(call.reg(a1))->weaponAmmo[0]);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto gunNodeEmptyArgs;
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x24));
+    call.leave(a1, as<Weapons>(call.reg(s3))->machineGunAmmoNode);
     if (call.callGuest(8, kHierSetCsEpNode, kGunNodeLoaded)) return;
 gunNodeLoaded:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -14514,7 +14518,7 @@ doubleGun:
     call.leave(v1, call.reg(v1) << 1);
     f[0] = sdata->MACHINE_GUN_MPH;
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x24));
+    call.leave(a1, as<Weapons>(call.reg(s3))->machineGunAmmoNode);
     as<Weapon>(call.reg(s1))->kind = 0;
     as<Weapon>(call.reg(s1))->damage = call.reg(v1);
     as<Weapon>(call.reg(s1))->life = call.reg(a2);
@@ -14837,7 +14841,7 @@ gasCanMatrix:
     call.leave(v0, as<Weapon>(call.reg(s1))->owner);
     f[0] = call.read<uint32_t>(0x4fa530); // 0.523599f
     call.move(a0, v1);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x10));
+    call.leave(a1, as<Weapons>(call.reg(s3))->gasCanNode);
     call.write<uint32_t>(call.reg(v0) + 0x23ac, call.reg(s1));
     as<HierCsPool>(call.reg(v1))->roll = f[0];
     call.write<uint32_t>(call.reg(v0) + 0x23a8, call.reg(a2));
@@ -15210,7 +15214,7 @@ satAngles:
     if (call.callGuest(8, kMathfRotMatrixPH, kSatMatrix)) return;
 satMatrix:
     call.leave(v1, as<Weapon>(call.reg(s1))->owner);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x30));
+    call.leave(a1, as<Weapons>(call.reg(s3))->satelliteNode);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2384));
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     call.leave(v0, call.reg(v0) << 2);
@@ -15356,13 +15360,13 @@ zoomieFastRand:
 zoomieLevel2:
     if (call.reg64(v1) != call.reg64(v0))
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x34));
+        call.leave(a1, as<Weapons>(call.reg(s3))->zoomieNode);
         goto zoomieNodeArgs;
     }
     call.leave(v0, 3);
     as<Weapon>(call.reg(s1))->hugGround = 0;
     as<Weapon>(call.reg(s1))->damage = call.reg(v0);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x34));
+    call.leave(a1, as<Weapons>(call.reg(s3))->zoomieNode);
 zoomieNodeArgs:
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kZoomieNode)) return;
@@ -15451,7 +15455,7 @@ sawBladeAge:
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2504));
     as<Weapon>(call.reg(s1))->kindState = call.reg(v0);
 sawBladeNodeArgs:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x44));
+    call.leave(a1, as<Weapons>(call.reg(s3))->sawBladeNode);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kSawBladeNode)) return;
 sawBladeNode:
@@ -15608,7 +15612,7 @@ copSuvPoint:
 copSuvMode:
     as<Weapon>(call.reg(s1))->homingMode = call.reg(v0);
 copSuvNodeArgs:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x50));
+    call.leave(a1, as<Weapons>(call.reg(s3))->copSuvMissileNode);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kCopSuvNode)) return;
 copSuvNode:
@@ -15694,7 +15698,7 @@ spectrePointPitch:
     f[0] = bozo::fadd(ctx, f[0], f[1]);
     call.write<uint32_t>(call.reg(v0) + 0x60, f[0]);
 spectreNodeArgs:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x54));
+    call.leave(a1, as<Weapons>(call.reg(s3))->spectreNode);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kSpectreNode)) return;
 spectreNode:
@@ -15706,7 +15710,7 @@ spectreNode:
 kind16:
     call.leave(v0, 0x78);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x58));
+    call.leave(a1, as<Weapons>(call.reg(s3))->kind16Node);
     as<Weapon>(call.reg(s1))->damage = 0;
     as<Weapon>(call.reg(s1))->transFactor = 0;
     as<Weapon>(call.reg(s1))->homingFactor = 0;
@@ -15855,7 +15859,7 @@ wreckingBall:
     as<Weapon>(call.reg(s1))->velocityZ = f[1];
     if (call.callGuest(8, kGetWreckingBallReticle, kWreckingBallReticle)) return;
 wreckingBallReticle:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x80));
+    call.leave(a1, as<Weapons>(call.reg(s3))->wreckingBallNode);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kWreckingBallNode)) return;
 wreckingBallNode:
@@ -15906,7 +15910,7 @@ scytheMatrix:
     call.write<uint32_t>(call.reg(v1) + 0x64, f[0]);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
 scytheNodeArgs:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x68));
+    call.leave(a1, as<Weapons>(call.reg(s3))->scytheNode);
     if (call.callGuest(8, kHierSetCsEpNode, kScytheNode)) return;
 scytheNode:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -16163,7 +16167,7 @@ shadowPoint:
 shadowNodeArgs:
     call.leave(v0, as<Weapon>(call.reg(s1))->owner);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x64));
+    call.leave(a1, as<Weapons>(call.reg(s3))->shadowNode);
     call.write<uint32_t>(call.reg(v0) + 0x24d0, call.reg(s1));
     if (call.callGuest(8, kHierSetCsEpNode, kShadowNode)) return;
 shadowNode:
@@ -16204,7 +16208,7 @@ fireBallMode:
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
     if (call.reg64(v1) != call.reg64(a0))
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x7c));
+        call.leave(a1, as<Weapons>(call.reg(s3))->fireBallNode);
         goto fireBallNodeSet;
     }
     call.leave(v0, 8);
@@ -16264,7 +16268,7 @@ fireBallFreeHeading:
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(v0) + 0x68, f[1]);
 fireBallNodeArgs:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x7c));
+    call.leave(a1, as<Weapons>(call.reg(s3))->fireBallNode);
 fireBallNodeSet:
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kFireBallNode)) return;
@@ -16332,7 +16336,7 @@ freezePoint:
 freezeModeSet:
     as<Weapon>(call.reg(s1))->homingMode = call.reg(v0);
 freezeNodeArgs:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x38));
+    call.leave(a1, as<Weapons>(call.reg(s3))->freezeMissileNode);
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = call.reg(at);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
@@ -16393,7 +16397,7 @@ mineFlat:
         call.leave(a0, as<Weapon>(call.reg(s1))->model);
         goto mineNodeArgs;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x40));
+    call.leave(a1, as<Weapons>(call.reg(s3))->mineDoubledNode);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kMineNodeBig)) return;
 mineNodeBig:
@@ -16445,7 +16449,7 @@ rotorModeSet:
     as<Weapon>(call.reg(s1))->homingMode = call.reg(v0);
 rotorNodeArgs:
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x84));
+    call.leave(a1, as<Weapons>(call.reg(s3))->rotorBladeNode);
     if (call.callGuest(8, kHierSetCsEpNode, kRotorNode)) return;
 rotorNode:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -16492,7 +16496,7 @@ bossRicoAngles:
     call.leave(a0, call.reg(s1) + 0xd0);
     if (call.callGuest(8, kMathfRotMatrixPH, kBossRicoMatrix)) return;
 bossRicoMatrix:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x88));
+    call.leave(a1, as<Weapons>(call.reg(s3))->bossRicochetNode);
 ricoNodeArgs:
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kRicoNode)) return;

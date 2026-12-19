@@ -1,0 +1,8 @@
+# WeaponSound: a weapon's sounds (the game's class WeaponSound, a ProjectileSound plus the skill shot state; at Weapon +0x13c). Size 0x58: Weapon's next field (light) is at +0x194 = +0x13c + 0x58.
+instances 0 58 0
+member 0 ProjectileSound 1 base
+44 uint32_t skillShotState +0x44: cleared by initWeaponSound with +0x48; no reader seen
+48 uint32_t skillShotPlaying +0x48: set when the weapon 11 sound plays (activateWeaponSound, initWeaponSound)
+4c uint32_t skillShotVolume +0x4c: volume copied for weapon 11 (activateWeaponSound)
+50 uint32_t skillShotPan +0x50: pan copied for weapon 11 (activateWeaponSound)
+54 uint32_t skillShotCount +0x54: weapon 11 shots sooner than 60 fields apart (activateWeaponSound)

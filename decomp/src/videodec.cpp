@@ -8,11 +8,15 @@ using tmb::decomp::as;
 using tmb::decomp::records::GameData;
 using tmb::decomp::records::VideoDec;
 #include "tmb/decomp/routine.h"
+#include "records/SceMpegCbDataTimeStamp.h"
+#include "records/SceMpegCbDataError.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::SceMpegCbDataTimeStamp;
+using tmb::decomp::records::SceMpegCbDataError;
 
 // videoDecReset(VideoDec *)
 TMB_ROUTINE(0x1fe6c8, "videoDecReset__FP8VideoDec", leaf, v0)
@@ -814,7 +818,7 @@ TMB_ROUTINE(0x1feb70, "mpegError__FP7sceMpegP18sceMpegCbDataErrorPv", calls, non
     call.open64(0x10, {{ra, 0}});
     call.leave(a0, 0x500000);
     call.leave(a0, call.reg(a0) - 0x43a0);
-    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 4));
+    call.leave(a1, as<SceMpegCbDataError>(call.reg(a1))->errMessage);
     if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
 afterPrintf:
     call.leave(v0, 1);
@@ -956,8 +960,8 @@ afterViBufGetTs:
     call.leave64(a0, call.read<uint64_t>(call.sp()));
     call.leave(v0, 1);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 8));
-    call.write<uint64_t>(call.reg(s0) + 8, call.reg64(a0));
-    call.write<uint64_t>(call.reg(s0) + 0x10, call.reg64(v1));
+    as<SceMpegCbDataTimeStamp>(call.reg(s0))->pts = call.reg64(a0);
+    as<SceMpegCbDataTimeStamp>(call.reg(s0))->dts = call.reg64(v1);
     return finish();
 }
 TMB_RESUMES(0x1fec18, 0x1fec38u);

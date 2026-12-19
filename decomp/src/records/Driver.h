@@ -24,18 +24,18 @@ namespace tmb::decomp::records
         uint32_t prevTargetPosY;                 // +0x24 (float) see prevTargetPosX
         uint8_t pad2[0x18];
         uint32_t laneOffset;                     // +0x40 (float) side offset from the point: 17 * point width (+0x1c) * laneOffsetScale (driverGetOffsetFromPoint)
-        uint8_t pad3[0x4];
+        uint32_t laneOffsetAlong;                // +0x44 (float) y of the lane offset vector (laneOffset, this, 0): laneOffset less |leg angle| * laneOffset / (pi/2), the sign by the side (driverGetOffsetFromPoint)
         uint32_t headingToTarget;                // +0x48 (float) atan2 heading from the vehicle to targetPos (driverUpdatePointInfo)
         uint32_t distToTarget;                   // +0x4c (float) flat distance from the vehicle to targetPos (driverUpdatePointInfo)
         uint32_t nextLegLength;                  // +0x50 (float) flat distance from targetPos to the next point +0x208 (driverInitPointInfo)
         uint32_t distFromRoadCenter;             // +0x54 (float) signed distance off the road line (driverCalcDistFromRoadCenter)
         uint32_t legHeading;                     // +0x58 (float) heading of the current leg into targetPos (driverInitPointInfo; takes nextLegHeading in driverUpdateNextPoint)
         uint32_t nextLegHeading;                 // +0x5c (float) heading from targetPos to the next point (driverInitPointInfo)
-        uint8_t pad4[0x50];
+        uint8_t pad3[0x50];
         uint32_t vehicle;                        // +0xb0 Vehicle * this driver drives (driverInit)
         uint32_t targetVehicle;                  // +0xb4 Vehicle * hunted (driverSetPlayerToHunt)
         uint32_t attractorPoints;                // +0xb8 AttractorPoints * (word +0 the 0x20-byte point list) (driverInit)
-        uint8_t pad5[0xa4];
+        uint8_t pad4[0xa4];
         int32_t targetLeadPos;                   // +0x160 pointer to the target's lead position (target vehicle + 0x1f20) (driverSetPlayerToHunt; used by driverGetHuntNextPoint when huntLeadPos)
         uint32_t targetPos;                      // +0x164 pointer to the target's position (target cs + 0x10) (driverSetPlayerToHunt)
         uint32_t aimPos;                         // +0x168 pointer to the position being driven to: current point record (driverUpdateNextPoint) or targetPos (aiPerform, pickups)
@@ -43,7 +43,7 @@ namespace tmb::decomp::records
         uint32_t targetCs;                       // +0x170 target vehicle's cs (+0x2018) (driverSetPlayerToHunt; driverGetOffsetFromPoint, driverCalcLookahead)
         uint32_t vehicleCs;                      // +0x174 own vehicle's cs (+0x2018): position +0x10, heading +0x68 (driverInit)
         uint32_t losProbeOffset[4];              // +0x178
-        uint8_t pad6[0x4];
+        uint8_t pad5[0x4];
         uint32_t closestDistToPoint;             // +0x18c (float) smallest distToTarget on this leg (driverUpdate, driverUpdateNextPoint)
         uint32_t jumpCheckHeight;                // +0x190 (float) point z, or vehicle z - 1 when lower; jump taken when the car is under it (driverUpdateNextPoint, aiMoveBetweenPoints)
         uint32_t turnStartDist;                  // +0x194 (float) forward distance needed to make the coming turn, from the turn table (driverCalcNextPointTurn)
@@ -82,7 +82,7 @@ namespace tmb::decomp::records
         uint32_t offGroupTurns;                  // +0x218 count of turns while currentGroup differs from the point's group; at 4 a new point (aiTurn)
         uint32_t backtrackCount;                 // +0x21c times in a row nextPoint equalled prevPoint (driverGetNextPoint)
         uint32_t backtrackLimit;                 // +0x220 backtracks allowed (0 or 1 by level / vehicle kind) (driverInit; driverGetNextClosestPoint*)
-        uint8_t pad7[0x4];
+        uint8_t pad6[0x4];
         uint32_t modeTime;                       // +0x228 frame time since driverSetDrivingMode (driverUpdate, aiUpdateInputs; past 420 in aiBait*)
         uint32_t steerStrength;                  // +0x22c steering press strength, 100 = full (driverInit, driverSetDrivingMode, driverSmoothlyTurn)
         uint32_t turnFrames;                     // +0x230 frames spent turning; past 240 the turn ends (driverUpdate, driverIsVehicleDoneTurning)
@@ -112,7 +112,8 @@ namespace tmb::decomp::records
         uint32_t turnCalculated;                 // +0x290 set by driverCalcNextPointTurn, cleared by driverUpdateNextPoint
         uint32_t holdFire;                       // +0x294 "hold fire" by vehicle kind / game balance (aiUpdateAttack); also gates shortcuts (aiMoveBetweenPoints, driverGetPointInFrontOfVehicle)
         uint32_t losBothSidesBlocked;            // +0x298 side probes point opposite ways; a random side picked into +0x29c (driverCheckDrivingLOS, aiHuntUsingLOS)
-        uint8_t pad8[0x8];
+        uint32_t losRandomSide;                  // +0x29c side picked at random (mathfRand(0, 1) > 0) when both side probes point opposite ways (losBothSidesBlocked) (driverCheckDrivingLOS)
+        uint32_t lineDriving;                    // +0x2a0 line driving on: aiLineDrive runs (driverSetLineDriving sets it; clearing it restores turning; driverUpdate)
         union
         {
             uint32_t turnRight;                  // +0x2a4 turn direction, flipped when a turn stalls (driverIsVehicleDoneTurning); byte -> right press in aiUpdateInputs
@@ -124,7 +125,7 @@ namespace tmb::decomp::records
         uint32_t usingLaneOffset;                // +0x2a8 1 when targetPos is the lane offset, 0 when it leads the target (driverGetOffsetFromPoint)
         uint32_t huntLeadPos;                    // +0x2ac hunt toward targetLeadPos instead of targetPos, per character (aiInitDynamics; driverGetHuntNextPoint)
         uint32_t planePointPending;              // +0x2b0 point taken by driverGetNewPointThisSideOfPlane, cleared when reached (driverUpdate)
-        uint8_t pad9[0xc];
+        uint8_t pad7[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(Driver) == 0x2c0);
@@ -136,6 +137,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Driver, prevTargetPosX) == 0x20);
     static_assert(offsetof(Driver, prevTargetPosY) == 0x24);
     static_assert(offsetof(Driver, laneOffset) == 0x40);
+    static_assert(offsetof(Driver, laneOffsetAlong) == 0x44);
     static_assert(offsetof(Driver, headingToTarget) == 0x48);
     static_assert(offsetof(Driver, distToTarget) == 0x4c);
     static_assert(offsetof(Driver, nextLegLength) == 0x50);
@@ -219,6 +221,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(Driver, turnCalculated) == 0x290);
     static_assert(offsetof(Driver, holdFire) == 0x294);
     static_assert(offsetof(Driver, losBothSidesBlocked) == 0x298);
+    static_assert(offsetof(Driver, losRandomSide) == 0x29c);
+    static_assert(offsetof(Driver, lineDriving) == 0x2a0);
     static_assert(offsetof(Driver, turnRight) == 0x2a4);
     static_assert(offsetof(Driver, turnRightByte) == 0x2a4);
     static_assert(offsetof(Driver, usingLaneOffset) == 0x2a8);

@@ -1,0 +1,16 @@
+# Smashers: the junkyard car press (the game's class Smashers, at game + 0x162e90). Size 0x50: the Prison starts at game + 0x162ee0, and the SmasherSound (+0x44, 3 words) ends there.
+instances 0 50 0
+array 0 uint32_t cameraCars 4  # per camera slot (Vehicle +0x20c0): the caught car whose camera was detached (SmasherHit); InitBefore clears them
+array 10 uint32_t caughtCars 4  # the cars under the press (SmasherHit takes a free slot; smasherCheckForEscapedCars, SmasherCheck let them go)
+20 uint32_t anim1 first animation handle (anim 0x13ec id 4), 12 bytes (Init; SmasherCheck restarts it)
+24 uint32_t anim1Word1 first animation handle, second word
+28 uint32_t anim1Word2 first animation handle, third word
+2c uint32_t anim2 second animation handle (anim 0x13ec id 3), 12 bytes (Init; SmasherCheck starts it)
+30 uint32_t anim2Word1 second animation handle, second word
+34 uint32_t anim2Word2 second animation handle, third word
+38 uint32_t state press state 0..6 (Init 1 or 0; SmasherCheck, SmasherHit)
+3c uint32_t timer state timer in fields (Init 120; SmasherCheck counts it down)
+40 uint32_t hitId hit id 0x271b given to DispatchHit (Init; SmasherHit, smasherCheckForEscapedCars)
+44 uint32_t soundOpenHandle SmasherSound +0: opening loop sound handle (initSmasherSound, updateSmasherSound)
+48 uint32_t soundCloseHandle SmasherSound +4: closing loop sound handle (playSmasherClosing)
+4c uint32_t soundArmed SmasherSound +8: armed for the closing sound (playSmasherClosing, updateSmasherSound)

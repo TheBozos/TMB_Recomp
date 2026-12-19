@@ -19,6 +19,7 @@ namespace tmb::decomp::records
             struct
             {
                 int16_t keyCount;                // +0x0 key count (low halfword); read as a word for the after-end mode in bits 20..23 (+2 bits 0..3 the before-start mode)
+                uint16_t modes;                  // +0x2 before-start mode in bits 0..3 (< 5 tested; animationChannelEvaluate)
             };
         };
         uint16_t outputIndex;                    // +0x4 index into the output block's values
@@ -31,6 +32,7 @@ namespace tmb::decomp::records
     static_assert(sizeof(animchannel) == 0x1c);
     static_assert(offsetof(animchannel, keyCount) == 0x0);
     static_assert(offsetof(animchannel, value) == 0x0);
+    static_assert(offsetof(animchannel, modes) == 0x2);
     static_assert(offsetof(animchannel, outputIndex) == 0x4);
     static_assert(offsetof(animchannel, firstKeyTime) == 0x8);
     static_assert(offsetof(animchannel, firstKeyValue) == 0x18);

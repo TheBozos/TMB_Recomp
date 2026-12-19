@@ -1427,7 +1427,7 @@ TMB_ROUTINE(0x1cba48, "hdPunt__FP8_fvectorT0PA3_A3_fP20_hiercollisionvolume", ca
     call.leave(s0, 0);
     if (call.reg64(v0) == 0)
         goto faceZero;
-    call.leave(t0, call.read<uint16_t>((call.reg(s2) + 4)));
+    call.leave(t0, as<hiercollisionvolume>(call.reg(s2))->planeMask);
     call.leave(t2, 0);
     call.leave(a3, sdata->hdCsPtIndex);
     call.leave(s1, 0x520000);
@@ -1594,7 +1594,7 @@ fromStack:
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
     as<Vehicle>(call.reg(a0) - 0xb10)->hitResults[0].handle = call.reg(v0);
 kind:
-    call.leave(v1, call.read<uint8_t>((call.reg(s2) + 6)));
+    call.leave(v1, as<hiercollisionvolume>(call.reg(s2))->volumeKind);
     call.leave(v0, call.reg(a3) << 6);
     call.leave(v0, call.reg(v0) + call.reg(a2));
     as<Vehicle>(call.reg(v0) - 0xb10)->hitResults[0].volumeKind = call.reg(v1);
@@ -1787,7 +1787,7 @@ startAlong:
     f[2] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->x);
     f[4] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->y);
     f[5] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s4))->z);
-    call.leave(v0, call.read<uint16_t>((call.reg(s6) + 4)));
+    call.leave(v0, as<hiercollisionvolume>(call.reg(s6))->planeMask);
     sdata->hdStartPtOut = call.reg(v1);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> (call.reg(s7) & 31u)));
     f[6] = f[1] ^ 0x80000000;
@@ -2257,7 +2257,7 @@ weighed:
     call.leave(v1, as<animtransform>(call.reg(s1))->matrixIndex);
     call.leave(a0, as<HdCurStack>(call.reg(v0))->animInst);
     call.leave(v1, call.reg(v1) << 6);
-    call.leave(a1, call.read<uint16_t>((call.reg(s1) + 0xc0)));
+    call.leave(a1, as<animtransform>(call.reg(s1))->animated);
     call.leave(v0, as<animCharInstance>(call.reg(a0))->matrices);
     call.leave(s2, call.reg(v0) + call.reg(v1));
     if (call.reg64(a1) == 0)
@@ -6052,11 +6052,11 @@ node:
         return;
     }
 kind1Group:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v0, as<hierlod>(call.reg(s0))->boundsHalf);
     call.leave(a0, call.reg(s5) + 0x7a00);
     if (call.reg64(v0) == 0)
         goto popNode;
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 0xa)));
+    call.leave(v1, as<hierlod>(call.reg(s1))->testFlags);
     call.leave64(v0, call.reg64(v1) & 0x2ull);
     {
         const bool c = call.reg64(v0) == 0;
@@ -6089,7 +6089,7 @@ boundsTested:
     call.leave(a0, call.reg(s5) + 0x7a00);
     if (call.reg64(v0) == 0)
         goto popNode;
-    call.leave(a0, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(a0, as<hierlod>(call.reg(s1))->boundsHalf);
     call.leave(v1, 0xfffc0000);
     call.leave(a2, as<hiergroup>(call.reg(s1))->word);
     call.leave(v0, as<hiergroup>(call.reg(s1))->firstChild);
@@ -6152,7 +6152,7 @@ lodPicked:
     call.leave(a0, call.reg(s5) + 0x7a00);
     goto popNode;
 kind3Translation:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v0, as<hierlod>(call.reg(s0))->boundsHalf);
     call.leave(s0, call.reg(s7) + 0x7a10);
     if (call.reg64(v0) == 0)
         goto pop;
@@ -6163,7 +6163,7 @@ kind3Translation:
 translated:
     call.leave(v0, as<hiertranslate>(call.reg(s1))->firstChild);
     call.leave(v1, 0xfffc0000);
-    call.leave(a0, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(a0, as<hiertranslate>(call.reg(s1))->childCountHalf);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
     call.leave(a3, call.reg(a0) - 0x1);
     call.leave(a0, as<hiertranslate>(call.reg(s1))->word);
@@ -6258,7 +6258,7 @@ matrixPushed:
     call.leave(a1, as<hierrotate>(call.reg(s1))->firstChild);
     call.leave64(v0, 0 | 0xfffcull);
     call.leave64(v0, call.reg64(v0) << 16);
-    call.leave(a0, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(a0, as<hierrotate>(call.reg(s1))->childCountHalf);
     call.leave(v1, call.read<uint16_t>(sym::hdMatIdx));
     call.write<uint32_t>(call.sp() + 0x10, call.reg(a1));
     call.write<uint16_t>(call.reg(s2) + 0x28, call.reg(v1));
@@ -7200,7 +7200,7 @@ translationMaterial:
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
 translationChildren:
-    call.leave(v0, call.read<uint16_t>((call.reg(a2) + 8)));
+    call.leave(v0, as<hiertranslate>(call.reg(a2))->childCountHalf);
     call.leave(a0, 0x520000);
     if (call.reg64(v0) == 0)
         goto translationEmpty;
@@ -7285,7 +7285,7 @@ transformMaterial:
     call.leave64(v0, call.reg64(v1) & call.reg64(v0));
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint16_t>((call.reg(s2) + 8)));
+        call.leave(v0, as<hierrotate>(call.reg(s2))->childCountHalf);
         goto transformChildren;
     }
     call.leave64(v0, call.reg64(v1) << 25);
@@ -7298,7 +7298,7 @@ transformMaterial:
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(a0, call.reg64(a0) | call.reg64(v0));
     call.write<uint64_t>(call.reg(s4) + 0x28, call.reg64(a0));
-    call.leave(v0, call.read<uint16_t>((call.reg(s2) + 8)));
+    call.leave(v0, as<hierrotate>(call.reg(s2))->childCountHalf);
 transformChildren:
     call.leave(s0, call.reg(s3) + 1);
     if (call.reg64(v0) != 0)
@@ -7400,7 +7400,7 @@ kind31Material:
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     as<HdCurStack>(call.reg(a1))->nodeFields = call.reg64(v1);
 kind31Child:
-    call.leave(a1, call.read<uint8_t>((call.reg(a3) + 8)));
+    call.leave(a1, as<HierTableSwitch>(call.reg(a3))->choice);
     call.leave(v1, 0x14);
     call.leave(s0, call.reg(s3) + 1);
     call.leave(a2, as<HierGridCell>(call.reg(s6))->nodes);

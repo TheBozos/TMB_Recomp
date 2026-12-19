@@ -19,6 +19,7 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HdResult.h"
 #include "records/FVector.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -26,6 +27,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HdResult;
 using tmb::decomp::records::FVector;
 
 // SetDeathPOV__6Camerai
@@ -2209,7 +2211,7 @@ afterCameraIsValidLOSResult1:
     call.move(a1, s0);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x10);
+    f[0] = as<HdResult>(call.reg(s0))->normalX;
     call.leave(at, 0x41c80000); // 25.0f
     f[4] = call.reg(at);
     f[1] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->x);
@@ -2218,11 +2220,11 @@ afterMathfCopyVector2:
     f[3] = std::bit_cast<uint32_t>(as<FVector>(call.reg(s7) + 0x10)->z);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     as<FVector>(call.reg(s7) + 0x10)->x = std::bit_cast<float>(static_cast<uint32_t>(f[1]));
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x14);
+    f[0] = as<HdResult>(call.reg(s0))->normalY;
     f[0] = bozo::fmul(ctx, f[0], f[4]);
     f[2] = bozo::fadd(ctx, f[2], f[0]);
     as<FVector>(call.reg(s7) + 0x10)->y = std::bit_cast<float>(static_cast<uint32_t>(f[2]));
-    f[0] = call.read<uint32_t>(call.reg(s0) + 0x18);
+    f[0] = as<HdResult>(call.reg(s0))->normalZ;
     f[0] = bozo::fmul(ctx, f[0], f[4]);
     f[3] = bozo::fadd(ctx, f[3], f[0]);
     as<FVector>(call.reg(s7) + 0x10)->z = std::bit_cast<float>(static_cast<uint32_t>(f[3]));

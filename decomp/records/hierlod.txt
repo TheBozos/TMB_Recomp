@@ -10,3 +10,8 @@ instances 0 3c 0
 30 float range1Near LOD entry 1 near (lodNext walks the entries 0x10 at a time)
 34 float range1Far LOD entry 1 far
 38 uint32_t range1Child LOD entry 1 child; the fade target taken while blending two ranges
+view 8 uint16_t boundsHalf boundsWord read as a halfword by hdTraverse / hdcar (a group's child count +8, 0 skips)
+view a uint16_t testFlags bit 1 clear skips the node, bit 2 set passes without a test (hdTraverse, hdcar, hdhat)
+10 float centerX the lod's centre x (tdLodNode: squared distance to the td stack point; hierLodEC(node + 0x10))
+14 float centerY centre y
+18 float centerZ centre z

@@ -5,12 +5,16 @@
 using tmb::decomp::as;
 using tmb::decomp::records::TwistedMemoryCard;
 #include "tmb/decomp/routine.h"
+#include "records/TmGlobalMemCardData.h"
+#include "records/McStatus.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::TmGlobalMemCardData;
+using tmb::decomp::records::McStatus;
 
 // TwistedMemoryCard derives from MemoryCard (BozoEngine-side library code at 0x1dce68..): its first word is the last
 // operation's status (negative on failure), +0x8 the open file's handle (negative when the open failed), +0x6c set
@@ -208,7 +212,7 @@ TMB_ROUTINE(0x18bd68, "doesTwistedDirectoryExist__17TwistedMemoryCardR9_MCStatus
     {
         const uint32_t status = call.reg(v0);
         call.leave(v1, 1);
-        call.write<uint32_t>(call.reg(s2), status);
+        as<McStatus>(call.reg(s2))->status = status;
         if (call.reg64(v0) != 1)
         {
             call.leave(v0, 0);
@@ -263,7 +267,7 @@ TMB_ROUTINE(0x18bd68, "doesTwistedDirectoryExist__17TwistedMemoryCardR9_MCStatus
 found:
     call.leave(v1, 1);
     call.move(v0, s0);
-    call.write<uint32_t>(call.reg(s2), 1);
+    as<McStatus>(call.reg(s2))->status = 1;
     call.close64(0x690, {{ra, 0x680}, {s2, 0x670}, {s1, 0x660}, {s0, 0x650}});
 }
 TMB_RESUMES(0x18bd68, 0x18bd88u, 0x18bdb0u, 0x18bdc0u, 0x18bdd4u);
@@ -480,7 +484,7 @@ TMB_ROUTINE(0x18c4a8, "loadGlobalData__17TwistedMemoryCardP19TmGlobalMemCardData
             call.leave(v0, 0);
             goto out;
         }
-        const uint64_t header = call.read<uint64_t>(call.reg(s1));
+        const uint64_t header = as<TmGlobalMemCardData>(call.reg(s1))->header;
         const uint64_t version = (header & 0xfffc0000ull) ^ 0x4b00000ull;
         call.leave64(v1, version);
         call.leave(a0, 0x4b00000);
@@ -1496,7 +1500,7 @@ pathSlash:
     call.leave(a2, 0x2c);
     if (call.callGuest(8, kStrncat, kPathName)) return;
 pathName:
-    call.leave64(v1, call.read<uint64_t>(call.reg(s0)));
+    call.leave64(v1, as<TmGlobalMemCardData>(call.reg(s0))->header);
     call.leave(v0, 0xffffffff);
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v0, call.reg64(v0) | 0x3ull);
@@ -1509,7 +1513,7 @@ pathName:
     call.leave64(v1, call.reg64(v1) | call.reg64(a2));
     call.leave(a3, 1);
     call.leave(a2, 1);
-    call.write<uint64_t>(call.reg(s0), call.reg64(v1));
+    as<TmGlobalMemCardData>(call.reg(s0))->header = call.reg64(v1);
     if (call.callGuest(8, kMcOpen, kOldOpened)) return;
 oldOpened:
     call.leave(v0, as<TwistedMemoryCard>(call.reg(s1))->fd);
@@ -1524,7 +1528,7 @@ oldRead:
     call.leave(a2, 0xfffffffe);
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x30));
     call.leave(a3, 0xfffffffd);
-    call.leave64(a0, call.read<uint64_t>(call.reg(s0)));
+    call.leave64(a0, as<TmGlobalMemCardData>(call.reg(s0))->header);
     call.leave64(v0, call.reg64(a1) << 31);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave64(v1, call.reg64(v1) & 0x1ull);
@@ -1545,7 +1549,7 @@ oldRead:
     call.leave64(v1, call.reg64(a1) & 0xffffull);
     call.leave64(v0, call.reg64(v0) & 0xffffull);
     call.leave(v0, call.reg64(v0) < call.reg64(v1));
-    call.write<uint64_t>(call.reg(s0), call.reg64(a0));
+    as<TmGlobalMemCardData>(call.reg(s0))->header = call.reg64(a0);
     if (call.reg64(v0) == 0)
         goto masks;
     call.leave(v0, 0xfffc0000);
@@ -1553,7 +1557,7 @@ oldRead:
     call.leave64(v1, call.reg64(v1) << 2);
     call.leave64(v0, call.reg64(a0) & call.reg64(v0));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint64_t>(call.reg(s0), call.reg64(v0));
+    as<TmGlobalMemCardData>(call.reg(s0))->header = call.reg64(v0);
 masks:
     call.leave64(t4, call.read<uint64_t>(call.sp() + 0x70));
     call.leave(t3, 0);
@@ -1593,55 +1597,55 @@ mergeMasks:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     if (call.reg64(v0) == 0)
         goto bit33;
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x40));
+    call.leave64(v0, as<TmGlobalMemCardData>(call.reg(s0))->lockBits);
     call.leave64(v1, 0 | 0x8000ull);
     call.leave64(v1, call.reg64(v1) << 17);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(v0));
+    as<TmGlobalMemCardData>(call.reg(s0))->lockBits = call.reg64(v0);
 bit33:
     call.leave64(v0, call.reg64(t4) >> 33);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     if (call.reg64(v0) == 0)
         goto bit34;
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x40));
+    call.leave64(v0, as<TmGlobalMemCardData>(call.reg(s0))->lockBits);
     call.leave64(v1, 0 | 0x8000ull);
     call.leave64(v1, call.reg64(v1) << 18);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(v0));
+    as<TmGlobalMemCardData>(call.reg(s0))->lockBits = call.reg64(v0);
 bit34:
     call.leave64(v0, call.reg64(t4) >> 34);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     if (call.reg64(v0) == 0)
         goto bit35;
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x40));
+    call.leave64(v0, as<TmGlobalMemCardData>(call.reg(s0))->lockBits);
     call.leave64(v1, 0 | 0x8000ull);
     call.leave64(v1, call.reg64(v1) << 19);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(v0));
+    as<TmGlobalMemCardData>(call.reg(s0))->lockBits = call.reg64(v0);
 bit35:
     call.leave64(v0, call.reg64(t4) >> 35);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     if (call.reg64(v0) == 0)
         goto bit36;
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x40));
+    call.leave64(v0, as<TmGlobalMemCardData>(call.reg(s0))->lockBits);
     call.leave64(v1, 0 | 0x8000ull);
     call.leave64(v1, call.reg64(v1) << 20);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(v0));
+    as<TmGlobalMemCardData>(call.reg(s0))->lockBits = call.reg64(v0);
 bit36:
     call.leave64(v0, call.reg64(t4) >> 36);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     if (call.reg64(v0) == 0)
     {
-        call.leave64(a1, call.read<uint64_t>(call.reg(s0) + 0x40));
+        call.leave64(a1, as<TmGlobalMemCardData>(call.reg(s0))->lockBits);
         goto field37;
     }
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0) + 0x40));
+    call.leave64(v0, as<TmGlobalMemCardData>(call.reg(s0))->lockBits);
     call.leave64(v1, 0 | 0x8000ull);
     call.leave64(v1, call.reg64(v1) << 21);
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(v0));
-    call.leave64(a1, call.read<uint64_t>(call.reg(s0) + 0x40));
+    as<TmGlobalMemCardData>(call.reg(s0))->lockBits = call.reg64(v0);
+    call.leave64(a1, as<TmGlobalMemCardData>(call.reg(s0))->lockBits);
 field37:
     call.leave64(v0, call.reg64(t4) >> 37);
     call.leave(v1, 0x7f0000);
@@ -1659,7 +1663,7 @@ field37:
     call.move(a0, s1);
     call.leave64(v0, call.reg64(v0) << 37);
     call.leave64(a1, call.reg64(a1) | call.reg64(v0));
-    call.write<uint64_t>(call.reg(s0) + 0x40, call.reg64(a1));
+    as<TmGlobalMemCardData>(call.reg(s0))->lockBits = call.reg64(a1);
     if (call.callGuest(8, kMcClose, kOldClosed)) return;
 oldClosed:
     call.leave(v0, as<TwistedMemoryCard>(call.reg(s1))->result);
@@ -1669,7 +1673,7 @@ oldClosed:
     call.leave(v0, 0);
     goto done;
 noOldFile:
-    call.leave64(v0, call.read<uint64_t>(call.reg(s0)));
+    call.leave64(v0, as<TmGlobalMemCardData>(call.reg(s0))->header);
     call.leave(a0, 0xfffffffe);
     call.leave64(a2, call.reg64(s4) & 0x1ull);
     call.leave64(v1, call.reg64(s5) & 0x1ull);
@@ -1679,7 +1683,7 @@ noOldFile:
     call.leave64(v1, call.reg64(v1) << 1);
     call.leave64(v0, call.reg64(v0) & call.reg64(a1));
     call.leave64(v0, call.reg64(v0) | call.reg64(v1));
-    call.write<uint64_t>(call.reg(s0), call.reg64(v0));
+    as<TmGlobalMemCardData>(call.reg(s0))->header = call.reg64(v0);
     call.move(a0, s1);
 write:
     call.move(a1, sp);

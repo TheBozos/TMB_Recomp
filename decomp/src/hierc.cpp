@@ -30,12 +30,18 @@ using tmb::decomp::records::hierswitch;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/hiertranslate.h"
+#include "records/hierrotate.h"
+#include "records/HierStack.h"
 #include "records/hierlod.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::hiertranslate;
+using tmb::decomp::records::hierrotate;
+using tmb::decomp::records::HierStack;
 using tmb::decomp::records::hierlod;
 
 // hierSetKlod(float)
@@ -613,7 +619,7 @@ TMB_ROUTINE(0x1d3d58, "hierTranslateNode__FP14_hiertranslateP14_hierstackinfoP10
     call.open64(kFrame, {{s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x30}});
     call.move(s2, a3);
     call.move(s0, a0);
-    call.leave(v0, call.read<uint16_t>(call.reg(s0) + 8));
+    call.leave(v0, as<hiertranslate>(call.reg(s0))->childCountHalf);
     call.move(s1, a2);
     if (call.reg64(v0) == 0)
         goto done;
@@ -685,11 +691,11 @@ TMB_ROUTINE(0x1d3e00, "hierRotateNode__FP11_hierrotateP10_hierstackPP9_hierhead"
     call.open64(kFrame, {{s3, 0x30}, {s1, 0x10}, {s0, 0}, {ra, 0x40}, {s2, 0x20}});
     call.move(s3, a2);
     call.move(s1, a0);
-    call.leave(v0, call.read<uint16_t>(call.reg(s1) + 8));
+    call.leave(v0, as<hierrotate>(call.reg(s1))->childCountHalf);
     call.move(s0, a1);
     if (call.reg64(v0) == 0)
         goto done;
-    call.leave(a1, call.read<uint16_t>(call.reg(s0) + 0x10));
+    call.leave(a1, as<HierStack>(call.reg(s0))->matDepth);
     call.leave(a0, call.reg(s1) + 0x10);
     if (call.callGuest(8, kRotate, kRotated))
         return;
@@ -778,7 +784,7 @@ TMB_ROUTINE(0x1d3878, "hierGroupNode__FP10_hiergroupP10_hierstackPP9_hierheadi",
     call.move(s1, a1);
     if (call.reg64(v1) != call.reg64(v0))
         goto group;
-    call.leave(a0, call.read<uint16_t>(call.reg(s1) + 0x10));
+    call.leave(a0, as<HierStack>(call.reg(s1))->matDepth);
     if (call.callGuest(8, kGetMatStack, kGotMatrix))
         return;
 gotMatrix:
@@ -802,7 +808,7 @@ group:
         call.leave(v0, 0);
         if (!testable)
             goto done;
-        call.leave(a1, call.read<uint16_t>(call.reg(s1) + 0x10));
+        call.leave(a1, as<HierStack>(call.reg(s1))->matDepth);
         call.leave(a0, node + 0x10);
         if (call.callGuest(8, kFovTest, kTested))
             return;
@@ -3018,7 +3024,7 @@ rootPushed:
 nextNode:
     call.leave(s0, call.read<uint32_t>(call.sp() + 0x10));
 node:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<animtransform>(call.reg(s0))->word);
     call.leave64(v0, call.reg64(v0) & 0x3full);
     call.leave(v1, call.reg64(v0) < 0x20ull);
     call.move(s1, s0);
@@ -3142,8 +3148,8 @@ scaled:
 scaleChildren:
     call.leave(v0, 0x70000000);
     call.leave(v0, call.read<uint16_t>((call.reg(v0) + 0x10)));
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 8)));
-    call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2c));
+    call.leave(v1, as<animtransform>(call.reg(s1))->boundsHalf);
+    call.leave(a0, as<animtransform>(call.reg(s1))->word2c);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(at, 0x70000000); // the scratchpad
     call.write<uint16_t>(call.reg(at) + 0x10, call.reg(v0));

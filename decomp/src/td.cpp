@@ -288,8 +288,8 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     call.move(a3, a0);
     call.leave(v1, call.reg(v0) - 0x7b40);
     // tdCurStack;
-    f[4] = call.read<uint32_t>(call.reg(a3) + 0x10);
-    f[3] = call.read<uint32_t>(call.reg(a3) + 0x14);
+    f[4] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a3))->centerX);
+    f[3] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a3))->centerY);
     call.leave(sp, call.sp() - 0x10);
     f[1] = call.read<uint32_t>(call.reg(v1) + 4);
     call.leave(a2, 0);
@@ -299,7 +299,7 @@ TMB_ROUTINE(0x1eef40, "tdLodNode__FP8_hierlodPP9_hierhead", calls, none)
     f[0] = call.read<uint32_t>(call.reg(v1) + 8);
     f[2] = bozo::fsub(ctx, f[2], f[4]);
     call.leave(t0, as<hierlod>(call.reg(a3))->levelCount);
-    f[4] = call.read<uint32_t>(call.reg(a3) + 0x18);
+    f[4] = std::bit_cast<uint32_t>(as<hierlod>(call.reg(a3))->centerZ);
     f[5] = bozo::fmul(ctx, f[1], f[1]);
     call.write<uint32_t>(call.sp() + 4, f[1]);
     f[3] = bozo::fmul(ctx, f[2], f[2]);
@@ -438,7 +438,7 @@ checkWeight:
     call.leave(v1, as<animtransform>(call.reg(s1))->matrixIndex);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x20));
     call.leave(v1, call.reg(v1) << 6);
-    call.leave(a1, call.read<uint16_t>((call.reg(s1) + 0xc0)));
+    call.leave(a1, as<animtransform>(call.reg(s1))->animated);
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xc));
     call.leave(s2, call.reg(v0) + call.reg(v1));
     if (call.reg64(a1) == 0)

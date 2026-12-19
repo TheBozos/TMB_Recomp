@@ -27,12 +27,16 @@ using tmb::decomp::records::Vehicle;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/HierFogVolume.h"
+#include "records/BurnMan.h"
 #include "records/HierCsPool.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::HierFogVolume;
+using tmb::decomp::records::BurnMan;
 using tmb::decomp::records::HierCsPool;
 
 // GetCameraMaxHeight__7TheGameP8_fvector
@@ -3312,7 +3316,7 @@ burnMen:
     call.leave64(v0, call.reg64(v0) | 0xace0ull);
     call.leave(s0, call.reg(s4) + call.reg(v0));
 burnMan:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<BurnMan>(call.reg(s0))->active);
     if (call.reg64(v0) == 0)
     {
         call.leave(s1, call.reg(s1) - 0x1);
@@ -8457,7 +8461,7 @@ reverb:
         call.move(a1, s4);
         goto nextVolume;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 4));
+    call.leave(a0, as<HierFogVolume>(call.reg(a1))->color);
     call.move(a1, s5);
     if (call.callGuest(8, kGetLightVolWeight, kWeighed)) return;
 weighed:

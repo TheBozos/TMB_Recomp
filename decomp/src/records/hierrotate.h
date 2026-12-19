@@ -14,7 +14,14 @@ namespace tmb::decomp::records
     struct hierrotate
     {
         uint64_t headWords;                      // +0x0 node word (+0) and +4 read as one doubleword for the id fields (type 4)
-        uint32_t childCount;                     // +0x8 children of a matrix node (0 pops)
+        union
+        {
+            uint32_t childCount;                 // +0x8 children of a matrix node (0 pops)
+            struct
+            {
+                uint16_t childCountHalf;         // +0x8 childCount read as a halfword (hdTraverse, hdcar, hierRotateNode: +8 u16)
+            };
+        };
         uint8_t pad0[0x4];
         float m00;                               // +0x10 matrix row 0 (rows at +0x10, +0x20, +0x30; VU0 micro 0x670); attachAddTurbo copies the rows
         float m01;                               // +0x14 matrix row 0
@@ -38,6 +45,7 @@ namespace tmb::decomp::records
     static_assert(sizeof(hierrotate) == 0x54);
     static_assert(offsetof(hierrotate, headWords) == 0x0);
     static_assert(offsetof(hierrotate, childCount) == 0x8);
+    static_assert(offsetof(hierrotate, childCountHalf) == 0x8);
     static_assert(offsetof(hierrotate, m00) == 0x10);
     static_assert(offsetof(hierrotate, m01) == 0x14);
     static_assert(offsetof(hierrotate, m02) == 0x18);

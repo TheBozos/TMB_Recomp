@@ -9,12 +9,14 @@ using tmb::decomp::records::Combo;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
 #include "tmb/decomp/routine.h"
+#include "records/TireDat.h"
 #include "bozo/recomp.h"
 
 #include <cstdint>
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::TireDat;
 
 // void Vehicle::suspUpdateSuspension(void): the suspension's checks in turn: suspCheckSMC, suspCheckLanding,
 // suspCheckTireRotation, suspCheckPitchAndRoll, then suspCheckTireHeight (jumped to). s0 this.
@@ -897,7 +899,7 @@ tire:
     }
     f[0] = bozo::fsub(ctx, f[0], f[21]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
-    call.write<uint32_t>(call.reg(s0) + 0x84, f[0]);
+    as<TireDat>(call.reg(s0))->suspTravel = f[0];
     goto creepClamp;
 creepUp:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
@@ -1015,7 +1017,7 @@ decay:
     as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bumpDecay = f[0];
     if (!bozo::fcond(ctx))
         goto limitBounce;
-    call.write<uint32_t>(call.reg(s0) + 0x8c, 0);
+    as<TireDat>(call.reg(s0))->bumpDecay = 0;
 limitBounce:
     f[1] = as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].bounce;
     f[0] = as<Vehicle>(call.reg(s1))->suspTravelMax;
@@ -1035,7 +1037,7 @@ limitBounce:
     goto storeBounce;
     call.leave(s3, call.reg(s3) + 1);
 storeBounce:
-    call.write<uint32_t>(call.reg(s0) + 0x7c, f[0]);
+    as<TireDat>(call.reg(s0))->bounce = f[0];
     goto nextTire;
 halveBounce:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[20]));
@@ -1442,7 +1444,7 @@ L188424:
     call.leave(v0, as<Vehicle>(call.reg(s1))->vehicleKind);
     if (call.reg64(v0) != call.reg64(fp))
         goto L188498;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2470));
+    call.leave(v0, as<Vehicle>(call.reg(s1))->axleStance);
     if (call.reg64(v0) != call.reg64(s7))
         goto L188460;
     f[0] = call.read<uint32_t>(call.reg(s0) + 0x10);

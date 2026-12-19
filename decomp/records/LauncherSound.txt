@@ -1,0 +1,35 @@
+# LauncherSound: a vehicle launcher's weapon sounds (the game's class LauncherSound, at Launcher +0x6e0; initLauncherSound, updateLauncherSound, stopLauncherSounds). Size 0x90: AnimationSound follows at Launcher +0x770 = +0x6e0 + 0x90.
+instances 0 90 0
+0 uint32_t skillStamp +0x0: field count of the last skill weapon sound (activateWeaponSound 11/12); initLauncherSound stamps
+4 uint32_t chargerStamp +0x4: field count of the last weapon 17 sound; initLauncherSound stamps
+8 uint32_t rockStamp +0x8: field count of the last playRockSound (once per 3 fields)
+c uint32_t initZeroC +0xc: cleared by initLauncherSound; no reader seen
+10 uint32_t initZero10 +0x10: cleared by initLauncherSound; no reader seen
+14 uint32_t reticleLoop +0x14: skill reticle loop handle (triggerSkillReticleSound)
+18 uint32_t insideLoop +0x18: inside-reticle loop handle (triggerSkillSatReticleSound)
+1c uint32_t incomingLoop +0x1c: skill incoming loop handle (triggerSkillIncomingSound, terminateSkillIncomingSound)
+20 uint32_t chargeUpLoop +0x20: charger charge-up loop handle (triggerChargerSpecialChargeUpSound, playOverchargeSound)
+24 uint32_t overchargeLoop +0x24: charger overcharge loop handle (updateChargerSpecialOverchargeSound, playOverchargeSound)
+2c uint32_t tankCarTorchLoop +0x2c: tank car torch loop handle (updateTankCarTorchSound)
+30 uint32_t foldOutLoop +0x30: sweet tooth folding out handle (sound 5)
+34 uint32_t foldInLoop +0x34: sweet tooth folding in handle (sound 8)
+38 uint32_t foldInEmptyLoop +0x38: sweet tooth folding in outta ammo handle (sound 6)
+3c uint32_t minionTorchLoop +0x3c: minion torch loop handle (updateMinionTorchSound)
+40 uint32_t tankerTorchLoop +0x40: tanker torch loop handle (updateTankerTorchSound)
+44 uint32_t axleLoop +0x44: axle special loop handle (updateAxleSpecial, terminateAxleSpecial)
+48 uint32_t shockwaveA0 +0x48: axle shock wave pair A handle 0 (triggerAxleShockWaveSound, updateAxleShockWaveSound)
+4c uint32_t shockwaveA1 +0x4c: axle shock wave pair A handle 1
+50 uint32_t shockwaveB0 +0x50: axle shock wave pair B handle 0
+54 uint32_t shockwaveB1 +0x54: axle shock wave pair B handle 1
+5c uint32_t sweetSpecialLoop +0x5c: sweet tooth special loop, pitched by the fields since +0x88 (updateLauncherSound)
+60 uint32_t laserLoop +0x60: laser loop handle (startLaserSound, stopLaserSound)
+64 uint32_t gunLoop +0x64: kind 0xe0 special gun loop handle (updateHearseMachineGunSpecial)
+68 uint32_t derbyLoop +0x68: derby loop sound 4 handle (updateDerbySpecialSound)
+6c uint32_t derbyArcLoop +0x6c: derby loop sound 7 handle (updateDerbySpecialSound)
+70 uint32_t derbySpecialLoop +0x70: derby special loop sound 5 handle (updateDerbySpecialSound)
+74 uint32_t derbySpecialArcLoop +0x74: derby special loop sound 8 handle (updateDerbySpecialSound)
+7c uint32_t shockwaveAStamp +0x7c: start field of shock wave pair A (initLauncherSound, axle shock wave sounds)
+80 uint32_t shockwaveBStamp +0x80: start field of shock wave pair B
+84 uint32_t stamp84 +0x84: field count stamped by initLauncherSound; no reader seen
+88 uint32_t sweetSpecialStamp +0x88: field count of the last sweet tooth special fire (triggerSweetSpecialFireSound; updateLauncherSound)
+8c uint32_t launcher +0x8c: the Launcher* (initLauncherSound; updateLauncherSound)

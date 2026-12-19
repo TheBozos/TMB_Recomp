@@ -10,11 +10,15 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/AttractorPoints.h"
+#include "records/AttractPoint.h"
 #include "records/FVector.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::AttractorPoints;
+using tmb::decomp::records::AttractPoint;
 using tmb::decomp::records::FVector;
 
 // addOccupant__12AttractPointP7Vehicle
@@ -300,7 +304,7 @@ TMB_ROUTINE(0x108b60, "getNumOccupants__12AttractPoint", calls, v0)
     constexpr uint32_t kNext = 0x108b70;
     if (call.from == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xc));
+        call.leave(v1, as<AttractPoint>(call.reg(a0))->occupants);
         call.leave(v0, 0);
         if (call.reg64(v1) == 0)
             return;
@@ -394,7 +398,7 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
     case 0:
         call.open64(0x20, {{s0, 0}, {ra, 0x10}});
         call.move(s0, a0);
-        call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(a0, as<AttractorPoints>(call.reg(s0))->points);
         if (call.callGuest(8, kCountPoints, kCounted))
             return;
         [[fallthrough]];
@@ -429,7 +433,7 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
             call.write<uint32_t>(call.reg(a3), call.reg(a2));
             call.leave(v1, call.reg(v1) + call.reg(a1));
             call.write<uint32_t>(call.reg(a0), call.reg(v1));
-            call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x250));
+            call.leave(v0, as<AttractorPoints>(call.reg(s0))->numGroups);
             const bool more = static_cast<int32_t>(call.reg(t0)) < static_cast<int32_t>(call.reg(v0));
             call.leave(v0, more);
             call.leave(v1, kHigh);
@@ -444,11 +448,11 @@ TMB_ROUTINE(0x108bb0, "attractInitAfterDbLoad__15AttractorPoints", calls, none)
     default:
         return;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, as<AttractorPoints>(call.reg(s0))->startPoints);
     if (call.callGuest(8, kCountStartPoints, kStartsCounted))
         return;
 counted:
-    call.write<uint32_t>(call.reg(s0) + 0x24c, call.reg(v0));
+    as<AttractorPoints>(call.reg(s0))->numStartPoints = call.reg(v0);
     call.move(a0, s0);
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
     call.jumpGuest(kClearTaken);
@@ -790,7 +794,7 @@ TMB_ROUTINE(0x109ae8, "attractGetNumGroupsFromPlayer__15AttractorPointsiP8_fvect
     if (call.reg64(a1) == 0)
         goto count;
     {
-        const int64_t groups = static_cast<int32_t>(call.read<uint32_t>(call.reg(s1) + 0x250));
+        const int64_t groups = static_cast<int32_t>(as<AttractorPoints>(call.reg(s1))->numGroups);
         const bool inRange = static_cast<int64_t>(call.reg64(s0)) < groups;
         call.move(v0, s2);
         if (!inRange)
@@ -1276,7 +1280,7 @@ notNearer:
     call.leave(t3, as<TheGame>(call.reg(s2) - 0x155290)->attractNumPoints);
     goto advance;
 noLinks:
-    call.leave(t3, call.read<uint32_t>(call.reg(s2) + 0x248));
+    call.leave(t3, as<AttractorPoints>(call.reg(s2))->numPoints);
     call.leave(t2, call.reg(s0) + 0x20);
 skipPoint:
     call.leave(t1, call.reg(s1) + 1);
@@ -1494,7 +1498,7 @@ twoOrMore:
     call.leave(a2, 3);
     goto pick;
 manyPlayers:
-    call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x24c));
+    call.leave(a2, as<AttractorPoints>(call.reg(s0))->numStartPoints);
     call.leave(a1, 4);
     call.leave(a2, call.reg(a2) - 0x1);
 pick:
@@ -1774,20 +1778,20 @@ drawAfterClear:
     call.move(s0, v0);
     goto result;
 singleEntry:
-    call.leave(a1, call.read<uint32_t>(call.reg(s4) + 0x248));
+    call.leave(a1, as<AttractorPoints>(call.reg(s4))->numPoints);
     call.move(s0, s3);
     if (static_cast<int64_t>(call.reg64(a1)) <= 0)
         goto noPoints;
     call.leave(a0, 0);
     if (call.callGuest(8, kMathfRand, kPointDrawn)) return;
 pointDrawn:
-    call.leave(a0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(a0, as<AttractorPoints>(call.reg(s4))->startPoints);
     call.leave(v1, call.reg(s0) << 2);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.write<uint16_t>(call.reg(v1), call.reg(v0));
     goto result;
 noPoints:
-    call.leave(v0, call.read<uint32_t>(call.reg(s4) + 4));
+    call.leave(v0, as<AttractorPoints>(call.reg(s4))->startPoints);
     call.leave(v1, call.reg(s0) << 2);
     call.leave(a0, 0xffffffff);
     call.leave(v1, call.reg(v1) + call.reg(v0));

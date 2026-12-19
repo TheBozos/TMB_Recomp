@@ -145,3 +145,4 @@ ac uint32_t initClearedAc cleared by InitLauncher (between fireBackwardTimer +0x
 6ec uint32_t soundLoopC LauncherSound +0xc: cleared by initLauncherSound (between the stamps and the loop handles); no reader seen
 6f0 uint32_t soundLoop10 LauncherSound +0x10: cleared by initLauncherSound; no reader seen
 764 uint32_t soundStamp84 LauncherSound +0x84: field count stamped by initLauncherSound (after the shock wave stamps +0x7c/+0x80); no reader seen
+330 uint32_t axleSpecialState launcher +0x330; axle (kind 0x160): 2 while the special's animation runs, reversed and cleared at its end; cleared by InitLauncher

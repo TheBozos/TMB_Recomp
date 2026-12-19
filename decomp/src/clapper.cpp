@@ -7,6 +7,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/HdResult.h"
 #include "records/Vehicle.h"
 #include "bozo/recomp.h"
 
@@ -14,6 +15,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::HdResult;
 using tmb::decomp::records::Vehicle;
 
 // void Clappers::InitBefore(): clears +0x40, +0x4c and +0x58, then the four words +0x2c down to +0x20, then +0x3c
@@ -622,7 +624,7 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     call.leave(s5, 0);
     if (call.reg64(v0) != 0)
         goto result;
-    f[0] = call.read<uint32_t>(call.reg(a1) + 0x18);
+    f[0] = as<HdResult>(call.reg(a1))->normalZ;
     f[21] = call.read<uint32_t>(0x4f7768); // 0.3f
     f[0] = f[0] & 0x7FFFFFFFu;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[21]));
@@ -634,14 +636,14 @@ TMB_ROUTINE(0x1156c0, "ClapperHit__8ClappersP9_hdResultP7Vehicle", calls, none)
     call.move(s4, s3);
     if (call.reg64(v0) != 0)
         goto result;
-    call.leave(v1, call.read<uint16_t>((call.reg(a1) + 0x2e)));
+    call.leave(v1, as<HdResult>(call.reg(a1))->surface);
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x70));
-    f[2] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    f[2] = as<HdResult>(call.reg(a1))->normalX;
     if (call.reg64(v1) != call.reg64(v0))
         goto otherSide;
     call.leave(s4, 0);
     f[12] = call.read<uint32_t>(call.reg(s1) + 0x5c);
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x14);
+    f[1] = as<HdResult>(call.reg(a1))->normalY;
     f[0] = call.read<uint32_t>(call.reg(s1) + 0x60);
     f[12] = bozo::fsub(ctx, f[2], f[12]);
     f[20] = bozo::fsub(ctx, f[1], f[0]);

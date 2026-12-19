@@ -51,3 +51,4 @@ array 148 uint8_t slotName 32  # the slot's name, sprintf'd by reset ("MEMORY CA
 18d uint8_t promptText25 byte 0x25 of the prompt text (loop copy, the terminator)
 1e8 uint32_t promptWithBack prompt has the BACK button (set by loop, cleared by setButtonPrompt; showButtonPrompt pov 0x50)
 1ec uint32_t vsyncCallbackInstalled set once the vsync callback iFlipBufferCB is installed (loop)
+c4 uint32_t gameLoaded set 1 when selectGame loaded the chosen save into the shell and game (sp and coop); cleared by doStandardAccessChecks' selection restores and the port screen (selectPort); no reader seen

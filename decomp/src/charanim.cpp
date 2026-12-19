@@ -268,7 +268,7 @@ checkWeight:
     call.leave(v0, as<animtransform>(call.reg(s1))->matrixIndex);
     call.leave(a0, as<animCharInstance>(call.reg(s4))->matrices);
     call.leave(v0, call.reg(v0) << 6);
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 0xc0)));
+    call.leave(v1, as<animtransform>(call.reg(s1))->animated);
     call.leave(s0, call.reg(a0) + call.reg(v0));
     if (call.reg64(v1) == 0)
         goto afterMathfAddVector1;
@@ -499,7 +499,7 @@ afterMathfCopyMatrix3:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix7)) return;
 afterMathfMulMatrix7:
-    call.leave(a1, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(a1, as<animtransform>(call.reg(s1))->boundsHalf);
     {
         const bool c = call.reg64(a1) == 0;
         call.leave(a1, call.reg(a1) << 16);
@@ -547,7 +547,7 @@ afterMathfMulMatrix8:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix9)) return;
 afterMathfMulMatrix9:
-    call.leave(a1, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(a1, as<animtransform>(call.reg(s1))->boundsHalf);
     {
         const bool c = call.reg64(a1) == 0;
         call.leave(a1, call.reg(a1) << 16);
@@ -587,7 +587,7 @@ afterMathfMulMatrix10:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix11)) return;
 afterMathfMulMatrix11:
-    call.leave(a1, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(a1, as<animtransform>(call.reg(s1))->boundsHalf);
     {
         const bool c = call.reg64(a1) == 0;
         call.leave(a1, call.reg(a1) << 16);

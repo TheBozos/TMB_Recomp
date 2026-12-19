@@ -4776,7 +4776,7 @@ listFull:
     call.leave(v0, 0x680000);
     call.leave(v0, call.reg(v0) + 0x7f00);
     // fx;
-    call.leave(a0, call.read<uint16_t>((call.reg(s2) + 0x30)));
+    call.leave(a0, as<HierParticleEmitter>(call.reg(s2))->fxD76);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[20], f[0]));
     call.leave(s1, call.reg(v1) + call.reg(v0));
     as<Fx>(call.reg(s1))->life = call.reg(a0);
@@ -4788,7 +4788,7 @@ lifeSet:
     call.leave(a1, 0xfe);
     if (call.reg64(v0) == 0)
         goto spin;
-    call.leave(a0, call.read<uint16_t>((call.reg(s2) + 0x3c)));
+    call.leave(a0, as<HierParticleEmitter>(call.reg(s2))->colorCycleHalf);
     call.leave(v1, as<Fx>(call.reg(s1))->colorCount);
     call.leave(t0, 1);
     call.leave(v0, call.reg(a0) << 16);
@@ -4908,7 +4908,7 @@ checkE54:
         call.leave(v0, as<HierParticleEmitter>(call.reg(s2))->count16);
         goto checkE34;
     }
-    call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0x54)));
+    call.leave(v0, as<HierParticleEmitter>(call.reg(s2))->fxE28Half);
     as<Fx>(call.reg(s1))->growAge = call.reg(v0);
     call.leave(v0, as<HierParticleEmitter>(call.reg(s2))->count16);
 checkE34:
@@ -4917,7 +4917,7 @@ checkE34:
         call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(call.reg(s1))->life)));
         goto checkLife;
     }
-    call.leave(v0, call.read<uint16_t>((call.reg(s2) + 0x34)));
+    call.leave(v0, as<HierParticleEmitter>(call.reg(s2))->count16Half);
     as<Fx>(call.reg(s1))->startDelay = call.reg(v0);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(as<Fx>(call.reg(s1))->life)));
 checkLife:
@@ -10616,11 +10616,11 @@ colorRgb:
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     call.write<uint32_t>(call.reg(a3), f[0]);
-    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 1)));
+    call.leave(v0, as<ParticleColor>(call.reg(a2))->green);
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     call.write<uint32_t>(call.reg(a3) + 4, f[0]);
-    call.leave(v0, call.read<uint8_t>((call.reg(a2) + 2)));
+    call.leave(v0, as<ParticleColor>(call.reg(a2))->blue);
     f[0] = call.reg(v0);
     f[0] = bozo::ps2f::fromInt(f[0]);
     call.write<uint32_t>(call.reg(a3) + 8, f[0]);

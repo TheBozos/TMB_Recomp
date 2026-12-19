@@ -1,0 +1,15 @@
+# BspResult: a bsp segment test result (the game's class _bspresult): bspVecTest / bspTestChild write the first crossing into solid space. Size 0x30: the end of the last field (+0x2e), no constructor or stride found.
+instances 0 30 0
+0 uint32_t pointX (float) the crossing point m x (+0..+0xc written as two doublewords)
+4 uint32_t pointY (float) crossing point y
+8 uint32_t pointZ (float) crossing point z
+c uint32_t pointW (float) crossing point w
+10 uint32_t planeX (float) the crossed plane's normal x
+14 uint32_t planeY (float) plane normal y
+18 uint32_t planeZ (float) plane normal z
+20 uint32_t planeD (float) plane distance d
+24 uint32_t distAfter (float) d1, the far end's signed distance to the plane
+28 uint16_t hit (int16_t) 1 when the segment crosses into solid (0x200) space, else 0 (terrainGetQuickHAT2 tests it)
+2a uint16_t contents leaf contents stored with no crossing
+2c uint16_t entryContents the contents entered (swapped with exitContents for a crossing from the back)
+2e uint16_t exitContents the contents left (bspPointTest of node +8, or the back contents)

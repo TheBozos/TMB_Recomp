@@ -20,7 +20,15 @@ namespace tmb::decomp::records
         uint32_t outMatrices;                    // +0x10 the instance's matrices (+0xc)
         uint32_t startField;                     // +0x14 field count the time is measured from (timerGetFieldCount); while paused, the fields elapsed
         float baseTime;                          // +0x18 time at startField
-        float rate;                              // +0x1c playback speed (negative = reverse)
+        union
+        {
+            float rate;                          // +0x1c playback speed (negative = reverse)
+            struct
+            {
+                uint8_t vpad0[0x2];
+                uint16_t transitionFlag;         // +0x1e rate's high halfword: a type 0x22 transition node gets +0x1e = 1 (animationTransitionInto)
+            };
+        };
         float playTime;                          // +0x20 animationCalculatePlayTime result
         uint32_t pausedFields;                   // +0x24 fields elapsed when paused (0 when started)
         uint8_t running;                         // +0x28 non-zero while playing
@@ -38,6 +46,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(animControlNode, startField) == 0x14);
     static_assert(offsetof(animControlNode, baseTime) == 0x18);
     static_assert(offsetof(animControlNode, rate) == 0x1c);
+    static_assert(offsetof(animControlNode, transitionFlag) == 0x1e);
     static_assert(offsetof(animControlNode, playTime) == 0x20);
     static_assert(offsetof(animControlNode, pausedFields) == 0x24);
     static_assert(offsetof(animControlNode, running) == 0x28);

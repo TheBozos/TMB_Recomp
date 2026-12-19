@@ -18,16 +18,31 @@ namespace tmb::decomp::records
             uint64_t headWords;                  // +0x0 node word (+0) and +4 as one doubleword for the id fields (type 17)
             struct
             {
-                uint8_t vpad0[0x4];
+                uint32_t word;                   // +0x0 the node word alone (hdTraverse: id bits 18..31 tested with 0xfffc0000)
                 int16_t childCountLow;           // +0x4 childCount as skeletonTraverse reads it (a halfword)
             };
             struct
             {
-                uint8_t vpad1[0x4];
+                uint8_t vpad0[0x4];
                 uint32_t childCount;             // +0x4 children count (pushed from +0xd0, count - 1)
             };
         };
-        uint32_t boundsWord;                     // +0x8 non-zero replaces the traversal's bounds word
+        union
+        {
+            uint32_t boundsWord;                 // +0x8 non-zero replaces the traversal's bounds word
+            struct
+            {
+                uint16_t boundsHalf;             // +0x8 bounds word's low halfword, read alone by the generic node walks (dbsTraverse, skeletonTraverse, hdTraverse: another node type's child count +8)
+                uint16_t boundsHalf2;            // +0xa its halfword +2 (dbsTraverse group: g_dbsDisableNodeMask & +0xa; hdTraverse flags)
+            };
+            struct
+            {
+                uint8_t vpad1[0x1];
+                uint8_t boundsByte1;             // +0x9 its byte +1 (dbsTraverse)
+                uint8_t vpad2[0x1];
+                uint8_t boundsByte3;             // +0xb its byte +3 (dbsTraverse: a staged node's count +0xb)
+            };
+        };
         uint8_t pad0[0x4];
         int16_t weightChannel;                   // +0x10 channel holding the weight; -1 = weight 1.0
         int16_t angleChannel0;                   // +0x12 channel for angle +0x20 (negative: none)
@@ -40,17 +55,30 @@ namespace tmb::decomp::records
         float angle0;                            // +0x20 rotation angle refreshed from its channel, negated into mathfRotMatrixPRH
         float angle1;                            // +0x24 rotation angle 1
         float angle2;                            // +0x28 rotation angle 2
-        uint8_t pad2[0x4];
-        float translationX;                      // +0x30 translation refreshed from its channel, added to the matrix row 3
+        uint32_t word2c;                         // +0x2c read by hierTraverse (a scale node's first child, +0x2c)
+        union
+        {
+            float translationX;                  // +0x30 translation refreshed from its channel, added to the matrix row 3
+            struct
+            {
+                uint16_t translationXHalf;       // +0x30 translationX's low halfword, read alone by dbsTraverse (a character instance node's +0x30)
+                uint16_t translationXHalf2;      // +0x32 translationX's high halfword (dbsTraverse, +0x32)
+            };
+        };
         float translationY;                      // +0x34 translation y
         float translationZ;                      // +0x38 translation z
-        uint8_t pad3[0x84];
+        uint8_t pad2[0x4];
+        float preMatrix00;                       // +0x40 pre matrix (+0x40, flags bit 16) row 0 x; hdTraverse reads +0x40..+0x48 of a transform node (type 4) as the translation subtracted from the query
+        float preMatrix01;                       // +0x44 pre matrix row 0 y (hdTraverse: translation y)
+        float preMatrix02;                       // +0x48 pre matrix row 0 z (hdTraverse: translation z)
+        uint8_t pad3[0x74];
         union
         {
             uint64_t flags;                      // +0xc0 u16 +0xc0 animated flag; doubleword bits 16/17 select pre (+0x40) / post (+0x80) matrices
             struct
             {
-                uint8_t vpad2[0x4];
+                uint16_t animated;               // +0xc0 the u16 +0xc0 animated flag (charanim, hd, hdcar, hdhat, hdlos, td)
+                uint8_t vpad3[0x2];
                 uint32_t matrixIndex;            // +0xc4 index of its 0x40-byte matrix in the instance's matrices (animCharInstance +0xc)
             };
         };
@@ -60,9 +88,14 @@ namespace tmb::decomp::records
 #pragma pack(pop)
     static_assert(sizeof(animtransform) == 0xd0);
     static_assert(offsetof(animtransform, headWords) == 0x0);
+    static_assert(offsetof(animtransform, word) == 0x0);
     static_assert(offsetof(animtransform, childCount) == 0x4);
     static_assert(offsetof(animtransform, childCountLow) == 0x4);
+    static_assert(offsetof(animtransform, boundsHalf) == 0x8);
     static_assert(offsetof(animtransform, boundsWord) == 0x8);
+    static_assert(offsetof(animtransform, boundsByte1) == 0x9);
+    static_assert(offsetof(animtransform, boundsHalf2) == 0xa);
+    static_assert(offsetof(animtransform, boundsByte3) == 0xb);
     static_assert(offsetof(animtransform, weightChannel) == 0x10);
     static_assert(offsetof(animtransform, angleChannel0) == 0x12);
     static_assert(offsetof(animtransform, angleChannel1) == 0x14);
@@ -73,9 +106,16 @@ namespace tmb::decomp::records
     static_assert(offsetof(animtransform, angle0) == 0x20);
     static_assert(offsetof(animtransform, angle1) == 0x24);
     static_assert(offsetof(animtransform, angle2) == 0x28);
+    static_assert(offsetof(animtransform, word2c) == 0x2c);
     static_assert(offsetof(animtransform, translationX) == 0x30);
+    static_assert(offsetof(animtransform, translationXHalf) == 0x30);
+    static_assert(offsetof(animtransform, translationXHalf2) == 0x32);
     static_assert(offsetof(animtransform, translationY) == 0x34);
     static_assert(offsetof(animtransform, translationZ) == 0x38);
+    static_assert(offsetof(animtransform, preMatrix00) == 0x40);
+    static_assert(offsetof(animtransform, preMatrix01) == 0x44);
+    static_assert(offsetof(animtransform, preMatrix02) == 0x48);
+    static_assert(offsetof(animtransform, animated) == 0xc0);
     static_assert(offsetof(animtransform, flags) == 0xc0);
     static_assert(offsetof(animtransform, matrixIndex) == 0xc4);
     static_assert(offsetof(animtransform, firstChild) == 0xcc);

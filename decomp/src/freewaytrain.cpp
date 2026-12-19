@@ -5,10 +5,13 @@
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/FreewayTrainCar.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::FreewayTrainCar;
 
 // FreewayTrainCar::initBefore()
 TMB_ROUTINE(0x12e958, "initBefore__15FreewayTrainCar", leaf, none)
@@ -428,37 +431,37 @@ TMB_ROUTINE(0x12e8b0, "blowUpCar__15FreewayTrainCarP9_hierheadfP8_fvectori", cal
     call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
     call.leave(v0, 2);
     call.move(s0, a0);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x54));
+    call.leave(v1, as<FreewayTrainCar>(call.reg(s0))->state);
     call.move(s1, a3);
     if (call.reg64(v1) != call.reg64(v0))
         goto checkIdle;
-    call.write<uint32_t>(call.reg(s0) + 0x54, 0);
+    as<FreewayTrainCar>(call.reg(s0))->state = 0;
     call.leave(v1, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x58, 0);
+    as<FreewayTrainCar>(call.reg(s0))->frames = 0;
 checkIdle:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
     if (call.reg64(v1) != 0)
         goto done;
     call.leave(v1, 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
-    call.write<uint32_t>(call.reg(s0) + 0x54, call.reg(v1));
+    call.leave(v0, as<FreewayTrainCar>(call.reg(s0))->cs);
+    as<FreewayTrainCar>(call.reg(s0))->state = call.reg(v1);
     call.leave(a0, call.reg(s0) + 0x30);
     call.write<uint8_t>(call.reg(v0) + 8, call.reg(v1));
     call.leave(at, 0xbf800000); // -1.0f
     f[12] = call.reg(at);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<FreewayTrainCar>(call.reg(s0))->hier);
     call.write<uint8_t>(call.reg(v0) + 0xc, call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x5c));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s0))->node);
     call.leave(a1, call.reg(a1) + 0x20);
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
 afterMathfScaleVector:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0)));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x5c));
+    call.leave(a0, as<FreewayTrainCar>(call.reg(s0))->hier);
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s0))->node);
     call.leave(a0, call.reg(a0) + 0x10);
     call.leave(a1, call.reg(a1) + 0x30);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector)) return;
 afterMathfCopyVector:
-    call.write<uint32_t>(call.reg(s0) + 0x50, call.reg(s1));
+    as<FreewayTrainCar>(call.reg(s0))->carIndex = call.reg(s1);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x20));
 done:
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x10));
@@ -501,22 +504,22 @@ TMB_ROUTINE(0x12e968, "initAfter__15FreewayTrainCar", calls, none)
     }
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.move(s0, a0);
-    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s0))->hier);
     if (call.reg64(a1) != 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x5c));
+        call.leave(v1, as<FreewayTrainCar>(call.reg(s0))->node);
         goto haveHier;
     }
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    as<FreewayTrainCar>(call.reg(s0))->hier = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noHier;
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x5c));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s0))->hier);
+    call.leave(v1, as<FreewayTrainCar>(call.reg(s0))->node);
 haveHier:
     call.leave(a0, call.reg(s0) + 0x10);
     f[12] = 0;
@@ -524,14 +527,14 @@ haveHier:
     f[13] = f[12];
     f[14] = f[12];
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+    as<FreewayTrainCar>(call.reg(s0))->cs = call.reg(v0);
     call.write<uint8_t>(call.reg(a1) + 0xc, 0);
     call.write<uint32_t>(call.reg(a1), call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<FreewayTrainCar>(call.reg(s0))->hier);
     call.write<uint8_t>(call.reg(v0) + 0xd, 0);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector)) return;
 afterMathfSetFVector:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x5c));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s0))->node);
     call.leave(a0, call.reg(s0) + 0x20);
     call.leave(a1, call.reg(a1) + 0x30);
     finish();
@@ -590,8 +593,8 @@ TMB_ROUTINE(0x12e788, "finishExplosion__15FreewayTrainCarP8_fvectorb", calls, no
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
     call.move(s0, a2);
     f[20] = 0;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
-    call.write<uint32_t>(call.reg(s2) + 0x54, call.reg(v1));
+    call.leave(v0, as<FreewayTrainCar>(call.reg(s2))->hier);
+    as<FreewayTrainCar>(call.reg(s2))->state = call.reg(v1);
     f[12] = f[20];
     call.write<uint8_t>(call.reg(v0) + 0xc, 0);
     f[13] = f[20];
@@ -619,7 +622,7 @@ afterMathfScaleVector:
     call.leave(a2, 0);
     if (call.callGuest(8, kParticleCreateFx, kAfterParticleCreateFx)) return;
 afterParticleCreateFx:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 4));
+    call.leave(v0, as<FreewayTrainCar>(call.reg(s2))->cs);
     call.move(t0, s1);
     f[15] = call.read<uint32_t>(0x4f7ecc); // 0.02f
     f[13] = f[20];
@@ -744,18 +747,18 @@ TMB_ROUTINE(0x12e408, "update__15FreewayTrainCar", calls, none)
     call.write<uint32_t>(call.sp() + 0xc0, f[22]);
     call.write<uint32_t>(call.sp() + 0xb8, f[21]);
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x54));
+    call.leave(v1, as<FreewayTrainCar>(call.reg(s2))->state);
     call.leave(v0, 1);
     if (call.reg64(v1) != 0)
         goto checkBlown;
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x5c));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->node);
     call.leave(s0, call.reg(s2) + 0x20);
     call.leave(a0, call.reg(s2) + 0x10);
     call.move(a2, s0);
     call.leave(a1, call.reg(a1) + 0x30);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector)) return;
 afterMathfSubVector:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x5c));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->node);
     call.move(a0, s0);
     call.leave(a1, call.reg(a1) + 0x30);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector1)) return;
@@ -775,59 +778,59 @@ checkBlown:
     call.leave(s3, call.reg(s2) + 0x20);
     if (call.callGuest(8, kMathfScaleVector, kAfterMathfScaleVector)) return;
 afterMathfScaleVector:
-    call.leave(a2, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a2, as<FreewayTrainCar>(call.reg(s2))->hier);
     call.move(a1, s0);
     call.move(a0, s3);
     call.leave(a2, call.reg(a2) + 0x10);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector1)) return;
 afterMathfAddVector1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a0, as<FreewayTrainCar>(call.reg(s2))->hier);
     call.move(a2, s1);
     call.leave(a0, call.reg(a0) + 0x10);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector2)) return;
 afterMathfAddVector2:
-    f[5] = call.read<uint32_t>(call.reg(s2) + 0x18);
+    f[5] = as<FreewayTrainCar>(call.reg(s2))->velocityZ;
     call.leave(v1, 0x230000);
     f[1] = call.read<uint32_t>(0x4f7ec4); // 0.08f
     call.leave(v1, call.reg(v1) + 0x53c8);
     // g_zAccel;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x50));
+    call.leave(v0, as<FreewayTrainCar>(call.reg(s2))->carIndex);
     call.leave(a1, call.reg(s2) + 0x30);
     f[5] = bozo::fsub(ctx, f[5], f[1]);
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x30);
+    f[0] = as<FreewayTrainCar>(call.reg(s2))->rotX;
     call.leave(v0, call.reg(v0) << 2);
-    f[1] = call.read<uint32_t>(call.reg(s2) + 0x38);
+    f[1] = as<FreewayTrainCar>(call.reg(s2))->rotZ;
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    f[2] = call.read<uint32_t>(call.reg(s2) + 0x40);
-    call.write<uint32_t>(call.reg(s2) + 0x18, f[5]);
-    f[3] = call.read<uint32_t>(call.reg(s2) + 0x44);
+    f[2] = as<FreewayTrainCar>(call.reg(s2))->spinX;
+    as<FreewayTrainCar>(call.reg(s2))->velocityZ = f[5];
+    f[3] = as<FreewayTrainCar>(call.reg(s2))->spinZ;
     f[0] = bozo::fadd(ctx, f[0], f[2]);
     f[4] = call.read<uint32_t>(call.reg(v0));
     f[1] = bozo::fadd(ctx, f[1], f[3]);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a0, as<FreewayTrainCar>(call.reg(s2))->hier);
     f[5] = bozo::fadd(ctx, f[5], f[4]);
-    call.write<uint32_t>(call.reg(s2) + 0x30, f[0]);
+    as<FreewayTrainCar>(call.reg(s2))->rotX = f[0];
     call.leave(a0, call.reg(a0) + 0x20);
-    call.write<uint32_t>(call.reg(s2) + 0x38, f[1]);
-    call.write<uint32_t>(call.reg(s2) + 0x18, f[5]);
+    as<FreewayTrainCar>(call.reg(s2))->rotZ = f[1];
+    as<FreewayTrainCar>(call.reg(s2))->velocityZ = f[5];
     if (call.callGuest(8, kMathfRotMatrixPRH, kAfterMathfRotMatrixPRH)) return;
 afterMathfRotMatrixPRH:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x5c));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->node);
     call.move(a0, sp);
-    call.leave(a2, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a2, as<FreewayTrainCar>(call.reg(s2))->hier);
     call.leave(a1, call.reg(a1) + 0x40);
     call.leave(a2, call.reg(a2) + 0x20);
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix1)) return;
 afterMathfMulMatrix1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a0, as<FreewayTrainCar>(call.reg(s2))->hier);
     call.move(a1, sp);
-    call.leave(a2, call.read<uint32_t>(call.reg(s2) + 0x5c));
+    call.leave(a2, as<FreewayTrainCar>(call.reg(s2))->node);
     call.leave(a0, call.reg(a0) + 0x20);
     call.leave(a2, call.reg(a2) + 0x80);
     if (call.callGuest(8, kMathfMulMatrix, kAfterMathfMulMatrix2)) return;
 afterMathfMulMatrix2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->hier);
     call.leave(s0, call.sp() + 0x50);
     call.move(a0, s0);
     call.leave(a1, call.reg(a1) + 0x10);
@@ -841,11 +844,11 @@ afterMathfCopyVector2:
 afterMathfRandf1:
     f[1] = call.read<uint32_t>(call.sp() + 0x54);
     call.leave(v0, 0x230000);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x50));
+    call.leave(a0, as<FreewayTrainCar>(call.reg(s2))->carIndex);
     call.leave(v0, call.reg(v0) + 0x5380);
     // g_explodeWait;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x58));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->frames);
     call.leave(v1, call.reg(a0) << 2);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(a2, call.read<uint32_t>(call.reg(v0)));
@@ -853,7 +856,7 @@ afterMathfRandf1:
     if (call.reg64(a2) != call.reg64(a1))
         goto notExplodeFrame;
     call.leave(v0, 0x230000);
-    f[0] = call.read<uint32_t>(call.reg(s2) + 0x18);
+    f[0] = as<FreewayTrainCar>(call.reg(s2))->velocityZ;
     call.leave(v0, call.reg(v0) + 0x53b0);
     // g_zVel;
     f[21] = call.read<uint32_t>(0x4f7ec8); // 0.1f
@@ -865,29 +868,29 @@ afterMathfRandf1:
     f[13] = f[20];
     f[22] = 0;
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(s2) + 0x18, f[0]);
+    as<FreewayTrainCar>(call.reg(s2))->velocityZ = f[0];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf2)) return;
 afterMathfRandf2:
-    f[1] = call.read<uint32_t>(call.reg(s2) + 0x10);
+    f[1] = as<FreewayTrainCar>(call.reg(s2))->velocityX;
     f[12] = f[21];
     f[13] = f[20];
     f[1] = bozo::fadd(ctx, f[1], f[0]);
-    call.write<uint32_t>(call.reg(s2) + 0x10, f[1]);
+    as<FreewayTrainCar>(call.reg(s2))->velocityX = f[1];
     if (call.callGuest(8, kMathfRandf, kAfterMathfRandf3)) return;
 afterMathfRandf3:
-    f[1] = call.read<uint32_t>(call.reg(s2) + 0x14);
+    f[1] = as<FreewayTrainCar>(call.reg(s2))->velocityY;
     call.leave(v0, 0x230000);
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x50));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->carIndex);
     call.leave(v0, call.reg(v0) + 0x5330);
     // g_carDestRotates;
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.leave(a0, call.reg(s2) + 0x40);
     call.leave(a1, call.reg(a1) << 4);
     call.leave(a1, call.reg(a1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(s2) + 0x14, f[1]);
+    as<FreewayTrainCar>(call.reg(s2))->velocityY = f[1];
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector3)) return;
 afterMathfCopyVector3:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->hier);
     call.leave(t1, 0);
     call.leave(at, 0x40400000); // 3.0f
     f[12] = call.reg(at);
@@ -918,7 +921,7 @@ afterMathfRand1:
     call.leave(t0, 0x7d0);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound1)) return;
 afterPlayDestructibleSound1:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x58));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->frames);
     goto countFrame;
 notExplodeFrame:
     call.leave(s1, 0x230000);
@@ -941,7 +944,7 @@ afterMathfRand2:
     call.leave(v1, 0x14);
     if (call.reg64(v0) != call.reg64(v1))
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0x50));
+        call.leave(a0, as<FreewayTrainCar>(call.reg(s2))->carIndex);
         goto readCounter;
     }
     call.leave(at, 0x3f800000); // 1.0f
@@ -968,10 +971,10 @@ afterMathfRand3:
     call.leave(t0, 0x7d0);
     if (call.callGuest(8, kPlayDestructibleSound, kAfterPlayDestructibleSound2)) return;
 afterPlayDestructibleSound2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x58));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->frames);
     goto countFrame;
 readCounter:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x58));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->frames);
     call.leave(v1, call.reg(a0) << 2);
 checkEnd:
     call.leave(v0, call.reg(s1) + 0x5398);
@@ -988,10 +991,10 @@ checkEnd:
     call.leave(a2, 0);
     if (call.callGuest(8, kFinishExplosion, kAfterFinishExplosion)) return;
 afterFinishExplosion:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0x58));
+    call.leave(a1, as<FreewayTrainCar>(call.reg(s2))->frames);
 countFrame:
     call.leave(v0, call.reg(a1) + 1);
-    call.write<uint32_t>(call.reg(s2) + 0x58, call.reg(v0));
+    as<FreewayTrainCar>(call.reg(s2))->frames = call.reg(v0);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
 done:
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x90));

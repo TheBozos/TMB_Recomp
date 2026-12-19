@@ -1,0 +1,7 @@
+# PedAttractPoint: one pedestrian point of a ped group (the game's class PedAttractPoint), 0x20 bytes each from the group + 0x30 (AttractPed::getRandNeighbor: group + 0x30 + index * 0x20; PedPTool::readPointsFromDisk copies 32-byte points there).
+instances 0 20 0
+0 uint32_t x (float) position: the ped walks to it (mathfDist2Squared, runnerUpdateState)
+4 uint32_t y (float) see x
+10 uint64_t bits packed point data: bits 0..2 the peds using it, 3..5 the neighbour count, 6..10 the kind (2 turning, 1 kind one), bit 35 no turn, bit 40 forced next (attractped_stepPointCount, getRandNeighbor, runnerUpdateState)
+view 14 uint8_t forcedNext bits 32..39 of bits: index (in the ped group) of the point a kind-1 point with bit 40 sends peds to (runnerUpdateState)
+array 18 uint8_t neighbors 8  # neighbour point indexes in the ped group, neighbour count of them (getRandNeighbor)

@@ -1,0 +1,8 @@
+# QwData: one quadword of a DMA/GIF/VIF packet (the game's QwData, a 16-byte union of words / halfwords / floats): a DMA tag (word 0 tag, word 1 address, words 2/3 VIF codes), a GS register value, fog values.
+instances 0 10 0
+0 uint32_t word0 word 0: a DMA tag's id/qwc (0x50000000 call, texm), a texture's TEX0 low word (texmActivateTexture), or the fog's first value
+4 uint32_t word1 word 1: the DMA tag's address (texm: texture header + 0x10 & 0x0fffffff), TEX0's high word (2), or a fog value (fog: FogGetFogValues' +4)
+8 uint32_t word2 word 2: the first VIF code (0 in texm) or a fog value ((float) maxVal * fogFA + 8192 written by fog)
+c uint32_t word3 word 3: the second VIF code (0x11000000 FLUSH in texm) or a fog value (fog reads its +0xc)
+view 0 uint16_t half0 word0's low halfword: TEX0's base pointer, bits 14..15 kept (texmActivateTexture: (half & 0xc000) | base)
+view c uint16_t half6 word3's low halfword, read sign-tested by pktAddVu1Obj on its extra block (s5 +0xc)

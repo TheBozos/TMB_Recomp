@@ -1328,7 +1328,7 @@ afterVehicleInit:
     call.leave(v1, call.reg(a0) + call.reg(v1));
     as<Vehicle>(call.reg(s0))->fullCollisionTest = 0;
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x2090, 0);
+    as<Vehicle>(call.reg(s0))->lightState = 0;
     call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x248));
     call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x3dc8));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < static_cast<int64_t>(call.reg64(a1)));
@@ -1474,14 +1474,14 @@ afterInputGetInput1:
     call.leave(a0, 0x20);
     if (call.reg64(v0) == 0)
         goto checkLeft;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20f0));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->rightBlinkTimer);
     call.move(a0, s0);
     if (call.reg64(v0) == 0)
         goto afterFodderRightTurnSignal1;
     call.leave(a1, 0);
     if (call.callGuest(8, kFodderRightTurnSignal, kAfterFodderRightTurnSignal1)) return;
 afterFodderRightTurnSignal1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
     call.leave(a0, 0x2000);
     if (call.reg64(v0) != 0)
         goto checkBrake;
@@ -1497,17 +1497,17 @@ checkLeft:
 afterInputGetInput2:
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(s0) + 0x2128, 0);
+        as<Vehicle>(call.reg(s0))->blinking = 0;
         goto noBlinkerButton;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
     call.move(a0, s0);
     if (call.reg64(v0) == 0)
         goto afterFodderLeftTurnSignal2;
     call.leave(a1, 0);
     if (call.callGuest(8, kFodderLeftTurnSignal, kAfterFodderLeftTurnSignal2)) return;
 afterFodderLeftTurnSignal2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20f0));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->rightBlinkTimer);
     call.leave(a0, 0x2000);
     if (call.reg64(v0) != 0)
         goto checkBrake;
@@ -1532,7 +1532,7 @@ afterFodderBrakeLights:
     call.leave(a0, 0x1000);
     goto checkLightsOn;
 noBrake:
-    call.write<uint32_t>(call.reg(s0) + 0x212c, 0);
+    as<Vehicle>(call.reg(s0))->braking = 0;
     call.leave(a0, 0x1000);
 checkLightsOn:
     call.leave(a1, 1);
@@ -1596,7 +1596,7 @@ afterTimerGetFieldCount2:
     call.leave(v0, sdata->whichChild_796);
     if (call.reg64(a1) == call.reg64(s1))
         goto stepLeft;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->rightSignalSwitch);
     call.leave(v0, call.reg(v0) + 1);
     sdata->whichChild_796 = call.reg(v0);
     call.leave(v1, call.read<uint8_t>((call.reg(a0) + 0xb)));
@@ -1654,7 +1654,7 @@ afterHierSetSwitch3:
 showHeadlights:
     if (call.reg64(a0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
         goto blinkers;
     }
     call.leave(a1, sdata->whichChild_796);
@@ -1678,23 +1678,23 @@ checkRightSwitch:
     call.leave(v0, sdata->whichChild_796);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+        call.leave(a0, as<Vehicle>(call.reg(s0))->rightSignalSwitch);
         goto showRight;
     }
     call.leave(a0, as<Vehicle>(call.reg(s0))->headlightSwitch);
     if (call.reg64(a0) == 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+        call.leave(a0, as<Vehicle>(call.reg(s0))->rightSignalSwitch);
         goto showRight;
     }
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
 afterHierSetSwitch5:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->rightSignalSwitch);
 showRight:
     if (call.reg64(a0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
         goto blinkers;
     }
     call.leave(a1, sdata->whichChild_796);
@@ -1703,7 +1703,7 @@ afterHierSetSwitch6:
     as<Vehicle>(call.reg(s0))->flags478Byte1 = 0;
     if (call.reg64(s1) == 0)
         goto readBlinkers;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->rightSignalSwitch);
     call.leave(a0, 0x4e0000);
     call.leave(a1, sdata->whichChild_796);
     call.leave(a0, call.reg(a0) + 0x5178);
@@ -1711,12 +1711,12 @@ printChild:
     call.leave(a2, call.read<uint8_t>((call.reg(v0) + 0xb)));
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintBlinker)) return;
 afterPrintBlinker:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
     goto blinkers;
 checkLeftSwitch:
     if (call.reg64(a1) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
         goto blinkers;
     }
     call.leave(v0, sdata->whichChild_796);
@@ -1725,7 +1725,7 @@ checkLeftSwitch:
         call.leave(a0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
         goto showLeft;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x2038));
+    call.leave(a0, as<Vehicle>(call.reg(s0))->rightSignalSwitch);
     if (call.reg64(a0) == 0)
     {
         call.leave(a0, as<Vehicle>(call.reg(s0))->leftSignalSwitch);
@@ -1738,7 +1738,7 @@ afterHierSetSwitch7:
 showLeft:
     if (call.reg64(a0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
         goto blinkers;
     }
     call.leave(a1, sdata->whichChild_796);
@@ -1757,14 +1757,14 @@ afterPrintLeft:
     call.leave(v1, sdata->whichChild_796);
     if (call.reg64(v1) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
         goto blinkers;
     }
     call.leave(a0, 0x500000);
     call.leave(a0, call.reg(a0) - 0x5660);
     if (call.callGuest(8, kPrintf21d1c8, kAfterPrintNewline)) return;
 afterPrintNewline:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
     goto blinkers;
 rearm:
     call.leave(a1, 1);
@@ -1772,27 +1772,27 @@ rearm:
 afterInputGetInput7:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
         goto blinkers;
     }
     call.leave(v0, 1);
     as<Vehicle>(call.reg(s0))->flags478Byte1 = call.reg(v0);
 readBlinkers:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20ec));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->leftBlinkTimer);
 blinkers:
     if (call.reg64(v0) != 0)
         goto updateBlinkers;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20f0));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->rightBlinkTimer);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20f4));
+        call.leave(v0, as<Vehicle>(call.reg(s0))->brakeLightTimer);
         goto brakes;
     }
 updateBlinkers:
     call.move(a0, s0);
     if (call.callGuest(8, kFodderUpdateBlinkers, kAfterFodderUpdateBlinkers)) return;
 afterFodderUpdateBlinkers:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20f4));
+    call.leave(v0, as<Vehicle>(call.reg(s0))->brakeLightTimer);
 brakes:
     if (call.reg64(v0) == 0)
     {

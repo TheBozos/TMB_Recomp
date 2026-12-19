@@ -5,3 +5,4 @@ instances 0 1c 0
 8 float firstKeyTime keys from +8, animkey 0x14 bytes each
 18 float firstKeyValue key 0's value (+8 + 0x10); read at +0x18 + 0x14 * n for key n
 view 0 int16_t keyCount key count (low halfword); read as a word for the after-end mode in bits 20..23 (+2 bits 0..3 the before-start mode)
+view 2 uint16_t modes before-start mode in bits 0..3 (< 5 tested; animationChannelEvaluate)

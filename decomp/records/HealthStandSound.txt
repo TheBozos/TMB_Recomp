@@ -1,0 +1,5 @@
+# HealthStandSound: a health stand's charging sounds (the game's class HealthStandSound; updateHealthStandSound). Size 0xc: the end of the last field (+0x8).
+instances 0 c 0
+0 uint32_t chargeLoop +0x0: gGeneralBank[2] sound 0 while charging, pitch rising with the time since +0x8
+4 uint32_t humLoop +0x4: gGeneralBank[2] sound 1 while charging
+8 uint32_t chargeStart +0x8: field count the charge loop started

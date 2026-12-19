@@ -3,10 +3,15 @@
 #include "symbols.h"
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/Waypoint.h"
+#include "records/Highway.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::Waypoint;
+using tmb::decomp::records::Highway;
 
 // addOccupant__Q27Highway8WaypointP7Vehicle
 TMB_ROUTINE(0x139730, "addOccupant__Q27Highway8WaypointP7Vehicle", leaf, v0)
@@ -87,7 +92,7 @@ TMB_ROUTINE(0x139740, "removeOccupant__Q27Highway8WaypointP7Vehicle", calls, non
     constexpr uint32_t kNext = 0x139750;
     if (call.from == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xc));
+        call.leave(v0, as<Waypoint>(call.reg(a0))->occupants);
         call.leave(a0, call.reg(a0) + 0xc);
         if (call.reg64(v0) == 0)
             return;
@@ -124,7 +129,7 @@ TMB_ROUTINE(0x139778, "getNumOccupants__Q27Highway8Waypoint", calls, none)
     constexpr uint32_t kNext = 0x139788;
     if (call.from == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0xc));
+        call.leave(v1, as<Waypoint>(call.reg(a0))->occupants);
         call.leave(v0, 0);
         if (call.reg(v1) == 0)
             return;
@@ -161,7 +166,7 @@ TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
     case 0:
         call.open64(0x40, {{s0, 0}, {ra, 0x30}, {s2, 0x20}, {s1, 0x10}});
         call.move(s0, a0);
-        call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2444));
+        call.leave(v1, as<Highway>(call.reg(s0))->waypointCount);
         if (call.reg(v1) == 0)
             goto done;
         goto waypoint;
@@ -175,21 +180,21 @@ TMB_ROUTINE(0x1397b0, "clearWaypoints__7Highway", calls, none)
         return;
     }
 waypoint:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<Waypoint>(call.reg(s0))->occupants);
     call.leave(s2, call.reg(v1) - 1);
     call.leave(s1, call.reg(s0) + 0x10);
     if (call.reg64(v0) == 0)
         goto advance;
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(a1, as<Waypoint>(call.reg(s0))->occupants);
 remove:
     call.move(a0, s0);
     if (call.callGuest(8, kRemoveOccupant, kRemoved))
         return;
 removed:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<Waypoint>(call.reg(s0))->occupants);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
+        call.leave(a1, as<Waypoint>(call.reg(s0))->occupants);
         if (call.checkpoint(32, kRemove))
             return;
         goto remove;

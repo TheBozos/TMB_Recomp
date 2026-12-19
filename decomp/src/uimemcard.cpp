@@ -9,6 +9,7 @@ using tmb::decomp::records::ShellInfo;
 #include <bit>
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/McStatus.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
@@ -16,6 +17,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::McStatus;
 
 // UiMemCard: the memory card screens. Fields these routines use (offsets in the object): +0x0 the screen's state,
 // +0x4 the save kind, +0x8 a member-function pointer (+0xa its index, -1 for a plain function; +0xc the function), the
@@ -928,7 +930,7 @@ TMB_ROUTINE(0x1a39e8, "doStandardAccessChecks__9UiMemCardP9_MCStatus", calls, v0
             return;
     }
     if (call.reg64(s3) != 0)
-        call.write<uint32_t>(call.reg(s3), call.reg(s2));
+        as<McStatus>(call.reg(s3))->status = call.reg(s2);
     {
         const uint32_t card = sdata->shell + memo_kCard;
         call.leave(v1, memo_kCard);
@@ -3264,7 +3266,7 @@ cardChanged:
     as<UiMemCard>(call.reg(s0))->selection = call.reg(v0);
     as<UiMemCard>(call.reg(s0))->portSelection = call.reg(a0);
     as<UiMemCard>(call.reg(s0))->formatAsked = 0;
-    call.write<uint32_t>(call.reg(s0) + 0xc4, 0);
+    as<UiMemCard>(call.reg(s0))->gameLoaded = 0;
     as<UiMemCard>(call.reg(s0))->askedOnce = 0;
     as<UiMemCard>(call.reg(s0))->nothingToOverwrite = 0;
     as<UiMemCard>(call.reg(s0))->cardsListed = 0;
@@ -4098,7 +4100,7 @@ checkChosen:
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x28f2, call.reg(v0));
     call.leave(v1, sdata->game);
-    call.write<uint32_t>(call.reg(s0) + 0xc4, call.reg(t3));
+    as<UiMemCard>(call.reg(s0))->gameLoaded = call.reg(t3);
     call.leave(a1, call.reg(v1) + call.reg(t2));
 spByte:
     call.leave(v0, as<UiMemCard>(call.reg(s0))->selectionValue);
@@ -4251,7 +4253,7 @@ coop:
     call.leave(v0, call.reg(v0) >> 11);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
     call.write<uint8_t>(call.reg(a0) + 0x2946, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0xc4, call.reg(t2));
+    as<UiMemCard>(call.reg(s0))->gameLoaded = call.reg(t2);
     call.leave(a0, sdata->shell);
     call.leave(t2, sdata->game);
     call.leave(a0, call.reg(a0) + call.reg(t0));

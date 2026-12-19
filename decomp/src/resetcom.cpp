@@ -9,6 +9,7 @@ using tmb::decomp::records::Vt_reset;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/ResetCom.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
@@ -16,6 +17,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::ResetCom;
 
 // resetcom::resetcom(void): the vtable pointer (+0x4094) = _vt$8resetcom; setReset(this) (the global resetPtr); creator
 // (+0x4090) = 1. Returns this.
@@ -43,12 +45,12 @@ TMB_ROUTINE(0x1ec708, "__8resetcom", calls, none)
     call.leave(v0, 0x4f0000);
     call.leave(v0, call.reg(v0) + 0x33a0); // o_vt_8resetcom
     call.move(s0, a0);
-    call.write<uint32_t>(call.reg(s0) + 0x4094, call.reg(v0));
+    as<ResetCom>(call.reg(s0))->vtable = call.reg(v0);
     if (call.callGuest(8, kSetReset, kAfterSetReset)) return;
 afterSetReset:
     call.leave(v1, 1);
     call.move(v0, s0);
-    call.write<uint32_t>(call.reg(s0) + 0x4090, call.reg(v1));
+    as<ResetCom>(call.reg(s0))->creator = call.reg(v1);
     return finish();
 }
 TMB_RESUMES(0x1ec708, 0x1ec728u);
@@ -256,13 +258,13 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
     call.leave(a1, call.reg(s2) + 0xc);
     call.move(s0, a0);
     f[0] = call.read<uint32_t>(0x4fa7a8); // 1.2631e+09f
-    f[2] = call.read<uint32_t>(call.reg(s0) + 0x4090);
+    f[2] = as<ResetCom>(call.reg(s0))->creator;
     f[2] = bozo::ps2f::fromInt(f[2]);
     call.write<uint32_t>(call.reg(s2) + 4, f[1]);
     call.write<uint32_t>(call.reg(s2), f[0]);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x4094));
+    call.leave(v1, as<ResetCom>(call.reg(s0))->vtable);
     call.write<uint32_t>(call.reg(s2) + 8, f[2]);
-    call.write<uint32_t>(call.reg(s0) + 0x408c, f[1]);
+    as<ResetCom>(call.reg(s0))->version = f[1];
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0xc));
     call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 8))));
     {
@@ -271,7 +273,7 @@ TMB_ROUTINE(0x1ec920, "write__8resetcomPc", calls, none)
         if (call.callGuest(8, target, 0x1ec97c)) return;
     }
 afterWriteKeys:
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x408c);
+    f[12] = as<ResetCom>(call.reg(s0))->version;
     call.leave(s3, call.reg(v0) + 0xc);
     call.leave(a0, call.reg(s2) + call.reg(s3));
     call.leave(a1, 1);
@@ -572,7 +574,7 @@ TMB_ROUTINE(0x1ecbb0, "read__8resetcomPc", calls, none)
     call.leave(s6, 0x4f0000);
     if (!bozo::fcond(ctx))
         goto isVersion2;
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x4094));
+    call.leave(v1, as<ResetCom>(call.reg(s1))->vtable);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1) + 0x18))));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x1c));
     {
@@ -798,12 +800,12 @@ defaultRst:
     call.move(a2, s1);
     if (call.callGuest(8, kSprintf, kAfterSprintf2)) return;
 afterSprintf2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4084));
+    call.leave(v0, as<ResetCom>(call.reg(s0))->readPending);
 pathMade:
     call.leave(v1, 1);
     if (call.reg64(v0) != call.reg64(v1))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x4088));
+        call.leave(v0, as<ResetCom>(call.reg(s0))->writePending);
         goto checkWrite;
     }
     call.leave(a1, as<ResetObj>(call.reg(s0))->buffer);
@@ -830,7 +832,7 @@ readDone:
     as<ResetObj>(call.reg(s0))->readPending = 0;
     if (call.reg64(v0) == 0)
         goto finish;
-    call.write<uint32_t>(call.reg(s0) + 0x4088, 0);
+    as<ResetCom>(call.reg(s0))->writePending = 0;
     goto finish;
 checkWrite:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
@@ -841,16 +843,16 @@ checkWrite:
     call.leave(a0, call.reg(a0) + 0x3380);
     if (call.callGuest(8, kPrintf, kAfterPrintf2)) return;
 afterPrintf2:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x4080));
+    call.leave(a1, as<ResetCom>(call.reg(s0))->buffer);
     call.move(a0, s0);
     if (call.callGuest(8, kWrite, kAfterWrite)) return;
 afterWrite:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x4080));
+    call.leave(a1, as<ResetCom>(call.reg(s0))->buffer);
     call.move(a0, s2);
     call.leave(a2, 0x4000);
     if (call.callGuest(8, kFileWritef, kAfterFileWritef)) return;
 afterFileWritef:
-    call.write<uint32_t>(call.reg(s0) + 0x4088, 0);
+    as<ResetCom>(call.reg(s0))->writePending = 0;
 finish:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
 close:
@@ -893,8 +895,8 @@ TMB_ROUTINE(0x1ecec8, "forceWrite__8resetcom", calls, none)
     };
     call.move(v0, a0);
     call.leave(v1, 1);
-    call.write<uint32_t>(call.reg(v0) + 0x4088, call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x4084, 0);
+    as<ResetCom>(call.reg(v0))->writePending = call.reg(v1);
+    as<ResetCom>(call.reg(v0))->readPending = 0;
     call.jumpGuest(kUpdate);
     return;
 }

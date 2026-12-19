@@ -1,0 +1,8 @@
+# CorpseStrategy: a pedestrian's death strategy, its corpse and accessory from the pools (the game's class CorpseStrategy; BurnMan +4, AttractPed's); size: BurnMan's own fields resume at +0x1c (BurnMan +4 + 0x18).
+instances 0 18 0
+0 uint32_t vtable _vt$14CorpseStrategy (0x4e7410), set by TheGame::TheGame at BurnMan +4
+4 uint32_t ped the pedestrian it handles (init; takeHit reads its model +4)
+8 uint32_t corpse its CorpseStrategy::Corpse from s_corpsePool, 0 none (takeHit grabs; update, isDead, isDying, deactivate)
+c uint32_t accessory its CorpseStrategy::Accessory from s_accessoryPool, 0 none (takeHit, update, deactivate)
+10 uint32_t fx a particle fx handle, -1 none: killed by deactivate (AttractPed::takeHit keeps a 60-frame effect here)
+14 uint32_t mercyState the hitting car's state (+0x580) once a mercy hit restored its health (takeHit); 0 at init

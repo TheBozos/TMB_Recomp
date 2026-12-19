@@ -1,0 +1,5 @@
+# TdResult: one trigger hit of a trigger test (the game's class _tdResult), 8 bytes: tdColTriggerNode adds one per trigger volume holding the point (gNumVols of them); handed to the trigger handlers (HealthStands::handleTrigger, Elevator::ElevatorTriggerHit). Size 8: the results' stride (tdColTriggerNode).
+instances 0 8 0
+0 uint32_t trigger the _hiercollisiontrigger * hit
+4 uint16_t id (int16_t) its id: the trigger word's bits 18 up, or tdCurStack +0x1a (Elevator: the slot = id less 0x12c0 / 0x12c7 / 0x12c9)
+6 uint16_t kind its kind: the word's bits 7..17, or tdCurStack +0x1e; HealthStands: the stand index (this + 0x10 + 128 * kind)

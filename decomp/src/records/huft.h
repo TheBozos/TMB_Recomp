@@ -14,11 +14,13 @@ namespace tmb::decomp::records
     struct huft
     {
         uint8_t e;                               // +0x0 extra bits / operation (inflate.c)
-        uint8_t pad0[0x3];
+        uint8_t b;                               // +0x1 number of bits in this code or subcode (inflate.c huft.b; inflate_codes / inflate_fixed read it)
+        uint8_t pad0[0x2];
         uint32_t v;                              // +0x4 v.n / v.t: base value or next table (link of malloc'd blocks)
     };
 #pragma pack(pop)
     static_assert(sizeof(huft) == 0x8);
     static_assert(offsetof(huft, e) == 0x0);
+    static_assert(offsetof(huft, b) == 0x1);
     static_assert(offsetof(huft, v) == 0x4);
 }

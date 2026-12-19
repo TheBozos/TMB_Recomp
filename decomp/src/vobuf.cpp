@@ -8,10 +8,12 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::as;
 using tmb::decomp::records::VoTag;
 #include "tmb/decomp/routine.h"
+#include "records/VoBuf.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::VoBuf;
 
 // voBufReset(VoBuf *)
 TMB_ROUTINE(0x1fede8, "voBufReset__FP5VoBuf", leaf, v0)
@@ -254,11 +256,11 @@ afterVoBufIsEmpty:
         call.leave(v0, 0);
         goto finish;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(a0, as<VoBuf>(call.reg(s0))->write);
     call.leave(a2, 0x80000);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<VoBuf>(call.reg(s0))->count);
     call.leave64(a2, call.reg64(a2) | 0x5740ull);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(v1, as<VoBuf>(call.reg(s0))->size);
     call.leave(a0, call.reg(a0) - call.reg(v0));
     call.leave(a0, call.reg(a0) + call.reg(v1));
     if (call.reg64(v1) == 0)
@@ -269,7 +271,7 @@ afterVoBufIsEmpty:
     }
 oldest:
     bozo::div(ctx->hi, ctx->lo, call.reg(a0), call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a1, as<VoBuf>(call.reg(s0))->tag);
     call.leave64(v0, ctx->hi);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(a2)));
     call.leave(v0, call.reg(a1) + call.reg(v0));

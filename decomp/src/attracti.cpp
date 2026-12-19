@@ -10,10 +10,12 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/StartPoint.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::StartPoint;
 
 // attractiInitJunkyardGroups(GroupDat *)
 TMB_ROUTINE(0x10a570, "attractiInitJunkyardGroups__FP8GroupDat", leaf, v0)
@@ -956,7 +958,7 @@ shiftStart:
     call.leave(v0, call.reg(a0) << 2);
     if (call.reg64(a0) != call.reg64(t4))
         goto shift;
-    call.write<uint16_t>(call.reg(s2) + 0xbc, call.reg(t3));
+    as<StartPoint>(call.reg(s2))->entries[47].point = call.reg(t3);
     goto shifted;
 shift:
     call.leave(v0, call.reg(v0) + call.reg(s2));

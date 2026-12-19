@@ -138,9 +138,10 @@ namespace tmb::decomp::records
         uint32_t queuedMessage;                  // +0x9dc queued message id (higher priority than shown; UpdateMessage)
         uint32_t queuedMessageArg;               // +0x9e0 queued message arg
         uint32_t queuedMessagePriority;          // +0x9e4 queued message priority (10 when idle)
-        uint8_t pad10[0x8];
+        uint32_t messageBlinkOn;                 // +0x9e8 shown message's blink phase, toggled every 16 frames while the message has an arg; set: the message is not drawn this frame (UpdateMessage)
+        uint32_t messageBlinkCounter;            // +0x9ec counts to 16 then toggles messageBlinkOn and restarts (UpdateMessage)
         uint32_t closestEnemyDist;               // +0x9f0 distance (int) to the nearest car seen in the health-bar pass (BuildRadarStuff)
-        uint8_t pad11[0xc];
+        uint8_t pad10[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(Hud) == 0xa00);
@@ -251,5 +252,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, queuedMessage) == 0x9dc);
     static_assert(offsetof(Hud, queuedMessageArg) == 0x9e0);
     static_assert(offsetof(Hud, queuedMessagePriority) == 0x9e4);
+    static_assert(offsetof(Hud, messageBlinkOn) == 0x9e8);
+    static_assert(offsetof(Hud, messageBlinkCounter) == 0x9ec);
     static_assert(offsetof(Hud, closestEnemyDist) == 0x9f0);
 }

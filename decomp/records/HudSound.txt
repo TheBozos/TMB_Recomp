@@ -1,0 +1,5 @@
+# HudSound: a player HUD's sounds (the game's class HudSound, at hud +0x7e4; initHudSound, terminateHudSounds, the timed cues). Size 0x14: the end of the last field initHudSound sets (+0x10).
+instances 0 14 0
+0 uint32_t lockedOnLoop +0x0: spectre locked-on warning, gSpWeaponBanks[6] sound 6 (activate/terminateSpectreLockedOnWarning)
+8 uint32_t skillCycleLoop +0x8: skill cycle sound, gGeneralBank[1] sound 0x24 (soundPlaySkillCycleSound, soundTerminateSkillCycleSound)
+10 uint32_t cueStamp +0x10: field count of the last timed cue (playUniversalYouDidGoodSound, playFoundGodModeSound); initHudSound stamps

@@ -11,12 +11,14 @@ using tmb::decomp::records::GameData;
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/QwData.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::QwData;
 
 // fogGetFogValues(QwData *)
 TMB_ROUTINE(0x1c3b90, "fogGetFogValues__FP6QwData", leaf, f0)
@@ -605,12 +607,12 @@ calculated:
 haveValues:
     f[0] = sdata->fogFA;
     call.leave(v0, 0x230000);
-    f[5] = call.read<uint32_t>(call.reg(s2) + 0xc);
+    f[5] = as<QwData>(call.reg(s2))->word3;
     call.leave(v1, 0x230000);
-    f[4] = call.read<uint32_t>(call.reg(s2) + 4);
+    f[4] = as<QwData>(call.reg(s2))->word1;
     f[1] = sdata->fogFB;
     f[2] = sdata->fogMaxVal;
-    f[3] = call.read<uint32_t>(call.reg(s5) + 0x3720);
+    f[3] = as<QwData>(call.reg(s5) + 0x3720)->word0;
     call.write<uint32_t>(call.reg(v0) + 0x5c, f[0]);
     call.leave(v0, 0x230000);
     call.leave(a0, sdata->fogBackgroundColorIsSlaved);
@@ -689,7 +691,7 @@ setClip:
     f[1] = call.reg(at);
     f[0] = bozo::fmul(ctx, f[2], f[0]);
     f[0] = bozo::fadd(ctx, f[0], f[1]);
-    call.write<uint32_t>(call.reg(a0) + 8, f[0]);
+    as<QwData>(call.reg(a0))->word2 = f[0];
     if (call.callGuest(8, kTodGetCurrentTOD, kHaveTod)) return;
 haveTod:
     sdata->fogTOD = f[0];

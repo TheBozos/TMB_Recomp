@@ -7,6 +7,7 @@ using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/Smashers.h"
 #include "records/Vehicle.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
@@ -15,6 +16,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::Smashers;
 using tmb::decomp::records::Vehicle;
 
 // void Smashers::InitBefore(): clears +0x38, then the four words +0xc down to +0, then +0x1c down to +0x10. a0 the
@@ -46,7 +48,7 @@ TMB_ROUTINE(0x169960, "InitBefore__8Smashers", calls, none)
     }
     for (;;)
     {
-        call.write<uint32_t>(call.reg(a0), 0);
+        as<Smashers>(call.reg(a0) - 0xc)->cameraCars[3] = 0;
         call.leave(v0, call.reg(v0) - 1);
         call.leave(a0, call.reg(a0) - 4);
         if (static_cast<int64_t>(call.reg64(v0)) < 0)
@@ -59,7 +61,7 @@ TMB_ROUTINE(0x169960, "InitBefore__8Smashers", calls, none)
 second:
     for (;;)
     {
-        call.write<uint32_t>(call.reg(a0), 0);
+        as<Smashers>(call.reg(a0) - 0x1c)->caughtCars[3] = 0;
         call.leave(v0, call.reg(v0) - 1);
         call.leave(a0, call.reg(a0) - 4);
         if (static_cast<int64_t>(call.reg64(v0)) < 0)
@@ -128,13 +130,13 @@ afterAnimationGetHandle2:
     call.leave(v0, as<TheGame>(call.reg(s0) - 0x162e90)->smasherAnim1);
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(s0) + 0x38, 0);
+        as<Smashers>(call.reg(s0))->state = 0;
         goto clearCars;
     }
     call.leave(v0, as<TheGame>(call.reg(s0) - 0x162e90)->smasherAnim2);
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(s0) + 0x38, 0);
+        as<Smashers>(call.reg(s0))->state = 0;
         goto clearCars;
     }
     f[12] = 0;
@@ -259,7 +261,7 @@ afterMathfDist2:
 afterInitTakeHitInfo:
     call.leave(a0, sdata->interactives);
     call.leave(a1, call.reg(s0) + 0x1a0);
-    call.leave(a3, call.read<uint32_t>(call.reg(s3) + 0x40));
+    call.leave(a3, as<Smashers>(call.reg(s3))->hitId);
     call.leave(a2, 2);
     call.leave(t0, call.read<uint32_t>(call.reg(s0) + 0x20b0));
     call.write<uint32_t>(call.reg(v0), call.reg(s2));
@@ -346,7 +348,7 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
     }
     call.open64(0x60, {{s2, 0x40}, {s1, 0x30}, {ra, 0x50}, {s0, 0x20}});
     call.move(s1, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x38));
+    call.leave(v0, as<Smashers>(call.reg(s1))->state);
     call.leave(v0, call.reg(v0) - 0x2);
     call.leave(v0, call.reg64(v0) < 0x3ull);
     call.move(s2, a1);
@@ -356,11 +358,11 @@ TMB_ROUTINE(0x169d48, "SmasherHit__8SmashersP7Vehicle", calls, none)
     call.leave(a1, 6);
     if (call.callGuest(8, kVehicleStunCar, kAfterVehicleStunCar)) return;
 afterVehicleStunCar:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x38));
+    call.leave(v0, as<Smashers>(call.reg(s1))->state);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 4);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+        call.leave(v0, as<Smashers>(call.reg(s1))->caughtCars[0]);
         goto findCar;
     }
     call.leave(a0, call.reg(s1) + 0x20);
@@ -368,14 +370,14 @@ afterVehicleStunCar:
 afterAnimationIsRunning:
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+        call.leave(v0, as<Smashers>(call.reg(s1))->caughtCars[0]);
         goto findCar;
     }
     call.leave(v0, 4);
     call.leave(v1, 0x78);
-    call.write<uint32_t>(call.reg(s1) + 0x38, call.reg(v0));
-    call.write<uint32_t>(call.reg(s1) + 0x3c, call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x10));
+    as<Smashers>(call.reg(s1))->state = call.reg(v0);
+    as<Smashers>(call.reg(s1))->timer = call.reg(v1);
+    call.leave(v0, as<Smashers>(call.reg(s1))->caughtCars[0]);
 findCar:
     call.leave(a1, 0);
     call.leave(a0, 0);
@@ -395,7 +397,7 @@ afterInitTakeHitInfo:
     call.leave(a0, sdata->interactives);
     call.leave(v1, call.reg(a1) + 0x1d0);
     call.leave(t0, call.read<uint32_t>(call.reg(a1) + 0x20b0));
-    call.leave(a3, call.read<uint32_t>(call.reg(s1) + 0x40));
+    call.leave(a3, as<Smashers>(call.reg(s1))->hitId);
     call.leave(a1, call.reg(a1) + 0x1a0);
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     call.write<uint32_t>(call.reg(v0) + 8, 0);
@@ -648,9 +650,9 @@ afterSmasherCheckForEscapedCars2:
 stateHold:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame3)) return;
 afterTimerGetFieldsLastFrame3:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x3c));
+    call.leave(v1, as<Smashers>(call.reg(s1))->timer);
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint32_t>(call.reg(s1) + 0x3c, call.reg(v1));
+    as<Smashers>(call.reg(s1))->timer = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto holdCheck;
     call.leave(a0, call.reg(s1) + 0x2c);
@@ -658,8 +660,8 @@ afterTimerGetFieldsLastFrame3:
     if (call.callGuest(8, kAnimationStart, kAfterAnimationStart3)) return;
 afterAnimationStart3:
     call.leave(v0, 6);
-    call.write<uint32_t>(call.reg(s1) + 0x3c, 0);
-    call.write<uint32_t>(call.reg(s1) + 0x38, call.reg(v0));
+    as<Smashers>(call.reg(s1))->timer = 0;
+    as<Smashers>(call.reg(s1))->state = call.reg(v0);
 holdCheck:
     call.move(a0, s1);
     call.leave(s4, call.reg(s1) + 0x44);

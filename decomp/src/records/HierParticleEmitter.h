@@ -22,16 +22,38 @@ namespace tmb::decomp::records
         float heading;                           // +0x24 direction angle (sinf/cosf for the z vector)
         float pitch;                             // +0x28 direction elevation (sinf/cosf)
         float rate;                              // +0x2c fx +0x2d88 = it / 60 when > 0 (not for type 7)
-        uint8_t pad2[0x4];
-        uint32_t count16;                        // +0x34 halfword to fx +0x2d74 when set
+        uint16_t fxD76;                          // +0x30 halfword to the particle's +0x2d76 (particleCreateModeledFx)
+        uint8_t pad2[0x2];
+        union
+        {
+            uint32_t count16;                    // +0x34 halfword to fx +0x2d74 when set
+            struct
+            {
+                uint16_t count16Half;            // +0x34 count16 read as the halfword particleCreateModeledFx copies to +0x2d74 when set
+            };
+        };
         float fxD8c;                             // +0x38 fx +0x2d8c when > 0
-        uint32_t colorCycle;                     // +0x3c fx +0x2e2a (halfword) and the colour step divisor when set
+        union
+        {
+            uint32_t colorCycle;                 // +0x3c fx +0x2e2a (halfword) and the colour step divisor when set
+            struct
+            {
+                uint16_t colorCycleHalf;         // +0x3c colorCycle read as a halfword (particleCreateModeledFx: +0x2e2a and the colour step divisor)
+            };
+        };
         float fxDc4;                             // +0x40 fx +0x2dc4 = it * -0.00889 when not 0
         float fxDcc;                             // +0x44 fx +0x2dcc when > 0
         uint32_t fxDec;                          // +0x48 fx +0x2dec = it, +0x2e08 = 1 / it
         float fxE20;                             // +0x4c fx +0x2e20 when > 0
         float fxE24;                             // +0x50 fx +0x2e24 when not 0
-        uint32_t fxE28;                          // +0x54 halfword to fx +0x2e28 when set
+        union
+        {
+            uint32_t fxE28;                      // +0x54 halfword to fx +0x2e28 when set
+            struct
+            {
+                uint16_t fxE28Half;              // +0x54 fxE28 read as the halfword copied to +0x2e28 when set (particleCreateModeledFx)
+            };
+        };
         uint64_t flags;                          // +0x58 bit 32 follow the matrix, bit 36 fx made, bit 47/48 modeled fx made / registered (dbsTraverse)
     };
 #pragma pack(pop)
@@ -43,14 +65,18 @@ namespace tmb::decomp::records
     static_assert(offsetof(HierParticleEmitter, heading) == 0x24);
     static_assert(offsetof(HierParticleEmitter, pitch) == 0x28);
     static_assert(offsetof(HierParticleEmitter, rate) == 0x2c);
+    static_assert(offsetof(HierParticleEmitter, fxD76) == 0x30);
     static_assert(offsetof(HierParticleEmitter, count16) == 0x34);
+    static_assert(offsetof(HierParticleEmitter, count16Half) == 0x34);
     static_assert(offsetof(HierParticleEmitter, fxD8c) == 0x38);
     static_assert(offsetof(HierParticleEmitter, colorCycle) == 0x3c);
+    static_assert(offsetof(HierParticleEmitter, colorCycleHalf) == 0x3c);
     static_assert(offsetof(HierParticleEmitter, fxDc4) == 0x40);
     static_assert(offsetof(HierParticleEmitter, fxDcc) == 0x44);
     static_assert(offsetof(HierParticleEmitter, fxDec) == 0x48);
     static_assert(offsetof(HierParticleEmitter, fxE20) == 0x4c);
     static_assert(offsetof(HierParticleEmitter, fxE24) == 0x50);
     static_assert(offsetof(HierParticleEmitter, fxE28) == 0x54);
+    static_assert(offsetof(HierParticleEmitter, fxE28Half) == 0x54);
     static_assert(offsetof(HierParticleEmitter, flags) == 0x58);
 }

@@ -1036,7 +1036,7 @@ endTurned:
     sdata->hdMatIdx_4fbec4 = call.reg(v1);
     if (call.callGuest(8, kMathfMulMatrix3x3, kMatrixStacked)) return;
 matrixStacked:
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 8)));
+    call.leave(v0, as<hierrotate>(call.reg(s3))->childCountHalf);
     call.leave(s0, call.reg(s2) + 1);
     if (call.reg64(v0) != 0)
         goto nextReload;
@@ -1359,11 +1359,11 @@ node:
         return;
     }
 sphereNode:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v0, as<hierlod>(call.reg(s0))->boundsHalf);
     call.leave(a0, call.reg(s4) - 0x33d0);
     if (call.reg64(v0) == 0)
         goto popNext;
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 0xa)));
+    call.leave(v1, as<hierlod>(call.reg(s1))->testFlags);
     call.leave64(v0, call.reg64(v1) & 0x8ull);
     {
         const bool c = call.reg64(v0) != 0;
@@ -1387,7 +1387,7 @@ sphereTested:
     call.leave(a0, call.reg(s4) - 0x33d0);
     if (call.reg64(v0) == 0)
         goto popNext;
-    call.leave(v1, call.read<uint16_t>((call.reg(s1) + 8)));
+    call.leave(v1, as<hierlod>(call.reg(s1))->boundsHalf);
     call.leave(v0, as<hiergroup>(call.reg(s1))->firstChild);
     call.leave(a3, call.reg(v1) - 0x1);
     call.write<uint32_t>(call.sp() + 0x10, call.reg(v0));
@@ -1413,7 +1413,7 @@ lodChosen:
     call.leave(a0, call.reg(s4) - 0x33d0);
     goto popNext;
 translateNode:
-    call.leave(v0, call.read<uint16_t>((call.reg(s0) + 8)));
+    call.leave(v0, as<hierlod>(call.reg(s0))->boundsHalf);
     call.leave(s2, call.reg(s4) - 0x33d0);
     if (call.reg64(v0) == 0)
         goto pop;
@@ -1779,7 +1779,7 @@ checkEnd:
 startClipped:
     f[0] = bozo::fdiv(ctx, f[21], f[0]);
     f[1] = call.read<uint32_t>(call.sp() + 8);
-    call.leave(v0, call.read<uint16_t>((call.reg(s3) + 4)));
+    call.leave(v0, as<hiercollisionvolume>(call.reg(s3))->planeMask);
     call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> (call.reg(s2) & 31u)));
     call.leave64(v0, call.reg64(v0) ^ 0x1ull);
     call.leave64(v0, call.reg64(v0) & 0x1ull);
@@ -2034,7 +2034,7 @@ checkWeight:
     call.leave(v1, as<animtransform>(call.reg(s1))->matrixIndex);
     call.leave(a0, as<HdCurStack>(call.reg(v0))->animInst);
     call.leave(v1, call.reg(v1) << 6);
-    call.leave(a1, call.read<uint16_t>((call.reg(s1) + 0xc0)));
+    call.leave(a1, as<animtransform>(call.reg(s1))->animated);
     call.leave(v0, as<animCharInstance>(call.reg(a0))->matrices);
     call.leave(s3, call.reg(v0) + call.reg(v1));
     if (call.reg64(a1) == 0)

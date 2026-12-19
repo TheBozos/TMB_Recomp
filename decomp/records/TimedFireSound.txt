@@ -1,0 +1,10 @@
+# TimedFireSound: a fire that burns 600 fields (the game's class TimedFireSound, at LevelObjectSound +0x2d0/+0x300/+0x330; init/activate/updateTimedFireSound). Size 0x30: the stride of those.
+instances 0 30 0
+0 uint32_t loopHandle +0x0: gGeneralBank[0] sound 0x48 loop (updateTimedFireSound); init clears
+4 uint32_t innerRange +0x4: inner range of the mix (initTimedFireSound a)
+8 uint32_t outerRange +0x8: outer range of the mix (initTimedFireSound b)
+c uint32_t burning +0xc: set by activateTimedFireSound; init clears
+10 uint32_t startStamp +0x10: field count the fire started (init, activateTimedFireSound)
+20 uint32_t x +0x20: (float) position x (initTimedFireSound)
+24 uint32_t y +0x24: (float) position y
+28 uint32_t z +0x28: (float) position z

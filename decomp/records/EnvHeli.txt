@@ -1,0 +1,15 @@
+# EnvHeli: the city level's environment helicopter (the game's class EnvHeli, TheGame +0x1aa560); size up to the next TheGame member (JunkJet at +0x1aa810), its helicopter sound at +0x29c filling the end.
+instances 0 2b0 0
+4 uint32_t alive 1 once Regen brings it back (Regen)
+8 uint32_t state 0 patrol, 1 attack (UpdateEnvHeli; TakeHit ends an attack)
+c uint32_t hitPoints 3 at InitBefore/Regen; TakeHit subtracts the damage
+10 uint32_t dying set by TakeHit at 0 hit points; Update then runs UpdateDeath
+14 uint32_t deathFrame UpdateDeath's frame count; at 120 the debris and Regen
+18 uint32_t attackFrames frames into the attack (fires every 30th; gives up at 600; TakeHit sets 600)
+34 uint32_t speed (float) velocity y (the velocity vector at +0x30): eased toward the patrol/attack speed (UpdateEnvHeli, UpdateRot)
+90 uint32_t cs its cs record (csCreate at InitAfter); position +0x10, matrix +0x20, rotation +0x60
+94 uint32_t attractPoint index of the attract point it heads for (GetNextAttractPt, GetClosestAttractPt)
+98 uint32_t prevAttractPoint the previous attract point, -1 at Regen (GetNextAttractPt)
+member a0 EnvHeliAttractPoint 5 attractPoints  # the five patrol points set by InitAfter
+28c uint32_t game the TheGame it belongs to: getClosestCar(game + 0x2140, game + 0x1d0, game); TakeHit sets its +0x23a4
+294 uint32_t hier its hierarchy (AddEpNode); the cs's first word (InitAfter)

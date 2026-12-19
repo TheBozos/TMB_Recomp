@@ -1,6 +1,7 @@
 // TMB decompilation: read. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/SceMpegCbDataStr.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
@@ -8,6 +9,8 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::as;
+using tmb::decomp::records::SceMpegCbDataStr;
 
 // int pcmCallback(sceMpeg *mp, sceMpegCbDataStr *str, void *data): libmpeg's PCM stream callback: the PCM packet
 // (str->data (+8) + 4, str->len (+0xc) - 4: past its 4-byte header) in the read ring `data` (its size at data +
@@ -46,11 +49,11 @@ TMB_ROUTINE(0x1ec3e8, "pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv", calls, non
     call.leave(s4, 0x4c0000);
     call.leave(s4, call.reg(s4) + 0x4b48); // audioDec
     call.move(a0, s4);
-    call.leave(s1, call.read<uint32_t>(call.reg(a1) + 0xc));
+    call.leave(s1, as<SceMpegCbDataStr>(call.reg(a1))->len);
     call.leave64(a2, call.reg64(sp) | 0x4ull);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
     call.leave64(t0, call.reg64(sp) | 0xcull);
-    call.leave(s2, call.read<uint32_t>(call.reg(a1) + 8));
+    call.leave(s2, as<SceMpegCbDataStr>(call.reg(a1))->data);
     call.leave(s1, call.reg(s1) - 0x4);
     call.leave(s0, call.reg(s3) + call.reg(v1));
     call.move(a1, sp);

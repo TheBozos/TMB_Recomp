@@ -16,11 +16,13 @@ using tmb::decomp::records::Infile;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/SceCdlFile.h"
 #include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::SceCdlFile;
 
 // getNgpFilesLoaded()
 TMB_ROUTINE(0x1c25a0, "getNgpFilesLoaded__Fv", leaf, v0)
@@ -1610,9 +1612,9 @@ componentCompared:
     call.leave(a3, call.reg(s3) + 8);
     call.leave(a1, 7);
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x10));
-    call.write<uint32_t>(call.reg(s3), call.reg(v1));
+    as<SceCdlFile>(call.reg(s3))->lsn = call.reg(v1);
     call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x18));
-    call.write<uint32_t>(call.reg(s3) + 4, call.reg(a0));
+    as<SceCdlFile>(call.reg(s3))->size = call.reg(a0);
 clearName:
     call.write<uint8_t>(call.reg(a2), 0);
     call.leave(a1, call.reg(a1) - 0x1);

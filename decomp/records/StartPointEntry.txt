@@ -1,0 +1,4 @@
+# StartPointEntry: one start point of the StartPoint table (4 bytes: int16 point, u16 taken; AttractorPoints note in attract.cpp).
+instances 0 4 0
+0 uint16_t point index of the AttractPoint to start at; -1 (0xffff) past the last (attractiReadPointsFromDisk, attractiCountStartPoints)
+2 uint16_t taken set when a driver took it (attractGetStartPoint); cleared by attractClearStartPointTakenFlags and on load

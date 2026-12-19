@@ -154,7 +154,7 @@ displayBuffer:
     as<Tex0Qword>(call.reg(a1))->tex0 = call.reg(v0);
     {
         const uint32_t target = call.reg(ra);
-        call.write<uint32_t>(call.reg(a1) + 4, call.reg(t1));
+        as<Tex0Qword>(call.reg(a1))->tex0High = call.reg(t1);
         if (innerDepth)
         {
             switch (target)

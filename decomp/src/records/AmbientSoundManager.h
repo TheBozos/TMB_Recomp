@@ -32,7 +32,8 @@ namespace tmb::decomp::records
         uint32_t streamSlot0Free;                // +0x3c AmbientSoundManager(+0x1b2a50)+0x3c: stream voice slot 0 free (1); slots {free, stream} 8 bytes x2; updateStream frees, initAmbientSound sets 1
         uint32_t streamSlot0Stream;              // +0x40 slot 0's StreamingSound* (updateStream, set when a waiting stream starts); indexed slots[i] via reg-0x1b2a8c
         uint32_t streamSlot1Free;                // +0x44 voice slot 1 free (1); initAmbientSound sets 1
-        uint8_t pad0[0x8];
+        uint32_t streamSlot1Stream;              // +0x48 slot 1's StreamingSound/SFXStreamingSound* (evaluateSFXState sets it when it takes slot 1)
+        uint8_t pad0[0x4];
         StreamingSound carScreams[15];           // +0x50
         StreamingSound famDie[2];                // +0x500
         StreamingSound scream[1];                // +0x5a0
@@ -52,7 +53,8 @@ namespace tmb::decomp::records
         uint32_t streamSectorsLocated;           // +0x7c4 +0x7c4 set once initStreamingSoundSectorLocations ran; ctor clears
         uint32_t asylumSfxPick;                  // +0x7c8 +0x7c8 which interior SFX of +0x880/+0x8e0/+0x940 (ASYLUM1-3) plays, mathfRand(1,3)
         uint32_t hoodSfxPick;                    // +0x7cc +0x7cc which SFX of +0xa00/+0xa60/+0xac0 plays, mathfRand(1,3)
-        uint8_t pad2[0x8];
+        uint32_t battleFadingIn;                 // +0x7d0 +0x7d0 battle (..BT) track fade-in in progress; set when the stream starts, cleared after 120 fields (fadeBattleMusicIn)
+        uint32_t battleFadeInStart;              // +0x7d4 +0x7d4 battle track fade-in start field (fadeBattleMusicIn)
         uint32_t lastBattleField;                // +0x7d8 +0x7d8 field count of the last battle seen (updateAmbientSound battle check)
         uint32_t ambientFadeOutStart;            // +0x7dc +0x7dc ambient track fade-out start field
         uint32_t ambientFadeInStart;             // +0x7e0 +0x7e0 ambient track fade-in start field
@@ -63,9 +65,9 @@ namespace tmb::decomp::records
         uint32_t rhythmFadingIn;                 // +0x7f4 +0x7f4 rhythm track fade-in in progress; updateAmbientSound
         uint32_t ambientFadingIn;                // +0x7f8 +0x7f8 ambient track fade-in in progress
         uint32_t reverbDepth;                    // +0x7fc (float) +0x7fc reverb depth currently applied (updateAmbientSound, snd_SetReverbDepth)
-        uint8_t pad3[0xc];
+        uint8_t pad2[0xc];
         uint32_t reverbTarget;                   // +0x80c (float) +0x80c requested reverb depth, applied then cleared by updateAmbientSound
-        uint8_t pad4[0x550];
+        uint8_t pad3[0x550];
     };
 #pragma pack(pop)
     static_assert(sizeof(AmbientSoundManager) == 0xd60);
@@ -87,6 +89,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(AmbientSoundManager, streamSlot0Free) == 0x3c);
     static_assert(offsetof(AmbientSoundManager, streamSlot0Stream) == 0x40);
     static_assert(offsetof(AmbientSoundManager, streamSlot1Free) == 0x44);
+    static_assert(offsetof(AmbientSoundManager, streamSlot1Stream) == 0x48);
     static_assert(offsetof(AmbientSoundManager, carScreams) == 0x50);
     static_assert(offsetof(AmbientSoundManager, famDie) == 0x500);
     static_assert(offsetof(AmbientSoundManager, scream) == 0x5a0);
@@ -105,6 +108,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(AmbientSoundManager, streamSectorsLocated) == 0x7c4);
     static_assert(offsetof(AmbientSoundManager, asylumSfxPick) == 0x7c8);
     static_assert(offsetof(AmbientSoundManager, hoodSfxPick) == 0x7cc);
+    static_assert(offsetof(AmbientSoundManager, battleFadingIn) == 0x7d0);
+    static_assert(offsetof(AmbientSoundManager, battleFadeInStart) == 0x7d4);
     static_assert(offsetof(AmbientSoundManager, lastBattleField) == 0x7d8);
     static_assert(offsetof(AmbientSoundManager, ambientFadeOutStart) == 0x7dc);
     static_assert(offsetof(AmbientSoundManager, ambientFadeInStart) == 0x7e0);

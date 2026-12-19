@@ -1,0 +1,10 @@
+# FinalBoss: the boss level's final boss, Black Razor's helicopter (the game's class FinalBoss, TheGame +0x1ab420); size up to the next TheGame member (the Huds at +0x1abe50); its last field seen, the animation handle +0xa14 (0xc), ends at +0xa20.
+instances 0 a30 0
+8 uint32_t state the boss's state 0..8 (UpdateBoss's table at 0x4e4c40; CheckCollision sets 8 after a ram)
+c uint32_t flightMode 0 hover, 1 accelerating, 2 flying: picks the pitch (UpdateRot); states 6/7 climb only while set (UpdateTrans)
+38 uint32_t rammed set when the ram (state 7) first hits a vehicle (CheckCollision); cleared in state 8 (UpdateBoss)
+54 uint32_t speed (float) the velocity (+0x50) y: forward speed; past a mark the boss banks as flying (UpdateRot)
+58 uint32_t climbSpeed (float) the velocity z: eased toward -deltaVertical below the state's height (UpdateTrans)
+e0 uint32_t cs its cs record (InitBossAfter): position +0x10, the height +0x18
+e4 uint32_t closestPlayerDistance (float) distance to the nearest player's vehicle (GetClosestPlayer)
+e8 uint32_t closestPlayer the nearest player's vehicle (GetClosestPlayer); sparks at its +0x1d0 (CheckCollision)

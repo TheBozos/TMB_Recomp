@@ -1,0 +1,21 @@
+# Freeway: the freeway level's objects (the game's class Freeway, at game + 0x163070): the crane, the bridge wreck and the two trains. Size 0x370: the last field ends at +0x364 and the next object starts at game + 0x1633e0 (16-byte aligned, the class holds _fvectors).
+instances 0 370 0
+0 uint32_t craneRunning the crane sequence runs: updateCraneAnim acts only when set (freewayInitBefore clears it)
+4 uint32_t startFieldCount field count the crane / unlock timings count from: the dust light at +790, its range at +800 (updateCraneAnim), the car unlock from +400 (triggerCarUnlock)
+8 uint32_t carUnlockGiven the car unlock messages (0xde, 0xcd) were posted (triggerCarUnlock; freewayInitBefore clears it)
+c uint32_t craneDustDone the crane's dust light and burst were made (updateCraneAnim; freewayInitBefore clears it)
+10 uint32_t trainInWindow before the wreck: either train's animation is inside its s_trainsStartEnd window (updateTrainWreck)
+14 uint32_t wreckDone the bridge wreck happened (updateTrainWreck; freewayInitBefore clears it)
+array 18 uint32_t trainHeld 2  # per train: its animation is held until inside its window (updateTrainWreck); freewayInitBefore sets both to 1
+20 uint32_t bridge _hierswitch of the bridge being destroyed (startBridgeDestruct; hierSetSwitch at step 70)
+24 uint32_t wreckStep bridge wreck step, -1 when none: counts up, 10 dust and debris, 70 the switch and the bridge animation (startBridgeDestruct, updateTrainWreck)
+30 uint32_t wreckAtX (float) the hit point given to startBridgeDestruct (mathfCopyVector); BlowDebris and sounds there
+34 uint32_t wreckAtY (float) see wreckAtX
+38 uint32_t wreckAtZ (float) see wreckAtX
+40 uint32_t wreckDirX (float) the hit direction given to startBridgeDestruct (mathfCopyVector)
+44 uint32_t wreckDirY (float) see wreckDirX
+48 uint32_t wreckDirZ (float) see wreckDirX
+50 uint32_t bridgeAnim first word of the bridge animation handle 0x17df (freewayInitAfter; animationStart at step 70)
+member 60 FreewayTrainCar 4 train0Cars  # the first FreewayTrain (this + 0x60, node 0x2845): four cars of 0x60
+member 1e0 FreewayTrainCar 4 train1Cars  # the second FreewayTrain (this + 0x1e0, node 0x2846)
+360 uint32_t craneLight point light of the crane dust (plightCreateWeapLight, range 350 then 550; cleanupOnShutdown destroys it)

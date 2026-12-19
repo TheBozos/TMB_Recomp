@@ -7,11 +7,13 @@ using tmb::decomp::as;
 using tmb::decomp::records::GameData;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/AudioDec.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::AudioDec;
 
 // audioDecBeginPut(P8AudioDecPPUcPiT1T2)
 TMB_ROUTINE(0x200cf0, "audioDecBeginPut__FP8AudioDecPPUcPiT1T2", leaf, v0)
@@ -234,13 +236,13 @@ TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
         return;
     }
     call.move(a2, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<AudioDec>(call.reg(a2))->state);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x34));
+        call.leave(v0, as<AudioDec>(call.reg(a2))->put);
         goto advance;
     }
-    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x2c));
+    call.leave(a0, as<AudioDec>(call.reg(a2))->hdrCount);
     call.leave(v0, 0x28);
     call.leave(v0, call.reg(v0) - call.reg(a0));
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(a1)));
@@ -249,16 +251,16 @@ TMB_ROUTINE(0x200d90, "audioDecEndPut__FP8AudioDeci", leaf, none)
     call.move(v1, v0);
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 40);
-    call.write<uint32_t>(call.reg(a2) + 0x2c, call.reg(a0));
+    as<AudioDec>(call.reg(a2))->hdrCount = call.reg(a0);
     if (call.reg64(v0) != 0)
         goto headerCounted;
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(a2), call.reg(v0));
+    as<AudioDec>(call.reg(a2))->state = call.reg(v0);
 headerCounted:
     call.leave(a1, call.reg(a1) - call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x34));
+    call.leave(v0, as<AudioDec>(call.reg(a2))->put);
 advance:
-    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x3c));
+    call.leave(v1, as<AudioDec>(call.reg(a2))->size);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
     if (call.reg64(v1) == 0)
@@ -268,14 +270,14 @@ advance:
         goto divided;
     }
 divided:
-    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x38));
-    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x40));
+    call.leave(v0, as<AudioDec>(call.reg(a2))->count);
+    call.leave(v1, as<AudioDec>(call.reg(a2))->totalBytes);
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v1, call.reg(v1) + call.reg(a1));
-    call.write<uint32_t>(call.reg(a2) + 0x38, call.reg(v0));
-    call.write<uint32_t>(call.reg(a2) + 0x40, call.reg(v1));
+    as<AudioDec>(call.reg(a2))->count = call.reg(v0);
+    as<AudioDec>(call.reg(a2))->totalBytes = call.reg(v1);
     call.leave64(a0, ctx->hi);
-    call.write<uint32_t>(call.reg(a2) + 0x34, call.reg(a0));
+    as<AudioDec>(call.reg(a2))->put = call.reg(a0);
     return;
 }
 TMB_RESUMES(0x200d90, 0x200dd0u, 0x200dd8u, 0x200decu);
@@ -413,7 +415,7 @@ TMB_ROUTINE(0x200e80, "audioDecSendToIOP__FP8AudioDec", calls, none)
     call.leave(v0, 0);
     if (call.reg64(v1) == 0)
         goto finish;
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x38));
+    call.leave(a3, as<AudioDec>(call.reg(s0))->count);
     goto haveCount;
 stateAtLeast2:
     {
@@ -507,7 +509,7 @@ readDivided:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 1024);
     if (call.reg64(v0) != 0)
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x4c));
+        call.leave(a0, as<AudioDec>(call.reg(s0))->iopLastPos);
         goto account;
     }
     call.leave(a2, call.read<uint32_t>(call.sp() + 8));
@@ -860,12 +862,12 @@ TMB_ROUTINE(0x2012b0, "audioDecPause__FP8AudioDec", calls, none)
     call.open64(0x20, {{s0, 0}, {ra, 0x10}});
     call.leave(v0, 3);
     call.move(s0, a0);
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    as<AudioDec>(call.reg(s0))->state = call.reg(v0);
     if (call.callGuest(8, kSndPauseMovieSound, kAfterSndPauseMovieSound)) return;
 afterSndPauseMovieSound:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x44));
+    call.leave(v1, as<AudioDec>(call.reg(s0))->iopBuff);
     call.leave(v0, call.reg(v0) - call.reg(v1));
-    call.write<uint32_t>(call.reg(s0) + 0x50, call.reg(v0));
+    as<AudioDec>(call.reg(s0))->iopPausePos = call.reg(v0);
     call.leave(v0, 1);
     return finish();
 }

@@ -109,3 +109,5 @@ member 774 RadarBlink 14 radarBlinks
 array 95c uint32_t weaponIcon 10  # weapon icon elements, icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next (updateWeaponDisplay)
 member 8e4 WeaponRow 10 weaponRows
 view 7fc uint8_t weaponListModeByte weaponListMode's low byte, read alone
+9e8 uint32_t messageBlinkOn shown message's blink phase, toggled every 16 frames while the message has an arg; set: the message is not drawn this frame (UpdateMessage)
+9ec uint32_t messageBlinkCounter counts to 16 then toggles messageBlinkOn and restarts (UpdateMessage)

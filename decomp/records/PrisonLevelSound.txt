@@ -1,0 +1,28 @@
+# PrisonLevelSound: the prison level's sounds (the game's class PrisonLevelSound, at Prison +0x11c): doors, gates, ramps, the ship, electrocution, the secret door, the blimp weapon. Size 0x70: the end of the last field initPrisonLevelSound clears (+0x6c), no constructor or new seen.
+instances 0 70 0
+0 uint32_t stageLoopA +0x0: loop handle, gLevelBank sound 1 at (732, amount - 538, 38) in stage 2 step 1 or stage 4; stopped with sound 3 at the end frame (updatePrisonLevelSound)
+4 uint32_t stageLoopB +0x4: loop handle, gLevelBank sound 0 at (-637, amount - 538, 38), sound 2 at the end frame (updatePrisonLevelSound)
+8 uint32_t secretDoorLoop +0x8: gGeneralBank[3] sound 0xc loop while the secret door moves (updatePrisonLevelSound)
+c uint32_t electrocutionLoop +0xc: gLevelBank sound 4 loop while peds are electrocuted (updatePrisonPedElectrocutionSound)
+10 uint32_t shipEngineLoopA +0x10: ship engine (as ShipLevelSound), gPrisonLevel2Bank sound 0xa at (314, 1885, 39) while the flag is on (updatePrisonLevelSound)
+14 uint32_t shipEngineLoopB +0x14: ship engine, gPrisonLevel2Bank sound 9 at (-314, 1885, 39) (updatePrisonLevelSound)
+18 uint32_t initZero18 +0x18: cleared by initPrisonLevelSound; no reader seen
+1c uint32_t initZero1c +0x1c: cleared by initPrisonLevelSound; no reader seen
+20 uint32_t foldingRampLoopA +0x20: folding ramp at (245, -443, 53) loop, gLevelBank sound 6 (updateFoldingRampSound)
+24 uint32_t sideGateLoopA +0x24: side gate 0 loop, gPrisonLevel2Bank sound 0xb (updateSideGates)
+28 uint32_t shipLoop +0x28: the ship's docking loop, gPrisonLevel2Bank sound 0 until frame 595 (updateSideGates)
+30 uint32_t foldingRampLoopB +0x30: folding ramp at (-245, -443, 53) loop (updateFoldingRampSound)
+34 uint32_t sideGateLoopB +0x34: side gate 1 loop, gPrisonLevel2Bank sound 0xc (updateSideGates)
+38 uint32_t firstRoomDoorLoop0 +0x38: first room door at (-8, 614, 6) loop (updatePrisonFirstRoomDoorsSound)
+3c uint32_t firstRoomDoorLoop2 +0x3c: first room door at (-406, 109, 6) loop (updatePrisonFirstRoomDoorsSound)
+40 uint32_t firstRoomDoorLoop3 +0x40: first room door at (-403, 102, 6) loop (updatePrisonFirstRoomDoorsSound)
+44 uint32_t firstRoomDoorLoop1 +0x44: first room door at (-8, -394, 6) loop (updatePrisonFirstRoomDoorsSound)
+48 uint32_t blimpWeaponLoop +0x48: gLevelBank sound 9 loop on the blimp weapon request (+0x58) (updatePrisonLevelSound)
+4c uint32_t engineTimerArmed +0x4c: set the first time the amount is in 201..2000, a random period drawn into +0x6c (updatePrisonLevelSound)
+50 uint32_t engineTimerStamp +0x50: field count the random period started (updatePrisonLevelSound)
+54 uint32_t secretDoorMoving +0x54: set by startSecretDoorSound, cleared when PrisonSecretDoorHandle stops (updatePrisonLevelSound)
+58 uint32_t blimpWeaponState +0x58: blimp weapon request (updateBlimpWeaponState arg 1), cleared by updatePrisonLevelSound
+5c uint32_t blimpWeaponNear +0x5c: updateBlimpWeaponState arg 2; set: mix 2500/5000, else 1000/2500 (updatePrisonLevelSound)
+60 uint32_t lowAmountSignalled +0x60: set once the amount drops under 900 (setState(game+0x1b3040, 3)) (updatePrisonLevelSound)
+64 uint32_t engineLastLevel +0x64: (float) last f21 level of the +0x10/+0x14 pair; 0.0 restarts them (updatePrisonLevelSound)
+6c uint32_t enginePeriod +0x6c: (float) seconds between restarts, mathfRandf(4, 6) (updatePrisonLevelSound)

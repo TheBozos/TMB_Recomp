@@ -1,0 +1,5 @@
+# LgDevPosition: a USB (Logitech) wheel's position report (the game's struct lgDevPosition), one per pad in usbDevicePosition (16 bytes each: pad << 4).
+instances 0 10 0
+2 uint8_t wheel steering axis, centred on 0x80 (inputLgConvertPositionData; the pedal axis reads it too)
+9 uint8_t hat hat switch 0..7: adds button 0x10 (0-1), 0x20 (2-3), 0x40 (4-5), 0x80 (6-7) (inputLgConvertPositionData)
+c uint32_t buttons button bits mapped to the pad word by padInputMode and the device flags (inputLgConvertPositionData)

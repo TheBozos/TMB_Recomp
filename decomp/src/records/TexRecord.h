@@ -22,6 +22,8 @@ namespace tmb::decomp::records
             {
                 uint16_t id;                     // +0x8 texture id, the format doubleword's bits 0..15
                 uint16_t base;                   // +0xa vram base (u16 view of the format doubleword bits 16..31)
+                uint8_t vpad0[0x2];
+                uint16_t mipCount;               // +0xe the format doubleword's bits 48..63: its low 3 bits the mip level count, copied to TexInfo vramWord bits 25..27 (texmLoadResTexture)
             };
         };
         uint8_t pad0[0x20];
@@ -30,7 +32,7 @@ namespace tmb::decomp::records
             uint64_t bitbltbuf;                  // +0x30 upload's BITBLTBUF (DBP bits 32..45); upload block = record + 0x20
             struct
             {
-                uint8_t vpad0[0x4];
+                uint8_t vpad1[0x4];
                 uint16_t bitbltDbp;              // +0x34 DBP halfword of BITBLTBUF (texmActivateTextureAsm, via record + 0x10)
             };
         };
@@ -42,6 +44,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(TexRecord, format) == 0x8);
     static_assert(offsetof(TexRecord, id) == 0x8);
     static_assert(offsetof(TexRecord, base) == 0xa);
+    static_assert(offsetof(TexRecord, mipCount) == 0xe);
     static_assert(offsetof(TexRecord, bitbltbuf) == 0x30);
     static_assert(offsetof(TexRecord, bitbltDbp) == 0x34);
 }

@@ -6,6 +6,7 @@
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
 #include "tmb/decomp/routine.h"
+#include "records/ShellOverlay.h"
 #include "records/Vehicle.h"
 #include "records/UiMemCard.h"
 #include "bozo/recomp.h"
@@ -14,6 +15,7 @@ using tmb::decomp::sdata;
 namespace sym = tmb::decomp::symbols;
 namespace ps2 = tmb::decomp::ps2;
 using tmb::decomp::Call;
+using tmb::decomp::records::ShellOverlay;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
 using tmb::decomp::records::UiMemCard;
@@ -4082,7 +4084,7 @@ notReplay:
     }
     call.leave(v0, 8);
     sdata->gCurrentMenuSelection = 0;
-    call.write<uint32_t>(call.reg(fp), call.reg(v0));
+    as<ShellOverlay>(call.reg(fp))->overlay = call.reg(v0);
     goto quit;
 notQuit:
     if (call.reg64(s1) != call.reg64(v0))
@@ -4449,7 +4451,7 @@ backChecked:
         goto setBack;
     call.leave(v0, 9);
 setBack:
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    as<ShellOverlay>(call.reg(s2))->overlay = call.reg(v0);
     sdata->gCurrentMenuSelection = 0;
     goto stay;
 notBack:
@@ -5909,7 +5911,7 @@ backChecked:
             goto notBack;
     }
     sdata->gCurrentMenuSelection = 0;
-    call.write<uint32_t>(call.reg(fp), call.reg(v0));
+    as<ShellOverlay>(call.reg(fp))->overlay = call.reg(v0);
     goto stay;
 notBack:
     call.leave(v0, sdata->shell);

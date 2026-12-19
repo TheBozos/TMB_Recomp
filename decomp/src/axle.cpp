@@ -1,6 +1,7 @@
 // TMB decompilation: axle. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "records/AnimHandle.h"
 #include "records/Vehicle.h"
 #include "bozo/recomp.h"
 
@@ -8,6 +9,7 @@
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::AnimHandle;
 using tmb::decomp::as;
 using tmb::decomp::records::Vehicle;
 
@@ -603,7 +605,7 @@ afterAnimationGetHandle3:
     call.leave(v0, as<Vehicle>(call.reg(s0))->carId);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s2)));
     call.leave(a0, call.reg(v1) + call.reg(s1));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, as<AnimHandle>(call.reg(a0))->charInstance);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v1) == 0)
         goto noLanding;

@@ -1,0 +1,10 @@
+# Blimp: the prison level's blimp, flying its path until shot down (the game's class Blimp, TheGame +0x1aab10); size up to the next TheGame member (the GasTanks at +0x1aabc0); its blimp sound at +0x9c fills the end.
+instances 0 b0 0
+4 uint32_t active the blimp updates only while set (UpdateBlimp; cleared at InitBlimpAfter)
+8 uint32_t dying set by a counted hit (TakeHit); UpdateBlimp then runs UpdateDeath
+c uint32_t deathFrames frames since it started going down (UpdateDeath)
+24 uint32_t speed (float) the direction (+0x20) y: eased to 1 on the path, 0.1 going down (UpdateBlimp, UpdateDeath)
+30 uint32_t cs its cs record (InitBlimpAfter); position +0x10, angles +0x60
+34 uint32_t pathPoint index of the path point it flies to (1..4; the points at +0x40, 16 bytes each)
+90 uint32_t hier its hierarchy; the cs's first word (InitBlimpAfter)
+98 uint32_t flameFx the flame particle fx handle started by TakeHit; killed and -1 on landing (UpdateDeath)

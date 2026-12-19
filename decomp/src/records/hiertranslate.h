@@ -15,7 +15,14 @@ namespace tmb::decomp::records
     {
         uint32_t word;                           // +0x0 node word (type 3); translation at +0x10 subtracted from the point
         uint8_t pad0[0x4];
-        uint32_t childCount;                     // +0x8 children pushed by hierTraverseAsm translateNode (0 pops)
+        union
+        {
+            uint32_t childCount;                 // +0x8 children pushed by hierTraverseAsm translateNode (0 pops)
+            struct
+            {
+                uint16_t childCountHalf;         // +0x8 childCount read as a halfword (hdTraverse, hdcar, hdlos)
+            };
+        };
         uint8_t pad1[0x4];
         float x;                                 // +0x10 translation x added to the dbs position
         float y;                                 // +0x14 translation y
@@ -26,6 +33,7 @@ namespace tmb::decomp::records
     static_assert(sizeof(hiertranslate) == 0x20);
     static_assert(offsetof(hiertranslate, word) == 0x0);
     static_assert(offsetof(hiertranslate, childCount) == 0x8);
+    static_assert(offsetof(hiertranslate, childCountHalf) == 0x8);
     static_assert(offsetof(hiertranslate, x) == 0x10);
     static_assert(offsetof(hiertranslate, y) == 0x14);
     static_assert(offsetof(hiertranslate, z) == 0x18);

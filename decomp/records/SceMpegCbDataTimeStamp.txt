@@ -1,0 +1,5 @@
+# SceMpegCbDataTimeStamp: the data of libmpeg's time-stamp callback (Sony's sceMpegCbDataTimeStamp, 0x18 bytes: type, pts, dts); videodec.cpp fills it from viBufGetTs.
+instances 0 18 0
+0 uint32_t type the callback type (sceMpegCbType)
+8 uint64_t pts the presentation time stamp (viBufGetTs's pts; videodec.cpp)
+10 uint64_t dts the decoding time stamp (viBufGetTs's dts)

@@ -9,11 +9,13 @@ using tmb::decomp::records::GameBss;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/LgDevPosition.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::LgDevPosition;
 
 namespace
 {
@@ -1686,7 +1688,7 @@ TMB_ROUTINE(0x1d7ba0, "inputLgConvertPositionData__FiP13lgDevPosition", calls, n
     call.move(s2, a1);
     call.leave(a0, 0x100000);
     call.leave(v1, call.read<uint16_t>((call.reg(v0) + 2)));
-    call.leave(a1, call.read<uint32_t>(call.reg(s2) + 0xc));
+    call.leave(a1, as<LgDevPosition>(call.reg(s2))->buttons);
     call.leave64(v1, ~(0 | call.reg64(v1)));
     call.leave(v1, call.reg(v1) << 16);
     call.move(a2, a1);
@@ -1990,7 +1992,7 @@ test40000:
         call.leave64(s0, call.reg64(s0) | 0x2000ull);
         goto hat;
     }
-    call.leave(a1, call.read<uint8_t>((call.reg(s2) + 9)));
+    call.leave(a1, as<LgDevPosition>(call.reg(s2))->hat);
     goto hatAt;
 plainButtons:
     call.leave64(v0, call.reg64(a2) & 0x10ull);
@@ -2183,7 +2185,7 @@ clearHeld:
     call.write<uint32_t>(call.reg(v0), 0);
     call.write<uint32_t>(call.reg(v1), 0);
 hat:
-    call.leave(a1, call.read<uint8_t>((call.reg(s2) + 9)));
+    call.leave(a1, as<LgDevPosition>(call.reg(s2))->hat);
 hatAt:
     call.leave(v0, call.reg64(a1) < 0x2ull);
     if (call.reg64(v0) != 0)

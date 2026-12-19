@@ -20,6 +20,7 @@ using tmb::decomp::records::Vehicle;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
+#include "records/TireDat.h"
 #include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
@@ -27,6 +28,7 @@ using tmb::decomp::sdata;
 
 namespace sym = tmb::decomp::symbols;
 using tmb::decomp::Call;
+using tmb::decomp::records::TireDat;
 
 // bool skidmarkValidSkidMaterial(Vehicle *vehicle, _tireDat *tire): a tire leaves a mark unless it is in the air
 // (+0xb8), on materials 29 to 31 (+0xa0), or, for vehicle 0x160 (+0x20a8), with any of its four parts (0xf0 bytes
@@ -1574,15 +1576,15 @@ stopped:
         as<Vehicle>(call.reg(s2) - 0x1c70)->tires[2].skidFrontStuck = 0;
         goto clearBack;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xd4));
+    call.leave(v0, as<TireDat>(call.reg(s2))->skidFrontStuck);
     call.leave(s5, 1);
     if (call.reg64(v0) == 0)
         goto checkFrontStretch;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xd8));
+    call.leave(v0, as<TireDat>(call.reg(s2))->skidBackStuck);
     if (call.reg64(v0) != 0)
         goto checkStretch;
 checkFrontStretch:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xdc));
+    call.leave(v0, as<TireDat>(call.reg(s2))->skidFromFront);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 0x160000);
@@ -1636,13 +1638,13 @@ stoppedMeasured:
     call.write<uint32_t>(call.sp() + 8, 0);
     if (call.callGuest(8, kMathfMulTransVec, kUpTurned)) return;
 upTurned:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xdc));
+    call.leave(v0, as<TireDat>(call.reg(s2))->skidFromFront);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xd8));
+        call.leave(v0, as<TireDat>(call.reg(s2))->skidBackStuck);
         goto checkBackFlag;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xd4));
+    call.leave(v0, as<TireDat>(call.reg(s2))->skidFrontStuck);
     call.leave(a3, sdata->game);
     if (call.reg64(v0) == 0)
         goto stretchBack;
@@ -1655,7 +1657,7 @@ checkBackFlag:
 stretchBack:
     call.leave(a3, sdata->game);
     call.leave(v0, 0x180000);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xa4));
+    call.leave(a0, as<TireDat>(call.reg(s2))->skidMark);
     call.leave64(v0, call.reg64(v0) | 0x3918ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     f[1] = as<Vehicle>(call.reg(s4))->peelSway;
@@ -1674,7 +1676,7 @@ stretchBack:
     call.leave(a0, call.reg(a3) + call.reg(a0));
     if (call.callGuest(8, kMathfSubVector, kBackLower)) return;
 backLower:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xa4));
+    call.leave(v0, as<TireDat>(call.reg(s2))->skidMark);
     call.move(a1, s3);
     call.leave(a0, sdata->game);
     call.move(a2, s1);
@@ -1684,14 +1686,14 @@ backLower:
     call.leave(a0, call.reg(a0) + 0x10);
     goto raise;
 backDone:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0xd8));
+    call.leave(v1, as<TireDat>(call.reg(s2))->skidBackStuck);
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s2) + 0xd4, call.reg(v0));
+    as<TireDat>(call.reg(s2))->skidFrontStuck = call.reg(v0);
     goto checkOther;
 stretchFront:
     call.leave(v0, 0x180000);
 stretchFrontLoaded:
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xa4));
+    call.leave(a0, as<TireDat>(call.reg(s2))->skidMark);
     call.leave64(v0, call.reg64(v0) | 0x3918ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     f[1] = as<Vehicle>(call.reg(s4))->peelSway;
@@ -1711,7 +1713,7 @@ stretchFrontLoaded:
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfSubVector, kFrontLower)) return;
 frontLower:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xa4));
+    call.leave(v0, as<TireDat>(call.reg(s2))->skidMark);
     call.move(a1, s3);
     call.leave(a0, sdata->game);
     call.move(a2, s1);
@@ -1723,13 +1725,13 @@ raise:
      if (call.callGuest(8, kMathfAddVector, kRaised)) return;
 raised:
     call.leave(a3, sdata->game);
-    call.leave(a0, call.read<uint32_t>(call.reg(s2) + 0xa4));
+    call.leave(a0, as<TireDat>(call.reg(s2))->skidMark);
     f[1] = as<Vehicle>(call.reg(s4))->peelSway;
     goto storeHeight;
 frontDone:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0xd4));
+    call.leave(v1, as<TireDat>(call.reg(s2))->skidFrontStuck);
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s2) + 0xd8, call.reg(v0));
+    as<TireDat>(call.reg(s2))->skidBackStuck = call.reg(v0);
 checkOther:
     if (call.reg64(v1) == 0)
         call.leave64(s5, 0);
@@ -1802,7 +1804,7 @@ forwardRight:
     call.leave(a2, as<Vehicle>(call.reg(s4))->cs);
     goto storeAngles;
 backward:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xa4));
+    call.leave(v0, as<TireDat>(call.reg(s2))->skidMark);
     call.leave64(s0, call.reg64(s0) | 0x3570ull);
     call.leave(a0, sdata->game);
     call.leave(v0, call.reg(v0) << 6);
@@ -1814,7 +1816,7 @@ backward:
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfSubVector, kBackLeft)) return;
 backLeft:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0xa4));
+    call.leave(v0, as<TireDat>(call.reg(s2))->skidMark);
     call.move(a1, s1);
     call.leave(a0, sdata->game);
     call.move(a2, s3);

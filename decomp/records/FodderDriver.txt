@@ -1,0 +1,27 @@
+# FodderDriver: a street fodder car's driver along the attractor points (the game's class FodderDriver; Vehicle +0x2010 = game + 0x149510 + model * 0x70, SetFodderCar), size 0x70 from that stride.
+instances 0 70 0
+0 uint32_t vehicle the Vehicle driven (initToPoint): controls +0x584, speed +0x2c4, tuning +0x300, frame count +0x17c8
+4 uint32_t cs the vehicle's cs (Vehicle +0x2018; initToPoint): +0x10 the position, +0x20 side, +0x30 heading, +0x68 the yaw
+8 uint32_t active 1 from initToPoint, cleared by disable
+c uint32_t attachedPoint AttractPoint whose occupant list holds the vehicle (reattach, disable); equal to currentPoint at an intersection taken (updateSteering)
+10 uint32_t currentPoint AttractPoint the segment starts from (initToPoint, nextSegment); getClosestCarInPath looks there first
+14 uint32_t nextPoint AttractPoint the segment leads to (initToPoint, nextSegment): its link count byte +0x1e makes the intersections
+18 uint32_t afterPoint AttractPoint after nextPoint (getRandomNextPoint)
+20 uint32_t laneStartX (float) the lane's start: currentPoint plus the half lane width across (initToPoint); laneNextStart copied in (nextSegment)
+24 uint32_t laneStartY (float) see laneStartX
+28 uint32_t laneStartZ (float) see laneStartX; the path height under the car (updatePosition)
+30 uint32_t laneEndX (float) the lane's end beside nextPoint (computeLane); becomes laneStart (nextSegment)
+34 uint32_t laneEndY (float) see laneEndX
+38 uint32_t laneEndZ (float) see laneEndX
+40 uint32_t laneDirX (float) unit direction from laneStart to laneEnd (computeLane)
+44 uint32_t laneDirY (float) see laneDirX
+48 uint32_t laneDirZ (float) see laneDirX: the slope, height per distance along (updatePosition); damps the gas (updateSteering)
+4c uint32_t laneLength (float) laneStart to laneEnd distance (computeLane); the segment's end for the look-ahead (updateSteering)
+50 uint32_t nextDirX (float) unit direction currentPoint to nextPoint (initToPoint); copied from afterDir (nextSegment)
+54 uint32_t nextDirY (float) see nextDirX
+58 uint32_t nextDirZ (float) see nextDirX
+5c uint32_t nextDirLength (float) length before the normalize (initToPoint)
+60 uint32_t afterDirX (float) unit direction nextPoint to afterPoint (getRandomNextPoint)
+64 uint32_t afterDirY (float) see afterDirX
+68 uint32_t afterDirZ (float) see afterDirX
+6c uint32_t afterDirLength (float) length before the normalize (getRandomNextPoint)

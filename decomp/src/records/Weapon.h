@@ -31,7 +31,7 @@ namespace tmb::decomp::records
         uint32_t ownAngles;                      // +0x3c steer by the weapon's own angles +0xc0 and matrix +0xd0 instead of the model's (InitWeapon, UpdateLockOn*)
         uint32_t turnCapped;                     // +0x40 homing turn capped at maxHomingChange (InitWeapon, UpdateLockOn*)
         uint32_t ownerId;                        // +0x44 owner's interactive id (+0x20b0), ignored by the hit test (CreateWeapon; *HD hdPntSphereTest)
-        uint8_t pad0[0x4];
+        uint32_t shadowSlot;                     // +0x48 (int32_t) the weapon's shadow slot, -1 none: index into the shadow tables at Weapons +0xafa8 / +0xb010 (UpdateLockOn*, the detonation centre, kind 0x18's drop)
         uint32_t createHandle4c;                 // +0x4c set to -1 by CreateWeapon right after InitWeapon (a none handle, like trailFx); no reader seen
         uint32_t transFactor;                    // +0x50 (float) TRANS_FACTOR: ease rate of the speed toward mph (InitWeapon; Update*Trans)
         uint32_t erraticity;                     // +0x54 (float) ERRATICITY in degrees; 0 for a dumb weapon (InitWeapon, UpdateErraticity, UpdateLockOn*)
@@ -42,29 +42,29 @@ namespace tmb::decomp::records
         uint32_t maxHomingChangeInner;           // +0x68 (float) MAX_HOMING_CHANGE_IR: cap within homingRadius (InitWeapon, UpdateLockOnVehicle)
         uint32_t homingRadius;                   // +0x6c (float) HOMING_RADIUS: distance where the inner cap applies (InitWeapon, UpdateLockOnVehicle)
         uint32_t mph;                            // +0x70 (float) speed in MPH; forward speed eases to mph * 0.0244 (InitWeapon, Update*Trans)
-        uint8_t pad1[0x14];
+        uint8_t pad0[0x14];
         uint32_t groundZ;                        // +0x88 (float) ground height the model drops to on a miss (DropMineHD, WeaponHD)
-        uint8_t pad2[0x4];
+        uint8_t pad1[0x4];
         uint32_t velocityX;                      // +0x90 (float) speed vector x, turned by the matrix each field (Update*Trans)
         uint32_t velocityY;                      // +0x94 (float) forward speed, eased toward mph * 0.0244 (Update*Trans, CreateWeapon)
         uint32_t velocityZ;                      // +0x98 (float) vertical speed, drops each field (Update*Trans, InitWeapon)
-        uint8_t pad3[0x4];
+        uint8_t pad2[0x4];
         uint32_t spinPitch;                      // +0xa0 (float) pitch added per frame; pitch difference when homing gives up (UpdateRotation, UpdateLockOn*)
         uint32_t spinRoll;                       // +0xa4 (float) roll added per frame (InitWeapon, UpdateRotation)
         uint32_t spinHeading;                    // +0xa8 (float) heading added per frame; heading difference when homing gives up (UpdateRotation, UpdateLockOn*)
-        uint8_t pad4[0x14];
+        uint8_t pad3[0x14];
         uint32_t pitch;                          // +0xc0 (float) weapon's own pitch (with ownAngles) (InitWeapon, UpdateRicoTrans, UpdateLockOn*)
         uint32_t roll;                           // +0xc4 (float) weapon's own roll, cleared on a bounce (RicoHD)
         uint32_t heading;                        // +0xc8 (float) weapon's own heading, copied to the model's +0x68 on a bounce (RicoHD, UpdateLockOn*)
-        uint8_t pad5[0x44];
+        uint8_t pad4[0x44];
         uint32_t owner;                          // +0x110 Vehicle * that fired it (CreateWeapon)
         uint32_t targetVehicle;                  // +0x114 Vehicle * homed on (CreateWeapon, UpdateLockOnVehicle, HalHD)
         uint32_t targetPoint;                    // +0x118 _fvector * homed on when there is no target car (CreateWeapon, UpdateLockOnFodder)
-        uint8_t pad6[0x14];
+        uint8_t pad5[0x14];
         uint32_t model;                          // +0x130 the weapon's model cs: position +0x10, angles +0x60 (CreateWeapon; every update)
         uint32_t trailFx;                        // +0x134 particle fx handle, -1 when none (InitWeapon, KillWeapon, RicoHD)
         uint32_t trailFx2;                       // +0x138 second particle fx handle, -1 when none (InitWeapon, KillWeapon, RicoHD)
-        uint8_t pad7[0x4];
+        uint8_t pad6[0x4];
         uint32_t sndShotPlayed;                  // +0x140 WeaponSound (+0x13c) +0x4: kind 17 shot sound played (activateWeaponSound, terminateProjectileSound)
         uint32_t sndLaunchFlag;                  // +0x144 WeaponSound +0x8: read by updateProjectileSound; set by HalHD at age 1
         uint32_t sndCleared0c;                   // +0x148 WeaponSound +0xc: cleared by initProjectileSound; no reader seen
@@ -80,14 +80,14 @@ namespace tmb::decomp::records
         uint32_t sndLaunchStamp;                 // +0x170 WeaponSound +0x34: field count of the launch sound (updateProjectileSound)
         uint32_t sndLaunched;                    // +0x174 WeaponSound +0x38: launch sound started; cleared for kind 0x17 (updateProjectileSound, terminateProjectileSound)
         uint32_t sndSecondLaunchPending;         // +0x178 WeaponSound +0x3c: second launch sound due (updateProjectileSound)
-        uint8_t pad8[0x4];
+        uint8_t pad7[0x4];
         uint32_t sndSkillShotState;              // +0x180 WeaponSound +0x44: cleared by initWeaponSound with sndSkillShotPlaying (+0x48); no reader seen
         uint32_t sndSkillShotPlaying;            // +0x184 WeaponSound +0x48: set when the kind 11 sound plays (activateWeaponSound, initWeaponSound)
         uint32_t sndVolume;                      // +0x188 WeaponSound +0x4c: volume copied for kind 11 (activateWeaponSound)
         uint32_t sndPan;                         // +0x18c WeaponSound +0x50: pan copied for kind 11 (activateWeaponSound)
         uint32_t sndSkillShotCount;              // +0x190 WeaponSound +0x54: kind 11 shots sooner than 60 fields apart (activateWeaponSound)
         uint32_t light;                          // +0x194 plight handle following the model (InitWeapon, UpdateWeapons, KillWeapon)
-        uint8_t pad9[0x28];
+        uint8_t pad8[0x28];
     };
 #pragma pack(pop)
     static_assert(sizeof(Weapon) == 0x1c0);
@@ -109,6 +109,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Weapon, ownAngles) == 0x3c);
     static_assert(offsetof(Weapon, turnCapped) == 0x40);
     static_assert(offsetof(Weapon, ownerId) == 0x44);
+    static_assert(offsetof(Weapon, shadowSlot) == 0x48);
     static_assert(offsetof(Weapon, createHandle4c) == 0x4c);
     static_assert(offsetof(Weapon, transFactor) == 0x50);
     static_assert(offsetof(Weapon, erraticity) == 0x54);

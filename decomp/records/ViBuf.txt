@@ -1,0 +1,25 @@
+# ViBuf: the movie player's IPU input ring (Sony's ezmpeg ViBuf, 0x60 bytes: viBufCreate/Reset/AddDMA/StopDMA/RestartDMA/PutTs/GetTs); the one in use is VideoDec +0x48..+0xa7 (VideoDec's bufData..tsWrite name the same words).
+instances 0 60 0
+0 uint32_t data the ring's 2 KB blocks (u_long128 *; viBufCreate)
+4 uint32_t tag the DMA chain tags, uncached (& 0x0fffffff | 0x20000000; viBufCreate, viBufReset)
+8 uint32_t n the ring's size in 2 KB blocks (viBufCreate; viBufBeginPut, viBufAddDMA divide by it)
+c uint32_t dmaStart the first block handed to DMA channel 4 (viBufReset 0; viBufAddDMA, viBufRestartDMA move it)
+10 uint32_t dmaN the blocks queued for DMA (viBufAddDMA, viBufCount, viBufBeginPut, viBufRestartDMA)
+14 uint32_t readBytes bytes put but not yet queued (viBufEndPut adds, viBufAddDMA takes the whole blocks, viBufFlush rounds up)
+18 uint32_t buffSize the ring's bytes = n << 11 (viBufCreate)
+1c uint32_t envD4Madr env (sceIpuDmaEnv) saved by viBufStopDMA: D4_MADR (0x1000b410); viBufRestartDMA recomputes from it
+20 uint32_t envD4Tadr env: D4_TADR (0x1000b430)
+24 uint32_t envD4Qwc env: D4_QWC (0x1000b420)
+28 uint32_t envD4Chcr env: D4_CHCR (0x1000b400); restarted with | 0x100
+2c uint32_t envD3Madr env: D3_MADR (0x1000b010)
+30 uint32_t envD3Qwc env: D3_QWC (0x1000b020); D3 restarted only when nonzero
+34 uint32_t envD3Chcr env: D3_CHCR (0x1000b000)
+38 uint32_t envIpuBp env: IPU_BP (0x10002020); its BP / FP / IFC fields give the bytes re-sent and the IPU_CMD written (viBufRestartDMA)
+3c uint32_t envIpuCtrl env: IPU_CTRL (0x10002010), written back by viBufRestartDMA
+40 uint32_t sema the ring's semaphore (CreateSema in viBufCreate; every viBuf call waits on it)
+44 uint32_t isActive the IPU feed runs (viBufReset 1, viBufStopDMA 0, viBufRestartDMA 1)
+48 uint64_t totalBytes bytes put in all (viBufEndPut adds; viBufCreate 0)
+50 uint32_t ts the TimeStamp ring (0x18 bytes each; viBufCreate)
+54 uint32_t nTs the TimeStamp ring's size (n_ts; viBufReset clears that many)
+58 uint32_t countTs stamps held (count_ts; viBufPutTs, viBufGetTs, viBufModifyPts)
+5c uint32_t wtTs the next stamp slot written (wt_ts; viBufPutTs)

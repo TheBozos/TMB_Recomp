@@ -1,0 +1,15 @@
+# AudioDec: the movie's PCM ring toward the IOP (Sony's ezmpeg AudioDec; audioDecCreate/Reset/EndPut/SendToIOP); 0x58 bytes: the last field audioDecCreate clears is the total sent at +0x54.
+instances 0 58 0
+0 uint32_t state 0 header pending, 1 preset, 2 playing (audioDecStart), 3 paused (audioDecPause)
+array 4 uint8_t header 40  # the stream's 40-byte header (SpuStreamHeader + body header) the first bytes put fill
+2c uint32_t hdrCount header bytes seen; 40 reached: state 1 (audioDecEndPut)
+30 uint32_t data the ring buffer (u_char *buff; audioDecCreate)
+34 uint32_t put the put position in the ring ((put + size) % buffSize; audioDecEndPut)
+38 uint32_t count bytes held, not yet sent (audioDecEndPut adds, audioDecSendToIOP takes)
+3c uint32_t size the ring's size (buffSize; audioDecCreate)
+40 uint32_t totalBytes bytes put in all (audioDecEndPut)
+44 uint32_t iopBuff the IOP buffer (sndInitMovieSound's answer; audioDecStart, audioDecPause)
+48 uint32_t iopBuffSize the IOP buffer's size (audioDecCreate; audioDecIsPreset, iopGetArea)
+4c uint32_t iopLastPos the IOP write position (iopGetArea, audioDecSendToIOP)
+50 uint32_t iopPausePos the pause position: sndPauseMovieSound() - iopBuff (audioDecPause; audioDecStart resumes there)
+54 uint32_t totalBytesSent bytes sent to the IOP in all (audioDecSendToIOP; audioDecIsPreset)

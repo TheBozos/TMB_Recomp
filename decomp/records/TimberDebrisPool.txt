@@ -1,0 +1,3 @@
+# TimberDebrisPool: the pool of ten timber debris pieces (the game's class TimberDebrisPool, TheGame +0x1b1e10); size: the ten 0x110-byte pieces (the next TheGame member, the ambient sound manager, is at +0x1b2a50).
+instances 0 aa0 0
+member 0 TimberDebris 10 pieces  # the pieces (BlowDebris takes the first free one)

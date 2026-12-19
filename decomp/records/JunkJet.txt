@@ -1,0 +1,11 @@
+# JunkJet: the junkyard level's jet flying a loop until shot down (the game's class JunkJet, TheGame +0x1aa810); size up to the next TheGame word (+0x1aa94c, cleared in mode 9); its jet sound at +0x104 fills the end.
+instances 0 13c 0
+4 uint32_t crashing set when the crash dive runs (TakeHit facing the crash point, or the loop's end when shot down); UpdateJet then runs UpdateDeath
+8 uint32_t shotDown hit away from the crash point: crashes at the loop's end (TakeHit, UpdateJet)
+c uint32_t dead set when it hits the ground (UpdateDeath); nothing updates then
+70 uint32_t cs its cs record (InitJetAfter); position +0x10, matrix +0x20, rotation +0x60
+e0 uint32_t crashPointX (float) the crash point (+0xe0 vector: -846, 320, -60; InitJetAfter), the dive's target
+e4 uint32_t crashPointY (float) its y
+fc uint32_t smokeFx0 smoke fx handle (0x36) started by TakeHit; killed and -1 at the crash (UpdateDeath)
+100 uint32_t smokeFx1 smoke fx handle (0x37) started by TakeHit; killed and -1 at the crash
+11c uint32_t soundShotDown the jet sound's (+0x104) +0x18: set with shotDown (TakeHit)

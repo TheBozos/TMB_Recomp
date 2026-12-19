@@ -226,85 +226,6 @@ f0 uint8_t[16] orientationUp orientation row 2, up (+0xf8 < 0 upside down in veh
 770 uint32_t hitCarModel the other car model in the last car-to-car hit (collisSetCar2CarFlags)
 780 uint32_t testModel model (cs) for hdCsTest, = +0x2018 (collisInitPoints)
 784 uint32_t testPointCount collision points tested / result count (collisCheckTires)
-788 uint8_t pointActive0 collision point 0 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-789 uint8_t pointActive1 collision point 1 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-78a uint8_t pointActive2 collision point 2 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-78b uint8_t pointActive3 collision point 3 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-78c uint8_t pointActive4 collision point 4 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-78d uint8_t pointActive5 collision point 5 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-78e uint8_t pointActive6 collision point 6 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-78f uint8_t pointActive7 collision point 7 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-790 uint8_t pointActive8 collision point 8 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-791 uint8_t pointActive9 collision point 9 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-797 uint8_t pointActive15 collision point 15 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-798 uint8_t pointActive16 collision point 16 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-799 uint8_t pointActive17 collision point 17 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-79a uint8_t pointActive18 collision point 18 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-79b uint8_t pointActive19 collision point 19 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-79c uint8_t pointActive20 collision point 20 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-79d uint8_t pointActive21 collision point 21 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-79e uint8_t pointActive22 collision point 22 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-79f uint8_t pointActive23 collision point 23 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7a0 uint8_t pointActive24 collision point 24 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7a1 uint8_t pointActive25 collision point 25 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7a2 uint8_t pointActive26 collision point 26 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7a3 uint8_t pointActive27 collision point 27 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7a4 uint8_t pointActive28 collision point 28 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7a5 uint8_t pointActive29 collision point 29 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7a6 uint8_t pointActive30 collision point 30 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7a7 uint8_t pointActive31 collision point 31 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7a8 uint8_t pointActive32 collision point 32 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7a9 uint8_t pointActive33 collision point 33 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7aa uint8_t pointActive34 collision point 34 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7ab uint8_t pointActive35 collision point 35 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7ac uint8_t pointActive36 collision point 36 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7ad uint8_t pointActive37 collision point 37 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7ae uint8_t pointActive38 collision point 38 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7af uint8_t pointActive39 collision point 39 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7b0 uint8_t pointActive40 collision point 40 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7b1 uint8_t pointActive41 collision point 41 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7b2 uint8_t pointActive42 collision point 42 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7b3 uint8_t pointActive43 collision point 43 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7b4 uint8_t pointActive44 collision point 44 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7b5 uint8_t pointActive45 collision point 45 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7b6 uint8_t pointActive46 collision point 46 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7b7 uint8_t pointActive47 collision point 47 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7b8 uint8_t pointActive48 collision point 48 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7b9 uint8_t pointActive49 collision point 49 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
-7ba uint8_t pointSkidPlate0 point 0 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7bb uint8_t pointSkidPlate1 point 1 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7bc uint8_t pointSkidPlate2 point 2 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7bd uint8_t pointSkidPlate3 point 3 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7c2 uint8_t pointSkidPlate8 point 8 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7c3 uint8_t pointSkidPlate9 point 9 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7c9 uint8_t pointSkidPlate15 point 15 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7ca uint8_t pointSkidPlate16 point 16 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7cb uint8_t pointSkidPlate17 point 17 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7d3 uint8_t pointSkidPlate25 point 25 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7d4 uint8_t pointSkidPlate26 point 26 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7d5 uint8_t pointSkidPlate27 point 27 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7d6 uint8_t pointSkidPlate28 point 28 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7d7 uint8_t pointSkidPlate29 point 29 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7d8 uint8_t pointSkidPlate30 point 30 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7d9 uint8_t pointSkidPlate31 point 31 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7da uint8_t pointSkidPlate32 point 32 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7db uint8_t pointSkidPlate33 point 33 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7dc uint8_t pointSkidPlate34 point 34 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7dd uint8_t pointSkidPlate35 point 35 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7de uint8_t pointSkidPlate36 point 36 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7df uint8_t pointSkidPlate37 point 37 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7e0 uint8_t pointSkidPlate38 point 38 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7e1 uint8_t pointSkidPlate39 point 39 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7e2 uint8_t pointSkidPlate40 point 40 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7e3 uint8_t pointSkidPlate41 point 41 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7e4 uint8_t pointSkidPlate42 point 42 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7e5 uint8_t pointSkidPlate43 point 43 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7e6 uint8_t pointSkidPlate44 point 44 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7e7 uint8_t pointSkidPlate45 point 45 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7e8 uint8_t pointSkidPlate46 point 46 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7e9 uint8_t pointSkidPlate47 point 47 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
-7ea uint8_t pointSkidPlate48 hdCsTestPts +0x3a byte of point 48 (0x7ba[50]): skid-plate point, start raised; collisCheckHdResults
-7eb uint8_t pointSkidPlate49 same array, point 49
 830 uint8_t[16] testPoint04 collision test point 4 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
 840 uint8_t[16] testPoint05 collision test point 5 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
 850 uint8_t[16] testPoint06 collision test point 6 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
@@ -549,37 +470,8 @@ ff4 uint32_t hitResult19Depth (float) hdResult 19 +0x24: penetration depth (hdBs
 17d0 uint32_t lastHitCarIndex index (+0x20a4) of the last car hit (collisSetCar2CarFlags)
 17d4 uint32_t recentHitCount hits counted until both timers reach 601; aiOkToHuntUsingLOS needs it under 16
 17d8 uint32_t envHitCount results summed into the average normal (collisCheckBodyResult, collisAverageEnvironmentCollisions)
-1818 uint32_t pointSurface15 +0x17dc[15]: surface code (< 3000) of point 15's object hit (collisCheckBodyResult)
-1840 uint32_t pointSurface25 +0x17dc[25]: surface code (< 3000) of point 25's object hit (collisCheckBodyResult)
-1844 uint32_t pointSurface26 +0x17dc[26]: surface code (< 3000) of point 26's object hit (collisCheckBodyResult)
-1848 uint32_t pointSurface27 +0x17dc[27]: surface code (< 3000) of point 27's object hit (collisCheckBodyResult)
-184c uint32_t pointSurface28 +0x17dc[28]: surface code (< 3000) of point 28's object hit (collisCheckBodyResult)
-1850 uint32_t pointSurface29 +0x17dc[29]: surface code (< 3000) of point 29's object hit (collisCheckBodyResult)
-1854 uint32_t pointSurface30 +0x17dc[30]: surface code (< 3000) of point 30's object hit (collisCheckBodyResult)
 18a4 uint32_t extraPointCount extra test points from 15 (collisSetupHitPoints, collisCheckExtraPoints)
 18a8 uint32_t recentCarHitFrames counts on while framesSinceCarHit under 601, else 0; read by aiUpdateAttack
-18e8 uint32_t pointDrivableSlope15 +0x18ac[15]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
-1910 uint32_t pointDrivableSlope25 +0x18ac[25]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
-1914 uint32_t pointDrivableSlope26 +0x18ac[26]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
-1918 uint32_t pointDrivableSlope27 +0x18ac[27]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
-191c uint32_t pointDrivableSlope28 +0x18ac[28]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
-1920 uint32_t pointDrivableSlope29 +0x18ac[29]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
-19b0 uint32_t pointCounted15 +0x1974[15]: result counted in the average normal (collisCheckBodyResult)
-19b4 uint32_t pointCounted16 +0x1974[16]: result counted in the average normal (collisCheckBodyResult)
-19b8 uint32_t pointCounted17 +0x1974[17]: result counted in the average normal (collisCheckBodyResult)
-19bc uint32_t pointCounted18 +0x1974[18]: result counted in the average normal (collisCheckBodyResult)
-19c0 uint32_t pointCounted19 +0x1974[19]: result counted in the average normal (collisCheckBodyResult)
-19c4 uint32_t pointCounted20 +0x1974[20]: result counted in the average normal (collisCheckBodyResult)
-19c8 uint32_t pointCounted21 +0x1974[21]: result counted in the average normal (collisCheckBodyResult)
-19cc uint32_t pointCounted22 +0x1974[22]: result counted in the average normal (collisCheckBodyResult)
-19d0 uint32_t pointCounted23 +0x1974[23]: result counted in the average normal (collisCheckBodyResult)
-19d4 uint32_t pointCounted24 +0x1974[24]: result counted in the average normal (collisCheckBodyResult)
-19d8 uint32_t pointCounted25 +0x1974[25]: result counted in the average normal (collisCheckBodyResult)
-19dc uint32_t pointCounted26 +0x1974[26]: result counted in the average normal (collisCheckBodyResult)
-19e0 uint32_t pointCounted27 +0x1974[27]: result counted in the average normal (collisCheckBodyResult)
-19e4 uint32_t pointCounted28 +0x1974[28]: result counted in the average normal (collisCheckBodyResult)
-19e8 uint32_t pointCounted29 +0x1974[29]: result counted in the average normal (collisCheckBodyResult)
-19ec uint32_t pointCounted30 +0x1974[30]: result counted in the average normal (collisCheckBodyResult)
 1a3c uint32_t wallSpin spinning off a wall (collisReflectOffCollision, collisUpdateCollisionEffects)
 1a40 uint32_t carSpin spinning from a car crash (collisCheckCar2CarSpinout, collisUpdateCollisionEffects)
 1a44 uint32_t fullCollisionTest full (not cheap) point test this frame (collisTestForCollisions, collisSetupHitPoints)
@@ -732,14 +624,6 @@ ff4 uint32_t hitResult19Depth (float) hdResult 19 +0x24: penetration depth (hdBs
 1e38 uint32_t tire3SkidBackStuck tire 3 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
 1e58 uint32_t tireDiagonal03Z (float) z of tire 0 - tire 3 local diagonal (+0x1e50 vector), tireUpdateCarRotation
 1e68 uint32_t tireDiagonal12Z (float) z of tire 1 - tire 2 local diagonal (+0x1e60 vector), tireUpdateCarRotation
-1e80 uint64_t steepHitResultQ0 0x40-byte hit result copied from tire ground info on non-drivable ground (tireUpdateTires); +0x10 normal, +0x24 depth, +0x2e code
-1e88 uint64_t steepHitResultQ1 steepHitResult (0x1e80..0x1ebf)
-1e90 uint64_t steepHitResultQ2 steepHitResult (0x1e80..0x1ebf)
-1e98 uint64_t steepHitResultQ3 steepHitResult (0x1e80..0x1ebf)
-1ea0 uint64_t steepHitResultQ4 steepHitResult (0x1e80..0x1ebf)
-1ea8 uint64_t steepHitResultQ5 steepHitResult (0x1e80..0x1ebf)
-1eb0 uint64_t steepHitResultQ6 steepHitResult (0x1e80..0x1ebf)
-1eb8 uint64_t steepHitResultQ7 steepHitResult (0x1e80..0x1ebf)
 1ec0 uint32_t tire2ExtraNode tire 2 node kept here when its flag bits 0x3ff80 are set (attachAddTire)
 1ec4 uint32_t tire3ExtraNode tire 3 node kept here (attachAddTire)
 1ec8 uint32_t turretNode_1ec8 turret hierarchy node (attach kind 30); launcher reads its matrix
@@ -894,49 +778,6 @@ ff4 uint32_t hitResult19Depth (float) hdResult 19 +0x24: penetration depth (hdBs
 222c uint32_t machineGunBarrelPaused launcher +0xec; barrel animation paused once (FireMachineGun)
 2230 uint32_t muzzleToggle launcher +0xf0; alternates left/right muzzle (InitWeapon, UpdateEnvWeapon turret)
 2234 uint32_t megaGunsCheat launcher +0xf4; cheat code word (Save/RestorePlayerCodes, combos): MG damage doubled, homing
-2238 uint32_t weaponVariant0 launcher +0xf8; variant of weapon kind 0 copied to Weapon +0x18 by CreateWeapon; machine gun (tank car fire shot 1)
-2240 uint32_t weaponVariant2 launcher +0x100; variant of weapon kind 2 copied to Weapon +0x18 by CreateWeapon
-2244 uint32_t weaponVariant3 launcher +0x104; variant of weapon kind 3 copied to Weapon +0x18 by CreateWeapon
-2248 uint32_t weaponVariant4 launcher +0x108; variant of weapon kind 4 copied to Weapon +0x18 by CreateWeapon
-224c uint32_t weaponVariant5 launcher +0x10c; variant of weapon kind 5 copied to Weapon +0x18 by CreateWeapon; skill weapon: 11 skill shot, 12 satellite, 13 zoomies
-2250 uint32_t weaponVariant6 launcher +0x110; variant of weapon kind 6 copied to Weapon +0x18 by CreateWeapon
-2254 uint32_t weaponVariant7 launcher +0x114; variant of weapon kind 7 copied to Weapon +0x18 by CreateWeapon
-2258 uint32_t weaponVariant8 launcher +0x118; variant of weapon kind 8 copied to Weapon +0x18 by CreateWeapon
-225c uint32_t weaponVariant9 launcher +0x11c; variant of weapon kind 9 copied to Weapon +0x18 by CreateWeapon
-2260 uint32_t weaponVariant10 launcher +0x120; variant of weapon kind 10 copied to Weapon +0x18 by CreateWeapon
-2264 uint32_t weaponVariant11 launcher +0x124; variant of weapon kind 11 copied to Weapon +0x18 by CreateWeapon
-2268 uint32_t weaponVariant12 launcher +0x128; variant of weapon kind 12 copied to Weapon +0x18 by CreateWeapon
-226c uint32_t weaponVariant13 launcher +0x12c; variant of weapon kind 13 copied to Weapon +0x18 by CreateWeapon; zoomie: 1 sweet tooth, 2 env turret
-2270 uint32_t weaponVariant14 launcher +0x130; variant of weapon kind 14 copied to Weapon +0x18 by CreateWeapon; freeze missile (minion combo 1)
-2274 uint32_t weaponVariant15 launcher +0x134; variant of weapon kind 15 copied to Weapon +0x18 by CreateWeapon; mine (combo 1 = double)
-2278 uint32_t weaponVariant16 launcher +0x138; variant of weapon kind 16 copied to Weapon +0x18 by CreateWeapon; touched by FireCurrentWeapon
-227c uint32_t weaponVariant17 launcher +0x13c; variant of weapon kind 17 copied to Weapon +0x18 by CreateWeapon; charger missile (1 = fully charged)
-2280 uint32_t weaponVariant18 launcher +0x140; variant of weapon kind 18 copied to Weapon +0x18 by CreateWeapon; spike: 0 SPIKE, 1 SPIKE_RAM, else SPIKE_TURBO (taxi)
-2284 uint32_t weaponVariant19 launcher +0x144; variant of weapon kind 19 copied to Weapon +0x18 by CreateWeapon
-2288 uint32_t weaponVariant20 launcher +0x148; variant of weapon kind 20 copied to Weapon +0x18 by CreateWeapon
-228c uint32_t weaponVariant21 launcher +0x14c; variant of weapon kind 21 copied to Weapon +0x18 by CreateWeapon
-2290 uint32_t weaponVariant22 launcher +0x150; variant of weapon kind 22 copied to Weapon +0x18 by CreateWeapon
-2294 uint32_t weaponVariant23 launcher +0x154; variant of weapon kind 23 copied to Weapon +0x18 by CreateWeapon
-2298 uint32_t weaponVariant24 launcher +0x158; variant of weapon kind 24 copied to Weapon +0x18 by CreateWeapon
-229c uint32_t weaponVariant25 launcher +0x15c; variant of weapon kind 25 copied to Weapon +0x18 by CreateWeapon
-22a0 uint32_t weaponVariant26 launcher +0x160; variant of weapon kind 26 copied to Weapon +0x18 by CreateWeapon
-22a4 uint32_t weaponVariant27 launcher +0x164; variant of weapon kind 27 copied to Weapon +0x18 by CreateWeapon
-22a8 uint32_t weaponVariant28 launcher +0x168; variant of weapon kind 28 copied to Weapon +0x18 by CreateWeapon; rock index (dump special)
-22ac uint32_t weaponVariant29 launcher +0x16c; variant of weapon kind 29 copied to Weapon +0x18 by CreateWeapon
-22b0 uint32_t weaponVariant30 launcher +0x170; variant of weapon kind 30 copied to Weapon +0x18 by CreateWeapon
-22b4 uint32_t weaponVariant31 launcher +0x174; variant of weapon kind 31 copied to Weapon +0x18 by CreateWeapon
-22b8 uint32_t weaponVariant32 launcher +0x178; variant of weapon kind 32 copied to Weapon +0x18 by CreateWeapon
-22bc uint32_t weaponVariant33 launcher +0x17c; variant of weapon kind 33 copied to Weapon +0x18 by CreateWeapon
-22c0 uint32_t weaponVariant34 launcher +0x180; variant of weapon kind 34 copied to Weapon +0x18 by CreateWeapon
-22c4 uint32_t weaponAmmo0 launcher +0x184; ammo of weapon 0: machine gun boost rounds (pickup 0, 30 refill, halves MG delay)
-22c8 uint32_t weaponAmmo1 launcher +0x188; ammo of weapon 1: special
-22cc uint32_t weaponAmmo2 launcher +0x18c; ammo of weapon 2: fire missiles
-22d0 uint32_t weaponAmmo3 launcher +0x190; ammo of weapon 3: homing missiles
-22d4 uint32_t weaponAmmo4 launcher +0x194; ammo of weapon 4: gas cans
-22d8 uint32_t weaponAmmo5 launcher +0x198; ammo of weapon 5: skill weapon (+0x224c type)
-22dc uint32_t weaponAmmo6 launcher +0x19c; ammo of weapon 6: power missiles
-22e0 uint32_t weaponAmmo7 launcher +0x1a0; ammo of weapon 7: ricochet bombs
-22e4 uint32_t weaponAmmo8 launcher +0x1a4; ammo of weapon 8: environment attack
 2350 uint32_t launcherDisabled launcher +0x210; set: fire input, StartAnimation, reticles skipped; cleared by InitLauncher
 2354 uint32_t skillShotCharging launcher +0x214; skill shot reticle up (first press), FireCurrentWeapon
 2358 uint32_t skillReticleTimer launcher +0x218; SKILL_RETICLE_TIME*60, counted down by UpdateLauncher
@@ -986,41 +827,6 @@ ff4 uint32_t hitResult19Depth (float) hdResult 19 +0x24: penetration depth (hdBs
 24d0 uint32_t shadowWeapon launcher +0x390; the shadow Weapon (InitWeapon sets, KillWeapon clears)
 2504 uint32_t salvoStamp launcher +0x3c4; timerGetCurTics of the last salvo, matched to Weapon +0x20 by RockHD/SkillHD
 2508 uint32_t salvoHits launcher +0x3c8; hits of that salvo (SkillHD/RockHD count up)
-2770 uint32_t weaponNode0 launcher +0x630; model node of weapon mapping 0 (attachAdd kind 7 table)
-2774 uint32_t weaponNode1 launcher +0x634; model node of weapon mapping 1 (attachAdd kind 7 table)
-2778 uint32_t weaponNode2 launcher +0x638; model node of weapon mapping 2 (attachAdd kind 7 table)
-277c uint32_t weaponNode3 launcher +0x63c; model node of weapon mapping 3 (attachAdd kind 7 table)
-2780 uint32_t weaponNode4 launcher +0x640; model node of weapon mapping 4 (attachAdd kind 7 table)
-2784 uint32_t weaponNode5 launcher +0x644; model node of weapon mapping 5 (attachAdd kind 7 table)
-2788 uint32_t weaponNode6 launcher +0x648; model node of weapon mapping 6 (attachAdd kind 7 table)
-278c uint32_t weaponNode7 launcher +0x64c; model node of weapon mapping 7 (attachAdd kind 7 table)
-2790 uint32_t weaponNode8 launcher +0x650; model node of weapon mapping 8 (attachAdd kind 7 table)
-2794 uint32_t weaponNode9 launcher +0x654; model node of weapon mapping 9 (attachAdd kind 7 table)
-2798 uint32_t weaponNode10 launcher +0x658; model node of weapon mapping 10 (attachAdd kind 7 table)
-279c uint32_t weaponNode11 launcher +0x65c; model node of weapon mapping 11 (attachAdd kind 7 table)
-27a0 uint32_t weaponNode12 launcher +0x660; model node of weapon mapping 12 (attachAdd kind 7 table)
-27a4 uint32_t weaponNode13 launcher +0x664; model node of weapon mapping 13 (attachAdd kind 7 table); shown for skill 13 (StartAnimation)
-27a8 uint32_t weaponNode14 launcher +0x668; model node of weapon mapping 14 (attachAdd kind 7 table)
-27ac uint32_t weaponNode15 launcher +0x66c; model node of weapon mapping 15 (attachAdd kind 7 table)
-27b0 uint32_t weaponNode16 launcher +0x670; model node of weapon mapping 16 (attachAdd kind 7 table)
-27b4 uint32_t weaponNode17 launcher +0x674; model node of weapon mapping 17 (attachAdd kind 7 table)
-27b8 uint32_t weaponNode18 launcher +0x678; model node of weapon mapping 18 (attachAdd kind 7 table)
-27bc uint32_t weaponNode19 launcher +0x67c; model node of weapon mapping 19 (attachAdd kind 7 table)
-27c0 uint32_t weaponNode20 launcher +0x680; model node of weapon mapping 20 (attachAdd kind 7 table)
-27c4 uint32_t weaponNode21 launcher +0x684; model node of weapon mapping 21 (attachAdd kind 7 table)
-27c8 uint32_t weaponNode22 launcher +0x688; model node of weapon mapping 22 (attachAdd kind 7 table)
-27cc uint32_t weaponNode23 launcher +0x68c; model node of weapon mapping 23 (attachAdd kind 7 table)
-27d0 uint32_t weaponNode24 launcher +0x690; model node of weapon mapping 24 (attachAdd kind 7 table)
-27d4 uint32_t weaponNode25 launcher +0x694; model node of weapon mapping 25 (attachAdd kind 7 table)
-27d8 uint32_t weaponNode26 launcher +0x698; model node of weapon mapping 26 (attachAdd kind 7 table)
-27dc uint32_t weaponNode27 launcher +0x69c; model node of weapon mapping 27 (attachAdd kind 7 table)
-27e0 uint32_t weaponNode28 launcher +0x6a0; model node of weapon mapping 28 (attachAdd kind 7 table)
-27e4 uint32_t weaponNode29 launcher +0x6a4; model node of weapon mapping 29 (attachAdd kind 7 table)
-27e8 uint32_t weaponNode30 launcher +0x6a8; model node of weapon mapping 30 (attachAdd kind 7 table)
-27ec uint32_t weaponNode31 launcher +0x6ac; model node of weapon mapping 31 (attachAdd kind 7 table)
-27f0 uint32_t weaponNode32 launcher +0x6b0; model node of weapon mapping 32 (attachAdd kind 7 table)
-27f4 uint32_t weaponNode33 launcher +0x6b4; model node of weapon mapping 33 (attachAdd kind 7 table)
-27f8 uint32_t weaponNode34 launcher +0x6b8; model node of weapon mapping 34 (attachAdd kind 7 table)
 27fc uint32_t specialFx launcher +0x6bc; particle fx (flame), -1 none, killed by UpdateSpecial/freeze
 2800 uint32_t specialHitFx launcher +0x6c0; particle fx at the flame hit, -1 none
 2804 uint32_t warningShots launcher +0x6c4; set: GetLockOn makes warning shots; copied to Weapon +0x34 (aiSetAggressiveness)
@@ -1089,9 +895,6 @@ ff4 uint32_t hitResult19Depth (float) hdResult 19 +0x24: penetration depth (hdBs
 2b64 uint32_t soundEngineLoop VehicleSound +0x44; engine mid loop handle (AI/fodder engine)
 2b68 uint32_t soundHighLoop VehicleSound +0x48; engine high loop handle
 2b6c uint32_t soundRevLoop VehicleSound +0x4c; rev handle (playVehicleRev)
-2b70 uint32_t soundTurboLoop0 VehicleSound +0x50; turbo loop (gGeneralBank+0x10 sound 0)
-2b74 uint32_t soundTurboLoop1 VehicleSound +0x54; turbo loop (sound 0x16)
-2b78 uint32_t soundTurboLoop2 VehicleSound +0x58; turbo loop (sound 0x15), faded on release
 2b7c uint32_t soundHornLoop VehicleSound +0x5c; horn handle
 2b80 uint32_t soundSkidLoop VehicleSound +0x60; skid loop handle
 2b94 uint32_t soundCloakLoop VehicleSound +0x74; cloak loop handle
@@ -1169,3 +972,23 @@ ff4 uint32_t hitResult19Depth (float) hdResult 19 +0x24: penetration depth (hdBs
 2ce0 uint8_t[16] turbo1Offset turbo flame 1 offset vector
 2cf0 uint32_t turbo0Fx turbo flame 0 particle fx, -1 none (vehicleUpdateTurbos)
 2cf4 uint32_t turbo1Fx turbo flame 1 particle fx, -1 none
+# pointActive[50] at +0x788: collision point 0 tested this frame (collisSetupHitPoints; bytes +0x788 + n)
+# pointSkidPlate[50] at +0x7ba: point 0 is a skid-plate point (+0x7ba + n: collisCheckSkidPlateResult, left out of the average normal)
+# pointSurface[31] at +0x17dc: +0x17dc[15]: surface code (< 3000) of point 15's object hit (collisCheckBodyResult)
+# pointDrivableSlope[30] at +0x18ac: +0x18ac[15]: point hit a drivable slope (collisCheckBodyResult, collisCheckHdResults)
+# pointCounted[31] at +0x1974: +0x1974[15]: result counted in the average normal (collisCheckBodyResult)
+# steepHitResultQ[8] at +0x1e80: 0x40-byte hit result copied from tire ground info on non-drivable ground (tireUpdateTires); +0x10 normal, +0x24 depth, +0x2e code
+# weaponVariant[35] at +0x2238: launcher +0xf8; variant of weapon kind 0 copied to Weapon +0x18 by CreateWeapon; machine gun (tank car fire shot 1)
+# weaponAmmo[9] at +0x22c4: launcher +0x184; ammo of weapon 0: machine gun boost rounds (pickup 0, 30 refill, halves MG delay)
+# weaponNode[35] at +0x2770: launcher +0x630; model node of weapon mapping 0 (attachAdd kind 7 table)
+# soundTurboLoop[3] at +0x2b70: VehicleSound +0x50; turbo loop (gGeneralBank+0x10 sound 0)
+array 788 uint8_t pointActive 50
+array 7ba uint8_t pointSkidPlate 50
+array 17dc uint32_t pointSurface 31
+array 18ac uint32_t pointDrivableSlope 30
+array 1974 uint32_t pointCounted 31
+array 1e80 uint64_t steepHitResultQ 8
+array 2238 uint32_t weaponVariant 35
+array 22c4 uint32_t weaponAmmo 9
+array 2770 uint32_t weaponNode 35
+array 2b70 uint32_t soundTurboLoop 3

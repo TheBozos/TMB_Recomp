@@ -164,7 +164,7 @@ TMB_ROUTINE(0x137bd8, "Init__5CableP10Helicopter", calls, none)
     as<Helicopter>(call.reg(s0) - 0xe8)->cablePickupNumber = number;
     call.leave(v1, call.reg(v1) + kPickupRecords);
     call.leave(a3, sdata->game + call.reg(v1));
-    call.write<uint32_t>(call.reg(s0), call.reg(a3));
+    as<Helicopter>(call.reg(s0) - 0xe8)->cablePickupRecord = call.reg(a3);
     call.close64(0x30, {{ra, 0x20}, {s1, 0x10}, {s0, 0}});
     call.jumpGuest(kSetSwitch);
 }
@@ -475,7 +475,7 @@ front:
     return toEnvHeli(a2);
 back:
     // the node into +0x910, +0x810, +0x710, v1 counting down.
-    call.write<uint32_t>(call.reg(v0), call.reg(a1));
+    as<Helicopter>(call.reg(v0) - 0xe0)->debrisNode = call.reg(a1);
     call.leave(v1, call.reg(v1) - 1);
     call.leave(v0, call.reg(v0) - 0x100);
     if (static_cast<int64_t>(call.reg64(v1)) >= 0)
@@ -635,7 +635,7 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
     };
     constexpr uint32_t kOffset = 0x4e56c0; // the cable's offset from the helicopter, 16 bytes
     auto *ctx = call.ctx;
-    const auto cs = [&] { return call.read<uint32_t>(call.read<uint32_t>(call.reg(s1)) + 8); };
+    const auto cs = [&] { return call.read<uint32_t>(as<Helicopter>(call.reg(s1) - 0xe8)->cablePickupRecord + 8); };
     switch (call.from)
     {
     case 0:
@@ -649,7 +649,7 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
         call.leave64(a2, call.read<uint64_t>(kOffset + 8));
         call.write<uint64_t>(call.sp(), call.reg64(a0));
         call.write<uint64_t>(call.sp() + 8, call.reg64(a2));
-        call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+        call.leave(v0, as<Helicopter>(call.reg(s1) - 0xe8)->cablePickupRecord);
         call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
         call.leave(a0, call.read<uint8_t>(call.reg(v1) + 0xc));
         call.move(s0, a1);
@@ -668,7 +668,7 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
     }
         [[fallthrough]];
     case kTransformed:
-        call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+        call.leave(v0, as<Helicopter>(call.reg(s1) - 0xe8)->cablePickupRecord);
         call.leave(a2, call.sp());
         call.leave(a1, as<Helicopter>(call.reg(s0))->model + 0x10);
         call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8) + 0x10);
@@ -676,7 +676,7 @@ TMB_ROUTINE(0x137c58, "Update__5CableP10Helicopter", calls, none)
             return;
         [[fallthrough]];
     case kPlaced:
-        call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+        call.leave(v0, as<Helicopter>(call.reg(s1) - 0xe8)->cablePickupRecord);
         call.leave(a0, cs());
         if (call.callGuest(8, kReparent, kReparented))
             return;

@@ -17,7 +17,7 @@ import os
 import re
 import sys
 
-SITE = re.compile(r'\((?:call,\s*)?\(?call\.reg\((\w+)\)\s*\+\s*(0x[0-9a-f]+|\d+)u?\)?\s*[,)]')
+SITE = re.compile(r'\((?:call,\s*)?\(?call\.reg\((\w+)\)(?:\s*\+\s*(0x[0-9a-f]+|\d+)u?)?\)?\s*[,)]')
 TYPED = re.compile(r'(?:call\.(read|write)|(ld|st))<(\w+)>\s*$')
 
 
@@ -306,7 +306,7 @@ def rewrites(cls, s, fields, sites, src):
         a = SITE.match(text[col - 1:])
         if not m or not a:
             continue
-        ty, off = m[3], int(a[2], 0)
+        ty, off = m[3], int(a[2] or '0', 0)
         bases = {x - off for x in site['addresses']}
         shift = 0
         path = indexed(cls, s, site, off)
@@ -545,6 +545,9 @@ def typed(types_paths, fields_paths, paths):
             names.add(name)
         size = max(o + SIZES[t] for o, (t, _, _) in keep.items())
         size = (size + 3) & ~3
+        old = os.path.join('decomp', 'records', cls + '.txt')
+        if os.path.exists(old):  # a size given by hand (a whole matrix, past the fields reached) stays
+            size = max(size, spec(old)['size'])
         with open(os.path.join('decomp', 'records', cls + '.txt'), 'w', encoding='utf-8') as out:
             out.write('# %s: a heap record (the disc\'s data, reached through pointers): its accesses typed by hand '
                       '(tools/tmb_decomp_records.py typed). Size: as far as its fields reach.\n' % cls)

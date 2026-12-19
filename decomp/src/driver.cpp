@@ -916,7 +916,7 @@ TMB_ROUTINE(0x125f38, "driverInitToPoint__6Driveri", calls, none)
     call.leave(v0, as<Driver>(call.reg(s1))->attractorPoints);
     call.leave(v1, call.reg(s2) << 5);
     call.leave(a0, as<Driver>(call.reg(s1))->vehicleCs);
-    call.leave(s0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s0, as<TheGame>(call.reg(v0) - 0x155290)->attractPoints);
     call.leave(a0, call.reg(a0) + 0x10);
     call.leave(s0, call.reg(s0) + call.reg(v1));
     call.move(a1, s0);
@@ -1102,7 +1102,7 @@ afterDriverGetNextClosestPointToLookAheadPos:
     call.move(s2, v0);
     call.leave(s0, call.reg(s0) << 5);
     call.leave(a0, 5);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x155290)->attractPoints);
     call.leave(s0, call.reg(v0) + call.reg(s0));
     call.leave(v1, call.read<int8_t>(call.reg(s0) + 0x1c));
     call.move(v0, s2);
@@ -1243,7 +1243,7 @@ afterAtan2f:
     call.move(a2, s1);
     call.leave(a1, as<Driver>(call.reg(s0))->nextPoint);
     call.move(a0, sp);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x155290)->attractPoints);
     call.leave(a1, call.reg(a1) << 5);
     as<Driver>(call.reg(s0))->legHeading = f[0];
     call.leave(a1, call.reg(v0) + call.reg(a1));
@@ -1323,7 +1323,7 @@ TMB_ROUTINE(0x125bb8, "driverInit__6DriverP7VehicleP15AttractorPoints13AttractDr
     call.leave(a0, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
     as<Driver>(call.reg(s0))->vehicleCs = call.reg(a1);
     as<Driver>(call.reg(s0))->attractorPoints = call.reg(a2);
-    call.write<uint32_t>(call.reg(s0), call.reg(a3));
+    as<Driver>(call.reg(s0))->attractKind = call.reg(a3);
     as<Driver>(call.reg(s0))->steerStrength = call.reg(v0);
     as<Driver>(call.reg(s0))->vehicle = call.reg(t0);
     as<Driver>(call.reg(s0))->drivingMode = 0;
@@ -1376,21 +1376,21 @@ afterDriverInitTurnInfo:
     as<Driver>(call.reg(s0))->losProbeIndex = call.reg(v1);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));
     f[2] = bozo::fsub(ctx, f[2], f[5]);
-    as<Driver>(call.reg(s0))->losProbeOffset0 = f[2];
+    as<Driver>(call.reg(s0))->losProbeOffset[0] = f[2];
     f[0] = as<Vehicle>(call.reg(v0))->bodyWidth;
     f[0] = bozo::fadd(ctx, f[0], f[3]);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     f[0] = bozo::fadd(ctx, f[2], f[0]);
-    as<Driver>(call.reg(s0))->losProbeOffset1 = f[0];
+    as<Driver>(call.reg(s0))->losProbeOffset[1] = f[0];
     f[1] = as<Vehicle>(call.reg(v0))->bodyWidth;
     f[1] = bozo::fadd(ctx, f[1], f[3]);
     f[1] = bozo::fmul(ctx, f[1], f[4]);
     f[2] = bozo::fadd(ctx, f[2], f[1]);
-    as<Driver>(call.reg(s0))->losProbeOffset2 = f[2];
+    as<Driver>(call.reg(s0))->losProbeOffset[2] = f[2];
     f[0] = as<Vehicle>(call.reg(v0))->bodyWidth;
     f[0] = bozo::fmul(ctx, f[0], f[6]);
     f[0] = bozo::fadd(ctx, f[0], f[5]);
-    as<Driver>(call.reg(s0))->losProbeOffset3 = f[0];
+    as<Driver>(call.reg(s0))->losProbeOffset[3] = f[0];
     call.close64(0x20, {{s0, 0x0}});
     return;
 }
@@ -1691,7 +1691,7 @@ TMB_ROUTINE(0x126b20, "driverGetRandomNextPoint__6Driverb", calls, none)
     call.move(s4, a0);
     call.leave(v1, as<Driver>(call.reg(s4))->attractorPoints);
     call.leave(v0, as<Driver>(call.reg(s4))->currentPoint);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, as<TheGame>(call.reg(v1) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(v0) << 5);
     call.leave(s2, call.reg(a0) + call.reg(v0));
     call.leave(a1, call.read<int8_t>(call.reg(s2) + 0x1e));
@@ -1721,7 +1721,7 @@ loop2:
     call.leave(v0, call.reg(s5) + call.reg(v0));
     call.leave(a1, as<Driver>(call.reg(s4))->prevPoint);
     call.leave(s0, call.read<int16_t>(call.reg(v0)));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, as<TheGame>(call.reg(v1) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(s0) << 5);
     call.leave64(v1, call.reg64(s0) ^ call.reg64(a1));
     call.leave(a0, call.reg(a0) + call.reg(v0));
@@ -2219,7 +2219,7 @@ afterMathfCopyVector:
     call.leave(a0, as<Driver>(call.reg(s0))->attractorPoints);
     f[0] = as<Driver>(call.reg(s0))->nextLegHeading;
     call.leave(v0, as<Driver>(call.reg(s0))->currentPoint);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, as<TheGame>(call.reg(a0) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(v0) << 5);
     as<Driver>(call.reg(s0))->legHeading = f[0];
     call.leave(s1, call.reg(v1) + call.reg(v0));
@@ -2241,7 +2241,7 @@ L_126344:
     call.leave(v1, 0x1b0000);
     as<Driver>(call.reg(s0))->currentPoint = call.reg(a1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(a0, as<TheGame>(call.reg(a0) - 0x155290)->attractPoints);
     call.leave(a1, call.reg(a1) << 5);
     call.leave(a2, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v1, 8);
@@ -2447,7 +2447,7 @@ TMB_ROUTINE(0x127230, "driverGetNextClosestPointToLookAheadPos__6DriverP8_fvecto
     f[22] = 0;
     call.leave(v0, as<Driver>(call.reg(s2))->attractorPoints);
     call.leave(a0, as<Driver>(call.reg(s2))->drivingState);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x155290)->attractPoints);
     call.leave(v0, 4);
     f[20] = call.read<uint32_t>(0x4f7c6c); // 1600000000.0f
     call.leave(s3, call.reg(v1) + call.reg(a2));
@@ -2482,7 +2482,7 @@ loop1:
     call.leave(v0, call.reg(s4) + call.reg(v0));
     f[3] = call.read<uint32_t>(call.reg(s5));
     call.leave(s0, call.read<int16_t>(call.reg(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, as<TheGame>(call.reg(a0) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(s0) << 5);
     f[5] = 0;
     call.leave(a1, call.reg(v1) + call.reg(v0));
@@ -2544,7 +2544,7 @@ loop2:
     call.leave(v0, call.reg(s4) + call.reg(v0));
     f[2] = call.read<uint32_t>(call.reg(s5));
     call.leave(s0, call.read<int16_t>(call.reg(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, as<TheGame>(call.reg(a0) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(s0) << 5);
     f[3] = call.read<uint32_t>(call.reg(s5) + 0x4);
     call.leave(a1, call.reg(v1) + call.reg(v0));
@@ -2744,7 +2744,7 @@ afterDriverUpdatePointInfo:
     call.leave(a1, as<Driver>(call.reg(s0))->sniping);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave(s1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(s1, as<TheGame>(call.reg(a0) - 0x1b3fe0)->playerCruiseGroup0);
     if (call.reg64(a1) == 0)
         goto L_1260e4;
     call.leave(v1, as<Driver>(call.reg(s0))->drivingMode);
@@ -3007,7 +3007,7 @@ TMB_ROUTINE(0x126d90, "driverGetLookAheadPos__6DriverP8_fvectori", calls, none)
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
     call.leave(t0, as<Driver>(call.reg(s1))->attractorPoints);
     call.leave(t2, as<Driver>(call.reg(s1))->currentPoint);
-    call.leave(v1, call.read<uint32_t>(call.reg(t0)));
+    call.leave(v1, as<TheGame>(call.reg(t0) - 0x155290)->attractPoints);
     call.move(a3, t0);
     call.leave(v0, call.reg(t2) << 5);
     call.leave(s4, call.reg(v1) + call.reg(v0));
@@ -3069,7 +3069,7 @@ L_126e74:
     }
     if (call.reg64(a1) != call.reg64(t2))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+        call.leave(v0, as<TheGame>(call.reg(a3) - 0x155290)->attractPoints);
         goto L_126fd8;
     }
     call.leave(v1, call.read<int16_t>(call.reg(s4) + 0x10));
@@ -3083,7 +3083,7 @@ L_126e74:
     call.leave(fp, call.reg(s4) + 0x10);
     call.leave(v0, call.reg(s2) << 1);
 loop1:
-    call.leave(a0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(a0, as<TheGame>(call.reg(a3) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(fp) + call.reg(v0));
     call.leave(s3, call.read<int16_t>(call.reg(v0)));
     call.leave(v1, call.reg(s3) << 5);
@@ -3146,7 +3146,7 @@ L_126f44:
     }
 L_126f58:
     call.leave(a1, call.read<uint32_t>(call.sp()));
-    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave(v0, as<TheGame>(call.reg(a3) - 0x155290)->attractPoints);
     goto L_126fd8;
 L_126f64:
     call.leave(a1, as<Driver>(call.reg(s1))->targetPos);
@@ -3181,7 +3181,7 @@ L_126f9c:
     call.leave(v0, 0xffffffffu);
     if (call.reg64(a1) != call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(t0)));
+        call.leave(v0, as<TheGame>(call.reg(t0) - 0x155290)->attractPoints);
         goto L_126fd8;
     }
     call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x210));
@@ -3197,7 +3197,7 @@ L_126fbc:
         call.leave(a2, call.read<uint32_t>(call.reg(s1) + 0x210));
         goto L_126ff0;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(t0)));
+    call.leave(v0, as<TheGame>(call.reg(t0) - 0x155290)->attractPoints);
 L_126fd8:
     call.leave(a1, call.reg(a1) << 5);
     call.move(a0, s5);
@@ -3355,7 +3355,7 @@ TMB_ROUTINE(0x126500, "driverGetOffsetFromPoint__6Driver", calls, none)
     call.write<uint32_t>(call.sp() + 0x170, f[20]);
     call.leave(v1, as<Driver>(call.reg(s1))->attractorPoints);
     call.leave(v0, as<Driver>(call.reg(s1))->currentPoint);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, as<TheGame>(call.reg(v1) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(v0) << 5);
     call.leave(v1, as<Driver>(call.reg(s1))->targetGroupVisible);
     call.leave(s4, call.reg(a0) + call.reg(v0));
@@ -3490,7 +3490,7 @@ L_1266a4:
     }
     call.leave(a0, as<Driver>(call.reg(s1))->attractorPoints);
     call.leave(v0, as<Driver>(call.reg(s1))->nextPoint);
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, as<TheGame>(call.reg(a0) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(v0) << 5);
     call.leave(at, 0x41880000); // 17.0f
     f[1] = call.reg(at);
@@ -3760,7 +3760,7 @@ L_12870c:
     f[14] = call.reg(at);
     call.leave(v1, as<Driver>(call.reg(s0))->vehicle);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    f[12] = call.read<uint32_t>(call.reg(v0) + 0x178);
+    f[12] = as<Driver>(call.reg(v0))->losProbeOffset[0];
     call.move(a0, sp);
     f[13] = as<Vehicle>(call.reg(v1))->bodyFrontY;
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2))
@@ -4095,7 +4095,7 @@ afterAttractGetClosestPoint:
     call.move(s7, v0);
     call.leave(a1, as<Driver>(call.reg(s3))->vehicle);
     call.leave(v1, call.reg(s7) << 5);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x155290)->attractPoints);
     call.move(a2, fp);
     call.leave(a1, call.reg(a1) + 0x1d0);
     call.leave(s1, call.reg(v0) + call.reg(v1));
@@ -4114,7 +4114,7 @@ afterAttractGetClosestPointInGroup:
         goto L_127f88;
     call.leave(v0, as<Driver>(call.reg(s3))->attractorPoints);
     call.leave(s5, call.reg(fp) << 2);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(v0) + call.reg(s5));
     call.leave(a1, call.reg(a1) + call.reg(a2));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x8));
@@ -4197,7 +4197,7 @@ loop1:
     call.leave(v0, call.reg(s6) + call.reg(v0));
     call.leave(a0, call.read<int8_t>(call.reg(s1) + 0x1d));
     call.leave(s2, call.read<int16_t>(call.reg(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(t0)));
+    call.leave(v1, as<TheGame>(call.reg(t0) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(s2) << 5);
     call.leave(a1, call.reg(v1) + call.reg(v0));
     call.leave(a2, call.read<int8_t>(call.reg(a1) + 0x1d));
@@ -4309,7 +4309,7 @@ L_12816c:
     }
     call.leave(a2, as<Driver>(call.reg(s3))->attractorPoints);
     call.leave(s4, 0);
-    call.leave(v1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v1, as<TheGame>(call.reg(a2) - 0x155290)->attractPoints);
     call.leave(s1, call.reg(v1) + call.reg(v0));
     call.leave(a0, call.read<int8_t>(call.reg(s1) + 0x1e));
     call.leave(a3, call.read<uint8_t>(call.reg(s1) + 0x1e));
@@ -4319,7 +4319,7 @@ L_12816c:
     call.leave(s6, call.reg(s1) + 0x10);
 loop2:
     call.leave(v0, call.reg(s4) << 1);
-    call.leave(a1, call.read<uint32_t>(call.reg(a2)));
+    call.leave(a1, as<TheGame>(call.reg(a2) - 0x155290)->attractPoints);
     call.leave(v0, call.reg(s6) + call.reg(v0));
     call.leave(v1, call.reg(a2) + call.reg(s5));
     call.leave(s2, call.read<int16_t>(call.reg(v0)));
@@ -4542,7 +4542,7 @@ afterBoundFAngle:
 L_12782c:
     call.leave(v0, as<Driver>(call.reg(s0))->attractorPoints);
     call.leave(v1, as<Driver>(call.reg(s0))->currentPoint);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x155290)->attractPoints);
     call.leave(v1, call.reg(v1) << 5);
     call.leave(a0, call.reg(a0) + call.reg(v1));
     call.leave(v0, call.read<int8_t>(call.reg(a0) + 0x1c));

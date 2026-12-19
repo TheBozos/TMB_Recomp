@@ -185,7 +185,7 @@ TMB_ROUTINE(0x112378, "Spawn__7BurnManP7Vehicle", calls, none)
     call.write<uint32_t>(call.sp() + 0xa0, f[20]);
     as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0Fields = 0;
     call.leave(a0, as<Vehicle>(call.reg(v0))->cs);
-    call.write<uint32_t>(call.reg(s5), call.reg(s1));
+    as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0Active = call.reg(s1);
     as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0TipSpeed = 0;
     call.leave(a0, call.reg(a0) + 0x10);
     as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0Vehicle = call.reg(v0);
@@ -252,7 +252,7 @@ afterMathfRotMatrixRPH:
     call.move(a0, s0);
     if (call.callGuest(8, kAttractGetClosestPoint, kAfterAttractGetClosestPoint)) return;
 afterAttractGetClosestPoint:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<TheGame>(call.reg(s0) - 0x155290)->attractPoints);
     call.leave(a1, call.reg(v0) << 5);
     as<TheGame>(call.reg(s5) - 0x1aace0)->burnMan0TargetPoint = call.reg(v0);
     call.move(a0, s3);
@@ -559,7 +559,7 @@ counted:
 restChecked:
     if (call.reg64(v0) == 0)
         goto corpseUpdate;
-    call.write<uint32_t>(call.reg(s0), 0);
+    as<TheGame>(call.reg(s0) - 0x1aace0)->burnMan0Active = 0;
     goto moved;
 corpseUpdate:
     call.move(a0, s1);
@@ -583,7 +583,7 @@ scream:
     call.leave(a0, call.reg(v0) + call.reg(a0));
     if (call.callGuest(8, kUpdateScream, kScreamUpdated)) return;
 screamUpdated:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aace0)->burnMan0Active);
     goto checkDone;
 noPed:
     f[1] = call.reg(v1);
@@ -948,7 +948,7 @@ measured:
     call.move(a0, s4);
     if (call.callGuest(8, kAttractGetRandomTransPoint, kNewPoint)) return;
 newPoint:
-    call.leave(v1, call.read<uint32_t>(call.reg(s4)));
+    call.leave(v1, as<TheGame>(call.reg(s4) - 0x155290)->attractPoints);
     call.leave(a1, call.reg(v0) << 5);
     as<TheGame>(call.reg(s2) - 0x1aace0)->burnMan0TargetPoint = call.reg(v0);
     call.move(a0, s1);

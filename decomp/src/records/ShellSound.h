@@ -13,9 +13,7 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct ShellSound
     {
-        uint32_t sfxHandle0;                     // +0x0 first handle of the three-part effect (sound 8)
-        uint32_t sfxHandle1;                     // +0x4 second handle (sound 10, pitch rises)
-        uint32_t sfxHandle2;                     // +0x8 third handle (sound 9, fades out)
+        uint32_t sfxHandle[3];                   // +0x0
         uint32_t engineLoopHandle;               // +0xc front-end car engine loop handle
         uint32_t musicHandle;                    // +0x10 shell music handle (gShellMusicBank sound 0)
         uint32_t sfxStartField;                  // +0x14 field count when the effect started
@@ -26,9 +24,7 @@ namespace tmb::decomp::records
     };
 #pragma pack(pop)
     static_assert(sizeof(ShellSound) == 0x28);
-    static_assert(offsetof(ShellSound, sfxHandle0) == 0x0);
-    static_assert(offsetof(ShellSound, sfxHandle1) == 0x4);
-    static_assert(offsetof(ShellSound, sfxHandle2) == 0x8);
+    static_assert(offsetof(ShellSound, sfxHandle) == 0x0);
     static_assert(offsetof(ShellSound, engineLoopHandle) == 0xc);
     static_assert(offsetof(ShellSound, musicHandle) == 0x10);
     static_assert(offsetof(ShellSound, sfxStartField) == 0x14);

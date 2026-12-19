@@ -1,6 +1,8 @@
 // TMB decompilation: weap, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Launcher.h"
+using tmb::decomp::records::Launcher;
 #include "records/hierhead.h"
 using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
@@ -3294,7 +3296,7 @@ afterInitTakeHitInfo:
     call.move(a0, sp);
     as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(v1);
     call.leave(a1, call.reg(a1) + 0x10);
-    call.write<uint32_t>(call.reg(v0), call.reg(s7));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom = call.reg(s7);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
         return;
 afterMathfSubVector:
@@ -3613,14 +3615,14 @@ afterInitTakeHitInfo:
     as<TheGame>(call.reg(s0) - 0x150560)->hitInfoByWeapon = call.reg(s3);
     as<TheGame>(call.reg(s0) - 0x150560)->hitInfoWeaponKind = call.reg(v0);
     call.move(a1, v1);
-    call.write<uint32_t>(call.reg(s0), call.reg(v1));
+    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoFrom = call.reg(v1);
     call.move(a0, sp);
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
         return;
 afterMathfSubVector:
     call.leave(a0, as<Weapon>(call.reg(s1))->owner);
     call.leave(v1, 2);
-    call.leave(v0, as<Vehicle>(call.reg(a0))->weaponVariant18);
+    call.leave(v0, as<Vehicle>(call.reg(a0))->weaponVariant[18]);
     if (call.reg64(v0) == call.reg64(v1))
         call.write<uint32_t>(call.reg(s0) + 0x18, call.reg(s3));
     call.leave(a3, as<Vehicle>(call.reg(a0))->ownerId);
@@ -4272,7 +4274,7 @@ TMB_ROUTINE(0x1b9550, "KillWeapon__6Weapon", calls, none)
     call.leave(v0, 4);
     call.move(s1, a0);
     call.leave(s0, as<Weapon>(call.reg(s1))->kind);
-    call.write<uint32_t>(call.reg(s1), 0);
+    as<Weapon>(call.reg(s1))->inUse = 0;
     if (call.reg64(s0) != call.reg64(v0))
         goto L_1b95f8;
     call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x110));
@@ -4524,7 +4526,7 @@ TMB_ROUTINE(0x1ba2e8, "AddWeaponEpNode__7WeaponsiP9_hierhead", calls, none)
         return;
     }
 at00:
-    call.write<uint32_t>(call.reg(a3), call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->machineGunNode = call.reg(a2);
     return;
 at08:
     as<TheGame>(call.reg(a3) - 0x190c20)->fireMissileNode = call.reg(a2);
@@ -4637,22 +4639,22 @@ at88:
 at2fdc:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlot0Node = call.reg(a2);
+    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlotNode[0] = call.reg(a2);
     return;
 at2fe0:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlot1Node = call.reg(a2);
+    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlotNode[1] = call.reg(a2);
     return;
 at2fe4:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlot2Node = call.reg(a2);
+    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlotNode[2] = call.reg(a2);
     return;
 at2fe8:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlot3Node = call.reg(a2);
+    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlotNode[3] = call.reg(a2);
     return;
 at2fc8:
     call.leave(v0, 0x8000);
@@ -5296,7 +5298,7 @@ slot:
     }
     call.leave(v0, call.reg(a1) + 0xa0);
     call.leave(s0, call.reg(a0) + call.reg(v0));
-    call.write<uint32_t>(call.reg(s0), call.reg(s5));
+    as<Weapon>(call.reg(s0))->inUse = call.reg(s5);
     as<Weapon>(call.reg(s0))->age = 0;
     as<Weapon>(call.reg(s0))->owner = call.reg(s1);
     if (call.reg64(a3) == 0)
@@ -5321,7 +5323,7 @@ header:
     call.leave(a0, call.reg(s0) + 0x120);
     as<Weapon>(call.reg(s0))->erraticity = 0;
     call.leave(a1, call.reg(s1) + 0x2810);
-    call.leave(v0, call.read<uint32_t>(call.reg(a2)));
+    call.leave(v0, as<Launcher>(call.reg(a2) - 0x154)->weaponVariant[23]);
     as<Weapon>(call.reg(s0))->erraticInterval = call.reg(v1);
     as<Weapon>(call.reg(s0))->variant = call.reg(v0);
     as<Weapon>(call.reg(s0))->dropped = 0;
@@ -5556,14 +5558,14 @@ TMB_ROUTINE(0x1ba050, "DecrementWeaponCount__7WeaponsP7Vehiclei", calls, none)
         goto counted;
     call.leave(s2, call.reg(s0) + 0x22c4);
     call.leave(v1, call.reg(s2) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1]);
     call.leave(v0, call.reg(v0) - 0x1);
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1] = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) >= 0)
         goto notBelowZero;
     call.write<uint32_t>(call.reg(v1), 0);
 notBelowZero:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1]);
     call.leave(a0, call.reg(s0) + 0x2140);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto counted;
@@ -5627,7 +5629,7 @@ wrapped:
     call.leave(a1, as<Vehicle>(call.reg(s0))->launcherWeapon);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x19c)->weaponAmmo[6]);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto counted;
     call.move(a2, s2);
@@ -5645,7 +5647,7 @@ wrappedAgain:
     call.leave(a0, as<Vehicle>(call.reg(s0))->launcherWeapon);
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x198)->weaponAmmo[5]);
     call.move(a1, a0);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto counted;
@@ -5714,7 +5716,7 @@ counted:
     call.leave(a2, as<Vehicle>(call.reg(s0))->launcherWeapon);
     call.leave(v0, call.reg(a2) << 2);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x22c4));
+    call.leave(v1, as<Launcher>(call.reg(v0) + 0x2128)->weaponAmmo[6]);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
     {
         call.leave64(s3, call.read<uint64_t>(call.sp() + 0x30));
@@ -5998,7 +6000,7 @@ hitInfo:
     call.leave(v1, call.reg(v1) + 0x10);
     as<TheGame>(call.reg(v0) - 0x150560)->hitInfoWeaponKind = call.reg(a1);
     call.move(a1, v1);
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom = call.reg(v1);
     call.move(a0, sp);
     if (call.callGuest(8, kMathfSubVector, kOffset)) return;
 offset:
@@ -6444,7 +6446,7 @@ hitInfo:
     call.leave(v1, call.reg(v1) + 0x10);
     as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(s4);
     call.move(a1, v1);
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom = call.reg(v1);
     call.move(a0, sp);
     if (call.callGuest(8, kMathfSubVector, kOffset)) return;
 offset:
@@ -7579,7 +7581,7 @@ hitInfo:
     call.leave(v1, call.reg(v1) + 0x10);
     as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(s4);
     call.move(a1, v1);
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom = call.reg(v1);
     call.move(a0, sp);
     if (call.callGuest(8, kMathfSubVector, kOffset)) return;
 offset:
@@ -12863,7 +12865,7 @@ hitInfo:
     call.leave(v1, call.reg(v1) + 0x10);
     as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(s0);
     call.move(a1, v1);
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoFrom = call.reg(v1);
     if (call.callGuest(8, kMathfSubVector, kHitOffset)) return;
 hitOffset:
     call.leave(a0, as<Weapon>(call.reg(s1))->kindState);
@@ -14282,7 +14284,7 @@ machineGun:
     call.leave(a0, as<Weapon>(call.reg(s1))->targetVehicle);
     if (call.reg64(a0) == 0)
     {
-        call.leave(v0, as<Vehicle>(call.reg(a1))->weaponAmmo0);
+        call.leave(v0, as<Vehicle>(call.reg(a1))->weaponAmmo[0]);
         goto gunAmmoTest;
     }
     call.leave(a1, as<Weapon>(call.reg(s1))->model);
@@ -14339,7 +14341,7 @@ gunPitchSet:
 gunAimed:
     call.leave(a1, as<Weapon>(call.reg(s1))->owner);
 gunAmmo:
-    call.leave(v0, as<Vehicle>(call.reg(a1))->weaponAmmo0);
+    call.leave(v0, as<Vehicle>(call.reg(a1))->weaponAmmo[0]);
 gunAmmoTest:
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
@@ -14474,7 +14476,7 @@ gunNode:
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.reg64(v0) != 0)
         goto gunNodeNoneArgs;
-    call.leave(v0, as<Vehicle>(call.reg(a1))->weaponAmmo0);
+    call.leave(v0, as<Vehicle>(call.reg(a1))->weaponAmmo[0]);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto gunNodeEmptyArgs;
     call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x24));
@@ -14489,7 +14491,7 @@ gunNodeNone:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     goto restore;
 gunNodeEmptyArgs:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->machineGunNode);
     if (call.callGuest(8, kHierSetCsEpNode, kGunNodeEmpty)) return;
 gunNodeEmpty:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -15461,7 +15463,7 @@ sawBladeFx:
     goto fxModel;
 spike:
     call.leave(a1, as<Weapon>(call.reg(s1))->owner);
-    call.leave(v1, as<Vehicle>(call.reg(a1))->weaponVariant18);
+    call.leave(v1, as<Vehicle>(call.reg(a1))->weaponVariant[18]);
     call.move(a2, a1);
     if (call.reg64(v1) != 0)
         goto spikeRam;

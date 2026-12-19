@@ -21,38 +21,7 @@ namespace tmb::decomp::records
         uint32_t radarWidth;                     // +0x14 radar size in pixels (0x68/0x5a/0x1c by player count; InitAfterDbLoad), scales blips in AddRadarSignal
         uint32_t radarHeight;                    // +0x18 radar height in pixels (0x2f/0x38/0x26 ...; InitAfterDbLoad)
         uint32_t blipCount;                      // +0x1c radar blips added this frame (AddRadarSignal n, max 100); Update clears it
-        uint32_t blipX0;                         // +0x20 blip [0] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX1;                         // +0x24 blip [1] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX2;                         // +0x28 blip [2] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX3;                         // +0x2c blip [3] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX4;                         // +0x30 blip [4] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX5;                         // +0x34 blip [5] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX6;                         // +0x38 blip [6] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX7;                         // +0x3c blip [7] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX8;                         // +0x40 blip [8] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX9;                         // +0x44 blip [9] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX10;                        // +0x48 blip [10] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX11;                        // +0x4c blip [11] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX12;                        // +0x50 blip [12] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX13;                        // +0x54 blip [13] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX14;                        // +0x58 blip [14] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX15;                        // +0x5c blip [15] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX16;                        // +0x60 blip [16] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX17;                        // +0x64 blip [17] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX18;                        // +0x68 blip [18] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX19;                        // +0x6c blip [19] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX20;                        // +0x70 blip [20] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX21;                        // +0x74 blip [21] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX22;                        // +0x78 blip [22] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX23;                        // +0x7c blip [23] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX24;                        // +0x80 blip [24] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX25;                        // +0x84 blip [25] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX26;                        // +0x88 blip [26] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX27;                        // +0x8c blip [27] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX28;                        // +0x90 blip [28] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX29;                        // +0x94 blip [29] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX30;                        // +0x98 blip [30] radar x (int, scaled *15); array blipX[100] at +0x20
-        uint32_t blipX31;                        // +0x9c blip [31] radar x (int, scaled *15); array blipX[100] at +0x20
+        uint32_t blipX[32];                      // +0x20
         uint32_t u_a0;                           // +0xa0
         uint32_t u_a4;                           // +0xa4
         uint32_t u_a8;                           // +0xa8
@@ -121,38 +90,7 @@ namespace tmb::decomp::records
         uint32_t u_1a4;                          // +0x1a4
         uint32_t u_1a8;                          // +0x1a8
         uint32_t u_1ac;                          // +0x1ac
-        uint32_t blipY0;                         // +0x1b0 blip [0] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY1;                         // +0x1b4 blip [1] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY2;                         // +0x1b8 blip [2] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY3;                         // +0x1bc blip [3] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY4;                         // +0x1c0 blip [4] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY5;                         // +0x1c4 blip [5] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY6;                         // +0x1c8 blip [6] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY7;                         // +0x1cc blip [7] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY8;                         // +0x1d0 blip [8] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY9;                         // +0x1d4 blip [9] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY10;                        // +0x1d8 blip [10] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY11;                        // +0x1dc blip [11] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY12;                        // +0x1e0 blip [12] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY13;                        // +0x1e4 blip [13] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY14;                        // +0x1e8 blip [14] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY15;                        // +0x1ec blip [15] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY16;                        // +0x1f0 blip [16] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY17;                        // +0x1f4 blip [17] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY18;                        // +0x1f8 blip [18] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY19;                        // +0x1fc blip [19] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY20;                        // +0x200 blip [20] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY21;                        // +0x204 blip [21] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY22;                        // +0x208 blip [22] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY23;                        // +0x20c blip [23] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY24;                        // +0x210 blip [24] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY25;                        // +0x214 blip [25] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY26;                        // +0x218 blip [26] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY27;                        // +0x21c blip [27] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY28;                        // +0x220 blip [28] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY29;                        // +0x224 blip [29] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY30;                        // +0x228 blip [30] radar y (int, scaled *15); array blipY[100] at +0x1b0
-        uint32_t blipY31;                        // +0x22c blip [31] radar y (int, scaled *15); array blipY[100] at +0x1b0
+        uint32_t blipY[32];                      // +0x1b0
         uint32_t u_230;                          // +0x230
         uint32_t u_234;                          // +0x234
         uint32_t u_238;                          // +0x238
@@ -221,38 +159,7 @@ namespace tmb::decomp::records
         uint32_t u_334;                          // +0x334
         uint32_t u_338;                          // +0x338
         uint32_t u_33c;                          // +0x33c
-        uint8_t blipRed0;                        // +0x340 blip [0] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed1;                        // +0x341 blip [1] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed2;                        // +0x342 blip [2] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed3;                        // +0x343 blip [3] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed4;                        // +0x344 blip [4] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed5;                        // +0x345 blip [5] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed6;                        // +0x346 blip [6] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed7;                        // +0x347 blip [7] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed8;                        // +0x348 blip [8] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed9;                        // +0x349 blip [9] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed10;                       // +0x34a blip [10] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed11;                       // +0x34b blip [11] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed12;                       // +0x34c blip [12] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed13;                       // +0x34d blip [13] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed14;                       // +0x34e blip [14] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed15;                       // +0x34f blip [15] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed16;                       // +0x350 blip [16] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed17;                       // +0x351 blip [17] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed18;                       // +0x352 blip [18] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed19;                       // +0x353 blip [19] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed20;                       // +0x354 blip [20] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed21;                       // +0x355 blip [21] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed22;                       // +0x356 blip [22] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed23;                       // +0x357 blip [23] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed24;                       // +0x358 blip [24] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed25;                       // +0x359 blip [25] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed26;                       // +0x35a blip [26] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed27;                       // +0x35b blip [27] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed28;                       // +0x35c blip [28] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed29;                       // +0x35d blip [29] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed30;                       // +0x35e blip [30] red byte (GetBlipColor); array of 100 bytes at +0x340
-        uint8_t blipRed31;                       // +0x35f blip [31] red byte (GetBlipColor); array of 100 bytes at +0x340
+        uint8_t blipRed[32];                     // +0x340
         uint8_t u_360;                           // +0x360
         uint8_t u_361;                           // +0x361
         uint8_t u_362;                           // +0x362
@@ -321,38 +228,7 @@ namespace tmb::decomp::records
         uint8_t u_3a1;                           // +0x3a1
         uint8_t u_3a2;                           // +0x3a2
         uint8_t u_3a3;                           // +0x3a3
-        uint8_t blipGreen0;                      // +0x3a4 blip [0] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen1;                      // +0x3a5 blip [1] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen2;                      // +0x3a6 blip [2] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen3;                      // +0x3a7 blip [3] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen4;                      // +0x3a8 blip [4] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen5;                      // +0x3a9 blip [5] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen6;                      // +0x3aa blip [6] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen7;                      // +0x3ab blip [7] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen8;                      // +0x3ac blip [8] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen9;                      // +0x3ad blip [9] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen10;                     // +0x3ae blip [10] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen11;                     // +0x3af blip [11] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen12;                     // +0x3b0 blip [12] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen13;                     // +0x3b1 blip [13] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen14;                     // +0x3b2 blip [14] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen15;                     // +0x3b3 blip [15] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen16;                     // +0x3b4 blip [16] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen17;                     // +0x3b5 blip [17] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen18;                     // +0x3b6 blip [18] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen19;                     // +0x3b7 blip [19] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen20;                     // +0x3b8 blip [20] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen21;                     // +0x3b9 blip [21] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen22;                     // +0x3ba blip [22] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen23;                     // +0x3bb blip [23] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen24;                     // +0x3bc blip [24] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen25;                     // +0x3bd blip [25] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen26;                     // +0x3be blip [26] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen27;                     // +0x3bf blip [27] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen28;                     // +0x3c0 blip [28] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen29;                     // +0x3c1 blip [29] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen30;                     // +0x3c2 blip [30] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-        uint8_t blipGreen31;                     // +0x3c3 blip [31] green byte (GetBlipColor); array of 100 bytes at +0x3a4
+        uint8_t blipGreen[32];                   // +0x3a4
         uint8_t u_3c4;                           // +0x3c4
         uint8_t u_3c5;                           // +0x3c5
         uint8_t u_3c6;                           // +0x3c6
@@ -421,38 +297,7 @@ namespace tmb::decomp::records
         uint8_t u_405;                           // +0x405
         uint8_t u_406;                           // +0x406
         uint8_t u_407;                           // +0x407
-        uint8_t blipBlue0;                       // +0x408 blip [0] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue1;                       // +0x409 blip [1] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue2;                       // +0x40a blip [2] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue3;                       // +0x40b blip [3] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue4;                       // +0x40c blip [4] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue5;                       // +0x40d blip [5] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue6;                       // +0x40e blip [6] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue7;                       // +0x40f blip [7] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue8;                       // +0x410 blip [8] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue9;                       // +0x411 blip [9] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue10;                      // +0x412 blip [10] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue11;                      // +0x413 blip [11] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue12;                      // +0x414 blip [12] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue13;                      // +0x415 blip [13] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue14;                      // +0x416 blip [14] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue15;                      // +0x417 blip [15] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue16;                      // +0x418 blip [16] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue17;                      // +0x419 blip [17] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue18;                      // +0x41a blip [18] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue19;                      // +0x41b blip [19] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue20;                      // +0x41c blip [20] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue21;                      // +0x41d blip [21] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue22;                      // +0x41e blip [22] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue23;                      // +0x41f blip [23] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue24;                      // +0x420 blip [24] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue25;                      // +0x421 blip [25] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue26;                      // +0x422 blip [26] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue27;                      // +0x423 blip [27] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue28;                      // +0x424 blip [28] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue29;                      // +0x425 blip [29] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue30;                      // +0x426 blip [30] blue byte (GetBlipColor); array of 100 bytes at +0x408
-        uint8_t blipBlue31;                      // +0x427 blip [31] blue byte (GetBlipColor); array of 100 bytes at +0x408
+        uint8_t blipBlue[32];                    // +0x408
         uint8_t u_428;                           // +0x428
         uint8_t u_429;                           // +0x429
         uint8_t u_42a;                           // +0x42a
@@ -521,38 +366,7 @@ namespace tmb::decomp::records
         uint8_t u_469;                           // +0x469
         uint8_t u_46a;                           // +0x46a
         uint8_t u_46b;                           // +0x46b
-        uint8_t blipBlinkOn0;                    // +0x46c blip [0] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn1;                    // +0x46d blip [1] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn2;                    // +0x46e blip [2] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn3;                    // +0x46f blip [3] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn4;                    // +0x470 blip [4] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn5;                    // +0x471 blip [5] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn6;                    // +0x472 blip [6] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn7;                    // +0x473 blip [7] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn8;                    // +0x474 blip [8] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn9;                    // +0x475 blip [9] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn10;                   // +0x476 blip [10] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn11;                   // +0x477 blip [11] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn12;                   // +0x478 blip [12] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn13;                   // +0x479 blip [13] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn14;                   // +0x47a blip [14] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn15;                   // +0x47b blip [15] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn16;                   // +0x47c blip [16] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn17;                   // +0x47d blip [17] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn18;                   // +0x47e blip [18] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn19;                   // +0x47f blip [19] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn20;                   // +0x480 blip [20] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn21;                   // +0x481 blip [21] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn22;                   // +0x482 blip [22] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn23;                   // +0x483 blip [23] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn24;                   // +0x484 blip [24] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn25;                   // +0x485 blip [25] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn26;                   // +0x486 blip [26] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn27;                   // +0x487 blip [27] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn28;                   // +0x488 blip [28] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn29;                   // +0x489 blip [29] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn30;                   // +0x48a blip [30] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-        uint8_t blipBlinkOn31;                   // +0x48b blip [31] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
+        uint8_t blipBlinkOn[32];                 // +0x46c
         uint8_t u_48c;                           // +0x48c
         uint8_t u_48d;                           // +0x48d
         uint8_t u_48e;                           // +0x48e
@@ -621,38 +435,7 @@ namespace tmb::decomp::records
         uint8_t u_4cd;                           // +0x4cd
         uint8_t u_4ce;                           // +0x4ce
         uint8_t u_4cf;                           // +0x4cf
-        uint8_t blipBlinkCounter0;               // +0x4d0 blip [0] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter1;               // +0x4d1 blip [1] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter2;               // +0x4d2 blip [2] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter3;               // +0x4d3 blip [3] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter4;               // +0x4d4 blip [4] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter5;               // +0x4d5 blip [5] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter6;               // +0x4d6 blip [6] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter7;               // +0x4d7 blip [7] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter8;               // +0x4d8 blip [8] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter9;               // +0x4d9 blip [9] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter10;              // +0x4da blip [10] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter11;              // +0x4db blip [11] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter12;              // +0x4dc blip [12] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter13;              // +0x4dd blip [13] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter14;              // +0x4de blip [14] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter15;              // +0x4df blip [15] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter16;              // +0x4e0 blip [16] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter17;              // +0x4e1 blip [17] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter18;              // +0x4e2 blip [18] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter19;              // +0x4e3 blip [19] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter20;              // +0x4e4 blip [20] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter21;              // +0x4e5 blip [21] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter22;              // +0x4e6 blip [22] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter23;              // +0x4e7 blip [23] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter24;              // +0x4e8 blip [24] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter25;              // +0x4e9 blip [25] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter26;              // +0x4ea blip [26] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter27;              // +0x4eb blip [27] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter28;              // +0x4ec blip [28] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter29;              // +0x4ed blip [29] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter30;              // +0x4ee blip [30] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-        uint8_t blipBlinkCounter31;              // +0x4ef blip [31] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
+        uint8_t blipBlinkCounter[32];            // +0x4d0
         uint8_t u_4f0;                           // +0x4f0
         uint8_t u_4f1;                           // +0x4f1
         uint8_t u_4f2;                           // +0x4f2
@@ -721,14 +504,7 @@ namespace tmb::decomp::records
         uint8_t u_531;                           // +0x531
         uint8_t u_532;                           // +0x532
         uint8_t u_533;                           // +0x533
-        uint8_t blipShown0;                      // +0x534 blip [0] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-        uint8_t blipShown1;                      // +0x535 blip [1] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-        uint8_t blipShown2;                      // +0x536 blip [2] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-        uint8_t blipShown3;                      // +0x537 blip [3] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-        uint8_t blipShown4;                      // +0x538 blip [4] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-        uint8_t blipShown5;                      // +0x539 blip [5] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-        uint8_t blipShown6;                      // +0x53a blip [6] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-        uint8_t blipShown7;                      // +0x53b blip [7] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
+        uint8_t blipShown[8];                    // +0x534
         uint8_t pad0[0x5c];
         uint8_t u_598;                           // +0x598
         uint8_t u_599;                           // +0x599
@@ -755,14 +531,7 @@ namespace tmb::decomp::records
         uint32_t specialMarkerCs;                // +0x5d8 collision set on game hier +0x2fd8; placed at camera + (0,h,0) for special weapon 11 (updateHUDPosition)
         uint32_t spectreLockOnCs;                // +0x5dc collision set on game hier +0x3030; the spectre lock-on marker at camera + (0,7.5,0) (updateHUDPosition)
         uint32_t vehicle;                        // +0x5e0 the player's Vehicle (guest pointer; InitAfterDbLoad)
-        uint32_t blipType0;                      // +0x5e4 blip [0] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-        uint32_t blipType1;                      // +0x5e8 blip [1] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-        uint32_t blipType2;                      // +0x5ec blip [2] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-        uint32_t blipType3;                      // +0x5f0 blip [3] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-        uint32_t blipType4;                      // +0x5f4 blip [4] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-        uint32_t blipType5;                      // +0x5f8 blip [5] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-        uint32_t blipType6;                      // +0x5fc blip [6] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-        uint32_t blipType7;                      // +0x600 blip [7] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
+        uint32_t blipType[8];                    // +0x5e4
         uint8_t pad1[0x170];
         uint32_t radarBlink0State;               // +0x774 radar blink slot 0 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
         uint8_t pad2[0x4];
@@ -873,16 +642,7 @@ namespace tmb::decomp::records
         uint8_t pad21[0x8];
         uint32_t weaponRow9Name;                 // +0x950 weapon list row 9 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay); special-weapon row (4: +0x224c 11, 8: 12, 9: other)
         uint8_t pad22[0x8];
-        uint32_t weaponIcon0;                    // +0x95c weapon icon 0 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-        uint32_t weaponIcon1;                    // +0x960 weapon icon 1 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-        uint32_t weaponIcon2;                    // +0x964 weapon icon 2 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-        uint32_t weaponIcon3;                    // +0x968 weapon icon 3 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next); weapon 4, blinks while vehicle +0x23a8 (updateWeaponDisplay)
-        uint32_t weaponIcon4;                    // +0x96c weapon icon 4 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next); weapon 5 special when +0x224c 11 (updateWeaponDisplay)
-        uint32_t weaponIcon5;                    // +0x970 weapon icon 5 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-        uint32_t weaponIcon6;                    // +0x974 weapon icon 6 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-        uint32_t weaponIcon7;                    // +0x978 weapon icon 7 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-        uint32_t weaponIcon8;                    // +0x97c weapon icon 8 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next); special when +0x224c 12 (also weapon 9 slot) (updateWeaponDisplay)
-        uint32_t weaponIcon9;                    // +0x980 weapon icon 9 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next); special otherwise (updateWeaponDisplay)
+        uint32_t weaponIcon[10];                 // +0x95c
         uint32_t weaponIconTens;                 // +0x984 selected weapon count tens digit element, icon mode (id 0x1fca)
         uint32_t weaponIconOnes;                 // +0x988 selected weapon count ones digit element, icon mode (id 0x1fc9)
         uint8_t pad23[0x10];
@@ -915,38 +675,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, radarWidth) == 0x14);
     static_assert(offsetof(Hud, radarHeight) == 0x18);
     static_assert(offsetof(Hud, blipCount) == 0x1c);
-    static_assert(offsetof(Hud, blipX0) == 0x20);
-    static_assert(offsetof(Hud, blipX1) == 0x24);
-    static_assert(offsetof(Hud, blipX2) == 0x28);
-    static_assert(offsetof(Hud, blipX3) == 0x2c);
-    static_assert(offsetof(Hud, blipX4) == 0x30);
-    static_assert(offsetof(Hud, blipX5) == 0x34);
-    static_assert(offsetof(Hud, blipX6) == 0x38);
-    static_assert(offsetof(Hud, blipX7) == 0x3c);
-    static_assert(offsetof(Hud, blipX8) == 0x40);
-    static_assert(offsetof(Hud, blipX9) == 0x44);
-    static_assert(offsetof(Hud, blipX10) == 0x48);
-    static_assert(offsetof(Hud, blipX11) == 0x4c);
-    static_assert(offsetof(Hud, blipX12) == 0x50);
-    static_assert(offsetof(Hud, blipX13) == 0x54);
-    static_assert(offsetof(Hud, blipX14) == 0x58);
-    static_assert(offsetof(Hud, blipX15) == 0x5c);
-    static_assert(offsetof(Hud, blipX16) == 0x60);
-    static_assert(offsetof(Hud, blipX17) == 0x64);
-    static_assert(offsetof(Hud, blipX18) == 0x68);
-    static_assert(offsetof(Hud, blipX19) == 0x6c);
-    static_assert(offsetof(Hud, blipX20) == 0x70);
-    static_assert(offsetof(Hud, blipX21) == 0x74);
-    static_assert(offsetof(Hud, blipX22) == 0x78);
-    static_assert(offsetof(Hud, blipX23) == 0x7c);
-    static_assert(offsetof(Hud, blipX24) == 0x80);
-    static_assert(offsetof(Hud, blipX25) == 0x84);
-    static_assert(offsetof(Hud, blipX26) == 0x88);
-    static_assert(offsetof(Hud, blipX27) == 0x8c);
-    static_assert(offsetof(Hud, blipX28) == 0x90);
-    static_assert(offsetof(Hud, blipX29) == 0x94);
-    static_assert(offsetof(Hud, blipX30) == 0x98);
-    static_assert(offsetof(Hud, blipX31) == 0x9c);
+    static_assert(offsetof(Hud, blipX) == 0x20);
     static_assert(offsetof(Hud, u_a0) == 0xa0);
     static_assert(offsetof(Hud, u_a4) == 0xa4);
     static_assert(offsetof(Hud, u_a8) == 0xa8);
@@ -1015,38 +744,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, u_1a4) == 0x1a4);
     static_assert(offsetof(Hud, u_1a8) == 0x1a8);
     static_assert(offsetof(Hud, u_1ac) == 0x1ac);
-    static_assert(offsetof(Hud, blipY0) == 0x1b0);
-    static_assert(offsetof(Hud, blipY1) == 0x1b4);
-    static_assert(offsetof(Hud, blipY2) == 0x1b8);
-    static_assert(offsetof(Hud, blipY3) == 0x1bc);
-    static_assert(offsetof(Hud, blipY4) == 0x1c0);
-    static_assert(offsetof(Hud, blipY5) == 0x1c4);
-    static_assert(offsetof(Hud, blipY6) == 0x1c8);
-    static_assert(offsetof(Hud, blipY7) == 0x1cc);
-    static_assert(offsetof(Hud, blipY8) == 0x1d0);
-    static_assert(offsetof(Hud, blipY9) == 0x1d4);
-    static_assert(offsetof(Hud, blipY10) == 0x1d8);
-    static_assert(offsetof(Hud, blipY11) == 0x1dc);
-    static_assert(offsetof(Hud, blipY12) == 0x1e0);
-    static_assert(offsetof(Hud, blipY13) == 0x1e4);
-    static_assert(offsetof(Hud, blipY14) == 0x1e8);
-    static_assert(offsetof(Hud, blipY15) == 0x1ec);
-    static_assert(offsetof(Hud, blipY16) == 0x1f0);
-    static_assert(offsetof(Hud, blipY17) == 0x1f4);
-    static_assert(offsetof(Hud, blipY18) == 0x1f8);
-    static_assert(offsetof(Hud, blipY19) == 0x1fc);
-    static_assert(offsetof(Hud, blipY20) == 0x200);
-    static_assert(offsetof(Hud, blipY21) == 0x204);
-    static_assert(offsetof(Hud, blipY22) == 0x208);
-    static_assert(offsetof(Hud, blipY23) == 0x20c);
-    static_assert(offsetof(Hud, blipY24) == 0x210);
-    static_assert(offsetof(Hud, blipY25) == 0x214);
-    static_assert(offsetof(Hud, blipY26) == 0x218);
-    static_assert(offsetof(Hud, blipY27) == 0x21c);
-    static_assert(offsetof(Hud, blipY28) == 0x220);
-    static_assert(offsetof(Hud, blipY29) == 0x224);
-    static_assert(offsetof(Hud, blipY30) == 0x228);
-    static_assert(offsetof(Hud, blipY31) == 0x22c);
+    static_assert(offsetof(Hud, blipY) == 0x1b0);
     static_assert(offsetof(Hud, u_230) == 0x230);
     static_assert(offsetof(Hud, u_234) == 0x234);
     static_assert(offsetof(Hud, u_238) == 0x238);
@@ -1115,38 +813,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, u_334) == 0x334);
     static_assert(offsetof(Hud, u_338) == 0x338);
     static_assert(offsetof(Hud, u_33c) == 0x33c);
-    static_assert(offsetof(Hud, blipRed0) == 0x340);
-    static_assert(offsetof(Hud, blipRed1) == 0x341);
-    static_assert(offsetof(Hud, blipRed2) == 0x342);
-    static_assert(offsetof(Hud, blipRed3) == 0x343);
-    static_assert(offsetof(Hud, blipRed4) == 0x344);
-    static_assert(offsetof(Hud, blipRed5) == 0x345);
-    static_assert(offsetof(Hud, blipRed6) == 0x346);
-    static_assert(offsetof(Hud, blipRed7) == 0x347);
-    static_assert(offsetof(Hud, blipRed8) == 0x348);
-    static_assert(offsetof(Hud, blipRed9) == 0x349);
-    static_assert(offsetof(Hud, blipRed10) == 0x34a);
-    static_assert(offsetof(Hud, blipRed11) == 0x34b);
-    static_assert(offsetof(Hud, blipRed12) == 0x34c);
-    static_assert(offsetof(Hud, blipRed13) == 0x34d);
-    static_assert(offsetof(Hud, blipRed14) == 0x34e);
-    static_assert(offsetof(Hud, blipRed15) == 0x34f);
-    static_assert(offsetof(Hud, blipRed16) == 0x350);
-    static_assert(offsetof(Hud, blipRed17) == 0x351);
-    static_assert(offsetof(Hud, blipRed18) == 0x352);
-    static_assert(offsetof(Hud, blipRed19) == 0x353);
-    static_assert(offsetof(Hud, blipRed20) == 0x354);
-    static_assert(offsetof(Hud, blipRed21) == 0x355);
-    static_assert(offsetof(Hud, blipRed22) == 0x356);
-    static_assert(offsetof(Hud, blipRed23) == 0x357);
-    static_assert(offsetof(Hud, blipRed24) == 0x358);
-    static_assert(offsetof(Hud, blipRed25) == 0x359);
-    static_assert(offsetof(Hud, blipRed26) == 0x35a);
-    static_assert(offsetof(Hud, blipRed27) == 0x35b);
-    static_assert(offsetof(Hud, blipRed28) == 0x35c);
-    static_assert(offsetof(Hud, blipRed29) == 0x35d);
-    static_assert(offsetof(Hud, blipRed30) == 0x35e);
-    static_assert(offsetof(Hud, blipRed31) == 0x35f);
+    static_assert(offsetof(Hud, blipRed) == 0x340);
     static_assert(offsetof(Hud, u_360) == 0x360);
     static_assert(offsetof(Hud, u_361) == 0x361);
     static_assert(offsetof(Hud, u_362) == 0x362);
@@ -1215,38 +882,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, u_3a1) == 0x3a1);
     static_assert(offsetof(Hud, u_3a2) == 0x3a2);
     static_assert(offsetof(Hud, u_3a3) == 0x3a3);
-    static_assert(offsetof(Hud, blipGreen0) == 0x3a4);
-    static_assert(offsetof(Hud, blipGreen1) == 0x3a5);
-    static_assert(offsetof(Hud, blipGreen2) == 0x3a6);
-    static_assert(offsetof(Hud, blipGreen3) == 0x3a7);
-    static_assert(offsetof(Hud, blipGreen4) == 0x3a8);
-    static_assert(offsetof(Hud, blipGreen5) == 0x3a9);
-    static_assert(offsetof(Hud, blipGreen6) == 0x3aa);
-    static_assert(offsetof(Hud, blipGreen7) == 0x3ab);
-    static_assert(offsetof(Hud, blipGreen8) == 0x3ac);
-    static_assert(offsetof(Hud, blipGreen9) == 0x3ad);
-    static_assert(offsetof(Hud, blipGreen10) == 0x3ae);
-    static_assert(offsetof(Hud, blipGreen11) == 0x3af);
-    static_assert(offsetof(Hud, blipGreen12) == 0x3b0);
-    static_assert(offsetof(Hud, blipGreen13) == 0x3b1);
-    static_assert(offsetof(Hud, blipGreen14) == 0x3b2);
-    static_assert(offsetof(Hud, blipGreen15) == 0x3b3);
-    static_assert(offsetof(Hud, blipGreen16) == 0x3b4);
-    static_assert(offsetof(Hud, blipGreen17) == 0x3b5);
-    static_assert(offsetof(Hud, blipGreen18) == 0x3b6);
-    static_assert(offsetof(Hud, blipGreen19) == 0x3b7);
-    static_assert(offsetof(Hud, blipGreen20) == 0x3b8);
-    static_assert(offsetof(Hud, blipGreen21) == 0x3b9);
-    static_assert(offsetof(Hud, blipGreen22) == 0x3ba);
-    static_assert(offsetof(Hud, blipGreen23) == 0x3bb);
-    static_assert(offsetof(Hud, blipGreen24) == 0x3bc);
-    static_assert(offsetof(Hud, blipGreen25) == 0x3bd);
-    static_assert(offsetof(Hud, blipGreen26) == 0x3be);
-    static_assert(offsetof(Hud, blipGreen27) == 0x3bf);
-    static_assert(offsetof(Hud, blipGreen28) == 0x3c0);
-    static_assert(offsetof(Hud, blipGreen29) == 0x3c1);
-    static_assert(offsetof(Hud, blipGreen30) == 0x3c2);
-    static_assert(offsetof(Hud, blipGreen31) == 0x3c3);
+    static_assert(offsetof(Hud, blipGreen) == 0x3a4);
     static_assert(offsetof(Hud, u_3c4) == 0x3c4);
     static_assert(offsetof(Hud, u_3c5) == 0x3c5);
     static_assert(offsetof(Hud, u_3c6) == 0x3c6);
@@ -1315,38 +951,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, u_405) == 0x405);
     static_assert(offsetof(Hud, u_406) == 0x406);
     static_assert(offsetof(Hud, u_407) == 0x407);
-    static_assert(offsetof(Hud, blipBlue0) == 0x408);
-    static_assert(offsetof(Hud, blipBlue1) == 0x409);
-    static_assert(offsetof(Hud, blipBlue2) == 0x40a);
-    static_assert(offsetof(Hud, blipBlue3) == 0x40b);
-    static_assert(offsetof(Hud, blipBlue4) == 0x40c);
-    static_assert(offsetof(Hud, blipBlue5) == 0x40d);
-    static_assert(offsetof(Hud, blipBlue6) == 0x40e);
-    static_assert(offsetof(Hud, blipBlue7) == 0x40f);
-    static_assert(offsetof(Hud, blipBlue8) == 0x410);
-    static_assert(offsetof(Hud, blipBlue9) == 0x411);
-    static_assert(offsetof(Hud, blipBlue10) == 0x412);
-    static_assert(offsetof(Hud, blipBlue11) == 0x413);
-    static_assert(offsetof(Hud, blipBlue12) == 0x414);
-    static_assert(offsetof(Hud, blipBlue13) == 0x415);
-    static_assert(offsetof(Hud, blipBlue14) == 0x416);
-    static_assert(offsetof(Hud, blipBlue15) == 0x417);
-    static_assert(offsetof(Hud, blipBlue16) == 0x418);
-    static_assert(offsetof(Hud, blipBlue17) == 0x419);
-    static_assert(offsetof(Hud, blipBlue18) == 0x41a);
-    static_assert(offsetof(Hud, blipBlue19) == 0x41b);
-    static_assert(offsetof(Hud, blipBlue20) == 0x41c);
-    static_assert(offsetof(Hud, blipBlue21) == 0x41d);
-    static_assert(offsetof(Hud, blipBlue22) == 0x41e);
-    static_assert(offsetof(Hud, blipBlue23) == 0x41f);
-    static_assert(offsetof(Hud, blipBlue24) == 0x420);
-    static_assert(offsetof(Hud, blipBlue25) == 0x421);
-    static_assert(offsetof(Hud, blipBlue26) == 0x422);
-    static_assert(offsetof(Hud, blipBlue27) == 0x423);
-    static_assert(offsetof(Hud, blipBlue28) == 0x424);
-    static_assert(offsetof(Hud, blipBlue29) == 0x425);
-    static_assert(offsetof(Hud, blipBlue30) == 0x426);
-    static_assert(offsetof(Hud, blipBlue31) == 0x427);
+    static_assert(offsetof(Hud, blipBlue) == 0x408);
     static_assert(offsetof(Hud, u_428) == 0x428);
     static_assert(offsetof(Hud, u_429) == 0x429);
     static_assert(offsetof(Hud, u_42a) == 0x42a);
@@ -1415,38 +1020,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, u_469) == 0x469);
     static_assert(offsetof(Hud, u_46a) == 0x46a);
     static_assert(offsetof(Hud, u_46b) == 0x46b);
-    static_assert(offsetof(Hud, blipBlinkOn0) == 0x46c);
-    static_assert(offsetof(Hud, blipBlinkOn1) == 0x46d);
-    static_assert(offsetof(Hud, blipBlinkOn2) == 0x46e);
-    static_assert(offsetof(Hud, blipBlinkOn3) == 0x46f);
-    static_assert(offsetof(Hud, blipBlinkOn4) == 0x470);
-    static_assert(offsetof(Hud, blipBlinkOn5) == 0x471);
-    static_assert(offsetof(Hud, blipBlinkOn6) == 0x472);
-    static_assert(offsetof(Hud, blipBlinkOn7) == 0x473);
-    static_assert(offsetof(Hud, blipBlinkOn8) == 0x474);
-    static_assert(offsetof(Hud, blipBlinkOn9) == 0x475);
-    static_assert(offsetof(Hud, blipBlinkOn10) == 0x476);
-    static_assert(offsetof(Hud, blipBlinkOn11) == 0x477);
-    static_assert(offsetof(Hud, blipBlinkOn12) == 0x478);
-    static_assert(offsetof(Hud, blipBlinkOn13) == 0x479);
-    static_assert(offsetof(Hud, blipBlinkOn14) == 0x47a);
-    static_assert(offsetof(Hud, blipBlinkOn15) == 0x47b);
-    static_assert(offsetof(Hud, blipBlinkOn16) == 0x47c);
-    static_assert(offsetof(Hud, blipBlinkOn17) == 0x47d);
-    static_assert(offsetof(Hud, blipBlinkOn18) == 0x47e);
-    static_assert(offsetof(Hud, blipBlinkOn19) == 0x47f);
-    static_assert(offsetof(Hud, blipBlinkOn20) == 0x480);
-    static_assert(offsetof(Hud, blipBlinkOn21) == 0x481);
-    static_assert(offsetof(Hud, blipBlinkOn22) == 0x482);
-    static_assert(offsetof(Hud, blipBlinkOn23) == 0x483);
-    static_assert(offsetof(Hud, blipBlinkOn24) == 0x484);
-    static_assert(offsetof(Hud, blipBlinkOn25) == 0x485);
-    static_assert(offsetof(Hud, blipBlinkOn26) == 0x486);
-    static_assert(offsetof(Hud, blipBlinkOn27) == 0x487);
-    static_assert(offsetof(Hud, blipBlinkOn28) == 0x488);
-    static_assert(offsetof(Hud, blipBlinkOn29) == 0x489);
-    static_assert(offsetof(Hud, blipBlinkOn30) == 0x48a);
-    static_assert(offsetof(Hud, blipBlinkOn31) == 0x48b);
+    static_assert(offsetof(Hud, blipBlinkOn) == 0x46c);
     static_assert(offsetof(Hud, u_48c) == 0x48c);
     static_assert(offsetof(Hud, u_48d) == 0x48d);
     static_assert(offsetof(Hud, u_48e) == 0x48e);
@@ -1515,38 +1089,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, u_4cd) == 0x4cd);
     static_assert(offsetof(Hud, u_4ce) == 0x4ce);
     static_assert(offsetof(Hud, u_4cf) == 0x4cf);
-    static_assert(offsetof(Hud, blipBlinkCounter0) == 0x4d0);
-    static_assert(offsetof(Hud, blipBlinkCounter1) == 0x4d1);
-    static_assert(offsetof(Hud, blipBlinkCounter2) == 0x4d2);
-    static_assert(offsetof(Hud, blipBlinkCounter3) == 0x4d3);
-    static_assert(offsetof(Hud, blipBlinkCounter4) == 0x4d4);
-    static_assert(offsetof(Hud, blipBlinkCounter5) == 0x4d5);
-    static_assert(offsetof(Hud, blipBlinkCounter6) == 0x4d6);
-    static_assert(offsetof(Hud, blipBlinkCounter7) == 0x4d7);
-    static_assert(offsetof(Hud, blipBlinkCounter8) == 0x4d8);
-    static_assert(offsetof(Hud, blipBlinkCounter9) == 0x4d9);
-    static_assert(offsetof(Hud, blipBlinkCounter10) == 0x4da);
-    static_assert(offsetof(Hud, blipBlinkCounter11) == 0x4db);
-    static_assert(offsetof(Hud, blipBlinkCounter12) == 0x4dc);
-    static_assert(offsetof(Hud, blipBlinkCounter13) == 0x4dd);
-    static_assert(offsetof(Hud, blipBlinkCounter14) == 0x4de);
-    static_assert(offsetof(Hud, blipBlinkCounter15) == 0x4df);
-    static_assert(offsetof(Hud, blipBlinkCounter16) == 0x4e0);
-    static_assert(offsetof(Hud, blipBlinkCounter17) == 0x4e1);
-    static_assert(offsetof(Hud, blipBlinkCounter18) == 0x4e2);
-    static_assert(offsetof(Hud, blipBlinkCounter19) == 0x4e3);
-    static_assert(offsetof(Hud, blipBlinkCounter20) == 0x4e4);
-    static_assert(offsetof(Hud, blipBlinkCounter21) == 0x4e5);
-    static_assert(offsetof(Hud, blipBlinkCounter22) == 0x4e6);
-    static_assert(offsetof(Hud, blipBlinkCounter23) == 0x4e7);
-    static_assert(offsetof(Hud, blipBlinkCounter24) == 0x4e8);
-    static_assert(offsetof(Hud, blipBlinkCounter25) == 0x4e9);
-    static_assert(offsetof(Hud, blipBlinkCounter26) == 0x4ea);
-    static_assert(offsetof(Hud, blipBlinkCounter27) == 0x4eb);
-    static_assert(offsetof(Hud, blipBlinkCounter28) == 0x4ec);
-    static_assert(offsetof(Hud, blipBlinkCounter29) == 0x4ed);
-    static_assert(offsetof(Hud, blipBlinkCounter30) == 0x4ee);
-    static_assert(offsetof(Hud, blipBlinkCounter31) == 0x4ef);
+    static_assert(offsetof(Hud, blipBlinkCounter) == 0x4d0);
     static_assert(offsetof(Hud, u_4f0) == 0x4f0);
     static_assert(offsetof(Hud, u_4f1) == 0x4f1);
     static_assert(offsetof(Hud, u_4f2) == 0x4f2);
@@ -1615,14 +1158,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, u_531) == 0x531);
     static_assert(offsetof(Hud, u_532) == 0x532);
     static_assert(offsetof(Hud, u_533) == 0x533);
-    static_assert(offsetof(Hud, blipShown0) == 0x534);
-    static_assert(offsetof(Hud, blipShown1) == 0x535);
-    static_assert(offsetof(Hud, blipShown2) == 0x536);
-    static_assert(offsetof(Hud, blipShown3) == 0x537);
-    static_assert(offsetof(Hud, blipShown4) == 0x538);
-    static_assert(offsetof(Hud, blipShown5) == 0x539);
-    static_assert(offsetof(Hud, blipShown6) == 0x53a);
-    static_assert(offsetof(Hud, blipShown7) == 0x53b);
+    static_assert(offsetof(Hud, blipShown) == 0x534);
     static_assert(offsetof(Hud, u_598) == 0x598);
     static_assert(offsetof(Hud, u_599) == 0x599);
     static_assert(offsetof(Hud, u_59a) == 0x59a);
@@ -1648,14 +1184,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, specialMarkerCs) == 0x5d8);
     static_assert(offsetof(Hud, spectreLockOnCs) == 0x5dc);
     static_assert(offsetof(Hud, vehicle) == 0x5e0);
-    static_assert(offsetof(Hud, blipType0) == 0x5e4);
-    static_assert(offsetof(Hud, blipType1) == 0x5e8);
-    static_assert(offsetof(Hud, blipType2) == 0x5ec);
-    static_assert(offsetof(Hud, blipType3) == 0x5f0);
-    static_assert(offsetof(Hud, blipType4) == 0x5f4);
-    static_assert(offsetof(Hud, blipType5) == 0x5f8);
-    static_assert(offsetof(Hud, blipType6) == 0x5fc);
-    static_assert(offsetof(Hud, blipType7) == 0x600);
+    static_assert(offsetof(Hud, blipType) == 0x5e4);
     static_assert(offsetof(Hud, radarBlink0State) == 0x774);
     static_assert(offsetof(Hud, radarBlink1State) == 0x77c);
     static_assert(offsetof(Hud, radarBlink2State) == 0x784);
@@ -1744,16 +1273,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, weaponRow7Tens) == 0x940);
     static_assert(offsetof(Hud, weaponRow8Name) == 0x944);
     static_assert(offsetof(Hud, weaponRow9Name) == 0x950);
-    static_assert(offsetof(Hud, weaponIcon0) == 0x95c);
-    static_assert(offsetof(Hud, weaponIcon1) == 0x960);
-    static_assert(offsetof(Hud, weaponIcon2) == 0x964);
-    static_assert(offsetof(Hud, weaponIcon3) == 0x968);
-    static_assert(offsetof(Hud, weaponIcon4) == 0x96c);
-    static_assert(offsetof(Hud, weaponIcon5) == 0x970);
-    static_assert(offsetof(Hud, weaponIcon6) == 0x974);
-    static_assert(offsetof(Hud, weaponIcon7) == 0x978);
-    static_assert(offsetof(Hud, weaponIcon8) == 0x97c);
-    static_assert(offsetof(Hud, weaponIcon9) == 0x980);
+    static_assert(offsetof(Hud, weaponIcon) == 0x95c);
     static_assert(offsetof(Hud, weaponIconTens) == 0x984);
     static_assert(offsetof(Hud, weaponIconOnes) == 0x988);
     static_assert(offsetof(Hud, radarArrowAhead) == 0x99c);

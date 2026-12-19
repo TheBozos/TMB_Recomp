@@ -36,11 +36,7 @@ namespace tmb::decomp::records
         uint32_t currentPoint;                   // +0x74 the PedAttractPoint walked to (changePts, regenPed); its ped count stepped
         uint32_t nextPoint;                      // +0x78 the point after it (changePts), skipped by getRandNeighbor
         uint32_t pointDistSq;                    // +0x7c squared distance to the current point (float; behaviour updates, under 49 picks a neighbour)
-        uint8_t stateAnim0;                      // +0x80 animation of state 0 (behaviour inits; setState, getAnimForState index this + 0x80 + state)
-        uint8_t stateAnim1;                      // +0x81 animation of state 1
-        uint8_t stateAnim2;                      // +0x82 animation of state 2
-        uint8_t stateAnim3;                      // +0x83 animation of state 3
-        uint8_t stateAnim4;                      // +0x84 animation of state 4 (guard also sets +0x85, state 5)
+        uint8_t stateAnim[5];                    // +0x80
         uint8_t pad4[0x3];
         uint64_t behaviorUpdate;                 // +0x88 GCC 2 pointer to member: delta +0x88, virtual index +0x8a, function/vtable offset +0x8c (behaviorUpdate)
     };
@@ -65,10 +61,6 @@ namespace tmb::decomp::records
     static_assert(offsetof(AttractPed, currentPoint) == 0x74);
     static_assert(offsetof(AttractPed, nextPoint) == 0x78);
     static_assert(offsetof(AttractPed, pointDistSq) == 0x7c);
-    static_assert(offsetof(AttractPed, stateAnim0) == 0x80);
-    static_assert(offsetof(AttractPed, stateAnim1) == 0x81);
-    static_assert(offsetof(AttractPed, stateAnim2) == 0x82);
-    static_assert(offsetof(AttractPed, stateAnim3) == 0x83);
-    static_assert(offsetof(AttractPed, stateAnim4) == 0x84);
+    static_assert(offsetof(AttractPed, stateAnim) == 0x80);
     static_assert(offsetof(AttractPed, behaviorUpdate) == 0x88);
 }

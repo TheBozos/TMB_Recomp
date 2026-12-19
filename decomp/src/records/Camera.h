@@ -7,6 +7,7 @@
 #include "CameraLos.h"
 #include "CameraView.h"
 #include "FVector.h"
+#include "Matrix4.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -20,10 +21,11 @@ namespace tmb::decomp::records
         uint32_t savedPov[4];                    // +0x10
         CameraView views[4];                     // +0x20
         CameraLos los[4];                        // +0xe60
-        uint8_t pad0[0x100];
+        Matrix4 viewMatrix[4];                   // +0x4060
         FVector eyeTarget[4];                    // +0x4160
         FVector eye[4];                          // +0x41a0
-        uint8_t pad1[0x80];
+        uint8_t pad0[0x40];
+        FVector lastPosition[4];                 // +0x4220
         FVector blur[4];                         // +0x4260
         uint32_t cs[4];                          // +0x42a0
         uint32_t csFollowed[4];                  // +0x42b0
@@ -37,7 +39,7 @@ namespace tmb::decomp::records
         uint32_t pitch[4];                       // +0x4330
         uint32_t groundLift[4];                  // +0x4340
         uint32_t u_4350[4];                      // +0x4350
-        uint8_t pad2[0x20];
+        uint8_t pad1[0x20];
         uint32_t collisionX[4];                  // +0x4380
         uint32_t blurAlpha[4];                   // +0x4390
         uint32_t blurEnlarge[4];                 // +0x43a0
@@ -55,7 +57,7 @@ namespace tmb::decomp::records
         uint32_t addHeight[4];                   // +0x4454
         uint32_t slopeAdjust[4];                 // +0x4464
         uint32_t groundBump[4];                  // +0x4474
-        uint8_t pad3[0xc];
+        uint8_t pad2[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(Camera) == 0x4490);
@@ -63,8 +65,10 @@ namespace tmb::decomp::records
     static_assert(offsetof(Camera, savedPov) == 0x10);
     static_assert(offsetof(Camera, views) == 0x20);
     static_assert(offsetof(Camera, los) == 0xe60);
+    static_assert(offsetof(Camera, viewMatrix) == 0x4060);
     static_assert(offsetof(Camera, eyeTarget) == 0x4160);
     static_assert(offsetof(Camera, eye) == 0x41a0);
+    static_assert(offsetof(Camera, lastPosition) == 0x4220);
     static_assert(offsetof(Camera, blur) == 0x4260);
     static_assert(offsetof(Camera, cs) == 0x42a0);
     static_assert(offsetof(Camera, csFollowed) == 0x42b0);

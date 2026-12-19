@@ -1,5 +1,7 @@
 // TMB decompilation: uimemcard. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/UiMemCard.h"
+using tmb::decomp::records::UiMemCard;
 #include "records/ShellInfo.h"
 using tmb::decomp::as;
 using tmb::decomp::records::ShellInfo;
@@ -3274,7 +3276,7 @@ resize:
     as<ShellInfo>(call.reg(v0) - 0x19e48)->memoryCard[0].changed = 0;
     if (call.callGuest(8, kCalcCurSaveSize, kSized)) return;
 sized:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v1, as<UiMemCard>(call.reg(s0))->state);
     call.leave(v0, 1);
     call.leave(s1, 2);
     if (call.reg64(v1) != call.reg64(v0))

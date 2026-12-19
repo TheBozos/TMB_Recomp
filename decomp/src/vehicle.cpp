@@ -1,6 +1,7 @@
 // TMB decompilation: vehicle, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Camera.h"
 #include "records/DestructNode.h"
 #include "records/hierswitch.h"
 using tmb::decomp::records::DestructNode;
@@ -792,7 +793,7 @@ TMB_ROUTINE(0x1a88a0, "vehicleCheckSpawnedCar__7Vehicle", calls, none)
                 call.leave(a1, call.read<uint32_t>(vehicle + 0x20c0));
                 call.leave(a0, call.reg(a1) << 2);
                 call.leave(v0, call.reg(a2) + 0x14c0d0 + call.reg(a0));
-                const bool few = call.read<int32_t>(call.reg(v0)) < 5;
+                const bool few = std::bit_cast<int32_t>(as<Camera>(call.reg(v0))->pov[0]) < 5;
                 call.leave(v1, few);
                 camera = !few;
             }
@@ -827,7 +828,7 @@ TMB_ROUTINE(0x1a88a0, "vehicleCheckSpawnedCar__7Vehicle", calls, none)
         call.leave(a2, call.reg(a2) << 5);
         call.leave(v1, call.reg(v1) + call.reg(v0));
         call.move(a0, sp);
-        call.leave(s0, call.read<uint32_t>(call.reg(v1)));
+        call.leave(s0, as<TheGame>(call.reg(v1) - 0x155290)->attractPoints);
         call.leave(a1, vehicle + 0x1d0);
         call.leave(s0, call.reg(s0) + call.reg(a2));
         if (call.callGuest(8, kCopyVector, kCopied))
@@ -12132,7 +12133,7 @@ TMB_ROUTINE(0x1af4c0, "vehicleCheckForCombos__7Vehicle", calls, none)
     if (call.reg64(a0) != call.reg64(v0))
         goto notPlayer;
     call.leave(v0, as<Vehicle>(call.reg(s1))->controller);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Combo>(call.reg(v0))->comboCode);
     goto checkCombo;
 notPlayer:
     call.leave(v0, 2);

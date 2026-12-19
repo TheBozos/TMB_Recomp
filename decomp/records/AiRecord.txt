@@ -12,26 +12,6 @@ instances 39a4e0 620 10
 54 uint32_t damageTolerance AI record 1 (+0x54): health * mathfRandf(0.3 * +0x5c, +0x5c) (aiInitDynamics, gameUpdateAIFlags, gameCheckNewAIToHuntPlayer)
 5c uint32_t damageToleranceFraction AI record 1 (+0x5c): default 0.33, per character; scales +0x54 from health
 60 uint32_t cruisePointTime AI record 3 (+0x60): default 1800 frames; cruise clock +0x45c past it wants a new point / may start hunting
-68 uint32_t weapon1YawLimit AI record 0 (+0x68): per-weapon yaw tolerance table +0x64[w], entry 1 (aiLineUpShot, aiCheckForGoodShot; aiInitWeaponPreferences)
-f4 uint32_t weapon1PitchLimit AI record 1 (+0xf4): per-weapon pitch tolerance table +0xf0[w], entry 1 (aiLineUpShot, aiCheckForGoodShot)
-324 uint32_t fwdWeaponWeight1 AI record 0 (+0x324): forward weapon preference weight +0x320[1] (aiInitWeaponPreferences, aiIsGoodWeaponChoice)
-328 uint32_t fwdWeaponWeight2 AI record 0 (+0x328): forward weapon preference weight +0x320[2] (aiInitWeaponPreferences, aiIsGoodWeaponChoice)
-32c uint32_t fwdWeaponWeight3 AI record 0 (+0x32c): forward weapon preference weight +0x320[3] (aiInitWeaponPreferences, aiIsGoodWeaponChoice)
-330 uint32_t fwdWeaponWeight4 AI record 3 (+0x330): forward weapon preference weight +0x320[4] (aiInitWeaponPreferences, aiIsGoodWeaponChoice)
-334 uint32_t fwdWeaponWeight5 AI record 0 (+0x334): forward weapon preference weight +0x320[5] (aiInitWeaponPreferences, aiIsGoodWeaponChoice)
-338 uint32_t fwdWeaponWeight6 AI record 0 (+0x338): forward weapon preference weight +0x320[6] (aiInitWeaponPreferences, aiIsGoodWeaponChoice)
-33c uint32_t fwdWeaponWeight7 AI record 0 (+0x33c): forward weapon preference weight +0x320[7] (aiInitWeaponPreferences, aiIsGoodWeaponChoice)
-3b0 uint32_t rearWeaponWeight1 AI record 1 (+0x3b0): rear weapon preference weight +0x3ac[1] (aiInitWeaponPreferences, rear pick)
-3b4 uint32_t rearWeaponWeight2 AI record 0 (+0x3b4): rear weapon preference weight +0x3ac[2] (aiInitWeaponPreferences, rear pick)
-3b8 uint32_t rearWeaponWeight3 AI record 0 (+0x3b8): rear weapon preference weight +0x3ac[3] (aiInitWeaponPreferences, rear pick)
-3bc uint32_t rearWeaponWeight4 AI record 0 (+0x3bc): rear weapon preference weight +0x3ac[4] (aiInitWeaponPreferences, rear pick)
-3c0 uint32_t rearWeaponWeight5 AI record 1 (+0x3c0): rear weapon preference weight +0x3ac[5] (aiInitWeaponPreferences, rear pick)
-3c4 uint32_t rearWeaponWeight6 AI record 0 (+0x3c4): rear weapon preference weight +0x3ac[6] (aiInitWeaponPreferences, rear pick)
-3c8 uint32_t rearWeaponWeight7 AI record 1 (+0x3c8): rear weapon preference weight +0x3ac[7] (aiInitWeaponPreferences, rear pick)
-3cc uint32_t rearWeaponWeight8 AI record 0 (+0x3cc): rear weapon preference weight +0x3ac[8] (aiInitWeaponPreferences, rear pick)
-3d0 uint32_t rearWeaponWeight9 AI record 0 (+0x3d0): rear weapon preference weight +0x3ac[9] (aiInitWeaponPreferences, rear pick)
-3d4 uint32_t rearWeaponWeight10 AI record 0 (+0x3d4): rear weapon preference weight +0x3ac[10] (aiInitWeaponPreferences, rear pick)
-3d8 uint32_t rearWeaponWeight11 AI record 0 (+0x3d8): rear weapon preference weight +0x3ac[11] (aiInitWeaponPreferences, rear pick)
 3e4 uint32_t minSideOffset AI record 2 (+0x3e4): default 1; side offset +0x3ec pushed out to +-this (aiInitDynamics)
 3e8 uint32_t maxSideOffset AI record 1 (+0x3e8): default 5; side offset +0x3ec = mathfRandf(-this, this) (aiInitDynamics)
 3f0 uint32_t ramMassLimit AI record 1 (+0x3f0): default 0.2, x 2*level/100 (aiSetAggressiveness); ram only targets with mass (+0x408) under it (aiUpdateAttack)
@@ -75,68 +55,6 @@ f4 uint32_t weapon1PitchLimit AI record 1 (+0xf4): per-weapon pitch tolerance ta
 38 uint32_t recentDamageLimit health * +0x3c (aiInitDynamics, takeHit); no reader seen
 44 uint32_t pickupMinHealth default 15, per character; pickup hunt only when health over it (aiUpdatePickupGameMode)
 58 uint32_t pickupMinWorth default 15, per character; held-ammo worth under it ends / blocks pickup hunting (aiUpdatePickupGameMode)
-64 uint32_t weapon0YawLimit yaw tolerance for weapon 0 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-6c uint32_t weapon2YawLimit default 10 deg; yaw tolerance for weapon 2 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-70 uint32_t weapon3YawLimit default 18 deg; yaw tolerance for weapon 3 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-74 uint32_t weapon4YawLimit default 15 deg; yaw tolerance for weapon 4 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-78 uint32_t weapon5YawLimit default 30 deg; yaw tolerance for weapon 5 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-7c uint32_t weapon6YawLimit yaw tolerance for weapon 6 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-80 uint32_t weapon7YawLimit yaw tolerance for weapon 7 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-84 uint32_t weapon8YawLimit yaw tolerance for weapon 8 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-88 uint32_t weapon9YawLimit yaw tolerance for weapon 9 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-8c uint32_t weapon10YawLimit yaw tolerance for weapon 10 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-90 uint32_t weapon11YawLimit yaw tolerance for weapon 11 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-94 uint32_t weapon12YawLimit yaw tolerance for weapon 12 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-98 uint32_t weapon13YawLimit yaw tolerance for weapon 13 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-9c uint32_t weapon14YawLimit yaw tolerance for weapon 14 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-a0 uint32_t weapon15YawLimit yaw tolerance for weapon 15 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-a4 uint32_t weapon16YawLimit yaw tolerance for weapon 16 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-a8 uint32_t weapon17YawLimit yaw tolerance for weapon 17 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-ac uint32_t weapon18YawLimit yaw tolerance for weapon 18 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-b0 uint32_t weapon19YawLimit yaw tolerance for weapon 19 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-b4 uint32_t weapon20YawLimit yaw tolerance for weapon 20 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-b8 uint32_t weapon21YawLimit yaw tolerance for weapon 21 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-bc uint32_t weapon22YawLimit yaw tolerance for weapon 22 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-c0 uint32_t weapon23YawLimit yaw tolerance for weapon 23 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-c4 uint32_t weapon24YawLimit yaw tolerance for weapon 24 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-c8 uint32_t weapon25YawLimit yaw tolerance for weapon 25 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-cc uint32_t weapon26YawLimit yaw tolerance for weapon 26 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-d0 uint32_t weapon27YawLimit yaw tolerance for weapon 27 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-d4 uint32_t weapon28YawLimit yaw tolerance for weapon 28 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-d8 uint32_t weapon29YawLimit yaw tolerance for weapon 29 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-dc uint32_t weapon30YawLimit yaw tolerance for weapon 30 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-e0 uint32_t weapon31YawLimit yaw tolerance for weapon 31 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
-f0 uint32_t weapon0PitchLimit pitch tolerance for weapon 0 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-f8 uint32_t weapon2PitchLimit pitch tolerance for weapon 2 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-fc uint32_t weapon3PitchLimit pitch tolerance for weapon 3 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-100 uint32_t weapon4PitchLimit default 45 deg; pitch tolerance for weapon 4 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-104 uint32_t weapon5PitchLimit default 60 deg; pitch tolerance for weapon 5 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-108 uint32_t weapon6PitchLimit pitch tolerance for weapon 6 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-10c uint32_t weapon7PitchLimit pitch tolerance for weapon 7 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-110 uint32_t weapon8PitchLimit pitch tolerance for weapon 8 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-114 uint32_t weapon9PitchLimit pitch tolerance for weapon 9 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-118 uint32_t weapon10PitchLimit pitch tolerance for weapon 10 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-11c uint32_t weapon11PitchLimit pitch tolerance for weapon 11 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-120 uint32_t weapon12PitchLimit pitch tolerance for weapon 12 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-124 uint32_t weapon13PitchLimit pitch tolerance for weapon 13 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-128 uint32_t weapon14PitchLimit pitch tolerance for weapon 14 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-12c uint32_t weapon15PitchLimit pitch tolerance for weapon 15 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-130 uint32_t weapon16PitchLimit pitch tolerance for weapon 16 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-134 uint32_t weapon17PitchLimit pitch tolerance for weapon 17 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-138 uint32_t weapon18PitchLimit pitch tolerance for weapon 18 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-13c uint32_t weapon19PitchLimit pitch tolerance for weapon 19 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-140 uint32_t weapon20PitchLimit pitch tolerance for weapon 20 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-144 uint32_t weapon21PitchLimit pitch tolerance for weapon 21 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-148 uint32_t weapon22PitchLimit pitch tolerance for weapon 22 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-14c uint32_t weapon23PitchLimit pitch tolerance for weapon 23 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-150 uint32_t weapon24PitchLimit pitch tolerance for weapon 24 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-154 uint32_t weapon25PitchLimit pitch tolerance for weapon 25 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-158 uint32_t weapon26PitchLimit pitch tolerance for weapon 26 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-15c uint32_t weapon27PitchLimit pitch tolerance for weapon 27 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-160 uint32_t weapon28PitchLimit pitch tolerance for weapon 28 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-164 uint32_t weapon29PitchLimit pitch tolerance for weapon 29 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-168 uint32_t weapon30PitchLimit pitch tolerance for weapon 30 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
-16c uint32_t weapon31PitchLimit pitch tolerance for weapon 31 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
 17c uint32_t weapon0MaxRange max range for weapon 0 (default 1000) vs +0x20; table +0x17c[w], stride 4, 35 entries (aiInWeaponRange, aiLineUpShot, aiGetLineOfSight, aiTurnAndShoot)
 180 float weapon1MaxRange max range for weapon 1 (default 1000) vs +0x20; table +0x17c[w], stride 4, 35 entries (aiInWeaponRange, aiLineUpShot, aiGetLineOfSight, aiTurnAndShoot)
 184 uint32_t weapon2MaxRange default 1000; max range for weapon 2 (default 1000) vs +0x20; table +0x17c[w], stride 4, 35 entries (aiInWeaponRange, aiLineUpShot, aiGetLineOfSight, aiTurnAndShoot)
@@ -201,64 +119,6 @@ fc uint32_t weapon3PitchLimit pitch tolerance for weapon 3 (default 0.523599) vs
 27c uint32_t weapon29MinRange min range for weapon 29 (default 0): closer may drop the shot (aiFireWeapon); aiDriveToAttackRange keeps +40 (at least 70); table +0x208[w], stride 4, 35 entries
 280 uint32_t weapon30MinRange min range for weapon 30 (default 0): closer may drop the shot (aiFireWeapon); aiDriveToAttackRange keeps +40 (at least 70); table +0x208[w], stride 4, 35 entries
 284 uint32_t weapon31MinRange min range for weapon 31 (default 0): closer may drop the shot (aiFireWeapon); aiDriveToAttackRange keeps +40 (at least 70); table +0x208[w], stride 4, 35 entries
-294 uint32_t weapon0Worth worth of weapon 0 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-298 uint32_t weapon1Worth HOMING_MISSILE_DAMAGE; worth of weapon 1 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-29c uint32_t weapon2Worth FIRE_MISSILE_DAMAGE; worth of weapon 2 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2a0 uint32_t weapon3Worth HOMING_MISSILE_DAMAGE; worth of weapon 3 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2a4 uint32_t weapon4Worth GAS_CAN_DAMAGE; worth of weapon 4 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2a8 uint32_t weapon5Worth 10; worth of weapon 5 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2ac uint32_t weapon6Worth POWER_MISSILE_DAMAGE; worth of weapon 6 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2b0 uint32_t weapon7Worth RICOCHET_BOMB_DAMAGE; worth of weapon 7 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2b4 uint32_t weapon8Worth FIRE_MISSILE_DAMAGE; worth of weapon 8 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2b8 uint32_t weapon9Worth worth of weapon 9 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2bc uint32_t weapon10Worth worth of weapon 10 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2c0 uint32_t weapon11Worth worth of weapon 11 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2c4 uint32_t weapon12Worth worth of weapon 12 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2c8 uint32_t weapon13Worth worth of weapon 13 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2cc uint32_t weapon14Worth worth of weapon 14 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2d0 uint32_t weapon15Worth worth of weapon 15 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2d4 uint32_t weapon16Worth worth of weapon 16 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2d8 uint32_t weapon17Worth worth of weapon 17 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2dc uint32_t weapon18Worth worth of weapon 18 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2e0 uint32_t weapon19Worth worth of weapon 19 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2e4 uint32_t weapon20Worth worth of weapon 20 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2e8 uint32_t weapon21Worth worth of weapon 21 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2ec uint32_t weapon22Worth worth of weapon 22 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2f0 uint32_t weapon23Worth worth of weapon 23 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2f4 uint32_t weapon24Worth worth of weapon 24 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2f8 uint32_t weapon25Worth worth of weapon 25 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-2fc uint32_t weapon26Worth worth of weapon 26 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-300 uint32_t weapon27Worth worth of weapon 27 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-304 uint32_t weapon28Worth worth of weapon 28 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-308 uint32_t weapon29Worth worth of weapon 29 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-30c uint32_t weapon30Worth worth of weapon 30 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-310 uint32_t weapon31Worth worth of weapon 31 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
-320 uint32_t fwdWeaponWeight0 forward weapon preference weight +0x320[0]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-340 uint32_t fwdWeaponWeight8 forward weapon preference weight +0x320[8]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-344 uint32_t fwdWeaponWeight9 forward weapon preference weight +0x320[9]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-348 uint32_t fwdWeaponWeight10 forward weapon preference weight +0x320[10]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-34c uint32_t fwdWeaponWeight11 forward weapon preference weight +0x320[11]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-350 uint32_t fwdWeaponWeight12 forward weapon preference weight +0x320[12]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-354 uint32_t fwdWeaponWeight13 forward weapon preference weight +0x320[13]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-358 uint32_t fwdWeaponWeight14 forward weapon preference weight +0x320[14]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-35c uint32_t fwdWeaponWeight15 forward weapon preference weight +0x320[15]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-360 uint32_t fwdWeaponWeight16 forward weapon preference weight +0x320[16]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-364 uint32_t fwdWeaponWeight17 forward weapon preference weight +0x320[17]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-368 uint32_t fwdWeaponWeight18 forward weapon preference weight +0x320[18]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-36c uint32_t fwdWeaponWeight19 forward weapon preference weight +0x320[19]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-370 uint32_t fwdWeaponWeight20 forward weapon preference weight +0x320[20]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-374 uint32_t fwdWeaponWeight21 forward weapon preference weight +0x320[21]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-378 uint32_t fwdWeaponWeight22 forward weapon preference weight +0x320[22]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-37c uint32_t fwdWeaponWeight23 forward weapon preference weight +0x320[23]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-380 uint32_t fwdWeaponWeight24 forward weapon preference weight +0x320[24]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-384 uint32_t fwdWeaponWeight25 forward weapon preference weight +0x320[25]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-388 uint32_t fwdWeaponWeight26 forward weapon preference weight +0x320[26]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-38c uint32_t fwdWeaponWeight27 forward weapon preference weight +0x320[27]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-390 uint32_t fwdWeaponWeight28 forward weapon preference weight +0x320[28]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-394 uint32_t fwdWeaponWeight29 forward weapon preference weight +0x320[29]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-398 uint32_t fwdWeaponWeight30 forward weapon preference weight +0x320[30]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-39c uint32_t fwdWeaponWeight31 forward weapon preference weight +0x320[31]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
-3ac uint32_t rearWeaponWeight0 rear weapon preference weight +0x3ac[0]; table stride 4, 12 entries (aiInitWeaponPreferences, aiPickRearWeapon)
 3e0 uint32_t turboMinSpeed top speed * 0.25 (0.95 / 0.01 by game +0x1a6654) (aiSetAggressiveness); speed over it sets +0x5c0 (aiUpdateDrivingMode)
 3ec uint32_t sideOffset side offset at the target = mathfRandf(-+0x3e8, +0x3e8), pushed out to +-+0x3e4 (aiInitDynamics, aiPerformBeadOnHuntCs)
 3fc uint32_t huntPriority health * +0x3f4 * +0x3f8 (aiUpdateDrivingMode; aiInitDynamics health/2); orders the AIs (gameUpdateAIFlags), gameGetAiToHuntPlayer
@@ -283,19 +143,7 @@ fc uint32_t weapon3PitchLimit pitch tolerance for weapon 3 (default 0.523599) vs
 4b0 uint32_t unseenTime time without line of sight to the target, halved on a clear LOS (aiToPlayerLOSCheck); under 10 = in sight (aiGetLineOfSight, aiUpdateAttack)
 4b4 uint32_t huntPriorityRank place in the AI order sorted by +0x3fc (gameInitFirstFrame, gameUpdateAIFlags); zones looked at = 2 * it (gamePickCruiseZone)
 4b8 uint32_t fwdShotTotal forward shots total, starts 1 (aiInitWeapons, aiFireWeapon); aiGoodToPick total for forward weapons
-4c0 uint32_t fwdShotCount1 shots with forward weapon 1 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
-4c4 uint32_t fwdShotCount2 shots with forward weapon 2 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
-4c8 uint32_t fwdShotCount3 shots with forward weapon 3 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
-4cc uint32_t fwdShotCount4 shots with forward weapon 4 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
-4d0 uint32_t fwdShotCount5 shots with forward weapon 5 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
-4d4 uint32_t fwdShotCount6 shots with forward weapon 6 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
-4d8 uint32_t fwdShotCount7 shots with forward weapon 7 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
-4dc uint32_t fwdShotCount8 shots with forward weapon 8 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
 548 uint32_t rearShotTotal rear shots total, starts 1 (aiInitWeapons, aiFireRearWeapon); aiGoodToPick total for rear weapons
-550 uint32_t rearShotCount1 shots with rear weapon 1 (aiFireRearWeapon +1); table +0x54c[w], stride 4, w 1..11
-554 uint32_t rearShotCount2 shots with rear weapon 2 (aiFireRearWeapon +1); table +0x54c[w], stride 4, w 1..11
-560 uint32_t rearShotCount5 shots with rear weapon 5 (aiFireRearWeapon +1); table +0x54c[w], stride 4, w 1..11
-578 uint32_t rearShotCount11 shots with rear weapon 11 (aiFireRearWeapon +1); table +0x54c[w], stride 4, w 1..11
 584 int32_t toggleSettleDelay 60 - level * 0.6 (aiSetAggressiveness); wait after toggling to a weapon (aiDelayAfterTogglingToWeapon)
 590 uint32_t rearFuse gas can fuse: distance over target speed (aiFireRearWeapon); burns down, detonates at 0 (aiCheckGasCanDetonation)
 594 uint32_t targetNear target within 800 (aiUpdateCarToPlayerInfo); cleared without a target; aiFireWeapon, aiGetInWeaponRange, aiUpdateFleeMode, aiUpdateCruiseMode
@@ -314,3 +162,17 @@ fc uint32_t weapon3PitchLimit pitch tolerance for weapon 3 (default 0.523599) vs
 608 uint32_t fireRearNow good rear shot lined up (aiLineUpShot); aiFireWeapon fires the rear weapon
 614 uint32_t firedSinceNear fired while the target was near (+0x594) (aiFireWeapon); cleared as +0x594 turns on; blocks shots (aiCheckForGoodShot, aiLineUpShot)
 618 uint32_t sniping at a sniper point (gamePickCruiseZone sets); aiUpdateDrivingMode runs aiUpdateSnipeMode; cleared on giving up
+# weaponYawLimit[32] at +0x64: yaw tolerance for weapon 0 (default 0.139626) vs |+0x24|; table +0x64[w], stride 4, 35 entries (aiInitWeaponPreferences, aiLineUpShot, aiCheckForGoodShot, aiGetWeapRangeInfo)
+# weaponPitchLimit[32] at +0xf0: pitch tolerance for weapon 0 (default 0.523599) vs |+0x2c|; table +0xf0[w], stride 4, 35 entries (aiLineUpShot, aiCheckForGoodShot)
+# weaponWorth[32] at +0x294: worth of weapon 0 ammo (damage as float; default 0) for pickup hunting (aiUpdatePickupGameMode); table +0x294[w], stride 4, 35 entries
+# fwdWeaponWeight[32] at +0x320: forward weapon preference weight +0x320[0]; table stride 4, 35 entries (aiInitWeaponPreferences, aiIsGoodWeaponChoice, aiPickForwardWeapon, aiInitWeapons ammo)
+# rearWeaponWeight[12] at +0x3ac: rear weapon preference weight +0x3ac[0]; table stride 4, 12 entries (aiInitWeaponPreferences, aiPickRearWeapon)
+# fwdShotCount[9] at +0x4bc: shots with forward weapon 1 (aiInitWeapons clears, aiFireWeapon +1); table +0x4bc[w], stride 4, w 1..8
+# rearShotCount[12] at +0x54c: shots with rear weapon 1 (aiFireRearWeapon +1); table +0x54c[w], stride 4, w 1..11
+array 64 uint32_t weaponYawLimit 32
+array f0 uint32_t weaponPitchLimit 32
+array 294 uint32_t weaponWorth 32
+array 320 uint32_t fwdWeaponWeight 32
+array 3ac uint32_t rearWeaponWeight 12
+array 4bc uint32_t fwdShotCount 9
+array 54c uint32_t rearShotCount 12

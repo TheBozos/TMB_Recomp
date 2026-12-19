@@ -38,3 +38,7 @@ array 4454 uint32_t addHeight 4  # flag per view = TheGame cameraAddHeight != 0 
 array 4464 uint32_t slopeAdjust 4  # flag per view = TheGame cameraSlopeAdjust != 0 (TheGame::SetCameraOffsets); Init 1; Update: ground test without HAT, pitch/zoom easing
 array 4474 uint32_t groundBump 4  # flag per view: when set Update adds 1.0 to groundLift and clears it; no writer seen setting it
 43e0 uint32_t viewCount Camera +0x43e0: number of player views (Camera::Update, rt, sound, vehicle loops)
+# viewMatrix[4] at +0x4060: each view's matrix, copied there by mathfCopyMatrix (64 bytes each)
+member 4060 Matrix4 4 viewMatrix
+# lastPosition[4] at +0x4220: the followed vehicle's last position, by view
+member 4220 FVector 4 lastPosition

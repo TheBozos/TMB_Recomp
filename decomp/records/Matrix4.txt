@@ -1,5 +1,5 @@
 # Matrix4: a heap record (the disc's data, reached through pointers): its accesses typed by hand (tools/tmb_decomp_records.py typed). Size: as far as its fields reach.
-instances 0 2c 0
+instances 0 40 0
 0 float m00 4x4 float matrix (float (*)[4], rows 0x10 apart); invented name
 4 float m01 
 8 float m02 

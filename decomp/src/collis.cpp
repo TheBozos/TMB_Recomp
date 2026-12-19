@@ -765,7 +765,7 @@ TMB_ROUTINE(0x1187b8, "collisCheckSkidPlateResult__7Vehiclei", calls, none)
         const uint32_t self = call.reg(s0);
         call.leave(v1, self + call.reg(v1));
         call.leave(a1, call.reg(a1) + 0xb10);
-        call.write<uint32_t>(call.reg(v1) + 0x17dc, 0);
+        as<Vehicle>(call.reg(v1) - 0x68)->pointSurface[26] = 0;
         call.leave(a1, self + call.reg(a1));
         const uint32_t record = call.reg(a1);
         call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.read<int8_t>(record + 0x30))));
@@ -5586,7 +5586,7 @@ hitInfo:
     call.leave(a0, as<Vehicle>(call.reg(s1))->state);
     call.leave(v0, call.reg(s1) + 0x1d0);
     call.leave(v1, 1);
-    call.write<uint32_t>(call.reg(s4), call.reg(v0));
+    as<TheGame>(call.reg(s4) - 0x150560)->hitInfoFrom = call.reg(v0);
     as<TheGame>(call.reg(s4) - 0x150560)->hitInfoByWeapon = 0;
     if (call.reg64(a0) == call.reg64(v1))
         goto struckCheck;
@@ -6022,9 +6022,9 @@ TMB_ROUTINE(0x118178, "collisCheckBodyResult__7Vehiclei", calls, none)
     call.write<uint32_t>(call.sp() + 0xc8, f[21]);
     call.leave(s2, call.reg(s1) + call.reg(a1));
     call.write<uint32_t>(call.sp() + 0xc0, f[20]);
-    call.write<uint32_t>(call.reg(s7), 0);
-    call.write<uint32_t>(call.reg(fp), 0);
-    call.write<uint32_t>(call.reg(s6), 0);
+    as<Vehicle>(call.reg(s7) - 0x18e8)->pointDrivableSlope[15] = 0;
+    as<Vehicle>(call.reg(fp) - 0x19b0)->pointCounted[15] = 0;
+    as<Vehicle>(call.reg(s6) - 0x1818)->pointSurface[15] = 0;
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(s2) + 0x30))));
     call.move(a0, sp);
     if (call.reg64(v0) == 0)
@@ -6112,7 +6112,7 @@ groundTested:
         if (c)
             goto groundFix;
     }
-    call.write<uint32_t>(call.reg(s7), call.reg(v0));
+    as<Vehicle>(call.reg(s7) - 0x1910)->pointDrivableSlope[25] = call.reg(v0);
     goto done;
 groundFix:
     call.move(a1, s5);
@@ -6122,7 +6122,7 @@ groundFixed:
     call.leave(v1, 1);
     call.leave(v0, as<Vehicle>(call.reg(s1))->envHitCount);
     as<Vehicle>(call.reg(s1))->envHit = call.reg(v1);
-    call.write<uint32_t>(call.reg(fp), call.reg(v1));
+    as<Vehicle>(call.reg(fp) - 0x19d8)->pointCounted[25] = call.reg(v1);
     call.leave(v0, call.reg(v0) + 1);
     as<Vehicle>(call.reg(s1))->envHitCount = call.reg(v0);
     as<Vehicle>(call.reg(s1))->hitThisFrame = call.reg(v1);
@@ -6137,7 +6137,7 @@ code3000:
     }
     call.leave(v1, call.read<uint16_t>((call.reg(s2) + 0x2e)));
     as<Vehicle>(call.reg(s1))->objectHit = call.reg(v0);
-    call.write<uint32_t>(call.reg(s6), call.reg(v1));
+    as<Vehicle>(call.reg(s6) - 0x1840)->pointSurface[25] = call.reg(v1);
     as<Vehicle>(call.reg(s1))->hitThisFrame = call.reg(v0);
     goto done;
 code4000:
@@ -6167,7 +6167,7 @@ dispatchCode4000:
     call.leave(a2, f[0]);
     as<TheGame>(call.reg(s0) - 0x150560)->hitInfoByWeapon = 0;
     call.leave(a3, as<Vehicle>(call.reg(s1))->ownerId);
-    call.write<uint32_t>(call.reg(s0), call.reg(s2));
+    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoFrom = call.reg(s2);
     as<TheGame>(call.reg(s0) - 0x150560)->u_150564 = call.reg(s2);
     call.leave(a0, sdata->interactives);
     call.leave(t0, call.read<uint16_t>((call.reg(s2) + 0x2c)));
@@ -6545,7 +6545,7 @@ countSlopeHit:
     call.leave(v1, as<Vehicle>(call.reg(s1))->envHitCount);
     call.leave(a0, call.reg(s4) + call.reg(s3));
     as<Vehicle>(call.reg(s1))->envHit = call.reg(v0);
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    as<Vehicle>(call.reg(a0) - 0x19d8)->pointCounted[25] = call.reg(v0);
     call.leave(v1, call.reg(v1) + 1);
     as<Vehicle>(call.reg(s1))->envHitCount = call.reg(v1);
     as<Vehicle>(call.reg(s1))->hitThisFrame = call.reg(v0);
@@ -8193,11 +8193,11 @@ averageCleared:
     call.leave(v0, call.reg(s3) << 2);
 result:
     call.leave(s5, call.reg(fp) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(s5)));
+    call.leave(v1, as<Vehicle>(call.reg(s5) - 0x19b0)->pointCounted[15]);
     call.leave(v0, call.reg(s0) + call.reg(s3));
     if (call.reg64(v1) == 0)
         goto noResult;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x7ba))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x19)->pointSkidPlate[25])));
     call.leave(s7, call.reg(s3) + 1);
     if (call.reg64(v1) != 0)
         goto skipResult;
@@ -8226,7 +8226,7 @@ normalAdded:
     call.leave(s5, call.read<uint32_t>(call.sp() + 0x50));
     call.leave(s4, call.reg(v0) - call.reg(s4));
 otherResult:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v0, as<Vehicle>(call.reg(s3) - 0x19dc)->pointCounted[26]);
     call.move(a0, s1);
     if (call.reg64(v0) == 0)
         goto nextOther;
@@ -8256,10 +8256,10 @@ otherResult:
     as<Vehicle>(call.reg(s0))->envHitCount = call.reg(v0);
     if (!bozo::fcond(ctx))
         goto keepFirst;
-    call.write<uint32_t>(call.reg(v1), 0);
+    as<Vehicle>(call.reg(v1) - 0x19e0)->pointCounted[27] = 0;
     goto nextOther;
 keepFirst:
-    call.write<uint32_t>(call.reg(s3), 0);
+    as<Vehicle>(call.reg(s3) - 0x19dc)->pointCounted[26] = 0;
     call.leave(s6, call.reg(s6) + 1);
     call.move(a0, s5);
     call.move(a1, s5);
@@ -8484,11 +8484,11 @@ normalCleared:
     call.leave(v0, call.reg(s3) << 2);
 finalResult:
     call.leave(v0, call.reg(fp) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Vehicle>(call.reg(v0) - 0x19b0)->pointCounted[15]);
     call.leave(v0, call.reg(s0) + call.reg(s3));
     if (call.reg64(v1) == 0)
         goto nextResult;
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x7ba))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x19)->pointSkidPlate[25])));
     {
         const bool c = call.reg64(v1) != 0;
         call.leave(v1, call.read<uint32_t>(call.sp() + 0x4c));
@@ -9165,7 +9165,7 @@ notReset:
     call.leave(s2, 3);
     call.leave(v0, call.reg(s0) + 0x78b);
 clearResetFlags:
-    call.write<uint8_t>(call.reg(v0), 0);
+    as<Vehicle>(call.reg(v0) - 0x788)->pointActive[0] = 0;
     call.leave(s2, call.reg(s2) - 0x1);
     call.leave(v0, call.reg(v0) - 0x1);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
@@ -9820,23 +9820,23 @@ lowerPoints:
     call.leave(a2, call.reg(s0) + 0x788);
     if (call.reg64(v0) == call.reg64(v1))
         goto tires;
-    as<Vehicle>(call.reg(s0))->pointSkidPlate9 = call.reg(v1);
+    as<Vehicle>(call.reg(s0))->pointSkidPlate[9] = call.reg(v1);
     as<Vehicle>(call.reg(s0))->lowerPointsMode = call.reg(v1);
     call.leave(a3, call.reg(s0) + 0x830);
-    as<Vehicle>(call.reg(s0))->pointSkidPlate0 = call.reg(v1);
+    as<Vehicle>(call.reg(s0))->pointSkidPlate[0] = call.reg(v1);
     call.leave(s1, call.reg(s0) + 0x840);
-    as<Vehicle>(call.reg(s0))->pointSkidPlate1 = call.reg(v1);
+    as<Vehicle>(call.reg(s0))->pointSkidPlate[1] = call.reg(v1);
     call.leave(s3, call.reg(s0) + 0x850);
-    as<Vehicle>(call.reg(s0))->pointSkidPlate2 = call.reg(v1);
+    as<Vehicle>(call.reg(s0))->pointSkidPlate[2] = call.reg(v1);
     call.leave(s4, call.reg(s0) + 0x860);
-    as<Vehicle>(call.reg(s0))->pointSkidPlate3 = call.reg(v1);
+    as<Vehicle>(call.reg(s0))->pointSkidPlate[3] = call.reg(v1);
     call.leave(s5, call.reg(s0) + 0x870);
-    as<Vehicle>(call.reg(s0))->pointSkidPlate8 = call.reg(v1);
+    as<Vehicle>(call.reg(s0))->pointSkidPlate[8] = call.reg(v1);
     call.leave(s6, call.reg(s0) + 0x880);
     call.leave(s2, 9);
     call.leave(v0, call.reg(s0) + 0x791);
 clearLowFlags:
-    call.write<uint8_t>(call.reg(v0), 0);
+    as<Vehicle>(call.reg(v0) - 0x788)->pointActive[0] = 0;
     call.leave(s2, call.reg(s2) - 0x1);
     call.leave(v0, call.reg(v0) - 0x1);
     if (static_cast<int64_t>(call.reg64(s2)) >= 0)
@@ -10529,14 +10529,14 @@ modelMatrix:
 extraFlag:
     call.leave(a0, call.reg(a2) + call.reg(s2));
     call.leave(v0, 1);
-    call.write<uint8_t>(call.reg(a0), call.reg(v0));
+    as<Vehicle>(call.reg(a0) - 0x797)->pointActive[15] = call.reg(v0);
     call.leave(v1, call.reg(s2) << 2);
     call.leave(v1, call.reg(a1) + call.reg(v1));
     call.leave(s2, call.reg(s2) + 1);
     call.leave(v0, as<Vehicle>(call.reg(s0))->extraPointCount);
     call.leave(v0, call.reg(v0) + 0xf);
     call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < static_cast<int64_t>(call.reg64(v0)));
-    call.write<uint32_t>(call.reg(v1), 0);
+    as<Vehicle>(call.reg(v1) - 0x19b0)->pointCounted[15] = 0;
     if (call.reg64(v0) != 0)
     {
         if (call.checkpoint(32, kExtraFlag)) return;
@@ -10603,17 +10603,17 @@ sizeExtra:
     as<Vehicle>(call.reg(s0))->testPoint16Z = f[3];
     as<Vehicle>(call.reg(s0))->testPoint17Y = f[1];
     as<Vehicle>(call.reg(s0))->testPoint17Z = f[2];
-    as<Vehicle>(call.reg(s0))->pointSkidPlate17 = 0;
+    as<Vehicle>(call.reg(s0))->pointSkidPlate[17] = 0;
     as<Vehicle>(call.reg(s0))->testPoint15X = 0;
-    as<Vehicle>(call.reg(s0))->pointActive15 = 0;
-    as<Vehicle>(call.reg(s0))->pointSkidPlate15 = 0;
+    as<Vehicle>(call.reg(s0))->pointActive[15] = 0;
+    as<Vehicle>(call.reg(s0))->pointSkidPlate[15] = 0;
     as<Vehicle>(call.reg(s0))->testPoint16X = 0;
     as<Vehicle>(call.reg(s0))->testPoint16Y = 0;
-    as<Vehicle>(call.reg(s0))->pointActive16 = 0;
-    as<Vehicle>(call.reg(s0))->pointSkidPlate16 = 0;
+    as<Vehicle>(call.reg(s0))->pointActive[16] = 0;
+    as<Vehicle>(call.reg(s0))->pointSkidPlate[16] = 0;
     as<Vehicle>(call.reg(s0))->testPoint17X = 0;
 extraDone:
-    as<Vehicle>(call.reg(s0))->pointActive17 = 0;
+    as<Vehicle>(call.reg(s0))->pointActive[17] = 0;
 restore:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
     call.leave64(fp, call.read<uint64_t>(call.sp() + 0xd0));
@@ -10912,7 +10912,7 @@ bodyPoint:
         if (c)
             goto nextBody;
     }
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x7d3)->pointSkidPlate[25])));
     if (call.reg64(v1) != 0)
     {
         call.leave(s2, call.reg(s2) + 1);
@@ -10922,7 +10922,7 @@ bodyPoint:
     call.move(a1, s2);
     if (call.callGuest(8, kCollisCheckBodyResult, kBodyChecked)) return;
 bodyChecked:
-    call.leave(v0, call.read<uint32_t>(call.reg(s3)));
+    call.leave(v0, as<Vehicle>(call.reg(s3) - 0x1910)->pointDrivableSlope[25]);
     if (call.reg64(v0) != 0)
         call.leave64(s7, call.reg64(s6));
 nextBody:
@@ -10984,7 +10984,7 @@ skidHit:
         if (c)
             goto nextSkidPoint;
     }
-    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0)))));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(v0) - 0x7d3)->pointSkidPlate[25])));
     call.move(a0, s1);
     if (call.reg64(v1) == 0)
         goto nextSkidPoint;

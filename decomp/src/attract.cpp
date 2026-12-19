@@ -649,7 +649,7 @@ TMB_ROUTINE(0x109a10, "attractGetRandomTransPoint__15AttractorPointsi", calls, v
         call.leave(s0, call.reg(a1) << 5);
         if (!point)
             break;
-        call.leave(v0, call.reg(s0) + call.read<uint32_t>(call.reg(s1)));
+        call.leave(v0, call.reg(s0) + as<TheGame>(call.reg(s1) - 0x155290)->attractPoints);
         call.leave(a0, 0);
         call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.read<int8_t>(call.reg(v0) + 0x1e))) - 1);
         if (call.callGuest(8, kRand, kPicked))
@@ -657,7 +657,7 @@ TMB_ROUTINE(0x109a10, "attractGetRandomTransPoint__15AttractorPointsi", calls, v
         [[fallthrough]];
     }
     case kPicked:
-        call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+        call.leave(v1, as<TheGame>(call.reg(s1) - 0x155290)->attractPoints);
         call.leave(v0, call.reg(v0) << 1);
         call.leave(s0, call.reg(s0) + call.reg(v1) + call.reg(v0));
         call.leave(a1, static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(call.reg(s0) + 0x10))));
@@ -1070,7 +1070,7 @@ TMB_ROUTINE(0x108f90, "attractGetClosestPointInGroup__15AttractorPointsP8_fvecto
     call.leave(s0, 0);
     f[20] = call.read<uint32_t>(0x4f7264); // 6.4e+07f
     call.leave(v1, as<TheGame>(call.reg(s2) - 0x155290)->attractNumPoints);
-    call.leave(s1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s1, as<TheGame>(call.reg(s2) - 0x155290)->attractPoints);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto done;
     call.leave(s6, 0xffffffff);
@@ -1173,7 +1173,7 @@ TMB_ROUTINE(0x109080, "attractGetClosestPointInGroupWithPathToIt__15AttractorPoi
     call.leave(s1, 0);
     f[20] = call.read<uint32_t>(0x4f7268); // 6.4e+07f
     call.leave(t3, as<TheGame>(call.reg(s2) - 0x155290)->attractNumPoints);
-    call.leave(s0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s0, as<TheGame>(call.reg(s2) - 0x155290)->attractPoints);
     if (static_cast<int64_t>(call.reg64(t3)) <= 0)
         goto done;
 point:
@@ -1207,7 +1207,7 @@ offset:
     call.leave(t5, call.read<uint8_t>((call.reg(s0) + 0x1e)));
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto noLinks;
-    call.leave(t4, call.read<uint32_t>(call.reg(s2)));
+    call.leave(t4, as<TheGame>(call.reg(s2) - 0x155290)->attractPoints);
     call.leave(t2, call.reg(s0) + 0x20);
     call.leave(t3, as<TheGame>(call.reg(s2) - 0x155290)->attractNumPoints);
     call.leave(a1, call.reg(s0) + 0x10);
@@ -1343,7 +1343,7 @@ TMB_ROUTINE(0x109228, "attractGetClosestPointThisSideOfPlane__15AttractorPointsP
     call.write<uint32_t>(call.sp() + 0xa0, f[20]);
     f[21] = call.read<uint32_t>(0x4f726c); // 6.4e+07f
     call.leave(v1, as<TheGame>(call.reg(s2) - 0x155290)->attractNumPoints);
-    call.leave(s0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s0, as<TheGame>(call.reg(s2) - 0x155290)->attractPoints);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto done;
     f[22] = 0;
@@ -1567,7 +1567,7 @@ entry:
     }
     call.leave64(s0, static_cast<uint64_t>(static_cast<int16_t>(call.read<uint16_t>(call.reg(v1)))));
     call.move(a0, s4);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, as<TheGame>(call.reg(s2) - 0x155290)->attractPoints);
     call.leave(a1, call.reg(s0) << 5);
     call.leave(a1, call.reg(v0) + call.reg(a1));
     if (call.callGuest(8, kMathfManhatDist, kMeasured)) return;
@@ -1884,7 +1884,7 @@ rotated:
     if (call.callGuest(8, kMathfMulVec, kTurned)) return;
 turned:
     f[0] = call.read<uint32_t>(call.sp() + 0x50);
-    f[1] = call.read<uint32_t>(call.reg(s1));
+    f[1] = as<TheGame>(call.reg(s1) - 0x15d670)->attractGroup18X;
     f[2] = call.read<uint32_t>(call.sp() + 0x54);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(s2), f[1]);

@@ -13,9 +13,6 @@ size 130
 44 uint32_t soundEngineLoop VehicleSound +0x44; engine mid loop handle (AI/fodder engine)
 48 uint32_t soundHighLoop VehicleSound +0x48; engine high loop handle
 4c uint32_t soundRevLoop VehicleSound +0x4c; rev handle (playVehicleRev)
-50 uint32_t soundTurboLoop0 VehicleSound +0x50; turbo loop (gGeneralBank+0x10 sound 0)
-54 uint32_t soundTurboLoop1 VehicleSound +0x54; turbo loop (sound 0x16)
-58 uint32_t soundTurboLoop2 VehicleSound +0x58; turbo loop (sound 0x15), faded on release
 5c uint32_t soundHornLoop VehicleSound +0x5c; horn handle
 60 uint32_t soundSkidLoop VehicleSound +0x60; skid loop handle
 74 uint32_t soundCloakLoop VehicleSound +0x74; cloak loop handle
@@ -65,3 +62,5 @@ c uint32_t soundStreamInterval seconds before the next kind 0xc0 stream (mathfRa
 6c uint32_t soundSurfaceLoop9 loop (sound 9) on suspension settings 1/3/0x13..0x15 (car +0x578), by speed
 94 uint32_t soundRollOverSound next rolling-over sound id, alternating 0x12/0x13 (18 at init)
 98 uint32_t soundCollisionStamp field count of the last playVehicleCollision (6 fields apart)
+# soundTurboLoop[3] at +0x50: VehicleSound +0x50; turbo loop (gGeneralBank+0x10 sound 0)
+array 50 uint32_t soundTurboLoop 3

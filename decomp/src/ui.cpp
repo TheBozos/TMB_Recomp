@@ -206,7 +206,7 @@ TMB_ROUTINE(0x19dda0, "getCarSelNumFromID__Fi", calls, none)
     }
     for (;;)
     {
-        const int32_t id = call.read<int32_t>(call.reg(a1));
+        const int32_t id = std::bit_cast<int32_t>(as<ShellInfo>(call.reg(a1) - 0x1a2c8)->carSelectId[0]);
         call.leave(a0, call.reg(a2) + 1);
         call.move(a2, a0);
         call.leave(a1, call.reg(a1) + 4);
@@ -3166,12 +3166,12 @@ choiceSwitch:
     call.leave(v1, call.reg(a2) + call.reg(v1));
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a1)));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x19be8)->menuChoice[1]);
     call.leave(a1, 1);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<MenuSwitchRow>(call.reg(v0) - 0xc)->item[3]);
     finish();
     call.jumpGuest(kHierSetSwitch);
     return;
@@ -3200,7 +3200,7 @@ selectSounded:
     call.leave(v0, call.reg(a0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     sdata->buttonToFlash = call.reg(s2);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x19be8)->menuChoice[1]);
     call.leave(v0, call.reg(a0) << 2);
     if (call.reg64(v1) != call.reg64(t0))
         goto notChoice2Picked;
@@ -3209,7 +3209,7 @@ selectSounded:
 notChoice2Picked:
     call.leave(s1, 3);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x19be8)->menuChoice[1]);
     call.leave(v0, call.reg(a0) << 2);
     if (call.reg64(v1) != call.reg64(s1))
         goto checkChoice4;
@@ -4255,7 +4255,7 @@ slotOff:
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<MenuSwitchRow>(call.reg(v0) - 0x4)->item[1]);
     if (call.callGuest(8, kHierSetSwitch, kSwitchedOff)) return;
 switchedOff:
     call.leave(t2, sdata->shell);
@@ -7247,7 +7247,7 @@ pad0Ok:
     call.leave(a1, 3);
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, as<ShellInfo>(call.reg(a0) - 0x19be4)->menuChoice[0]);
     call.leave(v1, sdata->down_btn);
     if (call.reg64(v0) != call.reg64(a1))
         goto readMove;
@@ -7340,7 +7340,7 @@ switchCleared5:
     call.leave(v0, call.reg(t0) + call.reg(v0));
     call.leave(v1, call.reg(a2) << 2);
     call.leave(v1, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x19be4)->menuChoice[0]);
     call.leave(a0, call.reg(a0) + call.reg(s1));
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 10);
     call.move(a3, t0);
@@ -7378,7 +7378,7 @@ notSixDown:
     call.leave(a1, 8);
     call.leave(v1, call.reg(a3) + call.reg(v1));
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x19be4)->menuChoice[0]);
     call.leave(v0, call.reg(v0) + call.reg(s1));
     {
         const bool c = call.reg64(v0) != call.reg64(a1);
@@ -7400,9 +7400,9 @@ stepChoice:
     call.leave64(v0, call.reg64(v0) | 0x9be4ull);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x19be4)->menuChoice[0]);
     call.leave(v1, call.reg(v1) + call.reg(s1));
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    as<ShellInfo>(call.reg(v0) - 0x19be4)->menuChoice[0] = call.reg(v1);
 showChoice:
     call.leave(a1, sdata->screen);
     call.leave(v0, 0x10000);
@@ -7411,7 +7411,7 @@ showChoice:
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(v1, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x19be4)->menuChoice[0]);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) == call.reg64(a0))
         goto restore;
@@ -7424,7 +7424,7 @@ showChoice:
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<MenuSwitchRow>(call.reg(v0) - 0xc)->item[3]);
     call.leave(sp, call.sp() + 0x40);
     call.jumpGuest(kHierSetSwitch);
     return;
@@ -7441,7 +7441,7 @@ notMove:
     call.leave(v0, call.reg(a2) + 0x1be4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     sdata->buttonToFlash = call.reg(s2);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x19be4)->menuChoice[0]);
     call.leave(s1, 2);
     if (call.reg64(v1) != call.reg64(s1))
     {
@@ -7453,7 +7453,7 @@ notMove:
     sdata->nextScreen = call.reg(s2);
     sdata->nextMovie = call.reg(s2);
     as<ShellInfo>(call.reg(a2) - 0x18000)->menuChoice[1] = call.reg(v1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, as<ShellInfo>(call.reg(v0) - 0x19be4)->menuChoice[0]);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x8)->switches[1].item[2]);
@@ -9741,7 +9741,7 @@ checkCarInfo:
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a18c)->carLocked[0]);
     call.leave(a0, as<ShellInfo>(call.reg(t0))->switches[6].item[5]);
     if (call.reg64(v1) != call.reg64(a1))
         goto car0NotFlagged;
@@ -12634,7 +12634,7 @@ blinkRolled:
     tmb::decomp::lifted::ld128(call, (call.sp() + 0x600), &call.ctx->r[t6]);
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<ShellInfo>(call.reg(v1) - 0x1a1cc)->levelLocked[0]);
     tmb::decomp::lifted::ld128(call, (call.sp() + 0x610), &call.ctx->r[t7]);
     if (call.reg64(v0) != call.reg64(s2))
         goto notFlaggedLoad;
@@ -16988,7 +16988,7 @@ afterHierSetSwitch7:
     call.leave(a1, 1);
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a18c)->carLocked[0]);
     if (call.reg64(v1) != call.reg64(a1))
     {
         call.leave(a0, as<ShellInfo>(call.reg(a3))->switches[3].item[9]);
@@ -17567,7 +17567,7 @@ infoReadShell2:
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<ShellInfo>(call.reg(v0) - 0x1a18c)->carLocked[0]);
     call.leave(s3, 1);
     if (call.reg64(a0) == call.reg64(a1))
         goto carInfoToPlayShellSFXSound;
@@ -18744,7 +18744,7 @@ afterHierSetSwitch2:
     call.leave(a1, 1);
     call.leave(a0, call.reg(a0) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a1cc)->levelLocked[0]);
     if (call.reg64(v1) != call.reg64(a1))
     {
         call.leave(a0, as<ShellInfo>(call.reg(a2))->switches[5].item[3]);
@@ -20792,7 +20792,7 @@ afterHierSetSwitch25:
     call.leave(a3, 1);
     call.leave(a0, call.reg(a1) << 2);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x1a190)->carLocked[1]);
     call.move(a2, t0);
     if (call.reg64(v1) != call.reg64(a3))
         goto arrowsReadDisplayRandomChoices;

@@ -31,49 +31,6 @@ e8 uint32_t machineGunOverheated launcher +0xe8; 1 while overheated (FireMachine
 ec uint32_t machineGunBarrelPaused launcher +0xec; barrel animation paused once (FireMachineGun)
 f0 uint32_t muzzleToggle launcher +0xf0; alternates left/right muzzle (InitWeapon, UpdateEnvWeapon turret)
 f4 uint32_t megaGunsCheat launcher +0xf4; cheat code word (Save/RestorePlayerCodes, combos): MG damage doubled, homing
-f8 uint32_t weaponVariant0 launcher +0xf8; variant of weapon kind 0 copied to Weapon +0x18 by CreateWeapon; machine gun (tank car fire shot 1)
-100 uint32_t weaponVariant2 launcher +0x100; variant of weapon kind 2 copied to Weapon +0x18 by CreateWeapon
-104 uint32_t weaponVariant3 launcher +0x104; variant of weapon kind 3 copied to Weapon +0x18 by CreateWeapon
-108 uint32_t weaponVariant4 launcher +0x108; variant of weapon kind 4 copied to Weapon +0x18 by CreateWeapon
-10c uint32_t weaponVariant5 launcher +0x10c; variant of weapon kind 5 copied to Weapon +0x18 by CreateWeapon; skill weapon: 11 skill shot, 12 satellite, 13 zoomies
-110 uint32_t weaponVariant6 launcher +0x110; variant of weapon kind 6 copied to Weapon +0x18 by CreateWeapon
-114 uint32_t weaponVariant7 launcher +0x114; variant of weapon kind 7 copied to Weapon +0x18 by CreateWeapon
-118 uint32_t weaponVariant8 launcher +0x118; variant of weapon kind 8 copied to Weapon +0x18 by CreateWeapon
-11c uint32_t weaponVariant9 launcher +0x11c; variant of weapon kind 9 copied to Weapon +0x18 by CreateWeapon
-120 uint32_t weaponVariant10 launcher +0x120; variant of weapon kind 10 copied to Weapon +0x18 by CreateWeapon
-124 uint32_t weaponVariant11 launcher +0x124; variant of weapon kind 11 copied to Weapon +0x18 by CreateWeapon
-128 uint32_t weaponVariant12 launcher +0x128; variant of weapon kind 12 copied to Weapon +0x18 by CreateWeapon
-12c uint32_t weaponVariant13 launcher +0x12c; variant of weapon kind 13 copied to Weapon +0x18 by CreateWeapon; zoomie: 1 sweet tooth, 2 env turret
-130 uint32_t weaponVariant14 launcher +0x130; variant of weapon kind 14 copied to Weapon +0x18 by CreateWeapon; freeze missile (minion combo 1)
-134 uint32_t weaponVariant15 launcher +0x134; variant of weapon kind 15 copied to Weapon +0x18 by CreateWeapon; mine (combo 1 = double)
-138 uint32_t weaponVariant16 launcher +0x138; variant of weapon kind 16 copied to Weapon +0x18 by CreateWeapon; touched by FireCurrentWeapon
-13c uint32_t weaponVariant17 launcher +0x13c; variant of weapon kind 17 copied to Weapon +0x18 by CreateWeapon; charger missile (1 = fully charged)
-140 uint32_t weaponVariant18 launcher +0x140; variant of weapon kind 18 copied to Weapon +0x18 by CreateWeapon; spike: 0 SPIKE, 1 SPIKE_RAM, else SPIKE_TURBO (taxi)
-144 uint32_t weaponVariant19 launcher +0x144; variant of weapon kind 19 copied to Weapon +0x18 by CreateWeapon
-148 uint32_t weaponVariant20 launcher +0x148; variant of weapon kind 20 copied to Weapon +0x18 by CreateWeapon
-14c uint32_t weaponVariant21 launcher +0x14c; variant of weapon kind 21 copied to Weapon +0x18 by CreateWeapon
-150 uint32_t weaponVariant22 launcher +0x150; variant of weapon kind 22 copied to Weapon +0x18 by CreateWeapon
-154 uint32_t weaponVariant23 launcher +0x154; variant of weapon kind 23 copied to Weapon +0x18 by CreateWeapon
-158 uint32_t weaponVariant24 launcher +0x158; variant of weapon kind 24 copied to Weapon +0x18 by CreateWeapon
-15c uint32_t weaponVariant25 launcher +0x15c; variant of weapon kind 25 copied to Weapon +0x18 by CreateWeapon
-160 uint32_t weaponVariant26 launcher +0x160; variant of weapon kind 26 copied to Weapon +0x18 by CreateWeapon
-164 uint32_t weaponVariant27 launcher +0x164; variant of weapon kind 27 copied to Weapon +0x18 by CreateWeapon
-168 uint32_t weaponVariant28 launcher +0x168; variant of weapon kind 28 copied to Weapon +0x18 by CreateWeapon; rock index (dump special)
-16c uint32_t weaponVariant29 launcher +0x16c; variant of weapon kind 29 copied to Weapon +0x18 by CreateWeapon
-170 uint32_t weaponVariant30 launcher +0x170; variant of weapon kind 30 copied to Weapon +0x18 by CreateWeapon
-174 uint32_t weaponVariant31 launcher +0x174; variant of weapon kind 31 copied to Weapon +0x18 by CreateWeapon
-178 uint32_t weaponVariant32 launcher +0x178; variant of weapon kind 32 copied to Weapon +0x18 by CreateWeapon
-17c uint32_t weaponVariant33 launcher +0x17c; variant of weapon kind 33 copied to Weapon +0x18 by CreateWeapon
-180 uint32_t weaponVariant34 launcher +0x180; variant of weapon kind 34 copied to Weapon +0x18 by CreateWeapon
-184 uint32_t weaponAmmo0 launcher +0x184; ammo of weapon 0: machine gun boost rounds (pickup 0, 30 refill, halves MG delay)
-188 uint32_t weaponAmmo1 launcher +0x188; ammo of weapon 1: special
-18c uint32_t weaponAmmo2 launcher +0x18c; ammo of weapon 2: fire missiles
-190 uint32_t weaponAmmo3 launcher +0x190; ammo of weapon 3: homing missiles
-194 uint32_t weaponAmmo4 launcher +0x194; ammo of weapon 4: gas cans
-198 uint32_t weaponAmmo5 launcher +0x198; ammo of weapon 5: skill weapon (+0x224c type)
-19c uint32_t weaponAmmo6 launcher +0x19c; ammo of weapon 6: power missiles
-1a0 uint32_t weaponAmmo7 launcher +0x1a0; ammo of weapon 7: ricochet bombs
-1a4 uint32_t weaponAmmo8 launcher +0x1a4; ammo of weapon 8: environment attack
 210 uint32_t disabled launcher +0x210; set: fire input, StartAnimation, reticles skipped; cleared by InitLauncher
 214 uint32_t skillShotCharging launcher +0x214; skill shot reticle up (first press), FireCurrentWeapon
 218 uint32_t skillReticleTimer launcher +0x218; SKILL_RETICLE_TIME*60, counted down by UpdateLauncher
@@ -122,41 +79,6 @@ f8 uint32_t weaponVariant0 launcher +0xf8; variant of weapon kind 0 copied to We
 390 uint32_t shadowWeapon launcher +0x390; the shadow Weapon (InitWeapon sets, KillWeapon clears)
 3c4 uint32_t salvoStamp launcher +0x3c4; timerGetCurTics of the last salvo, matched to Weapon +0x20 by RockHD/SkillHD
 3c8 uint32_t salvoHits launcher +0x3c8; hits of that salvo (SkillHD/RockHD count up)
-630 uint32_t weaponNode0 launcher +0x630; model node of weapon mapping 0 (attachAdd kind 7 table)
-634 uint32_t weaponNode1 launcher +0x634; model node of weapon mapping 1 (attachAdd kind 7 table)
-638 uint32_t weaponNode2 launcher +0x638; model node of weapon mapping 2 (attachAdd kind 7 table)
-63c uint32_t weaponNode3 launcher +0x63c; model node of weapon mapping 3 (attachAdd kind 7 table)
-640 uint32_t weaponNode4 launcher +0x640; model node of weapon mapping 4 (attachAdd kind 7 table)
-644 uint32_t weaponNode5 launcher +0x644; model node of weapon mapping 5 (attachAdd kind 7 table)
-648 uint32_t weaponNode6 launcher +0x648; model node of weapon mapping 6 (attachAdd kind 7 table)
-64c uint32_t weaponNode7 launcher +0x64c; model node of weapon mapping 7 (attachAdd kind 7 table)
-650 uint32_t weaponNode8 launcher +0x650; model node of weapon mapping 8 (attachAdd kind 7 table)
-654 uint32_t weaponNode9 launcher +0x654; model node of weapon mapping 9 (attachAdd kind 7 table)
-658 uint32_t weaponNode10 launcher +0x658; model node of weapon mapping 10 (attachAdd kind 7 table)
-65c uint32_t weaponNode11 launcher +0x65c; model node of weapon mapping 11 (attachAdd kind 7 table)
-660 uint32_t weaponNode12 launcher +0x660; model node of weapon mapping 12 (attachAdd kind 7 table)
-664 uint32_t weaponNode13 launcher +0x664; model node of weapon mapping 13 (attachAdd kind 7 table); shown for skill 13 (StartAnimation)
-668 uint32_t weaponNode14 launcher +0x668; model node of weapon mapping 14 (attachAdd kind 7 table)
-66c uint32_t weaponNode15 launcher +0x66c; model node of weapon mapping 15 (attachAdd kind 7 table)
-670 uint32_t weaponNode16 launcher +0x670; model node of weapon mapping 16 (attachAdd kind 7 table)
-674 uint32_t weaponNode17 launcher +0x674; model node of weapon mapping 17 (attachAdd kind 7 table)
-678 uint32_t weaponNode18 launcher +0x678; model node of weapon mapping 18 (attachAdd kind 7 table)
-67c uint32_t weaponNode19 launcher +0x67c; model node of weapon mapping 19 (attachAdd kind 7 table)
-680 uint32_t weaponNode20 launcher +0x680; model node of weapon mapping 20 (attachAdd kind 7 table)
-684 uint32_t weaponNode21 launcher +0x684; model node of weapon mapping 21 (attachAdd kind 7 table)
-688 uint32_t weaponNode22 launcher +0x688; model node of weapon mapping 22 (attachAdd kind 7 table)
-68c uint32_t weaponNode23 launcher +0x68c; model node of weapon mapping 23 (attachAdd kind 7 table)
-690 uint32_t weaponNode24 launcher +0x690; model node of weapon mapping 24 (attachAdd kind 7 table)
-694 uint32_t weaponNode25 launcher +0x694; model node of weapon mapping 25 (attachAdd kind 7 table)
-698 uint32_t weaponNode26 launcher +0x698; model node of weapon mapping 26 (attachAdd kind 7 table)
-69c uint32_t weaponNode27 launcher +0x69c; model node of weapon mapping 27 (attachAdd kind 7 table)
-6a0 uint32_t weaponNode28 launcher +0x6a0; model node of weapon mapping 28 (attachAdd kind 7 table)
-6a4 uint32_t weaponNode29 launcher +0x6a4; model node of weapon mapping 29 (attachAdd kind 7 table)
-6a8 uint32_t weaponNode30 launcher +0x6a8; model node of weapon mapping 30 (attachAdd kind 7 table)
-6ac uint32_t weaponNode31 launcher +0x6ac; model node of weapon mapping 31 (attachAdd kind 7 table)
-6b0 uint32_t weaponNode32 launcher +0x6b0; model node of weapon mapping 32 (attachAdd kind 7 table)
-6b4 uint32_t weaponNode33 launcher +0x6b4; model node of weapon mapping 33 (attachAdd kind 7 table)
-6b8 uint32_t weaponNode34 launcher +0x6b8; model node of weapon mapping 34 (attachAdd kind 7 table)
 6bc uint32_t specialFx launcher +0x6bc; particle fx (flame), -1 none, killed by UpdateSpecial/freeze
 6c0 uint32_t specialHitFx launcher +0x6c0; particle fx at the flame hit, -1 none
 6c4 uint32_t warningShots launcher +0x6c4; set: GetLockOn makes warning shots; copied to Weapon +0x34 (aiSetAggressiveness)
@@ -212,3 +134,9 @@ a4 uint32_t fireLock set when L1+L2+R1+R2 are all held in state 1 (UpdateLaunche
 a8 uint32_t fireBackwardTimer counts frames to 21 then clears fireBackward (+4) (UpdateLauncher)
 b0 uint32_t animRequestPending set by RequestAnimation; UpdateLauncher counts +0xb4 down and starts +0xb8, then clears
 768 uint32_t soundSweetSpecialStamp LauncherSound +0x88: field count of the last sweet tooth special fire (triggerSweetSpecialFireSound); pitch of +0x73c from it
+# weaponVariant[35] at +0xf8: launcher +0xf8; variant of weapon kind 0 copied to Weapon +0x18 by CreateWeapon; machine gun (tank car fire shot 1)
+# weaponAmmo[9] at +0x184: launcher +0x184; ammo of weapon 0: machine gun boost rounds (pickup 0, 30 refill, halves MG delay)
+# weaponNode[35] at +0x630: launcher +0x630; model node of weapon mapping 0 (attachAdd kind 7 table)
+array f8 uint32_t weaponVariant 35
+array 184 uint32_t weaponAmmo 9
+array 630 uint32_t weaponNode 35

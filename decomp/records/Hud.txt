@@ -8,238 +8,6 @@ c uint32_t weapon4BlinkOn weapon-4 icon blink phase, toggled every 16 frames whi
 14 uint32_t radarWidth radar size in pixels (0x68/0x5a/0x1c by player count; InitAfterDbLoad), scales blips in AddRadarSignal
 18 uint32_t radarHeight radar height in pixels (0x2f/0x38/0x26 ...; InitAfterDbLoad)
 1c uint32_t blipCount radar blips added this frame (AddRadarSignal n, max 100); Update clears it
-20 uint32_t blipX0 blip [0] radar x (int, scaled *15); array blipX[100] at +0x20
-24 uint32_t blipX1 blip [1] radar x (int, scaled *15); array blipX[100] at +0x20
-28 uint32_t blipX2 blip [2] radar x (int, scaled *15); array blipX[100] at +0x20
-2c uint32_t blipX3 blip [3] radar x (int, scaled *15); array blipX[100] at +0x20
-30 uint32_t blipX4 blip [4] radar x (int, scaled *15); array blipX[100] at +0x20
-34 uint32_t blipX5 blip [5] radar x (int, scaled *15); array blipX[100] at +0x20
-38 uint32_t blipX6 blip [6] radar x (int, scaled *15); array blipX[100] at +0x20
-3c uint32_t blipX7 blip [7] radar x (int, scaled *15); array blipX[100] at +0x20
-40 uint32_t blipX8 blip [8] radar x (int, scaled *15); array blipX[100] at +0x20
-44 uint32_t blipX9 blip [9] radar x (int, scaled *15); array blipX[100] at +0x20
-48 uint32_t blipX10 blip [10] radar x (int, scaled *15); array blipX[100] at +0x20
-4c uint32_t blipX11 blip [11] radar x (int, scaled *15); array blipX[100] at +0x20
-50 uint32_t blipX12 blip [12] radar x (int, scaled *15); array blipX[100] at +0x20
-54 uint32_t blipX13 blip [13] radar x (int, scaled *15); array blipX[100] at +0x20
-58 uint32_t blipX14 blip [14] radar x (int, scaled *15); array blipX[100] at +0x20
-5c uint32_t blipX15 blip [15] radar x (int, scaled *15); array blipX[100] at +0x20
-60 uint32_t blipX16 blip [16] radar x (int, scaled *15); array blipX[100] at +0x20
-64 uint32_t blipX17 blip [17] radar x (int, scaled *15); array blipX[100] at +0x20
-68 uint32_t blipX18 blip [18] radar x (int, scaled *15); array blipX[100] at +0x20
-6c uint32_t blipX19 blip [19] radar x (int, scaled *15); array blipX[100] at +0x20
-70 uint32_t blipX20 blip [20] radar x (int, scaled *15); array blipX[100] at +0x20
-74 uint32_t blipX21 blip [21] radar x (int, scaled *15); array blipX[100] at +0x20
-78 uint32_t blipX22 blip [22] radar x (int, scaled *15); array blipX[100] at +0x20
-7c uint32_t blipX23 blip [23] radar x (int, scaled *15); array blipX[100] at +0x20
-80 uint32_t blipX24 blip [24] radar x (int, scaled *15); array blipX[100] at +0x20
-84 uint32_t blipX25 blip [25] radar x (int, scaled *15); array blipX[100] at +0x20
-88 uint32_t blipX26 blip [26] radar x (int, scaled *15); array blipX[100] at +0x20
-8c uint32_t blipX27 blip [27] radar x (int, scaled *15); array blipX[100] at +0x20
-90 uint32_t blipX28 blip [28] radar x (int, scaled *15); array blipX[100] at +0x20
-94 uint32_t blipX29 blip [29] radar x (int, scaled *15); array blipX[100] at +0x20
-98 uint32_t blipX30 blip [30] radar x (int, scaled *15); array blipX[100] at +0x20
-9c uint32_t blipX31 blip [31] radar x (int, scaled *15); array blipX[100] at +0x20
-1b0 uint32_t blipY0 blip [0] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1b4 uint32_t blipY1 blip [1] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1b8 uint32_t blipY2 blip [2] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1bc uint32_t blipY3 blip [3] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1c0 uint32_t blipY4 blip [4] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1c4 uint32_t blipY5 blip [5] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1c8 uint32_t blipY6 blip [6] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1cc uint32_t blipY7 blip [7] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1d0 uint32_t blipY8 blip [8] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1d4 uint32_t blipY9 blip [9] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1d8 uint32_t blipY10 blip [10] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1dc uint32_t blipY11 blip [11] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1e0 uint32_t blipY12 blip [12] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1e4 uint32_t blipY13 blip [13] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1e8 uint32_t blipY14 blip [14] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1ec uint32_t blipY15 blip [15] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1f0 uint32_t blipY16 blip [16] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1f4 uint32_t blipY17 blip [17] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1f8 uint32_t blipY18 blip [18] radar y (int, scaled *15); array blipY[100] at +0x1b0
-1fc uint32_t blipY19 blip [19] radar y (int, scaled *15); array blipY[100] at +0x1b0
-200 uint32_t blipY20 blip [20] radar y (int, scaled *15); array blipY[100] at +0x1b0
-204 uint32_t blipY21 blip [21] radar y (int, scaled *15); array blipY[100] at +0x1b0
-208 uint32_t blipY22 blip [22] radar y (int, scaled *15); array blipY[100] at +0x1b0
-20c uint32_t blipY23 blip [23] radar y (int, scaled *15); array blipY[100] at +0x1b0
-210 uint32_t blipY24 blip [24] radar y (int, scaled *15); array blipY[100] at +0x1b0
-214 uint32_t blipY25 blip [25] radar y (int, scaled *15); array blipY[100] at +0x1b0
-218 uint32_t blipY26 blip [26] radar y (int, scaled *15); array blipY[100] at +0x1b0
-21c uint32_t blipY27 blip [27] radar y (int, scaled *15); array blipY[100] at +0x1b0
-220 uint32_t blipY28 blip [28] radar y (int, scaled *15); array blipY[100] at +0x1b0
-224 uint32_t blipY29 blip [29] radar y (int, scaled *15); array blipY[100] at +0x1b0
-228 uint32_t blipY30 blip [30] radar y (int, scaled *15); array blipY[100] at +0x1b0
-22c uint32_t blipY31 blip [31] radar y (int, scaled *15); array blipY[100] at +0x1b0
-340 uint8_t blipRed0 blip [0] red byte (GetBlipColor); array of 100 bytes at +0x340
-341 uint8_t blipRed1 blip [1] red byte (GetBlipColor); array of 100 bytes at +0x340
-342 uint8_t blipRed2 blip [2] red byte (GetBlipColor); array of 100 bytes at +0x340
-343 uint8_t blipRed3 blip [3] red byte (GetBlipColor); array of 100 bytes at +0x340
-344 uint8_t blipRed4 blip [4] red byte (GetBlipColor); array of 100 bytes at +0x340
-345 uint8_t blipRed5 blip [5] red byte (GetBlipColor); array of 100 bytes at +0x340
-346 uint8_t blipRed6 blip [6] red byte (GetBlipColor); array of 100 bytes at +0x340
-347 uint8_t blipRed7 blip [7] red byte (GetBlipColor); array of 100 bytes at +0x340
-348 uint8_t blipRed8 blip [8] red byte (GetBlipColor); array of 100 bytes at +0x340
-349 uint8_t blipRed9 blip [9] red byte (GetBlipColor); array of 100 bytes at +0x340
-34a uint8_t blipRed10 blip [10] red byte (GetBlipColor); array of 100 bytes at +0x340
-34b uint8_t blipRed11 blip [11] red byte (GetBlipColor); array of 100 bytes at +0x340
-34c uint8_t blipRed12 blip [12] red byte (GetBlipColor); array of 100 bytes at +0x340
-34d uint8_t blipRed13 blip [13] red byte (GetBlipColor); array of 100 bytes at +0x340
-34e uint8_t blipRed14 blip [14] red byte (GetBlipColor); array of 100 bytes at +0x340
-34f uint8_t blipRed15 blip [15] red byte (GetBlipColor); array of 100 bytes at +0x340
-350 uint8_t blipRed16 blip [16] red byte (GetBlipColor); array of 100 bytes at +0x340
-351 uint8_t blipRed17 blip [17] red byte (GetBlipColor); array of 100 bytes at +0x340
-352 uint8_t blipRed18 blip [18] red byte (GetBlipColor); array of 100 bytes at +0x340
-353 uint8_t blipRed19 blip [19] red byte (GetBlipColor); array of 100 bytes at +0x340
-354 uint8_t blipRed20 blip [20] red byte (GetBlipColor); array of 100 bytes at +0x340
-355 uint8_t blipRed21 blip [21] red byte (GetBlipColor); array of 100 bytes at +0x340
-356 uint8_t blipRed22 blip [22] red byte (GetBlipColor); array of 100 bytes at +0x340
-357 uint8_t blipRed23 blip [23] red byte (GetBlipColor); array of 100 bytes at +0x340
-358 uint8_t blipRed24 blip [24] red byte (GetBlipColor); array of 100 bytes at +0x340
-359 uint8_t blipRed25 blip [25] red byte (GetBlipColor); array of 100 bytes at +0x340
-35a uint8_t blipRed26 blip [26] red byte (GetBlipColor); array of 100 bytes at +0x340
-35b uint8_t blipRed27 blip [27] red byte (GetBlipColor); array of 100 bytes at +0x340
-35c uint8_t blipRed28 blip [28] red byte (GetBlipColor); array of 100 bytes at +0x340
-35d uint8_t blipRed29 blip [29] red byte (GetBlipColor); array of 100 bytes at +0x340
-35e uint8_t blipRed30 blip [30] red byte (GetBlipColor); array of 100 bytes at +0x340
-35f uint8_t blipRed31 blip [31] red byte (GetBlipColor); array of 100 bytes at +0x340
-3a4 uint8_t blipGreen0 blip [0] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3a5 uint8_t blipGreen1 blip [1] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3a6 uint8_t blipGreen2 blip [2] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3a7 uint8_t blipGreen3 blip [3] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3a8 uint8_t blipGreen4 blip [4] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3a9 uint8_t blipGreen5 blip [5] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3aa uint8_t blipGreen6 blip [6] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3ab uint8_t blipGreen7 blip [7] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3ac uint8_t blipGreen8 blip [8] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3ad uint8_t blipGreen9 blip [9] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3ae uint8_t blipGreen10 blip [10] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3af uint8_t blipGreen11 blip [11] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3b0 uint8_t blipGreen12 blip [12] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3b1 uint8_t blipGreen13 blip [13] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3b2 uint8_t blipGreen14 blip [14] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3b3 uint8_t blipGreen15 blip [15] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3b4 uint8_t blipGreen16 blip [16] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3b5 uint8_t blipGreen17 blip [17] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3b6 uint8_t blipGreen18 blip [18] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3b7 uint8_t blipGreen19 blip [19] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3b8 uint8_t blipGreen20 blip [20] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3b9 uint8_t blipGreen21 blip [21] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3ba uint8_t blipGreen22 blip [22] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3bb uint8_t blipGreen23 blip [23] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3bc uint8_t blipGreen24 blip [24] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3bd uint8_t blipGreen25 blip [25] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3be uint8_t blipGreen26 blip [26] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3bf uint8_t blipGreen27 blip [27] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3c0 uint8_t blipGreen28 blip [28] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3c1 uint8_t blipGreen29 blip [29] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3c2 uint8_t blipGreen30 blip [30] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-3c3 uint8_t blipGreen31 blip [31] green byte (GetBlipColor); array of 100 bytes at +0x3a4
-408 uint8_t blipBlue0 blip [0] blue byte (GetBlipColor); array of 100 bytes at +0x408
-409 uint8_t blipBlue1 blip [1] blue byte (GetBlipColor); array of 100 bytes at +0x408
-40a uint8_t blipBlue2 blip [2] blue byte (GetBlipColor); array of 100 bytes at +0x408
-40b uint8_t blipBlue3 blip [3] blue byte (GetBlipColor); array of 100 bytes at +0x408
-40c uint8_t blipBlue4 blip [4] blue byte (GetBlipColor); array of 100 bytes at +0x408
-40d uint8_t blipBlue5 blip [5] blue byte (GetBlipColor); array of 100 bytes at +0x408
-40e uint8_t blipBlue6 blip [6] blue byte (GetBlipColor); array of 100 bytes at +0x408
-40f uint8_t blipBlue7 blip [7] blue byte (GetBlipColor); array of 100 bytes at +0x408
-410 uint8_t blipBlue8 blip [8] blue byte (GetBlipColor); array of 100 bytes at +0x408
-411 uint8_t blipBlue9 blip [9] blue byte (GetBlipColor); array of 100 bytes at +0x408
-412 uint8_t blipBlue10 blip [10] blue byte (GetBlipColor); array of 100 bytes at +0x408
-413 uint8_t blipBlue11 blip [11] blue byte (GetBlipColor); array of 100 bytes at +0x408
-414 uint8_t blipBlue12 blip [12] blue byte (GetBlipColor); array of 100 bytes at +0x408
-415 uint8_t blipBlue13 blip [13] blue byte (GetBlipColor); array of 100 bytes at +0x408
-416 uint8_t blipBlue14 blip [14] blue byte (GetBlipColor); array of 100 bytes at +0x408
-417 uint8_t blipBlue15 blip [15] blue byte (GetBlipColor); array of 100 bytes at +0x408
-418 uint8_t blipBlue16 blip [16] blue byte (GetBlipColor); array of 100 bytes at +0x408
-419 uint8_t blipBlue17 blip [17] blue byte (GetBlipColor); array of 100 bytes at +0x408
-41a uint8_t blipBlue18 blip [18] blue byte (GetBlipColor); array of 100 bytes at +0x408
-41b uint8_t blipBlue19 blip [19] blue byte (GetBlipColor); array of 100 bytes at +0x408
-41c uint8_t blipBlue20 blip [20] blue byte (GetBlipColor); array of 100 bytes at +0x408
-41d uint8_t blipBlue21 blip [21] blue byte (GetBlipColor); array of 100 bytes at +0x408
-41e uint8_t blipBlue22 blip [22] blue byte (GetBlipColor); array of 100 bytes at +0x408
-41f uint8_t blipBlue23 blip [23] blue byte (GetBlipColor); array of 100 bytes at +0x408
-420 uint8_t blipBlue24 blip [24] blue byte (GetBlipColor); array of 100 bytes at +0x408
-421 uint8_t blipBlue25 blip [25] blue byte (GetBlipColor); array of 100 bytes at +0x408
-422 uint8_t blipBlue26 blip [26] blue byte (GetBlipColor); array of 100 bytes at +0x408
-423 uint8_t blipBlue27 blip [27] blue byte (GetBlipColor); array of 100 bytes at +0x408
-424 uint8_t blipBlue28 blip [28] blue byte (GetBlipColor); array of 100 bytes at +0x408
-425 uint8_t blipBlue29 blip [29] blue byte (GetBlipColor); array of 100 bytes at +0x408
-426 uint8_t blipBlue30 blip [30] blue byte (GetBlipColor); array of 100 bytes at +0x408
-427 uint8_t blipBlue31 blip [31] blue byte (GetBlipColor); array of 100 bytes at +0x408
-46c uint8_t blipBlinkOn0 blip [0] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-46d uint8_t blipBlinkOn1 blip [1] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-46e uint8_t blipBlinkOn2 blip [2] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-46f uint8_t blipBlinkOn3 blip [3] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-470 uint8_t blipBlinkOn4 blip [4] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-471 uint8_t blipBlinkOn5 blip [5] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-472 uint8_t blipBlinkOn6 blip [6] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-473 uint8_t blipBlinkOn7 blip [7] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-474 uint8_t blipBlinkOn8 blip [8] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-475 uint8_t blipBlinkOn9 blip [9] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-476 uint8_t blipBlinkOn10 blip [10] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-477 uint8_t blipBlinkOn11 blip [11] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-478 uint8_t blipBlinkOn12 blip [12] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-479 uint8_t blipBlinkOn13 blip [13] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-47a uint8_t blipBlinkOn14 blip [14] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-47b uint8_t blipBlinkOn15 blip [15] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-47c uint8_t blipBlinkOn16 blip [16] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-47d uint8_t blipBlinkOn17 blip [17] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-47e uint8_t blipBlinkOn18 blip [18] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-47f uint8_t blipBlinkOn19 blip [19] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-480 uint8_t blipBlinkOn20 blip [20] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-481 uint8_t blipBlinkOn21 blip [21] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-482 uint8_t blipBlinkOn22 blip [22] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-483 uint8_t blipBlinkOn23 blip [23] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-484 uint8_t blipBlinkOn24 blip [24] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-485 uint8_t blipBlinkOn25 blip [25] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-486 uint8_t blipBlinkOn26 blip [26] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-487 uint8_t blipBlinkOn27 blip [27] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-488 uint8_t blipBlinkOn28 blip [28] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-489 uint8_t blipBlinkOn29 blip [29] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-48a uint8_t blipBlinkOn30 blip [30] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-48b uint8_t blipBlinkOn31 blip [31] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
-4d0 uint8_t blipBlinkCounter0 blip [0] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4d1 uint8_t blipBlinkCounter1 blip [1] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4d2 uint8_t blipBlinkCounter2 blip [2] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4d3 uint8_t blipBlinkCounter3 blip [3] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4d4 uint8_t blipBlinkCounter4 blip [4] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4d5 uint8_t blipBlinkCounter5 blip [5] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4d6 uint8_t blipBlinkCounter6 blip [6] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4d7 uint8_t blipBlinkCounter7 blip [7] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4d8 uint8_t blipBlinkCounter8 blip [8] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4d9 uint8_t blipBlinkCounter9 blip [9] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4da uint8_t blipBlinkCounter10 blip [10] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4db uint8_t blipBlinkCounter11 blip [11] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4dc uint8_t blipBlinkCounter12 blip [12] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4dd uint8_t blipBlinkCounter13 blip [13] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4de uint8_t blipBlinkCounter14 blip [14] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4df uint8_t blipBlinkCounter15 blip [15] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4e0 uint8_t blipBlinkCounter16 blip [16] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4e1 uint8_t blipBlinkCounter17 blip [17] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4e2 uint8_t blipBlinkCounter18 blip [18] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4e3 uint8_t blipBlinkCounter19 blip [19] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4e4 uint8_t blipBlinkCounter20 blip [20] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4e5 uint8_t blipBlinkCounter21 blip [21] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4e6 uint8_t blipBlinkCounter22 blip [22] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4e7 uint8_t blipBlinkCounter23 blip [23] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4e8 uint8_t blipBlinkCounter24 blip [24] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4e9 uint8_t blipBlinkCounter25 blip [25] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4ea uint8_t blipBlinkCounter26 blip [26] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4eb uint8_t blipBlinkCounter27 blip [27] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4ec uint8_t blipBlinkCounter28 blip [28] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4ed uint8_t blipBlinkCounter29 blip [29] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4ee uint8_t blipBlinkCounter30 blip [30] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-4ef uint8_t blipBlinkCounter31 blip [31] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
-534 uint8_t blipShown0 blip [0] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-535 uint8_t blipShown1 blip [1] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-536 uint8_t blipShown2 blip [2] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-537 uint8_t blipShown3 blip [3] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-538 uint8_t blipShown4 blip [4] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-539 uint8_t blipShown5 blip [5] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-53a uint8_t blipShown6 blip [6] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
-53b uint8_t blipShown7 blip [7] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
 59c uint8_t carBlipShown current car blip/health bar on screen (BuildRadarStuff, 0 when off-screen)
 59d uint8_t carBlipRed current car blip red (GetIdColor target in BuildRadarStuff)
 59e uint8_t carBlipGreen current car blip green (BuildRadarStuff)
@@ -260,14 +28,6 @@ c uint32_t weapon4BlinkOn weapon-4 icon blink phase, toggled every 16 frames whi
 5d8 uint32_t specialMarkerCs collision set on game hier +0x2fd8; placed at camera + (0,h,0) for special weapon 11 (updateHUDPosition)
 5dc uint32_t spectreLockOnCs collision set on game hier +0x3030; the spectre lock-on marker at camera + (0,7.5,0) (updateHUDPosition)
 5e0 uint32_t vehicle the player's Vehicle (guest pointer; InitAfterDbLoad)
-5e4 uint32_t blipType0 blip [0] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-5e8 uint32_t blipType1 blip [1] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-5ec uint32_t blipType2 blip [2] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-5f0 uint32_t blipType3 blip [3] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-5f4 uint32_t blipType4 blip [4] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-5f8 uint32_t blipType5 blip [5] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-5fc uint32_t blipType6 blip [6] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
-600 uint32_t blipType7 blip [7] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
 774 uint32_t radarBlink0State radar blink slot 0 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
 77c uint32_t radarBlink1State radar blink slot 1 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
 784 uint32_t radarBlink2State radar blink slot 2 active (1); cleared 120 fields after start (BuildRadarStuff); 14 slots, stride 8
@@ -355,16 +115,6 @@ c uint32_t weapon4BlinkOn weapon-4 icon blink phase, toggled every 16 frames whi
 940 uint32_t weaponRow7Tens weapon list row 7 tens digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
 944 uint32_t weaponRow8Name weapon list row 8 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay); special-weapon row (4: +0x224c 11, 8: 12, 9: other)
 950 uint32_t weaponRow9Name weapon list row 9 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay); special-weapon row (4: +0x224c 11, 8: 12, 9: other)
-95c uint32_t weaponIcon0 weapon icon 0 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-960 uint32_t weaponIcon1 weapon icon 1 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-964 uint32_t weaponIcon2 weapon icon 2 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-968 uint32_t weaponIcon3 weapon icon 3 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next); weapon 4, blinks while vehicle +0x23a8 (updateWeaponDisplay)
-96c uint32_t weaponIcon4 weapon icon 4 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next); weapon 5 special when +0x224c 11 (updateWeaponDisplay)
-970 uint32_t weaponIcon5 weapon icon 5 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-974 uint32_t weaponIcon6 weapon icon 6 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-978 uint32_t weaponIcon7 weapon icon 7 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
-97c uint32_t weaponIcon8 weapon icon 8 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next); special when +0x224c 12 (also weapon 9 slot) (updateWeaponDisplay)
-980 uint32_t weaponIcon9 weapon icon 9 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next); special otherwise (updateWeaponDisplay)
 984 uint32_t weaponIconTens selected weapon count tens digit element, icon mode (id 0x1fca)
 988 uint32_t weaponIconOnes selected weapon count ones digit element, icon mode (id 0x1fc9)
 99c int32_t radarArrowAhead (uint32_t) radar edge arrow element (id 0x1fcb), angle <= 0.785 or > 5.495 (AddRadarSignal; byte +8)
@@ -381,3 +131,23 @@ c uint32_t weapon4BlinkOn weapon-4 icon blink phase, toggled every 16 frames whi
 9e0 uint32_t queuedMessageArg queued message arg
 9e4 uint32_t queuedMessagePriority queued message priority (10 when idle)
 9f0 uint32_t closestEnemyDist distance (int) to the nearest car seen in the health-bar pass (BuildRadarStuff)
+# blipX[32] at +0x20: blip [0] radar x (int, scaled *15); array blipX[100] at +0x20
+# blipY[32] at +0x1b0: blip [0] radar y (int, scaled *15); array blipY[100] at +0x1b0
+# blipRed[32] at +0x340: blip [0] red byte (GetBlipColor); array of 100 bytes at +0x340
+# blipGreen[32] at +0x3a4: blip [0] green byte (GetBlipColor); array of 100 bytes at +0x3a4
+# blipBlue[32] at +0x408: blip [0] blue byte (GetBlipColor); array of 100 bytes at +0x408
+# blipBlinkOn[32] at +0x46c: blip [0] blink phase; hidden while 0 (AddRadarSignal); array of 100 bytes at +0x46c
+# blipBlinkCounter[32] at +0x4d0: blip [0] counts to 16 then toggles blipBlinkOn (AddRadarSignal); array of 100 bytes at +0x4d0
+# blipShown[8] at +0x534: blip [0] shown (1 = drawn by BuildRadarStuff); array of 100 bytes at +0x534
+# blipType[8] at +0x5e4: blip [0] _bliptype (0 square, else cross; AddRadarSignal); array of 100 words at +0x5e4
+# weaponIcon[10] at +0x95c: weapon icon 0 (icons +0x95c[weapon-1]; frames 1/2/3 prev/selected/next) (updateWeaponDisplay)
+array 20 uint32_t blipX 32
+array 1b0 uint32_t blipY 32
+array 340 uint8_t blipRed 32
+array 3a4 uint8_t blipGreen 32
+array 408 uint8_t blipBlue 32
+array 46c uint8_t blipBlinkOn 32
+array 4d0 uint8_t blipBlinkCounter 32
+array 534 uint8_t blipShown 8
+array 5e4 uint32_t blipType 8
+array 95c uint32_t weaponIcon 10

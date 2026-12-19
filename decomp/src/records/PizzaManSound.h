@@ -13,9 +13,7 @@ namespace tmb::decomp::records
 #pragma pack(push, 1)
     struct PizzaManSound
     {
-        uint32_t handle0;                        // +0x0 PizzaManSound (+0x1b37c0) +0x0 gLevelBank sound 6 handle; no matched access
-        uint32_t handle1;                        // +0x4 PizzaManSound +0x4 sound 7 handle
-        uint32_t handle2;                        // +0x8 PizzaManSound +0x8 sound 8 handle
+        uint32_t handle[3];                      // +0x0
         uint32_t lastCallField;                  // +0xc PizzaManSound +0xc field of the last call
         uint32_t intervalSeconds;                // +0x10 PizzaManSound +0x10 seconds to the next call (mathfRand 5..10 / 3..6)
         uint32_t dead;                           // +0x14 PizzaManSound +0x14 set by setPizzaManDead
@@ -24,9 +22,7 @@ namespace tmb::decomp::records
     };
 #pragma pack(pop)
     static_assert(sizeof(PizzaManSound) == 0x20);
-    static_assert(offsetof(PizzaManSound, handle0) == 0x0);
-    static_assert(offsetof(PizzaManSound, handle1) == 0x4);
-    static_assert(offsetof(PizzaManSound, handle2) == 0x8);
+    static_assert(offsetof(PizzaManSound, handle) == 0x0);
     static_assert(offsetof(PizzaManSound, lastCallField) == 0xc);
     static_assert(offsetof(PizzaManSound, intervalSeconds) == 0x10);
     static_assert(offsetof(PizzaManSound, dead) == 0x14);

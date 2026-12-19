@@ -1,6 +1,10 @@
 // TMB decompilation: shell, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Camera.h"
+#include "records/MenuSwitchRow.h"
+using tmb::decomp::records::Camera;
+using tmb::decomp::records::MenuSwitchRow;
 #include "records/MenuItemEntry.h"
 using tmb::decomp::records::MenuItemEntry;
 #include "records/ShellInfo.h"
@@ -688,7 +692,7 @@ TMB_ROUTINE(0x1627b8, "CreateMenuItem__5ShelliiP8_fvector", calls, none)
         call.leave(v1, nodes);
         call.leave(a0, as<MenuItemEntry>(call.reg(s0))->cs);
         call.leave(v0, call.reg(s3) + ((call.reg(s1) << 2) + nodes));
-        call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+        call.leave(a1, as<MenuSwitchRow>(call.reg(v0) - 0x4)->item[1]);
         if (call.callGuest(8, kSetEpNode, kNode))
             return;
         [[fallthrough]];
@@ -841,7 +845,7 @@ TMB_ROUTINE(0x160100, "EvaluateOnePlayerChallengeStatus__5Shelli", calls, none)
     // The camera to view 2 when its POV is 6: true when it is called (a1 the camera).
     const auto cameraView = [&] {
         call.leave(a1, sdata->game + kCamera);
-        return call.read<uint32_t>(call.reg(a1));
+        return as<Camera>(call.reg(a1))->pov[0];
     };
     switch (call.from)
     {
@@ -984,7 +988,7 @@ menu:
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v1, call.reg(t7) + call.reg(v0));
     call.leave(v0, call.reg(t6) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1), call.reg(t0));
+    as<ShellInfo>(call.reg(v1) - 0x19be4)->menuChoice[0] = call.reg(t0);
     call.write<uint32_t>(call.reg(v0), 0);
     call.leave(v1, call.reg(s1) + 0x1e00);
     call.leave(v0, kItems - 1);
@@ -4179,7 +4183,7 @@ playerId:
     call.leave(v0, call.reg(t3) + call.reg(v0));
     call.leave(a0, call.read<uint32_t>(call.reg(a2)));
     call.leave(v0, call.reg(v0) + call.reg(t0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<ShellInfo>(call.reg(v0) - 0x19da4)->playerCar[0]);
     call.leave(a3, call.reg(a3) + 1);
     if (call.reg64(a0) != call.reg64(v1))
         goto nextPlayerId;
@@ -4286,7 +4290,7 @@ chosen:
 chosenId:
     call.leave(v1, call.reg(t2) + call.reg(t0));
     call.leave(a2, call.sp() + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a0, as<ShellInfo>(call.reg(v1) - 0x19db4)->aiCar[0]);
     call.leave(v0, call.read<uint32_t>(call.reg(a2)));
     if (call.reg64(v0) == call.reg64(a0))
     {
@@ -4334,7 +4338,7 @@ picked:
     call.leave(s4, call.reg(s4) + 1);
     if (call.reg64(v0) == call.reg64(s2))
         goto missed;
-    call.write<uint32_t>(call.reg(s0), call.reg(v0));
+    as<ShellInfo>(call.reg(s0) - 0x19dbc)->aiCar[2] = call.reg(v0);
     call.leave(s1, call.reg(s1) + 1);
     call.write<uint32_t>(call.reg(v1), call.reg(s2));
     call.leave(s0, call.reg(s0) + 4);
@@ -4461,7 +4465,7 @@ types:
 player:
     call.leave(a1, 0);
     call.leave(v0, call.reg(s6) + call.reg(a2));
-    call.leave(s1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s1, as<ShellInfo>(call.reg(v0) - 0x19da4)->playerCar[0]);
     if (static_cast<int64_t>(call.reg64(s4)) <= 0)
         goto playerTableEmpty;
     call.leave(s2, call.reg(s0) + 1);
@@ -4581,7 +4585,7 @@ aI:
 aILookup:
     call.leave(v1, call.reg(s1) + call.reg(a3));
     call.leave(a0, call.sp() + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a1, as<ShellInfo>(call.reg(v1) - 0x19db4)->aiCar[0]);
     call.leave(v0, call.read<uint32_t>(call.reg(a0)));
     if (call.reg64(a1) != call.reg64(v0))
     {
@@ -4630,13 +4634,13 @@ aICarAgain:
     goto nextAI;
 aiCarNew:
     call.leave(a0, sdata->game);
-    call.leave(a2, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a2, as<ShellInfo>(call.reg(s0) - 0x19db4)->aiCar[0]);
     call.move(a1, t0);
     call.leave(a3, 0);
     call.leave(s4, call.reg(s4) + 1);
     if (call.callGuest(8, kSetAICar, kAICarNew)) return;
 aICarNew:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<ShellInfo>(call.reg(s0) - 0x19db4)->aiCar[0]);
     call.write<uint32_t>(call.reg(s5), call.reg(v0));
     call.leave(s5, call.reg(s5) + 8);
     call.leave(v1, sdata->shell);
@@ -5528,7 +5532,7 @@ players:
     call.leave(s5, 0x500000);
     call.leave(s7, 0x4e0000);
 player:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a1, as<ShellInfo>(call.reg(s2) - 0x19da4)->playerCar[0]);
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 5));
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 16);
     call.leave(a0, call.reg(a3) + call.reg(s4));
@@ -5662,7 +5666,7 @@ ai:
     call.leave(s6, 0x500000);
     call.leave(s5, 0x4e0000);
 aI:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a1, as<ShellInfo>(call.reg(s2) - 0x19db4)->aiCar[0]);
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 5));
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 18);
     call.leave(a2, call.reg(a2) << 3);
@@ -5991,7 +5995,7 @@ players:
     call.leave(s5, 0x500000);
     call.leave(s7, 0x4e0000);
 player:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a1, as<ShellInfo>(call.reg(s2) - 0x19da4)->playerCar[0]);
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 5));
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 16);
     call.leave(a0, call.reg(a3) + call.reg(s4));
@@ -6125,7 +6129,7 @@ ai:
     call.leave(s6, 0x500000);
     call.leave(s5, 0x4e0000);
 aI:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a1, as<ShellInfo>(call.reg(s2) - 0x19db4)->aiCar[0]);
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 5));
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 18);
     call.leave(a2, call.reg(a2) << 3);
@@ -6411,7 +6415,7 @@ players:
     call.leave(s5, 0x500000);
     call.leave(s7, 0x4e0000);
 player:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a1, as<ShellInfo>(call.reg(s2) - 0x19da4)->playerCar[0]);
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 5));
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 16);
     call.leave(a0, call.reg(a3) + call.reg(s4));
@@ -6551,7 +6555,7 @@ ai:
     call.leave(s6, 0x500000);
     call.leave(s5, 0x4e0000);
 aI:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a1, as<ShellInfo>(call.reg(s2) - 0x19db4)->aiCar[0]);
     call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a1)) >> 5));
     call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 18);
     call.leave(a2, call.reg(a2) << 3);
@@ -7156,10 +7160,10 @@ initialised:
     as<ShellInfo>(call.reg(v0) - 0x18000)->playerCar[2] = call.reg(t3);
     as<ShellInfo>(call.reg(v0) - 0x18000)->playerCar[3] = call.reg(t4);
     as<TheGame>(call.reg(v1) - 0x1a8000)->difficulty = call.reg(fp);
-    as<TheGame>(call.reg(v1) - 0x1a8000)->controls0 = 0;
-    as<TheGame>(call.reg(v1) - 0x1a8000)->controls1 = 0;
-    as<TheGame>(call.reg(v1) - 0x1a8000)->controls2 = 0;
-    as<TheGame>(call.reg(v1) - 0x1a8000)->controls3 = 0;
+    as<TheGame>(call.reg(v1) - 0x1a8000)->controls[0] = 0;
+    as<TheGame>(call.reg(v1) - 0x1a8000)->controls[1] = 0;
+    as<TheGame>(call.reg(v1) - 0x1a8000)->controls[2] = 0;
+    as<TheGame>(call.reg(v1) - 0x1a8000)->controls[3] = 0;
     as<ShellInfo>(call.reg(v0) - 0x18000)->vibration[0] = call.reg(fp);
     as<ShellInfo>(call.reg(v0) - 0x18000)->vibration[1] = call.reg(fp);
     as<ShellInfo>(call.reg(v0) - 0x18000)->vibration[2] = call.reg(fp);

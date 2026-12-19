@@ -180,7 +180,7 @@ checkVersion:
     call.leave64(v0, call.reg64(v0) | 0x2000ull);
     if (call.reg64(version) != call.reg64(v0))
     {
-        call.write<uint8_t>(call.reg(s1), 0);
+        as<TheGame>(call.reg(s1) - 0x19e2d0)->pedGroupCount = 0;
         goto wrongVersion;
     }
     call.leave(a0, 0x4e0000);
@@ -232,7 +232,7 @@ groups:
     call.leave64(s2, call.reg64(s2) | 0x5ull);
     call.move(v0, v1);
     call.leave(v0, call.reg64(v0) < 0x15ull);
-    call.write<uint8_t>(call.reg(s1), call.reg(v1));
+    as<TheGame>(call.reg(s1) - 0x19e2d0)->pedGroupCount = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto groupCount;
     call.leave(a0, 0x4e0000);
@@ -244,7 +244,7 @@ groupsTrimmed:
     call.leave(v1, 0x14);
     call.write<uint8_t>(call.reg(s1), call.reg(v1));
 groupCount:
-    call.leave(groupsLeft, call.read<uint8_t>(call.reg(s1)));
+    call.leave(groupsLeft, as<TheGame>(call.reg(s1) - 0x19e2d0)->pedGroupCount);
     call.leave(s1, call.reg(s1) + 0x10);
     if (call.reg64(groupsLeft) == 0)
         goto done;
@@ -255,7 +255,7 @@ groupLoop:
     call.leave(s2, call.reg(s2) + 1);
     call.move(v0, v1);
     call.leave(v0, call.reg64(v0) < 0x31ull);
-    call.write<uint8_t>(call.reg(s1), call.reg(v1));
+    as<TheGame>(call.reg(s1) - 0x19e2e0)->pedGroup0PointCount = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto spawnCount;
     call.leave64(a1, call.reg64(v1) & 0xffull);
@@ -300,7 +300,7 @@ copyGroup:
     tmb::decomp::lifted::sdl(call, (call.reg(s1) + 0x2f), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, (call.reg(s1) + 0x28), call.reg64(v0));
     call.leave(s2, call.reg(s2) + 0x10);
-    call.leave(v0, call.read<uint8_t>(call.reg(s1)));
+    call.leave(v0, as<TheGame>(call.reg(s1) - 0x19e2e0)->pedGroup0PointCount);
     call.move(a1, s2);
     call.leave(s0, call.reg(v0) << 5);
     call.move(a2, s0);

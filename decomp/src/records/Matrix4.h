@@ -24,9 +24,10 @@ namespace tmb::decomp::records
         float m20;                               // +0x20
         float m21;                               // +0x24
         float m22;                               // +0x28
+        uint8_t pad2[0x14];
     };
 #pragma pack(pop)
-    static_assert(sizeof(Matrix4) == 0x2c);
+    static_assert(sizeof(Matrix4) == 0x40);
     static_assert(offsetof(Matrix4, m00) == 0x0);
     static_assert(offsetof(Matrix4, m01) == 0x4);
     static_assert(offsetof(Matrix4, m02) == 0x8);

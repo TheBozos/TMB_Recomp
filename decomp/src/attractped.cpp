@@ -153,7 +153,7 @@ TMB_ROUTINE(0x10dd38, "isGroupActive__15PedWorldManagerUc", calls, v0)
     }
     for (;;)
     {
-        call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+        call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a9c08)->activePedGroups);
         call.leave(a2, call.reg(a2) + 1);
         if (call.reg64(v1) == call.reg64(a1))
             return call.ret(1);
@@ -215,7 +215,7 @@ TMB_ROUTINE(0x10cde8, "getClosestVehicle__10AttractPedPf", calls, v0)
         goto done;
     }
 next:
-    call.leave(a2, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a2, as<TheGame>(call.reg(s0) - 0x1b28b0)->player0Vehicle);
     call.leave(v0, as<Vehicle>(call.reg(a2))->state);
     call.leave(a2, call.reg(a2) + 0x1d0);
     if (call.reg64(v0) == 0)
@@ -238,7 +238,7 @@ measured:
         bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
         if (bozo::fcond(ctx))
         {
-            call.leave(s2, call.read<uint32_t>(call.reg(s0)));
+            call.leave(s2, as<TheGame>(call.reg(s0) - 0x1b28b0)->player0Vehicle);
             f[20] = f[0];
         }
     }
@@ -466,7 +466,7 @@ TMB_ROUTINE(0x10caa0, "setState__10AttractPedi", calls, none)
         call.write<uint32_t>(self + 0x28, call.reg(a1));
         call.leave(a1, self + call.reg(a1));
         call.leave(s0, call.read<uint32_t>(self + 4));
-        call.leave(v0, call.read<uint8_t>(call.reg(a1) + 0x80));
+        call.leave(v0, as<AttractPed>(call.reg(a1))->stateAnim[0]);
         call.leave(a1, 1);
         call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
         call.leave(v0, call.reg(v0) + 0x10);
@@ -1299,10 +1299,10 @@ managed:
     call.leave(s7, 0xb754);
     call.leave(v0, call.reg(s6) + call.reg(a1));
 group:
-    call.leave(v1, call.read<uint8_t>(call.reg(v0)));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a9c08)->activePedGroups);
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(fp)));
     call.leave(v1, call.reg(s5) + call.reg(v1));
-    call.leave(s0, call.read<uint8_t>(call.reg(v1)));
+    call.leave(s0, as<TheGame>(call.reg(v1) - 0x1a9a10)->pedGroup0PedCount);
     call.leave(a0, call.reg(v0) + call.reg(s7));
     call.leave(s1, call.reg(s4) + call.reg(a0));
     if (call.reg64(s0) == 0)
@@ -1323,7 +1323,7 @@ gotPed:
         call.leave(s0, call.reg(s0) - 1);
         goto counted;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, as<AttractPed>(call.reg(a1))->vtable);
     call.leave(a0, static_cast<uint32_t>(static_cast<int32_t>(call.read<int16_t>(call.reg(v0) + 8))));
     call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0xc));
     call.leave(a0, call.reg(a1) + call.reg(a0));
@@ -1649,7 +1649,7 @@ TMB_ROUTINE(0x10d6c8, "managePedGroups__15PedWorldManager", calls, none)
         call.leave(v0, sdata->game + call.reg(v1));
         call.leave(s2, call.reg(s3) + 0x10);
         call.leave(s0, 0);
-        call.leave64(a0, call.read<uint8_t>(call.reg(s3)));
+        call.leave64(a0, as<TheGame>(call.reg(s3) - 0x19e2d0)->pedGroupCount);
         call.leave(s7, as<Camera>(call.reg(v0) - 0x3f30)->viewCount);
         if (call.reg64(a0) == 0)
             goto done;
@@ -1739,7 +1739,7 @@ inactiveAsked:
     }
 deactivated:
 next:
-    call.leave64(v0, call.read<uint8_t>(call.reg(s3)));
+    call.leave64(v0, as<TheGame>(call.reg(s3) - 0x19e2d0)->pedGroupCount);
     call.leave64(s0, call.reg64(s5) & 0xff);
     call.leave(v0, call.reg64(s0) < call.reg64(v0) ? 1 : 0);
     call.move(s2, s6);
@@ -1874,11 +1874,11 @@ initialised:
     if (call.callGuest(8, kGetPedIndex, kIndexed))
         return;
 indexed:
-    call.leave64(v1, call.read<uint8_t>(call.reg(s4)));
+    call.leave64(v1, as<TheGame>(call.reg(s4) - 0x1a9a10)->pedGroup0PedCount);
     call.leave64(a0, call.reg64(v1) & 0xff);
     call.leave(v1, call.reg(v1) + 1);
     call.leave(a0, call.reg(a0) + call.reg(fp));
-    call.write<uint8_t>(call.reg(s4), static_cast<uint8_t>(call.reg(v1)));
+    as<TheGame>(call.reg(s4) - 0x1a9a10)->pedGroup0PedCount = static_cast<uint8_t>(call.reg(v1));
     call.leave(a0, call.reg(s7) + call.reg(a0));
     call.write<uint8_t>(call.reg(a0), static_cast<uint8_t>(call.reg(v0)));
 next:
@@ -2021,7 +2021,7 @@ removed:
     call.leave(s5, 0x38e38e39);
     call.leave(s2, call.reg(s6) + call.reg(v0));
     call.leave(fp, call.reg(s2) + 0x3600);
-    call.leave64(a0, call.read<uint8_t>(call.reg(s4)));
+    call.leave64(a0, as<TheGame>(call.reg(s4) - 0x1a9a24)->pedGroup0PedIds);
 ped:
     call.leave(s3, call.reg(s3) - 1);
     call.leave(s4, call.reg(s4) + 1);
@@ -2498,7 +2498,7 @@ stateUpdated:
     call.leave(v0, as<AttractPed>(call.reg(s1))->state);
     call.leave(a0, as<AttractPed>(call.reg(s1))->pedestrian);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(s0, call.read<uint8_t>((call.reg(v0) + 0x80)));
+    call.leave(s0, as<AttractPed>(call.reg(v0))->stateAnim[0]);
     if (call.callGuest(8, kGetDbId, kGotId)) return;
 gotId:
     call.leave(a0, 0xc);
@@ -4281,7 +4281,7 @@ animate:
     call.leave(s1, call.reg(s2) + 0x80);
     call.leave(a0, as<AttractPed>(call.reg(s2))->pedestrian);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(s0, call.read<uint8_t>(call.reg(v0)));
+    call.leave(s0, as<AttractPed>(call.reg(v0) - 0x80)->stateAnim[0]);
     if (call.callGuest(8, kGetDbId, kGotId)) return;
 gotId:
     call.leave(a1, 0xc);
@@ -4299,7 +4299,7 @@ gotId:
     call.leave(s1, call.reg(s1) + call.reg(a0));
     call.leave(v1, as<AttractPed>(call.reg(s2))->pedestrian);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(a0, call.read<uint8_t>(call.reg(s1)));
+    call.leave(a0, as<AttractPed>(call.reg(s1) - 0x80)->stateAnim[0]);
     f[12] = call.read<uint32_t>(call.reg(v0));
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(a0), call.reg(a1)));
     f[12] = bozo::fdiv(ctx, f[0], f[12]);
@@ -4840,7 +4840,7 @@ stood:
     call.leave(v0, as<AttractPed>(call.reg(s2))->state);
     call.leave(a0, as<AttractPed>(call.reg(s2))->pedestrian);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(s0, as<AttractPed>(call.reg(v0))->stateAnim0);
+    call.leave(s0, as<AttractPed>(call.reg(v0))->stateAnim[0]);
     if (call.callGuest(8, kGetDbId, kGotId)) return;
 gotId:
     call.leave(v0, call.reg(v0) - 0xbb8);

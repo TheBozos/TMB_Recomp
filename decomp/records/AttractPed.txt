@@ -1,5 +1,5 @@
-# AttractPed: the attract-mode pedestrians (shellGame +0x1a63a0).
-instances 3fdef0 90 9
+# AttractPed: the attract-mode pedestrians (shellGame +0x1a63a0), a pool of 96 (PedWorldManager +0x80d0; its free count at +0xb730 stops at 0x60).
+instances 3fdef0 90 96
 0 uint32_t vtable AttractPed's vtable (__10AttractPed writes o_vt_10AttractPed; PedWorldManager::update calls its +8 entry)
 4 uint32_t pedestrian the Pedestrian (CorpseStrategy::init(ped)); its +4 the node (cs), its +0x10 animation handles
 8 uint32_t corpse the corpse object (CorpseStrategy; updateDeath kills the ped when 0, isResting; killPed deactivates)
@@ -19,9 +19,6 @@ instances 3fdef0 90 9
 74 uint32_t currentPoint the PedAttractPoint walked to (changePts, regenPed); its ped count stepped
 78 uint32_t nextPoint the point after it (changePts), skipped by getRandNeighbor
 7c uint32_t pointDistSq squared distance to the current point (float; behaviour updates, under 49 picks a neighbour)
-80 uint8_t stateAnim0 animation of state 0 (behaviour inits; setState, getAnimForState index this + 0x80 + state)
-81 uint8_t stateAnim1 animation of state 1
-82 uint8_t stateAnim2 animation of state 2
-83 uint8_t stateAnim3 animation of state 3
-84 uint8_t stateAnim4 animation of state 4 (guard also sets +0x85, state 5)
 88 uint64_t behaviorUpdate GCC 2 pointer to member: delta +0x88, virtual index +0x8a, function/vtable offset +0x8c (behaviorUpdate)
+# stateAnim[5] at +0x80: animation of state 0 (behaviour inits; setState, getAnimForState index this + 0x80 + state)
+array 80 uint8_t stateAnim 5

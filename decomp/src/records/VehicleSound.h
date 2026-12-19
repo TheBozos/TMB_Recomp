@@ -33,9 +33,7 @@ namespace tmb::decomp::records
         uint32_t soundEngineLoop;                // +0x44 VehicleSound +0x44; engine mid loop handle (AI/fodder engine)
         uint32_t soundHighLoop;                  // +0x48 VehicleSound +0x48; engine high loop handle
         uint32_t soundRevLoop;                   // +0x4c VehicleSound +0x4c; rev handle (playVehicleRev)
-        uint32_t soundTurboLoop0;                // +0x50 VehicleSound +0x50; turbo loop (gGeneralBank+0x10 sound 0)
-        uint32_t soundTurboLoop1;                // +0x54 VehicleSound +0x54; turbo loop (sound 0x16)
-        uint32_t soundTurboLoop2;                // +0x58 VehicleSound +0x58; turbo loop (sound 0x15), faded on release
+        uint32_t soundTurboLoop[3];              // +0x50
         uint32_t soundHornLoop;                  // +0x5c VehicleSound +0x5c; horn handle
         uint32_t soundSkidLoop;                  // +0x60 VehicleSound +0x60; skid loop handle
         uint32_t soundRollOverHandle;            // +0x64 rolling-over sound handle (car +0x490 with tires down, sound +0x94); polled/stopped
@@ -108,9 +106,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(VehicleSound, soundEngineLoop) == 0x44);
     static_assert(offsetof(VehicleSound, soundHighLoop) == 0x48);
     static_assert(offsetof(VehicleSound, soundRevLoop) == 0x4c);
-    static_assert(offsetof(VehicleSound, soundTurboLoop0) == 0x50);
-    static_assert(offsetof(VehicleSound, soundTurboLoop1) == 0x54);
-    static_assert(offsetof(VehicleSound, soundTurboLoop2) == 0x58);
+    static_assert(offsetof(VehicleSound, soundTurboLoop) == 0x50);
     static_assert(offsetof(VehicleSound, soundHornLoop) == 0x5c);
     static_assert(offsetof(VehicleSound, soundSkidLoop) == 0x60);
     static_assert(offsetof(VehicleSound, soundRollOverHandle) == 0x64);

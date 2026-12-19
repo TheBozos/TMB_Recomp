@@ -42,10 +42,7 @@ namespace tmb::decomp::records
         uint32_t losTargetPos;                   // +0x16c pointer to the position the LOS probes look at (aiHuntUsingLOS, driverCheckDrivingLOS)
         uint32_t targetCs;                       // +0x170 target vehicle's cs (+0x2018) (driverSetPlayerToHunt; driverGetOffsetFromPoint, driverCalcLookahead)
         uint32_t vehicleCs;                      // +0x174 own vehicle's cs (+0x2018): position +0x10, heading +0x68 (driverInit)
-        uint32_t losProbeOffset0;                // +0x178 (float) side offset of LOS probe 0 from body width: -0.5w - 3 (driverInit; indexed by losProbeIndex in driverCheckDrivingLOS)
-        uint32_t losProbeOffset1;                // +0x17c (float) LOS probe 1 side offset: probe0 + (w + 6) / 3 (driverInit)
-        uint32_t losProbeOffset2;                // +0x180 (float) LOS probe 2 side offset: probe0 + 2(w + 6) / 3 (driverInit)
-        uint32_t losProbeOffset3;                // +0x184 (float) LOS probe 3 side offset: 0.5w + 3 (driverInit)
+        uint32_t losProbeOffset[4];              // +0x178
         uint8_t pad6[0x4];
         uint32_t closestDistToPoint;             // +0x18c (float) smallest distToTarget on this leg (driverUpdate, driverUpdateNextPoint)
         uint32_t jumpCheckHeight;                // +0x190 (float) point z, or vehicle z - 1 when lower; jump taken when the car is under it (driverUpdateNextPoint, aiMoveBetweenPoints)
@@ -147,10 +144,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Driver, losTargetPos) == 0x16c);
     static_assert(offsetof(Driver, targetCs) == 0x170);
     static_assert(offsetof(Driver, vehicleCs) == 0x174);
-    static_assert(offsetof(Driver, losProbeOffset0) == 0x178);
-    static_assert(offsetof(Driver, losProbeOffset1) == 0x17c);
-    static_assert(offsetof(Driver, losProbeOffset2) == 0x180);
-    static_assert(offsetof(Driver, losProbeOffset3) == 0x184);
+    static_assert(offsetof(Driver, losProbeOffset) == 0x178);
     static_assert(offsetof(Driver, closestDistToPoint) == 0x18c);
     static_assert(offsetof(Driver, jumpCheckHeight) == 0x190);
     static_assert(offsetof(Driver, turnStartDist) == 0x194);

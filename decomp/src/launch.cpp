@@ -106,7 +106,7 @@ TMB_ROUTINE(0x14c140, "GetWeaponMapping__8Launcheri", calls, none)
         call.jumpGuest(target);
         return;
     }
-    const uint64_t mode = static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int32_t>(as<Launcher>(call.reg(a2))->weaponVariant5)));
+    const uint64_t mode = static_cast<uint64_t>(static_cast<int64_t>(std::bit_cast<int32_t>(as<Launcher>(call.reg(a2))->weaponVariant[5])));
     call.leave(a0, static_cast<uint32_t>(mode));
     if (mode == 11 || mode == 13)
         call.leave(v0, 7);
@@ -354,7 +354,7 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
                 return;
             from = kLoop;
         }
-    call.leave(v1, call.read<uint32_t>(call.reg(fp)));
+    call.leave(v1, as<Launcher>(call.reg(fp))->weapon);
     call.leave(v0, 5);
     const bool aiming = call.reg64(v1) == 5;
     call.move(v0, s1);
@@ -1945,7 +1945,7 @@ TMB_ROUTINE(0x14b760, "FireMachineGun__8LauncherP7Vehicle", calls, none)
         call.leave(v0, call.reg(v0) << 2);
         call.leave(a1, state);
         call.leave(v0, call.reg(s1) + call.reg(v0));
-        call.leave(a0, as<Launcher>(call.reg(v0))->weaponNode0);
+        call.leave(a0, as<Launcher>(call.reg(v0))->weaponNode[0]);
     };
     // The heat falls by one; below half the limit the overheat (+0xe8) ends. True: it ended.
     const auto cool = [&] {
@@ -5321,7 +5321,7 @@ TMB_ROUTINE(0x144ff0, "InitLauncher__8LauncherP7Vehicle", calls, none)
     call.write<uint32_t>(call.sp() + 0xf0, f[22]);
     call.write<uint32_t>(call.sp() + 0xe8, f[21]);
     call.write<uint32_t>(call.sp() + 0xe0, f[20]);
-    call.write<uint32_t>(call.reg(s2), call.reg(a0));
+    as<Launcher>(call.reg(s2))->weapon = call.reg(a0);
     as<Launcher>(call.reg(s2))->energyMax = call.reg(a2);
     call.write<uint32_t>(call.sp(), call.reg(a1));
     as<Launcher>(call.reg(s2))->machineGunHeatMax = call.reg(v1);
@@ -5354,7 +5354,7 @@ clearWord:
     }
     call.leave(v0, 0xd);
     call.leave(s1, 0x22);
-    as<Launcher>(call.reg(s2))->weaponVariant5 = call.reg(v0);
+    as<Launcher>(call.reg(s2))->weaponVariant[5] = call.reg(v0);
     call.leave(s0, call.reg(s2) + 0x9b8);
     call.leave(v1, call.read<uint32_t>(call.sp()));
 slot:
@@ -5394,10 +5394,10 @@ weapon1Reversed:
     call.leave(a2, sdata->SKILL_CHARGE_MAX_CHARGE_UP);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave64(a1, bozo::mult(ctx->hi1, ctx->lo1, call.reg(a1), call.reg(v0)));
-    as<Launcher>(call.reg(s2))->weaponAmmo0 = 0;
+    as<Launcher>(call.reg(s2))->weaponAmmo[0] = 0;
     call.leave64(a2, bozo::mult(ctx->hi, ctx->lo, call.reg(a2), call.reg(v0)));
-    as<Launcher>(call.reg(s2))->weaponAmmo3 = call.reg(a0);
-    as<Launcher>(call.reg(s2))->weaponAmmo2 = call.reg(a0);
+    as<Launcher>(call.reg(s2))->weaponAmmo[3] = call.reg(a0);
+    as<Launcher>(call.reg(s2))->weaponAmmo[2] = call.reg(a0);
     f[12] = f[20];
     call.leave(a0, call.read<uint32_t>(call.sp() + 0x24));
     f[13] = f[20];
@@ -5405,12 +5405,12 @@ weapon1Reversed:
     f[14] = f[20];
     as<Launcher>(call.reg(s2))->skillInsideTimeMax = call.reg(a1);
     as<Launcher>(call.reg(s2))->chargerChargeMax = call.reg(a2);
-    as<Launcher>(call.reg(s2))->weaponAmmo1 = call.reg(s0);
-    as<Launcher>(call.reg(s2))->weaponAmmo6 = 0;
-    as<Launcher>(call.reg(s2))->weaponAmmo4 = 0;
-    as<Launcher>(call.reg(s2))->weaponAmmo7 = 0;
-    as<Launcher>(call.reg(s2))->weaponAmmo8 = 0;
-    as<Launcher>(call.reg(s2))->weaponAmmo5 = 0;
+    as<Launcher>(call.reg(s2))->weaponAmmo[1] = call.reg(s0);
+    as<Launcher>(call.reg(s2))->weaponAmmo[6] = 0;
+    as<Launcher>(call.reg(s2))->weaponAmmo[4] = 0;
+    as<Launcher>(call.reg(s2))->weaponAmmo[7] = 0;
+    as<Launcher>(call.reg(s2))->weaponAmmo[8] = 0;
+    as<Launcher>(call.reg(s2))->weaponAmmo[5] = 0;
     as<Launcher>(call.reg(s2))->disabled = 0;
     as<Launcher>(call.reg(s2))->skillShotCharging = 0;
     as<Launcher>(call.reg(s2))->skillTargetInReticle = 0;
@@ -7593,7 +7593,7 @@ launcherSound:
 animationSound:
      if (call.callGuest(8, kTimerGetFieldCount, kFieldCount)) return;
 fieldCount:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v1, as<Launcher>(call.reg(s2))->weapon);
     call.leave(a0, as<Launcher>(call.reg(s2))->specialFx);
     as<Launcher>(call.reg(s2))->lastExplosionField = call.reg(v0);
     as<Launcher>(call.reg(s2))->lastExplosionWeapon = call.reg(v1);
@@ -8270,34 +8270,34 @@ countRefill:
     call.leave(v1, 1);
     {
         const bool c = call.reg64(v0) != call.reg64(v1);
-        call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo1);
+        call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo[1]);
         if (c)
             goto capMachineGun;
     }
     call.leave(v0, call.reg(v0) + 1);
-    as<Launcher>(call.reg(s1))->weaponAmmo1 = call.reg(v0);
-    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo1);
+    as<Launcher>(call.reg(s1))->weaponAmmo[1] = call.reg(v0);
+    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo[1]);
 capMachineGun:
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 6);
     as<Launcher>(call.reg(s1))->specialRechargeTimer = 0;
     if (call.reg64(v0) != 0)
         goto checkSpecialsEmpty;
     call.leave(v0, 5);
-    as<Launcher>(call.reg(s1))->weaponAmmo1 = call.reg(v0);
+    as<Launcher>(call.reg(s1))->weaponAmmo[1] = call.reg(v0);
 checkSpecialsEmpty:
-    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo2);
+    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo[2]);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto energy;
-    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo3);
+    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo[3]);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto energy;
-    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo4);
+    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo[4]);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto energy;
-    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo5);
+    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo[5]);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto energy;
-    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo6);
+    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo[6]);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto energy;
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x1a0));
@@ -8379,12 +8379,12 @@ toggled:
     call.write<uint32_t>(call.reg(s1) + 0x1a0, call.reg(v0));
     call.write<uint32_t>(call.reg(s1) + 0x1a4, call.reg(v0));
 checkAmmo:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v1, call.reg(s1) + 0x184);
     call.write<uint32_t>(call.sp() + 0x28, call.reg(v1));
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x188)->weaponAmmo[1]);
     call.leave(s7, call.reg(s1) + 0x6e0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noAmmo;
@@ -8717,14 +8717,14 @@ reticleByte:
         call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x254));
         goto reticleOn;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v0, 5);
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.leave(v0, as<Launcher>(call.reg(s1))->weaponReticle);
         goto reticleOff;
     }
-    call.leave(v1, as<Launcher>(call.reg(s1))->weaponVariant5);
+    call.leave(v1, as<Launcher>(call.reg(s1))->weaponVariant[5]);
     call.leave(v0, 0xc);
     if (call.reg64(v1) != call.reg64(v0))
     {
@@ -8843,7 +8843,7 @@ kind40:
         if (c)
             goto kind20Barrels;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -8860,7 +8860,7 @@ kind40:
     call.leave(v0, as<Launcher>(call.reg(s1))->taxiForceFire);
     if (call.reg64(v0) == 0)
     {
-        as<Launcher>(call.reg(s1))->weaponVariant18 = 0;
+        as<Launcher>(call.reg(s1))->weaponVariant[18] = 0;
         goto kind40Done;
     }
     call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x94));
@@ -8971,7 +8971,7 @@ fireTimerAdd:
         call.move(a0, s1);
         goto machineGunCall;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v0, call.reg(a1) << 2);
     call.leave(v0, call.reg(fp) + call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
@@ -8984,14 +8984,14 @@ fireTimerAdd:
         call.leave(a1, call.reg(a1) << 4);
         goto muzzleTurn;
     }
-    call.leave(a1, as<Launcher>(call.reg(s1))->weaponVariant5);
+    call.leave(a1, as<Launcher>(call.reg(s1))->weaponVariant[5]);
     call.leave(a0, call.reg(s1) + 0x440);
     call.leave(a1, call.reg(a1) << 4);
     call.leave(a1, call.reg(a1) + 0x3f0);
     call.leave(a1, call.reg(s1) + call.reg(a1));
     if (call.callGuest(8, kMathfCopyVector, kSkillOffsetCopied)) return;
 skillOffsetCopied:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(a1, call.reg(a1) << 4);
 muzzleTurn:
     call.leave(a0, as<Vehicle>(call.reg(s3))->cs);
@@ -9006,7 +9006,7 @@ muzzleTurned:
     call.leave(a0, call.reg(s1) + 0x620);
     if (call.reg64(v1) != call.reg64(v0))
         goto muzzlePlace;
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<Launcher>(call.reg(s1))->weapon);
     call.move(a2, sp);
     if (call.reg64(v0) == 0)
         goto muzzlePlace;
@@ -9068,7 +9068,7 @@ machineGunDone:
     call.move(a1, s3);
     if (call.callGuest(8, kUpdateZoomies, kZoomiesDone)) return;
 zoomiesDone:
-    call.leave(a2, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a2, as<Launcher>(call.reg(s1))->weapon);
     call.leave(a0, as<Launcher>(call.reg(s1))->fireTimer);
     call.leave(a1, call.reg(a2) << 2);
     call.leave(v1, call.reg(fp) + call.reg(a1));
@@ -9081,7 +9081,7 @@ zoomiesDone:
     }
     call.leave(v1, call.read<uint32_t>(call.sp() + 0x28));
     call.leave(v0, call.reg(v1) + call.reg(a1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x18c)->weaponAmmo[2]);
     if (call.reg64(v1) == 0)
     {
         call.write<uint32_t>(call.reg(s1) + 0x374, 0);
@@ -9115,7 +9115,7 @@ kindUpdates:
         if (c)
             goto kind80;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -9123,7 +9123,7 @@ kindUpdates:
         if (c)
             goto kind80;
     }
-    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo1);
+    call.leave(v0, as<Launcher>(call.reg(s1))->weaponAmmo[1]);
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
         call.leave(v0, 0x80);
@@ -9169,7 +9169,7 @@ kindE0:
         if (c)
             goto kindA0;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v0, 1);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -9213,7 +9213,7 @@ kindE0Mapped:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a1, 1);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     if (call.callGuest(8, kHierSetSwitch, kKindE0Check60)) return;
 kindE0Check60:
     call.leave(v0, as<Launcher>(call.reg(s1))->specialActive);
@@ -9355,7 +9355,7 @@ special:
     call.move(a1, s3);
     if (call.callGuest(8, kUpdateSpecial, kSpecialDone)) return;
 specialDone:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v0, 8);
     if (call.reg64(v1) != call.reg64(v0))
     {
@@ -9426,7 +9426,7 @@ envWeaponDone:
         call.leave(v1, as<Vehicle>(call.reg(s3))->vehicleKind);
         goto delayedKind;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v0, as<Launcher>(call.reg(s1))->weapon);
     if (call.reg64(a2) != call.reg64(v0))
     {
         call.write<uint32_t>(call.reg(s1) + 0xb0, 0);
@@ -9448,7 +9448,7 @@ delayedKind:
         if (c)
             goto delayedStart;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Launcher>(call.reg(s1))->weapon);
     if (call.reg64(v1) != call.reg64(v0))
     {
         call.write<uint32_t>(call.reg(s1) + 0xb0, 0);
@@ -9870,7 +9870,7 @@ backNotKind20:
         call.leave(v0, as<Launcher>(call.reg(s2))->skillShotCharging);
         goto backCheckSkill;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v1, as<Launcher>(call.reg(s2))->weapon);
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(v0))
     {
@@ -9903,38 +9903,38 @@ backSkillCounted:
     call.move(a1, s4);
     if (call.callGuest(8, kPlayOverchargeSound, kBackStep)) return;
 backStep:
-    call.leave(s5, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s5, as<Launcher>(call.reg(s2))->weapon);
     call.leave(v0, call.reg(s5) - 0x1);
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    as<Launcher>(call.reg(s2))->weapon = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto backPicked;
     call.leave(v0, 8);
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    as<Launcher>(call.reg(s2))->weapon = call.reg(v0);
 backPicked:
-    call.leave(s3, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s3, as<Launcher>(call.reg(s2))->weapon);
     call.leave(v0, call.reg(s3) << 2);
     if (call.reg64(s5) == call.reg64(s3))
         goto backSame;
     call.leave(a0, call.reg(s2) + 0x184);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x188)->weaponAmmo[1]);
     call.leave(a2, 8);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto backHasAmmo;
     call.move(a1, a0);
     call.leave(v0, call.reg(s3) - 0x1);
 backSkipEmpty:
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    as<Launcher>(call.reg(s2))->weapon = call.reg(v0);
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto backWrapped;
     call.write<uint32_t>(call.reg(s2), call.reg(a2));
 backWrapped:
-    call.leave(s3, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s3, as<Launcher>(call.reg(s2))->weapon);
     call.leave(v0, call.reg(s3) << 2);
     if (call.reg64(s5) == call.reg64(s3))
         goto backSameIndex;
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x190)->weaponAmmo[3]);
     call.leave(v0, call.reg(s3) - 0x1);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
     {
@@ -9949,7 +9949,7 @@ backSameIndex:
     call.leave(v0, call.reg(s3) << 2);
 backLoadCount:
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x190)->weaponAmmo[3]);
     if (call.reg64(v1) == 0)
         goto backEmpty;
 backHasAmmo:
@@ -10061,13 +10061,13 @@ backNotUnfolding:
     call.leave(v0, 4);
     if (call.reg64(s3) != call.reg64(v0))
     {
-        call.leave(a2, call.read<uint32_t>(call.reg(s2)));
+        call.leave(a2, as<Launcher>(call.reg(s2))->weapon);
         goto backStartPlain;
     }
     call.leave(v0, as<Launcher>(call.reg(s2))->gasCanOut);
     if (call.reg64(v0) == 0)
     {
-        call.leave(a2, call.read<uint32_t>(call.reg(s2)));
+        call.leave(a2, as<Launcher>(call.reg(s2))->weapon);
         goto backStartPlain;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x194));
@@ -10111,12 +10111,12 @@ backStartPlain:
     call.leave(s0, call.reg(s2) + 0x770);
     if (call.callGuest(8, kStartAnimation, kBackStarted)) return;
 backStarted:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a1, as<Launcher>(call.reg(s2))->weapon);
     call.move(a0, s2);
     if (call.callGuest(8, kGetWeaponMapping, kBackMapped)) return;
 backMapped:
     call.leave(v1, 0xc);
-    call.leave(a3, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a3, as<Launcher>(call.reg(s2))->weapon);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.move(a1, s4);
     call.move(a2, sp);
@@ -10130,7 +10130,7 @@ backMapped:
     call.move(a0, s0);
     if (call.callGuest(8, kStartAnimationSound, kBackSound)) return;
 backSound:
-    call.leave(s3, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s3, as<Launcher>(call.reg(s2))->weapon);
     goto backReverseOld;
 backEmpty:
     call.move(a2, s3);
@@ -10155,7 +10155,7 @@ backReverseOld:
     call.leave(a3, 1);
     if (call.callGuest(8, kReverseAnimation, kBackOldReversed)) return;
 backOldReversed:
-    call.leave(s3, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s3, as<Launcher>(call.reg(s2))->weapon);
     call.leave(v0, 5);
     call.move(s0, s3);
     if (call.reg64(s3) != call.reg64(v0))
@@ -10225,7 +10225,7 @@ fwdNotKind20:
         call.leave(v0, as<Launcher>(call.reg(s2))->skillShotCharging);
         goto fwdCheckSkill;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v1, as<Launcher>(call.reg(s2))->weapon);
     call.leave(v0, 1);
     if (call.reg64(v1) != call.reg64(v0))
     {
@@ -10258,22 +10258,22 @@ fwdSkillCounted:
     call.move(a1, s4);
     if (call.callGuest(8, kPlayOverchargeSound, kFwdStep)) return;
 fwdStep:
-    call.leave(s5, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s5, as<Launcher>(call.reg(s2))->weapon);
     call.leave(v0, call.reg(s5) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 9);
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    as<Launcher>(call.reg(s2))->weapon = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto fwdPicked;
     call.leave(v0, 1);
     call.write<uint32_t>(call.reg(s2), call.reg(v0));
 fwdPicked:
-    call.leave(s3, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s3, as<Launcher>(call.reg(s2))->weapon);
     call.leave(v0, call.reg(s3) << 2);
     if (call.reg64(s5) == call.reg64(s3))
         goto fwdSame;
     call.leave(a0, call.reg(s2) + 0x184);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x18c)->weaponAmmo[2]);
     call.leave(v0, call.reg(s3) + 1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto fwdHasAmmo;
@@ -10281,17 +10281,17 @@ fwdPicked:
     call.move(a1, a0);
 fwdSkipEmpty:
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 9);
-    call.write<uint32_t>(call.reg(s2), call.reg(v0));
+    as<Launcher>(call.reg(s2))->weapon = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto fwdWrapped;
-    call.write<uint32_t>(call.reg(s2), call.reg(a2));
+    as<Launcher>(call.reg(s2))->weapon = call.reg(a2);
 fwdWrapped:
-    call.leave(s3, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s3, as<Launcher>(call.reg(s2))->weapon);
     call.leave(v0, call.reg(s3) << 2);
     if (call.reg64(s5) == call.reg64(s3))
         goto fwdSameIndex;
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x188)->weaponAmmo[1]);
     call.leave(v0, call.reg(s3) + 1);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
     {
@@ -10312,7 +10312,7 @@ fwdSameIndex:
     call.leave(v0, call.reg(s3) << 2);
 fwdLoadCount:
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x188)->weaponAmmo[1]);
     if (call.reg64(v1) == 0)
         goto fwdEmpty;
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -10421,13 +10421,13 @@ fwdNotUnfolding:
     call.leave(v0, 4);
     if (call.reg64(s3) != call.reg64(v0))
     {
-        call.leave(a2, call.read<uint32_t>(call.reg(s2)));
+        call.leave(a2, as<Launcher>(call.reg(s2))->weapon);
         goto fwdStartPlain;
     }
     call.leave(v0, as<Launcher>(call.reg(s2))->gasCanOut);
     if (call.reg64(v0) == 0)
     {
-        call.leave(a2, call.read<uint32_t>(call.reg(s2)));
+        call.leave(a2, as<Launcher>(call.reg(s2))->weapon);
         goto fwdStartPlain;
     }
     call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x194));
@@ -10471,12 +10471,12 @@ fwdStartPlain:
     call.leave(s0, call.reg(s2) + 0x770);
     if (call.callGuest(8, kStartAnimation, kFwdStarted)) return;
 fwdStarted:
-    call.leave(a1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a1, as<Launcher>(call.reg(s2))->weapon);
     call.move(a0, s2);
     if (call.callGuest(8, kGetWeaponMapping, kFwdMapped)) return;
 fwdMapped:
     call.leave(v1, 0xc);
-    call.leave(a3, call.read<uint32_t>(call.reg(s2)));
+    call.leave(a3, as<Launcher>(call.reg(s2))->weapon);
     call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     call.move(a1, s4);
     call.move(a2, sp);
@@ -10490,7 +10490,7 @@ fwdMapped:
     call.move(a0, s0);
     if (call.callGuest(8, kStartAnimationSound, kFwdSound)) return;
 fwdSound:
-    call.leave(s3, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s3, as<Launcher>(call.reg(s2))->weapon);
     goto fwdReverseOld;
 fwdEmpty:
     call.move(a2, s3);
@@ -10515,12 +10515,12 @@ fwdReverseOld:
     call.leave(a3, 1);
     if (call.callGuest(8, kReverseAnimation, kFwdOldReversed)) return;
 fwdOldReversed:
-    call.leave(s0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s0, as<Launcher>(call.reg(s2))->weapon);
     call.leave(v0, 5);
     call.move(s3, s0);
     if (call.reg64(s0) != call.reg64(v0))
         goto done;
-    call.leave(v1, as<Launcher>(call.reg(s2))->weaponVariant5);
+    call.leave(v1, as<Launcher>(call.reg(s2))->weaponVariant[5]);
     call.leave(v0, 0xb);
     call.leave(a0, call.reg(s2) + 0x6e0);
     if (call.reg64(v1) != call.reg64(v0))
@@ -10528,12 +10528,12 @@ fwdOldReversed:
     call.move(a1, s4);
     if (call.callGuest(8, kTriggerSkillReticleSound, kFwdSkillSound)) return;
 fwdSkillSound:
-    call.leave(s3, call.read<uint32_t>(call.reg(s2)));
+    call.leave(s3, as<Launcher>(call.reg(s2))->weapon);
 fwdNotSkill:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     if (call.reg64(s3) != call.reg64(s0))
         goto restoreFp;
-    call.leave(v1, as<Launcher>(call.reg(s2))->weaponVariant5);
+    call.leave(v1, as<Launcher>(call.reg(s2))->weaponVariant[5]);
     call.leave(v0, 0xc);
     call.leave64(fp, call.read<uint64_t>(call.sp() + 0x90));
     if (call.reg64(v1) != call.reg64(v0))
@@ -10832,7 +10832,7 @@ TMB_ROUTINE(0x14c1f8, "StartAnimation__8LauncherP7Vehicleif", calls, none)
     call.write<uint64_t>(call.sp() + 0x10, call.reg64(s0));
     if (call.reg64(v0) == 0)
         goto checkBusy;
-    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v0, as<Launcher>(call.reg(s2))->weapon);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(s4) != call.reg64(v0))
         goto restore;
@@ -10990,7 +10990,7 @@ kind60Started:
     call.leave(v0, call.reg(s1) << 2);
     call.leave(a1, 1);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     if (call.callGuest(8, kHierSetSwitch, kKind60Shown)) return;
 kind60Shown:
     call.leave(v0, 1);
@@ -11040,7 +11040,7 @@ kind60NotWeapon2:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(s4) != call.reg64(v0))
         goto restore;
-    call.leave(v1, as<Launcher>(call.reg(s2))->weaponVariant5);
+    call.leave(v1, as<Launcher>(call.reg(s2))->weaponVariant[5]);
     call.leave(v0, 0xd);
     {
         const bool c = call.reg64(v1) == call.reg64(v0);
@@ -11126,7 +11126,7 @@ kindE0StartedFa:
     }
     call.leave(v0, call.reg(s1) << 2);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(v1, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     call.leave(a0, call.read<uint8_t>((call.reg(v1) + 8)));
     call.leave(v0, 5);
     if (call.reg64(a0) != 0)
@@ -11181,7 +11181,7 @@ kind100Started:
     call.leave(v0, call.reg64(v0) < 0x2ull);
     if (call.reg64(v0) != 0)
     {
-        call.leave(v0, as<Launcher>(call.reg(s2))->weaponAmmo2);
+        call.leave(v0, as<Launcher>(call.reg(s2))->weaponAmmo[2]);
         goto kind100Check2;
     }
     call.leave(v0, 5);
@@ -11203,10 +11203,10 @@ kind100Mapped2On:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a1, 1);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x638)->weaponNode[2]);
     if (call.callGuest(8, kHierSetSwitch, kKind100Shown2)) return;
 kind100Shown2:
-    call.leave(v0, as<Launcher>(call.reg(s2))->weaponAmmo3);
+    call.leave(v0, as<Launcher>(call.reg(s2))->weaponAmmo[3]);
     goto kind100Check3;
 kind100Off2:
     call.leave(a1, 2);
@@ -11230,10 +11230,10 @@ kind100Mapped3On:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a1, 1);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x63c)->weaponNode[3]);
     if (call.callGuest(8, kHierSetSwitch, kKind100Shown3)) return;
 kind100Shown3:
-    call.leave(v0, as<Launcher>(call.reg(s2))->weaponAmmo5);
+    call.leave(v0, as<Launcher>(call.reg(s2))->weaponAmmo[5]);
     goto kind100Check5;
 kind100Off3:
     call.leave(a1, 3);
@@ -11330,7 +11330,7 @@ kind100MappedOff:
     call.leave(a1, 0);
 kind100Switch:
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x64c)->weaponNode[7]);
     if (call.callGuest(8, kHierSetSwitch, kKind100Switched)) return;
 kind100Switched:
     call.leave(v0, 1);
@@ -11338,7 +11338,7 @@ kind100Switched:
 kind100Other:
     call.leave(a1, 1);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     if (call.callGuest(8, kHierSetSwitch, kKind100OtherShown)) return;
 kind100OtherShown:
     call.leave(v0, 1);
@@ -11373,7 +11373,7 @@ kind140Started:
 kind140Show:
     call.leave(a1, 1);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     if (call.callGuest(8, kHierSetSwitch, kKind140Shown)) return;
 kind140Shown:
     call.leave(v0, call.reg(s4) - 0x2);
@@ -11440,7 +11440,7 @@ kind180Started:
     call.leave(v0, call.reg(s1) << 2);
     call.leave(a1, 1);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(a0, as<Launcher>(call.reg(v0) - 0xc)->weaponNode3);
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0xc)->weaponNode[3]);
     if (call.callGuest(8, kHierSetSwitch, kKind180Shown)) return;
 kind180Shown:
     call.leave(v0, call.reg(s4) - 0x2);
@@ -11487,7 +11487,7 @@ kind1c0Requested:
 showNode:
     call.leave(a1, 1);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x8)->weaponNode[2]);
     if (call.callGuest(8, kHierSetSwitch, kNodeShown)) return;
 nodeShown:
     call.leave(v0, 5);
@@ -11503,7 +11503,7 @@ plainStarted:
     call.leave(v0, call.reg(s1) << 2);
     call.leave(a1, 1);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     if (call.callGuest(8, kHierSetSwitch, kCheckWeapon5)) return;
 checkWeapon5:
     call.leave(v0, 5);
@@ -11511,7 +11511,7 @@ checkSkillNode:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(s4) != call.reg64(v0))
         goto restore;
-    call.leave(v1, as<Launcher>(call.reg(s2))->weaponVariant5);
+    call.leave(v1, as<Launcher>(call.reg(s2))->weaponVariant[5]);
     call.leave(v0, 0xb);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -11519,7 +11519,7 @@ checkSkillNode:
         if (c)
             goto notSkill11;
     }
-    call.leave(a0, as<Launcher>(call.reg(s2))->weaponNode13);
+    call.leave(a0, as<Launcher>(call.reg(s2))->weaponNode[13]);
     call.leave(a1, 0);
     if (call.callGuest(8, kHierSetSwitch, kNode664Hidden)) return;
 node664Hidden:
@@ -11529,7 +11529,7 @@ notSkill11:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
     if (call.reg64(v1) != call.reg64(v0))
         goto restore;
-    call.leave(a0, as<Launcher>(call.reg(s2))->weaponNode13);
+    call.leave(a0, as<Launcher>(call.reg(s2))->weaponNode[13]);
     call.leave(a1, 1);
     if (call.callGuest(8, kHierSetSwitch, kNode664Shown)) return;
 node664Shown:
@@ -11998,7 +11998,7 @@ kind60Reversed:
         if (c)
             goto kind60Hide;
     }
-    call.leave(v1, as<Launcher>(call.reg(s1))->weaponVariant5);
+    call.leave(v1, as<Launcher>(call.reg(s1))->weaponVariant[5]);
     call.leave(v0, 0xb);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -12009,7 +12009,7 @@ kind60Reversed:
     call.leave(v0, call.reg(s4) << 2);
     call.leave(a1, 0);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, as<Launcher>(call.reg(v0) - 0x1c)->weaponNode7);
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x1c)->weaponNode[7]);
     if (call.callGuest(8, kHierSetSwitch, kKind60SkillHidden)) return;
 kind60SkillHidden:
     call.leave(v0, 1);
@@ -12017,7 +12017,7 @@ kind60SkillHidden:
 kind60Hide:
     call.leave(a1, 0);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     if (call.callGuest(8, kHierSetSwitch, kKind60Hidden)) return;
 kind60Hidden:
     call.leave(v0, 1);
@@ -12028,7 +12028,7 @@ kind60Weapon1:
         if (c)
             goto kind60Weapon2Check;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v0, 5);
     if (call.reg64(a1) == call.reg64(s3))
         goto kind60Weapon2;
@@ -12060,7 +12060,7 @@ kind60PopupSpeedA:
     call.leave(a1, 0);
     if (call.callGuest(8, kAnimationStartReverse, kKind60PopupA)) return;
 kind60PopupA:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, as<Launcher>(call.reg(s1))->weapon);
 kind60PopupB:
     call.leave(v0, 2);
     call.leave(s0, call.reg(s1) + 0x994);
@@ -12083,7 +12083,7 @@ kind60Weapon2Check:
         if (c)
             goto kind60Weapon5Check;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v0, 1);
     call.leave(s0, call.reg(s1) + 0x994);
     if (call.reg64(v1) == call.reg64(v0))
@@ -12102,7 +12102,7 @@ kind60Weapon5Check:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
     if (call.reg64(s3) != call.reg64(v0))
         goto restore;
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v0, 1);
     call.leave(s0, call.reg(s1) + 0x988);
     if (call.reg64(v1) == call.reg64(v0))
@@ -12189,7 +12189,7 @@ kind100SpeedSet:
 kind100Reversed:
     call.leave(v0, call.reg(s3) - 0x2);
     call.leave(v0, call.reg64(v0) < 0x2ull);
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, as<Launcher>(call.reg(s1))->weapon);
     if (call.reg64(v0) != 0)
         goto kind100Request;
     call.leave(v0, 5);
@@ -12214,14 +12214,14 @@ kind100Request:
     call.leave(v0, call.reg(a1) << 2);
 kind100CheckAmmo:
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x184));
+    call.leave(v1, as<Launcher>(call.reg(v0) - 0x8)->weaponAmmo[2]);
     call.move(a0, s1);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto kind100Check4;
     call.leave(a2, 0x1e);
     if (call.callGuest(8, kRequestAnimation, kKind100Requested)) return;
 kind100Requested:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, as<Launcher>(call.reg(s1))->weapon);
 kind100Check4:
     call.leave(v0, 4);
 kind100Weapon4:
@@ -12380,7 +12380,7 @@ kind140SkillHidden:
 kind140Hide:
     call.leave(a1, 0);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     if (call.callGuest(8, kHierSetSwitch, kKind140Hidden)) return;
 kind140Hidden:
     call.leave(v0, 2);
@@ -12391,7 +12391,7 @@ kind140Weapon2:
         if (c)
             goto kind140Weapon3;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(s0, call.reg(s1) + 0x988);
     if (call.reg64(v1) != call.reg64(v0))
         goto extraAtSpeed;
@@ -12403,7 +12403,7 @@ kind140Weapon3:
         if (c)
             goto kind140Weapon4;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(v0, 2);
     call.leave(s0, call.reg(s1) + 0x988);
     if (call.reg64(v1) != call.reg64(v0))
@@ -12599,7 +12599,7 @@ kind180SkillHidden:
 kind180Hide:
     call.leave(a1, 0);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     if (call.callGuest(8, kHierSetSwitch, kKind180Hidden)) return;
 kind180Hidden:
     call.leave(v0, 2);
@@ -12610,7 +12610,7 @@ kind180Weapon2:
         if (c)
             goto kind180Weapon3;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<Launcher>(call.reg(s1))->weapon);
     call.leave(s0, call.reg(s1) + 0x988);
     if (call.reg64(v1) != call.reg64(v0))
         goto extraAtSpeed;
@@ -12659,7 +12659,7 @@ plainReversed:
             goto plainHide;
     }
 checkSkill:
-    call.leave(v1, as<Launcher>(call.reg(s1))->weaponVariant5);
+    call.leave(v1, as<Launcher>(call.reg(s1))->weaponVariant[5]);
     call.leave(v0, 0xb);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
     if (call.reg64(v1) != call.reg64(v0))
@@ -12669,7 +12669,7 @@ hideNodeOff:
     call.leave(a1, 0);
 hideNode:
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     if (call.callGuest(8, kHierSetSwitch, kNodeHidden)) return;
 nodeHidden:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
@@ -12677,7 +12677,7 @@ nodeHidden:
 plainHide:
     call.leave(a1, 0);
     call.leave(v0, call.reg(s1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x630));
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     if (call.callGuest(8, kHierSetSwitch, kDone)) return;
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x90));
@@ -13012,7 +13012,7 @@ TMB_ROUTINE(0x148af0, "FireCurrentWeapon__8LauncherP7Vehicle", calls, none)
     call.move(s3, a0);
     call.write<uint32_t>(call.sp() + 0x118, f[21]);
     call.write<uint32_t>(call.sp() + 0x110, f[20]);
-    call.leave(s2, call.read<uint32_t>(call.reg(s3)));
+    call.leave(s2, as<Launcher>(call.reg(s3))->weapon);
     call.write<uint32_t>(call.sp() + 0x60, 0);
     call.leave(v1, call.reg(s2) - 0x1);
     call.leave(v0, call.reg64(v1) < 0x8ull);
@@ -13054,26 +13054,26 @@ homingMissileLocked:
     call.leave(a0, sdata->game);
 createMissile:
     call.move(a2, s5);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a1, as<Launcher>(call.reg(s3))->weapon);
     call.leave(a3, call.read<uint32_t>(call.sp() + 0x60));
     call.leave(t0, call.read<uint32_t>(call.sp() + 0x64));
     if (call.callGuest(8, kGameCreateWeapon, kMissileCreated)) return;
 missileCreated:
     call.leave(a0, sdata->game);
     call.move(a1, s5);
-    call.leave(a2, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a2, as<Launcher>(call.reg(s3))->weapon);
     goto decrement;
 kind6:
     call.leave(a0, sdata->game);
     call.move(a2, s5);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a1, as<Launcher>(call.reg(s3))->weapon);
     call.leave(a3, 0);
     call.leave(t0, 0);
     if (call.callGuest(8, kGameCreateWeapon, kKind6Created)) return;
 kind6Created:
     call.leave(a0, sdata->game);
     call.move(a1, s5);
-    call.leave(a2, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a2, as<Launcher>(call.reg(s3))->weapon);
     goto decrement;
 gasCan:
     call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x268));
@@ -13679,7 +13679,7 @@ arena3Messaged:
     call.write<uint32_t>(call.reg(s3) + 0x94, 0);
     goto clearFiring;
 special:
-    call.leave(v1, as<Launcher>(call.reg(s3))->weaponVariant5);
+    call.leave(v1, as<Launcher>(call.reg(s3))->weaponVariant[5]);
     call.leave(v0, 0xc);
     {
         const bool c = call.reg64(v1) != call.reg64(v0);
@@ -13946,7 +13946,7 @@ zoomieCreated:
 kind7:
     call.leave(a0, sdata->game);
     call.move(a2, s5);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3)));
+    call.leave(a1, as<Launcher>(call.reg(s3))->weapon);
     call.leave(a3, 0);
     call.leave(t0, 0);
     if (call.callGuest(8, kGameCreateWeapon, kKind7Created)) return;
@@ -14737,7 +14737,7 @@ TMB_ROUTINE(0x149718, "FireSpecial__8LauncherP7Vehicle", calls, none)
     call.move(s4, a0);
     call.write<uint32_t>(call.sp() + 0x1f8, f[21]);
     call.write<uint32_t>(call.sp() + 0x1f0, f[20]);
-    call.leave(a0, call.read<uint32_t>(call.reg(s4)));
+    call.leave(a0, as<Launcher>(call.reg(s4))->weapon);
     call.leave(v1, as<Vehicle>(call.reg(s5))->vehicleKind);
     call.write<uint32_t>(call.sp() + 0x12c, call.reg(a0));
     call.write<uint32_t>(call.sp() + 0x110, 0);
@@ -16570,7 +16570,7 @@ halGetWeaponMapping:
     call.leave(v0, call.reg(v0) << 2);
     call.leave(a1, 0);
     call.leave(v0, call.reg(s4) + call.reg(v0));
-    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode1);
+    call.leave(a0, as<Launcher>(call.reg(v0) - 0x4)->weaponNode[1]);
     if (call.callGuest(8, kHierSetSwitch, kHalHierSetSwitch)) return;
 halHierSetSwitch:
     call.leave(s0, call.sp() + 0x20);
@@ -18700,12 +18700,12 @@ hal:
         as<Launcher>(call.reg(s2))->fireTimer = 0;
         goto exitRestoreRa;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v1, as<Launcher>(call.reg(s2))->weapon);
     call.leave(v0, 1);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x200));
     if (call.reg64(v1) != call.reg64(v0))
         goto restoreFp;
-    call.leave(v0, as<Launcher>(call.reg(s2))->weaponAmmo1);
+    call.leave(v0, as<Launcher>(call.reg(s2))->weaponAmmo[1]);
     call.move(a1, s3);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto restoreFp;
@@ -19800,7 +19800,7 @@ dumpTransformed3:
 dumpMathfAddVector:
     call.leave(a0, sdata->game);
     call.leave(a1, 0x1c);
-    as<Launcher>(call.reg(s2))->weaponVariant28 = call.reg(s0);
+    as<Launcher>(call.reg(s2))->weaponVariant[28] = call.reg(s0);
     call.move(a2, s3);
     call.leave(a0, call.reg(a0) + call.reg(s4));
     call.leave(a3, 0);

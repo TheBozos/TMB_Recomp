@@ -1,6 +1,10 @@
 // TMB decompilation: timberdebris, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/ps2float.h"
@@ -135,7 +139,7 @@ TMB_ROUTINE(0x1895f8, "Update__16TimberDebrisPool", calls, none)
         call.open64(0x30, {{s1, 0x10}, {s0, 0}, {ra, 0x20}});
         call.leave(s1, 10);
         call.move(s0, a0);
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, as<TheGame>(call.reg(s0) - 0x1b1e10)->timberDebris0Active);
     }
     else if (from != kNext && from != kUpdated)
         return;

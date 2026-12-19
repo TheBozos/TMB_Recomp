@@ -152,10 +152,7 @@ namespace tmb::decomp::records
         uint32_t u_19bbf0;                       // +0x19bbf0
         uint32_t u_19bbf4;                       // +0x19bbf4
         uint32_t specialMarkerNode;              // +0x19bbf8 Weapons +0xafd8: node of the HUD's special marker cs (Hud::InitAfterDbLoad)
-        uint32_t reticleSlot0Node;               // +0x19bbfc Weapons +0xafdc: reticle slot 0 shape model (InitWeaponsAfter)
-        uint32_t reticleSlot1Node;               // +0x19bc00 Weapons +0xafe0: reticle slot 1 shape model
-        uint32_t reticleSlot2Node;               // +0x19bc04 Weapons +0xafe4: reticle slot 2 shape model
-        uint32_t reticleSlot3Node;               // +0x19bc08 Weapons +0xafe8: reticle slot 3 shape model
+        uint32_t reticleSlotNode[4];             // +0x19bbfc
         uint8_t pad30[0x20];
         uint32_t reticleShape3Node;              // +0x19bc2c Weapons +0xb00c: model of the third reticle shapes (InitWeaponsAfter)
         uint8_t pad31[0x20];
@@ -185,8 +182,8 @@ namespace tmb::decomp::records
         uint8_t pad40[0x41e];
         uint8_t u_19e926;                        // +0x19e926
         uint8_t pad41[0x7a79];
-        AttractPed attractPeds[9];               // +0x1a63a0
-        uint8_t pad42[0x3150];
+        AttractPed attractPeds[96];              // +0x1a63a0
+        uint8_t pad42[0x60];
         uint8_t freeAttractPedCount;             // +0x1a9a00 PedWorldManager +0xb730: free AttractPed count (free list bytes at +0xb6d0)
         uint8_t pad43[0xf];
         uint8_t pedGroup0PedCount;               // +0x1a9a10 PedWorldManager +0xb740: group 0's spawned ped count (20 bytes)
@@ -265,10 +262,7 @@ namespace tmb::decomp::records
         Hud huds[4];                             // +0x1abe50
         uint32_t gameMode;                       // +0x1ae650 game mode (aiInit, dbProcInteractive, CleanUpVehicles...)
         uint32_t difficulty;                     // +0x1ae654 difficulty 0..2 (uiDifficulty; AI aggressiveness, health stand charges)
-        uint32_t controls0;                      // +0x1ae658 player 1 controller configuration (uiControls[0])
-        uint32_t controls1;                      // +0x1ae65c player 2 controller configuration (uiControls[1])
-        uint32_t controls2;                      // +0x1ae660 player 3 controller configuration (uiControls[2])
-        uint32_t controls3;                      // +0x1ae664 player 4 controller configuration (uiControls[3])
+        uint32_t controls[4];                    // +0x1ae658
         uint32_t mono;                           // +0x1ae668 mono sound (uiMono)
         uint8_t pad67[0x4];
         uint32_t debris0Active;                  // +0x1ae670 DebrisStuff (at +0x1ae670): Debris 0 (0xb20 bytes each, 5) +0 in use
@@ -339,14 +333,7 @@ namespace tmb::decomp::records
         uint8_t pad92[0xc];
         uint32_t aiAggressiveness;               // +0x1b3ff0 (int32_t) AI aggressiveness by level (InitAfterDbLoad, table 0x4e5370); aiPickWeapon, vehicleTakeHit
         uint32_t levelLoading;                   // +0x1b3ff4 1 from InitBeforeDbLoad until shell main clears it after initAfterDbLoad; InitLauncher
-        uint32_t sniperPoint0;                   // +0x1b3ff8 (int32_t) sniper point table (+0x1b3ff8[i], stride 4, up to 9); gameSniperPointsInit
-        uint32_t sniperPoint1;                   // +0x1b3ffc (int32_t) sniper point table [1]
-        uint32_t sniperPoint2;                   // +0x1b4000 (int32_t) sniper point table [2]
-        uint32_t sniperPoint3;                   // +0x1b4004 (int32_t) sniper point table [3]
-        uint32_t sniperPoint4;                   // +0x1b4008 (int32_t) sniper point table [4]
-        uint32_t sniperPoint5;                   // +0x1b400c (int32_t) sniper point table [5]
-        uint32_t sniperPoint6;                   // +0x1b4010 (int32_t) sniper point table [6]
-        uint32_t sniperPoint7;                   // +0x1b4014 (int32_t) sniper point table [7]
+        uint32_t sniperPoint[8];                 // +0x1b3ff8
         uint8_t pad93[0x8];
         uint32_t sniperPointCount;               // +0x1b4020 (int32_t) sniper points in the table (gameSniperPointsInit, gameGetNewSniperPoint)
         uint32_t sniperPointIndex;               // +0x1b4024 (int32_t) current sniper point (gameGetNewSniperPoint)
@@ -457,10 +444,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, u_19bbf0) == 0x19bbf0);
     static_assert(offsetof(TheGame, u_19bbf4) == 0x19bbf4);
     static_assert(offsetof(TheGame, specialMarkerNode) == 0x19bbf8);
-    static_assert(offsetof(TheGame, reticleSlot0Node) == 0x19bbfc);
-    static_assert(offsetof(TheGame, reticleSlot1Node) == 0x19bc00);
-    static_assert(offsetof(TheGame, reticleSlot2Node) == 0x19bc04);
-    static_assert(offsetof(TheGame, reticleSlot3Node) == 0x19bc08);
+    static_assert(offsetof(TheGame, reticleSlotNode) == 0x19bbfc);
     static_assert(offsetof(TheGame, reticleShape3Node) == 0x19bc2c);
     static_assert(offsetof(TheGame, spectreLockOnNode) == 0x19bc50);
     static_assert(offsetof(TheGame, pickupSlot0Cs) == 0x19be8c);
@@ -533,10 +517,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, huds) == 0x1abe50);
     static_assert(offsetof(TheGame, gameMode) == 0x1ae650);
     static_assert(offsetof(TheGame, difficulty) == 0x1ae654);
-    static_assert(offsetof(TheGame, controls0) == 0x1ae658);
-    static_assert(offsetof(TheGame, controls1) == 0x1ae65c);
-    static_assert(offsetof(TheGame, controls2) == 0x1ae660);
-    static_assert(offsetof(TheGame, controls3) == 0x1ae664);
+    static_assert(offsetof(TheGame, controls) == 0x1ae658);
     static_assert(offsetof(TheGame, mono) == 0x1ae668);
     static_assert(offsetof(TheGame, debris0Active) == 0x1ae670);
     static_assert(offsetof(TheGame, debris1Active) == 0x1af190);
@@ -581,14 +562,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(TheGame, playerCruiseGroup0) == 0x1b3fe0);
     static_assert(offsetof(TheGame, aiAggressiveness) == 0x1b3ff0);
     static_assert(offsetof(TheGame, levelLoading) == 0x1b3ff4);
-    static_assert(offsetof(TheGame, sniperPoint0) == 0x1b3ff8);
-    static_assert(offsetof(TheGame, sniperPoint1) == 0x1b3ffc);
-    static_assert(offsetof(TheGame, sniperPoint2) == 0x1b4000);
-    static_assert(offsetof(TheGame, sniperPoint3) == 0x1b4004);
-    static_assert(offsetof(TheGame, sniperPoint4) == 0x1b4008);
-    static_assert(offsetof(TheGame, sniperPoint5) == 0x1b400c);
-    static_assert(offsetof(TheGame, sniperPoint6) == 0x1b4010);
-    static_assert(offsetof(TheGame, sniperPoint7) == 0x1b4014);
+    static_assert(offsetof(TheGame, sniperPoint) == 0x1b3ff8);
     static_assert(offsetof(TheGame, sniperPointCount) == 0x1b4020);
     static_assert(offsetof(TheGame, sniperPointIndex) == 0x1b4024);
     static_assert(offsetof(TheGame, returningToShell) == 0x1b4028);

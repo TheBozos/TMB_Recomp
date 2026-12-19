@@ -1,5 +1,7 @@
 // TMB decompilation: ResourcePool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/AttractPed.h"
+using tmb::decomp::records::AttractPed;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -502,7 +504,7 @@ afterGameBody:
     call.leave64(v0, call.reg64(v0) | 0xe2d0ull);
     call.leave(v1, 0x13);
     call.leave(a0, call.reg(s2) + call.reg(v0));
-    call.write<uint8_t>(call.reg(a0), 0);
+    as<TheGame>(call.reg(a0) - 0x19e2d0)->pedGroupCount = 0;
     call.leave(v0, call.reg(a0) + 0x10);
 nextEntry:
     call.write<uint8_t>(call.reg(v0), 0);
@@ -524,7 +526,7 @@ nextEntry:
     call.leave(a0, 0x5f);
     call.leave(a2, 0xffffffff);
 nextPed:
-    call.write<uint32_t>(call.reg(v0), call.reg(v1));
+    as<AttractPed>(call.reg(v0))->vtable = call.reg(v1);
     call.leave(a0, call.reg(a0) - 0x1);
     call.leave(v0, call.reg(v0) + 0x90);
     if (call.reg64(a0) != call.reg64(a2))

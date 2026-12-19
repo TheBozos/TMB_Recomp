@@ -394,7 +394,7 @@ TMB_ROUTINE(0x10aa10, "attractiInsertIndirection__FPiiii", calls, none)
             return;
     }
     call.leave(v0, call.reg(a3) + list);
-    call.write<uint32_t>(call.reg(v0), static_cast<uint32_t>(value));
+    as<TheGame>(call.reg(v0) - 0x162b48)->u_162b48 = static_cast<uint32_t>(value);
 }
 TMB_RESUMES(0x10aa10, 0x10aa20u, 0x10aa60u);
 
@@ -1240,7 +1240,7 @@ level0:
 done:
     return;
 level1:
-    f[1] = call.read<uint32_t>(call.reg(a1));
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0X;
     f[0] = call.read<uint32_t>(0x4f7284); // -835.0f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
@@ -1374,7 +1374,7 @@ level6:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     return;
 level8:
-    f[1] = call.read<uint32_t>(call.reg(a1));
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0X;
     call.leave(at, 0x44160000); // 600.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));

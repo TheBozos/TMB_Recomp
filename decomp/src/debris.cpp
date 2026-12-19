@@ -279,7 +279,7 @@ TMB_ROUTINE(0x1203f0, "Update__11DebrisStuff", calls, none)
         call.leave(at, k15);
         f[21] = k15;
         f[20] = f[0];
-        call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(v0, as<TheGame>(call.reg(s0) - 0x1ae670)->debris0Active);
         break;
     case kRecord:
         break;
@@ -861,7 +861,7 @@ TMB_ROUTINE(0x120480, "BlowDebris__11DebrisStuffP9_hierheadP8_fvectorT2fT2ffif",
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x170));
     if (call.reg64(v0) == call.reg64(v1))
         goto done;
-    call.leave(v0, call.read<uint32_t>(call.reg(s7)));
+    call.leave(v0, as<TheGame>(call.reg(s7) - 0x1ae670)->debris0Active);
     call.write<uint32_t>(call.sp() + 0xc4, 0);
     if (call.reg64(v0) == 0)
         goto firstFree;
@@ -877,7 +877,7 @@ findFree:
     call.leave(v0, 0xb20);
     call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(v0)));
     call.leave(v0, call.reg(v1) + call.reg(s7));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1af190)->debris1Active);
     {
         const bool c = call.reg64(v1) != 0;
         call.leave(v1, call.read<uint32_t>(call.sp() + 0xc4));

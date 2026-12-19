@@ -1,6 +1,10 @@
 // TMB decompilation: pickup, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/Launcher.h"
+#include "records/ShellInfo.h"
+using tmb::decomp::records::Launcher;
+using tmb::decomp::records::ShellInfo;
 #include "records/hierhead.h"
 using tmb::decomp::records::hierhead;
 #include "records/TheGame.h"
@@ -1047,7 +1051,7 @@ TMB_ROUTINE(0x153e98, "InitPickupsAfter__7Pickups", calls, none)
     call.leave(s2, 0x250000);
     call.leave(s1, 0x250000);
     call.leave(s0, call.reg(a0) + 0x4c);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x19be8c)->pickupSlot0Cs);
 csSlot:
     if (call.reg64(v0) != 0)
     {
@@ -2884,7 +2888,7 @@ checkUnlock:
     call.leave(a1, call.reg(a1) + call.reg(v0));
     call.leave(v1, call.reg(v1) << 2);
     call.leave(a1, call.reg(a1) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(v0, as<ShellInfo>(call.reg(a1) - 0x1a1f0)->levelLocked[9]);
     call.leave64(v0, call.reg64(v0) ^ 0x1ull);
     if (call.reg64(a2) == 0)
         goto refuse;
@@ -3328,7 +3332,7 @@ byKind:
         return;
     }
 kindSlot0:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->weaponAmmo0);
+    call.leave(a0, as<Vehicle>(call.reg(s1))->weaponAmmo[0]);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 60);
     {
         const bool c = call.reg64(v0) == 0;
@@ -3341,7 +3345,7 @@ kindSlot0:
     call.leave(v1, call.read<uint32_t>(call.reg(v0)));
     call.leave(v1, call.reg(a0) + call.reg(v1));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 61);
-    as<Vehicle>(call.reg(s1))->weaponAmmo0 = call.reg(v1);
+    as<Vehicle>(call.reg(s1))->weaponAmmo[0] = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto taken;
     call.leave(v0, 0x3c);
@@ -3355,7 +3359,7 @@ kindWeapon:
     call.leave(v1, call.reg(s1) + 0x22c8);
     call.leave(a0, 7);
 weaponTotal:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1]);
     call.leave(a0, call.reg(a0) - 0x1);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(s0, call.reg(s0) + call.reg(v0));
@@ -3377,7 +3381,7 @@ weaponTotal:
 weaponAnimated:
     call.leave(v0, call.reg(s5) - 0x38f0);
 addWeapon:
-    call.leave(a0, as<Vehicle>(call.reg(s1))->weaponAmmo1);
+    call.leave(a0, as<Vehicle>(call.reg(s1))->weaponAmmo[1]);
     call.leave(v0, call.reg(s2) + call.reg(v0));
     call.leave(v1, 0x1e);
     call.leave(a1, call.read<uint32_t>(call.reg(v0)));
@@ -3412,9 +3416,9 @@ storeWeapon:
     if (call.reg64(s0) == 0)
         call.leave64(v0, 0);
     call.write<uint32_t>(call.sp(), call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<Launcher>(call.reg(v1) - 0x190)->weaponAmmo[3]);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    as<Launcher>(call.reg(v1) - 0x190)->weaponAmmo[3] = call.reg(v0);
     goto taken;
 kindSpecial:
     call.leave(v0, as<Vehicle>(call.reg(s1))->skillShotCharging);
@@ -3435,14 +3439,14 @@ kindSpecial:
         call.write<uint32_t>(call.sp(), 0);
         goto taken;
     }
-    call.leave(a1, as<Vehicle>(call.reg(s1))->weaponAmmo1);
+    call.leave(a1, as<Vehicle>(call.reg(s1))->weaponAmmo[1]);
     call.leave(s0, 0);
     call.leave(s5, 0x250000);
     call.leave(s4, call.reg(s1) + 0x22c4);
     call.leave(v1, call.reg(s1) + 0x22c8);
     call.leave(a0, 7);
 specialTotal:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1]);
     call.leave(a0, call.reg(a0) - 0x1);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(s0, call.reg(s0) + call.reg(v0));
@@ -3480,14 +3484,14 @@ specialFullMessage:
     if (static_cast<int64_t>(call.reg64(s0)) <= 0)
         goto notTaken;
     call.leave(a0, call.reg(s4) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v1, as<Launcher>(call.reg(a0) - 0x198)->weaponAmmo[5]);
     call.leave(v1, call.reg(v1) + call.reg(s0));
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
-    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    as<Launcher>(call.reg(a0) - 0x198)->weaponAmmo[5] = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto pickSpecial;
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    as<Launcher>(call.reg(a0) - 0x198)->weaponAmmo[5] = call.reg(v0);
 pickSpecial:
     call.leave(a1, sdata->game);
     call.leave(v0, 0x1b0000);
@@ -3521,7 +3525,7 @@ randomSpecial:
     if (call.callGuest(8, kMathfRand, kSpecialPicked)) return;
 specialPicked:
     call.leave(v0, call.reg(v0) + 0xb);
-    as<Vehicle>(call.reg(s1))->weaponVariant5 = call.reg(v0);
+    as<Vehicle>(call.reg(s1))->weaponVariant[5] = call.reg(v0);
     call.leave(v1, as<Vehicle>(call.reg(s1))->state);
     call.leave(v0, 1);
     {
@@ -3543,7 +3547,7 @@ countSpecial:
     call.leave(s0, 0);
     call.leave(a0, 7);
 specialCount:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, as<Launcher>(call.reg(v1) - 0x188)->weaponAmmo[1]);
     call.leave(a0, call.reg(a0) - 0x1);
     call.leave(v1, call.reg(v1) + 4);
     call.leave(s0, call.reg(s0) + call.reg(v0));

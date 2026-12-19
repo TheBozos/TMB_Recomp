@@ -114,7 +114,7 @@ TMB_ROUTINE(0x137210, "InitBeforeDbLoad__12HealthStands", calls, none)
         if (call.checkpoint(32, kLoop))
             return;
     }
-    call.write<uint32_t>(call.reg(s2), 0);
+    as<TheGame>(call.reg(s2) - 0x19e0c0)->healthStandCount = 0;
     call.close64(0x40, {{ra, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
     sdata->numHealthStands = 0;
 }
@@ -1354,7 +1354,7 @@ afterAddRadarSignal1:
             goto signalPrimed;
         }
     }
-    call.leave(a2, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a2, as<TheGame>(call.reg(s1) - 0x19e0d0)->healthStand0State);
     goto sound;
 inert:
     call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));

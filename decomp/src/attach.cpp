@@ -1,5 +1,7 @@
 // TMB decompilation: attach. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/Launcher.h"
+using tmb::decomp::records::Launcher;
 #include "records/hiergroup.h"
 #include "records/hierhead.h"
 #include "records/hierrotate.h"
@@ -147,7 +149,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
         call.leave(s1, 3);
         call.leave(s0, call.reg(s2) + 0x1a90);
         f[20] = 0;
-        call.write<uint32_t>(call.reg(s0), 0);
+        as<Vehicle>(call.reg(s0) - 0x1a90)->tire0Node = 0;
         break;
     case kTire:
         break;
@@ -504,7 +506,7 @@ checkKind7:
     call.leave(v0, call.reg(a0) >> 5);
     call.leave64(v0, call.reg64(v0) & 0x1ffcull);
     call.leave(v0, call.reg(s0) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2770, call.reg(a2));
+    as<Launcher>(call.reg(v0) + 0x2140)->weaponNode[0] = call.reg(a2);
     goto skip;
 checkFodder:
     {
@@ -659,7 +661,7 @@ checkKind13:
     call.leave64(v0, call.reg64(v0) & 0x3full);
     if (call.reg64(v0) == call.reg64(v1))
     {
-        as<Vehicle>(call.reg(s0))->weaponNode13 = call.reg(a2);
+        as<Vehicle>(call.reg(s0))->weaponNode[13] = call.reg(a2);
         goto done;
     }
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x10));

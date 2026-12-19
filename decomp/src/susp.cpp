@@ -1535,7 +1535,7 @@ L18853c:
 L18854c:
     if (call.reg64(v0) == call.reg64(s6))
     {
-        call.leave(a0, call.read<uint32_t>(call.reg(s0)));
+        call.leave(a0, as<Vehicle>(call.reg(s0) - 0x1b80)->tire1Node);
         goto L18856c;
     }
     f[14] = call.read<uint32_t>(0x4f9380); // 0.07f

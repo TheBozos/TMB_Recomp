@@ -1,6 +1,8 @@
 // TMB decompilation: hdlos, the line-of-sight queries against the world's hierarchy (their own stack, hdCurStack
 // and results beside hdhat's). Written by hand from the lifted routines; the traversal stays lifted.
 #include "symbols.h"
+#include "records/CameraLos.h"
+using tmb::decomp::records::CameraLos;
 #include "records/AnimChannelArray.h"
 #include "records/HierColPlane.h"
 #include "records/HierCollisionGrid.h"
@@ -399,7 +401,7 @@ anyHit:
 takeObject:
     call.leave64(v1, call.read<uint64_t>(call.reg(v1) - 0x780));
     call.leave(a0, sdata->hdResult_4fbedc);
-    call.write<uint64_t>(call.reg(a0), call.reg64(v1));
+    as<CameraLos>(call.reg(a0))->result00 = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 8));
     as<Camera>(call.reg(a0) - 0xe60)->los[0].result08 = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.reg(a1) + 0x10));
@@ -2398,7 +2400,7 @@ bspDone:
     call.leave(v0, sdata->losFirstHit);
     if (!bozo::fcond(ctx))
         goto checkFirstHit;
-    call.leave64(v0, call.read<uint64_t>(call.reg(a0)));
+    call.leave64(v0, as<CameraLos>(call.reg(a0))->result00);
     call.write<uint64_t>(call.reg(v1) - 0x780, call.reg64(v0));
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result08);
     call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
@@ -2421,7 +2423,7 @@ checkFirstHit:
         goto done;
     goto popNext;
 firstHit:
-    call.leave64(v0, call.read<uint64_t>(call.reg(a0)));
+    call.leave64(v0, as<CameraLos>(call.reg(a0))->result00);
     call.write<uint64_t>(call.reg(v1) - 0x780, call.reg64(v0));
     call.leave64(v1, as<Camera>(call.reg(a0) - 0xe60)->los[0].result08);
     call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));

@@ -50,50 +50,8 @@ namespace tmb::decomp::records
         uint32_t machineGunBarrelPaused;         // +0xec launcher +0xec; barrel animation paused once (FireMachineGun)
         uint32_t muzzleToggle;                   // +0xf0 launcher +0xf0; alternates left/right muzzle (InitWeapon, UpdateEnvWeapon turret)
         uint32_t megaGunsCheat;                  // +0xf4 launcher +0xf4; cheat code word (Save/RestorePlayerCodes, combos): MG damage doubled, homing
-        uint32_t weaponVariant0;                 // +0xf8 launcher +0xf8; variant of weapon kind 0 copied to Weapon +0x18 by CreateWeapon; machine gun (tank car fire shot 1)
-        uint32_t u_fc;                           // +0xfc
-        uint32_t weaponVariant2;                 // +0x100 launcher +0x100; variant of weapon kind 2 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant3;                 // +0x104 launcher +0x104; variant of weapon kind 3 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant4;                 // +0x108 launcher +0x108; variant of weapon kind 4 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant5;                 // +0x10c launcher +0x10c; variant of weapon kind 5 copied to Weapon +0x18 by CreateWeapon; skill weapon: 11 skill shot, 12 satellite, 13 zoomies
-        uint32_t weaponVariant6;                 // +0x110 launcher +0x110; variant of weapon kind 6 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant7;                 // +0x114 launcher +0x114; variant of weapon kind 7 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant8;                 // +0x118 launcher +0x118; variant of weapon kind 8 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant9;                 // +0x11c launcher +0x11c; variant of weapon kind 9 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant10;                // +0x120 launcher +0x120; variant of weapon kind 10 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant11;                // +0x124 launcher +0x124; variant of weapon kind 11 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant12;                // +0x128 launcher +0x128; variant of weapon kind 12 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant13;                // +0x12c launcher +0x12c; variant of weapon kind 13 copied to Weapon +0x18 by CreateWeapon; zoomie: 1 sweet tooth, 2 env turret
-        uint32_t weaponVariant14;                // +0x130 launcher +0x130; variant of weapon kind 14 copied to Weapon +0x18 by CreateWeapon; freeze missile (minion combo 1)
-        uint32_t weaponVariant15;                // +0x134 launcher +0x134; variant of weapon kind 15 copied to Weapon +0x18 by CreateWeapon; mine (combo 1 = double)
-        uint32_t weaponVariant16;                // +0x138 launcher +0x138; variant of weapon kind 16 copied to Weapon +0x18 by CreateWeapon; touched by FireCurrentWeapon
-        uint32_t weaponVariant17;                // +0x13c launcher +0x13c; variant of weapon kind 17 copied to Weapon +0x18 by CreateWeapon; charger missile (1 = fully charged)
-        uint32_t weaponVariant18;                // +0x140 launcher +0x140; variant of weapon kind 18 copied to Weapon +0x18 by CreateWeapon; spike: 0 SPIKE, 1 SPIKE_RAM, else SPIKE_TURBO (taxi)
-        uint32_t weaponVariant19;                // +0x144 launcher +0x144; variant of weapon kind 19 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant20;                // +0x148 launcher +0x148; variant of weapon kind 20 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant21;                // +0x14c launcher +0x14c; variant of weapon kind 21 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant22;                // +0x150 launcher +0x150; variant of weapon kind 22 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant23;                // +0x154 launcher +0x154; variant of weapon kind 23 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant24;                // +0x158 launcher +0x158; variant of weapon kind 24 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant25;                // +0x15c launcher +0x15c; variant of weapon kind 25 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant26;                // +0x160 launcher +0x160; variant of weapon kind 26 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant27;                // +0x164 launcher +0x164; variant of weapon kind 27 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant28;                // +0x168 launcher +0x168; variant of weapon kind 28 copied to Weapon +0x18 by CreateWeapon; rock index (dump special)
-        uint32_t weaponVariant29;                // +0x16c launcher +0x16c; variant of weapon kind 29 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant30;                // +0x170 launcher +0x170; variant of weapon kind 30 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant31;                // +0x174 launcher +0x174; variant of weapon kind 31 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant32;                // +0x178 launcher +0x178; variant of weapon kind 32 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant33;                // +0x17c launcher +0x17c; variant of weapon kind 33 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponVariant34;                // +0x180 launcher +0x180; variant of weapon kind 34 copied to Weapon +0x18 by CreateWeapon
-        uint32_t weaponAmmo0;                    // +0x184 launcher +0x184; ammo of weapon 0: machine gun boost rounds (pickup 0, 30 refill, halves MG delay)
-        uint32_t weaponAmmo1;                    // +0x188 launcher +0x188; ammo of weapon 1: special
-        uint32_t weaponAmmo2;                    // +0x18c launcher +0x18c; ammo of weapon 2: fire missiles
-        uint32_t weaponAmmo3;                    // +0x190 launcher +0x190; ammo of weapon 3: homing missiles
-        uint32_t weaponAmmo4;                    // +0x194 launcher +0x194; ammo of weapon 4: gas cans
-        uint32_t weaponAmmo5;                    // +0x198 launcher +0x198; ammo of weapon 5: skill weapon (+0x224c type)
-        uint32_t weaponAmmo6;                    // +0x19c launcher +0x19c; ammo of weapon 6: power missiles
-        uint32_t weaponAmmo7;                    // +0x1a0 launcher +0x1a0; ammo of weapon 7: ricochet bombs
-        uint32_t weaponAmmo8;                    // +0x1a4 launcher +0x1a4; ammo of weapon 8: environment attack
+        uint32_t weaponVariant[35];              // +0xf8
+        uint32_t weaponAmmo[9];                  // +0x184
         uint8_t pad2[0x68];
         uint32_t disabled;                       // +0x210 launcher +0x210; set: fire input, StartAnimation, reticles skipped; cleared by InitLauncher
         uint32_t skillShotCharging;              // +0x214 launcher +0x214; skill shot reticle up (first press), FireCurrentWeapon
@@ -154,41 +112,7 @@ namespace tmb::decomp::records
         uint32_t salvoStamp;                     // +0x3c4 launcher +0x3c4; timerGetCurTics of the last salvo, matched to Weapon +0x20 by RockHD/SkillHD
         uint32_t salvoHits;                      // +0x3c8 launcher +0x3c8; hits of that salvo (SkillHD/RockHD count up)
         uint8_t pad13[0x264];
-        uint32_t weaponNode0;                    // +0x630 launcher +0x630; model node of weapon mapping 0 (attachAdd kind 7 table)
-        uint32_t weaponNode1;                    // +0x634 launcher +0x634; model node of weapon mapping 1 (attachAdd kind 7 table)
-        uint32_t weaponNode2;                    // +0x638 launcher +0x638; model node of weapon mapping 2 (attachAdd kind 7 table)
-        uint32_t weaponNode3;                    // +0x63c launcher +0x63c; model node of weapon mapping 3 (attachAdd kind 7 table)
-        uint32_t weaponNode4;                    // +0x640 launcher +0x640; model node of weapon mapping 4 (attachAdd kind 7 table)
-        uint32_t weaponNode5;                    // +0x644 launcher +0x644; model node of weapon mapping 5 (attachAdd kind 7 table)
-        uint32_t weaponNode6;                    // +0x648 launcher +0x648; model node of weapon mapping 6 (attachAdd kind 7 table)
-        uint32_t weaponNode7;                    // +0x64c launcher +0x64c; model node of weapon mapping 7 (attachAdd kind 7 table)
-        uint32_t weaponNode8;                    // +0x650 launcher +0x650; model node of weapon mapping 8 (attachAdd kind 7 table)
-        uint32_t weaponNode9;                    // +0x654 launcher +0x654; model node of weapon mapping 9 (attachAdd kind 7 table)
-        uint32_t weaponNode10;                   // +0x658 launcher +0x658; model node of weapon mapping 10 (attachAdd kind 7 table)
-        uint32_t weaponNode11;                   // +0x65c launcher +0x65c; model node of weapon mapping 11 (attachAdd kind 7 table)
-        uint32_t weaponNode12;                   // +0x660 launcher +0x660; model node of weapon mapping 12 (attachAdd kind 7 table)
-        uint32_t weaponNode13;                   // +0x664 launcher +0x664; model node of weapon mapping 13 (attachAdd kind 7 table); shown for skill 13 (StartAnimation)
-        uint32_t weaponNode14;                   // +0x668 launcher +0x668; model node of weapon mapping 14 (attachAdd kind 7 table)
-        uint32_t weaponNode15;                   // +0x66c launcher +0x66c; model node of weapon mapping 15 (attachAdd kind 7 table)
-        uint32_t weaponNode16;                   // +0x670 launcher +0x670; model node of weapon mapping 16 (attachAdd kind 7 table)
-        uint32_t weaponNode17;                   // +0x674 launcher +0x674; model node of weapon mapping 17 (attachAdd kind 7 table)
-        uint32_t weaponNode18;                   // +0x678 launcher +0x678; model node of weapon mapping 18 (attachAdd kind 7 table)
-        uint32_t weaponNode19;                   // +0x67c launcher +0x67c; model node of weapon mapping 19 (attachAdd kind 7 table)
-        uint32_t weaponNode20;                   // +0x680 launcher +0x680; model node of weapon mapping 20 (attachAdd kind 7 table)
-        uint32_t weaponNode21;                   // +0x684 launcher +0x684; model node of weapon mapping 21 (attachAdd kind 7 table)
-        uint32_t weaponNode22;                   // +0x688 launcher +0x688; model node of weapon mapping 22 (attachAdd kind 7 table)
-        uint32_t weaponNode23;                   // +0x68c launcher +0x68c; model node of weapon mapping 23 (attachAdd kind 7 table)
-        uint32_t weaponNode24;                   // +0x690 launcher +0x690; model node of weapon mapping 24 (attachAdd kind 7 table)
-        uint32_t weaponNode25;                   // +0x694 launcher +0x694; model node of weapon mapping 25 (attachAdd kind 7 table)
-        uint32_t weaponNode26;                   // +0x698 launcher +0x698; model node of weapon mapping 26 (attachAdd kind 7 table)
-        uint32_t weaponNode27;                   // +0x69c launcher +0x69c; model node of weapon mapping 27 (attachAdd kind 7 table)
-        uint32_t weaponNode28;                   // +0x6a0 launcher +0x6a0; model node of weapon mapping 28 (attachAdd kind 7 table)
-        uint32_t weaponNode29;                   // +0x6a4 launcher +0x6a4; model node of weapon mapping 29 (attachAdd kind 7 table)
-        uint32_t weaponNode30;                   // +0x6a8 launcher +0x6a8; model node of weapon mapping 30 (attachAdd kind 7 table)
-        uint32_t weaponNode31;                   // +0x6ac launcher +0x6ac; model node of weapon mapping 31 (attachAdd kind 7 table)
-        uint32_t weaponNode32;                   // +0x6b0 launcher +0x6b0; model node of weapon mapping 32 (attachAdd kind 7 table)
-        uint32_t weaponNode33;                   // +0x6b4 launcher +0x6b4; model node of weapon mapping 33 (attachAdd kind 7 table)
-        uint32_t weaponNode34;                   // +0x6b8 launcher +0x6b8; model node of weapon mapping 34 (attachAdd kind 7 table)
+        uint32_t weaponNode[35];                 // +0x630
         uint32_t specialFx;                      // +0x6bc launcher +0x6bc; particle fx (flame), -1 none, killed by UpdateSpecial/freeze
         uint32_t specialHitFx;                   // +0x6c0 launcher +0x6c0; particle fx at the flame hit, -1 none
         uint32_t warningShots;                   // +0x6c4 launcher +0x6c4; set: GetLockOn makes warning shots; copied to Weapon +0x34 (aiSetAggressiveness)
@@ -297,50 +221,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(Launcher, machineGunBarrelPaused) == 0xec);
     static_assert(offsetof(Launcher, muzzleToggle) == 0xf0);
     static_assert(offsetof(Launcher, megaGunsCheat) == 0xf4);
-    static_assert(offsetof(Launcher, weaponVariant0) == 0xf8);
-    static_assert(offsetof(Launcher, u_fc) == 0xfc);
-    static_assert(offsetof(Launcher, weaponVariant2) == 0x100);
-    static_assert(offsetof(Launcher, weaponVariant3) == 0x104);
-    static_assert(offsetof(Launcher, weaponVariant4) == 0x108);
-    static_assert(offsetof(Launcher, weaponVariant5) == 0x10c);
-    static_assert(offsetof(Launcher, weaponVariant6) == 0x110);
-    static_assert(offsetof(Launcher, weaponVariant7) == 0x114);
-    static_assert(offsetof(Launcher, weaponVariant8) == 0x118);
-    static_assert(offsetof(Launcher, weaponVariant9) == 0x11c);
-    static_assert(offsetof(Launcher, weaponVariant10) == 0x120);
-    static_assert(offsetof(Launcher, weaponVariant11) == 0x124);
-    static_assert(offsetof(Launcher, weaponVariant12) == 0x128);
-    static_assert(offsetof(Launcher, weaponVariant13) == 0x12c);
-    static_assert(offsetof(Launcher, weaponVariant14) == 0x130);
-    static_assert(offsetof(Launcher, weaponVariant15) == 0x134);
-    static_assert(offsetof(Launcher, weaponVariant16) == 0x138);
-    static_assert(offsetof(Launcher, weaponVariant17) == 0x13c);
-    static_assert(offsetof(Launcher, weaponVariant18) == 0x140);
-    static_assert(offsetof(Launcher, weaponVariant19) == 0x144);
-    static_assert(offsetof(Launcher, weaponVariant20) == 0x148);
-    static_assert(offsetof(Launcher, weaponVariant21) == 0x14c);
-    static_assert(offsetof(Launcher, weaponVariant22) == 0x150);
-    static_assert(offsetof(Launcher, weaponVariant23) == 0x154);
-    static_assert(offsetof(Launcher, weaponVariant24) == 0x158);
-    static_assert(offsetof(Launcher, weaponVariant25) == 0x15c);
-    static_assert(offsetof(Launcher, weaponVariant26) == 0x160);
-    static_assert(offsetof(Launcher, weaponVariant27) == 0x164);
-    static_assert(offsetof(Launcher, weaponVariant28) == 0x168);
-    static_assert(offsetof(Launcher, weaponVariant29) == 0x16c);
-    static_assert(offsetof(Launcher, weaponVariant30) == 0x170);
-    static_assert(offsetof(Launcher, weaponVariant31) == 0x174);
-    static_assert(offsetof(Launcher, weaponVariant32) == 0x178);
-    static_assert(offsetof(Launcher, weaponVariant33) == 0x17c);
-    static_assert(offsetof(Launcher, weaponVariant34) == 0x180);
-    static_assert(offsetof(Launcher, weaponAmmo0) == 0x184);
-    static_assert(offsetof(Launcher, weaponAmmo1) == 0x188);
-    static_assert(offsetof(Launcher, weaponAmmo2) == 0x18c);
-    static_assert(offsetof(Launcher, weaponAmmo3) == 0x190);
-    static_assert(offsetof(Launcher, weaponAmmo4) == 0x194);
-    static_assert(offsetof(Launcher, weaponAmmo5) == 0x198);
-    static_assert(offsetof(Launcher, weaponAmmo6) == 0x19c);
-    static_assert(offsetof(Launcher, weaponAmmo7) == 0x1a0);
-    static_assert(offsetof(Launcher, weaponAmmo8) == 0x1a4);
+    static_assert(offsetof(Launcher, weaponVariant) == 0xf8);
+    static_assert(offsetof(Launcher, weaponAmmo) == 0x184);
     static_assert(offsetof(Launcher, disabled) == 0x210);
     static_assert(offsetof(Launcher, skillShotCharging) == 0x214);
     static_assert(offsetof(Launcher, skillReticleTimer) == 0x218);
@@ -389,41 +271,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Launcher, shadowWeapon) == 0x390);
     static_assert(offsetof(Launcher, salvoStamp) == 0x3c4);
     static_assert(offsetof(Launcher, salvoHits) == 0x3c8);
-    static_assert(offsetof(Launcher, weaponNode0) == 0x630);
-    static_assert(offsetof(Launcher, weaponNode1) == 0x634);
-    static_assert(offsetof(Launcher, weaponNode2) == 0x638);
-    static_assert(offsetof(Launcher, weaponNode3) == 0x63c);
-    static_assert(offsetof(Launcher, weaponNode4) == 0x640);
-    static_assert(offsetof(Launcher, weaponNode5) == 0x644);
-    static_assert(offsetof(Launcher, weaponNode6) == 0x648);
-    static_assert(offsetof(Launcher, weaponNode7) == 0x64c);
-    static_assert(offsetof(Launcher, weaponNode8) == 0x650);
-    static_assert(offsetof(Launcher, weaponNode9) == 0x654);
-    static_assert(offsetof(Launcher, weaponNode10) == 0x658);
-    static_assert(offsetof(Launcher, weaponNode11) == 0x65c);
-    static_assert(offsetof(Launcher, weaponNode12) == 0x660);
-    static_assert(offsetof(Launcher, weaponNode13) == 0x664);
-    static_assert(offsetof(Launcher, weaponNode14) == 0x668);
-    static_assert(offsetof(Launcher, weaponNode15) == 0x66c);
-    static_assert(offsetof(Launcher, weaponNode16) == 0x670);
-    static_assert(offsetof(Launcher, weaponNode17) == 0x674);
-    static_assert(offsetof(Launcher, weaponNode18) == 0x678);
-    static_assert(offsetof(Launcher, weaponNode19) == 0x67c);
-    static_assert(offsetof(Launcher, weaponNode20) == 0x680);
-    static_assert(offsetof(Launcher, weaponNode21) == 0x684);
-    static_assert(offsetof(Launcher, weaponNode22) == 0x688);
-    static_assert(offsetof(Launcher, weaponNode23) == 0x68c);
-    static_assert(offsetof(Launcher, weaponNode24) == 0x690);
-    static_assert(offsetof(Launcher, weaponNode25) == 0x694);
-    static_assert(offsetof(Launcher, weaponNode26) == 0x698);
-    static_assert(offsetof(Launcher, weaponNode27) == 0x69c);
-    static_assert(offsetof(Launcher, weaponNode28) == 0x6a0);
-    static_assert(offsetof(Launcher, weaponNode29) == 0x6a4);
-    static_assert(offsetof(Launcher, weaponNode30) == 0x6a8);
-    static_assert(offsetof(Launcher, weaponNode31) == 0x6ac);
-    static_assert(offsetof(Launcher, weaponNode32) == 0x6b0);
-    static_assert(offsetof(Launcher, weaponNode33) == 0x6b4);
-    static_assert(offsetof(Launcher, weaponNode34) == 0x6b8);
+    static_assert(offsetof(Launcher, weaponNode) == 0x630);
     static_assert(offsetof(Launcher, specialFx) == 0x6bc);
     static_assert(offsetof(Launcher, specialHitFx) == 0x6c0);
     static_assert(offsetof(Launcher, warningShots) == 0x6c4);

@@ -5,7 +5,7 @@ window
 member 0 Vehicle 8 vehicles
 member 1466d0 Driver 8 drivers
 member 190cc0 Weapon 32 weapons
-member 1a63a0 AttractPed 9 attractPeds
+member 1a63a0 AttractPed 96 attractPeds
 member 1aa250 Helicopter 3 helicopters
 member 1abe50 Hud 4 huds
 member 140a00 Combo 4 combos
@@ -91,10 +91,6 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 19bbc0 uint32_t halDebrisNode Weapons +0xafa0: node blown as debris by CreateWeaponFx (type 0x17, HAL)
 19bbc4 uint32_t reticleShapeNode Weapons +0xafa4: model of the first reticle shapes (InitWeaponsAfter)
 19bbf8 uint32_t specialMarkerNode Weapons +0xafd8: node of the HUD's special marker cs (Hud::InitAfterDbLoad)
-19bbfc uint32_t reticleSlot0Node Weapons +0xafdc: reticle slot 0 shape model (InitWeaponsAfter)
-19bc00 uint32_t reticleSlot1Node Weapons +0xafe0: reticle slot 1 shape model
-19bc04 uint32_t reticleSlot2Node Weapons +0xafe4: reticle slot 2 shape model
-19bc08 uint32_t reticleSlot3Node Weapons +0xafe8: reticle slot 3 shape model
 19bc2c uint32_t reticleShape3Node Weapons +0xb00c: model of the third reticle shapes (InitWeaponsAfter)
 19bc50 uint32_t spectreLockOnNode Weapons +0xb030: node of the HUD's spectre lock-on cs (Hud::InitAfterDbLoad)
 19be8c uint32_t pickupSlot0Cs Pickups (at +0x19be40) +0x4c: slot 0's cs (slots 12 bytes from +0x44)
@@ -152,10 +148,6 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 1ab410 uint32_t fleeSpotCount flee spots +0x640: spots in use
 1ae650 uint32_t gameMode game mode (aiInit, dbProcInteractive, CleanUpVehicles...)
 1ae654 uint32_t difficulty difficulty 0..2 (uiDifficulty; AI aggressiveness, health stand charges)
-1ae658 uint32_t controls0 player 1 controller configuration (uiControls[0])
-1ae65c uint32_t controls1 player 2 controller configuration (uiControls[1])
-1ae660 uint32_t controls2 player 3 controller configuration (uiControls[2])
-1ae664 uint32_t controls3 player 4 controller configuration (uiControls[3])
 1ae668 uint32_t mono mono sound (uiMono)
 1ae670 uint32_t debris0Active DebrisStuff (at +0x1ae670): Debris 0 (0xb20 bytes each, 5) +0 in use
 1af190 uint32_t debris1Active Debris 1 +0: in use
@@ -192,14 +184,6 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 1b3fe0 uint32_t playerCruiseGroup0 (int32_t) player 0's attractor group (array +0x1b3fe0[player], stride 4); gamePickCruiseZone
 1b3ff0 uint32_t aiAggressiveness (int32_t) AI aggressiveness by level (InitAfterDbLoad, table 0x4e5370); aiPickWeapon, vehicleTakeHit
 1b3ff4 uint32_t levelLoading 1 from InitBeforeDbLoad until shell main clears it after initAfterDbLoad; InitLauncher
-1b3ff8 uint32_t sniperPoint0 (int32_t) sniper point table (+0x1b3ff8[i], stride 4, up to 9); gameSniperPointsInit
-1b3ffc uint32_t sniperPoint1 (int32_t) sniper point table [1]
-1b4000 uint32_t sniperPoint2 (int32_t) sniper point table [2]
-1b4004 uint32_t sniperPoint3 (int32_t) sniper point table [3]
-1b4008 uint32_t sniperPoint4 (int32_t) sniper point table [4]
-1b400c uint32_t sniperPoint5 (int32_t) sniper point table [5]
-1b4010 uint32_t sniperPoint6 (int32_t) sniper point table [6]
-1b4014 uint32_t sniperPoint7 (int32_t) sniper point table [7]
 1b4020 uint32_t sniperPointCount (int32_t) sniper points in the table (gameSniperPointsInit, gameGetNewSniperPoint)
 1b4024 uint32_t sniperPointIndex (int32_t) current sniper point (gameGetNewSniperPoint)
 1b4028 uint32_t returningToShell set with rtReturnToShell (gameCheckPlayerHealth, gameUpdateAIFlags); Update skips play
@@ -208,3 +192,9 @@ member 1b3bb0 CarRevealSound 1 carRevealSound
 1b403c uint32_t aiHealthRatioValid aiHealthRatio in use (gameUpdateAIFlags); aiCheckMachineGuns
 1b4160 uint32_t vehicleLightsOn headlights/brake lights on (night TOD, rain, stadium); vehicleUpdateBrakeLight
 1b4164 uint32_t firstFramePending InitAfterDbLoad sets 1; Update runs gameInitFirstFrame, which clears it
+# reticleSlotNode[4] at +0x19bbfc: Weapons +0xafdc: reticle slot 0 shape model (InitWeaponsAfter)
+# controls[4] at +0x1ae658: player 1 controller configuration (uiControls[0])
+# sniperPoint[8] at +0x1b3ff8: (int32_t) sniper point table (+0x1b3ff8[i], stride 4, up to 9); gameSniperPointsInit
+array 19bbfc uint32_t reticleSlotNode 4
+array 1ae658 uint32_t controls 4
+array 1b3ff8 uint32_t sniperPoint 8

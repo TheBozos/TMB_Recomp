@@ -1,5 +1,9 @@
 // TMB decompilation: tmmemcard. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/TwistedMemoryCard.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TwistedMemoryCard;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -61,7 +65,7 @@ namespace
             [[fallthrough]];
         case 1:
             call.leave(s1, 1);
-            call.write<uint32_t>(call.reg(s0), call.reg(v0));
+            as<TwistedMemoryCard>(call.reg(s0))->result = call.reg(v0);
             call.move(a0, s0);
             call.leave(a1, 0);
             if (call.callGuest(8, memo_kGetCardInfo, l.info1))

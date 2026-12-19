@@ -10476,7 +10476,7 @@ drivingModeReset:
         if (c)
             goto noHunt;
     }
-    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(v1, as<TheGame>(call.reg(s1) - 0x1b28b0)->player0Vehicle);
     call.leave(v0, call.reg(s5) + call.reg(v0));
     call.leave(a0, as<Vehicle>(call.reg(v1))->driver);
     call.leave(a1, as<TheGame>(call.reg(v0) - 0x1b28b0)->player0Vehicle);

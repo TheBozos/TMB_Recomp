@@ -2,6 +2,8 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end) and the box tests written by
 // hand.
 #include "symbols.h"
+#include "records/Vehicle.h"
+using tmb::decomp::records::Vehicle;
 #include "records/TerrainCell.h"
 #include "records/terraincontext.h"
 #include "records/terrainnode.h"
@@ -1885,7 +1887,7 @@ material:
         call.move(v0, s2);
         return finish();
     }
-    call.write<uint8_t>(call.reg(s0) + 0x31, 0);
+    as<Vehicle>(call.reg(s0) - 0x1190)->hitResults[26].csHit = 0;
     if (call.reg64(s2) == call.reg64(v0))
     {
         const uint32_t stack = call.sp(), result = call.reg(s0);
@@ -1908,8 +1910,8 @@ material:
         goto normal;
     }
     call.leave(v0, 1);
-    call.write<uint8_t>(call.reg(s0) + 0x33, static_cast<uint8_t>(call.reg(s2)));
-    call.write<uint8_t>(call.reg(s0) + 0x32, 1);
+    as<Vehicle>(call.reg(s0) - 0x1190)->hitResults[26].volumeKind = static_cast<uint8_t>(call.reg(s2));
+    as<Vehicle>(call.reg(s0) - 0x1190)->hitResults[26].terrainHit = 1;
     if (call.callGuest(8, kGetHATflat, kFlat))
         return;
 flat:

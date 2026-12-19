@@ -149,7 +149,7 @@ TMB_ROUTINE(0x108350, "attachInit__7Vehicle", calls, none)
         call.leave(s1, 3);
         call.leave(s0, call.reg(s2) + 0x1a90);
         f[20] = 0;
-        as<Vehicle>(call.reg(s0) - 0x1a90)->tire0Node = 0;
+        as<Vehicle>(call.reg(s0) - 0x1a90)->tires[0].node = 0;
         break;
     case kTire:
         break;

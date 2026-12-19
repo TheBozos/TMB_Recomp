@@ -1240,24 +1240,24 @@ level0:
 done:
     return;
 level1:
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0X;
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].x;
     f[0] = call.read<uint32_t>(0x4f7284); // -835.0f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Y;
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].y;
     call.leave(at, 0xc3900000); // -288.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Z;
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].z;
     call.leave(at, 0x42480000); // 50.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Width;
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].width;
     f[0] = call.read<uint32_t>(0x4f7288); // 395.0f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     return;
@@ -1374,25 +1374,25 @@ level6:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     return;
 level8:
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0X;
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].x;
     call.leave(at, 0x44160000); // 600.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Y;
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].y;
     call.leave(at, 0xc3c80000); // -400.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Z;
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].z;
     call.leave(at, 0x44020000); // 520.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Width;
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroups[0].width;
     call.leave(at, 0x43960000); // 300.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));

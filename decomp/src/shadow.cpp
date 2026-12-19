@@ -622,13 +622,13 @@ checkPlayer:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->rolledOver)));
     if (call.reg64(v0) != 0)
         goto vertices;
-    f[0] = as<Vehicle>(call.reg(s0))->tire2NormalZ;
+    f[0] = as<Vehicle>(call.reg(s0))->tires[2].normalZ;
     call.leave(at, 0x3f800000); // 1.0f
     f[20] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
     if (!bozo::fcond(ctx))
         goto vertices;
-    f[0] = as<Vehicle>(call.reg(s0))->tire3NormalZ;
+    f[0] = as<Vehicle>(call.reg(s0))->tires[3].normalZ;
     bozo::fcompare(ctx, bozo::ps2f::le(f[20], f[0]));
     call.leave(a0, call.reg(s0) + 0x1d0);
     if (!bozo::fcond(ctx))

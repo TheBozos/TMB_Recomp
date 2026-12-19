@@ -1490,7 +1490,7 @@ markResult:
     call.leave(v1, sdata->hdResult_4fbe88);
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint8_t>(call.reg(v0) + 0x31, call.reg(a0));
+    as<Vehicle>(call.reg(v0) - 0xb10)->hitResults[0].csHit = call.reg(a0);
     call.leave(a3, sdata->hdCsPtIndex);
     call.leave(a2, sdata->hdResult_4fbe88);
     call.leave(v0, call.reg(a3) << 6);
@@ -1514,7 +1514,7 @@ push:
     call.leave(a2, call.reg(v0) + 0x10);
     call.move(a0, s6);
     call.move(a1, s0);
-    call.write<uint32_t>(call.reg(v0) + 0x24, f[0]);
+    as<Vehicle>(call.reg(v0) - 0xb10)->hitResults[0].depth = f[0];
     if (call.callGuest(8, kTransform, kNormalTurned)) return;
 normalTurned:
     f[1] = call.read<uint32_t>(call.reg(s1));
@@ -1579,17 +1579,17 @@ fromStack:
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
     call.leave64(v1, call.reg64(v1) & 0x3fffull);
-    call.write<uint16_t>(call.reg(a0) + 0x2e, call.reg(v1));
+    as<Vehicle>(call.reg(a0) - 0xb10)->hitResults[0].surface = call.reg(v1);
     call.leave64(v0, call.read<uint64_t>(call.reg(a1) + 0x28));
     call.leave64(v0, call.reg64(v0) << 16);
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
-    call.write<uint16_t>(call.reg(a0) + 0x2c, call.reg(v0));
+    as<Vehicle>(call.reg(a0) - 0xb10)->hitResults[0].handle = call.reg(v0);
 kind:
     call.leave(v1, call.read<uint8_t>((call.reg(s2) + 6)));
     call.leave(v0, call.reg(a3) << 6);
     call.leave(v0, call.reg(v0) + call.reg(a2));
-    call.write<uint8_t>(call.reg(v0) + 0x33, call.reg(v1));
+    as<Vehicle>(call.reg(v0) - 0xb10)->hitResults[0].volumeKind = call.reg(v1);
     return finish();
 }
 TMB_RESUMES(0x1cba48, 0x1cbac0u, 0x1cbbc8u, 0x1cbc1cu, 0x1cbc2cu, 0x1cbc48u);
@@ -2035,7 +2035,7 @@ hat:
     call.leave(v0, sdata->hdResult_4fbe88);
     f[0] = 0;
     call.leave(v1, call.reg(s2) + call.reg(v0));
-    f[1] = call.read<uint32_t>(call.reg(v1) + 0x24);
+    f[1] = as<Vehicle>(call.reg(v1) - 0x1190)->hitResults[26].depth;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -2052,9 +2052,9 @@ hat:
     call.leave(v0, sdata->hdResult_4fbe88);
     call.leave(v0, call.reg(s2) + call.reg(v0));
 negate:
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x24);
+    f[0] = as<Vehicle>(call.reg(v0) - 0x1190)->hitResults[26].depth;
     f[0] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.reg(v0) + 0x24, f[0]);
+    as<Vehicle>(call.reg(v0) - 0x1190)->hitResults[26].depth = f[0];
 hatDebug:
     call.leave(v1, sdata->printDebug);
     call.leave(v0, sdata->hdResult_4fbe88);
@@ -3191,7 +3191,7 @@ tested:
     }
     call.leave(a0, 1);
     call.leave(v0, call.reg(s5) + call.reg(v0));
-    call.write<uint8_t>(call.reg(v0) + 0x34, call.reg(a0));
+    as<Vehicle>(call.reg(v0) - 0x1150)->hitResults[25].testPass = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(a0)));
     call.leave(v1, sdata->printDebug);
     call.leave(v0, sdata->hdCsTestPts_4fbe78);
     if (call.reg64(v1) == 0)
@@ -3207,13 +3207,13 @@ mirror:
     call.move(a2, s2);
     call.leave(a0, sdata->hdPrevMat_4fbe84);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x70);
+    f[0] = as<Vehicle>(call.reg(v0) - 0x910)->testPoints[25].x;
     f[0] = f[0] ^ 0x80000000;
     call.write<uint32_t>(call.sp() + 0x20, f[0]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x74);
+    f[1] = as<Vehicle>(call.reg(v0) - 0x910)->testPoints[25].y;
     f[1] = f[1] ^ 0x80000000;
     call.write<uint32_t>(call.sp() + 0x24, f[1]);
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x78);
+    f[0] = as<Vehicle>(call.reg(v0) - 0x910)->testPoints[25].z;
     call.write<uint32_t>(call.sp() + 0x28, f[0]);
     if (call.callGuest(8, kTransform, kMirrorTurned)) return;
 mirrorTurned:
@@ -3318,7 +3318,7 @@ dot:
     call.leave(v1, sdata->printDebug);
     call.leave(v0, call.reg(s5) + call.reg(a2));
     f[12] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.reg(v0) + 0x24, f[12]);
+    as<Vehicle>(call.reg(v0) - 0x1150)->hitResults[25].depth = f[12];
     if (call.reg64(v1) == 0)
         goto depthKept;
     call.leave(at, 0x41200000); // 10.0f
@@ -3338,7 +3338,7 @@ depthPrinted:
     call.leave(v0, call.reg(s5) + call.reg(a2));
 depthKept:
     f[1] = 0;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x24);
+    f[0] = as<Vehicle>(call.reg(v0) - 0x1150)->hitResults[25].depth;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v1, 0x520000);
     if (!bozo::fcond(ctx))
@@ -3398,16 +3398,16 @@ fromStack:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave(a0, call.reg(fp) + call.reg(a2));
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
-    call.write<uint16_t>(call.reg(a0) + 0x2e, call.reg(v0));
+    as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].surface = call.reg(v0);
     call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 0x28));
     call.leave64(v1, call.reg64(v1) << 16);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
 lowBits:
     call.leave64(v1, call.reg64(v1) & 0x7ffull);
-    call.write<uint16_t>(call.reg(a0) + 0x2c, call.reg(v1));
+    as<Vehicle>(call.reg(a0) - 0x1150)->hitResults[25].handle = call.reg(v1);
     call.leave(v1, call.read<uint8_t>((call.sp() + 0x6e)));
     call.leave(v0, call.reg(s5) + call.reg(a2));
-    call.write<uint8_t>(call.reg(v0) + 0x33, call.reg(v1));
+    as<Vehicle>(call.reg(v0) - 0x1150)->hitResults[25].volumeKind = call.reg(v1);
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x130));
 skip:
@@ -4122,7 +4122,7 @@ record:
     call.leave(v1, sdata->hdResult_4fbe88);
     call.leave(v0, call.reg(v0) << 6);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint8_t>(call.reg(v0) + 0x31, call.reg(a1));
+    as<Vehicle>(call.reg(v0) - 0x1150)->hitResults[25].csHit = call.reg(a1);
     call.leave(a3, sdata->hdCsPtIndex);
     call.leave(a2, sdata->hdResult_4fbe88);
     call.leave(v0, call.reg(a3) << 6);
@@ -4142,7 +4142,7 @@ depth:
     f[0] = call.read<uint32_t>(call.reg(v0));
     call.leave(a0, sdata->printDebug);
     f[12] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.reg(v1) + 0x24, f[12]);
+    as<Vehicle>(call.reg(v1) - 0x1150)->hitResults[25].depth = f[12];
     if (call.reg64(a0) == 0)
         goto transform;
     call.leave(at, 0x41200000); // 10.0f
@@ -4239,12 +4239,12 @@ stackIds:
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
     call.leave64(v1, call.reg64(v1) & 0x3fffull);
-    call.write<uint16_t>(call.reg(a1) + 0x2e, call.reg(v1));
+    as<Vehicle>(call.reg(a1) - 0x1150)->hitResults[25].surface = call.reg(v1);
     call.leave64(a0, call.read<uint64_t>(call.reg(v0) + 0x28));
     call.leave64(a0, call.reg64(a0) << 16);
     call.leave64(a0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(a0)) >> 32));
     call.leave64(a0, call.reg64(a0) & 0x7ffull);
-    call.write<uint16_t>(call.reg(a1) + 0x2c, call.reg(a0));
+    as<Vehicle>(call.reg(a1) - 0x1150)->hitResults[25].handle = call.reg(a0);
 volumeByte:
     call.leave(v1, call.read<uint8_t>((call.reg(vol) + 6)));
     call.leave(v0, call.reg(a3) << 6);
@@ -4262,7 +4262,7 @@ volumeByte:
     f[22] = call.read<uint32_t>(call.sp() + 0x200);
     f[21] = call.read<uint32_t>(call.sp() + 0x1f8);
     f[20] = call.read<uint32_t>(call.sp() + 0x1f0);
-    call.write<uint8_t>(call.reg(v0) + 0x33, call.reg(v1));
+    as<Vehicle>(call.reg(v0) - 0x1150)->hitResults[25].volumeKind = call.reg(v1);
     call.leave(sp, call.sp() + 0x210);
     return;
 }
@@ -5221,7 +5221,7 @@ tireTested:
     }
     call.leave(v1, 1);
     call.leave(v0, call.reg(s2) + call.reg(v0));
-    call.write<uint8_t>(call.reg(v0) + 0x34, call.reg(v1));
+    as<Vehicle>(call.reg(v0) - 0xb50)->hitResults[1].testPass = std::bit_cast<int8_t>(static_cast<uint8_t>(call.reg(v1)));
     call.leave(v1, sdata->printDebug);
     if (call.reg64(v1) == 0)
         goto puntPrinted;
@@ -5331,7 +5331,7 @@ tireDepth:
     call.leave(v0, call.reg(s4) + call.reg(a2));
     f[0] = f[0] ^ 0x80000000;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[2]));
-    call.write<uint32_t>(call.reg(v0) + 0x24, f[0]);
+    as<Vehicle>(call.reg(v0) - 0xb10)->hitResults[0].depth = f[0];
     if (!bozo::fcond(ctx))
         goto tireHitNormal;
     call.write<uint8_t>(call.reg(v0) + 0x30, 0);
@@ -5394,16 +5394,16 @@ codeFromStack:
     call.leave64(v0, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v0)) >> 32));
     call.leave(a0, call.reg(s2) + call.reg(a2));
     call.leave64(v0, call.reg64(v0) & 0x3fffull);
-    call.write<uint16_t>(call.reg(a0) + 0x2e, call.reg(v0));
+    as<Vehicle>(call.reg(a0) - 0xb10)->hitResults[0].surface = call.reg(v0);
     call.leave64(v1, call.read<uint64_t>(call.reg(s1) + 0x28));
     call.leave64(v1, call.reg64(v1) << 16);
     call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
 material:
     call.leave64(v1, call.reg64(v1) & 0x7ffull);
-    call.write<uint16_t>(call.reg(a0) + 0x2c, call.reg(v1));
+    as<Vehicle>(call.reg(a0) - 0xb10)->hitResults[0].handle = call.reg(v1);
     call.leave(v1, call.read<uint8_t>((call.sp() + 0x8e)));
     call.leave(v0, call.reg(s4) + call.reg(a2));
-    call.write<uint8_t>(call.reg(v0) + 0x33, call.reg(v1));
+    as<Vehicle>(call.reg(v0) - 0xb10)->hitResults[0].volumeKind = call.reg(v1);
 tireDone:
     call.leave(a3, sdata->hdCsTestPts_4fbe78);
 nextTireReload:
@@ -5732,7 +5732,7 @@ hitDepth:
     call.leave(v0, call.reg(s5) + call.reg(v0));
     call.leave(v0, call.reg(s6) + call.reg(v0));
     f[0] = f[0] ^ 0x80000000;
-    call.write<uint32_t>(call.reg(v0) + 0x24, f[0]);
+    as<Vehicle>(call.reg(v0) - 0xc10)->hitResults[4].depth = f[0];
     if (call.callGuest(8, kMathfSubVector, kHitOffset)) return;
 hitOffset:
     call.leave(v0, 0x520000);
@@ -8829,21 +8829,21 @@ mergePoint:
 copyPoint:
     call.leave64(v0, call.read<uint64_t>(call.sp()));
 storePoint:
-    call.write<uint64_t>(call.reg(a1), call.reg64(v0));
+    as<Vehicle>(call.reg(a1) - 0xb10)->hitResults[0].pointXY = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 8));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
+    as<Vehicle>(call.reg(a1) - 0xb10)->hitResults[0].pointZW = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x10));
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(v0));
+    as<Vehicle>(call.reg(a1) - 0xb10)->hitResults[0].normalXY = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x18));
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(v1));
+    as<Vehicle>(call.reg(a1) - 0xb10)->hitResults[0].normalZW = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x20));
-    call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(v0));
+    as<Vehicle>(call.reg(a1) - 0xb10)->hitResults[0].otherCsDepth = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x28));
-    call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
+    as<Vehicle>(call.reg(a1) - 0xb10)->hitResults[0].handleSurface = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x30));
-    call.write<uint64_t>(call.reg(a1) + 0x30, call.reg64(v0));
+    as<Vehicle>(call.reg(a1) - 0xb10)->hitResults[0].flags = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x38));
-    call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
+    as<Vehicle>(call.reg(a1) - 0xb10)->hitResults[0].tail38 = call.reg64(v1);
 pointDone:
     call.leave(k, call.reg(k) + 1);
     call.leave(v0, static_cast<int64_t>(call.reg64(k)) < 4);
@@ -9042,21 +9042,21 @@ afterEdgeCollision:
 copyEdge:
     call.leave64(v0, call.read<uint64_t>(call.sp()));
 storeEdge:
-    call.write<uint64_t>(call.reg(a1), call.reg64(v0));
+    as<Vehicle>(call.reg(a1) - 0xc10)->hitResults[4].pointXY = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 8));
-    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(v1));
+    as<Vehicle>(call.reg(a1) - 0xc10)->hitResults[4].pointZW = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x10));
-    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(v0));
+    as<Vehicle>(call.reg(a1) - 0xc10)->hitResults[4].normalXY = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x18));
-    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(v1));
+    as<Vehicle>(call.reg(a1) - 0xc10)->hitResults[4].normalZW = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x20));
-    call.write<uint64_t>(call.reg(a1) + 0x20, call.reg64(v0));
+    as<Vehicle>(call.reg(a1) - 0xc10)->hitResults[4].otherCsDepth = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x28));
-    call.write<uint64_t>(call.reg(a1) + 0x28, call.reg64(v1));
+    as<Vehicle>(call.reg(a1) - 0xc10)->hitResults[4].handleSurface = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x30));
-    call.write<uint64_t>(call.reg(a1) + 0x30, call.reg64(v0));
+    as<Vehicle>(call.reg(a1) - 0xc10)->hitResults[4].flags = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x38));
-    call.write<uint64_t>(call.reg(a1) + 0x38, call.reg64(v1));
+    as<Vehicle>(call.reg(a1) - 0xc10)->hitResults[4].tail38 = call.reg64(v1);
     call.leave(a0, call.read<uint8_t>((call.sp() + 0x30)));
 edgeFlags:
     f[0] = 0;
@@ -9211,21 +9211,21 @@ afterEndOutCollision:
 copyEndOut:
     call.leave64(v0, call.read<uint64_t>(call.sp()));
 storeEndOut:
-    call.write<uint64_t>(call.reg(v1) + 0x180, call.reg64(v0));
+    as<Vehicle>(call.reg(v1) - 0xc90)->hitResults[12].pointXY = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 8));
-    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(v1));
+    as<Vehicle>(call.reg(a0) - 0xe10)->hitResults[12].pointZW = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x10));
-    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(v0));
+    as<Vehicle>(call.reg(a0) - 0xe10)->hitResults[12].normalXY = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x18));
-    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(v1));
+    as<Vehicle>(call.reg(a0) - 0xe10)->hitResults[12].normalZW = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x20));
-    call.write<uint64_t>(call.reg(a0) + 0x20, call.reg64(v0));
+    as<Vehicle>(call.reg(a0) - 0xe10)->hitResults[12].otherCsDepth = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x28));
-    call.write<uint64_t>(call.reg(a0) + 0x28, call.reg64(v1));
+    as<Vehicle>(call.reg(a0) - 0xe10)->hitResults[12].handleSurface = call.reg64(v1);
     call.leave64(v0, call.read<uint64_t>(call.sp() + 0x30));
-    call.write<uint64_t>(call.reg(a0) + 0x30, call.reg64(v0));
+    as<Vehicle>(call.reg(a0) - 0xe10)->hitResults[12].flags = call.reg64(v0);
     call.leave64(v1, call.read<uint64_t>(call.sp() + 0x38));
-    call.write<uint64_t>(call.reg(a0) + 0x38, call.reg64(v1));
+    as<Vehicle>(call.reg(a0) - 0xe10)->hitResults[12].tail38 = call.reg64(v1);
 endOut:
     call.move(a0, start);
     call.move(a1, end);

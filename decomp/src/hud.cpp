@@ -4637,7 +4637,7 @@ element1fa5:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow0Name = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[0].name = call.reg(s1);
     goto done;
 element1fa6:
     call.leave(a0, 0xa00);
@@ -4647,7 +4647,7 @@ element1fa6:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow0Ones = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[0].ones = call.reg(s1);
     goto done;
 element1fa7:
     call.leave(a0, 0xa00);
@@ -4657,7 +4657,7 @@ element1fa7:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow0Tens = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[0].tens = call.reg(s1);
     goto done;
 element1fa8:
     call.leave(a0, 0xa00);
@@ -4667,7 +4667,7 @@ element1fa8:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow1Name = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[1].name = call.reg(s1);
     goto done;
 element1fa9:
     call.leave(a0, 0xa00);
@@ -4677,7 +4677,7 @@ element1fa9:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow1Ones = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[1].ones = call.reg(s1);
     goto done;
 element1faa:
     call.leave(a0, 0xa00);
@@ -4687,7 +4687,7 @@ element1faa:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow1Tens = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[1].tens = call.reg(s1);
     goto done;
 element1fab:
     call.leave(a0, 0xa00);
@@ -4697,7 +4697,7 @@ element1fab:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow2Name = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[2].name = call.reg(s1);
     goto done;
 element1fac:
     call.leave(a0, 0xa00);
@@ -4707,7 +4707,7 @@ element1fac:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow2Ones = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[2].ones = call.reg(s1);
     goto done;
 element1fad:
     call.leave(a0, 0xa00);
@@ -4717,7 +4717,7 @@ element1fad:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow2Tens = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[2].tens = call.reg(s1);
     goto done;
 element1fb1:
     call.leave(a0, 0xa00);
@@ -4727,7 +4727,7 @@ element1fb1:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow3Name = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[3].name = call.reg(s1);
     goto done;
 element1fb2:
     call.leave(a0, 0xa00);
@@ -4737,7 +4737,7 @@ element1fb2:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow3Ones = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[3].ones = call.reg(s1);
     goto done;
 element1fb3:
     call.leave(a0, 0xa00);
@@ -4747,7 +4747,7 @@ element1fb3:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow3Tens = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[3].tens = call.reg(s1);
     goto done;
 element1fba:
     call.leave(a0, 0xa00);
@@ -4757,7 +4757,7 @@ element1fba:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow4Name = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[4].name = call.reg(s1);
     goto done;
 element1faf:
     call.leave(a0, 0xa00);
@@ -4767,7 +4767,7 @@ element1faf:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow4Ones = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[4].ones = call.reg(s1);
     goto done;
 element1fb0:
     call.leave(a0, 0xa00);
@@ -4777,7 +4777,7 @@ element1fb0:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow4Tens = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[4].tens = call.reg(s1);
     goto done;
 element1fae:
     call.leave(a0, 0xa00);
@@ -4787,7 +4787,7 @@ element1fae:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow5Name = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[5].name = call.reg(s1);
     goto done;
 element1fbd:
     call.leave(a0, 0xa00);
@@ -4797,7 +4797,7 @@ element1fbd:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow5Ones = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[5].ones = call.reg(s1);
     goto done;
 element1fbe:
     call.leave(a0, 0xa00);
@@ -4807,7 +4807,7 @@ element1fbe:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow5Tens = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[5].tens = call.reg(s1);
     goto done;
 element1fb4:
     call.leave(a0, 0xa00);
@@ -4817,7 +4817,7 @@ element1fb4:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow6Name = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[6].name = call.reg(s1);
     goto done;
 element1fb5:
     call.leave(a0, 0xa00);
@@ -4827,7 +4827,7 @@ element1fb5:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow6Ones = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[6].ones = call.reg(s1);
     goto done;
 element1fb6:
     call.leave(a0, 0xa00);
@@ -4837,7 +4837,7 @@ element1fb6:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow6Tens = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[6].tens = call.reg(s1);
     goto done;
 element1fb7:
     call.leave(a0, 0xa00);
@@ -4847,7 +4847,7 @@ element1fb7:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow7Name = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[7].name = call.reg(s1);
     goto done;
 element1fb8:
     call.leave(a0, 0xa00);
@@ -4857,7 +4857,7 @@ element1fb8:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow7Ones = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[7].ones = call.reg(s1);
     goto done;
 element1fb9:
     call.leave(a0, 0xa00);
@@ -4867,7 +4867,7 @@ element1fb9:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow7Tens = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[7].tens = call.reg(s1);
     goto done;
 element1fbb:
     call.leave(a0, 0xa00);
@@ -4877,7 +4877,7 @@ element1fbb:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow8Name = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[8].name = call.reg(s1);
     goto done;
 element1fbc:
     call.leave(a0, 0xa00);
@@ -4887,7 +4887,7 @@ element1fbc:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v1, call.reg(v1) + call.reg(a0));
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    as<Hud>(call.reg(v1) + 0x3e50)->weaponRow9Name = call.reg(s1);
+    as<Hud>(call.reg(v1) + 0x3e50)->weaponRows[9].name = call.reg(s1);
     goto done;
 element1fc9:
     call.leave(a0, 0xa00);

@@ -1,0 +1,5 @@
+# WeaponRow: one of Hud's 10 weaponRows (Hud +0x8e4, 0xc each).
+instances 404284 c 0
+0 uint32_t name weapon list row 0 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
+4 uint32_t ones weapon list row 0 ones digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
+8 uint32_t tens weapon list row 0 tens digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)

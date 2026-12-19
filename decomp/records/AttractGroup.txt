@@ -1,0 +1,6 @@
+# AttractGroup: one of TheGame's 19 attractGroups (TheGame +0x15ba50, 0x190 each).
+instances 3b35a0 190 19
+0 uint32_t x AttractPointGroups (at +0x15ba50): group 0 record (0x190 bytes each, 72) +0 x
+4 uint32_t y (float) group 0 +4 y (attractiCheckGroups)
+8 uint32_t z (float) group 0 +8 floor z (attractiCheckGroups)
+10 uint32_t width (float) group 0 +0x10 width (attractiCheckGroups)

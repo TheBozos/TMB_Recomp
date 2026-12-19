@@ -27840,7 +27840,7 @@ mixPlain:
     call.leave(t1, 0);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x10));
+    call.leave(v0, as<ShellInfo>(call.reg(fp) - 0x1a350)->numPlayers);
 mixDone:
     call.leave(a0, sdata->shell);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -29658,7 +29658,7 @@ mixPlain:
     call.move(a3, fp);
     if (call.callGuest(8, kCalcDualMonoMixVolPan, kMixed)) return;
 mixed:
-    call.leave(v0, call.read<uint32_t>(call.reg(fp)));
+    call.leave(v0, as<ShellInfo>(call.reg(fp) - 0x1a360)->numPlayers);
 mixDone:
     call.leave(a0, sdata->shell);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -29685,7 +29685,7 @@ approachFound:
         goto doppler;
     }
 doppler:
-    call.leave(a0, call.read<uint32_t>(call.reg(fp) + 8));
+    call.leave(a0, as<Helicopter>(call.reg(fp) - 0xec)->sound);
     if (call.callGuest(8, kSndGetDopplerPitchMod, kDopplerFound)) return;
 dopplerFound:
     f[0] = call.reg(v0);
@@ -41033,7 +41033,7 @@ level3StreamUpdated:
     call.move(a0, s1);
     if (call.callGuest(8, kEvaluateStreamState, kLevel3StreamEvaluated)) return;
 level3StreamEvaluated:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a1, as<AmbientSoundManager>(call.reg(s1))->ambientStreamPick);
 indexedStream:
     call.leave(s0, 0x50);
     call.move(a0, s1);
@@ -47800,7 +47800,7 @@ dropCheck:
         call.leave(s1, as<Vehicle>(call.reg(s0))->airborne);
         goto airCheck;
     }
-    f[12] = as<Vehicle>(call.reg(s0))->tire0FallDrop;
+    f[12] = as<Vehicle>(call.reg(s0))->tires[0].fallDrop;
     if (call.callGuest(8, kFptodp, kDropToDouble)) return;
 dropToDouble:
     call.leave64(a1, 0 | 0xc000ull);

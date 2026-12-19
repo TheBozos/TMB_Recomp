@@ -4,6 +4,10 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "CamFullPov.h"
+#include "HitResult.h"
+#include "TestPoint.h"
+#include "Tire.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -294,296 +298,18 @@ namespace tmb::decomp::records
         uint32_t testPointCount;                 // +0x784 collision points tested / result count (collisCheckTires)
         uint8_t pointActive[50];                 // +0x788
         uint8_t pointSkidPlate[50];              // +0x7ba
-        uint8_t pad51[0x44];
-        uint8_t testPoint04[16];                 // +0x830 collision test point 4 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
-        uint8_t testPoint05[16];                 // +0x840 collision test point 5 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
-        uint8_t testPoint06[16];                 // +0x850 collision test point 6 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
-        uint8_t testPoint07[16];                 // +0x860 collision test point 7 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
-        uint8_t testPoint08[16];                 // +0x870 collision test point 8 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
-        uint8_t testPoint09[16];                 // +0x880 collision test point 9 (hdCsTestPts +0x70, set in collisSetupHitPoints; body point)
-        uint8_t pad52[0x50];
-        uint32_t testPoint15X;                   // +0x8e0 (float) test point 15 x (collisSetupHitPoints; read by hdBspNodeCheckPt)
-        uint32_t testPoint15Y;                   // +0x8e4 (float) test point 15 y (collisSetupHitPoints; read by hdBspNodeCheckPt)
-        uint32_t testPoint15Z;                   // +0x8e8 (float) test point 15 z (collisSetupHitPoints; read by hdBspNodeCheckPt)
-        uint8_t pad53[0x4];
-        uint32_t testPoint16X;                   // +0x8f0 (float) test point 16 x (collisSetupHitPoints; read by hdBspNodeCheckPt)
-        uint32_t testPoint16Y;                   // +0x8f4 (float) test point 16 y (collisSetupHitPoints; read by hdBspNodeCheckPt)
-        uint32_t testPoint16Z;                   // +0x8f8 (float) test point 16 z (collisSetupHitPoints; read by hdBspNodeCheckPt)
-        uint8_t pad54[0x4];
-        uint32_t testPoint17X;                   // +0x900 (float) test point 17 x (collisSetupHitPoints; read by hdBspNodeCheckPt)
-        uint32_t testPoint17Y;                   // +0x904 (float) test point 17 y (collisSetupHitPoints; read by hdBspNodeCheckPt)
-        uint32_t testPoint17Z;                   // +0x908 (float) test point 17 z (collisSetupHitPoints; read by hdBspNodeCheckPt)
-        uint8_t pad55[0x74];
-        uint32_t testPoint25X;                   // +0x980 (float) test point 25 x (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
-        uint32_t testPoint25Y;                   // +0x984 (float) test point 25 y (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
-        uint32_t testPoint25Z;                   // +0x988 (float) test point 25 z (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
-        uint8_t pad56[0x4];
-        uint32_t testPoint26X;                   // +0x990 (float) test point 26 x (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
-        uint32_t testPoint26Y;                   // +0x994 (float) test point 26 y (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
-        uint32_t testPoint26Z;                   // +0x998 (float) test point 26 z (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
-        uint8_t pad57[0x14];
-        uint32_t testPoint28X;                   // +0x9b0 (float) test point 28 x (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
-        uint32_t testPoint28Y;                   // +0x9b4 (float) test point 28 y (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
-        uint32_t testPoint28Z;                   // +0x9b8 (float) test point 28 z (read by hdBspNodeCheckPt as hdCsTestPts +0x70 + i*16)
-        uint8_t pad58[0x154];
-        uint64_t hitResult00PointXY;             // +0xb10 hdResult 0 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult00PointZW;             // +0xb18 hdResult 0 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult00NormalXY;            // +0xb20 hdResult 0 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult00NormalZW;            // +0xb28 hdResult 0 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult00OtherCsDepth;        // +0xb30 hdResult 0 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult00HandleSurface;       // +0xb38 hdResult 0 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult00Flags;               // +0xb40 hdResult 0 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult00Tail38;              // +0xb48 hdResult 0 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult01PointXY;             // +0xb50 hdResult 1 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult01PointZW;             // +0xb58 hdResult 1 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult01NormalXY;            // +0xb60 hdResult 1 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult01NormalZW;            // +0xb68 hdResult 1 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult01OtherCsDepth;        // +0xb70 hdResult 1 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult01HandleSurface;       // +0xb78 hdResult 1 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult01Flags;               // +0xb80 hdResult 1 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult01Tail38;              // +0xb88 hdResult 1 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult02PointXY;             // +0xb90 hdResult 2 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult02PointZW;             // +0xb98 hdResult 2 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult02NormalXY;            // +0xba0 hdResult 2 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult02NormalZW;            // +0xba8 hdResult 2 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult02OtherCsDepth;        // +0xbb0 hdResult 2 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult02HandleSurface;       // +0xbb8 hdResult 2 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult02Flags;               // +0xbc0 hdResult 2 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult02Tail38;              // +0xbc8 hdResult 2 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult03PointXY;             // +0xbd0 hdResult 3 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult03PointZW;             // +0xbd8 hdResult 3 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult03NormalXY;            // +0xbe0 hdResult 3 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult03NormalZW;            // +0xbe8 hdResult 3 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult03OtherCsDepth;        // +0xbf0 hdResult 3 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult03HandleSurface;       // +0xbf8 hdResult 3 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult03Flags;               // +0xc00 hdResult 3 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult03Tail38;              // +0xc08 hdResult 3 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult04PointXY;             // +0xc10 hdResult 4 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult04PointZW;             // +0xc18 hdResult 4 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult04NormalXY;            // +0xc20 hdResult 4 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult04NormalZW;            // +0xc28 hdResult 4 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult04OtherCsDepth;        // +0xc30 hdResult 4 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult04HandleSurface;       // +0xc38 hdResult 4 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult04Flags;               // +0xc40 hdResult 4 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult04Tail38;              // +0xc48 hdResult 4 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult05PointXY;             // +0xc50 hdResult 5 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult05PointZW;             // +0xc58 hdResult 5 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult05NormalXY;            // +0xc60 hdResult 5 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult05NormalZW;            // +0xc68 hdResult 5 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult05OtherCsDepth;        // +0xc70 hdResult 5 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult05HandleSurface;       // +0xc78 hdResult 5 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult05Flags;               // +0xc80 hdResult 5 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult05Tail38;              // +0xc88 hdResult 5 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult06PointXY;             // +0xc90 hdResult 6 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult06PointZW;             // +0xc98 hdResult 6 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult06NormalXY;            // +0xca0 hdResult 6 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult06NormalZW;            // +0xca8 hdResult 6 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult06OtherCsDepth;        // +0xcb0 hdResult 6 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult06HandleSurface;       // +0xcb8 hdResult 6 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult06Flags;               // +0xcc0 hdResult 6 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult06Tail38;              // +0xcc8 hdResult 6 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult07PointXY;             // +0xcd0 hdResult 7 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult07PointZW;             // +0xcd8 hdResult 7 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult07NormalXY;            // +0xce0 hdResult 7 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult07NormalZW;            // +0xce8 hdResult 7 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult07OtherCsDepth;        // +0xcf0 hdResult 7 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult07HandleSurface;       // +0xcf8 hdResult 7 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult07Flags;               // +0xd00 hdResult 7 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult07Tail38;              // +0xd08 hdResult 7 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult08PointXY;             // +0xd10 hdResult 8 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult08PointZW;             // +0xd18 hdResult 8 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult08NormalXY;            // +0xd20 hdResult 8 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult08NormalZW;            // +0xd28 hdResult 8 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult08OtherCsDepth;        // +0xd30 hdResult 8 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult08HandleSurface;       // +0xd38 hdResult 8 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult08Flags;               // +0xd40 hdResult 8 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult08Tail38;              // +0xd48 hdResult 8 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint8_t pad59[0x30];
-        uint8_t hitResult09Hit;                  // +0xd80 hdResult 9 +0x30: result live/hit byte
-        uint8_t pad60[0xf];
-        uint64_t hitResult10PointXY;             // +0xd90 hdResult 10 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult10PointZW;             // +0xd98 hdResult 10 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult10NormalXY;            // +0xda0 hdResult 10 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult10NormalZW;            // +0xda8 hdResult 10 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult10OtherCsDepth;        // +0xdb0 hdResult 10 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult10HandleSurface;       // +0xdb8 hdResult 10 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult10Flags;               // +0xdc0 hdResult 10 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult10Tail38;              // +0xdc8 hdResult 10 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult11PointXY;             // +0xdd0 hdResult 11 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult11PointZW;             // +0xdd8 hdResult 11 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult11NormalXY;            // +0xde0 hdResult 11 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult11NormalZW;            // +0xde8 hdResult 11 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult11OtherCsDepth;        // +0xdf0 hdResult 11 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult11HandleSurface;       // +0xdf8 hdResult 11 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult11Flags;               // +0xe00 hdResult 11 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult11Tail38;              // +0xe08 hdResult 11 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult12PointXY;             // +0xe10 hdResult 12 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult12PointZW;             // +0xe18 hdResult 12 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult12NormalXY;            // +0xe20 hdResult 12 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult12NormalZW;            // +0xe28 hdResult 12 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult12OtherCsDepth;        // +0xe30 hdResult 12 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult12HandleSurface;       // +0xe38 hdResult 12 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult12Flags;               // +0xe40 hdResult 12 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult12Tail38;              // +0xe48 hdResult 12 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult13PointXY;             // +0xe50 hdResult 13 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult13PointZW;             // +0xe58 hdResult 13 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult13NormalXY;            // +0xe60 hdResult 13 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult13NormalZW;            // +0xe68 hdResult 13 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult13OtherCsDepth;        // +0xe70 hdResult 13 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult13HandleSurface;       // +0xe78 hdResult 13 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult13Flags;               // +0xe80 hdResult 13 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult13Tail38;              // +0xe88 hdResult 13 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult14PointXY;             // +0xe90 hdResult 14 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult14PointZW;             // +0xe98 hdResult 14 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult14NormalXY;            // +0xea0 hdResult 14 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult14NormalZW;            // +0xea8 hdResult 14 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult14OtherCsDepth;        // +0xeb0 hdResult 14 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult14HandleSurface;       // +0xeb8 hdResult 14 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult14Flags;               // +0xec0 hdResult 14 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult14Tail38;              // +0xec8 hdResult 14 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint8_t pad61[0x20];
-        uint32_t hitResult15OtherCs;             // +0xef0 hdResult 15 +0x20: hdCsBeingTested when a cs-to-cs hit (hdPunt/hdRayTest); takeHit arg
-        uint32_t hitResult15Depth;               // +0xef4 (float) hdResult 15 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad62[0x4];
-        uint16_t hitResult15Handle;              // +0xefc hdResult 15 +0x2c: interactive handle, volume word bits 7..17
-        uint16_t hitResult15Surface;             // +0xefe hdResult 15 +0x2e: surface/material code, volume word bits 18..31 (or other car id)
-        uint8_t hitResult15Hit;                  // +0xf00 hdResult 15 +0x30: result live/hit byte
-        uint8_t hitResult15CsHit;                // +0xf01 hdResult 15 +0x31: set with csTraverse (collisResolveCsToCsCollisions)
-        uint8_t pad63[0x1];
-        uint8_t hitResult15VolumeKind;           // +0xf03 hdResult 15 +0x33: hit volume's kind low byte
-        int8_t hitResult15TestPass;              // +0xf04 hdResult 15 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad64[0x2f];
-        uint32_t hitResult16Depth;               // +0xf34 (float) hdResult 16 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad65[0x8];
-        uint8_t hitResult16Hit;                  // +0xf40 hdResult 16 +0x30: result live/hit byte
-        uint8_t pad66[0x3];
-        int8_t hitResult16TestPass;              // +0xf44 hdResult 16 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad67[0x2f];
-        uint32_t hitResult17Depth;               // +0xf74 (float) hdResult 17 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad68[0x8];
-        uint8_t hitResult17Hit;                  // +0xf80 hdResult 17 +0x30: result live/hit byte
-        uint8_t pad69[0x3];
-        int8_t hitResult17TestPass;              // +0xf84 hdResult 17 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad70[0x2f];
-        uint32_t hitResult18Depth;               // +0xfb4 (float) hdResult 18 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad71[0x8];
-        uint8_t hitResult18Hit;                  // +0xfc0 hdResult 18 +0x30: result live/hit byte
-        uint8_t pad72[0x3];
-        int8_t hitResult18TestPass;              // +0xfc4 hdResult 18 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad73[0x2f];
-        uint32_t hitResult19Depth;               // +0xff4 (float) hdResult 19 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad74[0x8];
-        uint8_t hitResult19Hit;                  // +0x1000 hdResult 19 +0x30: result live/hit byte
-        uint8_t pad75[0x3];
-        int8_t hitResult19TestPass;              // +0x1004 hdResult 19 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad76[0x2f];
-        uint32_t hitResult20Depth;               // +0x1034 (float) hdResult 20 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad77[0x8];
-        uint8_t hitResult20Hit;                  // +0x1040 hdResult 20 +0x30: result live/hit byte
-        uint8_t pad78[0x3];
-        int8_t hitResult20TestPass;              // +0x1044 hdResult 20 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad79[0x2f];
-        uint32_t hitResult21Depth;               // +0x1074 (float) hdResult 21 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad80[0x8];
-        uint8_t hitResult21Hit;                  // +0x1080 hdResult 21 +0x30: result live/hit byte
-        uint8_t pad81[0x3];
-        int8_t hitResult21TestPass;              // +0x1084 hdResult 21 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad82[0x2f];
-        uint32_t hitResult22Depth;               // +0x10b4 (float) hdResult 22 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad83[0x8];
-        uint8_t hitResult22Hit;                  // +0x10c0 hdResult 22 +0x30: result live/hit byte
-        uint8_t pad84[0x3];
-        int8_t hitResult22TestPass;              // +0x10c4 hdResult 22 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad85[0x2f];
-        uint32_t hitResult23Depth;               // +0x10f4 (float) hdResult 23 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad86[0x8];
-        uint8_t hitResult23Hit;                  // +0x1100 hdResult 23 +0x30: result live/hit byte
-        uint8_t pad87[0x3];
-        int8_t hitResult23TestPass;              // +0x1104 hdResult 23 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad88[0x2f];
-        uint32_t hitResult24Depth;               // +0x1134 (float) hdResult 24 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad89[0x8];
-        uint8_t hitResult24Hit;                  // +0x1140 hdResult 24 +0x30: result live/hit byte
-        uint8_t pad90[0x3];
-        int8_t hitResult24TestPass;              // +0x1144 hdResult 24 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad91[0xb];
-        uint64_t hitResult25PointXY;             // +0x1150 hdResult 25 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult25PointZW;             // +0x1158 hdResult 25 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult25NormalXY;            // +0x1160 hdResult 25 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult25NormalZW;            // +0x1168 hdResult 25 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult25OtherCsDepth;        // +0x1170 hdResult 25 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult25HandleSurface;       // +0x1178 hdResult 25 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult25Flags;               // +0x1180 hdResult 25 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult25Tail38;              // +0x1188 hdResult 25 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult26PointXY;             // +0x1190 hdResult 26 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult26PointZW;             // +0x1198 hdResult 26 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult26NormalXY;            // +0x11a0 hdResult 26 (0x40 each from +0xb10) normal x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult26NormalZW;            // +0x11a8 hdResult 26 (0x40 each from +0xb10) normal z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult26OtherCsDepth;        // +0x11b0 hdResult 26 (0x40 each from +0xb10) +0x20 collision set hit, +0x24 depth; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult26HandleSurface;       // +0x11b8 hdResult 26 (0x40 each from +0xb10) +0x2c handle, +0x2e surface code; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult26Flags;               // +0x11c0 hdResult 26 (0x40 each from +0xb10) +0x30 hit, +0x31 cs hit, +0x32 terrain, +0x33 volume kind, +0x34 pass; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult26Tail38;              // +0x11c8 hdResult 26 (0x40 each from +0xb10) last 8 bytes of the record; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult27PointXY;             // +0x11d0 hdResult 27 (0x40 each from +0xb10) hit point x,y; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint64_t hitResult27PointZW;             // +0x11d8 hdResult 27 (0x40 each from +0xb10) hit point z,w; 64-bit copies (hdTerrain, tireUpdateTires, terrainGetHAT)
-        uint32_t hitResult27NormalX;             // +0x11e0 (float) hdResult 27 +0x10: hit plane normal x (hdBspNodeCheckPt/hdPunt, terrainGetNormal)
-        uint32_t hitResult27NormalY;             // +0x11e4 (float) hdResult 27 +0x14: normal y
-        uint32_t hitResult27NormalZ;             // +0x11e8 (float) hdResult 27 +0x18: normal z
-        uint8_t pad92[0x4];
-        uint32_t hitResult27OtherCs;             // +0x11f0 hdResult 27 +0x20: hdCsBeingTested when a cs-to-cs hit (hdPunt/hdRayTest); takeHit arg
-        uint32_t hitResult27Depth;               // +0x11f4 (float) hdResult 27 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad93[0x4];
-        uint16_t hitResult27Handle;              // +0x11fc hdResult 27 +0x2c: interactive handle, volume word bits 7..17
-        uint16_t hitResult27Surface;             // +0x11fe hdResult 27 +0x2e: surface/material code, volume word bits 18..31 (or other car id)
-        uint8_t hitResult27Hit;                  // +0x1200 hdResult 27 +0x30: result live/hit byte
-        uint8_t hitResult27CsHit;                // +0x1201 hdResult 27 +0x31: set with csTraverse (collisResolveCsToCsCollisions)
-        uint8_t hitResult27TerrainHit;           // +0x1202 hdResult 27 +0x32: set by terrainGetHAT
-        uint8_t hitResult27VolumeKind;           // +0x1203 hdResult 27 +0x33: hit volume's kind low byte
-        int8_t u_1204;                           // +0x1204
-        uint8_t pad94[0x1b];
-        uint32_t hitResult28NormalX;             // +0x1220 (float) hdResult 28 +0x10: hit plane normal x (hdBspNodeCheckPt/hdPunt, terrainGetNormal)
-        uint32_t hitResult28NormalY;             // +0x1224 (float) hdResult 28 +0x14: normal y
-        uint32_t hitResult28NormalZ;             // +0x1228 (float) hdResult 28 +0x18: normal z
-        uint8_t pad95[0x4];
-        uint32_t hitResult28OtherCs;             // +0x1230 hdResult 28 +0x20: hdCsBeingTested when a cs-to-cs hit (hdPunt/hdRayTest); takeHit arg
-        uint32_t hitResult28Depth;               // +0x1234 (float) hdResult 28 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad96[0x4];
-        uint16_t hitResult28Handle;              // +0x123c hdResult 28 +0x2c: interactive handle, volume word bits 7..17
-        uint16_t hitResult28Surface;             // +0x123e hdResult 28 +0x2e: surface/material code, volume word bits 18..31 (or other car id)
-        uint8_t hitResult28Hit;                  // +0x1240 hdResult 28 +0x30: result live/hit byte
-        uint8_t hitResult28CsHit;                // +0x1241 hdResult 28 +0x31: set with csTraverse (collisResolveCsToCsCollisions)
-        uint8_t pad97[0x1];
-        uint8_t hitResult28VolumeKind;           // +0x1243 hdResult 28 +0x33: hit volume's kind low byte
-        uint8_t hitResult28TestPass;             // +0x1244 hdResult 28 +0x34: 1 after a miss/punt, 2 after the mirrored retry (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad98[0x2b];
-        uint32_t hitResult29OtherCs;             // +0x1270 hdResult 29 +0x20: hdCsBeingTested when a cs-to-cs hit (hdPunt/hdRayTest); takeHit arg
-        uint32_t hitResult29Depth;               // +0x1274 (float) hdResult 29 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad99[0x4];
-        uint16_t hitResult29Handle;              // +0x127c hdResult 29 +0x2c: interactive handle, volume word bits 7..17
-        uint16_t hitResult29Surface;             // +0x127e hdResult 29 +0x2e: surface/material code, volume word bits 18..31 (or other car id)
-        uint8_t hitResult29Hit;                  // +0x1280 hdResult 29 +0x30: result live/hit byte
-        uint8_t hitResult29CsHit;                // +0x1281 hdResult 29 +0x31: set with csTraverse (collisResolveCsToCsCollisions)
-        uint8_t pad100[0x1];
-        uint8_t hitResult29VolumeKind;           // +0x1283 hdResult 29 +0x33: hit volume's kind low byte
-        int8_t u_1284;                           // +0x1284
-        uint8_t pad101[0x2b];
-        uint32_t hitResult30OtherCs;             // +0x12b0 hdResult 30 +0x20: hdCsBeingTested when a cs-to-cs hit (hdPunt/hdRayTest); takeHit arg
-        uint32_t hitResult30Depth;               // +0x12b4 (float) hdResult 30 +0x24: penetration depth (hdBspNodeCheckPt, hdPunt)
-        uint8_t pad102[0x4];
-        uint16_t hitResult30Handle;              // +0x12bc hdResult 30 +0x2c: interactive handle, volume word bits 7..17
-        uint16_t hitResult30Surface;             // +0x12be hdResult 30 +0x2e: surface/material code, volume word bits 18..31 (or other car id)
-        uint8_t hitResult30Hit;                  // +0x12c0 hdResult 30 +0x30: result live/hit byte
-        uint8_t hitResult30CsHit;                // +0x12c1 hdResult 30 +0x31: set with csTraverse (collisResolveCsToCsCollisions)
-        uint8_t pad103[0x1];
-        uint8_t hitResult30VolumeKind;           // +0x12c3 hdResult 30 +0x33: hit volume's kind low byte
-        int8_t u_12c4;                           // +0x12c4
-        uint8_t pad104[0x4cb];
+        uint8_t pad51[0x4];
+        TestPoint testPoints[29];                // +0x7f0
+        uint8_t pad52[0x150];
+        HitResult hitResults[31];                // +0xb10
+        uint8_t pad53[0x4c0];
         uint32_t contactMode;                    // +0x1790 how the car lies: 1 reset, 2 on tires, 4/5 on top, 3/6 side, 7/8 nose up/down (collisSetupHitPoints)
         uint32_t lowerPointsMode;                // +0x1794 lower body points sub-mode by speed/lean (collisSetupHitPoints)
         uint32_t prevContactMode;                // +0x1798 contactMode of the last frame (collisTestForCollisions)
         uint32_t hitLocation;                    // +0x179c body zone hit 1..8 (collisCalcHitLocation)
         uint32_t hitZone;                        // +0x17a0 zone by direction of travel, 2/7 head on (collisCalcHitLocation, collisReflectOffCollision)
         uint32_t slideAmount;                    // +0x17a4 (float) slide left to apply (collisSlideVehicle, collisUpdateCollisionEffects)
-        uint8_t pad105[0x4];
+        uint8_t pad54[0x4];
         uint32_t reflectDot;                     // +0x17ac (float) travel direction . wall normal (collisComputeReflection)
         uint32_t slideRate;                      // +0x17b0 (float) slide step factor (collisSlideVehicle)
         uint32_t spinFactor;                     // +0x17b4 (float) yaw-rate multiplier after a crash (collisCheckCar2CarSpinout, collisUpdateCollisionEffects)
@@ -597,13 +323,13 @@ namespace tmb::decomp::records
         uint32_t recentHitCount;                 // +0x17d4 hits counted until both timers reach 601; aiOkToHuntUsingLOS needs it under 16
         uint32_t envHitCount;                    // +0x17d8 results summed into the average normal (collisCheckBodyResult, collisAverageEnvironmentCollisions)
         uint32_t pointSurface[31];               // +0x17dc
-        uint8_t pad106[0x4c];
+        uint8_t pad55[0x4c];
         uint32_t extraPointCount;                // +0x18a4 extra test points from 15 (collisSetupHitPoints, collisCheckExtraPoints)
         uint32_t recentCarHitFrames;             // +0x18a8 counts on while framesSinceCarHit under 601, else 0; read by aiUpdateAttack
         uint32_t pointDrivableSlope[30];         // +0x18ac
-        uint8_t pad107[0x50];
+        uint8_t pad56[0x50];
         uint32_t pointCounted[31];               // +0x1974
-        uint8_t pad108[0x4c];
+        uint8_t pad57[0x4c];
         uint32_t wallSpin;                       // +0x1a3c spinning off a wall (collisReflectOffCollision, collisUpdateCollisionEffects)
         uint32_t carSpin;                        // +0x1a40 spinning from a car crash (collisCheckCar2CarSpinout, collisUpdateCollisionEffects)
         uint32_t fullCollisionTest;              // +0x1a44 full (not cheap) point test this frame (collisTestForCollisions, collisSetupHitPoints)
@@ -622,211 +348,13 @@ namespace tmb::decomp::records
         uint32_t strongPushHit;                  // +0x1a78 code 10500 hit: push out 4.5/8.5 (collisReactToCollision)
         uint32_t weakPushHit;                    // +0x1a7c code 10401/5090.. hit: push out 3 (collisReactToCollision)
         uint32_t reactedToCollision;             // +0x1a80 set after collisReactToCollision; aiMoveBetweenPoints
-        uint8_t pad109[0xc];
-        uint32_t tire0Node;                      // +0x1a90 tire 0 record (0xf0 x4 from here): its hierarchy node (attachAddTire)
-        uint8_t pad110[0xc];
-        uint32_t tire0SpinAngle;                 // +0x1aa0 (float) tire 0 +0x10 turn/spin angle (suspCheckTireRotation)
-        uint8_t pad111[0x4];
-        uint32_t tire0SteerAngle;                // +0x1aa8 (float) tire 0 +0x18 eased to steering (suspCheckTireRotation)
-        uint8_t pad112[0x4];
-        uint32_t tire0OffsetX;                   // +0x1ab0 (float) tire 0 +0x20 point on the body (tireUpdateCarHeight)
-        uint32_t tire0OffsetY;                   // +0x1ab4 (float) tire 0 +0x20 y
-        uint32_t tire0OffsetZ;                   // +0x1ab8 (float) tire 0 +0x20 z
-        uint8_t pad113[0x4];
-        uint32_t tire0PositionX;                 // +0x1ac0 (float) tire 0 +0x30 world point (collisSetupHitPoints, collisCheckDefaultHeight)
-        uint32_t tire0PositionY;                 // +0x1ac4 (float) tire 0 +0x30 y
-        uint32_t tire0PositionZ;                 // +0x1ac8 (float) tire 0 +0x30 z
-        uint8_t pad114[0x14];
-        uint32_t tire0NormalX;                   // +0x1ae0 (float) tire 0 +0x50 ground normal x (collisInitPoints, tire landing)
-        uint32_t tire0NormalY;                   // +0x1ae4 (float) tire 0 +0x54: ground contact normal
-        uint32_t tire0NormalZ;                   // +0x1ae8 (float) tire 0 +0x58: ground contact normal
-        uint8_t pad115[0x4];
-        uint32_t tire0FallTime;                  // +0x1af0 (float) tire 0 +0x60: fall time, grows by frame time; reset by tireInitializeFreeFall; tireCheckFallTimeAndDeltaZ
-        uint32_t tire0FallDrop;                  // +0x1af4 (float) tire 0 +0x64: fall drop (gravity -16.1/3600); tireInitJump sets the jump height here
-        uint32_t tire0DeltaZ;                    // +0x1af8 (float) tire 0 +0x68: vertical speed/delta z; clamped by tireCheckInitialDeltaZ, set by tireInitJump
-        uint32_t u_1afc;                         // +0x1afc
-        uint32_t u_1b00;                         // +0x1b00
-        uint32_t tire0LastFallTime;              // +0x1b04 (float) tire 0 +0x74: previous FallTime, landing check in suspCheckLanding
-        uint32_t tire0BumpAmplitude;             // +0x1b08 (float) tire 0 +0x78: suspension bump amplitude, suspSetBump
-        uint32_t tire0Bounce;                    // +0x1b0c (float) tire 0 +0x7c: suspension bounce offset (sinf(phase)*amp), feeds suspCreateSuspensionMat
-        uint32_t tire0NodeBaseZ;                 // +0x1b10 (float) tire 0 +0x80: tire node float +0x48 taken at attachAddTire
-        uint32_t tire0SuspTravel;                // +0x1b14 (float) tire 0 +0x84: suspension travel, eased to +0x90 - PosZ in suspCheckTireHeight
-        uint32_t tire0BumpPhase;                 // +0x1b18 (float) tire 0 +0x88: bump phase angle, suspCheckTireHeight
-        uint32_t tire0BumpDecay;                 // +0x1b1c (float) tire 0 +0x8c: bump decay factor, 1.0 at suspSetBump
-        uint32_t u_1b20;                         // +0x1b20
-        uint32_t tire0RandomBump;                // +0x1b24 (float) tire 0 +0x94: random bump amount, suspCheckRandomBump
-        uint32_t tire0RandomBumpTimer;           // +0x1b28 (float) tire 0 +0x98: random bump timer, runs down by speed, suspCheckRandomBump
-        uint32_t u_1b2c;                         // +0x1b2c
-        uint16_t tire0Material;                  // +0x1b30 (int16_t) tire 0 +0xa0: ground material under the tire (skid/spray material)
-        uint8_t pad116[0x2];
-        uint32_t tire0SkidMark;                  // +0x1b34 (int32_t) tire 0 +0xa4: current skid mark index, -1 none (skidmarkAddSkidMark)
-        uint32_t tire0SprayFx;                   // +0x1b38 tire 0 +0xa8: particle fx handle of the tire spray/dust, -1 none
-        uint8_t pad117[0x4];
-        uint32_t tire0SteepContact;              // +0x1b40 tire 0 +0xb0: touched non-drivable ground this frame (with car +0x1efc)
-        uint8_t pad118[0x4];
-        uint32_t tire0InAir;                     // +0x1b48 tire 0 +0xb8: 1 while falling, set by tireInitializeFreeFall
-        uint32_t tire0WasInAir;                  // +0x1b4c tire 0 +0xbc: previous InAir, kept by tireInitializeFreeFall
-        uint8_t pad119[0x4];
-        uint32_t tire0Jumping;                   // +0x1b54 tire 0 +0xc4: set to 1 by tireInitJump
-        uint32_t u_1b58;                         // +0x1b58
-        uint32_t u_1b5c;                         // +0x1b5c
-        uint8_t pad120[0x4];
-        uint32_t tire0SkidFrontStuck;            // +0x1b64 tire 0 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
-        uint32_t tire0SkidBackStuck;             // +0x1b68 tire 0 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
-        uint8_t pad121[0x14];
-        uint32_t tire1Node;                      // +0x1b80 tire 1 +0x0: hierarchy node (_hierhead*) of the tire, attachAddTire
-        uint8_t pad122[0xc];
-        uint32_t tire1SpinAngle;                 // +0x1b90 (float) tire 1 +0x10: node roll angle (RPH +0x10), turned by spin/steering in suspCheckTireRotation
-        uint8_t pad123[0x4];
-        uint32_t tire1SteerAngle;                // +0x1b98 (float) tire 1 +0x18: node heading (RPH +0x18), eased toward steering in suspCheckTireRotation
-        uint8_t pad124[0x4];
-        uint32_t tire1LocalX;                    // +0x1ba0 (float) tire 1 +0x20: tire point in car space (+0x20), from the corner table +0x720
-        uint32_t tire1LocalY;                    // +0x1ba4 (float) tire 1 +0x24: tire point in car space
-        uint32_t tire1LocalZ;                    // +0x1ba8 (float) tire 1 +0x28: tire point in car space
-        uint8_t pad125[0x4];
-        uint32_t tire1PosX;                      // +0x1bb0 (float) tire 1 +0x30: world position = car +0x1d0 + local point turned by +0xd0
-        uint32_t tire1PosY;                      // +0x1bb4 (float) tire 1 +0x34: world position
-        uint32_t tire1PosZ;                      // +0x1bb8 (float) tire 1 +0x38: world height of the tire, settled against the ground in tireUpdateTires
-        uint8_t pad126[0x14];
-        uint32_t tire1NormalX;                   // +0x1bd0 (float) tire 1 +0x50: ground contact normal (averaged in vehicleUpdate*, collisCheapTires)
-        uint32_t tire1NormalY;                   // +0x1bd4 (float) tire 1 +0x54: ground contact normal
-        uint32_t tire1NormalZ;                   // +0x1bd8 (float) tire 1 +0x58: ground contact normal
-        uint8_t pad127[0x4];
-        uint32_t tire1FallTime;                  // +0x1be0 (float) tire 1 +0x60: fall time, grows by frame time; reset by tireInitializeFreeFall; tireCheckFallTimeAndDeltaZ
-        uint32_t tire1FallDrop;                  // +0x1be4 (float) tire 1 +0x64: fall drop (gravity -16.1/3600); tireInitJump sets the jump height here
-        uint32_t tire1DeltaZ;                    // +0x1be8 (float) tire 1 +0x68: vertical speed/delta z; clamped by tireCheckInitialDeltaZ, set by tireInitJump
-        uint32_t u_1bec;                         // +0x1bec
-        uint32_t u_1bf0;                         // +0x1bf0
-        uint32_t tire1LastFallTime;              // +0x1bf4 (float) tire 1 +0x74: previous FallTime, landing check in suspCheckLanding
-        uint32_t tire1BumpAmplitude;             // +0x1bf8 (float) tire 1 +0x78: suspension bump amplitude, suspSetBump
-        uint32_t tire1Bounce;                    // +0x1bfc (float) tire 1 +0x7c: suspension bounce offset (sinf(phase)*amp), feeds suspCreateSuspensionMat
-        uint32_t tire1NodeBaseZ;                 // +0x1c00 (float) tire 1 +0x80: tire node float +0x48 taken at attachAddTire
-        uint32_t tire1SuspTravel;                // +0x1c04 (float) tire 1 +0x84: suspension travel, eased to +0x90 - PosZ in suspCheckTireHeight
-        uint32_t tire1BumpPhase;                 // +0x1c08 (float) tire 1 +0x88: bump phase angle, suspCheckTireHeight
-        uint32_t tire1BumpDecay;                 // +0x1c0c (float) tire 1 +0x8c: bump decay factor, 1.0 at suspSetBump
-        uint32_t u_1c10;                         // +0x1c10
-        uint32_t tire1RandomBump;                // +0x1c14 (float) tire 1 +0x94: random bump amount, suspCheckRandomBump
-        uint32_t tire1RandomBumpTimer;           // +0x1c18 (float) tire 1 +0x98: random bump timer, runs down by speed, suspCheckRandomBump
-        uint32_t u_1c1c;                         // +0x1c1c
-        uint16_t tire1Material;                  // +0x1c20 (int16_t) tire 1 +0xa0: ground material under the tire (skid/spray material)
-        uint8_t pad128[0x2];
-        uint32_t tire1SkidMark;                  // +0x1c24 (int32_t) tire 1 +0xa4: current skid mark index, -1 none (skidmarkAddSkidMark)
-        uint32_t tire1SprayFx;                   // +0x1c28 tire 1 +0xa8: particle fx handle of the tire spray/dust, -1 none
-        uint8_t pad129[0x4];
-        uint32_t tire1SteepContact;              // +0x1c30 tire 1 +0xb0: touched non-drivable ground this frame (with car +0x1efc)
-        uint8_t pad130[0x4];
-        uint32_t tire1InAir;                     // +0x1c38 tire 1 +0xb8: 1 while falling, set by tireInitializeFreeFall
-        uint32_t tire1WasInAir;                  // +0x1c3c tire 1 +0xbc: previous InAir, kept by tireInitializeFreeFall
-        uint8_t pad131[0x4];
-        uint32_t tire1Jumping;                   // +0x1c44 tire 1 +0xc4: set to 1 by tireInitJump
-        uint32_t u_1c48;                         // +0x1c48
-        uint32_t u_1c4c;                         // +0x1c4c
-        uint8_t pad132[0x4];
-        uint32_t tire1SkidFrontStuck;            // +0x1c54 tire 1 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
-        uint32_t tire1SkidBackStuck;             // +0x1c58 tire 1 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
-        uint8_t pad133[0x14];
-        uint32_t tire2Node;                      // +0x1c70 tire 2 +0x0: hierarchy node (_hierhead*) of the tire, attachAddTire
-        uint8_t pad134[0xc];
-        uint32_t tire2SpinAngle;                 // +0x1c80 (float) tire 2 +0x10: node roll angle (RPH +0x10), turned by spin/steering in suspCheckTireRotation
-        uint8_t pad135[0xc];
-        uint32_t tire2LocalX;                    // +0x1c90 (float) tire 2 +0x20: tire point in car space (+0x20), from the corner table +0x720
-        uint32_t tire2LocalY;                    // +0x1c94 (float) tire 2 +0x24: tire point in car space
-        uint32_t tire2LocalZ;                    // +0x1c98 (float) tire 2 +0x28: tire point in car space
-        uint8_t pad136[0x4];
-        uint32_t tire2PosX;                      // +0x1ca0 (float) tire 2 +0x30: world position = car +0x1d0 + local point turned by +0xd0
-        uint32_t tire2PosY;                      // +0x1ca4 (float) tire 2 +0x34: world position
-        uint32_t tire2PosZ;                      // +0x1ca8 (float) tire 2 +0x38: world height of the tire, settled against the ground in tireUpdateTires
-        uint8_t pad137[0x14];
-        uint32_t tire2NormalX;                   // +0x1cc0 (float) tire 2 +0x50: ground contact normal (averaged in vehicleUpdate*, collisCheapTires)
-        uint32_t tire2NormalY;                   // +0x1cc4 (float) tire 2 +0x54: ground contact normal
-        uint32_t tire2NormalZ;                   // +0x1cc8 (float) tire 2 +0x58: ground contact normal
-        uint8_t pad138[0x4];
-        uint32_t tire2FallTime;                  // +0x1cd0 (float) tire 2 +0x60: fall time, grows by frame time; reset by tireInitializeFreeFall; tireCheckFallTimeAndDeltaZ
-        uint32_t tire2FallDrop;                  // +0x1cd4 (float) tire 2 +0x64: fall drop (gravity -16.1/3600); tireInitJump sets the jump height here
-        uint32_t tire2DeltaZ;                    // +0x1cd8 (float) tire 2 +0x68: vertical speed/delta z; clamped by tireCheckInitialDeltaZ, set by tireInitJump
-        uint32_t u_1cdc;                         // +0x1cdc
-        uint32_t u_1ce0;                         // +0x1ce0
-        uint32_t tire2LastFallTime;              // +0x1ce4 (float) tire 2 +0x74: previous FallTime, landing check in suspCheckLanding
-        uint32_t tire2BumpAmplitude;             // +0x1ce8 (float) tire 2 +0x78: suspension bump amplitude, suspSetBump
-        uint32_t tire2Bounce;                    // +0x1cec (float) tire 2 +0x7c: suspension bounce offset (sinf(phase)*amp), feeds suspCreateSuspensionMat
-        uint32_t tire2NodeBaseZ;                 // +0x1cf0 (float) tire 2 +0x80: tire node float +0x48 taken at attachAddTire
-        uint32_t tire2SuspTravel;                // +0x1cf4 (float) tire 2 +0x84: suspension travel, eased to +0x90 - PosZ in suspCheckTireHeight
-        uint32_t tire2BumpPhase;                 // +0x1cf8 (float) tire 2 +0x88: bump phase angle, suspCheckTireHeight
-        uint32_t tire2BumpDecay;                 // +0x1cfc (float) tire 2 +0x8c: bump decay factor, 1.0 at suspSetBump
-        uint32_t u_1d00;                         // +0x1d00
-        uint32_t tire2RandomBump;                // +0x1d04 (float) tire 2 +0x94: random bump amount, suspCheckRandomBump
-        uint32_t tire2RandomBumpTimer;           // +0x1d08 (float) tire 2 +0x98: random bump timer, runs down by speed, suspCheckRandomBump
-        uint32_t u_1d0c;                         // +0x1d0c
-        uint16_t tire2Material;                  // +0x1d10 (int16_t) tire 2 +0xa0: ground material under the tire (skid/spray material)
-        uint16_t tire2SprayMaterial;             // +0x1d12 (int16_t) tire 2 +0xa2: material of the current spray fx; fx killed when it differs from Material
-        uint32_t tire2SkidMark;                  // +0x1d14 (int32_t) tire 2 +0xa4: current skid mark index, -1 none (skidmarkAddSkidMark)
-        uint32_t tire2SprayFx;                   // +0x1d18 tire 2 +0xa8: particle fx handle of the tire spray/dust, -1 none
-        uint8_t pad139[0x4];
-        uint32_t tire2SteepContact;              // +0x1d20 tire 2 +0xb0: touched non-drivable ground this frame (with car +0x1efc)
-        uint8_t pad140[0x4];
-        uint32_t tire2InAir;                     // +0x1d28 tire 2 +0xb8: 1 while falling, set by tireInitializeFreeFall
-        uint32_t tire2WasInAir;                  // +0x1d2c tire 2 +0xbc: previous InAir, kept by tireInitializeFreeFall
-        uint8_t pad141[0x4];
-        uint32_t tire2Jumping;                   // +0x1d34 tire 2 +0xc4: set to 1 by tireInitJump
-        uint32_t u_1d38;                         // +0x1d38
-        uint32_t u_1d3c;                         // +0x1d3c
-        uint8_t pad142[0x4];
-        uint32_t tire2SkidFrontStuck;            // +0x1d44 tire 2 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
-        uint32_t tire2SkidBackStuck;             // +0x1d48 tire 2 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
-        uint8_t pad143[0x14];
-        uint32_t tire3Node;                      // +0x1d60 tire 3 +0x0: hierarchy node (_hierhead*) of the tire, attachAddTire
-        uint8_t pad144[0xc];
-        uint32_t tire3SpinAngle;                 // +0x1d70 (float) tire 3 +0x10: node roll angle (RPH +0x10), turned by spin/steering in suspCheckTireRotation
-        uint8_t pad145[0xc];
-        uint32_t tire3LocalX;                    // +0x1d80 (float) tire 3 +0x20: tire point in car space (+0x20), from the corner table +0x720
-        uint32_t tire3LocalY;                    // +0x1d84 (float) tire 3 +0x24: tire point in car space
-        uint32_t tire3LocalZ;                    // +0x1d88 (float) tire 3 +0x28: tire point in car space
-        uint8_t pad146[0x4];
-        uint32_t tire3PosX;                      // +0x1d90 (float) tire 3 +0x30: world position = car +0x1d0 + local point turned by +0xd0
-        uint32_t tire3PosY;                      // +0x1d94 (float) tire 3 +0x34: world position
-        uint32_t tire3PosZ;                      // +0x1d98 (float) tire 3 +0x38: world height of the tire, settled against the ground in tireUpdateTires
-        uint8_t pad147[0x14];
-        uint32_t tire3NormalX;                   // +0x1db0 (float) tire 3 +0x50: ground contact normal (averaged in vehicleUpdate*, collisCheapTires)
-        uint32_t tire3NormalY;                   // +0x1db4 (float) tire 3 +0x54: ground contact normal
-        uint32_t tire3NormalZ;                   // +0x1db8 (float) tire 3 +0x58: ground contact normal
-        uint8_t pad148[0x4];
-        uint32_t tire3FallTime;                  // +0x1dc0 (float) tire 3 +0x60: fall time, grows by frame time; reset by tireInitializeFreeFall; tireCheckFallTimeAndDeltaZ
-        uint32_t tire3FallDrop;                  // +0x1dc4 (float) tire 3 +0x64: fall drop (gravity -16.1/3600); tireInitJump sets the jump height here
-        uint32_t tire3DeltaZ;                    // +0x1dc8 (float) tire 3 +0x68: vertical speed/delta z; clamped by tireCheckInitialDeltaZ, set by tireInitJump
-        uint32_t u_1dcc;                         // +0x1dcc
-        uint32_t u_1dd0;                         // +0x1dd0
-        uint32_t tire3LastFallTime;              // +0x1dd4 (float) tire 3 +0x74: previous FallTime, landing check in suspCheckLanding
-        uint32_t tire3BumpAmplitude;             // +0x1dd8 (float) tire 3 +0x78: suspension bump amplitude, suspSetBump
-        uint32_t tire3Bounce;                    // +0x1ddc (float) tire 3 +0x7c: suspension bounce offset (sinf(phase)*amp), feeds suspCreateSuspensionMat
-        uint32_t tire3NodeBaseZ;                 // +0x1de0 (float) tire 3 +0x80: tire node float +0x48 taken at attachAddTire
-        uint32_t tire3SuspTravel;                // +0x1de4 (float) tire 3 +0x84: suspension travel, eased to +0x90 - PosZ in suspCheckTireHeight
-        uint32_t tire3BumpPhase;                 // +0x1de8 (float) tire 3 +0x88: bump phase angle, suspCheckTireHeight
-        uint32_t tire3BumpDecay;                 // +0x1dec (float) tire 3 +0x8c: bump decay factor, 1.0 at suspSetBump
-        uint32_t u_1df0;                         // +0x1df0
-        uint32_t tire3RandomBump;                // +0x1df4 (float) tire 3 +0x94: random bump amount, suspCheckRandomBump
-        uint32_t tire3RandomBumpTimer;           // +0x1df8 (float) tire 3 +0x98: random bump timer, runs down by speed, suspCheckRandomBump
-        uint32_t u_1dfc;                         // +0x1dfc
-        uint16_t tire3Material;                  // +0x1e00 (int16_t) tire 3 +0xa0: ground material under the tire (skid/spray material)
-        uint16_t tire3SprayMaterial;             // +0x1e02 (int16_t) tire 3 +0xa2: material of the current spray fx; fx killed when it differs from Material
-        uint32_t tire3SkidMark;                  // +0x1e04 (int32_t) tire 3 +0xa4: current skid mark index, -1 none (skidmarkAddSkidMark)
-        uint32_t tire3SprayFx;                   // +0x1e08 tire 3 +0xa8: particle fx handle of the tire spray/dust, -1 none
-        uint8_t pad149[0x4];
-        uint32_t tire3SteepContact;              // +0x1e10 tire 3 +0xb0: touched non-drivable ground this frame (with car +0x1efc)
-        uint8_t pad150[0x4];
-        uint32_t tire3InAir;                     // +0x1e18 tire 3 +0xb8: 1 while falling, set by tireInitializeFreeFall
-        uint32_t tire3WasInAir;                  // +0x1e1c tire 3 +0xbc: previous InAir, kept by tireInitializeFreeFall
-        uint8_t pad151[0x4];
-        uint32_t tire3Jumping;                   // +0x1e24 tire 3 +0xc4: set to 1 by tireInitJump
-        uint32_t u_1e28;                         // +0x1e28
-        uint32_t u_1e2c;                         // +0x1e2c
-        uint8_t pad152[0x4];
-        uint32_t tire3SkidFrontStuck;            // +0x1e34 tire 3 +0xd4: skid mark front end flag, skidmarkStretchOldSkidMark
-        uint32_t tire3SkidBackStuck;             // +0x1e38 tire 3 +0xd8: skid mark back end flag, skidmarkStretchOldSkidMark
-        uint8_t pad153[0x1c];
+        uint8_t pad58[0xc];
+        Tire tires[4];                           // +0x1a90
+        uint8_t pad59[0x8];
         uint32_t tireDiagonal03Z;                // +0x1e58 (float) z of tire 0 - tire 3 local diagonal (+0x1e50 vector), tireUpdateCarRotation
-        uint8_t pad154[0xc];
+        uint8_t pad60[0xc];
         uint32_t tireDiagonal12Z;                // +0x1e68 (float) z of tire 1 - tire 2 local diagonal (+0x1e60 vector), tireUpdateCarRotation
-        uint8_t pad155[0x14];
+        uint8_t pad61[0x14];
         uint64_t steepHitResultQ[8];             // +0x1e80
         uint32_t tire2ExtraNode;                 // +0x1ec0 tire 2 node kept here when its flag bits 0x3ff80 are set (attachAddTire)
         uint32_t tire3ExtraNode;                 // +0x1ec4 tire 3 node kept here (attachAddTire)
@@ -851,7 +379,7 @@ namespace tmb::decomp::records
         uint32_t onDefaultHeight;                // +0x1f10 a tire hit the game default ground height (tireUpdateTires)
         uint32_t fixedRotation;                  // +0x1f14 fixed RPH rotation applied this frame (tireUpdateCarRotation)
         uint32_t rotationSettle;                 // +0x1f18 flag set past a turn rate in tireUpdateCarRotation; tires averaged then cleared
-        uint8_t pad156[0x14];
+        uint8_t pad62[0x14];
         uint32_t u_1f30;                         // +0x1f30
         uint32_t u_1f34;                         // +0x1f34
         uint32_t u_1f38;                         // +0x1f38
@@ -889,18 +417,7 @@ namespace tmb::decomp::records
         uint32_t camLayout1Pov3Dist;             // +0x1fb8 (float) camera for screen layout 1, Pov3: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
         uint32_t camLayout1Pov3Height;           // +0x1fbc (float) camera for screen layout 1, Pov3: height (to Camera +0x4300)
         uint32_t camLayout1Pov3Angle;            // +0x1fc0 (float) camera for screen layout 1, Pov3: third float, small angle (rad), not read by SetCameraPOV
-        uint32_t camLayout1PovOtherDist;         // +0x1fc4 (float) camera for screen layout 1, PovOther: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
-        uint32_t camLayout1PovOtherHeight;       // +0x1fc8 (float) camera for screen layout 1, PovOther: height (to Camera +0x4300)
-        uint32_t camLayout1PovOtherAngle;        // +0x1fcc (float) camera for screen layout 1, PovOther: third float, small angle (rad), not read by SetCameraPOV
-        uint32_t camFullPov1Dist;                // +0x1fd0 (float) full-screen camera, under 3 players, Pov1: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
-        uint32_t camFullPov1Height;              // +0x1fd4 (float) full-screen camera, under 3 players, Pov1: height (to Camera +0x4300)
-        uint32_t camFullPov1Angle;               // +0x1fd8 (float) full-screen camera, under 3 players, Pov1: third float, small angle (rad), not read by SetCameraPOV
-        uint32_t camFullPov2Dist;                // +0x1fdc (float) full-screen camera, under 3 players, Pov2: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
-        uint32_t camFullPov2Height;              // +0x1fe0 (float) full-screen camera, under 3 players, Pov2: height (to Camera +0x4300)
-        uint32_t camFullPov2Angle;               // +0x1fe4 (float) full-screen camera, under 3 players, Pov2: third float, small angle (rad), not read by SetCameraPOV
-        uint32_t camFullPov3Dist;                // +0x1fe8 (float) full-screen camera, under 3 players, Pov3: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
-        uint32_t camFullPov3Height;              // +0x1fec (float) full-screen camera, under 3 players, Pov3: height (to Camera +0x4300)
-        uint32_t camFullPov3Angle;               // +0x1ff0 (float) full-screen camera, under 3 players, Pov3: third float, small angle (rad), not read by SetCameraPOV
+        CamFullPov camFullPovs[4];               // +0x1fc4
         uint32_t camFullPovOtherDist;            // +0x1ff4 (float) full-screen camera, under 3 players, PovOther: distance (to Camera +0x42d0), SetCameraPOV; set in vehicleInitDynamics
         uint32_t camFullPovOtherHeight;          // +0x1ff8 (float) full-screen camera, under 3 players, PovOther: height (to Camera +0x4300)
         uint32_t camFullPovOtherAngle;           // +0x1ffc (float) full-screen camera, under 3 players, PovOther: third float, small angle (rad), not read by SetCameraPOV
@@ -914,11 +431,11 @@ namespace tmb::decomp::records
         uint32_t shadowCs;                       // +0x201c shadow / second body cs (attachAddShadow, shadowInit)
         uint32_t shadowNode;                     // +0x2020 shadow node (attachAddShadow), shadowRestoreVp
         uint32_t carLight;                       // +0x2024 point light (plightCreatePlayerLight/CarLight)
-        uint8_t pad157[0x4];
+        uint8_t pad63[0x4];
         uint32_t headlightSwitch;                // +0x202c headlight hier switch
         uint32_t headlightSwitch2;               // +0x2030 second headlight switch (node bits 0x80)
         uint32_t leftSignalSwitch;               // +0x2034 left blinker / brake light switch
-        uint8_t pad158[0x4];
+        uint8_t pad64[0x4];
         uint32_t turboSwitch0;                   // +0x203c turbo flame switch slot 0 (attachAddTurbo)
         uint32_t turboSwitch1;                   // +0x2040 turbo flame switch slot 1 (attachAddTurbo)
         uint32_t freezeSwitch;                   // +0x2044 freeze body switch (attach kind 15)
@@ -926,17 +443,17 @@ namespace tmb::decomp::records
         uint32_t shieldSwitch;                   // +0x204c shield switch (attach kind 25), vehicleUpdateShields
         uint32_t shieldSwitch2;                  // +0x2050 second shield switch (attach kind 25, bits 0x80)
         uint32_t debrisId;                       // +0x2054 debris id (attach kind 31) for BlowDebris on death
-        uint8_t pad159[0x10];
+        uint8_t pad65[0x10];
         uint32_t destructible0;                  // +0x2068 vehicle Destructible (AddVehicleDestruct), takes hits
         uint32_t destructible1;                  // +0x206c second vehicle Destructible
-        uint8_t pad160[0x4];
+        uint8_t pad66[0x4];
         uint32_t huntDistance;                   // +0x2074 (float) hunter distance to its player (gameCheckNewAIToHuntPlayer)
-        uint8_t pad161[0x14];
+        uint8_t pad67[0x14];
         uint32_t nearestPlayerDist;              // +0x208c (float) nearest player distance, 20000 start (gameUpdateFodderFlags)
-        uint8_t pad162[0x4];
+        uint8_t pad68[0x4];
         uint32_t lockOnIndex;                    // +0x2094 (int32_t) lock-on index, -1 none (Launcher::GetLockOn)
         uint32_t u_2098;                         // +0x2098
-        uint8_t pad163[0x8];
+        uint8_t pad69[0x8];
         uint32_t carId;                          // +0x20a4 car id ("car %d"), animation model handle, grim index (AddVehicle)
         uint32_t vehicleKind;                    // +0x20a8 vehicle kind/model (0x20..0x220, 0x930, 0x950; 0x140 Grim, 0x160 Axel)
         uint32_t character;                      // +0x20ac character index (aiInitDynamics, aiInitWeaponPreferences)
@@ -945,7 +462,7 @@ namespace tmb::decomp::records
         uint32_t carSlot;                        // +0x20b8 slot in the game vehicle list (SetAICar, gameInitCamera)
         uint32_t hasCamera;                      // +0x20bc a view follows this car (sounds heard, camera)
         uint32_t viewIndex;                      // +0x20c0 view/player slot for messages, TogglePOV, fog
-        uint8_t pad164[0x4];
+        uint8_t pad70[0x4];
         uint32_t frameTime;                      // +0x20c8 fields this frame (timerGetFieldsLastFrame), timers step by it
         uint32_t prevFrameTime;                  // +0x20cc previous frameTime (vehicleUpdate)
         uint32_t idleTime;                       // +0x20d0 idle time, counts by frameTime (AI hunt checks)
@@ -955,7 +472,7 @@ namespace tmb::decomp::records
         uint32_t noComboTime;                    // +0x20e0 counts up by frameTime while no combo (vehicleCheckForCombos)
         uint32_t uprightTimer;                   // +0x20e4 30 when state +0x1790 >= 7; while running the angles are brought back (vehicleUpdateRollingCar)
         uint32_t unseenTime;                     // +0x20e8 clock reset while nearPlayer set (vehicleUpdate)
-        uint8_t pad165[0xc];
+        uint8_t pad71[0xc];
         uint32_t stickTapThreshold;              // +0x20f8 stick threshold for double taps, 0x69 (playerCheckFor*DoubleTap)
         uint32_t freeHealthTimer;                // +0x20fc free-health wait, 0x708 (vehicleCheckFreeHealth)
         uint32_t startPoint;                     // +0x2100 (int32_t) spawn/start point index, -1 none (gameGetStartPoint)
@@ -970,9 +487,9 @@ namespace tmb::decomp::records
         uint32_t brakeAnalogScale;               // +0x211c analog scaling for the brake (playerUpdateInputs)
         uint32_t throttleAnalogScale;            // +0x2120 analog scaling for accelerate (playerUpdateInputs)
         uint32_t turboAnalogScale;               // +0x2124 scaling with the turbo input (playerUpdateInputs)
-        uint8_t pad166[0xc];
+        uint8_t pad72[0xc];
         uint32_t swapSteering;                   // +0x2134 steering bytes swap when set (playerUpdateInputs); 0 in aiInit/playerInit
-        uint8_t pad167[0x8];
+        uint8_t pad73[0x8];
         uint32_t launcherWeapon;                 // +0x2140 embedded Launcher +0: selected weapon
         uint32_t launcherFireBackward;           // +0x2144 Launcher +4: fire rearward (combo 3), cleared after +0xa8 counts to 21
         uint32_t launcherDelayMachineGun;        // +0x2148 Launcher +0x8: MachineGun launch delay (InitLauncher), indexed by weapon
@@ -984,10 +501,10 @@ namespace tmb::decomp::records
         uint32_t launcherDelayPowerMissile;      // +0x2160 Launcher +0x20: PowerMissile launch delay (InitLauncher), indexed by weapon
         uint32_t launcherDelayRicochet;          // +0x2164 Launcher +0x24: Ricochet launch delay (InitLauncher), indexed by weapon
         uint32_t launcherDelayEnvAttack;         // +0x2168 Launcher +0x28: EnvAttack launch delay (InitLauncher), indexed by weapon
-        uint8_t pad168[0x68];
+        uint8_t pad74[0x68];
         uint32_t launcherFireTimer;              // +0x21d4 Launcher +0x94: fire timer vs the weapon delay
         uint32_t u_21d8;                         // +0x21d8
-        uint8_t pad169[0x4];
+        uint8_t pad75[0x4];
         uint32_t launcherToggleWait;             // +0x21e0 Launcher +0xa0: frames before a weapon toggle (UpdateWeaponToggle)
         uint32_t u_21e4;                         // +0x21e4
         uint32_t launcherBackwardTimer;          // +0x21e8 Launcher +0xa8: counts to 21 then clears launcherFireBackward
@@ -1012,17 +529,17 @@ namespace tmb::decomp::records
         uint32_t megaGunsCheat;                  // +0x2234 launcher +0xf4; cheat code word (Save/RestorePlayerCodes, combos): MG damage doubled, homing
         uint32_t weaponVariant[35];              // +0x2238
         uint32_t weaponAmmo[9];                  // +0x22c4
-        uint8_t pad170[0x68];
+        uint8_t pad76[0x68];
         uint32_t launcherDisabled;               // +0x2350 launcher +0x210; set: fire input, StartAnimation, reticles skipped; cleared by InitLauncher
         uint32_t skillShotCharging;              // +0x2354 launcher +0x214; skill shot reticle up (first press), FireCurrentWeapon
         uint32_t skillReticleTimer;              // +0x2358 launcher +0x218; SKILL_RETICLE_TIME*60, counted down by UpdateLauncher
         uint32_t skillTargetInReticle;           // +0x235c launcher +0x21c; target inside the skill reticle (HUD BuildReticleStuff)
         uint32_t skillInsideTime;                // +0x2360 launcher +0x220; time inside reticle; shots = this*10/skillInsideTimeMax
         uint32_t skillInsideTimeMax;             // +0x2364 launcher +0x224; SKILL_INSIDE_RETICLE_TIME*60
-        uint8_t pad171[0x18];
+        uint8_t pad77[0x18];
         uint32_t satellitesOut;                  // +0x2380 launcher +0x240; the three satellites launched (FireCurrentWeapon)
         uint32_t satelliteIndex;                 // +0x2384 launcher +0x244; 0..2 while CreateWeapon makes each satellite
-        uint8_t pad172[0xc];
+        uint8_t pad78[0xc];
         uint32_t weaponReticle;                  // +0x2394 launcher +0x254; satellite/wrecking-ball reticle object (GetSatelliteReticle)
         uint32_t zoomiesActive;                  // +0x2398 launcher +0x258; zoomie salvo running (UpdateZoomies)
         uint32_t zoomieFrames;                   // +0x239c launcher +0x25c; zoomie salvo frame count
@@ -1035,22 +552,22 @@ namespace tmb::decomp::records
         uint32_t specialRechargeMax;             // +0x23b8 launcher +0x278; SLOW/MEDIUM/FAST_RECHARGE_MAX by car kind
         uint32_t specialActive;                  // +0x23bc launcher +0x27c; special running after firing (UpdateSpecial)
         uint32_t specialTimer;                   // +0x23c0 launcher +0x280; special duration countdown, clears specialActive at 0
-        uint8_t pad173[0xc];
+        uint8_t pad79[0xc];
         uint32_t turretAngleX;                   // +0x23d0 launcher +0x290; turret/gun pitch (float), eased by Update{Hearse,Tanker,CopSUV,...}
         uint32_t turretAngleY;                   // +0x23d4 launcher +0x294; turret middle angle (float, mostly 0)
         uint32_t turretAngleZ;                   // +0x23d8 launcher +0x298; turret heading (float)
-        uint8_t pad174[0x4];
+        uint8_t pad80[0x4];
         uint32_t turretNode_23e0;                // +0x23e0 launcher +0x2a0; turret/arm model node (matrix at +0x10), attachAdd kinds 30/32
         uint32_t towCableNode;                   // +0x23e4 launcher +0x2a4; tow truck cable node (attachAdd kind 32), UpdateTowTruck
-        uint8_t pad175[0x48];
+        uint8_t pad81[0x48];
         uint32_t specialSwitchNode;              // +0x2430 launcher +0x2f0; hier switch node (attachAdd kind 26, hearse/sweet tooth)
         uint32_t specialTarget;                  // +0x2434 launcher +0x2f4; Vehicle* aimed/struck by the special (GetClosestCar, HUD reticle)
         uint32_t specialAimCs;                   // +0x2438 launcher +0x2f8; cs aimed at (target model or arena point)
         uint32_t sweetToothArmed;                // +0x243c launcher +0x2fc; sweet tooth head out (camera, collision, AI check it)
         uint32_t sweetToothFolding;              // +0x2440 launcher +0x300; head folding back in (UpdateSweetTooth)
-        uint8_t pad176[0x4];
+        uint8_t pad82[0x4];
         uint32_t specialPartDelay;               // +0x2448 launcher +0x308; kind 0xe0 countdown before animation part 4 (UpdateLauncher)
-        uint8_t pad177[0x30];
+        uint8_t pad83[0x30];
         uint32_t derbyArcSide;                   // +0x247c launcher +0x33c; derby arc state/edge 1-4 (front/side damage)
         uint32_t derbyArcTimer;                  // +0x2480 launcher +0x340; derby arc countdown (UpdateDerby)
         uint32_t derbyIdleArcAngle;              // +0x2484 launcher +0x344; float angle of the idle arc around the car
@@ -1059,25 +576,25 @@ namespace tmb::decomp::records
         uint32_t towCableEndX;                   // +0x2490 launcher +0x350; cable end (float), eased (UpdateTowTruck)
         uint32_t towCableEndY;                   // +0x2494 launcher +0x354; cable end (float)
         uint32_t towCableEndZ;                   // +0x2498 launcher +0x358; cable end (float)
-        uint8_t pad178[0x14];
+        uint8_t pad84[0x14];
         uint32_t wreckingBallOut;                // +0x24b0 launcher +0x370; tow truck ball out (FireSpecial)
         uint32_t copLaserOnTarget;               // +0x24b4 launcher +0x374; cop SUV gun within 15 degrees of target (HUD)
         uint32_t lockedOn;                       // +0x24b8 launcher +0x378; set on a TARGET car: locked on (Spectre/skill, HUD reticle)
         uint32_t targeted;                       // +0x24bc launcher +0x37c; set on a TARGET car by laser/arc specials, cleared when dropped
         uint32_t taxiForceFire;                  // +0x24c0 launcher +0x380; forces the taxi special to fire (UpdateLauncher)
         uint32_t hearseGunPopup;                 // +0x24c4 launcher +0x384; hearse level car: fire forced (combo sets, UpdateLauncher clears)
-        uint8_t pad179[0x4];
+        uint8_t pad85[0x4];
         uint32_t shadowOut;                      // +0x24cc launcher +0x38c; hearse shadow out (FireSpecial, aiCheckShadowDetonation)
         uint32_t shadowWeapon;                   // +0x24d0 launcher +0x390; the shadow Weapon (InitWeapon sets, KillWeapon clears)
-        uint8_t pad180[0x30];
+        uint8_t pad86[0x30];
         uint32_t salvoStamp;                     // +0x2504 launcher +0x3c4; timerGetCurTics of the last salvo, matched to Weapon +0x20 by RockHD/SkillHD
         uint32_t salvoHits;                      // +0x2508 launcher +0x3c8; hits of that salvo (SkillHD/RockHD count up)
-        uint8_t pad181[0x264];
+        uint8_t pad87[0x264];
         uint32_t weaponNode[35];                 // +0x2770
         uint32_t specialFx;                      // +0x27fc launcher +0x6bc; particle fx (flame), -1 none, killed by UpdateSpecial/freeze
         uint32_t specialHitFx;                   // +0x2800 launcher +0x6c0; particle fx at the flame hit, -1 none
         uint32_t warningShots;                   // +0x2804 launcher +0x6c4; set: GetLockOn makes warning shots; copied to Weapon +0x34 (aiSetAggressiveness)
-        uint8_t pad182[0x18];
+        uint8_t pad88[0x18];
         uint32_t launcherSoundSkillStamp;        // +0x2820 launcher +0x6e0, LauncherSound +0x0; field count of last skill weapon sound (activateWeaponSound 11/12)
         uint32_t launcherSoundChargerStamp;      // +0x2824 launcher +0x6e4, LauncherSound +0x4; field count of last weapon 17 sound
         uint32_t launcherSoundRockStamp;         // +0x2828 launcher +0x6e8, LauncherSound +0x8; field count of last playRockSound
@@ -1088,7 +605,7 @@ namespace tmb::decomp::records
         uint32_t launcherSoundIncomingLoop;      // +0x283c launcher +0x6fc, LauncherSound +0x1c; skill incoming loop handle
         uint32_t launcherSoundChargeUpLoop;      // +0x2840 launcher +0x700, LauncherSound +0x20; charger charge-up loop handle
         uint32_t launcherSoundOverchargeLoop;    // +0x2844 launcher +0x704, LauncherSound +0x24; charger overcharge loop handle
-        uint8_t pad183[0x4];
+        uint8_t pad89[0x4];
         uint32_t launcherSoundTankCarTorchLoop;  // +0x284c launcher +0x70c, LauncherSound +0x2c; tank car torch loop handle
         uint32_t launcherSoundFoldOutLoop;       // +0x2850 launcher +0x710, LauncherSound +0x30; sweet tooth folding out handle
         uint32_t launcherSoundFoldInLoop;        // +0x2854 launcher +0x714, LauncherSound +0x34; sweet tooth folding in handle
@@ -1100,7 +617,7 @@ namespace tmb::decomp::records
         uint32_t launcherSoundShockwaveA1;       // +0x286c launcher +0x72c, LauncherSound +0x4c; axle shock wave pair A handle 1
         uint32_t launcherSoundShockwaveB0;       // +0x2870 launcher +0x730, LauncherSound +0x50; axle shock wave pair B handle 0
         uint32_t launcherSoundShockwaveB1;       // +0x2874 launcher +0x734, LauncherSound +0x54; axle shock wave pair B handle 1
-        uint8_t pad184[0x4];
+        uint8_t pad90[0x4];
         uint32_t launcherSoundSweetSpecialLoop;  // +0x287c launcher +0x73c, LauncherSound +0x5c; sweet tooth special loop (pitch by fields since +0x88)
         uint32_t launcherSoundLaserLoop;         // +0x2880 launcher +0x740, LauncherSound +0x60; laser loop handle (start/stopLaserSound)
         uint32_t launcherSoundGunLoop;           // +0x2884 launcher +0x744, LauncherSound +0x64; kind 0xe0 special gun loop handle
@@ -1108,7 +625,7 @@ namespace tmb::decomp::records
         uint32_t launcherSoundDerbyArcLoop;      // +0x288c launcher +0x74c, LauncherSound +0x6c; derby loop sound 7 handle (derbyArcSide set)
         uint32_t launcherSoundDerbySpecialLoop;  // +0x2890 launcher +0x750, LauncherSound +0x70; derby special loop sound 5 handle
         uint32_t launcherSoundDerbySpecialArcLoop; // +0x2894 launcher +0x754, LauncherSound +0x74; derby special loop sound 8 handle
-        uint8_t pad185[0x4];
+        uint8_t pad91[0x4];
         uint32_t launcherSoundShockwaveAStamp;   // +0x289c launcher +0x75c, LauncherSound +0x7c; start field of shock wave pair A
         uint32_t launcherSoundShockwaveBStamp;   // +0x28a0 launcher +0x760, LauncherSound +0x80; start field of shock wave pair B
         uint32_t u_28a4;                         // +0x28a4
@@ -1117,35 +634,35 @@ namespace tmb::decomp::records
         uint32_t animSoundHandle;                // +0x28b0 launcher +0x770, AnimationSound +0x0; play handle (terminateLoop(this))
         uint32_t animSoundFrame;                 // +0x28b4 launcher +0x774, AnimationSound +0x4; last frame handled (-2 at start)
         uint32_t animSoundKind;                  // +0x28b8 launcher +0x778, AnimationSound +0x8; sound kind (startAnimationSound)
-        uint8_t pad186[0x4];
+        uint8_t pad92[0x4];
         uint32_t animSoundActive;                // +0x28c0 launcher +0x780, AnimationSound +0x10; 1 while following an animation
-        uint8_t pad187[0x28];
+        uint8_t pad93[0x28];
         uint32_t animSoundAnim0;                 // +0x28ec launcher +0x7ac, AnimationSound +0x3c; animation handle word 0 (copy, +0x3c..+0x47)
-        uint8_t pad188[0x4];
+        uint8_t pad94[0x4];
         uint32_t animSoundAnim2;                 // +0x28f4 launcher +0x7b4, AnimationSound +0x44; animation handle word 2
         uint32_t animSoundFramePtr;              // +0x28f8 launcher +0x7b8, AnimationSound +0x48; pointer to the animation frame float
         uint32_t animSoundVehicle;               // +0x28fc launcher +0x7bc, AnimationSound +0x4c; Vehicle* (initAnimationSound)
         uint32_t animSoundArticTable;            // +0x2900 launcher +0x7c0, AnimationSound +0x50; car kind articulation table (gChargerWeapArtic...)
-        uint8_t pad189[0x54];
+        uint8_t pad95[0x54];
         uint32_t lastExplosionField;             // +0x2958 launcher +0x818; timerGetFieldCount at init; playWeaponExplosion last field
         uint32_t lastExplosionWeapon;            // +0x295c launcher +0x81c; selected weapon at init; playWeaponExplosion last weapon
-        uint8_t pad190[0x14];
+        uint8_t pad96[0x14];
         uint32_t weaponAnim1Word2;               // +0x2974 launcher +0x834; word 2 of weapon animation slot 1 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad191[0x8];
+        uint8_t pad97[0x8];
         uint32_t weaponAnim2Word2;               // +0x2980 launcher +0x840; word 2 of weapon animation slot 2 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad192[0x8];
+        uint8_t pad98[0x8];
         uint32_t weaponAnim3Word2;               // +0x298c launcher +0x84c; word 2 of weapon animation slot 3 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad193[0x8];
+        uint8_t pad99[0x8];
         uint32_t weaponAnim4Word2;               // +0x2998 launcher +0x858; word 2 of weapon animation slot 4 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad194[0x8];
+        uint8_t pad100[0x8];
         uint32_t weaponAnim5Word2;               // +0x29a4 launcher +0x864; word 2 of weapon animation slot 5 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad195[0x14];
+        uint8_t pad101[0x14];
         uint32_t weaponAnim7Word2;               // +0x29bc launcher +0x87c; word 2 of weapon animation slot 7 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad196[0x20];
+        uint8_t pad102[0x20];
         uint32_t weaponAnim10Word2;              // +0x29e0 launcher +0x8a0; word 2 of weapon animation slot 10 (12-byte _animHandle slots from +0x2960)
-        uint8_t pad197[0x12c];
+        uint8_t pad103[0x12c];
         uint32_t cloakFx;                        // +0x2b10 particle fx of the cloak/2nd shadow, -1 none (vehicleCleanUp, UpdateLauncher)
-        uint8_t pad198[0x8];
+        uint8_t pad104[0x8];
         uint32_t shieldSound;                    // +0x2b1c ShieldSound object (one loop handle), initShieldSound/terminateShieldSound
         uint32_t rainSheltered;                  // +0x2b20 VehicleSound +0x0; 1 under a rain shelter (gameCheckTriggerTree, RainSound); first word of VehicleSound
         uint32_t soundHornStamp;                 // +0x2b24 VehicleSound +0x4; field count of last horn (playBlowHornSound)
@@ -1158,7 +675,7 @@ namespace tmb::decomp::records
         uint32_t soundEngineCheckCountdown;      // +0x2b40 VehicleSound +0x20; countdown to check the engine loop (60 / 20)
         uint32_t u_2b44;                         // +0x2b44
         uint32_t soundOutOfTurboState;           // +0x2b48 VehicleSound +0x28; last updateOutOfTurboSound state
-        uint8_t pad199[0x4];
+        uint8_t pad105[0x4];
         uint32_t soundMinionLevelLoop;           // +0x2b50 VehicleSound +0x30; gLevelBank sound 1 loop (minion, level 0xe)
         uint32_t soundContactLoop;               // +0x2b54 VehicleSound +0x34; contact loop handle (minion/roof)
         uint32_t soundRoofLoop;                  // +0x2b58 VehicleSound +0x38; roof surface loop handle (gRoofBossBank 5)
@@ -1173,7 +690,7 @@ namespace tmb::decomp::records
         uint32_t u_2b84;                         // +0x2b84
         uint32_t u_2b88;                         // +0x2b88
         uint32_t u_2b8c;                         // +0x2b8c
-        uint8_t pad200[0x4];
+        uint8_t pad106[0x4];
         uint32_t soundCloakLoop;                 // +0x2b94 VehicleSound +0x74; cloak loop handle
         uint32_t soundAxleSmashLoop;             // +0x2b98 VehicleSound +0x78; axle smash loop handle
         uint32_t soundFenceLoop;                 // +0x2b9c VehicleSound +0x7c; prison fence loop handle
@@ -1201,23 +718,23 @@ namespace tmb::decomp::records
         uint32_t soundSemiHitStamp;              // +0x2bf4 VehicleSound +0xd4; semi special collision sound stamp (60 fields)
         uint32_t soundIdleAnimArmed;             // +0x2bf8 VehicleSound +0xd8; kind 0xe0 idle animation sound armed
         uint32_t u_2bfc;                         // +0x2bfc
-        uint8_t pad201[0x4];
+        uint8_t pad107[0x4];
         uint32_t soundAxleSmashStamp;            // +0x2c04 VehicleSound +0xe4; last axle smash field
         uint32_t soundFenceStamp;                // +0x2c08 VehicleSound +0xe8; last fence touch field
         uint32_t soundCloakStamp;                // +0x2c0c VehicleSound +0xec; cloak start field
         uint32_t soundCloaking;                  // +0x2c10 VehicleSound +0xf0; 1 cloaking, 0 uncloaking
         uint32_t soundFudgeEasing;               // +0x2c14 VehicleSound +0xf4; rpm fudge easing out (calculateSpeedAdjustment)
-        uint8_t pad202[0x4];
+        uint8_t pad108[0x4];
         uint32_t soundRpm;                       // +0x2c1c VehicleSound +0xfc; last engine rpm (float)
         uint32_t soundTopSpeed;                  // +0x2c20 VehicleSound +0x100; top speed (float, car +0x310)
         uint32_t soundAirFudge;                  // +0x2c24 VehicleSound +0x104; rpm fudge added in the air
         uint32_t soundRpmFudge;                  // +0x2c28 VehicleSound +0x108; engine rpm fudge
         uint32_t soundBoost;                     // +0x2c2c VehicleSound +0x10c; engine boost (float)
-        uint8_t pad203[0x4];
+        uint8_t pad109[0x4];
         uint32_t soundEaseSpeed;                 // +0x2c34 VehicleSound +0x114; speed kept for the fudge ease-out
         uint32_t soundEaseFudge;                 // +0x2c38 VehicleSound +0x118; fudge kept for the ease-out
         uint32_t soundRevPlayed;                 // +0x2c3c VehicleSound +0x11c; rev trigger state
-        uint8_t pad204[0xc];
+        uint8_t pad110[0xc];
         uint32_t soundVehicle;                   // +0x2c4c VehicleSound +0x12c; Vehicle* (initVehicleSound)
         uint32_t turbo0Matrix0;                  // +0x2c50 turbo flame 0 matrix element 0 (row 0 col 0), attachAddTurbo
         uint32_t turbo0Matrix1;                  // +0x2c54 turbo flame 0 matrix element 1 (row 0 col 1), attachAddTurbo
@@ -1255,7 +772,7 @@ namespace tmb::decomp::records
         uint8_t turbo1Offset[16];                // +0x2ce0 turbo flame 1 offset vector
         uint32_t turbo0Fx;                       // +0x2cf0 turbo flame 0 particle fx, -1 none (vehicleUpdateTurbos)
         uint32_t turbo1Fx;                       // +0x2cf4 turbo flame 1 particle fx, -1 none
-        uint8_t pad205[0x8];
+        uint8_t pad111[0x8];
     };
 #pragma pack(pop)
     static_assert(sizeof(Vehicle) == 0x2d00);
@@ -1489,235 +1006,8 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, testPointCount) == 0x784);
     static_assert(offsetof(Vehicle, pointActive) == 0x788);
     static_assert(offsetof(Vehicle, pointSkidPlate) == 0x7ba);
-    static_assert(offsetof(Vehicle, testPoint04) == 0x830);
-    static_assert(offsetof(Vehicle, testPoint05) == 0x840);
-    static_assert(offsetof(Vehicle, testPoint06) == 0x850);
-    static_assert(offsetof(Vehicle, testPoint07) == 0x860);
-    static_assert(offsetof(Vehicle, testPoint08) == 0x870);
-    static_assert(offsetof(Vehicle, testPoint09) == 0x880);
-    static_assert(offsetof(Vehicle, testPoint15X) == 0x8e0);
-    static_assert(offsetof(Vehicle, testPoint15Y) == 0x8e4);
-    static_assert(offsetof(Vehicle, testPoint15Z) == 0x8e8);
-    static_assert(offsetof(Vehicle, testPoint16X) == 0x8f0);
-    static_assert(offsetof(Vehicle, testPoint16Y) == 0x8f4);
-    static_assert(offsetof(Vehicle, testPoint16Z) == 0x8f8);
-    static_assert(offsetof(Vehicle, testPoint17X) == 0x900);
-    static_assert(offsetof(Vehicle, testPoint17Y) == 0x904);
-    static_assert(offsetof(Vehicle, testPoint17Z) == 0x908);
-    static_assert(offsetof(Vehicle, testPoint25X) == 0x980);
-    static_assert(offsetof(Vehicle, testPoint25Y) == 0x984);
-    static_assert(offsetof(Vehicle, testPoint25Z) == 0x988);
-    static_assert(offsetof(Vehicle, testPoint26X) == 0x990);
-    static_assert(offsetof(Vehicle, testPoint26Y) == 0x994);
-    static_assert(offsetof(Vehicle, testPoint26Z) == 0x998);
-    static_assert(offsetof(Vehicle, testPoint28X) == 0x9b0);
-    static_assert(offsetof(Vehicle, testPoint28Y) == 0x9b4);
-    static_assert(offsetof(Vehicle, testPoint28Z) == 0x9b8);
-    static_assert(offsetof(Vehicle, hitResult00PointXY) == 0xb10);
-    static_assert(offsetof(Vehicle, hitResult00PointZW) == 0xb18);
-    static_assert(offsetof(Vehicle, hitResult00NormalXY) == 0xb20);
-    static_assert(offsetof(Vehicle, hitResult00NormalZW) == 0xb28);
-    static_assert(offsetof(Vehicle, hitResult00OtherCsDepth) == 0xb30);
-    static_assert(offsetof(Vehicle, hitResult00HandleSurface) == 0xb38);
-    static_assert(offsetof(Vehicle, hitResult00Flags) == 0xb40);
-    static_assert(offsetof(Vehicle, hitResult00Tail38) == 0xb48);
-    static_assert(offsetof(Vehicle, hitResult01PointXY) == 0xb50);
-    static_assert(offsetof(Vehicle, hitResult01PointZW) == 0xb58);
-    static_assert(offsetof(Vehicle, hitResult01NormalXY) == 0xb60);
-    static_assert(offsetof(Vehicle, hitResult01NormalZW) == 0xb68);
-    static_assert(offsetof(Vehicle, hitResult01OtherCsDepth) == 0xb70);
-    static_assert(offsetof(Vehicle, hitResult01HandleSurface) == 0xb78);
-    static_assert(offsetof(Vehicle, hitResult01Flags) == 0xb80);
-    static_assert(offsetof(Vehicle, hitResult01Tail38) == 0xb88);
-    static_assert(offsetof(Vehicle, hitResult02PointXY) == 0xb90);
-    static_assert(offsetof(Vehicle, hitResult02PointZW) == 0xb98);
-    static_assert(offsetof(Vehicle, hitResult02NormalXY) == 0xba0);
-    static_assert(offsetof(Vehicle, hitResult02NormalZW) == 0xba8);
-    static_assert(offsetof(Vehicle, hitResult02OtherCsDepth) == 0xbb0);
-    static_assert(offsetof(Vehicle, hitResult02HandleSurface) == 0xbb8);
-    static_assert(offsetof(Vehicle, hitResult02Flags) == 0xbc0);
-    static_assert(offsetof(Vehicle, hitResult02Tail38) == 0xbc8);
-    static_assert(offsetof(Vehicle, hitResult03PointXY) == 0xbd0);
-    static_assert(offsetof(Vehicle, hitResult03PointZW) == 0xbd8);
-    static_assert(offsetof(Vehicle, hitResult03NormalXY) == 0xbe0);
-    static_assert(offsetof(Vehicle, hitResult03NormalZW) == 0xbe8);
-    static_assert(offsetof(Vehicle, hitResult03OtherCsDepth) == 0xbf0);
-    static_assert(offsetof(Vehicle, hitResult03HandleSurface) == 0xbf8);
-    static_assert(offsetof(Vehicle, hitResult03Flags) == 0xc00);
-    static_assert(offsetof(Vehicle, hitResult03Tail38) == 0xc08);
-    static_assert(offsetof(Vehicle, hitResult04PointXY) == 0xc10);
-    static_assert(offsetof(Vehicle, hitResult04PointZW) == 0xc18);
-    static_assert(offsetof(Vehicle, hitResult04NormalXY) == 0xc20);
-    static_assert(offsetof(Vehicle, hitResult04NormalZW) == 0xc28);
-    static_assert(offsetof(Vehicle, hitResult04OtherCsDepth) == 0xc30);
-    static_assert(offsetof(Vehicle, hitResult04HandleSurface) == 0xc38);
-    static_assert(offsetof(Vehicle, hitResult04Flags) == 0xc40);
-    static_assert(offsetof(Vehicle, hitResult04Tail38) == 0xc48);
-    static_assert(offsetof(Vehicle, hitResult05PointXY) == 0xc50);
-    static_assert(offsetof(Vehicle, hitResult05PointZW) == 0xc58);
-    static_assert(offsetof(Vehicle, hitResult05NormalXY) == 0xc60);
-    static_assert(offsetof(Vehicle, hitResult05NormalZW) == 0xc68);
-    static_assert(offsetof(Vehicle, hitResult05OtherCsDepth) == 0xc70);
-    static_assert(offsetof(Vehicle, hitResult05HandleSurface) == 0xc78);
-    static_assert(offsetof(Vehicle, hitResult05Flags) == 0xc80);
-    static_assert(offsetof(Vehicle, hitResult05Tail38) == 0xc88);
-    static_assert(offsetof(Vehicle, hitResult06PointXY) == 0xc90);
-    static_assert(offsetof(Vehicle, hitResult06PointZW) == 0xc98);
-    static_assert(offsetof(Vehicle, hitResult06NormalXY) == 0xca0);
-    static_assert(offsetof(Vehicle, hitResult06NormalZW) == 0xca8);
-    static_assert(offsetof(Vehicle, hitResult06OtherCsDepth) == 0xcb0);
-    static_assert(offsetof(Vehicle, hitResult06HandleSurface) == 0xcb8);
-    static_assert(offsetof(Vehicle, hitResult06Flags) == 0xcc0);
-    static_assert(offsetof(Vehicle, hitResult06Tail38) == 0xcc8);
-    static_assert(offsetof(Vehicle, hitResult07PointXY) == 0xcd0);
-    static_assert(offsetof(Vehicle, hitResult07PointZW) == 0xcd8);
-    static_assert(offsetof(Vehicle, hitResult07NormalXY) == 0xce0);
-    static_assert(offsetof(Vehicle, hitResult07NormalZW) == 0xce8);
-    static_assert(offsetof(Vehicle, hitResult07OtherCsDepth) == 0xcf0);
-    static_assert(offsetof(Vehicle, hitResult07HandleSurface) == 0xcf8);
-    static_assert(offsetof(Vehicle, hitResult07Flags) == 0xd00);
-    static_assert(offsetof(Vehicle, hitResult07Tail38) == 0xd08);
-    static_assert(offsetof(Vehicle, hitResult08PointXY) == 0xd10);
-    static_assert(offsetof(Vehicle, hitResult08PointZW) == 0xd18);
-    static_assert(offsetof(Vehicle, hitResult08NormalXY) == 0xd20);
-    static_assert(offsetof(Vehicle, hitResult08NormalZW) == 0xd28);
-    static_assert(offsetof(Vehicle, hitResult08OtherCsDepth) == 0xd30);
-    static_assert(offsetof(Vehicle, hitResult08HandleSurface) == 0xd38);
-    static_assert(offsetof(Vehicle, hitResult08Flags) == 0xd40);
-    static_assert(offsetof(Vehicle, hitResult08Tail38) == 0xd48);
-    static_assert(offsetof(Vehicle, hitResult09Hit) == 0xd80);
-    static_assert(offsetof(Vehicle, hitResult10PointXY) == 0xd90);
-    static_assert(offsetof(Vehicle, hitResult10PointZW) == 0xd98);
-    static_assert(offsetof(Vehicle, hitResult10NormalXY) == 0xda0);
-    static_assert(offsetof(Vehicle, hitResult10NormalZW) == 0xda8);
-    static_assert(offsetof(Vehicle, hitResult10OtherCsDepth) == 0xdb0);
-    static_assert(offsetof(Vehicle, hitResult10HandleSurface) == 0xdb8);
-    static_assert(offsetof(Vehicle, hitResult10Flags) == 0xdc0);
-    static_assert(offsetof(Vehicle, hitResult10Tail38) == 0xdc8);
-    static_assert(offsetof(Vehicle, hitResult11PointXY) == 0xdd0);
-    static_assert(offsetof(Vehicle, hitResult11PointZW) == 0xdd8);
-    static_assert(offsetof(Vehicle, hitResult11NormalXY) == 0xde0);
-    static_assert(offsetof(Vehicle, hitResult11NormalZW) == 0xde8);
-    static_assert(offsetof(Vehicle, hitResult11OtherCsDepth) == 0xdf0);
-    static_assert(offsetof(Vehicle, hitResult11HandleSurface) == 0xdf8);
-    static_assert(offsetof(Vehicle, hitResult11Flags) == 0xe00);
-    static_assert(offsetof(Vehicle, hitResult11Tail38) == 0xe08);
-    static_assert(offsetof(Vehicle, hitResult12PointXY) == 0xe10);
-    static_assert(offsetof(Vehicle, hitResult12PointZW) == 0xe18);
-    static_assert(offsetof(Vehicle, hitResult12NormalXY) == 0xe20);
-    static_assert(offsetof(Vehicle, hitResult12NormalZW) == 0xe28);
-    static_assert(offsetof(Vehicle, hitResult12OtherCsDepth) == 0xe30);
-    static_assert(offsetof(Vehicle, hitResult12HandleSurface) == 0xe38);
-    static_assert(offsetof(Vehicle, hitResult12Flags) == 0xe40);
-    static_assert(offsetof(Vehicle, hitResult12Tail38) == 0xe48);
-    static_assert(offsetof(Vehicle, hitResult13PointXY) == 0xe50);
-    static_assert(offsetof(Vehicle, hitResult13PointZW) == 0xe58);
-    static_assert(offsetof(Vehicle, hitResult13NormalXY) == 0xe60);
-    static_assert(offsetof(Vehicle, hitResult13NormalZW) == 0xe68);
-    static_assert(offsetof(Vehicle, hitResult13OtherCsDepth) == 0xe70);
-    static_assert(offsetof(Vehicle, hitResult13HandleSurface) == 0xe78);
-    static_assert(offsetof(Vehicle, hitResult13Flags) == 0xe80);
-    static_assert(offsetof(Vehicle, hitResult13Tail38) == 0xe88);
-    static_assert(offsetof(Vehicle, hitResult14PointXY) == 0xe90);
-    static_assert(offsetof(Vehicle, hitResult14PointZW) == 0xe98);
-    static_assert(offsetof(Vehicle, hitResult14NormalXY) == 0xea0);
-    static_assert(offsetof(Vehicle, hitResult14NormalZW) == 0xea8);
-    static_assert(offsetof(Vehicle, hitResult14OtherCsDepth) == 0xeb0);
-    static_assert(offsetof(Vehicle, hitResult14HandleSurface) == 0xeb8);
-    static_assert(offsetof(Vehicle, hitResult14Flags) == 0xec0);
-    static_assert(offsetof(Vehicle, hitResult14Tail38) == 0xec8);
-    static_assert(offsetof(Vehicle, hitResult15OtherCs) == 0xef0);
-    static_assert(offsetof(Vehicle, hitResult15Depth) == 0xef4);
-    static_assert(offsetof(Vehicle, hitResult15Handle) == 0xefc);
-    static_assert(offsetof(Vehicle, hitResult15Surface) == 0xefe);
-    static_assert(offsetof(Vehicle, hitResult15Hit) == 0xf00);
-    static_assert(offsetof(Vehicle, hitResult15CsHit) == 0xf01);
-    static_assert(offsetof(Vehicle, hitResult15VolumeKind) == 0xf03);
-    static_assert(offsetof(Vehicle, hitResult15TestPass) == 0xf04);
-    static_assert(offsetof(Vehicle, hitResult16Depth) == 0xf34);
-    static_assert(offsetof(Vehicle, hitResult16Hit) == 0xf40);
-    static_assert(offsetof(Vehicle, hitResult16TestPass) == 0xf44);
-    static_assert(offsetof(Vehicle, hitResult17Depth) == 0xf74);
-    static_assert(offsetof(Vehicle, hitResult17Hit) == 0xf80);
-    static_assert(offsetof(Vehicle, hitResult17TestPass) == 0xf84);
-    static_assert(offsetof(Vehicle, hitResult18Depth) == 0xfb4);
-    static_assert(offsetof(Vehicle, hitResult18Hit) == 0xfc0);
-    static_assert(offsetof(Vehicle, hitResult18TestPass) == 0xfc4);
-    static_assert(offsetof(Vehicle, hitResult19Depth) == 0xff4);
-    static_assert(offsetof(Vehicle, hitResult19Hit) == 0x1000);
-    static_assert(offsetof(Vehicle, hitResult19TestPass) == 0x1004);
-    static_assert(offsetof(Vehicle, hitResult20Depth) == 0x1034);
-    static_assert(offsetof(Vehicle, hitResult20Hit) == 0x1040);
-    static_assert(offsetof(Vehicle, hitResult20TestPass) == 0x1044);
-    static_assert(offsetof(Vehicle, hitResult21Depth) == 0x1074);
-    static_assert(offsetof(Vehicle, hitResult21Hit) == 0x1080);
-    static_assert(offsetof(Vehicle, hitResult21TestPass) == 0x1084);
-    static_assert(offsetof(Vehicle, hitResult22Depth) == 0x10b4);
-    static_assert(offsetof(Vehicle, hitResult22Hit) == 0x10c0);
-    static_assert(offsetof(Vehicle, hitResult22TestPass) == 0x10c4);
-    static_assert(offsetof(Vehicle, hitResult23Depth) == 0x10f4);
-    static_assert(offsetof(Vehicle, hitResult23Hit) == 0x1100);
-    static_assert(offsetof(Vehicle, hitResult23TestPass) == 0x1104);
-    static_assert(offsetof(Vehicle, hitResult24Depth) == 0x1134);
-    static_assert(offsetof(Vehicle, hitResult24Hit) == 0x1140);
-    static_assert(offsetof(Vehicle, hitResult24TestPass) == 0x1144);
-    static_assert(offsetof(Vehicle, hitResult25PointXY) == 0x1150);
-    static_assert(offsetof(Vehicle, hitResult25PointZW) == 0x1158);
-    static_assert(offsetof(Vehicle, hitResult25NormalXY) == 0x1160);
-    static_assert(offsetof(Vehicle, hitResult25NormalZW) == 0x1168);
-    static_assert(offsetof(Vehicle, hitResult25OtherCsDepth) == 0x1170);
-    static_assert(offsetof(Vehicle, hitResult25HandleSurface) == 0x1178);
-    static_assert(offsetof(Vehicle, hitResult25Flags) == 0x1180);
-    static_assert(offsetof(Vehicle, hitResult25Tail38) == 0x1188);
-    static_assert(offsetof(Vehicle, hitResult26PointXY) == 0x1190);
-    static_assert(offsetof(Vehicle, hitResult26PointZW) == 0x1198);
-    static_assert(offsetof(Vehicle, hitResult26NormalXY) == 0x11a0);
-    static_assert(offsetof(Vehicle, hitResult26NormalZW) == 0x11a8);
-    static_assert(offsetof(Vehicle, hitResult26OtherCsDepth) == 0x11b0);
-    static_assert(offsetof(Vehicle, hitResult26HandleSurface) == 0x11b8);
-    static_assert(offsetof(Vehicle, hitResult26Flags) == 0x11c0);
-    static_assert(offsetof(Vehicle, hitResult26Tail38) == 0x11c8);
-    static_assert(offsetof(Vehicle, hitResult27PointXY) == 0x11d0);
-    static_assert(offsetof(Vehicle, hitResult27PointZW) == 0x11d8);
-    static_assert(offsetof(Vehicle, hitResult27NormalX) == 0x11e0);
-    static_assert(offsetof(Vehicle, hitResult27NormalY) == 0x11e4);
-    static_assert(offsetof(Vehicle, hitResult27NormalZ) == 0x11e8);
-    static_assert(offsetof(Vehicle, hitResult27OtherCs) == 0x11f0);
-    static_assert(offsetof(Vehicle, hitResult27Depth) == 0x11f4);
-    static_assert(offsetof(Vehicle, hitResult27Handle) == 0x11fc);
-    static_assert(offsetof(Vehicle, hitResult27Surface) == 0x11fe);
-    static_assert(offsetof(Vehicle, hitResult27Hit) == 0x1200);
-    static_assert(offsetof(Vehicle, hitResult27CsHit) == 0x1201);
-    static_assert(offsetof(Vehicle, hitResult27TerrainHit) == 0x1202);
-    static_assert(offsetof(Vehicle, hitResult27VolumeKind) == 0x1203);
-    static_assert(offsetof(Vehicle, u_1204) == 0x1204);
-    static_assert(offsetof(Vehicle, hitResult28NormalX) == 0x1220);
-    static_assert(offsetof(Vehicle, hitResult28NormalY) == 0x1224);
-    static_assert(offsetof(Vehicle, hitResult28NormalZ) == 0x1228);
-    static_assert(offsetof(Vehicle, hitResult28OtherCs) == 0x1230);
-    static_assert(offsetof(Vehicle, hitResult28Depth) == 0x1234);
-    static_assert(offsetof(Vehicle, hitResult28Handle) == 0x123c);
-    static_assert(offsetof(Vehicle, hitResult28Surface) == 0x123e);
-    static_assert(offsetof(Vehicle, hitResult28Hit) == 0x1240);
-    static_assert(offsetof(Vehicle, hitResult28CsHit) == 0x1241);
-    static_assert(offsetof(Vehicle, hitResult28VolumeKind) == 0x1243);
-    static_assert(offsetof(Vehicle, hitResult28TestPass) == 0x1244);
-    static_assert(offsetof(Vehicle, hitResult29OtherCs) == 0x1270);
-    static_assert(offsetof(Vehicle, hitResult29Depth) == 0x1274);
-    static_assert(offsetof(Vehicle, hitResult29Handle) == 0x127c);
-    static_assert(offsetof(Vehicle, hitResult29Surface) == 0x127e);
-    static_assert(offsetof(Vehicle, hitResult29Hit) == 0x1280);
-    static_assert(offsetof(Vehicle, hitResult29CsHit) == 0x1281);
-    static_assert(offsetof(Vehicle, hitResult29VolumeKind) == 0x1283);
-    static_assert(offsetof(Vehicle, u_1284) == 0x1284);
-    static_assert(offsetof(Vehicle, hitResult30OtherCs) == 0x12b0);
-    static_assert(offsetof(Vehicle, hitResult30Depth) == 0x12b4);
-    static_assert(offsetof(Vehicle, hitResult30Handle) == 0x12bc);
-    static_assert(offsetof(Vehicle, hitResult30Surface) == 0x12be);
-    static_assert(offsetof(Vehicle, hitResult30Hit) == 0x12c0);
-    static_assert(offsetof(Vehicle, hitResult30CsHit) == 0x12c1);
-    static_assert(offsetof(Vehicle, hitResult30VolumeKind) == 0x12c3);
-    static_assert(offsetof(Vehicle, u_12c4) == 0x12c4);
+    static_assert(offsetof(Vehicle, testPoints) == 0x7f0);
+    static_assert(offsetof(Vehicle, hitResults) == 0xb10);
     static_assert(offsetof(Vehicle, contactMode) == 0x1790);
     static_assert(offsetof(Vehicle, lowerPointsMode) == 0x1794);
     static_assert(offsetof(Vehicle, prevContactMode) == 0x1798);
@@ -1759,162 +1049,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, strongPushHit) == 0x1a78);
     static_assert(offsetof(Vehicle, weakPushHit) == 0x1a7c);
     static_assert(offsetof(Vehicle, reactedToCollision) == 0x1a80);
-    static_assert(offsetof(Vehicle, tire0Node) == 0x1a90);
-    static_assert(offsetof(Vehicle, tire0SpinAngle) == 0x1aa0);
-    static_assert(offsetof(Vehicle, tire0SteerAngle) == 0x1aa8);
-    static_assert(offsetof(Vehicle, tire0OffsetX) == 0x1ab0);
-    static_assert(offsetof(Vehicle, tire0OffsetY) == 0x1ab4);
-    static_assert(offsetof(Vehicle, tire0OffsetZ) == 0x1ab8);
-    static_assert(offsetof(Vehicle, tire0PositionX) == 0x1ac0);
-    static_assert(offsetof(Vehicle, tire0PositionY) == 0x1ac4);
-    static_assert(offsetof(Vehicle, tire0PositionZ) == 0x1ac8);
-    static_assert(offsetof(Vehicle, tire0NormalX) == 0x1ae0);
-    static_assert(offsetof(Vehicle, tire0NormalY) == 0x1ae4);
-    static_assert(offsetof(Vehicle, tire0NormalZ) == 0x1ae8);
-    static_assert(offsetof(Vehicle, tire0FallTime) == 0x1af0);
-    static_assert(offsetof(Vehicle, tire0FallDrop) == 0x1af4);
-    static_assert(offsetof(Vehicle, tire0DeltaZ) == 0x1af8);
-    static_assert(offsetof(Vehicle, u_1afc) == 0x1afc);
-    static_assert(offsetof(Vehicle, u_1b00) == 0x1b00);
-    static_assert(offsetof(Vehicle, tire0LastFallTime) == 0x1b04);
-    static_assert(offsetof(Vehicle, tire0BumpAmplitude) == 0x1b08);
-    static_assert(offsetof(Vehicle, tire0Bounce) == 0x1b0c);
-    static_assert(offsetof(Vehicle, tire0NodeBaseZ) == 0x1b10);
-    static_assert(offsetof(Vehicle, tire0SuspTravel) == 0x1b14);
-    static_assert(offsetof(Vehicle, tire0BumpPhase) == 0x1b18);
-    static_assert(offsetof(Vehicle, tire0BumpDecay) == 0x1b1c);
-    static_assert(offsetof(Vehicle, u_1b20) == 0x1b20);
-    static_assert(offsetof(Vehicle, tire0RandomBump) == 0x1b24);
-    static_assert(offsetof(Vehicle, tire0RandomBumpTimer) == 0x1b28);
-    static_assert(offsetof(Vehicle, u_1b2c) == 0x1b2c);
-    static_assert(offsetof(Vehicle, tire0Material) == 0x1b30);
-    static_assert(offsetof(Vehicle, tire0SkidMark) == 0x1b34);
-    static_assert(offsetof(Vehicle, tire0SprayFx) == 0x1b38);
-    static_assert(offsetof(Vehicle, tire0SteepContact) == 0x1b40);
-    static_assert(offsetof(Vehicle, tire0InAir) == 0x1b48);
-    static_assert(offsetof(Vehicle, tire0WasInAir) == 0x1b4c);
-    static_assert(offsetof(Vehicle, tire0Jumping) == 0x1b54);
-    static_assert(offsetof(Vehicle, u_1b58) == 0x1b58);
-    static_assert(offsetof(Vehicle, u_1b5c) == 0x1b5c);
-    static_assert(offsetof(Vehicle, tire0SkidFrontStuck) == 0x1b64);
-    static_assert(offsetof(Vehicle, tire0SkidBackStuck) == 0x1b68);
-    static_assert(offsetof(Vehicle, tire1Node) == 0x1b80);
-    static_assert(offsetof(Vehicle, tire1SpinAngle) == 0x1b90);
-    static_assert(offsetof(Vehicle, tire1SteerAngle) == 0x1b98);
-    static_assert(offsetof(Vehicle, tire1LocalX) == 0x1ba0);
-    static_assert(offsetof(Vehicle, tire1LocalY) == 0x1ba4);
-    static_assert(offsetof(Vehicle, tire1LocalZ) == 0x1ba8);
-    static_assert(offsetof(Vehicle, tire1PosX) == 0x1bb0);
-    static_assert(offsetof(Vehicle, tire1PosY) == 0x1bb4);
-    static_assert(offsetof(Vehicle, tire1PosZ) == 0x1bb8);
-    static_assert(offsetof(Vehicle, tire1NormalX) == 0x1bd0);
-    static_assert(offsetof(Vehicle, tire1NormalY) == 0x1bd4);
-    static_assert(offsetof(Vehicle, tire1NormalZ) == 0x1bd8);
-    static_assert(offsetof(Vehicle, tire1FallTime) == 0x1be0);
-    static_assert(offsetof(Vehicle, tire1FallDrop) == 0x1be4);
-    static_assert(offsetof(Vehicle, tire1DeltaZ) == 0x1be8);
-    static_assert(offsetof(Vehicle, u_1bec) == 0x1bec);
-    static_assert(offsetof(Vehicle, u_1bf0) == 0x1bf0);
-    static_assert(offsetof(Vehicle, tire1LastFallTime) == 0x1bf4);
-    static_assert(offsetof(Vehicle, tire1BumpAmplitude) == 0x1bf8);
-    static_assert(offsetof(Vehicle, tire1Bounce) == 0x1bfc);
-    static_assert(offsetof(Vehicle, tire1NodeBaseZ) == 0x1c00);
-    static_assert(offsetof(Vehicle, tire1SuspTravel) == 0x1c04);
-    static_assert(offsetof(Vehicle, tire1BumpPhase) == 0x1c08);
-    static_assert(offsetof(Vehicle, tire1BumpDecay) == 0x1c0c);
-    static_assert(offsetof(Vehicle, u_1c10) == 0x1c10);
-    static_assert(offsetof(Vehicle, tire1RandomBump) == 0x1c14);
-    static_assert(offsetof(Vehicle, tire1RandomBumpTimer) == 0x1c18);
-    static_assert(offsetof(Vehicle, u_1c1c) == 0x1c1c);
-    static_assert(offsetof(Vehicle, tire1Material) == 0x1c20);
-    static_assert(offsetof(Vehicle, tire1SkidMark) == 0x1c24);
-    static_assert(offsetof(Vehicle, tire1SprayFx) == 0x1c28);
-    static_assert(offsetof(Vehicle, tire1SteepContact) == 0x1c30);
-    static_assert(offsetof(Vehicle, tire1InAir) == 0x1c38);
-    static_assert(offsetof(Vehicle, tire1WasInAir) == 0x1c3c);
-    static_assert(offsetof(Vehicle, tire1Jumping) == 0x1c44);
-    static_assert(offsetof(Vehicle, u_1c48) == 0x1c48);
-    static_assert(offsetof(Vehicle, u_1c4c) == 0x1c4c);
-    static_assert(offsetof(Vehicle, tire1SkidFrontStuck) == 0x1c54);
-    static_assert(offsetof(Vehicle, tire1SkidBackStuck) == 0x1c58);
-    static_assert(offsetof(Vehicle, tire2Node) == 0x1c70);
-    static_assert(offsetof(Vehicle, tire2SpinAngle) == 0x1c80);
-    static_assert(offsetof(Vehicle, tire2LocalX) == 0x1c90);
-    static_assert(offsetof(Vehicle, tire2LocalY) == 0x1c94);
-    static_assert(offsetof(Vehicle, tire2LocalZ) == 0x1c98);
-    static_assert(offsetof(Vehicle, tire2PosX) == 0x1ca0);
-    static_assert(offsetof(Vehicle, tire2PosY) == 0x1ca4);
-    static_assert(offsetof(Vehicle, tire2PosZ) == 0x1ca8);
-    static_assert(offsetof(Vehicle, tire2NormalX) == 0x1cc0);
-    static_assert(offsetof(Vehicle, tire2NormalY) == 0x1cc4);
-    static_assert(offsetof(Vehicle, tire2NormalZ) == 0x1cc8);
-    static_assert(offsetof(Vehicle, tire2FallTime) == 0x1cd0);
-    static_assert(offsetof(Vehicle, tire2FallDrop) == 0x1cd4);
-    static_assert(offsetof(Vehicle, tire2DeltaZ) == 0x1cd8);
-    static_assert(offsetof(Vehicle, u_1cdc) == 0x1cdc);
-    static_assert(offsetof(Vehicle, u_1ce0) == 0x1ce0);
-    static_assert(offsetof(Vehicle, tire2LastFallTime) == 0x1ce4);
-    static_assert(offsetof(Vehicle, tire2BumpAmplitude) == 0x1ce8);
-    static_assert(offsetof(Vehicle, tire2Bounce) == 0x1cec);
-    static_assert(offsetof(Vehicle, tire2NodeBaseZ) == 0x1cf0);
-    static_assert(offsetof(Vehicle, tire2SuspTravel) == 0x1cf4);
-    static_assert(offsetof(Vehicle, tire2BumpPhase) == 0x1cf8);
-    static_assert(offsetof(Vehicle, tire2BumpDecay) == 0x1cfc);
-    static_assert(offsetof(Vehicle, u_1d00) == 0x1d00);
-    static_assert(offsetof(Vehicle, tire2RandomBump) == 0x1d04);
-    static_assert(offsetof(Vehicle, tire2RandomBumpTimer) == 0x1d08);
-    static_assert(offsetof(Vehicle, u_1d0c) == 0x1d0c);
-    static_assert(offsetof(Vehicle, tire2Material) == 0x1d10);
-    static_assert(offsetof(Vehicle, tire2SprayMaterial) == 0x1d12);
-    static_assert(offsetof(Vehicle, tire2SkidMark) == 0x1d14);
-    static_assert(offsetof(Vehicle, tire2SprayFx) == 0x1d18);
-    static_assert(offsetof(Vehicle, tire2SteepContact) == 0x1d20);
-    static_assert(offsetof(Vehicle, tire2InAir) == 0x1d28);
-    static_assert(offsetof(Vehicle, tire2WasInAir) == 0x1d2c);
-    static_assert(offsetof(Vehicle, tire2Jumping) == 0x1d34);
-    static_assert(offsetof(Vehicle, u_1d38) == 0x1d38);
-    static_assert(offsetof(Vehicle, u_1d3c) == 0x1d3c);
-    static_assert(offsetof(Vehicle, tire2SkidFrontStuck) == 0x1d44);
-    static_assert(offsetof(Vehicle, tire2SkidBackStuck) == 0x1d48);
-    static_assert(offsetof(Vehicle, tire3Node) == 0x1d60);
-    static_assert(offsetof(Vehicle, tire3SpinAngle) == 0x1d70);
-    static_assert(offsetof(Vehicle, tire3LocalX) == 0x1d80);
-    static_assert(offsetof(Vehicle, tire3LocalY) == 0x1d84);
-    static_assert(offsetof(Vehicle, tire3LocalZ) == 0x1d88);
-    static_assert(offsetof(Vehicle, tire3PosX) == 0x1d90);
-    static_assert(offsetof(Vehicle, tire3PosY) == 0x1d94);
-    static_assert(offsetof(Vehicle, tire3PosZ) == 0x1d98);
-    static_assert(offsetof(Vehicle, tire3NormalX) == 0x1db0);
-    static_assert(offsetof(Vehicle, tire3NormalY) == 0x1db4);
-    static_assert(offsetof(Vehicle, tire3NormalZ) == 0x1db8);
-    static_assert(offsetof(Vehicle, tire3FallTime) == 0x1dc0);
-    static_assert(offsetof(Vehicle, tire3FallDrop) == 0x1dc4);
-    static_assert(offsetof(Vehicle, tire3DeltaZ) == 0x1dc8);
-    static_assert(offsetof(Vehicle, u_1dcc) == 0x1dcc);
-    static_assert(offsetof(Vehicle, u_1dd0) == 0x1dd0);
-    static_assert(offsetof(Vehicle, tire3LastFallTime) == 0x1dd4);
-    static_assert(offsetof(Vehicle, tire3BumpAmplitude) == 0x1dd8);
-    static_assert(offsetof(Vehicle, tire3Bounce) == 0x1ddc);
-    static_assert(offsetof(Vehicle, tire3NodeBaseZ) == 0x1de0);
-    static_assert(offsetof(Vehicle, tire3SuspTravel) == 0x1de4);
-    static_assert(offsetof(Vehicle, tire3BumpPhase) == 0x1de8);
-    static_assert(offsetof(Vehicle, tire3BumpDecay) == 0x1dec);
-    static_assert(offsetof(Vehicle, u_1df0) == 0x1df0);
-    static_assert(offsetof(Vehicle, tire3RandomBump) == 0x1df4);
-    static_assert(offsetof(Vehicle, tire3RandomBumpTimer) == 0x1df8);
-    static_assert(offsetof(Vehicle, u_1dfc) == 0x1dfc);
-    static_assert(offsetof(Vehicle, tire3Material) == 0x1e00);
-    static_assert(offsetof(Vehicle, tire3SprayMaterial) == 0x1e02);
-    static_assert(offsetof(Vehicle, tire3SkidMark) == 0x1e04);
-    static_assert(offsetof(Vehicle, tire3SprayFx) == 0x1e08);
-    static_assert(offsetof(Vehicle, tire3SteepContact) == 0x1e10);
-    static_assert(offsetof(Vehicle, tire3InAir) == 0x1e18);
-    static_assert(offsetof(Vehicle, tire3WasInAir) == 0x1e1c);
-    static_assert(offsetof(Vehicle, tire3Jumping) == 0x1e24);
-    static_assert(offsetof(Vehicle, u_1e28) == 0x1e28);
-    static_assert(offsetof(Vehicle, u_1e2c) == 0x1e2c);
-    static_assert(offsetof(Vehicle, tire3SkidFrontStuck) == 0x1e34);
-    static_assert(offsetof(Vehicle, tire3SkidBackStuck) == 0x1e38);
+    static_assert(offsetof(Vehicle, tires) == 0x1a90);
     static_assert(offsetof(Vehicle, tireDiagonal03Z) == 0x1e58);
     static_assert(offsetof(Vehicle, tireDiagonal12Z) == 0x1e68);
     static_assert(offsetof(Vehicle, steepHitResultQ) == 0x1e80);
@@ -1978,18 +1113,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Vehicle, camLayout1Pov3Dist) == 0x1fb8);
     static_assert(offsetof(Vehicle, camLayout1Pov3Height) == 0x1fbc);
     static_assert(offsetof(Vehicle, camLayout1Pov3Angle) == 0x1fc0);
-    static_assert(offsetof(Vehicle, camLayout1PovOtherDist) == 0x1fc4);
-    static_assert(offsetof(Vehicle, camLayout1PovOtherHeight) == 0x1fc8);
-    static_assert(offsetof(Vehicle, camLayout1PovOtherAngle) == 0x1fcc);
-    static_assert(offsetof(Vehicle, camFullPov1Dist) == 0x1fd0);
-    static_assert(offsetof(Vehicle, camFullPov1Height) == 0x1fd4);
-    static_assert(offsetof(Vehicle, camFullPov1Angle) == 0x1fd8);
-    static_assert(offsetof(Vehicle, camFullPov2Dist) == 0x1fdc);
-    static_assert(offsetof(Vehicle, camFullPov2Height) == 0x1fe0);
-    static_assert(offsetof(Vehicle, camFullPov2Angle) == 0x1fe4);
-    static_assert(offsetof(Vehicle, camFullPov3Dist) == 0x1fe8);
-    static_assert(offsetof(Vehicle, camFullPov3Height) == 0x1fec);
-    static_assert(offsetof(Vehicle, camFullPov3Angle) == 0x1ff0);
+    static_assert(offsetof(Vehicle, camFullPovs) == 0x1fc4);
     static_assert(offsetof(Vehicle, camFullPovOtherDist) == 0x1ff4);
     static_assert(offsetof(Vehicle, camFullPovOtherHeight) == 0x1ff8);
     static_assert(offsetof(Vehicle, camFullPovOtherAngle) == 0x1ffc);

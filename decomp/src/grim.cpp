@@ -817,7 +817,7 @@ airborneSet:
 fallTime:
     call.leave(v1, call.reg(a2) << 2);
     call.leave(v0, call.reg(v0) - 0x3a30);
-    f[0] = as<Vehicle>(call.reg(s1))->tire1FallTime;
+    f[0] = as<Vehicle>(call.reg(s1))->tires[1].fallTime;
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.write<uint32_t>(call.reg(v1), f[0]);
     goto afterGrimForceLanding;

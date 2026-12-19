@@ -1,6 +1,8 @@
 // TMB decompilation: attract, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/AttractGroup.h"
+using tmb::decomp::records::AttractGroup;
 #include "records/TheGame.h"
 #include <bit>
 using tmb::decomp::as;
@@ -963,7 +965,7 @@ local:
         call.leave(a0, as<TheGame>(call.reg(s2) - 0x155290)->attractNumGroups);
         goto nextGroup;
     }
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x14);
+    f[0] = as<AttractGroup>(call.reg(v0))->u_14;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
@@ -1884,14 +1886,14 @@ rotated:
     if (call.callGuest(8, kMathfMulVec, kTurned)) return;
 turned:
     f[0] = call.read<uint32_t>(call.sp() + 0x50);
-    f[1] = as<TheGame>(call.reg(s1) - 0x15d670)->attractGroup18X;
+    f[1] = as<TheGame>(call.reg(s1) - 0x15d670)->attractGroups[18].x;
     f[2] = call.read<uint32_t>(call.sp() + 0x54);
     f[1] = bozo::fadd(ctx, f[1], f[0]);
     call.write<uint32_t>(call.reg(s2), f[1]);
-    f[0] = as<TheGame>(call.reg(s1) - 0x15d670)->attractGroup18Y;
+    f[0] = as<TheGame>(call.reg(s1) - 0x15d670)->attractGroups[18].y;
     f[0] = bozo::fadd(ctx, f[0], f[2]);
     call.write<uint32_t>(call.reg(s2) + 4, f[0]);
-    f[1] = as<TheGame>(call.reg(s1) - 0x15d670)->attractGroup18Z;
+    f[1] = as<TheGame>(call.reg(s1) - 0x15d670)->attractGroups[18].z;
     call.write<uint32_t>(call.reg(s2) + 8, f[1]);
     goto done;
 unrotated:

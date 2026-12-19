@@ -4,6 +4,7 @@
 #pragma once
 
 #include "tmb/decomp/guest.h"
+#include "WeaponRow.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -614,46 +615,19 @@ namespace tmb::decomp::records
         uint32_t overheatElement;                // +0x8d8 machine-gun overheat element (id 0x1f52), byte +8 frame (updateMachineGunOverheat)
         uint32_t u_8dc;                          // +0x8dc
         uint32_t weaponDisplay;                  // +0x8e0 weapon display element (id 0x1fa4), byte +8 = weaponListMode (updateWeaponDisplay)
-        uint32_t weaponRow0Name;                 // +0x8e4 weapon list row 0 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow0Ones;                 // +0x8e8 weapon list row 0 ones digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow0Tens;                 // +0x8ec weapon list row 0 tens digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow1Name;                 // +0x8f0 weapon list row 1 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow1Ones;                 // +0x8f4 weapon list row 1 ones digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow1Tens;                 // +0x8f8 weapon list row 1 tens digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow2Name;                 // +0x8fc weapon list row 2 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow2Ones;                 // +0x900 weapon list row 2 ones digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow2Tens;                 // +0x904 weapon list row 2 tens digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow3Name;                 // +0x908 weapon list row 3 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow3Ones;                 // +0x90c weapon list row 3 ones digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow3Tens;                 // +0x910 weapon list row 3 tens digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow4Name;                 // +0x914 weapon list row 4 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay); special-weapon row (4: +0x224c 11, 8: 12, 9: other)
-        uint32_t weaponRow4Ones;                 // +0x918 weapon list row 4 ones digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow4Tens;                 // +0x91c weapon list row 4 tens digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow5Name;                 // +0x920 weapon list row 5 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow5Ones;                 // +0x924 weapon list row 5 ones digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow5Tens;                 // +0x928 weapon list row 5 tens digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow6Name;                 // +0x92c weapon list row 6 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow6Ones;                 // +0x930 weapon list row 6 ones digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow6Tens;                 // +0x934 weapon list row 6 tens digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow7Name;                 // +0x938 weapon list row 7 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow7Ones;                 // +0x93c weapon list row 7 ones digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow7Tens;                 // +0x940 weapon list row 7 tens digit element (rows 0xc apart from +0x8e4; updateWeaponDisplay)
-        uint32_t weaponRow8Name;                 // +0x944 weapon list row 8 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay); special-weapon row (4: +0x224c 11, 8: 12, 9: other)
-        uint8_t pad21[0x8];
-        uint32_t weaponRow9Name;                 // +0x950 weapon list row 9 name element (rows 0xc apart from +0x8e4; updateWeaponDisplay); special-weapon row (4: +0x224c 11, 8: 12, 9: other)
-        uint8_t pad22[0x8];
+        WeaponRow weaponRows[10];                // +0x8e4
         uint32_t weaponIcon[10];                 // +0x95c
         uint32_t weaponIconTens;                 // +0x984 selected weapon count tens digit element, icon mode (id 0x1fca)
         uint32_t weaponIconOnes;                 // +0x988 selected weapon count ones digit element, icon mode (id 0x1fc9)
-        uint8_t pad23[0x10];
+        uint8_t pad21[0x10];
         int32_t radarArrowAhead;                 // +0x99c (uint32_t) radar edge arrow element (id 0x1fcb), angle <= 0.785 or > 5.495 (AddRadarSignal; byte +8)
         int32_t radarArrowBehind;                // +0x9a0 (uint32_t) radar edge arrow (id 0x1fcc), angle 2.355..3.925
         int32_t radarArrowRight;                 // +0x9a4 (uint32_t) radar edge arrow (id 0x1fce), angle 0.785..2.355 (+x side; right if radar x is right)
         int32_t radarArrowLeft;                  // +0x9a8 (uint32_t) radar edge arrow (id 0x1fcd), angle 3.925..5.495 (-x side)
-        uint8_t pad24[0x10];
+        uint8_t pad22[0x10];
         uint32_t lastLives;                      // +0x9bc last lives count shown on livesDial (updateCounters; shell +0x2370[player])
         uint32_t lastEnemiesLeft;                // +0x9c0 last enemies-left count shown (updateCounters)
-        uint8_t pad25[0x8];
+        uint8_t pad23[0x8];
         uint32_t message;                        // +0x9cc shown HUD message id (AddMessage/UpdateMessage), 0 none
         uint32_t messageArg;                     // +0x9d0 shown message arg (1 when AddMessage arg set; dequeued arg copied)
         uint32_t messageTime;                    // +0x9d4 frames left for the shown message (90 for 0xa4/0xa5, else 180)
@@ -661,9 +635,9 @@ namespace tmb::decomp::records
         uint32_t queuedMessage;                  // +0x9dc queued message id (higher priority than shown; UpdateMessage)
         uint32_t queuedMessageArg;               // +0x9e0 queued message arg
         uint32_t queuedMessagePriority;          // +0x9e4 queued message priority (10 when idle)
-        uint8_t pad26[0x8];
+        uint8_t pad24[0x8];
         uint32_t closestEnemyDist;               // +0x9f0 distance (int) to the nearest car seen in the health-bar pass (BuildRadarStuff)
-        uint8_t pad27[0xc];
+        uint8_t pad25[0xc];
     };
 #pragma pack(pop)
     static_assert(sizeof(Hud) == 0xa00);
@@ -1247,32 +1221,7 @@ namespace tmb::decomp::records
     static_assert(offsetof(Hud, overheatElement) == 0x8d8);
     static_assert(offsetof(Hud, u_8dc) == 0x8dc);
     static_assert(offsetof(Hud, weaponDisplay) == 0x8e0);
-    static_assert(offsetof(Hud, weaponRow0Name) == 0x8e4);
-    static_assert(offsetof(Hud, weaponRow0Ones) == 0x8e8);
-    static_assert(offsetof(Hud, weaponRow0Tens) == 0x8ec);
-    static_assert(offsetof(Hud, weaponRow1Name) == 0x8f0);
-    static_assert(offsetof(Hud, weaponRow1Ones) == 0x8f4);
-    static_assert(offsetof(Hud, weaponRow1Tens) == 0x8f8);
-    static_assert(offsetof(Hud, weaponRow2Name) == 0x8fc);
-    static_assert(offsetof(Hud, weaponRow2Ones) == 0x900);
-    static_assert(offsetof(Hud, weaponRow2Tens) == 0x904);
-    static_assert(offsetof(Hud, weaponRow3Name) == 0x908);
-    static_assert(offsetof(Hud, weaponRow3Ones) == 0x90c);
-    static_assert(offsetof(Hud, weaponRow3Tens) == 0x910);
-    static_assert(offsetof(Hud, weaponRow4Name) == 0x914);
-    static_assert(offsetof(Hud, weaponRow4Ones) == 0x918);
-    static_assert(offsetof(Hud, weaponRow4Tens) == 0x91c);
-    static_assert(offsetof(Hud, weaponRow5Name) == 0x920);
-    static_assert(offsetof(Hud, weaponRow5Ones) == 0x924);
-    static_assert(offsetof(Hud, weaponRow5Tens) == 0x928);
-    static_assert(offsetof(Hud, weaponRow6Name) == 0x92c);
-    static_assert(offsetof(Hud, weaponRow6Ones) == 0x930);
-    static_assert(offsetof(Hud, weaponRow6Tens) == 0x934);
-    static_assert(offsetof(Hud, weaponRow7Name) == 0x938);
-    static_assert(offsetof(Hud, weaponRow7Ones) == 0x93c);
-    static_assert(offsetof(Hud, weaponRow7Tens) == 0x940);
-    static_assert(offsetof(Hud, weaponRow8Name) == 0x944);
-    static_assert(offsetof(Hud, weaponRow9Name) == 0x950);
+    static_assert(offsetof(Hud, weaponRows) == 0x8e4);
     static_assert(offsetof(Hud, weaponIcon) == 0x95c);
     static_assert(offsetof(Hud, weaponIconTens) == 0x984);
     static_assert(offsetof(Hud, weaponIconOnes) == 0x988);

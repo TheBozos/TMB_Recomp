@@ -9,6 +9,7 @@ A class is a list of instances (decomp/records/<Class>.txt's `instances` line: s
 are where the census saw its instances read and written, as offsets from each instance's start. decomp/README.md,
 "Typed state".
 """
+import bisect
 import collections
 import glob
 import json
@@ -64,6 +65,9 @@ def spec(path):
         w = line.split(None, 3)
         if w[0] == 'instances':
             s['start'], s['stride'], s['count'] = int(w[1], 16), int(w[2], 16), int(w[3], 0)
+        elif w[0] == 'starts':  # starts <hex>...: instances anywhere (the heap's), with a size line
+            s.setdefault('starts', []).extend(int(x, 16) for x in line.split()[1:])
+            s['start'], s['stride'] = 0, 0
         elif w[0] == 'size':
             s['size'] = int(w[1], 16)
         elif w[0] == 'member':  # member <offset> <Class> <count> <name>: other records inside this one
@@ -76,11 +80,24 @@ def spec(path):
             s['window'] = True
         else:  # <offset> <type> <name> [comment]
             s['fields'][int(w[0], 16)] = (w[1], w[2], w[3] if len(w) > 3 else '')
+    if 'starts' in s:
+        s['starts'] = sorted(set(s['starts']))
+        s['count'] = len(s['starts'])
+        s['start'] = s['starts'][0] if s['starts'] else 0
     s.setdefault('size', s['stride'])
     return s
 
 
+def start_of(s, k):
+    return s['starts'][k] if 'starts' in s else s['start'] + k * s['stride']
+
+
 def instance(s, a):
+    if 'starts' in s:
+        k = bisect.bisect_right(s['starts'], a) - 1
+        if k >= 0 and a - s['starts'][k] < s['size']:
+            return k, a - s['starts'][k]
+        return None
     o = a - s['start']
     if 0 <= o < s['stride'] * s['count'] and o % s['stride'] < s['size']:
         return o // s['stride'], o % s['stride']
@@ -319,13 +336,13 @@ def indexed(cls, s, site, off):
     rs = [resolve(cls, r) for _, r in where]
     if None in rs or len({r[1] for r in rs}) != 1:
         return None
-    shifts = {(a - off) - (s['start'] + k * s['stride']) for a, (k, _) in zip(site['addresses'], where)}
+    shifts = {(a - off) - start_of(s, k) for a, (k, _) in zip(site['addresses'], where)}
     if len(shifts) != 1 and '[' not in rs[0][1]:
         return None  # one field from registers at different places in its instances
     lo = min(site['addresses'])
     k, rel = instance(s, lo)
     path, _, t = resolve(cls, rel)
-    inst = s['start'] + k * s['stride']
+    inst = start_of(s, k)
     return path, t, (lo - off) - inst
 
 

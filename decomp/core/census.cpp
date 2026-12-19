@@ -3,13 +3,15 @@
 //
 // At exit, TMB_DECOMP_CENSUS_OUT (default tmb_census.txt) gets one line per access site:
 //   <file> <line> <column> <r|w> <size> <hits> <distinct addresses, or "many"> <address:count>...
-// (at most 32 addresses a site; "many" when there were more).
+// (at most 256 addresses a site; "many" when there were more).
 #ifdef TMB_DECOMP_CENSUS
 #include "tmb/decomp/guest.h"
 
 #include <cstdio>
 #include <cstdlib>
+#include <array>
 #include <mutex>
+#include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -18,8 +20,9 @@ namespace tmb::decomp::census
 {
     namespace
     {
-        constexpr uint32_t kLo = 0x100000u, kHi = 0x751b1cu; // the main program: .data, small data, .bss
-        constexpr size_t kAddresses = 32;
+        constexpr uint32_t kLo = 0x100000u, kHi = 0x2000000u; // the main program (.data, small data, .bss) and the heap
+        constexpr uint32_t kStackLo = 0x8E0000u, kStackHi = 0x900000u; // the main thread's stack (0x8F....): not records
+        constexpr size_t kAddresses = 256;
 
         struct Key
         {
@@ -49,6 +52,7 @@ namespace tmb::decomp::census
 
         std::mutex g_lock;
         std::unordered_map<Key, Site, KeyHash> *g_sites = nullptr;
+        std::vector<std::array<uint32_t, 3>> *g_allocations = nullptr;
 
         void dump()
         {
@@ -70,7 +74,26 @@ namespace tmb::decomp::census
             }
             std::fclose(f);
             std::fprintf(stderr, "[tmb:census] %zu access sites written\n", g_sites->size());
+            if (g_allocations)
+            {
+                // <out>.alloc: one line per allocation, `address size caller` (hex).
+                const std::string alloc = std::string(path && *path ? path : "tmb_census.txt") + ".alloc";
+                if (FILE *g = std::fopen(alloc.c_str(), "w"))
+                {
+                    for (const auto &[a, n, c] : *g_allocations)
+                        std::fprintf(g, "%x %x %x\n", a, n, c);
+                    std::fclose(g);
+                }
+            }
         }
+    }
+
+    void allocation(uint32_t address, uint32_t size, uint32_t caller)
+    {
+        std::lock_guard<std::mutex> hold(g_lock);
+        if (!g_allocations)
+            g_allocations = new std::vector<std::array<uint32_t, 3>>();
+        g_allocations->push_back({address, size, caller});
     }
 
     void note(uint32_t address, uint32_t size, bool write, const std::source_location &where)
@@ -80,7 +103,7 @@ namespace tmb::decomp::census
             a &= 0x0FFFFFFFu;
         else if (a >= 0x80000000u && a < 0xC0000000u)
             a &= 0x1FFFFFFFu;
-        if (a < kLo || a >= kHi)
+        if (a < kLo || a >= kHi || (a >= kStackLo && a < kStackHi))
             return;
         std::lock_guard<std::mutex> hold(g_lock);
         if (!g_sites)

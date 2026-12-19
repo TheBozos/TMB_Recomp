@@ -23,6 +23,8 @@
 namespace tmb::decomp::census
 {
     void note(uint32_t address, uint32_t size, bool write, const std::source_location &where);
+    // A C++ object's allocation (__builtin_new): its address, size and the caller's return address.
+    void allocation(uint32_t address, uint32_t size, uint32_t caller);
 }
 #define TMB_CENSUS_WHERE , const std::source_location &where = std::source_location::current()
 #define TMB_CENSUS_NOTE(address, size, write) ::tmb::decomp::census::note(address, size, write, where)

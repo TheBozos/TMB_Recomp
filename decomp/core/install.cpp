@@ -155,6 +155,25 @@ namespace tmb::decomp
             g_ram = call.ram;
             if (!r.shared)
                 return r.body(call);
+#ifdef TMB_DECOMP_CENSUS
+            // The census's allocations: what each C++ new returned, its size and its caller.
+            struct Allocation
+            {
+                const Routine &r;
+                const Call &call;
+                uint32_t size = 0, caller = 0;
+                Allocation(const Routine &r, const Call &call) : r(r), call(call)
+                {
+                    if (r.address == 0x21acd0u) // __builtin_new
+                        size = call.reg(4), caller = call.reg(31);
+                }
+                ~Allocation()
+                {
+                    if (caller)
+                        census::allocation(call.reg(2), size, caller);
+                }
+            } allocation(r, call);
+#endif
             bozo::decomp::Call c; // (not an aggregate: its write batch is private)
             c.ram = call.ram, c.ctx = call.ctx, c.rt = call.rt, c.port = &g_port, c.binding = r.shared, c.from = call.from;
             r.shared->routine->body(c);

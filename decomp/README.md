@@ -154,7 +154,7 @@ counts): the terrain's height queries (`terrainGetHATflat`, `terrainGetQuickHAT`
 stacks (`hdhat`, `hdlos`), the BSP point test (`bsp`), libgcc's software doubles and floats (`dp_bit`, `fp_bit`:
 unpack, pack, add, subtract, compare, conversions; `__muldi3`), the rotation matrices and vector helpers (`mathf`),
 the HUD's player colours, animation time and dirty bits, input, sound volume, particles and vehicle checks.
-3,303 routines: 2,829 hand-written, 253 BozoEngine's shared library routines, 221 lifted.
+3,303 routines: 2,829 hand-written, 452 BozoEngine's shared library routines, 22 lifted.
 
 **How they are bound.** In the on and off modes every routine and label goes straight into the engine's function
 table (`Runtime::functions.setOverride`), as generated code is, not through the port's registry, which would make each
@@ -190,8 +190,10 @@ shared routine carries the masked signature of the function it was written from 
 masked: `jal` targets, `%hi`/`%lo` pairs, gp offsets), and names no address: the game's globals, callees and labels
 come from the binding, decoded from TMB's own bytes. It binds wherever a function's signature is exactly its own.
 
-253 of TMB's functions bind one (236 distinct routines: `close`/`ioctl`/`lseek`-style twins share one), all of them
-until now lifted: Sony's CD, SIF, RPC, file and memory card libraries, the kernel's syscall stubs, newlib's stdio,
+452 of TMB's functions bind one, all of them until now lifted. Since BozoEngine 0.7.90 the engine also carries the
+libraries Dark Cloud does not link, written from TMB's own (libmpeg and its motion compensation and colour conversion,
+libipu, the Logitech wheel library liblgdev, SDK 2130's libcdvd/libpad/libkernel pieces, gcc's C++ runtime and STL,
+libgcc2, newlib's powf/rint). From Dark Cloud's set: Sony's CD, SIF, RPC, file and memory card libraries, the kernel's syscall stubs, newlib's stdio,
 `vfprintf`, `_dtoa_r` and the `mprec` bignums, malloc's trim, the soft float and double (`fp_bit`, `dp_bit`), 64-bit
 division, the exception runtime, `sqrtf`, `atanf`, `__ieee754_atan2f`, `__kernel_rem_pio2f`, `scalbnf`. The
 hand-written and replaced ones win (the binder skips them): 179 more of TMB's functions match a shared routine but

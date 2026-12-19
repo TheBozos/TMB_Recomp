@@ -8451,3 +8451,140 @@ done:
 }
 TMB_RESUMES(0x19f968, 0x19f9d4u, 0x19f9d8u, 0x19f9f0u, 0x19fa08u, 0x19fa34u, 0x19fa44u, 0x19fa6cu, 0x19fa78u, 0x19fad0u, 0x19fb48u, 0x19fbc0u, 0x19fc38u, 0x19fcb0u, 0x19fd58u, 0x19fde8u, 0x19fe48u, 0x19fe88u, 0x1a00a8u, 0x1a00e4u, 0x1a0104u, 0x1a02d0u, 0x1a047cu, 0x1a049cu);
 TMB_WAITS(0x19f968);
+// void finishShellLoop(void): draws a translucent black sprite over the current view's centre and sends it on the
+// GIF DMA channel (D2). The packet at packetBuf_962 (s0): +0 the DMA tag 0x70000004 (end, 4 quadwords); +0x10 the GIF
+// tag 0x302340000008001 (EOP, one loop, a sprite with alpha blending, 3 registers) with +0x18 = 0x551 (RGBAQ, XYZ2,
+// XYZ2); +0x20..+0x2c the colour 0, 0, 0, 0x21; +0x30/+0x34 the first corner ((cx - w / 2) << 4, (cy - 0x70) << 4),
+// +0x40/+0x44 the second (first x + 0x280 << 4, (cy + 0x70) << 4), z 0 (+0x38, +0x48; the quadwords at +0x30 and
+// +0x40 first cleared with por zero). Centre and size from viewGetCenter / viewGetWH(viewGetCurView()) into sp+0..0xc.
+// sceGsSyncPath(0, 0), FlushCache(0), then D2_QWC = 0, D2_TADR = the packet, D_STAT = 4 (channel 2's interrupt
+// status cleared), D2_CHCR = 0x145 (start, chain mode, tag transfer), each through its native-instruction hook
+// first (the last one after the saved registers are reloaded).
+TMB_ROUTINE(0x19f790, "finishShellLoop__Fv", calls, none)
+{
+    enum : uint32_t
+    {
+        kEndTag = 0x70000004,
+        kSpriteRegs = 0x551,
+        kAlpha = 0x21,
+        kHalfHeight = 0x70,
+        kWidth = 0x280,
+        kGifStatClear = 4,
+        kChainStart = 0x145,
+    };
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, s0 = 16, s1 = 17, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kD2Chcr = 0x1000a000, kD2Qwc = 0x1000a020, kD2Tadr = 0x1000a030, kDStat = 0x1000e010, kViewGetCurView = 0x1fd230, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kGotView = 0x19f7c8, kGotCenter = 0x19f7d8, kGotView2 = 0x19f7e0, kGotSize = 0x19f7f0, kSynced = 0x19f874, kSend = 0x19f87c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kGotView:
+        goto gotView;
+    case kGotCenter:
+        goto gotCenter;
+    case kGotView2:
+        goto gotView2;
+    case kGotSize:
+        goto gotSize;
+    case kSynced:
+        goto synced;
+    case kSend:
+        goto send;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s1, 0x20}, {s0, 0x10}, {ra, 0x30}});
+    call.leave(v1, 0x30230000);
+    call.leave64(v1, call.reg64(v1) | 0x4000ull);
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, call.reg64(v1) | 0x8001ull);
+    call.leave(v0, kSpriteRegs);
+    call.leave(s1, 0x500000);
+    call.leave(s0, call.reg(s1) - 0x1b70); // packetBuf_962
+    call.write<uint64_t>(call.reg(s0) + 0x10, call.reg64(v1));
+    call.write<uint64_t>(call.reg(s0) + 0x18, call.reg64(v0));
+    if (call.callGuest(8, kViewGetCurView, kGotView)) return;
+gotView:
+    call.move(a0, v0);
+    call.move(a1, sp);
+    call.leave64(a2, call.reg64(sp) | 0x4ull);
+    if (call.callGuest(8, kViewGetCenter, kGotCenter)) return;
+gotCenter:
+     if (call.callGuest(8, kViewGetCurView, kGotView2)) return;
+gotView2:
+    call.move(a0, v0);
+    call.leave64(a1, call.reg64(sp) | 0x8ull);
+    call.leave64(a2, call.reg64(sp) | 0xcull);
+    if (call.callGuest(8, kViewGetWH, kGotSize)) return;
+gotSize:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 8));
+    call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(a1, call.read<uint32_t>(call.sp()));
+    call.leave(a0, 0x70000000);
+    tmb::decomp::lifted::st128(call, (call.reg(s0) + 0x30), &call.ctx->r[v1]);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(v1, call.read<uint32_t>(call.sp() + 4));
+    call.leave(a1, call.reg(a1) - call.reg(v0));
+    call.ctx->r[v0] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(a2, call.reg(a1) + kWidth);
+    tmb::decomp::lifted::st128(call, (call.reg(s0) + 0x40), &call.ctx->r[v0]);
+    call.leave(a3, call.reg(v1) + kHalfHeight);
+    call.leave64(a0, call.reg64(a0) | 0x4ull);
+    call.leave(a1, call.reg(a1) << 4);
+    call.write<uint32_t>(call.reg(s1) - 0x1b70, call.reg(a0)); // packetBuf_962: kEndTag
+    call.leave(v1, call.reg(v1) - kHalfHeight);
+    call.write<uint32_t>(call.reg(s0) + 0x30, call.reg(a1));
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(v1, call.reg(v1) << 4);
+    call.leave(a3, call.reg(a3) << 4);
+    call.leave(v0, kAlpha);
+    call.write<uint32_t>(call.reg(s0) + 0x34, call.reg(v1));
+    call.write<uint32_t>(call.reg(s0) + 0x2c, call.reg(v0));
+    call.leave(a0, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x40, call.reg(a2));
+    call.leave(a1, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x44, call.reg(a3));
+    call.write<uint32_t>(call.reg(s0) + 0x20, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x24, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x28, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x38, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x48, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kSend)) return;
+send:
+    call.leave(v0, 0x10000000);
+    call.leave(v1, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xa020ull); // kD2Qwc
+    call.leave64(v1, call.reg64(v1) | 0xa030ull); // kD2Tadr
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x19f88c))
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, 0);
+    call.leave(a0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x19f894))
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Tadr, call.reg(s0));
+    call.leave64(a0, call.reg64(a0) | 0xe010ull); // kDStat
+    call.leave(v1, kGifStatClear);
+    call.leave(v0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x19f8a4))
+        tmb::decomp::lifted::st<uint32_t>(call, kDStat, call.reg(v1));
+    call.leave64(v0, call.reg64(v0) | 0xa000ull); // kD2Chcr
+    call.leave(v1, kChainStart);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x20));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x10));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x19f8bc))
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Chcr, call.reg(v1));
+    call.leave(sp, call.sp() + 0x40);
+    return;
+}
+TMB_RESUMES(0x19f790, 0x19f7c8u, 0x19f7d8u, 0x19f7e0u, 0x19f7f0u, 0x19f874u, 0x19f87cu);
+TMB_PORT_ORIGINAL(0x19f790);
+TMB_WAITS(0x19f790);

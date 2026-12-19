@@ -7008,3 +7008,805 @@ done:
 TMB_RESUMES(0x166960, 0x1669a0u, 0x1669b4u, 0x166a44u, 0x166a58u, 0x166a60u, 0x166a68u, 0x166aa0u, 0x166aa8u, 0x166ac0u, 0x166ac8u, 0x166ad8u, 0x166adcu, 0x166ae4u, 0x166af4u, 0x166b08u, 0x166b10u, 0x166b24u, 0x166b2cu, 0x166b40u, 0x166b60u, 0x166b74u, 0x166b7cu, 0x166b90u, 0x166bd8u, 0x166bf8u, 0x166c18u, 0x166c30u, 0x166c44u, 0x166c58u, 0x166ca4u, 0x166cc0u, 0x166cd4u, 0x166cf0u, 0x166d04u, 0x166d14u, 0x166d1cu, 0x166d44u, 0x166d5cu, 0x166d64u, 0x166d7cu, 0x166da0u, 0x166db4u, 0x166dc8u, 0x166dd0u, 0x166de0u, 0x166de8u, 0x166df0u, 0x166df8u, 0x166e30u, 0x166e3cu, 0x166e5cu, 0x166e60u, 0x166e68u, 0x166e70u, 0x166e74u);
 TMB_PORT_ORIGINAL(0x166960);
 TMB_WAITS(0x166960);
+// void displayDialog(_shellOverlay overlay): runs an in-game overlay (pause menu, won / lost screens, results, the
+// next-level choosers) over the frozen game until its handler answers. initMapMenu2LevelNum(); n = shell's player
+// count (shell + 0x18000 + 0x2360, s6); frame = gCurrentMenuSelection = rearViewToggle = 0; oddEven = (sceGsSyncV(0)
+// == 0). The view to draw in (s3): with one player and no large rear view view 0; else the pausing player
+// (gPlayerThatPaused) for overlay 0, shell + 0x18000 + 0x23a4 (when > -1, else 0) for overlays 8 and 14, else 0. Its
+// viewInfo entry (16 bytes, copied to sp+0x20 by unaligned ldl/ldr pairs, its +8 to sp+0x48) is re-made full screen
+// (viewCreate(0, view, ...)); each player's camera word (game + 0x14c0d0 + 4 i) saved at sp+0x10 and
+// viewIsRearLargeActive() at sp+0x44. viewGetNumViews() saved (sp+0x4c), viewSetNumViews(1); each player's HUD
+// word (game + 0x1abe50 + 0xa00 i) saved at sp+0 and cleared, HudUpdateHUDPosition(game, i). Overlay 0 pauses the
+// sounds (sndPauseAllSoundsInGroup(-1)); others except 15 stop them (sndStopAllSounds()).
+// Each frame: inputUpdate(); db = viewGetDb(view); FlushCache(0); sceGsSyncPath(0, 0); ieGsSwapDBuffDc(db, frame & 1,
+// 0, 1); sceGsSyncPath(0, 0); ieGsSetHalfOffsetDc(view, db, frame, oddEven when ieGsHalfTexelOffsetOnOff() else 0,
+// 1); viewUpdate(view); hier(view); then the overlay's handler by the jump table at 0x4e81b0 (overlay < 17; s4 =
+// its answer > 0): 0 / 16 pauseLevelOverlay, 1 lostLevelOverlay, 2 wonLevelOverlay, 3 wonStoryOverlay, 4
+// wonChallengeLevelOverlay, 5 finishedBestOfBattleLevel(&overlay), 6 allDeadMultPlayBattleLevel, 7
+// twoPBattleEnd(&overlay), 8 selectNextMultPlayBattleLevel(&overlay), 9 display34PlayResults(&overlay), 10
+// display34TeamResults(&overlay), 11 selectNext34PlayLevel(&overlay), 12 lostEnduranceOverlay, 13
+// wonEnduranceOverlay, 14 wonLastManStandingLevelOverlay, 15 chooseNextLevel. particleUpdateRainViewport(view,
+// the view's vehicle's +0x2018 (game + 0x1b3dd4 word for the view, records of 0x2d00)), particleDraw(view),
+// sceGsSyncPath(0, 0), fontDmaFontData(); then a translucent sprite over the view's centre (packetBuf_912, as
+// finishShellLoop: colour (0, 0, 0xa, 0x21), 0x280 x 0xe0) goes out on the GIF DMA channel (D2_QWC 0, D2_TADR, D_STAT
+// 4, D2_CHCR 0x145, each through its native-instruction hook first); frame += 1; oddEven = (sceGsSyncV(0) == 0), and
+// on a field change with frame odd frame += 1 more. Until s4. Then each player with a saved HUD word gets its HUD
+// word set back to 1, fontSetDefaultColor(0), fontSetDefaultSize(0); unless one player with a large rear view, the
+// view entry is put back (viewCreate) and each player's camera reset (setCameraPOV(game + 0x14c0d0, i, saved));
+// viewSetNumViews(saved count); with rearViewToggle viewToggleRearViewConfig().
+// s0 0x18000 then per part, s3 the view, fp view * 4, s5/s7/s2/s1 sp+0x38/0x34/0x3c/0x40 (centre, size).
+TMB_ROUTINE(0x163500, "displayDialog__F13_shellOverlay", calls, none)
+{
+    enum : uint32_t
+    {
+        kShellPage = 0x18000,
+        kOverlayCount = 0x11,
+        kOverlayTable = 0x4e81b0,
+        kPauseOverlay = 0,
+        kNextBattleOverlay = 8,
+        kLastManOverlay = 0xe,
+        kChooseOverlay = 0xf,
+        kSpriteRegs = 0x551,
+        kHudStride = 0xa00,
+        kVehicleStride = 0x2d00,
+        kChainStart = 0x145,
+    };
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kD2Chcr = 0x1000a000, kD2Qwc = 0x1000a020, kD2Tadr = 0x1000a030, kDStat = 0x1000e010, kSetCameraPOV = 0x113180, kHudUpdateHUDPosition = 0x15bd20, kFinishedBestOfBattleLevel = 0x163bc0, kAllDeadMultPlayBattleLevel = 0x163f18, kDisplay34TeamResults = 0x164078, kDisplay34PlayResults = 0x1647b8, kTwoPBattleEnd = 0x164eb8, kSelectNextMultPlayBattleLevel = 0x1652b8, kSelectNext34PlayLevel = 0x165ae8, kChooseNextLevel = 0x165f88, kWonStoryOverlay = 0x1660d8, kWonLastManStandingLevelOverlay = 0x1661c0, kLostLevelOverlay = 0x166590, kPauseLevelOverlay = 0x166960, kLostEnduranceOverlay = 0x166ea8, kWonEnduranceOverlay = 0x167130, kWonLevelOverlay = 0x167278, kWonChallengeLevelOverlay = 0x167418, kInitMapMenu2LevelNum = 0x167988, kSndStopAllSounds = 0x1bb9f0, kSndPauseAllSoundsInGroup = 0x1bba08, kFontDmaFontData = 0x1c3fb8, kFontSetDefaultColor = 0x1c4320, kFontSetDefaultSize = 0x1c4398, kHier = 0x1d2ea0, kIeGsSwapDBuffDc = 0x1d67f0, kIeGsSetHalfOffsetDc = 0x1d6848, kIeGsHalfTexelOffsetOnOff = 0x1d6a70, kInputUpdate = 0x1d7208, kParticleUpdateRainViewport = 0x1e87a0, kParticleDraw = 0x1e9540, kViewCreate = 0x1fca00, kViewUpdate = 0x1fccb8, kViewGetCurView = 0x1fd230, kViewGetDb = 0x1fdb68, kViewGetNumViews = 0x1fdb80, kViewSetNumViews = 0x1fdb88, kViewIsRearLargeActive = 0x1fdc40, kViewToggleRearViewConfig = 0x1fdc58, kViewGetCenter = 0x1fddb0, kViewGetWH = 0x1fddd8, kSceGsSyncV = 0x203b80, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kAfterInitMapMenu2LevelNum = 0x163540, kAfterSceGsSyncV1 = 0x163568, kAfterViewIsRearLargeActive1 = 0x163588, kAfterViewCreate1 = 0x163614, kAfterViewIsRearLargeActive2 = 0x16365c, kAfterViewGetNumViews = 0x163668, kAfterViewSetNumViews1 = 0x163674, kAfterHudUpdateHUDPosition = 0x1636c8, kAfterSndPauseAllSoundsInGroup = 0x1636ec, kAfterSndStopAllSounds = 0x163704, kAfterInputUpdate = 0x163720, kAfterViewGetDb = 0x163728, kAfterFlushCache1 = 0x163734, kAfterSceGsSyncPath1 = 0x163740, kAfterIeGsSwapDBuffDc = 0x163758, kAfterSceGsSyncPath2 = 0x163764, kAfterIeGsHalfTexelOffsetOnOff = 0x16376c, kAfterIeGsSetHalfOffsetDc1 = 0x163788, kAfterIeGsSetHalfOffsetDc2 = 0x1637a4, kAfterViewUpdate = 0x1637ac, kAfterHier = 0x1637b4, kAfterPauseLevelOverlay1 = 0x1637e4, kAfterPauseLevelOverlay2 = 0x1637f4, kAfterLostLevelOverlay = 0x163804, kAfterWonLevelOverlay = 0x163814, kAfterWonChallengeLevelOverlay = 0x163824, kAfterFinishedBestOfBattleLevel = 0x163834, kAfterTwoPBattleEnd = 0x163844, kAfterAllDeadMultPlayBattleLevel = 0x163854, kAfterSelectNextMultPlayBattleLevel = 0x163864, kAfterWonStoryOverlay = 0x163874, kAfterDisplay34PlayResults = 0x163884, kAfterDisplay34TeamResults = 0x163894, kAfterSelectNext34PlayLevel = 0x1638a4, kAfterLostEnduranceOverlay = 0x1638b4, kAfterWonEnduranceOverlay = 0x1638c4, kAfterWonLastManStandingLevelOverlay = 0x1638d4, kAfterChooseNextLevel = 0x1638e4, kAfterParticleUpdateRainViewport = 0x163924, kAfterParticleDraw = 0x16392c, kAfterSceGsSyncPath3 = 0x163938, kAfterFontDmaFontData = 0x163940, kAfterViewGetCurView1 = 0x163960, kAfterViewGetCenter = 0x163970, kAfterViewGetCurView2 = 0x163978, kAfterViewGetWH = 0x163988, kAfterSceGsSyncPath4 = 0x163a10, kAfterFlushCache2 = 0x163a18, kAfterSceGsSyncV2 = 0x163a64, kAfterFontSetDefaultColor = 0x163ad4, kAfterFontSetDefaultSize = 0x163adc, kAfterViewCreate2 = 0x163b30, kAfterSetCameraPOV = 0x163b60, kAfterViewSetNumViews2 = 0x163b78, kAfterViewToggleRearViewConfig = 0x163b8c, kSaveCamera = 0x163628, kSaveHud = 0x163690, kFrame = 0x163718, kRestoreHud = 0x163ab0, kCameraBack = 0x163b40, kRearCheck = 0x163570, kWhichView = 0x163590, kShellPlayer = 0x1635a4, kShellView = 0x1635b4, kFullScreen = 0x1635cc, kRearLarge = 0x163654, kOneView = 0x163660, kSounds = 0x1636d8, kStopSounds = 0x1636f4, kFrames = 0x163708, kNoHalfOffset = 0x163790, kPause = 0x1637dc, kPause2 = 0x1637ec, kLost = 0x1637fc, kWon = 0x16380c, kWonChallenge = 0x16381c, kBestOfBattle = 0x16382c, kTwoPBattle = 0x16383c, kAllDead = 0x16384c, kNextBattle = 0x16385c, kWonStory = 0x16386c, kPlayResults = 0x16387c, kTeamResults = 0x16388c, kNext34Play = 0x16389c, kLostEndurance = 0x1638ac, kWonEndurance = 0x1638bc, kWonLastMan = 0x1638cc, kChooseNext = 0x1638dc, kDrawRest = 0x1638e8, kFrameDone = 0x163a88, kNextHud = 0x163abc, kFontBack = 0x163acc, kViewBack = 0x163af0, kViewsBack = 0x163b70, kDone = 0x163b90
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterInitMapMenu2LevelNum:
+        goto afterInitMapMenu2LevelNum;
+    case kAfterSceGsSyncV1:
+        goto afterSceGsSyncV1;
+    case kRearCheck:
+        goto rearCheck;
+    case kAfterViewIsRearLargeActive1:
+        goto afterViewIsRearLargeActive1;
+    case kWhichView:
+        goto whichView;
+    case kShellPlayer:
+        goto shellPlayer;
+    case kShellView:
+        goto shellView;
+    case kFullScreen:
+        goto fullScreen;
+    case kAfterViewCreate1:
+        goto afterViewCreate1;
+    case kSaveCamera:
+        goto saveCamera;
+    case kRearLarge:
+        goto rearLarge;
+    case kAfterViewIsRearLargeActive2:
+        goto afterViewIsRearLargeActive2;
+    case kOneView:
+        goto oneView;
+    case kAfterViewGetNumViews:
+        goto afterViewGetNumViews;
+    case kAfterViewSetNumViews1:
+        goto afterViewSetNumViews1;
+    case kSaveHud:
+        goto saveHud;
+    case kAfterHudUpdateHUDPosition:
+        goto afterHudUpdateHUDPosition;
+    case kSounds:
+        goto sounds;
+    case kAfterSndPauseAllSoundsInGroup:
+        goto afterSndPauseAllSoundsInGroup;
+    case kStopSounds:
+        goto stopSounds;
+    case kAfterSndStopAllSounds:
+        goto afterSndStopAllSounds;
+    case kFrames:
+        goto frames;
+    case kFrame:
+        goto frame;
+    case kAfterInputUpdate:
+        goto afterInputUpdate;
+    case kAfterViewGetDb:
+        goto afterViewGetDb;
+    case kAfterFlushCache1:
+        goto afterFlushCache1;
+    case kAfterSceGsSyncPath1:
+        goto afterSceGsSyncPath1;
+    case kAfterIeGsSwapDBuffDc:
+        goto afterIeGsSwapDBuffDc;
+    case kAfterSceGsSyncPath2:
+        goto afterSceGsSyncPath2;
+    case kAfterIeGsHalfTexelOffsetOnOff:
+        goto afterIeGsHalfTexelOffsetOnOff;
+    case kAfterIeGsSetHalfOffsetDc1:
+        goto afterIeGsSetHalfOffsetDc1;
+    case kNoHalfOffset:
+        goto noHalfOffset;
+    case kAfterIeGsSetHalfOffsetDc2:
+        goto afterIeGsSetHalfOffsetDc2;
+    case kAfterViewUpdate:
+        goto afterViewUpdate;
+    case kAfterHier:
+        goto afterHier;
+    case kPause:
+        goto pause;
+    case kAfterPauseLevelOverlay1:
+        goto afterPauseLevelOverlay1;
+    case kPause2:
+        goto pause2;
+    case kAfterPauseLevelOverlay2:
+        goto afterPauseLevelOverlay2;
+    case kLost:
+        goto lost;
+    case kAfterLostLevelOverlay:
+        goto afterLostLevelOverlay;
+    case kWon:
+        goto won;
+    case kAfterWonLevelOverlay:
+        goto afterWonLevelOverlay;
+    case kWonChallenge:
+        goto wonChallenge;
+    case kAfterWonChallengeLevelOverlay:
+        goto afterWonChallengeLevelOverlay;
+    case kBestOfBattle:
+        goto bestOfBattle;
+    case kAfterFinishedBestOfBattleLevel:
+        goto afterFinishedBestOfBattleLevel;
+    case kTwoPBattle:
+        goto twoPBattle;
+    case kAfterTwoPBattleEnd:
+        goto afterTwoPBattleEnd;
+    case kAllDead:
+        goto allDead;
+    case kAfterAllDeadMultPlayBattleLevel:
+        goto afterAllDeadMultPlayBattleLevel;
+    case kNextBattle:
+        goto nextBattle;
+    case kAfterSelectNextMultPlayBattleLevel:
+        goto afterSelectNextMultPlayBattleLevel;
+    case kWonStory:
+        goto wonStory;
+    case kAfterWonStoryOverlay:
+        goto afterWonStoryOverlay;
+    case kPlayResults:
+        goto playResults;
+    case kAfterDisplay34PlayResults:
+        goto afterDisplay34PlayResults;
+    case kTeamResults:
+        goto teamResults;
+    case kAfterDisplay34TeamResults:
+        goto afterDisplay34TeamResults;
+    case kNext34Play:
+        goto next34Play;
+    case kAfterSelectNext34PlayLevel:
+        goto afterSelectNext34PlayLevel;
+    case kLostEndurance:
+        goto lostEndurance;
+    case kAfterLostEnduranceOverlay:
+        goto afterLostEnduranceOverlay;
+    case kWonEndurance:
+        goto wonEndurance;
+    case kAfterWonEnduranceOverlay:
+        goto afterWonEnduranceOverlay;
+    case kWonLastMan:
+        goto wonLastMan;
+    case kAfterWonLastManStandingLevelOverlay:
+        goto afterWonLastManStandingLevelOverlay;
+    case kChooseNext:
+        goto chooseNext;
+    case kAfterChooseNextLevel:
+        goto afterChooseNextLevel;
+    case kDrawRest:
+        goto drawRest;
+    case kAfterParticleUpdateRainViewport:
+        goto afterParticleUpdateRainViewport;
+    case kAfterParticleDraw:
+        goto afterParticleDraw;
+    case kAfterSceGsSyncPath3:
+        goto afterSceGsSyncPath3;
+    case kAfterFontDmaFontData:
+        goto afterFontDmaFontData;
+    case kAfterViewGetCurView1:
+        goto afterViewGetCurView1;
+    case kAfterViewGetCenter:
+        goto afterViewGetCenter;
+    case kAfterViewGetCurView2:
+        goto afterViewGetCurView2;
+    case kAfterViewGetWH:
+        goto afterViewGetWH;
+    case kAfterSceGsSyncPath4:
+        goto afterSceGsSyncPath4;
+    case kAfterFlushCache2:
+        goto afterFlushCache2;
+    case kAfterSceGsSyncV2:
+        goto afterSceGsSyncV2;
+    case kFrameDone:
+        goto frameDone;
+    case kRestoreHud:
+        goto restoreHud;
+    case kNextHud:
+        goto nextHud;
+    case kFontBack:
+        goto fontBack;
+    case kAfterFontSetDefaultColor:
+        goto afterFontSetDefaultColor;
+    case kAfterFontSetDefaultSize:
+        goto afterFontSetDefaultSize;
+    case kViewBack:
+        goto viewBack;
+    case kAfterViewCreate2:
+        goto afterViewCreate2;
+    case kCameraBack:
+        goto cameraBack;
+    case kAfterSetCameraPOV:
+        goto afterSetCameraPOV;
+    case kViewsBack:
+        goto viewsBack;
+    case kAfterViewSetNumViews2:
+        goto afterViewSetNumViews2;
+    case kAfterViewToggleRearViewConfig:
+        goto afterViewToggleRearViewConfig;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x100, {{s6, 0xc0}, {s4, 0xa0}, {s0, 0x60}, {ra, 0xf0}, {fp, 0xe0}, {s7, 0xd0}, {s5, 0xb0}, {s3, 0x90}, {s2, 0x80}, {s1, 0x70}});
+    call.leave(s4, 0);
+    call.leave(s0, 0x10000);
+    call.leave64(s0, call.reg64(s0) | 0x8000ull); // kShellPage
+    call.write<uint32_t>(call.sp() + 0x30, call.reg(a0));
+    if (call.callGuest(8, kInitMapMenu2LevelNum, kAfterInitMapMenu2LevelNum)) return;
+afterInitMapMenu2LevelNum:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0);
+    call.write<uint32_t>(call.sp() + 0x44, 0);
+    call.write<uint32_t>(call.sp() + 0x48, 0);
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave(s6, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.write<uint32_t>(sym::frame, 0);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s6)) < 2);
+    call.write<uint32_t>(call.sp() + 0x50, call.reg(v0));
+    if (call.callGuest(8, kSceGsSyncV, kAfterSceGsSyncV1)) return;
+afterSceGsSyncV1:
+    call.leave(v0, call.reg64(v0) < 0x1ull);
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x50));
+rearCheck:
+    call.write<uint32_t>(sym::gCurrentMenuSelection, 0);
+    call.write<uint32_t>(sym::oddEven, call.reg(v0));
+    call.write<uint32_t>(sym::rearViewToggle, 0);
+    if (call.reg64(v1) == 0)
+        goto whichView;
+     if (call.callGuest(8, kViewIsRearLargeActive, kAfterViewIsRearLargeActive1)) return;
+afterViewIsRearLargeActive1:
+    call.leave(s3, 0);
+    if (call.reg64(v0) == 0)
+        goto oneView;
+whichView:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v0, kNextBattleOverlay);
+    if (call.reg64(v1) != 0)
+        goto shellPlayer;
+    call.leave(s3, call.read<uint32_t>(sym::gPlayerThatPaused));
+    goto fullScreen;
+shellPlayer:
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, kLastManOverlay);
+        if (c)
+            goto shellView;
+    }
+    if (call.reg64(v1) != call.reg64(v0))
+    {
+        call.leave(s3, 0);
+        goto fullScreen;
+    }
+shellView:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v1, 0xffffffff);
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave(s3, call.read<uint32_t>(call.reg(v0) + 0x23a4));
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s3)));
+    if (call.reg64(v1) == 0)
+        call.leave64(s3, 0);
+fullScreen:
+    call.leave(v0, 0x4e0000);
+    call.leave(v1, call.reg(s3) << 4);
+    call.leave(v0, call.reg(v0) - 0x330); // viewInfo
+    call.leave(a0, 0);
+    call.leave(a1, call.reg(v0) + call.reg(v1));
+    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 8));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(call.sp() + 0x48, call.reg(a1));
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, call.reg(v1), call.reg64(a2)));
+    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0xf), call.reg64(a3)));
+    call.leave64(a3, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), call.reg64(a3)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), call.reg64(a2));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x2f), call.reg64(a3));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x28), call.reg64(a3));
+    call.move(a1, s3);
+    if (call.callGuest(8, kViewCreate, kAfterViewCreate1)) return;
+afterViewCreate1:
+    call.leave(a2, 0);
+    if (static_cast<int64_t>(call.reg64(s6)) <= 0)
+        goto rearLarge;
+    call.leave(a3, call.read<uint32_t>(sym::game));
+    call.leave(s1, call.sp() + 0x10);
+saveCamera:
+    call.leave(v0, 0x140000);
+    call.leave(v1, call.reg(a2) << 2);
+    call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
+    call.leave(a1, call.reg(s1) + call.reg(v1));
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    call.leave(a2, call.reg(a2) + 1);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s6)));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.write<uint32_t>(call.reg(a1), call.reg(v1));
+    if (call.reg64(a0) != 0)
+    {
+        if (call.checkpoint(32, kSaveCamera)) return;
+        goto saveCamera;
+    }
+rearLarge:
+     if (call.callGuest(8, kViewIsRearLargeActive, kAfterViewIsRearLargeActive2)) return;
+afterViewIsRearLargeActive2:
+    call.write<uint32_t>(call.sp() + 0x44, call.reg(v0));
+oneView:
+    call.leave(s0, 0);
+    if (call.callGuest(8, kViewGetNumViews, kAfterViewGetNumViews)) return;
+afterViewGetNumViews:
+    call.write<uint32_t>(call.sp() + 0x4c, call.reg(v0));
+    call.leave(a0, 1);
+    if (call.callGuest(8, kViewSetNumViews, kAfterViewSetNumViews1)) return;
+afterViewSetNumViews1:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x30));
+    if (static_cast<int64_t>(call.reg64(s6)) <= 0)
+        goto sounds;
+    call.leave(s2, 0x1a0000);
+    call.leave(s5, kHudStride);
+    call.leave64(s2, call.reg64(s2) | 0xbe50ull);
+    call.move(s1, sp);
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s5)));
+saveHud:
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s5)));
+    call.leave(v0, call.read<uint32_t>(sym::game));
+    call.move(a1, s0);
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(a2, call.reg(a0) + call.reg(v0));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.move(a0, v0);
+    call.leave(v1, call.reg(v1) + call.reg(s2));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a2, call.reg(a2) + call.reg(s2));
+    call.write<uint32_t>(call.reg(s1), call.reg(v0));
+    call.write<uint32_t>(call.reg(a2), 0);
+    call.leave(s1, call.reg(s1) + 4);
+    if (call.callGuest(8, kHudUpdateHUDPosition, kAfterHudUpdateHUDPosition)) return;
+afterHudUpdateHUDPosition:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s6)));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(s5)));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kSaveHud)) return;
+        goto saveHud;
+    }
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x30));
+sounds:
+    call.leave(v0, kChooseOverlay);
+    if (call.reg64(v1) != 0)
+        goto stopSounds;
+    call.leave(a0, 0xffff0000);
+    call.leave64(a0, call.reg64(a0) | 0xffffull);
+    if (call.callGuest(8, kSndPauseAllSoundsInGroup, kAfterSndPauseAllSoundsInGroup)) return;
+afterSndPauseAllSoundsInGroup:
+    call.leave(fp, call.reg(s3) << 2);
+    goto frames;
+stopSounds:
+    call.leave(fp, call.reg(s3) << 2);
+    if (call.reg64(v1) == call.reg64(v0))
+        goto frames;
+     if (call.callGuest(8, kSndStopAllSounds, kAfterSndStopAllSounds)) return;
+afterSndStopAllSounds:
+frames:
+    call.leave(s7, call.sp() + 0x34);
+    call.leave(s5, call.sp() + 0x38);
+    call.leave(s2, call.sp() + 0x3c);
+    call.leave(s1, call.sp() + 0x40);
+frame:
+     if (call.callGuest(8, kInputUpdate, kAfterInputUpdate)) return;
+afterInputUpdate:
+    call.move(a0, s3);
+    if (call.callGuest(8, kViewGetDb, kAfterViewGetDb)) return;
+afterViewGetDb:
+    call.move(s0, v0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kAfterFlushCache1)) return;
+afterFlushCache1:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath1)) return;
+afterSceGsSyncPath1:
+    call.leave(a1, call.read<uint32_t>(sym::frame));
+    call.move(a0, s0);
+    call.leave(a2, 0);
+    call.leave(a3, 1);
+    call.leave64(a1, call.reg64(a1) & 0x1ull);
+    if (call.callGuest(8, kIeGsSwapDBuffDc, kAfterIeGsSwapDBuffDc)) return;
+afterIeGsSwapDBuffDc:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath2)) return;
+afterSceGsSyncPath2:
+     if (call.callGuest(8, kIeGsHalfTexelOffsetOnOff, kAfterIeGsHalfTexelOffsetOnOff)) return;
+afterIeGsHalfTexelOffsetOnOff:
+    call.leave(a2, call.read<uint32_t>(sym::frame));
+    if (call.reg64(v0) == 0)
+        goto noHalfOffset;
+    call.move(a1, s0);
+    call.leave(a3, call.read<uint32_t>(sym::oddEven));
+    call.move(a0, s3);
+    call.leave(t0, 1);
+    if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1)) return;
+afterIeGsSetHalfOffsetDc1:
+     goto afterIeGsSetHalfOffsetDc2;
+noHalfOffset:
+    call.move(a1, s0);
+    call.move(a0, s3);
+    call.leave(a3, 0);
+    call.leave(t0, 1);
+    if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc2)) return;
+afterIeGsSetHalfOffsetDc2:
+    call.move(a0, s3);
+    if (call.callGuest(8, kViewUpdate, kAfterViewUpdate)) return;
+afterViewUpdate:
+    call.move(a0, s3);
+    if (call.callGuest(8, kHier, kAfterHier)) return;
+afterHier:
+    call.leave(v1, call.read<uint32_t>(call.sp() + 0x30));
+    call.leave(v0, call.reg64(v1) < kOverlayCount);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x4f0000);
+        if (c)
+            goto drawRest;
+    }
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v0, call.reg(v0) - 0x7e50); // kOverlayTable
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const uint32_t target = call.reg(a0);
+        switch (target) { case 0x1637dc: goto pause; case 0x1637fc: goto lost; case 0x16380c: goto won; case 0x16386c: goto wonStory; case 0x16381c: goto wonChallenge; case 0x16382c: goto bestOfBattle; case 0x16384c: goto allDead; case 0x16383c: goto twoPBattle; case 0x16385c: goto nextBattle; case 0x16387c: goto playResults; case 0x16388c: goto teamResults; case 0x16389c: goto next34Play; case 0x1638ac: goto lostEndurance; case 0x1638bc: goto wonEndurance; case 0x1638cc: goto wonLastMan; case 0x1638dc: goto chooseNext; case 0x1637ec: goto pause2; default: break; }
+        call.jumpGuest(target);
+        return;
+    }
+pause:
+     if (call.callGuest(8, kPauseLevelOverlay, kAfterPauseLevelOverlay1)) return;
+afterPauseLevelOverlay1:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+pause2:
+     if (call.callGuest(8, kPauseLevelOverlay, kAfterPauseLevelOverlay2)) return;
+afterPauseLevelOverlay2:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+lost:
+     if (call.callGuest(8, kLostLevelOverlay, kAfterLostLevelOverlay)) return;
+afterLostLevelOverlay:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+won:
+     if (call.callGuest(8, kWonLevelOverlay, kAfterWonLevelOverlay)) return;
+afterWonLevelOverlay:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+wonChallenge:
+     if (call.callGuest(8, kWonChallengeLevelOverlay, kAfterWonChallengeLevelOverlay)) return;
+afterWonChallengeLevelOverlay:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+bestOfBattle:
+    call.leave(a0, call.sp() + 0x30);
+    if (call.callGuest(8, kFinishedBestOfBattleLevel, kAfterFinishedBestOfBattleLevel)) return;
+afterFinishedBestOfBattleLevel:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+twoPBattle:
+    call.leave(a0, call.sp() + 0x30);
+    if (call.callGuest(8, kTwoPBattleEnd, kAfterTwoPBattleEnd)) return;
+afterTwoPBattleEnd:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+allDead:
+     if (call.callGuest(8, kAllDeadMultPlayBattleLevel, kAfterAllDeadMultPlayBattleLevel)) return;
+afterAllDeadMultPlayBattleLevel:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+nextBattle:
+    call.leave(a0, call.sp() + 0x30);
+    if (call.callGuest(8, kSelectNextMultPlayBattleLevel, kAfterSelectNextMultPlayBattleLevel)) return;
+afterSelectNextMultPlayBattleLevel:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+wonStory:
+     if (call.callGuest(8, kWonStoryOverlay, kAfterWonStoryOverlay)) return;
+afterWonStoryOverlay:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+playResults:
+    call.leave(a0, call.sp() + 0x30);
+    if (call.callGuest(8, kDisplay34PlayResults, kAfterDisplay34PlayResults)) return;
+afterDisplay34PlayResults:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+teamResults:
+    call.leave(a0, call.sp() + 0x30);
+    if (call.callGuest(8, kDisplay34TeamResults, kAfterDisplay34TeamResults)) return;
+afterDisplay34TeamResults:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+next34Play:
+    call.leave(a0, call.sp() + 0x30);
+    if (call.callGuest(8, kSelectNext34PlayLevel, kAfterSelectNext34PlayLevel)) return;
+afterSelectNext34PlayLevel:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+lostEndurance:
+     if (call.callGuest(8, kLostEnduranceOverlay, kAfterLostEnduranceOverlay)) return;
+afterLostEnduranceOverlay:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+wonEndurance:
+     if (call.callGuest(8, kWonEnduranceOverlay, kAfterWonEnduranceOverlay)) return;
+afterWonEnduranceOverlay:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+wonLastMan:
+     if (call.callGuest(8, kWonLastManStandingLevelOverlay, kAfterWonLastManStandingLevelOverlay)) return;
+afterWonLastManStandingLevelOverlay:
+    call.leave(s4, 0 < call.reg64(v0));
+    goto drawRest;
+chooseNext:
+     if (call.callGuest(8, kChooseNextLevel, kAfterChooseNextLevel)) return;
+afterChooseNextLevel:
+    call.leave(s4, 0 < call.reg64(v0));
+drawRest:
+    call.leave(a1, call.read<uint32_t>(sym::game));
+    call.leave(v0, 0x1b0000);
+    call.leave64(v0, call.reg64(v0) | 0x3dd4ull);
+    call.leave(a3, kVehicleStride);
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(t0, 0x500000);
+    call.leave(v0, call.reg(v0) + call.reg(fp));
+    call.leave(s0, call.reg(t0) - 0x1e80); // packetBuf_912
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.move(a0, s3);
+    call.leave(a2, 0);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a3)));
+    call.leave(v1, call.reg(v0) + call.reg(a1));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2018));
+    if (call.callGuest(8, kParticleUpdateRainViewport, kAfterParticleUpdateRainViewport)) return;
+afterParticleUpdateRainViewport:
+    call.move(a0, s3);
+    if (call.callGuest(8, kParticleDraw, kAfterParticleDraw)) return;
+afterParticleDraw:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath3)) return;
+afterSceGsSyncPath3:
+     if (call.callGuest(8, kFontDmaFontData, kAfterFontDmaFontData)) return;
+afterFontDmaFontData:
+    call.leave(v0, 0x30230000);
+    call.leave64(v0, call.reg64(v0) | 0x4000ull);
+    call.leave64(v0, call.reg64(v0) << 32);
+    call.leave64(v0, call.reg64(v0) | 0x8001ull);
+    call.leave(v1, kSpriteRegs);
+    call.write<uint64_t>(call.reg(s0) + 0x10, call.reg64(v0));
+    call.write<uint64_t>(call.reg(s0) + 0x18, call.reg64(v1));
+    if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView1)) return;
+afterViewGetCurView1:
+    call.move(a0, v0);
+    call.move(a1, s7);
+    call.move(a2, s5);
+    if (call.callGuest(8, kViewGetCenter, kAfterViewGetCenter)) return;
+afterViewGetCenter:
+     if (call.callGuest(8, kViewGetCurView, kAfterViewGetCurView2)) return;
+afterViewGetCurView2:
+    call.move(a0, v0);
+    call.move(a1, s2);
+    call.move(a2, s1);
+    if (call.callGuest(8, kViewGetWH, kAfterViewGetWH)) return;
+afterViewGetWH:
+    call.leave(v0, call.read<uint32_t>(call.sp() + 0x3c));
+    call.ctx->r[v1] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(a3, call.read<uint32_t>(call.sp() + 0x34));
+    call.leave(t2, 0x70000000);
+    tmb::decomp::lifted::st128(call, (call.reg(s0) + 0x30), &call.ctx->r[v1]);
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 1));
+    call.leave(a3, call.reg(a3) - call.reg(v0));
+    call.leave64(t2, call.reg64(t2) | 0x4ull);
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x38));
+    call.leave(t0, call.reg(a3) + 0x280);
+    tmb::decomp::lifted::st128(call, (call.reg(s0) + 0x40), &call.ctx->r[v1]);
+    call.leave(t0, call.reg(t0) << 4);
+    call.leave(t1, call.reg(a2) + 0x70);
+    call.leave(a3, call.reg(a3) << 4);
+    call.leave(a2, call.reg(a2) - 0x70);
+    call.leave(t1, call.reg(t1) << 4);
+    call.leave(a2, call.reg(a2) << 4);
+    call.leave(v0, 0xa);
+    call.write<uint32_t>(call.reg(s0) + 0x34, call.reg(a2));
+    call.leave(v1, 0x21);
+    call.write<uint32_t>(call.reg(s0) + 0x28, call.reg(v0));
+    call.leave(a2, 0x500000);
+    call.write<uint32_t>(call.reg(s0) + 0x2c, call.reg(v1));
+    call.leave(a0, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x30, call.reg(a3));
+    call.leave(a1, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x40, call.reg(t0));
+    call.write<uint32_t>(call.reg(s0) + 0x44, call.reg(t1));
+    call.write<uint32_t>(call.reg(a2) - 0x1e80, call.reg(t2)); // packetBuf_912
+    call.write<uint32_t>(call.reg(s0) + 0x20, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x24, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x38, 0);
+    call.write<uint32_t>(call.reg(s0) + 0x48, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kAfterSceGsSyncPath4)) return;
+afterSceGsSyncPath4:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kAfterFlushCache2)) return;
+afterFlushCache2:
+    call.leave(v0, 0x10000000);
+    call.leave(v1, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xa020ull); // kD2Qwc
+    call.leave64(v1, call.reg64(v1) | 0xa030ull); // kD2Tadr
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x163a28))
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, 0);
+    call.leave(a0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x163a30))
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Tadr, call.reg(s0));
+    call.leave64(a0, call.reg64(a0) | 0xe010ull); // kDStat
+    call.leave(v0, 4);
+    call.leave(v1, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x163a40))
+        tmb::decomp::lifted::st<uint32_t>(call, kDStat, call.reg(v0));
+    call.leave64(v1, call.reg64(v1) | 0xa000ull); // kD2Chcr
+    call.leave(a1, kChainStart);
+    call.leave(a0, 0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x163a50))
+    {
+        ctx->pc = 0x163a50;
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Chcr, call.reg(a1));
+    }
+    call.leave(v0, call.read<uint32_t>(sym::frame));
+    call.leave(v0, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::frame, call.reg(v0));
+    if (call.callGuest(8, kSceGsSyncV, kAfterSceGsSyncV2)) return;
+afterSceGsSyncV2:
+    call.leave(v0, call.reg64(v0) < 0x1ull);
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::oddEven, call.reg(v0));
+    if (call.reg64(v0) == call.reg64(v1))
+        goto frameDone;
+    call.leave(v1, call.read<uint32_t>(sym::frame));
+    call.leave64(v0, call.reg64(v1) & 0x1ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.reg(v1) + 1);
+        if (c)
+            goto frameDone;
+    }
+    call.write<uint32_t>(sym::frame, call.reg(v0));
+frameDone:
+    if (call.reg64(s4) == 0)
+    {
+        if (call.checkpoint(32, kFrame)) return;
+        goto frame;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    if (static_cast<int64_t>(call.reg64(s6)) <= 0)
+        goto fontBack;
+    call.leave(v0, 0x1a0000);
+    call.leave64(v0, call.reg64(v0) | 0xbe50ull);
+    call.leave(a1, 1);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.move(a0, sp);
+    call.move(s0, s6);
+restoreHud:
+    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint32_t>(call.reg(v1), call.reg(a1));
+        goto nextHud;
+    }
+nextHud:
+    call.leave(v1, call.reg(v1) + kHudStride);
+    call.leave(s0, call.reg(s0) - 0x1);
+    call.leave(a0, call.reg(a0) + 4);
+    if (call.reg64(s0) != 0)
+    {
+        if (call.checkpoint(32, kRestoreHud)) return;
+        goto restoreHud;
+    }
+fontBack:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetDefaultColor, kAfterFontSetDefaultColor)) return;
+afterFontSetDefaultColor:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetDefaultSize, kAfterFontSetDefaultSize)) return;
+afterFontSetDefaultSize:
+    call.leave(a3, call.read<uint32_t>(call.sp() + 0x50));
+    call.leave(t0, call.read<uint32_t>(call.sp() + 0x44));
+    if (call.reg64(a3) == 0)
+        goto viewBack;
+    if (call.reg64(t0) == 0)
+        goto viewsBack;
+viewBack:
+    call.leave(v0, 0x4e0000);
+    call.leave(v1, call.reg(s3) << 4);
+    call.leave(v0, call.reg(v0) - 0x330); // viewInfo
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x48));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.move(a1, s3);
+    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.sp() + 0x27), call.reg64(v0)));
+    call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.sp() + 0x20), call.reg64(v0)));
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.sp() + 0x2f), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.sp() + 0x28), call.reg64(a2)));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 7), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, call.reg(v1), call.reg64(v0));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0xf), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 8), call.reg64(a2));
+    call.leave(s0, 0);
+    if (call.callGuest(8, kViewCreate, kAfterViewCreate2)) return;
+afterViewCreate2:
+    call.leave(s1, call.sp() + 0x10);
+    if (static_cast<int64_t>(call.reg64(s6)) <= 0)
+        goto viewsBack;
+    call.leave(v0, call.reg(s0) << 2);
+cameraBack:
+    call.leave(v1, call.read<uint32_t>(sym::game));
+    call.leave(v0, call.reg(s1) + call.reg(v0));
+    call.leave(a0, 0x140000);
+    call.leave64(a0, call.reg64(a0) | 0xc0d0ull);
+    call.leave(a2, call.read<uint32_t>(call.reg(v0)));
+    call.move(a1, s0);
+    call.leave(a0, call.reg(v1) + call.reg(a0));
+    if (call.callGuest(8, kSetCameraPOV, kAfterSetCameraPOV)) return;
+afterSetCameraPOV:
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(s6)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(s0) << 2);
+        if (c)
+        {
+            if (call.checkpoint(32, kCameraBack)) return;
+            goto cameraBack;
+        }
+    }
+viewsBack:
+    call.leave(a0, call.read<uint32_t>(call.sp() + 0x4c));
+    if (call.callGuest(8, kViewSetNumViews, kAfterViewSetNumViews2)) return;
+afterViewSetNumViews2:
+    call.leave(v0, call.read<uint32_t>(sym::rearViewToggle));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+    if (call.reg64(v0) == 0)
+        goto done;
+     if (call.callGuest(8, kViewToggleRearViewConfig, kAfterViewToggleRearViewConfig)) return;
+afterViewToggleRearViewConfig:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xf0));
+done:
+    call.close64(0x100, {{fp, 0xe0}, {s7, 0xd0}, {s6, 0xc0}, {s5, 0xb0}, {s4, 0xa0}, {s3, 0x90}, {s2, 0x80}, {s1, 0x70}, {s0, 0x60}});
+    return;
+}
+TMB_RESUMES(0x163500, 0x163540u, 0x163568u, 0x163570u, 0x163588u, 0x163590u, 0x1635a4u, 0x1635b4u, 0x1635ccu, 0x163614u, 0x163628u, 0x163654u, 0x16365cu, 0x163660u, 0x163668u, 0x163674u, 0x163690u, 0x1636c8u, 0x1636d8u, 0x1636ecu, 0x1636f4u, 0x163704u, 0x163708u, 0x163718u, 0x163720u, 0x163728u, 0x163734u, 0x163740u, 0x163758u, 0x163764u, 0x16376cu, 0x163788u, 0x163790u, 0x1637a4u, 0x1637acu, 0x1637b4u, 0x1637dcu, 0x1637e4u, 0x1637ecu, 0x1637f4u, 0x1637fcu, 0x163804u, 0x16380cu, 0x163814u, 0x16381cu, 0x163824u, 0x16382cu, 0x163834u, 0x16383cu, 0x163844u, 0x16384cu, 0x163854u, 0x16385cu, 0x163864u, 0x16386cu, 0x163874u, 0x16387cu, 0x163884u, 0x16388cu, 0x163894u, 0x16389cu, 0x1638a4u, 0x1638acu, 0x1638b4u, 0x1638bcu, 0x1638c4u, 0x1638ccu, 0x1638d4u, 0x1638dcu, 0x1638e4u, 0x1638e8u, 0x163924u, 0x16392cu, 0x163938u, 0x163940u, 0x163960u, 0x163970u, 0x163978u, 0x163988u, 0x163a10u, 0x163a18u, 0x163a64u, 0x163a88u, 0x163ab0u, 0x163abcu, 0x163accu, 0x163ad4u, 0x163adcu, 0x163af0u, 0x163b30u, 0x163b40u, 0x163b60u, 0x163b70u, 0x163b78u, 0x163b8cu, 0x163b90u);
+TMB_PORT_ORIGINAL(0x163500);
+TMB_WAITS(0x163500);

@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "bozo/recomp.h"
 #include "tmb/decomp/lifted.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -1376,3 +1377,39 @@ dmacHandlerAdded:
 }
 TMB_RESUMES(0x1df500, 0x1df550u, 0x1df558u, 0x1df590u, 0x1df5acu, 0x1df5c8u, 0x1df5ecu, 0x1df618u, 0x1df660u, 0x1df670u, 0x1df6acu, 0x1df6bcu, 0x1df6ccu, 0x1df6dcu, 0x1df6e0u, 0x1df6f0u, 0x1df6fcu, 0x1df710u);
 TMB_WAITS(0x1df500);
+// void loadImage(unsigned int *chain): sends a movie frame's image to the GS through the GIF DMA channel (D2), in
+// chain mode: D2_TADR = chain & 0x0fffffff, D2_QWC = 0, D2_CHCR = 0x105 (start, chain mode, from memory). Each
+// write goes through its native-instruction hook first.
+TMB_ROUTINE(0x1df838, "loadImage__FPUi", leaf, none)
+{
+    enum : uint32_t
+    {
+        kChainStart = 0x105,
+    };
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5
+    };
+    enum : uint32_t
+    {
+        kD2Chcr = 0x1000a000, kD2Qwc = 0x1000a020, kD2Tadr = 0x1000a030
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    call.leave(v0, 0xfff0000);
+    call.leave(a1, 0x10000000);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave64(a1, call.reg64(a1) | 0xa030ull); // kD2Tadr
+    call.leave64(a0, call.reg64(a0) & call.reg64(v0));
+    call.leave(v1, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1df850))
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Tadr, call.reg(a0));
+    call.leave64(v1, call.reg64(v1) | 0xa020ull); // kD2Qwc
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1df858))
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, 0);
+    call.leave(v0, kD2Chcr);
+    call.leave(v1, kChainStart);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1df868))
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Chcr, call.reg(v1));
+    return;
+}
+TMB_PORT_ORIGINAL(0x1df838);

@@ -87,3 +87,79 @@ done:
 TMB_RESUMES(0x1d5190, 0x1d51bcu, 0x1d51c8u);
 TMB_PORT_ORIGINAL(0x1d5190);
 TMB_WAITS(0x1d5190);
+// void hierFlushObjQ(void): with objects queued (objsInPacket or objsInAlphaPacket not 0) kicks the VIF1 DMA
+// channel (D1) on dmaVu1's current packet: D1_QWC = 0, D1_TADR = dmaVu1's packet[dmaVu1 +0xc] & 0x7fffffff, D1_CHCR
+// = 0x145 (start, chain mode, tag transfer), each through its native-instruction hook first (at holds 0x10010000,
+// the base the original addresses them from); then objsInPacket = objsInAlphaPacket = 0. A frame-pointer frame (fp
+// saved at sp+0, fp = sp).
+TMB_ROUTINE(0x1d50b0, "hierFlushObjQ__Fv", leaf, none)
+{
+    enum : uint32_t
+    {
+        kChainStart = 0x145,
+    };
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, sp = 29, fp = 30
+    };
+    enum : uint32_t
+    {
+        kD1Chcr = 0x10009000, kD1Qwc = 0x10009020, kD1Tadr = 0x10009030, kKick = 0x1d50e4, kDone = 0x1d513c
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    const auto finish = [&] { call.close64(0x10, {{fp, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kKick:
+        goto kick;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x10, {{fp, 0}});
+    call.move(fp, sp);
+    call.leave(v0, 0x500000);
+    call.leave(v0, call.read<uint32_t>(sym::objsInPacket));
+    if (call.reg64(v0) != 0)
+        goto kick;
+    call.leave(v0, 0x500000);
+    call.leave(v0, call.read<uint32_t>(sym::objsInAlphaPacket));
+    if (call.reg64(v0) != 0)
+        goto kick;
+     goto done;
+kick:
+    call.leave(at, 0x10010000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d50e8))
+        tmb::decomp::lifted::st<uint32_t>(call, kD1Qwc, 0);
+    call.leave(v0, 0x4c0000);
+    call.leave(v0, call.read<uint32_t>(sym::dmaVu1 + 0xc));
+    call.move(v1, v0);
+    call.leave(v0, call.reg(v1) << 2);
+    call.leave(v1, 0x4c0000);
+    call.leave(v1, call.reg(v1) + 0x9e0); // dmaVu1
+    call.leave(v0, call.reg(v1) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, 0x7fff0000);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    call.leave(at, 0x10010000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d511c))
+        tmb::decomp::lifted::st<uint32_t>(call, kD1Tadr, call.reg(v1));
+    call.leave(v0, kChainStart);
+    call.leave(at, 0x10010000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d5128))
+        tmb::decomp::lifted::st<uint32_t>(call, kD1Chcr, call.reg(v0));
+    call.leave(at, 0x500000);
+    call.write<uint32_t>(sym::objsInPacket, 0);
+    call.leave(at, 0x500000);
+    call.write<uint32_t>(sym::objsInAlphaPacket, 0);
+done:
+    call.move(sp, fp);
+    return finish();
+}
+TMB_RESUMES(0x1d50b0, 0x1d50e4u, 0x1d513cu);
+TMB_PORT_ORIGINAL(0x1d50b0);
+TMB_WAITS(0x1d50b0);

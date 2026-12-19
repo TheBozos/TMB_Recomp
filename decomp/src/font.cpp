@@ -2,6 +2,7 @@
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
 #include "tmb/decomp/routine.h"
+#include "tmb/decomp/lifted.h"
 #include "bozo/recomp.h"
 
 namespace sym = tmb::decomp::symbols;
@@ -1167,3 +1168,166 @@ sprite:
 }
 TMB_RESUMES(0x1c4918, 0x1c494cu, 0x1c495cu, 0x1c4964u, 0x1c4974u, 0x1c49b4u, 0x1c49f4u);
 TMB_PORT_ORIGINAL(0x1c4918);
+// void fontDmaFontData(void): sends the frame's font sprites to the GS. Only with previousGifTagType set. On the
+// first frame (fontFirstFrame): sceGsSyncPath(0, 0), the font texture's upload (sceGsExecLoadImage(fontLoadImage,
+// 0x22aba0)); always sceGsSyncPath(0, 0) and FlushCache(0); on the first frame also the CLUT's
+// (sceGsExecLoadImage(fontLoadClut, 0x22ab60)), sceGsSyncPath(0, 0), fontFirstFrame = 0. The packet (16-byte
+// quadwords at 0x504580, after fontInfo): with previousGifTagType 2 the open GIF tag (previousGifTagLocation) gets
+// its NLOOP = numFontSprites; then two closing quadwords at QuadCnt: a GIF tag (EOP, NLOOP 1, one A+D register)
+// with 0xe and an A+D write of 0 to register 0x4a (FINISH); QuadCnt += 2. FlushCache(0), then the GIF DMA channel
+// (D2) sends it: D2_QWC = QuadCnt, D2_MADR = the packet, D_STAT = 4 (channel 2's interrupt status cleared), D2_CHCR
+// = 0x101 (start, normal mode, from memory), each through its native-instruction hook first. Then
+// previousGifTagType = 1, numFontSprites = 0, QuadCnt = EndContext, previousGifTagLocation = EndContext - 2.
+// s0 the packet.
+TMB_ROUTINE(0x1c3fb8, "fontDmaFontData__Fv", calls, none)
+{
+    enum : uint32_t
+    {
+        kGifStatClear = 4,
+        kNormalStart = 0x101,
+        kFontPacket = 0x504580,
+        kGsFinish = 0x4a,
+    };
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, s0 = 16, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kD2Chcr = 0x1000a000, kD2Madr = 0x1000a010, kD2Qwc = 0x1000a020, kDStat = 0x1000e010, kSceGsSyncPath = 0x203c18, kSceGsExecLoadImage = 0x204258, kFlushCache = 0x223820, kSyncedForTexture = 0x1c3fe0, kTextureSent = 0x1c3ff4, kSynced = 0x1c4000, kFlushed = 0x1c4008, kClutSent = 0x1c4024, kClutDone = 0x1c4030, kSend = 0x1c40ac, kSync = 0x1c3ff8, kPatchTag = 0x1c4034, kClosePacket = 0x1c405c, kDone = 0x1c4104
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kSyncedForTexture:
+        goto syncedForTexture;
+    case kTextureSent:
+        goto textureSent;
+    case kSync:
+        goto sync;
+    case kSynced:
+        goto synced;
+    case kFlushed:
+        goto flushed;
+    case kClutSent:
+        goto clutSent;
+    case kClutDone:
+        goto clutDone;
+    case kPatchTag:
+        goto patchTag;
+    case kClosePacket:
+        goto closePacket;
+    case kSend:
+        goto send;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x20, {});
+    call.leave(v0, call.read<uint32_t>(sym::previousGifTagType));
+    call.write<uint64_t>(call.sp() + 0x10, call.reg64(ra));
+    call.write<uint64_t>(call.sp(), call.reg64(s0));
+    if (call.reg64(v0) == 0)
+        goto done;
+    call.leave(v0, call.read<uint32_t>(sym::fontFirstFrame));
+    call.leave(a0, 0);
+    if (call.reg64(v0) == 0)
+        goto sync;
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSyncedForTexture)) return;
+syncedForTexture:
+    call.leave(a0, 0x500000);
+    call.leave(a1, 0x230000);
+    call.leave(a0, call.reg(a0) + 0x4480); // fontLoadImage
+    call.leave(a1, call.reg(a1) - 0x5460);
+    if (call.callGuest(8, kSceGsExecLoadImage, kTextureSent)) return;
+textureSent:
+    call.leave(a0, 0);
+sync:
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(v0, call.read<uint32_t>(sym::fontFirstFrame));
+    call.leave(a0, 0x500000);
+    if (call.reg64(v0) == 0)
+        goto patchTag;
+    call.leave(a1, 0x230000);
+    call.leave(a0, call.reg(a0) + 0x44e0); // fontLoadClut
+    call.leave(a1, call.reg(a1) - 0x54a0);
+    if (call.callGuest(8, kSceGsExecLoadImage, kClutSent)) return;
+clutSent:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kClutDone)) return;
+clutDone:
+    call.write<uint32_t>(sym::fontFirstFrame, 0);
+patchTag:
+    call.leave(v1, call.read<uint32_t>(sym::previousGifTagType));
+    call.leave(v0, 2);
+    call.leave(s0, 0x500000);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto closePacket;
+    call.leave(v0, call.read<uint32_t>(sym::previousGifTagLocation));
+    call.leave(v1, call.reg(s0) + 0x4580); // kFontPacket
+    call.leave(a0, call.read<uint16_t>(sym::numFontSprites));
+    call.leave(v0, call.reg(v0) << 4);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint16_t>(call.reg(v0), call.reg(a0));
+closePacket:
+    call.leave(a0, call.read<uint32_t>(sym::QuadCnt));
+    call.leave(s0, call.reg(s0) + 0x4580); // kFontPacket
+    call.leave(a2, 0x10000000);
+    call.leave64(a2, call.reg64(a2) << 32);
+    call.leave64(a2, call.reg64(a2) | 0x8001ull);
+    call.leave(a1, 0xe);
+    call.leave(v0, call.reg(a0) << 4);
+    call.leave(v1, call.reg(a0) + 1);
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave(a0, call.reg(a0) + 2);
+    call.write<uint64_t>(call.reg(v0) + 8, call.reg64(a1));
+    call.leave(v1, call.reg(v1) << 4);
+    call.write<uint64_t>(call.reg(v0), call.reg64(a2));
+    call.leave(v1, call.reg(v1) + call.reg(s0));
+    call.write<uint32_t>(sym::QuadCnt, call.reg(a0));
+    call.leave(v0, kGsFinish);
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(v0));
+    call.leave(a0, 0);
+    call.write<uint64_t>(call.reg(v1), 0);
+    if (call.callGuest(8, kFlushCache, kSend)) return;
+send:
+    call.leave(a0, call.read<uint32_t>(sym::QuadCnt));
+    call.leave(v0, kD2Qwc);
+    call.leave(v1, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40bc))
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Qwc, call.reg(a0));
+    call.leave64(v1, call.reg64(v1) | 0xa010ull); // kD2Madr
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40c4))
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Madr, call.reg(s0));
+    call.leave(a0, kDStat);
+    call.leave(v1, kGifStatClear);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40d4))
+        tmb::decomp::lifted::st<uint32_t>(call, kDStat, call.reg(v1));
+    call.leave(v0, kD2Chcr);
+    call.leave(v1, kNormalStart);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c40e4))
+        tmb::decomp::lifted::st<uint32_t>(call, kD2Chcr, call.reg(v1));
+    call.leave(a0, 1);
+    call.write<uint32_t>(sym::previousGifTagType, call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(sym::EndContext));
+    call.write<uint32_t>(sym::numFontSprites, 0);
+    call.leave(v1, call.reg(v0) - 0x2);
+    call.write<uint32_t>(sym::QuadCnt, call.reg(v0));
+    call.write<uint32_t>(sym::previousGifTagLocation, call.reg(v1));
+done:
+    call.close64(0x20, {{ra, 0x10}, {s0, 0}});
+    return;
+}
+TMB_RESUMES(0x1c3fb8, 0x1c3fe0u, 0x1c3ff4u, 0x1c3ff8u, 0x1c4000u, 0x1c4008u, 0x1c4024u, 0x1c4030u, 0x1c4034u, 0x1c405cu, 0x1c40acu, 0x1c4104u);
+TMB_PORT_ORIGINAL(0x1c3fb8);
+TMB_WAITS(0x1c3fb8);

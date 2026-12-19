@@ -154,7 +154,8 @@ counts): the terrain's height queries (`terrainGetHATflat`, `terrainGetQuickHAT`
 stacks (`hdhat`, `hdlos`), the BSP point test (`bsp`), libgcc's software doubles and floats (`dp_bit`, `fp_bit`:
 unpack, pack, add, subtract, compare, conversions; `__muldi3`), the rotation matrices and vector helpers (`mathf`),
 the HUD's player colours, animation time and dirty bits, input, sound volume, particles and vehicle checks.
-3,303 routines: 2,829 hand-written, 452 BozoEngine's shared library routines, 22 lifted.
+3,303 routines: 2,851 hand-written, 452 BozoEngine's shared library routines, 0 lifted. Every routine of the game
+is hand-written C++; every library routine it links runs BozoEngine's shared code.
 
 **How they are bound.** In the on and off modes every routine and label goes straight into the engine's function
 table (`Runtime::functions.setOverride`), as generated code is, not through the port's registry, which would make each

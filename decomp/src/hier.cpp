@@ -507,3 +507,68 @@ TMB_ROUTINE(0x201eb8, "hierInitCntsAsm", leaf, none)
     return;
 }
 TMB_WAITS(0x201eb8);
+// void hierCacheForAsm(_hierworld *world, void *light, float farClip, float klod): copies what the hierarchy
+// microcode needs into VU0 data memory (0x11004000, each store through its native-instruction hook first): +0 =
+// farClip (f12); world +0x20 to +0xa0, world +0x70/+0x80/+0x90 to +0xb0/+0xc0/+0xd0, world +0xb0/+0xc0/+0xd0 to
+// +0xf0/+0x100/+0x110, the light's three quadwords to +0x130/+0x140/+0x150 (lq / sq, t1..t4 left with the last
+// ones). Then in the scratchpad (0x70000000): +0x68 (doubleword) = 0, +0x64 = klod (f13), +0x2b0 = a zero
+// quadword (t2 = por(zero, zero)), +0x70 = 0.
+TMB_ROUTINE(0x2020e4, "hierCacheForAsm", leaf, none)
+{
+    enum : uint32_t
+    {
+        kScratchpad = 0x70000000,
+    };
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, t1 = 9, t2 = 10, t3 = 11, t4 = 12
+    };
+    enum : uint32_t
+    {
+        kVu0Mem = 0x11004000
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    call.leave(v0, kVu0Mem);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x2020ec))
+        tmb::decomp::lifted::st<uint32_t>(call, kVu0Mem, f[12]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x20), &call.ctx->r[t1]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x70), &call.ctx->r[t2]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x80), &call.ctx->r[t3]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0x90), &call.ctx->r[t4]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202100))
+        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0xa0), &call.ctx->r[t1]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202104))
+        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0xb0), &call.ctx->r[t2]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202108))
+        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0xc0), &call.ctx->r[t3]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x20210c))
+        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0xd0), &call.ctx->r[t4]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0xb0), &call.ctx->r[t1]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0xc0), &call.ctx->r[t2]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a0) + 0xd0), &call.ctx->r[t3]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x20211c))
+        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0xf0), &call.ctx->r[t1]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202120))
+        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x100), &call.ctx->r[t2]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202124))
+        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x110), &call.ctx->r[t3]);
+    tmb::decomp::lifted::ld128(call, call.reg(a1), &call.ctx->r[t1]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x10), &call.ctx->r[t2]);
+    tmb::decomp::lifted::ld128(call, (call.reg(a1) + 0x20), &call.ctx->r[t3]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202134))
+        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x130), &call.ctx->r[t1]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x202138))
+        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x140), &call.ctx->r[t2]);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x20213c))
+        tmb::decomp::lifted::st128(call, (call.reg(v0) + 0x150), &call.ctx->r[t3]);
+    call.ctx->r[t2] = bozo::mmi::por(call.ctx->r[0], call.ctx->r[0]);
+    call.leave(v1, kScratchpad);
+    call.write<uint64_t>(call.reg(v1) + 0x68, 0);
+    call.write<uint32_t>(call.reg(v1) + 0x64, f[13]);
+    tmb::decomp::lifted::st128(call, (call.reg(v1) + 0x2b0), &call.ctx->r[t2]);
+    call.write<uint32_t>(call.reg(v1) + 0x70, 0);
+    return;
+}
+TMB_PORT_ORIGINAL(0x2020e4);
+TMB_WAITS(0x2020e4);

@@ -718,3 +718,170 @@ syncedAgain:
 }
 TMB_RESUMES(0x1c1a58, 0x1c1ab0u, 0x1c1ab8u, 0x1c1ad4u, 0x1c1adcu, 0x1c1ae8u, 0x1c1af8u, 0x1c1b00u, 0x1c1b0cu);
 TMB_WAITS(0x1c1a58);
+// int vblankHandler(int cause): the vertical blank interrupt's handler; shows the movie's decoded frames. isUp = the
+// GS CSR's FIELD bit (bit 13; the 64-bit read through its native-instruction hook first). With isCountVblank:
+// handler_error = sceGsSyncPath(1, 0) (1: only asks whether the paths are busy); with them idle, the tag
+// voBufGetTag(&voBuf); none: ei and return 0. lastWriteValue = (voBuf +8 - 1 + voBuf +0x10) % voBuf +0x10 (a zero
+// count traps: break 7). On the even field (isUp 0) a tag in state 2 has its second image sent (loadImage(tag +
+// 0x1ab40), sceGsSyncPath(0, 0)) and goes to state 1; on the odd field a tag in state 1 has its first image sent
+// (loadImage(tag + 0x40), sceGsSyncPath(0, 0)), goes to state 0, and isFrameEnd = 1. Either sets movieIsPlaying = 1.
+// Then ei and return 0. s0 the tag, s1 &voBuf then the tag's state, s2 whether an image went out.
+TMB_ROUTINE(0x1c1890, "vblankHandler__Fi", calls, none)
+{
+    enum : uint32_t
+    {
+        kFieldBit = 13,
+        kSecondImage = 0x1ab40,
+        kFirstImage = 0x40,
+    };
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kGsCsr = 0x12001000, kLoadImage = 0x1df838, kVoBufGetTag = 0x1feef0, kSceGsSyncPath = 0x203c18, kPathsChecked = 0x1c18dc, kGotTag = 0x1c18f8, kSecondSent = 0x1c195c, kSecondDone = 0x1c1968, kFirstSent = 0x1c1994, kFirstDone = 0x1c19a0, kHaveTag = 0x1c1910, kDivide = 0x1c1928, kOddField = 0x1c1974, kPlaying = 0x1c19a8, kEnable = 0x1c19b4, kDone = 0x1c19c0
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint8_t *const rdram = call.ram;
+    [[maybe_unused]] Runtime *const rt = call.rt;
+    const auto finish = [&] { call.close64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kPathsChecked:
+        goto pathsChecked;
+    case kGotTag:
+        goto gotTag;
+    case kHaveTag:
+        goto haveTag;
+    case kDivide:
+        goto divide;
+    case kSecondSent:
+        goto secondSent;
+    case kSecondDone:
+        goto secondDone;
+    case kOddField:
+        goto oddField;
+    case kFirstSent:
+        goto firstSent;
+    case kFirstDone:
+        goto firstDone;
+    case kPlaying:
+        goto playing;
+    case kEnable:
+        goto enable;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x40, {{s2, 0x20}, {ra, 0x30}, {s1, 0x10}, {s0, 0}});
+    call.leave(v0, kGsCsr);
+    call.leave(s2, 0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1c18b0))
+        call.leave64(v1, tmb::decomp::lifted::ld<uint64_t>(call, kGsCsr));
+    call.leave64(v1, call.reg64(v1) >> kFieldBit);
+    call.leave64(v1, call.reg64(v1) & 0x1ull);
+    call.leave64(v1, call.reg64(v1) << 32);
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int64_t>(call.reg64(v1)) >> 32));
+    call.write<uint32_t>(sym::isUp, call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(sym::isCountVblank));
+    call.leave(a0, 1);
+    if (call.reg64(v0) == 0)
+        goto playing;
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kPathsChecked)) return;
+pathsChecked:
+    call.write<uint32_t>(sym::handler_error, call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(sym::handler_error));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x4c0000);
+        if (c)
+            goto playing;
+    }
+    call.leave(s1, call.reg(v0) + 0x4a18); // voBuf
+    call.move(a0, s1);
+    if (call.callGuest(8, kVoBufGetTag, kGotTag)) return;
+gotTag:
+    call.move(s0, v0);
+    if (call.reg64(s0) != 0)
+        goto haveTag;
+    ctx->pc = 0x1c1904;
+    bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
+    call.leave(v0, 0);
+    goto done;
+haveTag:
+    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 8));
+    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x10));
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    if (call.reg64(v1) == 0)
+    {
+        ctx->pc = 0x1c1924;
+        bozo_break(call.ram, call.ctx, call.rt, 0x7);
+        goto divide;
+    }
+divide:
+    bozo::div(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1));
+    call.leave(a1, call.read<uint32_t>(sym::isUp));
+    call.leave64(a0, ctx->hi);
+    call.write<uint32_t>(sym::lastWriteValue, call.reg(a0));
+    if (call.reg64(a1) != 0)
+        goto oddField;
+    call.leave(v1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(v0, 2);
+    call.leave(a0, 0x10000);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto oddField;
+    call.leave(s2, 1);
+    call.leave64(a0, call.reg64(a0) | 0xab40ull); // kSecondImage
+    call.leave(a0, call.reg(s0) + call.reg(a0));
+    if (call.callGuest(8, kLoadImage, kSecondSent)) return;
+secondSent:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSecondDone)) return;
+secondDone:
+    call.leave(v1, 1);
+    call.write<uint32_t>(call.reg(s0), call.reg(v1));
+    goto playing;
+oddField:
+    call.leave(v0, call.read<uint32_t>(sym::isUp));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto playing;
+    }
+    call.leave(s1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, call.reg(s0) + kFirstImage);
+    if (call.reg64(s1) != call.reg64(v0))
+        goto playing;
+    call.leave(s2, 1);
+    if (call.callGuest(8, kLoadImage, kFirstSent)) return;
+firstSent:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kFirstDone)) return;
+firstDone:
+    call.write<uint32_t>(call.reg(s0), 0);
+    call.write<uint32_t>(sym::isFrameEnd, call.reg(s1));
+playing:
+    call.leave(v0, 1);
+    if (call.reg64(s2) == 0)
+        goto enable;
+    call.write<uint32_t>(sym::movieIsPlaying, call.reg(v0));
+enable:
+    /* no caches, no pipeline to drain */
+    ctx->pc = 0x1c19b8;
+    bozo_set_interrupts(call.ram, call.ctx, call.rt, true);
+    call.leave(v0, 0);
+done:
+    return finish();
+}
+TMB_RESUMES(0x1c1890, 0x1c18dcu, 0x1c18f8u, 0x1c1910u, 0x1c1928u, 0x1c195cu, 0x1c1968u, 0x1c1974u, 0x1c1994u, 0x1c19a0u, 0x1c19a8u, 0x1c19b4u, 0x1c19c0u);
+TMB_PORT_ORIGINAL(0x1c1890);
+TMB_WAITS(0x1c1890);

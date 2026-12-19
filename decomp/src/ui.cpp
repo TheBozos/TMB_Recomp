@@ -15293,3 +15293,10118 @@ afterCleanUpShellSound:
 }
 TMB_RESUMES(0x18e948, 0x18e96cu, 0x18e974u, 0x18e98cu, 0x18e9b0u, 0x18e9b8u, 0x18e9c4u, 0x18e9fcu, 0x18ea18u, 0x18ea2cu, 0x18ea40u, 0x18ea48u, 0x18ea68u, 0x18ea88u, 0x18ea90u, 0x18eab0u, 0x18eab4u, 0x18eab8u, 0x18eac0u, 0x18ead8u, 0x18eafcu, 0x18eb14u, 0x18eb20u, 0x18eb2cu, 0x18eb3cu, 0x18eb48u, 0x18eb98u, 0x18ebb0u, 0x18ebc0u, 0x18ebc8u, 0x18ebccu, 0x18ebdcu, 0x18ebe4u, 0x18ebecu, 0x18ebf8u, 0x18ec08u, 0x18ec24u, 0x18ec40u, 0x18ec58u, 0x18ec5cu, 0x18ec68u, 0x18eca8u, 0x18ecacu, 0x18ecb4u, 0x18ecd4u, 0x18ecdcu, 0x18ece8u, 0x18ecfcu, 0x18ed04u, 0x18ed10u, 0x18ed24u, 0x18ed2cu, 0x18ed34u, 0x18ed40u, 0x18ed4cu, 0x18ed60u, 0x18ed68u, 0x18ed78u, 0x18ed80u, 0x18edb4u, 0x18edc0u, 0x18edc8u, 0x18edd8u, 0x18ede0u, 0x18ee04u, 0x18ee0cu, 0x18ee14u, 0x18ee40u, 0x18ee7cu, 0x18ee94u, 0x18ee9cu, 0x18eea4u, 0x18eee0u, 0x18eee8u, 0x18eef0u, 0x18ef2cu, 0x18ef34u, 0x18ef3cu, 0x18ef78u, 0x18ef80u, 0x18ef88u, 0x18efc4u, 0x18efccu, 0x18efd4u, 0x18eff0u, 0x18eff8u, 0x18f000u, 0x18f01cu, 0x18f024u, 0x18f02cu, 0x18f048u, 0x18f050u, 0x18f058u, 0x18f074u, 0x18f07cu, 0x18f084u, 0x18f08cu, 0x18f09cu, 0x18f0d8u, 0x18f0f0u, 0x18f0f8u, 0x18f144u, 0x18f14cu, 0x18f154u, 0x18f190u, 0x18f198u, 0x18f1a0u, 0x18f1a8u, 0x18f1b0u, 0x18f1b8u, 0x18f1c0u, 0x18f1c8u, 0x18f1d0u, 0x18f20cu, 0x18f214u, 0x18f21cu, 0x18f258u, 0x18f260u, 0x18f268u, 0x18f270u, 0x18f278u, 0x18f2b4u, 0x18f2bcu, 0x18f2c4u, 0x18f2e0u, 0x18f2e8u, 0x18f2f0u, 0x18f30cu, 0x18f310u, 0x18f314u, 0x18f318u, 0x18f328u, 0x18f338u, 0x18f344u, 0x18f394u, 0x18f39cu, 0x18f3bcu, 0x18f3c4u, 0x18f3ccu, 0x18f3d0u, 0x18f3dcu, 0x18f3e8u, 0x18f3f8u, 0x18f424u, 0x18f450u, 0x18f458u, 0x18f478u, 0x18f47cu, 0x18f494u, 0x18f498u, 0x18f4a4u, 0x18f4b4u, 0x18f4b8u, 0x18f4c4u, 0x18f4d0u, 0x18f4e0u, 0x18f4e8u, 0x18f4f0u, 0x18f4fcu, 0x18f504u, 0x18f510u, 0x18f52cu, 0x18f53cu, 0x18f544u, 0x18f54cu, 0x18f554u, 0x18f564u, 0x18f58cu, 0x18f594u, 0x18f5acu, 0x18f5b0u, 0x18f5dcu, 0x18f5e4u, 0x18f5f0u, 0x18f5f4u, 0x18f5fcu, 0x18f608u, 0x18f630u);
 TMB_WAITS(0x18e948);
+// void uiMovies(void): the movies screen of the shell. The four movie name tables (0x4fb048.., 32-byte rows) are
+// copied to the stack (sp, sp+0x80, sp+0x100, sp+0x180; ldl/ldr when the source is not 8-aligned, ld when it is),
+// plus the 24-byte name at sp+0x200. A pending button press (still_processing_x_movies / _tri_movies) waits 60
+// fields from delayStartTime (timerGetFieldCount, delayElapsedTime): X then picks the poster (storyTriggered =
+// currentPoster, the camera moved with setPov to pov_x/y/z + 0x74 and the shell music stopped), triangle goes
+// back (nextMovie 0x75, transitioning, nextScreen 0, currentPoster 0).
+// With a story triggered (storyTriggered != -1) and 16 fields past (storyElapsed), unless a movie is requested or
+// playing, the story's three movies play in turn: intro, middle, ending (formatMovieFilename into sp+0x200 from
+// the tables, strcmp against the two names at 0x4fb030 / 0x4fb03c to pick the buffer, playMpegMovieWithDB,
+// bytesInMovie); after the ending the flags are cleared, storyTriggered = -1, the shell music restarts
+// (startShellMusic) and setPov returns the camera to pov_x/y/z + 0x2c.
+// Otherwise the input (uiGetInput, uiCheckPads 0): X on an unlocked poster (shell + 0x1xxxx flags) flashes the
+// button (buttonToFlash / flashEnable) and starts the delay with playShellSFXSound, a locked one plays the error
+// sound; left / right (playLeftOrRightSound) wrap currentPoster through 0..8 and play its preview movie, and the
+// hierSetSwitch calls show the poster's frame, lock and arrows. Triangle flashes and starts the back delay.
+TMB_ROUTINE(0x190760, "uiMovies__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kFormatMovieFilename = 0x162c28, kStartShellMusic = 0x1795e0, kStopShellMusic = 0x179668, kPlayShellSFXSound = 0x179720, kPlayLeftOrRightSound = 0x1797c0, kSetPov = 0x18f658, kUiGetInput = 0x199880, kHierSetSwitch = 0x1d4ff8, kPlayMpegMovieWithDB = 0x1deda0, kTimerGetFieldCount = 0x1f6a48, kStrcmp = 0x21db8c, kAfterTimerGetFieldCount1 = 0x190b2c, kAfterTimerGetFieldCount2 = 0x190b98, kAfterSetPov1 = 0x190c00, kAfterStopShellMusic = 0x190c14, kAfterSetPov2 = 0x190c28, kAfterUiGetInput = 0x190c80, kAfterFormatMovieFilename1 = 0x190ce8, kAfterStrcmp1 = 0x190cf8, kAfterStrcmp2 = 0x190d0c, kAfterPlayMpegMovieWithDB1 = 0x190d34, kAfterFormatMovieFilename2 = 0x190da4, kAfterStrcmp3 = 0x190db4, kAfterStrcmp4 = 0x190dc8, kAfterPlayMpegMovieWithDB2 = 0x190df0, kAfterFormatMovieFilename3 = 0x190e58, kAfterStrcmp5 = 0x190e68, kAfterStrcmp6 = 0x190e7c, kAfterPlayMpegMovieWithDB3 = 0x190ea4, kAfterStartShellMusic = 0x190f00, kAfterSetPov3 = 0x190f1c, kAfterFormatMovieFilename4 = 0x190f44, kAfterPlayShellSFXSound1 = 0x190f80, kAfterTimerGetFieldCount3 = 0x190fd4, kAfterPlayShellSFXSound2 = 0x190ff4, kAfterPlayLeftOrRightSound = 0x191028, kAfterFormatMovieFilename5 = 0x191090, kAfterPlayMpegMovieWithDB4 = 0x1910ac, kAfterHierSetSwitch1 = 0x1910cc, kAfterHierSetSwitch2 = 0x1910ec, kAfterHierSetSwitch3 = 0x19110c, kAfterHierSetSwitch4 = 0x19113c, kAfterHierSetSwitch5 = 0x19116c, kAfterHierSetSwitch6 = 0x19118c, kAfterTimerGetFieldCount4 = 0x1911b0, kAfterPlayShellSFXSound3 = 0x1911d0, kLoopCopyTableUnaligned = 0x1907ac, kLoopCopyStep2 = 0x190828, kLoopCopyStep3 = 0x1908a0, kLoopCopyStep4 = 0x190900, kLoopCopyStep5 = 0x190978, kLoopCopyStep6 = 0x1909d8, kLoopCopyStep7 = 0x190a50, kLoopCopyStep8 = 0x190ab0, kCopyTableAligned = 0x190808, kCopyStep = 0x190860, kCopyStep2 = 0x1908fc, kCopyStep3 = 0x190938, kCopyStep4 = 0x1909d4, kCopyStep5 = 0x190a10, kCopyStep6 = 0x190aac, kCopyStep7 = 0x190ae4, kDelay = 0x190b24, kDelayReadStillProcessingTriMovies = 0x190b5c, kDelayReadDelayElapsedTime = 0x190b6c, kDelayReadStillProcessingTriMovies2 = 0x190ba8, kDelayWriteStillProcessingXMovies = 0x190c20, kDelayReadDelayElapsedTime2 = 0x190c30, kInput = 0x190c78, kInputToPlayMpegMovieWithDB = 0x190d14, kInputToPlayMpegMovieWithDB2 = 0x190d24, kInputToPlayMpegMovieWithDB3 = 0x190d2c, kMiddle = 0x190d50, kMiddleToPlayMpegMovieWithDB = 0x190dd0, kMiddleToPlayMpegMovieWithDB2 = 0x190de0, kMiddleToPlayMpegMovieWithDB3 = 0x190de8, kMiddleWriteStoryElapsed = 0x190df8, kEnding = 0x190e04, kEndingToPlayMpegMovieWithDB = 0x190e84, kEndingToPlayMpegMovieWithDB2 = 0x190e94, kEndingToPlayMpegMovieWithDB3 = 0x190e9c, kEndingWriteStoryElapsed = 0x190eac, kStoryDone = 0x190eb8, kSelect = 0x190f54, kSelectReadCurrentPoster = 0x190f98, kSelectWriteButtonToFlash = 0x190fa4, kSelectWriteButtonToFlash2 = 0x190fc4, kSelectToPlayShellSFXSound = 0x190fe4, kScroll = 0x190ffc, kScrollReadRightBtn = 0x191014, kScrollReadCurrentPoster = 0x19103c, kScrollWriteCurrentPoster = 0x19105c, kScrollToFormatMovieFilename = 0x19106c, kPoster = 0x191070, kPosterToPlayMpegMovieWithDB = 0x1910a4, kPosterToHierSetSwitch = 0x191130, kPosterReadShell = 0x191144, kPosterToHierSetSwitch2 = 0x191160, kBack = 0x191194, kRestoreRa = 0x1911d4, kRestoreS3 = 0x1911d8, kRestore = 0x1911dc
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kLoopCopyTableUnaligned:
+        goto loopCopyTableUnaligned;
+    case kCopyTableAligned:
+        goto copyTableAligned;
+    case kLoopCopyStep2:
+        goto loopCopyStep2;
+    case kCopyStep:
+        goto copyStep;
+    case kLoopCopyStep3:
+        goto loopCopyStep3;
+    case kCopyStep2:
+        goto copyStep2;
+    case kLoopCopyStep4:
+        goto loopCopyStep4;
+    case kCopyStep3:
+        goto copyStep3;
+    case kLoopCopyStep5:
+        goto loopCopyStep5;
+    case kCopyStep4:
+        goto copyStep4;
+    case kLoopCopyStep6:
+        goto loopCopyStep6;
+    case kCopyStep5:
+        goto copyStep5;
+    case kLoopCopyStep7:
+        goto loopCopyStep7;
+    case kCopyStep6:
+        goto copyStep6;
+    case kLoopCopyStep8:
+        goto loopCopyStep8;
+    case kCopyStep7:
+        goto copyStep7;
+    case kDelay:
+        goto delay;
+    case kAfterTimerGetFieldCount1:
+        goto afterTimerGetFieldCount1;
+    case kDelayReadStillProcessingTriMovies:
+        goto delayReadStillProcessingTriMovies;
+    case kDelayReadDelayElapsedTime:
+        goto delayReadDelayElapsedTime;
+    case kAfterTimerGetFieldCount2:
+        goto afterTimerGetFieldCount2;
+    case kDelayReadStillProcessingTriMovies2:
+        goto delayReadStillProcessingTriMovies2;
+    case kAfterSetPov1:
+        goto afterSetPov1;
+    case kAfterStopShellMusic:
+        goto afterStopShellMusic;
+    case kDelayWriteStillProcessingXMovies:
+        goto delayWriteStillProcessingXMovies;
+    case kAfterSetPov2:
+        goto afterSetPov2;
+    case kDelayReadDelayElapsedTime2:
+        goto delayReadDelayElapsedTime2;
+    case kInput:
+        goto input;
+    case kAfterUiGetInput:
+        goto afterUiGetInput;
+    case kAfterFormatMovieFilename1:
+        goto afterFormatMovieFilename1;
+    case kAfterStrcmp1:
+        goto afterStrcmp1;
+    case kAfterStrcmp2:
+        goto afterStrcmp2;
+    case kInputToPlayMpegMovieWithDB:
+        goto inputToPlayMpegMovieWithDB;
+    case kInputToPlayMpegMovieWithDB2:
+        goto inputToPlayMpegMovieWithDB2;
+    case kInputToPlayMpegMovieWithDB3:
+        goto inputToPlayMpegMovieWithDB3;
+    case kAfterPlayMpegMovieWithDB1:
+        goto afterPlayMpegMovieWithDB1;
+    case kMiddle:
+        goto middle;
+    case kAfterFormatMovieFilename2:
+        goto afterFormatMovieFilename2;
+    case kAfterStrcmp3:
+        goto afterStrcmp3;
+    case kAfterStrcmp4:
+        goto afterStrcmp4;
+    case kMiddleToPlayMpegMovieWithDB:
+        goto middleToPlayMpegMovieWithDB;
+    case kMiddleToPlayMpegMovieWithDB2:
+        goto middleToPlayMpegMovieWithDB2;
+    case kMiddleToPlayMpegMovieWithDB3:
+        goto middleToPlayMpegMovieWithDB3;
+    case kAfterPlayMpegMovieWithDB2:
+        goto afterPlayMpegMovieWithDB2;
+    case kMiddleWriteStoryElapsed:
+        goto middleWriteStoryElapsed;
+    case kEnding:
+        goto ending;
+    case kAfterFormatMovieFilename3:
+        goto afterFormatMovieFilename3;
+    case kAfterStrcmp5:
+        goto afterStrcmp5;
+    case kAfterStrcmp6:
+        goto afterStrcmp6;
+    case kEndingToPlayMpegMovieWithDB:
+        goto endingToPlayMpegMovieWithDB;
+    case kEndingToPlayMpegMovieWithDB2:
+        goto endingToPlayMpegMovieWithDB2;
+    case kEndingToPlayMpegMovieWithDB3:
+        goto endingToPlayMpegMovieWithDB3;
+    case kAfterPlayMpegMovieWithDB3:
+        goto afterPlayMpegMovieWithDB3;
+    case kEndingWriteStoryElapsed:
+        goto endingWriteStoryElapsed;
+    case kStoryDone:
+        goto storyDone;
+    case kAfterStartShellMusic:
+        goto afterStartShellMusic;
+    case kAfterSetPov3:
+        goto afterSetPov3;
+    case kAfterFormatMovieFilename4:
+        goto afterFormatMovieFilename4;
+    case kSelect:
+        goto select;
+    case kAfterPlayShellSFXSound1:
+        goto afterPlayShellSFXSound1;
+    case kSelectReadCurrentPoster:
+        goto selectReadCurrentPoster;
+    case kSelectWriteButtonToFlash:
+        goto selectWriteButtonToFlash;
+    case kSelectWriteButtonToFlash2:
+        goto selectWriteButtonToFlash2;
+    case kAfterTimerGetFieldCount3:
+        goto afterTimerGetFieldCount3;
+    case kSelectToPlayShellSFXSound:
+        goto selectToPlayShellSFXSound;
+    case kAfterPlayShellSFXSound2:
+        goto afterPlayShellSFXSound2;
+    case kScroll:
+        goto scroll;
+    case kScrollReadRightBtn:
+        goto scrollReadRightBtn;
+    case kAfterPlayLeftOrRightSound:
+        goto afterPlayLeftOrRightSound;
+    case kScrollReadCurrentPoster:
+        goto scrollReadCurrentPoster;
+    case kScrollWriteCurrentPoster:
+        goto scrollWriteCurrentPoster;
+    case kScrollToFormatMovieFilename:
+        goto scrollToFormatMovieFilename;
+    case kPoster:
+        goto poster;
+    case kAfterFormatMovieFilename5:
+        goto afterFormatMovieFilename5;
+    case kPosterToPlayMpegMovieWithDB:
+        goto posterToPlayMpegMovieWithDB;
+    case kAfterPlayMpegMovieWithDB4:
+        goto afterPlayMpegMovieWithDB4;
+    case kAfterHierSetSwitch1:
+        goto afterHierSetSwitch1;
+    case kAfterHierSetSwitch2:
+        goto afterHierSetSwitch2;
+    case kAfterHierSetSwitch3:
+        goto afterHierSetSwitch3;
+    case kPosterToHierSetSwitch:
+        goto posterToHierSetSwitch;
+    case kAfterHierSetSwitch4:
+        goto afterHierSetSwitch4;
+    case kPosterReadShell:
+        goto posterReadShell;
+    case kPosterToHierSetSwitch2:
+        goto posterToHierSetSwitch2;
+    case kAfterHierSetSwitch5:
+        goto afterHierSetSwitch5;
+    case kAfterHierSetSwitch6:
+        goto afterHierSetSwitch6;
+    case kBack:
+        goto back;
+    case kAfterTimerGetFieldCount4:
+        goto afterTimerGetFieldCount4;
+    case kAfterPlayShellSFXSound3:
+        goto afterPlayShellSFXSound3;
+    case kRestoreRa:
+        goto restoreRa;
+    case kRestoreS3:
+        goto restoreS3;
+    case kRestore:
+        goto restore;
+    default:
+        return;
+    }
+    call.leave(v1, 0x4f0000);
+    call.leave(sp, call.sp() - 0x270);
+    call.leave(v1, call.reg(v1) - 0x4fb8);
+    call.write<uint64_t>(call.sp() + 0x260, call.reg64(ra));
+    call.write<uint64_t>(call.sp() + 0x250, call.reg64(s3));
+    call.move(a1, sp);
+    call.write<uint64_t>(call.sp() + 0x240, call.reg64(s2));
+    call.leave64(v0, call.reg64(v1) & 0x7ull);
+    call.write<uint64_t>(call.sp() + 0x230, call.reg64(s1));
+    call.write<uint64_t>(call.sp() + 0x220, call.reg64(s0));
+    if (call.reg64(v0) == 0)
+        goto copyTableAligned;
+    call.leave(t0, call.read<uint32_t>(sym::still_processing_x_movies));
+    call.leave(a0, call.reg(v1) + 0x60);
+    call.leave(v0, 0x4f0000);
+    call.leave(s1, call.sp() + 0x80);
+    call.leave(a3, 0x4f0000);
+    call.leave(s3, call.sp() + 0x100);
+    call.leave(t1, 0x4f0000);
+    call.leave(s2, call.sp() + 0x180);
+loopCopyTableUnaligned:
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, call.reg(v1), call.reg64(a2)));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0xf), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), call.reg64(t2)));
+    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x17), call.reg64(t3)));
+    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x10), call.reg64(t3)));
+    call.leave64(t4, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x1f), call.reg64(t4)));
+    call.leave64(t4, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x18), call.reg64(t4)));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 7), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, call.reg(a1), call.reg64(a2));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0xf), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 8), call.reg64(t2));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x17), call.reg64(t3));
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x10), call.reg64(t3));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x1f), call.reg64(t4));
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x18), call.reg64(t4));
+    call.leave(v1, call.reg(v1) + 0x20);
+    call.leave(a1, call.reg(a1) + 0x20);
+    if (call.reg64(v1) != call.reg64(a0))
+    {
+        if (call.checkpoint(32, kLoopCopyTableUnaligned)) return;
+        goto loopCopyTableUnaligned;
+    }
+    call.leave(a2, call.reg(v0) - 0x4f40);
+    goto copyStep;
+copyTableAligned:
+    call.leave(t0, call.read<uint32_t>(sym::still_processing_x_movies));
+    call.leave(a0, call.reg(v1) + 0x60);
+    call.leave(v0, 0x4f0000);
+    call.leave(s1, call.sp() + 0x80);
+    call.leave(a3, 0x4f0000);
+    call.leave(s3, call.sp() + 0x100);
+    call.leave(t1, 0x4f0000);
+    call.leave(s2, call.sp() + 0x180);
+loopCopyStep2:
+    call.leave64(t5, call.read<uint64_t>(call.reg(v1)));
+    call.leave64(a2, call.read<uint64_t>(call.reg(v1) + 8));
+    call.leave64(t2, call.read<uint64_t>(call.reg(v1) + 0x10));
+    call.leave64(t3, call.read<uint64_t>(call.reg(v1) + 0x18));
+    call.write<uint64_t>(call.reg(a1), call.reg64(t5));
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(a2));
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(t2));
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t3));
+    call.leave(v1, call.reg(v1) + 0x20);
+    call.leave(a1, call.reg(a1) + 0x20);
+    if (call.reg64(v1) != call.reg64(a0))
+    {
+        if (call.checkpoint(32, kLoopCopyStep2)) return;
+        goto loopCopyStep2;
+    }
+    call.leave(a2, call.reg(v0) - 0x4f40);
+copyStep:
+    call.leave64(t4, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(t4)));
+    call.leave64(t4, tmb::decomp::lifted::ldr(call, call.reg(v1), call.reg64(t4)));
+    call.leave64(t5, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0xf), call.reg64(t5)));
+    call.leave64(t5, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), call.reg64(t5)));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x17), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x10), call.reg64(t2)));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 7), call.reg64(t4));
+    tmb::decomp::lifted::sdr(call, call.reg(a1), call.reg64(t4));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0xf), call.reg64(t5));
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 8), call.reg64(t5));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x17), call.reg64(t2));
+    call.move(a0, s1);
+    call.leave64(v0, call.reg64(a2) & 0x7ull);
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x10), call.reg64(t2));
+    if (call.reg64(v0) == 0)
+        goto copyStep2;
+    call.leave(v0, call.reg(a2) + 0x60);
+loopCopyStep3:
+    call.leave64(t4, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(t4)));
+    call.leave64(t4, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(t4)));
+    call.leave64(t5, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0xf), call.reg64(t5)));
+    call.leave64(t5, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 8), call.reg64(t5)));
+    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0x17), call.reg64(v1)));
+    call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x10), call.reg64(v1)));
+    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0x1f), call.reg64(a1)));
+    call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x18), call.reg64(a1)));
+    tmb::decomp::lifted::sdl(call, (call.reg(a0) + 7), call.reg64(t4));
+    tmb::decomp::lifted::sdr(call, call.reg(a0), call.reg64(t4));
+    tmb::decomp::lifted::sdl(call, (call.reg(a0) + 0xf), call.reg64(t5));
+    tmb::decomp::lifted::sdr(call, (call.reg(a0) + 8), call.reg64(t5));
+    tmb::decomp::lifted::sdl(call, (call.reg(a0) + 0x17), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.reg(a0) + 0x10), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.reg(a0) + 0x1f), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.reg(a0) + 0x18), call.reg64(a1));
+    call.leave(a2, call.reg(a2) + 0x20);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.reg64(a2) != call.reg64(v0))
+    {
+        if (call.checkpoint(32, kLoopCopyStep3)) return;
+        goto loopCopyStep3;
+    }
+    call.leave(a3, call.reg(a3) - 0x4ec8);
+    goto copyStep3;
+copyStep2:
+    call.leave(v0, call.reg(a2) + 0x60);
+loopCopyStep4:
+    call.leave64(t2, call.read<uint64_t>(call.reg(a2)));
+    call.leave64(t3, call.read<uint64_t>(call.reg(a2) + 8));
+    call.leave64(t4, call.read<uint64_t>(call.reg(a2) + 0x10));
+    call.leave64(t5, call.read<uint64_t>(call.reg(a2) + 0x18));
+    call.write<uint64_t>(call.reg(a0), call.reg64(t2));
+    call.write<uint64_t>(call.reg(a0) + 8, call.reg64(t3));
+    call.write<uint64_t>(call.reg(a0) + 0x10, call.reg64(t4));
+    call.write<uint64_t>(call.reg(a0) + 0x18, call.reg64(t5));
+    call.leave(a2, call.reg(a2) + 0x20);
+    call.leave(a0, call.reg(a0) + 0x20);
+    if (call.reg64(a2) != call.reg64(v0))
+    {
+        if (call.checkpoint(32, kLoopCopyStep4)) return;
+        goto loopCopyStep4;
+    }
+    call.leave(a3, call.reg(a3) - 0x4ec8);
+copyStep3:
+    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 7), call.reg64(v1)));
+    call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(a2), call.reg64(v1)));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0xf), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 8), call.reg64(t2)));
+    call.leave64(t3, tmb::decomp::lifted::ldl(call, (call.reg(a2) + 0x17), call.reg64(t3)));
+    call.leave64(t3, tmb::decomp::lifted::ldr(call, (call.reg(a2) + 0x10), call.reg64(t3)));
+    tmb::decomp::lifted::sdl(call, (call.reg(a0) + 7), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, call.reg(a0), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.reg(a0) + 0xf), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, (call.reg(a0) + 8), call.reg64(t2));
+    tmb::decomp::lifted::sdl(call, (call.reg(a0) + 0x17), call.reg64(t3));
+    call.move(a1, s3);
+    call.leave64(v0, call.reg64(a3) & 0x7ull);
+    tmb::decomp::lifted::sdr(call, (call.reg(a0) + 0x10), call.reg64(t3));
+    if (call.reg64(v0) == 0)
+        goto copyStep4;
+    call.leave(v0, call.reg(a3) + 0x60);
+loopCopyStep5:
+    call.leave64(t5, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(t5)));
+    call.leave64(t5, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(t5)));
+    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0xf), call.reg64(v1)));
+    call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), call.reg64(v1)));
+    call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x17), call.reg64(a0)));
+    call.leave64(a0, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x10), call.reg64(a0)));
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x1f), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x18), call.reg64(a2)));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 7), call.reg64(t5));
+    tmb::decomp::lifted::sdr(call, call.reg(a1), call.reg64(t5));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0xf), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 8), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x17), call.reg64(a0));
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x10), call.reg64(a0));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x1f), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x18), call.reg64(a2));
+    call.leave(a3, call.reg(a3) + 0x20);
+    call.leave(a1, call.reg(a1) + 0x20);
+    if (call.reg64(a3) != call.reg64(v0))
+    {
+        if (call.checkpoint(32, kLoopCopyStep5)) return;
+        goto loopCopyStep5;
+    }
+    call.leave(a0, call.reg(t1) - 0x4e50);
+    goto copyStep5;
+copyStep4:
+    call.leave(v0, call.reg(a3) + 0x60);
+loopCopyStep6:
+    call.leave64(t2, call.read<uint64_t>(call.reg(a3)));
+    call.leave64(t3, call.read<uint64_t>(call.reg(a3) + 8));
+    call.leave64(t4, call.read<uint64_t>(call.reg(a3) + 0x10));
+    call.leave64(t5, call.read<uint64_t>(call.reg(a3) + 0x18));
+    call.write<uint64_t>(call.reg(a1), call.reg64(t2));
+    call.write<uint64_t>(call.reg(a1) + 8, call.reg64(t3));
+    call.write<uint64_t>(call.reg(a1) + 0x10, call.reg64(t4));
+    call.write<uint64_t>(call.reg(a1) + 0x18, call.reg64(t5));
+    call.leave(a3, call.reg(a3) + 0x20);
+    call.leave(a1, call.reg(a1) + 0x20);
+    if (call.reg64(a3) != call.reg64(v0))
+    {
+        if (call.checkpoint(32, kLoopCopyStep6)) return;
+        goto loopCopyStep6;
+    }
+    call.leave(a0, call.reg(t1) - 0x4e50);
+copyStep5:
+    call.move(v1, s2);
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(a2)));
+    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0xf), call.reg64(t1)));
+    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 8), call.reg64(t1)));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 0x17), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(a3) + 0x10), call.reg64(t2)));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 7), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, call.reg(a1), call.reg64(a2));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0xf), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 8), call.reg64(t1));
+    tmb::decomp::lifted::sdl(call, (call.reg(a1) + 0x17), call.reg64(t2));
+    call.leave64(v0, call.reg64(a0) & 0x7ull);
+    tmb::decomp::lifted::sdr(call, (call.reg(a1) + 0x10), call.reg64(t2));
+    if (call.reg64(v0) == 0)
+        goto copyStep6;
+    call.leave(v0, call.reg(a0) + 0x60);
+loopCopyStep7:
+    call.leave64(t4, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 7), call.reg64(t4)));
+    call.leave64(t4, tmb::decomp::lifted::ldr(call, call.reg(a0), call.reg64(t4)));
+    call.leave64(t5, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0xf), call.reg64(t5)));
+    call.leave64(t5, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 8), call.reg64(t5)));
+    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0x17), call.reg64(a1)));
+    call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 0x10), call.reg64(a1)));
+    call.leave64(a2, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0x1f), call.reg64(a2)));
+    call.leave64(a2, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 0x18), call.reg64(a2)));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 7), call.reg64(t4));
+    tmb::decomp::lifted::sdr(call, call.reg(v1), call.reg64(t4));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0xf), call.reg64(t5));
+    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 8), call.reg64(t5));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0x17), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 0x10), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0x1f), call.reg64(a2));
+    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 0x18), call.reg64(a2));
+    call.leave(a0, call.reg(a0) + 0x20);
+    call.leave(v1, call.reg(v1) + 0x20);
+    if (call.reg64(a0) != call.reg64(v0))
+    {
+        if (call.checkpoint(32, kLoopCopyStep7)) return;
+        goto loopCopyStep7;
+    }
+     goto copyStep7;
+copyStep6:
+    call.leave(v0, call.reg(a0) + 0x60);
+loopCopyStep8:
+    call.leave64(a3, call.read<uint64_t>(call.reg(a0)));
+    call.leave64(t1, call.read<uint64_t>(call.reg(a0) + 8));
+    call.leave64(t2, call.read<uint64_t>(call.reg(a0) + 0x10));
+    call.leave64(t3, call.read<uint64_t>(call.reg(a0) + 0x18));
+    call.write<uint64_t>(call.reg(v1), call.reg64(a3));
+    call.write<uint64_t>(call.reg(v1) + 8, call.reg64(t1));
+    call.write<uint64_t>(call.reg(v1) + 0x10, call.reg64(t2));
+    call.write<uint64_t>(call.reg(v1) + 0x18, call.reg64(t3));
+    call.leave(a0, call.reg(a0) + 0x20);
+    call.leave(v1, call.reg(v1) + 0x20);
+    if (call.reg64(a0) != call.reg64(v0))
+    {
+        if (call.checkpoint(32, kLoopCopyStep8)) return;
+        goto loopCopyStep8;
+    }
+copyStep7:
+    call.leave64(t4, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 7), call.reg64(t4)));
+    call.leave64(t4, tmb::decomp::lifted::ldr(call, call.reg(a0), call.reg64(t4)));
+    call.leave64(t5, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0xf), call.reg64(t5)));
+    call.leave64(t5, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 8), call.reg64(t5)));
+    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(a0) + 0x17), call.reg64(v0)));
+    call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(a0) + 0x10), call.reg64(v0)));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 7), call.reg64(t4));
+    tmb::decomp::lifted::sdr(call, call.reg(v1), call.reg64(t4));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0xf), call.reg64(t5));
+    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 8), call.reg64(t5));
+    tmb::decomp::lifted::sdl(call, (call.reg(v1) + 0x17), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, (call.reg(v1) + 0x10), call.reg64(v0));
+    if (call.reg64(t0) != 0)
+        goto delay;
+    call.leave(v0, call.read<uint32_t>(sym::still_processing_tri_movies));
+    if (call.reg64(v0) == 0)
+        goto delayReadStillProcessingTriMovies;
+delay:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
+afterTimerGetFieldCount1:
+    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(at, 0x42700000); // 60.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    if (bozo::fcond(ctx))
+        goto afterPlayShellSFXSound3;
+    call.leave(t0, call.read<uint32_t>(sym::still_processing_x_movies));
+delayReadStillProcessingTriMovies:
+    call.leave(v0, call.read<uint32_t>(sym::still_processing_tri_movies));
+    if (call.reg64(t0) != 0)
+        goto delayReadDelayElapsedTime;
+    if (call.reg64(v0) == 0)
+        goto delayReadStillProcessingTriMovies2;
+delayReadDelayElapsedTime:
+    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(at, 0x42700000); // 60.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+        goto delayReadStillProcessingTriMovies2;
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
+afterTimerGetFieldCount2:
+    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(t0, call.read<uint32_t>(sym::still_processing_x_movies));
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+delayReadStillProcessingTriMovies2:
+    call.leave(v0, call.read<uint32_t>(sym::still_processing_tri_movies));
+    if (call.reg64(t0) == 0)
+        goto delayReadDelayElapsedTime2;
+    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(at, 0x42700000); // 60.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    call.leave(s0, 0x480000);
+    if (!bozo::fcond(ctx))
+        goto delayReadDelayElapsedTime2;
+    call.leave(s1, 0x480000);
+    call.leave(s2, 0x480000);
+    call.leave(s0, call.reg(s0) + 0x6238);
+    call.leave(s1, call.reg(s1) + 0x63f0); // pov_y
+    call.leave(s2, call.reg(s2) + 0x65a8); // pov_z
+    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x74);
+    f[13] = call.read<uint32_t>(call.reg(s1) + 0x74);
+    f[14] = call.read<uint32_t>(call.reg(s2) + 0x74);
+    call.write<uint32_t>(sym::storyTriggered, call.reg(v0));
+    if (call.callGuest(8, kSetPov, kAfterSetPov1)) return;
+afterSetPov1:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kStopShellMusic, kAfterStopShellMusic)) return;
+afterStopShellMusic:
+    f[12] = call.read<uint32_t>(call.reg(s0) + 0x74);
+    f[13] = call.read<uint32_t>(call.reg(s1) + 0x74);
+    f[14] = call.read<uint32_t>(call.reg(s2) + 0x74);
+delayWriteStillProcessingXMovies:
+    call.write<uint32_t>(sym::still_processing_x_movies, 0);
+    if (call.callGuest(8, kSetPov, kAfterSetPov2)) return;
+afterSetPov2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    goto restoreRa;
+delayReadDelayElapsedTime2:
+    if (call.reg64(v0) == 0)
+        goto input;
+    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(at, 0x42700000); // 60.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    call.leave(v0, 0x75);
+    if (!bozo::fcond(ctx))
+        goto input;
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    call.write<uint32_t>(sym::nextScreen, 0);
+    call.write<uint32_t>(sym::currentPoster, 0);
+    call.write<uint32_t>(sym::still_processing_tri_movies, 0);
+    goto afterPlayShellSFXSound3;
+input:
+    call.write<uint32_t>(sym::uiCheckPads, 0);
+    if (call.callGuest(8, kUiGetInput, kAfterUiGetInput)) return;
+afterUiGetInput:
+    call.leave(a2, call.read<uint32_t>(sym::storyTriggered));
+    call.leave(a3, 0xffffffff);
+    call.leave(v0, call.read<uint32_t>(sym::storyElapsed));
+    if (call.reg64(a2) == call.reg64(a3))
+        goto select;
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 16);
+    call.write<uint32_t>(sym::storyElapsed, call.reg(v0));
+    if (call.reg64(v1) != 0)
+        goto afterPlayShellSFXSound3;
+    call.leave(v0, call.read<uint32_t>(sym::movieRequested));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    if (call.reg64(v0) != 0)
+        goto restoreRa;
+    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave64(s3, call.read<uint64_t>(call.sp() + 0x250));
+        goto restoreS3;
+    }
+    call.leave(a0, call.read<uint32_t>(sym::introTriggered));
+    call.leave(v1, call.read<uint32_t>(sym::middleTriggered));
+    if (call.reg64(a0) != 0)
+        goto middle;
+    call.leave(s0, call.sp() + 0x200);
+    call.leave(a2, call.reg(a2) << 3);
+    call.leave(a1, 0x500000);
+    call.leave(a3, 0x500000);
+    call.leave(a2, call.reg(s1) + call.reg(a2));
+    call.leave(a1, call.reg(a1) - 0x5010);
+    call.leave(a3, call.reg(a3) - 0x5008);
+    call.move(a0, s0);
+    if (call.callGuest(8, kFormatMovieFilename, kAfterFormatMovieFilename1)) return;
+afterFormatMovieFilename1:
+    call.leave(a1, 0x4f0000);
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a1) - 0x4dd8);
+    if (call.callGuest(8, kStrcmp, kAfterStrcmp1)) return;
+afterStrcmp1:
+    call.leave(a1, 0x4f0000);
+    if (call.reg64(v0) == 0)
+        goto inputToPlayMpegMovieWithDB;
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a1) - 0x4dc8);
+    if (call.callGuest(8, kStrcmp, kAfterStrcmp2)) return;
+afterStrcmp2:
+    call.move(a0, s0);
+    if (call.reg64(v0) != 0)
+        goto inputToPlayMpegMovieWithDB2;
+inputToPlayMpegMovieWithDB:
+    call.move(a0, s0);
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    goto inputToPlayMpegMovieWithDB3;
+inputToPlayMpegMovieWithDB2:
+    call.leave(a1, 1);
+    call.leave(a2, 1);
+inputToPlayMpegMovieWithDB3:
+     if (call.callGuest(8, kPlayMpegMovieWithDB, kAfterPlayMpegMovieWithDB1)) return;
+afterPlayMpegMovieWithDB1:
+    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::middleTriggered, 0);
+    call.write<uint32_t>(sym::introTriggered, call.reg(v0));
+    call.write<uint32_t>(sym::endingTriggered, 0);
+    call.write<uint32_t>(sym::storyElapsed, 0);
+    goto afterPlayShellSFXSound3;
+middle:
+    call.leave(a1, call.read<uint32_t>(sym::endingTriggered));
+    if (call.reg64(v1) != 0)
+        goto ending;
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave(v1, call.read<uint32_t>(sym::currentPoster));
+    call.leave64(v0, call.reg64(v0) | 0xa258ull);
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 1);
+        if (c)
+            goto middleWriteStoryElapsed;
+    }
+    call.leave(s0, call.sp() + 0x200);
+    call.leave(a2, call.reg(a2) << 3);
+    call.leave(a1, 0x500000);
+    call.leave(a3, 0x500000);
+    call.leave(a2, call.reg(s3) + call.reg(a2));
+    call.leave(a1, call.reg(a1) - 0x5010);
+    call.leave(a3, call.reg(a3) - 0x5008);
+    call.move(a0, s0);
+    if (call.callGuest(8, kFormatMovieFilename, kAfterFormatMovieFilename2)) return;
+afterFormatMovieFilename2:
+    call.leave(a1, 0x4f0000);
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a1) - 0x4dd8);
+    if (call.callGuest(8, kStrcmp, kAfterStrcmp3)) return;
+afterStrcmp3:
+    call.leave(a1, 0x4f0000);
+    if (call.reg64(v0) == 0)
+        goto middleToPlayMpegMovieWithDB;
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a1) - 0x4dc8);
+    if (call.callGuest(8, kStrcmp, kAfterStrcmp4)) return;
+afterStrcmp4:
+    call.move(a0, s0);
+    if (call.reg64(v0) != 0)
+        goto middleToPlayMpegMovieWithDB2;
+middleToPlayMpegMovieWithDB:
+    call.move(a0, s0);
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    goto middleToPlayMpegMovieWithDB3;
+middleToPlayMpegMovieWithDB2:
+    call.leave(a1, 1);
+    call.leave(a2, 1);
+middleToPlayMpegMovieWithDB3:
+     if (call.callGuest(8, kPlayMpegMovieWithDB, kAfterPlayMpegMovieWithDB2)) return;
+afterPlayMpegMovieWithDB2:
+    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
+    call.leave(v0, 1);
+middleWriteStoryElapsed:
+    call.write<uint32_t>(sym::storyElapsed, 0);
+    call.write<uint32_t>(sym::middleTriggered, call.reg(v0));
+    goto afterPlayShellSFXSound3;
+ending:
+    call.leave(v0, 1);
+    if (call.reg64(a1) != 0)
+        goto storyDone;
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave(v1, call.read<uint32_t>(sym::currentPoster));
+    call.leave64(v0, call.reg64(v0) | 0xa290ull);
+    call.leave(a0, call.reg(a0) + call.reg(v0));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(a0, call.reg(a0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 1);
+        if (c)
+            goto endingWriteStoryElapsed;
+    }
+    call.leave(s0, call.sp() + 0x200);
+    call.leave(a2, call.reg(a2) << 3);
+    call.leave(a1, 0x500000);
+    call.leave(a3, 0x500000);
+    call.leave(a2, call.reg(s2) + call.reg(a2));
+    call.leave(a1, call.reg(a1) - 0x5010);
+    call.leave(a3, call.reg(a3) - 0x5008);
+    call.move(a0, s0);
+    if (call.callGuest(8, kFormatMovieFilename, kAfterFormatMovieFilename3)) return;
+afterFormatMovieFilename3:
+    call.leave(a1, 0x4f0000);
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a1) - 0x4dd8);
+    if (call.callGuest(8, kStrcmp, kAfterStrcmp5)) return;
+afterStrcmp5:
+    call.leave(a1, 0x4f0000);
+    if (call.reg64(v0) == 0)
+        goto endingToPlayMpegMovieWithDB;
+    call.move(a0, s0);
+    call.leave(a1, call.reg(a1) - 0x4dc8);
+    if (call.callGuest(8, kStrcmp, kAfterStrcmp6)) return;
+afterStrcmp6:
+    call.move(a0, s0);
+    if (call.reg64(v0) != 0)
+        goto endingToPlayMpegMovieWithDB2;
+endingToPlayMpegMovieWithDB:
+    call.move(a0, s0);
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    goto endingToPlayMpegMovieWithDB3;
+endingToPlayMpegMovieWithDB2:
+    call.leave(a1, 1);
+    call.leave(a2, 1);
+endingToPlayMpegMovieWithDB3:
+     if (call.callGuest(8, kPlayMpegMovieWithDB, kAfterPlayMpegMovieWithDB3)) return;
+afterPlayMpegMovieWithDB3:
+    call.write<uint32_t>(sym::bytesInMovie, call.reg(v0));
+    call.leave(v0, 1);
+endingWriteStoryElapsed:
+    call.write<uint32_t>(sym::storyElapsed, 0);
+    call.write<uint32_t>(sym::endingTriggered, call.reg(v0));
+    goto afterPlayShellSFXSound3;
+storyDone:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    if (call.reg64(a0) != call.reg64(v0))
+        goto restoreRa;
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x250));
+    if (call.reg64(v1) != call.reg64(a0))
+        goto restoreS3;
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x240));
+    if (call.reg64(a1) != call.reg64(v1))
+        goto restore;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.write<uint32_t>(sym::storyTriggered, call.reg(a3));
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.write<uint32_t>(sym::introTriggered, 0);
+    call.write<uint32_t>(sym::middleTriggered, 0);
+    call.leave(s0, 0x10000);
+    call.write<uint32_t>(sym::endingTriggered, 0);
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    call.write<uint32_t>(sym::storyElapsed, 0);
+    if (call.callGuest(8, kStartShellMusic, kAfterStartShellMusic)) return;
+afterStartShellMusic:
+    call.leave(v0, 0x480000);
+    call.leave(v1, 0x480000);
+    call.leave(a0, 0x480000);
+    f[12] = call.read<uint32_t>(sym::pov_x + 0x2c);
+    f[13] = call.read<uint32_t>(sym::pov_y + 0x2c);
+    f[14] = call.read<uint32_t>(call.reg(a0) + 0x65d4);
+    if (call.callGuest(8, kSetPov, kAfterSetPov3)) return;
+afterSetPov3:
+    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave(s1, call.sp() + 0x200);
+    call.leave(a1, 0x500000);
+    call.leave(a3, 0x500000);
+    call.leave(a2, call.reg(a2) << 3);
+    call.leave(a1, call.reg(a1) - 0x5010);
+    call.leave(a2, call.sp() + call.reg(a2));
+    call.leave(a3, call.reg(a3) - 0x5008);
+    call.move(a0, s1);
+    if (call.callGuest(8, kFormatMovieFilename, kAfterFormatMovieFilename4)) return;
+afterFormatMovieFilename4:
+    call.move(a0, s1);
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+    goto posterToPlayMpegMovieWithDB;
+select:
+    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    call.leave(s0, call.read<uint32_t>(sym::currentPoster));
+    if (call.reg64(v0) == 0)
+        goto scroll;
+    call.leave(a0, 0x10000);
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(s0, call.reg(s0) - 0xa);
+    call.leave(a1, 2);
+    call.leave(s0, call.reg64(s0) < 0x3ull);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound1)) return;
+afterPlayShellSFXSound1:
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+    if (call.reg64(s0) != 0)
+        goto selectReadCurrentPoster;
+    call.leave(v0, 0x10000);
+    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave64(v0, call.reg64(v0) | 0xa220ull);
+    goto selectWriteButtonToFlash;
+selectReadCurrentPoster:
+    call.leave(v0, 0x10000);
+    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave64(v0, call.reg64(v0) | 0xa290ull);
+selectWriteButtonToFlash:
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    call.leave(v1, call.reg(a2) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, 0xe);
+    if (call.reg64(a0) == 0)
+        goto selectWriteButtonToFlash2;
+    call.leave(a0, 0x10000);
+    if (call.reg64(a2) != call.reg64(v0))
+        goto selectToPlayShellSFXSound;
+selectWriteButtonToFlash2:
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(v0));
+    call.write<uint32_t>(sym::flashEnable, call.reg(v0));
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3)) return;
+afterTimerGetFieldCount3:
+    call.leave(t0, 1);
+    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    call.write<uint32_t>(sym::still_processing_x_movies, call.reg(t0));
+    goto afterPlayShellSFXSound3;
+selectToPlayShellSFXSound:
+    call.leave(a1, 0xb);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(a3) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound2)) return;
+afterPlayShellSFXSound2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    goto restoreRa;
+scroll:
+    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto scrollReadRightBtn;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto back;
+    }
+scrollReadRightBtn:
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayLeftOrRightSound, kAfterPlayLeftOrRightSound)) return;
+afterPlayLeftOrRightSound:
+    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0xffffffff);
+        if (c)
+            goto scrollReadCurrentPoster;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(v0, 0 < call.reg64(v0));
+scrollReadCurrentPoster:
+    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < 15);
+    call.write<uint32_t>(sym::currentPoster, call.reg(a2));
+    if (call.reg64(v0) != 0)
+        goto scrollWriteCurrentPoster;
+    call.leave(a2, 0);
+    call.write<uint32_t>(sym::currentPoster, 0);
+    goto scrollToFormatMovieFilename;
+scrollWriteCurrentPoster:
+    {
+        const bool c = static_cast<int64_t>(call.reg64(a2)) >= 0;
+        call.leave(a2, call.reg(a2) << 3);
+        if (c)
+            goto poster;
+    }
+    call.leave(a2, 0xe);
+    call.write<uint32_t>(sym::currentPoster, call.reg(a2));
+scrollToFormatMovieFilename:
+    call.leave(a2, call.reg(a2) << 3);
+poster:
+    call.leave(s1, call.sp() + 0x200);
+    call.leave(a1, 0x500000);
+    call.leave(a3, 0x500000);
+    call.leave(a1, call.reg(a1) - 0x5010);
+    call.leave(a2, call.sp() + call.reg(a2));
+    call.leave(a3, call.reg(a3) - 0x5008);
+    call.move(a0, s1);
+    if (call.callGuest(8, kFormatMovieFilename, kAfterFormatMovieFilename5)) return;
+afterFormatMovieFilename5:
+    call.leave(s0, 0x10000);
+    call.move(a0, s1);
+    call.leave(a1, 0);
+    call.leave(a2, 1);
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+posterToPlayMpegMovieWithDB:
+     if (call.callGuest(8, kPlayMpegMovieWithDB, kAfterPlayMpegMovieWithDB4)) return;
+afterPlayMpegMovieWithDB4:
+    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v1, call.reg(a1) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x964));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2220));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
+afterHierSetSwitch1:
+    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v1, call.reg(a1) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x968));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2258));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
+afterHierSetSwitch2:
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.read<uint32_t>(sym::currentPoster));
+    call.leave(s0, call.reg(v1) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x96c));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(s0, call.reg(s0) + call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x2290));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
+afterHierSetSwitch3:
+    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v0, call.reg(a2) - 0xa);
+    call.leave(v0, call.reg64(v0) < 0x3ull);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto posterToHierSetSwitch;
+    }
+    call.leave(v0, 0xe);
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, call.reg(a2) - 0x9);
+        if (c)
+            goto posterReadShell;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+posterToHierSetSwitch:
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x964));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
+afterHierSetSwitch4:
+    call.leave(a2, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v0, call.reg(a2) - 0x9);
+posterReadShell:
+    call.leave(v0, call.reg64(v0) < 0x4ull);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto posterToHierSetSwitch2;
+    }
+    call.leave(v0, 0xe);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    if (call.reg64(a2) != call.reg64(v0))
+        goto restoreRa;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+posterToHierSetSwitch2:
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x968));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
+afterHierSetSwitch5:
+    call.leave(v1, call.read<uint32_t>(sym::currentPoster));
+    call.leave(v0, 0xe);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    if (call.reg64(v1) != call.reg64(v0))
+        goto restoreRa;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x96c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
+afterHierSetSwitch6:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+    goto restoreRa;
+back:
+    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(s0, 1);
+    if (call.reg64(v0) == 0)
+        goto afterPlayShellSFXSound3;
+    call.leave(v0, 2);
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(v0));
+    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4)) return;
+afterTimerGetFieldCount4:
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    call.leave(a0, call.reg(v1) + call.reg(a0));
+    call.write<uint32_t>(sym::still_processing_tri_movies, call.reg(s0));
+    call.leave(a1, 3);
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound3)) return;
+afterPlayShellSFXSound3:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x260));
+restoreRa:
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x250));
+restoreS3:
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x240));
+restore:
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x230));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x220));
+    call.leave(sp, call.sp() + 0x270);
+    return;
+}
+TMB_RESUMES(0x190760, 0x1907acu, 0x190808u, 0x190828u, 0x190860u, 0x1908a0u, 0x1908fcu, 0x190900u, 0x190938u, 0x190978u, 0x1909d4u, 0x1909d8u, 0x190a10u, 0x190a50u, 0x190aacu, 0x190ab0u, 0x190ae4u, 0x190b24u, 0x190b2cu, 0x190b5cu, 0x190b6cu, 0x190b98u, 0x190ba8u, 0x190c00u, 0x190c14u, 0x190c20u, 0x190c28u, 0x190c30u, 0x190c78u, 0x190c80u, 0x190ce8u, 0x190cf8u, 0x190d0cu, 0x190d14u, 0x190d24u, 0x190d2cu, 0x190d34u, 0x190d50u, 0x190da4u, 0x190db4u, 0x190dc8u, 0x190dd0u, 0x190de0u, 0x190de8u, 0x190df0u, 0x190df8u, 0x190e04u, 0x190e58u, 0x190e68u, 0x190e7cu, 0x190e84u, 0x190e94u, 0x190e9cu, 0x190ea4u, 0x190eacu, 0x190eb8u, 0x190f00u, 0x190f1cu, 0x190f44u, 0x190f54u, 0x190f80u, 0x190f98u, 0x190fa4u, 0x190fc4u, 0x190fd4u, 0x190fe4u, 0x190ff4u, 0x190ffcu, 0x191014u, 0x191028u, 0x19103cu, 0x19105cu, 0x19106cu, 0x191070u, 0x191090u, 0x1910a4u, 0x1910acu, 0x1910ccu, 0x1910ecu, 0x19110cu, 0x191130u, 0x19113cu, 0x191144u, 0x191160u, 0x19116cu, 0x19118cu, 0x191194u, 0x1911b0u, 0x1911d0u, 0x1911d4u, 0x1911d8u, 0x1911dcu);
+TMB_PORT_ORIGINAL(0x190760);
+TMB_WAITS(0x190760);
+
+// void uiCarSel(void): the car select screen of the shell. It keeps the shell engine sound playing
+// (playShellCarsEngineSound) and shakes the title (textShake). For each player slot (whichPlayerIsPicking, the
+// mode's player count from shell) the pad is checked (inputGetPlayerPad / inputIsCtlAvailable): a missing pad shows
+// displayWarning after a while (timerGetFieldCount) and the picking pad is put in uiCheckPads.
+// The arrows: arrowFlashState / leftArrowFlashEnable / rightArrowFlashEnable blink the scroll arrows; the car
+// stats are updated (uicarStatsUpdate) and the input read (uiGetInput); a d-pad press that cut a movie
+// (DPadLeftInterruptedMovie / DPadRightInterruptedMovie) is replayed as left_btn / right_btn.
+// Held left / right repeat (inputGetPlayerPad / inputGetInput, uiButtonTimeDelta against curButtontime) scroll
+// currentCar through the cars unlocked in shell (wrapping at the ends, each car's preview movie in nextMovie,
+// delayMovieFlag / movieEnable, playLeftOrRightSound, playCarsGetInfoSound).
+// X picks the car (playShellSFXSound, terminateShellCarsEngineSound, buttonToFlash / flashEnable,
+// xBtnInterruptedMovie): in story mode characterNum / characterMovieNum (getCarSelNumFromID) are set, the screen
+// goes black (uiblackScreen) and the story starts (screen, startNewStory, fogBackgroundColorIsSlaved); in other
+// modes the next player picks or the level select follows (nextScreen / nextMovie / transitioning,
+// firstLSMovieHasPlayed 0, currentLevel from the mode, FourP_Levels in 4-player modes).
+// Square / circle toggle the car's info movie (carInfo, CItoCS, playCarsGetInfoSound); triangle goes back to the
+// previous player or screen (playShellSFXSound, terminateShellCarsEngineSound).
+TMB_ROUTINE(0x1963b0, "uiCarSel__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPlayShellSFXSound = 0x179720, kPlayLeftOrRightSound = 0x1797c0, kPlayShellCarsEngineSound = 0x179b10, kTerminateShellCarsEngineSound = 0x179cd8, kPlayCarsGetInfoSound = 0x179d08, kUiblackScreen = 0x194458, kUicarStatsUpdate = 0x1972d0, kUiGetInput = 0x199880, kUiButtonTimeDelta = 0x199ad0, kTextShake = 0x19c140, kDisplayWarning = 0x19cef8, kGetCarSelNumFromID = 0x19dda0, kHierSetSwitch = 0x1d4ff8, kInputIsCtlAvailable = 0x1d8418, kInputGetPlayerPad = 0x1d8658, kInputGetInput = 0x1d8770, kTimerGetFieldCount = 0x1f6a48, kAfterPlayShellCarsEngineSound = 0x196444, kAfterTextShake = 0x196450, kAfterHierSetSwitch1 = 0x196470, kAfterHierSetSwitch2 = 0x196480, kAfterHierSetSwitch3 = 0x19649c, kAfterInputGetPlayerPad1 = 0x1964a8, kAfterInputIsCtlAvailable1 = 0x1964b4, kAfterTimerGetFieldCount1 = 0x1964c4, kAfterDisplayWarning1 = 0x1964dc, kAfterHierSetSwitch4 = 0x1964fc, kAfterInputGetPlayerPad2 = 0x196508, kAfterInputIsCtlAvailable2 = 0x196514, kAfterTimerGetFieldCount2 = 0x196524, kAfterDisplayWarning2 = 0x19653c, kAfterHierSetSwitch5 = 0x19655c, kAfterInputGetPlayerPad3 = 0x196564, kAfterInputIsCtlAvailable3 = 0x196570, kAfterInputGetPlayerPad4 = 0x19658c, kAfterInputIsCtlAvailable4 = 0x196598, kAfterTimerGetFieldCount3 = 0x1965a8, kAfterDisplayWarning3 = 0x1965c0, kAfterHierSetSwitch6 = 0x1965dc, kAfterInputGetPlayerPad5 = 0x1965e4, kAfterInputIsCtlAvailable5 = 0x1965f0, kAfterInputGetPlayerPad6 = 0x19660c, kAfterInputIsCtlAvailable6 = 0x196618, kAfterTimerGetFieldCount4 = 0x196628, kAfterDisplayWarning4 = 0x196640, kAfterTimerGetFieldCount5 = 0x196648, kAfterHierSetSwitch7 = 0x19668c, kAfterHierSetSwitch8 = 0x1966c4, kAfterHierSetSwitch9 = 0x1966d4, kAfterHierSetSwitch10 = 0x1966e4, kAfterHierSetSwitch11 = 0x196718, kAfterHierSetSwitch12 = 0x196760, kAfterHierSetSwitch13 = 0x196770, kAfterHierSetSwitch14 = 0x19678c, kAfterUicarStatsUpdate = 0x196794, kAfterUiGetInput = 0x19679c, kAfterInputGetPlayerPad7 = 0x196810, kAfterInputGetInput = 0x196820, kAfterUiButtonTimeDelta1 = 0x196858, kAfterHierSetSwitch15 = 0x196b2c, kAfterPlayLeftOrRightSound = 0x196b5c, kAfterPlayCarsGetInfoSound1 = 0x196b90, kAfterTimerGetFieldCount6 = 0x196b98, kAfterHierSetSwitch16 = 0x196be0, kAfterHierSetSwitch17 = 0x196c18, kAfterPlayShellSFXSound1 = 0x196ca8, kAfterTerminateShellCarsEngineSound1 = 0x196cb4, kAfterGetCarSelNumFromID = 0x196d70, kAfterUiblackScreen = 0x196dac, kAfterHierSetSwitch18 = 0x196e54, kAfterHierSetSwitch19 = 0x196e9c, kAfterHierSetSwitch20 = 0x196ed0, kAfterHierSetSwitch21 = 0x196efc, kAfterPlayShellSFXSound2 = 0x197034, kAfterUiButtonTimeDelta2 = 0x197044, kAfterPlayCarsGetInfoSound2 = 0x197094, kAfterHierSetSwitch22 = 0x1970cc, kAfterPlayShellSFXSound3 = 0x1970e4, kAfterHierSetSwitch23 = 0x197114, kAfterHierSetSwitch24 = 0x197124, kAfterPlayShellSFXSound4 = 0x19717c, kAfterTerminateShellCarsEngineSound2 = 0x197188, kAfterPlayShellSFXSound5 = 0x197278, kAfterTerminateShellCarsEngineSound3 = 0x197284, kLoopRepeatToInputGetPlayerPad = 0x196808, kLoopDoneStore = 0x197298, kToHierSetSwitch = 0x196478, kReadShell = 0x196484, kReadShell2 = 0x1964e4, kReadShell3 = 0x196544, kWriteUiCheckPads = 0x196580, kToInputGetPlayerPad = 0x196584, kReadShell4 = 0x1965c8, kWriteUiCheckPads2 = 0x196600, kToInputGetPlayerPad2 = 0x196604, kArrows = 0x1966c8, kArrowsToHierSetSwitch2 = 0x1966cc, kArrowsReadArrowFlashState = 0x196720, kArrowsReadShell = 0x196744, kArrowsWriteArrowFlashState = 0x19674c, kArrowsToHierSetSwitch3 = 0x196758, kArrowsWriteArrowFlashState2 = 0x196778, kArrowsReadDPadRightInterruptedMovie = 0x1967c0, kArrowsReadLeftBtn = 0x1967d4, kArrowsWriteLeftArrowFlashEnable = 0x1967d8, kArrowsReadRightBtn = 0x1967e8, kRepeatToInputGetPlayerPad = 0x1967fc, kRepeatToUiButtonTimeDelta = 0x196850, kRepeatStep = 0x19687c, kRepeatTest = 0x196890, kRepeatTest2 = 0x1968a4, kRepeatStep2 = 0x1968b8, kRepeatStep3 = 0x1968cc, kRepeatTest3 = 0x1968e0, kRepeatTest4 = 0x1968f4, kRepeatTest5 = 0x196908, kRepeatTest6 = 0x19691c, kRepeatTest7 = 0x196930, kRepeatTest8 = 0x196944, kRepeatTest9 = 0x196958, kScroll = 0x196968, kScrollReadShell2 = 0x19699c, kScrollReadCarInfo = 0x1969b0, kScrollWriteCurrentCar = 0x1969f0, kScrollWriteCurrentCar2 = 0x1969f4, kScrollWriteCurrentCar3 = 0x196a00, kScrollTest = 0x196a14, kScrollTest2 = 0x196a28, kScrollTest3 = 0x196a3c, kScrollTest4 = 0x196a50, kScrollTest5 = 0x196a64, kScrollTest6 = 0x196a78, kScrollTest7 = 0x196a8c, kScrollTest8 = 0x196aa0, kScrollTest9 = 0x196ab4, kScrollTest10 = 0x196ac8, kScrollTest11 = 0x196adc, kScrollReadShell3 = 0x196af0, kScrollReadShell4 = 0x196b04, kScrollWriteCurrentCar4 = 0x196b10, kScrollWriteCurrentCar5 = 0x196b14, kScrollWriteNextMovie = 0x196b18, kScrollReadShell5 = 0x196b1c, kScrollToHierSetSwitch = 0x196b20, kInfoReadShell = 0x196b3c, kInfoReadCurrentCar = 0x196b64, kInfoReadXBtnInterruptedMovie = 0x196c20, kInfoReadShell2 = 0x196c34, kInfoReadXBtnInterruptedMovie2 = 0x196c5c, kPick = 0x196c6c, kPickReadCurrentCar = 0x196d1c, kPickWriteXBtnInterruptedMovie = 0x196d20, kPickWriteXBtnInterruptedMovie2 = 0x196d3c, kStory = 0x196da4, kLevelReadWhichPlayerIsPicking = 0x196dcc, kLevelReadScreen = 0x196e38, kLevelReadCurrentLevel = 0x196e3c, kLevelStep = 0x196e60, kLevelStep2 = 0x196e64, kLevelReadScreen2 = 0x196e80, kLevelReadScreen3 = 0x196ed8, kLevelWriteNextScreen = 0x196f00, kPlayerReadWhichPlayerIsPicking = 0x196f1c, kPlayerReadWhichPlayerIsPicking2 = 0x196f30, kPlayerWriteWhichPlayerIsPicking = 0x196f54, kPlayerReadCurrentCar = 0x196f68, kPlayerReadCurrentCar2 = 0x196f7c, kPlayerWriteNextScreen = 0x196f88, kPlayerWriteCurrentCar = 0x196f90, kPlayerWriteCurrentCar2 = 0x196fa8, kPlayerStep = 0x196fac, kPlayerWriteNextMovie = 0x196fe0, kCarInfo = 0x196ff0, kCarInfoToPlayShellSFXSound = 0x197020, kCarInfoToUiButtonTimeDelta = 0x19703c, kCarInfoReadShell2 = 0x19709c, kCarInfoReadShell3 = 0x1970ec, kBack = 0x197150, kBackWriteNextMovie2 = 0x197154, kBackTest = 0x197190, kBackReadWhichPlayerIsPicking = 0x1971a8, kBackWriteNextScreen = 0x1971d4, kBackWriteNextScreen2 = 0x1971e8, kBackWriteNextScreen3 = 0x1971ec, kBackWriteTransitioning = 0x1971f4, kBackStep = 0x197224, kBackWriteNextScreen4 = 0x19724c, kBackToPlayShellSFXSound = 0x197264, kBackToPlayShellSFXSound2 = 0x197268, kDone = 0x197288, kDoneFinish = 0x1972b4, kDoneFinish2 = 0x1972b8, kDoneFinish3 = 0x1972bc
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterPlayShellCarsEngineSound:
+        goto afterPlayShellCarsEngineSound;
+    case kAfterTextShake:
+        goto afterTextShake;
+    case kAfterHierSetSwitch1:
+        goto afterHierSetSwitch1;
+    case kToHierSetSwitch:
+        goto toHierSetSwitch;
+    case kAfterHierSetSwitch2:
+        goto afterHierSetSwitch2;
+    case kReadShell:
+        goto readShell;
+    case kAfterHierSetSwitch3:
+        goto afterHierSetSwitch3;
+    case kAfterInputGetPlayerPad1:
+        goto afterInputGetPlayerPad1;
+    case kAfterInputIsCtlAvailable1:
+        goto afterInputIsCtlAvailable1;
+    case kAfterTimerGetFieldCount1:
+        goto afterTimerGetFieldCount1;
+    case kAfterDisplayWarning1:
+        goto afterDisplayWarning1;
+    case kReadShell2:
+        goto readShell2;
+    case kAfterHierSetSwitch4:
+        goto afterHierSetSwitch4;
+    case kAfterInputGetPlayerPad2:
+        goto afterInputGetPlayerPad2;
+    case kAfterInputIsCtlAvailable2:
+        goto afterInputIsCtlAvailable2;
+    case kAfterTimerGetFieldCount2:
+        goto afterTimerGetFieldCount2;
+    case kAfterDisplayWarning2:
+        goto afterDisplayWarning2;
+    case kReadShell3:
+        goto readShell3;
+    case kAfterHierSetSwitch5:
+        goto afterHierSetSwitch5;
+    case kAfterInputGetPlayerPad3:
+        goto afterInputGetPlayerPad3;
+    case kAfterInputIsCtlAvailable3:
+        goto afterInputIsCtlAvailable3;
+    case kWriteUiCheckPads:
+        goto writeUiCheckPads;
+    case kToInputGetPlayerPad:
+        goto toInputGetPlayerPad;
+    case kAfterInputGetPlayerPad4:
+        goto afterInputGetPlayerPad4;
+    case kAfterInputIsCtlAvailable4:
+        goto afterInputIsCtlAvailable4;
+    case kAfterTimerGetFieldCount3:
+        goto afterTimerGetFieldCount3;
+    case kAfterDisplayWarning3:
+        goto afterDisplayWarning3;
+    case kReadShell4:
+        goto readShell4;
+    case kAfterHierSetSwitch6:
+        goto afterHierSetSwitch6;
+    case kAfterInputGetPlayerPad5:
+        goto afterInputGetPlayerPad5;
+    case kAfterInputIsCtlAvailable5:
+        goto afterInputIsCtlAvailable5;
+    case kWriteUiCheckPads2:
+        goto writeUiCheckPads2;
+    case kToInputGetPlayerPad2:
+        goto toInputGetPlayerPad2;
+    case kAfterInputGetPlayerPad6:
+        goto afterInputGetPlayerPad6;
+    case kAfterInputIsCtlAvailable6:
+        goto afterInputIsCtlAvailable6;
+    case kAfterTimerGetFieldCount4:
+        goto afterTimerGetFieldCount4;
+    case kAfterDisplayWarning4:
+        goto afterDisplayWarning4;
+    case kAfterTimerGetFieldCount5:
+        goto afterTimerGetFieldCount5;
+    case kAfterHierSetSwitch7:
+        goto afterHierSetSwitch7;
+    case kAfterHierSetSwitch8:
+        goto afterHierSetSwitch8;
+    case kArrows:
+        goto arrows;
+    case kArrowsToHierSetSwitch2:
+        goto arrowsToHierSetSwitch2;
+    case kAfterHierSetSwitch9:
+        goto afterHierSetSwitch9;
+    case kAfterHierSetSwitch10:
+        goto afterHierSetSwitch10;
+    case kAfterHierSetSwitch11:
+        goto afterHierSetSwitch11;
+    case kArrowsReadArrowFlashState:
+        goto arrowsReadArrowFlashState;
+    case kArrowsReadShell:
+        goto arrowsReadShell;
+    case kArrowsWriteArrowFlashState:
+        goto arrowsWriteArrowFlashState;
+    case kArrowsToHierSetSwitch3:
+        goto arrowsToHierSetSwitch3;
+    case kAfterHierSetSwitch12:
+        goto afterHierSetSwitch12;
+    case kAfterHierSetSwitch13:
+        goto afterHierSetSwitch13;
+    case kArrowsWriteArrowFlashState2:
+        goto arrowsWriteArrowFlashState2;
+    case kAfterHierSetSwitch14:
+        goto afterHierSetSwitch14;
+    case kAfterUicarStatsUpdate:
+        goto afterUicarStatsUpdate;
+    case kAfterUiGetInput:
+        goto afterUiGetInput;
+    case kArrowsReadDPadRightInterruptedMovie:
+        goto arrowsReadDPadRightInterruptedMovie;
+    case kArrowsReadLeftBtn:
+        goto arrowsReadLeftBtn;
+    case kArrowsWriteLeftArrowFlashEnable:
+        goto arrowsWriteLeftArrowFlashEnable;
+    case kArrowsReadRightBtn:
+        goto arrowsReadRightBtn;
+    case kRepeatToInputGetPlayerPad:
+        goto repeatToInputGetPlayerPad;
+    case kLoopRepeatToInputGetPlayerPad:
+        goto loopRepeatToInputGetPlayerPad;
+    case kAfterInputGetPlayerPad7:
+        goto afterInputGetPlayerPad7;
+    case kAfterInputGetInput:
+        goto afterInputGetInput;
+    case kRepeatToUiButtonTimeDelta:
+        goto repeatToUiButtonTimeDelta;
+    case kAfterUiButtonTimeDelta1:
+        goto afterUiButtonTimeDelta1;
+    case kRepeatStep:
+        goto repeatStep;
+    case kRepeatTest:
+        goto repeatTest;
+    case kRepeatTest2:
+        goto repeatTest2;
+    case kRepeatStep2:
+        goto repeatStep2;
+    case kRepeatStep3:
+        goto repeatStep3;
+    case kRepeatTest3:
+        goto repeatTest3;
+    case kRepeatTest4:
+        goto repeatTest4;
+    case kRepeatTest5:
+        goto repeatTest5;
+    case kRepeatTest6:
+        goto repeatTest6;
+    case kRepeatTest7:
+        goto repeatTest7;
+    case kRepeatTest8:
+        goto repeatTest8;
+    case kRepeatTest9:
+        goto repeatTest9;
+    case kScroll:
+        goto scroll;
+    case kScrollReadShell2:
+        goto scrollReadShell2;
+    case kScrollReadCarInfo:
+        goto scrollReadCarInfo;
+    case kScrollWriteCurrentCar:
+        goto scrollWriteCurrentCar;
+    case kScrollWriteCurrentCar2:
+        goto scrollWriteCurrentCar2;
+    case kScrollWriteCurrentCar3:
+        goto scrollWriteCurrentCar3;
+    case kScrollTest:
+        goto scrollTest;
+    case kScrollTest2:
+        goto scrollTest2;
+    case kScrollTest3:
+        goto scrollTest3;
+    case kScrollTest4:
+        goto scrollTest4;
+    case kScrollTest5:
+        goto scrollTest5;
+    case kScrollTest6:
+        goto scrollTest6;
+    case kScrollTest7:
+        goto scrollTest7;
+    case kScrollTest8:
+        goto scrollTest8;
+    case kScrollTest9:
+        goto scrollTest9;
+    case kScrollTest10:
+        goto scrollTest10;
+    case kScrollTest11:
+        goto scrollTest11;
+    case kScrollReadShell3:
+        goto scrollReadShell3;
+    case kScrollReadShell4:
+        goto scrollReadShell4;
+    case kScrollWriteCurrentCar4:
+        goto scrollWriteCurrentCar4;
+    case kScrollWriteCurrentCar5:
+        goto scrollWriteCurrentCar5;
+    case kScrollWriteNextMovie:
+        goto scrollWriteNextMovie;
+    case kScrollReadShell5:
+        goto scrollReadShell5;
+    case kScrollToHierSetSwitch:
+        goto scrollToHierSetSwitch;
+    case kAfterHierSetSwitch15:
+        goto afterHierSetSwitch15;
+    case kInfoReadShell:
+        goto infoReadShell;
+    case kAfterPlayLeftOrRightSound:
+        goto afterPlayLeftOrRightSound;
+    case kInfoReadCurrentCar:
+        goto infoReadCurrentCar;
+    case kAfterPlayCarsGetInfoSound1:
+        goto afterPlayCarsGetInfoSound1;
+    case kAfterTimerGetFieldCount6:
+        goto afterTimerGetFieldCount6;
+    case kAfterHierSetSwitch16:
+        goto afterHierSetSwitch16;
+    case kAfterHierSetSwitch17:
+        goto afterHierSetSwitch17;
+    case kInfoReadXBtnInterruptedMovie:
+        goto infoReadXBtnInterruptedMovie;
+    case kInfoReadShell2:
+        goto infoReadShell2;
+    case kInfoReadXBtnInterruptedMovie2:
+        goto infoReadXBtnInterruptedMovie2;
+    case kPick:
+        goto pick;
+    case kAfterPlayShellSFXSound1:
+        goto afterPlayShellSFXSound1;
+    case kAfterTerminateShellCarsEngineSound1:
+        goto afterTerminateShellCarsEngineSound1;
+    case kPickReadCurrentCar:
+        goto pickReadCurrentCar;
+    case kPickWriteXBtnInterruptedMovie:
+        goto pickWriteXBtnInterruptedMovie;
+    case kPickWriteXBtnInterruptedMovie2:
+        goto pickWriteXBtnInterruptedMovie2;
+    case kAfterGetCarSelNumFromID:
+        goto afterGetCarSelNumFromID;
+    case kStory:
+        goto story;
+    case kAfterUiblackScreen:
+        goto afterUiblackScreen;
+    case kLevelReadWhichPlayerIsPicking:
+        goto levelReadWhichPlayerIsPicking;
+    case kLevelReadScreen:
+        goto levelReadScreen;
+    case kLevelReadCurrentLevel:
+        goto levelReadCurrentLevel;
+    case kAfterHierSetSwitch18:
+        goto afterHierSetSwitch18;
+    case kLevelStep:
+        goto levelStep;
+    case kLevelStep2:
+        goto levelStep2;
+    case kLevelReadScreen2:
+        goto levelReadScreen2;
+    case kAfterHierSetSwitch19:
+        goto afterHierSetSwitch19;
+    case kAfterHierSetSwitch20:
+        goto afterHierSetSwitch20;
+    case kLevelReadScreen3:
+        goto levelReadScreen3;
+    case kAfterHierSetSwitch21:
+        goto afterHierSetSwitch21;
+    case kLevelWriteNextScreen:
+        goto levelWriteNextScreen;
+    case kPlayerReadWhichPlayerIsPicking:
+        goto playerReadWhichPlayerIsPicking;
+    case kPlayerReadWhichPlayerIsPicking2:
+        goto playerReadWhichPlayerIsPicking2;
+    case kPlayerWriteWhichPlayerIsPicking:
+        goto playerWriteWhichPlayerIsPicking;
+    case kPlayerReadCurrentCar:
+        goto playerReadCurrentCar;
+    case kPlayerReadCurrentCar2:
+        goto playerReadCurrentCar2;
+    case kPlayerWriteNextScreen:
+        goto playerWriteNextScreen;
+    case kPlayerWriteCurrentCar:
+        goto playerWriteCurrentCar;
+    case kPlayerWriteCurrentCar2:
+        goto playerWriteCurrentCar2;
+    case kPlayerStep:
+        goto playerStep;
+    case kPlayerWriteNextMovie:
+        goto playerWriteNextMovie;
+    case kCarInfo:
+        goto carInfo;
+    case kCarInfoToPlayShellSFXSound:
+        goto carInfoToPlayShellSFXSound;
+    case kAfterPlayShellSFXSound2:
+        goto afterPlayShellSFXSound2;
+    case kCarInfoToUiButtonTimeDelta:
+        goto carInfoToUiButtonTimeDelta;
+    case kAfterUiButtonTimeDelta2:
+        goto afterUiButtonTimeDelta2;
+    case kAfterPlayCarsGetInfoSound2:
+        goto afterPlayCarsGetInfoSound2;
+    case kCarInfoReadShell2:
+        goto carInfoReadShell2;
+    case kAfterHierSetSwitch22:
+        goto afterHierSetSwitch22;
+    case kAfterPlayShellSFXSound3:
+        goto afterPlayShellSFXSound3;
+    case kCarInfoReadShell3:
+        goto carInfoReadShell3;
+    case kAfterHierSetSwitch23:
+        goto afterHierSetSwitch23;
+    case kAfterHierSetSwitch24:
+        goto afterHierSetSwitch24;
+    case kBack:
+        goto back;
+    case kBackWriteNextMovie2:
+        goto backWriteNextMovie2;
+    case kAfterPlayShellSFXSound4:
+        goto afterPlayShellSFXSound4;
+    case kAfterTerminateShellCarsEngineSound2:
+        goto afterTerminateShellCarsEngineSound2;
+    case kBackTest:
+        goto backTest;
+    case kBackReadWhichPlayerIsPicking:
+        goto backReadWhichPlayerIsPicking;
+    case kBackWriteNextScreen:
+        goto backWriteNextScreen;
+    case kBackWriteNextScreen2:
+        goto backWriteNextScreen2;
+    case kBackWriteNextScreen3:
+        goto backWriteNextScreen3;
+    case kBackWriteTransitioning:
+        goto backWriteTransitioning;
+    case kBackStep:
+        goto backStep;
+    case kBackWriteNextScreen4:
+        goto backWriteNextScreen4;
+    case kBackToPlayShellSFXSound:
+        goto backToPlayShellSFXSound;
+    case kBackToPlayShellSFXSound2:
+        goto backToPlayShellSFXSound2;
+    case kAfterPlayShellSFXSound5:
+        goto afterPlayShellSFXSound5;
+    case kAfterTerminateShellCarsEngineSound3:
+        goto afterTerminateShellCarsEngineSound3;
+    case kDone:
+        goto done;
+    case kLoopDoneStore:
+        goto loopDoneStore;
+    case kDoneFinish:
+        goto doneFinish;
+    case kDoneFinish2:
+        goto doneFinish2;
+    case kDoneFinish3:
+        goto doneFinish3;
+    default:
+        return;
+    }
+    call.open64(0x70, {{s0, 0x20}, {s3, 0x50}, {ra, 0x60}, {s2, 0x40}, {s1, 0x30}});
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x4f0000);
+    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave(s0, 0x10000);
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    call.leave(v0, call.reg(a2) + call.reg(s0));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(t1, call.reg(a0) - 0x49e8);
+    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 7), call.reg64(a1)));
+    call.leave64(a1, tmb::decomp::lifted::ldr(call, call.reg(t1), call.reg64(a1)));
+    call.leave64(a3, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 0xf), call.reg64(a3)));
+    call.leave64(a3, tmb::decomp::lifted::ldr(call, (call.reg(t1) + 8), call.reg64(a3)));
+    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 0x17), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(t1) + 0x10), call.reg64(t0)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(a1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(a3));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(a3));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t0));
+    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 0x1f), call.reg64(a1)));
+    call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(t1) + 0x18), call.reg64(a1)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(a1));
+    call.leave(s3, 1);
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x22c8));
+    call.leave(a0, call.reg(a2) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellCarsEngineSound, kAfterPlayShellCarsEngineSound)) return;
+afterPlayShellCarsEngineSound:
+    call.leave(a0, 3);
+    call.move(a1, sp);
+    if (call.callGuest(8, kTextShake, kAfterTextShake)) return;
+afterTextShake:
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(s0, call.reg(v1) + call.reg(s0));
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2360));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x198));
+    if (call.reg64(v0) != 0)
+        goto toHierSetSwitch;
+    call.leave(a1, 7);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
+afterHierSetSwitch1:
+    call.leave(s0, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    goto readShell;
+toHierSetSwitch:
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
+afterHierSetSwitch2:
+    call.leave(s0, call.read<uint32_t>(sym::whichPlayerIsPicking));
+readShell:
+    call.leave(v0, 1);
+    if (call.reg64(s0) != 0)
+        goto readShell2;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
+afterHierSetSwitch3:
+    call.write<uint32_t>(sym::uiCheckPads, 0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad1)) return;
+afterInputGetPlayerPad1:
+    call.move(a0, v0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputIsCtlAvailable, kAfterInputIsCtlAvailable1)) return;
+afterInputIsCtlAvailable1:
+    if (call.reg64(v0) != 0)
+        goto afterDisplayWarning4;
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
+afterTimerGetFieldCount1:
+    call.leave64(v0, call.reg64(v0) & 0x7full);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 96);
+    if (call.reg64(v0) == 0)
+        goto afterDisplayWarning4;
+    call.leave(a0, 6);
+    if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning1)) return;
+afterDisplayWarning1:
+     goto afterDisplayWarning4;
+readShell2:
+    {
+        const bool c = call.reg64(s0) != call.reg64(v0);
+        call.leave(v0, 2);
+        if (c)
+            goto readShell3;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
+afterHierSetSwitch4:
+    call.write<uint32_t>(sym::uiCheckPads, call.reg(s0));
+    call.leave(a0, 1);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad2)) return;
+afterInputGetPlayerPad2:
+    call.move(a0, v0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputIsCtlAvailable, kAfterInputIsCtlAvailable2)) return;
+afterInputIsCtlAvailable2:
+    if (call.reg64(v0) != 0)
+        goto afterDisplayWarning4;
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
+afterTimerGetFieldCount2:
+    call.leave64(v0, call.reg64(v0) & 0x7full);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 96);
+    if (call.reg64(v0) == 0)
+        goto afterDisplayWarning4;
+    call.leave(a0, 7);
+    if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning2)) return;
+afterDisplayWarning2:
+     goto afterDisplayWarning4;
+readShell3:
+    {
+        const bool c = call.reg64(s0) != call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto readShell4;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
+afterHierSetSwitch5:
+    call.leave(a0, 2);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad3)) return;
+afterInputGetPlayerPad3:
+    call.move(a0, v0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputIsCtlAvailable, kAfterInputIsCtlAvailable3)) return;
+afterInputIsCtlAvailable3:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 6);
+        if (c)
+            goto writeUiCheckPads;
+    }
+    call.write<uint32_t>(sym::uiCheckPads, call.reg(s0));
+    goto toInputGetPlayerPad;
+writeUiCheckPads:
+    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+toInputGetPlayerPad:
+    call.leave(a0, 2);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad4)) return;
+afterInputGetPlayerPad4:
+    call.move(a0, v0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputIsCtlAvailable, kAfterInputIsCtlAvailable4)) return;
+afterInputIsCtlAvailable4:
+    if (call.reg64(v0) != 0)
+        goto afterDisplayWarning4;
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3)) return;
+afterTimerGetFieldCount3:
+    call.leave64(v0, call.reg64(v0) & 0x7full);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 96);
+    if (call.reg64(v0) == 0)
+        goto afterDisplayWarning4;
+    call.leave(a0, 8);
+    if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning3)) return;
+afterDisplayWarning3:
+     goto afterDisplayWarning4;
+readShell4:
+    {
+        const bool c = call.reg64(s0) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto afterDisplayWarning4;
+    }
+    call.leave(a1, 3);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xf4));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
+afterHierSetSwitch6:
+    call.leave(a0, 3);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad5)) return;
+afterInputGetPlayerPad5:
+    call.move(a0, v0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputIsCtlAvailable, kAfterInputIsCtlAvailable5)) return;
+afterInputIsCtlAvailable5:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 6);
+        if (c)
+            goto writeUiCheckPads2;
+    }
+    call.write<uint32_t>(sym::uiCheckPads, call.reg(s0));
+    goto toInputGetPlayerPad2;
+writeUiCheckPads2:
+    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+toInputGetPlayerPad2:
+    call.leave(a0, 3);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad6)) return;
+afterInputGetPlayerPad6:
+    call.move(a0, v0);
+    call.leave(a1, 1);
+    if (call.callGuest(8, kInputIsCtlAvailable, kAfterInputIsCtlAvailable6)) return;
+afterInputIsCtlAvailable6:
+    if (call.reg64(v0) != 0)
+        goto afterDisplayWarning4;
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4)) return;
+afterTimerGetFieldCount4:
+    call.leave64(v0, call.reg64(v0) & 0x7full);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 96);
+    if (call.reg64(v0) == 0)
+        goto afterDisplayWarning4;
+    call.leave(a0, 9);
+    if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning4)) return;
+afterDisplayWarning4:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5)) return;
+afterTimerGetFieldCount5:
+    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(at, 0x41f00000); // 30.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    if (!bozo::fcond(ctx))
+        goto afterHierSetSwitch8;
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v0) != 0)
+        goto arrows;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xfc));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
+afterHierSetSwitch7:
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave(a0, call.read<uint32_t>(sym::currentCar));
+    call.leave64(v0, call.reg64(v0) | 0xa18cull);
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    call.leave(a1, 1);
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) != call.reg64(a1))
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x114));
+        goto arrowsToHierSetSwitch2;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0xfc));
+    call.leave(a1, 0x10);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
+afterHierSetSwitch8:
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+arrows:
+    call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x114));
+arrowsToHierSetSwitch2:
+    call.leave(a1, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9)) return;
+afterHierSetSwitch9:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch10)) return;
+afterHierSetSwitch10:
+    call.leave(v0, call.read<uint32_t>(sym::rightArrowFlashEnable));
+    call.leave(v1, 1);
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v0, call.read<uint32_t>(sym::leftArrowFlashEnable));
+        if (c)
+            goto arrowsReadArrowFlashState;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto arrowsWriteArrowFlashState;
+    }
+    call.leave(a1, 0);
+    call.write<uint32_t>(sym::arrowFlashState, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
+    call.write<uint32_t>(sym::rightArrowFlashEnable, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch11)) return;
+afterHierSetSwitch11:
+     goto afterHierSetSwitch14;
+arrowsReadArrowFlashState:
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+        if (c)
+            goto afterHierSetSwitch14;
+    }
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 6);
+    if (call.reg64(v1) != 0)
+        goto arrowsReadShell;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v1, 4);
+    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+    call.leave(a1, 4);
+    goto arrowsToHierSetSwitch3;
+arrowsReadShell:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto arrowsWriteArrowFlashState2;
+    }
+arrowsWriteArrowFlashState:
+    call.leave(v1, call.reg(v1) + 1);
+    call.move(a1, v1);
+    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+arrowsToHierSetSwitch3:
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch12)) return;
+afterHierSetSwitch12:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0x12);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xfc));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13)) return;
+afterHierSetSwitch13:
+     goto afterHierSetSwitch14;
+arrowsWriteArrowFlashState2:
+    call.leave(a1, 0);
+    call.write<uint32_t>(sym::arrowFlashState, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x100));
+    call.write<uint32_t>(sym::leftArrowFlashEnable, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch14)) return;
+afterHierSetSwitch14:
+     if (call.callGuest(8, kUicarStatsUpdate, kAfterUicarStatsUpdate)) return;
+afterUicarStatsUpdate:
+     if (call.callGuest(8, kUiGetInput, kAfterUiGetInput)) return;
+afterUiGetInput:
+    call.leave(v0, call.read<uint32_t>(sym::uiCheckPads));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::left_btn));
+        if (c)
+            goto arrowsWriteLeftArrowFlashEnable;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::DPadLeftInterruptedMovie));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto arrowsReadDPadRightInterruptedMovie;
+    }
+    call.write<uint32_t>(sym::DPadLeftInterruptedMovie, 0);
+    call.write<uint32_t>(sym::left_btn, call.reg(v0));
+    goto arrowsReadLeftBtn;
+arrowsReadDPadRightInterruptedMovie:
+    call.leave(v0, call.read<uint32_t>(sym::DPadRightInterruptedMovie));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto arrowsReadLeftBtn;
+    }
+    call.write<uint32_t>(sym::DPadRightInterruptedMovie, 0);
+    call.write<uint32_t>(sym::right_btn, call.reg(v0));
+arrowsReadLeftBtn:
+    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+arrowsWriteLeftArrowFlashEnable:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto arrowsReadRightBtn;
+    }
+    call.leave(s3, 0xffffffff);
+    call.write<uint32_t>(sym::leftArrowFlashEnable, call.reg(v0));
+arrowsReadRightBtn:
+    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(s2, 0);
+    if (call.reg64(v0) == 0)
+        goto repeatToInputGetPlayerPad;
+    call.leave(s3, 1);
+    call.write<uint32_t>(sym::rightArrowFlashEnable, call.reg(s3));
+repeatToInputGetPlayerPad:
+    call.leave(s0, 0);
+    call.leave(s1, 1);
+loopRepeatToInputGetPlayerPad:
+    call.move(a0, s0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad7)) return;
+afterInputGetPlayerPad7:
+    call.leave(s0, call.reg(s0) + 1);
+    call.move(a1, v0);
+    call.leave(a0, 0x1000);
+    if (call.callGuest(8, kInputGetInput, kAfterInputGetInput)) return;
+afterInputGetInput:
+    if (call.reg64(v0) != 0)
+        call.leave64(s2, call.reg64(s1));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < 4);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopRepeatToInputGetPlayerPad)) return;
+            goto loopRepeatToInputGetPlayerPad;
+        }
+    }
+    call.leave(v1, 0 < call.reg64(s2));
+    call.leave(a0, call.read<uint32_t>(sym::left_btn));
+    call.leave(v0, 0 < call.reg64(v0));
+    call.leave64(s2, call.reg64(v1) | call.reg64(v0));
+    if (call.reg64(a0) != 0)
+        goto repeatToUiButtonTimeDelta;
+    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(a3, call.read<uint32_t>(sym::x_btn));
+    if (call.reg64(v0) == 0)
+        goto infoReadXBtnInterruptedMovie;
+repeatToUiButtonTimeDelta:
+     if (call.callGuest(8, kUiButtonTimeDelta, kAfterUiButtonTimeDelta1)) return;
+afterUiButtonTimeDelta1:
+    call.leave(v1, 1);
+    call.leave(v0, 0xffffffff);
+    if (call.reg64(s3) != call.reg64(v1))
+        goto scrollReadCarInfo;
+    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+    call.move(v1, a2);
+    if (call.reg64(a2) != 0)
+        goto repeatStep;
+    call.leave(a2, 1);
+    call.leave(v0, 6);
+    goto scrollWriteCurrentCar5;
+repeatStep:
+    call.leave(v0, 2);
+    if (call.reg64(a2) != call.reg64(s3))
+        goto repeatTest;
+    call.leave(a2, 2);
+    call.leave(v0, 7);
+    goto scrollWriteCurrentCar5;
+repeatTest:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto repeatTest2;
+    }
+    call.leave(a2, 3);
+    call.leave(v0, 8);
+    goto scrollWriteCurrentCar5;
+repeatTest2:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 4);
+        if (c)
+            goto repeatStep2;
+    }
+    call.leave(a2, 4);
+    call.leave(v0, 9);
+    goto scrollWriteCurrentCar5;
+repeatStep2:
+    call.leave(a0, 5);
+    if (call.reg64(a2) != call.reg64(v0))
+        goto repeatStep3;
+    call.leave(a2, 5);
+    call.leave(v0, 0xa);
+    goto scrollWriteCurrentCar5;
+repeatStep3:
+    call.leave(v0, 6);
+    if (call.reg64(a2) != call.reg64(a0))
+        goto repeatTest3;
+    call.leave(a2, 6);
+    call.leave(v0, 0xb);
+    goto scrollWriteCurrentCar5;
+repeatTest3:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto repeatTest4;
+    }
+    call.leave(a2, 7);
+    call.leave(v0, 0xc);
+    goto scrollWriteCurrentCar5;
+repeatTest4:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 8);
+        if (c)
+            goto repeatTest5;
+    }
+    call.leave(a2, 8);
+    call.leave(v0, 0xd);
+    goto scrollWriteCurrentCar5;
+repeatTest5:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 9);
+        if (c)
+            goto repeatTest6;
+    }
+    call.leave(a2, 9);
+    call.leave(v0, 0xe);
+    goto scrollWriteCurrentCar5;
+repeatTest6:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 0xa);
+        if (c)
+            goto repeatTest7;
+    }
+    call.leave(a2, call.reg(s3) + 9);
+    call.leave(v0, 0xf);
+    goto scrollWriteCurrentCar5;
+repeatTest7:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 0xb);
+        if (c)
+            goto repeatTest8;
+    }
+    call.leave(a2, call.reg(s3) + 0xa);
+    call.leave(v0, 0x10);
+    goto scrollWriteCurrentCar5;
+repeatTest8:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 0xc);
+        if (c)
+            goto repeatTest9;
+    }
+    call.leave(a2, call.reg(s3) + 0xb);
+    call.leave(v0, 0x11);
+    goto scrollWriteCurrentCar5;
+repeatTest9:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 0xd);
+        if (c)
+            goto scroll;
+    }
+    call.leave(a2, call.reg(s3) + 0xc);
+    goto scrollWriteCurrentCar4;
+scroll:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 0xe);
+        if (c)
+            goto scrollReadShell2;
+    }
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
+    call.leave(a2, call.reg(s3) + 0xd);
+    if (call.reg64(v1) != 0)
+        goto scrollWriteCurrentCar;
+    call.write<uint32_t>(sym::nextMovie, call.reg(a0));
+    call.write<uint32_t>(sym::currentCar, 0);
+    goto scrollToHierSetSwitch;
+scrollReadShell2:
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+    if (call.reg64(a2) != call.reg64(v0))
+        goto scrollToHierSetSwitch;
+    call.write<uint32_t>(sym::nextMovie, call.reg(a0));
+    call.write<uint32_t>(sym::currentCar, 0);
+    goto scrollReadShell5;
+scrollReadCarInfo:
+    {
+        const bool c = call.reg64(s3) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::carInfo));
+        if (c)
+            goto infoReadShell;
+    }
+    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+    call.move(a0, a2);
+    if (call.reg64(a2) != 0)
+        goto scrollWriteCurrentCar3;
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
+    call.leave(a2, 0xe);
+    if (call.reg64(v1) != 0)
+        goto scrollWriteCurrentCar;
+    call.leave(a2, 0xd);
+    call.leave(v0, 0x12);
+    goto scrollWriteCurrentCar2;
+scrollWriteCurrentCar:
+    call.leave(v0, 0x13);
+scrollWriteCurrentCar2:
+    call.write<uint32_t>(sym::currentCar, call.reg(a2));
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    goto scrollToHierSetSwitch;
+scrollWriteCurrentCar3:
+    call.leave(v0, 2);
+    if (call.reg64(a2) != call.reg64(v1))
+        goto scrollTest;
+    call.leave(v0, 5);
+    call.write<uint32_t>(sym::currentCar, 0);
+    goto scrollWriteNextMovie;
+scrollTest:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto scrollTest2;
+    }
+    call.leave(a2, 1);
+    call.leave(v0, 6);
+    goto scrollWriteCurrentCar5;
+scrollTest2:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 4);
+        if (c)
+            goto scrollTest3;
+    }
+    call.leave(a2, 2);
+    call.leave(v0, 7);
+    goto scrollWriteCurrentCar5;
+scrollTest3:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 5);
+        if (c)
+            goto scrollTest4;
+    }
+    call.leave(a2, 3);
+    call.leave(v0, 8);
+    goto scrollWriteCurrentCar5;
+scrollTest4:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 6);
+        if (c)
+            goto scrollTest5;
+    }
+    call.leave(a2, 4);
+    call.leave(v0, 9);
+    goto scrollWriteCurrentCar5;
+scrollTest5:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto scrollTest6;
+    }
+    call.leave(a2, 5);
+    call.leave(v0, 0xa);
+    goto scrollWriteCurrentCar5;
+scrollTest6:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 8);
+        if (c)
+            goto scrollTest7;
+    }
+    call.leave(a2, 6);
+    call.leave(v0, 0xb);
+    goto scrollWriteCurrentCar5;
+scrollTest7:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 9);
+        if (c)
+            goto scrollTest8;
+    }
+    call.leave(a2, 7);
+    call.leave(v0, 0xc);
+    goto scrollWriteCurrentCar5;
+scrollTest8:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 0xa);
+        if (c)
+            goto scrollTest9;
+    }
+    call.leave(a2, 8);
+    call.leave(v0, 0xd);
+    goto scrollWriteCurrentCar5;
+scrollTest9:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 0xb);
+        if (c)
+            goto scrollTest10;
+    }
+    call.leave(a2, call.reg(s3) + 0xa);
+    call.leave(v0, 0xe);
+    goto scrollWriteCurrentCar5;
+scrollTest10:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 0xc);
+        if (c)
+            goto scrollTest11;
+    }
+    call.leave(a2, call.reg(s3) + 0xb);
+    call.leave(v0, 0xf);
+    goto scrollWriteCurrentCar5;
+scrollTest11:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 0xd);
+        if (c)
+            goto scrollReadShell3;
+    }
+    call.leave(a2, call.reg(s3) + 0xc);
+    call.leave(v0, 0x10);
+    goto scrollWriteCurrentCar5;
+scrollReadShell3:
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, 0xe);
+        if (c)
+            goto scrollReadShell4;
+    }
+    call.leave(a2, call.reg(s3) + 0xd);
+    call.leave(v0, 0x11);
+    goto scrollWriteCurrentCar5;
+scrollReadShell4:
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+    if (call.reg64(a2) != call.reg64(v0))
+        goto scrollToHierSetSwitch;
+    call.leave(a2, call.reg(s3) + 0xe);
+scrollWriteCurrentCar4:
+    call.leave(v0, 0x12);
+scrollWriteCurrentCar5:
+    call.write<uint32_t>(sym::currentCar, call.reg(a2));
+scrollWriteNextMovie:
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+scrollReadShell5:
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+scrollToHierSetSwitch:
+    call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x108));
+    call.leave(a1, 0x10);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch15)) return;
+afterHierSetSwitch15:
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::delayMovieFlag, call.reg(v0));
+    call.write<uint32_t>(sym::movieEnable, call.reg(v0));
+    call.leave(v0, call.read<uint32_t>(sym::carInfo));
+infoReadShell:
+    call.leave(a1, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v0) != 0)
+        goto infoReadCurrentCar;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayLeftOrRightSound, kAfterPlayLeftOrRightSound)) return;
+afterPlayLeftOrRightSound:
+     goto afterPlayCarsGetInfoSound1;
+infoReadCurrentCar:
+    call.leave(v0, 0x10000);
+    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave64(v0, call.reg64(v0) | 0xa2c8ull);
+    call.leave(a0, 0x10000);
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.reg(a1) + call.reg(a0));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    if (call.callGuest(8, kPlayCarsGetInfoSound, kAfterPlayCarsGetInfoSound1)) return;
+afterPlayCarsGetInfoSound1:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
+afterTimerGetFieldCount6:
+    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(at, 0x41f00000); // 30.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    if (!bozo::fcond(ctx))
+        goto doneFinish2;
+    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    if (call.reg64(v0) != 0)
+        goto doneFinish3;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xfc));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16)) return;
+afterHierSetSwitch16:
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave(a0, call.read<uint32_t>(sym::currentCar));
+    call.leave64(v0, call.reg64(v0) | 0xa18cull);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(a1, 1);
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    if (call.reg64(v1) != call.reg64(a1))
+        goto doneFinish2;
+    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0xfc));
+    call.leave(a1, 0x10);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17)) return;
+afterHierSetSwitch17:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    goto doneFinish2;
+infoReadXBtnInterruptedMovie:
+    call.leave(a1, 1);
+    call.leave(v0, call.read<uint32_t>(sym::xBtnInterruptedMovie));
+    if (call.reg64(a3) == call.reg64(a1))
+        goto infoReadShell2;
+    call.leave(s3, 1);
+    if (call.reg64(v0) != call.reg64(a1))
+        goto infoReadXBtnInterruptedMovie2;
+infoReadShell2:
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave64(v0, call.reg64(v0) | 0xa18cull);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(s3, 1);
+    if (call.reg64(a0) == call.reg64(a1))
+        goto carInfoToPlayShellSFXSound;
+infoReadXBtnInterruptedMovie2:
+    call.leave(v0, call.read<uint32_t>(sym::xBtnInterruptedMovie));
+    if (call.reg64(a3) == call.reg64(s3))
+        goto pick;
+    {
+        const bool c = call.reg64(v0) != call.reg64(s3);
+        call.leave(v0, call.read<uint32_t>(sym::circle_btn));
+        if (c)
+            goto carInfo;
+    }
+pick:
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(s1, 0x10000);
+    call.leave(v0, call.read<uint32_t>(sym::currentCar));
+    call.leave64(s1, call.reg64(s1) | 0x8000ull);
+    call.leave(v1, call.reg(a2) + call.reg(s1));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x218c));
+    call.leave(v0, call.read<uint32_t>(sym::circle_btn));
+    if (call.reg64(a0) != 0)
+        goto carInfo;
+    call.leave(s0, 0x10000);
+    call.leave(a1, 2);
+    call.leave64(s0, call.reg64(s0) | 0xa144ull);
+    call.leave(a0, call.reg(a2) + call.reg(s0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound1)) return;
+afterPlayShellSFXSound1:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, call.reg(a0) + call.reg(s0));
+    if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound1)) return;
+afterTerminateShellCarsEngineSound1:
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0x480000);
+    call.leave(t1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, call.reg(a1) + 0x6988); // playerCar
+    call.move(t2, a3);
+    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(t0, call.reg(t2) + call.reg(s1));
+    call.leave(v0, call.reg(t1) << 2);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x22c8));
+    call.leave(a0, call.reg(t0) + call.reg(v1));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(s3));
+    call.leave(v1, call.reg(v1) + call.reg(a1));
+    call.write<uint32_t>(sym::flashEnable, call.reg(s3));
+    call.leave(v0, 2);
+    call.write<uint32_t>(call.reg(a0) + 0x1da4, call.reg(a2));
+    call.leave(a3, call.read<uint32_t>(call.reg(t0) + 0x235c));
+    call.write<uint32_t>(call.reg(v1), call.reg(t1));
+    if (call.reg64(a3) != call.reg64(v0))
+        goto pickReadCurrentCar;
+    call.leave(v0, 0xe);
+    {
+        const bool c = call.reg64(t1) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::currentCar));
+        if (c)
+            goto pickWriteXBtnInterruptedMovie;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(t0) + 0x21c4));
+    call.leave(s0, 0x10000);
+    if (call.reg64(v0) == 0)
+        goto pickWriteXBtnInterruptedMovie2;
+pickReadCurrentCar:
+    call.leave(v0, call.read<uint32_t>(sym::currentCar));
+pickWriteXBtnInterruptedMovie:
+    call.leave(v1, 0x480000);
+    call.leave(v1, call.reg(v1) + 0x6918); // chosenCars
+    call.leave(a0, 1);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(v0), call.reg(a0));
+    call.leave(s0, 0x10000);
+pickWriteXBtnInterruptedMovie2:
+    call.leave(v1, 0xffffffff);
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    call.write<uint32_t>(sym::xBtnInterruptedMovie, 0);
+    call.leave(v0, call.reg(t2) + call.reg(s0));
+    call.leave(s1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1da4));
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(a0)));
+    call.leave(v0, call.reg(a0) + 0x1f);
+    if (call.reg64(v1) != 0)
+        call.leave64(v0, call.reg64(a0));
+    call.leave(v0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(v0)) >> 5));
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.write<uint32_t>(sym::characterNum, call.reg(v0));
+    if (call.callGuest(8, kGetCarSelNumFromID, kAfterGetCarSelNumFromID)) return;
+afterGetCarSelNumFromID:
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.write<uint32_t>(sym::characterMovieNum, call.reg(v0));
+    call.leave(v0, call.reg(a3) + call.reg(s0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.move(t0, a3);
+    if (call.reg64(v1) == call.reg64(s1))
+        goto story;
+    call.leave(v0, 4);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 0x10000);
+        if (c)
+            goto levelReadWhichPlayerIsPicking;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    {
+        const bool c = call.reg64(v0) != call.reg64(s1);
+        call.leave(v0, 0x10000);
+        if (c)
+            goto levelReadWhichPlayerIsPicking;
+    }
+story:
+     if (call.callGuest(8, kUiblackScreen, kAfterUiblackScreen)) return;
+afterUiblackScreen:
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x1d);
+    call.write<uint32_t>(sym::screen, call.reg(v0));
+    call.leave(v1, call.reg(v1) + call.reg(s0));
+    call.write<uint32_t>(sym::startNewStory, call.reg(s1));
+    call.write<uint32_t>(call.reg(v1) + 0x2354, call.reg(s1));
+    call.write<uint32_t>(sym::fogBackgroundColorIsSlaved, call.reg(s1));
+    goto doneFinish;
+levelReadWhichPlayerIsPicking:
+    call.leave(a0, 6);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(s0, 0x10000);
+    if (call.reg64(v1) != call.reg64(a0))
+        goto levelStep;
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v0, call.reg(a1) - 0x1);
+    call.leave(s2, 2);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto levelStep2;
+    call.leave(v0, 5);
+    call.leave(v1, 0x45);
+    call.leave(a0, 1);
+    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 3);
+    call.write<uint32_t>(sym::transitioning, call.reg(a0));
+    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    call.write<uint32_t>(sym::currentLevel, 0);
+    if (call.reg64(v0) != 0)
+        goto levelReadScreen;
+    call.leave(v0, 0x480000);
+    call.leave(v1, call.read<uint32_t>(sym::FourP_Levels));
+    call.leave(v0, call.read<uint32_t>(sym::screen));
+    if (call.reg64(v1) != 0)
+        goto levelReadCurrentLevel;
+    call.leave(v0, 7);
+    call.write<uint32_t>(sym::currentLevel, call.reg(v0));
+levelReadScreen:
+    call.leave(v0, call.read<uint32_t>(sym::screen));
+levelReadCurrentLevel:
+    call.leave(v1, 0x50);
+    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave64(a0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
+    call.leave(v0, call.reg(a0) + call.reg(t0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18)) return;
+afterHierSetSwitch18:
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::delayMovieFlag, call.reg(v0));
+    goto doneFinish;
+levelStep:
+    call.leave(s2, 2);
+levelStep2:
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    call.leave(a1, call.reg(t0) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x235c));
+    call.leave(v0, 3);
+    if (call.reg64(a0) == call.reg64(s2))
+        goto levelReadScreen2;
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 4);
+        if (c)
+            goto playerReadWhichPlayerIsPicking;
+    }
+levelReadScreen2:
+    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(s1, 0x50);
+    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
+    call.leave(v0, call.reg(v1) + call.reg(a3));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19)) return;
+afterHierSetSwitch19:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(v1, 3);
+    call.leave(v0, call.reg(a0) + call.reg(s0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v1, call.read<uint32_t>(sym::screen));
+        if (c)
+            goto levelReadScreen3;
+    }
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::currentLevel, call.reg(v0));
+    call.leave(a1, 1);
+    call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(s1)));
+    call.leave(v1, call.reg(v0) + call.reg(a0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 8));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20)) return;
+afterHierSetSwitch20:
+    call.leave(v0, 5);
+    goto levelWriteNextScreen;
+levelReadScreen3:
+    {
+        const bool c = call.reg64(v0) != call.reg64(s2);
+        call.leave(v0, 5);
+        if (c)
+            goto levelWriteNextScreen;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(a1, 0);
+    call.write<uint32_t>(sym::currentLevel, 0);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(s1)));
+    call.leave(v0, call.reg(v1) + call.reg(a0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21)) return;
+afterHierSetSwitch21:
+    call.leave(v0, 5);
+levelWriteNextScreen:
+    call.leave(v1, 0x45);
+    call.leave(a0, 1);
+    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
+    call.write<uint32_t>(sym::transitioning, call.reg(a0));
+    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    goto doneFinish;
+playerReadWhichPlayerIsPicking:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 6);
+        if (c)
+            goto playerReadWhichPlayerIsPicking2;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    if (call.reg64(v1) == 0)
+    {
+        call.leave(v1, call.reg(v1) + 1);
+        goto playerWriteWhichPlayerIsPicking;
+    }
+playerReadWhichPlayerIsPicking2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    if (call.reg64(a0) != call.reg64(v0))
+        goto doneFinish2;
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x2360));
+    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    if (call.reg64(v0) == 0)
+        goto doneFinish3;
+    call.leave(v1, call.reg(v1) + 1);
+playerWriteWhichPlayerIsPicking:
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::whichPlayerIsPicking, call.reg(v1));
+    if (call.reg64(v1) != call.reg64(v0))
+        goto playerReadCurrentCar;
+    call.leave(v0, 4);
+    goto playerWriteNextScreen;
+playerReadCurrentCar:
+    call.leave(v0, 2);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto playerReadCurrentCar2;
+    }
+    call.leave(v0, 0x1e);
+    goto playerWriteNextScreen;
+playerReadCurrentCar2:
+    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+    if (call.reg64(v1) != call.reg64(v0))
+        goto playerWriteCurrentCar;
+    call.leave(v0, 0x1f);
+playerWriteNextScreen:
+    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+playerWriteCurrentCar:
+    call.leave(v0, 0xe);
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(a2, call.reg(a2) + 1);
+        if (c)
+            goto playerWriteCurrentCar2;
+    }
+    call.leave(a2, 0);
+    call.write<uint32_t>(sym::currentCar, 0);
+    goto playerStep;
+playerWriteCurrentCar2:
+    call.write<uint32_t>(sym::currentCar, call.reg(a2));
+playerStep:
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
+    call.leave(v0, call.reg(a2) + 5);
+    if (call.reg64(v1) != 0)
+        goto playerWriteNextMovie;
+    call.leave(v0, 0xe);
+    {
+        const bool c = call.reg64(a2) != call.reg64(v0);
+        call.leave(v0, call.reg(a2) + 5);
+        if (c)
+            goto playerWriteNextMovie;
+    }
+    call.write<uint32_t>(sym::currentCar, 0);
+    call.leave(a2, 0);
+    call.leave(v0, call.reg(a2) + 5);
+playerWriteNextMovie:
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    goto doneFinish;
+carInfo:
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v0) == 0)
+        goto carInfoReadShell3;
+    call.leave(s0, 0x10000);
+    call.leave(v0, call.read<uint32_t>(sym::currentCar));
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    call.leave(v1, call.reg(a2) + call.reg(s0));
+    call.leave(s1, 1);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x218c));
+    if (call.reg64(a0) != call.reg64(s1))
+        goto carInfoToUiButtonTimeDelta;
+carInfoToPlayShellSFXSound:
+    call.leave(a0, 0x10000);
+    call.leave(a1, 0xb);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(a2) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound2)) return;
+afterPlayShellSFXSound2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    goto doneFinish2;
+carInfoToUiButtonTimeDelta:
+     if (call.callGuest(8, kUiButtonTimeDelta, kAfterUiButtonTimeDelta2)) return;
+afterUiButtonTimeDelta2:
+    call.leave(v0, call.read<uint32_t>(sym::carInfo));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::currentCar));
+        if (c)
+            goto carInfoReadShell2;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a0, 0x10000);
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a3, 5);
+    call.leave(a1, call.reg(v1) << 2);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(v0, call.reg(a2) + call.reg(s0));
+    call.leave(v1, call.reg(v1) + 5);
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(a0, call.reg(a2) + call.reg(a0));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x22c8));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(a3));
+    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
+    call.write<uint32_t>(sym::movieEnable, call.reg(s1));
+    call.write<uint32_t>(sym::flashEnable, call.reg(s1));
+    call.write<uint32_t>(sym::carInfo, call.reg(s1));
+    if (call.callGuest(8, kPlayCarsGetInfoSound, kAfterPlayCarsGetInfoSound2)) return;
+afterPlayCarsGetInfoSound2:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    goto doneFinish2;
+carInfoReadShell2:
+    call.leave(v1, 6);
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0x10);
+    call.leave(v0, call.reg(v0) + 5);
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x108));
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    call.write<uint32_t>(sym::movieEnable, call.reg(s1));
+    call.write<uint32_t>(sym::flashEnable, call.reg(s1));
+    call.write<uint32_t>(sym::carInfo, 0);
+    call.write<uint32_t>(sym::CItoCS, call.reg(s1));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22)) return;
+afterHierSetSwitch22:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 4);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound3)) return;
+afterPlayShellSFXSound3:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    goto doneFinish2;
+carInfoReadShell3:
+    call.leave(s0, 1);
+    if (call.reg64(s2) == 0)
+        goto doneFinish;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(s1, 2);
+    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f4));
+    call.leave(a1, 0);
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(s1));
+    call.write<uint32_t>(sym::carInfo, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23)) return;
+afterHierSetSwitch23:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f8));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch24)) return;
+afterHierSetSwitch24:
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    if (call.reg64(v1) == call.reg64(s0))
+    {
+        call.leave(s0, 0x10000);
+        goto backWriteNextMovie2;
+    }
+    call.leave(v0, 3);
+    if (call.reg64(v1) == call.reg64(s1))
+        goto back;
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 4);
+        if (c)
+            goto backTest;
+    }
+back:
+    call.leave(s0, 0x10000);
+backWriteNextMovie2:
+    call.leave(v1, 1);
+    call.leave64(s0, call.reg64(s0) | 0xa144ull);
+    call.leave(v0, 0x77);
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    call.leave(a0, call.reg(a3) + call.reg(s0));
+    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    call.leave(a1, 3);
+    call.write<uint32_t>(sym::currentCar, 0);
+    call.write<uint32_t>(sym::nextScreen, call.reg(v1));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound4)) return;
+afterPlayShellSFXSound4:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, call.reg(a0) + call.reg(s0));
+    if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound2)) return;
+afterTerminateShellCarsEngineSound2:
+    call.leave(v0, 0x480000);
+    goto done;
+backTest:
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, 6);
+        if (c)
+            goto backReadWhichPlayerIsPicking;
+    }
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto backReadWhichPlayerIsPicking;
+    }
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 0x480000);
+        if (c)
+            goto done;
+    }
+backReadWhichPlayerIsPicking:
+    call.leave(a1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v0, 2);
+    if (static_cast<int64_t>(call.reg64(a1)) <= 0)
+        goto backStep;
+    {
+        const bool c = call.reg64(a1) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 3);
+        if (c)
+            goto backWriteNextScreen2;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto backWriteNextScreen;
+    }
+    {
+        const bool c = call.reg64(a1) == call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto backWriteNextScreen3;
+    }
+    call.leave(a1, call.reg(a1) - 0x1);
+    goto backWriteTransitioning;
+backWriteNextScreen:
+    call.leave(v0, 3);
+    if (call.reg64(a1) != call.reg64(v0))
+    {
+        call.leave(a1, call.reg(a1) - 0x1);
+        goto backWriteTransitioning;
+    }
+    call.leave(v0, 0x1e);
+    goto backWriteNextScreen3;
+backWriteNextScreen2:
+    call.leave(v0, 4);
+backWriteNextScreen3:
+    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    call.leave(a1, call.reg(a1) - 0x1);
+backWriteTransitioning:
+    call.leave(v0, 0x480000);
+    call.leave(v0, call.reg(v0) + 0x6988); // playerCar
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, 1);
+    call.leave(a2, call.read<uint32_t>(call.reg(v1)));
+    call.write<uint32_t>(sym::transitioning, call.reg(a0));
+    call.leave(v0, call.reg(a2) + 5);
+    call.write<uint32_t>(sym::whichPlayerIsPicking, call.reg(a1));
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    call.write<uint32_t>(sym::currentCar, call.reg(a2));
+    goto backToPlayShellSFXSound;
+backStep:
+    call.leave(s0, 0x10000);
+    if (call.reg64(a1) != 0)
+        goto backToPlayShellSFXSound2;
+    call.leave(v0, 0x10000);
+    call.leave(a0, 6);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(a3) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v0, 2);
+    if (call.reg64(v1) != call.reg64(a0))
+        goto backWriteNextScreen4;
+    call.leave(v0, 0x16);
+backWriteNextScreen4:
+    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    call.leave(v0, 0x77);
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    call.write<uint32_t>(sym::currentCar, 0);
+backToPlayShellSFXSound:
+    call.leave(s0, 0x10000);
+backToPlayShellSFXSound2:
+    call.leave(a1, 3);
+    call.leave64(s0, call.reg64(s0) | 0xa144ull);
+    call.leave(a0, call.reg(a3) + call.reg(s0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound5)) return;
+afterPlayShellSFXSound5:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, call.reg(a0) + call.reg(s0));
+    if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound3)) return;
+afterTerminateShellCarsEngineSound3:
+    call.leave(v0, 0x480000);
+done:
+    call.leave(v1, 0xf);
+    call.leave(v0, call.reg(v0) + 0x6918);
+    call.leave(v0, call.reg(v0) + 0x3c);
+loopDoneStore:
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.leave(v0, call.reg(v0) - 0x4);
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    {
+        if (call.checkpoint(32, kLoopDoneStore)) return;
+        goto loopDoneStore;
+    }
+doneFinish:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+doneFinish2:
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+doneFinish3:
+    call.close64(0x70, {{s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
+    return;
+}
+TMB_RESUMES(0x1963b0, 0x196444u, 0x196450u, 0x196470u, 0x196478u, 0x196480u, 0x196484u, 0x19649cu, 0x1964a8u, 0x1964b4u, 0x1964c4u, 0x1964dcu, 0x1964e4u, 0x1964fcu, 0x196508u, 0x196514u, 0x196524u, 0x19653cu, 0x196544u, 0x19655cu, 0x196564u, 0x196570u, 0x196580u, 0x196584u, 0x19658cu, 0x196598u, 0x1965a8u, 0x1965c0u, 0x1965c8u, 0x1965dcu, 0x1965e4u, 0x1965f0u, 0x196600u, 0x196604u, 0x19660cu, 0x196618u, 0x196628u, 0x196640u, 0x196648u, 0x19668cu, 0x1966c4u, 0x1966c8u, 0x1966ccu, 0x1966d4u, 0x1966e4u, 0x196718u, 0x196720u, 0x196744u, 0x19674cu, 0x196758u, 0x196760u, 0x196770u, 0x196778u, 0x19678cu, 0x196794u, 0x19679cu, 0x1967c0u, 0x1967d4u, 0x1967d8u, 0x1967e8u, 0x1967fcu, 0x196808u, 0x196810u, 0x196820u, 0x196850u, 0x196858u, 0x19687cu, 0x196890u, 0x1968a4u, 0x1968b8u, 0x1968ccu, 0x1968e0u, 0x1968f4u, 0x196908u, 0x19691cu, 0x196930u, 0x196944u, 0x196958u, 0x196968u, 0x19699cu, 0x1969b0u, 0x1969f0u, 0x1969f4u, 0x196a00u, 0x196a14u, 0x196a28u, 0x196a3cu, 0x196a50u, 0x196a64u, 0x196a78u, 0x196a8cu, 0x196aa0u, 0x196ab4u, 0x196ac8u, 0x196adcu, 0x196af0u, 0x196b04u, 0x196b10u, 0x196b14u, 0x196b18u, 0x196b1cu, 0x196b20u, 0x196b2cu, 0x196b3cu, 0x196b5cu, 0x196b64u, 0x196b90u, 0x196b98u, 0x196be0u, 0x196c18u, 0x196c20u, 0x196c34u, 0x196c5cu, 0x196c6cu, 0x196ca8u, 0x196cb4u, 0x196d1cu, 0x196d20u, 0x196d3cu, 0x196d70u, 0x196da4u, 0x196dacu, 0x196dccu, 0x196e38u, 0x196e3cu, 0x196e54u, 0x196e60u, 0x196e64u, 0x196e80u, 0x196e9cu, 0x196ed0u, 0x196ed8u, 0x196efcu, 0x196f00u, 0x196f1cu, 0x196f30u, 0x196f54u, 0x196f68u, 0x196f7cu, 0x196f88u, 0x196f90u, 0x196fa8u, 0x196facu, 0x196fe0u, 0x196ff0u, 0x197020u, 0x197034u, 0x19703cu, 0x197044u, 0x197094u, 0x19709cu, 0x1970ccu, 0x1970e4u, 0x1970ecu, 0x197114u, 0x197124u, 0x197150u, 0x197154u, 0x19717cu, 0x197188u, 0x197190u, 0x1971a8u, 0x1971d4u, 0x1971e8u, 0x1971ecu, 0x1971f4u, 0x197224u, 0x19724cu, 0x197264u, 0x197268u, 0x197278u, 0x197284u, 0x197288u, 0x197298u, 0x1972b4u, 0x1972b8u, 0x1972bcu);
+TMB_PORT_ORIGINAL(0x1963b0);
+TMB_WAITS(0x1963b0);
+
+// void uiLvlSel(void): the level select screen of the shell. On the first pass (firstLSMovieHasPlayed) the
+// current level's movie is queued (nextMovie, movieEnable, forceBlink) and its start times taken (lvlMovieGoTime /
+// firstLevelMovieStartTime, timerGetFieldCount); once it has run long enough the camera moves (setPov). The input
+// is read (uiGetInput, uiCheckPads the picking player's pad or 0, a d-pad press that cut a movie replayed as
+// left_btn / right_btn), the title shakes (textShake) and a missing pad shows displayWarning.
+// The arrows blink (arrowFlashState / leftArrowFlashEnable / rightArrowFlashEnable). Left / right
+// (playLeftOrRightSound) step currentLevel to the previous / next level open in this mode, skipping locked ones
+// (the shell's unlock flags; one loop per mode and direction: 1-player story / challenge (OneP_Challenge_Levels),
+// 2- and 4-player battle, deathmatch focus whichDeathMatchmodeFocus) and queue its movie (nextMovie, delayMovieFlag /
+// movieEnable, lvlMovieGoTime).
+// X (playShellSFXSound, flashEnable / buttonToFlash) starts the level: playerCar = currentCar, the shell leaves
+// (transitioning, fogBackgroundColorIsSlaved, exitUi, playLegalMovies 0, fontSetCharWidth, loadingBarBackground)
+// or moves on to the AI select (nextScreen / nextMovie, AI_dpadDirection 0, carInfo 0, shortMovies,
+// save_X_btnPress 0). Triangle goes back to the car select (currentCar 0 or the player's car,
+// whichPlayerIsPicking, nextScreen / nextMovie / transitioning, firstLSMovieHasPlayed 0).
+TMB_ROUTINE(0x1976b0, "uiLvlSel__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPlayShellSFXSound = 0x179720, kPlayLeftOrRightSound = 0x1797c0, kSetPov = 0x18f658, kLoadingBarBackground = 0x1944b0, kUiGetInput = 0x199880, kTextShake = 0x19c140, kDisplayWarning = 0x19cef8, kFontSetCharWidth = 0x1c4380, kHierSetSwitch = 0x1d4ff8, kTimerGetFieldCount = 0x1f6a48, kAfterTimerGetFieldCount1 = 0x1977fc, kAfterTimerGetFieldCount2 = 0x197804, kAfterTimerGetFieldCount3 = 0x197820, kAfterSetPov = 0x197890, kAfterUiGetInput = 0x1978e0, kAfterTextShake = 0x197918, kAfterTimerGetFieldCount4 = 0x197920, kAfterHierSetSwitch1 = 0x197964, kAfterHierSetSwitch2 = 0x197974, kAfterTimerGetFieldCount5 = 0x1979a8, kAfterDisplayWarning = 0x197a28, kAfterHierSetSwitch3 = 0x197a38, kAfterHierSetSwitch4 = 0x197a6c, kAfterHierSetSwitch5 = 0x197ab8, kAfterHierSetSwitch6 = 0x197ac8, kAfterHierSetSwitch7 = 0x197ae4, kAfterPlayLeftOrRightSound = 0x197b2c, kAfterTimerGetFieldCount6 = 0x198234, kAfterTimerGetFieldCount7 = 0x198248, kAfterHierSetSwitch8 = 0x19828c, kAfterPlayShellSFXSound1 = 0x1982d4, kAfterPlayShellSFXSound2 = 0x1982ec, kAfterFontSetCharWidth1 = 0x198360, kAfterHierSetSwitch9 = 0x1983a0, kAfterHierSetSwitch10 = 0x198404, kAfterHierSetSwitch11 = 0x198468, kAfterLoadingBarBackground = 0x1984d8, kAfterFontSetCharWidth2 = 0x1984f0, kAfterPlayShellSFXSound3 = 0x198520, kLoopStepWriteCurrentLevel = 0x197b80, kLoopStepWriteCurrentLevel2 = 0x197bd0, kLoopStepWriteCurrentLevel3 = 0x197c30, kLoopStepWriteCurrentLevel4 = 0x197c80, kLoopStepWriteCurrentLevel5 = 0x197cf0, kLoopStepWriteCurrentLevel6 = 0x197d40, kLoopStepWriteCurrentLevel7 = 0x197da0, kLoopStepWriteCurrentLevel8 = 0x197de8, kLoopStepWriteCurrentLevel9 = 0x197e38, kLoopStepWriteNextMovie = 0x197eb0, kLoopStepWriteNextMovie2 = 0x197f10, kLoopStepWriteNextMovie3 = 0x197f88, kLoopStepStep = 0x198000, kLoopStepStep2 = 0x198088, kLoopStepWriteNextMovie4 = 0x1980f8, kLoopStepWriteNextMovie5 = 0x198170, kLoopStepStep3 = 0x1981e8, kLoopBackStore = 0x198548, kStep = 0x197744, kStep2 = 0x197750, kStep3 = 0x197788, kReadFirstLSMovieHasPlayed = 0x19778c, kReadFirstLSMovieHasPlayed2 = 0x197794, kReadFirstLSMovieHasPlayed3 = 0x1977a4, kReadFirstLSMovieHasPlayed4 = 0x1977c0, kReadFirstLSMovieHasPlayed5 = 0x1977c4, kIntroReadMovieIsPlaying = 0x1977c8, kIntroToTimerGetFieldCount = 0x19780c, kIntroToTimerGetFieldCount2 = 0x197810, kInputWriteUiCheckPads = 0x197894, kInputWriteUiCheckPads2 = 0x197898, kInputTest = 0x1978b8, kInputWriteUiCheckPads3 = 0x1978c8, kInputWriteUiCheckPads4 = 0x1978d4, kInputToUiGetInput = 0x1978d8, kInputReadDPadRightInterruptedMovie = 0x1978f8, kInputReadScreen = 0x19790c, kInputReadShell = 0x1979f8, kInputToDisplayWarning = 0x197a0c, kInputToDisplayWarning2 = 0x197a14, kInputToDisplayWarning3 = 0x197a1c, kInputToDisplayWarning4 = 0x197a20, kInputReadArrowFlashState = 0x197a2c, kArrows = 0x197a30, kArrowsReadLeftBtn = 0x197a74, kArrowsReadShell = 0x197a9c, kArrowsWriteArrowFlashState = 0x197aa4, kArrowsToHierSetSwitch = 0x197ab0, kArrowsWriteArrowFlashState2 = 0x197ad0, kArrowsWriteLeftArrowFlashEnable = 0x197ae8, kArrowsReadRightBtn = 0x197af8, kArrowsReadShell2 = 0x197b0c, kStepLevel = 0x197b1c, kStepStep = 0x197ba4, kStepStep2 = 0x197bf4, kStepTest = 0x197c08, kStepWriteCurrentLevel = 0x197c10, kStepTest2 = 0x197c58, kStepWriteNextMovie = 0x197ca4, kStepStep3 = 0x197d14, kStepStep4 = 0x197d64, kStepTest3 = 0x197d78, kStepWriteCurrentLevel2 = 0x197d80, kStepWriteCurrentLevel3 = 0x197dc8, kStepWriteCurrentLevel4 = 0x197dd0, kStepTest4 = 0x197e10, kStepWriteCurrentLevel5 = 0x197e5c, kStepWriteCurrentLevel6 = 0x197ec4, kStepWriteCurrentLevel7 = 0x197ec8, kStepTest5 = 0x197ee8, kStepWriteCurrentLevel8 = 0x197f24, kStepWriteCurrentLevel9 = 0x197f28, kStepStep5 = 0x197f48, kStepTest6 = 0x197f5c, kStepStep6 = 0x197f64, kStepWriteCurrentLevel10 = 0x197fa0, kStepWriteCurrentLevel11 = 0x197fa4, kStepTest7 = 0x197fc4, kStepWriteNextMovie2 = 0x198018, kStepWriteNextMovie3 = 0x19801c, kStepReadShell = 0x198038, kStepWriteNextMovie4 = 0x1980a0, kStepWriteNextMovie5 = 0x1980a4, kStepStep7 = 0x1980c4, kStepWriteCurrentLevel12 = 0x198110, kStepWriteCurrentLevel13 = 0x198114, kStepStep8 = 0x198134, kStepTest8 = 0x19814c, kStepStep9 = 0x198154, kStepWriteCurrentLevel14 = 0x198188, kStepWriteCurrentLevel15 = 0x19818c, kStepTest9 = 0x1981ac, kStepWriteNextMovie6 = 0x198200, kStepWriteNextMovie7 = 0x198204, kStepWriteCurrentLevel16 = 0x198220, kStepWriteNextMovie8 = 0x198224, kStepWriteNextMovie9 = 0x198228, kQueueMovie = 0x19822c, kPick = 0x198294, kPickToPlayShellSFXSound = 0x1982dc, kPickReadShell2 = 0x198310, kPickStep = 0x198314, kPickReadShell3 = 0x198370, kPickReadCurrentCar = 0x1983d4, kPickToHierSetSwitch = 0x1983f0, kPickReadCurrentCar2 = 0x198438, kPickReadWhichDeathMatchmodeFocus = 0x198454, kPickWriteCarInfo = 0x198488, kPickWriteNextScreen = 0x198498, kPickWriteNextScreen2 = 0x1984a8, kPickToLoadingBarBackground = 0x1984c0, kPickToLoadingBarBackground2 = 0x1984d0, kPickWriteExitUi = 0x1984e0, kBack = 0x198500, kBackReadCurrentCar = 0x198590, kBackStep = 0x1985cc, kBackWriteNextScreen = 0x1985dc, kBackReadCurrentCar2 = 0x198600, kBackReadCurrentCar3 = 0x19861c, kBackWriteNextScreen2 = 0x198638, kBackReadCurrentCar4 = 0x198640, kBackWriteTransitioning = 0x19864c, kBackWriteCurrentLevel = 0x198664, kBackWriteFirstLSMovieHasPlayed = 0x19867c, kBackWriteCurrentLevel2 = 0x198680, kBackFinish = 0x198684, kDone = 0x198688
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kStep:
+        goto step;
+    case kStep2:
+        goto step2;
+    case kStep3:
+        goto step3;
+    case kReadFirstLSMovieHasPlayed:
+        goto readFirstLSMovieHasPlayed;
+    case kReadFirstLSMovieHasPlayed2:
+        goto readFirstLSMovieHasPlayed2;
+    case kReadFirstLSMovieHasPlayed3:
+        goto readFirstLSMovieHasPlayed3;
+    case kReadFirstLSMovieHasPlayed4:
+        goto readFirstLSMovieHasPlayed4;
+    case kReadFirstLSMovieHasPlayed5:
+        goto readFirstLSMovieHasPlayed5;
+    case kIntroReadMovieIsPlaying:
+        goto introReadMovieIsPlaying;
+    case kAfterTimerGetFieldCount1:
+        goto afterTimerGetFieldCount1;
+    case kAfterTimerGetFieldCount2:
+        goto afterTimerGetFieldCount2;
+    case kIntroToTimerGetFieldCount:
+        goto introToTimerGetFieldCount;
+    case kIntroToTimerGetFieldCount2:
+        goto introToTimerGetFieldCount2;
+    case kAfterTimerGetFieldCount3:
+        goto afterTimerGetFieldCount3;
+    case kAfterSetPov:
+        goto afterSetPov;
+    case kInputWriteUiCheckPads:
+        goto inputWriteUiCheckPads;
+    case kInputWriteUiCheckPads2:
+        goto inputWriteUiCheckPads2;
+    case kInputTest:
+        goto inputTest;
+    case kInputWriteUiCheckPads3:
+        goto inputWriteUiCheckPads3;
+    case kInputWriteUiCheckPads4:
+        goto inputWriteUiCheckPads4;
+    case kInputToUiGetInput:
+        goto inputToUiGetInput;
+    case kAfterUiGetInput:
+        goto afterUiGetInput;
+    case kInputReadDPadRightInterruptedMovie:
+        goto inputReadDPadRightInterruptedMovie;
+    case kInputReadScreen:
+        goto inputReadScreen;
+    case kAfterTextShake:
+        goto afterTextShake;
+    case kAfterTimerGetFieldCount4:
+        goto afterTimerGetFieldCount4;
+    case kAfterHierSetSwitch1:
+        goto afterHierSetSwitch1;
+    case kAfterHierSetSwitch2:
+        goto afterHierSetSwitch2;
+    case kAfterTimerGetFieldCount5:
+        goto afterTimerGetFieldCount5;
+    case kInputReadShell:
+        goto inputReadShell;
+    case kInputToDisplayWarning:
+        goto inputToDisplayWarning;
+    case kInputToDisplayWarning2:
+        goto inputToDisplayWarning2;
+    case kInputToDisplayWarning3:
+        goto inputToDisplayWarning3;
+    case kInputToDisplayWarning4:
+        goto inputToDisplayWarning4;
+    case kAfterDisplayWarning:
+        goto afterDisplayWarning;
+    case kInputReadArrowFlashState:
+        goto inputReadArrowFlashState;
+    case kArrows:
+        goto arrows;
+    case kAfterHierSetSwitch3:
+        goto afterHierSetSwitch3;
+    case kAfterHierSetSwitch4:
+        goto afterHierSetSwitch4;
+    case kArrowsReadLeftBtn:
+        goto arrowsReadLeftBtn;
+    case kArrowsReadShell:
+        goto arrowsReadShell;
+    case kArrowsWriteArrowFlashState:
+        goto arrowsWriteArrowFlashState;
+    case kArrowsToHierSetSwitch:
+        goto arrowsToHierSetSwitch;
+    case kAfterHierSetSwitch5:
+        goto afterHierSetSwitch5;
+    case kAfterHierSetSwitch6:
+        goto afterHierSetSwitch6;
+    case kArrowsWriteArrowFlashState2:
+        goto arrowsWriteArrowFlashState2;
+    case kAfterHierSetSwitch7:
+        goto afterHierSetSwitch7;
+    case kArrowsWriteLeftArrowFlashEnable:
+        goto arrowsWriteLeftArrowFlashEnable;
+    case kArrowsReadRightBtn:
+        goto arrowsReadRightBtn;
+    case kArrowsReadShell2:
+        goto arrowsReadShell2;
+    case kStepLevel:
+        goto stepLevel;
+    case kAfterPlayLeftOrRightSound:
+        goto afterPlayLeftOrRightSound;
+    case kLoopStepWriteCurrentLevel:
+        goto loopStepWriteCurrentLevel;
+    case kStepStep:
+        goto stepStep;
+    case kLoopStepWriteCurrentLevel2:
+        goto loopStepWriteCurrentLevel2;
+    case kStepStep2:
+        goto stepStep2;
+    case kStepTest:
+        goto stepTest;
+    case kStepWriteCurrentLevel:
+        goto stepWriteCurrentLevel;
+    case kLoopStepWriteCurrentLevel3:
+        goto loopStepWriteCurrentLevel3;
+    case kStepTest2:
+        goto stepTest2;
+    case kLoopStepWriteCurrentLevel4:
+        goto loopStepWriteCurrentLevel4;
+    case kStepWriteNextMovie:
+        goto stepWriteNextMovie;
+    case kLoopStepWriteCurrentLevel5:
+        goto loopStepWriteCurrentLevel5;
+    case kStepStep3:
+        goto stepStep3;
+    case kLoopStepWriteCurrentLevel6:
+        goto loopStepWriteCurrentLevel6;
+    case kStepStep4:
+        goto stepStep4;
+    case kStepTest3:
+        goto stepTest3;
+    case kStepWriteCurrentLevel2:
+        goto stepWriteCurrentLevel2;
+    case kLoopStepWriteCurrentLevel7:
+        goto loopStepWriteCurrentLevel7;
+    case kStepWriteCurrentLevel3:
+        goto stepWriteCurrentLevel3;
+    case kStepWriteCurrentLevel4:
+        goto stepWriteCurrentLevel4;
+    case kLoopStepWriteCurrentLevel8:
+        goto loopStepWriteCurrentLevel8;
+    case kStepTest4:
+        goto stepTest4;
+    case kLoopStepWriteCurrentLevel9:
+        goto loopStepWriteCurrentLevel9;
+    case kStepWriteCurrentLevel5:
+        goto stepWriteCurrentLevel5;
+    case kLoopStepWriteNextMovie:
+        goto loopStepWriteNextMovie;
+    case kStepWriteCurrentLevel6:
+        goto stepWriteCurrentLevel6;
+    case kStepWriteCurrentLevel7:
+        goto stepWriteCurrentLevel7;
+    case kStepTest5:
+        goto stepTest5;
+    case kLoopStepWriteNextMovie2:
+        goto loopStepWriteNextMovie2;
+    case kStepWriteCurrentLevel8:
+        goto stepWriteCurrentLevel8;
+    case kStepWriteCurrentLevel9:
+        goto stepWriteCurrentLevel9;
+    case kStepStep5:
+        goto stepStep5;
+    case kStepTest6:
+        goto stepTest6;
+    case kStepStep6:
+        goto stepStep6;
+    case kLoopStepWriteNextMovie3:
+        goto loopStepWriteNextMovie3;
+    case kStepWriteCurrentLevel10:
+        goto stepWriteCurrentLevel10;
+    case kStepWriteCurrentLevel11:
+        goto stepWriteCurrentLevel11;
+    case kStepTest7:
+        goto stepTest7;
+    case kLoopStepStep:
+        goto loopStepStep;
+    case kStepWriteNextMovie2:
+        goto stepWriteNextMovie2;
+    case kStepWriteNextMovie3:
+        goto stepWriteNextMovie3;
+    case kStepReadShell:
+        goto stepReadShell;
+    case kLoopStepStep2:
+        goto loopStepStep2;
+    case kStepWriteNextMovie4:
+        goto stepWriteNextMovie4;
+    case kStepWriteNextMovie5:
+        goto stepWriteNextMovie5;
+    case kStepStep7:
+        goto stepStep7;
+    case kLoopStepWriteNextMovie4:
+        goto loopStepWriteNextMovie4;
+    case kStepWriteCurrentLevel12:
+        goto stepWriteCurrentLevel12;
+    case kStepWriteCurrentLevel13:
+        goto stepWriteCurrentLevel13;
+    case kStepStep8:
+        goto stepStep8;
+    case kStepTest8:
+        goto stepTest8;
+    case kStepStep9:
+        goto stepStep9;
+    case kLoopStepWriteNextMovie5:
+        goto loopStepWriteNextMovie5;
+    case kStepWriteCurrentLevel14:
+        goto stepWriteCurrentLevel14;
+    case kStepWriteCurrentLevel15:
+        goto stepWriteCurrentLevel15;
+    case kStepTest9:
+        goto stepTest9;
+    case kLoopStepStep3:
+        goto loopStepStep3;
+    case kStepWriteNextMovie6:
+        goto stepWriteNextMovie6;
+    case kStepWriteNextMovie7:
+        goto stepWriteNextMovie7;
+    case kStepWriteCurrentLevel16:
+        goto stepWriteCurrentLevel16;
+    case kStepWriteNextMovie8:
+        goto stepWriteNextMovie8;
+    case kStepWriteNextMovie9:
+        goto stepWriteNextMovie9;
+    case kQueueMovie:
+        goto queueMovie;
+    case kAfterTimerGetFieldCount6:
+        goto afterTimerGetFieldCount6;
+    case kAfterTimerGetFieldCount7:
+        goto afterTimerGetFieldCount7;
+    case kAfterHierSetSwitch8:
+        goto afterHierSetSwitch8;
+    case kPick:
+        goto pick;
+    case kAfterPlayShellSFXSound1:
+        goto afterPlayShellSFXSound1;
+    case kPickToPlayShellSFXSound:
+        goto pickToPlayShellSFXSound;
+    case kAfterPlayShellSFXSound2:
+        goto afterPlayShellSFXSound2;
+    case kPickReadShell2:
+        goto pickReadShell2;
+    case kPickStep:
+        goto pickStep;
+    case kAfterFontSetCharWidth1:
+        goto afterFontSetCharWidth1;
+    case kPickReadShell3:
+        goto pickReadShell3;
+    case kAfterHierSetSwitch9:
+        goto afterHierSetSwitch9;
+    case kPickReadCurrentCar:
+        goto pickReadCurrentCar;
+    case kPickToHierSetSwitch:
+        goto pickToHierSetSwitch;
+    case kAfterHierSetSwitch10:
+        goto afterHierSetSwitch10;
+    case kPickReadCurrentCar2:
+        goto pickReadCurrentCar2;
+    case kPickReadWhichDeathMatchmodeFocus:
+        goto pickReadWhichDeathMatchmodeFocus;
+    case kAfterHierSetSwitch11:
+        goto afterHierSetSwitch11;
+    case kPickWriteCarInfo:
+        goto pickWriteCarInfo;
+    case kPickWriteNextScreen:
+        goto pickWriteNextScreen;
+    case kPickWriteNextScreen2:
+        goto pickWriteNextScreen2;
+    case kPickToLoadingBarBackground:
+        goto pickToLoadingBarBackground;
+    case kPickToLoadingBarBackground2:
+        goto pickToLoadingBarBackground2;
+    case kAfterLoadingBarBackground:
+        goto afterLoadingBarBackground;
+    case kPickWriteExitUi:
+        goto pickWriteExitUi;
+    case kAfterFontSetCharWidth2:
+        goto afterFontSetCharWidth2;
+    case kBack:
+        goto back;
+    case kAfterPlayShellSFXSound3:
+        goto afterPlayShellSFXSound3;
+    case kLoopBackStore:
+        goto loopBackStore;
+    case kBackReadCurrentCar:
+        goto backReadCurrentCar;
+    case kBackStep:
+        goto backStep;
+    case kBackWriteNextScreen:
+        goto backWriteNextScreen;
+    case kBackReadCurrentCar2:
+        goto backReadCurrentCar2;
+    case kBackReadCurrentCar3:
+        goto backReadCurrentCar3;
+    case kBackWriteNextScreen2:
+        goto backWriteNextScreen2;
+    case kBackReadCurrentCar4:
+        goto backReadCurrentCar4;
+    case kBackWriteTransitioning:
+        goto backWriteTransitioning;
+    case kBackWriteCurrentLevel:
+        goto backWriteCurrentLevel;
+    case kBackWriteFirstLSMovieHasPlayed:
+        goto backWriteFirstLSMovieHasPlayed;
+    case kBackWriteCurrentLevel2:
+        goto backWriteCurrentLevel2;
+    case kBackFinish:
+        goto backFinish;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.open64(0x70, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}, {ra, 0x60}});
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x4f0000);
+    call.leave(v1, 0x10000);
+    call.leave64(v1, call.reg64(v1) | 0x8000ull);
+    call.leave(v1, call.reg(a2) + call.reg(v1));
+    call.leave(s3, 0x46);
+    call.leave(s0, 1);
+    call.leave(t0, call.reg(v0) - 0x49c8);
+    call.leave64(a0, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(a0)));
+    call.leave64(a0, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(a0)));
+    call.leave64(a1, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0xf), call.reg64(a1)));
+    call.leave64(a1, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 8), call.reg64(a1)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(a0));
+    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(a0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(a1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(a1));
+    call.leave(s4, 0x5a);
+    call.move(a1, a2);
+    call.leave(s2, 0);
+    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(v0, 2);
+    call.leave(s1, 0x14);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto step;
+    call.leave(v0, 0x480000);
+    call.leave(s1, 0xe);
+    call.leave(v1, call.read<uint32_t>(sym::OneP_Challenge_Levels + 0x50));
+    call.leave(a0, 0x14);
+    call.leave64(v1, call.reg64(v1) ^ 0x1ull);
+    if (call.reg64(v1) == 0)
+        call.leave64(s1, call.reg64(a0));
+    goto step2;
+step:
+    call.leave64(v1, call.reg64(v1) ^ 0x3ull);
+    call.leave(v0, 0xe);
+    if (call.reg64(v1) == 0)
+        call.leave64(s1, call.reg64(v0));
+step2:
+    call.leave(v0, 0x10000);
+    call.leave(v1, 1);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    if (call.reg64(a0) != call.reg64(v1))
+    {
+        call.leave(v0, 2);
+        goto readFirstLSMovieHasPlayed2;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v0, 3);
+    call.leave(s2, 0);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto step3;
+    call.leave(s2, 1);
+    call.leave(s3, 0x47);
+    goto readFirstLSMovieHasPlayed;
+step3:
+    call.leave(s3, 0x46);
+readFirstLSMovieHasPlayed:
+    call.leave(s4, 0x54);
+    goto readFirstLSMovieHasPlayed5;
+readFirstLSMovieHasPlayed2:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 3);
+        if (c)
+            goto readFirstLSMovieHasPlayed3;
+    }
+    call.leave(s3, 0x46);
+    goto readFirstLSMovieHasPlayed4;
+readFirstLSMovieHasPlayed3:
+    call.leave(v1, call.read<uint32_t>(sym::firstLSMovieHasPlayed));
+    if (call.reg64(v0) != 0)
+        goto introReadMovieIsPlaying;
+    call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 5);
+    if (call.reg64(v0) == 0)
+        goto introReadMovieIsPlaying;
+    call.leave(s2, 7);
+    call.leave(s3, 0x4d);
+readFirstLSMovieHasPlayed4:
+    call.leave(s4, 0x5a);
+readFirstLSMovieHasPlayed5:
+    call.leave(v1, call.read<uint32_t>(sym::firstLSMovieHasPlayed));
+introReadMovieIsPlaying:
+    call.move(a0, v1);
+    if (call.reg64(v1) != 0)
+        goto introToTimerGetFieldCount;
+    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 1);
+        if (c)
+            goto introToTimerGetFieldCount2;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::currentLevel));
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::movieEnable, call.reg(v1));
+    call.leave(v0, call.reg(v0) + 0x46);
+    call.write<uint32_t>(sym::firstLSMovieHasPlayed, call.reg(v1));
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    call.write<uint32_t>(sym::forceBlink, call.reg(v1));
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
+afterTimerGetFieldCount1:
+    call.write<uint32_t>(sym::lvlMovieGoTime, call.reg(v0));
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
+afterTimerGetFieldCount2:
+    call.write<uint32_t>(sym::firstLevelMovieStartTime, call.reg(v0));
+    goto afterSetPov;
+introToTimerGetFieldCount:
+    call.leave(v0, 1);
+introToTimerGetFieldCount2:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 0x10000);
+        if (c)
+            goto inputWriteUiCheckPads2;
+    }
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3)) return;
+afterTimerGetFieldCount3:
+    call.leave(v1, call.read<uint32_t>(sym::firstLevelMovieStartTime));
+    call.leave(at, 0x40c00000); // 6.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    if (!bozo::fcond(ctx))
+        goto afterSetPov;
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v0) != 0)
+        goto inputWriteUiCheckPads;
+    call.leave(v0, call.read<uint32_t>(sym::screen));
+    call.leave(v1, 0x480000);
+    call.leave(a0, 0x480000);
+    call.leave(v1, call.reg(v1) + 0x6238); // pov_x
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(a0, call.reg(a0) + 0x65a8); // pov_z
+    call.leave(a1, 0x480000);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.reg(v0) + call.reg(v1));
+    call.leave(a1, call.reg(a1) + 0x63f0); // pov_y
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    f[12] = call.read<uint32_t>(call.reg(v1));
+    f[13] = call.read<uint32_t>(call.reg(v0));
+    f[14] = call.read<uint32_t>(call.reg(a0));
+    if (call.callGuest(8, kSetPov, kAfterSetPov)) return;
+afterSetPov:
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+inputWriteUiCheckPads:
+    call.leave(v0, 0x10000);
+inputWriteUiCheckPads2:
+    call.leave(v1, 1);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.leave(v0, 2);
+    if (call.reg64(a0) != call.reg64(v1))
+        goto inputTest;
+    call.write<uint32_t>(sym::uiCheckPads, 0);
+    goto inputToUiGetInput;
+inputTest:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto inputWriteUiCheckPads3;
+    }
+    call.leave(v0, 4);
+    goto inputWriteUiCheckPads4;
+inputWriteUiCheckPads3:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 6);
+        if (c)
+            goto inputWriteUiCheckPads4;
+    }
+    call.leave(v0, 5);
+inputWriteUiCheckPads4:
+    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+inputToUiGetInput:
+     if (call.callGuest(8, kUiGetInput, kAfterUiGetInput)) return;
+afterUiGetInput:
+    call.leave(v0, call.read<uint32_t>(sym::DPadLeftInterruptedMovie));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto inputReadDPadRightInterruptedMovie;
+    }
+    call.write<uint32_t>(sym::DPadLeftInterruptedMovie, 0);
+    call.write<uint32_t>(sym::left_btn, call.reg(v0));
+    goto inputReadScreen;
+inputReadDPadRightInterruptedMovie:
+    call.leave(v0, call.read<uint32_t>(sym::DPadRightInterruptedMovie));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 1);
+        if (c)
+            goto inputReadScreen;
+    }
+    call.write<uint32_t>(sym::DPadRightInterruptedMovie, 0);
+    call.write<uint32_t>(sym::right_btn, call.reg(v0));
+inputReadScreen:
+    call.leave(a0, call.read<uint32_t>(sym::screen));
+    call.move(a1, sp);
+    if (call.callGuest(8, kTextShake, kAfterTextShake)) return;
+afterTextShake:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4)) return;
+afterTimerGetFieldCount4:
+    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(at, 0x41f00000); // 30.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    if (!bozo::fcond(ctx))
+        goto afterDisplayWarning;
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v0) != 0)
+        goto inputReadArrowFlashState;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x198));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
+afterHierSetSwitch1:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1a0));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
+afterHierSetSwitch2:
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave(a0, call.read<uint32_t>(sym::currentLevel));
+    call.leave64(v0, call.reg64(v0) | 0xa1ccull);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(a1, 1);
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) != call.reg64(a1))
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x19c));
+        goto arrows;
+    }
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5)) return;
+afterTimerGetFieldCount5:
+    call.leave(v1, call.read<uint32_t>(sym::lvlMovieGoTime));
+    call.leave(at, 0x42700000); // 60.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(v1, call.read<uint32_t>(sym::currentLevel));
+    if (!bozo::fcond(ctx))
+        goto afterDisplayWarning;
+    call.leave(v0, 0xf);
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 16);
+        if (c)
+            goto inputToDisplayWarning2;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 2);
+        if (c)
+            goto inputReadShell;
+    }
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v1) == call.reg64(v0))
+        goto inputToDisplayWarning;
+    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x19c));
+    goto arrows;
+inputReadShell:
+    call.leave(v0, 0x12);
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v1) == call.reg64(v0))
+        goto inputToDisplayWarning3;
+    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x19c));
+    goto arrows;
+inputToDisplayWarning:
+    call.leave(a0, 0xc);
+    goto inputToDisplayWarning4;
+inputToDisplayWarning2:
+    call.leave(a0, 0x13);
+    goto inputToDisplayWarning4;
+inputToDisplayWarning3:
+    call.leave(a0, 0x14);
+inputToDisplayWarning4:
+     if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning)) return;
+afterDisplayWarning:
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+inputReadArrowFlashState:
+    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x19c));
+arrows:
+    call.leave(a1, call.read<uint32_t>(sym::arrowFlashState));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
+afterHierSetSwitch3:
+    call.leave(v0, call.read<uint32_t>(sym::rightArrowFlashEnable));
+    call.leave(v1, 1);
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v0, call.read<uint32_t>(sym::leftArrowFlashEnable));
+        if (c)
+            goto arrowsReadLeftBtn;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto arrowsWriteArrowFlashState;
+    }
+    call.leave(a1, 0);
+    call.write<uint32_t>(sym::arrowFlashState, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
+    call.write<uint32_t>(sym::rightArrowFlashEnable, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
+afterHierSetSwitch4:
+    call.leave(v1, call.read<uint32_t>(sym::left_btn));
+    goto arrowsWriteLeftArrowFlashEnable;
+arrowsReadLeftBtn:
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v1, call.read<uint32_t>(sym::left_btn));
+        if (c)
+            goto arrowsWriteLeftArrowFlashEnable;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 6);
+    if (call.reg64(v1) != 0)
+        goto arrowsReadShell;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v1, 4);
+    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+    call.leave(a1, 4);
+    goto arrowsToHierSetSwitch;
+arrowsReadShell:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto arrowsWriteArrowFlashState2;
+    }
+arrowsWriteArrowFlashState:
+    call.leave(v1, call.reg(v1) + 1);
+    call.move(a1, v1);
+    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+arrowsToHierSetSwitch:
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
+afterHierSetSwitch5:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0x15);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x198));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
+afterHierSetSwitch6:
+    call.leave(v1, call.read<uint32_t>(sym::left_btn));
+    goto arrowsWriteLeftArrowFlashEnable;
+arrowsWriteArrowFlashState2:
+    call.leave(a1, 0);
+    call.write<uint32_t>(sym::arrowFlashState, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x19c));
+    call.write<uint32_t>(sym::leftArrowFlashEnable, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
+afterHierSetSwitch7:
+    call.leave(v1, call.read<uint32_t>(sym::left_btn));
+arrowsWriteLeftArrowFlashEnable:
+    call.leave(v0, 1);
+    if (call.reg64(v1) == 0)
+        goto arrowsReadRightBtn;
+    call.leave(s0, 0xffffffff);
+    call.write<uint32_t>(sym::leftArrowFlashEnable, call.reg(v0));
+arrowsReadRightBtn:
+    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    if (call.reg64(a1) == 0)
+        goto arrowsReadShell2;
+    call.leave(s0, 1);
+    call.write<uint32_t>(sym::rightArrowFlashEnable, call.reg(s0));
+arrowsReadShell2:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v1) != 0)
+        goto stepLevel;
+    if (call.reg64(a1) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(sym::x_btn));
+        goto pick;
+    }
+stepLevel:
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayLeftOrRightSound, kAfterPlayLeftOrRightSound)) return;
+afterPlayLeftOrRightSound:
+    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(a2, call.reg(a1) + call.reg(s0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a2)));
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v0) == 0)
+        goto stepWriteNextMovie;
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.move(a1, s2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(sym::nextMovie, call.reg(s3));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(a2, 2);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    if (call.reg64(a0) != call.reg64(a2))
+        goto stepStep;
+    call.leave(v0, 0x480000);
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + 0x69a8); // OneP_Challenge_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(v0) != 0)
+        goto queueMovie;
+loopStepWriteCurrentLevel:
+    call.leave(a1, call.reg(a1) + call.reg(s0));
+    call.leave(v0, call.reg(a1) << 2);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteCurrentLevel)) return;
+        goto loopStepWriteCurrentLevel;
+    }
+     goto queueMovie;
+stepStep:
+    call.leave(v0, 3);
+    if (call.reg64(a0) != call.reg64(v0))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2360));
+        goto stepStep2;
+    }
+    call.leave(v0, 0x480000);
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + 0x6a00); // OneP_Endurance_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(v0) != 0)
+        goto queueMovie;
+loopStepWriteCurrentLevel2:
+    call.leave(a1, call.reg(a1) + call.reg(s0));
+    call.leave(v0, call.reg(a1) << 2);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteCurrentLevel2)) return;
+        goto loopStepWriteCurrentLevel2;
+    }
+     goto queueMovie;
+stepStep2:
+    call.leave(v0, 7);
+    if (call.reg64(v1) != call.reg64(a2))
+        goto stepTest;
+    call.leave(v0, 6);
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto stepWriteCurrentLevel;
+    }
+stepTest:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+        if (c)
+            goto stepTest2;
+    }
+stepWriteCurrentLevel:
+    call.leave(v0, 0x480000);
+    call.move(a0, s2);
+    call.leave(a1, call.reg(v0) + 0x6a58); // TwoP_Levels
+    call.leave(v1, call.reg(a0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.move(a2, a1);
+    if (call.reg64(v0) != 0)
+        goto queueMovie;
+loopStepWriteCurrentLevel3:
+    call.leave(a1, call.reg(a0) + call.reg(s0));
+    call.move(a0, a1);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteCurrentLevel3)) return;
+        goto loopStepWriteCurrentLevel3;
+    }
+     goto queueMovie;
+stepTest2:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 6);
+        if (c)
+            goto queueMovie;
+    }
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 0x480000);
+        if (c)
+            goto queueMovie;
+    }
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + 0x6ab0); // FourP_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(v0) != 0)
+        goto queueMovie;
+loopStepWriteCurrentLevel4:
+    call.leave(a1, call.reg(a1) + call.reg(s0));
+    call.leave(v0, call.reg(a1) << 2);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteCurrentLevel4)) return;
+        goto loopStepWriteCurrentLevel4;
+    }
+     goto queueMovie;
+stepWriteNextMovie:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(s2)));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x10000);
+        if (c)
+            goto stepWriteCurrentLevel5;
+    }
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.move(a1, s1);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(sym::nextMovie, call.reg(s4));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(a2, 2);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    if (call.reg64(a0) != call.reg64(a2))
+        goto stepStep3;
+    call.leave(v0, 0x480000);
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + 0x69a8); // OneP_Challenge_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(v0) != 0)
+        goto queueMovie;
+loopStepWriteCurrentLevel5:
+    call.leave(a1, call.reg(a1) + call.reg(s0));
+    call.leave(v0, call.reg(a1) << 2);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteCurrentLevel5)) return;
+        goto loopStepWriteCurrentLevel5;
+    }
+     goto queueMovie;
+stepStep3:
+    call.leave(v0, 3);
+    if (call.reg64(a0) != call.reg64(v0))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2360));
+        goto stepStep4;
+    }
+    call.leave(v0, 0x480000);
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + 0x6a00); // OneP_Endurance_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(v0) != 0)
+        goto queueMovie;
+loopStepWriteCurrentLevel6:
+    call.leave(a1, call.reg(a1) + call.reg(s0));
+    call.leave(v0, call.reg(a1) << 2);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteCurrentLevel6)) return;
+        goto loopStepWriteCurrentLevel6;
+    }
+     goto queueMovie;
+stepStep4:
+    call.leave(v0, 7);
+    if (call.reg64(v1) != call.reg64(a2))
+        goto stepTest3;
+    call.leave(v0, 6);
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto stepWriteCurrentLevel2;
+    }
+stepTest3:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+        if (c)
+            goto stepTest4;
+    }
+stepWriteCurrentLevel2:
+    call.leave(v0, 0x480000);
+    call.move(a0, s1);
+    call.leave(a2, call.reg(v0) + 0x6a58); // TwoP_Levels
+    call.leave(v1, call.reg(a0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a2));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(a3, 0x480000);
+    if (call.reg64(v0) != 0)
+        goto stepWriteCurrentLevel3;
+loopStepWriteCurrentLevel7:
+    call.leave(a1, call.reg(a0) + call.reg(s0));
+    call.leave(v1, call.reg(a1) << 2);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v1, call.reg(v1) + call.reg(a2));
+    call.move(a0, a1);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(v0) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteCurrentLevel7)) return;
+        goto loopStepWriteCurrentLevel7;
+    }
+    call.leave(a1, call.reg(a3) + 0x6ab0);
+    goto stepWriteCurrentLevel4;
+stepWriteCurrentLevel3:
+    call.move(a0, a1);
+    call.leave(a1, call.reg(a3) + 0x6ab0);
+stepWriteCurrentLevel4:
+    call.leave(v0, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a1));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.move(a2, a1);
+    if (call.reg64(v1) != 0)
+        goto queueMovie;
+loopStepWriteCurrentLevel8:
+    call.leave(a1, call.reg(a0) + call.reg(s0));
+    call.move(a0, a1);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteCurrentLevel8)) return;
+        goto loopStepWriteCurrentLevel8;
+    }
+     goto queueMovie;
+stepTest4:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 6);
+        if (c)
+            goto queueMovie;
+    }
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 0x480000);
+        if (c)
+            goto queueMovie;
+    }
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + 0x6ab0); // FourP_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    if (call.reg64(v0) != 0)
+        goto queueMovie;
+loopStepWriteCurrentLevel9:
+    call.leave(a1, call.reg(a1) + call.reg(s0));
+    call.leave(v0, call.reg(a1) << 2);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteCurrentLevel9)) return;
+        goto loopStepWriteCurrentLevel9;
+    }
+     goto queueMovie;
+stepWriteCurrentLevel5:
+    call.move(a1, a2);
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    if (call.reg64(s0) != call.reg64(v0))
+        goto stepReadShell;
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a3, 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(v0, 3);
+    if (call.reg64(a0) != call.reg64(a3))
+        goto stepTest5;
+    call.leave(v0, 0x480000);
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + 0x69a8); // OneP_Challenge_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(a1) + 0x46);
+        if (c)
+            goto stepWriteNextMovie9;
+    }
+    call.leave(v1, call.reg(a1) + call.reg(s0));
+loopStepWriteNextMovie:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v1)));
+    call.move(a1, s2);
+    if (call.reg64(v0) == 0)
+        goto stepWriteCurrentLevel6;
+    call.write<uint32_t>(sym::nextMovie, call.reg(s3));
+    goto stepWriteCurrentLevel7;
+stepWriteCurrentLevel6:
+    call.move(a1, v1);
+stepWriteCurrentLevel7:
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    {
+        const bool c = call.reg64(v1) == 0;
+        call.leave(v1, call.reg(a1) + call.reg(s0));
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopStepWriteNextMovie)) return;
+            goto loopStepWriteNextMovie;
+        }
+    }
+    call.leave(v0, call.reg(a1) + 0x46);
+    goto stepWriteNextMovie9;
+stepTest5:
+    if (call.reg64(a0) != call.reg64(v0))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x2360));
+        goto stepStep5;
+    }
+    call.leave(v0, 0x480000);
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + 0x6a00); // OneP_Endurance_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(a1) + 0x46);
+        if (c)
+            goto stepWriteNextMovie9;
+    }
+    call.leave(v1, call.reg(a1) + call.reg(s0));
+loopStepWriteNextMovie2:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v1)));
+    call.move(a1, s2);
+    if (call.reg64(v0) == 0)
+        goto stepWriteCurrentLevel8;
+    call.write<uint32_t>(sym::nextMovie, call.reg(s3));
+    goto stepWriteCurrentLevel9;
+stepWriteCurrentLevel8:
+    call.move(a1, v1);
+stepWriteCurrentLevel9:
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    {
+        const bool c = call.reg64(v1) == 0;
+        call.leave(v1, call.reg(a1) + call.reg(s0));
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopStepWriteNextMovie2)) return;
+            goto loopStepWriteNextMovie2;
+        }
+    }
+    call.leave(v0, call.reg(a1) + 0x46);
+    goto stepWriteNextMovie9;
+stepStep5:
+    call.leave(v0, 7);
+    if (call.reg64(v1) != call.reg64(a3))
+        goto stepTest6;
+    call.leave(v0, 6);
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto stepStep6;
+    }
+stepTest6:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+        if (c)
+            goto stepTest7;
+    }
+stepStep6:
+    call.move(a0, a2);
+    call.leave(v0, 0x480000);
+    call.leave(a2, call.reg(v0) + 0x6a58); // TwoP_Levels
+    call.leave(v1, call.reg(a0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a2));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(a1) + 0x46);
+        if (c)
+            goto stepWriteNextMovie9;
+    }
+loopStepWriteNextMovie3:
+    call.leave(v1, call.reg(a0) + call.reg(s0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v1)));
+    call.move(a1, s2);
+    if (call.reg64(v0) == 0)
+        goto stepWriteCurrentLevel10;
+    call.write<uint32_t>(sym::nextMovie, call.reg(s3));
+    goto stepWriteCurrentLevel11;
+stepWriteCurrentLevel10:
+    call.move(a1, v1);
+stepWriteCurrentLevel11:
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.move(a0, a1);
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteNextMovie3)) return;
+        goto loopStepWriteNextMovie3;
+    }
+    call.leave(v0, call.reg(a1) + 0x46);
+    goto stepWriteNextMovie9;
+stepTest7:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(a1) + 0x46);
+        if (c)
+            goto stepWriteNextMovie9;
+    }
+    call.leave(v0, 6);
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, call.reg(a1) + 0x46);
+        if (c)
+            goto stepWriteNextMovie9;
+    }
+    call.leave(a3, 0x480000);
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(a0, call.reg(a3) + 0x6ab0); // FourP_Levels
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v0, call.reg(a1) + 0x46);
+    if (call.reg64(v1) != 0)
+        goto stepWriteNextMovie9;
+    call.leave(a2, call.read<uint32_t>(sym::nextMovie));
+    call.move(a3, a0);
+loopStepStep:
+    call.leave(v1, call.reg(a1) + call.reg(s0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v1)));
+    call.move(a1, s2);
+    if (call.reg64(v0) == 0)
+        goto stepWriteNextMovie2;
+    call.move(a2, s3);
+    goto stepWriteNextMovie3;
+stepWriteNextMovie2:
+    call.move(a1, v1);
+stepWriteNextMovie3:
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a3));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.move(a0, a1);
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepStep)) return;
+        goto loopStepStep;
+    }
+    call.write<uint32_t>(sym::nextMovie, call.reg(a2));
+    goto stepWriteCurrentLevel16;
+stepReadShell:
+    call.leave(v0, 0xffffffff);
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    if (call.reg64(s0) != call.reg64(v0))
+        goto queueMovie;
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a0, 2);
+    call.move(t0, a2);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v0, 0x10000);
+    if (call.reg64(v1) != call.reg64(a0))
+        goto stepStep7;
+    call.leave(v0, 0x480000);
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + 0x69a8); // OneP_Challenge_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x10000);
+        if (c)
+            goto stepStep7;
+    }
+    call.leave(a2, call.read<uint32_t>(sym::nextMovie));
+    call.move(a3, a0);
+loopStepStep2:
+    call.leave(v1, call.reg(a1) + call.reg(s0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s2)));
+    call.move(a1, s1);
+    if (call.reg64(v0) == 0)
+        goto stepWriteNextMovie4;
+    call.move(a2, s4);
+    goto stepWriteNextMovie5;
+stepWriteNextMovie4:
+    call.move(a1, v1);
+stepWriteNextMovie5:
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a3));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.move(a0, a1);
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepStep2)) return;
+        goto loopStepStep2;
+    }
+    call.write<uint32_t>(sym::nextMovie, call.reg(a2));
+    call.write<uint32_t>(sym::currentLevel, call.reg(a0));
+    call.leave(v0, 0x10000);
+stepStep7:
+    call.leave(v1, 3);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    if (call.reg64(a0) != call.reg64(v1))
+    {
+        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+        goto stepStep8;
+    }
+    call.leave(v0, 0x480000);
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a2, call.reg(v0) + 0x6a00); // OneP_Endurance_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a2));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.move(a0, a1);
+    if (call.reg64(v0) != 0)
+        goto stepWriteNextMovie8;
+loopStepWriteNextMovie4:
+    call.leave(v1, call.reg(a0) + call.reg(s0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s2)));
+    call.move(a1, s1);
+    if (call.reg64(v0) == 0)
+        goto stepWriteCurrentLevel12;
+    call.write<uint32_t>(sym::nextMovie, call.reg(s4));
+    goto stepWriteCurrentLevel13;
+stepWriteCurrentLevel12:
+    call.move(a1, v1);
+stepWriteCurrentLevel13:
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.move(a0, a1);
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteNextMovie4)) return;
+        goto loopStepWriteNextMovie4;
+    }
+    call.leave(v0, call.reg(a1) + 0x46);
+    goto stepWriteNextMovie9;
+stepStep8:
+    call.leave(v0, 2);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto stepTest8;
+    }
+    call.leave(v0, 6);
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto stepStep9;
+    }
+stepTest8:
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+        if (c)
+            goto stepTest9;
+    }
+stepStep9:
+    call.leave(v0, 0x480000);
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a2, call.reg(v0) + 0x6a58); // TwoP_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a2));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.move(a0, a1);
+    if (call.reg64(v0) != 0)
+        goto stepWriteNextMovie8;
+loopStepWriteNextMovie5:
+    call.leave(v1, call.reg(a0) + call.reg(s0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s2)));
+    call.move(a1, s1);
+    if (call.reg64(v0) == 0)
+        goto stepWriteCurrentLevel14;
+    call.write<uint32_t>(sym::nextMovie, call.reg(s4));
+    goto stepWriteCurrentLevel15;
+stepWriteCurrentLevel14:
+    call.move(a1, v1);
+stepWriteCurrentLevel15:
+    call.write<uint32_t>(sym::currentLevel, call.reg(a1));
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.move(a0, a1);
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepWriteNextMovie5)) return;
+        goto loopStepWriteNextMovie5;
+    }
+    call.leave(v0, call.reg(a1) + 0x46);
+    goto stepWriteNextMovie9;
+stepTest9:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(a1) + 0x46);
+        if (c)
+            goto stepWriteNextMovie9;
+    }
+    call.leave(v0, 6);
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, call.reg(a1) + 0x46);
+        if (c)
+            goto stepWriteNextMovie9;
+    }
+    call.leave(v0, 0x480000);
+    call.leave(v1, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + 0x6ab0); // FourP_Levels
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.move(a2, a1);
+    if (call.reg64(v0) != 0)
+        goto stepWriteNextMovie8;
+    call.leave(a3, call.read<uint32_t>(sym::nextMovie));
+    call.move(t0, a0);
+loopStepStep3:
+    call.leave(v1, call.reg(a2) + call.reg(s0));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s2)));
+    call.move(a1, s1);
+    if (call.reg64(v0) == 0)
+        goto stepWriteNextMovie6;
+    call.move(a3, s4);
+    goto stepWriteNextMovie7;
+stepWriteNextMovie6:
+    call.move(a1, v1);
+stepWriteNextMovie7:
+    call.move(a0, a1);
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(t0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.move(a2, a1);
+    if (call.reg64(v1) == 0)
+    {
+        if (call.checkpoint(32, kLoopStepStep3)) return;
+        goto loopStepStep3;
+    }
+    call.write<uint32_t>(sym::nextMovie, call.reg(a3));
+stepWriteCurrentLevel16:
+    call.write<uint32_t>(sym::currentLevel, call.reg(a0));
+stepWriteNextMovie8:
+    call.leave(v0, call.reg(a1) + 0x46);
+stepWriteNextMovie9:
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+queueMovie:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
+afterTimerGetFieldCount6:
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::lvlMovieGoTime, call.reg(v0));
+    call.write<uint32_t>(sym::delayMovieFlag, call.reg(v1));
+    call.write<uint32_t>(sym::movieEnable, call.reg(v1));
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount7)) return;
+afterTimerGetFieldCount7:
+    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(at, 0x41f00000); // 30.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    if (!bozo::fcond(ctx))
+        goto backFinish;
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    if (call.reg64(v0) != 0)
+        goto done;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x198));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
+afterHierSetSwitch8:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    goto done;
+pick:
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v0) == 0)
+        goto back;
+    call.leave(s0, 0x10000);
+    call.leave(v0, call.read<uint32_t>(sym::currentLevel));
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    call.leave(v1, call.reg(a2) + call.reg(s0));
+    call.leave(s1, 1);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x21cc));
+    {
+        const bool c = call.reg64(a0) != call.reg64(s1);
+        call.leave(a0, 0x10000);
+        if (c)
+            goto pickToPlayShellSFXSound;
+    }
+    call.leave(a1, 0xb);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(a2) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound1)) return;
+afterPlayShellSFXSound1:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    goto done;
+pickToPlayShellSFXSound:
+    call.leave(a1, 2);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(a2) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound2)) return;
+afterPlayShellSFXSound2:
+    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(v0, 0x13);
+    call.write<uint32_t>(sym::flashEnable, call.reg(s1));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(s1));
+    if (call.reg64(a1) == call.reg64(v0))
+        goto pickReadShell2;
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(a2) + call.reg(s0));
+    call.write<uint32_t>(call.reg(v0) + 0x2354, call.reg(a1));
+    goto pickStep;
+pickReadShell2:
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+pickStep:
+    call.leave(a2, call.reg(a2) + call.reg(s0));
+    call.leave(v1, 0x14);
+    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x2354));
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v0, call.reg64(a1) < 0x15ull);
+        if (c)
+            goto pickReadShell3;
+    }
+    call.leave(v1, call.read<uint32_t>(call.reg(a2) + 0x235c));
+    call.leave(v0, 2);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, call.reg64(a1) < 0x15ull);
+        if (c)
+            goto pickReadShell3;
+    }
+    call.leave(v1, 0x220);
+    call.leave(v0, 0x200);
+    call.write<uint32_t>(call.reg(a2) + 0x1db8, call.reg(v0));
+    call.leave(a0, 0);
+    call.write<uint32_t>(call.reg(a2) + 0x1db4, call.reg(v1));
+    call.leave(a1, 0xc0);
+    call.write<uint32_t>(call.reg(a2) + 0x2368, call.reg(s1));
+    call.write<uint32_t>(sym::transitioning, call.reg(s1));
+    call.write<uint32_t>(sym::fogBackgroundColorIsSlaved, call.reg(s1));
+    if (call.callGuest(8, kFontSetCharWidth, kAfterFontSetCharWidth1)) return;
+afterFontSetCharWidth1:
+    call.write<uint32_t>(sym::exitUi, call.reg(s1));
+    call.write<uint32_t>(sym::playLegalMovies, 0);
+    call.leave(a1, call.read<uint32_t>(sym::currentLevel));
+    call.leave(v0, call.reg64(a1) < 0x15ull);
+pickReadShell3:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v0) == 0)
+        goto backFinish;
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v1, 2);
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave(s0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(a1, 3);
+    if (call.reg64(s0) != call.reg64(v1))
+        goto pickToHierSetSwitch;
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x234));
+    call.leave(a1, 1);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9)) return;
+afterHierSetSwitch9:
+    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v0, 0x480000);
+    call.leave(v0, call.reg(v0) + 0x6988); // playerCar
+    call.leave(a0, 7);
+    call.leave(v1, call.reg(v1) << 2);
+    call.write<uint32_t>(sym::nextScreen, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.write<uint32_t>(sym::currentCar, 0);
+    if (call.reg64(v0) != 0)
+        goto pickReadCurrentCar;
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::currentCar, call.reg(v0));
+pickReadCurrentCar:
+    call.leave(v0, call.read<uint32_t>(sym::currentCar));
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    call.leave(v0, call.reg(v0) + 5);
+    call.write<uint32_t>(sym::AI_dpadDirection, 0);
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    goto pickWriteCarInfo;
+pickToHierSetSwitch:
+    call.leave(v0, 7);
+    if (call.reg64(s0) != call.reg64(a1))
+        goto pickReadWhichDeathMatchmodeFocus;
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x234));
+    call.leave(a1, 2);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch10)) return;
+afterHierSetSwitch10:
+    call.leave(v1, call.read<uint32_t>(sym::whichPlayerIsPicking));
+    call.leave(v0, 0x480000);
+    call.leave(v0, call.reg(v0) + 0x6988); // playerCar
+    call.leave(a0, 7);
+    call.leave(v1, call.reg(v1) << 2);
+    call.write<uint32_t>(sym::nextScreen, call.reg(a0));
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.write<uint32_t>(sym::currentCar, 0);
+    if (call.reg64(v0) != 0)
+        goto pickReadCurrentCar2;
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::currentCar, call.reg(v0));
+pickReadCurrentCar2:
+    call.leave(v0, call.read<uint32_t>(sym::currentCar));
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    call.leave(v0, call.reg(v0) + 5);
+    call.write<uint32_t>(sym::AI_dpadDirection, 0);
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    goto pickWriteCarInfo;
+pickReadWhichDeathMatchmodeFocus:
+    call.leave(v1, call.read<uint32_t>(sym::whichDeathMatchmodeFocus));
+    if (call.reg64(s0) != call.reg64(v0))
+        goto pickWriteNextScreen;
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x234));
+    call.leave(a1, 1);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch11)) return;
+afterHierSetSwitch11:
+    call.leave(v1, 1);
+    call.leave(v0, 5);
+    call.write<uint32_t>(sym::nextScreen, call.reg(s0));
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    call.write<uint32_t>(sym::currentCar, 0);
+    call.write<uint32_t>(sym::AI_dpadDirection, 0);
+pickWriteCarInfo:
+    call.write<uint32_t>(sym::carInfo, 0);
+    call.write<uint32_t>(sym::shortMovies, call.reg(v1));
+    call.write<uint32_t>(sym::save_X_btnPress, 0);
+    goto backFinish;
+pickWriteNextScreen:
+    call.leave(v0, 5);
+    if (call.reg64(v1) == call.reg64(a1))
+        goto pickWriteNextScreen2;
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+        if (c)
+            goto pickToLoadingBarBackground;
+    }
+pickWriteNextScreen2:
+    call.leave(v0, 0x12);
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    goto backFinish;
+pickToLoadingBarBackground:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 4);
+        if (c)
+            goto pickToLoadingBarBackground2;
+    }
+    call.leave(s0, 1);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto pickWriteExitUi;
+pickToLoadingBarBackground2:
+     if (call.callGuest(8, kLoadingBarBackground, kAfterLoadingBarBackground)) return;
+afterLoadingBarBackground:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+    goto done;
+pickWriteExitUi:
+    call.leave(a0, 0);
+    call.write<uint32_t>(sym::exitUi, call.reg(s0));
+    call.leave(a1, 0xc0);
+    if (call.callGuest(8, kFontSetCharWidth, kAfterFontSetCharWidth2)) return;
+afterFontSetCharWidth2:
+    call.write<uint32_t>(sym::fogBackgroundColorIsSlaved, call.reg(s0));
+    call.write<uint32_t>(sym::playLegalMovies, 0);
+    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    goto backFinish;
+back:
+    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto backFinish;
+    }
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 3);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound3)) return;
+afterPlayShellSFXSound3:
+    call.leave(v1, 1);
+    call.leave(a0, 2);
+    call.leave(v0, 0x480000);
+    call.write<uint32_t>(sym::flashEnable, call.reg(v1));
+    call.leave(v0, call.reg(v0) + 0x6918); // chosenCars
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(a0));
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(v0) + 0x3c);
+    call.leave(v1, 0xf);
+loopBackStore:
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(v1, call.reg(v1) - 0x1);
+    call.leave(v0, call.reg(v0) - 0x4);
+    if (static_cast<int64_t>(call.reg64(v1)) >= 0)
+    {
+        if (call.checkpoint(32, kLoopBackStore)) return;
+        goto loopBackStore;
+    }
+    call.leave(v0, 0x10000);
+    call.leave(t0, 1);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v1, call.reg(a2) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.leave(a2, 2);
+    if (call.reg64(a0) == call.reg64(t0))
+        goto backReadCurrentCar;
+    call.leave(a3, 3);
+    if (call.reg64(a0) == call.reg64(a2))
+        goto backReadCurrentCar;
+    call.leave(a1, 4);
+    if (call.reg64(a0) != call.reg64(a3))
+        goto backStep;
+backReadCurrentCar:
+    call.leave(a0, 0x480000);
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v1, call.read<uint32_t>(sym::playerCar));
+    call.leave(v0, 0x480000);
+    call.leave(v0, call.reg(v0) + 0x6960); // chosenAI
+    call.leave(a1, call.reg(a1) + 5);
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(a0, 3);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(sym::nextMovie, call.reg(a1));
+    call.write<uint32_t>(sym::nextScreen, call.reg(a0));
+    call.leave(a2, 1);
+    call.write<uint32_t>(call.reg(v1), 0);
+    call.write<uint32_t>(sym::transitioning, call.reg(a2));
+    goto backWriteFirstLSMovieHasPlayed;
+backStep:
+    call.leave(v0, 6);
+    if (call.reg64(a0) == call.reg64(a1))
+        goto backWriteNextScreen;
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto backWriteCurrentLevel;
+    }
+backWriteNextScreen:
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
+    call.leave(a0, 0x480000);
+    if (call.reg64(v0) != call.reg64(a2))
+        goto backReadCurrentCar2;
+    call.leave(v1, 0x480000);
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x698c));
+    call.leave(v1, call.reg(v1) + 0x6960); // chosenAI
+    call.write<uint32_t>(sym::nextScreen, call.reg(a1));
+    call.leave(v0, call.reg(v0) << 2);
+    goto backReadCurrentCar4;
+backReadCurrentCar2:
+    call.leave(a0, 0x480000);
+    if (call.reg64(v0) != call.reg64(a3))
+        goto backReadCurrentCar3;
+    call.leave(v1, 0x480000);
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x6990));
+    call.leave(v1, call.reg(v1) + 0x6960); // chosenAI
+    call.leave(a0, 0x1e);
+    goto backWriteNextScreen2;
+backReadCurrentCar3:
+    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+    if (call.reg64(v0) != call.reg64(a1))
+        goto backWriteTransitioning;
+    call.leave(a0, 0x480000);
+    call.leave(v1, 0x480000);
+    call.leave(v0, call.read<uint32_t>(sym::playerCar + 0xc));
+    call.leave(v1, call.reg(v1) + 0x6960); // chosenAI
+    call.leave(a0, 0x1f);
+backWriteNextScreen2:
+    call.leave(v0, call.reg(v0) << 2);
+    call.write<uint32_t>(sym::nextScreen, call.reg(a0));
+backReadCurrentCar4:
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(v1, call.read<uint32_t>(sym::currentCar));
+backWriteTransitioning:
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::transitioning, call.reg(v0));
+    call.leave(v1, call.reg(v1) + 5);
+    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
+    goto backWriteCurrentLevel2;
+backWriteCurrentLevel:
+    if (call.reg64(a0) != call.reg64(v0))
+    {
+        call.write<uint32_t>(sym::currentLevel, call.reg(s2));
+        goto backFinish;
+    }
+    call.leave(v0, 0x77);
+    call.write<uint32_t>(sym::nextScreen, call.reg(a2));
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    call.write<uint32_t>(sym::transitioning, call.reg(t0));
+backWriteFirstLSMovieHasPlayed:
+    call.write<uint32_t>(sym::firstLSMovieHasPlayed, 0);
+backWriteCurrentLevel2:
+    call.write<uint32_t>(sym::currentLevel, call.reg(s2));
+backFinish:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
+done:
+    call.close64(0x70, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+    return;
+}
+TMB_RESUMES(0x1976b0, 0x197744u, 0x197750u, 0x197788u, 0x19778cu, 0x197794u, 0x1977a4u, 0x1977c0u, 0x1977c4u, 0x1977c8u, 0x1977fcu, 0x197804u, 0x19780cu, 0x197810u, 0x197820u, 0x197890u, 0x197894u, 0x197898u, 0x1978b8u, 0x1978c8u, 0x1978d4u, 0x1978d8u, 0x1978e0u, 0x1978f8u, 0x19790cu, 0x197918u, 0x197920u, 0x197964u, 0x197974u, 0x1979a8u, 0x1979f8u, 0x197a0cu, 0x197a14u, 0x197a1cu, 0x197a20u, 0x197a28u, 0x197a2cu, 0x197a30u, 0x197a38u, 0x197a6cu, 0x197a74u, 0x197a9cu, 0x197aa4u, 0x197ab0u, 0x197ab8u, 0x197ac8u, 0x197ad0u, 0x197ae4u, 0x197ae8u, 0x197af8u, 0x197b0cu, 0x197b1cu, 0x197b2cu, 0x197b80u, 0x197ba4u, 0x197bd0u, 0x197bf4u, 0x197c08u, 0x197c10u, 0x197c30u, 0x197c58u, 0x197c80u, 0x197ca4u, 0x197cf0u, 0x197d14u, 0x197d40u, 0x197d64u, 0x197d78u, 0x197d80u, 0x197da0u, 0x197dc8u, 0x197dd0u, 0x197de8u, 0x197e10u, 0x197e38u, 0x197e5cu, 0x197eb0u, 0x197ec4u, 0x197ec8u, 0x197ee8u, 0x197f10u, 0x197f24u, 0x197f28u, 0x197f48u, 0x197f5cu, 0x197f64u, 0x197f88u, 0x197fa0u, 0x197fa4u, 0x197fc4u, 0x198000u, 0x198018u, 0x19801cu, 0x198038u, 0x198088u, 0x1980a0u, 0x1980a4u, 0x1980c4u, 0x1980f8u, 0x198110u, 0x198114u, 0x198134u, 0x19814cu, 0x198154u, 0x198170u, 0x198188u, 0x19818cu, 0x1981acu, 0x1981e8u, 0x198200u, 0x198204u, 0x198220u, 0x198224u, 0x198228u, 0x19822cu, 0x198234u, 0x198248u, 0x19828cu, 0x198294u, 0x1982d4u, 0x1982dcu, 0x1982ecu, 0x198310u, 0x198314u, 0x198360u, 0x198370u, 0x1983a0u, 0x1983d4u, 0x1983f0u, 0x198404u, 0x198438u, 0x198454u, 0x198468u, 0x198488u, 0x198498u, 0x1984a8u, 0x1984c0u, 0x1984d0u, 0x1984d8u, 0x1984e0u, 0x1984f0u, 0x198500u, 0x198520u, 0x198548u, 0x198590u, 0x1985ccu, 0x1985dcu, 0x198600u, 0x19861cu, 0x198638u, 0x198640u, 0x19864cu, 0x198664u, 0x19867cu, 0x198680u, 0x198684u, 0x198688u);
+TMB_PORT_ORIGINAL(0x1976b0);
+TMB_WAITS(0x1976b0);
+
+// void uiAiSel(void): the AI (opponent) select screen of the shell. It keeps the shell engine sound playing
+// (playShellCarsEngineSound). The picking player's pad goes in uiCheckPads (0 when missing, with displayWarning).
+// Once goLoadLevel is set and goTime has run out (timerGetFieldCount) the level loads (warningMsgNum 0,
+// goLoadLevel 0, loadingBarBackground). The chosen AI's name shows for a while (displayWhichAIName,
+// delayStartTime / delayElapsedTime), then goTime / goLoadLevel start the load.
+// The input (uiGetInput; a d-pad press that cut a movie replayed as left_btn / right_btn; retrieveButtonPress /
+// delayButtonPress for a press held over a warning), the title shake (textShake) and the arrows
+// (arrowFlashState / leftArrowFlashEnable / rightArrowFlashEnable, AI_dpadDirection) as on the car select;
+// uicarStatsUpdate shows the car. Left / right (playLeftOrRightSound, uiButtonTimeDelta against curButtontime)
+// step currentCar over the cars open as opponents (skipping the player's own, playerCar, and those already
+// chosen), queueing the car's movie (nextMovie, delayMovieFlag / movieEnable, shortMovies).
+// X (playShellSFXSound, terminateShellCarsEngineSound, flashEnable / buttonToFlash, xBtnInterruptedMovie 0) adds
+// the car to the opponents (AItoChoose, chosenAI, displayWhichAIName; lastManStanding_whoseChoice takes turns in
+// last-man-standing) and, when all are chosen, starts the load (goTime, goLoadLevel); square picks the rest at
+// random (randomlySelectAI, getCarSelNumFromID, displayRandomChoices); circle drives without AI
+// (cruiseWithoutAI); triangle goes back to the level select (nextScreen / nextMovie / transitioning).
+// A printf (format at 0x4eb658) logs the opponent count (s3) and half of it less one.
+TMB_ROUTINE(0x1986a8, "uiAiSel__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kRandomlySelectAI = 0x15ebc0, kPlayShellSFXSound = 0x179720, kPlayLeftOrRightSound = 0x1797c0, kPlayShellCarsEngineSound = 0x179b10, kTerminateShellCarsEngineSound = 0x179cd8, kDelayButtonPress = 0x18f6e0, kRetrieveButtonPress = 0x18f7a0, kLoadingBarBackground = 0x1944b0, kUicarStatsUpdate = 0x1972d0, kUiGetInput = 0x199880, kUiButtonTimeDelta = 0x199ad0, kTextShake = 0x19c140, kDisplayWarning = 0x19cef8, kGetCarSelNumFromID = 0x19dda0, kHierSetSwitch = 0x1d4ff8, kTimerGetFieldCount = 0x1f6a48, kPrintf = 0x21d1c8, kAfterPlayShellCarsEngineSound = 0x19873c, kAfterHierSetSwitch1 = 0x198760, kAfterHierSetSwitch2 = 0x198770, kAfterHierSetSwitch3 = 0x198780, kAfterHierSetSwitch4 = 0x1987a4, kAfterHierSetSwitch5 = 0x1987b4, kAfterHierSetSwitch6 = 0x1987c4, kAfterHierSetSwitch7 = 0x1987e4, kAfterHierSetSwitch8 = 0x1987f4, kAfterHierSetSwitch9 = 0x198804, kAfterDisplayWarning1 = 0x198838, kAfterDisplayWarning2 = 0x198870, kAfterTimerGetFieldCount1 = 0x198888, kAfterLoadingBarBackground = 0x1988b0, kAfterHierSetSwitch10 = 0x1988cc, kAfterHierSetSwitch11 = 0x1988dc, kAfterHierSetSwitch12 = 0x1988ec, kAfterHierSetSwitch13 = 0x1988fc, kAfterTimerGetFieldCount2 = 0x198904, kAfterPlayShellSFXSound1 = 0x198968, kAfterHierSetSwitch14 = 0x198998, kAfterTimerGetFieldCount3 = 0x1989a8, kAfterTimerGetFieldCount4 = 0x1989c8, kAfterUiGetInput = 0x1989e0, kAfterRetrieveButtonPress = 0x198a10, kAfterTextShake = 0x198a1c, kAfterTimerGetFieldCount5 = 0x198a30, kAfterDelayButtonPress = 0x198a5c, kAfterDisplayWarning3 = 0x198a90, kAfterHierSetSwitch15 = 0x198ab0, kAfterHierSetSwitch16 = 0x198ac0, kAfterHierSetSwitch17 = 0x198ad0, kAfterHierSetSwitch18 = 0x198ae0, kAfterHierSetSwitch19 = 0x198af0, kAfterHierSetSwitch20 = 0x198b00, kAfterHierSetSwitch21 = 0x198b10, kAfterHierSetSwitch22 = 0x198b20, kAfterHierSetSwitch23 = 0x198b30, kAfterHierSetSwitch24 = 0x198b40, kAfterTimerGetFieldCount6 = 0x198b48, kAfterHierSetSwitch25 = 0x198b9c, kAfterHierSetSwitch26 = 0x198c28, kAfterHierSetSwitch27 = 0x198c38, kAfterHierSetSwitch28 = 0x198c6c, kAfterHierSetSwitch29 = 0x198cb4, kAfterHierSetSwitch30 = 0x198cc4, kAfterHierSetSwitch31 = 0x198ce0, kAfterUicarStatsUpdate = 0x198ce8, kAfterPlayLeftOrRightSound = 0x198d50, kAfterUiButtonTimeDelta = 0x198d58, kAfterTimerGetFieldCount7 = 0x198ee4, kAfterHierSetSwitch32 = 0x198f28, kAfterHierSetSwitch33 = 0x198f60, kAfterPlayShellSFXSound2 = 0x198fc4, kAfterTerminateShellCarsEngineSound1 = 0x198fe0, kAfterHierSetSwitch34 = 0x199048, kAfterTimerGetFieldCount8 = 0x199260, kAfterPrintf = 0x1992c8, kAfterTimerGetFieldCount9 = 0x199320, kAfterPlayShellSFXSound3 = 0x199378, kAfterTimerGetFieldCount10 = 0x1993c0, kAfterTimerGetFieldCount11 = 0x1993d4, kAfterHierSetSwitch35 = 0x1993f8, kAfterPlayShellSFXSound4 = 0x1994cc, kAfterRandomlySelectAI = 0x1995d0, kAfterGetCarSelNumFromID = 0x199624, kAfterHierSetSwitch36 = 0x199664, kAfterHierSetSwitch37 = 0x199674, kAfterHierSetSwitch38 = 0x199684, kAfterHierSetSwitch39 = 0x199694, kAfterTimerGetFieldCount12 = 0x1996a0, kAfterPlayShellSFXSound5 = 0x1996c4, kAfterTerminateShellCarsEngineSound2 = 0x1996d0, kAfterHierSetSwitch40 = 0x199734, kAfterHierSetSwitch41 = 0x199744, kAfterHierSetSwitch42 = 0x199754, kAfterHierSetSwitch43 = 0x199764, kAfterHierSetSwitch44 = 0x199774, kAfterHierSetSwitch45 = 0x199784, kAfterHierSetSwitch46 = 0x199794, kAfterHierSetSwitch47 = 0x1997a4, kAfterHierSetSwitch48 = 0x1997b4, kAfterHierSetSwitch49 = 0x1997c4, kLoopStepWriteCurrentCar2 = 0x198da0, kLoopStepWriteCurrentCar3 = 0x198da4, kLoopStepWriteCurrentCar = 0x198d90, kLoopStepWriteCurrentCar5 = 0x198e58, kLoopStepWriteCurrentCar6 = 0x198e5c, kLoopStepWriteCurrentCar4 = 0x198e48, kLoopPickTest = 0x199140, kLoopPickStep = 0x199130, kLoopPickStep2 = 0x199230, kLoopPickStep3 = 0x1992d8, kLoopWaitStep = 0x199438, kLoopRandomStep = 0x199570, kLoopRandomToGetCarSelNumFromID = 0x199600, kLoopRandomStep2 = 0x1995e0, kLoopBackReadPlayerCar = 0x1997d8, kLoopBackTest = 0x199810, kPadsWriteAItoChoose = 0x198788, kPadsReadGoLoadLevel = 0x1987cc, kPadsReadGoLoadLevel2 = 0x198840, kLoad = 0x198874, kLoadReadShell = 0x1988b8, kLoadReadShell2 = 0x198970, kLoadToHierSetSwitch = 0x198974, kLoadReadDisplayWhichAIName = 0x1989ac, kInput = 0x1989d8, kInputWriteRightBtn = 0x1989f8, kInputToRetrieveButtonPress = 0x198a08, kInputToTextShake = 0x198a14, kInputReadDelayElapsedTime = 0x198a64, kArrows = 0x198a94, kArrowsReadDisplayRandomChoices = 0x198be0, kArrowsReadCurrentCar = 0x198c1c, kArrowsToHierSetSwitch = 0x198c20, kArrowsReadArrowFlashState = 0x198c2c, kArrowsReadArrowFlashState2 = 0x198c30, kArrowsReadArrowFlashState3 = 0x198c74, kArrowsReadShell2 = 0x198c98, kArrowsWriteArrowFlashState = 0x198ca0, kArrowsToHierSetSwitch2 = 0x198cac, kArrowsWriteArrowFlashState2 = 0x198ccc, kArrowsReadRightBtn = 0x198d00, kArrowsReadShell3 = 0x198d18, kStepCar = 0x198d28, kStepReadShell = 0x198d80, kStepStep2 = 0x198db8, kStepStep3 = 0x198e00, kStepReadCurrentCar = 0x198e20, kStepReadShell2 = 0x198e3c, kStepStep4 = 0x198e6c, kStepStep5 = 0x198eb4, kStepWriteNextMovie = 0x198ecc, kStepWriteNextMovie2 = 0x198ed0, kStepToTimerGetFieldCount = 0x198edc, kStepReadXBtn = 0x198f68, kStepReadXBtnInterruptedMovie = 0x198f6c, kPick = 0x198f80, kPickWriteFlashEnable = 0x198fc8, kPickStep = 0x199084, kPickReadAIDpadDirection = 0x1990a8, kPickReadCurrentCar = 0x1990d0, kPickWriteCurrentCar = 0x1990e4, kPickWriteCurrentCar2 = 0x1990f8, kPickReadCurrentCar2 = 0x199108, kPickTest = 0x199150, kPickStep2 = 0x19915c, kPickStep3 = 0x199160, kPickStep4 = 0x199174, kPickStep5 = 0x199184, kPickStep6 = 0x199188, kPickWriteCurrentCar3 = 0x1991b8, kPickWriteCurrentCar4 = 0x1991c4, kPickStep7 = 0x1991e0, kPickWriteMovieEnable = 0x199258, kPickReadAItoChoose = 0x199274, kPickWriteMovieEnable2 = 0x199318, kPickReadCircleBtn = 0x199334, kWaitReadSquareBtn = 0x199338, kWaitWriteButtonToFlash = 0x19937c, kWaitReadAItoChoose = 0x1993a4, kWaitToTimerGetFieldCount = 0x1993cc, kWaitReadAItoChoose2 = 0x19941c, kWaitReadAItoChoose3 = 0x199420, kWaitWriteLastManStandingWhoseChoice = 0x199478, kWaitReadTriangleBtn = 0x199488, kCircleToPlayShellSFXSound = 0x1994b4, kCircleWriteFlashEnable = 0x1994d0, kCircleWriteFlashEnable2 = 0x1994d4, kCircleStep = 0x199504, kCircleStep2 = 0x19951c, kRandom = 0x199548, kRandomReadShell = 0x1995b8, kRandomReadAItoChoose = 0x1995c0, kRandomStep = 0x199630, kRandomReadShell2 = 0x199654, kRandomToHierSetSwitch = 0x19965c, kBack = 0x1996ac, kBackWriteCurrentLevel = 0x19971c, kBackWriteAItoChoose = 0x199720, kBackWriteLastManStandingWhoseChoice = 0x19983c, kBackWriteLastManStandingWhoseChoice2 = 0x199840, kBackFinish = 0x199858, kBackFinish2 = 0x19985c, kBackFinish3 = 0x199860
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kAfterPlayShellCarsEngineSound:
+        goto afterPlayShellCarsEngineSound;
+    case kAfterHierSetSwitch1:
+        goto afterHierSetSwitch1;
+    case kAfterHierSetSwitch2:
+        goto afterHierSetSwitch2;
+    case kAfterHierSetSwitch3:
+        goto afterHierSetSwitch3;
+    case kPadsWriteAItoChoose:
+        goto padsWriteAItoChoose;
+    case kAfterHierSetSwitch4:
+        goto afterHierSetSwitch4;
+    case kAfterHierSetSwitch5:
+        goto afterHierSetSwitch5;
+    case kAfterHierSetSwitch6:
+        goto afterHierSetSwitch6;
+    case kPadsReadGoLoadLevel:
+        goto padsReadGoLoadLevel;
+    case kAfterHierSetSwitch7:
+        goto afterHierSetSwitch7;
+    case kAfterHierSetSwitch8:
+        goto afterHierSetSwitch8;
+    case kAfterHierSetSwitch9:
+        goto afterHierSetSwitch9;
+    case kAfterDisplayWarning1:
+        goto afterDisplayWarning1;
+    case kPadsReadGoLoadLevel2:
+        goto padsReadGoLoadLevel2;
+    case kAfterDisplayWarning2:
+        goto afterDisplayWarning2;
+    case kLoad:
+        goto load;
+    case kAfterTimerGetFieldCount1:
+        goto afterTimerGetFieldCount1;
+    case kAfterLoadingBarBackground:
+        goto afterLoadingBarBackground;
+    case kLoadReadShell:
+        goto loadReadShell;
+    case kAfterHierSetSwitch10:
+        goto afterHierSetSwitch10;
+    case kAfterHierSetSwitch11:
+        goto afterHierSetSwitch11;
+    case kAfterHierSetSwitch12:
+        goto afterHierSetSwitch12;
+    case kAfterHierSetSwitch13:
+        goto afterHierSetSwitch13;
+    case kAfterTimerGetFieldCount2:
+        goto afterTimerGetFieldCount2;
+    case kAfterPlayShellSFXSound1:
+        goto afterPlayShellSFXSound1;
+    case kLoadReadShell2:
+        goto loadReadShell2;
+    case kLoadToHierSetSwitch:
+        goto loadToHierSetSwitch;
+    case kAfterHierSetSwitch14:
+        goto afterHierSetSwitch14;
+    case kAfterTimerGetFieldCount3:
+        goto afterTimerGetFieldCount3;
+    case kLoadReadDisplayWhichAIName:
+        goto loadReadDisplayWhichAIName;
+    case kAfterTimerGetFieldCount4:
+        goto afterTimerGetFieldCount4;
+    case kInput:
+        goto input;
+    case kAfterUiGetInput:
+        goto afterUiGetInput;
+    case kInputWriteRightBtn:
+        goto inputWriteRightBtn;
+    case kInputToRetrieveButtonPress:
+        goto inputToRetrieveButtonPress;
+    case kAfterRetrieveButtonPress:
+        goto afterRetrieveButtonPress;
+    case kInputToTextShake:
+        goto inputToTextShake;
+    case kAfterTextShake:
+        goto afterTextShake;
+    case kAfterTimerGetFieldCount5:
+        goto afterTimerGetFieldCount5;
+    case kAfterDelayButtonPress:
+        goto afterDelayButtonPress;
+    case kInputReadDelayElapsedTime:
+        goto inputReadDelayElapsedTime;
+    case kAfterDisplayWarning3:
+        goto afterDisplayWarning3;
+    case kArrows:
+        goto arrows;
+    case kAfterHierSetSwitch15:
+        goto afterHierSetSwitch15;
+    case kAfterHierSetSwitch16:
+        goto afterHierSetSwitch16;
+    case kAfterHierSetSwitch17:
+        goto afterHierSetSwitch17;
+    case kAfterHierSetSwitch18:
+        goto afterHierSetSwitch18;
+    case kAfterHierSetSwitch19:
+        goto afterHierSetSwitch19;
+    case kAfterHierSetSwitch20:
+        goto afterHierSetSwitch20;
+    case kAfterHierSetSwitch21:
+        goto afterHierSetSwitch21;
+    case kAfterHierSetSwitch22:
+        goto afterHierSetSwitch22;
+    case kAfterHierSetSwitch23:
+        goto afterHierSetSwitch23;
+    case kAfterHierSetSwitch24:
+        goto afterHierSetSwitch24;
+    case kAfterTimerGetFieldCount6:
+        goto afterTimerGetFieldCount6;
+    case kAfterHierSetSwitch25:
+        goto afterHierSetSwitch25;
+    case kArrowsReadDisplayRandomChoices:
+        goto arrowsReadDisplayRandomChoices;
+    case kArrowsReadCurrentCar:
+        goto arrowsReadCurrentCar;
+    case kArrowsToHierSetSwitch:
+        goto arrowsToHierSetSwitch;
+    case kAfterHierSetSwitch26:
+        goto afterHierSetSwitch26;
+    case kArrowsReadArrowFlashState:
+        goto arrowsReadArrowFlashState;
+    case kArrowsReadArrowFlashState2:
+        goto arrowsReadArrowFlashState2;
+    case kAfterHierSetSwitch27:
+        goto afterHierSetSwitch27;
+    case kAfterHierSetSwitch28:
+        goto afterHierSetSwitch28;
+    case kArrowsReadArrowFlashState3:
+        goto arrowsReadArrowFlashState3;
+    case kArrowsReadShell2:
+        goto arrowsReadShell2;
+    case kArrowsWriteArrowFlashState:
+        goto arrowsWriteArrowFlashState;
+    case kArrowsToHierSetSwitch2:
+        goto arrowsToHierSetSwitch2;
+    case kAfterHierSetSwitch29:
+        goto afterHierSetSwitch29;
+    case kAfterHierSetSwitch30:
+        goto afterHierSetSwitch30;
+    case kArrowsWriteArrowFlashState2:
+        goto arrowsWriteArrowFlashState2;
+    case kAfterHierSetSwitch31:
+        goto afterHierSetSwitch31;
+    case kAfterUicarStatsUpdate:
+        goto afterUicarStatsUpdate;
+    case kArrowsReadRightBtn:
+        goto arrowsReadRightBtn;
+    case kArrowsReadShell3:
+        goto arrowsReadShell3;
+    case kStepCar:
+        goto stepCar;
+    case kAfterPlayLeftOrRightSound:
+        goto afterPlayLeftOrRightSound;
+    case kAfterUiButtonTimeDelta:
+        goto afterUiButtonTimeDelta;
+    case kStepReadShell:
+        goto stepReadShell;
+    case kLoopStepWriteCurrentCar:
+        goto loopStepWriteCurrentCar;
+    case kLoopStepWriteCurrentCar2:
+        goto loopStepWriteCurrentCar2;
+    case kLoopStepWriteCurrentCar3:
+        goto loopStepWriteCurrentCar3;
+    case kStepStep2:
+        goto stepStep2;
+    case kStepStep3:
+        goto stepStep3;
+    case kStepReadCurrentCar:
+        goto stepReadCurrentCar;
+    case kStepReadShell2:
+        goto stepReadShell2;
+    case kLoopStepWriteCurrentCar4:
+        goto loopStepWriteCurrentCar4;
+    case kLoopStepWriteCurrentCar5:
+        goto loopStepWriteCurrentCar5;
+    case kLoopStepWriteCurrentCar6:
+        goto loopStepWriteCurrentCar6;
+    case kStepStep4:
+        goto stepStep4;
+    case kStepStep5:
+        goto stepStep5;
+    case kStepWriteNextMovie:
+        goto stepWriteNextMovie;
+    case kStepWriteNextMovie2:
+        goto stepWriteNextMovie2;
+    case kStepToTimerGetFieldCount:
+        goto stepToTimerGetFieldCount;
+    case kAfterTimerGetFieldCount7:
+        goto afterTimerGetFieldCount7;
+    case kAfterHierSetSwitch32:
+        goto afterHierSetSwitch32;
+    case kAfterHierSetSwitch33:
+        goto afterHierSetSwitch33;
+    case kStepReadXBtn:
+        goto stepReadXBtn;
+    case kStepReadXBtnInterruptedMovie:
+        goto stepReadXBtnInterruptedMovie;
+    case kPick:
+        goto pick;
+    case kAfterPlayShellSFXSound2:
+        goto afterPlayShellSFXSound2;
+    case kPickWriteFlashEnable:
+        goto pickWriteFlashEnable;
+    case kAfterTerminateShellCarsEngineSound1:
+        goto afterTerminateShellCarsEngineSound1;
+    case kAfterHierSetSwitch34:
+        goto afterHierSetSwitch34;
+    case kPickStep:
+        goto pickStep;
+    case kPickReadAIDpadDirection:
+        goto pickReadAIDpadDirection;
+    case kPickReadCurrentCar:
+        goto pickReadCurrentCar;
+    case kPickWriteCurrentCar:
+        goto pickWriteCurrentCar;
+    case kPickWriteCurrentCar2:
+        goto pickWriteCurrentCar2;
+    case kPickReadCurrentCar2:
+        goto pickReadCurrentCar2;
+    case kLoopPickStep:
+        goto loopPickStep;
+    case kLoopPickTest:
+        goto loopPickTest;
+    case kPickTest:
+        goto pickTest;
+    case kPickStep2:
+        goto pickStep2;
+    case kPickStep3:
+        goto pickStep3;
+    case kPickStep4:
+        goto pickStep4;
+    case kPickStep5:
+        goto pickStep5;
+    case kPickStep6:
+        goto pickStep6;
+    case kPickWriteCurrentCar3:
+        goto pickWriteCurrentCar3;
+    case kPickWriteCurrentCar4:
+        goto pickWriteCurrentCar4;
+    case kPickStep7:
+        goto pickStep7;
+    case kLoopPickStep2:
+        goto loopPickStep2;
+    case kPickWriteMovieEnable:
+        goto pickWriteMovieEnable;
+    case kAfterTimerGetFieldCount8:
+        goto afterTimerGetFieldCount8;
+    case kPickReadAItoChoose:
+        goto pickReadAItoChoose;
+    case kAfterPrintf:
+        goto afterPrintf;
+    case kLoopPickStep3:
+        goto loopPickStep3;
+    case kPickWriteMovieEnable2:
+        goto pickWriteMovieEnable2;
+    case kAfterTimerGetFieldCount9:
+        goto afterTimerGetFieldCount9;
+    case kPickReadCircleBtn:
+        goto pickReadCircleBtn;
+    case kWaitReadSquareBtn:
+        goto waitReadSquareBtn;
+    case kAfterPlayShellSFXSound3:
+        goto afterPlayShellSFXSound3;
+    case kWaitWriteButtonToFlash:
+        goto waitWriteButtonToFlash;
+    case kWaitReadAItoChoose:
+        goto waitReadAItoChoose;
+    case kAfterTimerGetFieldCount10:
+        goto afterTimerGetFieldCount10;
+    case kWaitToTimerGetFieldCount:
+        goto waitToTimerGetFieldCount;
+    case kAfterTimerGetFieldCount11:
+        goto afterTimerGetFieldCount11;
+    case kAfterHierSetSwitch35:
+        goto afterHierSetSwitch35;
+    case kWaitReadAItoChoose2:
+        goto waitReadAItoChoose2;
+    case kWaitReadAItoChoose3:
+        goto waitReadAItoChoose3;
+    case kLoopWaitStep:
+        goto loopWaitStep;
+    case kWaitWriteLastManStandingWhoseChoice:
+        goto waitWriteLastManStandingWhoseChoice;
+    case kWaitReadTriangleBtn:
+        goto waitReadTriangleBtn;
+    case kCircleToPlayShellSFXSound:
+        goto circleToPlayShellSFXSound;
+    case kAfterPlayShellSFXSound4:
+        goto afterPlayShellSFXSound4;
+    case kCircleWriteFlashEnable:
+        goto circleWriteFlashEnable;
+    case kCircleWriteFlashEnable2:
+        goto circleWriteFlashEnable2;
+    case kCircleStep:
+        goto circleStep;
+    case kCircleStep2:
+        goto circleStep2;
+    case kRandom:
+        goto random;
+    case kLoopRandomStep:
+        goto loopRandomStep;
+    case kRandomReadShell:
+        goto randomReadShell;
+    case kRandomReadAItoChoose:
+        goto randomReadAItoChoose;
+    case kAfterRandomlySelectAI:
+        goto afterRandomlySelectAI;
+    case kLoopRandomStep2:
+        goto loopRandomStep2;
+    case kLoopRandomToGetCarSelNumFromID:
+        goto loopRandomToGetCarSelNumFromID;
+    case kAfterGetCarSelNumFromID:
+        goto afterGetCarSelNumFromID;
+    case kRandomStep:
+        goto randomStep;
+    case kRandomReadShell2:
+        goto randomReadShell2;
+    case kRandomToHierSetSwitch:
+        goto randomToHierSetSwitch;
+    case kAfterHierSetSwitch36:
+        goto afterHierSetSwitch36;
+    case kAfterHierSetSwitch37:
+        goto afterHierSetSwitch37;
+    case kAfterHierSetSwitch38:
+        goto afterHierSetSwitch38;
+    case kAfterHierSetSwitch39:
+        goto afterHierSetSwitch39;
+    case kAfterTimerGetFieldCount12:
+        goto afterTimerGetFieldCount12;
+    case kBack:
+        goto back;
+    case kAfterPlayShellSFXSound5:
+        goto afterPlayShellSFXSound5;
+    case kAfterTerminateShellCarsEngineSound2:
+        goto afterTerminateShellCarsEngineSound2;
+    case kBackWriteCurrentLevel:
+        goto backWriteCurrentLevel;
+    case kBackWriteAItoChoose:
+        goto backWriteAItoChoose;
+    case kAfterHierSetSwitch40:
+        goto afterHierSetSwitch40;
+    case kAfterHierSetSwitch41:
+        goto afterHierSetSwitch41;
+    case kAfterHierSetSwitch42:
+        goto afterHierSetSwitch42;
+    case kAfterHierSetSwitch43:
+        goto afterHierSetSwitch43;
+    case kAfterHierSetSwitch44:
+        goto afterHierSetSwitch44;
+    case kAfterHierSetSwitch45:
+        goto afterHierSetSwitch45;
+    case kAfterHierSetSwitch46:
+        goto afterHierSetSwitch46;
+    case kAfterHierSetSwitch47:
+        goto afterHierSetSwitch47;
+    case kAfterHierSetSwitch48:
+        goto afterHierSetSwitch48;
+    case kAfterHierSetSwitch49:
+        goto afterHierSetSwitch49;
+    case kLoopBackReadPlayerCar:
+        goto loopBackReadPlayerCar;
+    case kLoopBackTest:
+        goto loopBackTest;
+    case kBackWriteLastManStandingWhoseChoice:
+        goto backWriteLastManStandingWhoseChoice;
+    case kBackWriteLastManStandingWhoseChoice2:
+        goto backWriteLastManStandingWhoseChoice2;
+    case kBackFinish:
+        goto backFinish;
+    case kBackFinish2:
+        goto backFinish2;
+    case kBackFinish3:
+        goto backFinish3;
+    default:
+        return;
+    }
+    call.open64(0x80, {{s0, 0x10}, {s5, 0x60}, {s4, 0x50}, {s1, 0x20}, {ra, 0x70}, {s3, 0x40}, {s2, 0x30}});
+    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave(s0, 0x10000);
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    call.leave(v1, call.reg(a1) + call.reg(s0));
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(a1) + call.reg(a0));
+    call.leave(a3, 0x4f0000);
+    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+    call.leave(s1, 1);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2354));
+    call.leave(s4, 1);
+    call.leave(a2, call.reg(a2) << 2);
+    call.leave(s5, 1);
+    call.leave(a2, call.reg(v1) + call.reg(a2));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(s3, call.read<uint32_t>(call.reg(v1) + 0x1ddc));
+    call.leave(t0, call.reg(a3) - 0x49b8);
+    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 7), call.reg64(v0)));
+    call.leave64(v0, tmb::decomp::lifted::ldr(call, call.reg(t0), call.reg64(v0)));
+    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t0) + 0xf), call.reg64(v1)));
+    call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(t0) + 8), call.reg64(v1)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(v1));
+    call.leave(a1, call.read<uint32_t>(call.reg(a2) + 0x22c8));
+    if (call.callGuest(8, kPlayShellCarsEngineSound, kAfterPlayShellCarsEngineSound)) return;
+afterPlayShellCarsEngineSound:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 2);
+    call.leave(s0, call.reg(a0) + call.reg(s0));
+    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x235c));
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 3);
+        if (c)
+            goto padsWriteAItoChoose;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x234));
+    call.leave(a1, 1);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
+afterHierSetSwitch1:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.move(a1, s3);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
+afterHierSetSwitch2:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.move(a1, s3);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x24c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
+afterHierSetSwitch3:
+    call.write<uint32_t>(sym::uiCheckPads, 0);
+    goto afterDisplayWarning2;
+padsWriteAItoChoose:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto padsReadGoLoadLevel;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x234));
+    call.leave(a1, 2);
+    call.write<uint32_t>(sym::AItoChoose, 0);
+    call.leave(s3, 8);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
+afterHierSetSwitch4:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0xb);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
+afterHierSetSwitch5:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 8);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x24c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
+afterHierSetSwitch6:
+    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    goto load;
+padsReadGoLoadLevel:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        if (c)
+            goto load;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x234));
+    call.leave(a1, 3);
+    call.leave(s3, 4);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
+afterHierSetSwitch7:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 4);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x248));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
+afterHierSetSwitch8:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 4);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x24c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9)) return;
+afterHierSetSwitch9:
+    call.leave(v0, call.read<uint32_t>(sym::lastManStanding_whoseChoice));
+    if (call.reg64(v0) != 0)
+        goto padsReadGoLoadLevel2;
+    call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        if (c)
+            goto load;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 4);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        if (c)
+            goto load;
+    }
+    call.write<uint32_t>(sym::uiCheckPads, 0);
+    call.leave(a0, 0x15);
+    if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning1)) return;
+afterDisplayWarning1:
+    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    goto load;
+padsReadGoLoadLevel2:
+    {
+        const bool c = call.reg64(v0) != call.reg64(s4);
+        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        if (c)
+            goto load;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        if (c)
+            goto load;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 4);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+        if (c)
+            goto load;
+    }
+    call.write<uint32_t>(sym::uiCheckPads, call.reg(s4));
+    call.leave(a0, 0x16);
+    if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning2)) return;
+afterDisplayWarning2:
+    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+load:
+    call.leave(s0, 1);
+    {
+        const bool c = call.reg64(v0) != call.reg64(s0);
+        call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+        if (c)
+            goto loadReadShell;
+    }
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
+afterTimerGetFieldCount1:
+    call.leave(v1, call.read<uint32_t>(sym::goTime));
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 61);
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    if (call.reg64(v0) != 0)
+        goto backFinish2;
+    call.write<uint32_t>(sym::warningMsgNum, 0);
+    call.leave(s4, 0);
+    call.write<uint32_t>(sym::goLoadLevel, 0);
+    call.leave(s5, 0);
+    if (call.callGuest(8, kLoadingBarBackground, kAfterLoadingBarBackground)) return;
+afterLoadingBarBackground:
+    call.leave(a0, 7);
+    goto inputToTextShake;
+loadReadShell:
+    {
+        const bool c = call.reg64(v0) != call.reg64(s0);
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto input;
+    }
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e4));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch10)) return;
+afterHierSetSwitch10:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch11)) return;
+afterHierSetSwitch11:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch12)) return;
+afterHierSetSwitch12:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13)) return;
+afterHierSetSwitch13:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
+afterTimerGetFieldCount2:
+    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(at, 0x41f00000); // 30.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    if (!bozo::fcond(ctx))
+        goto loadReadDisplayWhichAIName;
+    call.leave(a2, call.read<uint32_t>(sym::displayWhichAIName));
+    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(v0, static_cast<int64_t>(call.reg64(a2)) < static_cast<int64_t>(call.reg64(v0)));
+    call.leave(v1, call.reg(a2) + 8);
+    if (call.reg64(v0) != 0)
+        goto loadReadShell2;
+    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a1, call.read<uint32_t>(sym::shell));
+        goto loadToHierSetSwitch;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 0);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound1)) return;
+afterPlayShellSFXSound1:
+    call.leave(a2, call.read<uint32_t>(sym::displayWhichAIName));
+    call.leave(v1, call.reg(a2) + 8);
+loadReadShell2:
+    call.leave(a1, call.read<uint32_t>(sym::shell));
+loadToHierSetSwitch:
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v0, 0x480000);
+    call.leave(a2, call.reg(a2) << 2);
+    call.leave(a1, call.reg(a1) + call.reg(v1));
+    call.leave(v0, call.reg(v0) + 0x6960); // chosenAI
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x230));
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.reg(a2)));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch14)) return;
+afterHierSetSwitch14:
+    call.leave(v0, call.read<uint32_t>(sym::displayWhichAIName));
+    call.leave(a2, call.reg(v0) + 1);
+    call.write<uint32_t>(sym::displayWhichAIName, call.reg(a2));
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3)) return;
+afterTimerGetFieldCount3:
+    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+loadReadDisplayWhichAIName:
+    call.leave(v1, call.read<uint32_t>(sym::displayWhichAIName));
+    call.leave(v0, call.reg(s3) - 0x1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(v1)));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    if (call.reg64(v0) == 0)
+        goto backFinish2;
+    call.write<uint32_t>(sym::displayWhichAIName, 0);
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4)) return;
+afterTimerGetFieldCount4:
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::goTime, call.reg(v0));
+    call.write<uint32_t>(sym::goLoadLevel, call.reg(v1));
+    goto backFinish;
+input:
+     if (call.callGuest(8, kUiGetInput, kAfterUiGetInput)) return;
+afterUiGetInput:
+    call.leave(v0, call.read<uint32_t>(sym::DPadLeftInterruptedMovie));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::DPadRightInterruptedMovie));
+        if (c)
+            goto inputWriteRightBtn;
+    }
+    call.write<uint32_t>(sym::left_btn, call.reg(s0));
+    call.write<uint32_t>(sym::DPadLeftInterruptedMovie, 0);
+    goto inputToRetrieveButtonPress;
+inputWriteRightBtn:
+    if (call.reg64(v0) == 0)
+        goto inputToRetrieveButtonPress;
+    call.write<uint32_t>(sym::right_btn, call.reg(s0));
+    call.write<uint32_t>(sym::DPadRightInterruptedMovie, 0);
+inputToRetrieveButtonPress:
+     if (call.callGuest(8, kRetrieveButtonPress, kAfterRetrieveButtonPress)) return;
+afterRetrieveButtonPress:
+    call.leave(a0, 7);
+inputToTextShake:
+    call.move(a1, sp);
+    if (call.callGuest(8, kTextShake, kAfterTextShake)) return;
+afterTextShake:
+    call.leave(v0, call.read<uint32_t>(sym::warningMsgNum));
+    {
+        const bool c = static_cast<int64_t>(call.reg64(v0)) <= 0;
+        call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+        if (c)
+            goto arrows;
+    }
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5)) return;
+afterTimerGetFieldCount5:
+    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(a1, 1);
+    call.leave(a0, call.read<uint32_t>(sym::gotInput));
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    if (call.reg64(a0) != call.reg64(a1))
+        goto inputReadDelayElapsedTime;
+    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    if (call.reg64(v0) != 0)
+        goto inputReadDelayElapsedTime;
+    call.write<uint32_t>(sym::warningMsgNum, 0);
+    if (call.callGuest(8, kDelayButtonPress, kAfterDelayButtonPress)) return;
+afterDelayButtonPress:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    goto backFinish2;
+inputReadDelayElapsedTime:
+    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(at, 0x43700000); // 240.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+    if (!bozo::fcond(ctx))
+        goto arrows;
+    call.leave(a0, call.read<uint32_t>(sym::warningMsgNum));
+    if (call.callGuest(8, kDisplayWarning, kAfterDisplayWarning3)) return;
+afterDisplayWarning3:
+    call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+arrows:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto afterHierSetSwitch24;
+    }
+    call.leave(s0, 0x480000);
+    call.leave(a1, call.read<uint32_t>(sym::chosenAI));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x250));
+    call.leave(s0, call.reg(s0) + 0x6960);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch15)) return;
+afterHierSetSwitch15:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x254));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16)) return;
+afterHierSetSwitch16:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x258));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17)) return;
+afterHierSetSwitch17:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x25c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18)) return;
+afterHierSetSwitch18:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x260));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19)) return;
+afterHierSetSwitch19:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x14));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x264));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20)) return;
+afterHierSetSwitch20:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x18));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x268));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21)) return;
+afterHierSetSwitch21:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x1c));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x26c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22)) return;
+afterHierSetSwitch22:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x270));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23)) return;
+afterHierSetSwitch23:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x24));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x274));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch24)) return;
+afterHierSetSwitch24:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
+afterTimerGetFieldCount6:
+    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(at, 0x41f00000); // 30.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    if (!bozo::fcond(ctx))
+        goto afterHierSetSwitch26;
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v0) != 0)
+        goto arrowsReadArrowFlashState;
+    call.leave(v1, call.read<uint32_t>(sym::screen));
+    call.leave(a0, 0x50);
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(v1), call.reg(a0)));
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch25)) return;
+afterHierSetSwitch25:
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave64(v0, call.reg64(v0) | 0xa18cull);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(a3, 1);
+    call.leave(a0, call.reg(a1) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.move(a2, t0);
+    if (call.reg64(v1) != call.reg64(a3))
+        goto arrowsReadDisplayRandomChoices;
+    call.leave(v0, 0xf);
+    if (call.reg64(a1) != call.reg64(v0))
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x240));
+        goto arrowsReadArrowFlashState2;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x23c));
+    call.leave(a1, 0x10);
+    goto arrowsToHierSetSwitch;
+arrowsReadDisplayRandomChoices:
+    call.leave(t1, 0x480000);
+    call.leave(v0, call.reg(t1) + 0x6918); // chosenCars
+    call.leave(v0, call.reg(a0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) != call.reg64(a3))
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x23c));
+        goto arrowsReadCurrentCar;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::displayRandomChoices));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x23c));
+        goto arrowsReadCurrentCar;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x23c));
+        goto arrowsReadCurrentCar;
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x23c));
+    call.leave(a1, 0x11);
+    goto arrowsToHierSetSwitch;
+arrowsReadCurrentCar:
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+arrowsToHierSetSwitch:
+     if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch26)) return;
+afterHierSetSwitch26:
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+arrowsReadArrowFlashState:
+    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x240));
+arrowsReadArrowFlashState2:
+    call.leave(a1, call.read<uint32_t>(sym::arrowFlashState));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch27)) return;
+afterHierSetSwitch27:
+    call.leave(v0, call.read<uint32_t>(sym::rightArrowFlashEnable));
+    call.leave(v1, 1);
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v0, call.read<uint32_t>(sym::leftArrowFlashEnable));
+        if (c)
+            goto arrowsReadArrowFlashState3;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 3);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto arrowsWriteArrowFlashState;
+    }
+    call.leave(a1, 0);
+    call.write<uint32_t>(sym::arrowFlashState, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x240));
+    call.write<uint32_t>(sym::rightArrowFlashEnable, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch28)) return;
+afterHierSetSwitch28:
+     goto afterHierSetSwitch31;
+arrowsReadArrowFlashState3:
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v1, call.read<uint32_t>(sym::arrowFlashState));
+        if (c)
+            goto afterHierSetSwitch31;
+    }
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 6);
+    if (call.reg64(v1) != 0)
+        goto arrowsReadShell2;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v1, 4);
+    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+    call.leave(a1, 4);
+    goto arrowsToHierSetSwitch2;
+arrowsReadShell2:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto arrowsWriteArrowFlashState2;
+    }
+arrowsWriteArrowFlashState:
+    call.leave(v1, call.reg(v1) + 1);
+    call.move(a1, v1);
+    call.write<uint32_t>(sym::arrowFlashState, call.reg(v1));
+arrowsToHierSetSwitch2:
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x240));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch29)) return;
+afterHierSetSwitch29:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0x12);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x23c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch30)) return;
+afterHierSetSwitch30:
+     goto afterHierSetSwitch31;
+arrowsWriteArrowFlashState2:
+    call.leave(a1, 0);
+    call.write<uint32_t>(sym::arrowFlashState, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x240));
+    call.write<uint32_t>(sym::leftArrowFlashEnable, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch31)) return;
+afterHierSetSwitch31:
+     if (call.callGuest(8, kUicarStatsUpdate, kAfterUicarStatsUpdate)) return;
+afterUicarStatsUpdate:
+    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    call.leave(t3, 1);
+    if (call.reg64(v0) == 0)
+        goto arrowsReadRightBtn;
+    call.leave(s1, 0xffffffff);
+    call.write<uint32_t>(sym::leftArrowFlashEnable, call.reg(t3));
+    call.write<uint32_t>(sym::AI_dpadDirection, call.reg(t3));
+arrowsReadRightBtn:
+    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    if (call.reg64(a1) == 0)
+        goto arrowsReadShell3;
+    call.leave(s1, 1);
+    call.write<uint32_t>(sym::AI_dpadDirection, 0);
+    call.write<uint32_t>(sym::rightArrowFlashEnable, call.reg(s1));
+arrowsReadShell3:
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+    if (call.reg64(v0) != 0)
+        goto stepCar;
+    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    if (call.reg64(a1) == 0)
+        goto stepReadXBtnInterruptedMovie;
+stepCar:
+    call.leave(v0, 0x10000);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a0, 3);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    {
+        const bool c = call.reg64(v1) == call.reg64(a0);
+        call.leave(a0, 0x10000);
+        if (c)
+            goto stepReadXBtn;
+    }
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(t0) + call.reg(a0));
+    if (call.callGuest(8, kPlayLeftOrRightSound, kAfterPlayLeftOrRightSound)) return;
+afterPlayLeftOrRightSound:
+     if (call.callGuest(8, kUiButtonTimeDelta, kAfterUiButtonTimeDelta)) return;
+afterUiButtonTimeDelta:
+    call.leave(v0, 1);
+    {
+        const bool c = call.reg64(s1) != call.reg64(v0);
+        call.leave(v0, 0xffffffff);
+        if (c)
+            goto stepReadCurrentCar;
+    }
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, call.reg(a1) + 1);
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 15);
+    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    if (call.reg64(v0) != 0)
+        goto stepReadShell;
+    call.write<uint32_t>(sym::currentCar, 0);
+    call.leave(a1, 0);
+stepReadShell:
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t1, 0x480000);
+    goto stepStep2;
+loopStepWriteCurrentCar:
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x218c));
+    {
+        const bool c = call.reg64(v1) != call.reg64(a3);
+        call.leave(v1, 1);
+        if (c)
+            goto stepWriteNextMovie;
+    }
+loopStepWriteCurrentCar2:
+    call.leave(a1, call.reg(a1) + call.reg(s1));
+loopStepWriteCurrentCar3:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 15);
+    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    if (call.reg64(v0) != 0)
+        goto stepStep2;
+    call.write<uint32_t>(sym::currentCar, 0);
+    call.leave(a1, 0);
+stepStep2:
+    call.leave(v1, call.reg(t1) + 0x6918);
+    call.leave(a2, call.reg(a1) << 2);
+    call.leave(v1, call.reg(a2) + call.reg(v1));
+    call.leave(a3, 1);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const bool c = call.reg64(v0) == call.reg64(a3);
+        call.leave(v0, 0xe);
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopStepWriteCurrentCar2)) return;
+            goto loopStepWriteCurrentCar2;
+        }
+    }
+    {
+        const bool c = call.reg64(a1) != call.reg64(v0);
+        call.leave(v0, 0x10000);
+        if (c)
+            goto stepStep3;
+    }
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x21c4));
+    if (call.reg64(v1) == call.reg64(a3))
+    {
+        call.leave(a1, call.reg(a1) + call.reg(s1));
+        if (call.checkpoint(32, kLoopStepWriteCurrentCar3)) return;
+        goto loopStepWriteCurrentCar3;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    if (call.reg64(v0) != call.reg64(a1))
+    {
+        call.leave(a1, call.reg(a1) + call.reg(s1));
+        if (call.checkpoint(32, kLoopStepWriteCurrentCar3)) return;
+        goto loopStepWriteCurrentCar3;
+    }
+    call.leave(v0, 0x10000);
+stepStep3:
+    call.leave(a0, 7);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    {
+        const bool c = call.reg64(v1) == call.reg64(a0);
+        call.leave(v1, 1);
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopStepWriteCurrentCar)) return;
+            goto loopStepWriteCurrentCar;
+        }
+    }
+    call.leave(v0, call.reg(a1) + 5);
+    goto stepWriteNextMovie2;
+stepReadCurrentCar:
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    if (call.reg64(s1) != call.reg64(v0))
+        goto stepToTimerGetFieldCount;
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+        goto stepReadShell2;
+    call.leave(a1, 0xe);
+    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+stepReadShell2:
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(t1, 0x480000);
+    goto stepStep4;
+loopStepWriteCurrentCar4:
+    call.leave(v0, call.reg(v0) + call.reg(a2));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x218c));
+    {
+        const bool c = call.reg64(v1) != call.reg64(a3);
+        call.leave(v1, 1);
+        if (c)
+            goto stepWriteNextMovie;
+    }
+loopStepWriteCurrentCar5:
+    call.leave(a1, call.reg(a1) + call.reg(s1));
+loopStepWriteCurrentCar6:
+    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+        goto stepStep4;
+    call.leave(a1, 0xe);
+    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+stepStep4:
+    call.leave(v1, call.reg(t1) + 0x6918);
+    call.leave(a2, call.reg(a1) << 2);
+    call.leave(v1, call.reg(a2) + call.reg(v1));
+    call.leave(a3, 1);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    {
+        const bool c = call.reg64(v0) == call.reg64(a3);
+        call.leave(v0, 0xe);
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopStepWriteCurrentCar5)) return;
+            goto loopStepWriteCurrentCar5;
+        }
+    }
+    {
+        const bool c = call.reg64(a1) != call.reg64(v0);
+        call.leave(v0, 0x10000);
+        if (c)
+            goto stepStep5;
+    }
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x21c4));
+    if (call.reg64(v1) == call.reg64(a3))
+    {
+        call.leave(a1, call.reg(a1) + call.reg(s1));
+        if (call.checkpoint(32, kLoopStepWriteCurrentCar6)) return;
+        goto loopStepWriteCurrentCar6;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x2354));
+    if (call.reg64(v0) != call.reg64(a1))
+    {
+        call.leave(a1, call.reg(a1) + call.reg(s1));
+        if (call.checkpoint(32, kLoopStepWriteCurrentCar6)) return;
+        goto loopStepWriteCurrentCar6;
+    }
+    call.leave(v0, 0x10000);
+stepStep5:
+    call.leave(a0, 7);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    {
+        const bool c = call.reg64(v1) == call.reg64(a0);
+        call.leave(v1, 1);
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopStepWriteCurrentCar4)) return;
+            goto loopStepWriteCurrentCar4;
+        }
+    }
+stepWriteNextMovie:
+    call.leave(v0, call.reg(a1) + 5);
+stepWriteNextMovie2:
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    call.write<uint32_t>(sym::delayMovieFlag, call.reg(v1));
+    call.write<uint32_t>(sym::movieEnable, call.reg(v1));
+stepToTimerGetFieldCount:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount7)) return;
+afterTimerGetFieldCount7:
+    call.leave(v1, call.read<uint32_t>(sym::curButtontime));
+    call.leave(at, 0x41f00000); // 30.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.leave(v0, call.read<uint32_t>(sym::movieIsPlaying));
+    if (!bozo::fcond(ctx))
+        goto backFinish;
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    if (call.reg64(v0) != 0)
+        goto backFinish2;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x23c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch32)) return;
+afterHierSetSwitch32:
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+    call.leave(a0, call.read<uint32_t>(sym::currentCar));
+    call.leave64(v0, call.reg64(v0) | 0xa18cull);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(a1, 1);
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    if (call.reg64(v1) != call.reg64(a1))
+        goto backFinish2;
+    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x23c));
+    call.leave(a1, 0x10);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch33)) return;
+afterHierSetSwitch33:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    goto backFinish2;
+stepReadXBtn:
+    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+stepReadXBtnInterruptedMovie:
+    call.leave(s2, 1);
+    {
+        const bool c = call.reg64(v0) == call.reg64(s2);
+        call.leave(v0, call.read<uint32_t>(sym::xBtnInterruptedMovie));
+        if (c)
+            goto pick;
+    }
+    call.leave(s1, call.read<uint32_t>(sym::circle_btn));
+    if (call.reg64(v0) != call.reg64(s2))
+        goto waitReadSquareBtn;
+pick:
+    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    call.leave(s1, call.read<uint32_t>(sym::circle_btn));
+    if (call.reg64(v0) != 0)
+        goto waitReadSquareBtn;
+    call.leave(s1, 0x10000);
+    call.leave(v0, 3);
+    call.leave64(s1, call.reg64(s1) | 0x8000ull);
+    call.leave(v1, call.reg(t0) + call.reg(s1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+        if (c)
+            goto pickReadCircleBtn;
+    }
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < static_cast<int64_t>(call.reg64(s3)));
+    call.leave(a1, 2);
+    if (call.reg64(v0) == 0)
+        goto pickWriteFlashEnable;
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(t0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound2)) return;
+afterPlayShellSFXSound2:
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+pickWriteFlashEnable:
+    call.leave(a0, 0x10000);
+    call.write<uint32_t>(sym::flashEnable, call.reg(s2));
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(s2));
+    call.leave(a0, call.reg(t0) + call.reg(a0));
+    if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound1)) return;
+afterTerminateShellCarsEngineSound1:
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(v1, 0x480000);
+    call.leave(v1, call.reg(v1) + 0x6918); // chosenCars
+    call.write<uint32_t>(sym::xBtnInterruptedMovie, 0);
+    call.leave(a0, call.reg(a1) << 2);
+    call.write<uint32_t>(sym::warningMsgNum, 0);
+    call.leave(a3, call.reg(a0) + call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(call.reg(a3)));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    if (call.reg64(v0) != 0)
+        goto backFinish2;
+    call.leave(v0, 0xf);
+    call.leave(s0, 0x480000);
+    if (call.reg64(a1) == call.reg64(v0))
+        goto backFinish2;
+    call.leave(v1, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(a0, call.reg(s0) + 0x6960);
+    call.leave(v0, call.reg(v1) + 8);
+    call.leave(a1, call.reg(a1) + 1);
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(a2, call.reg(a2) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x230));
+    call.write<uint32_t>(call.reg(v1), call.reg(a1));
+    call.write<uint32_t>(call.reg(a3), call.reg(s2));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch34)) return;
+afterHierSetSwitch34:
+    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(a0, 7);
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(v0) + 1);
+    call.move(t5, v0);
+    call.leave(v1, call.reg(t0) + call.reg(s1));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    call.move(t6, t0);
+    call.write<uint32_t>(sym::AItoChoose, call.reg(t5));
+    call.write<uint32_t>(sym::displayWhichAIName, call.reg(t5));
+    if (call.reg64(v0) != call.reg64(a0))
+        goto pickStep;
+    call.leave(v0, call.read<uint32_t>(sym::lastManStanding_whoseChoice));
+    if (call.reg64(v0) != 0)
+    {
+        call.write<uint32_t>(sym::lastManStanding_whoseChoice, 0);
+        goto pickStep;
+    }
+    call.write<uint32_t>(sym::lastManStanding_whoseChoice, call.reg(s2));
+pickStep:
+    call.leave(v0, 0x10000);
+    call.leave(v1, 2);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(t6) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v0, 7);
+    if (call.reg64(a0) == call.reg64(v1))
+        goto pickReadAIDpadDirection;
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, 0x10000);
+        if (c)
+            goto pickStep7;
+    }
+pickReadAIDpadDirection:
+    call.leave(v0, static_cast<int64_t>(call.reg64(t5)) < static_cast<int64_t>(call.reg64(s3)));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x10000);
+        if (c)
+            goto pickStep7;
+    }
+    call.leave(t3, call.read<uint32_t>(sym::AI_dpadDirection));
+    call.move(v1, t3);
+    if (call.reg64(t3) != 0)
+        goto pickReadCurrentCar;
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    call.leave(a1, call.reg(a1) + 1);
+    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+    goto pickWriteCurrentCar;
+pickReadCurrentCar:
+    call.leave(v0, 1);
+    call.leave(a1, call.read<uint32_t>(sym::currentCar));
+    if (call.reg64(t3) != call.reg64(v0))
+        goto pickWriteCurrentCar;
+    call.leave(a1, call.reg(a1) - 0x1);
+    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+pickWriteCurrentCar:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 15);
+    if (call.reg64(v0) != 0)
+        goto pickWriteCurrentCar2;
+    call.write<uint32_t>(sym::currentCar, 0);
+    call.leave(a1, 0);
+pickWriteCurrentCar2:
+    call.leave(v0, 0x480000);
+    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+        goto pickReadCurrentCar2;
+    call.leave(a1, 0xe);
+    call.write<uint32_t>(sym::currentCar, call.reg(a1));
+pickReadCurrentCar2:
+    call.leave(t1, 0x10000);
+    call.leave(a2, call.read<uint32_t>(sym::currentCar));
+    call.leave(s2, call.reg(v0) + 0x6918);
+    call.move(t7, v1);
+    call.leave(a3, 1);
+    call.leave(t4, 0xe);
+    call.move(t2, t6);
+    call.leave64(t1, call.reg64(t1) | 0x8000ull);
+    call.leave(s1, 7);
+    goto pickStep5;
+loopPickStep:
+    call.leave(v0, call.reg(v1) + call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x218c));
+    call.leave(v0, 1);
+    if (call.reg64(v1) != call.reg64(a3))
+        goto pickWriteCurrentCar4;
+loopPickTest:
+    if (call.reg64(t7) != 0)
+        goto pickTest;
+    call.leave(a1, call.reg(a1) + 1);
+    goto pickStep2;
+pickTest:
+    if (call.reg64(t3) != call.reg64(a3))
+        goto pickStep3;
+    call.leave(a1, call.reg(a1) - 0x1);
+pickStep2:
+    call.move(a2, a1);
+pickStep3:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a1)) < 15);
+    if (static_cast<int64_t>(call.reg64(a1)) >= 0)
+        goto pickStep4;
+    call.move(a1, t4);
+    call.move(a2, a1);
+    goto pickStep5;
+pickStep4:
+    call.leave(a0, call.reg(a1) << 2);
+    if (call.reg64(v0) != 0)
+        goto pickStep6;
+    call.leave(a1, 0);
+    call.leave(a2, 0);
+pickStep5:
+    call.leave(a0, call.reg(a1) << 2);
+pickStep6:
+    call.leave(v0, call.reg(a0) + call.reg(s2));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    if (call.reg64(v1) == call.reg64(a3))
+    {
+        if (call.checkpoint(32, kLoopPickTest)) return;
+        goto loopPickTest;
+    }
+    call.leave(v1, call.reg(t2) + call.reg(t1));
+    if (call.reg64(a1) != call.reg64(t4))
+        goto pickWriteCurrentCar3;
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x21c4));
+    if (call.reg64(v0) == call.reg64(a3))
+    {
+        if (call.checkpoint(32, kLoopPickTest)) return;
+        goto loopPickTest;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2354));
+    if (call.reg64(v0) != call.reg64(a1))
+    {
+        if (call.checkpoint(32, kLoopPickTest)) return;
+        goto loopPickTest;
+    }
+pickWriteCurrentCar3:
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    {
+        const bool c = call.reg64(v0) == call.reg64(s1);
+        call.leave(v0, 1);
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopPickStep)) return;
+            goto loopPickStep;
+        }
+    }
+pickWriteCurrentCar4:
+    call.leave(v1, call.reg(a1) + 5);
+    call.write<uint32_t>(sym::currentCar, call.reg(a2));
+    call.write<uint32_t>(sym::nextMovie, call.reg(v1));
+    call.write<uint32_t>(sym::delayMovieFlag, call.reg(v0));
+    call.write<uint32_t>(sym::shortMovies, call.reg(v0));
+    call.write<uint32_t>(sym::movieEnable, call.reg(v0));
+    call.leave(v0, 0x10000);
+pickStep7:
+    call.leave(a0, 2);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a1, call.reg(t6) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x235c));
+    call.leave(v0, 0x10000);
+    if (call.reg64(v1) != call.reg64(a0))
+        goto pickReadAItoChoose;
+    call.leave(v0, static_cast<int64_t>(call.reg64(t5)) < static_cast<int64_t>(call.reg64(s3)));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 0x10000);
+        if (c)
+            goto pickReadAItoChoose;
+    }
+    call.leave(v0, call.reg(s3) - 0x1);
+    call.write<uint32_t>(call.reg(a1) + 0x2368, call.reg(s3));
+    if (static_cast<int64_t>(call.reg64(v0)) < 0)
+        goto pickWriteMovieEnable;
+    call.leave(v0, 0x10000);
+    call.leave(v1, 0x480000);
+    call.leave64(v0, call.reg64(v0) | 0x9db4ull);
+    call.leave(a2, call.reg(a1) + 0x22c8);
+    call.leave(a0, call.reg(t6) + call.reg(v0));
+    call.leave(a1, call.reg(v1) + 0x6960); // chosenAI
+    call.move(a3, s3);
+loopPickStep2:
+    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    call.leave(a3, call.reg(a3) - 0x1);
+    call.leave(a1, call.reg(a1) + 4);
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.write<uint32_t>(call.reg(a0), call.reg(v1));
+    call.leave(a0, call.reg(a0) + 4);
+    if (call.reg64(a3) != 0)
+    {
+        if (call.checkpoint(32, kLoopPickStep2)) return;
+        goto loopPickStep2;
+    }
+pickWriteMovieEnable:
+    call.write<uint32_t>(sym::movieEnable, 0);
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount8)) return;
+afterTimerGetFieldCount8:
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::goTime, call.reg(v0));
+    call.write<uint32_t>(sym::goLoadLevel, call.reg(v1));
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x10000);
+pickReadAItoChoose:
+    call.leave(a0, 7);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a1, call.reg(t0) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(a1) + 0x235c));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    if (call.reg64(v1) != call.reg64(a0))
+        goto backFinish2;
+    call.leave(v1, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < static_cast<int64_t>(call.reg64(s3)));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+    if (call.reg64(v0) != 0)
+        goto backFinish3;
+    call.leave(s4, call.reg(s3) - 0x1);
+    call.write<uint32_t>(call.reg(a1) + 0x238c, call.reg(v1));
+    call.leave(a2, call.reg(s4) >> 31);
+    call.write<uint32_t>(call.reg(a1) + 0x2368, 0);
+    call.leave(a2, call.reg(s4) + call.reg(a2));
+    call.leave(a0, 0x4f0000);
+    call.leave(a0, call.reg(a0) - 0x49a8);
+    call.move(a1, s3);
+    call.leave(a2, static_cast<uint32_t>(static_cast<int32_t>(call.reg(a2)) >> 1));
+    call.move(s1, s4);
+    if (call.callGuest(8, kPrintf, kAfterPrintf)) return;
+afterPrintf:
+    call.leave(a3, 0);
+    if (static_cast<int64_t>(call.reg64(s4)) < 0)
+        goto pickWriteMovieEnable2;
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+loopPickStep3:
+    call.leave(a1, call.reg(a3) << 2);
+    call.leave(v0, call.reg(s0) + 0x6960); // chosenAI
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(v1, 0x10000);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave64(v1, call.reg64(v1) | 0x8000ull);
+    call.leave(v1, call.reg(t0) + call.reg(v1));
+    call.leave(a3, call.reg(a3) + 1);
+    call.leave(a0, call.reg(a0) - 0x1);
+    call.leave(a1, call.reg(v1) + call.reg(a1));
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave(a2, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(a3)));
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x22c8));
+    call.write<uint32_t>(call.reg(a1) + 0x1db4, call.reg(v0));
+    if (call.reg64(a2) == 0)
+    {
+        if (call.checkpoint(32, kLoopPickStep3)) return;
+        goto loopPickStep3;
+    }
+pickWriteMovieEnable2:
+    call.write<uint32_t>(sym::movieEnable, 0);
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount9)) return;
+afterTimerGetFieldCount9:
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::goTime, call.reg(v0));
+    call.write<uint32_t>(sym::goLoadLevel, call.reg(v1));
+    call.write<uint32_t>(sym::lastManStanding_whoseChoice, 0);
+    goto backFinish;
+pickReadCircleBtn:
+    call.leave(s1, call.read<uint32_t>(sym::circle_btn));
+waitReadSquareBtn:
+    call.leave(v0, 1);
+    {
+        const bool c = call.reg64(s1) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::square_btn));
+        if (c)
+            goto waitReadTriangleBtn;
+    }
+    call.leave(s0, 0x10000);
+    call.leave(v0, 3);
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    call.leave(v1, call.reg(t0) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::square_btn));
+        if (c)
+            goto waitReadTriangleBtn;
+    }
+    call.leave(a0, 0x10000);
+    if (call.reg64(s5) == 0)
+        goto waitWriteButtonToFlash;
+    call.leave(a1, 3);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(t0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound3)) return;
+afterPlayShellSFXSound3:
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+waitWriteButtonToFlash:
+    call.leave(v0, call.reg(t0) + call.reg(s0));
+    call.leave(v1, 4);
+    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(a0, 2);
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(v1));
+    call.write<uint32_t>(sym::flashEnable, call.reg(s1));
+    if (call.reg64(a1) == call.reg64(a0))
+        goto waitReadAItoChoose;
+    call.leave(v0, 7);
+    if (call.reg64(a1) != call.reg64(v0))
+        goto waitToTimerGetFieldCount;
+waitReadAItoChoose:
+    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::cruiseWithoutAI));
+        if (c)
+            goto waitToTimerGetFieldCount;
+    }
+    if (call.reg64(v0) != 0)
+        goto waitToTimerGetFieldCount;
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount10)) return;
+afterTimerGetFieldCount10:
+    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    call.write<uint32_t>(sym::warningMsgNum, call.reg(s1));
+    goto backFinish;
+waitToTimerGetFieldCount:
+    call.leave(s0, 0x10000);
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount11)) return;
+afterTimerGetFieldCount11:
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    call.leave(a2, call.read<uint32_t>(sym::AItoChoose));
+    call.write<uint32_t>(sym::goTime, call.reg(v0));
+    call.leave(v0, call.reg(v1) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x24c));
+    call.move(a1, a2);
+    call.write<uint32_t>(call.reg(v0) + 0x238c, call.reg(a2));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch35)) return;
+afterHierSetSwitch35:
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(v1, 7);
+    call.move(t1, t0);
+    call.leave(a0, call.reg(t1) + call.reg(s0));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x235c));
+    {
+        const bool c = call.reg64(v0) != call.reg64(v1);
+        call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+        if (c)
+            goto waitReadAItoChoose2;
+    }
+    call.write<uint32_t>(call.reg(a0) + 0x2368, 0);
+    goto waitReadAItoChoose3;
+waitReadAItoChoose2:
+    call.write<uint32_t>(call.reg(a0) + 0x2368, call.reg(v0));
+waitReadAItoChoose3:
+    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(t0, call.reg(v0) - 0x1);
+    call.leave(a3, 0);
+    if (static_cast<int64_t>(call.reg64(t0)) < 0)
+        goto waitWriteLastManStandingWhoseChoice;
+    call.leave(s0, 0x480000);
+loopWaitStep:
+    call.leave(a1, call.reg(a3) << 2);
+    call.leave(v0, call.reg(s0) + 0x6960); // chosenAI
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(v1, 0x10000);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave64(v1, call.reg64(v1) | 0x8000ull);
+    call.leave(v1, call.reg(t1) + call.reg(v1));
+    call.leave(a3, call.reg(a3) + 1);
+    call.leave(a0, call.reg(a0) - 0x1);
+    call.leave(a1, call.reg(v1) + call.reg(a1));
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave(a2, static_cast<int64_t>(call.reg64(t0)) < static_cast<int64_t>(call.reg64(a3)));
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x22c8));
+    call.write<uint32_t>(call.reg(a1) + 0x1db4, call.reg(v0));
+    if (call.reg64(a2) == 0)
+    {
+        if (call.checkpoint(32, kLoopWaitStep)) return;
+        goto loopWaitStep;
+    }
+waitWriteLastManStandingWhoseChoice:
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::lastManStanding_whoseChoice, 0);
+    call.write<uint32_t>(sym::goLoadLevel, call.reg(v0));
+    goto backFinish;
+waitReadTriangleBtn:
+    call.leave(s2, 1);
+    call.leave(s1, 0x10000);
+    if (call.reg64(v0) == call.reg64(s2))
+        goto circleToPlayShellSFXSound;
+    call.leave(v0, 3);
+    call.leave64(s1, call.reg64(s1) | 0x8000ull);
+    call.leave(v1, call.reg(t0) + call.reg(s1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x235c));
+    {
+        const bool c = call.reg64(a0) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+        if (c)
+            goto back;
+    }
+    call.leave(v0, 0x10000);
+    goto circleWriteFlashEnable2;
+circleToPlayShellSFXSound:
+    call.leave(a0, 0x10000);
+    if (call.reg64(s4) == 0)
+        goto circleWriteFlashEnable;
+    call.leave(a1, 2);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(t0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound4)) return;
+afterPlayShellSFXSound4:
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+circleWriteFlashEnable:
+    call.leave(v0, 0x10000);
+circleWriteFlashEnable2:
+    call.leave(v1, 1);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(a0, 3);
+    call.leave(a1, call.reg(t0) + call.reg(v0));
+    call.write<uint32_t>(sym::flashEnable, call.reg(v1));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(a0));
+    call.write<uint32_t>(sym::warningMsgNum, 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x235c));
+    call.write<uint32_t>(call.reg(a1) + 0x238c, call.reg(s3));
+    if (call.reg64(v0) != call.reg64(a0))
+        goto circleStep;
+    call.leave(v0, 8);
+    call.write<uint32_t>(call.reg(a1) + 0x2368, call.reg(v0));
+circleStep:
+    call.move(a0, a1);
+    call.leave(v1, 7);
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x235c));
+    if (call.reg64(v0) != call.reg64(v1))
+    {
+        call.write<uint32_t>(call.reg(a1) + 0x2368, call.reg(s3));
+        goto circleStep2;
+    }
+    call.write<uint32_t>(call.reg(a0) + 0x2368, 0);
+circleStep2:
+    call.leave(v0, 0x10000);
+    call.leave(v1, 2);
+    call.leave64(v0, call.reg64(v0) | 0x8000ull);
+    call.leave(v0, call.reg(t0) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x235c));
+    call.leave(v0, 3);
+    if (call.reg64(a0) == call.reg64(v1))
+        goto random;
+    {
+        const bool c = call.reg64(a0) == call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto random;
+    }
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    if (call.reg64(a0) != call.reg64(v0))
+        goto backFinish2;
+random:
+    call.leave(v0, call.read<uint32_t>(sym::goLoadLevel));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+    if (call.reg64(v0) != 0)
+        goto backFinish2;
+    call.leave(v0, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(t1, call.reg(v0) - 0x1);
+    call.leave(a3, 0);
+    if (static_cast<int64_t>(call.reg64(t1)) < 0)
+        goto randomReadShell;
+    call.leave(s0, 0x480000);
+    call.leave(s4, call.reg(s3) - 0x1);
+loopRandomStep:
+    call.leave(a1, call.reg(a3) << 2);
+    call.leave(v0, call.reg(s0) + 0x6960); // chosenAI
+    call.leave(v0, call.reg(a1) + call.reg(v0));
+    call.leave(v1, 0x10000);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave64(v1, call.reg64(v1) | 0x8000ull);
+    call.leave(v1, call.reg(t0) + call.reg(v1));
+    call.leave(a3, call.reg(a3) + 1);
+    call.leave(a0, call.reg(a0) - 0x1);
+    call.leave(a1, call.reg(v1) + call.reg(a1));
+    call.leave(a0, call.reg(a0) << 2);
+    call.leave(a2, static_cast<int64_t>(call.reg64(t1)) < static_cast<int64_t>(call.reg64(a3)));
+    call.leave(v1, call.reg(v1) + call.reg(a0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x22c8));
+    call.write<uint32_t>(call.reg(a1) + 0x1db4, call.reg(v0));
+    if (call.reg64(a2) == 0)
+    {
+        if (call.checkpoint(32, kLoopRandomStep)) return;
+        goto loopRandomStep;
+    }
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    goto randomReadAItoChoose;
+randomReadShell:
+    call.leave(s4, call.reg(s3) - 0x1);
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+randomReadAItoChoose:
+    call.move(a2, s3);
+    call.leave(a1, call.read<uint32_t>(sym::AItoChoose));
+    call.leave(a3, 0);
+    if (call.callGuest(8, kRandomlySelectAI, kAfterRandomlySelectAI)) return;
+afterRandomlySelectAI:
+    call.leave(a3, 0);
+    if (static_cast<int64_t>(call.reg64(s4)) < 0)
+        goto randomReadShell2;
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x480000);
+loopRandomStep2:
+    call.leave(s2, call.reg(a3) << 2);
+    call.leave(v0, call.reg(v0) + 0x6960); // chosenAI
+    call.leave(s0, 0x10000);
+    call.leave(s3, call.reg(s2) + call.reg(v0));
+    call.leave(s5, call.reg(a3) + 1);
+    call.leave(s1, 0);
+    call.leave64(s0, call.reg64(s0) | 0x8000ull);
+    call.leave(v0, call.reg(t0) + call.reg(s0));
+loopRandomToGetCarSelNumFromID:
+    call.leave(a0, call.reg(s1) << 2);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.leave(v0, call.reg(v0) + call.reg(s2));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x22c8));
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x1db4));
+    if (call.reg64(v0) != call.reg64(v1))
+    {
+        call.leave(s1, call.reg(s1) + 1);
+        goto randomStep;
+    }
+    call.move(a0, v0);
+    if (call.callGuest(8, kGetCarSelNumFromID, kAfterGetCarSelNumFromID)) return;
+afterGetCarSelNumFromID:
+    call.write<uint32_t>(call.reg(s3), call.reg(v0));
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(s1, call.reg(s1) + 1);
+randomStep:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < 15);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.reg(t0) + call.reg(s0));
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopRandomToGetCarSelNumFromID)) return;
+            goto loopRandomToGetCarSelNumFromID;
+        }
+    }
+    call.move(a3, s5);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < static_cast<int64_t>(call.reg64(a3)));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 0x480000);
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopRandomStep2)) return;
+            goto loopRandomStep2;
+        }
+    }
+    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x1e4));
+    goto randomToHierSetSwitch;
+randomReadShell2:
+    call.leave(t0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, call.read<uint32_t>(call.reg(t0) + 0x1e4));
+randomToHierSetSwitch:
+    call.leave(a1, 2);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch36)) return;
+afterHierSetSwitch36:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1e8));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch37)) return;
+afterHierSetSwitch37:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1ec));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch38)) return;
+afterHierSetSwitch38:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x1f0));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch39)) return;
+afterHierSetSwitch39:
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::displayRandomChoices, call.reg(v0));
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount12)) return;
+afterTimerGetFieldCount12:
+    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    call.write<uint32_t>(sym::lastManStanding_whoseChoice, 0);
+    goto backFinish;
+back:
+    call.leave(s0, 0x10000);
+    if (call.reg64(v0) == 0)
+        goto backFinish;
+    call.leave(a1, 3);
+    call.leave64(s0, call.reg64(s0) | 0xa144ull);
+    call.leave(a0, call.reg(t0) + call.reg(s0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound5)) return;
+afterPlayShellSFXSound5:
+    call.leave(a0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, call.reg(a0) + call.reg(s0));
+    if (call.callGuest(8, kTerminateShellCarsEngineSound, kAfterTerminateShellCarsEngineSound2)) return;
+afterTerminateShellCarsEngineSound2:
+    call.leave(a3, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 2);
+    call.leave(a1, 0x45);
+    call.leave(a2, 5);
+    call.leave(v0, call.reg(a3) + call.reg(s1));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(a0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2360));
+    call.write<uint32_t>(sym::nextMovie, call.reg(a1));
+    call.write<uint32_t>(sym::transitioning, call.reg(s2));
+    call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
+    call.write<uint32_t>(sym::nextScreen, call.reg(a2));
+    call.write<uint32_t>(sym::flashEnable, call.reg(s2));
+    call.write<uint32_t>(sym::carInfo, 0);
+    call.write<uint32_t>(sym::warningMsgNum, 0);
+    call.write<uint32_t>(sym::currentCar, 0);
+    if (call.reg64(v1) != 0)
+        goto backWriteCurrentLevel;
+    call.leave(v0, 7);
+    call.write<uint32_t>(sym::currentLevel, call.reg(v0));
+    goto backWriteAItoChoose;
+backWriteCurrentLevel:
+    call.write<uint32_t>(sym::currentLevel, 0);
+backWriteAItoChoose:
+    call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0x250));
+    call.leave(a1, 0);
+    call.write<uint32_t>(sym::AItoChoose, 0);
+    call.write<uint32_t>(sym::displayWhichAIName, 0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch40)) return;
+afterHierSetSwitch40:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x254));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch41)) return;
+afterHierSetSwitch41:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x258));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch42)) return;
+afterHierSetSwitch42:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x25c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch43)) return;
+afterHierSetSwitch43:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x260));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch44)) return;
+afterHierSetSwitch44:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x264));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch45)) return;
+afterHierSetSwitch45:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x268));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch46)) return;
+afterHierSetSwitch46:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x26c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch47)) return;
+afterHierSetSwitch47:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x270));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch48)) return;
+afterHierSetSwitch48:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x274));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch49)) return;
+afterHierSetSwitch49:
+    call.leave(s0, 0x480000);
+    call.leave(a3, 9);
+    call.leave(v0, call.reg(s0) + 0x6960); // chosenAI
+    call.leave(v0, call.reg(v0) + 0x24);
+loopBackReadPlayerCar:
+    call.write<uint32_t>(call.reg(v0), 0);
+    call.leave(a3, call.reg(a3) - 0x1);
+    call.leave(v0, call.reg(v0) - 0x4);
+    if (static_cast<int64_t>(call.reg64(a3)) >= 0)
+    {
+        if (call.checkpoint(32, kLoopBackReadPlayerCar)) return;
+        goto loopBackReadPlayerCar;
+    }
+    call.leave(v0, 0x480000);
+    call.leave(v1, 0x480000);
+    call.leave(a1, call.read<uint32_t>(sym::playerCar));
+    call.leave(a0, call.reg(v0) + 0x6988); // playerCar
+    call.leave(v1, call.reg(v1) + 0x6918); // chosenCars
+    call.leave(a3, 0);
+loopBackTest:
+    if (call.reg64(a3) == call.reg64(a1))
+    {
+        call.leave(a3, call.reg(a3) + 1);
+        goto backWriteLastManStandingWhoseChoice2;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 4));
+    if (call.reg64(a3) == call.reg64(v0))
+    {
+        call.leave(a3, call.reg(a3) + 1);
+        goto backWriteLastManStandingWhoseChoice2;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 8));
+    if (call.reg64(a3) == call.reg64(v0))
+    {
+        call.leave(a3, call.reg(a3) + 1);
+        goto backWriteLastManStandingWhoseChoice2;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0xc));
+    if (call.reg64(a3) != call.reg64(v0))
+    {
+        call.write<uint32_t>(call.reg(v1), 0);
+        goto backWriteLastManStandingWhoseChoice;
+    }
+backWriteLastManStandingWhoseChoice:
+    call.leave(a3, call.reg(a3) + 1);
+backWriteLastManStandingWhoseChoice2:
+    call.leave(v0, static_cast<int64_t>(call.reg64(a3)) < 16);
+    call.leave(v1, call.reg(v1) + 4);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kLoopBackTest)) return;
+        goto loopBackTest;
+    }
+    call.leave(v0, 1);
+    call.write<uint32_t>(sym::lastManStanding_whoseChoice, 0);
+    call.write<uint32_t>(sym::transitioning, call.reg(v0));
+backFinish:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x70));
+backFinish2:
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x60));
+backFinish3:
+    call.close64(0x80, {{s4, 0x50}, {s3, 0x40}, {s2, 0x30}, {s1, 0x20}, {s0, 0x10}});
+    return;
+}
+TMB_RESUMES(0x1986a8, 0x19873cu, 0x198760u, 0x198770u, 0x198780u, 0x198788u, 0x1987a4u, 0x1987b4u, 0x1987c4u, 0x1987ccu, 0x1987e4u, 0x1987f4u, 0x198804u, 0x198838u, 0x198840u, 0x198870u, 0x198874u, 0x198888u, 0x1988b0u, 0x1988b8u, 0x1988ccu, 0x1988dcu, 0x1988ecu, 0x1988fcu, 0x198904u, 0x198968u, 0x198970u, 0x198974u, 0x198998u, 0x1989a8u, 0x1989acu, 0x1989c8u, 0x1989d8u, 0x1989e0u, 0x1989f8u, 0x198a08u, 0x198a10u, 0x198a14u, 0x198a1cu, 0x198a30u, 0x198a5cu, 0x198a64u, 0x198a90u, 0x198a94u, 0x198ab0u, 0x198ac0u, 0x198ad0u, 0x198ae0u, 0x198af0u, 0x198b00u, 0x198b10u, 0x198b20u, 0x198b30u, 0x198b40u, 0x198b48u, 0x198b9cu, 0x198be0u, 0x198c1cu, 0x198c20u, 0x198c28u, 0x198c2cu, 0x198c30u, 0x198c38u, 0x198c6cu, 0x198c74u, 0x198c98u, 0x198ca0u, 0x198cacu, 0x198cb4u, 0x198cc4u, 0x198cccu, 0x198ce0u, 0x198ce8u, 0x198d00u, 0x198d18u, 0x198d28u, 0x198d50u, 0x198d58u, 0x198d80u, 0x198d90u, 0x198da0u, 0x198da4u, 0x198db8u, 0x198e00u, 0x198e20u, 0x198e3cu, 0x198e48u, 0x198e58u, 0x198e5cu, 0x198e6cu, 0x198eb4u, 0x198eccu, 0x198ed0u, 0x198edcu, 0x198ee4u, 0x198f28u, 0x198f60u, 0x198f68u, 0x198f6cu, 0x198f80u, 0x198fc4u, 0x198fc8u, 0x198fe0u, 0x199048u, 0x199084u, 0x1990a8u, 0x1990d0u, 0x1990e4u, 0x1990f8u, 0x199108u, 0x199130u, 0x199140u, 0x199150u, 0x19915cu, 0x199160u, 0x199174u, 0x199184u, 0x199188u, 0x1991b8u, 0x1991c4u, 0x1991e0u, 0x199230u, 0x199258u, 0x199260u, 0x199274u, 0x1992c8u, 0x1992d8u, 0x199318u, 0x199320u, 0x199334u, 0x199338u, 0x199378u, 0x19937cu, 0x1993a4u, 0x1993c0u, 0x1993ccu, 0x1993d4u, 0x1993f8u, 0x19941cu, 0x199420u, 0x199438u, 0x199478u, 0x199488u, 0x1994b4u, 0x1994ccu, 0x1994d0u, 0x1994d4u, 0x199504u, 0x19951cu, 0x199548u, 0x199570u, 0x1995b8u, 0x1995c0u, 0x1995d0u, 0x1995e0u, 0x199600u, 0x199624u, 0x199630u, 0x199654u, 0x19965cu, 0x199664u, 0x199674u, 0x199684u, 0x199694u, 0x1996a0u, 0x1996acu, 0x1996c4u, 0x1996d0u, 0x19971cu, 0x199720u, 0x199734u, 0x199744u, 0x199754u, 0x199764u, 0x199774u, 0x199784u, 0x199794u, 0x1997a4u, 0x1997b4u, 0x1997c4u, 0x1997d8u, 0x199810u, 0x19983cu, 0x199840u, 0x199858u, 0x19985cu, 0x199860u);
+TMB_PORT_ORIGINAL(0x1986a8);
+TMB_WAITS(0x1986a8);
+
+// void uiOptions(void): the options screen of the shell (main list, controller page, brightness page by
+// options_subScreen 0 / 1 / 2). uiCheckPads is 6 on the controller page, else 0, then uiGetInput; gPlaySFXSample
+// is cleared. While a movie plays the sliders are blanked (blankSliders(0)).
+// A pending press waits 60 fields from delayStartTime (timerGetFieldCount, delayElapsedTime): triangle or X on
+// the main list leaves (nextMovie 0x73, transitioning, the page state cleared, viewSetAmbient, blankSliders,
+// setPov back to pov_x/y/z); X on the controller page or the brightness page returns to the main list
+// (setSliderPositions, viewSetAmbient); during the wait the buttons are cleared.
+// The text is printed with fontSetColor / fontSetCharSizesInSubPixels (sizes from 12 x 13 scaled by 1.2 / 1.3 / 1.6
+// in sixteenths) / fontSetCursorAtSubPixel / fontSpritePrint(Centered); the hierSetSwitch calls show the shell's
+// option frames (shell + 0x338..), offsetButtonLegend places the button legend.
+// Main list (options_main_line 0..7, up / down wrap, playShellSFXSound): difficulty (uiDifficulty, left / right),
+// music and effects volume (uiMusicVolume / uiSFXVolume, 0..0x400, by inputGetShellAnalogInput or the d-pad,
+// setSliderPositions), mono / stereo (uiMono), vibration, load / save settings (uiLoadSettings / uiSaveSettings),
+// the controller page and the brightness page (X with buttonToFlash / flashEnable and still_processing_x_*).
+// Triangle restores the saved values (ui*_restore, oldUiMusicVolume / oldUiSFXVolume) and starts the back delay.
+// Controller page: the configuration lines (whichControlConfigLine) printed from the tables at 0x4eb350.. with
+// the pad's buttons (inputGetPlayerPad / inputGetPadButtons), up / down choose the line, X confirms.
+// Brightness page: uiAmbient / amb_r (viewSetAmbient) and uiBrightnessFactor follow the analog stick or the d-pad
+// with displayResetValues; square resets them.
+// f20..f28 saved at sp+0xf0..0x130 (f25 3.0, f26 -3.0, f27 1.5, f24 1.6 in the routine).
+TMB_ROUTINE(0x1911f0, "uiOptions__Fv", calls, none)
+{
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, t2 = 10, t3 = 11, t4 = 12, t5 = 13, t6 = 14, t7 = 15, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, s6 = 22, s7 = 23, sp = 29, fp = 30, ra = 31
+    };
+    enum : uint32_t
+    {
+        kPlayShellSFXSound = 0x179720, kPlayLeftOrRightSound = 0x1797c0, kSetPov = 0x18f658, kOffsetButtonLegend = 0x18f6a8, kAcceptOptionsSettings = 0x193300, kUiGetInput = 0x199880, kSetSliderPositions = 0x19dde8, kBlankSliders = 0x19de38, kUnBlankSliders = 0x19deb0, kFontSetColor = 0x1c4258, kFontSpritePrintCentered = 0x1c4568, kFontSetCharSizesInSubPixels = 0x1c4700, kFontSetCursorAtSubPixel = 0x1c47b8, kFontSpritePrint = 0x1c47d8, kHierSetSwitch = 0x1d4ff8, kInputGetPadButtons = 0x1d8430, kInputGetPlayerPad = 0x1d8658, kInputGetShellAnalogInput = 0x1d8c58, kTimerGetFieldCount = 0x1f6a48, kViewSetAmbient = 0x1fdef8, kAfterUiGetInput = 0x19128c, kAfterBlankSliders1 = 0x1912a4, kAfterTimerGetFieldCount1 = 0x1912d0, kAfterViewSetAmbient1 = 0x19134c, kAfterBlankSliders2 = 0x191354, kAfterSetPov = 0x191370, kAfterSetSliderPositions1 = 0x1913b8, kAfterViewSetAmbient2 = 0x1913c8, kAfterPlayShellSFXSound1 = 0x191410, kAfterViewSetAmbient3 = 0x191430, kAfterFontSetColor1 = 0x19146c, kAfterFontSetCharSizesInSubPixels1 = 0x1914dc, kAfterFontSetCursorAtSubPixel1 = 0x1914ec, kAfterHierSetSwitch1 = 0x191508, kAfterHierSetSwitch2 = 0x191518, kAfterOffsetButtonLegend1 = 0x191538, kAfterOffsetButtonLegend2 = 0x19154c, kAfterOffsetButtonLegend3 = 0x19156c, kAfterOffsetButtonLegend4 = 0x19158c, kAfterFontSetColor2 = 0x1915a0, kAfterPlayShellSFXSound2 = 0x1915e0, kAfterPlayShellSFXSound3 = 0x191624, kAfterHierSetSwitch3 = 0x191634, kAfterHierSetSwitch4 = 0x191644, kAfterHierSetSwitch5 = 0x191654, kAfterHierSetSwitch6 = 0x191674, kAfterHierSetSwitch7 = 0x191694, kAfterHierSetSwitch8 = 0x1916b0, kAfterUnBlankSliders = 0x1916c0, kAfterFontSetColor3 = 0x19174c, kAfterFontSetCharSizesInSubPixels2 = 0x1917bc, kAfterFontSetCursorAtSubPixel2 = 0x1917cc, kAfterFontSpritePrintCentered1 = 0x1917d8, kAfterFontSetColor4 = 0x191804, kAfterFontSetCharSizesInSubPixels3 = 0x191844, kAfterFontSetCursorAtSubPixel3 = 0x19185c, kAfterFontSetCursorAtSubPixel4 = 0x191878, kAfterFontSetCursorAtSubPixel5 = 0x191888, kAfterFontSpritePrint1 = 0x191894, kAfterFontSetCharSizesInSubPixels4 = 0x1918e8, kAfterFontSetCursorAtSubPixel6 = 0x1918f8, kAfterFontSpritePrintCentered2 = 0x191908, kAfterFontSetColor5 = 0x191920, kAfterFontSetCharSizesInSubPixels5 = 0x191960, kAfterFontSetCursorAtSubPixel7 = 0x191970, kAfterFontSetCursorAtSubPixel8 = 0x191988, kAfterFontSetCursorAtSubPixel9 = 0x1919a4, kAfterFontSetCursorAtSubPixel10 = 0x1919b4, kAfterFontSpritePrint2 = 0x1919c0, kAfterFontSetCharSizesInSubPixels6 = 0x191a14, kAfterFontSetCursorAtSubPixel11 = 0x191a24, kAfterFontSpritePrintCentered3 = 0x191a34, kAfterFontSetColor6 = 0x191a60, kAfterFontSetCharSizesInSubPixels7 = 0x191abc, kAfterFontSetCursorAtSubPixel12 = 0x191acc, kAfterFontSpritePrint3 = 0x191ad8, kAfterFontSetCursorAtSubPixel13 = 0x191ae8, kAfterFontSpritePrint4 = 0x191af4, kAfterPlayShellSFXSound4 = 0x191b50, kAfterPlayShellSFXSound5 = 0x191be0, kAfterHierSetSwitch9 = 0x191c04, kAfterPlayLeftOrRightSound = 0x191c5c, kAfterHierSetSwitch10 = 0x191c80, kAfterInputGetPlayerPad1 = 0x191c88, kAfterInputGetShellAnalogInput1 = 0x191c94, kAfterInputGetPlayerPad2 = 0x191ca4, kAfterInputGetPadButtons1 = 0x191cac, kAfterInputGetPlayerPad3 = 0x191cf0, kAfterInputGetShellAnalogInput2 = 0x191cfc, kAfterInputGetPlayerPad4 = 0x191d0c, kAfterInputGetPadButtons2 = 0x191d14, kAfterHierSetSwitch11 = 0x191df0, kAfterInputGetPlayerPad5 = 0x191df8, kAfterInputGetShellAnalogInput3 = 0x191e04, kAfterInputGetPlayerPad6 = 0x191e14, kAfterInputGetPadButtons3 = 0x191e1c, kAfterInputGetPlayerPad7 = 0x191e60, kAfterInputGetShellAnalogInput4 = 0x191e6c, kAfterInputGetPlayerPad8 = 0x191e7c, kAfterInputGetPadButtons4 = 0x191e84, kAfterPlayShellSFXSound6 = 0x191f70, kAfterTimerGetFieldCount2 = 0x191f78, kAfterPlayShellSFXSound7 = 0x191fb8, kAfterHierSetSwitch12 = 0x191fd8, kAfterHierSetSwitch13 = 0x191fe8, kAfterHierSetSwitch14 = 0x191ff8, kAfterHierSetSwitch15 = 0x192008, kAfterHierSetSwitch16 = 0x192018, kAfterPlayShellSFXSound8 = 0x192050, kAfterHierSetSwitch17 = 0x192070, kAfterHierSetSwitch18 = 0x192080, kAfterHierSetSwitch19 = 0x192090, kAfterHierSetSwitch20 = 0x1920a0, kAfterHierSetSwitch21 = 0x1920b0, kAfterFontSetColor7 = 0x1920e0, kAfterFontSetCharSizesInSubPixels8 = 0x192120, kAfterFontSetColor8 = 0x192138, kAfterFontSetCharSizesInSubPixels9 = 0x192178, kAfterFontSetCursorAtSubPixel14 = 0x1921ac, kAfterFontSpritePrintCentered4 = 0x1921c0, kAfterFontSetColor9 = 0x1921f4, kAfterFontSetCharSizesInSubPixels10 = 0x19223c, kAfterFontSetColor10 = 0x192258, kAfterFontSetCharSizesInSubPixels11 = 0x1922a0, kAfterFontSetCursorAtSubPixel15 = 0x1922b8, kAfterFontSpritePrintCentered5 = 0x1922d0, kAfterFontSetColor11 = 0x1922f0, kAfterFontSetCharSizesInSubPixels12 = 0x192330, kAfterFontSetColor12 = 0x192348, kAfterFontSetCharSizesInSubPixels13 = 0x192388, kAfterFontSetCursorAtSubPixel16 = 0x1923b4, kAfterFontSpritePrintCentered6 = 0x1923c8, kAfterPlayShellSFXSound9 = 0x19240c, kAfterAcceptOptionsSettings = 0x192414, kAfterPlayShellSFXSound10 = 0x192444, kAfterSetSliderPositions2 = 0x1924d0, kAfterViewSetAmbient4 = 0x1924e0, kAfterTimerGetFieldCount3 = 0x1924fc, kAfterSetSliderPositions3 = 0x192534, kAfterBlankSliders3 = 0x1925cc, kAfterFontSetColor13 = 0x1925e8, kAfterFontSetCharSizesInSubPixels14 = 0x192650, kAfterFontSetCursorAtSubPixel17 = 0x192660, kAfterFontSpritePrintCentered7 = 0x192670, kAfterFontSetColor14 = 0x192694, kAfterFontSetColor15 = 0x1926ac, kAfterFontSetCharSizesInSubPixels15 = 0x1926ec, kAfterFontSetCursorAtSubPixel18 = 0x1926fc, kAfterFontSpritePrintCentered8 = 0x192714, kAfterFontSpritePrintCentered9 = 0x19272c, kAfterFontSetColor16 = 0x192780, kAfterFontSetColor17 = 0x192798, kAfterFontSetCharSizesInSubPixels16 = 0x1927dc, kAfterFontSetCursorAtSubPixel19 = 0x1927f0, kAfterFontSpritePrintCentered10 = 0x19280c, kAfterPlayShellSFXSound11 = 0x192884, kAfterHierSetSwitch22 = 0x1928a4, kAfterHierSetSwitch23 = 0x19294c, kAfterPlayShellSFXSound12 = 0x192964, kAfterPlayShellSFXSound13 = 0x1929b8, kAfterPlayShellSFXSound14 = 0x1929e8, kAfterTimerGetFieldCount4 = 0x1929f4, kAfterHierSetSwitch24 = 0x192ad8, kAfterFontSetColor18 = 0x192aec, kAfterFontSetCharSizesInSubPixels17 = 0x192b34, kAfterFontSetCursorAtSubPixel20 = 0x192b44, kAfterFontSpritePrintCentered11 = 0x192b68, kAfterTimerGetFieldCount5 = 0x192b70, kAfterPlayShellSFXSound15 = 0x192b90, kAfterPlayShellSFXSound16 = 0x192bbc, kAfterSetSliderPositions4 = 0x192be8, kAfterHierSetSwitch25 = 0x192c04, kAfterTimerGetFieldCount6 = 0x192c1c, kAfterFontSetColor19 = 0x192c48, kAfterFontSetCharSizesInSubPixels18 = 0x192cac, kAfterFontSetCursorAtSubPixel21 = 0x192cbc, kAfterFontSetColor20 = 0x192cd0, kAfterFontSetCharSizesInSubPixels19 = 0x192ce8, kAfterFontSetCursorAtSubPixel22 = 0x192cf8, kAfterFontSpritePrintCentered12 = 0x192d08, kAfterFontSetColor21 = 0x192d24, kAfterFontSetCharSizesInSubPixels20 = 0x192d64, kAfterFontSetCursorAtSubPixel23 = 0x192d74, kAfterFontSpritePrintCentered13 = 0x192d8c, kAfterFontSpritePrintCentered14 = 0x192d9c, kAfterFontSetColor22 = 0x192de0, kAfterFontSetCharSizesInSubPixels21 = 0x192e24, kAfterFontSetCursorAtSubPixel24 = 0x192e38, kAfterFontSpritePrintCentered15 = 0x192e54, kAfterSetSliderPositions5 = 0x192e88, kAfterHierSetSwitch26 = 0x192eec, kAfterFontSetColor23 = 0x192f04, kAfterFontSetCharSizesInSubPixels22 = 0x192f5c, kAfterFontSetCursorAtSubPixel25 = 0x192f6c, kAfterFontSpritePrintCentered16 = 0x192f78, kAfterFontSetColor24 = 0x192f94, kAfterFontSetCharSizesInSubPixels23 = 0x192fac, kAfterFontSetCursorAtSubPixel26 = 0x192fc0, kAfterFontSpritePrint5 = 0x192fcc, kAfterBlankSliders4 = 0x192fd4, kAfterTimerGetFieldCount7 = 0x192fec, kAfterInputGetPlayerPad9 = 0x193020, kAfterInputGetShellAnalogInput5 = 0x19302c, kAfterInputGetPlayerPad10 = 0x19303c, kAfterInputGetPadButtons5 = 0x193044, kAfterInputGetPlayerPad11 = 0x193088, kAfterInputGetShellAnalogInput6 = 0x193094, kAfterInputGetPlayerPad12 = 0x1930a4, kAfterInputGetPadButtons6 = 0x1930ac, kAfterTimerGetFieldCount8 = 0x193190, kAfterViewSetAmbient5 = 0x1931c0, kAfterSetSliderPositions6 = 0x1931c8, kAfterTimerGetFieldCount9 = 0x1931d0, kAfterPlayShellSFXSound17 = 0x1931f0, kAfterPlayShellSFXSound18 = 0x193220, kAfterSetSliderPositions7 = 0x19322c, kAfterHierSetSwitch27 = 0x193250, kAfterTimerGetFieldCount10 = 0x19326c, kLoopMainLine = 0x1917e8, kLoopMainLinesToPlayShellSFXSound = 0x191b48, kLoopVolumeToFontSetColor = 0x1920c8, kLoopSettingsToFontSetColor = 0x1922d8, kLoopControlLine = 0x192678, kLoopControlsToFontSetColor = 0x192768, kLoopBrightnessToFontSetColor = 0x192d10, kLoopBrightnessToFontSetColor2 = 0x192dd0, kNoPads = 0x191280, kInput = 0x191284, kPendingReadStillProcessingXMainOptions = 0x1912a8, kWait = 0x1912c8, kPendingReadAmbR = 0x1912f0, kPendingReadStillProcessingXControls = 0x191378, kPendingReadStillProcessingXBrightness = 0x19137c, kPendingWriteDownBtn = 0x1913d0, kClearDown = 0x191438, kClearButtons = 0x19143c, kText = 0x19145c, kTextToOffsetButtonLegend = 0x191540, kTextToOffsetButtonLegend2 = 0x191554, kTextToOffsetButtonLegend3 = 0x191574, kTextToFontSetColor2 = 0x191590, kTextWriteOptionsMainLine = 0x1915c4, kTextReadDownBtn = 0x1915e8, kTextWriteOptionsMainLine2 = 0x191608, kTextReadShell = 0x19160c, kTextToHierSetSwitch = 0x191628, kTextReadShell2 = 0x19167c, kTextReadShell3 = 0x19169c, kMainLinesToFontSetCursorAtSubPixel = 0x191864, kMainLinesToFontSetCursorAtSubPixel2 = 0x191880, kMainLinesToFontSpritePrint = 0x19188c, kMainLinesMath = 0x1918a8, kMainLinesToFontSetColor = 0x191910, kMainLinesToFontSetCursorAtSubPixel3 = 0x191990, kMainLinesToFontSetCursorAtSubPixel4 = 0x1919ac, kMainLinesToFontSpritePrint2 = 0x1919b8, kMainLinesMath2 = 0x1919d4, kMainLinesStep = 0x191a38, kMainLinesWriteUiDifficulty = 0x191b20, kMainLinesWriteUiDifficulty2 = 0x191b30, kMainLinesReadShell = 0x191b38, kMainLinesReadLeftBtn = 0x191b58, kMainLinesWriteUiDifficulty3 = 0x191b7c, kMainLinesWriteUiDifficulty4 = 0x191b8c, kMainLinesReadShell2 = 0x191b94, kMainLinesReadRightBtn = 0x191ba8, kMainInput = 0x191bc8, kMainInputReadRightBtn = 0x191c0c, kMainInputWriteUiMono = 0x191c2c, kMainInputWriteUiMono2 = 0x191c3c, kMainInputReadShell = 0x191c44, kMainInputReadShell2 = 0x191c64, kMainInputToInputGetPlayerPad = 0x191cbc, kMainInputToInputGetPlayerPad2 = 0x191ce8, kMainInputMath = 0x191d20, kMainInputMath2 = 0x191d4c, kMainInputMath3 = 0x191d50, kMainInputReadUiSFXVolume = 0x191d80, kMainInputReadUiSFXVolume2 = 0x191d84, kMainInputWriteUiSFXVolume = 0x191db0, kMainInputReadOptionsMainLine = 0x191dc4, kMainInputReadOptionsMainLine2 = 0x191dc8, kMainInputReadShell3 = 0x191dd4, kMainInputToInputGetPlayerPad3 = 0x191e2c, kMainInputToInputGetPlayerPad4 = 0x191e58, kMainInputMath4 = 0x191e90, kMainInputMath5 = 0x191ebc, kMainInputMath6 = 0x191ec0, kMainInputReadUiMusicVolume = 0x191ef0, kMainInputReadUiMusicVolume2 = 0x191ef4, kVolume = 0x191f20, kVolumeReadRightBtn = 0x191f38, kVolumeWriteOptionsSubScreen = 0x191f58, kVolumeReadOptionsMainLine2 = 0x191f7c, kVolumeReadXBtn = 0x191f80, kVolumeReadXBtn2 = 0x191f84, kVolumeReadXBtn3 = 0x19201c, kVolumeReadXBtn4 = 0x192020, kSettingsToFontSetColor = 0x192128, kSettingsToFontSetCursorAtSubPixel = 0x19217c, kSettingsToFontSetColor2 = 0x192244, kSettingsToFontSetCursorAtSubPixel2 = 0x1922a4, kSettingsToFontSetColor3 = 0x192338, kSettingsToFontSetCursorAtSubPixel3 = 0x19238c, kMainBack = 0x192424, kMainBackToTimerGetFieldCount = 0x1924f4, kMainBackReadSquareBtn = 0x192504, kControls = 0x19253c, kControlsToFontSetColor = 0x19269c, kControlsMath = 0x1926b0, kControlsToFontSpritePrintCentered = 0x19271c, kControlsStep = 0x192730, kControlsToFontSetColor2 = 0x192788, kControlsStep2 = 0x19279c, kControlsReadShell2 = 0x192838, kControlsReadUpBtn = 0x19284c, kControlsReadShell3 = 0x19286c, kControlsToPlayShellSFXSound = 0x19287c, kControlsReadLeftBtn = 0x1928ac, kControlsReadRightBtn = 0x1928e4, kControlsStep3 = 0x192908, kControlsTest = 0x192914, kControlsReadShell4 = 0x19291c, kControlsReadShell5 = 0x192928, kControlsReadShell6 = 0x192930, kControlsReadCircleBtn = 0x19296c, kControlsReadShell7 = 0x192998, kControlsReadShell8 = 0x1929a0, kControlsReadXBtn = 0x1929c4, kControlsReadTriangleBtn = 0x192a58, kControlsReadSquareBtn = 0x192b98, kControlsWriteFlashEnable = 0x192c08, kBrightness = 0x192c14, kBrightnessToFontSpritePrintCentered = 0x192d94, kBrightnessStep = 0x192da0, kBrightnessReadUiAmbient = 0x192e90, kBrightnessToInputGetPlayerPad = 0x193054, kBrightnessToInputGetPlayerPad2 = 0x193080, kBrightnessMath = 0x1930b8, kBrightnessStep2 = 0x1930e8, kBrightnessMath2 = 0x1930ec, kBrightnessMath3 = 0x1930f0, kBrightnessWriteUiAmbient = 0x193120, kBrightnessWriteUiAmbient2 = 0x193124, kBrightnessReadXBtn = 0x193164, kBrightnessReadXBtn2 = 0x193178, kBrightnessWriteFlashEnable = 0x19317c, kBrightnessReadTriangleBtn = 0x19319c, kBrightnessWriteFlashEnable2 = 0x1931f4, kBrightnessReadSquareBtn = 0x193200, kBrightnessWriteFlashEnable3 = 0x193258, kBrightnessToTimerGetFieldCount2 = 0x193264, kBrightnessWriteDisplayResetValues = 0x19329c, kRestoreRa = 0x1932a8, kRestore = 0x1932ac
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kNoPads:
+        goto noPads;
+    case kInput:
+        goto input;
+    case kAfterUiGetInput:
+        goto afterUiGetInput;
+    case kAfterBlankSliders1:
+        goto afterBlankSliders1;
+    case kPendingReadStillProcessingXMainOptions:
+        goto pendingReadStillProcessingXMainOptions;
+    case kWait:
+        goto wait;
+    case kAfterTimerGetFieldCount1:
+        goto afterTimerGetFieldCount1;
+    case kPendingReadAmbR:
+        goto pendingReadAmbR;
+    case kAfterViewSetAmbient1:
+        goto afterViewSetAmbient1;
+    case kAfterBlankSliders2:
+        goto afterBlankSliders2;
+    case kAfterSetPov:
+        goto afterSetPov;
+    case kPendingReadStillProcessingXControls:
+        goto pendingReadStillProcessingXControls;
+    case kPendingReadStillProcessingXBrightness:
+        goto pendingReadStillProcessingXBrightness;
+    case kAfterSetSliderPositions1:
+        goto afterSetSliderPositions1;
+    case kAfterViewSetAmbient2:
+        goto afterViewSetAmbient2;
+    case kPendingWriteDownBtn:
+        goto pendingWriteDownBtn;
+    case kAfterPlayShellSFXSound1:
+        goto afterPlayShellSFXSound1;
+    case kAfterViewSetAmbient3:
+        goto afterViewSetAmbient3;
+    case kClearDown:
+        goto clearDown;
+    case kClearButtons:
+        goto clearButtons;
+    case kText:
+        goto text;
+    case kAfterFontSetColor1:
+        goto afterFontSetColor1;
+    case kAfterFontSetCharSizesInSubPixels1:
+        goto afterFontSetCharSizesInSubPixels1;
+    case kAfterFontSetCursorAtSubPixel1:
+        goto afterFontSetCursorAtSubPixel1;
+    case kAfterHierSetSwitch1:
+        goto afterHierSetSwitch1;
+    case kAfterHierSetSwitch2:
+        goto afterHierSetSwitch2;
+    case kAfterOffsetButtonLegend1:
+        goto afterOffsetButtonLegend1;
+    case kTextToOffsetButtonLegend:
+        goto textToOffsetButtonLegend;
+    case kAfterOffsetButtonLegend2:
+        goto afterOffsetButtonLegend2;
+    case kTextToOffsetButtonLegend2:
+        goto textToOffsetButtonLegend2;
+    case kAfterOffsetButtonLegend3:
+        goto afterOffsetButtonLegend3;
+    case kTextToOffsetButtonLegend3:
+        goto textToOffsetButtonLegend3;
+    case kAfterOffsetButtonLegend4:
+        goto afterOffsetButtonLegend4;
+    case kTextToFontSetColor2:
+        goto textToFontSetColor2;
+    case kAfterFontSetColor2:
+        goto afterFontSetColor2;
+    case kTextWriteOptionsMainLine:
+        goto textWriteOptionsMainLine;
+    case kAfterPlayShellSFXSound2:
+        goto afterPlayShellSFXSound2;
+    case kTextReadDownBtn:
+        goto textReadDownBtn;
+    case kTextWriteOptionsMainLine2:
+        goto textWriteOptionsMainLine2;
+    case kTextReadShell:
+        goto textReadShell;
+    case kAfterPlayShellSFXSound3:
+        goto afterPlayShellSFXSound3;
+    case kTextToHierSetSwitch:
+        goto textToHierSetSwitch;
+    case kAfterHierSetSwitch3:
+        goto afterHierSetSwitch3;
+    case kAfterHierSetSwitch4:
+        goto afterHierSetSwitch4;
+    case kAfterHierSetSwitch5:
+        goto afterHierSetSwitch5;
+    case kAfterHierSetSwitch6:
+        goto afterHierSetSwitch6;
+    case kTextReadShell2:
+        goto textReadShell2;
+    case kAfterHierSetSwitch7:
+        goto afterHierSetSwitch7;
+    case kTextReadShell3:
+        goto textReadShell3;
+    case kAfterHierSetSwitch8:
+        goto afterHierSetSwitch8;
+    case kAfterUnBlankSliders:
+        goto afterUnBlankSliders;
+    case kAfterFontSetColor3:
+        goto afterFontSetColor3;
+    case kAfterFontSetCharSizesInSubPixels2:
+        goto afterFontSetCharSizesInSubPixels2;
+    case kAfterFontSetCursorAtSubPixel2:
+        goto afterFontSetCursorAtSubPixel2;
+    case kAfterFontSpritePrintCentered1:
+        goto afterFontSpritePrintCentered1;
+    case kLoopMainLine:
+        goto loopMainLine;
+    case kAfterFontSetColor4:
+        goto afterFontSetColor4;
+    case kAfterFontSetCharSizesInSubPixels3:
+        goto afterFontSetCharSizesInSubPixels3;
+    case kAfterFontSetCursorAtSubPixel3:
+        goto afterFontSetCursorAtSubPixel3;
+    case kMainLinesToFontSetCursorAtSubPixel:
+        goto mainLinesToFontSetCursorAtSubPixel;
+    case kAfterFontSetCursorAtSubPixel4:
+        goto afterFontSetCursorAtSubPixel4;
+    case kMainLinesToFontSetCursorAtSubPixel2:
+        goto mainLinesToFontSetCursorAtSubPixel2;
+    case kAfterFontSetCursorAtSubPixel5:
+        goto afterFontSetCursorAtSubPixel5;
+    case kMainLinesToFontSpritePrint:
+        goto mainLinesToFontSpritePrint;
+    case kAfterFontSpritePrint1:
+        goto afterFontSpritePrint1;
+    case kMainLinesMath:
+        goto mainLinesMath;
+    case kAfterFontSetCharSizesInSubPixels4:
+        goto afterFontSetCharSizesInSubPixels4;
+    case kAfterFontSetCursorAtSubPixel6:
+        goto afterFontSetCursorAtSubPixel6;
+    case kAfterFontSpritePrintCentered2:
+        goto afterFontSpritePrintCentered2;
+    case kMainLinesToFontSetColor:
+        goto mainLinesToFontSetColor;
+    case kAfterFontSetColor5:
+        goto afterFontSetColor5;
+    case kAfterFontSetCharSizesInSubPixels5:
+        goto afterFontSetCharSizesInSubPixels5;
+    case kAfterFontSetCursorAtSubPixel7:
+        goto afterFontSetCursorAtSubPixel7;
+    case kAfterFontSetCursorAtSubPixel8:
+        goto afterFontSetCursorAtSubPixel8;
+    case kMainLinesToFontSetCursorAtSubPixel3:
+        goto mainLinesToFontSetCursorAtSubPixel3;
+    case kAfterFontSetCursorAtSubPixel9:
+        goto afterFontSetCursorAtSubPixel9;
+    case kMainLinesToFontSetCursorAtSubPixel4:
+        goto mainLinesToFontSetCursorAtSubPixel4;
+    case kAfterFontSetCursorAtSubPixel10:
+        goto afterFontSetCursorAtSubPixel10;
+    case kMainLinesToFontSpritePrint2:
+        goto mainLinesToFontSpritePrint2;
+    case kAfterFontSpritePrint2:
+        goto afterFontSpritePrint2;
+    case kMainLinesMath2:
+        goto mainLinesMath2;
+    case kAfterFontSetCharSizesInSubPixels6:
+        goto afterFontSetCharSizesInSubPixels6;
+    case kAfterFontSetCursorAtSubPixel11:
+        goto afterFontSetCursorAtSubPixel11;
+    case kAfterFontSpritePrintCentered3:
+        goto afterFontSpritePrintCentered3;
+    case kMainLinesStep:
+        goto mainLinesStep;
+    case kAfterFontSetColor6:
+        goto afterFontSetColor6;
+    case kAfterFontSetCharSizesInSubPixels7:
+        goto afterFontSetCharSizesInSubPixels7;
+    case kAfterFontSetCursorAtSubPixel12:
+        goto afterFontSetCursorAtSubPixel12;
+    case kAfterFontSpritePrint3:
+        goto afterFontSpritePrint3;
+    case kAfterFontSetCursorAtSubPixel13:
+        goto afterFontSetCursorAtSubPixel13;
+    case kAfterFontSpritePrint4:
+        goto afterFontSpritePrint4;
+    case kMainLinesWriteUiDifficulty:
+        goto mainLinesWriteUiDifficulty;
+    case kMainLinesWriteUiDifficulty2:
+        goto mainLinesWriteUiDifficulty2;
+    case kMainLinesReadShell:
+        goto mainLinesReadShell;
+    case kLoopMainLinesToPlayShellSFXSound:
+        goto loopMainLinesToPlayShellSFXSound;
+    case kAfterPlayShellSFXSound4:
+        goto afterPlayShellSFXSound4;
+    case kMainLinesReadLeftBtn:
+        goto mainLinesReadLeftBtn;
+    case kMainLinesWriteUiDifficulty3:
+        goto mainLinesWriteUiDifficulty3;
+    case kMainLinesWriteUiDifficulty4:
+        goto mainLinesWriteUiDifficulty4;
+    case kMainLinesReadShell2:
+        goto mainLinesReadShell2;
+    case kMainLinesReadRightBtn:
+        goto mainLinesReadRightBtn;
+    case kMainInput:
+        goto mainInput;
+    case kAfterPlayShellSFXSound5:
+        goto afterPlayShellSFXSound5;
+    case kAfterHierSetSwitch9:
+        goto afterHierSetSwitch9;
+    case kMainInputReadRightBtn:
+        goto mainInputReadRightBtn;
+    case kMainInputWriteUiMono:
+        goto mainInputWriteUiMono;
+    case kMainInputWriteUiMono2:
+        goto mainInputWriteUiMono2;
+    case kMainInputReadShell:
+        goto mainInputReadShell;
+    case kAfterPlayLeftOrRightSound:
+        goto afterPlayLeftOrRightSound;
+    case kMainInputReadShell2:
+        goto mainInputReadShell2;
+    case kAfterHierSetSwitch10:
+        goto afterHierSetSwitch10;
+    case kAfterInputGetPlayerPad1:
+        goto afterInputGetPlayerPad1;
+    case kAfterInputGetShellAnalogInput1:
+        goto afterInputGetShellAnalogInput1;
+    case kAfterInputGetPlayerPad2:
+        goto afterInputGetPlayerPad2;
+    case kAfterInputGetPadButtons1:
+        goto afterInputGetPadButtons1;
+    case kMainInputToInputGetPlayerPad:
+        goto mainInputToInputGetPlayerPad;
+    case kMainInputToInputGetPlayerPad2:
+        goto mainInputToInputGetPlayerPad2;
+    case kAfterInputGetPlayerPad3:
+        goto afterInputGetPlayerPad3;
+    case kAfterInputGetShellAnalogInput2:
+        goto afterInputGetShellAnalogInput2;
+    case kAfterInputGetPlayerPad4:
+        goto afterInputGetPlayerPad4;
+    case kAfterInputGetPadButtons2:
+        goto afterInputGetPadButtons2;
+    case kMainInputMath:
+        goto mainInputMath;
+    case kMainInputMath2:
+        goto mainInputMath2;
+    case kMainInputMath3:
+        goto mainInputMath3;
+    case kMainInputReadUiSFXVolume:
+        goto mainInputReadUiSFXVolume;
+    case kMainInputReadUiSFXVolume2:
+        goto mainInputReadUiSFXVolume2;
+    case kMainInputWriteUiSFXVolume:
+        goto mainInputWriteUiSFXVolume;
+    case kMainInputReadOptionsMainLine:
+        goto mainInputReadOptionsMainLine;
+    case kMainInputReadOptionsMainLine2:
+        goto mainInputReadOptionsMainLine2;
+    case kMainInputReadShell3:
+        goto mainInputReadShell3;
+    case kAfterHierSetSwitch11:
+        goto afterHierSetSwitch11;
+    case kAfterInputGetPlayerPad5:
+        goto afterInputGetPlayerPad5;
+    case kAfterInputGetShellAnalogInput3:
+        goto afterInputGetShellAnalogInput3;
+    case kAfterInputGetPlayerPad6:
+        goto afterInputGetPlayerPad6;
+    case kAfterInputGetPadButtons3:
+        goto afterInputGetPadButtons3;
+    case kMainInputToInputGetPlayerPad3:
+        goto mainInputToInputGetPlayerPad3;
+    case kMainInputToInputGetPlayerPad4:
+        goto mainInputToInputGetPlayerPad4;
+    case kAfterInputGetPlayerPad7:
+        goto afterInputGetPlayerPad7;
+    case kAfterInputGetShellAnalogInput4:
+        goto afterInputGetShellAnalogInput4;
+    case kAfterInputGetPlayerPad8:
+        goto afterInputGetPlayerPad8;
+    case kAfterInputGetPadButtons4:
+        goto afterInputGetPadButtons4;
+    case kMainInputMath4:
+        goto mainInputMath4;
+    case kMainInputMath5:
+        goto mainInputMath5;
+    case kMainInputMath6:
+        goto mainInputMath6;
+    case kMainInputReadUiMusicVolume:
+        goto mainInputReadUiMusicVolume;
+    case kMainInputReadUiMusicVolume2:
+        goto mainInputReadUiMusicVolume2;
+    case kVolume:
+        goto volume;
+    case kVolumeReadRightBtn:
+        goto volumeReadRightBtn;
+    case kVolumeWriteOptionsSubScreen:
+        goto volumeWriteOptionsSubScreen;
+    case kAfterPlayShellSFXSound6:
+        goto afterPlayShellSFXSound6;
+    case kAfterTimerGetFieldCount2:
+        goto afterTimerGetFieldCount2;
+    case kVolumeReadOptionsMainLine2:
+        goto volumeReadOptionsMainLine2;
+    case kVolumeReadXBtn:
+        goto volumeReadXBtn;
+    case kVolumeReadXBtn2:
+        goto volumeReadXBtn2;
+    case kAfterPlayShellSFXSound7:
+        goto afterPlayShellSFXSound7;
+    case kAfterHierSetSwitch12:
+        goto afterHierSetSwitch12;
+    case kAfterHierSetSwitch13:
+        goto afterHierSetSwitch13;
+    case kAfterHierSetSwitch14:
+        goto afterHierSetSwitch14;
+    case kAfterHierSetSwitch15:
+        goto afterHierSetSwitch15;
+    case kAfterHierSetSwitch16:
+        goto afterHierSetSwitch16;
+    case kVolumeReadXBtn3:
+        goto volumeReadXBtn3;
+    case kVolumeReadXBtn4:
+        goto volumeReadXBtn4;
+    case kAfterPlayShellSFXSound8:
+        goto afterPlayShellSFXSound8;
+    case kAfterHierSetSwitch17:
+        goto afterHierSetSwitch17;
+    case kAfterHierSetSwitch18:
+        goto afterHierSetSwitch18;
+    case kAfterHierSetSwitch19:
+        goto afterHierSetSwitch19;
+    case kAfterHierSetSwitch20:
+        goto afterHierSetSwitch20;
+    case kAfterHierSetSwitch21:
+        goto afterHierSetSwitch21;
+    case kLoopVolumeToFontSetColor:
+        goto loopVolumeToFontSetColor;
+    case kAfterFontSetColor7:
+        goto afterFontSetColor7;
+    case kAfterFontSetCharSizesInSubPixels8:
+        goto afterFontSetCharSizesInSubPixels8;
+    case kSettingsToFontSetColor:
+        goto settingsToFontSetColor;
+    case kAfterFontSetColor8:
+        goto afterFontSetColor8;
+    case kAfterFontSetCharSizesInSubPixels9:
+        goto afterFontSetCharSizesInSubPixels9;
+    case kSettingsToFontSetCursorAtSubPixel:
+        goto settingsToFontSetCursorAtSubPixel;
+    case kAfterFontSetCursorAtSubPixel14:
+        goto afterFontSetCursorAtSubPixel14;
+    case kAfterFontSpritePrintCentered4:
+        goto afterFontSpritePrintCentered4;
+    case kAfterFontSetColor9:
+        goto afterFontSetColor9;
+    case kAfterFontSetCharSizesInSubPixels10:
+        goto afterFontSetCharSizesInSubPixels10;
+    case kSettingsToFontSetColor2:
+        goto settingsToFontSetColor2;
+    case kAfterFontSetColor10:
+        goto afterFontSetColor10;
+    case kAfterFontSetCharSizesInSubPixels11:
+        goto afterFontSetCharSizesInSubPixels11;
+    case kSettingsToFontSetCursorAtSubPixel2:
+        goto settingsToFontSetCursorAtSubPixel2;
+    case kAfterFontSetCursorAtSubPixel15:
+        goto afterFontSetCursorAtSubPixel15;
+    case kAfterFontSpritePrintCentered5:
+        goto afterFontSpritePrintCentered5;
+    case kLoopSettingsToFontSetColor:
+        goto loopSettingsToFontSetColor;
+    case kAfterFontSetColor11:
+        goto afterFontSetColor11;
+    case kAfterFontSetCharSizesInSubPixels12:
+        goto afterFontSetCharSizesInSubPixels12;
+    case kSettingsToFontSetColor3:
+        goto settingsToFontSetColor3;
+    case kAfterFontSetColor12:
+        goto afterFontSetColor12;
+    case kAfterFontSetCharSizesInSubPixels13:
+        goto afterFontSetCharSizesInSubPixels13;
+    case kSettingsToFontSetCursorAtSubPixel3:
+        goto settingsToFontSetCursorAtSubPixel3;
+    case kAfterFontSetCursorAtSubPixel16:
+        goto afterFontSetCursorAtSubPixel16;
+    case kAfterFontSpritePrintCentered6:
+        goto afterFontSpritePrintCentered6;
+    case kAfterPlayShellSFXSound9:
+        goto afterPlayShellSFXSound9;
+    case kAfterAcceptOptionsSettings:
+        goto afterAcceptOptionsSettings;
+    case kMainBack:
+        goto mainBack;
+    case kAfterPlayShellSFXSound10:
+        goto afterPlayShellSFXSound10;
+    case kAfterSetSliderPositions2:
+        goto afterSetSliderPositions2;
+    case kAfterViewSetAmbient4:
+        goto afterViewSetAmbient4;
+    case kMainBackToTimerGetFieldCount:
+        goto mainBackToTimerGetFieldCount;
+    case kAfterTimerGetFieldCount3:
+        goto afterTimerGetFieldCount3;
+    case kMainBackReadSquareBtn:
+        goto mainBackReadSquareBtn;
+    case kAfterSetSliderPositions3:
+        goto afterSetSliderPositions3;
+    case kControls:
+        goto controls;
+    case kAfterBlankSliders3:
+        goto afterBlankSliders3;
+    case kAfterFontSetColor13:
+        goto afterFontSetColor13;
+    case kAfterFontSetCharSizesInSubPixels14:
+        goto afterFontSetCharSizesInSubPixels14;
+    case kAfterFontSetCursorAtSubPixel17:
+        goto afterFontSetCursorAtSubPixel17;
+    case kAfterFontSpritePrintCentered7:
+        goto afterFontSpritePrintCentered7;
+    case kLoopControlLine:
+        goto loopControlLine;
+    case kAfterFontSetColor14:
+        goto afterFontSetColor14;
+    case kControlsToFontSetColor:
+        goto controlsToFontSetColor;
+    case kAfterFontSetColor15:
+        goto afterFontSetColor15;
+    case kControlsMath:
+        goto controlsMath;
+    case kAfterFontSetCharSizesInSubPixels15:
+        goto afterFontSetCharSizesInSubPixels15;
+    case kAfterFontSetCursorAtSubPixel18:
+        goto afterFontSetCursorAtSubPixel18;
+    case kAfterFontSpritePrintCentered8:
+        goto afterFontSpritePrintCentered8;
+    case kControlsToFontSpritePrintCentered:
+        goto controlsToFontSpritePrintCentered;
+    case kAfterFontSpritePrintCentered9:
+        goto afterFontSpritePrintCentered9;
+    case kControlsStep:
+        goto controlsStep;
+    case kLoopControlsToFontSetColor:
+        goto loopControlsToFontSetColor;
+    case kAfterFontSetColor16:
+        goto afterFontSetColor16;
+    case kControlsToFontSetColor2:
+        goto controlsToFontSetColor2;
+    case kAfterFontSetColor17:
+        goto afterFontSetColor17;
+    case kControlsStep2:
+        goto controlsStep2;
+    case kAfterFontSetCharSizesInSubPixels16:
+        goto afterFontSetCharSizesInSubPixels16;
+    case kAfterFontSetCursorAtSubPixel19:
+        goto afterFontSetCursorAtSubPixel19;
+    case kAfterFontSpritePrintCentered10:
+        goto afterFontSpritePrintCentered10;
+    case kControlsReadShell2:
+        goto controlsReadShell2;
+    case kControlsReadUpBtn:
+        goto controlsReadUpBtn;
+    case kControlsReadShell3:
+        goto controlsReadShell3;
+    case kControlsToPlayShellSFXSound:
+        goto controlsToPlayShellSFXSound;
+    case kAfterPlayShellSFXSound11:
+        goto afterPlayShellSFXSound11;
+    case kAfterHierSetSwitch22:
+        goto afterHierSetSwitch22;
+    case kControlsReadLeftBtn:
+        goto controlsReadLeftBtn;
+    case kControlsReadRightBtn:
+        goto controlsReadRightBtn;
+    case kControlsStep3:
+        goto controlsStep3;
+    case kControlsTest:
+        goto controlsTest;
+    case kControlsReadShell4:
+        goto controlsReadShell4;
+    case kControlsReadShell5:
+        goto controlsReadShell5;
+    case kControlsReadShell6:
+        goto controlsReadShell6;
+    case kAfterHierSetSwitch23:
+        goto afterHierSetSwitch23;
+    case kAfterPlayShellSFXSound12:
+        goto afterPlayShellSFXSound12;
+    case kControlsReadCircleBtn:
+        goto controlsReadCircleBtn;
+    case kControlsReadShell7:
+        goto controlsReadShell7;
+    case kControlsReadShell8:
+        goto controlsReadShell8;
+    case kAfterPlayShellSFXSound13:
+        goto afterPlayShellSFXSound13;
+    case kControlsReadXBtn:
+        goto controlsReadXBtn;
+    case kAfterPlayShellSFXSound14:
+        goto afterPlayShellSFXSound14;
+    case kAfterTimerGetFieldCount4:
+        goto afterTimerGetFieldCount4;
+    case kControlsReadTriangleBtn:
+        goto controlsReadTriangleBtn;
+    case kAfterHierSetSwitch24:
+        goto afterHierSetSwitch24;
+    case kAfterFontSetColor18:
+        goto afterFontSetColor18;
+    case kAfterFontSetCharSizesInSubPixels17:
+        goto afterFontSetCharSizesInSubPixels17;
+    case kAfterFontSetCursorAtSubPixel20:
+        goto afterFontSetCursorAtSubPixel20;
+    case kAfterFontSpritePrintCentered11:
+        goto afterFontSpritePrintCentered11;
+    case kAfterTimerGetFieldCount5:
+        goto afterTimerGetFieldCount5;
+    case kAfterPlayShellSFXSound15:
+        goto afterPlayShellSFXSound15;
+    case kControlsReadSquareBtn:
+        goto controlsReadSquareBtn;
+    case kAfterPlayShellSFXSound16:
+        goto afterPlayShellSFXSound16;
+    case kAfterSetSliderPositions4:
+        goto afterSetSliderPositions4;
+    case kAfterHierSetSwitch25:
+        goto afterHierSetSwitch25;
+    case kControlsWriteFlashEnable:
+        goto controlsWriteFlashEnable;
+    case kBrightness:
+        goto brightness;
+    case kAfterTimerGetFieldCount6:
+        goto afterTimerGetFieldCount6;
+    case kAfterFontSetColor19:
+        goto afterFontSetColor19;
+    case kAfterFontSetCharSizesInSubPixels18:
+        goto afterFontSetCharSizesInSubPixels18;
+    case kAfterFontSetCursorAtSubPixel21:
+        goto afterFontSetCursorAtSubPixel21;
+    case kAfterFontSetColor20:
+        goto afterFontSetColor20;
+    case kAfterFontSetCharSizesInSubPixels19:
+        goto afterFontSetCharSizesInSubPixels19;
+    case kAfterFontSetCursorAtSubPixel22:
+        goto afterFontSetCursorAtSubPixel22;
+    case kAfterFontSpritePrintCentered12:
+        goto afterFontSpritePrintCentered12;
+    case kLoopBrightnessToFontSetColor:
+        goto loopBrightnessToFontSetColor;
+    case kAfterFontSetColor21:
+        goto afterFontSetColor21;
+    case kAfterFontSetCharSizesInSubPixels20:
+        goto afterFontSetCharSizesInSubPixels20;
+    case kAfterFontSetCursorAtSubPixel23:
+        goto afterFontSetCursorAtSubPixel23;
+    case kAfterFontSpritePrintCentered13:
+        goto afterFontSpritePrintCentered13;
+    case kBrightnessToFontSpritePrintCentered:
+        goto brightnessToFontSpritePrintCentered;
+    case kAfterFontSpritePrintCentered14:
+        goto afterFontSpritePrintCentered14;
+    case kBrightnessStep:
+        goto brightnessStep;
+    case kLoopBrightnessToFontSetColor2:
+        goto loopBrightnessToFontSetColor2;
+    case kAfterFontSetColor22:
+        goto afterFontSetColor22;
+    case kAfterFontSetCharSizesInSubPixels21:
+        goto afterFontSetCharSizesInSubPixels21;
+    case kAfterFontSetCursorAtSubPixel24:
+        goto afterFontSetCursorAtSubPixel24;
+    case kAfterFontSpritePrintCentered15:
+        goto afterFontSpritePrintCentered15;
+    case kAfterSetSliderPositions5:
+        goto afterSetSliderPositions5;
+    case kBrightnessReadUiAmbient:
+        goto brightnessReadUiAmbient;
+    case kAfterHierSetSwitch26:
+        goto afterHierSetSwitch26;
+    case kAfterFontSetColor23:
+        goto afterFontSetColor23;
+    case kAfterFontSetCharSizesInSubPixels22:
+        goto afterFontSetCharSizesInSubPixels22;
+    case kAfterFontSetCursorAtSubPixel25:
+        goto afterFontSetCursorAtSubPixel25;
+    case kAfterFontSpritePrintCentered16:
+        goto afterFontSpritePrintCentered16;
+    case kAfterFontSetColor24:
+        goto afterFontSetColor24;
+    case kAfterFontSetCharSizesInSubPixels23:
+        goto afterFontSetCharSizesInSubPixels23;
+    case kAfterFontSetCursorAtSubPixel26:
+        goto afterFontSetCursorAtSubPixel26;
+    case kAfterFontSpritePrint5:
+        goto afterFontSpritePrint5;
+    case kAfterBlankSliders4:
+        goto afterBlankSliders4;
+    case kAfterTimerGetFieldCount7:
+        goto afterTimerGetFieldCount7;
+    case kAfterInputGetPlayerPad9:
+        goto afterInputGetPlayerPad9;
+    case kAfterInputGetShellAnalogInput5:
+        goto afterInputGetShellAnalogInput5;
+    case kAfterInputGetPlayerPad10:
+        goto afterInputGetPlayerPad10;
+    case kAfterInputGetPadButtons5:
+        goto afterInputGetPadButtons5;
+    case kBrightnessToInputGetPlayerPad:
+        goto brightnessToInputGetPlayerPad;
+    case kBrightnessToInputGetPlayerPad2:
+        goto brightnessToInputGetPlayerPad2;
+    case kAfterInputGetPlayerPad11:
+        goto afterInputGetPlayerPad11;
+    case kAfterInputGetShellAnalogInput6:
+        goto afterInputGetShellAnalogInput6;
+    case kAfterInputGetPlayerPad12:
+        goto afterInputGetPlayerPad12;
+    case kAfterInputGetPadButtons6:
+        goto afterInputGetPadButtons6;
+    case kBrightnessMath:
+        goto brightnessMath;
+    case kBrightnessStep2:
+        goto brightnessStep2;
+    case kBrightnessMath2:
+        goto brightnessMath2;
+    case kBrightnessMath3:
+        goto brightnessMath3;
+    case kBrightnessWriteUiAmbient:
+        goto brightnessWriteUiAmbient;
+    case kBrightnessWriteUiAmbient2:
+        goto brightnessWriteUiAmbient2;
+    case kBrightnessReadXBtn:
+        goto brightnessReadXBtn;
+    case kBrightnessReadXBtn2:
+        goto brightnessReadXBtn2;
+    case kBrightnessWriteFlashEnable:
+        goto brightnessWriteFlashEnable;
+    case kAfterTimerGetFieldCount8:
+        goto afterTimerGetFieldCount8;
+    case kBrightnessReadTriangleBtn:
+        goto brightnessReadTriangleBtn;
+    case kAfterViewSetAmbient5:
+        goto afterViewSetAmbient5;
+    case kAfterSetSliderPositions6:
+        goto afterSetSliderPositions6;
+    case kAfterTimerGetFieldCount9:
+        goto afterTimerGetFieldCount9;
+    case kAfterPlayShellSFXSound17:
+        goto afterPlayShellSFXSound17;
+    case kBrightnessWriteFlashEnable2:
+        goto brightnessWriteFlashEnable2;
+    case kBrightnessReadSquareBtn:
+        goto brightnessReadSquareBtn;
+    case kAfterPlayShellSFXSound18:
+        goto afterPlayShellSFXSound18;
+    case kAfterSetSliderPositions7:
+        goto afterSetSliderPositions7;
+    case kAfterHierSetSwitch27:
+        goto afterHierSetSwitch27;
+    case kBrightnessWriteFlashEnable3:
+        goto brightnessWriteFlashEnable3;
+    case kBrightnessToTimerGetFieldCount2:
+        goto brightnessToTimerGetFieldCount2;
+    case kAfterTimerGetFieldCount10:
+        goto afterTimerGetFieldCount10;
+    case kBrightnessWriteDisplayResetValues:
+        goto brightnessWriteDisplayResetValues;
+    case kRestoreRa:
+        goto restoreRa;
+    case kRestore:
+        goto restore;
+    default:
+        return;
+    }
+    call.open64(0x140, {{s7, 0xc0}, {s6, 0xb0}, {ra, 0xe0}, {fp, 0xd0}, {s5, 0xa0}, {s4, 0x90}, {s3, 0x80}, {s2, 0x70}, {s1, 0x60}, {s0, 0x50}});
+    call.leave(v1, call.read<uint32_t>(sym::options_subScreen));
+    call.leave(v0, 1);
+    call.leave(s7, 0x21);
+    call.write<uint32_t>(call.sp() + 0x128, f[27]);
+    call.leave(s6, 0x32);
+    call.write<uint32_t>(call.sp() + 0x120, f[26]);
+    call.write<uint32_t>(call.sp() + 0x118, f[25]);
+    call.write<uint32_t>(call.sp() + 0x110, f[24]);
+    call.write<uint32_t>(call.sp() + 0x130, f[28]);
+    call.write<uint32_t>(call.sp() + 0x108, f[23]);
+    call.write<uint32_t>(call.sp() + 0x100, f[22]);
+    call.write<uint32_t>(call.sp() + 0xf8, f[21]);
+    call.write<uint32_t>(call.sp() + 0xf0, f[20]);
+    call.leave(at, 0xc0400000); // -3.0f
+    f[26] = call.reg(at);
+    call.leave(at, 0x40400000); // 3.0f
+    f[25] = call.reg(at);
+    call.leave(at, 0x3fc00000); // 1.5f
+    f[27] = call.reg(at);
+    f[24] = call.read<uint32_t>(0x4f94e8); // 1.6f
+    call.write<uint32_t>(sym::gPlaySFXSample, 0);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto noPads;
+    call.leave(v0, 6);
+    call.write<uint32_t>(sym::uiCheckPads, call.reg(v0));
+    goto input;
+noPads:
+    call.write<uint32_t>(sym::uiCheckPads, 0);
+input:
+     if (call.callGuest(8, kUiGetInput, kAfterUiGetInput)) return;
+afterUiGetInput:
+    call.leave(v1, call.read<uint32_t>(sym::movieIsPlaying));
+    call.leave(v0, 1);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::still_processing_triangle));
+        if (c)
+            goto pendingReadStillProcessingXMainOptions;
+    }
+    call.leave(a0, 0);
+    if (call.callGuest(8, kBlankSliders, kAfterBlankSliders1)) return;
+afterBlankSliders1:
+    call.leave(v0, call.read<uint32_t>(sym::still_processing_triangle));
+pendingReadStillProcessingXMainOptions:
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::still_processing_x_main_options));
+        if (c)
+            goto wait;
+    }
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::still_processing_x_controls));
+        if (c)
+            goto wait;
+    }
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::still_processing_x_brightness));
+        if (c)
+            goto wait;
+    }
+    call.leave(a0, 0);
+    if (call.reg64(v0) == 0)
+        goto text;
+wait:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount1)) return;
+afterTimerGetFieldCount1:
+    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(a0, call.read<uint32_t>(sym::still_processing_x_main_options));
+    call.leave(v1, call.reg(v0) - call.reg(v1));
+    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v1));
+    if (call.reg64(a0) != 0)
+        goto pendingReadAmbR;
+    call.leave(v0, call.read<uint32_t>(sym::still_processing_triangle));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::still_processing_x_controls));
+        if (c)
+            goto pendingReadStillProcessingXBrightness;
+    }
+pendingReadAmbR:
+    f[1] = call.reg(v1);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(at, 0x42700000); // 60.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    f[12] = call.read<uint32_t>(sym::amb_r);
+    if (!bozo::fcond(ctx))
+        goto pendingReadStillProcessingXControls;
+    call.leave(v0, 0x73);
+    call.leave(v1, 1);
+    call.write<uint32_t>(sym::nextMovie, call.reg(v0));
+    call.write<uint32_t>(sym::transitioning, call.reg(v1));
+    f[13] = f[12];
+    call.write<uint32_t>(sym::nextScreen, 0);
+    f[14] = f[12];
+    call.write<uint32_t>(sym::options_subScreen, 0);
+    call.write<uint32_t>(sym::options_main_line, 0);
+    call.write<uint32_t>(sym::whichControlConfigLine, 0);
+    call.write<uint32_t>(sym::still_processing_triangle, 0);
+    call.write<uint32_t>(sym::still_processing_x_main_options, 0);
+    if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient1)) return;
+afterViewSetAmbient1:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kBlankSliders, kAfterBlankSliders2)) return;
+afterBlankSliders2:
+    call.leave(v0, 0x480000);
+    call.leave(v1, 0x480000);
+    call.leave(a0, 0x480000);
+    f[12] = call.read<uint32_t>(sym::pov_x + 0x74);
+    f[13] = call.read<uint32_t>(sym::pov_y + 0x74);
+    f[14] = call.read<uint32_t>(call.reg(a0) + 0x661c);
+    if (call.callGuest(8, kSetPov, kAfterSetPov)) return;
+afterSetPov:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    goto restore;
+pendingReadStillProcessingXControls:
+    call.leave(v0, call.read<uint32_t>(sym::still_processing_x_controls));
+pendingReadStillProcessingXBrightness:
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::still_processing_x_brightness));
+        if (c)
+            goto pendingWriteDownBtn;
+    }
+    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(at, 0x42700000); // 60.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    if (!bozo::fcond(ctx))
+        goto pendingWriteDownBtn;
+    call.write<uint32_t>(sym::options_subScreen, 0);
+    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x4560));
+    call.write<uint32_t>(call.reg(v0) + 0x10, 0);
+    if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions1)) return;
+afterSetSliderPositions1:
+    f[12] = call.read<uint32_t>(sym::amb_r);
+    f[13] = f[12];
+    f[14] = f[12];
+    if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient2)) return;
+afterViewSetAmbient2:
+    call.write<uint32_t>(sym::still_processing_x_controls, 0);
+    goto restoreRa;
+pendingWriteDownBtn:
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint32_t>(sym::down_btn, 0);
+        goto clearButtons;
+    }
+    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(at, 0x42700000); // 60.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    if (!bozo::fcond(ctx))
+        goto clearDown;
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 2);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound1)) return;
+afterPlayShellSFXSound1:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    f[12] = call.read<uint32_t>(sym::amb_r);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4620));
+    call.write<uint32_t>(sym::options_subScreen, 0);
+    f[13] = f[12];
+    call.write<uint32_t>(call.reg(v1) + 0x10, 0);
+    f[14] = f[12];
+    if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient3)) return;
+afterViewSetAmbient3:
+    call.write<uint32_t>(sym::still_processing_x_brightness, 0);
+    goto restoreRa;
+clearDown:
+    call.write<uint32_t>(sym::down_btn, 0);
+clearButtons:
+    call.write<uint32_t>(sym::up_btn, 0);
+    call.write<uint32_t>(sym::left_btn, 0);
+    call.write<uint32_t>(sym::right_btn, 0);
+    call.write<uint32_t>(sym::square_btn, 0);
+    call.write<uint32_t>(sym::triangle_btn, 0);
+    call.write<uint32_t>(sym::circle_btn, 0);
+    call.write<uint32_t>(sym::x_btn, 0);
+    call.leave(a0, 0);
+text:
+    call.leave(a1, 0x1e);
+    call.leave(a2, 0x1e);
+    call.leave(a3, 0x14);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor1)) return;
+afterFontSetColor1:
+    call.leave(v0, 0xc);
+    call.leave(v1, 0xd);
+    f[23] = call.reg(v0);
+    f[23] = bozo::ps2f::fromInt(f[23]);
+    f[0] = call.read<uint32_t>(0x4f94ec); // 1.2f
+    f[22] = call.reg(v1);
+    f[22] = bozo::ps2f::fromInt(f[22]);
+    call.leave(at, 0x41800000); // 16.0f
+    f[1] = call.reg(at);
+    f[2] = bozo::fmul(ctx, f[23], f[0]);
+    f[0] = bozo::fmul(ctx, f[22], f[0]);
+    f[3] = bozo::fmul(ctx, f[25], f[1]);
+    f[2] = bozo::fmul(ctx, f[2], f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    f[1] = bozo::fmul(ctx, f[26], f[1]);
+    f[4] = bozo::ps2f::toInt(f[2]);
+    call.leave(a1, f[4]);
+    f[2] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[2]);
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels1)) return;
+afterFontSetCharSizesInSubPixels1:
+    call.leave(a0, 0);
+    call.leave(a1, 0xf0);
+    call.leave(a2, 0x19b0);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel1)) return;
+afterFontSetCursorAtSubPixel1:
+    call.leave(v1, call.read<uint32_t>(sym::options_subScreen));
+    call.leave(v0, 1);
+    if (call.reg64(v1) != 0)
+        goto textToOffsetButtonLegend2;
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x338));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch1)) return;
+afterHierSetSwitch1:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x33c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch2)) return;
+afterHierSetSwitch2:
+    call.leave(v0, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v0, call.reg(v0) - 0x6);
+    call.leave(v0, call.reg64(v0) < 0x2ull);
+    if (call.reg64(v0) == 0)
+        goto textToOffsetButtonLegend;
+    f[12] = call.read<uint32_t>(0x4f94f0); // 3000.0f
+     if (call.callGuest(8, kOffsetButtonLegend, kAfterOffsetButtonLegend1)) return;
+afterOffsetButtonLegend1:
+    call.leave(a0, 0);
+    goto textToFontSetColor2;
+textToOffsetButtonLegend:
+    f[12] = 0;
+     if (call.callGuest(8, kOffsetButtonLegend, kAfterOffsetButtonLegend2)) return;
+afterOffsetButtonLegend2:
+    call.leave(a0, 0);
+    goto textToFontSetColor2;
+textToOffsetButtonLegend2:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 2);
+        if (c)
+            goto textToOffsetButtonLegend3;
+    }
+    call.leave(at, 0x447a0000); // 1000.0f
+    f[12] = call.reg(at);
+     if (call.callGuest(8, kOffsetButtonLegend, kAfterOffsetButtonLegend3)) return;
+afterOffsetButtonLegend3:
+    call.leave(a0, 0);
+    goto textToFontSetColor2;
+textToOffsetButtonLegend3:
+    call.leave(a0, 0);
+    if (call.reg64(v1) != call.reg64(v0))
+        goto textToFontSetColor2;
+    call.leave(at, 0x44fa0000); // 2000.0f
+    f[12] = call.reg(at);
+     if (call.callGuest(8, kOffsetButtonLegend, kAfterOffsetButtonLegend4)) return;
+afterOffsetButtonLegend4:
+    call.leave(a0, 0);
+textToFontSetColor2:
+    call.leave(a1, 0x30);
+    call.leave(a2, 0x26);
+    call.leave(a3, 0x1c);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor2)) return;
+afterFontSetColor2:
+    call.leave(v1, call.read<uint32_t>(sym::options_subScreen));
+    call.leave(v0, 1);
+    if (call.reg64(v1) != 0)
+        goto controls;
+    call.leave(v0, call.read<uint32_t>(sym::up_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::options_main_line));
+        if (c)
+            goto textReadDownBtn;
+    }
+    call.leave(v1, 7);
+    if (call.reg64(v0) == 0)
+        goto textWriteOptionsMainLine;
+    call.leave(v1, call.reg(v0) - 0x1);
+textWriteOptionsMainLine:
+    call.write<uint32_t>(sym::options_main_line, call.reg(v1));
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 1);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound2)) return;
+afterPlayShellSFXSound2:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    goto textToHierSetSwitch;
+textReadDownBtn:
+    call.leave(v0, call.read<uint32_t>(sym::down_btn));
+    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    if (call.reg64(v0) == 0)
+        goto afterPlayShellSFXSound3;
+    call.leave(v0, 7);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v1, call.reg(v1) + 1);
+        if (c)
+            goto textWriteOptionsMainLine2;
+    }
+    call.write<uint32_t>(sym::options_main_line, 0);
+    goto textReadShell;
+textWriteOptionsMainLine2:
+    call.write<uint32_t>(sym::options_main_line, call.reg(v1));
+textReadShell:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 0);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound3)) return;
+afterPlayShellSFXSound3:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+textToHierSetSwitch:
+    call.leave(a1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x328));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch3)) return;
+afterHierSetSwitch3:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch4)) return;
+afterHierSetSwitch4:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x330));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch5)) return;
+afterHierSetSwitch5:
+    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    call.leave(v0, 3);
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 4);
+        if (c)
+            goto textReadShell2;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x328));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch6)) return;
+afterHierSetSwitch6:
+     goto afterHierSetSwitch8;
+textReadShell2:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 5);
+        if (c)
+            goto textReadShell3;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch7)) return;
+afterHierSetSwitch7:
+     goto afterHierSetSwitch8;
+textReadShell3:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto afterHierSetSwitch8;
+    }
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x330));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch8)) return;
+afterHierSetSwitch8:
+    call.leave(at, 0x41800000); // 16.0f
+    f[20] = call.reg(at);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kUnBlankSliders, kAfterUnBlankSliders)) return;
+afterUnBlankSliders:
+    call.leave(s1, call.reg(s6) << 4);
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(t0, 0x4f0000);
+    call.leave(at, 0x447a0000); // 1000.0f
+    f[0] = call.reg(at);
+    call.leave(s0, 0x500000);
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x4650));
+    call.leave(s0, call.reg(s0) - 0x5000);
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x4680));
+    call.leave(a2, 0x1e);
+    call.write<uint32_t>(call.reg(a0) + 0x10, f[0]);
+    call.leave(a3, 0xe);
+    call.write<uint32_t>(call.reg(a1) + 0x10, f[0]);
+    call.leave(a0, 0);
+    call.leave(t2, call.reg(t0) - 0x4d08);
+    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 7), call.reg64(v0)));
+    call.leave64(v0, tmb::decomp::lifted::ldr(call, call.reg(t2), call.reg64(v0)));
+    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0xf), call.reg64(v1)));
+    call.leave64(v1, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 8), call.reg64(v1)));
+    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x17), call.reg64(t1)));
+    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x10), call.reg64(t1)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0xf), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 8), call.reg64(v1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t1));
+    call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(t2) + 0x1f), call.reg64(v0)));
+    call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(t2) + 0x18), call.reg64(v0)));
+    call.leave(v1, call.read<uint32_t>(call.reg(t2) + 0x20));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(v0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(v0));
+    call.write<uint32_t>(call.sp() + 0x20, call.reg(v1));
+    call.leave(a1, 0x29);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor3)) return;
+afterFontSetColor3:
+    f[21] = f[20];
+    f[1] = bozo::fmul(ctx, f[23], f[24]);
+    call.leave(v0, 0x54);
+    f[0] = bozo::fmul(ctx, f[22], f[24]);
+    call.leave(v0, call.reg(v0) << 4);
+    f[2] = bozo::fmul(ctx, f[26], f[20]);
+    call.write<uint32_t>(call.sp() + 0x44, call.reg(v0));
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    call.leave(a0, 0);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    call.leave(s5, call.reg(s7) << 4);
+    f[20] = bozo::fmul(ctx, f[25], f[20]);
+    f[28] = call.read<uint32_t>(0x4f94f4); // 0.4f
+    f[3] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[3]);
+    call.leave(s4, 0);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    call.leave(fp, 7);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(a3, f[0]);
+    call.leave(s7, 1);
+    f[0] = bozo::ps2f::toInt(f[20]);
+    call.leave(t0, f[0]);
+    call.leave(s6, 5);
+    call.leave(s2, 0x550);
+    call.leave(s3, 0x510);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels2)) return;
+afterFontSetCharSizesInSubPixels2:
+    call.leave(a0, 0);
+    call.leave(a1, 0x1400);
+    call.leave(a2, 0x100);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel2)) return;
+afterFontSetCursorAtSubPixel2:
+    call.move(a1, s0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered1)) return;
+afterFontSpritePrintCentered1:
+    call.leave(v0, call.sp() + 0x30);
+    call.move(s0, sp);
+    call.write<uint32_t>(call.sp() + 0x40, call.reg(v0));
+loopMainLine:
+    call.leave(v0, call.read<uint32_t>(sym::options_main_line));
+    call.leave(a0, 0);
+    if (call.reg64(s4) != call.reg64(v0))
+        goto mainLinesToFontSetColor;
+    call.leave(a1, 0x60);
+    call.leave(a2, 0x4c);
+    call.leave(a3, 0x36);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor4)) return;
+afterFontSetColor4:
+    f[1] = bozo::fmul(ctx, f[23], f[24]);
+    f[0] = bozo::fmul(ctx, f[22], f[24]);
+    f[3] = bozo::fmul(ctx, f[26], f[21]);
+    f[1] = bozo::fmul(ctx, f[1], f[21]);
+    f[0] = bozo::fmul(ctx, f[0], f[21]);
+    f[2] = bozo::fmul(ctx, f[25], f[21]);
+    f[4] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[4]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels3)) return;
+afterFontSetCharSizesInSubPixels3:
+    call.leave(v0, 6);
+    call.leave(a0, 0);
+    if (call.reg64(s4) != call.reg64(v0))
+        goto mainLinesToFontSetCursorAtSubPixel;
+    call.move(a1, s1);
+    call.leave(a2, 0x1270);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel3)) return;
+afterFontSetCursorAtSubPixel3:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    goto mainLinesToFontSpritePrint;
+mainLinesToFontSetCursorAtSubPixel:
+    call.move(a1, s1);
+    if (call.reg64(s4) != call.reg64(fp))
+        goto mainLinesToFontSetCursorAtSubPixel2;
+    call.leave(a0, 0);
+    call.leave(a2, 0x1590);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel4)) return;
+afterFontSetCursorAtSubPixel4:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    goto mainLinesToFontSpritePrint;
+mainLinesToFontSetCursorAtSubPixel2:
+    call.move(a2, s2);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel5)) return;
+afterFontSetCursorAtSubPixel5:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+mainLinesToFontSpritePrint:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrint, kAfterFontSpritePrint1)) return;
+afterFontSpritePrint1:
+    if (call.reg64(s4) == call.reg64(s7))
+    {
+        f[1] = bozo::fadd(ctx, f[24], f[28]);
+        goto mainLinesMath;
+    }
+    if (call.reg64(s4) != call.reg64(s6))
+    {
+        call.leave(s4, call.reg(s4) + 1);
+        goto mainLinesStep;
+    }
+    f[1] = bozo::fadd(ctx, f[24], f[28]);
+mainLinesMath:
+    f[0] = bozo::fmul(ctx, f[23], f[24]);
+    f[3] = bozo::fmul(ctx, f[26], f[21]);
+    f[1] = bozo::fmul(ctx, f[22], f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[21]);
+    f[2] = bozo::fmul(ctx, f[25], f[21]);
+    f[1] = bozo::fmul(ctx, f[1], f[21]);
+    f[4] = bozo::ps2f::toInt(f[0]);
+    call.leave(a1, f[4]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.leave(a2, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels4)) return;
+afterFontSetCharSizesInSubPixels4:
+    call.leave(a0, 0);
+    call.leave(a1, 0x1900);
+    call.move(a2, s3);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel6)) return;
+afterFontSetCursorAtSubPixel6:
+    call.leave(a1, 0x4f0000);
+    call.leave(a1, call.reg(a1) - 0x4ce0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered2)) return;
+afterFontSpritePrintCentered2:
+    call.leave(s4, call.reg(s4) + 1);
+    goto mainLinesStep;
+mainLinesToFontSetColor:
+    call.leave(a1, 0x30);
+    call.leave(a2, 0x26);
+    call.leave(a3, 0x1c);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor5)) return;
+afterFontSetColor5:
+    f[1] = bozo::fmul(ctx, f[23], f[27]);
+    f[0] = bozo::fmul(ctx, f[22], f[27]);
+    f[3] = bozo::fmul(ctx, f[26], f[21]);
+    f[1] = bozo::fmul(ctx, f[1], f[21]);
+    f[0] = bozo::fmul(ctx, f[0], f[21]);
+    f[2] = bozo::fmul(ctx, f[25], f[21]);
+    f[4] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[4]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels5)) return;
+afterFontSetCharSizesInSubPixels5:
+    call.leave(a0, 0);
+    call.move(a1, s1);
+    call.move(a2, s2);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel7)) return;
+afterFontSetCursorAtSubPixel7:
+    call.leave(v0, 6);
+    call.leave(a0, 0);
+    if (call.reg64(s4) != call.reg64(v0))
+        goto mainLinesToFontSetCursorAtSubPixel3;
+    call.move(a1, s1);
+    call.leave(a2, 0x1270);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel8)) return;
+afterFontSetCursorAtSubPixel8:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    goto mainLinesToFontSpritePrint2;
+mainLinesToFontSetCursorAtSubPixel3:
+    call.move(a1, s1);
+    if (call.reg64(s4) != call.reg64(fp))
+        goto mainLinesToFontSetCursorAtSubPixel4;
+    call.leave(a0, 0);
+    call.leave(a2, 0x1590);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel9)) return;
+afterFontSetCursorAtSubPixel9:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    goto mainLinesToFontSpritePrint2;
+mainLinesToFontSetCursorAtSubPixel4:
+    call.move(a2, s2);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel10)) return;
+afterFontSetCursorAtSubPixel10:
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+mainLinesToFontSpritePrint2:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrint, kAfterFontSpritePrint2)) return;
+afterFontSpritePrint2:
+    if (call.reg64(s4) == call.reg64(s7))
+    {
+        f[1] = bozo::fadd(ctx, f[24], f[28]);
+        goto mainLinesMath2;
+    }
+    if (call.reg64(s4) != call.reg64(s6))
+    {
+        call.leave(s4, call.reg(s4) + 1);
+        goto mainLinesStep;
+    }
+    f[1] = bozo::fadd(ctx, f[24], f[28]);
+mainLinesMath2:
+    f[0] = bozo::fmul(ctx, f[23], f[24]);
+    f[3] = bozo::fmul(ctx, f[26], f[21]);
+    f[1] = bozo::fmul(ctx, f[22], f[1]);
+    f[0] = bozo::fmul(ctx, f[0], f[21]);
+    f[2] = bozo::fmul(ctx, f[25], f[21]);
+    f[1] = bozo::fmul(ctx, f[1], f[21]);
+    f[4] = bozo::ps2f::toInt(f[0]);
+    call.leave(a1, f[4]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.leave(a2, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels6)) return;
+afterFontSetCharSizesInSubPixels6:
+    call.leave(a0, 0);
+    call.leave(a1, 0x1900);
+    call.move(a2, s3);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel11)) return;
+afterFontSetCursorAtSubPixel11:
+    call.leave(a1, 0x4f0000);
+    call.leave(a1, call.reg(a1) - 0x4ce0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered3)) return;
+afterFontSpritePrintCentered3:
+    call.leave(s4, call.reg(s4) + 1);
+mainLinesStep:
+    call.leave(s0, call.reg(s0) + 4);
+    call.leave(s2, call.reg(s2) + call.reg(s5));
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 8);
+    call.leave(s3, call.reg(s3) + call.reg(s5));
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kLoopMainLine)) return;
+        goto loopMainLine;
+    }
+    call.leave(a0, 0);
+    call.leave(a1, 0x30);
+    call.leave(a2, 0x26);
+    call.leave(a3, 0x1c);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor6)) return;
+afterFontSetColor6:
+    f[3] = bozo::fmul(ctx, f[23], f[27]);
+    call.leave(at, 0x41800000); // 16.0f
+    f[0] = call.reg(at);
+    f[2] = bozo::fmul(ctx, f[22], f[24]);
+    f[4] = call.read<uint32_t>(0x4f94f8); // 0.7f
+    f[5] = bozo::fmul(ctx, f[25], f[0]);
+    f[1] = bozo::fmul(ctx, f[26], f[0]);
+    f[3] = bozo::fmul(ctx, f[3], f[4]);
+    f[2] = bozo::fmul(ctx, f[2], f[4]);
+    f[5] = bozo::fmul(ctx, f[5], f[4]);
+    f[3] = bozo::fmul(ctx, f[3], f[0]);
+    f[2] = bozo::fmul(ctx, f[2], f[0]);
+    f[1] = bozo::fmul(ctx, f[1], f[4]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a1, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(a2, f[0]);
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[5]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels7)) return;
+afterFontSetCharSizesInSubPixels7:
+    call.leave(a0, 0);
+    call.move(a1, s1);
+    call.leave(a2, 0x13b0);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel12)) return;
+afterFontSetCursorAtSubPixel12:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrint, kAfterFontSpritePrint3)) return;
+afterFontSpritePrint3:
+    call.move(a1, s1);
+    call.leave(a0, 0);
+    call.leave(a2, 0x16d0);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel13)) return;
+afterFontSetCursorAtSubPixel13:
+    call.leave(a1, call.read<uint32_t>(call.sp() + 0x20));
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrint, kAfterFontSpritePrint4)) return;
+afterFontSpritePrint4:
+    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(a0, 1);
+        goto mainLinesReadRightBtn;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(a0, 2);
+    if (call.reg64(v0) == 0)
+        goto mainLinesReadLeftBtn;
+    call.leave(v1, call.read<uint32_t>(sym::uiDifficulty));
+    if (call.reg64(v1) != call.reg64(a0))
+        goto mainLinesWriteUiDifficulty;
+    call.write<uint32_t>(sym::uiDifficulty, 0);
+    goto mainLinesReadShell;
+mainLinesWriteUiDifficulty:
+    call.leave(v0, 1);
+    if (call.reg64(v1) != 0)
+        goto mainLinesWriteUiDifficulty2;
+    call.write<uint32_t>(sym::uiDifficulty, call.reg(v0));
+    goto mainLinesReadShell;
+mainLinesWriteUiDifficulty2:
+    if (call.reg64(v1) == call.reg64(v0))
+    {
+        call.write<uint32_t>(sym::uiDifficulty, call.reg(a0));
+        goto mainLinesReadShell;
+    }
+mainLinesReadShell:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 5);
+loopMainLinesToPlayShellSFXSound:
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound4)) return;
+afterPlayShellSFXSound4:
+    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    goto volumeReadXBtn;
+mainLinesReadLeftBtn:
+    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, 6);
+        if (c)
+            goto volumeReadXBtn2;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::uiDifficulty));
+    if (call.reg64(v1) != 0)
+    {
+        call.leave(a0, 1);
+        goto mainLinesWriteUiDifficulty3;
+    }
+    call.leave(v0, 2);
+    call.write<uint32_t>(sym::uiDifficulty, call.reg(v0));
+    goto mainLinesReadShell2;
+mainLinesWriteUiDifficulty3:
+    call.leave(v0, 2);
+    if (call.reg64(v1) != call.reg64(a0))
+        goto mainLinesWriteUiDifficulty4;
+    call.write<uint32_t>(sym::uiDifficulty, 0);
+    goto mainLinesReadShell2;
+mainLinesWriteUiDifficulty4:
+    if (call.reg64(v1) == call.reg64(v0))
+    {
+        call.write<uint32_t>(sym::uiDifficulty, call.reg(a0));
+        goto mainLinesReadShell2;
+    }
+mainLinesReadShell2:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 6);
+    if (call.checkpoint(32, kLoopMainLinesToPlayShellSFXSound)) return;
+    goto loopMainLinesToPlayShellSFXSound;
+mainLinesReadRightBtn:
+    call.leave(a1, 2);
+    if (call.reg64(v1) != call.reg64(a0))
+        goto mainInputReadRightBtn;
+    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto mainInput;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto volumeReadXBtn;
+    }
+mainInput:
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.write<uint32_t>(sym::options_subScreen, call.reg(v1));
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.leave(a1, 3);
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound5)) return;
+afterPlayShellSFXSound5:
+    call.leave(v1, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(v0, 0x480000);
+    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(v0) + 0x6b60); // uiControls
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x324));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch9)) return;
+afterHierSetSwitch9:
+    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    goto volumeReadXBtn;
+mainInputReadRightBtn:
+    call.leave(v0, 3);
+    if (call.reg64(v1) != call.reg64(a1))
+        goto mainInputReadShell2;
+    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::uiMono));
+        if (c)
+            goto mainInputWriteUiMono;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::uiMono));
+        if (c)
+            goto volumeReadXBtn;
+    }
+mainInputWriteUiMono:
+    if (call.reg64(v0) != call.reg64(a0))
+        goto mainInputWriteUiMono2;
+    call.write<uint32_t>(sym::uiMono, 0);
+    goto mainInputReadShell;
+mainInputWriteUiMono2:
+    if (call.reg64(v0) == 0)
+    {
+        call.write<uint32_t>(sym::uiMono, call.reg(a0));
+        goto mainInputReadShell;
+    }
+mainInputReadShell:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, call.read<uint32_t>(sym::right_btn));
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayLeftOrRightSound, kAfterPlayLeftOrRightSound)) return;
+afterPlayLeftOrRightSound:
+    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    goto volumeReadXBtn;
+mainInputReadShell2:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 4);
+        if (c)
+            goto mainInputReadShell3;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x328));
+    call.leave(s0, call.reg(v0) + 0x4570);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch10)) return;
+afterHierSetSwitch10:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad1)) return;
+afterInputGetPlayerPad1:
+    call.move(a1, v0);
+    call.leave(a0, 0x80);
+    if (call.callGuest(8, kInputGetShellAnalogInput, kAfterInputGetShellAnalogInput1)) return;
+afterInputGetShellAnalogInput1:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+        goto mainInputToInputGetPlayerPad;
+    }
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad2)) return;
+afterInputGetPlayerPad2:
+    call.move(a0, v0);
+    if (call.callGuest(8, kInputGetPadButtons, kAfterInputGetPadButtons1)) return;
+afterInputGetPadButtons1:
+    call.leave64(v0, call.reg64(v0) & 0x80ull);
+    if (call.reg64(v0) == 0)
+        goto mainInputToInputGetPlayerPad2;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+mainInputToInputGetPlayerPad:
+    f[0] = 0;
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+        goto mainInputToInputGetPlayerPad2;
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+    f[0] = bozo::fsub(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+mainInputToInputGetPlayerPad2:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad3)) return;
+afterInputGetPlayerPad3:
+    call.move(a1, v0);
+    call.leave(a0, 0x20);
+    if (call.callGuest(8, kInputGetShellAnalogInput, kAfterInputGetShellAnalogInput2)) return;
+afterInputGetShellAnalogInput2:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+        goto mainInputMath;
+    }
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad4)) return;
+afterInputGetPlayerPad4:
+    call.move(a0, v0);
+    if (call.callGuest(8, kInputGetPadButtons, kAfterInputGetPadButtons2)) return;
+afterInputGetPadButtons2:
+    call.leave64(v0, call.reg64(v0) & 0x20ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+        if (c)
+            goto mainInputMath2;
+    }
+mainInputMath:
+    f[0] = call.read<uint32_t>(0x4f94fc); // 287.0f
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+        goto mainInputMath3;
+    }
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+mainInputMath2:
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+mainInputMath3:
+    f[1] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(v0) + 0x10, f[1]);
+        goto mainInputReadUiSFXVolume;
+    }
+    f[1] = call.read<uint32_t>(0x4f9500); // 287.0f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+        goto mainInputReadUiSFXVolume2;
+    }
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[1]);
+mainInputReadUiSFXVolume:
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+mainInputReadUiSFXVolume2:
+    f[1] = call.read<uint32_t>(0x4f9504); // 3.0662f
+    call.leave(v0, call.read<uint32_t>(sym::uiSFXVolume));
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    call.write<uint32_t>(sym::oldUiSFXVolume, call.reg(v0));
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(v0, f[1]);
+    call.write<uint32_t>(sym::uiSFXVolume, call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        goto mainInputWriteUiSFXVolume;
+    call.write<uint32_t>(sym::uiSFXVolume, 0);
+    goto mainInputReadOptionsMainLine;
+mainInputWriteUiSFXVolume:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 881);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, 1);
+        if (c)
+            goto mainInputReadOptionsMainLine2;
+    }
+    call.leave(v0, 0x370);
+    call.write<uint32_t>(sym::uiSFXVolume, call.reg(v0));
+mainInputReadOptionsMainLine:
+    call.leave(v0, 1);
+mainInputReadOptionsMainLine2:
+    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    call.write<uint32_t>(sym::gPlaySFXSample, call.reg(v0));
+    goto volumeReadXBtn;
+mainInputReadShell3:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 5);
+        if (c)
+            goto volumeReadRightBtn;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 2);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
+    call.leave(s0, call.reg(v0) + 0x45a0);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch11)) return;
+afterHierSetSwitch11:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad5)) return;
+afterInputGetPlayerPad5:
+    call.move(a1, v0);
+    call.leave(a0, 0x80);
+    if (call.callGuest(8, kInputGetShellAnalogInput, kAfterInputGetShellAnalogInput3)) return;
+afterInputGetShellAnalogInput3:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+        goto mainInputToInputGetPlayerPad3;
+    }
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad6)) return;
+afterInputGetPlayerPad6:
+    call.move(a0, v0);
+    if (call.callGuest(8, kInputGetPadButtons, kAfterInputGetPadButtons3)) return;
+afterInputGetPadButtons3:
+    call.leave64(v0, call.reg64(v0) & 0x80ull);
+    if (call.reg64(v0) == 0)
+        goto mainInputToInputGetPlayerPad4;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+mainInputToInputGetPlayerPad3:
+    f[0] = 0;
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+        goto mainInputToInputGetPlayerPad4;
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+    f[0] = bozo::fsub(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+mainInputToInputGetPlayerPad4:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad7)) return;
+afterInputGetPlayerPad7:
+    call.move(a1, v0);
+    call.leave(a0, 0x20);
+    if (call.callGuest(8, kInputGetShellAnalogInput, kAfterInputGetShellAnalogInput4)) return;
+afterInputGetShellAnalogInput4:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+        goto mainInputMath4;
+    }
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad8)) return;
+afterInputGetPlayerPad8:
+    call.move(a0, v0);
+    if (call.callGuest(8, kInputGetPadButtons, kAfterInputGetPadButtons4)) return;
+afterInputGetPadButtons4:
+    call.leave64(v0, call.reg64(v0) & 0x20ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+        if (c)
+            goto mainInputMath5;
+    }
+mainInputMath4:
+    f[0] = call.read<uint32_t>(0x4f9508); // 287.0f
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+        goto mainInputMath6;
+    }
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+mainInputMath5:
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+mainInputMath6:
+    f[1] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(v0) + 0x10, f[1]);
+        goto mainInputReadUiMusicVolume;
+    }
+    f[1] = call.read<uint32_t>(0x4f950c); // 287.0f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+        goto mainInputReadUiMusicVolume2;
+    }
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[1]);
+mainInputReadUiMusicVolume:
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+mainInputReadUiMusicVolume2:
+    f[1] = call.read<uint32_t>(0x4f9510); // 3.56794f
+    call.leave(v0, call.read<uint32_t>(sym::uiMusicVolume));
+    f[0] = bozo::fmul(ctx, f[0], f[1]);
+    call.write<uint32_t>(sym::oldUiMusicVolume, call.reg(v0));
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(v0, f[1]);
+    call.write<uint32_t>(sym::uiMusicVolume, call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        goto volume;
+    call.write<uint32_t>(sym::uiMusicVolume, 0);
+    goto volumeReadOptionsMainLine2;
+volume:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 1025);
+    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+    if (call.reg64(v0) != 0)
+        goto volumeReadXBtn;
+    call.leave(v0, 0x400);
+    call.write<uint32_t>(sym::uiMusicVolume, call.reg(v0));
+    goto volumeReadXBtn;
+volumeReadRightBtn:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 6);
+        if (c)
+            goto volumeReadXBtn2;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto volumeWriteOptionsSubScreen;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto volumeReadXBtn;
+    }
+volumeWriteOptionsSubScreen:
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.write<uint32_t>(sym::options_subScreen, call.reg(a1));
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.leave(a1, 3);
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound6)) return;
+afterPlayShellSFXSound6:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount2)) return;
+afterTimerGetFieldCount2:
+    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+volumeReadOptionsMainLine2:
+    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+volumeReadXBtn:
+    call.leave(v0, 6);
+volumeReadXBtn2:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 7);
+        if (c)
+            goto volumeReadXBtn4;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto volumeReadXBtn3;
+    }
+    call.leave(a0, 0x10000);
+    call.leave(s0, 1);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    call.leave(a1, 2);
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound7)) return;
+afterPlayShellSFXSound7:
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x13);
+    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x328));
+    call.write<uint32_t>(sym::transitioning, call.reg(s0));
+    call.write<uint32_t>(sym::uiLoadSettings, call.reg(s0));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch12)) return;
+afterHierSetSwitch12:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch13)) return;
+afterHierSetSwitch13:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x330));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch14)) return;
+afterHierSetSwitch14:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x338));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch15)) return;
+afterHierSetSwitch15:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x33c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch16)) return;
+afterHierSetSwitch16:
+    call.leave(v1, call.read<uint32_t>(sym::options_main_line));
+volumeReadXBtn3:
+    call.leave(v0, 7);
+volumeReadXBtn4:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::x_btn));
+        if (c)
+            goto afterHierSetSwitch21;
+    }
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto afterHierSetSwitch21;
+    }
+    call.leave(a0, 0x10000);
+    call.leave(s0, 1);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    call.leave(a1, 2);
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound8)) return;
+afterPlayShellSFXSound8:
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, 0x14);
+    call.write<uint32_t>(sym::nextScreen, call.reg(v0));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x328));
+    call.write<uint32_t>(sym::transitioning, call.reg(s0));
+    call.write<uint32_t>(sym::uiSaveSettings, call.reg(s0));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch17)) return;
+afterHierSetSwitch17:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x32c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch18)) return;
+afterHierSetSwitch18:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x330));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch19)) return;
+afterHierSetSwitch19:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x338));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch20)) return;
+afterHierSetSwitch20:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 1);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x33c));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch21)) return;
+afterHierSetSwitch21:
+    call.leave(at, 0x41800000); // 16.0f
+    f[20] = call.reg(at);
+    call.leave(s4, 0);
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x40));
+    call.leave(s1, 0x1320);
+    call.leave(v0, call.read<uint32_t>(sym::uiDifficulty));
+loopVolumeToFontSetColor:
+    call.leave(a0, 0);
+    if (call.reg64(s4) != call.reg64(v0))
+        goto settingsToFontSetColor;
+    call.leave(a1, 0x60);
+    call.leave(a2, 0x4c);
+    call.leave(a3, 0x36);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor7)) return;
+afterFontSetColor7:
+    f[1] = bozo::fmul(ctx, f[23], f[24]);
+    f[0] = bozo::fmul(ctx, f[22], f[24]);
+    f[3] = bozo::fmul(ctx, f[26], f[20]);
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[2] = bozo::fmul(ctx, f[25], f[20]);
+    f[4] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[4]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels8)) return;
+afterFontSetCharSizesInSubPixels8:
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x44));
+    goto settingsToFontSetCursorAtSubPixel;
+settingsToFontSetColor:
+    call.leave(a1, 0x30);
+    call.leave(a2, 0x26);
+    call.leave(a3, 0x1c);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor8)) return;
+afterFontSetColor8:
+    f[1] = bozo::fmul(ctx, f[23], f[27]);
+    f[0] = bozo::fmul(ctx, f[22], f[27]);
+    f[3] = bozo::fmul(ctx, f[26], f[20]);
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[2] = bozo::fmul(ctx, f[25], f[20]);
+    f[4] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[4]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels9)) return;
+afterFontSetCharSizesInSubPixels9:
+    call.leave(a2, call.read<uint32_t>(call.sp() + 0x44));
+settingsToFontSetCursorAtSubPixel:
+    call.leave(v0, 0x4f0000);
+    call.move(a1, s1);
+    call.leave(a0, 0);
+    call.leave(t1, call.reg(v0) - 0x4cc0);
+    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 7), call.reg64(v1)));
+    call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(t1), call.reg64(v1)));
+    call.leave(a3, call.read<uint32_t>(call.reg(t1) + 8));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x37), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x30), call.reg64(v1));
+    call.write<uint32_t>(call.sp() + 0x38, call.reg(a3));
+    call.leave(s4, call.reg(s4) + 1);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel14)) return;
+afterFontSetCursorAtSubPixel14:
+    call.leave(s1, call.reg(s1) + 0x780);
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, 0);
+    call.leave(s0, call.reg(s0) + 4);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered4)) return;
+afterFontSpritePrintCentered4:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 3);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::uiDifficulty));
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopVolumeToFontSetColor)) return;
+            goto loopVolumeToFontSetColor;
+        }
+    }
+    call.leave(v1, 0x4f0000);
+    call.leave(v0, call.read<uint32_t>(sym::options_main_line));
+    call.leave(a0, 1);
+    call.leave(s1, call.reg(v1) - 0x4cb0);
+    if (call.reg64(v0) != call.reg64(a0))
+        goto settingsToFontSetColor2;
+    call.leave(a0, 0);
+    call.leave(a1, 0x60);
+    call.leave(a2, 0x4c);
+    call.leave(a3, 0x36);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor9)) return;
+afterFontSetColor9:
+    f[2] = bozo::fmul(ctx, f[23], f[24]);
+    call.leave(at, 0x41800000); // 16.0f
+    f[0] = call.reg(at);
+    f[1] = bozo::fmul(ctx, f[22], f[24]);
+    f[3] = bozo::fmul(ctx, f[25], f[0]);
+    f[2] = bozo::fmul(ctx, f[2], f[0]);
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    f[0] = bozo::fmul(ctx, f[26], f[0]);
+    f[4] = bozo::ps2f::toInt(f[2]);
+    call.leave(a1, f[4]);
+    f[2] = bozo::ps2f::toInt(f[1]);
+    call.leave(a2, f[2]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a3, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels10)) return;
+afterFontSetCharSizesInSubPixels10:
+    call.leave(a0, 0);
+    goto settingsToFontSetCursorAtSubPixel2;
+settingsToFontSetColor2:
+    call.leave(a0, 0);
+    call.leave(a1, 0x30);
+    call.leave(a2, 0x26);
+    call.leave(a3, 0x1c);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor10)) return;
+afterFontSetColor10:
+    f[2] = bozo::fmul(ctx, f[23], f[27]);
+    call.leave(at, 0x41800000); // 16.0f
+    f[0] = call.reg(at);
+    f[1] = bozo::fmul(ctx, f[22], f[27]);
+    f[3] = bozo::fmul(ctx, f[25], f[0]);
+    f[2] = bozo::fmul(ctx, f[2], f[0]);
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    f[0] = bozo::fmul(ctx, f[26], f[0]);
+    f[4] = bozo::ps2f::toInt(f[2]);
+    call.leave(a1, f[4]);
+    f[2] = bozo::ps2f::toInt(f[1]);
+    call.leave(a2, f[2]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a3, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels11)) return;
+afterFontSetCharSizesInSubPixels11:
+    call.leave(a0, 0);
+settingsToFontSetCursorAtSubPixel2:
+    call.leave(a1, 0x1aa0);
+    call.leave(at, 0x41800000); // 16.0f
+    f[20] = call.reg(at);
+    call.leave(a2, 0x740);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel15)) return;
+afterFontSetCursorAtSubPixel15:
+    call.leave(s4, 0);
+    call.move(a1, s1);
+    call.leave(s0, call.read<uint32_t>(call.sp() + 0x40));
+    call.leave(a0, 0);
+    call.leave(s2, 0x98);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered5)) return;
+afterFontSpritePrintCentered5:
+    call.leave(s1, 0x1720);
+    call.leave(v0, call.read<uint32_t>(sym::uiMono));
+loopSettingsToFontSetColor:
+    call.leave(a0, 0);
+    if (call.reg64(s4) != call.reg64(v0))
+        goto settingsToFontSetColor3;
+    call.leave(a1, 0x60);
+    call.leave(a2, 0x4c);
+    call.leave(a3, 0x36);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor11)) return;
+afterFontSetColor11:
+    f[1] = bozo::fmul(ctx, f[23], f[24]);
+    f[0] = bozo::fmul(ctx, f[22], f[24]);
+    f[3] = bozo::fmul(ctx, f[26], f[20]);
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[2] = bozo::fmul(ctx, f[25], f[20]);
+    f[4] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[4]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels12)) return;
+afterFontSetCharSizesInSubPixels12:
+    call.leave(v0, 0x500000);
+    goto settingsToFontSetCursorAtSubPixel3;
+settingsToFontSetColor3:
+    call.leave(a1, 0x30);
+    call.leave(a2, 0x26);
+    call.leave(a3, 0x1c);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor12)) return;
+afterFontSetColor12:
+    f[1] = bozo::fmul(ctx, f[23], f[27]);
+    f[0] = bozo::fmul(ctx, f[22], f[27]);
+    f[3] = bozo::fmul(ctx, f[26], f[20]);
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[2] = bozo::fmul(ctx, f[25], f[20]);
+    f[4] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[4]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels13)) return;
+afterFontSetCharSizesInSubPixels13:
+    call.leave(v0, 0x500000);
+settingsToFontSetCursorAtSubPixel3:
+    call.move(a1, s1);
+    call.leave(a0, 0);
+    call.leave(a2, call.reg(s2) << 4);
+    call.leave(t1, call.reg(v0) - 0x4fc8);
+    call.leave64(v1, tmb::decomp::lifted::ldl(call, (call.reg(t1) + 7), call.reg64(v1)));
+    call.leave64(v1, tmb::decomp::lifted::ldr(call, call.reg(t1), call.reg64(v1)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x37), call.reg64(v1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x30), call.reg64(v1));
+    call.leave(s4, call.reg(s4) + 1);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel16)) return;
+afterFontSetCursorAtSubPixel16:
+    call.leave(s1, call.reg(s1) + 0x780);
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, 0);
+    call.leave(s0, call.reg(s0) + 4);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered6)) return;
+afterFontSpritePrintCentered6:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 2);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::uiMono));
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopSettingsToFontSetColor)) return;
+            goto loopSettingsToFontSetColor;
+        }
+    }
+    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    call.leave(v1, call.read<uint32_t>(sym::nextScreen));
+    if (call.reg64(v0) == 0)
+        goto mainBack;
+    call.leave(v0, 0x14);
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, call.read<uint32_t>(sym::transitioning));
+        if (c)
+            goto mainBack;
+    }
+    call.leave(s0, 1);
+    {
+        const bool c = call.reg64(v0) == call.reg64(s0);
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto mainBack;
+    }
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 2);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound9)) return;
+afterPlayShellSFXSound9:
+     if (call.callGuest(8, kAcceptOptionsSettings, kAfterAcceptOptionsSettings)) return;
+afterAcceptOptionsSettings:
+    call.write<uint32_t>(sym::still_processing_x_main_options, call.reg(s0));
+    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    goto mainBackToTimerGetFieldCount;
+mainBack:
+    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto mainBackReadSquareBtn;
+    }
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 3);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound10)) return;
+afterPlayShellSFXSound10:
+    call.leave(v0, 0x480000);
+    call.leave(a1, 0x480000);
+    call.leave(v1, call.reg(v0) + 0x6b80); // uiControls_restore
+    call.leave(s1, call.read<uint32_t>(sym::uiVibrator_restore));
+    call.leave(s2, call.read<uint32_t>(call.reg(v1) + 0xc));
+    call.leave(a0, call.reg(a1) + 0x6b90); // uiVibrator_restore
+    call.leave(t5, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(a3, 0x480000);
+    call.leave(t6, call.read<uint32_t>(call.reg(v1) + 8));
+    call.leave(a1, call.reg(a3) + 0x6b70); // uiVibrator
+    call.leave(s0, call.read<uint32_t>(call.reg(a0) + 0xc));
+    call.leave(a2, 0x480000);
+    call.leave(t7, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
+    call.leave(s3, call.read<uint32_t>(call.reg(v0) + 0x6b80)); // uiControls_restore
+    call.leave(t1, call.read<uint32_t>(sym::uiMono_restore));
+    call.leave(v0, call.reg(a2) + 0x6b60); // uiControls
+    call.leave(t2, call.read<uint32_t>(sym::uiSFXVolume_restore));
+    call.leave(t3, call.read<uint32_t>(sym::uiMusicVolume_restore));
+    call.leave(t4, call.read<uint32_t>(sym::uiAmbient_restore));
+    call.write<uint32_t>(call.reg(a3) + 0x6b70, call.reg(s1)); // uiVibrator
+    call.write<uint32_t>(call.reg(a1) + 0xc, call.reg(s0));
+    call.leave(t0, call.read<uint32_t>(sym::uiDifficulty_restore));
+    call.write<uint32_t>(call.reg(a2) + 0x6b60, call.reg(s3)); // uiControls
+    call.write<uint32_t>(sym::uiMono, call.reg(t1));
+    call.write<uint32_t>(sym::uiSFXVolume, call.reg(t2));
+    call.write<uint32_t>(sym::uiMusicVolume, call.reg(t3));
+    call.write<uint32_t>(sym::uiAmbient, call.reg(t4));
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(s2));
+    call.write<uint32_t>(sym::uiDifficulty, call.reg(t0));
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(t5));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(t6));
+    call.write<uint32_t>(call.reg(a1) + 4, call.reg(t7));
+    call.write<uint32_t>(call.reg(a1) + 8, call.reg(v1));
+    if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions2)) return;
+afterSetSliderPositions2:
+    f[12] = call.read<uint32_t>(sym::amb_r);
+    f[13] = f[12];
+    f[14] = f[12];
+    if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient4)) return;
+afterViewSetAmbient4:
+    call.leave(v1, 1);
+    call.leave(v0, 2);
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(v0));
+    call.write<uint32_t>(sym::still_processing_triangle, call.reg(v1));
+    call.write<uint32_t>(sym::flashEnable, call.reg(v1));
+mainBackToTimerGetFieldCount:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount3)) return;
+afterTimerGetFieldCount3:
+    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    goto restoreRa;
+mainBackReadSquareBtn:
+    call.leave(v0, call.read<uint32_t>(sym::square_btn));
+    call.leave(s0, 1);
+    if (call.reg64(v0) == 0)
+        goto restoreRa;
+    call.leave(v0, 0x370);
+    call.leave(v1, 0x400);
+    call.leave(a0, 0x18);
+    call.write<uint32_t>(sym::uiSFXVolume, call.reg(v0));
+    call.write<uint32_t>(sym::uiMusicVolume, call.reg(v1));
+    call.write<uint32_t>(sym::uiAmbient, call.reg(a0));
+    call.write<uint32_t>(sym::uiDifficulty, call.reg(s0));
+    call.write<uint32_t>(sym::uiMono, 0);
+    if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions3)) return;
+afterSetSliderPositions3:
+    call.leave(v0, 3);
+    goto brightnessWriteFlashEnable2;
+controls:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 2);
+        if (c)
+            goto brightnessReadUiAmbient;
+    }
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(a1, 0x4f0000);
+    call.leave(at, 0x447a0000); // 1000.0f
+    f[0] = call.reg(at);
+    call.leave(v0, 0x4f0000);
+    call.leave(fp, call.reg(v1) + 0x4540);
+    call.leave(v1, call.read<uint32_t>(call.reg(fp) + 0x20));
+    call.write<uint32_t>(call.reg(v1) + 0x10, f[0]);
+    call.leave(a3, call.reg(a1) - 0x4c50);
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(a3) + 7), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, call.reg(a3), call.reg64(t2)));
+    call.leave(v1, call.read<uint32_t>(call.reg(a3) + 8));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(t2));
+    call.write<uint32_t>(call.sp() + 8, call.reg(v1));
+    call.leave(v1, call.reg(v0) - 0x4b00);
+    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 7), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::ldr(call, call.reg(v1), call.reg64(t0)));
+    call.leave64(t1, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0xf), call.reg64(t1)));
+    call.leave64(t1, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 8), call.reg64(t1)));
+    call.leave64(t2, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x17), call.reg64(t2)));
+    call.leave64(t2, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x10), call.reg64(t2)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t0));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x1f), call.reg64(t1));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x18), call.reg64(t1));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x27), call.reg64(t2));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x20), call.reg64(t2));
+    call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(v1) + 0x1f), call.reg64(t0)));
+    call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(v1) + 0x18), call.reg64(t0)));
+    tmb::decomp::lifted::sdl(call, (call.sp() + 0x2f), call.reg64(t0));
+    tmb::decomp::lifted::sdr(call, (call.sp() + 0x28), call.reg64(t0));
+    call.leave(a0, 0);
+    if (call.callGuest(8, kBlankSliders, kAfterBlankSliders3)) return;
+afterBlankSliders3:
+    call.leave(v0, call.read<uint32_t>(sym::displayResetValues));
+    call.leave(a1, 0x29);
+    if (call.reg64(v0) != 0)
+        goto brightness;
+    call.leave(a0, 0);
+    call.leave(a2, 0x1e);
+    call.leave(a3, 0xe);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor13)) return;
+afterFontSetColor13:
+    call.leave(s6, 0x480000);
+    f[1] = bozo::fmul(ctx, f[23], f[24]);
+    call.leave(at, 0x41800000); // 16.0f
+    f[0] = call.reg(at);
+    f[2] = bozo::fmul(ctx, f[22], f[24]);
+    call.leave(a0, 0);
+    f[3] = bozo::fmul(ctx, f[26], f[0]);
+    f[20] = f[0];
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    f[21] = call.read<uint32_t>(0x4f9514); // 1.3f
+    f[2] = bozo::fmul(ctx, f[2], f[0]);
+    call.leave(s4, 0);
+    f[0] = bozo::fmul(ctx, f[25], f[0]);
+    call.leave(s3, 0x480000);
+    f[4] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[4]);
+    call.leave(s2, call.reg(s6) + 0x6b70); // uiVibrator
+    f[1] = bozo::ps2f::toInt(f[2]);
+    call.leave(a2, f[1]);
+    call.leave(s7, 1);
+    f[1] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[1]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(t0, f[1]);
+    call.leave(s1, 0x3c0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels14)) return;
+afterFontSetCharSizesInSubPixels14:
+    call.leave(a0, 0);
+    call.leave(a1, 0x1400);
+    call.leave(a2, 0xf0);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel17)) return;
+afterFontSetCursorAtSubPixel17:
+    call.leave(a1, 0x4f0000);
+    call.leave(a1, call.reg(a1) - 0x4c98);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered7)) return;
+afterFontSpritePrintCentered7:
+    call.leave(s5, call.sp() + 0x10);
+    call.leave(s0, call.sp() + 0x20);
+loopControlLine:
+    call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(a0, 0);
+    if (call.reg64(s4) != call.reg64(v0))
+        goto controlsToFontSetColor;
+    call.leave(a1, 0x60);
+    call.leave(a2, 0x4c);
+    call.leave(a3, 0x36);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor14)) return;
+afterFontSetColor14:
+    f[1] = bozo::fmul(ctx, f[23], f[21]);
+    goto controlsMath;
+controlsToFontSetColor:
+    call.leave(a1, 0x30);
+    call.leave(a2, 0x26);
+    call.leave(a3, 0x1c);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor15)) return;
+afterFontSetColor15:
+    f[1] = bozo::fmul(ctx, f[23], f[21]);
+controlsMath:
+    f[0] = bozo::fmul(ctx, f[22], f[21]);
+    f[3] = bozo::fmul(ctx, f[26], f[20]);
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[2] = bozo::fmul(ctx, f[25], f[20]);
+    f[4] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[4]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels15)) return;
+afterFontSetCharSizesInSubPixels15:
+    call.leave(a0, 0);
+    call.leave(a1, 0x1400);
+    call.move(a2, s1);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel18)) return;
+afterFontSetCursorAtSubPixel18:
+    call.leave(v0, call.read<uint32_t>(call.reg(s2)));
+    call.leave(v1, call.reg(s4) << 2);
+    if (call.reg64(v0) != call.reg64(s7))
+        goto controlsToFontSpritePrintCentered;
+    call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered8)) return;
+afterFontSpritePrintCentered8:
+    call.leave(s4, call.reg(s4) + 1);
+    goto controlsStep;
+controlsToFontSpritePrintCentered:
+    call.leave(v0, call.reg(s5) + call.reg(v1));
+    call.leave(a0, 0);
+    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered9)) return;
+afterFontSpritePrintCentered9:
+    call.leave(s4, call.reg(s4) + 1);
+controlsStep:
+    call.leave(s0, call.reg(s0) + 4);
+    call.leave(s2, call.reg(s2) + 4);
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 4);
+    call.leave(s1, call.reg(s1) + 0x140);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kLoopControlLine)) return;
+        goto loopControlLine;
+    }
+    call.leave(v0, 0x480000);
+    f[21] = call.read<uint32_t>(0x4f9518); // 1.3f
+    call.leave(at, 0x41800000); // 16.0f
+    f[20] = call.reg(at);
+    call.leave(s1, call.reg(v0) + 0x6b60); // uiControls
+    call.leave(s4, 0);
+    call.leave(s0, 0x3c0);
+    call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+loopControlsToFontSetColor:
+    call.leave(a0, 0);
+    if (call.reg64(s4) != call.reg64(v0))
+        goto controlsToFontSetColor2;
+    call.leave(a1, 0x60);
+    call.leave(a2, 0x4c);
+    call.leave(a3, 0x36);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor16)) return;
+afterFontSetColor16:
+    f[1] = bozo::fmul(ctx, f[23], f[21]);
+    goto controlsStep2;
+controlsToFontSetColor2:
+    call.leave(a1, 0x30);
+    call.leave(a2, 0x26);
+    call.leave(a3, 0x1c);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor17)) return;
+afterFontSetColor17:
+    f[1] = bozo::fmul(ctx, f[23], f[21]);
+controlsStep2:
+    call.leave(a0, 0);
+    f[0] = bozo::fmul(ctx, f[22], f[21]);
+    f[3] = bozo::fmul(ctx, f[26], f[20]);
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[2] = bozo::fmul(ctx, f[25], f[20]);
+    f[4] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[4]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(s4, call.reg(s4) + 1);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels16)) return;
+afterFontSetCharSizesInSubPixels16:
+    call.move(a2, s0);
+    call.leave(a0, 0);
+    call.leave(a1, 0x1220);
+    call.leave(s0, call.reg(s0) + 0x140);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel19)) return;
+afterFontSetCursorAtSubPixel19:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a0, 0);
+    call.leave(s1, call.reg(s1) + 4);
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v0, call.sp() + call.reg(v1));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered10)) return;
+afterFontSpritePrintCentered10:
+    call.leave(v0, static_cast<int64_t>(call.reg64(s4)) < 4);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+        if (c)
+        {
+            if (call.checkpoint(32, kLoopControlsToFontSetColor)) return;
+            goto loopControlsToFontSetColor;
+        }
+    }
+    call.leave(v0, call.read<uint32_t>(sym::down_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+        if (c)
+            goto controlsReadUpBtn;
+    }
+    call.leave(v0, call.reg(v0) + 1);
+    call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 4);
+    call.write<uint32_t>(sym::whichControlConfigLine, call.reg(v0));
+    if (call.reg64(v1) != 0)
+        goto controlsReadShell2;
+    call.write<uint32_t>(sym::whichControlConfigLine, 0);
+controlsReadShell2:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 5);
+    goto controlsToPlayShellSFXSound;
+controlsReadUpBtn:
+    call.leave(v0, call.read<uint32_t>(sym::up_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+        if (c)
+            goto controlsReadLeftBtn;
+    }
+    call.leave(v0, call.reg(v0) - 0x1);
+    call.write<uint32_t>(sym::whichControlConfigLine, call.reg(v0));
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        goto controlsReadShell3;
+    call.leave(v0, 3);
+    call.write<uint32_t>(sym::whichControlConfigLine, call.reg(v0));
+controlsReadShell3:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 6);
+controlsToPlayShellSFXSound:
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound11)) return;
+afterPlayShellSFXSound11:
+    call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(v1, call.reg(s3) + 0x6b60);
+    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x324));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch22)) return;
+afterHierSetSwitch22:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    goto restore;
+controlsReadLeftBtn:
+    call.leave(v0, call.read<uint32_t>(sym::left_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+        if (c)
+            goto controlsReadRightBtn;
+    }
+    call.leave(v1, call.reg(s3) + 0x6b60);
+    call.move(a1, v0);
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + call.reg(v1));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, 2);
+    if (call.reg64(v1) == 0)
+        goto controlsReadShell4;
+    {
+        const bool c = call.reg64(v1) == call.reg64(v0);
+        call.leave(v0, 1);
+        if (c)
+            goto controlsStep3;
+    }
+     goto controlsReadShell5;
+controlsReadRightBtn:
+    call.leave(v0, call.read<uint32_t>(sym::right_btn));
+    call.leave(a1, call.read<uint32_t>(sym::whichControlConfigLine));
+    if (call.reg64(v0) == 0)
+        goto controlsReadCircleBtn;
+    call.leave(v1, call.reg(s3) + 0x6b60);
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(a0, call.reg(v0) + call.reg(v1));
+    call.leave(v1, call.read<uint32_t>(call.reg(a0)));
+    call.leave(v0, 1);
+    if (call.reg64(v1) != 0)
+        goto controlsTest;
+controlsStep3:
+    call.leave(v0, 1);
+    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    goto controlsReadShell6;
+controlsTest:
+    {
+        const bool c = call.reg64(v1) != call.reg64(v0);
+        call.leave(v0, 2);
+        if (c)
+            goto controlsReadShell5;
+    }
+controlsReadShell4:
+    call.leave(v0, 2);
+    call.write<uint32_t>(call.reg(a0), call.reg(v0));
+    goto controlsReadShell6;
+controlsReadShell5:
+    if (call.reg64(v1) == call.reg64(v0))
+    {
+        call.write<uint32_t>(call.reg(a0), 0);
+        goto controlsReadShell6;
+    }
+controlsReadShell6:
+    call.leave(v0, call.reg(a1) << 2);
+    call.leave(v1, call.reg(s3) + 0x6b60);
+    call.leave(a2, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, call.read<uint32_t>(call.reg(a2) + 0x324));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch23)) return;
+afterHierSetSwitch23:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 6);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound12)) return;
+afterPlayShellSFXSound12:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    goto restore;
+controlsReadCircleBtn:
+    call.leave(v0, call.read<uint32_t>(sym::circle_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+        if (c)
+            goto controlsReadXBtn;
+    }
+    call.leave(v1, call.reg(s6) + 0x6b70);
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.reg(v0) + call.reg(v1));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, 1);
+    if (call.reg64(a0) != 0)
+        goto controlsReadShell7;
+    call.write<uint32_t>(call.reg(v1), call.reg(v0));
+    goto controlsReadShell8;
+controlsReadShell7:
+    if (call.reg64(a0) == call.reg64(v0))
+    {
+        call.write<uint32_t>(call.reg(v1), 0);
+        goto controlsReadShell8;
+    }
+controlsReadShell8:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 6);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound13)) return;
+afterPlayShellSFXSound13:
+    call.leave(v0, 1);
+    call.leave(v1, 4);
+    goto brightnessWriteFlashEnable3;
+controlsReadXBtn:
+    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto controlsReadTriangleBtn;
+    }
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 2);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.leave(s0, 1);
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound14)) return;
+afterPlayShellSFXSound14:
+    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount4)) return;
+afterTimerGetFieldCount4:
+    call.leave(v1, call.reg(s3) + 0x6b60);
+    call.leave(t2, call.read<uint32_t>(call.reg(s6) + 0x6b70));
+    call.leave(t6, call.read<uint32_t>(call.reg(v1) + 0xc));
+    call.leave(a0, call.reg(s6) + 0x6b70);
+    call.leave(t3, call.read<uint32_t>(call.reg(v1) + 4));
+    call.leave(t0, 0x480000);
+    call.leave(t4, call.read<uint32_t>(call.reg(v1) + 8));
+    call.leave(a2, call.reg(t0) + 0x6b90); // uiVibrator_restore
+    call.leave(t1, call.read<uint32_t>(call.reg(a0) + 0xc));
+    call.leave(a3, 0x480000);
+    call.leave(t5, call.read<uint32_t>(call.reg(a0) + 4));
+    call.leave(a1, call.reg(a3) + 0x6b80); // uiControls_restore
+    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 8));
+    call.leave(t7, call.read<uint32_t>(call.reg(s3) + 0x6b60));
+    call.write<uint32_t>(call.reg(t0) + 0x6b90, call.reg(t2)); // uiVibrator_restore
+    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(t1));
+    call.write<uint32_t>(call.reg(a3) + 0x6b80, call.reg(t7)); // uiControls_restore
+    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    call.write<uint32_t>(sym::still_processing_x_controls, call.reg(s0));
+    call.write<uint32_t>(call.reg(a1) + 0xc, call.reg(t6));
+    call.write<uint32_t>(call.reg(a1) + 4, call.reg(t3));
+    call.write<uint32_t>(call.reg(a1) + 8, call.reg(t4));
+    call.write<uint32_t>(call.reg(a2) + 4, call.reg(t5));
+    call.write<uint32_t>(call.reg(a2) + 8, call.reg(v1));
+    goto restoreRa;
+controlsReadTriangleBtn:
+    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    call.leave(v1, 0x480000);
+    if (call.reg64(v0) == 0)
+        goto controlsReadSquareBtn;
+    call.leave(a2, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x6b80));
+    call.leave(v0, call.reg(v1) + 0x6b80);
+    call.leave(a3, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(s0, call.reg(s3) + 0x6b60);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(t1, 0x480000);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a2, call.reg(a2) << 2);
+    call.write<uint32_t>(call.reg(s3) + 0x6b60, call.reg(a1));
+    call.leave(v0, call.reg(t1) + 0x6b90); // uiVibrator_restore
+    call.write<uint32_t>(call.reg(s0) + 0xc, call.reg(a3));
+    call.leave(a2, call.reg(a2) + call.reg(s0));
+    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(s1, 1);
+    call.leave(a3, call.read<uint32_t>(call.reg(t1) + 0x6b90)); // uiVibrator_restore
+    call.write<uint32_t>(call.reg(s0) + 4, call.reg(v1));
+    call.write<uint32_t>(call.reg(s0) + 8, call.reg(a0));
+    call.leave(v1, call.reg(s6) + 0x6b70);
+    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    call.leave(t1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(t2, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x324));
+    call.write<uint32_t>(call.reg(s6) + 0x6b70, call.reg(a3));
+    call.leave(a1, call.read<uint32_t>(call.reg(a2)));
+    call.write<uint32_t>(call.reg(v1) + 0xc, call.reg(t0));
+    call.write<uint32_t>(call.reg(v1) + 4, call.reg(t1));
+    call.write<uint32_t>(call.reg(v1) + 8, call.reg(t2));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch24)) return;
+afterHierSetSwitch24:
+    call.leave(a0, 0);
+    call.leave(a1, 0x60);
+    call.leave(a2, 0x4c);
+    call.leave(a3, 0x36);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor18)) return;
+afterFontSetColor18:
+    f[2] = bozo::fmul(ctx, f[22], f[24]);
+    call.leave(at, 0x41800000); // 16.0f
+    f[0] = call.reg(at);
+    f[1] = bozo::fmul(ctx, f[23], f[24]);
+    f[3] = bozo::fmul(ctx, f[25], f[0]);
+    f[2] = bozo::fmul(ctx, f[2], f[0]);
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    f[0] = bozo::fmul(ctx, f[26], f[0]);
+    f[4] = bozo::ps2f::toInt(f[2]);
+    call.leave(a2, f[4]);
+    f[2] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[2]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a3, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels17)) return;
+afterFontSetCharSizesInSubPixels17:
+    call.leave(a0, 0);
+    call.leave(a1, 0x1400);
+    call.leave(a2, 0xf0);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel20)) return;
+afterFontSetCursorAtSubPixel20:
+    call.leave(v1, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(a0, 0);
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(s0));
+    call.leave(v0, call.read<uint32_t>(call.reg(v1)));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v1, call.sp() + call.reg(v0));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered11)) return;
+afterFontSpritePrintCentered11:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount5)) return;
+afterTimerGetFieldCount5:
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    call.leave(a0, call.reg(v1) + call.reg(a0));
+    call.write<uint32_t>(sym::displayResetValues, call.reg(s1));
+    call.leave(a1, 3);
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound15)) return;
+afterPlayShellSFXSound15:
+    call.leave(v0, 2);
+    goto controlsWriteFlashEnable;
+controlsReadSquareBtn:
+    call.leave(v0, call.read<uint32_t>(sym::square_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto restoreRa;
+    }
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 4);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    call.leave(s1, 1);
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound16)) return;
+afterPlayShellSFXSound16:
+    call.leave(s0, call.reg(s3) + 0x6b60);
+    call.leave(v0, call.reg(s6) + 0x6b70);
+    call.write<uint32_t>(call.reg(s3) + 0x6b60, 0);
+    call.write<uint32_t>(call.reg(s6) + 0x6b70, call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(s1));
+    call.write<uint32_t>(call.reg(s0) + 4, 0);
+    call.write<uint32_t>(call.reg(s0) + 8, 0);
+    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(s1));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(s1));
+    if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions4)) return;
+afterSetSliderPositions4:
+    call.leave(v0, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(v0) << 2);
+    call.leave(v0, call.reg(v0) + call.reg(s0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x324));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch25)) return;
+afterHierSetSwitch25:
+    call.leave(v0, 3);
+controlsWriteFlashEnable:
+    call.write<uint32_t>(sym::flashEnable, call.reg(s1));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(v0));
+    goto restoreRa;
+brightness:
+    call.leave(s6, 0x480000);
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount6)) return;
+afterTimerGetFieldCount6:
+    call.leave(at, 0x41800000); // 16.0f
+    f[20] = call.reg(at);
+    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(a0, 0);
+    call.leave(a1, 0x60);
+    call.leave(a2, 0x4c);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    call.leave(a3, 0x36);
+    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    f[21] = f[20];
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor19)) return;
+afterFontSetColor19:
+    f[1] = bozo::fmul(ctx, f[22], f[24]);
+    call.leave(a0, 0);
+    f[0] = bozo::fmul(ctx, f[23], f[24]);
+    call.leave(s6, call.reg(s6) + 0x6b70);
+    f[2] = bozo::fmul(ctx, f[26], f[20]);
+    f[24] = call.read<uint32_t>(0x4f951c); // 1.3f
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    call.leave(s5, 0x3c0);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    call.leave(s7, 1);
+    f[20] = bozo::fmul(ctx, f[25], f[20]);
+    call.leave(s4, 3);
+    f[3] = bozo::ps2f::toInt(f[1]);
+    call.leave(s3, f[3]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(s0, f[1]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(s1, f[0]);
+    f[0] = bozo::ps2f::toInt(f[20]);
+    call.leave(s2, f[0]);
+    call.move(a2, s3);
+    call.move(a1, s0);
+    call.move(a3, s1);
+    call.move(t0, s2);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels18)) return;
+afterFontSetCharSizesInSubPixels18:
+    call.leave(a0, 0);
+    call.leave(a1, 0x1400);
+    call.leave(a2, 0xf0);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel21)) return;
+afterFontSetCursorAtSubPixel21:
+    call.leave(a0, 0);
+    call.leave(a1, 0x30);
+    call.leave(a2, 0x26);
+    call.leave(a3, 0x1c);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor20)) return;
+afterFontSetColor20:
+    call.move(a1, s0);
+    call.move(a2, s3);
+    call.move(a3, s1);
+    call.move(t0, s2);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels19)) return;
+afterFontSetCharSizesInSubPixels19:
+    call.leave(a0, 0);
+    call.leave(a1, 0x1400);
+    call.leave(a2, 0xf0);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel22)) return;
+afterFontSetCursorAtSubPixel22:
+    call.leave(a1, 0x4f0000);
+    call.leave(a1, call.reg(a1) - 0x4c98);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered12)) return;
+afterFontSpritePrintCentered12:
+    call.leave(s0, call.sp() + 0x10);
+loopBrightnessToFontSetColor:
+    call.leave(a0, 0);
+    call.leave(a1, 0x60);
+    call.leave(a2, 0x4c);
+    call.leave(a3, 0x36);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor21)) return;
+afterFontSetColor21:
+    f[1] = bozo::fmul(ctx, f[23], f[24]);
+    f[0] = bozo::fmul(ctx, f[22], f[24]);
+    f[3] = bozo::fmul(ctx, f[26], f[21]);
+    f[1] = bozo::fmul(ctx, f[1], f[21]);
+    f[0] = bozo::fmul(ctx, f[0], f[21]);
+    f[2] = bozo::fmul(ctx, f[25], f[21]);
+    f[4] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[4]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels20)) return;
+afterFontSetCharSizesInSubPixels20:
+    call.leave(a0, 0);
+    call.leave(a1, 0x1400);
+    call.move(a2, s5);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel23)) return;
+afterFontSetCursorAtSubPixel23:
+    call.leave(v0, call.read<uint32_t>(call.reg(s6)));
+    if (call.reg64(v0) != call.reg64(s7))
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(s0)));
+        goto brightnessToFontSpritePrintCentered;
+    }
+    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x10));
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered13)) return;
+afterFontSpritePrintCentered13:
+    call.leave(s0, call.reg(s0) + 4);
+    goto brightnessStep;
+brightnessToFontSpritePrintCentered:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered14)) return;
+afterFontSpritePrintCentered14:
+    call.leave(s0, call.reg(s0) + 4);
+brightnessStep:
+    call.leave(s6, call.reg(s6) + 4);
+    call.leave(s4, call.reg(s4) - 0x1);
+    call.leave(s5, call.reg(s5) + 0x140);
+    if (static_cast<int64_t>(call.reg64(s4)) >= 0)
+    {
+        if (call.checkpoint(32, kLoopBrightnessToFontSetColor)) return;
+        goto loopBrightnessToFontSetColor;
+    }
+    call.leave(v0, 0x480000);
+    f[21] = call.read<uint32_t>(0x4f9520); // 1.3f
+    call.leave(at, 0x41800000); // 16.0f
+    f[20] = call.reg(at);
+    call.leave(s1, call.reg(v0) + 0x6b60); // uiControls
+    call.leave(s0, 0x3c0);
+    call.leave(s4, 3);
+    call.leave(a0, 0);
+loopBrightnessToFontSetColor2:
+    call.leave(a1, 0x60);
+    call.leave(a2, 0x4c);
+    call.leave(a3, 0x36);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor22)) return;
+afterFontSetColor22:
+    call.leave(s4, call.reg(s4) - 0x1);
+    f[1] = bozo::fmul(ctx, f[23], f[21]);
+    f[0] = bozo::fmul(ctx, f[22], f[21]);
+    f[3] = bozo::fmul(ctx, f[26], f[20]);
+    f[1] = bozo::fmul(ctx, f[1], f[20]);
+    f[0] = bozo::fmul(ctx, f[0], f[20]);
+    f[2] = bozo::fmul(ctx, f[25], f[20]);
+    f[4] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[4]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(a2, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(a3, f[0]);
+    f[0] = bozo::ps2f::toInt(f[2]);
+    call.leave(t0, f[0]);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels21)) return;
+afterFontSetCharSizesInSubPixels21:
+    call.move(a2, s0);
+    call.leave(a0, 0);
+    call.leave(a1, 0x1220);
+    call.leave(s0, call.reg(s0) + 0x140);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel24)) return;
+afterFontSetCursorAtSubPixel24:
+    call.leave(v1, call.read<uint32_t>(call.reg(s1)));
+    call.leave(a0, 0);
+    call.leave(s1, call.reg(s1) + 4);
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v0, call.sp() + call.reg(v1));
+    call.leave(a1, call.read<uint32_t>(call.reg(v0)));
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered15)) return;
+afterFontSpritePrintCentered15:
+    call.leave(a0, 0);
+    if (static_cast<int64_t>(call.reg64(s4)) >= 0)
+    {
+        if (call.checkpoint(32, kLoopBrightnessToFontSetColor2)) return;
+        goto loopBrightnessToFontSetColor2;
+    }
+    f[1] = call.read<uint32_t>(sym::delayElapsedTime);
+    f[1] = bozo::ps2f::fromInt(f[1]);
+    call.leave(at, 0x42700000); // 60.0f
+    f[0] = call.reg(at);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    if (!bozo::fcond(ctx))
+        goto restore;
+     if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions5)) return;
+afterSetSliderPositions5:
+    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0x20));
+    goto brightnessWriteDisplayResetValues;
+brightnessReadUiAmbient:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+    if (call.reg64(v1) != call.reg64(v0))
+        goto restore;
+    f[0] = call.read<uint32_t>(sym::uiAmbient);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.leave(at, 0x41c00000); // 24.0f
+    f[2] = call.reg(at);
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(at, 0x41000000); // 8.0f
+    f[1] = call.reg(at);
+    f[0] = bozo::fdiv(ctx, f[0], f[2]);
+    call.leave(s5, call.reg(v1) + 0x4600);
+    call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x20));
+    call.leave(at, 0x447a0000); // 1000.0f
+    f[3] = call.reg(at);
+    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x334));
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[3]);
+    f[1] = bozo::fmul(ctx, f[0], f[1]);
+    call.write<uint32_t>(sym::uiBrightnessFactor, f[0]);
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.leave(a1, f[0]);
+    call.leave(s0, 0x4f0000);
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch26)) return;
+afterHierSetSwitch26:
+    call.leave(a0, 0);
+    call.leave(s0, call.reg(s0) - 0x4ae0);
+    call.leave(a1, 0x29);
+    call.leave(a2, 0x1e);
+    call.leave(a3, 0xe);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor23)) return;
+afterFontSetColor23:
+    f[2] = bozo::fmul(ctx, f[22], f[24]);
+    call.leave(at, 0x41800000); // 16.0f
+    f[0] = call.reg(at);
+    f[1] = bozo::fmul(ctx, f[23], f[24]);
+    call.leave(a0, 0);
+    f[3] = bozo::fmul(ctx, f[25], f[0]);
+    f[2] = bozo::fmul(ctx, f[2], f[0]);
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    f[0] = bozo::fmul(ctx, f[26], f[0]);
+    f[4] = bozo::ps2f::toInt(f[2]);
+    call.leave(s4, f[4]);
+    f[2] = bozo::ps2f::toInt(f[1]);
+    call.leave(s1, f[2]);
+    f[1] = bozo::ps2f::toInt(f[0]);
+    call.leave(s2, f[1]);
+    f[0] = bozo::ps2f::toInt(f[3]);
+    call.leave(s3, f[0]);
+    call.move(a2, s4);
+    call.move(a1, s1);
+    call.move(a3, s2);
+    call.move(t0, s3);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels22)) return;
+afterFontSetCharSizesInSubPixels22:
+    call.leave(a0, 0);
+    call.leave(a1, 0x1400);
+    call.leave(a2, 0x100);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel25)) return;
+afterFontSetCursorAtSubPixel25:
+    call.move(a1, s0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrintCentered, kAfterFontSpritePrintCentered16)) return;
+afterFontSpritePrintCentered16:
+    call.leave(s0, 0x4f0000);
+    call.leave(a0, 0);
+    call.leave(s0, call.reg(s0) - 0x4d78);
+    call.leave(a1, 0x60);
+    call.leave(a2, 0x4c);
+    call.leave(a3, 0x36);
+    if (call.callGuest(8, kFontSetColor, kAfterFontSetColor24)) return;
+afterFontSetColor24:
+    call.move(a1, s1);
+    call.move(a2, s4);
+    call.move(a3, s2);
+    call.move(t0, s3);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCharSizesInSubPixels, kAfterFontSetCharSizesInSubPixels23)) return;
+afterFontSetCharSizesInSubPixels23:
+    call.leave(a2, call.reg(s7) << 6);
+    call.leave(a1, call.reg(s6) << 4);
+    call.leave(a2, call.reg(a2) + 0x760);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSetCursorAtSubPixel, kAfterFontSetCursorAtSubPixel26)) return;
+afterFontSetCursorAtSubPixel26:
+    call.move(a1, s0);
+    call.leave(a0, 0);
+    if (call.callGuest(8, kFontSpritePrint, kAfterFontSpritePrint5)) return;
+afterFontSpritePrint5:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kBlankSliders, kAfterBlankSliders4)) return;
+afterBlankSliders4:
+    call.leave(v0, call.read<uint32_t>(sym::shell));
+    call.leave(v1, call.read<uint32_t>(sym::displayResetValues));
+    call.leave(s0, call.reg(v0) + 0x45d0);
+    if (call.reg64(v1) != 0)
+        goto brightnessToTimerGetFieldCount2;
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount7)) return;
+afterTimerGetFieldCount7:
+    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(at, 0x42700000); // 60.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    if (!bozo::fcond(ctx))
+        goto brightnessStep2;
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad9)) return;
+afterInputGetPlayerPad9:
+    call.move(a1, v0);
+    call.leave(a0, 0x80);
+    if (call.callGuest(8, kInputGetShellAnalogInput, kAfterInputGetShellAnalogInput5)) return;
+afterInputGetShellAnalogInput5:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+        goto brightnessToInputGetPlayerPad;
+    }
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad10)) return;
+afterInputGetPlayerPad10:
+    call.move(a0, v0);
+    if (call.callGuest(8, kInputGetPadButtons, kAfterInputGetPadButtons5)) return;
+afterInputGetPadButtons5:
+    call.leave64(v0, call.reg64(v0) & 0x80ull);
+    if (call.reg64(v0) == 0)
+        goto brightnessToInputGetPlayerPad2;
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+brightnessToInputGetPlayerPad:
+    f[0] = 0;
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[0], f[1]));
+    if (!bozo::fcond(ctx))
+        goto brightnessToInputGetPlayerPad2;
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+    f[0] = bozo::fsub(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+brightnessToInputGetPlayerPad2:
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad11)) return;
+afterInputGetPlayerPad11:
+    call.move(a1, v0);
+    call.leave(a0, 0x20);
+    if (call.callGuest(8, kInputGetShellAnalogInput, kAfterInputGetShellAnalogInput6)) return;
+afterInputGetShellAnalogInput6:
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+        goto brightnessMath;
+    }
+    call.leave(a0, 0);
+    if (call.callGuest(8, kInputGetPlayerPad, kAfterInputGetPlayerPad12)) return;
+afterInputGetPlayerPad12:
+    call.move(a0, v0);
+    if (call.callGuest(8, kInputGetPadButtons, kAfterInputGetPadButtons6)) return;
+afterInputGetPadButtons6:
+    call.leave64(v0, call.reg64(v0) & 0x20ull);
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+        if (c)
+            goto brightnessMath2;
+    }
+brightnessMath:
+    f[0] = call.read<uint32_t>(0x4f9524); // 287.0f
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
+    bozo::fcompare(ctx, bozo::ps2f::le(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+        goto brightnessMath3;
+    }
+    call.leave(at, 0x40000000); // 2.0f
+    f[0] = call.reg(at);
+    f[0] = bozo::fadd(ctx, f[1], f[0]);
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[0]);
+    goto brightnessMath2;
+brightnessStep2:
+    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+brightnessMath2:
+    f[0] = call.read<uint32_t>(call.reg(v0) + 0x10);
+brightnessMath3:
+    f[1] = 0;
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
+    if (bozo::fcond(ctx))
+    {
+        call.write<uint32_t>(call.reg(v0) + 0x10, f[1]);
+        goto brightnessWriteUiAmbient;
+    }
+    f[1] = call.read<uint32_t>(0x4f9528); // 287.0f
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    if (!bozo::fcond(ctx))
+    {
+        f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
+        goto brightnessWriteUiAmbient2;
+    }
+    call.write<uint32_t>(call.reg(v0) + 0x10, f[1]);
+brightnessWriteUiAmbient:
+    f[1] = call.read<uint32_t>(call.reg(v0) + 0x10);
+brightnessWriteUiAmbient2:
+    f[0] = call.read<uint32_t>(0x4f952c); // 0.167247f
+    call.leave(at, 0x41c00000); // 24.0f
+    f[2] = call.reg(at);
+    f[1] = bozo::fmul(ctx, f[1], f[0]);
+    f[0] = bozo::ps2f::toInt(f[1]);
+    call.leave(v0, f[0]);
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    call.write<uint32_t>(sym::uiAmbient, call.reg(v0));
+    f[0] = bozo::fdiv(ctx, f[0], f[2]);
+    call.write<uint32_t>(sym::uiBrightnessFactor, f[0]);
+    if (static_cast<int64_t>(call.reg64(v0)) >= 0)
+        goto brightnessReadXBtn;
+    call.write<uint32_t>(sym::uiAmbient, 0);
+    goto brightnessReadXBtn2;
+brightnessReadXBtn:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 49);
+    {
+        const bool c = call.reg64(v0) != 0;
+        call.leave(v0, call.read<uint32_t>(sym::x_btn));
+        if (c)
+            goto brightnessWriteFlashEnable;
+    }
+    call.leave(v0, 0x30);
+    call.write<uint32_t>(sym::uiAmbient, call.reg(v0));
+brightnessReadXBtn2:
+    call.leave(v0, call.read<uint32_t>(sym::x_btn));
+brightnessWriteFlashEnable:
+    call.leave(s0, 1);
+    if (call.reg64(v0) == 0)
+        goto brightnessReadTriangleBtn;
+    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(s0));
+    if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount8)) return;
+afterTimerGetFieldCount8:
+    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    call.write<uint32_t>(sym::still_processing_x_brightness, call.reg(s0));
+    goto restoreRa;
+brightnessReadTriangleBtn:
+    call.leave(v0, call.read<uint32_t>(sym::triangle_btn));
+    f[12] = call.read<uint32_t>(sym::amb_r);
+    if (call.reg64(v0) == 0)
+        goto brightnessReadSquareBtn;
+    call.leave(s0, 1);
+    call.leave(v0, call.read<uint32_t>(sym::uiAmbient_restore));
+    f[13] = f[12];
+    f[14] = f[12];
+    call.write<uint32_t>(sym::uiAmbient, call.reg(v0));
+    if (call.callGuest(8, kViewSetAmbient, kAfterViewSetAmbient5)) return;
+afterViewSetAmbient5:
+     if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions6)) return;
+afterSetSliderPositions6:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount9)) return;
+afterTimerGetFieldCount9:
+    call.leave(v1, call.read<uint32_t>(sym::shell));
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.write<uint32_t>(sym::delayStartTime, call.reg(v0));
+    call.leave(a0, call.reg(v1) + call.reg(a0));
+    call.write<uint32_t>(sym::displayResetValues, call.reg(s0));
+    call.leave(a1, 3);
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound17)) return;
+afterPlayShellSFXSound17:
+    call.leave(v0, 2);
+brightnessWriteFlashEnable2:
+    call.write<uint32_t>(sym::flashEnable, call.reg(s0));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(v0));
+    goto restoreRa;
+brightnessReadSquareBtn:
+    call.leave(v0, call.read<uint32_t>(sym::square_btn));
+    {
+        const bool c = call.reg64(v0) == 0;
+        call.leave(v0, call.read<uint32_t>(sym::shell));
+        if (c)
+            goto restoreRa;
+    }
+    call.leave(a0, 0x10000);
+    call.leave64(a0, call.reg64(a0) | 0xa144ull);
+    call.leave(a1, 4);
+    call.leave(a0, call.reg(v0) + call.reg(a0));
+    if (call.callGuest(8, kPlayShellSFXSound, kAfterPlayShellSFXSound18)) return;
+afterPlayShellSFXSound18:
+    call.leave(v0, 0x18);
+    call.write<uint32_t>(sym::uiAmbient, call.reg(v0));
+    if (call.callGuest(8, kSetSliderPositions, kAfterSetSliderPositions7)) return;
+afterSetSliderPositions7:
+    call.leave(v1, call.read<uint32_t>(sym::whichControlConfigLine));
+    call.leave(v0, 0x480000);
+    call.leave(a1, call.read<uint32_t>(sym::shell));
+    call.leave(v0, call.reg(v0) + 0x6b60); // uiControls
+    call.leave(v1, call.reg(v1) << 2);
+    call.leave(v1, call.reg(v1) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(a1) + 0x324));
+    call.leave(a1, call.read<uint32_t>(call.reg(v1)));
+    if (call.callGuest(8, kHierSetSwitch, kAfterHierSetSwitch27)) return;
+afterHierSetSwitch27:
+    call.leave(v0, 1);
+    call.leave(v1, 3);
+brightnessWriteFlashEnable3:
+    call.write<uint32_t>(sym::flashEnable, call.reg(v0));
+    call.write<uint32_t>(sym::buttonToFlash, call.reg(v1));
+    goto restoreRa;
+brightnessToTimerGetFieldCount2:
+     if (call.callGuest(8, kTimerGetFieldCount, kAfterTimerGetFieldCount10)) return;
+afterTimerGetFieldCount10:
+    call.leave(v1, call.read<uint32_t>(sym::delayStartTime));
+    call.leave(at, 0x42700000); // 60.0f
+    f[1] = call.reg(at);
+    call.leave(v0, call.reg(v0) - call.reg(v1));
+    f[0] = call.reg(v0);
+    f[0] = bozo::ps2f::fromInt(f[0]);
+    bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
+    call.write<uint32_t>(sym::delayElapsedTime, call.reg(v0));
+    if (!bozo::fcond(ctx))
+        goto restoreRa;
+    call.leave(v0, call.read<uint32_t>(call.reg(s5) + 0x20));
+brightnessWriteDisplayResetValues:
+    call.write<uint32_t>(sym::displayResetValues, 0);
+    call.write<uint32_t>(call.reg(v0) + 0x10, 0);
+    call.write<uint32_t>(sym::options_subScreen, 0);
+restoreRa:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0xe0));
+restore:
+    call.leave64(fp, call.read<uint64_t>(call.sp() + 0xd0));
+    call.leave64(s7, call.read<uint64_t>(call.sp() + 0xc0));
+    call.leave64(s6, call.read<uint64_t>(call.sp() + 0xb0));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0xa0));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x90));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x50));
+    f[28] = call.read<uint32_t>(call.sp() + 0x130);
+    f[27] = call.read<uint32_t>(call.sp() + 0x128);
+    f[26] = call.read<uint32_t>(call.sp() + 0x120);
+    f[25] = call.read<uint32_t>(call.sp() + 0x118);
+    f[24] = call.read<uint32_t>(call.sp() + 0x110);
+    f[23] = call.read<uint32_t>(call.sp() + 0x108);
+    f[22] = call.read<uint32_t>(call.sp() + 0x100);
+    f[21] = call.read<uint32_t>(call.sp() + 0xf8);
+    f[20] = call.read<uint32_t>(call.sp() + 0xf0);
+    call.leave(sp, call.sp() + 0x140);
+    return;
+}
+TMB_RESUMES(0x1911f0, 0x191280u, 0x191284u, 0x19128cu, 0x1912a4u, 0x1912a8u, 0x1912c8u, 0x1912d0u, 0x1912f0u, 0x19134cu, 0x191354u, 0x191370u, 0x191378u, 0x19137cu, 0x1913b8u, 0x1913c8u, 0x1913d0u, 0x191410u, 0x191430u, 0x191438u, 0x19143cu, 0x19145cu, 0x19146cu, 0x1914dcu, 0x1914ecu, 0x191508u, 0x191518u, 0x191538u, 0x191540u, 0x19154cu, 0x191554u, 0x19156cu, 0x191574u, 0x19158cu, 0x191590u, 0x1915a0u, 0x1915c4u, 0x1915e0u, 0x1915e8u, 0x191608u, 0x19160cu, 0x191624u, 0x191628u, 0x191634u, 0x191644u, 0x191654u, 0x191674u, 0x19167cu, 0x191694u, 0x19169cu, 0x1916b0u, 0x1916c0u, 0x19174cu, 0x1917bcu, 0x1917ccu, 0x1917d8u, 0x1917e8u, 0x191804u, 0x191844u, 0x19185cu, 0x191864u, 0x191878u, 0x191880u, 0x191888u, 0x19188cu, 0x191894u, 0x1918a8u, 0x1918e8u, 0x1918f8u, 0x191908u, 0x191910u, 0x191920u, 0x191960u, 0x191970u, 0x191988u, 0x191990u, 0x1919a4u, 0x1919acu, 0x1919b4u, 0x1919b8u, 0x1919c0u, 0x1919d4u, 0x191a14u, 0x191a24u, 0x191a34u, 0x191a38u, 0x191a60u, 0x191abcu, 0x191accu, 0x191ad8u, 0x191ae8u, 0x191af4u, 0x191b20u, 0x191b30u, 0x191b38u, 0x191b48u, 0x191b50u, 0x191b58u, 0x191b7cu, 0x191b8cu, 0x191b94u, 0x191ba8u, 0x191bc8u, 0x191be0u, 0x191c04u, 0x191c0cu, 0x191c2cu, 0x191c3cu, 0x191c44u, 0x191c5cu, 0x191c64u, 0x191c80u, 0x191c88u, 0x191c94u, 0x191ca4u, 0x191cacu, 0x191cbcu, 0x191ce8u, 0x191cf0u, 0x191cfcu, 0x191d0cu, 0x191d14u, 0x191d20u, 0x191d4cu, 0x191d50u, 0x191d80u, 0x191d84u, 0x191db0u, 0x191dc4u, 0x191dc8u, 0x191dd4u, 0x191df0u, 0x191df8u, 0x191e04u, 0x191e14u, 0x191e1cu, 0x191e2cu, 0x191e58u, 0x191e60u, 0x191e6cu, 0x191e7cu, 0x191e84u, 0x191e90u, 0x191ebcu, 0x191ec0u, 0x191ef0u, 0x191ef4u, 0x191f20u, 0x191f38u, 0x191f58u, 0x191f70u, 0x191f78u, 0x191f7cu, 0x191f80u, 0x191f84u, 0x191fb8u, 0x191fd8u, 0x191fe8u, 0x191ff8u, 0x192008u, 0x192018u, 0x19201cu, 0x192020u, 0x192050u, 0x192070u, 0x192080u, 0x192090u, 0x1920a0u, 0x1920b0u, 0x1920c8u, 0x1920e0u, 0x192120u, 0x192128u, 0x192138u, 0x192178u, 0x19217cu, 0x1921acu, 0x1921c0u, 0x1921f4u, 0x19223cu, 0x192244u, 0x192258u, 0x1922a0u, 0x1922a4u, 0x1922b8u, 0x1922d0u, 0x1922d8u, 0x1922f0u, 0x192330u, 0x192338u, 0x192348u, 0x192388u, 0x19238cu, 0x1923b4u, 0x1923c8u, 0x19240cu, 0x192414u, 0x192424u, 0x192444u, 0x1924d0u, 0x1924e0u, 0x1924f4u, 0x1924fcu, 0x192504u, 0x192534u, 0x19253cu, 0x1925ccu, 0x1925e8u, 0x192650u, 0x192660u, 0x192670u, 0x192678u, 0x192694u, 0x19269cu, 0x1926acu, 0x1926b0u, 0x1926ecu, 0x1926fcu, 0x192714u, 0x19271cu, 0x19272cu, 0x192730u, 0x192768u, 0x192780u, 0x192788u, 0x192798u, 0x19279cu, 0x1927dcu, 0x1927f0u, 0x19280cu, 0x192838u, 0x19284cu, 0x19286cu, 0x19287cu, 0x192884u, 0x1928a4u, 0x1928acu, 0x1928e4u, 0x192908u, 0x192914u, 0x19291cu, 0x192928u, 0x192930u, 0x19294cu, 0x192964u, 0x19296cu, 0x192998u, 0x1929a0u, 0x1929b8u, 0x1929c4u, 0x1929e8u, 0x1929f4u, 0x192a58u, 0x192ad8u, 0x192aecu, 0x192b34u, 0x192b44u, 0x192b68u, 0x192b70u, 0x192b90u, 0x192b98u, 0x192bbcu, 0x192be8u, 0x192c04u, 0x192c08u, 0x192c14u, 0x192c1cu, 0x192c48u, 0x192cacu, 0x192cbcu, 0x192cd0u, 0x192ce8u, 0x192cf8u, 0x192d08u, 0x192d10u, 0x192d24u, 0x192d64u, 0x192d74u, 0x192d8cu, 0x192d94u, 0x192d9cu, 0x192da0u, 0x192dd0u, 0x192de0u, 0x192e24u, 0x192e38u, 0x192e54u, 0x192e88u, 0x192e90u, 0x192eecu, 0x192f04u, 0x192f5cu, 0x192f6cu, 0x192f78u, 0x192f94u, 0x192facu, 0x192fc0u, 0x192fccu, 0x192fd4u, 0x192fecu, 0x193020u, 0x19302cu, 0x19303cu, 0x193044u, 0x193054u, 0x193080u, 0x193088u, 0x193094u, 0x1930a4u, 0x1930acu, 0x1930b8u, 0x1930e8u, 0x1930ecu, 0x1930f0u, 0x193120u, 0x193124u, 0x193164u, 0x193178u, 0x19317cu, 0x193190u, 0x19319cu, 0x1931c0u, 0x1931c8u, 0x1931d0u, 0x1931f0u, 0x1931f4u, 0x193200u, 0x193220u, 0x19322cu, 0x193250u, 0x193258u, 0x193264u, 0x19326cu, 0x19329cu, 0x1932a8u, 0x1932acu);
+TMB_PORT_ORIGINAL(0x1911f0);
+TMB_WAITS(0x1911f0);

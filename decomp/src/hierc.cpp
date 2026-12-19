@@ -3698,3 +3698,815 @@ epilogue:
 }
 TMB_RESUMES(0x1d3978, 0x1d39c8u, 0x1d39dcu, 0x1d3a24u, 0x1d3a58u, 0x1d3a5cu, 0x1d3a60u, 0x1d3a7cu, 0x1d3a80u, 0x1d3a88u, 0x1d3aacu, 0x1d3ab8u, 0x1d3ad8u, 0x1d3afcu, 0x1d3b14u, 0x1d3b28u, 0x1d3b30u, 0x1d3b40u, 0x1d3b50u, 0x1d3b58u, 0x1d3b6cu, 0x1d3b70u, 0x1d3b7cu, 0x1d3b84u, 0x1d3b94u, 0x1d3b9cu, 0x1d3bbcu, 0x1d3bccu, 0x1d3bdcu, 0x1d3bf0u, 0x1d3c1cu, 0x1d3c44u, 0x1d3c70u, 0x1d3c84u, 0x1d3ca0u, 0x1d3cb8u, 0x1d3cd0u, 0x1d3d0cu, 0x1d3d10u, 0x1d3d28u);
 TMB_WAITS(0x1d3978);
+// void hier2pFlushDma(void): restarts the VIF1 DMA channel on the 2nd hier packet. objsInPacket = objsInAlphaPacket
+// = 0; DisableDmac(1); FlushCache(0); sceGsSyncPath(0, 0). Then the channel (D1, the VIF1 path) is set going on the
+// fixed tag chain at 0x230090: D1_QWC = 0, D1_TADR = 0x230090 & 0x0fffffff, D_STAT = 2 (the channel 1 interrupt
+// status cleared), D1_CHCR = 0x145 (start, chain mode, tag transfer); sceGsSyncPath(0, 0) waits for it, and the same
+// three writes start hier2ndDmaPtr's chain. Each device write goes through its native-instruction hook first (the
+// port may take it), else to the register (tmb::decomp::lifted::st, the runtime's device path).
+// s3 D1_QWC, s1 D1_TADR, s0 D1_CHCR, s2 the CHCR value.
+TMB_ROUTINE(0x1d28f0, "hier2pFlushDma__Fv", calls, none)
+{
+    enum : uint32_t
+    {
+        kChainStart = 0x145,
+    };
+    enum
+    {
+        v0 = 2, v1 = 3, a0 = 4, a1 = 5, s0 = 16, s1 = 17, s2 = 18, s3 = 19, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kD1Qwc = 0x10009020, kD1Tadr = 0x10009030, kDStat = 0x1000e010, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kDisableDmac = 0x2240f8, kDmacOff = 0x1d292c, kFlushed = 0x1d293c, kSynced = 0x1d2948, kSecondSynced = 0x1d2984
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    const auto finish = [&] { call.close64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}}); };
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDmacOff:
+        goto dmacOff;
+    case kFlushed:
+        goto flushed;
+    case kSynced:
+        goto synced;
+    case kSecondSynced:
+        goto secondSynced;
+    default:
+        return;
+    }
+    call.open64(0x50, {{s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}, {ra, 0x40}});
+    call.write<uint32_t>(sym::objsInPacket, 0);
+    call.leave(a0, 1);
+    call.leave(s3, kD1Qwc);
+    call.leave(s1, kD1Tadr);
+    call.write<uint32_t>(sym::objsInAlphaPacket, 0);
+    call.leave(s0, 0x10000000);
+    if (call.callGuest(8, kDisableDmac, kDmacOff)) return;
+dmacOff:
+    call.leave64(s0, call.reg64(s0) | 0x9000ull); // kD1Chcr
+    call.leave(a0, 0);
+    call.leave(s2, kChainStart);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(v1, 0x230000);
+    call.leave(v0, 0xfff0000);
+    call.leave64(v0, call.reg64(v0) | 0xffffull);
+    call.leave(v1, call.reg(v1) + 0x90); // the chain at 0x230090
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2958))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(s3), 0); // kD1Qwc
+    call.leave64(v1, call.reg64(v1) & call.reg64(v0));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2960))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(s1), call.reg(v1)); // kD1Tadr
+    call.leave(v0, kDStat);
+    call.leave(v1, 2);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2970))
+        tmb::decomp::lifted::st<uint32_t>(call, kDStat, call.reg(v1));
+    call.leave(a0, 0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2978))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(s0), call.reg(s2)); // kD1Chcr
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSecondSynced)) return;
+secondSynced:
+    call.leave(v1, call.read<uint32_t>(sym::hier2ndDmaPtr));
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2988))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(s3), 0); // kD1Qwc
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d298c))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(s1), call.reg(v1)); // kD1Tadr
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2990))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(s0), call.reg(s2)); // kD1Chcr
+    return finish();
+}
+TMB_RESUMES(0x1d28f0, 0x1d292cu, 0x1d293cu, 0x1d2948u, 0x1d2984u);
+TMB_PORT_ORIGINAL(0x1d28f0);
+TMB_WAITS(0x1d28f0);
+
+// void hier(int view): draws the view's world (hierarchy) objects into the VU1 packets. DisableDmac(1);
+// gCameraVehicle = &cameraVehiclePos[view] (16 bytes each); eoCnt = lastGsCtx = 0; scratchpad words +0x2b8, +0x2b4,
+// +0x6c, +0x68 = 0; objsInPacket = objsInAlphaPacket = 0. Fog: a rear view uses fogAdjust(0.4), else fewer than 3
+// views fogAdjust(0.8); fogUpdate(view); particleGetLensFlareInfo(&lensFlareListPtr, &lensFlareListIndex, view);
+// with a point light active plightClosestPts(view). FlushCache(0), sceGsSyncPath(0, 0), then the VIF1 channel (D1)
+// is started on the tag chain at 0x230090 (D1_QWC 0, D1_TADR, D_STAT 2, D1_CHCR 0x145), sceGsSyncPath(0, 0), and the
+// VIF0 channel (D0) on the chain at 0x234060 (D0_QWC 0, D0_TADR, D_STAT 1, D0_CHCR 0x145); each device write through
+// its native-instruction hook first. The packets set up in the scratchpad: pktInitVu1Dma(sp+0x300, hierObjPkt,
+// hierObjPkt + 0x44000), pktInitVu1Dma(sp+0x290, hierAlphaPkt, hierAlphaPkt), pktInitReverseAlphaOT(sp+0x290,
+// hierAlphaBins, lastAlpEntry); pktCacheForAsm, texmCacheForAsm (scratchpad). world = &worldCtx[view] (0xf0 each);
+// hierCacheForAsm(world, plightGetParaLight(), f12 = fogGetFarClipRange(), f13 hierKlod); scratchpad +0xe0 =
+// ctxGetDefaultGSCtx(), +0x9c = plightIsActive(); firstDmaObj = 1.
+// The world's three object trees (+4, +8, +0xc), each when set and its first word not 0: scratchpad +0x38 = it,
+// hierCsUpdateAsm(it), hierTraverseAsm(it, view). The root (+0): with its first word set, the VU0 microprogram 0x5a8
+// runs (vcallms, through its hook) and hierTraverseAsm(root, view). Then the list of hierCsGetList(): each node
+// (next at +0x90) whose +0xc byte and first word are set: hierCsUpdateAsm(node); scratchpad +0x64 = 1.0 when its
+// view byte (+0x9c + view) is this view, else its +0x94 float; +0x38 = node; its +0xe byte loses the view's bit;
+// hierTraverseAsm(node, view). objsInPacket / objsInAlphaPacket = scratchpad +0x6c / +0x68. With alpha objects, each
+// alpha bin (dmaVu1's list at +0xa78, 16 bytes each, its record's +0x5a count) has each of its textures' addresses
+// fetched (texmGetTextureAddrs(id, rec + 0x30 * k, sp), id from the +0xc / +0x50 halfwords), then the alpha OT is
+// attached (pktAttachAlphaOT(sp+0x290, sp+0x300)). With any objects: dmaVu1 (+0x0..+0x14) = scratchpad
+// +0x300..+0x314; FlushCache(0); then hierCheckVifComplete() 0 (done) flushes the queue (hierFlushObjQ), else
+// EnableDmac(1). Fog back: rear view fogAdjust(2.5), fewer than 3 views fogAdjust(1.25);
+// particleSetLensFlareNumEntries(lensFlareListIndex, view); texmRestoreCache(scratchpad). f20 saved at sp+0x90.
+// s4 view, s0 / s1 / s2 / s3 per part (DMA register addresses, then the node, the bin), s5 dmaVu1's page.
+TMB_ROUTINE(0x1d2ea0, "hier__Fi", calls, none)
+{
+    enum : uint32_t
+    {
+        kTraverseRootProgram = 0x5a8,
+    };
+    enum
+    {
+        at = 1, v0 = 2, v1 = 3, a0 = 4, a1 = 5, a2 = 6, a3 = 7, t0 = 8, t1 = 9, s0 = 16, s1 = 17, s2 = 18, s3 = 19, s4 = 20, s5 = 21, sp = 29, ra = 31
+    };
+    enum : uint32_t
+    {
+        kD0Chcr = 0x10008000, kD0Qwc = 0x10008020, kD0Tadr = 0x10008030, kD1Chcr = 0x10009000, kD1Qwc = 0x10009020, kD1Tadr = 0x10009030, kDStat = 0x1000e010, kFogUpdate = 0x1c3850, kFogGetFarClipRange = 0x1c3cc8, kFogAdjust = 0x1c3da8, kHierCheckVifComplete = 0x1d47c8, kHierCsGetList = 0x1d4f20, kHierFlushObjQ = 0x1d50b0, kHierTraverseAsm = 0x1d51e0, kParticleGetLensFlareInfo = 0x1dfc10, kParticleSetLensFlareNumEntries = 0x1dfc58, kPktInitVu1Dma = 0x1e9ad8, kPktInitReverseAlphaOT = 0x1ea710, kPktAttachAlphaOT = 0x1ea760, kPktCacheForAsm = 0x1ea778, kPlightIsActive = 0x1eb170, kPlightGetParaLight = 0x1eb318, kPlightClosestPts = 0x1ebf88, kTexmGetTextureAddrs = 0x1f90b0, kTexmCacheForAsm = 0x1fa7f0, kTexmRestoreCache = 0x1fa820, kViewGetNumViews = 0x1fdb80, kViewIsRearView = 0x1fdb90, kCtxGetDefaultGSCtx = 0x201d60, kHierCsUpdateAsm = 0x201e98, kHierCacheForAsm = 0x2020e4, kSceGsSyncPath = 0x203c18, kFlushCache = 0x223820, kDisableDmac = 0x2240f8, kEnableDmac = 0x224160, kDmacOff = 0x1d2ed0, kRearViewChecked = 0x1d2f1c, kRearFog = 0x1d2f30, kGotViews = 0x1d2f40, kFogSet = 0x1d2f58, kFogUpdated = 0x1d2f60, kGotFlares = 0x1d2f70, kLightChecked = 0x1d2f78, kLightPoints = 0x1d2f88, kFlushed = 0x1d2f94, kSynced = 0x1d2fa4, kVif1Started = 0x1d2ff4, kObjPacket = 0x1d3048, kAlphaPacket = 0x1d3060, kAlphaOT = 0x1d307c, kPktCached = 0x1d3084, kTexmCached = 0x1d308c, kGotParaLight = 0x1d30a8, kGotFarClip = 0x1d30b0, kHierCached = 0x1d30c4, kGotGsCtx = 0x1d30cc, kLightFlag = 0x1d30dc, kTree1Updated = 0x1d3124, kTree1Drawn = 0x1d3134, kTree2Updated = 0x1d3160, kTree2Drawn = 0x1d3170, kTree3Updated = 0x1d319c, kTree3Drawn = 0x1d31ac, kRootDrawn = 0x1d31d0, kGotList = 0x1d31d8, kNodeUpdated = 0x1d3214, kNodeDrawn = 0x1d325c, kGotTexture = 0x1d330c, kGotTextureById = 0x1d3340, kKick = 0x1d33a4, kKickFlushed = 0x1d33f8, kVifChecked = 0x1d3400, kQueueFlushed = 0x1d3410, kFogBack = 0x1d3420, kRearViewChecked2 = 0x1d3428, kRearFogBack = 0x1d3440, kGotViews2 = 0x1d3450, kFogBackSet = 0x1d346c, kFlaresSet = 0x1d3478, kRestored = 0x1d3480, kNode = 0x1d31f8, kTexture = 0x1d32d0, kBin = 0x1d32a8, kNotRearView = 0x1d2f38, kFlush = 0x1d2f8c, kTree2 = 0x1d313c, kTree3 = 0x1d3178, kRoot = 0x1d31b4, kNodeOtherView = 0x1d3234, kNodeDraw = 0x1d323c, kNextNode = 0x1d3260, kCounts = 0x1d3268, kAlpha = 0x1d328c, kTextureById = 0x1d3314, kNextTexture = 0x1d3344, kEmptyBin = 0x1d3370, kNextBin = 0x1d3378, kNoBins = 0x1d3390, kAttachOT = 0x1d3394, kEnable = 0x1d3418, kNotRearView2 = 0x1d3448, kFlareCount = 0x1d3470
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    [[maybe_unused]] uint32_t *f = ctx->fu;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDmacOff:
+        goto dmacOff;
+    case kRearViewChecked:
+        goto rearViewChecked;
+    case kRearFog:
+        goto rearFog;
+    case kNotRearView:
+        goto notRearView;
+    case kGotViews:
+        goto gotViews;
+    case kFogSet:
+        goto fogSet;
+    case kFogUpdated:
+        goto fogUpdated;
+    case kGotFlares:
+        goto gotFlares;
+    case kLightChecked:
+        goto lightChecked;
+    case kLightPoints:
+        goto lightPoints;
+    case kFlush:
+        goto flush;
+    case kFlushed:
+        goto flushed;
+    case kSynced:
+        goto synced;
+    case kVif1Started:
+        goto vif1Started;
+    case kObjPacket:
+        goto objPacket;
+    case kAlphaPacket:
+        goto alphaPacket;
+    case kAlphaOT:
+        goto alphaOT;
+    case kPktCached:
+        goto pktCached;
+    case kTexmCached:
+        goto texmCached;
+    case kGotParaLight:
+        goto gotParaLight;
+    case kGotFarClip:
+        goto gotFarClip;
+    case kHierCached:
+        goto hierCached;
+    case kGotGsCtx:
+        goto gotGsCtx;
+    case kLightFlag:
+        goto lightFlag;
+    case kTree1Updated:
+        goto tree1Updated;
+    case kTree1Drawn:
+        goto tree1Drawn;
+    case kTree2:
+        goto tree2;
+    case kTree2Updated:
+        goto tree2Updated;
+    case kTree2Drawn:
+        goto tree2Drawn;
+    case kTree3:
+        goto tree3;
+    case kTree3Updated:
+        goto tree3Updated;
+    case kTree3Drawn:
+        goto tree3Drawn;
+    case kRoot:
+        goto root;
+    case kRootDrawn:
+        goto rootDrawn;
+    case kGotList:
+        goto gotList;
+    case kNode:
+        goto node;
+    case kNodeUpdated:
+        goto nodeUpdated;
+    case kNodeOtherView:
+        goto nodeOtherView;
+    case kNodeDraw:
+        goto nodeDraw;
+    case kNodeDrawn:
+        goto nodeDrawn;
+    case kNextNode:
+        goto nextNode;
+    case kCounts:
+        goto counts;
+    case kAlpha:
+        goto alpha;
+    case kBin:
+        goto bin;
+    case kTexture:
+        goto texture;
+    case kGotTexture:
+        goto gotTexture;
+    case kTextureById:
+        goto textureById;
+    case kGotTextureById:
+        goto gotTextureById;
+    case kNextTexture:
+        goto nextTexture;
+    case kEmptyBin:
+        goto emptyBin;
+    case kNextBin:
+        goto nextBin;
+    case kNoBins:
+        goto noBins;
+    case kAttachOT:
+        goto attachOT;
+    case kKick:
+        goto kick;
+    case kKickFlushed:
+        goto kickFlushed;
+    case kVifChecked:
+        goto vifChecked;
+    case kQueueFlushed:
+        goto queueFlushed;
+    case kEnable:
+        goto enable;
+    case kFogBack:
+        goto fogBack;
+    case kRearViewChecked2:
+        goto rearViewChecked2;
+    case kRearFogBack:
+        goto rearFogBack;
+    case kNotRearView2:
+        goto notRearView2;
+    case kGotViews2:
+        goto gotViews2;
+    case kFogBackSet:
+        goto fogBackSet;
+    case kFlareCount:
+        goto flareCount;
+    case kFlaresSet:
+        goto flaresSet;
+    case kRestored:
+        goto restored;
+    default:
+        return;
+    }
+    call.open64(0xa0, {{s4, 0x60}, {ra, 0x80}, {s5, 0x70}, {s3, 0x50}, {s2, 0x40}, {s1, 0x30}, {s0, 0x20}});
+    call.move(s4, a0);
+    call.leave(a0, 1);
+    call.write<uint32_t>(call.sp() + 0x90, f[20]);
+    if (call.callGuest(8, kDisableDmac, kDmacOff)) return;
+dmacOff:
+    call.leave(v1, 0x4c0000);
+    call.leave(v0, call.reg(s4) << 4);
+    call.leave(v1, call.reg(v1) + 0x4900); // cameraVehiclePos
+    call.write<uint32_t>(sym::eoCnt, 0);
+    call.leave(v0, call.reg(v0) + call.reg(v1));
+    call.write<uint32_t>(sym::lastGsCtx, 0);
+    call.write<uint32_t>(sym::gCameraVehicle, call.reg(v0));
+    call.move(a0, s4);
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x2b8, 0);
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x2b4, 0);
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x6c, 0);
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x68, 0);
+    call.write<uint32_t>(sym::objsInPacket, 0);
+    call.write<uint32_t>(sym::objsInAlphaPacket, 0);
+    if (call.callGuest(8, kViewIsRearView, kRearViewChecked)) return;
+rearViewChecked:
+    if (call.reg64(v0) == 0)
+        goto notRearView;
+    f[12] = call.read<uint32_t>(0x4fa63c); // 0.4f
+     if (call.callGuest(8, kFogAdjust, kRearFog)) return;
+rearFog:
+     goto fogSet;
+notRearView:
+     if (call.callGuest(8, kViewGetNumViews, kGotViews)) return;
+gotViews:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
+    if (call.reg64(v0) != 0)
+        goto fogSet;
+    f[12] = call.read<uint32_t>(0x4fa640); // 0.8f
+     if (call.callGuest(8, kFogAdjust, kFogSet)) return;
+fogSet:
+    call.move(a0, s4);
+    if (call.callGuest(8, kFogUpdate, kFogUpdated)) return;
+fogUpdated:
+    call.leave(a0, sym::lensFlareListPtr);
+    call.leave(a1, sym::lensFlareListIndex);
+    call.move(a2, s4);
+    if (call.callGuest(8, kParticleGetLensFlareInfo, kGotFlares)) return;
+gotFlares:
+     if (call.callGuest(8, kPlightIsActive, kLightChecked)) return;
+lightChecked:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(a0, 0);
+        goto flush;
+    }
+    call.move(a0, s4);
+    if (call.callGuest(8, kPlightClosestPts, kLightPoints)) return;
+lightPoints:
+    call.leave(a0, 0);
+flush:
+    call.leave(s1, 0xfff0000);
+    if (call.callGuest(8, kFlushCache, kFlushed)) return;
+flushed:
+    call.leave64(s1, call.reg64(s1) | 0xffffull);
+    call.leave(a0, 0);
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kSynced)) return;
+synced:
+    call.leave(s0, 0x10000000);
+    call.leave(a0, 0x230000);
+    call.leave(v0, kD1Qwc);
+    call.leave(a0, call.reg(a0) + 0x90);
+    call.leave(v1, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2fbc))
+        tmb::decomp::lifted::st<uint32_t>(call, kD1Qwc, 0);
+    call.leave64(a0, call.reg64(a0) & call.reg64(s1));
+    call.leave64(v1, call.reg64(v1) | 0x9030ull); // kD1Tadr
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2fc8))
+        tmb::decomp::lifted::st<uint32_t>(call, kD1Tadr, call.reg(a0));
+    call.leave64(s0, call.reg64(s0) | 0xe010ull); // kDStat
+    call.leave(v1, 2);
+    call.leave(v0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2fd8))
+        tmb::decomp::lifted::st<uint32_t>(call, kDStat, call.reg(v1));
+    call.leave64(v0, call.reg64(v0) | 0x9000ull); // kD1Chcr
+    call.leave(s2, 0x145); // D1_CHCR / D0_CHCR: start, chain mode, tag transfer
+    call.leave(a0, 0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d2fe8))
+        tmb::decomp::lifted::st<uint32_t>(call, kD1Chcr, call.reg(s2));
+    call.leave(a1, 0);
+    if (call.callGuest(8, kSceGsSyncPath, kVif1Started)) return;
+vif1Started:
+    call.leave(s3, 1);
+    call.leave(a0, 0x230000);
+    call.leave(v1, kD0Qwc);
+    call.leave(a0, call.reg(a0) + 0x4060);
+    call.leave(v0, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d300c))
+        tmb::decomp::lifted::st<uint32_t>(call, kD0Qwc, 0);
+    call.leave64(a0, call.reg64(a0) & call.reg64(s1));
+    call.leave64(v0, call.reg64(v0) | 0x8030ull); // kD0Tadr
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d3018))
+        tmb::decomp::lifted::st<uint32_t>(call, kD0Tadr, call.reg(a0));
+    call.leave(v1, 0x10000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d3020))
+        tmb::decomp::lifted::st<uint32_t>(call, call.reg(s0), call.reg(s3)); // kDStat
+    call.leave64(v1, call.reg64(v1) | 0x8000ull); // kD0Chcr
+    call.leave(a1, 0x560000);
+    call.leave(a2, 0x5b0000);
+    call.leave(a0, 0x70000000);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d3034))
+        tmb::decomp::lifted::st<uint32_t>(call, kD0Chcr, call.reg(s2));
+    call.leave(a1, call.reg(a1) + 0x4a80); // hierObjPkt
+    call.leave(a2, call.reg(a2) - 0x7580); // hierObjPkt+0x44000
+    call.leave64(a0, call.reg64(a0) | 0x300ull);
+    if (call.callGuest(8, kPktInitVu1Dma, kObjPacket)) return;
+objPacket:
+    call.leave(a1, 0x630000);
+    call.leave(a0, 0x70000000);
+    call.leave(a1, call.reg(a1) + 0xa80); // hierAlphaPkt
+    call.leave64(a0, call.reg64(a0) | 0x290ull);
+    call.move(a2, a1);
+    if (call.callGuest(8, kPktInitVu1Dma, kAlphaPacket)) return;
+alphaPacket:
+    call.leave(a1, 0x670000);
+    call.leave(a2, 0x670000);
+    call.leave(a0, 0x70000000);
+    call.leave(a1, call.reg(a1) - 0x3580); // hierAlphaBins
+    call.leave(a2, call.reg(a2) - 0x2d70); // lastAlpEntry
+    call.leave64(a0, call.reg64(a0) | 0x290ull);
+    if (call.callGuest(8, kPktInitReverseAlphaOT, kAlphaOT)) return;
+alphaOT:
+    call.leave(a0, 0x70000000);
+    if (call.callGuest(8, kPktCacheForAsm, kPktCached)) return;
+pktCached:
+    call.leave(a0, 0x70000000);
+    if (call.callGuest(8, kTexmCacheForAsm, kTexmCached)) return;
+texmCached:
+    call.leave(v1, 0xf0);
+    call.leave(v0, 0x4a0000);
+    call.leave64(v1, bozo::mult(ctx->hi, ctx->lo, call.reg(s4), call.reg(v1)));
+    call.leave(v0, call.reg(v0) + 0x1220); // worldCtx
+    call.leave(a0, call.reg(v1) + call.reg(v0));
+    call.write<uint32_t>(sym::world, call.reg(a0));
+    if (call.callGuest(8, kPlightGetParaLight, kGotParaLight)) return;
+gotParaLight:
+    call.move(s0, v0);
+    if (call.callGuest(8, kFogGetFarClipRange, kGotFarClip)) return;
+gotFarClip:
+    f[13] = call.read<uint32_t>(sym::hierKlod);
+    call.move(a1, s0);
+    call.leave(a0, call.read<uint32_t>(sym::world));
+    f[12] = f[0];
+    if (call.callGuest(8, kHierCacheForAsm, kHierCached)) return;
+hierCached:
+     if (call.callGuest(8, kCtxGetDefaultGSCtx, kGotGsCtx)) return;
+gotGsCtx:
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0xe0, call.reg(v0));
+     if (call.callGuest(8, kPlightIsActive, kLightFlag)) return;
+lightFlag:
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x9c, call.reg(v0));
+    call.write<uint32_t>(sym::firstDmaObj, call.reg(s3));
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x38, 0);
+    /* no caches, no pipeline to drain */
+    /* no caches, no pipeline to drain */
+    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 4));
+    if (call.reg64(a1) == 0)
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(a0) + 8));
+        goto tree2;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(a0) + 8));
+        goto tree2;
+    }
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(a1));
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 4));
+    if (call.callGuest(8, kHierCsUpdateAsm, kTree1Updated)) return;
+tree1Updated:
+    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.move(a1, s4);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 4));
+    if (call.callGuest(8, kHierTraverseAsm, kTree1Drawn)) return;
+tree1Drawn:
+    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 8));
+tree2:
+    if (call.reg64(a1) == 0)
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0xc));
+        goto tree3;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0xc));
+        goto tree3;
+    }
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(a1));
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 8));
+    if (call.callGuest(8, kHierCsUpdateAsm, kTree2Updated)) return;
+tree2Updated:
+    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.move(a1, s4);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    if (call.callGuest(8, kHierTraverseAsm, kTree2Drawn)) return;
+tree2Drawn:
+    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0xc));
+tree3:
+    if (call.reg64(a1) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        goto root;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(a1)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+        goto root;
+    }
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(a1));
+    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0xc));
+    if (call.callGuest(8, kHierCsUpdateAsm, kTree3Updated)) return;
+tree3Updated:
+    call.leave(v0, call.read<uint32_t>(sym::world));
+    call.move(a1, s4);
+    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0xc));
+    if (call.callGuest(8, kHierTraverseAsm, kTree3Drawn)) return;
+tree3Drawn:
+    call.leave(a0, call.read<uint32_t>(sym::world));
+    call.leave(v0, call.read<uint32_t>(call.reg(a0)));
+root:
+    if (call.reg64(v0) == 0)
+        goto rootDrawn;
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x38, 0);
+    if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d31c4))
+    {
+        ctx->pc = 0x1d31c4;
+        bozo_vu0_callms(call.ram, call.ctx, call.rt, kTraverseRootProgram);
+    }
+    call.move(a1, s4);
+    if (call.callGuest(8, kHierTraverseAsm, kRootDrawn)) return;
+rootDrawn:
+     if (call.callGuest(8, kHierCsGetList, kGotList)) return;
+gotList:
+    call.move(s0, v0);
+    call.leave(v0, 1);
+    if (call.reg64(s0) == 0)
+        goto counts;
+    call.leave(at, 0x3f800000); // 1.0f
+    f[20] = call.reg(at);
+    call.leave(v0, call.reg(v0) << (call.reg(s4) & 31u));
+    call.leave64(s1, ~(0 | call.reg64(v0)));
+    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xc)));
+node:
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+        goto nextNode;
+    }
+    call.leave(v0, call.read<uint32_t>(call.reg(s0)));
+    if (call.reg64(v0) == 0)
+    {
+        call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+        goto nextNode;
+    }
+    call.move(a0, s0);
+    if (call.callGuest(8, kHierCsUpdateAsm, kNodeUpdated)) return;
+nodeUpdated:
+    call.leave(v0, call.reg(s0) + call.reg(s4));
+    call.leave64(v1, static_cast<uint64_t>(static_cast<int8_t>(call.read<uint8_t>(call.reg(v0) + 0x9c))));
+    if (call.reg64(v1) != call.reg64(s4))
+    {
+        f[0] = call.read<uint32_t>(call.reg(s0) + 0x94);
+        goto nodeOtherView;
+    }
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x64, f[20]);
+     goto nodeDraw;
+nodeOtherView:
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x64, f[0]);
+nodeDraw:
+    call.leave(at, 0x70000000); // 1.58456e+29f
+    call.write<uint32_t>(call.reg(at) + 0x38, call.reg(s0));
+    call.move(a0, s0);
+    call.move(a1, s4);
+    call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xe)));
+    call.leave64(v0, call.reg64(v0) & call.reg64(s1));
+    call.write<uint8_t>(call.reg(s0) + 0xe, call.reg(v0));
+    if (call.callGuest(8, kHierTraverseAsm, kNodeDrawn)) return;
+nodeDrawn:
+    call.leave(s0, call.read<uint32_t>(call.reg(s0) + 0x90));
+nextNode:
+    if (call.reg64(s0) != 0)
+    {
+        call.leave(v0, call.read<uint8_t>((call.reg(s0) + 0xc)));
+        if (call.checkpoint(32, kNode)) return;
+        goto node;
+    }
+counts:
+    call.leave(v0, 0x70000000);
+    call.leave(v0, call.read<uint32_t>(call.reg(v0) + 0x6c));
+    call.leave(v1, 0x70000000);
+    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x68));
+    call.write<uint32_t>(sym::objsInPacket, call.reg(v0));
+    call.write<uint32_t>(sym::objsInAlphaPacket, call.reg(v1));
+    if (call.reg64(v0) != 0)
+        goto alpha;
+    if (call.reg64(v1) == 0)
+        goto fogBack;
+alpha:
+    call.leave(s5, 0x4c0000);
+    if (call.reg64(v1) == 0)
+        goto kick;
+    call.leave(a1, 0);
+    if (call.reg64(v1) == 0)
+        goto noBins;
+    call.leave(s3, 0x4c0000);
+    call.leave(s5, 0x4c0000);
+    call.move(a3, s3);
+bin:
+    call.leave(a2, call.reg(a1) << 4);
+    call.leave(v0, call.reg(a3) + 0xa78);
+    call.move(s2, a2);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0)));
+    call.leave(a0, call.read<uint16_t>((call.reg(v1) + 0x5a)));
+    call.leave(s0, 0);
+    if (call.reg64(a0) == 0)
+        goto emptyBin;
+    call.leave(s1, call.reg(a1) + 1);
+    call.leave(t0, call.reg(a3) + 0xa78);
+texture:
+    call.leave(a1, call.reg(s0) << 4);
+    call.leave(v0, call.reg(t0) + call.reg(a2));
+    call.leave(a3, call.reg(a2) + call.reg(t0));
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
+    call.leave(v1, call.reg(v1) + call.reg(a1));
+    call.write<uint32_t>(call.sp() + 8, call.reg(v1));
+    if (call.reg64(a0) == 0)
+        goto textureById;
+    call.leave(a1, 0x30);
+    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
+    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0xc)));
+    call.move(a2, sp);
+    call.leave(a1, call.reg(v1) + call.reg(a1));
+    if (call.callGuest(8, kTexmGetTextureAddrs, kGotTexture)) return;
+gotTexture:
+    call.move(a3, s3);
+    goto nextTexture;
+textureById:
+    call.leave(a1, 0x30);
+    call.leave(a3, call.read<uint32_t>(call.reg(a3)));
+    call.leave64(a1, bozo::mult(ctx->hi, ctx->lo, call.reg(s0), call.reg(a1)));
+    call.leave(v0, call.reg(t0) + call.reg(a2));
+    call.leave(v1, call.reg(s0) << 1);
+    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 4));
+    call.leave(a3, call.reg(a3) + call.reg(v1));
+    call.move(a2, sp);
+    call.leave(a0, call.read<uint16_t>((call.reg(a3) + 0x50)));
+    call.leave(a1, call.reg(t0) + call.reg(a1));
+    if (call.callGuest(8, kTexmGetTextureAddrs, kGotTextureById)) return;
+gotTextureById:
+    call.move(a3, s3);
+nextTexture:
+    call.move(a2, s2);
+    call.leave(v0, call.reg(a3) + 0xa78);
+    call.leave(s0, call.reg(s0) + 1);
+    call.leave(v0, call.reg(a2) + call.reg(v0));
+    call.leave(a0, call.read<uint32_t>(call.reg(v0)));
+    call.leave(v1, call.read<uint16_t>((call.reg(a0) + 0x5a)));
+    call.leave(v1, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v1)));
+    call.leave(t0, call.reg(a3) + 0xa78);
+    if (call.reg64(v1) != 0)
+    {
+        if (call.checkpoint(32, kTexture)) return;
+        goto texture;
+    }
+    call.leave(v0, call.read<uint32_t>(sym::objsInAlphaPacket));
+    goto nextBin;
+emptyBin:
+    call.leave(s1, call.reg(a1) + 1);
+    call.leave(v0, call.read<uint32_t>(sym::objsInAlphaPacket));
+nextBin:
+    call.move(a1, s1);
+    call.leave(v0, call.reg64(a1) < call.reg64(v0));
+    call.move(a3, s3);
+    if (call.reg64(v0) != 0)
+    {
+        if (call.checkpoint(32, kBin)) return;
+        goto bin;
+    }
+    call.leave(a0, 0x70000000);
+    goto attachOT;
+noBins:
+    call.leave(a0, 0x70000000);
+attachOT:
+    call.leave(a1, 0x70000000);
+    call.leave64(a0, call.reg64(a0) | 0x290ull);
+    call.leave64(a1, call.reg64(a1) | 0x300ull);
+    if (call.callGuest(8, kPktAttachAlphaOT, kKick)) return;
+kick:
+    call.leave(t0, 0x70000000);
+    call.leave(t0, call.read<uint32_t>(call.reg(t0) + 0x300));
+    call.leave(v0, call.reg(s5) + 0x9e0);
+    call.leave(t1, 0x70000000);
+    call.leave(t1, call.read<uint32_t>(call.reg(t1) + 0x304));
+    call.leave(a0, 0);
+    call.leave(a1, 0x70000000);
+    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 0x308));
+    call.leave(a3, 0x70000000);
+    call.leave(a3, call.read<uint32_t>(call.reg(a3) + 0x310));
+    call.leave(a2, 0x70000000);
+    call.leave(a2, call.read<uint32_t>(call.reg(a2) + 0x30c));
+    call.leave(v1, 0x70000000);
+    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x314));
+    call.write<uint32_t>(call.reg(s5) + 0x9e0, call.reg(t0));
+    call.write<uint32_t>(call.reg(v0) + 0x14, call.reg(v1));
+    call.write<uint32_t>(call.reg(v0) + 4, call.reg(t1));
+    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a1));
+    call.write<uint32_t>(call.reg(v0) + 0xc, call.reg(a2));
+    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(a3));
+    if (call.callGuest(8, kFlushCache, kKickFlushed)) return;
+kickFlushed:
+     if (call.callGuest(8, kHierCheckVifComplete, kVifChecked)) return;
+vifChecked:
+    if (call.reg64(v0) != 0)
+        goto enable;
+     if (call.callGuest(8, kHierFlushObjQ, kQueueFlushed)) return;
+queueFlushed:
+     goto fogBack;
+enable:
+    call.leave(a0, 1);
+    if (call.callGuest(8, kEnableDmac, kFogBack)) return;
+fogBack:
+    call.move(a0, s4);
+    if (call.callGuest(8, kViewIsRearView, kRearViewChecked2)) return;
+rearViewChecked2:
+    if (call.reg64(v0) == 0)
+        goto notRearView2;
+    call.leave(at, 0x40200000); // 2.5f
+    f[12] = call.reg(at);
+     if (call.callGuest(8, kFogAdjust, kRearFogBack)) return;
+rearFogBack:
+    call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+    goto flareCount;
+notRearView2:
+     if (call.callGuest(8, kViewGetNumViews, kGotViews2)) return;
+gotViews2:
+    call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
+    if (call.reg64(v0) != 0)
+    {
+        call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+        goto flareCount;
+    }
+    call.leave(at, 0x3fa00000); // 1.25f
+    f[12] = call.reg(at);
+     if (call.callGuest(8, kFogAdjust, kFogBackSet)) return;
+fogBackSet:
+    call.leave(a0, call.read<uint32_t>(sym::lensFlareListIndex));
+flareCount:
+    call.move(a1, s4);
+    if (call.callGuest(8, kParticleSetLensFlareNumEntries, kFlaresSet)) return;
+flaresSet:
+    call.leave(a0, 0x70000000);
+    if (call.callGuest(8, kTexmRestoreCache, kRestored)) return;
+restored:
+    call.leave64(ra, call.read<uint64_t>(call.sp() + 0x80));
+    call.leave64(s5, call.read<uint64_t>(call.sp() + 0x70));
+    call.leave64(s4, call.read<uint64_t>(call.sp() + 0x60));
+    call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
+    call.leave64(s2, call.read<uint64_t>(call.sp() + 0x40));
+    call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
+    call.leave64(s0, call.read<uint64_t>(call.sp() + 0x20));
+    f[20] = call.read<uint32_t>(call.sp() + 0x90);
+    call.leave(sp, call.sp() + 0xa0);
+    return;
+}
+TMB_RESUMES(0x1d2ea0, 0x1d2ed0u, 0x1d2f1cu, 0x1d2f30u, 0x1d2f38u, 0x1d2f40u, 0x1d2f58u, 0x1d2f60u, 0x1d2f70u, 0x1d2f78u, 0x1d2f88u, 0x1d2f8cu, 0x1d2f94u, 0x1d2fa4u, 0x1d2ff4u, 0x1d3048u, 0x1d3060u, 0x1d307cu, 0x1d3084u, 0x1d308cu, 0x1d30a8u, 0x1d30b0u, 0x1d30c4u, 0x1d30ccu, 0x1d30dcu, 0x1d3124u, 0x1d3134u, 0x1d313cu, 0x1d3160u, 0x1d3170u, 0x1d3178u, 0x1d319cu, 0x1d31acu, 0x1d31b4u, 0x1d31d0u, 0x1d31d8u, 0x1d31f8u, 0x1d3214u, 0x1d3234u, 0x1d323cu, 0x1d325cu, 0x1d3260u, 0x1d3268u, 0x1d328cu, 0x1d32a8u, 0x1d32d0u, 0x1d330cu, 0x1d3314u, 0x1d3340u, 0x1d3344u, 0x1d3370u, 0x1d3378u, 0x1d3390u, 0x1d3394u, 0x1d33a4u, 0x1d33f8u, 0x1d3400u, 0x1d3410u, 0x1d3418u, 0x1d3420u, 0x1d3428u, 0x1d3440u, 0x1d3448u, 0x1d3450u, 0x1d346cu, 0x1d3470u, 0x1d3478u, 0x1d3480u);
+TMB_PORT_ORIGINAL(0x1d2ea0);
+TMB_WAITS(0x1d2ea0);
+
+// int hierCheckVifComplete(void): 0 when the COP0 condition (CPCOND0: the DMA channels' state, bc0t) is set, else 1.
+// The bc0t at 0x1d47cc goes through its native-instruction hook first. v0 1, then 0 when the condition is clear;
+// the result is v0 < 1.
+TMB_ROUTINE(0x1d47c8, "hierCheckVifComplete__Fv", leaf, none)
+{
+    enum
+    {
+        v0 = 2
+    };
+    enum : uint32_t
+    {
+        kDone = 0x1d47dc
+    };
+    [[maybe_unused]] auto *ctx = call.ctx;
+    switch (call.from)
+    {
+    case 0:
+        break;
+    case kDone:
+        goto done;
+    default:
+        return;
+    }
+    call.leave(v0, 1);
+    if ((bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1d47cc) || bozo_cop0_condition(call.ctx, call.rt)))
+        goto done;
+    call.leave(v0, 0);
+done:
+    call.leave(v0, call.reg64(v0) < 0x1ull);
+    return;
+}
+TMB_RESUMES(0x1d47c8, 0x1d47dcu);
+TMB_PORT_ORIGINAL(0x1d47c8);
+
+// void hierWaitForVif1(void): spins on bc0f until the COP0 condition (CPCOND0) is set: each round the branch's
+// native-instruction hook (0x1d47e8) or the condition, else a checkpoint at the routine's own entry (no resume
+// label: the thread comes back in at the top).
+TMB_ROUTINE(0x1d47e8, "hierWaitForVif1__Fv", calls, none)
+{
+    constexpr uint32_t kSelf = 0x1d47e8;
+    while (!(bozo_native_instruction(call.ram, call.ctx, call.rt, kSelf) || bozo_cop0_condition(call.ctx, call.rt)))
+        if (call.checkpoint(32, kSelf))
+            return;
+}
+TMB_PORT_ORIGINAL(0x1d47e8);

@@ -1,6 +1,9 @@
 // TMB decompilation: junkyard, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -365,22 +368,22 @@ afterCsCreate:
     call.leave(v1, sdata->game);
     call.move(a0, v0);
     call.leave(v1, call.reg(v1) + call.reg(s0));
-    call.write<uint32_t>(call.reg(v1) + 0x2a3c, call.reg(v0));
+    as<TheGame>(call.reg(v1) - 0x1b0000)->junkyardCs = call.reg(v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
     call.leave(v0, sdata->game);
     f[12] = call.read<uint32_t>(0x4f82a0); // 53.2f
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[13] = call.read<uint32_t>(0x4f82a4); // 888.3f
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
     call.leave(at, 0x42800000); // 64.0f
     f[14] = call.reg(at);
     call.write<uint32_t>(call.reg(a0), call.reg(s1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
     call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(s2));
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
@@ -388,14 +391,14 @@ afterMathfSetFVector1:
     f[12] = call.read<uint32_t>(0x4f82a8); // -0.785398f
     call.leave(v0, call.reg(v0) + call.reg(s0));
     f[13] = 0;
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
     f[14] = call.read<uint32_t>(0x4f82ac); // 3.14159f
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x2a3c));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardCs);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     finish();
@@ -404,7 +407,7 @@ afterMathfSetFVector2:
 keepNode:
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x2a40, call.reg(s1));
+    as<TheGame>(call.reg(v0) - 0x1b0000)->junkyardNode2 = call.reg(s1);
     goto ignored;
 skyNode:
     call.move(a0, s1);
@@ -699,7 +702,7 @@ afterUpdateRainSound:
     call.leave(v1, 0x1b0000);
     call.leave(a0, 1);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.write<uint32_t>(call.reg(v0) + 0x4160, call.reg(a0));
+    as<TheGame>(call.reg(v0) - 0x1b0000)->vehicleLightsOn = call.reg(a0);
 done:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x60));
     call.leave64(s3, call.read<uint64_t>(call.sp() + 0x50));
@@ -999,8 +1002,8 @@ TMB_ROUTINE(0x144800, "JunkyardPizzaBoyUpdate__Fv", calls, none)
     call.write<uint32_t>(call.sp() + 0x80, f[22]);
     call.write<uint32_t>(call.sp() + 0x78, f[21]);
     call.write<uint32_t>(call.sp() + 0x70, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2940));
-    call.leave(s3, call.read<uint32_t>(call.reg(a0) + 0x2948));
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1a8000)->pizzaHatActive);
+    call.leave(s3, as<TheGame>(call.reg(a0) - 0x1a8000)->pizzaManRecord);
     if (call.reg64(v0) == 0)
         goto doneIdle;
     call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x2944));

@@ -1,6 +1,8 @@
 // TMB decompilation: rt, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -301,7 +303,7 @@ afterInit:
     call.write<uint32_t>(call.reg(a0) + 0x5b10, 0); // gRtReturn
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, 0);
-    call.write<uint32_t>(call.reg(v0) + 0x4028, 0);
+    as<TheGame>(call.reg(v0) - 0x1b0000)->returningToShell = 0;
     if (call.callGuest(8, kSceGsSyncV, kAfterSceGsSyncV)) return;
 afterSceGsSyncV:
     call.leave(a0, sdata->game);
@@ -310,7 +312,7 @@ afterSceGsSyncV:
     call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
     call.write<uint32_t>(call.sp(), call.reg(v0));
     call.leave(a0, call.reg(a0) + call.reg(v1));
-    call.leave(s2, call.read<uint32_t>(call.reg(a0) + 0x43e0));
+    call.leave(s2, as<TheGame>(call.reg(a0) - 0x14c0d0)->cameraViewCount);
     call.move(s1, s2);
     if (static_cast<int64_t>(call.reg64(s2)) <= 0)
         goto primeTimer;
@@ -350,7 +352,7 @@ afterInputUpdate1:
     call.leave(v0, 0x1b0000);
     call.move(a0, a1);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(s2, 0x1b0000);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto springViews;
@@ -386,7 +388,7 @@ inputChecked:
 nextPlayer:
     call.leave(s0, call.reg(s0) + 1);
     call.leave(v1, call.reg(a0) + call.reg(s2));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->playerCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;
@@ -407,7 +409,7 @@ afterViewGameIsInRearViewMode1:
     call.leave(v0, 0x140000);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(s2, call.read<uint32_t>(call.reg(v1) + 0x43e0));
+    call.leave(s2, as<TheGame>(call.reg(v1) - 0x14c0d0)->cameraViewCount);
 springPads:
     call.leave(s0, 0);
     if (static_cast<int64_t>(call.reg64(s2)) <= 0)
@@ -517,7 +519,7 @@ afterIeGsHalfTexelOffsetOnOff:
     call.move(a0, s0);
     call.leave(v0, call.reg(v0) + call.reg(s6));
     call.move(a2, s3);
-    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    call.leave(t0, as<TheGame>(call.reg(v0) - 0x14c0d0)->cameraViewCount);
     if (call.callGuest(8, kIeGsSetHalfOffsetDc, kAfterIeGsSetHalfOffsetDc1)) return;
 afterIeGsSetHalfOffsetDc1:
      goto afterIeGsSetHalfOffsetDc2;
@@ -704,7 +706,7 @@ afterViewGameIsInRearViewMode2:
         goto viewCounted;
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s6));
-    call.leave(s2, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    call.leave(s2, as<TheGame>(call.reg(v0) - 0x14c0d0)->cameraViewCount);
 viewCounted:
     call.leave(a0, sdata->game);
 hud:
@@ -849,7 +851,7 @@ TMB_ROUTINE(0x15ba28, "rtPauseRT__Fv", calls, none)
     call.leave(s1, 0);
 count:
     call.write<uint64_t>(call.sp(), call.reg64(s0)); // s0's save sits after the resume label, as in the original
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x14c0d0)->cameraViewCount);
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto playersDone;
@@ -895,7 +897,7 @@ playerDone:
     call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
     call.leave(s1, call.reg(s1) + 1);
     call.leave(v1, call.reg(a0) + call.reg(v1));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x43e0));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x14c0d0)->cameraViewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
@@ -1002,7 +1004,7 @@ checkDelay:
     call.leave(v1, 0x140000);
     call.leave64(v1, call.reg64(v1) | 0xc0d0ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x14c0d0)->cameraViewCount);
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto return1;
@@ -1036,7 +1038,7 @@ afterInputStopLgSmallActuatorEffect:
 afterInputSetSpringSaturation:
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(s2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x14c0d0)->cameraViewCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v1)));
     if (call.reg64(v1) != 0)
     {

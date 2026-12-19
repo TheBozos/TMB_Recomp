@@ -1,6 +1,8 @@
 // TMB decompilation: player, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -191,7 +193,7 @@ vehicleReady:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(v1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     if (call.reg64(a0) != call.reg64(s0))
     {
         call.leave(a0, as<Vehicle>(call.reg(s1))->controller);
@@ -1605,7 +1607,7 @@ view1:
     call.leave(a0, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.leave(v0, 1);
     if (call.reg64(v1) == 0)
@@ -1679,7 +1681,7 @@ view6:
     call.leave(v0, 0x1b0000);
 checkPause:
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 2);
     call.leave(a0, 0x400);
     if (call.reg64(v1) == 0)

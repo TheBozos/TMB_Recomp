@@ -1,5 +1,9 @@
 // TMB decompilation: smasher. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/TheGame.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -27,7 +31,7 @@ TMB_ROUTINE(0x169960, "InitBefore__8Smashers", calls, none)
     {
     case 0:
         call.leave(v1, call.reg(a0) + 0x10);
-        call.write<uint32_t>(call.reg(a0) + 0x38, 0);
+        as<TheGame>(call.reg(a0) - 0x162e90)->smasherState = 0;
         call.leave(v0, 3);
         call.leave(a0, call.reg(a0) + 0xc);
         break;
@@ -107,7 +111,7 @@ TMB_ROUTINE(0x1699c0, "Init__8Smashers", calls, none)
     call.leave(a1, 0x13ec);
     call.move(s0, a0);
     call.leave(a0, call.reg(s0) + 0x20);
-    call.write<uint32_t>(call.reg(s0) + 0x40, call.reg(v0));
+    as<TheGame>(call.reg(s0) - 0x162e90)->smasherHitId = call.reg(v0);
     call.leave(a2, 0);
     call.leave(a3, 4);
     call.leave(s1, call.reg(s0) + 0x2c);
@@ -119,13 +123,13 @@ afterAnimationGetHandle1:
     call.leave(a3, 3);
     if (call.callGuest(8, kAnimationGetHandle, kAfterAnimationGetHandle2)) return;
 afterAnimationGetHandle2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x20));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x162e90)->smasherAnim1);
     if (call.reg64(v0) == 0)
     {
         call.write<uint32_t>(call.reg(s0) + 0x38, 0);
         goto clearCars;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x2c));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x162e90)->smasherAnim2);
     if (call.reg64(v0) == 0)
     {
         call.write<uint32_t>(call.reg(s0) + 0x38, 0);
@@ -144,8 +148,8 @@ afterAnimationResetSpeed:
 afterAnimationStart:
     call.leave(v0, 0x78);
     call.leave(v1, 1);
-    call.write<uint32_t>(call.reg(s0) + 0x3c, call.reg(v0));
-    call.write<uint32_t>(call.reg(s0) + 0x38, call.reg(v1));
+    as<TheGame>(call.reg(s0) - 0x162e90)->smasherTimer = call.reg(v0);
+    as<TheGame>(call.reg(s0) - 0x162e90)->smasherState = call.reg(v1);
 clearCars:
     call.leave(v0, call.reg(s0) + 0xc);
     call.leave(a1, call.reg(s0) + 0x10);
@@ -560,7 +564,7 @@ TMB_ROUTINE(0x169ab8, "SmasherCheck__8Smashers", calls, none)
     }
     call.open64(0xa0, {{s1, 0x30}, {ra, 0x90}, {s6, 0x80}, {s5, 0x70}, {s4, 0x60}, {s3, 0x50}, {s2, 0x40}, {s0, 0x20}});
     call.move(s1, a0);
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x38));
+    call.leave(v0, as<TheGame>(call.reg(s1) - 0x162e90)->smasherState);
     call.leave(a0, call.reg(v0) - 0x1);
     call.leave(v1, call.reg64(a0) < 0x6ull);
     call.leave(v0, 0x4f0000);
@@ -579,9 +583,9 @@ TMB_ROUTINE(0x169ab8, "SmasherCheck__8Smashers", calls, none)
 stateWait:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame1)) return;
 afterTimerGetFieldsLastFrame1:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x3c));
+    call.leave(v1, as<TheGame>(call.reg(s1) - 0x162e90)->smasherTimer);
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint32_t>(call.reg(s1) + 0x3c, call.reg(v1));
+    as<TheGame>(call.reg(s1) - 0x162e90)->smasherTimer = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto otherState;
     call.leave(s0, call.reg(s1) + 0x20);
@@ -595,9 +599,9 @@ afterAnimationResetSpeed:
 afterAnimationStart1:
     call.leave(v0, 2);
     call.leave(v1, 0x78);
-    call.write<uint32_t>(call.reg(s1) + 0x38, call.reg(v0));
+    as<TheGame>(call.reg(s1) - 0x162e90)->smasherState = call.reg(v0);
     call.leave(s3, call.sp() + 0x10);
-    call.write<uint32_t>(call.reg(s1) + 0x3c, call.reg(v1));
+    as<TheGame>(call.reg(s1) - 0x162e90)->smasherTimer = call.reg(v1);
     goto sound;
 stateDown:
     call.leave(a0, call.reg(s1) + 0x20);
@@ -608,8 +612,8 @@ afterAnimationIsRunning1:
         goto downCheck;
     call.leave(v0, 3);
     call.leave(v1, 0x3c);
-    call.write<uint32_t>(call.reg(s1) + 0x38, call.reg(v0));
-    call.write<uint32_t>(call.reg(s1) + 0x3c, call.reg(v1));
+    as<TheGame>(call.reg(s1) - 0x162e90)->smasherState = call.reg(v0);
+    as<TheGame>(call.reg(s1) - 0x162e90)->smasherTimer = call.reg(v1);
 downCheck:
     call.leave(s4, call.reg(s1) + 0x44);
     if (call.callGuest(8, kSmasherCheckForEscapedCars, kAfterSmasherCheckForEscapedCars1)) return;
@@ -619,9 +623,9 @@ afterSmasherCheckForEscapedCars1:
 stateUp:
      if (call.callGuest(8, kTimerGetFieldsLastFrame, kAfterTimerGetFieldsLastFrame2)) return;
 afterTimerGetFieldsLastFrame2:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x3c));
+    call.leave(v1, as<TheGame>(call.reg(s1) - 0x162e90)->smasherTimer);
     call.leave(v1, call.reg(v1) - call.reg(v0));
-    call.write<uint32_t>(call.reg(s1) + 0x3c, call.reg(v1));
+    as<TheGame>(call.reg(s1) - 0x162e90)->smasherTimer = call.reg(v1);
     if (static_cast<int64_t>(call.reg64(v1)) > 0)
         goto upCheck;
     call.leave(a0, call.reg(s1) + 0x2c);
@@ -630,8 +634,8 @@ afterTimerGetFieldsLastFrame2:
 afterAnimationStart2:
     call.leave(v0, 0x3c);
     call.leave(v1, 5);
-    call.write<uint32_t>(call.reg(s1) + 0x3c, call.reg(v0));
-    call.write<uint32_t>(call.reg(s1) + 0x38, call.reg(v1));
+    as<TheGame>(call.reg(s1) - 0x162e90)->smasherTimer = call.reg(v0);
+    as<TheGame>(call.reg(s1) - 0x162e90)->smasherState = call.reg(v1);
 upCheck:
     call.move(a0, s1);
     call.leave(s4, call.reg(s1) + 0x44);
@@ -727,31 +731,31 @@ freeNext:
 afterAnimationIsRunning2:
     if (call.reg64(v0) != 0)
     {
-        call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x38));
+        call.leave(a1, as<TheGame>(call.reg(s1) - 0x162e90)->smasherState);
         goto soundState;
     }
     call.leave(v0, 1);
     call.leave(v1, 0x3c);
-    call.write<uint32_t>(call.reg(s1) + 0x38, call.reg(v0));
-    call.write<uint32_t>(call.reg(s1) + 0x3c, call.reg(v1));
+    as<TheGame>(call.reg(s1) - 0x162e90)->smasherState = call.reg(v0);
+    as<TheGame>(call.reg(s1) - 0x162e90)->smasherTimer = call.reg(v1);
     goto sound;
 otherState:
     call.leave(s4, call.reg(s1) + 0x44);
     call.leave(s3, call.sp() + 0x10);
 sound:
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x38));
+    call.leave(a1, as<TheGame>(call.reg(s1) - 0x162e90)->smasherState);
 soundState:
     call.move(a0, s4);
     call.leave64(v0, tmb::decomp::lifted::ldl(call, (call.reg(s1) + 0x33), call.reg64(v0)));
     call.leave64(v0, tmb::decomp::lifted::ldr(call, (call.reg(s1) + 0x2c), call.reg64(v0)));
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x34));
+    call.leave(v1, as<TheGame>(call.reg(s1) - 0x162e90)->u_162ec4);
     tmb::decomp::lifted::sdl(call, (call.sp() + 7), call.reg64(v0));
     tmb::decomp::lifted::sdr(call, call.sp(), call.reg64(v0));
     call.write<uint32_t>(call.sp() + 8, call.reg(v1));
     call.move(a3, s3);
     call.leave64(t0, tmb::decomp::lifted::ldl(call, (call.reg(s1) + 0x27), call.reg64(t0)));
     call.leave64(t0, tmb::decomp::lifted::ldr(call, (call.reg(s1) + 0x20), call.reg64(t0)));
-    call.leave(t1, call.read<uint32_t>(call.reg(s1) + 0x28));
+    call.leave(t1, as<TheGame>(call.reg(s1) - 0x162e90)->u_162eb8);
     tmb::decomp::lifted::sdl(call, (call.sp() + 0x17), call.reg64(t0));
     tmb::decomp::lifted::sdr(call, (call.sp() + 0x10), call.reg64(t0));
     call.write<uint32_t>(call.sp() + 0x18, call.reg(t1));

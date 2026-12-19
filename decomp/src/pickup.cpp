@@ -1,6 +1,8 @@
 // TMB decompilation: pickup, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -460,8 +462,8 @@ slot:
     if (call.callGuest(8, kLoadRegenTimes, kLoaded))
         return;
 loaded:
-    call.write<uint32_t>(call.reg(s0) + 0x2270, 0);
-    call.write<uint32_t>(call.reg(s0) + 0x2158, 0);
+    as<TheGame>(call.reg(s0) - 0x19be40)->u_19e0b0 = 0;
+    as<TheGame>(call.reg(s0) - 0x19be40)->pickupCount = 0;
     call.close64(0x20, {{ra, 0x10}, {s0, 0}});
 }
 TMB_RESUMES(0x153d90, 0x153dd0u, 0x153e18u, 0x153e48u, 0x153e80u);
@@ -551,7 +553,7 @@ slot:
             goto entry;
         }
     }
-    call.write<uint32_t>(call.reg(s1) + 0x2158, 0);
+    as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount = 0;
     f[20] = call.read<uint32_t>(call.sp() + kF20);
     call.close64(0x90, {{ra, 0x70}, {s6, 0x60}, {s5, 0x50}, {s4, 0x40}, {s3, 0x30}, {s2, 0x20}, {s1, 0x10}, {s0, 0}});
 }
@@ -1084,7 +1086,7 @@ clearRegen:
     }
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v1, call.reg64(a0) < 0x15ull);
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)
@@ -1103,7 +1105,7 @@ level1:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 1);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(a3, 0);
     if (call.reg64(v1) != call.reg64(a0))
         goto level1Fill2;
@@ -1718,7 +1720,7 @@ level7Fill3:
 level8:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(a0)) < 4);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 2);
     if (call.reg64(v1) == 0)
@@ -2688,7 +2690,7 @@ adjustForModeHigh:
     call.leave(a0, 4);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     {
         const bool c = call.reg64(v1) != call.reg64(a0);
         call.leave(v1, 0x250000);
@@ -2855,7 +2857,7 @@ TMB_ROUTINE(0x1553e0, "CreatePickup__7PickupsiP8_fvector", calls, none)
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.leave(a2, 0);
     if (call.reg64(v1) == call.reg64(a0))
         goto unlockMode;
@@ -2891,7 +2893,7 @@ checkUnlock:
             goto done;
     }
 place:
-    call.leave(v1, call.read<uint32_t>(call.reg(s1) + 0x2158));
+    call.leave(v1, as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 105);
     {
         const bool c = call.reg64(v0) == 0;
@@ -2904,7 +2906,7 @@ place:
     call.leave(v0, call.reg(v0) + 0x44);
     call.leave(s0, call.reg(s1) + call.reg(v0));
     call.write<uint32_t>(call.reg(s0) + 4, call.reg(s3));
-    call.leave(a1, call.read<uint32_t>(call.reg(s1) + 0x2158));
+    call.leave(a1, as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount);
     if (call.callGuest(8, kAddPickupsByTypeEntry, kAdded)) return;
 added:
     f[0] = call.read<uint32_t>(call.reg(s2));
@@ -2953,9 +2955,9 @@ nodeSet:
     call.leave(a0, call.read<uint32_t>(call.reg(s0) + 8));
     if (call.callGuest(8, kHdReparentCsGrid, kReparented)) return;
 reparented:
-    call.leave(v0, call.read<uint32_t>(call.reg(s1) + 0x2158));
+    call.leave(v0, as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount);
     call.leave(v1, call.reg(v0) + 1);
-    call.write<uint32_t>(call.reg(s1) + 0x2158, call.reg(v1));
+    as<TheGame>(call.reg(s1) - 0x19be40)->pickupCount = call.reg(v1);
     goto done;
 refuse:
     call.leave(v0, 0xffffffff);
@@ -3489,7 +3491,7 @@ pickSpecial:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 0x14);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     {
         const bool c = call.reg64(v1) != call.reg64(a0);
         call.leave(a0, 0);
@@ -3619,7 +3621,7 @@ repair:
     f[12] = bozo::fmul(ctx, f[12], f[0]);
     if (call.callGuest(8, kVehicleRestoreHealth, kHealthRestored)) return;
 healthRestored:
-    call.write<uint32_t>(call.reg(s0) + 0x217c, 0);
+    as<TheGame>(call.reg(s0) - 0x19be40)->u_19dfbc = 0;
     goto taken;
 kindUnlock10:
     call.leave(v1, sdata->game);
@@ -3885,7 +3887,7 @@ TMB_ROUTINE(0x1562c0, "GetClosestPickup__7PickupsP8_fvectori", calls, none)
     call.write<uint64_t>(call.sp(), call.reg64(s0));
     if (static_cast<int64_t>(call.reg64(a2)) >= 0)
         goto byKind;
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x2158));
+    call.leave(v1, as<TheGame>(call.reg(s2) - 0x19be40)->pickupCount);
     call.leave(s1, call.reg(s2) + 0x44);
     call.leave(s0, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
@@ -3900,7 +3902,7 @@ slot:
     if (call.callGuest(8, kMathfDist3Squared, kSlotMeasured)) return;
 slotMeasured:
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[20]));
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x2158));
+    call.leave(v1, as<TheGame>(call.reg(s2) - 0x19be40)->pickupCount);
     if (!bozo::fcond(ctx))
         goto nextSlot;
     f[20] = f[0];

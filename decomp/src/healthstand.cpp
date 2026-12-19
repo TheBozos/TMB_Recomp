@@ -1,6 +1,9 @@
 // TMB decompilation: healthstand, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 #include <bit>
 using tmb::decomp::sdata;
@@ -255,7 +258,7 @@ TMB_ROUTINE(0x137b30, "cleanup__12HealthStands", calls, none)
         call.leave(s2, 4);
         call.move(s1, a0);
         call.leave(s0, call.reg(s1) + 0x10);
-        call.leave(a0, call.read<uint32_t>(call.reg(s1) + 4));
+        call.leave(a0, as<TheGame>(call.reg(s1) - 0x19e0c0)->healthStandRechargeSeconds);
         part = 0;
         break;
     case kLoop: part = 0; break;
@@ -355,7 +358,7 @@ TMB_ROUTINE(0x1372d0, "addStand__12HealthStandsP9_hierheadP8_fvectorPA3_f", call
             return;
         [[fallthrough]];
     case kInited:
-        call.write<uint32_t>(call.reg(s0) + 4, call.reg(v0));
+        as<TheGame>(call.reg(s0) - 0x19e0d0)->healthStand0Index = call.reg(v0);
         call.move(a0, v0);
         if (call.callGuest(8, kSetPrimed, kPrimed))
             return;
@@ -638,7 +641,7 @@ TMB_ROUTINE(0x137378, "InitAfterDbLoad__12HealthStandsi", calls, none)
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(v1, 1);
     call.leave(s0, call.reg(a2) + 0x10);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.leave(v0, 3);
     sdata->normalLevelOrPrisonShipDocked = call.reg(v1);
     if (call.reg64(a0) != call.reg64(v0))
@@ -683,11 +686,11 @@ modeA:
     call.leave(v0, 0x1a0000);
     call.leave(v1, 0x14);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
-    call.write<uint32_t>(call.reg(a2) + 4, call.reg(v1));
+    as<TheGame>(call.reg(a2) - 0x19e0c0)->healthStandRechargeSeconds = call.reg(v1);
     call.leave(v0, call.reg(a3) + call.reg(v0));
     call.leave(a0, 1);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6654));
-    call.write<uint32_t>(call.reg(a2) + 8, call.reg(a0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->difficulty);
+    as<TheGame>(call.reg(a2) - 0x19e0c0)->u_19e0c8 = call.reg(a0);
     if (call.reg64(v1) == call.reg64(a0))
         goto onePlayerA;
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 2);
@@ -713,7 +716,7 @@ noPlayersA:
     goto primeA;
 onePlayerA:
     call.leave(v0, 2);
-    call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(v0));
+    as<TheGame>(call.reg(a2) - 0x19e0c0)->healthStandCharges = call.reg(v0);
     goto primeA;
 twoPlayersA:
     call.write<uint32_t>(call.reg(a2) + 0xc, call.reg(a0));
@@ -993,7 +996,7 @@ checkArc:
     call.leave(v1, 0x190000);
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x60c0));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x198000)->healthStandCount);
     if (call.reg64(a0) != 0)
     {
         call.leave(s3, call.reg(s3) + 1);
@@ -1306,7 +1309,7 @@ primed:
     call.leave(s6, call.reg(s1) + 0x50);
     if (call.reg64(v0) == call.reg64(v1))
         goto otherState;
-    call.leave(v0, call.read<uint32_t>(call.reg(fp) + 0xc));
+    call.leave(v0, as<TheGame>(call.reg(fp) - 0x19e0c0)->healthStandCharges);
     call.leave(s3, sdata->game);
     if (call.reg64(v0) == 0)
         goto noCharges;
@@ -1314,7 +1317,7 @@ primed:
     call.leave(s6, call.reg(s1) + 0x50);
     call.leave(s0, 0);
     call.leave(v0, call.reg(s3) + call.reg(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x4b0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
     call.move(s7, s6);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto noPlayers;
@@ -1337,7 +1340,7 @@ signalPrimed:
 afterAddRadarSignal1:
     call.leave(v0, 0x150000);
     call.leave(v1, call.reg(s3) + call.reg(v0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x4b0));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x150000)->cameraViewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s0)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;

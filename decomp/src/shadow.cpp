@@ -1,5 +1,7 @@
 // TMB decompilation: shadow. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -582,12 +584,12 @@ checkPlayer:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 4);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.leave(v0, 0x1b0000);
     if (call.reg64(v1) == call.reg64(a0))
         goto otherCarRecord;
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     if (call.reg64(v1) == 0)
     {

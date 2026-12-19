@@ -1,5 +1,9 @@
 // TMB decompilation: pickupptool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/TheGame.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -57,7 +61,7 @@ afterKillPickups:
     call.leave(v0, call.reg(v0) + call.reg(a1));
     call.leave(v1, call.reg(v1) - 0x37d0);
     // dbFilenames_24c830;
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(a1, call.reg(a1) << 5);
     call.leave(a1, call.reg(a1) + call.reg(v1));
     if (call.callGuest(8, kStrcpy21dcd0, kAfterName)) return;

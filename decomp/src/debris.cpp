@@ -1,5 +1,9 @@
 // TMB decompilation: debris. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/TheGame.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -284,7 +288,7 @@ record:
     }
     bozo::fcompare(call.ctx, bozo::ps2f::lt(f[21], f[20]));
     if (bozo::fcond(call.ctx))
-        call.write<uint32_t>(call.reg(s0) + 8, call.reg(s2));
+        as<TheGame>(call.reg(s0) - 0x1af190)->debris1GroundMode = call.reg(s2);
     call.move(a0, s0);
     if (call.callGuest(8, kDebrisUpdate, kUpdated))
         return;

@@ -1,6 +1,10 @@
 // TMB decompilation: junkjet, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -113,16 +117,16 @@ TMB_ROUTINE(0x143108, "InitJetAfter__7JunkJet", calls, none)
     call.leave(s1, 1);
     call.leave(a0, call.reg(s0) + 0x20);
     call.write<uint32_t>(call.sp() + 0x38, f[21]);
-    call.write<uint32_t>(call.reg(s0) + 0x10, 0);
-    call.write<uint32_t>(call.reg(s0) + 4, 0);
-    f[21] = call.read<uint32_t>(call.reg(s0) + 0x10);
-    call.write<uint32_t>(call.reg(s0) + 8, 0);
-    call.write<uint32_t>(call.reg(s0) + 0xc, 0);
+    as<TheGame>(call.reg(s0) - 0x1aa810)->jetRollSpeed = 0;
+    as<TheGame>(call.reg(s0) - 0x1aa810)->jetCrashing = 0;
+    f[21] = as<TheGame>(call.reg(s0) - 0x1aa810)->jetRollSpeed;
+    as<TheGame>(call.reg(s0) - 0x1aa810)->jetShotDown = 0;
+    as<TheGame>(call.reg(s0) - 0x1aa810)->jetDead = 0;
     f[12] = f[21];
-    call.write<uint32_t>(call.reg(s0) + 0x74, call.reg(s1));
+    as<TheGame>(call.reg(s0) - 0x1aa810)->jetWaypoint = call.reg(s1);
     f[14] = f[21];
     f[13] = call.read<uint32_t>(0x4f8208); // 4.4f
-    call.write<uint32_t>(call.reg(s0) + 0x14, f[0]);
+    as<TheGame>(call.reg(s0) - 0x1aa810)->u_1aa824 = f[0];
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector1)) return;
 afterMathfSetFVector1:
     call.leave(at, 0x43480000); // 200.0f
@@ -178,13 +182,13 @@ afterMathfSetFVector7:
 afterMathfSetFVector8:
      if (call.callGuest(8, kCsCreate, kAfterCsCreate)) return;
 afterCsCreate:
-    call.write<uint32_t>(call.reg(s0) + 0x70, call.reg(v0));
+    as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs = call.reg(v0);
     if (call.reg64(v0) == 0)
         goto noCs;
     call.move(a0, v0);
     if (call.callGuest(8, kHierCsAddToCsList, kAfterHierCsAddToCsList)) return;
 afterHierCsAddToCsList:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     f[14] = f[20];
     f[12] = call.read<uint32_t>(0x4f8230); // -2632.0f
     call.leave(at, 0xc4e00000); // -1792.0f
@@ -192,32 +196,32 @@ afterHierCsAddToCsList:
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector9)) return;
 afterMathfSetFVector9:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     f[12] = f[21];
     f[14] = call.read<uint32_t>(0x4f8234); // 0.528486f
     f[13] = f[12];
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector10)) return;
 afterMathfSetFVector10:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH)) return;
 afterMathfRotMatrixRPH:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v1, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.move(a2, s0);
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0xf0));
+    call.leave(a0, std::bit_cast<uint32_t>(as<TheGame>(call.reg(s0) - 0x1aa810)->jetNode));
     call.leave(a1, 6);
     call.write<uint8_t>(call.reg(v1) + 0xc, call.reg(s1));
     call.write<uint32_t>(call.reg(v1), call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.write<uint8_t>(call.reg(v0) + 0xd, call.reg(s1));
-    call.leave(a3, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a3, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a0, sdata->interactives);
     call.leave(a3, call.reg(a3) + 0x10);
     if (call.callGuest(8, kAdd, kAfterAdd)) return;
 afterAdd:
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v1, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a1, 0xfffc0000);
     call.leave64(a1, call.reg64(a1) | 0x7full);
     call.leave64(v0, call.reg64(v0) & 0x7ffull);
@@ -228,7 +232,7 @@ afterAdd:
     call.leave64(v1, call.reg64(v1) & call.reg64(a1));
     call.leave64(v1, call.reg64(v1) | call.reg64(v0));
     call.write<uint32_t>(call.reg(a2), call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a1, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kRegisterFodderLock, kAfterRegisterFodderLock)) return;
 afterRegisterFodderLock:
@@ -323,19 +327,19 @@ TMB_ROUTINE(0x143310, "UpdateJet__7JunkJet", calls, none)
     call.open64(0x60, {{s0, 0x20}, {ra, 0x40}, {s1, 0x30}});
     call.move(s0, a0);
     call.write<uint32_t>(call.sp() + 0x50, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0xc));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetDead);
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));
     if (call.reg64(v0) != 0)
         goto done;
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a1, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(v0, call.read<uint32_t>(call.reg(a1)));
     call.leave64(s1, call.read<uint64_t>(call.sp() + 0x30));
     if (call.reg64(v0) == 0)
         goto doneNoCs;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 4));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCrashing);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x74));
+        call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetWaypoint);
         goto fly;
     }
     call.leave(a1, call.reg(a1) + 0x10);
@@ -367,7 +371,7 @@ afterAtan2f:
     call.leave(a0, call.sp() + 0x10);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle1)) return;
 afterBoundFAngle1:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a0, call.sp() + 0x14);
     f[0] = call.read<uint32_t>(call.sp() + 0x10);
     f[1] = call.read<uint32_t>(call.reg(v0) + 0x68);
@@ -375,14 +379,14 @@ afterBoundFAngle1:
     call.write<uint32_t>(call.sp() + 0x14, f[0]);
     if (call.callGuest(8, kBoundFAngle, kAfterBoundFAngle2)) return;
 afterBoundFAngle2:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     f[13] = call.read<uint32_t>(call.sp() + 0x10);
     f[14] = call.read<uint32_t>(0x4f823c); // 0.005f
     f[15] = call.read<uint32_t>(0x4f8240); // 0.001f
     f[12] = call.read<uint32_t>(call.reg(v0) + 0x68);
     if (call.callGuest(8, kSmoothEasyInAngle, kAfterSmoothEasyInAngle)) return;
 afterSmoothEasyInAngle:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     f[1] = call.read<uint32_t>(0x4f8244); // 0.174533f
     call.write<uint32_t>(call.reg(v0) + 0x68, f[0]);
     f[0] = call.read<uint32_t>(call.sp() + 0x14);
@@ -399,7 +403,7 @@ roll:
     f[15] = call.read<uint32_t>(0x4f8250); // 0.0001f
      if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn1)) return;
 afterSmoothEasyIn1:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.write<uint32_t>(call.reg(a0) + 0x64, f[0]);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
@@ -408,24 +412,24 @@ afterMathfRotMatrixRPH1:
     f[13] = call.read<uint32_t>(0x4f8254); // 6.1f
     f[14] = call.read<uint32_t>(0x4f8258); // 0.01f
     f[15] = call.read<uint32_t>(0x4f825c); // 0.001f
-    f[12] = call.read<uint32_t>(call.reg(s0) + 0x24);
+    f[12] = as<TheGame>(call.reg(s0) - 0x1aa810)->jetSpeed;
     if (call.callGuest(8, kSmoothEasyIn, kAfterSmoothEasyIn2)) return;
 afterSmoothEasyIn2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a1, call.reg(s0) + 0x20);
-    call.write<uint32_t>(call.reg(s0) + 0x24, f[0]);
+    as<TheGame>(call.reg(s0) - 0x1aa810)->jetSpeed = f[0];
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMulTransVec, kAfterMulTransVec)) return;
 afterMulTransVec:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.move(a2, sp);
     call.leave(a0, call.reg(a0) + 0x10);
     call.move(a1, a0);
     if (call.callGuest(8, kMathfAddVector, kAfterMathfAddVector)) return;
 afterMathfAddVector:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x74));
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a1, as<TheGame>(call.reg(s0) - 0x1aa810)->jetWaypoint);
+    call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a1, call.reg(a1) << 4);
     call.leave(a1, call.reg(a1) + 0x80);
     call.leave(a0, call.reg(a0) + 0x10);
@@ -438,13 +442,13 @@ afterMathfManhatDist:
     call.leave(s1, call.reg(s0) + 0x104);
     if (!bozo::fcond(ctx))
         goto sound;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x74));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetWaypoint);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, static_cast<int64_t>(call.reg64(v0)) < 5);
-    call.write<uint32_t>(call.reg(s0) + 0x74, call.reg(v0));
+    as<TheGame>(call.reg(s0) - 0x1aa810)->jetWaypoint = call.reg(v0);
     if (call.reg64(v1) != 0)
         goto sound;
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 8));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetShotDown);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, 6);
@@ -469,34 +473,34 @@ afterMathfSetFVector1:
     call.write<uint32_t>(call.reg(s1) + 0x14, call.reg(v0));
     goto afterMathfSetFVector2;
 restartLoop:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(v0, 1);
-    call.write<uint32_t>(call.reg(s0) + 0x74, call.reg(v0));
+    as<TheGame>(call.reg(s0) - 0x1aa810)->jetWaypoint = call.reg(v0);
     call.leave(a1, call.reg(s0) + 0x80);
     call.leave(a0, call.reg(a0) + 0x10);
     if (call.callGuest(8, kMathfCopyVector, kAfterMathfCopyVector2)) return;
 afterMathfCopyVector2:
     call.leave(s1, call.reg(s0) + 0x104);
     f[12] = 0;
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     f[14] = call.read<uint32_t>(0x4f8264); // 0.528486f
     f[13] = f[12];
     call.leave(a0, call.reg(a0) + 0x60);
     if (call.callGuest(8, kMathfSetFVector, kAfterMathfSetFVector2)) return;
 afterMathfSetFVector2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.leave(a1, call.reg(a0) + 0x60);
     call.leave(a0, call.reg(a0) + 0x20);
     if (call.callGuest(8, kMathfRotMatrixRPH, kAfterMathfRotMatrixRPH2)) return;
 afterMathfRotMatrixRPH2:
-    call.write<uint32_t>(call.reg(s0) + 0x24, 0);
+    as<TheGame>(call.reg(s0) - 0x1aa810)->jetSpeed = 0;
 sound:
-    call.leave(a1, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a1, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     call.move(a0, s1);
     call.leave(a1, call.reg(a1) + 0x10);
     if (call.callGuest(8, kUpdateJetSound, kAfterUpdateJetSound2)) return;
 afterUpdateJetSound2:
-    call.leave(a0, call.read<uint32_t>(call.reg(s0) + 0x70));
+    call.leave(a0, as<TheGame>(call.reg(s0) - 0x1aa810)->jetCs);
     if (call.callGuest(8, kHdReparentCsGrid, kAfterHdReparentCsGrid)) return;
 afterHdReparentCsGrid:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0x40));

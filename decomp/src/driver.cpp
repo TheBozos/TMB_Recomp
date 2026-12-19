@@ -1,6 +1,8 @@
 // TMB decompilation: driver, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Driver.h"
 using tmb::decomp::records::Driver;
 #include "records/Vehicle.h"
@@ -1316,7 +1318,7 @@ TMB_ROUTINE(0x125bb8, "driverInit__6DriverP7VehicleP15AttractorPoints13AttractDr
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.leave(a1, as<Vehicle>(call.reg(t0))->cs);
     call.leave(v0, 0x64);
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x6650));
+    call.leave(a0, as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode);
     as<Driver>(call.reg(s0))->vehicleCs = call.reg(a1);
     as<Driver>(call.reg(s0))->attractorPoints = call.reg(a2);
     call.write<uint32_t>(call.reg(s0), call.reg(a3));
@@ -1478,7 +1480,7 @@ afterDriverGetNewPointInFrontOfVehicle:
     call.leave(a0, 8);
     f[0] = as<Vehicle>(call.reg(a1))->topSpeed;
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     as<Driver>(call.reg(s0))->desiredSpeed = f[0];
     as<Driver>(call.reg(s0))->speedLimit = f[0];
     if (call.reg64(v1) == call.reg64(a0))
@@ -2239,7 +2241,7 @@ L_126344:
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.leave(a0, call.read<uint32_t>(call.reg(a0)));
     call.leave(a1, call.reg(a1) << 5);
-    call.leave(a2, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(a2, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v1, 8);
     call.leave(s1, call.reg(a0) + call.reg(a1));
     if (call.reg64(a2) == call.reg64(v1))
@@ -2767,7 +2769,7 @@ L_1260e4:
     call.leave(v1, 0x1b0000);
     call.leave(a0, 8);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, static_cast<int64_t>(call.reg64(v1)) < 9);
     if (call.reg64(v1) == call.reg64(a0))
         goto L_126130;

@@ -1,6 +1,8 @@
 // TMB decompilation: ai, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Driver.h"
 using tmb::decomp::records::Driver;
 #include "records/Vehicle.h"
@@ -750,14 +752,14 @@ TMB_ROUTINE(0x105330, "aiPickWeapon__7Vehicle", calls, none)
     call.leave(v0, 0x1b0000);
     f[1] = call.read<uint32_t>(kShare);
     call.leave(v1, call.reg(v1) + 0x1b0000);
-    f[0] = call.read<uint32_t>(call.reg(v1) + 0x3d84);
+    f[0] = as<TheGame>(call.reg(v1) - 0x1b0000)->lowestPlayerHealthRatio;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (!bozo::fcond(ctx))
     {
         call.jumpGuest(kForward);
         return;
     }
-    call.leave(v0, call.read<int32_t>(call.reg(v1) + 0x3ff0) < 31);
+    call.leave(v0, std::bit_cast<int32_t>(as<TheGame>(call.reg(v1) - 0x1b0000)->aiAggressiveness) < 31);
     call.jumpGuest(call.reg64(v0) != 0 ? kForward : kHoming);
 }
 TMB_WAITS(0x105330);
@@ -846,7 +848,7 @@ TMB_ROUTINE(0x1071a8, "aiStartTurnToNewCruisePoint__7Vehicle", calls, none)
         const uint32_t ai = call.read<uint32_t>(self + 0x2004);
         call.leave(a1, ai);
         call.leave(v0, game + 0x1a8000);
-        call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+        call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
         call.write<uint32_t>(ai + 0x428, 0);
         if (call.reg64(a0) != 0)
         {
@@ -1771,7 +1773,7 @@ TMB_ROUTINE(0x103968, "aiPerformAmbush__7Vehicle", calls, none)
         call.move(s0, a0);
         const uint32_t self = call.reg(s0);
         call.leave(v0, call.reg(v0) + 0x1a8000);
-        call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+        call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
         bool repick = true;
         if (call.reg64(a0) != 0)
         {
@@ -2104,7 +2106,7 @@ TMB_ROUTINE(0x100268, "aiSetToStartPoint__7Vehicleb", calls, none)
             call.leave(a0, 0x1b0000);
             call.leave(a1, 3);
             call.leave(v0, call.reg(v0) + call.reg(a0));
-            call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+            call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
             bool closest = false;
             if (call.reg64(v1) != call.reg64(a1))
             {
@@ -2389,7 +2391,7 @@ TMB_ROUTINE(0x103f88, "aiNeedThisPickup__7VehicleP3_cs", calls, none)
     {
         call.leave(v1, 0x1a8000);
         call.leave(v0, call.reg(v0) + call.reg(v1));
-        call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+        call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
         if (call.reg64(a0) != 0)
             call.leave(v1, call.read<uint32_t>(call.reg(s2)));
         else
@@ -2506,7 +2508,7 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
             call.leave(v1, 0x1b0000);
             call.leave(a0, 4);
             call.leave(v0, call.reg(v0) + call.reg(v1));
-            call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+            call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
             const bool mode4 = call.reg64(v1) == call.reg64(a0);
             call.leave(v0, 8);
             if (mode4 || call.reg64(v1) == call.reg64(v0))
@@ -2534,7 +2536,7 @@ TMB_ROUTINE(0x106010, "aiIsPlayerLookingAtAIEnoughForAIToShoot__7Vehicle", calls
                     call.leave(v1, 0x1b0000);
                     f[1] = call.read<uint32_t>(kCrowd);
                     call.leave(v0, call.reg(v0) + call.reg(v1));
-                    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d84);
+                    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->lowestPlayerHealthRatio;
                     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
                     if (!bozo::fcond(ctx))
                     {
@@ -2677,7 +2679,7 @@ TMB_ROUTINE(0x106c68, "aiUpdateFleeMode__7Vehicle", calls, none)
         call.leave(v0, sdata->game);
         call.leave(v1, 0x1a8000);
         call.leave(v0, call.reg(v0) + call.reg(v1));
-        call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+        call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
         call.leave(a0, call.reg64(a0) != 0);
     }
     const bool flee = call.reg64(a0) != 0;
@@ -3848,7 +3850,7 @@ judge:
     call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dcc));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->activeAiCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 2);
     call.leave(t0, 0);
     if (call.reg64(v1) != 0)
@@ -4184,7 +4186,7 @@ vehicleDone:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a0, 4);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.move(a2, a1);
     if (call.reg64(v1) != call.reg64(a0))
         goto lastStand;
@@ -4205,7 +4207,7 @@ lastStand:
     call.leave(a0, 2);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6654));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->difficulty);
     f[0] = as<Vehicle>(call.reg(s0))->maxHealth;
     if (call.reg64(v1) != call.reg64(a0))
         goto driver;
@@ -4248,7 +4250,7 @@ placed:
     call.leave(v1, call.reg(a0) + call.reg(v1));
     call.leave64(v0, call.reg64(v0) | 0xadd0ull);
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x3ff0));
+    call.leave(a1, as<TheGame>(call.reg(v1) - 0x1b0000)->aiAggressiveness);
     call.write<uint32_t>(call.reg(a2) + 0x14, call.reg(a0));
     call.move(a0, s0);
     if (call.callGuest(8, kAiSetAggressiveness, kAggressive)) return;
@@ -4337,7 +4339,7 @@ facing:
     call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x403c));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiHealthRatioValid);
     if (call.reg64(a0) == 0)
         goto done;
     f[0] = call.read<uint32_t>(call.reg(a1) + 0x1c);
@@ -4824,7 +4826,7 @@ checkRead:
     if (static_cast<int64_t>(call.reg64(v0)) > 0)
         goto done;
     call.leave(v0, as<Vehicle>(call.reg(s0))->ai);
-    call.write<uint32_t>(call.reg(v0) + 0x604, 0);
+    as<TheGame>(call.reg(v0) - 0x1435d0)->ai2SpecialAttackActive = 0;
 done:
     call.leave64(s0, call.read<uint64_t>(call.sp()));
     call.leave(sp, call.sp() + 0x20);
@@ -5496,7 +5498,7 @@ TMB_ROUTINE(0x107228, "aiUpdateHuntMode__7Vehicle", calls, none)
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.move(s0, a0);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     if (call.reg64(a0) == 0)
     {
         call.leave(a2, call.read<uint32_t>(call.reg(s0) + 0x2004));
@@ -5801,16 +5803,16 @@ delay:
     call.leave(v0, call.reg(a1) + call.reg(v0));
     f[2] = call.read<uint32_t>(call.reg(a0) + 0x478);
     f[2] = bozo::ps2f::fromInt(f[2]);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x3d84);
+    f[1] = as<TheGame>(call.reg(v0) - 0x1b0000)->lowestPlayerHealthRatio;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (bozo::fcond(ctx))
         goto compare;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d80);
+    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->aiHealthRatio;
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     f[0] = bozo::fmul(ctx, f[2], f[0]);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6654));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->difficulty);
     f[2] = bozo::fdiv(ctx, f[0], f[1]);
     if (call.reg64(v1) == 0)
         goto cap4;
@@ -5836,7 +5838,7 @@ cap2:
 capRead:
     call.leave(v0, call.reg(a1) + call.reg(v0));
 capCount:
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dcc));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->activeAiCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 2);
     if (call.reg64(v1) == 0)
         goto cap;
@@ -6514,7 +6516,7 @@ pickMode:
     call.write<uint32_t>(call.reg(v1) + 0x47c, call.reg(s1));
     goto checkCount;
 notMode3:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x5a4));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x144210)->ai4TargetSeenAhead);
 byFlag5a4:
     call.move(a0, s0);
     if (call.reg64(v0) == 0)
@@ -6597,7 +6599,7 @@ asked5:
         goto pick5;
 pick3:
     call.leave(v0, 3);
-    call.write<uint32_t>(call.reg(v1) + 0x47c, call.reg(v0));
+    as<TheGame>(call.reg(v1) - 0x144210)->ai4ChosenWeapon = call.reg(v0);
     goto checkCount;
 plainTry4:
     call.leave(a1, 4);
@@ -6628,7 +6630,7 @@ randomized:
     call.write<uint32_t>(call.reg(s0) + 0x224c, call.reg(v0));
     call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x2004));
 checkCount:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x47c));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x144210)->ai4ChosenWeapon);
     {
         const bool c = call.reg64(v0) == 0;
         call.leave(v0, call.reg(v0) << 2);
@@ -7249,7 +7251,7 @@ checkGame:
     call.leave(v0, 0x1a0000);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.leave(s2, 0);
     if (call.reg64(v1) == 0)
         goto checkEnd;
@@ -7274,11 +7276,11 @@ checkGame:
 gameHigh:
     call.leave(v1, call.reg(a1) + call.reg(v1));
 checkCount:
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3dcc));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->activeAiCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 4);
     if (call.reg64(v0) == 0)
     {
-        call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x3db0));
+        call.leave(v1, as<TheGame>(call.reg(v1) - 0x1b0000)->level);
         goto checkBait;
     }
     call.leave(a0, call.read<uint32_t>(call.reg(s1) + 0x2008));
@@ -7608,7 +7610,7 @@ scale3f0:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     f[0] = bozo::fmul(ctx, f[0], f[1]);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x6654));
+    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1a8000)->difficulty);
     call.write<uint32_t>(call.reg(t2) + 0x3f0, f[0]);
     if (call.reg64(v1) == 0)
         goto gameKind0;
@@ -7699,7 +7701,7 @@ TMB_ROUTINE(0x105bb0, "aiCheckForGoodShot__7Vehicleff", calls, none)
     f[21] = f[12];
     call.write<uint32_t>(call.sp() + 0x50, f[20]);
     f[1] = call.read<uint32_t>(0x4f71cc); // 0.1f
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d84);
+    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->lowestPlayerHealthRatio;
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(s1, 1);
     if (!bozo::fcond(ctx))
@@ -7808,7 +7810,7 @@ compareRange:
         call.leave64(s2, call.read<uint64_t>(call.sp() + 0x30));
         goto restore;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x5cc));
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x142990)->ai0TurningToShoot);
 decide:
     call.leave(s1, 0);
     as<Vehicle>(call.reg(s0))->warningShots = 0;
@@ -7894,17 +7896,17 @@ checkKind40:
             goto attack;
     }
     call.leave(a0, as<Vehicle>(call.reg(s0))->ai);
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x47c));
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1435d0)->ai2ChosenWeapon);
     if (call.reg64(v0) != call.reg64(v1))
         goto attack;
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x60c));
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x1435d0)->ai2MayRam);
     if (call.reg64(v0) == 0)
         goto attack;
     call.leave(v0, as<Vehicle>(call.reg(s0))->driver);
     call.leave(v1, as<Driver>(call.reg(v0))->targetGroupVisible);
     if (call.reg64(v1) == 0)
         goto attack;
-    f[1] = call.read<uint32_t>(call.reg(a0) + 0x28);
+    f[1] = as<TheGame>(call.reg(a0) - 0x1435d0)->ai2TargetYawFromTarget;
     f[0] = call.read<uint32_t>(0x4f71d8); // 1.0472f
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     call.leave(v0, 0xef);
@@ -9376,7 +9378,7 @@ checkFade:
         call.leave(v0, as<Vehicle>(call.reg(s0))->driver);
         goto findGroup;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x430));
+    call.leave(v0, as<TheGame>(call.reg(a2) - 0x142fb0)->ai1TimeSinceHit);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 901);
     if (call.reg64(v0) != 0)
     {
@@ -9561,7 +9563,7 @@ angleBounded:
     call.leave(v1, 0x1b0000);
     call.leave(a0, 4);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, 8);
     if (call.reg64(v1) == call.reg64(a0))
         goto tightLimit;
@@ -9767,7 +9769,7 @@ checkReload:
     call.leave(v0, 0xd);
     if (call.reg64(v1) == call.reg64(v0))
     {
-        call.leave(v0, call.read<uint32_t>(call.reg(a1) + 0x444));
+        call.leave(v0, as<TheGame>(call.reg(a1) - 0x1435d0)->ai2ShotClock);
         goto reload;
     }
     call.leave(v1, as<Vehicle>(call.reg(s0))->vehicleKind);
@@ -9792,7 +9794,7 @@ reload:
         if (c)
             goto setCount;
     }
-    call.write<uint32_t>(call.reg(a1) + 0x448, 0);
+    as<TheGame>(call.reg(a1) - 0x1435d0)->ai2ShotsLeft = 0;
     goto readClock;
 checkShot:
     if (call.reg64(v0) != 0)
@@ -10006,8 +10008,8 @@ holdByGame:
     call.leave(at, 0x3f400000); // 0.75f
     f[2] = call.reg(at);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d80);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x3d84);
+    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->aiHealthRatio;
+    f[1] = as<TheGame>(call.reg(v0) - 0x1b0000)->lowestPlayerHealthRatio;
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[1], f[0]));
     if (bozo::fcond(ctx))
@@ -10021,8 +10023,8 @@ checkStartHold:
     call.leave(v0, 0x1b0000);
     f[2] = call.read<uint32_t>(0x4f7184); // 0.9f
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d80);
-    f[1] = call.read<uint32_t>(call.reg(v0) + 0x3d84);
+    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->aiHealthRatio;
+    f[1] = as<TheGame>(call.reg(v0) - 0x1b0000)->lowestPlayerHealthRatio;
     f[0] = bozo::fmul(ctx, f[0], f[2]);
     bozo::fcompare(ctx, bozo::ps2f::lt(f[0], f[1]));
     call.leave(v0, 1);
@@ -10034,7 +10036,7 @@ gameHigh:
 checkGameKind:
     call.leave(v1, 8);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, static_cast<int64_t>(call.reg64(a0)) < 9);
     if (call.reg64(a0) == call.reg64(v1))
         goto release;
@@ -10065,7 +10067,7 @@ gunsChecked:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a2, as<Vehicle>(call.reg(s0))->ai);
     call.leave(v0, call.reg(t1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6654));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->difficulty);
     call.move(t0, a2);
     call.write<uint32_t>(call.reg(a2) + 0x60c, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
@@ -10141,7 +10143,7 @@ checkFlag5a5:
     }
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     if (call.reg64(v1) == 0)
     {
         call.leave(a0, call.read<uint32_t>(call.reg(a3) + 0xb4));
@@ -10265,7 +10267,7 @@ checkWeaponChoice:
         call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x5a8));
         goto checkRam;
     }
-    call.leave(a1, call.read<uint32_t>(call.reg(a2) + 0x47c));
+    call.leave(a1, as<TheGame>(call.reg(a2) - 0x144210)->ai4ChosenWeapon);
     call.move(a0, s0);
     if (call.callGuest(8, kAiIsGoodWeaponChoice, kWeaponChecked)) return;
 weaponChecked:
@@ -10311,7 +10313,7 @@ checkMode4:
     call.leave(v1, 0x1b0000);
     f[1] = call.read<uint32_t>(0x4f7190); // 0.785398f
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, 8);
     if (call.reg64(v1) == call.reg64(a0))
         goto wideAngle;
@@ -10720,21 +10722,21 @@ character2:
     f[1] = call.reg(at);
     f[2] = call.read<uint32_t>(0x4f6ea0); // 0.05f
     f[3] = call.read<uint32_t>(0x4f6ea4); // 0.15f
-    call.write<uint32_t>(call.reg(t1) + 0x3f0, f[7]);
-    call.write<uint32_t>(call.reg(t1) + 0x1c, f[6]);
-    call.write<uint32_t>(call.reg(t1) + 0x3c, f[5]);
-    call.write<uint32_t>(call.reg(t1) + 0x50, f[4]);
-    call.write<uint32_t>(call.reg(t1) + 0x3e4, f[0]);
-    call.write<uint32_t>(call.reg(t1) + 0x400, f[1]);
-    call.write<uint32_t>(call.reg(t1) + 0x408, f[2]);
-    call.write<uint32_t>(call.reg(t1) + 0x3f4, f[3]);
-    call.write<uint32_t>(call.reg(t1) + 0x580, call.reg(a1));
-    call.write<uint32_t>(call.reg(t1) + 0x588, call.reg(v1));
-    call.write<uint32_t>(call.reg(t1) + 0x5dc, call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 0x4a8, call.reg(a0));
-    call.write<uint32_t>(call.reg(t1) + 0x5e0, call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 0x5ec, call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 0x610, call.reg(v0));
+    as<TheGame>(call.reg(t1) - 0x1435d0)->ai2RamMassLimit = f[7];
+    as<TheGame>(call.reg(t1) - 0x1435d0)->u_1435ec = f[6];
+    as<TheGame>(call.reg(t1) - 0x1435d0)->u_14360c = f[5];
+    as<TheGame>(call.reg(t1) - 0x1435d0)->u_143620 = f[4];
+    as<TheGame>(call.reg(t1) - 0x1435d0)->ai2MinSideOffset = f[0];
+    as<TheGame>(call.reg(t1) - 0x1435d0)->ai2RamChance = f[1];
+    as<TheGame>(call.reg(t1) - 0x1435d0)->ai2SniperChance = f[2];
+    as<TheGame>(call.reg(t1) - 0x1435d0)->ai2HuntChance = f[3];
+    as<TheGame>(call.reg(t1) - 0x1435d0)->ai2FrozenJumpInterval = call.reg(a1);
+    as<TheGame>(call.reg(t1) - 0x1435d0)->u_143b58 = call.reg(v1);
+    as<TheGame>(call.reg(t1) - 0x1435d0)->u_143bac = call.reg(v0);
+    as<TheGame>(call.reg(t1) - 0x1435d0)->ai2RearFireDelay = call.reg(a0);
+    as<TheGame>(call.reg(t1) - 0x1435d0)->u_143bb0 = call.reg(v0);
+    as<TheGame>(call.reg(t1) - 0x1435d0)->u_143bbc = call.reg(v0);
+    as<TheGame>(call.reg(t1) - 0x1435d0)->ai2RearWeapon1Ok = call.reg(v0);
     goto randomize;
 character3:
     call.leave(v0, 1);
@@ -10750,18 +10752,18 @@ character3:
     call.leave(at, 0x3f400000); // 0.75f
     f[0] = call.reg(at);
     call.leave(a2, 0x2d);
-    call.write<uint32_t>(call.reg(t1) + 0x5d8, call.reg(v0));
+    as<TheGame>(call.reg(t1) - 0x142fb0)->u_143588 = call.reg(v0);
     call.leave(a1, 0x12fc);
-    call.write<uint32_t>(call.reg(t1) + 0x610, call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 0x3f0, f[1]);
-    call.write<uint32_t>(call.reg(t1) + 0x4ac, call.reg(a0));
-    call.write<uint32_t>(call.reg(t1) + 0x490, call.reg(v1));
-    call.write<uint32_t>(call.reg(t1) + 0x5c, f[4]);
-    call.write<uint32_t>(call.reg(t1) + 0x3e8, f[3]);
-    call.write<uint32_t>(call.reg(t1) + 0x400, f[2]);
-    call.write<uint32_t>(call.reg(t1) + 0x3f4, f[0]);
-    call.write<uint32_t>(call.reg(t1) + 0x4a0, call.reg(a3));
-    call.write<uint32_t>(call.reg(t1) + 0x580, call.reg(a2));
+    as<TheGame>(call.reg(t1) - 0x142fb0)->ai1RearWeapon1Ok = call.reg(v0);
+    as<TheGame>(call.reg(t1) - 0x142fb0)->ai1RamMassLimit = f[1];
+    as<TheGame>(call.reg(t1) - 0x142fb0)->u_14345c = call.reg(a0);
+    as<TheGame>(call.reg(t1) - 0x142fb0)->u_143440 = call.reg(v1);
+    as<TheGame>(call.reg(t1) - 0x142fb0)->ai1DamageToleranceFraction = f[4];
+    as<TheGame>(call.reg(t1) - 0x142fb0)->ai1MaxSideOffset = f[3];
+    as<TheGame>(call.reg(t1) - 0x142fb0)->ai1RamChance = f[2];
+    as<TheGame>(call.reg(t1) - 0x142fb0)->ai1HuntChance = f[0];
+    as<TheGame>(call.reg(t1) - 0x142fb0)->ai1AimedFireDelay = call.reg(a3);
+    as<TheGame>(call.reg(t1) - 0x142fb0)->ai1FrozenJumpInterval = call.reg(a2);
     goto setCounter588;
 character4:
     call.leave(at, 0x40400000); // 3.0f
@@ -10821,14 +10823,14 @@ character6:
     call.leave(a1, 0xff0);
     call.leave(at, 0x44160000); // 600.0f
     f[0] = call.reg(at);
-    call.write<uint32_t>(call.reg(t1) + 0x5d8, call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 0x3f0, f[3]);
-    call.write<uint32_t>(call.reg(t1) + 0x400, f[1]);
-    call.write<uint32_t>(call.reg(t1) + 0x4ac, call.reg(a0));
-    call.write<uint32_t>(call.reg(t1) + 0x490, call.reg(v1));
-    call.write<uint32_t>(call.reg(t1) + 0x5c, f[4]);
-    call.write<uint32_t>(call.reg(t1) + 0x3f4, f[2]);
-    call.write<uint32_t>(call.reg(t1) + 0x60, f[0]);
+    as<TheGame>(call.reg(t1) - 0x144830)->u_144e08 = call.reg(v0);
+    as<TheGame>(call.reg(t1) - 0x144830)->ai5RamMassLimit = f[3];
+    as<TheGame>(call.reg(t1) - 0x144830)->ai5RamChance = f[1];
+    as<TheGame>(call.reg(t1) - 0x144830)->u_144cdc = call.reg(a0);
+    as<TheGame>(call.reg(t1) - 0x144830)->u_144cc0 = call.reg(v1);
+    as<TheGame>(call.reg(t1) - 0x144830)->ai5DamageToleranceFraction = f[4];
+    as<TheGame>(call.reg(t1) - 0x144830)->ai5HuntChance = f[2];
+    as<TheGame>(call.reg(t1) - 0x144830)->ai5CruisePointTime = f[0];
 setCounter588:
     call.write<uint32_t>(call.reg(t1) + 0x588, call.reg(a1));
     as<Driver>(call.reg(t2))->huntLeadPos = 0;
@@ -10841,13 +10843,13 @@ character7:
     call.leave(v1, 0x1c20);
     call.leave(a1, 1);
     call.leave(a2, 0xa8c);
-    call.write<uint32_t>(call.reg(t1) + 0x3f4, f[0]);
-    call.write<uint32_t>(call.reg(t1) + 0x498, call.reg(a0));
-    call.write<uint32_t>(call.reg(t1) + 0x580, call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 0x588, call.reg(v1));
-    call.write<uint32_t>(call.reg(t1) + 0x408, f[1]);
-    call.write<uint32_t>(call.reg(t1) + 0x5dc, call.reg(a1));
-    call.write<uint32_t>(call.reg(t1) + 0x4a8, call.reg(a2));
+    as<TheGame>(call.reg(t1) - 0x142990)->ai0HuntChance = f[0];
+    as<TheGame>(call.reg(t1) - 0x142990)->u_142e28 = call.reg(a0);
+    as<TheGame>(call.reg(t1) - 0x142990)->ai0FrozenJumpInterval = call.reg(v0);
+    as<TheGame>(call.reg(t1) - 0x142990)->u_142f18 = call.reg(v1);
+    as<TheGame>(call.reg(t1) - 0x142990)->ai0SniperChance = f[1];
+    as<TheGame>(call.reg(t1) - 0x142990)->u_142f6c = call.reg(a1);
+    as<TheGame>(call.reg(t1) - 0x142990)->ai0RearFireDelay = call.reg(a2);
     goto randomize;
 character8:
     call.leave(at, 0x3f000000); // 0.5f
@@ -10897,18 +10899,18 @@ character10:
     call.leave(a0, 0x14);
     call.leave(a1, 0x618);
     call.leave(t0, 7);
-    call.write<uint32_t>(call.reg(t1) + 0x4ac, call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 0x400, f[2]);
-    call.write<uint32_t>(call.reg(t1) + 0x3f4, f[0]);
-    call.write<uint32_t>(call.reg(t1) + 0x4a0, call.reg(a2));
-    call.write<uint32_t>(call.reg(t1) + 0x498, call.reg(v1));
-    call.write<uint32_t>(call.reg(t1) + 0x60, f[3]);
-    call.write<uint32_t>(call.reg(t1) + 0x5c, f[1]);
-    call.write<uint32_t>(call.reg(t1) + 0x610, call.reg(a3));
-    call.write<uint32_t>(call.reg(t1) + 0x580, call.reg(a0));
-    call.write<uint32_t>(call.reg(t1) + 0x588, call.reg(a1));
-    call.write<uint32_t>(call.reg(t1) + 0x408, f[4]);
-    call.write<uint32_t>(call.reg(t1) + 0x58c, call.reg(t0));
+    as<TheGame>(call.reg(t1) - 0x144e50)->u_1452fc = call.reg(v0);
+    as<TheGame>(call.reg(t1) - 0x144e50)->ai6RamChance = f[2];
+    as<TheGame>(call.reg(t1) - 0x144e50)->ai6HuntChance = f[0];
+    as<TheGame>(call.reg(t1) - 0x144e50)->ai6AimedFireDelay = call.reg(a2);
+    as<TheGame>(call.reg(t1) - 0x144e50)->u_1452e8 = call.reg(v1);
+    as<TheGame>(call.reg(t1) - 0x144e50)->ai6CruisePointTime = f[3];
+    as<TheGame>(call.reg(t1) - 0x144e50)->ai6DamageToleranceFraction = f[1];
+    as<TheGame>(call.reg(t1) - 0x144e50)->ai6RearWeapon1Ok = call.reg(a3);
+    as<TheGame>(call.reg(t1) - 0x144e50)->ai6FrozenJumpInterval = call.reg(a0);
+    as<TheGame>(call.reg(t1) - 0x144e50)->u_1453d8 = call.reg(a1);
+    as<TheGame>(call.reg(t1) - 0x144e50)->ai6SniperChance = f[4];
+    as<TheGame>(call.reg(t1) - 0x144e50)->u_1453dc = call.reg(t0);
     goto randomize;
 character11:
     call.leave(v0, 1);
@@ -10941,16 +10943,16 @@ character12:
     call.leave(v1, 0x13b0);
     call.leave(a0, 0x960);
     call.leave(a1, 1);
-    call.write<uint32_t>(call.reg(t1) + 0x3f0, f[2]);
-    call.write<uint32_t>(call.reg(t1) + 0x400, f[0]);
-    call.write<uint32_t>(call.reg(t1) + 0x4ac, call.reg(a2));
-    call.write<uint32_t>(call.reg(t1) + 0x490, call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 0x3f4, f[3]);
-    call.write<uint32_t>(call.reg(t1) + 0x60, f[1]);
-    call.write<uint32_t>(call.reg(t1) + 0x498, call.reg(a3));
-    call.write<uint32_t>(call.reg(t1) + 0x588, call.reg(v1));
-    call.write<uint32_t>(call.reg(t1) + 0x4a8, call.reg(a0));
-    call.write<uint32_t>(call.reg(t1) + 0x5d8, call.reg(a1));
+    as<TheGame>(call.reg(t1) - 0x143bf0)->ai3RamMassLimit = f[2];
+    as<TheGame>(call.reg(t1) - 0x143bf0)->ai3RamChance = f[0];
+    as<TheGame>(call.reg(t1) - 0x143bf0)->u_14409c = call.reg(a2);
+    as<TheGame>(call.reg(t1) - 0x143bf0)->u_144080 = call.reg(v0);
+    as<TheGame>(call.reg(t1) - 0x143bf0)->ai3HuntChance = f[3];
+    as<TheGame>(call.reg(t1) - 0x143bf0)->ai3CruisePointTime = f[1];
+    as<TheGame>(call.reg(t1) - 0x143bf0)->u_144088 = call.reg(a3);
+    as<TheGame>(call.reg(t1) - 0x143bf0)->u_144178 = call.reg(v1);
+    as<TheGame>(call.reg(t1) - 0x143bf0)->ai3RearFireDelay = call.reg(a0);
+    as<TheGame>(call.reg(t1) - 0x143bf0)->u_1441c8 = call.reg(a1);
     goto randomize;
 character13:
     call.leave(at, 0x3fc00000); // 1.5f
@@ -10989,17 +10991,17 @@ character14:
     call.leave(at, 0x44610000); // 900.0f
     f[0] = call.reg(at);
     call.leave(v1, 0x10e0);
-    call.write<uint32_t>(call.reg(t1) + 0x5d8, call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 0x610, call.reg(v0));
-    call.write<uint32_t>(call.reg(t1) + 0x3f0, f[1]);
-    call.write<uint32_t>(call.reg(t1) + 0x400, f[2]);
-    call.write<uint32_t>(call.reg(t1) + 0x490, call.reg(a0));
-    call.write<uint32_t>(call.reg(t1) + 0x3f4, f[3]);
-    call.write<uint32_t>(call.reg(t1) + 0x60, f[0]);
-    call.write<uint32_t>(call.reg(t1) + 0x4a0, call.reg(a1));
-    call.write<uint32_t>(call.reg(t1) + 0x588, call.reg(v1));
+    as<TheGame>(call.reg(t1) - 0x144210)->u_1447e8 = call.reg(v0);
+    as<TheGame>(call.reg(t1) - 0x144210)->ai4RearWeapon1Ok = call.reg(v0);
+    as<TheGame>(call.reg(t1) - 0x144210)->ai4RamMassLimit = f[1];
+    as<TheGame>(call.reg(t1) - 0x144210)->ai4RamChance = f[2];
+    as<TheGame>(call.reg(t1) - 0x144210)->u_1446a0 = call.reg(a0);
+    as<TheGame>(call.reg(t1) - 0x144210)->ai4HuntChance = f[3];
+    as<TheGame>(call.reg(t1) - 0x144210)->ai4CruisePointTime = f[0];
+    as<TheGame>(call.reg(t1) - 0x144210)->ai4AimedFireDelay = call.reg(a1);
+    as<TheGame>(call.reg(t1) - 0x144210)->u_144798 = call.reg(v1);
     as<Driver>(call.reg(t2))->huntLeadPos = 0;
-    call.write<uint32_t>(call.reg(t1) + 0x4ac, call.reg(a0));
+    as<TheGame>(call.reg(t1) - 0x144210)->u_1446bc = call.reg(a0);
     goto randomize;
 character15:
     call.leave(at, 0x3fc00000); // 1.5f
@@ -11216,7 +11218,7 @@ TMB_ROUTINE(0x102108, "aiMoveBetweenPoints__7Vehicle", calls, none)
     call.move(a1, a0);
     if (call.reg64(v0) == 0)
         goto readModeRecord;
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x47c));
+    call.leave(v1, as<TheGame>(call.reg(a0) - 0x142fb0)->ai1ChosenWeapon);
     call.leave(v0, 5);
     if (call.reg64(v1) == call.reg64(v0))
         goto twoStage;
@@ -12273,15 +12275,15 @@ character2:
     f[2] = call.reg(at);
     f[3] = call.read<uint32_t>(0x4f6f60); // 0.261799f
     f[4] = call.read<uint32_t>(0x4f6f64); // 0.7f
-    call.write<uint32_t>(call.reg(a1) + 0x324, f[1]);
-    call.write<uint32_t>(call.reg(a1) + 0x32c, f[5]);
-    call.write<uint32_t>(call.reg(a1) + 0x334, f[2]);
-    call.write<uint32_t>(call.reg(a1) + 0x68, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 0x3c4, f[4]);
-    call.write<uint32_t>(call.reg(a1) + 0x3d8, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x328, f[5]);
-    call.write<uint32_t>(call.reg(a1) + 0x33c, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x3b0, f[0]);
+    as<TheGame>(call.reg(a1) - 0x1435d0)->ai2FwdWeaponWeight1 = f[1];
+    as<TheGame>(call.reg(a1) - 0x1435d0)->ai2FwdWeaponWeight3 = f[5];
+    as<TheGame>(call.reg(a1) - 0x1435d0)->ai2FwdWeaponWeight5 = f[2];
+    as<TheGame>(call.reg(a1) - 0x1435d0)->ai2Weapon1YawLimit = f[3];
+    as<TheGame>(call.reg(a1) - 0x1435d0)->ai2RearWeaponWeight6 = f[4];
+    as<TheGame>(call.reg(a1) - 0x1435d0)->ai2RearWeaponWeight11 = f[0];
+    as<TheGame>(call.reg(a1) - 0x1435d0)->ai2FwdWeaponWeight2 = f[5];
+    as<TheGame>(call.reg(a1) - 0x1435d0)->ai2FwdWeaponWeight7 = f[0];
+    as<TheGame>(call.reg(a1) - 0x1435d0)->ai2RearWeaponWeight1 = f[0];
     goto checkMode;
 character3:
     f[3] = call.read<uint32_t>(0x4f6f68); // 0.15f
@@ -12292,16 +12294,16 @@ character3:
     f[1] = call.read<uint32_t>(0x4f6f74); // 0.1f
     call.leave(at, 0x3e800000); // 0.25f
     f[2] = call.reg(at);
-    call.write<uint32_t>(call.reg(a1) + 0x324, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x338, f[1]);
-    call.write<uint32_t>(call.reg(a1) + 0x328, f[2]);
-    call.write<uint32_t>(call.reg(a1) + 0xf4, f[4]);
-    call.write<uint32_t>(call.reg(a1) + 0x3c4, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 0x3c8, f[5]);
-    call.write<uint32_t>(call.reg(a1) + 0x334, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 0x68, f[4]);
-    call.write<uint32_t>(call.reg(a1) + 0x3b0, f[5]);
-    call.write<uint32_t>(call.reg(a1) + 0x3c0, f[3]);
+    as<TheGame>(call.reg(a1) - 0x142fb0)->ai1FwdWeaponWeight1 = f[0];
+    as<TheGame>(call.reg(a1) - 0x142fb0)->ai1FwdWeaponWeight6 = f[1];
+    as<TheGame>(call.reg(a1) - 0x142fb0)->ai1FwdWeaponWeight2 = f[2];
+    as<TheGame>(call.reg(a1) - 0x142fb0)->ai1Weapon1PitchLimit = f[4];
+    as<TheGame>(call.reg(a1) - 0x142fb0)->ai1RearWeaponWeight6 = f[3];
+    as<TheGame>(call.reg(a1) - 0x142fb0)->ai1RearWeaponWeight7 = f[5];
+    as<TheGame>(call.reg(a1) - 0x142fb0)->ai1FwdWeaponWeight5 = f[3];
+    as<TheGame>(call.reg(a1) - 0x142fb0)->ai1Weapon1YawLimit = f[4];
+    as<TheGame>(call.reg(a1) - 0x142fb0)->ai1RearWeaponWeight1 = f[5];
+    as<TheGame>(call.reg(a1) - 0x142fb0)->ai1RearWeaponWeight5 = f[3];
     goto checkMode;
 character4:
     f[0] = call.read<uint32_t>(0x4f6f78); // 0.2f
@@ -12350,12 +12352,12 @@ character6:
     f[4] = call.read<uint32_t>(0x4f6fac); // 0.3f
     call.leave(at, 0x3f800000); // 1.0f
     f[5] = call.reg(at);
-    call.write<uint32_t>(call.reg(a1) + 0x324, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x32c, f[1]);
-    call.write<uint32_t>(call.reg(a1) + 0x328, f[2]);
-    call.write<uint32_t>(call.reg(a1) + 0x338, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 0x33c, f[4]);
-    call.write<uint32_t>(call.reg(a1) + 0x3c4, f[5]);
+    as<TheGame>(call.reg(a1) - 0x144830)->ai5FwdWeaponWeight1 = f[0];
+    as<TheGame>(call.reg(a1) - 0x144830)->ai5FwdWeaponWeight3 = f[1];
+    as<TheGame>(call.reg(a1) - 0x144830)->ai5FwdWeaponWeight2 = f[2];
+    as<TheGame>(call.reg(a1) - 0x144830)->ai5FwdWeaponWeight6 = f[3];
+    as<TheGame>(call.reg(a1) - 0x144830)->ai5FwdWeaponWeight7 = f[4];
+    as<TheGame>(call.reg(a1) - 0x144830)->ai5RearWeaponWeight6 = f[5];
     goto checkMode;
 character7:
     f[0] = call.read<uint32_t>(0x4f6fb0); // 0.1f
@@ -12366,21 +12368,21 @@ character7:
     f[4] = call.read<uint32_t>(0x4f6fbc); // 0.05f
     f[5] = call.read<uint32_t>(0x4f6fc0); // 0.174533f
     f[6] = call.read<uint32_t>(0x4f6fc4); // 0.2f
-    call.write<uint32_t>(call.reg(a1) + 0x324, f[2]);
-    call.write<uint32_t>(call.reg(a1) + 0x334, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 0x33c, f[4]);
-    call.write<uint32_t>(call.reg(a1) + 0x68, f[5]);
-    call.write<uint32_t>(call.reg(a1) + 0x3b4, f[6]);
-    call.write<uint32_t>(call.reg(a1) + 0x3d0, f[1]);
-    call.write<uint32_t>(call.reg(a1) + 0x3d8, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x338, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x32c, f[1]);
-    call.write<uint32_t>(call.reg(a1) + 0x328, f[1]);
-    call.write<uint32_t>(call.reg(a1) + 0x3b8, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x3bc, f[1]);
-    call.write<uint32_t>(call.reg(a1) + 0x3c4, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x3cc, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x3d4, f[0]);
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0FwdWeaponWeight1 = f[2];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0FwdWeaponWeight5 = f[3];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0FwdWeaponWeight7 = f[4];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0Weapon1YawLimit = f[5];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0RearWeaponWeight2 = f[6];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0RearWeaponWeight9 = f[1];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0RearWeaponWeight11 = f[0];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0FwdWeaponWeight6 = f[0];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0FwdWeaponWeight3 = f[1];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0FwdWeaponWeight2 = f[1];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0RearWeaponWeight3 = f[0];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0RearWeaponWeight4 = f[1];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0RearWeaponWeight6 = f[0];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0RearWeaponWeight8 = f[0];
+    as<TheGame>(call.reg(a1) - 0x142990)->ai0RearWeaponWeight10 = f[0];
     goto checkMode;
 character8:
     f[0] = call.read<uint32_t>(0x4f6fc8); // 0.2f
@@ -12428,16 +12430,16 @@ character10:
     f[3] = call.read<uint32_t>(0x4f6ff8); // 0.261799f
     f[4] = call.read<uint32_t>(0x4f6ffc); // 0.35f
     f[5] = call.read<uint32_t>(0x4f7000); // 0.2f
-    call.write<uint32_t>(call.reg(a1) + 0x324, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x32c, f[1]);
-    call.write<uint32_t>(call.reg(a1) + 0x68, f[2]);
-    call.write<uint32_t>(call.reg(a1) + 0xf4, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 0x3b0, f[4]);
-    call.write<uint32_t>(call.reg(a1) + 0x3b4, f[6]);
-    call.write<uint32_t>(call.reg(a1) + 0x3c0, f[5]);
-    call.write<uint32_t>(call.reg(a1) + 0x3c4, f[7]);
-    call.write<uint32_t>(call.reg(a1) + 0x33c, f[6]);
-    call.write<uint32_t>(call.reg(a1) + 0x334, f[7]);
+    as<TheGame>(call.reg(a1) - 0x144e50)->ai6FwdWeaponWeight1 = f[0];
+    as<TheGame>(call.reg(a1) - 0x144e50)->ai6FwdWeaponWeight3 = f[1];
+    as<TheGame>(call.reg(a1) - 0x144e50)->ai6Weapon1YawLimit = f[2];
+    as<TheGame>(call.reg(a1) - 0x144e50)->ai6Weapon1PitchLimit = f[3];
+    as<TheGame>(call.reg(a1) - 0x144e50)->ai6RearWeaponWeight1 = f[4];
+    as<TheGame>(call.reg(a1) - 0x144e50)->ai6RearWeaponWeight2 = f[6];
+    as<TheGame>(call.reg(a1) - 0x144e50)->ai6RearWeaponWeight5 = f[5];
+    as<TheGame>(call.reg(a1) - 0x144e50)->ai6RearWeaponWeight6 = f[7];
+    as<TheGame>(call.reg(a1) - 0x144e50)->ai6FwdWeaponWeight7 = f[6];
+    as<TheGame>(call.reg(a1) - 0x144e50)->ai6FwdWeaponWeight5 = f[7];
     goto checkMode;
 character11:
     f[0] = call.read<uint32_t>(0x4f7004); // 0.1f
@@ -12472,14 +12474,14 @@ character12:
     f[3] = call.read<uint32_t>(0x4f7020); // 0.15f
     f[4] = call.read<uint32_t>(0x4f7024); // 0.6f
     f[5] = call.read<uint32_t>(0x4f7028); // 0.2f
-    call.write<uint32_t>(call.reg(a1) + 0x324, f[1]);
-    call.write<uint32_t>(call.reg(a1) + 0x330, f[2]);
-    call.write<uint32_t>(call.reg(a1) + 0x334, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 0x3b4, f[4]);
-    call.write<uint32_t>(call.reg(a1) + 0x3c0, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x3d8, f[5]);
-    call.write<uint32_t>(call.reg(a1) + 0x32c, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x3bc, f[0]);
+    as<TheGame>(call.reg(a1) - 0x143bf0)->ai3FwdWeaponWeight1 = f[1];
+    as<TheGame>(call.reg(a1) - 0x143bf0)->ai3FwdWeaponWeight4 = f[2];
+    as<TheGame>(call.reg(a1) - 0x143bf0)->ai3FwdWeaponWeight5 = f[3];
+    as<TheGame>(call.reg(a1) - 0x143bf0)->ai3RearWeaponWeight2 = f[4];
+    as<TheGame>(call.reg(a1) - 0x143bf0)->ai3RearWeaponWeight5 = f[0];
+    as<TheGame>(call.reg(a1) - 0x143bf0)->ai3RearWeaponWeight11 = f[5];
+    as<TheGame>(call.reg(a1) - 0x143bf0)->ai3FwdWeaponWeight3 = f[0];
+    as<TheGame>(call.reg(a1) - 0x143bf0)->ai3RearWeaponWeight4 = f[0];
     goto checkMode;
 character13:
     f[8] = call.read<uint32_t>(0x4f702c); // 0.2f
@@ -12512,13 +12514,13 @@ character14:
     f[4] = call.read<uint32_t>(0x4f7058); // 0.55f
     f[5] = call.read<uint32_t>(0x4f705c); // 0.1f
     f[6] = call.read<uint32_t>(0x4f7060); // 0.35f
-    call.write<uint32_t>(call.reg(a1) + 0x324, f[0]);
-    call.write<uint32_t>(call.reg(a1) + 0x338, f[1]);
-    call.write<uint32_t>(call.reg(a1) + 0x33c, f[2]);
-    call.write<uint32_t>(call.reg(a1) + 0x32c, f[3]);
-    call.write<uint32_t>(call.reg(a1) + 0x3b0, f[4]);
-    call.write<uint32_t>(call.reg(a1) + 0x3c0, f[5]);
-    call.write<uint32_t>(call.reg(a1) + 0x3c8, f[6]);
+    as<TheGame>(call.reg(a1) - 0x144210)->ai4FwdWeaponWeight1 = f[0];
+    as<TheGame>(call.reg(a1) - 0x144210)->ai4FwdWeaponWeight6 = f[1];
+    as<TheGame>(call.reg(a1) - 0x144210)->ai4FwdWeaponWeight7 = f[2];
+    as<TheGame>(call.reg(a1) - 0x144210)->ai4FwdWeaponWeight3 = f[3];
+    as<TheGame>(call.reg(a1) - 0x144210)->ai4RearWeaponWeight1 = f[4];
+    as<TheGame>(call.reg(a1) - 0x144210)->ai4RearWeaponWeight5 = f[5];
+    as<TheGame>(call.reg(a1) - 0x144210)->ai4RearWeaponWeight7 = f[6];
     goto checkMode;
 character15:
     call.leave(at, 0x3f800000); // 1.0f
@@ -12557,7 +12559,7 @@ checkMode:
     call.leave(v0, 0x1b0000);
     call.leave(v1, 4);
     call.leave(v0, call.reg(t5) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, 8);
     if (call.reg64(a0) == call.reg64(v1))
         goto doubleRange;

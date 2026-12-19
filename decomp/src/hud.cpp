@@ -1,6 +1,8 @@
 // TMB decompilation: hud, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Hud.h"
 using tmb::decomp::records::Hud;
 #include "records/Vehicle.h"
@@ -1027,7 +1029,7 @@ afterHierCsAddToCsList2:
     call.leave(a0, as<Hud>(call.reg(s2))->specialMarkerCs);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(v0, call.reg(v0) + call.reg(s1));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2fd8));
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x198c20)->specialMarkerNode);
     if (call.callGuest(8, kHierSetCsEpNode, kAfterHierSetCsEpNode2))
         return;
 afterHierSetCsEpNode2:
@@ -1060,7 +1062,7 @@ afterHierCsAddToCsList3:
     call.leave(a0, as<Hud>(call.reg(s2))->spectreLockOnCs);
     call.leave(v0, call.reg(v0) + call.reg(s0));
     call.leave(v0, call.reg(v0) + call.reg(s1));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3030));
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x198c20)->spectreLockOnNode);
     if (call.callGuest(8, kHierSetCsEpNode, kAfterHierSetCsEpNode3))
         return;
 afterHierSetCsEpNode3:
@@ -1245,7 +1247,7 @@ L_13c318:
         goto L_13c474;
     call.leave(a0, 0x14);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     if (call.reg64(v1) != call.reg64(a0))
     {
         f[0] = as<Vehicle>(call.reg(a1))->maxHealth;
@@ -3824,7 +3826,7 @@ lessOne:
 fromGame:
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(s2, call.read<uint32_t>(call.reg(v0) + 0x3dd0));
+    call.leave(s2, as<TheGame>(call.reg(v0) - 0x1b0000)->aliveAiCount);
 byRange:
     call.leave(v0, 0x10000);
     call.leave(s1, 1);
@@ -7260,7 +7262,7 @@ TMB_ROUTINE(0x141af0, "BuildHealthBar__3HudP6QwDataiiiiP7Vehicle", calls, none)
     call.move(s3, a1);
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, kSpecialMode);
     call.move(fp, t1);
     if (call.reg64(v1) != call.reg64(v0))
@@ -8215,7 +8217,7 @@ TMB_ROUTINE(0x13cc90, "updateHUDPosition__3Hud", calls, none)
     call.leave64(v1, call.reg64(v1) | 0x8000ull);
     call.move(self, a0);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.leave(v1, sdata->shell);
     if (call.reg64(a0) == 0)
         goto restoreRa;
@@ -9118,7 +9120,7 @@ TMB_ROUTINE(0x13d908, "Update__3Hudi", calls, none)
     call.leave(v0, call.reg(v0) + call.reg(v1));
     call.move(self, a0);
     call.write<uint32_t>(call.sp() + 0xd0, f[20]);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.move(view, a1);
     if (call.reg64(v1) != 0)
         goto playing;
@@ -9239,7 +9241,7 @@ rearKnown:
     call.leave(v0, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.leave(v0, 4);
     if (call.reg64(v1) != 0)
@@ -9757,7 +9759,7 @@ messageUpdated:
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(a1, 3);
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x6650));
+    call.leave(v1, as<TheGame>(call.reg(a0) - 0x1a8000)->gameMode);
     {
         const bool c = call.reg64(v1) != call.reg64(a1);
         call.leave(v1, sdata->shell);
@@ -10094,7 +10096,7 @@ TMB_ROUTINE(0x13eb40, "BuildRadarStuff__3HudP6QwDatai", calls, none)
     call.leave(a2, call.sp() + 0x34);
     call.leave(s3, 0);
     call.write<uint32_t>(call.sp() + 0x100, f[20]);
-    call.leave(v1, call.read<uint32_t>(call.reg(v1) + 0x3db4));
+    call.leave(v1, as<TheGame>(call.reg(v1) - 0x1b0000)->vehicleCount);
     call.write<uint32_t>(call.sp() + 0x48, call.reg(v1));
     as<Hud>(call.reg(s1))->closestEnemy = call.reg(v0);
     if (call.callGuest(8, kViewGetCenter, kAfterViewGetCenter)) return;
@@ -10693,7 +10695,7 @@ afterGetIdColor1:
     call.leave(v1, sdata->game);
     call.leave(a0, 0x1b0000);
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3db8));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->playerCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(v0)) < 3);
     if (call.reg64(v0) != 0)
     {

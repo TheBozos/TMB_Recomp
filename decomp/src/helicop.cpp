@@ -1,5 +1,7 @@
 // TMB decompilation: helicop, the helicopter. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Helicopter.h"
 #include <bit>
 using tmb::decomp::as;
@@ -434,7 +436,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         call.leave(a3, game);
         if (type == 0x9c7c0000u)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x930));
+            call.leave(v0, as<TheGame>(call.reg(a0) - 0x1a9c20)->heliCount);
             return append();
         }
         call.leave(v1, 5);
@@ -444,7 +446,7 @@ TMB_ROUTINE(0x138178, "AddHeliEpNode__11HelicoptersP9_hierhead", calls, none)
         call.leave(v0, 0x11);
         if (mode != 5 && mode != 0x11)
         {
-            call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x930));
+            call.leave(v0, as<TheGame>(call.reg(a0) - 0x1a9c20)->heliCount);
             return append();
         }
         call.leave(v0, game + 0x1a8000);
@@ -1582,7 +1584,7 @@ TMB_ROUTINE(0x137f40, "InitHelisAfter__11Helicopters", calls, none)
         call.open64(0, {{s1, 0x10}});
         call.move(s2, a0);
         call.open64(0, {{ra, 0x60}, {s5, 0x50}, {s4, 0x40}, {s0, 0}});
-        call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x930));
+        call.leave(v1, as<TheGame>(call.reg(s2) - 0x1a9c20)->heliCount);
         call.leave(s1, call.reg(s2) + 0x630);
         if (static_cast<int64_t>(call.reg64(v1)) <= 0)
             goto pickups;
@@ -1688,7 +1690,7 @@ regened:
     if (call.callGuest(8, kInitSound, kSounded))
         return;
 sounded:
-    call.leave(v1, call.read<uint32_t>(call.reg(s2) + 0x930));
+    call.leave(v1, as<TheGame>(call.reg(s2) - 0x1a9c20)->heliCount);
     call.leave(s3, call.reg(s3) + 1);
 step:
     {

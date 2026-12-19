@@ -1,6 +1,8 @@
 // TMB decompilation: launch, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Launcher.h"
 using tmb::decomp::records::Launcher;
 #include "records/Vehicle.h"
@@ -287,7 +289,7 @@ TMB_ROUTINE(0x14bea0, "GetClosestCar__8LauncherP8_fvectorP7Vehicle", calls, v0)
         call.move(s5, a2);
         call.write<uint32_t>(call.sp() + 0xa0, f[20]);
         call.leave(s4, 0);
-        call.leave(s3, call.read<uint32_t>(call.reg(v0) + 0x3db4));
+        call.leave(s3, as<TheGame>(call.reg(v0) - 0x1b0000)->vehicleCount);
         f[20] = call.read<uint32_t>(kFarthest);
         call.leave(s1, 0);
         if (static_cast<int32_t>(call.reg(s3)) <= 0)
@@ -2632,7 +2634,7 @@ TMB_ROUTINE(0x14ba40, "GetLockOn__8LauncherP7VehiclePP7VehiclePP8_fvectorf", cal
     call.write<uint32_t>(call.sp() + 0xb0, f[22]);
     call.write<uint32_t>(call.sp() + 0xa8, f[21]);
     call.write<uint32_t>(call.sp() + 0xa0, f[20]);
-    call.leave(s6, call.read<uint32_t>(call.reg(v0) + 0x3db4));
+    call.leave(s6, as<TheGame>(call.reg(v0) - 0x1b0000)->vehicleCount);
     f[24] = call.read<uint32_t>(0x4f8af4); // 10000.0f
     f[26] = 0;
     f[25] = f[12];
@@ -2657,13 +2659,13 @@ vehicle:
     call.leave(a0, 4);
     call.leave64(v0, call.reg64(v0) | 0x8000ull);
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.leave(v0, 0x1b0000);
     if (call.reg64(v1) == call.reg64(a0))
         goto nextVehicle;
 teams:
     call.leave(v0, call.reg(t0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.leave(v0, sdata->shell);
     if (call.reg64(v1) != 0)
@@ -2822,7 +2824,7 @@ haveTarget:
     call.leave(a0, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3d70));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->lockOnPointCount);
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto done;
@@ -2906,7 +2908,7 @@ pointPitchBound:
     f[24] = f[21];
     as<Vehicle>(call.reg(s0))->lockOnIndex = call.reg(s1);
     call.leave(v0, call.reg(v0) + call.reg(s2));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3be0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b000c)->lockOnPoint3);
     call.write<uint32_t>(call.reg(s7), call.reg(v1));
     goto nextPoint;
 pointMissed:
@@ -2916,7 +2918,7 @@ nextPoint:
     call.leave(v1, 0x1b0000);
     call.leave(v1, call.reg(a0) + call.reg(v1));
     call.leave(s1, call.reg(s1) + 1);
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3d70));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x1b0000)->lockOnPointCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     call.leave(s5, 0x1b0000);
     if (call.reg64(v0) != 0)
@@ -3078,7 +3080,7 @@ closest:
     as<Launcher>(call.reg(s1))->specialTarget = call.reg(a2);
     call.leave(v0, call.reg(a1) + call.reg(v0));
     call.leave(a0, 0x14);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.move(s4, s3);
     if (call.reg64(v1) != call.reg64(a0))
         goto otherKind;
@@ -6496,7 +6498,7 @@ kind100Vec320:
     call.leave(v0, sdata->game);
     call.leave(v1, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3ff4));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->levelLoading);
     if (call.reg64(a0) != 0)
         goto hookCreate;
     call.leave(a2, as<Launcher>(call.reg(s2))->towHook);
@@ -6515,7 +6517,7 @@ hookListed:
     call.leave64(v0, call.reg64(v0) | 0xc20ull);
     call.leave(a2, as<Launcher>(call.reg(s2))->towHook);
     call.leave(a0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x60));
+    call.leave(v1, as<TheGame>(call.reg(a0) - 0x190c20)->towHookNode);
     call.write<uint32_t>(call.reg(a2), call.reg(v1));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0x24));
 hookSet:
@@ -18369,7 +18371,7 @@ copSuvMathfAddVector2:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 0x14);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     if (call.reg64(v1) != call.reg64(a0))
     {
         call.leave(a2, as<Launcher>(call.reg(s2))->specialTarget);
@@ -18418,7 +18420,7 @@ copSuvMathfCopyVector2:
     call.leave(v0, 0x1b0000);
     call.leave(a0, 0x14);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     {
         const bool c = call.reg64(v1) != call.reg64(a0);
         call.leave(a0, 0x190000);

@@ -1,5 +1,9 @@
 // TMB decompilation: ResourcePool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/TheGame.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "tmb/decomp/routine.h"
 #include "bozo/recomp.h"
 
@@ -540,7 +544,7 @@ nextPedSlot:
         goto nextPedSlot;
     }
     call.leave(v1, 0x1a0000);
-    call.write<uint8_t>(call.reg(a1) + 0x3660, 0);
+    as<TheGame>(call.reg(a1) - 0x1a63a0)->freeAttractPedCount = 0;
     call.leave64(v1, call.reg64(v1) | 0xace0ull);
     call.leave(v0, 0x4e0000);
     call.leave(v0, call.reg(v0) + 0x7410);

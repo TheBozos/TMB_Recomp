@@ -1,6 +1,8 @@
 // TMB decompilation: camera, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -467,7 +469,7 @@ TMB_ROUTINE(0x112e50, "Init__6Camera", calls, none)
     call.open64(0xe0, {{s3, 0x60}, {s2, 0x50}, {ra, 0xc0}, {fp, 0xb0}, {s7, 0xa0}, {s6, 0x90}, {s5, 0x80}, {s4, 0x70}, {s1, 0x40}, {s0, 0x30}});
     call.move(s2, a0);
     call.write<uint32_t>(call.sp() + 0xd0, f[20]);
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x43e0));
+    call.leave(v0, as<TheGame>(call.reg(s2) - 0x14c0d0)->cameraViewCount);
     call.leave(s3, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto done;
@@ -570,7 +572,7 @@ vectorCleared:
     call.leave(a0, 0);
     if (call.callGuest(8, kSetEnable, kBlurOff)) return;
 blurOff:
-    call.leave(v0, call.read<uint32_t>(call.reg(s2) + 0x43e0));
+    call.leave(v0, as<TheGame>(call.reg(s2) - 0x14c0d0)->cameraViewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s3)) < static_cast<int64_t>(call.reg64(v0)));
     if (call.reg64(v0) != 0)
     {
@@ -661,7 +663,7 @@ layoutFull:
     }
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(v1, static_cast<int64_t>(call.reg64(v1)) < 3);
     call.leave(v0, 2);
     if (call.reg64(v1) != 0)
@@ -1970,7 +1972,7 @@ TMB_ROUTINE(0x1135d0, "Update__6Camera", calls, none)
     call.write<uint32_t>(call.sp() + 0x1c8, f[21]);
     call.write<uint32_t>(call.sp() + 0x1c0, f[20]);
     call.write<uint32_t>(call.sp() + 0xd0, 0);
-    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x43e0));
+    call.leave(a0, as<TheGame>(call.reg(self) - 0x14c0d0)->cameraViewCount);
     call.leave(v0, call.reg(self) + 0x42a0);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto restore;
@@ -2870,7 +2872,7 @@ afterMathfDist31:
     if (!bozo::fcond(ctx))
         goto centreProbeDone;
     f[1] = 0;
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x4380);
+    f[0] = as<TheGame>(call.reg(v0) - 0x14c0d0)->cameraView0CollisionArg;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[0], f[1]));
     if (!bozo::fcond(ctx))
     {
@@ -3404,7 +3406,7 @@ afterViewSetRearViewPos:
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xd0));
     if (call.callGuest(8, kViewSetSkyTrans, kAfterViewSetSkyTrans)) return;
 afterViewSetSkyTrans:
-    call.leave(a0, call.read<uint32_t>(call.reg(self) + 0x43e0));
+    call.leave(a0, as<TheGame>(call.reg(self) - 0x14c0d0)->cameraViewCount);
 skipView:
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xd0));
 nextIndex:

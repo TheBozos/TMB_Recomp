@@ -1,6 +1,10 @@
 // TMB decompilation: attracti, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -853,7 +857,7 @@ TMB_ROUTINE(0x109bb0, "attractiReadPointsFromDisk__Fv", calls, none)
     call.leave(a1, 0x230000);
     call.leave(v1, call.reg(s0) + call.reg(v1));
     call.leave(s5, call.reg(s0) + call.reg(a0));
-    call.leave(t0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(t0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(a1, call.reg(a1) + 0x4d88);
     // dbFilenames_234d88;
     call.leave64(a3, call.reg64(a3) | 0x5290ull);
@@ -1197,7 +1201,7 @@ TMB_ROUTINE(0x10a130, "attractiCheckGroups__FP8GroupDat", calls, none)
     call.leave(v1, 0x1b0000);
     call.move(a1, a0);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v1, call.reg64(a0) < 0xeull);
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)
@@ -1241,19 +1245,19 @@ level1:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = call.read<uint32_t>(call.reg(a1) + 4);
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Y;
     call.leave(at, 0xc3900000); // -288.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = call.read<uint32_t>(call.reg(a1) + 8);
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Z;
     call.leave(at, 0x42480000); // 50.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Width;
     f[0] = call.read<uint32_t>(0x4f7288); // 395.0f
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     return;
@@ -1376,19 +1380,19 @@ level8:
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = call.read<uint32_t>(call.reg(a1) + 4);
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Y;
     call.leave(at, 0xc3c80000); // -400.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = call.read<uint32_t>(call.reg(a1) + 8);
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Z;
     call.leave(at, 0x44020000); // 520.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     if (!bozo::fcond(ctx))
         goto differs;
-    f[1] = call.read<uint32_t>(call.reg(a1) + 0x10);
+    f[1] = as<TheGame>(call.reg(a1) - 0x15ba50)->attractGroup0Width;
     call.leave(at, 0x43960000); // 300.0f
     f[0] = call.reg(at);
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
@@ -1512,7 +1516,7 @@ setIndex:
     }
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v1, call.reg64(a0) < 0x7ull);
     call.leave(v0, 0x4e0000);
     if (call.reg64(v1) == 0)

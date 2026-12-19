@@ -2,6 +2,8 @@
 // tools/tmb_decomp_simple.py from the lifted ones: reads and writes by name, the registers the original leaves at the
 // end) and the punt checks written by hand.
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -457,7 +459,7 @@ TMB_ROUTINE(0x117b88, "collisCheckDefaultHeight__7VehicleP9_hdResult", calls, no
             call.write<uint32_t>(result, f[0]);
             f[1] = call.read<uint32_t>(tire + 0x34);
             call.write<uint32_t>(result + 4, f[1]);
-            f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d78);
+            f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
             call.write<uint32_t>(result + 8, f[0]);
             f[1] = call.read<uint32_t>(tire + 0x38);
             f[0] = bozo::fsub(ctx, f[0], f[1]);
@@ -968,7 +970,7 @@ TMB_ROUTINE(0x119f88, "collisCheckSolidAICollision__7VehicleP8_fvector", calls, 
             return finish();
         call.leave(v0, 0x150560);
         call.leave(v1, call.reg(v1) + call.reg(v0));
-        const int32_t count = call.read<int32_t>(call.reg(v1) + 0x14);
+        const int32_t count = as<TheGame>(call.reg(v1) - 0x150560)->u_150574;
         call.leave(v0, count < 16);
         if (count != 0 && call.reg64(v0) != 0)
         {
@@ -4883,7 +4885,7 @@ gameMode:
     call.leave(a0, 0x1b0000);
     call.leave(a1, 0x14);
     call.leave(v0, call.reg(v0) + call.reg(a0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     if (call.reg64(v1) != call.reg64(a1))
     {
         call.leave64(v0, static_cast<uint64_t>(static_cast<int8_t>(as<Vehicle>(call.reg(s0))->cloaked)));
@@ -5469,7 +5471,7 @@ morphed:
         call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x20a8));
         goto record;
     }
-    call.leave(a3, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(a3, as<TheGame>(call.reg(a0) - 0x140a00)->player0PadPort);
     call.leave(a2, 0xff);
     if (static_cast<int64_t>(call.reg64(a3)) < 0)
         goto rumbled;
@@ -5521,7 +5523,7 @@ rumbleThis:
         goto longRumble;
     }
 longRumble:
-    call.leave(a0, call.read<uint32_t>(call.reg(v1) + 0x7b4));
+    call.leave(a0, as<TheGame>(call.reg(v1) - 0x140a00)->player0PadPort);
     call.leave(a1, 1);
     call.leave(a2, 0);
     call.leave64(s0, ctx->lo);
@@ -5584,7 +5586,7 @@ hitInfo:
     call.leave(v0, call.reg(s1) + 0x1d0);
     call.leave(v1, 1);
     call.write<uint32_t>(call.reg(s4), call.reg(v0));
-    call.write<uint32_t>(call.reg(s4) + 8, 0);
+    as<TheGame>(call.reg(s4) - 0x150560)->hitInfoByWeapon = 0;
     if (call.reg64(a0) == call.reg64(v1))
         goto struckCheck;
     call.leave(v0, as<Vehicle>(call.reg(s3))->state);
@@ -6162,10 +6164,10 @@ dispatchCode4000:
         goto done;
     f[0] = bozo::ps2f::toInt(f[20]);
     call.leave(a2, f[0]);
-    call.write<uint32_t>(call.reg(s0) + 8, 0);
+    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoByWeapon = 0;
     call.leave(a3, as<Vehicle>(call.reg(s1))->ownerId);
     call.write<uint32_t>(call.reg(s0), call.reg(s2));
-    call.write<uint32_t>(call.reg(s0) + 4, call.reg(s2));
+    as<TheGame>(call.reg(s0) - 0x150560)->u_150564 = call.reg(s2);
     call.leave(a0, sdata->interactives);
     call.leave(t0, call.read<uint16_t>((call.reg(s2) + 0x2c)));
     if (call.callGuest(8, kDispatchHit, kResultDropped)) return;
@@ -7277,7 +7279,7 @@ rumble:
         call.leave(v0, call.read<uint8_t>((call.reg(s1) + 0x58e)));
         goto steerRight;
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(v0, as<TheGame>(call.reg(a0) - 0x140a00)->player0PadPort);
     {
         const bool c = static_cast<int64_t>(call.reg64(v0)) < 0;
         call.leave(v0, static_cast<int64_t>(call.reg64(s2)) < 256);
@@ -7298,7 +7300,7 @@ rumbleLimit:
     if (call.reg64(v0) == 0)
         call.leave64(s2, call.reg64(v1));
 rumbleSet:
-    call.leave(a0, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(a0, as<TheGame>(call.reg(a0) - 0x140a00)->player0PadPort);
     call.leave(a1, 0);
     call.leave64(a2, call.reg64(s2) & 0xffull);
     call.leave(a3, 0x3c);
@@ -7451,7 +7453,7 @@ spinDone:
         f[20] = f[12];
         goto turn;
     }
-    call.leave(t1, call.read<uint32_t>(call.reg(a0) + 0x7b4));
+    call.leave(t1, as<TheGame>(call.reg(a0) - 0x140a00)->player0PadPort);
     call.leave(v0, 0x19);
     if (static_cast<int64_t>(call.reg64(t1)) < 0)
         goto keepSpin;
@@ -7483,7 +7485,7 @@ effect:
     if (call.callGuest(8, kInput1d9568, kEffectSet)) return;
 effectSet:
     call.leave(v0, as<Vehicle>(call.reg(s1))->controller);
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x7b4));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x140a00)->player0PadPort);
     if (call.callGuest(8, kInputStartLgCollisionEffect, kEffectStarted)) return;
 effectStarted:
     f[20] = call.read<uint32_t>(call.reg(s1) + 0x1f8);

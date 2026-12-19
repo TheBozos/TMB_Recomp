@@ -1,6 +1,8 @@
 // TMB decompilation: ped, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -2121,7 +2123,7 @@ TMB_ROUTINE(0x152ee8, "takeHit__14CorpseStrategyP8_fvectorii", calls, none)
     call.move(a1, a3);
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
     call.leave(v1, call.read<uint32_t>(call.reg(s2) + 4));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 8));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon);
     call.leave(s5, call.read<uint32_t>(call.reg(v1) + 4));
     if (call.reg64(a0) != 0)
         goto noCar;

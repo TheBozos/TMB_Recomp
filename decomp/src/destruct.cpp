@@ -1,6 +1,8 @@
 // TMB decompilation: destruct, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -2589,7 +2591,7 @@ afterIsInteractiveAVehicle1:
     call.leave(s2, call.sp() + 0x10);
     if (call.reg64(v0) == 0)
         goto effectPart2;
-    call.leave(v0, call.read<uint32_t>(call.reg(s7) + 8));
+    call.leave(v0, as<TheGame>(call.reg(s7) - 0x150560)->hitInfoByWeapon);
     call.move(a1, s3);
     if (call.reg64(v0) != 0)
         goto effectPart3;
@@ -3525,7 +3527,7 @@ afterBlowDebris2:
     call.leave(v0, call.read<uint32_t>(call.sp() + 0x9c));
     if (call.reg64(v0) == 0)
     {
-        call.write<uint32_t>(call.reg(s7) + 0x18, 0);
+        as<TheGame>(call.reg(s7) - 0x150560)->u_150578 = 0;
         goto effectPart134;
     }
     call.leave(v0, 0x17da);
@@ -5316,7 +5318,7 @@ effectPart132:
 effectPart133:
     call.write<uint32_t>(call.reg(s7) + 0x18, 0);
 effectPart134:
-    call.write<uint32_t>(call.reg(s7) + 0xc, 0);
+    as<TheGame>(call.reg(s7) - 0x150560)->u_15056c = 0;
     call.leave(v1, call.read<uint32_t>(call.sp() + 0xa4));
     call.leave(a1, call.read<uint32_t>(call.sp() + 0xa0));
     if (call.reg64(v1) == 0)

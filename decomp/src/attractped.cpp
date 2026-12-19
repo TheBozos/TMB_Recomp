@@ -1,6 +1,8 @@
 // TMB decompilation: attractped, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/AttractPed.h"
 using tmb::decomp::records::AttractPed;
 #include "records/Vehicle.h"
@@ -138,7 +140,7 @@ TMB_ROUTINE(0x10dd38, "isGroupActive__15PedWorldManagerUc", calls, v0)
     {
         call.leave(a1, call.reg(a1) & 0xff);
         call.leave(v0, call.arg(0) + 0x8000);
-        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3934));
+        call.leave(v1, as<TheGame>(call.reg(v0) - 0x1a62d0)->activePedGroupCount);
         call.leave(a2, 0);
         if (static_cast<int32_t>(call.reg(v1)) <= 0)
             return call.ret(0);
@@ -595,8 +597,8 @@ clear:
     call.leave(v0, call.reg(a1) + 0x8000);
     call.leave(a0, 1);
     call.leave(a1, call.reg(a1) + 0x80d0);
-    call.write<uint32_t>(call.reg(v0) + 0x3944, 1);
-    call.write<uint32_t>(call.reg(v0) + 0x3934, 0);
+    as<TheGame>(call.reg(v0) - 0x1a62d0)->pedWorldOn = 1;
+    as<TheGame>(call.reg(v0) - 0x1a62d0)->activePedGroupCount = 0;
     call.leave(v1, 0x5f);
     call.leave(v0, call.reg(a1) + 0x365f);
 number:
@@ -609,7 +611,7 @@ number:
             return;
         goto number;
     }
-    call.write<uint8_t>(call.reg(a1) + 0x3660, 0);
+    as<TheGame>(call.reg(a1) - 0x1a63a0)->freeAttractPedCount = 0;
 }
 TMB_RESUMES(0x10d538, 0x10d548u, 0x10d588u);
 
@@ -1277,13 +1279,13 @@ TMB_ROUTINE(0x10d5b0, "update__15PedWorldManager", calls, none)
     call.leave(v0, 0x8000);
     call.move(s4, a0);
     call.leave(s0, call.reg(s4) + 0x8000);
-    call.leave(v1, call.read<uint32_t>(call.reg(s0) + 0x3944));
+    call.leave(v1, as<TheGame>(call.reg(s0) - 0x1a62d0)->pedWorldOn);
     if (call.reg64(v1) == 0)
         goto done;
     if (call.callGuest(8, kManage, kManaged))
         return;
 managed:
-    call.leave(v0, call.read<uint32_t>(call.reg(s0) + 0x3934));
+    call.leave(v0, as<TheGame>(call.reg(s0) - 0x1a62d0)->activePedGroupCount);
     call.leave(a1, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
         goto done;
@@ -1337,7 +1339,7 @@ counted:
             goto ped;
         }
     }
-    call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x3934));
+    call.leave(v0, as<TheGame>(call.reg(s3) - 0x1a62d0)->activePedGroupCount);
 nextGroup:
     call.move(a1, s2);
     {
@@ -1645,7 +1647,7 @@ TMB_ROUTINE(0x10d6c8, "managePedGroups__15PedWorldManager", calls, none)
         call.leave(s2, call.reg(s3) + 0x10);
         call.leave(s0, 0);
         call.leave64(a0, call.read<uint8_t>(call.reg(s3)));
-        call.leave(s7, call.read<uint32_t>(call.reg(v0) + 0x4b0));
+        call.leave(s7, as<TheGame>(call.reg(v0) - 0x150000)->cameraViewCount);
         if (call.reg64(a0) == 0)
             goto done;
         call.leave(fp, 0x2d00);
@@ -1684,7 +1686,7 @@ player:
         call.leave(a2, call.reg(s1) << 2);
         call.move(a0, s2);
         call.leave(v0, call.reg(a1) + call.reg(v1) + call.reg(a2));
-        call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3dd4));
+        call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle0);
         call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(v1), call.reg(fp)));
         call.leave(v1, call.reg(v0) + call.reg(a1));
         call.leave(a1, as<Vehicle>(call.reg(v1))->cs + 0x10);
@@ -1788,12 +1790,12 @@ TMB_ROUTINE(0x10d800, "activateGroup__15PedWorldManagerUc", calls, none)
         call.leave64(a0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a1), 0x670));
         call.leave(a0, call.reg(a0) + 0x10);
         call.leave(s6, call.reg(s5) + call.reg(a0));
-        call.leave(v0, call.read<uint32_t>(call.reg(a2) + 0x3934));
+        call.leave(v0, as<TheGame>(call.reg(a2) - 0x1a62d0)->activePedGroupCount);
         call.leave(v1, call.reg(a2) + call.reg(v0));
-        call.write<uint8_t>(call.reg(v1) + 0x3938, static_cast<uint8_t>(call.reg(a1)));
+        as<TheGame>(call.reg(v1) - 0x1a62d0)->activePedGroups = static_cast<uint8_t>(call.reg(a1));
         call.leave(v0, call.reg(v0) + 1);
-        call.write<uint32_t>(call.reg(a2) + 0x3934, call.reg(v0));
-        call.leave64(s3, call.read<uint8_t>(call.reg(s6) + 1));
+        as<TheGame>(call.reg(a2) - 0x1a62d0)->activePedGroupCount = call.reg(v0);
+        call.leave64(s3, as<TheGame>(call.reg(s6) - 0x19e2e0)->pedGroup0SpawnCount);
         call.leave(s2, call.reg(s6) + 0x630);
         if (call.reg64(s3) == 0)
             goto done;
@@ -1826,7 +1828,7 @@ allocated:
     call.leave(v0, kAttractPeds);
     if (call.reg64(s1) == 0)
     {
-        call.leave64(a1, call.read<uint8_t>(call.reg(s2) + 1));
+        call.leave64(a1, as<TheGame>(call.reg(s2) - 0x19e925)->u_19e926);
         call.move(a0, s5);
         if (call.callGuest(8, kStealPed, kStolen))
             return;
@@ -1839,7 +1841,7 @@ allocated:
     {
         // The next free AttractPed (s0; 0 when the free count is 0x60 or more).
         call.leave(a1, call.reg(s5) + call.reg(v0));
-        call.leave64(v1, call.read<uint8_t>(call.reg(a1) + 0x3660));
+        call.leave64(v1, as<TheGame>(call.reg(a1) - 0x1a63a0)->freeAttractPedCount);
         call.leave64(a0, call.reg64(v1) & 0xff);
         call.leave(v0, call.reg64(a0) < 0x60 ? 1 : 0);
         const bool free = call.reg64(v0) != 0;
@@ -1847,7 +1849,7 @@ allocated:
         if (free)
         {
             call.leave(a0, call.reg(a1) + call.reg(a0));
-            call.write<uint8_t>(call.reg(a1) + 0x3660, static_cast<uint8_t>(call.reg(v0)));
+            as<TheGame>(call.reg(a1) - 0x1a63a0)->freeAttractPedCount = static_cast<uint8_t>(call.reg(v0));
             call.leave(v0, 0x90);
             call.leave64(v1, call.read<uint8_t>(call.reg(a0) + 0x3600));
             call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(v1), call.reg(v0)));
@@ -1914,7 +1916,7 @@ TMB_ROUTINE(0x10db38, "deactivateGroup__15PedWorldManagerUc", calls, none)
         kPed = 0x10dc50, kPointed = 0x10dc5c, kShut = 0x10dc6c, kFreed = 0x10dc98
     };
     constexpr uint32_t kFrame = 0xa0;
-    const auto activeCount = [&](int base) { return call.read<uint32_t>(call.reg(base) + 0x3934); };
+    const auto activeCount = [&](int base) { return as<TheGame>(call.reg(base) - 0x1a62d0)->activePedGroupCount; };
     switch (call.from)
     {
     case 0:
@@ -2006,9 +2008,9 @@ removed:
     call.leave(a2, call.reg(v1) + call.reg(s7));
     call.leave(a1, 0xb754);
     call.leave(v0, call.reg(v0) - 1);
-    call.write<uint32_t>(call.reg(v1) + 0x3934, call.reg(v0));
+    as<TheGame>(call.reg(v1) - 0x1a62d0)->activePedGroupCount = call.reg(v0);
     call.leave(a0, call.reg(a0) + call.reg(a1));
-    call.leave64(s3, call.read<uint8_t>(call.reg(a2) + 0x3740));
+    call.leave64(s3, as<TheGame>(call.reg(a2) - 0x1a62d0)->pedGroup0PedCount);
     call.leave(s4, call.reg(s6) + call.reg(a0));
     if (call.reg64(s3) == 0)
         goto done;
@@ -2030,12 +2032,12 @@ pointed:
         return;
 shut:
     call.leave(s0, call.reg(s0) - call.reg(s2));
-    call.leave64(v0, call.read<uint8_t>(call.reg(s2) + 0x3660));
+    call.leave64(v0, as<TheGame>(call.reg(s2) - 0x1a63a0)->freeAttractPedCount);
     call.leave64(s0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(s0), call.reg(s5)));
     call.move(a0, s1);
     call.leave(v0, call.reg(v0) - 1);
     call.leave64(v1, call.reg64(v0) & 0xff);
-    call.write<uint8_t>(call.reg(s2) + 0x3660, static_cast<uint8_t>(call.reg(v0)));
+    as<TheGame>(call.reg(s2) - 0x1a63a0)->freeAttractPedCount = static_cast<uint8_t>(call.reg(v0));
     call.leave(v1, call.reg(fp) + call.reg(v1));
     call.leave(s0, static_cast<uint32_t>(static_cast<int32_t>(call.reg(s0)) >> 4));
     call.write<uint8_t>(call.reg(v1), static_cast<uint8_t>(call.reg(s0)));
@@ -2086,7 +2088,7 @@ TMB_ROUTINE(0x10d960, "stealPedFromOldGroup__15PedWorldManageri", calls, none)
     constexpr uint32_t kFrame = 0xc0;
     const auto local = [&](uint32_t offset) { return call.read<uint32_t>(call.sp() + offset); };
     const auto lastGroups = [&] { // the active count less one (v0)
-        call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x3934) - 1);
+        call.leave(v0, as<TheGame>(call.reg(v1) - 0x1a62d0)->activePedGroupCount - 1);
     };
     switch (call.from)
     {
@@ -2530,7 +2532,7 @@ atTurn:
     call.leave64(v1, call.reg64(v1) << 32);
     call.leave64(v1, call.reg64(v1) | 0x7c0ull);
     call.leave(a0, 0x80);
-    call.leave64(a1, call.read<uint64_t>(call.reg(v0) + 0x10));
+    call.leave64(a1, as<TheGame>(call.reg(v0) - 0x19e4f0)->u_19e500);
     call.leave64(v1, call.reg64(a1) & call.reg64(v1));
     if (call.reg64(v1) != call.reg64(a0))
         goto leavePoint;
@@ -4403,7 +4405,7 @@ TMB_ROUTINE(0x10ced0, "takeHit__10AttractPedP8_fvectorii", calls, none)
     call.leave(v0, 0x12c);
     as<AttractPed>(call.reg(s0))->deathTimer = std::bit_cast<int32_t>(static_cast<uint32_t>(call.reg(v0)));
     as<AttractPed>(call.reg(s0))->down = call.reg(v1);
-    call.leave(a1, call.read<uint32_t>(call.reg(a1) + 0x10));
+    call.leave(a1, as<TheGame>(call.reg(a1) - 0x150560)->hitInfoWeaponKind);
     {
         const bool c = call.reg64(a1) != call.reg64(v1);
         call.leave(v1, 4);
@@ -4748,7 +4750,7 @@ havePoint:
     call.leave(v0, 0x140000);
     call.leave64(v0, call.reg64(v0) | 0xc0d0ull);
     call.leave(v0, call.reg(a0) + call.reg(v0));
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x43e0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x14c0d0)->cameraViewCount);
     call.leave(s1, 0);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
         goto regen;
@@ -4760,7 +4762,7 @@ havePoint:
 vehicle:
     call.leave(v1, call.reg(v1) + call.reg(v0));
     call.move(a1, s3);
-    call.leave(s0, call.read<uint32_t>(call.reg(v1) + 0x42a0));
+    call.leave(s0, as<TheGame>(call.reg(v1) - 0x14c0d0)->cameraView0Cs);
     call.leave(a0, call.reg(s0) + 0x10);
     if (call.callGuest(8, kMathfDist2Squared, kMeasured)) return;
 measured:
@@ -4782,7 +4784,7 @@ seen:
     call.leave(s1, call.reg(s1) + 1);
     call.move(a0, v0);
     call.leave(v1, call.reg(a0) + call.reg(s4));
-    call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x43e0));
+    call.leave(v0, as<TheGame>(call.reg(v1) - 0x14c0d0)->cameraViewCount);
     call.leave(v0, static_cast<int64_t>(call.reg64(s1)) < static_cast<int64_t>(call.reg64(v0)));
     {
         const bool c = call.reg64(v0) != 0;

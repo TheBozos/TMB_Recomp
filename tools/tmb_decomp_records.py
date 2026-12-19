@@ -56,7 +56,7 @@ class Source:
 
 
 def spec(path):
-    s = {'fields': {}}
+    s = {'fields': {}, 'members': [], 'window': False}
     for line in open(path, encoding='utf-8'):
         line = line.split('#')[0].rstrip()
         if not line.strip():
@@ -66,6 +66,11 @@ def spec(path):
             s['start'], s['stride'], s['count'] = int(w[1], 16), int(w[2], 16), int(w[3], 0)
         elif w[0] == 'size':
             s['size'] = int(w[1], 16)
+        elif w[0] == 'member':  # member <offset> <Class> <count> <name>: other records inside this one
+            o, c, rest = w[1], w[2], w[3].split()
+            s['members'].append((int(o, 16), c, int(rest[0], 0), rest[1]))
+        elif w[0] == 'window':  # its fields are reached from any register into it (not only from its start)
+            s['window'] = True
         else:  # <offset> <type> <name> [comment]
             s['fields'][int(w[0], 16)] = (w[1], w[2], w[3] if len(w) > 3 else '')
     s.setdefault('size', s['stride'])
@@ -129,6 +134,8 @@ def layout(cls, s, sites, src):
         where = [instance(s, a) for a in site['addresses']]
         if not where or None in where:
             continue
+        if s['window'] and (site['many'] or len(site['addresses']) != 1):
+            continue  # a big record's own fields: one address each (its tables, indexed, wait for their arrays)
         m = TYPED.search(src.text(f)[line - 1][:col - 1])
         for k, off in set(where):
             seen[off][site['size']] += site['hits']
@@ -143,12 +150,13 @@ def layout(cls, s, sites, src):
     # Every field the header declares stays (its accesses, rewritten, no longer reach the census).
     if os.path.exists(h):
         for m in re.finditer(r'^        (\w+) (\w+)(\[\d+\])?;\s+// \+0x([0-9a-f]+)', open(h, encoding='utf-8').read(), re.M):
-            if not m[2].startswith('pad'):
+            if not m[2].startswith('pad') and m[1] in SIZES:
                 t = 'uint8_t%s' % m[3] if m[3] else m[1]
                 fields[int(m[4], 16)] = (t, m[2], '')
     for off, (t, name, note) in s['fields'].items():
         fields[off] = (t, name, note)
-    taken = []
+    taken = [(o, o + count * spec(os.path.join('decomp', 'records', c + '.txt'))['size'])
+             for o, c, count, _ in s['members']]
     for off, (t, name, note) in fields.items():
         taken.append((off, off + size_of(t)))
     for off in sorted(seen, key=lambda o: (-max(seen[o]), o)):
@@ -169,11 +177,20 @@ def header(cls, s, fields):
            '// u_<offset>: a field the routines reach whose meaning is not named yet.',
            '#pragma once', '', '#include "tmb/decomp/guest.h"', '', '#include <cstddef>', '#include <cstdint>', '',
            'namespace tmb::decomp::records', '{', '#pragma pack(push, 1)', '    struct %s' % cls, '    {']
+    for c in sorted({c for _, c, _, _ in s['members']}):
+        out.insert(out.index('#include <cstddef>') - 1, '#include "%s.h"' % c)
     at, pad = 0, 0
-    for off, (t, name, note) in fields.items():
+    items = [(off, (t, name, note)) for off, (t, name, note) in fields.items()]
+    items += [(o, ('member', name, '%s[%d]' % (c, count))) for o, c, count, name in s['members']]
+    for off, (t, name, note) in sorted(items):
         if off > at:
             out.append('        uint8_t pad%d[0x%x];' % (pad, off - at))
             pad += 1
+        if t == 'member':
+            c, count = note[:-1].split('[')
+            out.append('        %-40s // +0x%x' % ('%s %s[%s];' % (c, name, count), off))
+            at = off + int(count) * spec(os.path.join('decomp', 'records', c + '.txt'))['size']
+            continue
         m = re.match(r'uint8_t\[(\d+)\]', t)
         decl = ('uint8_t %s[%s];' % (name, m[1])) if m else '%s %s;' % (t, name)
         out.append('        %-40s // +0x%x%s' % (decl, off, (' ' + note) if note else ''))
@@ -181,7 +198,7 @@ def header(cls, s, fields):
     if s['size'] > at:
         out.append('        uint8_t pad%d[0x%x];' % (pad, s['size'] - at))
     out += ['    };', '#pragma pack(pop)', '    static_assert(sizeof(%s) == 0x%x);' % (cls, s['size'])]
-    for off, (t, name, note) in fields.items():
+    for off, name in sorted([(o, n) for o, (t, n, _) in fields.items()] + [(o, n) for o, _, _, n in s['members']]):
         out.append('    static_assert(offsetof(%s, %s) == 0x%x);' % (cls, name, off))
     out += ['}', '']
     return '\n'.join(out)
@@ -213,7 +230,13 @@ def rewrites(cls, s, fields, sites, src):
             continue
         ty, off = m[3], int(a[2], 0)
         bases = {x - off for x in site['addresses']}
-        if not all(instance(s, b) and instance(s, b)[1] == 0 for b in bases):
+        shift = 0
+        if s['window']:  # one base, anywhere: as<Class>(reg - (base - start)) takes the same address
+            if len(bases) != 1 or not all(instance(s, x) for x in site['addresses']):
+                continue
+            shift = bases.pop() - s['start']
+            off += shift
+        elif not all(instance(s, b) and instance(s, b)[1] == 0 for b in bases):
             continue
         if off not in fields or SIZES.get(ty) != site['size']:
             continue
@@ -224,7 +247,9 @@ def rewrites(cls, s, fields, sites, src):
         start = m.start()
         close = end_of_call(text, col - 1)
         args = text[col:close]
-        target = 'as<%s>(call.reg(%s))->%s' % (cls, a[1], name)
+        reg = 'call.reg(%s)' % a[1] if not shift else \
+            'call.reg(%s) %s 0x%x' % (a[1], '-' if shift > 0 else '+', abs(shift))
+        target = 'as<%s>(%s)->%s' % (cls, reg, name)
         read = (m[1] or m[2]) in ('read', 'ld')
         if read:
             new = target if ty == ft else 'std::bit_cast<%s>(%s)' % (ty, target)
@@ -339,7 +364,7 @@ def rename(cls, names, paths):
     fields = layout(cls, s, sites, src)
     open(os.path.join('decomp', 'src', 'records', cls + '.h'), 'w', encoding='utf-8', newline='\n').write(
         header(cls, s, fields))
-    pattern = re.compile(r'(as<%s>\(call\.reg\(\w+\)\)->)(u_[0-9a-f]+)\b' % cls)
+    pattern = re.compile(r'(as<%s>\(call\.reg\(\w+\)(?: [-+] 0x[0-9a-f]+)?\)->)(u_[0-9a-f]+)\b' % cls)
     n = 0
     for f in sorted(glob.glob(os.path.join('decomp', 'src', '*.cpp'))):
         raw = open(f, encoding='utf-8', newline='').read()

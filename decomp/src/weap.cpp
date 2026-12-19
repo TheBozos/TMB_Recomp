@@ -1,6 +1,8 @@
 // TMB decompilation: weap, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Weapon.h"
 using tmb::decomp::records::Weapon;
 #include "records/Vehicle.h"
@@ -1041,7 +1043,7 @@ TMB_ROUTINE(0x1b0f30, "InitWeaponsAfter__7Weapons", calls, none)
     case kListed3:
         call.leave(v1, call.read<uint32_t>(call.reg(s0)));
         call.move(a0, s2);
-        call.leave(v0, call.read<uint32_t>(call.reg(s3) + 0x300c));
+        call.leave(v0, as<TheGame>(call.reg(s3) - 0x198c20)->reticleShape3Node);
         call.move(a2, s1);
         call.leave(a1, 0xfb0);
         call.leave64(a3, 0);
@@ -1740,7 +1742,7 @@ L_1ba634:
     call.leave(v0, call.reg(s5) + call.reg(v0));
     call.leave(a0, sdata->game);
     call.leave(a3, call.reg(a2) + 0x60);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x2fa0));
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x198c20)->halDebrisNode);
     f[12] = 0;
     call.leave(a2, call.reg(a2) + 0x10);
     f[13] = call.read<uint32_t>(0x4fa5e8); // 0.1f
@@ -3286,9 +3288,9 @@ afterInitTakeHitInfo:
     call.leave(v1, 1);
     call.leave(a1, as<Weapon>(call.reg(s6))->model);
     call.move(a2, s0);
-    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(a0));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoWeaponKind = call.reg(a0);
     call.move(a0, sp);
-    call.write<uint32_t>(call.reg(v0) + 0x8, call.reg(v1));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(v1);
     call.leave(a1, call.reg(a1) + 0x10);
     call.write<uint32_t>(call.reg(v0), call.reg(s7));
     if (call.callGuest(8, kMathfSubVector, kAfterMathfSubVector))
@@ -3606,8 +3608,8 @@ afterInitTakeHitInfo:
     call.leave(v0, as<Weapon>(call.reg(s1))->kind);
     call.move(a2, s2);
     call.leave(v1, call.reg(v1) + 0x10);
-    call.write<uint32_t>(call.reg(s0) + 0x8, call.reg(s3));
-    call.write<uint32_t>(call.reg(s0) + 0x10, call.reg(v0));
+    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoByWeapon = call.reg(s3);
+    as<TheGame>(call.reg(s0) - 0x150560)->hitInfoWeaponKind = call.reg(v0);
     call.move(a1, v1);
     call.write<uint32_t>(call.reg(s0), call.reg(v1));
     call.move(a0, sp);
@@ -4523,52 +4525,52 @@ at00:
     call.write<uint32_t>(call.reg(a3), call.reg(a2));
     return;
 at08:
-    call.write<uint32_t>(call.reg(a3) + 8, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->fireMissileNode = call.reg(a2);
     return;
 at0c:
-    call.write<uint32_t>(call.reg(a3) + 0xc, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->homingMissileNode = call.reg(a2);
     return;
 at2cAnd34:
-    call.write<uint32_t>(call.reg(a3) + 0x34, call.reg(a2));
-    call.write<uint32_t>(call.reg(a3) + 0x2c, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->zoomieNode = call.reg(a2);
+    as<TheGame>(call.reg(a3) - 0x190c20)->reticleNode = call.reg(a2);
     return;
 at10:
-    call.write<uint32_t>(call.reg(a3) + 0x10, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->gasCanNode = call.reg(a2);
     return;
 at1c:
-    call.write<uint32_t>(call.reg(a3) + 0x1c, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->ricochetNode = call.reg(a2);
     return;
 at18:
-    call.write<uint32_t>(call.reg(a3) + 0x18, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->powerMissileNode = call.reg(a2);
     return;
 at30:
-    call.write<uint32_t>(call.reg(a3) + 0x30, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->satelliteNode = call.reg(a2);
     return;
 at38:
-    call.write<uint32_t>(call.reg(a3) + 0x38, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->freezeMissileNode = call.reg(a2);
     return;
 at3c:
-    call.write<uint32_t>(call.reg(a3) + 0x3c, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->mineNode = call.reg(a2);
     return;
 appendList:
-    call.leave(v0, call.read<uint32_t>(call.reg(a3) + 0x9c));
+    call.leave(v0, as<TheGame>(call.reg(a3) - 0x190c20)->halNodeCount);
     call.leave(v1, call.reg(v0) << 2);
     call.leave(v0, call.reg(v0) + 1);
     call.leave(v1, call.reg(a3) + call.reg(v1));
-    call.write<uint32_t>(call.reg(a3) + 0x9c, call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x8c, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->halNodeCount = call.reg(v0);
+    as<TheGame>(call.reg(v1) - 0x190c20)->halNode0 = call.reg(a2);
     return;
 at48:
-    call.write<uint32_t>(call.reg(a3) + 0x48, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->spikeNode = call.reg(a2);
     return;
 at44:
-    call.write<uint32_t>(call.reg(a3) + 0x44, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->sawBladeNode = call.reg(a2);
     return;
 at64:
-    call.write<uint32_t>(call.reg(a3) + 0x64, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->shadowNode = call.reg(a2);
     return;
 at4c:
-    call.write<uint32_t>(call.reg(a3) + 0x4c, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->tracerNode = call.reg(a2);
     return;
 shockWaveTable:
     call.leave(v0, call.read<uint32_t>(call.reg(a2)));
@@ -4581,45 +4583,45 @@ shockWaveTable:
     call.write<uint32_t>(call.reg(v0), call.reg(a2));
     return;
 at60:
-    call.write<uint32_t>(call.reg(a3) + 0x60, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->towHookNode = call.reg(a2);
     return;
 at80:
-    call.write<uint32_t>(call.reg(a3) + 0x80, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->wreckingBallNode = call.reg(a2);
     return;
 at40:
-    call.write<uint32_t>(call.reg(a3) + 0x40, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->mineDoubledNode = call.reg(a2);
     return;
 at24:
-    call.write<uint32_t>(call.reg(a3) + 0x24, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->machineGunAmmoNode = call.reg(a2);
     return;
 at70:
-    call.write<uint32_t>(call.reg(a3) + 0x70, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->rockSmallNode = call.reg(a2);
     return;
 at74:
-    call.write<uint32_t>(call.reg(a3) + 0x74, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->rockMediumNode = call.reg(a2);
     return;
 at78:
-    call.write<uint32_t>(call.reg(a3) + 0x78, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->rockLargeNode = call.reg(a2);
     return;
 at68:
-    call.write<uint32_t>(call.reg(a3) + 0x68, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->scytheNode = call.reg(a2);
     return;
 at58:
-    call.write<uint32_t>(call.reg(a3) + 0x58, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->kind16Node = call.reg(a2);
     return;
 at28:
-    call.write<uint32_t>(call.reg(a3) + 0x28, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->u_190c48 = call.reg(a2);
     return;
 at2fa0:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2fa0, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->halDebrisNode = call.reg(a2);
     return;
 at50:
-    call.write<uint32_t>(call.reg(a3) + 0x50, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->copSuvMissileNode = call.reg(a2);
     return;
 at7c:
-    call.write<uint32_t>(call.reg(a3) + 0x7c, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->fireBallNode = call.reg(a2);
     return;
 at54:
     call.write<uint32_t>(call.reg(a3) + 0x54, call.reg(a2));
@@ -4628,67 +4630,67 @@ at84:
     call.write<uint32_t>(call.reg(a3) + 0x84, call.reg(a2));
     return;
 at88:
-    call.write<uint32_t>(call.reg(a3) + 0x88, call.reg(a2));
+    as<TheGame>(call.reg(a3) - 0x190c20)->bossRicochetNode = call.reg(a2);
     return;
 at2fdc:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2fdc, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlot0Node = call.reg(a2);
     return;
 at2fe0:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2fe0, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlot1Node = call.reg(a2);
     return;
 at2fe4:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2fe4, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlot2Node = call.reg(a2);
     return;
 at2fe8:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2fe8, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->reticleSlot3Node = call.reg(a2);
     return;
 at2fc8:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2fc8, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->u_19bbe8 = call.reg(a2);
     return;
 at2fcc:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2fcc, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->u_19bbec = call.reg(a2);
     return;
 at2fd0:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2fd0, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->u_19bbf0 = call.reg(a2);
     return;
 at2fd4:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2fd4, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->u_19bbf4 = call.reg(a2);
     return;
 at300c:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x300c, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->reticleShape3Node = call.reg(a2);
     return;
 at2fa4:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2fa4, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->reticleShapeNode = call.reg(a2);
     return;
 at2fd8:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x2fd8, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->specialMarkerNode = call.reg(a2);
     return;
 at3030:
     call.leave(v0, 0x8000);
     call.leave(v0, call.reg(a3) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x3030, call.reg(a2));
+    as<TheGame>(call.reg(v0) - 0x198c20)->spectreLockOnNode = call.reg(a2);
 done:
     return;
 }
@@ -5990,9 +5992,9 @@ hitInfo:
     call.leave(a0, 1);
     call.leave(v1, as<Weapon>(call.reg(s0))->model);
     call.move(a2, s2);
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(a0));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(a0);
     call.leave(v1, call.reg(v1) + 0x10);
-    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(a1));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoWeaponKind = call.reg(a1);
     call.move(a1, v1);
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     call.move(a0, sp);
@@ -6436,9 +6438,9 @@ hitInfo:
     call.leave(a0, as<Weapon>(call.reg(s1))->kind);
     call.move(a2, s3);
     call.leave(v1, as<Weapon>(call.reg(s1))->model);
-    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(a0));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoWeaponKind = call.reg(a0);
     call.leave(v1, call.reg(v1) + 0x10);
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(s4));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(s4);
     call.move(a1, v1);
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     call.move(a0, sp);
@@ -6670,7 +6672,7 @@ TMB_ROUTINE(0x1b1120, "UpdateWeapons__7Weapons", calls, none)
     call.leave(v0, 0x1b0000);
     call.move(s5, a0);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3dc0));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiCarCount);
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto players;
@@ -6702,7 +6704,7 @@ nextAiCar:
 players:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto weapons;
@@ -6895,7 +6897,7 @@ nextWeapon:
     call.leave(a1, sdata->game);
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3dc0));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->aiCarCount);
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto clearPlayers;
@@ -6926,7 +6928,7 @@ nextAiCarCleared:
 clearPlayers:
     call.leave(v0, 0x1b0000);
     call.leave(v0, call.reg(a1) + call.reg(v0));
-    call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3db8));
+    call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount);
     call.leave(s2, 0);
     if (static_cast<int64_t>(call.reg64(a0)) <= 0)
         goto flames;
@@ -7571,9 +7573,9 @@ hitInfo:
     call.leave(a0, as<Weapon>(call.reg(s1))->kind);
     call.move(a2, s2);
     call.leave(v1, as<Weapon>(call.reg(s1))->model);
-    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(a0));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoWeaponKind = call.reg(a0);
     call.leave(v1, call.reg(v1) + 0x10);
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(s4));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(s4);
     call.move(a1, v1);
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     call.move(a0, sp);
@@ -12855,9 +12857,9 @@ hitInfo:
     call.move(a0, s2);
     call.leave(v1, as<Weapon>(call.reg(s1))->model);
     call.move(a2, s4);
-    call.write<uint32_t>(call.reg(v0) + 0x10, call.reg(a1));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoWeaponKind = call.reg(a1);
     call.leave(v1, call.reg(v1) + 0x10);
-    call.write<uint32_t>(call.reg(v0) + 8, call.reg(s0));
+    as<TheGame>(call.reg(v0) - 0x150560)->hitInfoByWeapon = call.reg(s0);
     call.move(a1, v1);
     call.write<uint32_t>(call.reg(v0), call.reg(v1));
     if (call.callGuest(8, kMathfSubVector, kHitOffset)) return;
@@ -14573,7 +14575,7 @@ fireMissilePoint:
 fireMissileFree:
     call.write<uint32_t>(call.reg(s1) + 0x38, 0);
 fireMissileNodeArgs:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 8));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->fireMissileNode);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kFireMissileNode)) return;
 fireMissileNode:
@@ -14649,7 +14651,7 @@ homingPoint:
 homingFree:
     call.write<uint32_t>(call.reg(s1) + 0x38, 0);
 homingNodeArgs:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0xc));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->homingMissileNode);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.callGuest(8, kHierSetCsEpNode, kHomingNode)) return;
 homingNode:
@@ -14689,7 +14691,7 @@ powerMissile:
     call.leave64(v0, bozo::mult(ctx->hi, ctx->lo, call.reg(v0), call.reg(v1)));
     f[0] = sdata->POWER_MISSILE_TRANS_FACTOR;
     f[1] = sdata->POWER_MISSILE_MPH;
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x18));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->powerMissileNode);
     as<Weapon>(call.reg(s1))->homingFactor = 0;
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     as<Weapon>(call.reg(s1))->damage = call.reg(a2);
@@ -14837,7 +14839,7 @@ ricochet:
     call.leave(v0, call.reg(a2) + call.reg(v0));
     call.leave(a0, 0x14);
     as<Weapon>(call.reg(s1))->damage = call.reg(a1);
-    call.leave(v1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(v1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(v0, sdata->RICOCHET_BOMB_DURATION);
     if (call.reg64(v1) != call.reg64(a0))
         goto ricoLife;
@@ -14872,7 +14874,7 @@ ricoAngles:
     call.leave(a0, call.reg(s1) + 0xd0);
     if (call.callGuest(8, kMathfRotMatrixPH, kRicoMatrix)) return;
 ricoMatrix:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x1c));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->ricochetNode);
     goto ricoNodeArgs;
 reticle:
     call.leave(v1, sdata->RETICLE_DURATION);
@@ -15123,7 +15125,7 @@ headingSet:
     call.write<uint32_t>(call.reg(v0) + 0x68, f[1]);
     call.leave(v0, 4);
 reticleNodeArgs:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x2c));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->reticleNode);
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     as<Weapon>(call.reg(s1))->age = call.reg(v0);
     if (call.callGuest(8, kHierSetCsEpNode, kReticleNode)) return;
@@ -15517,7 +15519,7 @@ spikeFree:
     call.write<uint32_t>(call.reg(s1) + 0x38, 0);
 spikeNodeArgs:
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x48));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->spikeNode);
     if (call.callGuest(8, kHierSetCsEpNode, kSpikeNode)) return;
 spikeNode:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -15557,7 +15559,7 @@ tracerValues:
     as<Weapon>(call.reg(s1))->kindState = call.reg(v0);
 tracerNodeArgs:
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x4c));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->tracerNode);
     if (call.callGuest(8, kHierSetCsEpNode, kTracerNode)) return;
 tracerNode:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -15815,7 +15817,7 @@ halMatrix:
     call.leave(v0, as<Vehicle>(call.reg(v1))->carId);
     call.leave(v0, call.reg(v0) << 2);
     call.leave(v0, call.reg(s3) + call.reg(v0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x8c));
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x190c20)->halNode0);
     if (call.callGuest(8, kHierSetCsEpNode, kHalNode)) return;
 halNode:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -16091,7 +16093,7 @@ rockMatrix:
             goto rockNotSmall;
     }
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x70));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->rockSmallNode);
     if (call.callGuest(8, kHierSetCsEpNode, kRockNodeSmall)) return;
 rockNodeSmall:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -16100,13 +16102,13 @@ rockNotSmall:
     call.leave(a0, as<Weapon>(call.reg(s1))->model);
     if (call.reg64(v0) == 0)
         goto rockLarge;
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x74));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->rockMediumNode);
     if (call.callGuest(8, kHierSetCsEpNode, kRockNodeMedium)) return;
 rockNodeMedium:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
     goto restore;
 rockLarge:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x78));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->rockLargeNode);
     if (call.callGuest(8, kHierSetCsEpNode, kRockNodeLarge)) return;
 rockNodeLarge:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));
@@ -16388,7 +16390,7 @@ mineNodeBig:
     call.write<uint32_t>(call.reg(s1) + 8, call.reg(v0));
     goto restoreRa;
 mineNodeArgs:
-    call.leave(a1, call.read<uint32_t>(call.reg(s3) + 0x3c));
+    call.leave(a1, as<TheGame>(call.reg(s3) - 0x190c20)->mineNode);
     if (call.callGuest(8, kHierSetCsEpNode, kMineNode)) return;
 mineNode:
     call.leave64(ra, call.read<uint64_t>(call.sp() + 0xa0));

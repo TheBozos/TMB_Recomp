@@ -1,6 +1,10 @@
 // TMB decompilation: shell, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -906,7 +910,7 @@ viewed:
             return dialog(1);
         call.leave(v0, call.reg(a1) + 0x1b0000);
         call.leave(v1, kVehicleSize);
-        call.leave(a0, call.read<uint32_t>(call.reg(v0) + 0x3dd4));
+        call.leave(a0, as<TheGame>(call.reg(v0) - 0x1b0000)->viewVehicle0);
         call.leave64(v0, bozo::mult(call.ctx->hi, call.ctx->lo, call.reg(a0), call.reg(v1)));
         call.leave(a0, call.reg(v0) + call.reg(a1));
         if (call.callGuest(8, kPlayerInit, kRestarted))
@@ -4438,7 +4442,7 @@ types:
     call.leave(v0, 0x1b0000);
     call.leave(a1, call.read<uint32_t>(call.reg(a0) + 0x2360));
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x3db8, call.reg(a1));
+    as<TheGame>(call.reg(v0) - 0x1b0000)->playerCount = call.reg(a1);
     call.leave(v1, call.read<uint32_t>(call.reg(a0) + 0x2360));
     call.leave(s5, 0x10000);
     if (static_cast<int64_t>(call.reg64(v1)) <= 0)
@@ -4550,7 +4554,7 @@ aiCars:
     call.leave(v1, call.reg(a3) + call.reg(v1));
     call.leave(t0, 0);
     call.leave(a1, call.read<uint32_t>(call.reg(v1) + 0x2368));
-    call.write<uint32_t>(call.reg(a0) + 0x3dc0, call.reg(a1));
+    as<TheGame>(call.reg(a0) - 0x1b0000)->aiCarCount = call.reg(a1);
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2368));
     call.leave(a3, 0);
     if (static_cast<int64_t>(call.reg64(v0)) <= 0)
@@ -7135,7 +7139,7 @@ initialised:
     call.leave(a1, call.reg(a1) - 0x58c0); // shellDestructibles
     call.write<uint32_t>(call.reg(v0) + 0x1dc4, call.reg(t0));
     call.write<uint32_t>(call.reg(v0) + 0x2368, call.reg(t1));
-    call.write<uint32_t>(call.reg(v1) + 0x6668, 0);
+    as<TheGame>(call.reg(v1) - 0x1a8000)->mono = 0;
     call.write<uint32_t>(call.reg(v0) + 0x231c, call.reg(t6));
     sdata->destructibles = call.reg(a1);
     call.leave(a0, call.read<uint32_t>(call.sp()));
@@ -7147,11 +7151,11 @@ initialised:
     call.write<uint32_t>(call.reg(v0) + 0x1da8, call.reg(t2));
     call.write<uint32_t>(call.reg(v0) + 0x1dac, call.reg(t3));
     call.write<uint32_t>(call.reg(v0) + 0x1db0, call.reg(t4));
-    call.write<uint32_t>(call.reg(v1) + 0x6654, call.reg(fp));
-    call.write<uint32_t>(call.reg(v1) + 0x6658, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x665c, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x6660, 0);
-    call.write<uint32_t>(call.reg(v1) + 0x6664, 0);
+    as<TheGame>(call.reg(v1) - 0x1a8000)->difficulty = call.reg(fp);
+    as<TheGame>(call.reg(v1) - 0x1a8000)->controls0 = 0;
+    as<TheGame>(call.reg(v1) - 0x1a8000)->controls1 = 0;
+    as<TheGame>(call.reg(v1) - 0x1a8000)->controls2 = 0;
+    as<TheGame>(call.reg(v1) - 0x1a8000)->controls3 = 0;
     call.write<uint32_t>(call.reg(v0) + 0x2178, call.reg(fp));
     call.write<uint32_t>(call.reg(v0) + 0x217c, call.reg(fp));
     call.write<uint32_t>(call.reg(v0) + 0x2180, call.reg(fp));
@@ -7208,7 +7212,7 @@ optionsReset:
     call.leave(v0, 9);
     call.leave(a1, call.reg(a0) + call.reg(s6));
     call.write<uint32_t>(call.reg(a1) + 0x235c, call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x6650, call.reg(v0));
+    as<TheGame>(call.reg(v1) - 0x1a8000)->gameMode = call.reg(v0);
     if (call.callGuest(8, kBootInitUi, kUiBooted)) return;
 uiBooted:
     call.leave(a0, 0);
@@ -7325,7 +7329,7 @@ playersReady:
     call.leave(v0, 0x1b0000);
     call.leave(v1, sdata->shell);
     call.leave(v0, call.reg(t8) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v0) + 0x3ff4, 0);
+    as<TheGame>(call.reg(v0) - 0x1b0000)->levelLoading = 0;
     call.leave(v1, call.reg(v1) + call.reg(s3));
     call.leave(v0, call.read<uint32_t>(call.reg(v1) + 0x2360));
     call.leave(s1, 0x10000);

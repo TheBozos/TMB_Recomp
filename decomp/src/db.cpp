@@ -1,5 +1,9 @@
 // TMB decompilation: db. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/TheGame.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -183,7 +187,7 @@ nextNode:
         goto nodeDone;
     call.leave(v0, sdata->game);
     call.leave(v0, call.reg(v0) + call.reg(v1));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3fd8));
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1b0000)->vehicleAnimInstance);
     if (call.callGuest(8, kAnimationSetInstance, kAfterAnimationSetInstance)) return;
 afterAnimationSetInstance:
     call.leave(t0, call.read<uint32_t>(call.reg(s1)));
@@ -338,10 +342,10 @@ checkId13:
     call.leave(a0, 0x1b0000);
     call.leave(v0, call.reg(v1) + call.reg(v0));
     call.leave(v1, call.reg(v1) + call.reg(a0));
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x6650));
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1a8000)->gameMode);
     call.leave(a0, 1);
-    call.leave(a3, call.read<uint32_t>(call.reg(v1) + 0x3db0));
-    call.write<uint32_t>(call.reg(v0) + 0x3e40, call.reg(s0));
+    call.leave(a3, as<TheGame>(call.reg(v1) - 0x1b0000)->level);
+    as<TheGame>(call.reg(v0) - 0x1a8000)->u_1abe40 = call.reg(s0);
     if (call.reg64(a1) == call.reg64(a0))
         goto playerCar;
     call.leave(v0, 4);
@@ -672,7 +676,7 @@ check0x1edd:
     call.leave(v0, 0x180000);
     call.leave(a0, 0xffffffc0);
     call.leave(v1, call.reg(v1) + call.reg(v0));
-    call.write<uint32_t>(call.reg(v1) + 0x3910, call.reg(s0));
+    as<TheGame>(call.reg(v1) - 0x180000)->skidMarksNode = call.reg(s0);
     call.leave(v0, call.read<uint32_t>(call.reg(s0)));
 maskOpcode:
     call.leave64(v0, call.reg64(v0) & call.reg64(a0));

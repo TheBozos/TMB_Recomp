@@ -1,6 +1,8 @@
 // TMB decompilation: tire, the straight-line routines (first written by tools/tmb_decomp_simple.py from the
 // lifted ones: reads and writes by name, the registers the original leaves at the end).
 #include "symbols.h"
+#include "records/TheGame.h"
+using tmb::decomp::records::TheGame;
 #include "records/Vehicle.h"
 #include <bit>
 using tmb::decomp::as;
@@ -2030,7 +2032,7 @@ L189e88:
     call.leave(v0, 0x1b0000);
     f[1] = call.read<uint32_t>(call.reg(s6) + 8);
     call.leave(v0, call.reg(a2) + call.reg(v0));
-    f[0] = call.read<uint32_t>(call.reg(v0) + 0x3d78);
+    f[0] = as<TheGame>(call.reg(v0) - 0x1b0000)->defaultGroundHeight;
     bozo::fcompare(ctx, bozo::ps2f::eq(f[1], f[0]));
     call.leave(a1, 1);
     if (!bozo::fcond(ctx))

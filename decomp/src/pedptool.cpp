@@ -1,5 +1,9 @@
 // TMB decompilation: pedptool. Written by hand from the lifted routines; the rest stays lifted.
 #include "symbols.h"
+#include "records/TheGame.h"
+#include <bit>
+using tmb::decomp::as;
+using tmb::decomp::records::TheGame;
 #include "smalldata.h"
 using tmb::decomp::sdata;
 #include "tmb/decomp/routine.h"
@@ -113,7 +117,7 @@ TMB_ROUTINE(0x153a20, "readPointsFromDisk__8PedPToolP8PedWorld", calls, none)
     call.move(s1, a0);
     call.move(a0, sp);
     call.write<uint32_t>(call.sp() + 0xb0, f[20]);
-    call.leave(a1, call.read<uint32_t>(call.reg(v0) + 0x3db0));
+    call.leave(a1, as<TheGame>(call.reg(v0) - 0x1b0000)->level);
     call.leave(a1, call.reg(a1) << 5);
     call.leave(a1, call.reg(a1) + call.reg(v1));
     if (call.callGuest(8, kStrcpy, kNamed)) return;
@@ -262,7 +266,7 @@ spawnCount:
     call.leave(s2, call.reg(s2) + 1);
     call.move(v0, v1);
     call.leave(v0, call.reg64(v0) < 0x13ull);
-    call.write<uint8_t>(call.reg(s1) + 1, call.reg(v1));
+    as<TheGame>(call.reg(s1) - 0x19e2e0)->pedGroup0SpawnCount = call.reg(v1);
     if (call.reg64(v0) != 0)
         goto copyGroup;
     call.leave64(a1, call.reg64(v1) & 0xffull);
@@ -303,7 +307,7 @@ pointsCopied:
     call.leave64(v1, call.reg64(v1) | 0x2000ull);
     if (call.reg64(version) != call.reg64(v1))
     {
-        call.leave(v1, call.read<uint8_t>((call.reg(s1) + 1)));
+        call.leave(v1, as<TheGame>(call.reg(s1) - 0x19e2e0)->pedGroup0SpawnCount);
         goto spawnCopy;
     }
     call.leave(s3, call.read<uint8_t>((call.reg(s1) + 1)));
